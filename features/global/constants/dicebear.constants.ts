@@ -1,0 +1,36 @@
+/** 30 DiceBear avatar styles supported by the v9.x API. */
+export const DICEBEAR_STYLES = [
+  'adventurer',
+  'adventurer-neutral',
+  'avataaars',
+  'avataaars-neutral',
+  'big-ears',
+  'big-ears-neutral',
+  'big-smile',
+  'bottts',
+  'bottts-neutral',
+  'croodles',
+  'croodles-neutral',
+  'dylan',
+  'fun-emoji',
+  'glass',
+  'icons',
+  'identicon',
+  'initials',
+  'lorelei',
+  'lorelei-neutral',
+  'micah',
+  'miniavs',
+  'notionists',
+  'notionists-neutral',
+  'open-peeps',
+  'personas',
+  'pixel-art',
+  'pixel-art-neutral',
+  'rings',
+  'shapes',
+  'thumbs',
+] as const;
+
+/** Maximum number of custom avatar uploads allowed per user. */
+export const AVATAR_UPLOAD_LIMIT = 4;

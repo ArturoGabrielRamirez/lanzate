@@ -1,17 +1,21 @@
-"use client";
+'use client';
 
-import { ThemeProvider, type ThemeProviderProps } from "next-themes";
-import { useEffect, useState } from "react";
+import { ThemeProvider as NextThemesProvider } from 'next-themes';
 
-const initialRender = process.env.NODE_ENV === "production";
+type ThemeProviderProps = React.ComponentProps<typeof NextThemesProvider>;
 
-function NextThemeProvider(props: ThemeProviderProps) {
-  const [shouldRender, setShouldRender] = useState(initialRender);
-  useEffect(() => {
-    if (!initialRender) {
-      setShouldRender(true);
-    }
-  }, []);
-  return shouldRender ? <ThemeProvider {...props} /> : props.children;
+function ThemeProvider({ children, ...props }: ThemeProviderProps) {
+  return (
+    <NextThemesProvider
+      attribute="class"
+      defaultTheme="dark"
+      enableSystem
+      disableTransitionOnChange
+      {...props}
+    >
+      {children}
+    </NextThemesProvider>
+  );
 }
-export { NextThemeProvider }
+
+export { ThemeProvider };

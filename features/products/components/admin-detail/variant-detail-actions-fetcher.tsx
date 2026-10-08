@@ -1,0 +1,29 @@
+import { notFound } from "next/navigation";
+
+import { requireAuth } from "@/features/auth/utils";
+import { getVariantAdminDetailAction } from "@/features/products/actions/get-variant-admin-detail.action";
+import { VariantDetailActionsCard } from "@/features/products/components/admin-detail/variant-detail-actions-card";
+import type { VariantDetailActionsFetcherProps } from "@/features/products/types/components";
+import { getStoreAccessContextData } from "@/features/stores/data";
+
+export async function VariantDetailActionsFetcher({ variantId, subdomain }: VariantDetailActionsFetcherProps) {
+  const [result, { dbUser }] = await Promise.all([
+    getVariantAdminDetailAction(variantId, subdomain),
+    requireAuth(),
+  ]);
+
+  if (result.hasError || !result.payload) notFound();
+
+  const accessContext = await getStoreAccessContextData(subdomain.toLowerCase(), dbUser.id);
+  const canDelete = accessContext?.isOwner || accessContext?.permissions?.can_update_products === true;
+  const canEdit = accessContext?.isOwner || accessContext?.permissions?.can_update_products === true;
+
+  return (
+    <VariantDetailActionsCard
+      variant={result.payload}
+      subdomain={subdomain}
+      canDelete={canDelete}
+      canEdit={canEdit}
+    />
+  );
+}

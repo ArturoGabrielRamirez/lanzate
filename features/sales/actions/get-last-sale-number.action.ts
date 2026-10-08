@@ -1,0 +1,30 @@
+'use server'
+
+import { requireAuth } from '@/features/auth/utils'
+import { actionWrapper } from '@/features/global/utils/action-wrapper'
+import { formatSuccess } from '@/features/global/utils/format-response'
+import { SALE_ERROR_MESSAGES, SALE_SUCCESS_MESSAGES } from '@/features/sales/constants'
+import { getLastSaleNumberData } from '@/features/sales/data'
+
+/**
+ * Get Last Sale Number Action
+ *
+ * Returns the next sale number for a given store.
+ * Called client-side by PosSaleNumber after a store is selected.
+ *
+ * @param storeId - The ID of the selected store
+ * @returns ServerResponse with the next sale number
+ */
+export async function getLastSaleNumberAction(storeId: string) {
+  return actionWrapper<number>(async () => {
+    if (!storeId) {
+      throw new Error(SALE_ERROR_MESSAGES.STORE_REQUIRED)
+    }
+
+    await requireAuth(SALE_ERROR_MESSAGES.NOT_AUTHENTICATED)
+
+    const nextNumber = await getLastSaleNumberData(storeId)
+
+    return formatSuccess(SALE_SUCCESS_MESSAGES.SALE_NUMBER_LOADED, nextNumber)
+  })
+}

@@ -1,32 +1,7 @@
-export * from "@/features/profile/components/banner-image-memo"
-export * from "@/features/profile/components/banner-section"
-export * from "@/features/profile/components/challenge-card"
-export * from "@/features/profile/components/challenges-section"
-export * from "@/features/profile/components/community-stats-card"
-export * from "@/features/profile/components/empty-state"
-export * from "@/features/profile/components/error-state"
-export * from "@/features/profile/components/image-preview"
-export * from "@/features/profile/components/level-card"
-export * from "@/features/profile/components/not-found"
-export * from "@/features/profile/components/optimization-dialog"
-export * from "@/features/profile/components/optimization-option"
-export * from "@/features/profile/components/optimization-options-list"
-export * from "@/features/profile/components/points-tips"
-export * from "@/features/profile/components/private-profile-view"
-export * from "@/features/profile/components/profile-action-button"
-export * from "@/features/profile/components/profile-avatar-memo"
-export * from "@/features/profile/components/profile-banner-desktop"
-export * from "@/features/profile/components/profile-banner-mobile"
-export * from "@/features/profile/components/profile-banner"
-export * from "@/features/profile/components/profile-info"
-export * from "@/features/profile/components/profile-not-found"
-export * from "@/features/profile/components/profile-settings-form"
-export * from "@/features/profile/components/profile-tabs"
-export * from "@/features/profile/components/public-profile-client"
-export * from "@/features/profile/components/recommendation-banner"
-export * from "@/features/profile/components/stats-grid"
-export * from "@/features/profile/components/stats-item"
-export * from "@/features/profile/components/tab-laoding-state"
-export * from "@/features/profile/components/user-activity"
-export * from "@/features/profile/components/user-liked-products"
-export * from "@/features/profile/components/warning-banner"
+export { ProfileHeaderBar } from '@/features/profile/components/profile-header-bar';
+export { ProfileHeaderSkeleton } from '@/features/profile/components/profile-header-skeleton';
+export { ProfileHeaderVisual } from '@/features/profile/components/profile-header-visual';
+export { ProfileHeaderToolbar } from '@/features/profile/components/profile-header-toolbar';
+export { ProfileTopNav } from '@/features/profile/components/profile-top-nav';
+export { ProfileSideNav } from '@/features/profile/components/profile-side-nav';
+export { ProfileBottomNavRegistrar } from '@/features/profile/components/profile-bottom-nav-registrar';

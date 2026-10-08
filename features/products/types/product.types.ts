@@ -1,0 +1,374 @@
+/**
+ * Product Types
+ *
+ * Type definitions for product data layer functions.
+ * Uses Prisma types directly for consistency and type safety.
+ */
+
+import type { CropCoords } from '@/features/global/types/media.types';
+import type {
+  ProductBasicInfoInput,
+} from '@/features/products/schemas/index';
+
+
+import type {
+  Product,
+  ProductVariant,
+  ProductImage,
+  DigitalProduct,
+  PhysicalProduct,
+  ProductAttribute,
+  ProductAttributeValue,
+  ProductStatus,
+  AttributeType,
+  ProductReview,
+} from '@prisma/client';
+
+/**
+ * Input types for data operations
+ */
+
+export interface CreateProductInput {
+  basicInfo: ProductBasicInfoInput;
+  storeId: string;
+}
+
+// Use Partial of ProductBasicInfoInput for update operations
+export type UpdateProductInput = Partial<ProductBasicInfoInput>;
+
+export interface GetProductsFilters {
+  storeId: string;
+  page?: number;
+  pageSize?: number;
+  search?: string;
+  status?: ProductStatus;
+  isDigital?: boolean;
+  isFeatured?: boolean;
+  isNew?: boolean;
+  sortBy?: 'name' | 'createdAt' | 'updatedAt' | 'price' | 'stock';
+  sortOrder?: 'asc' | 'desc';
+  /** When provided, totalStock reflects only this branch's inventory instead of the global sum. */
+  branchId?: string;
+}
+
+/**
+ * Paginated response types
+ */
+
+/**
+ * Serialized ProductVariant with Decimal fields converted to number for Client Component compatibility.
+ */
+export type SerializedProductVariant = Omit<ProductVariant, 'price' | 'promotionalPrice' | 'cost'> & {
+  price: number;
+  promotionalPrice: number | null;
+  cost: number | null;
+  totalStock: number;
+  inventory: { branchName: string; quantity: number }[];
+  attributeValues?: {
+    value: string;
+    attribute: {
+      name: string;
+      type: AttributeType;
+    };
+  }[];
+};
+
+/**
+ * Product shape for list views (admin/storefront)
+ */
+export type ProductListItem = Product & {
+  images: ProductImage[];
+  variants: SerializedProductVariant[];
+  hasActiveCampaign: boolean;
+};
+
+export interface PaginatedProducts {
+  data: ProductListItem[];
+  total: number;
+  /** Total products for the store ignoring filters (used for quota checks) */
+  totalAll: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+}
+
+/**
+ * Service layer input types
+ * These are used by service functions to create complete products
+ */
+
+export interface AttributeValueInput {
+  id: string;
+  value: string;
+}
+
+export interface AttributeInput {
+  name: string;
+  type: AttributeType;
+  values: AttributeValueInput[];
+}
+
+export interface VariantInput {
+  sku: string;
+  price: number;
+  promotionalPrice?: number;
+  cost?: number;
+  attributeValueIds?: string[];
+  barcode?: string;
+  initialStock?: number;
+
+  // Physical (per-variant; omitted for digital products or variants without data yet)
+  weight?: number;
+  weightUnit?: string;
+  width?: number;
+  widthUnit?: string;
+  height?: number;
+  heightUnit?: string;
+  depth?: number;
+  depthUnit?: string;
+
+  // Digital (per-variant; omitted for physical products or variants without data yet)
+  downloadUrl?: string;
+  fileName?: string;
+  fileType?: string;
+  fileSize?: number;
+  expirationDate?: Date;
+  downloadLimit?: number;
+}
+
+export interface ImageInput {
+  url: string;
+  altText?: string;
+  position: number;
+  isPrimary: boolean;
+  /** Non-destructive crop coordinates (0.0–1.0 fractions). Null clears existing crop. */
+  cropCoords?: CropCoords | null;
+}
+
+export interface DigitalProductInput {
+  downloadUrl: string;
+  fileName: string;
+  fileType: string;
+  fileSize: number;
+  expirationDate?: Date;
+  downloadLimit?: number;
+}
+
+export interface PhysicalProductInput {
+  weight?: number;
+  weightUnit?: string;
+  width?: number;
+  widthUnit?: string;
+  height?: number;
+  heightUnit?: string;
+  depth?: number;
+  depthUnit?: string;
+}
+
+export interface InventoryInput {
+  variantSku: string;
+  branchId: string;
+  quantity: number;
+  lowStockThreshold?: number;
+}
+
+export interface UpdateInventoryInput {
+  variantId: string;
+  branchId: string;
+  quantity: number;
+  lowStockThreshold: number;
+}
+
+export interface CreateFullProductInput {
+  basicInfo: ProductBasicInfoInput;
+  storeId: string;
+  attributes?: AttributeInput[];
+  variants?: VariantInput[];
+  images?: ImageInput[];
+  digitalProduct?: DigitalProductInput;
+  physicalProduct?: PhysicalProductInput;
+  inventory?: InventoryInput[];
+}
+
+export interface UpdateFullProductInput {
+  basicInfo?: Partial<ProductBasicInfoInput>;
+  attributes?: AttributeInput[];
+  variants?: VariantInput[];
+  images?: ImageInput[];
+  digitalProduct?: DigitalProductInput;
+  physicalProduct?: PhysicalProductInput;
+  inventory?: InventoryInput[];
+}
+
+/**
+ * Extended types with relationships
+ * Using Prisma types directly with includes
+ */
+
+export type ProductWithAllRelations = Product & {
+  variants: ProductVariant[];
+  images: ProductImage[];
+  digitalProduct: DigitalProduct | null;
+  physicalProduct: PhysicalProduct | null;
+  attributes: (ProductAttribute & {
+    values: ProductAttributeValue[];
+  })[];
+  _count: {
+    variants: number;
+    images: number;
+    reviews: number;
+  };
+};
+
+/**
+ * Product List Search Params Type
+ *
+ * Type for nuqs parsers used in ProductListContainer
+ */
+export interface ProductListSearchParams {
+  search: string;
+  status: ProductStatus | null;
+  sort: 'name' | 'createdAt' | 'updatedAt' | 'price' | 'stock';
+  page: number;
+  pageSize: number;
+}
+
+/**
+ * Product List Filters Type
+ *
+ * Type for filter state in ProductListContainer
+ */
+export interface ProductListFilters {
+  search: string;
+  status: ProductStatus | null;
+  sort: 'name' | 'createdAt' | 'updatedAt' | 'price' | 'stock';
+}
+
+/**
+ * Product Bulk Actions Type
+ *
+ * Type for bulk action operations
+ */
+export type ProductBulkAction = 'delete' | 'archive' | 'activate' | 'draft';
+
+/**
+ * Bulk Product Operation
+ *
+ * Discriminated union for bulk operations on multiple products.
+ * Used in the bulk-update-products action.
+ */
+export type BulkProductOperation =
+  | { type: 'delete' }
+  | { type: 'archive' }
+  | { type: 'activate' }
+  | { type: 'draft' }
+  | { type: 'status'; status: 'ACTIVE' | 'DRAFT' | 'ARCHIVED' };
+
+/**
+ * Inventory Types
+ */
+
+export type InventoryStatus = 'in_stock' | 'low_stock' | 'out_of_stock';
+
+export interface InventoryStatusResponse {
+  status: InventoryStatus;
+  quantity: number;
+  lowStockThreshold: number;
+}
+
+/**
+ * Review Types
+ */
+
+export interface CreateReviewInput {
+  productId: string;
+  orderItemId: string;
+  rating: number;
+  title: string;
+  body?: string;
+}
+
+export interface CreateReviewDataInput extends CreateReviewInput {
+  userId: string;
+  orderId: string;
+}
+
+/**
+ * Review with user relation
+ */
+export type ProductReviewWithUser = ProductReview & {
+  user: {
+    username: string;
+    email: string;
+    isAnonymized: boolean;
+  };
+};
+
+export interface PaginatedReviews {
+  reviews: ProductReviewWithUser[];
+  total: number;
+  averageRating: number;
+  page: number;
+  limit: number;
+}
+
+/**
+ * Bundle Types
+ */
+
+export interface CreateBundleInput {
+  storeId: string;
+  name: string;
+  description?: string;
+  price: number;
+  isActive: boolean;
+  items: {
+    productId: string;
+    variantId?: string;
+    quantity: number;
+  }[];
+}
+
+export interface CreateBundleDataInput extends CreateBundleInput {
+  storeId: string;
+}
+
+export interface UpdateBundleInput extends CreateBundleInput {
+  id: string;
+}
+
+/**
+ * Digital Product Types
+ */
+
+export interface GetDownloadUrlInput {
+  productId: string;
+  orderItemId: string;
+}
+
+export interface DownloadUrlResponse {
+  downloadUrl: string;
+  fileName: string;
+  fileSize: number;
+  downloadsRemaining?: number;
+}
+
+export interface DeleteVariantResult {
+  convertedToSimple: boolean;
+}
+
+/**
+ * Re-export Prisma types for convenience
+ */
+export type {
+  Product,
+  ProductVariant,
+  ProductImage,
+  DigitalProduct,
+  PhysicalProduct,
+  ProductAttribute,
+  ProductAttributeValue,
+  ProductStatus,
+  AttributeType,
+  ProductReview,
+};

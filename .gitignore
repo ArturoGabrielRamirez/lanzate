@@ -9,7 +9,7 @@
 !.yarn/plugins
 !.yarn/releases
 !.yarn/versions
-access.log
+
 # testing
 /coverage
 
@@ -29,9 +29,17 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
+bun-debug.log*
 
-# env files (can opt-in for committing if needed)
-.env*
+# env files (exclude all except .env.example)
+.env
+.env*.local
+.env.development
+.env.production
+.env.test
+
+scripts/screenshots/.auth/
+scripts/screenshots/output/
 
 # vercel
 .vercel
@@ -40,7 +48,34 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-/prisma/generated/prisma
+# IDE
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.idea
+*.swp
+*.swo
+*~
 
+# OS
+Thumbs.db
 access-*
 access-*.log.gz
+
+CLAUDE.md
+/agent_docs
+
+.claude/
+*.claude-backup
+settings.local.json
+*storybook.log
+storybook-static
+
+# working notes (temporary, not meant for the repo)
+variant-physical-digital-migration-notes.md
+
+# Agent skills (installed locally, tracked via skills-lock.json)
+/.agents/
+

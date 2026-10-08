@@ -1,0 +1,93 @@
+/**
+ * Force-Close Abandoned Stores Service
+ *
+ * Closes every store whose owner's account has been anonymized — the
+ * 30-day account-deletion grace period has lapsed and there's no owner
+ * left to manage the store.
+ *
+ * Unlike the self-service deleteStoreService, this does NOT block on open
+ * orders: there is no owner left to resolve them, so the store must close
+ * regardless. It reuses deleteStoreData (the same soft-close update Phase 2
+ * built), just skips deleteStoreService's open-orders guard.
+ *
+ * Also disconnects the store's MercadoPago marketplace connection, if any —
+ * no owner left to manage it, and leaving a seller's OAuth tokens stored
+ * against an anonymized account is its own data-hygiene problem.
+ *
+ * Also deactivates active StoreEmployee rows and cancels pending
+ * StoreInvitations for the store, same as the self-service close path —
+ * there's no owner left to manage staff on an abandoned store either.
+ *
+ * Also archives (soft-deletes) the store's still-active branches, same as
+ * the self-service close path — see deleteStoreService for why this
+ * matters (Branch.deletedAt staying null for a closed store let the AI
+ * assistant read/write against it; docs/account-store-branch-lifecycle.md
+ * §2.2). Arguably more important here than in the self-service path: an
+ * abandoned store has no owner left to notice or care, so a dangling
+ * "active" branch sits unflagged indefinitely instead of just until the
+ * next login.
+ *
+ * Called only by the /api/stores/close-abandoned cron endpoint — never
+ * directly by a user-facing action.
+ */
+
+import { Prisma } from '@prisma/client';
+
+import { cancelPendingStoreInvitationsByStoreData } from '@/features/employees/data/cancel-store-invitations.data';
+import { deactivateStoreEmployeesByStoreData } from '@/features/employees/data/deactivate-store-employees.data';
+import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
+import { insertActivityLog } from '@/features/global/data/insert-activity-log.data';
+import { disconnectMercadoPagoService } from '@/features/marketplace/services/disconnect-mercadopago.service';
+import { archiveStoreBranchesData } from '@/features/stores/data/archive-store-branches.data';
+import { deleteStoreData } from '@/features/stores/data/delete-store.data';
+import { getStoresOfAnonymizedOwnersData } from '@/features/stores/data/get-stores-of-anonymized-owners.data';
+import { prisma } from '@/lib/prisma';
+
+export interface ForceCloseAbandonedStoresResult {
+  closedCount: number;
+  closedSubdomains: string[];
+}
+
+export async function forceCloseAbandonedStoresService(): Promise<ForceCloseAbandonedStoresResult> {
+  const candidates = await getStoresOfAnonymizedOwnersData();
+  const closedSubdomains: string[] = [];
+
+  for (const store of candidates) {
+    // Lock the store row before re-checking inside the transaction — a
+    // plain tx-scoped read does NOT close the TOCTOU window under Postgres'
+    // default READ COMMITTED (a duplicate cron retry could read
+    // deletedAt=null before either run commits). Same pattern as
+    // deleteStoreService (docs/store-delete.md §Hallazgos #57).
+    const didClose = await prisma.$transaction(async (tx) => {
+      await tx.$executeRaw(Prisma.sql`SELECT 1 FROM "stores" WHERE "id" = ${store.id} FOR UPDATE`);
+
+      const current = await tx.store.findUnique({ where: { id: store.id }, select: { deletedAt: true } });
+      if (!current || current.deletedAt) return false;
+
+      await deleteStoreData(store.id, tx);
+      await archiveStoreBranchesData(store.id, tx);
+      await deactivateStoreEmployeesByStoreData(store.id, tx);
+      await cancelPendingStoreInvitationsByStoreData(store.id, tx);
+      return true;
+    });
+
+    if (!didClose) continue;
+
+    closedSubdomains.push(store.subdomain);
+
+    await disconnectMercadoPagoService(store.id).catch((e) =>
+      console.error('[forceCloseAbandonedStoresService] MercadoPago disconnect error:', e)
+    );
+
+    insertActivityLog({
+      userId: store.ownerId,
+      storeId: store.id,
+      action: ACTIVITY_ACTIONS.STORE_DELETED,
+      entityType: ENTITY_TYPES.STORE,
+      entityId: store.id,
+      details: 'Store closed automatically — owner account deletion grace period lapsed.',
+    }).catch((e) => console.error('[forceCloseAbandonedStoresService] Log error:', e));
+  }
+
+  return { closedCount: closedSubdomains.length, closedSubdomains };
+}

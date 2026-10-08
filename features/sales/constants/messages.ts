@@ -1,0 +1,55 @@
+/**
+ * Sales Messages Constants
+ *
+ * Translation keys for user-facing messages across the sales feature.
+ * Values are next-intl keys — clients call t(result.message) to display.
+ */
+
+export const SALE_SUCCESS_MESSAGES = {
+  STORES_LOADED: 'success.sale.storesLoaded',
+  SALE_NUMBER_LOADED: 'success.sale.saleNumberLoaded',
+} as const
+
+export const SALE_ERROR_MESSAGES = {
+  NOT_AUTHENTICATED: 'errors.sale.notAuthenticated',
+  STORE_REQUIRED: 'errors.sale.storeRequired',
+} as const
+
+export const ORDER_SUCCESS_MESSAGES = {
+  CREATED: 'success.order.created',
+  CHECKOUT_CREATED: 'success.order.checkoutCreated',
+  CANCELLED: 'success.order.cancelled',
+  REFUNDED: 'success.order.refunded',
+  FETCHED: 'success.order.fetched',
+  UPDATED: 'success.order.updated',
+} as const
+
+export const ORDER_ERROR_MESSAGES = {
+  NOT_AUTHENTICATED: 'errors.order.notAuthenticated',
+  NOT_FOUND: 'errors.order.notFound',
+  STORE_OWNER_PENDING_DELETION: 'errors.order.storeOwnerPendingDeletion',
+} as const
+
+export const ORDER_VALIDATION_MESSAGES = {
+  STORE_ID_REQUIRED: 'errors.order.storeIdRequired',
+  BRANCH_ID_REQUIRED: 'errors.order.branchIdRequired',
+  ITEMS_REQUIRED: 'errors.order.itemsRequired',
+  ITEMS_MIN: 'errors.order.itemsMin',
+  VARIANT_ID_INVALID: 'errors.order.variantIdInvalid',
+  PRODUCT_ID_REQUIRED: 'errors.order.productIdRequired',
+  PRODUCT_ID_INVALID: 'errors.order.productIdInvalid',
+  QUANTITY_REQUIRED: 'errors.order.quantityRequired',
+  QUANTITY_MIN: 'errors.order.quantityMin',
+  QUANTITY_INTEGER: 'errors.order.quantityInteger',
+  PRICE_REQUIRED: 'errors.order.priceRequired',
+  PRICE_MIN: 'errors.order.priceMin',
+  PRICE_MAX: 'errors.order.priceMax',
+  CUSTOM_UNIT_PRICE_MIN: 'errors.order.customUnitPriceMin',
+  CLIENT_REFERENCE_ID_INVALID: 'errors.order.clientReferenceIdInvalid',
+  CHECKOUT_MODE_INVALID: 'errors.order.checkoutModeInvalid',
+  FULFILLMENT_TYPE_INVALID: 'errors.order.fulfillmentTypeInvalid',
+  DELIVERY_ADDRESS_REQUIRED: 'errors.order.deliveryAddressRequired',
+  PAYMENT_METHOD_INVALID: 'errors.order.paymentMethodInvalid',
+  PAYMENT_AMOUNT_MIN: 'errors.order.paymentAmountMin',
+  QUOTE_EXPIRES_AT_INVALID: 'errors.order.quoteExpiresAtInvalid',
+} as const

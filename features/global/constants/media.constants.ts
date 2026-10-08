@@ -1,0 +1,77 @@
+// ─── Upload progress states (simulated) ─────────────────────────────────────
+export const UPLOAD_PROGRESS_START = 10;
+export const UPLOAD_PROGRESS_PROCESSING = 50;
+export const UPLOAD_PROGRESS_COMPLETE = 100;
+
+// ─── Storage ─────────────────────────────────────────────────────────────────
+/** Cache-Control value for Supabase Storage uploads (seconds as string). */
+export const MEDIA_CACHE_CONTROL = '3600';
+
+// ─── Camera ──────────────────────────────────────────────────────────────────
+export const CAMERA_VIDEO_IDEAL_WIDTH = 1280;
+export const CAMERA_VIDEO_IDEAL_HEIGHT = 720;
+/** JPEG quality for initial photo capture (before confirm). */
+export const CAMERA_CAPTURE_QUALITY = 0.9;
+/** WebP/JPEG quality for final image export (confirm photo, canvas export). */
+export const IMAGE_EXPORT_QUALITY = 0.85;
+
+// ─── Barcode scanner ─────────────────────────────────────────────────────────
+/** Debounce to prevent the same barcode from firing twice in quick succession (ms). */
+export const BARCODE_DEBOUNCE_MS = 1500;
+export const BARCODE_FORMATS = [
+  'ean_13',
+  'ean_8',
+  'upc_a',
+  'upc_e',
+  'code_128',
+  'code_39',
+  'qr_code',
+  'data_matrix',
+] as const;
+
+// ─── Canvas editor defaults ───────────────────────────────────────────────────
+export const CANVAS_BRUSH_SIZE_DEFAULT = 20;
+export const CANVAS_BRUSH_SIZE_MIN = 5;
+export const CANVAS_BRUSH_SIZE_MAX = 100;
+export const CANVAS_BRUSH_SIZE_STEP = 5;
+export const CANVAS_OPACITY_DEFAULT = 100;
+export const CANVAS_ZOOM_DEFAULT = 100;
+export const CANVAS_ZOOM_MIN = 50;
+export const CANVAS_ZOOM_MAX = 200;
+export const CANVAS_ZOOM_STEP = 10;
+/** Max undo/redo history states kept in memory. */
+export const CANVAS_HISTORY_MAX_STATES = 20;
+/** Delay before loading image into canvas after mount (ms). */
+export const CANVAS_IMAGE_LOAD_DELAY_MS = 200;
+
+// ─── Crop defaults ────────────────────────────────────────────────────────────
+/** Initial crop size (%) for square aspect ratios. */
+export const CROP_SIZE_SQUARE = 65;
+/** Initial crop size (%) for wide (≥16:9) aspect ratios. */
+export const CROP_SIZE_WIDE = 75;
+/** Initial crop size (%) for other aspect ratios. */
+export const CROP_SIZE_OTHER = 60;
+export const CROP_MIN_WIDTH = 50;
+export const CROP_MIN_HEIGHT = 50;
+
+// ─── Background removal progress ─────────────────────────────────────────────
+/** Simulated progress target before real AI processing begins (%). */
+export const BG_REMOVAL_PROGRESS_TARGET = 90;
+export const BG_REMOVAL_PROGRESS_INCREMENT = 1;
+/** Interval between progress ticks during simulation (ms). */
+export const BG_REMOVAL_PROGRESS_TICK_MS = 100;
+/** Duration to show 100% progress before transitioning to editor (ms). */
+export const BG_REMOVAL_COMPLETION_DELAY_MS = 300;
+
+// ─── Checkerboard transparency pattern ───────────────────────────────────────
+/** Inline CSS style for visualizing transparency (used in canvas/compare views). */
+export const CHECKERBOARD_BG_STYLE = {
+  backgroundImage: [
+    'linear-gradient(45deg, #ccc 25%, transparent 25%)',
+    'linear-gradient(-45deg, #ccc 25%, transparent 25%)',
+    'linear-gradient(45deg, transparent 75%, #ccc 75%)',
+    'linear-gradient(-45deg, transparent 75%, #ccc 75%)',
+  ].join(', '),
+  backgroundSize: '20px 20px',
+  backgroundPosition: '0 0, 0 10px, 10px -10px, -10px 0px',
+} as const;

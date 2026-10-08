@@ -1,0 +1,145 @@
+/**
+ * Email Service Types
+ *
+ * Type definitions for the Resend-based email service and
+ * all branded email templates.
+ */
+
+import type { ReactElement } from 'react';
+
+/**
+ * Input type for the sendEmail service function.
+ */
+export interface SendEmailInput {
+  to: string;
+  subject: string;
+  react: ReactElement;
+  replyTo?: string;
+}
+
+/**
+ * Props for the WelcomeEmail template.
+ */
+export interface WelcomeEmailProps {
+  email: string;
+}
+
+/**
+ * Props for the PasswordResetEmail template.
+ */
+export interface PasswordResetEmailProps {
+  email: string;
+}
+
+/**
+ * Props for the StoreCreatedEmail template.
+ */
+export interface StoreCreatedEmailProps {
+  email: string;
+  storeName: string;
+}
+
+/**
+ * Props for the StoreClosedEmail template.
+ */
+export interface StoreClosedEmailProps {
+  email: string;
+  storeName: string;
+}
+
+/**
+ * Props for the BranchCreatedEmail template.
+ */
+export interface BranchCreatedEmailProps {
+  email: string;
+  storeName: string;
+  branchName: string;
+  /** Set only when the actor isn't the owner — an employee with can_manage_branches created this. */
+  createdByEmail?: string;
+}
+
+/**
+ * Props for the BranchDeletedEmail template.
+ */
+export interface BranchDeletedEmailProps {
+  email: string;
+  storeName: string;
+  branchName: string;
+  /** Set only when the actor isn't the owner — an employee with can_manage_branches archived this. */
+  deletedByEmail?: string;
+  /** Only present when the branch had stock to resolve. */
+  stockResolutionType?: 'transfer' | 'discard';
+}
+
+/**
+ * Props for the FirstProductEmail template.
+ */
+export interface FirstProductEmailProps {
+  email: string;
+  productName: string;
+}
+
+/**
+ * Props for the ContactNotificationEmail template.
+ * Sent to the support team when a visitor submits the contact form.
+ */
+export interface ContactNotificationEmailProps {
+  name: string;
+  email: string;
+  category: string;
+  message: string;
+}
+
+/**
+ * Props for the ReplyEmail template.
+ * Sent to the user when a support agent replies to their inquiry.
+ */
+export interface ReplyEmailProps {
+  recipientName?: string;
+  category?: string;
+  originalMessage: string;
+  replyMessage: string;
+  agentName?: string;
+}
+
+/**
+ * Props for the OtpEmail template.
+ * Sent when the user must verify a critical operation via a one-time code.
+ */
+export interface OtpEmailProps {
+  email: string;
+  code: string;
+}
+
+export interface DeletionRequestedEmailProps {
+  email: string;
+  scheduledDate: string;
+  gracePeriodDays: number;
+}
+
+export interface DeletionCancelledEmailProps {
+  email: string;
+}
+
+export interface DeletionExecutedEmailProps {
+  email: string;
+}
+
+export interface OrdersClaimedEmailProps {
+  email: string;
+  orderCount: number;
+}
+
+export interface StoreInvitationAcceptedEmailProps {
+  storeName: string;
+  accepterName: string;
+  role: 'MANAGER' | 'EMPLOYEE';
+  storeUrl: string;
+}
+
+export interface StoreInvitationEmailProps {
+  storeName: string;
+  inviterName: string;
+  role: 'MANAGER' | 'EMPLOYEE';
+  inviteUrl: string;
+}

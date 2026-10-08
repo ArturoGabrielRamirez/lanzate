@@ -1,20 +1,51 @@
-"use server"
+'use server';
 
-import { actionWrapper } from "@/features/global/utils";
-import { selectStoreBySubdomainData } from "@/features/stores/data/select-store-by-subdomain.data";
+import { actionWrapper } from '@/features/global/utils/action-wrapper';
+import { formatError, formatSuccess } from '@/features/global/utils/format-response';
+import { STORE_ERROR_MESSAGES, STORE_SUCCESS_MESSAGES } from '@/features/stores/constants';
+import { findStoreBySubdomainData } from '@/features/stores/data';
+import type { SerializedStore } from '@/features/stores/types';
 
-
+/**
+ * Get Store by Subdomain Server Action
+ *
+ * Fetches a store by its subdomain for storefront routing.
+ * Used by the placeholder storefront page to verify store existence.
+ *
+ * Flow:
+ * 1. Validate subdomain is provided
+ * 2. Call findStoreBySubdomainData to fetch store from database
+ * 3. Validate store was found
+ * 4. Return success with store data
+ *
+ * @param subdomain - The subdomain to search for
+ * @returns ServerResponse with store data or error
+ *
+ * @example
+ * ```tsx
+ * const result = await getStoreBySubdomainAction('my-store');
+ *
+ * if (!result.hasError && result.payload) {
+ *   // Store found
+ *   console.log(result.payload.name);
+ * }
+ * ```
+ */
 export async function getStoreBySubdomainAction(subdomain: string) {
-    return actionWrapper(async () => {
-        const { payload: store, hasError, message } = await selectStoreBySubdomainData(subdomain);
+  return actionWrapper<SerializedStore | null>(async () => {
+    if (!subdomain || subdomain.trim() === '') {
+      throw new Error(STORE_ERROR_MESSAGES.SUBDOMAIN_REQUIRED);
+    }
 
-        if (hasError) throw new Error(message);
+    const store = await findStoreBySubdomainData(subdomain.toLowerCase());
 
-        return {
-            message: "Tienda recuperada con éxito desde la base de datos",
-            payload: store,
-            hasError: false
-        };
+    if (!store) {
+      return formatError(STORE_ERROR_MESSAGES.NOT_FOUND);
+    }
 
+    return formatSuccess(STORE_SUCCESS_MESSAGES.FOUND, {
+      ...store,
+      taxRate: store.taxRate.toNumber(),
     });
+  });
 }

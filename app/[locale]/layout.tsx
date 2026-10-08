@@ -1,72 +1,63 @@
-import { NextIntlClientProvider } from 'next-intl'
-import { NuqsAdapter } from 'nuqs/adapters/next/app'
+import { notFound } from 'next/navigation';
+import { NextIntlClientProvider } from 'next-intl';
+import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
+import { NuqsAdapter } from 'nuqs/adapters/next/app';
 
-import { GlobalEmailConfirmationDetector } from '@/features/auth/components'
-import { FloatingDockContainer } from '@/features/floating-dock/components'
-import { Footer } from "@/features/footer/components"
-import { GlobalShortcutsWrapper } from '@/features/global/components'
-import { Header } from "@/features/header/components"
-import { NextThemeProvider, SubdomainProvider } from "@/features/layout/components"
-import { ChatDoc } from "@/features/layout/components/chat-doc"
-import { ChatProvider } from "@/features/layout/components/chat-provider"
-import { LayoutType } from '@/features/layout/types'
-import { getCurrentUserPermissionsAction } from '@/features/plans/actions/get-current-user-permissions.action'
-import { PlanProvider } from '@/features/plans/components/plan-provider'
-import { BProgressProvider } from "@/features/shadcn/components/bprogress-provider"
-import { CookiePanel } from '@/features/shadcn/components/ui/cookie-banner-1'
-import { Toaster } from "@/features/shadcn/components/ui/sonner"
+import { ProgressBar } from "@/features/global/components/progress-bar/progress-bar";
+import { ThemeProvider } from '@/features/layout/components/theme-provider';
+import type { LocaleLayoutPropsWithParams, LocaleMetadataProps } from "@/features/layout/types";
+import { Toaster } from '@/features/shadcn/components/ui/toaster';
+import { type Locale, routing } from '@/i18n/routing';
 
-export default async function RootLayout({ children, params }: LayoutType) {
+import type { Metadata } from "next";
 
+export async function generateMetadata({ params }: LocaleMetadataProps): Promise<Metadata> {
   const { locale } = await params;
-  const { payload: user } = await getCurrentUserPermissionsAction();
+  const t = await getTranslations({ locale, namespace: 'metadata' });
+
+  return {
+    title: {
+      template: 'Lanzate | %s',
+      default: t('defaultTitle'),
+    },
+    description: t('defaultDescription'),
+    alternates: {
+      languages: {
+        en: '/en',
+        es: '/es',
+      },
+    },
+    other: {
+      'current-locale': locale,
+    },
+  };
+}
+
+export function generateStaticParams() {
+  return routing.locales.map((locale) => ({ locale }));
+}
+
+export default async function LocaleLayout({ children, params }: LocaleLayoutPropsWithParams) {
+  const { locale } = await params;
+
+  setRequestLocale(locale);
+
+  if (!routing.locales.includes(locale as Locale)) {
+    notFound();
+  }
+
+  const messages = await getMessages({ locale });
 
   return (
-    <NextThemeProvider
-      attribute="class"
-      defaultTheme="system"
-      enableSystem
-      disableTransitionOnChange
-    >
-      <GlobalShortcutsWrapper>
-        <NuqsAdapter>
-          <NextIntlClientProvider locale={locale}>
-            <BProgressProvider options={{ showSpinner: true }} startOnLoad spinnerPosition="bottom-right" shallowRouting={false}>
-              <ChatProvider>
-                <PlanProvider user={user}>
-                  <SubdomainProvider
-                    adminLayout={(
-                      <>
-                        <Header />
-                        <main className='flex flex-col grow'>
-                          {children}
-                        </main>
-                        <FloatingDockContainer />
-                        <Footer />
-                        <ChatDoc />
-                        <Toaster position="top-center" richColors />
-                        <GlobalEmailConfirmationDetector />
-                        <CookiePanel
-                          privacyHref='/privacy-policy'
-                          termsHref='/terms-and-conditions'
-                        />
-                      </>
-                    )}
-                    userLayout={(
-                      <>
-                        {children}
-                        <ChatDoc />
-                        <GlobalEmailConfirmationDetector />
-                        <Toaster position="top-center" richColors />
-                      </>
-                    )}
-                  />
-                </PlanProvider>
-              </ChatProvider>
-            </BProgressProvider>
+    <NuqsAdapter>
+      <ProgressBar>
+        <ThemeProvider>
+          <NextIntlClientProvider messages={messages}>
+            {children}
+            <Toaster richColors={true} closeButton position="top-center" />
           </NextIntlClientProvider>
-        </NuqsAdapter>
-      </GlobalShortcutsWrapper>
-    </NextThemeProvider>
-  )
+        </ThemeProvider>
+      </ProgressBar>
+    </NuqsAdapter>
+  );
 }

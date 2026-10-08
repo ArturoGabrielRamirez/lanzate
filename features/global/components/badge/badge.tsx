@@ -1,0 +1,43 @@
+"use client"
+
+import { badgeVariants } from "@/features/global/components/badge/badge-variants"
+import { type BadgeProps } from "@/features/global/types/badge.types"
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/features/shadcn/components/ui/tooltip"
+import { cn } from "@/features/shadcn/utils/cn"
+
+
+function Badge({ className, variant, size, shape, tooltip, showDot, pulse, children, ...props }: BadgeProps) {
+    const badge = (
+        <div
+            className={cn(badgeVariants({ variant, size, shape, className }), showDot && "relative", pulse && "animate-pulse")}
+            {...props}
+        >
+            {children}
+            {showDot && (
+                <span className="absolute right-0 top-0 flex h-2 w-2">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-destructive opacity-75"></span>
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-destructive"></span>
+                </span>
+            )}
+        </div>
+    )
+
+    if (tooltip) {
+        return (
+            <TooltipProvider>
+                <Tooltip>
+                    <TooltipTrigger asChild>
+                        {badge}
+                    </TooltipTrigger>
+                    <TooltipContent>
+                        <p>{tooltip}</p>
+                    </TooltipContent>
+                </Tooltip>
+            </TooltipProvider>
+        )
+    }
+
+    return badge
+}
+
+export { Badge, badgeVariants }

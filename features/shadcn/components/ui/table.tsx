@@ -2,7 +2,7 @@
 
 import * as React from "react"
 
-import { cn } from "@/lib/utils"
+import { cn } from "@/features/shadcn/utils/cn"
 
 function Table({ className, ...props }: React.ComponentProps<"table">) {
   return (

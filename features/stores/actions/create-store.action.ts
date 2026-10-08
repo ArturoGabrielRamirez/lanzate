@@ -1,72 +1,71 @@
-"use server"
+'use server';
 
-import { revalidatePath } from "next/cache"
+import { revalidatePath } from 'next/cache';
 
-import { insertLogEntry } from "@/features/global/data/insert-log-entry.data"
-import { actionWrapper } from "@/features/global/utils"
-import { insertStoreData } from "@/features/stores/data"
-import { CreateStoreFormType } from "@/features/stores/schemas"
-import { ProcessedCreateStoreData } from "@/features/stores/types"
-import { processOpeningHours, processPaymentMethods, processShippingMethods } from "@/features/stores/utils"
+import { requireAuth } from '@/features/auth/utils';
+import { StoreCreatedEmail } from '@/features/global/components/email-templates';
+import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
+import { sendEmail } from '@/features/global/services/email.service';
+import { fireLog } from '@/features/global/utils';
+import { actionWrapper } from '@/features/global/utils/action-wrapper';
+import { formatSuccess } from '@/features/global/utils/format-response';
+import { STORE_ERROR_MESSAGES, STORE_SUCCESS_MESSAGES, STORES_REVALIDATE_DASHBOARD_PATH, STORES_REVALIDATE_PATH } from '@/features/stores/constants';
+import { createStoreMultiStepSchema } from '@/features/stores/schemas/schemaFactory';
+import { createStoreService } from '@/features/stores/services';
+import type { SerializedStore } from '@/features/stores/types';
 
-export async function createStoreAction(payload: CreateStoreFormType, userId: number) {
-    /* console.log("🚀 ~ createStoreAction ~ payload:", payload) */
-    /* console.log("🚀 ~ createStoreAction ~ userId:", userId) */
-    return actionWrapper(async () => {
+/**
+ * Create Store Server Action
+ *
+ * Handles store creation with account-type-based limits and multi-step data.
+ * Creates a store and its initial main branch for the authenticated user.
+ *
+ * Flow:
+ * 1. Get current authenticated user from Supabase
+ * 2. Fetch database user record by Supabase ID
+ * 3. Validate input data with createStoreMultiStepSchema
+ * 4. Call createStoreService (enforces account limits and creates initial branch)
+ * 5. Fire-and-forget: send StoreCreatedEmail
+ * 6. Fire-and-forget: log STORE_CREATED activity
+ * 7. Revalidate dashboard and stores paths
+ * 8. Return created store — navigation is handled by the client
+ *
+ * @param data - JSON data containing store and initial branch fields
+ * @returns ServerResponse with created store or error
+ */
+export async function createStoreAction(data: Record<string, unknown>) {
+  return actionWrapper<SerializedStore>(async () => {
+    const { dbUser } = await requireAuth(STORE_ERROR_MESSAGES.NOT_AUTHENTICATED);
 
-        //Check user is authenticated
-        if (!userId) throw new Error("Usuario no autenticado")
+    const validatedData = await createStoreMultiStepSchema().validate(data, {
+      abortEarly: false,
+      stripUnknown: true,
+    });
 
-        //Check user account type allows store creation
-        /* const canCreate = await canCreateStore(userId) */
+    const store = await createStoreService(validatedData, dbUser.id);
 
-        //Throw error if user's account is not allowed
-        /* if (!canCreate) throw new Error("Se alcanzó el límite del plan gratuito para esta cuenta. Actualizá tu plan para crear más tiendas.") */
+    // Fire-and-forget: send store created email — never block the main response
+    sendEmail({
+      to: dbUser.email,
+      subject: `¡Tu tienda ${store.name} fue creada!`,
+      react: StoreCreatedEmail({ email: dbUser.email, storeName: store.name }),
+    }).catch((e) => console.error('[createStoreAction] Email send error:', e));
 
-        const processedOpeningHours = processOpeningHours(payload.settings?.attention_dates?.map(d => ({
-            ...d,
-            days: d.days?.filter((day): day is string => !!day)
-        })))
-        const processedShippingMethods = processShippingMethods(payload.shipping_info?.methods?.map(m => ({
-            ...m,
-            providers: m.providers?.filter((p): p is string => !!p)
-        })))
-        
-        // Extract types for the helper
-        const paymentMethodTypes = payload.payment_info?.payment_methods?.map(pm => pm.type) || []
-        const processedPaymentMethods = processPaymentMethods(paymentMethodTypes)
+    // Fire-and-forget: log store creation activity — never block the main response
+    fireLog({
+      userId: dbUser.id,
+      storeId: store.id,
+      action: ACTIVITY_ACTIONS.STORE_CREATED,
+      entityType: ENTITY_TYPES.STORE,
+      entityId: store.id,
+    });
 
-        //Create store record
-        //Create default branch
-        //Create store's initial balance
-        const { payload: newStore, hasError, message } = await insertStoreData({
-            ...payload,
-            processedOpeningHours,
-            processedShippingMethods,
-            processedPaymentMethods
-        } as ProcessedCreateStoreData, userId)
+    revalidatePath(STORES_REVALIDATE_DASHBOARD_PATH);
+    revalidatePath(STORES_REVALIDATE_PATH);
 
-        //Throw error if store was not able to be created
-        if (hasError || !newStore) throw new Error(message)
-
-        revalidatePath("/stores")
-        revalidatePath("/dashboard")
-
-        // Create action log
-        await insertLogEntry({
-            action: "CREATE",
-            entity_type: "STORE",
-            entity_id: newStore.id,
-            user_id: userId,
-            action_initiator: "Se creó una nueva tienda",
-            details: `El usuario creó la tienda ${newStore.name} (${newStore.slug})`
-        })
-
-        return {
-            hasError: false,
-            message: "Tienda creada exitosamente",
-            payload: newStore
-        }
-
-    })
+    return formatSuccess(STORE_SUCCESS_MESSAGES.CREATED, {
+      ...store,
+      taxRate: store.taxRate.toNumber(),
+    });
+  });
 }

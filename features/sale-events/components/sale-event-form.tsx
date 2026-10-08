@@ -1,0 +1,378 @@
+'use client';
+
+/**
+ * SaleEventForm Component
+ *
+ * Shared form body for Create and Edit sale event dialogs.
+ * Handles all field state via react-hook-form + Yup.
+ * Conditionally renders the product multi-select when scope=SPECIFIC_PRODUCTS.
+ *
+ * Product search uses useSaleEventProductSearch (debounced, server-side)
+ * instead of loading all products upfront.
+ */
+
+
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useTranslations } from 'next-intl';
+import { useEffect, useRef, useState } from 'react';
+import { FormProvider, type Resolver, useForm, useWatch } from 'react-hook-form';
+
+import { NumberField } from '@/features/global/components/form/number-field';
+import { formatNumber } from '@/features/global/utils/format-currency';
+import {
+  DISCOUNT_TYPE_LABELS,
+  SCOPE_LABELS,
+} from '@/features/sale-events/constants';
+import { useSaleEventProductSearch } from '@/features/sale-events/hooks';
+import { createSaleEventSchema } from '@/features/sale-events/schemas/sale-event.schema';
+import type { CreateSaleEventInput } from '@/features/sale-events/schemas/sale-event.schema';
+import type { SaleEventFormProps, SelectedProductDetail } from '@/features/sale-events/types';
+import { SaleEventDiscountType, SaleEventScope } from '@/features/sale-events/types';
+import { Skeleton } from '@/features/shadcn/components/ui/skeleton';
+
+/** Format a Date (or string/undefined) to the `datetime-local` input format */
+function toDatetimeLocal(date?: Date | string | null): string {
+  if (!date) return '';
+  const d = new Date(date);
+  if (isNaN(d.getTime())) return '';
+  return d.toISOString().slice(0, 16);
+}
+
+function readDraft(key: string): Partial<CreateSaleEventInput> | null {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveDraft(key: string, values: Partial<CreateSaleEventInput>) {
+  try {
+    localStorage.setItem(key, JSON.stringify(values));
+  } catch {}
+}
+
+function clearDraft(key: string) {
+  try {
+    localStorage.removeItem(key);
+  } catch {}
+}
+
+export function SaleEventForm({
+  storeId,
+  defaultValues,
+  initialSelectedProducts = [],
+  onSubmit,
+  isPending = false,
+  draftKey,
+}: SaleEventFormProps) {
+  const t = useTranslations('store.saleEvents');
+  const [selectedProductDetails, setSelectedProductDetails] = useState<SelectedProductDetail[]>(
+    initialSelectedProducts,
+  );
+
+  const { query, setQuery, results: productResults, isPending: isSearchPending } =
+    useSaleEventProductSearch(storeId);
+
+  const savedDraft = draftKey ? readDraft(draftKey) : null;
+
+  const methods = useForm<CreateSaleEventInput>({
+     
+    resolver: yupResolver(createSaleEventSchema) as unknown as Resolver<CreateSaleEventInput>,
+    defaultValues: {
+      name: '',
+      discountType: SaleEventDiscountType.PERCENTAGE,
+      value: 0,
+      scope: SaleEventScope.ALL_STORE,
+      startAt: undefined,
+      endAt: undefined,
+      productIds: [],
+      ...savedDraft,    // draft fills in (lower priority)
+      ...defaultValues, // passed-in values always win (edit mode)
+    },
+  });
+
+  const {
+    register,
+    handleSubmit,
+    control,
+    setValue,
+    formState: { errors },
+  } = methods;
+
+  const discountType = useWatch({ control, name: 'discountType' });
+  const scope = useWatch({ control, name: 'scope' });
+  const selectedProductIds = (useWatch({ control, name: 'productIds' }) ?? []) as string[];
+
+  const isPercentage = discountType === SaleEventDiscountType.PERCENTAGE;
+
+  const valueLabel =
+    discountType === SaleEventDiscountType.PERCENTAGE
+      ? t('form.valueLabelPct')
+      : discountType === SaleEventDiscountType.COMBO_PRICE
+      ? t('form.valueLabelCombo')
+      : t('form.valueLabelFixed');
+
+  // Save draft to localStorage whenever form values change
+  const watchedValues = useWatch({ control });
+  const isFirstRender = useRef(true);
+  useEffect(() => {
+    if (!draftKey) return;
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+    saveDraft(draftKey, watchedValues as Partial<CreateSaleEventInput>);
+  }, [watchedValues, draftKey]);
+
+  function toggleProductId(productId: string, detail?: SelectedProductDetail) {
+    if (selectedProductIds.includes(productId)) {
+      setValue('productIds', selectedProductIds.filter((id) => id !== productId), { shouldValidate: true });
+      setSelectedProductDetails((prev) => prev.filter((p) => p.id !== productId));
+    } else {
+      setValue('productIds', [...selectedProductIds, productId], { shouldValidate: true });
+      if (detail) {
+        setSelectedProductDetails((prev) => [...prev, detail]);
+      }
+    }
+  }
+
+  function handleFormSubmit(data: CreateSaleEventInput) {
+    if (draftKey) clearDraft(draftKey);
+    onSubmit(data);
+  }
+
+  /** Map ProductListItem[] to SelectOption[] inline for the checkbox list */
+  const productOptions = productResults
+    .filter((p) => p.status !== 'ARCHIVED')
+    .map((p) => {
+      const prices = p.variants.map((v) => v.price).filter((pr) => pr > 0);
+      return {
+        id: p.id,
+        name: p.name,
+        price: prices.length > 0 ? Math.min(...prices) : undefined,
+      };
+    });
+
+  return (
+    <FormProvider {...methods}>
+    <form
+      id="sale-event-form"
+      onSubmit={handleSubmit(handleFormSubmit)}
+      className="space-y-4 py-2"
+    >
+      {/* Name */}
+      <div className="space-y-1">
+        <label htmlFor="se-name" className="text-sm font-medium">
+          {t('form.name')} <span className="text-destructive">*</span>
+        </label>
+        <input
+          id="se-name"
+          type="text"
+          {...register('name')}
+          placeholder={t('form.namePlaceholder')}
+          className="w-full rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+        />
+        {errors.name && (
+          <p className="text-xs text-destructive">{errors.name.message}</p>
+        )}
+      </div>
+
+      {/* Discount Type + Value row */}
+      <div className="grid grid-cols-2 gap-3">
+        <div className="space-y-1">
+          <label htmlFor="se-discountType" className="text-sm font-medium">
+            {t('form.discountType')} <span className="text-destructive">*</span>
+          </label>
+          <select
+            id="se-discountType"
+            {...register('discountType')}
+            className="w-full rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+          >
+            {Object.entries(DISCOUNT_TYPE_LABELS).map(([key, label]) => (
+              <option key={key} value={key}>
+                {label}
+              </option>
+            ))}
+          </select>
+          {errors.discountType && (
+            <p className="text-xs text-destructive">{errors.discountType.message}</p>
+          )}
+        </div>
+
+        <NumberField
+          name="value"
+          label={valueLabel}
+          isRequired
+          prefix={!isPercentage ? '$' : undefined}
+          suffix={isPercentage ? '%' : undefined}
+          min={0}
+          max={isPercentage ? 100 : undefined}
+          step={1}
+          allowDecimals={!isPercentage}
+        />
+      </div>
+
+      {/* Scope */}
+      <div className="space-y-1">
+        <label htmlFor="se-scope" className="text-sm font-medium">
+          {t('form.scope')} <span className="text-destructive">*</span>
+        </label>
+        <select
+          id="se-scope"
+          {...register('scope')}
+          className="w-full rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+        >
+          {Object.entries(SCOPE_LABELS)
+            .filter(([key]) => key !== SaleEventScope.BUNDLE)
+            .map(([key, label]) => (
+              <option key={key} value={key}>
+                {label}
+              </option>
+            ))}
+        </select>
+        {errors.scope && (
+          <p className="text-xs text-destructive">{errors.scope.message}</p>
+        )}
+      </div>
+
+      {/* Product multi-select — only when scope=SPECIFIC_PRODUCTS */}
+      {scope === SaleEventScope.SPECIFIC_PRODUCTS && (
+        <div className="space-y-1">
+          <label className="text-sm font-medium">
+            {t('form.productIds')} <span className="text-destructive">*</span>
+          </label>
+
+          {/* Search input — drives the lazy product search hook */}
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={t('form.productSearchPlaceholder')}
+            className="w-full rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+          />
+
+          {/* Persistent selected products — always visible when there are selections */}
+          {selectedProductDetails.length > 0 && (
+            <div className="rounded-md border bg-muted/30 p-2 space-y-1">
+              <p className="text-xs font-medium text-muted-foreground px-1 pb-0.5">
+                {t('form.selectedProductsLabel')} ({selectedProductDetails.length})
+              </p>
+              {selectedProductDetails.map((product) => (
+                <label
+                  key={product.id}
+                  className="flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-sm hover:bg-muted"
+                >
+                  <input
+                    type="checkbox"
+                    checked
+                    onChange={() => toggleProductId(product.id)}
+                    className="rounded border-border"
+                  />
+                  <span className="flex-1">{product.name}</span>
+                  {product.price !== undefined && (
+                    <span className="text-xs text-muted-foreground">
+                      ${formatNumber(product.price)}
+                    </span>
+                  )}
+                </label>
+              ))}
+            </div>
+          )}
+
+          {/* Search results — conditional on query state */}
+          {query.trim() === '' ? (
+            selectedProductDetails.length === 0 && (
+              <p className="text-xs text-muted-foreground px-1">
+                {t('form.productSearchPlaceholder')}
+              </p>
+            )
+          ) : isSearchPending ? (
+            <div className="space-y-2 pt-1">
+              <Skeleton className="h-8 w-full" />
+              <Skeleton className="h-8 w-full" />
+              <Skeleton className="h-8 w-full" />
+            </div>
+          ) : (
+            <div className="max-h-48 overflow-y-auto rounded-md border bg-background p-2 space-y-1">
+              {productOptions.length === 0 ? (
+                <p className="text-xs text-muted-foreground px-1 py-2">
+                  {t('form.noProductsInStore')}
+                </p>
+              ) : productOptions.every((p) => selectedProductIds.includes(p.id)) ? (
+                <p className="text-xs text-muted-foreground px-1 py-2">
+                  {t('form.allResultsSelected')}
+                </p>
+              ) : (
+                productOptions
+                  .filter((p) => !selectedProductIds.includes(p.id))
+                  .map((product) => (
+                    <label
+                      key={product.id}
+                      className="flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-sm hover:bg-muted"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={false}
+                        onChange={() => toggleProductId(product.id, { id: product.id, name: product.name, price: product.price })}
+                        className="rounded border-border"
+                      />
+                      <span className="flex-1">{product.name}</span>
+                      {product.price !== undefined && (
+                        <span className="text-xs text-muted-foreground">
+                          ${formatNumber(product.price)}
+                        </span>
+                      )}
+                    </label>
+                  ))
+              )}
+            </div>
+          )}
+
+          {errors.productIds && (
+            <p className="text-xs text-destructive">
+              {(errors.productIds as { message?: string }).message}
+            </p>
+          )}
+        </div>
+      )}
+
+      {/* Dates row */}
+      <div className="grid grid-cols-2 gap-3">
+        <div className="space-y-1">
+          <label htmlFor="se-startAt" className="text-sm font-medium">
+            {t('form.startAt')} <span className="text-destructive">*</span>
+          </label>
+          <input
+            id="se-startAt"
+            type="datetime-local"
+            {...register('startAt', { setValueAs: (v: string) => (v ? new Date(v) : undefined) })}
+            defaultValue={toDatetimeLocal(defaultValues?.startAt as Date | undefined)}
+            className="w-full rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+          />
+          {errors.startAt && (
+            <p className="text-xs text-destructive">{errors.startAt.message}</p>
+          )}
+        </div>
+
+        <div className="space-y-1">
+          <label htmlFor="se-endAt" className="text-sm font-medium">
+            {t('form.endAt')}
+          </label>
+          <input
+            id="se-endAt"
+            type="datetime-local"
+            {...register('endAt', { setValueAs: (v: string) => (v ? new Date(v) : undefined) })}
+            defaultValue={toDatetimeLocal(defaultValues?.endAt as Date | undefined)}
+            className="w-full rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+          />
+          {errors.endAt && (
+            <p className="text-xs text-destructive">{errors.endAt.message}</p>
+          )}
+        </div>
+      </div>
+    </form>
+    </FormProvider>
+  );
+}

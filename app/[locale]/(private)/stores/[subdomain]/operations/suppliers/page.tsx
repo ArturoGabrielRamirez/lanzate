@@ -1,0 +1,20 @@
+import { getTranslations } from 'next-intl/server'
+
+import { StoreComingSoon } from "@/features/stores/components/store-coming-soon"
+
+import type { Metadata } from 'next'
+
+export async function generateMetadata(): Promise<Metadata> {
+  const tTitle = await getTranslations('store.sidebar')
+  const t = await getTranslations('profile.comingSoon')
+
+  return {
+    title: tTitle('suppliers'),
+    description: t('description'),
+  }
+}
+
+export default async function SuppliersPage() {
+  const t = await getTranslations('store.sidebar')
+  return <StoreComingSoon title={t('suppliers')} />
+}

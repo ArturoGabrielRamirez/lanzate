@@ -1,41 +1,65 @@
-"use client"
+'use client';
 
-import { Plus } from "lucide-react"
+/**
+ * New Store Card Component
+ *
+ * Dashed-border card for creating a new store.
+ * Includes animation support and store limit gating.
+ *
+ * @example
+ * ```tsx
+ * <NewStoreCard currentStoreCount={2} accountType="FREE" index={3} />
+ * ```
+ */
 
-import { Empty, EmptyHeader, EmptyTitle, EmptyMedia, EmptyDescription, EmptyContent } from "@/features/shadcn/components/empty"
-import { Card, CardContent } from "@/features/shadcn/components/ui/card"
-import { CreateStoreButton } from "@/features/stores/components/create-form/create-store-button"
-import { NewStoreCardProps } from "@/features/stores/types"
+import { motion } from 'framer-motion';
+import { Store } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
-function NewStoreCard({ userId, variant = "empty" }: NewStoreCardProps) {
+import { BaseSurface } from '@/features/global/components/base-surface/base-surface';
+import { Item } from '@/features/global/components/item/item';
+import { useIsMobile } from '@/features/global/hooks/use-mobile';
+import { CreateStoreButtonGate } from '@/features/stores/components/create-store-button-gate';
+import type { NewStoreCardProps } from '@/features/stores/types';
 
-    const isAddMore = variant === "add-more"
-    const title = isAddMore ? "Nueva tienda" : "No tenés tiendas creadas"
-    const description = isAddMore ? "¡Lleva tu negocio a otro nivel!" : "¡Creala ahora!"
+const DEFAULT_ANIMATION_DELAY = 0.1;
 
-    return (
-        <Card className="p-0 md:p-0 lg:p-0 xl:p-0 opacity-50 hover:opacity-100 transition-all h-full">
-            <CardContent className="grow flex">
-                <Empty className="lg:p-3 xl:p-3">
-                    <EmptyHeader>
-                        <EmptyMedia variant="icon">
-                            <Plus className="size-4 md:size-5 lg:size-6" />
-                        </EmptyMedia>
-                        <EmptyTitle className="leading-5 hidden md:block">
-                            {title}
-                        </EmptyTitle>
-                        <EmptyDescription className="leading-4">
-                            {description}
-                        </EmptyDescription>
-                    </EmptyHeader>
-                    <EmptyContent>
-                        <CreateStoreButton userId={userId} />
-                    </EmptyContent>
-                </Empty>
-            </CardContent>
-        </Card>
-    )
+export function NewStoreCard({
+  currentStoreCount,
+  accountType,
+  index = 0,
+  animationDelay = DEFAULT_ANIMATION_DELAY,
+}: NewStoreCardProps) {
 
+  const isMobile = useIsMobile()
+  const t = useTranslations('store.newStoreCard')
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, scale: 0.95 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.3, delay: index * animationDelay }}
+    >
+      <BaseSurface className="group h-full min-h-30 flex flex-col items-center justify-center gap-3 dark:shadow-2xl" grainy>
+        <Item
+          rounded="md"
+          layout="vertical"
+          variant="ghost"
+          icon={<Store />}
+          iconSize={isMobile ? "lg" : "2xl"}
+          iconVariant="primary"
+          size={isMobile ? "sm" : "lg"}
+          label={t('title')}
+          description={t('subtitle')}
+          className="opacity-50 group-hover:opacity-100 bg-transparent"
+        />
+        <div className="opacity-50 group-hover:opacity-100">
+          <CreateStoreButtonGate
+            currentStoreCount={currentStoreCount}
+            accountType={accountType}
+          />
+        </div>
+      </BaseSurface>
+    </motion.div>
+  );
 }
-
-export { NewStoreCard }

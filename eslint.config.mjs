@@ -1,41 +1,22 @@
-import { dirname } from "path";
-import { fileURLToPath } from "url";
+// For more info, see https://github.com/storybookjs/eslint-plugin-storybook#configuration-flat-config-format
 
-import { FlatCompat } from "@eslint/eslintrc";
-import tseslint from "@typescript-eslint/eslint-plugin";
-import tsParser from "@typescript-eslint/parser";
-import pluginImport from "eslint-plugin-import";
-import reactPlugin from "eslint-plugin-react";
+import { defineConfig, globalIgnores } from "eslint/config";
+import nextVitals from "eslint-config-next/core-web-vitals";
+import nextTs from "eslint-config-next/typescript";
+import storybook from "eslint-plugin-storybook";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-
-const compat = new FlatCompat({
-  baseDirectory: __dirname,
-});
-
-const eslintConfig = [
-  ...compat.extends(
-    "next/core-web-vitals",
-    "next/typescript",
-    "plugin:react/recommended",
-  ),
+const eslintConfig = defineConfig([
+  ...nextVitals,
+  ...nextTs,
+  // Override default ignores of eslint-config-next.
+  globalIgnores([
+    // Default ignores of eslint-config-next:
+    ".next/**",
+    "out/**",
+    "build/**",
+    "next-env.d.ts",
+  ]),
   {
-    plugins: {
-      import: pluginImport,
-      react: reactPlugin,
-      "@typescript-eslint": tseslint,
-    },
-    languageOptions: {
-      parser: tsParser,
-      parserOptions: {
-        ecmaFeatures: {
-          jsx: true,
-        },
-        sourceType: "module",
-        project: true,
-      },
-    },
     rules: {
       "no-unknown-property": "off",
       "@typescript-eslint/no-unknown-property": "off",
@@ -44,8 +25,8 @@ const eslintConfig = [
         "error",
         {
           argsIgnorePattern: "^_",
-          caughtErrors: "none"
-        }
+          caughtErrors: "none",
+        },
       ],
       "react/prop-types": "off",
       "import/order": [
@@ -78,7 +59,7 @@ const eslintConfig = [
             caseInsensitive: true,
           },
           warnOnUnassignedImports: true,
-        }
+        },
       ],
       "no-restricted-imports": [
         "error",
@@ -93,11 +74,48 @@ const eslintConfig = [
         },
       ],
       "react/react-in-jsx-scope": "off",
-      "react/function-component-definition": [
-        "error"
+      "react/function-component-definition": ["error"],
+      "react-hooks/set-state-in-effect": "off",
+      "@typescript-eslint/consistent-type-imports": [
+        "warn",
+        {
+          prefer: "type-imports",
+          fixStyle: "inline-type-imports",
+          disallowTypeAnnotations: false,
+        },
       ],
     }
+  },
+  // Interfaces que no sean Props deben vivir en types/, no en componentes
+  {
+    files: ["**/*.tsx"],
+    rules: {
+      "no-restricted-syntax": [
+        "warn",
+        {
+          selector: "ExportNamedDeclaration > TSInterfaceDeclaration[id.name!=/Props$/]",
+          message: "Las interfaces no-Props deberían vivir en types/, no en componentes .tsx.",
+        },
+      ],
+    },
+  },
+  // Actions, services, data, utils y schemas no deben definir interfaces ni types inline — van en types/
+  {
+    files: ["**/*.action.ts", "**/*.service.ts", "**/*.data.ts", "**/*.utils.ts", "**/*.schema.ts", "**/*.constants.ts"],
+    rules: {
+      "no-restricted-syntax": [
+        "warn",
+        {
+          selector: "TSInterfaceDeclaration",
+          message: "Las interfaces en action/service/data/utils/schema/constants deben vivir en el types/ de la feature.",
+        },
+      ],
+    },
+  },
+  ...storybook.configs["flat/recommended"],
+  {
+    ignores: ["node_modules/**", ".next/**", "out/**", "build/**", "next-env.d.ts"]
   }
-];
+]);
 
 export default eslintConfig;

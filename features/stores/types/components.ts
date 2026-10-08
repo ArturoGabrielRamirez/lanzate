@@ -1,0 +1,438 @@
+/**
+ * Store Component Types
+ *
+ * Props interfaces for store-related components.
+ */
+
+
+import type { SerializedBranch } from '@/features/stores/types/branch';
+import type { RawSearchParams } from '@/features/stores/types/branch-listing.types';
+import type { BranchWithPaymentMethods } from '@/features/stores/types/branch-payment-methods.types';
+import type { CheckoutSettingsRow } from '@/features/stores/types/checkout-settings.types';
+import type { PosCheckoutSettingsRow, PosPermissionsSettingsRow, PosDisplaySettingsRow } from '@/features/stores/types/pos-settings.types';
+import type { ProductWithRelations, SerializedStore, SerializedVariant } from '@/features/stores/types/store';
+
+import type { AccountType, ProductReview, SurchargeType } from '@prisma/client';
+import type { LucideIcon } from 'lucide-react';
+
+export type { SerializedVariant };
+
+export interface StoreAccessDeniedProps {
+  storeName: string;
+  backHref: string;
+}
+
+export interface InviteEmployeeDialogWrapperProps {
+  storeId: string;
+  subdomain: string;
+}
+
+export interface CreateStoreFormProps {
+    className?: string;
+}
+
+export interface CreateStoreButtonProps {
+    /** Optional className for styling customization */
+    className?: string;
+    /** Whether the button is disabled */
+    disabled?: boolean;
+}
+
+export interface FirstStoreCTAProps {
+    /** Current number of stores the user has */
+    currentStoreCount: number;
+    /** User's account type (FREE, PRO, ENTERPRISE) */
+    accountType: AccountType;
+}
+
+export interface StoreDetailProps {
+    store: SerializedStore;
+    products?: ProductWithRelations[];
+    productCount?: number;
+    branchCount?: number;
+}
+
+export interface StoresListProps {
+    stores: import('@/features/employees/types/employee.types').UserStoreItem[];
+    accountType: AccountType;
+    totalCount: number;
+}
+
+export interface StoresListSkeletonProps {
+    cardCount?: number;
+}
+
+export interface DeleteStoreButtonProps {
+    store: SerializedStore;
+}
+
+export interface StoreHeaderBarProps {
+    subdomain: string;
+}
+
+export interface StoreHeaderVisualProps {
+    store: SerializedStore;
+    isOwner?: boolean;
+    productId?: string;
+    subdomain?: string;
+}
+
+export type StoreMediaPickerType = 'logo' | 'cover';
+export type StoreMediaPickerMethod = 'upload' | 'camera' | 'edit';
+
+export interface StoreMediaPickerDialogProps {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    mediaType: StoreMediaPickerType;
+    currentImageUrl?: string | null;
+    onMethodSelect: (method: StoreMediaPickerMethod) => void;
+}
+
+export interface EditStoreImagesButtonProps {
+    storeId: string;
+    mediaType: StoreMediaPickerType;
+    currentImageUrl?: string | null;
+    trigger: React.ReactNode;
+}
+
+export interface AdminPanelSectionProps {
+    subdomain: string;
+    productCount: number;
+    branchCount: number;
+    /** Number of currently running (not scheduled, not expired) sale events */
+    runningEventsCount: number;
+    /** Count of active batches that are expired or near expiry */
+    expiryAlertCount: number;
+}
+
+export interface AdminCardProps {
+    icon: LucideIcon;
+    iconVariant?: import('@/features/global/types/item.types').ItemIconVariant;
+    title: string;
+    subtitle: string;
+    href?: string;
+    disabled?: boolean;
+    className?: string;
+}
+
+export interface StoreConfigLinkProps {
+    subdomain: string;
+}
+
+export interface StoreTabsProps {
+    storeSubdomain: string;
+    products: ProductWithRelations[];
+    reviews?: (ProductReview & {
+        user?: {
+            name: string | null;
+            image: string | null;
+        };
+    })[];
+}
+
+export interface ProductsActionsPanelProps {
+    storeBase: string;
+    labels: Pick<BottomNavStoreLabels, "products" | "categories">;
+}
+
+export interface OperationsActionsPanelProps {
+    storeBase: string;
+    labels: Pick<BottomNavStoreLabels, "home" | "branches" | "suppliers" | "supplierOrders">;
+}
+
+export interface SettingsActionsPanelProps {
+    storeBase: string;
+    labels: Pick<BottomNavStoreLabels, "history" | "generalSettings" | "paymentSettings" | "posSettings" | "legalSettings">;
+}
+
+export interface BuildStoreNavConfigOptions {
+    labels: BottomNavStoreLabels;
+}
+
+export interface StoreBottomNavRegistrarProps {
+    subdomain: string;
+    storeId?: string;
+}
+
+export interface ReviewCardProps {
+    review: ProductReview & {
+        user?: {
+            name: string | null;
+            image: string | null;
+        };
+    };
+}
+
+export interface BranchListContainerProps {
+    branches: SerializedBranch[];
+    total: number;
+    storeId: string;
+    subdomain: string;
+}
+
+export interface BranchListFetcherProps {
+    storeId: string;
+    subdomain: string;
+    searchParams: RawSearchParams;
+}
+
+export interface BranchFiltersProps {
+    className?: string;
+    storeId?: string;
+    /** Account type for gate limit checking */
+    accountType?: AccountType;
+    /** Current branch count for gate limit checking */
+    currentBranchCount?: number;
+}
+
+export interface BranchCardRowProps {
+    branch: SerializedBranch;
+    storeId: string;
+    subdomain: string;
+}
+
+export interface BranchStockSummaryProps {
+    branchId: string;
+    subdomain: string;
+}
+
+export interface BranchTopProductsProps {
+    branchId: string;
+    subdomain: string;
+    limit?: number;
+    showHeader?: boolean;
+}
+
+export interface CreateStoreFormDialogProps {
+    /** Custom trigger button */
+    trigger?: React.ReactNode;
+}
+
+export interface StorePageHeaderProps {
+    subdomain: string;
+}
+
+export interface StoreSegmentConfig {
+    title: string;
+    label: string;
+}
+
+export interface StoreHeaderToolbarVariantContext {
+    isLastVariant: boolean;
+    isSimpleProductVariant: boolean;
+    sku: string;
+}
+
+export interface StoreHeaderToolbarProps {
+  store: SerializedStore;
+  isOwner?: boolean;
+  productId?: string;
+  variantId?: string;
+  subdomain?: string;
+  onEditCover?: () => void;
+}
+
+export interface BottomNavStoreLabels {
+    back: string;
+    general: string;
+    home: string;
+    myStore: string;
+    products: string;
+    orders: string;
+    operations: string;
+    categories: string;
+    branches: string;
+    suppliers: string;
+    supplierOrders: string;
+    settings: string;
+    history: string;
+    generalSettings: string;
+    paymentSettings: string;
+    posSettings: string;
+    /** Label for the legal settings nav entry */
+    legalSettings: string;
+}
+
+export interface ShareStoreDialogProps {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    subdomain: string;
+    storeName?: string;
+}
+
+export interface SurchargeFieldProps {
+    isPercentage: boolean;
+    value: number;
+    label: string;
+    percentageLabel: string;
+    fixedLabel: string;
+    onTypeChange: (type: SurchargeType) => void;
+    onValueChange: (val: number) => void;
+}
+
+export interface BranchSetupChecklistShellProps {
+    title: string;
+    description: string;
+    labels: {
+        minimize: string;
+        expand: string;
+        dismiss: string;
+    };
+    /** Scopes the "don't show again" dismissal to this specific branch (and store), so dismissing one branch's card never silences another. */
+    dismissKey: string;
+    children: React.ReactNode;
+}
+
+export interface TopNavItem {
+    key: string;
+    label: string;
+    href: string;
+    active: boolean;
+    shortcut: string;
+}
+
+export interface StoreNotifierButtonProps {
+    notificationsData: import('@/features/stores/types/notifications.types').StoreNotificationsData;
+    subdomain: string;
+}
+
+export interface StoreTopNavProps {
+    subdomain: string;
+    notificationsData: import('@/features/stores/types/notifications.types').StoreNotificationsData;
+    accessContext?: import('@/features/employees/types/employee.types').SidebarAccessContext;
+}
+
+export interface StoreSideNavProps {
+    subdomain: string;
+    /** Optional access context for employee permission-based nav filtering. When absent or isOwner: true, all sections are shown. */
+    accessContext?: import('@/features/employees/types/employee.types').SidebarAccessContext;
+}
+
+export interface StoreAdminSidebarProps {
+    subdomain: string;
+    storeId?: string;
+    /** Optional access context for employee permission-based nav filtering. When absent or isOwner: true, all sections are shown. */
+    accessContext?: import('@/features/employees/types/employee.types').SidebarAccessContext;
+}
+
+export interface PaymentSettingsCardProps {
+    storeId: string;
+    subdomain: string;
+    checkoutSettings: CheckoutSettingsRow;
+    branches: BranchWithPaymentMethods[];
+}
+
+export interface ShippingSettingsCardProps {
+    storeId: string;
+    checkoutSettings: CheckoutSettingsRow;
+}
+
+export interface MinimumOrderCardProps {
+    storeId: string;
+    checkoutSettings: CheckoutSettingsRow;
+}
+
+export interface BranchPaymentCardProps {
+    branch: BranchWithPaymentMethods;
+    storeId: string;
+    subdomain: string;
+}
+
+export interface PosCheckoutCardProps {
+    storeId: string;
+    settings: PosCheckoutSettingsRow;
+}
+
+export interface PosPermissionsCardProps {
+    storeId: string;
+    settings: PosPermissionsSettingsRow;
+}
+
+export interface PosDisplayCardProps {
+    storeId: string;
+    settings: PosDisplaySettingsRow;
+}
+
+export interface TaxRateCardProps {
+    storeId: string;
+    initialTaxRate: number;
+}
+
+export interface MinimumsTaxesCardProps {
+    storeId: string;
+    checkoutSettings: MinimumOrderCardProps['checkoutSettings'];
+    initialTaxRate: TaxRateCardProps['initialTaxRate'];
+}
+
+export interface AlertSettingsContentProps {
+    storeId: string;
+    settings: import('@/features/stores/types/alert-settings.types').AlertSettingsRow;
+}
+
+export interface AlertCardProps {
+    icon: React.ReactNode;
+    title: string;
+    enabled: boolean;
+    isPending: boolean;
+    toggleLabel: string;
+    toggleDesc: string;
+    toggleChecked: boolean;
+    onToggle: (v: boolean) => void;
+    masterDisabled: boolean;
+    children?: React.ReactNode;
+}
+
+export interface EmailFieldProps {
+    label: string;
+    placeholder: string;
+    value: string;
+    onChange: (v: string) => void;
+    disabled: boolean;
+}
+
+export interface LimitToggleRowProps {
+    label: string;
+    description: string;
+    enabled: boolean;
+    value: number | null;
+    onEnabledChange: (v: boolean) => void;
+    onValueChange: (v: number | null) => void;
+    isPending: boolean;
+    tooltip?: string;
+    min?: number;
+    step?: number;
+}
+
+export interface PaymentsPaymentSettingsSectionProps {
+    storeId: string;
+    subdomain: string;
+}
+
+export interface PaymentsShippingSettingsSectionProps {
+    storeId: string;
+}
+
+export interface PaymentsMinimumsTaxesSectionProps {
+    storeId: string;
+}
+
+export interface PaymentsBranchesSectionProps {
+    storeId: string;
+    subdomain: string;
+}
+
+export interface PosSectionProps {
+    storeId: string;
+}
+
+export interface BranchEditButtonProps {
+    branchId: string;
+    storeId: string;
+    initialStep: number;
+    ctaLabel: string;
+}
+
+export interface EmployeeStoreHomeProps {
+    subdomain: string;
+    permissions: import('@/features/employees/types').StoreEmployeePermissions;
+}

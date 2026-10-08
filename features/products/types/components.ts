@@ -1,0 +1,701 @@
+/**
+ * Product Component Props
+ *
+ * All component and page prop types for the products feature.
+ */
+
+import type { ItemIconVariant } from "@/features/global/types/item.types";
+import type { BreadcrumbEntry } from "@/features/global/types/page-header.types";
+import type {
+  BranchInfo,
+  VariantWithInventory,
+} from "@/features/products/types/inventory.types";
+import type {
+  ProductDetail,
+  VariantWithRelations,
+} from "@/features/products/types/product-detail.types";
+import type {
+  AdminProductDetail,
+  AdminProductInfoData,
+  AdminProductVariant,
+  AdminVariantDetail,
+} from "@/features/products/types/product-detail.types";
+import type {
+  DaySales,
+  ProductSalesStats,
+} from "@/features/products/types/product-sales.types";
+import type { ProductTimelineItem } from "@/features/products/types/product-timeline.types";
+import type {
+  ProductListItem,
+  ProductReviewWithUser,
+} from "@/features/products/types/product.types";
+
+import type {
+  AccountType,
+  AttributeType,
+  Product,
+  ProductImage,
+  ProductVariant,
+} from "@prisma/client";
+import type { ReactNode } from "react";
+// ---------------------------------------------------------------------------
+// Admin product detail props
+// ---------------------------------------------------------------------------
+
+/**
+ * Minimal serialized variant for storefront card/grid props.
+ * Compatible with both stores' SerializedVariant and products' SerializedProductVariant.
+ */
+type StorefrontVariant = Omit<
+  ProductVariant,
+  "price" | "promotionalPrice" | "cost"
+> & {
+  price: number;
+  promotionalPrice: number | null;
+  cost: number | null;
+};
+
+/**
+ * Raw URL search params shape used by server components.
+ */
+export type RawSearchParams = Record<string, string | string[] | undefined>;
+
+// ---------------------------------------------------------------------------
+// Page props
+// ---------------------------------------------------------------------------
+
+/**
+ * Props for ProductListPage component
+ *
+ * Page props for the store products listing route
+ * Route: /app/[locale]/(private)/stores/[subdomain]/products
+ */
+export interface ProductListPageProps {
+  params: Promise<{ subdomain: string; locale: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
+
+/**
+ * Props for ProductListingPage component
+ *
+ * Page props for product listing route
+ * Route: /app/[locale]/s/[subdomain]/products/page.tsx
+ */
+export interface ProductListingPageProps {
+  params: Promise<{ subdomain: string; locale: string }>;
+  searchParams: Promise<{
+    search?: string;
+    page?: string;
+    sort?: string;
+    order?: string;
+  }>;
+}
+
+/**
+ * Props for ProductDetailPage component
+ *
+ * Page props for product detail route
+ * Route: /app/[locale]/s/[subdomain]/products/[slug]/page.tsx
+ */
+export interface ProductDetailPageProps {
+  params: Promise<{ subdomain: string; slug: string; locale: string }>;
+}
+
+// ---------------------------------------------------------------------------
+// Admin / data-table props
+// ---------------------------------------------------------------------------
+
+/**
+ * Props for ProductDataTable component
+ *
+ * Client component that displays products in a data table format
+ * with sorting, filtering, and pagination support.
+ */
+export interface ProductDataTableProps {
+  /** Initial product data loaded from server */
+  initialData: Product[];
+  /** Total number of products for pagination */
+  totalItems: number;
+  /** Store ID for fetching more products */
+  storeId: string;
+}
+
+/**
+ * Props for ProductListContainer component
+ *
+ * Client component that displays products using BaseCard in row layout
+ * with nuqs URL state management for search, filters, and pagination.
+ */
+export interface ProductListContainerProps {
+  /** Initial product data loaded from server */
+  products: ProductListItem[];
+  /** Total number of products for pagination */
+  total: number;
+  /** Total number of products in the store ignoring filters (quota checks) */
+  totalAll: number;
+  /** Store ID for the current store */
+  storeId: string;
+  /** Store subdomain for navigation */
+  subdomain: string;
+  canCreate?: boolean;
+  canEdit?: boolean;
+  canDelete?: boolean;
+  canDuplicate?: boolean;
+  canManageStock?: boolean;
+}
+
+/**
+ * Props for ProductListFetcher component
+ *
+ * Async server component that fetches products and passes them to ProductListContainer.
+ */
+export interface ProductListFetcherProps {
+  storeId: string;
+  subdomain: string;
+  searchParams: RawSearchParams;
+  canCreate?: boolean;
+  canEdit?: boolean;
+  canDelete?: boolean;
+  canDuplicate?: boolean;
+  canManageStock?: boolean;
+}
+
+/**
+ * Props for InventoryListFetcher component
+ *
+ * Async server component that fetches inventory data and branches for a store,
+ * then renders InventoryListContainer with the results.
+ */
+export interface InventoryListFetcherProps {
+  storeId: string;
+}
+
+/**
+ * Props for InventoryTransferRow component
+ *
+ * Single inventory row using BaseCard with layout="row".
+ * Displays variant information with stock per branch and transfer action.
+ */
+export interface InventoryTransferRowProps {
+  variant: VariantWithInventory;
+  branches: BranchInfo[];
+  storeId: string;
+  totalStock: number;
+  gridTemplateColumns: string;
+}
+
+/**
+ * Props for ProductCardDefault component
+ *
+ * Card (grid mode) for displaying a product summary.
+ */
+export interface ProductCardDefaultProps {
+  product: ProductListItem;
+  subdomain: string;
+}
+
+/**
+ * Props for ProductCardRow component
+ *
+ * Single product row using BaseCard with layout="row".
+ * Displays product info with checkbox for bulk selection.
+ */
+export interface ProductCardRowProps {
+  /** Product data to display */
+  product: ProductListItem;
+  /** Whether this product is selected for bulk actions */
+  isSelected: boolean;
+  /** Callback when selection checkbox is toggled */
+  onToggleSelect: (productId: string) => void;
+  /** Store subdomain for navigation */
+  subdomain: string;
+  /** Store ID for inventory transfer actions */
+  storeId: string;
+  canEdit?: boolean;
+  canDelete?: boolean;
+  canDuplicate?: boolean;
+  canManageStock?: boolean;
+}
+
+// ---------------------------------------------------------------------------
+// Storefront / listing props
+// ---------------------------------------------------------------------------
+
+/**
+ * Props for ProductCard component
+ *
+ * Card displaying a product with image, name, price, and cart button.
+ */
+export interface ProductCardProps {
+  product: Product & {
+    images?: ProductImage[];
+    variants?: StorefrontVariant[];
+    hasActiveCampaign?: boolean;
+  };
+  storeSubdomain: string;
+}
+
+/**
+ * Props for ProductGrid component
+ *
+ * Responsive grid layout for displaying product cards.
+ */
+export interface ProductGridProps {
+  products: (Product & {
+    images?: ProductImage[];
+    variants?: StorefrontVariant[];
+  })[];
+  storeSubdomain: string;
+  emptyMessage?: string;
+}
+
+/**
+ * Props for ProductFilters component
+ */
+export interface ProductFiltersProps {
+  className?: string;
+  storeId?: string;
+  /** Optional account type for AddProductButtonGate limit checking */
+  accountType?: AccountType;
+  /** Optional current product count for AddProductButtonGate limit checking */
+  currentProductCount?: number;
+  canCreate?: boolean;
+}
+
+/**
+ * Props for ProductSortSelect component
+ *
+ * Dropdown for sorting products
+ */
+export interface ProductSortSelectProps {
+  value: string;
+  onChange: (value: string) => void;
+  className?: string;
+}
+
+export interface ProductStatusSelectProps {
+  value: string;
+  onChange: (value: string) => void;
+  className?: string;
+}
+
+/**
+ * Props for ProductPagination component
+ */
+export interface ProductPaginationProps {
+  currentPage: number;
+  pageSize: number;
+  totalItems: number;
+  isLoading?: boolean;
+  onPageChange: (page: number) => void;
+  onPageSizeChange: (pageSize: string) => void;
+  isPending?: boolean;
+}
+
+// ---------------------------------------------------------------------------
+// Product detail props
+// ---------------------------------------------------------------------------
+
+/**
+ * Props for ProductImageGallery component
+ *
+ * Client component for displaying product images with zoom functionality
+ */
+export interface ProductImageGalleryProps {
+  images: ProductImage[];
+  productName: string;
+  className?: string;
+  /** Aspect ratio for the main image display. Defaults to "square". */
+  aspectRatio?: "square" | "video";
+}
+
+/**
+ * Props for VariantSelector component
+ *
+ * Client component for selecting product variants
+ */
+export interface VariantSelectorProps {
+  variants: VariantWithRelations[];
+  onVariantChange: (variant: VariantWithRelations) => void;
+  className?: string;
+}
+
+/**
+ * Props for VariantOption component
+ *
+ * Individual option within variant selector
+ */
+export interface VariantOptionProps {
+  value: string;
+  selected: boolean;
+  disabled?: boolean;
+  onClick: () => void;
+  type?: AttributeType;
+}
+
+/**
+ * Props for ProductReviews component
+ *
+ * Component for displaying product reviews
+ */
+export interface ProductReviewsProps {
+  productId: string;
+  initialReviews?: ProductReviewWithUser[];
+  averageRating?: number;
+  totalReviews?: number;
+  className?: string;
+}
+
+/**
+ * Props for ReviewSummary component
+ *
+ * Shows average rating and review count
+ */
+export interface ReviewSummaryProps {
+  averageRating: number;
+  totalReviews: number;
+  className?: string;
+}
+
+/**
+ * Props for ProductDetailContent component
+ *
+ * Main content component for product detail page
+ */
+export interface ProductDetailContentProps {
+  product: ProductDetail;
+  storeSubdomain: string;
+}
+
+/**
+ * Props for admin product detail page
+ * Route: /app/[locale]/(private)/stores/[subdomain]/products/[productId]
+ */
+export interface ProductAdminDetailPageProps {
+  params: Promise<{ subdomain: string; productId: string; locale: string }>;
+}
+
+/**
+ * Props for ProductAdminDetailPageFetcher — server wrapper that fetches product
+ * name and breadcrumb data before rendering ProductAdminDetailContent
+ */
+export interface ProductAdminDetailPageFetcherProps {
+  productId: string;
+  subdomain: string;
+  locale: string;
+}
+
+/**
+ * Props for ProductAdminDetailContent — main layout wrapper (async server component)
+ */
+export interface ProductAdminDetailContentProps {
+  productId: string;
+  subdomain: string;
+  locale: string;
+  productName: string;
+  additionalCrumbs: BreadcrumbEntry[];
+  storeId: string;
+  tracksExpiry: boolean;
+}
+
+/**
+ * Props for ProductAdminDetailTabs — client component handling tab state
+ */
+export interface ProductAdminDetailTabsProps {
+  variantsContent: ReactNode;
+  batchesContent?: ReactNode;
+  tracksExpiry?: boolean;
+  productId: string;
+}
+
+/**
+ * Props for ProductAdminImagesFetcher — async server component
+ */
+export interface ProductAdminImagesFetcherProps {
+  productId: string;
+  subdomain: string;
+  mode?: "product" | "variant";
+}
+
+/**
+ * Props for ProductAdminInfoFetcher — async server component
+ */
+export interface ProductAdminInfoFetcherProps {
+  productId: string;
+  subdomain: string;
+}
+
+/**
+ * Props for ProductAdminTimelineFetcher — async server component
+ */
+export interface ProductAdminTimelineFetcherProps {
+  productId: string;
+  subdomain: string;
+  mode?: "product" | "variant";
+}
+
+/**
+ * Props for ProductHeroCard — image gallery + meta list card
+ */
+export type DotColor = "success" | "warning" | "info" | "error";
+
+export interface MetaItemProps {
+  keyLabel: string;
+  value: string;
+  icon: React.ReactNode;
+  iconVariant?: ItemIconVariant;
+  dotColor?: DotColor;
+  showCheck?: boolean;
+}
+
+export interface ProductIdentityCardProps {
+  product: AdminProductDetail;
+  productId: string;
+  subdomain: string;
+}
+
+export interface ProductPricingCardProps {
+  product: Pick<AdminProductDetail, "priceRange" | "variants" | "totalStock" | "branchCount" | "lowStockVariantCount" | "outOfStockVariantCount">;
+  salesStats: ProductSalesStats | null;
+}
+
+export interface ProductPricingChangeBadgeProps {
+  pct: number;
+}
+
+export interface ProductSalesChartProps {
+  data: DaySales[];
+}
+
+export interface ProductInventoryCardProps {
+  product: Pick<
+    AdminProductDetail,
+    | "trackInventory"
+    | "totalStock"
+    | "branchCount"
+    | "lowStockVariantCount"
+    | "outOfStockVariantCount"
+  >;
+}
+
+export interface ProductVariantsSectionProps {
+  variants: AdminProductVariant[];
+  storeId: string;
+  productId: string;
+  subdomain: string;
+  canDelete?: boolean;
+}
+
+export interface VariantDetailsCardProps {
+  variant: AdminVariantDetail;
+  subheaderSlot: ReactNode;
+}
+
+export interface VariantDetailInfoFetcherProps {
+  variantId: string;
+  productId: string;
+  subdomain: string;
+}
+
+export interface VariantHeroFetcherProps {
+  productId: string;
+  subdomain: string;
+}
+
+export interface VariantDetailActionsCardProps {
+  variant: AdminVariantDetail;
+  subdomain: string;
+  canDelete?: boolean;
+  canEdit?: boolean;
+}
+
+export interface VariantDetailActionsFetcherProps {
+  variantId: string;
+  subdomain: string;
+}
+
+export interface ProductHeroCardProps {
+  product: Pick<AdminProductDetail, "images" | "name">;
+  /** Aspect ratio for the main image display. Defaults to "square". */
+  imageAspectRatio?: "square" | "video";
+}
+
+export interface ProductDetailsCardProps {
+  product: AdminProductDetail;
+  activitySlot?: ReactNode;
+}
+
+/**
+ * Props for ProductTimelineFull — expanded horizontal timeline with status sidebar
+ */
+export interface ProductTimelineMiniProps {
+  allItems: ProductTimelineItem[];
+}
+
+export interface ProductTimelineFullProps {
+  allItems: ProductTimelineItem[];
+  productStatus: string;
+  variantCount: number;
+  totalStock: number;
+}
+
+/**
+ * Props for ProductTimelineHeader — collapsible header with mini strip and expand toggle
+ */
+export interface ProductTimelineHeaderProps {
+  allItems: ProductTimelineItem[];
+  title: string;
+}
+
+/**
+ * Props for ProductStatusTimeline — product lifecycle timeline card (client)
+ */
+export interface ProductStatusTimelineProps {
+  allItems: ProductTimelineItem[];
+  productStatus: string;
+  variantCount: number;
+  totalStock: number;
+  title: string;
+}
+
+/**
+ * Props for MediaStep — step 2 of product create/edit form
+ */
+export interface MediaStepProps {
+  /** Entity ID for media uploads: storeId for create, productId for edit */
+  entityId: string;
+}
+
+/**
+ * Navigation label strings for ProductFormContent
+ */
+export interface ProductFormNavigationLabels {
+  back: string;
+  next: string;
+  submit: string;
+  submitting: string;
+  cancel: string;
+  exitTooltip: string;
+  /** Label for the destructive cancel button shown next to Next/Complete, on every step */
+  destructiveCancel?: string;
+}
+
+/**
+ * Props for ProductFormContent — shared stepper shell for create and edit product forms
+ */
+export interface ProductFormContentProps {
+  /** Entity ID for media uploads: storeId for create, productId for edit */
+  entityId: string;
+  /** Called when user hits back on step 1. If absent, back on step 1 closes the dialog. */
+  onExitFlow?: () => void;
+  /** Called when the user cancels mid-flow (steps after the first). If absent, falls back to closing the dialog. */
+  onCancelFlow?: () => void;
+  /** Called by the destructive cancel button shown next to Next/Complete, on every step. Omit to hide the button. */
+  onDestructiveCancel?: () => void;
+  /** Called when the form is submitted (all steps valid). Caller owns the action call. */
+  onComplete: () => Promise<void>;
+  isSubmitting: boolean;
+  navigationLabels: ProductFormNavigationLabels;
+  /** Header rendered above the stepper (e.g. CreateProductDialogHeader or EditProductDialogHeader) */
+  headerComponent: ReactNode;
+}
+
+/**
+ * Props for ProductAdminImageGrid — mobile image grid with hero + thumbnails (client)
+ */
+export interface ProductAdminImageGridProps {
+  images: ProductImage[];
+  productName: string;
+}
+
+/**
+ * Props for PricingRow — local helper inside VariantAdminDetailContent
+ */
+export interface PricingRowProps {
+  label: string;
+  value: string;
+  muted?: boolean;
+}
+
+/**
+ * Props for ProductAdminVariantsFetcher — async server component
+ */
+export interface ProductAdminVariantsFetcherProps {
+  productId: string;
+  subdomain: string;
+  excludeVariantId?: string;
+}
+
+/**
+ * Props for ProductAdminVariantsList — variants list container
+ */
+export interface ProductAdminVariantsListProps {
+  variants: AdminProductVariant[];
+  storeId: string;
+  productId: string;
+  subdomain: string;
+  excludeVariantId?: string;
+  canDelete?: boolean;
+}
+
+/**
+ * Props for VariantCardRow — single variant row (BaseCard row layout)
+ */
+export interface VariantCardRowProps {
+  variant: AdminProductVariant;
+  storeId: string;
+  productId: string;
+  subdomain: string;
+  isLastVariant: boolean;
+  canDelete?: boolean;
+}
+
+/**
+ * Props for ProductVariantAdminDetailPage
+ * Route: /app/[locale]/(private)/stores/[subdomain]/products/[productId]/variants/[variantId]
+ */
+export interface ProductVariantAdminDetailPageProps {
+  params: Promise<{
+    subdomain: string;
+    productId: string;
+    variantId: string;
+    locale: string;
+  }>;
+}
+
+/**
+ * Props for VariantAdminDetailLayout — main layout for the variant detail page
+ */
+export interface VariantAdminDetailLayoutProps {
+  variantId: string;
+  productId: string;
+  subdomain: string;
+}
+
+/**
+ * Props for ProductVariantSection component
+ *
+ * Client component that manages variant selection state and price display.
+ */
+export interface ProductVariantSectionProps {
+  variants: VariantWithRelations[];
+}
+
+/**
+ * Props for ProductActions component
+ *
+ * Component for product actions (add to cart, buy now, etc.)
+ */
+export interface ProductActionsProps {
+  selectedVariant: ProductVariant;
+  productId: string;
+  isDigital: boolean;
+  inStock: boolean;
+  className?: string;
+}
+
+export interface ProductExpiryToggleProps {
+  productId: string;
+  initialTracksExpiry: boolean;
+  initialExpiryAlertDaysOverride: number | null;
+}

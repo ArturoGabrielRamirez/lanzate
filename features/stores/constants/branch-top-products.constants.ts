@@ -1,0 +1,2 @@
+export const BRANCH_TOP_PRODUCTS_DEFAULT_LIMIT = 10;
+

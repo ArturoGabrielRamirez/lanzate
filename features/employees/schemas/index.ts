@@ -1,1 +1,1 @@
-export * from "@/features/employees/schemas/employee-schema"
+export * from '@/features/employees/schemas/employee.schema';

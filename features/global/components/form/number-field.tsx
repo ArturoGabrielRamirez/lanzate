@@ -1,0 +1,259 @@
+"use client";
+
+import { InfoIcon, Minus, Plus } from "lucide-react";
+import { useTranslations } from "next-intl";
+import {
+  Button,
+  Group,
+  I18nProvider,
+  Input,
+  Label,
+  NumberField as AriaNumberField,
+} from "react-aria-components";
+import { Controller, useForm, useFormContext } from "react-hook-form";
+
+import { type NumberFieldProps } from "@/features/global/types/form";
+import { translateMessageKey } from "@/features/global/utils/translate-message-key";
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+} from "@/features/shadcn/components/ui/field";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/features/shadcn/components/ui/tooltip";
+import { cn } from "@/features/shadcn/utils/cn";
+
+/**
+ * Global reusable NumberField component
+ *
+ * A numeric stepper input built on React Aria's NumberField for full accessibility
+ * (spin-button role, keyboard navigation, screen reader support). Integrates with
+ * React Hook Form and stores values as `number | null` (empty → null).
+ *
+ * Supports two modes:
+ * - **RHF mode** (default): pass `name` and use inside a `FormProvider`.
+ * - **Controlled mode**: pass `value` + `controlledOnChange` (or omit `name`).
+ *   In controlled mode the RHF Controller is skipped and no validation errors are shown.
+ *
+ * Features:
+ * - +/− stepper buttons with keyboard Up/Down arrow support
+ * - Optional `tooltip` info button to the right of the input
+ * - Integrates with React Hook Form via Controller
+ * - Stores value as number | null
+ * - `allowDecimals={false}` uses React Aria's formatter to block decimal input natively
+ * - Prefix/suffix text addons
+ * - Full ARIA semantics (spin-button, label association, invalid state)
+ *
+ * @example
+ * ```tsx
+ * // RHF mode — decimal with currency prefix
+ * <NumberField name="price" label="Precio" prefix="$" min={0} step={0.01} isRequired />
+ *
+ * // Controlled mode — stock field in a table
+ * <NumberField
+ *   value={variant.stock}
+ *   controlledOnChange={(val) => update(variant.id, "stock", val)}
+ *   label="Stock"
+ *   hideLabel
+ *   prefix={<Boxes />}
+ *   allowDecimals={false}
+ *   min={0}
+ * />
+ * ```
+ */
+export function NumberField({
+  name,
+  label,
+  placeholder,
+  prefix,
+  suffix,
+  description,
+  tooltip,
+  value,
+  controlledOnChange,
+  isRequired = false,
+  disabled = false,
+  readOnly = false,
+  hideLabel = false,
+  className,
+  autoFocus,
+  min,
+  max,
+  step = 1,
+  allowDecimals = true,
+  onChange,
+  onFocus,
+  onBlur,
+  onKeyDown,
+  translateError,
+}: NumberFieldProps) {
+  const context = useFormContext();
+  const control = context?.control || undefined;
+  const backupControl = useForm().control;
+  const t = useTranslations();
+
+  const isControlledMode = value !== undefined || name === undefined;
+
+  const renderUI = (
+    currentValue: number | null | undefined,
+    onChangeValue: (v: number | null) => void,
+    onBlurValue: () => void,
+    inputRef: React.Ref<HTMLInputElement> | undefined,
+    isInvalid: boolean,
+    onNativeInput?: React.FormEventHandler<HTMLInputElement>
+  ) => (
+    <I18nProvider locale="es-AR">
+    <AriaNumberField
+      value={currentValue ?? undefined}
+      onChange={(val) => {
+        const normalized = isNaN(val) ? null : val;
+        onChangeValue(normalized);
+        onChange?.(normalized);
+      }}
+      onBlur={onBlurValue}
+      onKeyDown={onKeyDown}
+      minValue={min}
+      maxValue={max}
+      step={step}
+      isDisabled={disabled}
+      isReadOnly={readOnly}
+      isInvalid={isInvalid}
+      formatOptions={
+        allowDecimals ? undefined : { maximumFractionDigits: 0 }
+      }
+      className="w-full"
+    >
+      <Label className={cn("mb-2 block text-sm font-medium text-foreground", hideLabel && "sr-only")}>
+        {label}
+        {isRequired && (
+          <span className="ml-0.5 text-red-500">*</span>
+        )}
+      </Label>
+      <div className="flex w-full items-center gap-1.5">
+        <Group
+          className={cn(
+            "relative inline-flex h-9 flex-1 items-center overflow-hidden whitespace-nowrap rounded-lg border border-input text-sm shadow-sm shadow-black/5 transition-shadow",
+            "data-focus-within:border-ring data-focus-within:outline-none data-focus-within:ring-[3px] data-focus-within:ring-ring/20",
+            "data-disabled:opacity-50",
+            isInvalid &&
+              "border-destructive data-focus-within:ring-destructive/20",
+            className
+          )}
+        >
+          <Button
+            slot="decrement"
+            className="-ms-px flex aspect-square h-[inherit] items-center justify-center rounded-s-lg border border-input bg-primary text-primary-foreground transition-shadow hover:bg-accent hover:text-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <Minus size={16} strokeWidth={2} aria-hidden="true" />
+          </Button>
+          {prefix && (
+            <span className="flex select-none items-center self-stretch bg-input pl-2 pr-1 text-sm text-muted-foreground [&>svg]:size-4">
+              {prefix}
+            </span>
+          )}
+          <Input
+            ref={inputRef}
+            placeholder={placeholder}
+            autoFocus={autoFocus}
+            onFocus={onFocus}
+            onBlur={onBlur}
+            onInput={onNativeInput}
+            className={cn(
+              "w-full grow bg-input py-2 tabular-nums text-foreground focus:outline-none",
+              prefix ? "pl-1 pr-3 text-left" : "px-3 text-center"
+            )}
+          />
+          {suffix && (
+            <span className="flex select-none items-center self-stretch bg-input pr-2 text-sm text-muted-foreground [&>svg]:size-4">
+              {suffix}
+            </span>
+          )}
+          <Button
+            slot="increment"
+            className="-me-px flex aspect-square h-[inherit] items-center justify-center rounded-e-lg border border-input bg-primary text-primary-foreground transition-shadow hover:bg-accent hover:text-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <Plus size={16} strokeWidth={2} aria-hidden="true" />
+          </Button>
+        </Group>
+        {tooltip && (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                type="button"
+                aria-label={t("global.form.infoAriaLabel")}
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-muted-foreground/80 transition-colors hover:text-foreground"
+              >
+                <InfoIcon size={16} aria-hidden="true" />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent className="max-w-xs">
+              {typeof tooltip === "string" ? <p>{tooltip}</p> : tooltip}
+            </TooltipContent>
+          </Tooltip>
+        )}
+      </div>
+    </AriaNumberField>
+    </I18nProvider>
+  );
+
+  if (!isControlledMode) {
+    return (
+      <Controller
+        name={name!}
+        control={control || backupControl}
+        render={({ field, fieldState }) => (
+          <Field data-invalid={fieldState.invalid}>
+            {renderUI(
+              field.value,
+              (val) => field.onChange(val),
+              field.onBlur,
+              field.ref,
+              fieldState.invalid,
+              // Feed the raw native input value to RHF on each keystroke so
+              // validation (mode:"onChange") fires before the aria commit on blur.
+              (e) => {
+                const raw = (e.target as HTMLInputElement).value;
+                if (!raw.trim()) { field.onChange(null); return; }
+                // es-AR locale: dots are thousands seps, comma is decimal sep
+                const normalized = raw.replace(/\./g, '').replace(',', '.');
+                const parsed = parseFloat(normalized);
+                if (!isNaN(parsed)) field.onChange(parsed);
+              }
+            )}
+            {description && <FieldDescription>{description}</FieldDescription>}
+            {fieldState.invalid && (
+              <FieldError
+                errors={[
+                  fieldState.error?.message
+                    ? {
+                        ...fieldState.error,
+                        message: translateError
+                          ? translateError(fieldState.error.message)
+                          : translateMessageKey(fieldState.error.message, t, fieldState.error.message),
+                      }
+                    : fieldState.error,
+                ]}
+              />
+            )}
+          </Field>
+        )}
+      />
+    );
+  }
+
+  return (
+    <Field>
+      {renderUI(
+        value,
+        (val) => controlledOnChange?.(val),
+        () => {},
+        undefined,
+        false
+      )}
+      {description && <FieldDescription>{description}</FieldDescription>}
+    </Field>
+  );
+}

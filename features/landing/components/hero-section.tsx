@@ -1,75 +1,103 @@
-import { ArrowUpRightIcon } from "lucide-react";
-import Image from "next/image";
-import { getTranslations } from "next-intl/server";
+import { getTranslations } from 'next-intl/server';
 
-import { ROUTES } from "@/features/global/constants";
-import heroImage from "@/features/landing/assets/Startup life-pana 1.svg";
-import { HeroDescription, LandingSectionWrapper } from "@/features/landing/components";
-import { Announcement, AnnouncementTitle, AnnouncementTag } from "@/features/shadcn/components/shadcn-io/announcement";
-import { RotatingText } from "@/features/shadcn/components/shadcn-io/rotating-text";
-import { Link } from "@/i18n/naviation";
-import packageJson from "@/package.json";
+import { Title } from '@/features/global/components/typography/title/title';
+import { Typography } from '@/features/global/components/typography/typography/typography';
+import ContactImage from '@/features/landing/assets/contact.svg';
+import FeaturesImage from '@/features/landing/assets/features-section.svg';
+import GoodTeam from '@/features/landing/assets/good-team.svg';
+import HeroImage from '@/features/landing/assets/hero-section.svg';
+import { ContactForm } from '@/features/landing/components/contact-form';
+import { ContactFormDrawer } from '@/features/landing/components/contact-form-drawer';
+import { FeaturesGrid } from '@/features/landing/components/features-grid';
+import { HeroSectionClient } from '@/features/landing/components/hero-section-client';
+import type { FeatureItem } from '@/features/landing/types/features-grid.types';
+import type { SectionContent } from '@/features/landing/types/hero-section.types';
 
-async function HeroSection() {
+import type { StaticImageData } from 'next/image';
 
-    const t = await getTranslations("landing.hero")
 
-    const words = [t("slogan.rotatingWords.word1"), t("slogan.rotatingWords.word2"), t("slogan.rotatingWords.word3")]
+async function HeroSection({ locale }: { locale: string }) {
+  const t = await getTranslations({ locale });
 
-    return (
-        <LandingSectionWrapper
-            className="min-h-dvh md:items-end flex flex-col"
-            contentClassName="flex flex-col md:grid md:grid-cols-[1fr_auto] md:gap-0 xl:gap-20 2xl:gap-22 justify-center items-center md:items-end relative grow"
-            containerClassName="flex flex-col"
-        >
-            <div className="flex flex-col items-center pt-4 md:items-start md:pt-0 z-10">
-                <Announcement className="border-primary mb-12" asChild>
-                    <Link href={ROUTES.WAITLIST}>
-                        <AnnouncementTag className="bg-primary/20">
-                            {t('announcement.badge')}
-                        </AnnouncementTag>
-                        <AnnouncementTitle>
-                            {/* NPM package.json version number */}
-                            {packageJson.version}
-                            {" "}
-                            {t('announcement.title')}
-                            <ArrowUpRightIcon className="shrink-0 text-muted-foreground" size={16} />
-                        </AnnouncementTitle>
-                    </Link>
-                </Announcement>
-                <h1 className="flex flex-col justify-end mb-6 text-5xl font-bold leading-none text-center sm:text-6xl lg:text-7xl xl:text-8xl md:text-left text-foreground font-oswald">
-                    <span className="flex items-center gap-2 md:flex-row md:gap-4 justify-center md:justify-start">
-                        <span className="pb-4">
-                            {t("slogan.prefix")}
-                        </span>
-                        <RotatingText
-                            className="text-primary"
-                            text={words}
-                            duration={4000}
-                        />
-                    </span>
-                    <span className="text-primary flex gap-4 justify-center md:justify-start leading-8 md:leading-12 lg:leading-16 pb-0 md:pb-2 lg:pb-3">
-                        {t("slogan.brandName")}
-                    </span>
-                    <span className="leading-normal md:leading-none">
-                        {t("slogan.suffix")}
-                    </span>
-                </h1>
-                <HeroDescription className="hidden md:flex" />
-            </div>
-            <HeroDescription className="flex md:hidden" />
-            <div className="relative w-full md:w-md xl:w-xl h-full flex items-end grow">
-                <Image
-                    src={heroImage}
-                    alt="Hero Image"
-                    className="w-full antialiased object-contain object-bottom drop-shadow-xl drop-shadow-primary/30 dark:drop-shadow-primary/20"
-                    fill
-                    sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
-                    priority
-                />
-            </div>
-        </LandingSectionWrapper>
-    )
+  const featureItems: FeatureItem[] = [
+    { id: 'barcode', title: t('sections.features.items.barcode.title'), description: t('sections.features.items.barcode.description') },
+    { id: 'allinone', title: t('sections.features.items.allinone.title'), description: t('sections.features.items.allinone.description') },
+    { id: 'domain', title: t('sections.features.items.domain.title'), description: t('sections.features.items.domain.description') },
+    { id: 'speed', title: t('sections.features.items.speed.title'), description: t('sections.features.items.speed.description') },
+  ];
+
+  const sections: SectionContent[] = [
+    {
+      id: 'hero',
+      titleBefore: t('hero.titleBefore'),
+      titleHighlight: t('hero.titleHighlight'),
+      titleAfter: t('hero.titleAfter'),
+      subtitle: t('hero.subtitle'),
+      image: HeroImage as StaticImageData,
+      overlay: {
+        title: t('sections.hero.overlay.title'),
+        subtitle: t('sections.hero.overlay.subtitle'),
+      },
+    },
+    {
+      id: 'features',
+      titleBefore: t('sections.features.titleBefore'),
+      titleHighlight: t('sections.features.titleHighlight'),
+      titleAfter: t('sections.features.titleAfter'),
+      subtitle: t('sections.features.subtitle'),
+      image: FeaturesImage as StaticImageData,
+      content: <FeaturesGrid items={featureItems} />,
+      overlay: {
+        title: t('sections.features.overlay.title'),
+        subtitle: t('sections.features.overlay.subtitle'),
+      },
+    },
+    {
+      id: 'about',
+      titleBefore: t('sections.about.titleBefore'),
+      titleHighlight: t('sections.about.titleHighlight'),
+      titleAfter: t('sections.about.titleAfter'),
+      subtitle: t('sections.about.subtitle'),
+      image: GoodTeam as StaticImageData,
+      overlay: {
+        title: t('sections.about.overlay.title'),
+        subtitle: t('sections.about.overlay.subtitle'),
+        body: t('sections.about.overlay.body'),
+      },
+    },
+    {
+      id: 'contact',
+      titleBefore: t('sections.contact.titleBefore'),
+      titleHighlight: t('sections.contact.titleHighlight'),
+      titleAfter: t('sections.contact.titleAfter'),
+      subtitle: t('sections.contact.subtitle'),
+      image: ContactImage as StaticImageData,
+      imageWithContent: true,
+      content: (
+        <div className='w-full md:flex flex-col gap-4 hidden '>
+          <div>
+            <Title>{t('sections.contact.form.title')}</Title>
+            <Typography variant='muted'>{t('sections.contact.form.description')}</Typography>
+          </div>
+          <ContactForm className="w-full pr-10 pl-1" />
+        </div>
+      ),
+      overlay: {
+        title: t('sections.contact.overlay.title'),
+        subtitle: t('sections.contact.overlay.subtitle'),
+        action: <ContactFormDrawer ctaLabel={t('sections.contact.form.cta')} drawerTitle={t('sections.contact.overlay.title')} />,
+      },
+    },
+  ];
+
+  return (
+    <HeroSectionClient
+      sections={sections}
+      primaryCta={t('hero.cta.primary')}
+      secondaryCta={t('hero.cta.secondary')}
+      comingSoon={t('nav.comingSoon')}
+    />
+  );
 }
 
-export { HeroSection }
+export { HeroSection };

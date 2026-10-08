@@ -1,0 +1,220 @@
+import {
+  Archive,
+  CheckCircle2,
+  Clock,
+  DollarSign,
+  FolderOpen,
+  Globe,
+  Layers,
+  Package,
+  Pencil,
+  Percent,
+  Sparkles,
+  Star,
+  Tag,
+  Warehouse,
+} from "lucide-react";
+import { getTranslations } from "next-intl/server";
+
+import { Badge } from "@/features/global/components/badge/badge";
+import { Button } from "@/features/global/components/button/button";
+import { BadgeOverflowList } from "@/features/global/components/details-card/badge-overflow-list";
+import { DetailsCard } from "@/features/global/components/details-card/details-card";
+import { DetailsCardBadges } from "@/features/global/components/details-card/details-card-badges";
+import { DetailsItem } from "@/features/global/components/details-card/details-item";
+import { DetailsSection } from "@/features/global/components/details-card/details-section";
+import { formatCurrency } from "@/features/global/utils/format-currency";
+import { ProductExpiryToggle } from "@/features/products/components/admin-detail/product-expiry-toggle";
+import { EditProductForm } from "@/features/products/components/edit-form";
+import {
+  PRODUCT_CARD_ROW_MESSAGES,
+  PRODUCT_DETAIL_MESSAGES,
+  PRODUCT_LIST_MESSAGES,
+  PRODUCT_STATUS_MESSAGES,
+  PRODUCT_UI_MESSAGES,
+  VARIANT_DETAIL_MESSAGES,
+} from "@/features/products/constants";
+import type { ProductDetailsCardProps } from "@/features/products/types/components";
+import { productStatusBadgeVariant } from "@/features/products/utils/product-status-display";
+
+export async function ProductDetailsCard({ product, activitySlot }: ProductDetailsCardProps) {
+  const t = await getTranslations();
+
+  const editTooltip = t(PRODUCT_CARD_ROW_MESSAGES.EDIT);
+
+  /** Opens EditProductForm directly on `step` — reused for every editable row below. */
+  const editTrigger = (step: number) => (
+    <EditProductForm
+      productId={product.id}
+      storeId={product.storeId}
+      initialStep={step}
+      trigger={
+        <Button size="icon-sm" variant="ghost" aria-label={editTooltip} className="size-6">
+          <Pencil className="size-3.5" />
+        </Button>
+      }
+    />
+  );
+
+  const statusLabel = t(PRODUCT_STATUS_MESSAGES[product.status]);
+
+  const statusIcon =
+    product.status === "ACTIVE" ? (
+      <CheckCircle2 className="size-3.5" />
+    ) : product.status === "DRAFT" ? (
+      <Clock className="size-3.5" />
+    ) : (
+      <Archive className="size-3.5" />
+    );
+
+  const isSinglePrice = product.priceRange.min === product.priceRange.max;
+  const priceDisplay = isSinglePrice
+    ? formatCurrency(product.priceRange.min)
+    : `${formatCurrency(product.priceRange.min)} – ${formatCurrency(product.priceRange.max)}`;
+
+  return (
+    <DetailsCard
+      className="h-full"
+      icon={<Layers className="size-4" />}
+      title={t(PRODUCT_DETAIL_MESSAGES.DETAILS_CARD_TITLE)}
+      subheaderSlot={activitySlot}
+      badge={
+        <DetailsCardBadges>
+          <Badge variant={productStatusBadgeVariant(product.status)} size="sm">
+            {statusLabel}
+          </Badge>
+        </DetailsCardBadges>
+      }
+      entityTitle={product.name}
+      entitySubtitle={product.description}
+      metaLabel={t(PRODUCT_DETAIL_MESSAGES.TOTAL_STOCK)}
+      metaValue={`${product.totalStock} u.`}
+    >
+      {/* Identidad */}
+      <DetailsSection title={t(PRODUCT_DETAIL_MESSAGES.IDENTITY_TITLE)} first>
+        <DetailsItem
+          icon={
+            product.isDigital ? (
+              <Globe className="size-3.5" />
+            ) : (
+              <Package className="size-3.5" />
+            )
+          }
+          iconVariant="primary"
+          label={t(PRODUCT_DETAIL_MESSAGES.TYPE)}
+          value={product.isDigital ? t(PRODUCT_UI_MESSAGES.DIGITAL) : t(PRODUCT_DETAIL_MESSAGES.PHYSICAL)}
+          editTrigger={editTrigger(4)}
+        />
+        <DetailsItem
+          icon={statusIcon}
+          iconVariant={product.status === "ACTIVE" ? "primary" : "muted"}
+          label={t(PRODUCT_LIST_MESSAGES.COLUMN_STATUS)}
+          value={statusLabel}
+          editTrigger={editTrigger(1)}
+        />
+        {product.brand && (
+          <DetailsItem
+            icon={<Tag className="size-3.5" />}
+            iconVariant="primary"
+            label={t(PRODUCT_CARD_ROW_MESSAGES.BRAND)}
+            value={product.brand}
+            editTrigger={editTrigger(1)}
+          />
+        )}
+      </DetailsSection>
+
+      {/* Variantes & Precios */}
+      {product.variants.length > 0 && (
+        <DetailsSection title={t(PRODUCT_DETAIL_MESSAGES.VARIANTS_PRICING_TITLE)}>
+          <DetailsItem
+            icon={<DollarSign className="size-3.5" />}
+            iconVariant="primary"
+            label={t(VARIANT_DETAIL_MESSAGES.PRICE_LABEL)}
+            value={priceDisplay}
+            editTrigger={editTrigger(3)}
+          />
+          {product.attributes.map((attr) => (
+            <DetailsItem
+              key={attr.id}
+              icon={<Layers className="size-3.5" />}
+              iconVariant="muted"
+              label={attr.name}
+              value={
+                <BadgeOverflowList
+                  values={attr.values.map((v) => v.value)}
+                  max={3}
+                />
+              }
+              editTrigger={editTrigger(3)}
+            />
+          ))}
+        </DetailsSection>
+      )}
+
+      {/* Categorías y etiquetas */}
+      <DetailsSection title={t(PRODUCT_DETAIL_MESSAGES.CATEGORIES_TAGS_TITLE)}>
+        <DetailsItem
+          icon={<FolderOpen className="size-3.5" />}
+          iconVariant="muted"
+          label={t(PRODUCT_DETAIL_MESSAGES.CATEGORIES)}
+          value={
+            <span className="text-muted-foreground/60 italic text-xs">
+              {t(PRODUCT_DETAIL_MESSAGES.NO_CATEGORIES)}
+            </span>
+          }
+        />
+        <DetailsItem
+          icon={<Tag className="size-3.5" />}
+          iconVariant="muted"
+          label={t(PRODUCT_DETAIL_MESSAGES.TAGS)}
+          value={
+            <span className="text-muted-foreground/60 italic text-xs">
+              {t(PRODUCT_DETAIL_MESSAGES.NO_TAGS)}
+            </span>
+          }
+        />
+      </DetailsSection>
+
+      {/* Configuración */}
+      <DetailsSection title={t(PRODUCT_UI_MESSAGES.STEP_CONFIGURATIONS)}>
+        <DetailsItem
+          icon={<Warehouse className="size-3.5" />}
+          iconVariant="muted"
+          label={t(PRODUCT_DETAIL_MESSAGES.TRACK_INVENTORY)}
+          value={product.trackInventory ? t(PRODUCT_DETAIL_MESSAGES.TRACKED) : t(PRODUCT_DETAIL_MESSAGES.NOT_TRACKED)}
+          editTrigger={editTrigger(5)}
+        />
+        <DetailsItem
+          icon={<Percent className="size-3.5" />}
+          iconVariant="muted"
+          label={t(PRODUCT_DETAIL_MESSAGES.ALLOW_PROMOTIONS)}
+          value={product.allowPromotions ? t(PRODUCT_STATUS_MESSAGES.ACTIVE) : t(PRODUCT_DETAIL_MESSAGES.INACTIVE)}
+          editTrigger={editTrigger(5)}
+        />
+        <DetailsItem
+          icon={<Star className="size-3.5" />}
+          iconVariant="muted"
+          label={t(PRODUCT_UI_MESSAGES.FEATURED)}
+          value={product.isFeatured ? t(PRODUCT_DETAIL_MESSAGES.YES) : t(PRODUCT_DETAIL_MESSAGES.NO)}
+          editTrigger={editTrigger(5)}
+        />
+        <DetailsItem
+          icon={<Sparkles className="size-3.5" />}
+          iconVariant="muted"
+          label={t(PRODUCT_UI_MESSAGES.NEW)}
+          value={product.isNew ? t(PRODUCT_DETAIL_MESSAGES.YES) : t(PRODUCT_DETAIL_MESSAGES.NO)}
+          editTrigger={editTrigger(5)}
+        />
+      </DetailsSection>
+
+      {/* Expiry tracking — interactive client island */}
+      <DetailsSection title={t('products.detail.expiryTitle')}>
+        <ProductExpiryToggle
+          productId={product.id}
+          initialTracksExpiry={product.tracksExpiry ?? false}
+          initialExpiryAlertDaysOverride={product.expiryAlertDaysOverride ?? null}
+        />
+      </DetailsSection>
+    </DetailsCard>
+  );
+}

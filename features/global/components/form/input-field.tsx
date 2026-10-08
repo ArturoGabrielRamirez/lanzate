@@ -1,162 +1,342 @@
-"use client"
+"use client";
 
-import { EyeIcon, EyeOffIcon, InfoIcon } from "lucide-react"
-import { useState } from "react"
-import { useFormContext, Controller } from "react-hook-form"
+import { EyeIcon, EyeOffIcon, InfoIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useState } from "react";
+import { useFormContext, Controller, useForm } from "react-hook-form";
 
-import { Field, FieldDescription, FieldError, FieldLabel } from "@/features/shadcn/components/field"
-import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput, InputGroupText } from "@/features/shadcn/components/input-group"
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/features/shadcn/components/ui/tooltip"
-import { cn } from "@/lib/utils"
+import { type InputFieldProps } from "@/features/global/types/form";
+import { translateMessageKey } from "@/features/global/utils/translate-message-key";
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from "@/features/shadcn/components/ui/field";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+  InputGroupText,
+} from "@/features/shadcn/components/ui/input-group";
+import { Textarea } from "@/features/shadcn/components/ui/textarea";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/features/shadcn/components/ui/tooltip";
+import { cn } from "@/features/shadcn/utils/cn";
 
-function InputField({
-    name,
-    label,
-    placeholder,
-    startIcon,
-    startText,
-    endIcon,
-    endText,
-    description,
-    type = "text",
-    tooltip,
-    isRequired = false,
-    defaultValue,
-    disabled = false,
-    readOnly = false,
-    inputMode = "text",
-    hideLabel = false,
-    onChange,
-    className,
-}: {
-    name: string,
-    label: string,
-    placeholder: string,
-    startIcon?: React.ReactNode,
-    startText?: string,
-    endIcon?: React.ReactNode,
-    endText?: string | React.ReactNode,
-    description?: string | React.ReactNode,
-    type?: string,
-    tooltip?: string | React.ReactNode,
-    defaultValue?: string,
-    isRequired?: boolean,
-    disabled?: boolean,
-    readOnly?: boolean,
-    inputMode?: "text" | "email" | "search" | "tel" | "url" | "none" | "decimal" | "numeric" | undefined
-    onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void
-    hideLabel?: boolean
-    className?: string
-}) {
+/**
+ * Global reusable InputField component
+ *
+ * A comprehensive input component that integrates React Hook Form, shadcn Field and InputGroup,
+ * with support for icons, tooltips, password visibility toggle, and inline validation errors.
+ * Supports both input and textarea variants through the 'as' prop.
+ *
+ * Features:
+ * - Integrates with React Hook Form via Controller
+ * - Password visibility toggle for password fields
+ * - Icons and text addons (start/end)
+ * - Tooltip support
+ * - Inline validation error display
+ * - Required field indicators
+ * - Customizable styling
+ * - Textarea variant support via as="textarea"
+ *
+ * @example
+ * ```tsx
+ * // Standard input
+ * <InputField
+ *   name="email"
+ *   label="Email Address"
+ *   placeholder="Enter your email"
+ *   type="email"
+ *   isRequired
+ *   startIcon={<MailIcon />}
+ * />
+ *
+ * // Textarea variant
+ * <InputField
+ *   name="description"
+ *   label="Description"
+ *   placeholder="Enter description"
+ *   as="textarea"
+ *   rows={4}
+ * />
+ * ```
+ */
+export function InputField({
+  name,
+  label,
+  ariaLabel,
+  placeholder,
+  value,
+  startIcon,
+  startText,
+  endIcon,
+  endText,
+  description,
+  type = "text",
+  tooltip,
+  isRequired = false,
+  defaultValue,
+  disabled = false,
+  readOnly = false,
+  inputMode = "text",
+  onChange,
+  hideLabel = false,
+  className,
+  inputClassName,
+  maxLength,
+  autoFocus = false,
+  as = "input",
+  minHeight,
+  rows,
+}: InputFieldProps) {
+  const t = useTranslations();
+  const context = useFormContext();
+  const control = context?.control || undefined;
+  const backupControl = useForm().control;
+  const [showPassword, setShowPassword] = useState(false);
 
-    const { control } = useFormContext();
-    const [showPassword, setShowPassword] = useState(false);
+  const handleTogglePasswordVisibility = () => {
+    setShowPassword(!showPassword);
+  };
 
-    const handleTogglePasswordVisibility = () => {
-        setShowPassword(!showPassword);
-    }
+  // For textarea variant, render a simpler layout without InputGroup
+  const isTextarea = as === "textarea";
+
+  if (!name || value !== undefined) {
+    const resolvedAriaLabel = ariaLabel ?? (hideLabel ? label : undefined);
 
     return (
-        <Controller
-            name={name}
-            control={control}
-            render={({ field, fieldState }) => {
+      <Field>
+        {!hideLabel && (
+          <FieldLabel>
+            {label}
+            {isRequired && <span className="text-red-500">*</span>}
+          </FieldLabel>
+        )}
+        {isTextarea ? (
+          <Textarea
+            placeholder={placeholder}
+            value={value ?? ""}
+            aria-label={resolvedAriaLabel}
+            disabled={disabled}
+            readOnly={readOnly}
+            maxLength={maxLength}
+            autoFocus={autoFocus}
+            onChange={onChange}
+            className={cn("bg-card", inputClassName)}
+            style={minHeight ? { minHeight } : undefined}
+            rows={rows}
+            tabIndex={readOnly ? -1 : 0}
+          />
+        ) : (
+          <InputGroup className={cn( disabled && "bg-card/50 cursor-not-allowed", className, "bg-card!")}>
+            {startIcon && <InputGroupAddon>{startIcon}</InputGroupAddon>}
+            {startText && <InputGroupText className="pl-2">{startText}</InputGroupText>}
+            <InputGroupInput
+              placeholder={placeholder}
+              value={value ?? ""}
+              type={showPassword ? "text" : type}
+              aria-label={resolvedAriaLabel}
+              disabled={disabled}
+              readOnly={readOnly}
+              inputMode={inputMode}
+              maxLength={maxLength}
+              autoFocus={autoFocus}
+              onChange={onChange}
+              className={inputClassName}
+              tabIndex={readOnly ? -1 : 0}
+            />
+            {endText && <InputGroupText className="pr-2">{endText}</InputGroupText>}
+            {endIcon && <InputGroupAddon align="inline-end">{endIcon}</InputGroupAddon>}
+            {type === "password" && (
+              <InputGroupAddon align="inline-end">
+                <InputGroupButton
+                  variant="ghost"
+                  aria-label={t("global.form.togglePasswordVisibility")}
+                  size="icon-xs"
+                  onClick={handleTogglePasswordVisibility}
+                >
+                  {!showPassword ? <EyeIcon /> : <EyeOffIcon />}
+                </InputGroupButton>
+              </InputGroupAddon>
+            )}
+            {tooltip && (
+              <InputGroupAddon align="inline-end">
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <InputGroupButton
+                      variant="ghost"
+                      aria-label={t("global.form.infoAriaLabel")}
+                      size="icon-xs"
+                    >
+                      <InfoIcon />
+                    </InputGroupButton>
+                  </TooltipTrigger>
+                  <TooltipContent className="max-w-xs">
+                    <p>{tooltip}</p>
+                  </TooltipContent>
+                </Tooltip>
+              </InputGroupAddon>
+            )}
+          </InputGroup>
+        )}
+        {description && <FieldDescription>{description}</FieldDescription>}
+      </Field>
+    );
+  }
 
-                const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-                    field.onChange(e);
-                    if (onChange) {
-                        onChange(e);
-                    }
-                }
+  return (
+    <Controller
+      name={name}
+      control={control || backupControl}
+      render={({ field, fieldState }) => {
+        const resolvedAriaLabel = ariaLabel ?? (hideLabel ? label : undefined);
 
-                return (
-                    <Field data-invalid={fieldState.invalid}>
-                        {!hideLabel && (
-                            <FieldLabel htmlFor={field.name}>
-                                {label}{isRequired && <span className="text-red-500">*</span>}
-                            </FieldLabel>
-                        )}
-                        <InputGroup className={cn("bg-background", disabled && "bg-background/50 cursor-not-allowed", className)}>
-                            {startIcon && (
-                                <InputGroupAddon>
-                                    {startIcon}
-                                </InputGroupAddon>
-                            )}
-                            {startText && (
-                                <InputGroupText>
-                                    {startText}
-                                </InputGroupText>
-                            )}
-                            <InputGroupInput
-                                placeholder={placeholder}
-                                value={field.value || ''}
-                                aria-invalid={fieldState.invalid}
-                                autoComplete="off"
-                                id={field.name}
-                                name={field.name}
-                                onBlur={field.onBlur}
-                                ref={field.ref}
-                                type={showPassword ? "text" : type}
-                                className={cn(readOnly && "cursor-pointer focus-visible:ring-0")}
-                                defaultValue={defaultValue}
-                                disabled={disabled}
-                                readOnly={readOnly}
-                                inputMode={inputMode}
-                                onChange={handleChange}
-                                tabIndex={readOnly ? -1 : 0}
-                            />
-                            {endText && (
-                                <InputGroupText className="pr-2">
-                                    {endText}
-                                </InputGroupText>
-                            )}
-                            {endIcon && (
-                                <InputGroupAddon align="inline-end">
-                                    {endIcon}
-                                </InputGroupAddon>
-                            )}
-                            {type === "password" && (
-                                <InputGroupAddon align="inline-end">
-                                    <InputGroupButton
-                                        variant="ghost"
-                                        aria-label="Toggle password visibility"
-                                        size="icon-xs"
-                                        onClick={handleTogglePasswordVisibility}
-                                    >
-                                        {!showPassword ? <EyeIcon /> : <EyeOffIcon />}
-                                    </InputGroupButton>
-                                </InputGroupAddon>
-                            )}
-                            {tooltip && (
-                                <InputGroupAddon align="inline-end">
-                                    <Tooltip>
-                                        <TooltipTrigger asChild>
-                                            <InputGroupButton
-                                                variant="ghost"
-                                                aria-label="Info"
-                                                size="icon-xs"
-                                            >
-                                                <InfoIcon />
-                                            </InputGroupButton>
-                                        </TooltipTrigger>
-                                        <TooltipContent>
-                                            <p>{tooltip}</p>
-                                        </TooltipContent>
-                                    </Tooltip>
-                                </InputGroupAddon>
-                            )}
-                        </InputGroup>
-                        {description && (
-                            <FieldDescription>
-                                {description}
-                            </FieldDescription>
-                        )}
-                        {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-                    </Field>
-                )
-            }}
-        />
-    )
+        const handleChange = (
+          e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+        ) => {
+          field.onChange(e);
+          if (onChange) {
+            onChange(e);
+          }
+        };
+
+        return (
+          <Field
+            data-invalid={fieldState.invalid}
+          >
+            {!hideLabel && (
+              <FieldLabel htmlFor={field.name}>
+                {label}
+                {isRequired && <span className="text-red-500">*</span>}
+              </FieldLabel>
+            )}
+            {isTextarea ? (
+              <Textarea
+                placeholder={placeholder}
+                value={field.value || ""}
+                aria-label={resolvedAriaLabel}
+                aria-invalid={fieldState.invalid}
+                id={field.name}
+                name={field.name}
+                onBlur={field.onBlur}
+                ref={field.ref as React.Ref<HTMLTextAreaElement>}
+                className={cn(
+                  "bg-card",
+                  readOnly && "cursor-pointer focus-visible:ring-0",
+                  inputClassName,
+                  className
+                )}
+                style={minHeight ? { minHeight } : undefined}
+                rows={rows}
+                disabled={disabled}
+                readOnly={readOnly}
+                maxLength={maxLength}
+                onChange={handleChange}
+                tabIndex={readOnly ? -1 : 0}
+                autoFocus={autoFocus}
+              />
+            ) : (
+              <InputGroup
+                className={cn(
+                  "bg-card",
+                  disabled && "bg-background/50 cursor-not-allowed",
+                  className
+                )}
+              >
+                {startIcon && <InputGroupAddon>{startIcon}</InputGroupAddon>}
+                {startText && (
+                  <InputGroupText className="pl-2">{startText}</InputGroupText>
+                )}
+                <InputGroupInput
+                  placeholder={placeholder}
+                  value={field.value || ""}
+                  aria-label={resolvedAriaLabel}
+                  aria-invalid={fieldState.invalid}
+                  autoComplete="off"
+                  id={field.name}
+                  name={field.name}
+                  onBlur={field.onBlur}
+                  ref={field.ref}
+                  type={showPassword ? "text" : type}
+                  className={cn(
+                    readOnly && "cursor-pointer focus-visible:ring-0",
+                    inputClassName
+                  )}
+                  defaultValue={defaultValue}
+                  disabled={disabled}
+                  readOnly={readOnly}
+                  inputMode={inputMode}
+                  maxLength={maxLength}
+                  onChange={handleChange}
+                  tabIndex={readOnly ? -1 : 0}
+                  autoFocus={autoFocus}
+                />
+                {endText && (
+                  <InputGroupText className="pr-2">{endText}</InputGroupText>
+                )}
+                {endIcon && (
+                  <InputGroupAddon align="inline-end">{endIcon}</InputGroupAddon>
+                )}
+                {type === "password" && (
+                  <InputGroupAddon align="inline-end">
+                    <InputGroupButton
+                      variant="ghost"
+                      aria-label={t("global.form.togglePasswordVisibility")}
+                      size="icon-xs"
+                      onClick={handleTogglePasswordVisibility}
+                    >
+                      {!showPassword ? <EyeIcon /> : <EyeOffIcon />}
+                    </InputGroupButton>
+                  </InputGroupAddon>
+                )}
+                {tooltip && (
+                  <InputGroupAddon align="inline-end">
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <InputGroupButton
+                              variant="ghost"
+                              aria-label={t("global.form.infoAriaLabel")}
+                              size="icon-xs"
+                            >
+                              <InfoIcon />
+                            </InputGroupButton>
+                          </TooltipTrigger>
+                      <TooltipContent className="max-w-xs">
+                        <p>{tooltip}</p>
+                      </TooltipContent>
+                    </Tooltip>
+                  </InputGroupAddon>
+                )}
+              </InputGroup>
+            )}
+            {description && <FieldDescription>{description}</FieldDescription>}
+            {fieldState.invalid && (
+              <FieldError
+                errors={[
+                  fieldState.error
+                    ? {
+                        ...fieldState.error,
+                        message: translateMessageKey(
+                          fieldState.error.message,
+                          t,
+                          fieldState.error.message ||
+                            t('global.errors.validationFailed')
+                        ),
+                      }
+                    : undefined,
+                ]}
+              />
+            )}
+          </Field>
+        );
+      }}
+    />
+  );
 }
-
-export { InputField };

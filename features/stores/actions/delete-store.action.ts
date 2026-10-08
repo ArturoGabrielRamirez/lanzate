@@ -1,40 +1,86 @@
-"use server"
+'use server';
 
-import { revalidatePath } from "next/cache"
+import { revalidatePath } from 'next/cache';
 
-import { insertLogEntry } from "@/features/global/data/insert-log-entry.data"
-import { actionWrapper } from "@/features/global/utils"
-import { canDeleteStoreAccess } from "@/features/stores/access"
-import { deleteStoreData } from "@/features/stores/data"
+import { requireAuth } from '@/features/auth/utils';
+import { StoreClosedEmail } from '@/features/global/components/email-templates';
+import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
+import { sendEmail } from '@/features/global/services/email.service';
+import { fireLog } from '@/features/global/utils';
+import { actionWrapper } from '@/features/global/utils/action-wrapper';
+import { formatSuccess } from '@/features/global/utils/format-response';
+import { STORE_ERROR_MESSAGES, STORE_SUCCESS_MESSAGES, STORES_REVALIDATE_DASHBOARD_PATH, STORES_REVALIDATE_PATH } from '@/features/stores/constants';
+import { deleteStoreService } from '@/features/stores/services/delete-store.service';
 
-export async function deleteStoreAction(storeId: number, userId: number) {
-    return actionWrapper(async () => {
+/**
+ * Delete Store Server Action
+ *
+ * Deletes a store by ID, verifying the authenticated user is the owner.
+ * Revalidates dashboard and stores pages after successful deletion.
+ *
+ * Flow:
+ * 1. Validate storeId is provided
+ * 2. Authenticate user via requireAuth (gets both authUser and dbUser)
+ * 3. Delete store via deleteStoreService (handles ownership verification)
+ * 4. Fire-and-forget: log STORE_DELETED activity
+ * 5. Revalidate affected pages
+ * 6. Return success response
+ *
+ * @param storeId - The ID of the store to delete
+ * @returns ServerResponse with success or error message
+ *
+ * @example
+ * ```tsx
+ * const result = await deleteStoreAction(storeId);
+ * if (!result.hasError) {
+ *   // Store deleted, redirect to dashboard
+ *   redirect('/dashboard');
+ * }
+ * ```
+ */
+export async function deleteStoreAction(storeId: string) {
+  return actionWrapper<null>(async () => {
+    if (!storeId || storeId.trim() === '') {
+      throw new Error(STORE_ERROR_MESSAGES.STORE_ID_REQUIRED);
+    }
 
-        const canDelete = await canDeleteStoreAccess(storeId, userId)
+    const { dbUser } = await requireAuth();
 
-        if (!canDelete) throw new Error("No tenés permiso para eliminar esta tienda.")
+    const { subdomain, name } = await deleteStoreService(storeId, dbUser.id);
 
-        await deleteStoreData(storeId)
+    // Fire-and-forget: log store deletion activity — never block the main response
+    fireLog({
+      userId: dbUser.id,
+      storeId: storeId,
+      action: ACTIVITY_ACTIONS.STORE_DELETED,
+      entityType: ENTITY_TYPES.STORE,
+      entityId: storeId,
+    });
 
-        revalidatePath("/stores")
-        revalidatePath(`/dashboard`)
+    // Fire-and-forget: written confirmation of the closure — the dashboard
+    // itself becomes unreachable right after this (see docs/store-delete.md
+    // §Decisiones de negocio), so this email is the only durable record the
+    // owner gets if they lose the client-side toast (refresh, closed tab,
+    // flaky connection right after submit — docs/store-delete.md #59). Only
+    // sent for this manual, self-service close — the forced close of an
+    // abandoned account's stores never reaches this action, and by that
+    // point the owner's real email is already gone (overwritten during
+    // account-deletion anonymization).
+    sendEmail({
+      to: dbUser.email,
+      subject: `Tu tienda ${name} fue cerrada`,
+      react: StoreClosedEmail({ email: dbUser.email, storeName: name }),
+    }).catch((e) => console.error('[deleteStoreAction] Email send error:', e));
 
-        const { hasError: logError } = await insertLogEntry({
-            action: "DELETE",
-            entity_type: "STORE",
-            entity_id: storeId,
-            user_id: userId,
-            action_initiator: "Se eliminó una tienda",
-            details: "El usuario eliminó una tienda usando el botón de eliminación en la zona de peligro"
-        })
+    revalidatePath(STORES_REVALIDATE_DASHBOARD_PATH, 'page');
+    revalidatePath(STORES_REVALIDATE_PATH, 'page');
 
-        if (logError) throw new Error("La acción se realizó pero hubo un error al crear un registro de esta.")
+    // Bust the ISR cache for the public storefront — otherwise it keeps
+    // serving the deleted store (and its now-gone products) for up to
+    // `revalidate` seconds. 'layout' invalidates the whole subtree
+    // (root, products list, product detail pages, checkout, my-orders).
+    revalidatePath(`/s/${subdomain}`, 'layout');
 
-        return {
-            hasError: false,
-            message: "Tienda eliminada exitosamente",
-            payload: null
-        }
-
-    })
+    return formatSuccess(STORE_SUCCESS_MESSAGES.DELETED, null);
+  });
 }

@@ -1,0 +1,71 @@
+import { Tag } from 'lucide-react';
+import { getTranslations } from 'next-intl/server';
+import { Suspense } from 'react';
+
+import { ContainerInner } from '@/features/global/components/container';
+import { getVariantAdminDetailAction } from '@/features/products/actions/get-variant-admin-detail.action';
+import { VariantAdminDetailLayout } from '@/features/products/components/admin-detail/variant-admin-detail-layout';
+import { PRODUCT_METADATA_MESSAGES } from '@/features/products/constants';
+import type { ProductVariantAdminDetailPageProps } from '@/features/products/types/components';
+import { StoreDetailPageHeader } from '@/features/stores/components/store-detail-page-header';
+
+import type { Metadata } from 'next';
+
+export async function generateMetadata({
+  params,
+}: ProductVariantAdminDetailPageProps): Promise<Metadata> {
+  const { variantId, subdomain } = await params;
+  const t = await getTranslations();
+
+  const result = await getVariantAdminDetailAction(variantId, subdomain);
+  return { title: result.payload?.sku ?? t(PRODUCT_METADATA_MESSAGES.VARIANT_TITLE_FALLBACK) };
+}
+
+/**
+ * Admin Variant Detail Page
+ *
+ * Minimal view for a single product variant:
+ * - Back link to parent product
+ * - Variant label + SKU + barcode
+ * - Total stock with status
+ * - Per-branch stock breakdown
+ * - Parent product reference with link
+ *
+ * Security: auth + store ownership verified inside the action/service.
+ */
+export default async function ProductVariantAdminDetailPage({ params }: ProductVariantAdminDetailPageProps) {
+  const { subdomain, productId, variantId, locale } = await params;
+
+  const tStore = await getTranslations('store.storePageHeader');
+
+  const variantResult = await getVariantAdminDetailAction(variantId, subdomain);
+  const variantSku = variantResult.payload?.sku ?? tStore('variantDetail');
+  const title = tStore('variantTitle', { sku: variantSku });
+
+  const storeBase = `/${locale}/stores/${subdomain}`;
+
+  return (
+    <ContainerInner className="grow">
+      <Suspense fallback={<div className="h-64 animate-pulse rounded-xl bg-muted" />}>
+        <div className="flex flex-col">
+          <StoreDetailPageHeader
+            locale={locale}
+            subdomain={subdomain}
+            title={title}
+            icon={<Tag className="size-4" />}
+            additionalCrumbs={[
+              { label: tStore('products'), href: `${storeBase}/products` },
+              { label: tStore('productDetail'), href: `${storeBase}/products/${productId}` },
+              { label: tStore('variantDetail') },
+            ]}
+          />
+          <VariantAdminDetailLayout
+            variantId={variantId}
+            productId={productId}
+            subdomain={subdomain}
+          />
+        </div>
+      </Suspense>
+    </ContainerInner>
+  );
+}

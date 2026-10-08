@@ -1,48 +1,35 @@
-import { Geist, Quattrocento, Oswald } from 'next/font/google';
+
+import { Geist, Geist_Mono } from "next/font/google";
+import { headers } from "next/headers";
 
 import "@/app/globals.css";
-import { WithChildren } from "@/features/global/types";
-import { cn } from '@/lib/utils';
+import { ThemeProvider } from '@/features/layout/components/theme-provider';
+import type { AppLayoutProps } from '@/features/layout/types';
 
-import type { Metadata } from "next";
+import type { Viewport } from "next";
 
-export const metadata: Metadata = {
-    title: {
-        default: 'Lanzate',
-        template: 'Lanzate | %s',
-        absolute: 'Lanzate',
-    },
-    description: "Elevate your buisness with Lanzate&apos;s all-in-one store management solution.",
-    authors: [
-        { name: 'Arturo Gabriel Ramirez', url: 'https://github.com/ArturoGabrielRamirez' },
-        { name: 'Horacio Gutierrez Estevez', url: 'https://github.com/HoracioGutierrez' },
-    ],
+const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
+const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  interactiveWidget: "resizes-content",
 };
 
-const geist = Geist({
-    subsets: ['latin'],
-    weight: ['400', '500', '600', '700'],
-    variable: '--font-geist',
-});
+export default async function RootLayout({ children }: AppLayoutProps) {
+  const headersList = await headers();
+  const pathname = headersList.get('x-pathname') ?? '';
+  const localeMatch = pathname.match(/^\/([a-z]{2})(\/|$)/);
+  const lang = localeMatch ? localeMatch[1] : 'es';
 
-const quattrocento = Quattrocento({
-    subsets: ['latin'],
-    weight: ['400', '700'],
-    variable: '--font-quattrocento',
-});
-
-const oswald = Oswald({
-    subsets: ['latin'],
-    weight: ['400', '700'],
-    variable: '--font-oswald',
-});
-
-export default function RootLayout({ children }: WithChildren) {
-    return (
-        <html suppressHydrationWarning>
-            <body className={cn("min-h-dvh flex flex-col overflow-x-hidden relative bg-gradient-to-br from-background to-primary/20", geist.variable, quattrocento.variable, oswald.variable)}>
-                {children}
-            </body>
-        </html>
-    )
+  return (
+    <html lang={lang} suppressHydrationWarning>
+      <body className={`${geistSans.variable} ${geistMono.variable} antialiased flex flex-col min-h-dvh relative`}>
+        <ThemeProvider>
+          {children}
+        </ThemeProvider>
+      </body>
+    </html>
+  );
 }

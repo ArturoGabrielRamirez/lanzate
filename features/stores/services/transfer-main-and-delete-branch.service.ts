@@ -1,0 +1,115 @@
+import { BRANCH_ERROR_MESSAGES } from '@/features/stores/constants/messages';
+import { getStoreBranchesData } from '@/features/stores/data';
+import { deleteBranchData } from '@/features/stores/data/delete-branch.data';
+import { discardBranchInventoryData } from '@/features/stores/data/discard-branch-inventory.data';
+import { discardBranchProductBatchesData } from '@/features/stores/data/discard-branch-product-batches.data';
+import { getBranchStockSummaryData } from '@/features/stores/data/get-branch-stock-summary.data';
+import { hasOpenOrdersAtBranchData } from '@/features/stores/data/has-open-orders-at-branch.data';
+import { isStoreOwnerPendingDeletionData } from '@/features/stores/data/is-store-owner-pending-deletion.data';
+import { lockBranchesForUpdate } from '@/features/stores/data/lock-branches-for-update.data';
+import { setBranchAsMainData } from '@/features/stores/data/set-branch-as-main.data';
+import { transferBranchInventoryData } from '@/features/stores/data/transfer-branch-inventory.data';
+import { transferBranchProductBatchesData } from '@/features/stores/data/transfer-branch-product-batches.data';
+import type { BranchStockResolutionInput } from '@/features/stores/types/branch';
+import { prisma } from '@/lib/prisma';
+
+/**
+ * Transfers the "main" flag to another branch, then archives (soft-deletes)
+ * the previous main branch. See deleteBranchService for why this is a
+ * soft-delete rather than a physical DELETE.
+ *
+ * Store access is verified by the caller via requireStoreAccessForAction.
+ *
+ * Also blocks while the store owner's account has a pending deletion — same
+ * reasoning as deleteBranchService (the branch being archived here is
+ * always the main one, so the stakes are if anything higher) — and also
+ * while the ACTOR's own account has a pending deletion, for the same
+ * Server-Action-bypass reason (docs/account-store-branch-lifecycle.md §7, #14).
+ *
+ * Locks the branch-to-delete row (FOR UPDATE) before the open-orders check —
+ * same race, same reasoning as deleteBranchService: without it, a new POS
+ * sale could land on this branch between that check and the deletedAt
+ * write, since createPosOrderTransaction's FOR SHARE read only contends
+ * with a lock actually held here.
+ *
+ * When stockResolution is a transfer, the destination branch is locked
+ * together with branchId (same lockBranchesForUpdate call, sorted order) —
+ * same reasoning as deleteBranchService, closes the same TOCTOU window on
+ * the transfer destination. newMainBranchId is NOT locked here — that's a
+ * separate, not-yet-fixed gap (see docs/branch-delete.md #87).
+ */
+export async function transferMainAndDeleteBranchService(
+    branchId: string,
+    newMainBranchId: string,
+    storeId: string,
+    actorUserId: string,
+    stockResolution?: BranchStockResolutionInput
+): Promise<void> {
+    // Everything from here on reads and writes within the same transaction —
+    // re-checking the invariants against tx-scoped reads closes the TOCTOU
+    // window a separate pre-transaction read would leave open.
+    await prisma.$transaction(async (tx) => {
+        const idsToLock = stockResolution?.type === 'transfer'
+            ? [branchId, stockResolution.destinationBranchId]
+            : [branchId];
+        await lockBranchesForUpdate(tx, idsToLock);
+
+        const branches = await getStoreBranchesData(storeId, tx);
+        if (branches.length <= 1) throw new Error(BRANCH_ERROR_MESSAGES.CANNOT_DELETE_LAST);
+
+        if (newMainBranchId === branchId) {
+            throw new Error(BRANCH_ERROR_MESSAGES.NEW_MAIN_SAME_AS_CURRENT);
+        }
+
+        const branchToDelete = branches.find((b) => b.id === branchId);
+        if (!branchToDelete) throw new Error(BRANCH_ERROR_MESSAGES.NOT_FOUND);
+        if (!branchToDelete.isMain) throw new Error(BRANCH_ERROR_MESSAGES.CANNOT_DELETE_MAIN);
+
+        const newMain = branches.find((b) => b.id === newMainBranchId);
+        if (!newMain) throw new Error(BRANCH_ERROR_MESSAGES.NOT_FOUND);
+
+        if (await hasOpenOrdersAtBranchData(branchId, tx)) {
+            throw new Error(BRANCH_ERROR_MESSAGES.HAS_OPEN_ORDERS);
+        }
+
+        if (await isStoreOwnerPendingDeletionData(storeId, actorUserId, tx)) {
+            throw new Error(BRANCH_ERROR_MESSAGES.OWNER_PENDING_DELETION);
+        }
+
+        const stockRows = await getBranchStockSummaryData(branchId, tx);
+        const hasStock = stockRows.some((row) => row.quantity > 0);
+
+        if (hasStock && !stockResolution) {
+            throw new Error(BRANCH_ERROR_MESSAGES.STOCK_RESOLUTION_REQUIRED);
+        }
+
+        if (stockResolution?.type === 'transfer') {
+            const destination = branches.find((b) => b.id === stockResolution.destinationBranchId);
+            if (!destination || destination.id === branchId) {
+                throw new Error(BRANCH_ERROR_MESSAGES.INVALID_DESTINATION_BRANCH);
+            }
+        }
+
+        // Demotes `branchId` (isMain: false) as part of the same write that promotes
+        // `newMainBranchId` — without it, the archived branch keeps isMain: true
+        // alongside the new one, and any findFirst({ isMain: true }) without an
+        // explicit deletedAt filter/orderBy can resolve to the archived row.
+        await setBranchAsMainData(newMainBranchId, branchId, tx);
+
+        if (hasStock && stockResolution?.type === 'transfer') {
+            await transferBranchInventoryData(branchId, stockResolution.destinationBranchId, tx);
+            await transferBranchProductBatchesData(branchId, stockResolution.destinationBranchId, tx);
+        } else if (hasStock && stockResolution?.type === 'discard') {
+            await discardBranchInventoryData(branchId, tx);
+            await discardBranchProductBatchesData(branchId, tx);
+        } else if (hasStock) {
+            // stockResolution is validated by the Action, but this guard stays as a
+            // last line of defense — without it, a type outside 'transfer'/'discard'
+            // would silently skip both branches above and still fall through to the
+            // archive below, leaving real stock orphaned on a deleted branch.
+            throw new Error(BRANCH_ERROR_MESSAGES.INVALID_STOCK_RESOLUTION_TYPE);
+        }
+
+        await deleteBranchData(branchId, tx);
+    });
+}

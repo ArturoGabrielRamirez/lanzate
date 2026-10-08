@@ -1,0 +1,32 @@
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+
+import { getProductAdminDetailAction } from "@/features/products/actions/get-product-admin-detail.action";
+import { ProductAdminTimelineFetcher } from "@/features/products/components/admin-detail/product-admin-timeline-fetcher";
+import { ProductDetailsCard } from "@/features/products/components/admin-detail/product-details-card";
+import type { ProductAdminInfoFetcherProps } from "@/features/products/types/components";
+import { Skeleton } from "@/features/shadcn/components/ui/skeleton";
+
+export async function ProductAdminInfoFetcher({
+  productId,
+  subdomain,
+}: ProductAdminInfoFetcherProps) {
+  const result = await getProductAdminDetailAction(productId, subdomain);
+
+  if (result.hasError || !result.payload) notFound();
+
+  const product = result.payload;
+
+  return (
+    <div className="flex flex-col gap-4 h-full">
+      <ProductDetailsCard
+        product={product}
+        activitySlot={
+          <Suspense fallback={<Skeleton className="mx-3 mb-3 h-10 rounded-lg" />}>
+            <ProductAdminTimelineFetcher productId={productId} subdomain={subdomain} />
+          </Suspense>
+        }
+      />
+    </div>
+  );
+}

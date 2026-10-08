@@ -1,0 +1,137 @@
+"use client";
+
+import { AnimatePresence, motion } from "framer-motion";
+import { Clock, ReceiptText } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useMemo, useState } from "react";
+
+import { Badge } from "@/features/global/components/badge/badge";
+import {
+  BaseCardExpandable,
+  BaseCardHeader,
+} from "@/features/global/components/base-card";
+import { TimelineCard, TimelineExpandToggle } from "@/features/global/components/timeline";
+import { Title } from "@/features/global/components/typography/title/title";
+import { Typography } from "@/features/global/components/typography/typography/typography";
+import { BranchActivityTimelineBar } from "@/features/stores/components/branch-activity-timeline-bar";
+import { TimelineOrderRow } from "@/features/stores/components/timeline-order-row";
+import type { BranchTodayActivityTimelineProps } from "@/features/stores/types/branch-detail.types";
+import { buildBranchActivityHours } from "@/features/stores/utils/branch-today-activity.utils";
+
+export function BranchTodayActivityTimeline({
+  subdomain,
+  orders,
+  openingHours,
+}: BranchTodayActivityTimelineProps) {
+  const t = useTranslations("store.branches.detail.todayActivity");
+  const [expanded, setExpanded] = useState(false);
+  const [now] = useState(() => new Date());
+
+  const hours = useMemo(
+    () => buildBranchActivityHours(orders, openingHours, now),
+    [orders, now, openingHours],
+  );
+
+  const currentHour = now.getHours() + now.getMinutes() / 60;
+  const activeHour = Math.floor(currentHour);
+
+  const visibleHours = useMemo(() => {
+    const centerIndex = hours.findIndex((h) => h.hour === activeHour);
+    if (centerIndex === -1) return hours.slice(0, 5);
+    const maxStart = Math.max(0, hours.length - 5);
+    const start = Math.min(maxStart, Math.max(0, centerIndex - 2));
+    return hours.slice(start, start + 5);
+  }, [hours, activeHour]);
+
+  const firstVisibleHour = visibleHours[0]?.hour ?? 0;
+  const lastVisibleHour = visibleHours[visibleHours.length - 1]?.hour ?? 23;
+  const progress = Math.min(
+    100,
+    Math.max(
+      0,
+      ((currentHour - firstVisibleHour) /
+        Math.max(1, lastVisibleHour - firstVisibleHour + 1)) *
+        100,
+    ),
+  );
+
+  return (
+    <TimelineCard
+      divided={false}
+      expanded={expanded}
+      onExpandedChange={setExpanded}
+      className="overflow-hidden"
+    >
+      <BaseCardHeader
+        icon={<Clock className="size-5 text-muted-foreground" />}
+        title={
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex shrink-0 items-center gap-3">
+              <Title size="xs" className="text-muted-foreground">{t("title")}</Title>
+            </div>
+          </div>
+        }
+        action={
+          <div className="flex items-center gap-4 h-9">
+            <BranchActivityTimelineBar
+              visibleHours={visibleHours}
+              activeHour={activeHour}
+              progress={progress}
+              onHourClick={() => setExpanded(true)}
+            />
+            <div className="w-px bg-border self-stretch" />
+            <TimelineExpandToggle
+              ariaLabel={t("expand")}
+              ariaLabelExpanded={t("collapse")}
+            />
+          </div>
+        }
+      />
+
+      <BaseCardExpandable>
+        <div className="flex flex-col gap-3 px-3 pb-3">
+          <div className="flex items-center justify-between">
+            <Typography variant="muted">{t("expandedTitle")}</Typography>
+            <Badge size="sm" variant="outline">
+              {t("orders", { count: orders.length })}
+            </Badge>
+          </div>
+
+          {orders.length === 0 ? (
+            <div className="flex items-center gap-3 rounded-md border border-dashed border-border px-4 py-6 text-sm text-muted-foreground">
+              <ReceiptText className="size-4" />
+              {t("empty")}
+            </div>
+          ) : (
+            <div className="grid gap-3 md:grid-cols-2">
+              <AnimatePresence initial={false}>
+                {hours
+                  .filter((hour) => hour.orders.length > 0)
+                  .map((hour) => (
+                    <motion.div
+                      key={hour.hour}
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      className="flex flex-col gap-2"
+                    >
+                      <Typography variant="muted" className="text-xs">
+                        {t("hourLabel", { hour: hour.label })}
+                      </Typography>
+                      {hour.orders.map((order) => (
+                        <TimelineOrderRow
+                          key={order.id}
+                          order={order}
+                          subdomain={subdomain}
+                        />
+                      ))}
+                    </motion.div>
+                  ))}
+              </AnimatePresence>
+            </div>
+          )}
+        </div>
+      </BaseCardExpandable>
+    </TimelineCard>
+  );
+}

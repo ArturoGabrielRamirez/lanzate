@@ -1,0 +1,72 @@
+'use client';
+
+import { motion } from 'framer-motion';
+import { Store } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+
+import { BaseSurface } from '@/features/global/components/base-surface/base-surface';
+import { Item } from '@/features/global/components/item/item';
+import { useIsMobile } from '@/features/global/hooks/use-mobile';
+import { CreateStoreButtonGate } from '@/features/stores/components/create-store-button-gate';
+import type { FirstStoreCTAProps } from '@/features/stores/types/components';
+
+/**
+ * FirstStoreCTA Component
+ *
+ * A call-to-action card displayed when a user has no stores.
+ * Encourages first-time users to create their first store.
+ *
+ * Features:
+ * - Same BaseSurface/Item styling as StoreCard/NewStoreCard
+ * - Heading + description from translations
+ * - CreateStoreButtonGate for store creation with limit enforcement
+ * - Framer-motion entrance animation
+ *
+ * @example
+ * ```tsx
+ * <FirstStoreCTA
+ *   currentStoreCount={0}
+ *   accountType="FREE"
+ * />
+ * ```
+ */
+export function FirstStoreCTA({
+  currentStoreCount,
+  accountType,
+}: FirstStoreCTAProps) {
+  const t = useTranslations('store.firstStore');
+  const isMobile = useIsMobile();
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, scale: 0.95 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.3 }}
+      className="col-span-full"
+    >
+      <BaseSurface
+        className="group h-full w-full min-h-30 flex flex-col items-center justify-center gap-3 dark:shadow-2xl"
+        grainy
+      >
+        <Item
+          rounded="md"
+          layout="vertical"
+          variant="ghost"
+          icon={<Store />}
+          iconSize={isMobile ? 'lg' : '2xl'}
+          iconVariant="primary"
+          size={isMobile ? 'sm' : '2xl'}
+          label={t('heading')}
+          description={t('description')}
+          className="opacity-50 group-hover:opacity-100 text-center bg-transparent"
+        />
+        <div className="opacity-50 group-hover:opacity-100">
+          <CreateStoreButtonGate
+            currentStoreCount={currentStoreCount}
+            accountType={accountType}
+          />
+        </div>
+      </BaseSurface>
+    </motion.div>
+  );
+}

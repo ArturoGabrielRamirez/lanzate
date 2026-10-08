@@ -1,0 +1,176 @@
+/**
+ * Type definitions for global form components
+ *
+ * These types define the prop interfaces for reusable form components
+ * used throughout the application.
+ */
+
+import { type FieldValues, type Resolver, type DefaultValues, type UseFormReturn } from "react-hook-form";
+
+import { type ServerResponse } from "@/features/global/types";
+
+/**
+ * Props for the InputField component
+ *
+ * Defines all possible configuration options for the global InputField component
+ * including icons, tooltips, validation, and accessibility features.
+ * Supports both input and textarea variants through the 'as' prop.
+ */
+export type InputFieldProps = {
+  /** When absent (or when `value` is provided), the component operates in controlled mode (no RHF). */
+  name?: string;
+  label: string;
+  /** Used when the label is visually hidden (e.g. search inputs). Defaults to `label` when `hideLabel` is true. */
+  ariaLabel?: string;
+  placeholder: string;
+  /** Controlled mode: current value. When provided (or name is absent), skips the RHF Controller. */
+  value?: string;
+  startIcon?: React.ReactNode;
+  startText?: string;
+  endIcon?: React.ReactNode;
+  endText?: string | React.ReactNode;
+  description?: string | React.ReactNode;
+  type?: string;
+  tooltip?: string | React.ReactNode;
+  defaultValue?: string;
+  isRequired?: boolean;
+  disabled?: boolean;
+  readOnly?: boolean;
+  inputMode?:
+    | "text"
+    | "email"
+    | "search"
+    | "tel"
+    | "url"
+    | "none"
+    | "decimal"
+    | "numeric"
+    | undefined;
+  onChange?: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
+  hideLabel?: boolean;
+  className?: string;
+  /** Classes applied to the underlying input/textarea element. */
+  inputClassName?: string;
+  maxLength?: number;
+  autoFocus?: boolean;
+  /** Render as textarea instead of input */
+  as?: "input" | "textarea";
+  /** Minimum height for textarea (only applies when as="textarea") */
+  minHeight?: string;
+  /** Number of rows for textarea (only applies when as="textarea") */
+  rows?: number;
+};
+
+/**
+ * Props for the NumberField component
+ *
+ * Defines configuration options for the global NumberField component,
+ * a numeric-specific input that stores values as number | null.
+ * Empty input is coerced to null.
+ */
+export type NumberFieldProps = {
+  /** When absent (or when `value` is provided), the component operates in controlled mode (no RHF). */
+  name?: string;
+  label: string;
+  placeholder?: string;
+  prefix?: string | React.ReactNode;
+  suffix?: string | React.ReactNode;
+  description?: string | React.ReactNode;
+  /** Shows an info icon button with a tooltip to the right of the input group. */
+  tooltip?: string | React.ReactNode;
+  /** Controlled mode: current value. When provided (or name is absent), skips the RHF Controller. */
+  value?: number | null;
+  /** Controlled mode: change handler. */
+  controlledOnChange?: (value: number | null) => void;
+  isRequired?: boolean;
+  disabled?: boolean;
+  readOnly?: boolean;
+  hideLabel?: boolean;
+  className?: string;
+  autoFocus?: boolean;
+  min?: number;
+  max?: number;
+  step?: number;
+  /** When false, only whole integers are accepted. Defaults to true. */
+  allowDecimals?: boolean;
+  onChange?: (value: number | null) => void;
+  /** Called when the inner input receives focus. Useful for select-all on focus. */
+  onFocus?: React.FocusEventHandler<HTMLInputElement>;
+  /** Called when the inner input loses focus. */
+  onBlur?: React.FocusEventHandler<HTMLInputElement>;
+  /** Called on keydown inside the input. */
+  onKeyDown?: (e: React.KeyboardEvent<Element>) => void;
+  /** Optional function to translate validation error message keys (e.g. pass `t` from useTranslations). */
+  translateError?: (key: string) => string;
+};
+
+/**
+ * Props for the Form component
+ *
+ * Defines configuration options for the global Form wrapper component
+ * including submission handling, validation, loading states, and success/error callbacks.
+ *
+ * @template T - The type of the form data (extends FieldValues from react-hook-form)
+ */
+export type FormProps<T extends FieldValues> = {
+  children: React.ReactNode;
+  resolver?: Resolver<T>;
+  contentButton?: string;
+  formAction?: (data: T) => Promise<ServerResponse<unknown>>;
+  successRedirect?: string;
+  successMessage?: string;
+  loadingMessage?: string;
+  className?: string;
+  onComplete?: () => void;
+  onSuccess?: () => void;
+  onError?: () => void;
+  disabled?: boolean;
+  submitButton?: boolean;
+  resetOnSuccess?: boolean;
+  submitButtonClassName?: string;
+  onSubmitStart?: () => void | Promise<void>;
+  onSubmitEnd?: () => void | Promise<void>;
+  defaultValues?: DefaultValues<T>;
+  /** Optional external useForm instance. When provided, Form skips its own useForm and uses this instead. */
+  methods?: UseFormReturn<T>;
+  /** Variant for the submit button. Defaults to "default"; pass "destructive" for cancel/delete flows. */
+  submitButtonVariant?: "default" | "destructive" | "secondary" | "outline";
+};
+
+/**
+ * Props for the LoadingSubmitButton component
+ *
+ * Defines configuration options for the loading submit button used within forms.
+ */
+export type LoadingSubmitButtonProps = {
+  text?: string;
+  disabled?: boolean;
+  className?: string;
+  /** Variant override for the submit button. Defaults to "default". */
+  variant?: "default" | "destructive" | "secondary" | "outline";
+};
+
+export type SelectFieldOption = {
+  label: string;
+  value: string;
+};
+
+export type SelectFieldProps = {
+  name: string;
+  label: string;
+  placeholder?: string;
+  options: SelectFieldOption[];
+  description?: string | React.ReactNode;
+  isRequired?: boolean;
+  disabled?: boolean;
+  hideLabel?: boolean;
+  className?: string;
+  onChange?: (value: string) => void;
+};
+
+export type SwitchFieldProps = {
+  name: string;
+  label?: string;
+  description?: string;
+  disabled?: boolean;
+};

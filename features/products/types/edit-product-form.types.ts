@@ -1,0 +1,91 @@
+/**
+ * Edit Product Form Types
+ *
+ * Type definitions for the product edit form.
+ * ProductForEdit extends ProductWithAllRelations to include
+ * attributeValues on each variant (needed to reconstruct the form state).
+ */
+
+import type { CreateProductFormState } from '@/features/products/types';
+import type { ProductWithAllRelations } from '@/features/products/types/product.types';
+
+import type { ProductVariant } from '@prisma/client';
+
+/**
+ * Serialized variant with attributeValues included.
+ * Used only for the edit form initialization flow.
+ */
+export type ProductVariantForEdit = Omit<ProductVariant, 'price' | 'promotionalPrice' | 'cost'> & {
+  price: number;
+  promotionalPrice: number | null;
+  cost: number | null;
+  /** IDs of attribute values linked to this variant */
+  attributeValues: { attributeValueId: string }[];
+  /** Sum of stock across all branches (null = no inventory rows / unlimited) */
+  totalStock: number | null;
+};
+
+/**
+ * Product with all relations plus attributeValues on each variant.
+ * Returned by getProductForEditData — used to initialize the edit form.
+ */
+export type ProductForEdit = Omit<ProductWithAllRelations, 'variants'> & {
+  variants: ProductVariantForEdit[];
+};
+
+/**
+ * Props for EditProductForm (entry point component)
+ */
+export interface EditProductFormProps {
+  /** Product ID to edit */
+  productId: string;
+  /** Store ID (used as media entity ID in edit mode) */
+  storeId: string;
+  /** Store subdomain — used for inline batch creation after product save */
+  subdomain?: string;
+  /** Optional trigger element to open the dialog */
+  trigger?: React.ReactNode;
+  /** Optional step to open the form on (1-5). Defaults to step 1. */
+  initialStep?: number;
+  /** Whether the current user can manage stock and create batches (default false) */
+  canManageStock?: boolean;
+}
+
+/**
+ * Props for EditProductFormDialog
+ */
+export interface EditProductFormDialogProps {
+  productId: string;
+  storeId: string;
+  trigger?: React.ReactNode;
+}
+
+/**
+ * Props for EditProductFormContent
+ */
+export interface EditProductFormContentProps {
+  productId: string;
+  storeId: string;
+  /** Store subdomain — used for inline batch creation */
+  subdomain?: string;
+  /** Whether the current user can manage stock (controls batch section visibility) */
+  canManageStock?: boolean;
+}
+
+/**
+ * Internal dialog state for EditProductForm
+ */
+export interface EditFormState {
+  isOpen: boolean;
+  isLoading: boolean;
+  initialValues?: Partial<CreateProductFormState>;
+}
+
+/**
+ * Props for the inline batch section rendered inside the product edit form
+ */
+export interface InlineBatchSectionProps {
+  productId: string;
+  storeId: string;
+  subdomain: string;
+}

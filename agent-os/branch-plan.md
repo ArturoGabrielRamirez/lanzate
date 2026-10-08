@@ -1,0 +1,325 @@
+# Branch Plan & Pending Items
+
+Documento vivo: plan de ramas y deuda técnica acumulada durante el desarrollo.
+Actualizar al abrir/cerrar cada rama.
+
+---
+
+## Estado actual — 2026-10-08
+
+### Rama activa: `feature/barcode-lookup`
+**Estado: lista para audit y merge → v0.75.0**
+
+---
+
+#### Qué se hizo en `feature/product-form-polish` (v0.72.0)
+- Removido scope `BUNDLE` de sale events (schema + UI)
+- Movido `tracksExpiry` toggle al Step 3 (Opciones), fuera de Configuraciones
+- Warning suave de nombre duplicado (debounce 400ms, non-blocking, amarillo)
+- `hasActiveCampaign` computado en query (reemplaza `isOnSale` en UI de cards) — combina `saleEventProducts` count + ALL_STORE scope
+- Removido `isOnSale` de configurations-step y product-details-card
+- `generateVariantCombinations`: stock default cambiado de `null` a `0` (tracking OFF, consistente con producto simple)
+- Notice azul cuando `tracksExpiry=true && hasVariants=true` con link a /expiry
+- Audit completo en `agent-os/audits/product-form-polish.md`
+
+---
+
+#### Qué se hizo en `feature/product-expiry-polish` (v0.66.0)
+- UX rewrite de la tabla de vencimientos: status left-border, botón "+ Lote" primario, em-dash para código vacío, affordance de lápiz al hover, sub-header mejorado
+- Fix AlertDaysEditor stepper: `onMouseDown` + `keepFocus()` para que − / + nunca disparen blur del input (incluso cuando el botón está disabled al llegar a min=1)
+- Fix serialización RSC → Client: campos `Decimal` de Prisma convertidos a `Number()` antes de cruzar el boundary
+- Sync de `VariantInventory` desde lotes en: creación, `approve-batch-adjustment` (PERDIDA_TOTAL + RENOVADO), `resolve-batch-hold`
+- Fix formulario de edición: campo Stock carga valor real (suma de `VariantInventory`) en lugar de siempre "Sin límite"
+- Campo Stock deshabilitado con tooltip + link "Ir a Vencimientos" + aviso amarillo cuando el producto trackea vencimiento
+- `defaultVariantId` en `TrackedProductRow`: el dialog "Agregar lote" ahora pasa variantId correcto, cerrando el gap de `variant_id = null` para lotes nuevos
+- Reconciliación SQL one-time: `variant_inventory` sincronizado desde lotes existentes (Coca Cola 40 → 100 uds)
+- Badge de vencimientos movido de "Productos" a "Operaciones" en sidebar y topnav
+- Botón "Desactivar" con guard `activeBatchCount > 0` en tabla de tracked products
+- i18n completo en todos los componentes nuevos de expiry
+- Interfaces y constantes movidas a `types/` y `constants/` respectivos
+
+---
+
+## Deuda técnica pendiente
+
+### 1. Lotes viejos con `variant_id = null` (MEDIA)
+**Qué pasa:** Los lotes creados ANTES del fix del dialog tienen `variant_id = null` en `product_batches`.
+El deductor FIFO del POS los salta (`pos-order-transaction.service.ts` línea ~170):
+```ts
+if (!item.variantId) continue
+```
+**Consecuencia:** Las ventas POS de productos con lotes viejos no descuentan de los lotes, solo de `VariantInventory`. El drift se acumula con el tiempo.
+
+**Fix pendiente — SQL one-time:**
+```sql
+UPDATE product_batches pb
+SET variant_id = (
+  SELECT pv.id FROM product_variants pv
+  WHERE pv.product_id = pb.product_id
+  ORDER BY pv.created_at ASC
+  LIMIT 1
+)
+WHERE pb.variant_id IS NULL
+  AND EXISTS (
+    SELECT 1 FROM products p
+    WHERE p.id = pb.product_id AND p.tracks_expiry = true
+  );
+```
+Hacer esto en una rama pequeña de fix, o al inicio de la siguiente rama que toque expiry.
+
+### 2. Página `/products/expiry` vieja (BAJA)
+Antes del refactor existía `/stores/[subdomain]/products/expiry`. Debería redirigir a `/operations/expiry` o eliminarse. No rompe nada porque requiere navegación directa.
+
+---
+
+## Ideas futuras anotadas durante desarrollo
+
+### Lote inicial en formulario de creación de producto
+Al activar `tracksExpiry`, aparece sección colapsable "Lote inicial (opcional)" en el step de Config/Opciones, sin salir a Operaciones. Elimina el 90% de la fricción actual.
+```
+[✓] Seguimiento por vencimiento
+  ┌─ Lote inicial (opcional) ────────────────────┐
+  │  Cantidad   Fecha vencimiento    Código lote  │
+  └──────────────────────────────────────────────┘
+```
+
+### Badge de vencimiento próximo en POS
+Para productos con `tracksExpiry = true` y lotes near-expiry, badge discreto en el item del POS. Solo visual — la deducción FIFO ya ocurre automáticamente. Ayuda al empleado a priorizar la rotación física.
+
+---
+
+## Prioridad de ramas acordada
+
+| # | Rama | Estado | Notas |
+|---|------|--------|-------|
+| — | `feature/product-expiry-polish` | ✅ v0.66.0 | |
+| — | `feature/product-form-polish` | ✅ v0.72.0 | Form polish: BUNDLE, expiry en step 3, duplicate warning, isOnSale → hasActiveCampaign |
+| — | `feature/product-form-ux-v1` | ✅ v0.74.0 | Tag input, status visible, auto-fill lote, hint global, UX polish |
+| — | `feature/product-categories` | ⏸ Diferida | Stub intencional — sin caso de uso definido. No implementar hasta que haya contenido real. |
+| 1 | `feature/barcode-lookup` | **Audit y merge → v0.75.0** | Scan código de barras → pre-llena nombre/marca/descripción/imagen/SEO/barcode. Open Facts unificado + UPCitemdb + ez-catalog. |
+| 2 | `feature/barcode-cache` | Pendiente | Tabla `BarcodeCache` en Prisma. Lookup → guarda hit en cache → próxima tienda lo obtiene sin llamada API. Ver detalle más abajo. |
+| 3 | `feature/notifications-ui` | Pendiente | Notificador global en header (vencimientos, órdenes, stock crítico). El modelo en DB existe pero sin UI |
+| 4 | `feature/navi-context-persistence` | Pendiente | Chat state en Zustand global + selector de tienda desde /dashboard + contexto empleado |
+| 5 | `feature/navi-knowledge-v1` | Pendiente | FAQ/guía in-app en system prompt. Recién aquí, cuando UX de la app esté fija |
+
+---
+
+---
+
+## Detalle: Product Form UX v1 (`feature/product-form-ux-v1`)
+
+**Por qué:** El formulario de creación acumuló decisiones de distintas épocas y ya se nota en el uso. Hay 9 ítems de deuda UX documentados en el audit. Esta rama los cierra y sienta las bases para la creación rápida (quickcreate).
+
+**Contexto clave del audit (`agent-os/audits/product-form-polish.md`):** el mayor problema no es un bug sino flujo mental — el Step 3 mezcla tipo de producto, vencimientos y precio/stock/sku en la misma pantalla, lo que confunde al usuario sobre qué decidir primero.
+
+### Alcance de la rama
+
+#### 🔴 Crítico — fix en esta rama
+| Item | Dónde | Qué hacer |
+|------|-------|-----------|
+| Validación prematura de precio | `options-variants-step.tsx` | Mostrar "El precio es obligatorio" solo después del primer blur o intento de avanzar, no al entrar al step |
+| Placeholder engañoso en valores de variantes | `options-variants-step.tsx` | Cambiar "Ej: S, M, L o Rojo, Azul" a "Ej: S" (singular). El campo acepta UN valor, no lista |
+| Input de valores de variantes: convertir a tag input | `options-variants-step.tsx` | Enter crea un chip/badge y limpia el campo para el siguiente. Elimina la necesidad de clickear "+ Agregar valor" por cada valor |
+
+#### 🟡 Mejora visual — ordenar la experiencia
+| Item | Dónde | Qué hacer |
+|------|-------|-----------|
+| "Control de vencimientos" parece un tercer tipo de producto | `options-variants-step.tsx` | Separarlo con un divider o línea `"─── Opciones adicionales ───"` para que quede claro que es un toggle independiente, no una opción de tipo |
+| Status del producto enterrado en "Avanzado" | `basic-info-step.tsx` | Mover el selector de Status (Borrador/Activo) fuera del collapsible, o agregar un hint visible: "El producto se crea como Borrador. Podés cambiarlo aquí." con link al campo dentro del collapsible |
+| "Avanzado (próximamente)" ocupa espacio sin valor | `basic-info-step.tsx` | Remover hasta que la feature esté lista |
+| `trackInventory` en Step 5 desconectado del stock en Step 3 | `configurations-step.tsx` / `options-variants-step.tsx` | Opción A: mover el toggle de `trackInventory` al Step 3 junto al campo de stock. Opción B: si `trackInventory=false` en Step 5, ignorar el valor de stock ingresado (o mostrarlo como N/A). **Preferir opción A.** |
+| "Volver al menú" y "Volver" juntos | `create-product-form-content.tsx` | Colapsar "Volver al menú" a solo ícono (← menú) o quitarlo en steps intermedios |
+| `image/jpeg` + `image/jpg` duplicados en uploader | Media upload component | Deduplicar, mostrar solo "JPG, PNG, WebP" |
+
+#### 🟢 Cleanup de deuda técnica (aprovechar la rama)
+| Item | Dónde | Qué hacer |
+|------|-------|-----------|
+| `isOnSale` campo muerto | `get-products.data.ts`, `CREATE_PRODUCT_INITIAL_VALUES`, `GetProductsFilters` | Remover de tipos de filtros y valores iniciales. El campo en Prisma se puede dejar hasta una migration dedicada. |
+| Dimensiones 0.00 sin indicar opcionalidad | `product-type-step.tsx` (Step 4) | Agregar "(opcional)" al label o placeholder; considerar si omitir el step para usuarios que no hacen envíos |
+
+### Lo que NO entra en esta rama
+- **Modo quickcreate / form colapsado**: es una feature nueva, no deuda. Va a su propia rama (`feature/product-quickcreate`) después.
+- Cambios de schema Prisma o migraciones.
+- Tocar el flujo de edición (solo creación).
+
+### Estimación
+Rama pequeña-media: 8–10 archivos tocados, todos en `features/products/components/create-form/`. Sin cambios de schema ni actions nuevas.
+
+---
+
+## Detalle: Product Quickcreate (`feature/product-quickcreate`) — POST v1 UX
+
+**Por qué:** El 80% de los productos de un negocio típico son "nombre + precio". El form de 5 steps es poderoso pero lento para el caso más común.
+
+**Idea:** Botón "Agregar rápido" que abre un mini-formulario inline (3 campos: nombre, precio, foto opcional). Crea el producto en borrador en 1 click. El form completo de 5 steps sigue para el caso avanzado.
+
+```
+┌─ Agregar producto rápido ──────────────────────────┐
+│  Nombre:  [__________________________]  📷         │
+│  Precio:  $ [________]   Stock: [___]  □ Ilimitado │
+│                                    [Crear borrador] │
+└────────────────────────────────────────────────────┘
+```
+
+Esto + edición inline desde la lista de productos elimina el 90% de la fricción para un comerciante cargando su catálogo por primera vez.
+
+---
+
+## Backlog completo — features diferidas
+
+### Navi / IA
+| Feature | Rama sugerida | Notas |
+|---------|--------------|-------|
+| Navi context persistence | `feature/navi-context-persistence` | Chat state en Zustand, selector de tienda desde /dashboard, contexto empleado |
+| Navi knowledge base | `feature/navi-knowledge-v1` | Ver detalle completo más abajo |
+| WhatsApp QR pre-fill | `feature/whatsapp-qr-prefill` | QR pre-carga subdomain en mensaje inicial para que el bot arranque con contexto de tienda |
+| WhatsApp B2C chatbot | — (análisis previo) | Chatbot de pedidos conversacionales. Analizar valor vs tienda pública antes de encarar |
+
+### Productos
+| Feature | Rama sugerida | Notas |
+|---------|--------------|-------|
+| Barcode lookup al crear producto | `feature/barcode-product-lookup` | ZXing ya está. Stack: Open Food Facts → Open Beauty Facts → UPCitemdb → ez-catalog. Códigos ARG (779*): ez-catalog primero. Límites: 30 lookups/mes plan free, ilimitado en paid. Ver detalle completo más abajo |
+| Crop no destructivo V2 | `feature/nondestructive-crop-v2` | Guardar coordenadas de crop (x, y, w, h, scale) en vez de imagen croppeada. Ya hay groundwork. Ideas extra: frame libre, bg-removal, CDN cropping |
+| ESLint conventions V1 | `feature/eslint-conventions` | Reglas AST custom para button/input nativos, types inline, constantes. Sesión conjunta con compañero senior |
+
+### Órdenes y ventas
+| Feature | Rama sugerida | Notas |
+|---------|--------------|-------|
+| QUOTE → OPEN conversion | `feature/orders-quote-flow` | Nueva action con reserva de stock. Para negocios con presupuestos previos a confirmar |
+| Restock selectivo por ítem al cancelar | `feature/orders-selective-restock` | Al cancelar orden, elegir qué ítems restockear. Útil con muchos SKUs |
+| CSV export de órdenes | `feature/orders-csv-export` | Básico para contabilidad. Rama pequeña |
+| Internal notes en órdenes | `feature/orders-internal-notes` | Notas operativas internas, no visibles al cliente |
+| /my-orders como tab en perfil | `feature/account-my-orders` | Historial del cliente bajo ProfileAdminSidebar |
+| Unclaim de órdenes | `feature/orders-unclaim` | Liberar una orden reclamada (edge case operativo) |
+
+### Analytics
+| Feature | Rama sugerida | Notas |
+|---------|--------------|-------|
+| Analytics V2 | `feature/store-analytics-v2` | Category breakdown widget (top 5 + donut), side-by-side branch comparison, PDF report con gráficos y branding |
+
+### Tienda y configuración
+| Feature | Rama sugerida | Notas |
+|---------|--------------|-------|
+| Opening hours UX | `feature/opening-hours-ux` | Wheel picker de horarios, validación de overlaps, copy-schedule entre días |
+| Payment methods avanzado | `feature/payment-methods-advanced` | Marcas de tarjeta, QR upload, WhatsApp como método, visibilidad por canal (POS vs tienda pública) |
+
+### Infraestructura
+| Feature | Rama sugerida | Notas |
+|---------|--------------|-------|
+| Legal content i18n | `feature/legal-i18n` | Columna `locale` en tabla de legal content para multi-idioma |
+| GDPR anonymization | `feature/gdpr-anonymization` | `cleanup_user_references()` y `cleanup_expired_retention()` — pendiente antes de expansión a mercados con GDPR |
+| BatchAdjustmentType `CARGA_ERRONEA` | próxima rama que toque Prisma | Nuevo tipo de ajuste para cuando se activó seguimiento por error. Sin `costAmount`. Cierra los lotes con historial limpio y habilita desactivar tracking. Actualmente el flujo es: reportar con PERDIDA_TOTAL escribiendo motivo en el campo `reason`. |
+
+---
+
+## Detalle: Navi Knowledge Base / In-App FAQ (`feature/navi-knowledge-v1`)
+
+**Por qué:** La app no tiene FAQ ni guía de usuario. Navi puede cubrir ese rol: explicar cómo usar Lanzate Y ofrecer ejecutar la acción en la misma conversación ("¿querés que lo haga yo?"). La documentación vive junto al asistente y se puede extender con el tiempo.
+
+### Paso 1 — Knowledge base en system prompt
+- Agregar sección "Guía de Lanzate" a `build-system-prompt.service.ts`
+- Cubrir los 10–15 casos más preguntados: habilitar vencimiento, cargar productos, gestionar sucursales, configurar métodos de pago, ver estadísticas, etc.
+- Formato: mini-guías en texto estructurado, sin URLs hardcodeadas
+- El system prompt crece pero es asumible para 10–15 FAQs
+
+### Paso 2 — Oferta contextual de acción
+- Instrucción en system prompt: si el usuario pregunta cómo hacer algo que Navi puede ejecutar (crear producto, editar precio, etc.), al final de la explicación preguntar: *"Si querés, podés decirme los datos y lo hago por vos — nombre, precio y stock son suficientes para empezar."*
+- No ejecutar sin datos concretos del usuario; solo ofrecer.
+
+### Versión futura (post-MVP)
+- **RAG**: recuperar fragmentos relevantes de documentación completa sin saturar el system prompt
+- **Links a secciones de UI**: mostrar rutas reales si se resuelve el hardcoding
+- **Docs dinámicos**: base de conocimiento editable desde DB o CMS sin tocar código
+
+---
+
+## Detalle: Barcode Lookup (`feature/barcode-product-lookup`)
+
+Stack de APIs en orden de fallback:
+
+| # | API | Costo | Key | Límite | Cubre |
+|---|-----|-------|-----|--------|-------|
+| 1 | Open Food Facts | Gratis | No | Sin límite | Alimentos/bebidas global + ARG |
+| 2 | Open Beauty Facts | Gratis | No | Sin límite | Cosméticos/cuidado personal |
+| 3 | UPCitemdb | Gratis 100/día | Sí (gratis) | 100/día, 6/min | General global (495M+ productos) |
+| 4 | ez-catalog (Huggian) | 50/mes gratis | Sí (gratis) | 50/mes | Argentina no-alimenticio |
+
+**Lógica de fallback:**
+- Códigos EAN-13 que arrancan en `779` (prefijo ARG) → ez-catalog primero, luego Open Food Facts
+- Resto → Open Food Facts → Open Beauty Facts → UPCitemdb → ez-catalog
+
+**Modelo de costos Lanzate:**
+- Plan free: 30 lookups/mes por cuenta
+- Planes paid: ilimitado (UPCitemdb 100/día cubre bien; ez-catalog paid ~$10-20 USD/mes a escala)
+
+**Descartados:** Go-UPC (pago), BarcodeNest (menos datos), Barcodelookup.com (pago), Brocade.io (archivado dic 2025), EcomSource (10/día sandbox).
+
+**Cobertura ARG:** Open Food Facts cubre marcas masivas (Arcor, Mastellone, Molinos) pero débil en marcas chicas sin código GS1 oficial. ez-catalog es el único con foco local real para no-alimenticios argentinos.
+
+---
+
+---
+
+## Detalle: Barcode Cache (`feature/barcode-cache`)
+
+**Por qué:** Los lookups de la cadena de APIs cubren bien alimentos y productos internacionales, pero los productos argentinos locales (Magistral, Magiclick, CERIUM, etc.) quedan sin cobertura. Construir una base propia con los datos que ya pasan por la app es gratis y mejora con cada carga.
+
+**Mecánica:**
+- Cuando la cadena de APIs retorna un hit → guardar en `BarcodeCache` (upsert, no duplicar)
+- Al inicio del lookup → consultar `BarcodeCache` primero
+- Con el tiempo: la cache acumula los productos que ya buscaron otros comercios de Lanzate
+
+**Scope:**
+1. Migración Prisma: tabla `BarcodeCache` (barcode PK, name, brand, description, imageUrl, quantity, source, updatedAt)
+2. `find-barcode-cache.data.ts` — lookup por barcode
+3. `save-barcode-cache.data.ts` — upsert
+4. Actualizar `lookupBarcodeService`: cache first → APIs → save on hit
+5. `lookup-barcode.action.ts` no cambia (el service lo absorbe todo)
+
+**Lo que NO entra en esta rama:**
+- Guardar datos de productos creados manualmente (riesgo de datos sucios; próxima iteración)
+- UI para administrar la cache
+- Rate limiting por tienda (el lookup ya es server action, no hay riesgo de abuso directo)
+- Sugerencia de precios de otros locales (ver `feature/price-intelligence` abajo)
+
+**Estimación:** ~60-80 líneas nuevas + 1 migración Prisma. Rama pequeña.
+
+### Privacidad / legal — RESUELTO
+
+El cache almacena **datos de producto** (EAN, nombre, marca, presentación), no datos de usuarios ni de precios. Son datos de catálogo público, equivalentes a lo que devuelve Open Food Facts o SEPA.
+
+- Compartir entre tenants: ✅ sin problema. Un EAN es un identificador de producto, no de cliente.
+- Opt-out vs opt-in: **opt-out implícito es correcto**. El usuario que escanea un código de barras usa el lookup para su propio beneficio; que el resultado se guarde para mejorar la cobertura de toda la plataforma es un beneficio colateral alineado con el producto. No hay datos personales en juego.
+- TOS: aclarar en los TOS que la plataforma puede usar datos de catálogo de productos en forma agregada y anonimizada para mejorar el servicio. Esto es estándar en cualquier SaaS con funciones compartidas.
+
+### SEPA como seed (opcional, post-implementación)
+
+**SEPA (Precios Claros)** — dataset oficial del gobierno argentino (~70K+ productos de supermercados). Útil para sembrar la cache con productos masivos argentinos desde el inicio.
+
+**Estructura de `productos.csv` (separador: `|`):**
+| Campo SEPA | Mapea a `BarcodeCache` |
+|-----------|------------------------|
+| `id_producto` | `barcode` (EAN-13) |
+| `descripcion` | `name` |
+| `marca` | `brand` |
+| `presentacion` | `quantity` |
+
+No tiene `imageUrl` ni `description` extendida — solo nombre/marca/presentación.
+
+**Modo de uso:** Script one-time (o periódico) de seed que:
+1. Descarga el ZIP del día desde `https://datos.produccion.gob.ar/dataset/sepa-precios`
+2. Extrae y parsea `productos.csv` con `|` como separador
+3. Upsert en `BarcodeCache` con `source: 'sepa'`
+
+Esto da cobertura de base para marcas argentinas masivas sin esperar a que los clientes las escaneen.
+
+**Decisión:** El seed de SEPA va en una sub-tarea o script separado dentro de la misma rama, no es parte del flujo de lookup en tiempo real.
+
+### Sugerencia de precios (diferida → `feature/price-intelligence`)
+
+Mostrar "otros locales cobran entre $X y $Y" implica exponer datos financieros de clientes. Requiere: anonimización, opt-in explícito, mínimo N locales antes de mostrar el rango. Va en rama propia cuando haya tracción suficiente.
+
+---
+
+## Versión actual
+**v0.75.0** — post barcode-lookup

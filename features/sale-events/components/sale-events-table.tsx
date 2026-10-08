@@ -1,0 +1,170 @@
+'use client';
+
+
+import { AlertTriangle, ExternalLink } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { useState } from 'react';
+
+
+import { Badge } from '@/features/global/components/badge/badge';
+import { DataTable } from '@/features/global/components/table';
+import type { ColumnDef } from '@/features/global/types/data-table';
+import { SaleEventDetailSheet } from '@/features/sale-events/components/sale-event-detail-sheet';
+import { SaleEventRowActions } from '@/features/sale-events/components/sale-event-row-actions';
+import { SaleEventStatusChip } from '@/features/sale-events/components/sale-event-status-chip';
+import {
+  DISCOUNT_TYPE_BADGE_CLASSES,
+  SCOPE_BADGE_CLASSES,
+} from '@/features/sale-events/constants';
+import type { SaleEventWithProducts, SaleEventsTableProps } from '@/features/sale-events/types';
+import { deriveSaleEventDisplayStatus } from '@/features/sale-events/utils';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/features/shadcn/components/ui/tooltip';
+import { Link } from '@/i18n/navigation';
+
+function formatDate(date: Date | string): string {
+  return new Date(date).toLocaleDateString('es-AR', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  });
+}
+
+export function SaleEventsTable({
+  events,
+  storeId,
+  subdomain,
+  expiredEventIds,
+}: SaleEventsTableProps) {
+  const t = useTranslations('store.saleEvents');
+
+  const [detailSheetOpen, setDetailSheetOpen] = useState(false);
+  const [selectedEvent, setSelectedEvent] = useState<SaleEventWithProducts | null>(null);
+
+  function handleEventNameClick(event: SaleEventWithProducts) {
+    setSelectedEvent(event);
+    setDetailSheetOpen(true);
+  }
+
+  const columns: ColumnDef<SaleEventWithProducts>[] = [
+    {
+      id: 'name',
+      header: t('table.name'),
+      accessor: (row) => row.name,
+      sortable: true,
+      cell: (_value, row) => (
+        <span className="inline-flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => handleEventNameClick(row)}
+            className="text-left font-medium hover:underline focus-visible:outline-none focus-visible:underline"
+          >
+            {row.name}
+          </button>
+          {expiredEventIds.has(row.id) && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <AlertTriangle className="ml-1 inline-block h-4 w-4 text-amber-500 shrink-0 cursor-help" />
+              </TooltipTrigger>
+              <TooltipContent className="space-y-1.5">
+                <p>{t('table.expiredProductsWarning')}</p>
+                <Link
+                  href={`/stores/${subdomain}/operations/expiry`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-1 text-xs text-primary-foreground underline hover:opacity-70"
+                >
+                  {t('table.expiredProductsLink')}
+                  <ExternalLink className="h-3 w-3" />
+                </Link>
+              </TooltipContent>
+            </Tooltip>
+          )}
+        </span>
+      ),
+    },
+    {
+      id: 'discountType',
+      header: t('table.discountType'),
+      accessor: (row) => row.discountType,
+      cell: (_value, row) => (
+        <Badge size="sm" className={DISCOUNT_TYPE_BADGE_CLASSES[row.discountType]}>
+          {t(`discountTypes.${row.discountType}` as Parameters<typeof t>[0])}
+        </Badge>
+      ),
+    },
+    {
+      id: 'scope',
+      header: t('table.scope'),
+      accessor: (row) => row.scope,
+      cell: (_value, row) => (
+        <Badge size="sm" className={SCOPE_BADGE_CLASSES[row.scope]}>
+          {t(`scopes.${row.scope}` as Parameters<typeof t>[0])}
+        </Badge>
+      ),
+    },
+    {
+      id: 'status',
+      header: t('table.status'),
+      accessor: (row) => row.status,
+      cell: (_value, row) => {
+        const displayStatus = deriveSaleEventDisplayStatus({
+          status: row.status,
+          startAt: row.startAt,
+          endAt: row.endAt,
+        });
+        return <SaleEventStatusChip displayStatus={displayStatus} />;
+      },
+    },
+    {
+      id: 'startAt',
+      header: t('table.startAt'),
+      accessor: (row) => row.startAt.toString(),
+      cell: (_value, row) => (
+        <span className="text-sm text-muted-foreground">{formatDate(row.startAt)}</span>
+      ),
+      sortable: true,
+    },
+    {
+      id: 'endAt',
+      header: t('table.endAt'),
+      accessor: (row) => row.endAt?.toString() ?? '',
+      cell: (_value, row) => (
+        <span className="text-sm text-muted-foreground">
+          {row.endAt ? formatDate(row.endAt) : t('table.noEndDate')}
+        </span>
+      ),
+    },
+    {
+      id: 'actions',
+      header: '',
+      accessor: (row) => row.id,
+      cell: (_value, row) => (
+        <SaleEventRowActions event={row} storeId={storeId} subdomain={subdomain} />
+      ),
+    },
+  ];
+
+  return (
+    <>
+      <DataTable<SaleEventWithProducts>
+        data={events}
+        columns={columns}
+        emptyMessage={t('emptyStateWithFilters')}
+      />
+
+      {/* Detail sheet — single instance at table level to avoid multiple open sheets */}
+      {selectedEvent && (
+        <SaleEventDetailSheet
+          event={selectedEvent}
+          subdomain={subdomain}
+          open={detailSheetOpen}
+          onOpenChange={setDetailSheetOpen}
+        />
+      )}
+    </>
+  );
+}

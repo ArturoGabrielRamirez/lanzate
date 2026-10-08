@@ -1,70 +1,129 @@
-/* import { SearchParams } from "nuqs"
-import { Suspense } from "react" */
+/**
+ * Storefront Product Listing Page
+ *
+ * Public product catalog for a store accessed via subdomain.
+ * Reads search/sort/page from URL searchParams (set by nuqs client container),
+ * fetches products on the server, and passes data to the client container.
+ * The shell (header + footer + CSS theme) is provided by layout.tsx.
+ *
+ * Route: /[locale]/s/[subdomain]/products
+ * Accessed as: mystore.localhost:3000/products (proxy rewrites)
+ *
+ * Architecture:
+ * - Server Component: reads searchParams, fetches, renders
+ * - StorefrontProductListContainer: "use client" nuqs state management
+ * - No prop-drilling of callbacks — server re-fetches on URL change
+ * - ISR with 1-hour revalidation
+ */
 
-import { PageContainer } from "@/features/layout/components"
-import { SidebarOrderBySelect } from "@/features/layout/components/public-store/sidebar-price-select"
-/* import { ProductCardLoader, ProductList } from "@/features/products/components" */
-/* import { loadFilterParams } from "@/features/products/utils" */
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/features/shadcn/components/ui/accordion"
-import { StoreBanner, TopCategoriesNavbar } from "@/features/stores/components/public"
+import { notFound } from 'next/navigation';
+import { getTranslations } from 'next-intl/server';
 
-/* type Props = {
-    params: Promise<{ subdomain: string }>
-    searchParams: Promise<SearchParams>
-} */
+import { Container } from '@/features/global/components/container';
+import { Text } from '@/features/global/components/typography/text/text';
+import { Title } from '@/features/global/components/typography/title/title';
+import { getProductsAction } from '@/features/products/actions';
+import { PRODUCT_DEFAULT_SORT, PRODUCT_STATUS_ACTIVE } from '@/features/products/constants';
+import { StorefrontProductListContainer } from '@/features/storefront/components';
+import { STOREFRONT_PAGE_SIZE } from '@/features/storefront/constants';
+import { type ProductListingPageProps } from '@/features/storefront/types/storefront.types';
+import { mapProductsToStorefront } from '@/features/storefront/utils';
+import { getStorePublicDataAction } from '@/features/stores/actions';
 
-async function ProductsPage(/* { params, searchParams }: Props */) {
+import type { Metadata } from 'next';
 
-/*     const { subdomain } = await params
-    const { category, sort, search, min, max, page, limit } = await loadFilterParams(searchParams) */
+export const revalidate = 3600;
 
-    return (
-        <PageContainer className="max-w-full !pt-0">
-            <StoreBanner />
-            <TopCategoriesNavbar />
-            <div className="container mx-auto py-8 md:grid md:grid-cols-[300px_1fr] lg:grid-cols-[400px_1fr] gap-4">
-                <div className="hidden md:flex flex-col gap-4">
-                    <Accordion type="single" collapsible>
-                        <AccordionItem value="category">
-                            <AccordionTrigger>
-                                <span className="text-xl font-medium">Categorías</span>
-                            </AccordionTrigger>
-                            <AccordionContent>
-                            </AccordionContent>
-                        </AccordionItem>
-                        <AccordionItem value="price">
-                            <AccordionTrigger>
-                                <span className="text-xl font-medium">Precios</span>
-                            </AccordionTrigger>
-                            <AccordionContent>
-                            </AccordionContent>
-                        </AccordionItem>
+export async function generateMetadata({
+  params,
+}: ProductListingPageProps): Promise<Metadata> {
+  const { subdomain } = await params;
+  const t = await getTranslations('storefront');
+  const result = await getStorePublicDataAction(subdomain);
 
-                        {/* <SidebarCategorySelect /> */}
-                        {/* <SidebarPriceRange /> */}
-                    </Accordion>
-                </div>
-                <div className="flex flex-col gap-4">
-                    <div className="flex items-center gap-2 justify-between">
-                        {/* <FiltersIcon /> */}
-                        {/* <ProductListDisplay /> */}
-                        <SidebarOrderBySelect />
-                    </div>
-                    {/* <Suspense fallback={<ProductCardLoader />} key={category}> */}
-                      {/*   <ProductList
-                            subdomain={subdomain}
-                            category={category}
-                            sort={sort}
-                            search={search}
-                            min={min}
-                            max={max}
-                            limit={limit}
-                            page={page}
-                        /> */}
-                  {/*   </Suspense> */}
-                </div>
-            </div>
-        </PageContainer>
-    )
+  if (result.hasError || !result.payload) {
+    return { title: t('meta.storeNotFound'), robots: { index: false, follow: false } };
+  }
+
+  const { store } = result.payload;
+
+  return {
+    title: t('products.metaTitle'),
+    description: t('products.metaDesc', { name: store.name }),
+    openGraph: {
+      title: t('products.metaTitle'),
+      description: t('products.metaDesc', { name: store.name }),
+      type: 'website',
+    },
+    robots: { index: true, follow: true },
+  };
 }
-export default ProductsPage
+
+export default async function StorefrontProductsPage({
+  params,
+  searchParams,
+}: ProductListingPageProps) {
+  const { subdomain } = await params;
+  const { search, sort, page } = await searchParams;
+  const t = await getTranslations('storefront');
+
+  const storeResult = await getStorePublicDataAction(subdomain);
+
+  if (storeResult.hasError || !storeResult.payload) {
+    notFound();
+  }
+
+  const { store } = storeResult.payload;
+
+  // Parse sort into sortBy + sortOrder
+  const sortParts = sort?.split('-') ?? [];
+  const sortBy = (sortParts[0] as 'name' | 'createdAt' | 'updatedAt') ?? 'createdAt';
+  const sortOrder = (sortParts[1] as 'asc' | 'desc') ?? 'desc';
+  const currentPage = page ? Math.max(1, parseInt(page, 10)) : 1;
+
+  // Fetch paginated products
+  const productsResult = await getProductsAction({
+    storeId: store.id,
+    status: PRODUCT_STATUS_ACTIVE,
+    search: search ?? undefined,
+    sortBy,
+    sortOrder,
+    page: currentPage,
+    pageSize: STOREFRONT_PAGE_SIZE,
+  });
+
+  const products = productsResult.payload?.data ?? [];
+  const totalPages = productsResult.payload?.totalPages ?? 1;
+  const totalCount = productsResult.payload?.total ?? 0;
+
+  return (
+    <Container as="main" className="flex-1" innerClassName="py-10">
+      <div className="mb-8">
+        <Title
+          size="lg"
+          className="border-none pb-0"
+          style={{ color: 'var(--sf-text)' }}
+        >
+          {t('products.heading')}
+        </Title>
+        <Text
+          className="mt-1"
+          style={{ color: 'color-mix(in srgb, var(--sf-text) 65%, transparent)' }}
+        >
+          {store.name}
+        </Text>
+      </div>
+
+      {/* Client container handles search/sort/pagination via nuqs */}
+      <StorefrontProductListContainer
+        initialProducts={mapProductsToStorefront(products)}
+        totalPages={totalPages}
+        totalCount={totalCount}
+        storeSubdomain={subdomain}
+        initialSearch={search ?? ''}
+        initialSort={sort ?? PRODUCT_DEFAULT_SORT}
+        initialPage={currentPage}
+      />
+    </Container>
+  );
+}

@@ -1,9 +1,29 @@
-export * from '@/features/auth/utils/build-login-error-url'
-export * from '@/features/auth/utils/constants'
-export * from '@/features/auth/utils/detect-provider'
-export * from '@/features/auth/utils/email-taget-utils'
-export * from '@/features/auth/utils/error-handling'
-export * from '@/features/auth/utils/extract-subdomain-from-host'
-export * from '@/features/auth/utils/handle-resend'
-export * from '@/features/auth/utils/resend-utils'
-export * from '@/features/auth/utils/validation'
+/**
+ * Auth Utilities
+ *
+ * Exports all authentication utility functions.
+ */
+export { generateUsername } from '@/features/auth/utils/generateUsername';
+export { getAuthUser } from '@/features/auth/utils/getAuthUser';
+export { getAuthSession } from '@/features/auth/utils/getAuthSession';
+export { validateAuthStatus } from '@/features/auth/utils/validate-auth-status';
+export { requireAuth } from '@/features/auth/utils/require-auth';
+export { isNewUser } from '@/features/auth/utils/is-new-user';
+export {
+  isProtectedRoute,
+  isAuthRoute,
+  isPublicRoute,
+  getPathnameWithoutLocale,
+} from '@/features/auth/utils/routeGuards';
+export { isAllowedDuringPendingDeletion } from '@/features/auth/utils/deletionGate';
+export {
+  createProxySupabaseClient,
+  hasValidSession,
+} from '@/features/auth/utils/supabaseProxy';
+export { verifyAndDecodeSignedRequest } from '@/features/auth/utils/verify-facebook-signed-request';
+export { generateOtpCode } from '@/features/auth/utils/generate-otp-code';
+export { normalizeEmail } from '@/features/auth/utils/normalizeEmail';
+export {
+  issueOtpVerificationToken,
+  verifyOtpVerificationToken,
+} from '@/features/auth/utils/otp-verification-token';

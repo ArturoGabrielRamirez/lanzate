@@ -1,0 +1,111 @@
+import { cache } from "react";
+
+import type { AdminVariantDetail } from "@/features/products/types/product-detail.types";
+import { prisma } from "@/lib/prisma";
+
+export const getVariantAdminDetailData = cache(async function getVariantAdminDetailData(
+  variantId: string,
+  storeId: string,
+): Promise<AdminVariantDetail | null> {
+  const variant = await prisma.productVariant.findFirst({
+    where: { id: variantId, product: { storeId } },
+    include: {
+      product: {
+        select: {
+          id: true,
+          name: true,
+          description: true,
+          status: true,
+          isDigital: true,
+          trackInventory: true,
+          allowPromotions: true,
+          storeId: true,
+          store: { select: { taxRate: true } },
+          _count: { select: { variants: true } },
+          attributes: {
+            select: {
+              id: true,
+              name: true,
+              values: { select: { id: true, value: true } },
+            },
+            orderBy: { createdAt: "asc" },
+          },
+        },
+      },
+      attributeValues: {
+        include: {
+          attributeValue: {
+            include: {
+              attribute: true,
+            },
+          },
+        },
+      },
+      inventory: {
+        include: {
+          branch: {
+            select: { name: true, isMain: true },
+          },
+        },
+        orderBy: { branch: { isMain: "desc" } },
+      },
+    },
+  });
+
+  if (!variant) return null;
+
+  return {
+    id: variant.id,
+    sku: variant.sku,
+    barcode: variant.barcode,
+    price: variant.price.toNumber(),
+    promotionalPrice: variant.promotionalPrice?.toNumber() ?? null,
+    cost: variant.cost?.toNumber() ?? null,
+    weight: variant.weight,
+    weightUnit: variant.weightUnit,
+    width: variant.width,
+    widthUnit: variant.widthUnit,
+    height: variant.height,
+    heightUnit: variant.heightUnit,
+    depth: variant.depth,
+    depthUnit: variant.depthUnit,
+    downloadUrl: variant.downloadUrl,
+    fileName: variant.fileName,
+    fileType: variant.fileType,
+    fileSize: variant.fileSize,
+    expirationDate: variant.expirationDate,
+    downloadLimit: variant.downloadLimit,
+    totalStock: variant.inventory.reduce((sum, inv) => sum + inv.quantity, 0),
+    inventory: variant.inventory.map((inv) => ({
+      branchId: inv.branchId,
+      branchName: inv.branch.name,
+      quantity: inv.quantity,
+      lowStockThreshold: inv.lowStockThreshold,
+      isMain: inv.branch.isMain,
+    })),
+    attributeValues: variant.attributeValues.map((av) => ({
+      attribute: {
+        name: av.attributeValue.attribute.name,
+        type: av.attributeValue.attribute.type,
+      },
+      value: av.attributeValue.value,
+    })),
+    isLastVariant: variant.product._count.variants === 1,
+    product: {
+      id: variant.product.id,
+      name: variant.product.name,
+      description: variant.product.description,
+      status: variant.product.status,
+      isDigital: variant.product.isDigital,
+      trackInventory: variant.product.trackInventory,
+      allowPromotions: variant.product.allowPromotions,
+      storeId: variant.product.storeId,
+      attributes: variant.product.attributes.map((attr) => ({
+        id: attr.id,
+        name: attr.name,
+        values: attr.values.map((v) => ({ id: v.id, value: v.value })),
+      })),
+    },
+    storeTaxRate: variant.product.store.taxRate.toNumber(),
+  };
+});

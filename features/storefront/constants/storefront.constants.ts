@@ -1,0 +1,6 @@
+export const STOREFRONT_SEARCH_DEBOUNCE_MS = 350;
+export const STOREFRONT_REVALIDATE_PERIOD = 3600; // 1 hour
+
+export const PREVIEW_DESKTOP_WIDTH = 1280;
+export const PREVIEW_MOBILE_WIDTH = 390;
+export const PREVIEW_INNER_HEIGHT = 960;

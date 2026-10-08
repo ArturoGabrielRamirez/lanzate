@@ -1,0 +1,61 @@
+"use client"
+
+import {VariantBasicInfoDisplay,VariantMediaDisplay,VariantStockDisplay,VariantPriceDisplay/* ,VariantDimensionsDisplay,VariantSizesDisplay */,VariantConfigDisplay,VariantColorDisplay} from "@/features/products/components/variant-detail-display/index"   
+ import type { VariantDetailFormProps } from "@/features/products/types"
+
+function VariantDetailForm({ variant, productPrice, slug, productId, product }: VariantDetailFormProps) {
+    return (
+        <div className="space-y-6">
+            {/* Primera fila: Información básica y Medios */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <VariantBasicInfoDisplay
+                    variant={variant}
+                    slug={slug}
+                    productId={productId}
+                    product={product}
+                />
+                <VariantMediaDisplay
+                    variant={variant}
+                    product={product}
+                />
+            </div>
+
+            {/* Segunda fila: Stock y Precio */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <VariantStockDisplay
+                    variant={variant}
+                />
+                <VariantPriceDisplay
+                    variant={variant}
+                    productPrice={productPrice}
+                />
+            </div>
+
+            {/* Tercera fila: Dimensiones y Tamaños */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/*   <VariantDimensionsDisplay
+                    variant={variant}
+                    product={product}
+                />
+                <VariantSizesDisplay
+                    variant={variant}
+                    product={product}
+                /> */}
+            </div>
+
+            {/* Cuarta fila: Configuración y Color */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <VariantConfigDisplay
+                    variant={variant}
+                    product={product}
+                />
+                <VariantColorDisplay
+                    variant={variant}
+                    product={product}
+                />
+            </div>
+        </div>
+    )
+}
+
+export { VariantDetailForm }

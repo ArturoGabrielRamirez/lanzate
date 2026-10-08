@@ -1,0 +1,229 @@
+/**
+ * Product Detail Page
+ *
+ * Server component for displaying individual product details.
+ * Uses Next.js 16 generateMetadata for SEO optimization.
+ * Implements ISR for performance with 1-hour revalidation.
+ *
+ * Features:
+ * - SEO metadata generation
+ * - Product image gallery
+ * - Variant selection with Add to Cart integration
+ * - Reviews display
+ * - Structured data (JSON-LD)
+ * - Sale event price resolution (Best Deal Wins)
+ */
+
+import { notFound } from 'next/navigation';
+import { getTranslations } from 'next-intl/server';
+import { Suspense } from 'react';
+
+import { Container } from '@/features/global/components/container';
+import { Title } from '@/features/global/components/typography/title/title';
+import { getProductBySlugAction } from '@/features/products/actions';
+import { ProductImageGallery } from '@/features/products/components/product-image-gallery';
+import { ProductReviews } from '@/features/products/components/product-reviews';
+import type { ProductDetailPageProps } from '@/features/products/types/components';
+import type { VariantWithRelations } from '@/features/products/types/product-detail.types';
+import { resolveEffectivePrice } from '@/features/sale-events/services/resolve-effective-price.service';
+import { ProductAddToCartSection } from '@/features/storefront/components/product-add-to-cart-section';
+import { getStoreMainBranchData } from '@/features/storefront/orders/data/get-store-main-branch.data';
+import { ROOT_DOMAIN } from '@/features/subdomain/constants/domains';
+
+import type { Metadata } from 'next';
+
+/**
+ * Generate SEO metadata for product detail page
+ *
+ * Uses product SEO fields or falls back to product data.
+ * Generates OpenGraph tags, canonical URLs, and structured data.
+ */
+export async function generateMetadata({
+  params,
+}: ProductDetailPageProps): Promise<Metadata> {
+  const { subdomain, slug } = await params;
+  const t = await getTranslations('storefront.meta');
+
+  // Get product data for metadata generation
+  const productResult = await getProductBySlugAction(slug, subdomain);
+
+  if (productResult.hasError || !productResult.payload) {
+    return {
+      title: t('productNotFound'),
+      description: t('productNotFoundDesc'),
+      robots: {
+        index: false,
+        follow: false,
+      },
+    };
+  }
+
+  const product = productResult.payload;
+
+  // Derive OG fields — prefer SEO-specific fields, fall back to product data
+  const ogTitle = product.seoTitle || product.name;
+  const ogDescription = product.seoDescription || product.description;
+
+  // Use first product image as OG image; omit the images key entirely when absent
+  const ogImageUrl = product.images?.[0]?.url ?? null;
+
+  return {
+    title: product.seoTitle || product.name,
+    description: product.seoDescription || product.description,
+    openGraph: {
+      title: ogTitle,
+      description: ogDescription ?? undefined,
+      type: 'website',
+      url: `https://${subdomain}.${ROOT_DOMAIN}/s/${subdomain}/products/${slug}`,
+      ...(ogImageUrl !== null && {
+        images: [{ url: ogImageUrl, width: 1200, height: 630, alt: product.name }],
+      }),
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: ogTitle,
+      description: ogDescription,
+      ...(ogImageUrl !== null && {
+        images: [ogImageUrl],
+      }),
+    },
+    alternates: {
+      canonical: `/s/${subdomain}/products/${slug}`,
+    },
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        'max-image-preview': 'large',
+      },
+    },
+  };
+}
+
+/**
+ * Product detail page with ISR
+ */
+export default async function ProductDetailPage({
+  params,
+}: ProductDetailPageProps) {
+  const { subdomain, slug } = await params;
+  const t = await getTranslations('storefront');
+
+  // Fetch product data and main branch in parallel
+  const [productResult] = await Promise.all([
+    getProductBySlugAction(slug, subdomain),
+  ]);
+
+  if (productResult.hasError || !productResult.payload) {
+    notFound();
+  }
+
+  const product = productResult.payload;
+
+  // Fetch main branch now that we have storeId
+  const branchId = await getStoreMainBranchData(product.storeId);
+
+  // Serialize Prisma Decimals before passing variants to client components
+  // Also resolve event prices in parallel for all variants
+  const baseVariants = (product.variants ?? []).map((v) => ({
+    ...v,
+    price: Number(v.price),
+    promotionalPrice: v.promotionalPrice != null ? Number(v.promotionalPrice) : null,
+    cost: v.cost != null ? Number(v.cost) : null,
+  }));
+
+  // Resolve event prices for all variants in parallel (Best Deal Wins per variant)
+  const eventResults = await Promise.all(
+    baseVariants.map((v) =>
+      resolveEffectivePrice(v.id, product.storeId).catch(() => null)
+    )
+  );
+
+  const serializedVariants = baseVariants.map((v, i) => ({
+    ...v,
+    activeEventPrice: eventResults[i]?.effectivePrice ?? null,
+    activeEventName: eventResults[i]?.eventName ?? null,
+  })) as unknown as VariantWithRelations[];
+
+  const averageRating = 4.5; // TODO: Calculate from reviews
+  const totalReviews = 23;   // TODO: Get from reviews count
+
+  return (
+    <Container innerClassName="py-8">
+      <div className="grid gap-8 lg:grid-cols-2">
+        {/* Left Column - Images and Gallery */}
+        <div className="space-y-4">
+          <Suspense
+            fallback={<div className="aspect-square w-full animate-pulse rounded-lg bg-muted" />}
+          >
+            <ProductImageGallery
+              images={product.images || []}
+              productName={product.name}
+            />
+          </Suspense>
+        </div>
+
+        {/* Right Column - Product Info */}
+        <div className="space-y-6">
+          {/* Product Name and Variant + Cart section */}
+          <div>
+            <Title as="h1" size="lg" className="border-none pb-0" style={{ color: 'var(--sf-text)' }}>
+              {product.name}
+            </Title>
+
+            {/* Variant selector + Add to Cart as a composed client section */}
+            <ProductAddToCartSection
+              variants={serializedVariants}
+              storeId={product.storeId}
+              branchId={branchId}
+            />
+          </div>
+
+          {/* Description */}
+          {product.description && (
+            <div>
+              <h2
+                className="text-lg font-semibold mb-2"
+                style={{ color: 'var(--sf-text)' }}
+              >
+                {t('product.descriptionHeading')}
+              </h2>
+              <div
+                className="prose prose-sm"
+                style={{ color: 'color-mix(in srgb, var(--sf-text) 70%, transparent)' }}
+              >
+                <p>{product.description}</p>
+              </div>
+            </div>
+          )}
+
+          {/* Reviews */}
+          <div>
+            <Suspense
+              fallback={
+                <div className="space-y-2 animate-pulse">
+                  <div className="h-4 w-full rounded bg-muted" />
+                </div>
+              }
+            >
+              <ProductReviews
+                productId={product.id}
+                initialReviews={[]}
+                averageRating={averageRating}
+                totalReviews={totalReviews}
+              />
+            </Suspense>
+          </div>
+        </div>
+      </div>
+    </Container>
+  );
+}
+
+/**
+ * Enable ISR for product pages
+ * Revalidate every hour to keep prices and inventory fresh
+ */
+export const revalidate = 3600; // 1 hour in seconds

@@ -1,0 +1,144 @@
+
+import type { ExpiryStatus } from '@/features/product-expiry/types'
+import { type TERMINAL_PAYMENT_STATUSES } from '@/features/sales/constants/pos-order'
+import type { PosCheckoutMode, PosFulfillmentType } from '@/features/sales/types/order-creation.types'
+
+import type { Dispatch, SetStateAction } from 'react'
+
+export type PosCustomerRequirement = 'NONE' | 'OPTIONAL' | 'REQUIRED'
+export type PosNotesRequirement = 'NONE' | 'OPTIONAL' | 'REQUIRED'
+
+/** Augmented Navigator type for the Keyboard Lock API (Chrome/Edge only). */
+export type NavWithKeyboard = Navigator & {
+  keyboard?: {
+    lock(keyCodes?: string[]): Promise<void>
+    unlock(): void
+  }
+}
+
+/**
+ * POS Store
+ *
+ * Minimal store projection used throughout the POS UI.
+ * Kept lightweight - only what the POS needs to display and route.
+ * Payment methods are branch-level and fetched separately when a branch is selected.
+ */
+export interface PosStore {
+  id: string
+  name: string
+  subdomain: string
+  logoUrl: string | null
+  taxRate: number
+  defaultFulfillmentType: PosFulfillmentType
+  defaultCheckoutMode: PosCheckoutMode
+  depositDefaultPercent: number
+  quoteDefaultExpirationDays: number
+  showProductCost: boolean
+  roundTotals: boolean
+  notesRequirement: PosNotesRequirement
+  customerRequirement: PosCustomerRequirement
+}
+
+export interface PosBranch {
+  id: string
+  name: string
+  isMain: boolean
+  supportsDelivery: boolean
+  supportsPickup: boolean
+}
+
+export interface CartItem {
+  id: string
+  productId: string
+  variantId: string
+  name: string
+  price: number
+  cost: number
+  quantity: number
+  imageUrl?: string
+  outOfStock?: boolean
+  /** Resolved effective price from the winning sale event — undefined when no event applies */
+  eventPrice?: number
+  /** Display name of the winning sale event */
+  activeEventName?: string
+  /** Computed expiry status from the nearest batch — only set when product tracks expiry */
+  expiryStatus?: ExpiryStatus
+}
+
+export interface PosVariantResult {
+  variantId: string
+  productId: string
+  productName: string
+  sku: string
+  price: number
+  cost: number
+  promotionalPrice: number | null
+  totalStock: number
+  imageUrl: string | null
+  variantLabel: string | null
+}
+
+export interface PosTopProduct {
+  productId: string
+  productName: string
+  imageUrl: string | null
+  totalSold: number
+}
+
+export interface ProductThumbProps {
+  imageUrl: string | null
+  name: string
+}
+
+export interface PosTopProductsProps {
+  storeId: string
+  subdomain: string
+  onProductClick?: (productName: string) => void
+}
+
+export interface PosLastOrder {
+  id: string
+  saleNumber: number
+  customerName: string | null
+  total: number
+  currency: string
+  lifecycleStatus: string
+  paymentStatus: string
+  channel: string
+  itemCount: number
+  createdAt: string
+}
+
+export interface PosLastOrdersProps {
+  storeId: string
+  subdomain: string
+}
+
+export type ConnectionStatus = 'connected' | 'warning' | 'disconnected'
+export type TerminalPaymentStatus = typeof TERMINAL_PAYMENT_STATUSES[number]
+
+/**
+ * Selected Store Context
+ *
+ * Shape of the SelectedStoreContext used throughout the POS.
+ */
+export interface SelectedStoreContextType {
+  selectedStore: PosStore | null
+  setSelectedStore: (store: PosStore) => void
+  isLoadingStore: boolean
+  setIsLoadingStore: (value: boolean) => void
+}
+
+export interface UsePosBarcodeHandlerParams {
+  storeId: string | undefined
+  isCheckoutOpen: boolean
+  setCartItems: Dispatch<SetStateAction<CartItem[]>>
+  setQuery: (query: string) => void
+}
+
+export interface SelectedBranchContextType {
+  selectedBranch: PosBranch | null
+  setSelectedBranch: (branch: PosBranch | null) => void
+  isLoadingBranch: boolean
+  setIsLoadingBranch: (value: boolean) => void
+}

@@ -1,6 +1,13 @@
-export * from "@/features/products/utils/load-filter-params"
-export * from "@/features/products/utils/map-unified-create-payload"
-export * from "@/features/products/utils/validate-weight-unit"
-export * from "@/features/products/utils/validate-length-unit"
-export * from "@/features/products/utils/generate-slug"
-export * from "@/features/products/utils/upload-product-images"
+/**
+ * Product Utilities Index
+ *
+ * Barrel export for all product-related utility functions.
+ */
+
+export { generateVariantCombinations } from '@/features/products/utils/generate-variant-combinations';
+export { getInventoryStatus } from '@/features/products/utils/get-inventory-status';
+export { buildPlaceholderDays } from '@/features/products/utils/build-placeholder-days';
+export { buildProductSalesChartData } from '@/features/products/utils/build-product-sales-chart-data';
+export { mapFormStateToActionInput } from '@/features/products/utils/map-form-state-to-action-input';
+export { parseProductQueryParams } from '@/features/products/utils/params';
+export { productStatusBadgeVariant } from '@/features/products/utils/product-status-display';

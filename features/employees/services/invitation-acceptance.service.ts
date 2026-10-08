@@ -1,0 +1,112 @@
+import { StoreInvitationStatus, type StoreEmployee } from '@prisma/client';
+import React from 'react';
+
+import { getStoreInvitationByTokenData } from '@/features/employees/data/get-store-invitation-by-token.data';
+import { getUserBasicInfoData } from '@/features/employees/data/get-user-basic-info.data';
+import { insertStoreEmployeeData } from '@/features/employees/data/insert-store-employee.data';
+import { cancelStoreInvitationData } from '@/features/employees/data/update-store-invitation.data';
+import { acceptStoreInvitationData } from '@/features/employees/data/update-store-invitation.data';
+import { APP_URL } from '@/features/global/components/email-templates/constants';
+import { StoreInvitationAcceptedEmail } from '@/features/global/components/email-templates/StoreInvitationAcceptedEmail';
+import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
+import { insertActivityLog } from '@/features/global/data/insert-activity-log.data';
+import { sendEmail } from '@/features/global/services/email.service';
+import { isStoreOwnerPendingDeletionData } from '@/features/stores/data/is-store-owner-pending-deletion.data';
+
+
+export async function acceptInvitationService(
+  token: string,
+  userId: string,
+  userEmail: string,
+): Promise<StoreEmployee> {
+  const invitation = await getStoreInvitationByTokenData(token);
+
+  if (!invitation) {
+    throw new Error('errors.employees.invitationNotFound');
+  }
+
+  if (invitation.status !== StoreInvitationStatus.PENDING) {
+    throw new Error('errors.employees.invitationAlreadyProcessed');
+  }
+
+  if (invitation.expiresAt < new Date()) {
+    throw new Error('errors.employees.invitationExpired');
+  }
+
+  if (invitation.store.ownerId === userId) {
+    throw new Error('errors.employees.cannotInviteSelf');
+  }
+
+  if (invitation.email.toLowerCase() !== userEmail.toLowerCase()) {
+    throw new Error('errors.employees.emailMismatch');
+  }
+
+  // Checked here (not in the action) because the invitee isn't a store
+  // member yet — there's no accessContext to resolve storeId from before
+  // this point. This is the step that actually creates the StoreEmployee
+  // row, so it gets the same freeze as inviting/resending
+  // (docs/account-store-branch-lifecycle.md §7).
+  if (await isStoreOwnerPendingDeletionData(invitation.storeId, userId)) {
+    throw new Error('errors.employees.ownerPendingDeletion');
+  }
+
+  const employee = await insertStoreEmployeeData({
+    storeId: invitation.storeId,
+    userId,
+    role: invitation.role,
+    email: invitation.email,
+    can_create_orders: invitation.can_create_orders,
+    can_update_orders: invitation.can_update_orders,
+    can_create_products: invitation.can_create_products,
+    can_update_products: invitation.can_update_products,
+    can_manage_stock: invitation.can_manage_stock,
+    can_process_refunds: invitation.can_process_refunds,
+    can_view_reports: invitation.can_view_reports,
+    can_manage_employees: invitation.can_manage_employees,
+    can_manage_branches: invitation.can_manage_branches,
+    can_manage_store: invitation.can_manage_store,
+    can_manage_promotions: false,
+  });
+
+  await acceptStoreInvitationData(invitation.id);
+
+  insertActivityLog({
+    userId,
+    storeId: invitation.storeId,
+    action: ACTIVITY_ACTIONS.EMPLOYEE_ACCEPTED,
+    entityType: ENTITY_TYPES.EMPLOYEE,
+    entityId: employee.id,
+  }).catch((e) => console.error('[acceptInvitationService] Log error:', e));
+
+  const [storeOwner, accepterUser] = await Promise.all([
+    getUserBasicInfoData(invitation.store.ownerId),
+    getUserBasicInfoData(userId),
+  ]);
+
+  if (storeOwner?.email) {
+    const accepterName = accepterUser?.displayName ?? accepterUser?.username ?? accepterUser?.email ?? 'Alguien';
+
+    sendEmail({
+      to: storeOwner.email,
+      subject: `${accepterName} aceptó tu invitación para ${invitation.store.name}`,
+      react: React.createElement(StoreInvitationAcceptedEmail, {
+        storeName: invitation.store.name,
+        accepterName,
+        role: invitation.role,
+        storeUrl: `${APP_URL}/stores/${invitation.store.subdomain}`,
+      }),
+    }).catch((e) => console.error('[acceptInvitationService] Owner notification error:', e));
+  }
+
+  return employee;
+}
+
+export async function declineInvitationService(token: string): Promise<void> {
+  const invitation = await getStoreInvitationByTokenData(token);
+
+  if (!invitation) {
+    throw new Error('errors.employees.invitationNotFound');
+  }
+
+  await cancelStoreInvitationData(invitation.id);
+}

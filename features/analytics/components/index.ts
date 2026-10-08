@@ -1,17 +1,12 @@
-/* export * from '@/features/analytics/components/chart-skeleton' */
-/* export * from '@/features/analytics/components/products-and-branches' */
-/* export * from '@/features/analytics/components/sales-by-month-chart-client' */
-/* export * from '@/features/analytics/components/sales-by-month-server' */
-/* export * from '@/features/analytics/components/sales-by-month' */
-/* export * from '@/features/analytics/components/sales-overview' */
-/* export * from '@/features/analytics/components/sales-performance-chart-client' */
-/* export * from '@/features/analytics/components/sales-performance-server' */
-/* export * from '@/features/analytics/components/sales-trend-chart-client'
-export * from '@/features/analytics/components/sales-trend-server'
-export * from '@/features/analytics/components/top-categories-chart-client'
-export * from '@/features/analytics/components/top-categories-server'
-export * from '@/features/analytics/components/top-products-by-branch-chart-client'
-export * from '@/features/analytics/components/top-products-by-branch-server'
-export * from '@/features/analytics/components/top-products-chart-client'
-export * from '@/features/analytics/components/top-products-server'
-export * from '@/features/analytics/components/top-products' */
+/**
+ * Analytics Components Index
+ *
+ * Barrel export for all analytics UI components.
+ */
+
+export { AnalyticsFilters } from '@/features/analytics/components/analytics-filters';
+export { AnalyticsKpiCards } from '@/features/analytics/components/analytics-kpi-cards';
+export { AnalyticsSalesChart } from '@/features/analytics/components/analytics-sales-chart';
+export { AnalyticsTopProducts } from '@/features/analytics/components/analytics-top-products';
+export { AnalyticsChannelBreakdown } from '@/features/analytics/components/analytics-channel-breakdown';
+export { AnalyticsCsvExport } from '@/features/analytics/components/analytics-csv-export';

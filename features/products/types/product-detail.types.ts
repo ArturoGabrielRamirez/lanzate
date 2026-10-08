@@ -1,0 +1,194 @@
+/**
+ * Product Detail Types
+ *
+ * Type definitions for product detail page components and utilities.
+ * Used for public product pages in the storefront.
+ */
+
+import type { ProductWithAllRelations } from "@/features/products/types/product.types";
+
+import type {
+  AttributeType,
+  ProductStatus,
+  ProductVariant,
+} from "@prisma/client";
+
+export type AdminProductVariantInfo = {
+  id: string;
+  sku: string;
+  /** Flat attribute values (value string only) for building combination labels */
+  attributeValues: Array<{ value: string }>;
+};
+
+export type AdminProductInfoData = {
+  storeId: string;
+  name: string;
+  description: string | null;
+  brand: string | null;
+  status: ProductStatus;
+  isNew: boolean;
+  isFeatured: boolean;
+  isOnSale: boolean;
+  _count: { variants: number };
+  variants: AdminProductVariantInfo[];
+  // Configuration flags
+  trackInventory: boolean;
+  tracksExpiry: boolean;
+  expiryAlertDaysOverride: number | null;
+  allowPromotions: boolean;
+  isDigital: boolean;
+  // SEO fields
+  seoTitle: string | null;
+  seoDescription: string | null;
+  urlSlug: string | null;
+  // Relations
+  attributes: Array<{
+    id: string;
+    name: string;
+    type: AttributeType;
+    values: Array<{ id: string; value: string }>;
+  }>;
+  physicalProduct: {
+    weight: number | null;
+    weightUnit: string | null;
+    width: number | null;
+    widthUnit: string | null;
+    height: number | null;
+    heightUnit: string | null;
+    depth: number | null;
+    depthUnit: string | null;
+  } | null;
+};
+
+/**
+ * Product type for detail page
+ * Uses ProductWithAllRelations which includes all necessary relations
+ */
+export type ProductDetail = ProductWithAllRelations;
+
+/**
+ * Variant with relations for selector
+ */
+export type VariantWithRelations = ProductVariant & {
+  attributeValues: {
+    attribute: {
+      name: string;
+      type: AttributeType;
+    };
+    value: string;
+  }[];
+  inventory?: {
+    quantity: number;
+    lowStockThreshold: number;
+  }[];
+  /** Resolved effective price from the winning sale event (null when no event applies) */
+  activeEventPrice?: number | null;
+  /** Name of the winning sale event (null when no event applies) */
+  activeEventName?: string | null;
+};
+
+/**
+ * Grouped variant options for display
+ */
+export interface VariantAttributeGroup {
+  attributeName: string;
+  attributeType: AttributeType;
+  values: string[];
+}
+
+/**
+ * Variant shape for the admin product detail page.
+ * Includes serialized prices, computed totalStock, per-branch inventory, and attribute labels.
+ */
+export type AdminProductVariant = {
+  id: string;
+  sku: string;
+  barcode: string | null;
+  price: number;
+  promotionalPrice: number | null;
+  cost: number | null;
+  totalStock: number;
+  inventory: {
+    branchName: string;
+    quantity: number;
+    lowStockThreshold: number;
+  }[];
+  attributeValues: {
+    attribute: { name: string; type: AttributeType };
+    value: string;
+  }[];
+};
+
+/**
+ * Full product with admin-enriched variants (inventory + attribute labels)
+ * plus derived stats computed at the data layer.
+ */
+export type AdminProductDetail = Omit<ProductWithAllRelations, "variants"> & {
+  variants: AdminProductVariant[];
+  totalStock: number;
+  branchCount: number;
+  lowStockVariantCount: number;
+  outOfStockVariantCount: number;
+  priceRange: { min: number; max: number };
+};
+
+/**
+ * Variant shape for the admin variant detail page.
+ * Includes per-branch inventory with lowStockThreshold, and parent product reference.
+ */
+export type AdminVariantDetail = {
+  id: string;
+  sku: string;
+  barcode: string | null;
+  price: number;
+  promotionalPrice: number | null;
+  cost: number | null;
+  totalStock: number;
+  isLastVariant: boolean;
+
+  // Physical
+  weight: number | null;
+  weightUnit: string | null;
+  width: number | null;
+  widthUnit: string | null;
+  height: number | null;
+  heightUnit: string | null;
+  depth: number | null;
+  depthUnit: string | null;
+
+  // Digital
+  downloadUrl: string | null;
+  fileName: string | null;
+  fileType: string | null;
+  fileSize: number | null;
+  expirationDate: Date | null;
+  downloadLimit: number | null;
+
+  inventory: {
+    branchId: string;
+    branchName: string;
+    quantity: number;
+    lowStockThreshold: number;
+    isMain: boolean;
+  }[];
+  attributeValues: {
+    attribute: { name: string; type: AttributeType };
+    value: string;
+  }[];
+  product: {
+    id: string;
+    name: string;
+    description: string | null;
+    status: ProductStatus;
+    isDigital: boolean;
+    trackInventory: boolean;
+    allowPromotions: boolean;
+    storeId: string;
+    attributes: {
+      id: string;
+      name: string;
+      values: { id: string; value: string }[];
+    }[];
+  };
+  storeTaxRate: number;
+};

@@ -1,61 +1,66 @@
-import { PrismaPlugin } from '@prisma/nextjs-monorepo-workaround-plugin';
-import createNextIntlPlugin from 'next-intl/plugin';
+import createNextIntlPlugin from "next-intl/plugin";
 
 import type { NextConfig } from "next";
 
+// Configure next-intl plugin to load translations
+const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
+
 const nextConfig: NextConfig = {
-  /* config options here */
-  allowedDevOrigins: ["lanzate.app", "lodemauri.lanzate.app", "www.lanzate.app", "lanzate.lanzate.app"],
+  // React compiler is disabled for now due to compatibility issues with Turbopack
+  // reactCompiler: true,
+
+  // Allow Cloudflare tunnel dev origin (for local webhook testing)
+  allowedDevOrigins: ["*.trycloudflare.com"],
+
+  // Server Actions configuration
   experimental: {
     serverActions: {
-      bodySizeLimit: '3mb',
+      bodySizeLimit: "3mb",
     },
   },
-  transpilePackages: ['yup'],
-  devIndicators: {
-    position: "top-right"
-  },
+
+  // Image configuration for Supabase storage
   images: {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "api.dicebear.com",
-        pathname: "/**",
-      },
-      {
-        hostname: "ugsxvnqkbxihxjxchckw.supabase.co"
-      },
-      {
-        hostname: "picsum.photos"
+        hostname: "*.supabase.co",
+        pathname: "/storage/v1/object/**",
       },
       {
         protocol: "https",
         hostname: "lh3.googleusercontent.com",
-        pathname: "/**",
+        pathname: "/a/**",
       },
-      // 👇👇 AQUÍ ESTÁ LO NUEVO 👇👇
+      {
+        protocol: "https",
+        hostname: "api.dicebear.com",
+        pathname: "/9.x/**",
+      },
       {
         protocol: "https",
         hostname: "images.unsplash.com",
-      }
-    ]
+      },
+      {
+        protocol: "https",
+        hostname: "platform-lookaside.fbsbx.com",
+      },
+      {
+        protocol: "https",
+        hostname: "picsum.photos",
+      },
+    ],
   },
-  webpack: (config, { isServer }) => {
-    if (isServer) {
-      config.plugins = [...config.plugins, new PrismaPlugin()];
-    }
-    if (!isServer) {
-      config.resolve.fallback = {
-        ...config.resolve.fallback,
-        fs: false,
-        net: false,
-        tls: false,
-        crypto: false,
-      };
-    }
-    return config;
-  },
+
+  // Transpile packages
+  transpilePackages: ["yup", "react-icons"],
+
+  // Exclude native modules and WASM-based packages from webpack bundling
+  serverExternalPackages: ["onnxruntime-web", "@imgly/background-removal", "@resvg/resvg-js", "satori"],
+
+  // Turbopack configuration (empty to silence warning, Prisma plugin will be added when needed)
+  turbopack: {},
 };
 
-const withNextIntl = createNextIntlPlugin();
+// Wrap Next.js config with next-intl plugin
 export default withNextIntl(nextConfig);

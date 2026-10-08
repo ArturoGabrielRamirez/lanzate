@@ -1,0 +1,196 @@
+/**
+ * Storefront Feature Types
+ *
+ * Type definitions for public-facing storefront components.
+ * Separate from features/products (merchant dashboard types).
+ */
+
+import type { AnyPageSection, BannerSettings, FeaturedProductsSettings, HeroSettings } from '@/features/storefront/types/storefront-sections.types';
+import type { StorePublicData, StoreTheme } from '@/features/stores/types';
+
+import type { Store } from '@prisma/client';
+
+/**
+ * Params for the buyer Profile page
+ */
+export interface ProfilePageParams {
+    params: Promise<{ locale: string; subdomain: string }>;
+}
+
+/**
+ * Props for StorefrontLayout component
+ */
+export interface StorefrontLayoutProps {
+    store: Store;
+    theme: StoreTheme;
+    children: React.ReactNode;
+}
+
+/**
+ * Props for StorefrontHeader component
+ */
+export interface StorefrontHeaderProps {
+    store: Store;
+    theme: StoreTheme;
+}
+
+/**
+ * Props for StorefrontAccountMenu component
+ */
+export interface StorefrontAccountMenuProps {
+    subdomain: string;
+    avatarUrl: string | null;
+    accountInitial: string | null;
+}
+
+/**
+ * Props for StorefrontFooter component
+ */
+export interface StorefrontFooterProps {
+    store: Store;
+}
+
+/**
+ * Minimal product shape needed by storefront card/grid
+ * (avoids importing heavy full product type from merchant layer)
+ */
+export interface StorefrontProduct {
+    id: string;
+    name: string;
+    slug: string;
+    isNew: boolean;
+    isOnSale: boolean;
+    isFeatured: boolean;
+    images: Array<{
+        url: string;
+        altText: string | null;
+        isPrimary: boolean;
+    }>;
+    variants: Array<{
+        id: string;
+        price: number | string;
+        promotionalPrice: number | string | null;
+        /** Resolved event price — null when no active event applies */
+        activeEventPrice?: number | null;
+        /** Name of the winning sale event — null when no event applies */
+        activeEventName?: string | null;
+    }>;
+    /** Lowest active event price across all variants (used for "starting at" display) */
+    lowestEventPrice?: number | null;
+    /** Name of the event driving the lowestEventPrice */
+    lowestEventName?: string | null;
+}
+
+/**
+ * Props for StorefrontProductCard component
+ */
+export interface StorefrontProductCardProps {
+    product: StorefrontProduct;
+    storeSubdomain: string;
+}
+
+/**
+ * Props for StorefrontProductGrid component
+ */
+export interface StorefrontProductGridProps {
+    products: StorefrontProduct[];
+    storeSubdomain: string;
+    emptyMessage?: string;
+}
+
+/**
+ * Props for StorefrontProductListContainer component (Client Component)
+ */
+export interface StorefrontProductListContainerProps {
+    initialProducts: StorefrontProduct[];
+    totalPages: number;
+    totalCount: number;
+    storeSubdomain: string;
+    initialSearch?: string;
+    initialSort?: string;
+    initialPage?: number;
+}
+
+/**
+ * Props for Storefront Product Listing Page
+ */
+export interface ProductListingPageProps {
+    params: Promise<{ subdomain: string; locale: string }>;
+    searchParams: Promise<{
+        search?: string;
+        sort?: string;
+        page?: string;
+    }>;
+}
+
+/**
+ * Props for StorefrontContextProvider component
+ */
+export interface StorefrontContextProviderProps {
+    value: StorePublicData;
+    children: React.ReactNode;
+}
+
+/**
+ * Props for HeroSection component
+ */
+export interface HeroSectionProps {
+    store: Store;
+    settings: HeroSettings;
+}
+
+/**
+ * Props for SectionRenderer component
+ */
+export interface SectionRendererProps {
+    sections: AnyPageSection[];
+    store: Store;
+    storeSubdomain: string;
+}
+
+/**
+ * Props for FeaturedProductsSection component
+ */
+export interface FeaturedProductsSectionProps {
+    storeId: string;
+    storeSubdomain: string;
+    settings: FeaturedProductsSettings;
+}
+
+/**
+ * Props for BannerSection component
+ */
+export interface BannerSectionProps {
+    settings: BannerSettings;
+}
+
+export type ViewportMode = 'desktop' | 'mobile';
+
+export interface PreviewHeaderProps {
+    storeName: string;
+    logoUrl?: string | null;
+    theme: StoreTheme;
+}
+
+export interface PreviewHeroProps {
+    storeName: string;
+    description?: string | null;
+    theme: StoreTheme;
+}
+
+export interface PreviewFooterProps {
+    storeName: string;
+}
+
+export interface StorefrontPreviewContainerProps {
+    children: React.ReactNode;
+    subdomain: string;
+    mode: ViewportMode;
+}
+
+export interface StorefrontPreviewContentProps {
+    storeName: string;
+    logoUrl?: string | null;
+    storeDescription?: string | null;
+    theme: StoreTheme;
+}

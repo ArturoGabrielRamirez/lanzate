@@ -1,0 +1,60 @@
+import { type Metadata } from "next"
+import { Suspense } from "react"
+
+import { WelcomeTutorial, WelcomeWidget, DashboardError, ActivityFeed, ActivityFeedSkeleton, HelpCard, StoreListContainer, StoreListSkeleton } from "@/features/dashboard/components"
+import { loadFeedParams } from "@/features/dashboard/utils"
+import { getUserInfo } from "@/features/global/actions"
+import { PageContainer } from "@/features/layout/components"
+import { redirect } from "@/i18n/naviation"
+
+export const metadata: Metadata = {
+    title: "Dashboard",
+    description: "Dashboard",
+}
+
+
+export default async function Dashboard({ searchParams }: { searchParams: Promise<{ type: string }> }) {
+
+    const { type, page } = await loadFeedParams(searchParams)
+
+    const { payload: user, hasError, message } = await getUserInfo()
+
+    if (!user) return redirect({ href: "/login", locale: "es" })
+
+    if (hasError) {
+        return (
+            <PageContainer>
+                <DashboardError message={message} />
+            </PageContainer>
+        )
+    }
+
+    return (
+        <PageContainer className="gap-4">
+            <WelcomeWidget user={user} />
+            <div className="lg:hidden flex flex-col gap-4">
+                <Suspense fallback={<StoreListSkeleton />}>
+                    <StoreListContainer />
+                </Suspense>
+                <Suspense fallback={<ActivityFeedSkeleton />} key={type}>
+                    <ActivityFeed userId={user.id} type={type} page={page || 1} />
+                </Suspense>
+                <HelpCard />
+            </div>
+            <div className="hidden lg:grid lg:grid-cols-[1fr_2fr] lg:gap-8">
+                <div className="flex flex-col gap-8">
+                    <Suspense fallback={<StoreListSkeleton />}>
+                        <StoreListContainer />
+                    </Suspense>
+                    <HelpCard />
+                    <WelcomeTutorial userId={user.id} />
+                </div>
+                <div className="flex flex-col gap-4">
+                    <Suspense fallback={<ActivityFeedSkeleton />} key={type}>
+                        <ActivityFeed userId={user.id} type={type} page={page || 1} />
+                    </Suspense>
+                </div>
+            </div>
+        </PageContainer>
+    )
+}

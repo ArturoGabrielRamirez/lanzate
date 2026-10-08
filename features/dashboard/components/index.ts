@@ -1,9 +1,16 @@
-export * from "@/features/dashboard/components/activity-items"
-export * from "@/features/dashboard/components/store-list"
-export * from "@/features/dashboard/components/welcome-tutorial"
+/**
+ * Dashboard components index file
+ *
+ * Exports all components for the dashboard feature
+ */
 
-export * from "@/features/dashboard/components/dashboard-error"
-export * from "@/features/dashboard/components/help-widget"
-export * from "@/features/dashboard/components/welcome-widget"
-
-export * from "@/features/dashboard/components/page-header"
+export { DashboardBuyingPlaceholder } from '@/features/dashboard/components/dashboard-buying-placeholder';
+export { DashboardHeader } from '@/features/dashboard/components/dashboard-header';
+export { DashboardModeContent } from '@/features/dashboard/components/dashboard-mode-content';
+export { DashboardModeToggle } from '@/features/dashboard/components/dashboard-mode-toggle';
+export { DashboardQuickTips } from '@/features/dashboard/components/dashboard-quick-tips';
+export { LogoutButton } from '@/features/dashboard/components/logout-button';
+export { SectionHeader } from '@/features/dashboard/components/section-header';
+export { StoreStats } from '@/features/dashboard/components/store-stats';
+export { StoreStatsContainer } from '@/features/dashboard/components/store-stats-container';
+export { StoreStatsSkeleton } from '@/features/dashboard/components/store-stats-skeleton';

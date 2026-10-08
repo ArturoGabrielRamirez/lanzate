@@ -1,27 +1,39 @@
-export * from '@/features/stores/components/delete-store-button'
-export * from '@/features/stores/components/delivery-switch'
-/* export * from '@/features/stores/components/edit-operational-settings-button' */
-export * from '@/features/stores/components/new-store-card'
-/* export * from '@/features/stores/components/payment-methods-switches' */
-export * from '@/features/stores/components/section-container'
-export * from '@/features/stores/components/store-balance-big-skeleton'
-export * from '@/features/stores/components/store-balance-big'
-export * from '@/features/stores/components/store-banner-editor-wrapper'
-export * from '@/features/stores/components/store-banner-editor'
-export * from '@/features/stores/components/store-card-logo'
-export * from '@/features/stores/components/store-card'
-export * from '@/features/stores/components/store-header-client'
-export * from '@/features/stores/components/store-header-server'
-export * from '@/features/stores/components/store-header-skeleton'
-export * from '@/features/stores/components/store-header-tiny-widgets'
-export * from '@/features/stores/components/store-header'
-/* export * from '@/features/stores/components/store-information-form' */
-export * from '@/features/stores/components/store-logo-editor-wrapper'
-export * from '@/features/stores/components/store-logo-editor'
-export * from '@/features/stores/components/store-logo-inline-editor'
-export * from '@/features/stores/components/tab-trigger-link'
-export * from '@/features/stores/components/tabs-client-container'
-export * from '@/features/stores/components/tiny-widget'
-export * from '@/features/stores/components/update-prices-button'
-export * from '@/features/stores/components/form-sections'
-export * from '@/features/stores/components/store-navigation'
+/**
+ * Store components
+ *
+ * Exports reusable components for store creation and management.
+ */
+
+export { CreateStoreForm } from "@/features/stores/components/create-store-form";
+export { CreateStoreButton } from "@/features/stores/components/create-store-button";
+export { CreateStoreButtonGate } from "@/features/stores/components/create-store-button-gate";
+export { FirstStoreCTA } from "@/features/stores/components/first-store-cta";
+export { StoresList } from "@/features/stores/components/stores-list";
+export { StoresListContainer } from "@/features/stores/components/stores-list-container";
+export { StoresListSkeleton } from "@/features/stores/components/stores-list-skeleton";
+export { StoreDetail } from "@/features/stores/components/store-detail";
+export { DeleteStoreButton } from "@/features/stores/components/delete-store-button";
+export { StoreCard } from "@/features/stores/components/store-card";
+export { NewStoreCard } from "@/features/stores/components/new-store-card";
+export { StoresGrid } from "@/features/stores/components/stores-grid";
+
+// Store detail components
+export { AdminCard } from "@/features/stores/components/admin-card";
+export { AdminPanelSection } from "@/features/stores/components/admin-panel-section";
+export { StoreHeaderVisual } from "@/features/stores/components/store-header-visual";
+// StoreHeaderBar is a server component - import directly from its file, not from barrel export
+export { StoreHeaderSkeleton } from "@/features/stores/components/store-header-skeleton";
+export { StoreNotifierButton } from "@/features/stores/components/store-notifier-button";
+export { StoreHeaderToolbar } from "@/features/stores/components/store-header-toolbar";
+export { ShareStoreDialog } from "@/features/stores/components/share-store-dialog";
+export { StoreTabs } from "@/features/stores/components/store-tabs";
+
+// StoreDetailPageHeader is a server component - import directly from its file, not from barrel export
+// Branch components
+export { CreateBranchForm } from "@/features/stores/components/create-branch-form";
+
+// Gate components
+export { AddBranchButtonGate } from "@/features/stores/components/add-branch-button-gate";
+
+// Empty state
+export { StoreComingSoon } from "@/features/stores/components/store-coming-soon";

@@ -1,45 +1,55 @@
-"use server"
+'use server';
 
-import { revalidatePath } from "next/cache"
+import { revalidatePath } from 'next/cache';
 
-import { canEditEmployee } from "@/features/employees/access/can-edit-employee.access"
-import { updateEmployeeData as updateEmployeeInDb } from "@/features/employees/data/update-employee.data"
-import { EditEmployeePayload } from "@/features/employees/types/types"
-import { insertLogEntry } from "@/features/global/data/insert-log-entry.data"
-import { actionWrapper } from "@/features/global/utils"
+import { requireAuth } from '@/features/auth/utils';
+import { getStoreEmployeeByIdData } from '@/features/employees/data/get-store-employee-by-id.data';
+import { editEmployeeSchema } from '@/features/employees/schemas/employee.schema';
+import { editEmployeeService } from '@/features/employees/services/employee-management.service';
+import type { StoreEmployee } from '@/features/employees/types';
+import { actionWrapper } from '@/features/global/utils/action-wrapper';
+import { formatSuccess } from '@/features/global/utils/format-response';
+import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service';
+import { prisma } from '@/lib/prisma';
 
-export async function editEmployeeAction(employeeId: number, data: EditEmployeePayload, slug: string, userId: number) {
-    return actionWrapper(async () => {
+export async function editEmployeeAction(
+  employeeId: string,
+  subdomain: string,
+  formData: Record<string, unknown>,
+) {
+  return actionWrapper<StoreEmployee>(async () => {
+    const { dbUser } = await requireAuth();
 
-        // Check user can edit employee (must be store owner)
-        const canEdit = await canEditEmployee(employeeId, userId)
+    const validatedData = await editEmployeeSchema.validate(formData, {
+      abortEarly: false,
+      stripUnknown: true,
+    });
 
-        if (!canEdit) throw new Error("No tenés permisos para editar este empleado.")
+    const employee = await getStoreEmployeeByIdData(employeeId);
+    if (!employee) throw new Error('errors.employees.notFound');
 
-        // Update employee in database
-        const { hasError, payload, message } = await updateEmployeeInDb(employeeId, data)
+    // Verifies access, permission, and that the store is not disabled/closed.
+    const accessContext = await requireStoreAccessForAction(
+      employee.storeId,
+      dbUser.id,
+      'can_manage_employees',
+    );
 
-        if (hasError) throw new Error(message)
+    if (!accessContext.isOwner) {
+      if (employee.userId === dbUser.id) throw new Error('errors.employees.cannotEditSelf');
 
-        revalidatePath(`/stores/${slug}`)
+      // Managers can only edit EMPLOYEE-role targets — only the owner can change a manager's permissions.
+      const target = await prisma.storeEmployee.findUnique({
+        where: { id: employeeId },
+        select: { role: true },
+      });
+      if (target?.role === 'MANAGER') throw new Error('errors.employees.unauthorized');
+    }
 
-        // Create action log
-        const { hasError: logError } = await insertLogEntry({
-            action: "UPDATE",
-            entity_type: "EMPLOYEE",
-            entity_id: employeeId,
-            user_id: userId,
-            action_initiator: "Edit employee form",
-            details: "Employee updated using edit employee form"
-        })
+    const updated = await editEmployeeService(employeeId, validatedData, dbUser.id, employee.storeId);
 
-        if (logError) throw new Error("The action went through but there was an error creating a log entry for this.")
+    revalidatePath(`/stores/${subdomain}/operations/employees`);
 
-        return {
-            message: "Employee updated successfully",
-            payload: payload,
-            hasError: false
-        }
-
-    })
-} 
+    return formatSuccess('success.employees.updated', updated);
+  });
+}

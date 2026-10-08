@@ -1,40 +1,61 @@
-"use server"
+'use server';
 
-import { revalidatePath } from "next/cache"
+import { revalidatePath } from 'next/cache';
 
-import { insertLogEntry } from "@/features/global/data/insert-log-entry.data"
-import { actionWrapper } from "@/features/global/utils"
-import { deleteProductData as deleteProductFromDb } from "@/features/products/data/delete-product.data"
+import { requireAuth } from '@/features/auth/utils';
+import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
+import { fireLog } from '@/features/global/utils';
+import { actionWrapper } from '@/features/global/utils/action-wrapper';
+import { formatSuccess } from '@/features/global/utils/format-response';
+import { PRODUCT_ERROR_MESSAGES, PRODUCT_SUCCESS_MESSAGES } from '@/features/products/constants';
+import { deleteProductService } from '@/features/products/services';
+import { isStoreOwnerPendingDeletionData } from '@/features/stores/data/is-store-owner-pending-deletion.data';
+import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service';
 
+/**
+ * Delete Product Server Action
+ *
+ * Deletes a product and all related data (cascade delete).
+ *
+ * Flow:
+ * 1. Call deleteProductService with productId and storeId for ownership validation
+ * 2. Revalidate product list path
+ * 3. Return success response
+ *
+ * @param productId - The product ID to delete
+ * @param storeId - The store ID (for ownership validation)
+ * @returns ServerResponse with success message or error
+ *
+ * @example
+ * ```tsx
+ * const result = await deleteProductAction('prod-id', 'store-id');
+ * if (!result.hasError) {
+ *   console.log('Product deleted successfully');
+ * }
+ * ```
+ */
+export async function deleteProductAction(productId: string, storeId: string) {
+  return actionWrapper<{ deleted: boolean }>(async () => {
+    const { dbUser } = await requireAuth();
 
-export async function deleteProductAction(productId: number, slug: string, userId: number) {
-    return actionWrapper(async () => {
+    await requireStoreAccessForAction(storeId, dbUser.id, 'can_update_products');
 
-        //Check user owns product or is employee
+    if (await isStoreOwnerPendingDeletionData(storeId, dbUser.id)) {
+      throw new Error(PRODUCT_ERROR_MESSAGES.OWNER_PENDING_DELETION);
+    }
 
-        //Soft delete product from database
-        const { hasError, message, payload } = await deleteProductFromDb(productId)
-        if (hasError) throw new Error(message)
+    await deleteProductService(productId, storeId);
 
-        //Revalidate path
-        revalidatePath(`/stores/${slug}`)
+    fireLog({
+      userId: dbUser.id,
+      storeId: storeId,
+      action: ACTIVITY_ACTIONS.PRODUCT_DELETED,
+      entityType: ENTITY_TYPES.PRODUCT,
+      entityId: productId,
+    });
 
-        // Create action log
-        const { hasError: logError } = await insertLogEntry({
-            action: "DELETE",
-            entity_type: "PRODUCT",
-            entity_id: productId,
-            user_id: userId,
-            action_initiator: "Botón eliminar producto",
-            details: "Producto eliminado usando el botón eliminar producto. Las órdenes relacionadas mantienen sus datos pero las referencias al producto se establecen en NULL."
-        })
+    revalidatePath('/[locale]/dashboard/[storeSlug]/products');
 
-        if (logError) throw new Error("La acción se realizó pero hubo un error al crear una entrada de registro para esto.")
-
-        return {
-            hasError: false,
-            message: "Producto eliminado exitosamente. Las órdenes relacionadas mantienen sus datos pero las referencias al producto se establecen en NULL.",
-            payload: payload
-        }
-    })
-} 
+    return formatSuccess(PRODUCT_SUCCESS_MESSAGES.DELETE, { deleted: true });
+  });
+}

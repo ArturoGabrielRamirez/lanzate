@@ -1,0 +1,140 @@
+import { headers } from 'next/headers';
+import { redirect } from 'next/navigation';
+
+import { AccessManagerProvider } from '@/features/access/components';
+import { ROLE_PERMISSION_MAP } from '@/features/access/constants';
+import type { UserSession } from '@/features/access/types/access';
+import { AiAssistantPanel } from '@/features/ai-assistant/components/ai-assistant-panel';
+import { getFirstStoreIdData } from '@/features/ai-assistant/data';
+import { getPathnameWithoutLocale, isAllowedDuringPendingDeletion, requireAuth } from '@/features/auth/utils';
+import { BottomNavBar } from '@/features/global/components/bottom-nav';
+import { KeyboardShortcutsProvider } from '@/features/global/components/keyboard-shortcuts';
+import { MainContent } from '@/features/global/components/layout/main-content';
+import { BottomNavProvider } from '@/features/global/providers/bottom-nav-provider';
+import { DefaultBottomNavRegistrar, PrivateHeader } from '@/features/layout/components';
+import { PrivateHeaderProvider } from '@/features/layout/providers/private-header-provider';
+import type { AppLayoutPropsWithParams, LocaleParams } from '@/features/layout/types';
+import { getLegalContentService } from '@/features/legal/services/get-legal-content.service';
+import { isPendingDeletion } from '@/features/profile/utils/deletion-calculator';
+import { TooltipProvider } from '@/features/shadcn/components/ui/tooltip';
+import { DEFAULT_ACCOUNT_TYPE } from '@/features/subscriptions/config';
+import { getUserSubscriptionData } from '@/features/subscriptions/data';
+
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+};
+
+/**
+ * Private Layout
+ *
+ * Layout for authenticated private routes (dashboard, stores, profile, new-sale).
+ * Provides access control context and renders the private header.
+ *
+ * Features:
+ * - Authenticates user via Supabase Auth
+ * - Redirects to login if not authenticated
+ * - Terminal gate: redirects to /account-removed (which signs the session
+ *   out) if the account was already anonymized by the deletion cron
+ * - Wraps children with AccessManagerProvider
+ * - Passes user session with accountType as role
+ * - Renders PrivateHeader navigation
+ * - Re-acceptance gate: redirects to /accept-terms if user's termsAcceptedVersion
+ *   is older than the currently published Terms version
+ * - Renders AiAssistantPanel (Lanzatito) on all authenticated admin pages
+ */
+export default async function PrivateLayout({
+  children,
+  params,
+}: AppLayoutPropsWithParams<LocaleParams>) {
+  const { locale } = await params;
+
+  const { dbUser } = await requireAuth().catch(() => {
+    redirect(`/${locale}/login`);
+  });
+
+  // Terminal check: the account finished its 30-day grace period and the
+  // SQL cron already anonymized it, but the Supabase Auth user itself
+  // isn't purged until Stage 6 (can lag up to ~a day — see
+  // docs/account-store-branch-lifecycle.md §7), so a stale-but-still-valid
+  // session can land back here. isPendingDeletion() below deliberately
+  // excludes isAnonymized (nothing left to cancel at that point), so it
+  // would never catch this on its own — redirect to a page that actually
+  // signs the session out, instead of silently granting a ghost account
+  // full dashboard access for as long as Stage 6 hasn't run yet.
+  if (dbUser.isAnonymized) {
+    redirect(`/${locale}/account-removed`);
+  }
+
+  // Deletion gate: if the user has a pending deletion, restrict access to
+  // /profile/danger and the order-management routes carved out by
+  // isAllowedDuringPendingDeletion (same predicate proxy.ts uses — kept in
+  // one place so the two checks can't drift). The x-pathname header is
+  // injected by the proxy and still carries the locale prefix.
+  const headersList = await headers();
+  const currentPath = getPathnameWithoutLocale(headersList.get('x-pathname') ?? '');
+  const hasPendingDeletion = isPendingDeletion(dbUser);
+
+  if (hasPendingDeletion && currentPath && !isAllowedDuringPendingDeletion(currentPath)) {
+    redirect(`/${locale}/profile/danger`);
+  }
+
+  // Re-acceptance gate: redirect to accept-terms if user's accepted version
+  // is older than the currently published Terms version.
+  // accept-terms lives in (legal) route group, outside (private), so this
+  // redirect never triggers a loop.
+  const termsContent = await getLegalContentService('TERMS');
+  if (
+    termsContent?.version !== undefined &&
+    termsContent.version > 0 &&
+    dbUser.termsAcceptedVersion < termsContent.version
+  ) {
+    // Carry the page they were headed to through as `?redirect=` (same
+    // mechanism app/auth/callback/route.ts uses) so AcceptTermsButton can
+    // send them back there instead of always landing on /dashboard.
+    const redirectQuery = currentPath ? `?redirect=${encodeURIComponent(currentPath)}` : '';
+    redirect(`/${locale}/accept-terms${redirectQuery}`);
+  }
+
+  // Get user's subscription to determine account type
+  const subscription = await getUserSubscriptionData(dbUser.id);
+  const accountType = subscription?.accountType ?? DEFAULT_ACCOUNT_TYPE;
+
+  // Fetch the user's first owned store to provide a default store context
+  // for the Lanzatito AI assistant panel on all admin pages.
+  const defaultStoreId = await getFirstStoreIdData(dbUser.id);
+
+  // Build user session for AccessManagerProvider
+  const userSession: UserSession = {
+    id: dbUser.id,
+    email: dbUser.email,
+    roles: [accountType],
+    permissions: [],
+  };
+
+  return (
+    <AccessManagerProvider user={userSession} rolePermissionMap={ROLE_PERMISSION_MAP}>
+      <TooltipProvider>
+        <BottomNavProvider>
+          <PrivateHeaderProvider>
+            <DefaultBottomNavRegistrar />
+            <PrivateHeader />
+            <MainContent>
+              <div className="absolute inset-0 bg-grid-pattern mask-radial-from-20% mask-radial-to-80% pointer-events-none" />
+              {children}
+            </MainContent>
+            <BottomNavBar />
+            <KeyboardShortcutsProvider />
+            {/* Lanzatito AI assistant — fixed floating panel on all admin pages */}
+            <AiAssistantPanel
+              initialStoreId={defaultStoreId}
+              userId={dbUser.id}
+              planType={accountType}
+            />
+          </PrivateHeaderProvider>
+        </BottomNavProvider>
+      </TooltipProvider>
+    </AccessManagerProvider>
+  );
+}

@@ -1,0 +1,144 @@
+import { type Prisma } from '@prisma/client'
+import { type z } from 'zod'
+
+import { type fulfillmentUpdateSchema } from '@/features/sales/schemas/fulfillment-validation.schema'
+import {
+  type addOrderPaymentSchema,
+  type cancelOrderSchema,
+  type changeOrderPaymentMethodSchema,
+  type dispatchOrderSchema,
+  type refundOrderSchema,
+} from '@/features/sales/schemas/order-management.schema'
+
+import type { DeliveryStatus, DigitalStatus, PickupStatus } from '@prisma/client'
+import type * as yup from 'yup'
+
+// ─── Shared primitives ────────────────────────────────────────────────────────
+
+export type CheckoutMode = 'PAID' | 'UNPAID'
+export type PosPaymentMethod = 'CASH' | 'CARD' | 'TRANSFER' | 'OTHER'
+
+// ─── Cancel order ─────────────────────────────────────────────────────────────
+
+export interface RestockOrderInventoryItem {
+  variantId: string | null
+  branchId: string
+  quantity: number
+}
+
+export interface RestockOrderInventoryInput {
+  orderId: string
+  items: RestockOrderInventoryItem[]
+  createdByUserId: string | null
+  /** When set, movements are recorded as RETURN_RESTOCK and linked to this refund instead of CANCEL_RESTOCK. */
+  orderRefundId?: string
+}
+
+export interface UpdateOrderCancelledInput {
+  orderId: string
+  cancelledByUserId: string | null
+  reasonCode?: string
+  reasonText?: string
+  stockReturnMode: 'NONE' | 'RESTOCK_ALL' | 'RESTOCK_ITEMS'
+}
+
+export interface CancelOrderInput {
+  orderId: string
+  cancelledByUserId: string
+  reasonCode?: string
+  reasonText?: string
+  stockReturnMode: 'NONE' | 'RESTOCK_ALL' | 'RESTOCK_ITEMS'
+  /** Item IDs to restock selectively. Only used when stockReturnMode === 'RESTOCK_ITEMS'. */
+  itemIds?: string[]
+}
+
+// ─── Refund order ─────────────────────────────────────────────────────────────
+
+export interface CreateOrderRefundDataInput {
+  orderId: string
+  orderPaymentId?: string
+  amount: Prisma.Decimal
+  currency: string
+  reason?: string
+}
+
+export interface CreateOrderRefundInput {
+  orderId: string
+  amount: Prisma.Decimal
+  reason?: string
+  actorUserId: string
+  /** FK to the OrderPayment being refunded. Required for MercadoPago refunds; optional for manual POS refunds. */
+  orderPaymentId?: string
+  /** Whether to return items to stock. Defaults to 'NONE'. */
+  stockReturnMode?: 'NONE' | 'RESTOCK_ALL' | 'RESTOCK_ITEMS'
+  /** Item IDs to restock selectively. Only used when stockReturnMode === 'RESTOCK_ITEMS'. */
+  itemIds?: string[]
+}
+
+export interface CreateOrderRefundActionInput {
+  orderId: string
+  amount: number
+  reason?: string
+  /** FK to the OrderPayment being refunded. Optional for manual POS refunds. */
+  orderPaymentId?: string
+  /** Whether to return items to stock. Defaults to 'NONE'. */
+  stockReturnMode?: 'NONE' | 'RESTOCK_ALL' | 'RESTOCK_ITEMS'
+  /** Item IDs to restock selectively. Only used when stockReturnMode === 'RESTOCK_ITEMS'. */
+  itemIds?: string[]
+}
+
+// ─── Fulfillment update ───────────────────────────────────────────────────────
+
+export interface UpdateOrderFulfillmentInput {
+  fulfillmentId: string
+  orderId: string
+  status?: import('@prisma/client').FulfillmentStatus
+  deliveryStatus?: DeliveryStatus
+  pickupStatus?: PickupStatus
+  digitalStatus?: DigitalStatus
+  carrier?: string
+  trackingNumber?: string
+  actorUserId: string
+}
+
+export interface UpdateOrderFulfillmentActionInput {
+  fulfillmentId: string
+  status?: import('@prisma/client').FulfillmentStatus
+  deliveryStatus?: DeliveryStatus
+  pickupStatus?: PickupStatus
+  digitalStatus?: DigitalStatus
+  carrier?: string
+  trackingNumber?: string
+}
+
+
+export type FulfillmentUpdateInput = z.infer<typeof fulfillmentUpdateSchema>
+
+// ─── Payment management ───────────────────────────────────────────────────────
+
+export type ManualPaymentMethod = 'CASH' | 'CARD' | 'TRANSFER' | 'OTHER'
+export type ChangeablePaymentMethod = 'CASH' | 'CARD' | 'TRANSFER' | 'OTHER' | 'ACCOUNT' | 'MERCADOPAGO'
+
+export interface VoidOrderPaymentInput {
+  orderId: string
+  paymentId: string
+}
+
+export interface ChangeOrderPaymentMethodInput {
+  orderId: string
+  paymentId: string
+  newMethod: ChangeablePaymentMethod
+}
+
+export interface ChangeOrderPaymentMethodResult {
+  orderId: string
+  paymentStatus: string
+}
+
+// ─── Form value types (inferred from schemas) ─────────────────────────────────
+
+export type AddOrderPaymentFormValues = yup.InferType<typeof addOrderPaymentSchema>
+export type RefundOrderFormValues = yup.InferType<typeof refundOrderSchema>
+export type DispatchOrderFormValues = yup.InferType<typeof dispatchOrderSchema>
+export type ChangeOrderPaymentMethodFormValues = yup.InferType<typeof changeOrderPaymentMethodSchema>
+export type CancelOrderFormValues = yup.InferType<typeof cancelOrderSchema>

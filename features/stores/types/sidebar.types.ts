@@ -1,0 +1,42 @@
+export type { NavBtn } from '@/features/global/types/sidebar-nav.types'
+
+export interface FixedNavLabels {
+  back: string
+  dashboard: string
+  products: string
+  orders: string
+  operations: string
+  history: string
+  analytics: string
+  promotions: string
+  settings: string
+}
+
+export interface SubNavLabels {
+  home: string
+  all: string
+  categories: string
+  branches: string
+  employees: string
+  suppliers: string
+  supplierOrders: string
+  expiry: string
+  general: string
+  payments: string
+  pos: string
+  alerts: string
+  appearance: string
+  legal: string
+  danger: string
+}
+
+export interface QuickActionLabels {
+  createProduct: string
+  newSale: string
+  createCategory: string
+  addBranch: string
+  addEmployee: string
+  addSupplier: string
+  newSupplierOrder: string
+  exportHistory: string
+}

@@ -1,4 +1,8 @@
-export * from "@/features/dashboard/data/get-user-store-count.data"
-export * from "@/features/dashboard/data/select-dashboard-stores.data"
-export * from "@/features/dashboard/data/select-user-store-activities.data"
-export * from "@/features/dashboard/data/get-social-activity-by-id.data"
+/**
+ * Dashboard data layer index file
+ *
+ * Exports all data layer functions for the dashboard feature
+ */
+
+export { getUserDashboardData } from '@/features/dashboard/data/get-user-dashboard-data.data';
+export { getUserStoresData } from '@/features/dashboard/data/get-user-stores.data';

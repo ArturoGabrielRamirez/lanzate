@@ -1,0 +1,17 @@
+export type {
+  WhatsappWebhookPayload,
+  WhatsappEntry,
+  WhatsappChange,
+  WhatsappChangeValue,
+  WhatsappInboundMessage,
+  WhatsappStatus,
+  IncomingWhatsappMessage,
+  SendWhatsappMessageParams,
+  ResolveStoreResult,
+  WhatsappSessionWithMessages,
+  UpsertSessionInput,
+  AppendWhatsappMessageInput,
+  ResolveStoreInput,
+  BuildWhatsappPromptParams,
+  WhatsappConnectCardProps,
+} from '@/features/whatsapp-bot/types/whatsapp.types';

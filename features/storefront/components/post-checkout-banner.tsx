@@ -1,0 +1,89 @@
+'use client'
+
+/**
+ * PostCheckoutBanner
+ *
+ * Dismissible invitation shown on the order tracking page for anonymous
+ * (guest) orders. Encourages the buyer to create an account so their
+ * order history is preserved.
+ *
+ * Behavior:
+ * - On mount: reads localStorage to check if the buyer dismissed this banner
+ *   for this specific orderId. If dismissed, renders nothing.
+ * - X button: persists the dismissed state to localStorage and hides the banner.
+ * - CTA button: links to /signup?email=<customerEmail> with the email pre-filled.
+ *
+ * The localStorage key is `lanzate_banner_dismissed_{orderId}` so each order
+ * has its own dismiss state — dismiss survives page refreshes.
+ */
+
+import { X } from 'lucide-react'
+import { useTranslations } from 'next-intl'
+import { useState } from 'react'
+
+import { Button } from '@/features/shadcn/components/ui/button'
+import type { PostCheckoutBannerProps } from '@/features/storefront/types/buyer-orders.types'
+
+export function PostCheckoutBanner({ orderId, customerEmail, subdomain }: PostCheckoutBannerProps) {
+  const t = useTranslations('storefront.postCheckout')
+  const dismissKey = `lanzate_banner_dismissed_${orderId}`
+
+  // Read localStorage during state initialization to avoid a flash of the banner
+  // on a page where it was already dismissed. The initializer runs only on mount.
+  const [dismissed, setDismissed] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false
+    return Boolean(localStorage.getItem(dismissKey))
+  })
+
+  if (dismissed) return null
+
+  function handleDismiss() {
+    localStorage.setItem(dismissKey, '1')
+    setDismissed(true)
+  }
+
+  const redirectTo = `/s/${subdomain}/orders/${orderId}`
+  const signupHref = `/signup?email=${encodeURIComponent(customerEmail)}&redirect=${encodeURIComponent(redirectTo)}`
+
+  return (
+    <div
+      className="relative rounded-lg border p-4 shadow-sm"
+      style={{
+        backgroundColor: 'var(--sf-bg)',
+        borderColor: 'color-mix(in srgb, var(--sf-text) 12%, transparent)',
+      }}
+    >
+      {/* Dismiss button */}
+      <button
+        onClick={handleDismiss}
+        aria-label={t('closeAria')}
+        className="absolute right-3 top-3 transition-opacity hover:opacity-70"
+        style={{ color: 'color-mix(in srgb, var(--sf-text) 60%, transparent)' }}
+      >
+        <X className="h-4 w-4" />
+      </button>
+
+      <div className="flex flex-col gap-3 pr-6 sm:flex-row sm:items-center sm:justify-between">
+        {/* Message */}
+        <div className="space-y-0.5">
+          <p className="text-sm font-semibold" style={{ color: 'var(--sf-text)' }}>
+            {t('heading')}
+          </p>
+          <p className="text-xs" style={{ color: 'color-mix(in srgb, var(--sf-text) 60%, transparent)' }}>
+            {t('body')}
+          </p>
+        </div>
+
+        {/* CTA */}
+        <Button
+          asChild
+          size="sm"
+          className="w-full text-white sm:w-auto sm:flex-shrink-0"
+          style={{ backgroundColor: 'var(--sf-primary)', borderRadius: 'var(--sf-radius)' }}
+        >
+          <a href={signupHref}>{t('ctaButton')}</a>
+        </Button>
+      </div>
+    </div>
+  )
+}

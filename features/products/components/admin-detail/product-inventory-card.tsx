@@ -1,0 +1,49 @@
+import { AlertTriangle, Building2, Package, XCircle } from "lucide-react";
+import { getTranslations } from "next-intl/server";
+
+import {
+  BaseCard,
+  BaseCardContent,
+  BaseCardHeader,
+} from "@/features/global/components/base-card";
+import { StatTile } from "@/features/global/components/stat-tile/stat-tile";
+import type { ProductInventoryCardProps } from "@/features/products/types/components";
+
+export async function ProductInventoryCard({ product }: ProductInventoryCardProps) {
+  const t = await getTranslations('products.inventoryCard');
+  return (
+    <BaseCard rounded="md" size="sm" padding="none" grainy divided>
+      <BaseCardHeader
+        icon={<Package className="size-4" />}
+        title={t('title')}
+      />
+      <BaseCardContent className="grid grid-cols-2 gap-2 grow">
+        <StatTile
+          icon={<Package className="size-7" />}
+          label={t('totalStock')}
+          value={product.totalStock}
+          tooltip={t('totalStockTooltip')}
+          highlight
+        />
+        <StatTile
+          icon={<Building2 className="size-7" />}
+          label={t('branches')}
+          value={product.branchCount}
+          tooltip={t('branchesTooltip')}
+        />
+        <StatTile
+          icon={<AlertTriangle className="size-7" />}
+          label={t('lowStock')}
+          value={product.lowStockVariantCount}
+          tooltip={t('lowStockTooltip')}
+        />
+        <StatTile
+          icon={<XCircle className="size-7" />}
+          label={t('noStock')}
+          value={product.outOfStockVariantCount}
+          tooltip={t('noStockTooltip')}
+        />
+      </BaseCardContent>
+    </BaseCard>
+  );
+}

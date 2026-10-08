@@ -1,0 +1,1 @@
+export const LOW_STOCK_DEFAULT_THRESHOLD = 10;

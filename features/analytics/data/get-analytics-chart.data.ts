@@ -1,0 +1,71 @@
+/**
+ * Get Analytics Chart Data Function
+ *
+ * Returns time-bucketed revenue series for the sales trend chart.
+ * Uses Prisma $queryRaw with PostgreSQL DATE_TRUNC for accurate
+ * date bucketing by day, week, or month.
+ *
+ * Only reads from the database — contains no business logic.
+ * All Decimal fields are serialized to number before returning.
+ */
+
+import { Prisma } from '@prisma/client';
+
+import type { AnalyticsChartBucket, GetAnalyticsChartParams, RawAnalyticsChartRow } from '@/features/analytics/types';
+import { prisma } from '@/lib/prisma';
+
+
+/**
+ * Fetches revenue grouped by the requested time granularity.
+ * Filters to COMPLETED orders only.
+ *
+ * @param params - storeId, date range, optional branchId, and granularity
+ * @returns Array of chart buckets sorted ascending by bucket date
+ */
+export async function getAnalyticsChartData(
+  params: GetAnalyticsChartParams,
+): Promise<AnalyticsChartBucket[]> {
+  const { storeId, dateFrom, dateTo, branchId, granularity } = params;
+
+  const truncUnit = granularity === 'week' ? 'week' : granularity === 'month' ? 'month' : 'day';
+
+  // Conditionally add branchId filter
+  const rows: RawAnalyticsChartRow[] = branchId
+    ? await prisma.$queryRaw<RawAnalyticsChartRow[]>(
+        Prisma.sql`
+          SELECT
+            DATE_TRUNC(${truncUnit}, created_at) AS bucket,
+            COALESCE(SUM(total), 0) AS revenue
+          FROM "orders"
+          WHERE store_id = ${storeId}
+            AND branch_id = ${branchId}
+            AND lifecycle_status = 'COMPLETED'
+            AND created_at >= ${dateFrom}
+            AND created_at <= ${dateTo}
+          GROUP BY bucket
+          ORDER BY bucket ASC
+        `,
+      )
+    : await prisma.$queryRaw<RawAnalyticsChartRow[]>(
+        Prisma.sql`
+          SELECT
+            DATE_TRUNC(${truncUnit}, created_at) AS bucket,
+            COALESCE(SUM(total), 0) AS revenue
+          FROM "orders"
+          WHERE store_id = ${storeId}
+            AND lifecycle_status = 'COMPLETED'
+            AND created_at >= ${dateFrom}
+            AND created_at <= ${dateTo}
+          GROUP BY bucket
+          ORDER BY bucket ASC
+        `,
+      );
+
+  return rows.map((row) => ({
+    bucket: row.bucket instanceof Date ? row.bucket.toISOString() : String(row.bucket),
+    revenue:
+      typeof row.revenue === 'object' && row.revenue !== null && 'toNumber' in row.revenue
+        ? (row.revenue as { toNumber: () => number }).toNumber()
+        : Number(row.revenue),
+  }));
+}

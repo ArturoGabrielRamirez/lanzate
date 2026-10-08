@@ -1,14 +1,1 @@
-export * from "@/features/landing/components/hero-section";
-export * from "@/features/landing/components/hero-description";
-export * from "@/features/landing/components/background-pattern";
-export * from "@/features/landing/components/features-section";
-export * from "@/features/landing/components/pricing-section";
-export * from "@/features/landing/components/integration-section";
-export * from "@/features/landing/components/faq-section";
-export * from "@/features/landing/components/contact-section";
-export * from "@/features/landing/components/small-muted-text";
-export * from "@/features/landing/components/section-subtitle";
-export * from "@/features/landing/components/section-subtitle-small";
-export * from "@/features/landing/components/landing-section-wrapper";
-export * from "@/features/landing/components/section-header";
-export * from "@/features/landing/components/section-skeleton";
+export { HeroSection } from '@/features/landing/components/hero-section';

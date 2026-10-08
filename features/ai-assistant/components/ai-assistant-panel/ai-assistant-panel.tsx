@@ -1,0 +1,294 @@
+"use client";
+
+/**
+ * AiAssistantPanel — Main Floating Chat Panel Component
+ *
+ * Fixed-position floating UI. Follows the same z-index / responsive strategy
+ * as `notification-bell`:
+ * - Desktop (≥1024px): fixed card panel anchored bottom-right
+ * - Mobile (<1024px):  bottom sheet Drawer
+ *
+ * Extra behaviours:
+ * - Idle timer: after 2 min with the panel closed, mascot enters `dormido` state
+ * - Wakes on hover: hovering the trigger resets the idle timer
+ * - Proactive bubble: after 45s idle, a speech bubble with a contextual message
+ *   appears above the trigger (dismissible and "no mostrar más" via localStorage)
+ */
+
+import { AnimatePresence, motion } from 'framer-motion';
+import { X } from 'lucide-react';
+import { usePathname } from 'next/navigation';
+import { useTranslations } from 'next-intl';
+import { useCallback, useEffect, useRef, useState } from 'react';
+
+import { NaviMismatchBanner } from '@/features/ai-assistant/components/ai-assistant-panel/navi-mismatch-banner';
+import { NaviStoreSelector } from '@/features/ai-assistant/components/ai-assistant-panel/navi-store-selector';
+import { PanelHeaderContent } from '@/features/ai-assistant/components/ai-assistant-panel/panel-header-content';
+import { ChatThreadView } from '@/features/ai-assistant/components/ai-assistant-panel/panel-views/chat-thread-view';
+import { ConversationFullView } from '@/features/ai-assistant/components/ai-assistant-panel/panel-views/conversation-full-view';
+import { ConversationListView } from '@/features/ai-assistant/components/ai-assistant-panel/panel-views/conversation-list-view';
+import { ConversationReadView } from '@/features/ai-assistant/components/ai-assistant-panel/panel-views/conversation-read-view';
+import { QuotaExhaustedView } from '@/features/ai-assistant/components/ai-assistant-panel/panel-views/quota-exhausted-view';
+import { NaviBubble } from '@/features/ai-assistant/components/lanzatito-bubble/navi-bubble';
+import { NaviMascot } from '@/features/ai-assistant/components/lanzatito-mascot/navi-mascot';
+import { AI_PANEL_VARIANTS, IDLE_TIMEOUT_MS, NAVI_STORE_STORAGE_KEY } from '@/features/ai-assistant/constants';
+import { useNaviBubble } from '@/features/ai-assistant/hooks/use-navi-bubble';
+import { useNaviChat } from '@/features/ai-assistant/hooks/use-navi-chat';
+import { useNaviMismatch } from '@/features/ai-assistant/hooks/use-navi-mismatch';
+import { useNaviPanel } from '@/features/ai-assistant/hooks/use-navi-panel';
+import { useNaviStores } from '@/features/ai-assistant/hooks/use-navi-stores';
+import type { AiAssistantPanelProps, MascotState, PanelView } from '@/features/ai-assistant/types/ai-assistant.types';
+import { useIsMobile } from '@/features/global/hooks/use-mobile';
+import {
+  Drawer,
+  DrawerContent,
+  DrawerHeader,
+  DrawerTitle,
+} from '@/features/shadcn/components/ui/drawer';
+import { cn } from '@/features/shadcn/utils/cn';
+
+export function AiAssistantPanel({ initialStoreId, userId, planType }: AiAssistantPanelProps) {
+  const t = useTranslations('aiAssistant');
+  const { isOpen, toggle, close } = useNaviPanel();
+  const isMobile = useIsMobile();
+  const pathname = usePathname();
+  const isDashboard = /\/dashboard$/.test(pathname);
+
+  // ── Store selector ─────────────────────────────────────────────────────────
+  const [activeStoreId, setActiveStoreId] = useState<string | null>(() => {
+    try { return localStorage.getItem(NAVI_STORE_STORAGE_KEY) ?? initialStoreId; } catch { return initialStoreId; }
+  });
+  const [storeSelectorOpen, setStoreSelectorOpen] = useState(false);
+
+  const stores = useNaviStores(userId, activeStoreId, setActiveStoreId);
+  const activeStore = stores.find((s) => s.id === activeStoreId);
+  const showSelector = stores.length > 1;
+
+  // ── Chat ───────────────────────────────────────────────────────────────────
+  const {
+    messages,
+    mascotState,
+    isLoading,
+    quotaStatus,
+    sendMessage,
+    startNewConversation,
+    isConversationFull,
+    syncFromStorage,
+  } = useNaviChat({ storeId: activeStoreId, userId, planType });
+
+  useEffect(() => {
+    if (isOpen) syncFromStorage();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen]);
+
+  const handleStoreChange = useCallback((newStoreId: string) => {
+    startNewConversation();
+    setActiveStoreId(newStoreId);
+    setStoreSelectorOpen(false);
+    try { localStorage.setItem(NAVI_STORE_STORAGE_KEY, newStoreId); } catch { /* ignore */ }
+  }, [startNewConversation]);
+
+  // ── Mismatch detection ─────────────────────────────────────────────────────
+  const messagesRef = useRef(messages);
+  messagesRef.current = messages;
+
+  const { mismatchStore, setMismatchStore } = useNaviMismatch({
+    pathname,
+    stores,
+    activeStoreId,
+    messagesRef,
+    handleStoreChange,
+  });
+
+  // ── View state ─────────────────────────────────────────────────────────────
+  const [view, setView] = useState<PanelView>('chat');
+  const [selectedConversationId, setSelectedConversationId] = useState<string | null>(null);
+
+  // ── Idle / sleeping ────────────────────────────────────────────────────────
+  const [isIdle, setIsIdle] = useState(false);
+
+  useEffect(() => {
+    setIsIdle(false);
+    if (isOpen) return;
+    const timer = setTimeout(() => setIsIdle(true), IDLE_TIMEOUT_MS);
+    return () => clearTimeout(timer);
+  }, [isOpen]);
+
+  const wakeUp = () => { if (isIdle) setIsIdle(false); };
+  const displayState: MascotState = !isOpen && isIdle ? 'sleeping' : mascotState;
+
+  // ── Proactive bubble ───────────────────────────────────────────────────────
+  const {
+    isVisible: bubbleVisible,
+    message: bubbleMessage,
+    neverShow: bubbleNeverShow,
+    dismiss: dismissBubble,
+    dismissForever,
+    restoreMessages: restoreBubble,
+  } = useNaviBubble(isOpen, pathname);
+
+  // ── Derived ────────────────────────────────────────────────────────────────
+  const quotaExhausted = quotaStatus !== null && !quotaStatus.allowed;
+  const panelTitle = t('title');
+
+  const storeSelector = showSelector ? (
+    <NaviStoreSelector
+      stores={stores}
+      activeStore={activeStore}
+      activeStoreId={activeStoreId}
+      open={storeSelectorOpen}
+      onOpenChange={setStoreSelectorOpen}
+      onSelect={handleStoreChange}
+    />
+  ) : null;
+
+  const mismatchBanner = mismatchStore ? (
+    <NaviMismatchBanner
+      activeStoreName={activeStore?.name}
+      mismatchStoreName={mismatchStore.name}
+      onSwitch={() => handleStoreChange(mismatchStore.id)}
+      onDismiss={() => setMismatchStore(null)}
+    />
+  ) : null;
+
+  function renderPanelContent() {
+    if (quotaExhausted) return <QuotaExhaustedView />;
+    if (isConversationFull) return <ConversationFullView onStartNew={startNewConversation} />;
+
+    if (view === 'history' && activeStoreId) {
+      return (
+        <ConversationListView
+          storeId={activeStoreId}
+          onSelectConversation={(id) => { setSelectedConversationId(id); setView('conversation'); }}
+          onBack={() => setView('chat')}
+        />
+      );
+    }
+
+    if (view === 'conversation' && selectedConversationId) {
+      return (
+        <ConversationReadView
+          conversationId={selectedConversationId}
+          onBack={() => setView('history')}
+        />
+      );
+    }
+
+    return (
+      <ChatThreadView
+        messages={messages}
+        isLoading={isLoading}
+        quotaStatus={quotaStatus}
+        onSend={sendMessage}
+        storeSubdomain={activeStore?.subdomain}
+        bubbleDismissedForever={bubbleNeverShow}
+        onRestoreBubble={restoreBubble}
+      />
+    );
+  }
+
+  return (
+    <>
+      {!isDashboard && (
+        <NaviBubble
+          isVisible={bubbleVisible}
+          message={bubbleMessage}
+          onDismiss={dismissBubble}
+          onDismissForever={dismissForever}
+        />
+      )}
+
+      {/* ── Trigger button ── */}
+      {!isDashboard && (
+        <button
+          type="button"
+          onClick={() => { wakeUp(); toggle(); }}
+          onMouseEnter={wakeUp}
+          aria-label={isOpen ? t('closePanel') : t('title')}
+          aria-expanded={isOpen}
+          data-testid="ai-panel-trigger"
+          className={cn(
+            'fixed right-4 bottom-20 lg:bottom-6',
+            'z-[100]',
+            'rounded-full shadow-lg',
+            'bg-background border border-border',
+            'flex items-center justify-center',
+            'w-16 h-16',
+            'transition-shadow hover:shadow-xl',
+            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+          )}
+        >
+          {isOpen ? (
+            <X className="h-5 w-5 text-foreground" aria-hidden="true" />
+          ) : (
+            <NaviMascot state={displayState} size={54} />
+          )}
+        </button>
+      )}
+
+      {/* ── Desktop panel ── */}
+      {!isDashboard && (
+        <div className="hidden lg:block">
+          <AnimatePresence>
+            {isOpen && (
+              <motion.div
+                key="ai-panel-desktop"
+                variants={AI_PANEL_VARIANTS}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+                transition={{ duration: 0.2, ease: 'easeOut' }}
+                className={cn(
+                  'fixed right-4 bottom-24',
+                  'z-[99]',
+                  'w-[340px]',
+                  'bg-background border border-border rounded-2xl shadow-2xl',
+                  'flex flex-col',
+                  'overflow-hidden',
+                  'h-[480px] max-h-[80vh]',
+                )}
+                data-testid="ai-panel-desktop"
+              >
+                <PanelHeaderContent
+                  mascotState={displayState}
+                  title={panelTitle}
+                  hasMessages
+                  onNewConversation={startNewConversation}
+                  onHistory={() => setView('history')}
+                  storeSelector={storeSelector}
+                />
+                {mismatchBanner}
+                {renderPanelContent()}
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      )}
+
+      {/* ── Mobile panel (Drawer) ── */}
+      {!isDashboard && (
+        <div className="block lg:hidden">
+          <Drawer open={isOpen && isMobile} onOpenChange={(open) => !open && close()}>
+            <DrawerContent className="h-[70vh] flex flex-col" data-testid="ai-panel-mobile">
+              <DrawerHeader className="pb-0 shrink-0">
+                <DrawerTitle className="sr-only">{panelTitle}</DrawerTitle>
+                <PanelHeaderContent
+                  mascotState={displayState}
+                  title={panelTitle}
+                  hasMessages
+                  onNewConversation={startNewConversation}
+                  onHistory={() => setView('history')}
+                  storeSelector={storeSelector}
+                />
+              </DrawerHeader>
+              <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
+                {mismatchBanner}
+                {renderPanelContent()}
+              </div>
+            </DrawerContent>
+          </Drawer>
+        </div>
+      )}
+    </>
+  );
+}

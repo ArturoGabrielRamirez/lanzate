@@ -1,2 +1,4 @@
-// Tipos para el botón de crear empleado
-export * from '@/features/employees/types/types'
+export * from '@/features/employees/types/employee.types';
+
+// Gate types
+export type { InviteEmployeeButtonGateProps } from '@/features/employees/types/gate';

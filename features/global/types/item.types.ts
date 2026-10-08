@@ -1,0 +1,51 @@
+import { type VariantProps } from "class-variance-authority"
+
+import {
+    type ICON_COLOR_HUES,
+    type itemIconContainerVariants,
+    type itemVariants,
+} from "@/features/global/components/item/item-variants"
+import type { BaseSurfaceProps } from "@/features/global/types/base-surface.types"
+
+export type ItemIconVariant = NonNullable<
+    VariantProps<typeof itemIconContainerVariants>["iconVariant"]
+>
+
+/** The subset of `ItemIconVariant` backed by a literal Tailwind color palette, for which `iconBgOpacity` applies. */
+export type ItemIconColorVariant = keyof typeof ICON_COLOR_HUES
+
+export type ItemIconRounded = NonNullable<
+    VariantProps<typeof itemIconContainerVariants>["rounded"]
+>
+
+export type ItemLayout = NonNullable<VariantProps<typeof itemVariants>["layout"]>
+
+export type ItemSize = NonNullable<VariantProps<typeof itemVariants>["size"]>
+
+export type ItemStatusDotColor = "success" | "error" | "warning" | "info"
+
+export interface ItemProps
+    extends Omit<BaseSurfaceProps, "children">,
+        VariantProps<typeof itemVariants> {
+    icon?: React.ReactNode
+    label?: React.ReactNode
+    description?: React.ReactNode
+    meta?: React.ReactNode
+    suffix?: React.ReactNode
+    iconVariant?: ItemIconVariant
+    /** 0-100 background opacity override, recomputed via `color-mix()`. Only applies when `iconVariant` is one of `ItemIconColorVariant`. */
+    iconBgOpacity?: number
+    iconRounded?: ItemIconRounded
+    iconSize?: ItemSize
+    labelSize?: ItemSize
+    showStatusDot?: boolean
+    statusDotColor?: ItemStatusDotColor
+    animate?: boolean
+    selected?: boolean
+    grainy?: boolean
+    tooltip?: React.ReactNode
+    children?: React.ReactNode
+    ref?: React.Ref<HTMLDivElement>
+    /** Single letter to display as a ShortcutBadge at the item's corner (inline mode only). */
+    shortcutKey?: string
+}

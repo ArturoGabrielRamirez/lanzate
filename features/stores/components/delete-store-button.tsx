@@ -1,58 +1,151 @@
-"use client"
+'use client';
 
-import { Trash2 } from "lucide-react"
-import { redirect } from "next/navigation"
-import { useTranslations } from "next-intl"
+import { AlertTriangle, Loader2, Trash2 } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useLocale, useTranslations } from 'next-intl';
+import { useState, useTransition } from 'react';
+import { toast } from 'sonner';
 
-import { ButtonWithPopup } from "@/features/global/components/button-with-popup"
-import { formatErrorResponse } from "@/features/global/utils"
-import { deleteStoreAction } from "@/features/stores/actions"
-import { DeleteStoreButtonProps } from "@/features/stores/types"
+import { Button } from "@/features/global/components/button/button";
+import { CancelButton } from "@/features/global/components/button/cancel-button";
+import { Item } from "@/features/global/components/item/item";
+import { translateMessageKey } from "@/features/global/utils/translate-message-key";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/features/shadcn/components/ui/dialog';
+import { Input } from '@/features/shadcn/components/ui/input';
+import { deleteStoreAction } from '@/features/stores/actions';
+import type { DeleteStoreButtonProps } from '@/features/stores/types';
 
-function DeleteStoreButton({ storeId, userId }: DeleteStoreButtonProps) {
+/**
+ * DeleteStoreButton Component
+ *
+ * A button that opens a confirmation dialog to delete a store.
+ * The user must type the exact store name before the confirm button is enabled.
+ * Uses React's useTransition for pending state management.
+ * Includes toast notifications and redirects to the stores list
+ * after successful deletion.
+ *
+ * @example
+ * ```tsx
+ * <DeleteStoreButton store={store} />
+ * ```
+ */
+export function DeleteStoreButton({ store }: DeleteStoreButtonProps) {
+  const t = useTranslations('store.delete');
+  const tCommon = useTranslations();
+  const router = useRouter();
+  const locale = useLocale();
+  const [open, setOpen] = useState(false);
+  const [isPending, startTransition] = useTransition();
+  const [confirmText, setConfirmText] = useState('');
 
-    const t = useTranslations("store.delete-store")
+  const isConfirmed = confirmText === store.name;
 
-    const handleDeleteStore = async () => {
-        try {
-            const { hasError, message } = await deleteStoreAction(storeId, userId)
+  const handleOpenChange = (nextOpen: boolean) => {
+    setOpen(nextOpen);
+    // Reset confirmation input whenever the dialog closes
+    if (!nextOpen) {
+      setConfirmText('');
+    }
+  };
 
-            if (hasError) throw new Error(message)
+  const handleDelete = () => {
+    startTransition(async () => {
+      toast.loading(t('messages.loading'), { id: 'delete-store' });
 
-            return {
-                hasError: false,
-                message: t("messages.success"),
-                payload: null
-            }
+      try {
+        const result = await deleteStoreAction(store.id);
 
-        } catch (error) {
-            return formatErrorResponse(t("messages.error"))
+        if (result.hasError) {
+          toast.error(
+            translateMessageKey(
+              result.message,
+              tCommon,
+              t('messages.error'),
+              result.messageValues
+            ),
+            { id: 'delete-store' }
+          );
+          return;
         }
-    }
 
-    const handleComplete = () => {
-        redirect("/stores")
-    }
+        toast.success(t('messages.success'), { id: 'delete-store' });
+        setOpen(false);
+        router.push(`/${locale}/stores`);
+      } catch (error) {
+        console.error('Error deleting store:', error);
+        toast.error(t('messages.error'), { id: 'delete-store' });
+      }
+    });
+  };
 
-    return (
-        <ButtonWithPopup
-            title={t("title")}
-            description={t("description")}
-            action={handleDeleteStore}
-            onComplete={handleComplete}
-            variant="destructive"
-            text={(
-                <>
-                    <Trash2 />
-                    {t("button")}
-                </>
-            )}
-            messages={{
-                success: t("messages.success"),
-                error: t("messages.error"),
-                loading: t("messages.loading")
-            }}
+  return (
+    <Dialog open={open} onOpenChange={handleOpenChange}>
+      <DialogTrigger asChild>
+        <Button variant="destructive" size="sm">
+          <Trash2 className="h-4 w-4 mr-2" />
+          {t('button')}
+        </Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{t('dialog.title')}</DialogTitle>
+          <DialogDescription>
+            {t('dialog.description', { storeName: store.name })}
+          </DialogDescription>
+        </DialogHeader>
+        <Item
+          layout="horizontal"
+          size="sm"
+          padding="sm"
+          rounded="md"
+          variant="destructive"
+          icon={<AlertTriangle className="h-4 w-4" />}
+          iconVariant="destructive"
+          description={t('dialog.warning')}
         />
-    )
+        <div className="space-y-2">
+          <label htmlFor="confirm-store-name" className="text-sm font-medium">
+            {t('dialog.confirmLabel', { storeName: store.name })}
+          </label>
+          <Input
+            id="confirm-store-name"
+            value={confirmText}
+            onChange={(e) => setConfirmText(e.target.value)}
+            placeholder={t('dialog.confirmPlaceholder')}
+            disabled={isPending}
+            autoComplete="off"
+          />
+        </div>
+        <DialogFooter className="gap-2">
+          <CancelButton
+            onClick={() => handleOpenChange(false)}
+            disabled={isPending}
+            label={t('dialog.cancel')}
+          />
+          <Button
+            variant="destructive"
+            onClick={handleDelete}
+            disabled={isPending || !isConfirmed}
+          >
+            {isPending ? (
+              <>
+                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                {t('messages.loading')}
+              </>
+            ) : (
+              t('dialog.confirm')
+            )}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
 }
-export { DeleteStoreButton }

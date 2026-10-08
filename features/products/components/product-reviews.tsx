@@ -1,0 +1,211 @@
+/**
+ * Product Reviews Component
+ *
+ * Component for displaying product reviews with ratings.
+ * Uses React 19 hooks for state management.
+ *
+ * Features:
+ * - Review list with pagination
+ * - Average rating summary
+ * - Star rating display
+ * - Filter by rating
+ */
+
+"use client";
+
+import { Star, StarHalf } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { useState, useCallback } from 'react';
+
+import { Button } from "@/features/global/components/button/button";
+import { formatNumber } from "@/features/global/utils";
+import type {
+  ProductReviewsProps,
+  ReviewSummaryProps
+} from '@/features/products/types/components';
+import type { ProductReviewWithUser } from '@/features/products/types/product.types';
+import { cn } from '@/features/shadcn/utils/cn';
+
+/**
+ * Star rating component
+ */
+function StarRating({ rating, size = 16 }: { rating: number; size?: number }) {
+  const fullStars = Math.floor(rating);
+  const hasHalfStar = rating % 1 >= 0.5;
+  const emptyStars = 5 - fullStars - (hasHalfStar ? 1 : 0);
+
+  return (
+    <div className="flex items-center gap-1">
+      {/* Full stars */}
+      {Array.from({ length: fullStars }).map((_, i) => (
+        <Star key={`full-${i}`} size={size} className="fill-yellow-400 text-yellow-400" />
+      ))}
+
+      {/* Half star */}
+      {hasHalfStar && (
+        <StarHalf size={size} className="fill-yellow-400 text-yellow-400" />
+      )}
+
+      {/* Empty stars */}
+      {Array.from({ length: emptyStars }).map((_, i) => (
+        <Star key={`empty-${i}`} size={size} className="text-muted-foreground/30" />
+      ))}
+    </div>
+  );
+}
+
+/**
+ * Review summary component
+ */
+function ReviewSummary({ averageRating, totalReviews, className = "" }: ReviewSummaryProps) {
+  const t = useTranslations("products.reviews");
+  return (
+    <div className={cn("flex items-center gap-4 text-sm", className)}>
+      <div className="flex items-center gap-2">
+        <StarRating rating={averageRating} />
+        <span className="font-medium text-foreground">
+          {formatNumber(averageRating, { maximumFractionDigits: 1, minimumFractionDigits: 1 })}
+        </span>
+      </div>
+
+      <span className="text-muted-foreground">
+        ({totalReviews} {totalReviews === 1 ? t("single") : t("plural")})
+      </span>
+    </div>
+  );
+}
+
+/**
+ * Individual review component
+ */
+function ReviewItem({
+  review,
+  isLast = false
+}: {
+  review: ProductReviewWithUser;
+  isLast?: boolean;
+}) {
+  const t = useTranslations("products.reviews");
+  // A deleted account's row is never removed, only anonymized (username ->
+  // `deleted_<cuid>`) — without this check the raw placeholder would render
+  // as the review's author name instead of falling back to "anonymous"
+  // (docs/account-store-branch-lifecycle.md §7, #31).
+  const authorName =
+    !review.user || review.user.isAnonymized ? t("anonymous") : review.user.username;
+  return (
+    <div className={cn(
+      "border-b border-muted pb-4",
+      !isLast && "border-b-0"
+    )}>
+      <div className="flex items-start gap-3 mb-2">
+        <StarRating rating={review.rating} size={14} />
+        <div className="flex-1">
+          <h4 className="font-medium text-foreground">
+            {review.title}
+          </h4>
+          <p className="text-sm text-muted-foreground">
+            {t("by", { name: authorName })}
+          </p>
+        </div>
+        <time className="text-sm text-muted-foreground" dateTime={review.createdAt.toISOString()}>
+          {review.createdAt.toLocaleDateString('es-ES', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+          })}
+        </time>
+      </div>
+
+      {review.body && (
+        <div className="prose prose-sm max-w-none">
+          <p>{review.body}</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Product reviews list component
+ */
+export function ProductReviews({
+  productId,
+  initialReviews = [],
+  averageRating = 0,
+  totalReviews = 0,
+  className = ""
+}: ProductReviewsProps) {
+  const t = useTranslations("products.reviews");
+  const [reviews] = useState(initialReviews);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [hasMore] = useState(true);
+
+  const handleLoadMore = useCallback(async () => {
+    if (loadingMore || !hasMore) return;
+
+    setLoadingMore(true);
+
+    try {
+      // TODO: Implement pagination with real API
+      // const response = await getProductReviewsAction(productId, reviews.length, 5);
+      // if (!response.hasError && response.payload) {
+      //   setReviews(prev => [...prev, ...response.payload.reviews]);
+      //   setHasMore(response.payload.reviews.length === 5);
+      // }
+    } catch (error) {
+      console.error('Error loading more reviews:', error);
+    } finally {
+      setLoadingMore(false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [productId, loadingMore, hasMore, reviews.length]);
+
+  return (
+    <div className={className}>
+      {/* Summary */}
+      {totalReviews > 0 && (
+        <div className="mb-6">
+          <ReviewSummary
+            averageRating={averageRating}
+            totalReviews={totalReviews}
+          />
+        </div>
+      )}
+
+      {/* Reviews List */}
+      <div className="space-y-6">
+        {reviews.length === 0 ? (
+          <div className="text-center py-8">
+            <p className="text-muted-foreground">
+              {t("noReviewsText")}
+            </p>
+            <p className="text-sm text-muted-foreground mt-2">
+              {t("beFirst")}
+            </p>
+          </div>
+        ) : (
+          reviews.map((review, index) => (
+            <ReviewItem
+              key={review.id}
+              review={review}
+              isLast={index === reviews.length - 1}
+            />
+          ))
+        )}
+      </div>
+
+      {/* Load More Button */}
+      {hasMore && reviews.length > 0 && (
+        <div className="text-center mt-6">
+          <Button
+            variant="outline"
+            onClick={handleLoadMore}
+            disabled={loadingMore}
+          >
+            {loadingMore ? t("loadingMore") : t("loadMore")}
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,85 +1,237 @@
-import { NextResponse } from 'next/server'
+import { NextResponse } from 'next/server';
 
-import { buildErrorRedirectUrl, buildSuccessRedirectUrl, detectOAuthCancellation, extractRequestParams, handleAnonymizedUserCheck, handleUserCreationOrUpdate } from '@/app/auth/callback/utils'
-import { insertLogEntry } from '@/features/global/data/insert-log-entry.data'
-import { prisma } from '@/utils/prisma'
-import { createServerSideClient } from '@/utils/supabase/server'
+import { AUTH_ERROR_MESSAGES } from '@/features/auth/constants';
+import { getUserBySupabaseId, updateUserData } from '@/features/auth/data';
+import { deleteAuthUserData } from '@/features/auth/data/delete-auth-user.data';
+import { ensureDbUserService } from '@/features/auth/services';
+import { normalizeEmail } from '@/features/auth/utils/normalizeEmail';
+import { countClaimableOrdersByEmailData } from '@/features/storefront/orders/data/count-claimable-orders-by-email.data';
+import { createClient } from '@/lib/supabase/server';
 
-
+/**
+ * OAuth Callback Route Handler
+ *
+ * Handles OAuth callback from Supabase after user completes authentication
+ * with Google OAuth provider.
+ *
+ * Flow:
+ * 1. Extract authorization code and locale from URL params
+ * 2. Validate locale (es/en) with fallback to 'es'
+ * 3. Exchange code for session with Supabase
+ * 4. Get authenticated user
+ * 5. Check if user exists in database
+ * 6. Create database user if first login (auto-generate username)
+ * 7. Count anonymous orders matching the user's email (cross-store)
+ * 8. If claimable orders exist: redirect to /{locale}/profile/my-orders/claim?count={n}
+ * 9. Otherwise: redirect to accept-terms (first login) or dashboard
+ *
+ * @param request - The incoming request with OAuth callback params
+ * @returns NextResponse with redirect to claim page, dashboard, or login
+ */
 export async function GET(request: Request) {
-  const { /* url, */ code, error, error_description, next, subdomain, locale, baseUrl } = extractRequestParams(request)
+  const url = new URL(request.url);
+  const code = url.searchParams.get('code');
+  const error = url.searchParams.get('error');
+  const errorDescription = url.searchParams.get('error_description');
 
+  // Extract locale from query parameter first (passed from OAuth flow)
+  // Fallback to extracting from pathname, then default to 'es'
+  const localeFromQuery = url.searchParams.get('locale');
+  const pathSegments = url.pathname.split('/').filter(Boolean);
+  const localeFromPath = pathSegments[0];
+
+  // Validate locale is one of the supported locales
+  const validLocales = ['es', 'en'];
+  const locale = (localeFromQuery && validLocales.includes(localeFromQuery))
+    ? localeFromQuery
+    : (localeFromPath && validLocales.includes(localeFromPath))
+    ? localeFromPath
+    : 'es'; // Default fallback
+
+  // Handle OAuth errors (e.g., user cancelled)
   if (error) {
-    const isCancellation = detectOAuthCancellation(error, error_description)
+    console.error('OAuth error:', error, errorDescription);
+
+    // Detect if user cancelled the OAuth flow
+    const cancellationErrors = ['access_denied', 'user_cancelled_authorize'];
+    const isCancellation = cancellationErrors.includes(error.toLowerCase());
 
     if (isCancellation) {
-      const cancelParams = new URLSearchParams()
-      cancelParams.set('info', 'login_cancelled')
-      cancelParams.set('message', 'Inicio de sesión cancelado')
-      const loginRedirectPath = `/${locale}/login?${cancelParams.toString()}`
-      return NextResponse.redirect(`${baseUrl}${loginRedirectPath}`)
+      // Redirect to login with info message
+      const loginUrl = new URL(`/${locale}/login`, url.origin);
+      loginUrl.searchParams.set('info', 'oauth_cancelled');
+      return NextResponse.redirect(loginUrl);
     }
 
-    console.error('OAuth error:', error, error_description)
-    const errorUrl = buildErrorRedirectUrl(baseUrl, locale as string, 'oauth_error', error_description as string, error as string)
-    return NextResponse.redirect(errorUrl)
+    // Redirect to login with error
+    const loginUrl = new URL(`/${locale}/login`, url.origin);
+    loginUrl.searchParams.set('error', 'oauth_error');
+    loginUrl.searchParams.set('message', errorDescription || 'OAuth authentication failed');
+    return NextResponse.redirect(loginUrl);
   }
 
+  // Validate authorization code exists
   if (!code) {
-    console.error('No authorization code provided')
-    const errorUrl = buildErrorRedirectUrl(baseUrl, locale as string, 'missing_code')
-    return NextResponse.redirect(errorUrl)
+    console.error('No authorization code provided in OAuth callback');
+    const loginUrl = new URL(`/${locale}/login`, url.origin);
+    loginUrl.searchParams.set('error', 'missing_code');
+    loginUrl.searchParams.set('message', 'Authorization code not provided');
+    return NextResponse.redirect(loginUrl);
   }
-
-  const supabase = await createServerSideClient()
 
   try {
-    const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code)
+    // Create Supabase client
+    const supabase = await createClient();
+
+    // Exchange authorization code for session
+    const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
+
     if (exchangeError) {
-      console.error('Error exchanging code for session:', exchangeError)
-      const errorUrl = buildErrorRedirectUrl(baseUrl, locale as string, 'exchange_failed', exchangeError.message)
-      return NextResponse.redirect(errorUrl)
+      console.error('Error exchanging code for session:', exchangeError);
+      const loginUrl = new URL(`/${locale}/login`, url.origin);
+      loginUrl.searchParams.set('error', 'exchange_failed');
+      loginUrl.searchParams.set('message', 'Failed to complete authentication');
+      return NextResponse.redirect(loginUrl);
     }
 
-    const { data: { user }, error: userError } = await supabase.auth.getUser()
+    // Get authenticated user
+    const { data: { user }, error: userError } = await supabase.auth.getUser();
+
     if (userError || !user) {
-      console.error('Error getting user after OAuth:', userError)
-      const errorUrl = buildErrorRedirectUrl(baseUrl, locale as string, 'user_fetch_failed', userError?.message)
-      return NextResponse.redirect(errorUrl)
+      console.error('Error getting user after OAuth:', userError);
+      const loginUrl = new URL(`/${locale}/login`, url.origin);
+      loginUrl.searchParams.set('error', 'user_fetch_failed');
+      loginUrl.searchParams.set('message', 'Failed to retrieve user information');
+      return NextResponse.redirect(loginUrl);
     }
 
-    const anonymizedCheck = await handleAnonymizedUserCheck(user, request, supabase, prisma)
-    if (anonymizedCheck.shouldBlock) {
-      const errorUrl = buildErrorRedirectUrl(baseUrl, locale as string, 'account_deleted')
-      return NextResponse.redirect(errorUrl)
+    // Check if user exists in database
+    let dbUser = null;
+    try {
+      dbUser = await getUserBySupabaseId(user.id);
+    } catch (error) {
+      // User doesn't exist in database - this is expected for first OAuth login
+      dbUser = null;
     }
 
-    const userResult = await handleUserCreationOrUpdate(user, prisma)
-    if (userResult.error) {
-      console.error('Error in user creation/update:', userResult.message)
-      const errorUrl = buildErrorRedirectUrl(baseUrl, locale as string, userResult.errorType || "validation_failed", userResult.message)
-      return NextResponse.redirect(errorUrl)
+    // Extract display name from OAuth provider metadata (Google sends full_name)
+    const oauthDisplayName =
+      (user.user_metadata?.full_name as string | undefined) ??
+      (user.user_metadata?.name as string | undefined) ??
+      null;
+
+    // Normalized once here because this is the one place an OAuth email
+    // enters the app with no Yup schema in between (the password path
+    // already normalizes via emailField's .lowercase().trim()) — keeps
+    // both paths storing/matching the same real-world address the same way
+    // (docs/account-store-branch-lifecycle.md §1.1, "normalización de email
+    // inconsistente entre los dos caminos de signup").
+    const normalizedEmail = user.email ? normalizeEmail(user.email) : null;
+
+    // Create database user on first authenticated arrival — covers OAuth's
+    // first login AND email/password signup's first confirmation click
+    // (handleSignupAction only creates the Supabase Auth user; the `users`
+    // row is created lazily here, the first time the account is actually
+    // confirmed — see docs/account-store-branch-lifecycle.md §1.1).
+    if (!dbUser && normalizedEmail) {
+      try {
+        // ensureDbUserService re-checks for a concurrent winner before
+        // giving up (two logins for the same OAuth identity racing their
+        // first-ever arrival here — e.g. a double-clicked "Sign in with
+        // Google" button) and, if it still can't resolve/create the row,
+        // signs the session out itself before throwing — see
+        // ensure-db-user.service.ts. Without that internal race check,
+        // deleteAuthUserData below would delete the *winner's* Auth
+        // identity too, since both requests share the same user.id.
+        dbUser = await ensureDbUserService(supabase, user, { displayName: oauthDisplayName });
+        console.log('Created new database user on first callback arrival:', normalizedEmail);
+      } catch (createError) {
+        console.error('Error creating database user:', createError);
+
+        // By this point ensureDbUserService has already ruled out the race
+        // above and signed the session out — this is a genuine failure, so
+        // it's safe to also delete the just-created Auth user (unlike the
+        // other callers of ensureDbUserService, this is a brand-new OAuth
+        // login, not an existing account) so a retry doesn't bump into a
+        // confirmed-but-broken identity.
+        await deleteAuthUserData(user.id);
+
+        const isDuplicateEmail = createError instanceof Error &&
+          createError.message === AUTH_ERROR_MESSAGES.USER_ALREADY_EXISTS;
+
+        const loginUrl = new URL(`/${locale}/login`, url.origin);
+        loginUrl.searchParams.set('error', 'user_creation_failed');
+        loginUrl.searchParams.set(
+          'message',
+          isDuplicateEmail ? 'email_already_exists' : 'account_creation_failed'
+        );
+        return NextResponse.redirect(loginUrl);
+      }
     }
 
-    if (userResult.userId) {
-      const provider = user?.app_metadata?.provider || 'oauth'
-      insertLogEntry({
-        action: "LOGIN",
-        entity_type: "USER",
-        entity_id: userResult.userId,
-        user_id: userResult.userId,
-        action_initiator: `${provider} OAuth`,
-        details: `User signed in using ${provider} OAuth${userResult.wasNewAccount ? ' (new account)' : ''}${userResult.wasMigrated ? ' (migrated account)' : ''}`
-      }).catch(error => console.error('❌ Error logging OAuth signin:', error))
+    // Sync displayName from OAuth metadata for existing users that don't have one yet
+    if (dbUser && !dbUser.displayName && oauthDisplayName) {
+      updateUserData(dbUser.id, { displayName: oauthDisplayName }).catch((e) =>
+        console.error('[OAuth callback] displayName sync error:', e),
+      );
     }
 
+    // ── Extract optional post-auth redirect destination ───────────────────
+    const redirectParam = url.searchParams.get('redirect')
+    const safeRedirect = redirectParam?.startsWith('/') ? redirectParam : null
 
-    const successUrl = buildSuccessRedirectUrl(baseUrl, locale as string, next, subdomain)
-    return NextResponse.redirect(successUrl)
+    // ── Work out where this login/signup would otherwise land ─────────────
+    // Kept locale-free (same convention `redirect`/`safeRedirect` already
+    // use in this route) so it can be handed to the client's locale-aware
+    // router as-is once accept-terms is done, with no double-prefixing.
+    let destinationPath: string;
+    if (normalizedEmail) {
+      // dbUser is non-null here (either pre-existing or just created above),
+      // except on the rare path where email lookup itself failed — treat
+      // that as "never dismissed" rather than skip the check.
+      const claimableCount = await countClaimableOrdersByEmailData(
+        normalizedEmail,
+        dbUser?.claimPromptDismissedAt ?? null,
+      );
+
+      if (claimableCount > 0) {
+        const claimParams = new URLSearchParams({ count: String(claimableCount) });
+        if (safeRedirect) claimParams.set('redirect', safeRedirect);
+        destinationPath = `/profile/my-orders/claim?${claimParams.toString()}`;
+      } else {
+        destinationPath = safeRedirect ?? '/dashboard';
+      }
+    } else {
+      destinationPath = safeRedirect ?? '/dashboard';
+    }
+
+    // Terms gate wraps the destination above — new users
+    // (dbUser.termsAcceptedVersion defaults to 0 at creation) go to
+    // accept-terms FIRST, carrying the real destination through as
+    // `?redirect=`, instead of racing ahead of it like before. Previously
+    // `safeRedirect`/the claimable-orders redirect were checked (and
+    // returned) before this, so a brand-new signup via a store-invitation
+    // link (`redirect=/invite/[token]`) could land on `/invite/[token]` —
+    // a (public) route the (private) layout's own re-check never covers —
+    // and accept the invitation (joining someone else's store as an
+    // employee) before ever seeing the Terms
+    // (docs/account-store-branch-lifecycle.md §7, hallazgo 10). The
+    // `!dbUser` fallback only matters if normalizedEmail was null (no email
+    // on the Supabase user at all).
+    const needsTerms = !dbUser || dbUser.termsAcceptedVersion === 0;
+    if (needsTerms) {
+      const acceptTermsUrl = new URL(`/${locale}/accept-terms`, url.origin);
+      acceptTermsUrl.searchParams.set('redirect', destinationPath);
+      return NextResponse.redirect(acceptTermsUrl);
+    }
+
+    return NextResponse.redirect(new URL(`/${locale}${destinationPath}`, url.origin));
 
   } catch (unexpectedError) {
-    console.error('❌ Unexpected error in auth callback:', unexpectedError)
-    const errorUrl = buildErrorRedirectUrl(baseUrl, locale as string, 'unexpected_error')
-    return NextResponse.redirect(errorUrl)
+    console.error('Unexpected error in OAuth callback:', unexpectedError);
+    const loginUrl = new URL(`/${locale}/login`, url.origin);
+    loginUrl.searchParams.set('error', 'unexpected_error');
+    loginUrl.searchParams.set('message', 'An unexpected error occurred during authentication');
+    return NextResponse.redirect(loginUrl);
   }
 }

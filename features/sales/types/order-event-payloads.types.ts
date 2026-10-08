@@ -1,0 +1,127 @@
+/**
+ * Order Event Payload Types
+ *
+ * Type-safe payload definitions for OrderEvent audit trail.
+ * Each event type has specific from/to/metadata structures.
+ *
+ * The OrderEvent model stores JSON in from/to/metadata fields.
+ * These types provide compile-time safety when creating events.
+ */
+
+import type {
+  FulfillmentStatus,
+  OrderLifecycleStatus,
+  OrderPaymentStatus,
+} from '@prisma/client';
+
+/**
+ * CREATED Event - Order Creation Metadata
+ */
+export interface OrderCreatedMetadata {
+  channel: 'POS' | 'STOREFRONT';
+  itemCount: number;
+  total: number;
+  branchId: string;
+}
+
+/**
+ * STATUS_CHANGED Event - Lifecycle Status Change
+ */
+export interface OrderStatusChangedFrom {
+  lifecycleStatus: OrderLifecycleStatus;
+}
+
+export interface OrderStatusChangedTo {
+  lifecycleStatus: OrderLifecycleStatus;
+  reason?: string;
+}
+
+/**
+ * PAYMENT_UPDATED Event - Payment Status Change
+ */
+export interface OrderPaymentUpdatedFrom {
+  paymentStatus: OrderPaymentStatus;
+  paidTotal: number;
+}
+
+export interface OrderPaymentUpdatedTo {
+  paymentStatus: OrderPaymentStatus;
+  paidTotal: number;
+}
+
+/**
+ * Union Type for Type-Safe Event Creation
+ *
+ * Use this type to ensure event payloads match the expected structure.
+ * Discriminated by eventType field.
+ */
+export type OrderEventPayload =
+  | {
+      eventType: 'CREATED';
+      metadata: OrderCreatedMetadata;
+    }
+  | {
+      eventType: 'STATUS_CHANGED';
+      from: OrderStatusChangedFrom;
+      to: OrderStatusChangedTo;
+    }
+  | {
+      eventType: 'PAYMENT_UPDATED';
+      from: OrderPaymentUpdatedFrom;
+      to: OrderPaymentUpdatedTo;
+    };
+
+export interface OrderCancelledMetadata {
+  reasonCode?: string;
+  reasonText?: string;
+  stockReturnMode: 'NONE' | 'RESTOCK_ALL' | 'RESTOCK_ITEMS';
+}
+
+export interface OrderRefundedMetadata {
+  amount: number;
+  totalRefunded?: number;
+  paymentStatus: string;
+  orderPaymentId?: string;
+  stockReturnMode?: 'NONE' | 'RESTOCK_ALL' | 'RESTOCK_ITEMS';
+}
+
+export interface FulfillmentUpdatedState {
+  fulfillmentStatus: FulfillmentStatus;
+  subStatus: string | null;
+}
+
+export interface OrderCancelledFrom {
+  lifecycleStatus: OrderLifecycleStatus;
+  paymentStatus: OrderPaymentStatus;
+}
+
+export interface OrderCancelledTo {
+  lifecycleStatus: 'CANCELLED';
+}
+
+export type ExtendedOrderEventPayload =
+  | OrderEventPayload
+  | {
+      eventType: 'CANCELLED';
+      from: OrderCancelledFrom;
+      to: OrderCancelledTo;
+      metadata: OrderCancelledMetadata;
+    }
+  | {
+      eventType: 'REFUNDED';
+      metadata: OrderRefundedMetadata;
+    }
+  | {
+      eventType: 'FULFILLMENT_UPDATED';
+      from: FulfillmentUpdatedState;
+      to: FulfillmentUpdatedState;
+    }
+  | {
+      eventType: 'PAYMENT_METHOD_CHANGED';
+      from: { method: string; paymentStatus: OrderPaymentStatus; paidTotal: number };
+      to: { method: string; paymentStatus: OrderPaymentStatus; paidTotal: number };
+    }
+  | {
+      eventType: 'NOTE_ADDED';
+      message: string;
+    };

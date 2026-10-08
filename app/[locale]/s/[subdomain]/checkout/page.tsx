@@ -1,45 +1,82 @@
-/* import { CartResume } from "@/features/cart/components"
-import { CheckoutForm, CheckoutProvider } from "@/features/checkout/components" */
-import { getUserInfo } from "@/features/global/actions"
-/* import { Title } from "@/features/layout/components" */
-import {PageContainer} from "@/features/layout/components/page-container"
-import { getStoreBySubdomainAction } from "@/features/stores/actions"
+/**
+ * Checkout Page
+ *
+ * Server component shell for the checkout flow.
+ * Fetches store data (using the same cached call as the layout) to get the
+ * storeId, then resolves checkout settings and published T&C content
+ * before rendering the client CheckoutForm.
+ *
+ * No auth required — checkout works for guests. When the buyer happens to
+ * have an active session, `isAuthenticated` is passed down so CheckoutForm
+ * creates the order already linked to their account (via
+ * createStorefrontOrderAction) instead of as an anonymous guest order that
+ * would need to be claimed later.
+ */
 
-async function CheckoutPage({ params }: { params: Promise<{ subdomain: string }> }) {
+import { StoreLegalDocType } from '@prisma/client'
+import { notFound } from 'next/navigation'
+import { getTranslations } from 'next-intl/server'
 
-    const { subdomain } = await params
-    const { payload: store, hasError: storeError, message: storeMessage } = await getStoreBySubdomainAction(subdomain)
-    const { payload: user, hasError: userError, message: userMessage } = await getUserInfo()
+import { Container } from '@/features/global/components/container'
+import { CheckoutForm } from '@/features/storefront/components/checkout-form'
+import type { CheckoutPageParams } from '@/features/storefront/types/checkout.types'
+import { getStorePublicDataAction } from '@/features/stores/actions'
+import { getCheckoutSettingsData } from '@/features/stores/data/get-checkout-settings.data'
+import { getStoreLegalContentData } from '@/features/stores/data/get-store-legal-content.data'
+import { createClient } from '@/lib/supabase/server'
 
-  /*   const breadcrumbs = [
-        { label: "cart", href: "/cart" },
-        { label: "checkout", href: "/checkout" }
-    ] */
-
-    if (userError || !user) {
-        return console.error(userMessage)
-    }
-
-    if (storeError || !store) {
-        return console.error(storeMessage)
-    }
-
-    return (
-      /*   <CheckoutProvider> */
-            <PageContainer className="![padding-top:calc(var(--section-padding-top)_+_2rem)]">
-                {/* <Title title="Checkout" breadcrumbs={breadcrumbs} homePath="/"/> */}
-                <div className="flex flex-col gap-4 lg:flex-row">
-                   {/*  <CheckoutForm 
-                        subdomain={subdomain} 
-                        userId={String(user.id)} 
-                        branches={store.branches}
-                        operationalSettings={store.operational_settings}
-                    />
-                    <CartResume operationalSettings={store.operational_settings} /> */}
-                </div>
-            </PageContainer>
-     /*    </CheckoutProvider> */
-    )
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<CheckoutPageParams>
+}) {
+  const { locale } = await params
+  const t = await getTranslations({ locale, namespace: 'storefront.checkout' })
+  return { title: t('pageTitle') }
 }
 
-export default CheckoutPage
+export default async function CheckoutPage({
+  params,
+}: {
+  params: Promise<CheckoutPageParams>
+}) {
+  const { subdomain } = await params
+
+  const result = await getStorePublicDataAction(subdomain)
+
+  if (result.hasError || !result.payload) {
+    notFound()
+  }
+
+  const { store } = result.payload
+
+  // Fail-safe auth check — never break the public checkout if this throws
+  let isAuthenticated = false
+  try {
+    const supabase = await createClient()
+    const { data } = await supabase.auth.getUser()
+    isAuthenticated = !!data.user
+  } catch {
+    isAuthenticated = false
+  }
+
+  // Fetch checkout settings (shipping rates) and published store T&C in parallel
+  const [checkoutSettings, legalContent] = await Promise.all([
+    getCheckoutSettingsData(store.id),
+    getStoreLegalContentData(store.id, StoreLegalDocType.SALES_TERMS),
+  ])
+
+  return (
+    <Container innerClassName="py-8">
+      <CheckoutForm
+        storeId={store.id}
+        subdomain={subdomain}
+        shippingFlatRate={checkoutSettings.shippingFlatRate}
+        shippingFreeAbove={checkoutSettings.shippingFreeAbove}
+        storeLegalContent={legalContent?.content ?? null}
+        storeName={store.name}
+        isAuthenticated={isAuthenticated}
+      />
+    </Container>
+  )
+}

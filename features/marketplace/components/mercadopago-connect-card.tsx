@@ -1,0 +1,169 @@
+'use client'
+
+import { Link2, Link2Off, RefreshCw } from 'lucide-react'
+import { useSearchParams } from 'next/navigation'
+import { useTranslations } from 'next-intl'
+import { useEffect, useRef, useState, useTransition } from 'react'
+import { toast } from 'sonner'
+
+import { BaseCard, BaseCardContent, BaseCardHeader } from '@/features/global/components/base-card'
+import { Button } from '@/features/global/components/button/button'
+import { disconnectMercadoPagoAction } from '@/features/marketplace/actions/disconnect-mercadopago.action'
+import { getMercadoPagoConnectionStatusAction } from '@/features/marketplace/actions/get-mercadopago-connection-status.action'
+import { initiateMercadoPagoConnectAction } from '@/features/marketplace/actions/initiate-mercadopago-connect.action'
+import type { MercadoPagoConnectCardProps } from '@/features/marketplace/types/components'
+import { Badge } from '@/features/shadcn/components/ui/badge'
+
+import type { MpConnectionStatus } from '@prisma/client'
+
+const BADGE_VARIANT_BY_STATUS: Record<MpConnectionStatus, 'default' | 'secondary' | 'destructive' | 'outline'> = {
+  CONNECTED: 'default',
+  PENDING: 'secondary',
+  NEEDS_REAUTH: 'destructive',
+  DISCONNECTED: 'outline',
+}
+
+export function MercadoPagoConnectCard({ storeId, initialStatus }: MercadoPagoConnectCardProps) {
+  const t = useTranslations('store.settings.payments.mercadopagoConnect')
+  const [status, setStatus] = useState(initialStatus)
+  const [isConnecting, startConnecting] = useTransition()
+  const [isDisconnecting, startDisconnecting] = useTransition()
+  const [isRefreshing, startRefreshing] = useTransition()
+  const searchParams = useSearchParams()
+  const didShowCallbackToast = useRef(false)
+
+  // One-shot toast for the MercadoPago OAuth callback redirect
+  // (?mp_connected=1 / ?mp_error=...) — guarded by a ref since the search
+  // params stay in the URL across re-renders until the user navigates away.
+  useEffect(() => {
+    if (didShowCallbackToast.current) return
+    if (searchParams.get('mp_connected')) {
+      didShowCallbackToast.current = true
+      toast.success(t('status.CONNECTED'))
+    } else if (searchParams.get('mp_error')) {
+      didShowCallbackToast.current = true
+      toast.error(t('connectError'))
+    }
+  }, [searchParams, t])
+
+  function handleConnect() {
+    startConnecting(async () => {
+      const result = await initiateMercadoPagoConnectAction(storeId)
+      if (result.hasError || !result.payload) {
+        toast.error(t('connectError'))
+        return
+      }
+      window.location.href = result.payload.authorizationUrl
+    })
+  }
+
+  function handleDisconnect() {
+    startDisconnecting(async () => {
+      const result = await disconnectMercadoPagoAction(storeId)
+      if (result.hasError) {
+        toast.error(t('disconnectError'))
+        return
+      }
+      setStatus({
+        status: 'DISCONNECTED',
+        mpSellerUserId: null,
+        verificationStatus: null,
+        connectedAt: null,
+        tokenExpiresAt: null,
+      })
+      toast.success(t('disconnectSuccess'))
+    })
+  }
+
+  function handleRefresh() {
+    startRefreshing(async () => {
+      const result = await getMercadoPagoConnectionStatusAction(storeId)
+      if (result.hasError || !result.payload) {
+        toast.error(t('refreshError'))
+        return
+      }
+      setStatus(result.payload)
+    })
+  }
+
+  const isBusy = isConnecting || isDisconnecting || isRefreshing
+
+  return (
+    <BaseCard variant="default" rounded="md" grainy>
+      <BaseCardHeader
+        title={t('title')}
+        description={t('description')}
+        icon={
+          <span className="rounded-full p-1.5 md:p-2 block bg-primary/30">
+            <Link2 className="size-4 md:size-5 text-primary" />
+          </span>
+        }
+        action={
+          <Badge variant={BADGE_VARIANT_BY_STATUS[status.status]}>
+            {t(`status.${status.status}`)}
+          </Badge>
+        }
+      />
+      <BaseCardContent className="flex flex-col gap-3">
+        <p className="text-sm text-muted-foreground">
+          {t(`statusDescription.${status.status}`)}
+        </p>
+
+        {status.status === 'CONNECTED' && (
+          <div className="flex flex-col gap-1 text-sm">
+            {status.mpSellerUserId && (
+              <div className="flex justify-between gap-2">
+                <span className="text-muted-foreground">{t('sellerIdLabel')}</span>
+                <span className="font-medium">{status.mpSellerUserId}</span>
+              </div>
+            )}
+            {status.verificationStatus && (
+              <div className="flex justify-between gap-2">
+                <span className="text-muted-foreground">{t('verificationLabel')}</span>
+                <span className="font-medium">{status.verificationStatus}</span>
+              </div>
+            )}
+            {status.connectedAt && (
+              <div className="flex justify-between gap-2">
+                <span className="text-muted-foreground">{t('connectedAtLabel')}</span>
+                <span className="font-medium">{status.connectedAt.toLocaleDateString()}</span>
+              </div>
+            )}
+          </div>
+        )}
+
+        <div className="flex items-center gap-2">
+          {status.status === 'CONNECTED' ? (
+            <>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleRefresh}
+                isLoading={isRefreshing}
+                disabled={isBusy}
+              >
+                <RefreshCw className="size-4" />
+                {t('refreshButton')}
+              </Button>
+              <Button
+                variant="destructive"
+                size="sm"
+                onClick={handleDisconnect}
+                isLoading={isDisconnecting}
+                disabled={isBusy}
+              >
+                <Link2Off className="size-4" />
+                {t('disconnectButton')}
+              </Button>
+            </>
+          ) : (
+            <Button size="sm" onClick={handleConnect} isLoading={isConnecting} disabled={isBusy}>
+              <Link2 className="size-4" />
+              {status.status === 'NEEDS_REAUTH' ? t('reconnectButton') : t('connectButton')}
+            </Button>
+          )}
+        </div>
+      </BaseCardContent>
+    </BaseCard>
+  )
+}

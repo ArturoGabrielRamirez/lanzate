@@ -1,28 +1,102 @@
-import { Suspense } from "react"
+/**
+ * My Orders Page — Storefront
+ *
+ * Protected route: only accessible to authenticated buyers.
+ * Unauthenticated users are redirected to /login with a redirect param
+ * so they land back here after signing in.
+ *
+ * Shows a paginated list of orders placed by the current user in this
+ * specific store (filtered by both userId AND storeId).
+ *
+ * Inherits the storefront shell layout (header, footer, theme CSS variables)
+ * from app/[locale]/s/[subdomain]/layout.tsx.
+ */
 
-/* import { Title } from "@/features/layout/components" */
-import { PageContainer } from "@/features/layout/components/page-container"
-import { MyOrdersContainer, OrdersSkeleton } from "@/features/orders/components"
+import { redirect } from 'next/navigation'
+import { notFound } from 'next/navigation'
+import { getTranslations } from 'next-intl/server'
 
-async function MyOrdersPage() {
-    return (
-        <PageContainer>
-            {/*  <Title
-                title="My orders"
-                breadcrumbs={[
-                    { label: "Account", href: "/account" },
-                    { label: "My orders", href: `/my-orders` }
-                ]}
-                homePath={`/`}
-            /> */}
+import { getUserBySupabaseId } from '@/features/auth/data'
+import { Container } from '@/features/global/components/container'
+import { Text } from '@/features/global/components/typography/text/text'
+import { Title } from '@/features/global/components/typography/title/title'
+import { BuyerOrdersContainer } from '@/features/storefront/components/buyer-orders-container'
+import { StorefrontClaimOrdersPanel } from '@/features/storefront/components/storefront-claim-orders-panel'
+import { StorefrontClaimedOrdersBanner } from '@/features/storefront/components/storefront-claimed-orders-banner'
+import { getClaimableOrdersByEmailData } from '@/features/storefront/orders/data/get-claimable-orders-by-email.data'
+import type { MyOrdersPageParams } from '@/features/storefront/types/buyer-orders.types'
+import { getStorePublicDataAction } from '@/features/stores/actions'
+import { createClient } from '@/lib/supabase/server'
 
-            <div className="mt-6">
-                <Suspense fallback={<OrdersSkeleton />}>
-                    <MyOrdersContainer />
-                </Suspense>
-            </div>
-        </PageContainer>
-    )
+export async function generateMetadata({ params }: MyOrdersPageParams) {
+  const { locale } = await params
+  const t = await getTranslations({ locale, namespace: 'storefront' })
+  return { title: t('myOrders.pageTitle') }
 }
 
-export default MyOrdersPage
+export default async function MyOrdersPage({ params, searchParams }: MyOrdersPageParams) {
+  const { subdomain } = await params
+  const { claimed: claimedParam } = (await searchParams) ?? {}
+  const t = await getTranslations('storefront.myOrders')
+
+  // ── Auth check ────────────────────────────────────────────────────────────
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  if (!user) {
+    redirect(`/login?redirect=/s/${subdomain}/my-orders`)
+  }
+
+  // ── Resolve store ─────────────────────────────────────────────────────────
+  const storeResult = await getStorePublicDataAction(subdomain)
+  if (storeResult.hasError || !storeResult.payload) {
+    notFound()
+  }
+  const { store } = storeResult.payload
+
+  // ── Resolve DB user ───────────────────────────────────────────────────────
+  let dbUser
+  try {
+    dbUser = await getUserBySupabaseId(user.id)
+  } catch {
+    redirect(`/login?redirect=/s/${subdomain}/my-orders`)
+  }
+
+  // ── Claimable guest orders (same email, still unlinked, this store) ────────
+  const claimableOrders = await getClaimableOrdersByEmailData(dbUser!.email, store.id)
+
+  const claimedRaw = parseInt(claimedParam ?? '0', 10)
+  const claimedCount = Number.isFinite(claimedRaw) && claimedRaw > 0 ? claimedRaw : 0
+
+  return (
+    <Container innerClassName="py-8">
+      <div className="space-y-6">
+        <div>
+          <Title as="h1" size="lg" className="border-none pb-0" style={{ color: 'var(--sf-text)' }}>
+            {t('pageTitle')}
+          </Title>
+          <Text
+            className="mt-1"
+            style={{ color: 'color-mix(in srgb, var(--sf-text) 65%, transparent)' }}
+          >
+            {t('subtitle', { name: store.name })}
+          </Text>
+        </div>
+
+        {claimedCount > 0 && <StorefrontClaimedOrdersBanner claimedCount={claimedCount} />}
+
+        {claimableOrders.length > 0 && (
+          <StorefrontClaimOrdersPanel orders={claimableOrders} subdomain={subdomain} />
+        )}
+
+        <BuyerOrdersContainer
+          userId={dbUser!.id}
+          storeId={store.id}
+          subdomain={subdomain}
+        />
+      </div>
+    </Container>
+  )
+}

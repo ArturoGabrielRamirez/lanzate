@@ -1,0 +1,154 @@
+/**
+ * Sales Component Types
+ *
+ * Props interfaces for POS and sales-related components.
+ */
+
+import type { CheckoutPaymentMethod } from '@/features/sales/types/checkout-form.types'
+import type { OrderListItem } from '@/features/sales/types/order-listing.types'
+import type { CheckoutMode, PosPaymentMethod } from '@/features/sales/types/order-management.types'
+import type { CartItem, PosBranch, PosVariantResult } from '@/features/sales/types/pos.types'
+
+export interface ChannelBadgeProps {
+  channel: string;
+}
+
+export interface PaymentStatusBadgeProps {
+  status: string;
+}
+
+export interface OrderLifecycleStatusSelectProps {
+  value: string;
+  onChange: (value: string) => void;
+  className?: string;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}
+
+export interface OrderPaymentStatusSelectProps {
+  value: string;
+  onChange: (value: string) => void;
+  className?: string;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}
+
+export interface OrderChannelSelectProps {
+  value: string;
+  onChange: (value: string) => void;
+  className?: string;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}
+
+export interface OrderFiltersProps {
+  className?: string;
+}
+
+export interface OrderCardRowProps {
+  order: OrderListItem;
+  subdomain: string;
+  isSelected?: boolean;
+}
+
+export interface OrderCardDefaultProps {
+  order: OrderListItem;
+  subdomain: string;
+}
+
+export interface OrdersPageProps {
+  params: Promise<{ subdomain: string; locale: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
+
+export interface OrderListContainerProps {
+  orders: OrderListItem[];
+  total: number;
+  storeId: string;
+  subdomain: string;
+}
+
+export interface PaymentRow {
+  id: string
+  method: PosPaymentMethod
+  amount: string
+}
+
+export interface PosHeaderProps {
+  isFullscreen: boolean
+  onToggleFullscreen: () => void
+}
+
+export interface PosSearchBarProps {
+  value: string
+  onChange: (value: string) => void
+  onScan?: () => void
+}
+
+export interface PosToolbarProps {
+  onAction: (actionId: string) => void
+}
+
+export interface PosCheckoutFooterProps {
+  cartItems: CartItem[]
+  taxRate: number
+  fulfillmentType: 'PICKUP' | 'DELIVERY'
+  shippingCost: number
+  shippingFlatRate: number | null
+  minimumOrderAmount?: number | null
+  onFulfillmentToggle: () => void
+  onCheckout: () => void
+  onToolbarAction: (actionId: string) => void
+}
+
+export interface PosScanFabProps {
+  onScan: (code: string) => void
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+}
+
+export interface PosCartItemsProps {
+  cartItems: CartItem[]
+  selectedIndex?: number | null
+  onSelectIndex?: (index: number) => void
+  onIncrease: (id: string) => void
+  onDecrease: (id: string) => void
+  onRemove: (id: string) => void
+  showProductCost?: boolean
+}
+
+export interface PosSearchResultsProps {
+  query: string
+  results: PosVariantResult[]
+  isPending: boolean
+  onAddToCart: (variant: PosVariantResult) => void
+  onClearSearch: () => void
+  selectedIndex?: number | null
+  onSelectIndex?: (index: number) => void
+}
+
+export interface PaymentItemProps {
+  cartTotal: number
+  activeMethods: CheckoutPaymentMethod[]
+  methodLabels: Record<string, string>
+  multiplePaymentsEnabled: boolean
+  isLoadingMethods: boolean
+}
+
+export interface BranchItemProps {
+  branches: PosBranch[]
+}
+
+export interface AddressItemProps {
+  showDeliveryError: boolean
+}
+
+export interface PosCheckoutDialogProps {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  cartItems: CartItem[]
+  onConfirm: (
+    mode: CheckoutMode,
+    payments: Array<{ method: PosPaymentMethod; amount: number }>
+  ) => void
+}

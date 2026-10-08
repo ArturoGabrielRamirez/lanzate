@@ -1,30 +1,26 @@
-export * from "@/features/auth/data/cancel-change-email-request.data"
-export * from "@/features/auth/data/create-change-email-request.data"
-export * from "@/features/auth/data/create-change-password.data"
-export * from "@/features/auth/data/create-password.data"
-export * from "@/features/auth/data/create-reset-password.data"
-export * from "@/features/auth/data/get-change-status.data"
-export * from "@/features/auth/data/find-user-anonymized.data"
-export * from "@/features/auth/data/get-current-user.data"
-export * from "@/features/auth/data/get-new-email-status.data"
-export * from "@/features/auth/data/get-old-email-status.data"
-export * from "@/features/auth/data/get-facebook-data.data"
-export * from "@/features/auth/data/get-google-data.data"
-export * from "@/features/auth/data/get-log-in-permission.data"
-export * from "@/features/auth/data/get-email-used.data"
-export * from "@/features/auth/data/get-password.data"
-export * from "@/features/auth/data/get-sign-out.data"
-export * from "@/features/auth/data/get-sign-up-permission.data"
-export * from "@/features/auth/data/get-current-user.data"
-export * from "@/features/auth/data/get-user-by-supabaseid.data"
-export * from "@/features/auth/data/get-user-by-email.data"
-export * from "@/features/auth/data/get-user.data"
-export * from "@/features/auth/data/insert-user.data"
-export * from "@/features/auth/data/update-complete-supabase-process.data"
-export * from "@/features/auth/data/update-to-complete-change.data"
-export * from "@/features/auth/data/update-user-email-confirmed.data"
-export * from "@/features/auth/data/update-user-avatar.data"
-export * from "@/features/auth/data/update-user-banner.data"
-export * from "@/features/auth/data/update-user-supabaseid-and-email.data"
-export * from "@/features/auth/data/update-user-email.data"
-export * from "@/features/auth/data/join-waitlist.data"
+/**
+ * Auth Data Layer
+ *
+ * Exports all pure database operations for authentication.
+ */
+export { createUserData } from '@/features/auth/data/createUser.data';
+export { findUserByEmailData } from '@/features/auth/data/findUserByEmail.data';
+export { findUserByIdData } from '@/features/auth/data/findUserById.data';
+export { updateUserData } from '@/features/auth/data/updateUser.data';
+export { getUserBySupabaseId } from '@/features/auth/data/getUserBySupabaseId.data';
+export { createEmailChangeRequestData } from '@/features/auth/data/createEmailChangeRequest.data';
+export { findPendingEmailChangeRequestData } from '@/features/auth/data/find-pending-email-change-request.data';
+export {
+  findAwaitingOldEmailConfirmData,
+  markOldEmailConfirmedByRequestIdData,
+} from '@/features/auth/data/confirm-old-email-change.data';
+export { findActiveEmailChangeRequestData } from '@/features/auth/data/findActiveEmailChangeRequest.data';
+export { updateEmailChangeRequestData } from '@/features/auth/data/updateEmailChangeRequest.data';
+export {
+  markOldEmailConfirmed,
+  markNewEmailConfirmed,
+} from '@/features/auth/data/updateEmailChangeRequestConfirmation.data';
+export { getDbUserByFacebookIdData } from '@/features/auth/data/get-db-user-by-facebook-id.data';
+export { insertOtpCodeData } from '@/features/auth/data/insert-otp-code.data';
+export { consumeOtpCodeData } from '@/features/auth/data/consume-otp-code.data';
+export { deleteAuthUserData } from '@/features/auth/data/delete-auth-user.data';

@@ -1,173 +1,376 @@
-"use client"
+"use client";
 
-import { useRouter } from "@bprogress/next"
-import { Boxes, Calendar, EllipsisVertical, Globe, Loader2, ShoppingCart, StoreIcon, Trash2 } from "lucide-react"
-import * as motion from "motion/react-client"
-import Link from "next/link"
-import { useTranslations } from "next-intl"
-import { useState } from "react"
-import { toast } from "sonner"
+/**
+ * Store Card Component
+ *
+ * Individual store card with animation support.
+ * Displays store name, description, and creation date.
+ * When role === 'EMPLOYEE', renders an "Empleado" badge to distinguish
+ * stores the user works at from stores they own.
+ *
+ * @example
+ * ```tsx
+ * <StoreCard store={store} index={0} animationDelay={0.1} />
+ * ```
+ */
 
-import { DropDrawer, DropDrawerContent, DropDrawerGroup, DropDrawerItem, DropDrawerTrigger } from "@/features/shadcn/components/components/ui/dropdrawer"
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/features/shadcn/components/empty"
-import { IconButton } from "@/features/shadcn/components/shadcn-io/icon-button"
-import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/features/shadcn/components/ui/card"
-import { deleteStoreAction } from "@/features/stores/actions"
-import { StoreCardLogo } from "@/features/stores/components"
-import { StoreCardComponentProps } from "@/features/stores/types"
+import { motion } from "framer-motion";
+import {
+  ExternalLink,
+  Calendar,
+  MoreVertical,
+  Store,
+  ShoppingCart,
+  Package,
+  Settings,
+  Tag,
+  MapPin,
+  Truck,
+  ClipboardList,
+  History,
+} from "lucide-react";
+import Image from "next/image";
+import { useTranslations } from "next-intl";
 
+import { Avatar } from "@/features/global/components/avatar/avatar";
+import { Badge } from "@/features/global/components/badge/badge";
+import {
+  BaseCard,
+  BaseCardFooter,
+  BaseCardHeader,
+} from "@/features/global/components/base-card";
+import { BaseSurface } from "@/features/global/components/base-surface/base-surface";
+import { Button } from "@/features/global/components/button/button";
+import { Item } from "@/features/global/components/item/item";
+import { InlineShortcut } from "@/features/global/components/keyboard-shortcuts";
+import { Text } from "@/features/global/components/typography/text/text";
+import { Title } from "@/features/global/components/typography/title/title";
+import { Typography } from "@/features/global/components/typography/typography/typography";
+import { useIsMobile } from "@/features/global/hooks/use-mobile";
+import {
+  DropDrawer,
+  DropDrawerContent,
+  DropDrawerGroup,
+  DropDrawerItem,
+  DropDrawerLabel,
+  DropDrawerSeparator,
+  DropDrawerTrigger,
+} from "@/features/shadcn/components/ui/dropdrawer";
+import { getStoreSettingsPath } from "@/features/stores/constants/routes";
+import type { StoreCardProps } from "@/features/stores/types";
+import { formatDate } from "@/features/stores/utils";
+import { Link } from "@/i18n/navigation";
 
-function StoreCard({ store, userId }: StoreCardComponentProps) {
-    const t = useTranslations("store.store-card")
-    const [isDeleting, setIsDeleting] = useState(false)
-    const router = useRouter()
+const DEFAULT_ANIMATION_DELAY = 0.1;
 
-    const handleDeleteStore = async () => {
-        try {
-            setIsDeleting(true)
-            toast.loading("Eliminando tienda...")
+export function StoreCard({
+  store,
+  index = 0,
+  animationDelay = DEFAULT_ANIMATION_DELAY,
+  role,
+}: StoreCardProps) {
+  const isMobile = useIsMobile();
+  const t = useTranslations("store.storeCard");
 
-            if (!store || !store.id) throw new Error("Tienda no encontrada")
+  const isEmployee = role === 'EMPLOYEE';
 
-            const { hasError, message } = await deleteStoreAction(store.id, userId)
+  const storeMenuContent = (
+    <DropDrawerContent>
+      <DropDrawerLabel className="flex flex-col">
+        <span className="font-semibold text-foreground">{store.name}</span>
+        <span className="text-xs text-muted-foreground">{store.description || "No description yet"}</span>
+      </DropDrawerLabel>
+      <DropDrawerSeparator />
+      <DropDrawerGroup>
+        <DropDrawerItem asChild>
+          <Link href={`/stores/${store.subdomain}/products`} className="flex items-center gap-2">
+            <Package className="h-4 w-4" />
+            {t("goToProducts")}
+          </Link>
+        </DropDrawerItem>
+        <DropDrawerItem asChild>
+          <Link href={`/stores/${store.subdomain}/categories`} className="flex items-center gap-2">
+            <Tag className="h-4 w-4" />
+            {t("goToCategories")}
+          </Link>
+        </DropDrawerItem>
+      </DropDrawerGroup>
+      <DropDrawerSeparator />
+      <DropDrawerGroup>
+        <DropDrawerItem asChild>
+          <Link href={`/stores/${store.subdomain}/orders`} className="flex items-center gap-2">
+            <ShoppingCart className="h-4 w-4" />
+            {t("goToSales")}
+          </Link>
+        </DropDrawerItem>
+      </DropDrawerGroup>
+      <DropDrawerSeparator />
+      <DropDrawerGroup>
+        <DropDrawerItem asChild>
+          <Link href={`/stores/${store.subdomain}/branches`} className="flex items-center gap-2">
+            <MapPin className="h-4 w-4" />
+            {t("goToBranches")}
+          </Link>
+        </DropDrawerItem>
+        <DropDrawerItem asChild>
+          <Link href={`/stores/${store.subdomain}/suppliers`} className="flex items-center gap-2">
+            <Truck className="h-4 w-4" />
+            {t("goToSuppliers")}
+          </Link>
+        </DropDrawerItem>
+        <DropDrawerItem asChild>
+          <Link href={`/stores/${store.subdomain}/supplier-orders`} className="flex items-center gap-2">
+            <ClipboardList className="h-4 w-4" />
+            {t("goToSupplierOrders")}
+          </Link>
+        </DropDrawerItem>
+      </DropDrawerGroup>
+      <DropDrawerSeparator />
+      <DropDrawerGroup>
+        <DropDrawerItem asChild>
+          <Link href={getStoreSettingsPath(store.subdomain)} className="flex items-center gap-2">
+            <Settings className="h-4 w-4" />
+            {t("goToSettings")}
+          </Link>
+        </DropDrawerItem>
+      </DropDrawerGroup>
+      <DropDrawerSeparator />
+      <DropDrawerGroup>
+        <DropDrawerItem asChild>
+          <Link href={`/stores/${store.subdomain}/history`} className="flex items-center gap-2">
+            <History className="h-4 w-4" />
+            {t("goToHistory")}
+          </Link>
+        </DropDrawerItem>
+      </DropDrawerGroup>
+    </DropDrawerContent>
+  );
 
-            if (hasError) throw new Error(message)
-
-            toast.dismiss()
-            toast.success("Tienda eliminada con éxito")
-
-        } catch (error) {
-            toast.error(error instanceof Error ? error.message : "Ocurrió un error desconocido")
-        } finally {
-            setIsDeleting(false)
-        }
-    }
-
-    const handleClick = () => {
-        router.push(`/stores/${store?.slug || ""}`)
-    }
-
-    return (
-        <motion.div whileHover={{ scale: 1.01 }} whileTap={{ scale: 0.99 }} className="relative group shrink-0 grow h-full">
-            <Card onClick={handleClick} className="transition-all gap-0 md:gap-3 lg:gap-4 group h-full group relative @container cursor-pointer">
-                <CardHeader className="gap-0 items-center hidden md:grid">
-                    <CardTitle className="flex items-start md:items-center gap-2 truncate">
-                        <StoreCardLogo logo={store?.logo || ""} name={store?.name || ""} />
-                        <div className="flex flex-col truncate">
-                            <Link href={`/stores/${store?.slug || ""}`} className="cursor-pointer hover:text-primary transition-colors leading-0 truncate">
-                                <h2 className="text-lg md:text-xl lg:text-2xl font-bold shrink-0 leading-6 truncate">{store?.name || ""}</h2>
-                            </Link>
-                            <CardDescription className="truncate">
-                                <p className="text-sm text-muted-foreground truncate">
-                                    {store?.description || t("no-description")}
-                                </p>
-                            </CardDescription>
-                        </div>
-                    </CardTitle>
-                    <CardAction className="shrink-0">
-                        <DropDrawer>
-                            <DropDrawerTrigger asChild>
-                                <IconButton
-                                    className="shrink-0"
-                                    icon={EllipsisVertical}
-                                />
-                            </DropDrawerTrigger>
-                            <DropDrawerContent>
-                                <DropDrawerGroup>
-                                    <DropDrawerItem icon={<StoreIcon className="size-6 lg:size-4" />}>
-                                        <Link href={`/stores/${store?.slug || ""}`}>
-                                            Administrar tienda
-                                        </Link>
-                                    </DropDrawerItem>
-                                    <DropDrawerItem icon={<Boxes className="size-6 lg:size-4" />}>
-                                        <Link href={`/stores/${store?.slug || ""}/products`}>
-                                            Productos
-                                        </Link>
-                                    </DropDrawerItem>
-                                    <DropDrawerItem icon={<ShoppingCart className="size-6 lg:size-4" />}>
-                                        <Link href={`/stores/${store?.slug || ""}/orders`}>
-                                            Pedidos
-                                        </Link>
-                                    </DropDrawerItem>
-                                    <DropDrawerItem icon={<Globe className="size-6 lg:size-4" />}>
-                                        <Link href={`https://${store?.subdomain || ""}.lanzate.app`} target="_blank">
-                                            Ir al sitio web
-                                        </Link>
-                                    </DropDrawerItem>
-                                </DropDrawerGroup>
-                                <DropDrawerItem icon={isDeleting ? <Loader2 className="size-6 lg:size-4 text-destructive animate-spin" /> : <Trash2 className="size-6 lg:size-4 text-destructive" />} className="text-destructive" onClick={handleDeleteStore} disabled={isDeleting}>
-                                    {isDeleting ? "Eliminando..." : "Eliminar Tienda"}
-                                </DropDrawerItem>
-                            </DropDrawerContent>
-                        </DropDrawer>
-                    </CardAction>
-                </CardHeader>
-                <CardContent className="grow">
-                    <Empty className="md:hidden">
-                        <EmptyHeader className="gap-0">
-                            <EmptyMedia variant="icon" className="rounded-full">
-                                <StoreCardLogo logo={store?.logo || ""} name={store?.name || ""} />
-                            </EmptyMedia>
-                            <EmptyTitle className="leading-tight">
-                                {store?.name || ""}
-                            </EmptyTitle>
-                            <EmptyDescription className="leading-tight text-xs">
-                                {store?.description || t("no-description")}
-                            </EmptyDescription>
-                        </EmptyHeader>
-                    </Empty>
-                </CardContent>
-                <CardFooter className="justify-center md:justify-between items-center flex-wrap">
-                    <p className="text-sm text-muted-foreground items-center gap-2 hidden @[230px]:flex">
-                        <Calendar className="size-4" />
-                        {store?.created_at.toLocaleDateString() || ""}
-                    </p>
-                    <div>
-                        <p className="text-xs md:text-sm text-muted-foreground">
-                            {store?._count?.products || 0} {t("products")}
-                        </p>
-                    </div>
-                </CardFooter>
-                <CardAction className="shrink-0 absolute top-0 right-0 md:hidden">
-                    <DropDrawer>
-                        <DropDrawerTrigger asChild>
-                            <IconButton
-                                className="shrink-0"
-                                icon={EllipsisVertical}
-                            />
-                        </DropDrawerTrigger>
-                        <DropDrawerContent>
-                            <DropDrawerGroup>
-                                <DropDrawerItem icon={<StoreIcon className="size-6 lg:size-4" />}>
-                                    <Link href={`/stores/${store?.slug || ""}`}>
-                                        Administrar tienda
-                                    </Link>
-                                </DropDrawerItem>
-                                <DropDrawerItem icon={<Boxes className="size-6 lg:size-4" />}>
-                                    <Link href={`/stores/${store?.slug || ""}/products`}>
-                                        Productos
-                                    </Link>
-                                </DropDrawerItem>
-                                <DropDrawerItem icon={<ShoppingCart className="size-6 lg:size-4" />}>
-                                    <Link href={`/stores/${store?.slug || ""}/orders`}>
-                                        Pedidos
-                                    </Link>
-                                </DropDrawerItem>
-                                <DropDrawerItem icon={<Globe className="size-6 lg:size-4" />}>
-                                    <Link href={`https://${store?.subdomain || ""}.lanzate.app`} target="_blank">
-                                        Ir al sitio web
-                                    </Link>
-                                </DropDrawerItem>
-                            </DropDrawerGroup>
-                            <DropDrawerItem icon={isDeleting ? <Loader2 className="size-6 lg:size-4 text-destructive animate-spin" /> : <Trash2 className="size-6 lg:size-4 text-destructive" />} className="text-destructive" onClick={handleDeleteStore} disabled={isDeleting}>
-                                {isDeleting ? "Eliminando..." : "Eliminar Tienda"}
-                            </DropDrawerItem>
-                        </DropDrawerContent>
-                    </DropDrawer>
-                </CardAction>
-            </Card>
-        </motion.div>
-    )
+  return (
+    <motion.article
+      initial={{ opacity: 0, scale: 0.95 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.3, delay: index * animationDelay }}
+      className="flex"
+    >
+      {isMobile ? (
+        <DropDrawer>
+          <BaseSurface
+            className="group h-full min-h-30 flex flex-col items-center justify-center gap-3 w-full relative overflow-hidden"
+            grainy
+            interactive
+          >
+            {store.coverImage ? (
+              <div className="pointer-events-none absolute inset-0">
+                <Image
+                  src={store.coverImage}
+                  alt=""
+                  fill
+                  className="object-cover opacity-50"
+                />
+                <div className="absolute inset-0 bg-linear-to-b from-transparent to-background" />
+              </div>
+            ) : null}
+            <Item
+              rounded="md"
+              layout="vertical"
+              variant="ghost"
+              className="bg-transparent"
+              icon={
+                <Avatar
+                  size="md"
+                  src={store.logoUrl ?? undefined}
+                  alt={store.name}
+                  shape="square"
+                  className="dark:shadow-[2px_2px_5px_rgba(0,0,0,0.5)]"
+                >
+                  <Store className="text-primary" />
+                </Avatar>
+              }
+              size="lg"
+              label={store.name}
+              description={
+                <div className="flex gap-2 flex-col relative z-10 items-center">
+                  <Typography variant="muted" className="line-clamp-1">
+                    {store.description || "No description available"}
+                  </Typography>
+                  {isEmployee && (
+                    <Badge variant="info" size="sm">
+                      Empleado
+                    </Badge>
+                  )}
+                  {!store.isEnabled && (
+                    <Badge variant="destructive" size="sm">
+                      {t("disabledBadge")}
+                    </Badge>
+                  )}
+                  <DropDrawerTrigger asChild>
+                    <Button startIcon={<MoreVertical className="h-4 w-4" />}>
+                      {t("options")}
+                    </Button>
+                  </DropDrawerTrigger>
+                </div>
+              }
+            />
+            <Link
+              href={`/stores/${store.subdomain}`}
+              className="absolute inset-0 z-1"
+              aria-label={store.name}
+            />
+          </BaseSurface>
+          {storeMenuContent}
+        </DropDrawer>
+      ) : (
+        <BaseSurface asChild grainy interactive>
+          <BaseCard
+            size="sm"
+            hover="default"
+            rounded="md"
+            className="group grow justify-between dark:shadow-2xl"
+            padding="none"
+          >
+            <BaseCardHeader
+              title={
+                <div className="flex flex-wrap items-center gap-2 min-w-0">
+                  <Title size="sm" className="min-w-0 truncate">{store.name}</Title>
+                  {isEmployee && (
+                    <Badge variant="info" size="sm">
+                      Empleado
+                    </Badge>
+                  )}
+                  {!store.isEnabled && (
+                    <Badge variant="destructive" size="sm">
+                      {t("disabledBadge")}
+                    </Badge>
+                  )}
+                  {!isEmployee && index < 5 && (
+                    <InlineShortcut
+                      keys={[String(index + 1)]}
+                      className="pointer-events-none"
+                    />
+                  )}
+                </div>
+              }
+              description={store.description}
+              actionClassName="absolute right-3 top-1 z-20"
+              action={
+                <div className="hidden md:block relative">
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -left-14 inset-y-0 right-0 opacity-0 transition-opacity duration-200 ease-out group-hover:opacity-100 group-focus-within:opacity-100"
+                  >
+                    <div className="absolute inset-0 bg-accent mask-l-from-65%" />
+                    <div
+                      className="absolute inset-0 opacity-[0.65] mix-blend-overlay mask-l-from-65% dark:opacity-[0.12] dark:mix-blend-normal"
+                      style={{
+                        backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E")`,
+                        backgroundRepeat: "repeat",
+                        backgroundSize: "200px 200px",
+                      }}
+                    />
+                  </div>
+                  <div className="relative flex gap-1">
+                  <span className="inline-flex opacity-0 -translate-y-1 scale-90 pointer-events-none transition-all duration-200 ease-out delay-[180ms] group-hover:opacity-100 group-hover:translate-y-0 group-hover:scale-100 group-hover:pointer-events-auto group-hover:delay-[0ms] group-focus-within:opacity-100 group-focus-within:translate-y-0 group-focus-within:scale-100 group-focus-within:pointer-events-auto group-focus-within:delay-[0ms]">
+                    <Button
+                      size="icon-xs"
+                      variant="outline"
+                      asChild
+                      tooltip={t("goToStorefront")}
+                    >
+                      <Link
+                        href={`/s/${store.subdomain}`}
+                        aria-label={t("goToStorefront")}
+                      >
+                        <ExternalLink className="h-4 w-4" />
+                      </Link>
+                    </Button>
+                  </span>
+                  <span className="inline-flex opacity-0 -translate-y-1 scale-90 pointer-events-none transition-all duration-200 ease-out delay-[120ms] group-hover:opacity-100 group-hover:translate-y-0 group-hover:scale-100 group-hover:pointer-events-auto group-hover:delay-[60ms] group-focus-within:opacity-100 group-focus-within:translate-y-0 group-focus-within:scale-100 group-focus-within:pointer-events-auto group-focus-within:delay-[0ms]">
+                    <Button
+                      size="icon-xs"
+                      variant="outline"
+                      asChild
+                      tooltip={t("goToSales")}
+                    >
+                      <Link
+                        href={`/stores/${store.subdomain}/orders`}
+                        aria-label={t("goToSales")}
+                      >
+                        <ShoppingCart className="h-4 w-4" />
+                      </Link>
+                    </Button>
+                  </span>
+                  <span className="inline-flex opacity-0 -translate-y-1 scale-90 pointer-events-none transition-all duration-200 ease-out delay-[60ms] group-hover:opacity-100 group-hover:translate-y-0 group-hover:scale-100 group-hover:pointer-events-auto group-hover:delay-[120ms] group-focus-within:opacity-100 group-focus-within:translate-y-0 group-focus-within:scale-100 group-focus-within:pointer-events-auto group-focus-within:delay-[0ms]">
+                    <Button
+                      size="icon-xs"
+                      variant="outline"
+                      asChild
+                      tooltip={t("goToProducts")}
+                    >
+                      <Link
+                        href={`/stores/${store.subdomain}/products`}
+                        aria-label={t("goToProducts")}
+                      >
+                        <Package className="h-4 w-4" />
+                      </Link>
+                    </Button>
+                  </span>
+                  <span className="inline-flex opacity-0 -translate-y-1 scale-90 pointer-events-none transition-all duration-200 ease-out delay-[0ms] group-hover:opacity-100 group-hover:translate-y-0 group-hover:scale-100 group-hover:pointer-events-auto group-hover:delay-[180ms] group-focus-within:opacity-100 group-focus-within:translate-y-0 group-focus-within:scale-100 group-focus-within:pointer-events-auto group-focus-within:delay-[0ms]">
+                    <Button
+                      size="icon-xs"
+                      variant="outline"
+                      asChild
+                      tooltip={t("goToSettings")}
+                    >
+                      <Link
+                        href={getStoreSettingsPath(store.subdomain)}
+                        aria-label={t("goToSettings")}
+                      >
+                        <Settings className="h-4 w-4" />
+                      </Link>
+                    </Button>
+                  </span>
+                  </div>
+                </div>
+              }
+              icon={
+                <Avatar
+                  className="max-md:size-16! dark:shadow-[2px_2px_10px_rgba(0,0,0,0.6)] shadow-2xl"
+                  size="lg"
+                  src={store.logoUrl ?? undefined}
+                  alt={store.name}
+                  shape="square"
+                >
+                  <Store className="size-8 text-primary" />
+                </Avatar>
+              }
+            />
+            {store.coverImage ? (
+              <div className="pointer-events-none absolute inset-x-0 top-0 h-full mask-b-from-60% mask-r-from-60% mask-l-from-60% mask-t-from-60% overflow-hidden">
+                <Image
+                  src={store.coverImage}
+                  alt=""
+                  fill
+                  className="object-cover opacity-50"
+                />
+                <div className="absolute inset-0 bg-linear-to-b from-transparent to-background/90" />
+              </div>
+            ) : null}
+            <Link
+              href={`/stores/${store.subdomain}`}
+              className="absolute inset-0 z-[1]"
+              aria-label={store.name}
+              onMouseDown={(e) => e.preventDefault()}
+            />
+            <BaseCardFooter>
+              <div className="flex items-center gap-1 text-muted-foreground">
+                <Calendar className="size-3 text-primary" />
+                <Text size="xs">{formatDate(store.createdAt)}</Text>
+              </div>
+            </BaseCardFooter>
+          </BaseCard>
+        </BaseSurface>
+      )}
+    </motion.article>
+  );
 }
-
-export { StoreCard }

@@ -1,105 +1,105 @@
-"use client"
-import { InfoIcon } from "lucide-react";
-import { useFormContext, Controller } from "react-hook-form";
+"use client";
 
-import { SelectFieldProps } from "@/features/global/types";
-import { Field, FieldDescription, FieldError, FieldLabel } from "@/features/shadcn/components/field";
-import { InputGroup, InputGroupAddon, InputGroupButton } from "@/features/shadcn/components/input-group";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/features/shadcn/components/ui/select"
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/features/shadcn/components/ui/tooltip"
+import { useTranslations } from "next-intl";
+import { useFormContext, Controller, useForm } from "react-hook-form";
 
+import type { SelectFieldProps } from "@/features/global/types/form";
+import { translateMessageKey } from "@/features/global/utils/translate-message-key";
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from "@/features/shadcn/components/ui/field";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/features/shadcn/components/ui/select";
+import { cn } from "@/features/shadcn/utils/cn";
+
+/**
+ * Global reusable SelectField component
+ * 
+ * Integrates shadcn/ui Select with React Hook Form.
+ */
 export function SelectField({
-    name,
-    label,
-    options,
-    placeholder,
-    description,
-    tooltip,
-    isRequired = false,
-    disabled = false,
-    startIcon,
-    onChange
+  name,
+  label,
+  placeholder,
+  options,
+  description,
+  isRequired = false,
+  disabled = false,
+  hideLabel = false,
+  className,
+  onChange,
 }: SelectFieldProps) {
-    const { control } = useFormContext();
+  const t = useTranslations();
+  const context = useFormContext();
+  const control = context?.control || undefined;
+  const backupControl = useForm().control;
 
-    return (
-        <Controller
-            name={name}
-            control={control}
-            render={({ field, fieldState }) => {
-                console.log("🚀 ~ SelectField ~ field:", field)
-                return <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor={field.name}>
-                        {label}{isRequired && <span className="text-red-500">*</span>}
-                    </FieldLabel>
-                    <InputGroup className="bg-background focus:!ring-primary focus-within:!ring-primary focus-visible:!ring-primary">
-                        {startIcon && (
-                            <InputGroupAddon>
-                                {startIcon}
-                            </InputGroupAddon>
-                        )}
-                        <Select
-                            value={field.value || ''}
-                            onValueChange={(value) => {
-                                field.onChange(value);
-                                if (onChange) {
-                                    onChange(value);
-                                }
-                            }}
-                            disabled={disabled}
-                            data-slot="input-group-control"
-                        >
-                            <SelectTrigger
-                                id={field.name}
-                                aria-invalid={fieldState.invalid}
-                                className="w-full h-10 px-3 !bg-transparent !outline-none !border-none !ring-0"
-                                ref={field.ref}
-                                onBlur={field.onBlur}
-                                disabled={disabled}
-                            >
-                                <SelectValue placeholder={placeholder || `Seleccione ${label.toLowerCase()}`} >
-                                    {field.value || placeholder || `Seleccione ${label.toLowerCase()}`}
-                                </SelectValue>
-                            </SelectTrigger>
-                            <SelectContent className="bg-zinc-800 border-zinc-700">
-                                {options.map((option) => (
-                                    <SelectItem
-                                        key={option.value}
-                                        value={option.value}
-                                        className="cursor-pointer hover:bg-[#e56c43]/10 focus:bg-[#e56c43]/20 text-white"
-                                    >
-                                        {option.label}
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                        {tooltip && (
-                            <InputGroupAddon align="inline-end">
-                                <Tooltip>
-                                    <TooltipTrigger asChild>
-                                        <InputGroupButton
-                                            variant="ghost"
-                                            aria-label="Info"
-                                            size="icon-xs"
-                                        >
-                                            <InfoIcon />
-                                        </InputGroupButton>
-                                    </TooltipTrigger>
-                                    <TooltipContent>
-                                        <p>{tooltip}</p>
-                                    </TooltipContent>
-                                </Tooltip>
-                            </InputGroupAddon>
-                        )}
-                    </InputGroup>
-                    {description && (
-                        <FieldDescription>
-                            {description}
-                        </FieldDescription>
-                    )}
-                    {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-                </Field>;
-            }}
-        />
-    )
+  return (
+    <Controller
+      name={name}
+      control={control || backupControl}
+      render={({ field, fieldState }) => {
+        return (
+          <Field data-invalid={fieldState.invalid} className={className}>
+            {!hideLabel && (
+              <FieldLabel htmlFor={field.name}>
+                {label}
+                {isRequired && <span className="text-red-500 ml-1">*</span>}
+              </FieldLabel>
+            )}
+            <Select
+              onValueChange={(val) => {
+                field.onChange(val);
+                if (onChange) onChange(val);
+              }}
+              value={field.value}
+              disabled={disabled}
+            >
+              <SelectTrigger
+                id={field.name}
+                className={cn(
+                  "bg-background",
+                  fieldState.invalid && "border-destructive"
+                )}
+              >
+                <SelectValue placeholder={placeholder ?? t('global.form.selectPlaceholder')} />
+              </SelectTrigger>
+              <SelectContent>
+                {options.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {description && <FieldDescription>{description}</FieldDescription>}
+            {fieldState.invalid && (
+              <FieldError
+                errors={[
+                  fieldState.error
+                    ? {
+                        ...fieldState.error,
+                        message: translateMessageKey(
+                          fieldState.error.message,
+                          t,
+                          fieldState.error.message || t('global.errors.validationFailed')
+                        ),
+                      }
+                    : undefined,
+                ]}
+              />
+            )}
+          </Field>
+        );
+      }}
+    />
+  );
 }

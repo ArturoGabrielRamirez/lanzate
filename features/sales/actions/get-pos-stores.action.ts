@@ -1,0 +1,35 @@
+'use server'
+
+import { getUserBySupabaseId } from '@/features/auth/data'
+import { getAuthUser } from '@/features/auth/utils'
+import { actionWrapper } from '@/features/global/utils/action-wrapper'
+import { formatSuccess } from '@/features/global/utils/format-response'
+import { SALE_ERROR_MESSAGES, SALE_SUCCESS_MESSAGES } from '@/features/sales/constants'
+import type { PosStore } from '@/features/sales/types/pos.types'
+import { getUserPosStoresService } from '@/features/stores/services'
+
+/**
+ * Get POS Stores Action
+ *
+ * Fetches the authenticated user's stores for display in the POS store selector.
+ * Called client-side after the POS shell renders, keeping the layout fast.
+ *
+ * @returns ServerResponse with array of PosStore items
+ */
+export async function getPosStoresAction() {
+  return actionWrapper<PosStore[]>(async () => {
+    const authUser = await getAuthUser()
+
+    if (!authUser) {
+      throw new Error(SALE_ERROR_MESSAGES.NOT_AUTHENTICATED)
+    }
+
+    const dbUser = await getUserBySupabaseId(authUser.id)
+
+    // Payment methods are branch-level (BranchPaymentMethod), fetched separately
+    // in the checkout dialog via getBranchPaymentMethodsAction when a branch is selected.
+    const posStores = await getUserPosStoresService(dbUser.id)
+
+    return formatSuccess(SALE_SUCCESS_MESSAGES.STORES_LOADED, posStores)
+  })
+}

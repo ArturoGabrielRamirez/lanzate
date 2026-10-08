@@ -1,0 +1,61 @@
+import {
+  ArrowLeft01Icon,
+  CreditCardIcon,
+  Settings01Icon,
+  UserEdit01Icon,
+} from "@hugeicons/core-free-icons";
+
+import type { BottomNavConfig } from "@/features/global/types/bottom-nav.types";
+import type { ProfileBottomNavLabels } from "@/features/profile/types/components";
+
+export type { ProfileBottomNavLabels };
+
+interface BuildProfileNavConfigOptions {
+  goBack?: () => void;
+  labels: ProfileBottomNavLabels;
+}
+
+export function buildProfileNavConfig(
+  profileBase: string,
+  segment: string,
+  options: BuildProfileNavConfigOptions
+): BottomNavConfig {
+  const { goBack, labels } = options;
+
+  return {
+    primaryItems: [
+      ...(goBack
+        ? [
+            {
+              id: "profile-back",
+              icon: ArrowLeft01Icon,
+              label: labels.back,
+              hideLabel: true,
+              onClick: goBack,
+            },
+          ]
+        : []),
+      {
+        id: "profile-home",
+        icon: UserEdit01Icon,
+        label: labels.myProfile,
+        href: profileBase,
+        active: segment === "",
+      },
+      {
+        id: "profile-billing",
+        icon: CreditCardIcon,
+        label: labels.billing,
+        href: `${profileBase}/billing`,
+        active: segment === "billing",
+      },
+      {
+        id: "profile-settings",
+        icon: Settings01Icon,
+        label: labels.settings,
+        href: `${profileBase}/settings`,
+        active: segment === "settings",
+      },
+    ],
+  };
+}

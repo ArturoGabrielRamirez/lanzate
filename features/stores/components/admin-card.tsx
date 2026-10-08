@@ -1,0 +1,48 @@
+/**
+ * Admin Card Component
+ *
+ * Card for the admin panel section showing a feature with icon, title, and subtitle.
+ */
+
+import { ChevronRight } from 'lucide-react';
+
+import { Item } from '@/features/global/components/item/item';
+import type { AdminCardProps } from '@/features/stores/types';
+import { Link } from '@/i18n/navigation';
+
+export function AdminCard({
+  icon: Icon,
+  iconVariant = 'default',
+  title,
+  subtitle,
+  href,
+  disabled = false,
+  className,
+}: AdminCardProps) {
+  const isNavigable = !!href && !disabled;
+
+  const content = (
+    <Item
+      grainy
+      layout="horizontal"
+      variant="default"
+      hover={isNavigable ? 'default' : 'none'}
+      interactive={isNavigable}
+      rounded="md"
+      padding="md"
+      icon={<Icon className="size-5" />}
+      iconVariant={iconVariant}
+      iconBgOpacity={15}
+      label={title}
+      description={subtitle}
+      suffix={isNavigable ? <ChevronRight className="size-4 shrink-0 text-muted-foreground" /> : undefined}
+      className={disabled ? 'opacity-50 cursor-not-allowed' : undefined}
+    />
+  );
+
+  if (isNavigable) {
+    return <Link href={href} className={className}>{content}</Link>;
+  }
+
+  return <div className={className}>{content}</div>;
+}

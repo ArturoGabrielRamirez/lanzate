@@ -1,0 +1,38 @@
+import { StoreLegalDocType } from '@prisma/client';
+import { getTranslations } from 'next-intl/server';
+
+
+import { requireAuth } from '@/features/auth/utils';
+import { StoreLegalEditForm } from '@/features/stores/components/settings/legal/store-legal-edit-form';
+import { getStoreLegalContentData } from '@/features/stores/data/get-store-legal-content.data';
+import { requireStoreAccess } from '@/features/stores/services/require-store-access.service';
+import type { StorefrontPageProps } from '@/features/stores/types';
+
+import type { Metadata } from 'next';
+
+export async function generateMetadata(): Promise<Metadata> {
+    const t = await getTranslations('store.settings.legal');
+    return { title: t('title'), description: t('description') };
+}
+
+export default async function StoreLegalPage({ params }: StorefrontPageProps) {
+    const { subdomain } = await params;
+
+    const { dbUser } = await requireAuth();
+    const accessContext = await requireStoreAccess(subdomain, dbUser.id, 'can_manage_store');
+
+    const legalContent = await getStoreLegalContentData(accessContext.store.id, StoreLegalDocType.SALES_TERMS);
+    const initialContent = legalContent?.content ?? null;
+
+    const t = await getTranslations('store.settings.legal');
+
+    return (
+        <div className="flex flex-col gap-6 flex-1 min-h-0">
+            <div className="shrink-0">
+                <h1 className="text-xl font-semibold">{t('title')}</h1>
+                <p className="text-sm text-muted-foreground mt-1">{t('description')}</p>
+            </div>
+            <StoreLegalEditForm storeId={accessContext.store.id} initialContent={initialContent} />
+        </div>
+    );
+}
