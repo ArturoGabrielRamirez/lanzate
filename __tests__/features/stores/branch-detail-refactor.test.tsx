@@ -114,7 +114,7 @@ describe('getBranchActivityLogsData', () => {
       pageSize: 5,
     });
 
-    const findCall = activityFindMany.mock.calls[0]?.[0] as unknown as {
+    const findCall = (activityFindMany.mock.calls as unknown as unknown[][])[0]?.[0] as unknown as {
       where: { OR: Array<Record<string, unknown>> };
     };
 

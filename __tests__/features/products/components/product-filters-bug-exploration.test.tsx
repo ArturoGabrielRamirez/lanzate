@@ -95,7 +95,7 @@ describe('ProductFilters Bug Condition Exploration', () => {
       isPending: false,
     };
 
-    const { container } = render(<ProductFilters {...bugConditionProps} />);
+    const { container } = render(<ProductFiltersCompat {...bugConditionProps} />);
 
     // The bug: ProductFilters compares sort !== 'createdAt-desc'
     // But ProductListContainer provides 'createdAt' as default
@@ -124,7 +124,7 @@ describe('ProductFilters Bug Condition Exploration', () => {
       isPending: false,
     };
 
-    const { container } = render(<ProductFilters {...defaultState} />);
+    const { container } = render(<ProductFiltersCompat {...defaultState} />);
 
     // This is the exact counterexample from the task description:
     // "Filter badge shows '1 filtro activo' when all parameters are default"
