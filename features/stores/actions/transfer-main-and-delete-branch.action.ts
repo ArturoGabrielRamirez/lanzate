@@ -12,6 +12,7 @@ import {
     STORE_ERROR_MESSAGES,
     STORES_REVALIDATE_DASHBOARD_PATH,
 } from '@/features/stores/constants';
+import { stockResolutionSchema } from '@/features/stores/schemas/branch-stock-resolution.schema';
 import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service';
 import { transferMainAndDeleteBranchService } from '@/features/stores/services/transfer-main-and-delete-branch.service';
 import type { BranchStockResolutionInput } from '@/features/stores/types/branch';
@@ -23,11 +24,24 @@ export async function transferMainAndDeleteBranchAction(
     stockResolution?: BranchStockResolutionInput
 ) {
     return actionWrapper<void>(async () => {
+        const validatedStockResolution = stockResolution
+            ? ((await stockResolutionSchema.validate(stockResolution, {
+                  abortEarly: true,
+                  stripUnknown: true,
+              })) as BranchStockResolutionInput)
+            : undefined;
+
         const { dbUser } = await requireAuth(STORE_ERROR_MESSAGES.NOT_AUTHENTICATED);
 
         await requireStoreAccessForAction(storeId, dbUser.id, 'can_manage_branches');
 
-        await transferMainAndDeleteBranchService(branchId, newMainBranchId, storeId, dbUser.id, stockResolution);
+        await transferMainAndDeleteBranchService(
+            branchId,
+            newMainBranchId,
+            storeId,
+            dbUser.id,
+            validatedStockResolution
+        );
 
         fireLog({
             userId: dbUser.id,

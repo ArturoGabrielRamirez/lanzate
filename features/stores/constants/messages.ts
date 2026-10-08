@@ -74,6 +74,7 @@ export const BRANCH_ERROR_MESSAGES = {
   CANNOT_DELETE_MAIN: 'errors.branch.cannotDeleteMain',
   SETUP_NOT_FOUND: 'errors.branch.setupNotFound',
   STOCK_RESOLUTION_REQUIRED: 'errors.branch.stockResolutionRequired',
+  INVALID_STOCK_RESOLUTION_TYPE: 'errors.branch.invalidStockResolutionType',
   INVALID_DESTINATION_BRANCH: 'errors.branch.invalidDestinationBranch',
   HAS_OPEN_ORDERS: 'errors.branch.hasOpenOrders',
   NEW_MAIN_SAME_AS_CURRENT: 'errors.branch.newMainSameAsCurrent',

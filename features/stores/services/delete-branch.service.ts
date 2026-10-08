@@ -95,6 +95,12 @@ export async function deleteBranchService(
         } else if (hasStock && stockResolution?.type === 'discard') {
             await discardBranchInventoryData(branchId, tx);
             await discardBranchProductBatchesData(branchId, tx);
+        } else if (hasStock) {
+            // stockResolution is validated by the Action, but this guard stays as a
+            // last line of defense — without it, a type outside 'transfer'/'discard'
+            // would silently skip both branches above and still fall through to the
+            // archive below, leaving real stock orphaned on a deleted branch.
+            throw new Error(BRANCH_ERROR_MESSAGES.INVALID_STOCK_RESOLUTION_TYPE);
         }
 
         await deleteBranchData(branchId, tx);

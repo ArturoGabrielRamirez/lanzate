@@ -698,6 +698,15 @@
         "max": "La direccion no debe exceder 200 caracteres"
       }
     },
+    "branchStockResolution": {
+      "type": {
+        "required": "Elegí si transferir o descartar el stock",
+        "invalid": "La resolución de stock elegida no es válida"
+      },
+      "destinationBranchId": {
+        "required": "Elegí una sucursal destino para transferir el stock"
+      }
+    },
     "branchPaymentMethod": {
       "alias": {
         "max": "El alias no puede superar los 60 caracteres"
@@ -766,6 +775,7 @@
       "cannotDeleteLast": "No podés eliminar la única sucursal de la tienda",
       "cannotDeleteMain": "No podés eliminar la sucursal principal. Asigná otra como principal primero.",
       "stockResolutionRequired": "Esta sucursal tiene stock cargado. Elegí si transferirlo o descartarlo antes de continuar.",
+      "invalidStockResolutionType": "La resolución de stock elegida no es válida.",
       "invalidDestinationBranch": "La sucursal destino no es válida.",
       "hasOpenOrders": "Esta sucursal tiene pedidos en curso. Esperá a que se completen o cancelen antes de archivarla.",
       "newMainSameAsCurrent": "La nueva sucursal principal debe ser distinta de la sucursal que se está archivando.",

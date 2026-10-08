@@ -694,6 +694,15 @@
         "max": "Address must not exceed 200 characters"
       }
     },
+    "branchStockResolution": {
+      "type": {
+        "required": "Choose whether to transfer or discard the stock",
+        "invalid": "The chosen stock resolution is not valid"
+      },
+      "destinationBranchId": {
+        "required": "Choose a destination branch to transfer the stock"
+      }
+    },
     "branchPaymentMethod": {
       "alias": {
         "max": "Alias cannot exceed 60 characters"
@@ -762,6 +771,7 @@
       "cannotDeleteLast": "You cannot delete the only branch of this store",
       "cannotDeleteMain": "You cannot delete the main branch. Assign another branch as main first.",
       "stockResolutionRequired": "This branch has stock loaded. Choose whether to transfer or discard it before continuing.",
+      "invalidStockResolutionType": "The chosen stock resolution is not valid.",
       "invalidDestinationBranch": "The destination branch is not valid.",
       "hasOpenOrders": "This branch has orders in progress. Wait for them to complete or cancel before archiving it.",
       "newMainSameAsCurrent": "The new main branch must be different from the branch being archived.",
