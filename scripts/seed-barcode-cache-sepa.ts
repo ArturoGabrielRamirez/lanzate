@@ -167,26 +167,32 @@ async function main() {
   const seenBarcodes = new Set<string>();
   const stats = { processed: 0, inserted: 0, skipped: 0 };
 
+  let chainErrors = 0;
   for (const innerEntry of innerEntries) {
     const chainName = innerEntry.entryName.split('/').pop() ?? innerEntry.entryName;
     console.log(`\nProcessing: ${chainName}`);
 
-    const innerBuffer = innerEntry.getData();
-    const innerZip = new AdmZip(innerBuffer);
-    const csvEntry = innerZip.getEntry('productos.csv');
-    if (!csvEntry) {
-      console.log(`  ⚠ No productos.csv found, skipping`);
-      continue;
+    try {
+      const innerBuffer = innerEntry.getData();
+      const innerZip = new AdmZip(innerBuffer);
+      const csvEntry = innerZip.getEntry('productos.csv');
+      if (!csvEntry) {
+        console.log(`  ⚠ No productos.csv found, skipping`);
+        continue;
+      }
+      const csvBuffer = csvEntry.getData();
+      await processCsv(csvBuffer, chainName, seenBarcodes, stats);
+    } catch (err) {
+      console.log(`  ⚠ Skipped (parse error): ${(err as Error).message}`);
+      chainErrors++;
     }
-
-    const csvBuffer = csvEntry.getData();
-    await processCsv(csvBuffer, chainName, seenBarcodes, stats);
   }
 
   if (shouldDelete) await unlink(zipPath).catch(() => {});
 
   console.log('\n── Seed complete ──────────────────────────────');
-  console.log(`Chains processed     : ${innerEntries.length}`);
+  console.log(`Chains processed     : ${innerEntries.length - chainErrors} / ${innerEntries.length} (${chainErrors} skipped)`);
+
   console.log(`Total rows parsed    : ${stats.processed}`);
   console.log(`Unique barcodes new  : ${stats.inserted}`);
   console.log(`Skipped (dup/parse)  : ${stats.skipped}`);
