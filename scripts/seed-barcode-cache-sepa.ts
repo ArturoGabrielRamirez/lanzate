@@ -14,9 +14,12 @@ import { unlink } from 'fs/promises';
 import { join } from 'path';
 import { tmpdir } from 'os';
 import AdmZip from 'adm-zip';
+import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '@prisma/client';
+import { Pool } from 'pg';
 
-const prisma = new PrismaClient();
+const pool = new Pool({ connectionString: process.env.PRISMA_DATABASE_URL });
+const prisma = new PrismaClient({ adapter: new PrismaPg(pool) });
 
 // SEPA publishes one ZIP per day of week
 const SEPA_BASE = 'https://datos.produccion.gob.ar/dataset/6f47ec76-d1ce-4e34-a7e1-621fe9b1d0b5/resource';
@@ -189,10 +192,12 @@ async function main() {
   console.log(`Skipped (dup/parse)  : ${stats.skipped}`);
 
   await prisma.$disconnect();
+  await pool.end();
 }
 
-main().catch(err => {
+main().catch(async err => {
   console.error(err);
-  prisma.$disconnect();
+  await prisma.$disconnect().catch(() => {});
+  await pool.end().catch(() => {});
   process.exit(1);
 });
