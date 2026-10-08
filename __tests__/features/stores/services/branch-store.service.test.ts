@@ -37,6 +37,15 @@ beforeAll(async () => {
             name: 'Service Test Store',
             description: 'Testing services',
             subdomain: TEST_STORE_SUBDOMAIN,
+            email: null,
+            phone: null,
+            address: null,
+            supportsDelivery: true,
+            supportsPickup: true,
+            deliveryFlatRate: null,
+            deliveryFreeAbove: null,
+            taxRate: null,
+            storefrontEnabled: true,
         },
         TEST_USER_ID
     );
@@ -81,11 +90,13 @@ describe('createBranchService', () => {
         if (!store) throw new Error('Store not found');
 
         // 2. Create secondary branch
+        const branchDefaults = { email: null, phone: null, address: null, supportsDelivery: true as const, supportsPickup: true as const, deliveryFlatRate: null, deliveryFreeAbove: null };
         const branch = await createBranchService({
             name: 'Secondary Branch',
             storeId: store.id,
             isMain: false,
-        }, TEST_USER_ID);
+            ...branchDefaults,
+        }, TEST_USER_ID, TEST_USER_ID);
 
         expect(branch).toBeDefined();
         expect(branch.isMain).toBe(false);
@@ -106,11 +117,13 @@ describe('createBranchService', () => {
 
         // Attempt to create another main branch
         try {
+            const branchDefaults2 = { email: null, phone: null, address: null, supportsDelivery: true as const, supportsPickup: true as const, deliveryFlatRate: null, deliveryFreeAbove: null };
             await createBranchService({
                 name: 'Another Main',
                 storeId: store.id,
                 isMain: true,
-            }, TEST_USER_ID);
+                ...branchDefaults2,
+            }, TEST_USER_ID, TEST_USER_ID);
             expect(true).toBe(false); // Should not reach here
         } catch (error: unknown) {
             expect((error as Error).message).toBe('errors.branch.mainAlreadyExists');
@@ -209,7 +222,7 @@ describe('branch name uniqueness per store — docs/branch-create.md #70', () =>
         });
 
         const store = await createStoreService(
-            { name: 'Branch Names Test Store', description: 'Testing name uniqueness', subdomain: TEST_STORE_SUBDOMAIN_2 },
+            { name: 'Branch Names Test Store', description: 'Testing name uniqueness', subdomain: TEST_STORE_SUBDOMAIN_2, email: null, phone: null, address: null, supportsDelivery: true, supportsPickup: true, deliveryFlatRate: null, deliveryFreeAbove: null, taxRate: null, storefrontEnabled: true },
             TEST_USER_ID_2
         );
         storeId = store.id;
@@ -225,8 +238,9 @@ describe('branch name uniqueness per store — docs/branch-create.md #70', () =>
         // The store's auto-created main branch is named after the store itself.
         let rejected = false;
         try {
+            const branchDefs = { email: null, phone: null, address: null, supportsDelivery: true as const, supportsPickup: true as const, deliveryFlatRate: null, deliveryFreeAbove: null };
             await createBranchService(
-                { name: 'Branch Names Test Store', storeId, isMain: false },
+                { name: 'Branch Names Test Store', storeId, isMain: false, ...branchDefs },
                 TEST_USER_ID_2,
                 TEST_USER_ID_2
             );
@@ -241,7 +255,7 @@ describe('branch name uniqueness per store — docs/branch-create.md #70', () =>
         let rejected = false;
         try {
             await createBranchService(
-                { name: '  branch names test store  ', storeId, isMain: false },
+                { name: '  branch names test store  ', storeId, isMain: false, email: null, phone: null, address: null, supportsDelivery: true, supportsPickup: true, deliveryFlatRate: null, deliveryFreeAbove: null },
                 TEST_USER_ID_2,
                 TEST_USER_ID_2
             );
@@ -253,7 +267,7 @@ describe('branch name uniqueness per store — docs/branch-create.md #70', () =>
 
     it('allows a genuinely different name', async () => {
         const branch = await createBranchService(
-            { name: 'Sucursal Norte', storeId, isMain: false },
+            { name: 'Sucursal Norte', storeId, isMain: false, email: null, phone: null, address: null, supportsDelivery: true, supportsPickup: true, deliveryFlatRate: null, deliveryFreeAbove: null },
             TEST_USER_ID_2,
             TEST_USER_ID_2
         );

@@ -119,6 +119,7 @@ describe('mapFormStateToActionInput', () => {
     const formState: CreateProductFormState = {
       ...CREATE_PRODUCT_INITIAL_VALUES,
       basicInfo: {
+        ...CREATE_PRODUCT_INITIAL_VALUES.basicInfo,
         name: 'Mi Producto',
         description: 'Una descripcion',
         slug: 'mi-producto',
@@ -154,6 +155,7 @@ describe('mapFormStateToActionInput', () => {
     const formState: CreateProductFormState = {
       ...CREATE_PRODUCT_INITIAL_VALUES,
       basicInfo: {
+        ...CREATE_PRODUCT_INITIAL_VALUES.basicInfo,
         name: 'Camiseta',
         description: 'Camiseta deportiva',
         slug: 'camiseta',
@@ -227,6 +229,7 @@ describe('mapFormStateToActionInput', () => {
     const formState: CreateProductFormState = {
       ...CREATE_PRODUCT_INITIAL_VALUES,
       basicInfo: {
+        ...CREATE_PRODUCT_INITIAL_VALUES.basicInfo,
         name: 'Ebook',
         description: 'Un libro digital',
         slug: 'ebook',
@@ -282,6 +285,7 @@ describe('mapFormStateToActionInput', () => {
     const formState: CreateProductFormState = {
       ...CREATE_PRODUCT_INITIAL_VALUES,
       basicInfo: {
+        ...CREATE_PRODUCT_INITIAL_VALUES.basicInfo,
         name: 'Producto',
         description: '',
         slug: 'producto',
@@ -343,6 +347,7 @@ describe('mapFormStateToActionInput', () => {
     const formState: CreateProductFormState = {
       ...CREATE_PRODUCT_INITIAL_VALUES,
       basicInfo: {
+        ...CREATE_PRODUCT_INITIAL_VALUES.basicInfo,
         name: 'Producto con imagenes',
         description: '',
         slug: 'producto-imagenes',

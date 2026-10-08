@@ -136,7 +136,7 @@ describe('updateBranchPaymentMethodsAction — persists changes and revalidates 
 describe('updateBranchPaymentMethodsAction — non-owner user', () => {
     it('should return hasError=true when store ownership check fails', async () => {
         // Override getOwnedStoreByIdData to return null (not owner)
-        mockGetOwnedStoreByIdData.mockImplementationOnce(async () => null);
+        mockGetOwnedStoreByIdData.mockImplementationOnce(async () => null as unknown as { id: string; name: string });
 
         const { updateBranchPaymentMethodsAction } = await import(
             '@/features/stores/actions/update-branch-payment-methods.action'

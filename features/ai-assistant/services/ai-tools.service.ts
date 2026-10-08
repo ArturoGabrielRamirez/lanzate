@@ -15,7 +15,6 @@
 
 
 import { tool } from 'ai';
-import type { ToolExecutionOptions } from 'ai';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 
@@ -53,7 +52,7 @@ export function buildReadTools(storeId: string, accessContext: NaviAccessContext
       description:
         'Lists active products in the store. Pass `name_filter` to search by product name (case-insensitive partial match) — use it when the user mentions a specific product name so you only see the relevant matches. Omit it to get all products. Returns a preformatted text list.',
       parameters: listProductsSchema,
-      execute: async ({ name_filter }: z.infer<typeof listProductsSchema>, _opts: ToolExecutionOptions) => {
+      execute: async ({ name_filter }: z.infer<typeof listProductsSchema>) => {
         const items = await listProductsForAiData(storeId);
         const filtered = name_filter
           ? items.filter((p) =>
@@ -114,7 +113,7 @@ export function buildReadTools(storeId: string, accessContext: NaviAccessContext
       description:
         'Lists all branches (physical locations) of the store. Returns a preformatted text list — use it directly in your response to the user.',
       parameters: z.object({}),
-      execute: async (_input: Record<string, never>, _opts: ToolExecutionOptions) => {
+      execute: async (_input: Record<string, never>) => {
         const branches = await listBranchesForAiData(storeId);
         if (branches.length === 0) {
           const result = 'Esta tienda no tiene sucursales registradas.';
@@ -141,7 +140,7 @@ export function buildReadTools(storeId: string, accessContext: NaviAccessContext
       description:
         'Returns store statistics for the last 30 days. Returns a preformatted text summary — use it directly in your response to the user.',
       parameters: z.object({}),
-      execute: async (_input: Record<string, never>, _opts: ToolExecutionOptions) => {
+      execute: async (_input: Record<string, never>) => {
         if (!accessContext.isOwner && !accessContext.permissions.can_view_reports) {
           const result = 'Sin permiso: el empleado no tiene habilitado "ver estadísticas". Este permiso es configurable — puede solicitarle al dueño que se lo active desde la configuración de empleados.';
           onResult?.('get_stats', result);
@@ -193,7 +192,7 @@ export function buildWriteTools(storeId: string, accessContext: NaviAccessContex
       description:
         'Creates a new product in the store. After the tool returns, use the `summary` field verbatim as your response to the user.',
       parameters: createProductSchema,
-      execute: async ({ name, price, stock, category, description }: z.infer<typeof createProductSchema>, _opts: ToolExecutionOptions) => {
+      execute: async ({ name, price, stock, category, description }: z.infer<typeof createProductSchema>) => {
         if (!accessContext.isOwner && !accessContext.permissions.can_create_products) {
           const summary = 'Sin permiso: el empleado no tiene habilitado "crear productos". Este permiso es configurable — puede solicitarle al dueño que se lo active desde la configuración de empleados.';
           onResult?.('create_product', summary);
@@ -242,7 +241,7 @@ export function buildWriteTools(storeId: string, accessContext: NaviAccessContex
       description:
         'Edits an existing product by productId. Only the fields you provide will be updated. After the tool returns, use the `summary` field verbatim as your response to the user.',
       parameters: editProductSchema,
-      execute: async ({ productId, name, price, stock, category, description }: z.infer<typeof editProductSchema>, _opts: ToolExecutionOptions) => {
+      execute: async ({ productId, name, price, stock, category, description }: z.infer<typeof editProductSchema>) => {
         if (!accessContext.isOwner && !accessContext.permissions.can_update_products) {
           const summary = 'Sin permiso: el empleado no tiene habilitado "editar productos". Este permiso es configurable — puede solicitarle al dueño que se lo active desde la configuración de empleados.';
           onResult?.('edit_product', summary);

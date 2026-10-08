@@ -14,7 +14,6 @@
  */
 
 import { tool } from 'ai';
-import type { ToolExecutionOptions } from 'ai';
 
 import { listBranchesForAiData } from '@/features/ai-assistant/data/list-branches-for-ai.data';
 import { listProductsForAiData } from '@/features/ai-assistant/data/list-products-for-ai.data';
@@ -30,7 +29,7 @@ export function buildWhatsappReadTools(storeId: string) {
       description:
         'Lists active products in the store. Pass `name_filter` to search by product name (case-insensitive partial match). Omit to get all products. Returns a preformatted text list.',
       parameters: listProductsWhatsappSchema,
-      execute: async ({ name_filter }: { name_filter?: string }, _opts: ToolExecutionOptions) => {
+      execute: async ({ name_filter }: { name_filter?: string }) => {
         const items = await listProductsForAiData(storeId);
         const filtered = name_filter
           ? items.filter((p) =>
@@ -66,7 +65,7 @@ export function buildWhatsappReadTools(storeId: string) {
       description:
         'Lists all branches (physical locations) of the store. Returns name, address, and main branch indicator.',
       parameters: listBranchesWhatsappSchema,
-      execute: async (_input: Record<string, never>, _opts: ToolExecutionOptions) => {
+      execute: async (_input: Record<string, never>) => {
         const branches = await listBranchesForAiData(storeId);
 
         if (branches.length === 0) {

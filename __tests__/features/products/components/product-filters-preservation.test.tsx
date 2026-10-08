@@ -15,6 +15,8 @@ import fc from 'fast-check';
 
 import { ProductFilters } from '@/features/products/components/product-filters';
 
+const ProductFiltersCompat = ProductFilters as unknown as (props: Record<string, unknown>) => JSX.Element;
+
 // Mock next-intl for Bun test
 mock.module('next-intl', () => ({
   useTranslations: () => (key: string) => key,
@@ -45,7 +47,7 @@ describe('ProductFilters Preservation Property Tests', () => {
             isPending: false,
           };
 
-          const { container } = render(<ProductFilters {...(mockProps as any)} />);
+          const { container } = render(<ProductFiltersCompat {...mockProps} />);
 
           // Calculate expected active filters count
           const expectedCount = [
@@ -109,7 +111,7 @@ describe('ProductFilters Preservation Property Tests', () => {
             isPending: false,
           };
 
-          const { container } = render(<ProductFilters {...(mockProps as any)} />);
+          const { container } = render(<ProductFiltersCompat {...mockProps} />);
 
           // Calculate expected active filters count
           const expectedCount = [
@@ -165,13 +167,13 @@ describe('ProductFilters Preservation Property Tests', () => {
             isPending: false,
           };
 
-          const { container } = render(<ProductFilters {...(mockProps as any)} />);
+          const { container } = render(<ProductFiltersCompat {...mockProps} />);
 
           // Calculate expected active filters count
           const expectedCount = [
             search !== '',
             status !== '',
-            sort !== 'createdAt-desc'
+            (sort as string) !== 'createdAt-desc'
           ].filter(Boolean).length;
 
           // Should show filter indicators when non-default sort is applied
@@ -221,7 +223,7 @@ describe('ProductFilters Preservation Property Tests', () => {
             isPending: false,
           };
 
-          const { container } = render(<ProductFilters {...(mockProps as any)} />);
+          const { container } = render(<ProductFiltersCompat {...mockProps} />);
 
           // All three filters are active, so count should be 3
           const expectedCount = 3;
@@ -265,7 +267,7 @@ describe('ProductFilters Preservation Property Tests', () => {
       isPending: false,
     };
 
-    const { container: singleContainer } = render(<ProductFilters {...singleFilterProps} />);
+    const { container: singleContainer } = render(<ProductFiltersCompat {...singleFilterProps} />);
     const singularText = singleContainer.textContent?.includes('1 filtro activo');
     expect(singularText).toBe(true);
 
@@ -281,7 +283,7 @@ describe('ProductFilters Preservation Property Tests', () => {
       isPending: false,
     };
 
-    const { container: multipleContainer } = render(<ProductFilters {...multipleFiltersProps} />);
+    const { container: multipleContainer } = render(<ProductFiltersCompat {...multipleFiltersProps} />);
     const pluralText = multipleContainer.textContent?.includes('2 filtros activos');
     expect(pluralText).toBe(true);
   });
@@ -310,7 +312,7 @@ describe('ProductFilters Preservation Property Tests', () => {
       isPending: false,
     };
 
-    const { container } = render(<ProductFilters {...activeFiltersProps} />);
+    const { container } = render(<ProductFiltersCompat {...activeFiltersProps} />);
 
     // Should show clear button when filters are active
     const clearButton = container.textContent?.includes('Limpiar');
@@ -362,7 +364,7 @@ describe('ProductFilters Preservation Property Tests', () => {
             isPending: false,
           };
 
-          const { container } = render(<ProductFilters {...(mockProps as any)} />);
+          const { container } = render(<ProductFiltersCompat {...mockProps} />);
 
           // Search input should display the current search value
           const searchInput = container.querySelector('input[type="text"]') as HTMLInputElement;
@@ -400,7 +402,7 @@ describe('ProductFilters Preservation Property Tests', () => {
       isPending: false,
     };
 
-    const { container } = render(<ProductFilters {...activeFiltersProps} />);
+    const { container } = render(<ProductFiltersCompat {...activeFiltersProps} />);
 
     // Should have elements with responsive classes for hiding/showing text
     // (queried but not asserted — presence confirmed via textContent check below)

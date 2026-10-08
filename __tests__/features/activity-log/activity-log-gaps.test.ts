@@ -185,6 +185,7 @@ describe('parseActivityLogParams – returns defaults when all params are absent
       entityType: '',
       dateFrom: '',
       dateTo: '',
+      search: '',
       page: 1, pageSize: 25,
     });
   });
@@ -196,9 +197,9 @@ describe('parseActivityLogParams – clamps out-of-range limit to default', () =
       '@/features/activity-log/utils/params'
     );
 
-    const result = parseActivityLogParams({ limit: '99' });
+    const result = parseActivityLogParams({ pageSize: '99' });
 
-    expect(result.limit).toBe(25);
+    expect(result.pageSize).toBe(25);
   });
 
   it('should clamp a limit of 0 (not in options) to the default of 25', async () => {
@@ -206,9 +207,9 @@ describe('parseActivityLogParams – clamps out-of-range limit to default', () =
       '@/features/activity-log/utils/params'
     );
 
-    const result = parseActivityLogParams({ limit: '0' });
+    const result = parseActivityLogParams({ pageSize: '0' });
 
-    expect(result.limit).toBe(25);
+    expect(result.pageSize).toBe(25);
   });
 });
 
@@ -270,13 +271,14 @@ describe('updateOrderFulfillmentService – does NOT log when fulfillment is not
       order: {
         store: { id: 'store-id-fulfill', ownerId: 'user-id-fulfill' },
       },
-    });
+    } as any);
 
     const { updateOrderFulfillmentService } = await import(
       '@/features/sales/services/update-order-fulfillment.service'
     );
 
     await updateOrderFulfillmentService({
+      orderId: 'order-id-fulfill',
       fulfillmentId: 'fulfill-id-1',
       deliveryStatus: 'IN_TRANSIT',
       actorUserId: 'user-id-fulfill',

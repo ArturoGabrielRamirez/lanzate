@@ -106,8 +106,8 @@ describe('updateBranchPaymentMethodsData', () => {
             { method: 'TRANSFER', isEnabled: true, label: 'Transferencia', surchargeType: SurchargeType.PERCENTAGE, surchargeValue: 0, posShowCollectionCard: true, posShowShareButtons: true, posShowQr: true, posShowBrands: true },
         ]);
 
-        const afterCreate = await prisma.branchPaymentMethod.findUnique({
-            where: { branchId_method: { branchId: TEST_BRANCH_ID, method: 'TRANSFER' } },
+        const afterCreate = await prisma.branchPaymentMethod.findFirst({
+            where: { branchId: TEST_BRANCH_ID, method: 'TRANSFER' },
         });
         expect(afterCreate).not.toBeNull();
         expect(afterCreate!.label).toBe('Transferencia');
@@ -118,8 +118,8 @@ describe('updateBranchPaymentMethodsData', () => {
             { method: 'TRANSFER', isEnabled: false, label: 'Wire Transfer', surchargeType: SurchargeType.PERCENTAGE, surchargeValue: 0.02, posShowCollectionCard: true, posShowShareButtons: true, posShowQr: true, posShowBrands: true },
         ]);
 
-        const afterUpdate = await prisma.branchPaymentMethod.findUnique({
-            where: { branchId_method: { branchId: TEST_BRANCH_ID, method: 'TRANSFER' } },
+        const afterUpdate = await prisma.branchPaymentMethod.findFirst({
+            where: { branchId: TEST_BRANCH_ID, method: 'TRANSFER' },
         });
         expect(afterUpdate).not.toBeNull();
         expect(afterUpdate!.label).toBe('Wire Transfer');

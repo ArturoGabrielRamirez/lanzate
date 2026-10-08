@@ -15,6 +15,8 @@ import { describe, it, expect, mock } from 'bun:test';
 
 import { ProductFilters } from '@/features/products/components/product-filters';
 
+const ProductFiltersCompat = ProductFilters as unknown as (props: Record<string, unknown>) => JSX.Element;
+
 // Mock next-intl for Bun test
 mock.module('next-intl', () => ({
   useTranslations: () => (key: string) => key,
@@ -47,7 +49,7 @@ describe('ProductFilters Bug Condition Exploration', () => {
     };
 
     // Act: Render ProductFilters with default parameters
-    const { container } = render(<ProductFilters {...(defaultProps as any)} />);
+    const { container } = render(<ProductFiltersCompat {...defaultProps} />);
 
     // Assert: NO filter indicators should be visible
     

@@ -113,6 +113,10 @@ describe('updateBranchPaymentMethodsData — collection data fields', () => {
                 aliasMp: null,
                 paymentLink: null,
                 internalNote: '  ',  // whitespace-only → should be null
+                posShowCollectionCard: true,
+                posShowShareButtons: true,
+                posShowQr: true,
+                posShowBrands: true,
             },
         ]);
 
@@ -159,7 +163,7 @@ describe('updateBranchPaymentMethodsData — IDOR fix (docs/branch-create.md #68
         let rejected = false;
         try {
             await updateBranchPaymentMethodsData(victimBranchId, attackerStoreId, [
-                { method: 'TRANSFER', isEnabled: true, surchargeType: 'PERCENTAGE', surchargeValue: 0, alias: 'atacante.alias', cbu: '9999888877776666555544' },
+                { method: 'TRANSFER', isEnabled: true, surchargeType: 'PERCENTAGE', surchargeValue: 0, alias: 'atacante.alias', cbu: '9999888877776666555544', posShowCollectionCard: true, posShowShareButtons: true, posShowQr: true, posShowBrands: true },
             ]);
         } catch {
             rejected = true;
@@ -179,7 +183,7 @@ describe('updateBranchPaymentMethodsData — IDOR fix (docs/branch-create.md #68
 
     it('still succeeds when branchId genuinely belongs to storeId', async () => {
         await updateBranchPaymentMethodsData(TEST_BRANCH_ID, TEST_STORE_ID, [
-            { method: 'CASH', isEnabled: true, surchargeType: 'PERCENTAGE', surchargeValue: 0 },
+            { method: 'CASH', isEnabled: true, surchargeType: 'PERCENTAGE', surchargeValue: 0, posShowCollectionCard: true, posShowShareButtons: true, posShowQr: true, posShowBrands: true },
         ]);
 
         const record = await prisma.branchPaymentMethod.findFirst({ where: { branchId: TEST_BRANCH_ID, method: 'CASH' } });

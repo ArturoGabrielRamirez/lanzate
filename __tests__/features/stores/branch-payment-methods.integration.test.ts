@@ -120,15 +120,15 @@ describe('updateBranchPaymentMethodsSchema — accepts valid inputs', () => {
 
         const resultMin = await updateBranchPaymentMethodsSchema.validate({
             ...base,
-            methods: [{ method: 'CASH', isEnabled: true, surchargeRate: 0 }],
+            methods: [{ method: 'CASH', isEnabled: true, surchargeValue: 0 }],
         });
-        expect(resultMin.methods![0].surchargeRate).toBe(0);
+        expect(resultMin.methods![0].surchargeValue).toBe(0);
 
         const resultMax = await updateBranchPaymentMethodsSchema.validate({
             ...base,
-            methods: [{ method: 'CARD', isEnabled: true, surchargeRate: 1 }],
+            methods: [{ method: 'CARD', isEnabled: true, surchargeValue: 1 }],
         });
-        expect(resultMax.methods![0].surchargeRate).toBe(1);
+        expect(resultMax.methods![0].surchargeValue).toBe(1);
     });
 });
 

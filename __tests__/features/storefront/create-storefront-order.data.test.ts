@@ -125,11 +125,11 @@ describe('createStorefrontOrderData', () => {
   it('should create storefront order and reserve stock without deducting inventory', async () => {
     const result = await createStorefrontOrderData({
       userId: testUserId,
+      storeShippingFlatRate: null,
+      storeShippingFreeAbove: null,
       input: {
         storeId: testStoreId,
         branchId: testBranchId,
-        storeShippingFlatRate: null,
-        storeShippingFreeAbove: null,
         fulfillment: { type: 'PICKUP' },
         items: [
           { variantId: testVariantId, productId: testProductId, quantity: 3 },
@@ -162,11 +162,11 @@ describe('createStorefrontOrderData', () => {
     try {
       await createStorefrontOrderData({
         userId: testUserId,
+        storeShippingFlatRate: null,
+        storeShippingFreeAbove: null,
         input: {
           storeId: testStoreId,
           branchId: testBranchId,
-          storeShippingFlatRate: null,
-          storeShippingFreeAbove: null,
           fulfillment: { type: 'PICKUP' },
           items: [
             { variantId: testVariantId, productId: testProductId, quantity: 8 },

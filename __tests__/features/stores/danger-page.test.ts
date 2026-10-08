@@ -60,7 +60,7 @@ describe('StoreDangerPage - Action Integration', () => {
       message: 'Store not found',
       payload: null,
       messageValues: undefined,
-    }));
+    } as any));
 
     const { getStoreBySubdomainAction } = await import(
       '@/features/stores/actions/get-store-by-subdomain.action'

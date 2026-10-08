@@ -26,7 +26,7 @@ let originalWindowOpen: typeof window.open;
 
 beforeEach(() => {
   originalWindowOpen = window.open;
-  (window as Window & typeof globalThis).open = mockWindowOpen as typeof window.open;
+  (window as Window & typeof globalThis).open = mockWindowOpen as unknown as typeof window.open;
   mockWindowOpen.mockClear();
 });
 
@@ -57,7 +57,7 @@ mock.module('@/i18n/navigation', () => ({
 import { ListPagination } from '@/features/global/components/pagination/list-pagination';
 
 // Sample payment data for testing
-const createMockPayment = (overrides: Partial<Payment> = {}): Payment => ({
+const createMockPayment = (overrides: Partial<Omit<Payment, 'amount'>> & { amount?: number } = {}): Payment => ({
   id: `payment-${Math.random().toString(36).substr(2, 9)}`,
   subscriptionId: 'sub-123',
   mercadopagoPaymentId: `mp-${Math.random().toString(36).substr(2, 9)}`,
