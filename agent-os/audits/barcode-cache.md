@@ -25,7 +25,16 @@
 
 ## 0. Resumen ejecutivo
 
-Feature completa dentro del scope acordado. Agrega una capa de cache compartida entre tenants que intercepta el lookup de barcode antes de tocar APIs externas: si el código ya fue buscado antes (por cualquier comercio), se retorna al instante desde DB. Los hits de API externa se guardan automáticamente. Las entradas SEPA que no tienen imagen disparan una llamada a Open Facts en background para enriquecerlas la primera vez. Sin cambios en UI ni en la action pública. El riesgo principal es el mismo que traía la rama anterior: `lookupBarcodeAction` no tiene `requireAuth` — bajo riesgo porque no expone datos sensibles ni realiza mutaciones de negocio.
+Feature completa dentro del scope acordado. Agrega una capa de cache compartida entre tenants que intercepta el lookup de barcode antes de tocar APIs externas: si el código ya fue buscado antes (por cualquier comercio), se retorna al instante desde DB. Los hits de API externa se guardan automáticamente. Las entradas SEPA que no tienen imagen disparan una llamada a Open Facts en background para enriquecerlas la primera vez. El riesgo principal es el mismo que traía la rama anterior: `lookupBarcodeAction` no tiene `requireAuth` — bajo riesgo porque no expone datos sensibles ni realiza mutaciones de negocio.
+
+**Fixes post-audit (encontrados en testing manual):**
+- Script SEPA reescrito: estructura real es ZIP externo → 17 ZIPs anidados por cadena, no un único CSV plano. URL corregida a URLs por día de semana. Error handling para ZIPs corruptos.
+- Seed ejecutado: **77,190 barcodes** cargados en `barcode_cache` (SEPA). Productos argentinos masivos (Ayudín, Blem, etc.) ahora disponibles desde cache.
+- `import { prisma }` (named export) en lugar de `import prisma` (default) en los tres data files.
+- `handleBarcodeLookup`: agregado `trigger()` post-setValue para que RHF actualice `isValid` y el botón Next se desbloquee.
+- `handleBarcodeLookup`: skip de quantity si el número ya está en el nombre (datos SEPA traen el tamaño dentro de la descripción, e.g. "BLEM PISOS 800 ML.").
+
+Ninguno de estos fixes cambia la arquitectura ni los riesgos identificados en el audit.
 
 ---
 
@@ -138,7 +147,12 @@ N/A — `BarcodeCache` es global por diseño. No tiene `branchId` ni `storeId`. 
 
 ## 9. UX y estados de interfaz
 
-No hay cambios de UI en esta rama. El comportamiento visible para el usuario es idéntico al de `feature/barcode-lookup` — el cache es transparente: cuando hay hit, el lookup es más rápido; cuando no hay hit, el flujo es el mismo que antes.
+| Check | Estado | Notas |
+|-------|--------|-------|
+| Botón Next se desbloquea tras barcode lookup | ✅ | Fix post-audit: `trigger()` fuerza revalidación de RHF |
+| Quantity no se duplica en el nombre | ✅ | Fix post-audit: skip si el número ya está en el nombre |
+| Cache hit es transparente para el usuario | ✅ | Mismo toast de éxito, formulario pre-llenado igual |
+| Cache miss (API fallback) idéntico al flujo anterior | ✅ | |
 
 ---
 
