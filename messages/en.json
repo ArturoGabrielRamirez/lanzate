@@ -3699,6 +3699,7 @@
       "insufficientStock": "Insufficient stock at source branch",
       "branchesDifferentStores": "Branches must belong to the same store",
       "stockManagedByExpiry": "This product's stock is managed through expiry batches. Manage it from Operations → Expiry.",
+      "inventoryConflict": "The stock changed since you opened this form. Refresh the value and try again.",
       "reviewCreateFailed": "Failed to submit review",
       "reviewNotFound": "Review not found",
       "reviewAlreadyExists": "You have already reviewed this product",

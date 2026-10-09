@@ -19,7 +19,10 @@ import { prisma } from '@/lib/prisma';
  *   this field for such products, but that's client-only; this is the
  *   actual guard (docs/inventory-stock-write.md hallazgo 5 /
  *   docs/branch-delete.md hallazgo #95).
- * - Updates or creates inventory record
+ * - Updates or creates inventory record. If `input.expectedUpdatedAt` is
+ *   present, the write is conditioned on it (optimistic locking) and throws
+ *   INVENTORY_CONFLICT if someone else wrote this row in the meantime —
+ *   see updateInventoryData (docs/inventory-stock-write.md hallazgo 8).
  *
  * Store access (owner or employee with can_manage_stock) is verified by
  * the caller via requireStoreAccessForAction — this service trusts storeId

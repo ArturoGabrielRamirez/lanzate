@@ -177,6 +177,7 @@ export interface UpdateInventoryInput {
   branchId: string;
   quantity: number;
   lowStockThreshold: number;
+  expectedUpdatedAt?: Date;
 }
 
 export interface CreateFullProductInput {

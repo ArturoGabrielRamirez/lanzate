@@ -3703,6 +3703,7 @@
       "insufficientStock": "Stock insuficiente en la sucursal de origen",
       "branchesDifferentStores": "Las sucursales deben pertenecer a la misma tienda",
       "stockManagedByExpiry": "El stock de este producto se gestiona mediante lotes de vencimiento. Administralo desde Operaciones → Vencimientos.",
+      "inventoryConflict": "El stock cambió desde que abriste este formulario. Actualizá el valor y volvé a intentar.",
       "reviewCreateFailed": "Error al enviar la reseña",
       "reviewNotFound": "Reseña no encontrada",
       "reviewAlreadyExists": "Ya has dejado una reseña para este producto",
