@@ -17,6 +17,8 @@ export async function resendInvitationAction(invitationId: string, subdomain: st
     const invitation = await getStoreInvitationByIdData(invitationId);
     if (!invitation) throw new Error('errors.employees.invitationNotFound');
 
+    if (invitation.status !== 'PENDING') throw new Error('errors.employees.invitationAlreadyProcessed');
+
     // Verifies access, permission, and that the store is not disabled/closed.
     await requireStoreAccessForAction(invitation.storeId, dbUser.id, 'can_manage_employees');
 

@@ -19,8 +19,6 @@ export async function cancelInvitationAction(invitationId: string, subdomain: st
     // Verifies access, permission, and that the store is not disabled/closed.
     await requireStoreAccessForAction(invitation.storeId, dbUser.id, 'can_manage_employees');
 
-    await requireStoreAccessForAction(invitation.storeId, dbUser.id, 'can_manage_employees');
-
     await cancelInvitationService(invitationId, dbUser.id, invitation.storeId);
 
     revalidatePath(`/stores/${subdomain}/operations/employees`);
