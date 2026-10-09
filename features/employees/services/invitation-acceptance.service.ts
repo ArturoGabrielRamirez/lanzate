@@ -52,28 +52,22 @@ export async function acceptInvitationService(
     throw new Error('errors.employees.ownerPendingDeletion');
   }
 
-  const employee = await prisma.$transaction(async (tx) => {
-    const emp = await insertStoreEmployeeData({
-      storeId: invitation.storeId,
-      userId,
-      role: invitation.role,
-      email: invitation.email,
-      can_create_orders: invitation.can_create_orders,
-      can_update_orders: invitation.can_update_orders,
-      can_create_products: invitation.can_create_products,
-      can_update_products: invitation.can_update_products,
-      can_manage_stock: invitation.can_manage_stock,
-      can_process_refunds: invitation.can_process_refunds,
-      can_view_reports: invitation.can_view_reports,
-      can_manage_employees: invitation.can_manage_employees,
-      can_manage_branches: invitation.can_manage_branches,
-      can_manage_store: invitation.can_manage_store,
-      can_manage_promotions: false,
-    }, tx);
-
-    await acceptStoreInvitationData(invitation.id, tx);
-
-    return emp;
+  const employee = await insertStoreEmployeeData({
+    storeId: invitation.storeId,
+    userId,
+    role: invitation.role,
+    email: invitation.email,
+    can_create_orders: invitation.can_create_orders,
+    can_update_orders: invitation.can_update_orders,
+    can_create_products: invitation.can_create_products,
+    can_update_products: invitation.can_update_products,
+    can_manage_stock: invitation.can_manage_stock,
+    can_process_refunds: invitation.can_process_refunds,
+    can_view_reports: invitation.can_view_reports,
+    can_manage_employees: invitation.can_manage_employees,
+    can_manage_branches: invitation.can_manage_branches,
+    can_manage_store: invitation.can_manage_store,
+    can_manage_promotions: invitation.can_manage_promotions,
   });
 
   insertActivityLog({
@@ -107,11 +101,15 @@ export async function acceptInvitationService(
   return employee;
 }
 
-export async function declineInvitationService(token: string): Promise<void> {
+export async function declineInvitationService(token: string, userEmail: string): Promise<void> {
   const invitation = await getStoreInvitationByTokenData(token);
 
   if (!invitation) {
     throw new Error('errors.employees.invitationNotFound');
+  }
+
+  if (invitation.email.toLowerCase() !== userEmail.toLowerCase()) {
+    throw new Error('errors.employees.emailMismatch');
   }
 
   await cancelStoreInvitationData(invitation.id);
