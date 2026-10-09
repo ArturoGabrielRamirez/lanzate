@@ -347,17 +347,17 @@ Esto es aceptable para v1 pero debe documentarse como deuda.
 
 | Ítem | Prioridad | Rama sugerida | Fix sugerido |
 |------|-----------|---------------|--------------|
-| `can_manage_promotions` hardcodeado a `false` en aceptación de invitación | ALTA | fix/employee-promotions-permission | `invitation-acceptance.service.ts:68` → `can_manage_promotions: invitation.can_manage_promotions` |
-| `declineInvitationAction` sin `requireAuth` | MEDIA | fix/employee-decline-auth | Agregar `requireAuth()` + verificar que `dbUser.email === invitation.email` |
-| `acceptInvitationService` sin transacción | MEDIA | fix/employee-accept-transaction | Envolver `insertStoreEmployeeData` + `acceptStoreInvitationData` en `prisma.$transaction` |
-| Race condition en límite de empleados | MEDIA | fix/employee-limit-race | Mover el conteo dentro de la transacción de inserción o usar `SELECT ... FOR UPDATE` |
-| `cancelInvitationAction` con `requireStoreAccessForAction` duplicado | BAJA | fix/employee-cancel-dedup | Eliminar la segunda llamada duplicada |
-| Query doble en `removeEmployeeAction` para obtener role | BAJA | refactor/employee-remove-cleanup | Usar `employee.role` del primer fetch en lugar de segunda query |
-| Email al empleado al ser dado de baja | BAJA | feature/employee-offboarding-email | Agregar `StoreEmployeeRemovedEmail` similar al pattern de `StoreInvitationAcceptedEmail` |
-| Sin botón de "salir de la tienda" (renuncia voluntaria) | BAJA | feature/employee-self-removal | Acción `leaveStoreAction` autoservicio directo (sin autorización del owner): mismo `softDeleteStoreEmployeeData`, dialog de confirmación, email al owner notificando salida voluntaria |
-| Invitaciones PENDING no canceladas al dar de baja a su creador | BAJA | feature/employee-offboarding-cleanup | En `removeEmployeeService`: cancelar PENDING invitations donde `invitedByUserId = employee.userId` |
-| `resendInvitationAction` sin check de status | BAJA | fix/employee-resend-status-check | Verificar `invitation.status === PENDING` antes de reenviar |
+| ~~`can_manage_promotions` hardcodeado a `false` en aceptación de invitación~~ | ~~ALTA~~ | ✅ fix/employee-promotions-permission — v0.77.3 | |
+| ~~`declineInvitationAction` sin `requireAuth`~~ | ~~MEDIA~~ | ✅ fix/employee-decline-auth — v0.77.4 | |
+| ~~`acceptInvitationService` sin transacción~~ | ~~MEDIA~~ | ✅ fix/employee-accept-transaction — v0.77.5 | |
+| Race condition en límite de empleados | MEDIA | fix/employee-limit-race (pendiente) | Mover el conteo dentro de la transacción de inserción o usar `SELECT ... FOR UPDATE` |
+| ~~`cancelInvitationAction` con `requireStoreAccessForAction` duplicado~~ | ~~BAJA~~ | ✅ fix/employee-minor-cleanup — v0.77.6 | |
+| ~~Query doble en `removeEmployeeAction` para obtener role~~ | ~~BAJA~~ | ✅ fix/employee-minor-cleanup — v0.77.6 | |
+| ~~`resendInvitationAction` sin check de status~~ | ~~BAJA~~ | ✅ fix/employee-minor-cleanup — v0.77.6 | |
+| Email al empleado al ser dado de baja | BAJA | feature/employee-offboarding-email (pendiente) | Agregar `StoreEmployeeRemovedEmail` similar al pattern de `StoreInvitationAcceptedEmail` |
+| Sin botón de "salir de la tienda" (renuncia voluntaria) | BAJA | feature/employee-self-removal (pendiente) | Acción `leaveStoreAction` autoservicio directo (sin autorización del owner): mismo `softDeleteStoreEmployeeData`, dialog de confirmación, email al owner notificando salida voluntaria |
+| Invitaciones PENDING no canceladas al dar de baja a su creador | BAJA | feature/employee-offboarding-cleanup (pendiente) | En `removeEmployeeService`: cancelar PENDING invitations donde `invitedByUserId = employee.userId` |
 
 ---
 
-**Decisión de merge:** ⚠️ Merge con deuda documentada — los ❌ de funcionalidad (notificación de baja, transferencia) son features no implementadas, no regresiones. El único blocker real es el bug de `can_manage_promotions` si ese permiso se usa activamente. Resolver antes de activar promotions para empleados.
+**Decisión de merge:** ✅ Fixes ALTA y MEDIA resueltos (v0.77.3–v0.77.6). Deuda restante son features no implementadas (notificación de baja, renuncia voluntaria, race condition de límite) — sin bloqueantes activos.
