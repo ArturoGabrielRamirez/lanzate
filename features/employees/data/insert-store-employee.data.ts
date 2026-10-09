@@ -10,9 +10,13 @@
 import { prisma } from '@/features/core';
 import type { InsertStoreEmployeePayload, StoreEmployee } from '@/features/employees/types';
 
+import type { Prisma } from '@prisma/client';
+
 export async function insertStoreEmployeeData(
   payload: InsertStoreEmployeePayload,
+  tx?: Prisma.TransactionClient,
 ): Promise<StoreEmployee> {
+  const client = tx ?? prisma;
   const permissions = {
     role: payload.role,
     can_create_orders: payload.can_create_orders,
@@ -32,7 +36,7 @@ export async function insertStoreEmployeeData(
   };
 
   // Use upsert to handle re-inviting a previously soft-deleted employee
-  return prisma.storeEmployee.upsert({
+  return client.storeEmployee.upsert({
     where: { storeId_userId: { storeId: payload.storeId, userId: payload.userId } },
     create: {
       storeId: payload.storeId,

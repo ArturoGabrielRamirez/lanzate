@@ -1,6 +1,8 @@
 import { StoreInvitationStatus, type StoreEmployee } from '@prisma/client';
 import React from 'react';
 
+import { prisma } from '@/features/core';
+
 import { getStoreInvitationByTokenData } from '@/features/employees/data/get-store-invitation-by-token.data';
 import { getUserBasicInfoData } from '@/features/employees/data/get-user-basic-info.data';
 import { insertStoreEmployeeData } from '@/features/employees/data/insert-store-employee.data';
@@ -50,25 +52,29 @@ export async function acceptInvitationService(
     throw new Error('errors.employees.ownerPendingDeletion');
   }
 
-  const employee = await insertStoreEmployeeData({
-    storeId: invitation.storeId,
-    userId,
-    role: invitation.role,
-    email: invitation.email,
-    can_create_orders: invitation.can_create_orders,
-    can_update_orders: invitation.can_update_orders,
-    can_create_products: invitation.can_create_products,
-    can_update_products: invitation.can_update_products,
-    can_manage_stock: invitation.can_manage_stock,
-    can_process_refunds: invitation.can_process_refunds,
-    can_view_reports: invitation.can_view_reports,
-    can_manage_employees: invitation.can_manage_employees,
-    can_manage_branches: invitation.can_manage_branches,
-    can_manage_store: invitation.can_manage_store,
-    can_manage_promotions: false,
-  });
+  const employee = await prisma.$transaction(async (tx) => {
+    const emp = await insertStoreEmployeeData({
+      storeId: invitation.storeId,
+      userId,
+      role: invitation.role,
+      email: invitation.email,
+      can_create_orders: invitation.can_create_orders,
+      can_update_orders: invitation.can_update_orders,
+      can_create_products: invitation.can_create_products,
+      can_update_products: invitation.can_update_products,
+      can_manage_stock: invitation.can_manage_stock,
+      can_process_refunds: invitation.can_process_refunds,
+      can_view_reports: invitation.can_view_reports,
+      can_manage_employees: invitation.can_manage_employees,
+      can_manage_branches: invitation.can_manage_branches,
+      can_manage_store: invitation.can_manage_store,
+      can_manage_promotions: false,
+    }, tx);
 
-  await acceptStoreInvitationData(invitation.id);
+    await acceptStoreInvitationData(invitation.id, tx);
+
+    return emp;
+  });
 
   insertActivityLog({
     userId,
