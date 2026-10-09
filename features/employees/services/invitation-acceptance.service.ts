@@ -101,11 +101,15 @@ export async function acceptInvitationService(
   return employee;
 }
 
-export async function declineInvitationService(token: string): Promise<void> {
+export async function declineInvitationService(token: string, userEmail: string): Promise<void> {
   const invitation = await getStoreInvitationByTokenData(token);
 
   if (!invitation) {
     throw new Error('errors.employees.invitationNotFound');
+  }
+
+  if (invitation.email.toLowerCase() !== userEmail.toLowerCase()) {
+    throw new Error('errors.employees.emailMismatch');
   }
 
   await cancelStoreInvitationData(invitation.id);
