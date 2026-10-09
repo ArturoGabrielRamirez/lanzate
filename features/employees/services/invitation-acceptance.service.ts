@@ -1,6 +1,8 @@
 import { StoreInvitationStatus, type StoreEmployee } from '@prisma/client';
 import React from 'react';
 
+import { prisma } from '@/features/core';
+
 import { getStoreInvitationByTokenData } from '@/features/employees/data/get-store-invitation-by-token.data';
 import { getUserBasicInfoData } from '@/features/employees/data/get-user-basic-info.data';
 import { insertStoreEmployeeData } from '@/features/employees/data/insert-store-employee.data';
@@ -67,8 +69,6 @@ export async function acceptInvitationService(
     can_manage_store: invitation.can_manage_store,
     can_manage_promotions: invitation.can_manage_promotions,
   });
-
-  await acceptStoreInvitationData(invitation.id);
 
   insertActivityLog({
     userId,

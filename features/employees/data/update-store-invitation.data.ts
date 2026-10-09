@@ -10,6 +10,8 @@ import { prisma } from '@/features/core';
 import { INVITATION_EXPIRY_DAYS } from '@/features/employees/constants/employee-permissions.constants';
 import { StoreInvitationStatus, type StoreInvitation } from '@/features/employees/types';
 
+import type { Prisma } from '@prisma/client';
+
 export async function cancelStoreInvitationData(id: string): Promise<StoreInvitation> {
   return prisma.storeInvitation.update({
     where: { id },
@@ -19,8 +21,12 @@ export async function cancelStoreInvitationData(id: string): Promise<StoreInvita
   });
 }
 
-export async function acceptStoreInvitationData(id: string): Promise<StoreInvitation> {
-  return prisma.storeInvitation.update({
+export async function acceptStoreInvitationData(
+  id: string,
+  tx?: Prisma.TransactionClient,
+): Promise<StoreInvitation> {
+  const client = tx ?? prisma;
+  return client.storeInvitation.update({
     where: { id },
     data: {
       status: StoreInvitationStatus.ACCEPTED,
