@@ -12,6 +12,13 @@ import { prisma } from '@/lib/prisma';
  *   could be paired together; it's not enough to check each belongs to
  *   *some* store the actor is allowed in, they must belong to the SAME one
  *   (docs/account-store-branch-lifecycle.md §7, hallazgo B).
+ * - Rejects the update if the variant's product has `tracksExpiry` —
+ *   stock for those products must only move through ProductBatch
+ *   (create-batch.service.ts), otherwise VariantInventory.quantity and
+ *   SUM(ProductBatch.quantity) diverge silently. The UI already disables
+ *   this field for such products, but that's client-only; this is the
+ *   actual guard (docs/inventory-stock-write.md hallazgo 5 /
+ *   docs/branch-delete.md hallazgo #95).
  * - Updates or creates inventory record
  *
  * Store access (owner or employee with can_manage_stock) is verified by
@@ -22,10 +29,16 @@ export async function updateInventoryService(
   input: UpdateInventoryInput,
   storeId: string
 ) {
-  const branch = await prisma.branch.findUnique({
-    where: { id: input.branchId, deletedAt: null },
-    select: { storeId: true },
-  });
+  const [branch, variant] = await Promise.all([
+    prisma.branch.findUnique({
+      where: { id: input.branchId, deletedAt: null },
+      select: { storeId: true },
+    }),
+    prisma.productVariant.findUnique({
+      where: { id: input.variantId },
+      select: { product: { select: { tracksExpiry: true } } },
+    }),
+  ]);
 
   if (!branch) {
     throw new Error(PRODUCT_ERROR_MESSAGES.BRANCH_NOT_FOUND);
@@ -33,6 +46,10 @@ export async function updateInventoryService(
 
   if (branch.storeId !== storeId) {
     throw new Error(PRODUCT_ERROR_MESSAGES.BRANCH_NOT_FOUND);
+  }
+
+  if (variant?.product.tracksExpiry) {
+    throw new Error(PRODUCT_ERROR_MESSAGES.STOCK_MANAGED_BY_EXPIRY);
   }
 
   // Update or create inventory record
