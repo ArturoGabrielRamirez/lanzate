@@ -1,7 +1,7 @@
 import { PRODUCT_ERROR_MESSAGES } from "@/features/products/constants/messages";
 import { getInventoryData } from "@/features/products/data/get-inventory.data";
 import { getVariantWithStoreData } from "@/features/products/data/get-variant-with-store.data";
-import { transferInventoryData } from "@/features/products/data/transfer-inventory.data";
+import { transferInventoryData, transferInventoryWithBatchesData } from "@/features/products/data/transfer-inventory.data";
 import type { InventoryTransferActionInput } from "@/features/products/types/inventory-transfer.types";
 import { getBranchWithStoreData } from "@/features/stores/data/get-branch-with-store.data";
 
@@ -18,6 +18,13 @@ import { getBranchWithStoreData } from "@/features/stores/data/get-branch-with-s
  *   never cross-checking the variant against either one)
  * - Sufficient stock at source branch
  * - Quantity is positive
+ *
+ * If the variant's product has `tracksExpiry: true`, delegates to
+ * transferInventoryWithBatchesData instead of transferInventoryData — the
+ * plain path only moves the VariantInventory counter, which would leave
+ * ProductBatch (and therefore expiry alerts/FIFO deduction) pointing at the
+ * source branch for stock that physically moved (docs/branch-delete.md
+ * #96).
  *
  * Store access (owner or employee with can_manage_stock) is verified by
  * the caller via requireStoreAccessForAction — this service trusts storeId
@@ -75,7 +82,19 @@ export async function transferInventoryService(
     throw new Error(PRODUCT_ERROR_MESSAGES.INSUFFICIENT_STOCK);
   }
 
-  // 5. Execute transfer via data layer
+  // 5. Execute transfer via data layer — batch-aware when the product
+  // tracks expiry, so ProductBatch moves along with VariantInventory.
+  if (variant.product.tracksExpiry) {
+    return await transferInventoryWithBatchesData({
+      variantId,
+      sourceBranchId,
+      destinationBranchId,
+      quantity,
+      productId: variant.productId,
+      storeId: variant.product.storeId,
+    });
+  }
+
   return await transferInventoryData({
     variantId,
     sourceBranchId,

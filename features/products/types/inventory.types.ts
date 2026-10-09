@@ -14,6 +14,16 @@ export interface TransferInventoryDataInput {
 }
 
 /**
+ * Input for the batch-aware transfer transaction, used when the variant's
+ * product has `tracksExpiry: true`. productId/storeId are needed to create
+ * ProductBatch rows at the destination branch (docs/branch-delete.md #96).
+ */
+export interface TransferInventoryWithBatchesDataInput extends TransferInventoryDataInput {
+  productId: string;
+  storeId: string;
+}
+
+/**
  * Variant with inventory data for display.
  * Used in inventory list components.
  * This type is intentionally loose to match Prisma query results.
