@@ -247,6 +247,14 @@ export function buildWriteTools(storeId: string, accessContext: NaviAccessContex
           onResult?.('edit_product', summary);
           return { success: false as const, error: 'Sin permiso', summary };
         }
+        // Stock is gated by its own dedicated permission, same as the dashboard's
+        // inventory adjustment action — can_update_products alone must not be
+        // enough to change quantity (docs/inventory-stock-write.md hallazgo 2).
+        if (stock !== undefined && !accessContext.isOwner && !accessContext.permissions.can_manage_stock) {
+          const summary = 'Sin permiso: el empleado no tiene habilitado "gestionar stock". Puedo actualizar el resto de los datos del producto, pero no la cantidad. Puede solicitarle al dueño que active ese permiso desde la configuración de empleados.';
+          onResult?.('edit_product', summary);
+          return { success: false as const, error: 'Sin permiso', summary };
+        }
         // Guard: productId can arrive as undefined if the model omits it despite
         // the required Zod schema (AI SDK v6 may pass unvalidated raw params).
         if (!productId || typeof productId !== 'string') {

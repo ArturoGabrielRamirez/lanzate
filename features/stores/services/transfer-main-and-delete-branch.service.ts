@@ -35,8 +35,10 @@ import { prisma } from '@/lib/prisma';
  * When stockResolution is a transfer, the destination branch is locked
  * together with branchId (same lockBranchesForUpdate call, sorted order) —
  * same reasoning as deleteBranchService, closes the same TOCTOU window on
- * the transfer destination. newMainBranchId is NOT locked here — that's a
- * separate, not-yet-fixed gap (see docs/branch-delete.md #87).
+ * the transfer destination. newMainBranchId is locked in that same call too
+ * (see docs/branch-delete.md #87, now fixed) — without it, a concurrent
+ * archive of the new-main candidate could promote it to isMain: true on an
+ * already-archived row, leaving the store with zero active main branches.
  */
 export async function transferMainAndDeleteBranchService(
     branchId: string,
@@ -50,8 +52,8 @@ export async function transferMainAndDeleteBranchService(
     // window a separate pre-transaction read would leave open.
     await prisma.$transaction(async (tx) => {
         const idsToLock = stockResolution?.type === 'transfer'
-            ? [branchId, stockResolution.destinationBranchId]
-            : [branchId];
+            ? [branchId, newMainBranchId, stockResolution.destinationBranchId]
+            : [branchId, newMainBranchId];
         await lockBranchesForUpdate(tx, idsToLock);
 
         const branches = await getStoreBranchesData(storeId, tx);

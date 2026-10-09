@@ -94,7 +94,7 @@ export async function createFullProductData(
                 // Create inventory for main branch if initialStock provided
                 if (variant.initialStock != null) {
                     const mainBranch = await tx.branch.findFirst({
-                        where: { storeId: input.storeId, isMain: true },
+                        where: { storeId: input.storeId, isMain: true, deletedAt: null },
                     });
                     if (mainBranch) {
                         await tx.variantInventory.create({

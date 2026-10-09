@@ -60,7 +60,7 @@ export async function createProductFromAiData(
 
     // 3. Find the main branch (or first branch) for inventory creation
     const branch = await tx.branch.findFirst({
-      where: { storeId: input.storeId },
+      where: { storeId: input.storeId, deletedAt: null },
       orderBy: [{ isMain: 'desc' }, { createdAt: 'asc' }],
     });
 
