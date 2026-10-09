@@ -5,6 +5,7 @@ export async function getStoreInvitationByIdData(id: string): Promise<{
   storeId: string;
   email: string;
   role: import('@prisma/client').StoreEmployeeRole;
+  status: import('@prisma/client').StoreInvitationStatus;
   token: string;
   store: { name: string; subdomain: string; ownerId: string };
 } | null> {
@@ -15,6 +16,7 @@ export async function getStoreInvitationByIdData(id: string): Promise<{
       storeId: true,
       email: true,
       role: true,
+      status: true,
       token: true,
       store: { select: { name: true, subdomain: true, ownerId: true } },
     },
