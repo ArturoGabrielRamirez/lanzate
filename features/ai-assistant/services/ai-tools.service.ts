@@ -26,6 +26,8 @@ import { listProductsForAiData } from '@/features/ai-assistant/data/list-product
 import { updateProductFromAiData } from '@/features/ai-assistant/data/update-product-from-ai.data';
 import { createProductSchema, editProductSchema, listProductsSchema } from '@/features/ai-assistant/schemas/ai-tools.schema';
 import type { NaviAccessContext } from '@/features/ai-assistant/types/ai-assistant.types';
+import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
+import { fireLog } from '@/features/global/utils';
 
 /**
  * Factory function that builds the read-only AI tools for a specific store.
@@ -180,9 +182,12 @@ export function buildReadTools(storeId: string, accessContext: NaviAccessContext
  * the assistant message text.
  *
  * @param storeId - The authenticated user's active store ID
+ * @param userId - The authenticated user's DB id, used to attribute the
+ *   ActivityLog entry written on every successful create/edit
+ *   (docs/inventory-stock-write.md hallazgo 4 — AI writes left no audit trail)
  * @returns Record of write tool definitions ready to merge with read tools
  */
-export function buildWriteTools(storeId: string, accessContext: NaviAccessContext, onResult?: ToolResultCallback) {
+export function buildWriteTools(storeId: string, userId: string, accessContext: NaviAccessContext, onResult?: ToolResultCallback) {
   return {
     /**
      * Creates a new product in the store with a default variant and inventory.
@@ -206,6 +211,15 @@ export function buildWriteTools(storeId: string, accessContext: NaviAccessContex
             stock,
             category,
             description,
+          });
+
+          fireLog({
+            userId,
+            storeId,
+            action: ACTIVITY_ACTIONS.PRODUCT_CREATED,
+            entityType: ENTITY_TYPES.PRODUCT,
+            entityId: product.id,
+            metadata: { source: 'navi' },
           });
 
           revalidatePath('/[locale]/(private)/stores', 'layout');
@@ -272,6 +286,30 @@ export function buildWriteTools(storeId: string, accessContext: NaviAccessContex
             category,
             description,
           });
+
+          fireLog({
+            userId,
+            storeId,
+            action: ACTIVITY_ACTIONS.PRODUCT_UPDATED,
+            entityType: ENTITY_TYPES.PRODUCT,
+            entityId: product.id,
+            metadata: { source: 'navi' },
+          });
+
+          if (stock !== undefined) {
+            // entityType PRODUCT (not VARIANT, unlike the dashboard's
+            // updateInventoryAction) — updateProductFromAiData resolves the
+            // variant/inventory row internally and never surfaces a variantId
+            // here, so logging against the product keeps entityId accurate.
+            fireLog({
+              userId,
+              storeId,
+              action: ACTIVITY_ACTIONS.INVENTORY_UPDATED,
+              entityType: ENTITY_TYPES.PRODUCT,
+              entityId: product.id,
+              metadata: { quantity: stock, source: 'navi' },
+            });
+          }
 
           revalidatePath('/[locale]/(private)/stores', 'layout');
 

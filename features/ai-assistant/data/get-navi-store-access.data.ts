@@ -22,7 +22,7 @@ export async function getNaviStoreAccessData(
   storeId: string
 ): Promise<NaviAccessContextResult | null> {
   const store = await prisma.store.findFirst({
-    where: { id: storeId, ownerId: userId },
+    where: { id: storeId, ownerId: userId, deletedAt: null },
     select: { name: true },
   });
 
@@ -31,7 +31,7 @@ export async function getNaviStoreAccessData(
   }
 
   const employee = await prisma.storeEmployee.findFirst({
-    where: { userId, storeId, is_active: true },
+    where: { userId, storeId, is_active: true, store: { deletedAt: null } },
     select: {
       can_create_orders: true,
       can_update_orders: true,
