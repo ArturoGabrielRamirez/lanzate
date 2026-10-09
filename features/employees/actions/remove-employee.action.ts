@@ -8,7 +8,6 @@ import { removeEmployeeService } from '@/features/employees/services/employee-ma
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
 import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service';
-import { prisma } from '@/lib/prisma';
 
 export async function removeEmployeeAction(employeeId: string, subdomain: string) {
   return actionWrapper(async () => {
@@ -28,11 +27,7 @@ export async function removeEmployeeAction(employeeId: string, subdomain: string
       if (employee.userId === dbUser.id) throw new Error('errors.employees.cannotEditSelf');
 
       // Only the owner can remove a manager.
-      const target = await prisma.storeEmployee.findUnique({
-        where: { id: employeeId },
-        select: { role: true },
-      });
-      if (target?.role === 'MANAGER') throw new Error('errors.employees.unauthorized');
+      if (employee.role === 'MANAGER') throw new Error('errors.employees.unauthorized');
     }
 
     await removeEmployeeService(employeeId, dbUser.id, employee.storeId);
