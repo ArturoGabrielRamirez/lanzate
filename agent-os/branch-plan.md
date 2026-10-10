@@ -54,13 +54,13 @@ Actualizar al abrir/cerrar cada rama.
 
 ## Deuda técnica pendiente
 
-### MercadoPago — ALTA (fix urgente antes de activar split payments en producción)
+### MercadoPago — ALTA ✅ Resuelto
 
-| # | Problema | Rama | Prioridad |
-|---|----------|------|-----------|
-| A1 | `createMercadoPagoOrderCheckoutService` usa `MP_ACCESS_TOKEN` de Lanzate en lugar del token del vendedor — el dinero del redirect checkout iría a Lanzate, no al vendedor | `fix/mp-redirect-checkout-split` | 🔴 ALTA |
-| A2 | `MP_ORDERS_WEBHOOK_URL` (var obsoleta) leída en code — renombrada a `MP_WEBHOOK_URL` en `.env.example` pero no en los servicios | `fix/mp-redirect-checkout-split` | 🔴 ALTA |
-| A3 | Comisiones marketplace son PLACEHOLDER (FREE=6%, PRO=4%, ENTERPRISE=2.5%) — necesitan aprobación de negocio | decisión de negocio | 🔴 ALTA |
+| # | Problema | Estado |
+|---|----------|--------|
+| A1 | Token del vendedor en checkout | ✅ commit 0409dd49 |
+| A2 | `MP_ORDERS_WEBHOOK_URL` → `MP_WEBHOOK_URL` | ✅ commit 0409dd49 |
+| A3 | Comisiones reales: FREE=2%, PRO/ENTERPRISE=0% | ✅ en `commission.constants.ts` |
 
 ### Órdenes — ALTA (bloquea merge a producción)
 
@@ -208,7 +208,7 @@ Para productos con `tracksExpiry = true` y lotes near-expiry, badge discreto en 
 | — | `fix/orders-granular-permissions` | ✅ v0.77.8 | Permisos granulares en todas las order actions |
 | — | `fix/mp-webhook-signature` | ✅ v0.77.9 | Webhook unificado + firma HMAC + chargebacks |
 | — | `audit/mp-integration` | ✅ v0.77.9 | Auditoría completa: `agent-os/audits/mp-integration.md` |
-| 1 | `fix/mp-redirect-checkout-split` | Pendiente 🔴 ALTA | `createMercadoPagoOrderCheckoutService` usa token de plataforma — sin split payment. También renombra `MP_ORDERS_WEBHOOK_URL` → `MP_WEBHOOK_URL` |
+| 1 | `fix/mp-redirect-checkout-split` | ✅ Aplicado (0409dd49) | Token del vendedor + marketplace_fee ya funcionan. MP_WEBHOOK_URL correcto. Comisiones: FREE=2%, PRO/ENTERPRISE=0% |
 | 2 | `feature/mp-chargebacks` | ✅ v0.78.0 | Emails contracargo + activación suscripción + IP signup |
 | 3 | `feature/mp-connection-status-alerts` | ✅ v0.80.0 | Badge/email para NEEDS_REAUTH — banner en dashboard + email al owner |
 | 4 | `feature/mp-commission-transparency` | ✅ v0.81.0 | Muestra comisión Lanzate en MercadoPagoConnectCard cuando CONNECTED (2% FREE, sin comisión PRO) |
