@@ -94,3 +94,48 @@ describe('resolveBatchHoldService — hold-status guard (hallazgo 1)', () => {
     expect(mockTransaction).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('resolveBatchHoldService — VariantInventory lock ordering (hallazgo 2)', () => {
+  it('takes a FOR UPDATE lock on variant_inventory before reading the batch aggregate, on partial credit', async () => {
+    mockFindUnique.mockResolvedValue({
+      id: BATCH_ID,
+      holdStatus: 'PENDING_CREDIT',
+      quantity: 10,
+      variantId: 'variant-001',
+      branchId: 'branch-001',
+    });
+
+    const mockExecuteRaw = vi.fn().mockResolvedValue(undefined);
+    const mockAggregate = vi.fn().mockResolvedValue({ _sum: { quantity: 4 } });
+
+    mockTransaction.mockImplementation(async (callback: (tx: unknown) => unknown) => {
+      const tx = {
+        $executeRaw: mockExecuteRaw,
+        productBatch: {
+          update: vi.fn().mockResolvedValue({ id: BATCH_ID, quantity: 4 }),
+          aggregate: mockAggregate,
+        },
+        variantInventory: {
+          upsert: vi.fn().mockResolvedValue({}),
+        },
+      };
+      return callback(tx);
+    });
+
+    // creditedQuantity (4) < batch.quantity (10) → enters the partial-credit branch
+    await resolveBatchHoldService(baseInput(4));
+
+    expect(mockExecuteRaw).toHaveBeenCalledTimes(1);
+    expect(mockAggregate).toHaveBeenCalledTimes(1);
+    expect(mockExecuteRaw.mock.invocationCallOrder[0]).toBeLessThan(
+      mockAggregate.mock.invocationCallOrder[0],
+    );
+
+    // Sanity-check the raw SQL targets the right table/columns with FOR UPDATE —
+    // same convention as get-available-quantity.data.ts's computeAvailableQuantity.
+    const sqlArg = mockExecuteRaw.mock.calls[0][0];
+    const sqlText = String(sqlArg?.sql ?? sqlArg);
+    expect(sqlText).toContain('variant_inventory');
+    expect(sqlText).toContain('FOR UPDATE');
+  });
+});

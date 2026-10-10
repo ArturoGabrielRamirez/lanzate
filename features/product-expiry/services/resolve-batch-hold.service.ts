@@ -15,7 +15,7 @@ import { updateBatchQuantityData } from '@/features/product-expiry/data/update-b
 import { BatchHoldStatus } from '@/features/product-expiry/types';
 import type { ResolveBatchHoldServiceInput } from '@/features/product-expiry/types';
 
-import type { ProductBatch } from '@prisma/client';
+import { Prisma, type ProductBatch } from '@prisma/client';
 
 export async function resolveBatchHoldService(
   input: ResolveBatchHoldServiceInput,
@@ -50,6 +50,14 @@ export async function resolveBatchHoldService(
 
       // Sync VariantInventory after partial credit quantity reduction
       if (batch.variantId) {
+        // Lock the VariantInventory row before reading the batch aggregate so this
+        // transaction serializes against any concurrent sale/batch operation on the
+        // same variant+branch instead of overwriting it with a stale SUM
+        // (docs/inventory-batches-expiry.md hallazgo 2).
+        await tx.$executeRaw(
+          Prisma.sql`SELECT 1 FROM variant_inventory WHERE variant_id = ${batch.variantId} AND branch_id = ${batch.branchId} FOR UPDATE`,
+        );
+
         const { _sum } = await tx.productBatch.aggregate({
           where: { variantId: batch.variantId, branchId: batch.branchId, quantity: { gt: 0 } },
           _sum: { quantity: true },

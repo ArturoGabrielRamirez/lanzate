@@ -5,6 +5,8 @@
  * and returns it with a computed expiryStatus.
  */
 
+import { Prisma } from '@prisma/client';
+
 import { prisma } from '@/features/core';
 import type { PrismaTransactionClient } from '@/features/global/types';
 import { DEFAULT_EXPIRY_THRESHOLD_DAYS } from '@/features/product-expiry/constants';
@@ -62,6 +64,14 @@ export async function createBatchService(
 
     // Sync VariantInventory to reflect the new batch quantity
     if (newBatch.variantId) {
+      // Lock the VariantInventory row before reading the batch aggregate so this
+      // transaction serializes against any concurrent sale/batch operation on the
+      // same variant+branch instead of overwriting it with a stale SUM
+      // (docs/inventory-batches-expiry.md hallazgo 2).
+      await tx.$executeRaw(
+        Prisma.sql`SELECT 1 FROM variant_inventory WHERE variant_id = ${newBatch.variantId} AND branch_id = ${newBatch.branchId} FOR UPDATE`,
+      );
+
       const { _sum } = await tx.productBatch.aggregate({
         where: { variantId: newBatch.variantId, branchId: newBatch.branchId, quantity: { gt: 0 } },
         _sum: { quantity: true },
