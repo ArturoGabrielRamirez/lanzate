@@ -5,10 +5,15 @@ Actualizar al abrir/cerrar cada rama.
 
 ---
 
-## Estado actual — 2026-10-08
+## Estado actual — 2026-10-09
 
-### Rama activa: `feature/barcode-lookup`
-**Estado: lista para audit y merge → v0.75.0**
+### Versión activa: v0.77.6
+
+Últimas ramas completadas:
+- `fix/employee-promotions-permission` → v0.77.3 — `can_manage_promotions` se ignoraba al aceptar invitación
+- `fix/employee-decline-auth` → v0.77.4 — `declineInvitationAction` sin auth, email mismatch no verificado
+- `fix/employee-accept-transaction` → v0.77.5 — `insertStoreEmployeeData` + `acceptStoreInvitationData` sin transacción
+- `fix/employee-minor-cleanup` → v0.77.6 — N+1 en `removeEmployeeAction`, `resendInvitationAction` sin check de status, TS select gaps
 
 ---
 
@@ -41,6 +46,50 @@ Actualizar al abrir/cerrar cada rama.
 ---
 
 ## Deuda técnica pendiente
+
+### Órdenes — ALTA (bloquea merge a producción)
+
+| # | Problema | Rama | Prioridad |
+|---|----------|------|-----------|
+| 1 | `getStoreOrdersAction` sin auth — cualquier usuario puede listar órdenes de cualquier tienda | `fix/orders-list-auth` | 🔴 ALTA |
+| 2 | Todas las order mutations (`createOrder*`, `cancelOrder`, `processRefund`) ignoran permisos granulares (`can_create_orders`, `can_update_orders`, `can_process_refunds`) — solo verifican acceso a la tienda | `fix/orders-granular-permissions` | 🔴 ALTA |
+
+### Órdenes — MEDIA
+
+| # | Problema | Rama | Prioridad |
+|---|----------|------|-----------|
+| 3 | Página `/new-sale` sin guard `can_create_orders` — empleado sin permiso ve la UI aunque la action lo bloquee | `fix/orders-granular-permissions` | 🟡 MEDIA |
+| 4 | Webhook de MercadoPago sin verificación de firma (`x-signature` ignorado) — cualquiera puede simular un pago | `fix/mp-webhook-signature` | 🟡 MEDIA |
+
+### Órdenes — BAJA (backlog)
+
+| # | Problema | Rama | Notas |
+|---|----------|------|-------|
+| 5 | `createOrderRefundAction` con validaciones inline — debería usar schema Yup | `refactor/orders-refund-schema` | Deuda de consistencia |
+| 6 | `getStoreOrdersAction` filtros sin validación Yup | `refactor/orders-filters-schema` | Deuda de consistencia |
+| 7 | Órdenes creadas por ex-empleados sin indicador visual en UI | `feature/orders-employee-indicator` | UX — baja urgencia |
+| 8 | `getOrderDetailAction` auth no auditado completamente | `fix/orders-granular-permissions` | Incluir en mismo fix que #2 |
+
+---
+
+### Empleados — MEDIA
+
+| # | Problema | Rama | Prioridad |
+|---|----------|------|-----------|
+| 9 | Race condition en límite de empleados — dos invitaciones simultáneas en el último slot pueden pasar el límite | `fix/employee-limit-race` | 🟡 MEDIA |
+| 10 | Ocultamiento granular de acciones por rol/permiso en `EmployeesPageContent` / `EmployeeCard` no auditado | pendiente auditar antes de cerrar | 🟡 MEDIA |
+
+### Empleados — BAJA (backlog)
+
+| # | Problema | Rama | Notas |
+|---|----------|------|-------|
+| 11 | Sin email al empleado al ser dado de baja | `feature/employee-offboarding-email` | UX — el empleado se entera al acceder y recibir "acceso denegado" |
+| 12 | Sin botón de renuncia voluntaria | `feature/employee-self-removal` | El empleado debe pedirle al owner que lo dé de baja |
+| 13 | Invitaciones PENDING no canceladas al dar de baja a un Manager | `feature/employee-offboarding-cleanup` | Riesgo: invitaciones "fantasma" enviadas por manager dado de baja |
+
+---
+
+### Expiry / Productos
 
 ### 1. Lotes viejos con `variant_id = null` (MEDIA)
 **Qué pasa:** Los lotes creados ANTES del fix del dialog tienen `variant_id = null` en `product_batches`.
@@ -95,12 +144,19 @@ Para productos con `tracksExpiry = true` y lotes near-expiry, badge discreto en 
 | — | `feature/product-expiry-polish` | ✅ v0.66.0 | |
 | — | `feature/product-form-polish` | ✅ v0.72.0 | Form polish: BUNDLE, expiry en step 3, duplicate warning, isOnSale → hasActiveCampaign |
 | — | `feature/product-form-ux-v1` | ✅ v0.74.0 | Tag input, status visible, auto-fill lote, hint global, UX polish |
+| — | `feature/barcode-lookup` | ✅ v0.75.0 | Scan código de barras → pre-llena nombre/marca/descripción/imagen/SEO/barcode |
+| — | `fix/employee-promotions-permission` | ✅ v0.77.3 | `can_manage_promotions` ignorado al aceptar invitación |
+| — | `fix/employee-decline-auth` | ✅ v0.77.4 | `declineInvitationAction` sin auth + email mismatch |
+| — | `fix/employee-accept-transaction` | ✅ v0.77.5 | Accept invitation sin transacción atómica |
+| — | `fix/employee-minor-cleanup` | ✅ v0.77.6 | N+1, resend sin check de status, TS select gaps |
 | — | `feature/product-categories` | ⏸ Diferida | Stub intencional — sin caso de uso definido. No implementar hasta que haya contenido real. |
-| 1 | `feature/barcode-lookup` | **Audit y merge → v0.75.0** | Scan código de barras → pre-llena nombre/marca/descripción/imagen/SEO/barcode. Open Facts unificado + UPCitemdb + ez-catalog. |
-| 2 | `feature/barcode-cache` | Pendiente | Tabla `BarcodeCache` en Prisma. Lookup → guarda hit en cache → próxima tienda lo obtiene sin llamada API. Ver detalle más abajo. |
-| 3 | `feature/notifications-ui` | Pendiente | Notificador global en header (vencimientos, órdenes, stock crítico). El modelo en DB existe pero sin UI |
-| 4 | `feature/navi-context-persistence` | Pendiente | Chat state en Zustand global + selector de tienda desde /dashboard + contexto empleado |
-| 5 | `feature/navi-knowledge-v1` | Pendiente | FAQ/guía in-app en system prompt. Recién aquí, cuando UX de la app esté fija |
+| **1** | `fix/orders-list-auth` | **Pendiente — 🔴 ALTA** | `getStoreOrdersAction` sin auth — bloquea merge a producción |
+| **2** | `fix/orders-granular-permissions` | **Pendiente — 🔴 ALTA** | Permisos granulares ausentes en todas las order actions + page guard |
+| 3 | `fix/mp-webhook-signature` | Pendiente — MEDIA | Webhook MP sin verificación de firma |
+| 4 | `feature/barcode-cache` | Pendiente | Tabla `BarcodeCache` en Prisma. Lookup → guarda hit en cache |
+| 5 | `feature/notifications-ui` | Pendiente | Notificador global en header (vencimientos, órdenes, stock crítico). El modelo en DB existe pero sin UI |
+| 6 | `feature/navi-context-persistence` | Pendiente | Chat state en Zustand global + selector de tienda desde /dashboard + contexto empleado |
+| 7 | `feature/navi-knowledge-v1` | Pendiente | FAQ/guía in-app en system prompt. Recién aquí, cuando UX de la app esté fija |
 
 ---
 
@@ -322,4 +378,4 @@ Mostrar "otros locales cobran entre $X y $Y" implica exponer datos financieros d
 ---
 
 ## Versión actual
-**v0.75.0** — post barcode-lookup
+**v0.77.6** — post employee lifecycle audit fixes

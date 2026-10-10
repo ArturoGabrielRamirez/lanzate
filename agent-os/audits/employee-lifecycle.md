@@ -245,6 +245,7 @@ N/A — `StoreEmployee` tiene scope de tienda, no de sucursal. Un empleado tiene
 | Feedback de éxito | ✅ | Toast/revalidatePath tras cada acción |
 | **Notificación al empleado al ser dado de baja** | ❌ | No existe. El empleado lo descubre cuando intenta acceder y recibe "acceso denegado" |
 | **Invitaciones pendientes de un empleado dado de baja** | ⚠️ | No hay UI que advierta al owner sobre invitaciones huérfanas |
+| **Ocultamiento granular de acciones por permiso** | ⚠️ | El guard de página bloquea correctamente a quien no tiene `can_manage_employees`. No se auditó si los botones individuales (Invitar, Editar, Dar de baja) se ocultan o deshabilitan dentro de la página para un manager con `can_manage_employees=false` que accede por URL directa habiendo obtenido acceso por otra vía. Pendiente revisar `EmployeesPageContent` y `EmployeeCard` por visibilidad granular por rol/permiso. |
 
 ---
 
