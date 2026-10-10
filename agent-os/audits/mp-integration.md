@@ -257,6 +257,26 @@ ENTERPRISE: 0,     // Solo FREE paga 2% (~5-7% total sumando el arancel de MP)
 
 Modelo: FREE absorbe 2% de Lanzate + ~3-5% de MP ≈ 5-7% total. Sobre $20.000 = ~$1.000, considerado razonable. PRO/ENTERPRISE solo pagan el arancel que MP cobra directamente.
 
+### IVA diferido — env var `LANZATE_FEE_VAT_RATE`
+
+Lanzate arranca como **monotributista** → `LANZATE_FEE_VAT_RATE=0` (o ausente). El 2% llega limpio, sin IVA.
+
+Cuando Lanzate se inscriba como **Responsable Inscripto**, setear `LANZATE_FEE_VAT_RATE=0.21` en Vercel. El servicio automáticamente calcula `2% × 1.21 = 2.42%` bruto, de modo que tras pagar el 21% de IVA a ARCA queda el 2% neto original.
+
+Implementado en `resolveSellerCheckoutCredentialsService` — sin tocar código en el momento del cambio de figura legal.
+
+**Costo neto de Lanzate por figura legal (orden de $10.000, plan FREE):**
+
+| Figura | Fee bruto MP | IVA | IIBB ~4% | Neto aprox. |
+|---|---|---|---|---|
+| Monotributista | $200 (2%) | — | incluido en cuota | ~$200 |
+| SAS / RI | $242 (2.42%) | −$42 | −$8 | ~$192 |
+
+**Pendiente antes de facturar como RI:**
+- Registrar el `marketplaceFee` por `payment_id` en DB para factura mensual consolidada por vendedor (hoy no se persiste ese monto)
+- Verificar comportamiento del `marketplace_fee` ante devoluciones/contracargos en sandbox
+- Evaluar mínimo de fee para tickets chicos (en $1.500 el 2% son $30)
+
 ---
 
 ### ⚠️ MEDIA — NEEDS_REAUTH no se notifica al dueño
