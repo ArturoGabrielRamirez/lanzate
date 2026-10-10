@@ -168,3 +168,9 @@ export interface ChargebackNotificationEmailProps {
 export interface BillingChargebackAlertEmailProps {
   chargebackId: string;
 }
+
+export interface MpNeedsReauthEmailProps {
+  email: string;
+  storeName: string;
+  settingsUrl: string;
+}
