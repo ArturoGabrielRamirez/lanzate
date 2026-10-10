@@ -245,17 +245,17 @@ Ambos leen `process.env.MP_ORDERS_WEBHOOK_URL`. En `.env.example` la variable fu
 
 ---
 
-### ⚠️ MEDIA — Comisiones marketplace son PLACEHOLDER
+### ✅ Comisiones marketplace — definidas
 
 **Archivo:** `features/marketplace/constants/commission.constants.ts`
 
 ```ts
-FREE: 0.06,    // 6% — PLACEHOLDER
-PRO: 0.04,     // 4% — PLACEHOLDER
-ENTERPRISE: 0.025, // 2.5% — PLACEHOLDER
+FREE: 0.02,        // 2% — PRO y ENTERPRISE ya pagan suscripción mensual,
+PRO: 0,            // por lo que Lanzate no aplica comisión adicional.
+ENTERPRISE: 0,     // Solo FREE paga 2% (~5-7% total sumando el arancel de MP)
 ```
 
-No se puede lanzar split payments a producción sin decisión de negocio firmada. Hay que definirlos con Arturo.
+Modelo: FREE absorbe 2% de Lanzate + ~3-5% de MP ≈ 5-7% total. Sobre $20.000 = ~$1.000, considerado razonable. PRO/ENTERPRISE solo pagan el arancel que MP cobra directamente.
 
 ---
 

@@ -155,6 +155,25 @@ Antes del refactor existía `/stores/[subdomain]/products/expiry`. Debería redi
 
 ## Ideas futuras anotadas durante desarrollo
 
+### Precios diferenciados por método de pago ("precio efectivo")
+
+Idea: cuando el vendedor quiere que el precio varíe según el medio de pago,
+poder mostrar en la tienda online el precio base (efectivo/transferencia)
+y el precio con MP (precio base + recargo). Similar al "precio en efectivo"
+que usan muchos comercios argentinos.
+
+Casos de uso:
+- Tarjeta de producto muestra "Efectivo $10.000 / Con MP $10.500"
+- Vendedor no sube precios manualmente — el recargo configurado se aplica visualmente en la grilla
+
+Hoy el recargo solo se muestra en el checkout (al seleccionar el método de pago).
+La nueva funcionalidad lo mostraría desde la card del producto o al menos en el resumen del carrito antes de llegar al checkout.
+
+**Rama sugerida:** `feature/mp-precio-efectivo`
+**Dependencia:** primero `feature/mp-commission-transparency` (mostrar comisiones al vendedor)
+
+---
+
 ### Lote inicial en formulario de creación de producto
 Al activar `tracksExpiry`, aparece sección colapsable "Lote inicial (opcional)" en el step de Config/Opciones, sin salir a Operaciones. Elimina el 90% de la fricción actual.
 ```
