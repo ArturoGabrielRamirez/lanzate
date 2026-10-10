@@ -2393,7 +2393,13 @@
           "transfer": "Transfer",
           "other": "Other",
           "account": "Account",
-          "mercadopago": "MercadoPago"
+          "mercadopago": "MercadoPago",
+          "mpQr": {
+            "loading": "Generating QR...",
+            "refresh": "Refresh QR",
+            "scanHint": "Scan to pay with MercadoPago",
+            "error": "Could not generate QR"
+          }
         },
         "noAddress": "No address"
       }

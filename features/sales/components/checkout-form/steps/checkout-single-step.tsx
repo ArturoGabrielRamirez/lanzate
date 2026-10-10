@@ -9,7 +9,7 @@ import {
 import { Info } from 'lucide-react'
 import { nanoid } from 'nanoid'
 import { useTranslations } from 'next-intl'
-import { useCallback, useEffect, useMemo, useRef, useTransition } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useRef, useTransition } from 'react'
 import { useState } from 'react'
 import { useHotkeys } from 'react-hotkeys-hook'
 
@@ -20,6 +20,7 @@ import { Item } from '@/features/global/components/item/item'
 import { InlineShortcut, ShortcutHint, WithShortcut } from '@/features/global/components/keyboard-shortcuts/shortcut-hint'
 import { Typography } from '@/features/global/components/typography/typography/typography'
 import { formatCurrency } from '@/features/global/utils/format-currency'
+import { MpDynamicQrBlock } from '@/features/marketplace/components/mp-dynamic-qr-block'
 import { BalanceBar } from '@/features/sales/components/checkout-form/balance-bar'
 import { AddressItem } from '@/features/sales/components/checkout-form/item-suffixes/address-item'
 import { BranchItem } from '@/features/sales/components/checkout-form/item-suffixes/branch-item'
@@ -34,8 +35,8 @@ import {
   ALL_CHECKOUT_MODES,
   MODES_ALLOW_PARTIAL,
 } from '@/features/sales/constants/checkout-form'
-import { MODES_WITHOUT_PAYMENT } from '@/features/sales/constants/pos'
 import { CHECKOUT_MODE_ICONS } from '@/features/sales/constants/checkout-mode-icons.constants'
+import { MODES_WITHOUT_PAYMENT } from '@/features/sales/constants/pos'
 import { paymentCellFocus } from '@/features/sales/stores/payment-cell-focus'
 import { paymentNavActive } from '@/features/sales/stores/payment-nav-active'
 import type { CheckoutPaymentMethod, CheckoutPaymentRow, CheckoutSingleStepProps } from '@/features/sales/types/checkout-form.types'
@@ -556,8 +557,8 @@ export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeli
                   const isLastRow = idx === values.payments.length - 1
                   const isHighlighted = focusedRowId === row.id
                   return (
+                  <Fragment key={row.id}>
                   <div
-                    key={row.id}
                     data-payment-row={row.id}
                     onFocusCapture={() => setFocusedRowId(row.id)}
                     onBlurCapture={(e) => {
@@ -617,6 +618,10 @@ export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeli
                       </Button>
                     )}
                   </div>
+                  {row.method === 'MERCADOPAGO' && storeId && (
+                    <MpDynamicQrBlock storeId={storeId} amount={parseFloat(row.amount) || 0} />
+                  )}
+                  </Fragment>
                   )
                 })}
 
