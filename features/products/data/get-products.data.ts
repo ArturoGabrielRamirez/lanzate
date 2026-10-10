@@ -99,7 +99,10 @@ export async function getProductsData(
               where: filters.branchId ? { branchId: filters.branchId } : undefined,
               include: {
                 branch: {
-                  select: { name: true },
+                  // deletedAt is selected (not filtered) so downstream callers can
+                  // exclude archived branches from stock-availability calculations
+                  // without changing the existing totalStock/inventory semantics here.
+                  select: { name: true, deletedAt: true },
                 },
               },
             },
@@ -152,7 +155,11 @@ export async function getProductsData(
         promotionalPrice: variant.promotionalPrice?.toNumber() ?? null,
         cost: variant.cost?.toNumber() ?? null,
         totalStock: _inventory.reduce((sum, inv) => sum + inv.quantity, 0),
-        inventory: _inventory.map((inv) => ({ branchName: inv.branch.name, quantity: inv.quantity })),
+        inventory: _inventory.map((inv) => ({
+          branchName: inv.branch.name,
+          quantity: inv.quantity,
+          branchDeletedAt: inv.branch.deletedAt,
+        })),
         attributeValues: _prismaAttributeValues ? _prismaAttributeValues.map(av => ({
           value: av.attributeValue.value,
           attribute: {

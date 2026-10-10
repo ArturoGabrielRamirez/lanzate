@@ -13,6 +13,7 @@ import { getProductsAction } from '@/features/products/actions';
 import { PRODUCT_STATUS_ACTIVE } from '@/features/products/constants';
 import { StorefrontProductGrid } from '@/features/storefront/components/storefront-product-grid';
 import type { FeaturedProductsSectionProps } from '@/features/storefront/types/storefront.types';
+import { mapProductsToStorefront } from '@/features/storefront/utils/mapping';
 import { Link } from '@/i18n/navigation';
 
 export async function FeaturedProductsSection({
@@ -48,23 +49,7 @@ export async function FeaturedProductsSection({
                     {heading}
                 </Title>
                 <StorefrontProductGrid
-                    products={products.map((p) => ({
-                        id: p.id,
-                        name: p.name,
-                        slug: p.slug,
-                        isNew: p.isNew,
-                        isOnSale: p.isOnSale,
-                        isFeatured: p.isFeatured,
-                        images: p.images.map((img) => ({
-                            url: img.url,
-                            altText: img.altText,
-                            isPrimary: img.isPrimary,
-                        })),
-                        variants: p.variants.map((v) => ({
-                            price: v.price.toString(),
-                            promotionalPrice: v.promotionalPrice?.toString() ?? null,
-                        })),
-                    }))}
+                    products={mapProductsToStorefront(products)}
                     storeSubdomain={storeSubdomain}
                     emptyMessage={t('comingSoon')}
                 />

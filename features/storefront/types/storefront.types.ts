@@ -61,6 +61,8 @@ export interface StorefrontProduct {
     isNew: boolean;
     isOnSale: boolean;
     isFeatured: boolean;
+    /** True when the product has zero stock across all active (non-archived) branches. */
+    isOutOfStock: boolean;
     images: Array<{
         url: string;
         altText: string | null;
