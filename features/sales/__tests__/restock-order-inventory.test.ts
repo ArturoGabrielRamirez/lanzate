@@ -6,7 +6,7 @@
  * Uses a minimal in-memory fake of the Prisma transaction client instead of mocking
  * @/lib/prisma, since restockOrderInventoryData receives `tx` directly as input.
  */
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { PrismaTransactionClient } from '@/features/global/types';
 import { restockOrderInventoryData } from '@/features/sales/data/restock-order-inventory.data';
@@ -40,7 +40,7 @@ interface UpsertArgs {
   update: { quantity: { increment: number } };
 }
 
-function createFakeTx() {
+function createFakeTx(tracksExpiryByVariant = new Map<string, boolean>()) {
   const movements: FakeMovement[] = [];
   const inventory = new Map<string, number>();
 
@@ -71,7 +71,7 @@ function createFakeTx() {
       findMany: async ({ where }: FindManyArgs) =>
         where.id.in.map((id) => ({
           id,
-          product: { trackInventory: true },
+          product: { trackInventory: true, tracksExpiry: tracksExpiryByVariant.get(id) ?? false },
         })),
     },
     variantInventory: {
@@ -194,5 +194,66 @@ describe('restockOrderInventoryData — cumulative per-item restock cap', () => 
     expect(fake.inventory.get('variant-1_branch-1')).toBe(6);
     const newMovement = fake.movements.find((m) => m.type === 'CANCEL_RESTOCK');
     expect(newMovement?.quantityDelta).toBe(6);
+  });
+});
+
+describe('restockOrderInventoryData — ProductBatch visibility warning (hallazgo 4)', () => {
+  it('warns when restocking a variant whose product tracks expiry, without touching ProductBatch', async () => {
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    const tracksExpiryByVariant = new Map([['variant-expiry', true]]);
+    const fake = createFakeTx(tracksExpiryByVariant);
+
+    await restockOrderInventoryData({
+      tx: fake.tx,
+      orderId: 'order-1',
+      items: [
+        {
+          orderItemId: 'item-1',
+          variantId: 'variant-expiry',
+          branchId: 'branch-1',
+          quantity: 5,
+        },
+      ],
+      createdByUserId: 'user-1',
+    });
+
+    // VariantInventory still goes up correctly — this is a visibility warning,
+    // not a block.
+    expect(fake.inventory.get('variant-expiry_branch-1')).toBe(5);
+    expect(warnSpy).toHaveBeenCalledWith(
+      expect.stringContaining('ProductBatch'),
+      'variant-expiry',
+      expect.anything(),
+      'branch-1',
+      expect.anything(),
+      5,
+    );
+
+    warnSpy.mockRestore();
+  });
+
+  it('does not warn when the product does not track expiry', async () => {
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    const fake = createFakeTx(new Map([['variant-1', false]]));
+
+    await restockOrderInventoryData({
+      tx: fake.tx,
+      orderId: 'order-1',
+      items: [
+        {
+          orderItemId: 'item-1',
+          variantId: 'variant-1',
+          branchId: 'branch-1',
+          quantity: 5,
+        },
+      ],
+      createdByUserId: 'user-1',
+    });
+
+    expect(warnSpy).not.toHaveBeenCalled();
+
+    warnSpy.mockRestore();
   });
 });
