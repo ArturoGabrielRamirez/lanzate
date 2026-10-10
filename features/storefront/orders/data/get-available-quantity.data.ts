@@ -42,11 +42,21 @@ export async function isVariantInventoryTracked(
  * Computes available quantity for a variant at a branch using the given
  * Prisma client (or transaction client). Called internally by both the
  * standalone helper and the order-creation transaction (after locking).
+ *
+ * `options.lock` (default `true`) controls whether the `FOR UPDATE` row-lock
+ * below is taken. Read-only UI paths (product detail, checkout branch
+ * selector) call this via `getAvailableQuantityData` just to display a
+ * number — no write follows, so locking only adds contention under load for
+ * no consistency benefit. Pass `{ lock: false }` there. Paths that go on to
+ * write an `InventoryReservation` in the same transaction (POS seña,
+ * storefront order creation, via `validateAvailableStockData`) keep the lock
+ * (docs/inventory-availability.md hallazgo 6).
  */
 export async function computeAvailableQuantity(
   variantId: string,
   branchId: string,
-  tx: TxOrClient
+  tx: TxOrClient,
+  options: { lock?: boolean } = { lock: true }
 ): Promise<number> {
   const variant = await tx.productVariant.findUnique({
     where: { id: variantId },
@@ -58,11 +68,13 @@ export async function computeAvailableQuantity(
   // When inventory is not tracked the product is always available.
   if (!variant.product.trackInventory) return 9999
 
-  // Acquire a row-lock so concurrent reads within the same transaction see
-  // a consistent view of stock before any write occurs.
-  await tx.$executeRaw(
-    Prisma.sql`SELECT 1 FROM variant_inventory WHERE variant_id = ${variantId} AND branch_id = ${branchId} FOR UPDATE`
-  )
+  if (options.lock ?? true) {
+    // Acquire a row-lock so concurrent reads within the same transaction see
+    // a consistent view of stock before any write occurs.
+    await tx.$executeRaw(
+      Prisma.sql`SELECT 1 FROM variant_inventory WHERE variant_id = ${variantId} AND branch_id = ${branchId} FOR UPDATE`
+    )
+  }
 
   const inventory = await tx.variantInventory.findUnique({
     where: { variantId_branchId: { variantId, branchId } },
@@ -80,6 +92,11 @@ export async function computeAvailableQuantity(
  * Returns the number of units currently available for reservation at a given
  * branch. Runs inside its own read transaction.
  *
+ * Skips the `FOR UPDATE` row-lock (`{ lock: false }`) — this is a read-only
+ * path for UI display (product detail, checkout branch selector), and the
+ * transaction does nothing besides this one read, so there's nothing for the
+ * lock to protect (docs/inventory-availability.md hallazgo 6).
+ *
  * Returns 0    — variant not found or all stock reserved.
  * Returns 9999 — product does not track inventory (unlimited).
  */
@@ -88,7 +105,7 @@ export async function getAvailableQuantityData(
   branchId: string
 ): Promise<number> {
   return prisma.$transaction(async (tx) =>
-    computeAvailableQuantity(variantId, branchId, tx)
+    computeAvailableQuantity(variantId, branchId, tx, { lock: false })
   )
 }
 

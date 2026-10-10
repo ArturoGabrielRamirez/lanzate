@@ -11,7 +11,7 @@
  * pattern as restock-order-inventory.test.ts) instead of mocking
  * @/lib/prisma, since both functions under test receive `tx` directly.
  */
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { PrismaTransactionClient } from '@/features/global/types';
 import { isVariantInventoryTracked } from '@/features/storefront/orders/data/get-available-quantity.data';
@@ -37,11 +37,11 @@ function createFakeTx(variants: Map<string, Variant>, inventoryQty = new Map<str
         return quantity === undefined ? null : { quantity };
       },
     },
-    $executeRaw: async () => 1,
+    $executeRaw: vi.fn(async () => 1),
     $queryRaw: async () => [{ reserved: 0 }],
   };
 
-  return tx as unknown as PrismaTransactionClient;
+  return tx as unknown as PrismaTransactionClient & { $executeRaw: ReturnType<typeof vi.fn> };
 }
 
 describe('isVariantInventoryTracked', () => {
@@ -105,6 +105,20 @@ describe('validateVariantAvailabilityData — trackInventory=true', () => {
     await expect(
       validateVariantAvailabilityData('v1', 3, 'branch-1', tx)
     ).resolves.toBeUndefined();
+  });
+
+  // Hallazgo 6 (docs/inventory-availability.md): this write path (seña →
+  // InventoryReservation) must keep taking the FOR UPDATE row-lock — only
+  // the read-only UI path (getAvailableQuantityData) was changed to skip it.
+  it('still takes the FOR UPDATE row-lock before reserving stock', async () => {
+    const tx = createFakeTx(
+      new Map([['v1', { trackInventory: true }]]),
+      new Map([['v1_branch-1', 10]])
+    );
+
+    await validateVariantAvailabilityData('v1', 3, 'branch-1', tx);
+
+    expect(tx.$executeRaw).toHaveBeenCalledTimes(1);
   });
 
   it('throws Variant not found when the variant does not exist and quantity > 0', async () => {
