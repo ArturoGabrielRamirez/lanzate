@@ -59,3 +59,52 @@ export async function getAvailableQuantityData(
     computeAvailableQuantity(variantId, branchId, tx)
   )
 }
+
+/**
+ * Validate Available Stock Data
+ *
+ * Single shared "is there enough stock to reserve this?" check, used by every
+ * channel that holds stock via an InventoryReservation (storefront order
+ * creation, POS seña). Built directly on `computeAvailableQuantity`, so the
+ * lock (`FOR UPDATE` on variant_inventory, taken inside that function) and the
+ * availability math (`quantity - sum(active reservations)`) only exist in one
+ * place — previously the POS path (`validateVariantAvailabilityData`) compared
+ * against raw `quantity` without subtracting active reservations, while the
+ * storefront path (`validateReservableStock`) took its own redundant explicit
+ * lock on top of `computeAvailableQuantity`'s internal one
+ * (docs/inventory-sale-deduction.md hallazgos 2, 5, 6).
+ *
+ * Caller must run this inside the transaction that will go on to write the
+ * InventoryReservation — the lock only protects concurrent readers/writers
+ * for the lifetime of that transaction.
+ *
+ * @throws Error - "Variant not found" if the variant doesn't exist
+ * @throws Error - "Insufficient stock" if available < requestedQuantity
+ */
+export async function validateAvailableStockData(
+  variantId: string,
+  branchId: string,
+  requestedQuantity: number,
+  tx: TxOrClient
+): Promise<void> {
+  const available = await computeAvailableQuantity(variantId, branchId, tx)
+
+  // computeAvailableQuantity returns 0 both when the variant doesn't exist
+  // and when it exists but has no stock left — disambiguate only in the
+  // case that matters (a non-zero request against zero availability).
+  if (available === 0 && requestedQuantity > 0) {
+    const variantCheck = await tx.productVariant.findUnique({
+      where: { id: variantId },
+      select: { id: true },
+    })
+    if (!variantCheck) {
+      throw new Error(`Variant not found: ${variantId}`)
+    }
+  }
+
+  if (available < requestedQuantity) {
+    throw new Error(
+      `Insufficient stock for variant ${variantId} at branch ${branchId}. Available: ${available}, Requested: ${requestedQuantity}`
+    )
+  }
+}
