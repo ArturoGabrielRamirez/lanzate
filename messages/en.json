@@ -4781,6 +4781,7 @@
       "descriptionHeading": "Description",
       "addToCart": "Add to cart",
       "noStock": "Out of stock",
+      "maxInCart": "You already have the max available in your cart",
       "loading": "Checking stock...",
       "selectVariant": "Select a variant",
       "promoBadge": "Promo: {name}",

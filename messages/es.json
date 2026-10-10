@@ -4785,6 +4785,7 @@
       "descriptionHeading": "Descripción",
       "addToCart": "Agregar al carrito",
       "noStock": "Sin stock",
+      "maxInCart": "Ya tenés el máximo disponible en el carrito",
       "loading": "Verificando stock...",
       "selectVariant": "Seleccioná una variante",
       "promoBadge": "Promo: {name}",
