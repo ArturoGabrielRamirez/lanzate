@@ -1,14 +1,7 @@
 import { ChargebackNotificationEmail } from '@/features/global/components/email-templates/ChargebackNotificationEmail'
 import { sendEmail } from '@/features/global/services/email.service'
 import { findStoreOwnerEmailData } from '@/features/sales/data/find-store-owner-email.data'
-
-interface OrderChargebackDetails {
-  storeId: string
-  orderId: string
-  saleNumber: number
-  amount: number
-  currency: string
-}
+import type { OrderChargebackDetails } from '@/features/sales/types/webhook.types'
 
 export async function notifyOrderChargebackService({
   storeId,

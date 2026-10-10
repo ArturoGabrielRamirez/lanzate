@@ -5,6 +5,14 @@ export interface StoreOwnerEmailInfo {
   ownerEmail: string
 }
 
+export interface OrderChargebackDetails {
+  storeId: string
+  orderId: string
+  saleNumber: number
+  amount: number
+  currency: string
+}
+
 export type CreateOrderPaymentWebhookEventInput = {
   providerEventId: string | null
   topic: string | null
