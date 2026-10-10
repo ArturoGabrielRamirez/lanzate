@@ -23,6 +23,8 @@ import {
   handleSubscriptionPreapprovalUpdated,
 } from '@/features/billing/services'
 import type { WebhookNotification } from '@/features/billing/types/billing'
+import { BillingChargebackAlertEmail } from '@/features/global/components/email-templates/BillingChargebackAlertEmail'
+import { sendEmail } from '@/features/global/services/email.service'
 import { sha256 } from '@/features/global/utils/hash'
 import { handleMpOrderPaymentWebhookService } from '@/features/sales/services/handle-mp-order-payment-webhook.service'
 import { verifyMpWebhookSignature } from '@/features/sales/services/verify-mp-webhook-signature.service'
@@ -105,11 +107,19 @@ async function processBillingAsync(body: WebhookNotification): Promise<void> {
       await handleSubscriptionPreapprovalUpdated(data.id)
       break
     case 'chargebacks':
-    case 'chargeback':
-      // Chargeback (contracargo) opened by a buyer. Log for now — a dedicated
-      // handler and owner notification can be added in feature/mp-chargebacks.
-      console.warn(`[mp-webhook] Chargeback received: id=${data.id}`)
+    case 'chargeback': {
+      const alertEmail = process.env.LANZATE_ALERT_EMAIL
+      if (alertEmail) {
+        sendEmail({
+          to: alertEmail,
+          subject: `⚠️ Contracargo en facturación Lanzate — ID: ${data.id}`,
+          react: BillingChargebackAlertEmail({ chargebackId: data.id }),
+        }).catch((e) => console.error('[mp-webhook] Billing chargeback alert email error:', e))
+      } else {
+        console.warn(`[mp-webhook] Billing chargeback received: id=${data.id} (set LANZATE_ALERT_EMAIL to receive alerts)`)
+      }
       break
+    }
 
     default:
       console.log(`[mp-webhook] Unknown billing event type: ${notificationType}`)

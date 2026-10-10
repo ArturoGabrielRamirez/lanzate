@@ -143,3 +143,16 @@ export interface StoreInvitationEmailProps {
   role: 'MANAGER' | 'EMPLOYEE';
   inviteUrl: string;
 }
+
+export interface ChargebackNotificationEmailProps {
+  email: string;
+  storeName: string;
+  orderNumber: string;
+  amount: number;
+  currency: string;
+  orderId: string;
+}
+
+export interface BillingChargebackAlertEmailProps {
+  chargebackId: string | number;
+}
