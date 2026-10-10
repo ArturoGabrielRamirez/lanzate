@@ -4884,7 +4884,8 @@
       "branch": {
         "title": "Sucursal",
         "emptyCart": "Agregá productos al carrito para ver las sucursales disponibles.",
-        "disabledTooltip": "Stock insuficiente en esta sucursal para uno o más artículos del carrito."
+        "disabledTooltip": "Stock insuficiente en esta sucursal para uno o más artículos del carrito.",
+        "allDisabled": "No hay stock suficiente en ninguna sucursal para los productos de tu carrito."
       },
       "fulfillment": {
         "title": "Tipo de entrega",

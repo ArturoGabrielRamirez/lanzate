@@ -31,6 +31,7 @@ export function CheckoutBranchSection({
   const t = useTranslations('storefront.checkout')
 
   const selectedBranch = branches.find((b) => b.branchId === selectedBranchId)
+  const allBranchesDisabled = branches.length > 0 && branches.every((b) => b.disabled)
 
   return (
     <div className="space-y-4">
@@ -43,6 +44,11 @@ export function CheckoutBranchSection({
         <p className="text-sm" style={sfMutedText}>{t('branch.emptyCart')}</p>
       ) : (
         <div className="space-y-2">
+          {allBranchesDisabled && (
+            <p className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm font-medium text-destructive">
+              {t('branch.allDisabled')}
+            </p>
+          )}
           <TooltipProvider>
             {branches.map((branch) => {
               const isSelected = selectedBranchId === branch.branchId
