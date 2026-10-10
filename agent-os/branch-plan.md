@@ -155,6 +155,25 @@ Antes del refactor existía `/stores/[subdomain]/products/expiry`. Debería redi
 
 ## Ideas futuras anotadas durante desarrollo
 
+### Precios diferenciados por método de pago ("precio efectivo")
+
+Idea: cuando el vendedor quiere que el precio varíe según el medio de pago,
+poder mostrar en la tienda online el precio base (efectivo/transferencia)
+y el precio con MP (precio base + recargo). Similar al "precio en efectivo"
+que usan muchos comercios argentinos.
+
+Casos de uso:
+- Tarjeta de producto muestra "Efectivo $10.000 / Con MP $10.500"
+- Vendedor no sube precios manualmente — el recargo configurado se aplica visualmente en la grilla
+
+Hoy el recargo solo se muestra en el checkout (al seleccionar el método de pago).
+La nueva funcionalidad lo mostraría desde la card del producto o al menos en el resumen del carrito antes de llegar al checkout.
+
+**Rama sugerida:** `feature/mp-precio-efectivo`
+**Dependencia:** primero `feature/mp-commission-transparency` (mostrar comisiones al vendedor)
+
+---
+
 ### Lote inicial en formulario de creación de producto
 Al activar `tracksExpiry`, aparece sección colapsable "Lote inicial (opcional)" en el step de Config/Opciones, sin salir a Operaciones. Elimina el 90% de la fricción actual.
 ```
@@ -189,7 +208,8 @@ Para productos con `tracksExpiry = true` y lotes near-expiry, badge discreto en 
 | 1 | `fix/mp-redirect-checkout-split` | Pendiente 🔴 ALTA | `createMercadoPagoOrderCheckoutService` usa token de plataforma — sin split payment. También renombra `MP_ORDERS_WEBHOOK_URL` → `MP_WEBHOOK_URL` |
 | 2 | `feature/mp-chargebacks` | Pendiente | DB record + notificación al owner en chargeback de orden y suscripción |
 | 3 | `feature/mp-connection-status-alerts` | Pendiente | Badge/email para NEEDS_REAUTH — el dueño no sabe si su conexión expiró |
-| 4 | `feature/mp-qr-dinamico` | Pendiente | QR de cobro en POS — cliente escanea con app MP y paga al instante |
+| 4 | `feature/mp-commission-transparency` | Pendiente | Mostrar comisión de Lanzate (marketplace_fee) en MercadoPagoConnectCard + hint de recargo en sección Avanzado |
+| 5 | `feature/mp-qr-dinamico` | Pendiente | QR de cobro en POS — cliente escanea con app MP y paga al instante |
 | 5 | `feature/mp-point` | Pendiente | Integración con terminal física MP Point para cobros con tarjeta presencial |
 | 6 | `feature/barcode-cache` | Pendiente | Tabla `BarcodeCache` en Prisma. Lookup → guarda hit en cache |
 | 5 | `feature/notifications-ui` | Pendiente | Notificador global en header (vencimientos, órdenes, stock crítico). El modelo en DB existe pero sin UI |
