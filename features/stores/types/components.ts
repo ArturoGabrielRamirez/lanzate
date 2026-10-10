@@ -168,12 +168,16 @@ export interface BranchListContainerProps {
     total: number;
     storeId: string;
     subdomain: string;
+    /** Whether the current user can manage stock (gates the transfer-stock trigger) */
+    canManageStock?: boolean;
 }
 
 export interface BranchListFetcherProps {
     storeId: string;
     subdomain: string;
     searchParams: RawSearchParams;
+    /** Whether the current user can manage stock (gates the transfer-stock trigger) */
+    canManageStock?: boolean;
 }
 
 export interface BranchFiltersProps {
@@ -189,6 +193,8 @@ export interface BranchCardRowProps {
     branch: SerializedBranch;
     storeId: string;
     subdomain: string;
+    /** Whether the current user can manage stock (gates the transfer-stock trigger) */
+    canManageStock?: boolean;
 }
 
 export interface BranchStockSummaryProps {

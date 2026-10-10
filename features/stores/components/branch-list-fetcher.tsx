@@ -15,6 +15,7 @@ export async function BranchListFetcher({
     storeId,
     subdomain,
     searchParams,
+    canManageStock = true,
 }: BranchListFetcherProps) {
     const t = await getTranslations('store.branchFetcher');
     const { search, sortBy, sortOrder, page, pageSize } =
@@ -45,6 +46,7 @@ export async function BranchListFetcher({
             total={result.payload.total}
             storeId={storeId}
             subdomain={subdomain}
+            canManageStock={canManageStock}
         />
     );
 }

@@ -43,7 +43,7 @@ import type { BranchCardRowProps } from "@/features/stores/types";
  * Desktop grid: Branch name | Address | Contact | Hours | Actions
  * Mobile: header only (name + icon), details revealed via expandable section.
  */
-export function BranchCardRow({ branch, storeId, subdomain }: BranchCardRowProps) {
+export function BranchCardRow({ branch, storeId, subdomain, canManageStock = true }: BranchCardRowProps) {
     const t = useTranslations('store.branches');
     const locale = useLocale();
     const [transferOpen, setTransferOpen] = useState(false);
@@ -193,10 +193,12 @@ export function BranchCardRow({ branch, storeId, subdomain }: BranchCardRowProps
                                         </DropDrawerItem>
                                     }
                                 />
-                                <DropDrawerItem onSelect={() => setTransferOpen(true)}>
-                                    <ArrowRightLeft className="h-4 w-4 mr-2" />
-                                    {t('transferStock')}
-                                </DropDrawerItem>
+                                {canManageStock && (
+                                    <DropDrawerItem onSelect={() => setTransferOpen(true)}>
+                                        <ArrowRightLeft className="h-4 w-4 mr-2" />
+                                        {t('transferStock')}
+                                    </DropDrawerItem>
+                                )}
                                 {!branch.isMain && (
                                     <DropDrawerItem onSelect={handleSetMain} disabled={isSettingMain}>
                                         <Star className="h-4 w-4 mr-2" />
@@ -235,16 +237,18 @@ export function BranchCardRow({ branch, storeId, subdomain }: BranchCardRowProps
                                 }
                             />
                         </WithShortcut>
-                        <Button
-                            variant="outline"
-                            size="icon-xs"
-                            aria-label={t('transferStock')}
-                            tooltip={t('transferStock')}
-                            data-row-interactive="true"
-                            onClick={(e) => { e.stopPropagation(); setTransferOpen(true); }}
-                        >
-                            <ArrowRightLeft className="h-3.5 w-3.5" />
-                        </Button>
+                        {canManageStock && (
+                            <Button
+                                variant="outline"
+                                size="icon-xs"
+                                aria-label={t('transferStock')}
+                                tooltip={t('transferStock')}
+                                data-row-interactive="true"
+                                onClick={(e) => { e.stopPropagation(); setTransferOpen(true); }}
+                            >
+                                <ArrowRightLeft className="h-3.5 w-3.5" />
+                            </Button>
+                        )}
                         {!branch.isMain && (
                             <Button
                                 variant="outline"
@@ -340,12 +344,14 @@ export function BranchCardRow({ branch, storeId, subdomain }: BranchCardRowProps
                 </BaseCardExpandable>
             </BaseCard>
 
-            <TransferStockDialog
-                context={{ type: "branch", branchId: branch.id, branchName: branch.name }}
-                storeId={storeId}
-                open={transferOpen}
-                onOpenChange={setTransferOpen}
-            />
+            {canManageStock && (
+                <TransferStockDialog
+                    context={{ type: "branch", branchId: branch.id, branchName: branch.name }}
+                    storeId={storeId}
+                    open={transferOpen}
+                    onOpenChange={setTransferOpen}
+                />
+            )}
             <DeleteBranchDialog
                 branchId={branch.id}
                 storeId={storeId}

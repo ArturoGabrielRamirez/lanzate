@@ -505,6 +505,9 @@ export interface VariantDetailActionsCardProps {
   variant: AdminVariantDetail;
   subdomain: string;
   canDelete?: boolean;
+  canEdit?: boolean;
+  /** Whether the current user can manage stock (gates the transfer-stock trigger) */
+  canManageStock?: boolean;
 }
 
 export interface VariantDetailActionsFetcherProps {

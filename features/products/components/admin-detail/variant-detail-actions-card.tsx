@@ -38,6 +38,7 @@ export function VariantDetailActionsCard({
   subdomain,
   canDelete = true,
   canEdit = true,
+  canManageStock = true,
 }: VariantDetailActionsCardProps) {
   const t = useTranslations();
   const router = useRouter();
@@ -118,15 +119,17 @@ export function VariantDetailActionsCard({
             }
           />
         )}
-        <TransferStockDialog
-          context={{ type: "variant", variantId: variant.id, variantLabel: variant.sku }}
-          storeId={product.storeId}
-          trigger={
-            <Button variant="outline" size="sm" className="justify-start w-full" startIcon={<ArrowLeftRight className="size-3.5" />}>
-              {t(VARIANT_DETAIL_MESSAGES.TRANSFER_BUTTON)}
-            </Button>
-          }
-        />
+        {canManageStock && (
+          <TransferStockDialog
+            context={{ type: "variant", variantId: variant.id, variantLabel: variant.sku }}
+            storeId={product.storeId}
+            trigger={
+              <Button variant="outline" size="sm" className="justify-start w-full" startIcon={<ArrowLeftRight className="size-3.5" />}>
+                {t(VARIANT_DETAIL_MESSAGES.TRANSFER_BUTTON)}
+              </Button>
+            }
+          />
+        )}
         <Button variant="outline" size="sm" className="justify-start" startIcon={<ExternalLink className="size-3.5" />} asChild>
           <Link href={productHref}>{t(VARIANT_DETAIL_MESSAGES.VIEW_PRODUCT_BUTTON)}</Link>
         </Button>

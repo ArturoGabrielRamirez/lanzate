@@ -17,6 +17,10 @@ export async function VariantDetailActionsFetcher({ variantId, subdomain }: Vari
   const accessContext = await getStoreAccessContextData(subdomain.toLowerCase(), dbUser.id);
   const canDelete = accessContext?.isOwner || accessContext?.permissions?.can_update_products === true;
   const canEdit = accessContext?.isOwner || accessContext?.permissions?.can_update_products === true;
+  // Gates the "Transferir stock" trigger — same criterion the server action
+  // already enforces via requireStoreAccessForAction(storeId, userId, 'can_manage_stock').
+  // See docs/inventory-branch-transfer.md hallazgo 2.
+  const canManageStock = accessContext?.isOwner || accessContext?.permissions?.can_manage_stock === true;
 
   return (
     <VariantDetailActionsCard
@@ -24,6 +28,7 @@ export async function VariantDetailActionsFetcher({ variantId, subdomain }: Vari
       subdomain={subdomain}
       canDelete={canDelete}
       canEdit={canEdit}
+      canManageStock={canManageStock}
     />
   );
 }

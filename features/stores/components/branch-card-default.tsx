@@ -44,7 +44,7 @@ import type { BranchCardRowProps } from "@/features/stores/types";
  * - md: icon-only buttons
  * - lg+: icon + text buttons
  */
-export function BranchCardDefault({ branch, storeId, subdomain }: BranchCardRowProps) {
+export function BranchCardDefault({ branch, storeId, subdomain, canManageStock = true }: BranchCardRowProps) {
     const t = useTranslations('store.branches');
     const locale = useLocale();
     const [transferOpen, setTransferOpen] = useState(false);
@@ -182,10 +182,12 @@ export function BranchCardDefault({ branch, storeId, subdomain }: BranchCardRowP
                                     </DropDrawerGroup>
                                     <DropDrawerSeparator />
                                     <DropDrawerGroup>
-                                        <DropDrawerItem onSelect={() => setTransferOpen(true)}>
-                                            <ArrowRightLeft className="h-4 w-4 mr-2" />
-                                            {t('transferStock')}
-                                        </DropDrawerItem>
+                                        {canManageStock && (
+                                            <DropDrawerItem onSelect={() => setTransferOpen(true)}>
+                                                <ArrowRightLeft className="h-4 w-4 mr-2" />
+                                                {t('transferStock')}
+                                            </DropDrawerItem>
+                                        )}
                                         {!branch.isMain && (
                                             <DropDrawerItem onSelect={handleSetMain} disabled={isSettingMain}>
                                                 <Star className="h-4 w-4 mr-2" />
@@ -220,15 +222,17 @@ export function BranchCardDefault({ branch, storeId, subdomain }: BranchCardRowP
                                     </Button>
                                 }
                             />
-                            <Button
-                                variant="outline"
-                                size="icon-sm"
-                                aria-label={t('transferStock')}
-                                tooltip={t('transferStock')}
-                                onClick={() => setTransferOpen(true)}
-                            >
-                                <ArrowRightLeft />
-                            </Button>
+                            {canManageStock && (
+                                <Button
+                                    variant="outline"
+                                    size="icon-sm"
+                                    aria-label={t('transferStock')}
+                                    tooltip={t('transferStock')}
+                                    onClick={() => setTransferOpen(true)}
+                                >
+                                    <ArrowRightLeft />
+                                </Button>
+                            )}
                             {!branch.isMain && (
                                 <Button
                                     variant="outline"
@@ -280,12 +284,14 @@ export function BranchCardDefault({ branch, storeId, subdomain }: BranchCardRowP
             </BaseCard>
 
             {/* Dialogs rendered outside DropDrawer to avoid Radix auto-close conflict */}
-            <TransferStockDialog
-                context={{ type: "branch", branchId: branch.id, branchName: branch.name }}
-                storeId={storeId}
-                open={transferOpen}
-                onOpenChange={setTransferOpen}
-            />
+            {canManageStock && (
+                <TransferStockDialog
+                    context={{ type: "branch", branchId: branch.id, branchName: branch.name }}
+                    storeId={storeId}
+                    open={transferOpen}
+                    onOpenChange={setTransferOpen}
+                />
+            )}
             <DeleteBranchDialog
                 branchId={branch.id}
                 storeId={storeId}
