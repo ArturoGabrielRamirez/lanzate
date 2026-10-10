@@ -308,7 +308,44 @@ Si el comprador inicia el checkout pero nunca paga, queda un `OrderPayment` en e
 
 ---
 
-## 6. Features MP no implementadas (próximas ramas)
+## 6. UI — Visibilidad de comisiones y recargos
+
+### Qué tiene el vendedor disponible hoy
+
+| Elemento | Ubicación | Estado |
+|---|---|---|
+| Conectar/desconectar cuenta MP | Settings → Pagos → sección MercadoPago | ✅ |
+| Estado de conexión (badge CONNECTED/NEEDS_REAUTH) | `MercadoPagoConnectCard` | ✅ |
+| Fecha de conexión y seller ID | `MercadoPagoConnectCard` — solo cuando CONNECTED | ✅ |
+| Configurar recargo para MercadoPago (% o fijo) | Settings → Pagos → sucursal → configurar → Avanzado | ✅ |
+| Recargo visible al comprador en checkout | `CheckoutPaymentSection` y `CheckoutOrderSummary` | ✅ |
+
+### Qué NO tiene el vendedor
+
+| Gap | Impacto |
+|---|---|
+| La comisión de Lanzate (`marketplace_fee`) no se muestra en ningún lugar de la UI | El vendedor conecta sin saber que Lanzate descuenta 6%/4%/2.5% de cada cobro. Descubre la diferencia recién al ver los ingresos en su cuenta MP — riesgo de desconfianza |
+| No hay orientación de cuánto recarga MP por su cuenta | La sección "Avanzado" existe pero no tiene un texto de ayuda que explique que MP también descuenta su arancel (~2.79%–4.99% según medio de pago), ni sugiere un recargo compensatorio |
+| No hay desglose de descuentos al vendedor | El vendedor no puede ver "de $10.000, recibí $8.400 porque MP descontó $500 y Lanzate $1.100" |
+
+### Cadena real de descuentos (lo que el vendedor necesita entender)
+
+```
+Precio de la orden: $10.000
+  − arancel MP:         ~$499  (4.99% crédito 1 cuota — varía por medio de pago y cuotas)
+  − marketplace_fee:    ~$600  (6% plan FREE, 4% PRO, 2.5% ENTERPRISE)
+= recibe el vendedor: ~$8.901
+```
+
+### Rama sugerida
+
+`feature/mp-commission-transparency` — Agregar a `MercadoPagoConnectCard`:
+- Info card con la comisión de Lanzate según el plan del dueño ("Lanzate retiene el 6% de cada cobro con MercadoPago")
+- Texto de ayuda en la sección Avanzado del método de pago explicando que MP también descuenta su arancel y sugiriendo configurar un recargo
+
+---
+
+## 8. Features MP no implementadas (próximas ramas)
 
 | Feature | Prioridad | Rama sugerida | Descripción |
 |---|---|---|---|
@@ -322,7 +359,7 @@ Si el comprador inicia el checkout pero nunca paga, queda un `OrderPayment` en e
 
 ---
 
-## 7. Arquitectura MP — Diagrama de tokens
+## 9. Arquitectura MP — Diagrama de tokens
 
 ```
 Lanzate Platform Account
@@ -340,7 +377,7 @@ Store Owner Account (conectado vía OAuth)
 
 ---
 
-## 8. Decisión de merge
+## 10. Decisión de merge
 
 **No mergear mientras exista el bug de ALTA** (`create-mercadopago-order-checkout.service.ts` usando token de plataforma). Si el redirect checkout no está en uso en producción, se puede mergear el audit y deferir el fix, pero hay que confirmar que ningún comprador usa ese flow.
 
@@ -348,7 +385,7 @@ Las demás deudas son MEDIA/BAJA y pueden abordarse en ramas separadas post-merg
 
 ---
 
-## 9. Acciones inmediatas sugeridas
+## 11. Acciones inmediatas sugeridas
 
 1. **Confirmar** si `createMercadoPagoOrderCheckoutService` (redirect) está activo en producción o si todos los checkouts van por Bricks
 2. **Verificar** en Vercel que exista `MP_WEBHOOK_URL` (si se borró `MP_ORDERS_WEBHOOK_URL`)

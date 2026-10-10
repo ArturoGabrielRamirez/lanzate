@@ -189,7 +189,8 @@ Para productos con `tracksExpiry = true` y lotes near-expiry, badge discreto en 
 | 1 | `fix/mp-redirect-checkout-split` | Pendiente 🔴 ALTA | `createMercadoPagoOrderCheckoutService` usa token de plataforma — sin split payment. También renombra `MP_ORDERS_WEBHOOK_URL` → `MP_WEBHOOK_URL` |
 | 2 | `feature/mp-chargebacks` | Pendiente | DB record + notificación al owner en chargeback de orden y suscripción |
 | 3 | `feature/mp-connection-status-alerts` | Pendiente | Badge/email para NEEDS_REAUTH — el dueño no sabe si su conexión expiró |
-| 4 | `feature/mp-qr-dinamico` | Pendiente | QR de cobro en POS — cliente escanea con app MP y paga al instante |
+| 4 | `feature/mp-commission-transparency` | Pendiente | Mostrar comisión de Lanzate (marketplace_fee) en MercadoPagoConnectCard + hint de recargo en sección Avanzado |
+| 5 | `feature/mp-qr-dinamico` | Pendiente | QR de cobro en POS — cliente escanea con app MP y paga al instante |
 | 5 | `feature/mp-point` | Pendiente | Integración con terminal física MP Point para cobros con tarjeta presencial |
 | 6 | `feature/barcode-cache` | Pendiente | Tabla `BarcodeCache` en Prisma. Lookup → guarda hit en cache |
 | 5 | `feature/notifications-ui` | Pendiente | Notificador global en header (vencimientos, órdenes, stock crítico). El modelo en DB existe pero sin UI |
