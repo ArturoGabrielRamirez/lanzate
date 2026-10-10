@@ -11,6 +11,8 @@ import type { User } from '@prisma/client';
  */
 export type CreateUserParams = Pick<User, 'email' | 'username' | 'supabaseId'> & {
   displayName?: string | null;
+  signupIpAddress?: string | null;
+  signupUserAgent?: string | null;
 };
 
 /**

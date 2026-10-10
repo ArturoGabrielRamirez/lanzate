@@ -7,7 +7,7 @@ Actualizar al abrir/cerrar cada rama.
 
 ## Estado actual — 2026-10-10
 
-### Versión activa: v0.77.9
+### Versión activa: v0.78.0
 
 Últimas ramas completadas:
 - `fix/employee-promotions-permission` → v0.77.3 — `can_manage_promotions` se ignoraba al aceptar invitación
@@ -17,7 +17,10 @@ Actualizar al abrir/cerrar cada rama.
 - `fix/orders-list-auth` → v0.77.7 — `getStoreOrdersAction` y `getLastOrdersAction` sin auth
 - `fix/orders-granular-permissions` → v0.77.8 — `can_create_orders`, `can_update_orders`, `can_process_refunds` en todas las order actions
 - `fix/mp-webhook-signature` → v0.77.9 — webhook unificado `/api/mercadopago`, firma HMAC, chargebacks logeados
-- `audit/mp-integration` → v0.77.9 (en curso) — auditoría completa de integración MP
+- `audit/mp-integration` → v0.77.9 — auditoría completa de integración MP
+- `feature/mp-chargebacks` → v0.78.0 — emails de contracargo (orden → owner, billing → `LANZATE_ALERT_EMAIL`), emails de activación de suscripción (usuario + alerta interna), captura de IP y user-agent en signup (`users.signup_ip_address` / `users.signup_user_agent`)
+
+**Acción pendiente post-deploy:** habilitar evento "Contracargos" en el portal MP → webhook `https://lanzate.app/api/mercadopago`. Configurar `LANZATE_ALERT_EMAIL=jiamafox@gmail.com` en Vercel si aún no está.
 
 ---
 
@@ -206,7 +209,7 @@ Para productos con `tracksExpiry = true` y lotes near-expiry, badge discreto en 
 | — | `fix/mp-webhook-signature` | ✅ v0.77.9 | Webhook unificado + firma HMAC + chargebacks |
 | — | `audit/mp-integration` | ✅ v0.77.9 | Auditoría completa: `agent-os/audits/mp-integration.md` |
 | 1 | `fix/mp-redirect-checkout-split` | Pendiente 🔴 ALTA | `createMercadoPagoOrderCheckoutService` usa token de plataforma — sin split payment. También renombra `MP_ORDERS_WEBHOOK_URL` → `MP_WEBHOOK_URL` |
-| 2 | `feature/mp-chargebacks` | Pendiente | DB record + notificación al owner en chargeback de orden y suscripción |
+| 2 | `feature/mp-chargebacks` | ✅ v0.78.0 | Emails contracargo + activación suscripción + IP signup |
 | 3 | `feature/mp-connection-status-alerts` | Pendiente | Badge/email para NEEDS_REAUTH — el dueño no sabe si su conexión expiró |
 | 4 | `feature/mp-commission-transparency` | Pendiente | Mostrar comisión de Lanzate (marketplace_fee) en MercadoPagoConnectCard + hint de recargo en sección Avanzado |
 | 5 | `feature/mp-qr-dinamico` | Pendiente | QR de cobro en POS — cliente escanea con app MP y paga al instante |
@@ -309,11 +312,11 @@ Esto + edición inline desde la lista de productos elimina el 90% de la fricció
 ### MercadoPago — integraciones pendientes
 
 **Webhook unificado:** `https://lanzate.app/api/mercadopago` — ruta a billing (sin `user_id`) o marketplace orders (con `user_id`). Secret: `MP_WEBHOOK_SECRET` en Vercel.
-Eventos habilitados en portal MP: ✅ Pagos (legacy) + ✅ Planes y suscripciones + ✅ Contracargos (agregar en portal cuando se implemente `feature/mp-chargebacks`).
+Eventos habilitados en portal MP: ✅ Pagos (legacy) + ✅ Planes y suscripciones + ✅ Contracargos (habilitar en portal MP post-deploy de v0.78.0).
 
 | Feature | Rama sugerida | Notas |
 |---------|--------------|-------|
-| Contracargos con notificación al owner | `feature/mp-chargebacks` | Hoy llegan al webhook y se loguean. Falta: guardar en DB + badge en dashboard + email al owner |
+| Contracargos con notificación al owner | `feature/mp-chargebacks` ✅ | Email al owner del local + alerta interna a `LANZATE_ALERT_EMAIL`. Badge en dashboard → diferido a `feature/notifications-ui` |
 | QR Dinámico en POS | `feature/mp-qr-dinamico` | Genera un QR de cobro desde el POS; el cliente lo escanea con la app MP. Elimina el "mandame el alias" presencial |
 | MP Point (terminal física) | `feature/mp-point` | Integración con lector de tarjetas MP Point vía Bluetooth. Para negocios con mostrador físico |
 | Split de comisión de plataforma | `feature/mp-split` | Divide automáticamente cada pago entre el vendedor y Lanzate. Requiere definir modelo de comisión antes de encarar |
@@ -448,4 +451,4 @@ Mostrar "otros locales cobran entre $X y $Y" implica exponer datos financieros d
 ---
 
 ## Versión actual
-**v0.77.6** — post employee lifecycle audit fixes
+**v0.78.0** — mp-chargebacks: emails contracargo + activación suscripción + IP signup
