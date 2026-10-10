@@ -20,7 +20,7 @@ export async function createOrderRefundAction(
 
     const storeId = await getOrderStoreIdData(input.orderId)
     if (!storeId) throw new Error(ORDER_ERROR_MESSAGES.NOT_FOUND)
-    await requireStoreAccessForAction(storeId, dbUser.id)
+    await requireStoreAccessForAction(storeId, dbUser.id, 'can_process_refunds')
 
     const result = await createOrderRefundService({
       orderId: input.orderId,

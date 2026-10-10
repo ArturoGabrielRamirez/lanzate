@@ -50,10 +50,23 @@ export async function restockOrderInventoryData(
 
   const variants = await tx.productVariant.findMany({
     where: { id: { in: variantIds } },
-    include: { product: { select: { trackInventory: true } } },
+    include: { product: { select: { trackInventory: true, tracksExpiry: true } } },
   })
 
   const trackMap = new Map(variants.map((v) => [v.id, v.product.trackInventory]))
+
+  // Known gap, documented and accepted (docs/inventory-cancel-refund.md hallazgo 4):
+  // this function only ever increments VariantInventory, never ProductBatch. A unit
+  // sold from a near-expiry batch (FEFO, see deductBatchInventoryFifo) that gets
+  // restocked here reappears in the general count but isn't tied back to any batch
+  // or expiry date. Synthesizing a ProductBatch row here would require inventing an
+  // expiry date for a batch we have no record of (InventoryMovement doesn't track
+  // which batch(es) a sale consumed) — worse than no batch at all, since a fabricated
+  // date can make expired stock look fresh or vice versa. Same tradeoff already
+  // accepted in the opposite drift direction, see deduct-batch-inventory-fifo.ts and
+  // docs/branch-delete.md hallazgo #97. We only log for visibility, same rationale as
+  // the FIFO deduction warnings below.
+  const expiryMap = new Map(variants.map((v) => [v.id, v.product.tracksExpiry]))
 
   // Group by (variantId, branchId) for the VariantInventory increment (that
   // table is keyed by that pair), but keep one InventoryMovement per order
@@ -74,6 +87,19 @@ export async function restockOrderInventoryData(
 
     const remaining = item.quantity - (restockedByItem.get(item.orderItemId) ?? 0)
     if (remaining <= 0) continue
+
+    if (expiryMap.get(item.variantId)) {
+      // Non-fatal, does not block the restock: VariantInventory still goes up correctly,
+      // only ProductBatch traceability is lost for this quantity. See comment above.
+      console.warn(
+        '[ProductBatch] Restocking variant with tracksExpiry without updating ProductBatch',
+        item.variantId,
+        '— branch',
+        item.branchId,
+        '— quantity',
+        remaining,
+      )
+    }
 
     const key = `${item.variantId}_${item.branchId}`
     const current = quantitiesByKey.get(key)
