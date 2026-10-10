@@ -3516,6 +3516,7 @@
       "actions": {
         "cancel": "Cancel order",
         "cancelConfirmation": "Are you sure you want to cancel this order?",
+        "cancelRefundNote": "Refunding money is independent from restocking inventory — you can process a refund at any time, even after cancelling this order.",
         "cancelSuccess": "Order cancelled",
         "print": "Print receipt",
         "refund": "Refund",
@@ -3552,6 +3553,7 @@
       "addPaymentDescription": "Pending amount: {pending}",
       "lockedAmountHint": "Amount locked — multiple payments are disabled for this store.",
       "refundDescription": "Refund up to {amount} back to the customer. This records the refund in Lanzate — if the payment was made via MercadoPago, issue the actual money transfer from your MercadoPago account (Activity → Refund money); it isn't triggered automatically from here.",
+      "cancelledRefundNotice": "This order is cancelled. You can still refund the money — it's independent from restocking inventory.",
       "refundReason": "Refund reason",
       "refundReasonPlaceholder": "Optional note for the refund",
       "itemsReturned": "Items were returned to inventory",

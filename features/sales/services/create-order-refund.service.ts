@@ -19,10 +19,16 @@ export async function createOrderRefundService(input: CreateOrderRefundInput) {
     const order = await getOrderForRefundData(tx, orderId)
     if (!order) throw new Error('Order not found')
 
-    if (order.lifecycleStatus === 'CANCELLED') {
-      throw new Error('CANNOT_REFUND_CANCELLED_ORDER')
-    }
-
+    // Deliberately NOT gated on order.lifecycleStatus (docs/inventory-cancel-refund.md,
+    // hallazgo 6, product decision 2026-10-10): money refunds and stock restocking are
+    // independent concerns, and a CANCELLED order must still be refundable — otherwise
+    // cancelling without restocking permanently strands the customer's money with no
+    // path back. Safe to allow unconditionally because:
+    // - recalculateOrderPaymentStatus only reads payments/refunds, never lifecycleStatus.
+    // - restockOrderInventoryData (below, when stockReturnMode !== 'NONE') caps the
+    //   restocked quantity per OrderItem against ANY prior CANCEL_RESTOCK/RETURN_RESTOCK
+    //   movement (hallazgos 1/2) — calling it again after a cancellation that already
+    //   restocked everything just restocks 0 more, it never double-restocks.
     const alreadyRefunded = await sumSucceededOrderRefundsData(tx, orderId)
     const refundableBalance = order.paidTotal.sub(alreadyRefunded)
 
