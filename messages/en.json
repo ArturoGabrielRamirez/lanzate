@@ -1909,7 +1909,9 @@
           "connectError": "We couldn't start the MercadoPago connection. Please try again.",
           "disconnectSuccess": "MercadoPago account disconnected",
           "disconnectError": "We couldn't disconnect your MercadoPago account. Please try again.",
-          "refreshError": "We couldn't refresh the connection status. Please try again."
+          "refreshError": "We couldn't refresh the connection status. Please try again.",
+          "commissionLabel": "Lanzate fee",
+          "commissionNoFee": "No fee (PRO plan)"
         }
       },
       "pos": {

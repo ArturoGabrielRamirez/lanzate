@@ -1918,7 +1918,9 @@
           "connectError": "No pudimos iniciar la conexión con MercadoPago. Intentá de nuevo.",
           "disconnectSuccess": "Cuenta de MercadoPago desconectada",
           "disconnectError": "No pudimos desconectar tu cuenta de MercadoPago. Intentá de nuevo.",
-          "refreshError": "No pudimos actualizar el estado de la conexión. Intentá de nuevo."
+          "refreshError": "No pudimos actualizar el estado de la conexión. Intentá de nuevo.",
+          "commissionLabel": "Comisión Lanzate",
+          "commissionNoFee": "Sin comisión (plan PRO)"
         }
       },
       "pos": {
