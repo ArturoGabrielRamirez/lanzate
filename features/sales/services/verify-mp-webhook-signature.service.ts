@@ -20,7 +20,7 @@ export function verifyMpWebhookSignature(
   xSignatureHeader: string | null,
   dataId: string | null,
 ): boolean {
-  const secret = process.env.MP_ORDERS_WEBHOOK_SECRET;
+  const secret = process.env.MP_WEBHOOK_SECRET;
   if (!secret) return false;
 
   if (!xSignatureHeader || !dataId) return false;
