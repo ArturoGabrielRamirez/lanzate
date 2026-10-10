@@ -840,6 +840,8 @@
       "batchNotFound": "Lote no encontrado",
       "adjustmentNotFound": "No hay un reporte pendiente para este lote. Primero usá 'Reportar para revisión' para solicitar el ajuste.",
       "batchAlreadyApproved": "Este ajuste ya fue aprobado",
+      "batchNotOnHold": "Este lote no tiene un hold de crédito a proveedor pendiente",
+      "creditedQuantityExceedsBatch": "La cantidad acreditada no puede superar la cantidad del lote",
       "createFailed": "No se pudo crear el lote",
       "actionFailed": "No se pudo realizar la accion sobre el lote",
       "ownerPendingDeletion": "No se pueden crear lotes mientras haya un borrado de cuenta pendiente — tuyo o del dueño de la tienda."

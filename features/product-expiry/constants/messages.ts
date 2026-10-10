@@ -18,6 +18,8 @@ export const PRODUCT_EXPIRY_ERROR_MESSAGES = {
   ADJUSTMENT_NOT_FOUND: 'errors.productExpiry.adjustmentNotFound',
   BATCH_ALREADY_APPROVED: 'errors.productExpiry.batchAlreadyApproved',
   BATCH_ALREADY_REPORTED: 'errors.productExpiry.batchAlreadyReported',
+  BATCH_NOT_ON_HOLD: 'errors.productExpiry.batchNotOnHold',
+  CREDITED_QUANTITY_EXCEEDS_BATCH: 'errors.productExpiry.creditedQuantityExceedsBatch',
   CREATE_FAILED: 'errors.productExpiry.createFailed',
   ACTION_FAILED: 'errors.productExpiry.actionFailed',
   OWNER_PENDING_DELETION: 'errors.productExpiry.ownerPendingDeletion',

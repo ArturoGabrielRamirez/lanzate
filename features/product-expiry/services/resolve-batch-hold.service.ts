@@ -12,6 +12,7 @@ import type { PrismaTransactionClient } from '@/features/global/types';
 import { PRODUCT_EXPIRY_ERROR_MESSAGES } from '@/features/product-expiry/constants/messages';
 import { updateBatchHoldStatusData } from '@/features/product-expiry/data/update-batch-hold-status.data';
 import { updateBatchQuantityData } from '@/features/product-expiry/data/update-batch-quantity.data';
+import { BatchHoldStatus } from '@/features/product-expiry/types';
 import type { ResolveBatchHoldServiceInput } from '@/features/product-expiry/types';
 
 import type { ProductBatch } from '@prisma/client';
@@ -31,6 +32,10 @@ export async function resolveBatchHoldService(
 
   if (!batch) {
     throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.BATCH_NOT_FOUND);
+  }
+
+  if (batch.holdStatus !== BatchHoldStatus.PENDING_CREDIT) {
+    throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.BATCH_NOT_ON_HOLD);
   }
 
   if (input.creditedQuantity !== null && input.creditedQuantity !== undefined && input.creditedQuantity > batch.quantity) {
