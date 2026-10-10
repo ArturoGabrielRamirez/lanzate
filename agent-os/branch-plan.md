@@ -77,7 +77,27 @@ Actualizar al abrir/cerrar cada rama.
 | # | Problema | Rama | Prioridad |
 |---|----------|------|-----------|
 | 9 | Race condition en límite de empleados — dos invitaciones simultáneas en el último slot pueden pasar el límite | `fix/employee-limit-race` | 🟡 MEDIA |
-| 10 | Ocultamiento granular de acciones por rol/permiso en `EmployeesPageContent` / `EmployeeCard` no auditado | pendiente auditar antes de cerrar | 🟡 MEDIA |
+
+---
+
+### Auditoría global de visibilidad UI por permiso — MEDIA
+
+La auditoría de empleados marcó como pendiente verificar si los botones de acción se ocultan/deshabilitan en la UI cuando el empleado no tiene el permiso correspondiente (las actions ya lo bloquean, pero la UI puede mostrarlo igual).
+
+**Scope:** toda feature con permisos granulares.
+
+| Feature | Elementos a auditar |
+|---------|---------------------|
+| Empleados | Invitar, Editar, Dar de baja |
+| Productos | Crear, Editar, Eliminar, Activar/Desactivar |
+| Órdenes | Crear orden, Cancelar, Procesar reembolso, Ver detalle |
+| Vencimientos | Agregar lote, Aprobar ajuste, Resolver hold |
+| Sucursales | Crear, Editar, Eliminar |
+| Configuración | Editar info de tienda, Métodos de pago, Horarios |
+
+**Rama:** `audit/ui-permissions-global` → produce `agent-os/audits/ui-permissions-global.md` → de ahí salen fix branches por severidad.
+
+**Cuándo:** después de cerrar los ALTA de órdenes. No bloquea nada porque las actions ya rechazan — es deuda de UX, no de seguridad.
 
 ### Empleados — BAJA (backlog)
 
