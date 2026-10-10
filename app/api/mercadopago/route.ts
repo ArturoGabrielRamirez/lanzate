@@ -113,7 +113,7 @@ async function processBillingAsync(body: WebhookNotification): Promise<void> {
         sendEmail({
           to: alertEmail,
           subject: `⚠️ Contracargo en facturación Lanzate — ID: ${data.id}`,
-          react: BillingChargebackAlertEmail({ chargebackId: data.id }),
+          react: BillingChargebackAlertEmail({ chargebackId: String(data.id) }),
         }).catch((e) => console.error('[mp-webhook] Billing chargeback alert email error:', e))
       } else {
         console.warn(`[mp-webhook] Billing chargeback received: id=${data.id} (set LANZATE_ALERT_EMAIL to receive alerts)`)

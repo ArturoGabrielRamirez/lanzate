@@ -154,5 +154,5 @@ export interface ChargebackNotificationEmailProps {
 }
 
 export interface BillingChargebackAlertEmailProps {
-  chargebackId: string | number;
+  chargebackId: string;
 }
