@@ -144,6 +144,18 @@ export interface StoreInvitationEmailProps {
   inviteUrl: string;
 }
 
+export interface SubscriptionActivatedEmailProps {
+  email: string;
+  planName: string;
+  nextBillingDate?: string;
+}
+
+export interface NewSubscriptionAlertEmailProps {
+  userEmail: string;
+  planName: string;
+  nextBillingDate?: string;
+}
+
 export interface ChargebackNotificationEmailProps {
   email: string;
   storeName: string;
