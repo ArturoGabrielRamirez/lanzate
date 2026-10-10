@@ -170,9 +170,12 @@ Para productos con `tracksExpiry = true` y lotes near-expiry, badge discreto en 
 | — | `fix/employee-accept-transaction` | ✅ v0.77.5 | Accept invitation sin transacción atómica |
 | — | `fix/employee-minor-cleanup` | ✅ v0.77.6 | N+1, resend sin check de status, TS select gaps |
 | — | `feature/product-categories` | ⏸ Diferida | Stub intencional — sin caso de uso definido. No implementar hasta que haya contenido real. |
-| **1** | `fix/orders-list-auth` | **Pendiente — 🔴 ALTA** | `getStoreOrdersAction` sin auth — bloquea merge a producción |
-| **2** | `fix/orders-granular-permissions` | **Pendiente — 🔴 ALTA** | Permisos granulares ausentes en todas las order actions + page guard |
-| 3 | `fix/mp-webhook-signature` | Pendiente — MEDIA | Webhook MP sin verificación de firma |
+| — | `fix/orders-list-auth` | ✅ v0.77.7 | `getStoreOrdersAction` sin auth |
+| — | `fix/orders-granular-permissions` | ✅ v0.77.8 | Permisos granulares en todas las order actions |
+| — | `fix/mp-webhook-signature` | **En curso → próximo merge** | Webhook unificado + firma + contracargos |
+| 1 | `feature/mp-chargebacks` | Pendiente | Notificación al owner cuando llega un contracargo (hoy solo se loguea) |
+| 2 | `feature/mp-qr-dinamico` | Pendiente | QR de cobro en POS — cliente escanea con app MP y paga al instante |
+| 3 | `feature/mp-point` | Pendiente | Integración con terminal física MP Point para cobros con tarjeta presencial |
 | 4 | `feature/barcode-cache` | Pendiente | Tabla `BarcodeCache` en Prisma. Lookup → guarda hit en cache |
 | 5 | `feature/notifications-ui` | Pendiente | Notificador global en header (vencimientos, órdenes, stock crítico). El modelo en DB existe pero sin UI |
 | 6 | `feature/navi-context-persistence` | Pendiente | Chat state en Zustand global + selector de tienda desde /dashboard + contexto empleado |
@@ -267,6 +270,18 @@ Esto + edición inline desde la lista de productos elimina el 90% de la fricció
 | Internal notes en órdenes | `feature/orders-internal-notes` | Notas operativas internas, no visibles al cliente |
 | /my-orders como tab en perfil | `feature/account-my-orders` | Historial del cliente bajo ProfileAdminSidebar |
 | Unclaim de órdenes | `feature/orders-unclaim` | Liberar una orden reclamada (edge case operativo) |
+
+### MercadoPago — integraciones pendientes
+
+**Webhook unificado:** `https://lanzate.app/api/mercadopago` — ruta a billing (sin `user_id`) o marketplace orders (con `user_id`). Secret: `MP_WEBHOOK_SECRET` en Vercel.
+Eventos habilitados en portal MP: ✅ Pagos (legacy) + ✅ Planes y suscripciones + ✅ Contracargos (agregar en portal cuando se implemente `feature/mp-chargebacks`).
+
+| Feature | Rama sugerida | Notas |
+|---------|--------------|-------|
+| Contracargos con notificación al owner | `feature/mp-chargebacks` | Hoy llegan al webhook y se loguean. Falta: guardar en DB + badge en dashboard + email al owner |
+| QR Dinámico en POS | `feature/mp-qr-dinamico` | Genera un QR de cobro desde el POS; el cliente lo escanea con la app MP. Elimina el "mandame el alias" presencial |
+| MP Point (terminal física) | `feature/mp-point` | Integración con lector de tarjetas MP Point vía Bluetooth. Para negocios con mostrador físico |
+| Split de comisión de plataforma | `feature/mp-split` | Divide automáticamente cada pago entre el vendedor y Lanzate. Requiere definir modelo de comisión antes de encarar |
 
 ### Analytics
 | Feature | Rama sugerida | Notas |

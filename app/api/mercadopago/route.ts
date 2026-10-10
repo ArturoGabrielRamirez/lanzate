@@ -104,6 +104,13 @@ async function processBillingAsync(body: WebhookNotification): Promise<void> {
     case 'subscription_preapproval':
       await handleSubscriptionPreapprovalUpdated(data.id)
       break
+    case 'chargebacks':
+    case 'chargeback':
+      // Chargeback (contracargo) opened by a buyer. Log for now — a dedicated
+      // handler and owner notification can be added in feature/mp-chargebacks.
+      console.warn(`[mp-webhook] Chargeback received: id=${data.id}`)
+      break
+
     default:
       console.log(`[mp-webhook] Unknown billing event type: ${notificationType}`)
   }
