@@ -1,9 +1,8 @@
 import { prisma } from '@/lib/prisma'
 
-export interface StoreOwnerEmailInfo {
-  storeName: string
-  ownerEmail: string
-}
+import type { StoreOwnerEmailInfo } from '@/features/sales/types/webhook.types'
+
+export type { StoreOwnerEmailInfo }
 
 export async function findStoreOwnerEmailData(storeId: string): Promise<StoreOwnerEmailInfo | null> {
   const result = await prisma.store.findUnique({
