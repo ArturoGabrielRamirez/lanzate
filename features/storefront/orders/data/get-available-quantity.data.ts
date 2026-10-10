@@ -7,6 +7,38 @@ import { prisma } from '@/lib/prisma'
 type TxOrClient = PrismaTransactionClient | PrismaClient
 
 /**
+ * Is Variant Inventory Tracked
+ *
+ * Single shared "does trackInventory=false mean unlimited stock for this
+ * variant?" check. Before this helper, the same `product.trackInventory`
+ * lookup existed independently in three places with three different ways
+ * of expressing "unlimited" (POS paid: `continue` skipping the deduction
+ * block entirely; POS seña: early `return` before reading inventory;
+ * storefront: the literal `9999` inside `computeAvailableQuantity` below) —
+ * same rule, three implementations (docs/inventory-availability.md hallazgo 5).
+ *
+ * `computeAvailableQuantity` does NOT use this helper — it already fetches
+ * the full variant (to also detect "variant not found") in one query, so
+ * routing through this helper there would add a second round-trip to the
+ * highest-traffic read path (storefront availability checks). Only callers
+ * that don't already need the full variant row should use this.
+ *
+ * @returns true if the variant's product tracks inventory (stock has a
+ * ceiling); false if tracking is off (unlimited) or the variant doesn't exist.
+ */
+export async function isVariantInventoryTracked(
+  variantId: string,
+  tx: TxOrClient
+): Promise<boolean> {
+  const variant = await tx.productVariant.findUnique({
+    where: { id: variantId },
+    select: { product: { select: { trackInventory: true } } },
+  })
+
+  return variant?.product.trackInventory ?? false
+}
+
+/**
  * Computes available quantity for a variant at a branch using the given
  * Prisma client (or transaction client). Called internally by both the
  * standalone helper and the order-creation transaction (after locking).

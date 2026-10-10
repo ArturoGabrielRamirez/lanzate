@@ -7,6 +7,7 @@ import { maybeCompleteOrderLifecycle } from '@/features/sales/data/maybe-complet
 import { recalculateOrderPaymentStatus } from '@/features/sales/data/recalculate-order-payment-status.data'
 import type { AddOrderPaymentDataInput } from '@/features/sales/types/order-creation.types'
 import { createOrderEventData } from '@/features/sales/utils/create-order-event-data'
+import { isVariantInventoryTracked } from '@/features/storefront/orders/data/get-available-quantity.data'
 
 const { Decimal } = Prisma
 
@@ -85,12 +86,9 @@ export async function addOrderPaymentData(input: AddOrderPaymentDataInput): Prom
       for (const variantId of sortedVariantIds) {
         const quantity = quantitiesByVariant.get(variantId)!
 
-        const variant = await tx.productVariant.findUnique({
-          where: { id: variantId },
-          select: { product: { select: { trackInventory: true } } },
-        })
+        const tracked = await isVariantInventoryTracked(variantId, tx)
 
-        if (!variant?.product.trackInventory) continue
+        if (!tracked) continue
 
         // Pessimistic lock before reading inventory
         await tx.$executeRaw(
