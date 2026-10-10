@@ -7,7 +7,7 @@ Actualizar al abrir/cerrar cada rama.
 
 ## Estado actual — 2026-10-10
 
-### Versión activa: v0.78.0
+### Versión activa: v0.81.0
 
 Últimas ramas completadas:
 - `fix/employee-promotions-permission` → v0.77.3 — `can_manage_promotions` se ignoraba al aceptar invitación
@@ -210,8 +210,8 @@ Para productos con `tracksExpiry = true` y lotes near-expiry, badge discreto en 
 | — | `audit/mp-integration` | ✅ v0.77.9 | Auditoría completa: `agent-os/audits/mp-integration.md` |
 | 1 | `fix/mp-redirect-checkout-split` | Pendiente 🔴 ALTA | `createMercadoPagoOrderCheckoutService` usa token de plataforma — sin split payment. También renombra `MP_ORDERS_WEBHOOK_URL` → `MP_WEBHOOK_URL` |
 | 2 | `feature/mp-chargebacks` | ✅ v0.78.0 | Emails contracargo + activación suscripción + IP signup |
-| 3 | `feature/mp-connection-status-alerts` | Pendiente | Badge/email para NEEDS_REAUTH — el dueño no sabe si su conexión expiró |
-| 4 | `feature/mp-commission-transparency` | Pendiente | Mostrar comisión de Lanzate (marketplace_fee) en MercadoPagoConnectCard + hint de recargo en sección Avanzado |
+| 3 | `feature/mp-connection-status-alerts` | ✅ v0.80.0 | Badge/email para NEEDS_REAUTH — banner en dashboard + email al owner |
+| 4 | `feature/mp-commission-transparency` | ✅ v0.81.0 | Muestra comisión Lanzate en MercadoPagoConnectCard cuando CONNECTED (2% FREE, sin comisión PRO) |
 | 5 | `feature/mp-qr-dinamico` | Pendiente | QR de cobro en POS — cliente escanea con app MP y paga al instante |
 | 5 | `feature/mp-point` | Pendiente | Integración con terminal física MP Point para cobros con tarjeta presencial |
 | 6 | `feature/barcode-cache` | Pendiente | Tabla `BarcodeCache` en Prisma. Lookup → guarda hit en cache |
@@ -452,4 +452,4 @@ Mostrar "otros locales cobran entre $X y $Y" implica exponer datos financieros d
 ---
 
 ## Versión actual
-**v0.78.0** — mp-chargebacks: emails contracargo + activación suscripción + IP signup
+**v0.81.0** — mp-commission-transparency: comisión Lanzate visible en MercadoPagoConnectCard por plan
