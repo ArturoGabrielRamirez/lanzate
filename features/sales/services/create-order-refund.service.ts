@@ -15,6 +15,20 @@ import { prisma } from '@/lib/prisma'
 export async function createOrderRefundService(input: CreateOrderRefundInput) {
   const { orderId, amount, reason, actorUserId, orderPaymentId, stockReturnMode, itemIds } = input
 
+  // Server-side guard, independent of the client-only yup validation on
+  // refundOrderSchema (`.positive()`) — that schema only runs in the dialog's
+  // form, not against a direct call to this service/action. Without this, a
+  // zero or negative amount would sail through the balance check below
+  // (`amount.greaterThan(refundableBalance)` is false for both) and create a
+  // bogus OrderRefund row: a negative amount would make sumSucceededOrderRefundsData
+  // return a negative total on the next call, inflating refundableBalance beyond
+  // what was ever actually paid for every refund attempted afterward.
+  // Prisma.Decimal#isPositive() treats zero as positive (sign !== -1), so it's
+  // not the right check here — use an explicit `<= 0` comparison instead.
+  if (amount.lessThanOrEqualTo(0)) {
+    throw new Error('REFUND_AMOUNT_MUST_BE_POSITIVE')
+  }
+
   return prisma.$transaction(async (tx) => {
     const order = await getOrderForRefundData(tx, orderId)
     if (!order) throw new Error('Order not found')

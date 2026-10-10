@@ -136,3 +136,37 @@ describe('createOrderRefundService — refunding a cancelled order (hallazgo 6)'
     expect(call.orderRefundId).toBe('refund-1');
   });
 });
+
+describe('createOrderRefundService — server-side amount validation (final audit, hallazgo 8)', () => {
+  // refundOrderSchema (`.positive()`) only runs client-side in the refund dialog —
+  // it is not re-validated anywhere server-side, so the service itself must reject
+  // a non-positive amount directly, independent of the UI.
+  it('rejects a zero amount before touching the database', async () => {
+    mockGetOrderForRefundData.mockResolvedValue(buildCancelledOrder());
+
+    await expect(
+      createOrderRefundService({
+        orderId: ORDER_ID,
+        amount: new Prisma.Decimal(0),
+        actorUserId: 'user-1',
+      })
+    ).rejects.toThrow('REFUND_AMOUNT_MUST_BE_POSITIVE');
+
+    expect(mockGetOrderForRefundData).not.toHaveBeenCalled();
+    expect(mockCreateOrderRefundData).not.toHaveBeenCalled();
+  });
+
+  it('rejects a negative amount — without this, it would inflate refundableBalance for every later refund', async () => {
+    mockGetOrderForRefundData.mockResolvedValue(buildCancelledOrder());
+
+    await expect(
+      createOrderRefundService({
+        orderId: ORDER_ID,
+        amount: new Prisma.Decimal(-50),
+        actorUserId: 'user-1',
+      })
+    ).rejects.toThrow('REFUND_AMOUNT_MUST_BE_POSITIVE')
+
+    expect(mockCreateOrderRefundData).not.toHaveBeenCalled();
+  });
+});
