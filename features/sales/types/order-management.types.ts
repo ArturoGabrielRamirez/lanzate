@@ -21,6 +21,7 @@ export type PosPaymentMethod = 'CASH' | 'CARD' | 'TRANSFER' | 'OTHER'
 // ─── Cancel order ─────────────────────────────────────────────────────────────
 
 export interface RestockOrderInventoryItem {
+  orderItemId: string
   variantId: string | null
   branchId: string
   quantity: number

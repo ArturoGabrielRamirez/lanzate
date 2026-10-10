@@ -50,6 +50,7 @@ export async function cancelOrderService(input: CancelOrderInput) {
         tx,
         orderId,
         items: itemsToRestock.map((i) => ({
+          orderItemId: i.id,
           variantId: i.variantId,
           branchId: i.fulfillment.branchId,
           quantity: i.quantity,

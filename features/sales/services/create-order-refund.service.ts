@@ -51,6 +51,7 @@ export async function createOrderRefundService(input: CreateOrderRefundInput) {
         orderId,
         orderRefundId: createdRefund.id,
         items: itemsToRestock.map((i) => ({
+          orderItemId: i.id,
           variantId: i.variantId,
           branchId: i.fulfillment.branchId,
           quantity: i.quantity,
