@@ -16,6 +16,13 @@ export interface McDecryptedConnection {
   tokenExpiresAt: Date | null;
 }
 
+export interface MpNeedsReauthDetails {
+  storeId: string;
+  storeName: string;
+  storeSubdomain: string;
+  ownerEmail: string;
+}
+
 /** Raw shape returned by MercadoPago's `POST /oauth/token` (create + refresh). */
 export interface MpOAuthTokenResponse {
   access_token: string;

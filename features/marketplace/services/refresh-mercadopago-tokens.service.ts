@@ -18,7 +18,9 @@ import { OAuth } from 'mercadopago'
 
 import { getMercadoPagoConfig } from '@/features/billing/utils/mercadopagoConfig'
 import { findConnectionsDueForRefreshData } from '@/features/marketplace/data/find-connections-due-for-refresh.data'
+import { findStoreReauthInfoData } from '@/features/marketplace/data/find-store-reauth-info.data'
 import { upsertStoreMpConnectionData } from '@/features/marketplace/data/upsert-store-mp-connection.data'
+import { notifyMpNeedsReauthService } from '@/features/marketplace/services/notify-mp-needs-reauth.service'
 import { getMarketplaceOAuthCredentials } from '@/features/marketplace/utils/get-marketplace-oauth-credentials'
 import { decryptToken, encryptToken } from '@/features/marketplace/utils/token-encryption'
 
@@ -79,6 +81,18 @@ export async function refreshMercadoPagoTokensService(): Promise<RefreshMercadoP
             updateError
           )
       )
+
+      findStoreReauthInfoData(connection.storeId)
+        .then((info) => {
+          if (!info) return
+          return notifyMpNeedsReauthService(info)
+        })
+        .catch((e) =>
+          console.error(
+            `[refreshMercadoPagoTokensService] NEEDS_REAUTH notification error for store ${connection.storeId}:`,
+            e
+          )
+        )
     }
   }
 
