@@ -1,4 +1,4 @@
-import type { MpConnectionStatus } from '@prisma/client';
+import type { AccountType, MpConnectionStatus } from '@prisma/client';
 
 export interface StoreMpConnectionSummary {
   status: MpConnectionStatus;
@@ -27,6 +27,11 @@ export interface MpNeedsReauthDetails {
   storeName: string;
   storeSubdomain: string;
   ownerEmail: string;
+}
+
+export interface MpConnectSectionData {
+  status: StoreMpConnectionSummary;
+  accountType: AccountType;
 }
 
 /** Raw shape returned by MercadoPago's `POST /oauth/token` (create + refresh). */
