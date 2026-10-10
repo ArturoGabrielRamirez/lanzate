@@ -16,6 +16,12 @@ export interface McDecryptedConnection {
   tokenExpiresAt: Date | null;
 }
 
+export interface StoreNeedingReauth {
+  id: string
+  name: string
+  subdomain: string
+}
+
 export interface MpNeedsReauthDetails {
   storeId: string;
   storeName: string;
