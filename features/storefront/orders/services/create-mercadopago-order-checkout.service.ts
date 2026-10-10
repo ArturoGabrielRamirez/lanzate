@@ -2,7 +2,8 @@
 
 import { Preference } from 'mercadopago'
 
-import { getMercadoPagoConfig } from '@/features/billing/utils/mercadopagoConfig'
+import { resolveSellerCheckoutCredentialsService } from '@/features/marketplace/services/resolve-seller-checkout-credentials.service'
+import { getMercadoPagoConfigForToken } from '@/features/marketplace/utils/get-mercadopago-config-for-token'
 import { createMpOrderPaymentData } from '@/features/storefront/orders/data/create-mp-order-payment.data'
 import { findOrderForCheckoutData } from '@/features/storefront/orders/data/find-order-for-checkout.data'
 import { findPendingMpOrderPaymentData } from '@/features/storefront/orders/data/find-pending-mp-order-payment.data'
@@ -35,9 +36,18 @@ export async function createMercadoPagoOrderCheckoutService(
     // No URL stored (partial failure on prior call) — fall through to create new preference
   }
 
-  const preferenceClient = new Preference(getMercadoPagoConfig())
+  // Split payments: use the seller's own connected account so the money settles
+  // directly to the store, with marketplace_fee deducted for Lanzate.
+  const orderTotal = Number(order.total.toNumber())
+  const { accessToken, marketplaceFee } = await resolveSellerCheckoutCredentialsService(
+    order.storeId,
+    order.store.ownerId,
+    orderTotal,
+  )
 
-  const notificationUrl = process.env.MP_ORDERS_WEBHOOK_URL ?? undefined
+  const preferenceClient = new Preference(getMercadoPagoConfigForToken(accessToken))
+
+  const notificationUrl = process.env.MP_WEBHOOK_URL ?? undefined
 
   const preference = await preferenceClient.create({
     body: {
@@ -46,12 +56,13 @@ export async function createMercadoPagoOrderCheckoutService(
           id: order.id,
           title: `${order.store.name} - Order #${String(order.saleNumber).padStart(4, '0')}`,
           quantity: 1,
-          unit_price: Number(order.total.toNumber()),
+          unit_price: orderTotal,
           currency_id: order.currency,
         },
       ],
       external_reference: order.id,
       notification_url: notificationUrl,
+      marketplace_fee: marketplaceFee,
     },
   })
 
