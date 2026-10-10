@@ -67,6 +67,63 @@ async function lockVariantInventoryRows(
 }
 
 /**
+ * Creates the pair of InventoryMovement rows for a branch-to-branch
+ * transfer — one per branch, same variant, opposite sign, both tagged
+ * TRANSFER. A transfer is inherently two-sided (stock leaves one branch and
+ * lands on another), unlike SALE_DEDUCT/CANCEL_RESTOCK/RETURN_RESTOCK which
+ * only ever touch one branch per movement — so a single row can't represent
+ * it without losing which branch gained vs. lost the quantity.
+ *
+ * Closes docs/inventory-branch-transfer.md hallazgo 4: before this, the
+ * only trace of a transfer was the ActivityLog fireLog(INVENTORY_UPDATED) in
+ * transfer-inventory.action.ts — a general audit log, not an itemized
+ * inventory ledger. Both rows carry the same metadata shape already used by
+ * that fireLog ({ sourceBranchId, destinationBranchId }) so the two records
+ * cross-reference cleanly.
+ *
+ * Must run inside the same transaction as the quantity update it documents
+ * — same reasoning as every other InventoryMovement write in the app
+ * (add-order-payment.data.ts, consume-order-reservations.data.ts,
+ * restock-order-inventory.data.ts): the movement row and the stock change it
+ * describes must commit or roll back together.
+ */
+async function createTransferMovements(
+  tx: PrismaTransactionClient,
+  params: {
+    variantId: string;
+    sourceBranchId: string;
+    destinationBranchId: string;
+    quantity: number;
+    createdByUserId: string | null;
+  }
+): Promise<void> {
+  const { variantId, sourceBranchId, destinationBranchId, quantity, createdByUserId } = params;
+  const metadata = { sourceBranchId, destinationBranchId };
+
+  await tx.inventoryMovement.create({
+    data: {
+      variantId,
+      branchId: sourceBranchId,
+      type: 'TRANSFER',
+      quantityDelta: -quantity,
+      createdByUserId,
+      metadata,
+    },
+  });
+
+  await tx.inventoryMovement.create({
+    data: {
+      variantId,
+      branchId: destinationBranchId,
+      type: 'TRANSFER',
+      quantityDelta: quantity,
+      createdByUserId,
+      metadata,
+    },
+  });
+}
+
+/**
  * Transfer inventory between branches using an atomic transaction.
  *
  * Takes a branch lock (re-validating neither is archived) and a
@@ -76,11 +133,11 @@ async function lockVariantInventoryRows(
  * writes could both pass and leave the source branch negative
  * (docs/inventory-branch-transfer.md hallazgo 1).
  *
- * @param input - Transfer parameters (variantId, sourceBranchId, destinationBranchId, quantity)
+ * @param input - Transfer parameters (variantId, sourceBranchId, destinationBranchId, quantity, createdByUserId)
  * @returns Object containing updated source and destination inventory records
  */
 export async function transferInventoryData(input: TransferInventoryDataInput) {
-  const { variantId, sourceBranchId, destinationBranchId, quantity } = input;
+  const { variantId, sourceBranchId, destinationBranchId, quantity, createdByUserId } = input;
 
   return await prisma.$transaction(async (tx) => {
     await lockAndValidateBranches(tx, sourceBranchId, destinationBranchId);
@@ -131,6 +188,14 @@ export async function transferInventoryData(input: TransferInventoryDataInput) {
       },
     });
 
+    await createTransferMovements(tx, {
+      variantId,
+      sourceBranchId,
+      destinationBranchId,
+      quantity,
+      createdByUserId,
+    });
+
     return {
       source: sourceInventory,
       destination: destinationInventory,
@@ -162,7 +227,7 @@ export async function transferInventoryData(input: TransferInventoryDataInput) {
 export async function transferInventoryWithBatchesData(
   input: TransferInventoryWithBatchesDataInput
 ) {
-  const { variantId, sourceBranchId, destinationBranchId, quantity, productId, storeId } = input;
+  const { variantId, sourceBranchId, destinationBranchId, quantity, productId, storeId, createdByUserId } = input;
 
   return await prisma.$transaction(async (tx) => {
     // Same lock + re-validate pair as transferInventoryData — this path
@@ -253,6 +318,14 @@ export async function transferInventoryWithBatchesData(
         },
       }),
     ]);
+
+    await createTransferMovements(tx, {
+      variantId,
+      sourceBranchId,
+      destinationBranchId,
+      quantity,
+      createdByUserId,
+    });
 
     return {
       source: sourceInventory,

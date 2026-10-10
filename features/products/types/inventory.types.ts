@@ -5,12 +5,19 @@
 /**
  * Input for the data layer transfer inventory transaction.
  * Includes the variantId which is not part of the form schema.
+ *
+ * createdByUserId is who actually performed the transfer (resolved from
+ * requireAuth in the action) — null is allowed only so this type can mirror
+ * the same optional-actor convention already used by
+ * consume-order-reservations.data.ts, not because transfers are ever
+ * triggered without an authenticated caller in practice.
  */
 export interface TransferInventoryDataInput {
   variantId: string;
   sourceBranchId: string;
   destinationBranchId: string;
   quantity: number;
+  createdByUserId: string | null;
 }
 
 /**

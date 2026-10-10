@@ -33,12 +33,16 @@ import { getBranchWithStoreData } from "@/features/stores/data/get-branch-with-s
  * @param input - Transfer parameters from the action (includes variantId)
  * @param storeId - The store all three (variant, source branch, destination
  *   branch) must belong to
+ * @param createdByUserId - Who is performing the transfer, recorded on the
+ *   InventoryMovement rows created by the data layer
+ *   (docs/inventory-branch-transfer.md hallazgo 4)
  * @returns Transfer result with updated inventory records
  * @throws Error if any validation fails
  */
 export async function transferInventoryService(
   input: InventoryTransferActionInput,
-  storeId: string
+  storeId: string,
+  createdByUserId: string | null
 ) {
   const { variantId, sourceBranchId, destinationBranchId, quantity } = input;
 
@@ -92,6 +96,7 @@ export async function transferInventoryService(
       quantity,
       productId: variant.productId,
       storeId: variant.product.storeId,
+      createdByUserId,
     });
   }
 
@@ -100,5 +105,6 @@ export async function transferInventoryService(
     sourceBranchId,
     destinationBranchId,
     quantity,
+    createdByUserId,
   });
 }
