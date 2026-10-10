@@ -5,15 +5,19 @@ Actualizar al abrir/cerrar cada rama.
 
 ---
 
-## Estado actual — 2026-10-09
+## Estado actual — 2026-10-10
 
-### Versión activa: v0.77.6
+### Versión activa: v0.77.9
 
 Últimas ramas completadas:
 - `fix/employee-promotions-permission` → v0.77.3 — `can_manage_promotions` se ignoraba al aceptar invitación
 - `fix/employee-decline-auth` → v0.77.4 — `declineInvitationAction` sin auth, email mismatch no verificado
 - `fix/employee-accept-transaction` → v0.77.5 — `insertStoreEmployeeData` + `acceptStoreInvitationData` sin transacción
 - `fix/employee-minor-cleanup` → v0.77.6 — N+1 en `removeEmployeeAction`, `resendInvitationAction` sin check de status, TS select gaps
+- `fix/orders-list-auth` → v0.77.7 — `getStoreOrdersAction` y `getLastOrdersAction` sin auth
+- `fix/orders-granular-permissions` → v0.77.8 — `can_create_orders`, `can_update_orders`, `can_process_refunds` en todas las order actions
+- `fix/mp-webhook-signature` → v0.77.9 — webhook unificado `/api/mercadopago`, firma HMAC, chargebacks logeados
+- `audit/mp-integration` → v0.77.9 (en curso) — auditoría completa de integración MP
 
 ---
 
@@ -47,12 +51,20 @@ Actualizar al abrir/cerrar cada rama.
 
 ## Deuda técnica pendiente
 
+### MercadoPago — ALTA (fix urgente antes de activar split payments en producción)
+
+| # | Problema | Rama | Prioridad |
+|---|----------|------|-----------|
+| A1 | `createMercadoPagoOrderCheckoutService` usa `MP_ACCESS_TOKEN` de Lanzate en lugar del token del vendedor — el dinero del redirect checkout iría a Lanzate, no al vendedor | `fix/mp-redirect-checkout-split` | 🔴 ALTA |
+| A2 | `MP_ORDERS_WEBHOOK_URL` (var obsoleta) leída en code — renombrada a `MP_WEBHOOK_URL` en `.env.example` pero no en los servicios | `fix/mp-redirect-checkout-split` | 🔴 ALTA |
+| A3 | Comisiones marketplace son PLACEHOLDER (FREE=6%, PRO=4%, ENTERPRISE=2.5%) — necesitan aprobación de negocio | decisión de negocio | 🔴 ALTA |
+
 ### Órdenes — ALTA (bloquea merge a producción)
 
 | # | Problema | Rama | Prioridad |
 |---|----------|------|-----------|
-| 1 | `getStoreOrdersAction` sin auth — cualquier usuario puede listar órdenes de cualquier tienda | `fix/orders-list-auth` | 🔴 ALTA |
-| 2 | Todas las order mutations (`createOrder*`, `cancelOrder`, `processRefund`) ignoran permisos granulares (`can_create_orders`, `can_update_orders`, `can_process_refunds`) — solo verifican acceso a la tienda | `fix/orders-granular-permissions` | 🔴 ALTA |
+| 1 | `getStoreOrdersAction` sin auth — cualquier usuario puede listar órdenes de cualquier tienda | `fix/orders-list-auth` ✅ | 🔴 ALTA |
+| 2 | Todas las order mutations (`createOrder*`, `cancelOrder`, `processRefund`) ignoran permisos granulares (`can_create_orders`, `can_update_orders`, `can_process_refunds`) — solo verifican acceso a la tienda | `fix/orders-granular-permissions` ✅ | 🔴 ALTA |
 
 ### Órdenes — MEDIA
 
@@ -172,11 +184,14 @@ Para productos con `tracksExpiry = true` y lotes near-expiry, badge discreto en 
 | — | `feature/product-categories` | ⏸ Diferida | Stub intencional — sin caso de uso definido. No implementar hasta que haya contenido real. |
 | — | `fix/orders-list-auth` | ✅ v0.77.7 | `getStoreOrdersAction` sin auth |
 | — | `fix/orders-granular-permissions` | ✅ v0.77.8 | Permisos granulares en todas las order actions |
-| — | `fix/mp-webhook-signature` | **En curso → próximo merge** | Webhook unificado + firma + contracargos |
-| 1 | `feature/mp-chargebacks` | Pendiente | Notificación al owner cuando llega un contracargo (hoy solo se loguea) |
-| 2 | `feature/mp-qr-dinamico` | Pendiente | QR de cobro en POS — cliente escanea con app MP y paga al instante |
-| 3 | `feature/mp-point` | Pendiente | Integración con terminal física MP Point para cobros con tarjeta presencial |
-| 4 | `feature/barcode-cache` | Pendiente | Tabla `BarcodeCache` en Prisma. Lookup → guarda hit en cache |
+| — | `fix/mp-webhook-signature` | ✅ v0.77.9 | Webhook unificado + firma HMAC + chargebacks |
+| — | `audit/mp-integration` | ✅ v0.77.9 | Auditoría completa: `agent-os/audits/mp-integration.md` |
+| 1 | `fix/mp-redirect-checkout-split` | Pendiente 🔴 ALTA | `createMercadoPagoOrderCheckoutService` usa token de plataforma — sin split payment. También renombra `MP_ORDERS_WEBHOOK_URL` → `MP_WEBHOOK_URL` |
+| 2 | `feature/mp-chargebacks` | Pendiente | DB record + notificación al owner en chargeback de orden y suscripción |
+| 3 | `feature/mp-connection-status-alerts` | Pendiente | Badge/email para NEEDS_REAUTH — el dueño no sabe si su conexión expiró |
+| 4 | `feature/mp-qr-dinamico` | Pendiente | QR de cobro en POS — cliente escanea con app MP y paga al instante |
+| 5 | `feature/mp-point` | Pendiente | Integración con terminal física MP Point para cobros con tarjeta presencial |
+| 6 | `feature/barcode-cache` | Pendiente | Tabla `BarcodeCache` en Prisma. Lookup → guarda hit en cache |
 | 5 | `feature/notifications-ui` | Pendiente | Notificador global en header (vencimientos, órdenes, stock crítico). El modelo en DB existe pero sin UI |
 | 6 | `feature/navi-context-persistence` | Pendiente | Chat state en Zustand global + selector de tienda desde /dashboard + contexto empleado |
 | 7 | `feature/navi-knowledge-v1` | Pendiente | FAQ/guía in-app en system prompt. Recién aquí, cuando UX de la app esté fija |
