@@ -212,3 +212,9 @@ export interface WebhookNotification {
   action?: string;
   data: { id: string };
 }
+
+export interface SubscriptionActivatedDetails {
+  userId: string
+  planName: string
+  nextBillingDate?: string
+}

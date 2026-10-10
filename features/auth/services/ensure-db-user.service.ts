@@ -47,7 +47,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 export async function ensureDbUserService(
   supabase: SupabaseClient,
   authUser: { id: string; email?: string | null },
-  options?: { displayName?: string | null },
+  options?: { displayName?: string | null; signupIpAddress?: string | null; signupUserAgent?: string | null },
 ) {
   try {
     return await getUserBySupabaseId(authUser.id);
@@ -64,6 +64,8 @@ export async function ensureDbUserService(
         email: normalizeEmail(authUser.email!),
         supabaseId: authUser.id,
         displayName: options?.displayName,
+        signupIpAddress: options?.signupIpAddress,
+        signupUserAgent: options?.signupUserAgent,
       });
 
       // Mirror the same side effects handleSignupAction/the OAuth callback's
