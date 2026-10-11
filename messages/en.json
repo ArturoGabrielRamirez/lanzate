@@ -819,6 +819,7 @@
       "batchNotFound": "Batch not found",
       "adjustmentNotFound": "No pending report found for this batch. Use 'Report for review' first to request the adjustment.",
       "batchAlreadyApproved": "This adjustment has already been approved",
+      "batchBranchArchived": "Can't approve this adjustment: the batch's branch has been archived",
       "batchNotOnHold": "This batch doesn't have a pending supplier credit hold",
       "creditedQuantityExceedsBatch": "Credited quantity can't exceed the batch quantity",
       "productHasUntrackedStock": "This product already has stock that isn't declared in any batch. Adjust that stock to zero, or declare it as a batch first, before enabling expiry tracking.",

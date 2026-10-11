@@ -840,6 +840,7 @@
       "batchNotFound": "Lote no encontrado",
       "adjustmentNotFound": "No hay un reporte pendiente para este lote. Primero usá 'Reportar para revisión' para solicitar el ajuste.",
       "batchAlreadyApproved": "Este ajuste ya fue aprobado",
+      "batchBranchArchived": "No se puede aprobar este ajuste: la sucursal del lote fue archivada",
       "batchNotOnHold": "Este lote no tiene un hold de crédito a proveedor pendiente",
       "creditedQuantityExceedsBatch": "La cantidad acreditada no puede superar la cantidad del lote",
       "productHasUntrackedStock": "Este producto ya tiene stock que no está declarado en ningún lote. Ajustá ese stock a cero, o declaralo como un lote primero, antes de activar el seguimiento de vencimiento.",

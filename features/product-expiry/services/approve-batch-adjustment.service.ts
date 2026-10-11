@@ -51,6 +51,18 @@ export async function approveBatchAdjustmentService(
     throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.BATCH_ALREADY_APPROVED);
   }
 
+  // Archived-branch guard — if the batch's branch was archived (transfer or
+  // discard, see delete-branch.service.ts / transfer-main-and-delete-branch.service.ts)
+  // while this adjustment was still PENDING, the batch this adjustment targets
+  // has already been zeroed (discard) or reassigned to another branch
+  // (transfer). Approving it now would re-run side-effects (zero quantity,
+  // set holdStatus, create a replacement batch) on data the archive flow
+  // already moved — reject explicitly instead.
+  // (docs/inventory-branch-archive.md, hallazgo 6)
+  if (adjustment.batch.branch?.deletedAt) {
+    throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.BATCH_BRANCH_ARCHIVED);
+  }
+
   const approvedAt = new Date();
 
   return prisma.$transaction(async (tx: PrismaTransactionClient) => {
