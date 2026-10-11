@@ -86,8 +86,14 @@ async function lockVariantInventoryRows(
  * (add-order-payment.data.ts, consume-order-reservations.data.ts,
  * restock-order-inventory.data.ts): the movement row and the stock change it
  * describes must commit or roll back together.
+ *
+ * Exported so branch-archival transfers (transfer-branch-inventory.data.ts,
+ * docs/inventory-branch-archive.md hallazgo 4) can reuse the exact same
+ * pattern instead of duplicating it — a branch-to-branch stock move is a
+ * branch-to-branch stock move regardless of whether it was triggered by the
+ * day-to-day transfer flow or by archiving a branch.
  */
-async function createTransferMovements(
+export async function createTransferMovements(
   tx: PrismaTransactionClient,
   params: {
     variantId: string;

@@ -99,10 +99,10 @@ export async function transferMainAndDeleteBranchService(
         await setBranchAsMainData(newMainBranchId, branchId, tx);
 
         if (hasStock && stockResolution?.type === 'transfer') {
-            await transferBranchInventoryData(branchId, stockResolution.destinationBranchId, tx);
+            await transferBranchInventoryData(branchId, stockResolution.destinationBranchId, actorUserId, tx);
             await transferBranchProductBatchesData(branchId, stockResolution.destinationBranchId, tx);
         } else if (hasStock && stockResolution?.type === 'discard') {
-            await discardBranchInventoryData(branchId, tx);
+            await discardBranchInventoryData(branchId, actorUserId, tx);
             await discardBranchProductBatchesData(branchId, tx);
         } else if (hasStock) {
             // stockResolution is validated by the Action, but this guard stays as a
