@@ -9,6 +9,7 @@ import { useIsMobile } from '@/features/global/hooks/use-mobile'
 import { formatCurrency } from '@/features/global/utils/format-currency'
 import { LifecycleBadge, OrderRowSkeleton, PaymentBadge } from '@/features/sales/components/pos-last-orders'
 import { usePosLastOrdersDrawer } from '@/features/sales/hooks/use-pos-last-orders-drawer'
+import type { PosLastOrdersDrawerProps } from '@/features/sales/types/components'
 import type { PosLastOrderDrawerRow } from '@/features/sales/types/pos.types'
 import {
   Drawer,
@@ -22,12 +23,6 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/features/shadcn/components/ui/sheet'
-
-interface PosLastOrdersDrawerProps {
-  storeId: string | null
-  open: boolean
-  onClose: () => void
-}
 
 function DrawerBody({ storeId, open, onClose }: PosLastOrdersDrawerProps) {
   const t = useTranslations('store.sales.pos.lastOrdersDrawer')

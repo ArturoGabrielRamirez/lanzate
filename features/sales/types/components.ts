@@ -80,6 +80,12 @@ export interface PosHeaderProps {
   onOpenLastOrders?: () => void
 }
 
+export interface PosLastOrdersDrawerProps {
+  storeId: string | null
+  open: boolean
+  onClose: () => void
+}
+
 export interface PosSearchBarProps {
   value: string
   onChange: (value: string) => void
