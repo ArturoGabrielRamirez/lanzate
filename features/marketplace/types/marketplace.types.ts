@@ -39,6 +39,11 @@ export interface MpPosQrData {
   preferenceId: string;
 }
 
+export interface PosMpPaymentStatus {
+  status: 'paid' | 'pending'
+  paidAmount: number
+}
+
 /** Raw shape returned by MercadoPago's `POST /oauth/token` (create + refresh). */
 export interface MpOAuthTokenResponse {
   access_token: string;

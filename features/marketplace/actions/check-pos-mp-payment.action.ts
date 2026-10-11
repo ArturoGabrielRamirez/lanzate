@@ -8,13 +8,9 @@ import { actionWrapper } from '@/features/global/utils/action-wrapper'
 import { formatSuccess } from '@/features/global/utils/format-response'
 import { MARKETPLACE_ERROR_MESSAGES } from '@/features/marketplace/constants/messages'
 import { resolveSellerCheckoutCredentialsService } from '@/features/marketplace/services/resolve-seller-checkout-credentials.service'
+import type { PosMpPaymentStatus } from '@/features/marketplace/types'
 import { getMercadoPagoConfigForToken } from '@/features/marketplace/utils/get-mercadopago-config-for-token'
 import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service'
-
-export interface PosMpPaymentStatus {
-  status: 'paid' | 'pending'
-  paidAmount: number
-}
 
 export async function checkPosMpPaymentAction(
   storeId: string,
