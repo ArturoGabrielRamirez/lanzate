@@ -18,7 +18,18 @@ export async function resolveBatchHoldAction(
   return actionWrapper(async () => {
     const { dbUser } = await requireAuth();
 
-    const accessContext = await requireStoreAccessForActionBySubdomain(subdomain, dbUser.id);
+    // First-layer gate mirrors the service's isOwnerOrAdmin check below
+    // (owner OR can_approve_batch_adjustments) as defense in depth — see
+    // docs/inventory-batches-expiry.md, hallazgo 5. requireStoreAccess*
+    // always lets the owner through regardless of `requiredPermission`,
+    // so this cannot block the owner, and it cannot block an employee who
+    // only has can_approve_batch_adjustments (unlike passing
+    // 'can_manage_stock' would).
+    const accessContext = await requireStoreAccessForActionBySubdomain(
+      subdomain,
+      dbUser.id,
+      'can_approve_batch_adjustments',
+    );
 
     const validatedData = await resolveBatchHoldSchema.validate(input, {
       abortEarly: false,
