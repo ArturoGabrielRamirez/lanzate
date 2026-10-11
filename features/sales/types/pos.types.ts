@@ -65,6 +65,17 @@ export interface CartItem {
   expiryStatus?: ExpiryStatus
 }
 
+export interface PosLastOrderDrawerRow {
+  id: string
+  saleNumber: number
+  total: number
+  currency: string
+  lifecycleStatus: string
+  paymentStatus: string
+  paymentMethod: string | null
+  createdAt: string
+}
+
 export interface PosVariantResult {
   variantId: string
   productId: string

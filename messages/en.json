@@ -2398,10 +2398,22 @@
             "loading": "Generating QR...",
             "refresh": "Refresh QR",
             "scanHint": "Scan to pay with MercadoPago",
-            "error": "Could not generate QR"
+            "error": "Could not generate QR",
+            "paid": "Payment received!",
+            "paidAmount": "Payment received! {amount}",
+            "expired": "QR expired — generate a new one",
+            "clearCart": "Clear cart"
           }
         },
-        "noAddress": "No address"
+        "noAddress": "No address",
+        "lastOrdersDrawer": {
+          "title": "Today's sales",
+          "refresh": "Refresh",
+          "empty": "No sales today",
+          "noMethod": "No method",
+          "openButton": "Today's sales",
+          "close": "Close"
+        }
       }
     },
     "media": {
@@ -5256,7 +5268,8 @@
       "usbScanner": "USB Scanner",
       "fullscreen": "Toggle Fullscreen",
       "storeSelector": "Change Store",
-      "branchSelector": "Change Branch"
+      "branchSelector": "Change Branch",
+      "lastOrders": "Last Sales"
     },
     "profile": {
       "tab1": "Profile Tab",
@@ -5401,7 +5414,8 @@
       "newStore": "New store",
       "viewDetail": "View detail",
       "filter": "Filter",
-      "pages": "Pages"
+      "pages": "Pages",
+      "lastOrders": "Last Sales"
     },
     "conditions": {
       "withCartItems": "With cart items",

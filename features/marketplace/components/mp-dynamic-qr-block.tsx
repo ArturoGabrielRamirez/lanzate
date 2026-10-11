@@ -1,23 +1,84 @@
 "use client"
 
-import { RefreshCw } from 'lucide-react'
+import { CheckCircle2, RefreshCw, Timer } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { Button } from '@/features/global/components/button/button'
+import { checkPosMpPaymentAction } from '@/features/marketplace/actions/check-pos-mp-payment.action'
 import { generatePosMpQrAction } from '@/features/marketplace/actions/generate-pos-mp-qr.action'
-import { MP_QR_DEBOUNCE_MS } from '@/features/marketplace/constants/pos-qr.constants'
+import {
+  MP_QR_DEBOUNCE_MS,
+  MP_QR_MAX_CONSECUTIVE_ERRORS,
+  MP_QR_POLL_INTERVAL_MS,
+  MP_QR_POLL_TIMEOUT_MS,
+} from '@/features/marketplace/constants/pos-qr.constants'
 import type { MpDynamicQrBlockProps, QrState } from '@/features/marketplace/types/components'
 
-export function MpDynamicQrBlock({ storeId, amount }: MpDynamicQrBlockProps) {
+export function MpDynamicQrBlock({ storeId, amount, onClearCart }: MpDynamicQrBlockProps) {
   const t = useTranslations('store.sales.pos.payment.mpQr')
   const [state, setState] = useState<QrState>({ status: 'idle' })
-  // null means "not connected" — render nothing
   const [notConnected, setNotConnected] = useState(false)
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const pollIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
+  const pollStartTimeRef = useRef<number | null>(null)
+  const consecutiveErrorCountRef = useRef(0)
+
+  const stopPolling = useCallback(() => {
+    if (pollIntervalRef.current) {
+      clearInterval(pollIntervalRef.current)
+      pollIntervalRef.current = null
+    }
+    pollStartTimeRef.current = null
+    consecutiveErrorCountRef.current = 0
+  }, [])
+
+  const startPolling = useCallback(
+    (prefId: string) => {
+      stopPolling()
+      pollStartTimeRef.current = Date.now()
+
+      pollIntervalRef.current = setInterval(async () => {
+        if (
+          pollStartTimeRef.current !== null &&
+          Date.now() - pollStartTimeRef.current >= MP_QR_POLL_TIMEOUT_MS
+        ) {
+          stopPolling()
+          setState({ status: 'expired' })
+          return
+        }
+
+        try {
+          const result = await checkPosMpPaymentAction(storeId, prefId)
+          if (result.hasError) {
+            consecutiveErrorCountRef.current += 1
+            if (consecutiveErrorCountRef.current >= MP_QR_MAX_CONSECUTIVE_ERRORS) {
+              stopPolling()
+              setState({ status: 'error' })
+            }
+            return
+          }
+          consecutiveErrorCountRef.current = 0
+          if (result.payload?.status === 'paid') {
+            stopPolling()
+            setState({ status: 'paid', amount: result.payload.paidAmount })
+            onClearCart?.()
+          }
+        } catch {
+          consecutiveErrorCountRef.current += 1
+          if (consecutiveErrorCountRef.current >= MP_QR_MAX_CONSECUTIVE_ERRORS) {
+            stopPolling()
+            setState({ status: 'error' })
+          }
+        }
+      }, MP_QR_POLL_INTERVAL_MS)
+    },
+    [storeId, onClearCart, stopPolling],
+  )
 
   const generate = useCallback(
     async (amt: number) => {
+      stopPolling()
       setState({ status: 'loading' })
       try {
         const result = await generatePosMpQrAction(storeId, amt)
@@ -29,12 +90,17 @@ export function MpDynamicQrBlock({ storeId, amount }: MpDynamicQrBlockProps) {
           setNotConnected(true)
           return
         }
-        setState({ status: 'success', qrDataUrl: result.payload.qrDataUrl })
+        setState({
+          status: 'success',
+          qrDataUrl: result.payload.qrDataUrl,
+          preferenceId: result.payload.preferenceId,
+        })
+        startPolling(result.payload.preferenceId)
       } catch {
         setState({ status: 'error' })
       }
     },
-    [storeId],
+    [storeId, stopPolling, startPolling],
   )
 
   useEffect(() => {
@@ -45,6 +111,10 @@ export function MpDynamicQrBlock({ storeId, amount }: MpDynamicQrBlockProps) {
       if (timerRef.current) clearTimeout(timerRef.current)
     }
   }, [amount, generate])
+
+  useEffect(() => {
+    return () => stopPolling()
+  }, [stopPolling])
 
   if (notConnected) return null
   if (state.status === 'idle') return null
@@ -57,6 +127,7 @@ export function MpDynamicQrBlock({ storeId, amount }: MpDynamicQrBlockProps) {
           <span>{t('loading')}</span>
         </div>
       )}
+
       {state.status === 'success' && (
         <>
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -79,6 +150,41 @@ export function MpDynamicQrBlock({ storeId, amount }: MpDynamicQrBlockProps) {
           </Button>
         </>
       )}
+
+      {state.status === 'paid' && (
+        <div className="flex flex-col items-center gap-3 py-4">
+          <CheckCircle2 size={40} className="text-green-500" />
+          <p className="text-sm font-medium text-green-600">{t('paid')}</p>
+          <p className="text-xs text-muted-foreground">
+            {t('paidAmount', { amount: state.amount })}
+          </p>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={onClearCart}
+          >
+            {t('clearCart')}
+          </Button>
+        </div>
+      )}
+
+      {state.status === 'expired' && (
+        <div className="flex flex-col items-center gap-2 py-4">
+          <Timer size={28} className="text-muted-foreground" />
+          <p className="text-xs text-muted-foreground">{t('expired')}</p>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            startIcon={<RefreshCw size={12} />}
+            onClick={() => generate(amount)}
+          >
+            {t('refresh')}
+          </Button>
+        </div>
+      )}
+
       {state.status === 'error' && (
         <div className="flex flex-col items-center gap-2 py-4">
           <p className="text-xs text-destructive">{t('error')}</p>

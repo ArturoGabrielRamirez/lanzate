@@ -52,6 +52,7 @@ export function useKeyboardShortcuts({
   onOpenStoreSelector,
   onOpenBranchSelector,
   onToggleFullscreen,
+  onOpenLastOrders,
 
   // Profile callbacks
   onTabChange,
@@ -291,6 +292,17 @@ export function useKeyboardShortcuts({
       if (disabled || !isInPos) return
       e.preventDefault()
       onToggleFullscreen?.()
+    },
+    { enableOnFormTags: false }
+  )
+
+  // L — open últimas ventas drawer
+  useHotkeys(
+    'l',
+    (e) => {
+      if (disabled || !isInPos) return
+      e.preventDefault()
+      onOpenLastOrders?.()
     },
     { enableOnFormTags: false }
   )

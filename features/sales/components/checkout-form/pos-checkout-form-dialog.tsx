@@ -15,6 +15,7 @@ export function PosCheckoutFormDialog({
   branchId,
   taxRate,
   onSuccess,
+  onClearCart,
 }: PosCheckoutFormDialogProps) {
   const { isOpen, openDialog, closeDialog, reset } = usePosCheckoutContext()
   const [successData, setSuccessData] = useState<PosOrderResult | null>(null)
@@ -49,6 +50,7 @@ export function PosCheckoutFormDialog({
             branchId={branchId}
             taxRate={taxRate}
             onSuccess={handleSuccess}
+            onClearCart={onClearCart}
           />
         )}
       </Dialog>
