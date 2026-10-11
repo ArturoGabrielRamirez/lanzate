@@ -821,6 +821,7 @@
       "batchAlreadyApproved": "This adjustment has already been approved",
       "batchNotOnHold": "This batch doesn't have a pending supplier credit hold",
       "creditedQuantityExceedsBatch": "Credited quantity can't exceed the batch quantity",
+      "productHasUntrackedStock": "This product already has stock that isn't declared in any batch. Adjust that stock to zero, or declare it as a batch first, before enabling expiry tracking.",
       "createFailed": "Failed to create batch",
       "actionFailed": "Failed to perform action on batch",
       "ownerPendingDeletion": "Batches can't be created while there's a pending account deletion — yours or the store owner's."

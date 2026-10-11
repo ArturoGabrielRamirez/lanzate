@@ -306,6 +306,11 @@ export interface ResolveBatchHoldServiceInput {
   creditedQuantity?: number | null;
 }
 
+export interface EnableExpiryTrackingServiceInput {
+  productId: string;
+  storeId: string;
+}
+
 // ─── Utility Param Types ──────────────────────────────────────────────────────
 
 export interface DeductBatchInventoryFifoParams {

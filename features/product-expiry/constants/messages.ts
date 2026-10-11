@@ -20,6 +20,7 @@ export const PRODUCT_EXPIRY_ERROR_MESSAGES = {
   BATCH_ALREADY_REPORTED: 'errors.productExpiry.batchAlreadyReported',
   BATCH_NOT_ON_HOLD: 'errors.productExpiry.batchNotOnHold',
   CREDITED_QUANTITY_EXCEEDS_BATCH: 'errors.productExpiry.creditedQuantityExceedsBatch',
+  PRODUCT_HAS_UNTRACKED_STOCK: 'errors.productExpiry.productHasUntrackedStock',
   CREATE_FAILED: 'errors.productExpiry.createFailed',
   ACTION_FAILED: 'errors.productExpiry.actionFailed',
   OWNER_PENDING_DELETION: 'errors.productExpiry.ownerPendingDeletion',

@@ -40,6 +40,7 @@ export type {
   GetBatchesByStoreServiceResult,
   ReportBatchForReviewInput,
   ResolveBatchHoldServiceInput,
+  EnableExpiryTrackingServiceInput,
   DeductBatchInventoryFifoParams,
 } from '@/features/product-expiry/types/product-expiry.types';
 
