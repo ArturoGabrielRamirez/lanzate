@@ -1,6 +1,6 @@
+import type { MpNeedsReauthDetails } from '@/features/marketplace/types/marketplace.types'
 import { prisma } from '@/lib/prisma'
 
-import type { MpNeedsReauthDetails } from '@/features/marketplace/types/marketplace.types'
 
 export async function findStoreReauthInfoData(storeId: string): Promise<MpNeedsReauthDetails | null> {
   const result = await prisma.store.findUnique({

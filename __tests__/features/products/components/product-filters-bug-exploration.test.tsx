@@ -10,9 +10,9 @@
  * **Validates: Requirements 2.1, 2.2, 2.3, 2.4**
  */
 
-import React from 'react';
 import { render } from '@testing-library/react';
 import { describe, it, expect, mock } from 'bun:test';
+import React from 'react';
 
 import { ProductFilters } from '@/features/products/components/product-filters';
 

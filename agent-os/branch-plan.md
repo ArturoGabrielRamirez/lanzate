@@ -109,6 +109,7 @@ La auditoría de empleados marcó como pendiente verificar si los botones de acc
 | Vencimientos | Agregar lote, Aprobar ajuste, Resolver hold |
 | Sucursales | Crear, Editar, Eliminar |
 | Configuración | Editar info de tienda, Métodos de pago, Horarios |
+| POS / MercadoPago | Estado vacío "sin medios de pago" sin link a Settings; QR dinámico solo visible si hay monto; UX general del checkout con MP conectado vs no conectado |
 
 **Rama:** `audit/ui-permissions-global` → produce `agent-os/audits/ui-permissions-global.md` → de ahí salen fix branches por severidad.
 
@@ -212,7 +213,7 @@ Para productos con `tracksExpiry = true` y lotes near-expiry, badge discreto en 
 | 2 | `feature/mp-chargebacks` | ✅ v0.78.0 | Emails contracargo + activación suscripción + IP signup |
 | 3 | `feature/mp-connection-status-alerts` | ✅ v0.80.0 | Badge/email para NEEDS_REAUTH — banner en dashboard + email al owner |
 | 4 | `feature/mp-commission-transparency` | ✅ v0.81.0 | Muestra comisión Lanzate en MercadoPagoConnectCard cuando CONNECTED (2% FREE, sin comisión PRO) |
-| 5 | `feature/mp-qr-dinamico` | Pendiente | QR de cobro en POS — cliente escanea con app MP y paga al instante |
+| 5 | `feature/mp-qr-dinamico` | ✅ v0.82.0 | QR de cobro en POS — cliente escanea con app MP y paga al instante |
 | 5 | `feature/mp-point` | Pendiente | Integración con terminal física MP Point para cobros con tarjeta presencial |
 | 6 | `feature/barcode-cache` | Pendiente | Tabla `BarcodeCache` en Prisma. Lookup → guarda hit en cache |
 | 5 | `feature/notifications-ui` | Pendiente | Notificador global en header (vencimientos, órdenes, stock crítico). El modelo en DB existe pero sin UI |

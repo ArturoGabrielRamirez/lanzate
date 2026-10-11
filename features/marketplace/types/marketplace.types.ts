@@ -34,6 +34,10 @@ export interface MpConnectSectionData {
   accountType: AccountType;
 }
 
+export interface MpPosQrData {
+  qrDataUrl: string;
+}
+
 /** Raw shape returned by MercadoPago's `POST /oauth/token` (create + refresh). */
 export interface MpOAuthTokenResponse {
   access_token: string;

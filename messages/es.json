@@ -2402,7 +2402,13 @@
           "transfer": "Transferencia",
           "other": "Otro",
           "account": "Cuenta corriente",
-          "mercadopago": "MercadoPago"
+          "mercadopago": "MercadoPago",
+          "mpQr": {
+            "loading": "Generando QR...",
+            "refresh": "Actualizar QR",
+            "scanHint": "Escaneá para pagar con MercadoPago",
+            "error": "No se pudo generar el QR"
+          }
         },
         "noAddress": "Sin dirección"
       }

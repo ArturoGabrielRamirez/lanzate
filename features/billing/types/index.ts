@@ -30,6 +30,7 @@ export type {
   PaymentWithInvoice,
   InvoicePdfResult,
   WebhookNotification,
+  CancelAnonymizedSubscriptionsResult,
 } from '@/features/billing/types/billing';
 
 export type {

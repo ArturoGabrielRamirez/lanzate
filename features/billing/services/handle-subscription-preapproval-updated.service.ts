@@ -22,6 +22,8 @@
  * });
  */
 
+import { AccountType } from '@prisma/client';
+
 import {
   getSubscriptionByMercadopagoIdData,
   updateSubscriptionMercadopagoData,
@@ -34,7 +36,6 @@ import {
   mapMercadoPagoSubscriptionStatus,
 } from '@/features/billing/utils';
 
-import { AccountType } from '@prisma/client';
 
 export async function handleSubscriptionPreapprovalUpdated(
   preapprovalId: string,

@@ -1,6 +1,6 @@
+import type { StoreNeedingReauth } from '@/features/marketplace/types/marketplace.types'
 import { prisma } from '@/lib/prisma'
 
-import type { StoreNeedingReauth } from '@/features/marketplace/types/marketplace.types'
 
 export async function findStoresNeedingReauthData(userId: string): Promise<StoreNeedingReauth[]> {
   const stores = await prisma.store.findMany({

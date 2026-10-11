@@ -20,9 +20,9 @@
  * which must be run in isolation.
  */
 
+import { SurchargeType } from '@prisma/client';
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'bun:test';
 
-import { SurchargeType } from '@prisma/client';
 
 import {
     ALL_PAYMENT_METHODS,

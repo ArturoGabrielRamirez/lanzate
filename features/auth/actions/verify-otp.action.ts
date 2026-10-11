@@ -2,8 +2,8 @@
 
 import { AUTH_ERROR_MESSAGES, AUTH_SUCCESS_MESSAGES } from '@/features/auth/constants';
 import { consumeOtpCodeData } from '@/features/auth/data/consume-otp-code.data';
-import { requireAuth } from '@/features/auth/utils/require-auth';
 import { issueOtpVerificationToken } from '@/features/auth/utils/otp-verification-token';
+import { requireAuth } from '@/features/auth/utils/require-auth';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
 

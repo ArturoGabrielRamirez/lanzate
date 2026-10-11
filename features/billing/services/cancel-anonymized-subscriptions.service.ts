@@ -13,18 +13,13 @@
  * endpoint — never directly by a user-facing action.
  */
 
+import { AccountType } from '@prisma/client';
+
 import { createPlanChangeLogData } from '@/features/billing/data/createPlanChangeLog.data';
 import { getActiveSubscriptionsOfAnonymizedOwnersData } from '@/features/billing/data/getActiveSubscriptionsOfAnonymizedOwners.data';
 import { updateSubscriptionMercadopagoData } from '@/features/billing/data/updateSubscriptionMercadopago.data';
+import type { CancelAnonymizedSubscriptionsResult } from '@/features/billing/types';
 import { cancelMercadoPagoPreapproval } from '@/features/billing/utils/cancelMercadoPagoPreapproval';
-
-import { AccountType } from '@prisma/client';
-
-export interface CancelAnonymizedSubscriptionsResult {
-  cancelledCount: number;
-  cancelledSubscriptionIds: string[];
-  failedSubscriptionIds: string[];
-}
 
 export async function cancelAnonymizedSubscriptionsService(): Promise<CancelAnonymizedSubscriptionsResult> {
   const candidates = await getActiveSubscriptionsOfAnonymizedOwnersData();
