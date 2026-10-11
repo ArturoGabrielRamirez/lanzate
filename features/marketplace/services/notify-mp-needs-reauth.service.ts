@@ -1,5 +1,5 @@
-import { MpNeedsReauthEmail } from '@/features/global/components/email-templates/MpNeedsReauthEmail'
 import { APP_URL } from '@/features/global/components/email-templates/constants'
+import { MpNeedsReauthEmail } from '@/features/global/components/email-templates/MpNeedsReauthEmail'
 import { sendEmail } from '@/features/global/services/email.service'
 import type { MpNeedsReauthDetails } from '@/features/marketplace/types/marketplace.types'
 

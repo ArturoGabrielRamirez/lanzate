@@ -8,9 +8,9 @@
  * - updateBranchPaymentMethodsSchema rejects invalid method values (not in OrderPaymentMethod enum)
  */
 
+import { SurchargeType } from '@prisma/client';
 import { describe, it, expect, beforeAll, afterAll } from 'bun:test';
 
-import { SurchargeType } from '@prisma/client';
 
 import { getBranchPaymentMethodsData } from '@/features/stores/data/get-branch-payment-methods.data';
 import { updateBranchPaymentMethodsData } from '@/features/stores/data/update-branch-payment-methods.data';

@@ -11,8 +11,8 @@ import {
     STORES_REVALIDATE_DASHBOARD_PATH,
 } from '@/features/stores/constants';
 import { updateBranchPaymentMethodsData } from '@/features/stores/data/update-branch-payment-methods.data';
-import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service';
 import { updateBranchPaymentMethodsSchema } from '@/features/stores/schemas/branch-payment-methods.schema';
+import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service';
 import type { UpdateBranchPaymentMethodsInput } from '@/features/stores/types/branch-payment-methods.types';
 
 /**

@@ -19,8 +19,8 @@
  *   name: 'Updated Branch Name',
  * });
  */
-import { branchNameExistsData, updateBranchData } from '@/features/stores/data';
 import { BRANCH_ERROR_MESSAGES } from '@/features/stores/constants/messages';
+import { branchNameExistsData, updateBranchData } from '@/features/stores/data';
 import type { Branch } from '@/features/stores/types/branch';
 import type { UpdateBranchDataInput } from '@/features/stores/types/data';
 

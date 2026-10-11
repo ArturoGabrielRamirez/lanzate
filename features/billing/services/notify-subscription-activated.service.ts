@@ -1,8 +1,8 @@
 import { findUserByIdData } from '@/features/auth/data/findUserById.data'
+import type { SubscriptionActivatedDetails } from '@/features/billing/types/billing'
 import { NewSubscriptionAlertEmail } from '@/features/global/components/email-templates/NewSubscriptionAlertEmail'
 import { SubscriptionActivatedEmail } from '@/features/global/components/email-templates/SubscriptionActivatedEmail'
 import { sendEmail } from '@/features/global/services/email.service'
-import type { SubscriptionActivatedDetails } from '@/features/billing/types/billing'
 
 export async function notifySubscriptionActivatedService({
   userId,

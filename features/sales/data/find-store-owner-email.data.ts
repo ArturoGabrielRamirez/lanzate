@@ -1,6 +1,6 @@
+import type { StoreOwnerEmailInfo } from '@/features/sales/types/webhook.types'
 import { prisma } from '@/lib/prisma'
 
-import type { StoreOwnerEmailInfo } from '@/features/sales/types/webhook.types'
 
 export type { StoreOwnerEmailInfo }
 

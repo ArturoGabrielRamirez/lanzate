@@ -9,10 +9,10 @@
  * **Validates: Requirements 3.1, 3.2, 3.3, 3.4, 3.5**
  */
 
-import React from 'react';
 import { render, fireEvent } from '@testing-library/react';
 import { describe, it, expect, mock } from 'bun:test';
 import fc from 'fast-check';
+import React from 'react';
 
 import { ProductFilters } from '@/features/products/components/product-filters';
 
