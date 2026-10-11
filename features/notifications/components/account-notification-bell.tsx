@@ -1,13 +1,13 @@
 'use client';
 
-import { Bell, CheckCheck } from 'lucide-react';
+import { CheckCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useTransition } from 'react';
 
 import { Button } from '@/features/global/components/button/button';
 import { markAccountNotificationsReadAction } from '@/features/notifications/actions/mark-account-notifications-read.action';
+import { BellWithBadge } from '@/features/notifications/components/bell-with-badge';
 import type { AccountNotificationBellProps, AccountNotificationItem, AccountNotificationsData } from '@/features/notifications/types/account-notification.types';
-import { Badge } from '@/features/shadcn/components/ui/badge';
 import {
   Drawer,
   DrawerClose,
@@ -21,7 +21,6 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/features/shadcn/components/ui/popover';
-import { cn } from '@/features/shadcn/utils/cn';
 
 import type { AccountNotificationType } from '@prisma/client';
 
@@ -46,25 +45,6 @@ function formatNotificationMessage(
     default:
       return type;
   }
-}
-
-function BellIcon({ count }: { count: number }) {
-  return (
-    <div className="relative inline-flex">
-      <Bell className="h-5 w-5" aria-hidden="true" />
-      {count > 0 && (
-        <Badge
-          className={cn(
-            'absolute -top-2 -right-2 h-4 min-w-4 px-1 text-[10px] leading-none',
-            'flex items-center justify-center pointer-events-none',
-          )}
-          variant="default"
-        >
-          {count > 99 ? '99+' : count}
-        </Badge>
-      )}
-    </div>
-  );
 }
 
 function NotificationRow({ item }: { item: AccountNotificationItem }) {
@@ -149,7 +129,7 @@ export function AccountNotificationBell({ data }: AccountNotificationBellProps) 
         <Popover>
           <PopoverTrigger asChild>
             <Button variant={triggerVariant} size="icon" aria-label={ariaLabel}>
-              <BellIcon count={data.unreadCount} />
+              <BellWithBadge count={data.unreadCount} />
             </Button>
           </PopoverTrigger>
           <PopoverContent className="w-80 p-3" align="end">
@@ -164,7 +144,7 @@ export function AccountNotificationBell({ data }: AccountNotificationBellProps) 
         <Drawer>
           <DrawerTrigger asChild>
             <Button variant={triggerVariant} size="icon" aria-label={ariaLabel}>
-              <BellIcon count={data.unreadCount} />
+              <BellWithBadge count={data.unreadCount} />
             </Button>
           </DrawerTrigger>
           <DrawerContent>

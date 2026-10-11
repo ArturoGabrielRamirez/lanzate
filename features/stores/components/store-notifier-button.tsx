@@ -1,12 +1,12 @@
 'use client';
 
-import { Bell, CalendarX2, CircleDollarSign, PackageOpen, ShoppingBag } from 'lucide-react';
+import { CalendarX2, CircleDollarSign, PackageOpen, ShoppingBag } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { Button } from '@/features/global/components/button/button';
 import { useIsMobile } from '@/features/global/hooks/use-mobile';
-import { Badge } from '@/features/shadcn/components/ui/badge';
+import { BellWithBadge } from '@/features/notifications/components/bell-with-badge';
 import {
   Drawer,
   DrawerClose,
@@ -24,22 +24,6 @@ import { cn } from '@/features/shadcn/utils/cn';
 import type { StoreNotificationsData } from '@/features/stores/types';
 import type { StoreNotifierButtonProps } from '@/features/stores/types/components';
 import { Link } from '@/i18n/navigation';
-
-function BellBadge({ count }: { count: number }) {
-  return (
-    <div className="relative inline-flex">
-      <Bell className="h-5 w-5" aria-hidden="true" />
-      {count > 0 && (
-        <Badge
-          className="absolute -top-2 -right-2 h-4 min-w-4 px-1 text-[10px] leading-none flex items-center justify-center pointer-events-none"
-          variant="default"
-        >
-          {count > 99 ? '99+' : count}
-        </Badge>
-      )}
-    </div>
-  );
-}
 
 function NotificationsPanel({
   notificationsData,
@@ -139,7 +123,7 @@ export function StoreNotifierButton({ notificationsData, subdomain }: StoreNotif
       <Drawer open={drawerOpen} onOpenChange={setDrawerOpen}>
         <DrawerTrigger asChild>
           <Button variant={triggerVariant} size="icon" aria-label={ariaLabel} noTooltip>
-            <BellBadge count={totalCount} />
+            <BellWithBadge count={totalCount} />
           </Button>
         </DrawerTrigger>
         <DrawerContent>
@@ -173,7 +157,7 @@ export function StoreNotifierButton({ notificationsData, subdomain }: StoreNotif
             open && totalCount > 0 && 'ring-2 ring-primary/70 ring-offset-1 ring-offset-background',
           )}
         >
-          <BellBadge count={totalCount} />
+          <BellWithBadge count={totalCount} />
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-80 p-3" align="end">
