@@ -6,10 +6,10 @@ import { Item } from "@/features/global/components/item/item";
 import { getBranchStockSummaryAction } from "@/features/stores/actions/get-branch-stock-summary.action";
 import type { BranchStockSummaryProps } from "@/features/stores/types";
 
-export async function BranchStockSummary({ branchId, subdomain }: BranchStockSummaryProps) {
+export async function BranchStockSummary({ branchId, storeId, subdomain }: BranchStockSummaryProps) {
     const t = await getTranslations("store.branches.detail.stockSummary");
 
-    const result = await getBranchStockSummaryAction(branchId);
+    const result = await getBranchStockSummaryAction(branchId, storeId);
     if (result.hasError || !result.payload) return null;
 
     const { totalUnits, distinctProducts, lowStockItems, outOfStockItems } = result.payload;

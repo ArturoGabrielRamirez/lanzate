@@ -98,8 +98,8 @@ export function DeleteBranchDialog({
 
         Promise.all([
             getStoreBranchesAction(storeId),
-            getBranchStockSummaryAction(branchId),
-            getBranchHasOpenOrdersAction(branchId),
+            getBranchStockSummaryAction(branchId, storeId),
+            getBranchHasOpenOrdersAction(branchId, storeId),
         ]).then(([branchesResult, stockResult, openOrdersResult]) => {
             if (cancelled) return;
 
