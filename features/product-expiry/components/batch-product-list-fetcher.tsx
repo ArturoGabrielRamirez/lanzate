@@ -15,7 +15,7 @@ export async function BatchProductListFetcher({
   variantId,
   subdomain,
   storeId,
-  isOwnerOrAdmin = true,
+  isOwnerOrAdmin = false,
 }: BatchProductListFetcherProps) {
   const result = await getBatchesByProductAction(subdomain, productId, variantId);
 

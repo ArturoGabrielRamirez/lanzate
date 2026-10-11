@@ -382,6 +382,8 @@ export interface ProductAdminDetailPageFetcherProps {
   productId: string;
   subdomain: string;
   locale: string;
+  /** Whether the current user is the store owner or holds `can_approve_batch_adjustments` — gates Approve/Resolve-hold buttons in the batches tab */
+  isOwnerOrAdmin: boolean;
 }
 
 /**
@@ -395,6 +397,8 @@ export interface ProductAdminDetailContentProps {
   additionalCrumbs: BreadcrumbEntry[];
   storeId: string;
   tracksExpiry: boolean;
+  /** Whether the current user is the store owner or holds `can_approve_batch_adjustments` — gates Approve/Resolve-hold buttons in the batches tab */
+  isOwnerOrAdmin: boolean;
 }
 
 /**
