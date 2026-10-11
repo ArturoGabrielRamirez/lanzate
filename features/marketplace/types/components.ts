@@ -15,10 +15,13 @@ export interface MercadoPagoConnectCardProps {
 export interface MpDynamicQrBlockProps {
   storeId: string;
   amount: number;
+  onClearCart?: () => void;
 }
 
 export type QrState =
   | { status: 'idle' }
   | { status: 'loading' }
-  | { status: 'success'; qrDataUrl: string }
+  | { status: 'success'; qrDataUrl: string; preferenceId: string }
   | { status: 'error' }
+  | { status: 'paid'; amount: number }
+  | { status: 'expired' }

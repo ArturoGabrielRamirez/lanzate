@@ -2407,10 +2407,22 @@
             "loading": "Generando QR...",
             "refresh": "Actualizar QR",
             "scanHint": "Escaneá para pagar con MercadoPago",
-            "error": "No se pudo generar el QR"
+            "error": "No se pudo generar el QR",
+            "paid": "¡Pago recibido!",
+            "paidAmount": "¡Pago recibido! {amount}",
+            "expired": "El QR expiró — generá uno nuevo",
+            "clearCart": "Limpiar carrito"
           }
         },
-        "noAddress": "Sin dirección"
+        "noAddress": "Sin dirección",
+        "lastOrdersDrawer": {
+          "title": "Últimas ventas",
+          "refresh": "Actualizar",
+          "empty": "No hay ventas hoy",
+          "noMethod": "Sin método",
+          "openButton": "Últimas ventas",
+          "close": "Cerrar"
+        }
       }
     },
     "media": {

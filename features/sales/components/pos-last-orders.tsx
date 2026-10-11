@@ -33,7 +33,7 @@ function formatTimeAgo(isoString: string, locale: string): string {
   return rtf.format(-Math.floor(diffH / 24), 'day')
 }
 
-function LifecycleBadge({ status }: { status: string }) {
+export function LifecycleBadge({ status }: { status: string }) {
   const t = useTranslations('orders.lifecycleStatus')
   const colorMap: Record<string, string> = {
     OPEN: 'bg-blue-500/10 text-blue-600 border-blue-500/20',
@@ -53,7 +53,7 @@ function LifecycleBadge({ status }: { status: string }) {
   )
 }
 
-function PaymentBadge({ status }: { status: string }) {
+export function PaymentBadge({ status }: { status: string }) {
   const t = useTranslations('orders.paymentStatus')
   const variantMap: Record<string, 'default' | 'destructive' | 'secondary' | 'outline'> = {
     PAID: 'default',
@@ -69,7 +69,7 @@ function PaymentBadge({ status }: { status: string }) {
   )
 }
 
-function OrderRowSkeleton() {
+export function OrderRowSkeleton() {
   return (
     <div className="flex items-center gap-2 py-2.5 border-b border-border/40 last:border-0">
       <Skeleton className="h-3 w-9 rounded shrink-0" />

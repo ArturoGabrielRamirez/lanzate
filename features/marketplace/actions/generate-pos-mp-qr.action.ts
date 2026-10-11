@@ -57,8 +57,11 @@ export async function generatePosMpQrAction(
 
     if (!initPoint) throw new Error('MercadoPago did not return a checkout URL')
 
+    const preferenceId = preference.id
+    if (!preferenceId) throw new Error('MercadoPago did not return a preference ID')
+
     const qrDataUrl = await QRCode.toDataURL(initPoint, { width: 280, margin: 1 })
 
-    return formatSuccess('marketplace.success.posQr', { qrDataUrl })
+    return formatSuccess('marketplace.success.posQr', { qrDataUrl, preferenceId })
   })
 }

@@ -36,6 +36,7 @@ export interface MpConnectSectionData {
 
 export interface MpPosQrData {
   qrDataUrl: string;
+  preferenceId: string;
 }
 
 /** Raw shape returned by MercadoPago's `POST /oauth/token` (create + refresh). */

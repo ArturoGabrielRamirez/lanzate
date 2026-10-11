@@ -20,6 +20,7 @@ import { PosEmptyState } from '@/features/sales/components/pos-empty-state'
 import { PosHeader } from '@/features/sales/components/pos-header'
 import { PosHideBottomNav } from '@/features/sales/components/pos-hide-bottom-nav'
 import { PosLastOrders } from '@/features/sales/components/pos-last-orders'
+import { PosLastOrdersDrawer } from '@/features/sales/components/pos-last-orders-drawer'
 import { PosScanFab } from '@/features/sales/components/pos-scan-fab'
 import { PosSearchBar } from '@/features/sales/components/pos-search-bar'
 import { PosSearchResults } from '@/features/sales/components/pos-search-results'
@@ -57,6 +58,7 @@ function PosPageContentBody() {
   const [pendingStoreChange, setPendingStoreChange] = useState<PosStore | null>(null)
 
   const [scanOpen, setScanOpen] = useState(false)
+  const [lastOrdersOpen, setLastOrdersOpen] = useState(false)
   const [checkoutSettings, setCheckoutSettings] = useState<CheckoutSettingsRow | null>(null)
   const [fulfillmentType, setFulfillmentType] = useState<'PICKUP' | 'DELIVERY'>('PICKUP')
   const [selectedCartItemIndex, setSelectedCartItemIndex] = useState<number | null>(null)
@@ -295,6 +297,7 @@ function PosPageContentBody() {
           <PosHeader
             isFullscreen={isFullscreen}
             onToggleFullscreen={toggleFullscreen}
+            onOpenLastOrders={() => setLastOrdersOpen(true)}
           />
           <PosSearchBar value={query} onChange={setQuery} onScan={() => setScanOpen(true)} />
           <div className="grid grid-cols-1 gap-4 flex-1 min-h-0 lg:grid-cols-[minmax(0,1fr)_420px]">
@@ -391,6 +394,13 @@ function PosPageContentBody() {
           fetchNextSaleNumber()
           router.refresh()
         }}
+        onClearCart={() => setCartItems([])}
+      />
+
+      <PosLastOrdersDrawer
+        storeId={storeId ?? null}
+        open={lastOrdersOpen}
+        onClose={() => setLastOrdersOpen(false)}
       />
 
       <ConfirmDialog
