@@ -243,6 +243,16 @@ enum AiMessageRole {
   @@map("ai_message_role")
 }
 
+// Account-level notification types (cross-store events)
+enum AccountNotificationType {
+  EMPLOYEE_INVITE_ACCEPTED
+  EMPLOYEE_INVITE_REJECTED
+  ADDED_TO_STORE
+  PLAN_CHANGED
+  PLAN_ACTIVATED
+  PLAN_CANCELLED
+}
+
 model User {
   id                   String   @id @default(cuid())
   supabaseId           String   @unique @map("supabase_user_id")
@@ -303,9 +313,10 @@ model User {
   productLikes        ProductLike[]
   storeEmployments    StoreEmployee[]
   sentInvitations     StoreInvitation[]    @relation("invitation_sender")
-  reportedAdjustments BatchAdjustment[]    @relation("adjustment_reporter")
-  approvedAdjustments BatchAdjustment[]    @relation("adjustment_approver")
-  aiConversations     AiConversation[]
+  reportedAdjustments  BatchAdjustment[]       @relation("adjustment_reporter")
+  approvedAdjustments  BatchAdjustment[]       @relation("adjustment_approver")
+  aiConversations      AiConversation[]
+  accountNotifications AccountNotification[]
 
   @@index([email])
   @@map("users")
@@ -1530,8 +1541,9 @@ model StoreEmployee {
   can_view_reports     Boolean @default(false)
   can_manage_employees Boolean @default(false)
   can_manage_branches  Boolean @default(false)
-  can_manage_store     Boolean @default(false)
-  can_manage_promotions Boolean @default(false)
+  can_manage_store              Boolean @default(false)
+  can_manage_promotions         Boolean @default(false)
+  can_approve_batch_adjustments Boolean @default(false)
 
   // Status and HR fields
   is_active  Boolean   @default(true)
@@ -1576,9 +1588,10 @@ model StoreInvitation {
   can_process_refunds  Boolean @default(false)
   can_view_reports     Boolean @default(false)
   can_manage_employees Boolean @default(false)
-  can_manage_branches   Boolean @default(false)
-  can_manage_store      Boolean @default(false)
-  can_manage_promotions Boolean @default(false)
+  can_manage_branches           Boolean @default(false)
+  can_manage_store              Boolean @default(false)
+  can_manage_promotions         Boolean @default(false)
+  can_approve_batch_adjustments Boolean @default(false)
 
   // Timestamps
   createdAt DateTime @default(now()) @map("created_at")
@@ -1856,6 +1869,21 @@ model WhatsappMessage {
  * Stores product catalog data (name, brand, quantity, image) indexed by EAN barcode.
  * No personal data — catalog data only. Cross-tenant sharing is safe.
  */
+// Account-level notifications — employee lifecycle and billing events.
+// Written at event time by services; never computed at read time.
+model AccountNotification {
+  id        String                  @id @default(cuid())
+  userId    String                  @map("user_id")
+  user      User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      AccountNotificationType
+  payload   Json                    @default("{}")
+  readAt    DateTime?               @map("read_at")
+  createdAt DateTime                @default(now()) @map("created_at")
+
+  @@index([userId, readAt])
+  @@map("account_notifications")
+}
+
 model BarcodeCache {
   barcode     String   @id
   name        String

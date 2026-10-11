@@ -6,7 +6,6 @@ import type { SidebarAccessContext, StoreEmployeePermissions } from "@/features/
 import { Container } from "@/features/global/components/container";
 import { InlineShortcut } from "@/features/global/components/keyboard-shortcuts/shortcut-hint";
 import { cn } from "@/features/shadcn/utils/cn";
-import { StoreNotifierButton } from "@/features/stores/components/store-notifier-button";
 import { STORE_SETTINGS_SECTIONS } from "@/features/stores/constants/routes";
 import { TAB_ACTIVE_CLASS, TAB_CLASS, TAB_INACTIVE_CLASS } from "@/features/stores/constants/store-top-nav.constants";
 import type { StoreTopNavProps, TopNavItem } from "@/features/stores/types/components";
@@ -20,7 +19,7 @@ function canSeeTab(
   return permissions.some((p) => accessContext.permissions[p]);
 }
 
-export function StoreTopNav({ subdomain, notificationsData, accessContext }: StoreTopNavProps) {
+export function StoreTopNav({ subdomain, accessContext }: StoreTopNavProps) {
   const pathname = usePathname();
   const t = useTranslations("store.sidebar");
 
@@ -107,7 +106,6 @@ export function StoreTopNav({ subdomain, notificationsData, accessContext }: Sto
           ))}
         </nav>
         <div className="ml-auto shrink-0 flex items-center py-1">
-          <StoreNotifierButton notificationsData={notificationsData} subdomain={subdomain} />
         </div>
       </Container>
     </div>

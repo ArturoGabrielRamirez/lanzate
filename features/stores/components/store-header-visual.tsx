@@ -53,6 +53,7 @@ export function StoreHeaderVisual({
   store,
   isOwner = true,
   subdomain,
+  notificationsData,
 }: StoreHeaderVisualProps) {
   const pathname = usePathname();
   const productIdMatch = pathname.match(/\/products\/([^/]+)(?:\/|$)/);
@@ -324,6 +325,7 @@ export function StoreHeaderVisual({
             variantId={variantId}
             subdomain={subdomain}
             onEditCover={isOwner ? () => handleOpenPicker("cover") : undefined}
+            notificationsData={notificationsData}
           />
         }
         autoCompactOnScroll

@@ -216,7 +216,7 @@ Para productos con `tracksExpiry = true` y lotes near-expiry, badge discreto en 
 | 5 | `feature/mp-qr-dinamico` | ✅ v0.82.0 | QR de cobro en POS — cliente escanea con app MP y paga al instante |
 | 5 | `feature/mp-point` | Pendiente | Integración con terminal física MP Point para cobros con tarjeta presencial |
 | 6 | `feature/barcode-cache` | Pendiente | Tabla `BarcodeCache` en Prisma. Lookup → guarda hit en cache |
-| 5 | `feature/notifications-ui` | Pendiente | Notificador global en header (vencimientos, órdenes, stock crítico). El modelo en DB existe pero sin UI |
+| 5 | `feature/notifications-ui` | Pendiente | Bell de tienda (vencimientos, órdenes, stock crítico) movido a StoreHeaderToolbar + `AccountNotification` en Prisma (eventos de empleados, plan, suscripción) + bell global en PrivateHeader |
 | 6 | `feature/navi-context-persistence` | Pendiente | Chat state en Zustand global + selector de tienda desde /dashboard + contexto empleado |
 | 7 | `feature/navi-knowledge-v1` | Pendiente | FAQ/guía in-app en system prompt. Recién aquí, cuando UX de la app esté fija |
 
@@ -322,6 +322,8 @@ Eventos habilitados en portal MP: ✅ Pagos (legacy) + ✅ Planes y suscripcione
 | QR Dinámico en POS | `feature/mp-qr-dinamico` | Genera un QR de cobro desde el POS; el cliente lo escanea con la app MP. Elimina el "mandame el alias" presencial |
 | MP Point (terminal física) | `feature/mp-point` | Integración con lector de tarjetas MP Point vía Bluetooth. Para negocios con mostrador físico |
 | Split de comisión de plataforma | `feature/mp-split` | Divide automáticamente cada pago entre el vendedor y Lanzate. Requiere definir modelo de comisión antes de encarar |
+| POS payment feedback | `feature/pos-payment-feedback` | Ver detalle completo más abajo |
+| MP account dashboard | `feature/mp-account-dashboard` | Ver detalle completo más abajo — requiere análisis previo de sync strategy |
 
 ### Analytics
 | Feature | Rama sugerida | Notas |
@@ -452,5 +454,78 @@ Mostrar "otros locales cobran entre $X y $Y" implica exponer datos financieros d
 
 ---
 
+---
+
+## Detalle: POS Payment Feedback (`feature/pos-payment-feedback`)
+
+**Por qué:** El vendedor genera el QR en el POS, el cliente escanea y paga, pero el POS no da ninguna señal de confirmación. El vendedor tiene que ir a otra pantalla o mirar el celular para saber si llegó el pago. Además, para pagos por alias/transferencia, no hay forma de verificar desde el POS sin salir.
+
+### Alcance
+
+#### 1. Auto-detección de pago en QR block (polling)
+- Tras generar el QR, el `MpDynamicQrBlock` inicia polling al server action `checkPosMpPaymentAction(storeId, preferenceId)` cada ~4 segundos
+- El action consulta la MP Merchant Orders API: `GET /merchant_orders?preference_id={id}`
+- Cuando el status es `paid` (total_amount == paid_amount): reemplazar el QR por un check verde + toast `"¡Pago recibido! $X"` + opción "Limpiar carrito"
+- Cancelar polling si el monto cambia (se edita el carrito) o se cierra el drawer
+- Timeout de polling: ~5 minutos, luego mostrar mensaje "El QR expiró — generá uno nuevo"
+
+#### 2. "Últimas ventas" drawer en POS
+- Botón en el header del POS (ícono `ClipboardList` o similar)
+- Drawer con las últimas 10–15 ventas confirmadas del día (cualquier método)
+- Muestra: hora, total, método de pago, estado
+- Permite al vendedor verificar si llegó una transferencia/alias sin salir del POS
+- Read-only; sin paginación en V1
+
+#### 3. Historial de transacciones visible desde el drawer
+- Extiende el punto 2: además de las ventas del POS, mostrar pagos recibidos por **cualquier canal** del día (incluyendo alias/transferencia registrados manualmente)
+- Requiere que la orden tenga `payment_method` registrado al crear — ya existe en el schema
+
+### Lo que NO entra
+- WebSockets o Server-Sent Events (el polling es suficiente para V1)
+- Notificaciones push al celular del vendedor
+- Sincronización con el saldo real de la cuenta MP (ver `feature/mp-account-dashboard`)
+
+---
+
+## Detalle: MP Account Dashboard (`feature/mp-account-dashboard`) — requiere análisis previo
+
+**Por qué:** El vendedor conecta su cuenta MP para cobrar, pero desde Lanzate no puede ver si le llegó una transferencia por alias, cuánto tiene de saldo, ni sus últimos movimientos. Hoy tiene que abrir la app de MP por separado.
+
+**Tenemos:** el token OAuth del vendedor guardado (`mp_access_token` encriptado). Lo usamos para generar preferencias de pago. **No usamos las APIs de cuenta.**
+
+### MP APIs disponibles con el token del vendedor
+
+| API | Qué devuelve |
+|-----|-------------|
+| `GET /v1/account/balance` | Saldo disponible y pendiente |
+| `GET /v1/collections/search?status=approved` | Pagos recibidos (cobros) |
+| `GET /v1/money_transfers` | Transferencias salientes |
+| `GET /v1/account/movements` | Todos los movimientos (depende del scope OAuth) |
+
+### Decisión de arquitectura pendiente: pull vs sync
+
+| Estrategia | Pros | Contras |
+|-----------|------|---------|
+| **Pull en tiempo real** (API call al abrir el panel) | Simple, sin Prisma extra, siempre fresco | Latencia al abrir; falla si token expirado; rate limits MP |
+| **Sync periódico en DB** (cron + tabla `MpTransaction`) | Rápido al abrir; histórico propio; offline | Complejidad de sync; datos pueden quedar desactualizados; migración Prisma |
+
+**Recomendación:** empezar con pull en tiempo real (V1) — más simple, sin migraciones. Si la latencia es problema, agregar cache corto (TTL 60s) en la siguiente iteración.
+
+### Scope sugerido V1
+- Panel "Cuenta MP" dentro de la configuración de tienda (junto a `MercadoPagoConnectCard`)
+- Muestra: saldo disponible, últimos 10 movimientos, indicador de pagos del día
+- Accede en tiempo real via token del vendedor
+- Requiere analizar los scopes OAuth actuales — ¿el token que pedimos incluye `read_movements`?
+
+### Análisis pendiente antes de arrancar
+1. Verificar qué scopes OAuth pide actualmente Lanzate al conectar MP
+2. Confirmar si `GET /v1/account/movements` está disponible con el scope actual
+3. Si faltan scopes: hay que pedir re-autorización a los vendedores ya conectados (UX delicada)
+4. Evaluar si el rate limit de MP (por token) es compatible con el uso esperado
+
+**Bloqueante:** sin análisis de scopes OAuth, no se puede implementar. Abrir como tarea de investigación antes de la rama.
+
+---
+
 ## Versión actual
-**v0.81.0** — mp-commission-transparency: comisión Lanzate visible en MercadoPagoConnectCard por plan
+**v0.82.0** — mp-qr-dinamico: QR de cobro dinámico en POS

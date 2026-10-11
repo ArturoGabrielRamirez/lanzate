@@ -9,7 +9,7 @@ export async function declineInvitationAction(token: string) {
   return actionWrapper(async () => {
     const { dbUser } = await requireAuth();
 
-    await declineInvitationService(token, dbUser.email);
+    await declineInvitationService(token, dbUser.id, dbUser.email);
 
     return formatSuccess('success.employees.invitationDeclined', null);
   });
