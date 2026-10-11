@@ -25,7 +25,7 @@ export async function resolveBatchHoldAction(
       stripUnknown: true,
     }) as ResolveBatchHoldInput;
 
-    const isOwnerOrAdmin = accessContext.isOwner;
+    const isOwnerOrAdmin = accessContext.isOwner || accessContext.permissions.can_approve_batch_adjustments;
 
     await resolveBatchHoldService({
       batchId: validatedData.batchId,

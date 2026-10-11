@@ -252,6 +252,14 @@ model User {
   updatedAt            DateTime @updatedAt @map("updated_at")
   termsAcceptedVersion Int      @default(0) @map("terms_accepted_version")
 
+  // Captured at signup for fraud/abuse investigation. Added directly to the
+  // shared dev DB by a parallel session (see
+  // prisma/migrations/20261010172608_add_signup_ip_to_users) before this
+  // branch's schema.prisma was updated to match — baselined here so this
+  // branch's `prisma migrate dev` stops trying to drop them.
+  signupIpAddress String? @map("signup_ip_address")
+  signupUserAgent String? @map("signup_user_agent")
+
   // Set when the user dismisses the "claim your guest orders" prompt
   // ("No son mis pedidos"). Claimable-order checks only count orders
   // created AFTER this timestamp, so a dismissal doesn't silence genuinely
@@ -1522,6 +1530,7 @@ model StoreEmployee {
   can_create_products  Boolean @default(false)
   can_update_products  Boolean @default(false)
   can_manage_stock     Boolean @default(false)
+  can_approve_batch_adjustments Boolean @default(false)
   can_process_refunds  Boolean @default(false)
   can_view_reports     Boolean @default(false)
   can_manage_employees Boolean @default(false)
@@ -1569,6 +1578,7 @@ model StoreInvitation {
   can_create_products  Boolean @default(false)
   can_update_products  Boolean @default(false)
   can_manage_stock     Boolean @default(false)
+  can_approve_batch_adjustments Boolean @default(false)
   can_process_refunds  Boolean @default(false)
   can_view_reports     Boolean @default(false)
   can_manage_employees Boolean @default(false)

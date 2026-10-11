@@ -25,7 +25,7 @@ export async function approveBatchAdjustmentAction(
       stripUnknown: true,
     }) as ApproveBatchAdjustmentInput;
 
-    const isOwnerOrAdmin = accessContext.isOwner;
+    const isOwnerOrAdmin = accessContext.isOwner || accessContext.permissions.can_approve_batch_adjustments;
 
     const adjustment = await approveBatchAdjustmentService({
       adjustmentId: validatedData.adjustmentId,
