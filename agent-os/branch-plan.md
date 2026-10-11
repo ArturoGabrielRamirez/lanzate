@@ -5,11 +5,12 @@ Actualizar al abrir/cerrar cada rama.
 
 ---
 
-## Estado actual — 2026-10-10
+## Estado actual — 2026-10-11
 
-### Versión activa: v0.81.0
+### Versión activa: v0.83.0
 
 Últimas ramas completadas:
+- `feature/notifications-ui` → v0.83.0 — campana de cuenta (header global) + campana de tienda mejorada, AccountNotification model, hooks en invitaciones y billing
 - `fix/employee-promotions-permission` → v0.77.3 — `can_manage_promotions` se ignoraba al aceptar invitación
 - `fix/employee-decline-auth` → v0.77.4 — `declineInvitationAction` sin auth, email mismatch no verificado
 - `fix/employee-accept-transaction` → v0.77.5 — `insertStoreEmployeeData` + `acceptStoreInvitationData` sin transacción
