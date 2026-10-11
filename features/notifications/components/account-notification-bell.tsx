@@ -142,6 +142,7 @@ export function AccountNotificationBell({ data }: AccountNotificationBellProps) 
   const ariaLabel = data.unreadCount > 0
     ? t('ariaLabelWithCount', { count: data.unreadCount })
     : t('ariaLabel');
+  const triggerVariant = data.unreadCount > 0 ? 'default' : 'ghost';
 
   const panel = <NotificationsPanel data={data} onMarkRead={() => {}} t={t} />;
 
@@ -151,7 +152,7 @@ export function AccountNotificationBell({ data }: AccountNotificationBellProps) 
       <div className="hidden md:block">
         <Popover>
           <PopoverTrigger asChild>
-            <Button variant="ghost" size="icon" aria-label={ariaLabel}>
+            <Button variant={triggerVariant} size="icon" aria-label={ariaLabel}>
               <BellIcon count={data.unreadCount} />
             </Button>
           </PopoverTrigger>
@@ -166,7 +167,7 @@ export function AccountNotificationBell({ data }: AccountNotificationBellProps) 
       <div className="block md:hidden">
         <Drawer>
           <DrawerTrigger asChild>
-            <Button variant="ghost" size="icon" aria-label={ariaLabel}>
+            <Button variant={triggerVariant} size="icon" aria-label={ariaLabel}>
               <BellIcon count={data.unreadCount} />
             </Button>
           </DrawerTrigger>

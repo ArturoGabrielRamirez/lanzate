@@ -9,5 +9,10 @@ export async function AccountNotificationBellContainer() {
 
   const data = await getAccountNotificationsData(dbUser.id);
 
-  return <AccountNotificationBell data={data} />;
+  return (
+    <>
+      <span className="h-4 w-px bg-border/60 shrink-0" aria-hidden="true" />
+      <AccountNotificationBell data={data} />
+    </>
+  );
 }

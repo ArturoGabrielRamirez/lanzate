@@ -122,6 +122,7 @@ export function StoreNotifierButton({ notificationsData, subdomain }: StoreNotif
   const ariaLabel = totalCount > 0
     ? t('ariaLabelWithCount', { count: totalCount })
     : t('ariaLabel');
+  const triggerVariant = totalCount > 0 ? 'default' : 'ghost';
 
   const panel = <NotificationsPanel notificationsData={notificationsData} subdomain={subdomain} />;
 
@@ -129,7 +130,7 @@ export function StoreNotifierButton({ notificationsData, subdomain }: StoreNotif
     return (
       <Drawer>
         <DrawerTrigger asChild>
-          <Button variant="default" size="icon" aria-label={ariaLabel}>
+          <Button variant={triggerVariant} size="icon" aria-label={ariaLabel}>
             <BellBadge count={totalCount} />
           </Button>
         </DrawerTrigger>
@@ -151,7 +152,7 @@ export function StoreNotifierButton({ notificationsData, subdomain }: StoreNotif
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="default" size="icon" aria-label={ariaLabel}>
+        <Button variant={triggerVariant} size="icon" aria-label={ariaLabel}>
           <BellBadge count={totalCount} />
         </Button>
       </PopoverTrigger>
