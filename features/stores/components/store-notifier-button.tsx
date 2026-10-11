@@ -168,8 +168,11 @@ export function StoreNotifierButton({ notificationsData, subdomain }: StoreNotif
           variant={triggerVariant}
           size="icon"
           aria-label={ariaLabel}
-          tooltip={t('title')}
-          className={cn(open && totalCount > 0 && 'ring-2 ring-primary/50 ring-offset-1 ring-offset-background')}
+          noTooltip
+          className={cn(
+            totalCount > 0 && 'ring-1 ring-primary/40 ring-offset-1 ring-offset-background',
+            open && totalCount > 0 && 'ring-2 ring-primary/70',
+          )}
         >
           <BellBadge count={totalCount} />
         </Button>
