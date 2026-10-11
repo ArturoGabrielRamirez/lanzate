@@ -31,6 +31,7 @@ export function PosHeader({ isFullscreen, onToggleFullscreen, onOpenLastOrders }
             onClick={onOpenLastOrders}
             tooltip={t('lastOrdersDrawer.openButton')}
             className="text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800"
+            shortcutKey="L"
           >
             <ClipboardList className="w-4 h-4" />
           </Button>

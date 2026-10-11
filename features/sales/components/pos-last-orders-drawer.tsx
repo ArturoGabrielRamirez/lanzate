@@ -148,7 +148,7 @@ export function PosLastOrdersDrawer({ storeId, open, onClose }: PosLastOrdersDra
   return (
     <div className="hidden md:block">
       <Sheet open={open} onOpenChange={(v) => { if (!v) onClose() }}>
-        <SheetContent side="right" className="w-96 p-0 flex flex-col">
+        <SheetContent side="right" className="w-96 p-0 flex flex-col" hideCloseButton>
           <SheetHeader className="sr-only">
             <SheetTitle>Últimas ventas</SheetTitle>
           </SheetHeader>

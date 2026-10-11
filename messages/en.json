@@ -5268,7 +5268,8 @@
       "usbScanner": "USB Scanner",
       "fullscreen": "Toggle Fullscreen",
       "storeSelector": "Change Store",
-      "branchSelector": "Change Branch"
+      "branchSelector": "Change Branch",
+      "lastOrders": "Last Sales"
     },
     "profile": {
       "tab1": "Profile Tab",
@@ -5413,7 +5414,8 @@
       "newStore": "New store",
       "viewDetail": "View detail",
       "filter": "Filter",
-      "pages": "Pages"
+      "pages": "Pages",
+      "lastOrders": "Last Sales"
     },
     "conditions": {
       "withCartItems": "With cart items",

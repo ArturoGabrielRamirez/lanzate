@@ -183,6 +183,7 @@ export interface UseKeyboardShortcutsConfig {
   onOpenStoreSelector?: () => void
   onOpenBranchSelector?: () => void
   onToggleFullscreen?: () => void
+  onOpenLastOrders?: () => void
 
   // ---- Profile callbacks ----
   onTabChange?: (tab: number) => void

@@ -5272,7 +5272,8 @@
       "usbScanner": "Lector USB",
       "fullscreen": "Pantalla completa",
       "storeSelector": "Cambiar tienda",
-      "branchSelector": "Cambiar sucursal"
+      "branchSelector": "Cambiar sucursal",
+      "lastOrders": "Últimas ventas"
     },
     "profile": {
       "tab1": "Pestaña Perfil",
@@ -5417,7 +5418,8 @@
       "newStore": "Nueva tienda",
       "viewDetail": "Ver detalle",
       "filter": "Filtrar",
-      "pages": "Páginas"
+      "pages": "Páginas",
+      "lastOrders": "Últimas ventas"
     },
     "conditions": {
       "withCartItems": "Con items en carrito",

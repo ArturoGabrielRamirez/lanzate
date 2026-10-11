@@ -283,6 +283,7 @@ function PosPageContentBody() {
     onOpenStoreSelector: () => document.dispatchEvent(new CustomEvent('shortcuts:pos:openStore')),
     onOpenBranchSelector: () => document.dispatchEvent(new CustomEvent('shortcuts:pos:openBranch')),
     onToggleFullscreen: toggleFullscreen,
+    onOpenLastOrders: () => setLastOrdersOpen(true),
   })
 
   return (
