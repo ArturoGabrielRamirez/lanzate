@@ -36,6 +36,15 @@
  * no owner left on this path to resolve them, and the store's renamed
  * subdomain makes them permanently unreachable to anyone else too (docs/
  * inventory-store-close.md hallazgo 1).
+ *
+ * Also attaches, same log entry, any Order still QUOTE/OPEN for the store
+ * and the ACTIVE InventoryReservation rows tied to them — this is the one
+ * path that never calls hasOpenOrdersAtStoreData (see file-level doc above:
+ * "does NOT block on open orders"), so an order that was already open
+ * before the owner's account deletion request and never got resolved
+ * during the 30-day grace period closes with the store, stranding its
+ * reservations too. Purely for visibility, same reasoning as the batch
+ * items above (docs/inventory-store-close.md hallazgo 2).
  */
 
 import { Prisma } from '@prisma/client';
@@ -49,6 +58,7 @@ import { getUnresolvedBatchItemsByStoreData, type UnresolvedBatchItems } from '@
 import { archiveStoreBranchesData } from '@/features/stores/data/archive-store-branches.data';
 import { deleteStoreData } from '@/features/stores/data/delete-store.data';
 import { getStoresOfAnonymizedOwnersData } from '@/features/stores/data/get-stores-of-anonymized-owners.data';
+import { getStrandedOpenOrdersAtStoreData, type StrandedOpenOrders } from '@/features/stores/data/get-stranded-open-orders-at-store.data';
 import { prisma } from '@/lib/prisma';
 
 export interface ForceCloseAbandonedStoresResult {
@@ -62,6 +72,7 @@ export async function forceCloseAbandonedStoresService(): Promise<ForceCloseAban
 
   for (const store of candidates) {
     let unresolvedBatchItems: UnresolvedBatchItems = { pendingHoldBatchIds: [], pendingAdjustmentIds: [] };
+    let strandedOpenOrders: StrandedOpenOrders = { openOrderIds: [], activeReservationIds: [] };
 
     // Lock the store row before re-checking inside the transaction — a
     // plain tx-scoped read does NOT close the TOCTOU window under Postgres'
@@ -77,6 +88,12 @@ export async function forceCloseAbandonedStoresService(): Promise<ForceCloseAban
       // Captured before closing, purely for visibility (docs/inventory-store-close.md
       // hallazgo 1) — nothing below resolves these, they're reported, not blocked on.
       unresolvedBatchItems = await getUnresolvedBatchItemsByStoreData(store.id, tx);
+
+      // Same spirit, hallazgo 2: this path never calls hasOpenOrdersAtStoreData, so
+      // an order that was already QUOTE/OPEN before the owner's account-deletion
+      // request (and never resolved during the 30-day grace period) closes with the
+      // store, stranding its ACTIVE reservations too. Captured, not blocked on.
+      strandedOpenOrders = await getStrandedOpenOrdersAtStoreData(store.id, tx);
 
       await deleteStoreData(store.id, tx);
       await archiveStoreBranchesData(store.id, tx);
@@ -95,6 +112,12 @@ export async function forceCloseAbandonedStoresService(): Promise<ForceCloseAban
 
     const hasUnresolvedBatchItems =
       unresolvedBatchItems.pendingHoldBatchIds.length > 0 || unresolvedBatchItems.pendingAdjustmentIds.length > 0;
+    const hasStrandedOpenOrders = strandedOpenOrders.openOrderIds.length > 0;
+
+    const metadata: Record<string, string[]> = {
+      ...(hasUnresolvedBatchItems ? unresolvedBatchItems : {}),
+      ...(hasStrandedOpenOrders ? strandedOpenOrders : {}),
+    };
 
     insertActivityLog({
       userId: store.ownerId,
@@ -103,7 +126,7 @@ export async function forceCloseAbandonedStoresService(): Promise<ForceCloseAban
       entityType: ENTITY_TYPES.STORE,
       entityId: store.id,
       details: 'Store closed automatically — owner account deletion grace period lapsed.',
-      ...(hasUnresolvedBatchItems ? { metadata: unresolvedBatchItems } : {}),
+      ...(Object.keys(metadata).length > 0 ? { metadata } : {}),
     }).catch((e) => console.error('[forceCloseAbandonedStoresService] Log error:', e));
   }
 
