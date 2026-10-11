@@ -356,6 +356,7 @@ export function BranchCardRow({ branch, storeId, subdomain, canManageStock = tru
                 branchId={branch.id}
                 storeId={storeId}
                 branchName={branch.name}
+                subdomain={subdomain}
                 open={deleteOpen}
                 onOpenChange={setDeleteOpen}
             />

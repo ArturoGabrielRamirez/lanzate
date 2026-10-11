@@ -34,13 +34,17 @@ import { getBranchHasOpenOrdersAction } from "@/features/stores/actions/get-bran
 import { getBranchStockSummaryAction } from "@/features/stores/actions/get-branch-stock-summary.action";
 import { getStoreBranchesAction } from "@/features/stores/actions/get-store-branches.action";
 import { transferMainAndDeleteBranchAction } from "@/features/stores/actions/transfer-main-and-delete-branch.action";
+import { BranchStockSummaryStats } from "@/features/stores/components/branch-stock-summary-stats";
 import { BRANCH_ERROR_MESSAGES } from "@/features/stores/constants";
 import type { BranchStockResolutionInput } from "@/features/stores/types/branch";
+import type { BranchStockSummaryData } from "@/features/stores/types/branch-detail.types";
 
 interface DeleteBranchDialogProps {
     branchId: string;
     storeId: string;
     branchName: string;
+    /** Store subdomain — used to build the "view products" link in the stock summary (stock step). */
+    subdomain: string;
     open: boolean;
     onOpenChange: (open: boolean) => void;
     /** Called after a successful delete — e.g. redirect away from a branch detail page. */
@@ -65,17 +69,20 @@ export function DeleteBranchDialog({
     branchId,
     storeId,
     branchName,
+    subdomain,
     open,
     onOpenChange,
     onDeleted,
 }: DeleteBranchDialogProps) {
     const t = useTranslations("store.branches.deleteFlow");
+    const tStockSummary = useTranslations("store.branches.detail.stockSummary");
     const tGlobal = useTranslations();
     const [isPending, startTransition] = useTransition();
 
     const [step, setStep] = useState<Step>("loading");
     const [otherBranches, setOtherBranches] = useState<{ id: string; name: string }[]>([]);
     const [hasStock, setHasStock] = useState(false);
+    const [stockSummary, setStockSummary] = useState<BranchStockSummaryData | null>(null);
     const [isMain, setIsMain] = useState(false);
 
     const [selectedNewMain, setSelectedNewMain] = useState("");
@@ -93,6 +100,7 @@ export function DeleteBranchDialog({
         setConfirmText("");
         setStockChoice(null);
         setDestinationBranchId("");
+        setStockSummary(null);
 
         let cancelled = false;
 
@@ -112,6 +120,7 @@ export function DeleteBranchDialog({
 
             setOtherBranches(others);
             setHasStock(stockTotal > 0);
+            setStockSummary(stockResult.payload ?? null);
             setIsMain(branch?.isMain ?? false);
 
             if (branches.length <= 1) {
@@ -312,6 +321,18 @@ export function DeleteBranchDialog({
                             <DialogDescription>{t("stockDescription")}</DialogDescription>
                         </DialogHeader>
                         <div className="px-4 pb-2 space-y-2">
+                            {stockSummary && (
+                                <BranchStockSummaryStats
+                                    {...stockSummary}
+                                    subdomain={subdomain}
+                                    labels={{
+                                        totalUnits: tStockSummary("totalUnits"),
+                                        distinctProducts: tStockSummary("distinctProducts"),
+                                        lowStockItems: tStockSummary("lowStockItems"),
+                                        outOfStockItems: tStockSummary("outOfStockItems"),
+                                    }}
+                                />
+                            )}
                             <Item
                                 interactive
                                 selected={stockChoice === "transfer"}

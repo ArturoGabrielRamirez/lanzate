@@ -30,6 +30,7 @@ export function BranchDeleteButton({ branchId, branchName, storeId, subdomain }:
         branchId={branchId}
         storeId={storeId}
         branchName={branchName}
+        subdomain={subdomain}
         open={isOpen}
         onOpenChange={setIsOpen}
         onDeleted={() => router.push(`/stores/${subdomain}/operations/branches`)}
