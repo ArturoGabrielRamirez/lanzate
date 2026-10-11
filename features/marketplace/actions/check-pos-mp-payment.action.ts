@@ -20,7 +20,7 @@ export async function checkPosMpPaymentAction(
   storeId: string,
   preferenceId: string,
 ): Promise<ServerResponse<PosMpPaymentStatus>> {
-  return actionWrapper(async () => {
+  return actionWrapper<PosMpPaymentStatus>(async () => {
     const { dbUser } = await requireAuth(MARKETPLACE_ERROR_MESSAGES.NOT_AUTHENTICATED)
 
     const accessContext = await requireStoreAccessForAction(storeId, dbUser.id)
