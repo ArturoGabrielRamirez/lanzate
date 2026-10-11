@@ -21,6 +21,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/features/shadcn/components/ui/popover';
+import { cn } from '@/features/shadcn/utils/cn';
 
 import type { AccountNotificationType } from '@prisma/client';
 
