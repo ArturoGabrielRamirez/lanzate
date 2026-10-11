@@ -12,3 +12,7 @@ export interface AccountNotificationsData {
   unreadCount: number;
   items: AccountNotificationItem[];
 }
+
+export interface AccountNotificationBellProps {
+  data: AccountNotificationsData;
+}

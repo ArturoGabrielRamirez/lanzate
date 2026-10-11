@@ -6,7 +6,7 @@ import { useTransition } from 'react';
 
 import { Button } from '@/features/global/components/button/button';
 import { markAccountNotificationsReadAction } from '@/features/notifications/actions/mark-account-notifications-read.action';
-import type { AccountNotificationItem, AccountNotificationsData } from '@/features/notifications/types/account-notification.types';
+import type { AccountNotificationBellProps, AccountNotificationItem, AccountNotificationsData } from '@/features/notifications/types/account-notification.types';
 import { Badge } from '@/features/shadcn/components/ui/badge';
 import {
   Drawer,
@@ -131,10 +131,6 @@ function NotificationsPanel({
       </div>
     </div>
   );
-}
-
-interface AccountNotificationBellProps {
-  data: AccountNotificationsData;
 }
 
 export function AccountNotificationBell({ data }: AccountNotificationBellProps) {
