@@ -218,3 +218,9 @@ export interface SubscriptionActivatedDetails {
   planName: string
   nextBillingDate?: string
 }
+
+export interface CancelAnonymizedSubscriptionsResult {
+  cancelledCount: number;
+  cancelledSubscriptionIds: string[];
+  failedSubscriptionIds: string[];
+}

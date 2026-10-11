@@ -6,19 +6,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { Button } from '@/features/global/components/button/button'
 import { generatePosMpQrAction } from '@/features/marketplace/actions/generate-pos-mp-qr.action'
-
-interface MpDynamicQrBlockProps {
-  storeId: string
-  amount: number
-}
-
-type QrState =
-  | { status: 'idle' }
-  | { status: 'loading' }
-  | { status: 'success'; qrDataUrl: string }
-  | { status: 'error' }
-
-const DEBOUNCE_MS = 700
+import { MP_QR_DEBOUNCE_MS } from '@/features/marketplace/constants/pos-qr.constants'
+import type { MpDynamicQrBlockProps, QrState } from '@/features/marketplace/types/components'
 
 export function MpDynamicQrBlock({ storeId, amount }: MpDynamicQrBlockProps) {
   const t = useTranslations('store.sales.pos.payment.mpQr')
@@ -51,7 +40,7 @@ export function MpDynamicQrBlock({ storeId, amount }: MpDynamicQrBlockProps) {
   useEffect(() => {
     if (amount <= 0) return
     if (timerRef.current) clearTimeout(timerRef.current)
-    timerRef.current = setTimeout(() => generate(amount), DEBOUNCE_MS)
+    timerRef.current = setTimeout(() => generate(amount), MP_QR_DEBOUNCE_MS)
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current)
     }

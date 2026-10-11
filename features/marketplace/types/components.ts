@@ -11,3 +11,14 @@ export interface MercadoPagoConnectCardProps {
   initialStatus: StoreMpConnectionSummary;
   accountType: AccountType;
 }
+
+export interface MpDynamicQrBlockProps {
+  storeId: string;
+  amount: number;
+}
+
+export type QrState =
+  | { status: 'idle' }
+  | { status: 'loading' }
+  | { status: 'success'; qrDataUrl: string }
+  | { status: 'error' }
