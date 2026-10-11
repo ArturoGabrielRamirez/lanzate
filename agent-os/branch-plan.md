@@ -109,6 +109,7 @@ La auditoría de empleados marcó como pendiente verificar si los botones de acc
 | Vencimientos | Agregar lote, Aprobar ajuste, Resolver hold |
 | Sucursales | Crear, Editar, Eliminar |
 | Configuración | Editar info de tienda, Métodos de pago, Horarios |
+| POS / MercadoPago | Estado vacío "sin medios de pago" sin link a Settings; QR dinámico solo visible si hay monto; UX general del checkout con MP conectado vs no conectado |
 
 **Rama:** `audit/ui-permissions-global` → produce `agent-os/audits/ui-permissions-global.md` → de ahí salen fix branches por severidad.
 
