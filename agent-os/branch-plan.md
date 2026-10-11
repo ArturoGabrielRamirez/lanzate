@@ -7,9 +7,10 @@ Actualizar al abrir/cerrar cada rama.
 
 ## Estado actual — 2026-10-11
 
-### Versión activa: v0.83.0
+### Versión activa: v0.84.0
 
 Últimas ramas completadas:
+- `feature/pos-payment-feedback` → v0.84.0 — QR polling + estados paid/expired + "Últimas ventas" drawer + shortcut L
 - `feature/notifications-ui` → v0.83.0 — campana de cuenta (header global) + campana de tienda mejorada, AccountNotification model, hooks en invitaciones y billing
 - `fix/employee-promotions-permission` → v0.77.3 — `can_manage_promotions` se ignoraba al aceptar invitación
 - `fix/employee-decline-auth` → v0.77.4 — `declineInvitationAction` sin auth, email mismatch no verificado
@@ -193,7 +194,16 @@ Para productos con `tracksExpiry = true` y lotes near-expiry, badge discreto en 
 
 ---
 
-## Prioridad de ramas acordada
+## Prioridad de ramas acordada — flujo MP + auditoría
+
+1. `audit/ui-permissions-global` → fix branches por severidad
+2. Análisis OAuth scopes MP (investigación rápida, no rama) — verificar si el token actual permite `/v1/collections/search` o `/v1/account/movements`
+3. `feature/mp-account-dashboard` — si faltan scopes: `feature/mp-reauth-scopes` primero
+4. `feature/mp-chargeback-dispute` + `feature/mp-point` — al final (hardware + decisión de diseño)
+
+---
+
+## Historial de ramas completadas
 
 | # | Rama | Estado | Notas |
 |---|------|--------|-------|
