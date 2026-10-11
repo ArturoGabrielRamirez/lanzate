@@ -5,9 +5,9 @@
  * Hook is mocked — no real DB or network.
  */
 
-import React from 'react'
 import { act, render } from '@testing-library/react'
 import { describe, it, expect, mock, beforeEach } from 'bun:test'
+import React from 'react'
 
 mock.module('next-intl', () => ({
   useTranslations: () => (key: string) => key,
