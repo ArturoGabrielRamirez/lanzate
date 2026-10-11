@@ -146,14 +146,23 @@ export function StoreHeaderToolbar({
     });
   };
 
+  const bellActive = isOwner && !!notificationsData && notificationsData.totalCount > 0;
+
   return (
-    <div className="flex items-center gap-2 justify-end container mx-auto mt-auto opacity-50 group-hover:opacity-100 transition-opacity">
+    <div className="flex items-center gap-2 justify-end container mx-auto mt-auto transition-opacity">
+      {/* Bell: own wrapper so it escapes dimming when it has notifications */}
+      {isOwner && notificationsData && (
+        <div className={cn(
+          'transition-opacity',
+          bellActive ? 'opacity-100' : 'opacity-50 group-hover:opacity-100',
+        )}>
+          <StoreNotifierButton notificationsData={notificationsData} subdomain={subdomain} />
+        </div>
+      )}
       {/* Desktop: all actions as inline icon buttons */}
       {!isMobile && (
-        <>
-          {isOwner && notificationsData && (
-            <StoreNotifierButton notificationsData={notificationsData} subdomain={subdomain} />
-          )}
+        <div className="flex items-center gap-2 opacity-50 group-hover:opacity-100 transition-opacity">
+
           <Button
             variant="default"
             size="icon"
@@ -222,15 +231,12 @@ export function StoreHeaderToolbar({
               <Settings className="h-4 w-4" />
             </Link>
           </Button>
-        </>
+        </div>
       )}
 
-      {/* Mobile: bell visible outside DropDrawer, then the three-dots trigger */}
+      {/* Mobile: DropDrawer only (bell rendered above in its own opacity wrapper) */}
       {isMobile && (
-        <>
-          {isOwner && notificationsData && (
-            <StoreNotifierButton notificationsData={notificationsData} subdomain={subdomain} />
-          )}
+        <div className="opacity-50 group-hover:opacity-100 transition-opacity">
         <DropDrawer>
           <DropDrawerTrigger asChild>
             <Button
@@ -355,7 +361,7 @@ export function StoreHeaderToolbar({
             )}
           </DropDrawerContent>
         </DropDrawer>
-        </>
+        </div>
       )}
 
       {/* Share Dialog */}
