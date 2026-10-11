@@ -29,6 +29,13 @@
  *
  * Called only by the /api/stores/close-abandoned cron endpoint — never
  * directly by a user-facing action.
+ *
+ * Also attaches, to that same STORE_DELETED log entry, any ProductBatch on
+ * hold (holdStatus: 'PENDING_CREDIT') or BatchAdjustment still PENDING at
+ * the moment of closing — purely for visibility, not blocked on. There is
+ * no owner left on this path to resolve them, and the store's renamed
+ * subdomain makes them permanently unreachable to anyone else too (docs/
+ * inventory-store-close.md hallazgo 1).
  */
 
 import { Prisma } from '@prisma/client';
@@ -38,6 +45,7 @@ import { deactivateStoreEmployeesByStoreData } from '@/features/employees/data/d
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
 import { insertActivityLog } from '@/features/global/data/insert-activity-log.data';
 import { disconnectMercadoPagoService } from '@/features/marketplace/services/disconnect-mercadopago.service';
+import { getUnresolvedBatchItemsByStoreData, type UnresolvedBatchItems } from '@/features/product-expiry/data/get-unresolved-batch-items-by-store.data';
 import { archiveStoreBranchesData } from '@/features/stores/data/archive-store-branches.data';
 import { deleteStoreData } from '@/features/stores/data/delete-store.data';
 import { getStoresOfAnonymizedOwnersData } from '@/features/stores/data/get-stores-of-anonymized-owners.data';
@@ -53,6 +61,8 @@ export async function forceCloseAbandonedStoresService(): Promise<ForceCloseAban
   const closedSubdomains: string[] = [];
 
   for (const store of candidates) {
+    let unresolvedBatchItems: UnresolvedBatchItems = { pendingHoldBatchIds: [], pendingAdjustmentIds: [] };
+
     // Lock the store row before re-checking inside the transaction — a
     // plain tx-scoped read does NOT close the TOCTOU window under Postgres'
     // default READ COMMITTED (a duplicate cron retry could read
@@ -63,6 +73,10 @@ export async function forceCloseAbandonedStoresService(): Promise<ForceCloseAban
 
       const current = await tx.store.findUnique({ where: { id: store.id }, select: { deletedAt: true } });
       if (!current || current.deletedAt) return false;
+
+      // Captured before closing, purely for visibility (docs/inventory-store-close.md
+      // hallazgo 1) — nothing below resolves these, they're reported, not blocked on.
+      unresolvedBatchItems = await getUnresolvedBatchItemsByStoreData(store.id, tx);
 
       await deleteStoreData(store.id, tx);
       await archiveStoreBranchesData(store.id, tx);
@@ -79,6 +93,9 @@ export async function forceCloseAbandonedStoresService(): Promise<ForceCloseAban
       console.error('[forceCloseAbandonedStoresService] MercadoPago disconnect error:', e)
     );
 
+    const hasUnresolvedBatchItems =
+      unresolvedBatchItems.pendingHoldBatchIds.length > 0 || unresolvedBatchItems.pendingAdjustmentIds.length > 0;
+
     insertActivityLog({
       userId: store.ownerId,
       storeId: store.id,
@@ -86,6 +103,7 @@ export async function forceCloseAbandonedStoresService(): Promise<ForceCloseAban
       entityType: ENTITY_TYPES.STORE,
       entityId: store.id,
       details: 'Store closed automatically — owner account deletion grace period lapsed.',
+      ...(hasUnresolvedBatchItems ? { metadata: unresolvedBatchItems } : {}),
     }).catch((e) => console.error('[forceCloseAbandonedStoresService] Log error:', e));
   }
 

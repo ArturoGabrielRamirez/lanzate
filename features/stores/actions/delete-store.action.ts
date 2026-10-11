@@ -46,15 +46,23 @@ export async function deleteStoreAction(storeId: string) {
 
     const { dbUser } = await requireAuth();
 
-    const { subdomain, name } = await deleteStoreService(storeId, dbUser.id);
+    const { subdomain, name, unresolvedBatchItems } = await deleteStoreService(storeId, dbUser.id);
 
-    // Fire-and-forget: log store deletion activity — never block the main response
+    // Fire-and-forget: log store deletion activity — never block the main response.
+    // When the store closes with batches still on hold (PENDING_CREDIT) or batch
+    // adjustments still PENDING, attach them to metadata — this closure is the last
+    // moment anyone can see them, since every action on that flow resolves the store
+    // by the now-renamed subdomain (docs/inventory-store-close.md hallazgo 1).
+    const hasUnresolvedBatchItems =
+      unresolvedBatchItems.pendingHoldBatchIds.length > 0 || unresolvedBatchItems.pendingAdjustmentIds.length > 0;
+
     fireLog({
       userId: dbUser.id,
       storeId: storeId,
       action: ACTIVITY_ACTIONS.STORE_DELETED,
       entityType: ENTITY_TYPES.STORE,
       entityId: storeId,
+      ...(hasUnresolvedBatchItems ? { metadata: unresolvedBatchItems } : {}),
     });
 
     // Fire-and-forget: written confirmation of the closure — the dashboard
