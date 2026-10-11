@@ -3324,6 +3324,22 @@
       "actionError": "Ha ocurrido un error. Intentá de nuevo.",
       "close": "Cerrar"
     },
+    "accountNotifications": {
+      "title": "Notificaciones",
+      "empty": "No hay notificaciones nuevas",
+      "ariaLabel": "Notificaciones de cuenta",
+      "ariaLabelWithCount": "{count} {count, plural, one {notificación sin leer} other {notificaciones sin leer}}",
+      "markAllRead": "Marcar todo como leído",
+      "close": "Cerrar",
+      "types": {
+        "EMPLOYEE_INVITE_ACCEPTED": "{name} aceptó tu invitación para {storeName}",
+        "EMPLOYEE_INVITE_REJECTED": "{name} rechazó tu invitación para {storeName}",
+        "ADDED_TO_STORE": "Fuiste agregado como colaborador en {storeName}",
+        "PLAN_CHANGED": "Tu plan cambió a {planName}",
+        "PLAN_ACTIVATED": "Tu plan {planName} fue activado",
+        "PLAN_CANCELLED": "Tu suscripción fue cancelada"
+      }
+    },
     "detailsItem": {
       "viewDetailTooltip": "Ver detalle",
       "editTooltip": "Editar"

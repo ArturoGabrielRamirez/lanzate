@@ -4,7 +4,16 @@ import { Bell, CalendarX2, CircleDollarSign, PackageOpen, ShoppingBag } from 'lu
 import { useTranslations } from 'next-intl';
 
 import { Button } from '@/features/global/components/button/button';
+import { useIsMobile } from '@/features/global/hooks/use-mobile';
 import { Badge } from '@/features/shadcn/components/ui/badge';
+import {
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from '@/features/shadcn/components/ui/drawer';
 import {
   Popover,
   PopoverContent,
@@ -108,21 +117,47 @@ function NotificationsPanel({
 
 export function StoreNotifierButton({ notificationsData, subdomain }: StoreNotifierButtonProps) {
   const t = useTranslations('store.notifications');
+  const isMobile = useIsMobile();
   const { totalCount } = notificationsData;
   const ariaLabel = totalCount > 0
     ? t('ariaLabelWithCount', { count: totalCount })
     : t('ariaLabel');
 
+  const panel = <NotificationsPanel notificationsData={notificationsData} subdomain={subdomain} />;
+
+  if (isMobile) {
+    return (
+      <Drawer>
+        <DrawerTrigger asChild>
+          <Button variant="default" size="icon" aria-label={ariaLabel}>
+            <BellBadge count={totalCount} />
+          </Button>
+        </DrawerTrigger>
+        <DrawerContent>
+          <DrawerHeader className="pb-2">
+            <DrawerTitle>{t('title')}</DrawerTitle>
+          </DrawerHeader>
+          <div className="px-4 pb-6">
+            {panel}
+            <DrawerClose asChild>
+              <Button variant="outline" className="w-full mt-4">{t('close')}</Button>
+            </DrawerClose>
+          </div>
+        </DrawerContent>
+      </Drawer>
+    );
+  }
+
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label={ariaLabel}>
+        <Button variant="default" size="icon" aria-label={ariaLabel}>
           <BellBadge count={totalCount} />
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-80 p-3" align="end">
         <h3 className="text-sm font-semibold mb-2 text-foreground">{t('title')}</h3>
-        <NotificationsPanel notificationsData={notificationsData} subdomain={subdomain} />
+        {panel}
       </PopoverContent>
     </Popover>
   );

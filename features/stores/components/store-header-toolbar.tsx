@@ -46,6 +46,7 @@ import {
   DropDrawerSeparator,
 } from "@/features/shadcn/components/ui/dropdrawer";
 import { ShareStoreDialog } from "@/features/stores/components/share-store-dialog";
+import { StoreNotifierButton } from "@/features/stores/components/store-notifier-button";
 import { getStoreSettingsPath } from "@/features/stores/constants/routes";
 import type { StoreHeaderToolbarProps, StoreHeaderToolbarVariantContext } from "@/features/stores/types/components";
 import { Link, useRouter } from "@/i18n/navigation";
@@ -64,6 +65,7 @@ export function StoreHeaderToolbar({
   variantId,
   subdomain: subdomainProp,
   onEditCover,
+  notificationsData,
 }: StoreHeaderToolbarProps) {
   const subdomain = subdomainProp ?? store.subdomain;
   const t = useTranslations("store.toolbar");
@@ -149,6 +151,9 @@ export function StoreHeaderToolbar({
       {/* Desktop: all actions as inline icon buttons */}
       {!isMobile && (
         <>
+          {isOwner && notificationsData && (
+            <StoreNotifierButton notificationsData={notificationsData} subdomain={subdomain} />
+          )}
           <Button
             variant="default"
             size="icon"
@@ -220,8 +225,12 @@ export function StoreHeaderToolbar({
         </>
       )}
 
-      {/* Mobile: only the three-dots trigger, all actions inside the drawer */}
+      {/* Mobile: bell visible outside DropDrawer, then the three-dots trigger */}
       {isMobile && (
+        <>
+          {isOwner && notificationsData && (
+            <StoreNotifierButton notificationsData={notificationsData} subdomain={subdomain} />
+          )}
         <DropDrawer>
           <DropDrawerTrigger asChild>
             <Button
@@ -346,6 +355,7 @@ export function StoreHeaderToolbar({
             )}
           </DropDrawerContent>
         </DropDrawer>
+        </>
       )}
 
       {/* Share Dialog */}

@@ -3320,6 +3320,22 @@
       "actionError": "An error occurred. Please try again.",
       "close": "Close"
     },
+    "accountNotifications": {
+      "title": "Notifications",
+      "empty": "No new notifications",
+      "ariaLabel": "Account notifications",
+      "ariaLabelWithCount": "{count} unread {count, plural, one {notification} other {notifications}}",
+      "markAllRead": "Mark all as read",
+      "close": "Close",
+      "types": {
+        "EMPLOYEE_INVITE_ACCEPTED": "{name} accepted your invitation to {storeName}",
+        "EMPLOYEE_INVITE_REJECTED": "{name} declined your invitation to {storeName}",
+        "ADDED_TO_STORE": "You were added as a collaborator to {storeName}",
+        "PLAN_CHANGED": "Your plan changed to {planName}",
+        "PLAN_ACTIVATED": "Your {planName} plan was activated",
+        "PLAN_CANCELLED": "Your subscription was cancelled"
+      }
+    },
     "detailsItem": {
       "viewDetailTooltip": "View detail",
       "editTooltip": "Edit"
