@@ -45,6 +45,7 @@ import {
   DropDrawerGroup,
   DropDrawerSeparator,
 } from "@/features/shadcn/components/ui/dropdrawer";
+import { cn } from "@/features/shadcn/utils/cn";
 import { ShareStoreDialog } from "@/features/stores/components/share-store-dialog";
 import { StoreNotifierButton } from "@/features/stores/components/store-notifier-button";
 import { getStoreSettingsPath } from "@/features/stores/constants/routes";
