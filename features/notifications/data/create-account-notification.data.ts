@@ -1,7 +1,6 @@
 import { prisma } from '@/features/core';
 
-import type { AccountNotificationType } from '@prisma/client';
-
+import type { Prisma, AccountNotificationType } from '@prisma/client';
 
 export async function createAccountNotificationData(
   userId: string,
@@ -9,6 +8,6 @@ export async function createAccountNotificationData(
   payload: Record<string, unknown> = {},
 ): Promise<void> {
   await prisma.accountNotification.create({
-    data: { userId, type, payload },
+    data: { userId, type, payload: payload as Prisma.InputJsonValue },
   });
 }
