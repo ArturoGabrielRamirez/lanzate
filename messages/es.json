@@ -1920,7 +1920,8 @@
           "disconnectError": "No pudimos desconectar tu cuenta de MercadoPago. Intentá de nuevo.",
           "refreshError": "No pudimos actualizar el estado de la conexión. Intentá de nuevo.",
           "commissionLabel": "Comisión Lanzate",
-          "commissionNoFee": "Sin comisión (plan PRO)"
+          "commissionNoFee": "Sin comisión (plan PRO)",
+          "viewAccountButton": "Ver cuenta"
         }
       },
       "pos": {
@@ -2936,6 +2937,45 @@
       "expiryWarning": {
         "expired": "Este producto tiene lotes vencidos — verificá antes de vender.",
         "nearExpiry": "Este producto tiene lotes próximos a vencer — controlá el lote."
+      }
+    },
+    "marketplace": {
+      "accountDashboard": {
+        "title": "Dashboard de cuenta MP",
+        "balanceCard": {
+          "title": "Balance de cuenta",
+          "available": "Disponible",
+          "pending": "En proceso",
+          "total": "Total",
+          "lastUpdated": "Actualizado a las {time}"
+        },
+        "paymentsTable": {
+          "title": "Últimos cobros",
+          "empty": "No hay cobros recientes",
+          "columns": {
+            "date": "Fecha",
+            "amount": "Monto",
+            "status": "Estado",
+            "type": "Método",
+            "payer": "Pagador"
+          },
+          "status": {
+            "approved": "Aprobado",
+            "pending": "Pendiente",
+            "in_process": "En proceso",
+            "rejected": "Rechazado",
+            "cancelled": "Cancelado",
+            "other": "Otro"
+          },
+          "paymentType": {
+            "credit_card": "Tarjeta de crédito",
+            "debit_card": "Tarjeta de débito",
+            "account_money": "Dinero en cuenta",
+            "ticket": "Efectivo",
+            "bank_transfer": "Transferencia",
+            "other": "Otro"
+          }
+        }
       }
     },
     "employees": {
