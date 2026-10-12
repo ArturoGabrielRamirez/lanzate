@@ -16,7 +16,7 @@ import { EmployeeListColumnHeader } from '@/features/employees/components/employ
 import type { EmployeesTableProps } from '@/features/employees/types';
 import { Item } from '@/features/global/components/item/item';
 
-export function EmployeesTable({ employees, storeId: _storeId, subdomain }: EmployeesTableProps) {
+export function EmployeesTable({ employees, storeId: _storeId, subdomain, isOwner }: EmployeesTableProps) {
   const t = useTranslations('store.employees');
 
   if (employees.length === 0) {
@@ -37,7 +37,7 @@ export function EmployeesTable({ employees, storeId: _storeId, subdomain }: Empl
     <div className="flex flex-col gap-2">
       <EmployeeListColumnHeader />
       {employees.map((employee) => (
-        <EmployeeCardRow key={employee.id} employee={employee} subdomain={subdomain} />
+        <EmployeeCardRow key={employee.id} employee={employee} subdomain={subdomain} isOwner={isOwner} />
       ))}
     </div>
   );

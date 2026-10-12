@@ -107,6 +107,7 @@ export interface EmployeesTableProps {
   employees: StoreEmployeeWithUser[];
   storeId: string;
   subdomain: string;
+  isOwner: boolean;
 }
 
 export interface PendingInvitationsTableProps {
@@ -150,16 +151,19 @@ export interface EmployeesPageContentProps {
   subdomain: string;
   /** Account type for employee invitation gate limit checking */
   accountType: AccountType;
+  isOwner: boolean;
 }
 
 export interface EmployeeRowActionsProps {
   employee: StoreEmployeeWithUser;
   subdomain: string;
+  isOwner: boolean;
 }
 
 export interface EmployeeCardRowProps {
   employee: StoreEmployeeWithUser;
   subdomain: string;
+  isOwner: boolean;
 }
 
 export interface InvitationCardRowProps {

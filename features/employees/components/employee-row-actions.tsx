@@ -13,13 +13,14 @@ import { Button } from '@/features/global/components/button/button';
 import { ConfirmDialog } from '@/features/global/components/dialog/confirm-dialog';
 import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 
-export function EmployeeRowActions({ employee, subdomain }: EmployeeRowActionsProps) {
+export function EmployeeRowActions({ employee, subdomain, isOwner }: EmployeeRowActionsProps) {
   const t = useTranslations();
   const [editOpen, setEditOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
 
   const employeeName = employee.user.displayName ?? employee.user.username ?? employee.user.email;
+  const canActOnEmployee = isOwner || employee.role !== 'MANAGER';
 
   function handleConfirmRemove() {
     startTransition(async () => {
@@ -34,6 +35,8 @@ export function EmployeeRowActions({ employee, subdomain }: EmployeeRowActionsPr
   }
 
   const tRow = useTranslations('store.employees.rowActions');
+
+  if (!canActOnEmployee) return null;
 
   return (
     <>

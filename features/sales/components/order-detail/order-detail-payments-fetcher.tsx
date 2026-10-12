@@ -8,7 +8,7 @@ import { getMainBranchPaymentMethodsAction } from '@/features/stores/actions/get
 import { getStoreCheckoutSettingsAction } from '@/features/stores/actions/get-store-checkout-settings.action';
 import type { BranchPaymentMethodRow } from '@/features/stores/types/branch-payment-methods.types';
 
-export async function OrderDetailPaymentsFetcher({ orderId, storeId }: OrderDetailPaymentsFetcherProps) {
+export async function OrderDetailPaymentsFetcher({ orderId, storeId, canUpdateOrders }: OrderDetailPaymentsFetcherProps) {
   const [result, settingsResult] = await Promise.all([
     getOrderDetailAction(orderId, storeId),
     getStoreCheckoutSettingsAction(storeId),
@@ -39,6 +39,7 @@ export async function OrderDetailPaymentsFetcher({ orderId, storeId }: OrderDeta
       paidTotal={result.payload.paidTotal}
       checkoutSettings={settings}
       branchPaymentMethods={branchPaymentMethods}
+      canUpdateOrders={canUpdateOrders}
     />
   );
 }
