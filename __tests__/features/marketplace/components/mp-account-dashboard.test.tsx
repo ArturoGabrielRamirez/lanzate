@@ -53,6 +53,14 @@ describe('MpAccountBalanceCard', () => {
     expect(content).toContain('200,00');
     expect(content).toContain('1.700,50');
   });
+
+  it('renders without crashing when all balances are zero', () => {
+    const zeroBalance = { available_balance: 0, unavailable_balance: 0, total_amount: 0, currency_id: 'ARS' };
+    render(<MpAccountBalanceCard balance={zeroBalance} lastUpdated={new Date('2026-10-11T09:00:00Z')} />);
+
+    const content = document.body.textContent ?? '';
+    expect(content).toContain('0');
+  });
 });
 
 describe('MpRecentPaymentsTable', () => {
@@ -78,5 +86,12 @@ describe('MpRecentPaymentsTable', () => {
     expect(variants).toContain('default');
     expect(variants).toContain('secondary');
     expect(variants).toContain('destructive');
+  });
+
+  it('shows dash when payer is null', () => {
+    const payerlessPayment = [MOCK_PAYMENTS[2]];
+    const { container } = render(<MpRecentPaymentsTable payments={payerlessPayment} />);
+
+    expect(container.textContent).toContain('—');
   });
 });

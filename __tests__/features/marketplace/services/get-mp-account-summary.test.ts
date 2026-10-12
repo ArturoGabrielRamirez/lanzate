@@ -78,6 +78,12 @@ describe('getMpAccountSummaryService', () => {
     await expect(getMpAccountSummaryService('store-1')).rejects.toThrow('NO_CONNECTION');
   });
 
+  it('throws NO_CONNECTION when CONNECTED but accessTokenEncrypted is null', async () => {
+    mockConnection = { status: 'CONNECTED', accessTokenEncrypted: null };
+
+    await expect(getMpAccountSummaryService('store-1')).rejects.toThrow('NO_CONNECTION');
+  });
+
   it('calls balance fetch and payment search in parallel and returns combined MpAccountSummary', async () => {
     const result = await getMpAccountSummaryService('store-1');
 
