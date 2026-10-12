@@ -37,6 +37,7 @@ export type StoreEmployeePermissions = Pick<
   | 'can_manage_branches'
   | 'can_manage_store'
   | 'can_manage_promotions'
+  | 'can_approve_batch_adjustments'
 >;
 
 export type StoreAccessContext =

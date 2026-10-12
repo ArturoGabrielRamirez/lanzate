@@ -49,7 +49,7 @@ export default async function OperationsExpiryPage({
   }
 
   const storeId = accessContext.store.id;
-  const isOwnerOrAdmin = accessContext.isOwner;
+  const isOwnerOrAdmin = accessContext.isOwner || (accessContext.permissions?.can_approve_batch_adjustments ?? false);
 
   const [trackedProducts, untrackedCount, t] = await Promise.all([
     getProductsWithExpiryTrackingData(storeId),
