@@ -23,6 +23,7 @@ export function OrderDetailActionsCard({
   lifecycleStatus,
   refundableAmount,
   currency,
+  canProcessRefunds,
 }: OrderDetailActionsCardProps) {
   const t = useTranslations("orders");
   const tGlobal = useTranslations();
@@ -32,7 +33,7 @@ export function OrderDetailActionsCard({
   const [isCancelling, setIsCancelling] = useState(false);
 
   const printUrl = `${pathname.replace(/\/$/, "")}/print`;
-  const canRefund = lifecycleStatus !== "CANCELLED" && refundableAmount > 0;
+  const canRefund = lifecycleStatus !== "CANCELLED" && refundableAmount > 0 && canProcessRefunds;
   const isTerminal = lifecycleStatus === "COMPLETED" || lifecycleStatus === "CANCELLED";
 
   useEffect(() => {

@@ -57,6 +57,9 @@ export default async function ProductListPage({
 
   const accountType = subscription?.accountType ?? DEFAULT_ACCOUNT_TYPE;
 
+  const isOwner = accessContext.isOwner;
+  const perms = accessContext.permissions;
+
   return (
     <ContainerInner className='grow flex flex-col gap-4'>
       <ProductFilters
@@ -69,6 +72,11 @@ export default async function ProductListPage({
           storeId={storeId}
           subdomain={subdomain}
           searchParams={resolvedSearchParams}
+          canCreate={isOwner || perms.can_create_products}
+          canEdit={isOwner || perms.can_update_products}
+          canDelete={isOwner}
+          canDuplicate={isOwner || perms.can_create_products}
+          canManageStock={isOwner || perms.can_manage_stock}
         />
       </Suspense>
     </ContainerInner>

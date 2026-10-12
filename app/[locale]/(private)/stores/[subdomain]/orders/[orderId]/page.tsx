@@ -85,7 +85,13 @@ export default async function OrderDetailPage({ params }: OrderDetailPageProps) 
               { label: orderTitle },
             ]}
           />
-          <OrderDetailContent orderId={orderId} storeId={accessContext.store.id} subdomain={subdomain} />
+          <OrderDetailContent
+            orderId={orderId}
+            storeId={accessContext.store.id}
+            subdomain={subdomain}
+            canProcessRefunds={accessContext.isOwner || accessContext.permissions.can_process_refunds}
+            canUpdateOrders={accessContext.isOwner || accessContext.permissions.can_update_orders}
+          />
         </div>
       </Suspense>
     </ContainerInner>

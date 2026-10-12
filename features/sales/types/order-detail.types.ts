@@ -55,6 +55,8 @@ export interface OrderDetailContentProps {
   orderId: string;
   storeId: string;
   subdomain: string;
+  canProcessRefunds: boolean;
+  canUpdateOrders: boolean;
 }
 
 export interface OrderDetailInfoFetcherProps {
@@ -83,11 +85,13 @@ export interface OrderDetailActionsCardProps {
   lifecycleStatus: Order['lifecycleStatus'];
   refundableAmount: number;
   currency: string;
+  canProcessRefunds: boolean;
 }
 
 export interface OrderDetailActionsFetcherProps {
   orderId: string;
   storeId: string;
+  canProcessRefunds: boolean;
 }
 
 export interface OrderDetailCustomerFetcherProps {
@@ -122,6 +126,7 @@ export interface OrderItemCardRowProps {
 export interface OrderDetailPaymentsFetcherProps {
   orderId: string;
   storeId: string;
+  canUpdateOrders: boolean;
 }
 
 export type Payment = Order['payments'][number];
@@ -145,6 +150,7 @@ export interface OrderDetailPaymentsListProps {
   paidTotal: number;
   checkoutSettings?: CheckoutSettingsRow | null;
   branchPaymentMethods?: BranchPaymentMethodRow[];
+  canUpdateOrders: boolean;
 }
 
 export interface ChangePaymentMethodDialogProps {
