@@ -4761,6 +4761,119 @@
       }
     }
   },
+  "landingV2": {
+    "frame": {
+      "tag": "LANZATE — SHEET 01",
+      "rev": "REV. A"
+    },
+    "nav": {
+      "hero": "Home",
+      "tagline": "Statement",
+      "intelligence": "Navi",
+      "system": "System",
+      "flow": "Flow",
+      "team": "Team",
+      "contact": "Contact"
+    },
+    "hero": {
+      "eyebrow": "Sales and inventory system",
+      "readout": {
+        "modules": "Modules in one panel",
+        "sync": "% of orders synced on reconnect",
+        "response": "Hours to a support reply"
+      },
+      "mockup": {
+        "title": "Sales panel",
+        "tags": {
+          "inventory": "Inventory synced",
+          "barcode": "Barcode scan",
+          "sales": "Live sales",
+          "domain": "Your own subdomain",
+          "ai": "AI built in",
+          "whatsapp": "WhatsApp connected"
+        }
+      }
+    },
+    "tagline": {
+      "eyebrow": "01 / Statement",
+      "line1": "Every sale, every product, every restock.",
+      "line2": "Tracked with engineering precision, even when you are not watching.",
+      "figureCaption": "FIG. 01 — STATEMENT"
+    },
+    "intelligence": {
+      "eyebrow": "02 / Navi and WhatsApp",
+      "title": "Your AI assistant, in the panel and on WhatsApp",
+      "subtitle": "The same intelligence that runs your panel answers your customers on WhatsApp, without you typing a word.",
+      "navi": {
+        "label": "Navi — your panel's assistant",
+        "description": "Ask about your sales, add products by describing them, and get low stock alerts, all in plain language.",
+        "demo": {
+          "user": "How much did I sell this week?",
+          "reply": "$284,300 across 37 orders, 12% more than last week."
+        }
+      },
+      "whatsapp": {
+        "label": "Navi on WhatsApp — for your customers",
+        "description": "Your customers ask about stock, prices and hours on WhatsApp, no install required and no typing from you.",
+        "demo": {
+          "user": "Do you have the jacket in size M?",
+          "reply": "Yes, 4 left in stock. $45."
+        }
+      }
+    },
+    "system": {
+      "eyebrow": "03 / System",
+      "title": "Four modules. One panel.",
+      "rows": {
+        "barcode": {
+          "caption": "Active scan",
+          "readout": "Instant read"
+        },
+        "allinone": {
+          "caption": "Connected devices",
+          "mobile": "Phone",
+          "tablet": "Tablet",
+          "desktop": "Desktop"
+        },
+        "domain": {
+          "caption": "Your subdomain",
+          "preview": "yourbrand.lanzate.com"
+        },
+        "speed": {
+          "caption": "Connection status",
+          "offline": "Offline",
+          "online": "Synced"
+        }
+      }
+    },
+    "flow": {
+      "eyebrow": "04 / Flow",
+      "title": "From idea to first sale",
+      "subtitle": "Three steps, no hidden steps.",
+      "steps": {
+        "step1": {
+          "title": "Create your store",
+          "description": "Pick your subdomain and set up your business details in minutes."
+        },
+        "step2": {
+          "title": "Load your catalog",
+          "description": "Add products, prices and stock by hand or with your barcode reader."
+        },
+        "step3": {
+          "title": "Start selling",
+          "description": "Take orders online or ring them up at the register, with or without internet."
+        }
+      }
+    },
+    "team": {
+      "eyebrow": "05 / Team",
+      "figureCaption": "FIG. 05 — TEAM"
+    },
+    "contact": {
+      "eyebrow": "06 / Contact",
+      "figureCaption": "FIG. 06 — CONTACT"
+    }
+  },
   "storefront": {
     "header": {
       "products": "Products",

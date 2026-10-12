@@ -4765,6 +4765,119 @@
       }
     }
   },
+  "landingV2": {
+    "frame": {
+      "tag": "LANZATE — FICHA 01",
+      "rev": "REV. A"
+    },
+    "nav": {
+      "hero": "Inicio",
+      "tagline": "Declaración",
+      "intelligence": "Navi",
+      "system": "Sistema",
+      "flow": "Flujo",
+      "team": "Equipo",
+      "contact": "Contacto"
+    },
+    "hero": {
+      "eyebrow": "Sistema de venta y stock",
+      "readout": {
+        "modules": "Módulos en un solo panel",
+        "sync": "% de pedidos sincronizados al reconectar",
+        "response": "Horas de respuesta en soporte"
+      },
+      "mockup": {
+        "title": "Panel de ventas",
+        "tags": {
+          "inventory": "Inventario sincronizado",
+          "barcode": "Lectura de código de barras",
+          "sales": "Ventas en tiempo real",
+          "domain": "Subdominio propio",
+          "ai": "IA integrada",
+          "whatsapp": "WhatsApp conectado"
+        }
+      }
+    },
+    "tagline": {
+      "eyebrow": "01 / Declaración",
+      "line1": "Cada venta, cada producto, cada reposición.",
+      "line2": "Con precisión de ingeniería, aunque tú no estés mirando.",
+      "figureCaption": "FIG. 01 — DECLARACIÓN"
+    },
+    "intelligence": {
+      "eyebrow": "02 / Navi y WhatsApp",
+      "title": "Tu asistente de IA, adentro y en WhatsApp",
+      "subtitle": "La misma inteligencia que gestiona tu panel responde a tus clientes por WhatsApp, sin que escribas una sola palabra.",
+      "navi": {
+        "label": "Navi — el asistente de tu panel",
+        "description": "Preguntale por tus ventas, cargá productos describiéndolos y recibí alertas de stock bajo, todo en lenguaje natural.",
+        "demo": {
+          "user": "¿Cuánto vendí esta semana?",
+          "reply": "$284.300 en 37 pedidos, un 12% más que la semana pasada."
+        }
+      },
+      "whatsapp": {
+        "label": "Navi en WhatsApp — para tus clientes",
+        "description": "Tus clientes preguntan stock, precios y horarios por WhatsApp, sin instalar nada y sin que vos contestes.",
+        "demo": {
+          "user": "¿Tenés la campera talle M?",
+          "reply": "Sí, quedan 4 en stock. $45.000."
+        }
+      }
+    },
+    "system": {
+      "eyebrow": "03 / Sistema",
+      "title": "Cuatro módulos. Un solo panel.",
+      "rows": {
+        "barcode": {
+          "caption": "Escaneo activo",
+          "readout": "Lectura instantánea"
+        },
+        "allinone": {
+          "caption": "Dispositivos conectados",
+          "mobile": "Celular",
+          "tablet": "Tablet",
+          "desktop": "Escritorio"
+        },
+        "domain": {
+          "caption": "Tu subdominio",
+          "preview": "tumarca.lanzate.com"
+        },
+        "speed": {
+          "caption": "Estado de conexión",
+          "offline": "Sin conexión",
+          "online": "Sincronizado"
+        }
+      }
+    },
+    "flow": {
+      "eyebrow": "04 / Flujo",
+      "title": "De la idea a la primera venta",
+      "subtitle": "Tres pasos, sin pasos ocultos.",
+      "steps": {
+        "step1": {
+          "title": "Creá tu tienda",
+          "description": "Elegí tu subdominio y definí los datos de tu negocio en minutos."
+        },
+        "step2": {
+          "title": "Cargá tu catálogo",
+          "description": "Subí productos, precios y stock, a mano o con tu lector de códigos."
+        },
+        "step3": {
+          "title": "Empezá a vender",
+          "description": "Recibí pedidos online o registrálos en el punto de venta, con o sin internet."
+        }
+      }
+    },
+    "team": {
+      "eyebrow": "05 / Equipo",
+      "figureCaption": "FIG. 05 — EQUIPO"
+    },
+    "contact": {
+      "eyebrow": "06 / Contacto",
+      "figureCaption": "FIG. 06 — CONTACTO"
+    }
+  },
   "storefront": {
     "meta": {
       "storeNotFound": "Tienda no encontrada",

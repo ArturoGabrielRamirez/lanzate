@@ -1,6 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 
-import { HeroSection } from '@/features/landing/components';
+import { IndustrialLanding } from '@/features/landing/components';
 import type { LocaleLayoutPropsWithParams } from '@/features/layout/types';
 
 import type { Metadata } from 'next';
@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 async function HomePage({ params }: LocaleLayoutPropsWithParams) {
   const { locale } = await params;
-  return <HeroSection locale={locale} />
+  return <IndustrialLanding locale={locale} />
 }
 
 export default HomePage;

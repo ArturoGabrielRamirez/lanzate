@@ -64,6 +64,8 @@ Un punto importante para auditar: esta transferencia "del día a día" mueve el 
 
 ### F. Cierre (archivado) de una sucursal
 
+> Auditoría de este bloque desde el ángulo de stock/inventario: [inventory-branch-archive.md](./inventory-branch-archive.md). El ciclo de vida completo de la sucursal (permisos, concurrencia, sucursal principal) ya estaba auditado en [branch-delete.md](./branch-delete.md) — este documento nuevo reverifica contra el código actual todo lo que esa auditoría tocaba de stock y agrega lo que no era su lente: dos IDOR nuevos en las actions que alimentan el diálogo de archivado (devuelven stock real y actividad de ventas de cualquier sucursal a cualquier usuario logueado, sin chequear que sea su tienda), y que el `discard` de stock puede resolver en silencio un reclamo a proveedor todavía en disputa (`holdStatus: 'PENDING_CREDIT'`) sin pasar por el flujo de aprobación que existe exactamente para eso.
+
 Cuando se archiva una sucursal (nunca se borra físicamente — queda marcada como archivada para siempre, sin forma de reabrirla), el sistema exige una decisión explícita si esa sucursal tiene stock: **transferir** todo lo que tenga a otra sucursal elegida, o **descartar** ese stock. Si se transfiere, tanto el stock general como los lotes de esa sucursal se mueven al destino (sumando sobre lo que ya tuviera). Si se descarta, el stock general se borra y los lotes quedan en cero (pero no se borran, para no perder el historial de ese lote). Todo esto corre con bloqueos de base de datos para que no se pise con otra operación simultánea sobre la misma sucursal.
 
 Un matiz detectado: la pregunta de "¿esta sucursal tiene stock?" que dispara la obligación de elegir transferir/descartar hoy solo mira el número general (`VariantInventory`), nunca mira si hay lotes con cantidad positiva. Así que, en teoría, se puede archivar una sucursal que tiene lotes vigentes sin que el sistema pida ninguna resolución para ellos — quedan huérfanos, apuntando a una sucursal que ya no existe en ningún selector, pero generando alertas de vencimiento. (Este caso puntual ya está documentado como hallazgo pendiente en [branch-delete.md](./branch-delete.md), #86 — se referencia acá porque es exactamente el tipo de caso que esta auditoría de inventario debería revisar en profundidad.)
@@ -71,6 +73,8 @@ Un matiz detectado: la pregunta de "¿esta sucursal tiene stock?" que dispara la
 El dueño recibe un email automático avisando que la sucursal se archivó, y si el stock se transfirió o se descartó — sin importar si fue el propio dueño o un empleado con permiso quien lo hizo.
 
 ### G. Cierre de una tienda completa
+
+> Auditoría de este bloque desde el ángulo de stock/inventario: [inventory-store-close.md](./inventory-store-close.md). El ciclo de vida completo (permisos, race conditions, MercadoPago, emails) ya estaba auditado en [store-delete.md](./store-delete.md) — este documento nuevo reverifica contra el código actual todo lo que esa auditoría tocaba de stock (sin regresiones) y confirma, línea por línea, que "queda huérfano a propósito, inofensivo" es literalmente cierto: `archiveStoreBranchesData` no toca `VariantInventory`/`ProductBatch` en absoluto, a diferencia del archivado de una sola sucursal (bloque F). El hallazgo más importante: un lote con `holdStatus: 'PENDING_CREDIT'` (reclamo a proveedor en curso) o un `BatchAdjustment` todavía sin aprobar queda **congelado para siempre sin ninguna forma de resolverlo** apenas la tienda se cierra — ni el dueño ni nadie puede volver a acceder a esa pantalla, porque el helper de acceso resuelve por el `subdomain` original, que el cierre ya renombró. También confirma, a pedido explícito, que el diálogo de cierre de tienda **no** tiene el mismo patrón de IDOR que el bloque F — simplemente porque no expone ningún dato de stock al cliente.
 
 **Manual (el dueño decide cerrar todo)** o **forzado (un proceso automático cierra tiendas abandonadas luego de un tiempo sin actividad)**: en ambos casos, todas las sucursales activas de esa tienda se archivan en bloque. A diferencia de archivar una sola sucursal, acá **no se pide ninguna decisión de transferir/descartar** — tiene sentido porque no queda ninguna otra sucursal de la misma tienda a la que transferir algo, y la tienda entera deja de estar operativa. El stock que hubiera queda huérfano a propósito, aceptado como inofensivo porque ya no hay ningún flujo vivo que lo necesite.
 
@@ -146,9 +150,9 @@ La idea es tomar cada bloque de la Parte 1 (A a I) como una unidad de auditoría
 - ✅ Bloque C (cancelación/reembolso) → [inventory-cancel-refund.md](./inventory-cancel-refund.md)
 - ✅ Bloque D (sin stock / umbral bajo) → [inventory-availability.md](./inventory-availability.md)
 - ✅ Bloque E (transferencia entre sucursales, día a día) → [inventory-branch-transfer.md](./inventory-branch-transfer.md)
-- Bloque F (cierre de sucursal) → ya cubierto en [branch-delete.md](./branch-delete.md)
-- Bloque G (cierre de tienda) → ya cubierto en [store-delete.md](./store-delete.md)
+- ✅ Bloque F (cierre de sucursal, ángulo stock) → [inventory-branch-archive.md](./inventory-branch-archive.md) — ciclo de vida completo ya cubierto en [branch-delete.md](./branch-delete.md)
+- ✅ Bloque G (cierre de tienda, ángulo stock) → [inventory-store-close.md](./inventory-store-close.md) — ciclo de vida completo ya cubierto en [store-delete.md](./store-delete.md)
 - ✅ Bloque H (lotes y vencimiento) → [inventory-batches-expiry.md](./inventory-batches-expiry.md)
 - ✅ Bloque I (combos/bundles) → [inventory-bundles.md](./inventory-bundles.md) — conclusión: no vendible hoy en ningún canal, no un bug de inventario
 
-**Serie completa.** Los 9 bloques de la Parte 1 (A-I) ya tienen su documento de auditoría o ya estaban cubiertos por la auditoría previa de cuenta/tienda/sucursal.
+**Serie completa.** Los 9 bloques de la Parte 1 (A-I) ya tienen su documento de auditoría propio desde el ángulo de stock/inventario.

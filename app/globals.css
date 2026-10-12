@@ -162,6 +162,26 @@
   50% { top: calc(100% - 2px); }
 }
 
+.animate-scan-line {
+  animation: scan 2.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+/* Reading-progress rule for long-scroll pages — purely decorative, progressive enhancement only */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    @keyframes grow-progress {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+
+    .scroll-progress-rule {
+      transform-origin: 0 50%;
+      animation: grow-progress auto linear;
+      animation-timeline: scroll(root);
+    }
+  }
+}
+
 /* Grid background pattern */
 .bg-grid-pattern {
   background-image:

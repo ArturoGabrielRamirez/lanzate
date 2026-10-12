@@ -199,7 +199,10 @@ export function AiAssistantPanel({ initialStoreId, userId, planType }: AiAssista
       )}
 
       {/* ── Trigger button ── */}
-      {!isDashboard && (
+      {/* On the dashboard, the desktop grid has its own inline NaviChatCard,
+          so the trigger only shows there on mobile (where the card is hidden
+          in favor of this floating button — see stores-grid.tsx). */}
+      {(!isDashboard || isMobile) && (
         <button
           type="button"
           onClick={() => { wakeUp(); toggle(); }}
@@ -266,10 +269,18 @@ export function AiAssistantPanel({ initialStoreId, userId, planType }: AiAssista
       )}
 
       {/* ── Mobile panel (Drawer) ── */}
-      {!isDashboard && (
+      {/* Fullscreen when opened from the dashboard (replaces the inline
+          NaviChatCard there); a 70vh bottom sheet everywhere else. */}
+      {(!isDashboard || isMobile) && (
         <div className="block lg:hidden">
           <Drawer open={isOpen && isMobile} onOpenChange={(open) => !open && close()}>
-            <DrawerContent className="h-[70vh] flex flex-col" data-testid="ai-panel-mobile">
+            <DrawerContent
+              className={cn(
+                'flex flex-col',
+                isDashboard ? 'h-[100dvh] mt-0 rounded-none' : 'h-[70vh]'
+              )}
+              data-testid="ai-panel-mobile"
+            >
               <DrawerHeader className="pb-0 shrink-0">
                 <DrawerTitle className="sr-only">{panelTitle}</DrawerTitle>
                 <PanelHeaderContent

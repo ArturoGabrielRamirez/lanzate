@@ -176,6 +176,7 @@ export function StoreCard({
               layout="vertical"
               variant="ghost"
               className="bg-transparent"
+              padding={"none"}
               icon={
                 <Avatar
                   size="md"

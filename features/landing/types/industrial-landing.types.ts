@@ -1,0 +1,108 @@
+export interface IndustrialFeatureItem {
+  id: 'barcode' | 'allinone' | 'domain' | 'speed';
+  title: string;
+  description: string;
+}
+
+export interface IndustrialLandingContent {
+  frame: {
+    tag: string;
+    rev: string;
+  };
+  nav: {
+    hero: string;
+    tagline: string;
+    intelligence: string;
+    system: string;
+    flow: string;
+    team: string;
+    contact: string;
+  };
+  hero: {
+    eyebrow: string;
+    titleBefore: string;
+    titleHighlight: string;
+    titleAfter: string;
+    subtitle: string;
+    ctaPrimary: string;
+    ctaSecondary: string;
+    readout: {
+      modulesLabel: string;
+      syncLabel: string;
+      responseLabel: string;
+    };
+    mockup: {
+      title: string;
+      tags: {
+        inventory: string;
+        barcode: string;
+        sales: string;
+        domain: string;
+        ai: string;
+        whatsapp: string;
+      };
+    };
+  };
+  tagline: {
+    eyebrow: string;
+    line1: string;
+    line2: string;
+    figureCaption: string;
+  };
+  intelligence: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    navi: {
+      label: string;
+      description: string;
+      demo: { user: string; reply: string };
+    };
+    whatsapp: {
+      label: string;
+      description: string;
+      demo: { user: string; reply: string };
+    };
+  };
+  system: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    items: IndustrialFeatureItem[];
+    rows: {
+      barcode: { caption: string; readout: string };
+      allinone: { caption: string; mobile: string; tablet: string; desktop: string };
+      domain: { caption: string; preview: string };
+      speed: { caption: string; offline: string; online: string };
+    };
+  };
+  flow: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    steps: Array<{ title: string; description: string }>;
+  };
+  team: {
+    eyebrow: string;
+    titleBefore: string;
+    titleHighlight: string;
+    titleAfter: string;
+    subtitle: string;
+    overlayTitle: string;
+    overlaySubtitle: string;
+    body: string;
+    figureCaption: string;
+  };
+  contact: {
+    eyebrow: string;
+    titleBefore: string;
+    titleHighlight: string;
+    titleAfter: string;
+    subtitle: string;
+    overlayTitle: string;
+    overlaySubtitle: string;
+    formTitle: string;
+    formDescription: string;
+    figureCaption: string;
+  };
+}
