@@ -1,0 +1,50 @@
+import { notFound, redirect } from 'next/navigation';
+import { getTranslations } from 'next-intl/server';
+import { Suspense } from 'react';
+
+import { requireAuth } from '@/features/auth/utils';
+import { MpAccountBalanceFetcher } from '@/features/marketplace/components/mp-account-balance-fetcher';
+import { MpAccountBalanceSkeleton } from '@/features/marketplace/components/mp-account-balance-skeleton';
+import { MpRecentPaymentsFetcher } from '@/features/marketplace/components/mp-recent-payments-fetcher';
+import { MpRecentPaymentsSkeleton } from '@/features/marketplace/components/mp-recent-payments-skeleton';
+import { getStoreMpConnectionData } from '@/features/marketplace/data/get-store-mp-connection.data';
+import { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data';
+import type { StorefrontPageProps } from '@/features/stores/types';
+
+import type { Metadata } from 'next';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('store.marketplace.accountDashboard');
+  return { title: t('title') };
+}
+
+export default async function MpAccountPage({ params }: StorefrontPageProps) {
+  const { subdomain, locale } = await params;
+  const { dbUser } = await requireAuth();
+
+  const accessContext = await getStoreAccessContextData(subdomain, dbUser.id);
+  if (!accessContext) notFound();
+  if (accessContext.store.deletedAt) notFound();
+  if (!accessContext.isOwner) notFound();
+
+  const storeId = accessContext.store.id;
+
+  const connection = await getStoreMpConnectionData(storeId);
+  if (!connection || connection.status !== 'CONNECTED') {
+    redirect(`/${locale}/stores/${subdomain}/settings/payments?mp_not_connected=1`);
+  }
+
+  const t = await getTranslations('store.marketplace.accountDashboard');
+
+  return (
+    <div className="flex flex-col gap-6">
+      <h1 className="text-xl font-semibold">{t('title')}</h1>
+      <Suspense fallback={<MpAccountBalanceSkeleton />}>
+        <MpAccountBalanceFetcher storeId={storeId} />
+      </Suspense>
+      <Suspense fallback={<MpRecentPaymentsSkeleton />}>
+        <MpRecentPaymentsFetcher storeId={storeId} />
+      </Suspense>
+    </div>
+  );
+}

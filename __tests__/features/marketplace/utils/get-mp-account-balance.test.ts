@@ -2,12 +2,10 @@
  * getMpAccountBalance Tests
  *
  * Verifies the fetch wrapper against MP's balance endpoint.
- * Global fetch is mocked — no real HTTP calls.
+ * mpHttpClient is mocked — no real HTTP calls.
  */
 
-import { describe, it, expect, beforeEach, mock } from 'bun:test';
-
-import { getMpAccountBalance } from '@/features/marketplace/utils/get-mp-account-balance';
+import { describe, it, expect, mock } from 'bun:test';
 
 const MOCK_BALANCE = {
   available_balance: 1500.5,
@@ -16,24 +14,24 @@ const MOCK_BALANCE = {
   currency_id: 'ARS',
 };
 
-let mockFetchOk = true;
-let mockFetchStatus = 200;
+let mockOk = true;
+let mockStatus = 200;
 
-mock.module('node-fetch', () => ({}));
-
-beforeEach(() => {
-  mockFetchOk = true;
-  mockFetchStatus = 200;
-
-  globalThis.fetch = async (_url: string, _opts?: RequestInit) => ({
-    ok: mockFetchOk,
-    status: mockFetchStatus,
+mock.module('@/features/marketplace/utils/mp-http-client', () => ({
+  mpHttpClient: async (_url: string, _token: string) => ({
+    ok: mockOk,
+    status: mockStatus,
     json: async () => MOCK_BALANCE,
-  }) as Response;
-});
+  }),
+}));
+
+import { getMpAccountBalance } from '@/features/marketplace/utils/get-mp-account-balance';
 
 describe('getMpAccountBalance', () => {
   it('returns MpAccountBalance when MP API responds with 200', async () => {
+    mockOk = true;
+    mockStatus = 200;
+
     const result = await getMpAccountBalance('test-access-token');
 
     expect(result.available_balance).toBe(1500.5);
@@ -43,9 +41,9 @@ describe('getMpAccountBalance', () => {
   });
 
   it('throws with status code when MP API responds with a non-ok status', async () => {
-    mockFetchOk = false;
-    mockFetchStatus = 401;
+    mockOk = false;
+    mockStatus = 401;
 
-    expect(getMpAccountBalance('bad-token')).rejects.toThrow('MP balance API error: 401');
+    await expect(getMpAccountBalance('bad-token')).rejects.toThrow('MP balance API error: 401');
   });
 });

@@ -4,12 +4,16 @@ import type { AccountType } from '@prisma/client';
 
 export interface MercadoPagoConnectSectionProps {
   storeId: string;
+  subdomain: string;
+  locale: string;
 }
 
 export interface MercadoPagoConnectCardProps {
   storeId: string;
   initialStatus: StoreMpConnectionSummary;
   accountType: AccountType;
+  subdomain: string;
+  locale: string;
 }
 
 export interface MpDynamicQrBlockProps {

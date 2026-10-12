@@ -29,7 +29,7 @@ mock.module('@/features/marketplace/utils/get-mercadopago-config-for-token', () 
   getMercadoPagoConfigForToken: (_token: string) => ({ accessToken: _token }),
 }));
 
-// --- Balance utility mock ---
+// --- Balance utility mock (via mpHttpClient so the real getMpAccountBalance runs) ---
 const MOCK_BALANCE = {
   available_balance: 1000,
   unavailable_balance: 200,
@@ -37,8 +37,12 @@ const MOCK_BALANCE = {
   currency_id: 'ARS',
 };
 
-mock.module('@/features/marketplace/utils/get-mp-account-balance', () => ({
-  getMpAccountBalance: async (_token: string) => MOCK_BALANCE,
+mock.module('@/features/marketplace/utils/mp-http-client', () => ({
+  mpHttpClient: async (_url: string, _token: string) => ({
+    ok: true,
+    status: 200,
+    json: async () => MOCK_BALANCE,
+  }),
 }));
 
 // --- MP Payment SDK mock ---
@@ -65,13 +69,13 @@ describe('getMpAccountSummaryService', () => {
   it('throws NO_CONNECTION when no MP connection exists for the store', async () => {
     mockConnection = null;
 
-    expect(getMpAccountSummaryService('store-1')).rejects.toThrow('NO_CONNECTION');
+    await expect(getMpAccountSummaryService('store-1')).rejects.toThrow('NO_CONNECTION');
   });
 
   it('throws NO_CONNECTION when connection status is not CONNECTED', async () => {
     mockConnection = { status: 'DISCONNECTED', accessTokenEncrypted: 'encrypted-token' };
 
-    expect(getMpAccountSummaryService('store-1')).rejects.toThrow('NO_CONNECTION');
+    await expect(getMpAccountSummaryService('store-1')).rejects.toThrow('NO_CONNECTION');
   });
 
   it('calls balance fetch and payment search in parallel and returns combined MpAccountSummary', async () => {

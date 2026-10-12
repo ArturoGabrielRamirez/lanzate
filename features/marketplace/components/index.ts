@@ -5,3 +5,5 @@ export { MpAccountBalanceCard } from '@/features/marketplace/components/mp-accou
 export { MpRecentPaymentsTable } from '@/features/marketplace/components/mp-recent-payments-table';
 export { MpAccountBalanceSkeleton } from '@/features/marketplace/components/mp-account-balance-skeleton';
 export { MpRecentPaymentsSkeleton } from '@/features/marketplace/components/mp-recent-payments-skeleton';
+export { MpAccountBalanceFetcher } from '@/features/marketplace/components/mp-account-balance-fetcher';
+export { MpRecentPaymentsFetcher } from '@/features/marketplace/components/mp-recent-payments-fetcher';
