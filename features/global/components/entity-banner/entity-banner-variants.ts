@@ -30,7 +30,7 @@ export const entityBannerWrapperVariants = cva("relative w-full", {
 })
 
 export const entityBannerShellVariants = cva(
-    "relative flex flex-col justify-end overflow-visible rounded-2xl shadow-sm",
+    "relative flex flex-col justify-end overflow-visible rounded-2xl border-b border-border",
     {
         variants: {
             size: {
