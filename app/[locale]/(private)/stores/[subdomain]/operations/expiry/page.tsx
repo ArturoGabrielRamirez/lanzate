@@ -39,7 +39,11 @@ export default async function OperationsExpiryPage({
   }
   if (accessContext.store.deletedAt) notFound();
 
-  if (!accessContext.isOwner && !accessContext.permissions.can_manage_stock) {
+  if (
+    !accessContext.isOwner &&
+    !accessContext.permissions.can_manage_stock &&
+    !accessContext.permissions.can_approve_batch_adjustments
+  ) {
     return (
       <StoreAccessDenied
         storeName={accessContext.store.name}
