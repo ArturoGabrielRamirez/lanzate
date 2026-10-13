@@ -1,15 +1,14 @@
 import { type Metadata } from "next";
-import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 
 import resetPasswordImage from "@/features/auth/assets/reset-password-pana.svg";
 import { AuthCard, PasswordResetHandler } from "@/features/auth/components";
-import { BaseSurface } from "@/features/global/components/base-surface/base-surface";
-import { Container } from "@/features/global/components/container";
 import { Text } from "@/features/global/components/typography/text/text";
-import { Title } from "@/features/global/components/typography/title/title";
-import { Typography } from "@/features/global/components/typography/typography/typography";
-import { GlowOrbs } from "@/features/landing/components/glow-orbs";
+import { BlueprintFrame } from "@/features/landing/components/industrial/blueprint-frame";
+import { Exhibit } from "@/features/landing/components/industrial/exhibit";
+import { MotionScope } from "@/features/landing/components/industrial/motion-scope";
+import { Reveal } from "@/features/landing/components/industrial/reveal";
+import { SectionShell } from "@/features/landing/components/industrial/section-shell";
 import { Link } from "@/i18n/navigation";
 
 /**
@@ -30,92 +29,54 @@ export async function generateMetadata(): Promise<Metadata> {
 /**
  * ResetPasswordUpdatePage - Password Reset Form Page
  *
- * A server component that renders the layout for the password reset page.
  * The PasswordResetHandler client component reads window.location.hash on mount
  * to extract the Supabase recovery tokens and establish the session before
  * rendering the PasswordResetForm.
  *
- * Layout:
- * - Desktop: Two-column layout (form left, illustration right)
- * - Mobile: Single column (illustration hidden)
- *
- * Features:
- * - PasswordResetHandler wrapped in AuthCard for consistent styling
- * - Token extraction handled client-side by PasswordResetHandler
- * - Links to login page and help page
- * - Responsive design with mobile-first approach
- * - Internationalized content using next-intl
- *
  * Route: /[locale]/reset-password/update
  * Protection: Public route (requires valid reset token in URL hash)
- *
- * @example
- * Access via: /en/reset-password/update#access_token=...&type=recovery
  */
 export default async function ResetPasswordUpdatePage() {
-  const t = await getTranslations("auth.resetPasswordUpdate")
-  const tNav = await getTranslations("nav")
+  const t = await getTranslations("auth.resetPasswordUpdate");
+  const tNav = await getTranslations("nav");
+
+  const pageTitle = t("page.header.title");
 
   return (
-    <div className="self-stretch w-full">
-      <Container as="section" innerClassName="py-8 h-full flex flex-col" className="w-full self-stretch flex h-full grow">
-        <div className="grid grid-cols-1 md:grid-cols-[2fr_1fr] gap-8 lg:gap-12 xl:gap-16 items-stretch w-full flex-1">
+    <div className="w-full self-stretch">
+      <MotionScope>
+      <BlueprintFrame tag={`LANZATE — ${pageTitle.toUpperCase()}`} rev="REV. A">
+        <SectionShell id="reset-password-update" eyebrow={`01 / ${pageTitle}`} last>
+          <Reveal className="max-w-xl">
+            <h1 className="text-balance text-3xl font-semibold text-foreground md:text-4xl">
+              {t("panel.title")}
+            </h1>
+            <p className="mt-3 text-muted-foreground">{t("panel.subtitle")}</p>
+          </Reveal>
 
-          {/* Left Column — BaseSurface grainy panel (hidden on mobile) */}
-          <BaseSurface
-            grainy
-            className="hidden md:flex h-full min-h-130 p-12 bg-card/10 backdrop-blur-2xl relative w-full dark:shadow-2xl shadow-xl"
-          >
-            <div className="relative h-full w-full overflow-hidden flex flex-col justify-end">
-              {/* Illustration — absolute, bottom-right, gradient masked */}
-              <figure
-                aria-hidden="true"
-                className="absolute bottom-0 right-0 mask-intersect"
-              >
-                <Image
-                  src={resetPasswordImage}
-                  alt=""
-                  className="drop-shadow-md h-auto"
-                  priority
-                />
-              </figure>
+          <div className="mt-10 grid gap-10 md:grid-cols-[1.1fr_1fr] md:items-stretch">
+            {/* Left column — the figure, same row and height as the form (hidden on mobile) */}
+            <Reveal delay={0.1} className="hidden h-full md:block">
+              <Exhibit src={resetPasswordImage} alt={t("page.image.alt")} caption="Fig 05 — New password" className="h-full" imgClassName="max-h-full w-auto" />
+            </Reveal>
 
-              <GlowOrbs />
-
-              {/* Overlay text — bottom-left */}
-              <div className="absolute z-10 max-w-md flex flex-col items-start bottom-0 text-white">
-                <Title size="lg" className="border-none mb-0 pb-0 text-primary">
-                  {t("panel.title")}
-                </Title>
-                <Typography variant="large" className="opacity-50">
-                  {t("panel.subtitle")}
-                </Typography>
-              </div>
-            </div>
-          </BaseSurface>
-
-          {/* Right Column — Form */}
-          <div className="w-full mx-auto md:mx-0 md:justify-self-start flex items-center">
-            <AuthCard
-              heading={t("page.header.title")}
-              description={t("page.header.description")}
-              className="w-full"
-              footer={
-                <div className="w-full space-y-3">
-                  {/* Links Section */}
-                  <div className="pt-4 space-y-2">
-                    <div className="flex gap-2 items-center justify-center">
+            {/* Right column — the form itself */}
+            <Reveal delay={0.15} className="h-full">
+              <AuthCard
+                heading={pageTitle}
+                description={t("page.header.description")}
+                className="h-full rounded-none border border-border bg-card shadow-none"
+                footer={
+                  <div className="w-full space-y-2 pt-2">
+                    <div className="flex items-center justify-center gap-2">
                       <Text size="xs" as="span">
                         {t("page.links.rememberedPassword")}
                       </Text>
-                      <Link
-                        href="/login"
-                        className="text-sm font-medium text-primary hover:underline"
-                      >
+                      <Link href="/login" className="text-sm font-medium text-primary hover:underline">
                         {t("page.links.loginLink")}
                       </Link>
                     </div>
-                    <div className="flex gap-2 items-center justify-center">
+                    <div className="flex items-center justify-center gap-2">
                       <Text size="xs" as="span">
                         {t("page.links.needHelp")}
                       </Text>
@@ -127,14 +88,15 @@ export default async function ResetPasswordUpdatePage() {
                       </span>
                     </div>
                   </div>
-                </div>
-              }
-            >
-              <PasswordResetHandler />
-            </AuthCard>
+                }
+              >
+                <PasswordResetHandler />
+              </AuthCard>
+            </Reveal>
           </div>
-        </div>
-      </Container>
+        </SectionShell>
+      </BlueprintFrame>
+      </MotionScope>
     </div>
   );
 }

@@ -56,7 +56,7 @@ export function IndustrialLandingHeader() {
             <LanguageSwitcher />
             <ThemeToggle />
           </div>
-          <Button size="default" variant="default"lu>
+          <Button size="default" variant="default">
             <Link href={AUTH_DASHBOARD_ROUTE} className="flex items-center gap-1.5">
               {tCommon('access')}
               <ArrowRight className="h-3.5 w-3.5" />

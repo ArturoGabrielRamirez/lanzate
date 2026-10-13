@@ -1,5 +1,5 @@
 import { EmailConfirmedHandler } from "@/features/auth/components";
-import { Container } from "@/features/global/components/container";
+import { StatusPageShell } from "@/features/landing/components/industrial/status-page-shell";
 
 export const dynamic = 'force-dynamic';
 
@@ -25,8 +25,8 @@ export const dynamic = 'force-dynamic';
  */
 export default function EmailConfirmedPage() {
   return (
-    <Container innerClassName="py-8 md:py-12">
+    <StatusPageShell tag="LANZATE — EMAIL" eyebrow="01 / Email">
       <EmailConfirmedHandler />
-    </Container>
+    </StatusPageShell>
   );
 }
