@@ -1913,6 +1913,11 @@
           },
           "sellerIdLabel": "Cuenta conectada",
           "verificationLabel": "Estado de verificación en MercadoPago",
+          "verificationStatus": {
+            "active": "Activo",
+            "not_yet": "Pendiente de verificación",
+            "deactivated": "Desactivado"
+          },
           "connectedAtLabel": "Conectado desde",
           "connectButton": "Conectar con MercadoPago",
           "reconnectButton": "Reconectar",

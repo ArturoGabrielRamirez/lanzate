@@ -122,7 +122,11 @@ export function MercadoPagoConnectCard({ storeId, initialStatus, accountType, su
             {status.verificationStatus && (
               <div className="flex justify-between gap-2">
                 <span className="text-muted-foreground">{t('verificationLabel')}</span>
-                <span className="font-medium">{status.verificationStatus}</span>
+                <span className="font-medium">
+                  {(['active', 'not_yet', 'deactivated'] as const).includes(status.verificationStatus as 'active' | 'not_yet' | 'deactivated')
+                    ? t(`verificationStatus.${status.verificationStatus as 'active' | 'not_yet' | 'deactivated'}`)
+                    : status.verificationStatus}
+                </span>
               </div>
             )}
             {status.connectedAt && (
