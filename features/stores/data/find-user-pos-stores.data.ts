@@ -16,7 +16,7 @@ export async function findUserPosStoresData(userId: string) {
       OR: [
         { ownerId: userId },
         {
-          storeEmployees: {
+          employees: {
             some: {
               userId,
               is_active: true,
