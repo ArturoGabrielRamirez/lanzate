@@ -7,10 +7,10 @@ Actualizar al abrir/cerrar cada rama.
 
 ## Estado actual — 2026-10-13
 
-### Versión activa: v0.92.0
+### Versión activa: v0.93.0
 
-Rama en progreso:
-- `fix/social-login-guard` — fix `NEXT_PUBLIC_FACEBOOK_LOGIN_ENABLED` (string 'false' evaluaba truthy); agregar `NEXT_PUBLIC_GOOGLE_LOGIN_ENABLED` al GoogleAuthButton
+Últimas ramas completadas:
+- `fix/social-login-guard` → v0.93.0 — fix Facebook env var (string 'false' truthy → strict `=== 'true'`); guard Google con `!== 'false'` (opt-out); opacity-50 + pointer-events-none en botón deshabilitado
 
 Últimas ramas completadas:
 - `feature/brand-assets` → v0.92.0 — favicon, apple-icon, logo en emails (EmailHeader compartido, 23 templates), watermark flyer Satori, logo PDF facturas, limpieza boilerplate SVGs
@@ -370,6 +370,11 @@ Eventos habilitados en portal MP: ✅ Pagos (legacy) + ✅ Planes y suscripcione
 | Legal content i18n | `feature/legal-i18n` | Columna `locale` en tabla de legal content para multi-idioma |
 | GDPR anonymization | `feature/gdpr-anonymization` | `cleanup_user_references()` y `cleanup_expired_retention()` — pendiente antes de expansión a mercados con GDPR |
 | BatchAdjustmentType `CARGA_ERRONEA` | próxima rama que toque Prisma | Nuevo tipo de ajuste para cuando se activó seguimiento por error. Sin `costAmount`. Cierra los lotes con historial limpio y habilita desactivar tracking. Actualmente el flujo es: reportar con PERDIDA_TOTAL escribiendo motivo en el campo `reason`. |
+
+### Pre-lanzamiento
+| Feature | Rama sugerida | Notas |
+|---------|--------------|-------|
+| Waitlist de pre-lanzamiento | `feature/waitlist-signup` | Landing o sección con form de email → tabla `WaitlistEntry (email, createdAt, locale)` → admin view con lista + trigger de bulk email (Resend) al lanzar. Sin auth para registrarse. Oportunidad: QR WhatsApp podría apuntar al waitlist. |
 
 ---
 
