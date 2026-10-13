@@ -13,6 +13,7 @@ import {
 import { Button } from "@/features/global/components/button/button";
 import { CancelButton } from "@/features/global/components/button/cancel-button";
 import { cn } from "@/features/shadcn/utils/cn";
+import { useReportBranchSetupDismissed } from "@/features/stores/components/branch-setup-checklist-group";
 import { BRANCH_SETUP_CHECKLIST_DISMISSED_KEY } from "@/features/stores/constants";
 import type { BranchSetupChecklistShellProps } from "@/features/stores/types/components";
 
@@ -25,11 +26,15 @@ export function BranchSetupChecklistShell({
 }: BranchSetupChecklistShellProps) {
   const [dismissed, setDismissed] = useState(false);
   const [expanded, setExpanded] = useState(true);
+  const reportDismissed = useReportBranchSetupDismissed();
 
   const storageKey = `${BRANCH_SETUP_CHECKLIST_DISMISSED_KEY}:${dismissKey}`;
 
   useEffect(() => {
-    setDismissed(!!localStorage.getItem(storageKey));
+    const isDismissed = !!localStorage.getItem(storageKey);
+    setDismissed(isDismissed);
+    reportDismissed?.(dismissKey, isDismissed);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [storageKey]);
 
   if (dismissed) return null;
@@ -37,6 +42,7 @@ export function BranchSetupChecklistShell({
   const handleDismiss = () => {
     localStorage.setItem(storageKey, "1");
     setDismissed(true);
+    reportDismissed?.(dismissKey, true);
   };
 
   return (
