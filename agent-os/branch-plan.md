@@ -7,9 +7,10 @@ Actualizar al abrir/cerrar cada rama.
 
 ## Estado actual — 2026-10-13
 
-### Versión activa: v0.90.0
+### Versión activa: v0.91.0
 
 Últimas ramas completadas:
+- `feature/employee-lifecycle-polish` → v0.91.0 — email de baja al empleado, auto-renuncia con email al owner, botón "Renunciar" en fila propia, EMPLOYEE_UNKNOWN_NAME_FALLBACK
 - `fix/employee-limit-race` → v0.90.0 — advisory lock por storeId en transacción Prisma para conteo+inserción atómica de invitaciones
 - `fix/employee-offboarding-cleanup` → v0.89.0 — cancelar invitations PENDING al dar de baja empleado; non-owners solo pueden cancelar sus propias invitaciones
 - `fix/branch-payment-methods-gate` → v0.88.0 — read actions de branch payments a can_manage_branches; card MP owner-only en /settings/payments
