@@ -8,8 +8,8 @@
 import { AccountType, type StoreInvitation } from '@prisma/client';
 import React from 'react';
 
-import { countStoreEmployeesData } from '@/features/employees/data/count-store-employees.data';
-import { insertStoreInvitationData } from '@/features/employees/data/insert-store-invitation.data';
+import { EMPLOYEE_LIMIT_REACHED } from '@/features/employees/constants/employee-permissions.constants';
+import { insertInvitationAtomicData } from '@/features/employees/data/insert-store-invitation.data';
 import {
   cancelStoreInvitationData,
   resendStoreInvitationData,
@@ -20,7 +20,7 @@ import { StoreInvitationEmail } from '@/features/global/components/email-templat
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
 import { insertActivityLog } from '@/features/global/data/insert-activity-log.data';
 import { sendEmail } from '@/features/global/services/email.service';
-import { hasReachedEmployeesPerStoreLimit } from '@/features/subscriptions/config';
+import { getEmployeesPerStoreLimit } from '@/features/subscriptions/config';
 import { getUserSubscriptionData } from '@/features/subscriptions/data';
 
 
@@ -31,24 +31,27 @@ export async function sendInvitationService(
   inviterUserId: string,
   payload: InviteEmployeePayload,
 ): Promise<StoreInvitation> {
-  const currentCount = await countStoreEmployeesData(storeId);
-
   const subscription = await getUserSubscriptionData(inviterUserId);
   const accountType = subscription?.accountType ?? AccountType.FREE;
+  const limit = getEmployeesPerStoreLimit(accountType);
 
-  if (hasReachedEmployeesPerStoreLimit(accountType, currentCount)) {
-    throw new Error(
-      accountType === AccountType.FREE
-        ? 'errors.employees.limitReached.free'
-        : 'errors.employees.limitReached.pro',
+  let invitation: StoreInvitation;
+  try {
+    invitation = await insertInvitationAtomicData(
+      storeId,
+      { ...payload, storeId, invitedByUserId: inviterUserId },
+      limit,
     );
+  } catch (err) {
+    if (err instanceof Error && err.message === EMPLOYEE_LIMIT_REACHED) {
+      throw new Error(
+        accountType === AccountType.FREE
+          ? 'errors.employees.limitReached.free'
+          : 'errors.employees.limitReached.pro',
+      );
+    }
+    throw err;
   }
-
-  const invitation = await insertStoreInvitationData({
-    ...payload,
-    storeId,
-    invitedByUserId: inviterUserId,
-  });
 
   const inviteUrl = `${APP_URL}/invite/${invitation.token}`;
 
