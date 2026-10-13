@@ -3631,6 +3631,12 @@
         "revokeAccessTitle": "Revocar acceso digital",
         "revokeAccessDescription": "Se revocará el acceso digital del cliente. Ya no podrá descargar el producto."
       },
+      "chargeback": {
+        "title": "Contracargo en disputa",
+        "description": "MercadoPago retuvo {amount} el {date} por un contracargo iniciado por el comprador.",
+        "hint": "Tenés hasta 14 días hábiles para presentar evidencia (comprobante de entrega, capturas, etc.) en el portal de MercadoPago.",
+        "cta": "Gestionar en MercadoPago"
+      },
       "addPaymentDescription": "Monto pendiente: {pending}",
       "lockedAmountHint": "Monto bloqueado — los pagos múltiples están desactivados en esta tienda.",
       "refundDescription": "Reembolsa hasta {amount} al cliente. Esto registra el reembolso en Lanzate — si el pago fue por MercadoPago, hacé la devolución real desde tu cuenta de MercadoPago (Actividad → Devolver dinero); no se ejecuta automáticamente desde acá.",

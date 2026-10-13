@@ -8,6 +8,7 @@ import { OrderDetailInfoFetcher } from '@/features/sales/components/order-detail
 import { OrderDetailItemsFetcher } from '@/features/sales/components/order-detail/order-detail-items-fetcher';
 import { OrderDetailPaymentsFetcher } from '@/features/sales/components/order-detail/order-detail-payments-fetcher';
 import { OrderDetailSectionSkeleton } from '@/features/sales/components/order-detail/order-detail-section-skeleton';
+import { MpChargebackFetcher } from '@/features/sales/components/order-detail/mp-chargeback-fetcher';
 import { OrderFulfillmentHeroFetcher } from '@/features/sales/components/order-detail/order-fulfillment-hero-fetcher';
 import type { OrderDetailContentProps } from '@/features/sales/types/order-detail.types';
 
@@ -21,6 +22,9 @@ export function OrderDetailContent({ orderId, storeId, subdomain, canProcessRefu
       }
       rightColumn={
         <>
+          <Suspense fallback={null}>
+            <MpChargebackFetcher orderId={orderId} storeId={storeId} />
+          </Suspense>
           <Suspense fallback={<OrderDetailCardSkeleton className="h-56" />}>
             <OrderFulfillmentHeroFetcher orderId={orderId} storeId={storeId} />
           </Suspense>

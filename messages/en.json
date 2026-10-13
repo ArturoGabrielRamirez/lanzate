@@ -3626,6 +3626,12 @@
         "revokeAccessTitle": "Revoke digital access",
         "revokeAccessDescription": "This will revoke the customer digital access. They will no longer be able to download the product."
       },
+      "chargeback": {
+        "title": "Chargeback in dispute",
+        "description": "MercadoPago held {amount} on {date} due to a chargeback initiated by the buyer.",
+        "hint": "You have up to 14 business days to submit evidence (proof of delivery, screenshots, etc.) in the MercadoPago portal.",
+        "cta": "Manage in MercadoPago"
+      },
       "addPaymentDescription": "Pending amount: {pending}",
       "lockedAmountHint": "Amount locked — multiple payments are disabled for this store.",
       "refundDescription": "Refund up to {amount} back to the customer. This records the refund in Lanzate — if the payment was made via MercadoPago, issue the actual money transfer from your MercadoPago account (Activity → Refund money); it isn't triggered automatically from here.",
