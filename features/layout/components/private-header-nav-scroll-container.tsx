@@ -41,12 +41,12 @@ export function PrivateHeaderNavScrollContainer({
   }, []);
 
   return (
-    <nav className="px-4">
+    <nav className="w-full">
       <div
         className={cn(
-          'container mx-auto h-16 z-10 grid grid-cols-[1fr_auto_auto] lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center',
+          'container z-10 mx-auto grid h-16 grid-cols-[1fr_auto_auto] items-center border-x border-border px-4 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] ',
           'transition-colors transition-[backdrop-filter] duration-200',
-          isScrolled && 'bg-background/20 backdrop-blur-sm'
+          isScrolled && 'bg-card/95 backdrop-blur-sm'
         )}
       >
         {children}

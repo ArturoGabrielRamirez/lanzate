@@ -222,12 +222,12 @@ export function StoreCard({
           {storeMenuContent}
         </DropDrawer>
       ) : (
-        <BaseSurface asChild grainy interactive>
-          <BaseCard
+        <BaseCard
             size="sm"
             hover="default"
-            rounded="md"
-            className="group grow justify-between dark:shadow-2xl"
+            rounded="sm"
+            grainy
+            className="group grow justify-between dark:shadow-2xl cursor-pointer select-none active:scale-[0.98]"
             padding="none"
           >
             <BaseCardHeader
@@ -370,7 +370,6 @@ export function StoreCard({
               </div>
             </BaseCardFooter>
           </BaseCard>
-        </BaseSurface>
       )}
     </motion.article>
   );

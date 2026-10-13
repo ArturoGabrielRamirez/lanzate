@@ -63,13 +63,13 @@ export function HeroPanel({ hero }: { hero: IndustrialLandingContent['hero'] }) 
           transition={{ duration: 0.5, delay: 0.22, ease: EASE }}
           className="flex flex-col gap-4 sm:flex-row sm:items-center"
         >
-          <Button size="lg" variant="default" className="rounded-sm">
+          <Button size="lg" variant="default">
             <Link href={AUTH_DASHBOARD_ROUTE} className="flex items-center gap-2">
               {hero.ctaPrimary}
               <ArrowRight className="h-4 w-4" />
             </Link>
           </Button>
-          <Button size="lg" variant="outline" className="rounded-sm" asChild>
+          <Button size="lg" variant="outline" asChild>
             <Link href={LAYOUT_ABOUT_ROUTE}>{hero.ctaSecondary}</Link>
           </Button>
         </motion.div>

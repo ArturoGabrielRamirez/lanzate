@@ -42,7 +42,7 @@ export function NewStoreCard({
     >
       <BaseSurface className="group h-full min-h-30 flex flex-col items-center justify-center gap-3 dark:shadow-2xl" grainy>
         <Item
-          rounded="md"
+          rounded="sm"
           layout="vertical"
           variant="ghost"
           icon={<Store />}

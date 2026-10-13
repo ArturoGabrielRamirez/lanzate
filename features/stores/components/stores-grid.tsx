@@ -28,7 +28,6 @@ import { useRouter } from '@/i18n/navigation';
 export function StoresGrid({
   stores,
   accountType,
-  totalCount,
   animationDelay = DEFAULT_ANIMATION_DELAY,
   showNewStoreCard = true,
   mobileLimit,
