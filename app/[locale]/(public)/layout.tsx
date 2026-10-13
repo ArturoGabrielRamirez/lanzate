@@ -14,8 +14,8 @@ import type { LocaleLayoutPropsWithParams } from '@/features/layout/types';
  * - Background grid pattern for visual interest
  * - Gradient overlay for reduced brightness and better readability
  * - Responsive header and footer
- * - Flexible main content area that grows to fill available space
- * - Optimized for both full-width content (landing) and centered forms (auth)
+ * - Flexible main content area that grows to fill available space, stretching
+ *   its single child to the full height between header and footer
  * - Cookie consent banner shown to first-time visitors
  *
  * Visual Design:
@@ -62,7 +62,7 @@ export default async function PublicLayout({ children }: LocaleLayoutPropsWithPa
             {/* Note: Individual pages implement their own container structure */}
             {/* - Landing page: full-width sections */}
             {/* - Auth pages: centered containers with consistent padding */}
-            <main className="grow flex items-center justify-center z-1">
+            <main className="grow flex z-1">
                 {children}
             </main>
 

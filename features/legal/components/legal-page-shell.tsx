@@ -21,11 +21,11 @@ function LegalPageShell({ title, content, emptyMessage }: LegalPageShellProps) {
 
     if (!content?.content) {
         return (
-            <div className="w-full self-stretch">
+            <div className="flex h-full w-full flex-col self-stretch">
                 <MotionScope>
-                <BlueprintFrame tag={tag} rev="REV. A">
-                    <SectionShell id="legal" eyebrow={eyebrow} last>
-                        <Reveal>
+                <BlueprintFrame tag={tag} rev="REV. A" fillHeight>
+                    <SectionShell id="legal" eyebrow={eyebrow} last fillHeight>
+                        <Reveal className="flex flex-1 items-center justify-center">
                             <Item
                                 className="flex flex-col gap-2 rounded-none border-dashed opacity-50 transition-all hover:opacity-100"
                                 variant="default"
@@ -47,10 +47,10 @@ function LegalPageShell({ title, content, emptyMessage }: LegalPageShellProps) {
     const headings = parseHeadings(content.content);
 
     return (
-        <div className="w-full self-stretch">
+        <div className="flex h-full w-full flex-col self-stretch">
             <MotionScope>
-            <BlueprintFrame tag={tag} rev="REV. A">
-                <SectionShell id="legal" eyebrow={eyebrow} last>
+            <BlueprintFrame tag={tag} rev="REV. A" fillHeight>
+                <SectionShell id="legal" eyebrow={eyebrow} last fillHeight>
                     <Reveal className="max-w-3xl">
                         <div className="flex items-center gap-2 text-primary">
                             <FileText className="h-5 w-5 shrink-0" />
@@ -71,8 +71,8 @@ function LegalPageShell({ title, content, emptyMessage }: LegalPageShellProps) {
                     </Reveal>
 
                     {headings.length > 0 ? (
-                        /* Two-column layout: sticky TOC + content */
-                        <div className="mt-10 grid grid-cols-1 items-start gap-10 lg:grid-cols-[220px_1fr]">
+                        /* Two-column layout: sticky TOC + content, stretched to fill remaining height */
+                        <div className="mt-10 grid flex-1 grid-cols-1 items-stretch gap-10 lg:grid-cols-[220px_1fr]">
                             {/* Sticky TOC */}
                             <Reveal delay={0.1} className="hidden lg:block">
                                 <nav aria-label={t('tocAriaLabel')} className="sticky top-24 self-start border-l border-border pl-4">
@@ -100,8 +100,8 @@ function LegalPageShell({ title, content, emptyMessage }: LegalPageShellProps) {
                             </Reveal>
                         </div>
                     ) : (
-                        /* No headings — single column */
-                        <Reveal delay={0.1} className="mt-10 min-w-0 border border-border bg-card p-6 md:p-10">
+                        /* No headings — single column, stretched to fill remaining height */
+                        <Reveal delay={0.1} className="mt-10 min-w-0 flex-1 border border-border bg-card p-6 md:p-10">
                             <MarkdownRenderer content={content.content} />
                         </Reveal>
                     )}
