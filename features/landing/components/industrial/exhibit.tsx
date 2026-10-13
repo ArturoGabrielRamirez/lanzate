@@ -17,13 +17,13 @@ interface ExhibitProps {
  */
 export function Exhibit({ src, alt, caption, className, imgClassName }: ExhibitProps) {
   return (
-    <div className={cn('border border-border bg-card', className)}>
+    <div className={cn('flex flex-col border border-border bg-card', className)}>
       {caption && (
         <div className="border-b border-border px-3 py-1.5 font-mono text-[11px] uppercase tracking-wide text-muted-foreground">
           {caption}
         </div>
       )}
-      <div className="flex items-center justify-center p-4">
+      <div className="flex flex-1 items-center justify-center p-4">
         <Image
           src={src}
           alt={alt}

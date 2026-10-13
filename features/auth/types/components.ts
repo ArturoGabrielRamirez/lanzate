@@ -100,6 +100,7 @@ export interface LoginPageProps {
 
 export interface LoginFormProps {
   redirectTo?: string;
+  submitButtonClassName?: string;
 }
 
 /**
