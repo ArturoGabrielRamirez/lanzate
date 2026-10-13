@@ -174,3 +174,15 @@ export interface MpNeedsReauthEmailProps {
   storeName: string;
   settingsUrl: string;
 }
+
+export interface StoreEmployeeRemovedEmailProps {
+  employeeName: string;
+  storeName: string;
+  removerName: string;
+}
+
+export interface StoreEmployeeLeftEmailProps {
+  leaverName: string;
+  storeName: string;
+  storeUrl: string;
+}

@@ -30,7 +30,21 @@ export async function removeEmployeeAction(employeeId: string, subdomain: string
       if (employee.role === 'MANAGER') throw new Error('errors.employees.unauthorized');
     }
 
-    await removeEmployeeService(employeeId, dbUser.id, employee.storeId, employee.userId);
+    const removedEmployeeName =
+      employee.user.displayName ?? employee.user.username ?? employee.user.email;
+    const removerName =
+      dbUser.displayName ?? dbUser.username ?? dbUser.email;
+
+    await removeEmployeeService(
+      employeeId,
+      dbUser.id,
+      employee.storeId,
+      employee.userId,
+      employee.user.email,
+      removedEmployeeName,
+      employee.store.name,
+      removerName,
+    );
 
     revalidatePath(`/stores/${subdomain}/operations/employees`);
 

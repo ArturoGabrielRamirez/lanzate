@@ -886,7 +886,8 @@
       "invitationDeclined": "Invitación rechazada.",
       "welcomed": "¡Bienvenido al equipo!",
       "updated": "Empleado actualizado exitosamente.",
-      "removed": "Empleado removido exitosamente."
+      "removed": "Empleado removido exitosamente.",
+      "left": "Renunciaste al equipo exitosamente."
     },
     "saleEvents": {
       "created": "Campaña creada exitosamente",
@@ -3024,7 +3025,11 @@
         "removeAria": "Remover empleado",
         "removeDialogTitle": "¿Remover empleado?",
         "removeDialogDescription": "{name} perderá acceso al panel de la tienda.",
-        "removeConfirm": "Remover"
+        "removeConfirm": "Remover",
+        "leaveAria": "Renunciar al equipo",
+        "leaveDialogTitle": "¿Renunciar al equipo?",
+        "leaveDialogDescription": "Perderás acceso al panel de la tienda de inmediato. Esta acción es irreversible.",
+        "leaveConfirm": "Renunciar"
       },
       "inviteDialog": {
         "title": "Invitar empleado",
