@@ -52,7 +52,7 @@ export interface MpAccountBalance {
 }
 
 export interface MpPaymentSummary {
-  id: number;
+  id: string;
   date_created: string;
   date_approved: string | null;
   status: string;
@@ -60,7 +60,7 @@ export interface MpPaymentSummary {
   transaction_amount: number;
   currency_id: string;
   payment_type_id: string;
-  payer: { first_name: string | null; last_name: string | null; email: string } | null;
+  payer: { email: string } | null;
 }
 
 export interface MpAccountSummary {

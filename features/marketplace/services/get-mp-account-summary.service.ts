@@ -22,7 +22,7 @@ export async function getMpAccountSummaryService(storeId: string): Promise<MpAcc
   ]);
 
   const payments: MpPaymentSummary[] = (paymentSearchResult.results ?? []).map((p) => ({
-    id: p.id ?? 0,
+    id: p.id ?? '',
     date_created: p.date_created ?? '',
     date_approved: p.date_approved ?? null,
     status: p.status ?? '',
@@ -30,9 +30,7 @@ export async function getMpAccountSummaryService(storeId: string): Promise<MpAcc
     transaction_amount: p.transaction_amount ?? 0,
     currency_id: p.currency_id ?? 'ARS',
     payment_type_id: p.payment_type_id ?? '',
-    payer: p.payer
-      ? { first_name: p.payer.first_name ?? null, last_name: p.payer.last_name ?? null, email: p.payer.email ?? '' }
-      : null,
+    payer: p.payer ? { email: p.payer.email ?? '' } : null,
   }));
 
   return { balance, payments };

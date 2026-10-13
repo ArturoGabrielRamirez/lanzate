@@ -47,7 +47,7 @@ mock.module('@/features/marketplace/utils/mp-http-client', () => ({
 
 // --- MP Payment SDK mock ---
 const MOCK_PAYMENTS = [
-  { id: 1, date_created: '2026-10-01T10:00:00Z', date_approved: '2026-10-01T10:01:00Z', status: 'approved', status_detail: 'accredited', transaction_amount: 500, currency_id: 'ARS', payment_type_id: 'credit_card', payer: { first_name: 'Juan', last_name: 'Perez', email: 'juan@test.com' } },
+  { id: '1', date_created: '2026-10-01T10:00:00Z', date_approved: '2026-10-01T10:01:00Z', status: 'approved', status_detail: 'accredited', transaction_amount: 500, currency_id: 'ARS', payment_type_id: 'credit_card', payer: { email: 'juan@test.com', id: 'payer-1', identification: {}, type: 'customer' } },
 ];
 
 mock.module('mercadopago', () => ({
@@ -90,7 +90,7 @@ describe('getMpAccountSummaryService', () => {
     expect(result.balance.available_balance).toBe(1000);
     expect(result.balance.total_amount).toBe(1200);
     expect(result.payments).toHaveLength(1);
-    expect(result.payments[0].id).toBe(1);
+    expect(result.payments[0].id).toBe('1');
     expect(result.payments[0].status).toBe('approved');
     expect(result.payments[0].payer?.email).toBe('juan@test.com');
   });

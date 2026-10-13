@@ -39,9 +39,9 @@ const MOCK_BALANCE: MpAccountBalance = {
 };
 
 const MOCK_PAYMENTS: MpPaymentSummary[] = [
-  { id: 1, date_created: '2026-10-01T10:00:00Z', date_approved: '2026-10-01T10:01:00Z', status: 'approved', status_detail: 'accredited', transaction_amount: 500, currency_id: 'ARS', payment_type_id: 'credit_card', payer: { first_name: 'Juan', last_name: 'Perez', email: 'juan@test.com' } },
-  { id: 2, date_created: '2026-10-02T11:00:00Z', date_approved: null, status: 'pending', status_detail: 'pending_contingency', transaction_amount: 300, currency_id: 'ARS', payment_type_id: 'debit_card', payer: { first_name: null, last_name: null, email: 'maria@test.com' } },
-  { id: 3, date_created: '2026-10-03T12:00:00Z', date_approved: null, status: 'rejected', status_detail: 'cc_rejected_bad_filled_card_number', transaction_amount: 100, currency_id: 'ARS', payment_type_id: 'credit_card', payer: null },
+  { id: '1', date_created: '2026-10-01T10:00:00Z', date_approved: '2026-10-01T10:01:00Z', status: 'approved', status_detail: 'accredited', transaction_amount: 500, currency_id: 'ARS', payment_type_id: 'credit_card', payer: { email: 'juan@test.com' } },
+  { id: '2', date_created: '2026-10-02T11:00:00Z', date_approved: null, status: 'pending', status_detail: 'pending_contingency', transaction_amount: 300, currency_id: 'ARS', payment_type_id: 'debit_card', payer: { email: 'maria@test.com' } },
+  { id: '3', date_created: '2026-10-03T12:00:00Z', date_approved: null, status: 'rejected', status_detail: 'cc_rejected_bad_filled_card_number', transaction_amount: 100, currency_id: 'ARS', payment_type_id: 'credit_card', payer: null },
 ];
 
 describe('MpAccountBalanceCard', () => {
