@@ -3,26 +3,18 @@
 import { AlertTriangle, ExternalLink } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
+import { MP_PORTAL_ACTIVITIES_URL } from '@/features/marketplace/constants/mp-account-dashboard.constants';
 import { buttonVariants } from '@/features/shadcn/components/ui/button';
 import { cn } from '@/features/shadcn/utils/cn';
+import { formatAbsoluteDate } from '@/features/global/utils/date-formatting';
+import { formatCurrency } from '@/features/global/utils/format-currency';
 import type { MpChargebackAlertProps } from '@/features/sales/types/order-detail.types';
-
-const MP_CHARGEBACKS_URL = 'https://www.mercadopago.com.ar/activities';
 
 export function MpChargebackAlert({ amount, currency, chargebackDate }: MpChargebackAlertProps) {
   const t = useTranslations('orders.detail.chargeback');
 
-  const formattedAmount = new Intl.NumberFormat('es-AR', {
-    style: 'currency',
-    currency,
-    minimumFractionDigits: 2,
-  }).format(amount);
-
-  const formattedDate = new Date(chargebackDate).toLocaleDateString('es-AR', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  });
+  const formattedAmount = formatCurrency(amount, 'es-AR', currency);
+  const formattedDate = formatAbsoluteDate(new Date(chargebackDate), 'es-AR');
 
   return (
     <div className="rounded-lg border border-destructive/40 bg-destructive/5 p-4 flex flex-col gap-3">
@@ -38,7 +30,7 @@ export function MpChargebackAlert({ amount, currency, chargebackDate }: MpCharge
       </div>
       <div className="flex justify-end">
         <a
-          href={MP_CHARGEBACKS_URL}
+          href={MP_PORTAL_ACTIVITIES_URL}
           target="_blank"
           rel="noopener noreferrer"
           className={cn(buttonVariants({ variant: 'destructive', size: 'sm' }), 'gap-1.5')}
