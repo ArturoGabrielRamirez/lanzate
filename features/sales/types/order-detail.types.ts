@@ -250,6 +250,17 @@ export interface OrderStatusTimelineProps {
   defaultExpanded?: boolean;
 }
 
+export interface MpChargebackFetcherProps {
+  orderId: string;
+  storeId: string;
+}
+
+export interface MpChargebackAlertProps {
+  amount: number;
+  currency: string;
+  chargebackDate: string;
+}
+
 // ── Print types ──────────────────────────────────────────────────────────────
 
 export interface OrderReceiptStore {
