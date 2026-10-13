@@ -8,6 +8,7 @@ import React, { useState, useTransition } from "react";
 import { useHotkeys } from "react-hotkeys-hook";
 
 import { Button } from "@/features/global/components/button/button";
+import { IndustrialTableShell } from "@/features/global/components/industrial-table";
 import { Item } from "@/features/global/components/item/item";
 import {
   itemDescriptionVariants,
@@ -195,18 +196,14 @@ export function ProductListContainer({
               ) : null}
             </div>
           </Item>
-        ) : (
-          <>
-            {layout === "row" && <ProductListColumnHeader />}
+        ) : layout === "row" ? (
+          <IndustrialTableShell>
+            <ProductListColumnHeader />
             <motion.div
               variants={containerVariants}
               initial="hidden"
               animate="visible"
-              className={cn(
-                layout === "row"
-                  ? "flex flex-col gap-2"
-                  : "grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3",
-              )}
+              className="flex flex-col divide-y divide-border"
             >
               <AnimatePresence mode="popLayout" initial={false}>
                 {products.map((product, index) => (
@@ -219,28 +216,49 @@ export function ProductListContainer({
                     animate="visible"
                     exit="exit"
                     layout
-                    className={cn(selectedIndex === index ? 'ring-2 ring-primary rounded-lg' : undefined)}
+                    className={cn(selectedIndex === index ? 'relative z-10 ring-2 ring-inset ring-primary' : undefined)}
                   >
-                    {layout === "row" ? (
-                      <ProductCardRow
-                        product={product}
-                        isSelected={selectedProducts.has(product.id)}
-                        onToggleSelect={handleToggleSelect}
-                        subdomain={subdomain}
-                        storeId={storeId}
-                        canEdit={canEdit}
-                        canDelete={canDelete}
-                        canDuplicate={canDuplicate}
-                        canManageStock={canManageStock}
-                      />
-                    ) : (
-                      <ProductCardDefault product={product} subdomain={subdomain} />
-                    )}
+                    <ProductCardRow
+                      product={product}
+                      isSelected={selectedProducts.has(product.id)}
+                      onToggleSelect={handleToggleSelect}
+                      subdomain={subdomain}
+                      storeId={storeId}
+                      canEdit={canEdit}
+                      canDelete={canDelete}
+                      canDuplicate={canDuplicate}
+                      canManageStock={canManageStock}
+                    />
                   </motion.div>
                 ))}
               </AnimatePresence>
             </motion.div>
-          </>
+          </IndustrialTableShell>
+        ) : (
+          <motion.div
+            variants={containerVariants}
+            initial="hidden"
+            animate="visible"
+            className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3"
+          >
+            <AnimatePresence mode="popLayout" initial={false}>
+              {products.map((product, index) => (
+                <motion.div
+                  key={product.id}
+                  ref={selectedIndex === index ? (selectedRowRef as React.RefObject<HTMLDivElement>) : undefined}
+                  data-kb-selected={selectedIndex === index ? "true" : undefined}
+                  variants={itemVariants}
+                  initial="hidden"
+                  animate="visible"
+                  exit="exit"
+                  layout
+                  className={cn(selectedIndex === index ? 'ring-2 ring-primary rounded-lg' : undefined)}
+                >
+                  <ProductCardDefault product={product} subdomain={subdomain} />
+                </motion.div>
+              ))}
+            </AnimatePresence>
+          </motion.div>
         )}
       </div>
       <ProductPagination

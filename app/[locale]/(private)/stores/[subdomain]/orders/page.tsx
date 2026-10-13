@@ -49,7 +49,7 @@ export default async function OrdersPage({ params, searchParams }: OrdersPagePro
   }
 
   return (
-    <ContainerInner className="grow flex flex-col gap-4 pt-4 pb-16">
+    <ContainerInner className="grow flex flex-col gap-4">
       <OrderFilters />
       <Suspense fallback={<OrderListSkeleton />}>
         <OrderListFetcher
