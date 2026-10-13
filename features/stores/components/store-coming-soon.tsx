@@ -18,7 +18,7 @@ export function StoreComingSoon({
     const resolvedDesc = description ?? t('default');
     return (
         <Item
-            className="flex flex-col gap-2 border-dashed opacity-50 hover:opacity-100 transition-all grow justify-center"
+            className="flex flex-col gap-2 border-dashed opacity-50 hover:opacity-100 transition-all grow justify-center mt-4"
             variant="default"
             layout="vertical"
             icon={<ClockFading className="h-4 w-4" />}

@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 
 interface BlueprintFrameProps {
   children: ReactNode;
-  tag: string;
+  tag: ReactNode;
   rev: ReactNode;
   /** Stretches the sheet to the full height of its container instead of sizing to content — for short pages that should still reach the footer with no gap. */
   fillHeight?: boolean;
@@ -42,8 +42,8 @@ export function BlueprintFrame({ children, tag, rev, fillHeight, wide, fixedPadd
             !fixedPadding && 'md:px-10 lg:px-16',
           )}
         >
-          <span>{tag}</span>
-          <span>{rev}</span>
+          <div className="flex min-w-0 shrink items-center gap-2 truncate">{tag}</div>
+          <div className="flex shrink-0 items-center gap-2">{rev}</div>
         </div>
 
         {children}

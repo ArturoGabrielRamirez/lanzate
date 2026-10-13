@@ -64,7 +64,7 @@ export default async function ProductListPage({
   const accountType = subscription?.accountType ?? DEFAULT_ACCOUNT_TYPE;
 
   return (
-    <ContainerInner className='grow flex flex-col gap-4 pb-16 pt-4'>
+    <ContainerInner className='grow flex flex-col gap-4'>
       <ProductFilters
         storeId={storeId}
         accountType={accountType}

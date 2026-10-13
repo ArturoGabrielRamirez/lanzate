@@ -3318,7 +3318,8 @@
       "unexpected": "Ocurrió un error inesperado",
       "stepNotValid": "El paso no es válido",
       "hookMisuseBottomNav": "useBottomNav debe usarse dentro de un BottomNavProvider",
-      "hookMisusePrivateHeader": "usePrivateHeader debe usarse dentro de un PrivateHeaderProvider"
+      "hookMisusePrivateHeader": "usePrivateHeader debe usarse dentro de un PrivateHeaderProvider",
+      "hookMisuseStorePageHeader": "useStorePageHeaderOverride debe usarse dentro de un StorePageBlueprintFrame"
     },
     "prisma": {
       "uniqueConstraint": "Ya existe un registro con este {field}",

@@ -33,7 +33,7 @@ export async function GeneralSettingsFetcher({ storeId }: { storeId: string }) {
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4 pb-16 pt-4">
       <GeneralSettingsContent storeId={storeId} initialSettings={settings} />
       {store && (
         <WhatsappConnectCard

@@ -45,7 +45,7 @@ export default async function ProductVariantAdminDetailPage({ params }: ProductV
   const storeBase = `/${locale}/stores/${subdomain}`;
 
   return (
-    <ContainerInner className="grow">
+    <ContainerInner className="grow pb-16">
       <Suspense fallback={<div className="h-64 animate-pulse rounded-xl bg-muted" />}>
         <div className="flex flex-col">
           <StoreDetailPageHeader
