@@ -2957,7 +2957,8 @@
           "available": "Disponible",
           "pending": "En proceso",
           "total": "Total",
-          "lastUpdated": "Actualizado a las {time}"
+          "lastUpdated": "Actualizado a las {time}",
+          "unavailable": "Balance no disponible en este momento"
         },
         "paymentsTable": {
           "title": "Últimos cobros",

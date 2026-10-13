@@ -9,6 +9,8 @@ import { toast } from 'sonner'
 
 import { BaseCard, BaseCardContent, BaseCardHeader } from '@/features/global/components/base-card'
 import { Button } from '@/features/global/components/button/button'
+import { buttonVariants } from '@/features/shadcn/components/ui/button'
+import { cn } from '@/features/shadcn/utils/cn'
 import { disconnectMercadoPagoAction } from '@/features/marketplace/actions/disconnect-mercadopago.action'
 import { getMercadoPagoConnectionStatusAction } from '@/features/marketplace/actions/get-mercadopago-connection-status.action'
 import { initiateMercadoPagoConnectAction } from '@/features/marketplace/actions/initiate-mercadopago-connect.action'
@@ -149,12 +151,13 @@ export function MercadoPagoConnectCard({ storeId, initialStatus, accountType, su
         <div className="flex items-center gap-2">
           {status.status === 'CONNECTED' ? (
             <>
-              <Button variant="outline" size="sm" asChild>
-                <Link href={`/${locale}/stores/${subdomain}/settings/payments/mp-account`}>
-                  <ExternalLink className="size-4" />
-                  {t('viewAccountButton')}
-                </Link>
-              </Button>
+              <Link
+                href={`/${locale}/stores/${subdomain}/settings/payments/mp-account`}
+                className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'gap-1.5')}
+              >
+                <ExternalLink className="size-4" />
+                {t('viewAccountButton')}
+              </Link>
               <Button
                 variant="outline"
                 size="sm"

@@ -2948,7 +2948,8 @@
           "available": "Available",
           "pending": "Pending",
           "total": "Total",
-          "lastUpdated": "Updated at {time}"
+          "lastUpdated": "Updated at {time}",
+          "unavailable": "Balance not available at this time"
         },
         "paymentsTable": {
           "title": "Recent Payments",
