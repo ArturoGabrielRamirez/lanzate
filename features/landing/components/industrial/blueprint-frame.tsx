@@ -14,7 +14,7 @@ interface BlueprintFrameProps {
 export function BlueprintFrame({ children, tag, rev }: BlueprintFrameProps) {
   return (
     <div className="relative w-full self-stretch">
-      <div className="relative mx-auto w-full max-w-[1280px] border-x border-border bg-card">
+      <div className="relative mx-auto w-full max-w-[1280px] border border-border bg-card">
         <span aria-hidden="true" className="absolute -top-px -left-px z-10 h-3 w-3 border-t border-l border-primary/60" />
         <span aria-hidden="true" className="absolute -top-px -right-px z-10 h-3 w-3 border-t border-r border-primary/60" />
         <span aria-hidden="true" className="absolute -bottom-px -left-px z-10 h-3 w-3 border-b border-l border-primary/60" />

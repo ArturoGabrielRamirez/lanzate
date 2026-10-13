@@ -18,7 +18,7 @@ export function SectionShell({ id, eyebrow, children, className, last }: Section
     <section
       id={id}
       className={cn(
-        'relative border-b border-border px-4 py-16 md:px-10 md:py-24 lg:px-16',
+        'relative scroll-mt-20 border-b border-border px-4 py-16 md:px-10 md:py-24 lg:px-16',
         last && 'border-b-0',
         className,
       )}
