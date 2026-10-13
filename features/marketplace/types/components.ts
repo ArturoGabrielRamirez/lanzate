@@ -46,7 +46,7 @@ export interface MpDynamicQrBlockProps {
 export type QrState =
   | { status: 'idle' }
   | { status: 'loading' }
-  | { status: 'success'; qrDataUrl: string; preferenceId: string }
+  | { status: 'success'; qrDataUrl: string; preferenceId: string; externalReference: string }
   | { status: 'error' }
   | { status: 'paid'; amount: number }
   | { status: 'expired' }
