@@ -48,6 +48,7 @@ import { translateMessageKey } from "@/features/global/utils/translate-message-k
 export function GoogleAuthButton({ locale, redirectTo }: { locale: string; redirectTo?: string }) {
   const [isPending, startTransition] = useTransition();
   const t = useTranslations();
+  const isEnabled = process.env.NEXT_PUBLIC_GOOGLE_LOGIN_ENABLED !== 'false';
 
   const handleGoogleLogin = async () => {
     startTransition(async () => {
@@ -87,7 +88,7 @@ export function GoogleAuthButton({ locale, redirectTo }: { locale: string; redir
     });
   };
 
-  return (
+  const button = (
     <Button
       type="button"
       onClick={handleGoogleLogin}
@@ -102,4 +103,14 @@ export function GoogleAuthButton({ locale, redirectTo }: { locale: string; redir
         : t(AUTH_OAUTH_UI_MESSAGES.GOOGLE_BUTTON)}
     </Button>
   );
+
+  if (!isEnabled) {
+    return (
+      <span className="cursor-not-allowed" title={t("nav.comingSoon")}>
+        {button}
+      </span>
+    );
+  }
+
+  return button;
 }
