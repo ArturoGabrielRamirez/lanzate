@@ -6,6 +6,7 @@ export interface MercadoPagoConnectSectionProps {
   storeId: string;
   subdomain: string;
   locale: string;
+  isOwner: boolean;
 }
 
 export interface MercadoPagoConnectCardProps {

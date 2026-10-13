@@ -754,8 +754,6 @@
       "storeIdRequired": "El ID de la tienda es obligatorio",
       "disabled": "Esta tienda está deshabilitada. Contactá al dueño para más información.",
       "closed": "Esta tienda fue cerrada y ya no puede modificarse.",
-      "subdomainRequired": "El subdominio es obligatorio",
-      "storeIdRequired": "El ID de la tienda es obligatorio",
       "alreadyClosed": "Esta tienda ya está cerrada.",
       "hasOpenOrders": "Esta tienda tiene pedidos en curso. Esperá a que se completen o cancelen antes de cerrarla.",
       "ownerPendingDeletion": "No podés cerrar esta tienda mientras tu cuenta tenga un borrado pendiente. Cancelá el borrado en Mi cuenta > Zona de peligro para poder cerrarla.",
@@ -2976,6 +2974,10 @@
             "other": "Otro"
           }
         }
+      },
+      "ownerOnly": {
+        "title": "Configuración exclusiva del propietario",
+        "description": "La conexión con MercadoPago solo puede ser gestionada por el propietario de la tienda."
       }
     },
     "employees": {
