@@ -886,6 +886,7 @@
       "invitationResent": "Invitation resent.",
       "invitationSent": "Invitation sent successfully.",
       "removed": "Employee removed successfully.",
+      "left": "You have left the team successfully.",
       "updated": "Employee updated successfully.",
       "welcomed": "Welcome to the team!"
     },
@@ -3020,7 +3021,11 @@
         "removeAria": "Remove employee",
         "removeDialogTitle": "Remove employee?",
         "removeDialogDescription": "{name} will lose access to the store panel.",
-        "removeConfirm": "Remove"
+        "removeConfirm": "Remove",
+        "leaveAria": "Leave the team",
+        "leaveDialogTitle": "Leave the team?",
+        "leaveDialogDescription": "You will immediately lose access to the store panel. This action is irreversible.",
+        "leaveConfirm": "Leave"
       },
       "inviteDialog": {
         "title": "Invite employee",

@@ -1,6 +1,8 @@
 import { StoreInvitationStatus, type StoreEmployee } from '@prisma/client';
 import React from 'react';
 
+import { EMPLOYEE_UNKNOWN_NAME_FALLBACK } from '@/features/employees/constants/employee-permissions.constants';
+
 import { getStoreInvitationByTokenData } from '@/features/employees/data/get-store-invitation-by-token.data';
 import { getUserBasicInfoData } from '@/features/employees/data/get-user-basic-info.data';
 import { insertStoreEmployeeData } from '@/features/employees/data/insert-store-employee.data';
@@ -81,7 +83,7 @@ export async function acceptInvitationService(
     getUserBasicInfoData(userId),
   ]);
 
-  const accepterName = accepterUser?.displayName ?? accepterUser?.username ?? accepterUser?.email ?? 'Alguien';
+  const accepterName = accepterUser?.displayName ?? accepterUser?.username ?? accepterUser?.email ?? EMPLOYEE_UNKNOWN_NAME_FALLBACK;
   const notifPayload = { accepterName, storeName: invitation.store.name };
 
   if (storeOwner?.email) {
@@ -120,7 +122,7 @@ export async function declineInvitationService(token: string, userId: string, us
   await cancelStoreInvitationData(invitation.id);
 
   const declinerUser = await getUserBasicInfoData(userId);
-  const declinerName = declinerUser?.displayName ?? declinerUser?.username ?? declinerUser?.email ?? 'Alguien';
+  const declinerName = declinerUser?.displayName ?? declinerUser?.username ?? declinerUser?.email ?? EMPLOYEE_UNKNOWN_NAME_FALLBACK;
 
   createAccountNotificationData(invitation.store.ownerId, 'EMPLOYEE_INVITE_REJECTED', {
     accepterName: declinerName,
