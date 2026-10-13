@@ -25,5 +25,4 @@ export const PRODUCT_EXPIRY_ERROR_MESSAGES = {
   CREATE_FAILED: 'errors.productExpiry.createFailed',
   ACTION_FAILED: 'errors.productExpiry.actionFailed',
   OWNER_PENDING_DELETION: 'errors.productExpiry.ownerPendingDeletion',
-  CREDITED_QUANTITY_EXCEEDS_BATCH: 'errors.productExpiry.creditedQuantityExceedsBatch',
 } as const;

@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { requireAuth } from '@/features/auth/utils';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { enableExpiryTrackingService } from '@/features/product-expiry/services/enable-expiry-tracking.service';
+import { formatSuccess } from '@/features/global/utils/format-response';
 import { requireStoreAccessForActionBySubdomain } from '@/features/stores/services';
 
 export async function handleEnableExpiryTrackingAction(

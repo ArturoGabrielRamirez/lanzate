@@ -224,7 +224,7 @@ export async function POST(request: Request): Promise<Response> {
         ...buildReadTools(storeId, accessContext, onToolResult),
         ...buildWriteTools(storeId, dbUserId, accessContext, onToolResult),
       },
-      maxSteps: 3,
+      stopWhen: stepCountIs(3),
       onFinish: async ({ text, finishReason, totalUsage }) => {
         const contentToStore = text || capturedToolContent;
 

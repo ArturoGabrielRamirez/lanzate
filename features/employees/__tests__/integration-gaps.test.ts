@@ -96,7 +96,6 @@ const allFalsePermissions: StoreEmployeePermissions = {
   can_manage_branches: false,
   can_manage_store: false,
   can_manage_promotions: false,
-  can_approve_batch_adjustments: false,
 };
 
 function canSeeSection(

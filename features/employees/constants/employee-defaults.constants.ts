@@ -28,7 +28,6 @@ export const EMPLOYEE_PERMISSION_DEFAULTS: Record<StoreEmployeeRole, StoreEmploy
     can_manage_branches: true,
     can_manage_store: true,
     can_manage_promotions: true,
-    can_approve_batch_adjustments: true,
   },
   [StoreEmployeeRole.EMPLOYEE]: {
     can_create_orders: true,
@@ -43,6 +42,5 @@ export const EMPLOYEE_PERMISSION_DEFAULTS: Record<StoreEmployeeRole, StoreEmploy
     can_manage_branches: false,
     can_manage_store: false,
     can_manage_promotions: false,
-    can_approve_batch_adjustments: false,
   },
 } as const;
