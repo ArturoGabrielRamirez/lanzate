@@ -420,9 +420,10 @@ export function PosCheckoutFormContent({
                 disabled={!canSubmit}
                 startIcon={<CheckCircle2 />}
                 className="justify-between"
-                title={hasMercadoPago && !isMpQrPaid ? t('store.sales.pos.checkout.waitingMpQr') : undefined}
               >
-                {t('store.sales.pos.checkout.confirm')}
+                {hasMercadoPago && !isMpQrPaid
+                  ? t('store.sales.pos.checkout.waitingMpQr')
+                  : t('store.sales.pos.checkout.confirm')}
                 <InlineShortcut keys={['↵']} />
               </Button>
             </div>

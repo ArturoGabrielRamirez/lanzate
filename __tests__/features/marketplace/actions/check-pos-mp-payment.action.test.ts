@@ -34,10 +34,16 @@ mock.module('@/features/marketplace/services/resolve-seller-checkout-credentials
   }),
 }));
 
-// --- MP MerchantOrder mock ---
-let mockMerchantOrderElements: Array<{ paid_amount: number; total_amount: number }> = [];
+// --- MP mocks: Payment (primary) returns empty by default; MerchantOrder (fallback) also empty ---
+let mockPaymentResults: Array<{ status: string; transaction_amount: number }> = [];
+let mockMerchantOrderElements: Array<{ order_status?: string; paid_amount: number; total_amount: number }> = [];
 
 mock.module('mercadopago', () => ({
+  Payment: class {
+    search() {
+      return Promise.resolve({ results: mockPaymentResults });
+    }
+  },
   MerchantOrder: class {
     search() {
       return Promise.resolve({ elements: mockMerchantOrderElements });
@@ -55,24 +61,37 @@ import { checkPosMpPaymentAction } from '@/features/marketplace/actions/check-po
 beforeEach(() => {
   mockAuthUser = { id: 'user-1', email: 'test@test.com' };
   mockStoreAccess = { store: { ownerId: 'owner-1' } };
+  mockPaymentResults = [];
   mockMerchantOrderElements = [];
 });
 
 describe('checkPosMpPaymentAction', () => {
-  it('returns status paid when paid_amount >= total_amount', async () => {
-    mockMerchantOrderElements = [{ paid_amount: 1500, total_amount: 1500 }];
+  it('returns paid via Payment.search when status is approved', async () => {
+    mockPaymentResults = [{ status: 'approved', transaction_amount: 1500 }];
 
-    const result = await checkPosMpPaymentAction('store-1', 'pref-1');
+    const result = await checkPosMpPaymentAction('store-1', 'pref-1', 'ext-ref-1');
 
     expect(result.hasError).toBeFalsy();
     expect(result.payload?.status).toBe('paid');
     expect(result.payload?.paidAmount).toBe(1500);
   });
 
-  it('returns status pending when no order meets the threshold', async () => {
+  it('falls back to MerchantOrder when Payment.search has no approved result', async () => {
+    mockPaymentResults = [{ status: 'pending', transaction_amount: 0 }];
+    mockMerchantOrderElements = [{ paid_amount: 1500, total_amount: 1500 }];
+
+    const result = await checkPosMpPaymentAction('store-1', 'pref-1', 'ext-ref-1');
+
+    expect(result.hasError).toBeFalsy();
+    expect(result.payload?.status).toBe('paid');
+    expect(result.payload?.paidAmount).toBe(1500);
+  });
+
+  it('returns pending when neither Payment nor MerchantOrder shows paid', async () => {
+    mockPaymentResults = [{ status: 'pending', transaction_amount: 0 }];
     mockMerchantOrderElements = [{ paid_amount: 0, total_amount: 1500 }];
 
-    const result = await checkPosMpPaymentAction('store-1', 'pref-1');
+    const result = await checkPosMpPaymentAction('store-1', 'pref-1', 'ext-ref-1');
 
     expect(result.hasError).toBeFalsy();
     expect(result.payload?.status).toBe('pending');
@@ -82,13 +101,18 @@ describe('checkPosMpPaymentAction', () => {
   it('returns hasError when unauthenticated', async () => {
     mockAuthUser = null;
 
-    const result = await checkPosMpPaymentAction('store-1', 'pref-1');
+    const result = await checkPosMpPaymentAction('store-1', 'pref-1', 'ext-ref-1');
 
     expect(result.hasError).toBe(true);
   });
 
   it('returns hasError on MP API exception', async () => {
     mock.module('mercadopago', () => ({
+      Payment: class {
+        search() {
+          return Promise.reject(new Error('MP API error'));
+        }
+      },
       MerchantOrder: class {
         search() {
           return Promise.reject(new Error('MP API error'));
@@ -97,7 +121,7 @@ describe('checkPosMpPaymentAction', () => {
       MercadoPagoConfig: class {},
     }));
 
-    const result = await checkPosMpPaymentAction('store-1', 'pref-1');
+    const result = await checkPosMpPaymentAction('store-1', 'pref-1', 'ext-ref-1');
 
     expect(result.hasError).toBe(true);
   });

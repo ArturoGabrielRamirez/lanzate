@@ -38,7 +38,7 @@ export function MpDynamicQrBlock({ storeId, amount, onClearCart, onQrPaid }: MpD
   onQrPaidRef.current = onQrPaid
 
   const startPolling = useCallback(
-    (prefId: string) => {
+    (prefId: string, extRef: string) => {
       stopPolling()
       pollStartTimeRef.current = Date.now()
 
@@ -53,7 +53,7 @@ export function MpDynamicQrBlock({ storeId, amount, onClearCart, onQrPaid }: MpD
         }
 
         try {
-          const result = await checkPosMpPaymentAction(storeId, prefId)
+          const result = await checkPosMpPaymentAction(storeId, prefId, extRef)
           if (result.hasError) {
             consecutiveErrorCountRef.current += 1
             if (consecutiveErrorCountRef.current >= MP_QR_MAX_CONSECUTIVE_ERRORS) {
@@ -99,8 +99,9 @@ export function MpDynamicQrBlock({ storeId, amount, onClearCart, onQrPaid }: MpD
           status: 'success',
           qrDataUrl: result.payload.qrDataUrl,
           preferenceId: result.payload.preferenceId,
+          externalReference: result.payload.externalReference,
         })
-        startPolling(result.payload.preferenceId)
+        startPolling(result.payload.preferenceId, result.payload.externalReference)
       } catch {
         setState({ status: 'error' })
       }
