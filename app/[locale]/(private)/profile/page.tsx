@@ -37,7 +37,7 @@ export default async function ProfilePage() {
   const { user } = userResult.payload;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 pt-2">
       {/* ── Public Profile Section ────────────────────────────────────────── */}
       <PublicProfileSettingsSection
         initialDisplayName={user.displayName}

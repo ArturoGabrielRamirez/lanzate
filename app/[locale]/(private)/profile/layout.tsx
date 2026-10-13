@@ -20,7 +20,7 @@ export default function ProfileLayout({ children }: PrivateLayoutProps) {
     <>
       <ProfileKeyboardShortcutsProvider />
       <ProfileBottomNavRegistrar />
-      <div className="sticky top-0 z-30 bg-background/20 backdrop-blur-sm border-b border-border/50">
+      <div className="sticky top-0 z-30 bg-background/20 backdrop-blur-sm">
         <Suspense fallback={<ProfileHeaderSkeleton />}>
           <ProfileHeaderBar />
         </Suspense>
