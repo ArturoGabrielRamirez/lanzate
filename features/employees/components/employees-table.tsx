@@ -14,6 +14,7 @@ import { useTranslations } from 'next-intl';
 import { EmployeeCardRow } from '@/features/employees/components/employee-card-row';
 import { EmployeeListColumnHeader } from '@/features/employees/components/employee-list-column-header';
 import type { EmployeesTableProps } from '@/features/employees/types';
+import { IndustrialTableShell } from '@/features/global/components/industrial-table';
 import { Item } from '@/features/global/components/item/item';
 
 export function EmployeesTable({ employees, storeId: _storeId, subdomain, isOwner, currentUserId }: EmployeesTableProps) {
@@ -34,11 +35,13 @@ export function EmployeesTable({ employees, storeId: _storeId, subdomain, isOwne
   }
 
   return (
-    <div className="flex flex-col gap-2">
+    <IndustrialTableShell>
       <EmployeeListColumnHeader />
-      {employees.map((employee) => (
-        <EmployeeCardRow key={employee.id} employee={employee} subdomain={subdomain} isOwner={isOwner} isSelf={employee.userId === currentUserId} />
-      ))}
-    </div>
+      <div className="flex flex-col divide-y divide-border">
+        {employees.map((employee) => (
+          <EmployeeCardRow key={employee.id} employee={employee} subdomain={subdomain} isOwner={isOwner} isSelf={employee.userId === currentUserId} />
+        ))}
+      </div>
+    </IndustrialTableShell>
   );
 }
