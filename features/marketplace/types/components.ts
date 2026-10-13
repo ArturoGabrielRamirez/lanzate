@@ -21,9 +21,19 @@ export interface MpAccountBalanceCardProps {
   lastUpdated: Date;
 }
 
+export interface MpAccountBalanceFetcherProps {
+  storeId: string;
+}
+
 export interface MpRecentPaymentsTableProps {
   payments: MpPaymentSummary[];
 }
+
+export interface MpRecentPaymentsFetcherProps {
+  storeId: string;
+}
+
+export type PaymentStatusBadgeVariant = 'default' | 'secondary' | 'destructive' | 'outline';
 
 export interface MpDynamicQrBlockProps {
   storeId: string;

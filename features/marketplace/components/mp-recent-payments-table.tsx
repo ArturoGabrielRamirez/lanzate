@@ -2,19 +2,9 @@ import { useTranslations } from 'next-intl';
 
 import { BaseCard, BaseCardContent, BaseCardHeader } from '@/features/global/components/base-card';
 import { Badge } from '@/features/shadcn/components/ui/badge';
+import { PAYMENT_STATUS_BADGE_VARIANT } from '@/features/marketplace/constants/mp-account-dashboard.constants';
 import type { MpRecentPaymentsTableProps } from '@/features/marketplace/types/components';
-
-import type { BadgeProps } from '@/features/shadcn/components/ui/badge';
-
-type BadgeVariant = BadgeProps['variant'];
-
-const PAYMENT_STATUS_BADGE_VARIANT: Record<string, BadgeVariant> = {
-  approved: 'default',
-  pending: 'secondary',
-  in_process: 'secondary',
-  rejected: 'destructive',
-  cancelled: 'destructive',
-};
+import type { PaymentStatusBadgeVariant } from '@/features/marketplace/types/components';
 
 export function MpRecentPaymentsTable({ payments }: MpRecentPaymentsTableProps) {
   const t = useTranslations('store.marketplace.accountDashboard.paymentsTable');

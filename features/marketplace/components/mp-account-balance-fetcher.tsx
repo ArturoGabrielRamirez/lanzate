@@ -1,9 +1,6 @@
-import { getMpAccountSummaryService } from '@/features/marketplace/services/get-mp-account-summary.service';
 import { MpAccountBalanceCard } from '@/features/marketplace/components/mp-account-balance-card';
-
-interface MpAccountBalanceFetcherProps {
-  storeId: string;
-}
+import { getMpAccountSummaryService } from '@/features/marketplace/services/get-mp-account-summary.service';
+import type { MpAccountBalanceFetcherProps } from '@/features/marketplace/types/components';
 
 export async function MpAccountBalanceFetcher({ storeId }: MpAccountBalanceFetcherProps) {
   try {
