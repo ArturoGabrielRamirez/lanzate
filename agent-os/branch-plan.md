@@ -7,9 +7,10 @@ Actualizar al abrir/cerrar cada rama.
 
 ## Estado actual — 2026-10-13
 
-### Versión activa: v0.88.0
+### Versión activa: v0.89.0
 
 Últimas ramas completadas:
+- `fix/employee-offboarding-cleanup` → v0.89.0 — cancelar invitations PENDING al dar de baja empleado; non-owners solo pueden cancelar sus propias invitaciones
 - `fix/branch-payment-methods-gate` → v0.88.0 — read actions de branch payments a can_manage_branches; card MP owner-only en /settings/payments
 - `feature/mp-chargeback-dispute` → v0.87.0 — banner de contracargo en order detail, portal-redirect a mercadopago.com.ar/activities
 - `feature/mp-account-dashboard` → v0.86.0 — panel de cuenta MP (balance + últimos cobros), RSC fetchers, página owner-only CONNECTED
