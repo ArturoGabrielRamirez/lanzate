@@ -7,9 +7,12 @@
  * `position: relative` so the absolutely-positioned chat panel always has
  * a stable containing block (prevents flicker on close).
  *
- * When expanded: an absolute overlay covers the card from top-0 and extends
- * to the viewport bottom. The collapsed surface stays in the DOM (visible
- * but covered) so the grid row height never changes.
+ * When expanded, the article spans a second grid row (lg:[grid-row:1/span_2])
+ * instead of overlaying an absolutely-positioned, JS-measured-height panel —
+ * the grid's own minmax(250px, auto) row track gives that second row real
+ * height, so the card grows top-to-bottom within the grid itself while
+ * staying pinned to the right column. The collapsed surface stays in the DOM
+ * (visible but covered) so nothing flickers on close.
  *
  * Multi-store flow:
  * - On first open (no localStorage entry) → store picker cards appear
@@ -20,7 +23,7 @@
 
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDown, History, RotateCcw, Sparkles, X } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import { getNaviStoreListAction } from '@/features/ai-assistant/actions/get-navi-store-list.action';
 import { ChatThreadView } from '@/features/ai-assistant/components/ai-assistant-panel/panel-views/chat-thread-view';
@@ -32,8 +35,8 @@ import { MASCOT_NAME, NAVI_STORE_STORAGE_KEY } from '@/features/ai-assistant/con
 import { useNaviBubble } from '@/features/ai-assistant/hooks/use-navi-bubble';
 import { useNaviChat } from '@/features/ai-assistant/hooks/use-navi-chat';
 import type { NaviChatCardProps, NaviStoreOption, PanelView } from '@/features/ai-assistant/types/ai-assistant.types';
-import { BaseSurface } from '@/features/global/components/base-surface/base-surface';
 import { Button } from '@/features/global/components/button/button';
+import { IndustrialCard } from '@/features/global/components/industrial-card';
 import {
   Popover,
   PopoverContent,
@@ -51,8 +54,6 @@ export function NaviChatCard({
   className,
 }: NaviChatCardProps) {
   const [isExpanded, setIsExpanded] = useState(false);
-  const [panelHeight, setPanelHeight] = useState(400);
-  const cardRef = useRef<HTMLElement>(null);
 
   // ── Store selector state ────────────────────────────────────────────────
   const [activeStoreId, setActiveStoreId] = useState<string | null>(() => {
@@ -130,22 +131,6 @@ export function NaviChatCard({
   }, [startNewConversation]);
 
   const { neverShow: bubbleNeverShow, restoreMessages: restoreBubble } = useNaviBubble(isExpanded);
-
-  useEffect(() => {
-    if (!isExpanded) return;
-
-    const updateHeight = () => {
-      const el = cardRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const available = window.innerHeight - rect.top - 8;
-      setPanelHeight(Math.max(available, 280));
-    };
-
-    updateHeight();
-    window.addEventListener('resize', updateHeight);
-    return () => window.removeEventListener('resize', updateHeight);
-  }, [isExpanded]);
 
   const activeStore = stores.find((s) => s.id === activeStoreId);
   const showSelector = stores.length > 1;
@@ -276,30 +261,30 @@ export function NaviChatCard({
 
   return (
     <motion.article
-      ref={cardRef}
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.3, delay: index * animationDelay }}
       // relative is ALWAYS set — the absolute panel needs a stable containing
-      // block for the entire AnimatePresence exit animation duration
-      className={cn("flex relative", className)}
+      // block for the entire AnimatePresence exit animation duration.
+      // When expanded, spanning a second grid row (after `className`, so it
+      // wins) is what actually grows the card — the grid's own
+      // minmax(250px, auto) row track gives that row real height.
+      className={cn("flex relative", className, isExpanded && "lg:[grid-row:1/span_2]")}
     >
       {/*
-       * Collapsed surface — always in the DOM to anchor the grid row height.
+       * Collapsed card — always in the DOM to anchor the grid row height.
        * When expanded it's covered by the absolute panel above it.
        * pointer-events-none prevents accidental "open" clicks while covered.
        */}
-      <BaseSurface
-        className={cn(
-          'w-full flex-1 flex flex-col gap-2 min-h-30 transition-colors',
-          !isExpanded
-            ? 'items-center justify-center cursor-pointer select-none'
-            : 'items-center justify-center pointer-events-none opacity-0',
-        )}
-        padding="sm"
-        rounded="sm"
-        grainy
+      <IndustrialCard
+        tag={MASCOT_NAME.toUpperCase()}
+        hover
         interactive={!isExpanded}
+        className={cn(
+          'w-full flex-1 transition-colors',
+          isExpanded && 'pointer-events-none opacity-0',
+        )}
+        contentClassName="items-center justify-center gap-2 p-4 text-center"
         onClick={!isExpanded ? () => setIsExpanded(true) : undefined}
         role={!isExpanded ? 'button' : undefined}
         aria-label={!isExpanded ? `Abrir ${MASCOT_NAME} — asistente IA` : undefined}
@@ -314,10 +299,11 @@ export function NaviChatCard({
             Consultame lo que necesitás
           </span>
         </div>
-      </BaseSurface>
+      </IndustrialCard>
 
-      {/* Expanded chat panel — z-[50] on itself so stacking context on the
-          article never needs to change (avoids reflow on close). */}
+      {/* Expanded chat panel — fills the article's own grid cell (now
+          lg:[grid-row:1/span_2] above), z-50 on itself so stacking context on
+          the article never needs to change (avoids reflow on close). */}
       <AnimatePresence>
         {isExpanded && (
           <motion.div
@@ -326,10 +312,9 @@ export function NaviChatCard({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
-            className="absolute top-0 left-0 w-full z-[50]"
-            style={{ height: panelHeight }}
+            className="absolute inset-0 z-50"
           >
-            <BaseSurface className="w-full h-full flex flex-col overflow-hidden" grainy>
+            <IndustrialCard className="h-full">
               {/* Header */}
               <div className="flex items-center gap-3 px-3 py-2.5 border-b border-border shrink-0">
                 {!showPicker && <NaviMascot state={mascotState} size={52} />}
@@ -374,7 +359,7 @@ export function NaviChatCard({
 
               {/* Chat content — store picker, loading, or ChatThreadView */}
               {renderChatContent()}
-            </BaseSurface>
+            </IndustrialCard>
           </motion.div>
         )}
       </AnimatePresence>

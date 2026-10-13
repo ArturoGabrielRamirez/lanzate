@@ -198,11 +198,12 @@ export function AiAssistantPanel({ initialStoreId, userId, planType }: AiAssista
         />
       )}
 
-      {/* ── Trigger button ── */}
-      {/* On the dashboard, the desktop grid has its own inline NaviChatCard,
-          so the trigger only shows there on mobile (where the card is hidden
-          in favor of this floating button — see stores-grid.tsx). */}
-      {(!isDashboard || isMobile) && (
+      {/* ── Trigger button (desktop only) ── */}
+      {/* On mobile, Navi is reached via the bottom nav bar's own icon
+          instead (see bottom-nav-bar.tsx), so this floating trigger is
+          desktop-only. On the desktop dashboard, the grid has its own
+          inline NaviChatCard, so no trigger is needed there either. */}
+      {!isMobile && !isDashboard && (
         <button
           type="button"
           onClick={() => { wakeUp(); toggle(); }}

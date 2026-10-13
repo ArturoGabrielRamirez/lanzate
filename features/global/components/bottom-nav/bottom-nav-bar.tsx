@@ -1,49 +1,24 @@
 "use client";
 
-import { Search01Icon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
 import { motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
 import { useState } from "react";
 
+import { NaviMascot } from "@/features/ai-assistant/components/lanzatito-mascot/navi-mascot";
+import { useNaviPanel } from "@/features/ai-assistant/hooks/use-navi-panel";
 import { BottomNavItem } from "@/features/global/components/bottom-nav/bottom-nav-item";
 import { BottomNavPanel } from "@/features/global/components/bottom-nav/bottom-nav-panel";
-import { SEARCH_INPUT_FOCUS_DELAY_MS } from "@/features/global/constants/timings.constants";
 import { BOTTOM_NAV_BAR_SPRING } from "@/features/global/constants/ui.constants";
 import { useBottomNav } from "@/features/global/hooks/use-bottom-nav";
 import { useIsMobile } from "@/features/global/hooks/use-mobile";
 import { useScrollDirection } from "@/features/global/hooks/use-scroll-direction";
 
-const SEARCH_PANEL_ID = "search";
-
-function SearchPanelContent() {
-  const t = useTranslations("layout.bottomNavSearch");
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    const timer = setTimeout(
-      () => inputRef.current?.focus(),
-      SEARCH_INPUT_FOCUS_DELAY_MS,
-    );
-    return () => clearTimeout(timer);
-  }, []);
-
-  return (
-    <div className="px-3 py-2">
-      <input
-        ref={inputRef}
-        type="text"
-        placeholder={t("placeholder")}
-        className="w-full border-0 outline-none bg-transparent text-sm focus-visible:ring-0 focus-visible:ring-offset-0 text-foreground placeholder:text-muted-foreground"
-      />
-    </div>
-  );
-}
-
 export function BottomNavBar() {
   const isMobile = useIsMobile();
   const { config, isHidden, activePanel, setActivePanel } = useBottomNav();
+  const { isOpen: isNaviOpen, toggle: toggleNavi } = useNaviPanel();
+  const t = useTranslations("aiAssistant");
   const scrollDirection = useScrollDirection();
   const [isVisible, setIsVisible] = useState(true);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -93,12 +68,7 @@ export function BottomNavBar() {
   const activePanelItem = config.primaryItems.find(
     (item) => item.id === activePanel,
   );
-  const panelContent =
-    activePanel === SEARCH_PANEL_ID ? (
-      <SearchPanelContent />
-    ) : (
-      (activePanelItem?.panel?.content ?? null)
-    );
+  const panelContent = activePanelItem?.panel?.content ?? null;
 
   const handlePanelToggle = (id: string) => {
     setActivePanel(activePanel === id ? null : id);
@@ -117,7 +87,7 @@ export function BottomNavBar() {
       {/* Toolbar pill */}
       <motion.div
         layout
-        className="flex items-center bg-card/55 backdrop-blur-xl border border-border rounded-[18px] p-1 mb-3 w-full max-w-sm h-14 dark:shadow-[0px_30px_20px_40px_rgba(0,0,0,0.7)] shadow-[0px_30px_20px_40px_rgba(0,0,0,0.3)]"
+        className="flex items-center bg-card/55 backdrop-blur-xl border border-border rounded-[4px] p-1 mb-3 w-full max-w-sm h-14 dark:shadow-[0px_30px_20px_40px_rgba(0,0,0,0.7)] shadow-[0px_30px_20px_40px_rgba(0,0,0,0.3)]"
       >
         {config.primaryItems.map((item) => (
           <BottomNavItem
@@ -128,24 +98,20 @@ export function BottomNavBar() {
           />
         ))}
 
-        {/* Search */}
+        {/* Navi — AI assistant */}
         <button
-          onClick={() => handlePanelToggle(SEARCH_PANEL_ID)}
+          onClick={() => { setActivePanel(null); toggleNavi(); }}
+          aria-label={isNaviOpen ? t("closePanel") : t("title")}
+          aria-expanded={isNaviOpen}
           className="flex-1 h-full flex items-center justify-center cursor-pointer"
         >
           <motion.div
             className="aspect-square h-full flex items-center justify-center rounded-2xl mx-auto transition-colors"
             animate={{
-              backgroundColor:
-                activePanel === SEARCH_PANEL_ID
-                  ? "hsl(var(--accent))"
-                  : "transparent",
+              backgroundColor: isNaviOpen ? "hsl(var(--accent))" : "transparent",
             }}
           >
-            <HugeiconsIcon
-              icon={Search01Icon}
-              className="size-5 text-muted-foreground"
-            />
+            <NaviMascot state="ready" size={28} />
           </motion.div>
         </button>
       </motion.div>
