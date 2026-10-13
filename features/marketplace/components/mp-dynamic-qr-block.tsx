@@ -23,6 +23,7 @@ export function MpDynamicQrBlock({ storeId, amount, onClearCart }: MpDynamicQrBl
   const pollIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const pollStartTimeRef = useRef<number | null>(null)
   const consecutiveErrorCountRef = useRef(0)
+  const generateRef = useRef<((amt: number) => Promise<void>) | null>(null)
 
   const stopPolling = useCallback(() => {
     if (pollIntervalRef.current) {
@@ -103,14 +104,21 @@ export function MpDynamicQrBlock({ storeId, amount, onClearCart }: MpDynamicQrBl
     [storeId, stopPolling, startPolling],
   )
 
+  // Keep generateRef current so the effect below can always call the latest
+  // version without listing `generate` as a dependency — if `generate` were
+  // in the dep array, any recreation of `onClearCart` in the parent (inline
+  // arrow) would trigger a new QR generation and flash the loading state.
+  generateRef.current = generate
+
   useEffect(() => {
     if (amount <= 0) return
     if (timerRef.current) clearTimeout(timerRef.current)
-    timerRef.current = setTimeout(() => generate(amount), MP_QR_DEBOUNCE_MS)
+    timerRef.current = setTimeout(() => generateRef.current?.(amount), MP_QR_DEBOUNCE_MS)
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current)
     }
-  }, [amount, generate])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [amount])
 
   useEffect(() => {
     return () => stopPolling()
