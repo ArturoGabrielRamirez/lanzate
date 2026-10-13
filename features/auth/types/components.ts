@@ -124,6 +124,7 @@ export type ConnectedAccountsViewProps = {
 export type SignupFormProps = {
   defaultEmail?: string;
   redirectTo?: string;
+  submitButtonClassName?: string;
 };
 
 /**

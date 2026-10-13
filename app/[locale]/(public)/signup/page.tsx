@@ -1,15 +1,13 @@
 import { type Metadata } from "next";
-import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 
 import signupImage from "@/features/auth/assets/signup-pana.svg";
-import { AuthCard, FacebookAuthButton, GoogleAuthButton, SignupForm } from "@/features/auth/components";
-import { BaseSurface } from "@/features/global/components/base-surface/base-surface";
-import { Container } from "@/features/global/components/container";
+import { AuthCard, FacebookAuthButton, GoogleAuthButton, MotionScope, SignupForm } from "@/features/auth/components";
 import { Text } from "@/features/global/components/typography/text/text";
-import { Title } from "@/features/global/components/typography/title/title";
-import { Typography } from "@/features/global/components/typography/typography/typography";
-import { GlowOrbs } from "@/features/landing/components/glow-orbs";
+import { BlueprintFrame } from "@/features/landing/components/industrial/blueprint-frame";
+import { Exhibit } from "@/features/landing/components/industrial/exhibit";
+import { Reveal } from "@/features/landing/components/industrial/reveal";
+import { SectionShell } from "@/features/landing/components/industrial/section-shell";
 import { Link } from "@/i18n/navigation";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -49,96 +47,77 @@ export default async function SignupPage({
   const defaultEmail = sanitizeEmailParam(rawEmail)
   const redirectTo = resolvedSearch?.redirect?.startsWith('/') ? resolvedSearch.redirect : undefined
 
+  const pageTitle = t("page.header.title");
+
   return (
-    <div className="self-stretch w-full">
-      <Container as="section" innerClassName="py-8 h-full flex flex-col" className="w-full self-stretch flex h-full grow">
-        <div className="grid grid-cols-1 md:grid-cols-[2fr_1fr] gap-8 lg:gap-12 xl:gap-16 items-stretch w-full flex-1">
+    <div className="w-full self-stretch">
+      <MotionScope>
+      <BlueprintFrame tag={`LANZATE — ${pageTitle.toUpperCase()}`} rev="REV. A">
+        <SectionShell id="signup" eyebrow={`01 / ${pageTitle}`} last>
+          <Reveal className="max-w-xl">
+            <h1 className="text-balance text-3xl font-semibold text-foreground md:text-4xl">
+              {t("panel.title")}
+            </h1>
+            <p className="mt-3 text-muted-foreground">{t("panel.subtitle")}</p>
+          </Reveal>
 
-          {/* Left Column — BaseSurface grainy panel (hidden on mobile) */}
-          <BaseSurface
-            grainy
-            className="hidden md:flex h-full min-h-130 p-12 bg-card/10 backdrop-blur-2xl relative w-full dark:shadow-2xl shadow-xl"
-          >
-            <div className="relative h-full w-full overflow-hidden flex flex-col justify-end">
-              {/* Illustration — absolute, bottom-right, gradient masked */}
-              <figure
-                aria-hidden="true"
-                className="absolute bottom-0 right-0 mask-intersect"
-              >
-                <Image
-                  src={signupImage}
-                  alt=""
-                  className="drop-shadow-md h-auto"
-                  priority
-                />
-              </figure>
+          <div className="mt-10 grid gap-10 md:grid-cols-[1.1fr_1fr] md:items-stretch">
+            {/* Left column — the figure, same row and height as the form (hidden on mobile) */}
+            <Reveal delay={0.1} className="hidden h-full md:block">
+              <Exhibit src={signupImage} alt={t("page.image.alt")} caption="Fig 03 — Sign up" className="h-full" imgClassName="max-h-full w-auto" />
+            </Reveal>
 
-              <GlowOrbs />
-
-              {/* Overlay text — bottom-left */}
-              <div className="absolute z-10 max-w-md flex flex-col items-start bottom-0 text-white">
-                <Title size="lg" className="border-none mb-0 pb-0 text-primary">
-                  {t("panel.title")}
-                </Title>
-                <Typography variant="large" className="opacity-50">
-                  {t("panel.subtitle")}
-                </Typography>
-              </div>
-            </div>
-          </BaseSurface>
-
-          {/* Right Column — Form */}
-          <div className="w-full mx-auto md:mx-0 md:justify-self-start flex items-center">
-            <AuthCard
-              heading={t("page.header.title")}
-              description={t("page.header.description")}
-              className="w-full"
-              footer={
-                <div className="w-full space-y-3">
-                  {/* Google OAuth Button */}
-                  <div className="relative">
-                    <div className="relative flex justify-center text-xs uppercase">
-                      <Typography variant="muted">
+            {/* Right column — the form itself */}
+            <Reveal delay={0.15} className="h-full">
+              <AuthCard
+                heading={pageTitle}
+                description={t("page.header.description")}
+                className="h-full rounded-none border border-border bg-card shadow-none"
+                footer={
+                  <div className="w-full space-y-4">
+                    <div className="flex items-center gap-3">
+                      <span aria-hidden="true" className="h-px flex-1 bg-border" />
+                      <span className="font-mono text-[11px] uppercase tracking-wide text-muted-foreground">
                         {t("social.label")}
-                      </Typography>
-                    </div>
-                  </div>
-                  <GoogleAuthButton locale={locale} redirectTo={redirectTo} />
-                  <FacebookAuthButton locale={locale} redirectTo={redirectTo} />
-
-                  {/* Links Section */}
-                  <div className="pt-4 space-y-2">
-                    <div className="flex gap-2 items-center justify-center">
-                      <Text size="xs" as="span">
-                        {t("page.links.hasAccount")}
-                      </Text>
-                      <Link
-                        href="/login"
-                        className="text-sm font-medium text-primary hover:underline"
-                      >
-                        {t("page.links.loginLink")}
-                      </Link>
-                    </div>
-                    <div className="flex gap-2 items-center justify-center">
-                      <Text size="xs" as="span">
-                        {t("page.links.needHelp")}
-                      </Text>
-                      <span
-                        className="text-sm font-medium text-muted-foreground/50 cursor-not-allowed"
-                        title={tNav("comingSoon")}
-                      >
-                        {t("page.links.helpLink")}
                       </span>
+                      <span aria-hidden="true" className="h-px flex-1 bg-border" />
+                    </div>
+                    <div className="space-y-3">
+                      <GoogleAuthButton locale={locale} redirectTo={redirectTo} className="rounded-sm" />
+                      <FacebookAuthButton locale={locale} redirectTo={redirectTo} className="rounded-sm" />
+                    </div>
+
+                    <div className="space-y-2 pt-2">
+                      <div className="flex items-center justify-center gap-2">
+                        <Text size="xs" as="span">
+                          {t("page.links.hasAccount")}
+                        </Text>
+                        <Link href="/login" className="text-sm font-medium text-primary hover:underline">
+                          {t("page.links.loginLink")}
+                        </Link>
+                      </div>
+                      <div className="flex items-center justify-center gap-2">
+                        <Text size="xs" as="span">
+                          {t("page.links.needHelp")}
+                        </Text>
+                        <span
+                          className="text-sm font-medium text-muted-foreground/50 cursor-not-allowed"
+                          title={tNav("comingSoon")}
+                        >
+                          {t("page.links.helpLink")}
+                        </span>
+                      </div>
                     </div>
                   </div>
-                </div>
-              }
-            >
-              <SignupForm defaultEmail={defaultEmail} redirectTo={redirectTo} />
-            </AuthCard>
+                }
+              >
+                <SignupForm defaultEmail={defaultEmail} redirectTo={redirectTo} submitButtonClassName="rounded-sm" />
+              </AuthCard>
+            </Reveal>
           </div>
-        </div>
-      </Container>
+        </SectionShell>
+      </BlueprintFrame>
+      </MotionScope>
     </div>
   );
 }

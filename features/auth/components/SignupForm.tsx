@@ -43,7 +43,7 @@ import { InputField } from "@/features/global/components/form";
  * }
  * ```
  */
-export function SignupForm({ defaultEmail, redirectTo }: SignupFormProps) {
+export function SignupForm({ defaultEmail, redirectTo, submitButtonClassName }: SignupFormProps) {
   const tForm = useTranslations("auth.signup.form");
 
   const signupSchema = createSignupSchema();
@@ -57,6 +57,7 @@ export function SignupForm({ defaultEmail, redirectTo }: SignupFormProps) {
       loadingMessage={tForm("messages.loading")}
       contentButton={tForm("actions.submit")}
       className="flex flex-col gap-4 w-full"
+      submitButtonClassName={submitButtonClassName}
       resetOnSuccess={false}
       defaultValues={{ email: defaultEmail ?? '' }}
     >
