@@ -8,10 +8,8 @@
 import { AccountType, type StoreInvitation } from '@prisma/client';
 import React from 'react';
 
-import {
-  EMPLOYEE_LIMIT_REACHED,
-  insertInvitationAtomicData,
-} from '@/features/employees/data/insert-store-invitation.data';
+import { EMPLOYEE_LIMIT_REACHED } from '@/features/employees/constants/employee-permissions.constants';
+import { insertInvitationAtomicData } from '@/features/employees/data/insert-store-invitation.data';
 import {
   cancelStoreInvitationData,
   resendStoreInvitationData,

@@ -9,7 +9,10 @@
  */
 
 import { prisma } from '@/features/core';
-import { INVITATION_EXPIRY_DAYS } from '@/features/employees/constants/employee-permissions.constants';
+import {
+  EMPLOYEE_LIMIT_REACHED,
+  INVITATION_EXPIRY_DAYS,
+} from '@/features/employees/constants/employee-permissions.constants';
 import { StoreInvitationStatus } from '@/features/employees/types';
 import type { InsertStoreInvitationPayload, StoreInvitation } from '@/features/employees/types';
 
