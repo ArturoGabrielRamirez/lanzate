@@ -6,10 +6,7 @@ export async function MpRecentPaymentsFetcher({ storeId }: MpRecentPaymentsFetch
   try {
     const result = await getMpAccountSummaryService(storeId);
     return <MpRecentPaymentsTable payments={result.payments} />;
-  } catch (error) {
-    if (error instanceof Error && error.message === 'NO_CONNECTION') {
-      return null;
-    }
-    throw error;
+  } catch {
+    return null;
   }
 }

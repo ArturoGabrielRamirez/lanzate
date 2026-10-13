@@ -1904,6 +1904,11 @@
           },
           "sellerIdLabel": "Connected account",
           "verificationLabel": "MercadoPago verification status",
+          "verificationStatus": {
+            "active": "Active",
+            "not_yet": "Pending verification",
+            "deactivated": "Deactivated"
+          },
           "connectedAtLabel": "Connected since",
           "connectButton": "Connect MercadoPago",
           "reconnectButton": "Reconnect",
