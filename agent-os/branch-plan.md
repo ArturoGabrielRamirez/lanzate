@@ -5,11 +5,14 @@ Actualizar al abrir/cerrar cada rama.
 
 ---
 
-## Estado actual — 2026-10-11
+## Estado actual — 2026-10-12
 
-### Versión activa: v0.84.0
+### Versión activa: v0.86.0
 
 Últimas ramas completadas:
+- `feature/mp-account-dashboard` → v0.86.0 — panel de cuenta MP (balance + últimos cobros), RSC fetchers, página owner-only CONNECTED
+- `fix/product-order-permission-props` + M1/M2 expiry → v0.85.0 — gates de UI por permiso: productos, order detail, expiry, employees
+- `audit/ui-permissions-global` → v0.85.0 — auditoría UI permisos: 4 hallazgos, todos resueltos
 - `feature/pos-payment-feedback` → v0.84.0 — QR polling + estados paid/expired + "Últimas ventas" drawer + shortcut L
 - `feature/notifications-ui` → v0.83.0 — campana de cuenta (header global) + campana de tienda mejorada, AccountNotification model, hooks en invitaciones y billing
 - `fix/employee-promotions-permission` → v0.77.3 — `can_manage_promotions` se ignoraba al aceptar invitación
@@ -196,10 +199,15 @@ Para productos con `tracksExpiry = true` y lotes near-expiry, badge discreto en 
 
 ## Prioridad de ramas acordada — flujo MP + auditoría
 
-1. `audit/ui-permissions-global` → fix branches por severidad
-2. Análisis OAuth scopes MP (investigación rápida, no rama) — verificar si el token actual permite `/v1/collections/search` o `/v1/account/movements`
-3. `feature/mp-account-dashboard` — si faltan scopes: `feature/mp-reauth-scopes` primero
-4. `feature/mp-chargeback-dispute` + `feature/mp-point` — al final (hardware + decisión de diseño)
+1. `audit/ui-permissions-global` → fix branches por severidad ✅ v0.85.0
+2. Análisis OAuth scopes MP ✅ — `/v1/collections/search` disponible con token actual
+3. `feature/mp-account-dashboard` ✅ v0.86.0
+4. `feature/mp-chargeback-dispute` + `feature/mp-point` — pendiente (hardware + decisión de diseño)
+
+### Próxima prioridad sugerida
+- `feature/barcode-cache` — Prisma tabla BarcodeCache + cache-first en lookup (~80 líneas + 1 migración)
+- `feature/mp-chargeback-dispute` — decidir si flujo in-app o botón → portal MP
+- `audit/employee-lifecycle` — ciclo completo de baja de empleado (ver skill args previos)
 
 ---
 
@@ -539,4 +547,4 @@ Mostrar "otros locales cobran entre $X y $Y" implica exponer datos financieros d
 ---
 
 ## Versión actual
-**v0.82.0** — mp-qr-dinamico: QR de cobro dinámico en POS
+**v0.86.0** — mp-account-dashboard: panel de cuenta MP (balance + últimos cobros)
