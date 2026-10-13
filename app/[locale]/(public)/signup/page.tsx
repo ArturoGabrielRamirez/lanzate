@@ -2,10 +2,11 @@ import { type Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
 import signupImage from "@/features/auth/assets/signup-pana.svg";
-import { AuthCard, FacebookAuthButton, GoogleAuthButton, MotionScope, SignupForm } from "@/features/auth/components";
+import { AuthCard, FacebookAuthButton, GoogleAuthButton, SignupForm } from "@/features/auth/components";
 import { Text } from "@/features/global/components/typography/text/text";
 import { BlueprintFrame } from "@/features/landing/components/industrial/blueprint-frame";
 import { Exhibit } from "@/features/landing/components/industrial/exhibit";
+import { MotionScope } from "@/features/landing/components/industrial/motion-scope";
 import { Reveal } from "@/features/landing/components/industrial/reveal";
 import { SectionShell } from "@/features/landing/components/industrial/section-shell";
 import { Link } from "@/i18n/navigation";

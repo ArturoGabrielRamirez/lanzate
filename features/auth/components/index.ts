@@ -23,6 +23,5 @@ export { EmailChangePendingStatus } from "@/features/auth/components/EmailChange
 export { EmailChangePageContent } from "@/features/auth/components/EmailChangePageContent";
 export { EmailConfirmedHandler } from "@/features/auth/components/EmailConfirmedHandler";
 export { LoginPageMessage } from "@/features/auth/components/LoginPageMessage";
-export { MotionScope } from "@/features/auth/components/MotionScope";
 export { ConnectedAccountsContent } from "@/features/auth/components/ConnectedAccountsContent";
 export { ConnectedAccountsView } from "@/features/auth/components/ConnectedAccountsView";
