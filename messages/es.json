@@ -793,7 +793,8 @@
       "storeRequired": "Es necesario seleccionar una tienda para continuar"
     },
     "order": {
-      "storeOwnerPendingDeletion": "Esta tienda no puede registrar ventas nuevas: hay un borrado de cuenta pendiente (tuyo o del dueño de la tienda). Las órdenes existentes se pueden seguir gestionando con normalidad."
+      "storeOwnerPendingDeletion": "Esta tienda no puede registrar ventas nuevas: hay un borrado de cuenta pendiente (tuyo o del dueño de la tienda). Las órdenes existentes se pueden seguir gestionando con normalidad.",
+      "paymentMethodInvalid": "Medio de pago no válido"
     },
     "guestOrder": {
       "failed": "No se pudo crear el pedido. Por favor intentá nuevamente.",
@@ -2259,6 +2260,7 @@
           "confirmCharge": "Confirmar cobro",
           "confirmSave": "Guardar orden",
           "confirm": "Confirmar venta",
+          "waitingMpQr": "Esperando confirmación del pago por QR",
           "addPayment": "Agregar pago",
           "paymentAmount": "Monto",
           "paymentSectionTitle": "Medio de pago",

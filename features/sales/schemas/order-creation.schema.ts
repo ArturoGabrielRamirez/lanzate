@@ -12,7 +12,7 @@ import type { PosCheckoutMode, PosFulfillmentType } from '@/features/sales/types
 
 const CHECKOUT_MODES: PosCheckoutMode[] = ['PAID', 'UNPAID', 'RESERVED', 'PREORDER', 'QUOTE']
 const FULFILLMENT_TYPES: PosFulfillmentType[] = ['PICKUP', 'DELIVERY']
-const PAYMENT_METHODS = ['CASH', 'CARD', 'TRANSFER', 'OTHER', 'ACCOUNT'] as const
+const PAYMENT_METHODS = ['CASH', 'CARD', 'TRANSFER', 'OTHER', 'ACCOUNT', 'MERCADOPAGO'] as const
 
 export const posOrderItemSchema = yup.object({
   variantId: yup

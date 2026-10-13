@@ -789,7 +789,8 @@
       "storeRequired": "A store is required to continue"
     },
     "order": {
-      "storeOwnerPendingDeletion": "This store can't record new sales: there's a pending account deletion (yours or the store owner's). Existing orders can still be managed as usual."
+      "storeOwnerPendingDeletion": "This store can't record new sales: there's a pending account deletion (yours or the store owner's). Existing orders can still be managed as usual.",
+      "paymentMethodInvalid": "Invalid payment method"
     },
     "guestOrder": {
       "failed": "Couldn't create the order. Please try again.",
@@ -2250,6 +2251,7 @@
           "confirmCharge": "Confirm charge",
           "confirmSave": "Save order",
           "confirm": "Confirm sale",
+          "waitingMpQr": "Waiting for QR payment confirmation",
           "addPayment": "Add payment",
           "paymentAmount": "Amount",
           "paymentSectionTitle": "Payment method",

@@ -65,6 +65,13 @@ export function PosCheckoutFormContent({
   const [branchPaymentMethods, setBranchPaymentMethods] = useState<BranchPaymentMethodRow[] | null>(null)
   const [checkoutSettings, setCheckoutSettings] = useState<CheckoutSettingsRow | null>(null)
   const [showConfirm, setShowConfirm] = useState(false)
+  const [isMpQrPaid, setIsMpQrPaid] = useState(false)
+
+  // Reset QR paid flag when no MERCADOPAGO row is present (method switched away or row removed)
+  useEffect(() => {
+    const hasMp = values.payments.some((r) => r.method === 'MERCADOPAGO')
+    if (!hasMp) setIsMpQrPaid(false)
+  }, [values.payments])
   const fulfillmentOptions = resolveBranchFulfillmentOptions(
     selectedBranch,
     selectedStore?.defaultFulfillmentType,
@@ -179,6 +186,7 @@ export function PosCheckoutFormContent({
   const isNotesFilled = values.notes.trim().length > 0
   const isCustomerRequired = selectedStore?.customerRequirement === 'REQUIRED'
   const hasCustomerData = !!(values.customerName || values.customerPhone || values.customerEmail)
+  const hasMercadoPago = modeRequiresPayment && values.payments.some((r) => r.method === 'MERCADOPAGO')
   const canSubmit = isPaymentValid && isDeliveryValid && !isSubmitting
     && !(modeRequiresPayment && hasNoPaymentMethods)
     && !stockBlocksSubmit
@@ -186,6 +194,7 @@ export function PosCheckoutFormContent({
     && !belowMinimum
     && (!isNotesRequired || isNotesFilled)
     && (!isCustomerRequired || hasCustomerData)
+    && (!hasMercadoPago || isMpQrPaid)
 
   const handleComplete = useCallback(async () => {
     if (!isDeliveryValid) {
@@ -373,6 +382,7 @@ export function PosCheckoutFormContent({
             checkoutSettings={checkoutSettings}
             selectedStore={selectedStore ?? undefined}
             onClearCart={onClearCart}
+            onMpQrPaid={() => setIsMpQrPaid(true)}
           />
 
           {/* Footer */}
@@ -410,6 +420,7 @@ export function PosCheckoutFormContent({
                 disabled={!canSubmit}
                 startIcon={<CheckCircle2 />}
                 className="justify-between"
+                title={hasMercadoPago && !isMpQrPaid ? t('store.sales.pos.checkout.waitingMpQr') : undefined}
               >
                 {t('store.sales.pos.checkout.confirm')}
                 <InlineShortcut keys={['↵']} />

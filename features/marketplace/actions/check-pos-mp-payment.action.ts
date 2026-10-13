@@ -34,7 +34,9 @@ export async function checkPosMpPaymentAction(
 
     const elements = response.elements ?? []
     const paidOrder = elements.find(
-      (o) => o.paid_amount != null && o.total_amount != null && o.paid_amount >= o.total_amount,
+      (o) =>
+        o.order_status === 'paid' ||
+        (o.paid_amount != null && o.total_amount != null && o.paid_amount >= o.total_amount),
     )
 
     if (paidOrder) {
