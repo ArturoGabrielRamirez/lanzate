@@ -98,7 +98,7 @@ export default async function StoreSubdomainLayout({
 
         <StoreTopNav subdomain={subdomain} notificationsData={filteredNotifications} accessContext={sidebarAccessContext} />
       </div>
-      <Container as="section" innerClassName="min-h-0 grid grid-cols-1 lg:grid-cols-[3fr_8fr] xl:grid-cols-[2fr_8fr] 2xl:grid-cols-[250px_1fr] grow" className='grow flex'>
+      <Container as="section" innerClassName="min-h-0 grid grid-cols-1 lg:grid-cols-[3fr_8fr] xl:grid-cols-[2fr_8fr] 2xl:grid-cols-[250px_1fr] grow" className='grow flex px-0'>
         {/* <StoreAdminSidebar subdomain={subdomain} storeId={storeId} accessContext={sidebarAccessContext} expiryAlertCount={expiryAlertCount} /> */}
         <StoreSideNav subdomain={subdomain} accessContext={sidebarAccessContext} />
         <StorePageBlueprintFrame subdomain={subdomain}>

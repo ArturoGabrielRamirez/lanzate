@@ -27,7 +27,7 @@ export function StorePageBlueprintFrame({ subdomain, children }: StorePageBluepr
         fixedPadding
         fillHeight
       >
-        <div className="min-w-0 flex flex-1 flex-col px-4 py-1.5 pb-4">
+        <div className="min-w-0 flex flex-1 flex-col px-4  pb-4">
           {/* Title/breadcrumbs now live in the BlueprintFrame tag/rev above —
               kept here (disabled) rather than deleted. */}
           {false && <StorePageHeader subdomain={subdomain} />}
