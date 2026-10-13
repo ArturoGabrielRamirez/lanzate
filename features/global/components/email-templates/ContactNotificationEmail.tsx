@@ -14,6 +14,7 @@ import {
 } from '@react-email/components';
 import * as React from 'react';
 
+import { EmailHeader } from '@/features/global/components/email-templates/EmailHeader';
 import { APP_URL, BRAND_COLOR, BG_DARK, BORDER_DARK, LANZATE_URL } from '@/features/global/components/email-templates/constants';
 import { CATEGORY_LABELS, CATEGORY_COLORS } from '@/features/global/constants/contact-categories';
 import type { ContactNotificationEmailProps } from '@/features/global/types/email.types';
@@ -42,14 +43,7 @@ export function ContactNotificationEmail({ name, email, category, message }: Con
         <Body className="bg-black text-gray-100 font-sans p-4">
           <Container className={`bg-[${BG_DARK}] p-8 rounded-xl max-w-lg border border-[${BORDER_DARK}]`}>
             {/* Header */}
-            <Section className="text-center mb-8">
-              <Heading className="text-[28px] font-bold mb-2" style={{ color: BRAND_COLOR }}>
-                  Lanzate
-                </Heading>
-              <Text className="text-gray-400 text-sm m-0">
-                Nuevo mensaje de soporte
-              </Text>
-            </Section>
+            <EmailHeader subtitle="Nuevo mensaje de soporte" />
 
             {/* Category Badge */}
             <Section className="mb-6">

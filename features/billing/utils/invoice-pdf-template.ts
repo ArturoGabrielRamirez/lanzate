@@ -12,7 +12,22 @@
  * - Footer: AFIP CAE placeholder
  */
 
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+
 import { formatCurrency } from '@/features/global/utils';
+
+let logoBuffer: Buffer | null | undefined;
+
+function getLogoBuffer(): Buffer | null {
+  if (logoBuffer !== undefined) return logoBuffer;
+  try {
+    logoBuffer = readFileSync(path.join(process.cwd(), 'public', 'logo.png'));
+  } catch {
+    logoBuffer = null;
+  }
+  return logoBuffer;
+}
 
 /**
  * Company information for invoice header
@@ -95,16 +110,25 @@ export function getInvoiceFilename(invoiceNumber: string): string {
 export function drawHeader(doc: PDFKit.PDFDocument, invoice: { invoiceNumber: string; issuedAt: Date }) {
   const { colors, fonts, margins } = PDF_STYLES;
 
-  // Company name and logo placeholder
+  // Company logo + name
+  const logo = getLogoBuffer();
+  const logoSize = 36;
+  const logoX = margins.page;
+  const textX = logo ? margins.page + logoSize + 10 : margins.page;
+
+  if (logo) {
+    doc.image(logo, logoX, margins.page, { width: logoSize, height: logoSize });
+  }
+
   doc
     .fontSize(fonts.title)
     .fillColor(colors.primary)
-    .text(COMPANY_INFO.name, margins.page, margins.page);
+    .text(COMPANY_INFO.name, textX, margins.page);
 
   doc
     .fontSize(fonts.small)
     .fillColor(colors.secondary)
-    .text(COMPANY_INFO.tagline, margins.page, margins.page + 30);
+    .text(COMPANY_INFO.tagline, textX, margins.page + 30);
 
   // Invoice details (right aligned)
   const rightX = doc.page.width - margins.page - 150;
