@@ -57,7 +57,7 @@ export function EmailConfirmedHandler() {
   if (state === "error") {
     return (
       <Item
-        className="flex flex-col gap-2 py-6"
+        className="flex flex-col gap-2 rounded-none py-6 shadow-none"
         variant="destructive"
         layout="vertical"
         size="lg"
@@ -84,7 +84,7 @@ export function EmailConfirmedHandler() {
   if (state === "first") {
     return (
       <Item
-        className="flex flex-col gap-2 py-6"
+        className="flex flex-col gap-2 rounded-none py-6 shadow-none"
         variant="default"
         layout="vertical"
         size="lg"
@@ -106,7 +106,7 @@ export function EmailConfirmedHandler() {
   return (
     <div className="flex flex-col items-center gap-4">
       <Item
-        className="flex flex-col gap-2 py-6"
+        className="flex flex-col gap-2 rounded-none py-6 shadow-none"
         variant="default"
         layout="vertical"
         size="lg"

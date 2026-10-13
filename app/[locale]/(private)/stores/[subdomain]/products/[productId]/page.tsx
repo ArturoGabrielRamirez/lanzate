@@ -1,12 +1,14 @@
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
+import { requireAuth } from "@/features/auth/utils";
 import { ContainerInner } from "@/features/global/components/container";
 import { getProductAdminInfoAction } from "@/features/products/actions/get-product-admin-info.action";
 import { ProductAdminDetailPageFetcher } from "@/features/products/components/admin-detail/product-admin-detail-page-fetcher";
 import { PRODUCT_METADATA_MESSAGES } from "@/features/products/constants";
 import type { ProductAdminDetailPageProps } from "@/features/products/types/components";
 import { Skeleton } from "@/features/shadcn/components/ui/skeleton";
+import { getStoreAccessContextData } from "@/features/stores/data/get-store-access-context.data";
 
 import type { Metadata } from "next";
 
@@ -29,6 +31,12 @@ export default async function ProductAdminDetailPage({
 }: ProductAdminDetailPageProps) {
   const { subdomain, productId, locale } = await params;
 
+  const { dbUser } = await requireAuth();
+  const accessContext = await getStoreAccessContextData(subdomain, dbUser.id);
+  const isOwnerOrAdmin = accessContext
+    ? accessContext.isOwner || accessContext.permissions.can_approve_batch_adjustments
+    : false;
+
   return (
     <ContainerInner className="grow">
       <Suspense fallback={<Skeleton className="h-10 w-64 rounded-xl" />}>
@@ -36,6 +44,7 @@ export default async function ProductAdminDetailPage({
           productId={productId}
           subdomain={subdomain}
           locale={locale}
+          isOwnerOrAdmin={isOwnerOrAdmin}
         />
       </Suspense>
     </ContainerInner>

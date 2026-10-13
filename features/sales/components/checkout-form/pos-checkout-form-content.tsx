@@ -287,7 +287,8 @@ export function PosCheckoutFormContent({
 
   // Enter — open confirm view, but not when an interactive element or dropdown has focus.
   // Block if any dropdown (DropDrawer or Radix Select) is open or focused.
-  const CHECKOUT_MODES_ORDER = ['PAID', 'UNPAID', 'RESERVED', 'PREORDER', 'QUOTE'] as const
+  // PREORDER deliberately excluded — see ALL_CHECKOUT_MODES in constants/checkout-form.ts
+  const CHECKOUT_MODES_ORDER = ['PAID', 'UNPAID', 'RESERVED', 'QUOTE'] as const
   const isAnyDropdownOpen = () =>
     !!document.querySelector('[data-slot="drop-drawer-content"], [data-slot="select-content"], [data-slot="popover-content"]')
   useHotkeys(
@@ -310,12 +311,11 @@ export function PosCheckoutFormContent({
 
   const payLaterEnabled = checkoutSettings?.payLaterEnabled !== false
 
-  // 1-5 — switch checkout mode. 2 (UNPAID) is blocked when payLaterEnabled is false.
+  // 1-4 — switch checkout mode. 2 (UNPAID) is blocked when payLaterEnabled is false.
   useHotkeys('1', (e) => { e.preventDefault(); if (!showConfirm) setValues({ checkoutMode: CHECKOUT_MODES_ORDER[0] }) }, { enableOnFormTags: false }, [showConfirm])
   useHotkeys('2', (e) => { e.preventDefault(); if (!showConfirm && payLaterEnabled) setValues({ checkoutMode: CHECKOUT_MODES_ORDER[1] }) }, { enableOnFormTags: false }, [showConfirm, payLaterEnabled])
   useHotkeys('3', (e) => { e.preventDefault(); if (!showConfirm) setValues({ checkoutMode: CHECKOUT_MODES_ORDER[2] }) }, { enableOnFormTags: false }, [showConfirm])
   useHotkeys('4', (e) => { e.preventDefault(); if (!showConfirm) setValues({ checkoutMode: CHECKOUT_MODES_ORDER[3] }) }, { enableOnFormTags: false }, [showConfirm])
-  useHotkeys('5', (e) => { e.preventDefault(); if (!showConfirm) setValues({ checkoutMode: CHECKOUT_MODES_ORDER[4] }) }, { enableOnFormTags: false }, [showConfirm])
 
   return (
     <DialogContent

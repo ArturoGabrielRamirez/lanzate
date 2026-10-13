@@ -33,6 +33,8 @@ export interface EntityBannerProps extends React.HTMLAttributes<HTMLDivElement> 
     actionsClassName?: string
     bannerClassName?: string
     innerClassName?: string
+    /** Renders the film-grain noise overlay on the banner shell. Defaults to true. */
+    grainy?: boolean
     coverSrc?: string
     coverAlt?: string
     onEditAvatar?: () => void

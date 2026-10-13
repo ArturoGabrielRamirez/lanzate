@@ -1,16 +1,15 @@
 import { ArrowRight } from "lucide-react";
 import { type Metadata } from "next";
-import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 
 import { AUTH_DASHBOARD_ROUTE } from "@/features/auth/constants";
-import { BaseSurface } from "@/features/global/components/base-surface/base-surface";
 import { Button } from "@/features/global/components/button/button";
-import { Container } from "@/features/global/components/container";
-import { Title } from "@/features/global/components/typography/title/title";
-import { Typography } from "@/features/global/components/typography/typography/typography";
 import goodTeamImage from "@/features/landing/assets/good-team.svg";
-import { GlowOrbs } from "@/features/landing/components/glow-orbs";
+import { BlueprintFrame } from "@/features/landing/components/industrial/blueprint-frame";
+import { Exhibit } from "@/features/landing/components/industrial/exhibit";
+import { MotionScope } from "@/features/landing/components/industrial/motion-scope";
+import { Reveal } from "@/features/landing/components/industrial/reveal";
+import { SectionShell } from "@/features/landing/components/industrial/section-shell";
 import { Link } from "@/i18n/navigation";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -23,68 +22,40 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function AboutPage() {
   const t = await getTranslations("about");
+  const tNav = await getTranslations("nav");
 
   return (
-    <div className="self-stretch w-full">
-      <Container as="section" innerClassName="py-8 h-full flex flex-col" className="w-full self-stretch flex h-full grow">
-        <div className="grid grid-cols-1 md:grid-cols-[2fr_1fr] gap-8 lg:gap-12 xl:gap-16 items-stretch w-full flex-1">
+    <div className="w-full self-stretch">
+      <MotionScope>
+      <BlueprintFrame tag={`LANZATE — ${tNav("moreInfo").toUpperCase()}`} rev="REV. A">
+        <SectionShell id="about" eyebrow={`01 / ${tNav("moreInfo")}`} last>
+          <Reveal className="max-w-xl">
+            <h1 className="text-balance text-3xl font-semibold text-foreground md:text-4xl">
+              {t("panel.title")}
+            </h1>
+            <p className="mt-3 text-muted-foreground">{t("panel.subtitle")}</p>
+          </Reveal>
 
-          {/* Left Column — BaseSurface grainy panel (hidden on mobile) */}
-          <BaseSurface
-            grainy
-            className="hidden md:flex h-full min-h-130 p-12 bg-card/10 backdrop-blur-2xl relative w-full dark:shadow-2xl shadow-xl"
-          >
-            <div className="relative h-full w-full overflow-hidden flex flex-col justify-end">
-              {/* Illustration — centered and large */}
-              <figure
-                aria-hidden="true"
-                className="absolute inset-0 flex items-end justify-end"
-              >
-                <Image
-                  src={goodTeamImage}
-                  alt=""
-                  className="drop-shadow-xl h-4/5 w-auto object-contain"
-                  priority
-                />
-              </figure>
+          <div className="mt-10 grid gap-10 md:grid-cols-[1fr_1.1fr] md:items-stretch">
+            {/* Left column — the figure, same row and height as the text (hidden on mobile) */}
+            <Reveal delay={0.1} className="hidden h-full md:block">
+              <Exhibit src={goodTeamImage} alt="" caption="Fig 01 — Team" className="h-full" imgClassName="max-h-full w-auto" />
+            </Reveal>
 
-              <GlowOrbs />
-
-              {/* Overlay text — bottom-left */}
-              <div className="absolute z-10 max-w-md flex flex-col items-start bottom-0 text-white">
-                <Title size="lg" className="border-none mb-0 pb-0 text-primary">
-                  {t("panel.title")}
-                </Title>
-                <Typography variant="large" className="opacity-50">
-                  {t("panel.subtitle")}
-                </Typography>
-              </div>
-            </div>
-          </BaseSurface>
-
-          {/* Right Column — Content */}
-          <div className="w-full mx-auto md:mx-0 md:justify-self-start flex items-center">
-            <div className="w-full space-y-6">
-              <Title size="lg" className="border-none mb-2 pb-0">
-                {t("content.heading")}
-              </Title>
-              <Typography variant="p" className="text-muted-foreground">
-                {t("content.paragraph1")}
-              </Typography>
-              <Typography variant="p" className="text-muted-foreground">
-                {t("content.paragraph2")}
-              </Typography>
-              <Typography variant="p" className="text-muted-foreground">
-                {t("content.paragraph3")}
-              </Typography>
-              <Button size="lg" variant="default" canGlow endIcon={<ArrowRight />} asChild>
+            {/* Right column — the mission statement */}
+            <Reveal delay={0.15} className="flex h-full flex-col justify-center gap-5 border border-border bg-card p-6 md:p-10">
+              <h2 className="text-xl font-semibold text-foreground md:text-2xl">{t("content.heading")}</h2>
+              <p className="text-sm leading-relaxed text-muted-foreground">{t("content.paragraph1")}</p>
+              <p className="text-sm leading-relaxed text-muted-foreground">{t("content.paragraph2")}</p>
+              <p className="text-sm leading-relaxed text-muted-foreground">{t("content.paragraph3")}</p>
+              <Button size="lg" variant="default" className="w-fit rounded-sm" endIcon={<ArrowRight />} asChild>
                 <Link href={AUTH_DASHBOARD_ROUTE}>{t("content.cta")}</Link>
               </Button>
-            </div>
+            </Reveal>
           </div>
-
-        </div>
-      </Container>
+        </SectionShell>
+      </BlueprintFrame>
+      </MotionScope>
     </div>
   );
 }

@@ -7,14 +7,56 @@ import { prisma } from '@/lib/prisma'
 type TxOrClient = PrismaTransactionClient | PrismaClient
 
 /**
+ * Is Variant Inventory Tracked
+ *
+ * Single shared "does trackInventory=false mean unlimited stock for this
+ * variant?" check. Before this helper, the same `product.trackInventory`
+ * lookup existed independently in three places with three different ways
+ * of expressing "unlimited" (POS paid: `continue` skipping the deduction
+ * block entirely; POS seña: early `return` before reading inventory;
+ * storefront: the literal `9999` inside `computeAvailableQuantity` below) —
+ * same rule, three implementations (docs/inventory-availability.md hallazgo 5).
+ *
+ * `computeAvailableQuantity` does NOT use this helper — it already fetches
+ * the full variant (to also detect "variant not found") in one query, so
+ * routing through this helper there would add a second round-trip to the
+ * highest-traffic read path (storefront availability checks). Only callers
+ * that don't already need the full variant row should use this.
+ *
+ * @returns true if the variant's product tracks inventory (stock has a
+ * ceiling); false if tracking is off (unlimited) or the variant doesn't exist.
+ */
+export async function isVariantInventoryTracked(
+  variantId: string,
+  tx: TxOrClient
+): Promise<boolean> {
+  const variant = await tx.productVariant.findUnique({
+    where: { id: variantId },
+    select: { product: { select: { trackInventory: true } } },
+  })
+
+  return variant?.product.trackInventory ?? false
+}
+
+/**
  * Computes available quantity for a variant at a branch using the given
  * Prisma client (or transaction client). Called internally by both the
  * standalone helper and the order-creation transaction (after locking).
+ *
+ * `options.lock` (default `true`) controls whether the `FOR UPDATE` row-lock
+ * below is taken. Read-only UI paths (product detail, checkout branch
+ * selector) call this via `getAvailableQuantityData` just to display a
+ * number — no write follows, so locking only adds contention under load for
+ * no consistency benefit. Pass `{ lock: false }` there. Paths that go on to
+ * write an `InventoryReservation` in the same transaction (POS seña,
+ * storefront order creation, via `validateAvailableStockData`) keep the lock
+ * (docs/inventory-availability.md hallazgo 6).
  */
 export async function computeAvailableQuantity(
   variantId: string,
   branchId: string,
-  tx: TxOrClient
+  tx: TxOrClient,
+  options: { lock?: boolean } = { lock: true }
 ): Promise<number> {
   const variant = await tx.productVariant.findUnique({
     where: { id: variantId },
@@ -26,11 +68,13 @@ export async function computeAvailableQuantity(
   // When inventory is not tracked the product is always available.
   if (!variant.product.trackInventory) return 9999
 
-  // Acquire a row-lock so concurrent reads within the same transaction see
-  // a consistent view of stock before any write occurs.
-  await tx.$executeRaw(
-    Prisma.sql`SELECT 1 FROM variant_inventory WHERE variant_id = ${variantId} AND branch_id = ${branchId} FOR UPDATE`
-  )
+  if (options.lock ?? true) {
+    // Acquire a row-lock so concurrent reads within the same transaction see
+    // a consistent view of stock before any write occurs.
+    await tx.$executeRaw(
+      Prisma.sql`SELECT 1 FROM variant_inventory WHERE variant_id = ${variantId} AND branch_id = ${branchId} FOR UPDATE`
+    )
+  }
 
   const inventory = await tx.variantInventory.findUnique({
     where: { variantId_branchId: { variantId, branchId } },
@@ -48,6 +92,11 @@ export async function computeAvailableQuantity(
  * Returns the number of units currently available for reservation at a given
  * branch. Runs inside its own read transaction.
  *
+ * Skips the `FOR UPDATE` row-lock (`{ lock: false }`) — this is a read-only
+ * path for UI display (product detail, checkout branch selector), and the
+ * transaction does nothing besides this one read, so there's nothing for the
+ * lock to protect (docs/inventory-availability.md hallazgo 6).
+ *
  * Returns 0    — variant not found or all stock reserved.
  * Returns 9999 — product does not track inventory (unlimited).
  */
@@ -56,6 +105,55 @@ export async function getAvailableQuantityData(
   branchId: string
 ): Promise<number> {
   return prisma.$transaction(async (tx) =>
-    computeAvailableQuantity(variantId, branchId, tx)
+    computeAvailableQuantity(variantId, branchId, tx, { lock: false })
   )
+}
+
+/**
+ * Validate Available Stock Data
+ *
+ * Single shared "is there enough stock to reserve this?" check, used by every
+ * channel that holds stock via an InventoryReservation (storefront order
+ * creation, POS seña). Built directly on `computeAvailableQuantity`, so the
+ * lock (`FOR UPDATE` on variant_inventory, taken inside that function) and the
+ * availability math (`quantity - sum(active reservations)`) only exist in one
+ * place — previously the POS path (`validateVariantAvailabilityData`) compared
+ * against raw `quantity` without subtracting active reservations, while the
+ * storefront path (`validateReservableStock`) took its own redundant explicit
+ * lock on top of `computeAvailableQuantity`'s internal one
+ * (docs/inventory-sale-deduction.md hallazgos 2, 5, 6).
+ *
+ * Caller must run this inside the transaction that will go on to write the
+ * InventoryReservation — the lock only protects concurrent readers/writers
+ * for the lifetime of that transaction.
+ *
+ * @throws Error - "Variant not found" if the variant doesn't exist
+ * @throws Error - "Insufficient stock" if available < requestedQuantity
+ */
+export async function validateAvailableStockData(
+  variantId: string,
+  branchId: string,
+  requestedQuantity: number,
+  tx: TxOrClient
+): Promise<void> {
+  const available = await computeAvailableQuantity(variantId, branchId, tx)
+
+  // computeAvailableQuantity returns 0 both when the variant doesn't exist
+  // and when it exists but has no stock left — disambiguate only in the
+  // case that matters (a non-zero request against zero availability).
+  if (available === 0 && requestedQuantity > 0) {
+    const variantCheck = await tx.productVariant.findUnique({
+      where: { id: variantId },
+      select: { id: true },
+    })
+    if (!variantCheck) {
+      throw new Error(`Variant not found: ${variantId}`)
+    }
+  }
+
+  if (available < requestedQuantity) {
+    throw new Error(
+      `Insufficient stock for variant ${variantId} at branch ${branchId}. Available: ${available}, Requested: ${requestedQuantity}`
+    )
+  }
 }

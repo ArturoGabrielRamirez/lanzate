@@ -15,9 +15,8 @@
 import { CheckCircle2, Clock, HelpCircle } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 
-import { AuthCard } from '@/features/auth/components';
-import { Container } from '@/features/global/components/container';
 import { Item } from '@/features/global/components/item/item';
+import { StatusPageShell } from '@/features/landing/components/industrial/status-page-shell';
 import { getDeletionStateByCodeData } from '@/features/profile/data/get-deletion-state-by-code.data';
 import type { DeletionStatusPageProps } from '@/features/profile/types/deletion.types';
 
@@ -66,10 +65,12 @@ export default async function DeletionStatusPage({ searchParams }: DeletionStatu
     },
   }[state];
 
+  const pageTitle = t('meta.title');
+
   return (
-    <Container innerClassName="py-8 md:py-12">
+    <StatusPageShell tag={`LANZATE — ${pageTitle.toUpperCase()}`} eyebrow={`01 / ${pageTitle}`} className="max-w-xl">
       <Item
-        className="flex flex-col gap-2 py-6"
+        className="flex w-full flex-col gap-2 rounded-none py-6 shadow-none"
         variant="default"
         layout="vertical"
         size="lg"
@@ -84,6 +85,6 @@ export default async function DeletionStatusPage({ searchParams }: DeletionStatu
           </>
         }
       />
-    </Container>
+    </StatusPageShell>
   );
 }

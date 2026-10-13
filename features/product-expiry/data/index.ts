@@ -11,3 +11,5 @@ export { getExpiryAlertCountData } from '@/features/product-expiry/data/get-expi
 export { getProductsWithExpiryTrackingData } from '@/features/product-expiry/data/get-products-with-expiry-tracking.data';
 export { getProductsWithoutExpiryTrackingData } from '@/features/product-expiry/data/get-products-without-expiry-tracking.data';
 export { countProductsWithoutExpiryTrackingData } from '@/features/product-expiry/data/count-products-without-expiry-tracking.data';
+export { getUnresolvedBatchItemsByStoreData } from '@/features/product-expiry/data/get-unresolved-batch-items-by-store.data';
+export type { UnresolvedBatchItems } from '@/features/product-expiry/data/get-unresolved-batch-items-by-store.data';

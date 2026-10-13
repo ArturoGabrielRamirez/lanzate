@@ -31,6 +31,7 @@ export type StoreEmployeePermissions = Pick<
   | 'can_create_products'
   | 'can_update_products'
   | 'can_manage_stock'
+  | 'can_approve_batch_adjustments'
   | 'can_process_refunds'
   | 'can_view_reports'
   | 'can_manage_employees'
@@ -74,6 +75,7 @@ export interface InviteEmployeePayload {
   can_create_products: boolean;
   can_update_products: boolean;
   can_manage_stock: boolean;
+  can_approve_batch_adjustments: boolean;
   can_process_refunds: boolean;
   can_view_reports: boolean;
   can_manage_employees: boolean;
@@ -89,6 +91,7 @@ export interface EditEmployeePayload {
   can_create_products: boolean;
   can_update_products: boolean;
   can_manage_stock: boolean;
+  can_approve_batch_adjustments: boolean;
   can_process_refunds: boolean;
   can_view_reports: boolean;
   can_manage_employees: boolean;

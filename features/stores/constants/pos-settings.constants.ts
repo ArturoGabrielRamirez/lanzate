@@ -1,4 +1,6 @@
-export const POS_CHECKOUT_MODES = ['PAID', 'UNPAID', 'RESERVED', 'PREORDER', 'QUOTE'] as const;
+// PREORDER excluido — ver docs/inventory-sale-deduction.md hallazgo 3. No tiene sentido ofrecerlo
+// como modo por defecto si no puede elegirse en el checkout (features/sales/constants/checkout-form.ts).
+export const POS_CHECKOUT_MODES = ['PAID', 'UNPAID', 'RESERVED', 'QUOTE'] as const;
 export const POS_FULFILLMENT_TYPES = ['PICKUP', 'DELIVERY'] as const;
 export const POS_CUSTOMER_REQUIREMENTS = ['NONE', 'OPTIONAL', 'REQUIRED'] as const;
 export const POS_NOTES_REQUIREMENTS = ['NONE', 'OPTIONAL', 'REQUIRED'] as const;

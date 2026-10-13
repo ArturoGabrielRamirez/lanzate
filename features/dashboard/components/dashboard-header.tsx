@@ -41,7 +41,7 @@ export function DashboardHeader({ userName, userEmail, isNewUser }: DashboardHea
           <Title size="lg" className='grow truncate border-none'>
             {t('greeting', { name: displayName })}
           </Title>
-          <DashboardModeToggle />
+          <DashboardModeToggle className="relative right-0 -top-1 ml-10" />
           <div className='h-1'></div>
         </motion.div>
         <motion.div

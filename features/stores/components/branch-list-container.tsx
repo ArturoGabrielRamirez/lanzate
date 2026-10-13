@@ -45,6 +45,7 @@ export function BranchListContainer({
     total,
     storeId,
     subdomain,
+    canManageStock = true,
 }: BranchListContainerProps) {
     const [isPending, startTransition] = useTransition();
     const t = useTranslations("store.branches");
@@ -154,9 +155,9 @@ export function BranchListContainer({
                                         className={cn(selectedIndex === index ? 'ring-2 ring-primary rounded-lg' : undefined)}
                                     >
                                         {effectiveLayout === "row" ? (
-                                            <BranchCardRow branch={branch} storeId={storeId} subdomain={subdomain} />
+                                            <BranchCardRow branch={branch} storeId={storeId} subdomain={subdomain} canManageStock={canManageStock} />
                                         ) : (
-                                            <BranchCardDefault branch={branch} storeId={storeId} subdomain={subdomain} />
+                                            <BranchCardDefault branch={branch} storeId={storeId} subdomain={subdomain} canManageStock={canManageStock} />
                                         )}
                                     </motion.div>
                                 ))}

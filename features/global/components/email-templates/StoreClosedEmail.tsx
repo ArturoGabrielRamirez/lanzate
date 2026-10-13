@@ -62,9 +62,14 @@ export function StoreClosedEmail({ email, storeName }: StoreClosedEmailProps) {
                 pendientes. Es una acción permanente — no existe una forma de reabrir la
                 tienda después.
               </Text>
-              <Text className="text-gray-300 leading-relaxed">
+              <Text className="text-gray-300 leading-relaxed mb-4">
                 Tus productos, pedidos, pagos e inventario se conservan por motivos legales y
                 de facturación — no se eliminan.
+              </Text>
+              <Text className="text-gray-300 leading-relaxed">
+                Si tenías reclamos a proveedores o ajustes de stock pendientes de aprobar, ya
+                no vas a poder resolverlos — la tienda cerrada deja de ser accesible para
+                cualquier gestión, incluida esa.
               </Text>
             </Section>
 

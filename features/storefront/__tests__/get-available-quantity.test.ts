@@ -23,7 +23,10 @@ vi.mock('@/features/sales/data/sum-active-reserved-quantity.data', () => ({
 }))
 
 import { sumActiveReservedQuantity } from '@/features/sales/data/sum-active-reserved-quantity.data'
-import { getAvailableQuantityData } from '@/features/storefront/orders/data/get-available-quantity.data'
+import {
+  computeAvailableQuantity,
+  getAvailableQuantityData,
+} from '@/features/storefront/orders/data/get-available-quantity.data'
 import { prisma } from '@/lib/prisma'
 
 const mockPrisma = prisma as unknown as {
@@ -99,5 +102,54 @@ describe('getAvailableQuantityData', () => {
 
     // 9999 signals "unlimited" — no inventory ceiling applies
     expect(available).toBe(9999)
+  })
+
+  // Hallazgo 6 (docs/inventory-availability.md): the read-only UI path must
+  // not take the FOR UPDATE row-lock — only the write path that goes on to
+  // create an InventoryReservation needs it.
+  it('does not take the FOR UPDATE row-lock on the read-only path', async () => {
+    mockPrisma.productVariant.findUnique.mockResolvedValue({
+      id: 'v1',
+      product: { trackInventory: true },
+    })
+    mockPrisma.variantInventory.findUnique.mockResolvedValue({ quantity: 10 })
+    mockSumActiveReservedQuantity.mockResolvedValue(0)
+
+    await getAvailableQuantityData('v1', 'b1')
+
+    expect(mockPrisma.$executeRaw).not.toHaveBeenCalled()
+  })
+})
+
+describe('computeAvailableQuantity — lock option', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mockPrisma.$executeRaw.mockResolvedValue(1)
+  })
+
+  it('takes the FOR UPDATE row-lock by default', async () => {
+    mockPrisma.productVariant.findUnique.mockResolvedValue({
+      id: 'v1',
+      product: { trackInventory: true },
+    })
+    mockPrisma.variantInventory.findUnique.mockResolvedValue({ quantity: 10 })
+    mockSumActiveReservedQuantity.mockResolvedValue(0)
+
+    await computeAvailableQuantity('v1', 'b1', mockPrisma as never)
+
+    expect(mockPrisma.$executeRaw).toHaveBeenCalledTimes(1)
+  })
+
+  it('skips the row-lock when { lock: false } is passed', async () => {
+    mockPrisma.productVariant.findUnique.mockResolvedValue({
+      id: 'v1',
+      product: { trackInventory: true },
+    })
+    mockPrisma.variantInventory.findUnique.mockResolvedValue({ quantity: 10 })
+    mockSumActiveReservedQuantity.mockResolvedValue(0)
+
+    await computeAvailableQuantity('v1', 'b1', mockPrisma as never, { lock: false })
+
+    expect(mockPrisma.$executeRaw).not.toHaveBeenCalled()
   })
 })

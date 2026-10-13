@@ -28,7 +28,6 @@ import { useRouter } from '@/i18n/navigation';
 export function StoresGrid({
   stores,
   accountType,
-  totalCount,
   animationDelay = DEFAULT_ANIMATION_DELAY,
   showNewStoreCard = true,
   mobileLimit,
@@ -44,11 +43,7 @@ export function StoresGrid({
   const visibleStores = (isMobile && mobileLimit)
     ? stores.slice(0, mobileLimit)
     : stores;
-  const showNewCard = showNewStoreCard && (
-    (isMobile && mobileLimit)
-      ? visibleStores.length < mobileLimit
-      : true
-  );
+  const showNewCard = showNewStoreCard;
 
   // Only count OWNER stores for the plan limit — employee stores don't consume
   // the user's own store quota
@@ -94,10 +89,11 @@ export function StoresGrid({
         />
       )}
 
-      {/* Lanzatito Chat Card — pinned to col 3 row 1 on desktop so it never
-          gets pushed out of position by additional store cards. Spans 2 rows
-          when a second grid row exists, filling the full column height. */}
-      {hasStores && showNaviCard && (
+      {/* Lanzatito Chat Card — desktop only. Pinned to col 3 row 1 so it
+          never gets pushed out of position by additional store cards.
+          On mobile, Navi is reached via the floating AiAssistantPanel
+          trigger instead (see ai-assistant-panel.tsx's isDashboard gate). */}
+      {hasStores && showNaviCard && !isMobile && (
         <NaviChatCard
           index={stores.length + (showNewCard ? 1 : 0)}
           animationDelay={animationDelay}

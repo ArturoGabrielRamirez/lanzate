@@ -100,6 +100,7 @@ export interface LoginPageProps {
 
 export interface LoginFormProps {
   redirectTo?: string;
+  submitButtonClassName?: string;
 }
 
 /**
@@ -123,6 +124,7 @@ export type ConnectedAccountsViewProps = {
 export type SignupFormProps = {
   defaultEmail?: string;
   redirectTo?: string;
+  submitButtonClassName?: string;
 };
 
 /**

@@ -43,7 +43,7 @@ export function BranchSetupChecklistShell({
     <BaseCard
       variant="info"
       padding="none"
-      rounded="md"
+      rounded="sm"
       size="sm"
       grainy
       divided

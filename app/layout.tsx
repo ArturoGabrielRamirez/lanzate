@@ -24,7 +24,7 @@ export default async function RootLayout({ children }: AppLayoutProps) {
   const lang = localeMatch ? localeMatch[1] : 'es';
 
   return (
-    <html lang={lang} suppressHydrationWarning>
+    <html lang={lang} suppressHydrationWarning className="scroll-smooth">
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased flex flex-col min-h-dvh relative`}>
         <ThemeProvider>
           {children}

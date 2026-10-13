@@ -30,7 +30,32 @@ export const entityBannerWrapperVariants = cva("relative w-full", {
 })
 
 export const entityBannerShellVariants = cva(
-    "relative flex flex-col justify-end overflow-visible rounded-2xl shadow-sm transition-[padding] duration-200 ease-out",
+    "relative flex flex-col justify-end overflow-visible rounded-2xl border-b border-border",
+    {
+        variants: {
+            size: {
+                base: "",
+                lg: "",
+            },
+            compact: {
+                true: "",
+                false: "",
+            },
+        },
+        defaultVariants: {
+            size: "base",
+            compact: false,
+        },
+    }
+)
+
+/**
+ * The shell's old padding, moved to the innermost (innerClassName) div so the
+ * border/vertical rules drawn there enclose the full padded box instead of
+ * sitting inset from it.
+ */
+export const entityBannerPaddingVariants = cva(
+    "transition-[padding] duration-200 ease-out",
     {
         variants: {
             size: {

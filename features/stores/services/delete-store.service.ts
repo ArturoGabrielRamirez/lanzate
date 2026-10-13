@@ -32,6 +32,12 @@
  *   §7, #15/#46). Run after the transaction, fire-and-forget: it's a pure
  *   DB update (no MercadoPago API call — their SDK has no revoke endpoint),
  *   so a failure here shouldn't roll back or block the store closure itself.
+ * - Returns any ProductBatch on hold (holdStatus: 'PENDING_CREDIT') or
+ *   BatchAdjustment still PENDING, captured right before closing — purely
+ *   for the caller to log, not to block on. Closing renames the store's
+ *   subdomain, and that flow's actions resolve access by subdomain, so
+ *   these become permanently unreachable the moment this function returns
+ *   (docs/inventory-store-close.md hallazgo 1).
  *
  * Unlike the old hard-delete, nothing is physically removed — Products, Orders,
  * Branches, and Payments keep a valid storeId for billing/reporting/legal
@@ -54,6 +60,7 @@ import { Prisma } from '@prisma/client';
 import { cancelPendingStoreInvitationsByStoreData } from '@/features/employees/data/cancel-store-invitations.data';
 import { deactivateStoreEmployeesByStoreData } from '@/features/employees/data/deactivate-store-employees.data';
 import { disconnectMercadoPagoService } from '@/features/marketplace/services/disconnect-mercadopago.service';
+import { getUnresolvedBatchItemsByStoreData, type UnresolvedBatchItems } from '@/features/product-expiry/data/get-unresolved-batch-items-by-store.data';
 import { STORE_ERROR_MESSAGES } from '@/features/stores/constants/messages';
 import { archiveStoreBranchesData } from '@/features/stores/data/archive-store-branches.data';
 import { deleteStoreData } from '@/features/stores/data/delete-store.data';
@@ -65,13 +72,15 @@ import { prisma } from '@/lib/prisma';
 export async function deleteStoreService(
   storeId: string,
   userId: string
-): Promise<{ subdomain: string; name: string }> {
+): Promise<{ subdomain: string; name: string; unresolvedBatchItems: UnresolvedBatchItems }> {
   // Verify store exists and user is the owner
   const store = await getOwnedStoreByIdData(storeId, userId);
 
   if (!store) {
     throw new Error(STORE_ERROR_MESSAGES.NOT_FOUND);
   }
+
+  let unresolvedBatchItems: UnresolvedBatchItems = { pendingHoldBatchIds: [], pendingAdjustmentIds: [] };
 
   // Everything from here on reads and writes within the same transaction,
   // behind a row lock on the store itself (SELECT ... FOR UPDATE) — same
@@ -101,6 +110,10 @@ export async function deleteStoreService(
       throw new Error(STORE_ERROR_MESSAGES.OWNER_PENDING_DELETION);
     }
 
+    // Captured before closing, purely for visibility (docs/inventory-store-close.md
+    // hallazgo 1) — nothing below resolves these, they're reported, not blocked on.
+    unresolvedBatchItems = await getUnresolvedBatchItemsByStoreData(storeId, tx);
+
     await deleteStoreData(storeId, tx);
     await archiveStoreBranchesData(storeId, tx);
     await deactivateStoreEmployeesByStoreData(storeId, tx);
@@ -111,5 +124,5 @@ export async function deleteStoreService(
     console.error('[deleteStoreService] MercadoPago disconnect error:', e)
   );
 
-  return { subdomain: store.subdomain, name: store.name };
+  return { subdomain: store.subdomain, name: store.name, unresolvedBatchItems };
 }

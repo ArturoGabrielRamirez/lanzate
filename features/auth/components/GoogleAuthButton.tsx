@@ -9,6 +9,7 @@ import { AUTH_OAUTH_UI_MESSAGES } from "@/features/auth/constants";
 import { Button } from "@/features/global/components/button/button";
 import { GoogleLogo } from "@/features/global/components/icons";
 import { translateMessageKey } from "@/features/global/utils/translate-message-key";
+import { cn } from "@/features/shadcn/utils/cn";
 
 /**
  * GoogleAuthButton Component
@@ -45,7 +46,7 @@ import { translateMessageKey } from "@/features/global/utils/translate-message-k
  * }
  * ```
  */
-export function GoogleAuthButton({ locale, redirectTo }: { locale: string; redirectTo?: string }) {
+export function GoogleAuthButton({ locale, redirectTo, className }: { locale: string; redirectTo?: string; className?: string }) {
   const [isPending, startTransition] = useTransition();
   const t = useTranslations();
   const isEnabled = process.env.NEXT_PUBLIC_GOOGLE_LOGIN_ENABLED !== 'false';
@@ -93,7 +94,7 @@ export function GoogleAuthButton({ locale, redirectTo }: { locale: string; redir
       type="button"
       onClick={handleGoogleLogin}
       disabled={isPending}
-      className="w-full"
+      className={cn("w-full", className)}
       size="lg"
       variant="outline"
     >

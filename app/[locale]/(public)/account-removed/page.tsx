@@ -18,7 +18,7 @@
  */
 
 import { AccountRemovedHandler } from '@/features/auth/components';
-import { Container } from '@/features/global/components/container';
+import { StatusPageShell } from '@/features/landing/components/industrial/status-page-shell';
 
 import type { Metadata } from 'next';
 
@@ -28,8 +28,8 @@ export const metadata: Metadata = {
 
 export default function AccountRemovedPage() {
   return (
-    <Container innerClassName="py-8 md:py-12">
+    <StatusPageShell tag="LANZATE — SESSION" eyebrow="01 / Session">
       <AccountRemovedHandler />
-    </Container>
+    </StatusPageShell>
   );
 }

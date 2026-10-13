@@ -170,9 +170,11 @@ export function ProfileHeaderVisual({ user }: ProfileHeaderVisualProps) {
           onEditCover={() => setBannerDialogOpen(true)}
           autoCompactOnScroll
           compactOnScrollThreshold={compactOnScrollThreshold}
-          innerClassName="container mx-auto"
+          innerClassName="rounded-none mx-auto container border-x border-border sm:px-4"
           className="rounded-none group"
-          bannerClassName="rounded-none border-x-0 border-t-0"
+          bannerClassName="rounded-none"
+          contentClassName="rounded-none"
+          grainy={false}
         />
       </div>
 

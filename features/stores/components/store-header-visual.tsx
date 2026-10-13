@@ -310,8 +310,9 @@ export function StoreHeaderVisual({
       <EntityBanner
         bannerClassName="rounded-none"
         className="rounded-none group"
-        innerClassName="rounded-none mx-auto container"
+        innerClassName="rounded-none mx-auto container border-x border-border sm:px-4"
         contentClassName="rounded-none"
+        grainy={false}
         titleNode={titleNode}
         descriptionNode={descriptionNode}
         avatarSrc={store.logoUrl ?? undefined}

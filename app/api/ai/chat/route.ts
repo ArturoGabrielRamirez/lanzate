@@ -9,16 +9,13 @@
  * Flow:
  * 1. Authenticate the request via Supabase Auth
  * 2. Validate request body with Yup schema
- * 3. Verify the storeId belongs to the authenticated user and the store is
- *    not closed — getOwnedStoreByIdData only checks ownership, not deletedAt
- *    (by design: delete-store.service.ts needs the unfiltered row to tell
- *    NOT_FOUND apart from ALREADY_CLOSED), so this route re-checks deletedAt
- *    itself. Without this, a closed store's branches/inventory never get
- *    soft-archived on close (see docs/account-store-branch-lifecycle.md
- *    §2.2 "Esquinas"), so the AI tools — which query by storeId without
- *    going through requireStoreAccessForAction — could still read and WRITE
- *    (create/edit products) against a store every other surface treats as
- *    gone.
+ * 3. Resolve the caller's access context via getNaviStoreAccessData — owner
+ *    or active employee of storeId, with closed stores (deletedAt) excluded
+ *    at the query itself so a store closed after the panel loaded can't be
+ *    read or written through Navi. Returns null (→ 403) when the user has
+ *    neither relationship with the store. The resulting accessContext gates
+ *    tool execution (buildReadTools/buildWriteTools) and is rendered into
+ *    the system prompt so Navi never offers actions the caller can't do.
  * 4. Check message quota for the current billing period
  * 5. Resolve or create the active conversation; enforce soft cap
  * 6. Persist user message to AiMessage BEFORE calling the model
@@ -38,6 +35,7 @@ import { CONTEXT_WINDOW_SIZE, CONVERSATION_SOFT_CAP } from '@/features/ai-assist
 import { appendMessageData } from '@/features/ai-assistant/data/append-message.data';
 import { findOrCreateConversationData } from '@/features/ai-assistant/data/find-or-create-conversation.data';
 import { getConversationMessagesData } from '@/features/ai-assistant/data/get-conversation-messages.data';
+import { getNaviStoreAccessData } from '@/features/ai-assistant/data/get-navi-store-access.data';
 import { incrementCallsUsedData } from '@/features/ai-assistant/data/increment-calls-used.data';
 import { aiChatRequestSchema } from '@/features/ai-assistant/schemas/ai-chat-request.schema';
 import { buildReadTools, buildWriteTools } from '@/features/ai-assistant/services/ai-tools.service';
@@ -46,7 +44,6 @@ import { checkQuotaService } from '@/features/ai-assistant/services/check-quota.
 import { trackTokenUsageService } from '@/features/ai-assistant/services/track-token-usage.service';
 import { requireAuth } from '@/features/auth/utils';
 import { getSubscriptionByUserIdData } from '@/features/billing/data/getSubscriptionByUserId.data';
-import { getOwnedStoreByIdData } from '@/features/stores/data/get-owned-store-by-id.data';
 
 import type { AiMessage, AiMessageRole } from '@prisma/client';
 
@@ -120,22 +117,21 @@ export async function POST(request: Request): Promise<Response> {
 
     const { message, storeId } = validatedBody;
 
-    // 3. Verify the storeId belongs to the authenticated user
-    const store = await getOwnedStoreByIdData(storeId, dbUserId);
+    // 3. Verify the user owns or is an active employee of storeId, and derive
+    // the permission context used to gate tool execution and the system
+    // prompt. getNaviStoreAccessData already excludes closed stores
+    // (deletedAt filtered at the source) so a store closed after the panel
+    // loaded can't be read or written through Navi.
+    const accessResult = await getNaviStoreAccessData(dbUserId, storeId);
 
-    if (!store) {
+    if (!accessResult) {
       return Response.json(
         { code: 'FORBIDDEN', message: 'No tenés acceso a esta tienda.' },
         { status: 403 }
       );
     }
 
-    if (store.deletedAt) {
-      return Response.json(
-        { code: 'STORE_CLOSED', message: 'Esta tienda fue cerrada y ya no está disponible.' },
-        { status: 404 }
-      );
-    }
+    const { storeName, ...accessContext } = accessResult;
 
     // 4. Check message quota for the current billing period
     // Retrieve the user's plan type from their subscription (default FREE)
@@ -193,10 +189,10 @@ export async function POST(request: Request): Promise<Response> {
     // 8. Build system prompt
     const locale = deriveLocale(request);
     const systemPrompt = buildSystemPromptService({
-      storeName: store.name,
-      storeId: store.id,
+      storeName,
+      storeId,
       locale,
-      accessContext: { isOwner: true, permissions: null },
+      accessContext,
     });
 
     // 9. Call streamText with both read and write AI tools
@@ -225,8 +221,8 @@ export async function POST(request: Request): Promise<Response> {
       system: systemPrompt,
       messages: modelMessages,
       tools: {
-        ...buildReadTools(storeId, { isOwner: true, permissions: null }, onToolResult),
-        ...buildWriteTools(storeId, { isOwner: true, permissions: null }, onToolResult),
+        ...buildReadTools(storeId, accessContext, onToolResult),
+        ...buildWriteTools(storeId, dbUserId, accessContext, onToolResult),
       },
       stopWhen: stepCountIs(3),
       onFinish: async ({ text, finishReason, totalUsage }) => {

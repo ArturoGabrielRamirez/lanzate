@@ -21,7 +21,6 @@ import { useTranslations } from 'next-intl';
 
 import type { SectionHeaderProps } from '@/features/dashboard/types/store-stats';
 import { Button } from "@/features/global/components/button/button";
-import { Title } from "@/features/global/components/typography/title/title";
 import { Link } from '@/i18n/navigation';
 
 export function SectionHeader({
@@ -35,10 +34,10 @@ export function SectionHeader({
 
   return (
     <header className={`mb-1 lg:mb-2 flex items-center justify-between ${className ?? ''}`}>
-      <Title size="xs" className='text-muted-foreground'>
+      <span className="font-mono text-xs tracking-wide text-primary/80">
         {title}
         {count !== undefined && ` (${count})`}
-      </Title>
+      </span>
       {href && (
         <Link href={href}>
           <Button variant="link" className="text-primary hover:text-primary/80 pr-0">

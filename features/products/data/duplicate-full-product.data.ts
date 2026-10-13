@@ -9,7 +9,7 @@ import { prisma } from '@/lib/prisma';
  * - Base product (name + " (copia)", status DRAFT, unique slug)
  * - Attributes and attribute values (new IDs, same values)
  * - Variants (modified SKU, same price/cost/barcode)
- * - VariantInventory per branch (quantity reset to 0)
+ * - VariantInventory for the branches where the original variant already has stock (quantity reset to 0)
  * - Images (same URLs, new records)
  * - DigitalProduct or PhysicalProduct (downloadCount reset to 0)
  *
@@ -96,10 +96,11 @@ export async function duplicateFullProductData(
         }
 
         // 3. Create variants
-        const branches = await tx.branch.findMany({
-            where: { storeId },
+        const activeBranches = await tx.branch.findMany({
+            where: { storeId, deletedAt: null },
             select: { id: true },
         });
+        const activeBranchIds = new Set(activeBranches.map((branch) => branch.id));
 
         for (const variant of original.variants) {
             const createdVariant = await tx.productVariant.create({
@@ -127,14 +128,15 @@ export async function duplicateFullProductData(
                 });
             }
 
-            // Create inventory entries at 0 for each branch
-            if (branches.length > 0) {
+            // Create inventory entries at 0, only for the branches where the original already has stock
+            const originalInventory = variant.inventory.filter((inv) => activeBranchIds.has(inv.branchId));
+            if (originalInventory.length > 0) {
                 await tx.variantInventory.createMany({
-                    data: branches.map((branch) => ({
+                    data: originalInventory.map((inv) => ({
                         variantId: createdVariant.id,
-                        branchId: branch.id,
+                        branchId: inv.branchId,
                         quantity: 0,
-                        lowStockThreshold: variant.inventory[0]?.lowStockThreshold ?? LOW_STOCK_DEFAULT_THRESHOLD,
+                        lowStockThreshold: inv.lowStockThreshold ?? LOW_STOCK_DEFAULT_THRESHOLD,
                     })),
                 });
             }

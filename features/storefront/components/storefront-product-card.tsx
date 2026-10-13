@@ -91,9 +91,18 @@ export function StorefrontProductCard({
                         </div>
                     )}
 
-                    {/* Badges overlay — event badge, isNew, isOnSale */}
-                    {(product.isNew || product.isOnSale || hasEventPrice) && (
+                    {/* Badges overlay — event badge, isNew, isOnSale, out of stock */}
+                    {/* "Agotado" coexists with the other badges (e.g. a sold-out product can
+                        still show "Nuevo"/"Oferta") rather than hiding them — availability and
+                        promotional status are independent facts about the product. It's listed
+                        first so it reads as the most important signal to a shopper. */}
+                    {(product.isOutOfStock || product.isNew || product.isOnSale || hasEventPrice) && (
                         <div className="absolute left-2 top-2 flex flex-col gap-1">
+                            {product.isOutOfStock && (
+                                <span className="rounded-full bg-neutral-700 px-2 py-0.5 text-xs font-semibold text-white shadow-sm">
+                                    {t('outOfStockBadge')}
+                                </span>
+                            )}
                             {hasEventPrice && eventName && (
                                 <span className="rounded-full bg-orange-500 px-2 py-0.5 text-xs font-semibold text-white shadow-sm">
                                     {t('promoBadge', { name: eventName })}

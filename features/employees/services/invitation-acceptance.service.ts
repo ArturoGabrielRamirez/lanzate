@@ -62,6 +62,7 @@ export async function acceptInvitationService(
     can_create_products: invitation.can_create_products,
     can_update_products: invitation.can_update_products,
     can_manage_stock: invitation.can_manage_stock,
+    can_approve_batch_adjustments: invitation.can_approve_batch_adjustments,
     can_process_refunds: invitation.can_process_refunds,
     can_view_reports: invitation.can_view_reports,
     can_manage_employees: invitation.can_manage_employees,

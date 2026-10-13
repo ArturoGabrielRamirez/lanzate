@@ -9,6 +9,7 @@ import { AUTH_OAUTH_UI_MESSAGES } from "@/features/auth/constants";
 import { Button } from "@/features/global/components/button/button";
 import { FacebookLogo } from "@/features/global/components/icons";
 import { translateMessageKey } from "@/features/global/utils/translate-message-key";
+import { cn } from "@/features/shadcn/utils/cn";
 
 /**
  * FacebookAuthButton Component
@@ -48,7 +49,7 @@ import { translateMessageKey } from "@/features/global/utils/translate-message-k
  * }
  * ```
  */
-export function FacebookAuthButton({ locale, redirectTo }: { locale: string; redirectTo?: string }) {
+export function FacebookAuthButton({ locale, redirectTo, className }: { locale: string; redirectTo?: string; className?: string }) {
   const [isPending, startTransition] = useTransition();
   const t = useTranslations();
   const isEnabled = process.env.NEXT_PUBLIC_FACEBOOK_LOGIN_ENABLED === 'true';
@@ -96,7 +97,7 @@ export function FacebookAuthButton({ locale, redirectTo }: { locale: string; red
       type="button"
       onClick={handleFacebookLogin}
       disabled={isPending}
-      className="w-full"
+      className={cn("w-full", className)}
       size="lg"
       variant="outline"
     >

@@ -136,7 +136,7 @@ export function AlertSettingsContent({
                 placeholder={t("emailField.placeholder")}
                 value={toEmailValue(form.newOrderEmail)}
                 onChange={(v) => set("newOrderEmail", parseEmail(v))}
-                disabled={isPending}
+                disabled
               />
             </div>
           )}
@@ -168,7 +168,7 @@ export function AlertSettingsContent({
                 placeholder={t("emailField.placeholder")}
                 value={toEmailValue(form.orderCancelledEmail)}
                 onChange={(v) => set("orderCancelledEmail", parseEmail(v))}
-                disabled={isPending}
+                disabled
               />
             </div>
           )}
@@ -200,7 +200,7 @@ export function AlertSettingsContent({
                 placeholder={t("emailField.placeholder")}
                 value={toEmailValue(form.lowStockEmail)}
                 onChange={(v) => set("lowStockEmail", parseEmail(v))}
-                disabled={isPending}
+                disabled
               />
               <div className="flex items-center justify-between gap-4">
                 <div className="space-y-0.5">
@@ -222,7 +222,7 @@ export function AlertSettingsContent({
                     const v = parseInt(e.target.value);
                     set("lowStockThresholdOverride", isNaN(v) ? null : v);
                   }}
-                  disabled={isPending}
+                  disabled
                 />
               </div>
             </div>
@@ -255,7 +255,7 @@ export function AlertSettingsContent({
                 placeholder={t("emailField.placeholder")}
                 value={toEmailValue(form.dailySummaryEmail)}
                 onChange={(v) => set("dailySummaryEmail", parseEmail(v))}
-                disabled={isPending}
+                disabled
               />
               <div className="flex items-center justify-between gap-4">
                 <div className="space-y-0.5">
@@ -272,7 +272,7 @@ export function AlertSettingsContent({
                   onChange={(e) =>
                     set("dailySummaryHour", parseInt(e.target.value))
                   }
-                  disabled={isPending}
+                  disabled
                 >
                   {ALERT_HOURS_OF_DAY.map((h) => (
                     <option key={h} value={h}>
@@ -311,7 +311,7 @@ export function AlertSettingsContent({
                 placeholder={t("emailField.placeholder")}
                 value={toEmailValue(form.weeklyReportEmail)}
                 onChange={(v) => set("weeklyReportEmail", parseEmail(v))}
-                disabled={isPending}
+                disabled
               />
               <div className="flex items-center justify-between gap-4">
                 <div className="space-y-0.5">
@@ -328,7 +328,7 @@ export function AlertSettingsContent({
                   onChange={(e) =>
                     set("weeklyReportDay", parseInt(e.target.value))
                   }
-                  disabled={isPending}
+                  disabled
                 >
                   {ALERT_DAYS_OF_WEEK.map((d) => (
                     <option key={d} value={d}>
