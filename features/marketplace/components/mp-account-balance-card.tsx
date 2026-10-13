@@ -2,12 +2,7 @@ import { useTranslations } from 'next-intl';
 
 import { BaseCard, BaseCardContent, BaseCardHeader } from '@/features/global/components/base-card';
 import { Badge } from '@/features/shadcn/components/ui/badge';
-import type { MpAccountBalance } from '@/features/marketplace/types/marketplace.types';
-
-interface MpAccountBalanceCardProps {
-  balance: MpAccountBalance;
-  lastUpdated: Date;
-}
+import type { MpAccountBalanceCardProps } from '@/features/marketplace/types/components';
 
 function formatCurrency(amount: number, currencyId: string): string {
   return new Intl.NumberFormat('es-AR', { style: 'currency', currency: currencyId }).format(amount);

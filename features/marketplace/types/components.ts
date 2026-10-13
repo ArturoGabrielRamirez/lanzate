@@ -1,4 +1,4 @@
-import type { StoreMpConnectionSummary } from '@/features/marketplace/types/marketplace.types';
+import type { MpAccountBalance, MpPaymentSummary, StoreMpConnectionSummary } from '@/features/marketplace/types/marketplace.types';
 
 import type { AccountType } from '@prisma/client';
 
@@ -14,6 +14,15 @@ export interface MercadoPagoConnectCardProps {
   accountType: AccountType;
   subdomain: string;
   locale: string;
+}
+
+export interface MpAccountBalanceCardProps {
+  balance: MpAccountBalance;
+  lastUpdated: Date;
+}
+
+export interface MpRecentPaymentsTableProps {
+  payments: MpPaymentSummary[];
 }
 
 export interface MpDynamicQrBlockProps {
