@@ -29,17 +29,17 @@ export function DashboardQuickTips() {
 
   return (
     <div className="relative left-1/2 w-screen -mx-[50vw] border-t border-border bg-card/95 backdrop-blur-sm">
-      <div className="container mx-auto grid grid-cols-1 gap-4 px-4 pt-6 pb-6 sm:grid-cols-3">
+      <div className="container mx-auto grid grid-cols-1 gap-4 px-4 pt-6 pb-6 sm:grid-cols-3 border-l border-r border-border">
         {QUICK_TIPS.map(({ key, icon: Icon }) => (
           <Item
             key={key}
             layout="vertical"
-            variant="secondary"
+            variant="outline"
             padding="sm"
             rounded="sm"
-            grainy
+            /* grainy */
             hover="default"
-            className="group items-start text-left opacity-50 transition-all hover:opacity-100 hover:scale-[1.025] hover:-translate-y-1 hover:shadow bg-card"
+            className="group items-start text-left opacity-50 transition-all hover:opacity-100 hover:scale-[1.025] hover:-translate-y-1 hover:shadow"
           >
             <div
               className={cn(
