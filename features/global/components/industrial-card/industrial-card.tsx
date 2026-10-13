@@ -52,7 +52,7 @@ export function IndustrialCard({
         </div>
       )}
 
-      <div className={cn("relative flex flex-1 flex-col", contentClassName)}>{children}</div>
+      <div className={cn("relative flex flex-1 flex-col overflow-hidden", contentClassName)}>{children}</div>
     </div>
   )
 }
