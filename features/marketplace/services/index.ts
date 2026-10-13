@@ -4,3 +4,4 @@ export { disconnectMercadoPagoService } from '@/features/marketplace/services/di
 export { refreshMercadoPagoTokensService } from '@/features/marketplace/services/refresh-mercadopago-tokens.service';
 export { getMercadoPagoConnectionStatusService } from '@/features/marketplace/services/get-mercadopago-connection-status.service';
 export { resolveSellerCheckoutCredentialsService } from '@/features/marketplace/services/resolve-seller-checkout-credentials.service';
+export { getMpAccountSummaryService } from '@/features/marketplace/services/get-mp-account-summary.service';

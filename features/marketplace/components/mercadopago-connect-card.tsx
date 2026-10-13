@@ -1,6 +1,7 @@
 'use client'
 
-import { Link2, Link2Off, RefreshCw } from 'lucide-react'
+import { ExternalLink, Link2, Link2Off, RefreshCw } from 'lucide-react'
+import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useState, useTransition } from 'react'
@@ -24,7 +25,7 @@ const BADGE_VARIANT_BY_STATUS: Record<MpConnectionStatus, 'default' | 'secondary
   DISCONNECTED: 'outline',
 }
 
-export function MercadoPagoConnectCard({ storeId, initialStatus, accountType }: MercadoPagoConnectCardProps) {
+export function MercadoPagoConnectCard({ storeId, initialStatus, accountType, subdomain, locale }: MercadoPagoConnectCardProps) {
   const t = useTranslations('store.settings.payments.mercadopagoConnect')
   const [status, setStatus] = useState(initialStatus)
   const [isConnecting, startConnecting] = useTransition()
@@ -144,6 +145,12 @@ export function MercadoPagoConnectCard({ storeId, initialStatus, accountType }: 
         <div className="flex items-center gap-2">
           {status.status === 'CONNECTED' ? (
             <>
+              <Button variant="outline" size="sm" asChild>
+                <Link href={`/${locale}/stores/${subdomain}/settings/payments/mp-account`}>
+                  <ExternalLink className="size-4" />
+                  {t('viewAccountButton')}
+                </Link>
+              </Button>
               <Button
                 variant="outline"
                 size="sm"

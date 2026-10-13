@@ -1911,7 +1911,8 @@
           "disconnectError": "We couldn't disconnect your MercadoPago account. Please try again.",
           "refreshError": "We couldn't refresh the connection status. Please try again.",
           "commissionLabel": "Lanzate fee",
-          "commissionNoFee": "No fee (PRO plan)"
+          "commissionNoFee": "No fee (PRO plan)",
+          "viewAccountButton": "View account"
         }
       },
       "pos": {
@@ -2927,6 +2928,45 @@
       "expiryWarning": {
         "expired": "This product has expired batches — verify before selling.",
         "nearExpiry": "This product has batches expiring soon — check the batch."
+      }
+    },
+    "marketplace": {
+      "accountDashboard": {
+        "title": "MP Account Dashboard",
+        "balanceCard": {
+          "title": "Account Balance",
+          "available": "Available",
+          "pending": "Pending",
+          "total": "Total",
+          "lastUpdated": "Updated at {time}"
+        },
+        "paymentsTable": {
+          "title": "Recent Payments",
+          "empty": "No recent payments",
+          "columns": {
+            "date": "Date",
+            "amount": "Amount",
+            "status": "Status",
+            "type": "Method",
+            "payer": "Payer"
+          },
+          "status": {
+            "approved": "Approved",
+            "pending": "Pending",
+            "in_process": "In process",
+            "rejected": "Rejected",
+            "cancelled": "Cancelled",
+            "other": "Other"
+          },
+          "paymentType": {
+            "credit_card": "Credit card",
+            "debit_card": "Debit card",
+            "account_money": "Account money",
+            "ticket": "Cash",
+            "bank_transfer": "Bank transfer",
+            "other": "Other"
+          }
+        }
       }
     },
     "accessDenied": {
