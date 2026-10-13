@@ -8,6 +8,7 @@ import { parseAsInteger, parseAsString, useQueryState, useQueryStates } from 'nu
 import React, { useTransition } from 'react';
 import { useHotkeys } from 'react-hotkeys-hook';
 
+import { IndustrialTableShell } from '@/features/global/components/industrial-table';
 import { Item } from '@/features/global/components/item/item';
 import { ListPagination } from '@/features/global/components/pagination/list-pagination';
 import { useListKeyboardNav } from '@/features/global/hooks/use-list-keyboard-nav';
@@ -154,18 +155,14 @@ export function OrderListContainer({ orders, total, storeId: _storeId, subdomain
             iconVariant="primary"
             size="lg"
           />
-        ) : (
-          <>
-            {layout === 'row' && <OrderListColumnHeader />}
+        ) : layout === 'row' ? (
+          <IndustrialTableShell>
+            <OrderListColumnHeader />
             <motion.div
               variants={containerVariants}
               initial="hidden"
               animate="visible"
-              className={cn(
-                layout === 'row'
-                  ? 'flex flex-col gap-2'
-                  : 'grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3',
-              )}
+              className="flex flex-col divide-y divide-border"
             >
               <AnimatePresence mode="popLayout" initial={false}>
                 {orders.map((order, index) => (
@@ -177,18 +174,38 @@ export function OrderListContainer({ orders, total, storeId: _storeId, subdomain
                     animate="visible"
                     exit="exit"
                     layout
-                    className={cn(selectedIndex === index ? 'ring-2 ring-primary rounded-lg' : undefined)}
+                    className={cn(selectedIndex === index ? 'relative z-10 ring-2 ring-inset ring-primary' : undefined)}
                   >
-                    {layout === 'row' ? (
-                      <OrderCardRow order={order} subdomain={subdomain} isSelected={selectedIndex === index} />
-                    ) : (
-                      <OrderCardDefault order={order} subdomain={subdomain} />
-                    )}
+                    <OrderCardRow order={order} subdomain={subdomain} isSelected={selectedIndex === index} />
                   </motion.div>
                 ))}
               </AnimatePresence>
             </motion.div>
-          </>
+          </IndustrialTableShell>
+        ) : (
+          <motion.div
+            variants={containerVariants}
+            initial="hidden"
+            animate="visible"
+            className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3"
+          >
+            <AnimatePresence mode="popLayout" initial={false}>
+              {orders.map((order, index) => (
+                <motion.div
+                  key={order.id}
+                  ref={selectedIndex === index ? (selectedRowRef as React.RefObject<HTMLDivElement>) : undefined}
+                  variants={itemVariants}
+                  initial="hidden"
+                  animate="visible"
+                  exit="exit"
+                  layout
+                  className={cn(selectedIndex === index ? 'ring-2 ring-primary rounded-lg' : undefined)}
+                >
+                  <OrderCardDefault order={order} subdomain={subdomain} />
+                </motion.div>
+              ))}
+            </AnimatePresence>
+          </motion.div>
         )}
       </div>
 
