@@ -155,6 +155,8 @@ export function StoreCard({
       className="flex"
     >
       {isMobile ? (
+        <>
+        {false && (
         <DropDrawer>
           <BaseSurface
             className="group h-full min-h-30 flex flex-col items-center justify-center gap-3 w-full relative overflow-hidden"
@@ -224,6 +226,80 @@ export function StoreCard({
           </BaseSurface>
           {storeMenuContent}
         </DropDrawer>
+        )}
+
+        <DropDrawer>
+          <IndustrialCard
+            tag={`STORE — ${String(index + 1).padStart(2, '0')}`}
+            rev={formatDate(store.createdAt)}
+            hover
+            className="w-full"
+          >
+            <div className="relative flex flex-1 flex-col items-center gap-2 p-4 text-center">
+              {store.coverImage ? (
+                <div className="pointer-events-none absolute inset-0">
+                  <Image
+                    src={store.coverImage}
+                    alt=""
+                    fill
+                    className="object-cover opacity-30"
+                  />
+                  <div className="absolute inset-0 bg-linear-to-b from-transparent to-background/90" />
+                </div>
+              ) : null}
+
+              <DropDrawerTrigger asChild>
+                <Button
+                  size="icon-xs"
+                  variant="outline"
+                  className="absolute right-2 top-2 z-20"
+                  aria-label={t("options")}
+                >
+                  <MoreVertical className="h-4 w-4" />
+                </Button>
+              </DropDrawerTrigger>
+
+              <Avatar
+                size="lg"
+                src={store.logoUrl ?? undefined}
+                alt={store.name}
+                shape="square"
+                className="relative z-10 shadow-sm"
+              >
+                <Store className="size-8 text-primary" />
+              </Avatar>
+
+              <div className="relative z-10 flex min-w-0 flex-col items-center gap-1">
+                <div className="flex min-w-0 flex-wrap items-center justify-center gap-2">
+                  <Title size="sm" className="truncate">{store.name}</Title>
+                  {isEmployee && (
+                    <Badge variant="info" size="sm">
+                      Empleado
+                    </Badge>
+                  )}
+                  {!store.isEnabled && (
+                    <Badge variant="destructive" size="sm">
+                      {t("disabledBadge")}
+                    </Badge>
+                  )}
+                </div>
+                {store.description && (
+                  <Text size="xs" className="line-clamp-1 text-muted-foreground">
+                    {store.description}
+                  </Text>
+                )}
+              </div>
+            </div>
+
+            <Link
+              href={`/stores/${store.subdomain}`}
+              className="absolute inset-0 z-1"
+              aria-label={store.name}
+            />
+          </IndustrialCard>
+          {storeMenuContent}
+        </DropDrawer>
+        </>
       ) : (
         <>
         {false && (
