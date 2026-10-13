@@ -46,7 +46,7 @@ export function EmployeesPageContent({
   }, [employees, search]);
 
   return (
-    <div className="flex flex-col gap-6 grow">
+    <div className="flex flex-col gap-6 grow pb-16 pt-4">
       <div className="flex items-center justify-between gap-3">
         <div className="flex-1 md:flex-none md:w-55">
           <InputField

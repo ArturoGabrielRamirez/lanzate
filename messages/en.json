@@ -3290,7 +3290,8 @@
       "unexpected": "An unexpected error occurred",
       "stepNotValid": "Step is not valid",
       "hookMisuseBottomNav": "useBottomNav must be used within a BottomNavProvider",
-      "hookMisusePrivateHeader": "usePrivateHeader must be used within a PrivateHeaderProvider"
+      "hookMisusePrivateHeader": "usePrivateHeader must be used within a PrivateHeaderProvider",
+      "hookMisuseStorePageHeader": "useStorePageHeaderOverride must be used within a StorePageBlueprintFrame"
     },
     "prisma": {
       "uniqueConstraint": "A record with this {field} already exists",
