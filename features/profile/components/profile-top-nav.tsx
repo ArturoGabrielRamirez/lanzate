@@ -36,8 +36,8 @@ export function ProfileTopNav() {
   ];
 
   return (
-    <div className="hidden lg:block border-b bg-card dark:bg-sidebar-primary-foreground shadow-md dark:shadow-2xl">
-      <Container innerClassName="flex items-center">
+    <div className="hidden lg:block border-b border-border bg-card/95 backdrop-blur-sm">
+      <Container innerClassName="flex items-center border-x border-border px-4">
         <nav className="flex items-center gap-6 overflow-x-auto">
           {items.map((item) => (
             <Link

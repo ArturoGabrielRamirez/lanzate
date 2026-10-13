@@ -4,7 +4,7 @@ import { Container } from '@/features/global/components/container'
 import type { PrivateLayoutProps } from '@/features/layout/types'
 import { ProfileHeaderBar, ProfileHeaderSkeleton, ProfileTopNav, ProfileSideNav, ProfileBottomNavRegistrar } from '@/features/profile/components'
 import { ProfileKeyboardShortcutsProvider } from '@/features/profile/components/profile-keyboard-shortcuts-provider'
-import { ProfilePageHeader } from '@/features/profile/components/profile-page-header'
+import { ProfilePageBlueprintFrame } from '@/features/profile/components/profile-page-blueprint-frame'
 
 /**
  * Profile Layout
@@ -26,12 +26,11 @@ export default function ProfileLayout({ children }: PrivateLayoutProps) {
         </Suspense>
         <ProfileTopNav />
       </div>
-      <Container as="section" innerClassName="min-h-0 gap-4 lg:gap-6 grid grid-cols-1 lg:grid-cols-[3fr_8fr] xl:grid-cols-[2fr_8fr] 2xl:grid-cols-[250px_1fr] grow" className='grow flex z-20'>
+      <Container as="section" innerClassName="min-h-0 grid grid-cols-1 lg:grid-cols-[3fr_8fr] xl:grid-cols-[2fr_8fr] 2xl:grid-cols-[250px_1fr] grow" className='grow flex z-20'>
         <ProfileSideNav />
-        <div className="min-w-0 flex-1 flex flex-col py-1.5 pb-4">
-          <ProfilePageHeader />
+        <ProfilePageBlueprintFrame>
           {children}
-        </div>
+        </ProfilePageBlueprintFrame>
       </Container>
     </>
   )
