@@ -10,9 +10,11 @@ export interface PosUiStore {
   hasSearchResults: boolean
   isCheckoutOpen: boolean
   hasActiveSearch: boolean
+  isMpQrPaid: boolean
   setHasCartItems: (v: boolean) => void
   setHasSearchResults: (v: boolean) => void
   setIsCheckoutOpen: (v: boolean) => void
   setHasActiveSearch: (v: boolean) => void
+  setIsMpQrPaid: (v: boolean) => void
   resetPosUi: () => void
 }

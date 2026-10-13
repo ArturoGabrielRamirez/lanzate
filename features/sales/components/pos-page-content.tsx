@@ -50,7 +50,7 @@ function PosPageContentBody() {
   const { isFullscreen, toggle: toggleFullscreen } = useFullscreen()
   const { selectedStore, setSelectedStore } = useSelectedStore()
   const { selectedBranch } = useSelectedBranch()
-  const { isOpen: isCheckoutOpen, openDialog, setValues } = usePosCheckoutContext()
+  const { isOpen: isCheckoutOpen, openDialog, setValues, values: checkoutValues } = usePosCheckoutContext()
   const storeId = selectedStore?.id
   const subdomain = selectedStore?.subdomain ?? ''
   const branchId = selectedBranch?.id
@@ -171,14 +171,16 @@ function PosPageContentBody() {
       checkoutSettings?.shippingFreeAbove
     )
     const total = subtotal + shipping
+    // Preserve the payment method the user already selected; only default to CASH on first open
+    const existingMethod = checkoutValues.payments[0]?.method ?? 'CASH'
     setValues({
       checkoutMode: (selectedStore?.defaultCheckoutMode as PosCheckoutFormState['checkoutMode']) || 'PAID',
       pickupBranchId: effectiveFulfillmentType === 'PICKUP' ? branchId : '',
       fulfillmentType: effectiveFulfillmentType,
-      payments: [{ id: nanoid(), method: 'CASH', amount: total.toFixed(2) }],
+      payments: [{ id: nanoid(), method: existingMethod, amount: total.toFixed(2) }],
     })
     openDialog()
-  }, [cartItems, branchId, storeId, selectedStore, effectiveFulfillmentType, checkoutSettings, setValues, openDialog])
+  }, [cartItems, branchId, storeId, selectedStore, effectiveFulfillmentType, checkoutSettings, setValues, openDialog, checkoutValues.payments])
 
   useKeyboardShortcuts({
     isInPos: true,

@@ -794,7 +794,8 @@
     },
     "order": {
       "storeOwnerPendingDeletion": "Esta tienda no puede registrar ventas nuevas: hay un borrado de cuenta pendiente (tuyo o del dueño de la tienda). Las órdenes existentes se pueden seguir gestionando con normalidad.",
-      "paymentMethodInvalid": "Medio de pago no válido"
+      "paymentMethodInvalid": "Medio de pago no válido",
+      "itemsMin": "La orden no puede estar vacía"
     },
     "guestOrder": {
       "failed": "No se pudo crear el pedido. Por favor intentá nuevamente.",

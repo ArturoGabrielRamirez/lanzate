@@ -790,7 +790,8 @@
     },
     "order": {
       "storeOwnerPendingDeletion": "This store can't record new sales: there's a pending account deletion (yours or the store owner's). Existing orders can still be managed as usual.",
-      "paymentMethodInvalid": "Invalid payment method"
+      "paymentMethodInvalid": "Invalid payment method",
+      "itemsMin": "The order cannot be empty"
     },
     "guestOrder": {
       "failed": "Couldn't create the order. Please try again.",
