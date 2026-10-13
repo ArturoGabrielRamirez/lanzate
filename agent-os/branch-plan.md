@@ -205,9 +205,9 @@ Para productos con `tracksExpiry = true` y lotes near-expiry, badge discreto en 
 4. `feature/mp-chargeback-dispute` + `feature/mp-point` — pendiente (hardware + decisión de diseño)
 
 ### Próxima prioridad sugerida
-- `feature/barcode-cache` — Prisma tabla BarcodeCache + cache-first en lookup (~80 líneas + 1 migración)
 - `feature/mp-chargeback-dispute` — decidir si flujo in-app o botón → portal MP
-- `audit/employee-lifecycle` — ciclo completo de baja de empleado (ver skill args previos)
+- `audit/employee-lifecycle` — ciclo completo de baja de empleado (baja, accesos post-baja, invitaciones pendientes, órdenes asignadas)
+- `feature/navi-context-persistence` — chat state en Zustand global + selector de tienda desde /dashboard
 
 ---
 
@@ -234,7 +234,7 @@ Para productos con `tracksExpiry = true` y lotes near-expiry, badge discreto en 
 | 4 | `feature/mp-commission-transparency` | ✅ v0.81.0 | Muestra comisión Lanzate en MercadoPagoConnectCard cuando CONNECTED (2% FREE, sin comisión PRO) |
 | 5 | `feature/mp-qr-dinamico` | ✅ v0.82.0 | QR de cobro en POS — cliente escanea con app MP y paga al instante |
 | 5 | `feature/mp-point` | Pendiente | Integración con terminal física MP Point para cobros con tarjeta presencial |
-| 6 | `feature/barcode-cache` | Pendiente | Tabla `BarcodeCache` en Prisma. Lookup → guarda hit en cache |
+| 6 | `feature/barcode-cache` | ✅ v0.77.0 | Tabla `BarcodeCache` en Prisma. Lookup → guarda hit en cache |
 | 5 | `feature/notifications-ui` | Pendiente | Bell de tienda (vencimientos, órdenes, stock crítico) movido a StoreHeaderToolbar + `AccountNotification` en Prisma (eventos de empleados, plan, suscripción) + bell global en PrivateHeader |
 | 6 | `feature/navi-context-persistence` | Pendiente | Chat state en Zustand global + selector de tienda desde /dashboard + contexto empleado |
 | 7 | `feature/navi-knowledge-v1` | Pendiente | FAQ/guía in-app en system prompt. Recién aquí, cuando UX de la app esté fija |
