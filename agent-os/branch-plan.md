@@ -9,6 +9,12 @@ Actualizar al abrir/cerrar cada rama.
 
 ### Versión activa: v0.91.0
 
+Rama en progreso:
+- `feature/brand-assets` — favicon (`app/icon.png`), `public/logo.png` + `public/logo-mark.png`, `EmailHeader` compartido en 23 templates de email, watermark en flyer Satori, logo en header PDF de facturas
+
+Próxima rama pendiente:
+- `fix/social-login-guard` — fix `NEXT_PUBLIC_FACEBOOK_LOGIN_ENABLED` (string 'false' evaluaba truthy); agregar `NEXT_PUBLIC_GOOGLE_LOGIN_ENABLED` al GoogleAuthButton
+
 Últimas ramas completadas:
 - `feature/employee-lifecycle-polish` → v0.91.0 — email de baja al empleado, auto-renuncia con email al owner, botón "Renunciar" en fila propia, EMPLOYEE_UNKNOWN_NAME_FALLBACK
 - `fix/employee-limit-race` → v0.90.0 — advisory lock por storeId en transacción Prisma para conteo+inserción atómica de invitaciones
