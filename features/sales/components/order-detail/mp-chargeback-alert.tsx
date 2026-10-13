@@ -3,7 +3,8 @@
 import { AlertTriangle, ExternalLink } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
-import { Button } from '@/features/global/components/button/button';
+import { buttonVariants } from '@/features/shadcn/components/ui/button';
+import { cn } from '@/features/shadcn/utils/cn';
 import type { MpChargebackAlertProps } from '@/features/sales/types/order-detail.types';
 
 const MP_CHARGEBACKS_URL = 'https://www.mercadopago.com.ar/activities';
@@ -36,16 +37,15 @@ export function MpChargebackAlert({ amount, currency, chargebackDate }: MpCharge
         </div>
       </div>
       <div className="flex justify-end">
-        <Button
-          variant="destructive"
-          size="sm"
-          asChild
+        <a
+          href={MP_CHARGEBACKS_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={cn(buttonVariants({ variant: 'destructive', size: 'sm' }), 'gap-1.5')}
         >
-          <a href={MP_CHARGEBACKS_URL} target="_blank" rel="noopener noreferrer" className="gap-1.5 flex items-center">
-            <ExternalLink className="size-3.5" />
-            {t('cta')}
-          </a>
-        </Button>
+          <ExternalLink className="size-3.5" />
+          {t('cta')}
+        </a>
       </div>
     </div>
   );
