@@ -36,6 +36,7 @@ import { mapCheckoutFormToOrderInput } from '@/features/sales/utils/map-checkout
 import { resolveBranchFulfillmentOptions } from '@/features/sales/utils/resolve-branch-fulfillment-options'
 import { getBranchPaymentMethodsAction } from '@/features/stores/actions/get-branch-payment-methods.action'
 import { getMainBranchPaymentMethodsAction } from '@/features/stores/actions/get-main-branch-payment-methods.action'
+import { usePosUiStore } from '@/features/sales/stores/pos-ui-store'
 import { getStoreCheckoutSettingsAction } from '@/features/stores/actions/get-store-checkout-settings.action'
 import type { BranchPaymentMethodRow } from '@/features/stores/types/branch-payment-methods.types'
 import type { CheckoutSettingsRow } from '@/features/stores/types/checkout-settings.types'
@@ -65,13 +66,14 @@ export function PosCheckoutFormContent({
   const [branchPaymentMethods, setBranchPaymentMethods] = useState<BranchPaymentMethodRow[] | null>(null)
   const [checkoutSettings, setCheckoutSettings] = useState<CheckoutSettingsRow | null>(null)
   const [showConfirm, setShowConfirm] = useState(false)
-  const [isMpQrPaid, setIsMpQrPaid] = useState(false)
+  const isMpQrPaid = usePosUiStore((s) => s.isMpQrPaid)
+  const setIsMpQrPaid = usePosUiStore((s) => s.setIsMpQrPaid)
 
   // Reset QR paid flag when no MERCADOPAGO row is present (method switched away or row removed)
   useEffect(() => {
     const hasMp = values.payments.some((r) => r.method === 'MERCADOPAGO')
     if (!hasMp) setIsMpQrPaid(false)
-  }, [values.payments])
+  }, [values.payments, setIsMpQrPaid])
   const fulfillmentOptions = resolveBranchFulfillmentOptions(
     selectedBranch,
     selectedStore?.defaultFulfillmentType,
@@ -283,6 +285,7 @@ export function PosCheckoutFormContent({
         onSuccess(result.payload ?? undefined)
         closeDialog()
         reset()
+        setIsMpQrPaid(false)
       } catch {
         toast.error(t('global.errors.unexpected'))
       } finally {

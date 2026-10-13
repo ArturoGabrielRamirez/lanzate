@@ -16,14 +16,17 @@ export const usePosUiStore = create<PosUiStore>()((set) => ({
   hasSearchResults: false,
   isCheckoutOpen: false,
   hasActiveSearch: false,
+  isMpQrPaid: false,
   setHasCartItems: (v) => set({ hasCartItems: v }),
   setHasSearchResults: (v) => set({ hasSearchResults: v }),
   setIsCheckoutOpen: (v) => set({ isCheckoutOpen: v }),
   setHasActiveSearch: (v) => set({ hasActiveSearch: v }),
+  setIsMpQrPaid: (v) => set({ isMpQrPaid: v }),
   resetPosUi: () => set({
     hasCartItems: false,
     hasSearchResults: false,
     isCheckoutOpen: false,
     hasActiveSearch: false,
+    isMpQrPaid: false,
   }),
 }))
