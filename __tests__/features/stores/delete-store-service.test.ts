@@ -73,7 +73,7 @@ beforeEach(() => {
 
 describe('deleteStoreService - Core Flow', () => {
   it('should delete store successfully when store has no images', async () => {
-    await expect(deleteStoreService('store-id-123', 'user-id-456')).resolves.toEqual({ subdomain: 'test-store', name: 'Test Store' });
+    await expect(deleteStoreService('store-id-123', 'user-id-456')).resolves.toMatchObject({ subdomain: 'test-store', name: 'Test Store' });
 
     expect(mockDeleteStoreData).toHaveBeenCalledTimes(1);
     expect(mockDeleteStoreData).toHaveBeenCalledWith('store-id-123');
@@ -100,7 +100,7 @@ describe('deleteStoreService - Storage Cleanup', () => {
       ownerId: 'user-id-456',
     } as any));
 
-    await expect(deleteStoreService('store-id-123', 'user-id-456')).resolves.toEqual({ subdomain: 'test-store', name: 'Test Store' });
+    await expect(deleteStoreService('store-id-123', 'user-id-456')).resolves.toMatchObject({ subdomain: 'test-store', name: 'Test Store' });
 
     expect(mockDeleteStoreData).toHaveBeenCalledTimes(1);
   });
@@ -118,7 +118,7 @@ describe('deleteStoreService - Storage Cleanup', () => {
     mockStorageRemove.mockImplementation(async () => ({ error: { message: 'Storage unavailable' } } as unknown as { error: null }));
 
     // Deletion must succeed even when storage cleanup reports an error
-    await expect(deleteStoreService('store-id-123', 'user-id-456')).resolves.toEqual({ subdomain: 'test-store', name: 'Test Store' });
+    await expect(deleteStoreService('store-id-123', 'user-id-456')).resolves.toMatchObject({ subdomain: 'test-store', name: 'Test Store' });
 
     expect(mockDeleteStoreData).toHaveBeenCalledTimes(1);
   });

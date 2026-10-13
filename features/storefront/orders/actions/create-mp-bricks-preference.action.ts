@@ -64,7 +64,7 @@ export async function createMpBricksPreferenceAction(input: {
     }
 
     const preferenceClient = new Preference(getMercadoPagoConfigForToken(sellerAccessToken))
-    const notificationUrl = process.env.MP_ORDERS_WEBHOOK_URL ?? undefined
+    const notificationUrl = process.env.MP_WEBHOOK_URL ?? undefined
 
     const preference = await preferenceClient.create({
       body: {

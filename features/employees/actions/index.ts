@@ -5,3 +5,4 @@ export { editEmployeeAction } from '@/features/employees/actions/edit-employee.a
 export { removeEmployeeAction } from '@/features/employees/actions/remove-employee.action';
 export { acceptInvitationAction } from '@/features/employees/actions/accept-invitation.action';
 export { declineInvitationAction } from '@/features/employees/actions/decline-invitation.action';
+export { leaveStoreAction } from '@/features/employees/actions/leave-store.action';

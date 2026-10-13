@@ -28,7 +28,7 @@ function BaseCard({
     className,
     variant = "default",
     padding = "none",
-    rounded = "xl",
+    rounded = "sm",
     hover = "none",
     asChild,
     size = "md",

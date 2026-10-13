@@ -1,12 +1,11 @@
 import { Prisma } from '@prisma/client'
 
-import type { PrismaTransactionClient } from '@/features/global/types'
 import { createInventoryReservation } from '@/features/sales/data/create-inventory-reservation.data'
 import { getLastSaleNumberData } from '@/features/sales/data/get-last-sale-number.data'
 import { getVariantPricesData } from '@/features/sales/data/get-variant-prices.data'
 import { createOrderEventData } from '@/features/sales/utils/create-order-event-data'
 import { GUEST_ORDER_ERROR_MESSAGES } from '@/features/storefront/orders/constants/guest-order.messages'
-import { computeAvailableQuantity } from '@/features/storefront/orders/data/get-available-quantity.data'
+import { validateAvailableStockData } from '@/features/storefront/orders/data/get-available-quantity.data'
 import type {
   ComputeShippingTotalInput,
   CreateStorefrontOrderDataInput,
@@ -14,9 +13,7 @@ import type {
 } from '@/features/storefront/orders/types/create-storefront-order.types'
 import { prisma } from '@/lib/prisma'
 
-import type { PrismaClient } from '@prisma/client'
-
-const { Decimal, sql } = Prisma
+const { Decimal } = Prisma
 
 /**
  * Compute Shipping Total
@@ -50,50 +47,6 @@ export function computeShippingTotal(params: ComputeShippingTotalInput): number 
   if (effectiveThreshold !== null && subtotal >= effectiveThreshold) return 0
 
   return effectiveRate
-}
-
-async function lockVariantInventoryRow(
-  variantId: string,
-  branchId: string,
-  tx: PrismaTransactionClient | PrismaClient
-) {
-  await tx.$executeRaw(
-    sql`SELECT 1 FROM variant_inventory WHERE variant_id = ${variantId} AND branch_id = ${branchId} FOR UPDATE`
-  )
-}
-
-/**
- * Validates reservable stock for a single variant.
- * Uses computeAvailableQuantity (from the shared helper) to calculate
- * available units within the current transaction context.
- */
-async function validateReservableStock(
-  variantId: string,
-  branchId: string,
-  requestedQuantity: number,
-  tx: PrismaTransactionClient | PrismaClient
-) {
-  // Lock first so that the read is consistent across concurrent orders
-  await lockVariantInventoryRow(variantId, branchId, tx)
-
-  const available = await computeAvailableQuantity(variantId, branchId, tx)
-
-  // computeAvailableQuantity returns 0 when the variant is not found
-  if (available === 0 && requestedQuantity > 0) {
-    const variantCheck = await tx.productVariant.findUnique({
-      where: { id: variantId },
-      select: { id: true },
-    })
-    if (!variantCheck) {
-      throw new Error(`Variant not found: ${variantId}`)
-    }
-  }
-
-  if (available < requestedQuantity) {
-    throw new Error(
-      `Insufficient stock for variant ${variantId} at branch ${branchId}. Available: ${available}, Requested: ${requestedQuantity}`
-    )
-  }
 }
 
 /**
@@ -136,7 +89,7 @@ export async function createStorefrontOrderData(
     // concurrent orders share overlapping variants locked in different orders.
     const sortedItems = [...items].sort((a, b) => a.variantId.localeCompare(b.variantId))
     for (const item of sortedItems) {
-      await validateReservableStock(item.variantId, branchId, item.quantity, tx)
+      await validateAvailableStockData(item.variantId, branchId, item.quantity, tx)
     }
 
     const subtotal = items.reduce((sum, item) => {

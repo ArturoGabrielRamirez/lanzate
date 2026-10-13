@@ -21,6 +21,7 @@ const employeeBaseSchema = {
   can_create_products: yup.boolean().required().default(false),
   can_update_products: yup.boolean().required().default(false),
   can_manage_stock: yup.boolean().required().default(false),
+  can_approve_batch_adjustments: yup.boolean().required().default(false),
   can_process_refunds: yup.boolean().required().default(false),
   can_view_reports: yup.boolean().required().default(false),
   can_manage_employees: yup.boolean().required().default(false),

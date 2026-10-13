@@ -1,10 +1,11 @@
 'use client'
 
-import { ReceiptText } from 'lucide-react'
+import { ReceiptText, RefreshCw } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 
 import { Badge } from '@/features/global/components/badge/badge'
 import { BaseSurface } from '@/features/global/components/base-surface/base-surface'
+import { Button } from '@/features/global/components/button/button'
 import { Title } from '@/features/global/components/typography/title/title'
 import { POS_LAST_ORDERS_COUNT } from '@/features/sales/constants/pos'
 import { usePosLastOrders } from '@/features/sales/hooks/use-pos-last-orders'
@@ -33,7 +34,7 @@ function formatTimeAgo(isoString: string, locale: string): string {
   return rtf.format(-Math.floor(diffH / 24), 'day')
 }
 
-function LifecycleBadge({ status }: { status: string }) {
+export function LifecycleBadge({ status }: { status: string }) {
   const t = useTranslations('orders.lifecycleStatus')
   const colorMap: Record<string, string> = {
     OPEN: 'bg-blue-500/10 text-blue-600 border-blue-500/20',
@@ -53,7 +54,7 @@ function LifecycleBadge({ status }: { status: string }) {
   )
 }
 
-function PaymentBadge({ status }: { status: string }) {
+export function PaymentBadge({ status }: { status: string }) {
   const t = useTranslations('orders.paymentStatus')
   const variantMap: Record<string, 'default' | 'destructive' | 'secondary' | 'outline'> = {
     PAID: 'default',
@@ -69,7 +70,7 @@ function PaymentBadge({ status }: { status: string }) {
   )
 }
 
-function OrderRowSkeleton() {
+export function OrderRowSkeleton() {
   return (
     <div className="flex items-center gap-2 py-2.5 border-b border-border/40 last:border-0">
       <Skeleton className="h-3 w-9 rounded shrink-0" />
@@ -127,7 +128,7 @@ function PosLastOrderRow({ order, subdomain }: { order: PosLastOrder; subdomain:
 
 function PosLastOrders({ storeId, subdomain }: PosLastOrdersProps) {
   const t = useTranslations('store.sales.pos')
-  const { lastOrders, isPending } = usePosLastOrders(storeId || null)
+  const { lastOrders, isPending, refresh } = usePosLastOrders(storeId || null)
 
   return (
     <BaseSurface padding="md" rounded="lg" className="flex flex-col gap-3 w-full" grainy>
@@ -138,12 +139,24 @@ function PosLastOrders({ storeId, subdomain }: PosLastOrdersProps) {
             {t('lastOrdersPlaceholderTitle')}
           </Title>
         </div>
-        <Link
-          href={`/stores/${subdomain}/orders`}
-          className="text-xs text-primary hover:text-primary/80 transition-colors shrink-0"
-        >
-          {t('viewMore')}
-        </Link>
+        <div className="flex items-center gap-2 shrink-0">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            onClick={refresh}
+            tooltip={t('lastOrdersDrawer.refresh')}
+            className="text-muted-foreground hover:text-foreground"
+          >
+            <RefreshCw size={12} className={isPending ? 'animate-spin' : ''} />
+          </Button>
+          <Link
+            href={`/stores/${subdomain}/orders`}
+            className="text-xs text-primary hover:text-primary/80 transition-colors"
+          >
+            {t('viewMore')}
+          </Link>
+        </div>
       </div>
 
       {isPending ? (

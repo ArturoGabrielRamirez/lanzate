@@ -13,6 +13,7 @@ import {
 } from '@react-email/components';
 import * as React from 'react';
 
+import { EmailHeader } from '@/features/global/components/email-templates/EmailHeader';
 import { BRAND_COLOR, LANZATE_URL } from '@/features/global/components/email-templates/constants';
 import type { FirstProductEmailProps } from '@/features/global/types/email.types';
 
@@ -32,17 +33,7 @@ export function FirstProductEmail({ email, productName }: FirstProductEmailProps
         <Body className="bg-black text-gray-100 font-sans p-4">
           <Container className="bg-[#1a1a1a] p-8 rounded-xl max-w-lg border border-[#2a2a2a]">
             {/* Header */}
-            <Section className="text-center mb-8">
-              <Heading
-                  className="text-[28px] font-bold mb-2"
-                  style={{ color: BRAND_COLOR }}
-                >
-                  Lanzate
-                </Heading>
-              <Text className="text-gray-400 text-sm m-0">
-                ¡Primer producto creado!
-              </Text>
-            </Section>
+            <EmailHeader subtitle="¡Primer producto creado!" />
 
             {/* Product name highlight */}
             <Section

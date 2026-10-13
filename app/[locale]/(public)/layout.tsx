@@ -1,5 +1,6 @@
 import { CookiePanel } from '@/features/global/components/cookie-banner/cookie-banner';
-import { LandingFooter, LandingHeader } from '@/features/layout/components';
+import { IndustrialLandingFooter } from '@/features/landing/components/industrial/landing-footer';
+import { IndustrialLandingHeader } from '@/features/landing/components/industrial/landing-header';
 import { LAYOUT_PRIVACY_ROUTE, LAYOUT_TERMS_ROUTE } from '@/features/layout/constants/routes';
 import type { LocaleLayoutPropsWithParams } from '@/features/layout/types';
 
@@ -13,8 +14,8 @@ import type { LocaleLayoutPropsWithParams } from '@/features/layout/types';
  * - Background grid pattern for visual interest
  * - Gradient overlay for reduced brightness and better readability
  * - Responsive header and footer
- * - Flexible main content area that grows to fill available space
- * - Optimized for both full-width content (landing) and centered forms (auth)
+ * - Flexible main content area that grows to fill available space, stretching
+ *   its single child to the full height between header and footer
  * - Cookie consent banner shown to first-time visitors
  *
  * Visual Design:
@@ -44,8 +45,7 @@ import type { LocaleLayoutPropsWithParams } from '@/features/layout/types';
  * // - /[locale]/privacy-policy
  * // - /[locale]/cookies
  */
-export default async function PublicLayout({ children, params }: LocaleLayoutPropsWithParams) {
-    const { locale } = await params;
+export default async function PublicLayout({ children }: LocaleLayoutPropsWithParams) {
     return (
         <>
 
@@ -56,18 +56,18 @@ export default async function PublicLayout({ children, params }: LocaleLayoutPro
             {/* <div className="absolute inset-0 bg-linear-to-b from-transparent via-background/50 to-card" /> */}
 
             {/* Header - Fixed at top with navigation and branding */}
-            <LandingHeader />
+            <IndustrialLandingHeader />
 
             {/* Main Content Area - Flexible container that grows to fill space */}
             {/* Note: Individual pages implement their own container structure */}
             {/* - Landing page: full-width sections */}
             {/* - Auth pages: centered containers with consistent padding */}
-            <main className="grow flex items-center justify-center z-1">
+            <main className="grow flex z-1">
                 {children}
             </main>
 
             {/* Footer - Fixed at bottom with links and copyright */}
-            <LandingFooter locale={locale} />
+            <IndustrialLandingFooter />
 
             {/* Cookie consent banner — shown on first visit, dismissed via localStorage */}
             <CookiePanel

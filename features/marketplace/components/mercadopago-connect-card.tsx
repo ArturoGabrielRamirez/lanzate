@@ -1,6 +1,7 @@
 'use client'
 
-import { Link2, Link2Off, RefreshCw } from 'lucide-react'
+import { ExternalLink, Link2, Link2Off, RefreshCw } from 'lucide-react'
+import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useState, useTransition } from 'react'
@@ -11,6 +12,7 @@ import { Button } from '@/features/global/components/button/button'
 import { disconnectMercadoPagoAction } from '@/features/marketplace/actions/disconnect-mercadopago.action'
 import { getMercadoPagoConnectionStatusAction } from '@/features/marketplace/actions/get-mercadopago-connection-status.action'
 import { initiateMercadoPagoConnectAction } from '@/features/marketplace/actions/initiate-mercadopago-connect.action'
+import { MARKETPLACE_COMMISSION_BY_PLAN } from '@/features/marketplace/constants/commission.constants'
 import type { MercadoPagoConnectCardProps } from '@/features/marketplace/types/components'
 import { Badge } from '@/features/shadcn/components/ui/badge'
 
@@ -23,7 +25,7 @@ const BADGE_VARIANT_BY_STATUS: Record<MpConnectionStatus, 'default' | 'secondary
   DISCONNECTED: 'outline',
 }
 
-export function MercadoPagoConnectCard({ storeId, initialStatus }: MercadoPagoConnectCardProps) {
+export function MercadoPagoConnectCard({ storeId, initialStatus, accountType, subdomain, locale }: MercadoPagoConnectCardProps) {
   const t = useTranslations('store.settings.payments.mercadopagoConnect')
   const [status, setStatus] = useState(initialStatus)
   const [isConnecting, startConnecting] = useTransition()
@@ -129,12 +131,26 @@ export function MercadoPagoConnectCard({ storeId, initialStatus }: MercadoPagoCo
                 <span className="font-medium">{status.connectedAt.toLocaleDateString()}</span>
               </div>
             )}
+            <div className="flex justify-between gap-2">
+              <span className="text-muted-foreground">{t('commissionLabel')}</span>
+              <span className="font-medium">
+                {MARKETPLACE_COMMISSION_BY_PLAN[accountType] > 0
+                  ? `${(MARKETPLACE_COMMISSION_BY_PLAN[accountType] * 100).toFixed(0)}%`
+                  : t('commissionNoFee')}
+              </span>
+            </div>
           </div>
         )}
 
         <div className="flex items-center gap-2">
           {status.status === 'CONNECTED' ? (
             <>
+              <Button variant="outline" size="sm" asChild>
+                <Link href={`/${locale}/stores/${subdomain}/settings/payments/mp-account`}>
+                  <ExternalLink className="size-4" />
+                  {t('viewAccountButton')}
+                </Link>
+              </Button>
               <Button
                 variant="outline"
                 size="sm"

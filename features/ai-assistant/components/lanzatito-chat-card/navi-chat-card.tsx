@@ -296,6 +296,8 @@ export function NaviChatCard({
             ? 'items-center justify-center cursor-pointer select-none'
             : 'items-center justify-center pointer-events-none opacity-0',
         )}
+        padding="sm"
+        rounded="sm"
         grainy
         interactive={!isExpanded}
         onClick={!isExpanded ? () => setIsExpanded(true) : undefined}

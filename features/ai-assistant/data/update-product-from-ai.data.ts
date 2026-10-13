@@ -13,6 +13,16 @@
  * - Only the first variant's price and the first inventory entry's quantity are
  *   updated. For products with multiple variants this is intentional — the AI
  *   assistant is designed for single-variant "simple" products.
+ * - If a stock change is requested but the product's variant has inventory
+ *   rows in more than one branch, the whole update is rejected (not applied
+ *   partially) — the assistant has no branch-selection concept, so guessing
+ *   which branch to overwrite is unsafe (docs/inventory-stock-write.md
+ *   hallazgo 3).
+ * - If a stock change is requested on a product with `tracksExpiry: true`,
+ *   the whole update is rejected — stock for those products must only move
+ *   through ProductBatch (create-batch.service.ts), never a direct
+ *   VariantInventory write, same rule the dashboard's updateInventoryService
+ *   now enforces server-side (docs/inventory-stock-write.md hallazgo 5).
  * - Queries are split (not nested) to avoid potential Prisma adapter issues
  *   with deeply nested includes containing `take`/`orderBy` modifiers.
  *
@@ -34,6 +44,7 @@ export async function updateProductFromAiData(
       name: true,
       brand: true,
       storeId: true,
+      tracksExpiry: true,
     },
   });
 
@@ -45,6 +56,44 @@ export async function updateProductFromAiData(
     throw new Error(
       `Product "${input.productId}" does not belong to store "${input.storeId}".`
     );
+  }
+
+  // Step 1.4: Reject upfront if a stock change is requested on a product
+  // with tracksExpiry — its stock must only move through ProductBatch, and
+  // the assistant has no concept of batches/expiry dates
+  // (docs/inventory-stock-write.md hallazgo 5).
+  if (input.stock !== undefined && existing.tracksExpiry) {
+    throw new Error(
+      'Este producto tiene control de vencimientos activado — el stock se gestiona mediante lotes, no se puede editar directamente. Ajustalo desde Operaciones → Vencimientos en el dashboard.'
+    );
+  }
+
+  // Step 1.5: When a stock change is requested, reject upfront (before any
+  // write) if the product has inventory rows in more than one branch — the
+  // AI assistant has no concept of branch selection, so silently picking
+  // "whichever row was created first" would overwrite a branch the user
+  // never chose or saw (docs/inventory-stock-write.md hallazgo 3). Checking
+  // before Step 2's product-field update avoids a partial write: the whole
+  // edit fails clean instead of applying name/price/category changes while
+  // rejecting only the stock part.
+  if (input.stock !== undefined) {
+    const variantForStock = await prisma.productVariant.findFirst({
+      where: { productId: input.productId },
+      orderBy: { createdAt: 'asc' },
+      select: { id: true },
+    });
+
+    if (variantForStock) {
+      const inventoryRowCount = await prisma.variantInventory.count({
+        where: { variantId: variantForStock.id },
+      });
+
+      if (inventoryRowCount > 1) {
+        throw new Error(
+          'Este producto tiene stock registrado en más de una sucursal. Para evitar pisar la cantidad equivocada, ajustá el stock desde el panel de inventario del dashboard, donde podés elegir la sucursal.'
+        );
+      }
+    }
   }
 
   // Step 2: Update product fields when provided

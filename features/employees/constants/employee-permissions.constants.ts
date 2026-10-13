@@ -4,6 +4,7 @@ export const PERMISSION_LABELS: Record<string, string> = {
   can_create_products: 'Crear productos',
   can_update_products: 'Editar y eliminar productos',
   can_manage_stock: 'Gestionar stock y vencimientos',
+  can_approve_batch_adjustments: 'Aprobar ajustes de lotes y holds de crédito',
   can_process_refunds: 'Procesar reembolsos',
   can_view_reports: 'Ver reportes y estadísticas',
   can_manage_employees: 'Gestionar empleados',
@@ -25,3 +26,7 @@ export const ROLE_BADGE_CLASSES: Record<string, string> = {
 };
 
 export const INVITATION_EXPIRY_DAYS = 7;
+
+export const EMPLOYEE_LIMIT_REACHED = 'EMPLOYEE_LIMIT_REACHED';
+
+export const EMPLOYEE_UNKNOWN_NAME_FALLBACK = 'Alguien';

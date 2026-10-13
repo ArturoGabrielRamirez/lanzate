@@ -750,8 +750,6 @@
       "storeIdRequired": "Store ID is required",
       "disabled": "This store is disabled. Contact the owner for more information.",
       "closed": "This store has been closed and can no longer be modified.",
-      "subdomainRequired": "Subdomain is required",
-      "storeIdRequired": "Store ID is required",
       "alreadyClosed": "This store is already closed.",
       "hasOpenOrders": "This store has orders in progress. Wait for them to complete or cancel before closing it.",
       "ownerPendingDeletion": "You can't close this store while your account has a pending deletion. Cancel the deletion in My Account > Danger Zone to be able to close it.",
@@ -819,6 +817,10 @@
       "batchNotFound": "Batch not found",
       "adjustmentNotFound": "No pending report found for this batch. Use 'Report for review' first to request the adjustment.",
       "batchAlreadyApproved": "This adjustment has already been approved",
+      "batchBranchArchived": "Can't approve this adjustment: the batch's branch has been archived",
+      "batchNotOnHold": "This batch doesn't have a pending supplier credit hold",
+      "creditedQuantityExceedsBatch": "Credited quantity can't exceed the batch quantity",
+      "productHasUntrackedStock": "This product already has stock that isn't declared in any batch. Adjust that stock to zero, or declare it as a batch first, before enabling expiry tracking.",
       "createFailed": "Failed to create batch",
       "actionFailed": "Failed to perform action on batch",
       "ownerPendingDeletion": "Batches can't be created while there's a pending account deletion — yours or the store owner's.",
@@ -888,6 +890,7 @@
       "invitationResent": "Invitation resent.",
       "invitationSent": "Invitation sent successfully.",
       "removed": "Employee removed successfully.",
+      "left": "You have left the team successfully.",
       "updated": "Employee updated successfully.",
       "welcomed": "Welcome to the team!"
     },
@@ -1909,7 +1912,10 @@
           "connectError": "We couldn't start the MercadoPago connection. Please try again.",
           "disconnectSuccess": "MercadoPago account disconnected",
           "disconnectError": "We couldn't disconnect your MercadoPago account. Please try again.",
-          "refreshError": "We couldn't refresh the connection status. Please try again."
+          "refreshError": "We couldn't refresh the connection status. Please try again.",
+          "commissionLabel": "Lanzate fee",
+          "commissionNoFee": "No fee (PRO plan)",
+          "viewAccountButton": "View account"
         }
       },
       "pos": {
@@ -2391,9 +2397,27 @@
           "transfer": "Transfer",
           "other": "Other",
           "account": "Account",
-          "mercadopago": "MercadoPago"
+          "mercadopago": "MercadoPago",
+          "mpQr": {
+            "loading": "Generating QR...",
+            "refresh": "Refresh QR",
+            "scanHint": "Scan to pay with MercadoPago",
+            "error": "Could not generate QR",
+            "paid": "Payment received!",
+            "paidAmount": "Payment received! {amount}",
+            "expired": "QR expired — generate a new one",
+            "clearCart": "Clear cart"
+          }
         },
-        "noAddress": "No address"
+        "noAddress": "No address",
+        "lastOrdersDrawer": {
+          "title": "Today's sales",
+          "refresh": "Refresh",
+          "empty": "No sales today",
+          "noMethod": "No method",
+          "openButton": "Today's sales",
+          "close": "Close"
+        }
       }
     },
     "media": {
@@ -2909,6 +2933,49 @@
         "nearExpiry": "This product has batches expiring soon — check the batch."
       }
     },
+    "marketplace": {
+      "accountDashboard": {
+        "title": "MP Account Dashboard",
+        "balanceCard": {
+          "title": "Account Balance",
+          "available": "Available",
+          "pending": "Pending",
+          "total": "Total",
+          "lastUpdated": "Updated at {time}"
+        },
+        "paymentsTable": {
+          "title": "Recent Payments",
+          "empty": "No recent payments",
+          "columns": {
+            "date": "Date",
+            "amount": "Amount",
+            "status": "Status",
+            "type": "Method",
+            "payer": "Payer"
+          },
+          "status": {
+            "approved": "Approved",
+            "pending": "Pending",
+            "in_process": "In process",
+            "rejected": "Rejected",
+            "cancelled": "Cancelled",
+            "other": "Other"
+          },
+          "paymentType": {
+            "credit_card": "Credit card",
+            "debit_card": "Debit card",
+            "account_money": "Account money",
+            "ticket": "Cash",
+            "bank_transfer": "Bank transfer",
+            "other": "Other"
+          }
+        }
+      },
+      "ownerOnly": {
+        "title": "Owner-only setting",
+        "description": "The MercadoPago connection can only be managed by the store owner."
+      }
+    },
     "accessDenied": {
       "backToDashboard": "Back to dashboard",
       "description": "You do not have permission to view this section. Ask the {storeName} administrator to grant you the corresponding permission.",
@@ -2958,7 +3025,11 @@
         "removeAria": "Remove employee",
         "removeDialogTitle": "Remove employee?",
         "removeDialogDescription": "{name} will lose access to the store panel.",
-        "removeConfirm": "Remove"
+        "removeConfirm": "Remove",
+        "leaveAria": "Leave the team",
+        "leaveDialogTitle": "Leave the team?",
+        "leaveDialogDescription": "You will immediately lose access to the store panel. This action is irreversible.",
+        "leaveConfirm": "Leave"
       },
       "inviteDialog": {
         "title": "Invite employee",
@@ -3312,6 +3383,22 @@
       "actionError": "An error occurred. Please try again.",
       "close": "Close"
     },
+    "accountNotifications": {
+      "title": "Notifications",
+      "empty": "No new notifications",
+      "ariaLabel": "Account notifications",
+      "ariaLabelWithCount": "{count} unread {count, plural, one {notification} other {notifications}}",
+      "markAllRead": "Mark all as read",
+      "close": "Close",
+      "types": {
+        "EMPLOYEE_INVITE_ACCEPTED": "{name} accepted your invitation to {storeName}",
+        "EMPLOYEE_INVITE_REJECTED": "{name} declined your invitation to {storeName}",
+        "ADDED_TO_STORE": "You were added as a collaborator to {storeName}",
+        "PLAN_CHANGED": "Your plan changed to {planName}",
+        "PLAN_ACTIVATED": "Your {planName} plan was activated",
+        "PLAN_CANCELLED": "Your subscription was cancelled"
+      }
+    },
     "detailsItem": {
       "viewDetailTooltip": "View detail",
       "editTooltip": "Edit"
@@ -3517,6 +3604,7 @@
       "actions": {
         "cancel": "Cancel order",
         "cancelConfirmation": "Are you sure you want to cancel this order?",
+        "cancelRefundNote": "Refunding money is independent from restocking inventory — you can process a refund at any time, even after cancelling this order.",
         "cancelSuccess": "Order cancelled",
         "print": "Print receipt",
         "refund": "Refund",
@@ -3550,9 +3638,16 @@
         "revokeAccessTitle": "Revoke digital access",
         "revokeAccessDescription": "This will revoke the customer digital access. They will no longer be able to download the product."
       },
+      "chargeback": {
+        "title": "Chargeback in dispute",
+        "description": "MercadoPago held {amount} on {date} due to a chargeback initiated by the buyer.",
+        "hint": "You have up to 14 business days to submit evidence (proof of delivery, screenshots, etc.) in the MercadoPago portal.",
+        "cta": "Manage in MercadoPago"
+      },
       "addPaymentDescription": "Pending amount: {pending}",
       "lockedAmountHint": "Amount locked — multiple payments are disabled for this store.",
       "refundDescription": "Refund up to {amount} back to the customer. This records the refund in Lanzate — if the payment was made via MercadoPago, issue the actual money transfer from your MercadoPago account (Activity → Refund money); it isn't triggered automatically from here.",
+      "cancelledRefundNotice": "This order is cancelled. You can still refund the money — it's independent from restocking inventory.",
       "refundReason": "Refund reason",
       "refundReasonPlaceholder": "Optional note for the refund",
       "itemsReturned": "Items were returned to inventory",
@@ -3699,6 +3794,8 @@
       "negativeQuantity": "Quantity cannot be negative",
       "insufficientStock": "Insufficient stock at source branch",
       "branchesDifferentStores": "Branches must belong to the same store",
+      "stockManagedByExpiry": "This product's stock is managed through expiry batches. Manage it from Operations → Expiry.",
+      "inventoryConflict": "The stock changed since you opened this form. Refresh the value and try again.",
       "reviewCreateFailed": "Failed to submit review",
       "reviewNotFound": "Review not found",
       "reviewAlreadyExists": "You have already reviewed this product",
@@ -4754,6 +4851,119 @@
       }
     }
   },
+  "landingV2": {
+    "frame": {
+      "tag": "LANZATE — SHEET 01",
+      "rev": "REV. A"
+    },
+    "nav": {
+      "hero": "Home",
+      "tagline": "Statement",
+      "intelligence": "Navi",
+      "system": "System",
+      "flow": "Flow",
+      "team": "Team",
+      "contact": "Contact"
+    },
+    "hero": {
+      "eyebrow": "Sales and inventory system",
+      "readout": {
+        "modules": "Modules in one panel",
+        "sync": "% of orders synced on reconnect",
+        "response": "Hours to a support reply"
+      },
+      "mockup": {
+        "title": "Sales panel",
+        "tags": {
+          "inventory": "Inventory synced",
+          "barcode": "Barcode scan",
+          "sales": "Live sales",
+          "domain": "Your own subdomain",
+          "ai": "AI built in",
+          "whatsapp": "WhatsApp connected"
+        }
+      }
+    },
+    "tagline": {
+      "eyebrow": "01 / Statement",
+      "line1": "Every sale, every product, every restock.",
+      "line2": "Tracked with engineering precision, even when you are not watching.",
+      "figureCaption": "FIG. 01 — STATEMENT"
+    },
+    "intelligence": {
+      "eyebrow": "02 / Navi and WhatsApp",
+      "title": "Your AI assistant, in the panel and on WhatsApp",
+      "subtitle": "The same intelligence that runs your panel answers your customers on WhatsApp, without you typing a word.",
+      "navi": {
+        "label": "Navi — your panel's assistant",
+        "description": "Ask about your sales, add products by describing them, and get low stock alerts, all in plain language.",
+        "demo": {
+          "user": "How much did I sell this week?",
+          "reply": "$284,300 across 37 orders, 12% more than last week."
+        }
+      },
+      "whatsapp": {
+        "label": "Navi on WhatsApp — for your customers",
+        "description": "Your customers ask about stock, prices and hours on WhatsApp, no install required and no typing from you.",
+        "demo": {
+          "user": "Do you have the jacket in size M?",
+          "reply": "Yes, 4 left in stock. $45."
+        }
+      }
+    },
+    "system": {
+      "eyebrow": "03 / System",
+      "title": "Four modules. One panel.",
+      "rows": {
+        "barcode": {
+          "caption": "Active scan",
+          "readout": "Instant read"
+        },
+        "allinone": {
+          "caption": "Connected devices",
+          "mobile": "Phone",
+          "tablet": "Tablet",
+          "desktop": "Desktop"
+        },
+        "domain": {
+          "caption": "Your subdomain",
+          "preview": "yourbrand.lanzate.com"
+        },
+        "speed": {
+          "caption": "Connection status",
+          "offline": "Offline",
+          "online": "Synced"
+        }
+      }
+    },
+    "flow": {
+      "eyebrow": "04 / Flow",
+      "title": "From idea to first sale",
+      "subtitle": "Three steps, no hidden steps.",
+      "steps": {
+        "step1": {
+          "title": "Create your store",
+          "description": "Pick your subdomain and set up your business details in minutes."
+        },
+        "step2": {
+          "title": "Load your catalog",
+          "description": "Add products, prices and stock by hand or with your barcode reader."
+        },
+        "step3": {
+          "title": "Start selling",
+          "description": "Take orders online or ring them up at the register, with or without internet."
+        }
+      }
+    },
+    "team": {
+      "eyebrow": "05 / Team",
+      "figureCaption": "FIG. 05 — TEAM"
+    },
+    "contact": {
+      "eyebrow": "06 / Contact",
+      "figureCaption": "FIG. 06 — CONTACT"
+    }
+  },
   "storefront": {
     "header": {
       "products": "Products",
@@ -4775,9 +4985,11 @@
       "noPrice": "No price",
       "newBadge": "New",
       "saleBadge": "Sale",
+      "outOfStockBadge": "Out of stock",
       "descriptionHeading": "Description",
       "addToCart": "Add to cart",
       "noStock": "Out of stock",
+      "maxInCart": "You already have the max available in your cart",
       "loading": "Checking stock...",
       "selectVariant": "Select a variant",
       "promoBadge": "Promo: {name}",
@@ -4875,7 +5087,8 @@
       "branch": {
         "title": "Branch",
         "emptyCart": "Add products to your cart to see available branches.",
-        "disabledTooltip": "Insufficient stock at this branch for one or more cart items."
+        "disabledTooltip": "Insufficient stock at this branch for one or more cart items.",
+        "allDisabled": "There isn't enough stock at any branch for the items in your cart."
       },
       "fulfillment": {
         "title": "Fulfillment type",
@@ -5232,7 +5445,8 @@
       "usbScanner": "USB Scanner",
       "fullscreen": "Toggle Fullscreen",
       "storeSelector": "Change Store",
-      "branchSelector": "Change Branch"
+      "branchSelector": "Change Branch",
+      "lastOrders": "Last Sales"
     },
     "profile": {
       "tab1": "Profile Tab",
@@ -5377,7 +5591,8 @@
       "newStore": "New store",
       "viewDetail": "View detail",
       "filter": "Filter",
-      "pages": "Pages"
+      "pages": "Pages",
+      "lastOrders": "Last Sales"
     },
     "conditions": {
       "withCartItems": "With cart items",

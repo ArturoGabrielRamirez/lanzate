@@ -15,6 +15,7 @@ import { describe, it, expect } from 'bun:test';
 
 import type { BranchPaymentMethodConfig } from '@/features/stores/types/branch-payment-methods.types';
 import type { BranchSetupStatus } from '@/features/stores/types/branch-setup.types';
+
 import type { SurchargeType } from '@prisma/client';
 
 // -------------------------------------------------------------------

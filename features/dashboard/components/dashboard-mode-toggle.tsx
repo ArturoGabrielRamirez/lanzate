@@ -12,15 +12,20 @@ import { useTranslations } from 'next-intl';
 import { useDashboardMode } from '@/features/dashboard/providers/dashboard-mode-provider';
 import type { DashboardMode } from '@/features/dashboard/types';
 import { Badge } from '@/features/global/components/badge/badge';
+import { cn } from '@/features/shadcn/utils/cn';
 
 const DASHBOARD_MODES: DashboardMode[] = ['selling', 'buying'];
 
-export function DashboardModeToggle() {
+interface DashboardModeToggleProps {
+  className?: string;
+}
+
+export function DashboardModeToggle({ className }: DashboardModeToggleProps) {
   const t = useTranslations('dashboard.header.modeToggle');
   const { mode, setMode } = useDashboardMode();
 
   return (
-    <div className="flex items-center gap-2 relative right-0 -top-1 ml-10">
+    <div className={cn('flex items-center gap-2', className)}>
       {DASHBOARD_MODES.map((value) => (
         <button
           key={value}

@@ -31,12 +31,14 @@ export type StoreEmployeePermissions = Pick<
   | 'can_create_products'
   | 'can_update_products'
   | 'can_manage_stock'
+  | 'can_approve_batch_adjustments'
   | 'can_process_refunds'
   | 'can_view_reports'
   | 'can_manage_employees'
   | 'can_manage_branches'
   | 'can_manage_store'
   | 'can_manage_promotions'
+  | 'can_approve_batch_adjustments'
 >;
 
 export type StoreAccessContext =
@@ -73,6 +75,7 @@ export interface InviteEmployeePayload {
   can_create_products: boolean;
   can_update_products: boolean;
   can_manage_stock: boolean;
+  can_approve_batch_adjustments: boolean;
   can_process_refunds: boolean;
   can_view_reports: boolean;
   can_manage_employees: boolean;
@@ -88,6 +91,7 @@ export interface EditEmployeePayload {
   can_create_products: boolean;
   can_update_products: boolean;
   can_manage_stock: boolean;
+  can_approve_batch_adjustments: boolean;
   can_process_refunds: boolean;
   can_view_reports: boolean;
   can_manage_employees: boolean;
@@ -107,6 +111,8 @@ export interface EmployeesTableProps {
   employees: StoreEmployeeWithUser[];
   storeId: string;
   subdomain: string;
+  isOwner: boolean;
+  currentUserId: string;
 }
 
 export interface PendingInvitationsTableProps {
@@ -150,16 +156,22 @@ export interface EmployeesPageContentProps {
   subdomain: string;
   /** Account type for employee invitation gate limit checking */
   accountType: AccountType;
+  isOwner: boolean;
+  currentUserId: string;
 }
 
 export interface EmployeeRowActionsProps {
   employee: StoreEmployeeWithUser;
   subdomain: string;
+  isOwner: boolean;
+  isSelf: boolean;
 }
 
 export interface EmployeeCardRowProps {
   employee: StoreEmployeeWithUser;
   subdomain: string;
+  isOwner: boolean;
+  isSelf: boolean;
 }
 
 export interface InvitationCardRowProps {

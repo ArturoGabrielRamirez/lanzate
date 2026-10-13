@@ -215,8 +215,14 @@ export async function createPosOrderTransaction(
     }
 
     if (checkoutMode === 'RESERVED') {
-      // Validate availability and reserve stock (soft hold, no deduction)
-      for (const item of items) {
+      // Validate availability and reserve stock (soft hold, no deduction).
+      // Sorted by variantId before locking (validateVariantAvailabilityData
+      // takes a FOR UPDATE row lock) to avoid deadlocking against another
+      // transaction that locks the same two variants in the opposite order.
+      const sortedItems = [...items].sort((a, b) =>
+        (a.variantId ?? '').localeCompare(b.variantId ?? '')
+      )
+      for (const item of sortedItems) {
         if (item.variantId) {
           await validateVariantAvailabilityData(item.variantId, item.quantity, branchId, tx)
         }

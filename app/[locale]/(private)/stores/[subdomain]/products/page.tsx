@@ -46,6 +46,12 @@ export default async function ProductListPage({
   const accessContext = await requireStoreAccess(subdomain, dbUser.id, 'can_create_products');
   const storeId = accessContext.store.id;
 
+  // Gates the "Transferir stock" trigger on ProductCardRow (same criterion the
+  // server action already enforces in transferInventoryAction via
+  // requireStoreAccessForAction(storeId, userId, 'can_manage_stock')) — see
+  // docs/inventory-branch-transfer.md hallazgo 2.
+  const canManageStock = accessContext.isOwner || accessContext.permissions?.can_manage_stock === true;
+
   // The store's product limit is governed by the OWNER's plan, never the
   // acting employee's own (unrelated) subscription — same reasoning as
   // create-branch.service.ts (docs/account-store-branch-lifecycle.md §7,
@@ -56,6 +62,9 @@ export default async function ProductListPage({
   ]);
 
   const accountType = subscription?.accountType ?? DEFAULT_ACCOUNT_TYPE;
+
+  const isOwner = accessContext.isOwner;
+  const perms = accessContext.permissions ?? null;
 
   return (
     <ContainerInner className='grow flex flex-col gap-4'>
@@ -69,6 +78,7 @@ export default async function ProductListPage({
           storeId={storeId}
           subdomain={subdomain}
           searchParams={resolvedSearchParams}
+          canManageStock={canManageStock}
         />
       </Suspense>
     </ContainerInner>

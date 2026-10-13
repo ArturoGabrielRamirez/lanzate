@@ -63,7 +63,13 @@ export type SerializedProductVariant = Omit<ProductVariant, 'price' | 'promotion
   promotionalPrice: number | null;
   cost: number | null;
   totalStock: number;
-  inventory: { branchName: string; quantity: number }[];
+  /**
+   * branchDeletedAt is carried through (not filtered) so that downstream
+   * consumers needing "active branches only" semantics (e.g. the storefront
+   * out-of-stock indicator) can exclude archived branches without changing
+   * totalStock's existing all-branches semantics here.
+   */
+  inventory: { branchName: string; quantity: number; branchDeletedAt: Date | null }[];
   attributeValues?: {
     value: string;
     attribute: {
@@ -177,6 +183,7 @@ export interface UpdateInventoryInput {
   branchId: string;
   quantity: number;
   lowStockThreshold: number;
+  expectedUpdatedAt?: Date;
 }
 
 export interface CreateFullProductInput {

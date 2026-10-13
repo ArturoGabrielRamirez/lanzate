@@ -754,8 +754,6 @@
       "storeIdRequired": "El ID de la tienda es obligatorio",
       "disabled": "Esta tienda está deshabilitada. Contactá al dueño para más información.",
       "closed": "Esta tienda fue cerrada y ya no puede modificarse.",
-      "subdomainRequired": "El subdominio es obligatorio",
-      "storeIdRequired": "El ID de la tienda es obligatorio",
       "alreadyClosed": "Esta tienda ya está cerrada.",
       "hasOpenOrders": "Esta tienda tiene pedidos en curso. Esperá a que se completen o cancelen antes de cerrarla.",
       "ownerPendingDeletion": "No podés cerrar esta tienda mientras tu cuenta tenga un borrado pendiente. Cancelá el borrado en Mi cuenta > Zona de peligro para poder cerrarla.",
@@ -840,6 +838,10 @@
       "batchNotFound": "Lote no encontrado",
       "adjustmentNotFound": "No hay un reporte pendiente para este lote. Primero usá 'Reportar para revisión' para solicitar el ajuste.",
       "batchAlreadyApproved": "Este ajuste ya fue aprobado",
+      "batchBranchArchived": "No se puede aprobar este ajuste: la sucursal del lote fue archivada",
+      "batchNotOnHold": "Este lote no tiene un hold de crédito a proveedor pendiente",
+      "creditedQuantityExceedsBatch": "La cantidad acreditada no puede superar la cantidad del lote",
+      "productHasUntrackedStock": "Este producto ya tiene stock que no está declarado en ningún lote. Ajustá ese stock a cero, o declaralo como un lote primero, antes de activar el seguimiento de vencimiento.",
       "createFailed": "No se pudo crear el lote",
       "actionFailed": "No se pudo realizar la accion sobre el lote",
       "ownerPendingDeletion": "No se pueden crear lotes mientras haya un borrado de cuenta pendiente — tuyo o del dueño de la tienda.",
@@ -888,7 +890,8 @@
       "invitationDeclined": "Invitación rechazada.",
       "welcomed": "¡Bienvenido al equipo!",
       "updated": "Empleado actualizado exitosamente.",
-      "removed": "Empleado removido exitosamente."
+      "removed": "Empleado removido exitosamente.",
+      "left": "Renunciaste al equipo exitosamente."
     },
     "saleEvents": {
       "created": "Campaña creada exitosamente",
@@ -1918,7 +1921,10 @@
           "connectError": "No pudimos iniciar la conexión con MercadoPago. Intentá de nuevo.",
           "disconnectSuccess": "Cuenta de MercadoPago desconectada",
           "disconnectError": "No pudimos desconectar tu cuenta de MercadoPago. Intentá de nuevo.",
-          "refreshError": "No pudimos actualizar el estado de la conexión. Intentá de nuevo."
+          "refreshError": "No pudimos actualizar el estado de la conexión. Intentá de nuevo.",
+          "commissionLabel": "Comisión Lanzate",
+          "commissionNoFee": "Sin comisión (plan PRO)",
+          "viewAccountButton": "Ver cuenta"
         }
       },
       "pos": {
@@ -2400,9 +2406,27 @@
           "transfer": "Transferencia",
           "other": "Otro",
           "account": "Cuenta corriente",
-          "mercadopago": "MercadoPago"
+          "mercadopago": "MercadoPago",
+          "mpQr": {
+            "loading": "Generando QR...",
+            "refresh": "Actualizar QR",
+            "scanHint": "Escaneá para pagar con MercadoPago",
+            "error": "No se pudo generar el QR",
+            "paid": "¡Pago recibido!",
+            "paidAmount": "¡Pago recibido! {amount}",
+            "expired": "El QR expiró — generá uno nuevo",
+            "clearCart": "Limpiar carrito"
+          }
         },
-        "noAddress": "Sin dirección"
+        "noAddress": "Sin dirección",
+        "lastOrdersDrawer": {
+          "title": "Últimas ventas",
+          "refresh": "Actualizar",
+          "empty": "No hay ventas hoy",
+          "noMethod": "Sin método",
+          "openButton": "Últimas ventas",
+          "close": "Cerrar"
+        }
       }
     },
     "media": {
@@ -2918,6 +2942,49 @@
         "nearExpiry": "Este producto tiene lotes próximos a vencer — controlá el lote."
       }
     },
+    "marketplace": {
+      "accountDashboard": {
+        "title": "Dashboard de cuenta MP",
+        "balanceCard": {
+          "title": "Balance de cuenta",
+          "available": "Disponible",
+          "pending": "En proceso",
+          "total": "Total",
+          "lastUpdated": "Actualizado a las {time}"
+        },
+        "paymentsTable": {
+          "title": "Últimos cobros",
+          "empty": "No hay cobros recientes",
+          "columns": {
+            "date": "Fecha",
+            "amount": "Monto",
+            "status": "Estado",
+            "type": "Método",
+            "payer": "Pagador"
+          },
+          "status": {
+            "approved": "Aprobado",
+            "pending": "Pendiente",
+            "in_process": "En proceso",
+            "rejected": "Rechazado",
+            "cancelled": "Cancelado",
+            "other": "Otro"
+          },
+          "paymentType": {
+            "credit_card": "Tarjeta de crédito",
+            "debit_card": "Tarjeta de débito",
+            "account_money": "Dinero en cuenta",
+            "ticket": "Efectivo",
+            "bank_transfer": "Transferencia",
+            "other": "Otro"
+          }
+        }
+      },
+      "ownerOnly": {
+        "title": "Configuración exclusiva del propietario",
+        "description": "La conexión con MercadoPago solo puede ser gestionada por el propietario de la tienda."
+      }
+    },
     "employees": {
       "pageTitle": "Empleados",
       "activeCount": "{count, plural, one {# empleado activo} other {# empleados activos}}",
@@ -2962,7 +3029,11 @@
         "removeAria": "Remover empleado",
         "removeDialogTitle": "¿Remover empleado?",
         "removeDialogDescription": "{name} perderá acceso al panel de la tienda.",
-        "removeConfirm": "Remover"
+        "removeConfirm": "Remover",
+        "leaveAria": "Renunciar al equipo",
+        "leaveDialogTitle": "¿Renunciar al equipo?",
+        "leaveDialogDescription": "Perderás acceso al panel de la tienda de inmediato. Esta acción es irreversible.",
+        "leaveConfirm": "Renunciar"
       },
       "inviteDialog": {
         "title": "Invitar empleado",
@@ -3316,6 +3387,22 @@
       "actionError": "Ha ocurrido un error. Intentá de nuevo.",
       "close": "Cerrar"
     },
+    "accountNotifications": {
+      "title": "Notificaciones",
+      "empty": "No hay notificaciones nuevas",
+      "ariaLabel": "Notificaciones de cuenta",
+      "ariaLabelWithCount": "{count} {count, plural, one {notificación sin leer} other {notificaciones sin leer}}",
+      "markAllRead": "Marcar todo como leído",
+      "close": "Cerrar",
+      "types": {
+        "EMPLOYEE_INVITE_ACCEPTED": "{name} aceptó tu invitación para {storeName}",
+        "EMPLOYEE_INVITE_REJECTED": "{name} rechazó tu invitación para {storeName}",
+        "ADDED_TO_STORE": "Fuiste agregado como colaborador en {storeName}",
+        "PLAN_CHANGED": "Tu plan cambió a {planName}",
+        "PLAN_ACTIVATED": "Tu plan {planName} fue activado",
+        "PLAN_CANCELLED": "Tu suscripción fue cancelada"
+      }
+    },
     "detailsItem": {
       "viewDetailTooltip": "Ver detalle",
       "editTooltip": "Editar"
@@ -3522,6 +3609,7 @@
       "actions": {
         "cancel": "Cancelar orden",
         "cancelConfirmation": "¿Estás seguro de que querés cancelar esta orden?",
+        "cancelRefundNote": "El reembolso del dinero es independiente de la reposición de stock: podés procesarlo en cualquier momento, incluso después de cancelar esta orden.",
         "cancelSuccess": "Orden cancelada",
         "print": "Imprimir comprobante",
         "refund": "Reembolsar",
@@ -3555,9 +3643,16 @@
         "revokeAccessTitle": "Revocar acceso digital",
         "revokeAccessDescription": "Se revocará el acceso digital del cliente. Ya no podrá descargar el producto."
       },
+      "chargeback": {
+        "title": "Contracargo en disputa",
+        "description": "MercadoPago retuvo {amount} el {date} por un contracargo iniciado por el comprador.",
+        "hint": "Tenés hasta 14 días hábiles para presentar evidencia (comprobante de entrega, capturas, etc.) en el portal de MercadoPago.",
+        "cta": "Gestionar en MercadoPago"
+      },
       "addPaymentDescription": "Monto pendiente: {pending}",
       "lockedAmountHint": "Monto bloqueado — los pagos múltiples están desactivados en esta tienda.",
       "refundDescription": "Reembolsa hasta {amount} al cliente. Esto registra el reembolso en Lanzate — si el pago fue por MercadoPago, hacé la devolución real desde tu cuenta de MercadoPago (Actividad → Devolver dinero); no se ejecuta automáticamente desde acá.",
+      "cancelledRefundNotice": "Esta orden está cancelada. Podés reembolsar el dinero igual — es independiente de la reposición de stock.",
       "refundReason": "Motivo del reembolso",
       "refundReasonPlaceholder": "Nota opcional para el reembolso",
       "itemsReturned": "Los artículos fueron devueltos al inventario",
@@ -3703,6 +3798,8 @@
       "negativeQuantity": "La cantidad no puede ser negativa",
       "insufficientStock": "Stock insuficiente en la sucursal de origen",
       "branchesDifferentStores": "Las sucursales deben pertenecer a la misma tienda",
+      "stockManagedByExpiry": "El stock de este producto se gestiona mediante lotes de vencimiento. Administralo desde Operaciones → Vencimientos.",
+      "inventoryConflict": "El stock cambió desde que abriste este formulario. Actualizá el valor y volvé a intentar.",
       "reviewCreateFailed": "Error al enviar la reseña",
       "reviewNotFound": "Reseña no encontrada",
       "reviewAlreadyExists": "Ya has dejado una reseña para este producto",
@@ -4758,6 +4855,119 @@
       }
     }
   },
+  "landingV2": {
+    "frame": {
+      "tag": "LANZATE — FICHA 01",
+      "rev": "REV. A"
+    },
+    "nav": {
+      "hero": "Inicio",
+      "tagline": "Declaración",
+      "intelligence": "Navi",
+      "system": "Sistema",
+      "flow": "Flujo",
+      "team": "Equipo",
+      "contact": "Contacto"
+    },
+    "hero": {
+      "eyebrow": "Sistema de venta y stock",
+      "readout": {
+        "modules": "Módulos en un solo panel",
+        "sync": "% de pedidos sincronizados al reconectar",
+        "response": "Horas de respuesta en soporte"
+      },
+      "mockup": {
+        "title": "Panel de ventas",
+        "tags": {
+          "inventory": "Inventario sincronizado",
+          "barcode": "Lectura de código de barras",
+          "sales": "Ventas en tiempo real",
+          "domain": "Subdominio propio",
+          "ai": "IA integrada",
+          "whatsapp": "WhatsApp conectado"
+        }
+      }
+    },
+    "tagline": {
+      "eyebrow": "01 / Declaración",
+      "line1": "Cada venta, cada producto, cada reposición.",
+      "line2": "Con precisión de ingeniería, aunque tú no estés mirando.",
+      "figureCaption": "FIG. 01 — DECLARACIÓN"
+    },
+    "intelligence": {
+      "eyebrow": "02 / Navi y WhatsApp",
+      "title": "Tu asistente de IA, adentro y en WhatsApp",
+      "subtitle": "La misma inteligencia que gestiona tu panel responde a tus clientes por WhatsApp, sin que escribas una sola palabra.",
+      "navi": {
+        "label": "Navi — el asistente de tu panel",
+        "description": "Preguntale por tus ventas, cargá productos describiéndolos y recibí alertas de stock bajo, todo en lenguaje natural.",
+        "demo": {
+          "user": "¿Cuánto vendí esta semana?",
+          "reply": "$284.300 en 37 pedidos, un 12% más que la semana pasada."
+        }
+      },
+      "whatsapp": {
+        "label": "Navi en WhatsApp — para tus clientes",
+        "description": "Tus clientes preguntan stock, precios y horarios por WhatsApp, sin instalar nada y sin que vos contestes.",
+        "demo": {
+          "user": "¿Tenés la campera talle M?",
+          "reply": "Sí, quedan 4 en stock. $45.000."
+        }
+      }
+    },
+    "system": {
+      "eyebrow": "03 / Sistema",
+      "title": "Cuatro módulos. Un solo panel.",
+      "rows": {
+        "barcode": {
+          "caption": "Escaneo activo",
+          "readout": "Lectura instantánea"
+        },
+        "allinone": {
+          "caption": "Dispositivos conectados",
+          "mobile": "Celular",
+          "tablet": "Tablet",
+          "desktop": "Escritorio"
+        },
+        "domain": {
+          "caption": "Tu subdominio",
+          "preview": "tumarca.lanzate.com"
+        },
+        "speed": {
+          "caption": "Estado de conexión",
+          "offline": "Sin conexión",
+          "online": "Sincronizado"
+        }
+      }
+    },
+    "flow": {
+      "eyebrow": "04 / Flujo",
+      "title": "De la idea a la primera venta",
+      "subtitle": "Tres pasos, sin pasos ocultos.",
+      "steps": {
+        "step1": {
+          "title": "Creá tu tienda",
+          "description": "Elegí tu subdominio y definí los datos de tu negocio en minutos."
+        },
+        "step2": {
+          "title": "Cargá tu catálogo",
+          "description": "Subí productos, precios y stock, a mano o con tu lector de códigos."
+        },
+        "step3": {
+          "title": "Empezá a vender",
+          "description": "Recibí pedidos online o registrálos en el punto de venta, con o sin internet."
+        }
+      }
+    },
+    "team": {
+      "eyebrow": "05 / Equipo",
+      "figureCaption": "FIG. 05 — EQUIPO"
+    },
+    "contact": {
+      "eyebrow": "06 / Contacto",
+      "figureCaption": "FIG. 06 — CONTACTO"
+    }
+  },
   "storefront": {
     "meta": {
       "storeNotFound": "Tienda no encontrada",
@@ -4779,9 +4989,11 @@
       "noPrice": "Sin precio",
       "newBadge": "Nuevo",
       "saleBadge": "Oferta",
+      "outOfStockBadge": "Agotado",
       "descriptionHeading": "Descripción",
       "addToCart": "Agregar al carrito",
       "noStock": "Sin stock",
+      "maxInCart": "Ya tenés el máximo disponible en el carrito",
       "loading": "Verificando stock...",
       "selectVariant": "Seleccioná una variante",
       "promoBadge": "Promo: {name}",
@@ -4879,7 +5091,8 @@
       "branch": {
         "title": "Sucursal",
         "emptyCart": "Agregá productos al carrito para ver las sucursales disponibles.",
-        "disabledTooltip": "Stock insuficiente en esta sucursal para uno o más artículos del carrito."
+        "disabledTooltip": "Stock insuficiente en esta sucursal para uno o más artículos del carrito.",
+        "allDisabled": "No hay stock suficiente en ninguna sucursal para los productos de tu carrito."
       },
       "fulfillment": {
         "title": "Tipo de entrega",
@@ -5236,7 +5449,8 @@
       "usbScanner": "Lector USB",
       "fullscreen": "Pantalla completa",
       "storeSelector": "Cambiar tienda",
-      "branchSelector": "Cambiar sucursal"
+      "branchSelector": "Cambiar sucursal",
+      "lastOrders": "Últimas ventas"
     },
     "profile": {
       "tab1": "Pestaña Perfil",
@@ -5381,7 +5595,8 @@
       "newStore": "Nueva tienda",
       "viewDetail": "Ver detalle",
       "filter": "Filtrar",
-      "pages": "Páginas"
+      "pages": "Páginas",
+      "lastOrders": "Últimas ventas"
     },
     "conditions": {
       "withCartItems": "Con items en carrito",

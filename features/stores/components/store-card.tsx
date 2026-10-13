@@ -157,6 +157,8 @@ export function StoreCard({
         <DropDrawer>
           <BaseSurface
             className="group h-full min-h-30 flex flex-col items-center justify-center gap-3 w-full relative overflow-hidden"
+            padding="sm"
+            rounded="sm"
             grainy
             interactive
           >
@@ -176,6 +178,7 @@ export function StoreCard({
               layout="vertical"
               variant="ghost"
               className="bg-transparent"
+              padding={"none"}
               icon={
                 <Avatar
                   size="md"
@@ -221,12 +224,12 @@ export function StoreCard({
           {storeMenuContent}
         </DropDrawer>
       ) : (
-        <BaseSurface asChild grainy interactive>
-          <BaseCard
+        <BaseCard
             size="sm"
             hover="default"
-            rounded="md"
-            className="group grow justify-between dark:shadow-2xl"
+            rounded="sm"
+            grainy
+            className="group grow justify-between dark:shadow-2xl cursor-pointer select-none active:scale-[0.98]"
             padding="none"
           >
             <BaseCardHeader
@@ -369,7 +372,6 @@ export function StoreCard({
               </div>
             </BaseCardFooter>
           </BaseCard>
-        </BaseSurface>
       )}
     </motion.article>
   );

@@ -206,7 +206,7 @@ export interface CreateBatchDataInput {
 }
 
 export type BatchAdjustmentWithBatch = Prisma.BatchAdjustmentGetPayload<{
-  include: { batch: true };
+  include: { batch: { include: { branch: true } } };
 }>;
 
 export interface GetBatchesByProductParams {
@@ -304,6 +304,11 @@ export interface ResolveBatchHoldServiceInput {
   storeId: string;
   isOwnerOrAdmin: boolean;
   creditedQuantity?: number | null;
+}
+
+export interface EnableExpiryTrackingServiceInput {
+  productId: string;
+  storeId: string;
 }
 
 // ─── Utility Param Types ──────────────────────────────────────────────────────

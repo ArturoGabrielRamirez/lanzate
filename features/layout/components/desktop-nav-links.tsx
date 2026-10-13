@@ -42,11 +42,10 @@ export function DesktopNavLinks({ className }: DesktopNavLinksProps) {
           variant="link"
           asChild
           shortcutKey={link.letter}
-          className={
-            isActive(link.href)
-              ? 'text-primary'
-              : 'text-muted-foreground'
-          }
+          className={cn(
+            'font-mono text-[11px] uppercase tracking-wide',
+            isActive(link.href) ? 'text-primary' : 'text-muted-foreground',
+          )}
         >
           <Link href={link.href}>
             {link.label}

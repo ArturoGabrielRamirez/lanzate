@@ -4,13 +4,24 @@ import { getOrderDetailAction } from "@/features/sales/actions/get-order-detail.
 import { OrderDetailActionsCard } from "@/features/sales/components/order-detail/order-detail-actions-card";
 import type { OrderDetailActionsFetcherProps } from "@/features/sales/types/order-detail.types";
 
-export async function OrderDetailActionsFetcher({ orderId, storeId }: OrderDetailActionsFetcherProps) {
+export async function OrderDetailActionsFetcher({ orderId, storeId, canProcessRefunds }: OrderDetailActionsFetcherProps) {
   const result = await getOrderDetailAction(orderId, storeId);
 
   if (result.hasError || !result.payload) notFound();
 
   const order = result.payload;
-  const refundedTotal = order.refunds.reduce((sum, refund) => sum + refund.amount, 0);
+  // Only SUCCEEDED refunds reduce the refundable balance — must match
+  // sumSucceededOrderRefundsData's filter exactly (create-order-refund.service.ts),
+  // the function that actually enforces this server-side. OrderRefundStatus also
+  // has PENDING/FAILED (schema anticipates async refund processing), and nothing
+  // creates those today (every OrderRefund row, in-app or via the MercadoPago
+  // webhook, is created with status: 'SUCCEEDED'), but counting them here
+  // unconditionally would silently under-display the refundable balance the
+  // moment that changes — two independent implementations of the same business
+  // rule, only one of which was filtering correctly.
+  const refundedTotal = order.refunds
+    .filter((refund) => refund.status === 'SUCCEEDED')
+    .reduce((sum, refund) => sum + refund.amount, 0);
   const refundableAmount = Math.max(0, order.paidTotal - refundedTotal);
 
   return (
@@ -19,6 +30,7 @@ export async function OrderDetailActionsFetcher({ orderId, storeId }: OrderDetai
       lifecycleStatus={order.lifecycleStatus}
       refundableAmount={refundableAmount}
       currency={order.currency}
+      canProcessRefunds={canProcessRefunds}
     />
   );
 }

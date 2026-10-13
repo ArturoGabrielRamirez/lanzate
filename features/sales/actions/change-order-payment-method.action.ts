@@ -24,7 +24,7 @@ export async function changeOrderPaymentMethodAction(input: ChangeOrderPaymentMe
 
     const storeId = await getOrderStoreIdData(input.orderId)
     if (!storeId) throw new Error(ORDER_ERROR_MESSAGES.NOT_FOUND)
-    await requireStoreAccessForAction(storeId, dbUser.id)
+    await requireStoreAccessForAction(storeId, dbUser.id, 'can_update_orders')
 
     const result = await changeOrderPaymentMethodService(dbUser.id, input)
 

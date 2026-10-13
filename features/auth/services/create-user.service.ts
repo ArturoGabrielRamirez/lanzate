@@ -43,7 +43,7 @@ function isUsernameUniqueConflict(error: unknown): boolean {
 }
 
 export async function createUserService(params: CreateUserServiceParams) {
-  const { email, supabaseId, displayName } = params;
+  const { email, supabaseId, displayName, signupIpAddress, signupUserAgent } = params;
 
   // Check if user already exists
   const existingUser = await findUserByEmailData(email);
@@ -64,7 +64,7 @@ export async function createUserService(params: CreateUserServiceParams) {
 
   for (let attempt = 0; attempt < MAX_USERNAME_ATTEMPTS; attempt++) {
     try {
-      return await createUserData({ email, username, supabaseId, displayName });
+      return await createUserData({ email, username, supabaseId, displayName, signupIpAddress, signupUserAgent });
     } catch (error) {
       if (!isUsernameUniqueConflict(error) || attempt === MAX_USERNAME_ATTEMPTS - 1) {
         throw error;

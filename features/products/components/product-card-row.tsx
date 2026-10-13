@@ -320,12 +320,14 @@ export function ProductCardRow({
                 )}
               </DropDrawerGroup>
               <DropDrawerSeparator />
-              <DropDrawerGroup>
-                <DropDrawerItem onSelect={() => setTransferOpen(true)}>
-                  <ArrowRightLeft className="h-4 w-4 mr-2" />
-                  {t('products.cardRow.transferStock')}
-                </DropDrawerItem>
-              </DropDrawerGroup>
+              {canManageStock && (
+                <DropDrawerGroup>
+                  <DropDrawerItem onSelect={() => setTransferOpen(true)}>
+                    <ArrowRightLeft className="h-4 w-4 mr-2" />
+                    {t('products.cardRow.transferStock')}
+                  </DropDrawerItem>
+                </DropDrawerGroup>
+              )}
               {canDelete && (
                 <>
                   <DropDrawerSeparator />
@@ -378,16 +380,18 @@ export function ProductCardRow({
                 <HugeiconsIcon icon={Duplicate} />
               </Button>
             )}
-            <Button
-              size="icon-sm"
-              variant="outline"
-              data-row-interactive="true"
-              tooltip={t('products.cardRow.transferStock')}
-              onClick={(event) => { event.stopPropagation(); setTransferOpen(true); }}
-              aria-label={t('products.cardRow.transferStock')}
-            >
-              <ArrowRightLeft />
-            </Button>
+            {canManageStock && (
+              <Button
+                size="icon-sm"
+                variant="outline"
+                data-row-interactive="true"
+                tooltip={t('products.cardRow.transferStock')}
+                onClick={(event) => { event.stopPropagation(); setTransferOpen(true); }}
+                aria-label={t('products.cardRow.transferStock')}
+              >
+                <ArrowRightLeft />
+              </Button>
+            )}
             {canDelete && (
               <WithShortcut letter="⌫">
                 <Button
@@ -562,20 +566,22 @@ export function ProductCardRow({
                           ) : (
                             <span className="font-semibold">{formatCurrency(Number(variant.price))}</span>
                           )}
-                          <TransferStockDialog
-                            context={{ type: "variant", variantId: variant.id, variantLabel: variant.sku }}
-                            storeId={storeId}
-                            trigger={
-                              <Button
-                                size="icon-sm"
-                                variant="ghost"
-                                data-row-interactive="true"
-                                aria-label={t('products.cardRow.transferStockAria', { name: variant.sku })}
-                              >
-                                <ArrowRightLeft className="h-3.5 w-3.5" />
-                              </Button>
-                            }
-                          />
+                          {canManageStock && (
+                            <TransferStockDialog
+                              context={{ type: "variant", variantId: variant.id, variantLabel: variant.sku }}
+                              storeId={storeId}
+                              trigger={
+                                <Button
+                                  size="icon-sm"
+                                  variant="ghost"
+                                  data-row-interactive="true"
+                                  aria-label={t('products.cardRow.transferStockAria', { name: variant.sku })}
+                                >
+                                  <ArrowRightLeft className="h-3.5 w-3.5" />
+                                </Button>
+                              }
+                            />
+                          )}
                         </div>
                       </div>
                     ))}
@@ -591,7 +597,7 @@ export function ProductCardRow({
         </BaseCardExpandable>
       </BaseCard>
 
-      {product.variants.length > 0 && (
+      {canManageStock && product.variants.length > 0 && (
         <TransferStockDialog
           context={{ type: "product", product }}
           storeId={storeId}

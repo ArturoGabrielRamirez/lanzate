@@ -23,6 +23,7 @@ export function OrderDetailActionsCard({
   lifecycleStatus,
   refundableAmount,
   currency,
+  canProcessRefunds,
 }: OrderDetailActionsCardProps) {
   const t = useTranslations("orders");
   const tGlobal = useTranslations();
@@ -32,7 +33,9 @@ export function OrderDetailActionsCard({
   const [isCancelling, setIsCancelling] = useState(false);
 
   const printUrl = `${pathname.replace(/\/$/, "")}/print`;
-  const canRefund = lifecycleStatus !== "CANCELLED" && refundableAmount > 0;
+  // Refunding money is independent from restocking inventory (docs/inventory-cancel-refund.md,
+  // hallazgo 6) — a cancelled order can still be refunded as long as there's a balance left.
+  const canRefund = refundableAmount > 0;
   const isTerminal = lifecycleStatus === "COMPLETED" || lifecycleStatus === "CANCELLED";
 
   useEffect(() => {
@@ -48,7 +51,11 @@ export function OrderDetailActionsCard({
   }, [printUrl]);
 
   const handleCancelOrder = async () => {
-    if (!window.confirm(t("detail.actions.cancelConfirmation"))) return;
+    const confirmMessage = [
+      t("detail.actions.cancelConfirmation"),
+      t("detail.actions.cancelRefundNote"),
+    ].join("\n\n");
+    if (!window.confirm(confirmMessage)) return;
     setIsCancelling(true);
     try {
       const response = await cancelOrderAction({ orderId, stockReturnMode: "RESTOCK_ALL" });
@@ -92,16 +99,23 @@ export function OrderDetailActionsCard({
           </a>
         </Button>
         {canRefund && (
-          <Button
-            variant="secondary"
-            size="sm"
-            className="justify-start"
-            startIcon={<ArrowDownCircle className="size-3.5" />}
-            onClick={() => setIsRefundOpen(true)}
-          >
-            {t("detail.actions.refund")}
-            <InlineShortcut keys={["R"]} />
-          </Button>
+          <>
+            <Button
+              variant="secondary"
+              size="sm"
+              className="justify-start"
+              startIcon={<ArrowDownCircle className="size-3.5" />}
+              onClick={() => setIsRefundOpen(true)}
+            >
+              {t("detail.actions.refund")}
+              <InlineShortcut keys={["R"]} />
+            </Button>
+            {lifecycleStatus === "CANCELLED" && (
+              <p className="px-1 text-xs text-muted-foreground">
+                {t("detail.cancelledRefundNotice")}
+              </p>
+            )}
+          </>
         )}
         {!isTerminal && (
           <Button

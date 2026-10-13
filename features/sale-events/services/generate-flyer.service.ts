@@ -28,6 +28,20 @@ function getFontBuffer(): Buffer {
   return fontBuffer;
 }
 
+let lanzateLogoDataUri: string | null | undefined;
+
+function getLanzateLogoDataUri(): string | null {
+  if (lanzateLogoDataUri !== undefined) return lanzateLogoDataUri;
+  try {
+    const logoPath = path.join(process.cwd(), 'public', 'logo.png');
+    const buffer = readFileSync(logoPath);
+    lanzateLogoDataUri = `data:image/png;base64,${buffer.toString('base64')}`;
+  } catch {
+    lanzateLogoDataUri = null;
+  }
+  return lanzateLogoDataUri;
+}
+
 // ─── Lanzate brand colors (fixed design) ─────────────────────────────────────
 
 const LZ_DARK = '#111111';
@@ -231,6 +245,7 @@ export function buildFlyerLayout(
   logoDataUri: string | null,
   productImageDataUris: string[] = [],
   totalProductImages?: number,
+  lanzateLogoUri?: string | null,
 ): React.ReactElement {
   const discountText = formatDiscountDisplay(event);
   const scopeLine = getScopeLineText(event);
@@ -471,6 +486,15 @@ export function buildFlyerLayout(
         { style: { fontSize: 24, color: LZ_SECONDARY } },
         storeUrl,
       ),
+      React.createElement('div', { style: { display: 'flex', flexGrow: 1 } }),
+      lanzateLogoUri
+        ? React.createElement('img', {
+            src: lanzateLogoUri,
+            width: 44,
+            height: 44,
+            style: { borderRadius: 8, opacity: 0.75 },
+          })
+        : null,
     ),
   );
 }
@@ -497,7 +521,7 @@ export async function generateFlyerService(
   const productImageDataUris = rawProductUris.filter((uri): uri is string => uri !== null);
 
   // Build the JSX layout
-  const element = buildFlyerLayout(event, store, tagline, logoDataUri, productImageDataUris, totalProductImages);
+  const element = buildFlyerLayout(event, store, tagline, logoDataUri, productImageDataUris, totalProductImages, getLanzateLogoDataUri());
 
   // Render to SVG with Satori
   const svg = await satori(element, {

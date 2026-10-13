@@ -11,7 +11,7 @@ import {
 import { BranchStockSummary } from '@/features/stores/components/branch-stock-summary';
 import type { BranchStockSummaryProps } from '@/features/stores/types';
 
-export async function BranchInventoryKpisCard({ branchId, subdomain }: BranchStockSummaryProps) {
+export async function BranchInventoryKpisCard({ branchId, storeId, subdomain }: BranchStockSummaryProps) {
   const t = await getTranslations('store.branches.detail.stockSummary');
 
   return (
@@ -23,7 +23,7 @@ export async function BranchInventoryKpisCard({ branchId, subdomain }: BranchSto
       />
       <BaseCardContent>
         <Suspense fallback={null}>
-          <BranchStockSummary branchId={branchId} subdomain={subdomain} />
+          <BranchStockSummary branchId={branchId} storeId={storeId} subdomain={subdomain} />
         </Suspense>
       </BaseCardContent>
     </BaseCard>

@@ -18,6 +18,7 @@ export interface PosCheckoutFormDialogProps {
   branchId: string
   taxRate: number
   onSuccess: (result?: PosOrderResult) => void
+  onClearCart?: () => void
 }
 
 export interface PosCheckoutFormContentProps {
@@ -26,6 +27,7 @@ export interface PosCheckoutFormContentProps {
   branchId: string
   taxRate: number
   onSuccess: (result?: PosOrderResult) => void
+  onClearCart?: () => void
 }
 
 export interface CheckoutSuccessOverlayProps {
@@ -105,6 +107,7 @@ export interface CheckoutSingleStepProps {
   branchPaymentMethods?: BranchPaymentMethodRow[] | null
   checkoutSettings?: CheckoutSettingsRow | null
   selectedStore?: PosStore
+  onClearCart?: () => void
 }
 
 export interface CheckoutContextBarProps {

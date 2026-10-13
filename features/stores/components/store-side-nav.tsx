@@ -124,7 +124,7 @@ export function StoreSideNav({ subdomain, accessContext }: StoreSideNavProps) {
   ];
 
   return (
-    <aside className="hidden lg:flex flex-col h-full border-r border-l bg-muted z-20 shadow dark:shadow-2xl">
+    <aside className="hidden lg:flex flex-col h-full border-l bg-muted z-20 shadow dark:shadow-2xl">
       <div className="flex flex-col">
         <SideNavRow item={backItem} />
       </div>

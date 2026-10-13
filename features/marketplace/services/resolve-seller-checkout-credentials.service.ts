@@ -41,8 +41,16 @@ export async function resolveSellerCheckoutCredentialsService(
   const accountType = subscription?.accountType ?? AccountType.FREE
   const commissionRate = MARKETPLACE_COMMISSION_BY_PLAN[accountType]
 
+  // When Lanzate is a Responsable Inscripto, IVA (21%) must be added on top
+  // of the nominal rate so the net received after paying IVA to ARCA equals
+  // the intended commission (e.g. 2% nominal → 2.42% gross with IVA).
+  // Set LANZATE_FEE_VAT_RATE=0.21 in Vercel when registering as RI.
+  // Defaults to 0 (monotributista / no VAT) when the var is absent.
+  const vatRate = parseFloat(process.env.LANZATE_FEE_VAT_RATE ?? '0') || 0
+  const grossCommissionRate = commissionRate * (1 + vatRate)
+
   // MercadoPago expects marketplace_fee as an absolute currency amount.
-  const marketplaceFee = Math.round(orderTotal * commissionRate * 100) / 100
+  const marketplaceFee = Math.round(orderTotal * grossCommissionRate * 100) / 100
 
   return { accessToken, marketplaceFee }
 }

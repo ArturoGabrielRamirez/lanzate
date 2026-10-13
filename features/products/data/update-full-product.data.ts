@@ -128,7 +128,7 @@ export async function updateFullProductData(
                 } else if (variant.initialStock != null && productRecord?.storeId) {
                     // User entered a stock value in the form — use main branch (same as create)
                     const mainBranch = await tx.branch.findFirst({
-                        where: { storeId: productRecord.storeId, isMain: true },
+                        where: { storeId: productRecord.storeId, isMain: true, deletedAt: null },
                     });
                     if (mainBranch) {
                         await tx.variantInventory.create({

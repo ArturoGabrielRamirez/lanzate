@@ -126,6 +126,8 @@ export const PRODUCT_ERROR_MESSAGES = {
   NEGATIVE_QUANTITY: 'products.errors.negativeQuantity',
   INSUFFICIENT_STOCK: 'products.errors.insufficientStock',
   BRANCHES_DIFFERENT_STORES: 'products.errors.branchesDifferentStores',
+  STOCK_MANAGED_BY_EXPIRY: 'products.errors.stockManagedByExpiry',
+  INVENTORY_CONFLICT: 'products.errors.inventoryConflict',
 
   // Reviews
   REVIEW_CREATE_FAILED: 'products.errors.reviewCreateFailed',

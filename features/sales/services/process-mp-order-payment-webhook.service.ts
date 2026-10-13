@@ -13,6 +13,7 @@ import { markWebhookEventProcessedData } from '@/features/sales/data/mark-webhoo
 import { maybeCompleteOrderLifecycle } from '@/features/sales/data/maybe-complete-order-lifecycle.data'
 import { recalculateOrderPaymentStatus } from '@/features/sales/data/recalculate-order-payment-status.data'
 import { updateOrderPaymentStatusData } from '@/features/sales/data/update-order-payment-status.data'
+import { notifyOrderChargebackService } from '@/features/sales/services/notify-order-chargeback.service'
 import { createOrderEventData } from '@/features/sales/utils/create-order-event-data'
 import { prisma } from '@/lib/prisma'
 
@@ -47,6 +48,14 @@ export async function processMpOrderPaymentWebhookService(
   const mpStatus = mpPayment.status ?? 'pending'
   const mpStatusDetail = mpPayment.status_detail ?? undefined
   const isReversal = MP_REVERSAL_STATUSES.has(mpStatus)
+
+  let chargebackDetails: {
+    storeId: string
+    orderId: string
+    saleNumber: number
+    amount: number
+    currency: string
+  } | null = null
 
   await prisma.$transaction(async (tx) => {
     const orderPayment = await findOrderPaymentByMpIdData(tx, String(mpPaymentId), externalReference)
@@ -115,6 +124,16 @@ export async function processMpOrderPaymentWebhookService(
           },
         })
       )
+
+      if (mpStatus === 'charged_back') {
+        chargebackDetails = {
+          storeId: orderPayment.order.storeId,
+          orderId: orderPayment.orderId,
+          saleNumber: orderPayment.order.saleNumber,
+          amount: orderPayment.amount.toNumber(),
+          currency: orderPayment.currency,
+        }
+      }
 
       await markWebhookEventProcessedData(tx, eventId, orderPayment.id)
       return
@@ -197,4 +216,10 @@ export async function processMpOrderPaymentWebhookService(
       }
     }
   })
+
+  if (chargebackDetails) {
+    notifyOrderChargebackService(chargebackDetails).catch((e) =>
+      console.error('[processMpOrderPaymentWebhookService] Chargeback notification error:', e)
+    )
+  }
 }

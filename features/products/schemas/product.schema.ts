@@ -178,6 +178,10 @@ export const inventoryUpdateSchema = yup.object({
   branchId: yup.string().required(V.ATTRIBUTE_VALUE_REQUIRED),
   quantity: quantityField.required(V.QUANTITY_MIN),
   lowStockThreshold: lowStockThresholdField.optional(),
+  // Baseline read by the caller before editing; lets updateInventoryData
+  // detect a concurrent write on the same variant+branch instead of
+  // silently overwriting it (docs/inventory-stock-write.md hallazgo 8).
+  expectedUpdatedAt: yup.date().optional(),
 });
 
 /**

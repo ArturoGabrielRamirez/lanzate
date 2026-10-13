@@ -1,16 +1,18 @@
 import { StoreInvitationStatus, type StoreEmployee } from '@prisma/client';
 import React from 'react';
 
+import { EMPLOYEE_UNKNOWN_NAME_FALLBACK } from '@/features/employees/constants/employee-permissions.constants';
+
 import { getStoreInvitationByTokenData } from '@/features/employees/data/get-store-invitation-by-token.data';
 import { getUserBasicInfoData } from '@/features/employees/data/get-user-basic-info.data';
 import { insertStoreEmployeeData } from '@/features/employees/data/insert-store-employee.data';
 import { cancelStoreInvitationData } from '@/features/employees/data/update-store-invitation.data';
-import { acceptStoreInvitationData } from '@/features/employees/data/update-store-invitation.data';
 import { APP_URL } from '@/features/global/components/email-templates/constants';
 import { StoreInvitationAcceptedEmail } from '@/features/global/components/email-templates/StoreInvitationAcceptedEmail';
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
 import { insertActivityLog } from '@/features/global/data/insert-activity-log.data';
 import { sendEmail } from '@/features/global/services/email.service';
+import { createAccountNotificationData } from '@/features/notifications/data/create-account-notification.data';
 import { isStoreOwnerPendingDeletionData } from '@/features/stores/data/is-store-owner-pending-deletion.data';
 
 
@@ -60,15 +62,14 @@ export async function acceptInvitationService(
     can_create_products: invitation.can_create_products,
     can_update_products: invitation.can_update_products,
     can_manage_stock: invitation.can_manage_stock,
+    can_approve_batch_adjustments: invitation.can_approve_batch_adjustments,
     can_process_refunds: invitation.can_process_refunds,
     can_view_reports: invitation.can_view_reports,
     can_manage_employees: invitation.can_manage_employees,
     can_manage_branches: invitation.can_manage_branches,
     can_manage_store: invitation.can_manage_store,
-    can_manage_promotions: false,
+    can_manage_promotions: invitation.can_manage_promotions,
   });
-
-  await acceptStoreInvitationData(invitation.id);
 
   insertActivityLog({
     userId,
@@ -83,9 +84,10 @@ export async function acceptInvitationService(
     getUserBasicInfoData(userId),
   ]);
 
-  if (storeOwner?.email) {
-    const accepterName = accepterUser?.displayName ?? accepterUser?.username ?? accepterUser?.email ?? 'Alguien';
+  const accepterName = accepterUser?.displayName ?? accepterUser?.username ?? accepterUser?.email ?? EMPLOYEE_UNKNOWN_NAME_FALLBACK;
+  const notifPayload = { accepterName, storeName: invitation.store.name };
 
+  if (storeOwner?.email) {
     sendEmail({
       to: storeOwner.email,
       subject: `${accepterName} aceptó tu invitación para ${invitation.store.name}`,
@@ -98,15 +100,33 @@ export async function acceptInvitationService(
     }).catch((e) => console.error('[acceptInvitationService] Owner notification error:', e));
   }
 
+  // Notify store owner and the accepter
+  createAccountNotificationData(invitation.store.ownerId, 'EMPLOYEE_INVITE_ACCEPTED', notifPayload)
+    .catch((e) => console.error('[acceptInvitationService] Owner account notification error:', e));
+  createAccountNotificationData(userId, 'ADDED_TO_STORE', { storeName: invitation.store.name })
+    .catch((e) => console.error('[acceptInvitationService] Employee account notification error:', e));
+
   return employee;
 }
 
-export async function declineInvitationService(token: string): Promise<void> {
+export async function declineInvitationService(token: string, userId: string, userEmail: string): Promise<void> {
   const invitation = await getStoreInvitationByTokenData(token);
 
   if (!invitation) {
     throw new Error('errors.employees.invitationNotFound');
   }
 
+  if (invitation.email.toLowerCase() !== userEmail.toLowerCase()) {
+    throw new Error('errors.employees.emailMismatch');
+  }
+
   await cancelStoreInvitationData(invitation.id);
+
+  const declinerUser = await getUserBasicInfoData(userId);
+  const declinerName = declinerUser?.displayName ?? declinerUser?.username ?? declinerUser?.email ?? EMPLOYEE_UNKNOWN_NAME_FALLBACK;
+
+  createAccountNotificationData(invitation.store.ownerId, 'EMPLOYEE_INVITE_REJECTED', {
+    accepterName: declinerName,
+    storeName: invitation.store.name,
+  }).catch((e) => console.error('[declineInvitationService] Account notification error:', e));
 }

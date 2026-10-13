@@ -22,18 +22,21 @@
  * });
  */
 
+import { AccountType } from '@prisma/client';
+
 import {
   getSubscriptionByMercadopagoIdData,
   updateSubscriptionMercadopagoData,
   createPlanChangeLogData,
 } from '@/features/billing/data';
+import { notifySubscriptionActivatedService } from '@/features/billing/services/notify-subscription-activated.service';
 import type { HandleSubscriptionPreapprovalUpdatedOptions } from '@/features/billing/types/billing';
 import {
   getMercadoPagoPreapproval,
   mapMercadoPagoSubscriptionStatus,
 } from '@/features/billing/utils';
+import { createAccountNotificationData } from '@/features/notifications/data/create-account-notification.data';
 
-import { AccountType } from '@prisma/client';
 
 export async function handleSubscriptionPreapprovalUpdated(
   preapprovalId: string,
@@ -96,6 +99,28 @@ export async function handleSubscriptionPreapprovalUpdated(
       console.log(
         `[Webhook] subscription_preapproval.updated: Promoted subscription ${subscription.id} from ${previousPlan} to ${newPlan}`
       );
+
+      const nextBillingDate = preapprovalData.next_payment_date
+        ? new Date(preapprovalData.next_payment_date).toLocaleDateString('es-AR', {
+            day: '2-digit',
+            month: 'long',
+            year: 'numeric',
+            timeZone: 'UTC',
+          })
+        : undefined
+
+      notifySubscriptionActivatedService({
+        userId: subscription.userId,
+        planName: String(newPlan),
+        nextBillingDate,
+      }).catch((e) =>
+        console.error('[handleSubscriptionPreapprovalUpdated] Activation notification error:', e)
+      )
+
+      if (previousPlan !== AccountType.FREE) {
+        createAccountNotificationData(subscription.userId, 'PLAN_CHANGED', { newPlan: String(newPlan) })
+          .catch((e) => console.error('[handleSubscriptionPreapprovalUpdated] PLAN_CHANGED notification error:', e))
+      }
     }
   } else if (newStatus === 'CANCELLED') {
     // Cancelling the subscription (MercadoPago-initiated, or the day-30
@@ -126,6 +151,9 @@ export async function handleSubscriptionPreapprovalUpdated(
         initiatorType: 'SYSTEM',
         initiatorId: null,
       });
+
+      createAccountNotificationData(subscription.userId, 'PLAN_CANCELLED')
+        .catch((e) => console.error('[handleSubscriptionPreapprovalUpdated] PLAN_CANCELLED notification error:', e))
     }
   } else {
     await updateSubscriptionMercadopagoData(subscription.id, baseUpdateData);

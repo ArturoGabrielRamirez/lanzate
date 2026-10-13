@@ -29,6 +29,7 @@ export function ProductAdminDetailContent({
   additionalCrumbs,
   storeId,
   tracksExpiry,
+  isOwnerOrAdmin,
 }: ProductAdminDetailContentProps) {
   const variantsContent = (
     <Suspense fallback={<ProductAdminVariantsSkeleton />}>
@@ -46,6 +47,7 @@ export function ProductAdminDetailContent({
           productId={productId}
           storeId={storeId}
           subdomain={subdomain}
+          isOwnerOrAdmin={isOwnerOrAdmin}
         />
       </Suspense>
     </BatchTabContent>

@@ -24,6 +24,7 @@ const EMPLOYEE_PERMISSIONS_SELECT = {
   can_create_products: true,
   can_update_products: true,
   can_manage_stock: true,
+  can_approve_batch_adjustments: true,
   can_process_refunds: true,
   can_view_reports: true,
   can_manage_employees: true,

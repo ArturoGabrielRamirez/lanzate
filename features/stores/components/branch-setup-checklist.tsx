@@ -133,7 +133,7 @@ function renderBranchSetupCards(
           size="sm"
           padding="sm"
           variant="info"
-          rounded="md"
+          rounded="sm"
           icon={<ImageIcon />}
           iconVariant="info"
           iconSize="xl"
@@ -178,7 +178,7 @@ function renderBranchSetupCards(
           size="sm"
           padding="sm"
           variant="info"
-          rounded="md"
+          rounded="sm"
           icon={<item.icon />}
           iconVariant="info"
           iconSize="xl"

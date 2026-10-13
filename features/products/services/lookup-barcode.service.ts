@@ -1,9 +1,10 @@
-import type { BarcodeCache } from '@prisma/client';
 
 import { findBarcodeCache } from '@/features/products/data/find-barcode-cache.data';
 import { saveBarcodeCache } from '@/features/products/data/save-barcode-cache.data';
 import { updateBarcodeCacheImage } from '@/features/products/data/update-barcode-cache-image.data';
 import type { BarcodeLookupResult } from '@/features/products/types/barcode-lookup.types';
+
+import type { BarcodeCache } from '@prisma/client';
 
 // ─── Cache helpers ────────────────────────────────────────────────────────────
 

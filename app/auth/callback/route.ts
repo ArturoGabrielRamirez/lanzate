@@ -1,3 +1,4 @@
+import { headers } from 'next/headers';
 import { NextResponse } from 'next/server';
 
 import { AUTH_ERROR_MESSAGES } from '@/features/auth/constants';
@@ -135,6 +136,15 @@ export async function GET(request: Request) {
     // confirmed — see docs/account-store-branch-lifecycle.md §1.1).
     if (!dbUser && normalizedEmail) {
       try {
+        // Capture signup IP and user-agent once, at the moment the account
+        // row is first created, for legal/fraud-evidence purposes.
+        // x-forwarded-for may be a comma-separated list (proxy chain) —
+        // take only the first entry (the original client IP).
+        const reqHeaders = await headers();
+        const rawIp = reqHeaders.get('x-forwarded-for') ?? reqHeaders.get('x-real-ip') ?? null;
+        const signupIpAddress = rawIp ? rawIp.split(',')[0].trim() : null;
+        const signupUserAgent = reqHeaders.get('user-agent') ?? null;
+
         // ensureDbUserService re-checks for a concurrent winner before
         // giving up (two logins for the same OAuth identity racing their
         // first-ever arrival here — e.g. a double-clicked "Sign in with
@@ -143,7 +153,7 @@ export async function GET(request: Request) {
         // ensure-db-user.service.ts. Without that internal race check,
         // deleteAuthUserData below would delete the *winner's* Auth
         // identity too, since both requests share the same user.id.
-        dbUser = await ensureDbUserService(supabase, user, { displayName: oauthDisplayName });
+        dbUser = await ensureDbUserService(supabase, user, { displayName: oauthDisplayName, signupIpAddress, signupUserAgent });
         console.log('Created new database user on first callback arrival:', normalizedEmail);
       } catch (createError) {
         console.error('Error creating database user:', createError);

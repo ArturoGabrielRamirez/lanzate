@@ -11,6 +11,9 @@
  * - No variant selected  → disabled
  * - Loading availability → disabled + spinner
  * - Out of stock         → disabled + "No stock" badge
+ * - Cart already holds the max available for this variant → disabled +
+ *   "max in cart" badge (reuses the `available` value already fetched above,
+ *   no extra request)
  * - In stock             → enabled "Add to Cart"
  */
 
@@ -26,7 +29,7 @@ import { getVariantAvailabilityAction } from '@/features/storefront/orders/actio
 import type { AddToCartButtonProps } from '@/features/storefront/types/cart.types'
 
 export function AddToCartButton({ variant, branchId, storeId: _storeId }: AddToCartButtonProps) {
-  const { addItem } = useCart()
+  const { addItem, items } = useCart()
   const t = useTranslations('storefront')
   const [available, setAvailable] = useState<number | null>(null)
   const [isPending, startTransition] = useTransition()
@@ -59,8 +62,18 @@ export function AddToCartButton({ variant, branchId, storeId: _storeId }: AddToC
     })
   }, [variant?.variantId, branchId])
 
-  const isDisabled = !variant || !branchId || isPending || (available !== null && available <= 0)
+  // Quantity the buyer already has for this variant in the cart, so the
+  // button reflects "one more would exceed availability" rather than just
+  // the raw `available` number.
+  const cartQuantity = variant
+    ? items.find((i) => i.variantId === variant.variantId)?.quantity ?? 0
+    : 0
+
   const isOutOfStock = available !== null && available <= 0 && !isPending
+  const isAtMaxAvailable =
+    !isOutOfStock && available !== null && cartQuantity + 1 > available && !isPending
+
+  const isDisabled = !variant || !branchId || isPending || isOutOfStock || isAtMaxAvailable
 
   function handleAddToCart() {
     if (!variant || !branchId || isDisabled) return
@@ -80,6 +93,12 @@ export function AddToCartButton({ variant, branchId, storeId: _storeId }: AddToC
       {isOutOfStock && (
         <Badge variant="destructive" className="w-fit">
           {t('product.noStock')}
+        </Badge>
+      )}
+
+      {isAtMaxAvailable && (
+        <Badge variant="destructive" className="w-fit">
+          {t('product.maxInCart')}
         </Badge>
       )}
 

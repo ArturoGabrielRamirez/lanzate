@@ -14,6 +14,7 @@ export async function ProductAdminDetailPageFetcher({
   productId,
   subdomain,
   locale,
+  isOwnerOrAdmin,
 }: ProductAdminDetailPageFetcherProps) {
   const tStore = await getTranslations("store.storePageHeader");
 
@@ -39,6 +40,7 @@ export async function ProductAdminDetailPageFetcher({
       ]}
       storeId={storeId}
       tracksExpiry={tracksExpiry}
+      isOwnerOrAdmin={isOwnerOrAdmin}
     />
   );
 }

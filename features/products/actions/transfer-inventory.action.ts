@@ -51,7 +51,7 @@ export async function transferInventoryAction(input: InventoryTransferActionInpu
     await requireStoreAccessForAction(storeId, dbUser.id, 'can_manage_stock');
 
     // 3. Execute transfer via service layer
-    const result = await transferInventoryService(input, storeId);
+    const result = await transferInventoryService(input, storeId, dbUser.id);
 
     fireLog({
       userId: dbUser.id,
@@ -62,7 +62,7 @@ export async function transferInventoryAction(input: InventoryTransferActionInpu
     });
 
     // 4. Revalidate affected pages
-    revalidatePath("/[locale]/(private)/stores/[subdomain]/products/inventory", "page");
+    revalidatePath("/[locale]/(private)/stores/[subdomain]/products", "page");
     revalidatePath("/[locale]/(private)/stores/[subdomain]/operations/branches", "page");
 
     // 5. Return success response

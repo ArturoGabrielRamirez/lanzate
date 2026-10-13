@@ -1,5 +1,7 @@
 'use server'
 
+import { Prisma } from '@prisma/client'
+
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants'
 import { insertActivityLog } from '@/features/global/data/insert-activity-log.data'
 import { cancelOrderFulfillmentsData } from '@/features/sales/data/cancel-order-fulfillments.data'
@@ -11,73 +13,108 @@ import type { CancelOrderInput } from '@/features/sales/types'
 import { createOrderEventData } from '@/features/sales/utils/create-order-event-data'
 import { prisma } from '@/lib/prisma'
 
+/**
+ * Detects the unique-constraint violation on `OrderCancellation.orderId`
+ * (schema.prisma, `orderId @unique`) — the error a request gets when it
+ * loses a concurrent-cancellation race: both transactions can read the
+ * order as "not cancelled yet", but Postgres serializes them (on the final
+ * `orders` row UPDATE, or earlier on `restockOrderInventoryData`'s own
+ * `SELECT ... FOR UPDATE` when `stockReturnMode !== 'NONE'`), so the second
+ * transaction's own `cancellation.create()` collides with the row the first
+ * one already committed. Narrowed to `target === ['orderId']` specifically
+ * so an unrelated P2002 elsewhere in this transaction (there isn't one
+ * today, but this guards future additions) isn't misreported as "already
+ * cancelled" — see docs/inventory-cancel-refund.md, hallazgo 5.
+ */
+function isOrderAlreadyCancelledConflict(error: unknown): boolean {
+  if (!(error instanceof Prisma.PrismaClientKnownRequestError) || error.code !== 'P2002') {
+    return false
+  }
+  const target = error.meta?.target as string[] | undefined
+  return !!target && target.length === 1 && target[0] === 'orderId'
+}
+
 export async function cancelOrderService(input: CancelOrderInput) {
   const { orderId, cancelledByUserId, reasonCode, reasonText, stockReturnMode, itemIds } = input
 
-  const txResult = await prisma.$transaction(async (tx) => {
-    // Fetch with guards — orchestration-level read, accepted pattern in services
-    const order = await tx.order.findUnique({
-      where: { id: orderId },
-      include: {
-        items: {
-          include: { fulfillment: { select: { branchId: true } } },
+  const txResult = await prisma
+    .$transaction(async (tx) => {
+      // Fetch with guards — orchestration-level read, accepted pattern in services
+      const order = await tx.order.findUnique({
+        where: { id: orderId },
+        include: {
+          items: {
+            include: { fulfillment: { select: { branchId: true } } },
+          },
         },
-      },
-    })
+      })
 
-    if (!order) {
-      throw new Error('Order not found')
-    }
+      if (!order) {
+        throw new Error('Order not found')
+      }
 
-    if (order.lifecycleStatus === 'CANCELLED') {
-      return { order, alreadyCancelled: true as const }
-    }
+      if (order.lifecycleStatus === 'CANCELLED') {
+        return { order, alreadyCancelled: true as const }
+      }
 
-    if (order.lifecycleStatus === 'COMPLETED') {
-      throw new Error('CANNOT_CANCEL_COMPLETED_ORDER')
-    }
+      if (order.lifecycleStatus === 'COMPLETED') {
+        throw new Error('CANNOT_CANCEL_COMPLETED_ORDER')
+      }
 
-    await releaseOrderReservations(tx, orderId)
-    await cancelOrderFulfillmentsData(tx, orderId)
+      await releaseOrderReservations(tx, orderId)
+      await cancelOrderFulfillmentsData(tx, orderId)
 
-    if (stockReturnMode !== 'NONE') {
-      const itemsToRestock =
-        stockReturnMode === 'RESTOCK_ITEMS'
-          ? order.items.filter((i) => itemIds?.includes(i.id))
-          : order.items
+      if (stockReturnMode !== 'NONE') {
+        const itemsToRestock =
+          stockReturnMode === 'RESTOCK_ITEMS'
+            ? order.items.filter((i) => itemIds?.includes(i.id))
+            : order.items
 
-      await restockOrderInventoryData({
-        tx,
+        await restockOrderInventoryData({
+          tx,
+          orderId,
+          items: itemsToRestock.map((i) => ({
+            orderItemId: i.id,
+            variantId: i.variantId,
+            branchId: i.fulfillment.branchId,
+            quantity: i.quantity,
+          })),
+          createdByUserId: cancelledByUserId,
+        })
+      }
+
+      const updated = await updateOrderCancelledData(tx, {
         orderId,
-        items: itemsToRestock.map((i) => ({
-          variantId: i.variantId,
-          branchId: i.fulfillment.branchId,
-          quantity: i.quantity,
-        })),
-        createdByUserId: cancelledByUserId,
+        cancelledByUserId,
+        reasonCode,
+        reasonText,
+        stockReturnMode,
       })
-    }
 
-    const updated = await updateOrderCancelledData(tx, {
-      orderId,
-      cancelledByUserId,
-      reasonCode,
-      reasonText,
-      stockReturnMode,
+      await insertOrderEventData(
+        tx,
+        createOrderEventData(orderId, cancelledByUserId, {
+          eventType: 'CANCELLED',
+          from: { lifecycleStatus: order.lifecycleStatus, paymentStatus: order.paymentStatus },
+          to: { lifecycleStatus: 'CANCELLED' },
+          metadata: { reasonCode, reasonText, stockReturnMode },
+        })
+      )
+
+      return { order: updated, storeId: order.storeId, alreadyCancelled: false as const }
     })
+    .catch(async (error) => {
+      if (!isOrderAlreadyCancelledConflict(error)) throw error
 
-    await insertOrderEventData(
-      tx,
-      createOrderEventData(orderId, cancelledByUserId, {
-        eventType: 'CANCELLED',
-        from: { lifecycleStatus: order.lifecycleStatus, paymentStatus: order.paymentStatus },
-        to: { lifecycleStatus: 'CANCELLED' },
-        metadata: { reasonCode, reasonText, stockReturnMode },
-      })
-    )
-
-    return { order: updated, storeId: order.storeId, alreadyCancelled: false as const }
-  })
+      // Lost the race: the other request already committed CANCELLED +
+      // OrderCancellation. Postgres rolled back this whole transaction (a
+      // failed statement poisons the rest of it — no partial commit without
+      // a savepoint), so none of this request's stock/reservation changes
+      // were persisted. Safe to just report success, same as the early
+      // return above for a plain "already cancelled" read.
+      const order = await prisma.order.findUniqueOrThrow({ where: { id: orderId } })
+      return { order, alreadyCancelled: true as const }
+    })
 
   // Fire-and-forget activity log — only when the order was actually cancelled now
   if (!txResult.alreadyCancelled) {

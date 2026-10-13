@@ -1,6 +1,7 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 
 import type { PrismaTransactionClient } from '@/features/global/types'
+import { deductBatchInventoryFifo, InsufficientBatchStockError } from '@/features/product-expiry/utils/deduct-batch-inventory-fifo'
 import { consumeReservationById } from '@/features/sales/data/consume-reservation-by-id.data'
 import { listOrderReservations } from '@/features/sales/data/list-order-reservations.data'
 
@@ -51,6 +52,39 @@ export async function consumeOrderReservations(tx: Tx, orderId: string): Promise
         createdByUserId: null,
       },
     })
+
+    // Mirrors the FIFO deduction done for checkoutMode='PAID' in
+    // pos-order-transaction.service.ts — reservation-based sales (seña,
+    // storefront) are the only deduction path that used to skip this
+    // entirely (docs/inventory-sale-deduction.md hallazgo 4).
+    const variant = await tx.productVariant.findUnique({
+      where: { id: reservation.variant_id },
+      select: { product: { select: { tracksExpiry: true } } },
+    })
+
+    if (variant?.product.tracksExpiry === true) {
+      try {
+        await deductBatchInventoryFifo({
+          variantId: reservation.variant_id,
+          branchId: reservation.branch_id,
+          quantityToDeduct: reservation.quantity,
+          tx,
+        })
+      } catch (err) {
+        if (err instanceof InsufficientBatchStockError) {
+          // Non-fatal: batch state may be out of sync with general inventory.
+          // Log warning but do NOT block reservation consumption.
+          console.warn(
+            '[FIFO] Insufficient batch stock for variant',
+            reservation.variant_id,
+            '—',
+            err.message,
+          )
+        } else {
+          throw err
+        }
+      }
+    }
 
     await consumeReservationById(tx, reservation.id)
   }

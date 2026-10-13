@@ -17,9 +17,12 @@ export async function cancelInvitationAction(invitationId: string, subdomain: st
     if (!invitation) throw new Error('errors.employees.invitationNotFound');
 
     // Verifies access, permission, and that the store is not disabled/closed.
-    await requireStoreAccessForAction(invitation.storeId, dbUser.id, 'can_manage_employees');
+    const accessContext = await requireStoreAccessForAction(invitation.storeId, dbUser.id, 'can_manage_employees');
 
-    await requireStoreAccessForAction(invitation.storeId, dbUser.id, 'can_manage_employees');
+    // Non-owners can only cancel invitations they themselves sent.
+    if (!accessContext.isOwner && invitation.invitedByUserId !== dbUser.id) {
+      throw new Error('errors.employees.unauthorized');
+    }
 
     await cancelInvitationService(invitationId, dbUser.id, invitation.storeId);
 

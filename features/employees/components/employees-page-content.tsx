@@ -27,6 +27,8 @@ export function EmployeesPageContent({
   storeId,
   subdomain,
   accountType,
+  isOwner,
+  currentUserId,
 }: EmployeesPageContentProps) {
   const t = useTranslations('store.employees');
   const [search, setSearch] = useState('');
@@ -96,7 +98,7 @@ export function EmployeesPageContent({
             size="lg"
           />
         ) : (
-          <EmployeesTable employees={filteredEmployees} storeId={storeId} subdomain={subdomain} />
+          <EmployeesTable employees={filteredEmployees} storeId={storeId} subdomain={subdomain} isOwner={isOwner} currentUserId={currentUserId} />
         )}
       </section>
 

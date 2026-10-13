@@ -49,7 +49,7 @@ import { InputField } from "@/features/global/components/form";
  * }
  * ```
  */
-export function LoginForm({ redirectTo }: LoginFormProps = {}) {
+export function LoginForm({ redirectTo, submitButtonClassName }: LoginFormProps = {}) {
   const tForm = useTranslations("auth.login.form");
   const tResend = useTranslations("auth.login.resendConfirmation");
   const t = useTranslations();
@@ -120,6 +120,7 @@ export function LoginForm({ redirectTo }: LoginFormProps = {}) {
         loadingMessage={tForm("messages.loading")}
         contentButton={tForm("actions.submit")}
         className="flex flex-col gap-4 w-full"
+        submitButtonClassName={submitButtonClassName}
         resetOnSuccess={false}
       >
         <InputField

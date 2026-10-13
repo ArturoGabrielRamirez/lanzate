@@ -30,6 +30,7 @@ const basePermissions: StoreEmployeePermissions = {
   can_create_products: false,
   can_update_products: false,
   can_manage_stock: false,
+  can_approve_batch_adjustments: false,
   can_process_refunds: false,
   can_view_reports: false,
   can_manage_employees: false,

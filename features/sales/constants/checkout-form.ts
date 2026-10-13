@@ -3,11 +3,16 @@ import type { PosCheckoutMode } from "@/features/sales/types/order-creation.type
 
 export const CHECKOUT_TOTAL_STEPS = 1;
 
+// PREORDER queda deliberadamente fuera de la lista de modos seleccionables en el checkout.
+// Ningún tipo de fulfillment (PICKUP/DIGITAL/DELIVERY) tiene hoy un camino real para resolver
+// un preorder cuando llega stock, y DELIVERY puede completarse sin descontar inventario jamás.
+// El tipo `PosCheckoutMode`, `order-creation.schema.ts` y la lógica de `pos-order-transaction.service.ts`
+// siguen aceptando 'PREORDER' — esto solo oculta la opción en la UI del POS, no la bloquea server-side.
+// Ver docs/inventory-sale-deduction.md, hallazgo 3, antes de reactivarlo o de construir el camino de resolución.
 export const ALL_CHECKOUT_MODES: PosCheckoutMode[] = [
   "PAID",
   "UNPAID",
   "RESERVED",
-  "PREORDER",
   "QUOTE",
 ];
 

@@ -10,7 +10,7 @@ import { getStoreHeaderAction } from '@/features/stores/actions/get-store-header
 import { StoreHeaderVisual } from '@/features/stores/components/store-header-visual';
 import type { StoreHeaderBarProps } from '@/features/stores/types';
 
-export async function StoreHeaderBar({ subdomain }: StoreHeaderBarProps) {
+export async function StoreHeaderBar({ subdomain, notificationsData }: StoreHeaderBarProps) {
   const result = await getStoreHeaderAction(subdomain);
 
   if (result.hasError || !result.payload) {
@@ -22,6 +22,7 @@ export async function StoreHeaderBar({ subdomain }: StoreHeaderBarProps) {
       store={result.payload.store}
       isOwner={result.payload.isOwner}
       subdomain={subdomain}
+      notificationsData={notificationsData}
     />
   );
 }

@@ -21,6 +21,7 @@ import type { InvitationAcceptFormProps } from '@/features/employees/types';
 import { Badge } from '@/features/global/components/badge/badge';
 import { Button } from '@/features/global/components/button/button';
 import { translateMessageKey } from '@/features/global/utils/translate-message-key';
+import { StatusPageShell } from '@/features/landing/components/industrial/status-page-shell';
 
 export function InvitationAcceptForm({ invitation, token }: InvitationAcceptFormProps) {
   const t = useTranslations();
@@ -59,20 +60,22 @@ export function InvitationAcceptForm({ invitation, token }: InvitationAcceptForm
 
   const tAccept = useTranslations('store.employees.acceptForm');
 
+  const pageTitle = tAccept('collaborationInvitation');
+
   return (
-    <div className="self-stretch w-full flex flex-col items-center justify-center gap-8 px-4 py-8">
-      <div className="w-full max-w-md rounded-xl border bg-card p-8 shadow-sm">
+    <StatusPageShell tag={`LANZATE — ${pageTitle.toUpperCase()}`} eyebrow={`01 / ${pageTitle}`}>
+      <div className="w-full border border-border bg-card p-8">
         <div className="mb-6 flex flex-col items-center gap-4 text-center">
           <div className="rounded-full bg-primary/10 p-4">
             <Store className="size-8 text-primary" />
           </div>
           <div>
             <h1 className="text-2xl font-bold text-foreground">{invitation.store.name}</h1>
-            <p className="mt-1 text-muted-foreground">{tAccept('collaborationInvitation')}</p>
+            <p className="mt-1 text-muted-foreground">{pageTitle}</p>
           </div>
         </div>
 
-        <div className="mb-6 space-y-3 rounded-lg bg-muted/50 p-4">
+        <div className="mb-6 space-y-3 border border-border bg-muted/50 p-4">
           <div className="flex items-center gap-2 text-sm">
             <User className="size-4 text-muted-foreground" />
             <span className="text-muted-foreground">{tAccept('invitedBy')}</span>
@@ -92,7 +95,7 @@ export function InvitationAcceptForm({ invitation, token }: InvitationAcceptForm
 
         <div className="flex flex-col gap-3 sm:flex-row">
           <Button
-            className="flex-1"
+            className="flex-1 rounded-sm"
             onClick={handleAccept}
             disabled={isPendingAccept || isPendingDecline}
             startIcon={<Check className="size-4" />}
@@ -100,7 +103,7 @@ export function InvitationAcceptForm({ invitation, token }: InvitationAcceptForm
             {isPendingAccept ? tAccept('acceptingPending') : tAccept('accept')}
           </Button>
           <Button
-            className="flex-1"
+            className="flex-1 rounded-sm"
             variant="outline"
             onClick={handleDecline}
             disabled={isPendingAccept || isPendingDecline}
@@ -110,6 +113,6 @@ export function InvitationAcceptForm({ invitation, token }: InvitationAcceptForm
           </Button>
         </div>
       </div>
-    </div>
+    </StatusPageShell>
   );
 }
