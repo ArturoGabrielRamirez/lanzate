@@ -28,36 +28,38 @@ export function DashboardQuickTips() {
   const t = useTranslations('dashboard.quickTips');
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-      {QUICK_TIPS.map(({ key, icon: Icon }) => (
-        <Item
-          key={key}
-          layout="vertical"
-          variant="secondary"
-          padding="sm"
-          rounded="sm"
-          grainy
-          hover="default"
-          className="group items-start text-left opacity-50 transition-all hover:opacity-100 hover:scale-[1.025] hover:-translate-y-1 hover:shadow bg-card"
-        >
-          <div
-            className={cn(
-              itemIconContainerVariants({ iconVariant: 'outline' }),
-              'transition-colors group-hover:border-primary/30 group-hover:bg-primary/10 group-hover:text-primary',
-            )}
+    <div className="relative left-1/2 w-screen -mx-[50vw] border-t border-border bg-card/95 backdrop-blur-sm">
+      <div className="container mx-auto grid grid-cols-1 gap-4 px-4 pt-6 pb-6 sm:grid-cols-3">
+        {QUICK_TIPS.map(({ key, icon: Icon }) => (
+          <Item
+            key={key}
+            layout="vertical"
+            variant="secondary"
+            padding="sm"
+            rounded="sm"
+            grainy
+            hover="default"
+            className="group items-start text-left opacity-50 transition-all hover:opacity-100 hover:scale-[1.025] hover:-translate-y-1 hover:shadow bg-card"
           >
-            <Icon className="h-4 w-4" />
-          </div>
-          <div className="flex flex-col gap-0.5">
-            <span className={itemLabelVariants({ size: 'md' })}>
-              {t(`${key}.title`)}
-            </span>
-            <span className={itemDescriptionVariants({ size: 'md' })}>
-              {t(`${key}.description`)}
-            </span>
-          </div>
-        </Item>
-      ))}
+            <div
+              className={cn(
+                itemIconContainerVariants({ iconVariant: 'outline' }),
+                'transition-colors group-hover:border-primary/30 group-hover:bg-primary/10 group-hover:text-primary',
+              )}
+            >
+              <Icon className="h-4 w-4" />
+            </div>
+            <div className="flex flex-col gap-0.5">
+              <span className={itemLabelVariants({ size: 'md' })}>
+                {t(`${key}.title`)}
+              </span>
+              <span className={itemDescriptionVariants({ size: 'md' })}>
+                {t(`${key}.description`)}
+              </span>
+            </div>
+          </Item>
+        ))}
+      </div>
     </div>
   );
 }

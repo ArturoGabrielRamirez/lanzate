@@ -28,8 +28,8 @@ export function AdminCard({
       variant="default"
       hover={isNavigable ? 'default' : 'none'}
       interactive={isNavigable}
-      rounded="md"
-      padding="md"
+      rounded="sm"
+      padding="sm"
       icon={<Icon className="size-5" />}
       iconVariant={iconVariant}
       iconBgOpacity={15}

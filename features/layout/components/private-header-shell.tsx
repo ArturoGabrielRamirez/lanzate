@@ -13,19 +13,17 @@ interface PrivateHeaderShellProps {
  * PrivateHeaderShell (Client Component)
  *
  * Animates the sticky header off/on screen based on scroll direction,
- * driven by PrivateHeaderProvider's visibility context. The bottom rule
- * runs edge to edge, matching the chrome bars on the public industrial
- * pages — the fill itself stays transparent here (it's toggled further
- * down, in PrivateHeaderNavScrollContainer) so page banners like
- * StoreHeaderBar/ProfileHeaderBar can still bleed up behind it pre-scroll.
- * No grain texture here, to stay visually identical to IndustrialLandingHeader.
+ * driven by PrivateHeaderProvider's visibility context. The solid fill and
+ * bottom rule both run edge to edge, matching IndustrialLandingHeader —
+ * the bounded content (and its vertical rules) live one level down, in
+ * PrivateHeaderNavScrollContainer.
  */
 export function PrivateHeaderShell({ children }: PrivateHeaderShellProps) {
   const { isVisible } = usePrivateHeader();
 
   return (
     <motion.header
-      className="sticky top-0 z-50 w-full border-b border-border"
+      className="sticky top-0 z-50 w-full border-b border-border bg-card/95 backdrop-blur-sm"
       animate={{ y: isVisible ? '0%' : '-100%' }}
       transition={PRIVATE_HEADER_SPRING}
     >
