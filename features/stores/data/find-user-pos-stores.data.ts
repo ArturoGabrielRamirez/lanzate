@@ -12,8 +12,19 @@ import { prisma } from '@/lib/prisma'
 export async function findUserPosStoresData(userId: string) {
   const stores = await prisma.store.findMany({
     where: {
-      ownerId: userId,
       deletedAt: null,
+      OR: [
+        { ownerId: userId },
+        {
+          storeEmployees: {
+            some: {
+              userId,
+              is_active: true,
+              can_create_orders: true,
+            },
+          },
+        },
+      ],
     },
     select: {
       id: true,

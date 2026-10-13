@@ -108,6 +108,7 @@ export interface CheckoutSingleStepProps {
   checkoutSettings?: CheckoutSettingsRow | null
   selectedStore?: PosStore
   onClearCart?: () => void
+  onMpQrPaid?: () => void
 }
 
 export interface CheckoutContextBarProps {
