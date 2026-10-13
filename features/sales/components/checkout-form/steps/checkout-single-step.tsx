@@ -62,7 +62,7 @@ import { cn } from '@/features/shadcn/utils/cn'
 import { getStoreBranchesAction } from '@/features/stores/actions/get-store-branches.action'
 
 
-export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeliveryError, branchPaymentMethods, checkoutSettings, onClearCart }: CheckoutSingleStepProps) {
+export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeliveryError, branchPaymentMethods, checkoutSettings, onClearCart, onMpQrPaid }: CheckoutSingleStepProps) {
   const tPay = useTranslations('store.sales.pos')
   const tCheckout = useTranslations('store.sales.pos.checkout')
   const { values, setValues } = usePosCheckoutContext()
@@ -619,7 +619,7 @@ export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeli
                     )}
                   </div>
                   {row.method === 'MERCADOPAGO' && storeId && (
-                    <MpDynamicQrBlock storeId={storeId} amount={parseFloat(row.amount) || 0} onClearCart={onClearCart} />
+                    <MpDynamicQrBlock storeId={storeId} amount={parseFloat(row.amount) || 0} onClearCart={onClearCart} onQrPaid={onMpQrPaid} />
                   )}
                   </Fragment>
                   )

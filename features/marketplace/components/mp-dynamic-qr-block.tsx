@@ -15,7 +15,7 @@ import {
 } from '@/features/marketplace/constants/pos-qr.constants'
 import type { MpDynamicQrBlockProps, QrState } from '@/features/marketplace/types/components'
 
-export function MpDynamicQrBlock({ storeId, amount, onClearCart }: MpDynamicQrBlockProps) {
+export function MpDynamicQrBlock({ storeId, amount, onClearCart, onQrPaid }: MpDynamicQrBlockProps) {
   const t = useTranslations('store.sales.pos.payment.mpQr')
   const [state, setState] = useState<QrState>({ status: 'idle' })
   const [notConnected, setNotConnected] = useState(false)
@@ -33,6 +33,9 @@ export function MpDynamicQrBlock({ storeId, amount, onClearCart }: MpDynamicQrBl
     pollStartTimeRef.current = null
     consecutiveErrorCountRef.current = 0
   }, [])
+
+  const onQrPaidRef = useRef(onQrPaid)
+  onQrPaidRef.current = onQrPaid
 
   const startPolling = useCallback(
     (prefId: string) => {
@@ -63,6 +66,7 @@ export function MpDynamicQrBlock({ storeId, amount, onClearCart }: MpDynamicQrBl
           if (result.payload?.status === 'paid') {
             stopPolling()
             setState({ status: 'paid', amount: result.payload.paidAmount })
+            onQrPaidRef.current?.()
             onClearCart?.()
           }
         } catch {

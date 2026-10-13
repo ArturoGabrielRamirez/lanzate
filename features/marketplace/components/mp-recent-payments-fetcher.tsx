@@ -7,6 +7,6 @@ export async function MpRecentPaymentsFetcher({ storeId }: MpRecentPaymentsFetch
     const result = await getMpAccountSummaryService(storeId);
     return <MpRecentPaymentsTable payments={result.payments} />;
   } catch {
-    return null;
+    return <MpRecentPaymentsTable payments={[]} />;
   }
 }
