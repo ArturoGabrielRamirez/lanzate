@@ -5,11 +5,12 @@ Actualizar al abrir/cerrar cada rama.
 
 ---
 
-## Estado actual — 2026-10-12
+## Estado actual — 2026-10-13
 
-### Versión activa: v0.86.0
+### Versión activa: v0.87.0
 
 Últimas ramas completadas:
+- `feature/mp-chargeback-dispute` → v0.87.0 — banner de contracargo en order detail, portal-redirect a mercadopago.com.ar/activities
 - `feature/mp-account-dashboard` → v0.86.0 — panel de cuenta MP (balance + últimos cobros), RSC fetchers, página owner-only CONNECTED
 - `fix/product-order-permission-props` + M1/M2 expiry → v0.85.0 — gates de UI por permiso: productos, order detail, expiry, employees
 - `audit/ui-permissions-global` → v0.85.0 — auditoría UI permisos: 4 hallazgos, todos resueltos
