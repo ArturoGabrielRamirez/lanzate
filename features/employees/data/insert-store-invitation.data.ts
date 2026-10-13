@@ -16,10 +16,6 @@ import {
 import { StoreInvitationStatus } from '@/features/employees/types';
 import type { InsertStoreInvitationPayload, StoreInvitation } from '@/features/employees/types';
 
-// Used to signal a limit violation from within a transaction so the caller
-// can re-throw with the appropriate plan-specific error message.
-export const EMPLOYEE_LIMIT_REACHED = 'EMPLOYEE_LIMIT_REACHED';
-
 /**
  * Atomically checks the employee+invitation count and creates the invitation.
  * A PostgreSQL advisory lock on the storeId prevents two concurrent requests
