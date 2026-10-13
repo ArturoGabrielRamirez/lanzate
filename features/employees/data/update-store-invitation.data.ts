@@ -35,6 +35,13 @@ export async function acceptStoreInvitationData(
   });
 }
 
+export async function cancelPendingInvitationsByUserData(userId: string, storeId: string): Promise<void> {
+  await prisma.storeInvitation.updateMany({
+    where: { invitedByUserId: userId, storeId, status: StoreInvitationStatus.PENDING },
+    data: { status: StoreInvitationStatus.CANCELLED },
+  });
+}
+
 export async function resendStoreInvitationData(id: string): Promise<StoreInvitation> {
   const expiresAt = new Date();
   expiresAt.setDate(expiresAt.getDate() + INVITATION_EXPIRY_DAYS);
