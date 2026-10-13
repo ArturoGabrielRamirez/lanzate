@@ -1,99 +1,127 @@
 /**
- * MercadoPago Webhook Handler
+ * MercadoPago Unified Webhook Handler
  *
- * Handles incoming webhook notifications from MercadoPago for:
- * - payment.created - New payment received
- * - payment.updated - Payment status changes (including refunds)
- * - subscription_preapproval.updated - Subscription status changes
+ * Single entry point for all MercadoPago webhook notifications.
+ * MP only allows one webhook URL per application, so we route internally:
  *
- * IMPORTANT: Returns 200 immediately to avoid MercadoPago timeouts.
- * Processing happens asynchronously after the response.
+ * — With `user_id` query param → marketplace order payment (a connected
+ *   seller's customer paid). Delegates to handleMpOrderPaymentWebhookService
+ *   which deduplicates and records the event synchronously.
+ *
+ * — Without `user_id` → Lanzate billing event (payment.created,
+ *   payment.updated, subscription_preapproval.updated). Processed
+ *   asynchronously so MP receives 200 immediately and does not retry.
+ *
+ * Signature verification runs before routing using the x-signature header
+ * (ts=<ts>,v1=<hmac>) and the MP_WEBHOOK_SECRET env var. Skipped in local
+ * dev when the var is absent; enforced in production.
  */
 
 import {
   handlePaymentCreated,
   handlePaymentUpdated,
   handleSubscriptionPreapprovalUpdated,
-} from '@/features/billing/services';
-import type { WebhookNotification } from '@/features/billing/types/billing';
+} from '@/features/billing/services'
+import type { WebhookNotification } from '@/features/billing/types/billing'
+import { BillingChargebackAlertEmail } from '@/features/global/components/email-templates/BillingChargebackAlertEmail'
+import { sendEmail } from '@/features/global/services/email.service'
+import { sha256 } from '@/features/global/utils/hash'
+import { handleMpOrderPaymentWebhookService } from '@/features/sales/services/handle-mp-order-payment-webhook.service'
+import { verifyMpWebhookSignature } from '@/features/sales/services/verify-mp-webhook-signature.service'
 
-/**
- * POST handler for MercadoPago webhooks
- *
- * Returns 200 immediately for all notification types to prevent MercadoPago timeouts.
- * Processing is done asynchronously.
- */
-export async function POST(request: Request): Promise<Response> {
-  // Parse the webhook body
-  let body: WebhookNotification;
+export async function POST(req: Request): Promise<Response> {
+  const rawBody = await req.text()
+  const url = new URL(req.url)
 
-  try {
-    body = await request.json();
-  } catch {
-    // Even on parse error, return 200 to acknowledge receipt
-    console.error('[Webhook] Failed to parse request body');
-    return new Response(null, { status: 200 });
+  // Signature verification — skipped when MP_WEBHOOK_SECRET is absent (local dev).
+  if (process.env.MP_WEBHOOK_SECRET) {
+    const valid = verifyMpWebhookSignature(
+      req.headers.get('x-signature'),
+      url.searchParams.get('data.id'),
+    )
+    if (!valid) {
+      console.warn('[mp-webhook] Invalid signature — request rejected')
+      return new Response(null, { status: 400 })
+    }
+  } else {
+    console.warn('[mp-webhook] MP_WEBHOOK_SECRET not set — skipping signature verification')
   }
 
-  // Log the webhook event for debugging
-  console.log(`[Webhook] Received: type=${body.type}, action=${body.action}, id=${body.data?.id}`);
+  const mpSellerUserId = url.searchParams.get('user_id') ?? undefined
 
-  // Return 200 immediately to avoid MercadoPago timeouts
-  // Process the notification asynchronously
-  processWebhookAsync(body).catch((error) => {
-    console.error('[Webhook] Error processing notification:', error);
-  });
+  // ── Orders path (marketplace payment) ──────────────────────────────────────
+  if (mpSellerUserId) {
+    let payload: unknown
+    try {
+      payload = JSON.parse(rawBody)
+    } catch {
+      payload = { raw: rawBody }
+    }
 
-  return new Response(null, { status: 200 });
+    const result = await handleMpOrderPaymentWebhookService(sha256(rawBody), payload, mpSellerUserId)
+    return Response.json(result)
+  }
+
+  // ── Billing path (Lanzate subscriptions / own payments) ────────────────────
+  // Return 200 immediately so MP does not retry; process asynchronously.
+  let body: WebhookNotification
+  try {
+    body = JSON.parse(rawBody)
+  } catch {
+    console.error('[mp-webhook] Failed to parse billing payload')
+    return new Response(null, { status: 200 })
+  }
+
+  console.log(`[mp-webhook] Billing event: type=${body.type}, action=${body.action}, id=${body.data?.id}`)
+
+  processBillingAsync(body).catch((err) => {
+    console.error('[mp-webhook] Billing processing error:', err)
+  })
+
+  return new Response(null, { status: 200 })
 }
 
-/**
- * Process webhook notification asynchronously
- *
- * This function handles the actual processing after the 200 response is sent.
- */
-async function processWebhookAsync(body: WebhookNotification): Promise<void> {
-  const { type, action, data } = body;
+async function processBillingAsync(body: WebhookNotification): Promise<void> {
+  const { type, action, data } = body
 
-  // Determine the notification type from action or type field.
-  // MP sends either a full event name in action (e.g. "payment.created") or
-  // a simple verb in action + entity in type (e.g. action:"updated", type:"subscription_preapproval").
-  // Combine them into "type.action" when action is a simple verb (no dot).
   const notificationType = action?.includes('.')
     ? action
     : type && action
       ? `${type}.${action}`
-      : action || type;
+      : action || type
 
   switch (notificationType) {
     case 'payment.created':
-      console.log(`[Webhook] Processing payment.created for payment ${data.id}`);
-      await handlePaymentCreated(data.id);
-      break;
-
+      await handlePaymentCreated(data.id)
+      break
     case 'payment.updated':
-      console.log(`[Webhook] Processing payment.updated for payment ${data.id}`);
-      await handlePaymentUpdated(data.id);
-      break;
-
+      await handlePaymentUpdated(data.id)
+      break
     case 'subscription_preapproval.updated':
-      console.log(`[Webhook] Processing subscription_preapproval.updated for preapproval ${data.id}`);
-      await handleSubscriptionPreapprovalUpdated(data.id);
-      break;
-
-    // Handle legacy notification format (type without action)
+      await handleSubscriptionPreapprovalUpdated(data.id)
+      break
     case 'payment':
-      console.log(`[Webhook] Processing payment notification for payment ${data.id}`);
-      await handlePaymentCreated(data.id);
-      break;
-
+      await handlePaymentCreated(data.id)
+      break
     case 'subscription_preapproval':
-      console.log(`[Webhook] Processing subscription_preapproval for preapproval ${data.id}`);
-      await handleSubscriptionPreapprovalUpdated(data.id);
-      break;
+      await handleSubscriptionPreapprovalUpdated(data.id)
+      break
+    case 'chargebacks':
+    case 'chargeback': {
+      const alertEmail = process.env.LANZATE_ALERT_EMAIL
+      if (alertEmail) {
+        sendEmail({
+          to: alertEmail,
+          subject: `⚠️ Contracargo en facturación Lanzate — ID: ${data.id}`,
+          react: BillingChargebackAlertEmail({ chargebackId: String(data.id) }),
+        }).catch((e) => console.error('[mp-webhook] Billing chargeback alert email error:', e))
+      } else {
+        console.warn(`[mp-webhook] Billing chargeback received: id=${data.id} (set LANZATE_ALERT_EMAIL to receive alerts)`)
+      }
+      break
+    }
 
     default:
-      // Log unknown notification types but don't error
-      console.log(`[Webhook] Unknown notification type: ${notificationType}`);
+      console.log(`[mp-webhook] Unknown billing event type: ${notificationType}`)
   }
 }

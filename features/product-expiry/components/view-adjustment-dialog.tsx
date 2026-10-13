@@ -58,6 +58,7 @@ export function ViewAdjustmentDialog({
     [BatchAdjustmentType.PERDIDA_TOTAL]: t('report.typePerdidaTotal'),
     [BatchAdjustmentType.RECLAMO_PROVEEDOR]: t('report.typeReclamoProveedor'),
     [BatchAdjustmentType.RENOVADO]: t('report.typeRenovado'),
+    [BatchAdjustmentType.CARGA_ERRONEA]: t('report.typeCargaErronea'),
   };
 
   const costAmount =

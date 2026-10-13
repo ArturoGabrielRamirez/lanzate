@@ -4,7 +4,7 @@ import { getOrderDetailAction } from "@/features/sales/actions/get-order-detail.
 import { OrderDetailActionsCard } from "@/features/sales/components/order-detail/order-detail-actions-card";
 import type { OrderDetailActionsFetcherProps } from "@/features/sales/types/order-detail.types";
 
-export async function OrderDetailActionsFetcher({ orderId, storeId }: OrderDetailActionsFetcherProps) {
+export async function OrderDetailActionsFetcher({ orderId, storeId, canProcessRefunds }: OrderDetailActionsFetcherProps) {
   const result = await getOrderDetailAction(orderId, storeId);
 
   if (result.hasError || !result.payload) notFound();
@@ -30,6 +30,7 @@ export async function OrderDetailActionsFetcher({ orderId, storeId }: OrderDetai
       lifecycleStatus={order.lifecycleStatus}
       refundableAmount={refundableAmount}
       currency={order.currency}
+      canProcessRefunds={canProcessRefunds}
     />
   );
 }

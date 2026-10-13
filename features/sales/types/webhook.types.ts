@@ -1,5 +1,18 @@
 export type WebhookResponse = { ok: boolean; duplicate?: boolean }
 
+export interface StoreOwnerEmailInfo {
+  storeName: string
+  ownerEmail: string
+}
+
+export interface OrderChargebackDetails {
+  storeId: string
+  orderId: string
+  saleNumber: number
+  amount: number
+  currency: string
+}
+
 export type CreateOrderPaymentWebhookEventInput = {
   providerEventId: string | null
   topic: string | null

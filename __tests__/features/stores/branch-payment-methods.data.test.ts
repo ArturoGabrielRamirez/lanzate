@@ -8,7 +8,9 @@
  * - updateBranchPaymentMethodsSchema rejects invalid method values (not in OrderPaymentMethod enum)
  */
 
+import { SurchargeType } from '@prisma/client';
 import { describe, it, expect, beforeAll, afterAll } from 'bun:test';
+
 
 import { getBranchPaymentMethodsData } from '@/features/stores/data/get-branch-payment-methods.data';
 import { updateBranchPaymentMethodsData } from '@/features/stores/data/update-branch-payment-methods.data';
@@ -70,13 +72,11 @@ describe('getBranchPaymentMethodsData', () => {
                     branchId: TEST_BRANCH_ID,
                     method: 'CASH',
                     isEnabled: true,
-                    surchargeRate: 0,
                 },
                 {
                     branchId: TEST_BRANCH_ID,
                     method: 'CARD',
                     isEnabled: false,
-                    surchargeRate: 0,
                 },
             ],
         });
@@ -89,9 +89,9 @@ describe('getBranchPaymentMethodsData', () => {
         expect(methods.map((m) => m.method)).toContain('CASH');
         expect(methods.map((m) => m.method)).not.toContain('CARD');
 
-        // Decimal surchargeRate should be serialized to number
+        // Decimal surchargeValue should be serialized to number
         methods.forEach((m) => {
-            expect(typeof m.surchargeRate).toBe('number');
+            expect(typeof m.surchargeValue).toBe('number');
         });
 
         // Clean up for next test
@@ -103,11 +103,11 @@ describe('updateBranchPaymentMethodsData', () => {
     it('should create new records and update existing ones (upsert)', async () => {
         // First call: create TRANSFER record
         await updateBranchPaymentMethodsData(TEST_BRANCH_ID, TEST_STORE_ID, [
-            { method: 'TRANSFER', isEnabled: true, label: 'Transferencia', surchargeRate: 0 },
+            { method: 'TRANSFER', isEnabled: true, label: 'Transferencia', surchargeType: SurchargeType.PERCENTAGE, surchargeValue: 0, posShowCollectionCard: true, posShowShareButtons: true, posShowQr: true, posShowBrands: true },
         ]);
 
-        const afterCreate = await prisma.branchPaymentMethod.findUnique({
-            where: { branchId_method: { branchId: TEST_BRANCH_ID, method: 'TRANSFER' } },
+        const afterCreate = await prisma.branchPaymentMethod.findFirst({
+            where: { branchId: TEST_BRANCH_ID, method: 'TRANSFER' },
         });
         expect(afterCreate).not.toBeNull();
         expect(afterCreate!.label).toBe('Transferencia');
@@ -115,16 +115,16 @@ describe('updateBranchPaymentMethodsData', () => {
 
         // Second call: update the same record (change label and disable it)
         await updateBranchPaymentMethodsData(TEST_BRANCH_ID, TEST_STORE_ID, [
-            { method: 'TRANSFER', isEnabled: false, label: 'Wire Transfer', surchargeRate: 0.02 },
+            { method: 'TRANSFER', isEnabled: false, label: 'Wire Transfer', surchargeType: SurchargeType.PERCENTAGE, surchargeValue: 0.02, posShowCollectionCard: true, posShowShareButtons: true, posShowQr: true, posShowBrands: true },
         ]);
 
-        const afterUpdate = await prisma.branchPaymentMethod.findUnique({
-            where: { branchId_method: { branchId: TEST_BRANCH_ID, method: 'TRANSFER' } },
+        const afterUpdate = await prisma.branchPaymentMethod.findFirst({
+            where: { branchId: TEST_BRANCH_ID, method: 'TRANSFER' },
         });
         expect(afterUpdate).not.toBeNull();
         expect(afterUpdate!.label).toBe('Wire Transfer');
         expect(afterUpdate!.isEnabled).toBe(false);
-        expect(Number(afterUpdate!.surchargeRate)).toBe(0.02);
+        expect(Number(afterUpdate!.surchargeValue)).toBe(0.02);
 
         // Clean up
         await prisma.branchPaymentMethod.deleteMany({ where: { branchId: TEST_BRANCH_ID } });

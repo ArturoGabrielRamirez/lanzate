@@ -21,7 +21,7 @@ import type { OrderDetailPaymentsListProps } from '@/features/sales/types/order-
 import { containerVariants, itemVariants } from '@/features/sales/utils/order-detail-list-animations';
 import { paymentBadgeVariant } from '@/features/sales/utils/order-status-display';
 
-export function OrderDetailPaymentsList({ payments, currency, orderId, orderLifecycleStatus, orderPaymentStatus, total, paidTotal, checkoutSettings, branchPaymentMethods }: OrderDetailPaymentsListProps) {
+export function OrderDetailPaymentsList({ payments, currency, orderId, orderLifecycleStatus, orderPaymentStatus, total, paidTotal, checkoutSettings, branchPaymentMethods, canUpdateOrders }: OrderDetailPaymentsListProps) {
   const t = useTranslations('orders');
   const [paymentOpen, setPaymentOpen] = useState(false);
 
@@ -31,7 +31,7 @@ export function OrderDetailPaymentsList({ payments, currency, orderId, orderLife
   const multiplePaymentsEnabled = checkoutSettings?.multiplePaymentsEnabled === true;
   const isPartiallyPaid = orderPaymentStatus === 'PARTIALLY_PAID';
   const isRecoveryMode = !multiplePaymentsEnabled && capturedCount > 0 && isPartiallyPaid;
-  const canAddPayment = !isTerminal && !isPaid && (multiplePaymentsEnabled || capturedCount === 0 || isRecoveryMode);
+  const canAddPayment = canUpdateOrders && !isTerminal && !isPaid && (multiplePaymentsEnabled || capturedCount === 0 || isRecoveryMode);
 
   useEffect(() => {
     if (!canAddPayment) return

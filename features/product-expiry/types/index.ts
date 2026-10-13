@@ -53,4 +53,6 @@ export type {
   ExpiryUntrackedPanelProps,
   ExpiryUntrackedFetcherProps,
   ExpiryUntrackedRowProps,
+  BatchSubRowProps,
+  AlertDaysEditorProps,
 } from '@/features/product-expiry/types/product-expiry.types';

@@ -66,7 +66,6 @@ export function EditSaleEventDialog({
     startAt: new Date(event.startAt),
     endAt: event.endAt ? new Date(event.endAt) : undefined,
     productIds: event.saleEventProducts.map((sep) => sep.productId),
-    bundleId: event.bundleId ?? undefined,
   };
 
   return (

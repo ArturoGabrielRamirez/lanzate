@@ -1,4 +1,4 @@
-/**
+﻿/**
  * AI Tools Service Tests — FR-1: Tool Output Size Control
  *
  * These tests verify that the list_products tool correctly caps unfiltered
@@ -52,7 +52,7 @@ describe('list_products tool — FR-1 output cap', () => {
     mockProducts = makeProducts(25);
 
     const { buildReadTools } = await import('@/features/ai-assistant/services/ai-tools.service');
-    const tool = (buildReadTools('store-test').list_products as unknown as ToolWithExecute);
+    const tool = (buildReadTools('store-test', { isOwner: true, permissions: null }).list_products as unknown as ToolWithExecute);
     const result = await tool.execute({ name_filter: undefined });
 
     // Exactly 20 numbered product lines must appear
@@ -68,7 +68,7 @@ describe('list_products tool — FR-1 output cap', () => {
     mockProducts = makeProducts(15);
 
     const { buildReadTools } = await import('@/features/ai-assistant/services/ai-tools.service');
-    const tool = (buildReadTools('store-test').list_products as unknown as ToolWithExecute);
+    const tool = (buildReadTools('store-test', { isOwner: true, permissions: null }).list_products as unknown as ToolWithExecute);
     const result = await tool.execute({ name_filter: undefined });
 
     // All 15 items must appear — no items dropped
@@ -83,7 +83,7 @@ describe('list_products tool — FR-1 output cap', () => {
     mockProducts = makeProducts(25);
 
     const { buildReadTools } = await import('@/features/ai-assistant/services/ai-tools.service');
-    const tool = (buildReadTools('store-test').list_products as unknown as ToolWithExecute);
+    const tool = (buildReadTools('store-test', { isOwner: true, permissions: null }).list_products as unknown as ToolWithExecute);
     // All 25 products are named "Producto N" — "Producto" matches every one of them
     const result = await tool.execute({ name_filter: 'Producto' });
 

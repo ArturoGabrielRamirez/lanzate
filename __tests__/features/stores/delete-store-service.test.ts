@@ -73,14 +73,14 @@ beforeEach(() => {
 
 describe('deleteStoreService - Core Flow', () => {
   it('should delete store successfully when store has no images', async () => {
-    await expect(deleteStoreService('store-id-123', 'user-id-456')).resolves.toEqual({ subdomain: 'test-store' });
+    await expect(deleteStoreService('store-id-123', 'user-id-456')).resolves.toEqual({ subdomain: 'test-store', name: 'Test Store' });
 
     expect(mockDeleteStoreData).toHaveBeenCalledTimes(1);
     expect(mockDeleteStoreData).toHaveBeenCalledWith('store-id-123');
   });
 
   it('should throw when store is not found or user does not own it', async () => {
-    mockGetOwnedStore.mockImplementation(async () => null);
+    mockGetOwnedStore.mockImplementation(async () => null as unknown as { id: string; name: string; subdomain: string; coverImage: null; logoUrl: null; ownerId: string });
 
     await expect(deleteStoreService('store-id-123', 'wrong-user-id')).rejects.toThrow();
 
@@ -98,9 +98,9 @@ describe('deleteStoreService - Storage Cleanup', () => {
       coverImage: 'https://example.supabase.co/storage/v1/object/public/store-banners/store-abc/banner.webp',
       logoUrl: 'https://example.supabase.co/storage/v1/object/public/store-logos/store-abc/logo.webp',
       ownerId: 'user-id-456',
-    }));
+    } as any));
 
-    await expect(deleteStoreService('store-id-123', 'user-id-456')).resolves.toEqual({ subdomain: 'test-store' });
+    await expect(deleteStoreService('store-id-123', 'user-id-456')).resolves.toEqual({ subdomain: 'test-store', name: 'Test Store' });
 
     expect(mockDeleteStoreData).toHaveBeenCalledTimes(1);
   });
@@ -113,12 +113,12 @@ describe('deleteStoreService - Storage Cleanup', () => {
       coverImage: 'https://example.supabase.co/storage/v1/object/public/store-banners/store-abc/banner.webp',
       logoUrl: null,
       ownerId: 'user-id-456',
-    }));
+    } as any));
     // Simulate storage failure
-    mockStorageRemove.mockImplementation(async () => ({ error: { message: 'Storage unavailable' } }));
+    mockStorageRemove.mockImplementation(async () => ({ error: { message: 'Storage unavailable' } } as unknown as { error: null }));
 
     // Deletion must succeed even when storage cleanup reports an error
-    await expect(deleteStoreService('store-id-123', 'user-id-456')).resolves.toEqual({ subdomain: 'test-store' });
+    await expect(deleteStoreService('store-id-123', 'user-id-456')).resolves.toEqual({ subdomain: 'test-store', name: 'Test Store' });
 
     expect(mockDeleteStoreData).toHaveBeenCalledTimes(1);
   });

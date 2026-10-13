@@ -17,6 +17,8 @@ import type { SupabaseClient } from '@supabase/supabase-js';
  */
 export type CreateUserServiceParams = Pick<User, 'email' | 'supabaseId'> & {
   displayName?: string | null;
+  signupIpAddress?: string | null;
+  signupUserAgent?: string | null;
 };
 
 /**

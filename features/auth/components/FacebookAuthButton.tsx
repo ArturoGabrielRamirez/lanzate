@@ -52,7 +52,7 @@ import { cn } from "@/features/shadcn/utils/cn";
 export function FacebookAuthButton({ locale, redirectTo, className }: { locale: string; redirectTo?: string; className?: string }) {
   const [isPending, startTransition] = useTransition();
   const t = useTranslations();
-  const isEnabled = !!process.env.NEXT_PUBLIC_FACEBOOK_LOGIN_ENABLED;
+  const isEnabled = process.env.NEXT_PUBLIC_FACEBOOK_LOGIN_ENABLED === 'true';
 
   const handleFacebookLogin = async () => {
     startTransition(async () => {
@@ -111,7 +111,7 @@ export function FacebookAuthButton({ locale, redirectTo, className }: { locale: 
   if (!isEnabled) {
     return (
       <span className="cursor-not-allowed" title={t("nav.comingSoon")}>
-        {button}
+        <span className="pointer-events-none opacity-50">{button}</span>
       </span>
     );
   }

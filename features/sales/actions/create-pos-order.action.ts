@@ -59,7 +59,7 @@ export async function createPosOrderAction(
   return actionWrapper<PosOrderResult>(async () => {
     const { dbUser } = await requireAuth(ORDER_ERROR_MESSAGES.NOT_AUTHENTICATED)
 
-    await requireStoreAccessForAction(input.storeId, dbUser.id)
+    await requireStoreAccessForAction(input.storeId, dbUser.id, 'can_create_orders')
 
     // Freezes NEW sales (owner or employee) the moment the owner requests
     // account deletion — not just for the owner's own session, which the

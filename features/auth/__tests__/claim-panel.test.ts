@@ -18,6 +18,7 @@ const makeOrder = (id: string): ClaimableOrder => ({
   currency: 'ARS',
   store: { name: 'Tienda Test' },
   branch: { name: 'Sucursal Test' },
+  itemCount: 1,
 })
 
 const orders: ClaimableOrder[] = [makeOrder('ord-1'), makeOrder('ord-2'), makeOrder('ord-3')]

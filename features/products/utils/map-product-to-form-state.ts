@@ -174,6 +174,8 @@ export function mapProductToFormState(product: ProductForEdit): CreateProductFor
       isNew: product.isNew,
       isOnSale: product.isOnSale,
       allowPromotions: product.allowPromotions,
+      tracksExpiry: product.tracksExpiry ?? false,
+      initialBatch: null,
       digital,
       physical,
     },

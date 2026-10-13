@@ -52,6 +52,7 @@ export const cartShortcuts: ShortcutEntry[] = [
   { keys: ['Supr'], label: 'statusBar.delete' },
   { keys: ['X'], label: 'statusBar.void' },
   { keys: ['B'], label: 'statusBar.search' },
+  { keys: ['L'], label: 'statusBar.lastOrders' },
   { keys: ['Q'], label: 'statusBar.store' },
   { keys: ['W'], label: 'statusBar.branch' },
   { keys: ['F'], label: 'statusBar.fullscreen' },
@@ -61,6 +62,7 @@ export const cartShortcuts: ShortcutEntry[] = [
 export const idleShortcuts: ShortcutEntry[] = [
   { keys: ['B'], label: 'statusBar.search' },
   { keys: ['S'], label: 'statusBar.scanner' },
+  { keys: ['L'], label: 'statusBar.lastOrders' },
   { keys: ['Q'], label: 'statusBar.store' },
   { keys: ['W'], label: 'statusBar.branch' },
   { keys: ['F'], label: 'statusBar.fullscreen' },
@@ -478,6 +480,11 @@ export const KEYBOARD_SHORTCUTS: ShortcutDefinition[] = [
   {
     keyCombo: 'W',
     descriptionKey: 'shortcuts.pos.branchSelector',
+    category: 'pos',
+  },
+  {
+    keyCombo: 'L',
+    descriptionKey: 'shortcuts.pos.lastOrders',
     category: 'pos',
   },
 

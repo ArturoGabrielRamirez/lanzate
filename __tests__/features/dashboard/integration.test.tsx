@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Dashboard Integration Tests
  *
  * These tests verify the first-time user experience and dashboard integration
@@ -20,22 +20,22 @@ import { describe, it } from 'bun:test';
 
 describe('Dashboard Integration - First-Time User Experience', () => {
   describe('StoreStats - CTA Conditional Rendering', () => {
-    it.todo('StoreStats should display FirstStoreCTA when storesCount is 0');
-    it.todo('StoreStats should hide FirstStoreCTA when storesCount is greater than 0');
-    it.todo('StoreStats should pass accountType prop to FirstStoreCTA');
+    it.todo('StoreStats should display FirstStoreCTA when storesCount is 0', () => {});
+    it.todo('StoreStats should hide FirstStoreCTA when storesCount is greater than 0', () => {});
+    it.todo('StoreStats should pass accountType prop to FirstStoreCTA', () => {});
   });
 
   describe('FirstStoreCTA - Card Content', () => {
-    it.todo('FirstStoreCTA should render Store icon');
-    it.todo('FirstStoreCTA should render "Create Your First Store" heading');
-    it.todo('FirstStoreCTA should render description text');
-    it.todo('FirstStoreCTA should include CreateStoreButtonGate component');
+    it.todo('FirstStoreCTA should render Store icon', () => {});
+    it.todo('FirstStoreCTA should render "Create Your First Store" heading', () => {});
+    it.todo('FirstStoreCTA should render description text', () => {});
+    it.todo('FirstStoreCTA should include CreateStoreButtonGate component', () => {});
   });
 
   describe('FirstStoreCTA - Styling and Animation', () => {
-    it.todo('FirstStoreCTA should use Card component from shadcn/ui');
-    it.todo('FirstStoreCTA should have framer-motion entrance animation');
-    it.todo('FirstStoreCTA should follow same styling pattern as StoreStats cards');
+    it.todo('FirstStoreCTA should use Card component from shadcn/ui', () => {});
+    it.todo('FirstStoreCTA should have framer-motion entrance animation', () => {});
+    it.todo('FirstStoreCTA should follow same styling pattern as StoreStats cards', () => {});
   });
 });
 

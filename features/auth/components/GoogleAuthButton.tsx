@@ -49,6 +49,7 @@ import { cn } from "@/features/shadcn/utils/cn";
 export function GoogleAuthButton({ locale, redirectTo, className }: { locale: string; redirectTo?: string; className?: string }) {
   const [isPending, startTransition] = useTransition();
   const t = useTranslations();
+  const isEnabled = process.env.NEXT_PUBLIC_GOOGLE_LOGIN_ENABLED !== 'false';
 
   const handleGoogleLogin = async () => {
     startTransition(async () => {
@@ -88,7 +89,7 @@ export function GoogleAuthButton({ locale, redirectTo, className }: { locale: st
     });
   };
 
-  return (
+  const button = (
     <Button
       type="button"
       onClick={handleGoogleLogin}
@@ -103,4 +104,14 @@ export function GoogleAuthButton({ locale, redirectTo, className }: { locale: st
         : t(AUTH_OAUTH_UI_MESSAGES.GOOGLE_BUTTON)}
     </Button>
   );
+
+  if (!isEnabled) {
+    return (
+      <span className="cursor-not-allowed" title={t("nav.comingSoon")}>
+        <span className="pointer-events-none opacity-50">{button}</span>
+      </span>
+    );
+  }
+
+  return button;
 }

@@ -68,6 +68,7 @@ export interface DeleteStoreButtonProps {
 
 export interface StoreHeaderBarProps {
     subdomain: string;
+    notificationsData?: import('@/features/stores/types/notifications.types').StoreNotificationsData;
 }
 
 export interface StoreHeaderVisualProps {
@@ -75,6 +76,7 @@ export interface StoreHeaderVisualProps {
     isOwner?: boolean;
     productId?: string;
     subdomain?: string;
+    notificationsData?: import('@/features/stores/types/notifications.types').StoreNotificationsData;
 }
 
 export type StoreMediaPickerType = 'logo' | 'cover';
@@ -237,6 +239,7 @@ export interface StoreHeaderToolbarProps {
   variantId?: string;
   subdomain?: string;
   onEditCover?: () => void;
+  notificationsData?: import('@/features/stores/types/notifications.types').StoreNotificationsData;
 }
 
 export interface BottomNavStoreLabels {

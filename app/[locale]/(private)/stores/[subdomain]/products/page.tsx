@@ -63,6 +63,9 @@ export default async function ProductListPage({
 
   const accountType = subscription?.accountType ?? DEFAULT_ACCOUNT_TYPE;
 
+  const isOwner = accessContext.isOwner;
+  const perms = accessContext.permissions ?? null;
+
   return (
     <ContainerInner className='grow flex flex-col gap-4'>
       <ProductFilters

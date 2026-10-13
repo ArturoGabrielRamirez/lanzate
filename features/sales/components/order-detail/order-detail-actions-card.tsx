@@ -23,6 +23,7 @@ export function OrderDetailActionsCard({
   lifecycleStatus,
   refundableAmount,
   currency,
+  canProcessRefunds,
 }: OrderDetailActionsCardProps) {
   const t = useTranslations("orders");
   const tGlobal = useTranslations();

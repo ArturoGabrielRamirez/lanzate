@@ -38,6 +38,7 @@ export type StoreEmployeePermissions = Pick<
   | 'can_manage_branches'
   | 'can_manage_store'
   | 'can_manage_promotions'
+  | 'can_approve_batch_adjustments'
 >;
 
 export type StoreAccessContext =
@@ -99,7 +100,7 @@ export interface EditEmployeePayload {
   can_manage_promotions: boolean;
   position?: string;
   department?: string;
-  salary?: number;
+  salary?: number | null;
 }
 
 export type UserStoreItem = SerializedStore & {
@@ -110,6 +111,8 @@ export interface EmployeesTableProps {
   employees: StoreEmployeeWithUser[];
   storeId: string;
   subdomain: string;
+  isOwner: boolean;
+  currentUserId: string;
 }
 
 export interface PendingInvitationsTableProps {
@@ -153,16 +156,22 @@ export interface EmployeesPageContentProps {
   subdomain: string;
   /** Account type for employee invitation gate limit checking */
   accountType: AccountType;
+  isOwner: boolean;
+  currentUserId: string;
 }
 
 export interface EmployeeRowActionsProps {
   employee: StoreEmployeeWithUser;
   subdomain: string;
+  isOwner: boolean;
+  isSelf: boolean;
 }
 
 export interface EmployeeCardRowProps {
   employee: StoreEmployeeWithUser;
   subdomain: string;
+  isOwner: boolean;
+  isSelf: boolean;
 }
 
 export interface InvitationCardRowProps {

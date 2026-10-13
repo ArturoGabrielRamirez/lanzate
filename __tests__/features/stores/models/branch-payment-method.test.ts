@@ -67,7 +67,6 @@ describe('BranchPaymentMethod Model', () => {
         method: 'CASH',
         label: 'Efectivo',
         isEnabled: true,
-        surchargeRate: 0.03,
       },
     });
 
@@ -76,7 +75,7 @@ describe('BranchPaymentMethod Model', () => {
     expect(record.method).toBe('CASH');
     expect(record.label).toBe('Efectivo');
     expect(record.isEnabled).toBe(true);
-    expect(Number(record.surchargeRate)).toBe(0.03);
+    expect(record.surchargeType).toBe('PERCENTAGE');
     expect(record.createdAt).toBeInstanceOf(Date);
     expect(record.updatedAt).toBeInstanceOf(Date);
   });
@@ -109,7 +108,6 @@ describe('BranchPaymentMethod Model', () => {
         method: 'CARD',
         label: 'Tarjeta',
         isEnabled: true,
-        surchargeRate: 0.05,
       },
     });
 

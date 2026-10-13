@@ -92,7 +92,7 @@ export default async function StoreSubdomainLayout({
       <div className="sticky top-0 z-30 bg-background/20 backdrop-blur-sm">
         <StoreHeaderWrapper>
           <Suspense fallback={<StoreHeaderSkeleton />}>
-            {subdomain && <StoreHeaderBar subdomain={subdomain} />}
+            {subdomain && <StoreHeaderBar subdomain={subdomain} notificationsData={filteredNotifications} />}
           </Suspense>
         </StoreHeaderWrapper>
 

@@ -230,6 +230,7 @@ export interface ProductCardProps {
   product: Product & {
     images?: ProductImage[];
     variants?: StorefrontVariant[];
+    hasActiveCampaign?: boolean;
   };
   storeSubdomain: string;
 }

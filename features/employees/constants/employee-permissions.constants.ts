@@ -26,3 +26,7 @@ export const ROLE_BADGE_CLASSES: Record<string, string> = {
 };
 
 export const INVITATION_EXPIRY_DAYS = 7;
+
+export const EMPLOYEE_LIMIT_REACHED = 'EMPLOYEE_LIMIT_REACHED';
+
+export const EMPLOYEE_UNKNOWN_NAME_FALLBACK = 'Alguien';

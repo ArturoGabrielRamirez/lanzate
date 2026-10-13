@@ -68,6 +68,8 @@ export default async function EmployeesPage({ params }: EmployeesPageProps) {
       storeId={storeId}
       subdomain={subdomain}
       accountType={accountType}
+      isOwner={accessContext.isOwner}
+      currentUserId={dbUser.id}
     />
   );
 }

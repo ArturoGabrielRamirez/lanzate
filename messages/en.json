@@ -750,8 +750,6 @@
       "storeIdRequired": "Store ID is required",
       "disabled": "This store is disabled. Contact the owner for more information.",
       "closed": "This store has been closed and can no longer be modified.",
-      "subdomainRequired": "Subdomain is required",
-      "storeIdRequired": "Store ID is required",
       "alreadyClosed": "This store is already closed.",
       "hasOpenOrders": "This store has orders in progress. Wait for them to complete or cancel before closing it.",
       "ownerPendingDeletion": "You can't close this store while your account has a pending deletion. Cancel the deletion in My Account > Danger Zone to be able to close it.",
@@ -825,7 +823,8 @@
       "productHasUntrackedStock": "This product already has stock that isn't declared in any batch. Adjust that stock to zero, or declare it as a batch first, before enabling expiry tracking.",
       "createFailed": "Failed to create batch",
       "actionFailed": "Failed to perform action on batch",
-      "ownerPendingDeletion": "Batches can't be created while there's a pending account deletion — yours or the store owner's."
+      "ownerPendingDeletion": "Batches can't be created while there's a pending account deletion — yours or the store owner's.",
+      "creditedQuantityExceedsBatch": "The credited quantity cannot exceed the batch quantity."
     },
     "employees": {
       "cannotInviteSelf": "The store owner cannot accept an invitation as an employee",
@@ -891,6 +890,7 @@
       "invitationResent": "Invitation resent.",
       "invitationSent": "Invitation sent successfully.",
       "removed": "Employee removed successfully.",
+      "left": "You have left the team successfully.",
       "updated": "Employee updated successfully.",
       "welcomed": "Welcome to the team!"
     },
@@ -1912,7 +1912,10 @@
           "connectError": "We couldn't start the MercadoPago connection. Please try again.",
           "disconnectSuccess": "MercadoPago account disconnected",
           "disconnectError": "We couldn't disconnect your MercadoPago account. Please try again.",
-          "refreshError": "We couldn't refresh the connection status. Please try again."
+          "refreshError": "We couldn't refresh the connection status. Please try again.",
+          "commissionLabel": "Lanzate fee",
+          "commissionNoFee": "No fee (PRO plan)",
+          "viewAccountButton": "View account"
         }
       },
       "pos": {
@@ -2394,9 +2397,27 @@
           "transfer": "Transfer",
           "other": "Other",
           "account": "Account",
-          "mercadopago": "MercadoPago"
+          "mercadopago": "MercadoPago",
+          "mpQr": {
+            "loading": "Generating QR...",
+            "refresh": "Refresh QR",
+            "scanHint": "Scan to pay with MercadoPago",
+            "error": "Could not generate QR",
+            "paid": "Payment received!",
+            "paidAmount": "Payment received! {amount}",
+            "expired": "QR expired — generate a new one",
+            "clearCart": "Clear cart"
+          }
         },
-        "noAddress": "No address"
+        "noAddress": "No address",
+        "lastOrdersDrawer": {
+          "title": "Today's sales",
+          "refresh": "Refresh",
+          "empty": "No sales today",
+          "noMethod": "No method",
+          "openButton": "Today's sales",
+          "close": "Close"
+        }
       }
     },
     "media": {
@@ -2912,6 +2933,49 @@
         "nearExpiry": "This product has batches expiring soon — check the batch."
       }
     },
+    "marketplace": {
+      "accountDashboard": {
+        "title": "MP Account Dashboard",
+        "balanceCard": {
+          "title": "Account Balance",
+          "available": "Available",
+          "pending": "Pending",
+          "total": "Total",
+          "lastUpdated": "Updated at {time}"
+        },
+        "paymentsTable": {
+          "title": "Recent Payments",
+          "empty": "No recent payments",
+          "columns": {
+            "date": "Date",
+            "amount": "Amount",
+            "status": "Status",
+            "type": "Method",
+            "payer": "Payer"
+          },
+          "status": {
+            "approved": "Approved",
+            "pending": "Pending",
+            "in_process": "In process",
+            "rejected": "Rejected",
+            "cancelled": "Cancelled",
+            "other": "Other"
+          },
+          "paymentType": {
+            "credit_card": "Credit card",
+            "debit_card": "Debit card",
+            "account_money": "Account money",
+            "ticket": "Cash",
+            "bank_transfer": "Bank transfer",
+            "other": "Other"
+          }
+        }
+      },
+      "ownerOnly": {
+        "title": "Owner-only setting",
+        "description": "The MercadoPago connection can only be managed by the store owner."
+      }
+    },
     "accessDenied": {
       "backToDashboard": "Back to dashboard",
       "description": "You do not have permission to view this section. Ask the {storeName} administrator to grant you the corresponding permission.",
@@ -2961,7 +3025,11 @@
         "removeAria": "Remove employee",
         "removeDialogTitle": "Remove employee?",
         "removeDialogDescription": "{name} will lose access to the store panel.",
-        "removeConfirm": "Remove"
+        "removeConfirm": "Remove",
+        "leaveAria": "Leave the team",
+        "leaveDialogTitle": "Leave the team?",
+        "leaveDialogDescription": "You will immediately lose access to the store panel. This action is irreversible.",
+        "leaveConfirm": "Leave"
       },
       "inviteDialog": {
         "title": "Invite employee",
@@ -3315,6 +3383,22 @@
       "actionError": "An error occurred. Please try again.",
       "close": "Close"
     },
+    "accountNotifications": {
+      "title": "Notifications",
+      "empty": "No new notifications",
+      "ariaLabel": "Account notifications",
+      "ariaLabelWithCount": "{count} unread {count, plural, one {notification} other {notifications}}",
+      "markAllRead": "Mark all as read",
+      "close": "Close",
+      "types": {
+        "EMPLOYEE_INVITE_ACCEPTED": "{name} accepted your invitation to {storeName}",
+        "EMPLOYEE_INVITE_REJECTED": "{name} declined your invitation to {storeName}",
+        "ADDED_TO_STORE": "You were added as a collaborator to {storeName}",
+        "PLAN_CHANGED": "Your plan changed to {planName}",
+        "PLAN_ACTIVATED": "Your {planName} plan was activated",
+        "PLAN_CANCELLED": "Your subscription was cancelled"
+      }
+    },
     "detailsItem": {
       "viewDetailTooltip": "View detail",
       "editTooltip": "Edit"
@@ -3553,6 +3637,12 @@
         "revokeAccessSuccess": "Access revoked",
         "revokeAccessTitle": "Revoke digital access",
         "revokeAccessDescription": "This will revoke the customer digital access. They will no longer be able to download the product."
+      },
+      "chargeback": {
+        "title": "Chargeback in dispute",
+        "description": "MercadoPago held {amount} on {date} due to a chargeback initiated by the buyer.",
+        "hint": "You have up to 14 business days to submit evidence (proof of delivery, screenshots, etc.) in the MercadoPago portal.",
+        "cta": "Manage in MercadoPago"
       },
       "addPaymentDescription": "Pending amount: {pending}",
       "lockedAmountHint": "Amount locked — multiple payments are disabled for this store.",
@@ -5355,7 +5445,8 @@
       "usbScanner": "USB Scanner",
       "fullscreen": "Toggle Fullscreen",
       "storeSelector": "Change Store",
-      "branchSelector": "Change Branch"
+      "branchSelector": "Change Branch",
+      "lastOrders": "Last Sales"
     },
     "profile": {
       "tab1": "Profile Tab",
@@ -5500,7 +5591,8 @@
       "newStore": "New store",
       "viewDetail": "View detail",
       "filter": "Filter",
-      "pages": "Pages"
+      "pages": "Pages",
+      "lastOrders": "Last Sales"
     },
     "conditions": {
       "withCartItems": "With cart items",

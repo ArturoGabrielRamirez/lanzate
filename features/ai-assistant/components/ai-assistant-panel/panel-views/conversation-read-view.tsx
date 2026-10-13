@@ -44,7 +44,7 @@ export function ConversationReadView({ conversationId, onBack }: ConversationRea
       if (result.hasError) {
         setErrorMessage(result.message);
       } else {
-        setMessages(result.payload.messages.map(mapAiMessageToChatMessage));
+        setMessages(result.payload!.messages.map(mapAiMessageToChatMessage));
       }
 
       setIsLoading(false);

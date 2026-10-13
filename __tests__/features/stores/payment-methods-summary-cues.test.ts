@@ -50,6 +50,10 @@ describe('AliasPill display logic — TRANSFER row with alias', () => {
             surchargeType: 'PERCENTAGE',
             surchargeValue: 0,
             alias: longAlias,
+            posShowCollectionCard: true,
+            posShowShareButtons: true,
+            posShowQr: true,
+            posShowBrands: true,
         };
 
         expect(shouldShowAliasPill(config)).toBe(true);
@@ -69,6 +73,10 @@ describe('AliasPill display logic — TRANSFER row with alias', () => {
             isEnabled: true,
             surchargeType: 'PERCENTAGE',
             surchargeValue: 0,
+            posShowCollectionCard: true,
+            posShowShareButtons: true,
+            posShowQr: true,
+            posShowBrands: true,
         };
         expect(shouldShowAliasPill(cashConfig)).toBe(false);
     });
@@ -82,6 +90,10 @@ describe('MissingConfigBadge — TRANSFER enabled without alias', () => {
             surchargeType: 'PERCENTAGE',
             surchargeValue: 0,
             alias: undefined,
+            posShowCollectionCard: true,
+            posShowShareButtons: true,
+            posShowQr: true,
+            posShowBrands: true,
         };
 
         expect(shouldShowMissingBadge(enabledNoAlias)).toBe(true);
@@ -105,6 +117,10 @@ describe('MissingConfigBadge — MERCADOPAGO enabled', () => {
             surchargeValue: 0,
             aliasMp: undefined,
             paymentLink: undefined,
+            posShowCollectionCard: true,
+            posShowShareButtons: true,
+            posShowQr: true,
+            posShowBrands: true,
         };
 
         expect(shouldShowMissingBadge(enabledNeitherField)).toBe(true);

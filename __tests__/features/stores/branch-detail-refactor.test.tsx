@@ -48,9 +48,11 @@ function createBranch(overrides: Partial<Branch> = {}): Branch {
     supportsDelivery: false,
     supportsPickup: true,
     deliveryFlatRate: null,
+    deliveryFreeAbove: null,
     storeId: 'store-1',
     createdAt: new Date('2026-04-30T10:00:00.000Z'),
     updatedAt: new Date('2026-04-30T10:00:00.000Z'),
+    deletedAt: null,
     ...overrides,
   };
 }
@@ -112,7 +114,7 @@ describe('getBranchActivityLogsData', () => {
       pageSize: 5,
     });
 
-    const findCall = activityFindMany.mock.calls[0]?.[0] as {
+    const findCall = (activityFindMany.mock.calls as unknown as unknown[][])[0]?.[0] as unknown as {
       where: { OR: Array<Record<string, unknown>> };
     };
 

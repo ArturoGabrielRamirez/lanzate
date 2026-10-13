@@ -17,6 +17,7 @@ import { PrivateHeaderNavScrollContainer } from '@/features/layout/components/pr
 import { ThemeToggle } from '@/features/layout/components/theme-toggle';
 import { UserAvatarContainer } from '@/features/layout/components/user-avatar-container';
 import { UserAvatarSkeleton } from '@/features/layout/components/user-avatar-skeleton';
+import { AccountNotificationBellContainer } from '@/features/notifications/components';
 import { Link } from '@/i18n/navigation';
 
 export function PrivateHeaderNav() {
@@ -49,6 +50,9 @@ export function PrivateHeaderNav() {
         <WithShortcut letter="Y">
           <ThemeToggle />
         </WithShortcut>
+        <Suspense fallback={null}>
+          <AccountNotificationBellContainer />
+        </Suspense>
         <Suspense fallback={<UserAvatarSkeleton />}>
           <UserAvatarContainer />
         </Suspense>

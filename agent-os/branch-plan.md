@@ -5,10 +5,36 @@ Actualizar al abrir/cerrar cada rama.
 
 ---
 
-## Estado actual — 2026-10-08
+## Estado actual — 2026-10-13
 
-### Rama activa: `feature/barcode-lookup`
-**Estado: lista para audit y merge → v0.75.0**
+### Versión activa: v0.93.0
+
+Últimas ramas completadas:
+- `fix/social-login-guard` → v0.93.0 — fix Facebook env var (string 'false' truthy → strict `=== 'true'`); guard Google con `!== 'false'` (opt-out); opacity-50 + pointer-events-none en botón deshabilitado
+
+Últimas ramas completadas:
+- `feature/brand-assets` → v0.92.0 — favicon, apple-icon, logo en emails (EmailHeader compartido, 23 templates), watermark flyer Satori, logo PDF facturas, limpieza boilerplate SVGs
+- `feature/employee-lifecycle-polish` → v0.91.0 — email de baja al empleado, auto-renuncia con email al owner, botón "Renunciar" en fila propia, EMPLOYEE_UNKNOWN_NAME_FALLBACK
+- `fix/employee-limit-race` → v0.90.0 — advisory lock por storeId en transacción Prisma para conteo+inserción atómica de invitaciones
+- `fix/employee-offboarding-cleanup` → v0.89.0 — cancelar invitations PENDING al dar de baja empleado; non-owners solo pueden cancelar sus propias invitaciones
+- `fix/branch-payment-methods-gate` → v0.88.0 — read actions de branch payments a can_manage_branches; card MP owner-only en /settings/payments
+- `feature/mp-chargeback-dispute` → v0.87.0 — banner de contracargo en order detail, portal-redirect a mercadopago.com.ar/activities
+- `feature/mp-account-dashboard` → v0.86.0 — panel de cuenta MP (balance + últimos cobros), RSC fetchers, página owner-only CONNECTED
+- `fix/product-order-permission-props` + M1/M2 expiry → v0.85.0 — gates de UI por permiso: productos, order detail, expiry, employees
+- `audit/ui-permissions-global` → v0.85.0 — auditoría UI permisos: 4 hallazgos, todos resueltos
+- `feature/pos-payment-feedback` → v0.84.0 — QR polling + estados paid/expired + "Últimas ventas" drawer + shortcut L
+- `feature/notifications-ui` → v0.83.0 — campana de cuenta (header global) + campana de tienda mejorada, AccountNotification model, hooks en invitaciones y billing
+- `fix/employee-promotions-permission` → v0.77.3 — `can_manage_promotions` se ignoraba al aceptar invitación
+- `fix/employee-decline-auth` → v0.77.4 — `declineInvitationAction` sin auth, email mismatch no verificado
+- `fix/employee-accept-transaction` → v0.77.5 — `insertStoreEmployeeData` + `acceptStoreInvitationData` sin transacción
+- `fix/employee-minor-cleanup` → v0.77.6 — N+1 en `removeEmployeeAction`, `resendInvitationAction` sin check de status, TS select gaps
+- `fix/orders-list-auth` → v0.77.7 — `getStoreOrdersAction` y `getLastOrdersAction` sin auth
+- `fix/orders-granular-permissions` → v0.77.8 — `can_create_orders`, `can_update_orders`, `can_process_refunds` en todas las order actions
+- `fix/mp-webhook-signature` → v0.77.9 — webhook unificado `/api/mercadopago`, firma HMAC, chargebacks logeados
+- `audit/mp-integration` → v0.77.9 — auditoría completa de integración MP
+- `feature/mp-chargebacks` → v0.78.0 — emails de contracargo (orden → owner, billing → `LANZATE_ALERT_EMAIL`), emails de activación de suscripción (usuario + alerta interna), captura de IP y user-agent en signup (`users.signup_ip_address` / `users.signup_user_agent`)
+
+**Acción pendiente post-deploy:** habilitar evento "Contracargos" en el portal MP → webhook `https://lanzate.app/api/mercadopago`. Configurar `LANZATE_ALERT_EMAIL=jiamafox@gmail.com` en Vercel si aún no está.
 
 ---
 
@@ -42,6 +68,79 @@ Actualizar al abrir/cerrar cada rama.
 
 ## Deuda técnica pendiente
 
+### MercadoPago — ALTA ✅ Resuelto
+
+| # | Problema | Estado |
+|---|----------|--------|
+| A1 | Token del vendedor en checkout | ✅ commit 0409dd49 |
+| A2 | `MP_ORDERS_WEBHOOK_URL` → `MP_WEBHOOK_URL` | ✅ commit 0409dd49 |
+| A3 | Comisiones reales: FREE=2%, PRO/ENTERPRISE=0% | ✅ en `commission.constants.ts` |
+
+### Órdenes — ALTA (bloquea merge a producción)
+
+| # | Problema | Rama | Prioridad |
+|---|----------|------|-----------|
+| 1 | `getStoreOrdersAction` sin auth — cualquier usuario puede listar órdenes de cualquier tienda | `fix/orders-list-auth` ✅ | 🔴 ALTA |
+| 2 | Todas las order mutations (`createOrder*`, `cancelOrder`, `processRefund`) ignoran permisos granulares (`can_create_orders`, `can_update_orders`, `can_process_refunds`) — solo verifican acceso a la tienda | `fix/orders-granular-permissions` ✅ | 🔴 ALTA |
+
+### Órdenes — MEDIA
+
+| # | Problema | Rama | Prioridad |
+|---|----------|------|-----------|
+| 3 | Página `/new-sale` sin guard `can_create_orders` — empleado sin permiso ve la UI aunque la action lo bloquee | `fix/orders-granular-permissions` | 🟡 MEDIA |
+| 4 | Webhook de MercadoPago sin verificación de firma (`x-signature` ignorado) — cualquiera puede simular un pago | `fix/mp-webhook-signature` | 🟡 MEDIA |
+
+### Órdenes — BAJA (backlog)
+
+| # | Problema | Rama | Notas |
+|---|----------|------|-------|
+| 5 | `createOrderRefundAction` con validaciones inline — debería usar schema Yup | `refactor/orders-refund-schema` | Deuda de consistencia |
+| 6 | `getStoreOrdersAction` filtros sin validación Yup | `refactor/orders-filters-schema` | Deuda de consistencia |
+| 7 | Órdenes creadas por ex-empleados sin indicador visual en UI | `feature/orders-employee-indicator` | UX — baja urgencia |
+| 8 | `getOrderDetailAction` auth no auditado completamente | `fix/orders-granular-permissions` | Incluir en mismo fix que #2 |
+
+---
+
+### Empleados — MEDIA
+
+| # | Problema | Rama | Prioridad |
+|---|----------|------|-----------|
+| 9 | Race condition en límite de empleados — dos invitaciones simultáneas en el último slot pueden pasar el límite | `fix/employee-limit-race` | 🟡 MEDIA |
+
+---
+
+### Auditoría global de visibilidad UI por permiso — MEDIA
+
+La auditoría de empleados marcó como pendiente verificar si los botones de acción se ocultan/deshabilitan en la UI cuando el empleado no tiene el permiso correspondiente (las actions ya lo bloquean, pero la UI puede mostrarlo igual).
+
+**Scope:** toda feature con permisos granulares.
+
+| Feature | Elementos a auditar |
+|---------|---------------------|
+| Empleados | Invitar, Editar, Dar de baja |
+| Productos | Crear, Editar, Eliminar, Activar/Desactivar |
+| Órdenes | Crear orden, Cancelar, Procesar reembolso, Ver detalle |
+| Vencimientos | Agregar lote, Aprobar ajuste, Resolver hold |
+| Sucursales | Crear, Editar, Eliminar |
+| Configuración | Editar info de tienda, Métodos de pago, Horarios |
+| POS / MercadoPago | Estado vacío "sin medios de pago" sin link a Settings; QR dinámico solo visible si hay monto; UX general del checkout con MP conectado vs no conectado |
+
+**Rama:** `audit/ui-permissions-global` → produce `agent-os/audits/ui-permissions-global.md` → de ahí salen fix branches por severidad.
+
+**Cuándo:** después de cerrar los ALTA de órdenes. No bloquea nada porque las actions ya rechazan — es deuda de UX, no de seguridad.
+
+### Empleados — BAJA (backlog)
+
+| # | Problema | Rama | Notas |
+|---|----------|------|-------|
+| 11 | Sin email al empleado al ser dado de baja | `feature/employee-offboarding-email` | UX — el empleado se entera al acceder y recibir "acceso denegado" |
+| 12 | Sin botón de renuncia voluntaria | `feature/employee-self-removal` | El empleado debe pedirle al owner que lo dé de baja |
+| 13 | Invitaciones PENDING no canceladas al dar de baja a un Manager | `feature/employee-offboarding-cleanup` | Riesgo: invitaciones "fantasma" enviadas por manager dado de baja |
+
+---
+
+### Expiry / Productos
+
 ### 1. Lotes viejos con `variant_id = null` (MEDIA)
 **Qué pasa:** Los lotes creados ANTES del fix del dialog tienen `variant_id = null` en `product_batches`.
 El deductor FIFO del POS los salta (`pos-order-transaction.service.ts` línea ~170):
@@ -74,6 +173,25 @@ Antes del refactor existía `/stores/[subdomain]/products/expiry`. Debería redi
 
 ## Ideas futuras anotadas durante desarrollo
 
+### Precios diferenciados por método de pago ("precio efectivo")
+
+Idea: cuando el vendedor quiere que el precio varíe según el medio de pago,
+poder mostrar en la tienda online el precio base (efectivo/transferencia)
+y el precio con MP (precio base + recargo). Similar al "precio en efectivo"
+que usan muchos comercios argentinos.
+
+Casos de uso:
+- Tarjeta de producto muestra "Efectivo $10.000 / Con MP $10.500"
+- Vendedor no sube precios manualmente — el recargo configurado se aplica visualmente en la grilla
+
+Hoy el recargo solo se muestra en el checkout (al seleccionar el método de pago).
+La nueva funcionalidad lo mostraría desde la card del producto o al menos en el resumen del carrito antes de llegar al checkout.
+
+**Rama sugerida:** `feature/mp-precio-efectivo`
+**Dependencia:** primero `feature/mp-commission-transparency` (mostrar comisiones al vendedor)
+
+---
+
 ### Lote inicial en formulario de creación de producto
 Al activar `tracksExpiry`, aparece sección colapsable "Lote inicial (opcional)" en el step de Config/Opciones, sin salir a Operaciones. Elimina el 90% de la fricción actual.
 ```
@@ -88,19 +206,47 @@ Para productos con `tracksExpiry = true` y lotes near-expiry, badge discreto en 
 
 ---
 
-## Prioridad de ramas acordada
+## Prioridad de ramas acordada — flujo MP + auditoría
+
+1. `audit/ui-permissions-global` → fix branches por severidad ✅ v0.85.0
+2. Análisis OAuth scopes MP ✅ — `/v1/collections/search` disponible con token actual
+3. `feature/mp-account-dashboard` ✅ v0.86.0
+4. `feature/mp-chargeback-dispute` + `feature/mp-point` — pendiente (hardware + decisión de diseño)
+
+### Próxima prioridad sugerida
+- `feature/mp-chargeback-dispute` — decidir si flujo in-app o botón → portal MP
+- `audit/employee-lifecycle` — ciclo completo de baja de empleado (baja, accesos post-baja, invitaciones pendientes, órdenes asignadas)
+- `feature/navi-context-persistence` — chat state en Zustand global + selector de tienda desde /dashboard
+
+---
+
+## Historial de ramas completadas
 
 | # | Rama | Estado | Notas |
 |---|------|--------|-------|
 | — | `feature/product-expiry-polish` | ✅ v0.66.0 | |
 | — | `feature/product-form-polish` | ✅ v0.72.0 | Form polish: BUNDLE, expiry en step 3, duplicate warning, isOnSale → hasActiveCampaign |
 | — | `feature/product-form-ux-v1` | ✅ v0.74.0 | Tag input, status visible, auto-fill lote, hint global, UX polish |
+| — | `feature/barcode-lookup` | ✅ v0.75.0 | Scan código de barras → pre-llena nombre/marca/descripción/imagen/SEO/barcode |
+| — | `fix/employee-promotions-permission` | ✅ v0.77.3 | `can_manage_promotions` ignorado al aceptar invitación |
+| — | `fix/employee-decline-auth` | ✅ v0.77.4 | `declineInvitationAction` sin auth + email mismatch |
+| — | `fix/employee-accept-transaction` | ✅ v0.77.5 | Accept invitation sin transacción atómica |
+| — | `fix/employee-minor-cleanup` | ✅ v0.77.6 | N+1, resend sin check de status, TS select gaps |
 | — | `feature/product-categories` | ⏸ Diferida | Stub intencional — sin caso de uso definido. No implementar hasta que haya contenido real. |
-| 1 | `feature/barcode-lookup` | **Audit y merge → v0.75.0** | Scan código de barras → pre-llena nombre/marca/descripción/imagen/SEO/barcode. Open Facts unificado + UPCitemdb + ez-catalog. |
-| 2 | `feature/barcode-cache` | Pendiente | Tabla `BarcodeCache` en Prisma. Lookup → guarda hit en cache → próxima tienda lo obtiene sin llamada API. Ver detalle más abajo. |
-| 3 | `feature/notifications-ui` | Pendiente | Notificador global en header (vencimientos, órdenes, stock crítico). El modelo en DB existe pero sin UI |
-| 4 | `feature/navi-context-persistence` | Pendiente | Chat state en Zustand global + selector de tienda desde /dashboard + contexto empleado |
-| 5 | `feature/navi-knowledge-v1` | Pendiente | FAQ/guía in-app en system prompt. Recién aquí, cuando UX de la app esté fija |
+| — | `fix/orders-list-auth` | ✅ v0.77.7 | `getStoreOrdersAction` sin auth |
+| — | `fix/orders-granular-permissions` | ✅ v0.77.8 | Permisos granulares en todas las order actions |
+| — | `fix/mp-webhook-signature` | ✅ v0.77.9 | Webhook unificado + firma HMAC + chargebacks |
+| — | `audit/mp-integration` | ✅ v0.77.9 | Auditoría completa: `agent-os/audits/mp-integration.md` |
+| 1 | `fix/mp-redirect-checkout-split` | ✅ Aplicado (0409dd49) | Token del vendedor + marketplace_fee ya funcionan. MP_WEBHOOK_URL correcto. Comisiones: FREE=2%, PRO/ENTERPRISE=0% |
+| 2 | `feature/mp-chargebacks` | ✅ v0.78.0 | Emails contracargo + activación suscripción + IP signup |
+| 3 | `feature/mp-connection-status-alerts` | ✅ v0.80.0 | Badge/email para NEEDS_REAUTH — banner en dashboard + email al owner |
+| 4 | `feature/mp-commission-transparency` | ✅ v0.81.0 | Muestra comisión Lanzate en MercadoPagoConnectCard cuando CONNECTED (2% FREE, sin comisión PRO) |
+| 5 | `feature/mp-qr-dinamico` | ✅ v0.82.0 | QR de cobro en POS — cliente escanea con app MP y paga al instante |
+| 5 | `feature/mp-point` | Pendiente | Integración con terminal física MP Point para cobros con tarjeta presencial |
+| 6 | `feature/barcode-cache` | ✅ v0.77.0 | Tabla `BarcodeCache` en Prisma. Lookup → guarda hit en cache |
+| 5 | `feature/notifications-ui` | Pendiente | Bell de tienda (vencimientos, órdenes, stock crítico) movido a StoreHeaderToolbar + `AccountNotification` en Prisma (eventos de empleados, plan, suscripción) + bell global en PrivateHeader |
+| 6 | `feature/navi-context-persistence` | Pendiente | Chat state en Zustand global + selector de tienda desde /dashboard + contexto empleado |
+| 7 | `feature/navi-knowledge-v1` | Pendiente | FAQ/guía in-app en system prompt. Recién aquí, cuando UX de la app esté fija |
 
 ---
 
@@ -192,6 +338,21 @@ Esto + edición inline desde la lista de productos elimina el 90% de la fricció
 | /my-orders como tab en perfil | `feature/account-my-orders` | Historial del cliente bajo ProfileAdminSidebar |
 | Unclaim de órdenes | `feature/orders-unclaim` | Liberar una orden reclamada (edge case operativo) |
 
+### MercadoPago — integraciones pendientes
+
+**Webhook unificado:** `https://lanzate.app/api/mercadopago` — ruta a billing (sin `user_id`) o marketplace orders (con `user_id`). Secret: `MP_WEBHOOK_SECRET` en Vercel.
+Eventos habilitados en portal MP: ✅ Pagos (legacy) + ✅ Planes y suscripciones + ✅ Contracargos (habilitar en portal MP post-deploy de v0.78.0).
+
+| Feature | Rama sugerida | Notas |
+|---------|--------------|-------|
+| Contracargos con notificación al owner | `feature/mp-chargebacks` ✅ | Email al owner del local + alerta interna a `LANZATE_ALERT_EMAIL`. Badge en dashboard → diferido a `feature/notifications-ui` |
+| Contracargos — UI de disputa | `feature/mp-chargeback-dispute` | Estudiar: ¿ofrecemos el flujo de disputa dentro de Lanzate (action + formulario), o botón que lleva al portal MP donde ocurre el reclamo? Decidir antes de encarar |
+| QR Dinámico en POS | `feature/mp-qr-dinamico` | Genera un QR de cobro desde el POS; el cliente lo escanea con la app MP. Elimina el "mandame el alias" presencial |
+| MP Point (terminal física) | `feature/mp-point` | Integración con lector de tarjetas MP Point vía Bluetooth. Para negocios con mostrador físico |
+| Split de comisión de plataforma | `feature/mp-split` | Divide automáticamente cada pago entre el vendedor y Lanzate. Requiere definir modelo de comisión antes de encarar |
+| POS payment feedback | `feature/pos-payment-feedback` | Ver detalle completo más abajo |
+| MP account dashboard | `feature/mp-account-dashboard` | Ver detalle completo más abajo — requiere análisis previo de sync strategy |
+
 ### Analytics
 | Feature | Rama sugerida | Notas |
 |---------|--------------|-------|
@@ -209,6 +370,11 @@ Esto + edición inline desde la lista de productos elimina el 90% de la fricció
 | Legal content i18n | `feature/legal-i18n` | Columna `locale` en tabla de legal content para multi-idioma |
 | GDPR anonymization | `feature/gdpr-anonymization` | `cleanup_user_references()` y `cleanup_expired_retention()` — pendiente antes de expansión a mercados con GDPR |
 | BatchAdjustmentType `CARGA_ERRONEA` | próxima rama que toque Prisma | Nuevo tipo de ajuste para cuando se activó seguimiento por error. Sin `costAmount`. Cierra los lotes con historial limpio y habilita desactivar tracking. Actualmente el flujo es: reportar con PERDIDA_TOTAL escribiendo motivo en el campo `reason`. |
+
+### Pre-lanzamiento
+| Feature | Rama sugerida | Notas |
+|---------|--------------|-------|
+| Waitlist de pre-lanzamiento | `feature/waitlist-signup` | Landing o sección con form de email → tabla `WaitlistEntry (email, createdAt, locale)` → admin view con lista + trigger de bulk email (Resend) al lanzar. Sin auth para registrarse. Oportunidad: QR WhatsApp podría apuntar al waitlist. |
 
 ---
 
@@ -321,5 +487,78 @@ Mostrar "otros locales cobran entre $X y $Y" implica exponer datos financieros d
 
 ---
 
+---
+
+## Detalle: POS Payment Feedback (`feature/pos-payment-feedback`)
+
+**Por qué:** El vendedor genera el QR en el POS, el cliente escanea y paga, pero el POS no da ninguna señal de confirmación. El vendedor tiene que ir a otra pantalla o mirar el celular para saber si llegó el pago. Además, para pagos por alias/transferencia, no hay forma de verificar desde el POS sin salir.
+
+### Alcance
+
+#### 1. Auto-detección de pago en QR block (polling)
+- Tras generar el QR, el `MpDynamicQrBlock` inicia polling al server action `checkPosMpPaymentAction(storeId, preferenceId)` cada ~4 segundos
+- El action consulta la MP Merchant Orders API: `GET /merchant_orders?preference_id={id}`
+- Cuando el status es `paid` (total_amount == paid_amount): reemplazar el QR por un check verde + toast `"¡Pago recibido! $X"` + opción "Limpiar carrito"
+- Cancelar polling si el monto cambia (se edita el carrito) o se cierra el drawer
+- Timeout de polling: ~5 minutos, luego mostrar mensaje "El QR expiró — generá uno nuevo"
+
+#### 2. "Últimas ventas" drawer en POS
+- Botón en el header del POS (ícono `ClipboardList` o similar)
+- Drawer con las últimas 10–15 ventas confirmadas del día (cualquier método)
+- Muestra: hora, total, método de pago, estado
+- Permite al vendedor verificar si llegó una transferencia/alias sin salir del POS
+- Read-only; sin paginación en V1
+
+#### 3. Historial de transacciones visible desde el drawer
+- Extiende el punto 2: además de las ventas del POS, mostrar pagos recibidos por **cualquier canal** del día (incluyendo alias/transferencia registrados manualmente)
+- Requiere que la orden tenga `payment_method` registrado al crear — ya existe en el schema
+
+### Lo que NO entra
+- WebSockets o Server-Sent Events (el polling es suficiente para V1)
+- Notificaciones push al celular del vendedor
+- Sincronización con el saldo real de la cuenta MP (ver `feature/mp-account-dashboard`)
+
+---
+
+## Detalle: MP Account Dashboard (`feature/mp-account-dashboard`) — requiere análisis previo
+
+**Por qué:** El vendedor conecta su cuenta MP para cobrar, pero desde Lanzate no puede ver si le llegó una transferencia por alias, cuánto tiene de saldo, ni sus últimos movimientos. Hoy tiene que abrir la app de MP por separado.
+
+**Tenemos:** el token OAuth del vendedor guardado (`mp_access_token` encriptado). Lo usamos para generar preferencias de pago. **No usamos las APIs de cuenta.**
+
+### MP APIs disponibles con el token del vendedor
+
+| API | Qué devuelve |
+|-----|-------------|
+| `GET /v1/account/balance` | Saldo disponible y pendiente |
+| `GET /v1/collections/search?status=approved` | Pagos recibidos (cobros) |
+| `GET /v1/money_transfers` | Transferencias salientes |
+| `GET /v1/account/movements` | Todos los movimientos (depende del scope OAuth) |
+
+### Decisión de arquitectura pendiente: pull vs sync
+
+| Estrategia | Pros | Contras |
+|-----------|------|---------|
+| **Pull en tiempo real** (API call al abrir el panel) | Simple, sin Prisma extra, siempre fresco | Latencia al abrir; falla si token expirado; rate limits MP |
+| **Sync periódico en DB** (cron + tabla `MpTransaction`) | Rápido al abrir; histórico propio; offline | Complejidad de sync; datos pueden quedar desactualizados; migración Prisma |
+
+**Recomendación:** empezar con pull en tiempo real (V1) — más simple, sin migraciones. Si la latencia es problema, agregar cache corto (TTL 60s) en la siguiente iteración.
+
+### Scope sugerido V1
+- Panel "Cuenta MP" dentro de la configuración de tienda (junto a `MercadoPagoConnectCard`)
+- Muestra: saldo disponible, últimos 10 movimientos, indicador de pagos del día
+- Accede en tiempo real via token del vendedor
+- Requiere analizar los scopes OAuth actuales — ¿el token que pedimos incluye `read_movements`?
+
+### Análisis pendiente antes de arrancar
+1. Verificar qué scopes OAuth pide actualmente Lanzate al conectar MP
+2. Confirmar si `GET /v1/account/movements` está disponible con el scope actual
+3. Si faltan scopes: hay que pedir re-autorización a los vendedores ya conectados (UX delicada)
+4. Evaluar si el rate limit de MP (por token) es compatible con el uso esperado
+
+**Bloqueante:** sin análisis de scopes OAuth, no se puede implementar. Abrir como tarea de investigación antes de la rama.
+
+---
+
 ## Versión actual
-**v0.75.0** — post barcode-lookup
+**v0.86.0** — mp-account-dashboard: panel de cuenta MP (balance + últimos cobros)

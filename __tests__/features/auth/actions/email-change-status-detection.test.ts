@@ -73,7 +73,7 @@ describe('handleCheckEmailChangeStatusAction - expiration handling', () => {
       newEmailConfirmed: false,
       oldEmailConfirmedAt: null,
       newEmailConfirmedAt: null,
-    }));
+    }) as unknown as null);
 
     const { handleCheckEmailChangeStatusAction } = await import(
       '@/features/auth/actions/handle-check-email-change-status.action'

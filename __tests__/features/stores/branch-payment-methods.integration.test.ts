@@ -20,7 +20,9 @@
  * which must be run in isolation.
  */
 
+import { SurchargeType } from '@prisma/client';
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'bun:test';
+
 
 import {
     ALL_PAYMENT_METHODS,
@@ -118,15 +120,15 @@ describe('updateBranchPaymentMethodsSchema — accepts valid inputs', () => {
 
         const resultMin = await updateBranchPaymentMethodsSchema.validate({
             ...base,
-            methods: [{ method: 'CASH', isEnabled: true, surchargeRate: 0 }],
+            methods: [{ method: 'CASH', isEnabled: true, surchargeValue: 0 }],
         });
-        expect(resultMin.methods![0].surchargeRate).toBe(0);
+        expect(resultMin.methods![0].surchargeValue).toBe(0);
 
         const resultMax = await updateBranchPaymentMethodsSchema.validate({
             ...base,
-            methods: [{ method: 'CARD', isEnabled: true, surchargeRate: 1 }],
+            methods: [{ method: 'CARD', isEnabled: true, surchargeValue: 1 }],
         });
-        expect(resultMax.methods![0].surchargeRate).toBe(1);
+        expect(resultMax.methods![0].surchargeValue).toBe(1);
     });
 });
 
@@ -138,8 +140,8 @@ describe('getBranchesSetupStatusData — hasPaymentMethods DB integration', () =
     it('should set hasPaymentMethods=false when the main branch has no enabled methods', async () => {
         await prisma.branchPaymentMethod.createMany({
             data: [
-                { branchId: TEST_BRANCH_ID, method: 'CASH', isEnabled: false, surchargeRate: 0 },
-                { branchId: TEST_BRANCH_ID, method: 'CARD', isEnabled: false, surchargeRate: 0 },
+                { branchId: TEST_BRANCH_ID, method: 'CASH', isEnabled: false },
+                { branchId: TEST_BRANCH_ID, method: 'CARD', isEnabled: false },
             ],
         });
 
@@ -152,7 +154,7 @@ describe('getBranchesSetupStatusData — hasPaymentMethods DB integration', () =
 
     it('should set hasPaymentMethods=true when the main branch has at least one enabled method', async () => {
         await prisma.branchPaymentMethod.create({
-            data: { branchId: TEST_BRANCH_ID, method: 'CASH', isEnabled: true, surchargeRate: 0 },
+            data: { branchId: TEST_BRANCH_ID, method: 'CASH', isEnabled: true },
         });
 
         const statuses = await getBranchesSetupStatusData(TEST_STORE_ID);
@@ -179,9 +181,9 @@ describe('getBranchesSetupStatusData — hasPaymentMethods DB integration', () =
 describe('POS composite — resolvePaymentMethods and resolveMethodLabels work together', () => {
     it('should produce a label map covering only enabled methods with custom labels applied', () => {
         const branchConfig: BranchPaymentMethodRow[] = [
-            { id: 'pm-1', method: 'CASH', label: 'Pesos', isEnabled: true, surchargeRate: 0 },
-            { id: 'pm-2', method: 'CARD', label: null, isEnabled: false, surchargeRate: 0 },
-            { id: 'pm-3', method: 'TRANSFER', label: 'CBU/CVU', isEnabled: true, surchargeRate: 0 },
+            { id: 'pm-1', method: 'CASH', label: 'Pesos', isEnabled: true, customKey: null, surchargeType: SurchargeType.PERCENTAGE, surchargeValue: 0, alias: null, cbu: null, bank: null, accountHolder: null, cuit: null, aliasMp: null, paymentLink: null, internalNote: null, cardBrands: null, qrImageUrl: null, posShowCollectionCard: true, posShowShareButtons: true, posShowQr: true, posShowBrands: true },
+            { id: 'pm-2', method: 'CARD', label: null, isEnabled: false, customKey: null, surchargeType: SurchargeType.PERCENTAGE, surchargeValue: 0, alias: null, cbu: null, bank: null, accountHolder: null, cuit: null, aliasMp: null, paymentLink: null, internalNote: null, cardBrands: null, qrImageUrl: null, posShowCollectionCard: true, posShowShareButtons: true, posShowQr: true, posShowBrands: true },
+            { id: 'pm-3', method: 'TRANSFER', label: 'CBU/CVU', isEnabled: true, customKey: null, surchargeType: SurchargeType.PERCENTAGE, surchargeValue: 0, alias: null, cbu: null, bank: null, accountHolder: null, cuit: null, aliasMp: null, paymentLink: null, internalNote: null, cardBrands: null, qrImageUrl: null, posShowCollectionCard: true, posShowShareButtons: true, posShowQr: true, posShowBrands: true },
         ];
 
         const defaultLabels: Record<string, string> = {
@@ -229,7 +231,7 @@ describe('POS composite — resolvePaymentMethods and resolveMethodLabels work t
 
     it('should fall back to the default label when a custom label is an empty string or null', () => {
         const branchConfig: BranchPaymentMethodRow[] = [
-            { id: 'pm-1', method: 'CASH', label: null, isEnabled: true, surchargeRate: 0 },
+            { id: 'pm-1', method: 'CASH', label: null, isEnabled: true, customKey: null, surchargeType: SurchargeType.PERCENTAGE, surchargeValue: 0, alias: null, cbu: null, bank: null, accountHolder: null, cuit: null, aliasMp: null, paymentLink: null, internalNote: null, cardBrands: null, qrImageUrl: null, posShowCollectionCard: true, posShowShareButtons: true, posShowQr: true, posShowBrands: true },
         ];
 
         const defaultLabels: Record<string, string> = {

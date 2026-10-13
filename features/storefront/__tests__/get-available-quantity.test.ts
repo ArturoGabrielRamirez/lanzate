@@ -29,7 +29,7 @@ import {
 } from '@/features/storefront/orders/data/get-available-quantity.data'
 import { prisma } from '@/lib/prisma'
 
-const mockPrisma = prisma as {
+const mockPrisma = prisma as unknown as {
   $transaction: ReturnType<typeof vi.fn>
   productVariant: { findUnique: ReturnType<typeof vi.fn> }
   variantInventory: { findUnique: ReturnType<typeof vi.fn> }

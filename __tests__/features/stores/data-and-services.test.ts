@@ -23,6 +23,8 @@ import {
 import { createStoreService } from '@/features/stores/services';
 import { prisma } from '@/lib/prisma';
 
+const STORE_DEFAULTS = { email: null, phone: null, address: null, supportsDelivery: true as const, supportsPickup: true as const, deliveryFlatRate: null, deliveryFreeAbove: null, taxRate: null, storefrontEnabled: true };
+
 // Test user IDs for different account types
 const testUserIds = {
   free: 'test-free-user-id',
@@ -220,10 +222,7 @@ describe('Service Layer - Store Limit Enforcement', () => {
     // Try to create a third store for FREE user (should throw error)
     await expect(
       createStoreService(
-        {
-          name: 'Third Store',
-          subdomain: 'third-store',
-        },
+        { ...STORE_DEFAULTS, name: 'Third Store', subdomain: 'third-store' },
         testUserIds.free
       )
     ).rejects.toThrow('errors.store.limitReached.free');
@@ -232,26 +231,17 @@ describe('Service Layer - Store Limit Enforcement', () => {
   it('should allow PRO user to create up to 5 stores', async () => {
     // Create additional stores for PRO user using the service
     await createStoreService(
-      {
-        name: 'Store 4',
-        subdomain: 'store-4',
-      },
+      { ...STORE_DEFAULTS, name: 'Store 4', subdomain: 'store-4' },
       testUserIds.pro
     );
 
     await createStoreService(
-      {
-        name: 'Store 5',
-        subdomain: 'store-5',
-      },
+      { ...STORE_DEFAULTS, name: 'Store 5', subdomain: 'store-5' },
       testUserIds.pro
     );
 
     await createStoreService(
-      {
-        name: 'Store 6',
-        subdomain: 'store-6',
-      },
+      { ...STORE_DEFAULTS, name: 'Store 6', subdomain: 'store-6' },
       testUserIds.pro
     );
 
@@ -264,10 +254,7 @@ describe('Service Layer - Store Limit Enforcement', () => {
     // Try to create a sixth store for PRO user (should throw error)
     await expect(
       createStoreService(
-        {
-          name: 'Sixth Store',
-          subdomain: 'sixth-store',
-        },
+        { ...STORE_DEFAULTS, name: 'Sixth Store', subdomain: 'sixth-store' },
         testUserIds.pro
       )
     ).rejects.toThrow('errors.store.limitReached.pro');
@@ -277,10 +264,7 @@ describe('Service Layer - Store Limit Enforcement', () => {
     // Create multiple stores for ENTERPRISE user using the service
     for (let i = 1; i <= 10; i++) {
       await createStoreService(
-        {
-          name: `Enterprise Store ${i}`,
-          subdomain: `enterprise-store-${i}`,
-        },
+        { ...STORE_DEFAULTS, name: `Enterprise Store ${i}`, subdomain: `enterprise-store-${i}` },
         testUserIds.enterprise
       );
     }
@@ -295,18 +279,12 @@ describe('Service Layer - Store Limit Enforcement', () => {
   it('should treat users without subscription as FREE (2 store limit)', async () => {
     // Create 2 stores for user without subscription using the service
     await createStoreService(
-      {
-        name: 'No Sub Store 1',
-        subdomain: 'nosub-store-1',
-      },
+      { ...STORE_DEFAULTS, name: 'No Sub Store 1', subdomain: 'nosub-store-1' },
       testUserIds.noSubscription
     );
 
     await createStoreService(
-      {
-        name: 'No Sub Store 2',
-        subdomain: 'nosub-store-2',
-      },
+      { ...STORE_DEFAULTS, name: 'No Sub Store 2', subdomain: 'nosub-store-2' },
       testUserIds.noSubscription
     );
 
@@ -317,10 +295,7 @@ describe('Service Layer - Store Limit Enforcement', () => {
     // Try to create a third store (should throw error with FREE limit)
     try {
       await createStoreService(
-        {
-          name: 'No Sub Store 3',
-          subdomain: 'nosub-store-3',
-        },
+        { ...STORE_DEFAULTS, name: 'No Sub Store 3', subdomain: 'nosub-store-3' },
         testUserIds.noSubscription
       );
       // If we get here, the test should fail

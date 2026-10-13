@@ -11,6 +11,7 @@ import { StoreStatsContainer } from "@/features/dashboard/components/store-stats
 import { StoreStatsSkeleton } from "@/features/dashboard/components/store-stats-skeleton";
 import { DashboardModeProvider } from "@/features/dashboard/providers/dashboard-mode-provider";
 import { BlueprintFrame } from "@/features/landing/components/industrial/blueprint-frame";
+import { MpReauthAlertBanner } from "@/features/marketplace/components/mp-reauth-alert-banner";
 
 import type { Metadata } from "next";
 
@@ -89,6 +90,11 @@ export default async function DashboardPage() {
           <DashboardModeContent
             sellingContent={
               <>
+                {/* MercadoPago reauth alert — shown when any owned store has NEEDS_REAUTH */}
+                <Suspense fallback={null}>
+                  <MpReauthAlertBanner />
+                </Suspense>
+
                 {/* Store Statistics - Autonomous with Suspense */}
                 <section className="flex flex-col">
                   <Suspense fallback={<StoreStatsSkeleton />}>

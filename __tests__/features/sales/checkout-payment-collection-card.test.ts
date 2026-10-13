@@ -55,6 +55,12 @@ describe('PaymentCollectionCard — TRANSFER method', () => {
             cuit: null,
             aliasMp: null,
             paymentLink: null,
+            cardBrands: null,
+            qrImageUrl: null,
+            posShowCollectionCard: true,
+            posShowShareButtons: true,
+            posShowQr: true,
+            posShowBrands: true,
         };
 
         expect(shouldRenderTransferCard(data, true)).toBe(true);
@@ -94,6 +100,12 @@ describe('PaymentCollectionCard — MERCADOPAGO method', () => {
             cuit: null,
             aliasMp: 'tienda.mp',
             paymentLink: 'https://mpago.la/abc',
+            cardBrands: null,
+            qrImageUrl: null,
+            posShowCollectionCard: true,
+            posShowShareButtons: true,
+            posShowQr: true,
+            posShowBrands: true,
         };
 
         expect(shouldRenderMercadoPagoCard(dataWithAlias, true)).toBe(true);
@@ -125,6 +137,12 @@ describe('PaymentCollectionCard — visibility toggle', () => {
             cuit: null,
             aliasMp: null,
             paymentLink: null,
+            cardBrands: null,
+            qrImageUrl: null,
+            posShowCollectionCard: true,
+            posShowShareButtons: true,
+            posShowQr: true,
+            posShowBrands: true,
         };
 
         // Default visible

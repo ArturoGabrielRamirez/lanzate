@@ -19,7 +19,7 @@
  */
 
 import { google } from '@ai-sdk/google';
-import { generateText } from 'ai';
+import { generateText, stepCountIs } from 'ai';
 
 import { incrementCallsUsedData } from '@/features/ai-assistant/data/increment-calls-used.data';
 import { checkQuotaService } from '@/features/ai-assistant/services/check-quota.service';
@@ -185,7 +185,7 @@ async function processIncomingWhatsappMessage(
       system: systemPrompt,
       messages: modelMessages,
       tools: buildWhatsappReadTools(storeId),
-      maxSteps: 3,
+      stopWhen: stepCountIs(3),
     });
 
     const responseText = result.text;

@@ -1,40 +1,38 @@
 'use client';
 
-import { Bell, CalendarX2, CircleDollarSign, PackageOpen, ShoppingBag } from 'lucide-react';
+import { CalendarX2, CircleDollarSign, PackageOpen, ShoppingBag } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useState } from 'react';
 
 import { Button } from '@/features/global/components/button/button';
-import { Badge } from '@/features/shadcn/components/ui/badge';
+import { useIsMobile } from '@/features/global/hooks/use-mobile';
+import { BellWithBadge } from '@/features/notifications/components/bell-with-badge';
+import {
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from '@/features/shadcn/components/ui/drawer';
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from '@/features/shadcn/components/ui/popover';
+import { cn } from '@/features/shadcn/utils/cn';
+import type { StoreNotificationsData } from '@/features/stores/types';
 import type { StoreNotifierButtonProps } from '@/features/stores/types/components';
 import { Link } from '@/i18n/navigation';
-
-function BellBadge({ count }: { count: number }) {
-  return (
-    <div className="relative inline-flex">
-      <Bell className="h-5 w-5" aria-hidden="true" />
-      {count > 0 && (
-        <Badge
-          className="absolute -top-2 -right-2 h-4 min-w-4 px-1 text-[10px] leading-none flex items-center justify-center pointer-events-none"
-          variant="default"
-        >
-          {count > 99 ? '99+' : count}
-        </Badge>
-      )}
-    </div>
-  );
-}
 
 function NotificationsPanel({
   notificationsData,
   subdomain,
+  onClose,
 }: {
   notificationsData: StoreNotificationsData;
   subdomain: string;
+  onClose: () => void;
 }) {
   const t = useTranslations('store.notifications');
   const { nearExpiryCount, expiredCount, pendingCreditCount, openOrderCount, totalCount } = notificationsData;
@@ -52,6 +50,7 @@ function NotificationsPanel({
       {expiredCount > 0 && (
         <Link
           href={expiryHref}
+          onClick={onClose}
           className="flex items-center gap-3 py-2.5 px-1 rounded-md hover:bg-muted/50 transition-colors"
         >
           <div className="flex items-center justify-center w-8 h-8 rounded-md bg-destructive/10 shrink-0">
@@ -65,6 +64,7 @@ function NotificationsPanel({
       {nearExpiryCount > 0 && (
         <Link
           href={expiryHref}
+          onClick={onClose}
           className="flex items-center gap-3 py-2.5 px-1 rounded-md hover:bg-muted/50 transition-colors"
         >
           <div className="flex items-center justify-center w-8 h-8 rounded-md bg-amber-500/10 shrink-0">
@@ -78,6 +78,7 @@ function NotificationsPanel({
       {pendingCreditCount > 0 && (
         <Link
           href={expiryHref}
+          onClick={onClose}
           className="flex items-center gap-3 py-2.5 px-1 rounded-md hover:bg-muted/50 transition-colors"
         >
           <div className="flex items-center justify-center w-8 h-8 rounded-md bg-violet-500/10 shrink-0">
@@ -91,6 +92,7 @@ function NotificationsPanel({
       {openOrderCount > 0 && (
         <Link
           href={ordersHref}
+          onClick={onClose}
           className="flex items-center gap-3 py-2.5 px-1 rounded-md hover:bg-muted/50 transition-colors"
         >
           <div className="flex items-center justify-center w-8 h-8 rounded-md bg-primary/10 shrink-0">
@@ -107,21 +109,64 @@ function NotificationsPanel({
 
 export function StoreNotifierButton({ notificationsData, subdomain }: StoreNotifierButtonProps) {
   const t = useTranslations('store.notifications');
+  const isMobile = useIsMobile();
+  const [open, setOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const { totalCount } = notificationsData;
   const ariaLabel = totalCount > 0
     ? t('ariaLabelWithCount', { count: totalCount })
     : t('ariaLabel');
+  const triggerVariant = totalCount > 0 ? 'default' : 'ghost';
+
+  if (isMobile) {
+    return (
+      <Drawer open={drawerOpen} onOpenChange={setDrawerOpen}>
+        <DrawerTrigger asChild>
+          <Button variant={triggerVariant} size="icon" aria-label={ariaLabel} noTooltip>
+            <BellWithBadge count={totalCount} />
+          </Button>
+        </DrawerTrigger>
+        <DrawerContent>
+          <DrawerHeader className="pb-2">
+            <DrawerTitle>{t('title')}</DrawerTitle>
+          </DrawerHeader>
+          <div className="px-4 pb-6">
+            <NotificationsPanel
+              notificationsData={notificationsData}
+              subdomain={subdomain}
+              onClose={() => setDrawerOpen(false)}
+            />
+            <DrawerClose asChild>
+              <Button variant="outline" className="w-full mt-4">{t('close')}</Button>
+            </DrawerClose>
+          </div>
+        </DrawerContent>
+      </Drawer>
+    );
+  }
 
   return (
-    <Popover>
+    <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label={ariaLabel}>
-          <BellBadge count={totalCount} />
+        <Button
+          variant={triggerVariant}
+          size="icon"
+          aria-label={ariaLabel}
+          noTooltip
+          className={cn(
+            open && totalCount > 0 && 'ring-2 ring-primary/70 ring-offset-1 ring-offset-background',
+          )}
+        >
+          <BellWithBadge count={totalCount} />
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-80 p-3" align="end">
         <h3 className="text-sm font-semibold mb-2 text-foreground">{t('title')}</h3>
-        <NotificationsPanel notificationsData={notificationsData} subdomain={subdomain} />
+        <NotificationsPanel
+          notificationsData={notificationsData}
+          subdomain={subdomain}
+          onClose={() => setOpen(false)}
+        />
       </PopoverContent>
     </Popover>
   );

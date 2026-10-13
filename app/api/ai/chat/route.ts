@@ -29,7 +29,7 @@
  */
 
 import { google } from '@ai-sdk/google';
-import { streamText } from 'ai';
+import { streamText, stepCountIs } from 'ai';
 
 import { CONTEXT_WINDOW_SIZE, CONVERSATION_SOFT_CAP } from '@/features/ai-assistant/constants/ai-assistant.constants';
 import { appendMessageData } from '@/features/ai-assistant/data/append-message.data';

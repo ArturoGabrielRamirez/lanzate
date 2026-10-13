@@ -77,6 +77,13 @@ export interface PaymentRow {
 export interface PosHeaderProps {
   isFullscreen: boolean
   onToggleFullscreen: () => void
+  onOpenLastOrders?: () => void
+}
+
+export interface PosLastOrdersDrawerProps {
+  storeId: string | null
+  open: boolean
+  onClose: () => void
 }
 
 export interface PosSearchBarProps {

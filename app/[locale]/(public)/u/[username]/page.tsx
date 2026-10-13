@@ -22,7 +22,7 @@ import { notFound } from 'next/navigation';
 
 import { getUserBySupabaseId } from '@/features/auth/data';
 import { getPendingFollowRequestsData } from '@/features/global/data/get-pending-follow-requests.data';
-import type { PendingFollowRequest } from '@/features/global/data/get-pending-follow-requests.data';
+import type { PendingFollowRequest } from '@/features/global/types/follow-request.types';
 import { PrivateProfileCard } from '@/features/user-profile/components/private-profile-card';
 import { ProfileStats } from '@/features/user-profile/components/profile-stats';
 import { ProfileTabs } from '@/features/user-profile/components/profile-tabs';

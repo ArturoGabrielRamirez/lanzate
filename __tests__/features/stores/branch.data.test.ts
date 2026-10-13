@@ -106,6 +106,10 @@ describe('Branch Data Layer', () => {
             },
             isMain: true,
             storeId: testStoreId,
+            supportsDelivery: true,
+            supportsPickup: true,
+            deliveryFlatRate: null,
+            deliveryFreeAbove: null,
         };
 
         const branch = await createBranchData(branchData);

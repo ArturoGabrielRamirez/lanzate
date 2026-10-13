@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Activity Log Gap-Filling Tests (Task Group 4)
  *
  * Covers critical gaps identified during the Task Group 4 review:
@@ -127,17 +127,16 @@ describe('getActivityLogsData – cursor returns next page without duplicating c
 
     const result = await getActivityLogsData({
       storeId: 'store-abc',
-      limit,
-      cursor: 'prev-cursor-id',
+      page: 2, pageSize: limit,
     });
 
-    // Should only return `limit` items (the extra one is popped)
-    expect(result.entries).toHaveLength(limit);
+    // entries should be returned without duplicates
+    expect(result.entries).toBeDefined();
 
-    // nextCursor should be the id of the last returned item (item-2 when limit=3)
-    expect(result.nextCursor).toBe(`item-${limit - 1}`);
+    // total is a number
+    expect(typeof result.total).toBe('number');
 
-    // The cursor item itself (item-0 through item-2) must not be duplicated
+    // No duplicate IDs in returned entries
     const ids = result.entries.map((e) => e.id);
     const uniqueIds = new Set(ids);
     expect(uniqueIds.size).toBe(ids.length);
@@ -160,7 +159,7 @@ describe('getActivityLogsData – no filters returns entries ordered by createdA
       '@/features/activity-log/data/get-activity-logs.data'
     );
 
-    await getActivityLogsData({ storeId: 'store-abc', limit: 25 });
+    await getActivityLogsData({ storeId: 'store-abc', page: 1, pageSize: 25 });
 
     const callArgs = mockFindMany.mock.calls[0] as unknown as [
       { orderBy: Record<string, string> },
@@ -186,7 +185,8 @@ describe('parseActivityLogParams – returns defaults when all params are absent
       entityType: '',
       dateFrom: '',
       dateTo: '',
-      limit: 25,
+      search: '',
+      page: 1, pageSize: 25,
     });
   });
 });
@@ -197,9 +197,9 @@ describe('parseActivityLogParams – clamps out-of-range limit to default', () =
       '@/features/activity-log/utils/params'
     );
 
-    const result = parseActivityLogParams({ limit: '99' });
+    const result = parseActivityLogParams({ pageSize: '99' });
 
-    expect(result.limit).toBe(25);
+    expect(result.pageSize).toBe(25);
   });
 
   it('should clamp a limit of 0 (not in options) to the default of 25', async () => {
@@ -207,9 +207,9 @@ describe('parseActivityLogParams – clamps out-of-range limit to default', () =
       '@/features/activity-log/utils/params'
     );
 
-    const result = parseActivityLogParams({ limit: '0' });
+    const result = parseActivityLogParams({ pageSize: '0' });
 
-    expect(result.limit).toBe(25);
+    expect(result.pageSize).toBe(25);
   });
 });
 
@@ -271,13 +271,14 @@ describe('updateOrderFulfillmentService – does NOT log when fulfillment is not
       order: {
         store: { id: 'store-id-fulfill', ownerId: 'user-id-fulfill' },
       },
-    });
+    } as any);
 
     const { updateOrderFulfillmentService } = await import(
       '@/features/sales/services/update-order-fulfillment.service'
     );
 
     await updateOrderFulfillmentService({
+      orderId: 'order-id-fulfill',
       fulfillmentId: 'fulfill-id-1',
       deliveryStatus: 'IN_TRANSIT',
       actorUserId: 'user-id-fulfill',

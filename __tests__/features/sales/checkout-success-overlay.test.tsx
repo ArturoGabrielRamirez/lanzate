@@ -18,7 +18,7 @@ mock.module('react-hotkeys-hook', () => ({
   },
 }))
 
-const result = { saleNumber: 1, total: 100 }
+const result = { orderId: 'order-test-1', saleNumber: 1, total: 100, itemCount: 2, createdAt: new Date().toISOString(), lifecycleStatus: 'OPEN', paymentStatus: 'PENDING' }
 
 beforeEach(() => {
   while (modalDepth.get() > 0) modalDepth.pop()

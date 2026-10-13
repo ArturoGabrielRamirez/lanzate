@@ -46,6 +46,7 @@ export function PosCheckoutFormContent({
   branchId,
   taxRate,
   onSuccess,
+  onClearCart,
 }: PosCheckoutFormContentProps) {
   const t = useTranslations()
   const {
@@ -371,6 +372,7 @@ export function PosCheckoutFormContent({
             branchPaymentMethods={branchPaymentMethods}
             checkoutSettings={checkoutSettings}
             selectedStore={selectedStore ?? undefined}
+            onClearCart={onClearCart}
           />
 
           {/* Footer */}

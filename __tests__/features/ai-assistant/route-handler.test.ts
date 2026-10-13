@@ -23,6 +23,7 @@ describe('buildSystemPromptService', () => {
       storeName: 'Mi Tienda Test',
       storeId: 'store-123',
       locale: 'es',
+      accessContext: { isOwner: true as const, permissions: null },
     });
 
     expect(typeof prompt).toBe('string');
@@ -38,6 +39,7 @@ describe('buildSystemPromptService', () => {
       storeName: 'My Test Store',
       storeId: 'store-456',
       locale: 'en',
+      accessContext: { isOwner: true as const, permissions: null },
     });
 
     expect(typeof prompt).toBe('string');

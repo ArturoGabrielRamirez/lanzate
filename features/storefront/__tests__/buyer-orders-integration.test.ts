@@ -65,7 +65,7 @@ import { STOREFRONT_PAGE_SIZE } from '@/features/storefront/constants/pagination
 
 // ── Typed mocks ───────────────────────────────────────────────────────────────
 
-const mockPrisma = prisma as {
+const mockPrisma = prisma as unknown as {
   order: {
     findMany: ReturnType<typeof vi.fn>
     count: ReturnType<typeof vi.fn>

@@ -23,7 +23,7 @@ function formatDate(date: Date): string {
   });
 }
 
-export function EmployeeCardRow({ employee, subdomain }: EmployeeCardRowProps) {
+export function EmployeeCardRow({ employee, subdomain, isOwner, isSelf }: EmployeeCardRowProps) {
   const t = useTranslations("store.employees.columns");
   const name = employee.user.displayName ?? employee.user.username ?? employee.user.email;
 
@@ -78,7 +78,7 @@ export function EmployeeCardRow({ employee, subdomain }: EmployeeCardRowProps) {
       </BaseCardContent>
 
       <BaseCardFooter align="center">
-        <EmployeeRowActions employee={employee} subdomain={subdomain} />
+        <EmployeeRowActions employee={employee} subdomain={subdomain} isOwner={isOwner} isSelf={isSelf} />
       </BaseCardFooter>
     </BaseCard>
   );

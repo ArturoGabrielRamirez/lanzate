@@ -20,5 +20,6 @@ export async function handleEnableExpiryTrackingAction(
 
     revalidatePath(`/stores/${subdomain}/operations/expiry`);
     revalidatePath(`/stores/${subdomain}/products/${productId}`);
+    return formatSuccess('', null);
   });
 }

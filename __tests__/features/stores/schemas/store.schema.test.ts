@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Store Validation Schema Tests
  *
  * These tests verify the store creation validation schema works correctly.
@@ -16,7 +16,7 @@ const mockT = (key: string): string => key;
 describe('Store Validation Schema', () => {
   describe('Valid Input Validation', () => {
     it('should validate correct store creation input', async () => {
-      const schema = createStoreSchema(mockT);
+      const schema = createStoreSchema();
       const result = await schema.validate({
         name: 'My Store',
         description: 'This is my awesome store',
@@ -29,7 +29,7 @@ describe('Store Validation Schema', () => {
     });
 
     it('should validate store creation with optional description', async () => {
-      const schema = createStoreSchema(mockT);
+      const schema = createStoreSchema();
       const result = await schema.validate({
         name: 'Store Name',
         subdomain: 'store-subdomain',
@@ -43,7 +43,7 @@ describe('Store Validation Schema', () => {
 
   describe('Subdomain Format Validation', () => {
     it('should accept lowercase alphanumeric subdomain with hyphens', async () => {
-      const schema = createStoreSchema(mockT);
+      const schema = createStoreSchema();
       const result = await schema.validate({
         name: 'Test Store',
         subdomain: 'test-store-123',
@@ -53,7 +53,7 @@ describe('Store Validation Schema', () => {
     });
 
     it('should reject subdomain with uppercase letters before transformation', async () => {
-      const schema = createStoreSchema(mockT);
+      const schema = createStoreSchema();
       // After lowercase transformation, this should pass
       const result = await schema.validate({
         name: 'Test Store',
@@ -64,7 +64,7 @@ describe('Store Validation Schema', () => {
     });
 
     it('should reject subdomain with invalid characters', async () => {
-      const schema = createStoreSchema(mockT);
+      const schema = createStoreSchema();
 
       await expect(
         schema.validate({
@@ -91,7 +91,7 @@ describe('Store Validation Schema', () => {
 
   describe('Subdomain Transformation', () => {
     it('should transform subdomain to lowercase automatically', async () => {
-      const schema = createStoreSchema(mockT);
+      const schema = createStoreSchema();
       const result = await schema.validate({
         name: 'Test Store',
         subdomain: '  MYSTORE123  ',
@@ -101,7 +101,7 @@ describe('Store Validation Schema', () => {
     });
 
     it('should trim whitespace from subdomain', async () => {
-      const schema = createStoreSchema(mockT);
+      const schema = createStoreSchema();
       const result = await schema.validate({
         name: 'Test Store',
         subdomain: '  my-store  ',
@@ -113,7 +113,7 @@ describe('Store Validation Schema', () => {
 
   describe('Field Length Constraints', () => {
     it('should reject name shorter than 1 character', async () => {
-      const schema = createStoreSchema(mockT);
+      const schema = createStoreSchema();
 
       await expect(
         schema.validate({
@@ -124,7 +124,7 @@ describe('Store Validation Schema', () => {
     });
 
     it('should reject name longer than 100 characters', async () => {
-      const schema = createStoreSchema(mockT);
+      const schema = createStoreSchema();
       const longName = 'a'.repeat(101);
 
       await expect(
@@ -136,7 +136,7 @@ describe('Store Validation Schema', () => {
     });
 
     it('should reject description longer than 500 characters', async () => {
-      const schema = createStoreSchema(mockT);
+      const schema = createStoreSchema();
       const longDescription = 'a'.repeat(501);
 
       await expect(
@@ -149,7 +149,7 @@ describe('Store Validation Schema', () => {
     });
 
     it('should reject subdomain shorter than 3 characters', async () => {
-      const schema = createStoreSchema(mockT);
+      const schema = createStoreSchema();
 
       await expect(
         schema.validate({
@@ -160,7 +160,7 @@ describe('Store Validation Schema', () => {
     });
 
     it('should reject subdomain longer than 63 characters', async () => {
-      const schema = createStoreSchema(mockT);
+      const schema = createStoreSchema();
       const longSubdomain = 'a'.repeat(64);
 
       await expect(
@@ -172,7 +172,7 @@ describe('Store Validation Schema', () => {
     });
 
     it('should accept subdomain with exactly 3 characters', async () => {
-      const schema = createStoreSchema(mockT);
+      const schema = createStoreSchema();
       const result = await schema.validate({
         name: 'Test Store',
         subdomain: 'abc',
@@ -182,7 +182,7 @@ describe('Store Validation Schema', () => {
     });
 
     it('should accept subdomain with exactly 63 characters', async () => {
-      const schema = createStoreSchema(mockT);
+      const schema = createStoreSchema();
       const validSubdomain = 'a'.repeat(63);
       const result = await schema.validate({
         name: 'Test Store',
@@ -195,7 +195,7 @@ describe('Store Validation Schema', () => {
 
   describe('Required Field Validation', () => {
     it('should reject missing name field', async () => {
-      const schema = createStoreSchema(mockT);
+      const schema = createStoreSchema();
 
       await expect(
         schema.validate({
@@ -205,7 +205,7 @@ describe('Store Validation Schema', () => {
     });
 
     it('should reject missing subdomain field', async () => {
-      const schema = createStoreSchema(mockT);
+      const schema = createStoreSchema();
 
       await expect(
         schema.validate({
@@ -215,7 +215,7 @@ describe('Store Validation Schema', () => {
     });
 
     it('should accept missing description field (optional)', async () => {
-      const schema = createStoreSchema(mockT);
+      const schema = createStoreSchema();
       const result = await schema.validate({
         name: 'Test Store',
         subdomain: 'test-store',
@@ -228,7 +228,7 @@ describe('Store Validation Schema', () => {
 
   describe('Field Trimming', () => {
     it('should trim whitespace from name field', async () => {
-      const schema = createStoreSchema(mockT);
+      const schema = createStoreSchema();
       const result = await schema.validate({
         name: '  Test Store  ',
         subdomain: 'test-store',
@@ -238,7 +238,7 @@ describe('Store Validation Schema', () => {
     });
 
     it('should trim whitespace from description field', async () => {
-      const schema = createStoreSchema(mockT);
+      const schema = createStoreSchema();
       const result = await schema.validate({
         name: 'Test Store',
         description: '  This is a description  ',

@@ -28,6 +28,7 @@ function buildAccessContext(
     storefrontEnabled: true,
     createdAt: new Date(),
     updatedAt: new Date(),
+    deletedAt: null,
   };
 
   if (scenario === 'owner') {
@@ -51,6 +52,7 @@ function buildAccessContext(
         can_manage_branches: false,
         can_manage_store: false,
         can_manage_promotions: false,
+        can_approve_batch_adjustments: false,
       },
     };
   }

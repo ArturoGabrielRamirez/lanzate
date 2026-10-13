@@ -55,6 +55,7 @@ const initialValues: Values = {
         supportsDelivery: true,
         supportsPickup: true,
         deliveryFlatRate: null,
+        deliveryFreeAbove: null,
     },
     openingHours: {
         isOpen24Hours: false,

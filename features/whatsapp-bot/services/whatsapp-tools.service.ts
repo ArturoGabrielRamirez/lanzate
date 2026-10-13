@@ -28,7 +28,7 @@ export function buildWhatsappReadTools(storeId: string) {
     list_products: tool({
       description:
         'Lists active products in the store. Pass `name_filter` to search by product name (case-insensitive partial match). Omit to get all products. Returns a preformatted text list.',
-      parameters: listProductsWhatsappSchema,
+      inputSchema: listProductsWhatsappSchema,
       execute: async ({ name_filter }: { name_filter?: string }) => {
         const items = await listProductsForAiData(storeId);
         const filtered = name_filter
@@ -64,8 +64,8 @@ export function buildWhatsappReadTools(storeId: string) {
     list_branches: tool({
       description:
         'Lists all branches (physical locations) of the store. Returns name, address, and main branch indicator.',
-      parameters: listBranchesWhatsappSchema,
-      execute: async () => {
+      inputSchema: listBranchesWhatsappSchema,
+      execute: async (_input: Record<string, never>) => {
         const branches = await listBranchesForAiData(storeId);
 
         if (branches.length === 0) {

@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { requireAuth } from '@/features/auth/utils';
 import { prisma } from '@/features/core';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
+import { formatSuccess } from '@/features/global/utils/format-response';
 import { requireStoreAccessForActionBySubdomain } from '@/features/stores/services';
 
 export async function handleDisableExpiryTrackingAction(
@@ -23,5 +24,6 @@ export async function handleDisableExpiryTrackingAction(
 
     revalidatePath(`/stores/${subdomain}/operations/expiry`);
     revalidatePath(`/stores/${subdomain}/products/${productId}`);
+    return formatSuccess('', null);
   });
 }

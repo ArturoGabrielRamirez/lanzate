@@ -48,7 +48,7 @@ describe('handleResendSignupConfirmationAction', () => {
   it('should return rate-limit error when Supabase returns 429 status', async () => {
     mockResend.mockImplementation(async () => ({
       error: { status: 429, message: 'Too many requests — please wait before trying again' },
-    }));
+    }) as unknown as { error: null });
 
     const { handleResendSignupConfirmationAction } = await import(
       '@/features/auth/actions/handle-resend-signup-confirmation.action'

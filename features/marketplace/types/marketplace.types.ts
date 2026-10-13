@@ -1,4 +1,4 @@
-import type { MpConnectionStatus } from '@prisma/client';
+import type { AccountType, MpConnectionStatus } from '@prisma/client';
 
 export interface StoreMpConnectionSummary {
   status: MpConnectionStatus;
@@ -14,6 +14,58 @@ export interface McDecryptedConnection {
   accessToken: string;
   refreshToken: string | null;
   tokenExpiresAt: Date | null;
+}
+
+export interface StoreNeedingReauth {
+  id: string
+  name: string
+  subdomain: string
+}
+
+export interface MpNeedsReauthDetails {
+  storeId: string;
+  storeName: string;
+  storeSubdomain: string;
+  ownerEmail: string;
+}
+
+export interface MpConnectSectionData {
+  status: StoreMpConnectionSummary;
+  accountType: AccountType;
+}
+
+export interface MpPosQrData {
+  qrDataUrl: string;
+  preferenceId: string;
+}
+
+export interface PosMpPaymentStatus {
+  status: 'paid' | 'pending'
+  paidAmount: number
+}
+
+export interface MpAccountBalance {
+  available_balance: number;
+  unavailable_balance: number;
+  total_amount: number;
+  currency_id: string;
+}
+
+export interface MpPaymentSummary {
+  id: string;
+  date_created: string;
+  date_approved: string | null;
+  status: string;
+  status_detail: string;
+  transaction_amount: number;
+  currency_id: string;
+  payment_type_id: string;
+  payer: { email: string } | null;
+}
+
+export interface MpAccountSummary {
+  balance: MpAccountBalance;
+  payments: MpPaymentSummary[];
 }
 
 /** Raw shape returned by MercadoPago's `POST /oauth/token` (create + refresh). */

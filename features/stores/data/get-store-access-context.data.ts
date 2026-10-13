@@ -31,6 +31,7 @@ const EMPLOYEE_PERMISSIONS_SELECT = {
   can_manage_branches: true,
   can_manage_store: true,
   can_manage_promotions: true,
+  can_approve_batch_adjustments: true,
 } as const;
 
 function resolveAccessContext(
