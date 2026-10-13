@@ -7,9 +7,10 @@ Actualizar al abrir/cerrar cada rama.
 
 ## Estado actual — 2026-10-13
 
-### Versión activa: v0.93.0
+### Versión activa: v0.94.0
 
 Últimas ramas completadas:
+- `feature/fix-inventory-flux` → v0.94.0 (compañero) — nuevo diseño industrial (BlueprintFrame, DashboardModeToggle), `can_approve_batch_adjustments` en empleados/invitaciones, `signup_ip_address`/`signup_user_agent`, AI SDK v6 (`stopWhen: stepCountIs`), fixes de merge y TS
 - `fix/social-login-guard` → v0.93.0 — fix Facebook env var (string 'false' truthy → strict `=== 'true'`); guard Google con `!== 'false'` (opt-out); opacity-50 + pointer-events-none en botón deshabilitado
 
 Últimas ramas completadas:
@@ -141,30 +142,8 @@ La auditoría de empleados marcó como pendiente verificar si los botones de acc
 
 ### Expiry / Productos
 
-### 1. Lotes viejos con `variant_id = null` (MEDIA)
-**Qué pasa:** Los lotes creados ANTES del fix del dialog tienen `variant_id = null` en `product_batches`.
-El deductor FIFO del POS los salta (`pos-order-transaction.service.ts` línea ~170):
-```ts
-if (!item.variantId) continue
-```
-**Consecuencia:** Las ventas POS de productos con lotes viejos no descuentan de los lotes, solo de `VariantInventory`. El drift se acumula con el tiempo.
-
-**Fix pendiente — SQL one-time:**
-```sql
-UPDATE product_batches pb
-SET variant_id = (
-  SELECT pv.id FROM product_variants pv
-  WHERE pv.product_id = pb.product_id
-  ORDER BY pv.created_at ASC
-  LIMIT 1
-)
-WHERE pb.variant_id IS NULL
-  AND EXISTS (
-    SELECT 1 FROM products p
-    WHERE p.id = pb.product_id AND p.tracks_expiry = true
-  );
-```
-Hacer esto en una rama pequeña de fix, o al inicio de la siguiente rama que toque expiry.
+### 1. Lotes viejos con `variant_id = null` — ✅ RESUELTO (audit/inventory-flux v0.95.0)
+Migración `20261013000000_fix_null_variant_id_batches` aplica el UPDATE one-time. Correr `bunx prisma migrate dev` después del pull.
 
 ### 2. Página `/products/expiry` vieja (BAJA)
 Antes del refactor existía `/stores/[subdomain]/products/expiry`. Debería redirigir a `/operations/expiry` o eliminarse. No rompe nada porque requiere navegación directa.

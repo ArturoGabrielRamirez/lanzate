@@ -62,7 +62,7 @@ export async function transferInventoryAction(input: InventoryTransferActionInpu
     });
 
     // 4. Revalidate affected pages
-    revalidatePath("/[locale]/(private)/stores/[subdomain]/products/inventory", "page");
+    revalidatePath("/[locale]/(private)/stores/[subdomain]/products", "page");
     revalidatePath("/[locale]/(private)/stores/[subdomain]/operations/branches", "page");
 
     // 5. Return success response
