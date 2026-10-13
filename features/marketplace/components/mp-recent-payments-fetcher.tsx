@@ -1,11 +1,11 @@
 import { MpRecentPaymentsTable } from '@/features/marketplace/components/mp-recent-payments-table';
-import { getMpAccountSummaryService } from '@/features/marketplace/services/get-mp-account-summary.service';
+import { getMpRecentPaymentsService } from '@/features/marketplace/services/get-mp-recent-payments.service';
 import type { MpRecentPaymentsFetcherProps } from '@/features/marketplace/types/components';
 
 export async function MpRecentPaymentsFetcher({ storeId }: MpRecentPaymentsFetcherProps) {
   try {
-    const result = await getMpAccountSummaryService(storeId);
-    return <MpRecentPaymentsTable payments={result.payments} />;
+    const payments = await getMpRecentPaymentsService(storeId);
+    return <MpRecentPaymentsTable payments={payments} />;
   } catch {
     return <MpRecentPaymentsTable payments={[]} />;
   }
