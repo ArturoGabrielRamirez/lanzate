@@ -157,6 +157,8 @@ export function StoreCard({
         <DropDrawer>
           <BaseSurface
             className="group h-full min-h-30 flex flex-col items-center justify-center gap-3 w-full relative overflow-hidden"
+            padding="sm"
+            rounded="sm"
             grainy
             interactive
           >
