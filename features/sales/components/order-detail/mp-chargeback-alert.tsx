@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import { Button } from '@/features/global/components/button/button';
 import type { MpChargebackAlertProps } from '@/features/sales/types/order-detail.types';
 
-const MP_CHARGEBACKS_URL = 'https://www.mercadopago.com.ar/chargebacks';
+const MP_CHARGEBACKS_URL = 'https://www.mercadopago.com.ar/activities';
 
 export function MpChargebackAlert({ amount, currency, chargebackDate }: MpChargebackAlertProps) {
   const t = useTranslations('orders.detail.chargeback');
