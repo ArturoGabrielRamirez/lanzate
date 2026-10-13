@@ -45,6 +45,7 @@ export default async function StorePaymentsPage({ params }: StorefrontPageProps)
             storeId={storeId}
             subdomain={subdomain}
             locale={locale}
+            isOwner={accessContext.isOwner}
           />
         </Suspense>
         <Suspense fallback={<PaymentsPaymentSettingsSkeleton />}>
