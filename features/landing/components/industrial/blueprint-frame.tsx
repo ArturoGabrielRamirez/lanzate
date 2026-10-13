@@ -12,6 +12,7 @@ interface BlueprintFrameProps {
   wide?: boolean;
   /** Keeps the tag/rev bar at a constant px-4 instead of the sheet's responsive px-4 md:px-10 lg:px-16 gutter — for pages (like the dashboard) whose own content stays at a fixed px-4 and shouldn't widen at larger breakpoints. */
   fixedPadding?: boolean;
+  className?: string;
 }
 
 /**
@@ -19,7 +20,7 @@ interface BlueprintFrameProps {
  * thin vertical rules at the content edges, corner registration marks,
  * and a sheet tag / revision readout along the top edge.
  */
-export function BlueprintFrame({ children, tag, rev, fillHeight, wide, fixedPadding }: BlueprintFrameProps) {
+export function BlueprintFrame({ children, tag, rev, fillHeight, wide, fixedPadding , className }: BlueprintFrameProps) {
   return (
     <div className={cn('relative w-full self-stretch', fillHeight && 'flex h-full flex-col flex-grow')}>
       <div
@@ -27,6 +28,7 @@ export function BlueprintFrame({ children, tag, rev, fillHeight, wide, fixedPadd
           'relative mx-auto w-full border border-border bg-card',
           wide ? 'container' : 'max-w-[1280px]',
           fillHeight && 'flex flex-1 flex-col',
+          className,
         )}
       >
         <span aria-hidden="true" className="absolute -top-px -left-px z-10 h-3 w-3 border-t border-l border-primary/60" />

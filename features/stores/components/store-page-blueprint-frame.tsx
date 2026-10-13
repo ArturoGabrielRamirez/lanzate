@@ -25,6 +25,7 @@ export function StorePageBlueprintFrame({ subdomain, children }: StorePageBluepr
         rev={data ? <Breadcrumbs items={data.breadcrumbs} /> : null}
         wide
         fixedPadding
+        fillHeight
       >
         <div className="min-w-0 flex flex-1 flex-col px-4 py-1.5 pb-4">
           {/* Title/breadcrumbs now live in the BlueprintFrame tag/rev above —
