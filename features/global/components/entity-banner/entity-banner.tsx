@@ -17,6 +17,7 @@ import { Button } from "@/features/global/components/button/button";
 import {
   entityBannerActionsVariants,
   entityBannerContentVariants,
+  entityBannerPaddingVariants,
   entityBannerShellVariants,
   entityBannerWrapperVariants,
 } from "@/features/global/components/entity-banner/entity-banner-variants";
@@ -233,7 +234,7 @@ function EntityBanner({
   return (
     <div
       className={cn(
-        "backdrop-blur-xs",
+        "backdrop-blur-xs bg-card/95",
         entityBannerWrapperVariants({
           size,
           avatarPosition: resolvedAvatarPosition,
@@ -306,6 +307,7 @@ function EntityBanner({
 
         <div
           className={cn(
+            entityBannerPaddingVariants({ size, compact: isScrollCompact }),
             "relative z-10 flex w-full items-end justify-between gap-3",
             innerClassName,
           )}
