@@ -107,7 +107,7 @@ export function GoogleAuthButton({ locale, redirectTo }: { locale: string; redir
   if (!isEnabled) {
     return (
       <span className="cursor-not-allowed" title={t("nav.comingSoon")}>
-        {button}
+        <span className="pointer-events-none opacity-50">{button}</span>
       </span>
     );
   }
