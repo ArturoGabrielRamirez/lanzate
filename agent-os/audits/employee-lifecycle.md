@@ -8,10 +8,10 @@ Documento vivo. Generado en rama `audit/employee-lifecycle`.
 
 | Campo | Valor |
 |-------|-------|
-| Feature | Employee Lifecycle (ciclo de vida completo: invitación → baja) |
+| Feature | Employee Lifecycle (ciclo de vida completo: invitación → baja) + MercadoPago/Branch payment permissions |
 | Rama | audit/employee-lifecycle |
-| Versión | v0.77.2 |
-| Fecha de audit | 2026-10-09 |
+| Versión | v0.87.0 |
+| Fecha de audit | 2026-10-13 |
 | Auditado por | Claude Sonnet 4.6 |
 | Reviewer | — |
 
@@ -19,10 +19,12 @@ Documento vivo. Generado en rama `audit/employee-lifecycle`.
 
 | Actor | Acceso esperado |
 |-------|----------------|
-| Owner | Puede invitar, editar, dar de baja a cualquier empleado (incluso managers) |
-| Manager | Puede invitar, editar y dar de baja employees (no managers, no a sí mismo) |
+| Owner | Puede invitar, editar, dar de baja a cualquier empleado (incluso managers). Único con acceso a configuración MP y MP account dashboard. |
+| Manager | Puede invitar, editar y dar de baja employees (no managers, no a sí mismo). Sin acceso a MP. Puede gestionar sucursales y sus métodos de pago. |
 | Employee con `can_manage_employees` | Igual que Manager a efectos prácticos |
-| Employee sin `can_manage_employees` | No puede acceder a la página de empleados |
+| Employee con `can_manage_branches` | Puede crear, editar y eliminar sucursales y sus métodos de pago |
+| Employee con `can_manage_store` | Puede acceder a `/settings/payments` — sección MP invisible (sin mensaje) |
+| Employee sin permisos relevantes | No puede acceder a páginas de empleados ni settings |
 | Invitado (token válido, email correcto) | Puede aceptar o declinar su invitación |
 | Anónimo | Solo puede ver la página pública `/invite/[token]` con validaciones server-side |
 
@@ -32,12 +34,13 @@ Documento vivo. Generado en rama `audit/employee-lifecycle`.
 - `StoreInvitation` — invitación con token, expiresAt, 11 permisos, status PENDING/ACCEPTED/CANCELLED
 - `User` — referenciado desde StoreEmployee y StoreInvitation
 - `Order` — `createdByUserId` apunta a User (no a StoreEmployee); sin FK directa al rol
+- `BranchPaymentMethod` — métodos de pago por sucursal
 
 ---
 
 ## 0. Resumen ejecutivo
 
-El ciclo de vida de empleados está correctamente implementado en sus flujos principales: invitar, aceptar, editar, dar de baja. El acceso post-baja se revoca de forma inmediata y robusta vía `is_active: true` en `requireStoreAccessForAction`. La reinserción de empleados dados de baja está cubierta con un `upsert`. El ciclo de invitaciones (crear, reenviar, cancelar) está bien protegido. Se detectaron 3 issues que deben resolverse antes del próximo merge con impacto en permisos y seguridad, más 4 ítems de deuda media.
+El ciclo de vida de empleados está correctamente implementado en sus flujos principales. El acceso post-baja se revoca de forma inmediata y robusta. Los permisos MercadoPago están correctamente owner-only en todas las actions sensibles (connect, disconnect, account summary, connection status). Se detectaron **2 issues ALTA** nuevos en esta ronda: (1) `getAllBranchPaymentMethodsAction` es owner-only pero se llama desde un dialog accesible a empleados con `can_manage_branches` — un submit vacío elimina todos los métodos de pago de la sucursal; (2) invitaciones PENDING no se cancelan al dar de baja al manager que las envió. Hay 3 ítems MEDIA y varios de deuda baja documentados.
 
 ---
 
@@ -53,12 +56,15 @@ No existe spec formal en `agent-os/specs/`. Se auditan los requisitos implícito
 | Acceso revocado inmediatamente al dar de baja | ✅ | `requireStoreAccessForAction` filtra `is_active: true` |
 | Recontratación de ex-empleado | ✅ | `insertStoreEmployeeData` usa upsert con reset de `fired_at` |
 | Límite de empleados por plan | ✅ | `countStoreEmployeesData` cuenta activos + PENDING |
-| Notificación al owner cuando alguien acepta | ✅ | `StoreInvitationAcceptedEmail` |
+| Notificación al owner cuando alguien acepta | ✅ | `StoreInvitationAcceptedEmail` + AccountNotification |
 | Protección owner-pending-deletion | ✅ | En invite, accept, resend |
-| Permisos copiados de invitación a empleado al aceptar | ⚠️ | `can_manage_promotions` hardcodeado a `false` (ver §2) |
+| Permisos copiados de invitación a empleado al aceptar | ✅ | Corregido en fix/employee-promotions-permission v0.77.3 — todos los 11 permisos copiados incluyendo `can_manage_promotions` |
 | Notificación al empleado al ser dado de baja | ❌ | No existe ningún email ni log en UI |
 | Reasignación / flag de órdenes al dar de baja | ❌ | No existe — por diseño implícito, pero sin documentar |
 | Transferencia de responsabilidades al dar de baja | ❌ | No existe ningún mecanismo |
+| Empleados no pueden conectar/desconectar MP | ✅ | Todas las actions MP sensibles usan `getOwnedStoreByIdData` |
+| Empleados no ven el MP account dashboard | ✅ | `if (!accessContext.isOwner) notFound()` en page |
+| Empleados con `can_manage_branches` pueden gestionar métodos de pago | ⚠️ | Write action OK, pero read action del dialog es owner-only — dialog carga vacío y borra métodos al submitear |
 
 ---
 
@@ -66,52 +72,45 @@ No existe spec formal en `agent-os/specs/`. Se auditan los requisitos implícito
 
 | Check | Estado | Notas |
 |-------|--------|-------|
-| Todas las server actions tienen `requireAuth` | ✅ | Todas las actions excepto `declineInvitationAction` (ver nota) |
+| Todas las server actions tienen `requireAuth` | ✅ | Todas incluidas `declineInvitationAction` (corregida en v0.77.4) |
 | Todas las actions con scope de tienda tienen `requireStoreAccessForAction` | ✅ | invite, edit, remove, cancel, resend — todas con gate |
-| Las pages/layouts tienen requireStoreAccess o equivalente | ✅ | `EmployeesPage` verifica `can_manage_employees` o `isOwner`, con `notFound()` si la tienda no existe |
-| Los permisos granulares están correctamente aplicados | ⚠️ | `can_manage_promotions` hardcodeado a `false` en aceptación (ver abajo) |
-| Un employee sin el permiso correcto no puede acceder directamente por URL | ✅ | Page server-side retorna `StoreAccessDenied` |
-| Las actions no asumen que el frontend validó | ✅ | Validación Yup en actions, no solo en formulario |
-| Tiendas con `deletedAt` o `isEnabled = false` están bloqueadas | ✅ | `requireStoreAccessForAction` verifica `isEnabled` para no-owners; page hace `notFound()` en `deletedAt` |
+| Las pages/layouts tienen `requireStoreAccess` o equivalente | ✅ | Employees page, branch pages, MP account page — todas correctas |
+| Los permisos granulares están correctamente aplicados | ✅ | Todos los 11 permisos copiados al aceptar; guards en edit/remove |
+| Un employee sin el permiso correcto no puede acceder directamente por URL | ✅ | Page server-side retorna `StoreAccessDenied` o `notFound()` |
+| Las actions no asumen que el frontend validó | ✅ | Validación Yup en actions |
+| Tiendas con `deletedAt` o `isEnabled = false` están bloqueadas | ✅ | `requireStoreAccessForAction` verifica ambos |
 
-### Bug: `can_manage_promotions` no se copia de la invitación
+### MercadoPago — Permisos owner-only
 
-**Archivo:** `features/employees/services/invitation-acceptance.service.ts:68`
+| Action | Gate | Estado |
+|--------|------|--------|
+| `disconnectMercadoPagoAction` | `getOwnedStoreByIdData` | ✅ owner-only |
+| `initiateMercadoPagoConnectAction` | `getOwnedStoreByIdData` | ✅ owner-only |
+| `getMpAccountSummaryAction` | `getOwnedStoreByIdData` | ✅ owner-only |
+| `getMpConnectSectionDataAction` | `getOwnedStoreByIdData` | ✅ owner-only |
+| `getMercadoPagoConnectionStatusAction` | `getOwnedStoreByIdData` | ✅ owner-only |
+| `generatePosMpQrAction` | `requireStoreAccessForAction` (sin permiso) | ✅ correcto — empleados usan POS |
+| `checkPosMpPaymentAction` | `requireStoreAccessForAction` (sin permiso) | ✅ correcto — empleados usan POS |
+| `/settings/payments/mp-account` (page) | `if (!accessContext.isOwner) notFound()` | ✅ owner-only |
+| `/settings/payments` (page) | `can_manage_store` o owner | ⚠️ ver §13 |
 
-```ts
-// invitation.can_manage_promotions se ignora — hardcodeado false
-can_manage_promotions: false,
-```
+### Branch Payment Methods — Inconsistencia read/write
 
-`inviteEmployeeSchema` incluye `can_manage_promotions` y la tabla `StoreInvitation` lo almacena correctamente. Sin embargo, al aceptar la invitación (`insertStoreEmployeeData`), el permiso se fuerza a `false` en lugar de leer `invitation.can_manage_promotions`. Cualquier empleado invitado con ese permiso lo perderá silenciosamente al aceptar.
-
-**Severidad: ALTA** — inconsistencia entre lo prometido en la invitación y los permisos efectivos.
-
-### `declineInvitationAction` sin `requireAuth`
-
-**Archivo:** `features/employees/actions/decline-invitation.action.ts`
-
-La acción no llama a `requireAuth()`. Cualquier actor (sin sesión) que conozca el token puede declinar una invitación ajena. El token es un nanoid no adivinable, pero si alguien intercepta el link de invitación (ej. forwarding de email), puede declinar la invitación sin ser el destinatario. El formulario en la página sí tiene validación de sesión y email, pero la server action es el último guard y carece de él.
-
-**Severidad: MEDIA** — probabilidad baja (requiere acceso al link), impacto alto (deniega el servicio al invitado real).
-
-### `cancelInvitationAction` con llamada duplicada
-
-**Archivo:** `features/employees/actions/cancel-invitation.action.ts:14-16`
-
-`requireStoreAccessForAction` se llama dos veces consecutivas con los mismos parámetros. Sin efecto en seguridad, pero es ruido y una query extra a la DB.
+| Action | Gate | Estado |
+|--------|------|--------|
+| `updateBranchPaymentMethodsAction` | `can_manage_branches` | ✅ correcto |
+| `getBranchPaymentMethodsAction` | `getOwnedStoreByIdData` | ❌ owner-only (inconsistente con write) |
+| `getAllBranchPaymentMethodsAction` | `getOwnedStoreByIdData` | ❌ **CRÍTICO** — dialog del empleado carga vacío y destruye los métodos |
+| `getMainBranchPaymentMethodsAction` | `getOwnedStoreByIdData` | ❌ owner-only (inconsistente) |
 
 ### Jerarquía de roles
 
 | Check | Estado | Notas |
 |-------|--------|-------|
-| Un employee no puede modificar a un Manager | ✅ | `editEmployeeAction` y `removeEmployeeAction` verifican `target.role === 'MANAGER'` cuando el actor no es owner |
-| Un employee no puede modificarse a sí mismo | ✅ | Guard explícito en edit y remove |
-| Owner nunca puede ser bloqueado por sus propias reglas | ✅ | `isOwner` bypasea todas las restricciones de permisos |
-
-### Redundancia menor en `removeEmployeeAction`
-
-El action carga `employee` con `getStoreEmployeeByIdData` (que ya incluye `role`) y luego hace una segunda query `prisma.storeEmployee.findUnique` para obtener el `role` del target. Se puede simplificar usando `employee.role` directamente.
+| Un employee no puede modificar a un Manager | ✅ | Guard en edit y remove |
+| Un employee no puede modificarse a sí mismo | ✅ | Guard explícito |
+| Owner nunca puede ser bloqueado por sus propias reglas | ✅ | `isOwner` bypasea restricciones |
+| Un employee no puede cancelar invitaciones del owner | ⚠️ | `cancelInvitationAction` solo verifica `can_manage_employees`, no verifica `invitedByUserId`. Ver §4. |
 
 ---
 
@@ -136,12 +135,11 @@ El action carga `employee` con `getStoreEmployeeByIdData` (que ya incluye `role`
 | Guard: invitado ≠ owner | ✅ | `invitation.store.ownerId === userId` |
 | Guard: email matches | ✅ | case-insensitive |
 | Guard: owner pending deletion | ✅ | `isStoreOwnerPendingDeletionData` |
-| Terms re-check en página pública | ✅ | `termsAcceptedVersion` check antes del formulario |
-| Permisos copiados de invitación | ⚠️ | `can_manage_promotions` hardcodeado a `false` |
+| Todos los 11 permisos copiados de invitación | ✅ | Corregido en v0.77.3 |
 | Re-contratación (upsert) | ✅ | Activa fila existente con nuevos permisos y `hired_at` nuevo |
-| Invitación marcada ACCEPTED | ✅ | `acceptStoreInvitationData` |
 | Activity log EMPLOYEE_ACCEPTED | ✅ | fire-and-forget |
-| Email al owner | ✅ | fire-and-forget |
+| Email + AccountNotification al owner | ✅ | fire-and-forget |
+| AccountNotification al empleado que acepta | ✅ | `ADDED_TO_STORE` |
 
 ### Flujo de baja (renuncia / despido)
 
@@ -151,45 +149,53 @@ El action carga `employee` con `getStoreEmployeeByIdData` (que ya incluye `role`
 | No se puede dar de baja a sí mismo | ✅ | Guard explícito |
 | Solo owner puede dar de baja a un Manager | ✅ | Guard por `isOwner` |
 | Soft delete: `is_active=false`, `fired_at=now()` | ✅ | `softDeleteStoreEmployeeData` |
-| Acceso revocado en la próxima request | ✅ | `requireStoreAccessForAction` filtra `is_active: true` |
+| Acceso revocado en la próxima request | ✅ | Filtra `is_active: true` |
 | `revalidatePath` después del soft delete | ✅ | Invalida cache server-side |
 | Activity log EMPLOYEE_REMOVED | ✅ | En `removeEmployeeService` |
 | **Email al empleado dado de baja** | ❌ | No existe ninguna notificación |
 | **Órdenes del empleado → flag / reasignación** | ❌ | No existe ningún mecanismo |
-| **Invitaciones pendientes enviadas por el empleado** | ⚠️ | No se cancelan — ver §4 |
+| **Invitaciones PENDING enviadas por el empleado dado de baja** | ❌ | No se cancelan — ver §4 |
 
 ### Flujo de edición de permisos
 
 | Paso | Estado | Notas |
 |------|--------|-------|
 | Auth + `can_manage_employees` | ✅ | |
-| No puede editar Manager si no es owner | ✅ | Guard por `isOwner` + `target.role` |
+| No puede editar Manager si no es owner | ✅ | |
 | No puede editarse a sí mismo | ✅ | |
 | Schema Yup valida todos los campos | ✅ | `editEmployeeSchema` |
-| Todos los 11 permisos actualizados | ✅ | `updateStoreEmployeeData` actualiza todos |
+| Todos los 11 permisos actualizados | ✅ | `updateStoreEmployeeData` |
 | Activity log | ✅ | En `editEmployeeService` |
+
+### Flujo de edición de métodos de pago de sucursal (empleado con `can_manage_branches`)
+
+| Paso | Estado | Notas |
+|------|--------|-------|
+| Página de detalle de sucursal accesible | ✅ | `requireStoreAccess(..., 'can_manage_branches')` |
+| Lista de métodos actuales visible | ✅ | RSC llama `getBranchPaymentMethodsData()` directamente |
+| Dialog "Configurar" → carga opciones disponibles | ❌ | `getAllBranchPaymentMethodsAction` falla → dialog carga vacío |
+| Submit del dialog vacío | ❌ | `updateBranchPaymentMethodsAction` sucede (bien gateado) con array vacío → **borra todos los métodos** |
 
 ---
 
 ## 4. Estados límite y edge cases
 
-### Lifecycle específico
-
 | Caso | Estado | Notas |
 |------|--------|-------|
-| **Accesos post-baja** | ✅ | `is_active: true` en `requireStoreAccessForAction:74,97` bloquea toda acción |
-| **Órdenes creadas por el ex-empleado** | ⚠️ | `createdByUserId` en `Order` apunta a `User.id`, no a `StoreEmployee.id`; las órdenes quedan con ese User ID y sin indicación de que el creador fue dado de baja. Diseño implícito: audit trail correcto, pero sin mecanismo de transferencia ni flag en UI |
-| **Reinserción (re-contratación)** | ✅ | `upsert` en `insertStoreEmployeeData`: `is_active=true`, `fired_at=null`, `hired_at=new Date()`, permisos frescos |
-| **Invitaciones pendientes de un empleado dado de baja** | ⚠️ | Si un Manager con `can_manage_employees` es dado de baja y tenía invitaciones PENDING pendientes de aceptar, esas invitaciones siguen activas. El destinatario puede aceptarlas y convertirse en empleado. No es un bug de auth (el nuevo empleado pasará todos los gates al crear su fila), pero es semánticamente cuestionable |
+| **Accesos post-baja** | ✅ | `is_active: true` en `requireStoreAccessForAction` bloquea toda acción |
+| **Órdenes creadas por el ex-empleado** | ⚠️ | `createdByUserId` apunta a `User.id`; órdenes quedan sin flag de "creado por inactivo" — diseño implícito, sin mecanismo de transferencia |
+| **Reinserción (re-contratación)** | ✅ | `upsert` con `is_active=true`, `fired_at=null`, permisos frescos |
+| **Invitaciones PENDING del empleado dado de baja** | ❌ | `removeEmployeeService` solo hace soft-delete, sin cancelar PENDING invitations donde `invitedByUserId = employee.userId`. El nuevo empleado puede aceptar una invitación enviada por un manager ya dado de baja. |
+| **`cancelInvitationAction` sin check de ownership de la invitación** | ⚠️ | Cualquier empleado con `can_manage_employees` puede cancelar una invitación creada por el owner o por otro manager. No verifica `invitedByUserId`. Riesgo: manager rogue cancela todas las invitaciones del owner. |
 | **Invitación aceptada dos veces** | ✅ | `status !== PENDING` → `invitationAlreadyProcessed` |
-| **Invitación expirada** | ✅ | `expiresAt < new Date()` → error claro en service y en página |
+| **Invitación expirada** | ✅ | `expiresAt < new Date()` → error claro |
 | **Token inexistente** | ✅ | `invitation === null` → `invitationNotFound` |
 | **Email incorrecto al aceptar** | ✅ | Case-insensitive compare |
 | **Owner intenta aceptar su propia invitación** | ✅ | `ownerId === userId` → `cannotInviteSelf` |
-| **Declinar invitación expirada** | ⚠️ | `declineInvitationService` no verifica estado ni expiración — fuerza CANCELLED en cualquier caso. Inofensivo pero inconsistente |
-| **Límite de empleados con race condition** | ⚠️ | El conteo de empleados se hace antes del insert sin transacción — dos invitaciones simultáneas cuando queda 1 slot pueden pasar el límite ambas. No hay lock ni upsert atómico en `sendInvitationService` |
-| **Employee con `can_manage_employees` da de baja a otro Manager** | ✅ | Solo `isOwner` puede hacerlo — check correcto |
-| **Reenviar invitación ACCEPTED o CANCELLED** | ⚠️ | `resendInvitationAction` no verifica el `status` antes de llamar a `resendStoreInvitationData` — reenvía incluso invitaciones ya procesadas. `resendStoreInvitationData` solo actualiza `expiresAt`, no revierte el status, pero el email se envía igual |
+| **Declinar invitación expirada o cancelada** | ⚠️ | `declineInvitationService` no verifica status ni expiración — fuerza CANCELLED en cualquier caso. Inofensivo pero inconsistente. |
+| **Límite de empleados con race condition** | ⚠️ | Conteo antes del insert sin transacción ni lock — dos invitaciones simultáneas cuando queda 1 slot pueden pasar el límite |
+| **Dialog de métodos de pago en sucursal (no-owner)** | ❌ | Ver §P1: submit vacío borra todos los métodos |
+| **Sesión activa al momento de la baja** | ⚠️ | Sesión Supabase sigue válida; primera request post-baja falla. Sin invalidación activa |
 
 ---
 
@@ -199,12 +205,14 @@ El action carga `employee` con `getStoreEmployeeByIdData` (que ya incluye `role`
 |-------|--------|-------|
 | Flujo completo tiene sentido para el caso de uso | ✅ | Invite → token → aceptar → editar → dar de baja → re-contratar |
 | Estados posibles cubren todos los escenarios | ✅ | PENDING/ACCEPTED/CANCELLED + `is_active`/`fired_at` |
-| Reglas de negocio en service, no en action | ✅ | Actions son thin wrappers; lógica en `invitation-acceptance.service`, `employee-management.service`, `invitation.service` |
+| Reglas de negocio en service, no en action | ✅ | Actions son thin wrappers; lógica en services |
 | Consistente con SaaS equivalentes | ✅ | Soft delete estándar, re-hire por upsert, límites por plan |
-| Sin fricción innecesaria | ✅ | El invitado sin cuenta es redirigido a signup preservando el redirect |
-| Mensajes de error orientan al usuario | ✅ | Error keys descriptivas: `invitationExpired`, `emailMismatch`, `cannotEditSelf` |
+| Sin fricción innecesaria | ✅ | Invitado sin cuenta redirigido a signup con redirect preservado |
+| Mensajes de error orientan al usuario | ✅ | Error keys descriptivas |
 
-**Transferencia de responsabilidades:** No existe ningún mecanismo para transferir órdenes pendientes, turnos, ni responsabilidades al dar de baja un empleado. Es comportamiento esperado en v1 pero debe documentarse como decisión de diseño, no como olvido.
+**Inconsistencias detectadas:**
+- Las 3 actions de lectura de branch payment methods son owner-only pero la write es `can_manage_branches` — asimetría que rompe el flujo de edición para empleados con ese permiso.
+- Empleado con `can_manage_store` ve `/settings/payments` pero la sección MP desaparece sin mensaje de "solo el owner puede gestionar esto".
 
 ---
 
@@ -212,19 +220,18 @@ El action carga `employee` con `getStoreEmployeeByIdData` (que ya incluye `role`
 
 | Check | Estado | Notas |
 |-------|--------|-------|
-| Operaciones con múltiples writes usan transacción | ⚠️ | `acceptInvitationService`: `insertStoreEmployeeData` + `acceptStoreInvitationData` son dos writes secuenciales sin `$transaction`. Si el segundo falla, la fila de empleado existe pero la invitación sigue PENDING — el usuario podría aceptar de nuevo y crear confusión |
-| FK con `onDelete` apropiado | ✅ | `StoreEmployee.userId` → `onDelete: Cascade` (user deleted → employee deleted); `Store` cascade elimina employees |
+| Operaciones con múltiples writes usan transacción | ✅ | `acceptInvitationService` — corregido en v0.77.5 |
+| FK con `onDelete` apropiado | ✅ | `StoreEmployee.userId` → `onDelete: Cascade`; `Store` cascade elimina employees |
 | No hay registros huérfanos | ✅ | `deactivateStoreEmployeesByStoreData` maneja cierre de tienda |
-| `upsert` en re-contratación es atómico | ✅ | Prisma upsert usa ON CONFLICT — atómico en DB |
-| Activity logs son fire-and-forget | ⚠️ | Todos los `.catch(console.error)` — un fallo de log no bloquea la operación, pero se pierde silenciosamente |
-
-**Issue crítico:** `acceptInvitationService` no usa transacción — si `acceptStoreInvitationData` falla (error de DB, timeout), el empleado existe en BD pero la invitación sigue en estado PENDING. Una segunda aceptación del mismo token retornaría `invitationAlreadyProcessed` correctamente (por la unicidad `storeId_userId` en el upsert), pero el estado de la invitación quedaría inconsistente.
+| `upsert` en re-contratación es atómico | ✅ | Prisma upsert usa ON CONFLICT |
+| Activity logs son fire-and-forget | ⚠️ | Todos los `.catch(console.error)` — fallo de log silencioso |
+| **Baja de empleado sin cancelar sus invitaciones PENDING** | ❌ | `removeEmployeeService` no cancela las invitaciones PENDING del empleado. Puede dejar el DB en estado inconsistente semánticamente: invitaciones activas de un manager inactivo. |
 
 ---
 
 ## 7. POS
 
-N/A — la feature de empleados no toca stock, precios ni variantes directamente.
+N/A — la feature de empleados no toca stock, precios ni variantes.
 
 ---
 
@@ -238,14 +245,15 @@ N/A — `StoreEmployee` tiene scope de tienda, no de sucursal. Un empleado tiene
 
 | Check | Estado | Notas |
 |-------|--------|-------|
-| Loading durante operaciones async | ✅ | Componentes usan `isPending` / `isLoading` via React state |
+| Loading durante operaciones async | ✅ | `isPending` / `isLoading` via React state |
 | Error con mensaje user-friendly | ✅ | Error keys de i18n en todas las actions |
-| Empty state cuando no hay empleados/invitaciones | ✅ | `EmployeesPageContent` maneja listas vacías |
+| Empty state cuando no hay empleados/invitaciones | ✅ | Manejado en `EmployeesPageContent` |
 | Confirmación antes de dar de baja | ✅ | Dialog de confirmación en UI |
 | Feedback de éxito | ✅ | Toast/revalidatePath tras cada acción |
-| **Notificación al empleado al ser dado de baja** | ❌ | No existe. El empleado lo descubre cuando intenta acceder y recibe "acceso denegado" |
-| **Invitaciones pendientes de un empleado dado de baja** | ⚠️ | No hay UI que advierta al owner sobre invitaciones huérfanas |
-| **Ocultamiento granular de acciones por permiso** | ⚠️ | El guard de página bloquea correctamente a quien no tiene `can_manage_employees`. No se auditó si los botones individuales (Invitar, Editar, Dar de baja) se ocultan o deshabilitan dentro de la página para un manager con `can_manage_employees=false` que accede por URL directa habiendo obtenido acceso por otra vía. Pendiente revisar `EmployeesPageContent` y `EmployeeCard` por visibilidad granular por rol/permiso. |
+| **Notificación al empleado al ser dado de baja** | ❌ | No existe. Lo descubre al acceder. |
+| **Dialog de métodos de pago vacío (empleado)** | ❌ | Dialog carga vacío sin mensaje de error visible — empleado no sabe que el save borrará los métodos |
+| **Sección MP invisible en `/settings/payments` para `can_manage_store`** | ⚠️ | La sección desaparece sin explicación. Debería mostrar "Solo el propietario puede gestionar MercadoPago" |
+| **Invitaciones huérfanas post-baja** | ⚠️ | No hay UI que advierta al owner sobre invitaciones enviadas por un manager dado de baja |
 
 ---
 
@@ -253,9 +261,9 @@ N/A — `StoreEmployee` tiene scope de tienda, no de sucursal. Un empleado tiene
 
 | Check | Estado | Notas |
 |-------|--------|-------|
-| Error keys son strings i18n, no mensajes directos | ✅ | Todas las throws usan `'errors.employees.*'` |
+| Error keys son strings i18n | ✅ | Todas las throws usan `'errors.employees.*'` |
 | Mensajes de éxito son i18n | ✅ | `formatSuccess('success.employees.*')` |
-| Texto hardcodeado en servicios | ⚠️ | `invitation-acceptance.service.ts:87-88`: `'Alguien'` como fallback de nombre; `invitation.service.ts`: subject de email en español hardcodeado. Bajo impacto (emails son solo español por ahora) |
+| Texto hardcodeado menor | ⚠️ | `'Alguien'` como fallback de nombre en `invitation-acceptance.service.ts` y `invitation.service.ts`; subject de email en español hardcodeado. Bajo impacto. |
 
 ---
 
@@ -263,65 +271,103 @@ N/A — `StoreEmployee` tiene scope de tienda, no de sucursal. Un empleado tiene
 
 | Check | Estado | Notas |
 |-------|--------|-------|
-| N+1 queries | ⚠️ | `removeEmployeeAction` hace 2 queries para el mismo empleado: `getStoreEmployeeByIdData` + `prisma.storeEmployee.findUnique` para el role. Innecesario — `employee.role` ya está disponible |
-| `getStoreEmployeesData` sin paginación | ⚠️ | `findMany` con `is_active: true` sin límite. Baja prioridad (pocos empleados por tienda), pero escalaría mal en tiendas grandes |
-| Queries de conteo eficientes | ✅ | `countStoreEmployeesData` usa `count()`, no `findMany().length` |
+| N+1 queries | ✅ | Corregido en v0.77.6 — `removeEmployeeAction` ya no hace doble query para `role` |
+| `getStoreEmployeesData` sin paginación | ⚠️ | `findMany` con `is_active: true` sin límite. Baja prioridad. |
+| Queries de conteo eficientes | ✅ | `countStoreEmployeesData` usa `count()` |
 | Índices relevantes | ✅ | `@@index([storeId])` y `@@index([userId])` en `StoreEmployee` |
 
 ---
 
-## 12. Lifecycle específico — secciones adicionales
+## 12. Lifecycle — secciones adicionales
 
-### 12a. Renuncia / baja voluntaria (self-removal)
+### 12a. Renuncia voluntaria (self-removal)
 
-El empleado NO puede darse de baja a sí mismo. No existe ningún flujo de "renuncia voluntaria". El único camino es que el owner/manager lo dé de baja. Esto es una decisión de diseño pero no está documentada.
-
-**Impacto UX:** Un empleado que quiere irse necesita pedirle al dueño que lo dé de baja, lo cual puede generar fricción. Considerar agregar un botón de "Salir de la tienda" en el perfil del empleado.
+El empleado NO puede darse de baja a sí mismo. Sin botón de "salir de la tienda". Decisión de diseño no documentada. Ítem diferido.
 
 ### 12b. Accesos post-baja
 
 | Acceso | Estado | Mecanismo |
 |--------|--------|-----------|
-| Server actions de tienda | ✅ Bloqueado | `requireStoreAccessForAction` filtra `is_active: true` en línea 74 y 97 |
-| Página de empleados por URL directa | ✅ Bloqueado | `getStoreAccessContextData` → `requireStoreAccessForAction` |
-| Acceso a Navi (AI assistant) | ✅ Bloqueado | Navi route handler usa el mismo access context |
-| Acceso a otras páginas de tienda | ✅ Bloqueado | Layout de tienda privado usa `requireStoreAccess` |
-| Sesión activa al momento de la baja | ⚠️ Parcial | La sesión Supabase sigue válida; la primera request post-baja fallará. No hay invalidación activa de sesión |
+| Server actions de tienda | ✅ Bloqueado | `requireStoreAccessForAction` filtra `is_active: true` |
+| Páginas por URL directa | ✅ Bloqueado | `getStoreAccessContextData` → `requireStoreAccess` |
+| Navi (AI assistant) | ✅ Bloqueado | Mismo access context |
+| Sesión activa al momento de la baja | ⚠️ Parcial | Sesión Supabase sigue válida; primera request post-baja falla. Sin invalidación activa. |
 
 ### 12c. Órdenes asignadas al empleado
 
-`Order.createdByUserId` apunta a `User.id`, no a `StoreEmployee.id`. Las órdenes no están "asignadas" a un rol sino a un usuario. Al dar de baja a un empleado:
-- Sus órdenes históricas permanecen intactas (audit trail correcto)
-- No hay ningún flag en UI que indique "creado por empleado inactivo"
-- No hay mecanismo de reasignación
-- No hay bloqueo de órdenes OPEN creadas por el ex-empleado
-
-**Decisión de diseño implícita:** las órdenes pertenecen a la tienda, no al empleado. Documentar esto en `docs/` para evitar confusión futura.
+`Order.createdByUserId` → `User.id`. Órdenes históricas intactas (audit trail correcto). Sin flag "creado por empleado inactivo". Sin mecanismo de reasignación. Diseño implícito para v1.
 
 ### 12d. Invitaciones pendientes al dar de baja
 
-Cuando se da de baja a un Manager que tenía invitaciones PENDING enviadas a otras personas:
-- Esas invitaciones siguen activas y pueden ser aceptadas
-- El invitado se convierte en empleado válido (el gate en `acceptInvitationService` verifica `invitation.store.ownerId`, no quién envió la invitación)
-- No hay ninguna alerta al owner sobre estas invitaciones huérfanas
+**`removeEmployeeService`** solo llama `softDeleteStoreEmployeeData(employeeId)`. No cancela invitaciones PENDING donde `invitedByUserId = employee.userId`. Un manager dado de baja "en malos términos" podría haber enviado invitaciones que el owner desconoce — esas siguen activas y aceptables.
 
-**Riesgo:** Un manager dado de baja "en malos términos" podría haber enviado invitaciones a cuentas que el owner no conoce.
+Fix: en `removeEmployeeService`, después del soft-delete:
+```ts
+await prisma.storeInvitation.updateMany({
+  where: { invitedByUserId: employeeUserId, status: 'PENDING' },
+  data: { status: 'CANCELLED' },
+});
+```
 
 ### 12e. Permisos residuales
 
-Al dar de baja, los permisos de la fila `StoreEmployee` no se borran — solo se desactiva con `is_active=false`. Si el empleado es re-contratado via upsert, recibe los permisos de la nueva invitación (no los anteriores). ✅ Correcto.
+Los permisos de `StoreEmployee` no se borran al dar de baja — solo `is_active=false`. Si se re-contrata, recibe permisos de la nueva invitación. ✅ Correcto.
 
-No hay permisos que persistan en otras tablas fuera de `StoreEmployee`.
+---
 
-### 12f. Transferencia de responsabilidades
+## 13. MercadoPago + Empleados
 
-No existe ningún mecanismo. Al dar de baja:
-- Sin wizard de transferencia
-- Sin reasignación de órdenes OPEN
-- Sin aviso automático al owner de qué tareas/órdenes quedaron sin atender
-- Sin período de gracia o acceso de solo lectura post-baja
+### 13a. Actions owner-only — todos correctos
 
-Esto es aceptable para v1 pero debe documentarse como deuda.
+| Action | Gate | Estado |
+|--------|------|--------|
+| `disconnectMercadoPagoAction` | `getOwnedStoreByIdData` | ✅ |
+| `initiateMercadoPagoConnectAction` | `getOwnedStoreByIdData` | ✅ |
+| `getMpAccountSummaryAction` | `getOwnedStoreByIdData` | ✅ |
+| `getMpConnectSectionDataAction` | `getOwnedStoreByIdData` | ✅ |
+| `getMercadoPagoConnectionStatusAction` | `getOwnedStoreByIdData` | ✅ |
+| `/settings/payments/mp-account` (page) | `if (!accessContext.isOwner) notFound()` | ✅ |
+
+### 13b. POS — correctamente accesible a empleados
+
+`generatePosMpQrAction` y `checkPosMpPaymentAction` usan `requireStoreAccessForAction` sin permiso específico — correcto: cualquier empleado activo puede cobrar en el POS.
+
+### 13c. `/settings/payments` para empleados con `can_manage_store`
+
+La página es accesible a empleados con `can_manage_store`. Renderiza `PaymentsMercadoPagoConnectSection`, que llama `getMpConnectSectionDataAction` → owner-only → retorna `null` → componente retorna `null`. La sección MP desaparece sin mensaje.
+
+**Impacto:** UX confusa — empleado con `can_manage_store` ve la página de pagos incompleta sin saber por qué.
+
+**Fix sugerido:** Pasar `isOwner` al componente como prop y mostrar un card informativo "Solo el propietario puede gestionar la conexión de MercadoPago" en lugar de `null`.
+
+---
+
+## 14. Branch Payment Methods + Empleados
+
+### 14a. Bug crítico: borrado accidental de métodos de pago
+
+**Archivo:** `features/stores/actions/get-all-branch-payment-methods.action.ts` + `features/stores/components/edit-branch-payment-methods-dialog.tsx`
+
+Flujo bugueado para empleado con `can_manage_branches`:
+1. Accede a `/stores/[subdomain]/operations/branches/[branchId]` ✅ (page gateada con `can_manage_branches`)
+2. Ve los métodos actuales en `BranchPaymentMethodsSection` ✅ (RSC llama `getBranchPaymentMethodsData()` directo)
+3. Hace clic en "Configurar" → `EditBranchPaymentMethodsDialog` se abre
+4. Dialog llama `getAllBranchPaymentMethodsAction(branchId, storeId)` → falla silenciosamente (no es owner) → carga `methods = []`
+5. Empleado ve el dialog vacío, no sabe que hubo error
+6. Hace clic en "Guardar" → llama `updateBranchPaymentMethodsAction({ methods: [] })` → **SUCEDE** (correctamente gateada con `can_manage_branches`) → **borra todos los métodos de pago de la sucursal**
+
+**Severidad: ALTA** — pérdida de datos no reversible sin acceso del owner; el empleado no recibe ninguna advertencia.
+
+**Fix:** cambiar `getAllBranchPaymentMethodsAction` (y `getBranchPaymentMethodsAction`, `getMainBranchPaymentMethodsAction`) de `getOwnedStoreByIdData` a `requireStoreAccessForAction(storeId, dbUser.id, 'can_manage_branches')`.
+
+### 14b. Inconsistencia read/write en payment method actions
+
+| Action | Gate actual | Gate correcto |
+|--------|-------------|---------------|
+| `updateBranchPaymentMethodsAction` | `can_manage_branches` ✅ | — |
+| `getBranchPaymentMethodsAction` | owner-only ❌ | `can_manage_branches` |
+| `getAllBranchPaymentMethodsAction` | owner-only ❌ | `can_manage_branches` |
+| `getMainBranchPaymentMethodsAction` | owner-only ❌ | `can_manage_branches` o `can_manage_store` |
 
 ---
 
@@ -329,18 +375,20 @@ Esto es aceptable para v1 pero debe documentarse como deuda.
 
 | Sección | Estado general | Issues abiertos |
 |---------|---------------|-----------------|
-| 1. Doc vs Spec | ⚠️ | `can_manage_promotions` bug; baja sin notificación; órdenes sin flag |
-| 2. Auth y Permisos | ⚠️ | `can_manage_promotions` ALTA; `declineInvitation` sin auth MEDIA |
-| 3. Flujos principales | ⚠️ | Baja sin email al empleado; invitaciones pendientes huérfanas |
-| 4. Edge cases | ⚠️ | Race condition en límite; reenviar invitación procesada; declinar expirada |
-| 5. Lógica de negocio | ✅ | Sin blockers |
-| 6. Integridad de datos | ⚠️ | `acceptInvitationService` sin transacción; activity logs fire-and-forget |
+| 1. Doc vs Spec | ⚠️ | Baja sin notificación; invitaciones huérfanas; branch payments asimetría |
+| 2. Auth y Permisos | ❌ | P1: branch payment methods dialog destruye datos; L1: invitaciones PENDING no canceladas |
+| 3. Flujos principales | ❌ | Dialog branch payments destruye métodos; baja sin email; invitaciones huérfanas |
+| 4. Edge cases | ⚠️ | Race condition límite; cancelInvitation sin check ownership; declinar expirada |
+| 5. Lógica de negocio | ⚠️ | Asimetría read/write en branch payments; MP invisible sin mensaje |
+| 6. Integridad de datos | ❌ | Baja no cancela invitaciones PENDING del empleado |
 | 7. POS | N/A | — |
 | 8. Multi-sucursal | N/A | — |
-| 9. UX | ⚠️ | Sin notificación de baja al empleado; sin botón de renuncia voluntaria |
+| 9. UX | ⚠️ | Dialog vacío sin error; MP invisible sin mensaje; sin notificación de baja |
 | 10. i18n | ⚠️ | Fallback `'Alguien'` hardcodeado; subjects de email en español |
-| 11. Rendimiento | ⚠️ | Query doble en remove; sin paginación en employee list |
-| 12. Lifecycle | ⚠️ | Post-baja: session no invalidada; órdenes sin flag; invitaciones huérfanas |
+| 11. Rendimiento | ⚠️ | Sin paginación en employee list |
+| 12. Lifecycle | ⚠️ | Sesión no invalidada; invitaciones huérfanas |
+| 13. MP + empleados | ⚠️ | Actions owner-only ✅; /settings/payments UX confusa |
+| 14. Branch payments + empleados | ❌ | getAllBranchPaymentMethodsAction causa borrado accidental |
 
 ---
 
@@ -348,17 +396,23 @@ Esto es aceptable para v1 pero debe documentarse como deuda.
 
 | Ítem | Prioridad | Rama sugerida | Fix sugerido |
 |------|-----------|---------------|--------------|
-| ~~`can_manage_promotions` hardcodeado a `false` en aceptación de invitación~~ | ~~ALTA~~ | ✅ fix/employee-promotions-permission — v0.77.3 | |
-| ~~`declineInvitationAction` sin `requireAuth`~~ | ~~MEDIA~~ | ✅ fix/employee-decline-auth — v0.77.4 | |
-| ~~`acceptInvitationService` sin transacción~~ | ~~MEDIA~~ | ✅ fix/employee-accept-transaction — v0.77.5 | |
-| Race condition en límite de empleados | MEDIA | fix/employee-limit-race (pendiente) | Mover el conteo dentro de la transacción de inserción o usar `SELECT ... FOR UPDATE` |
-| ~~`cancelInvitationAction` con `requireStoreAccessForAction` duplicado~~ | ~~BAJA~~ | ✅ fix/employee-minor-cleanup — v0.77.6 | |
-| ~~Query doble en `removeEmployeeAction` para obtener role~~ | ~~BAJA~~ | ✅ fix/employee-minor-cleanup — v0.77.6 | |
-| ~~`resendInvitationAction` sin check de status~~ | ~~BAJA~~ | ✅ fix/employee-minor-cleanup — v0.77.6 | |
-| Email al empleado al ser dado de baja | BAJA | feature/employee-offboarding-email (pendiente) | Agregar `StoreEmployeeRemovedEmail` similar al pattern de `StoreInvitationAcceptedEmail` |
-| Sin botón de "salir de la tienda" (renuncia voluntaria) | BAJA | feature/employee-self-removal (pendiente) | Acción `leaveStoreAction` autoservicio directo (sin autorización del owner): mismo `softDeleteStoreEmployeeData`, dialog de confirmación, email al owner notificando salida voluntaria |
-| Invitaciones PENDING no canceladas al dar de baja a su creador | BAJA | feature/employee-offboarding-cleanup (pendiente) | En `removeEmployeeService`: cancelar PENDING invitations donde `invitedByUserId = employee.userId` |
+| **getAllBranchPaymentMethodsAction owner-only → borrado accidental de métodos de pago** | 🔴 ALTA | `fix/branch-payment-methods-gate` | Cambiar gate a `requireStoreAccessForAction(..., 'can_manage_branches')` en los 3 read actions |
+| **Invitaciones PENDING no canceladas al dar de baja al manager** | 🔴 ALTA | `fix/employee-offboarding-cleanup` | En `removeEmployeeService`: `prisma.storeInvitation.updateMany({ where: { invitedByUserId, status: 'PENDING' }, data: { status: 'CANCELLED' } })` |
+| `cancelInvitationAction` sin check de ownership de la invitación | 🟡 MEDIA | `fix/employee-offboarding-cleanup` | Agregar check: si `!accessContext.isOwner && invitation.invitedByUserId !== dbUser.id`, solo permite si la invitación es de un empleado del mismo nivel o menor |
+| Sección MP invisible sin mensaje para `can_manage_store` | 🟡 MEDIA | `fix/branch-payment-methods-gate` | Pasar `isOwner` a `PaymentsMercadoPagoConnectSection` y mostrar card informativo cuando no es owner |
+| Race condition en límite de empleados | 🟡 MEDIA | `fix/employee-limit-race` | Mover conteo dentro de transacción o usar `SELECT ... FOR UPDATE` |
+| Email al empleado al ser dado de baja | 🟡 BAJA | `feature/employee-offboarding-email` | `StoreEmployeeRemovedEmail` similar a `StoreInvitationAcceptedEmail` |
+| Sin botón de renuncia voluntaria | 🟡 BAJA | `feature/employee-self-removal` | `leaveStoreAction` autoservicio con dialog de confirmación + email al owner |
+| Sin indicador "ex-empleado" en órdenes | ⚠️ BAJA | `feature/orders-employee-indicator` | Flag visual en order list cuando `createdByUserId` tiene `is_active=false` en `StoreEmployee` |
+| Sesión Supabase no invalidada al dar de baja | ⚠️ BAJA | N/A — complejidad alta | Supabase no tiene API de invalidación de sesión por user; la primera request fallará igual |
+| `'Alguien'` hardcodeado en invitation services | ⚠️ BAJA | cleanup en cualquier rama que toque emails | Reemplazar con key i18n |
+| ~~`can_manage_promotions` hardcodeado a `false` en aceptación~~ | ~~ALTA~~ | ✅ v0.77.3 | |
+| ~~`declineInvitationAction` sin `requireAuth`~~ | ~~MEDIA~~ | ✅ v0.77.4 | |
+| ~~`acceptInvitationService` sin transacción~~ | ~~MEDIA~~ | ✅ v0.77.5 | |
+| ~~`cancelInvitationAction` con doble `requireStoreAccessForAction`~~ | ~~BAJA~~ | ✅ v0.77.6 | |
+| ~~Query doble en `removeEmployeeAction` para obtener role~~ | ~~BAJA~~ | ✅ v0.77.6 | |
+| ~~`resendInvitationAction` sin check de status~~ | ~~BAJA~~ | ✅ v0.77.6 | |
 
 ---
 
-**Decisión de merge:** ✅ Fixes ALTA y MEDIA resueltos (v0.77.3–v0.77.6). Deuda restante son features no implementadas (notificación de baja, renuncia voluntaria, race condition de límite) — sin bloqueantes activos.
+**Decisión de merge:** ❌ Bloquea merge — hay 2 issues ALTA sin resolver: borrado accidental de métodos de pago (P1) e invitaciones PENDING no canceladas al dar de baja (L1). Deben resolverse antes de mergear a dev.
