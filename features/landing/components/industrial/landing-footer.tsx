@@ -38,7 +38,7 @@ export function IndustrialLandingFooter() {
   const tCommon = useTranslations('nav');
 
   return (
-    <footer className="w-full border-t border-border">
+    <footer className="w-full border-t border-border bg-card/95 backdrop-blur-sm">
       <div className="mx-auto grid w-full max-w-[1280px] gap-10 border-x border-border px-4 py-12 md:grid-cols-3 md:px-10 md:py-16 lg:px-16">
         <div className="flex flex-col gap-4">
           <Brand size="sm" />
