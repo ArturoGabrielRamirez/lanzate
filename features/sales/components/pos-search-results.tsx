@@ -69,7 +69,11 @@ export function PosSearchResults({ query, onChange, onScan, results, isPending, 
       className="w-full flex-1 min-h-0"
       contentClassName={cn('gap-3 p-3 overflow-y-auto', isCentered && 'items-center justify-center')}
     >
-      <motion.div layout transition={barTransition} className={cn('w-full', isCentered && 'max-w-md')}>
+      <motion.div
+        layout
+        transition={barTransition}
+        className={cn('sticky top-0 z-10 w-full bg-card', isCentered && 'max-w-md')}
+      >
         <PosSearchBar value={query} onChange={onChange} onScan={onScan} />
       </motion.div>
 
