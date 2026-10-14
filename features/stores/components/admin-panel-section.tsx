@@ -45,7 +45,6 @@ export function AdminPanelSection({
           title={t('newSale')}
           subtitle={t('newSaleSubtitle')}
           href="/new-sale"
-          className="col-span-2 lg:col-span-1 xl:col-span-2"
         />
         <AdminCard
           icon={Box}
@@ -96,7 +95,6 @@ export function AdminPanelSection({
             title={t('mercadopago.title')}
             subtitle={t('mercadopago.subtitle')}
             href={mpHref}
-            className="col-span-2 lg:col-span-1 xl:col-span-2"
           />
         )}
       </div>
