@@ -627,7 +627,7 @@ export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeli
                   {row.method === 'MERCADOPAGO' && storeId && (() => {
                     const mpData = posPaymentMethods?.find(m => m.method === 'MERCADOPAGO')
                     const hasMpAlias = !!(mpData?.aliasMp?.trim())
-                    if (!hasMpAlias) {
+                    if (!hasMpAlias || !mpData) {
                       return <MpDynamicQrBlock storeId={storeId} amount={parseFloat(row.amount) || 0} onClearCart={onClearCart} onQrPaid={onMpQrPaid} />
                     }
                     return (
