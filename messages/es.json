@@ -1429,6 +1429,10 @@
         "allClear": "Todo al día",
         "subtitle": "Control de vencimientos"
       },
+      "mercadopago": {
+        "title": "MercadoPago",
+        "subtitle": "Cobros y cuenta MP"
+      },
       "settings": "Configuración",
       "settingsSubtitle": "Ajustes de la tienda"
     },

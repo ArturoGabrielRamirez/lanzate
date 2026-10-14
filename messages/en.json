@@ -1425,6 +1425,10 @@
         "allClear": "All clear",
         "subtitle": "Expiry tracking"
       },
+      "mercadopago": {
+        "title": "MercadoPago",
+        "subtitle": "Payments & MP account"
+      },
       "settings": "Settings",
       "settingsSubtitle": "Store settings"
     },
