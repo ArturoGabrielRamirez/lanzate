@@ -28,6 +28,8 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/features/shadcn/components/ui/sheet'
+import { Link } from '@/i18n/navigation'
+
 
 function MpPaymentsSection({ storeId, open }: { storeId: string | null; open: boolean }) {
   const t = useTranslations('store.sales.pos.lastOrdersDrawer')
@@ -102,8 +104,11 @@ function MpPaymentsSection({ storeId, open }: { storeId: string | null; open: bo
   )
 }
 
-function DrawerBody({ storeId, open, onClose }: PosLastOrdersDrawerProps) {
+
+
+function DrawerBody({ storeId, subdomain, open, onClose }: PosLastOrdersDrawerProps) {
   const t = useTranslations('store.sales.pos.lastOrdersDrawer')
+  const tPos = useTranslations('store.sales.pos')
   const tMethod = useTranslations('orders.paymentMethod')
   const { orders, isPending, refresh } = usePosLastOrdersDrawer(storeId, open)
 
@@ -111,25 +116,33 @@ function DrawerBody({ storeId, open, onClose }: PosLastOrdersDrawerProps) {
     <>
       <div className="flex items-center justify-between px-4 py-3 border-b border-border/60">
         <span className="text-sm font-semibold">{t('title')}</span>
-        <div className="flex items-center gap-1">
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            onClick={refresh}
-            tooltip={t('refresh')}
+        <div className="flex items-center gap-3">
+          <Link
+            href={`/stores/${subdomain}/orders`}
+            className="text-xs text-primary hover:text-primary/80 transition-colors"
           >
-            <RefreshCw size={14} />
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            onClick={onClose}
-            tooltip={t('close')}
-          >
-            <X size={14} />
-          </Button>
+            {tPos('viewMore')}
+          </Link>
+          <div className="flex items-center gap-1">
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              onClick={refresh}
+              tooltip={t('refresh')}
+            >
+              <RefreshCw size={14} />
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              onClick={onClose}
+              tooltip={t('close')}
+            >
+              <X size={14} />
+            </Button>
+          </div>
         </div>
       </div>
 
@@ -200,7 +213,7 @@ function OrderRow({
   )
 }
 
-export function PosLastOrdersDrawer({ storeId, open, onClose }: PosLastOrdersDrawerProps) {
+export function PosLastOrdersDrawer({ storeId, subdomain, open, onClose }: PosLastOrdersDrawerProps) {
   const isMobile = useIsMobile()
 
   if (isMobile) {
@@ -212,7 +225,7 @@ export function PosLastOrdersDrawer({ storeId, open, onClose }: PosLastOrdersDra
               <DrawerTitle>Últimas ventas</DrawerTitle>
             </DrawerHeader>
             <div className="flex flex-col max-h-[80vh]">
-              <DrawerBody storeId={storeId} open={open} onClose={onClose} />
+              <DrawerBody storeId={storeId} subdomain={subdomain} open={open} onClose={onClose} />
             </div>
           </DrawerContent>
         </Drawer>
@@ -227,7 +240,7 @@ export function PosLastOrdersDrawer({ storeId, open, onClose }: PosLastOrdersDra
           <SheetHeader className="sr-only">
             <SheetTitle>Últimas ventas</SheetTitle>
           </SheetHeader>
-          <DrawerBody storeId={storeId} open={open} onClose={onClose} />
+          <DrawerBody storeId={storeId} subdomain={subdomain} open={open} onClose={onClose} />
         </SheetContent>
       </Sheet>
     </div>
