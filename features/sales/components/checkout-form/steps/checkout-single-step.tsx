@@ -63,7 +63,7 @@ import { cn } from '@/features/shadcn/utils/cn'
 import { getStoreBranchesAction } from '@/features/stores/actions/get-store-branches.action'
 
 
-export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeliveryError, branchPaymentMethods, checkoutSettings, onClearCart, onMpQrPaid }: CheckoutSingleStepProps) {
+export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeliveryError, branchPaymentMethods, checkoutSettings, mpFeeRate, onClearCart, onMpQrPaid }: CheckoutSingleStepProps) {
   const tPay = useTranslations('store.sales.pos')
   const tCheckout = useTranslations('store.sales.pos.checkout')
   const tMpQr = useTranslations('store.sales.pos.payment.mpQr')
@@ -645,6 +645,11 @@ export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeli
                             )}
                           >
                             {tMpQr('tabQr')}
+                            {mpFeeRate != null && mpFeeRate > 0 && (
+                              <span className="ml-1 text-[10px] font-normal opacity-70">
+                                +{Math.round(mpFeeRate * 100)}%
+                              </span>
+                            )}
                           </button>
                           <button
                             type="button"

@@ -29,6 +29,7 @@ import {
   ShoppingBag,
 } from 'lucide-react'
 
+import { MpLogo } from '@/features/marketplace/components/mp-logo'
 import { STORE_SETTINGS_SECTIONS } from '@/features/stores/constants/routes'
 import type { FixedNavLabels, NavBtn, QuickActionLabels, SubNavLabels } from '@/features/stores/types/sidebar.types'
 
@@ -109,6 +110,7 @@ export function getSubNavButtons(
   segment: string,
   subsegment: string,
   labels: SubNavLabels,
+  subsubsegment = '',
 ): NavBtn[] {
   switch (segment) {
     case 'products':
@@ -175,13 +177,14 @@ export function getSubNavButtons(
       ]
     case 'settings':
       return [
-        { icon: <SlidersHorizontal className="size-4.5" />, label: labels.general,    href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.GENERAL}`,    active: subsegment === STORE_SETTINGS_SECTIONS.GENERAL,    shortcut: ['G'] },
-        { icon: <CreditCard className="size-4.5" />,        label: labels.payments,   href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.PAYMENTS}`,   active: subsegment === STORE_SETTINGS_SECTIONS.PAYMENTS,   shortcut: ['C'] },
-        { icon: <MonitorSmartphone className="size-4.5" />, label: labels.pos,        href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.POS}`,        active: subsegment === STORE_SETTINGS_SECTIONS.POS,        shortcut: ['O'] },
-        { icon: <Bell className="size-4.5" />,              label: labels.alerts,     href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.ALERTS}`,     active: subsegment === STORE_SETTINGS_SECTIONS.ALERTS,     shortcut: ['Q'] },
-        { icon: <Palette className="size-4.5" />,           label: labels.appearance, href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.APPEARANCE}`, active: subsegment === STORE_SETTINGS_SECTIONS.APPEARANCE, shortcut: ['V'] },
-        { icon: <ScrollText className="size-4.5" />,        label: labels.legal,      href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.LEGAL}`,      active: subsegment === STORE_SETTINGS_SECTIONS.LEGAL,      shortcut: ['L'] },
-        { icon: <Trash2 className="size-4.5" />,            label: labels.danger,     href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.DANGER}`,     active: subsegment === STORE_SETTINGS_SECTIONS.DANGER,     shortcut: ['Z'] },
+        { icon: <SlidersHorizontal className="size-4.5" />, label: labels.general,    href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.GENERAL}`,    active: subsegment === STORE_SETTINGS_SECTIONS.GENERAL,                                    shortcut: ['G'] },
+        { icon: <CreditCard className="size-4.5" />,        label: labels.payments,   href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.PAYMENTS}`,   active: subsegment === STORE_SETTINGS_SECTIONS.PAYMENTS && subsubsegment === '',          shortcut: ['C'] },
+        { icon: <MpLogo size={18} />,                       label: labels.mpAccount,  href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.PAYMENTS}/mp-account`, active: subsegment === STORE_SETTINGS_SECTIONS.PAYMENTS && subsubsegment === 'mp-account', shortcut: ['M'] },
+        { icon: <MonitorSmartphone className="size-4.5" />, label: labels.pos,        href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.POS}`,        active: subsegment === STORE_SETTINGS_SECTIONS.POS,                                        shortcut: ['O'] },
+        { icon: <Bell className="size-4.5" />,              label: labels.alerts,     href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.ALERTS}`,     active: subsegment === STORE_SETTINGS_SECTIONS.ALERTS,                                     shortcut: ['Q'] },
+        { icon: <Palette className="size-4.5" />,           label: labels.appearance, href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.APPEARANCE}`, active: subsegment === STORE_SETTINGS_SECTIONS.APPEARANCE,                                 shortcut: ['V'] },
+        { icon: <ScrollText className="size-4.5" />,        label: labels.legal,      href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.LEGAL}`,      active: subsegment === STORE_SETTINGS_SECTIONS.LEGAL,                                      shortcut: ['L'] },
+        { icon: <Trash2 className="size-4.5" />,            label: labels.danger,     href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.DANGER}`,     active: subsegment === STORE_SETTINGS_SECTIONS.DANGER,                                     shortcut: ['Z'] },
       ]
     default:
       return []

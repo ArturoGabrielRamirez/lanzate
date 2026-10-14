@@ -48,6 +48,7 @@ import {
 import { cn } from "@/features/shadcn/utils/cn";
 import { ShareStoreDialog } from "@/features/stores/components/share-store-dialog";
 import { StoreNotifierButton } from "@/features/stores/components/store-notifier-button";
+import { MpLogo } from "@/features/marketplace/components/mp-logo";
 import { getStoreSettingsPath } from "@/features/stores/constants/routes";
 import type { StoreHeaderToolbarProps, StoreHeaderToolbarVariantContext } from "@/features/stores/types/components";
 import { Link, useRouter } from "@/i18n/navigation";
@@ -232,6 +233,13 @@ export function StoreHeaderToolbar({
               <Settings className="h-4 w-4" />
             </Link>
           </Button>
+          {isOwner && (
+            <Button variant="default" size="icon" aria-label={t("mercadopago")} tooltip={t("mercadopago")} asChild>
+              <Link href={getStoreSettingsPath(subdomain, "payments")}>
+                <MpLogo size={16} />
+              </Link>
+            </Button>
+          )}
         </div>
       )}
 
@@ -290,6 +298,14 @@ export function StoreHeaderToolbar({
                   {t("settings")}
                 </Link>
               </DropDrawerItem>
+              {isOwner && (
+                <DropDrawerItem asChild>
+                  <Link href={getStoreSettingsPath(subdomain, "payments")} className="flex items-center">
+                    <MpLogo size={16} className="mr-2" />
+                    {t("mercadopago")}
+                  </Link>
+                </DropDrawerItem>
+              )}
             </DropDrawerGroup>
 
             {/* Variant-level actions (variant detail page) */}

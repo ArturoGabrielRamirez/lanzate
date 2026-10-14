@@ -1,6 +1,6 @@
 'use client'
 
-import { ExternalLink, Link2, Link2Off, RefreshCw } from 'lucide-react'
+import { ExternalLink, Info, Link2, Link2Off, RefreshCw } from 'lucide-react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
@@ -17,6 +17,8 @@ import { initiateMercadoPagoConnectAction } from '@/features/marketplace/actions
 import { MARKETPLACE_COMMISSION_BY_PLAN } from '@/features/marketplace/constants/commission.constants'
 import type { MercadoPagoConnectCardProps } from '@/features/marketplace/types/components'
 import { Badge } from '@/features/shadcn/components/ui/badge'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/features/shadcn/components/ui/tooltip'
+import { MpLogo } from '@/features/marketplace/components/mp-logo'
 
 import type { MpConnectionStatus } from '@prisma/client'
 
@@ -97,15 +99,17 @@ export function MercadoPagoConnectCard({ storeId, initialStatus, accountType, su
       <BaseCardHeader
         title={t('title')}
         description={t('description')}
-        icon={
-          <span className="rounded-full p-1.5 md:p-2 block bg-primary/30">
-            <Link2 className="size-4 md:size-5 text-primary" />
-          </span>
-        }
+        icon={<MpLogo size={36} className="rounded-lg" />}
         action={
-          <Badge variant={BADGE_VARIANT_BY_STATUS[status.status]}>
-            {t(`status.${status.status}`)}
-          </Badge>
+          status.status === 'CONNECTED' ? (
+            <Badge className="bg-[#009EE3] text-white hover:bg-[#0085c3] border-transparent">
+              {t(`status.${status.status}`)}
+            </Badge>
+          ) : (
+            <Badge variant={BADGE_VARIANT_BY_STATUS[status.status]}>
+              {t(`status.${status.status}`)}
+            </Badge>
+          )
         }
       />
       <BaseCardContent className="flex flex-col gap-3">
@@ -138,7 +142,19 @@ export function MercadoPagoConnectCard({ storeId, initialStatus, accountType, su
               </div>
             )}
             <div className="flex justify-between gap-2">
-              <span className="text-muted-foreground">{t('commissionLabel')}</span>
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <span className="flex items-center gap-1 text-muted-foreground cursor-default">
+                      {t('commissionLabel')}
+                      <Info className="size-3 opacity-60" />
+                    </span>
+                  </TooltipTrigger>
+                  <TooltipContent side="top" className="max-w-60 text-center text-xs">
+                    {t('commissionTooltip')}
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
               <span className="font-medium">
                 {MARKETPLACE_COMMISSION_BY_PLAN[accountType] > 0
                   ? `${(MARKETPLACE_COMMISSION_BY_PLAN[accountType] * 100).toFixed(0)}%`

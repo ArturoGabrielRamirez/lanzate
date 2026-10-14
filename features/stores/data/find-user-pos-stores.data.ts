@@ -44,6 +44,11 @@ export async function findUserPosStoresData(userId: string) {
           customerRequirement: true,
         },
       },
+      owner: {
+        select: {
+          subscription: { select: { accountType: true } },
+        },
+      },
     },
   })
 

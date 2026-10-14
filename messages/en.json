@@ -821,12 +821,11 @@
       "batchAlreadyApproved": "This adjustment has already been approved",
       "batchBranchArchived": "Can't approve this adjustment: the batch's branch has been archived",
       "batchNotOnHold": "This batch doesn't have a pending supplier credit hold",
-      "creditedQuantityExceedsBatch": "Credited quantity can't exceed the batch quantity",
+      "creditedQuantityExceedsBatch": "The credited quantity cannot exceed the batch quantity.",
       "productHasUntrackedStock": "This product already has stock that isn't declared in any batch. Adjust that stock to zero, or declare it as a batch first, before enabling expiry tracking.",
       "createFailed": "Failed to create batch",
       "actionFailed": "Failed to perform action on batch",
-      "ownerPendingDeletion": "Batches can't be created while there's a pending account deletion — yours or the store owner's.",
-      "creditedQuantityExceedsBatch": "The credited quantity cannot exceed the batch quantity."
+      "ownerPendingDeletion": "Batches can't be created while there's a pending account deletion — yours or the store owner's."
     },
     "employees": {
       "cannotInviteSelf": "The store owner cannot accept an invitation as an employee",
@@ -1366,6 +1365,7 @@
       "createProduct": "Create product",
       "editStore": "Edit store",
       "settings": "Settings",
+      "mercadopago": "MP Payments",
       "moreOptions": "More options",
       "editProduct": "Edit product",
       "deleteProduct": "Delete product",
@@ -1638,6 +1638,7 @@
       "general": "General",
       "appearance": "Appearance",
       "payments": "Payments",
+      "mpAccount": "MP Account",
       "pos": "POS / Register",
       "alerts": "Alerts",
       "legal": "Legal",
@@ -1922,7 +1923,8 @@
           "refreshError": "We couldn't refresh the connection status. Please try again.",
           "commissionLabel": "Lanzate fee",
           "commissionNoFee": "No fee (PRO plan)",
-          "viewAccountButton": "View account"
+          "viewAccountButton": "View account",
+          "commissionTooltip": "This fee applies only to QR code payments via MercadoPago. Cash, bank transfers, and alias payments have no Lanzate commission."
         }
       },
       "pos": {

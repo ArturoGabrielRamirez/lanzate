@@ -842,12 +842,11 @@
       "batchAlreadyApproved": "Este ajuste ya fue aprobado",
       "batchBranchArchived": "No se puede aprobar este ajuste: la sucursal del lote fue archivada",
       "batchNotOnHold": "Este lote no tiene un hold de crédito a proveedor pendiente",
-      "creditedQuantityExceedsBatch": "La cantidad acreditada no puede superar la cantidad del lote",
+      "creditedQuantityExceedsBatch": "La cantidad acreditada no puede superar la cantidad del lote.",
       "productHasUntrackedStock": "Este producto ya tiene stock que no está declarado en ningún lote. Ajustá ese stock a cero, o declaralo como un lote primero, antes de activar el seguimiento de vencimiento.",
       "createFailed": "No se pudo crear el lote",
       "actionFailed": "No se pudo realizar la accion sobre el lote",
-      "ownerPendingDeletion": "No se pueden crear lotes mientras haya un borrado de cuenta pendiente — tuyo o del dueño de la tienda.",
-      "creditedQuantityExceedsBatch": "La cantidad acreditada no puede superar la cantidad del lote."
+      "ownerPendingDeletion": "No se pueden crear lotes mientras haya un borrado de cuenta pendiente — tuyo o del dueño de la tienda."
     }
   },
   "success": {
@@ -1370,6 +1369,7 @@
       "createProduct": "Crear producto",
       "editStore": "Editar tienda",
       "settings": "Configuración",
+      "mercadopago": "Pagos MP",
       "moreOptions": "Más opciones",
       "editProduct": "Editar producto",
       "deleteProduct": "Eliminar producto",
@@ -1642,6 +1642,7 @@
       "general": "General",
       "appearance": "Apariencia",
       "payments": "Pagos",
+      "mpAccount": "Cuenta MP",
       "pos": "Caja / POS",
       "alerts": "Alertas",
       "legal": "Legales",
@@ -1931,7 +1932,8 @@
           "refreshError": "No pudimos actualizar el estado de la conexión. Intentá de nuevo.",
           "commissionLabel": "Comisión Lanzate",
           "commissionNoFee": "Sin comisión (plan PRO)",
-          "viewAccountButton": "Ver cuenta"
+          "viewAccountButton": "Ver cuenta",
+          "commissionTooltip": "Esta comisión aplica solo al cobro por QR de MercadoPago. Efectivo, transferencia y alias no tienen comisión de Lanzate."
         }
       },
       "pos": {
