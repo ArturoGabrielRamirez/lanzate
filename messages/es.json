@@ -3673,6 +3673,16 @@
         "hint": "Tenés hasta 14 días hábiles para presentar evidencia (comprobante de entrega, capturas, etc.) en el portal de MercadoPago.",
         "cta": "Gestionar en MercadoPago"
       },
+      "mpRefund": {
+        "title": "Devolución del pago",
+        "description": "Reembolsar {amount} al comprador directamente desde MercadoPago.",
+        "button": "Reembolsar vía MercadoPago",
+        "processing": "Procesando reembolso...",
+        "succeeded": "Reembolso procesado",
+        "failed": "No se pudo procesar el reembolso automáticamente.",
+        "failedLink": "Hacerlo desde MercadoPago",
+        "noPermission": "No tenés permiso para procesar reembolsos."
+      },
       "addPaymentDescription": "Monto pendiente: {pending}",
       "lockedAmountHint": "Monto bloqueado — los pagos múltiples están desactivados en esta tienda.",
       "refundDescription": "Reembolsa hasta {amount} al cliente. Esto registra el reembolso en Lanzate — si el pago fue por MercadoPago, hacé la devolución real desde tu cuenta de MercadoPago (Actividad → Devolver dinero); no se ejecuta automáticamente desde acá.",
@@ -3700,7 +3710,7 @@
         "stockReturnModeLabel": "Devolución de stock",
         "restockAll": "Devolver todos los artículos al stock",
         "noRestock": "No devolver al stock",
-        "mpRefundWarning": "Esta orden fue pagada con MercadoPago. El reembolso al cliente debe realizarse manualmente desde tu cuenta de MercadoPago.",
+        "mpRefundWarning": "Esta orden fue pagada con MercadoPago. Al cancelarla, podrás reembolsar el pago directamente desde el detalle de la orden.",
         "mpRefundLink": "Ir a Actividad en MercadoPago"
       },
       "datasheet": {
