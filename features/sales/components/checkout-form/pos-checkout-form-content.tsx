@@ -120,14 +120,17 @@ export function PosCheckoutFormContent({
         setBranchPaymentMethods(methods)
 
         if (methods.length > 0) {
-          const enabledSet = new Set(methods.filter((m) => m.isEnabled).map((m) => m.method))
+          // Only override methods EXPLICITLY disabled in this branch.
+          // Methods not in the list (e.g. MERCADOPAGO managed separately) are left as-is.
+          const explicitlyDisabled = new Set(methods.filter((m) => !m.isEnabled).map((m) => m.method))
           const firstEnabled = methods.find((m) => m.isEnabled)?.method ?? 'CASH'
-          // Fix rows with disabled methods (race condition guard)
-          setValues?.({
-            payments: values.payments.map((row) =>
-              enabledSet.has(row.method) ? row : { ...row, method: firstEnabled }
-            ),
-          })
+          if (explicitlyDisabled.size > 0) {
+            setValues?.({
+              payments: values.payments.map((row) =>
+                explicitlyDisabled.has(row.method) ? { ...row, method: firstEnabled } : row
+              ),
+            })
+          }
         }
       }
     })
