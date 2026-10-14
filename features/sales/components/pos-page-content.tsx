@@ -6,11 +6,10 @@ import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useState } from 'react'
 import { toast } from 'sonner'
 
-import { BaseSurface } from '@/features/global/components/base-surface/base-surface'
 import { Button } from '@/features/global/components/button/button'
 import { Container } from '@/features/global/components/container'
 import { ConfirmDialog } from '@/features/global/components/dialog/confirm-dialog'
-import { Title } from '@/features/global/components/typography/title/title'
+import { IndustrialCard } from '@/features/global/components/industrial-card'
 import { useKeyboardShortcuts } from '@/features/global/hooks/use-keyboard-shortcuts'
 import { BlueprintFrame } from '@/features/landing/components/industrial/blueprint-frame'
 import { getVariantsStockAction } from '@/features/sales/actions/get-variants-stock.action'
@@ -27,7 +26,6 @@ import { PosLastOrders } from '@/features/sales/components/pos-last-orders'
 import { PosLastOrdersDrawer } from '@/features/sales/components/pos-last-orders-drawer'
 import { PosSaleNumber } from '@/features/sales/components/pos-sale-number'
 import { PosScanFab } from '@/features/sales/components/pos-scan-fab'
-import { PosSearchBar } from '@/features/sales/components/pos-search-bar'
 import { PosSearchResults } from '@/features/sales/components/pos-search-results'
 import { PosStoreSelector } from '@/features/sales/components/pos-store-selector'
 import { PosTopProducts } from '@/features/sales/components/pos-top-products'
@@ -344,88 +342,100 @@ function PosPageContentBody() {
           onOpenLastOrders={() => setLastOrdersOpen(true)}
         />
       )}
-      <PosSearchBar value={query} onChange={setQuery} onScan={() => setScanOpen(true)} />
-          <div className="grid grid-cols-1 gap-4 flex-1 min-h-0 lg:grid-cols-[minmax(0,1fr)_420px]">
-            <div className="hidden lg:flex flex-col gap-4 min-h-0">
-              <div className="flex-1 min-h-0 overflow-y-auto">
-                <PosSearchResults
-                  query={query}
-                  results={variantResults}
-                  isPending={isPending}
-                  onAddToCart={handleAddToCart}
-                  onClearSearch={() => setQuery('')}
-                  selectedIndex={selectedSearchIndex}
-                  onSelectIndex={setSelectedSearchIndex}
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-4 shrink-0">
-                <PosTopProducts storeId={storeId ?? ''} subdomain={subdomain} onProductClick={setQuery} />
-                <PosLastOrders storeId={storeId ?? ''} subdomain={subdomain} />
-              </div>
-            </div>
-
-            <div className="relative flex flex-col gap-4 min-h-0 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-8rem)]">
-              {query.length > 0 && (
-                <div className="absolute inset-0 z-10 overflow-y-auto rounded-md bg-background/85 backdrop-blur-md lg:hidden">
-                  <PosSearchResults
-                    query={query}
-                    results={variantResults}
-                    isPending={isPending}
-                    onAddToCart={handleAddToCart}
-                    onClearSearch={() => setQuery('')}
-                    selectedIndex={selectedSearchIndex}
-                    onSelectIndex={setSelectedSearchIndex}
-                  />
-                </div>
-              )}
-              <div className="flex-1 min-h-0 flex">
-                <BaseSurface className="flex-1 overflow-y-auto min-h-0 flex flex-col gap-2" rounded="md" grainy>
-                  <div className="flex items-center gap-2">
-                    <ShoppingCart className='text-muted-foreground' />
-                    <Title size='xs' className='text-muted-foreground'>{t('currentOrderTitle')}</Title>
-                    {nextSaleNumber != null && (
-                      <span className="font-mono text-xs text-muted-foreground">
-                        #{String(nextSaleNumber).padStart(4, '0')}
-                      </span>
-                    )}
-                    {isScanning && <Loader2 className="ml-auto h-4 w-4 animate-spin text-muted-foreground" />}
-                  </div>
-                  <div className='grow'>
-                    {cartItems.length === 0 ? (
-                      <PosEmptyState />
-                    ) : (
-                      <PosCartItems
-                        cartItems={cartItems}
-                        selectedIndex={selectedCartItemIndex}
-                        onSelectIndex={setSelectedCartItemIndex}
-                        onIncrease={handleIncrease}
-                        onDecrease={handleDecrease}
-                        onRemove={handleRemove}
-                        showProductCost={selectedStore?.showProductCost}
-                      />
-                    )}
-                  </div>
-                  <PosScanFab onScan={handleScan} open={scanOpen} onOpenChange={setScanOpen} />
-                  <PosCheckoutFooter
-                    cartItems={cartItems}
-                    taxRate={taxRate}
-                    fulfillmentType={effectiveFulfillmentType}
-                    shippingCost={calculateShippingCost(
-                      cartItems.reduce((s, i) => s + i.price * i.quantity, 0),
-                      effectiveFulfillmentType,
-                      checkoutSettings?.shippingFlatRate,
-                      checkoutSettings?.shippingFreeAbove,
-                    )}
-                    shippingFlatRate={checkoutSettings?.shippingFlatRate ?? null}
-                    minimumOrderAmount={checkoutSettings?.minimumOrderAmount ?? null}
-                    onFulfillmentToggle={() => setFulfillmentType((p) => p === 'PICKUP' ? 'DELIVERY' : 'PICKUP')}
-                    onCheckout={handleCheckout}
-                    onToolbarAction={handleToolbarAction}
-                  />
-                </BaseSurface>
-              </div>
-            </div>
+      <div className="grid grid-cols-1 flex-1 min-h-0 lg:grid-cols-[minmax(0,1fr)_420px]">
+        <div className="hidden lg:flex flex-col gap-4 min-h-0">
+          <div className="flex-1 min-h-0 overflow-y-auto">
+            <PosSearchResults
+              query={query}
+              onChange={setQuery}
+              onScan={() => setScanOpen(true)}
+              results={variantResults}
+              isPending={isPending}
+              onAddToCart={handleAddToCart}
+              onClearSearch={() => setQuery('')}
+              selectedIndex={selectedSearchIndex}
+              onSelectIndex={setSelectedSearchIndex}
+            />
           </div>
+          <div className="grid grid-cols-2 shrink-0 border-t border-border">
+            <PosTopProducts storeId={storeId ?? ''} subdomain={subdomain} onProductClick={setQuery} />
+            <PosLastOrders storeId={storeId ?? ''} subdomain={subdomain} />
+          </div>
+        </div>
+
+        <div className="relative flex flex-col gap-4 min-h-0 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-8rem)]">
+          {query.length > 0 && (
+            <div className="absolute inset-0 z-10 overflow-y-auto rounded-md bg-background/85 backdrop-blur-md lg:hidden">
+              <PosSearchResults
+                query={query}
+                onChange={setQuery}
+                onScan={() => setScanOpen(true)}
+                results={variantResults}
+                isPending={isPending}
+                onAddToCart={handleAddToCart}
+                onClearSearch={() => setQuery('')}
+                selectedIndex={selectedSearchIndex}
+                onSelectIndex={setSelectedSearchIndex}
+              />
+            </div>
+          )}
+          <div className="flex-1 min-h-0 flex">
+            <IndustrialCard
+              tag={
+                <span className="inline-flex items-center gap-1.5">
+                  <ShoppingCart size={14} />
+                  {t('currentOrderTitle')}
+                </span>
+              }
+              rev={
+                <span className="inline-flex items-center gap-2">
+                  {nextSaleNumber != null && (
+                    <span className="tabular-nums">
+                      #{String(nextSaleNumber).padStart(4, '0')}
+                    </span>
+                  )}
+                  {isScanning && <Loader2 className="h-3 w-3 animate-spin" />}
+                </span>
+              }
+              className="flex-1 min-h-0"
+              contentClassName="gap-2 p-3 overflow-y-auto"
+            >
+              <div className='grow'>
+                {cartItems.length === 0 ? (
+                  <PosEmptyState />
+                ) : (
+                  <PosCartItems
+                    cartItems={cartItems}
+                    selectedIndex={selectedCartItemIndex}
+                    onSelectIndex={setSelectedCartItemIndex}
+                    onIncrease={handleIncrease}
+                    onDecrease={handleDecrease}
+                    onRemove={handleRemove}
+                    showProductCost={selectedStore?.showProductCost}
+                  />
+                )}
+              </div>
+              <PosScanFab onScan={handleScan} open={scanOpen} onOpenChange={setScanOpen} />
+              <PosCheckoutFooter
+                cartItems={cartItems}
+                taxRate={taxRate}
+                fulfillmentType={effectiveFulfillmentType}
+                shippingCost={calculateShippingCost(
+                  cartItems.reduce((s, i) => s + i.price * i.quantity, 0),
+                  effectiveFulfillmentType,
+                  checkoutSettings?.shippingFlatRate,
+                  checkoutSettings?.shippingFreeAbove,
+                )}
+                shippingFlatRate={checkoutSettings?.shippingFlatRate ?? null}
+                minimumOrderAmount={checkoutSettings?.minimumOrderAmount ?? null}
+                onFulfillmentToggle={() => setFulfillmentType((p) => p === 'PICKUP' ? 'DELIVERY' : 'PICKUP')}
+                onCheckout={handleCheckout}
+                onToolbarAction={handleToolbarAction}
+              />
+            </IndustrialCard>
+          </div>
+        </div>
+      </div>
     </div>
   )
 
@@ -438,7 +448,7 @@ function PosPageContentBody() {
       <PosHideBottomNav />
       {showBlueprintBar ? (
         <BlueprintFrame tag={blueprintTag} rev={blueprintRev} wide fixedPadding fillHeight>
-          <Container className='grow flex pb-4 pt-4' innerClassName='grow flex flex-col'>
+          <Container className='grow flex p-0' innerClassName='grow flex flex-col'>
             {mainContent}
           </Container>
         </BlueprintFrame>

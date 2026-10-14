@@ -4,9 +4,8 @@ import { ReceiptText, RefreshCw } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 
 import { Badge } from '@/features/global/components/badge/badge'
-import { BaseSurface } from '@/features/global/components/base-surface/base-surface'
 import { Button } from '@/features/global/components/button/button'
-import { Title } from '@/features/global/components/typography/title/title'
+import { IndustrialCard } from '@/features/global/components/industrial-card'
 import { POS_LAST_ORDERS_COUNT } from '@/features/sales/constants/pos'
 import { usePosLastOrders } from '@/features/sales/hooks/use-pos-last-orders'
 import type { PosLastOrder, PosLastOrdersProps } from '@/features/sales/types/pos.types'
@@ -131,34 +130,36 @@ function PosLastOrders({ storeId, subdomain }: PosLastOrdersProps) {
   const { lastOrders, isPending, refresh } = usePosLastOrders(storeId || null)
 
   return (
-    <BaseSurface padding="md" rounded="lg" className="flex flex-col gap-3 w-full" grainy>
-      <div className="flex items-center justify-between gap-2">
+    <IndustrialCard
+      tag={
+        <span className="inline-flex items-center gap-1.5">
+          <ReceiptText size={14} />
+          {t('lastOrdersPlaceholderTitle')}
+        </span>
+      }
+      rev={
         <div className="flex items-center gap-2">
-          <ReceiptText size={16} className="text-muted-foreground shrink-0" />
-          <Title size="xs" className="text-muted-foreground">
-            {t('lastOrdersPlaceholderTitle')}
-          </Title>
-        </div>
-        <div className="flex items-center gap-2 shrink-0">
           <Button
             type="button"
             variant="ghost"
             size="icon-sm"
             onClick={refresh}
             tooltip={t('lastOrdersDrawer.refresh')}
-            className="text-muted-foreground hover:text-foreground"
+            className="h-4 w-4 p-0 text-muted-foreground hover:text-foreground"
           >
             <RefreshCw size={12} className={isPending ? 'animate-spin' : ''} />
           </Button>
           <Link
             href={`/stores/${subdomain}/orders`}
-            className="text-xs text-primary hover:text-primary/80 transition-colors"
+            className="text-primary hover:text-primary/80 transition-colors"
           >
             {t('viewMore')}
           </Link>
         </div>
-      </div>
-
+      }
+      className="w-full"
+      contentClassName="p-3"
+    >
       {isPending ? (
         <div className="flex flex-col">
           {Array(POS_LAST_ORDERS_COUNT).fill(null).map((_, i) => (
@@ -178,7 +179,7 @@ function PosLastOrders({ storeId, subdomain }: PosLastOrdersProps) {
           ))}
         </div>
       )}
-    </BaseSurface>
+    </IndustrialCard>
   )
 }
 
