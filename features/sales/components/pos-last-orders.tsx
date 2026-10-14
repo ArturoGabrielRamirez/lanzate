@@ -125,7 +125,7 @@ function PosLastOrderRow({ order, subdomain }: { order: PosLastOrder; subdomain:
   )
 }
 
-function PosLastOrders({ storeId, subdomain }: PosLastOrdersProps) {
+function PosLastOrders({ storeId, subdomain, onViewMore }: PosLastOrdersProps) {
   const t = useTranslations('store.sales.pos')
   const { lastOrders, isPending, refresh } = usePosLastOrders(storeId || null)
 
@@ -149,12 +149,13 @@ function PosLastOrders({ storeId, subdomain }: PosLastOrdersProps) {
           >
             <RefreshCw size={12} className={isPending ? 'animate-spin' : ''} />
           </Button>
-          <Link
-            href={`/stores/${subdomain}/orders`}
+          <button
+            type="button"
+            onClick={onViewMore}
             className="text-primary hover:text-primary/80 transition-colors"
           >
             {t('viewMore')}
-          </Link>
+          </button>
         </div>
       }
       className="w-full"

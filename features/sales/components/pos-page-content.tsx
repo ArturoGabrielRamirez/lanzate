@@ -1,6 +1,6 @@
 'use client'
 
-import { ClipboardList, Loader2, Maximize2, ShoppingCart } from 'lucide-react'
+import { Loader2, Maximize2, ShoppingCart } from 'lucide-react'
 import { nanoid } from 'nanoid'
 import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useState } from 'react'
@@ -312,16 +312,6 @@ function PosPageContentBody() {
       <Button
         variant="ghost"
         size="icon-sm"
-        onClick={() => setLastOrdersOpen(true)}
-        tooltip={t('lastOrdersDrawer.openButton')}
-        className="text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800"
-        shortcutKey="L"
-      >
-        <ClipboardList className="w-4 h-4" />
-      </Button>
-      <Button
-        variant="ghost"
-        size="icon-sm"
         onClick={toggleFullscreen}
         tooltip={t('enterFullscreen')}
         className="text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800"
@@ -338,7 +328,7 @@ function PosPageContentBody() {
         <PosHeader
           isFullscreen={isFullscreen}
           onToggleFullscreen={toggleFullscreen}
-          onOpenLastOrders={() => setLastOrdersOpen(true)}
+          onOpenLastOrders={isMobile ? () => setLastOrdersOpen(true) : undefined}
         />
       )}
       <div className="grid grid-cols-1 flex-1 min-h-0 lg:grid-cols-[minmax(0,1fr)_420px]">
@@ -358,7 +348,7 @@ function PosPageContentBody() {
           </div>
           <div className="grid grid-cols-2 shrink-0 border-t border-border">
             <PosTopProducts storeId={storeId ?? ''} subdomain={subdomain} onProductClick={setQuery} />
-            <PosLastOrders storeId={storeId ?? ''} subdomain={subdomain} />
+            <PosLastOrders storeId={storeId ?? ''} subdomain={subdomain} onViewMore={() => setLastOrdersOpen(true)} />
           </div>
         </div>
 
@@ -483,6 +473,7 @@ function PosPageContentBody() {
 
       <PosLastOrdersDrawer
         storeId={storeId ?? null}
+        subdomain={subdomain}
         open={lastOrdersOpen}
         onClose={() => setLastOrdersOpen(false)}
       />

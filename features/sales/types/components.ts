@@ -82,6 +82,7 @@ export interface PosHeaderProps {
 
 export interface PosLastOrdersDrawerProps {
   storeId: string | null
+  subdomain: string
   open: boolean
   onClose: () => void
 }

@@ -10,6 +10,7 @@ export function PosEmptyState() {
 
   return (
     <Item
+      rounded={"sm"}
       variant={"muted"}
       layout={"vertical"}
       icon={<ShoppingCart />}

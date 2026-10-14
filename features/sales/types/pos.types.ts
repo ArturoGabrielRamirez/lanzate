@@ -123,6 +123,7 @@ export interface PosLastOrder {
 export interface PosLastOrdersProps {
   storeId: string
   subdomain: string
+  onViewMore: () => void
 }
 
 export type ConnectionStatus = 'connected' | 'warning' | 'disconnected'
