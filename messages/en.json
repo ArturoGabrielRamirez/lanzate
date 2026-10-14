@@ -4917,6 +4917,35 @@
         }
       }
     },
+    "logos": {
+      "label": "Built with",
+      "items": {
+        "mercadopago": {
+          "alt": "Mercado Pago",
+          "usage": "Payments and checkout."
+        },
+        "supabase": {
+          "alt": "Supabase",
+          "usage": "Database and file storage."
+        },
+        "resend": {
+          "alt": "Resend",
+          "usage": "Transactional email delivery."
+        },
+        "google": {
+          "alt": "Google",
+          "usage": "Sign in with Google."
+        },
+        "facebook": {
+          "alt": "Facebook",
+          "usage": "Sign in with Facebook."
+        },
+        "gemini": {
+          "alt": "Gemini",
+          "usage": "The AI behind Navi, your assistant."
+        }
+      }
+    },
     "tagline": {
       "eyebrow": "05 / Statement",
       "line1": "Every sale, every product, every restock.",
