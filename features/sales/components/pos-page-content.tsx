@@ -43,6 +43,7 @@ import type { PosCheckoutFormState } from '@/features/sales/types/checkout-form.
 import { calculateShippingCost } from '@/features/sales/utils/calculate-shipping-cost'
 import { resolveBranchFulfillmentOptions } from '@/features/sales/utils/resolve-branch-fulfillment-options'
 import { useIsMobile } from '@/features/shadcn/hooks/use-mobile'
+import { cn } from '@/features/shadcn/utils/cn'
 import { getStoreCheckoutSettingsAction } from '@/features/stores/actions/get-store-checkout-settings.action'
 import type { CheckoutSettingsRow } from '@/features/stores/types/checkout-settings.types'
 import { useRouter } from '@/i18n/navigation'
@@ -341,7 +342,7 @@ function PosPageContentBody() {
         />
       )}
       <div className="grid grid-cols-1 flex-1 min-h-0 lg:grid-cols-[minmax(0,1fr)_420px]">
-        <div className="hidden lg:flex flex-col gap-4 min-h-0">
+        <div className="hidden lg:flex flex-col gap-4 min-h-0 lg:max-h-[calc(100dvh-8rem)]">
           <div className="flex-1 min-h-0 flex flex-col">
             <PosSearchResults
               query={query}
@@ -362,21 +363,32 @@ function PosPageContentBody() {
         </div>
 
         <div className="relative flex flex-col gap-4 min-h-0 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-8rem)]">
-          {query.length > 0 && (
-            <div className="absolute inset-0 z-10 flex flex-col rounded-md bg-background/85 backdrop-blur-md lg:hidden">
-              <PosSearchResults
-                query={query}
-                onChange={setQuery}
-                onScan={() => setScanOpen(true)}
-                results={variantResults}
-                isPending={isPending}
-                onAddToCart={handleAddToCart}
-                onClearSearch={() => setQuery('')}
-                selectedIndex={selectedSearchIndex}
-                onSelectIndex={setSelectedSearchIndex}
-              />
-            </div>
-          )}
+          {/*
+            Mobile only (lg:hidden — the lg+ left column covers search there).
+            Idle/empty: a normal in-flow panel capped to 40dvh, stacked above
+            the cart, so the search bar is always reachable. Once there's an
+            active query, it switches to a focused overlay on top of the cart.
+          */}
+          <div
+            className={cn(
+              'flex flex-col lg:hidden',
+              query.length > 0
+                ? 'absolute inset-0 z-10 rounded-md bg-background/85 backdrop-blur-md'
+                : 'shrink-0 max-h-[40dvh]',
+            )}
+          >
+            <PosSearchResults
+              query={query}
+              onChange={setQuery}
+              onScan={() => setScanOpen(true)}
+              results={variantResults}
+              isPending={isPending}
+              onAddToCart={handleAddToCart}
+              onClearSearch={() => setQuery('')}
+              selectedIndex={selectedSearchIndex}
+              onSelectIndex={setSelectedSearchIndex}
+            />
+          </div>
           <div className="flex-1 min-h-0 flex">
             <IndustrialCard
               tag={
