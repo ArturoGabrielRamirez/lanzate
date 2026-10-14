@@ -68,6 +68,7 @@ export function PosCheckoutFormContent({
   const [showConfirm, setShowConfirm] = useState(false)
   const isMpQrPaid = usePosUiStore((s) => s.isMpQrPaid)
   const setIsMpQrPaid = usePosUiStore((s) => s.setIsMpQrPaid)
+  const mpPaymentMode = usePosUiStore((s) => s.mpPaymentMode)
 
   // Reset QR paid flag when no MERCADOPAGO row is present (method switched away or row removed)
   useEffect(() => {
@@ -199,7 +200,7 @@ export function PosCheckoutFormContent({
     && !belowMinimum
     && (!isNotesRequired || isNotesFilled)
     && (!isCustomerRequired || hasCustomerData)
-    && (!hasMercadoPago || isMpQrPaid)
+    && (!hasMercadoPago || isMpQrPaid || mpPaymentMode === 'transfer')
 
   const handleComplete = useCallback(async () => {
     if (!isDeliveryValid) {
@@ -427,7 +428,7 @@ export function PosCheckoutFormContent({
                 startIcon={<CheckCircle2 />}
                 className="justify-between"
               >
-                {hasMercadoPago && !isMpQrPaid
+                {hasMercadoPago && !isMpQrPaid && mpPaymentMode !== 'transfer'
                   ? t('store.sales.pos.checkout.waitingMpQr')
                   : t('store.sales.pos.checkout.confirm')}
                 <InlineShortcut keys={['↵']} />

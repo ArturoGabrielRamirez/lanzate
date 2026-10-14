@@ -2423,7 +2423,13 @@
             "paid": "¡Pago recibido!",
             "paidAmount": "¡Pago recibido! {amount}",
             "expired": "El QR expiró — generá uno nuevo",
-            "clearCart": "Limpiar carrito"
+            "clearCart": "Limpiar carrito",
+            "tabQr": "QR Dinámico",
+            "tabAlias": "Alias / Transferencia",
+            "aliasLabel": "Alias de MercadoPago",
+            "paymentLinkLabel": "Link de pago",
+            "commissionNote": "+2% comisión Lanzate",
+            "noCommissionNote": "Sin comisión de Lanzate"
           }
         },
         "noAddress": "Sin dirección",
@@ -3684,7 +3690,9 @@
         "reasonLabel": "Motivo (opcional)",
         "stockReturnModeLabel": "Devolución de stock",
         "restockAll": "Devolver todos los artículos al stock",
-        "noRestock": "No devolver al stock"
+        "noRestock": "No devolver al stock",
+        "mpRefundWarning": "Esta orden fue pagada con MercadoPago. El reembolso al cliente debe realizarse manualmente desde tu cuenta de MercadoPago.",
+        "mpRefundLink": "Ir a Actividad en MercadoPago"
       },
       "datasheet": {
         "title": "Datasheet",

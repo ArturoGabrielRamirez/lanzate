@@ -86,6 +86,7 @@ export interface OrderDetailActionsCardProps {
   refundableAmount: number;
   currency: string;
   canProcessRefunds: boolean;
+  hasMercadoPagoPayment?: boolean;
 }
 
 export interface OrderDetailActionsFetcherProps {
@@ -219,6 +220,7 @@ export interface CancelOrderDialogProps {
   orderId: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  hasMercadoPagoPayment?: boolean;
 }
 
 export interface FulfillmentActionButtonsProps {

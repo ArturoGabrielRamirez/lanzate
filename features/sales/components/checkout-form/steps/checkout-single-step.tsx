@@ -21,6 +21,7 @@ import { InlineShortcut, ShortcutHint, WithShortcut } from '@/features/global/co
 import { Typography } from '@/features/global/components/typography/typography/typography'
 import { formatCurrency } from '@/features/global/utils/format-currency'
 import { MpDynamicQrBlock } from '@/features/marketplace/components/mp-dynamic-qr-block'
+import { usePosUiStore } from '@/features/sales/stores/pos-ui-store'
 import { BalanceBar } from '@/features/sales/components/checkout-form/balance-bar'
 import { AddressItem } from '@/features/sales/components/checkout-form/item-suffixes/address-item'
 import { BranchItem } from '@/features/sales/components/checkout-form/item-suffixes/branch-item'
@@ -65,7 +66,10 @@ import { getStoreBranchesAction } from '@/features/stores/actions/get-store-bran
 export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeliveryError, branchPaymentMethods, checkoutSettings, onClearCart, onMpQrPaid }: CheckoutSingleStepProps) {
   const tPay = useTranslations('store.sales.pos')
   const tCheckout = useTranslations('store.sales.pos.checkout')
+  const tMpQr = useTranslations('store.sales.pos.payment.mpQr')
   const { values, setValues } = usePosCheckoutContext()
+  const mpPaymentMode = usePosUiStore((s) => s.mpPaymentMode)
+  const setMpPaymentMode = usePosUiStore((s) => s.setMpPaymentMode)
   const [branches, setBranches] = useState<PosBranch[]>([])
   const [, startBranchTransition] = useTransition()
 
@@ -412,6 +416,8 @@ export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeli
             if (method !== 'TRANSFER' && method !== 'MERCADOPAGO') return null
             const data = posPaymentMethods?.find(m => m.method === method)
             if (!data) return null
+            // For MERCADOPAGO: hide the inline info row when alias is set — it shows in the tab below
+            if (method === 'MERCADOPAGO' && data.aliasMp?.trim()) return null
             const primaryLabel = method === 'TRANSFER' ? data.alias : data.aliasMp
             const primaryValue = primaryLabel
             const hasDetails = method === 'TRANSFER'
@@ -618,9 +624,67 @@ export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeli
                       </Button>
                     )}
                   </div>
-                  {row.method === 'MERCADOPAGO' && storeId && (
-                    <MpDynamicQrBlock storeId={storeId} amount={parseFloat(row.amount) || 0} onClearCart={onClearCart} onQrPaid={onMpQrPaid} />
-                  )}
+                  {row.method === 'MERCADOPAGO' && storeId && (() => {
+                    const mpData = posPaymentMethods?.find(m => m.method === 'MERCADOPAGO')
+                    const hasMpAlias = !!(mpData?.aliasMp?.trim())
+                    if (!hasMpAlias) {
+                      return <MpDynamicQrBlock storeId={storeId} amount={parseFloat(row.amount) || 0} onClearCart={onClearCart} onQrPaid={onMpQrPaid} />
+                    }
+                    return (
+                      <div className="flex flex-col gap-2">
+                        {/* Tab switcher */}
+                        <div className="flex rounded-lg bg-muted p-0.5 text-xs">
+                          <button
+                            type="button"
+                            onClick={() => setMpPaymentMode('qr')}
+                            className={cn(
+                              'flex-1 rounded-md py-1.5 px-2 font-medium transition-colors',
+                              mpPaymentMode === 'qr'
+                                ? 'bg-background text-foreground shadow-sm'
+                                : 'text-muted-foreground hover:text-foreground'
+                            )}
+                          >
+                            {tMpQr('tabQr')}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setMpPaymentMode('transfer')}
+                            className={cn(
+                              'flex-1 rounded-md py-1.5 px-2 font-medium transition-colors',
+                              mpPaymentMode === 'transfer'
+                                ? 'bg-background text-foreground shadow-sm'
+                                : 'text-muted-foreground hover:text-foreground'
+                            )}
+                          >
+                            {tMpQr('tabAlias')}
+                          </button>
+                        </div>
+                        {/* Tab content */}
+                        {mpPaymentMode === 'qr' ? (
+                          <MpDynamicQrBlock storeId={storeId} amount={parseFloat(row.amount) || 0} onClearCart={onClearCart} onQrPaid={onMpQrPaid} />
+                        ) : (
+                          <div className="flex flex-col gap-2 rounded-xl border border-border/60 bg-background p-3">
+                            <p className="text-xs text-muted-foreground">{tMpQr('aliasLabel')}</p>
+                            <div className="flex items-center gap-1.5">
+                              <span className="font-mono text-sm">{mpData.aliasMp}</span>
+                              <CopyButton value={mpData.aliasMp!} size="sm" />
+                            </div>
+                            {mpData.paymentLink && (
+                              <a
+                                href={mpData.paymentLink}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-xs text-primary underline underline-offset-2"
+                              >
+                                {tMpQr('paymentLinkLabel')}
+                              </a>
+                            )}
+                            <p className="text-xs text-muted-foreground">{tMpQr('noCommissionNote')}</p>
+                          </div>
+                        )}
+                      </div>
+                    )
+                  })()}
                   </Fragment>
                   )
                 })}
