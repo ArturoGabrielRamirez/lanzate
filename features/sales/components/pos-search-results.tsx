@@ -59,7 +59,7 @@ export function PosSearchResults({ query, onChange, onScan, results, isPending, 
           <span className="inline-flex items-center gap-2">
             <span>{t('searchResultsCount', { count: results.length })}</span>
             <ShortcutHint keys={['↑', '↓', '←', '→']} label="Navegar" variant="outline" size="sm" />
-            <Button variant="link" size="sm" onClick={onClearSearch} className="h-auto p-0">
+            <Button variant="link" size="sm" onClick={onClearSearch} className="h-auto p-0 text-[10px] leading-none">
               {t('clearSearch')}
               <InlineShortcut keys={['Esc']} />
             </Button>
