@@ -25,6 +25,7 @@ interface HeroMockupProps {
     domain: string;
     ai: string;
     whatsapp: string;
+    mercadopago: string;
   };
 }
 
@@ -163,6 +164,13 @@ export function HeroMockup({ title, tags }: HeroMockupProps) {
         parallaxX={shiftX}
         parallaxY={shiftY}
         factor={1.4}
+      />
+      <AnnotationTag
+        className="-left-4 bottom-2 md:-left-20"
+        label={tags.mercadopago}
+        parallaxX={shiftX}
+        parallaxY={shiftY}
+        factor={1.1}
       />
     </motion.div>
   );

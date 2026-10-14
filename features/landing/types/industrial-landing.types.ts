@@ -28,9 +28,9 @@ export interface IndustrialLandingContent {
     ctaPrimary: string;
     ctaSecondary: string;
     readout: {
+      freeLabel: string;
       modulesLabel: string;
-      syncLabel: string;
-      responseLabel: string;
+      setupLabel: string;
     };
     mockup: {
       title: string;
@@ -41,6 +41,7 @@ export interface IndustrialLandingContent {
         domain: string;
         ai: string;
         whatsapp: string;
+        mercadopago: string;
       };
     };
   };
