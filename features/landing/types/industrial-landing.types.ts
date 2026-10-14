@@ -1,5 +1,5 @@
 export interface IndustrialFeatureItem {
-  id: 'barcode' | 'allinone' | 'domain' | 'speed';
+  id: 'mercadopago' | 'barcode' | 'allinone' | 'domain' | 'speed';
   title: string;
   description: string;
 }
@@ -77,6 +77,7 @@ export interface IndustrialLandingContent {
     subtitle: string;
     items: IndustrialFeatureItem[];
     rows: {
+      mercadopago: { caption: string; readout: string };
       barcode: { caption: string; readout: string };
       allinone: { caption: string; mobile: string; tablet: string; desktop: string };
       domain: { caption: string; preview: string };

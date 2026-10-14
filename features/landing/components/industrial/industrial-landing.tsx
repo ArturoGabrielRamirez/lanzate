@@ -7,6 +7,7 @@ async function IndustrialLanding({ locale }: { locale: string }) {
   const t = await getTranslations({ locale });
 
   const items: IndustrialFeatureItem[] = [
+    { id: 'mercadopago', title: t('sections.features.items.mercadopago.title'), description: t('sections.features.items.mercadopago.description') },
     { id: 'barcode', title: t('sections.features.items.barcode.title'), description: t('sections.features.items.barcode.description') },
     { id: 'allinone', title: t('sections.features.items.allinone.title'), description: t('sections.features.items.allinone.description') },
     { id: 'domain', title: t('sections.features.items.domain.title'), description: t('sections.features.items.domain.description') },
@@ -101,6 +102,10 @@ async function IndustrialLanding({ locale }: { locale: string }) {
       subtitle: t('landingV2.benefits.subtitle'),
       items,
       rows: {
+        mercadopago: {
+          caption: t('landingV2.benefits.rows.mercadopago.caption'),
+          readout: t('landingV2.benefits.rows.mercadopago.readout'),
+        },
         barcode: {
           caption: t('landingV2.benefits.rows.barcode.caption'),
           readout: t('landingV2.benefits.rows.barcode.readout'),
