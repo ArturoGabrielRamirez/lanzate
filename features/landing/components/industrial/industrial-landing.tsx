@@ -67,18 +67,20 @@ async function IndustrialLanding({ locale }: { locale: string }) {
       navi: {
         label: t('landingV2.intelligence.navi.label'),
         description: t('landingV2.intelligence.navi.description'),
-        demo: {
-          user: t('landingV2.intelligence.navi.demo.user'),
-          reply: t('landingV2.intelligence.navi.demo.reply'),
-        },
+        demos: [
+          { user: t('landingV2.intelligence.navi.demos.demo1.user'), reply: t('landingV2.intelligence.navi.demos.demo1.reply') },
+          { user: t('landingV2.intelligence.navi.demos.demo2.user'), reply: t('landingV2.intelligence.navi.demos.demo2.reply') },
+          { user: t('landingV2.intelligence.navi.demos.demo3.user'), reply: t('landingV2.intelligence.navi.demos.demo3.reply') },
+        ],
       },
       whatsapp: {
         label: t('landingV2.intelligence.whatsapp.label'),
         description: t('landingV2.intelligence.whatsapp.description'),
-        demo: {
-          user: t('landingV2.intelligence.whatsapp.demo.user'),
-          reply: t('landingV2.intelligence.whatsapp.demo.reply'),
-        },
+        demos: [
+          { user: t('landingV2.intelligence.whatsapp.demos.demo1.user'), reply: t('landingV2.intelligence.whatsapp.demos.demo1.reply') },
+          { user: t('landingV2.intelligence.whatsapp.demos.demo2.user'), reply: t('landingV2.intelligence.whatsapp.demos.demo2.reply') },
+          { user: t('landingV2.intelligence.whatsapp.demos.demo3.user'), reply: t('landingV2.intelligence.whatsapp.demos.demo3.reply') },
+        ],
       },
     },
     system: {

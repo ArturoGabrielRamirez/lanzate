@@ -4934,17 +4934,37 @@
       "navi": {
         "label": "Navi — el asistente de tu panel",
         "description": "Preguntale por tus ventas, cargá productos describiéndolos y recibí alertas de stock bajo, todo en lenguaje natural.",
-        "demo": {
-          "user": "¿Cuánto vendí esta semana?",
-          "reply": "$284.300 en 37 pedidos, un 12% más que la semana pasada."
+        "demos": {
+          "demo1": {
+            "user": "¿Cuánto vendí esta semana?",
+            "reply": "$284.300 en 37 pedidos, un 12% más que la semana pasada."
+          },
+          "demo2": {
+            "user": "¿Qué producto se agotó?",
+            "reply": "Zapatillas urbanas talle 42 — quedan 0 unidades en el local centro."
+          },
+          "demo3": {
+            "user": "Cargá 20 gorras negras a $8500",
+            "reply": "Listo, agregué 20 unidades de \"Gorra negra\" a $8.500 cada una."
+          }
         }
       },
       "whatsapp": {
         "label": "Navi en WhatsApp — para tus clientes",
         "description": "Tus clientes preguntan stock, precios y horarios por WhatsApp, sin instalar nada y sin que vos contestes.",
-        "demo": {
-          "user": "¿Tenés la campera talle M?",
-          "reply": "Sí, quedan 4 en stock. $45.000."
+        "demos": {
+          "demo1": {
+            "user": "¿Tenés la campera talle M?",
+            "reply": "Sí, quedan 4 en stock. $45.000."
+          },
+          "demo2": {
+            "user": "¿A qué hora abren mañana?",
+            "reply": "Abrimos de 9 a 20 hs, todos los días."
+          },
+          "demo3": {
+            "user": "¿Hacen envíos a Córdoba?",
+            "reply": "Sí, el envío a Córdoba cuesta $3.200 y llega en 48 hs."
+          }
         }
       }
     },

@@ -57,12 +57,12 @@ export interface IndustrialLandingContent {
     navi: {
       label: string;
       description: string;
-      demo: { user: string; reply: string };
+      demos: Array<{ user: string; reply: string }>;
     };
     whatsapp: {
       label: string;
       description: string;
-      demo: { user: string; reply: string };
+      demos: Array<{ user: string; reply: string }>;
     };
   };
   system: {

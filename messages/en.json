@@ -4930,17 +4930,37 @@
       "navi": {
         "label": "Navi — your panel's assistant",
         "description": "Ask about your sales, add products by describing them, and get low stock alerts, all in plain language.",
-        "demo": {
-          "user": "How much did I sell this week?",
-          "reply": "$284,300 across 37 orders, 12% more than last week."
+        "demos": {
+          "demo1": {
+            "user": "How much did I sell this week?",
+            "reply": "$284,300 across 37 orders, 12% more than last week."
+          },
+          "demo2": {
+            "user": "Which product ran out of stock?",
+            "reply": "Urban sneakers, size 9 — 0 units left at the downtown branch."
+          },
+          "demo3": {
+            "user": "Add 20 black caps at $8,500",
+            "reply": "Done, added 20 units of \"Black cap\" at $8,500 each."
+          }
         }
       },
       "whatsapp": {
         "label": "Navi on WhatsApp — for your customers",
         "description": "Your customers ask about stock, prices and hours on WhatsApp, no install required and no typing from you.",
-        "demo": {
-          "user": "Do you have the jacket in size M?",
-          "reply": "Yes, 4 left in stock. $45."
+        "demos": {
+          "demo1": {
+            "user": "Do you have the jacket in size M?",
+            "reply": "Yes, 4 left in stock. $45."
+          },
+          "demo2": {
+            "user": "What time do you open tomorrow?",
+            "reply": "We're open 9am to 8pm, every day."
+          },
+          "demo3": {
+            "user": "Do you ship to Austin?",
+            "reply": "Yes, shipping to Austin costs $12 and takes 2 days."
+          }
         }
       }
     },

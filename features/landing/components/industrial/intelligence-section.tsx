@@ -21,7 +21,7 @@ export function IntelligenceSection({ intelligence }: { intelligence: Industrial
             {intelligence.navi.label}
           </div>
           <p className="text-sm text-muted-foreground">{intelligence.navi.description}</p>
-          <ChatPreview userMessage={intelligence.navi.demo.user} replyMessage={intelligence.navi.demo.reply} />
+          <ChatPreview exchanges={intelligence.navi.demos} />
         </Reveal>
 
         <Reveal delay={0.1} className="flex flex-col gap-4 border border-border bg-card p-6">
@@ -30,7 +30,7 @@ export function IntelligenceSection({ intelligence }: { intelligence: Industrial
             {intelligence.whatsapp.label}
           </div>
           <p className="text-sm text-muted-foreground">{intelligence.whatsapp.description}</p>
-          <ChatPreview userMessage={intelligence.whatsapp.demo.user} replyMessage={intelligence.whatsapp.demo.reply} />
+          <ChatPreview exchanges={intelligence.whatsapp.demos} />
         </Reveal>
       </div>
     </SectionShell>
