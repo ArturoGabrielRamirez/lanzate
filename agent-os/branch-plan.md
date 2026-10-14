@@ -312,6 +312,7 @@ Esto + edición inline desde la lista de productos elimina el 90% de la fricció
 | Feature | Rama sugerida | Notas |
 |---------|--------------|-------|
 | Barcode lookup al crear producto | `feature/barcode-product-lookup` | ZXing ya está. Stack: Open Food Facts → Open Beauty Facts → UPCitemdb → ez-catalog. Códigos ARG (779*): ez-catalog primero. Límites: 30 lookups/mes plan free, ilimitado en paid. Ver detalle completo más abajo |
+| Carga masiva de productos (fast-entry) | `feature/fast-product-entry` | Modal: nombre → precio → stock → Enter → siguiente. Lista acumulativa revisada antes del batch. Soporte de barcode scan para pre-llenar. |
 | Crop no destructivo V2 | `feature/nondestructive-crop-v2` | Guardar coordenadas de crop (x, y, w, h, scale) en vez de imagen croppeada. Ya hay groundwork. Ideas extra: frame libre, bg-removal, CDN cropping |
 | ESLint conventions V1 | `feature/eslint-conventions` | Reglas AST custom para button/input nativos, types inline, constantes. Sesión conjunta con compañero senior |
 
@@ -354,6 +355,7 @@ Eventos habilitados en portal MP: ✅ Pagos (legacy) + ✅ Planes y suscripcione
 ### Infraestructura
 | Feature | Rama sugerida | Notas |
 |---------|--------------|-------|
+| Recuperación de legales | `feature/legal-recovery` | Contenidos de tabla `Legal` perdidos en reset de DB. Revisar git history/backups app vieja. Si no se recuperan: recrear TyC + Privacidad, evaluar migrar a archivos .md en repo para evitar pérdidas futuras. |
 | Legal content i18n | `feature/legal-i18n` | Columna `locale` en tabla de legal content para multi-idioma |
 | GDPR anonymization | `feature/gdpr-anonymization` | `cleanup_user_references()` y `cleanup_expired_retention()` — pendiente antes de expansión a mercados con GDPR |
 | BatchAdjustmentType `CARGA_ERRONEA` | próxima rama que toque Prisma | Nuevo tipo de ajuste para cuando se activó seguimiento por error. Sin `costAmount`. Cierra los lotes con historial limpio y habilita desactivar tracking. Actualmente el flujo es: reportar con PERDIDA_TOTAL escribiendo motivo en el campo `reason`. |
@@ -548,21 +550,23 @@ Mostrar "otros locales cobran entre $X y $Y" implica exponer datos financieros d
 ---
 
 ## Versión actual
-**v0.97.7** — feature/mp-pos-improvements: QR detection, checkout state, ALTA items MP+POS (en branch, pendiente merge)
+**v0.97.8** — feature/mp-pos-media en curso (deuda MEDIA/BAJA de mp-pos-improvements)
 
-### Deuda diferida de feature/mp-pos-improvements (MEDIA/BAJA)
-Items que no entraron en la rama por prioridad — retomar en la próxima iteración MP:
+### En esta rama: `feature/mp-pos-media`
+MEDIA y BAJA items de MP+POS que quedaron diferidos en la rama anterior:
 
-**MEDIA:**
-- Atajos MP en dashboard "Mi tienda" (ícono → /settings/payments si no conectado, → /mp-account si conectado)
-- Branding MP en connect card (logo oficial SVG, acento azul #009EE3 en badge "Conectado")
-- Pestaña "Cuenta MP" en sidebar de Configuración cuando hay conexión activa
+**MEDIA (entran en mp-pos-media):**
+- Badge "(+2% comisión)" junto al tab QR en el POS cuando la tienda tiene fee configurado
 - Tooltip de comisión en tarjeta MP settings ("aplica solo al QR, no a efectivo/transferencia/alias")
-- Badge "(+2% comisión)" junto a MercadoPago QR en el selector de método de pago del POS
+- Branding MP en connect card (logo oficial SVG, acento azul #009EE3 en badge "Conectado")
+- Atajos MP en dashboard "Mi tienda" (ícono → /settings/payments si no conectado, → /mp-account si conectado)
+- Pestaña "Cuenta MP" en sidebar de Configuración cuando hay conexión activa
 
-**BAJA:**
-- Carga masiva de productos fast-entry (nombre → precio → stock → Enter → siguiente)
-- Cobros MP en drawer "Últimas ventas" del POS (L)
-- Recuperación de legales (git history/backups, o migrar a archivos .md en el repo)
+**BAJA (entran en mp-pos-media):**
+- Cobros MP en drawer "Últimas ventas" del POS (L) — sección de transferencias recientes
+- Fix: regenerar QR si cambia el monto mientras el Dialog está abierto
 
-**Auditoría pendiente:** correr `/audit mp-pos-improvements` antes del merge final a producción
+**No entran en esta rama (ramas propias):**
+- Carga masiva de productos fast-entry → `feature/fast-product-entry` (ver backlog Productos)
+- Recuperación de legales → `feature/legal-recovery` (ver backlog Infraestructura)
+- Fallback balance `GET /v1/account` → pendiente investigación OAuth scopes (ver Detalle MP account dashboard)
