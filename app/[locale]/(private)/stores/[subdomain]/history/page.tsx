@@ -53,7 +53,7 @@ export default async function HistoryPage({ params, searchParams }: HistoryPageP
   }
 
   return (
-    <ContainerInner className="grow flex flex-col gap-4 pb-16 pt-4">
+    <ContainerInner className="grow flex flex-col gap-4">
       <ActivityLogFilters />
       <Suspense fallback={<ActivityLogSkeleton />}>
         <ActivityLogFetcher
