@@ -4805,6 +4805,10 @@
         "subtitle": "From your first sale to your thousandth, Lanzate scales with you."
       },
       "items": {
+        "mercadopago": {
+          "title": "Mercado Pago payments",
+          "description": "Accept cards, QR and Mercado Pago straight from the panel, no external integrations."
+        },
         "barcode": {
           "title": "Barcode support",
           "description": "Scan products instantly with any USB or Bluetooth barcode reader."
@@ -4959,6 +4963,10 @@
       "title": "Built for the day-to-day of your business.",
       "subtitle": "The tools that make the difference when you're busy selling.",
       "rows": {
+        "mercadopago": {
+          "caption": "QR or payment link checkout",
+          "readout": "Payment approved"
+        },
         "barcode": {
           "caption": "Active scan",
           "readout": "Instant read"

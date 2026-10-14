@@ -4809,6 +4809,10 @@
         "subtitle": "Desde tu primera venta hasta la milésima, Lanzate crece contigo."
       },
       "items": {
+        "mercadopago": {
+          "title": "Cobros con Mercado Pago",
+          "description": "Aceptá tarjetas, QR y Mercado Pago directo desde el panel, sin integraciones externas."
+        },
         "barcode": {
           "title": "Códigos de barras",
           "description": "Escaneá productos al instante con cualquier lector USB o Bluetooth."
@@ -4963,6 +4967,10 @@
       "title": "Pensado para el día a día de tu negocio.",
       "subtitle": "Las herramientas que marcan la diferencia cuando estás ocupado vendiendo.",
       "rows": {
+        "mercadopago": {
+          "caption": "Cobro con QR o link",
+          "readout": "Pago aprobado"
+        },
         "barcode": {
           "caption": "Escaneo activo",
           "readout": "Lectura instantánea"

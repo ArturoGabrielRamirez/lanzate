@@ -1,21 +1,16 @@
 'use client';
 
-import { Check } from 'lucide-react';
+import { Barcode, Check, Globe, MonitorSmartphone, Store } from 'lucide-react';
 import { motion } from 'motion/react';
-import Image, { type StaticImageData } from 'next/image';
 import { useState } from 'react';
+import { SiMercadopago } from 'react-icons/si';
 
-
-import BarcodeImg from '@/features/landing/assets/features/barcode.svg';
-import SubdomainsImg from '@/features/landing/assets/features/custom-subdomains.svg';
-import DevicesImg from '@/features/landing/assets/features/devices.svg';
-import BranchesImg from '@/features/landing/assets/features/speed.svg';
 import { Reveal } from '@/features/landing/components/industrial/reveal';
 import { SectionShell } from '@/features/landing/components/industrial/section-shell';
 import type { IndustrialLandingContent } from '@/features/landing/types/industrial-landing.types';
 import { cn } from '@/features/shadcn/utils/cn';
 
-import type { ReactNode } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -32,19 +27,22 @@ export function BenefitsSection({ benefits }: { benefits: BenefitsContent }) {
       </Reveal>
 
       <div className="divide-y divide-border border-y border-border">
-        <SpecRow index="01" icon={BarcodeImg} title={itemById.barcode.title} description={itemById.barcode.description}>
+        <SpecRow index="01" icon={SiMercadopago} title={itemById.mercadopago.title} description={itemById.mercadopago.description}>
+          <PaymentReadout caption={benefits.rows.mercadopago.caption} readout={benefits.rows.mercadopago.readout} />
+        </SpecRow>
+        <SpecRow index="02" icon={Barcode} title={itemById.barcode.title} description={itemById.barcode.description}>
           <BarcodeReadout caption={benefits.rows.barcode.caption} readout={benefits.rows.barcode.readout} />
         </SpecRow>
-        <SpecRow index="02" icon={DevicesImg} title={itemById.allinone.title} description={itemById.allinone.description}>
+        <SpecRow index="03" icon={MonitorSmartphone} title={itemById.allinone.title} description={itemById.allinone.description}>
           <DeviceChecklist
             caption={benefits.rows.allinone.caption}
             labels={[benefits.rows.allinone.mobile, benefits.rows.allinone.tablet, benefits.rows.allinone.desktop]}
           />
         </SpecRow>
-        <SpecRow index="03" icon={SubdomainsImg} title={itemById.domain.title} description={itemById.domain.description}>
+        <SpecRow index="04" icon={Globe} title={itemById.domain.title} description={itemById.domain.description}>
           <DomainTypewriter caption={benefits.rows.domain.caption} preview={benefits.rows.domain.preview} />
         </SpecRow>
-        <SpecRow index="04" icon={BranchesImg} title={itemById.speed.title} description={itemById.speed.description}>
+        <SpecRow index="05" icon={Store} title={itemById.speed.title} description={itemById.speed.description}>
           <SyncGauge
             caption={benefits.rows.speed.caption}
             offlineLabel={benefits.rows.speed.offline}
@@ -58,13 +56,13 @@ export function BenefitsSection({ benefits }: { benefits: BenefitsContent }) {
 
 function SpecRow({
   index,
-  icon,
+  icon: Icon,
   title,
   description,
   children,
 }: {
   index: string;
-  icon: StaticImageData;
+  icon: ComponentType<{ className?: string }>;
   title: string;
   description: string;
   children: ReactNode;
@@ -74,7 +72,7 @@ function SpecRow({
       <div className="grid gap-6 py-8 md:grid-cols-[4rem_1fr_1fr] md:items-center">
         <div className="flex items-center gap-3 md:flex-col md:items-start md:gap-2">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center border border-border bg-muted">
-            <Image src={icon} alt="" aria-hidden="true" className="h-6 w-6 grayscale contrast-125 opacity-90" />
+            <Icon className="h-5 w-5 text-primary" />
           </div>
           <span className="font-mono text-sm text-muted-foreground">{index}</span>
         </div>
@@ -85,6 +83,37 @@ function SpecRow({
         <div className="flex items-center">{children}</div>
       </div>
     </Reveal>
+  );
+}
+
+function PaymentReadout({ caption, readout }: { caption: string; readout: string }) {
+  const [approved, setApproved] = useState(false);
+
+  return (
+    <div className="flex w-full items-center gap-4 border border-border bg-muted p-3">
+      <div className="relative flex h-10 w-16 shrink-0 items-center justify-center rounded-sm bg-foreground/90">
+        <motion.span
+          initial={{ scale: 0, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ duration: 0.4, delay: 0.3, ease: EASE }}
+          onAnimationComplete={() => setApproved(true)}
+          className="flex h-5 w-5 items-center justify-center rounded-full bg-primary"
+        >
+          <Check className="h-3 w-3 text-primary-foreground" strokeWidth={3} />
+        </motion.span>
+      </div>
+      <div className="flex flex-col gap-0.5">
+        <span className="font-mono text-[11px] uppercase tracking-wide text-muted-foreground">{caption}</span>
+        <motion.span
+          initial={{ opacity: 0.4 }}
+          animate={{ opacity: approved ? 1 : 0.4 }}
+          transition={{ duration: 0.3 }}
+          className="font-mono text-sm text-foreground"
+        >
+          {readout}
+        </motion.span>
+      </div>
+    </div>
   );
 }
 
