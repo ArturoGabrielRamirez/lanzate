@@ -7,11 +7,13 @@ Actualizar al abrir/cerrar cada rama.
 
 ## Estado actual — 2026-10-13
 
-### Versión activa: v0.94.0
+### Versión activa: v0.97.7 (feature/mp-pos-improvements en curso, ALTA items listos para merge)
 
-Últimas ramas completadas:
-- `feature/fix-inventory-flux` → v0.94.0 (compañero) — nuevo diseño industrial (BlueprintFrame, DashboardModeToggle), `can_approve_batch_adjustments` en empleados/invitaciones, `signup_ip_address`/`signup_user_agent`, AI SDK v6 (`stopWhen: stepCountIs`), fixes de merge y TS
-- `fix/social-login-guard` → v0.93.0 — fix Facebook env var (string 'false' truthy → strict `=== 'true'`); guard Google con `!== 'false'` (opt-out); opacity-50 + pointer-events-none en botón deshabilitado
+Últimas ramas completadas (más recientes primero):
+- `feature/mp-pos-improvements` → v0.97.7 (en branch, pendiente merge a dev) — QR payment detection por `externalReference`, checkout state persistido, tabs QR/Alias en POS, cancel warning para órdenes MP, balance card oculta si falla API
+- `feature/mp-account-dashboard` → v0.97.0 (merge desde fix/pos-mp-qr-ux) — QR dinámico en POS completo, estado "esperando pago", POS store selector incluye stores de empleado
+- `feature/fix-inventory-flux` → v0.94.0 (compañero) — nuevo diseño industrial (BlueprintFrame, DashboardModeToggle), `can_approve_batch_adjustments` en empleados/invitaciones, AI SDK v6
+- `fix/social-login-guard` → v0.93.0 — fix Facebook env var (string 'false' truthy → strict `=== 'true'`); guard Google con `!== 'false'`
 
 Últimas ramas completadas:
 - `feature/brand-assets` → v0.92.0 — favicon, apple-icon, logo en emails (EmailHeader compartido, 23 templates), watermark flyer Satori, logo PDF facturas, limpieza boilerplate SVGs
@@ -212,6 +214,12 @@ Para productos con `tracksExpiry = true` y lotes near-expiry, badge discreto en 
 | — | `fix/employee-accept-transaction` | ✅ v0.77.5 | Accept invitation sin transacción atómica |
 | — | `fix/employee-minor-cleanup` | ✅ v0.77.6 | N+1, resend sin check de status, TS select gaps |
 | — | `feature/product-categories` | ⏸ Diferida | Stub intencional — sin caso de uso definido. No implementar hasta que haya contenido real. |
+| — | `audit/inventory-flux` | ✅ v0.95.0 | Migración null_variant_id, BlueprintFrame, DashboardModeToggle, can_approve_batch_adjustments |
+| — | `fix/social-login-guard` | ✅ v0.93.0 | Facebook env var, Google opt-out guard |
+| — | `feature/fix-inventory-flux` | ✅ v0.94.0 (compañero) | Diseño industrial, AI SDK v6, TS fixes |
+| — | `feature/mp-account-dashboard` | ✅ v0.86.0–v0.97.0 | Panel MP balance+cobros, QR dinámico POS, store selector empleados |
+| — | `feature/navi-reliability-v1` | ✅ v0.65.0 | Tests manuales pendientes |
+| — | `feature/mp-pos-improvements` | 🔄 v0.97.7 (en branch) | ALTA items: QR detection, checkout state, QR/Alias tabs, cancel warning MP, balance card |
 | — | `fix/orders-list-auth` | ✅ v0.77.7 | `getStoreOrdersAction` sin auth |
 | — | `fix/orders-granular-permissions` | ✅ v0.77.8 | Permisos granulares en todas las order actions |
 | — | `fix/mp-webhook-signature` | ✅ v0.77.9 | Webhook unificado + firma HMAC + chargebacks |
@@ -540,4 +548,21 @@ Mostrar "otros locales cobran entre $X y $Y" implica exponer datos financieros d
 ---
 
 ## Versión actual
-**v0.86.0** — mp-account-dashboard: panel de cuenta MP (balance + últimos cobros)
+**v0.97.7** — feature/mp-pos-improvements: QR detection, checkout state, ALTA items MP+POS (en branch, pendiente merge)
+
+### Deuda diferida de feature/mp-pos-improvements (MEDIA/BAJA)
+Items que no entraron en la rama por prioridad — retomar en la próxima iteración MP:
+
+**MEDIA:**
+- Atajos MP en dashboard "Mi tienda" (ícono → /settings/payments si no conectado, → /mp-account si conectado)
+- Branding MP en connect card (logo oficial SVG, acento azul #009EE3 en badge "Conectado")
+- Pestaña "Cuenta MP" en sidebar de Configuración cuando hay conexión activa
+- Tooltip de comisión en tarjeta MP settings ("aplica solo al QR, no a efectivo/transferencia/alias")
+- Badge "(+2% comisión)" junto a MercadoPago QR en el selector de método de pago del POS
+
+**BAJA:**
+- Carga masiva de productos fast-entry (nombre → precio → stock → Enter → siguiente)
+- Cobros MP en drawer "Últimas ventas" del POS (L)
+- Recuperación de legales (git history/backups, o migrar a archivos .md en el repo)
+
+**Auditoría pendiente:** correr `/audit mp-pos-improvements` antes del merge final a producción
