@@ -5,12 +5,13 @@ Actualizar al abrir/cerrar cada rama.
 
 ---
 
-## Estado actual — 2026-10-13
+## Estado actual — 2026-10-14
 
-### Versión activa: v0.97.7 (feature/mp-pos-improvements en curso, ALTA items listos para merge)
+### Versión activa: v0.97.9 — feature/mp-order-refund en curso
 
 Últimas ramas completadas (más recientes primero):
-- `feature/mp-pos-improvements` → v0.97.7 (en branch, pendiente merge a dev) — QR payment detection por `externalReference`, checkout state persistido, tabs QR/Alias en POS, cancel warning para órdenes MP, balance card oculta si falla API
+- `feature/mp-pos-media` → v0.97.9 — MEDIA/BAJA items de MP+POS: badge comisión en tab QR, tooltip (i) solo PRO/ENTERPRISE, branding SiMercadopago, atajos MP en sidebar settings (K), pestaña "Cuenta MP", cobros MP en drawer Últimas ventas, fix layout AdminPanelSection, TypeScript mpAccount
+- `feature/mp-pos-improvements` → v0.97.7 — QR payment detection por `externalReference`, checkout state persistido, tabs QR/Alias en POS, cancel warning para órdenes MP, balance card oculta si falla API
 - `feature/mp-account-dashboard` → v0.97.0 (merge desde fix/pos-mp-qr-ux) — QR dinámico en POS completo, estado "esperando pago", POS store selector incluye stores de empleado
 - `feature/fix-inventory-flux` → v0.94.0 (compañero) — nuevo diseño industrial (BlueprintFrame, DashboardModeToggle), `can_approve_batch_adjustments` en empleados/invitaciones, AI SDK v6
 - `fix/social-login-guard` → v0.93.0 — fix Facebook env var (string 'false' truthy → strict `=== 'true'`); guard Google con `!== 'false'`
@@ -195,7 +196,7 @@ Para productos con `tracksExpiry = true` y lotes near-expiry, badge discreto en 
 4. `feature/mp-chargeback-dispute` + `feature/mp-point` — pendiente (hardware + decisión de diseño)
 
 ### Próxima prioridad sugerida
-- `feature/mp-chargeback-dispute` — decidir si flujo in-app o botón → portal MP
+- `feature/mp-order-refund` ← **ACTUAL** — flujo de devolución cuando se cancela una orden con pago MP: refund via API MP o manual con alias/CBU del comprador (ver detalle más abajo)
 - `audit/employee-lifecycle` — ciclo completo de baja de empleado (baja, accesos post-baja, invitaciones pendientes, órdenes asignadas)
 - `feature/navi-context-persistence` — chat state en Zustand global + selector de tienda desde /dashboard
 
@@ -219,7 +220,8 @@ Para productos con `tracksExpiry = true` y lotes near-expiry, badge discreto en 
 | — | `feature/fix-inventory-flux` | ✅ v0.94.0 (compañero) | Diseño industrial, AI SDK v6, TS fixes |
 | — | `feature/mp-account-dashboard` | ✅ v0.86.0–v0.97.0 | Panel MP balance+cobros, QR dinámico POS, store selector empleados |
 | — | `feature/navi-reliability-v1` | ✅ v0.65.0 | Tests manuales pendientes |
-| — | `feature/mp-pos-improvements` | 🔄 v0.97.7 (en branch) | ALTA items: QR detection, checkout state, QR/Alias tabs, cancel warning MP, balance card |
+| — | `feature/mp-pos-improvements` | ✅ v0.97.7 | ALTA items: QR detection, checkout state, QR/Alias tabs, cancel warning MP, balance card |
+| — | `feature/mp-pos-media` | ✅ v0.97.9 | MEDIA/BAJA deuda: badge comisión QR, tooltip (i), branding SiMercadopago, K shortcut Cuenta MP, cobros en drawer, grid fix |
 | — | `fix/orders-list-auth` | ✅ v0.77.7 | `getStoreOrdersAction` sin auth |
 | — | `fix/orders-granular-permissions` | ✅ v0.77.8 | Permisos granulares en todas las order actions |
 | — | `fix/mp-webhook-signature` | ✅ v0.77.9 | Webhook unificado + firma HMAC + chargebacks |
@@ -550,23 +552,29 @@ Mostrar "otros locales cobran entre $X y $Y" implica exponer datos financieros d
 ---
 
 ## Versión actual
-**v0.97.8** — feature/mp-pos-media en curso (deuda MEDIA/BAJA de mp-pos-improvements)
+**v0.97.9** — feature/mp-chargeback-dispute en curso
 
-### En esta rama: `feature/mp-pos-media`
-MEDIA y BAJA items de MP+POS que quedaron diferidos en la rama anterior:
+### En esta rama: `feature/mp-order-refund`
 
-**MEDIA (entran en mp-pos-media):**
-- Badge "(+2% comisión)" junto al tab QR en el POS cuando la tienda tiene fee configurado
-- Tooltip de comisión en tarjeta MP settings ("aplica solo al QR, no a efectivo/transferencia/alias")
-- Branding MP en connect card (logo oficial SVG, acento azul #009EE3 en badge "Conectado")
-- Atajos MP en dashboard "Mi tienda" (ícono → /settings/payments si no conectado, → /mp-account si conectado)
-- Pestaña "Cuenta MP" en sidebar de Configuración cuando hay conexión activa
+El flujo de devolución cuando se cancela una orden pagada vía MP QR. La rama `feature/mp-chargeback-dispute` v0.87.0 ya hizo el banner de contracargo + portal-redirect. Esta rama cierra lo que pedía el prompt gigante:
 
-**BAJA (entran en mp-pos-media):**
-- Cobros MP en drawer "Últimas ventas" del POS (L) — sección de transferencias recientes
-- Fix: regenerar QR si cambia el monto mientras el Dialog está abierto
+**ALTA (entran en esta rama):**
+- Detectar si la orden cancelada tiene pago MP (`payment_method === 'MERCADOPAGO'` y tiene `mp_payment_id`)
+- Ofrecer en el CancelOrderDialog (post-confirmación) un paso de devolución:
+  - Opción A: **Refund via API MP** — `POST /v1/payments/{mp_payment_id}/refunds` con el token del vendedor. Monto completo o parcial
+  - Opción B: **Devolución manual** — mostrar alias/CBU del comprador si MP lo retorna en los datos del pago
+- Si el vendedor elige omitir el reembolso: aviso claro "Lanzate no procesa devoluciones — el reembolso es tu responsabilidad"
 
-**No entran en esta rama (ramas propias):**
-- Carga masiva de productos fast-entry → `feature/fast-product-entry` (ver backlog Productos)
-- Recuperación de legales → `feature/legal-recovery` (ver backlog Infraestructura)
-- Fallback balance `GET /v1/account` → pendiente investigación OAuth scopes (ver Detalle MP account dashboard)
+**MEDIA:**
+- Badge de estado "Reembolsado" en order detail cuando el refund via API fue procesado
+- Persistir `refund_id` de MP en la orden (o en un campo `metadata`)
+
+**No entran en esta rama:**
+- Reembolsos parciales con UI de items (scope demasiado grande — próxima iteración)
+- Carga masiva de productos fast-entry → `feature/fast-product-entry` (backlog Productos)
+- Recuperación de legales → `feature/legal-recovery` (backlog Infraestructura)
+- MP Point (terminal física) → `feature/mp-point` (hardware pendiente)
+
+### Pendientes del prompt gigante (en backlog documentado)
+- `feature/fast-product-entry` — carga masiva de productos (nombre+precio+stock+Enter, batch), barcode scan
+- `feature/legal-recovery` — recuperar TyC/Privacidad perdidos en reset de DB, evaluar migrar a .md en repo
