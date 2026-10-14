@@ -29,7 +29,7 @@ import {
   ShoppingBag,
 } from 'lucide-react'
 
-import { MpLogo } from '@/features/marketplace/components/mp-logo'
+import { SiMercadopago } from 'react-icons/si'
 import { STORE_SETTINGS_SECTIONS } from '@/features/stores/constants/routes'
 import type { FixedNavLabels, NavBtn, QuickActionLabels, SubNavLabels } from '@/features/stores/types/sidebar.types'
 
@@ -179,7 +179,7 @@ export function getSubNavButtons(
       return [
         { icon: <SlidersHorizontal className="size-4.5" />, label: labels.general,    href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.GENERAL}`,    active: subsegment === STORE_SETTINGS_SECTIONS.GENERAL,                                    shortcut: ['G'] },
         { icon: <CreditCard className="size-4.5" />,        label: labels.payments,   href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.PAYMENTS}`,   active: subsegment === STORE_SETTINGS_SECTIONS.PAYMENTS && subsubsegment === '',          shortcut: ['C'] },
-        { icon: <MpLogo size={18} />,                       label: labels.mpAccount,  href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.PAYMENTS}/mp-account`, active: subsegment === STORE_SETTINGS_SECTIONS.PAYMENTS && subsubsegment === 'mp-account', shortcut: ['M'] },
+        { icon: <SiMercadopago className="size-[18px] text-sky-400" />, label: labels.mpAccount, href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.PAYMENTS}/mp-account`, active: subsegment === STORE_SETTINGS_SECTIONS.PAYMENTS && subsubsegment === 'mp-account', shortcut: ['M'] },
         { icon: <MonitorSmartphone className="size-4.5" />, label: labels.pos,        href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.POS}`,        active: subsegment === STORE_SETTINGS_SECTIONS.POS,                                        shortcut: ['O'] },
         { icon: <Bell className="size-4.5" />,              label: labels.alerts,     href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.ALERTS}`,     active: subsegment === STORE_SETTINGS_SECTIONS.ALERTS,                                     shortcut: ['Q'] },
         { icon: <Palette className="size-4.5" />,           label: labels.appearance, href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.APPEARANCE}`, active: subsegment === STORE_SETTINGS_SECTIONS.APPEARANCE,                                 shortcut: ['V'] },

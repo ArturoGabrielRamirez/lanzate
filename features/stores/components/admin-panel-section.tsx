@@ -9,12 +9,13 @@
 import { BarChart3, Box, CalendarClock, MapPin, ShoppingCart, Tag, Users } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
-import { MpLogo } from '@/features/marketplace/components/mp-logo';
+import { SiMercadopago } from 'react-icons/si';
+
 import { AdminCard } from '@/features/stores/components/admin-card';
 import type { AdminPanelSectionProps } from '@/features/stores/types';
 
 function MpLogoIcon({ className }: { className?: string }) {
-  return <MpLogo className={className} size={20} />
+  return <SiMercadopago className={className} />
 }
 
 export function AdminPanelSection({
@@ -91,7 +92,7 @@ export function AdminPanelSection({
         {mpHref && (
           <AdminCard
             icon={MpLogoIcon}
-            iconVariant="ghost"
+            iconVariant="info"
             title={t('mercadopago.title')}
             subtitle={t('mercadopago.subtitle')}
             href={mpHref}
