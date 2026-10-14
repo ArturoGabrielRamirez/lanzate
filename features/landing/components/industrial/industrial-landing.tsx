@@ -54,6 +54,17 @@ async function IndustrialLanding({ locale }: { locale: string }) {
         },
       },
     },
+    logos: {
+      label: t('landingV2.logos.label'),
+      items: {
+        mercadopago: { alt: t('landingV2.logos.items.mercadopago.alt'), usage: t('landingV2.logos.items.mercadopago.usage') },
+        supabase: { alt: t('landingV2.logos.items.supabase.alt'), usage: t('landingV2.logos.items.supabase.usage') },
+        resend: { alt: t('landingV2.logos.items.resend.alt'), usage: t('landingV2.logos.items.resend.usage') },
+        google: { alt: t('landingV2.logos.items.google.alt'), usage: t('landingV2.logos.items.google.usage') },
+        facebook: { alt: t('landingV2.logos.items.facebook.alt'), usage: t('landingV2.logos.items.facebook.usage') },
+        gemini: { alt: t('landingV2.logos.items.gemini.alt'), usage: t('landingV2.logos.items.gemini.usage') },
+      },
+    },
     tagline: {
       eyebrow: t('landingV2.tagline.eyebrow'),
       line1: t('landingV2.tagline.line1'),

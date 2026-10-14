@@ -4895,6 +4895,35 @@
         }
       }
     },
+    "logos": {
+      "label": "Construido con",
+      "items": {
+        "mercadopago": {
+          "alt": "Mercado Pago",
+          "usage": "Pagos y cobros del negocio."
+        },
+        "supabase": {
+          "alt": "Supabase",
+          "usage": "Base de datos y almacenamiento de archivos."
+        },
+        "resend": {
+          "alt": "Resend",
+          "usage": "Envío de emails transaccionales."
+        },
+        "google": {
+          "alt": "Google",
+          "usage": "Inicio de sesión con Google."
+        },
+        "facebook": {
+          "alt": "Facebook",
+          "usage": "Inicio de sesión con Facebook."
+        },
+        "gemini": {
+          "alt": "Gemini",
+          "usage": "La inteligencia artificial detrás de Navi, tu asistente."
+        }
+      }
+    },
     "tagline": {
       "eyebrow": "05 / Declaración",
       "line1": "Cada venta, cada producto, cada reposición.",

@@ -8,6 +8,7 @@ import { ContactSection } from '@/features/landing/components/industrial/contact
 import { FlowSection } from '@/features/landing/components/industrial/flow-section';
 import { HeroPanel } from '@/features/landing/components/industrial/hero-panel';
 import { IntelligenceSection } from '@/features/landing/components/industrial/intelligence-section';
+import { LogoCarouselSection } from '@/features/landing/components/industrial/logo-carousel-section';
 import { SystemSection } from '@/features/landing/components/industrial/system-section';
 import { TaglineSection } from '@/features/landing/components/industrial/tagline-section';
 import { TeamSection } from '@/features/landing/components/industrial/team-section';
@@ -24,6 +25,7 @@ export function IndustrialLandingClient({ content }: { content: IndustrialLandin
       <div className="w-full self-stretch">
         <BlueprintFrame tag={content.frame.tag} rev={content.frame.rev}>
           <HeroPanel hero={content.hero} />
+          <LogoCarouselSection logos={content.logos} />
           <BenefitsSection benefits={content.benefits} />
           <SystemSection system={content.system} />
           <IntelligenceSection intelligence={content.intelligence} />

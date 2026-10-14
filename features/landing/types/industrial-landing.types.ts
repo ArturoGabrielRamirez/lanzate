@@ -44,6 +44,13 @@ export interface IndustrialLandingContent {
       };
     };
   };
+  logos: {
+    label: string;
+    items: Record<
+      'mercadopago' | 'supabase' | 'resend' | 'google' | 'facebook' | 'gemini',
+      { alt: string; usage: string }
+    >;
+  };
   tagline: {
     eyebrow: string;
     line1: string;
