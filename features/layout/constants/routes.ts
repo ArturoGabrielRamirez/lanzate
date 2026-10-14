@@ -1,8 +1,11 @@
 /** Home route — root of the application. */
 export const LAYOUT_HOME_ROUTE = '/';
 
-/** About page route. */
+/** About page route — the system/modules overview. */
 export const LAYOUT_ABOUT_ROUTE = '/about';
+
+/** Team page route — the company story. */
+export const LAYOUT_TEAM_ROUTE = '/team';
 
 /** Route for creating a new sale. */
 export const LAYOUT_NEW_SALE_ROUTE = '/new-sale';

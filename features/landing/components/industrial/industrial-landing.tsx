@@ -38,9 +38,9 @@ async function IndustrialLanding({ locale }: { locale: string }) {
       ctaPrimary: t('hero.cta.primary'),
       ctaSecondary: t('hero.cta.secondary'),
       readout: {
+        freeLabel: t('landingV2.hero.readout.free'),
         modulesLabel: t('landingV2.hero.readout.modules'),
-        syncLabel: t('landingV2.hero.readout.sync'),
-        responseLabel: t('landingV2.hero.readout.response'),
+        setupLabel: t('landingV2.hero.readout.setup'),
       },
       mockup: {
         title: t('landingV2.hero.mockup.title'),
@@ -51,6 +51,7 @@ async function IndustrialLanding({ locale }: { locale: string }) {
           domain: t('landingV2.hero.mockup.tags.domain'),
           ai: t('landingV2.hero.mockup.tags.ai'),
           whatsapp: t('landingV2.hero.mockup.tags.whatsapp'),
+          mercadopago: t('landingV2.hero.mockup.tags.mercadopago'),
         },
       },
     },

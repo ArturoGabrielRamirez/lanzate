@@ -4901,9 +4901,9 @@
     "hero": {
       "eyebrow": "Sales and inventory system",
       "readout": {
+        "free": "Create your free account and start selling",
         "modules": "Modules in one panel",
-        "sync": "% of orders synced on reconnect",
-        "response": "Hours to a support reply"
+        "setup": "Minutes to get your store ready"
       },
       "mockup": {
         "title": "Sales panel",
@@ -4913,7 +4913,8 @@
           "sales": "Live sales",
           "domain": "Your own subdomain",
           "ai": "AI built in",
-          "whatsapp": "WhatsApp connected"
+          "whatsapp": "WhatsApp connected",
+          "mercadopago": "Mercado Pago payments"
         }
       }
     },
@@ -5755,7 +5756,7 @@
       }
     }
   },
-  "about": {
+  "team": {
     "page": {
       "title": "About Lanzate",
       "description": "Learn more about Lanzate and our mission to empower entrepreneurs."
@@ -5771,6 +5772,50 @@
       "paragraph3": "Along the way, we also added Navi — our rocket mascot and AI assistant. Internally we called her Lanzatito, a name we loved from the very first sketch, but the world knows her as Navi. If you ever call her by her secret name... she might just surprise you. 🥚",
       "cta": "Get Started"
     }
+  },
+  "about": {
+    "page": {
+      "title": "Modules — Lanzate",
+      "description": "See the modules that run your business in Lanzate, all from a single panel."
+    },
+    "eyebrow": "Full system",
+    "title": "A module for every part of your business.",
+    "subtitle": "This is what's behind \"all in one panel\": eight systems working together from day one.",
+    "modules": {
+      "inventory": {
+        "title": "Inventory",
+        "description": "Stock synced across branches, low-stock alerts, and expiration tracking by batch."
+      },
+      "orders": {
+        "title": "Orders",
+        "description": "Sell from the point of sale or the online store — same catalog, same stock, one flow."
+      },
+      "payments": {
+        "title": "Payments",
+        "description": "Mercado Pago, cash, bank transfer, and store credit, with automatic reconciliation."
+      },
+      "analytics": {
+        "title": "Analytics",
+        "description": "Sales metrics, top products, and per-branch performance, in real time."
+      },
+      "employees": {
+        "title": "Staff",
+        "description": "Roles and permissions per branch, so everyone sees only what they need."
+      },
+      "branches": {
+        "title": "Branches",
+        "description": "Multiple locations with independent stock, prices, and hours under one account."
+      },
+      "suppliers": {
+        "title": "Suppliers",
+        "description": "Batch and expiration traceability, with each restock's supplier on record."
+      },
+      "campaigns": {
+        "title": "Campaigns",
+        "description": "Promotions and sale events with special pricing, scheduled whenever you want."
+      }
+    },
+    "cta": "Start for free"
   },
   "legal": {
     "acceptTerms": {

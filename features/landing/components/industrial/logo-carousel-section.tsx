@@ -22,10 +22,19 @@ const LOGOS: Array<{ id: LogoId; light: string; dark: string }> = [
   { id: 'gemini', light: '/logos/gemini_wordmark.svg', dark: '/logos/gemini_wordmark.svg' },
 ];
 
+// Rendered twice back to back so translateX(-50%) loops seamlessly. The
+// spacing is each item's own trailing margin (mr-16), not a flex `gap` on
+// the container — a `gap` only applies *between* items, so duplicating the
+// array adds one gap less than two full sets' worth (the join between set 1
+// and set 2 is counted once, not twice), landing -50% short of the real
+// seam and showing a dead gap before it snapped back. With every item
+// carrying its own margin, the row is just the same block repeated twice,
+// byte for byte, so halving its width always lands exactly on the repeat.
+const TRACK_LOGOS = [...LOGOS, ...LOGOS];
+
 /**
- * A narrow, auto-scrolling strip of the tools the product is built on. The
- * track is rendered twice back to back so an exact -50% slide loops
- * seamlessly, and hovering the track pauses it (Tailwind's
+ * A narrow, auto-scrolling strip of the tools the product is built on.
+ * Hovering the track pauses it (Tailwind's
  * hover:[animation-play-state:paused]) while the tooltip explains what that
  * tool is used for in the project.
  */
@@ -44,27 +53,30 @@ export function LogoCarouselSection({ logos }: { logos: LogosContent }) {
       </p>
 
       <div className="relative overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
-        <div className="flex w-max items-center gap-16 animate-marquee hover:[animation-play-state:paused]">
-          {[0, 1].map((copy) => (
-            <div key={copy} aria-hidden={copy === 1 || undefined} className="flex items-center gap-16">
-              {LOGOS.map((logo) => (
-                <Tooltip key={`${copy}-${logo.id}`}>
-                  <TooltipTrigger asChild>
-                    <span tabIndex={copy === 1 ? -1 : 0} className="inline-flex shrink-0 cursor-default items-center opacity-70 transition-opacity hover:opacity-100">
-                      <img
-                        src={isDark ? logo.dark : logo.light}
-                        alt={logos.items[logo.id].alt}
-                        className="h-6 w-auto object-contain"
-                      />
-                    </span>
-                  </TooltipTrigger>
-                  <TooltipContent side="top">
-                    <p>{logos.items[logo.id].usage}</p>
-                  </TooltipContent>
-                </Tooltip>
-              ))}
-            </div>
-          ))}
+        <div className="flex w-max items-center animate-marquee hover:[animation-play-state:paused]">
+          {TRACK_LOGOS.map((logo, index) => {
+            const isDuplicate = index >= LOGOS.length;
+            return (
+              <Tooltip key={`${isDuplicate ? 'dup' : 'orig'}-${logo.id}`}>
+                <TooltipTrigger asChild>
+                  <span
+                    aria-hidden={isDuplicate || undefined}
+                    tabIndex={isDuplicate ? -1 : 0}
+                    className="mr-16 inline-flex shrink-0 cursor-default items-center opacity-70 transition-opacity hover:opacity-100"
+                  >
+                    <img
+                      src={isDark ? logo.dark : logo.light}
+                      alt={logos.items[logo.id].alt}
+                      className="h-8 w-auto object-contain"
+                    />
+                  </span>
+                </TooltipTrigger>
+                <TooltipContent side="top">
+                  <p>{logos.items[logo.id].usage}</p>
+                </TooltipContent>
+              </Tooltip>
+            );
+          })}
         </div>
       </div>
     </div>

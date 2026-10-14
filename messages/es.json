@@ -4905,9 +4905,9 @@
     "hero": {
       "eyebrow": "Sistema de venta y stock",
       "readout": {
+        "free": "Creá tu cuenta gratis y empezá a vender",
         "modules": "Módulos en un solo panel",
-        "sync": "% de pedidos sincronizados al reconectar",
-        "response": "Horas de respuesta en soporte"
+        "setup": "Minutos para tener tu tienda lista"
       },
       "mockup": {
         "title": "Panel de ventas",
@@ -4917,7 +4917,8 @@
           "sales": "Ventas en tiempo real",
           "domain": "Subdominio propio",
           "ai": "IA integrada",
-          "whatsapp": "WhatsApp conectado"
+          "whatsapp": "WhatsApp conectado",
+          "mercadopago": "Pagos con Mercado Pago"
         }
       }
     },
@@ -5755,7 +5756,7 @@
       }
     }
   },
-  "about": {
+  "team": {
     "page": {
       "title": "Sobre Lanzate",
       "description": "Conoce más sobre Lanzate y nuestra misión de empoderar emprendedores."
@@ -5771,6 +5772,50 @@
       "paragraph3": "Y en el camino sumamos a Navi, nuestra mascota cohete y asistente de inteligencia artificial. Internamente la llamábamos Lanzatito — un nombre que nos encantó desde el primer boceto — pero el mundo la conoce como Navi. Si alguna vez la llamás por su nombre secreto... quizás te sorprenda. 🥚",
       "cta": "Comenzar"
     }
+  },
+  "about": {
+    "page": {
+      "title": "Módulos — Lanzate",
+      "description": "Conocé los módulos que hacen funcionar tu negocio en Lanzate, todo desde un solo panel."
+    },
+    "eyebrow": "Sistema completo",
+    "title": "Un módulo para cada parte de tu negocio.",
+    "subtitle": "Esto es lo que hay detrás de \"todo en un solo panel\": ocho sistemas que trabajan juntos desde el día uno.",
+    "modules": {
+      "inventory": {
+        "title": "Inventario",
+        "description": "Stock sincronizado entre sucursales, alertas de stock bajo y control de vencimientos por lote."
+      },
+      "orders": {
+        "title": "Pedidos",
+        "description": "Vendé desde el punto de venta o la tienda online — mismo catálogo, mismo stock, un solo flujo."
+      },
+      "payments": {
+        "title": "Pagos",
+        "description": "Mercado Pago, efectivo, transferencia y cuenta corriente, con conciliación automática."
+      },
+      "analytics": {
+        "title": "Análisis",
+        "description": "Métricas de ventas, productos top y rendimiento por sucursal, en tiempo real."
+      },
+      "employees": {
+        "title": "Empleados",
+        "description": "Roles y permisos por sucursal, para que cada quien vea solo lo que necesita."
+      },
+      "branches": {
+        "title": "Sucursales",
+        "description": "Múltiples locales con stock, precios y horarios independientes bajo una sola cuenta."
+      },
+      "suppliers": {
+        "title": "Proveedores",
+        "description": "Trazabilidad de lotes y vencimientos, con el proveedor de cada reposición a la vista."
+      },
+      "campaigns": {
+        "title": "Campañas",
+        "description": "Promociones y eventos de venta con precios especiales, programados cuando quieras."
+      }
+    },
+    "cta": "Empezar gratis"
   },
   "legal": {
     "acceptTerms": {
