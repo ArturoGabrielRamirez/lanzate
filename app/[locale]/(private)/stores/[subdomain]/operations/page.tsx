@@ -43,8 +43,8 @@ export default async function OperationsPage({ params }: StorefrontPageProps) {
 
   const mpConnection = await getStoreMpConnectionData(store.id);
   const mpHref = mpConnection?.status === 'CONNECTED'
-    ? `/${locale}/stores/${subdomain}/settings/payments/mp-account`
-    : `/${locale}/stores/${subdomain}/settings/payments`;
+    ? `/stores/${subdomain}/settings/payments/mp-account`
+    : `/stores/${subdomain}/settings/payments`;
 
   return (
     <div className="flex flex-col-reverse md:flex-row gap-4 pt-2">

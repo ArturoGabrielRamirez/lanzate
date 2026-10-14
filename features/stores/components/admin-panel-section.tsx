@@ -91,10 +91,11 @@ export function AdminPanelSection({
         {mpHref && (
           <AdminCard
             icon={MpLogoIcon}
-            iconVariant="default"
+            iconVariant="ghost"
             title={t('mercadopago.title')}
             subtitle={t('mercadopago.subtitle')}
             href={mpHref}
+            className="col-span-2 lg:col-span-1 xl:col-span-2"
           />
         )}
       </div>
