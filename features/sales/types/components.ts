@@ -126,6 +126,8 @@ export interface PosCartItemsProps {
 
 export interface PosSearchResultsProps {
   query: string
+  onChange: (value: string) => void
+  onScan?: () => void
   results: PosVariantResult[]
   isPending: boolean
   onAddToCart: (variant: PosVariantResult) => void
