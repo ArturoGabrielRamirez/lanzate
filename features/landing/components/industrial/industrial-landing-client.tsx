@@ -24,16 +24,16 @@ export function IndustrialLandingClient({ content }: { content: IndustrialLandin
       <div className="w-full self-stretch">
         <BlueprintFrame tag={content.frame.tag} rev={content.frame.rev}>
           <HeroPanel hero={content.hero} />
+          <BenefitsSection benefits={content.benefits} />
+          <SystemSection system={content.system} />
+          <IntelligenceSection intelligence={content.intelligence} />
+          <FlowSection flow={content.flow} />
           <TaglineSection
             eyebrow={content.tagline.eyebrow}
             line1={content.tagline.line1}
             line2={content.tagline.line2}
             figureCaption={content.tagline.figureCaption}
           />
-          <IntelligenceSection intelligence={content.intelligence} />
-          <SystemSection system={content.system} />
-          <BenefitsSection benefits={content.benefits} />
-          <FlowSection flow={content.flow} />
           <TeamSection team={content.team} />
           <ContactSection contact={content.contact} />
         </BlueprintFrame>

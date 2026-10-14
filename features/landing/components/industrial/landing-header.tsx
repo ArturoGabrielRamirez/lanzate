@@ -12,11 +12,11 @@ import { LAYOUT_HOME_ROUTE } from '@/features/layout/constants/routes';
 import { Link } from '@/i18n/navigation';
 
 const NAV_ANCHORS = [
-  { key: 'tagline', hash: '#declaracion' },
-  { key: 'intelligence', hash: '#navi' },
-  { key: 'system', hash: '#sistema' },
   { key: 'benefits', hash: '#beneficios' },
+  { key: 'system', hash: '#sistema' },
+  { key: 'intelligence', hash: '#navi' },
   { key: 'flow', hash: '#flujo' },
+  { key: 'tagline', hash: '#declaracion' },
   { key: 'team', hash: '#equipo' },
   { key: 'contact', hash: '#contacto' },
 ] as const;

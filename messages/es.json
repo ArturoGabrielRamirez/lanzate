@@ -4922,13 +4922,13 @@
       }
     },
     "tagline": {
-      "eyebrow": "01 / Declaración",
+      "eyebrow": "05 / Declaración",
       "line1": "Cada venta, cada producto, cada reposición.",
       "line2": "Con precisión de ingeniería, aunque tú no estés mirando.",
-      "figureCaption": "FIG. 01 — DECLARACIÓN"
+      "figureCaption": "FIG. 05 — DECLARACIÓN"
     },
     "intelligence": {
-      "eyebrow": "02 / Navi y WhatsApp",
+      "eyebrow": "03 / Navi y WhatsApp",
       "title": "Tu asistente de IA, adentro y en WhatsApp",
       "subtitle": "La misma inteligencia que gestiona tu panel responde a tus clientes por WhatsApp, sin que escribas una sola palabra.",
       "navi": {
@@ -4969,7 +4969,7 @@
       }
     },
     "system": {
-      "eyebrow": "03 / Sistema",
+      "eyebrow": "02 / Sistema",
       "title": "Todo tu negocio, en un solo panel.",
       "modules": {
         "inventory": "Inventario",
@@ -4983,7 +4983,7 @@
       }
     },
     "benefits": {
-      "eyebrow": "04 / Por qué elegirnos",
+      "eyebrow": "01 / Por qué elegirnos",
       "title": "Pensado para el día a día de tu negocio.",
       "subtitle": "Las herramientas que marcan la diferencia cuando estás ocupado vendiendo.",
       "rows": {
@@ -5013,7 +5013,7 @@
       }
     },
     "flow": {
-      "eyebrow": "05 / Flujo",
+      "eyebrow": "04 / Flujo",
       "title": "De la idea a la primera venta",
       "subtitle": "Tres pasos, sin pasos ocultos.",
       "steps": {
