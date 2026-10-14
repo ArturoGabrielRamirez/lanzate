@@ -2432,7 +2432,9 @@
           "empty": "No sales today",
           "noMethod": "No method",
           "openButton": "Today's sales",
-          "close": "Close"
+          "close": "Close",
+          "mpSectionTitle": "MP Payments",
+          "mpEmpty": "No recent payments"
         }
       }
     },

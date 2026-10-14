@@ -2441,7 +2441,9 @@
           "empty": "No hay ventas hoy",
           "noMethod": "Sin método",
           "openButton": "Últimas ventas",
-          "close": "Cerrar"
+          "close": "Cerrar",
+          "mpSectionTitle": "Cobros MP",
+          "mpEmpty": "No hay cobros recientes"
         }
       }
     },
