@@ -1,29 +1,35 @@
 'use client'
 
-import { Loader2, ShoppingCart } from 'lucide-react'
+import { ClipboardList, Loader2, Maximize2, ShoppingCart } from 'lucide-react'
 import { nanoid } from 'nanoid'
 import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useState } from 'react'
 import { toast } from 'sonner'
 
 import { BaseSurface } from '@/features/global/components/base-surface/base-surface'
+import { Button } from '@/features/global/components/button/button'
 import { Container } from '@/features/global/components/container'
 import { ConfirmDialog } from '@/features/global/components/dialog/confirm-dialog'
 import { Title } from '@/features/global/components/typography/title/title'
 import { useKeyboardShortcuts } from '@/features/global/hooks/use-keyboard-shortcuts'
+import { BlueprintFrame } from '@/features/landing/components/industrial/blueprint-frame'
 import { getVariantsStockAction } from '@/features/sales/actions/get-variants-stock.action'
 import { PosCheckoutFormDialog } from '@/features/sales/components/checkout-form/pos-checkout-form-dialog'
 import { usePosCheckoutContext } from '@/features/sales/components/checkout-form/pos-checkout-provider'
+import { PosBranchSelector } from '@/features/sales/components/pos-branch-selector'
 import { PosCartItems } from '@/features/sales/components/pos-cart-items'
 import { PosCheckoutFooter } from '@/features/sales/components/pos-checkout-footer'
 import { PosEmptyState } from '@/features/sales/components/pos-empty-state'
 import { PosHeader } from '@/features/sales/components/pos-header'
+import { PosHeaderIndicators } from '@/features/sales/components/pos-header-indicators'
 import { PosHideBottomNav } from '@/features/sales/components/pos-hide-bottom-nav'
 import { PosLastOrders } from '@/features/sales/components/pos-last-orders'
 import { PosLastOrdersDrawer } from '@/features/sales/components/pos-last-orders-drawer'
+import { PosSaleNumber } from '@/features/sales/components/pos-sale-number'
 import { PosScanFab } from '@/features/sales/components/pos-scan-fab'
 import { PosSearchBar } from '@/features/sales/components/pos-search-bar'
 import { PosSearchResults } from '@/features/sales/components/pos-search-results'
+import { PosStoreSelector } from '@/features/sales/components/pos-store-selector'
 import { PosTopProducts } from '@/features/sales/components/pos-top-products'
 import { useFullscreen } from '@/features/sales/hooks/use-fullscreen'
 import { useOfflineOrderSync } from '@/features/sales/hooks/use-offline-order-sync'
@@ -38,6 +44,7 @@ import type { PosStore, PosVariantResult } from '@/features/sales/types'
 import type { PosCheckoutFormState } from '@/features/sales/types/checkout-form.types'
 import { calculateShippingCost } from '@/features/sales/utils/calculate-shipping-cost'
 import { resolveBranchFulfillmentOptions } from '@/features/sales/utils/resolve-branch-fulfillment-options'
+import { useIsMobile } from '@/features/shadcn/hooks/use-mobile'
 import { getStoreCheckoutSettingsAction } from '@/features/stores/actions/get-store-checkout-settings.action'
 import type { CheckoutSettingsRow } from '@/features/stores/types/checkout-settings.types'
 import { useRouter } from '@/i18n/navigation'
@@ -48,6 +55,7 @@ function PosPageContentBody() {
   const router = useRouter()
   const t = useTranslations('store.sales.pos')
   const { isFullscreen, toggle: toggleFullscreen } = useFullscreen()
+  const isMobile = useIsMobile()
   const { selectedStore, setSelectedStore } = useSelectedStore()
   const { selectedBranch } = useSelectedBranch()
   const { isOpen: isCheckoutOpen, openDialog, setValues, values: checkoutValues } = usePosCheckoutContext()
@@ -288,21 +296,55 @@ function PosPageContentBody() {
     onOpenLastOrders: () => setLastOrdersOpen(true),
   })
 
-  return (
-    <div
-      className={isFullscreen ? 'fixed inset-0 z-200 bg-background flex flex-col pt-4' : 'contents'}
-    >
-      {/* Holds page focus so OS-level scanner keystrokes reach the DOM, not browser chrome */}
-      <input ref={scanInputRef} readOnly tabIndex={-1} className="sr-only" data-scan-input />
-      <PosHideBottomNav />
-      <Container className='grow flex pb-4 pt-4' innerClassName='grow flex flex-col'>
-        <div className='flex flex-col gap-4 grow min-h-0'>
-          <PosHeader
-            isFullscreen={isFullscreen}
-            onToggleFullscreen={toggleFullscreen}
-            onOpenLastOrders={() => setLastOrdersOpen(true)}
-          />
-          <PosSearchBar value={query} onChange={setQuery} onScan={() => setScanOpen(true)} />
+  // Non-fullscreen desktop: the store/branch/sale-number selectors and the
+  // connectivity + today's sales + fullscreen controls move into the
+  // blueprint's tag/rev bar instead of PosHeader, so they're null here to
+  // avoid mounting each selector's own data fetch twice (once in the bar,
+  // once in PosHeader) — see the header rendering below.
+  const showBlueprintBar = !isFullscreen && !isMobile
+  const blueprintTag = showBlueprintBar ? (
+    <>
+      <PosStoreSelector />
+      <PosBranchSelector />
+      <PosSaleNumber />
+    </>
+  ) : null
+  const blueprintRev = showBlueprintBar ? (
+    <>
+      <PosHeaderIndicators />
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        onClick={() => setLastOrdersOpen(true)}
+        tooltip={t('lastOrdersDrawer.openButton')}
+        className="text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800"
+        shortcutKey="L"
+      >
+        <ClipboardList className="w-4 h-4" />
+      </Button>
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        onClick={toggleFullscreen}
+        tooltip={t('enterFullscreen')}
+        className="text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800"
+        shortcutKey="F"
+      >
+        <Maximize2 className="w-4 h-4" />
+      </Button>
+    </>
+  ) : null
+
+  const mainContent = (
+    <div className='flex flex-col gap-4 grow min-h-0'>
+      {(isFullscreen || isMobile) && (
+        <PosHeader
+          isFullscreen={isFullscreen}
+          onToggleFullscreen={toggleFullscreen}
+          onOpenLastOrders={() => setLastOrdersOpen(true)}
+        />
+      )}
+      <PosSearchBar value={query} onChange={setQuery} onScan={() => setScanOpen(true)} />
           <div className="grid grid-cols-1 gap-4 flex-1 min-h-0 lg:grid-cols-[minmax(0,1fr)_420px]">
             <div className="hidden lg:flex flex-col gap-4 min-h-0">
               <div className="flex-1 min-h-0 overflow-y-auto">
@@ -384,8 +426,27 @@ function PosPageContentBody() {
               </div>
             </div>
           </div>
-        </div>
-      </Container>
+    </div>
+  )
+
+  return (
+    <div
+      className={isFullscreen ? 'fixed inset-0 z-200 bg-background flex flex-col pt-4' : 'contents'}
+    >
+      {/* Holds page focus so OS-level scanner keystrokes reach the DOM, not browser chrome */}
+      <input ref={scanInputRef} readOnly tabIndex={-1} className="sr-only" data-scan-input />
+      <PosHideBottomNav />
+      {showBlueprintBar ? (
+        <BlueprintFrame tag={blueprintTag} rev={blueprintRev} wide fixedPadding fillHeight>
+          <Container className='grow flex pb-4 pt-4' innerClassName='grow flex flex-col'>
+            {mainContent}
+          </Container>
+        </BlueprintFrame>
+      ) : (
+        <Container className='grow flex pb-4 pt-4' innerClassName='grow flex flex-col'>
+          {mainContent}
+        </Container>
+      )}
 
       <PosCheckoutFormDialog
         cartItems={cartItems}
