@@ -15,6 +15,7 @@ const NAV_ANCHORS = [
   { key: 'tagline', hash: '#declaracion' },
   { key: 'intelligence', hash: '#navi' },
   { key: 'system', hash: '#sistema' },
+  { key: 'benefits', hash: '#beneficios' },
   { key: 'flow', hash: '#flujo' },
   { key: 'team', hash: '#equipo' },
   { key: 'contact', hash: '#contacto' },

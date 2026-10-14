@@ -2,6 +2,7 @@
 
 import { MotionConfig } from 'motion/react';
 
+import { BenefitsSection } from '@/features/landing/components/industrial/benefits-section';
 import { BlueprintFrame } from '@/features/landing/components/industrial/blueprint-frame';
 import { ContactSection } from '@/features/landing/components/industrial/contact-section';
 import { FlowSection } from '@/features/landing/components/industrial/flow-section';
@@ -31,6 +32,7 @@ export function IndustrialLandingClient({ content }: { content: IndustrialLandin
           />
           <IntelligenceSection intelligence={content.intelligence} />
           <SystemSection system={content.system} />
+          <BenefitsSection benefits={content.benefits} />
           <FlowSection flow={content.flow} />
           <TeamSection team={content.team} />
           <ContactSection contact={content.contact} />
