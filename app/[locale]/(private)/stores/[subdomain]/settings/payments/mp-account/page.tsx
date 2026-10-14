@@ -41,23 +41,23 @@ export default async function MpAccountPage({ params }: StorefrontPageProps) {
   return (
     <div className="flex flex-col gap-6">
       <h1 className="text-xl font-semibold">{t('title')}</h1>
-      <div className="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-6 items-start">
-        <Suspense fallback={<MercadoPagoConnectSkeleton />}>
-          <PaymentsMercadoPagoConnectSection
-            storeId={storeId}
-            subdomain={subdomain}
-            locale={locale}
-            isOwner={true}
-          />
-        </Suspense>
+      <div className="grid grid-cols-1 lg:grid-cols-[420px_1fr] gap-6 items-start">
         <div className="flex flex-col gap-6">
+          <Suspense fallback={<MercadoPagoConnectSkeleton />}>
+            <PaymentsMercadoPagoConnectSection
+              storeId={storeId}
+              subdomain={subdomain}
+              locale={locale}
+              isOwner={true}
+            />
+          </Suspense>
           <Suspense fallback={<MpAccountBalanceSkeleton />}>
             <MpAccountBalanceFetcher storeId={storeId} />
           </Suspense>
-          <Suspense fallback={<MpRecentPaymentsSkeleton />}>
-            <MpRecentPaymentsFetcher storeId={storeId} />
-          </Suspense>
         </div>
+        <Suspense fallback={<MpRecentPaymentsSkeleton />}>
+          <MpRecentPaymentsFetcher storeId={storeId} />
+        </Suspense>
       </div>
     </div>
   );
