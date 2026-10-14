@@ -4892,13 +4892,13 @@
       }
     },
     "tagline": {
-      "eyebrow": "01 / Statement",
+      "eyebrow": "05 / Statement",
       "line1": "Every sale, every product, every restock.",
       "line2": "Tracked with engineering precision, even when you are not watching.",
-      "figureCaption": "FIG. 01 — STATEMENT"
+      "figureCaption": "FIG. 05 — STATEMENT"
     },
     "intelligence": {
-      "eyebrow": "02 / Navi and WhatsApp",
+      "eyebrow": "03 / Navi and WhatsApp",
       "title": "Your AI assistant, in the panel and on WhatsApp",
       "subtitle": "The same intelligence that runs your panel answers your customers on WhatsApp, without you typing a word.",
       "navi": {
@@ -4939,7 +4939,7 @@
       }
     },
     "system": {
-      "eyebrow": "03 / System",
+      "eyebrow": "02 / System",
       "title": "Your whole business, one panel.",
       "modules": {
         "inventory": "Inventory",
@@ -4953,7 +4953,7 @@
       }
     },
     "benefits": {
-      "eyebrow": "04 / Why choose us",
+      "eyebrow": "01 / Why choose us",
       "title": "Built for the day-to-day of your business.",
       "subtitle": "The tools that make the difference when you're busy selling.",
       "rows": {
@@ -4983,7 +4983,7 @@
       }
     },
     "flow": {
-      "eyebrow": "05 / Flow",
+      "eyebrow": "04 / Flow",
       "title": "From idea to first sale",
       "subtitle": "Three steps, no hidden steps.",
       "steps": {
