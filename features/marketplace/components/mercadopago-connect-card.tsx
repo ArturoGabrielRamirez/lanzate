@@ -146,19 +146,21 @@ export function MercadoPagoConnectCard({ storeId, initialStatus, accountType, su
               </div>
             )}
             <div className="flex justify-between gap-2">
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <span className="flex items-center gap-1 text-muted-foreground cursor-default">
-                      {t('commissionLabel')}
-                      <Info className="size-3 opacity-60" />
-                    </span>
-                  </TooltipTrigger>
-                  <TooltipContent side="top" className="max-w-60 text-center text-xs">
-                    {t('commissionTooltip')}
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
+              <span className="flex items-center gap-1 text-muted-foreground">
+                {t('commissionLabel')}
+                {MARKETPLACE_COMMISSION_BY_PLAN[accountType] > 0 && (
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Info className="size-3 opacity-60 cursor-help" />
+                      </TooltipTrigger>
+                      <TooltipContent side="top" className="max-w-60 text-center text-xs">
+                        {t('commissionTooltip')}
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+                )}
+              </span>
               <span className="font-medium">
                 {MARKETPLACE_COMMISSION_BY_PLAN[accountType] > 0
                   ? `${(MARKETPLACE_COMMISSION_BY_PLAN[accountType] * 100).toFixed(0)}%`

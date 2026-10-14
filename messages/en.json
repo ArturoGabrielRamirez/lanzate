@@ -1929,7 +1929,7 @@
           "commissionLabel": "Lanzate fee",
           "commissionNoFee": "No fee (PRO plan)",
           "viewAccountButton": "View account",
-          "commissionTooltip": "This fee applies only to QR code payments via MercadoPago. Cash, bank transfers, and alias payments have no Lanzate commission."
+          "commissionTooltip": "Only applies to QR generated at checkout. Cash, transfers, and alias have no fee. PRO and ENTERPRISE plans are exempt from this commission."
         }
       },
       "pos": {

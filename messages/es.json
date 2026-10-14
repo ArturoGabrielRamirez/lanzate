@@ -1938,7 +1938,7 @@
           "commissionLabel": "Comisión Lanzate",
           "commissionNoFee": "Sin comisión (plan PRO)",
           "viewAccountButton": "Ver cuenta",
-          "commissionTooltip": "Esta comisión aplica solo al cobro por QR de MercadoPago. Efectivo, transferencia y alias no tienen comisión de Lanzate."
+          "commissionTooltip": "Solo aplica al QR generado en caja. Efectivo, transferencia y alias no tienen comisión. Con plan PRO o ENTERPRISE esta comisión no aplica."
         }
       },
       "pos": {
