@@ -36,6 +36,7 @@ export function StoreSideNav({ subdomain, accessContext }: StoreSideNavProps) {
   const segments = afterBase.replace(/^\//, "").split("/");
   const segment = segments[0] ?? "";
   const subsegment = segments[1] ?? "";
+  const subsubsegment = segments[2] ?? "";
 
   const subNavLabels = {
     home: t("home"),
@@ -48,6 +49,7 @@ export function StoreSideNav({ subdomain, accessContext }: StoreSideNavProps) {
     expiry: t("expiry"),
     general: t("general"),
     payments: t("payments"),
+    mpAccount: t("mpAccount"),
     pos: t("pos"),
     alerts: t("alerts"),
     appearance: t("appearance"),
@@ -55,7 +57,7 @@ export function StoreSideNav({ subdomain, accessContext }: StoreSideNavProps) {
     danger: t("danger"),
   };
 
-  const allSectionItems = getSubNavButtons(storeBase, segment, subsegment, subNavLabels);
+  const allSectionItems = getSubNavButtons(storeBase, segment, subsegment, subNavLabels, subsubsegment);
 
   const isEmployee = accessContext && !accessContext.isOwner;
 

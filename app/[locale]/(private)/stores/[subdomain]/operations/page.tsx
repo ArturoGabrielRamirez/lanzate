@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 
+import { getStoreMpConnectionData } from '@/features/marketplace/data/get-store-mp-connection.data';
 import { getStoreDetailAction } from '@/features/stores/actions/get-store-detail.action';
 import { AdminPanelSection } from '@/features/stores/components/admin-panel-section';
 import { BranchSetupChecklist } from '@/features/stores/components/branch-setup-checklist';
@@ -40,6 +41,11 @@ export default async function OperationsPage({ params }: StorefrontPageProps) {
 
   const { store, productCount, branchCount, runningEventsCount, expiryAlertCount } = result.payload;
 
+  const mpConnection = await getStoreMpConnectionData(store.id);
+  const mpHref = mpConnection?.status === 'CONNECTED'
+    ? `/stores/${subdomain}/settings/payments/mp-account`
+    : `/stores/${subdomain}/settings/payments`;
+
   return (
     <div className="flex flex-col-reverse md:flex-row gap-4 pt-2">
       <AdminPanelSection
@@ -48,6 +54,7 @@ export default async function OperationsPage({ params }: StorefrontPageProps) {
         branchCount={branchCount}
         runningEventsCount={runningEventsCount}
         expiryAlertCount={expiryAlertCount}
+        mpHref={mpHref}
       />
       <BranchSetupChecklist storeId={store.id} />
     </div>

@@ -388,6 +388,7 @@ export function PosCheckoutFormContent({
             branchPaymentMethods={branchPaymentMethods}
             checkoutSettings={checkoutSettings}
             selectedStore={selectedStore ?? undefined}
+            mpFeeRate={selectedStore?.mpFeeRate}
             onClearCart={onClearCart}
             onMpQrPaid={() => setIsMpQrPaid(true)}
           />

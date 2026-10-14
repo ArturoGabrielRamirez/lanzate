@@ -155,6 +155,7 @@ function StoreAdminSidebarContent({ subdomain, storeId, accessContext }: StoreAd
     expiry: t("expiry"),
     general: t("general"),
     payments: t("payments"),
+    mpAccount: t("mpAccount"),
     pos: t("pos"),
     alerts: t("alerts"),
     appearance: t("appearance"),

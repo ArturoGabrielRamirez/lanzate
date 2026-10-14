@@ -1,6 +1,6 @@
 'use client'
 
-import { ExternalLink, Link2, Link2Off, RefreshCw } from 'lucide-react'
+import { ExternalLink, Info, Link2, Link2Off, RefreshCw } from 'lucide-react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
@@ -17,6 +17,8 @@ import { initiateMercadoPagoConnectAction } from '@/features/marketplace/actions
 import { MARKETPLACE_COMMISSION_BY_PLAN } from '@/features/marketplace/constants/commission.constants'
 import type { MercadoPagoConnectCardProps } from '@/features/marketplace/types/components'
 import { Badge } from '@/features/shadcn/components/ui/badge'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/features/shadcn/components/ui/tooltip'
+import { SiMercadopago } from 'react-icons/si'
 
 import type { MpConnectionStatus } from '@prisma/client'
 
@@ -98,14 +100,20 @@ export function MercadoPagoConnectCard({ storeId, initialStatus, accountType, su
         title={t('title')}
         description={t('description')}
         icon={
-          <span className="rounded-full p-1.5 md:p-2 block bg-primary/30">
-            <Link2 className="size-4 md:size-5 text-primary" />
-          </span>
-        }
+  <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-[#009EE3]">
+    <SiMercadopago className="size-7 text-white" />
+  </div>
+}
         action={
-          <Badge variant={BADGE_VARIANT_BY_STATUS[status.status]}>
-            {t(`status.${status.status}`)}
-          </Badge>
+          status.status === 'CONNECTED' ? (
+            <Badge className="bg-[#009EE3] text-white hover:bg-[#0085c3] border-transparent">
+              {t(`status.${status.status}`)}
+            </Badge>
+          ) : (
+            <Badge variant={BADGE_VARIANT_BY_STATUS[status.status]}>
+              {t(`status.${status.status}`)}
+            </Badge>
+          )
         }
       />
       <BaseCardContent className="flex flex-col gap-3">
@@ -138,7 +146,21 @@ export function MercadoPagoConnectCard({ storeId, initialStatus, accountType, su
               </div>
             )}
             <div className="flex justify-between gap-2">
-              <span className="text-muted-foreground">{t('commissionLabel')}</span>
+              <span className="flex items-center gap-1 text-muted-foreground">
+                {t('commissionLabel')}
+                {MARKETPLACE_COMMISSION_BY_PLAN[accountType] > 0 && (
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Info className="size-3 opacity-60 cursor-help" />
+                      </TooltipTrigger>
+                      <TooltipContent side="top" className="max-w-60 text-center text-xs">
+                        {t('commissionTooltip')}
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+                )}
+              </span>
               <span className="font-medium">
                 {MARKETPLACE_COMMISSION_BY_PLAN[accountType] > 0
                   ? `${(MARKETPLACE_COMMISSION_BY_PLAN[accountType] * 100).toFixed(0)}%`

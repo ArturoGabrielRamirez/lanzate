@@ -14,6 +14,7 @@ import type { ProductWithRelations, SerializedStore, SerializedVariant } from '@
 
 import type { AccountType, ProductReview, SurchargeType } from '@prisma/client';
 import type { LucideIcon } from 'lucide-react';
+import type React from 'react';
 
 export type { SerializedVariant };
 
@@ -105,10 +106,12 @@ export interface AdminPanelSectionProps {
     runningEventsCount: number;
     /** Count of active batches that are expired or near expiry */
     expiryAlertCount: number;
+    /** If present, shows an MP quick-action card linking to this href */
+    mpHref?: string;
 }
 
 export interface AdminCardProps {
-    icon: LucideIcon;
+    icon: React.ComponentType<{ className?: string }>;
     iconVariant?: import('@/features/global/types/item.types').ItemIconVariant;
     title: string;
     subtitle: string;

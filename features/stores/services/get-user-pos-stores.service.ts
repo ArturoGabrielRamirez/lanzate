@@ -8,6 +8,7 @@
  * @returns Array of PosStore items configured for POS
  */
 import type { PosStore } from "@/features/sales/types/pos.types";
+import { MARKETPLACE_COMMISSION_BY_PLAN } from "@/features/marketplace/constants/commission.constants";
 import { findUserPosStoresData } from "@/features/stores/data/find-user-pos-stores.data";
 
 export async function getUserPosStoresService(
@@ -34,6 +35,7 @@ export async function getUserPosStoresService(
     roundTotals: store.posSettings?.roundTotals ?? false,
     notesRequirement: (store.posSettings?.notesRequirement ?? "OPTIONAL") as PosStore["notesRequirement"],
     customerRequirement: (store.posSettings?.customerRequirement ?? "OPTIONAL") as PosStore["customerRequirement"],
+    mpFeeRate: MARKETPLACE_COMMISSION_BY_PLAN[store.owner?.subscription?.accountType ?? "FREE"],
   }));
 
   return posStores;
