@@ -37,11 +37,14 @@ export function PosSearchResults({ query, onChange, onScan, results, isPending, 
   // results), it settles at the top so the content has room to grow.
   const isCentered = view === 'idle' || view === 'empty'
 
-  const stateTransition = { duration: prefersReducedMotion ? 0 : 0.18, ease: 'easeOut' as const }
+  const stateTransition = { duration: prefersReducedMotion ? 0 : 0.22, ease: [0.2, 0, 0, 1] as const }
   const itemTransition = { duration: prefersReducedMotion ? 0 : 0.16, ease: 'easeOut' as const }
   // Layout (FLIP) transition for the search bar's center <-> top move —
   // Framer Motion animates this via transform, so it stays compositor-friendly.
   const barTransition = { duration: prefersReducedMotion ? 0 : 0.35, ease: [0.2, 0, 0, 1] as const }
+  // Micro-cascade stagger for result cards, capped so a large grid never
+  // drags the reveal out past ~200ms end to end.
+  const staggerDelay = (index: number) => (prefersReducedMotion ? 0 : Math.min(index, 8) * 0.025)
 
   return (
     <IndustrialCard
@@ -63,8 +66,8 @@ export function PosSearchResults({ query, onChange, onScan, results, isPending, 
           </span>
         ) : null
       }
-      className="w-full grow"
-      contentClassName={cn('gap-3 p-3', isCentered && 'grow items-center justify-center')}
+      className="w-full flex-1 min-h-0"
+      contentClassName={cn('gap-3 p-3 overflow-y-auto', isCentered && 'items-center justify-center')}
     >
       <motion.div layout transition={barTransition} className={cn('w-full', isCentered && 'max-w-md')}>
         <PosSearchBar value={query} onChange={onChange} onScan={onScan} />
@@ -73,9 +76,9 @@ export function PosSearchResults({ query, onChange, onScan, results, isPending, 
       <AnimatePresence initial={false} mode="popLayout">
         <motion.div
           key={view}
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -8 }}
+          initial={{ opacity: 0, y: 8, scale: 0.99 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: -8, scale: 0.99 }}
           transition={stateTransition}
           className={cn('w-full', isCentered ? 'flex justify-center' : 'grow')}
         >
@@ -123,7 +126,7 @@ export function PosSearchResults({ query, onChange, onScan, results, isPending, 
                       initial={{ opacity: 0, y: 8, scale: 0.98 }}
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: -8, scale: 0.98 }}
-                      transition={itemTransition}
+                      transition={{ ...itemTransition, delay: staggerDelay(index) }}
                       className={(isSelected || isAutoHighlighted) ? 'ring-2 ring-primary rounded-md' : undefined}
                       onClick={() => onSelectIndex?.(index)}
                     >
