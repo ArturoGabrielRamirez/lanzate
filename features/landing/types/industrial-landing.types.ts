@@ -14,6 +14,7 @@ export interface IndustrialLandingContent {
     tagline: string;
     intelligence: string;
     system: string;
+    benefits: string;
     flow: string;
     team: string;
     contact: string;
@@ -68,6 +69,12 @@ export interface IndustrialLandingContent {
     eyebrow: string;
     title: string;
     subtitle: string;
+    modules: string[];
+  };
+  benefits: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
     items: IndustrialFeatureItem[];
     rows: {
       barcode: { caption: string; readout: string };
@@ -91,6 +98,7 @@ export interface IndustrialLandingContent {
     overlayTitle: string;
     overlaySubtitle: string;
     body: string;
+    readMoreLabel: string;
     figureCaption: string;
   };
   contact: {

@@ -4803,7 +4803,7 @@
       "titleBefore": "Todo lo que necesitás,",
       "titleHighlight": "listo para usar",
       "titleAfter": "",
-      "subtitle": "Inventario, pedidos, pagos y análisis — todo en un solo lugar desde el primer día.",
+      "subtitle": "Stock, ventas, equipo, sucursales y marketing — todo tu negocio en un solo panel desde el día uno.",
       "overlay": {
         "title": "Diseñado para cada etapa",
         "subtitle": "Desde tu primera venta hasta la milésima, Lanzate crece contigo."
@@ -4822,8 +4822,8 @@
           "description": "Tu tienda vive en tumarca.lanzate.com — lista para compartir desde el día uno."
         },
         "speed": {
-          "title": "Funciona sin internet",
-          "description": "Seguí vendiendo aunque no haya conexión. Los pedidos se sincronizan solos cuando volvés."
+          "title": "Multi-sucursal en tiempo real",
+          "description": "Gestioná el stock de todas tus sucursales desde un solo panel, siempre al día."
         }
       }
     },
@@ -4835,7 +4835,8 @@
       "overlay": {
         "title": "Nuestra historia",
         "subtitle": "Fundado por emprendedores, para emprendedores.",
-        "body": "Creado por Horacio Gutierrez y Arturo Gabriel Ramirez — dos desarrolladores que creyeron que gestionar un negocio debía ser simple, no costoso. Desde tiendas con marca propia hasta un punto de venta móvil que sobrevive los cortes de luz, cada feature nació de una necesidad real. El equipo lo completa Felipe, su gato y Vicepresidente Junior de Apoyo Moral."
+        "body": "Creado por Horacio Gutierrez y Arturo Gabriel Ramirez — dos desarrolladores que creyeron que gestionar un negocio debía ser simple, no costoso. Desde tiendas con marca propia hasta un punto de venta móvil que sobrevive los cortes de luz, cada feature nació de una necesidad real. El equipo lo completa Felipe, su gato y Vicepresidente Junior de Apoyo Moral. Lo que empezó como una herramienta para resolver nuestro propio negocio terminó siendo el sistema que hoy usan decenas de emprendedores…",
+        "readMore": "Conocé la historia completa"
       }
     },
     "contact": {
@@ -4845,7 +4846,7 @@
       "subtitle": "¿Tenés preguntas? ¿Querés una demo? Estamos aquí y respondemos rápido.",
       "overlay": {
         "title": "Contáctanos",
-        "subtitle": "hola@lanzate.com — respondemos en menos de 24 horas."
+        "subtitle": "marketing@lanzate.app — respondemos en menos de 24 horas."
       },
       "form": {
         "email": {
@@ -4892,6 +4893,7 @@
       "tagline": "Declaración",
       "intelligence": "Navi",
       "system": "Sistema",
+      "benefits": "Beneficios",
       "flow": "Flujo",
       "team": "Equipo",
       "contact": "Contacto"
@@ -4944,7 +4946,22 @@
     },
     "system": {
       "eyebrow": "03 / Sistema",
-      "title": "Cuatro módulos. Un solo panel.",
+      "title": "Todo tu negocio, en un solo panel.",
+      "modules": {
+        "inventory": "Inventario",
+        "orders": "Pedidos",
+        "payments": "Pagos",
+        "analytics": "Análisis",
+        "employees": "Empleados",
+        "branches": "Sucursales",
+        "suppliers": "Proveedores",
+        "campaigns": "Campañas"
+      }
+    },
+    "benefits": {
+      "eyebrow": "04 / Por qué elegirnos",
+      "title": "Pensado para el día a día de tu negocio.",
+      "subtitle": "Las herramientas que marcan la diferencia cuando estás ocupado vendiendo.",
       "rows": {
         "barcode": {
           "caption": "Escaneo activo",
@@ -4961,14 +4978,14 @@
           "preview": "tumarca.lanzate.com"
         },
         "speed": {
-          "caption": "Estado de conexión",
-          "offline": "Sin conexión",
-          "online": "Sincronizado"
+          "caption": "Sincronización entre sucursales",
+          "offline": "Sincronizando...",
+          "online": "3 sucursales al día"
         }
       }
     },
     "flow": {
-      "eyebrow": "04 / Flujo",
+      "eyebrow": "05 / Flujo",
       "title": "De la idea a la primera venta",
       "subtitle": "Tres pasos, sin pasos ocultos.",
       "steps": {
@@ -4982,17 +4999,17 @@
         },
         "step3": {
           "title": "Empezá a vender",
-          "description": "Recibí pedidos online o registrálos en el punto de venta, con o sin internet."
+          "description": "Recibí pedidos online o registrálos al instante en el punto de venta."
         }
       }
     },
     "team": {
-      "eyebrow": "05 / Equipo",
-      "figureCaption": "FIG. 05 — EQUIPO"
+      "eyebrow": "06 / Equipo",
+      "figureCaption": "FIG. 06 — EQUIPO"
     },
     "contact": {
-      "eyebrow": "06 / Contacto",
-      "figureCaption": "FIG. 06 — CONTACTO"
+      "eyebrow": "07 / Contacto",
+      "figureCaption": "FIG. 07 — CONTACTO"
     }
   },
   "storefront": {

@@ -4799,7 +4799,7 @@
       "titleBefore": "Everything you need,",
       "titleHighlight": "out of the box",
       "titleAfter": "",
-      "subtitle": "Inventory, orders, payments and analytics — all in one place from day one.",
+      "subtitle": "Stock, sales, staff, branches and marketing — your whole business on one panel from day one.",
       "overlay": {
         "title": "Built for every stage",
         "subtitle": "From your first sale to your thousandth, Lanzate scales with you."
@@ -4818,8 +4818,8 @@
           "description": "Your store lives at yourbrand.lanzate.com — ready to share from day one."
         },
         "speed": {
-          "title": "Works offline",
-          "description": "Keep selling even without internet. Orders sync automatically when you're back online."
+          "title": "Real-time multi-branch",
+          "description": "Manage stock across every branch from a single panel, always up to date."
         }
       }
     },
@@ -4831,7 +4831,8 @@
       "overlay": {
         "title": "Our story",
         "subtitle": "Founded by builders, for builders.",
-        "body": "Built by Horacio Gutierrez and Arturo Gabriel Ramirez — two developers who believed running a business should be simple, not expensive. From branded storefronts to a mobile POS that survives power outages, every feature was born from a real need. The team is completed by Felipe, their cat and Junior Vice President of Moral Support."
+        "body": "Built by Horacio Gutierrez and Arturo Gabriel Ramirez — two developers who believed running a business should be simple, not expensive. From branded storefronts to a mobile POS that survives power outages, every feature was born from a real need. The team is completed by Felipe, their cat and Junior Vice President of Moral Support. What started as a tool to solve our own business ended up being the system dozens of entrepreneurs use today…",
+        "readMore": "Read the full story"
       }
     },
     "contact": {
@@ -4841,7 +4842,7 @@
       "subtitle": "Have questions? Want a demo? We're here and we respond fast.",
       "overlay": {
         "title": "Get in touch",
-        "subtitle": "hello@lanzate.com — we respond within 24 hours."
+        "subtitle": "marketing@lanzate.app — we respond within 24 hours."
       },
       "form": {
         "email": {
@@ -4888,6 +4889,7 @@
       "tagline": "Statement",
       "intelligence": "Navi",
       "system": "System",
+      "benefits": "Benefits",
       "flow": "Flow",
       "team": "Team",
       "contact": "Contact"
@@ -4940,7 +4942,22 @@
     },
     "system": {
       "eyebrow": "03 / System",
-      "title": "Four modules. One panel.",
+      "title": "Your whole business, one panel.",
+      "modules": {
+        "inventory": "Inventory",
+        "orders": "Orders",
+        "payments": "Payments",
+        "analytics": "Analytics",
+        "employees": "Staff",
+        "branches": "Branches",
+        "suppliers": "Suppliers",
+        "campaigns": "Campaigns"
+      }
+    },
+    "benefits": {
+      "eyebrow": "04 / Why choose us",
+      "title": "Built for the day-to-day of your business.",
+      "subtitle": "The tools that make the difference when you're busy selling.",
       "rows": {
         "barcode": {
           "caption": "Active scan",
@@ -4957,14 +4974,14 @@
           "preview": "yourbrand.lanzate.com"
         },
         "speed": {
-          "caption": "Connection status",
-          "offline": "Offline",
-          "online": "Synced"
+          "caption": "Branch sync",
+          "offline": "Syncing...",
+          "online": "3 branches up to date"
         }
       }
     },
     "flow": {
-      "eyebrow": "04 / Flow",
+      "eyebrow": "05 / Flow",
       "title": "From idea to first sale",
       "subtitle": "Three steps, no hidden steps.",
       "steps": {
@@ -4978,17 +4995,17 @@
         },
         "step3": {
           "title": "Start selling",
-          "description": "Take orders online or ring them up at the register, with or without internet."
+          "description": "Take orders online or ring them up instantly at the register."
         }
       }
     },
     "team": {
-      "eyebrow": "05 / Team",
-      "figureCaption": "FIG. 05 — TEAM"
+      "eyebrow": "06 / Team",
+      "figureCaption": "FIG. 06 — TEAM"
     },
     "contact": {
-      "eyebrow": "06 / Contact",
-      "figureCaption": "FIG. 06 — CONTACT"
+      "eyebrow": "07 / Contact",
+      "figureCaption": "FIG. 07 — CONTACT"
     }
   },
   "storefront": {
