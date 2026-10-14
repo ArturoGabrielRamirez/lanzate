@@ -26,10 +26,11 @@ export function PosCheckoutFormDialog({
         openDialog()
       } else {
         closeDialog()
-        reset()
+        // Do NOT reset here — preserve form state for accidental closes.
+        // reset() is called only after a successful order in PosCheckoutFormContent.
       }
     },
-    [openDialog, closeDialog, reset]
+    [openDialog, closeDialog]
   )
 
   const handleSuccess = useCallback(
