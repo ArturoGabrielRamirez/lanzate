@@ -49,12 +49,16 @@ export default async function MpAccountPage({ params }: StorefrontPageProps) {
       </Suspense>
       {isConnected && (
         <div className="grid grid-cols-1 md:grid-cols-[280px_1fr] gap-6 items-start">
-          <Suspense fallback={<MpAccountBalanceSkeleton />}>
-            <MpAccountBalanceFetcher storeId={storeId} />
-          </Suspense>
-          <Suspense fallback={<MpRecentPaymentsSkeleton />}>
-            <MpRecentPaymentsFetcher storeId={storeId} />
-          </Suspense>
+          <div>
+            <Suspense fallback={<MpAccountBalanceSkeleton />}>
+              <MpAccountBalanceFetcher storeId={storeId} />
+            </Suspense>
+          </div>
+          <div>
+            <Suspense fallback={<MpRecentPaymentsSkeleton />}>
+              <MpRecentPaymentsFetcher storeId={storeId} />
+            </Suspense>
+          </div>
         </div>
       )}
     </div>
