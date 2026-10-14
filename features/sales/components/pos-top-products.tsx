@@ -43,7 +43,7 @@ function PosTopProducts({ storeId, subdomain, onProductClick }: PosTopProductsPr
       className="w-full"
       contentClassName="p-3"
     >
-      <div className="grid grid-cols-4 gap-2">
+      <div className="grid grid-cols-2 md:grid-cols-4aun gap-2">
         <TooltipProvider>
           {slots.map((product, i) =>
             product ? (
@@ -51,6 +51,7 @@ function PosTopProducts({ storeId, subdomain, onProductClick }: PosTopProductsPr
                 key={product.productId}
                 layout="vertical"
                 size="sm"
+                rounded={"sm"}
                 interactive={!!onProductClick}
                 icon={<ProductThumb imageUrl={product.imageUrl} name={product.productName} />}
                 label={product.productName}

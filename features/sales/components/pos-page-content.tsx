@@ -342,7 +342,7 @@ function PosPageContentBody() {
       )}
       <div className="grid grid-cols-1 flex-1 min-h-0 lg:grid-cols-[minmax(0,1fr)_420px]">
         <div className="hidden lg:flex flex-col gap-4 min-h-0">
-          <div className="flex-1 min-h-0 overflow-y-auto">
+          <div className="flex-1 min-h-0 flex flex-col">
             <PosSearchResults
               query={query}
               onChange={setQuery}
@@ -363,7 +363,7 @@ function PosPageContentBody() {
 
         <div className="relative flex flex-col gap-4 min-h-0 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-8rem)]">
           {query.length > 0 && (
-            <div className="absolute inset-0 z-10 overflow-y-auto rounded-md bg-background/85 backdrop-blur-md lg:hidden">
+            <div className="absolute inset-0 z-10 flex flex-col rounded-md bg-background/85 backdrop-blur-md lg:hidden">
               <PosSearchResults
                 query={query}
                 onChange={setQuery}
