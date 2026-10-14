@@ -18,7 +18,7 @@ import { MARKETPLACE_COMMISSION_BY_PLAN } from '@/features/marketplace/constants
 import type { MercadoPagoConnectCardProps } from '@/features/marketplace/types/components'
 import { Badge } from '@/features/shadcn/components/ui/badge'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/features/shadcn/components/ui/tooltip'
-import { MpLogo } from '@/features/marketplace/components/mp-logo'
+import { SiMercadopago } from 'react-icons/si'
 
 import type { MpConnectionStatus } from '@prisma/client'
 
@@ -99,7 +99,11 @@ export function MercadoPagoConnectCard({ storeId, initialStatus, accountType, su
       <BaseCardHeader
         title={t('title')}
         description={t('description')}
-        icon={<MpLogo size={36} className="rounded-lg" />}
+        icon={
+  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#009EE3]">
+    <SiMercadopago className="size-5 text-white" />
+  </div>
+}
         action={
           status.status === 'CONNECTED' ? (
             <Badge className="bg-[#009EE3] text-white hover:bg-[#0085c3] border-transparent">
