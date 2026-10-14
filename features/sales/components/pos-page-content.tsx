@@ -295,7 +295,7 @@ function PosPageContentBody() {
       {/* Holds page focus so OS-level scanner keystrokes reach the DOM, not browser chrome */}
       <input ref={scanInputRef} readOnly tabIndex={-1} className="sr-only" data-scan-input />
       <PosHideBottomNav />
-      <Container className='grow flex pb-4' innerClassName='grow flex flex-col'>
+      <Container className='grow flex pb-4 pt-4' innerClassName='grow flex flex-col'>
         <div className='flex flex-col gap-4 grow min-h-0'>
           <PosHeader
             isFullscreen={isFullscreen}

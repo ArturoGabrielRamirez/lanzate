@@ -15,7 +15,7 @@ export function ListLayoutToggle({
     <Button
       variant="outline"
       size="sm"
-      className="h-9 w-9 shrink-0 p-0"
+      className="h-9 w-9 shrink-0 p-0 rounded-[4px]"
       aria-label={layout === 'row' ? switchToGridLabel : switchToRowLabel}
       onClick={() => onLayoutChange(layout === 'row' ? 'grid' : 'row')}
     >
