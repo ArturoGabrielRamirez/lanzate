@@ -100,8 +100,8 @@ export function MercadoPagoConnectCard({ storeId, initialStatus, accountType, su
         title={t('title')}
         description={t('description')}
         icon={
-  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#009EE3]">
-    <SiMercadopago className="size-5 text-white" />
+  <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-[#009EE3]">
+    <SiMercadopago className="size-7 text-white" />
   </div>
 }
         action={
