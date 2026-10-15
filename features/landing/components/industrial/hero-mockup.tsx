@@ -4,7 +4,9 @@ import { motion, useMotionValue, useSpring, useTransform, type MotionValue } fro
 import { useRef } from 'react';
 
 import type { HeroMockupProps } from '@/features/landing/types/industrial-landing.types';
+
 import type { PointerEvent } from 'react';
+
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 

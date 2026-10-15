@@ -30,7 +30,6 @@ import {
 } from '@/features/shadcn/components/ui/sheet'
 import { Link } from '@/i18n/navigation'
 
-
 function MpPaymentsSection({ storeId, open }: { storeId: string | null; open: boolean }) {
   const t = useTranslations('store.sales.pos.lastOrdersDrawer')
   const [payments, setPayments] = useState<MpPaymentSummary[]>([])
