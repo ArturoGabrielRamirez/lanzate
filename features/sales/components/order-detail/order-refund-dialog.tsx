@@ -28,12 +28,14 @@ function MpRefundEntry({
   currency,
   canProcessRefunds,
   onSuccess,
+  hideHeader = false,
 }: {
   orderId: string
   entry: OrderRefundableEntry
   currency: string
   canProcessRefunds: boolean
   onSuccess: () => void
+  hideHeader?: boolean
 }) {
   const t = useTranslations('orders')
   const [error, setError] = useState(false)
@@ -123,11 +125,16 @@ function MpRefundEntry({
   }
 
   return (
-    <div className="flex flex-col gap-2 rounded-lg border border-[#009EE3]/30 bg-[#009EE3]/5 px-3 py-3 dark:border-[#009EE3]/20">
-      <div className="flex items-center gap-1.5">
-        <SiMercadopago className="size-4 text-[#009EE3] shrink-0" />
-        <p className="text-sm font-medium">{t('detail.mpRefund.title')}</p>
-      </div>
+    <div className={cn(
+      'flex flex-col gap-2',
+      !hideHeader && 'rounded-lg border border-[#009EE3]/30 bg-[#009EE3]/5 px-3 py-3 dark:border-[#009EE3]/20',
+    )}>
+      {!hideHeader && (
+        <div className="flex items-center gap-1.5">
+          <SiMercadopago className="size-4 text-[#009EE3] shrink-0" />
+          <p className="text-sm font-medium">{t('detail.mpRefund.title')}</p>
+        </div>
+      )}
       <p className="text-xs text-muted-foreground">{t('detail.mpRefund.description', { amount: formattedAmount })}</p>
 
       <Form<MpRefundFormValues>
@@ -256,11 +263,23 @@ export function OrderRefundDialog({
 
   return (
     <Dialog responsive="drawer-mobile" open={open} onOpenChange={onOpenChange}>
-      <DialogContent size="sm">
+      <DialogContent
+        size="sm"
+        className={hasMpWithId ? 'border-[#009EE3]/25 bg-[#009EE3]/5 dark:bg-[#009EE3]/10' : undefined}
+      >
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <ArrowDownCircle className="h-5 w-5 text-primary" />
-            {t('detail.actions.refund')}
+            {hasMpWithId ? (
+              <>
+                <SiMercadopago className="size-5 text-[#009EE3] shrink-0" />
+                <span className="text-[#009EE3]">{t('detail.mpRefund.title')}</span>
+              </>
+            ) : (
+              <>
+                <ArrowDownCircle className="h-5 w-5 text-primary" />
+                {t('detail.actions.refund')}
+              </>
+            )}
           </DialogTitle>
           {!hasMpWithId && (
             <DialogDescription>
@@ -270,15 +289,14 @@ export function OrderRefundDialog({
         </DialogHeader>
 
         {hasMpWithId ? (
-          <div className="py-2">
-            <MpRefundEntry
-              orderId={orderId}
-              entry={mpEntry}
-              currency={currency}
-              canProcessRefunds={canProcessRefunds}
-              onSuccess={handleSuccess}
-            />
-          </div>
+          <MpRefundEntry
+            orderId={orderId}
+            entry={mpEntry}
+            currency={currency}
+            canProcessRefunds={canProcessRefunds}
+            onSuccess={handleSuccess}
+            hideHeader
+          />
         ) : (
           <ManualRefundForm
             orderId={orderId}
