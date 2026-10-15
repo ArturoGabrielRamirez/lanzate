@@ -23,41 +23,14 @@ export const brandContainerVariants = cva("flex", {
     },
 })
 
-export const brandIconContainerVariants = cva(
-    "flex items-center justify-center rounded-md shrink-0",
-    {
-        variants: {
-            color: {
-                primary: "bg-primary",
-                light: "bg-white/15",
-                dark: "bg-foreground",
-            },
-            size: {
-                sm: "h-6 w-6",
-                md: "h-8 w-8",
-            },
-        },
-        defaultVariants: {
-            color: "primary",
-            size: "md",
-        },
-    }
-)
-
-export const brandIconVariants = cva("", {
+export const brandMarkVariants = cva("shrink-0", {
     variants: {
-        color: {
-            primary: "text-primary-foreground",
-            light: "text-white",
-            dark: "text-background",
-        },
         size: {
-            sm: "h-3.5 w-3.5",
-            md: "h-5 w-5",
+            sm: "h-6 w-6",
+            md: "h-8 w-8",
         },
     },
     defaultVariants: {
-        color: "primary",
         size: "md",
     },
 })

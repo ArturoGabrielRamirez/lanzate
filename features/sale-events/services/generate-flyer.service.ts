@@ -13,6 +13,7 @@ import path from 'node:path';
 
 import React from 'react';
 
+import { BRAND_LOGO_RELATIVE_PATH } from '@/features/global/constants/brand-assets.constants';
 import type { FlyerStoreInfo, SaleEventWithProducts } from '@/features/sale-events/types';
 import { SaleEventDiscountType, SaleEventScope } from '@/features/sale-events/types';
 
@@ -33,7 +34,7 @@ let lanzateLogoDataUri: string | null | undefined;
 function getLanzateLogoDataUri(): string | null {
   if (lanzateLogoDataUri !== undefined) return lanzateLogoDataUri;
   try {
-    const logoPath = path.join(process.cwd(), 'public', 'logo.png');
+    const logoPath = path.join(process.cwd(), 'public', BRAND_LOGO_RELATIVE_PATH);
     const buffer = readFileSync(logoPath);
     lanzateLogoDataUri = `data:image/png;base64,${buffer.toString('base64')}`;
   } catch {
