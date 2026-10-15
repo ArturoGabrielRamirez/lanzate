@@ -1730,7 +1730,8 @@
       "goToHistory": "History",
       "disabledBadge": "Disabled",
       "employeeBadge": "Employee",
-      "noDescription": "No description"
+      "noDescription": "No description",
+      "tag": "STORE"
     },
     "storeTabs": {
       "products": "Products",

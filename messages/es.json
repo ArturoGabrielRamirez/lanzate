@@ -1739,7 +1739,8 @@
       "goToHistory": "Historial",
       "disabledBadge": "Deshabilitada",
       "employeeBadge": "Empleado",
-      "noDescription": "Sin descripción"
+      "noDescription": "Sin descripción",
+      "tag": "TIENDA"
     },
     "storeTabs": {
       "products": "Productos",

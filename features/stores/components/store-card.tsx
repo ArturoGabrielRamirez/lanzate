@@ -230,7 +230,7 @@ export function StoreCard({
 
           <DropDrawer>
             <IndustrialCard
-              tag={`STORE — ${String(index + 1).padStart(2, '0')}`}
+              tag={`${t("tag")} — ${String(index + 1).padStart(2, '0')}`}
               rev={formatDate(store.createdAt)}
               hover
               className="w-full"
@@ -480,7 +480,7 @@ export function StoreCard({
           )}
 
           <IndustrialCard
-            tag={`STORE — ${String(index + 1).padStart(2, '0')}`}
+            tag={`${t("tag")} — ${String(index + 1).padStart(2, '0')}`}
             rev={formatDate(store.createdAt)}
             hover
             interactive
