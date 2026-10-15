@@ -821,12 +821,11 @@
       "batchAlreadyApproved": "This adjustment has already been approved",
       "batchBranchArchived": "Can't approve this adjustment: the batch's branch has been archived",
       "batchNotOnHold": "This batch doesn't have a pending supplier credit hold",
-      "creditedQuantityExceedsBatch": "Credited quantity can't exceed the batch quantity",
+      "creditedQuantityExceedsBatch": "The credited quantity cannot exceed the batch quantity.",
       "productHasUntrackedStock": "This product already has stock that isn't declared in any batch. Adjust that stock to zero, or declare it as a batch first, before enabling expiry tracking.",
       "createFailed": "Failed to create batch",
       "actionFailed": "Failed to perform action on batch",
-      "ownerPendingDeletion": "Batches can't be created while there's a pending account deletion — yours or the store owner's.",
-      "creditedQuantityExceedsBatch": "The credited quantity cannot exceed the batch quantity."
+      "ownerPendingDeletion": "Batches can't be created while there's a pending account deletion — yours or the store owner's."
     },
     "employees": {
       "cannotInviteSelf": "The store owner cannot accept an invitation as an employee",
@@ -1366,6 +1365,7 @@
       "createProduct": "Create product",
       "editStore": "Edit store",
       "settings": "Settings",
+      "mercadopago": "MP Payments",
       "moreOptions": "More options",
       "editProduct": "Edit product",
       "deleteProduct": "Delete product",
@@ -1424,6 +1424,10 @@
         "alertCount": "{count, plural, one {# batch expiring} other {# batches expiring}}",
         "allClear": "All clear",
         "subtitle": "Expiry tracking"
+      },
+      "mercadopago": {
+        "title": "MercadoPago",
+        "subtitle": "Payments & MP account"
       },
       "settings": "Settings",
       "settingsSubtitle": "Store settings"
@@ -1638,6 +1642,7 @@
       "general": "General",
       "appearance": "Appearance",
       "payments": "Payments",
+      "mpAccount": "MP Account",
       "pos": "POS / Register",
       "alerts": "Alerts",
       "legal": "Legal",
@@ -1788,6 +1793,7 @@
       "settings": "Settings",
       "settingsGeneral": "General settings",
       "settingsPayments": "Payments",
+      "settingsMpAccount": "MercadoPago Account",
       "settingsPos": "POS / Register",
       "settingsAlerts": "Alerts",
       "settingsAppearance": "Appearance",
@@ -1922,7 +1928,8 @@
           "refreshError": "We couldn't refresh the connection status. Please try again.",
           "commissionLabel": "Lanzate fee",
           "commissionNoFee": "No fee (PRO plan)",
-          "viewAccountButton": "View account"
+          "viewAccountButton": "View account",
+          "commissionTooltip": "Only applies to QR generated at checkout. Cash, transfers, and alias have no fee. PRO and ENTERPRISE plans are exempt from this commission."
         }
       },
       "pos": {
@@ -2414,7 +2421,13 @@
             "paid": "Payment received!",
             "paidAmount": "Payment received! {amount}",
             "expired": "QR expired — generate a new one",
-            "clearCart": "Clear cart"
+            "clearCart": "Clear cart",
+            "tabQr": "Dynamic QR",
+            "tabAlias": "Alias / Transfer",
+            "aliasLabel": "MercadoPago Alias",
+            "paymentLinkLabel": "Payment link",
+            "commissionNote": "+2% Lanzate fee",
+            "noCommissionNote": "No Lanzate fee"
           }
         },
         "noAddress": "No address",
@@ -2424,7 +2437,9 @@
           "empty": "No sales today",
           "noMethod": "No method",
           "openButton": "Today's sales",
-          "close": "Close"
+          "close": "Close",
+          "mpSectionTitle": "MP Payments",
+          "mpEmpty": "No recent payments"
         }
       }
     },
@@ -3299,7 +3314,8 @@
       "unexpected": "An unexpected error occurred",
       "stepNotValid": "Step is not valid",
       "hookMisuseBottomNav": "useBottomNav must be used within a BottomNavProvider",
-      "hookMisusePrivateHeader": "usePrivateHeader must be used within a PrivateHeaderProvider"
+      "hookMisusePrivateHeader": "usePrivateHeader must be used within a PrivateHeaderProvider",
+      "hookMisuseStorePageHeader": "useStorePageHeaderOverride must be used within a StorePageBlueprintFrame"
     },
     "prisma": {
       "uniqueConstraint": "A record with this {field} already exists",
@@ -3653,6 +3669,19 @@
         "hint": "You have up to 14 business days to submit evidence (proof of delivery, screenshots, etc.) in the MercadoPago portal.",
         "cta": "Manage in MercadoPago"
       },
+      "mpRefund": {
+        "title": "Payment refund",
+        "description": "Refund {amount} to the buyer directly through MercadoPago.",
+        "button": "Refund via MercadoPago",
+        "processing": "Processing refund...",
+        "succeeded": "Refund processed",
+        "failed": "The automatic refund could not be processed.",
+        "failedLink": "Do it from MercadoPago",
+        "noPermission": "You don't have permission to process refunds.",
+        "loadingEmail": "Looking up buyer information...",
+        "copyEmail": "Copy email",
+        "copied": "Copied!"
+      },
       "addPaymentDescription": "Pending amount: {pending}",
       "lockedAmountHint": "Amount locked — multiple payments are disabled for this store.",
       "refundDescription": "Refund up to {amount} back to the customer. This records the refund in Lanzate — if the payment was made via MercadoPago, issue the actual money transfer from your MercadoPago account (Activity → Refund money); it isn't triggered automatically from here.",
@@ -3679,7 +3708,9 @@
         "reasonLabel": "Reason (optional)",
         "stockReturnModeLabel": "Stock return",
         "restockAll": "Return all items to stock",
-        "noRestock": "Do not return to stock"
+        "noRestock": "Do not return to stock",
+        "mpRefundWarning": "This order was paid with MercadoPago. Once cancelled, you can refund the payment directly from the order detail.",
+        "mpRefundLink": "Go to MercadoPago Activity"
       },
       "datasheet": {
         "title": "Datasheet",
@@ -4781,12 +4812,16 @@
       "titleBefore": "Everything you need,",
       "titleHighlight": "out of the box",
       "titleAfter": "",
-      "subtitle": "Inventory, orders, payments and analytics — all in one place from day one.",
+      "subtitle": "Stock, sales, staff, branches and marketing — your whole business on one panel from day one.",
       "overlay": {
         "title": "Built for every stage",
         "subtitle": "From your first sale to your thousandth, Lanzate scales with you."
       },
       "items": {
+        "mercadopago": {
+          "title": "Mercado Pago payments",
+          "description": "Accept cards, QR and Mercado Pago straight from the panel, no external integrations."
+        },
         "barcode": {
           "title": "Barcode support",
           "description": "Scan products instantly with any USB or Bluetooth barcode reader."
@@ -4800,8 +4835,8 @@
           "description": "Your store lives at yourbrand.lanzate.com — ready to share from day one."
         },
         "speed": {
-          "title": "Works offline",
-          "description": "Keep selling even without internet. Orders sync automatically when you're back online."
+          "title": "Real-time multi-branch",
+          "description": "Manage stock across every branch from a single panel, always up to date."
         }
       }
     },
@@ -4813,7 +4848,8 @@
       "overlay": {
         "title": "Our story",
         "subtitle": "Founded by builders, for builders.",
-        "body": "Built by Horacio Gutierrez and Arturo Gabriel Ramirez — two developers who believed running a business should be simple, not expensive. From branded storefronts to a mobile POS that survives power outages, every feature was born from a real need. The team is completed by Felipe, their cat and Junior Vice President of Moral Support."
+        "body": "Built by Horacio Gutierrez and Arturo Gabriel Ramirez — two developers who believed running a business should be simple, not expensive. From branded storefronts to a mobile POS that survives power outages, every feature was born from a real need. The team is completed by Felipe, their cat and Junior Vice President of Moral Support. What started as a tool to solve our own business ended up being the system dozens of entrepreneurs use today…",
+        "readMore": "Read the full story"
       }
     },
     "contact": {
@@ -4823,7 +4859,7 @@
       "subtitle": "Have questions? Want a demo? We're here and we respond fast.",
       "overlay": {
         "title": "Get in touch",
-        "subtitle": "hello@lanzate.com — we respond within 24 hours."
+        "subtitle": "marketing@lanzate.app — we respond within 24 hours."
       },
       "form": {
         "email": {
@@ -4870,6 +4906,7 @@
       "tagline": "Statement",
       "intelligence": "Navi",
       "system": "System",
+      "benefits": "Benefits",
       "flow": "Flow",
       "team": "Team",
       "contact": "Contact"
@@ -4877,9 +4914,9 @@
     "hero": {
       "eyebrow": "Sales and inventory system",
       "readout": {
+        "free": "Create your free account and start selling",
         "modules": "Modules in one panel",
-        "sync": "% of orders synced on reconnect",
-        "response": "Hours to a support reply"
+        "setup": "Minutes to get your store ready"
       },
       "mockup": {
         "title": "Sales panel",
@@ -4889,41 +4926,110 @@
           "sales": "Live sales",
           "domain": "Your own subdomain",
           "ai": "AI built in",
-          "whatsapp": "WhatsApp connected"
+          "whatsapp": "WhatsApp connected",
+          "mercadopago": "Mercado Pago payments"
+        }
+      }
+    },
+    "logos": {
+      "label": "Built with",
+      "items": {
+        "mercadopago": {
+          "alt": "Mercado Pago",
+          "usage": "Payments and checkout."
+        },
+        "supabase": {
+          "alt": "Supabase",
+          "usage": "Database and file storage."
+        },
+        "resend": {
+          "alt": "Resend",
+          "usage": "Transactional email delivery."
+        },
+        "google": {
+          "alt": "Google",
+          "usage": "Sign in with Google."
+        },
+        "facebook": {
+          "alt": "Facebook",
+          "usage": "Sign in with Facebook."
+        },
+        "gemini": {
+          "alt": "Gemini",
+          "usage": "The AI behind Navi, your assistant."
         }
       }
     },
     "tagline": {
-      "eyebrow": "01 / Statement",
+      "eyebrow": "05 / Statement",
       "line1": "Every sale, every product, every restock.",
       "line2": "Tracked with engineering precision, even when you are not watching.",
-      "figureCaption": "FIG. 01 — STATEMENT"
+      "figureCaption": "FIG. 05 — STATEMENT"
     },
     "intelligence": {
-      "eyebrow": "02 / Navi and WhatsApp",
+      "eyebrow": "03 / Navi and WhatsApp",
       "title": "Your AI assistant, in the panel and on WhatsApp",
       "subtitle": "The same intelligence that runs your panel answers your customers on WhatsApp, without you typing a word.",
       "navi": {
         "label": "Navi — your panel's assistant",
         "description": "Ask about your sales, add products by describing them, and get low stock alerts, all in plain language.",
-        "demo": {
-          "user": "How much did I sell this week?",
-          "reply": "$284,300 across 37 orders, 12% more than last week."
+        "demos": {
+          "demo1": {
+            "user": "How much did I sell this week?",
+            "reply": "$284,300 across 37 orders, 12% more than last week."
+          },
+          "demo2": {
+            "user": "Which product ran out of stock?",
+            "reply": "Urban sneakers, size 9 — 0 units left at the downtown branch."
+          },
+          "demo3": {
+            "user": "Add 20 black caps at $8,500",
+            "reply": "Done, added 20 units of \"Black cap\" at $8,500 each."
+          }
         }
       },
       "whatsapp": {
         "label": "Navi on WhatsApp — for your customers",
         "description": "Your customers ask about stock, prices and hours on WhatsApp, no install required and no typing from you.",
-        "demo": {
-          "user": "Do you have the jacket in size M?",
-          "reply": "Yes, 4 left in stock. $45."
+        "demos": {
+          "demo1": {
+            "user": "Do you have the jacket in size M?",
+            "reply": "Yes, 4 left in stock. $45."
+          },
+          "demo2": {
+            "user": "What time do you open tomorrow?",
+            "reply": "We're open 9am to 8pm, every day."
+          },
+          "demo3": {
+            "user": "Do you ship to Austin?",
+            "reply": "Yes, shipping to Austin costs $12 and takes 2 days."
+          }
         }
       }
     },
     "system": {
-      "eyebrow": "03 / System",
-      "title": "Four modules. One panel.",
+      "eyebrow": "02 / System",
+      "title": "Your whole business, one panel.",
+      "modules": {
+        "inventory": "Inventory",
+        "orders": "Orders",
+        "payments": "Payments",
+        "analytics": "Analytics",
+        "employees": "Staff",
+        "branches": "Branches",
+        "suppliers": "Suppliers",
+        "campaigns": "Campaigns"
+      }
+    },
+    "benefits": {
+      "eyebrow": "01 / Why choose us",
+      "title": "Built for the day-to-day of your business.",
+      "subtitle": "The tools that make the difference when you're busy selling.",
       "rows": {
+        "mercadopago": {
+          "caption": "QR or payment link checkout",
+          "readout": "Payment approved"
+        },
         "barcode": {
           "caption": "Active scan",
           "readout": "Instant read"
@@ -4939,9 +5045,9 @@
           "preview": "yourbrand.lanzate.com"
         },
         "speed": {
-          "caption": "Connection status",
-          "offline": "Offline",
-          "online": "Synced"
+          "caption": "Branch sync",
+          "offline": "Syncing...",
+          "online": "3 branches up to date"
         }
       }
     },
@@ -4960,17 +5066,17 @@
         },
         "step3": {
           "title": "Start selling",
-          "description": "Take orders online or ring them up at the register, with or without internet."
+          "description": "Take orders online or ring them up instantly at the register."
         }
       }
     },
     "team": {
-      "eyebrow": "05 / Team",
-      "figureCaption": "FIG. 05 — TEAM"
+      "eyebrow": "06 / Team",
+      "figureCaption": "FIG. 06 — TEAM"
     },
     "contact": {
-      "eyebrow": "06 / Contact",
-      "figureCaption": "FIG. 06 — CONTACT"
+      "eyebrow": "07 / Contact",
+      "figureCaption": "FIG. 07 — CONTACT"
     }
   },
   "storefront": {
@@ -5487,6 +5593,7 @@
       "tabHelp": "Tab: Resources",
       "settingsGeneral": "General Settings",
       "settingsPayments": "Payment Methods",
+      "settingsMpAccount": "MercadoPago Account",
       "settingsPos": "POS Settings",
       "settingsAlerts": "Alerts",
       "settingsAppearance": "Appearance",
@@ -5662,7 +5769,7 @@
       }
     }
   },
-  "about": {
+  "team": {
     "page": {
       "title": "About Lanzate",
       "description": "Learn more about Lanzate and our mission to empower entrepreneurs."
@@ -5678,6 +5785,50 @@
       "paragraph3": "Along the way, we also added Navi — our rocket mascot and AI assistant. Internally we called her Lanzatito, a name we loved from the very first sketch, but the world knows her as Navi. If you ever call her by her secret name... she might just surprise you. 🥚",
       "cta": "Get Started"
     }
+  },
+  "about": {
+    "page": {
+      "title": "Modules — Lanzate",
+      "description": "See the modules that run your business in Lanzate, all from a single panel."
+    },
+    "eyebrow": "Full system",
+    "title": "A module for every part of your business.",
+    "subtitle": "This is what's behind \"all in one panel\": eight systems working together from day one.",
+    "modules": {
+      "inventory": {
+        "title": "Inventory",
+        "description": "Stock synced across branches, low-stock alerts, and expiration tracking by batch."
+      },
+      "orders": {
+        "title": "Orders",
+        "description": "Sell from the point of sale or the online store — same catalog, same stock, one flow."
+      },
+      "payments": {
+        "title": "Payments",
+        "description": "Mercado Pago, cash, bank transfer, and store credit, with automatic reconciliation."
+      },
+      "analytics": {
+        "title": "Analytics",
+        "description": "Sales metrics, top products, and per-branch performance, in real time."
+      },
+      "employees": {
+        "title": "Staff",
+        "description": "Roles and permissions per branch, so everyone sees only what they need."
+      },
+      "branches": {
+        "title": "Branches",
+        "description": "Multiple locations with independent stock, prices, and hours under one account."
+      },
+      "suppliers": {
+        "title": "Suppliers",
+        "description": "Batch and expiration traceability, with each restock's supplier on record."
+      },
+      "campaigns": {
+        "title": "Campaigns",
+        "description": "Promotions and sale events with special pricing, scheduled whenever you want."
+      }
+    },
+    "cta": "Start for free"
   },
   "legal": {
     "acceptTerms": {

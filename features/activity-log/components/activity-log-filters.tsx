@@ -142,7 +142,7 @@ export function ActivityLogFilters({ className = '' }: { className?: string }) {
                 value={localSearch}
                 inputMode="search"
                 onChange={(e) => setLocalSearch(e.currentTarget.value)}
-                className="bg-card! backdrop-blur-xs"
+                className="bg-card! backdrop-blur-xs rounded-[4px]"
                 inputClassName="text-xs md:text-xs"
                 startIcon={
                   <Search
@@ -159,7 +159,7 @@ export function ActivityLogFilters({ className = '' }: { className?: string }) {
                       variant="ghost"
                       size="icon-sm"
                       onClick={() => setLocalSearch('')}
-                      className="h-8 w-8 p-0 hover:bg-transparent"
+                      className="h-8 w-8 p-0 hover:bg-transparent rounded-[4px]"
                       aria-label={t('searchClearAria')}
                     >
                       <X className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground" />
@@ -181,7 +181,7 @@ export function ActivityLogFilters({ className = '' }: { className?: string }) {
                 <Button
                   variant="outline"
                   size="sm"
-                  className="relative h-9 gap-2 px-3"
+                  className="relative h-9 gap-2 px-3 rounded-[4px]"
                   aria-label={t('filterButtonAria')}
                 >
                   <Filter className="h-4 w-4" />
@@ -218,7 +218,7 @@ export function ActivityLogFilters({ className = '' }: { className?: string }) {
                       onValueChange={handleEntityTypeChange}
                       disabled={isPending}
                     >
-                      <SelectTrigger className="h-9 text-[11px] w-full">
+                      <SelectTrigger className="h-9 text-[11px] w-full rounded-[4px]">
                         <SelectValue placeholder={t('allTypes')} />
                       </SelectTrigger>
                       <SelectContent>
@@ -241,7 +241,7 @@ export function ActivityLogFilters({ className = '' }: { className?: string }) {
                       onChange={(e) => handleDateFromChange(e.target.value)}
                       disabled={isPending}
                       aria-label={t('dateFromLabel')}
-                      className="h-9 rounded-md border border-input bg-card px-3 text-[11px] disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-ring"
+                      className="h-9 rounded-[4px] border border-input bg-card px-3 text-[11px] disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-ring"
                     />
                   </div>
 
@@ -255,17 +255,17 @@ export function ActivityLogFilters({ className = '' }: { className?: string }) {
                       onChange={(e) => handleDateToChange(e.target.value)}
                       disabled={isPending}
                       aria-label={t('dateToLabel')}
-                      className="h-9 rounded-md border border-input bg-card px-3 text-[11px] disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-ring"
+                      className="h-9 rounded-[4px] border border-input bg-card px-3 text-[11px] disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-ring"
                     />
                   </div>
                 </div>
 
                 <DialogFooter className="px-4 md:px-0">
-                  <Button variant="outline" onClick={handleClearFilters} disabled={!hasActiveFilters || isPending}>
+                  <Button variant="outline" className="rounded-[4px]" onClick={handleClearFilters} disabled={!hasActiveFilters || isPending}>
                     {t('filterClear')}
                   </Button>
                   <DialogClose asChild>
-                    <Button disabled={isPending}>{t('filterApply')}</Button>
+                    <Button className="rounded-[4px]" disabled={isPending}>{t('filterApply')}</Button>
                   </DialogClose>
                 </DialogFooter>
               </DialogContent>

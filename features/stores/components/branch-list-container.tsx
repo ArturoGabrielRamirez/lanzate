@@ -7,6 +7,7 @@ import { parseAsInteger, parseAsString, useQueryState, useQueryStates } from "nu
 import React, { useEffect, useState, useTransition } from "react";
 import { useHotkeys } from "react-hotkeys-hook";
 
+import { IndustrialTableShell } from "@/features/global/components/industrial-table";
 import { ListPagination } from "@/features/global/components/pagination/list-pagination";
 import { useListKeyboardNav } from "@/features/global/hooks/use-list-keyboard-nav";
 import { modalDepth } from "@/features/global/stores/modal-depth";
@@ -129,18 +130,14 @@ export function BranchListContainer({
                             {hasActiveFilters ? t("emptyFiltered") : t("emptyDefault")}
                         </p>
                     </div>
-                ) : (
-                    <>
-                        {effectiveLayout === "row" && <BranchListColumnHeader />}
+                ) : effectiveLayout === "row" ? (
+                    <IndustrialTableShell>
+                        <BranchListColumnHeader />
                         <motion.div
                             variants={containerVariants}
                             initial="hidden"
                             animate="visible"
-                            className={cn(
-                                effectiveLayout === "row"
-                                    ? "flex flex-col gap-2"
-                                    : "flex flex-col gap-3 md:grid md:grid-cols-2 lg:grid-cols-3",
-                            )}
+                            className="flex flex-col divide-y divide-border"
                         >
                             <AnimatePresence mode="sync" initial={false}>
                                 {branches.map((branch, index) => (
@@ -152,18 +149,38 @@ export function BranchListContainer({
                                         initial="hidden"
                                         animate="visible"
                                         exit="exit"
-                                        className={cn(selectedIndex === index ? 'ring-2 ring-primary rounded-lg' : undefined)}
+                                        className={cn(selectedIndex === index ? 'relative z-10 ring-2 ring-inset ring-primary' : undefined)}
                                     >
-                                        {effectiveLayout === "row" ? (
-                                            <BranchCardRow branch={branch} storeId={storeId} subdomain={subdomain} canManageStock={canManageStock} />
-                                        ) : (
-                                            <BranchCardDefault branch={branch} storeId={storeId} subdomain={subdomain} canManageStock={canManageStock} />
-                                        )}
+                                        <BranchCardRow branch={branch} storeId={storeId} subdomain={subdomain} canManageStock={canManageStock} />
                                     </motion.div>
                                 ))}
                             </AnimatePresence>
                         </motion.div>
-                    </>
+                    </IndustrialTableShell>
+                ) : (
+                    <motion.div
+                        variants={containerVariants}
+                        initial="hidden"
+                        animate="visible"
+                        className="flex flex-col gap-3 md:grid md:grid-cols-2 lg:grid-cols-3"
+                    >
+                        <AnimatePresence mode="sync" initial={false}>
+                            {branches.map((branch, index) => (
+                                <motion.div
+                                    key={branch.id}
+                                    ref={selectedIndex === index ? (selectedRowRef as React.RefObject<HTMLDivElement>) : undefined}
+                                    data-kb-selected={selectedIndex === index ? "true" : undefined}
+                                    variants={itemVariants}
+                                    initial="hidden"
+                                    animate="visible"
+                                    exit="exit"
+                                    className={cn(selectedIndex === index ? 'ring-2 ring-primary rounded-lg' : undefined)}
+                                >
+                                    <BranchCardDefault branch={branch} storeId={storeId} subdomain={subdomain} canManageStock={canManageStock} />
+                                </motion.div>
+                            ))}
+                        </AnimatePresence>
+                    </motion.div>
                 )}
             </div>
             <ListPagination

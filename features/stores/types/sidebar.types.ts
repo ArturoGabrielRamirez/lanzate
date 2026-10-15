@@ -23,6 +23,7 @@ export interface SubNavLabels {
   expiry: string
   general: string
   payments: string
+  mpAccount: string
   pos: string
   alerts: string
   appearance: string

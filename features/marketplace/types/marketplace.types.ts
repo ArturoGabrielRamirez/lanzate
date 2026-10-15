@@ -1,4 +1,4 @@
-import type { AccountType, MpConnectionStatus } from '@prisma/client';
+import type { AccountType, MpConnectionStatus, Prisma } from '@prisma/client';
 
 export interface StoreMpConnectionSummary {
   status: MpConnectionStatus;
@@ -67,6 +67,18 @@ export interface MpPaymentSummary {
 export interface MpAccountSummary {
   balance: MpAccountBalance;
   payments: MpPaymentSummary[];
+}
+
+export interface MpPaymentPayer {
+  email: string | null
+}
+
+export interface CreateMpApiRefundInput {
+  orderId: string
+  orderPaymentId: string
+  amount: Prisma.Decimal
+  currency: string
+  mpRefundId: string
 }
 
 /** Raw shape returned by MercadoPago's `POST /oauth/token` (create + refresh). */

@@ -146,7 +146,7 @@ export function ProductFilters({ className = "", storeId, accountType, currentPr
                 value={localSearch}
                 inputMode="search"
                 onChange={(e) => setLocalSearch(e.currentTarget.value)}
-                className="bg-card! backdrop-blur-xs"
+                className="bg-card! backdrop-blur-xs rounded-[4px]"
                 inputClassName="text-xs md:text-xs"
                 startIcon={
                   <Search
@@ -163,7 +163,7 @@ export function ProductFilters({ className = "", storeId, accountType, currentPr
                       variant="destructive"
                       size="icon-sm"
                       onClick={() => setLocalSearch("")}
-                      className="h-8 w-8 p-0 hover:bg-transparent"
+                      className="h-8 w-8 p-0 hover:bg-transparent rounded-[4px]"
                       aria-label={t("products.filters.searchClearAria")}
                       tooltip="Clean search"
                     >
@@ -190,7 +190,7 @@ export function ProductFilters({ className = "", storeId, accountType, currentPr
                 <Button
                   variant="outline"
                   size="sm"
-                  className="relative h-9 gap-2 px-3"
+                  className="relative h-9 gap-2 px-3 rounded-[4px]"
                   aria-label={t("products.filters.filterButtonAria")}
                 >
                   <Filter className="h-4 w-4" />
@@ -233,7 +233,7 @@ export function ProductFilters({ className = "", storeId, accountType, currentPr
                     <ProductStatusSelect
                       value={optimisticStatus}
                       onChange={handleStatusChange}
-                      className="h-9 text-[11px] w-full"
+                      className="h-9 text-[11px] w-full rounded-[4px]"
                     />
                   </div>
                   <div className="flex flex-col gap-1.5">
@@ -243,7 +243,7 @@ export function ProductFilters({ className = "", storeId, accountType, currentPr
                     <ProductSortSelect
                       value={optimisticSort}
                       onChange={handleSortChange}
-                      className="h-9 text-[11px] w-full"
+                      className="h-9 text-[11px] w-full rounded-[4px]"
                     />
                   </div>
                 </div>
@@ -251,13 +251,14 @@ export function ProductFilters({ className = "", storeId, accountType, currentPr
                 <DialogFooter className="px-4 md:px-0">
                   <Button
                     variant="outline"
+                    className="rounded-[4px]"
                     onClick={handleClearFilters}
                     disabled={!hasActiveFilters || isPending}
                   >
                     {t("products.filters.filterClear")}
                   </Button>
                   <DialogClose asChild>
-                    <Button disabled={isPending}>
+                    <Button className="rounded-[4px]" disabled={isPending}>
                       {t("products.filters.filterApply")}
                     </Button>
                   </DialogClose>
@@ -326,7 +327,7 @@ export function ProductFilters({ className = "", storeId, accountType, currentPr
               accountType={accountType}
               currentProductCount={currentProductCount}
               canCreate={canCreate}
-              className="h-9"
+              className="h-9 rounded-[4px]"
             />
           </div>
         )}

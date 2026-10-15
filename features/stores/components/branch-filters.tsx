@@ -121,7 +121,7 @@ export function BranchFilters({ className = "", storeId, accountType, currentBra
                                 value={localSearch}
                                 inputMode="search"
                                 onChange={(e) => setLocalSearch(e.currentTarget.value)}
-                                className="bg-card! backdrop-blur-xs"
+                                className="bg-card! backdrop-blur-xs rounded-[4px]"
                                 inputClassName="text-xs md:text-xs"
                                 startIcon={(
                                     <Search
@@ -137,7 +137,7 @@ export function BranchFilters({ className = "", storeId, accountType, currentBra
                                         variant="ghost"
                                         size="icon-sm"
                                         onClick={() => setLocalSearch("")}
-                                        className="h-8 w-8 p-0 hover:bg-transparent"
+                                        className="h-8 w-8 p-0 hover:bg-transparent rounded-[4px]"
                                         aria-label={t("clearSearch")}
                                     >
                                         <X className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground" />
@@ -149,7 +149,7 @@ export function BranchFilters({ className = "", storeId, accountType, currentBra
                         <Button
                             variant="outline"
                             size="sm"
-                            className="h-9 w-9 shrink-0 p-0"
+                            className="h-9 w-9 shrink-0 p-0 rounded-[4px]"
                             aria-label={layout === "row" ? t("switchToGrid") : t("switchToRow")}
                             onClick={() => void setLayoutParam(layout === "row" ? "grid" : "row")}
                         >
@@ -165,7 +165,7 @@ export function BranchFilters({ className = "", storeId, accountType, currentBra
                                 storeId={storeId}
                                 accountType={accountType}
                                 currentBranchCount={currentBranchCount}
-                                className="h-9 gap-1.5 px-3 md:hidden"
+                                className="h-9 gap-1.5 px-3 md:hidden rounded-[4px]"
                             />
                         )}
 
@@ -174,7 +174,7 @@ export function BranchFilters({ className = "", storeId, accountType, currentBra
                                 <Button
                                     variant="outline"
                                     size="sm"
-                                    className="relative h-9 gap-2 px-3"
+                                    className="relative h-9 gap-2 px-3 rounded-[4px]"
                                     aria-label={t("openFilters")}
                                 >
                                     <Filter className="h-4 w-4" />
@@ -208,7 +208,7 @@ export function BranchFilters({ className = "", storeId, accountType, currentBra
                                         </div>
                                         <DropdownMenu>
                                             <DropdownMenuTrigger asChild>
-                                                <Button variant="outline" className="h-9 text-[11px] w-full justify-between">
+                                                <Button variant="outline" className="h-9 text-[11px] w-full justify-between rounded-[4px]">
                                                     <span className="truncate">{currentSortOption?.label ?? t("sortBy")}</span>
                                                     <ChevronDown className="h-4 w-4 shrink-0 opacity-50" />
                                                 </Button>
@@ -229,11 +229,11 @@ export function BranchFilters({ className = "", storeId, accountType, currentBra
                                 </div>
 
                                 <DialogFooter className="px-4 md:px-0">
-                                    <Button variant="outline" onClick={handleClearFilters} disabled={!hasActiveFilters || isPending}>
+                                    <Button variant="outline" className="rounded-[4px]" onClick={handleClearFilters} disabled={!hasActiveFilters || isPending}>
                                         {t("clearFilters")}
                                     </Button>
                                     <DialogClose asChild>
-                                        <Button disabled={isPending}>{t("done")}</Button>
+                                        <Button className="rounded-[4px]" disabled={isPending}>{t("done")}</Button>
                                     </DialogClose>
                                 </DialogFooter>
                             </DialogContent>
@@ -287,7 +287,7 @@ export function BranchFilters({ className = "", storeId, accountType, currentBra
                             storeId={storeId}
                             accountType={accountType}
                             currentBranchCount={currentBranchCount}
-                            className="h-9 gap-1.5 px-3"
+                            className="h-9 gap-1.5 px-3 rounded-[4px]"
                         />
                     </div>
                 )}

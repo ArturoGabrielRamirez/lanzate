@@ -35,7 +35,7 @@ export function PosSearchBar({ value, onChange, onScan }: PosSearchBarProps) {
         onChange={(e) => onChange((e as React.ChangeEvent<HTMLInputElement>).target.value)}
         placeholder={t('searchPlaceholder')}
         startIcon={<Search className="w-4 h-4 text-zinc-500" />}
-        tooltip={t('searchTooltip')}
+        /* tooltip={t('searchTooltip')} */
         endIcon={
           <div className="flex items-center gap-1 pr-1">
             {onScan && (

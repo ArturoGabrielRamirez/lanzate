@@ -1,7 +1,7 @@
 "use client";
 
 import { yupResolver } from "@hookform/resolvers/yup";
-import { Trash2 } from "lucide-react";
+import { AlertTriangle, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 
@@ -25,6 +25,7 @@ export function CancelOrderDialog({
   orderId,
   open,
   onOpenChange,
+  hasMercadoPagoPayment,
 }: CancelOrderDialogProps) {
   const t = useTranslations("orders");
   const router = useRouter();
@@ -62,6 +63,14 @@ export function CancelOrderDialog({
             reasonText: "",
           }}
         >
+          {hasMercadoPagoPayment && (
+            <div className="flex gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 dark:border-amber-800 dark:bg-amber-950">
+              <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />
+              <p className="text-sm text-amber-800 dark:text-amber-300">
+                {t("detail.cancel.mpRefundWarning")}
+              </p>
+            </div>
+          )}
           <div className="space-y-4 py-4">
             <SelectField
               name="stockReturnMode"

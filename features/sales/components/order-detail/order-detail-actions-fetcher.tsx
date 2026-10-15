@@ -24,6 +24,8 @@ export async function OrderDetailActionsFetcher({ orderId, storeId, canProcessRe
     .reduce((sum, refund) => sum + refund.amount, 0);
   const refundableAmount = Math.max(0, order.paidTotal - refundedTotal);
 
+  const hasMercadoPagoPayment = order.payments.some((p) => p.method === 'MERCADOPAGO');
+
   return (
     <OrderDetailActionsCard
       orderId={order.id}
@@ -31,6 +33,7 @@ export async function OrderDetailActionsFetcher({ orderId, storeId, canProcessRe
       refundableAmount={refundableAmount}
       currency={order.currency}
       canProcessRefunds={canProcessRefunds}
+      hasMercadoPagoPayment={hasMercadoPagoPayment}
     />
   );
 }

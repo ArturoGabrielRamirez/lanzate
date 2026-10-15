@@ -3,14 +3,19 @@
 import { format } from 'date-fns'
 import { InboxIcon, RefreshCw, X } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import { useCallback, useEffect, useState, useTransition } from 'react'
 
 import { Button } from '@/features/global/components/button/button'
 import { useIsMobile } from '@/features/global/hooks/use-mobile'
 import { formatCurrency } from '@/features/global/utils/format-currency'
+import { getPosMpRecentPaymentsAction } from '@/features/marketplace/actions/get-pos-mp-recent-payments.action'
+import { PAYMENT_STATUS_BADGE_VARIANT } from '@/features/marketplace/constants/mp-account-dashboard.constants'
+import type { MpPaymentSummary } from '@/features/marketplace/types/marketplace.types'
 import { LifecycleBadge, OrderRowSkeleton, PaymentBadge } from '@/features/sales/components/pos-last-orders'
 import { usePosLastOrdersDrawer } from '@/features/sales/hooks/use-pos-last-orders-drawer'
 import type { PosLastOrdersDrawerProps } from '@/features/sales/types/components'
 import type { PosLastOrderDrawerRow } from '@/features/sales/types/pos.types'
+import { Badge } from '@/features/shadcn/components/ui/badge'
 import {
   Drawer,
   DrawerContent,
@@ -23,9 +28,86 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/features/shadcn/components/ui/sheet'
+import { Link } from '@/i18n/navigation'
 
-function DrawerBody({ storeId, open, onClose }: PosLastOrdersDrawerProps) {
+function MpPaymentsSection({ storeId, open }: { storeId: string | null; open: boolean }) {
   const t = useTranslations('store.sales.pos.lastOrdersDrawer')
+  const [payments, setPayments] = useState<MpPaymentSummary[]>([])
+  const [notConnected, setNotConnected] = useState(false)
+  const [isPending, startTransition] = useTransition()
+
+  const fetch = useCallback(() => {
+    if (!storeId) return
+    startTransition(async () => {
+      const result = await getPosMpRecentPaymentsAction(storeId)
+      if (result.hasError) {
+        setNotConnected(true)
+        return
+      }
+      setPayments(result.payload ?? [])
+    })
+  }, [storeId])
+
+  useEffect(() => {
+    if (!open || !storeId) return
+    fetch()
+  }, [storeId, open, fetch])
+
+  if (notConnected) return null
+
+  return (
+    <div className="flex flex-col border-t border-border/40 mt-1">
+      <div className="flex items-center justify-between px-4 py-2">
+        <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+          {t('mpSectionTitle')}
+        </span>
+        <Button type="button" variant="ghost" size="icon-sm" onClick={fetch} tooltip={t('refresh')}>
+          <RefreshCw size={12} className={isPending ? 'animate-spin' : ''} />
+        </Button>
+      </div>
+
+      {isPending && (
+        <div className="flex flex-col px-4">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <OrderRowSkeleton key={i} />
+          ))}
+        </div>
+      )}
+
+      {!isPending && payments.length === 0 && (
+        <p className="px-4 py-3 text-xs text-muted-foreground">{t('mpEmpty')}</p>
+      )}
+
+      {!isPending && payments.length > 0 && (
+        <div className="flex flex-col px-4">
+          {payments.slice(0, 10).map((p) => {
+            const badgeVariant = PAYMENT_STATUS_BADGE_VARIANT[p.status] ?? 'outline'
+            const time = format(new Date(p.date_created), 'HH:mm')
+            return (
+              <div key={p.id} className="flex items-center gap-2 py-2 border-b border-border/40 last:border-0">
+                <span className="text-[10px] text-muted-foreground shrink-0 w-10">{time}</span>
+                <div className="flex-1 min-w-0">
+                  <Badge variant={badgeVariant} className="text-[10px] h-4 px-1">
+                    {p.status}
+                  </Badge>
+                </div>
+                <span className="text-xs font-semibold tabular-nums shrink-0">
+                  {new Intl.NumberFormat('es-AR', { style: 'currency', currency: p.currency_id }).format(p.transaction_amount)}
+                </span>
+              </div>
+            )
+          })}
+        </div>
+      )}
+    </div>
+  )
+}
+
+
+
+function DrawerBody({ storeId, subdomain, open, onClose }: PosLastOrdersDrawerProps) {
+  const t = useTranslations('store.sales.pos.lastOrdersDrawer')
+  const tPos = useTranslations('store.sales.pos')
   const tMethod = useTranslations('orders.paymentMethod')
   const { orders, isPending, refresh } = usePosLastOrdersDrawer(storeId, open)
 
@@ -33,25 +115,33 @@ function DrawerBody({ storeId, open, onClose }: PosLastOrdersDrawerProps) {
     <>
       <div className="flex items-center justify-between px-4 py-3 border-b border-border/60">
         <span className="text-sm font-semibold">{t('title')}</span>
-        <div className="flex items-center gap-1">
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            onClick={refresh}
-            tooltip={t('refresh')}
+        <div className="flex items-center gap-3">
+          <Link
+            href={`/stores/${subdomain}/orders`}
+            className="text-xs text-primary hover:text-primary/80 transition-colors"
           >
-            <RefreshCw size={14} />
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            onClick={onClose}
-            tooltip={t('close')}
-          >
-            <X size={14} />
-          </Button>
+            {tPos('viewMore')}
+          </Link>
+          <div className="flex items-center gap-1">
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              onClick={refresh}
+              tooltip={t('refresh')}
+            >
+              <RefreshCw size={14} />
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              onClick={onClose}
+              tooltip={t('close')}
+            >
+              <X size={14} />
+            </Button>
+          </div>
         </div>
       </div>
 
@@ -79,6 +169,8 @@ function DrawerBody({ storeId, open, onClose }: PosLastOrdersDrawerProps) {
           </div>
         )}
       </div>
+
+      <MpPaymentsSection storeId={storeId} open={open} />
     </>
   )
 }
@@ -120,7 +212,7 @@ function OrderRow({
   )
 }
 
-export function PosLastOrdersDrawer({ storeId, open, onClose }: PosLastOrdersDrawerProps) {
+export function PosLastOrdersDrawer({ storeId, subdomain, open, onClose }: PosLastOrdersDrawerProps) {
   const isMobile = useIsMobile()
 
   if (isMobile) {
@@ -132,7 +224,7 @@ export function PosLastOrdersDrawer({ storeId, open, onClose }: PosLastOrdersDra
               <DrawerTitle>Últimas ventas</DrawerTitle>
             </DrawerHeader>
             <div className="flex flex-col max-h-[80vh]">
-              <DrawerBody storeId={storeId} open={open} onClose={onClose} />
+              <DrawerBody storeId={storeId} subdomain={subdomain} open={open} onClose={onClose} />
             </div>
           </DrawerContent>
         </Drawer>
@@ -147,7 +239,7 @@ export function PosLastOrdersDrawer({ storeId, open, onClose }: PosLastOrdersDra
           <SheetHeader className="sr-only">
             <SheetTitle>Últimas ventas</SheetTitle>
           </SheetHeader>
-          <DrawerBody storeId={storeId} open={open} onClose={onClose} />
+          <DrawerBody storeId={storeId} subdomain={subdomain} open={open} onClose={onClose} />
         </SheetContent>
       </Sheet>
     </div>

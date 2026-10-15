@@ -16,7 +16,7 @@ import { motion } from 'framer-motion';
 import { Store } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
-import { BaseSurface } from '@/features/global/components/base-surface/base-surface';
+import { IndustrialCard } from '@/features/global/components/industrial-card';
 import { Item } from '@/features/global/components/item/item';
 import { useIsMobile } from '@/features/global/hooks/use-mobile';
 import { CreateStoreButtonGate } from '@/features/stores/components/create-store-button-gate';
@@ -40,26 +40,28 @@ export function NewStoreCard({
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.3, delay: index * animationDelay }}
     >
-      <BaseSurface className="group h-full min-h-30 flex flex-col items-center justify-center gap-3 dark:shadow-2xl" padding="sm" rounded="sm" grainy>
-        <Item
-          rounded="sm"
-          layout="vertical"
-          variant="ghost"
-          icon={<Store />}
-          iconSize={isMobile ? "lg" : "2xl"}
-          iconVariant="primary"
-          size={isMobile ? "sm" : "lg"}
-          label={t('title')}
-          description={t('subtitle')}
-          className="opacity-50 group-hover:opacity-100 bg-transparent"
-        />
-        <div className="opacity-50 group-hover:opacity-100">
-          <CreateStoreButtonGate
-            currentStoreCount={currentStoreCount}
-            accountType={accountType}
+      <IndustrialCard tag={t('title').toUpperCase()} hover className="group h-full min-h-30">
+        <div className="flex flex-1 flex-col items-center justify-center gap-3 p-4">
+          <Item
+            rounded="sm"
+            layout="vertical"
+            variant="ghost"
+            icon={<Store />}
+            iconSize={isMobile ? "lg" : "2xl"}
+            iconVariant="primary"
+            size={isMobile ? "sm" : "lg"}
+            label={t('title')}
+            description={t('subtitle')}
+            className="opacity-50 group-hover:opacity-100 bg-transparent"
           />
+          <div className="opacity-50 group-hover:opacity-100">
+            <CreateStoreButtonGate
+              currentStoreCount={currentStoreCount}
+              accountType={accountType}
+            />
+          </div>
         </div>
-      </BaseSurface>
+      </IndustrialCard>
     </motion.div>
   );
 }

@@ -69,7 +69,7 @@ export function StoreKeyboardShortcutsProvider({ subdomain }: { subdomain: strin
   // ============================================================
   // Settings sub-nav — letter keys (Tab J only, activeTab === 1)
   // Letters avoid conflicts with the numeric main-nav hierarchy.
-  // G=General  C=Cobros(Pagos)  O=POS  Q=Alertas  V=apariencia(Visual)  L=Legal  Z=Zona de peligro
+  // G=General  C=Cobros(Pagos)  K=cuentaMP  O=POS  Q=Alertas  V=apariencia(Visual)  L=Legal  Z=Zona de peligro
   // ============================================================
   const s = STORE_SETTINGS_SECTIONS
 
@@ -83,6 +83,12 @@ export function StoreKeyboardShortcutsProvider({ subdomain }: { subdomain: strin
     if (activeTab !== 1) return
     e.preventDefault()
     router.push(`${storeBase}/settings/${s.PAYMENTS}`)
+  }, { enableOnFormTags: false })
+
+  useHotkeys('k', (e) => {
+    if (activeTab !== 1) return
+    e.preventDefault()
+    router.push(`${storeBase}/settings/${s.PAYMENTS}/mp-account`)
   }, { enableOnFormTags: false })
 
   useHotkeys('o', (e) => {

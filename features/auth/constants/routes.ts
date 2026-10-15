@@ -31,6 +31,7 @@ export const AUTH_ROUTES = ['/login', '/signup'];
 export const PUBLIC_ROUTES = [
   '/',
   '/about',
+  '/team',
   '/help',
   '/terms-and-conditions',
   '/privacy-policy',

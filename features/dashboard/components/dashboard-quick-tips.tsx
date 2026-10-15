@@ -28,7 +28,7 @@ export function DashboardQuickTips() {
   const t = useTranslations('dashboard.quickTips');
 
   return (
-    <div className="relative left-1/2 w-screen -mx-[50vw] border-t border-border bg-card/95 backdrop-blur-sm">
+    <div className="relative left-1/2 w-screen -mx-[50vw] border-t border-border bg-card/95 backdrop-blur-sm hidden md:block">
       <div className="container mx-auto grid grid-cols-1 gap-4 px-4 pt-6 pb-6 sm:grid-cols-3 border-l border-r border-border">
         {QUICK_TIPS.map(({ key, icon: Icon }) => (
           <Item

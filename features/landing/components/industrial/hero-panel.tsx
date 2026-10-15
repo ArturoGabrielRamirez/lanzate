@@ -82,21 +82,21 @@ export function HeroPanel({ hero }: { hero: IndustrialLandingContent['hero'] }) 
         >
           <div className="flex flex-col gap-1">
             <dt className="font-mono text-4xl font-semibold text-foreground">
-              <Counter value={4} />
+              <Counter prefix="$" value={0} />
+            </dt>
+            <dd className="text-xs text-muted-foreground">{hero.readout.freeLabel}</dd>
+          </div>
+          <div className="flex flex-col gap-1">
+            <dt className="font-mono text-4xl font-semibold text-foreground">
+              <Counter value={8} />
             </dt>
             <dd className="text-xs text-muted-foreground">{hero.readout.modulesLabel}</dd>
           </div>
           <div className="flex flex-col gap-1">
             <dt className="font-mono text-4xl font-semibold text-foreground">
-              <Counter value={100} suffix="%" />
+              <Counter value={5} suffix=" min" />
             </dt>
-            <dd className="text-xs text-muted-foreground">{hero.readout.syncLabel}</dd>
-          </div>
-          <div className="flex flex-col gap-1">
-            <dt className="font-mono text-4xl font-semibold text-foreground">
-              <Counter value={24} suffix="h" />
-            </dt>
-            <dd className="text-xs text-muted-foreground">{hero.readout.responseLabel}</dd>
+            <dd className="text-xs text-muted-foreground">{hero.readout.setupLabel}</dd>
           </div>
         </motion.dl>
       </div>

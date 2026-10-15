@@ -1,8 +1,8 @@
 import { cn } from "@/features/shadcn/utils/cn"
 
-import type { ReactNode } from "react"
+import type { ComponentPropsWithoutRef, ReactNode } from "react"
 
-interface IndustrialCardProps {
+interface IndustrialCardProps extends Omit<ComponentPropsWithoutRef<"div">, "className" | "rev"> {
   children: ReactNode
   /** Left side of the mono data-plate strip — a short label (e.g. "STORE — 01"). */
   tag?: ReactNode
@@ -30,6 +30,7 @@ export function IndustrialCard({
   interactive,
   className,
   contentClassName,
+  ...props
 }: IndustrialCardProps) {
   return (
     <div
@@ -39,6 +40,7 @@ export function IndustrialCard({
         interactive && "cursor-pointer select-none active:scale-[0.98]",
         className,
       )}
+      {...props}
     >
       <span aria-hidden="true" className="absolute -top-px -left-px z-10 h-2 w-2 border-t border-l border-primary/60" />
       <span aria-hidden="true" className="absolute -top-px -right-px z-10 h-2 w-2 border-t border-r border-primary/60" />
@@ -52,7 +54,7 @@ export function IndustrialCard({
         </div>
       )}
 
-      <div className={cn("relative flex flex-1 flex-col", contentClassName)}>{children}</div>
+      <div className={cn("relative flex flex-1 flex-col overflow-hidden", contentClassName)}>{children}</div>
     </div>
   )
 }

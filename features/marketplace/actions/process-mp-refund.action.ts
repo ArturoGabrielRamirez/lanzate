@@ -1,0 +1,27 @@
+'use server'
+
+import { requireAuth } from '@/features/auth/utils'
+import type { ServerResponse } from '@/features/global/types'
+import { actionWrapper } from '@/features/global/utils/action-wrapper'
+import { formatSuccess } from '@/features/global/utils/format-response'
+import { ORDER_ERROR_MESSAGES, ORDER_SUCCESS_MESSAGES } from '@/features/sales/constants/messages'
+import { getOrderStoreIdData } from '@/features/sales/data'
+import { processMpRefundService } from '@/features/marketplace/services/process-mp-refund.service'
+import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service'
+
+export async function processMpRefundAction(
+  orderId: string,
+): Promise<ServerResponse<{ mpRefundId: string }>> {
+  return actionWrapper(async () => {
+    const { dbUser } = await requireAuth(ORDER_ERROR_MESSAGES.NOT_AUTHENTICATED)
+
+    const storeId = await getOrderStoreIdData(orderId)
+    if (!storeId) throw new Error(ORDER_ERROR_MESSAGES.NOT_FOUND)
+
+    await requireStoreAccessForAction(storeId, dbUser.id, 'can_process_refunds')
+
+    const result = await processMpRefundService(orderId, storeId)
+
+    return formatSuccess(ORDER_SUCCESS_MESSAGES.REFUNDED, result)
+  })
+}

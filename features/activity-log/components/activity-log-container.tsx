@@ -18,6 +18,7 @@ import type {
   ActivityLogContainerProps,
   ActivityLogEntry,
 } from "@/features/activity-log/types";
+import { IndustrialTableShell } from "@/features/global/components/industrial-table";
 import { ListPagination } from "@/features/global/components/pagination/list-pagination";
 import { cn } from "@/features/shadcn/utils/cn";
 
@@ -96,18 +97,14 @@ export function ActivityLogContainer({
               Activity for this store will appear here.
             </p>
           </div>
-        ) : (
-          <>
-            {layout === "row" && <ActivityLogColumnHeader />}
+        ) : layout === "row" ? (
+          <IndustrialTableShell>
+            <ActivityLogColumnHeader />
             <motion.div
               variants={containerVariants}
               initial="hidden"
               animate="visible"
-              className={cn(
-                layout === "row"
-                  ? "flex flex-col gap-2"
-                  : "grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3",
-              )}
+              className="flex flex-col divide-y divide-border"
             >
               <AnimatePresence mode="popLayout" initial={false}>
                 {entries.map((entry) => (
@@ -119,19 +116,34 @@ export function ActivityLogContainer({
                     exit="exit"
                     layout
                   >
-                    {layout === "row" ? (
-                      <ActivityLogCardRow entry={entry} subdomain={subdomain} />
-                    ) : (
-                      <ActivityLogCardDefault
-                        entry={entry}
-                        subdomain={subdomain}
-                      />
-                    )}
+                    <ActivityLogCardRow entry={entry} subdomain={subdomain} />
                   </motion.div>
                 ))}
               </AnimatePresence>
             </motion.div>
-          </>
+          </IndustrialTableShell>
+        ) : (
+          <motion.div
+            variants={containerVariants}
+            initial="hidden"
+            animate="visible"
+            className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3"
+          >
+            <AnimatePresence mode="popLayout" initial={false}>
+              {entries.map((entry) => (
+                <motion.div
+                  key={entry.id}
+                  variants={itemVariants}
+                  initial="hidden"
+                  animate="visible"
+                  exit="exit"
+                  layout
+                >
+                  <ActivityLogCardDefault entry={entry} subdomain={subdomain} />
+                </motion.div>
+              ))}
+            </AnimatePresence>
+          </motion.div>
         )}
       </div>
 

@@ -86,6 +86,7 @@ export interface OrderDetailActionsCardProps {
   refundableAmount: number;
   currency: string;
   canProcessRefunds: boolean;
+  hasMercadoPagoPayment?: boolean;
 }
 
 export interface OrderDetailActionsFetcherProps {
@@ -219,6 +220,7 @@ export interface CancelOrderDialogProps {
   orderId: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  hasMercadoPagoPayment?: boolean;
 }
 
 export interface FulfillmentActionButtonsProps {
@@ -283,6 +285,22 @@ export interface TotalRowProps {
   label: string;
   value: string;
   className?: string;
+}
+
+export interface OrderMpRefundSectionProps {
+  orderId: string
+  mpPaymentId: string
+  paidAmount: number
+  currency: string
+  canProcessRefunds: boolean
+  existingRefundStatus: 'SUCCEEDED' | 'FAILED' | null
+  existingRefundAt: string | null
+}
+
+export interface OrderMpRefundFetcherProps {
+  orderId: string
+  storeId: string
+  canProcessRefunds: boolean
 }
 
 export interface OrderDetailKeyboardShortcutsProviderProps {

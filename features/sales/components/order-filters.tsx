@@ -174,7 +174,7 @@ export function OrderFilters({ className = '' }: OrderFiltersProps) {
                   value={localSearch}
                   inputMode="search"
                   onChange={(e) => setLocalSearch(e.currentTarget.value)}
-                  className="bg-card! backdrop-blur-xs"
+                  className="bg-card! backdrop-blur-xs rounded-[4px]"
                   inputClassName="text-xs md:text-xs"
                   startIcon={
                     <Search
@@ -191,7 +191,7 @@ export function OrderFilters({ className = '' }: OrderFiltersProps) {
                         variant="destructive"
                         size="icon-sm"
                         onClick={() => setLocalSearch('')}
-                        className="h-8 w-8 p-0 hover:bg-transparent"
+                        className="h-8 w-8 p-0 hover:bg-transparent rounded-[4px]"
                         aria-label={t('orders.filters.searchClearAria')}
                       >
                         <X className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground" />
@@ -216,7 +216,7 @@ export function OrderFilters({ className = '' }: OrderFiltersProps) {
                   <Button
                     variant="outline"
                     size="sm"
-                    className="relative h-9 gap-2 px-3"
+                    className="relative h-9 gap-2 px-3 rounded-[4px]"
                     aria-label={t('orders.filters.filterButtonAria')}
                   >
                     <Filter className="h-4 w-4" />
@@ -254,7 +254,7 @@ export function OrderFilters({ className = '' }: OrderFiltersProps) {
                       <OrderLifecycleStatusSelect
                         value={optimisticStatus}
                         onChange={handleStatusChange}
-                        className="h-9 text-[11px] w-full"
+                        className="h-9 text-[11px] w-full rounded-[4px]"
                       />
                     </div>
 
@@ -266,7 +266,7 @@ export function OrderFilters({ className = '' }: OrderFiltersProps) {
                       <OrderPaymentStatusSelect
                         value={params.paymentStatus}
                         onChange={handlePaymentStatusChange}
-                        className="h-9 text-[11px] w-full"
+                        className="h-9 text-[11px] w-full rounded-[4px]"
                       />
                     </div>
 
@@ -278,7 +278,7 @@ export function OrderFilters({ className = '' }: OrderFiltersProps) {
                       <OrderChannelSelect
                         value={params.channel}
                         onChange={handleChannelChange}
-                        className="h-9 text-[11px] w-full"
+                        className="h-9 text-[11px] w-full rounded-[4px]"
                       />
                     </div>
 
@@ -296,7 +296,7 @@ export function OrderFilters({ className = '' }: OrderFiltersProps) {
                         onChange={(e) =>
                           void setParams({ dateFrom: e.currentTarget.value, page: 1 })
                         }
-                        className="h-9 text-[11px]"
+                        className="h-9 text-[11px] rounded-[4px]"
                       />
                     </div>
 
@@ -314,17 +314,17 @@ export function OrderFilters({ className = '' }: OrderFiltersProps) {
                         onChange={(e) =>
                           void setParams({ dateTo: e.currentTarget.value, page: 1 })
                         }
-                        className="h-9 text-[11px]"
+                        className="h-9 text-[11px] rounded-[4px]"
                       />
                     </div>
                   </div>
 
                   <DialogFooter className="px-4 md:px-0">
-                    <Button variant="outline" onClick={handleClearFilters} disabled={!hasActiveFilters || isPending}>
+                    <Button variant="outline" className="rounded-[4px]" onClick={handleClearFilters} disabled={!hasActiveFilters || isPending}>
                       {t('orders.filters.filterClear')}
                     </Button>
                     <DialogClose asChild>
-                      <Button disabled={isPending}>{t('orders.filters.filterApply')}</Button>
+                      <Button className="rounded-[4px]" disabled={isPending}>{t('orders.filters.filterApply')}</Button>
                     </DialogClose>
                   </DialogFooter>
                 </DialogContent>

@@ -90,9 +90,12 @@ export function StoresGrid({
       )}
 
       {/* Lanzatito Chat Card — desktop only. Pinned to col 3 row 1 so it
-          never gets pushed out of position by additional store cards.
-          On mobile, Navi is reached via the floating AiAssistantPanel
-          trigger instead (see ai-assistant-panel.tsx's isDashboard gate). */}
+          never gets pushed out of position by additional store cards; it
+          grows into a lg:[grid-row:1/span_2] of its own accord when expanded
+          (see NaviChatCard), which the minmax(250px, auto) row track below
+          guarantees real height for. On mobile, Navi is reached via the
+          floating AiAssistantPanel trigger instead (see ai-assistant-panel.tsx's
+          isDashboard gate). */}
       {hasStores && showNaviCard && !isMobile && (
         <NaviChatCard
           index={stores.length + (showNewCard ? 1 : 0)}
@@ -101,7 +104,7 @@ export function StoresGrid({
           storeSubdomain={lanzatitoStoreSubdomain}
           userId={lanzatitoUserId}
           planType={accountType}
-          className="lg:col-start-3 lg:row-start-1"
+          className="lg:col-start-3 lg:[grid-row:1]"
         />
       )}
 

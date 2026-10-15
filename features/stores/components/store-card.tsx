@@ -41,6 +41,7 @@ import {
 } from "@/features/global/components/base-card";
 import { BaseSurface } from "@/features/global/components/base-surface/base-surface";
 import { Button } from "@/features/global/components/button/button";
+import { IndustrialCard } from "@/features/global/components/industrial-card";
 import { Item } from "@/features/global/components/item/item";
 import { InlineShortcut } from "@/features/global/components/keyboard-shortcuts";
 import { Text } from "@/features/global/components/typography/text/text";
@@ -154,6 +155,8 @@ export function StoreCard({
       className="flex"
     >
       {isMobile ? (
+        <>
+        {false && (
         <DropDrawer>
           <BaseSurface
             className="group h-full min-h-30 flex flex-col items-center justify-center gap-3 w-full relative overflow-hidden"
@@ -165,7 +168,7 @@ export function StoreCard({
             {store.coverImage ? (
               <div className="pointer-events-none absolute inset-0">
                 <Image
-                  src={store.coverImage}
+                  src={store.coverImage!}
                   alt=""
                   fill
                   className="object-cover opacity-50"
@@ -223,7 +226,83 @@ export function StoreCard({
           </BaseSurface>
           {storeMenuContent}
         </DropDrawer>
+        )}
+
+        <DropDrawer>
+          <IndustrialCard
+            tag={`STORE — ${String(index + 1).padStart(2, '0')}`}
+            rev={formatDate(store.createdAt)}
+            hover
+            className="w-full"
+          >
+            <div className="relative flex flex-1 flex-col items-center gap-2 p-4 text-center">
+              {store.coverImage ? (
+                <div className="pointer-events-none absolute inset-0">
+                  <Image
+                    src={store.coverImage!}
+                    alt=""
+                    fill
+                    className="object-cover opacity-30"
+                  />
+                  <div className="absolute inset-0 bg-linear-to-b from-transparent to-background/90" />
+                </div>
+              ) : null}
+
+              <DropDrawerTrigger asChild>
+                <Button
+                  size="icon-xs"
+                  variant="outline"
+                  className="absolute right-2 top-2 z-20"
+                  aria-label={t("options")}
+                >
+                  <MoreVertical className="h-4 w-4" />
+                </Button>
+              </DropDrawerTrigger>
+
+              <Avatar
+                size="lg"
+                src={store.logoUrl ?? undefined}
+                alt={store.name}
+                shape="square"
+                className="relative z-10 shadow-sm"
+              >
+                <Store className="size-8 text-primary" />
+              </Avatar>
+
+              <div className="relative z-10 flex min-w-0 flex-col items-center gap-1">
+                <div className="flex min-w-0 flex-wrap items-center justify-center gap-2">
+                  <Title size="sm" className="truncate">{store.name}</Title>
+                  {isEmployee && (
+                    <Badge variant="info" size="sm">
+                      Empleado
+                    </Badge>
+                  )}
+                  {!store.isEnabled && (
+                    <Badge variant="destructive" size="sm">
+                      {t("disabledBadge")}
+                    </Badge>
+                  )}
+                </div>
+                {store.description && (
+                  <Text size="xs" className="line-clamp-1 text-muted-foreground">
+                    {store.description}
+                  </Text>
+                )}
+              </div>
+            </div>
+
+            <Link
+              href={`/stores/${store.subdomain}`}
+              className="absolute inset-0 z-1"
+              aria-label={store.name}
+            />
+          </IndustrialCard>
+          {storeMenuContent}
+        </DropDrawer>
+        </>
       ) : (
+        <>
+        {false && (
         <BaseCard
             size="sm"
             hover="default"
@@ -351,7 +430,7 @@ export function StoreCard({
             {store.coverImage ? (
               <div className="pointer-events-none absolute inset-x-0 top-0 h-full mask-b-from-60% mask-r-from-60% mask-l-from-60% mask-t-from-60% overflow-hidden">
                 <Image
-                  src={store.coverImage}
+                  src={store.coverImage!}
                   alt=""
                   fill
                   className="object-cover opacity-50"
@@ -372,6 +451,98 @@ export function StoreCard({
               </div>
             </BaseCardFooter>
           </BaseCard>
+        )}
+
+        <IndustrialCard
+          tag={`STORE — ${String(index + 1).padStart(2, '0')}`}
+          rev={formatDate(store.createdAt)}
+          hover
+          interactive
+          className="group grow"
+        >
+          <div className="relative flex flex-1 flex-col justify-between gap-3 p-3">
+            {store.coverImage ? (
+              <div className="pointer-events-none absolute inset-0 mask-b-from-60% overflow-hidden">
+                <Image
+                  src={store.coverImage!}
+                  alt=""
+                  fill
+                  className="object-cover opacity-30"
+                />
+                <div className="absolute inset-0 bg-linear-to-b from-transparent to-background/90" />
+              </div>
+            ) : null}
+
+            <div className="relative z-10 flex items-start gap-3">
+              <Avatar
+                className="shadow-sm"
+                size="lg"
+                src={store.logoUrl ?? undefined}
+                alt={store.name}
+                shape="square"
+              >
+                <Store className="size-8 text-primary" />
+              </Avatar>
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2 min-w-0">
+                  <Title size="sm" className="min-w-0 truncate">{store.name}</Title>
+                  {isEmployee && (
+                    <Badge variant="info" size="sm">
+                      Empleado
+                    </Badge>
+                  )}
+                  {!store.isEnabled && (
+                    <Badge variant="destructive" size="sm">
+                      {t("disabledBadge")}
+                    </Badge>
+                  )}
+                  {!isEmployee && index < 5 && (
+                    <InlineShortcut
+                      keys={[String(index + 1)]}
+                      className="pointer-events-none"
+                    />
+                  )}
+                </div>
+                {store.description && (
+                  <Text size="xs" className="mt-0.5 truncate text-muted-foreground">
+                    {store.description}
+                  </Text>
+                )}
+              </div>
+            </div>
+
+            <div className="relative z-10 hidden items-center gap-1 self-end opacity-0 transition-opacity duration-200 ease-out group-hover:opacity-100 group-focus-within:opacity-100 md:flex">
+              <Button size="icon-xs" variant="outline" asChild tooltip={t("goToStorefront")}>
+                <Link href={`/s/${store.subdomain}`} aria-label={t("goToStorefront")}>
+                  <ExternalLink className="h-4 w-4" />
+                </Link>
+              </Button>
+              <Button size="icon-xs" variant="outline" asChild tooltip={t("goToSales")}>
+                <Link href={`/stores/${store.subdomain}/orders`} aria-label={t("goToSales")}>
+                  <ShoppingCart className="h-4 w-4" />
+                </Link>
+              </Button>
+              <Button size="icon-xs" variant="outline" asChild tooltip={t("goToProducts")}>
+                <Link href={`/stores/${store.subdomain}/products`} aria-label={t("goToProducts")}>
+                  <Package className="h-4 w-4" />
+                </Link>
+              </Button>
+              <Button size="icon-xs" variant="outline" asChild tooltip={t("goToSettings")}>
+                <Link href={getStoreSettingsPath(store.subdomain)} aria-label={t("goToSettings")}>
+                  <Settings className="h-4 w-4" />
+                </Link>
+              </Button>
+            </div>
+          </div>
+
+          <Link
+            href={`/stores/${store.subdomain}`}
+            className="absolute inset-0 z-1"
+            aria-label={store.name}
+            onMouseDown={(e) => e.preventDefault()}
+          />
+        </IndustrialCard>
+        </>
       )}
     </motion.article>
   );

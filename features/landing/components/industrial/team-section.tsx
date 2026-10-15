@@ -3,6 +3,8 @@ import { Exhibit } from '@/features/landing/components/industrial/exhibit';
 import { Reveal } from '@/features/landing/components/industrial/reveal';
 import { SectionShell } from '@/features/landing/components/industrial/section-shell';
 import type { IndustrialLandingContent } from '@/features/landing/types/industrial-landing.types';
+import { LAYOUT_TEAM_ROUTE } from '@/features/layout/constants/routes';
+import { Link } from '@/i18n/navigation';
 
 export function TeamSection({ team }: { team: IndustrialLandingContent['team'] }) {
   return (
@@ -30,7 +32,12 @@ export function TeamSection({ team }: { team: IndustrialLandingContent['team'] }
             {team.overlayTitle}
           </span>
           <p className="mt-1 text-sm font-medium text-foreground">{team.overlaySubtitle}</p>
-          <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{team.body}</p>
+          <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+            {team.body}{' '}
+            <Link href={LAYOUT_TEAM_ROUTE} className="text-primary hover:text-primary/80 transition-colors">
+              {team.readMoreLabel}
+            </Link>
+          </p>
         </Reveal>
       </div>
     </SectionShell>

@@ -37,6 +37,7 @@ export interface PosStore {
   roundTotals: boolean
   notesRequirement: PosNotesRequirement
   customerRequirement: PosCustomerRequirement
+  mpFeeRate: number
 }
 
 export interface PosBranch {
@@ -123,6 +124,7 @@ export interface PosLastOrder {
 export interface PosLastOrdersProps {
   storeId: string
   subdomain: string
+  onViewMore: () => void
 }
 
 export type ConnectionStatus = 'connected' | 'warning' | 'disconnected'

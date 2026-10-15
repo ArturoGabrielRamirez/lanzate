@@ -5,13 +5,16 @@ Actualizar al abrir/cerrar cada rama.
 
 ---
 
-## Estado actual — 2026-10-13
+## Estado actual — 2026-10-14
 
-### Versión activa: v0.94.0
+### Versión activa: v0.97.9 — feature/mp-order-refund en curso
 
-Últimas ramas completadas:
-- `feature/fix-inventory-flux` → v0.94.0 (compañero) — nuevo diseño industrial (BlueprintFrame, DashboardModeToggle), `can_approve_batch_adjustments` en empleados/invitaciones, `signup_ip_address`/`signup_user_agent`, AI SDK v6 (`stopWhen: stepCountIs`), fixes de merge y TS
-- `fix/social-login-guard` → v0.93.0 — fix Facebook env var (string 'false' truthy → strict `=== 'true'`); guard Google con `!== 'false'` (opt-out); opacity-50 + pointer-events-none en botón deshabilitado
+Últimas ramas completadas (más recientes primero):
+- `feature/mp-pos-media` → v0.97.9 — MEDIA/BAJA items de MP+POS: badge comisión en tab QR, tooltip (i) solo PRO/ENTERPRISE, branding SiMercadopago, atajos MP en sidebar settings (K), pestaña "Cuenta MP", cobros MP en drawer Últimas ventas, fix layout AdminPanelSection, TypeScript mpAccount
+- `feature/mp-pos-improvements` → v0.97.7 — QR payment detection por `externalReference`, checkout state persistido, tabs QR/Alias en POS, cancel warning para órdenes MP, balance card oculta si falla API
+- `feature/mp-account-dashboard` → v0.97.0 (merge desde fix/pos-mp-qr-ux) — QR dinámico en POS completo, estado "esperando pago", POS store selector incluye stores de empleado
+- `feature/fix-inventory-flux` → v0.94.0 (compañero) — nuevo diseño industrial (BlueprintFrame, DashboardModeToggle), `can_approve_batch_adjustments` en empleados/invitaciones, AI SDK v6
+- `fix/social-login-guard` → v0.93.0 — fix Facebook env var (string 'false' truthy → strict `=== 'true'`); guard Google con `!== 'false'`
 
 Últimas ramas completadas:
 - `feature/brand-assets` → v0.92.0 — favicon, apple-icon, logo en emails (EmailHeader compartido, 23 templates), watermark flyer Satori, logo PDF facturas, limpieza boilerplate SVGs
@@ -193,7 +196,7 @@ Para productos con `tracksExpiry = true` y lotes near-expiry, badge discreto en 
 4. `feature/mp-chargeback-dispute` + `feature/mp-point` — pendiente (hardware + decisión de diseño)
 
 ### Próxima prioridad sugerida
-- `feature/mp-chargeback-dispute` — decidir si flujo in-app o botón → portal MP
+- `feature/mp-order-refund` ← **ACTUAL** — flujo de devolución cuando se cancela una orden con pago MP: refund via API MP o manual con alias/CBU del comprador (ver detalle más abajo)
 - `audit/employee-lifecycle` — ciclo completo de baja de empleado (baja, accesos post-baja, invitaciones pendientes, órdenes asignadas)
 - `feature/navi-context-persistence` — chat state en Zustand global + selector de tienda desde /dashboard
 
@@ -212,6 +215,13 @@ Para productos con `tracksExpiry = true` y lotes near-expiry, badge discreto en 
 | — | `fix/employee-accept-transaction` | ✅ v0.77.5 | Accept invitation sin transacción atómica |
 | — | `fix/employee-minor-cleanup` | ✅ v0.77.6 | N+1, resend sin check de status, TS select gaps |
 | — | `feature/product-categories` | ⏸ Diferida | Stub intencional — sin caso de uso definido. No implementar hasta que haya contenido real. |
+| — | `audit/inventory-flux` | ✅ v0.95.0 | Migración null_variant_id, BlueprintFrame, DashboardModeToggle, can_approve_batch_adjustments |
+| — | `fix/social-login-guard` | ✅ v0.93.0 | Facebook env var, Google opt-out guard |
+| — | `feature/fix-inventory-flux` | ✅ v0.94.0 (compañero) | Diseño industrial, AI SDK v6, TS fixes |
+| — | `feature/mp-account-dashboard` | ✅ v0.86.0–v0.97.0 | Panel MP balance+cobros, QR dinámico POS, store selector empleados |
+| — | `feature/navi-reliability-v1` | ✅ v0.65.0 | Tests manuales pendientes |
+| — | `feature/mp-pos-improvements` | ✅ v0.97.7 | ALTA items: QR detection, checkout state, QR/Alias tabs, cancel warning MP, balance card |
+| — | `feature/mp-pos-media` | ✅ v0.97.9 | MEDIA/BAJA deuda: badge comisión QR, tooltip (i), branding SiMercadopago, K shortcut Cuenta MP, cobros en drawer, grid fix |
 | — | `fix/orders-list-auth` | ✅ v0.77.7 | `getStoreOrdersAction` sin auth |
 | — | `fix/orders-granular-permissions` | ✅ v0.77.8 | Permisos granulares en todas las order actions |
 | — | `fix/mp-webhook-signature` | ✅ v0.77.9 | Webhook unificado + firma HMAC + chargebacks |
@@ -304,6 +314,7 @@ Esto + edición inline desde la lista de productos elimina el 90% de la fricció
 | Feature | Rama sugerida | Notas |
 |---------|--------------|-------|
 | Barcode lookup al crear producto | `feature/barcode-product-lookup` | ZXing ya está. Stack: Open Food Facts → Open Beauty Facts → UPCitemdb → ez-catalog. Códigos ARG (779*): ez-catalog primero. Límites: 30 lookups/mes plan free, ilimitado en paid. Ver detalle completo más abajo |
+| Carga masiva de productos (fast-entry) | `feature/fast-product-entry` | Modal: nombre → precio → stock → Enter → siguiente. Lista acumulativa revisada antes del batch. Soporte de barcode scan para pre-llenar. |
 | Crop no destructivo V2 | `feature/nondestructive-crop-v2` | Guardar coordenadas de crop (x, y, w, h, scale) en vez de imagen croppeada. Ya hay groundwork. Ideas extra: frame libre, bg-removal, CDN cropping |
 | ESLint conventions V1 | `feature/eslint-conventions` | Reglas AST custom para button/input nativos, types inline, constantes. Sesión conjunta con compañero senior |
 
@@ -346,6 +357,7 @@ Eventos habilitados en portal MP: ✅ Pagos (legacy) + ✅ Planes y suscripcione
 ### Infraestructura
 | Feature | Rama sugerida | Notas |
 |---------|--------------|-------|
+| Recuperación de legales | `feature/legal-recovery` | Contenidos de tabla `Legal` perdidos en reset de DB. Revisar git history/backups app vieja. Si no se recuperan: recrear TyC + Privacidad, evaluar migrar a archivos .md en repo para evitar pérdidas futuras. |
 | Legal content i18n | `feature/legal-i18n` | Columna `locale` en tabla de legal content para multi-idioma |
 | GDPR anonymization | `feature/gdpr-anonymization` | `cleanup_user_references()` y `cleanup_expired_retention()` — pendiente antes de expansión a mercados con GDPR |
 | BatchAdjustmentType `CARGA_ERRONEA` | próxima rama que toque Prisma | Nuevo tipo de ajuste para cuando se activó seguimiento por error. Sin `costAmount`. Cierra los lotes con historial limpio y habilita desactivar tracking. Actualmente el flujo es: reportar con PERDIDA_TOTAL escribiendo motivo en el campo `reason`. |
@@ -540,4 +552,29 @@ Mostrar "otros locales cobran entre $X y $Y" implica exponer datos financieros d
 ---
 
 ## Versión actual
-**v0.86.0** — mp-account-dashboard: panel de cuenta MP (balance + últimos cobros)
+**v0.97.9** — feature/mp-chargeback-dispute en curso
+
+### En esta rama: `feature/mp-order-refund`
+
+El flujo de devolución cuando se cancela una orden pagada vía MP QR. La rama `feature/mp-chargeback-dispute` v0.87.0 ya hizo el banner de contracargo + portal-redirect. Esta rama cierra lo que pedía el prompt gigante:
+
+**ALTA (entran en esta rama):**
+- Detectar si la orden cancelada tiene pago MP (`payment_method === 'MERCADOPAGO'` y tiene `mp_payment_id`)
+- Ofrecer en el CancelOrderDialog (post-confirmación) un paso de devolución:
+  - Opción A: **Refund via API MP** — `POST /v1/payments/{mp_payment_id}/refunds` con el token del vendedor. Monto completo o parcial
+  - Opción B: **Devolución manual** — mostrar alias/CBU del comprador si MP lo retorna en los datos del pago
+- Si el vendedor elige omitir el reembolso: aviso claro "Lanzate no procesa devoluciones — el reembolso es tu responsabilidad"
+
+**MEDIA:**
+- Badge de estado "Reembolsado" en order detail cuando el refund via API fue procesado
+- Persistir `refund_id` de MP en la orden (o en un campo `metadata`)
+
+**No entran en esta rama:**
+- Reembolsos parciales con UI de items (scope demasiado grande — próxima iteración)
+- Carga masiva de productos fast-entry → `feature/fast-product-entry` (backlog Productos)
+- Recuperación de legales → `feature/legal-recovery` (backlog Infraestructura)
+- MP Point (terminal física) → `feature/mp-point` (hardware pendiente)
+
+### Pendientes del prompt gigante (en backlog documentado)
+- `feature/fast-product-entry` — carga masiva de productos (nombre+precio+stock+Enter, batch), barcode scan
+- `feature/legal-recovery` — recuperar TyC/Privacidad perdidos en reset de DB, evaluar migrar a .md en repo
