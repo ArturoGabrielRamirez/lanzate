@@ -1,19 +1,18 @@
 import { PaymentRefund } from 'mercadopago'
 
-import { prisma } from '@/lib/prisma'
+import { findCapturedMpOrderPaymentData } from '@/features/marketplace/data/find-captured-mp-order-payment.data'
+import { findMpApiRefundData } from '@/features/marketplace/data/find-mp-api-refund.data'
 import { getStoreMpConnectionData } from '@/features/marketplace/data/get-store-mp-connection.data'
-import { decryptToken } from '@/features/marketplace/utils/token-encryption'
 import { getMercadoPagoConfigForToken } from '@/features/marketplace/utils/get-mercadopago-config-for-token'
+import { decryptToken } from '@/features/marketplace/utils/token-encryption'
+import { createOrderRefundData } from '@/features/sales/data/create-order-refund.data'
+import { prisma } from '@/lib/prisma'
 
 export async function processMpRefundService(orderId: string, storeId: string): Promise<{ mpRefundId: string }> {
-  const payment = await prisma.orderPayment.findFirst({
-    where: { orderId, method: 'MERCADOPAGO', status: 'CAPTURED', mpPaymentId: { not: null } },
-  })
+  const payment = await findCapturedMpOrderPaymentData(orderId)
   if (!payment?.mpPaymentId) throw new Error('NO_MP_PAYMENT')
 
-  const existingRefund = await prisma.orderRefund.findFirst({
-    where: { orderId, metadata: { path: ['source'], equals: 'mp_api_refund' } },
-  })
+  const existingRefund = await findMpApiRefundData(orderId)
   if (existingRefund?.status === 'SUCCEEDED') throw new Error('ALREADY_REFUNDED')
 
   const connection = await getStoreMpConnectionData(storeId)
@@ -30,17 +29,13 @@ export async function processMpRefundService(orderId: string, storeId: string): 
 
   const mpRefundId = String((refundResult as { id?: number }).id ?? '')
 
-  await prisma.orderRefund.create({
-    data: {
-      orderId,
-      orderPaymentId: payment.id,
-      amount: payment.amount,
-      currency: payment.currency,
-      status: 'SUCCEEDED',
-      reason: 'mp_api_refund',
-      processedAt: new Date(),
-      metadata: { source: 'mp_api_refund', mpRefundId },
-    },
+  await createOrderRefundData(prisma, {
+    orderId,
+    orderPaymentId: payment.id,
+    amount: payment.amount,
+    currency: payment.currency,
+    reason: 'mp_api_refund',
+    metadata: { source: 'mp_api_refund', mpRefundId },
   })
 
   return { mpRefundId }
