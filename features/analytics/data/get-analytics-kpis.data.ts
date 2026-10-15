@@ -33,6 +33,31 @@ async function queryCompletedOrdersAggregate(
 }
 
 /**
+ * Sums SUCCEEDED refund amounts for completed orders in a date range.
+ * Keyed by the order's createdAt date so the deduction aligns with the order period.
+ */
+async function querySucceededRefundsSum(
+  storeId: string,
+  dateFrom: Date,
+  dateTo: Date,
+  branchId?: string,
+): Promise<number> {
+  const result = await prisma.orderRefund.aggregate({
+    where: {
+      status: 'SUCCEEDED',
+      order: {
+        storeId,
+        lifecycleStatus: 'COMPLETED',
+        createdAt: { gte: dateFrom, lte: dateTo },
+        ...(branchId ? { branchId } : {}),
+      },
+    },
+    _sum: { amount: true },
+  })
+  return result._sum.amount?.toNumber() ?? 0
+}
+
+/**
  * Counts all non-cancelled orders in a date range (denominator for completion rate).
  */
 async function queryNonCancelledCount(
@@ -81,17 +106,25 @@ export async function getAnalyticsKpisData(
 ): Promise<AnalyticsKpisResult> {
   const { storeId, dateFrom, dateTo, priorFrom, priorTo, branchId } = params;
 
-  const [currentCompleted, currentNonCancelled, priorCompleted, priorNonCancelled] =
-    await Promise.all([
-      queryCompletedOrdersAggregate(storeId, dateFrom, dateTo, branchId),
-      queryNonCancelledCount(storeId, dateFrom, dateTo, branchId),
-      queryCompletedOrdersAggregate(storeId, priorFrom, priorTo, branchId),
-      queryNonCancelledCount(storeId, priorFrom, priorTo, branchId),
-    ]);
+  const [
+    currentCompleted,
+    currentNonCancelled,
+    priorCompleted,
+    priorNonCancelled,
+    currentRefunds,
+    priorRefunds,
+  ] = await Promise.all([
+    queryCompletedOrdersAggregate(storeId, dateFrom, dateTo, branchId),
+    queryNonCancelledCount(storeId, dateFrom, dateTo, branchId),
+    queryCompletedOrdersAggregate(storeId, priorFrom, priorTo, branchId),
+    queryNonCancelledCount(storeId, priorFrom, priorTo, branchId),
+    querySucceededRefundsSum(storeId, dateFrom, dateTo, branchId),
+    querySucceededRefundsSum(storeId, priorFrom, priorTo, branchId),
+  ]);
 
-  const currentRevenue = currentCompleted._sum.total?.toNumber() ?? 0;
+  const currentRevenue = Math.max(0, (currentCompleted._sum.total?.toNumber() ?? 0) - currentRefunds);
   const currentCount = currentCompleted._count.id;
-  const priorRevenue = priorCompleted._sum.total?.toNumber() ?? 0;
+  const priorRevenue = Math.max(0, (priorCompleted._sum.total?.toNumber() ?? 0) - priorRefunds);
   const priorCount = priorCompleted._count.id;
 
   return {

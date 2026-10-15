@@ -13,7 +13,7 @@ import {
 import { Button } from "@/features/global/components/button/button";
 import { InlineShortcut } from "@/features/global/components/keyboard-shortcuts/shortcut-hint";
 import { CancelOrderDialog } from "@/features/sales/components/order-detail/cancel-order-dialog";
-import { RefundOrderDialog } from "@/features/sales/components/order-detail/refund-order-dialog";
+import { OrderRefundDialog } from "@/features/sales/components/order-detail/order-refund-dialog";
 import type { OrderDetailActionsCardProps } from "@/features/sales/types/order-detail.types";
 
 export function OrderDetailActionsCard({
@@ -22,7 +22,7 @@ export function OrderDetailActionsCard({
   refundableAmount,
   currency,
   canProcessRefunds,
-  hasMercadoPagoPayment,
+  refundableEntries,
 }: OrderDetailActionsCardProps) {
   const t = useTranslations("orders");
   const pathname = usePathname();
@@ -34,6 +34,7 @@ export function OrderDetailActionsCard({
   // hallazgo 6) — a cancelled order can still be refunded as long as there's a balance left.
   const canRefund = refundableAmount > 0;
   const isTerminal = lifecycleStatus === "COMPLETED" || lifecycleStatus === "CANCELLED";
+  const hasMercadoPagoPayment = refundableEntries.some((e) => e.method === "MERCADOPAGO");
 
   useEffect(() => {
     const handler = () => setIsRefundOpen(true);
@@ -105,10 +106,12 @@ export function OrderDetailActionsCard({
         )}
       </BaseCardContent>
 
-      <RefundOrderDialog
+      <OrderRefundDialog
         orderId={orderId}
         currency={currency}
         refundableAmount={refundableAmount}
+        entries={refundableEntries}
+        canProcessRefunds={canProcessRefunds}
         open={isRefundOpen}
         onOpenChange={setIsRefundOpen}
       />

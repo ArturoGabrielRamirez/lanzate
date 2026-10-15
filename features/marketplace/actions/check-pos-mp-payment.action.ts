@@ -35,6 +35,7 @@ export async function checkPosMpPaymentAction(
       return formatSuccess('', {
         status: 'paid' as const,
         paidAmount: approvedPayment.transaction_amount ?? 0,
+        mpPaymentId: approvedPayment.id?.toString(),
       })
     }
 

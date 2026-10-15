@@ -86,7 +86,7 @@ export interface OrderDetailActionsCardProps {
   refundableAmount: number;
   currency: string;
   canProcessRefunds: boolean;
-  hasMercadoPagoPayment?: boolean;
+  refundableEntries: OrderRefundableEntry[];
 }
 
 export interface OrderDetailActionsFetcherProps {
@@ -287,20 +287,30 @@ export interface TotalRowProps {
   className?: string;
 }
 
-export interface OrderMpRefundSectionProps {
-  orderId: string
-  mpPaymentId: string
-  paidAmount: number
-  currency: string
-  canProcessRefunds: boolean
+
+/** One refundable entry per captured payment — drives the unified OrderRefundDialog. */
+export interface OrderRefundableEntry {
+  orderPaymentId: string
+  method: string
+  amount: number
+  mpPaymentId: string | null
+  /** Whether this payment already has a SUCCEEDED refund */
+  alreadyRefunded: boolean
   existingRefundStatus: 'SUCCEEDED' | 'FAILED' | null
   existingRefundAt: string | null
+  /** MP refund ID from metadata (available when existingRefundStatus === 'SUCCEEDED') */
+  existingMpRefundId: string | null
 }
 
-export interface OrderMpRefundFetcherProps {
+export interface OrderRefundDialogProps {
   orderId: string
-  storeId: string
+  currency: string
+  refundableAmount: number
+  entries: OrderRefundableEntry[]
   canProcessRefunds: boolean
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  onSuccess?: () => void
 }
 
 export interface OrderDetailKeyboardShortcutsProviderProps {

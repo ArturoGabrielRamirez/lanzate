@@ -55,6 +55,7 @@ export async function addOrderPaymentData(input: AddOrderPaymentDataInput): Prom
         amount: new Decimal(p.amount),
         currency: 'ARS',
         paidAt: new Date(),
+        ...(p.mpPaymentId ? { mpPaymentId: p.mpPaymentId, provider: 'MERCADOPAGO' } : {}),
       },
     })
   }
