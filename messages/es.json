@@ -4,7 +4,7 @@
     "loadingDefault": "Cargando..."
   },
   "welcome": "Bienvenido a Lanzate",
-  "description": "Lo sueñas, Lanzate lo hace realidad",
+  "description": "Lo soñás, Lanzate lo hace realidad",
   "getStarted": "Comenzar",
   "login": "Iniciar sesion",
   "dashboard": {
@@ -64,7 +64,7 @@
   "light": "Claro",
   "dark": "Oscuro",
   "metadata": {
-    "defaultTitle": "Lo sueñas, Lanzate lo hace realidad",
+    "defaultTitle": "Lo soñás, Lanzate lo hace realidad",
     "defaultDescription": "Plataforma de e-commerce para crear y administrar tus tiendas en linea"
   },
   "landing": {
@@ -74,7 +74,7 @@
     }
   },
   "hero": {
-    "titleBefore": "Lo sueñas,",
+    "titleBefore": "Lo soñás,",
     "titleHighlight": "Lanzate",
     "titleAfter": "lo hace realidad",
     "subtitle": "Administrar tu negocio nunca ha sido tan facil. Enfocate en el crecimiento mientras te damos el control total",

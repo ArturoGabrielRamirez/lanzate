@@ -1,6 +1,7 @@
 import Image from 'next/image';
 
 import { TotalRow } from '@/features/sales/components/print/total-row';
+import { PAYMENT_METHOD_LABEL } from '@/features/sales/constants/payment-methods';
 import type { OrderRefundReceiptProps } from '@/features/sales/types/order-detail.types';
 import { getMetaString } from '@/features/sales/utils/payment-metadata.utils';
 import { fmtReceiptAmount as fmt } from '@/features/sales/utils/receipt-format';
@@ -32,6 +33,10 @@ export function OrderRefundReceipt({ order, store }: OrderRefundReceiptProps) {
 
   const reason = succeededRefunds.map((r) => r.reason).find(Boolean);
 
+  const refundedPayments = order.payments.filter((p) =>
+    p.refunds.some((r) => r.status === 'SUCCEEDED'),
+  );
+
   const placedDate = order.placedAt
     ? new Date(order.placedAt).toLocaleString('es-AR', {
         day: '2-digit',
@@ -49,7 +54,16 @@ export function OrderRefundReceipt({ order, store }: OrderRefundReceiptProps) {
       });
 
   return (
-    <div className="receipt-root font-sans text-[13px] text-black bg-white max-w-200 mx-auto p-8 print:p-0 print:max-w-none">
+    <div className="receipt-root relative font-sans text-[13px] text-black bg-white max-w-200 mx-auto p-8 print:p-0 print:max-w-none overflow-hidden">
+
+      {/* ── WATERMARK ──────────────────────────────────────── */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/logo-mark.png"
+        alt=""
+        aria-hidden="true"
+        className="pointer-events-none select-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 opacity-[0.045] mix-blend-multiply"
+      />
 
       {/* ── HEADER ─────────────────────────────────────────── */}
       <div className="flex items-start justify-between gap-4 pb-5 border-b border-black/20">
@@ -179,6 +193,16 @@ export function OrderRefundReceipt({ order, store }: OrderRefundReceiptProps) {
           Detalle del reembolso
         </p>
         <div className="flex flex-col gap-1.5 text-[12px]">
+          {refundedPayments.length > 0 && (
+            <div className="flex gap-2">
+              <span className="text-black/50 shrink-0">Medio de pago:</span>
+              <span className="text-black/80">
+                {refundedPayments
+                  .map((p) => PAYMENT_METHOD_LABEL[p.method] ?? p.method)
+                  .join(', ')}
+              </span>
+            </div>
+          )}
           {reason && (
             <div className="flex gap-2">
               <span className="text-black/50 shrink-0">Motivo:</span>

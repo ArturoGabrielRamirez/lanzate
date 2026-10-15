@@ -29,7 +29,16 @@ export function OrderReceipt({ order, store }: OrderReceiptProps) {
   );
 
   return (
-    <div className="receipt-root font-sans text-[13px] text-black bg-white max-w-200 mx-auto p-8 print:p-0 print:max-w-none">
+    <div className="receipt-root relative font-sans text-[13px] text-black bg-white max-w-200 mx-auto p-8 print:p-0 print:max-w-none overflow-hidden">
+
+      {/* ── WATERMARK ──────────────────────────────────────── */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/logo-mark.png"
+        alt=""
+        aria-hidden="true"
+        className="pointer-events-none select-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 opacity-[0.045] mix-blend-multiply"
+      />
 
       {/* ── HEADER ─────────────────────────────────────────── */}
       <div className="flex items-start justify-between gap-4 pb-5 border-b border-black/20">
@@ -168,17 +177,33 @@ export function OrderReceipt({ order, store }: OrderReceiptProps) {
           <p className="text-[10px] uppercase tracking-wider text-black/40 font-semibold mb-2">
             Pagado con
           </p>
-          <div className="flex flex-col gap-1">
-            {capturedPayments.map((payment) => (
-              <div key={payment.id} className="flex justify-between text-[12px]">
-                <span className="text-black/70">
-                  {PAYMENT_METHOD_LABEL[payment.method] ?? payment.method}
-                </span>
-                <span className="font-mono font-medium">
-                  {fmt(payment.amount, order.currency)}
-                </span>
-              </div>
-            ))}
+          <div className="flex flex-col gap-1.5">
+            {capturedPayments.map((payment) => {
+              const paidDate = payment.paidAt
+                ? new Date(payment.paidAt).toLocaleString('es-AR', {
+                    day: '2-digit',
+                    month: '2-digit',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  })
+                : null;
+              return (
+                <div key={payment.id} className="flex justify-between items-start text-[12px]">
+                  <div className="flex flex-col gap-0.5">
+                    <span className="text-black/80 font-medium">
+                      {PAYMENT_METHOD_LABEL[payment.method] ?? payment.method}
+                    </span>
+                    {paidDate && (
+                      <span className="text-black/40 text-[11px] font-mono">{paidDate}</span>
+                    )}
+                  </div>
+                  <span className="font-mono font-medium tabular-nums">
+                    {fmt(payment.amount, order.currency)}
+                  </span>
+                </div>
+              );
+            })}
           </div>
 
           {/* Change / Vuelto */}
