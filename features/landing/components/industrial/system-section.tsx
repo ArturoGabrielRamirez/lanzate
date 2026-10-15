@@ -1,10 +1,8 @@
 import { Reveal } from '@/features/landing/components/industrial/reveal';
 import { SectionShell } from '@/features/landing/components/industrial/section-shell';
-import type { IndustrialLandingContent } from '@/features/landing/types/industrial-landing.types';
+import type { SystemSectionProps } from '@/features/landing/types/industrial-landing.types';
 
-type SystemContent = IndustrialLandingContent['system'];
-
-export function SystemSection({ system }: { system: SystemContent }) {
+export function SystemSection({ system }: SystemSectionProps) {
   return (
     <SectionShell id="sistema" eyebrow={system.eyebrow}>
       <Reveal className="max-w-2xl">

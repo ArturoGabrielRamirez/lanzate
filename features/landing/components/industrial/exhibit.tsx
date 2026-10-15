@@ -1,14 +1,7 @@
-import Image, { type StaticImageData } from 'next/image';
+import Image from 'next/image';
 
+import type { ExhibitProps } from '@/features/landing/types/industrial-landing.types';
 import { cn } from '@/features/shadcn/utils/cn';
-
-interface ExhibitProps {
-  src: StaticImageData;
-  alt: string;
-  caption?: string;
-  className?: string;
-  imgClassName?: string;
-}
 
 /**
  * Frames a reused illustration as a spec-sheet figure: desaturated to sit

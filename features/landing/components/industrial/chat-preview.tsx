@@ -3,26 +3,12 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useMemo, useState } from 'react';
 
+import type { ChatPreviewProps, ChatMessage } from '@/features/landing/types/industrial-landing.types';
 import { cn } from '@/features/shadcn/utils/cn';
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 const CYCLE_MS = 2800;
 const WINDOW_SIZE = 3;
-
-interface Exchange {
-  user: string;
-  reply: string;
-}
-
-interface ChatPreviewProps {
-  exchanges: Exchange[];
-}
-
-type ChatMessage = {
-  id: string;
-  role: 'user' | 'assistant';
-  text: string;
-};
 
 /**
  * A looping chat demo: messages slide up into view one at a time and the

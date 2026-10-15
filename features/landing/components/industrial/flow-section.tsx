@@ -6,12 +6,10 @@ import { useEffect, useState } from 'react';
 
 import { Reveal } from '@/features/landing/components/industrial/reveal';
 import { SectionShell } from '@/features/landing/components/industrial/section-shell';
-import type { IndustrialLandingContent } from '@/features/landing/types/industrial-landing.types';
+import type { FlowSectionProps } from '@/features/landing/types/industrial-landing.types';
 import { cn } from '@/features/shadcn/utils/cn';
 
 const EASE = [0.16, 1, 0.3, 1] as const;
-
-type FlowContent = IndustrialLandingContent['flow'];
 
 // How many steps are lit (progressively, 0-3) and whether the "all done" green
 // state is active. Cycles forever: light 1, hold, light 2, hold, light 3,
@@ -40,7 +38,7 @@ function useFlowPhase(paused: boolean) {
   return PHASES[phaseIndex];
 }
 
-export function FlowSection({ flow }: { flow: FlowContent }) {
+export function FlowSection({ flow }: FlowSectionProps) {
   const [paused, setPaused] = useState(false);
   const { activeCount, done } = useFlowPhase(paused);
 

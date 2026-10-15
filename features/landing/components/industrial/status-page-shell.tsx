@@ -2,16 +2,8 @@ import { BlueprintFrame } from '@/features/landing/components/industrial/bluepri
 import { MotionScope } from '@/features/landing/components/industrial/motion-scope';
 import { Reveal } from '@/features/landing/components/industrial/reveal';
 import { SectionShell } from '@/features/landing/components/industrial/section-shell';
+import type { StatusPageShellProps } from '@/features/landing/types/industrial-landing.types';
 import { cn } from '@/features/shadcn/utils/cn';
-
-import type { ReactNode } from 'react';
-
-interface StatusPageShellProps {
-  tag: string;
-  eyebrow: string;
-  children: ReactNode;
-  className?: string;
-}
 
 /**
  * Frames a single centered status/confirmation card (account removed, email

@@ -7,16 +7,14 @@ import { SiMercadopago } from 'react-icons/si';
 
 import { Reveal } from '@/features/landing/components/industrial/reveal';
 import { SectionShell } from '@/features/landing/components/industrial/section-shell';
-import type { IndustrialLandingContent } from '@/features/landing/types/industrial-landing.types';
+import type { BenefitsSectionProps } from '@/features/landing/types/industrial-landing.types';
 import { cn } from '@/features/shadcn/utils/cn';
 
 import type { ComponentType, ReactNode } from 'react';
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
-type BenefitsContent = IndustrialLandingContent['benefits'];
-
-export function BenefitsSection({ benefits }: { benefits: BenefitsContent }) {
+export function BenefitsSection({ benefits }: BenefitsSectionProps) {
   const itemById = Object.fromEntries(benefits.items.map((item) => [item.id, item]));
 
   return (

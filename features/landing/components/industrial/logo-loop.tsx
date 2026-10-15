@@ -2,28 +2,10 @@
 
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import type { CSSProperties, ReactNode, RefObject } from 'react';
+import type { LogoLoopItem, LogoLoopProps } from '@/features/landing/types/industrial-landing.types';
+import type { CSSProperties, RefObject } from 'react';
 
 const ANIMATION_CONFIG = { SMOOTH_TAU: 0.25, MIN_COPIES: 2, COPY_HEADROOM: 2 };
-
-export interface LogoLoopItem {
-  src: string;
-  alt?: string;
-  title?: string;
-}
-
-interface LogoLoopProps {
-  logos: LogoLoopItem[];
-  speed?: number;
-  logoHeight?: number;
-  gap?: number;
-  pauseOnHover?: boolean;
-  fadeOut?: boolean;
-  ariaLabel?: string;
-  className?: string;
-  /** Overrides the default `<img>` rendering for each item — e.g. to wrap it in a tooltip. */
-  renderItem?: (item: LogoLoopItem, key: string) => ReactNode;
-}
 
 function useResizeObserver(callback: () => void, elements: Array<RefObject<HTMLElement | null>>, dependencies: unknown[]) {
   useEffect(() => {

@@ -1,18 +1,7 @@
 
 import { Reveal } from '@/features/landing/components/industrial/reveal';
+import type { SectionShellProps } from '@/features/landing/types/industrial-landing.types';
 import { cn } from '@/features/shadcn/utils/cn';
-
-import type { ReactNode } from 'react';
-
-interface SectionShellProps {
-  id: string;
-  eyebrow: string;
-  children: ReactNode;
-  className?: string;
-  last?: boolean;
-  /** Stretches the section (and wraps children in a flex-1 column) to fill a fillHeight BlueprintFrame instead of sizing to content. */
-  fillHeight?: boolean;
-}
 
 /** Shared section padding, horizontal rule, and eyebrow index label for every panel on the sheet. */
 export function SectionShell({ id, eyebrow, children, className, last, fillHeight }: SectionShellProps) {

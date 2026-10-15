@@ -3,12 +3,7 @@
 import { animate, useInView } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 
-interface CounterProps {
-  value: number;
-  prefix?: string;
-  suffix?: string;
-  duration?: number;
-}
+import type { CounterProps } from '@/features/landing/types/industrial-landing.types';
 
 /** Counts up from 0 to value once the number scrolls into view. */
 export function Counter({ value, prefix = '', suffix = '', duration = 1.4 }: CounterProps) {

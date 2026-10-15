@@ -4,15 +4,12 @@ import { useTheme } from 'next-themes';
 import { useEffect, useState } from 'react';
 
 import { LogoLoop } from '@/features/landing/components/industrial/logo-loop';
-import type { IndustrialLandingContent } from '@/features/landing/types/industrial-landing.types';
+import type { LogoCarouselSectionProps, LogoId } from '@/features/landing/types/industrial-landing.types';
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from '@/features/shadcn/components/ui/tooltip';
-
-type LogosContent = IndustrialLandingContent['logos'];
-type LogoId = keyof LogosContent['items'];
 
 const LOGOS: Array<{ id: LogoId; light: string; dark: string }> = [
   { id: 'mercadopago', light: '/logos/mercado-pago-wordmark.svg', dark: '/logos/mercado-pago-wordmark.svg' },
@@ -28,7 +25,7 @@ const LOGOS: Array<{ id: LogoId; light: string; dark: string }> = [
  * LogoLoop (see logo-loop.tsx) — hovering a logo pauses the loop and shows a
  * tooltip explaining what it's used for in the project.
  */
-export function LogoCarouselSection({ logos }: { logos: LogosContent }) {
+export function LogoCarouselSection({ logos }: LogoCarouselSectionProps) {
   const { resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
 

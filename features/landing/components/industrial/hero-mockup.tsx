@@ -3,6 +3,7 @@
 import { motion, useMotionValue, useSpring, useTransform, type MotionValue } from 'motion/react';
 import { useRef } from 'react';
 
+import type { HeroMockupProps } from '@/features/landing/types/industrial-landing.types';
 import type { PointerEvent } from 'react';
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -15,19 +16,6 @@ const tagVariants = {
   hidden: { opacity: 0 },
   visible: { opacity: 1 },
 };
-
-interface HeroMockupProps {
-  title: string;
-  tags: {
-    inventory: string;
-    barcode: string;
-    sales: string;
-    domain: string;
-    ai: string;
-    whatsapp: string;
-    mercadopago: string;
-  };
-}
 
 /**
  * A tilted, annotated panel standing in for the product's dashboard — the
