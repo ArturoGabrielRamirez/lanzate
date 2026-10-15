@@ -66,7 +66,7 @@ export function MpDynamicQrBlock({ storeId, amount, onClearCart, onQrPaid }: MpD
           if (result.payload?.status === 'paid') {
             stopPolling()
             setState({ status: 'paid', amount: result.payload.paidAmount })
-            onQrPaidRef.current?.()
+            onQrPaidRef.current?.(result.payload.mpPaymentId)
           }
         } catch {
           consecutiveErrorCountRef.current += 1

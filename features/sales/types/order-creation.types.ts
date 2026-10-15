@@ -149,12 +149,12 @@ export interface PosOrderInput {
   /**
    * Payment breakdown — relevant when checkoutMode is 'PAID', 'RESERVED', or 'PREORDER'
    * If absent and checkoutMode='PAID', defaults to a single CASH payment for the full total
-   * MERCADOPAGO excluded — POS payments are always in-person
    * ACCOUNT — for cuenta corriente (charge to customer account)
    */
   payments?: Array<{
-    method: 'CASH' | 'CARD' | 'TRANSFER' | 'OTHER' | 'ACCOUNT';
+    method: 'CASH' | 'CARD' | 'TRANSFER' | 'OTHER' | 'ACCOUNT' | 'MERCADOPAGO';
     amount: number;
+    mpPaymentId?: string;
   }>;
 
   // ─── Fulfillment ────────────────────────────────────────────────────────────
@@ -243,7 +243,7 @@ export interface AddOrderPaymentDataInput {
   tx: PrismaTransactionClient
   orderId: string
   branchId: string
-  payments: Array<{ method: 'CASH' | 'CARD' | 'TRANSFER' | 'OTHER' | 'ACCOUNT' | 'MERCADOPAGO'; amount: number }>
+  payments: Array<{ method: 'CASH' | 'CARD' | 'TRANSFER' | 'OTHER' | 'ACCOUNT' | 'MERCADOPAGO'; amount: number; mpPaymentId?: string }>
   createdByUserId: string
   /**
    * When true, skips inventory deduction even if payment status becomes terminal.
