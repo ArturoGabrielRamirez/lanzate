@@ -15,6 +15,7 @@ import {
 } from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';
 import { ShortcutBadge } from '@/features/global/components/keyboard-shortcuts/shortcut-hint';
+import { Typography } from '@/features/global/components/typography/typography/typography';
 import { formatCurrency } from '@/features/global/utils/format-currency';
 import { ChannelBadge } from '@/features/sales/components/channel-badge';
 import { PaymentStatusBadge } from '@/features/sales/components/payment-status-badge';
@@ -130,8 +131,8 @@ export function OrderCardRow({ order, subdomain, isSelected = false }: OrderCard
           </DropDrawerTrigger>
           <DropDrawerContent>
             <DropDrawerLabel className="flex flex-col">
-              <span className="font-mono font-semibold text-foreground">#{String(order.saleNumber).padStart(4, '0')}</span>
-              <span className="font-mono text-xs text-muted-foreground">{order.customerName ?? t('unknownCustomer')}</span>
+              <Typography as="span" variant="small" weight="semibold" className="font-mono text-lg">#{String(order.saleNumber).padStart(4, '0')}</Typography>
+              <Typography as="span" variant="muted" className="font-mono text-xs">{order.customerName ?? t('unknownCustomer')}</Typography>
             </DropDrawerLabel>
             <DropDrawerSeparator />
             <DropDrawerGroup>
@@ -299,8 +300,8 @@ export function OrderCardRow({ order, subdomain, isSelected = false }: OrderCard
           </DropDrawerTrigger>
           <DropDrawerContent>
             <DropDrawerLabel className="flex flex-col">
-              <span className="font-mono font-semibold text-foreground">#{String(order.saleNumber).padStart(4, '0')}</span>
-              <span className="font-mono text-xs text-muted-foreground">{order.customerName ?? t('unknownCustomer')}</span>
+              <Typography as="span" variant="small" weight="semibold" className="font-mono text-lg">#{String(order.saleNumber).padStart(4, '0')}</Typography>
+              <Typography as="span" variant="muted" className="font-mono text-xs">{order.customerName ?? t('unknownCustomer')}</Typography>
             </DropDrawerLabel>
             <DropDrawerSeparator />
             <DropDrawerGroup>

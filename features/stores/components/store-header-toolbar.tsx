@@ -27,6 +27,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/features/global/components/dialog/dialog";
+import { Typography } from "@/features/global/components/typography/typography/typography";
 import { useIsMobile } from "@/features/global/hooks/use-mobile";
 import { deleteProductBySubdomainAction } from "@/features/products/actions/delete-product-by-subdomain.action";
 import { deleteVariantAction } from "@/features/products/actions/delete-variant.action";
@@ -251,8 +252,8 @@ export function StoreHeaderToolbar({
           </DropDrawerTrigger>
           <DropDrawerContent>
             <DropDrawerLabel className="flex flex-col">
-              <span className="font-mono font-semibold text-foreground">{store.name}</span>
-              <span className="font-mono text-xs text-muted-foreground">{store.subdomain}</span>
+              <Typography as="span" variant="small" weight="semibold" className="font-mono text-lg">{store.name}</Typography>
+              <Typography as="span" variant="muted" className="font-mono text-xs">{store.subdomain}</Typography>
             </DropDrawerLabel>
             <DropDrawerSeparator />
             <DropDrawerGroup>

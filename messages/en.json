@@ -1728,7 +1728,9 @@
       "goToSupplierOrders": "Supplier orders",
       "goToSettings": "Settings",
       "goToHistory": "History",
-      "disabledBadge": "Disabled"
+      "disabledBadge": "Disabled",
+      "employeeBadge": "Employee",
+      "noDescription": "No description"
     },
     "storeTabs": {
       "products": "Products",

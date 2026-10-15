@@ -128,12 +128,13 @@ function SheetDrawerFooter({
 }
 
 function SheetDrawerTitle({
+  className,
   ...props
 }: React.ComponentProps<typeof SheetTitle> | React.ComponentProps<typeof DrawerTitle>) {
   const { isMobile } = useSheetDrawerContext();
   const Comp = isMobile ? DrawerTitle : SheetTitle;
 
-  return <Comp data-slot="sheet-drawer-title" {...props} />;
+  return <Comp data-slot="sheet-drawer-title" className={cn("font-mono text-lg", className)} {...props} />;
 }
 
 function SheetDrawerDescription({

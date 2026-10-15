@@ -218,7 +218,7 @@ const DialogTitle = React.forwardRef<HTMLHeadingElement, DialogTitleProps>(
                 <DrawerTitle
                     ref={ref}
                     data-slot="dialog-title"
-                    className={className}
+                    className={cn("font-mono text-lg", className)}
                     {...props}
                 />
             )
@@ -228,7 +228,7 @@ const DialogTitle = React.forwardRef<HTMLHeadingElement, DialogTitleProps>(
             <ShadcnDialogTitle
                 ref={ref}
                 data-slot="dialog-title"
-                className={className}
+                className={cn("font-mono text-lg", className)}
                 {...props}
             />
         )

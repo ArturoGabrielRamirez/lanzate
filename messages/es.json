@@ -1737,7 +1737,9 @@
       "goToSupplierOrders": "Órdenes de suppliers",
       "goToSettings": "Configuración",
       "goToHistory": "Historial",
-      "disabledBadge": "Deshabilitada"
+      "disabledBadge": "Deshabilitada",
+      "employeeBadge": "Empleado",
+      "noDescription": "Sin descripción"
     },
     "storeTabs": {
       "products": "Productos",
