@@ -1,14 +1,5 @@
-import type { Prisma } from '@prisma/client'
-
 import { prisma } from '@/lib/prisma'
-
-interface CreateMpApiRefundInput {
-  orderId: string
-  orderPaymentId: string
-  amount: Prisma.Decimal
-  currency: string
-  mpRefundId: string
-}
+import type { CreateMpApiRefundInput } from '@/features/marketplace/types/marketplace.types'
 
 export async function createMpApiRefundData(input: CreateMpApiRefundInput) {
   return prisma.orderRefund.create({
