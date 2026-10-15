@@ -82,6 +82,7 @@ export interface PosHeaderProps {
 
 export interface PosLastOrdersDrawerProps {
   storeId: string | null
+  subdomain: string
   open: boolean
   onClose: () => void
 }
@@ -126,6 +127,8 @@ export interface PosCartItemsProps {
 
 export interface PosSearchResultsProps {
   query: string
+  onChange: (value: string) => void
+  onScan?: () => void
   results: PosVariantResult[]
   isPending: boolean
   onAddToCart: (variant: PosVariantResult) => void

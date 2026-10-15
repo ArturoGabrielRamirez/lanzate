@@ -1,19 +1,5 @@
+import type { BlueprintFrameProps } from '@/features/landing/types/industrial-landing.types';
 import { cn } from '@/features/shadcn/utils/cn';
-
-import type { ReactNode } from 'react';
-
-interface BlueprintFrameProps {
-  children: ReactNode;
-  tag: string;
-  rev: ReactNode;
-  /** Stretches the sheet to the full height of its container instead of sizing to content — for short pages that should still reach the footer with no gap. */
-  fillHeight?: boolean;
-  /** Uses the app's wide `container` breakpoints (same width as PrivateHeader) instead of the public sheet's fixed max-w-[1280px] — for private/admin pages that need their sheet to align with the wider private header above it. */
-  wide?: boolean;
-  /** Keeps the tag/rev bar at a constant px-4 instead of the sheet's responsive px-4 md:px-10 lg:px-16 gutter — for pages (like the dashboard) whose own content stays at a fixed px-4 and shouldn't widen at larger breakpoints. */
-  fixedPadding?: boolean;
-  className?: string;
-}
 
 /**
  * Wraps the whole long-scroll page in a single technical-drawing frame:
@@ -42,8 +28,8 @@ export function BlueprintFrame({ children, tag, rev, fillHeight, wide, fixedPadd
             !fixedPadding && 'md:px-10 lg:px-16',
           )}
         >
-          <span>{tag}</span>
-          <span>{rev}</span>
+          <div className="flex min-w-0 shrink items-center gap-2 truncate">{tag}</div>
+          <div className="flex shrink-0 items-center gap-2">{rev}</div>
         </div>
 
         {children}

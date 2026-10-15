@@ -7,15 +7,9 @@ import TaglineImg from '@/features/landing/assets/features-section.svg';
 import { Exhibit } from '@/features/landing/components/industrial/exhibit';
 import { Reveal } from '@/features/landing/components/industrial/reveal';
 import { SectionShell } from '@/features/landing/components/industrial/section-shell';
+import type { TaglineSectionProps } from '@/features/landing/types/industrial-landing.types';
 
 const EASE = [0.16, 1, 0.3, 1] as const;
-
-interface TaglineSectionProps {
-  eyebrow: string;
-  line1: string;
-  line2: string;
-  figureCaption: string;
-}
 
 /** The mandatory large-type tagline moment — each word lifts from muted to full tone in reading order. */
 export function TaglineSection({ eyebrow, line1, line2, figureCaption }: TaglineSectionProps) {

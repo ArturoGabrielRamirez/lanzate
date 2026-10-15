@@ -46,7 +46,7 @@ export function EmployeesPageContent({
   }, [employees, search]);
 
   return (
-    <div className="flex flex-col gap-6 grow">
+    <div className="flex flex-col gap-4 grow">
       <div className="flex items-center justify-between gap-3">
         <div className="flex-1 md:flex-none md:w-55">
           <InputField
@@ -57,7 +57,7 @@ export function EmployeesPageContent({
             value={search}
             inputMode="search"
             onChange={(e) => setSearch(e.currentTarget.value)}
-            className="bg-card! backdrop-blur-xs"
+            className="bg-card! backdrop-blur-xs rounded-[4px]"
             inputClassName="text-xs md:text-xs"
             startIcon={<Search className="h-4 w-4 text-muted-foreground" />}
             endIcon={
@@ -67,7 +67,7 @@ export function EmployeesPageContent({
                   variant="ghost"
                   size="icon-sm"
                   onClick={() => setSearch('')}
-                  className="h-8 w-8 p-0 hover:bg-transparent"
+                  className="h-8 w-8 p-0 hover:bg-transparent rounded-[4px]"
                   aria-label={t('clearSearch')}
                 >
                   <X className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground" />
@@ -81,11 +81,11 @@ export function EmployeesPageContent({
           subdomain={subdomain}
           accountType={accountType}
           currentEmployeeCount={employees.length + invitations.length}
-          className="h-9"
+          className="h-9 rounded-[4px]"
         />
       </div>
 
-      <section className="flex flex-1 flex-col gap-3">
+      <section className="flex flex-1 flex-col gap-3 grow">
         {/* <h2 className="mb-3 text-sm font-medium text-muted-foreground">{t('activeSectionTitle')}</h2> */}
         {filteredEmployees.length === 0 && employees.length > 0 ? (
           <Item

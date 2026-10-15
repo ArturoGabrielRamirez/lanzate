@@ -85,7 +85,7 @@ export function PosBranchSelector() {
     <DropDrawer open={open} onOpenChange={setOpen}>
       <div className="relative">
         <DropDrawerTrigger asChild>
-          <Button size="lg" className="px-2">
+          <Button size="sm" className="px-2">
             <MapPin />
             <span className="hidden sm:block max-w-30 truncate">
               {displayBranch?.name ?? t('selectBranch')}

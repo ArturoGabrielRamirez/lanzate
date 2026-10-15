@@ -36,7 +36,7 @@ export function AdminCard({
       label={title}
       description={subtitle}
       suffix={isNavigable ? <ChevronRight className="size-4 shrink-0 text-muted-foreground" /> : undefined}
-      className={disabled ? 'opacity-50 cursor-not-allowed' : undefined}
+      className={disabled ? 'opacity-50 cursor-not-allowed' : "h-full grow"}
     />
   );
 

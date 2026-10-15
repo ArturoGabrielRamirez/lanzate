@@ -8,17 +8,18 @@ import { useTranslations } from 'next-intl'
 import { Badge } from '@/features/global/components/badge/badge'
 import { BaseCard, BaseCardContent, BaseCardFooter, BaseCardHeader } from '@/features/global/components/base-card'
 import { Button } from '@/features/global/components/button/button'
+import { IndustrialCard } from '@/features/global/components/industrial-card'
 import { Item } from '@/features/global/components/item/item'
 import { InlineShortcut, ShortcutHint } from '@/features/global/components/keyboard-shortcuts'
-import { Title } from '@/features/global/components/typography/title/title'
 import { useIsMobile } from '@/features/global/hooks/use-mobile'
 import { useReducedMotion } from '@/features/global/hooks/use-reduced-motion'
 import { formatCurrency } from '@/features/global/utils/format-currency'
+import { PosSearchBar } from '@/features/sales/components/pos-search-bar'
 import { PosSearchResultSkeleton } from '@/features/sales/components/pos-search-result-skeleton'
 import type { PosSearchResultsProps } from '@/features/sales/types'
 import { cn } from '@/features/shadcn/utils/cn'
 
-export function PosSearchResults({ query, results, isPending, onAddToCart, onClearSearch, selectedIndex, onSelectIndex }: PosSearchResultsProps) {
+export function PosSearchResults({ query, onChange, onScan, results, isPending, onAddToCart, onClearSearch, selectedIndex, onSelectIndex }: PosSearchResultsProps) {
   const isMobile = useIsMobile()
   const t = useTranslations('store.sales.pos')
   const prefersReducedMotion = useReducedMotion()
@@ -31,22 +32,62 @@ export function PosSearchResults({ query, results, isPending, onAddToCart, onCle
         ? 'empty'
         : 'results'
 
-  const stateTransition = { duration: prefersReducedMotion ? 0 : 0.18, ease: 'easeOut' as const }
+  // Center the search bar (with the idle/empty placeholder) when there's
+  // nothing to show below it; once there's actual content (loading or
+  // results), it settles at the top so the content has room to grow.
+  const isCentered = view === 'idle' || view === 'empty'
+
+  const stateTransition = { duration: prefersReducedMotion ? 0 : 0.22, ease: [0.2, 0, 0, 1] as const }
   const itemTransition = { duration: prefersReducedMotion ? 0 : 0.16, ease: 'easeOut' as const }
+  // Layout (FLIP) transition for the search bar's center <-> top move —
+  // Framer Motion animates this via transform, so it stays compositor-friendly.
+  const barTransition = { duration: prefersReducedMotion ? 0 : 0.35, ease: [0.2, 0, 0, 1] as const }
+  // Micro-cascade stagger for result cards, capped so a large grid never
+  // drags the reveal out past ~200ms end to end.
+  const staggerDelay = (index: number) => (prefersReducedMotion ? 0 : Math.min(index, 8) * 0.025)
 
   return (
-    <div className="w-full grow flex">
+    <IndustrialCard
+      tag={
+        <span className="inline-flex items-center gap-1.5">
+          <Search size={14} />
+          {t('searchResultsIdleTitle')}
+        </span>
+      }
+      rev={
+        view === 'results' ? (
+          <span className="inline-flex items-center gap-2">
+            <span>{t('searchResultsCount', { count: results.length })}</span>
+            <ShortcutHint keys={['↑', '↓', '←', '→']} label="Navegar" variant="outline" size="sm" />
+            <Button variant="link" size="sm" onClick={onClearSearch} className="h-auto p-0 text-[10px] leading-none">
+              {t('clearSearch')}
+              <InlineShortcut keys={['Esc']} />
+            </Button>
+          </span>
+        ) : null
+      }
+      className="w-full flex-1 min-h-0"
+      contentClassName={cn('gap-3 p-3 overflow-y-auto', isCentered && 'items-center justify-center')}
+    >
+      <motion.div
+        layout
+        transition={barTransition}
+        className={cn('sticky top-0 z-10 w-full bg-card', isCentered && 'max-w-md')}
+      >
+        <PosSearchBar value={query} onChange={onChange} onScan={onScan} />
+      </motion.div>
+
       <AnimatePresence initial={false} mode="popLayout">
         <motion.div
           key={view}
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -8 }}
+          initial={{ opacity: 0, y: 8, scale: 0.99 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: -8, scale: 0.99 }}
           transition={stateTransition}
-          className={cn("grow", view === 'empty' || view === 'idle' ? 'flex w-full items-center justify-center' : undefined)}
+          className={cn('w-full', isCentered ? 'flex justify-center' : 'grow')}
         >
           {view === 'loading' ? (
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 grow">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {Array.from({ length: 4 }).map((_, i) => (
                 <PosSearchResultSkeleton key={i} />
               ))}
@@ -57,11 +98,10 @@ export function PosSearchResults({ query, results, isPending, onAddToCart, onCle
               layout="vertical"
               grainy
               icon={<Search className="size-5" />}
-              label={t('searchResultsIdleTitle')}
-              description={t('searchResultsIdleDescription')}
+              label={t('searchResultsIdleDescription')}
               rounded="md"
               size={"lg"}
-              className="w-full opacity-50 grow h-full hover:opacity-100 transition-opacity"
+              className="w-full max-w-md opacity-50 hover:opacity-100 transition-opacity"
             />
           ) : view === 'empty' ? (
             <Item
@@ -70,133 +110,121 @@ export function PosSearchResults({ query, results, isPending, onAddToCart, onCle
               icon={<Package className="size-5" />}
               label={t('searchResultsEmpty')}
               rounded="md"
-              className="w-full opacity-50 hover:opacity-100 transition-opacity grow h-full"
+              className="w-full max-w-md opacity-50 hover:opacity-100 transition-opacity"
             />
           ) : (
-            <div className="flex flex-col gap-3">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Title size="xs" className='text-muted-foreground'>{t('searchResultsCount', { count: results.length })}</Title>
-                  <ShortcutHint keys={['↑', '↓', '←', '→']} label="Navegar" variant="outline" size="sm" />
-                </div>
-                <Button variant="link" size="sm" onClick={onClearSearch}>
-                  {t('clearSearch')}
-                  <InlineShortcut keys={['Esc']} />
-                </Button>
-              </div>
-              <div data-pos-results-grid className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-                <AnimatePresence initial={false}>
-                  {(() => {
-                    // When no explicit selection, auto-highlight the first in-stock card so the ↵ badge and ring stay in sync
-                    const autoHighlightIndex = selectedIndex === null ? results.findIndex((r) => r.totalStock > 0) : -1
-                    return results.map((variant, index) => {
-                    const isOutOfStock = variant.totalStock <= 0
-                    const isSelected = selectedIndex === index
-                    const isAutoHighlighted = index === autoHighlightIndex
+            <div data-pos-results-grid className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+              <AnimatePresence initial={false}>
+                {(() => {
+                  // When no explicit selection, auto-highlight the first in-stock card so the ↵ badge and ring stay in sync
+                  const autoHighlightIndex = selectedIndex === null ? results.findIndex((r) => r.totalStock > 0) : -1
+                  return results.map((variant, index) => {
+                  const isOutOfStock = variant.totalStock <= 0
+                  const isSelected = selectedIndex === index
+                  const isAutoHighlighted = index === autoHighlightIndex
 
-                    return (
-                      <motion.div
-                        key={variant.variantId}
-                        layout={!prefersReducedMotion}
-                        initial={{ opacity: 0, y: 8, scale: 0.98 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: -8, scale: 0.98 }}
-                        transition={itemTransition}
-                        className={(isSelected || isAutoHighlighted) ? 'ring-2 ring-primary rounded-md' : undefined}
-                        onClick={() => onSelectIndex?.(index)}
+                  return (
+                    <motion.div
+                      key={variant.variantId}
+                      layout={!prefersReducedMotion}
+                      initial={{ opacity: 0, y: 8, scale: 0.98 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -8, scale: 0.98 }}
+                      transition={{ ...itemTransition, delay: staggerDelay(index) }}
+                      className={(isSelected || isAutoHighlighted) ? 'ring-2 ring-primary rounded-md' : undefined}
+                      onClick={() => onSelectIndex?.(index)}
+                    >
+                      <BaseCard
+                        rounded="md"
+                        padding="none"
+                        size="sm"
+                        grainy
+                        hover={"primary"}
+                        className="gap-0 transition-opacity cursor-pointer"
+                        layout={isMobile ? 'row' : 'column'}
+                        divided={isMobile}
                       >
-                        <BaseCard
-                          rounded="md"
-                          padding="none"
-                          size="sm"
-                          grainy
-                          hover={"primary"}
-                          className="gap-0 transition-opacity cursor-pointer"
-                          layout={isMobile ? 'row' : 'column'}
-                          divided={isMobile}
-                        >
-                          <BaseCardHeader
-                            title={variant.productName}
-                            description={
-                              <span className="flex flex-col gap-0.5">
-                                <span className="flex gap-1">
-                                  {variant.promotionalPrice != null ? (
-                                    <>
-                                      <span>{formatCurrency(variant.promotionalPrice)}</span>
-                                      <span className="line-through text-destructive/50!">{formatCurrency(variant.price)}</span>
-                                    </>
-                                  ) : (
-                                    <span>{formatCurrency(variant.price)}</span>
-                                  )}
-                                  <span className="text-muted-foreground/60">·</span>
-                                </span>
-                                <span className={isOutOfStock ? 'text-destructive' : 'text-muted-foreground'}>
-                                  {t('stockAvailable', { count: variant.totalStock })}
-                                </span>
-                                {variant.variantLabel && (
-                                  <span className="text-xs text-muted-foreground/70">{variant.variantLabel}</span>
+                        <BaseCardHeader
+                          title={variant.productName}
+                          description={
+                            <span className="flex flex-col gap-0.5">
+                              <span className="flex gap-1">
+                                {variant.promotionalPrice != null ? (
+                                  <>
+                                    <span>{formatCurrency(variant.promotionalPrice)}</span>
+                                    <span className="line-through text-destructive/50!">{formatCurrency(variant.price)}</span>
+                                  </>
+                                ) : (
+                                  <span>{formatCurrency(variant.price)}</span>
                                 )}
+                                <span className="text-muted-foreground/60">·</span>
                               </span>
+                              <span className={isOutOfStock ? 'text-destructive' : 'text-muted-foreground'}>
+                                {t('stockAvailable', { count: variant.totalStock })}
+                              </span>
+                              {variant.variantLabel && (
+                                <span className="text-xs text-muted-foreground/70">{variant.variantLabel}</span>
+                              )}
+                            </span>
+                          }
+                          action={isOutOfStock ? (
+                            <Badge variant="default" size="sm" tooltip={t('outOfStock')}>{t('outOfStock')}</Badge>
+                          ) : undefined}
+                        />
+                        <BaseCardContent className={isMobile ? 'shrink-0 p-2 order-first' : 'py-0'}>
+                          {variant.imageUrl ? (
+                            <div className={cn(
+                              "relative shrink-0 overflow-hidden rounded-md",
+                              isMobile ? "w-12 h-12" : "w-full aspect-video"
+                            )}>
+                              <Image
+                                src={variant.imageUrl}
+                                alt={variant.productName}
+                                fill
+                                className="object-cover"
+                              />
+                            </div>
+                          ) : (
+                            <div className={cn(
+                              "flex shrink-0 items-center justify-center rounded-md bg-zinc-800 text-zinc-500",
+                              isMobile ? "w-12 h-12" : "w-full aspect-video"
+                            )}>
+                              <Package className={cn(isMobile && "size-4")} />
+                            </div>
+                          )}
+                        </BaseCardContent>
+                        <BaseCardFooter align='end'>
+                          <Button
+                            size={isMobile ? "icon-sm" : "sm"}
+                            variant="default"
+                            disabled={isOutOfStock}
+                            tooltip={isOutOfStock ? t('outOfStock') : t('addToCart')}
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              if (isOutOfStock) return
+                              onAddToCart(variant)
+                            }}
+                            aria-label={isOutOfStock ? t('outOfStock') : t('addToCart')}
+                            shortcutKey={
+                              !isMobile && !isOutOfStock && (isSelected || isAutoHighlighted)
+                                ? '↵'
+                                : undefined
                             }
-                            action={isOutOfStock ? (
-                              <Badge variant="default" size="sm" tooltip={t('outOfStock')}>{t('outOfStock')}</Badge>
-                            ) : undefined}
-                          />
-                          <BaseCardContent className={isMobile ? 'shrink-0 p-2 order-first' : 'py-0'}>
-                            {variant.imageUrl ? (
-                              <div className={cn(
-                                "relative shrink-0 overflow-hidden rounded-md",
-                                isMobile ? "w-12 h-12" : "w-full aspect-video"
-                              )}>
-                                <Image
-                                  src={variant.imageUrl}
-                                  alt={variant.productName}
-                                  fill
-                                  className="object-cover"
-                                />
-                              </div>
-                            ) : (
-                              <div className={cn(
-                                "flex shrink-0 items-center justify-center rounded-md bg-zinc-800 text-zinc-500",
-                                isMobile ? "w-12 h-12" : "w-full aspect-video"
-                              )}>
-                                <Package className={cn(isMobile && "size-4")} />
-                              </div>
-                            )}
-                          </BaseCardContent>
-                          <BaseCardFooter align='end'>
-                            <Button
-                              size={isMobile ? "icon-sm" : "sm"}
-                              variant="default"
-                              disabled={isOutOfStock}
-                              tooltip={isOutOfStock ? t('outOfStock') : t('addToCart')}
-                              onClick={(e) => {
-                                e.stopPropagation()
-                                if (isOutOfStock) return
-                                onAddToCart(variant)
-                              }}
-                              aria-label={isOutOfStock ? t('outOfStock') : t('addToCart')}
-                              shortcutKey={
-                                !isMobile && !isOutOfStock && (isSelected || isAutoHighlighted)
-                                  ? '↵'
-                                  : undefined
-                              }
-                            >
-                              <Plus className="size-3.5" />
-                              {!isMobile && t('addToCart')}
-                            </Button>
-                          </BaseCardFooter>
-                        </BaseCard>
-                      </motion.div>
-                    )
-                  })
-                  })()}
-                </AnimatePresence>
-              </div>
+                          >
+                            <Plus className="size-3.5" />
+                            {!isMobile && t('addToCart')}
+                          </Button>
+                        </BaseCardFooter>
+                      </BaseCard>
+                    </motion.div>
+                  )
+                })
+                })()}
+              </AnimatePresence>
             </div>
           )}
         </motion.div>
       </AnimatePresence>
-    </div>
+    </IndustrialCard>
   )
 }

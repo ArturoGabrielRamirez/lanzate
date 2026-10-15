@@ -7,7 +7,7 @@ import { cn } from '@/features/shadcn/utils/cn';
 export function MainContent({ children }: MainContentProps) {
   const { isHidden } = useBottomNav();
   return (
-    <main className={cn('flex flex-col grow', !isHidden && 'pb-24 md:pb-0')}>
+    <main className={cn('flex flex-col grow', !isHidden && '')}>
       {children}
     </main>
   );

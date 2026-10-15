@@ -7,6 +7,7 @@ async function IndustrialLanding({ locale }: { locale: string }) {
   const t = await getTranslations({ locale });
 
   const items: IndustrialFeatureItem[] = [
+    { id: 'mercadopago', title: t('sections.features.items.mercadopago.title'), description: t('sections.features.items.mercadopago.description') },
     { id: 'barcode', title: t('sections.features.items.barcode.title'), description: t('sections.features.items.barcode.description') },
     { id: 'allinone', title: t('sections.features.items.allinone.title'), description: t('sections.features.items.allinone.description') },
     { id: 'domain', title: t('sections.features.items.domain.title'), description: t('sections.features.items.domain.description') },
@@ -23,6 +24,7 @@ async function IndustrialLanding({ locale }: { locale: string }) {
       tagline: t('landingV2.nav.tagline'),
       intelligence: t('landingV2.nav.intelligence'),
       system: t('landingV2.nav.system'),
+      benefits: t('landingV2.nav.benefits'),
       flow: t('landingV2.nav.flow'),
       team: t('landingV2.nav.team'),
       contact: t('landingV2.nav.contact'),
@@ -36,9 +38,9 @@ async function IndustrialLanding({ locale }: { locale: string }) {
       ctaPrimary: t('hero.cta.primary'),
       ctaSecondary: t('hero.cta.secondary'),
       readout: {
+        freeLabel: t('landingV2.hero.readout.free'),
         modulesLabel: t('landingV2.hero.readout.modules'),
-        syncLabel: t('landingV2.hero.readout.sync'),
-        responseLabel: t('landingV2.hero.readout.response'),
+        setupLabel: t('landingV2.hero.readout.setup'),
       },
       mockup: {
         title: t('landingV2.hero.mockup.title'),
@@ -49,7 +51,19 @@ async function IndustrialLanding({ locale }: { locale: string }) {
           domain: t('landingV2.hero.mockup.tags.domain'),
           ai: t('landingV2.hero.mockup.tags.ai'),
           whatsapp: t('landingV2.hero.mockup.tags.whatsapp'),
+          mercadopago: t('landingV2.hero.mockup.tags.mercadopago'),
         },
+      },
+    },
+    logos: {
+      label: t('landingV2.logos.label'),
+      items: {
+        mercadopago: { alt: t('landingV2.logos.items.mercadopago.alt'), usage: t('landingV2.logos.items.mercadopago.usage') },
+        supabase: { alt: t('landingV2.logos.items.supabase.alt'), usage: t('landingV2.logos.items.supabase.usage') },
+        resend: { alt: t('landingV2.logos.items.resend.alt'), usage: t('landingV2.logos.items.resend.usage') },
+        google: { alt: t('landingV2.logos.items.google.alt'), usage: t('landingV2.logos.items.google.usage') },
+        facebook: { alt: t('landingV2.logos.items.facebook.alt'), usage: t('landingV2.logos.items.facebook.usage') },
+        gemini: { alt: t('landingV2.logos.items.gemini.alt'), usage: t('landingV2.logos.items.gemini.usage') },
       },
     },
     tagline: {
@@ -65,44 +79,65 @@ async function IndustrialLanding({ locale }: { locale: string }) {
       navi: {
         label: t('landingV2.intelligence.navi.label'),
         description: t('landingV2.intelligence.navi.description'),
-        demo: {
-          user: t('landingV2.intelligence.navi.demo.user'),
-          reply: t('landingV2.intelligence.navi.demo.reply'),
-        },
+        demos: [
+          { user: t('landingV2.intelligence.navi.demos.demo1.user'), reply: t('landingV2.intelligence.navi.demos.demo1.reply') },
+          { user: t('landingV2.intelligence.navi.demos.demo2.user'), reply: t('landingV2.intelligence.navi.demos.demo2.reply') },
+          { user: t('landingV2.intelligence.navi.demos.demo3.user'), reply: t('landingV2.intelligence.navi.demos.demo3.reply') },
+        ],
       },
       whatsapp: {
         label: t('landingV2.intelligence.whatsapp.label'),
         description: t('landingV2.intelligence.whatsapp.description'),
-        demo: {
-          user: t('landingV2.intelligence.whatsapp.demo.user'),
-          reply: t('landingV2.intelligence.whatsapp.demo.reply'),
-        },
+        demos: [
+          { user: t('landingV2.intelligence.whatsapp.demos.demo1.user'), reply: t('landingV2.intelligence.whatsapp.demos.demo1.reply') },
+          { user: t('landingV2.intelligence.whatsapp.demos.demo2.user'), reply: t('landingV2.intelligence.whatsapp.demos.demo2.reply') },
+          { user: t('landingV2.intelligence.whatsapp.demos.demo3.user'), reply: t('landingV2.intelligence.whatsapp.demos.demo3.reply') },
+        ],
       },
     },
     system: {
       eyebrow: t('landingV2.system.eyebrow'),
       title: t('landingV2.system.title'),
       subtitle: t('sections.features.subtitle'),
+      modules: [
+        t('landingV2.system.modules.inventory'),
+        t('landingV2.system.modules.orders'),
+        t('landingV2.system.modules.payments'),
+        t('landingV2.system.modules.analytics'),
+        t('landingV2.system.modules.employees'),
+        t('landingV2.system.modules.branches'),
+        t('landingV2.system.modules.suppliers'),
+        t('landingV2.system.modules.campaigns'),
+      ],
+    },
+    benefits: {
+      eyebrow: t('landingV2.benefits.eyebrow'),
+      title: t('landingV2.benefits.title'),
+      subtitle: t('landingV2.benefits.subtitle'),
       items,
       rows: {
+        mercadopago: {
+          caption: t('landingV2.benefits.rows.mercadopago.caption'),
+          readout: t('landingV2.benefits.rows.mercadopago.readout'),
+        },
         barcode: {
-          caption: t('landingV2.system.rows.barcode.caption'),
-          readout: t('landingV2.system.rows.barcode.readout'),
+          caption: t('landingV2.benefits.rows.barcode.caption'),
+          readout: t('landingV2.benefits.rows.barcode.readout'),
         },
         allinone: {
-          caption: t('landingV2.system.rows.allinone.caption'),
-          mobile: t('landingV2.system.rows.allinone.mobile'),
-          tablet: t('landingV2.system.rows.allinone.tablet'),
-          desktop: t('landingV2.system.rows.allinone.desktop'),
+          caption: t('landingV2.benefits.rows.allinone.caption'),
+          mobile: t('landingV2.benefits.rows.allinone.mobile'),
+          tablet: t('landingV2.benefits.rows.allinone.tablet'),
+          desktop: t('landingV2.benefits.rows.allinone.desktop'),
         },
         domain: {
-          caption: t('landingV2.system.rows.domain.caption'),
-          preview: t('landingV2.system.rows.domain.preview'),
+          caption: t('landingV2.benefits.rows.domain.caption'),
+          preview: t('landingV2.benefits.rows.domain.preview'),
         },
         speed: {
-          caption: t('landingV2.system.rows.speed.caption'),
-          offline: t('landingV2.system.rows.speed.offline'),
-          online: t('landingV2.system.rows.speed.online'),
+          caption: t('landingV2.benefits.rows.speed.caption'),
+          offline: t('landingV2.benefits.rows.speed.offline'),
+          online: t('landingV2.benefits.rows.speed.online'),
         },
       },
     },
@@ -125,6 +160,7 @@ async function IndustrialLanding({ locale }: { locale: string }) {
       overlayTitle: t('sections.about.overlay.title'),
       overlaySubtitle: t('sections.about.overlay.subtitle'),
       body: t('sections.about.overlay.body'),
+      readMoreLabel: t('sections.about.overlay.readMore'),
       figureCaption: t('landingV2.team.figureCaption'),
     },
     contact: {

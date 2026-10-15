@@ -90,7 +90,7 @@ export function StoreTopNav({ subdomain, accessContext }: StoreTopNavProps) {
 
   return (
     <div className="hidden lg:block border-b border-border bg-card/95 backdrop-blur-sm">
-      <Container innerClassName="flex items-center border-x border-border px-4">
+      <Container innerClassName="flex items-center border-x border-border px-4" className="px-0">
         <nav className="flex items-center gap-6 overflow-x-auto flex-1">
           {items.map((item) => (
             <Link

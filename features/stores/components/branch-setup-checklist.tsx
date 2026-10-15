@@ -12,6 +12,7 @@ import { Button } from "@/features/global/components/button/button";
 import { Item } from "@/features/global/components/item/item";
 import { getBranchesSetupStatusAction } from "@/features/stores/actions/get-branches-setup-status.action";
 import { BranchEditButton } from "@/features/stores/components/branch-edit-button";
+import { BranchSetupChecklistGroup } from "@/features/stores/components/branch-setup-checklist-group";
 import { BranchSetupChecklistShell } from "@/features/stores/components/branch-setup-checklist-shell";
 import { EditStoreImagesButton } from "@/features/stores/components/edit-store-images-button";
 import type {
@@ -34,7 +35,10 @@ const PAYMENT_METHODS_STEP = 6;
  *   methods — that one can leave a branch unsellable from the storefront,
  *   so it stays visible until it's actually resolved, unlike the rest.
  *
- * Renders nothing when every branch is fully set up.
+ * Renders nothing when every branch is fully set up, and — via
+ * BranchSetupChecklistGroup — collapses out of the DOM entirely (instead
+ * of leaving an empty gap-3 wrapper) once every checklist card has been
+ * dismissed client-side and no payment warning remains.
  */
 export async function BranchSetupChecklist({
   storeId,
@@ -49,15 +53,29 @@ export async function BranchSetupChecklist({
 
   const ctaLabel = t("items.cta");
 
-  const cards = result.payload.map((status) =>
+  const results = result.payload.map((status) =>
     renderBranchSetupCards(status, storeId, ctaLabel, t)
   );
+
+  const cards = results.map((r) => r.element);
 
   if (!cards.some(Boolean)) {
     return null;
   }
 
-  return <div className="flex flex-col gap-3">{cards}</div>;
+  const dismissKeys = results
+    .map((r) => r.dismissKey)
+    .filter((key): key is string => key !== null);
+  const hasAnyPaymentWarning = results.some((r) => r.hasPaymentWarning);
+
+  return (
+    <BranchSetupChecklistGroup
+      dismissKeys={dismissKeys}
+      hasAnyPaymentWarning={hasAnyPaymentWarning}
+    >
+      {cards}
+    </BranchSetupChecklistGroup>
+  );
 }
 
 function renderBranchSetupCards(
@@ -65,7 +83,11 @@ function renderBranchSetupCards(
   storeId: string,
   ctaLabel: string,
   t: Awaited<ReturnType<typeof getTranslations>>
-) {
+): {
+  element: React.ReactNode;
+  dismissKey: string | null;
+  hasPaymentWarning: boolean;
+} {
   const {
     branchId,
     branchName,
@@ -111,6 +133,8 @@ function renderBranchSetupCards(
     });
   }
 
+  const dismissKey = `${storeId}:${branchId}`;
+
   const checklistCard = checklistComplete ? null : (
     <BranchSetupChecklistShell
       key={`checklist-${branchId}`}
@@ -120,7 +144,7 @@ function renderBranchSetupCards(
           ? t("description")
           : t("descriptionNamed", { name: branchName })
       }
-      dismissKey={`${storeId}:${branchId}`}
+      dismissKey={dismissKey}
       labels={{
         minimize: t("minimize"),
         expand: t("expand"),
@@ -226,13 +250,17 @@ function renderBranchSetupCards(
   );
 
   if (!checklistCard && !paymentWarning) {
-    return null;
+    return { element: null, dismissKey: null, hasPaymentWarning: false };
   }
 
-  return (
-    <div key={branchId} className="flex flex-col gap-2">
-      {checklistCard}
-      {paymentWarning}
-    </div>
-  );
+  return {
+    element: (
+      <div key={branchId} className="flex flex-col gap-2">
+        {checklistCard}
+        {paymentWarning}
+      </div>
+    ),
+    dismissKey: checklistCard ? dismissKey : null,
+    hasPaymentWarning: paymentWarning !== null,
+  };
 }

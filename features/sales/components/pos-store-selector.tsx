@@ -98,7 +98,7 @@ export function PosStoreSelector() {
     <DropDrawer open={open} onOpenChange={setOpen}>
       <div className="relative">
         <DropDrawerTrigger asChild>
-          <Button size="lg" className='px-1.5'>
+          <Button size="sm" className='px-1.5'>
             <Avatar
               shape="square"
               fallback={displayStore?.name.charAt(0) ?? '?'}

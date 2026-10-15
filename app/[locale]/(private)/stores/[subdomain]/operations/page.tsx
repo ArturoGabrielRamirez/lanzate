@@ -47,7 +47,7 @@ export default async function OperationsPage({ params }: StorefrontPageProps) {
     : `/stores/${subdomain}/settings/payments`;
 
   return (
-    <div className="flex flex-col-reverse md:flex-row gap-4 pt-2">
+    <div className="flex flex-col-reverse md:flex-row gap-4">
       <AdminPanelSection
         subdomain={subdomain}
         productCount={productCount}

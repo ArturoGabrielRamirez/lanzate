@@ -1,0 +1,1 @@
+export const EMPLOYEE_DEFAULT_PAGE_SIZE = 10;

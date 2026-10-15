@@ -6,9 +6,8 @@ import { ShoppingBag } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
 
-import { BaseSurface } from '@/features/global/components/base-surface/base-surface'
+import { IndustrialCard } from '@/features/global/components/industrial-card'
 import { Item } from '@/features/global/components/item/item'
-import { Title } from '@/features/global/components/typography/title/title'
 import { ProductThumb } from '@/features/sales/components/product-thumb'
 import { POS_TOP_PRODUCTS_GRID_SIZE } from '@/features/sales/constants/pos'
 import { usePosTopProducts } from '@/features/sales/hooks/use-pos-top-products'
@@ -26,22 +25,25 @@ function PosTopProducts({ storeId, subdomain, onProductClick }: PosTopProductsPr
   ]
 
   return (
-    <BaseSurface padding="md" rounded="md" className="flex flex-col gap-3 w-full" grainy>
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <HugeiconsIcon icon={PodiumIcon} size={16} className="text-muted-foreground" />
-          <Title size="xs" className="text-muted-foreground">
-            {t('topProductsPlaceholderTitle')}
-          </Title>
-        </div>
+    <IndustrialCard
+      tag={
+        <span className="inline-flex items-center gap-1.5">
+          <HugeiconsIcon icon={PodiumIcon} size={14} />
+          {t('topProductsPlaceholderTitle')}
+        </span>
+      }
+      rev={
         <Link
           href={`/stores/${subdomain}/products`}
-          className="text-xs text-primary hover:text-primary/80 transition-colors shrink-0"
+          className="text-primary hover:text-primary/80 transition-colors"
         >
           {t('viewMore')}
         </Link>
-      </div>
-      <div className="grid grid-cols-4 gap-2">
+      }
+      className="w-full"
+      contentClassName="p-3"
+    >
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2 grow">
         <TooltipProvider>
           {slots.map((product, i) =>
             product ? (
@@ -49,6 +51,7 @@ function PosTopProducts({ storeId, subdomain, onProductClick }: PosTopProductsPr
                 key={product.productId}
                 layout="vertical"
                 size="sm"
+                rounded={"sm"}
                 interactive={!!onProductClick}
                 icon={<ProductThumb imageUrl={product.imageUrl} name={product.productName} />}
                 label={product.productName}
@@ -76,7 +79,7 @@ function PosTopProducts({ storeId, subdomain, onProductClick }: PosTopProductsPr
           )}
         </TooltipProvider>
       </div>
-    </BaseSurface>
+    </IndustrialCard>
   )
 }
 

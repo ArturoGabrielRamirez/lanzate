@@ -3318,7 +3318,8 @@
       "unexpected": "Ocurrió un error inesperado",
       "stepNotValid": "El paso no es válido",
       "hookMisuseBottomNav": "useBottomNav debe usarse dentro de un BottomNavProvider",
-      "hookMisusePrivateHeader": "usePrivateHeader debe usarse dentro de un PrivateHeaderProvider"
+      "hookMisusePrivateHeader": "usePrivateHeader debe usarse dentro de un PrivateHeaderProvider",
+      "hookMisuseStorePageHeader": "useStorePageHeaderOverride debe usarse dentro de un StorePageBlueprintFrame"
     },
     "prisma": {
       "uniqueConstraint": "Ya existe un registro con este {field}",
@@ -4802,12 +4803,16 @@
       "titleBefore": "Todo lo que necesitás,",
       "titleHighlight": "listo para usar",
       "titleAfter": "",
-      "subtitle": "Inventario, pedidos, pagos y análisis — todo en un solo lugar desde el primer día.",
+      "subtitle": "Stock, ventas, equipo, sucursales y marketing — todo tu negocio en un solo panel desde el día uno.",
       "overlay": {
         "title": "Diseñado para cada etapa",
         "subtitle": "Desde tu primera venta hasta la milésima, Lanzate crece contigo."
       },
       "items": {
+        "mercadopago": {
+          "title": "Cobros con Mercado Pago",
+          "description": "Aceptá tarjetas, QR y Mercado Pago directo desde el panel, sin integraciones externas."
+        },
         "barcode": {
           "title": "Códigos de barras",
           "description": "Escaneá productos al instante con cualquier lector USB o Bluetooth."
@@ -4821,8 +4826,8 @@
           "description": "Tu tienda vive en tumarca.lanzate.com — lista para compartir desde el día uno."
         },
         "speed": {
-          "title": "Funciona sin internet",
-          "description": "Seguí vendiendo aunque no haya conexión. Los pedidos se sincronizan solos cuando volvés."
+          "title": "Multi-sucursal en tiempo real",
+          "description": "Gestioná el stock de todas tus sucursales desde un solo panel, siempre al día."
         }
       }
     },
@@ -4834,7 +4839,8 @@
       "overlay": {
         "title": "Nuestra historia",
         "subtitle": "Fundado por emprendedores, para emprendedores.",
-        "body": "Creado por Horacio Gutierrez y Arturo Gabriel Ramirez — dos desarrolladores que creyeron que gestionar un negocio debía ser simple, no costoso. Desde tiendas con marca propia hasta un punto de venta móvil que sobrevive los cortes de luz, cada feature nació de una necesidad real. El equipo lo completa Felipe, su gato y Vicepresidente Junior de Apoyo Moral."
+        "body": "Creado por Horacio Gutierrez y Arturo Gabriel Ramirez — dos desarrolladores que creyeron que gestionar un negocio debía ser simple, no costoso. Desde tiendas con marca propia hasta un punto de venta móvil que sobrevive los cortes de luz, cada feature nació de una necesidad real. El equipo lo completa Felipe, su gato y Vicepresidente Junior de Apoyo Moral. Lo que empezó como una herramienta para resolver nuestro propio negocio terminó siendo el sistema que hoy usan decenas de emprendedores…",
+        "readMore": "Conocé la historia completa"
       }
     },
     "contact": {
@@ -4844,7 +4850,7 @@
       "subtitle": "¿Tenés preguntas? ¿Querés una demo? Estamos aquí y respondemos rápido.",
       "overlay": {
         "title": "Contáctanos",
-        "subtitle": "hola@lanzate.com — respondemos en menos de 24 horas."
+        "subtitle": "marketing@lanzate.app — respondemos en menos de 24 horas."
       },
       "form": {
         "email": {
@@ -4891,6 +4897,7 @@
       "tagline": "Declaración",
       "intelligence": "Navi",
       "system": "Sistema",
+      "benefits": "Beneficios",
       "flow": "Flujo",
       "team": "Equipo",
       "contact": "Contacto"
@@ -4898,9 +4905,9 @@
     "hero": {
       "eyebrow": "Sistema de venta y stock",
       "readout": {
+        "free": "Creá tu cuenta gratis y empezá a vender",
         "modules": "Módulos en un solo panel",
-        "sync": "% de pedidos sincronizados al reconectar",
-        "response": "Horas de respuesta en soporte"
+        "setup": "Minutos para tener tu tienda lista"
       },
       "mockup": {
         "title": "Panel de ventas",
@@ -4910,41 +4917,110 @@
           "sales": "Ventas en tiempo real",
           "domain": "Subdominio propio",
           "ai": "IA integrada",
-          "whatsapp": "WhatsApp conectado"
+          "whatsapp": "WhatsApp conectado",
+          "mercadopago": "Pagos con Mercado Pago"
+        }
+      }
+    },
+    "logos": {
+      "label": "Construido con",
+      "items": {
+        "mercadopago": {
+          "alt": "Mercado Pago",
+          "usage": "Pagos y cobros del negocio."
+        },
+        "supabase": {
+          "alt": "Supabase",
+          "usage": "Base de datos y almacenamiento de archivos."
+        },
+        "resend": {
+          "alt": "Resend",
+          "usage": "Envío de emails transaccionales."
+        },
+        "google": {
+          "alt": "Google",
+          "usage": "Inicio de sesión con Google."
+        },
+        "facebook": {
+          "alt": "Facebook",
+          "usage": "Inicio de sesión con Facebook."
+        },
+        "gemini": {
+          "alt": "Gemini",
+          "usage": "La inteligencia artificial detrás de Navi, tu asistente."
         }
       }
     },
     "tagline": {
-      "eyebrow": "01 / Declaración",
+      "eyebrow": "05 / Declaración",
       "line1": "Cada venta, cada producto, cada reposición.",
       "line2": "Con precisión de ingeniería, aunque tú no estés mirando.",
-      "figureCaption": "FIG. 01 — DECLARACIÓN"
+      "figureCaption": "FIG. 05 — DECLARACIÓN"
     },
     "intelligence": {
-      "eyebrow": "02 / Navi y WhatsApp",
+      "eyebrow": "03 / Navi y WhatsApp",
       "title": "Tu asistente de IA, adentro y en WhatsApp",
       "subtitle": "La misma inteligencia que gestiona tu panel responde a tus clientes por WhatsApp, sin que escribas una sola palabra.",
       "navi": {
         "label": "Navi — el asistente de tu panel",
         "description": "Preguntale por tus ventas, cargá productos describiéndolos y recibí alertas de stock bajo, todo en lenguaje natural.",
-        "demo": {
-          "user": "¿Cuánto vendí esta semana?",
-          "reply": "$284.300 en 37 pedidos, un 12% más que la semana pasada."
+        "demos": {
+          "demo1": {
+            "user": "¿Cuánto vendí esta semana?",
+            "reply": "$284.300 en 37 pedidos, un 12% más que la semana pasada."
+          },
+          "demo2": {
+            "user": "¿Qué producto se agotó?",
+            "reply": "Zapatillas urbanas talle 42 — quedan 0 unidades en el local centro."
+          },
+          "demo3": {
+            "user": "Cargá 20 gorras negras a $8500",
+            "reply": "Listo, agregué 20 unidades de \"Gorra negra\" a $8.500 cada una."
+          }
         }
       },
       "whatsapp": {
         "label": "Navi en WhatsApp — para tus clientes",
         "description": "Tus clientes preguntan stock, precios y horarios por WhatsApp, sin instalar nada y sin que vos contestes.",
-        "demo": {
-          "user": "¿Tenés la campera talle M?",
-          "reply": "Sí, quedan 4 en stock. $45.000."
+        "demos": {
+          "demo1": {
+            "user": "¿Tenés la campera talle M?",
+            "reply": "Sí, quedan 4 en stock. $45.000."
+          },
+          "demo2": {
+            "user": "¿A qué hora abren mañana?",
+            "reply": "Abrimos de 9 a 20 hs, todos los días."
+          },
+          "demo3": {
+            "user": "¿Hacen envíos a Córdoba?",
+            "reply": "Sí, el envío a Córdoba cuesta $3.200 y llega en 48 hs."
+          }
         }
       }
     },
     "system": {
-      "eyebrow": "03 / Sistema",
-      "title": "Cuatro módulos. Un solo panel.",
+      "eyebrow": "02 / Sistema",
+      "title": "Todo tu negocio, en un solo panel.",
+      "modules": {
+        "inventory": "Inventario",
+        "orders": "Pedidos",
+        "payments": "Pagos",
+        "analytics": "Análisis",
+        "employees": "Empleados",
+        "branches": "Sucursales",
+        "suppliers": "Proveedores",
+        "campaigns": "Campañas"
+      }
+    },
+    "benefits": {
+      "eyebrow": "01 / Por qué elegirnos",
+      "title": "Pensado para el día a día de tu negocio.",
+      "subtitle": "Las herramientas que marcan la diferencia cuando estás ocupado vendiendo.",
       "rows": {
+        "mercadopago": {
+          "caption": "Cobro con QR o link",
+          "readout": "Pago aprobado"
+        },
         "barcode": {
           "caption": "Escaneo activo",
           "readout": "Lectura instantánea"
@@ -4960,9 +5036,9 @@
           "preview": "tumarca.lanzate.com"
         },
         "speed": {
-          "caption": "Estado de conexión",
-          "offline": "Sin conexión",
-          "online": "Sincronizado"
+          "caption": "Sincronización entre sucursales",
+          "offline": "Sincronizando...",
+          "online": "3 sucursales al día"
         }
       }
     },
@@ -4981,17 +5057,17 @@
         },
         "step3": {
           "title": "Empezá a vender",
-          "description": "Recibí pedidos online o registrálos en el punto de venta, con o sin internet."
+          "description": "Recibí pedidos online o registrálos al instante en el punto de venta."
         }
       }
     },
     "team": {
-      "eyebrow": "05 / Equipo",
-      "figureCaption": "FIG. 05 — EQUIPO"
+      "eyebrow": "06 / Equipo",
+      "figureCaption": "FIG. 06 — EQUIPO"
     },
     "contact": {
-      "eyebrow": "06 / Contacto",
-      "figureCaption": "FIG. 06 — CONTACTO"
+      "eyebrow": "07 / Contacto",
+      "figureCaption": "FIG. 07 — CONTACTO"
     }
   },
   "storefront": {
@@ -5680,7 +5756,7 @@
       }
     }
   },
-  "about": {
+  "team": {
     "page": {
       "title": "Sobre Lanzate",
       "description": "Conoce más sobre Lanzate y nuestra misión de empoderar emprendedores."
@@ -5696,6 +5772,50 @@
       "paragraph3": "Y en el camino sumamos a Navi, nuestra mascota cohete y asistente de inteligencia artificial. Internamente la llamábamos Lanzatito — un nombre que nos encantó desde el primer boceto — pero el mundo la conoce como Navi. Si alguna vez la llamás por su nombre secreto... quizás te sorprenda. 🥚",
       "cta": "Comenzar"
     }
+  },
+  "about": {
+    "page": {
+      "title": "Módulos — Lanzate",
+      "description": "Conocé los módulos que hacen funcionar tu negocio en Lanzate, todo desde un solo panel."
+    },
+    "eyebrow": "Sistema completo",
+    "title": "Un módulo para cada parte de tu negocio.",
+    "subtitle": "Esto es lo que hay detrás de \"todo en un solo panel\": ocho sistemas que trabajan juntos desde el día uno.",
+    "modules": {
+      "inventory": {
+        "title": "Inventario",
+        "description": "Stock sincronizado entre sucursales, alertas de stock bajo y control de vencimientos por lote."
+      },
+      "orders": {
+        "title": "Pedidos",
+        "description": "Vendé desde el punto de venta o la tienda online — mismo catálogo, mismo stock, un solo flujo."
+      },
+      "payments": {
+        "title": "Pagos",
+        "description": "Mercado Pago, efectivo, transferencia y cuenta corriente, con conciliación automática."
+      },
+      "analytics": {
+        "title": "Análisis",
+        "description": "Métricas de ventas, productos top y rendimiento por sucursal, en tiempo real."
+      },
+      "employees": {
+        "title": "Empleados",
+        "description": "Roles y permisos por sucursal, para que cada quien vea solo lo que necesita."
+      },
+      "branches": {
+        "title": "Sucursales",
+        "description": "Múltiples locales con stock, precios y horarios independientes bajo una sola cuenta."
+      },
+      "suppliers": {
+        "title": "Proveedores",
+        "description": "Trazabilidad de lotes y vencimientos, con el proveedor de cada reposición a la vista."
+      },
+      "campaigns": {
+        "title": "Campañas",
+        "description": "Promociones y eventos de venta con precios especiales, programados cuando quieras."
+      }
+    },
+    "cta": "Empezar gratis"
   },
   "legal": {
     "acceptTerms": {
