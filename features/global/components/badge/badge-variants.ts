@@ -22,9 +22,14 @@ export const badgeVariants = cva(
             },
             shape: {
                 rectangle: "rounded-full",
-                circle: "aspect-square rounded-full p-0 flex items-center justify-center",
+                circle: "aspect-square shrink-0 rounded-full p-0 flex items-center justify-center",
             },
         },
+        compoundVariants: [
+            { shape: "circle", size: "sm", className: "h-5 w-5" },
+            { shape: "circle", size: "md", className: "h-6 w-6" },
+            { shape: "circle", size: "lg", className: "h-7 w-7" },
+        ],
         defaultVariants: {
             variant: "default",
             size: "md",
