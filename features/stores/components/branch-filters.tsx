@@ -17,6 +17,7 @@ import {
     DialogTrigger,
 } from "@/features/global/components/dialog/dialog";
 import { InputField } from "@/features/global/components/form";
+import { Typography } from "@/features/global/components/typography/typography/typography";
 import { DEBOUNCE_SEARCH } from "@/features/global/constants";
 import {
     DropdownMenu,
@@ -203,9 +204,9 @@ export function BranchFilters({ className = "", storeId, accountType, currentBra
 
                                 <div className="flex flex-col gap-3 px-4 md:px-0">
                                     <div className="flex flex-col gap-1.5">
-                                        <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80">
+                                        <Typography as="div" variant="eyebrow-sm" weight="bold" className="tracking-widest text-muted-foreground/80">
                                             {t("sortSection")}
-                                        </div>
+                                        </Typography>
                                         <DropdownMenu>
                                             <DropdownMenuTrigger asChild>
                                                 <Button variant="outline" className="h-9 text-[11px] w-full justify-between rounded-[4px]">
@@ -266,13 +267,13 @@ export function BranchFilters({ className = "", storeId, accountType, currentBra
                             <div className="flex items-center gap-2 px-1">
                                 {hasActiveFilters && !isPending && (
                                     <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-primary/10 border border-primary/20 h-6">
-                                        <span className="text-[9px] font-bold uppercase text-primary tracking-tighter">{t("badgeFiltered")}</span>
+                                        <Typography as="span" variant="eyebrow-sm" weight="bold" className="text-primary">{t("badgeFiltered")}</Typography>
                                     </div>
                                 )}
                                 {isPending && (
                                     <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-primary/5 border border-primary/10 animate-in fade-in duration-300 h-6">
                                         <div className="h-1 w-1 rounded-full bg-primary animate-bounce" />
-                                        <span className="text-[9px] font-bold uppercase text-primary tracking-tighter">{t("badgeLoading")}</span>
+                                        <Typography as="span" variant="eyebrow-sm" weight="bold" className="text-primary">{t("badgeLoading")}</Typography>
                                     </div>
                                 )}
                             </div>
