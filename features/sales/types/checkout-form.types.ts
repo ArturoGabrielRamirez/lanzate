@@ -107,7 +107,9 @@ export interface CheckoutSingleStepProps {
   branchPaymentMethods?: BranchPaymentMethodRow[] | null
   checkoutSettings?: CheckoutSettingsRow | null
   selectedStore?: PosStore
+  mpFeeRate?: number
   onClearCart?: () => void
+  onMpQrPaid?: () => void
 }
 
 export interface CheckoutContextBarProps {

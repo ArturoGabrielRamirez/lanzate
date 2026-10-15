@@ -1,6 +1,6 @@
 'use server'
 
-import { MerchantOrder } from 'mercadopago'
+import { MerchantOrder, Payment } from 'mercadopago'
 
 import { requireAuth } from '@/features/auth/utils'
 import type { ServerResponse } from '@/features/global/types'
@@ -15,6 +15,7 @@ import { requireStoreAccessForAction } from '@/features/stores/services/require-
 export async function checkPosMpPaymentAction(
   storeId: string,
   preferenceId: string,
+  externalReference: string,
 ): Promise<ServerResponse<PosMpPaymentStatus>> {
   return actionWrapper<PosMpPaymentStatus>(async () => {
     const { dbUser } = await requireAuth(MARKETPLACE_ERROR_MESSAGES.NOT_AUTHENTICATED)
@@ -23,20 +24,29 @@ export async function checkPosMpPaymentAction(
     const ownerId = accessContext.store.ownerId
 
     const credentials = await resolveSellerCheckoutCredentialsService(storeId, ownerId, 0)
+    const config = getMercadoPagoConfigForToken(credentials.accessToken)
 
-    const merchantOrderClient = new MerchantOrder(
-      getMercadoPagoConfigForToken(credentials.accessToken),
-    )
+    // Primary: search payments by external_reference — reflected immediately after approval
+    const paymentSearch = await new Payment(config).search({
+      options: { external_reference: externalReference },
+    })
+    const approvedPayment = (paymentSearch.results ?? []).find((p) => p.status === 'approved')
+    if (approvedPayment) {
+      return formatSuccess('', {
+        status: 'paid' as const,
+        paidAmount: approvedPayment.transaction_amount ?? 0,
+      })
+    }
 
-    const response = await merchantOrderClient.search({
+    // Fallback: merchant orders by preference_id (may lag a few seconds)
+    const orderSearch = await new MerchantOrder(config).search({
       options: { preference_id: preferenceId },
     })
-
-    const elements = response.elements ?? []
-    const paidOrder = elements.find(
-      (o) => o.paid_amount != null && o.total_amount != null && o.paid_amount >= o.total_amount,
+    const paidOrder = (orderSearch.elements ?? []).find(
+      (o) =>
+        o.order_status === 'paid' ||
+        (o.paid_amount != null && o.total_amount != null && o.paid_amount >= o.total_amount),
     )
-
     if (paidOrder) {
       return formatSuccess('', { status: 'paid' as const, paidAmount: paidOrder.paid_amount ?? 0 })
     }

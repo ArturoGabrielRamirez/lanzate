@@ -1,10 +1,9 @@
 "use client";
 
 import { ArrowDownCircle, Printer, Trash2, Zap } from "lucide-react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
 
 import {
   BaseCard,
@@ -13,8 +12,7 @@ import {
 } from "@/features/global/components/base-card";
 import { Button } from "@/features/global/components/button/button";
 import { InlineShortcut } from "@/features/global/components/keyboard-shortcuts/shortcut-hint";
-import { translateMessageKey } from "@/features/global/utils/translate-message-key";
-import { cancelOrderAction } from "@/features/sales/actions/cancel-order.action";
+import { CancelOrderDialog } from "@/features/sales/components/order-detail/cancel-order-dialog";
 import { RefundOrderDialog } from "@/features/sales/components/order-detail/refund-order-dialog";
 import type { OrderDetailActionsCardProps } from "@/features/sales/types/order-detail.types";
 
@@ -24,13 +22,12 @@ export function OrderDetailActionsCard({
   refundableAmount,
   currency,
   canProcessRefunds,
+  hasMercadoPagoPayment,
 }: OrderDetailActionsCardProps) {
   const t = useTranslations("orders");
-  const tGlobal = useTranslations();
-  const router = useRouter();
   const pathname = usePathname();
   const [isRefundOpen, setIsRefundOpen] = useState(false);
-  const [isCancelling, setIsCancelling] = useState(false);
+  const [isCancelOpen, setIsCancelOpen] = useState(false);
 
   const printUrl = `${pathname.replace(/\/$/, "")}/print`;
   // Refunding money is independent from restocking inventory (docs/inventory-cancel-refund.md,
@@ -49,28 +46,6 @@ export function OrderDetailActionsCard({
     document.addEventListener("order-detail:print", handler);
     return () => document.removeEventListener("order-detail:print", handler);
   }, [printUrl]);
-
-  const handleCancelOrder = async () => {
-    const confirmMessage = [
-      t("detail.actions.cancelConfirmation"),
-      t("detail.actions.cancelRefundNote"),
-    ].join("\n\n");
-    if (!window.confirm(confirmMessage)) return;
-    setIsCancelling(true);
-    try {
-      const response = await cancelOrderAction({ orderId, stockReturnMode: "RESTOCK_ALL" });
-      if (response.hasError) {
-        toast.error(translateMessageKey(response.message, tGlobal, tGlobal("global.errors.unexpected")));
-      } else {
-        toast.success(t("detail.actions.cancelSuccess"));
-        router.refresh();
-      }
-    } catch {
-      toast.error(tGlobal("global.errors.unexpected"));
-    } finally {
-      setIsCancelling(false);
-    }
-  };
 
   return (
     <BaseCard rounded="md" size="sm" padding="none" grainy divided className="group">
@@ -123,8 +98,7 @@ export function OrderDetailActionsCard({
             size="sm"
             className="justify-start"
             startIcon={<Trash2 className="size-3.5" />}
-            onClick={handleCancelOrder}
-            disabled={isCancelling}
+            onClick={() => setIsCancelOpen(true)}
           >
             {t("detail.actions.cancel")}
           </Button>
@@ -137,6 +111,12 @@ export function OrderDetailActionsCard({
         refundableAmount={refundableAmount}
         open={isRefundOpen}
         onOpenChange={setIsRefundOpen}
+      />
+      <CancelOrderDialog
+        orderId={orderId}
+        open={isCancelOpen}
+        onOpenChange={setIsCancelOpen}
+        hasMercadoPagoPayment={hasMercadoPagoPayment}
       />
     </BaseCard>
   );

@@ -125,7 +125,7 @@ export const storeOperationsShortcuts: ShortcutEntry[] = [
 export const storeSettingsShortcuts: ShortcutEntry[] = [
   { keys: ['0'], label: 'statusBar.back' },
   { keys: ['1-7'], label: 'statusBar.navigate' },
-  { keys: ['G', 'C', 'O', 'Q', 'V', 'L', 'Z'], label: 'statusBar.section', separator: '/' },
+  { keys: ['G', 'C', 'K', 'O', 'Q', 'V', 'L', 'Z'], label: 'statusBar.section', separator: '/' },
   { keys: ['Ctrl', 'S'], label: 'statusBar.save', separator: '+' },
   { keys: ['M'], label: 'statusBar.myStore' },
   H_HINT,
@@ -625,6 +625,12 @@ export const KEYBOARD_SHORTCUTS: ShortcutDefinition[] = [
   {
     keyCombo: 'C',
     descriptionKey: 'shortcuts.store.settingsPayments',
+    category: 'store',
+    conditionText: 'conditions.tabSettings',
+  },
+  {
+    keyCombo: 'K',
+    descriptionKey: 'shortcuts.store.settingsMpAccount',
     category: 'store',
     conditionText: 'conditions.tabSettings',
   },

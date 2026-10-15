@@ -1,12 +1,14 @@
-import { notFound, redirect } from 'next/navigation';
+import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 
 import { requireAuth } from '@/features/auth/utils';
+import { MercadoPagoConnectSkeleton } from '@/features/marketplace/components/mercadopago-connect-skeleton';
 import { MpAccountBalanceFetcher } from '@/features/marketplace/components/mp-account-balance-fetcher';
 import { MpAccountBalanceSkeleton } from '@/features/marketplace/components/mp-account-balance-skeleton';
 import { MpRecentPaymentsFetcher } from '@/features/marketplace/components/mp-recent-payments-fetcher';
 import { MpRecentPaymentsSkeleton } from '@/features/marketplace/components/mp-recent-payments-skeleton';
+import { PaymentsMercadoPagoConnectSection } from '@/features/marketplace/components/payments-mercadopago-connect-section';
 import { getStoreMpConnectionData } from '@/features/marketplace/data/get-store-mp-connection.data';
 import { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data';
 import type { StorefrontPageProps } from '@/features/stores/types';
@@ -30,21 +32,35 @@ export default async function MpAccountPage({ params }: StorefrontPageProps) {
   const storeId = accessContext.store.id;
 
   const connection = await getStoreMpConnectionData(storeId);
-  if (!connection || connection.status !== 'CONNECTED') {
-    redirect(`/${locale}/stores/${subdomain}/settings/payments?mp_not_connected=1`);
-  }
+  const isConnected = connection?.status === 'CONNECTED';
 
   const t = await getTranslations('store.marketplace.accountDashboard');
 
   return (
     <div className="flex flex-col gap-6">
       <h1 className="text-xl font-semibold">{t('title')}</h1>
-      <Suspense fallback={<MpAccountBalanceSkeleton />}>
-        <MpAccountBalanceFetcher storeId={storeId} />
+      <Suspense fallback={<MercadoPagoConnectSkeleton />}>
+        <PaymentsMercadoPagoConnectSection
+          storeId={storeId}
+          subdomain={subdomain}
+          locale={locale}
+          isOwner={true}
+        />
       </Suspense>
-      <Suspense fallback={<MpRecentPaymentsSkeleton />}>
-        <MpRecentPaymentsFetcher storeId={storeId} />
-      </Suspense>
+      {isConnected && (
+        <div className="grid grid-cols-1 md:grid-cols-[280px_1fr] gap-6 items-start">
+          <div>
+            <Suspense fallback={<MpAccountBalanceSkeleton />}>
+              <MpAccountBalanceFetcher storeId={storeId} />
+            </Suspense>
+          </div>
+          <div>
+            <Suspense fallback={<MpRecentPaymentsSkeleton />}>
+              <MpRecentPaymentsFetcher storeId={storeId} />
+            </Suspense>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

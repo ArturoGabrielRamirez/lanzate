@@ -15,7 +15,7 @@ import {
 } from '@/features/marketplace/constants/pos-qr.constants'
 import type { MpDynamicQrBlockProps, QrState } from '@/features/marketplace/types/components'
 
-export function MpDynamicQrBlock({ storeId, amount, onClearCart }: MpDynamicQrBlockProps) {
+export function MpDynamicQrBlock({ storeId, amount, onClearCart, onQrPaid }: MpDynamicQrBlockProps) {
   const t = useTranslations('store.sales.pos.payment.mpQr')
   const [state, setState] = useState<QrState>({ status: 'idle' })
   const [notConnected, setNotConnected] = useState(false)
@@ -23,6 +23,7 @@ export function MpDynamicQrBlock({ storeId, amount, onClearCart }: MpDynamicQrBl
   const pollIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const pollStartTimeRef = useRef<number | null>(null)
   const consecutiveErrorCountRef = useRef(0)
+  const generateRef = useRef<((amt: number) => Promise<void>) | null>(null)
 
   const stopPolling = useCallback(() => {
     if (pollIntervalRef.current) {
@@ -33,8 +34,11 @@ export function MpDynamicQrBlock({ storeId, amount, onClearCart }: MpDynamicQrBl
     consecutiveErrorCountRef.current = 0
   }, [])
 
+  const onQrPaidRef = useRef(onQrPaid)
+  onQrPaidRef.current = onQrPaid
+
   const startPolling = useCallback(
-    (prefId: string) => {
+    (prefId: string, extRef: string) => {
       stopPolling()
       pollStartTimeRef.current = Date.now()
 
@@ -49,7 +53,7 @@ export function MpDynamicQrBlock({ storeId, amount, onClearCart }: MpDynamicQrBl
         }
 
         try {
-          const result = await checkPosMpPaymentAction(storeId, prefId)
+          const result = await checkPosMpPaymentAction(storeId, prefId, extRef)
           if (result.hasError) {
             consecutiveErrorCountRef.current += 1
             if (consecutiveErrorCountRef.current >= MP_QR_MAX_CONSECUTIVE_ERRORS) {
@@ -62,7 +66,7 @@ export function MpDynamicQrBlock({ storeId, amount, onClearCart }: MpDynamicQrBl
           if (result.payload?.status === 'paid') {
             stopPolling()
             setState({ status: 'paid', amount: result.payload.paidAmount })
-            onClearCart?.()
+            onQrPaidRef.current?.()
           }
         } catch {
           consecutiveErrorCountRef.current += 1
@@ -94,8 +98,9 @@ export function MpDynamicQrBlock({ storeId, amount, onClearCart }: MpDynamicQrBl
           status: 'success',
           qrDataUrl: result.payload.qrDataUrl,
           preferenceId: result.payload.preferenceId,
+          externalReference: result.payload.externalReference,
         })
-        startPolling(result.payload.preferenceId)
+        startPolling(result.payload.preferenceId, result.payload.externalReference)
       } catch {
         setState({ status: 'error' })
       }
@@ -103,14 +108,21 @@ export function MpDynamicQrBlock({ storeId, amount, onClearCart }: MpDynamicQrBl
     [storeId, stopPolling, startPolling],
   )
 
+  // Keep generateRef current so the effect below can always call the latest
+  // version without listing `generate` as a dependency — if `generate` were
+  // in the dep array, any recreation of `onClearCart` in the parent (inline
+  // arrow) would trigger a new QR generation and flash the loading state.
+  generateRef.current = generate
+
   useEffect(() => {
     if (amount <= 0) return
     if (timerRef.current) clearTimeout(timerRef.current)
-    timerRef.current = setTimeout(() => generate(amount), MP_QR_DEBOUNCE_MS)
+    timerRef.current = setTimeout(() => generateRef.current?.(amount), MP_QR_DEBOUNCE_MS)
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current)
     }
-  }, [amount, generate])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [amount])
 
   useEffect(() => {
     return () => stopPolling()

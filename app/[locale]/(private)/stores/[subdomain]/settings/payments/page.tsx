@@ -3,8 +3,6 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { requireAuth } from "@/features/auth/utils";
-import { MercadoPagoConnectSkeleton } from "@/features/marketplace/components/mercadopago-connect-skeleton";
-import { PaymentsMercadoPagoConnectSection } from "@/features/marketplace/components/payments-mercadopago-connect-section";
 import { PaymentsMinimumsTaxesSection } from "@/features/stores/components/settings/payments/payments-minimums-taxes-section";
 import { PaymentsMinimumsTaxesSkeleton } from "@/features/stores/components/settings/payments/payments-minimums-taxes-skeleton";
 import { PaymentsPaymentSettingsSection } from "@/features/stores/components/settings/payments/payments-payment-settings-section";
@@ -40,14 +38,6 @@ export default async function StorePaymentsPage({ params }: StorefrontPageProps)
   return (
     <PaymentsAccordionProvider>
       <div className="flex flex-col gap-6">
-        <Suspense fallback={<MercadoPagoConnectSkeleton />}>
-          <PaymentsMercadoPagoConnectSection
-            storeId={storeId}
-            subdomain={subdomain}
-            locale={locale}
-            isOwner={accessContext.isOwner}
-          />
-        </Suspense>
         <Suspense fallback={<PaymentsPaymentSettingsSkeleton />}>
           <PaymentsPaymentSettingsSection
             storeId={storeId}

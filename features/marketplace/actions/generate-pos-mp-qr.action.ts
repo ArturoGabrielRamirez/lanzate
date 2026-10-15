@@ -1,6 +1,7 @@
 'use server'
 
 import { Preference } from 'mercadopago'
+import { nanoid } from 'nanoid'
 import QRCode from 'qrcode'
 
 import { requireAuth } from '@/features/auth/utils'
@@ -42,12 +43,14 @@ export async function generatePosMpQrAction(
 
     const preferenceClient = new Preference(getMercadoPagoConfigForToken(accessToken))
     const notificationUrl = process.env.MP_WEBHOOK_URL ?? undefined
+    const externalReference = nanoid()
 
     const preference = await preferenceClient.create({
       body: {
         items: [{ id: storeId, title: 'Pago en local', quantity: 1, unit_price: amount }],
         notification_url: notificationUrl,
         marketplace_fee: marketplaceFee,
+        external_reference: externalReference,
       },
     })
 
@@ -62,6 +65,6 @@ export async function generatePosMpQrAction(
 
     const qrDataUrl = await QRCode.toDataURL(initPoint, { width: 280, margin: 1 })
 
-    return formatSuccess('marketplace.success.posQr', { qrDataUrl, preferenceId })
+    return formatSuccess('marketplace.success.posQr', { qrDataUrl, preferenceId, externalReference })
   })
 }

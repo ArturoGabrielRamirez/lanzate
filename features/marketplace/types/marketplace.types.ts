@@ -37,6 +37,7 @@ export interface MpConnectSectionData {
 export interface MpPosQrData {
   qrDataUrl: string;
   preferenceId: string;
+  externalReference: string;
 }
 
 export interface PosMpPaymentStatus {

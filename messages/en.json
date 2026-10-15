@@ -789,7 +789,9 @@
       "storeRequired": "A store is required to continue"
     },
     "order": {
-      "storeOwnerPendingDeletion": "This store can't record new sales: there's a pending account deletion (yours or the store owner's). Existing orders can still be managed as usual."
+      "storeOwnerPendingDeletion": "This store can't record new sales: there's a pending account deletion (yours or the store owner's). Existing orders can still be managed as usual.",
+      "paymentMethodInvalid": "Invalid payment method",
+      "itemsMin": "The order cannot be empty"
     },
     "guestOrder": {
       "failed": "Couldn't create the order. Please try again.",
@@ -819,12 +821,11 @@
       "batchAlreadyApproved": "This adjustment has already been approved",
       "batchBranchArchived": "Can't approve this adjustment: the batch's branch has been archived",
       "batchNotOnHold": "This batch doesn't have a pending supplier credit hold",
-      "creditedQuantityExceedsBatch": "Credited quantity can't exceed the batch quantity",
+      "creditedQuantityExceedsBatch": "The credited quantity cannot exceed the batch quantity.",
       "productHasUntrackedStock": "This product already has stock that isn't declared in any batch. Adjust that stock to zero, or declare it as a batch first, before enabling expiry tracking.",
       "createFailed": "Failed to create batch",
       "actionFailed": "Failed to perform action on batch",
-      "ownerPendingDeletion": "Batches can't be created while there's a pending account deletion — yours or the store owner's.",
-      "creditedQuantityExceedsBatch": "The credited quantity cannot exceed the batch quantity."
+      "ownerPendingDeletion": "Batches can't be created while there's a pending account deletion — yours or the store owner's."
     },
     "employees": {
       "cannotInviteSelf": "The store owner cannot accept an invitation as an employee",
@@ -1364,6 +1365,7 @@
       "createProduct": "Create product",
       "editStore": "Edit store",
       "settings": "Settings",
+      "mercadopago": "MP Payments",
       "moreOptions": "More options",
       "editProduct": "Edit product",
       "deleteProduct": "Delete product",
@@ -1422,6 +1424,10 @@
         "alertCount": "{count, plural, one {# batch expiring} other {# batches expiring}}",
         "allClear": "All clear",
         "subtitle": "Expiry tracking"
+      },
+      "mercadopago": {
+        "title": "MercadoPago",
+        "subtitle": "Payments & MP account"
       },
       "settings": "Settings",
       "settingsSubtitle": "Store settings"
@@ -1636,6 +1642,7 @@
       "general": "General",
       "appearance": "Appearance",
       "payments": "Payments",
+      "mpAccount": "MP Account",
       "pos": "POS / Register",
       "alerts": "Alerts",
       "legal": "Legal",
@@ -1786,6 +1793,7 @@
       "settings": "Settings",
       "settingsGeneral": "General settings",
       "settingsPayments": "Payments",
+      "settingsMpAccount": "MercadoPago Account",
       "settingsPos": "POS / Register",
       "settingsAlerts": "Alerts",
       "settingsAppearance": "Appearance",
@@ -1904,6 +1912,11 @@
           },
           "sellerIdLabel": "Connected account",
           "verificationLabel": "MercadoPago verification status",
+          "verificationStatus": {
+            "active": "Active",
+            "not_yet": "Pending verification",
+            "deactivated": "Deactivated"
+          },
           "connectedAtLabel": "Connected since",
           "connectButton": "Connect MercadoPago",
           "reconnectButton": "Reconnect",
@@ -1915,7 +1928,8 @@
           "refreshError": "We couldn't refresh the connection status. Please try again.",
           "commissionLabel": "Lanzate fee",
           "commissionNoFee": "No fee (PRO plan)",
-          "viewAccountButton": "View account"
+          "viewAccountButton": "View account",
+          "commissionTooltip": "Only applies to QR generated at checkout. Cash, transfers, and alias have no fee. PRO and ENTERPRISE plans are exempt from this commission."
         }
       },
       "pos": {
@@ -2245,6 +2259,7 @@
           "confirmCharge": "Confirm charge",
           "confirmSave": "Save order",
           "confirm": "Confirm sale",
+          "waitingMpQr": "Waiting for QR payment confirmation",
           "addPayment": "Add payment",
           "paymentAmount": "Amount",
           "paymentSectionTitle": "Payment method",
@@ -2406,7 +2421,13 @@
             "paid": "Payment received!",
             "paidAmount": "Payment received! {amount}",
             "expired": "QR expired — generate a new one",
-            "clearCart": "Clear cart"
+            "clearCart": "Clear cart",
+            "tabQr": "Dynamic QR",
+            "tabAlias": "Alias / Transfer",
+            "aliasLabel": "MercadoPago Alias",
+            "paymentLinkLabel": "Payment link",
+            "commissionNote": "+2% Lanzate fee",
+            "noCommissionNote": "No Lanzate fee"
           }
         },
         "noAddress": "No address",
@@ -2416,7 +2437,9 @@
           "empty": "No sales today",
           "noMethod": "No method",
           "openButton": "Today's sales",
-          "close": "Close"
+          "close": "Close",
+          "mpSectionTitle": "MP Payments",
+          "mpEmpty": "No recent payments"
         }
       }
     },
@@ -2941,7 +2964,8 @@
           "available": "Available",
           "pending": "Pending",
           "total": "Total",
-          "lastUpdated": "Updated at {time}"
+          "lastUpdated": "Updated at {time}",
+          "unavailable": "Balance not available at this time"
         },
         "paymentsTable": {
           "title": "Recent Payments",
@@ -3671,7 +3695,9 @@
         "reasonLabel": "Reason (optional)",
         "stockReturnModeLabel": "Stock return",
         "restockAll": "Return all items to stock",
-        "noRestock": "Do not return to stock"
+        "noRestock": "Do not return to stock",
+        "mpRefundWarning": "This order was paid with MercadoPago. The refund to the customer must be done manually from your MercadoPago account.",
+        "mpRefundLink": "Go to MercadoPago Activity"
       },
       "datasheet": {
         "title": "Datasheet",
@@ -5554,6 +5580,7 @@
       "tabHelp": "Tab: Resources",
       "settingsGeneral": "General Settings",
       "settingsPayments": "Payment Methods",
+      "settingsMpAccount": "MercadoPago Account",
       "settingsPos": "POS Settings",
       "settingsAlerts": "Alerts",
       "settingsAppearance": "Appearance",

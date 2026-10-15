@@ -37,6 +37,7 @@ export interface PosStore {
   roundTotals: boolean
   notesRequirement: PosNotesRequirement
   customerRequirement: PosCustomerRequirement
+  mpFeeRate: number
 }
 
 export interface PosBranch {

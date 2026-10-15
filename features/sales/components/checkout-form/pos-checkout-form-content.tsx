@@ -36,6 +36,7 @@ import { mapCheckoutFormToOrderInput } from '@/features/sales/utils/map-checkout
 import { resolveBranchFulfillmentOptions } from '@/features/sales/utils/resolve-branch-fulfillment-options'
 import { getBranchPaymentMethodsAction } from '@/features/stores/actions/get-branch-payment-methods.action'
 import { getMainBranchPaymentMethodsAction } from '@/features/stores/actions/get-main-branch-payment-methods.action'
+import { usePosUiStore } from '@/features/sales/stores/pos-ui-store'
 import { getStoreCheckoutSettingsAction } from '@/features/stores/actions/get-store-checkout-settings.action'
 import type { BranchPaymentMethodRow } from '@/features/stores/types/branch-payment-methods.types'
 import type { CheckoutSettingsRow } from '@/features/stores/types/checkout-settings.types'
@@ -65,6 +66,15 @@ export function PosCheckoutFormContent({
   const [branchPaymentMethods, setBranchPaymentMethods] = useState<BranchPaymentMethodRow[] | null>(null)
   const [checkoutSettings, setCheckoutSettings] = useState<CheckoutSettingsRow | null>(null)
   const [showConfirm, setShowConfirm] = useState(false)
+  const isMpQrPaid = usePosUiStore((s) => s.isMpQrPaid)
+  const setIsMpQrPaid = usePosUiStore((s) => s.setIsMpQrPaid)
+  const mpPaymentMode = usePosUiStore((s) => s.mpPaymentMode)
+
+  // Reset QR paid flag when no MERCADOPAGO row is present (method switched away or row removed)
+  useEffect(() => {
+    const hasMp = values.payments.some((r) => r.method === 'MERCADOPAGO')
+    if (!hasMp) setIsMpQrPaid(false)
+  }, [values.payments, setIsMpQrPaid])
   const fulfillmentOptions = resolveBranchFulfillmentOptions(
     selectedBranch,
     selectedStore?.defaultFulfillmentType,
@@ -111,14 +121,17 @@ export function PosCheckoutFormContent({
         setBranchPaymentMethods(methods)
 
         if (methods.length > 0) {
-          const enabledSet = new Set(methods.filter((m) => m.isEnabled).map((m) => m.method))
+          // Only override methods EXPLICITLY disabled in this branch.
+          // Methods not in the list (e.g. MERCADOPAGO managed separately) are left as-is.
+          const explicitlyDisabled = new Set(methods.filter((m) => !m.isEnabled).map((m) => m.method))
           const firstEnabled = methods.find((m) => m.isEnabled)?.method ?? 'CASH'
-          // Fix rows with disabled methods (race condition guard)
-          setValues?.({
-            payments: values.payments.map((row) =>
-              enabledSet.has(row.method) ? row : { ...row, method: firstEnabled }
-            ),
-          })
+          if (explicitlyDisabled.size > 0) {
+            setValues?.({
+              payments: values.payments.map((row) =>
+                explicitlyDisabled.has(row.method) ? { ...row, method: firstEnabled } : row
+              ),
+            })
+          }
         }
       }
     })
@@ -179,6 +192,7 @@ export function PosCheckoutFormContent({
   const isNotesFilled = values.notes.trim().length > 0
   const isCustomerRequired = selectedStore?.customerRequirement === 'REQUIRED'
   const hasCustomerData = !!(values.customerName || values.customerPhone || values.customerEmail)
+  const hasMercadoPago = modeRequiresPayment && values.payments.some((r) => r.method === 'MERCADOPAGO')
   const canSubmit = isPaymentValid && isDeliveryValid && !isSubmitting
     && !(modeRequiresPayment && hasNoPaymentMethods)
     && !stockBlocksSubmit
@@ -186,6 +200,7 @@ export function PosCheckoutFormContent({
     && !belowMinimum
     && (!isNotesRequired || isNotesFilled)
     && (!isCustomerRequired || hasCustomerData)
+    && (!hasMercadoPago || isMpQrPaid || mpPaymentMode === 'transfer')
 
   const handleComplete = useCallback(async () => {
     if (!isDeliveryValid) {
@@ -274,6 +289,7 @@ export function PosCheckoutFormContent({
         onSuccess(result.payload ?? undefined)
         closeDialog()
         reset()
+        setIsMpQrPaid(false)
       } catch {
         toast.error(t('global.errors.unexpected'))
       } finally {
@@ -372,7 +388,9 @@ export function PosCheckoutFormContent({
             branchPaymentMethods={branchPaymentMethods}
             checkoutSettings={checkoutSettings}
             selectedStore={selectedStore ?? undefined}
+            mpFeeRate={selectedStore?.mpFeeRate}
             onClearCart={onClearCart}
+            onMpQrPaid={() => setIsMpQrPaid(true)}
           />
 
           {/* Footer */}
@@ -411,7 +429,9 @@ export function PosCheckoutFormContent({
                 startIcon={<CheckCircle2 />}
                 className="justify-between"
               >
-                {t('store.sales.pos.checkout.confirm')}
+                {hasMercadoPago && !isMpQrPaid && mpPaymentMode !== 'transfer'
+                  ? t('store.sales.pos.checkout.waitingMpQr')
+                  : t('store.sales.pos.checkout.confirm')}
                 <InlineShortcut keys={['↵']} />
               </Button>
             </div>
