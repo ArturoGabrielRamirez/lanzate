@@ -281,6 +281,11 @@ export interface PrintPageShellProps {
   orderNumber: number;
 }
 
+export interface OrderRefundReceiptProps {
+  order: SerializedOrderDetail;
+  store: OrderReceiptStore;
+}
+
 export interface TotalRowProps {
   label: string;
   value: string;

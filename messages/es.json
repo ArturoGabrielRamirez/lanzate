@@ -3637,6 +3637,7 @@
         "cancelRefundNote": "El reembolso del dinero es independiente de la reposición de stock: podés procesarlo en cualquier momento, incluso después de cancelar esta orden.",
         "cancelSuccess": "Orden cancelada",
         "print": "Imprimir comprobante",
+        "printRefundReceipt": "Imprimir comprobante de devolución",
         "refund": "Reembolsar",
         "confirmRefund": "Confirmar reembolso",
         "addPayment": "Registrar pago",
@@ -3709,6 +3710,10 @@
       "aliasMpUsed": "Alias MP",
       "linkUsed": "Link",
       "referenceUsed": "Ref.",
+      "refundRow": {
+        "label": "Devolución",
+        "mpId": "N° op. MP"
+      },
       "cancel": {
         "description": "Cancelar la orden no se puede deshacer. Seleccioná cómo manejar el inventario.",
         "reasonLabel": "Motivo (opcional)",

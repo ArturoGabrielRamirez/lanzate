@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowLeftRight, Ban } from 'lucide-react';
+import { ArrowLeftRight, Ban, RotateCcw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
@@ -17,6 +17,7 @@ import { ChangePaymentMethodDialog } from '@/features/sales/components/order-det
 import type { PaymentCardRowProps } from '@/features/sales/types/order-detail.types';
 import { paymentMethodIcon, paymentStatusVariant } from '@/features/sales/utils/payment-display';
 import { getMetaString } from '@/features/sales/utils/payment-metadata.utils';
+import { fmtReceiptAmount } from '@/features/sales/utils/receipt-format';
 
 export function PaymentCardRow({
   payment,
@@ -205,6 +206,44 @@ export function PaymentCardRow({
           branchPaymentMethods={branchPaymentMethods}
         />
       )}
+
+      {payment.refunds
+        .filter((r) => r.status === 'SUCCEEDED')
+        .map((refund) => {
+          const refundDate = refund.processedAt
+            ? new Date(refund.processedAt).toLocaleDateString('es-AR')
+            : null;
+          const mpRefundId = getMetaString(refund.metadata, 'mpRefundId');
+          return (
+            <div
+              key={refund.id}
+              className="ml-4 mt-1 rounded-md border border-dashed border-muted-foreground/20 bg-muted/30 px-3 py-2 text-xs text-muted-foreground"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="flex items-center gap-1.5 font-medium text-foreground/70">
+                  <RotateCcw className="size-3 shrink-0" />
+                  {t('detail.refundRow.label')}
+                </span>
+                <span className="font-mono font-semibold tabular-nums text-foreground/80">
+                  -{fmtReceiptAmount(refund.amount, currency)}
+                </span>
+              </div>
+              {refundDate && (
+                <p className="mt-0.5 font-mono">{refundDate}</p>
+              )}
+              {refund.reason && (
+                <p className="mt-0.5 italic">{refund.reason}</p>
+              )}
+              {mpRefundId && (
+                <span className="mt-0.5 flex items-center gap-1">
+                  <span>{t('detail.refundRow.mpId')}:</span>
+                  <span className="font-mono">{mpRefundId}</span>
+                  <CopyButton value={mpRefundId} size="icon-xs" variant="ghost" />
+                </span>
+              )}
+            </div>
+          );
+        })}
     </>
   );
 }
