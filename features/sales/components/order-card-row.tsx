@@ -130,8 +130,8 @@ export function OrderCardRow({ order, subdomain, isSelected = false }: OrderCard
           </DropDrawerTrigger>
           <DropDrawerContent>
             <DropDrawerLabel className="flex flex-col">
-              <span className="font-semibold text-foreground">#{String(order.saleNumber).padStart(4, '0')}</span>
-              <span className="text-xs text-muted-foreground">{order.customerName ?? t('unknownCustomer')}</span>
+              <span className="font-mono font-semibold text-foreground">#{String(order.saleNumber).padStart(4, '0')}</span>
+              <span className="font-mono text-xs text-muted-foreground">{order.customerName ?? t('unknownCustomer')}</span>
             </DropDrawerLabel>
             <DropDrawerSeparator />
             <DropDrawerGroup>
@@ -299,8 +299,8 @@ export function OrderCardRow({ order, subdomain, isSelected = false }: OrderCard
           </DropDrawerTrigger>
           <DropDrawerContent>
             <DropDrawerLabel className="flex flex-col">
-              <span className="font-semibold text-foreground">#{String(order.saleNumber).padStart(4, '0')}</span>
-              <span className="text-xs text-muted-foreground">{order.customerName ?? t('unknownCustomer')}</span>
+              <span className="font-mono font-semibold text-foreground">#{String(order.saleNumber).padStart(4, '0')}</span>
+              <span className="font-mono text-xs text-muted-foreground">{order.customerName ?? t('unknownCustomer')}</span>
             </DropDrawerLabel>
             <DropDrawerSeparator />
             <DropDrawerGroup>

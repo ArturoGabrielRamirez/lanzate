@@ -251,8 +251,8 @@ export function StoreHeaderToolbar({
           </DropDrawerTrigger>
           <DropDrawerContent>
             <DropDrawerLabel className="flex flex-col">
-              <span className="font-semibold text-foreground">{store.name}</span>
-              <span className="text-xs text-muted-foreground">{store.subdomain}</span>
+              <span className="font-mono font-semibold text-foreground">{store.name}</span>
+              <span className="font-mono text-xs text-muted-foreground">{store.subdomain}</span>
             </DropDrawerLabel>
             <DropDrawerSeparator />
             <DropDrawerGroup>

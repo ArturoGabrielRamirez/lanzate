@@ -100,12 +100,22 @@ function SheetDrawerContent({
 }
 
 function SheetDrawerHeader({
+  className,
   ...props
 }: React.ComponentProps<typeof SheetHeader> | React.ComponentProps<typeof DrawerHeader>) {
   const { isMobile } = useSheetDrawerContext();
-  const Comp = isMobile ? DrawerHeader : SheetHeader;
 
-  return <Comp data-slot="sheet-drawer-header" {...props} />;
+  if (isMobile) {
+    return (
+      <DrawerHeader
+        data-slot="sheet-drawer-header"
+        className={cn("border-b border-border pb-4 mb-2", className)}
+        {...props}
+      />
+    );
+  }
+
+  return <SheetHeader data-slot="sheet-drawer-header" className={className} {...props} />;
 }
 
 function SheetDrawerFooter({

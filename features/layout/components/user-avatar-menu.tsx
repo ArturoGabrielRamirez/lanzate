@@ -83,8 +83,8 @@ export function UserAvatarMenu({ user, isLanzateAgent }: UserAvatarMenuProps) {
 
       <DropDrawerContent>
         <DropDrawerLabel className="flex flex-col">
-          <span className="font-semibold text-foreground">{user.name || t('defaultName')}</span>
-          <span className="text-xs text-muted-foreground">{user.email}</span>
+          <span className="font-mono font-semibold text-foreground">{user.name || t('defaultName')}</span>
+          <span className="font-mono text-xs text-muted-foreground">{user.email}</span>
         </DropDrawerLabel>
 
         <DropDrawerSeparator />

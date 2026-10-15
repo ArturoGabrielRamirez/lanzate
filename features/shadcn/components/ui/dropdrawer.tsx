@@ -509,11 +509,11 @@ function DropDrawerLabel({
 
   if (isMobile) {
     return (
-      <DrawerHeader className="p-0">
+      <DrawerHeader className="p-0 border-b border-border pb-2 mb-1">
         <DrawerTitle
           data-slot="drop-drawer-label"
           className={cn(
-            "px-4 py-2 font-mono text-2xs uppercase tracking-wide text-muted-foreground",
+            "px-4 py-2 text-sm font-medium text-muted-foreground",
             className
           )}
           {...props}
@@ -527,7 +527,7 @@ function DropDrawerLabel({
   return (
     <DropdownMenuLabel
       data-slot="drop-drawer-label"
-      className={cn("font-mono text-2xs uppercase tracking-wide text-muted-foreground", className)}
+      className={className}
       {...props}
     >
       {children}

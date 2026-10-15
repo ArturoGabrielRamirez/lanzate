@@ -291,8 +291,8 @@ export function ProductCardRow({
             </DropDrawerTrigger>
             <DropDrawerContent>
               <DropDrawerLabel className="flex flex-col">
-                <span className="font-semibold text-foreground">{product.name}</span>
-                <span className="text-xs text-muted-foreground">{product.brand || t('products.cardRow.noBrand')}</span>
+                <span className="font-mono font-semibold text-foreground">{product.name}</span>
+                <span className="font-mono text-xs text-muted-foreground">{product.brand || t('products.cardRow.noBrand')}</span>
               </DropDrawerLabel>
               <DropDrawerSeparator />
               <DropDrawerGroup>
@@ -723,8 +723,8 @@ export function ProductCardRow({
             </DropDrawerTrigger>
             <DropDrawerContent>
               <DropDrawerLabel className="flex flex-col">
-                <span className="font-semibold text-foreground">{product.name}</span>
-                <span className="text-xs text-muted-foreground">{product.brand || t('products.cardRow.noBrand')}</span>
+                <span className="font-mono font-semibold text-foreground">{product.name}</span>
+                <span className="font-mono text-xs text-muted-foreground">{product.brand || t('products.cardRow.noBrand')}</span>
               </DropDrawerLabel>
               <DropDrawerSeparator />
               <DropDrawerGroup>
