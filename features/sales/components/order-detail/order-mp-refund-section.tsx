@@ -13,16 +13,7 @@ import { getMpPaymentPayerAction } from '@/features/marketplace/actions/get-mp-p
 import { formatCurrency } from '@/features/global/utils/format-currency'
 import { formatAbsoluteDate } from '@/features/global/utils/date-formatting'
 import { cn } from '@/features/shadcn/utils/cn'
-
-interface OrderMpRefundSectionProps {
-  orderId: string
-  mpPaymentId: string
-  paidAmount: number
-  currency: string
-  canProcessRefunds: boolean
-  existingRefundStatus: 'SUCCEEDED' | 'FAILED' | null
-  existingRefundAt: string | null
-}
+import type { OrderMpRefundSectionProps } from '@/features/sales/types/order-detail.types'
 
 export function OrderMpRefundSection({
   orderId,
