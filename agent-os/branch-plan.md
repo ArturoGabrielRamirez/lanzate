@@ -7,7 +7,27 @@ Actualizar al abrir/cerrar cada rama.
 
 ## Estado actual — 2026-10-15
 
-### Versión activa: v0.99.1 — dev estable, próxima rama por definir
+### Versión activa: v0.99.1 → en curso: `feature/refund-polish`
+
+**Rama actual:** `feature/refund-polish` — Botón "Devolver" unificado por método de pago + fix de mpPaymentId en flujo QR
+
+#### Scope de `feature/refund-polish`
+
+| Prioridad | Qué |
+|-----------|-----|
+| ALTA | `checkPosMpPaymentAction` retorna `mpPaymentId` del pago aprobado |
+| ALTA | `MpDynamicQrBlock.onQrPaid(mpPaymentId)` — pasa el ID hacia arriba |
+| ALTA | Form guarda `mpPaymentId` por fila de pago |
+| ALTA | `createPosOrderAction`/service guarda `mpPaymentId` en `OrderPayment` |
+| ALTA | Botón "Devolver" unificado — reemplaza `OrderMpRefundFetcher` + botón manual |
+| ALTA | Dialog contextual: CASH→info, MP→API, CARD→info terminal, TRANSFER→pide alias |
+| ALTA | Funciona para `COMPLETED` + `CANCELLED` (sin requerir cancelar primero) |
+| MEDIA | TRANSFER: muestra alias del cliente si quedó guardado en `OrderPayment.metadata` |
+| MEDIA | Mostrar `mpRefundId` en estado SUCCEEDED |
+| MEDIA | Investigar bug "CASH en vez de MERCADOPAGO" en órdenes QR |
+| BAJA | Persistir `OrderRefund.FAILED` (audit debt original) |
+| BAJA | Diferenciar error 400 de MP (audit debt original) |
+| BAJA | Analytics: verificar que revenue descuenta `OrderRefund.SUCCEEDED` |
 
 Últimas ramas completadas (más recientes primero):
 - `feature/mp-order-refund` → v0.99.1 — reembolso vía API MP post-cancelación: processMpRefundService, email del comprador como fallback (MEDIA-4), banner actualizado en CancelOrderDialog. Audit en `agent-os/audits/mp-order-refund.md`.
@@ -198,9 +218,9 @@ Para productos con `tracksExpiry = true` y lotes near-expiry, badge discreto en 
 4. `feature/mp-chargeback-dispute` + `feature/mp-point` — pendiente (hardware + decisión de diseño)
 
 ### Próxima prioridad sugerida
-- `feature/navi-context-persistence` ← **SIGUIENTE** — chat Navi en Zustand global, selector de tienda desde /dashboard, contexto empleado (ver detalle en backlog)
-- `fix/mp-order-refund-debt` — 4 ítems BAJA del audit: persistir OrderRefund.FAILED, diálogo de confirmación antes del refund, diferenciar error MP 400, select explícito en findFirst (rama chica, ~1h)
-- `feature/fast-product-entry` — carga masiva productos: nombre+precio+stock+Enter, lista acumulativa, batch create (BAJA-9, pendiente desde prompt gigante)
+- `feature/refund-polish` ← **EN CURSO** — botón unificado + fix mpPaymentId QR
+- `feature/navi-context-persistence` ← **SIGUIENTE** post refund-polish — chat Navi en Zustand global, selector de tienda desde /dashboard, contexto empleado
+- `feature/fast-product-entry` — carga masiva productos: nombre+precio+stock+Enter, lista acumulativa, batch create
 
 ---
 
@@ -331,6 +351,8 @@ Esto + edición inline desde la lista de productos elimina el 90% de la fricció
 | Internal notes en órdenes | `feature/orders-internal-notes` | Notas operativas internas, no visibles al cliente |
 | /my-orders como tab en perfil | `feature/account-my-orders` | Historial del cliente bajo ProfileAdminSidebar |
 | Unclaim de órdenes | `feature/orders-unclaim` | Liberar una orden reclamada (edge case operativo) |
+| Reembolso parcial por ítem | `feature/refund-partial-items` | Selector de ítems a reembolsar. V1 de refund-polish asume reembolso total del método de pago. Requiere UI de selección + lógica de prorate para órdenes con múltiples métodos |
+| TRANSFER: capturar alias del cliente en checkout | `feature/refund-polish-v2` | Cuando el método es TRANSFER, pedir alias/CBU del cliente al momento del pago (no solo al refund). Se guarda en OrderPayment.metadata para pre-llenar el dialog de devolución |
 
 ### MercadoPago — integraciones pendientes
 
@@ -342,7 +364,7 @@ Eventos habilitados en portal MP: ✅ Pagos (legacy) + ✅ Planes y suscripcione
 | Contracargos con notificación al owner | `feature/mp-chargebacks` ✅ | Email al owner del local + alerta interna a `LANZATE_ALERT_EMAIL`. Badge en dashboard → diferido a `feature/notifications-ui` |
 | Contracargos — UI de disputa | `feature/mp-chargeback-dispute` | Estudiar: ¿ofrecemos el flujo de disputa dentro de Lanzate (action + formulario), o botón que lleva al portal MP donde ocurre el reclamo? Decidir antes de encarar |
 | QR Dinámico en POS | `feature/mp-qr-dinamico` | Genera un QR de cobro desde el POS; el cliente lo escanea con la app MP. Elimina el "mandame el alias" presencial |
-| MP Point (terminal física) | `feature/mp-point` | Integración con lector de tarjetas MP Point vía Bluetooth. Para negocios con mostrador físico |
+| MP Point (terminal física) | `feature/mp-point` | Integración con lector de tarjetas MP Point vía Bluetooth. Para negocios con mostrador físico. **IMPORTANTE:** si se implementa, debe ser método `MP_POINT` separado (no reusar `CARD`) — así el refund puede llamar la API de MP con el mpPaymentId almacenado. Hoy `CARD` = cualquier terminal independiente sin API. |
 | Split de comisión de plataforma | `feature/mp-split` | Divide automáticamente cada pago entre el vendedor y Lanzate. Requiere definir modelo de comisión antes de encarar |
 | POS payment feedback | `feature/pos-payment-feedback` | Ver detalle completo más abajo |
 | MP account dashboard | `feature/mp-account-dashboard` | Ver detalle completo más abajo — requiere análisis previo de sync strategy |
@@ -560,11 +582,4 @@ Mostrar "otros locales cobran entre $X y $Y" implica exponer datos financieros d
 
 ### Deuda técnica abierta de `feature/mp-order-refund` (audit 2026-10-14)
 
-Todos BAJA — no bloquean nada. Candidatos para `fix/mp-order-refund-debt`:
-
-| Ítem | Fix |
-|------|-----|
-| `OrderRefund { status: FAILED }` no se persiste cuando la API de MP falla | Capturar error en `processMpRefundService`, crear el refund FAILED en catch |
-| Error MP 400 "already refunded" sin mensaje diferenciado | Parsear mensaje del SDK, lanzar `ALREADY_REFUNDED_IN_MP` |
-| Botón de reembolso sin diálogo de confirmación | `AlertDialog` antes de llamar a `handleRefund` |
-| `findFirst` sin `select` en `find-captured-mp-order-payment.data.ts` | Agregar `select: { id, mpPaymentId, amount, currency }` |
+Integrada en `feature/refund-polish` (BAJA items incluidos en el scope de esa rama).
