@@ -18,7 +18,9 @@ export default async function OrderRefundReceiptPage({ params }: OrderPrintPageP
   const result = await getOrderDetailAction(orderId, store.id);
   if (result.hasError || !result.payload) notFound();
 
-  const hasRefund = result.payload.refunds.some((r) => r.status === 'SUCCEEDED');
+  const hasRefund = result.payload.payments.some((p) =>
+    p.refunds.some((r) => r.status === 'SUCCEEDED'),
+  );
   if (!hasRefund) notFound();
 
   return (

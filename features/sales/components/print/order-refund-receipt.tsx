@@ -6,7 +6,9 @@ import { getMetaString } from '@/features/sales/utils/payment-metadata.utils';
 import { fmtReceiptAmount as fmt } from '@/features/sales/utils/receipt-format';
 
 export function OrderRefundReceipt({ order, store }: OrderRefundReceiptProps) {
-  const succeededRefunds = order.refunds.filter((r) => r.status === 'SUCCEEDED');
+  const succeededRefunds = order.payments
+    .flatMap((p) => p.refunds)
+    .filter((r) => r.status === 'SUCCEEDED');
 
   const refundedAt = succeededRefunds[0]?.processedAt
     ? new Date(succeededRefunds[0].processedAt).toLocaleString('es-AR', {
