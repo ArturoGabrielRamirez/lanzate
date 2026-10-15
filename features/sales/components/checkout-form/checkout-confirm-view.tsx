@@ -21,6 +21,7 @@ import {
 } from '@/features/global/components/dialog/dialog'
 import { Item } from '@/features/global/components/item/item'
 import { InlineShortcut } from '@/features/global/components/keyboard-shortcuts'
+import { Typography } from '@/features/global/components/typography/typography/typography'
 import { usePosCheckoutContext } from '@/features/sales/components/checkout-form/pos-checkout-provider'
 import { CHECKOUT_MODE_ICONS, PAYMENT_METHOD_ICONS, PAYMENT_METHOD_LABEL } from '@/features/sales/constants'
 import type { CheckoutConfirmViewProps } from '@/features/sales/types/checkout-form.types'
@@ -68,9 +69,9 @@ export function CheckoutConfirmView({
       </DialogHeader>
 
       <div className="px-3 md:px-6 py-5 flex flex-col gap-0.5">
-        <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground mb-3 px-1">
+        <Typography as="p" variant="eyebrow" weight="medium" className="text-xs tracking-widest mb-3 px-1">
           {tCheckout('confirmView.summary')}
-        </p>
+        </Typography>
 
         <Item
           size="sm"

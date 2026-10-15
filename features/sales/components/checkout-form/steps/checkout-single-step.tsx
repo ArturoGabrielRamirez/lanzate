@@ -538,7 +538,7 @@ export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeli
 
       {modeRequiresPayment && (
         <Collapsible open={paymentOpen} onOpenChange={setPaymentOpen}>
-          <CollapsibleTrigger className="flex w-full items-center justify-between py-2 text-xs font-medium uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors">
+          <CollapsibleTrigger className="flex w-full items-center justify-between py-2 text-xs font-medium uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors font-mono">
             <span>{tPay('checkout.paymentSectionTitle')}</span>
             <div className="flex items-center gap-2">
               <InlineShortcut keys={['C']} />
