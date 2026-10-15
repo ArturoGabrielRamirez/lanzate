@@ -1,12 +1,6 @@
 import { getOrderDetailAction } from '@/features/sales/actions/get-order-detail.action'
-
 import { OrderMpRefundSection } from '@/features/sales/components/order-detail/order-mp-refund-section'
-
-interface OrderMpRefundFetcherProps {
-  orderId: string
-  storeId: string
-  canProcessRefunds: boolean
-}
+import type { OrderMpRefundFetcherProps } from '@/features/sales/types/order-detail.types'
 
 export async function OrderMpRefundFetcher({ orderId, storeId, canProcessRefunds }: OrderMpRefundFetcherProps) {
   const result = await getOrderDetailAction(orderId, storeId)

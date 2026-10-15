@@ -287,6 +287,12 @@ export interface TotalRowProps {
   className?: string;
 }
 
+export interface OrderMpRefundFetcherProps {
+  orderId: string
+  storeId: string
+  canProcessRefunds: boolean
+}
+
 export interface OrderDetailKeyboardShortcutsProviderProps {
   ordersHref: string;
   orderReference: string;
