@@ -191,7 +191,7 @@ function ManualRefundForm({
       defaultValues={{
         amount: refundableAmount,
         reason: '',
-        itemsReturned: false,
+        itemsReturned: true,
       }}
     >
       <div className="space-y-4 py-4">
@@ -249,14 +249,11 @@ export function OrderRefundDialog({
             <ArrowDownCircle className="h-5 w-5 text-primary" />
             {t('detail.actions.refund')}
           </DialogTitle>
-          <DialogDescription>
-            {t('detail.refundDescription', {
-              amount: refundableAmount.toLocaleString('es-AR', {
-                style: 'currency',
-                currency,
-              }),
-            })}
-          </DialogDescription>
+          {!hasMpWithId && (
+            <DialogDescription>
+              {t('detail.refundDescriptionManual')}
+            </DialogDescription>
+          )}
         </DialogHeader>
 
         {hasMpWithId ? (
