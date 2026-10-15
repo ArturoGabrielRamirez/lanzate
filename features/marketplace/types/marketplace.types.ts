@@ -69,6 +69,10 @@ export interface MpAccountSummary {
   payments: MpPaymentSummary[];
 }
 
+export interface MpPaymentPayer {
+  email: string | null
+}
+
 /** Raw shape returned by MercadoPago's `POST /oauth/token` (create + refresh). */
 export interface MpOAuthTokenResponse {
   access_token: string;
