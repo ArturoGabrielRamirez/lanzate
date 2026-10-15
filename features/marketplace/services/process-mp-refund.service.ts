@@ -1,12 +1,11 @@
 import { PaymentRefund } from 'mercadopago'
 
+import { createMpApiRefundData } from '@/features/marketplace/data/create-mp-api-refund.data'
 import { findCapturedMpOrderPaymentData } from '@/features/marketplace/data/find-captured-mp-order-payment.data'
 import { findMpApiRefundData } from '@/features/marketplace/data/find-mp-api-refund.data'
 import { getStoreMpConnectionData } from '@/features/marketplace/data/get-store-mp-connection.data'
 import { getMercadoPagoConfigForToken } from '@/features/marketplace/utils/get-mercadopago-config-for-token'
 import { decryptToken } from '@/features/marketplace/utils/token-encryption'
-import { createOrderRefundData } from '@/features/sales/data/create-order-refund.data'
-import { prisma } from '@/lib/prisma'
 
 export async function processMpRefundService(orderId: string, storeId: string): Promise<{ mpRefundId: string }> {
   const payment = await findCapturedMpOrderPaymentData(orderId)
@@ -29,13 +28,12 @@ export async function processMpRefundService(orderId: string, storeId: string): 
 
   const mpRefundId = String((refundResult as { id?: number }).id ?? '')
 
-  await createOrderRefundData(prisma, {
+  await createMpApiRefundData({
     orderId,
     orderPaymentId: payment.id,
     amount: payment.amount,
     currency: payment.currency,
-    reason: 'mp_api_refund',
-    metadata: { source: 'mp_api_refund', mpRefundId },
+    mpRefundId,
   })
 
   return { mpRefundId }
