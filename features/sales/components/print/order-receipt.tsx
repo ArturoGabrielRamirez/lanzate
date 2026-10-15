@@ -34,10 +34,10 @@ export function OrderReceipt({ order, store }: OrderReceiptProps) {
       {/* ── WATERMARK ──────────────────────────────────────── */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/logo-mark.png"
+        src="/brand/lanzate-icon-watermark-black.svg"
         alt=""
         aria-hidden="true"
-        className="pointer-events-none select-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 opacity-[0.045] mix-blend-multiply"
+        className="pointer-events-none select-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 opacity-[0.07]"
       />
 
       {/* ── HEADER ─────────────────────────────────────────── */}
