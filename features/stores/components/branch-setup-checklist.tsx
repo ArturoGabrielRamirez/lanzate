@@ -138,7 +138,7 @@ function renderBranchSetupCards(
   const checklistCard = checklistComplete ? null : (
     <BranchSetupChecklistShell
       key={`checklist-${branchId}`}
-      title={isMain ? t("title") : t("titleNamed", { name: branchName })}
+      title={t("titleNamed", { name: branchName })}
       description={
         isMain
           ? t("description")
