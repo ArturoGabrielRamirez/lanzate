@@ -39,6 +39,7 @@ import {
 import { MetaItem } from "@/features/global/components/meta-item";
 import { Text } from "@/features/global/components/typography/text/text";
 import { Title } from "@/features/global/components/typography/title/title";
+import { Typography } from "@/features/global/components/typography/typography/typography";
 import { deleteProductBySubdomainAction } from "@/features/products/actions/delete-product-by-subdomain.action";
 import { updateProductAction } from "@/features/products/actions/update-product.action";
 import {
@@ -141,9 +142,9 @@ export function ProductIdentityCard({
             )}
           </div>
           <div className="shrink-0 flex flex-col items-end gap-px">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground leading-none">
+            <Typography as="span" variant="eyebrow-sm" weight="semibold" className="tracking-wider leading-none">
               {t('products.detail.totalStock')}
-            </span>
+            </Typography>
             <span className="text-sm font-bold text-foreground">
               {product.totalStock} u.
             </span>

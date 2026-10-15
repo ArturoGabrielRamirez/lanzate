@@ -15,6 +15,7 @@ import { Button } from "@/features/global/components/button/button";
 import { InputField, NumberField } from "@/features/global/components/form";
 import { Item } from "@/features/global/components/item/item";
 import { BarcodeScannerButton } from "@/features/global/components/media/camera/barcode-scanner-button";
+import { Typography } from "@/features/global/components/typography/typography/typography";
 import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
 import { useCreateProductContext } from "@/features/products/hooks";
 import { simpleVariantSchema } from "@/features/products/schemas";
@@ -392,9 +393,9 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
       <div className="space-y-3">
         <div className="flex items-center gap-3">
           <div className="h-px flex-1 bg-border" />
-          <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+          <Typography as="span" variant="eyebrow" weight="medium" className="text-xs">
             {t("additionalOptions")}
-          </span>
+          </Typography>
           <div className="h-px flex-1 bg-border" />
         </div>
         <div className="grid grid-cols-2 gap-3">

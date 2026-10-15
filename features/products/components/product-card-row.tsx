@@ -29,6 +29,7 @@ import {
 } from '@/features/global/components/dialog/dialog';
 import { Item } from '@/features/global/components/item/item';
 import { WithShortcut } from '@/features/global/components/keyboard-shortcuts/shortcut-hint';
+import { Typography } from '@/features/global/components/typography/typography/typography';
 import type { CropCoords } from '@/features/global/types/media.types';
 import { formatCurrency } from '@/features/global/utils/format-currency';
 import { deleteProductAction } from '@/features/products/actions/delete-product.action';
@@ -467,23 +468,23 @@ export function ProductCardRow({
             {isSimpleProduct ? (
               <div className="flex flex-col gap-3">
                 <div className="flex items-center gap-2">
-                  <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  <Typography as="span" variant="eyebrow-sm" weight="semibold" className="rounded-full bg-muted px-2 py-0.5 tracking-wider">
                     {t('products.cardRow.simpleProduct')}
-                  </span>
+                  </Typography>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div className="rounded-md border border-border/50 bg-background/50 p-2">
-                    <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    <Typography as="div" variant="eyebrow-sm" weight="semibold" className="tracking-wider">
                       SKU
-                    </div>
+                    </Typography>
                     <div className="mt-1 font-mono text-xs text-foreground">
                       {firstVariantSku ?? '—'}
                     </div>
                   </div>
                   <div className="rounded-md border border-border/50 bg-background/50 p-2">
-                    <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    <Typography as="div" variant="eyebrow-sm" weight="semibold" className="tracking-wider">
                       Stock
-                    </div>
+                    </Typography>
                     <div className="mt-1 text-xs text-foreground">
                       {totalStock} uds.
                     </div>
@@ -501,9 +502,9 @@ export function ProductCardRow({
               </div>
             ) : (
               <div className="flex flex-col gap-2">
-                <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                <Typography as="h4" variant="eyebrow" weight="semibold" className="text-xs tracking-wider">
                   {t('products.cardRow.variantsTitle')} · {product.variants.length}
-                </h4>
+                </Typography>
 
                 {product.variants.length > 0 ? (
                   <div className="grid gap-2">
@@ -899,23 +900,23 @@ export function ProductCardRow({
             {isSimpleProduct ? (
               <div className="flex flex-col gap-3">
                 <div className="flex items-center gap-2">
-                  <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  <Typography as="span" variant="eyebrow-sm" weight="semibold" className="rounded-full bg-muted px-2 py-0.5 tracking-wider">
                     {t('products.cardRow.simpleProduct')}
-                  </span>
+                  </Typography>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div className="rounded-none border border-border/50 bg-background/50 p-2">
-                    <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    <Typography as="div" variant="eyebrow-sm" weight="semibold" className="tracking-wider">
                       SKU
-                    </div>
+                    </Typography>
                     <div className="mt-1 font-mono text-xs text-foreground">
                       {firstVariantSku ?? '—'}
                     </div>
                   </div>
                   <div className="rounded-none border border-border/50 bg-background/50 p-2">
-                    <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    <Typography as="div" variant="eyebrow-sm" weight="semibold" className="tracking-wider">
                       Stock
-                    </div>
+                    </Typography>
                     <div className="mt-1 text-xs text-foreground">
                       {totalStock} uds.
                     </div>
@@ -933,9 +934,9 @@ export function ProductCardRow({
               </div>
             ) : (
               <div className="flex flex-col gap-2">
-                <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                <Typography as="h4" variant="eyebrow" weight="semibold" className="text-xs tracking-wider">
                   {t('products.cardRow.variantsTitle')} · {product.variants.length}
-                </h4>
+                </Typography>
 
                 {product.variants.length > 0 ? (
                   <div className="grid gap-2">
