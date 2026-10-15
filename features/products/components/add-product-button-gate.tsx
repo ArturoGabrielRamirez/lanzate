@@ -37,6 +37,7 @@ export function AddProductButtonGate({
   storeId,
   className,
   canCreate = true,
+  hideTextOnMobile = false,
 }: AddProductButtonGateProps) {
   const t = useTranslations("product.create");
 
@@ -65,7 +66,7 @@ export function AddProductButtonGate({
       <Tooltip>
         <TooltipTrigger asChild>
           <span tabIndex={0} className="cursor-not-allowed">
-            <Button disabled className={className} startIcon={<PlusIcon />}>
+            <Button disabled className={className} startIcon={<PlusIcon />} hideTextOnMobile={hideTextOnMobile}>
               {t("button")}
             </Button>
           </span>
@@ -82,7 +83,7 @@ export function AddProductButtonGate({
     <CreateProductForm
       storeId={storeId}
       trigger={
-        <Button className={className} startIcon={<PlusIcon />}>
+        <Button className={className} startIcon={<PlusIcon />} hideTextOnMobile={hideTextOnMobile}>
           {t("button")}
         </Button>
       }

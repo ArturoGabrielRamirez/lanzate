@@ -195,7 +195,7 @@ export function ProductFilters({ className = "", storeId, accountType, currentPr
                   aria-label={t("products.filters.filterButtonAria")}
                 >
                   <Filter className="h-4 w-4" />
-                  <span className="text-xs font-medium">
+                  <span className="text-xs font-medium max-md:hidden">
                     {t("products.filters.filterButton")}
                   </span>
                   {hasActiveFilters ? (
@@ -322,13 +322,14 @@ export function ProductFilters({ className = "", storeId, accountType, currentPr
         </div>
 
         {storeId && accountType !== undefined && currentProductCount !== undefined && (
-          <div className="hidden md:flex items-center gap-2">
+          <div className="flex items-center gap-2">
             <AddProductButtonGate
               storeId={storeId}
               accountType={accountType}
               currentProductCount={currentProductCount}
               canCreate={canCreate}
               className="h-9 rounded-[4px]"
+              hideTextOnMobile
             />
           </div>
         )}
