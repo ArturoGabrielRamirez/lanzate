@@ -3676,7 +3676,10 @@
         "succeeded": "Refund processed",
         "failed": "The automatic refund could not be processed.",
         "failedLink": "Do it from MercadoPago",
-        "noPermission": "You don't have permission to process refunds."
+        "noPermission": "You don't have permission to process refunds.",
+        "loadingEmail": "Looking up buyer information...",
+        "copyEmail": "Copy email",
+        "copied": "Copied!"
       },
       "addPaymentDescription": "Pending amount: {pending}",
       "lockedAmountHint": "Amount locked — multiple payments are disabled for this store.",

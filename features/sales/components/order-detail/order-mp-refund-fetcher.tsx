@@ -30,6 +30,7 @@ export async function OrderMpRefundFetcher({ orderId, storeId, canProcessRefunds
   return (
     <OrderMpRefundSection
       orderId={orderId}
+      mpPaymentId={mpPayment.mpPaymentId!}
       paidAmount={Number(order.paidTotal)}
       currency={order.currency}
       canProcessRefunds={canProcessRefunds}

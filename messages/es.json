@@ -3681,7 +3681,10 @@
         "succeeded": "Reembolso procesado",
         "failed": "No se pudo procesar el reembolso automáticamente.",
         "failedLink": "Hacerlo desde MercadoPago",
-        "noPermission": "No tenés permiso para procesar reembolsos."
+        "noPermission": "No tenés permiso para procesar reembolsos.",
+        "loadingEmail": "Buscando datos del comprador...",
+        "copyEmail": "Copiar email",
+        "copied": "¡Copiado!"
       },
       "addPaymentDescription": "Monto pendiente: {pending}",
       "lockedAmountHint": "Monto bloqueado — los pagos múltiples están desactivados en esta tienda.",

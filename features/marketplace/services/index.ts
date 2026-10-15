@@ -6,3 +6,4 @@ export { getMercadoPagoConnectionStatusService } from '@/features/marketplace/se
 export { resolveSellerCheckoutCredentialsService } from '@/features/marketplace/services/resolve-seller-checkout-credentials.service';
 export { getMpAccountSummaryService } from '@/features/marketplace/services/get-mp-account-summary.service';
 export { processMpRefundService } from '@/features/marketplace/services/process-mp-refund.service';
+export { getMpPaymentPayerService } from '@/features/marketplace/services/get-mp-payment-payer.service';
