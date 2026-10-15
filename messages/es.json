@@ -3712,7 +3712,8 @@
       "referenceUsed": "Ref.",
       "refundRow": {
         "label": "Devolución",
-        "mpId": "N° op. MP"
+        "mpId": "N° op. MP",
+        "viewDetail": "Ver detalle"
       },
       "cancel": {
         "description": "Cancelar la orden no se puede deshacer. Seleccioná cómo manejar el inventario.",

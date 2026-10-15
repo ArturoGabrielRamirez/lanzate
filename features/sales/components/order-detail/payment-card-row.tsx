@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowLeftRight, Ban, RotateCcw } from 'lucide-react';
+import { ArrowLeftRight, Ban, ChevronDown, RotateCcw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
@@ -18,6 +18,7 @@ import type { PaymentCardRowProps } from '@/features/sales/types/order-detail.ty
 import { paymentMethodIcon, paymentStatusVariant } from '@/features/sales/utils/payment-display';
 import { getMetaString } from '@/features/sales/utils/payment-metadata.utils';
 import { fmtReceiptAmount } from '@/features/sales/utils/receipt-format';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/features/shadcn/components/ui/collapsible';
 
 export function PaymentCardRow({
   payment,
@@ -214,34 +215,49 @@ export function PaymentCardRow({
             ? new Date(refund.processedAt).toLocaleDateString('es-AR')
             : null;
           const mpRefundId = getMetaString(refund.metadata, 'mpRefundId');
+          const hasDetail = !!(refundDate || refund.reason || mpRefundId);
           return (
-            <div
-              key={refund.id}
-              className="ml-4 mt-1 rounded-md border border-dashed border-muted-foreground/20 bg-muted/30 px-3 py-2 text-xs text-muted-foreground"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="flex items-center gap-1.5 font-medium text-foreground/70">
-                  <RotateCcw className="size-3 shrink-0" />
-                  {t('detail.refundRow.label')}
-                </span>
-                <span className="font-mono font-semibold tabular-nums text-foreground/80">
-                  -{fmtReceiptAmount(refund.amount, currency)}
-                </span>
+            <Collapsible key={refund.id}>
+              <div className="mt-1 rounded-md border border-dashed border-muted-foreground/20 bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="flex items-center gap-1.5 font-medium text-foreground/70">
+                    <RotateCcw className="size-3 shrink-0" />
+                    {t('detail.refundRow.label')}
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono font-semibold tabular-nums text-foreground/80">
+                      -{fmtReceiptAmount(refund.amount, currency)}
+                    </span>
+                    {hasDetail && (
+                      <CollapsibleTrigger asChild>
+                        <button
+                          type="button"
+                          className="flex items-center gap-1 text-muted-foreground/60 hover:text-foreground/70 transition-colors"
+                        >
+                          <span className="hidden sm:inline">{t('detail.refundRow.viewDetail')}</span>
+                          <ChevronDown className="size-3 transition-transform [[data-state=open]_&]:rotate-180" />
+                        </button>
+                      </CollapsibleTrigger>
+                    )}
+                  </div>
+                </div>
+                <CollapsibleContent className="mt-1.5 flex flex-col gap-0.5 border-t border-dashed border-muted-foreground/15 pt-1.5">
+                  {refundDate && (
+                    <p className="font-mono">{refundDate}</p>
+                  )}
+                  {refund.reason && (
+                    <p className="italic">{refund.reason}</p>
+                  )}
+                  {mpRefundId && (
+                    <span className="flex items-center gap-1">
+                      <span>{t('detail.refundRow.mpId')}:</span>
+                      <span className="font-mono">{mpRefundId}</span>
+                      <CopyButton value={mpRefundId} size="icon-xs" variant="ghost" />
+                    </span>
+                  )}
+                </CollapsibleContent>
               </div>
-              {refundDate && (
-                <p className="mt-0.5 font-mono">{refundDate}</p>
-              )}
-              {refund.reason && (
-                <p className="mt-0.5 italic">{refund.reason}</p>
-              )}
-              {mpRefundId && (
-                <span className="mt-0.5 flex items-center gap-1">
-                  <span>{t('detail.refundRow.mpId')}:</span>
-                  <span className="font-mono">{mpRefundId}</span>
-                  <CopyButton value={mpRefundId} size="icon-xs" variant="ghost" />
-                </span>
-              )}
-            </div>
+            </Collapsible>
           );
         })}
     </>
