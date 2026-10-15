@@ -43,6 +43,7 @@ export interface MpPosQrData {
 export interface PosMpPaymentStatus {
   status: 'paid' | 'pending'
   paidAmount: number
+  mpPaymentId?: string
 }
 
 export interface MpAccountBalance {

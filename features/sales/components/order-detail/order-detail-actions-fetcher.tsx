@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getOrderDetailAction } from "@/features/sales/actions/get-order-detail.action";
 import { OrderDetailActionsCard } from "@/features/sales/components/order-detail/order-detail-actions-card";
 import type { OrderDetailActionsFetcherProps } from "@/features/sales/types/order-detail.types";
+import { getOrderRefundableEntries } from "@/features/sales/utils/get-order-refundable-entries";
 
 export async function OrderDetailActionsFetcher({ orderId, storeId, canProcessRefunds }: OrderDetailActionsFetcherProps) {
   const result = await getOrderDetailAction(orderId, storeId);
@@ -24,7 +25,7 @@ export async function OrderDetailActionsFetcher({ orderId, storeId, canProcessRe
     .reduce((sum, refund) => sum + refund.amount, 0);
   const refundableAmount = Math.max(0, order.paidTotal - refundedTotal);
 
-  const hasMercadoPagoPayment = order.payments.some((p) => p.method === 'MERCADOPAGO');
+  const entries = getOrderRefundableEntries(order);
 
   return (
     <OrderDetailActionsCard
@@ -33,7 +34,7 @@ export async function OrderDetailActionsFetcher({ orderId, storeId, canProcessRe
       refundableAmount={refundableAmount}
       currency={order.currency}
       canProcessRefunds={canProcessRefunds}
-      hasMercadoPagoPayment={hasMercadoPagoPayment}
+      refundableEntries={entries}
     />
   );
 }

@@ -40,7 +40,7 @@ export interface MpDynamicQrBlockProps {
   storeId: string;
   amount: number;
   onClearCart?: () => void;
-  onQrPaid?: () => void;
+  onQrPaid?: (mpPaymentId?: string) => void;
 }
 
 export type QrState =

@@ -390,7 +390,16 @@ export function PosCheckoutFormContent({
             selectedStore={selectedStore ?? undefined}
             mpFeeRate={selectedStore?.mpFeeRate}
             onClearCart={onClearCart}
-            onMpQrPaid={() => setIsMpQrPaid(true)}
+            onMpQrPaid={(mpPaymentId) => {
+              setIsMpQrPaid(true)
+              if (mpPaymentId) {
+                setValues({
+                  payments: values.payments.map((p) =>
+                    p.method === 'MERCADOPAGO' ? { ...p, mpPaymentId } : p
+                  ),
+                })
+              }
+            }}
           />
 
           {/* Footer */}
