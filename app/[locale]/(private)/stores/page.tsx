@@ -1,7 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 
-import { Container } from '@/features/global/components/container';
+import { BlueprintFrame } from '@/features/landing/components/industrial/blueprint-frame';
 import { StoresListContainer } from '@/features/stores/components/stores-list-container';
 import { StoresListKeyboardShortcutsProvider } from '@/features/stores/components/stores-list-keyboard-shortcuts-provider';
 import { StoresListSkeleton } from '@/features/stores/components/stores-list-skeleton';
@@ -24,13 +24,16 @@ export async function generateMetadata(): Promise<Metadata> {
  */
 export default async function StoresPage() {
   // Auth is handled by the parent layout
+  const t = await getTranslations('store.storesList');
 
   return (
-    <Container className="flex-1">
-      <StoresListKeyboardShortcutsProvider />
-      <Suspense fallback={<StoresListSkeleton />}>
-        <StoresListContainer />
-      </Suspense>
-    </Container>
+    <BlueprintFrame tag={t('title')} rev="REV. A" wide fillHeight fixedPadding>
+      <div className="flex flex-1 flex-col px-4 py-4">
+        <StoresListKeyboardShortcutsProvider />
+        <Suspense fallback={<StoresListSkeleton />}>
+          <StoresListContainer />
+        </Suspense>
+      </div>
+    </BlueprintFrame>
   );
 }
