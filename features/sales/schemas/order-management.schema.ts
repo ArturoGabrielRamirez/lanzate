@@ -62,6 +62,16 @@ export const changeOrderPaymentMethodSchema = yup.object({
 });
 
 /**
+ * MP Refund Schema
+ *
+ * Used when processing an API refund via MercadoPago. Amount is fixed (full payment).
+ */
+export const mpRefundSchema = yup.object({
+  reason: yup.string().optional(),
+  itemsReturned: yup.boolean().default(true),
+})
+
+/**
  * Cancel Order Schema
  *
  * Used in the cancel order dialog to confirm cancellation with an optional
