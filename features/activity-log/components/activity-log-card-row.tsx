@@ -146,7 +146,7 @@ export function ActivityLogCardRow({ entry, subdomain }: ActivityLogEntryCardPro
             onClick={(e) => e.stopPropagation()}
             asChild
           >
-            <Link href={entityHref}>
+            <Link href={entityHref!}>
               <ArrowUpRight className="h-4 w-4" />
             </Link>
           </Button>
@@ -284,7 +284,7 @@ export function ActivityLogCardRow({ entry, subdomain }: ActivityLogEntryCardPro
             onClick={(e) => e.stopPropagation()}
             asChild
           >
-            <Link href={entityHref}>
+            <Link href={entityHref!}>
               <ArrowUpRight className="h-4 w-4" />
             </Link>
           </Button>

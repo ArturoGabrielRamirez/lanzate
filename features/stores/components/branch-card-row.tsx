@@ -115,7 +115,7 @@ export function BranchCardRow({ branch, storeId, subdomain, canManageStock = tru
                     {branch.address ? (
                         <div className="flex items-center gap-1.5 min-w-0">
                             <MapPin className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-                            <p className="truncate text-xs text-muted-foreground" title={branch.address}>
+                            <p className="truncate text-xs text-muted-foreground" title={branch.address ?? undefined}>
                                 {branch.address}
                             </p>
                         </div>
@@ -393,7 +393,7 @@ export function BranchCardRow({ branch, storeId, subdomain, canManageStock = tru
                     {branch.address ? (
                         <div className="flex items-center gap-1.5 min-w-0">
                             <MapPin className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-                            <p className="truncate text-xs text-muted-foreground" title={branch.address}>
+                            <p className="truncate text-xs text-muted-foreground" title={branch.address ?? undefined}>
                                 {branch.address}
                             </p>
                         </div>

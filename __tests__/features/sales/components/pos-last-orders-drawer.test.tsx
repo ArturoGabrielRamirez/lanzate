@@ -79,7 +79,7 @@ describe('PosLastOrdersDrawer', () => {
   it('renders skeleton rows while isPending is true', () => {
     mockHookResult = { orders: [], isPending: true, refresh: mock() }
     const { container } = render(
-      <PosLastOrdersDrawer storeId="store-1" open={true} onClose={mock()} />
+      <PosLastOrdersDrawer storeId="store-1" subdomain="test-store" open={true} onClose={mock()} />
     )
     const skeletons = container.querySelectorAll('[data-testid="skeleton-row"]')
     expect(skeletons.length).toBe(5)
@@ -88,7 +88,7 @@ describe('PosLastOrdersDrawer', () => {
   it('renders empty state when orders list is empty', () => {
     mockHookResult = { orders: [], isPending: false, refresh: mock() }
     const { container } = render(
-      <PosLastOrdersDrawer storeId="store-1" open={true} onClose={mock()} />
+      <PosLastOrdersDrawer storeId="store-1" subdomain="test-store" open={true} onClose={mock()} />
     )
     expect(container.textContent).toContain('empty')
   })
@@ -104,7 +104,7 @@ describe('PosLastOrdersDrawer', () => {
       refresh: mock(),
     }
     const { container } = render(
-      <PosLastOrdersDrawer storeId="store-1" open={true} onClose={mock()} />
+      <PosLastOrdersDrawer storeId="store-1" subdomain="test-store" open={true} onClose={mock()} />
     )
     expect(container.textContent).toContain('#0042')
     expect(container.textContent).toContain('$1500')
@@ -116,7 +116,7 @@ describe('PosLastOrdersDrawer', () => {
     const refresh = mock()
     mockHookResult = { orders: [], isPending: false, refresh }
     const { container } = render(
-      <PosLastOrdersDrawer storeId="store-1" open={true} onClose={mock()} />
+      <PosLastOrdersDrawer storeId="store-1" subdomain="test-store" open={true} onClose={mock()} />
     )
     const refreshBtn = container.querySelector('button[aria-label="refresh"], button[title="refresh"]') as HTMLButtonElement | null
     // click via querySelectorAll — find the refresh button by its sibling context

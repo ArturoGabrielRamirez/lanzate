@@ -168,7 +168,7 @@ export function StoreCard({
             {store.coverImage ? (
               <div className="pointer-events-none absolute inset-0">
                 <Image
-                  src={store.coverImage}
+                  src={store.coverImage!}
                   alt=""
                   fill
                   className="object-cover opacity-50"
@@ -239,7 +239,7 @@ export function StoreCard({
               {store.coverImage ? (
                 <div className="pointer-events-none absolute inset-0">
                   <Image
-                    src={store.coverImage}
+                    src={store.coverImage!}
                     alt=""
                     fill
                     className="object-cover opacity-30"
@@ -430,7 +430,7 @@ export function StoreCard({
             {store.coverImage ? (
               <div className="pointer-events-none absolute inset-x-0 top-0 h-full mask-b-from-60% mask-r-from-60% mask-l-from-60% mask-t-from-60% overflow-hidden">
                 <Image
-                  src={store.coverImage}
+                  src={store.coverImage!}
                   alt=""
                   fill
                   className="object-cover opacity-50"
@@ -464,7 +464,7 @@ export function StoreCard({
             {store.coverImage ? (
               <div className="pointer-events-none absolute inset-0 mask-b-from-60% overflow-hidden">
                 <Image
-                  src={store.coverImage}
+                  src={store.coverImage!}
                   alt=""
                   fill
                   className="object-cover opacity-30"
