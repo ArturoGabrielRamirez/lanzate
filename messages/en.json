@@ -3669,6 +3669,19 @@
         "hint": "You have up to 14 business days to submit evidence (proof of delivery, screenshots, etc.) in the MercadoPago portal.",
         "cta": "Manage in MercadoPago"
       },
+      "mpRefund": {
+        "title": "Payment refund",
+        "description": "Refund {amount} to the buyer directly through MercadoPago.",
+        "button": "Refund via MercadoPago",
+        "processing": "Processing refund...",
+        "succeeded": "Refund processed",
+        "failed": "The automatic refund could not be processed.",
+        "failedLink": "Do it from MercadoPago",
+        "noPermission": "You don't have permission to process refunds.",
+        "loadingEmail": "Looking up buyer information...",
+        "copyEmail": "Copy email",
+        "copied": "Copied!"
+      },
       "addPaymentDescription": "Pending amount: {pending}",
       "lockedAmountHint": "Amount locked — multiple payments are disabled for this store.",
       "refundDescription": "Refund up to {amount} back to the customer. This records the refund in Lanzate — if the payment was made via MercadoPago, issue the actual money transfer from your MercadoPago account (Activity → Refund money); it isn't triggered automatically from here.",
@@ -3696,7 +3709,7 @@
         "stockReturnModeLabel": "Stock return",
         "restockAll": "Return all items to stock",
         "noRestock": "Do not return to stock",
-        "mpRefundWarning": "This order was paid with MercadoPago. The refund to the customer must be done manually from your MercadoPago account.",
+        "mpRefundWarning": "This order was paid with MercadoPago. Once cancelled, you can refund the payment directly from the order detail.",
         "mpRefundLink": "Go to MercadoPago Activity"
       },
       "datasheet": {

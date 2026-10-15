@@ -287,6 +287,22 @@ export interface TotalRowProps {
   className?: string;
 }
 
+export interface OrderMpRefundSectionProps {
+  orderId: string
+  mpPaymentId: string
+  paidAmount: number
+  currency: string
+  canProcessRefunds: boolean
+  existingRefundStatus: 'SUCCEEDED' | 'FAILED' | null
+  existingRefundAt: string | null
+}
+
+export interface OrderMpRefundFetcherProps {
+  orderId: string
+  storeId: string
+  canProcessRefunds: boolean
+}
+
 export interface OrderDetailKeyboardShortcutsProviderProps {
   ordersHref: string;
   orderReference: string;

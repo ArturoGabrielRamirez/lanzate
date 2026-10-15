@@ -9,6 +9,7 @@ import { OrderDetailItemsFetcher } from '@/features/sales/components/order-detai
 import { OrderDetailPaymentsFetcher } from '@/features/sales/components/order-detail/order-detail-payments-fetcher';
 import { OrderDetailSectionSkeleton } from '@/features/sales/components/order-detail/order-detail-section-skeleton';
 import { MpChargebackFetcher } from '@/features/sales/components/order-detail/mp-chargeback-fetcher';
+import { OrderMpRefundFetcher } from '@/features/sales/components/order-detail/order-mp-refund-fetcher';
 import { OrderFulfillmentHeroFetcher } from '@/features/sales/components/order-detail/order-fulfillment-hero-fetcher';
 import type { OrderDetailContentProps } from '@/features/sales/types/order-detail.types';
 
@@ -30,6 +31,9 @@ export function OrderDetailContent({ orderId, storeId, subdomain, canProcessRefu
           </Suspense>
           <Suspense fallback={<OrderDetailSectionSkeleton />}>
             <OrderDetailPaymentsFetcher orderId={orderId} storeId={storeId} canUpdateOrders={canUpdateOrders} />
+          </Suspense>
+          <Suspense fallback={null}>
+            <OrderMpRefundFetcher orderId={orderId} storeId={storeId} canProcessRefunds={canProcessRefunds} />
           </Suspense>
           <Suspense fallback={<OrderDetailSectionSkeleton />}>
             <OrderDetailFulfillmentFetcher orderId={orderId} storeId={storeId} subdomain={subdomain} />

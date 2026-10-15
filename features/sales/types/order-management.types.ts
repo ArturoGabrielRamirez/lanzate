@@ -61,6 +61,7 @@ export interface CreateOrderRefundDataInput {
   amount: Prisma.Decimal
   currency: string
   reason?: string
+  metadata?: Prisma.InputJsonValue
 }
 
 export interface CreateOrderRefundInput {
