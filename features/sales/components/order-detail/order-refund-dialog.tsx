@@ -10,6 +10,9 @@ import { SiMercadopago } from 'react-icons/si'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/features/global/components/dialog/dialog'
 import { Form, InputField, NumberField, SwitchField } from '@/features/global/components/form'
 import { Button } from '@/features/global/components/button/button'
+import { Label } from '@/features/shadcn/components/ui/label'
+import { Switch } from '@/features/shadcn/components/ui/switch'
+import { Textarea } from '@/features/shadcn/components/ui/textarea'
 import { formatCurrency } from '@/features/global/utils/format-currency'
 import { formatAbsoluteDate } from '@/features/global/utils/date-formatting'
 import { cn } from '@/features/shadcn/utils/cn'
@@ -37,12 +40,15 @@ function MpRefundEntry({
   onSuccess: () => void
 }) {
   const t = useTranslations('orders.detail.mpRefund')
+  const tOrders = useTranslations('orders.detail')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(false)
   const [localSucceeded, setLocalSucceeded] = useState(false)
   const [payerEmail, setPayerEmail] = useState<string | null>(null)
   const [loadingEmail, setLoadingEmail] = useState(false)
   const [copied, setCopied] = useState(false)
+  const [reason, setReason] = useState('')
+  const [itemsReturned, setItemsReturned] = useState(true)
 
   const mpPaymentId = entry.mpPaymentId!
   const formattedAmount = formatCurrency(entry.amount, 'es-AR', currency)
@@ -52,7 +58,11 @@ function MpRefundEntry({
   async function handleRefund() {
     setLoading(true)
     setError(false)
-    const result = await processMpRefundAction(orderId)
+    const result = await processMpRefundAction({
+      orderId,
+      reason: reason.trim() || undefined,
+      stockReturnMode: itemsReturned ? 'RESTOCK_ALL' : 'NONE',
+    })
     setLoading(false)
     if (result.hasError) {
       setError(true)
@@ -145,6 +155,39 @@ function MpRefundEntry({
         <p className="text-sm font-medium">{t('title')}</p>
       </div>
       <p className="text-xs text-muted-foreground">{t('description', { amount: formattedAmount })}</p>
+
+      <div className="flex flex-col gap-3 pt-1">
+        <div className="flex flex-col gap-1">
+          <Label htmlFor="mp-refund-reason" className="text-xs font-medium">
+            {tOrders('refundReason')}
+          </Label>
+          <Textarea
+            id="mp-refund-reason"
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            placeholder={tOrders('refundReasonPlaceholder')}
+            rows={3}
+            className="text-sm resize-none"
+            disabled={loading}
+          />
+        </div>
+
+        <div className="flex items-center justify-between">
+          <div className="space-y-0.5">
+            <Label htmlFor="mp-items-returned" className="text-xs font-medium">
+              {tOrders('itemsReturned')}
+            </Label>
+            <p className="text-xs text-muted-foreground">{tOrders('itemsReturnedDescription')}</p>
+          </div>
+          <Switch
+            id="mp-items-returned"
+            checked={itemsReturned}
+            onCheckedChange={setItemsReturned}
+            disabled={loading}
+          />
+        </div>
+      </div>
+
       <Button
         size="sm"
         variant="outline"

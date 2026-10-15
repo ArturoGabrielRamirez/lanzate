@@ -9,18 +9,28 @@ import { getOrderStoreIdData } from '@/features/sales/data'
 import { processMpRefundService } from '@/features/marketplace/services/process-mp-refund.service'
 import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service'
 
+export interface ProcessMpRefundActionInput {
+  orderId: string
+  reason?: string
+  stockReturnMode?: 'RESTOCK_ALL' | 'NONE'
+}
+
 export async function processMpRefundAction(
-  orderId: string,
+  input: ProcessMpRefundActionInput,
 ): Promise<ServerResponse<{ mpRefundId: string }>> {
   return actionWrapper(async () => {
     const { dbUser } = await requireAuth(ORDER_ERROR_MESSAGES.NOT_AUTHENTICATED)
 
-    const storeId = await getOrderStoreIdData(orderId)
+    const storeId = await getOrderStoreIdData(input.orderId)
     if (!storeId) throw new Error(ORDER_ERROR_MESSAGES.NOT_FOUND)
 
     await requireStoreAccessForAction(storeId, dbUser.id, 'can_process_refunds')
 
-    const result = await processMpRefundService(orderId, storeId)
+    const result = await processMpRefundService(input.orderId, storeId, {
+      reason: input.reason,
+      stockReturnMode: input.stockReturnMode,
+      actorUserId: dbUser.id,
+    })
 
     return formatSuccess(ORDER_SUCCESS_MESSAGES.REFUNDED, result)
   })

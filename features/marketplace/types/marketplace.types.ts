@@ -80,6 +80,7 @@ export interface CreateMpApiRefundInput {
   amount: Prisma.Decimal
   currency: string
   mpRefundId: string
+  reason?: string
 }
 
 /** Raw shape returned by MercadoPago's `POST /oauth/token` (create + refresh). */

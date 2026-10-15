@@ -1,11 +1,15 @@
 import { PaymentRefund } from 'mercadopago'
 
+import { prisma } from '@/lib/prisma'
 import { createMpApiRefundData } from '@/features/marketplace/data/create-mp-api-refund.data'
 import { findCapturedMpOrderPaymentData } from '@/features/marketplace/data/find-captured-mp-order-payment.data'
 import { findMpApiRefundData } from '@/features/marketplace/data/find-mp-api-refund.data'
 import { getStoreMpConnectionData } from '@/features/marketplace/data/get-store-mp-connection.data'
 import { getMercadoPagoConfigForToken } from '@/features/marketplace/utils/get-mercadopago-config-for-token'
 import { decryptToken } from '@/features/marketplace/utils/token-encryption'
+import { getOrderForRefundData } from '@/features/sales/data/get-order-for-refund.data'
+import { recalculateOrderPaymentStatus } from '@/features/sales/data/recalculate-order-payment-status.data'
+import { restockOrderInventoryData } from '@/features/sales/data/restock-order-inventory.data'
 
 function isMpAlreadyRefundedError(err: unknown): boolean {
   if (!err || typeof err !== 'object') return false
@@ -26,7 +30,17 @@ function isMpAlreadyRefundedError(err: unknown): boolean {
   return msg.toLowerCase().includes('already')
 }
 
-export async function processMpRefundService(orderId: string, storeId: string): Promise<{ mpRefundId: string }> {
+export interface ProcessMpRefundOptions {
+  reason?: string
+  stockReturnMode?: 'RESTOCK_ALL' | 'NONE'
+  actorUserId?: string
+}
+
+export async function processMpRefundService(
+  orderId: string,
+  storeId: string,
+  options: ProcessMpRefundOptions = {},
+): Promise<{ mpRefundId: string }> {
   const payment = await findCapturedMpOrderPaymentData(orderId)
   if (!payment?.mpPaymentId) throw new Error('NO_MP_PAYMENT')
 
@@ -45,6 +59,7 @@ export async function processMpRefundService(orderId: string, storeId: string): 
     orderPaymentId: payment.id,
     amount: payment.amount,
     currency: payment.currency,
+    reason: options.reason,
     mpRefundId: '',
   }
 
@@ -57,13 +72,38 @@ export async function processMpRefundService(orderId: string, storeId: string): 
     const mpRefundId = String((refundResult as { id?: number }).id ?? '')
     refundInput.mpRefundId = mpRefundId
 
-    await createMpApiRefundData(refundInput, 'SUCCEEDED')
+    await prisma.$transaction(async (tx) => {
+      const createdRefund = await createMpApiRefundData(refundInput, 'SUCCEEDED', tx)
+
+      if (options.stockReturnMode && options.stockReturnMode !== 'NONE') {
+        const order = await getOrderForRefundData(tx, orderId)
+        if (order) {
+          await restockOrderInventoryData({
+            tx,
+            orderId,
+            orderRefundId: createdRefund.id,
+            items: order.items.map((i) => ({
+              orderItemId: i.id,
+              variantId: i.variantId,
+              branchId: i.fulfillment.branchId,
+              quantity: i.quantity,
+            })),
+            createdByUserId: options.actorUserId ?? null,
+          })
+        }
+      }
+
+      await recalculateOrderPaymentStatus(tx, orderId)
+    })
 
     return { mpRefundId }
   } catch (err) {
     if (isMpAlreadyRefundedError(err)) {
       // Refund was done outside Lanzate — record as SUCCEEDED so UI reflects reality
-      await createMpApiRefundData(refundInput, 'SUCCEEDED')
+      await prisma.$transaction(async (tx) => {
+        await createMpApiRefundData(refundInput, 'SUCCEEDED', tx)
+        await recalculateOrderPaymentStatus(tx, orderId)
+      })
       throw new Error('ALREADY_REFUNDED')
     }
 
