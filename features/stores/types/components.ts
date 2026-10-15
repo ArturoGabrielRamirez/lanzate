@@ -106,8 +106,8 @@ export interface AdminPanelSectionProps {
     runningEventsCount: number;
     /** Count of active batches that are expired or near expiry */
     expiryAlertCount: number;
-    /** If present, shows an MP quick-action card linking to this href */
-    mpHref?: string;
+    /** MP quick-action card href — mp-account if connected, payments settings otherwise */
+    mpHref: string;
 }
 
 export interface AdminCardProps {
