@@ -87,7 +87,7 @@ export function DeleteStoreButton({ store }: DeleteStoreButtonProps) {
   };
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
+    <Dialog responsive="drawer-mobile" open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
         <Button variant="destructive" size="sm">
           <Trash2 className="h-4 w-4 mr-2" />

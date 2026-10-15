@@ -131,8 +131,8 @@ export function MediaSelectorDialog({
   const title = isAvatarMode ? t('avatarTitle') : t('bannerTitle');
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-3xl max-h-[90vh] flex flex-col gap-0 p-0">
+    <Dialog responsive="drawer-mobile" open={open} onOpenChange={onOpenChange}>
+      <DialogContent size="xl" className="max-h-[90vh] flex flex-col gap-0 p-0">
         <DialogHeader className="px-6 pt-6 pb-4">
           <DialogTitle>{title}</DialogTitle>
         </DialogHeader>

@@ -168,8 +168,8 @@ export function DeleteConfirmationModal({
   // ── Render ─────────────────────────────────────────────────────────────────
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-w-md">
+    <Dialog responsive="drawer-mobile" open={open} onOpenChange={handleOpenChange}>
+      <DialogContent>
         <DialogHeader>
           <DialogTitle className="text-destructive">
             {t('title')}
