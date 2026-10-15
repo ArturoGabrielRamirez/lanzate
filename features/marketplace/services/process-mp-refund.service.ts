@@ -7,6 +7,7 @@ import { findMpApiRefundData } from '@/features/marketplace/data/find-mp-api-ref
 import { getStoreMpConnectionData } from '@/features/marketplace/data/get-store-mp-connection.data'
 import { getMercadoPagoConfigForToken } from '@/features/marketplace/utils/get-mercadopago-config-for-token'
 import { decryptToken } from '@/features/marketplace/utils/token-encryption'
+import type { ProcessMpRefundOptions } from '@/features/marketplace/types/marketplace.types'
 import { getOrderForRefundData } from '@/features/sales/data/get-order-for-refund.data'
 import { recalculateOrderPaymentStatus } from '@/features/sales/data/recalculate-order-payment-status.data'
 import { restockOrderInventoryData } from '@/features/sales/data/restock-order-inventory.data'
@@ -28,12 +29,6 @@ function isMpAlreadyRefundedError(err: unknown): boolean {
   }
   const msg = String((err as Record<string, unknown>).message ?? '')
   return msg.toLowerCase().includes('already')
-}
-
-export interface ProcessMpRefundOptions {
-  reason?: string
-  stockReturnMode?: 'RESTOCK_ALL' | 'NONE'
-  actorUserId?: string
 }
 
 export async function processMpRefundService(

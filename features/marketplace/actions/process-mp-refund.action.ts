@@ -7,13 +7,8 @@ import { formatSuccess } from '@/features/global/utils/format-response'
 import { ORDER_ERROR_MESSAGES, ORDER_SUCCESS_MESSAGES } from '@/features/sales/constants/messages'
 import { getOrderStoreIdData } from '@/features/sales/data'
 import { processMpRefundService } from '@/features/marketplace/services/process-mp-refund.service'
+import type { ProcessMpRefundActionInput } from '@/features/marketplace/types/marketplace.types'
 import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service'
-
-export interface ProcessMpRefundActionInput {
-  orderId: string
-  reason?: string
-  stockReturnMode?: 'RESTOCK_ALL' | 'NONE'
-}
 
 export async function processMpRefundAction(
   input: ProcessMpRefundActionInput,
