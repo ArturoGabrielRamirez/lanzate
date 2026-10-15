@@ -6,17 +6,17 @@ import { OrderRefundReceipt } from '@/features/sales/components/print/order-refu
 import { PrintPageShell } from '@/features/sales/components/print/print-page-shell';
 import type { OrderPrintPageProps } from '@/features/sales/types/order-detail.types';
 import { serializeOrderDetail } from '@/features/sales/utils/serialize-order-detail';
-import { getOwnedStoreBySubdomainData } from '@/features/stores/data';
+import { getStoreAccessContextData } from '@/features/stores/data';
 
 export default async function OrderRefundReceiptPage({ params }: OrderPrintPageProps) {
   const { subdomain, orderId } = await params;
 
   const { dbUser } = await requireAuth();
 
-  const store = await getOwnedStoreBySubdomainData(subdomain, dbUser.id);
-  if (!store) notFound();
+  const accessContext = await getStoreAccessContextData(subdomain, dbUser.id);
+  if (!accessContext) notFound();
 
-  const rawOrder = await getOrderDetailData(orderId, store.id);
+  const rawOrder = await getOrderDetailData(orderId, accessContext.store.id);
   if (!rawOrder) notFound();
 
   const order = serializeOrderDetail(rawOrder);
@@ -28,7 +28,7 @@ export default async function OrderRefundReceiptPage({ params }: OrderPrintPageP
 
   return (
     <PrintPageShell orderNumber={order.saleNumber}>
-      <OrderRefundReceipt order={order} store={store} />
+      <OrderRefundReceipt order={order} store={accessContext.store} />
     </PrintPageShell>
   );
 }
