@@ -7,6 +7,7 @@ import {
   type cancelOrderSchema,
   type changeOrderPaymentMethodSchema,
   type dispatchOrderSchema,
+  type mpRefundSchema,
   type refundOrderSchema,
 } from '@/features/sales/schemas/order-management.schema'
 
@@ -141,6 +142,7 @@ export interface ChangeOrderPaymentMethodResult {
 
 export type AddOrderPaymentFormValues = yup.InferType<typeof addOrderPaymentSchema>
 export type RefundOrderFormValues = yup.InferType<typeof refundOrderSchema>
+export type MpRefundFormValues = yup.InferType<typeof mpRefundSchema>
 export type DispatchOrderFormValues = yup.InferType<typeof dispatchOrderSchema>
 export type ChangeOrderPaymentMethodFormValues = yup.InferType<typeof changeOrderPaymentMethodSchema>
 export type CancelOrderFormValues = yup.InferType<typeof cancelOrderSchema>
