@@ -100,7 +100,7 @@ export function BranchCardDefault({ branch, storeId, subdomain, canManageStock =
                         <Badge
                             variant="outline"
                             showDot
-                            className="font-bold uppercase tracking-widest text-amber-400 border-amber-300 bg-amber-50 dark:bg-amber-900/20"
+                            className="font-bold uppercase tracking-widest text-amber-400 border-amber-300 bg-amber-50 dark:bg-amber-900/20 font-mono"
                         >
                             {t('mainBadge')}
                         </Badge>

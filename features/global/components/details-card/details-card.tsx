@@ -7,6 +7,7 @@ import {
 } from "@/features/global/components/base-card";
 import { Text } from "@/features/global/components/typography/text/text";
 import { Title } from "@/features/global/components/typography/title/title";
+import { Typography } from "@/features/global/components/typography/typography/typography";
 import type { DetailsCardProps } from "@/features/global/types/details-card.types";
 import { cn } from "@/features/shadcn/utils/cn";
 
@@ -65,9 +66,9 @@ export async function DetailsCard({
             )}
           </div>
           <div className="shrink-0 flex flex-col items-end gap-px">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground leading-none">
+            <Typography as="span" variant="eyebrow-sm" weight="semibold" className="tracking-wider leading-none">
               {metaLabel}
-            </span>
+            </Typography>
             <span className="text-sm font-bold text-foreground">{metaValue}</span>
           </div>
         </div>

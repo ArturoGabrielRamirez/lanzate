@@ -64,7 +64,7 @@ export default async function OperationsExpiryPage({
   return (
     <ContainerInner className="grow flex flex-col gap-6">
       <section className="flex flex-col gap-3">
-        <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">
+        <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide font-mono">
           {t('trackedHeading')}
         </h2>
         <ExpiryTrackedSection

@@ -12,6 +12,7 @@ import { Button } from '@/features/global/components/button/button';
 import { CancelButton } from '@/features/global/components/button/cancel-button';
 import { MediaUploadZone } from '@/features/global/components/media/gallery/media-upload-zone';
 import { SelectableTile } from '@/features/global/components/media/gallery/selectable-tile';
+import { Typography } from '@/features/global/components/typography/typography/typography';
 import { AVATAR_UPLOAD_LIMIT, DICEBEAR_STYLES } from '@/features/global/constants/dicebear.constants';
 import { buildDicebearUrl } from '@/features/global/utils/dicebear';
 import { BANNER_PRESETS } from '@/features/profile/constants/banner-presets.constants';
@@ -221,9 +222,9 @@ export function MediaSelectorDialog({
                   <div className="mb-4">
                     {oauthAvatars.map((avatar) => (
                       <div key={avatar.provider} className="mb-4 last:mb-0">
-                        <p className="mb-2 text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                        <Typography as="p" variant="eyebrow" weight="medium" className="mb-2 text-xs">
                           {avatar.provider.charAt(0).toUpperCase() + avatar.provider.slice(1)}
-                        </p>
+                        </Typography>
                         <div className="grid grid-cols-4 sm:grid-cols-6 gap-2">
                           <SelectableTile
                             url={avatar.url}

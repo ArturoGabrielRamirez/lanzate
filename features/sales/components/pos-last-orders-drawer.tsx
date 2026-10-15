@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useState, useTransition } from 'react'
 
 import { Button } from '@/features/global/components/button/button'
+import { Typography } from '@/features/global/components/typography/typography/typography'
 import { useIsMobile } from '@/features/global/hooks/use-mobile'
 import { formatCurrency } from '@/features/global/utils/format-currency'
 import { getPosMpRecentPaymentsAction } from '@/features/marketplace/actions/get-pos-mp-recent-payments.action'
@@ -58,9 +59,9 @@ function MpPaymentsSection({ storeId, open }: { storeId: string | null; open: bo
   return (
     <div className="flex flex-col border-t border-border/40 mt-1">
       <div className="flex items-center justify-between px-4 py-2">
-        <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+        <Typography as="span" variant="eyebrow" weight="semibold" className="text-xs">
           {t('mpSectionTitle')}
-        </span>
+        </Typography>
         <Button type="button" variant="ghost" size="icon-sm" onClick={fetch} tooltip={t('refresh')}>
           <RefreshCw size={12} className={isPending ? 'animate-spin' : ''} />
         </Button>

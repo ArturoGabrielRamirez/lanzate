@@ -71,7 +71,7 @@ export function TransferOptionField({
 }: TransferOptionFieldProps) {
   return (
     <Field data-invalid={invalid} className={className}>
-      <FieldLabel className="text-xs font-semibold uppercase tracking-wide">{label}</FieldLabel>
+      <FieldLabel className="text-xs font-semibold uppercase tracking-wide font-mono">{label}</FieldLabel>
       {lockedLabel !== undefined ? (
         <div className="flex h-11 items-center gap-2 rounded-xl border-2 border-dashed bg-muted/30 px-3 text-sm font-medium text-muted-foreground">
           <Lock className="size-3.5 shrink-0" />
