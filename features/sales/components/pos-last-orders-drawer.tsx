@@ -6,6 +6,12 @@ import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useState, useTransition } from 'react'
 
 import { Button } from '@/features/global/components/button/button'
+import {
+  SheetDrawer,
+  SheetDrawerContent,
+  SheetDrawerHeader,
+  SheetDrawerTitle,
+} from '@/features/global/components/sheet-drawer/sheet-drawer'
 import { Typography } from '@/features/global/components/typography/typography/typography'
 import { useIsMobile } from '@/features/global/hooks/use-mobile'
 import { formatCurrency } from '@/features/global/utils/format-currency'
@@ -17,18 +23,6 @@ import { usePosLastOrdersDrawer } from '@/features/sales/hooks/use-pos-last-orde
 import type { PosLastOrdersDrawerProps } from '@/features/sales/types/components'
 import type { PosLastOrderDrawerRow } from '@/features/sales/types/pos.types'
 import { Badge } from '@/features/shadcn/components/ui/badge'
-import {
-  Drawer,
-  DrawerContent,
-  DrawerHeader,
-  DrawerTitle,
-} from '@/features/shadcn/components/ui/drawer'
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-} from '@/features/shadcn/components/ui/sheet'
 import { Link } from '@/i18n/navigation'
 
 function MpPaymentsSection({ storeId, open }: { storeId: string | null; open: boolean }) {
@@ -216,33 +210,20 @@ function OrderRow({
 export function PosLastOrdersDrawer({ storeId, subdomain, open, onClose }: PosLastOrdersDrawerProps) {
   const isMobile = useIsMobile()
 
-  if (isMobile) {
-    return (
-      <div className="block md:hidden">
-        <Drawer open={open} onOpenChange={(v) => { if (!v) onClose() }}>
-          <DrawerContent>
-            <DrawerHeader className="sr-only">
-              <DrawerTitle>Últimas ventas</DrawerTitle>
-            </DrawerHeader>
-            <div className="flex flex-col max-h-[80vh]">
-              <DrawerBody storeId={storeId} subdomain={subdomain} open={open} onClose={onClose} />
-            </div>
-          </DrawerContent>
-        </Drawer>
-      </div>
-    )
-  }
-
   return (
-    <div className="hidden md:block">
-      <Sheet open={open} onOpenChange={(v) => { if (!v) onClose() }}>
-        <SheetContent side="right" className="w-96 p-0 flex flex-col" hideCloseButton>
-          <SheetHeader className="sr-only">
-            <SheetTitle>Últimas ventas</SheetTitle>
-          </SheetHeader>
+    <SheetDrawer open={open} onOpenChange={(v) => { if (!v) onClose() }}>
+      <SheetDrawerContent
+        side="right"
+        hideCloseButton
+        className={isMobile ? undefined : 'w-96 p-0 flex flex-col'}
+      >
+        <SheetDrawerHeader className="sr-only">
+          <SheetDrawerTitle>Últimas ventas</SheetDrawerTitle>
+        </SheetDrawerHeader>
+        <div className={isMobile ? 'flex flex-col max-h-[80vh]' : 'flex flex-col flex-1 min-h-0'}>
           <DrawerBody storeId={storeId} subdomain={subdomain} open={open} onClose={onClose} />
-        </SheetContent>
-      </Sheet>
-    </div>
+        </div>
+      </SheetDrawerContent>
+    </SheetDrawer>
   )
 }

@@ -4,15 +4,15 @@ import { usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { useRef } from 'react'
 
-import { KEYBOARD_SHORTCUTS } from '@/features/global/constants/keyboard-shortcuts'
-import type { CategoryHeadingProps, KeyboardShortcutsHelpProps, ShortcutCategory, ShortcutDefinition, ShortcutListProps } from '@/features/global/types/keyboard-shortcuts.types'
-import { Badge } from '@/features/shadcn/components/ui/badge'
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-} from '@/features/shadcn/components/ui/dialog'
+} from '@/features/global/components/dialog/dialog'
+import { KEYBOARD_SHORTCUTS } from '@/features/global/constants/keyboard-shortcuts'
+import type { CategoryHeadingProps, KeyboardShortcutsHelpProps, ShortcutCategory, ShortcutDefinition, ShortcutListProps } from '@/features/global/types/keyboard-shortcuts.types'
+import { Badge } from '@/features/shadcn/components/ui/badge'
 
 /**
  * KeyboardShortcutsHelp

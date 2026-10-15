@@ -14,7 +14,7 @@ import {
   DialogTitle,
   DialogTrigger,
   DialogFooter,
-} from '@/features/shadcn/components/ui/dialog';
+} from '@/features/global/components/dialog/dialog';
 import { Input } from '@/features/shadcn/components/ui/input';
 import { Label } from '@/features/shadcn/components/ui/label';
 import { Textarea } from '@/features/shadcn/components/ui/textarea';

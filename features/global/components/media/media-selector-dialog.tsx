@@ -10,6 +10,13 @@ import { getUserMediaAction } from '@/features/global/actions/media/get-user-med
 import { uploadMediaAction } from '@/features/global/actions/media/upload-media.action';
 import { Button } from '@/features/global/components/button/button';
 import { CancelButton } from '@/features/global/components/button/cancel-button';
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/features/global/components/dialog/dialog';
 import { MediaUploadZone } from '@/features/global/components/media/gallery/media-upload-zone';
 import { SelectableTile } from '@/features/global/components/media/gallery/selectable-tile';
 import { Typography } from '@/features/global/components/typography/typography/typography';
@@ -17,13 +24,6 @@ import { AVATAR_UPLOAD_LIMIT, DICEBEAR_STYLES } from '@/features/global/constant
 import { buildDicebearUrl } from '@/features/global/utils/dicebear';
 import { BANNER_PRESETS } from '@/features/profile/constants/banner-presets.constants';
 import type { MediaSelectorDialogProps } from '@/features/profile/types/media-selector.types';
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/features/shadcn/components/ui/dialog';
 import {
   Tabs,
   TabsContent,

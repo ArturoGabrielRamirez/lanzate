@@ -8,8 +8,6 @@ import { toast } from 'sonner';
 
 import { Button } from "@/features/global/components/button/button";
 import { CancelButton } from "@/features/global/components/button/cancel-button";
-import { Item } from "@/features/global/components/item/item";
-import { translateMessageKey } from "@/features/global/utils/translate-message-key";
 import {
   Dialog,
   DialogContent,
@@ -18,7 +16,9 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@/features/shadcn/components/ui/dialog';
+} from '@/features/global/components/dialog/dialog';
+import { Item } from "@/features/global/components/item/item";
+import { translateMessageKey } from "@/features/global/utils/translate-message-key";
 import { Input } from '@/features/shadcn/components/ui/input';
 import { deleteStoreAction } from '@/features/stores/actions';
 import type { DeleteStoreButtonProps } from '@/features/stores/types';
