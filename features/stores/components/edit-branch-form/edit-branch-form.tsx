@@ -150,8 +150,11 @@ function EditBranchLoadingContent() {
         <>
             <DialogTitle className="sr-only">{t("store.branch.edit.dialog.title.1")}</DialogTitle>
 
-            {/* Header — matches EditBranchDialogHeader (px-3 pt-6 pb-2) */}
-            <div className="px-3 pt-6 pb-2 space-y-1.5">
+            {/* Header — matches EditBranchDialogHeader (px-3 pt-6 pb-2), centered
+                on mobile / left-aligned on desktop like DialogHeader's default.
+                Skeleton divs are fixed-width blocks, so centering them needs
+                items-center (text-align alone has no effect on block elements). */}
+            <div className="flex flex-col items-center gap-1.5 px-3 pt-6 pb-2 sm:items-start">
                 <Skeleton className="h-6 w-48" />
                 <Skeleton className="h-4 w-64" />
             </div>
