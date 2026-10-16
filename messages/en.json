@@ -60,8 +60,8 @@
   "light": "Light",
   "dark": "Dark",
   "metadata": {
-    "defaultTitle": "You dream it, we make it happen",
-    "defaultDescription": "E-commerce platform for creating and managing your online stores"
+    "defaultTitle": "Lanzate",
+    "defaultDescription": "The boost your business needs."
   },
   "landing": {
     "meta": {
@@ -4150,7 +4150,6 @@
           "barcodePlaceholder": "e.g. 7890123456789",
           "barcodeTooltip": "Product barcode (EAN, UPC, ISBN, etc.)",
           "optionsTitle": "Options",
-          "generateVariants": "Generate variants",
           "addOption": "Add option",
           "noOptions": "No options yet. Add an option like \"Size\" or \"Color\".",
           "newOption": "New option",

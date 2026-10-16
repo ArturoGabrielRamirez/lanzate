@@ -59,3 +59,46 @@ export function generateVariantCombinations(
     digital: null,
   }));
 }
+
+/** Order-independent identity for a combination, used to match regenerated combos against existing ones. */
+function combinationKey(attributeValueIds: string[]): string {
+  return [...attributeValueIds].sort().join("|");
+}
+
+/**
+ * Regenerates variant combinations from the current options, carrying over
+ * sku/price/stock/physical/digital from existing variants whose combination
+ * (same set of attribute value ids) still exists. New combinations get fresh
+ * defaults; combinations that no longer exist are dropped.
+ *
+ * Used for live auto-generation as the user edits options/values, so typing
+ * doesn't wipe out price/stock already entered for other rows.
+ *
+ * @param options - Array of product options with their values
+ * @param existingVariants - The variant list before this regeneration
+ * @returns Array of variant form objects, preserving data where possible
+ */
+export function mergeVariantCombinations(
+  options: CreateProductOption[],
+  existingVariants: CreateProductVariantForm[]
+): CreateProductVariantForm[] {
+  const fresh = generateVariantCombinations(options);
+  const existingByKey = new Map(
+    existingVariants.map((v) => [combinationKey(v.attributeValueIds), v])
+  );
+
+  return fresh.map((variant) => {
+    const existing = existingByKey.get(combinationKey(variant.attributeValueIds));
+    return existing
+      ? {
+        ...variant,
+        id: existing.id,
+        sku: existing.sku,
+        price: existing.price,
+        stock: existing.stock,
+        physical: existing.physical,
+        digital: existing.digital,
+      }
+      : variant;
+  });
+}

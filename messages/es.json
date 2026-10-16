@@ -64,8 +64,8 @@
   "light": "Claro",
   "dark": "Oscuro",
   "metadata": {
-    "defaultTitle": "Lo sueñas, Lanzate lo hace realidad",
-    "defaultDescription": "Plataforma de e-commerce para crear y administrar tus tiendas en linea"
+    "defaultTitle": "Lanzate",
+    "defaultDescription": "El impulso que tu negocio necesita."
   },
   "landing": {
     "meta": {
@@ -4154,7 +4154,6 @@
           "barcodePlaceholder": "Ej: 7890123456789",
           "barcodeTooltip": "Código de barras del producto (EAN, UPC, ISBN, etc.)",
           "optionsTitle": "Opciones",
-          "generateVariants": "Generar variantes",
           "addOption": "Agregar opcion",
           "noOptions": "No hay opciones. Agrega una opcion como \"Talla\" o \"Color\".",
           "newOption": "Nueva opcion",

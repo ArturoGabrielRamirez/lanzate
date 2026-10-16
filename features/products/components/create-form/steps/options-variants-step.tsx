@@ -26,7 +26,7 @@ import type {
   CreateProductSimpleVariant,
   CreateProductVariantForm,
 } from "@/features/products/types";
-import { generateVariantCombinations } from "@/features/products/utils";
+import { mergeVariantCombinations } from "@/features/products/utils";
 import {
   Collapsible,
   CollapsibleContent,
@@ -192,6 +192,31 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
     }
   }, [hasVariants, variantsList, setStepValid]);
 
+  // Auto-generate the variant table as options/values are completed — no
+  // manual "Generate" button. Only (re)generates once every option has a
+  // name and at least one value (same readiness the old button required);
+  // otherwise leaves the table untouched instead of collapsing it to empty.
+  // variantsListRef avoids re-running this merely because our own write
+  // below changes variantsList (which isn't a dependency of this effect).
+  const variantsListRef = useRef(variantsList);
+  useEffect(() => {
+    variantsListRef.current = variantsList;
+  }, [variantsList]);
+
+  useEffect(() => {
+    if (!hasVariants) return;
+    const ready = options.length > 0 &&
+      options.every((opt) => opt.name.trim() !== "" && opt.values.length > 0);
+    if (!ready) return;
+
+    const merged = mergeVariantCombinations(options, variantsListRef.current);
+    const idsOf = (list: typeof merged) => list.map((v) => v.id).sort().join(",");
+    if (idsOf(merged) === idsOf(variantsListRef.current)) return;
+
+    setValues({ variants: { ...variants, variants: merged } });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [options, hasVariants]);
+
   /**
    * Toggle variants on/off (preserves simpleVariant data)
    */
@@ -246,7 +271,7 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
    */
   const handleRemoveOption = (optionId: string) => {
     const updatedOptions = options.filter((opt) => opt.id !== optionId);
-    const newVariants = generateVariantCombinations(updatedOptions);
+    const newVariants = mergeVariantCombinations(updatedOptions, variantsList);
     setValues({
       variants: {
         ...variants,
@@ -279,7 +304,7 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
         ? { ...opt, values: opt.values.filter((v) => v.id !== valueId) }
         : opt
     );
-    const newVariants = generateVariantCombinations(updatedOptions);
+    const newVariants = mergeVariantCombinations(updatedOptions, variantsList);
     setValues({
       variants: {
         ...variants,
@@ -288,20 +313,6 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
       },
     });
   };
-
-  /**
-   * Generate variants from current options
-   */
-  const handleGenerateVariants = useCallback(() => {
-    const newVariants = generateVariantCombinations(options);
-    setValues({
-      variants: {
-        ...variants,
-        variants: newVariants,
-      },
-    });
-    setExpandedOptions(new Set());
-  }, [options, variants, setValues, setExpandedOptions]);
 
   /**
    * Update variant field
@@ -632,21 +643,6 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
               <div className="flex items-center justify-between">
                 <h3 className="text-lg font-medium">{t("optionsTitle")}</h3>
                 <div className="flex items-center gap-2">
-                  <Button
-                    type="button"
-                    variant="default"
-                    size="sm"
-                    disabled={
-                      options.length === 0 ||
-                      !options.every((opt) => opt.name.trim() !== "" && opt.values.length > 0)
-                    }
-                    onClick={handleGenerateVariants}
-                  >
-                    {t("generateVariants")}
-                    {options.length > 0 &&
-                      options.every((opt) => opt.name.trim() !== "" && opt.values.length > 0) &&
-                      ` (${options.reduce((acc, opt) => acc * opt.values.length, 1)})`}
-                  </Button>
                   <Button
                     type="button"
                     variant="outline"
