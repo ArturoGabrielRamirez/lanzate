@@ -103,14 +103,12 @@ export const PRODUCT_ERROR_MESSAGES = {
   UPDATE_FAILED: 'products.errors.updateFailed',
   DELETE_FAILED: 'products.errors.deleteFailed',
   DELETE_PERMISSION_DENIED: 'products.errors.deletePermissionDenied',
-  DELETE_HAS_ORDERS: 'products.errors.deleteHasOrders',
   DUPLICATE_FAILED: 'products.errors.duplicateFailed',
 
   // Bulk operations
   BULK_NO_SELECTION: 'products.errors.bulkNoSelection',
   BULK_OPERATION_INVALID: 'products.errors.bulkOperationInvalid',
   BULK_OPERATION_FAILED: 'products.errors.bulkOperationFailed',
-  BULK_DELETE_HAS_ORDERS: 'products.errors.bulkDeleteHasOrders',
 
   // Subscription limits
   ATTRIBUTE_LIMIT_FREE: 'products.errors.attributeLimitFree',

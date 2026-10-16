@@ -63,12 +63,32 @@ export async function bulkUpdateProductStatusData(
 
 /**
  * Bulk Delete Products Data
+ *
+ * Products with existing order history can't be hard-deleted (Order.items →
+ * product is onDelete: Restrict), so those are archived instead. The caller
+ * doesn't need to know which path was taken — both count as "deleted".
  */
 export async function bulkDeleteProductsData(productIds: string[], storeId: string) {
-    return await prisma.product.deleteMany({
+    const blocked = await prisma.product.findMany({
         where: {
             id: { in: productIds },
             storeId,
+            orderItems: { some: {} },
         },
+        select: { id: true },
     });
+    const blockedIds = blocked.map((p) => p.id);
+    const deletableIds = productIds.filter((id) => !blockedIds.includes(id));
+
+    const [deleted, archived] = await prisma.$transaction([
+        prisma.product.deleteMany({
+            where: { id: { in: deletableIds }, storeId },
+        }),
+        prisma.product.updateMany({
+            where: { id: { in: blockedIds }, storeId },
+            data: { status: 'ARCHIVED' },
+        }),
+    ]);
+
+    return { count: deleted.count + archived.count };
 }

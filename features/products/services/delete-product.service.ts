@@ -30,6 +30,12 @@ function isForeignKeyViolation(error: unknown): boolean {
  *
  * Business logic for deleting a product.
  *
+ * From the caller's perspective this always reads as a delete. Products with
+ * existing order history can't be hard-deleted (Order.items → product is
+ * onDelete: Restrict), so those are archived instead — the user never sees
+ * that distinction, and archived products are excluded from the default
+ * product listing (getProductsData) so they disappear just like a real delete.
+ *
  * @param productId - The ID of the product to delete
  * @param storeId - The store ID (for ownership validation)
  */
@@ -44,16 +50,17 @@ export async function deleteProductService(
     throw new Error(PRODUCT_ERROR_MESSAGES.DELETE_PERMISSION_DENIED);
   }
 
-  // Delete the product (cascades to variants, images, etc. via Prisma schema).
-  // Order.items → product is onDelete: Restrict, so products with order
-  // history raise P2003 instead of silently deleting past order lines.
   try {
     await prisma.product.delete({
       where: { id: productId },
     });
   } catch (error) {
     if (isForeignKeyViolation(error)) {
-      throw new Error(PRODUCT_ERROR_MESSAGES.DELETE_HAS_ORDERS);
+      await prisma.product.update({
+        where: { id: productId },
+        data: { status: 'ARCHIVED' },
+      });
+      return;
     }
     throw error;
   }
@@ -66,15 +73,8 @@ export async function bulkDeleteProductsService(
   productIds: string[],
   storeId: string
 ): Promise<number> {
-  try {
-    const result = await bulkDeleteProductsData(productIds, storeId);
-    return result.count;
-  } catch (error) {
-    if (isForeignKeyViolation(error)) {
-      throw new Error(PRODUCT_ERROR_MESSAGES.BULK_DELETE_HAS_ORDERS);
-    }
-    throw error;
-  }
+  const result = await bulkDeleteProductsData(productIds, storeId);
+  return result.count;
 }
 
 /**

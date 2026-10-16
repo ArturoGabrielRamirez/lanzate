@@ -45,8 +45,16 @@ export async function getProductsData(
     storeId: filters.storeId,
   };
 
-  // Add optional filters
-  if (filters.status) where.status = filters.status;
+  // Add optional filters. No explicit status filter = default listing, which
+  // excludes ARCHIVED — deleting a product with order history archives it
+  // under the hood (see deleteProductService) and it must disappear from the
+  // default view just like a hard delete would. Archived products are only
+  // reachable by explicitly filtering for status "ARCHIVED".
+  if (filters.status) {
+    where.status = filters.status;
+  } else {
+    where.status = { not: 'ARCHIVED' };
+  }
   if (filters.isDigital !== undefined) where.isDigital = filters.isDigital;
   if (filters.isFeatured !== undefined) where.isFeatured = filters.isFeatured;
   if (filters.isNew !== undefined) where.isNew = filters.isNew;

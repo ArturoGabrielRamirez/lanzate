@@ -162,6 +162,7 @@ export function ProductCardRow({
         return;
       }
       setIsDeleteOpen(false);
+      toast.success(t(PRODUCT_SUCCESS_MESSAGES.DELETE));
       router.refresh();
     });
   };
