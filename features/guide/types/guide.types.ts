@@ -1,3 +1,5 @@
+import type { LucideIcon } from 'lucide-react';
+
 export interface GuideItem {
   id: string;
   question: string;
@@ -9,6 +11,8 @@ export interface GuideSection {
   id: string;
   tag: string;
   title: string;
+  description: string;
+  icon: LucideIcon;
   hasNaviCoverage: boolean;
   comingSoonNote?: string;
   items: GuideItem[];

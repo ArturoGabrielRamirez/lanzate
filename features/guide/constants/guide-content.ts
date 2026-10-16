@@ -1,3 +1,5 @@
+import { CalendarClock, ClipboardList, MapPin, Package, Settings2, TrendingUp } from 'lucide-react';
+
 import type { GuideSection } from '@/features/guide/types/guide.types';
 
 export const GUIDE_SECTIONS: GuideSection[] = [
@@ -5,6 +7,8 @@ export const GUIDE_SECTIONS: GuideSection[] = [
     id: 'productos',
     tag: 'PRODUCTOS — 01',
     title: 'Productos',
+    description: 'Agregar, editar precios y gestionar tu catálogo',
+    icon: Package,
     hasNaviCoverage: true,
     items: [
       {
@@ -28,7 +32,7 @@ export const GUIDE_SECTIONS: GuideSection[] = [
       {
         id: 'productos-stock',
         question: '¿Cómo actualizo el stock?',
-        answer: 'Desde el detalle del producto, en la card de inventario. También desde Navi si tenés el permiso de gestión de stock habilitado.',
+        answer: 'Desde el detalle del producto, en la card de inventario. Si el producto tiene control de vencimiento activo, el stock se gestiona agregando lotes desde Operaciones → Vencimiento. También podés pedírselo a Navi si tenés el permiso de gestión de stock habilitado (solo aplica a productos sin lotes de vencimiento).',
         naviQuestion: 'Actualizar el stock de un producto',
       },
       {
@@ -43,6 +47,8 @@ export const GUIDE_SECTIONS: GuideSection[] = [
     id: 'metricas',
     tag: 'MÉTRICAS — 02',
     title: 'Métricas y ventas',
+    description: 'Ingresos, pedidos y rendimiento de tu tienda',
+    icon: TrendingUp,
     hasNaviCoverage: true,
     items: [
       {
@@ -54,13 +60,13 @@ export const GUIDE_SECTIONS: GuideSection[] = [
       {
         id: 'metricas-mas-vendidos',
         question: '¿Cuáles son mis productos más vendidos?',
-        answer: 'En la sección Analíticas, bajá hasta la tabla de productos. También podés preguntarle a Navi para un top 5 rápido.',
+        answer: 'En la sección Analíticas, bajá hasta la tabla de productos. También podés preguntarle a Navi para un top rápido.',
         naviQuestion: '¿Cuáles son mis productos más vendidos?',
       },
       {
         id: 'metricas-comparar',
-        question: '¿Por qué bajaron mis ventas?',
-        answer: 'Navi puede mostrarte los números de los últimos 30 días. Para comparar períodos más largos, usá la sección Analíticas.',
+        question: '¿Bajaron mis ventas respecto al período anterior?',
+        answer: 'Navi te muestra la variación de ingresos de los últimos 30 días comparada con los 30 anteriores, junto con los productos más vendidos. Para análisis por período más amplio o por categoría, usá la sección Analíticas.',
         naviQuestion: 'Mostrame mis métricas de ventas',
       },
     ],
@@ -69,6 +75,8 @@ export const GUIDE_SECTIONS: GuideSection[] = [
     id: 'sucursales',
     tag: 'SUCURSALES — 03',
     title: 'Sucursales',
+    description: 'Puntos de venta y ubicaciones físicas',
+    icon: MapPin,
     hasNaviCoverage: true,
     items: [
       {
@@ -90,9 +98,37 @@ export const GUIDE_SECTIONS: GuideSection[] = [
     ],
   },
   {
+    id: 'vencimiento',
+    tag: 'VENCIMIENTO — 04',
+    title: 'Vencimiento y lotes',
+    description: 'Control de lotes de stock con fecha de vencimiento',
+    icon: CalendarClock,
+    hasNaviCoverage: false,
+    comingSoonNote: 'Navi podrá gestionar lotes de vencimiento en una próxima actualización.',
+    items: [
+      {
+        id: 'vencimiento-que-es',
+        question: '¿Qué son los lotes de vencimiento?',
+        answer: 'Son grupos de unidades de stock identificados por su fecha de vencimiento. Al activar el control en un producto, el stock deja de ser un número único y se divide en lotes. El stock total es la suma de todos los lotes activos.',
+      },
+      {
+        id: 'vencimiento-activar',
+        question: '¿Cómo activo el control de vencimiento en un producto?',
+        answer: 'Andá a Operaciones → Vencimiento. En la sección "Sin seguimiento", encontrá el producto y presioná Activar. El producto pasará a la sección de productos con seguimiento activo.',
+      },
+      {
+        id: 'vencimiento-lote-nuevo',
+        question: '¿Cómo registro stock con un lote nuevo?',
+        answer: 'En Operaciones → Vencimiento, encontrá el producto en la lista de seguimiento activo y usá la opción para agregar un lote. Ingresá la cantidad y la fecha de vencimiento.',
+      },
+    ],
+  },
+  {
     id: 'ordenes',
-    tag: 'ÓRDENES — 04',
+    tag: 'ÓRDENES — 05',
     title: 'Órdenes',
+    description: 'Procesar, cancelar y gestionar reembolsos',
+    icon: ClipboardList,
     hasNaviCoverage: false,
     comingSoonNote: 'Navi podrá consultar órdenes en una próxima actualización.',
     items: [
@@ -115,8 +151,10 @@ export const GUIDE_SECTIONS: GuideSection[] = [
   },
   {
     id: 'configuracion',
-    tag: 'CONFIGURACIÓN — 05',
+    tag: 'CONFIGURACIÓN — 06',
     title: 'Configuración',
+    description: 'MercadoPago, nombre de tienda y empleados',
+    icon: Settings2,
     hasNaviCoverage: false,
     items: [
       {
