@@ -71,7 +71,7 @@ export default async function StoreSubdomainLayout({
   const { storeId, sidebarAccessContext, notificationsData } = result.payload
 
   const { isOwner, permissions } = sidebarAccessContext
-  const canSeeExpiry = isOwner || permissions.can_manage_stock
+  const canSeeExpiry = isOwner || permissions.can_manage_stock || permissions.can_approve_batch_adjustments
   const canSeeOrders = isOwner || permissions.can_create_orders || permissions.can_update_orders
 
   const filteredNotifications = {
