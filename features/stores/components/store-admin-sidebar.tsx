@@ -143,6 +143,7 @@ function StoreAdminSidebarContent({ subdomain, storeId, accessContext }: StoreAd
     analytics: t("analytics"),
     promotions: t("promotions"),
     settings: t("settings"),
+    guide: t("guide"),
   };
   const subNavLabels = {
     home: t("home"),

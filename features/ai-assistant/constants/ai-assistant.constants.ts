@@ -120,6 +120,13 @@ export const BUBBLE_MESSAGES_BY_ROUTE: Record<string, string[]> = {
 export const PANEL_SYNC_EVENT = 'lanzatito:panel';
 
 /**
+ * DOM custom event name used to pre-load a question into Navi's input.
+ * Detail shape: { question: string }
+ * The panel listens for this and sets the textarea value without auto-submitting.
+ */
+export const NAVI_PRELOAD_EVENT = 'lanzatito:preload';
+
+/**
  * Suggestion chips shown in the empty chat state.
  */
 export const SUGGESTION_CHIPS = [

@@ -18,6 +18,7 @@
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 
+import { NAVI_PRELOAD_EVENT } from '@/features/ai-assistant/constants/ai-assistant.constants';
 import type { ChatInputProps } from '@/features/ai-assistant/types/ai-assistant.types';
 import { Textarea } from '@/features/shadcn/components/ui/textarea';
 
@@ -35,6 +36,19 @@ export function ChatInput({ onSubmit, disabled = false }: ChatInputProps) {
       textareaRef.current?.focus();
     }
   }, [disabled]);
+
+  // Pre-load a question from the guide page without auto-submitting
+  useEffect(() => {
+    function handlePreload(e: Event) {
+      const detail = (e as CustomEvent<{ question: string }>).detail;
+      if (!detail?.question) return;
+      valueRef.current = detail.question;
+      setValue(detail.question);
+      textareaRef.current?.focus();
+    }
+    window.addEventListener(NAVI_PRELOAD_EVENT, handlePreload);
+    return () => window.removeEventListener(NAVI_PRELOAD_EVENT, handlePreload);
+  }, []);
 
   function handleChange(e: React.ChangeEvent<HTMLTextAreaElement>) {
     const newValue = e.target.value;

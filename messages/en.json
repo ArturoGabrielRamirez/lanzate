@@ -1677,7 +1677,8 @@
       "newSupplierOrder": "New supplier order",
       "exportHistory": "Export History",
       "promotions": "Promotions",
-      "expiry": "Expiry"
+      "expiry": "Expiry",
+      "guide": "Guide"
     },
     "notifications": {
       "title": "Notifications",
