@@ -33,7 +33,7 @@ export function SectionHeader({
   const t = useTranslations('dashboard.sectionHeader');
 
   return (
-    <header className={`mb-1 lg:mb-2 flex items-center justify-between ${className ?? ''}`}>
+    <header className={`mb-2 flex items-center justify-between ${className ?? ''}`}>
       <span className="font-mono text-xs tracking-wide text-primary/80">
         {title}
         {count !== undefined && ` (${count})`}

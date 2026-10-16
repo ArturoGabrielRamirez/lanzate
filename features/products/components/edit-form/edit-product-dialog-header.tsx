@@ -30,8 +30,8 @@ export function EditProductDialogHeader() {
   const config = configs[stepKey];
 
   return (
-    <DialogHeader className="px-3 pt-6 pb-2 text-left">
-      <div className="flex items-center gap-3">
+    <DialogHeader className="px-3 pt-6 pb-2">
+      <div className="flex items-center justify-center gap-3 sm:justify-start">
         <DialogTitle>{config?.title}</DialogTitle>
         {step === 1 && (
           <Badge variant={PRODUCT_EDIT_STATUS_BADGE_VARIANTS[status] ?? PRODUCT_EDIT_STATUS_BADGE_VARIANTS.DRAFT} size="sm">

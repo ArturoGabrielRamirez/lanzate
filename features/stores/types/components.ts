@@ -44,6 +44,10 @@ export interface FirstStoreCTAProps {
     currentStoreCount: number;
     /** User's account type (FREE, PRO, ENTERPRISE) */
     accountType: AccountType;
+    /** Position in the grid, used to stagger the entrance animation */
+    index?: number;
+    /** Delay multiplier applied per index for the entrance animation */
+    animationDelay?: number;
 }
 
 export interface StoreDetailProps {

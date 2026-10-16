@@ -17,7 +17,6 @@
 import { NaviChatCard } from '@/features/ai-assistant/components/lanzatito-chat-card/navi-chat-card';
 import { useKeyboardShortcuts } from '@/features/global/hooks/use-keyboard-shortcuts';
 import { useIsMobile } from '@/features/global/hooks/use-mobile';
-import { cn } from '@/features/shadcn/utils/cn';
 import { FirstStoreCTA } from '@/features/stores/components/first-store-cta';
 import { NewStoreCard } from '@/features/stores/components/new-store-card';
 import { StoreCard } from '@/features/stores/components/store-card';
@@ -62,10 +61,7 @@ export function StoresGrid({
 
   return (
     <div
-      className={cn(
-        'grid gap-4 grid-cols-2 lg:grid-cols-3',
-        !hasStores && 'flex-1 min-h-0'
-      )}
+      className="grid gap-4 grid-cols-2 lg:grid-cols-3"
       style={!isMobile ? { gridAutoRows: 'minmax(250px, auto)' } : undefined}
     >
       {/* Store Cards */}
@@ -96,9 +92,9 @@ export function StoresGrid({
           guarantees real height for. On mobile, Navi is reached via the
           floating AiAssistantPanel trigger instead (see ai-assistant-panel.tsx's
           isDashboard gate). */}
-      {hasStores && showNaviCard && !isMobile && (
+      {showNaviCard && !isMobile && (
         <NaviChatCard
-          index={stores.length + (showNewCard ? 1 : 0)}
+          index={stores.length + (hasStores && showNewCard ? 1 : 0)}
           animationDelay={animationDelay}
           storeId={lanzatitoStoreId}
           storeSubdomain={lanzatitoStoreSubdomain}
@@ -108,9 +104,15 @@ export function StoresGrid({
         />
       )}
 
-      {/* First Store CTA - Only show if no stores */}
+      {/* First Store CTA - Only show if no stores. Kept in the grid (not
+          full-width) so it sits alongside the Navi card like a normal card. */}
       {!hasStores && (
-        <FirstStoreCTA currentStoreCount={0} accountType={accountType} />
+        <FirstStoreCTA
+          currentStoreCount={0}
+          accountType={accountType}
+          index={0}
+          animationDelay={animationDelay}
+        />
       )}
     </div>
   );

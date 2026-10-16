@@ -33,7 +33,7 @@ export function EditBranchDialogHeader() {
     const config = configs[stepKey];
 
     return (
-        <DialogHeader className="px-3 pt-6 pb-2 text-left">
+        <DialogHeader className="px-3 pt-6 pb-2">
             <DialogTitle>{config?.title}</DialogTitle>
             <DialogDescription>{config?.subtitle}</DialogDescription>
         </DialogHeader>
