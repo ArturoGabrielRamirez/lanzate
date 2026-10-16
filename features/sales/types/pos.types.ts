@@ -86,6 +86,8 @@ export interface PosVariantResult {
   cost: number
   promotionalPrice: number | null
   totalStock: number
+  /** Combined product+variant "Stock ilimitado" check — see isVariantInventoryTracked. */
+  trackInventory: boolean
   imageUrl: string | null
   variantLabel: string | null
 }

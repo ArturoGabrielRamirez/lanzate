@@ -65,6 +65,7 @@ export async function createFullProductData(
                         cost: variant.cost,
                         barcode: variant.barcode,
                         productId: createdProduct.id,
+                        trackInventory: variant.trackInventory ?? true,
                         weight: variant.weight,
                         weightUnit: variant.weightUnit,
                         width: variant.width,

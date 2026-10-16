@@ -846,6 +846,7 @@ model ProductVariant {
   cost             Decimal? @db.Decimal(10, 2)
   barcode          String?
   productId        String   @map("product_id")
+  trackInventory   Boolean  @default(true) @map("track_inventory")
 
   // Physical (per-variant; null for digital products or unset variants)
   weight     Float?

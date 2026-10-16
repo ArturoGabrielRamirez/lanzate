@@ -67,7 +67,7 @@ export function usePosBarcodeHandler({
             continue
           }
           const variant = result.payload
-          if (variant.totalStock <= 0) {
+          if (variant.trackInventory && variant.totalStock <= 0) {
             toast.error(tRef.current('outOfStock'), { description: variant.productName })
             setQueryRef.current(queuedCode)
             continue

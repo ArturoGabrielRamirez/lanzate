@@ -41,6 +41,7 @@ export async function getVariantByBarcodeAction(barcode: string, storeId: string
       promotionalPrice: variant.promotionalPrice?.toNumber() ?? null,
       cost: variant.cost?.toNumber() ?? 0,
       totalStock,
+      trackInventory: variant.product.trackInventory && variant.trackInventory,
       imageUrl: variant.product.images[0]?.url ?? null,
       variantLabel,
     }

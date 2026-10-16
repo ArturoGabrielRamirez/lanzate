@@ -126,6 +126,7 @@ export interface VariantInput {
   attributeValueIds?: string[];
   barcode?: string;
   initialStock?: number;
+  trackInventory?: boolean;
 
   // Physical (per-variant; omitted for digital products or variants without data yet)
   weight?: number;

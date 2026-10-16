@@ -252,7 +252,7 @@ export async function createStorefrontOrderData(
       include: { product: { select: { trackInventory: true } } },
     })
 
-    const trackMap = new Map(variants.map((v) => [v.id, v.product.trackInventory]))
+    const trackMap = new Map(variants.map((v) => [v.id, v.product.trackInventory && v.trackInventory]))
 
     for (const [variantId, quantity] of quantitiesByVariant.entries()) {
       if (!trackMap.get(variantId)) continue

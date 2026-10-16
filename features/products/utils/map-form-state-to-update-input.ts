@@ -42,6 +42,7 @@ export function mapFormStateToUpdateInput(values: CreateProductFormState): Updat
         sku: v.sku || `SKU-${v.id.slice(0, 8).toUpperCase()}`,
         price: v.price,
         initialStock: v.stock ?? undefined,
+        trackInventory: v.trackInventory,
         attributeValueIds: v.attributeValueIds,
       }))
     : [

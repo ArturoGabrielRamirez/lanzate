@@ -127,7 +127,7 @@ export function CreateProductFormContent({ storeId, onGoBack, onCancel }: Create
           );
           let anyBatchFailed = false;
           for (const variant of values.variants.variants) {
-            if (variant.stock === null || variant.stock <= 0) continue;
+            if (!variant.trackInventory || variant.stock === null || variant.stock <= 0) continue;
             if (!variant.initialBatch?.branchId || !variant.initialBatch.expiryDate) continue;
             const dbVariant = dbVariantByKey.get(combinationKey(variant.attributeValueIds));
             if (!dbVariant) continue;

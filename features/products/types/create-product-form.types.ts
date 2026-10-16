@@ -57,6 +57,8 @@ export interface CreateProductVariantForm {
   sku: string;
   price: number;
   stock: number | null;
+  /** Explicit per-variant signal for "Stock ilimitado" — not inferred from `stock === null`, since that also means "untouched" when loading an existing variant for edit. */
+  trackInventory: boolean;
   attributeValueIds: string[];
   attributeCombination: string;
   /** Null when the product has variants — set later on the variant detail page. */

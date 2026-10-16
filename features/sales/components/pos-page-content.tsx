@@ -145,6 +145,7 @@ function PosPageContentBody() {
       cost: 0,
       promotionalPrice: variant.promotionalPrice ?? null,
       totalStock: variant.totalStock,
+      trackInventory: product.trackInventory && variant.trackInventory,
       imageUrl: product.images[0]?.url ?? null,
       variantLabel:
         variant.attributeValues && variant.attributeValues.length > 0
@@ -221,11 +222,11 @@ function PosPageContentBody() {
       else handleDecrease(item.id)
     },
     onAddSelectedSearchResult: () => {
-      const firstInStockIndex = variantResults.findIndex((r) => r.totalStock > 0)
+      const firstInStockIndex = variantResults.findIndex((r) => !r.trackInventory || r.totalStock > 0)
       const index = selectedSearchIndex ?? (firstInStockIndex >= 0 ? firstInStockIndex : 0)
       const result = variantResults[index]
       if (!result) return
-      if (result.totalStock <= 0) {
+      if (result.trackInventory && result.totalStock <= 0) {
         toast.error(t('outOfStock'), { description: result.productName })
         return
       }

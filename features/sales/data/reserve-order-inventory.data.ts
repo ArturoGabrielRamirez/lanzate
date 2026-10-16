@@ -1,5 +1,6 @@
 import { createInventoryReservation } from '@/features/sales/data/create-inventory-reservation.data'
 import type { ReserveOrderInventoryDataInput } from '@/features/sales/types/order-creation.types'
+import { isVariantInventoryTracked } from '@/features/storefront/orders/data/get-available-quantity.data'
 
 /**
  * Reserve Order Inventory Data
@@ -27,12 +28,7 @@ export async function reserveOrderInventoryData(
   for (const item of items) {
     if (!item.variantId) continue
 
-    const variant = await tx.productVariant.findUnique({
-      where: { id: item.variantId },
-      select: { product: { select: { trackInventory: true } } },
-    })
-
-    if (!variant?.product.trackInventory) continue
+    if (!(await isVariantInventoryTracked(item.variantId, tx))) continue
 
     const orderItemId = orderItemIdMap.get(item.variantId) ?? null
 

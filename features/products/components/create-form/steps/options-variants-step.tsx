@@ -344,7 +344,7 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
     if (hasVariants) {
       const allPriced = variantsList.length > 0 && variantsList.every((v) => v.price > 0);
       const allBatched = !tracksExpiry || variantsList
-        .filter((v) => v.stock !== null && v.stock > 0)
+        .filter((v) => v.trackInventory && (v.stock ?? 0) > 0)
         .every((v) => v.initialBatch?.branchId && v.initialBatch?.expiryDate);
       setStepValid(3, allPriced && allBatched);
     }
@@ -502,6 +502,27 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
   };
 
   /**
+   * Toggle a variant's "Stock ilimitado" — sets trackInventory explicitly
+   * instead of inferring it from stock===null, since that also means
+   * "untouched" when loading an existing variant for edit (see
+   * map-product-to-form-state.ts). Mirrors the product-level trackInventory
+   * sync in handleTrackInventoryToggle, at the per-variant granularity.
+   */
+  const handleToggleVariantUnlimited = (variantId: string, unlimited: boolean) => {
+    const updatedVariants = variantsList.map((v) =>
+      v.id === variantId
+        ? { ...v, trackInventory: !unlimited, stock: unlimited ? null : (v.stock ?? 0) }
+        : v
+    );
+    setValues({
+      variants: {
+        ...variants,
+        variants: updatedVariants,
+      },
+    });
+  };
+
+  /**
    * Update a single variant's initial lote (branch/expiry/batchCode).
    * Quantity isn't tracked here — the lote's quantity is the variant's own
    * `stock` field, not re-entered separately.
@@ -536,7 +557,7 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
     if (!source?.initialBatch?.branchId || !source.initialBatch.expiryDate) return;
     const { branchId, expiryDate } = source.initialBatch;
     const updatedVariants = variantsList.map((v) =>
-      v.id === sourceVariantId || v.stock === null || v.stock <= 0
+      v.id === sourceVariantId || !v.trackInventory || (v.stock ?? 0) <= 0
         ? v
         : {
           ...v,
@@ -577,7 +598,7 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
    * Flags itself when the lote is still missing branch/expiry.
    */
   const renderVariantBatchButton = (variant: CreateProductVariantForm) => {
-    if (!tracksExpiry || variant.stock === null || variant.stock <= 0) return null;
+    if (!tracksExpiry || !variant.trackInventory || (variant.stock ?? 0) <= 0) return null;
     const complete = !!(variant.initialBatch?.branchId && variant.initialBatch?.expiryDate);
     return (
       <Button
@@ -620,7 +641,7 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
   /** Stock field + "unlimited" switch for a variant row — same sharing as above. */
   const renderVariantStockField = (variant: CreateProductVariantForm, fullWidth: boolean) => (
     <div className="flex flex-col gap-1.5 align-baseline">
-      {variant.stock !== null && (
+      {variant.trackInventory && (
         <NumberField
           value={variant.stock}
           controlledOnChange={(val) => handleUpdateVariant(variant.id, "stock", val)}
@@ -638,8 +659,8 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
         <Switch
           id={`unlimited-${variant.id}`}
           size="sm"
-          checked={variant.stock === null}
-          onCheckedChange={(checked) => handleUpdateVariant(variant.id, "stock", checked ? null : 0)}
+          checked={!variant.trackInventory}
+          onCheckedChange={(checked) => handleToggleVariantUnlimited(variant.id, checked)}
         />
         <Label htmlFor={`unlimited-${variant.id}`} className="text-xs text-muted-foreground cursor-pointer whitespace-nowrap">
           {t("unlimitedStockLabel")}
@@ -1278,7 +1299,7 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
                       </div>
                     </div>
 
-                    {variantsList.filter((v) => v.id !== editingBatchVariant.id && v.stock !== null && v.stock > 0).length > 0 && (
+                    {variantsList.filter((v) => v.id !== editingBatchVariant.id && v.trackInventory && (v.stock ?? 0) > 0).length > 0 && (
                       <div className="space-y-1.5 border-t pt-4">
                         <Button
                           type="button"

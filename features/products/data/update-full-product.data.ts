@@ -94,6 +94,7 @@ export async function updateFullProductData(
                         cost: variant.cost,
                         barcode: variant.barcode,
                         productId,
+                        trackInventory: variant.trackInventory ?? true,
                     },
                 });
 
@@ -108,13 +109,21 @@ export async function updateFullProductData(
                 }
 
                 // Inventory priority (mirrors create flow):
+                // 0. trackInventory explicitly false ("Stock ilimitado") — no
+                //    inventory rows at all, and skip restoring old ones. This
+                //    is what makes the toggle actually take effect — without
+                //    this branch, initialStock is undefined either way
+                //    ("ilimitado" or "untouched"), so the code fell through to
+                //    branch 3 and silently restored the merchant's old stock.
                 // 1. Explicit per-branch inventory from input
                 // 2. User-provided initialStock → main branch (user explicitly changed stock field)
                 // 3. Restore previously saved inventory (user did not touch stock field)
                 const explicitInventory = input.inventory?.filter((inv) => inv.variantSku === variant.sku) ?? []
                 const prev = savedInventory.get(variant.sku) ?? []
 
-                if (explicitInventory.length > 0) {
+                if (variant.trackInventory === false) {
+                    // No VariantInventory rows — intentionally dropping any previous stock.
+                } else if (explicitInventory.length > 0) {
                     for (const inv of explicitInventory) {
                         await tx.variantInventory.create({
                             data: {

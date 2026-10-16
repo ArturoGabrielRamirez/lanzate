@@ -78,6 +78,7 @@ export function mapProductToFormState(product: ProductForEdit): CreateProductFor
           sku: v.sku,
           price: v.price,
           stock: null, // per-branch, not on the variant record
+          trackInventory: v.trackInventory,
           attributeValueIds: attrValueIds,
           attributeCombination: combination,
           // Edited later, per variant, on the variant detail page — not reconstructed here.

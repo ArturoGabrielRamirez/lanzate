@@ -54,6 +54,7 @@ export function generateVariantCombinations(
     stock: 0,
     attributeValueIds: combo.map((v) => v.id),
     attributeCombination: combo.map((v) => v.value).join(" / "),
+    trackInventory: true,
     // Physical/digital data is set later, per variant, on the variant detail page.
     physical: null,
     digital: null,
@@ -101,6 +102,7 @@ export function mergeVariantCombinations(
         sku: existing.sku,
         price: existing.price,
         stock: existing.stock,
+        trackInventory: existing.trackInventory,
         physical: existing.physical,
         digital: existing.digital,
         initialBatch: existing.initialBatch,

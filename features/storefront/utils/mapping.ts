@@ -7,8 +7,11 @@ import type { ProductListItem } from "@/features/products/types";
  *
  * Business rule:
  * - `product.trackInventory === false` → never out of stock (unlimited offer).
+ * - A variant with its own `trackInventory === false` ("Stock ilimitado")
+ *   is always available — its absence of inventory rows never counts
+ *   against the product, and its presence alone keeps the product in stock.
  * - Otherwise, out of stock only when the sum of `quantity` across all
- *   variants' inventory rows, considering only branches where
+ *   *tracked* variants' inventory rows, considering only branches where
  *   `branchDeletedAt === null`, is exactly 0.
  *
  * Archived branches are deliberately excluded here so this indicator stays
@@ -20,6 +23,8 @@ export function computeIsOutOfStock(product: ProductListItem): boolean {
     if (!product.trackInventory) return false;
     // No variants to evaluate — not enough information to call it "out of stock".
     if (product.variants.length === 0) return false;
+
+    if (product.variants.some((v) => !v.trackInventory)) return false;
 
     const activeStock = product.variants.reduce((sum, variant) => {
         const variantActiveStock = variant.inventory.reduce((variantSum, inv) => {
