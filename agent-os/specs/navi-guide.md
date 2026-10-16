@@ -279,6 +279,16 @@ El contenido de las preguntas y respuestas va directamente en el objeto `GuideSe
 
 ---
 
+## 11b. Navi → Guía (system prompt, Opción A)
+
+Se agrega una instrucción al system prompt en `build-system-prompt.service.ts`:
+
+> *"Si el usuario pregunta cómo hacer algo que no podés ejecutar con tus herramientas (por ejemplo: cómo conectar MercadoPago, cómo cancelar una orden, cómo invitar un empleado), indicale que puede encontrar la respuesta en el Centro de ayuda de su tienda (menú lateral → Guía) y mencioná qué sección corresponde. No inventes el proceso — envialo a la guía."*
+
+Esto no consume herramientas ni datos. Es solo instrucción de comportamiento. La Opción B (pre-filtro de intención sin LLM) queda diferida a `feature/navi-intent-routing`.
+
+---
+
 ## 12. Qué NO hace esta feature
 
 - No crea un chatbot FAQ (respuestas estáticas, no LLM)
