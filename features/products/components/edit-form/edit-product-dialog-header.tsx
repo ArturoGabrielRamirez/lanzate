@@ -17,14 +17,13 @@ export function EditProductDialogHeader() {
   const tStatus = useTranslations("products.status");
 
   const status = ((values.basicInfo.status as string) ?? "DRAFT") as keyof typeof PRODUCT_EDIT_STATUS_BADGE_VARIANTS;
-  const stepKey = String(step) as "1" | "2" | "3" | "4" | "5";
+  const stepKey = String(step) as "1" | "2" | "3" | "4";
 
   const configs: Record<string, { title: string; subtitle: string }> = {
     "1": { title: tHeader("1.title"), subtitle: tHeader("1.subtitle") },
     "2": { title: tHeader("2.title"), subtitle: tHeader("2.subtitle") },
     "3": { title: tHeader("3.title"), subtitle: tHeader("3.subtitle") },
     "4": { title: tHeader("4.title"), subtitle: tHeader("4.subtitle") },
-    "5": { title: tHeader("5.title"), subtitle: tHeader("5.subtitle") },
   };
 
   const config = configs[stepKey];

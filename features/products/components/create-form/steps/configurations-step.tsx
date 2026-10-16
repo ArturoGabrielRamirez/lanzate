@@ -8,10 +8,11 @@ import { useStepValidation } from "@/features/global/multi-step-form/hooks";
 import { useCreateProductContext } from "@/features/products/hooks";
 
 /**
- * ConfigurationsStep - Step 5 of product creation
+ * ConfigurationsStep - Step 4 of product creation
  *
  * Handles product configuration flags: featured, isNew, allowPromotions.
- * trackInventory and tracksExpiry live in OptionsVariantsStep (step 3) alongside stock.
+ * trackInventory, tracksExpiry, isDigital, and type-specific fields all live
+ * in OptionsVariantsStep (step 3) alongside stock.
  */
 export function ConfigurationsStep() {
   const t = useTranslations("products.create.steps.configurations");
@@ -20,7 +21,7 @@ export function ConfigurationsStep() {
   const { isFeatured, isNew, allowPromotions } = configurations;
 
   // Step is always valid (all settings have defaults)
-  useStepValidation(true, 5, setStepValid);
+  useStepValidation(true, 4, setStepValid);
 
   const handleConfigChange = (field: keyof typeof configurations, value: boolean) => {
     setValues({ configurations: { ...configurations, [field]: value } });

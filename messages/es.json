@@ -4070,11 +4070,7 @@
         },
         "optionsVariants": {
           "label": "Opciones",
-          "description": "Variantes y SKUs"
-        },
-        "typeSpecific": {
-          "label": "Detalles",
-          "description": "Info por tipo"
+          "description": "Variantes, tipo y SKUs"
         },
         "configurations": {
           "label": "Config",
@@ -4125,7 +4121,7 @@
           "tracksExpiryLabel": "Control de vencimientos",
           "tracksExpiryDescription": "Stock gestionado por lotes con vencimiento.",
           "branchLoadError": "No se pudieron cargar las sucursales",
-          "initialBatchTitle": "Lote inicial (opcional)",
+          "initialBatchTitle": "Lote inicial",
           "initialBatchDescription": "Si ya tenés stock en tránsito o en depósito, registralo ahora. Podés agregar más lotes después desde Operaciones → Vencimientos.",
           "initialBatchBranchLabel": "Sucursal",
           "initialBatchBranchPlaceholder": "Seleccioná una sucursal",
@@ -4276,14 +4272,10 @@
           "subtitle": "Subí las imágenes de tu producto. La primera imagen será la principal."
         },
         "3": {
-          "title": "Opciones y variantes",
-          "subtitle": "Configurá las opciones del producto (talle, color, etc.) para generar variantes con precios individuales."
+          "title": "Opciones, variantes y tipo",
+          "subtitle": "Configurá las opciones del producto (talle, color, etc.), si es físico o digital, y generá variantes con precios individuales."
         },
         "4": {
-          "title": "Tipo de producto",
-          "subtitle": "Seleccioná si tu producto es físico o digital y configurá los detalles específicos."
-        },
-        "5": {
           "title": "Configuraciones",
           "subtitle": "Configurá opciones adicionales del producto."
         }
@@ -4521,14 +4513,10 @@
           "subtitle": "Administrá las imágenes de tu producto."
         },
         "3": {
-          "title": "Opciones y variantes",
-          "subtitle": "Actualizá las opciones del producto y sus variantes."
+          "title": "Opciones, variantes y tipo",
+          "subtitle": "Actualizá las opciones del producto, sus variantes, y si es físico o digital."
         },
         "4": {
-          "title": "Tipo de producto",
-          "subtitle": "Actualizá la configuración física o digital."
-        },
-        "5": {
           "title": "Configuraciones",
           "subtitle": "Actualizá opciones adicionales del producto."
         }

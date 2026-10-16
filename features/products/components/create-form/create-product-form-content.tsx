@@ -2,12 +2,11 @@
 
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { startTransition, useCallback, useMemo } from "react";
+import { startTransition, useCallback } from "react";
 import { toast } from "sonner";
 
 import { DialogContent } from "@/features/global/components/dialog/dialog";
 import { useMultiStepFormKeyboard } from "@/features/global/hooks/use-multi-step-form-keyboard";
-import { getNextVisibleStep } from "@/features/global/utils/step-navigation";
 import { translateMessageKey } from "@/features/global/utils/translate-message-key";
 import { createBatchAction } from "@/features/product-expiry/actions/create-batch.action";
 import { createProductAction } from "@/features/products/actions";
@@ -39,21 +38,16 @@ export function CreateProductFormContent({ storeId, onGoBack, onCancel }: Create
     totalSteps,
   } = useCreateProductContext();
 
-  // TypeSpecificStep (step 4) is skipped when the product has variants —
-  // keep the keyboard shortcuts in sync with the same skip the Next/Back buttons use.
-  const hasVariants = values.variants.hasVariants;
-  const hiddenSteps = useMemo(() => (hasVariants ? [4] : []), [hasVariants]);
-
   const handleKeyboardNext = useCallback(() => {
-    const next = getNextVisibleStep(step, 1, totalSteps, hiddenSteps);
+    const next = step + 1;
     if (next <= totalSteps) setStep(next);
-  }, [step, totalSteps, hiddenSteps, setStep]);
+  }, [step, totalSteps, setStep]);
 
   const handleKeyboardBack = useCallback(() => {
-    const prev = getNextVisibleStep(step, -1, totalSteps, hiddenSteps);
+    const prev = step - 1;
     if (prev >= 1) setStep(prev);
     else closeDialog();
-  }, [step, totalSteps, hiddenSteps, setStep, closeDialog]);
+  }, [step, setStep, closeDialog]);
 
   const validateAllSteps = useCallback((): boolean => {
     if (!isStepValid[1]) {

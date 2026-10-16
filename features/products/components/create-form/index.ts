@@ -21,6 +21,5 @@ export {
   BasicInfoStep,
   MediaStep,
   OptionsVariantsStep,
-  TypeSpecificStep,
   ConfigurationsStep,
 } from '@/features/products/components/create-form/steps';

@@ -1,13 +1,10 @@
 "use client";
 
-import { useEffect } from "react";
-
 import { Stepper, Step } from "@/features/global/components/stepper";
 import { CustomStepIndicator } from "@/features/products/components/create-form/custom-step-indicator";
 import {
   BasicInfoStep,
   OptionsVariantsStep,
-  TypeSpecificStep,
   ConfigurationsStep,
 } from "@/features/products/components/create-form/steps/index";
 import { MediaStep } from "@/features/products/components/create-form/steps/media-step";
@@ -17,7 +14,7 @@ import type { ProductFormContentProps } from "@/features/products/types/componen
 /**
  * ProductFormContent - Shared stepper shell for create and edit product forms.
  *
- * Renders the 5-step form using context from CreateProductContext (populated
+ * Renders the 4-step form using context from CreateProductContext (populated
  * by either CreateProductProvider or the EditToCreateBridge).
  */
 export function ProductFormContent({
@@ -30,26 +27,13 @@ export function ProductFormContent({
   navigationLabels,
   headerComponent,
 }: ProductFormContentProps) {
-  const { step, setStep, isStepValid, closeDialog, values } = useCreateProductContext();
+  const { step, setStep, isStepValid, closeDialog } = useCreateProductContext();
 
   const handleExitFlow = onExitFlow ?? closeDialog;
   // No fallback here (unlike handleExitFlow) — this powers a second, separate
   // "cancel" button shown from step 2 onward. Only render it when a caller
   // explicitly opts in by passing onCancelFlow; otherwise Stepper gets
   // undefined and skips it, since the Back button already covers exiting.
-
-  // TypeSpecificStep (step 4) only applies to products without variants —
-  // physical/digital fields are set per-variant afterward, on the variant detail page.
-  const hasVariants = values.variants.hasVariants;
-  const hiddenSteps = hasVariants ? [4] : [];
-
-  // Safety net: normal navigation always skips step 4 when hasVariants, but
-  // guard against ever landing there directly (e.g. a future setStep(4) call).
-  useEffect(() => {
-    if (hasVariants && step === 4) {
-      setStep(5);
-    }
-  }, [hasVariants, step, setStep]);
 
   return (
     <>
@@ -63,7 +47,6 @@ export function ProductFormContent({
           onExitFlow={handleExitFlow}
           onCancel={onCancelFlow}
           onDestructiveCancel={onDestructiveCancel}
-          hiddenSteps={hiddenSteps}
           stepValidation={isStepValid}
           isSubmitting={isSubmitting}
           allowStepClick
@@ -90,9 +73,6 @@ export function ProductFormContent({
           </Step>
           <Step>
             <OptionsVariantsStep storeId={entityId} />
-          </Step>
-          <Step>
-            <TypeSpecificStep />
           </Step>
           <Step>
             <ConfigurationsStep />

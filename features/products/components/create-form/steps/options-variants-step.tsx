@@ -1,7 +1,33 @@
 "use client";
 
 import { yupResolver } from "@hookform/resolvers/yup";
-import { AlertCircle, Boxes, CalendarClock, CalendarDays, DollarSign, ExternalLink, Hash, Info, Layers, Package, Plus, ScanLine, Tag, Trash2, X } from "lucide-react";
+import {
+  AlertCircle,
+  ArrowLeftRight,
+  ArrowUpDown,
+  Box,
+  Boxes,
+  CalendarClock,
+  CalendarDays,
+  CalendarX,
+  DollarSign,
+  Download,
+  ExternalLink,
+  FileDown,
+  FileText,
+  HardDrive,
+  Hash,
+  Info,
+  Layers,
+  Link as LinkIcon,
+  Package,
+  Plus,
+  ScanLine,
+  Tag,
+  Trash2,
+  Weight,
+  X,
+} from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -62,16 +88,16 @@ import { getBranchesAction } from "@/features/stores/actions/get-branches.action
 export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
   const t = useTranslations("products.create.steps.optionsVariants");
   const tConfig = useTranslations("products.create.steps.configurations");
+  const tType = useTranslations("products.create.steps.typeSpecific");
   const { values, setValues, setStepValid } = useCreateProductContext();
   const { variants } = values;
   const { hasVariants, options, variants: variantsList, simpleVariant } = variants;
-  const { trackInventory, tracksExpiry, initialBatch } = values.configurations;
+  const { trackInventory, tracksExpiry, initialBatch, isDigital, physical, digital } = values.configurations;
   const params = useParams();
   const locale = params.locale as string;
   const subdomain = params.subdomain as string;
 
   const [branches, setBranches] = useState<{ id: string; name: string }[]>([]);
-  const [unlimitedStock, setUnlimitedStock] = useState(() => simpleVariant.stock === null);
   const unlimitedStockId = useId();
 
   // Pre-fill barcode from Step 1 lookup on mount (one-shot)
@@ -104,6 +130,102 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
       configurations: {
         ...values.configurations,
         trackInventory: enabled,
+      },
+    });
+    // Keep "Stock ilimitado" (null stock → no VariantInventory row created)
+    // in sync with this flag for the simple-product path, so there's one
+    // consistent concept instead of two switches that can disagree — see
+    // conversation: unlimited stock with trackInventory still on left the
+    // variant with 0 available everywhere (no inventory row, but sales still
+    // check for one). Variant rows (hasVariants mode) aren't touched here —
+    // trackInventory is product-wide, it can't represent "this one variant
+    // is unlimited but the others aren't".
+    if (!hasVariants) {
+      simpleVariantMethods.setValue("stock", enabled ? 0 : null, { shouldValidate: true });
+    }
+  };
+
+  /**
+   * Físico/Digital choice — also silently defaults trackInventory (físico →
+   * tracked, digital → unlimited), reusing the same sync as the "Stock
+   * ilimitado" switch. The merchant can still override it afterward (e.g. a
+   * limited-run digital license).
+   */
+  const handleTypeChange = (value: string) => {
+    const isDigitalProduct = value === "digital";
+    setValues({
+      configurations: {
+        ...values.configurations,
+        isDigital: isDigitalProduct,
+        trackInventory: !isDigitalProduct,
+        // Vencimiento never applies to digital products — the switch is
+        // hidden once isDigital is true, so it must also be turned off here;
+        // otherwise a tracksExpiry left on from a prior físico selection
+        // silently blocks the step with no visible way to fix it.
+        ...(isDigitalProduct ? { tracksExpiry: false, initialBatch: null } : {}),
+        physical: isDigitalProduct
+          ? null
+          : physical || {
+            weight: null,
+            weightUnit: "kg",
+            width: null,
+            widthUnit: "cm",
+            height: null,
+            heightUnit: "cm",
+            depth: null,
+            depthUnit: "cm",
+          },
+        digital: isDigitalProduct
+          ? digital || {
+            downloadUrl: "",
+            fileName: "",
+            fileType: "",
+            fileSize: 0,
+            expirationDate: null,
+            downloadLimit: null,
+          }
+          : null,
+      },
+    });
+    if (!hasVariants) {
+      simpleVariantMethods.setValue("stock", isDigitalProduct ? null : 0, { shouldValidate: true });
+    }
+  };
+
+  /**
+   * Update physical product config
+   */
+  const handlePhysicalChange = (
+    field: keyof NonNullable<typeof physical>,
+    value: string | number | null
+  ) => {
+    if (!physical) return;
+    setValues({
+      configurations: {
+        ...values.configurations,
+        physical: {
+          ...physical,
+          [field]: value,
+        },
+      },
+    });
+  };
+
+  /**
+   * Update digital product config
+   */
+  const handleDigitalChange = (
+    field: keyof NonNullable<typeof digital>,
+    value: string | number | Date | null
+  ) => {
+    if (!digital) return;
+    setValues({
+      configurations: {
+        ...values.configurations,
+        digital: {
+          ...digital,
+          [field]: value,
+        },
       },
     });
   };
@@ -168,6 +290,34 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
   });
   const { control, formState: { isValid: simpleVariantIsValid } } = simpleVariantMethods;
 
+  // Local RHF forms for the físico/digital detail fields (simple product only —
+  // for variant products these are deferred to the variant detail page).
+  const physicalMethods = useForm({
+    defaultValues: {
+      weight: physical?.weight ?? null,
+      width: physical?.width ?? null,
+      height: physical?.height ?? null,
+      depth: physical?.depth ?? null,
+    },
+  });
+
+  const digitalMethods = useForm({
+    defaultValues: {
+      downloadUrl: digital?.downloadUrl ?? "",
+      fileName: digital?.fileName ?? "",
+      fileType: digital?.fileType ?? "",
+      fileSize: digital?.fileSize ?? 0,
+      expirationDate: digital?.expirationDate
+        ? new Date(digital.expirationDate).toISOString().split("T")[0]
+        : "",
+      downloadLimit: digital?.downloadLimit ?? null,
+    },
+  });
+
+  // A lote is required once vencimiento is on — not optional: if the user
+  // doesn't want to fill it in, they turn the switch off instead.
+  const simpleBatchValid = !tracksExpiry || !!(initialBatch?.branchId && initialBatch?.expiryDate && initialBatch?.quantity);
+
   // Sync simple variant values and validation → context (only when !hasVariants).
   // We cross-check price > 0 directly so Siguiente stays disabled on mount
   // even before RHF has run its first onChange validation pass.
@@ -179,7 +329,7 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
     (step, valid) => {
       if (!hasVariants) {
         const price = simpleVariantMethods.getValues("price");
-        setStepValid(step, valid && Number(price) > 0);
+        setStepValid(step, valid && Number(price) > 0 && simpleBatchValid);
       }
     }
   );
@@ -191,6 +341,16 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
       setStepValid(3, allPriced);
     }
   }, [hasVariants, variantsList, setStepValid]);
+
+  // Re-check !hasVariants validity when vencimiento/lote change — these live
+  // outside the RHF instance useFormStepSync watches above, so they need
+  // their own trigger.
+  useEffect(() => {
+    if (hasVariants) return;
+    const price = simpleVariantMethods.getValues("price");
+    setStepValid(3, Number(price) > 0 && simpleBatchValid);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hasVariants, tracksExpiry, initialBatch, simpleBatchValid, setStepValid]);
 
   // Auto-generate the variant table as options/values are completed — no
   // manual "Generate" button. Only (re)generates once every option has a
@@ -372,19 +532,20 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
   /** Stock field + "unlimited" switch for a variant row — same sharing as above. */
   const renderVariantStockField = (variant: CreateProductVariantForm, fullWidth: boolean) => (
     <div className="flex flex-col gap-1.5 align-baseline">
-      <NumberField
-        value={variant.stock}
-        controlledOnChange={(val) => handleUpdateVariant(variant.id, "stock", val)}
-        label={t("variantColumnStock")}
-        hideLabel
-        placeholder="0"
-        prefix={<Boxes />}
-        //tooltip={t("variantStockTooltip")}
-        allowDecimals={false}
-        min={0}
-        disabled={variant.stock === null}
-        className={`${fullWidth ? "w-full" : "w-40"} h-8`}
-      />
+      {variant.stock !== null && (
+        <NumberField
+          value={variant.stock}
+          controlledOnChange={(val) => handleUpdateVariant(variant.id, "stock", val)}
+          label={t("variantColumnStock")}
+          hideLabel
+          placeholder="0"
+          prefix={<Boxes />}
+          //tooltip={t("variantStockTooltip")}
+          allowDecimals={false}
+          min={0}
+          className={`${fullWidth ? "w-full" : "w-40"} h-8`}
+        />
+      )}
       <div className="flex items-center gap-1.5">
         <Switch
           id={`unlimited-${variant.id}`}
@@ -438,59 +599,42 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
         </RadioGroupItem>
       </RadioGroup>
 
-      {/* Expiry tracking — visually separated from product type cards */}
-      <div className="space-y-3">
-        <div className="flex items-center gap-3">
-          <div className="h-px flex-1 bg-border" />
-          <Typography as="span" variant="eyebrow" weight="medium" className="text-xs">
-            {t("additionalOptions")}
-          </Typography>
-          <div className="h-px flex-1 bg-border" />
-        </div>
-        <div className="flex flex-col gap-2">
+      {/* Físico / Digital choice — also silently defaults trackInventory, see handleTypeChange */}
+      <RadioGroup
+        value={isDigital ? "digital" : "physical"}
+        onValueChange={handleTypeChange}
+        className="grid grid-cols-1 sm:grid-cols-2 gap-3"
+      >
+        <RadioGroupItem value="physical" asChild>
           <Item
             layout="horizontal"
-            size="sm"
-            icon={<Package className="h-5 w-5" />}
+            size="md"
+            icon={<Package className="size-5" />}
             iconVariant="primary"
-            label={tConfig("inventoryLabel")}
-            description={tConfig("inventoryDescription")}
+            label={tType("physicalLabel")}
+            description={tType("physicalDescription")}
             interactive
             hover="primary"
-            onClick={() => handleTrackInventoryToggle(!trackInventory)}
-            suffix={
-              <Switch
-                checked={trackInventory}
-                size="sm"
-                className="pointer-events-none"
-                tabIndex={-1}
-                aria-hidden
-              />
-            }
+            selected={!isDigital}
+            className={isDigital ? "opacity-50" : undefined}
           />
+        </RadioGroupItem>
+
+        <RadioGroupItem value="digital" asChild>
           <Item
             layout="horizontal"
-            size="sm"
-            icon={<CalendarClock className="h-5 w-5" />}
+            size="md"
+            icon={<FileDown className="size-5" />}
             iconVariant="primary"
-            label={tConfig("tracksExpiryLabel")}
-            description={tConfig("tracksExpiryDescription")}
+            label={tType("digitalLabel")}
+            description={tType("digitalDescription")}
             interactive
             hover="primary"
-            className={!trackInventory ? "opacity-50 pointer-events-none" : undefined}
-            onClick={() => handleTracksExpiryToggle(!tracksExpiry)}
-            suffix={
-              <Switch
-                checked={tracksExpiry}
-                size="sm"
-                className="pointer-events-none"
-                tabIndex={-1}
-                aria-hidden
-              />
-            }
+            selected={isDigital}
+            className={!isDigital ? "opacity-50" : undefined}
           />
-        </div>
-      </div>
+        </RadioGroupItem>
+      </RadioGroup>
 
       {/* Simple product fields / Variants section */}
       <AnimatePresence mode="wait">
@@ -516,29 +660,25 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
                   autoFocus
                 />
                 <div className="flex flex-col gap-2">
-                  <NumberField
-                    name="stock"
-                    label={t("stockLabel")}
-                    placeholder="0"
-                    prefix={<Boxes />}
-                    allowDecimals={false}
-                    min={0}
-                    disabled={!trackInventory || tracksExpiry || unlimitedStock}
-                    tooltip={
-                      !trackInventory ? t("stockInventoryDisabledTooltip") :
-                      tracksExpiry ? t("stockExpiryManagedTooltip") : undefined
-                    }
-                  />
+                  {trackInventory && (
+                    <NumberField
+                      name="stock"
+                      label={t("stockLabel")}
+                      placeholder="0"
+                      prefix={<Boxes />}
+                      allowDecimals={false}
+                      min={0}
+                      disabled={tracksExpiry}
+                      tooltip={tracksExpiry ? t("stockExpiryManagedTooltip") : undefined}
+                    />
+                  )}
                   <div className="flex items-center gap-2">
                     <Switch
                       id={unlimitedStockId}
                       size="sm"
-                      checked={unlimitedStock}
+                      checked={!trackInventory}
                       disabled={tracksExpiry}
-                      onCheckedChange={(checked) => {
-                        setUnlimitedStock(checked);
-                        simpleVariantMethods.setValue("stock", checked ? null : 0, { shouldValidate: true });
-                      }}
+                      onCheckedChange={(checked) => handleTrackInventoryToggle(!checked)}
                     />
                     <Label htmlFor={unlimitedStockId} className="text-sm text-muted-foreground cursor-pointer">
                       {t("unlimitedStockLabel")}
@@ -546,98 +686,6 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
                   </div>
                 </div>
               </div>
-              {tracksExpiry && (
-                <div className="flex flex-col gap-1.5">
-                  <Link
-                    href={`/${locale}/stores/${subdomain}/operations/expiry`}
-                    target="_blank"
-                    className="inline-flex items-center gap-1 text-sm text-primary hover:underline w-fit"
-                  >
-                    <ExternalLink className="size-3.5" />
-                    {t("expiryManageLink")}
-                  </Link>
-                  {simpleVariant.stock != null && simpleVariant.stock > 0 && (
-                    <p className="flex items-center gap-1.5 text-xs text-yellow-500">
-                      <AlertCircle className="size-3.5 shrink-0" />
-                      {t("expiryStockWarning", { count: simpleVariant.stock ?? 0 })}
-                    </p>
-                  )}
-                </div>
-              )}
-
-              {/* Initial batch section — shown when expiry tracking is enabled */}
-              <AnimatePresence>
-                {tracksExpiry && (
-                  <motion.div
-                    key="initial-batch"
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: "auto" }}
-                    exit={{ opacity: 0, height: 0 }}
-                    transition={{ duration: 0.2, ease: "easeOut" }}
-                    className="overflow-hidden"
-                  >
-                    <div className="border rounded-lg p-4 space-y-4">
-                      <p className="text-sm font-medium">{tConfig("initialBatchTitle")}</p>
-                      <p className="text-xs text-muted-foreground">{tConfig("initialBatchDescription")}</p>
-
-                      <div className="grid grid-cols-2 gap-3">
-                        <div className="space-y-1.5">
-                          <Label className="text-sm">{tConfig("initialBatchBranchLabel")}</Label>
-                          <Select
-                            value={initialBatch?.branchId ?? ""}
-                            onValueChange={(val) => updateInitialBatch({ branchId: val })}
-                          >
-                            <SelectTrigger>
-                              <SelectValue placeholder={tConfig("initialBatchBranchPlaceholder")} />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {branches.map((b) => (
-                                <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        </div>
-                        <NumberField
-                          value={initialBatch?.quantity}
-                          controlledOnChange={(val) => updateInitialBatch({ quantity: val })}
-                          label={tConfig("initialBatchQuantityLabel")}
-                          placeholder="0"
-                          prefix={<Boxes />}
-                          allowDecimals={false}
-                          min={1}
-                        />
-                      </div>
-
-                      <div className="grid grid-cols-2 gap-3">
-                        <div className="space-y-1.5">
-                          <Label className="text-sm">{tConfig("initialBatchExpiryLabel")}</Label>
-                          <div className="relative">
-                            <CalendarDays className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
-                            <Input
-                              type="date"
-                              className="pl-9"
-                              value={initialBatch?.expiryDate ?? ""}
-                              onChange={(e) => handleExpiryDateChange(e.target.value)}
-                            />
-                          </div>
-                        </div>
-                        <div className="space-y-1.5">
-                          <Label className="text-sm">{tConfig("initialBatchCodeLabel")}</Label>
-                          <div className="relative">
-                            <Hash className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
-                            <Input
-                              className="pl-9"
-                              placeholder={tConfig("initialBatchCodePlaceholder")}
-                              value={initialBatch?.batchCode ?? ""}
-                              onChange={(e) => handleBatchCodeChange(e.target.value)}
-                            />
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <InputField
                   name="sku"
@@ -660,6 +708,227 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
                 />
               </div>
             </FormProvider>
+
+            {/* Físico / Digital detail fields — simple product only; for
+                variant products these are set later, per variant. */}
+            <AnimatePresence mode="wait">
+              {!isDigital && physical && (
+                <motion.div
+                  key="physical-details"
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.2, ease: "easeOut" }}
+                >
+                  <FormProvider {...physicalMethods}>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="space-y-1.5">
+                        <Label>{tType("weightLabel")}</Label>
+                        <div className="flex gap-2 items-end">
+                          <div className="flex-1">
+                            <NumberField
+                              name="weight"
+                              label={tType("weightLabel")}
+                              hideLabel
+                              placeholder="0.00"
+                              prefix={<Weight />}
+                              min={0}
+                              step={0.01}
+                              onChange={(val) => handlePhysicalChange("weight", val)}
+                            />
+                          </div>
+                          <Select
+                            value={physical.weightUnit}
+                            onValueChange={(value) =>
+                              handlePhysicalChange("weightUnit", value as "kg" | "lb" | "g" | "oz")
+                            }
+                          >
+                            <SelectTrigger className="w-22.5">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="kg">kg</SelectItem>
+                              <SelectItem value="g">g</SelectItem>
+                              <SelectItem value="lb">lb</SelectItem>
+                              <SelectItem value="oz">oz</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <Label>{tType("widthLabel")}</Label>
+                        <div className="flex gap-2 items-end">
+                          <div className="flex-1">
+                            <NumberField
+                              name="width"
+                              label={tType("widthLabel")}
+                              hideLabel
+                              placeholder="0.00"
+                              prefix={<ArrowLeftRight />}
+                              min={0}
+                              step={0.01}
+                              onChange={(val) => handlePhysicalChange("width", val)}
+                            />
+                          </div>
+                          <Select
+                            value={physical.widthUnit}
+                            onValueChange={(value) => handlePhysicalChange("widthUnit", value as "cm" | "in" | "m")}
+                          >
+                            <SelectTrigger className="w-22.5">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="cm">cm</SelectItem>
+                              <SelectItem value="in">in</SelectItem>
+                              <SelectItem value="m">m</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <Label>{tType("heightLabel")}</Label>
+                        <div className="flex gap-2 items-end">
+                          <div className="flex-1">
+                            <NumberField
+                              name="height"
+                              label={tType("heightLabel")}
+                              hideLabel
+                              placeholder="0.00"
+                              prefix={<ArrowUpDown />}
+                              min={0}
+                              step={0.01}
+                              onChange={(val) => handlePhysicalChange("height", val)}
+                            />
+                          </div>
+                          <Select
+                            value={physical.heightUnit}
+                            onValueChange={(value) => handlePhysicalChange("heightUnit", value as "cm" | "in" | "m")}
+                          >
+                            <SelectTrigger className="w-22.5">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="cm">cm</SelectItem>
+                              <SelectItem value="in">in</SelectItem>
+                              <SelectItem value="m">m</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <Label>{tType("depthLabel")}</Label>
+                        <div className="flex gap-2 items-end">
+                          <div className="flex-1">
+                            <NumberField
+                              name="depth"
+                              label={tType("depthLabel")}
+                              hideLabel
+                              placeholder="0.00"
+                              prefix={<Box />}
+                              min={0}
+                              step={0.01}
+                              onChange={(val) => handlePhysicalChange("depth", val)}
+                            />
+                          </div>
+                          <Select
+                            value={physical.depthUnit}
+                            onValueChange={(value) => handlePhysicalChange("depthUnit", value as "cm" | "in" | "m")}
+                          >
+                            <SelectTrigger className="w-22.5">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="cm">cm</SelectItem>
+                              <SelectItem value="in">in</SelectItem>
+                              <SelectItem value="m">m</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+                    </div>
+                  </FormProvider>
+                </motion.div>
+              )}
+
+              {isDigital && digital && (
+                <motion.div
+                  key="digital-details"
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.2, ease: "easeOut" }}
+                  className="space-y-4"
+                >
+                  <FormProvider {...digitalMethods}>
+                    <InputField
+                      name="downloadUrl"
+                      label={tType("downloadUrlLabel")}
+                      placeholder={tType("downloadUrlPlaceholder")}
+                      type="url"
+                      startIcon={<LinkIcon />}
+                      tooltip={tType("downloadUrlTooltip")}
+                      onChange={(e) => handleDigitalChange("downloadUrl", e.target.value)}
+                    />
+
+                    <div className="grid grid-cols-2 gap-4">
+                      <InputField
+                        name="fileName"
+                        label={tType("fileNameLabel")}
+                        placeholder={tType("fileNamePlaceholder")}
+                        startIcon={<FileText />}
+                        onChange={(e) => handleDigitalChange("fileName", e.target.value)}
+                      />
+                      <InputField
+                        name="fileType"
+                        label={tType("fileTypeLabel")}
+                        placeholder={tType("fileTypePlaceholder")}
+                        startIcon={<Layers />}
+                        tooltip={tType("fileTypeTooltip")}
+                        onChange={(e) => handleDigitalChange("fileType", e.target.value)}
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4">
+                      <NumberField
+                        name="fileSize"
+                        label={tType("fileSizeLabel")}
+                        placeholder="0"
+                        prefix={<HardDrive />}
+                        suffix="MB"
+                        min={0}
+                        step={0.01}
+                        onChange={(val) => handleDigitalChange("fileSize", val ?? 0)}
+                      />
+                      <InputField
+                        placeholder=""
+                        name="expirationDate"
+                        label={tType("expirationDateLabel")}
+                        type="date"
+                        startIcon={<CalendarX />}
+                        tooltip={tType("expirationDateTooltip")}
+                        onChange={(e) =>
+                          handleDigitalChange("expirationDate", e.target.value ? new Date(e.target.value) : null)
+                        }
+                      />
+                    </div>
+
+                    <NumberField
+                      name="downloadLimit"
+                      label={tType("downloadLimitLabel")}
+                      placeholder={tType("downloadLimitPlaceholder")}
+                      prefix={<Download />}
+                      allowDecimals={false}
+                      min={0}
+                      description={tType("downloadLimitDescription")}
+                      onChange={(val) => handleDigitalChange("downloadLimit", val)}
+                    />
+                  </FormProvider>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </motion.div>
         )}
 
@@ -963,6 +1232,135 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Control de vencimientos — hidden entirely for digital products.
+          Always at the end: by this point físico/digital is already decided. */}
+      {!isDigital && (
+        <div className="space-y-3">
+          <div className="flex items-center gap-3">
+            <div className="h-px flex-1 bg-border" />
+            <Typography as="span" variant="eyebrow" weight="medium" className="text-xs">
+              {t("additionalOptions")}
+            </Typography>
+            <div className="h-px flex-1 bg-border" />
+          </div>
+          <Item
+            layout="horizontal"
+            size="sm"
+            icon={<CalendarClock className="h-5 w-5" />}
+            iconVariant="primary"
+            label={tConfig("tracksExpiryLabel")}
+            description={tConfig("tracksExpiryDescription")}
+            interactive
+            hover="primary"
+            onClick={() => handleTracksExpiryToggle(!tracksExpiry)}
+            suffix={
+              <Switch
+                checked={tracksExpiry}
+                size="sm"
+                className="pointer-events-none"
+                tabIndex={-1}
+                aria-hidden
+              />
+            }
+          />
+
+          {!hasVariants && tracksExpiry && (
+            <div className="flex flex-col gap-1.5">
+              <Link
+                href={`/${locale}/stores/${subdomain}/operations/expiry`}
+                target="_blank"
+                className="inline-flex items-center gap-1 text-sm text-primary hover:underline w-fit"
+              >
+                <ExternalLink className="size-3.5" />
+                {t("expiryManageLink")}
+              </Link>
+              {simpleVariant.stock != null && simpleVariant.stock > 0 && (
+                <p className="flex items-center gap-1.5 text-xs text-yellow-500">
+                  <AlertCircle className="size-3.5 shrink-0" />
+                  {t("expiryStockWarning", { count: simpleVariant.stock ?? 0 })}
+                </p>
+              )}
+            </div>
+          )}
+
+          {/* Lote inicial — not optional once vencimiento is on: turn the
+              switch off instead of leaving this empty. Simple product only
+              in this phase; variant products manage lotes from Vencimientos. */}
+          <AnimatePresence>
+            {!hasVariants && tracksExpiry && (
+              <motion.div
+                key="initial-batch"
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.2, ease: "easeOut" }}
+                className="overflow-hidden"
+              >
+                <div className="border rounded-lg p-4 space-y-4">
+                  <p className="text-sm font-medium">{tConfig("initialBatchTitle")}</p>
+                  <p className="text-xs text-muted-foreground">{tConfig("initialBatchDescription")}</p>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-1.5">
+                      <Label className="text-sm">{tConfig("initialBatchBranchLabel")}</Label>
+                      <Select
+                        value={initialBatch?.branchId ?? ""}
+                        onValueChange={(val) => updateInitialBatch({ branchId: val })}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder={tConfig("initialBatchBranchPlaceholder")} />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {branches.map((b) => (
+                            <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <NumberField
+                      value={initialBatch?.quantity}
+                      controlledOnChange={(val) => updateInitialBatch({ quantity: val })}
+                      label={tConfig("initialBatchQuantityLabel")}
+                      placeholder="0"
+                      prefix={<Boxes />}
+                      allowDecimals={false}
+                      min={1}
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-1.5">
+                      <Label className="text-sm">{tConfig("initialBatchExpiryLabel")}</Label>
+                      <div className="relative">
+                        <CalendarDays className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+                        <Input
+                          type="date"
+                          className="pl-9"
+                          value={initialBatch?.expiryDate ?? ""}
+                          onChange={(e) => handleExpiryDateChange(e.target.value)}
+                        />
+                      </div>
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label className="text-sm">{tConfig("initialBatchCodeLabel")}</Label>
+                      <div className="relative">
+                        <Hash className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+                        <Input
+                          className="pl-9"
+                          placeholder={tConfig("initialBatchCodePlaceholder")}
+                          value={initialBatch?.batchCode ?? ""}
+                          onChange={(e) => handleBatchCodeChange(e.target.value)}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      )}
     </div>
   );
 }

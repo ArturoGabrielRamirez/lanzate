@@ -20,11 +20,10 @@ export const PRODUCT_IMAGE_CONFIG = MEDIA_CONFIGS['product-image'];
  * Steps:
  * 1. Basic Info - name, description, slug, brand, status, SEO
  * 2. Media - product images
- * 3. Options/Variants - attributes and variant combinations
- * 4. Type Specific - physical vs digital product settings
- * 5. Configurations - inventory, pricing, promotions
+ * 3. Options/Variants - attributes, variant combinations, physical vs digital, inventory/expiry tracking
+ * 4. Configurations - featured, new, promotions
  */
-export const CREATE_PRODUCT_TOTAL_STEPS = 5;
+export const CREATE_PRODUCT_TOTAL_STEPS = 4;
 
 /**
  * Initial form values for product creation

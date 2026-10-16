@@ -4066,11 +4066,7 @@
         },
         "optionsVariants": {
           "label": "Options",
-          "description": "Variants and SKUs"
-        },
-        "typeSpecific": {
-          "label": "Details",
-          "description": "Type-specific info"
+          "description": "Variants, type, and SKUs"
         },
         "configurations": {
           "label": "Config",
@@ -4121,7 +4117,7 @@
           "tracksExpiryLabel": "Expiry tracking",
           "tracksExpiryDescription": "Stock managed by batches with expiry dates.",
           "branchLoadError": "Could not load branches",
-          "initialBatchTitle": "Initial batch (optional)",
+          "initialBatchTitle": "Initial batch",
           "initialBatchDescription": "If you already have stock in transit or storage, register it now. You can add more batches later from Operations → Expiry.",
           "initialBatchBranchLabel": "Branch",
           "initialBatchBranchPlaceholder": "Select a branch",
@@ -4272,14 +4268,10 @@
           "subtitle": "Upload your product images. The first image will be the main one."
         },
         "3": {
-          "title": "Options & Variants",
-          "subtitle": "Configure product options (size, color, etc.) to generate variants with individual prices."
+          "title": "Options, Variants & Type",
+          "subtitle": "Configure product options (size, color, etc.), whether it's physical or digital, and generate variants with individual prices."
         },
         "4": {
-          "title": "Product Type",
-          "subtitle": "Select whether your product is physical or digital and configure the specific details."
-        },
-        "5": {
           "title": "Configurations",
           "subtitle": "Configure additional product options."
         }
@@ -4517,14 +4509,10 @@
           "subtitle": "Manage your product images."
         },
         "3": {
-          "title": "Options & Variants",
-          "subtitle": "Update product options and their variants."
+          "title": "Options, Variants & Type",
+          "subtitle": "Update product options, their variants, and whether it's physical or digital."
         },
         "4": {
-          "title": "Product Type",
-          "subtitle": "Update the physical or digital configuration."
-        },
-        "5": {
           "title": "Configurations",
           "subtitle": "Update additional product options."
         }
