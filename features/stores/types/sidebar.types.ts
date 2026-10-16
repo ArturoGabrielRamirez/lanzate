@@ -10,6 +10,7 @@ export interface FixedNavLabels {
   analytics: string
   promotions: string
   settings: string
+  guide: string
 }
 
 export interface SubNavLabels {
