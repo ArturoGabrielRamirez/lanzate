@@ -4167,6 +4167,7 @@
           "valuePlaceholder": "E.g. S",
           "valueTooltip": "The option value, for example: S, M, L for Size; Red, Blue for Color.",
           "variantsTitle": "Variants ({count})",
+          "variantsPricedCount": "{priced} of {total} priced",
           "variantColumnVariant": "Variant",
           "variantColumnSku": "SKU",
           "variantColumnPrice": "Price",

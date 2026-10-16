@@ -348,6 +348,7 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
 
   const editingOption = options.find((opt) => opt.id === editingOptionId) ?? null;
   const isNewOption = !!editingOption && editingOption.name === "" && editingOption.values.length === 0;
+  const pricedVariantsCount = variantsList.filter((v) => v.price > 0).length;
 
   /**
    * Price field for a variant row — shared between the desktop table and the
@@ -871,9 +872,14 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
                   transition={{ duration: 0.2, ease: "easeOut" }}
                   className="space-y-4"
                 >
-                  <h3 className="text-lg font-medium">
-                    {t("variantsTitle", { count: variantsList.length })}
-                  </h3>
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-lg font-medium">
+                      {t("variantsTitle", { count: variantsList.length })}
+                    </h3>
+                    <span className={`text-sm ${pricedVariantsCount === variantsList.length ? "text-emerald-500" : "text-muted-foreground"}`}>
+                      {t("variantsPricedCount", { priced: pricedVariantsCount, total: variantsList.length })}
+                    </span>
+                  </div>
 
                   {/* Mobile: stacked cards — an HTML table forces horizontal
                       scrolling at this width, which hides the Stock field and
