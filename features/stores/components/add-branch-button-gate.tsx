@@ -81,7 +81,7 @@ export function AddBranchButtonGate({
       trigger={
         <Button variant="default" size="sm" className={className}>
           <Plus className="h-4 w-4" />
-          <span className="text-xs font-medium">{t("button")}</span>
+          <span className="text-xs font-medium hidden md:block">{t("button")}</span>
         </Button>
       }
     />

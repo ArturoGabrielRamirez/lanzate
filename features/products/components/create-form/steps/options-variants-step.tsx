@@ -368,7 +368,7 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
       <RadioGroup
         value={hasVariants ? "variants" : "simple"}
         onValueChange={(v) => handleToggleVariants(v === "variants")}
-        className="grid grid-cols-2 gap-3"
+        className="grid grid-cols-1 sm:grid-cols-2 gap-3"
       >
         <RadioGroupItem value="simple" asChild>
           <Item
@@ -409,31 +409,47 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
           </Typography>
           <div className="h-px flex-1 bg-border" />
         </div>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="flex flex-col gap-2">
           <Item
             layout="horizontal"
-            size="md"
+            size="sm"
             icon={<Package className="h-5 w-5" />}
             iconVariant="primary"
             label={tConfig("inventoryLabel")}
             description={tConfig("inventoryDescription")}
             interactive
             hover="primary"
-            selected={trackInventory}
             onClick={() => handleTrackInventoryToggle(!trackInventory)}
+            suffix={
+              <Switch
+                checked={trackInventory}
+                size="sm"
+                className="pointer-events-none"
+                tabIndex={-1}
+                aria-hidden
+              />
+            }
           />
           <Item
             layout="horizontal"
-            size="md"
+            size="sm"
             icon={<CalendarClock className="h-5 w-5" />}
             iconVariant="primary"
             label={tConfig("tracksExpiryLabel")}
             description={tConfig("tracksExpiryDescription")}
             interactive
             hover="primary"
-            selected={tracksExpiry}
             className={!trackInventory ? "opacity-50 pointer-events-none" : undefined}
             onClick={() => handleTracksExpiryToggle(!tracksExpiry)}
+            suffix={
+              <Switch
+                checked={tracksExpiry}
+                size="sm"
+                className="pointer-events-none"
+                tabIndex={-1}
+                aria-hidden
+              />
+            }
           />
         </div>
       </div>

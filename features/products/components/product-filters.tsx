@@ -135,7 +135,7 @@ export function ProductFilters({ className = "", storeId, accountType, currentPr
 
   return (
     <div className={cn("flex flex-col gap-4", className)}>
-      <div className="flex gap-3 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex gap-2 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-1 flex-col gap-3 md:flex-row md:items-center">
           <div className="flex w-full items-center gap-2">
             <div className="flex-1 md:flex-none md:w-55">
@@ -190,11 +190,12 @@ export function ProductFilters({ className = "", storeId, accountType, currentPr
               <DialogTrigger asChild>
                 <Button
                   variant="outline"
-                  size="sm"
-                  className="relative h-9 gap-2 px-3 rounded-[4px]"
+                  size="lg"
+                  className="relative gap-2 rounded-[4px]"
                   aria-label={t("products.filters.filterButtonAria")}
+                  
                 >
-                  <Filter className="h-4 w-4" />
+                  <Filter />
                   <span className="text-xs font-medium max-md:hidden">
                     {t("products.filters.filterButton")}
                   </span>
