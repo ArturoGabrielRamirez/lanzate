@@ -1,7 +1,7 @@
 "use client";
 
 import { yupResolver } from "@hookform/resolvers/yup";
-import { AlertCircle, Boxes, CalendarClock, CalendarDays, DollarSign, ExternalLink, Hash, Info, Layers, Package, Plus, ScanLine, Tag, Trash2, X, ChevronDown, ChevronUp } from "lucide-react";
+import { AlertCircle, Boxes, CalendarClock, CalendarDays, DollarSign, ExternalLink, Hash, Info, Layers, Package, Plus, ScanLine, Tag, Trash2, X } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -12,6 +12,13 @@ import { toast } from "sonner";
 import { v4 as uuidv4 } from "uuid";
 
 import { Button } from "@/features/global/components/button/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/features/global/components/dialog/dialog";
 import { InputField, NumberField } from "@/features/global/components/form";
 import { Item } from "@/features/global/components/item/item";
 import { BarcodeScannerButton } from "@/features/global/components/media/camera/barcode-scanner-button";
@@ -27,11 +34,6 @@ import type {
   CreateProductVariantForm,
 } from "@/features/products/types";
 import { mergeVariantCombinations } from "@/features/products/utils";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/features/shadcn/components/ui/collapsible";
 import { Input } from "@/features/shadcn/components/ui/input";
 import { Label } from "@/features/shadcn/components/ui/label";
 import {
@@ -154,10 +156,8 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
     });
   };
 
-  const [expandedOptions, setExpandedOptions] = useState<Set<string>>(
-    new Set()
-  );
-  const [lastAddedOptionId, setLastAddedOptionId] = useState<string | null>(null);
+  // Which option is open in the add/edit drawer — null means the drawer is closed.
+  const [editingOptionId, setEditingOptionId] = useState<string | null>(null);
   const [tagInputs, setTagInputs] = useState<Record<string, string>>({});
 
   // Local RHF form for simple variant (price & stock)
@@ -247,8 +247,7 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
         options: [...options, newOption],
       },
     });
-    setExpandedOptions((prev) => new Set([...prev, newOption.id]));
-    setLastAddedOptionId(newOption.id);
+    setEditingOptionId(newOption.id);
   };
 
   /**
@@ -279,6 +278,7 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
         variants: newVariants,
       },
     });
+    setEditingOptionId((prev) => (prev === optionId ? null : prev));
   };
 
   /**
@@ -346,20 +346,57 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
     });
   };
 
+  const editingOption = options.find((opt) => opt.id === editingOptionId) ?? null;
+  const isNewOption = !!editingOption && editingOption.name === "" && editingOption.values.length === 0;
+
   /**
-   * Toggle option expanded state
+   * Price field for a variant row — shared between the desktop table and the
+   * mobile stacked cards, which only differ in width (table cell vs full card).
    */
-  const toggleOptionExpanded = (optionId: string) => {
-    setExpandedOptions((prev) => {
-      const newSet = new Set(prev);
-      if (newSet.has(optionId)) {
-        newSet.delete(optionId);
-      } else {
-        newSet.add(optionId);
-      }
-      return newSet;
-    });
-  };
+  const renderVariantPriceField = (variant: CreateProductVariantForm, fullWidth: boolean) => (
+    <NumberField
+      value={variant.price}
+      controlledOnChange={(val) => handleUpdateVariant(variant.id, "price", val ?? 0)}
+      label={t("variantColumnPrice")}
+      hideLabel
+      placeholder={t("pricePlaceholder")}
+      prefix={<DollarSign />}
+      //tooltip={t("variantPriceTooltip")}
+      min={0}
+      step={0.01}
+      className={`${fullWidth ? "w-full" : "w-40"} h-8`}
+    />
+  );
+
+  /** Stock field + "unlimited" switch for a variant row — same sharing as above. */
+  const renderVariantStockField = (variant: CreateProductVariantForm, fullWidth: boolean) => (
+    <div className="flex flex-col gap-1.5 align-baseline">
+      <NumberField
+        value={variant.stock}
+        controlledOnChange={(val) => handleUpdateVariant(variant.id, "stock", val)}
+        label={t("variantColumnStock")}
+        hideLabel
+        placeholder="0"
+        prefix={<Boxes />}
+        //tooltip={t("variantStockTooltip")}
+        allowDecimals={false}
+        min={0}
+        disabled={variant.stock === null}
+        className={`${fullWidth ? "w-full" : "w-40"} h-8`}
+      />
+      <div className="flex items-center gap-1.5">
+        <Switch
+          id={`unlimited-${variant.id}`}
+          size="sm"
+          checked={variant.stock === null}
+          onCheckedChange={(checked) => handleUpdateVariant(variant.id, "stock", checked ? null : 0)}
+        />
+        <Label htmlFor={`unlimited-${variant.id}`} className="text-xs text-muted-foreground cursor-pointer whitespace-nowrap">
+          {t("unlimitedStockLabel")}
+        </Label>
+      </div>
+    </div>
+  );
 
   return (
     <div className="space-y-6">
@@ -654,21 +691,19 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
               </div>
             )}
 
-            {/* Options Section */}
+            {/* Options Section — a compact list; naming/values happen in the drawer below */}
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="text-lg font-medium">{t("optionsTitle")}</h3>
-                <div className="flex items-center gap-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={handleAddOption}
-                  >
-                    <Plus className="h-4 w-4 mr-2" />
-                    {t("addOption")}
-                  </Button>
-                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleAddOption}
+                >
+                  <Plus className="h-4 w-4 mr-2" />
+                  {t("addOption")}
+                </Button>
               </div>
 
               <AnimatePresence>
@@ -687,118 +722,143 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
               </AnimatePresence>
 
               <AnimatePresence initial={false}>
-                {options.map((option) => (
+                {options.length > 0 && (
                   <motion.div
-                    key={option.id}
+                    key="options-list"
                     initial={{ opacity: 0, y: -4 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -4 }}
                     transition={{ duration: 0.15, ease: "easeOut" }}
+                    className="flex flex-col gap-2"
                   >
-                    <Collapsible
-                      open={expandedOptions.has(option.id)}
-                      onOpenChange={() => toggleOptionExpanded(option.id)}
-                    >
-                      <div className="border rounded-lg">
-                        <CollapsibleTrigger asChild>
-                          <div className="flex items-center justify-between px-2 py-1 cursor-pointer hover:bg-muted/50">
-                            <div className="flex items-center gap-3">
-                              {expandedOptions.has(option.id) ? (
-                                <ChevronUp className="h-4 w-4" />
-                              ) : (
-                                <ChevronDown className="h-4 w-4" />
-                              )}
-                              <span className="font-medium">
-                                {option.name || t("newOption")}
-                              </span>
-                              <span className="text-sm text-muted-foreground">
-                                ({t("valuesCount", { count: option.values.length })})
-                              </span>
-                            </div>
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="icon"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleRemoveOption(option.id);
-                              }}
-                            >
-                              <Trash2 className="h-4 w-4 text-destructive" />
-                            </Button>
-                          </div>
-                        </CollapsibleTrigger>
-
-                        <CollapsibleContent>
-                          <div className="px-4 pt-3 pb-2 space-y-4 border-t">
-                            {/* Option Name */}
-                            <InputField
-                              value={option.name}
-                              onChange={(e) => handleUpdateOptionName(option.id, e.target.value)}
-                              label={t("optionNameLabel")}
-                              placeholder={t("optionNamePlaceholder")}
-                              startIcon={<Tag />}
-                              tooltip={t("optionNameTooltip")}
-                              autoFocus={option.id === lastAddedOptionId}
-                            />
-
-                            {/* Values — tag input */}
-                            <div className="space-y-1.5">
-                              <label className="text-sm font-medium">{t("valuesLabel")}</label>
-                              <div
-                                className="flex flex-wrap items-center gap-1.5 min-h-10 px-3 py-2 rounded-md border border-input bg-background focus-within:ring-1 focus-within:ring-ring cursor-text"
-                                onClick={() => document.getElementById(`tag-input-${option.id}`)?.focus()}
-                              >
-                                <AnimatePresence initial={false}>
-                                  {option.values.map((value) => (
-                                    <motion.span
-                                      key={value.id}
-                                      initial={{ opacity: 0, scale: 0.85 }}
-                                      animate={{ opacity: 1, scale: 1 }}
-                                      exit={{ opacity: 0, scale: 0.85 }}
-                                      transition={{ duration: 0.1 }}
-                                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-primary/10 text-primary text-sm font-medium shrink-0"
-                                    >
-                                      {value.value}
-                                      <button
-                                        type="button"
-                                        onClick={(e) => { e.stopPropagation(); handleRemoveValue(option.id, value.id); }}
-                                        className="hover:text-destructive transition-colors"
-                                        aria-label={`Eliminar ${value.value}`}
-                                      >
-                                        <X className="h-3 w-3" />
-                                      </button>
-                                    </motion.span>
-                                  ))}
-                                </AnimatePresence>
-                                <input
-                                  id={`tag-input-${option.id}`}
-                                  type="text"
-                                  value={tagInputs[option.id] ?? ""}
-                                  onChange={(e) => setTagInputs((prev) => ({ ...prev, [option.id]: e.target.value }))}
-                                  onKeyDown={(e) => {
-                                    if (e.key === "Enter" || e.key === ",") {
-                                      e.preventDefault();
-                                      handleConfirmTagValue(option.id, (tagInputs[option.id] ?? "").replace(/,+$/, ""));
-                                    } else if (e.key === "Backspace" && !tagInputs[option.id] && option.values.length > 0) {
-                                      handleRemoveValue(option.id, option.values[option.values.length - 1].id);
-                                    }
-                                  }}
-                                  onBlur={() => handleConfirmTagValue(option.id, tagInputs[option.id] ?? "")}
-                                  placeholder={option.values.length === 0 ? t("valuePlaceholder") : ""}
-                                  className="flex-1 min-w-20 outline-none bg-transparent text-sm placeholder:text-muted-foreground"
-                                />
-                              </div>
-                              <p className="text-xs text-muted-foreground">{t("valueHint")}</p>
-                            </div>
-                          </div>
-                        </CollapsibleContent>
-                      </div>
-                    </Collapsible>
+                    {options.map((option) => (
+                      <Item
+                        key={option.id}
+                        layout="horizontal"
+                        size="sm"
+                        icon={<Tag className="h-4 w-4" />}
+                        iconVariant="primary"
+                        label={option.name || t("newOption")}
+                        description={t("valuesCount", { count: option.values.length })}
+                        interactive
+                        hover="primary"
+                        onClick={() => setEditingOptionId(option.id)}
+                        suffix={
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            aria-label={t("removeOption")}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleRemoveOption(option.id);
+                            }}
+                          >
+                            <Trash2 className="h-4 w-4 text-destructive" />
+                          </Button>
+                        }
+                      />
+                    ))}
                   </motion.div>
-                ))}
+                )}
               </AnimatePresence>
             </div>
+
+            {/* Add/edit option drawer — nested inside this already-open
+                drawer-mobile dialog (vaul NestedRoot), same pattern as the
+                barcode scanner/manual-entry dialogs in step 1. */}
+            <Dialog
+              open={!!editingOption}
+              onOpenChange={(open) => !open && setEditingOptionId(null)}
+              responsive="drawer-mobile"
+              nested
+            >
+              <DialogContent size="md">
+                <DialogHeader>
+                  <DialogTitle>
+                    {isNewOption ? t("newOptionTitle") : t("editOptionTitle")}
+                  </DialogTitle>
+                </DialogHeader>
+
+                {editingOption && (
+                  <div key={editingOption.id} className="space-y-4">
+                    <InputField
+                      value={editingOption.name}
+                      onChange={(e) => handleUpdateOptionName(editingOption.id, e.target.value)}
+                      label={t("optionNameLabel")}
+                      placeholder={t("optionNamePlaceholder")}
+                      startIcon={<Tag />}
+                      tooltip={t("optionNameTooltip")}
+                      autoFocus
+                    />
+
+                    {/* Values — tag input */}
+                    <div className="space-y-1.5">
+                      <label className="text-sm font-medium">{t("valuesLabel")}</label>
+                      <div
+                        className="flex flex-wrap items-center gap-1.5 min-h-10 px-3 py-2 rounded-md border border-input bg-background focus-within:ring-1 focus-within:ring-ring cursor-text"
+                        onClick={() => document.getElementById(`tag-input-${editingOption.id}`)?.focus()}
+                      >
+                        <AnimatePresence initial={false}>
+                          {editingOption.values.map((value) => (
+                            <motion.span
+                              key={value.id}
+                              initial={{ opacity: 0, scale: 0.85 }}
+                              animate={{ opacity: 1, scale: 1 }}
+                              exit={{ opacity: 0, scale: 0.85 }}
+                              transition={{ duration: 0.1 }}
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-primary/10 text-primary text-sm font-medium shrink-0"
+                            >
+                              {value.value}
+                              <button
+                                type="button"
+                                onClick={(e) => { e.stopPropagation(); handleRemoveValue(editingOption.id, value.id); }}
+                                className="hover:text-destructive transition-colors"
+                                aria-label={`Eliminar ${value.value}`}
+                              >
+                                <X className="h-3 w-3" />
+                              </button>
+                            </motion.span>
+                          ))}
+                        </AnimatePresence>
+                        <input
+                          id={`tag-input-${editingOption.id}`}
+                          type="text"
+                          value={tagInputs[editingOption.id] ?? ""}
+                          onChange={(e) => setTagInputs((prev) => ({ ...prev, [editingOption.id]: e.target.value }))}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === ",") {
+                              e.preventDefault();
+                              handleConfirmTagValue(editingOption.id, (tagInputs[editingOption.id] ?? "").replace(/,+$/, ""));
+                            } else if (e.key === "Backspace" && !tagInputs[editingOption.id] && editingOption.values.length > 0) {
+                              handleRemoveValue(editingOption.id, editingOption.values[editingOption.values.length - 1].id);
+                            }
+                          }}
+                          onBlur={() => handleConfirmTagValue(editingOption.id, tagInputs[editingOption.id] ?? "")}
+                          placeholder={editingOption.values.length === 0 ? t("valuePlaceholder") : ""}
+                          className="flex-1 min-w-20 outline-none bg-transparent text-sm placeholder:text-muted-foreground"
+                        />
+                      </div>
+                      <p className="text-xs text-muted-foreground">{t("valueHint")}</p>
+                    </div>
+                  </div>
+                )}
+
+                <DialogFooter className="flex-row justify-between!">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={() => editingOption && handleRemoveOption(editingOption.id)}
+                  >
+                    <Trash2 className="h-4 w-4 mr-2 text-destructive" />
+                    {t("removeOption")}
+                  </Button>
+                  <Button type="button" onClick={() => setEditingOptionId(null)}>
+                    {t("doneButton")}
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
 
             {/* Variants Table */}
             <AnimatePresence>
@@ -814,7 +874,39 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
                   <h3 className="text-lg font-medium">
                     {t("variantsTitle", { count: variantsList.length })}
                   </h3>
-                  <div className="border rounded-lg overflow-x-auto">
+
+                  {/* Mobile: stacked cards — an HTML table forces horizontal
+                      scrolling at this width, which hides the Stock field and
+                      delete button off-screen. */}
+                  <div className="flex flex-col gap-3 sm:hidden">
+                    {variantsList.map((variant) => (
+                      <div
+                        key={variant.id}
+                        className={`border rounded-lg p-3 space-y-3 ${!variant.price || variant.price <= 0 ? "border-destructive/40" : ""}`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-medium text-sm min-w-0 truncate">
+                            {variant.attributeCombination}
+                          </span>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            tooltip={t("removeVariant")}
+                            aria-label={t("removeVariant")}
+                            onClick={() => handleRemoveVariant(variant.id)}
+                          >
+                            <Trash2 className="h-4 w-4 text-destructive" />
+                          </Button>
+                        </div>
+                        {renderVariantPriceField(variant, true)}
+                        {renderVariantStockField(variant, true)}
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Desktop: table — there's room for columns here. */}
+                  <div className="hidden sm:block border rounded-lg overflow-x-auto">
                     <table className="w-full text-sm">
                       <thead className="bg-muted">
                         <tr>
@@ -830,47 +922,11 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
                             <td className="p-3 font-medium">
                               {variant.attributeCombination}
                             </td>
-                            <td className={`p-3 ${!variant.price || variant.price <= 0 ? "bg-destructive/5" : ""}`}>
-                              <NumberField
-                                value={variant.price}
-                                controlledOnChange={(val) => handleUpdateVariant(variant.id, "price", val ?? 0)}
-                                label={t("variantColumnPrice")}
-                                hideLabel
-                                placeholder={t("pricePlaceholder")}
-                                prefix={<DollarSign />}
-                                tooltip={t("variantPriceTooltip")}
-                                min={0}
-                                step={0.01}
-                                className="w-40"
-                              />
+                            <td className={`p-3 align-baseline ${!variant.price || variant.price <= 0 ? "bg-destructive/5" : ""}`}>
+                              {renderVariantPriceField(variant, false)}
                             </td>
                             <td className="p-3">
-                              <div className="flex flex-col gap-1.5">
-                                <NumberField
-                                  value={variant.stock}
-                                  controlledOnChange={(val) => handleUpdateVariant(variant.id, "stock", val)}
-                                  label={t("variantColumnStock")}
-                                  hideLabel
-                                  placeholder="0"
-                                  prefix={<Boxes />}
-                                  tooltip={t("variantStockTooltip")}
-                                  allowDecimals={false}
-                                  min={0}
-                                  disabled={variant.stock === null}
-                                  className="w-40"
-                                />
-                                <div className="flex items-center gap-1.5">
-                                  <Switch
-                                    id={`unlimited-${variant.id}`}
-                                    size="sm"
-                                    checked={variant.stock === null}
-                                    onCheckedChange={(checked) => handleUpdateVariant(variant.id, "stock", checked ? null : 0)}
-                                  />
-                                  <Label htmlFor={`unlimited-${variant.id}`} className="text-xs text-muted-foreground cursor-pointer whitespace-nowrap">
-                                    {t("unlimitedStockLabel")}
-                                  </Label>
-                                </div>
-                              </div>
+                              {renderVariantStockField(variant, false)}
                             </td>
                             <td className="p-3">
                               <Button
