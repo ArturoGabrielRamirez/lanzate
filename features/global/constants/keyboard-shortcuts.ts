@@ -78,6 +78,7 @@ export const dashboardShortcuts: ShortcutEntry[] = [
 export const storeNavShortcuts: ShortcutEntry[] = [
   { keys: ['0'], label: 'statusBar.back' },
   { keys: ['1-7'], label: 'statusBar.navigate' },
+  { keys: ['G'], label: 'statusBar.guide' },
   { keys: ['C'], label: 'statusBar.createProduct' },
   { keys: ['N'], label: 'statusBar.sale' },
   H_HINT,
@@ -134,6 +135,7 @@ export const storeSettingsShortcuts: ShortcutEntry[] = [
 export const storeHelpShortcuts: ShortcutEntry[] = [
   { keys: ['0'], label: 'statusBar.back' },
   { keys: ['M'], label: 'statusBar.myStore' },
+  { keys: ['G'], label: 'statusBar.guide' },
   { keys: ['1'], label: 'statusBar.support' },
   H_HINT,
 ]
@@ -669,6 +671,12 @@ export const KEYBOARD_SHORTCUTS: ShortcutDefinition[] = [
     descriptionKey: 'shortcuts.store.settingsSave',
     category: 'store',
     conditionText: 'conditions.tabSettings',
+  },
+  // Guide (available from any store context except settings/products)
+  {
+    keyCombo: 'G',
+    descriptionKey: 'shortcuts.store.guide',
+    category: 'store',
   },
   // Tab 2 — help
   {

@@ -143,6 +143,7 @@ function StoreAdminSidebarContent({ subdomain, storeId, accessContext }: StoreAd
     analytics: t("analytics"),
     promotions: t("promotions"),
     settings: t("settings"),
+    guide: t("guide"),
   };
   const subNavLabels = {
     home: t("home"),
@@ -340,6 +341,13 @@ function StoreAdminSidebarContent({ subdomain, storeId, accessContext }: StoreAd
         title={t("help")}
         icon={<CircleHelp className="size-3.5" />}
         buttons={[
+          {
+            icon: <CircleHelp className="size-4.5" />,
+            label: t("guide"),
+            href: `${storeBase}/guide`,
+            active: segment === 'guide',
+            shortcut: ["9"],
+          },
           {
             icon: <BookOpen className="size-4.5" />,
             label: t("docs"),

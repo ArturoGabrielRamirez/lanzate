@@ -1681,7 +1681,8 @@
       "exportHistory": "Exportar Historial",
       "analytics": "Analíticas",
       "promotions": "Campañas",
-      "expiry": "Vencimientos"
+      "expiry": "Vencimientos",
+      "guide": "Guía"
     },
     "notifications": {
       "title": "Notificaciones",
@@ -5614,6 +5615,7 @@
       "settingsDanger": "Zona de peligro",
       "settingsSave": "Guardar ajustes",
       "danger": "Zona de peligro",
+      "guide": "Centro de ayuda",
       "support": "Soporte",
       "productsAll": "Todos los productos",
       "productsCategories": "Categorías de productos",
@@ -5706,6 +5708,7 @@
       "save": "Guardar",
       "myStore": "Mi Tienda",
       "home": "Inicio",
+      "guide": "Guía",
       "support": "Soporte",
       "edit": "Editar",
       "myPlan": "Mi plan",

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, CircleHelp, Settings2 } from "lucide-react";
+import { ArrowLeft, BookOpen, CircleHelp, Settings2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import type { SidebarAccessContext, StoreEmployeePermissions } from "@/features/employees/types/employee.types";
@@ -106,6 +106,13 @@ export function StoreSideNav({ subdomain, accessContext }: StoreSideNavProps) {
   const canAccessSettings = canSeeSection(accessContext, ["can_manage_store"]);
 
   const footerItems: NavBtn[] = [
+    {
+      icon: <BookOpen className="size-4.5" />,
+      label: t("guide"),
+      href: `${storeBase}/guide`,
+      active: segment === "guide",
+      shortcut: ["G"],
+    },
     {
       icon: <CircleHelp className="size-4.5" />,
       label: t("help"),
