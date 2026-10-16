@@ -5,11 +5,11 @@ Actualizar al abrir/cerrar cada rama.
 
 ---
 
-## Estado actual — 2026-10-15
+## Estado actual — 2026-10-16
 
-### Versión activa: v0.99.1 → en curso: `feature/refund-polish`
+### Versión activa: v0.100.4 → en curso: `feature/navi-context-persistence`
 
-**Rama actual:** `feature/refund-polish` — Botón "Devolver" unificado por método de pago + fix de mpPaymentId en flujo QR
+**Rama anterior:** `feature/refund-polish` — ✅ mergeado a dev (v0.100.4)
 
 #### Scope de `feature/refund-polish`
 
@@ -218,8 +218,7 @@ Para productos con `tracksExpiry = true` y lotes near-expiry, badge discreto en 
 4. `feature/mp-chargeback-dispute` + `feature/mp-point` — pendiente (hardware + decisión de diseño)
 
 ### Próxima prioridad sugerida
-- `feature/refund-polish` ← **EN CURSO** — botón unificado + fix mpPaymentId QR
-- `feature/navi-context-persistence` ← **SIGUIENTE** post refund-polish — chat Navi en Zustand global, selector de tienda desde /dashboard, contexto empleado
+- `feature/navi-context-persistence` ← **EN CURSO** — chat Navi en Zustand global, selector de tienda desde /dashboard, contexto empleado
 - `feature/fast-product-entry` — carga masiva productos: nombre+precio+stock+Enter, lista acumulativa, batch create
 
 ---
@@ -246,6 +245,7 @@ Para productos con `tracksExpiry = true` y lotes near-expiry, badge discreto en 
 | — | `feature/mp-pos-media` | ✅ v0.97.9 | MEDIA/BAJA deuda: badge comisión QR, tooltip (i), branding SiMercadopago, K shortcut Cuenta MP, cobros en drawer, grid fix |
 | — | `feature/new-styles` | ✅ v0.98.0 (compañero) | Nuevo diseño industrial para listas, card row components, store-card, logo carousel, benefits section, team page |
 | — | `feature/mp-order-refund` | ✅ v0.99.1 | Refund vía API MP post-cancelación, email fallback comprador, banner CancelOrderDialog actualizado |
+| — | `feature/refund-polish` | ✅ v0.100.4 | Botón "Devolver" unificado por método (MP API / manual), hints CARD/TRANSFER, cancel bloqueado en COMPLETED |
 | — | `fix/orders-list-auth` | ✅ v0.77.7 | `getStoreOrdersAction` sin auth |
 | — | `fix/orders-granular-permissions` | ✅ v0.77.8 | Permisos granulares en todas las order actions |
 | — | `fix/mp-webhook-signature` | ✅ v0.77.9 | Webhook unificado + firma HMAC + chargebacks |
@@ -578,7 +578,7 @@ Mostrar "otros locales cobran entre $X y $Y" implica exponer datos financieros d
 ---
 
 ## Versión actual
-**v0.99.1** — dev estable
+**v0.100.4** — dev estable
 
 ### Deuda técnica abierta de `feature/mp-order-refund` (audit 2026-10-14)
 
