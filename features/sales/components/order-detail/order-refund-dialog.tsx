@@ -187,13 +187,22 @@ function MpRefundEntry({
 function ManualRefundForm({
   orderId,
   refundableAmount,
+  method,
   onSuccess,
 }: {
   orderId: string
   refundableAmount: number
+  method?: string | null
   onSuccess: () => void
 }) {
   const t = useTranslations('orders')
+
+  const methodHint =
+    method === 'CARD'
+      ? t('detail.refundMethodHintCard')
+      : method === 'TRANSFER'
+        ? t('detail.refundMethodHintTransfer')
+        : null
 
   return (
     <Form<RefundOrderFormValues>
@@ -215,6 +224,11 @@ function ManualRefundForm({
       }}
     >
       <div className="space-y-4 py-4">
+        {methodHint && (
+          <p className="text-sm text-muted-foreground rounded-md border border-border bg-muted/40 px-3 py-2.5">
+            {methodHint}
+          </p>
+        )}
         <NumberField
           name="amount"
           label={t('detail.paymentAmount')}
@@ -261,6 +275,9 @@ export function OrderRefundDialog({
   const mpEntry = entries.find((e) => e.method === 'MERCADOPAGO' && e.mpPaymentId)
   const hasMpWithId = !!mpEntry
 
+  const nonMpEntries = entries.filter((e) => !(e.method === 'MERCADOPAGO' && e.mpPaymentId))
+  const primaryMethod = nonMpEntries.length === 1 ? nonMpEntries[0].method : null
+
   return (
     <Dialog responsive="drawer-mobile" open={open} onOpenChange={onOpenChange}>
       <DialogContent
@@ -301,6 +318,7 @@ export function OrderRefundDialog({
           <ManualRefundForm
             orderId={orderId}
             refundableAmount={refundableAmount}
+            method={primaryMethod}
             onSuccess={handleSuccess}
           />
         )}

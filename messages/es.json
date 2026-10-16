@@ -3692,6 +3692,8 @@
       "lockedAmountHint": "Monto bloqueado — los pagos múltiples están desactivados en esta tienda.",
       "refundDescription": "Reembolsa hasta {amount} al cliente. Esto registra el reembolso en Lanzate — si el pago fue por MercadoPago, hacé la devolución real desde tu cuenta de MercadoPago (Actividad → Devolver dinero); no se ejecuta automáticamente desde acá.",
       "refundDescriptionManual": "Devolvé el dinero al cliente manualmente y confirmá para registrar el reembolso en Lanzate.",
+      "refundMethodHintCard": "Pago con tarjeta: coordiná la devolución desde la terminal física y registrá acá una vez procesada.",
+      "refundMethodHintTransfer": "Pago por transferencia: enviá el monto al alias o CBU del cliente antes de registrar la devolución.",
       "cancelledRefundNotice": "Esta orden está cancelada. Podés reembolsar el dinero igual — es independiente de la reposición de stock.",
       "refundReason": "Motivo del reembolso",
       "refundReasonPlaceholder": "Nota opcional para el reembolso",
