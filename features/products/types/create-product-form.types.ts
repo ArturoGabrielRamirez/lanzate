@@ -214,7 +214,7 @@ export interface CreateProductFormContentProps {
 /**
  * Available creation methods for a product
  */
-export type CreateProductMethod = "scan" | "ai" | "manual";
+export type CreateProductMethod = "barcode" | "scan" | "ai" | "manual";
 
 /**
  * Phases of the product creation dialog flow

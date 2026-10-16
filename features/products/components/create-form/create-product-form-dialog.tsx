@@ -1,11 +1,17 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useCallback, useState } from "react";
+import { toast } from "sonner";
 
 import {
   Dialog,
   DialogTrigger,
 } from "@/features/global/components/dialog/dialog";
+import { BarcodeManualEntryDialog } from "@/features/global/components/media/camera/barcode-manual-entry-dialog";
+import { BarcodeScannerDialog } from "@/features/global/components/media/camera/barcode-scanner-dialog";
+import type { MediaItem } from "@/features/global/types/media.types";
+import { lookupBarcodeAction } from "@/features/products/actions/lookup-barcode.action";
 import { useCreateProductContext } from "@/features/products/components";
 import { AiCreateProductContent } from "@/features/products/components/create-form/ai-create-product-content";
 import { CreateProductFormContent } from "@/features/products/components/create-form/create-product-form-content";
@@ -27,10 +33,15 @@ import { generateVariantCombinations } from "@/features/products/utils/generate-
  * CreateProductFormDialog - Dialog wrapper for the product creation form
  *
  * Handles dialog open/close state via context.
- * Phase "method": Method selection (scan, AI, manual).
+ * Phase "method": Method selection (barcode, scan, AI, manual).
  * Phase "scan": AI-powered camera scan flow (camera → processing → confirmation).
  * Phase "ai": AI text creation flow (textarea → processing → form).
  * Phase "form": Multi-step product creation form (pre-filled or empty).
+ *
+ * Barcode scanning isn't a phase of its own — it's an immediate action from the
+ * method screen (camera dialog, with a "write manually" fallback dialog), and a
+ * successful scan/entry jumps straight to "form" via handleBarcodeCode, same as
+ * prefillAndGoToForm does for scan/ai.
  */
 export function CreateProductFormDialog({
   trigger,
@@ -38,6 +49,9 @@ export function CreateProductFormDialog({
 }: CreateProductFormDialogProps) {
   const { isOpen, openDialog, closeDialog, setValues } = useCreateProductContext();
   const [phase, setPhase] = useState<CreateProductDialogPhase>("method");
+  const [barcodeScannerOpen, setBarcodeScannerOpen] = useState(false);
+  const [barcodeManualOpen, setBarcodeManualOpen] = useState(false);
+  const t = useTranslations("products.create.methodSelection");
 
   const handleOpenChange = useCallback(
     (open: boolean) => {
@@ -52,7 +66,9 @@ export function CreateProductFormDialog({
   );
 
   const handleMethodContinue = useCallback((method: CreateProductMethod) => {
-    if (method === "scan") {
+    if (method === "barcode") {
+      setBarcodeScannerOpen(true);
+    } else if (method === "scan") {
       setPhase("scan");
     } else if (method === "ai") {
       setPhase("ai");
@@ -101,6 +117,65 @@ export function CreateProductFormDialog({
     setPhase("method");
   }, [closeDialog]);
 
+  const handleBarcodeCode = useCallback(
+    async (code: string) => {
+      const trimmed = code.trim();
+      if (!trimmed) return;
+
+      setBarcodeScannerOpen(false);
+      setBarcodeManualOpen(false);
+
+      const result = await lookupBarcodeAction(trimmed);
+      const init = CREATE_PRODUCT_INITIAL_VALUES;
+
+      if (result.hasError || !result.payload) {
+        toast.info(t("barcodeNoMatch"));
+        setValues({ lookupBarcode: trimmed });
+        setPhase("form");
+        return;
+      }
+
+      const data = result.payload;
+      // Avoid duplicating quantity when it's already embedded in the name (common in SEPA data)
+      const quantityNumeric = data.quantity?.match(/\d+/)?.[0];
+      const quantityAlreadyInName = quantityNumeric
+        ? data.name.toLowerCase().includes(quantityNumeric)
+        : false;
+      const fullName = (data.quantity && !quantityAlreadyInName)
+        ? `${data.name} ${data.quantity}`
+        : data.name;
+
+      const contextPatch: Parameters<typeof setValues>[0] = {
+        basicInfo: {
+          ...init.basicInfo,
+          ...(data.name && { name: fullName }),
+          ...(data.brand && { brand: data.brand }),
+          ...(data.description && { description: data.description }),
+          ...(data.imageUrl && { ogImageUrl: data.imageUrl }),
+          ...(data.brand && data.name && { seoTitle: `${data.brand} - ${fullName}` }),
+        },
+        lookupBarcode: trimmed,
+      };
+
+      if (data.imageUrl) {
+        const lookupImage: MediaItem = {
+          id: `lookup-${trimmed}`,
+          url: data.imageUrl,
+          altText: data.name ?? '',
+          position: 0,
+          isPrimary: true,
+          status: 'uploaded',
+        };
+        contextPatch.media = { images: [lookupImage] };
+      }
+
+      setValues(contextPatch);
+      toast.success(t("barcodeFound"));
+      setPhase("form");
+    },
+    [setValues, t]
+  );
+
   return (
     <Dialog open={isOpen} onOpenChange={handleOpenChange} responsive="drawer-mobile">
       {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
@@ -135,6 +210,26 @@ export function CreateProductFormDialog({
           onCancel={handleCancel}
         />
       )}
+
+      {/* nested — these open from inside this dialog's own drawer-mobile; vaul's
+          NestedRoot makes the outer drawer scale back instead of both closing. */}
+      <BarcodeScannerDialog
+        open={barcodeScannerOpen}
+        onOpenChange={setBarcodeScannerOpen}
+        onScan={handleBarcodeCode}
+        onManualEntry={() => {
+          setBarcodeScannerOpen(false);
+          setBarcodeManualOpen(true);
+        }}
+        onGoBack={() => setBarcodeScannerOpen(false)}
+        nested
+      />
+      <BarcodeManualEntryDialog
+        open={barcodeManualOpen}
+        onOpenChange={setBarcodeManualOpen}
+        onSubmit={handleBarcodeCode}
+        nested
+      />
     </Dialog>
   );
 }

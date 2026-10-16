@@ -4112,11 +4112,7 @@
           "duplicateNameWarning": "Ya existe un producto con este nombre — podés continuar igual. Si tiene diferencias (talle, color, etc.), considerá agregar una variante en Opciones.",
           "statusTooltipDraft": "Borrador: no visible en la tienda ni en el POS.",
           "statusTooltipActive": "Activo: visible para clientes y disponible en el POS.",
-          "statusTooltipArchived": "Archivado: oculto permanentemente, no aparece en el POS.",
-          "barcodeLookupPlaceholder": "Buscá por código de barras para pre-cargar datos",
-          "barcodeLookupScanTooltip": "Escanear código de barras",
-          "barcodeLookupFound": "Datos pre-cargados. Revisá nombre, marca y descripción.",
-          "barcodeLookupNoMatch": "No encontramos datos para ese código. Completá los campos manualmente."
+          "statusTooltipArchived": "Archivado: oculto permanentemente, no aparece en el POS."
         },
         "configurations": {
           "inventoryLabel": "Control de inventario",
@@ -4256,6 +4252,10 @@
         "aiQuotaTooltip": "Alcanzaste el límite mensual de IA de tu plan. Mejorá tu suscripción para seguir usándola.",
         "title": "¿Cómo querés crear tu producto?",
         "description": "Elegí cómo vas a ingresar los datos de tu nuevo producto.",
+        "barcodeLabel": "Código de barras",
+        "barcodeDescription": "Escaneá el código y pre-cargamos los datos si los encontramos.",
+        "barcodeFound": "Datos pre-cargados. Revisá nombre, marca y descripción.",
+        "barcodeNoMatch": "No encontramos datos para ese código. Completá los campos manualmente.",
         "scanLabel": "Escanear producto",
         "scanDescription": "Tomá una foto y reconocemos los datos automáticamente.",
         "aiLabel": "Crear con IA",
@@ -5409,7 +5409,15 @@
       "starting": "Iniciando escáner...",
       "switchCamera": "Cambiar cámara",
       "continuousHint": "Apuntá la cámara al código de barras. Seguirá escaneando automáticamente.",
-      "singleHint": "Apuntá la cámara al código de barras para escanearlo."
+      "singleHint": "Apuntá la cámara al código de barras para escanearlo.",
+      "goBack": "Volver",
+      "manualEntryLink": "Escribir manualmente",
+      "manualEntry": {
+        "title": "Escribir código de barras",
+        "description": "Ingresá el código manualmente si no podés escanearlo.",
+        "placeholder": "Código de barras",
+        "submit": "Confirmar"
+      }
     },
     "camera": {
       "dialogTitle": "Tomar foto",

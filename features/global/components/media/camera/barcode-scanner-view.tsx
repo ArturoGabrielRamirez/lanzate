@@ -49,7 +49,7 @@ export function BarcodeScannerView({ onScan, onClose, continuous = false, onErro
   return (
     <div className="flex flex-col gap-4">
       {/* Stream + overlay */}
-      <div className="relative bg-black rounded-lg overflow-hidden aspect-video flex items-center justify-center min-h-60">
+      <div className="relative bg-black rounded-lg overflow-hidden aspect-video flex items-center justify-center">
         {scanner.error ? (
           <div className="flex flex-col items-center gap-3 text-white p-8 text-center">
             <AlertCircle className="w-12 h-12 text-destructive" />

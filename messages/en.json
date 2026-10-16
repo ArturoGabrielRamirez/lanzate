@@ -4108,11 +4108,7 @@
           "duplicateNameWarning": "A product with this name already exists — you can continue anyway. If it has differences (size, color, etc.), consider adding a variant in Options.",
           "statusTooltipDraft": "Draft: not visible in your store or POS.",
           "statusTooltipActive": "Active: visible to customers and available in POS.",
-          "statusTooltipArchived": "Archived: permanently hidden, does not appear in POS.",
-          "barcodeLookupPlaceholder": "Search by barcode to pre-fill product data",
-          "barcodeLookupScanTooltip": "Scan barcode",
-          "barcodeLookupFound": "Data pre-filled. Review name, brand and description.",
-          "barcodeLookupNoMatch": "No data found for this barcode. Fill in the fields manually."
+          "statusTooltipArchived": "Archived: permanently hidden, does not appear in POS."
         },
         "configurations": {
           "inventoryLabel": "Inventory tracking",
@@ -4252,6 +4248,10 @@
         "aiQuotaTooltip": "You've reached your plan's monthly AI limit. Upgrade your subscription to continue using it.",
         "title": "How do you want to create your product?",
         "description": "Choose how you'll enter your new product's data.",
+        "barcodeLabel": "Barcode",
+        "barcodeDescription": "Scan the code and we'll pre-fill the data if we find it.",
+        "barcodeFound": "Data pre-filled. Review name, brand, and description.",
+        "barcodeNoMatch": "We couldn't find data for that code. Fill in the fields manually.",
         "scanLabel": "Scan product",
         "scanDescription": "Take a photo and we'll recognize the data automatically.",
         "aiLabel": "Create with AI",
@@ -5405,7 +5405,15 @@
       "starting": "Starting scanner...",
       "switchCamera": "Switch camera",
       "continuousHint": "Point the camera at the barcode. It will keep scanning automatically.",
-      "singleHint": "Point the camera at the barcode to scan it."
+      "singleHint": "Point the camera at the barcode to scan it.",
+      "goBack": "Back",
+      "manualEntryLink": "Write manually",
+      "manualEntry": {
+        "title": "Write barcode",
+        "description": "Enter the code by hand if you can't scan it.",
+        "placeholder": "Barcode",
+        "submit": "Confirm"
+      }
     },
     "camera": {
       "dialogTitle": "Take photo",

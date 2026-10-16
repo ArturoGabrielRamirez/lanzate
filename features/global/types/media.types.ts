@@ -171,6 +171,21 @@ export interface BarcodeScannerDialogProps {
   onScan: (code: string) => void
   continuous?: boolean         // POS: sigue escaneando; formulario: para al primer scan
   title?: string
+  /** Shows a "write manually" link below the camera view; opt-in so existing callers (POS, variant forms) are unaffected. */
+  onManualEntry?: () => void
+  /** Shows a "Volver" footer button; opt-in, for callers that have a previous screen to go back to (e.g. method selection). */
+  onGoBack?: () => void
+  /** Pass true when opening this dialog from inside another already-open drawer-mobile dialog — renders as a vaul NestedRoot so the outer drawer scales back instead of both closing. */
+  nested?: boolean
+}
+
+export interface BarcodeManualEntryDialogProps {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  onSubmit: (code: string) => void
+  title?: string
+  /** Pass true when opening this dialog from inside another already-open drawer-mobile dialog — renders as a vaul NestedRoot so the outer drawer scales back instead of both closing. */
+  nested?: boolean
 }
 
 export interface UseBarcodeScannerReturn {

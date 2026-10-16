@@ -46,15 +46,15 @@ import { cn } from "@/features/shadcn/utils/cn"
 
 // ---- Root ----
 
-function Dialog({ responsive = "default", children, ...props }: DialogProps) {
+function Dialog({ responsive = "default", nested = false, children, ...props }: DialogProps) {
     const isMobile = useIsMobile()
     const useDrawer = responsive === "drawer-mobile" && isMobile
 
-    const Root = useDrawer ? Drawer : ShadcnDialog
-
     return (
         <DialogContext.Provider value={{ responsive, isMobile }}>
-            <Root {...props}>{children}</Root>
+            {useDrawer
+                ? <Drawer nested={nested} {...props}>{children}</Drawer>
+                : <ShadcnDialog {...props}>{children}</ShadcnDialog>}
         </DialogContext.Provider>
     )
 }
