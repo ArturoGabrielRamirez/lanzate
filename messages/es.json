@@ -4,7 +4,7 @@
     "loadingDefault": "Cargando..."
   },
   "welcome": "Bienvenido a Lanzate",
-  "description": "Lo sueñas, Lanzate lo hace realidad",
+  "description": "Lo soñás, Lanzate lo hace realidad",
   "getStarted": "Comenzar",
   "login": "Iniciar sesion",
   "dashboard": {
@@ -64,7 +64,7 @@
   "light": "Claro",
   "dark": "Oscuro",
   "metadata": {
-    "defaultTitle": "Lo sueñas, Lanzate lo hace realidad",
+    "defaultTitle": "Lo soñás, Lanzate lo hace realidad",
     "defaultDescription": "Plataforma de e-commerce para crear y administrar tus tiendas en linea"
   },
   "landing": {
@@ -74,7 +74,7 @@
     }
   },
   "hero": {
-    "titleBefore": "Lo sueñas,",
+    "titleBefore": "Lo soñás,",
     "titleHighlight": "Lanzate",
     "titleAfter": "lo hace realidad",
     "subtitle": "Administrar tu negocio nunca ha sido tan facil. Enfocate en el crecimiento mientras te damos el control total",
@@ -3637,6 +3637,7 @@
         "cancelRefundNote": "El reembolso del dinero es independiente de la reposición de stock: podés procesarlo en cualquier momento, incluso después de cancelar esta orden.",
         "cancelSuccess": "Orden cancelada",
         "print": "Imprimir comprobante",
+        "printRefundReceipt": "Imprimir comprobante de devolución",
         "refund": "Reembolsar",
         "confirmRefund": "Confirmar reembolso",
         "addPayment": "Registrar pago",
@@ -3709,6 +3710,11 @@
       "aliasMpUsed": "Alias MP",
       "linkUsed": "Link",
       "referenceUsed": "Ref.",
+      "refundRow": {
+        "label": "Devolución",
+        "mpId": "N° op. MP",
+        "viewDetail": "Ver detalle"
+      },
       "cancel": {
         "description": "Cancelar la orden no se puede deshacer. Seleccioná cómo manejar el inventario.",
         "reasonLabel": "Motivo (opcional)",

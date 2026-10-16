@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDownCircle, Printer, Trash2, Zap } from "lucide-react";
+import { ArrowDownCircle, FileText, Printer, Trash2, Zap } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
@@ -29,10 +29,13 @@ export function OrderDetailActionsCard({
   const [isRefundOpen, setIsRefundOpen] = useState(false);
   const [isCancelOpen, setIsCancelOpen] = useState(false);
 
-  const printUrl = `${pathname.replace(/\/$/, "")}/print`;
+  const basePath = pathname.replace(/\/$/, "");
+  const printUrl = `${basePath}/print`;
+  const refundReceiptUrl = `${basePath}/refund-receipt`;
   // Refunding money is independent from restocking inventory (docs/inventory-cancel-refund.md,
   // hallazgo 6) — a cancelled order can still be refunded as long as there's a balance left.
   const canRefund = refundableAmount > 0;
+  const hasSucceededRefund = refundableEntries.some((e) => e.alreadyRefunded);
   const isTerminal = lifecycleStatus === "COMPLETED" || lifecycleStatus === "CANCELLED";
   const hasMercadoPagoPayment = refundableEntries.some((e) => e.method === "MERCADOPAGO");
 
@@ -74,7 +77,20 @@ export function OrderDetailActionsCard({
             {t("detail.actions.print")}
           </a>
         </Button>
-        {canRefund && (
+        {hasSucceededRefund && (
+          <Button variant="outline" size="sm" className="justify-start" asChild>
+            <a
+              href={refundReceiptUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-1.5"
+            >
+              <FileText className="size-3.5" />
+              {t("detail.actions.printRefundReceipt")}
+            </a>
+          </Button>
+        )}
+        {canRefund && !hasSucceededRefund && (
           <>
             <Button
               variant="secondary"
