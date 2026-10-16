@@ -4,12 +4,8 @@ import { ChevronDown } from 'lucide-react';
 import { useState } from 'react';
 
 import { AskNaviButton } from '@/features/guide/components/ask-navi-button';
-import type { GuideItem as GuideItemType } from '@/features/guide/types/guide.types';
+import type { GuideItemProps } from '@/features/guide/types/guide.types';
 import { cn } from '@/features/shadcn/utils/cn';
-
-interface GuideItemProps {
-  item: GuideItemType;
-}
 
 export function GuideItem({ item }: GuideItemProps) {
   const [open, setOpen] = useState(false);

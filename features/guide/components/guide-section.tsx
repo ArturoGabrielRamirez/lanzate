@@ -4,14 +4,8 @@ import { ChevronDown } from 'lucide-react';
 
 import { IndustrialCard } from '@/features/global/components/industrial-card';
 import { GuideItem } from '@/features/guide/components/guide-item';
-import type { GuideSection as GuideSectionType } from '@/features/guide/types/guide.types';
+import type { GuideSectionProps } from '@/features/guide/types/guide.types';
 import { cn } from '@/features/shadcn/utils/cn';
-
-interface GuideSectionProps {
-  section: GuideSectionType;
-  open: boolean;
-  onToggle: () => void;
-}
 
 export function GuideSection({ section, open, onToggle }: GuideSectionProps) {
   const Icon = section.icon;

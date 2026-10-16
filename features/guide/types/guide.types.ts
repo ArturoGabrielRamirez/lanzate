@@ -4,6 +4,16 @@ export interface AskNaviButtonProps {
   question: string;
 }
 
+export interface GuideItemProps {
+  item: GuideItem;
+}
+
+export interface GuideSectionProps {
+  section: GuideSection;
+  open: boolean;
+  onToggle: () => void;
+}
+
 export interface GuideItem {
   id: string;
   question: string;
