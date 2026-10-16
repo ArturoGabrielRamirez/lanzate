@@ -1,29 +1,24 @@
 "use client";
 
 import { yupResolver } from "@hookform/resolvers/yup";
-import { AlertTriangle, Box, Building2, ChevronDown, ImageIcon, Info, Link, Lock, Pencil, Search } from "lucide-react";
+import { AlertTriangle, Box, Building2, ChevronDown, ImageIcon, Link, Lock, Pencil, Search } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { useForm, FormProvider, useWatch, type Resolver } from "react-hook-form";
 
-import { InputField } from "@/features/global/components/form";
+import { InputField, SelectField } from "@/features/global/components/form";
 import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
 import { slugify } from "@/features/global/utils";
 import { checkProductNameAction } from "@/features/products/actions/check-product-name.action";
 import { useCreateProductContext } from "@/features/products/hooks";
 import { productBasicInfoSchema } from "@/features/products/schemas/product.schema";
-import type { CreateProductBasicInfo, ProductStatus } from "@/features/products/types";
+import type { CreateProductBasicInfo } from "@/features/products/types";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/features/shadcn/components/ui/collapsible";
 import { InputGroupButton } from "@/features/shadcn/components/ui/input-group";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/features/shadcn/components/ui/tooltip";
 
 /**
  * BasicInfoStep - Step 1 of product creation
@@ -151,33 +146,15 @@ export function BasicInfoStep({ storeId }: { storeId?: string }) {
           />
 
           {/* Row 3: Status — always visible */}
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-1 shrink-0">
-              <label className="text-sm font-medium">{t("statusLabel")}</label>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Info className="h-3.5 w-3.5 text-muted-foreground cursor-help" />
-                </TooltipTrigger>
-                <TooltipContent className="max-w-xs space-y-1">
-                  <p>{t("statusTooltipDraft")}</p>
-                  <p>{t("statusTooltipActive")}</p>
-                  <p>{t("statusTooltipArchived")}</p>
-                </TooltipContent>
-              </Tooltip>
-            </div>
-            <select
-              className="flex-1 rounded-md border border-input bg-background px-3 py-2 text-sm h-10"
-              value={basicInfo.status}
-              onChange={(e) => {
-                const status = e.target.value as ProductStatus;
-                setValues({ basicInfo: { ...basicInfo, status } });
-              }}
-            >
-              <option value="DRAFT">{tStatus("draft")}</option>
-              <option value="ACTIVE">{tStatus("active")}</option>
-              <option value="ARCHIVED">{tStatus("archived")}</option>
-            </select>
-          </div>
+          <SelectField
+            name="status"
+            label={t("statusLabel")}
+            options={[
+              { value: "DRAFT", label: tStatus("draft") },
+              { value: "ACTIVE", label: tStatus("active") },
+              { value: "ARCHIVED", label: tStatus("archived") },
+            ]}
+          />
         </div>
 
         {/* Advanced: Brand + SEO */}

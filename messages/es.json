@@ -4109,10 +4109,7 @@
           "seoDescriptionLabel": "Descripción SEO",
           "seoDescriptionPlaceholder": "Descripción para buscadores (máx. 160 caracteres)",
           "seoDescriptionTooltip": "La descripción que aparecerá en los resultados de búsqueda",
-          "duplicateNameWarning": "Ya existe un producto con este nombre — podés continuar igual. Si tiene diferencias (talle, color, etc.), considerá agregar una variante en Opciones.",
-          "statusTooltipDraft": "Borrador: no visible en la tienda ni en el POS.",
-          "statusTooltipActive": "Activo: visible para clientes y disponible en el POS.",
-          "statusTooltipArchived": "Archivado: oculto permanentemente, no aparece en el POS."
+          "duplicateNameWarning": "Ya existe un producto con este nombre — podés continuar igual. Si tiene diferencias (talle, color, etc.), considerá agregar una variante en Opciones."
         },
         "configurations": {
           "inventoryLabel": "Control de inventario",

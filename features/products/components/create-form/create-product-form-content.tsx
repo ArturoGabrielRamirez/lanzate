@@ -149,7 +149,6 @@ export function CreateProductFormContent({ storeId, onGoBack, onCancel }: Create
       <ProductFormContent
         entityId={storeId}
         onExitFlow={onGoBack}
-        onCancelFlow={onGoBack}
         onDestructiveCancel={onCancel}
         onComplete={handleComplete}
         isSubmitting={isSubmitting}

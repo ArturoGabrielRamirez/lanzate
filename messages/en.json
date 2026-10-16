@@ -4105,10 +4105,7 @@
           "seoDescriptionLabel": "SEO Description",
           "seoDescriptionPlaceholder": "Description for search engines (max. 160 characters)",
           "seoDescriptionTooltip": "The description that will appear in search results",
-          "duplicateNameWarning": "A product with this name already exists — you can continue anyway. If it has differences (size, color, etc.), consider adding a variant in Options.",
-          "statusTooltipDraft": "Draft: not visible in your store or POS.",
-          "statusTooltipActive": "Active: visible to customers and available in POS.",
-          "statusTooltipArchived": "Archived: permanently hidden, does not appear in POS."
+          "duplicateNameWarning": "A product with this name already exists — you can continue anyway. If it has differences (size, color, etc.), consider adding a variant in Options."
         },
         "configurations": {
           "inventoryLabel": "Inventory tracking",

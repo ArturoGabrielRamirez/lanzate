@@ -33,7 +33,10 @@ export function ProductFormContent({
   const { step, setStep, isStepValid, closeDialog, values } = useCreateProductContext();
 
   const handleExitFlow = onExitFlow ?? closeDialog;
-  const handleCancelFlow = onCancelFlow ?? closeDialog;
+  // No fallback here (unlike handleExitFlow) — this powers a second, separate
+  // "cancel" button shown from step 2 onward. Only render it when a caller
+  // explicitly opts in by passing onCancelFlow; otherwise Stepper gets
+  // undefined and skips it, since the Back button already covers exiting.
 
   // TypeSpecificStep (step 4) only applies to products without variants —
   // physical/digital fields are set per-variant afterward, on the variant detail page.
@@ -58,7 +61,7 @@ export function ProductFormContent({
           onStepChange={setStep}
           onFinalStepCompleted={onComplete}
           onExitFlow={handleExitFlow}
-          onCancel={handleCancelFlow}
+          onCancel={onCancelFlow}
           onDestructiveCancel={onDestructiveCancel}
           hiddenSteps={hiddenSteps}
           stepValidation={isStepValid}

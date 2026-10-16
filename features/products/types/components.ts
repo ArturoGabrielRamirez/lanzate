@@ -594,7 +594,7 @@ export interface ProductFormContentProps {
   entityId: string;
   /** Called when user hits back on step 1. If absent, back on step 1 closes the dialog. */
   onExitFlow?: () => void;
-  /** Called when the user cancels mid-flow (steps after the first). If absent, falls back to closing the dialog. */
+  /** Called by a second "cancel" button shown next to Back from step 2 onward. Omit to hide the button (Back already covers exiting the flow). */
   onCancelFlow?: () => void;
   /** Called by the destructive cancel button shown next to Next/Complete, on every step. Omit to hide the button. */
   onDestructiveCancel?: () => void;
