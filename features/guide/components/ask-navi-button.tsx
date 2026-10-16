@@ -15,11 +15,14 @@ interface AskNaviButtonProps {
 export function AskNaviButton({ question }: AskNaviButtonProps) {
   function handleClick() {
     window.dispatchEvent(
-      new CustomEvent(NAVI_PRELOAD_EVENT, { detail: { question } })
-    );
-    window.dispatchEvent(
       new CustomEvent(PANEL_SYNC_EVENT, { detail: { open: true } })
     );
+    // Delay preload so ChatInput has time to mount after the panel opens
+    setTimeout(() => {
+      window.dispatchEvent(
+        new CustomEvent(NAVI_PRELOAD_EVENT, { detail: { question } })
+      );
+    }, 50);
   }
 
   return (
