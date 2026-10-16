@@ -3,24 +3,10 @@ import Image from 'next/image';
 import { TotalRow } from '@/features/sales/components/print/total-row';
 import { PAYMENT_METHOD_LABEL } from '@/features/sales/constants/payment-methods';
 import type { OrderReceiptProps } from '@/features/sales/types/order-detail.types';
-import { fmtReceiptAmount as fmt } from '@/features/sales/utils/receipt-format';
+import { fmtReceiptAmount as fmt, fmtReceiptDate } from '@/features/sales/utils/receipt-format';
 
 export function OrderReceipt({ order, store }: OrderReceiptProps) {
-  const placedDate = order.placedAt
-    ? new Date(order.placedAt).toLocaleString('es-AR', {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-      })
-    : new Date(order.createdAt).toLocaleString('es-AR', {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-      });
+  const placedDate = fmtReceiptDate(order.placedAt ?? order.createdAt);
 
   const totalQty = order.items.reduce((sum, item) => sum + item.quantity, 0);
 
@@ -179,15 +165,7 @@ export function OrderReceipt({ order, store }: OrderReceiptProps) {
           </p>
           <div className="flex flex-col gap-1.5">
             {capturedPayments.map((payment) => {
-              const paidDate = payment.paidAt
-                ? new Date(payment.paidAt).toLocaleString('es-AR', {
-                    day: '2-digit',
-                    month: '2-digit',
-                    year: 'numeric',
-                    hour: '2-digit',
-                    minute: '2-digit',
-                  })
-                : null;
+              const paidDate = payment.paidAt ? fmtReceiptDate(payment.paidAt) : null;
               return (
                 <div key={payment.id} className="flex justify-between items-start text-[12px]">
                   <div className="flex flex-col gap-0.5">

@@ -4,7 +4,7 @@ import { TotalRow } from '@/features/sales/components/print/total-row';
 import { PAYMENT_METHOD_LABEL } from '@/features/sales/constants/payment-methods';
 import type { OrderRefundReceiptProps } from '@/features/sales/types/order-detail.types';
 import { getMetaString } from '@/features/sales/utils/payment-metadata.utils';
-import { fmtReceiptAmount as fmt } from '@/features/sales/utils/receipt-format';
+import { fmtReceiptAmount as fmt, fmtReceiptDate } from '@/features/sales/utils/receipt-format';
 
 export function OrderRefundReceipt({ order, store }: OrderRefundReceiptProps) {
   const succeededRefunds = order.payments
@@ -12,13 +12,7 @@ export function OrderRefundReceipt({ order, store }: OrderRefundReceiptProps) {
     .filter((r) => r.status === 'SUCCEEDED');
 
   const refundedAt = succeededRefunds[0]?.processedAt
-    ? new Date(succeededRefunds[0].processedAt).toLocaleString('es-AR', {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-      })
+    ? fmtReceiptDate(succeededRefunds[0].processedAt)
     : null;
 
   const totalRefunded = succeededRefunds.reduce((sum, r) => sum + r.amount, 0);
@@ -37,21 +31,7 @@ export function OrderRefundReceipt({ order, store }: OrderRefundReceiptProps) {
     p.refunds.some((r) => r.status === 'SUCCEEDED'),
   );
 
-  const placedDate = order.placedAt
-    ? new Date(order.placedAt).toLocaleString('es-AR', {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-      })
-    : new Date(order.createdAt).toLocaleString('es-AR', {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-      });
+  const placedDate = fmtReceiptDate(order.placedAt ?? order.createdAt);
 
   return (
     <div className="receipt-root relative font-sans text-[13px] text-black bg-white max-w-200 mx-auto p-8 print:p-0 print:max-w-none overflow-hidden">
