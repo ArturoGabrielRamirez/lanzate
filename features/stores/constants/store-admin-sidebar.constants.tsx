@@ -4,7 +4,6 @@ import {
   Bell,
   Boxes,
   CalendarClock,
-  CircleHelp,
   ClipboardList,
   CreditCard,
   Download,
@@ -102,13 +101,6 @@ export function getFixedNavButtons(
       href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.GENERAL}`,
       active: segment === 'settings',
       shortcut: ['8'],
-    },
-    {
-      icon: <CircleHelp className="size-5" />,
-      label: labels.guide,
-      href: `${storeBase}/guide`,
-      active: segment === 'guide',
-      shortcut: ['9'],
     },
   ]
 }
