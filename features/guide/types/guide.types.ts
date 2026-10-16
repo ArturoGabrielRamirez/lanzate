@@ -1,5 +1,9 @@
 import type { LucideIcon } from 'lucide-react';
 
+export interface AskNaviButtonProps {
+  question: string;
+}
+
 export interface GuideItem {
   id: string;
   question: string;

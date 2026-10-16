@@ -7,10 +7,7 @@ import {
   PANEL_SYNC_EVENT,
 } from '@/features/ai-assistant/constants/ai-assistant.constants';
 import { Button } from '@/features/global/components/button/button';
-
-interface AskNaviButtonProps {
-  question: string;
-}
+import type { AskNaviButtonProps } from '@/features/guide/types/guide.types';
 
 export function AskNaviButton({ question }: AskNaviButtonProps) {
   function handleClick() {
