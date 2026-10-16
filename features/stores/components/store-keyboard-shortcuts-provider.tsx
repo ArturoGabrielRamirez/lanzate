@@ -141,6 +141,13 @@ export function StoreKeyboardShortcutsProvider({ subdomain }: { subdomain: strin
     router.push(`${storeBase}/settings/${STORE_SETTINGS_SECTIONS.GENERAL}`)
   }, { enableOnFormTags: false })
 
+  // G — guide (Guía): active outside settings tab and products segment
+  useHotkeys('g', (e) => {
+    if (activeTab === 1 || segment === 'products') return
+    e.preventDefault()
+    router.push(`${storeBase}/guide`)
+  }, { enableOnFormTags: false })
+
   // R — switch to help/resources tab (Recursos).
   // Skipped on order detail pages where R = refund (reembolso).
   useHotkeys('r', (e) => {

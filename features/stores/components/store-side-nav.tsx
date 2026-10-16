@@ -111,7 +111,7 @@ export function StoreSideNav({ subdomain, accessContext }: StoreSideNavProps) {
       label: t("guide"),
       href: `${storeBase}/guide`,
       active: segment === "guide",
-      shortcut: ["9"],
+      shortcut: ["G"],
     },
     {
       icon: <CircleHelp className="size-4.5" />,
