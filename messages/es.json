@@ -4183,7 +4183,13 @@
           "valueHint": "Presioná Enter para agregar. Ej: S · SM · M · L · XL",
           "additionalOptions": "Opciones adicionales",
           "stockInventoryDisabledTooltip": "Activá el control de inventario para registrar el stock de este producto.",
-          "priceRequiredHint": "Ingresá el precio para poder avanzar al siguiente paso."
+          "priceRequiredHint": "Ingresá el precio para poder avanzar al siguiente paso.",
+          "variantBatchButton": "Lote",
+          "variantBatchNeeded": "Falta cargar el lote de esta variante",
+          "variantBatchComplete": "Lote cargado",
+          "variantBatchDrawerTitle": "Lote inicial — {variant}",
+          "copyBatchToAll": "Todos vencen el mismo día",
+          "copyBatchToAllHint": "Copia sucursal y fecha de vencimiento a las demás variantes con stock. El código de lote y la cantidad quedan por variante."
         },
         "typeSpecific": {
           "physicalLabel": "Producto Físico",

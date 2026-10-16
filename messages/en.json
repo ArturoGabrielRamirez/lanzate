@@ -4179,7 +4179,13 @@
           "valueHint": "Press Enter to add. E.g. S · SM · M · L · XL",
           "additionalOptions": "Additional options",
           "stockInventoryDisabledTooltip": "Enable inventory tracking to record stock for this product.",
-          "priceRequiredHint": "Enter a price to move to the next step."
+          "priceRequiredHint": "Enter a price to move to the next step.",
+          "variantBatchButton": "Batch",
+          "variantBatchNeeded": "This variant still needs its batch",
+          "variantBatchComplete": "Batch set",
+          "variantBatchDrawerTitle": "Initial batch — {variant}",
+          "copyBatchToAll": "All expire on the same day",
+          "copyBatchToAllHint": "Copies branch and expiry date to the other variants with stock. Batch code and quantity stay per variant."
         },
         "typeSpecific": {
           "physicalLabel": "Physical Product",

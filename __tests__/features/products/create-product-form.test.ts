@@ -189,6 +189,7 @@ describe('mapFormStateToActionInput', () => {
             attributeCombination: 'S',
             physical: null,
             digital: null,
+            initialBatch: null,
           },
           {
             id: 'var-87654321-rest',
@@ -199,6 +200,7 @@ describe('mapFormStateToActionInput', () => {
             attributeCombination: 'M',
             physical: null,
             digital: null,
+            initialBatch: null,
           },
         ],
         simpleVariant: { price: null, stock: 0, barcode: '', sku: '' },
@@ -319,6 +321,7 @@ describe('mapFormStateToActionInput', () => {
             attributeCombination: 'Rojo',
             physical: null,
             digital: null,
+            initialBatch: null,
           },
           {
             id: 'var-22222222-rest',
@@ -329,6 +332,7 @@ describe('mapFormStateToActionInput', () => {
             attributeCombination: 'Azul',
             physical: null,
             digital: null,
+            initialBatch: null,
           },
         ],
         simpleVariant: { price: null, stock: 0, barcode: '', sku: '' },

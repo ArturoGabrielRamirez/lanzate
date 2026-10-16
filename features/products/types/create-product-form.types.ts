@@ -63,6 +63,12 @@ export interface CreateProductVariantForm {
   physical: CreateProductPhysicalConfig | null;
   /** Null when the product has variants — set later on the variant detail page. */
   digital: CreateProductDigitalConfig | null;
+  /**
+   * Per-variant initial lote, used when the product has variants and
+   * tracksExpiry is on. `quantity` is unused here — the lote's quantity is
+   * this variant's own `stock` field, not a separately entered number.
+   */
+  initialBatch: InitialBatchFormData | null;
 }
 
 /**

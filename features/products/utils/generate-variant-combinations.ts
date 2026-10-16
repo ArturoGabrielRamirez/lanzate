@@ -57,11 +57,16 @@ export function generateVariantCombinations(
     // Physical/digital data is set later, per variant, on the variant detail page.
     physical: null,
     digital: null,
+    initialBatch: null,
   }));
 }
 
-/** Order-independent identity for a combination, used to match regenerated combos against existing ones. */
-function combinationKey(attributeValueIds: string[]): string {
+/**
+ * Order-independent identity for a combination, used to match regenerated
+ * combos against existing ones, and to match server-created variants back to
+ * their form-local counterpart after submit (see create-product-form-content.tsx).
+ */
+export function combinationKey(attributeValueIds: string[]): string {
   return [...attributeValueIds].sort().join("|");
 }
 
@@ -98,6 +103,7 @@ export function mergeVariantCombinations(
         stock: existing.stock,
         physical: existing.physical,
         digital: existing.digital,
+        initialBatch: existing.initialBatch,
       }
       : variant;
   });

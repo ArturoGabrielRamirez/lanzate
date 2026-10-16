@@ -83,6 +83,9 @@ export function mapProductToFormState(product: ProductForEdit): CreateProductFor
           // Edited later, per variant, on the variant detail page — not reconstructed here.
           physical: null,
           digital: null,
+          // Lotes are managed from Operaciones → Vencimientos once the product
+          // exists — not reconstructed into the edit form.
+          initialBatch: null,
         };
       })
     : [];

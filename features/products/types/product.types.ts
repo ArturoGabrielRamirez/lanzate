@@ -24,6 +24,10 @@ import type {
   ProductReview,
 } from '@prisma/client';
 
+// Narrow, not the full Prisma `VariantAttributeValue` row — this is all
+// create-full-product.data.ts selects and all consumers need.
+type VariantAttributeValueIdOnly = { attributeValueId: string };
+
 /**
  * Input types for data operations
  */
@@ -213,7 +217,7 @@ export interface UpdateFullProductInput {
  */
 
 export type ProductWithAllRelations = Product & {
-  variants: ProductVariant[];
+  variants: (ProductVariant & { attributeValues: VariantAttributeValueIdOnly[] })[];
   images: ProductImage[];
   digitalProduct: DigitalProduct | null;
   physicalProduct: PhysicalProduct | null;

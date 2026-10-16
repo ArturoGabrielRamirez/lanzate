@@ -282,6 +282,9 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
   const [editingOptionId, setEditingOptionId] = useState<string | null>(null);
   const [tagInputs, setTagInputs] = useState<Record<string, string>>({});
 
+  // Which variant's lote drawer is open — null means the drawer is closed.
+  const [editingBatchVariantId, setEditingBatchVariantId] = useState<string | null>(null);
+
   // Local RHF form for simple variant (price & stock)
   const simpleVariantMethods = useForm<CreateProductSimpleVariant>({
     resolver: yupResolver(simpleVariantSchema) as Resolver<CreateProductSimpleVariant>,
@@ -334,13 +337,18 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
     }
   );
 
-  // Step validity for hasVariants mode: all variants must have price > 0
+  // Step validity for hasVariants mode: all variants must have price > 0,
+  // and — same "not optional" rule as the simple-product lote — every
+  // stocked variant needs its own lote once vencimiento is on.
   useEffect(() => {
     if (hasVariants) {
       const allPriced = variantsList.length > 0 && variantsList.every((v) => v.price > 0);
-      setStepValid(3, allPriced);
+      const allBatched = !tracksExpiry || variantsList
+        .filter((v) => v.stock !== null && v.stock > 0)
+        .every((v) => v.initialBatch?.branchId && v.initialBatch?.expiryDate);
+      setStepValid(3, allPriced && allBatched);
     }
-  }, [hasVariants, variantsList, setStepValid]);
+  }, [hasVariants, variantsList, tracksExpiry, setStepValid]);
 
   // Re-check !hasVariants validity when vencimiento/lote change — these live
   // outside the RHF instance useFormStepSync watches above, so they need
@@ -494,6 +502,57 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
   };
 
   /**
+   * Update a single variant's initial lote (branch/expiry/batchCode).
+   * Quantity isn't tracked here — the lote's quantity is the variant's own
+   * `stock` field, not re-entered separately.
+   */
+  const updateVariantInitialBatch = (variantId: string, patch: Partial<InitialBatchFormData>) => {
+    const updatedVariants = variantsList.map((v) =>
+      v.id === variantId
+        ? {
+          ...v,
+          initialBatch: {
+            quantity: null,
+            expiryDate: null,
+            batchCode: null,
+            branchId: null,
+            ...v.initialBatch,
+            ...patch,
+          },
+        }
+        : v
+    );
+    setValues({ variants: { ...variants, variants: updatedVariants } });
+  };
+
+  /**
+   * "Todos vencen el mismo día" — copies branch + expiry date from the source
+   * variant to every other stocked variant. Never copies batchCode or
+   * quantity: lot codes are usually variant-specific even when the expiry
+   * date coincides, and quantity is each variant's own stock.
+   */
+  const handleCopyBatchToAll = (sourceVariantId: string) => {
+    const source = variantsList.find((v) => v.id === sourceVariantId);
+    if (!source?.initialBatch?.branchId || !source.initialBatch.expiryDate) return;
+    const { branchId, expiryDate } = source.initialBatch;
+    const updatedVariants = variantsList.map((v) =>
+      v.id === sourceVariantId || v.stock === null || v.stock <= 0
+        ? v
+        : {
+          ...v,
+          initialBatch: {
+            quantity: null,
+            batchCode: null,
+            ...v.initialBatch,
+            branchId,
+            expiryDate,
+          },
+        }
+    );
+    setValues({ variants: { ...variants, variants: updatedVariants } });
+  };
+
+  /**
    * Remove a single variant combination from the list
    */
   const handleRemoveVariant = (variantId: string) => {
@@ -509,6 +568,35 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
   const editingOption = options.find((opt) => opt.id === editingOptionId) ?? null;
   const isNewOption = !!editingOption && editingOption.name === "" && editingOption.values.length === 0;
   const pricedVariantsCount = variantsList.filter((v) => v.price > 0).length;
+
+  const editingBatchVariant = variantsList.find((v) => v.id === editingBatchVariantId) ?? null;
+
+  /**
+   * "Lote" trigger for a variant row — only shown when vencimiento is on and
+   * the variant actually carries stock (nothing to log a lote for otherwise).
+   * Flags itself when the lote is still missing branch/expiry.
+   */
+  const renderVariantBatchButton = (variant: CreateProductVariantForm) => {
+    if (!tracksExpiry || variant.stock === null || variant.stock <= 0) return null;
+    const complete = !!(variant.initialBatch?.branchId && variant.initialBatch?.expiryDate);
+    return (
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        className={!complete ? "border-destructive/40 text-destructive" : undefined}
+        tooltip={complete ? t("variantBatchComplete") : t("variantBatchNeeded")}
+        onClick={() => setEditingBatchVariantId(variant.id)}
+      >
+        {complete ? (
+          <CalendarClock className="h-3.5 w-3.5 mr-1.5" />
+        ) : (
+          <AlertCircle className="h-3.5 w-3.5 mr-1.5" />
+        )}
+        {t("variantBatchButton")}
+      </Button>
+    );
+  };
 
   /**
    * Price field for a variant row — shared between the desktop table and the
@@ -1130,6 +1218,93 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
               </DialogContent>
             </Dialog>
 
+            {/* Per-variant lote drawer — same nested-drawer pattern as the
+                option editor above. */}
+            <Dialog
+              open={!!editingBatchVariant}
+              onOpenChange={(open) => !open && setEditingBatchVariantId(null)}
+              responsive="drawer-mobile"
+              nested
+            >
+              <DialogContent size="md">
+                <DialogHeader>
+                  <DialogTitle>
+                    {t("variantBatchDrawerTitle", { variant: editingBatchVariant?.attributeCombination ?? "" })}
+                  </DialogTitle>
+                </DialogHeader>
+
+                {editingBatchVariant && (
+                  <div key={editingBatchVariant.id} className="space-y-4">
+                    <div className="space-y-1.5">
+                      <Label className="text-sm">{tConfig("initialBatchBranchLabel")}</Label>
+                      <Select
+                        value={editingBatchVariant.initialBatch?.branchId ?? ""}
+                        onValueChange={(val) => updateVariantInitialBatch(editingBatchVariant.id, { branchId: val })}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder={tConfig("initialBatchBranchPlaceholder")} />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {branches.map((b) => (
+                            <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <Label className="text-sm">{tConfig("initialBatchExpiryLabel")}</Label>
+                      <div className="relative">
+                        <CalendarDays className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+                        <Input
+                          type="date"
+                          className="pl-9"
+                          value={editingBatchVariant.initialBatch?.expiryDate ?? ""}
+                          onChange={(e) => updateVariantInitialBatch(editingBatchVariant.id, { expiryDate: e.target.value || null })}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <Label className="text-sm">{tConfig("initialBatchCodeLabel")}</Label>
+                      <div className="relative">
+                        <Hash className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+                        <Input
+                          className="pl-9"
+                          placeholder={tConfig("initialBatchCodePlaceholder")}
+                          value={editingBatchVariant.initialBatch?.batchCode ?? ""}
+                          onChange={(e) => updateVariantInitialBatch(editingBatchVariant.id, { batchCode: e.target.value || null })}
+                        />
+                      </div>
+                    </div>
+
+                    {variantsList.filter((v) => v.id !== editingBatchVariant.id && v.stock !== null && v.stock > 0).length > 0 && (
+                      <div className="space-y-1.5 border-t pt-4">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="w-full"
+                          disabled={!editingBatchVariant.initialBatch?.branchId || !editingBatchVariant.initialBatch?.expiryDate}
+                          onClick={() => handleCopyBatchToAll(editingBatchVariant.id)}
+                        >
+                          <CalendarClock className="h-3.5 w-3.5 mr-1.5" />
+                          {t("copyBatchToAll")}
+                        </Button>
+                        <p className="text-xs text-muted-foreground">{t("copyBatchToAllHint")}</p>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                <DialogFooter>
+                  <Button type="button" onClick={() => setEditingBatchVariantId(null)}>
+                    {t("doneButton")}
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+
             {/* Variants Table */}
             <AnimatePresence>
               {variantsList.length > 0 && (
@@ -1176,6 +1351,7 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
                         </div>
                         {renderVariantPriceField(variant, true)}
                         {renderVariantStockField(variant, true)}
+                        {renderVariantBatchButton(variant)}
                       </div>
                     ))}
                   </div>
@@ -1204,16 +1380,19 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
                               {renderVariantStockField(variant, false)}
                             </td>
                             <td className="p-3">
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="icon"
-                                tooltip={t("removeVariant")}
-                                aria-label={t("removeVariant")}
-                                onClick={() => handleRemoveVariant(variant.id)}
-                              >
-                                <Trash2 className="h-4 w-4 text-destructive" />
-                              </Button>
+                              <div className="flex items-center gap-1.5">
+                                {renderVariantBatchButton(variant)}
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="icon"
+                                  tooltip={t("removeVariant")}
+                                  aria-label={t("removeVariant")}
+                                  onClick={() => handleRemoveVariant(variant.id)}
+                                >
+                                  <Trash2 className="h-4 w-4 text-destructive" />
+                                </Button>
+                              </div>
                             </td>
                           </tr>
                         ))}

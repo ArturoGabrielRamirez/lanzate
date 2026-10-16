@@ -15,7 +15,7 @@ import { ProductFormContent } from "@/features/products/components/shared/produc
 import { PRODUCT_SUCCESS_MESSAGES, PRODUCT_ERROR_MESSAGES } from "@/features/products/constants";
 import { useCreateProductContext } from "@/features/products/hooks";
 import type { CreateProductFormContentProps } from "@/features/products/types";
-import { mapFormStateToActionInput } from "@/features/products/utils";
+import { combinationKey, mapFormStateToActionInput } from "@/features/products/utils";
 
 /**
  * CreateProductFormContent - Form content for the create product dialog.
@@ -111,6 +111,38 @@ export function CreateProductFormContent({ storeId, onGoBack, onCancel }: Create
             batchCode: initialBatch.batchCode ?? null,
           });
           if (batchResult.hasError) {
+            toast.warning(t("products.create.initialBatchWarning"));
+          }
+        }
+
+        // Per-variant initial lotes (hasVariants mode). Matched back to their
+        // DB row via attributeValueIds — sku may be empty/non-unique, so it
+        // can't be used to find the right variant.
+        if (values.variants.hasVariants && values.configurations.tracksExpiry && productId && subdomain) {
+          const dbVariantByKey = new Map(
+            (result.payload?.variants ?? []).map((dbVariant) => [
+              combinationKey(dbVariant.attributeValues.map((av) => av.attributeValueId)),
+              dbVariant,
+            ])
+          );
+          let anyBatchFailed = false;
+          for (const variant of values.variants.variants) {
+            if (variant.stock === null || variant.stock <= 0) continue;
+            if (!variant.initialBatch?.branchId || !variant.initialBatch.expiryDate) continue;
+            const dbVariant = dbVariantByKey.get(combinationKey(variant.attributeValueIds));
+            if (!dbVariant) continue;
+            const variantBatchResult = await createBatchAction(subdomain, {
+              productId,
+              variantId: dbVariant.id,
+              branchId: variant.initialBatch.branchId,
+              quantity: variant.stock,
+              expiryDate: new Date(variant.initialBatch.expiryDate),
+              receivedAt: new Date(),
+              batchCode: variant.initialBatch.batchCode ?? null,
+            });
+            if (variantBatchResult.hasError) anyBatchFailed = true;
+          }
+          if (anyBatchFailed) {
             toast.warning(t("products.create.initialBatchWarning"));
           }
         }
