@@ -7,9 +7,14 @@ Actualizar al abrir/cerrar cada rama.
 
 ## Estado actual — 2026-10-16
 
-### Versión activa: v0.100.4 → en curso: `feature/navi-context-persistence`
+### Versión activa: v0.101.1 — dev estable
 
-**Rama anterior:** `feature/refund-polish` — ✅ mergeado a dev (v0.100.4)
+**Última rama:** `fix/expiry-nav-permission` — ✅ mergeado a dev (v0.101.1)
+
+**Ramas anteriores recientes:**
+- `feature/navi-guide` → ✅ v0.101.0 — Página guía FAQ, hardening expiry (FOR UPDATE, guard rama archivada, guard stock no declarado), modelo AccountNotification, campana notificaciones header
+- `fix/navi-bubble-lies` → ✅ v0.100.5 — Eliminados 4 mensajes/chips mentirosos de Navi (promesas de órdenes sin tool coverage)
+- `feature/refund-polish` — ✅ mergeado a dev (v0.100.4)
 
 #### Scope de `feature/refund-polish`
 
@@ -218,7 +223,9 @@ Para productos con `tracksExpiry = true` y lotes near-expiry, badge discreto en 
 4. `feature/mp-chargeback-dispute` + `feature/mp-point` — pendiente (hardware + decisión de diseño)
 
 ### Próxima prioridad sugerida
-- `feature/navi-context-persistence` ← **EN CURSO** — chat Navi en Zustand global, selector de tienda desde /dashboard, contexto empleado
+- Ver sección **Deuda técnica — Pendiente de ramas recientes** antes de avanzar con nueva feature
+- `fix/quota-calibration` o `fix/product-expiry-auth` — ver deuda MEDIA acumulada
+- `feature/navi-context-persistence` — chat Navi en Zustand global, selector de tienda desde /dashboard, contexto empleado
 - `feature/fast-product-entry` — carga masiva productos: nombre+precio+stock+Enter, lista acumulativa, batch create
 
 ---
@@ -246,6 +253,9 @@ Para productos con `tracksExpiry = true` y lotes near-expiry, badge discreto en 
 | — | `feature/new-styles` | ✅ v0.98.0 (compañero) | Nuevo diseño industrial para listas, card row components, store-card, logo carousel, benefits section, team page |
 | — | `feature/mp-order-refund` | ✅ v0.99.1 | Refund vía API MP post-cancelación, email fallback comprador, banner CancelOrderDialog actualizado |
 | — | `feature/refund-polish` | ✅ v0.100.4 | Botón "Devolver" unificado por método (MP API / manual), hints CARD/TRANSFER, cancel bloqueado en COMPLETED |
+| — | `fix/navi-bubble-lies` | ✅ v0.100.5 | Eliminados mensajes/chips engañosos de Navi que prometían capacidades de órdenes inexistentes |
+| — | `feature/navi-guide` | ✅ v0.101.0 | Guía FAQ, hardening expiry (FOR UPDATE, guards), AccountNotification model, campana header |
+| — | `fix/expiry-nav-permission` | ✅ v0.101.1 | `canSeeExpiry` incluye `can_approve_batch_adjustments`; fix import prisma en expiry data |
 | — | `fix/orders-list-auth` | ✅ v0.77.7 | `getStoreOrdersAction` sin auth |
 | — | `fix/orders-granular-permissions` | ✅ v0.77.8 | Permisos granulares en todas las order actions |
 | — | `fix/mp-webhook-signature` | ✅ v0.77.9 | Webhook unificado + firma HMAC + chargebacks |
@@ -578,8 +588,52 @@ Mostrar "otros locales cobran entre $X y $Y" implica exponer datos financieros d
 ---
 
 ## Versión actual
-**v0.100.4** — dev estable
+**v0.101.1** — dev estable
+
+---
+
+## Deuda técnica — Pendiente de ramas recientes
+
+> Items diferidos en audits desde v0.95.0 en adelante. Ordenados por prioridad.
+
+### MEDIA — Resolver antes de la próxima feature mayor
+
+| # | Problema | Origen | Rama sugerida |
+|---|----------|--------|--------------|
+| M1 | `lookupBarcodeAction` sin `requireAuth` — cualquier usuario puede consultar barcodes sin estar autenticado | audit/barcode-cache | `fix/barcode-auth` |
+| M2 | Actions de expiry (`createBatchAction`, `approveBatchAdjustmentAction`, `resolveBatchHoldAction`) usan patrón viejo sin check de tienda cerrada/deshabilitada | audit/product-expiry | `fix/product-expiry-auth` |
+| M3 | `cancelInvitationAction` sin check de ownership — cualquier empleado puede cancelar la invitación de otro | audit/employee-lifecycle | `fix/employee-cancel-invitation` |
+| M4 | `isOnSale` campo muerto en DB — se sigue incluyendo en queries y tipos aunque ya no se usa | audit/product-form-polish | `fix/cleanup-is-on-sale` |
+| M5 | Validación prematura de precio en Step 3 — muestra error antes del primer blur | audit/product-form-polish | `fix/product-form-price-validation` |
+| M6 | "Control de vencimientos" visualmente parece un tercer tipo de producto en el form | audit/product-form-polish | `fix/product-form-expiry-placement` |
+| M7 | Status del producto enterrado en "Avanzado" — no visible sin expandir | audit/product-form-polish | `fix/product-form-status-visibility` |
+| M8 | `trackInventory` en Step 5 desconectado del campo Stock en Step 3 | audit/product-form-polish | `fix/product-form-inventory-flow` |
+
+### BAJA — Backlog técnico
+
+| # | Problema | Origen | Rama sugerida |
+|---|----------|--------|--------------|
+| B1 | `BUBBLE_MESSAGES_BY_ROUTE['/orders']` con mensajes genéricos de placeholder | audit/navi-bubble-lies | `feature/navi-orders-tool` (cuando llegue el tool) |
+| B2 | Bubble messages/chips de Navi hardcodeados en español, no en i18n | audit/navi-bubble-lies | `feature/navi-i18n-strings` |
+| B3 | Guide inline links — agregar chips "Ir a →" en respuestas de la guía | audit/navi-guide | `feature/guide-inline-links` |
+| B4 | Guide content hardcodeado en español (no en messages/*.json) | audit/navi-guide | `feature/guide-i18n` |
+| B5 | `createOrderRefundAction` validaciones inline en inglés, no usa schema Yup | audit/orders-lifecycle | `refactor/orders-refund-schema` |
+| B6 | `getStoreOrdersAction` filtros sin validación Yup | audit/orders-lifecycle | `refactor/orders-filters-schema` |
+| B7 | Órdenes de ex-empleados sin indicador visual en UI | audit/orders-lifecycle | `feature/orders-employee-indicator` |
+| B8 | Estado de cobros MP en drawer POS usa strings crudos en inglés | audit/mp-pos-media | `feature/pos-ux-polish` |
+| B9 | Balance null en sidebar MP sin feedback de error visible | audit/mp-pos-media | `feature/mp-account-v2` |
+| B10 | "Cuenta MP" en sidebar siempre visible (spec: solo si CONNECTED) | audit/mp-pos-media | `feature/mp-account-v2` |
+| B11 | `error.noConnection` — key i18n huérfana | audit/mp-pos-media | próxima rama que toque POS |
+| B12 | Double ez-catalog lookup para prefijo 779 (bug: se consulta dos veces) | audit/barcode-cache | `fix/barcode-cache-779` |
+| B13 | `findBarcodeCache` hace 2 queries separadas en vez de 1 | audit/barcode-cache | `fix/barcode-cache-779` |
+| B14 | SEPA URL hardcodeada en código | audit/barcode-cache | próxima rama barcode |
+| B15 | `'Alguien'` hardcodeado en mensajes de empleado | audit/employee-lifecycle | próxima rama employee |
+| B16 | Sesión Supabase no invalidada al dar de baja empleado | audit/employee-lifecycle | `feature/employee-lifecycle-v2` |
+| B17 | Sin tests de integración para `transferInventoryAction` / `transferInventoryService` | audit/inventory-flux | próxima rama expiry |
+| B18 | `variantId` opcional en `createBatchSchema` (riesgo de regresión null) | audit/product-expiry | próxima rama expiry |
+
+---
 
 ### Deuda técnica abierta de `feature/mp-order-refund` (audit 2026-10-14)
 
-Integrada en `feature/refund-polish` (BAJA items incluidos en el scope de esa rama).
+Resuelta en `feature/refund-polish` — BAJA items incluidos en el scope de esa rama. Audit limpio ✅.

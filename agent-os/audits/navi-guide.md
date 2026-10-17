@@ -69,7 +69,7 @@ No existe spec formal para esta rama. Los requisitos implícitos acordados en co
 | Todas las actions con scope de tienda tienen `requireStoreAccessForAction*` | ✅ | `approveBatchAdjustmentAction`, `resolveBatchHoldAction`, `handleEnableExpiryTrackingAction` usan `requireStoreAccessForActionBySubdomain` |
 | Las pages tienen `requireAuth` o están protegidas por layout | ✅ | Layout llama `getStoreLayoutDataAction` → `requireAuth` internamente; guide page confía en el layout |
 | Los permisos granulares están aplicados | ✅ | approve/resolve → `can_approve_batch_adjustments`; enable-tracking → `can_manage_stock` |
-| El nav filtra según permisos | ⚠️ | `canSeeExpiry` en layout solo chequea `can_manage_stock`, no `can_approve_batch_adjustments` — un employee con solo este permiso puede acceder por URL pero no ve el link |
+| El nav filtra según permisos | ✅ | Resuelto en `fix/expiry-nav-permission` v0.101.1 — `canSeeExpiry` incluye `can_approve_batch_adjustments` |
 | Un employee sin permisos de expiry no puede acceder por URL | ✅ | `OperationsExpiryPage` devuelve `StoreAccessDenied` si no es owner, no tiene `can_manage_stock` y no tiene `can_approve_batch_adjustments` |
 | Las actions no asumen que el frontend validó | ✅ | Yup validation server-side en todas las expiry actions |
 | Tiendas con `deletedAt` → bloqueadas | ✅ | `if (accessContext.store.deletedAt) notFound()` en expiry page |
@@ -84,7 +84,7 @@ No existe spec formal para esta rama. Los requisitos implícitos acordados en co
 | IDOR en enable-tracking | ✅ | `findUnique({ where: { id: productId, storeId } })` |
 
 **❌ Bloqueante:** Ninguno.
-**⚠️ A corregir:** `canSeeExpiry` en el layout del subdomain no incluye `can_approve_batch_adjustments`. Abrir issue en branch-plan.
+**✅ Resuelto:** `canSeeExpiry` corregido en `fix/expiry-nav-permission` v0.101.1.
 
 ---
 
@@ -216,9 +216,9 @@ No existe spec formal para esta rama. Los requisitos implícitos acordados en co
 
 | Ítem | Prioridad | Rama sugerida | Fix sugerido |
 |------|-----------|---------------|--------------|
-| `canSeeExpiry` no incluye `can_approve_batch_adjustments` | MEDIA | `fix/expiry-nav-permission` | `const canSeeExpiry = isOwner \|\| permissions.can_manage_stock \|\| permissions.can_approve_batch_adjustments` |
+| `canSeeExpiry` no incluye `can_approve_batch_adjustments` | ✅ RESUELTO | `fix/expiry-nav-permission` v0.101.1 | — |
 | Links de navegación en las respuestas de la guía | BAJA | `feature/guide-inline-links` | Agregar campo `links?: { label: string; href: (subdomain: string) => string }[]` en `GuideItem` y renderizarlos como chips naranjas debajo del texto de respuesta — "Ir a Productos →", "Abrir Vencimientos →", etc. El link abre la sección directa en la misma pestaña (no nueva, para no partir el contexto). Tradeoff documentado: el mapeo textual "Andá a Operaciones → Vencimiento" ayuda al usuario a aprender la navegación; los links directos priorizan velocidad sobre aprendizaje. Combinar ambos es la solución — texto descriptivo + link opcional al final. |
-| `getUnresolvedBatchItemsByStore` importa desde `@/lib/prisma` | BAJA | próxima rama de expiry | Cambiar a `import { prisma } from '@/features/core'` |
+| `getUnresolvedBatchItemsByStore` importa desde `@/lib/prisma` | ✅ RESUELTO | `fix/expiry-nav-permission` v0.101.1 | — |
 | Guide content hardcodeado en español | BAJA | `feature/guide-i18n` | Mover a `messages/es.json` + `en.json` bajo `store.guide.*` — solo cuando se confirme soporte multi-idioma real |
 
 ---
@@ -229,7 +229,7 @@ No existe spec formal para esta rama. Los requisitos implícitos acordados en co
 |---------|----------------|-----------------|
 | 0. Resumen ejecutivo | ✅ | — |
 | 1. Doc vs Spec | ✅ | — |
-| 2. Auth y Permisos | ⚠️ | canSeeExpiry no incluye can_approve_batch_adjustments |
+| 2. Auth y Permisos | ✅ | canSeeExpiry resuelto en `fix/expiry-nav-permission` v0.101.1 |
 | 3. Flujos principales | ✅ | — |
 | 4. Edge cases | ✅ | — |
 | 5. Lógica de negocio | ✅ | — |
