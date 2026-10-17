@@ -1,6 +1,7 @@
 'use client';
 
 import { ChevronDown } from 'lucide-react';
+import { useState } from 'react';
 
 import { IndustrialCard } from '@/features/global/components/industrial-card';
 import { GuideItem } from '@/features/guide/components/guide-item';
@@ -9,6 +10,11 @@ import { cn } from '@/features/shadcn/utils/cn';
 
 export function GuideSection({ section, open, onToggle }: GuideSectionProps) {
   const Icon = section.icon;
+  const [openItemId, setOpenItemId] = useState<string | null>(null);
+
+  function handleItemToggle(id: string) {
+    setOpenItemId((prev) => (prev === id ? null : id));
+  }
 
   return (
     <IndustrialCard tag={section.tag}>
@@ -36,7 +42,7 @@ export function GuideSection({ section, open, onToggle }: GuideSectionProps) {
         </div>
         <ChevronDown
           className={cn(
-            'size-4 shrink-0 text-muted-foreground transition-transform duration-200',
+            'size-4 shrink-0 text-primary transition-transform duration-200',
             open && 'rotate-180',
           )}
         />
@@ -45,7 +51,12 @@ export function GuideSection({ section, open, onToggle }: GuideSectionProps) {
       {open && (
         <div>
           {section.items.map((item) => (
-            <GuideItem key={item.id} item={item} />
+            <GuideItem
+              key={item.id}
+              item={item}
+              open={openItemId === item.id}
+              onToggle={() => handleItemToggle(item.id)}
+            />
           ))}
           {section.comingSoonNote && (
             <div className="px-4 py-2 border-t border-border">

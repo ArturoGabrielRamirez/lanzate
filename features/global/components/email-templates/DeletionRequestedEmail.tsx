@@ -7,12 +7,12 @@ import {
   Section,
   Heading,
   Text,
-  Hr,
   Tailwind,
   Link,
 } from '@react-email/components';
 import * as React from 'react';
 
+import { EmailFooter } from '@/features/global/components/email-templates/EmailFooter';
 import { EmailHeader } from '@/features/global/components/email-templates/EmailHeader';
 import { BRAND_COLOR, LANZATE_URL } from '@/features/global/components/email-templates/constants';
 import type { DeletionRequestedEmailProps } from '@/features/global/types/email.types';
@@ -57,15 +57,7 @@ export function DeletionRequestedEmail({ email, scheduledDate, gracePeriodDays }
               </Link>
             </Section>
 
-            <Hr className="border-gray-700 my-6" />
-            <Section className="text-center">
-              <Text className="text-xs text-gray-500 m-0 mb-2">
-                Lanzate ·{' '}
-                <Link href={LANZATE_URL} className="text-[#e56c43] no-underline font-medium">
-                  lanzate.app
-                </Link>
-              </Text>
-            </Section>
+            <EmailFooter />
           </Container>
         </Body>
       </Tailwind>

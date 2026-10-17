@@ -6,7 +6,7 @@ import { GuideSection } from '@/features/guide/components/guide-section';
 import { GUIDE_SECTIONS } from '@/features/guide/constants/guide-content';
 
 export function GuidePageContent() {
-  const [openId, setOpenId] = useState<string | null>(GUIDE_SECTIONS[0]?.id ?? null);
+  const [openId, setOpenId] = useState<string | null>(null);
 
   function handleToggle(id: string) {
     setOpenId((prev) => (prev === id ? null : id));

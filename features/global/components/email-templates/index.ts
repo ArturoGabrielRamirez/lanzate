@@ -15,6 +15,7 @@
  *       DeletionRequestedEmail.tsx, DeletionCancelledEmail.tsx, DeletionExecutedEmail.tsx
  */
 
+export { EmailFooter } from '@/features/global/components/email-templates/EmailFooter';
 export { WelcomeEmail } from '@/features/global/components/email-templates/WelcomeEmail';
 export { PasswordResetEmail } from '@/features/global/components/email-templates/PasswordResetEmail';
 export { StoreCreatedEmail } from '@/features/global/components/email-templates/StoreCreatedEmail';
