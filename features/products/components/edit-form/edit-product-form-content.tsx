@@ -177,6 +177,7 @@ export function EditProductFormContent({
     <DialogContent size="xl" className="overflow-hidden">
       <ProductFormContent
         entityId={productId}
+        isEditing
         onComplete={handleComplete}
         isSubmitting={isSubmitting}
         navigationLabels={{

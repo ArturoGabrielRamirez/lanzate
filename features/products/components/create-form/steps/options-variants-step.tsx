@@ -17,6 +17,7 @@ import {
   FileText,
   HardDrive,
   Hash,
+  Infinity as InfinityIcon,
   Info,
   Layers,
   Link as LinkIcon,
@@ -32,7 +33,7 @@ import { motion, AnimatePresence, LayoutGroup } from "motion/react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState, useId } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm, FormProvider, Controller, type Resolver } from "react-hook-form";
 import { toast } from "sonner";
 import { v4 as uuidv4 } from "uuid";
@@ -48,7 +49,6 @@ import {
 import { InputField } from "@/features/global/components/form";
 import { Item } from "@/features/global/components/item/item";
 import { BarcodeScannerButton } from "@/features/global/components/media/camera/barcode-scanner-button";
-import { Typography } from "@/features/global/components/typography/typography/typography";
 import { useReducedMotion } from "@/features/global/hooks/use-reduced-motion";
 import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
 import { useCreateProductContext } from "@/features/products/hooks";
@@ -67,6 +67,7 @@ import { Input } from "@/features/shadcn/components/ui/input";
 import {
   InputGroup,
   InputGroupAddon,
+  InputGroupButton,
   InputGroupInput,
 } from "@/features/shadcn/components/ui/input-group";
 import { Label } from "@/features/shadcn/components/ui/label";
@@ -82,6 +83,11 @@ import {
   SelectValue,
 } from "@/features/shadcn/components/ui/select";
 import { Switch } from "@/features/shadcn/components/ui/switch";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/features/shadcn/components/ui/tooltip";
 import { getBranchesAction } from "@/features/stores/actions/get-branches.action";
 
 /**
@@ -140,9 +146,14 @@ function VariantPriceField({
  */
 export function OptionsVariantsStep({
   storeId,
+  isEditing = false,
   onPickingStageChange,
 }: {
   storeId?: string;
+  /** True when editing an existing product — hasVariants/isDigital are then
+   *  real, persisted values (never ambiguous with "not yet answered"), so the
+   *  kind/type picker should never replay; see the stage initializer below. */
+  isEditing?: boolean;
   /** Called whenever the kind/type picker is on-screen (stage !== "resolved") — lets the
    *  wizard footer hide its generic "complete required fields" hint, since the kind/type
    *  picker shows its own inline instruction and nothing to actually fill in yet. */
@@ -160,24 +171,27 @@ export function OptionsVariantsStep({
   const subdomain = params.subdomain as string;
 
   const [branches, setBranches] = useState<{ id: string; name: string }[]>([]);
-  const unlimitedStockId = useId();
   const prefersReducedMotion = useReducedMotion();
 
   /**
    * Progressive reveal for the kind (simple/variants) and type (físico/digital)
    * choices — one question at a time, collapsing into a badge once answered.
    * Since the step unmounts/remounts on every step navigation (Stepper only
-   * renders the active step), this stage is seeded from already-persisted
-   * evidence rather than always starting at "pick-kind": revisiting step 3
-   * (back navigation, edit, duplicate) should show the resolved view
-   * immediately instead of replaying the reveal. "hasVariants"/"isDigital"
-   * default to false, which is indistinguishable from "not yet answered" —
-   * so evidence of actual data (price, options, physical/digital fields) is
-   * what confirms a choice was really made.
+   * renders the active step), this stage is seeded rather than always starting
+   * at "pick-kind": revisiting step 3 (back navigation, edit, duplicate) should
+   * show the resolved view immediately instead of replaying the reveal.
+   *
+   * In edit mode, hasVariants/isDigital are real, persisted DB values — never
+   * ambiguous — so the step is always resolved from the start; a physical
+   * product with no weight/dimensions filled in is still unambiguously
+   * "físico", not "not yet answered". In create mode those same fields default
+   * to false, which IS indistinguishable from "not yet answered", so evidence
+   * of actual data (price, options, physical/digital fields) is what confirms
+   * a choice was really made there.
    */
-  const hasKindEvidence = hasVariants || options.length > 0 || variantsList.length > 0 ||
+  const hasKindEvidence = isEditing || hasVariants || options.length > 0 || variantsList.length > 0 ||
     (simpleVariant?.price ?? 0) > 0 || !!simpleVariant?.sku || !!simpleVariant?.barcode;
-  const hasTypeEvidence = isDigital ||
+  const hasTypeEvidence = isEditing || isDigital ||
     !!(physical && (physical.weight || physical.width || physical.height || physical.depth)) ||
     !!(digital && (digital.downloadUrl || digital.fileName));
 
@@ -783,35 +797,43 @@ export function OptionsVariantsStep({
 
   /** Stock field + "unlimited" switch for a variant row — same sharing as above. */
   const renderVariantStockField = (variant: CreateProductVariantForm, fullWidth: boolean) => (
-    <div className="flex flex-col gap-1.5 align-baseline">
-      {variant.trackInventory && (
-        <InputField
-          value={variant.stock == null ? "" : String(variant.stock)}
-          onChange={(e) => {
-            const raw = e.target.value;
-            handleUpdateVariant(variant.id, "stock", raw.trim() === "" ? null : Number(raw));
-          }}
-          label={t("variantColumnStock")}
-          hideLabel
-          placeholder="0"
-          startIcon={<Boxes />}
-          //tooltip={t("variantStockTooltip")}
-          inputMode="numeric"
-          className={`${fullWidth ? "w-full" : "w-40"} h-8`}
-        />
-      )}
-      <div className="flex items-center gap-1.5">
-        <Switch
-          id={`unlimited-${variant.id}`}
-          size="sm"
-          checked={!variant.trackInventory}
-          onCheckedChange={(checked) => handleToggleVariantUnlimited(variant.id, checked)}
-        />
-        <Label htmlFor={`unlimited-${variant.id}`} className="text-xs text-muted-foreground cursor-pointer whitespace-nowrap">
-          {t("unlimitedStockLabel")}
-        </Label>
-      </div>
-    </div>
+    <InputField
+      value={variant.stock == null ? "" : String(variant.stock)}
+      onChange={(e) => {
+        const raw = e.target.value;
+        handleUpdateVariant(variant.id, "stock", raw.trim() === "" ? null : Number(raw));
+      }}
+      label={t("variantColumnStock")}
+      hideLabel
+      placeholder="0"
+      startIcon={<Boxes />}
+      //tooltip={t("variantStockTooltip")}
+      inputMode="numeric"
+      disabled={!variant.trackInventory}
+      className={`${fullWidth ? "w-full" : "w-40"} h-8`}
+      endIcon={
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <InputGroupButton
+              size="icon-xs"
+              variant="ghost"
+              aria-label={t("unlimitedStockLabel")}
+              aria-pressed={!variant.trackInventory}
+              data-active={!variant.trackInventory}
+              className="data-[active=true]:bg-primary/15! data-[active=true]:text-primary!"
+              // Current trackInventory, flipped, is exactly the new "unlimited" value
+              // the switch used to pass via onCheckedChange(checked) — see handleToggleVariantUnlimited.
+              onClick={() => handleToggleVariantUnlimited(variant.id, variant.trackInventory)}
+            >
+              <InfinityIcon />
+            </InputGroupButton>
+          </TooltipTrigger>
+          <TooltipContent>
+            <p>{t("unlimitedStockLabel")}</p>
+          </TooltipContent>
+        </Tooltip>
+      }
+    />
   );
 
   return (
@@ -1142,31 +1164,36 @@ export function OptionsVariantsStep({
                   isRequired
                   autoFocus
                 />
-                <div className="flex flex-col gap-2">
-                  {trackInventory && (
-                    <InputField
-                      name="stock"
-                      label={t("stockLabel")}
-                      placeholder="0"
-                      startIcon={<Boxes />}
-                      inputMode="numeric"
-                      disabled={tracksExpiry}
-                      tooltip={tracksExpiry ? t("stockExpiryManagedTooltip") : undefined}
-                    />
-                  )}
-                  <div className="flex items-center gap-2">
-                    <Switch
-                      id={unlimitedStockId}
-                      size="sm"
-                      checked={!trackInventory}
-                      disabled={tracksExpiry}
-                      onCheckedChange={(checked) => handleTrackInventoryToggle(!checked)}
-                    />
-                    <Label htmlFor={unlimitedStockId} className="text-sm text-muted-foreground cursor-pointer">
-                      {t("unlimitedStockLabel")}
-                    </Label>
-                  </div>
-                </div>
+                <InputField
+                  name="stock"
+                  label={t("stockLabel")}
+                  placeholder="0"
+                  startIcon={<Boxes />}
+                  inputMode="numeric"
+                  disabled={tracksExpiry || !trackInventory}
+                  tooltip={tracksExpiry ? t("stockExpiryManagedTooltip") : undefined}
+                  endIcon={
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <InputGroupButton
+                          size="icon-xs"
+                          variant="ghost"
+                          aria-label={t("unlimitedStockLabel")}
+                          aria-pressed={!trackInventory}
+                          data-active={!trackInventory}
+                          disabled={tracksExpiry}
+                          className="data-[active=true]:bg-primary/15! data-[active=true]:text-primary!"
+                          onClick={() => handleTrackInventoryToggle(!trackInventory)}
+                        >
+                          <InfinityIcon />
+                        </InputGroupButton>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <p>{t("unlimitedStockLabel")}</p>
+                      </TooltipContent>
+                    </Tooltip>
+                  }
+                />
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <InputField
@@ -1233,7 +1260,7 @@ export function OptionsVariantsStep({
                                   handlePhysicalChange("weightUnit", value as "kg" | "lb" | "g" | "oz")
                                 }
                               >
-                                <SelectTrigger className="h-10 w-22.5">
+                                <SelectTrigger className="data-[size=default]:h-10 w-22.5">
                                   <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -1275,7 +1302,7 @@ export function OptionsVariantsStep({
                                 value={physical.widthUnit}
                                 onValueChange={(value) => handlePhysicalChange("widthUnit", value as "cm" | "in" | "m")}
                               >
-                                <SelectTrigger className="h-10 w-22.5">
+                                <SelectTrigger className="data-[size=default]:h-10 w-22.5">
                                   <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -1316,7 +1343,7 @@ export function OptionsVariantsStep({
                                 value={physical.heightUnit}
                                 onValueChange={(value) => handlePhysicalChange("heightUnit", value as "cm" | "in" | "m")}
                               >
-                                <SelectTrigger className="h-10 w-22.5">
+                                <SelectTrigger className="data-[size=default]:h-10 w-22.5">
                                   <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -1357,7 +1384,7 @@ export function OptionsVariantsStep({
                                 value={physical.depthUnit}
                                 onValueChange={(value) => handlePhysicalChange("depthUnit", value as "cm" | "in" | "m")}
                               >
-                                <SelectTrigger className="h-10 w-22.5">
+                                <SelectTrigger className="data-[size=default]:h-10 w-22.5">
                                   <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -1863,13 +1890,6 @@ export function OptionsVariantsStep({
           decided until then. */}
       {stage === "resolved" && !isDigital && (
         <div className="space-y-3">
-          <div className="flex items-center gap-3">
-            <div className="h-px flex-1 bg-border" />
-            <Typography as="span" variant="eyebrow" weight="medium" className="text-xs">
-              {t("additionalOptions")}
-            </Typography>
-            <div className="h-px flex-1 bg-border" />
-          </div>
           <Item
             layout="horizontal"
             size="sm"
@@ -1877,6 +1897,7 @@ export function OptionsVariantsStep({
             iconVariant="primary"
             label={tConfig("tracksExpiryLabel")}
             description={tConfig("tracksExpiryDescription")}
+            descriptionClassName="whitespace-normal overflow-visible"
             interactive
             hover="primary"
             onClick={() => handleTracksExpiryToggle(!tracksExpiry)}

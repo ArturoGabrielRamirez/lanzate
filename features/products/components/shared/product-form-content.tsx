@@ -28,6 +28,7 @@ export function ProductFormContent({
   isSubmitting,
   navigationLabels,
   headerComponent,
+  isEditing = false,
 }: ProductFormContentProps) {
   const { step, setStep, isStepValid, closeDialog } = useCreateProductContext();
   // Opciones step (3) has its own inline instruction while picking kind/type —
@@ -78,10 +79,14 @@ export function ProductFormContent({
             <MediaStep entityId={entityId} />
           </Step>
           <Step>
-            <OptionsVariantsStep storeId={entityId} onPickingStageChange={setIsPickingProductKind} />
+            <OptionsVariantsStep
+              storeId={entityId}
+              isEditing={isEditing}
+              onPickingStageChange={setIsPickingProductKind}
+            />
           </Step>
           <Step>
-            <ConfigurationsStep />
+            <ConfigurationsStep isEditing={isEditing} />
           </Step>
         </Stepper>
       </div>

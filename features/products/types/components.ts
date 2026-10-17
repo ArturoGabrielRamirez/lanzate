@@ -604,6 +604,8 @@ export interface ProductFormContentProps {
   navigationLabels: ProductFormNavigationLabels;
   /** Header rendered above the stepper (e.g. CreateProductDialogHeader or EditProductDialogHeader) */
   headerComponent: ReactNode;
+  /** True when editing an existing product — reveals settings that only make sense post-creation (e.g. "Permitir promociones"). */
+  isEditing?: boolean;
 }
 
 /**
