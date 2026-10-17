@@ -5,17 +5,15 @@ import {
   Body,
   Container,
   Section,
-  Heading,
   Text,
-  Hr,
   Tailwind,
-  Link,
 } from '@react-email/components';
 import * as React from 'react';
 
+import { EmailFooter } from '@/features/global/components/email-templates/EmailFooter';
 import { EmailHeader } from '@/features/global/components/email-templates/EmailHeader';
-import { BRAND_COLOR, BG_DARK, BORDER_DARK, LANZATE_URL } from '@/features/global/components/email-templates/constants';
-import { CATEGORY_LABELS, CATEGORY_COLORS } from '@/features/global/constants/contact-categories';
+import { BRAND_COLOR, BG_DARK, BORDER_DARK } from '@/features/global/components/email-templates/constants';
+import { CATEGORY_LABELS } from '@/features/global/constants/contact-categories';
 import type { ReplyEmailProps } from '@/features/global/types/email.types';
 
 /**
@@ -32,7 +30,6 @@ export function ReplyEmail({
   agentName = 'El equipo de Lanzate',
 }: ReplyEmailProps) {
   const categoryLabel = category ? (CATEGORY_LABELS[category] ?? 'Soporte') : null;
-  const categoryColor = category ? (CATEGORY_COLORS[category] ?? BRAND_COLOR) : BRAND_COLOR;
 
   return (
     <Html lang="es">
@@ -51,15 +48,20 @@ export function ReplyEmail({
               </Text>
             </Section>
 
-            {/* Category Badge */}
+            {/* Category Tag — industrial mono style */}
             {categoryLabel && (
               <Section className="mb-6">
                 <div
-                  className="inline-block px-4 py-2 rounded-lg text-sm font-semibold"
                   style={{
-                    backgroundColor: categoryColor + '20',
-                    color: categoryColor,
-                    border: `1px solid ${categoryColor}40`,
+                    display: 'inline-block',
+                    padding: '3px 10px',
+                    border: `1px solid ${BRAND_COLOR}50`,
+                    fontFamily: 'monospace',
+                    fontSize: '10px',
+                    fontWeight: 600,
+                    letterSpacing: '0.1em',
+                    textTransform: 'uppercase',
+                    color: BRAND_COLOR,
                   }}
                 >
                   {categoryLabel}
@@ -104,23 +106,7 @@ export function ReplyEmail({
               </Text>
             </Section>
 
-            {/* Footer */}
-            <Hr className="border-gray-700 my-6" />
-            <Section className="text-center">
-              <Text className="text-xs text-gray-500 m-0 mb-1">
-                  Este email fue enviado por{' '}
-                  <Link href={LANZATE_URL} className="no-underline font-medium" style={{ color: BRAND_COLOR }}>
-                    lanzate.app
-                  </Link>
-                </Text>
-              <Text className="text-xs text-gray-600 m-0">
-                {new Date().toLocaleDateString('es-ES', {
-                  year: 'numeric',
-                  month: 'long',
-                  day: 'numeric',
-                })}
-              </Text>
-            </Section>
+            <EmailFooter />
           </Container>
         </Body>
       </Tailwind>
