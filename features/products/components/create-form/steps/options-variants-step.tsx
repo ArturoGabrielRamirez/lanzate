@@ -33,7 +33,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, useId } from "react";
-import { useForm, FormProvider, type Resolver } from "react-hook-form";
+import { useForm, FormProvider, Controller, type Resolver } from "react-hook-form";
 import { toast } from "sonner";
 import { v4 as uuidv4 } from "uuid";
 
@@ -62,7 +62,13 @@ import type {
 } from "@/features/products/types";
 import { mergeVariantCombinations } from "@/features/products/utils";
 import { Badge } from "@/features/shadcn/components/ui/badge";
+import { ButtonGroup } from "@/features/shadcn/components/ui/button-group";
 import { Input } from "@/features/shadcn/components/ui/input";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@/features/shadcn/components/ui/input-group";
 import { Label } from "@/features/shadcn/components/ui/label";
 import {
   RadioGroup,
@@ -1200,125 +1206,169 @@ export function OptionsVariantsStep({
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="space-y-1.5">
                         <Label>{tType("weightLabel")}</Label>
-                        <div className="flex gap-2 items-end">
-                          <div className="flex-1">
-                            <InputField
-                              name="weight"
-                              label={tType("weightLabel")}
-                              hideLabel
-                              placeholder="0.00"
-                              startIcon={<Weight />}
-                              inputMode="decimal"
-                              onChange={(e) => handlePhysicalChange("weight", e.target.value.trim() === "" ? null : Number(e.target.value))}
-                            />
-                          </div>
-                          <Select
-                            value={physical.weightUnit}
-                            onValueChange={(value) =>
-                              handlePhysicalChange("weightUnit", value as "kg" | "lb" | "g" | "oz")
-                            }
-                          >
-                            <SelectTrigger className="w-22.5">
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="kg">kg</SelectItem>
-                              <SelectItem value="g">g</SelectItem>
-                              <SelectItem value="lb">lb</SelectItem>
-                              <SelectItem value="oz">oz</SelectItem>
-                            </SelectContent>
-                          </Select>
-                        </div>
+                        <Controller
+                          name="weight"
+                          control={physicalMethods.control}
+                          render={({ field, fieldState }) => (
+                            <ButtonGroup className="w-full">
+                              <InputGroup>
+                                <InputGroupAddon>
+                                  <Weight />
+                                </InputGroupAddon>
+                                <InputGroupInput
+                                  {...field}
+                                  value={field.value ?? ""}
+                                  placeholder="0.00"
+                                  inputMode="decimal"
+                                  aria-invalid={fieldState.invalid}
+                                  onChange={(e) => {
+                                    field.onChange(e);
+                                    handlePhysicalChange("weight", e.target.value.trim() === "" ? null : Number(e.target.value));
+                                  }}
+                                />
+                              </InputGroup>
+                              <Select
+                                value={physical.weightUnit}
+                                onValueChange={(value) =>
+                                  handlePhysicalChange("weightUnit", value as "kg" | "lb" | "g" | "oz")
+                                }
+                              >
+                                <SelectTrigger className="h-10 w-22.5">
+                                  <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="kg">kg</SelectItem>
+                                  <SelectItem value="g">g</SelectItem>
+                                  <SelectItem value="lb">lb</SelectItem>
+                                  <SelectItem value="oz">oz</SelectItem>
+                                </SelectContent>
+                              </Select>
+                            </ButtonGroup>
+                          )}
+                        />
                       </div>
 
                       <div className="space-y-1.5">
                         <Label>{tType("widthLabel")}</Label>
-                        <div className="flex gap-2 items-end">
-                          <div className="flex-1">
-                            <InputField
-                              name="width"
-                              label={tType("widthLabel")}
-                              hideLabel
-                              placeholder="0.00"
-                              startIcon={<ArrowLeftRight />}
-                              inputMode="decimal"
-                              onChange={(e) => handlePhysicalChange("width", e.target.value.trim() === "" ? null : Number(e.target.value))}
-                            />
-                          </div>
-                          <Select
-                            value={physical.widthUnit}
-                            onValueChange={(value) => handlePhysicalChange("widthUnit", value as "cm" | "in" | "m")}
-                          >
-                            <SelectTrigger className="w-22.5">
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="cm">cm</SelectItem>
-                              <SelectItem value="in">in</SelectItem>
-                              <SelectItem value="m">m</SelectItem>
-                            </SelectContent>
-                          </Select>
-                        </div>
+                        <Controller
+                          name="width"
+                          control={physicalMethods.control}
+                          render={({ field, fieldState }) => (
+                            <ButtonGroup className="w-full">
+                              <InputGroup>
+                                <InputGroupAddon>
+                                  <ArrowLeftRight />
+                                </InputGroupAddon>
+                                <InputGroupInput
+                                  {...field}
+                                  value={field.value ?? ""}
+                                  placeholder="0.00"
+                                  inputMode="decimal"
+                                  aria-invalid={fieldState.invalid}
+                                  onChange={(e) => {
+                                    field.onChange(e);
+                                    handlePhysicalChange("width", e.target.value.trim() === "" ? null : Number(e.target.value));
+                                  }}
+                                />
+                              </InputGroup>
+                              <Select
+                                value={physical.widthUnit}
+                                onValueChange={(value) => handlePhysicalChange("widthUnit", value as "cm" | "in" | "m")}
+                              >
+                                <SelectTrigger className="h-10 w-22.5">
+                                  <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="cm">cm</SelectItem>
+                                  <SelectItem value="in">in</SelectItem>
+                                  <SelectItem value="m">m</SelectItem>
+                                </SelectContent>
+                              </Select>
+                            </ButtonGroup>
+                          )}
+                        />
                       </div>
 
                       <div className="space-y-1.5">
                         <Label>{tType("heightLabel")}</Label>
-                        <div className="flex gap-2 items-end">
-                          <div className="flex-1">
-                            <InputField
-                              name="height"
-                              label={tType("heightLabel")}
-                              hideLabel
-                              placeholder="0.00"
-                              startIcon={<ArrowUpDown />}
-                              inputMode="decimal"
-                              onChange={(e) => handlePhysicalChange("height", e.target.value.trim() === "" ? null : Number(e.target.value))}
-                            />
-                          </div>
-                          <Select
-                            value={physical.heightUnit}
-                            onValueChange={(value) => handlePhysicalChange("heightUnit", value as "cm" | "in" | "m")}
-                          >
-                            <SelectTrigger className="w-22.5">
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="cm">cm</SelectItem>
-                              <SelectItem value="in">in</SelectItem>
-                              <SelectItem value="m">m</SelectItem>
-                            </SelectContent>
-                          </Select>
-                        </div>
+                        <Controller
+                          name="height"
+                          control={physicalMethods.control}
+                          render={({ field, fieldState }) => (
+                            <ButtonGroup className="w-full">
+                              <InputGroup>
+                                <InputGroupAddon>
+                                  <ArrowUpDown />
+                                </InputGroupAddon>
+                                <InputGroupInput
+                                  {...field}
+                                  value={field.value ?? ""}
+                                  placeholder="0.00"
+                                  inputMode="decimal"
+                                  aria-invalid={fieldState.invalid}
+                                  onChange={(e) => {
+                                    field.onChange(e);
+                                    handlePhysicalChange("height", e.target.value.trim() === "" ? null : Number(e.target.value));
+                                  }}
+                                />
+                              </InputGroup>
+                              <Select
+                                value={physical.heightUnit}
+                                onValueChange={(value) => handlePhysicalChange("heightUnit", value as "cm" | "in" | "m")}
+                              >
+                                <SelectTrigger className="h-10 w-22.5">
+                                  <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="cm">cm</SelectItem>
+                                  <SelectItem value="in">in</SelectItem>
+                                  <SelectItem value="m">m</SelectItem>
+                                </SelectContent>
+                              </Select>
+                            </ButtonGroup>
+                          )}
+                        />
                       </div>
 
                       <div className="space-y-1.5">
                         <Label>{tType("depthLabel")}</Label>
-                        <div className="flex gap-2 items-end">
-                          <div className="flex-1">
-                            <InputField
-                              name="depth"
-                              label={tType("depthLabel")}
-                              hideLabel
-                              placeholder="0.00"
-                              startIcon={<Box />}
-                              inputMode="decimal"
-                              onChange={(e) => handlePhysicalChange("depth", e.target.value.trim() === "" ? null : Number(e.target.value))}
-                            />
-                          </div>
-                          <Select
-                            value={physical.depthUnit}
-                            onValueChange={(value) => handlePhysicalChange("depthUnit", value as "cm" | "in" | "m")}
-                          >
-                            <SelectTrigger className="w-22.5">
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="cm">cm</SelectItem>
-                              <SelectItem value="in">in</SelectItem>
-                              <SelectItem value="m">m</SelectItem>
-                            </SelectContent>
-                          </Select>
-                        </div>
+                        <Controller
+                          name="depth"
+                          control={physicalMethods.control}
+                          render={({ field, fieldState }) => (
+                            <ButtonGroup className="w-full">
+                              <InputGroup>
+                                <InputGroupAddon>
+                                  <Box />
+                                </InputGroupAddon>
+                                <InputGroupInput
+                                  {...field}
+                                  value={field.value ?? ""}
+                                  placeholder="0.00"
+                                  inputMode="decimal"
+                                  aria-invalid={fieldState.invalid}
+                                  onChange={(e) => {
+                                    field.onChange(e);
+                                    handlePhysicalChange("depth", e.target.value.trim() === "" ? null : Number(e.target.value));
+                                  }}
+                                />
+                              </InputGroup>
+                              <Select
+                                value={physical.depthUnit}
+                                onValueChange={(value) => handlePhysicalChange("depthUnit", value as "cm" | "in" | "m")}
+                              >
+                                <SelectTrigger className="h-10 w-22.5">
+                                  <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="cm">cm</SelectItem>
+                                  <SelectItem value="in">in</SelectItem>
+                                  <SelectItem value="m">m</SelectItem>
+                                </SelectContent>
+                              </Select>
+                            </ButtonGroup>
+                          )}
+                        />
                       </div>
                     </div>
                   </FormProvider>
