@@ -30,6 +30,8 @@ export interface ItemProps
     icon?: React.ReactNode
     label?: React.ReactNode
     description?: React.ReactNode
+    /** Extra classes merged onto the description's wrapping element — e.g. to opt out of the default single-line truncation for a longer, multi-line description. */
+    descriptionClassName?: string
     meta?: React.ReactNode
     suffix?: React.ReactNode
     iconVariant?: ItemIconVariant

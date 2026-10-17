@@ -87,7 +87,16 @@ import { getBranchesAction } from "@/features/stores/actions/get-branches.action
  * - With variants: add/remove options, generate variant combinations,
  *   set price/stock/sku per variant
  */
-export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
+export function OptionsVariantsStep({
+  storeId,
+  onPickingStageChange,
+}: {
+  storeId?: string;
+  /** Called whenever the kind/type picker is on-screen (stage !== "resolved") — lets the
+   *  wizard footer hide its generic "complete required fields" hint, since the kind/type
+   *  picker shows its own inline instruction and nothing to actually fill in yet. */
+  onPickingStageChange?: (isPicking: boolean) => void;
+}) {
   const t = useTranslations("products.create.steps.optionsVariants");
   const tConfig = useTranslations("products.create.steps.configurations");
   const tType = useTranslations("products.create.steps.typeSpecific");
@@ -127,8 +136,21 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
     return "pick-kind";
   });
 
+  useEffect(() => {
+    onPickingStageChange?.(stage !== "resolved");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stage]);
+
   // Which choice badge is being re-picked in the edit drawer — null means closed.
   const [editingChoice, setEditingChoice] = useState<"kind" | "type" | null>(null);
+
+  // Visual-only "nothing picked yet" state for the two first-time picker cards
+  // (hasVariants/isDigital already default to false, which would otherwise make
+  // "simple"/"físico" look pre-selected before the merchant has actually chosen
+  // anything). Only used while stage is "pick-kind"/"pick-type" — once resolved,
+  // the cards' selected state reflects the real hasVariants/isDigital values.
+  const [kindChoice, setKindChoice] = useState<"simple" | "variants" | null>(null);
+  const [typeChoice, setTypeChoice] = useState<"physical" | "digital" | null>(null);
 
   // Pre-fill barcode from Step 1 lookup on mount (one-shot)
   useEffect(() => {
@@ -233,6 +255,7 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
    * question after a short beat.
    */
   const handleSelectKind = (value: string) => {
+    setKindChoice(value as "simple" | "variants");
     handleToggleVariants(value === "variants");
     if (stage !== "pick-kind") return;
     const delay = prefersReducedMotion ? 0 : REVEAL_COLLAPSE_DELAY_MS;
@@ -241,6 +264,7 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
 
   /** Type picker (físico/digital) during the progressive reveal — same timing as handleSelectKind. */
   const handleSelectType = (value: string) => {
+    setTypeChoice(value as "physical" | "digital");
     handleTypeChange(value);
     if (stage !== "pick-type") return;
     const delay = prefersReducedMotion ? 0 : REVEAL_COLLAPSE_DELAY_MS;
@@ -824,8 +848,12 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
               exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -10 }}
               transition={{ duration: prefersReducedMotion ? 0.1 : 0.25, ease: "easeOut" }}
             >
+              <div className="flex items-center gap-2 rounded-lg border border-blue-500/20 bg-blue-500/5 px-3 py-2.5 mb-4">
+                <Info className="h-4 w-4 text-blue-500 shrink-0" />
+                <p className="text-sm text-blue-700 dark:text-blue-300">{t("pickHint")}</p>
+              </div>
               <RadioGroup
-                value={hasVariants ? "variants" : "simple"}
+                value={kindChoice ?? ""}
                 onValueChange={handleSelectKind}
                 className="grid grid-cols-1 sm:grid-cols-2 gap-3"
               >
@@ -839,14 +867,14 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
                     iconVariant="primary"
                     label={t("simpleLabel")}
                     description={t("simpleDescription")}
+                    descriptionClassName="whitespace-pre-line overflow-visible"
                     interactive
                     hover="primary"
-                    selected={!hasVariants}
-                    className={hasVariants ? "opacity-50" : undefined}
-                    // "simple" is the default (hasVariants starts false), so clicking it
-                    // never changes the RadioGroup's value — Radix never fires
-                    // onValueChange for a re-click on the already-checked item, which
-                    // left the stage stuck on "pick-kind" forever. Advance explicitly.
+                    selected={kindChoice === "simple"}
+                    className={kindChoice === "variants" ? "opacity-50" : undefined}
+                    // Neither card starts selected (see kindChoice above), so every click is a
+                    // real "" → value change and Radix's onValueChange always fires — but this
+                    // explicit handler is kept as a safety net for re-clicking the same card.
                     onClick={() => handleSelectKind("simple")}
                   />
                 </RadioGroupItem>
@@ -860,10 +888,11 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
                     iconVariant="primary"
                     label={t("withVariantsLabel")}
                     description={t("withVariantsDescription")}
+                    descriptionClassName="whitespace-pre-line overflow-visible"
                     interactive
                     hover="primary"
-                    selected={hasVariants}
-                    className={!hasVariants ? "opacity-50" : undefined}
+                    selected={kindChoice === "variants"}
+                    className={kindChoice === "simple" ? "opacity-50" : undefined}
                     onClick={() => handleSelectKind("variants")}
                   />
                 </RadioGroupItem>
@@ -880,8 +909,12 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
               transition={{ duration: prefersReducedMotion ? 0.1 : 0.25, ease: "easeOut" }}
             >
               {/* Físico / Digital choice — also silently defaults trackInventory, see handleTypeChange */}
+              <div className="flex items-center gap-2 rounded-lg border border-blue-500/20 bg-blue-500/5 px-3 py-2.5 mb-4">
+                <Info className="h-4 w-4 text-blue-500 shrink-0" />
+                <p className="text-sm text-blue-700 dark:text-blue-300">{t("pickHint")}</p>
+              </div>
               <RadioGroup
-                value={isDigital ? "digital" : "physical"}
+                value={typeChoice ?? ""}
                 onValueChange={handleSelectType}
                 className="grid grid-cols-1 sm:grid-cols-2 gap-3"
               >
@@ -895,13 +928,13 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
                     iconVariant="primary"
                     label={tType("physicalLabel")}
                     description={tType("physicalDescription")}
+                    descriptionClassName="whitespace-pre-line overflow-visible"
                     interactive
                     hover="primary"
-                    selected={!isDigital}
-                    className={isDigital ? "opacity-50" : undefined}
-                    // Same "default value never fires onValueChange" issue as the
-                    // kind picker above — "physical" is the default (isDigital
-                    // starts false), so it needs an explicit click handler too.
+                    selected={typeChoice === "physical"}
+                    className={typeChoice === "digital" ? "opacity-50" : undefined}
+                    // Neither card starts selected (see typeChoice above) — kept as a
+                    // safety net for re-clicking the same card, same as the kind picker.
                     onClick={() => handleSelectType("physical")}
                   />
                 </RadioGroupItem>
@@ -916,10 +949,11 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
                     iconVariant="primary"
                     label={tType("digitalLabel")}
                     description={tType("digitalDescription")}
+                    descriptionClassName="whitespace-pre-line overflow-visible"
                     interactive
                     hover="primary"
-                    selected={isDigital}
-                    className={!isDigital ? "opacity-50" : undefined}
+                    selected={typeChoice === "digital"}
+                    className={typeChoice === "physical" ? "opacity-50" : undefined}
                     onClick={() => handleSelectType("digital")}
                   />
                 </RadioGroupItem>

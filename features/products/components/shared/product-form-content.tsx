@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+
 import { Stepper, Step } from "@/features/global/components/stepper";
 import { CustomStepIndicator } from "@/features/products/components/create-form/custom-step-indicator";
 import {
@@ -28,6 +30,9 @@ export function ProductFormContent({
   headerComponent,
 }: ProductFormContentProps) {
   const { step, setStep, isStepValid, closeDialog } = useCreateProductContext();
+  // Opciones step (3) has its own inline instruction while picking kind/type —
+  // the generic footer hint would be redundant there (nothing to "fill" yet).
+  const [isPickingProductKind, setIsPickingProductKind] = useState(false);
 
   const handleExitFlow = onExitFlow ?? closeDialog;
   // No fallback here (unlike handleExitFlow) — this powers a second, separate
@@ -59,6 +64,7 @@ export function ProductFormContent({
             destructiveCancelButtonText: navigationLabels.destructiveCancel,
             showBackOnFirstStep: true,
             exitFlowTooltip: navigationLabels.exitTooltip,
+            hideRequiredHint: step === 3 && isPickingProductKind,
           }}
           classNames={{
             root: "h-full",
@@ -72,7 +78,7 @@ export function ProductFormContent({
             <MediaStep entityId={entityId} />
           </Step>
           <Step>
-            <OptionsVariantsStep storeId={entityId} />
+            <OptionsVariantsStep storeId={entityId} onPickingStageChange={setIsPickingProductKind} />
           </Step>
           <Step>
             <ConfigurationsStep />

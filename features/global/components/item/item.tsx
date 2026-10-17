@@ -48,6 +48,7 @@ function Item({
   icon,
   label,
   description,
+  descriptionClassName,
   suffix,
   iconVariant = "default",
   iconBgOpacity,
@@ -162,6 +163,7 @@ function Item({
               className={cn(
                 itemDescriptionVariants({ size }),
                 label && "mt-0.5",
+                descriptionClassName,
               )}
             >
               {description}

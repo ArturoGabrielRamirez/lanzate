@@ -43,6 +43,7 @@ export function StepNavigation({
     exitFlowTooltip,
     backButtonProps = {},
     nextButtonProps = {},
+    hideRequiredHint = false,
   } = config;
   const resolvedBack     = backButtonText     ?? t('back');
   const resolvedNext     = nextButtonText     ?? t('next');
@@ -93,7 +94,7 @@ export function StepNavigation({
 
       {/* Right group: required-fields hint + destructive Cancel + Next/Complete */}
       <div className="flex items-center gap-2">
-        {!canGoNext && !isSubmitting && (
+        {!canGoNext && !isSubmitting && !hideRequiredHint && (
           <span className="hidden sm:flex items-center gap-1 text-xs text-muted-foreground">
             <span className="text-destructive font-bold leading-none">*</span>
             {t('fillRequired')}
