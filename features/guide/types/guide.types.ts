@@ -6,6 +6,8 @@ export interface AskNaviButtonProps {
 
 export interface GuideItemProps {
   item: GuideItem;
+  open: boolean;
+  onToggle: () => void;
 }
 
 export interface GuideSectionProps {

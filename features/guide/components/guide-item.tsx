@@ -3,21 +3,19 @@
 import { ArrowRight, ChevronDown } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { useState } from 'react';
 
 import { AskNaviButton } from '@/features/guide/components/ask-navi-button';
 import type { GuideItemProps } from '@/features/guide/types/guide.types';
 import { cn } from '@/features/shadcn/utils/cn';
 
-export function GuideItem({ item }: GuideItemProps) {
-  const [open, setOpen] = useState(false);
+export function GuideItem({ item, open, onToggle }: GuideItemProps) {
   const params = useParams<{ subdomain: string }>();
 
   return (
     <div className="border-b border-border last:border-0">
       <button
         type="button"
-        onClick={() => setOpen((prev) => !prev)}
+        onClick={onToggle}
         className="w-full flex items-center justify-between gap-3 px-4 py-3 text-left text-sm font-medium hover:bg-muted/40 transition-colors"
       >
         <span>{item.question}</span>
