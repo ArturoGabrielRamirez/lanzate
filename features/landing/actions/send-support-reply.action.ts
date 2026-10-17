@@ -1,6 +1,7 @@
 'use server';
 
 import { ReplyEmail } from '@/features/global/components/email-templates';
+import { EMAIL_SUPPORT_REPLY } from '@/features/global/constants/email.constants';
 import { sendEmail } from '@/features/global/services/email.service';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
@@ -24,6 +25,7 @@ export async function sendSupportReplyAction(input: SupportReplyInput) {
     // Fire-and-forget — never block agent success on email delivery
     sendEmail({
       to: recipientEmail,
+      replyTo: EMAIL_SUPPORT_REPLY,
       subject: 'Re: Tu mensaje a Lanzate',
       react: ReplyEmail({
         recipientName,
