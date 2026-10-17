@@ -28,7 +28,7 @@ import {
   Weight,
   X,
 } from "lucide-react";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence, LayoutGroup } from "motion/react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -49,6 +49,7 @@ import { InputField, NumberField } from "@/features/global/components/form";
 import { Item } from "@/features/global/components/item/item";
 import { BarcodeScannerButton } from "@/features/global/components/media/camera/barcode-scanner-button";
 import { Typography } from "@/features/global/components/typography/typography/typography";
+import { useReducedMotion } from "@/features/global/hooks/use-reduced-motion";
 import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
 import { useCreateProductContext } from "@/features/products/hooks";
 import { simpleVariantSchema } from "@/features/products/schemas";
@@ -60,6 +61,7 @@ import type {
   CreateProductVariantForm,
 } from "@/features/products/types";
 import { mergeVariantCombinations } from "@/features/products/utils";
+import { Badge } from "@/features/shadcn/components/ui/badge";
 import { Input } from "@/features/shadcn/components/ui/input";
 import { Label } from "@/features/shadcn/components/ui/label";
 import {
@@ -99,6 +101,34 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
 
   const [branches, setBranches] = useState<{ id: string; name: string }[]>([]);
   const unlimitedStockId = useId();
+  const prefersReducedMotion = useReducedMotion();
+
+  /**
+   * Progressive reveal for the kind (simple/variants) and type (físico/digital)
+   * choices — one question at a time, collapsing into a badge once answered.
+   * Since the step unmounts/remounts on every step navigation (Stepper only
+   * renders the active step), this stage is seeded from already-persisted
+   * evidence rather than always starting at "pick-kind": revisiting step 3
+   * (back navigation, edit, duplicate) should show the resolved view
+   * immediately instead of replaying the reveal. "hasVariants"/"isDigital"
+   * default to false, which is indistinguishable from "not yet answered" —
+   * so evidence of actual data (price, options, physical/digital fields) is
+   * what confirms a choice was really made.
+   */
+  const hasKindEvidence = hasVariants || options.length > 0 || variantsList.length > 0 ||
+    (simpleVariant?.price ?? 0) > 0 || !!simpleVariant?.sku || !!simpleVariant?.barcode;
+  const hasTypeEvidence = isDigital ||
+    !!(physical && (physical.weight || physical.width || physical.height || physical.depth)) ||
+    !!(digital && (digital.downloadUrl || digital.fileName));
+
+  const [stage, setStage] = useState<"pick-kind" | "pick-type" | "resolved">(() => {
+    if (hasKindEvidence && hasTypeEvidence) return "resolved";
+    if (hasKindEvidence) return "pick-type";
+    return "pick-kind";
+  });
+
+  // Which choice badge is being re-picked in the edit drawer — null means closed.
+  const [editingChoice, setEditingChoice] = useState<"kind" | "type" | null>(null);
 
   // Pre-fill barcode from Step 1 lookup on mount (one-shot)
   useEffect(() => {
@@ -190,6 +220,43 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
     if (!hasVariants) {
       simpleVariantMethods.setValue("stock", isDigitalProduct ? null : 0, { shouldValidate: true });
     }
+  };
+
+  // Delay before collapsing the picked card into its badge — long enough to
+  // see the selection highlight land on the chosen card before it morphs.
+  const REVEAL_COLLAPSE_DELAY_MS = 420;
+
+  /**
+   * Kind picker (simple/variants) during the progressive reveal — applies the
+   * choice immediately (so the clicked card shows its "selected" state right
+   * away) and, only while still in the picking stage, advances to the next
+   * question after a short beat.
+   */
+  const handleSelectKind = (value: string) => {
+    handleToggleVariants(value === "variants");
+    if (stage !== "pick-kind") return;
+    const delay = prefersReducedMotion ? 0 : REVEAL_COLLAPSE_DELAY_MS;
+    window.setTimeout(() => setStage("pick-type"), delay);
+  };
+
+  /** Type picker (físico/digital) during the progressive reveal — same timing as handleSelectKind. */
+  const handleSelectType = (value: string) => {
+    handleTypeChange(value);
+    if (stage !== "pick-type") return;
+    const delay = prefersReducedMotion ? 0 : REVEAL_COLLAPSE_DELAY_MS;
+    window.setTimeout(() => setStage("resolved"), delay);
+  };
+
+  /** Re-picking the kind from the badge's edit drawer — applies and closes immediately. */
+  const handleEditKindSelect = (value: string) => {
+    handleToggleVariants(value === "variants");
+    setEditingChoice(null);
+  };
+
+  /** Re-picking the type from the badge's edit drawer — applies and closes immediately. */
+  const handleEditTypeSelect = (value: string) => {
+    handleTypeChange(value);
+    setEditingChoice(null);
   };
 
   /**
@@ -672,80 +739,300 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
   return (
     <div className="space-y-6">
 
-      {/* Choice Cards */}
-      <RadioGroup
-        value={hasVariants ? "variants" : "simple"}
-        onValueChange={(v) => handleToggleVariants(v === "variants")}
-        className="grid grid-cols-1 sm:grid-cols-2 gap-3"
+      {/* Progressive reveal: kind (simple/variants) and type (físico/digital)
+          are asked one at a time. Each answer collapses its two cards into a
+          badge — sharing a layoutId with the chosen card so it visually morphs
+          into place — making room for the next question. Once both are
+          answered the rest of the step's content appears. */}
+      <LayoutGroup id="options-step-choices">
+        {/* Answered choices, as badges — click one to re-pick it in a drawer. */}
+        {stage !== "pick-kind" && (
+          <div className="flex flex-wrap items-center gap-2">
+            <AnimatePresence initial={false}>
+              <motion.button
+                key="kind-badge"
+                type="button"
+                layoutId="choice-kind-card"
+                transition={{
+                  layout: prefersReducedMotion
+                    ? { duration: 0 }
+                    : { type: "spring", bounce: 0.35, duration: 0.5 },
+                }}
+                onClick={() => setEditingChoice("kind")}
+                title={t("editChoiceTooltip")}
+                className="inline-flex"
+              >
+                <Badge variant="secondary" className="gap-1.5 py-1.5 px-3 text-sm cursor-pointer hover:bg-secondary/70 transition-colors">
+                  <AnimatePresence mode="popLayout" initial={false}>
+                    <motion.span
+                      key={hasVariants ? "variants" : "simple"}
+                      initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.7 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.7 }}
+                      transition={{ duration: 0.15 }}
+                      className="inline-flex items-center gap-1.5"
+                    >
+                      {hasVariants ? <Layers className="h-3.5 w-3.5" /> : <Package className="h-3.5 w-3.5" />}
+                      {hasVariants ? t("withVariantsLabel") : t("simpleLabel")}
+                    </motion.span>
+                  </AnimatePresence>
+                </Badge>
+              </motion.button>
+
+              {stage === "resolved" && (
+                <motion.button
+                  key="type-badge"
+                  type="button"
+                  layoutId="choice-type-card"
+                  transition={{
+                    layout: prefersReducedMotion
+                      ? { duration: 0 }
+                      : { type: "spring", bounce: 0.35, duration: 0.5 },
+                  }}
+                  onClick={() => setEditingChoice("type")}
+                  title={t("editChoiceTooltip")}
+                  className="inline-flex"
+                >
+                  <Badge variant="secondary" className="gap-1.5 py-1.5 px-3 text-sm cursor-pointer hover:bg-secondary/70 transition-colors">
+                    <AnimatePresence mode="popLayout" initial={false}>
+                      <motion.span
+                        key={isDigital ? "digital" : "physical"}
+                        initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.7 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.7 }}
+                        transition={{ duration: 0.15 }}
+                        className="inline-flex items-center gap-1.5"
+                      >
+                        {isDigital ? <FileDown className="h-3.5 w-3.5" /> : <Package className="h-3.5 w-3.5" />}
+                        {isDigital ? tType("digitalLabel") : tType("physicalLabel")}
+                      </motion.span>
+                    </AnimatePresence>
+                  </Badge>
+                </motion.button>
+              )}
+            </AnimatePresence>
+          </div>
+        )}
+
+        {/* Active question — at most one at a time. */}
+        <AnimatePresence mode="wait" initial={false}>
+          {stage === "pick-kind" && (
+            <motion.div
+              key="kind-picker"
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -10 }}
+              transition={{ duration: prefersReducedMotion ? 0.1 : 0.25, ease: "easeOut" }}
+            >
+              <RadioGroup
+                value={hasVariants ? "variants" : "simple"}
+                onValueChange={handleSelectKind}
+                className="grid grid-cols-1 sm:grid-cols-2 gap-3"
+              >
+                <RadioGroupItem value="simple" asChild>
+                  <Item
+                    animate
+                    layoutId={!hasVariants ? "choice-kind-card" : undefined}
+                    layout="horizontal"
+                    size="md"
+                    icon={<Package className="h-5 w-5" />}
+                    iconVariant="primary"
+                    label={t("simpleLabel")}
+                    description={t("simpleDescription")}
+                    interactive
+                    hover="primary"
+                    selected={!hasVariants}
+                    className={hasVariants ? "opacity-50" : undefined}
+                    // "simple" is the default (hasVariants starts false), so clicking it
+                    // never changes the RadioGroup's value — Radix never fires
+                    // onValueChange for a re-click on the already-checked item, which
+                    // left the stage stuck on "pick-kind" forever. Advance explicitly.
+                    onClick={() => handleSelectKind("simple")}
+                  />
+                </RadioGroupItem>
+                <RadioGroupItem value="variants" asChild>
+                  <Item
+                    animate
+                    layoutId={hasVariants ? "choice-kind-card" : undefined}
+                    layout="horizontal"
+                    size="md"
+                    icon={<Layers className="h-5 w-5" />}
+                    iconVariant="primary"
+                    label={t("withVariantsLabel")}
+                    description={t("withVariantsDescription")}
+                    interactive
+                    hover="primary"
+                    selected={hasVariants}
+                    className={!hasVariants ? "opacity-50" : undefined}
+                    onClick={() => handleSelectKind("variants")}
+                  />
+                </RadioGroupItem>
+              </RadioGroup>
+            </motion.div>
+          )}
+
+          {stage === "pick-type" && (
+            <motion.div
+              key="type-picker"
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -10 }}
+              transition={{ duration: prefersReducedMotion ? 0.1 : 0.25, ease: "easeOut" }}
+            >
+              {/* Físico / Digital choice — also silently defaults trackInventory, see handleTypeChange */}
+              <RadioGroup
+                value={isDigital ? "digital" : "physical"}
+                onValueChange={handleSelectType}
+                className="grid grid-cols-1 sm:grid-cols-2 gap-3"
+              >
+                <RadioGroupItem value="physical" asChild>
+                  <Item
+                    animate
+                    layoutId={!isDigital ? "choice-type-card" : undefined}
+                    layout="horizontal"
+                    size="md"
+                    icon={<Package className="size-5" />}
+                    iconVariant="primary"
+                    label={tType("physicalLabel")}
+                    description={tType("physicalDescription")}
+                    interactive
+                    hover="primary"
+                    selected={!isDigital}
+                    className={isDigital ? "opacity-50" : undefined}
+                    // Same "default value never fires onValueChange" issue as the
+                    // kind picker above — "physical" is the default (isDigital
+                    // starts false), so it needs an explicit click handler too.
+                    onClick={() => handleSelectType("physical")}
+                  />
+                </RadioGroupItem>
+
+                <RadioGroupItem value="digital" asChild>
+                  <Item
+                    animate
+                    layoutId={isDigital ? "choice-type-card" : undefined}
+                    layout="horizontal"
+                    size="md"
+                    icon={<FileDown className="size-5" />}
+                    iconVariant="primary"
+                    label={tType("digitalLabel")}
+                    description={tType("digitalDescription")}
+                    interactive
+                    hover="primary"
+                    selected={isDigital}
+                    className={!isDigital ? "opacity-50" : undefined}
+                    onClick={() => handleSelectType("digital")}
+                  />
+                </RadioGroupItem>
+              </RadioGroup>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </LayoutGroup>
+
+      {/* Re-pick the kind from its badge */}
+      <Dialog
+        open={editingChoice === "kind"}
+        onOpenChange={(open) => !open && setEditingChoice(null)}
+        responsive="drawer-mobile"
+        nested
       >
-        <RadioGroupItem value="simple" asChild>
-          <Item
-            layout="horizontal"
-            size="md"
-            icon={<Package className="h-5 w-5" />}
-            iconVariant="primary"
-            label={t("simpleLabel")}
-            description={t("simpleDescription")}
-            interactive
-            hover="primary"
-            selected={!hasVariants}
-            className={hasVariants ? "opacity-50" : undefined}
-          />
-        </RadioGroupItem>
-        <RadioGroupItem value="variants" asChild>
-          <Item
-            layout="horizontal"
-            size="md"
-            icon={<Layers className="h-5 w-5" />}
-            iconVariant="primary"
-            label={t("withVariantsLabel")}
-            description={t("withVariantsDescription")}
-            interactive
-            hover="primary"
-            selected={hasVariants}
-            className={!hasVariants ? "opacity-50" : undefined}
-          />
-        </RadioGroupItem>
-      </RadioGroup>
+        <DialogContent size="md">
+          <DialogHeader>
+            <DialogTitle>{t("kindChoiceDrawerTitle")}</DialogTitle>
+          </DialogHeader>
+          <RadioGroup
+            value={hasVariants ? "variants" : "simple"}
+            onValueChange={handleEditKindSelect}
+            className="grid grid-cols-1 sm:grid-cols-2 gap-3"
+          >
+            <RadioGroupItem value="simple" asChild>
+              <Item
+                layout="horizontal"
+                size="md"
+                icon={<Package className="h-5 w-5" />}
+                iconVariant="primary"
+                label={t("simpleLabel")}
+                description={t("simpleDescription")}
+                interactive
+                hover="primary"
+                selected={!hasVariants}
+                className={hasVariants ? "opacity-50" : undefined}
+                // Re-clicking the already-selected option otherwise does nothing
+                // (Radix doesn't fire onValueChange), leaving the drawer stuck open.
+                onClick={() => handleEditKindSelect("simple")}
+              />
+            </RadioGroupItem>
+            <RadioGroupItem value="variants" asChild>
+              <Item
+                layout="horizontal"
+                size="md"
+                icon={<Layers className="h-5 w-5" />}
+                iconVariant="primary"
+                label={t("withVariantsLabel")}
+                description={t("withVariantsDescription")}
+                interactive
+                hover="primary"
+                selected={hasVariants}
+                className={!hasVariants ? "opacity-50" : undefined}
+                onClick={() => handleEditKindSelect("variants")}
+              />
+            </RadioGroupItem>
+          </RadioGroup>
+        </DialogContent>
+      </Dialog>
 
-      {/* Físico / Digital choice — also silently defaults trackInventory, see handleTypeChange */}
-      <RadioGroup
-        value={isDigital ? "digital" : "physical"}
-        onValueChange={handleTypeChange}
-        className="grid grid-cols-1 sm:grid-cols-2 gap-3"
+      {/* Re-pick the type from its badge */}
+      <Dialog
+        open={editingChoice === "type"}
+        onOpenChange={(open) => !open && setEditingChoice(null)}
+        responsive="drawer-mobile"
+        nested
       >
-        <RadioGroupItem value="physical" asChild>
-          <Item
-            layout="horizontal"
-            size="md"
-            icon={<Package className="size-5" />}
-            iconVariant="primary"
-            label={tType("physicalLabel")}
-            description={tType("physicalDescription")}
-            interactive
-            hover="primary"
-            selected={!isDigital}
-            className={isDigital ? "opacity-50" : undefined}
-          />
-        </RadioGroupItem>
+        <DialogContent size="md">
+          <DialogHeader>
+            <DialogTitle>{t("typeChoiceDrawerTitle")}</DialogTitle>
+          </DialogHeader>
+          <RadioGroup
+            value={isDigital ? "digital" : "physical"}
+            onValueChange={handleEditTypeSelect}
+            className="grid grid-cols-1 sm:grid-cols-2 gap-3"
+          >
+            <RadioGroupItem value="physical" asChild>
+              <Item
+                layout="horizontal"
+                size="md"
+                icon={<Package className="size-5" />}
+                iconVariant="primary"
+                label={tType("physicalLabel")}
+                description={tType("physicalDescription")}
+                interactive
+                hover="primary"
+                selected={!isDigital}
+                className={isDigital ? "opacity-50" : undefined}
+                onClick={() => handleEditTypeSelect("physical")}
+              />
+            </RadioGroupItem>
+            <RadioGroupItem value="digital" asChild>
+              <Item
+                layout="horizontal"
+                size="md"
+                icon={<FileDown className="size-5" />}
+                iconVariant="primary"
+                label={tType("digitalLabel")}
+                description={tType("digitalDescription")}
+                interactive
+                hover="primary"
+                selected={isDigital}
+                className={!isDigital ? "opacity-50" : undefined}
+                onClick={() => handleEditTypeSelect("digital")}
+              />
+            </RadioGroupItem>
+          </RadioGroup>
+        </DialogContent>
+      </Dialog>
 
-        <RadioGroupItem value="digital" asChild>
-          <Item
-            layout="horizontal"
-            size="md"
-            icon={<FileDown className="size-5" />}
-            iconVariant="primary"
-            label={tType("digitalLabel")}
-            description={tType("digitalDescription")}
-            interactive
-            hover="primary"
-            selected={isDigital}
-            className={!isDigital ? "opacity-50" : undefined}
-          />
-        </RadioGroupItem>
-      </RadioGroup>
-
-      {/* Simple product fields / Variants section */}
+      {/* Simple product fields / Variants section — only once both choices are answered */}
+      {stage === "resolved" && (
       <AnimatePresence mode="wait">
         {!hasVariants && (
           <motion.div
@@ -1432,10 +1719,13 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
           </motion.div>
         )}
       </AnimatePresence>
+      )}
 
       {/* Control de vencimientos — hidden entirely for digital products.
-          Always at the end: by this point físico/digital is already decided. */}
-      {!isDigital && (
+          Always at the end: by this point físico/digital is already decided,
+          and gated behind "resolved" since isDigital isn't meaningfully
+          decided until then. */}
+      {stage === "resolved" && !isDigital && (
         <div className="space-y-3">
           <div className="flex items-center gap-3">
             <div className="h-px flex-1 bg-border" />

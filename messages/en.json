@@ -4185,7 +4185,10 @@
           "variantBatchComplete": "Batch set",
           "variantBatchDrawerTitle": "Initial batch — {variant}",
           "copyBatchToAll": "All expire on the same day",
-          "copyBatchToAllHint": "Copies branch and expiry date to the other variants with stock. Batch code and quantity stay per variant."
+          "copyBatchToAllHint": "Copies branch and expiry date to the other variants with stock. Batch code and quantity stay per variant.",
+          "editChoiceTooltip": "Click to change",
+          "kindChoiceDrawerTitle": "Simple product or with variants?",
+          "typeChoiceDrawerTitle": "Physical or digital?"
         },
         "typeSpecific": {
           "physicalLabel": "Physical Product",

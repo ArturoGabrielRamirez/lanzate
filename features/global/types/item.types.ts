@@ -41,6 +41,8 @@ export interface ItemProps
     showStatusDot?: boolean
     statusDotColor?: ItemStatusDotColor
     animate?: boolean
+    /** Shared-layout id (Framer Motion) — only applies when `animate` renders the item as a `motion.div`. */
+    layoutId?: string
     selected?: boolean
     grainy?: boolean
     tooltip?: React.ReactNode

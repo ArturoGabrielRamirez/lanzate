@@ -4189,7 +4189,10 @@
           "variantBatchComplete": "Lote cargado",
           "variantBatchDrawerTitle": "Lote inicial — {variant}",
           "copyBatchToAll": "Todos vencen el mismo día",
-          "copyBatchToAllHint": "Copia sucursal y fecha de vencimiento a las demás variantes con stock. El código de lote y la cantidad quedan por variante."
+          "copyBatchToAllHint": "Copia sucursal y fecha de vencimiento a las demás variantes con stock. El código de lote y la cantidad quedan por variante.",
+          "editChoiceTooltip": "Click para cambiar",
+          "kindChoiceDrawerTitle": "¿Producto simple o con variantes?",
+          "typeChoiceDrawerTitle": "¿Físico o digital?"
         },
         "typeSpecific": {
           "physicalLabel": "Producto Físico",
