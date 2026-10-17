@@ -4189,7 +4189,9 @@
           "copyBatchToAllHint": "Copies branch and expiry date to the other variants with stock. Batch code and quantity stay per variant.",
           "editChoiceTooltip": "Click to change",
           "kindChoiceDrawerTitle": "Simple product or with variants?",
-          "typeChoiceDrawerTitle": "Physical or digital?"
+          "typeChoiceDrawerTitle": "Physical or digital?",
+          "cancelButton": "Cancel",
+          "saveButton": "Save"
         },
         "typeSpecific": {
           "physicalLabel": "Physical Product",

@@ -4193,7 +4193,9 @@
           "copyBatchToAllHint": "Copia sucursal y fecha de vencimiento a las demás variantes con stock. El código de lote y la cantidad quedan por variante.",
           "editChoiceTooltip": "Click para cambiar",
           "kindChoiceDrawerTitle": "¿Producto simple o con variantes?",
-          "typeChoiceDrawerTitle": "¿Físico o digital?"
+          "typeChoiceDrawerTitle": "¿Físico o digital?",
+          "cancelButton": "Cancelar",
+          "saveButton": "Guardar"
         },
         "typeSpecific": {
           "physicalLabel": "Producto Físico",

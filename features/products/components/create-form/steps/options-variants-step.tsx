@@ -32,7 +32,7 @@ import { motion, AnimatePresence, LayoutGroup } from "motion/react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useRef, useState, useId } from "react";
+import { useEffect, useRef, useState, useId } from "react";
 import { useForm, FormProvider, type Resolver } from "react-hook-form";
 import { toast } from "sonner";
 import { v4 as uuidv4 } from "uuid";
@@ -45,7 +45,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/features/global/components/dialog/dialog";
-import { InputField, NumberField } from "@/features/global/components/form";
+import { InputField } from "@/features/global/components/form";
 import { Item } from "@/features/global/components/item/item";
 import { BarcodeScannerButton } from "@/features/global/components/media/camera/barcode-scanner-button";
 import { Typography } from "@/features/global/components/typography/typography/typography";
@@ -77,6 +77,51 @@ import {
 } from "@/features/shadcn/components/ui/select";
 import { Switch } from "@/features/shadcn/components/ui/switch";
 import { getBranchesAction } from "@/features/stores/actions/get-branches.action";
+
+/**
+ * Per-variant price field — a standalone component (not an inline render
+ * helper) specifically so it can hold its own local text buffer. InputField
+ * is a plain string input: if its `value` were re-derived from
+ * `String(variant.price)` on every keystroke (as the other controlled
+ * numeric fields in this file do), typing "8" then "." would round-trip
+ * through `Number("8.") === 8` and immediately snap the display back to "8",
+ * silently eating the decimal point before the next digit can be typed. The
+ * local buffer lets the user freely type "8.5" while still committing the
+ * parsed number upstream on every valid keystroke. Not needed for stock/
+ * quantity fields (integer-only, no separator character to lose) or for any
+ * RHF-mode field elsewhere in this file (RHF's own Controller already owns
+ * the live display string independently of the parsed side-effect value).
+ */
+function VariantPriceField({
+  variant,
+  fullWidth,
+  onPriceChange,
+}: {
+  variant: CreateProductVariantForm;
+  fullWidth: boolean;
+  onPriceChange: (price: number) => void;
+}) {
+  const t = useTranslations("products.create.steps.optionsVariants");
+  const [text, setText] = useState(() => String(variant.price ?? ""));
+
+  return (
+    <InputField
+      value={text}
+      onChange={(e) => {
+        const raw = e.target.value;
+        setText(raw);
+        const parsed = raw.trim() === "" ? 0 : Number(raw);
+        if (!Number.isNaN(parsed)) onPriceChange(parsed);
+      }}
+      label={t("variantColumnPrice")}
+      hideLabel
+      placeholder={t("pricePlaceholder")}
+      startIcon={<DollarSign />}
+      inputMode="decimal"
+      className={`${fullWidth ? "w-full" : "w-40"} h-8`}
+    />
+  );
+}
 
 /**
  * OptionsVariantsStep - Step 3 of product creation
@@ -369,8 +414,12 @@ export function OptionsVariantsStep({
     });
   };
 
-  // Which option is open in the add/edit drawer — null means the drawer is closed.
-  const [editingOptionId, setEditingOptionId] = useState<string | null>(null);
+  // The option being created/edited in the add/edit drawer — null means the
+  // drawer is closed. A fresh copy (not a reference into `options`) so typing
+  // in the drawer never touches form state until "Guardar" commits it —
+  // "Cancelar" (or closing the drawer) just discards this draft, whether it's
+  // a brand-new option or an in-progress edit of an existing one.
+  const [draftOption, setDraftOption] = useState<CreateProductOption | null>(null);
   const [tagInputs, setTagInputs] = useState<Record<string, string>>({});
 
   // Which variant's lote drawer is open — null means the drawer is closed.
@@ -491,44 +540,55 @@ export function OptionsVariantsStep({
   };
 
   /**
-   * Add a new option (attribute)
+   * Open the drawer to create a new option — nothing is written to the form
+   * yet. Only "Guardar" (handleSaveOption) commits it; closing the drawer or
+   * "Cancelar" (handleCloseOptionDialog) just discards this draft.
    */
   const handleAddOption = () => {
-    const newOption: CreateProductOption = {
-      id: uuidv4(),
-      name: "",
-      type: "TEXT",
-      values: [],
-    };
-    setValues({
-      variants: {
-        ...variants,
-        options: [...options, newOption],
-      },
-    });
-    setEditingOptionId(newOption.id);
+    setDraftOption({ id: uuidv4(), name: "", type: "TEXT", values: [] });
   };
 
   /**
-   * Update an option's name
+   * Open an existing option in the drawer — a cloned draft, so in-progress
+   * edits don't touch the real option until "Guardar" commits them.
    */
-  const handleUpdateOptionName = (optionId: string, name: string) => {
-    const updatedOptions = options.map((opt) =>
-      opt.id === optionId ? { ...opt, name } : opt
-    );
-    setValues({
-      variants: {
-        ...variants,
-        options: updatedOptions,
-      },
-    });
+  const handleEditOption = (option: CreateProductOption) => {
+    setDraftOption({ ...option, values: option.values.map((v) => ({ ...v })) });
+  };
+
+  /** Update the draft's name — local only, until "Guardar" commits it. */
+  const handleUpdateDraftName = (name: string) => {
+    setDraftOption((prev) => (prev ? { ...prev, name } : prev));
+  };
+
+  /** Confirm a tag value typed in the drawer's inline input — adds it to the draft. */
+  const handleConfirmDraftTagValue = (text: string) => {
+    const trimmed = text.trim();
+    if (!trimmed || !draftOption) return;
+    const newValue: CreateProductOptionValue = { id: uuidv4(), value: trimmed };
+    setDraftOption((prev) => (prev ? { ...prev, values: [...prev.values, newValue] } : prev));
+    setTagInputs((prev) => ({ ...prev, [draftOption.id]: "" }));
+  };
+
+  /** Remove a value from the draft — local only, until "Guardar" commits it. */
+  const handleRemoveDraftValue = (valueId: string) => {
+    setDraftOption((prev) => (prev ? { ...prev, values: prev.values.filter((v) => v.id !== valueId) } : prev));
   };
 
   /**
-   * Remove an option
+   * Commit the draft — appends it if it's a brand-new option, or replaces
+   * the matching one if it's an edit of an existing option. Regenerates
+   * variants right away (same reasoning as handleRemoveOption below) rather
+   * than relying on the auto-generate effect, which only reacts to options
+   * becoming "ready" and wouldn't prune variants if the save left an option
+   * incomplete (e.g. all its values removed).
    */
-  const handleRemoveOption = (optionId: string) => {
-    const updatedOptions = options.filter((opt) => opt.id !== optionId);
+  const handleSaveOption = () => {
+    if (!draftOption) return;
+    const exists = options.some((opt) => opt.id === draftOption.id);
+    const updatedOptions = exists
+      ? options.map((opt) => (opt.id === draftOption.id ? draftOption : opt))
+      : [...options, draftOption];
     const newVariants = mergeVariantCombinations(updatedOptions, variantsList);
     setValues({
       variants: {
@@ -537,32 +597,22 @@ export function OptionsVariantsStep({
         variants: newVariants,
       },
     });
-    setEditingOptionId((prev) => (prev === optionId ? null : prev));
+    setDraftOption(null);
+  };
+
+  /** Discard the draft without touching the form — "Cancelar", the drawer's X, Escape, or an outside click. */
+  const handleCloseOptionDialog = () => {
+    setDraftOption(null);
   };
 
   /**
-   * Confirm a tag value typed in the inline input — adds it as a chip
+   * Remove an option entirely — the compact list's trash icon, and the
+   * drawer's "Eliminar opción" (only shown once the option is real, i.e.
+   * already saved — a brand-new, unsaved draft has nothing to remove here,
+   * "Cancelar" already covers discarding it).
    */
-  const handleConfirmTagValue = useCallback((optionId: string, text: string) => {
-    const trimmed = text.trim();
-    if (!trimmed) return;
-    const newValue: CreateProductOptionValue = { id: uuidv4(), value: trimmed };
-    const updatedOptions = options.map((opt) =>
-      opt.id === optionId ? { ...opt, values: [...opt.values, newValue] } : opt
-    );
-    setValues({ variants: { ...variants, options: updatedOptions } });
-    setTagInputs((prev) => ({ ...prev, [optionId]: "" }));
-  }, [options, variants, setValues]);
-
-  /**
-   * Remove a value from an option
-   */
-  const handleRemoveValue = (optionId: string, valueId: string) => {
-    const updatedOptions = options.map((opt) =>
-      opt.id === optionId
-        ? { ...opt, values: opt.values.filter((v) => v.id !== valueId) }
-        : opt
-    );
+  const handleRemoveOption = (optionId: string) => {
+    const updatedOptions = options.filter((opt) => opt.id !== optionId);
     const newVariants = mergeVariantCombinations(updatedOptions, variantsList);
     setValues({
       variants: {
@@ -677,8 +727,11 @@ export function OptionsVariantsStep({
     });
   };
 
-  const editingOption = options.find((opt) => opt.id === editingOptionId) ?? null;
-  const isNewOption = !!editingOption && editingOption.name === "" && editingOption.values.length === 0;
+  // The dialog is in "create" mode until its draft's id matches a real,
+  // already-saved option — true the whole time a brand-new draft is open,
+  // regardless of what the merchant types into it before saving.
+  const isExistingOption = !!draftOption && options.some((opt) => opt.id === draftOption.id);
+  const isNewOption = !!draftOption && !isExistingOption;
   const pricedVariantsCount = variantsList.filter((v) => v.price > 0).length;
 
   const editingBatchVariant = variantsList.find((v) => v.id === editingBatchVariantId) ?? null;
@@ -715,17 +768,10 @@ export function OptionsVariantsStep({
    * mobile stacked cards, which only differ in width (table cell vs full card).
    */
   const renderVariantPriceField = (variant: CreateProductVariantForm, fullWidth: boolean) => (
-    <NumberField
-      value={variant.price}
-      controlledOnChange={(val) => handleUpdateVariant(variant.id, "price", val ?? 0)}
-      label={t("variantColumnPrice")}
-      hideLabel
-      placeholder={t("pricePlaceholder")}
-      prefix={<DollarSign />}
-      //tooltip={t("variantPriceTooltip")}
-      min={0}
-      step={0.01}
-      className={`${fullWidth ? "w-full" : "w-40"} h-8`}
+    <VariantPriceField
+      variant={variant}
+      fullWidth={fullWidth}
+      onPriceChange={(price) => handleUpdateVariant(variant.id, "price", price)}
     />
   );
 
@@ -733,16 +779,18 @@ export function OptionsVariantsStep({
   const renderVariantStockField = (variant: CreateProductVariantForm, fullWidth: boolean) => (
     <div className="flex flex-col gap-1.5 align-baseline">
       {variant.trackInventory && (
-        <NumberField
-          value={variant.stock}
-          controlledOnChange={(val) => handleUpdateVariant(variant.id, "stock", val)}
+        <InputField
+          value={variant.stock == null ? "" : String(variant.stock)}
+          onChange={(e) => {
+            const raw = e.target.value;
+            handleUpdateVariant(variant.id, "stock", raw.trim() === "" ? null : Number(raw));
+          }}
           label={t("variantColumnStock")}
           hideLabel
           placeholder="0"
-          prefix={<Boxes />}
+          startIcon={<Boxes />}
           //tooltip={t("variantStockTooltip")}
-          allowDecimals={false}
-          min={0}
+          inputMode="numeric"
           className={`${fullWidth ? "w-full" : "w-40"} h-8`}
         />
       )}
@@ -1079,25 +1127,23 @@ export function OptionsVariantsStep({
           >
             <FormProvider {...simpleVariantMethods}>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <NumberField
+                <InputField
                   name="price"
                   label={t("priceLabel")}
                   placeholder={t("pricePlaceholder")}
-                  prefix={<DollarSign />}
-                  min={0}
-                  step={0.01}
+                  startIcon={<DollarSign />}
+                  inputMode="decimal"
                   isRequired
                   autoFocus
                 />
                 <div className="flex flex-col gap-2">
                   {trackInventory && (
-                    <NumberField
+                    <InputField
                       name="stock"
                       label={t("stockLabel")}
                       placeholder="0"
-                      prefix={<Boxes />}
-                      allowDecimals={false}
-                      min={0}
+                      startIcon={<Boxes />}
+                      inputMode="numeric"
                       disabled={tracksExpiry}
                       tooltip={tracksExpiry ? t("stockExpiryManagedTooltip") : undefined}
                     />
@@ -1156,15 +1202,14 @@ export function OptionsVariantsStep({
                         <Label>{tType("weightLabel")}</Label>
                         <div className="flex gap-2 items-end">
                           <div className="flex-1">
-                            <NumberField
+                            <InputField
                               name="weight"
                               label={tType("weightLabel")}
                               hideLabel
                               placeholder="0.00"
-                              prefix={<Weight />}
-                              min={0}
-                              step={0.01}
-                              onChange={(val) => handlePhysicalChange("weight", val)}
+                              startIcon={<Weight />}
+                              inputMode="decimal"
+                              onChange={(e) => handlePhysicalChange("weight", e.target.value.trim() === "" ? null : Number(e.target.value))}
                             />
                           </div>
                           <Select
@@ -1190,15 +1235,14 @@ export function OptionsVariantsStep({
                         <Label>{tType("widthLabel")}</Label>
                         <div className="flex gap-2 items-end">
                           <div className="flex-1">
-                            <NumberField
+                            <InputField
                               name="width"
                               label={tType("widthLabel")}
                               hideLabel
                               placeholder="0.00"
-                              prefix={<ArrowLeftRight />}
-                              min={0}
-                              step={0.01}
-                              onChange={(val) => handlePhysicalChange("width", val)}
+                              startIcon={<ArrowLeftRight />}
+                              inputMode="decimal"
+                              onChange={(e) => handlePhysicalChange("width", e.target.value.trim() === "" ? null : Number(e.target.value))}
                             />
                           </div>
                           <Select
@@ -1221,15 +1265,14 @@ export function OptionsVariantsStep({
                         <Label>{tType("heightLabel")}</Label>
                         <div className="flex gap-2 items-end">
                           <div className="flex-1">
-                            <NumberField
+                            <InputField
                               name="height"
                               label={tType("heightLabel")}
                               hideLabel
                               placeholder="0.00"
-                              prefix={<ArrowUpDown />}
-                              min={0}
-                              step={0.01}
-                              onChange={(val) => handlePhysicalChange("height", val)}
+                              startIcon={<ArrowUpDown />}
+                              inputMode="decimal"
+                              onChange={(e) => handlePhysicalChange("height", e.target.value.trim() === "" ? null : Number(e.target.value))}
                             />
                           </div>
                           <Select
@@ -1252,15 +1295,14 @@ export function OptionsVariantsStep({
                         <Label>{tType("depthLabel")}</Label>
                         <div className="flex gap-2 items-end">
                           <div className="flex-1">
-                            <NumberField
+                            <InputField
                               name="depth"
                               label={tType("depthLabel")}
                               hideLabel
                               placeholder="0.00"
-                              prefix={<Box />}
-                              min={0}
-                              step={0.01}
-                              onChange={(val) => handlePhysicalChange("depth", val)}
+                              startIcon={<Box />}
+                              inputMode="decimal"
+                              onChange={(e) => handlePhysicalChange("depth", e.target.value.trim() === "" ? null : Number(e.target.value))}
                             />
                           </div>
                           <Select
@@ -1322,15 +1364,14 @@ export function OptionsVariantsStep({
                     </div>
 
                     <div className="grid grid-cols-2 gap-4">
-                      <NumberField
+                      <InputField
                         name="fileSize"
                         label={tType("fileSizeLabel")}
                         placeholder="0"
-                        prefix={<HardDrive />}
-                        suffix="MB"
-                        min={0}
-                        step={0.01}
-                        onChange={(val) => handleDigitalChange("fileSize", val ?? 0)}
+                        startIcon={<HardDrive />}
+                        endText="MB"
+                        inputMode="decimal"
+                        onChange={(e) => handleDigitalChange("fileSize", e.target.value.trim() === "" ? 0 : Number(e.target.value))}
                       />
                       <InputField
                         placeholder=""
@@ -1345,15 +1386,14 @@ export function OptionsVariantsStep({
                       />
                     </div>
 
-                    <NumberField
+                    <InputField
                       name="downloadLimit"
                       label={tType("downloadLimitLabel")}
                       placeholder={tType("downloadLimitPlaceholder")}
-                      prefix={<Download />}
-                      allowDecimals={false}
-                      min={0}
+                      startIcon={<Download />}
+                      inputMode="numeric"
                       description={tType("downloadLimitDescription")}
-                      onChange={(val) => handleDigitalChange("downloadLimit", val)}
+                      onChange={(e) => handleDigitalChange("downloadLimit", e.target.value.trim() === "" ? null : Number(e.target.value))}
                     />
                   </FormProvider>
                 </motion.div>
@@ -1442,7 +1482,7 @@ export function OptionsVariantsStep({
                         description={t("valuesCount", { count: option.values.length })}
                         interactive
                         hover="primary"
-                        onClick={() => setEditingOptionId(option.id)}
+                        onClick={() => handleEditOption(option)}
                         suffix={
                           <Button
                             type="button"
@@ -1468,8 +1508,8 @@ export function OptionsVariantsStep({
                 drawer-mobile dialog (vaul NestedRoot), same pattern as the
                 barcode scanner/manual-entry dialogs in step 1. */}
             <Dialog
-              open={!!editingOption}
-              onOpenChange={(open) => !open && setEditingOptionId(null)}
+              open={!!draftOption}
+              onOpenChange={(open) => !open && handleCloseOptionDialog()}
               responsive="drawer-mobile"
               nested
             >
@@ -1480,11 +1520,11 @@ export function OptionsVariantsStep({
                   </DialogTitle>
                 </DialogHeader>
 
-                {editingOption && (
-                  <div key={editingOption.id} className="space-y-4">
+                {draftOption && (
+                  <div key={draftOption.id} className="space-y-4">
                     <InputField
-                      value={editingOption.name}
-                      onChange={(e) => handleUpdateOptionName(editingOption.id, e.target.value)}
+                      value={draftOption.name}
+                      onChange={(e) => handleUpdateDraftName(e.target.value)}
                       label={t("optionNameLabel")}
                       placeholder={t("optionNamePlaceholder")}
                       startIcon={<Tag />}
@@ -1497,10 +1537,10 @@ export function OptionsVariantsStep({
                       <label className="text-sm font-medium">{t("valuesLabel")}</label>
                       <div
                         className="flex flex-wrap items-center gap-1.5 min-h-10 px-3 py-2 rounded-md border border-input bg-background focus-within:ring-1 focus-within:ring-ring cursor-text"
-                        onClick={() => document.getElementById(`tag-input-${editingOption.id}`)?.focus()}
+                        onClick={() => document.getElementById(`tag-input-${draftOption.id}`)?.focus()}
                       >
                         <AnimatePresence initial={false}>
-                          {editingOption.values.map((value) => (
+                          {draftOption.values.map((value) => (
                             <motion.span
                               key={value.id}
                               initial={{ opacity: 0, scale: 0.85 }}
@@ -1512,7 +1552,7 @@ export function OptionsVariantsStep({
                               {value.value}
                               <button
                                 type="button"
-                                onClick={(e) => { e.stopPropagation(); handleRemoveValue(editingOption.id, value.id); }}
+                                onClick={(e) => { e.stopPropagation(); handleRemoveDraftValue(value.id); }}
                                 className="hover:text-destructive transition-colors"
                                 aria-label={`Eliminar ${value.value}`}
                               >
@@ -1522,20 +1562,20 @@ export function OptionsVariantsStep({
                           ))}
                         </AnimatePresence>
                         <input
-                          id={`tag-input-${editingOption.id}`}
+                          id={`tag-input-${draftOption.id}`}
                           type="text"
-                          value={tagInputs[editingOption.id] ?? ""}
-                          onChange={(e) => setTagInputs((prev) => ({ ...prev, [editingOption.id]: e.target.value }))}
+                          value={tagInputs[draftOption.id] ?? ""}
+                          onChange={(e) => setTagInputs((prev) => ({ ...prev, [draftOption.id]: e.target.value }))}
                           onKeyDown={(e) => {
                             if (e.key === "Enter" || e.key === ",") {
                               e.preventDefault();
-                              handleConfirmTagValue(editingOption.id, (tagInputs[editingOption.id] ?? "").replace(/,+$/, ""));
-                            } else if (e.key === "Backspace" && !tagInputs[editingOption.id] && editingOption.values.length > 0) {
-                              handleRemoveValue(editingOption.id, editingOption.values[editingOption.values.length - 1].id);
+                              handleConfirmDraftTagValue((tagInputs[draftOption.id] ?? "").replace(/,+$/, ""));
+                            } else if (e.key === "Backspace" && !tagInputs[draftOption.id] && draftOption.values.length > 0) {
+                              handleRemoveDraftValue(draftOption.values[draftOption.values.length - 1].id);
                             }
                           }}
-                          onBlur={() => handleConfirmTagValue(editingOption.id, tagInputs[editingOption.id] ?? "")}
-                          placeholder={editingOption.values.length === 0 ? t("valuePlaceholder") : ""}
+                          onBlur={() => handleConfirmDraftTagValue(tagInputs[draftOption.id] ?? "")}
+                          placeholder={draftOption.values.length === 0 ? t("valuePlaceholder") : ""}
                           className="flex-1 min-w-20 outline-none bg-transparent text-sm placeholder:text-muted-foreground"
                         />
                       </div>
@@ -1545,17 +1585,29 @@ export function OptionsVariantsStep({
                 )}
 
                 <DialogFooter className="flex-row justify-between!">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    onClick={() => editingOption && handleRemoveOption(editingOption.id)}
-                  >
-                    <Trash2 className="h-4 w-4 mr-2 text-destructive" />
-                    {t("removeOption")}
-                  </Button>
-                  <Button type="button" onClick={() => setEditingOptionId(null)}>
-                    {t("doneButton")}
-                  </Button>
+                  {isExistingOption ? (
+                    <Button
+                      type="button"
+                      variant="destructive"
+                      onClick={() => {
+                        if (draftOption) handleRemoveOption(draftOption.id);
+                        setDraftOption(null);
+                      }}
+                    >
+                      <Trash2 className="h-4 w-4 mr-2" />
+                      {t("removeOption")}
+                    </Button>
+                  ) : (
+                    <span />
+                  )}
+                  <div className="flex gap-2">
+                    <Button type="button" variant="outline" onClick={handleCloseOptionDialog}>
+                      {t("cancelButton")}
+                    </Button>
+                    <Button type="button" onClick={handleSaveOption}>
+                      {t("saveButton")}
+                    </Button>
+                  </div>
                 </DialogFooter>
               </DialogContent>
             </Dialog>
@@ -1842,14 +1894,13 @@ export function OptionsVariantsStep({
                         </SelectContent>
                       </Select>
                     </div>
-                    <NumberField
-                      value={initialBatch?.quantity}
-                      controlledOnChange={(val) => updateInitialBatch({ quantity: val })}
+                    <InputField
+                      value={initialBatch?.quantity == null ? "" : String(initialBatch.quantity)}
+                      onChange={(e) => updateInitialBatch({ quantity: e.target.value.trim() === "" ? null : Number(e.target.value) })}
                       label={tConfig("initialBatchQuantityLabel")}
                       placeholder="0"
-                      prefix={<Boxes />}
-                      allowDecimals={false}
-                      min={1}
+                      startIcon={<Boxes />}
+                      inputMode="numeric"
                     />
                   </div>
 
