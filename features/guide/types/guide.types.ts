@@ -14,11 +14,17 @@ export interface GuideSectionProps {
   onToggle: () => void;
 }
 
+export interface GuideLink {
+  label: string;
+  href: (subdomain: string) => string;
+}
+
 export interface GuideItem {
   id: string;
   question: string;
   answer: string;
   naviQuestion?: string;
+  links?: GuideLink[];
 }
 
 export interface GuideSection {
