@@ -69,40 +69,79 @@ export function ReplyEmail({
               </Section>
             )}
 
-            {/* Reply Message Block */}
+            {/* Reply Message Block — same card treatment as MENSAJE in ContactNotification */}
             <Section
-              className="bg-[#0f0f0f] p-6 rounded-lg border border-[#2a2a2a] mb-6"
-              style={{ borderLeft: `4px solid ${BRAND_COLOR}` }}
+              style={{
+                backgroundColor: '#0f0f0f',
+                padding: '20px',
+                borderRadius: '8px',
+                border: '1px solid #2a2a2a',
+                borderLeft: `4px solid ${BRAND_COLOR}`,
+                marginBottom: '24px',
+              }}
             >
-              <Text className="text-[15px] text-gray-100 leading-relaxed m-0 whitespace-pre-wrap">
+              <Text
+                style={{
+                  fontFamily: 'monospace',
+                  fontSize: '10px',
+                  fontWeight: 600,
+                  letterSpacing: '0.1em',
+                  textTransform: 'uppercase',
+                  color: '#6b7280',
+                  margin: '0 0 8px 0',
+                }}
+              >
+                Respuesta
+              </Text>
+              <Text style={{ fontSize: '15px', color: '#f3f4f6', lineHeight: '1.6', margin: 0, whiteSpace: 'pre-wrap' }}>
                 {replyMessage}
               </Text>
             </Section>
 
-            {/* Agent Signature */}
-            <Section className="mb-8">
-              <Text className="text-[15px] text-gray-100 m-0 mb-1">
+            {/* Agent Signature — industrial, no orange */}
+            <Section style={{ marginBottom: '32px' }}>
+              <Text style={{ fontSize: '14px', color: '#9ca3af', margin: '0 0 2px 0' }}>
                 Saludos,
               </Text>
-              <Text className="text-[15px] font-semibold m-0" style={{ color: BRAND_COLOR }}>
-                {agentName}
+              <Text
+                style={{
+                  fontFamily: 'monospace',
+                  fontSize: '11px',
+                  fontWeight: 600,
+                  letterSpacing: '0.08em',
+                  color: '#d1d5db',
+                  margin: 0,
+                }}
+              >
+                {agentName.toUpperCase()}
               </Text>
             </Section>
 
             {/* Original Message Quoted Block */}
-            <Section className="bg-[#0a0a0a] p-5 rounded-lg border border-[#1a1a1a] mb-6">
-              <Text className="text-xs text-gray-500 font-semibold uppercase tracking-wider m-0 mb-3">
+            <Section
+              style={{
+                backgroundColor: '#111',
+                padding: '16px 20px',
+                borderRadius: '8px',
+                border: '1px solid #2a2a2a',
+                marginBottom: '24px',
+              }}
+            >
+              <Text
+                style={{
+                  fontFamily: 'monospace',
+                  fontSize: '10px',
+                  fontWeight: 600,
+                  letterSpacing: '0.1em',
+                  textTransform: 'uppercase',
+                  color: '#6b7280',
+                  margin: '0 0 8px 0',
+                }}
+              >
                 Tu mensaje original
               </Text>
-              <Text className="text-sm text-gray-400 leading-relaxed m-0 whitespace-pre-wrap italic">
+              <Text style={{ fontSize: '13px', color: '#9ca3af', lineHeight: '1.5', margin: 0, fontStyle: 'italic', whiteSpace: 'pre-wrap' }}>
                 {originalMessage}
-              </Text>
-            </Section>
-
-            {/* Help CTA */}
-            <Section className="text-center mb-6">
-              <Text className="text-sm text-gray-400 m-0">
-                ¿Necesitás más ayuda? Respondé directamente a este email.
               </Text>
             </Section>
 
