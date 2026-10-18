@@ -9,6 +9,7 @@ export async function getProductAdminVariantsData(
     where: { id: productId, storeId },
     include: {
       variants: {
+        where: { deletedAt: null },
         include: {
           attributeValues: {
             include: {

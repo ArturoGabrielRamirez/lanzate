@@ -33,6 +33,7 @@ export async function getProductBySlugData(
     },
     include: {
       variants: {
+        where: { deletedAt: null },
         orderBy: { createdAt: 'asc' },
         include: {
           inventory: true,
@@ -49,7 +50,7 @@ export async function getProductBySlugData(
       },
       _count: {
         select: {
-          variants: true,
+          variants: { where: { deletedAt: null } },
           images: true,
           reviews: true,
         },

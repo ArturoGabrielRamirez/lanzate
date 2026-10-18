@@ -19,7 +19,7 @@ export async function getSaleEventByIdData(
         include: {
           product: {
             include: {
-              variants: { select: { price: true } },
+              variants: { where: { deletedAt: null }, select: { price: true } },
             },
           },
         },

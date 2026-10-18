@@ -65,8 +65,8 @@ export async function getProductsData(
       { name: { contains: filters.search, mode: 'insensitive' } },
       { description: { contains: filters.search, mode: 'insensitive' } },
       { slug: { contains: filters.search, mode: 'insensitive' } },
-      { variants: { some: { sku: { contains: filters.search, mode: 'insensitive' } } } },
-    { variants: { some: { barcode: { contains: filters.search, mode: 'insensitive' } } } },
+      { variants: { some: { sku: { contains: filters.search, mode: 'insensitive' }, deletedAt: null } } },
+      { variants: { some: { barcode: { contains: filters.search, mode: 'insensitive' }, deletedAt: null } } },
     ];
   }
 
@@ -102,6 +102,7 @@ export async function getProductsData(
           },
         },
         variants: {
+          where: { deletedAt: null },
           include: {
             inventory: {
               where: filters.branchId ? { branchId: filters.branchId } : undefined,

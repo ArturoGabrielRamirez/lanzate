@@ -23,7 +23,7 @@ export async function getStoreBundlesForSelectData(
           variant: { select: { price: true } },
           product: {
             select: {
-              variants: { select: { price: true }, orderBy: { price: 'asc' }, take: 1 },
+              variants: { where: { deletedAt: null }, select: { price: true }, orderBy: { price: 'asc' }, take: 1 },
             },
           },
         },

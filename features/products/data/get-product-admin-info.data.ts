@@ -47,9 +47,10 @@ export async function getProductAdminInfoData(
         },
       },
       _count: {
-        select: { variants: true },
+        select: { variants: { where: { deletedAt: null } } },
       },
       variants: {
+        where: { deletedAt: null },
         orderBy: { createdAt: 'asc' },
         select: {
           id: true,

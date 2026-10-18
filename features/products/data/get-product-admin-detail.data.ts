@@ -25,6 +25,7 @@ export const getProductAdminDetailData = cache(async function getProductAdminDet
     where: { id: productId, storeId },
     include: {
       variants: {
+        where: { deletedAt: null },
         include: {
           attributeValues: {
             include: {
