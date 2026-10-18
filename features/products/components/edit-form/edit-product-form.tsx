@@ -81,6 +81,7 @@ export function EditProductForm({
           isOpen: true,
           isLoading: false,
           initialValues: mapProductToFormState(result.payload as ProductForEdit),
+          activeBatchQuantitySum: (result.payload as ProductForEdit).activeBatchQuantitySum,
         });
       })
       .catch(() => {
@@ -118,6 +119,7 @@ export function EditProductForm({
               storeId={storeId}
               subdomain={subdomain}
               canManageStock={canManageStock}
+              activeBatchQuantitySum={state.activeBatchQuantitySum}
             />
           </EditToCreateBridge>
         </EditProductProvider>

@@ -31,6 +31,8 @@ export type ProductVariantForEdit = Omit<ProductVariant, 'price' | 'promotionalP
  */
 export type ProductForEdit = Omit<ProductWithAllRelations, 'variants'> & {
   variants: ProductVariantForEdit[];
+  /** Sum of quantity across all active (quantity > 0) ProductBatch rows for this product — lets the wizard disable the "Control de vencimientos" switch and show an accurate stock-vs-batches warning. */
+  activeBatchQuantitySum: number;
 };
 
 /**
@@ -70,6 +72,8 @@ export interface EditProductFormContentProps {
   subdomain?: string;
   /** Whether the current user can manage stock (controls batch section visibility) */
   canManageStock?: boolean;
+  /** Sum of active ProductBatch quantities — forwarded to ProductFormContent/OptionsVariantsStep. */
+  activeBatchQuantitySum?: number;
 }
 
 /**
@@ -79,6 +83,8 @@ export interface EditFormState {
   isOpen: boolean;
   isLoading: boolean;
   initialValues?: Partial<CreateProductFormState>;
+  /** Sum of active (quantity > 0) ProductBatch quantities for this product — threaded through to OptionsVariantsStep to disable the tracksExpiry switch and power the stock-vs-batches warning. */
+  activeBatchQuantitySum?: number;
 }
 
 /**

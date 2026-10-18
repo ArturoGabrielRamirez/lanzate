@@ -19,6 +19,7 @@
 
 import { prisma } from '@/features/core';
 import { PRODUCT_EXPIRY_ERROR_MESSAGES } from '@/features/product-expiry/constants/messages';
+import { hasUndeclaredStockData } from '@/features/product-expiry/data/has-undeclared-stock.data';
 import type { EnableExpiryTrackingServiceInput } from '@/features/product-expiry/types';
 
 export async function enableExpiryTrackingService(
@@ -34,31 +35,8 @@ export async function enableExpiryTrackingService(
     throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.BATCH_NOT_FOUND);
   }
 
-  const variantsWithStock = await prisma.variantInventory.findMany({
-    where: {
-      quantity: { gt: 0 },
-      variant: { productId: input.productId },
-    },
-    select: { variantId: true, branchId: true },
-  });
-
-  if (variantsWithStock.length > 0) {
-    const existingBatches = await prisma.productBatch.findMany({
-      where: { productId: input.productId },
-      select: { variantId: true, branchId: true },
-    });
-
-    const combosWithBatches = new Set(
-      existingBatches.map((batch) => `${batch.variantId}:${batch.branchId}`),
-    );
-
-    const hasUndeclaredStock = variantsWithStock.some(
-      (entry) => !combosWithBatches.has(`${entry.variantId}:${entry.branchId}`),
-    );
-
-    if (hasUndeclaredStock) {
-      throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.PRODUCT_HAS_UNTRACKED_STOCK);
-    }
+  if (await hasUndeclaredStockData(input.productId)) {
+    throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.PRODUCT_HAS_UNTRACKED_STOCK);
   }
 
   await prisma.product.update({

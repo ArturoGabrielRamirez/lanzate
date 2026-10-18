@@ -147,6 +147,7 @@ function VariantPriceField({
 export function OptionsVariantsStep({
   storeId,
   isEditing = false,
+  activeBatchQuantitySum = 0,
   onPickingStageChange,
 }: {
   storeId?: string;
@@ -154,6 +155,10 @@ export function OptionsVariantsStep({
    *  real, persisted values (never ambiguous with "not yet answered"), so the
    *  kind/type picker should never replay; see the stage initializer below. */
   isEditing?: boolean;
+  /** Sum of active (quantity > 0) ProductBatch quantities for this product.
+   *  0/undefined in create mode (nothing could exist yet). Drives both the
+   *  tracksExpiry switch lock and the stock-vs-batches warning below. */
+  activeBatchQuantitySum?: number;
   /** Called whenever the kind/type picker is on-screen (stage !== "resolved") — lets the
    *  wizard footer hide its generic "complete required fields" hint, since the kind/type
    *  picker shows its own inline instruction and nothing to actually fill in yet. */
@@ -1888,7 +1893,14 @@ export function OptionsVariantsStep({
           Always at the end: by this point físico/digital is already decided,
           and gated behind "resolved" since isDigital isn't meaningfully
           decided until then. */}
-      {stage === "resolved" && !isDigital && (
+      {stage === "resolved" && !isDigital && (() => {
+        // Locked (can't turn off) once there's real stock committed to
+        // batches — flipping tracksExpiry off would freeze those batches,
+        // desynced from VariantInventory forever. The backend already blocks
+        // the save regardless (update-full-product.data.ts); this just saves
+        // the round trip. See docs/product-edit-variants.md decisión 1.
+        const tracksExpiryLocked = isEditing && tracksExpiry && activeBatchQuantitySum > 0;
+        return (
         <div className="space-y-3">
           <Item
             layout="horizontal"
@@ -1898,13 +1910,16 @@ export function OptionsVariantsStep({
             label={tConfig("tracksExpiryLabel")}
             description={tConfig("tracksExpiryDescription")}
             descriptionClassName="whitespace-normal overflow-visible"
-            interactive
+            interactive={!tracksExpiryLocked}
             hover="primary"
-            onClick={() => handleTracksExpiryToggle(!tracksExpiry)}
+            className={tracksExpiryLocked ? "opacity-60 cursor-not-allowed" : undefined}
+            tooltip={tracksExpiryLocked ? tConfig("tracksExpiryLockedTooltip") : undefined}
+            onClick={tracksExpiryLocked ? undefined : () => handleTracksExpiryToggle(!tracksExpiry)}
             suffix={
               <Switch
                 checked={tracksExpiry}
                 size="sm"
+                disabled={tracksExpiryLocked}
                 className="pointer-events-none"
                 tabIndex={-1}
                 aria-hidden
@@ -1922,10 +1937,10 @@ export function OptionsVariantsStep({
                 <ExternalLink className="size-3.5" />
                 {t("expiryManageLink")}
               </Link>
-              {simpleVariant.stock != null && simpleVariant.stock > 0 && (
+              {simpleVariant.stock != null && simpleVariant.stock !== activeBatchQuantitySum && (
                 <p className="flex items-center gap-1.5 text-xs text-yellow-500">
                   <AlertCircle className="size-3.5 shrink-0" />
-                  {t("expiryStockWarning", { count: simpleVariant.stock ?? 0 })}
+                  {t("expiryStockWarning", { stock: simpleVariant.stock ?? 0, batches: activeBatchQuantitySum })}
                 </p>
               )}
             </div>
@@ -2006,7 +2021,8 @@ export function OptionsVariantsStep({
             )}
           </AnimatePresence>
         </div>
-      )}
+        );
+      })()}
     </div>
   );
 }

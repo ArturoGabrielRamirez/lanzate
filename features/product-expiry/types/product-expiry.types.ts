@@ -311,6 +311,11 @@ export interface EnableExpiryTrackingServiceInput {
   storeId: string;
 }
 
+export interface DisableExpiryTrackingServiceInput {
+  productId: string;
+  storeId: string;
+}
+
 // ─── Utility Param Types ──────────────────────────────────────────────────────
 
 export interface DeductBatchInventoryFifoParams {

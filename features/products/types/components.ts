@@ -606,6 +606,8 @@ export interface ProductFormContentProps {
   headerComponent: ReactNode;
   /** True when editing an existing product — reveals settings that only make sense post-creation (e.g. "Permitir promociones"). */
   isEditing?: boolean;
+  /** Sum of active ProductBatch quantities for this product — forwarded to OptionsVariantsStep to disable the tracksExpiry switch and power the stock-vs-batches warning. Always 0/undefined in create mode. */
+  activeBatchQuantitySum?: number;
 }
 
 /**
