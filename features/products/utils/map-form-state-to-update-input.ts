@@ -39,6 +39,7 @@ export function mapFormStateToUpdateInput(values: CreateProductFormState): Updat
   // Map variants
   const variantInputs: VariantInput[] = variants.hasVariants
     ? variants.variants.map((v) => ({
+        id: v.id,
         sku: v.sku || `SKU-${v.id.slice(0, 8).toUpperCase()}`,
         price: v.price,
         initialStock: v.stock ?? undefined,

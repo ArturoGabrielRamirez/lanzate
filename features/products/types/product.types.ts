@@ -119,6 +119,8 @@ export interface AttributeInput {
 }
 
 export interface VariantInput {
+  /** Real DB id when editing an existing variant — absent for newly-added ones. Used to match against the existing row on update (preferred over sku, which the merchant can edit). */
+  id?: string;
   sku: string;
   price: number;
   promotionalPrice?: number;
@@ -367,6 +369,7 @@ export interface DownloadUrlResponse {
 
 export interface DeleteVariantResult {
   convertedToSimple: boolean;
+  archived?: boolean;
 }
 
 /**

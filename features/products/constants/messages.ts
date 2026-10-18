@@ -118,6 +118,9 @@ export const PRODUCT_ERROR_MESSAGES = {
   PRODUCT_LIMIT_PRO: 'products.errors.productLimitPro',
   PRODUCT_LIMIT_EXCEEDED: 'products.errors.productLimitExceeded',
 
+  // Variant lifecycle (edit)
+  VARIANT_HAS_PENDING_ORDERS: 'products.errors.variantHasPendingOrders',
+
   // Inventory
   INVENTORY_UPDATE_FAILED: 'products.errors.inventoryUpdateFailed',
   INVENTORY_NOT_FOUND: 'products.errors.inventoryNotFound',
@@ -157,7 +160,6 @@ export const PRODUCT_ERROR_MESSAGES = {
   VARIANT_CREATE_FAILED: 'products.errors.variantCreateFailed',
   VARIANT_NOT_FOUND: 'products.errors.variantNotFound',
   VARIANT_SKU_EXISTS: 'products.errors.variantSkuExists',
-  VARIANT_IN_ORDER: 'products.errors.variantInOrder',
 
   // Attributes
   ATTRIBUTE_CREATE_FAILED: 'products.errors.attributeCreateFailed',
