@@ -848,6 +848,12 @@ model ProductVariant {
   productId        String   @map("product_id")
   trackInventory   Boolean  @default(true) @map("track_inventory")
 
+  // Soft-delete: a variant is archived (never hard-deleted) so historical
+  // OrderItems/ProductBatches/InventoryMovements keep a valid variantId for
+  // billing and reporting purposes. Null = active variant. Same pattern as
+  // Branch.deletedAt — see docs/product-edit-variants.md.
+  deletedAt DateTime? @map("deleted_at")
+
   // Physical (per-variant; null for digital products or unset variants)
   weight     Float?
   weightUnit String? @map("weight_unit") @db.VarChar(5)
@@ -881,6 +887,7 @@ model ProductVariant {
   productBatches     ProductBatch[]
 
   @@index([productId])
+  @@index([productId, deletedAt])
   @@index([sku])
   @@map("product_variants")
 }
