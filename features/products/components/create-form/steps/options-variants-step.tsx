@@ -491,8 +491,11 @@ export function OptionsVariantsStep({
   });
 
   // A lote is required once vencimiento is on — not optional: if the user
-  // doesn't want to fill it in, they turn the switch off instead.
-  const simpleBatchValid = !tracksExpiry || !!(initialBatch?.branchId && initialBatch?.expiryDate && initialBatch?.quantity);
+  // doesn't want to fill it in, they turn the switch off instead. Except
+  // when real lotes already exist (editing): the "Lote inicial" form is
+  // hidden then (nothing new to declare here, see the locked notice below),
+  // so there's nothing to validate against.
+  const simpleBatchValid = !tracksExpiry || activeBatchQuantitySum > 0 || !!(initialBatch?.branchId && initialBatch?.expiryDate && initialBatch?.quantity);
 
   // Sync simple variant values and validation → context (only when !hasVariants).
   // We cross-check price > 0 directly so Siguiente stays disabled on mount
@@ -1935,7 +1938,29 @@ export function OptionsVariantsStep({
             }
           />
 
-          {!hasVariants && tracksExpiry && (
+          {/* Already has real lotes (editing, locked) — no "Lote inicial" form
+              to fill, that's for declaring the very first one. Just point at
+              Vencimientos, reusing the same explanation as the switch's tooltip. */}
+          {!hasVariants && tracksExpiry && tracksExpiryLocked && (
+            <div className="flex items-start gap-2 rounded-lg border border-yellow-500/20 bg-yellow-500/5 px-3 py-2.5">
+              <AlertCircle className="h-4 w-4 text-yellow-500 mt-0.5 shrink-0" />
+              <div className="flex flex-col gap-1 min-w-0">
+                <p className="text-xs text-yellow-600 dark:text-yellow-400">
+                  {tConfig("tracksExpiryLockedTooltip")}
+                </p>
+                <Link
+                  href={`/${locale}/stores/${subdomain}/operations/expiry`}
+                  target="_blank"
+                  className="inline-flex items-center gap-1 text-xs text-primary hover:underline w-fit"
+                >
+                  <ExternalLink className="size-3" />
+                  {t("expiryManageLink")}
+                </Link>
+              </div>
+            </div>
+          )}
+
+          {!hasVariants && tracksExpiry && !tracksExpiryLocked && (
             <div className="flex flex-col gap-1.5">
               <Link
                 href={`/${locale}/stores/${subdomain}/operations/expiry`}
@@ -1956,9 +1981,11 @@ export function OptionsVariantsStep({
 
           {/* Lote inicial — not optional once vencimiento is on: turn the
               switch off instead of leaving this empty. Simple product only
-              in this phase; variant products manage lotes from Vencimientos. */}
+              in this phase; variant products manage lotes from Vencimientos.
+              Hidden once real lotes already exist (editing, locked) — this
+              form is only for declaring the very first one. */}
           <AnimatePresence>
-            {!hasVariants && tracksExpiry && (
+            {!hasVariants && tracksExpiry && !tracksExpiryLocked && (
               <motion.div
                 key="initial-batch"
                 initial={{ opacity: 0, height: 0 }}
