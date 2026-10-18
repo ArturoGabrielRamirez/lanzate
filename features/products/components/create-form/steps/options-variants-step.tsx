@@ -396,7 +396,15 @@ export function OptionsVariantsStep({
       configurations: {
         ...values.configurations,
         tracksExpiry: enabled,
-        ...(!enabled ? { initialBatch: null } : {}),
+        ...(!enabled
+          ? { initialBatch: null }
+          // Pre-fill the initial lote's quantity with the stock already
+          // entered above — the merchant just told us the number, no reason
+          // to make them retype it. Only applies to simple products; variant
+          // products manage their own lotes per-variant from Vencimientos.
+          : !hasVariants
+            ? { initialBatch: { quantity: simpleVariant.stock ?? null, expiryDate: null, batchCode: null, branchId: null } }
+            : {}),
       },
     });
   };
@@ -1937,7 +1945,7 @@ export function OptionsVariantsStep({
                 <ExternalLink className="size-3.5" />
                 {t("expiryManageLink")}
               </Link>
-              {simpleVariant.stock != null && simpleVariant.stock !== activeBatchQuantitySum && (
+              {isEditing && simpleVariant.stock != null && simpleVariant.stock !== activeBatchQuantitySum && (
                 <p className="flex items-center gap-1.5 text-xs text-yellow-500">
                   <AlertCircle className="size-3.5 shrink-0" />
                   {t("expiryStockWarning", { stock: simpleVariant.stock ?? 0, batches: activeBatchQuantitySum })}
