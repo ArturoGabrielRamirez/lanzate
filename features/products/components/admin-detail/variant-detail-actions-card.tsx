@@ -32,6 +32,7 @@ import {
   VARIANT_DETAIL_MESSAGES,
 } from "@/features/products/constants";
 import type { VariantDetailActionsCardProps } from "@/features/products/types/components";
+import { isSimpleProductVariant } from "@/features/products/utils";
 
 export function VariantDetailActionsCard({
   variant,
@@ -54,13 +55,13 @@ export function VariantDetailActionsCard({
   const productHref = `/stores/${subdomain}/products/${product.id}`;
   const productsHref = `/stores/${subdomain}/products`;
 
-  const isSimpleProductVariant = variant.isLastVariant && variant.attributeValues.length === 0;
-  const deleteLabel = isSimpleProductVariant
+  const isSimple = isSimpleProductVariant(variant.isLastVariant, variant.attributeValues);
+  const deleteLabel = isSimple
     ? t(VARIANT_DETAIL_MESSAGES.DELETE_PRODUCT_BUTTON)
     : t(VARIANT_DETAIL_MESSAGES.DELETE_BUTTON);
 
   function openDeleteDialog() {
-    if (isSimpleProductVariant) setIsDeleteProductOpen(true);
+    if (isSimple) setIsDeleteProductOpen(true);
     else setIsDeleteOpen(true);
   }
 
