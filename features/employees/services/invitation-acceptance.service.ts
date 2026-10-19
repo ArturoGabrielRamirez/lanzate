@@ -1,12 +1,12 @@
 import { StoreInvitationStatus, type StoreEmployee } from '@prisma/client';
 import React from 'react';
 
+import { prisma } from '@/features/core';
 import { EMPLOYEE_UNKNOWN_NAME_FALLBACK } from '@/features/employees/constants/employee-permissions.constants';
-
 import { getStoreInvitationByTokenData } from '@/features/employees/data/get-store-invitation-by-token.data';
 import { getUserBasicInfoData } from '@/features/employees/data/get-user-basic-info.data';
 import { insertStoreEmployeeData } from '@/features/employees/data/insert-store-employee.data';
-import { cancelStoreInvitationData } from '@/features/employees/data/update-store-invitation.data';
+import { acceptStoreInvitationData, cancelStoreInvitationData } from '@/features/employees/data/update-store-invitation.data';
 import { APP_URL } from '@/features/global/components/email-templates/constants';
 import { StoreInvitationAcceptedEmail } from '@/features/global/components/email-templates/StoreInvitationAcceptedEmail';
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
@@ -52,23 +52,29 @@ export async function acceptInvitationService(
     throw new Error('errors.employees.ownerPendingDeletion');
   }
 
-  const employee = await insertStoreEmployeeData({
-    storeId: invitation.storeId,
-    userId,
-    role: invitation.role,
-    email: invitation.email,
-    can_create_orders: invitation.can_create_orders,
-    can_update_orders: invitation.can_update_orders,
-    can_create_products: invitation.can_create_products,
-    can_update_products: invitation.can_update_products,
-    can_manage_stock: invitation.can_manage_stock,
-    can_approve_batch_adjustments: invitation.can_approve_batch_adjustments,
-    can_process_refunds: invitation.can_process_refunds,
-    can_view_reports: invitation.can_view_reports,
-    can_manage_employees: invitation.can_manage_employees,
-    can_manage_branches: invitation.can_manage_branches,
-    can_manage_store: invitation.can_manage_store,
-    can_manage_promotions: invitation.can_manage_promotions,
+  // Employee creation and invitation status must succeed or fail together: the
+  // accept update is conditional on PENDING, so a concurrent second accept rolls back.
+  const employee = await prisma.$transaction(async (tx) => {
+    const created = await insertStoreEmployeeData({
+      storeId: invitation.storeId,
+      userId,
+      role: invitation.role,
+      email: invitation.email,
+      can_create_orders: invitation.can_create_orders,
+      can_update_orders: invitation.can_update_orders,
+      can_create_products: invitation.can_create_products,
+      can_update_products: invitation.can_update_products,
+      can_manage_stock: invitation.can_manage_stock,
+      can_approve_batch_adjustments: invitation.can_approve_batch_adjustments,
+      can_process_refunds: invitation.can_process_refunds,
+      can_view_reports: invitation.can_view_reports,
+      can_manage_employees: invitation.can_manage_employees,
+      can_manage_branches: invitation.can_manage_branches,
+      can_manage_store: invitation.can_manage_store,
+      can_manage_promotions: invitation.can_manage_promotions,
+    }, tx);
+    await acceptStoreInvitationData(invitation.id, tx);
+    return created;
   });
 
   insertActivityLog({

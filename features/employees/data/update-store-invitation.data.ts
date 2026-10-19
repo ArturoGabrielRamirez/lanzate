@@ -26,8 +26,9 @@ export async function acceptStoreInvitationData(
   tx?: Prisma.TransactionClient,
 ): Promise<StoreInvitation> {
   const client = tx ?? prisma;
+  // Conditional on PENDING so a double accept fails (P2025) instead of silently succeeding.
   return client.storeInvitation.update({
-    where: { id },
+    where: { id, status: StoreInvitationStatus.PENDING },
     data: {
       status: StoreInvitationStatus.ACCEPTED,
       acceptedAt: new Date(),
