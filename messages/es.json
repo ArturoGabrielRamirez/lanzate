@@ -845,6 +845,7 @@
       "creditedQuantityExceedsBatch": "La cantidad acreditada no puede superar la cantidad del lote.",
       "productHasUntrackedStock": "Este producto ya tiene stock que no está declarado en ningún lote. Ajustá ese stock a cero, o declaralo como un lote primero, antes de activar el seguimiento de vencimiento.",
       "productHasActiveBatches": "No se puede desactivar: el producto tiene lotes con stock activo. Agotalos o ajustalos a cero desde Vencimientos antes de desactivar el control de vencimientos.",
+      "productNotTrackingExpiry": "Este producto no tiene el control de vencimientos activado. Activalo antes de cargar lotes.",
       "createFailed": "No se pudo crear el lote",
       "actionFailed": "No se pudo realizar la accion sobre el lote",
       "ownerPendingDeletion": "No se pueden crear lotes mientras haya un borrado de cuenta pendiente — tuyo o del dueño de la tienda.",

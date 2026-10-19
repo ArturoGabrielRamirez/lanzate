@@ -27,6 +27,7 @@ import { Link } from '@/i18n/navigation'
 
 function MpPaymentsSection({ storeId, open }: { storeId: string | null; open: boolean }) {
   const t = useTranslations('store.sales.pos.lastOrdersDrawer')
+  const tStatus = useTranslations('store.marketplace.accountDashboard.paymentsTable.status')
   const [payments, setPayments] = useState<MpPaymentSummary[]>([])
   const [notConnected, setNotConnected] = useState(false)
   const [isPending, startTransition] = useTransition()
@@ -77,13 +78,14 @@ function MpPaymentsSection({ storeId, open }: { storeId: string | null; open: bo
         <div className="flex flex-col px-4">
           {payments.slice(0, 10).map((p) => {
             const badgeVariant = PAYMENT_STATUS_BADGE_VARIANT[p.status] ?? 'outline'
+            const statusKey = p.status in PAYMENT_STATUS_BADGE_VARIANT ? p.status : 'other'
             const time = format(new Date(p.date_created), 'HH:mm')
             return (
               <div key={p.id} className="flex items-center gap-2 py-2 border-b border-border/40 last:border-0">
                 <span className="text-[10px] text-muted-foreground shrink-0 w-10">{time}</span>
                 <div className="flex-1 min-w-0">
                   <Badge variant={badgeVariant} className="text-[10px] h-4 px-1">
-                    {p.status}
+                    {tStatus(statusKey)}
                   </Badge>
                 </div>
                 <span className="text-xs font-semibold tabular-nums shrink-0">

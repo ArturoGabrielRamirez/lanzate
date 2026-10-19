@@ -596,8 +596,8 @@ Fuente: `agent-os/audits/pending-review-2026-10-19.md`. Orden de ejecución:
 
 | # | Rama | Cubre | Estado |
 |---|------|-------|--------|
-| 1 | `fix/storefront-fake-reviews` | Rating falso 4.5/23 en página pública de producto; "Cargar más" que no hacía nada; email de reviewers expuesto al cliente | En curso |
-| 2 | `fix/expiry-batch-validation` + `fix/pos-drawer-i18n` | Lote para producto sin `tracksExpiry`; enable/disable tracking sin service; `p.status` crudo en drawer POS (B8); key huérfana `error.noConnection` (B11) | Pendiente |
+| 1 | `fix/storefront-fake-reviews` | Rating falso 4.5/23 en página pública de producto; "Cargar más" que no hacía nada; email de reviewers expuesto al cliente | ✅ v0.103.2 |
+| 2 | `fix/expiry-batch-validation` (incluye pos-drawer-i18n) | Lote para producto sin `tracksExpiry` ✅; `p.status` crudo en drawer POS (B8) ✅; enable/disable tracking sin service y key `error.noConnection` (B11) ya estaban resueltos | En curso |
 | 3 | `refactor/global-components-sweep` | `<button>` (64), `<input>` (24), `<select>`/`<textarea>` (13) nativos → globales; revisar `features/shadcn/` (bottom-menu, dynamic-toolbar, discover-button) | Pendiente |
 | 4 | `refactor/design-tokens-and-types` | Colores hardcodeados (87), types dentro de `.tsx` (52), strings sin i18n en Navi y guía (B2/B4) | Pendiente |
 | 5 | `refactor/orders-yup-schemas` | `createOrderRefundAction` y filtros de `getStoreOrdersAction` con Yup (B5/B6) | Pendiente |
@@ -658,3 +658,22 @@ Aparte: tests manuales de `navi-reliability` (ver memoria `project_navi_reliabil
 ### Deuda técnica abierta de `feature/mp-order-refund` (audit 2026-10-14)
 
 Resuelta en `feature/refund-polish` — BAJA items incluidos en el scope de esa rama. Audit limpio ✅.
+
+---
+
+## Backlog: Reseñas de producto (`feature/product-reviews-ui`) — análisis 2026-10-19
+
+**Estado en Prisma/código:**
+- `ProductReview` existe: rating, título, cuerpo, `status` (`PENDING` / `APPROVED` / `REJECTED`). `@@unique([userId, orderItemId])`: solo opina quien compró, una vez por ítem.
+- Existe `create-review.service` / `create-review.data`, pero ningún flujo lo llama.
+- Lectura lista: la página de producto muestra reseñas `APPROVED` con paginación (v0.103.2). Hoy sale vacía.
+
+**Qué falta (rama de tamaño medio, sin migración):**
+1. Action pública de crear reseña con schema Yup + auth.
+2. Formulario visible para el comprador en órdenes completadas.
+3. Vista de moderación en la tienda (aprobar / rechazar), con permiso a definir.
+
+**Reseñas de Google Maps (descartado para producto):**
+- Places API devuelve pocas reseñas por lugar (unas 5, a confirmar), son del local y no del producto, y los términos de Google exigen atribución y limitan guardarlas.
+- Solo tendría sentido en una página de la tienda, no en productos.
+- **Recomendación:** UI propia.

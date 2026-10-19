@@ -52,6 +52,7 @@ describe('getProductsWithExpiryTrackingData', () => {
         id: 'prod-1',
         name: 'Leche',
         expiryAlertDaysOverride: null,
+        variants: [{ id: 'var-1' }],
         productBatches: [
           {
             id: 'batch-1',
@@ -59,6 +60,9 @@ describe('getProductsWithExpiryTrackingData', () => {
             quantity: 5,
             expiryDate: pastDate,
             branch: { name: 'Sucursal Norte' },
+            product: { variants: [] },
+            variant: null,
+            adjustments: [],
           },
           {
             id: 'batch-2',
@@ -66,6 +70,9 @@ describe('getProductsWithExpiryTrackingData', () => {
             quantity: 10,
             expiryDate: futureDate,
             branch: { name: 'Sucursal Sur' },
+            product: { variants: [] },
+            variant: null,
+            adjustments: [],
           },
         ],
       },

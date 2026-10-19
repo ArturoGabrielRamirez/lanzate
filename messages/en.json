@@ -824,6 +824,7 @@
       "creditedQuantityExceedsBatch": "The credited quantity cannot exceed the batch quantity.",
       "productHasUntrackedStock": "This product already has stock that isn't declared in any batch. Adjust that stock to zero, or declare it as a batch first, before enabling expiry tracking.",
       "productHasActiveBatches": "Can't disable: the product has batches with active stock. Deplete them or set them to zero from Expiry before disabling expiry tracking.",
+      "productNotTrackingExpiry": "This product doesn't have expiry tracking enabled. Enable it before adding batches.",
       "createFailed": "Failed to create batch",
       "actionFailed": "Failed to perform action on batch",
       "ownerPendingDeletion": "Batches can't be created while there's a pending account deletion — yours or the store owner's.",
