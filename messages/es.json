@@ -908,7 +908,8 @@
       "batchCreated": "Lote registrado correctamente",
       "batchReported": "Lote reportado para revision",
       "batchAdjustmentApproved": "Ajuste de lote aprobado",
-      "batchHoldResolved": "Crédito del proveedor registrado. El lote volvió al estado normal."
+      "batchHoldResolved": "Crédito del proveedor registrado. El lote volvió al estado normal.",
+      "variantsFetched": "Variantes obtenidas correctamente"
     }
   },
   "subscriptions": {
@@ -2949,6 +2950,8 @@
         "addBatch": "Lote",
         "disable": "Desactivar",
         "disableTooltip": "Cerrá todos los lotes activos antes de desactivar",
+        "expandAria": "Ver lotes",
+        "collapseAria": "Ocultar lotes",
         "statusLabels": {
           "EXPIRED": "Vencido",
           "NEAR_EXPIRY": "Por vencer",
@@ -2958,7 +2961,8 @@
           "product": "Producto",
           "batches": "Lotes",
           "status": "Estado",
-          "notice": "Aviso"
+          "notice": "Aviso",
+          "actions": "Acciones"
         },
         "subColumns": {
           "code": "Código",

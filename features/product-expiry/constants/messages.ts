@@ -10,6 +10,7 @@ export const PRODUCT_EXPIRY_SUCCESS_MESSAGES = {
   BATCH_REPORTED: 'success.productExpiry.batchReported',
   BATCH_ADJUSTMENT_APPROVED: 'success.productExpiry.batchAdjustmentApproved',
   BATCH_HOLD_RESOLVED: 'success.productExpiry.batchHoldResolved',
+  VARIANTS_FETCHED: 'success.productExpiry.variantsFetched',
 } as const;
 
 export const PRODUCT_EXPIRY_ERROR_MESSAGES = {

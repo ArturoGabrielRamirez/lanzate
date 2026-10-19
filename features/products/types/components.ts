@@ -680,6 +680,8 @@ export interface VariantAdminDetailLayoutProps {
   variantId: string;
   productId: string;
   subdomain: string;
+  /** Whether the current user is the store owner or holds `can_approve_batch_adjustments` — gates Approve/Resolve-hold buttons in the batches section */
+  isOwnerOrAdmin: boolean;
 }
 
 /**

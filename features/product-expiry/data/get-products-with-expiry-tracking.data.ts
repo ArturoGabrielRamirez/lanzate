@@ -31,7 +31,11 @@ export async function getProductsWithExpiryTrackingData(
               variants: { where: { deletedAt: null }, select: { id: true, price: true, cost: true } },
             },
           },
-          variant: true,
+          variant: {
+            include: {
+              attributeValues: { include: { attributeValue: { include: { attribute: true } } } },
+            },
+          },
           branch: true,
           adjustments: {
             orderBy: { createdAt: 'desc' },
@@ -68,6 +72,10 @@ export async function getProductsWithExpiryTrackingData(
               price: Number(batch.variant.price),
               promotionalPrice: batch.variant.promotionalPrice !== null ? Number(batch.variant.promotionalPrice) : null,
               cost: batch.variant.cost !== null ? Number(batch.variant.cost) : null,
+              attributeValues: batch.variant.attributeValues.map((av) => ({
+                value: av.attributeValue.value,
+                attribute: { name: av.attributeValue.attribute.name },
+              })),
             }
           : null,
         adjustments: batch.adjustments.map((a) => ({

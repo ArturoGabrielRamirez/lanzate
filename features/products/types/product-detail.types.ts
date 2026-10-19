@@ -183,6 +183,7 @@ export type AdminVariantDetail = {
     isDigital: boolean;
     trackInventory: boolean;
     allowPromotions: boolean;
+    tracksExpiry: boolean;
     storeId: string;
     attributes: {
       id: string;

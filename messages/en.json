@@ -885,7 +885,8 @@
       "batchCreated": "Batch registered successfully",
       "batchReported": "Batch reported for review",
       "batchAdjustmentApproved": "Batch adjustment approved",
-      "batchHoldResolved": "Supplier credit registered. Batch returned to normal status."
+      "batchHoldResolved": "Supplier credit registered. Batch returned to normal status.",
+      "variantsFetched": "Variants fetched successfully"
     },
     "employees": {
       "invitationAccepted": "Invitation accepted. You are now part of the team.",
@@ -2940,6 +2941,8 @@
         "addBatch": "Batch",
         "disable": "Disable",
         "disableTooltip": "Close all active batches before disabling",
+        "expandAria": "View batches",
+        "collapseAria": "Hide batches",
         "statusLabels": {
           "EXPIRED": "Expired",
           "NEAR_EXPIRY": "Near expiry",
@@ -2949,7 +2952,8 @@
           "product": "Product",
           "batches": "Batches",
           "status": "Status",
-          "notice": "Notice"
+          "notice": "Notice",
+          "actions": "Actions"
         },
         "subColumns": {
           "code": "Code",

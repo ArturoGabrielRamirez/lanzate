@@ -1,36 +1,43 @@
 'use client';
 
-import { AlertTriangle, Bell, CheckCircle, ChevronDown, Minus, Pencil, Plus, Search, X } from 'lucide-react';
+import { AlertTriangle, Bell, CheckCircle, ChevronDown, Minus, Package, Pencil, Plus, Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { Fragment, useRef, useState, useTransition } from 'react';
+import { useRef, useState, useTransition } from 'react';
 
+import { Avatar } from '@/features/global/components/avatar/avatar';
+import { Badge } from '@/features/global/components/badge/badge';
+import {
+  BaseCard,
+  BaseCardContent,
+  BaseCardExpandable,
+  BaseCardFooter,
+  BaseCardHeader,
+} from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';
 import { InputField } from '@/features/global/components/form';
-import { Typography } from '@/features/global/components/typography/typography/typography';
+import { IndustrialTableShell } from '@/features/global/components/industrial-table/industrial-table-shell';
 import { handleDisableExpiryTrackingAction } from '@/features/product-expiry/actions/handle-disable-expiry-tracking.action';
 import { handleUpdateExpiryAlertDaysAction } from '@/features/product-expiry/actions/handle-update-expiry-alert-days.action';
 import { BatchRowActions } from '@/features/product-expiry/components/batch-row-actions';
 import { CreateBatchDialog } from '@/features/product-expiry/components/create-batch-dialog';
-import { DEFAULT_EXPIRY_THRESHOLD_DAYS, STATUS_CLASSES, STATUS_LEFT_BORDER } from '@/features/product-expiry/constants';
+import { ExpiryTrackedColumnHeader } from '@/features/product-expiry/components/expiry-tracked-column-header';
+import { DEFAULT_EXPIRY_THRESHOLD_DAYS, STATUS_BADGE_VARIANT, STATUS_LEFT_BORDER } from '@/features/product-expiry/constants';
 import type { AlertDaysEditorProps, BatchSubRowProps, ExpiryStatus, ExpiryTrackedSectionProps, TrackedProductRow } from '@/features/product-expiry/types';
+import { getVariantDisplayLabel } from '@/features/product-expiry/utils/get-variant-display-label';
 import { cn } from '@/features/shadcn/utils/cn';
+import { Link } from '@/i18n/navigation';
 
 function ExpiryStatusBadge({ status }: { status: ExpiryStatus }) {
   const t = useTranslations('store.productExpiry.trackedSection.statusLabels');
   return (
-    <span
-      className={cn(
-        'inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium',
-        STATUS_CLASSES[status],
-      )}
-    >
+    <Badge variant={STATUS_BADGE_VARIANT[status]} size="sm" className="gap-1">
       {status === 'OK' ? (
         <CheckCircle className="size-3 shrink-0" />
       ) : (
         <AlertTriangle className="size-3 shrink-0" />
       )}
       {t(status)}
-    </span>
+    </Badge>
   );
 }
 
@@ -44,26 +51,38 @@ function BatchSubRow({ batch, storeId, subdomain, isOwnerOrAdmin }: BatchSubRowP
   });
 
   return (
-    <tr className="border-t border-border/30 bg-muted/30">
-      <td className="py-2.5 pl-12 pr-2 text-xs font-mono text-foreground/70">
+    <tr className="border-t border-border/40 hover:bg-muted/20 transition-colors">
+      <td className="py-2 pl-3 pr-2 text-xs font-mono text-foreground/70">
         {batch.batchCode ?? <span className="text-muted-foreground select-none">—</span>}
       </td>
-      <td className="py-2.5 px-2 text-xs text-foreground/70 text-right tabular-nums">
+      <td className="py-2 px-2 text-xs text-foreground/70 text-right tabular-nums">
         {batch.quantity} u.
       </td>
-      <td className="py-2.5 px-2 text-xs text-foreground/70 whitespace-nowrap">
+      <td className="py-2 px-2 text-xs text-foreground/70 whitespace-nowrap">
         {dateLabel}
       </td>
-      <td className="py-2.5 px-2 text-xs text-foreground/70">
-        {batch.variant?.sku ?? <span className="text-muted-foreground select-none">—</span>}
+      <td className="py-2 px-2 text-xs">
+        {batch.variant ? (
+          <Link
+            href={`/stores/${subdomain}/products/${batch.productId}/variants/${batch.variant.id}`}
+            className="group inline-flex flex-col leading-tight"
+          >
+            <span className="text-foreground/80 group-hover:text-foreground group-hover:underline underline-offset-2">
+              {getVariantDisplayLabel(batch.variant)}
+            </span>
+            <span className="font-mono text-[10px] text-muted-foreground">{batch.variant.sku}</span>
+          </Link>
+        ) : (
+          <span className="text-muted-foreground select-none">—</span>
+        )}
       </td>
-      <td className="py-2.5 px-2 text-xs text-foreground/70">
+      <td className="py-2 px-2 text-xs text-foreground/70">
         {batch.branchName}
       </td>
-      <td className="py-2.5 px-2">
+      <td className="py-2 px-2">
         <ExpiryStatusBadge status={batch.expiryStatus} />
       </td>
-      <td className="py-2.5 px-2 text-right">
+      <td className="py-2 px-2 text-right">
         <BatchRowActions
           batch={batch}
           storeId={storeId}
@@ -187,6 +206,165 @@ function AlertDaysEditor({ productId, subdomain, currentDays }: AlertDaysEditorP
   );
 }
 
+function TrackedProductCardRow({
+  product,
+  subdomain,
+  isOwnerOrAdmin,
+  onAddBatch,
+}: {
+  product: TrackedProductRow;
+  subdomain: string;
+  isOwnerOrAdmin: boolean;
+  onAddBatch: (product: TrackedProductRow) => void;
+}) {
+  const t = useTranslations('store.productExpiry.trackedSection');
+  const [expanded, setExpanded] = useState(false);
+
+  return (
+    <BaseCard
+      variant="outline"
+      rounded="none"
+      hover="muted"
+      layout="row"
+      size="sm"
+      divided
+      expandable
+      expanded={expanded}
+      onExpandedChange={setExpanded}
+      padding="none"
+      columnGap="none"
+      className={cn(
+        'border-0 shadow-none',
+        STATUS_LEFT_BORDER[product.worstStatus],
+        '*:data-[slot=base-card-content]:border-l-0',
+        'md:grid! md:grid-cols-[2fr_80px_120px_190px]',
+        'xl:grid-cols-[2fr_80px_120px_140px_190px]',
+        'md:*:data-[slot=base-card-content]:border-l',
+      )}
+    >
+      <BaseCardHeader
+        icon={
+          <Avatar shape="square" alt={product.name} fallback={<Package className="h-5 w-5 text-muted-foreground" />} />
+        }
+        title={
+          <Link
+            href={`/stores/${subdomain}/products/${product.id}`}
+            className="hover:underline underline-offset-2"
+          >
+            {product.name}
+          </Link>
+        }
+      />
+
+      <BaseCardContent className="hidden items-center justify-center md:flex">
+        <span className="text-sm text-muted-foreground tabular-nums">{product.activeBatchCount}</span>
+      </BaseCardContent>
+
+      <BaseCardContent className="hidden items-center justify-center md:flex">
+        <ExpiryStatusBadge status={product.worstStatus} />
+      </BaseCardContent>
+
+      <BaseCardContent className="hidden items-center justify-center xl:flex">
+        <AlertDaysEditor
+          productId={product.id}
+          subdomain={subdomain}
+          currentDays={product.expiryAlertDaysOverride}
+        />
+      </BaseCardContent>
+
+      <BaseCardFooter align="center" className="gap-1.5">
+        <Button
+          type="button"
+          data-testid={`add-batch-btn-${product.id}`}
+          size="sm"
+          onClick={() => onAddBatch(product)}
+        >
+          <Plus className="size-3" />
+          {t('addBatch')}
+        </Button>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          disabled={product.activeBatchCount > 0}
+          tooltip={product.activeBatchCount > 0 ? t('disableTooltip') : undefined}
+          onClick={() => void handleDisableExpiryTrackingAction(subdomain, product.id)}
+        >
+          {t('disable')}
+        </Button>
+        <Button
+          variant="outline"
+          size="icon-sm"
+          onClick={() => setExpanded((v) => !v)}
+          aria-label={expanded ? t('collapseAria') : t('expandAria')}
+        >
+          <ChevronDown className={cn('h-4 w-4 transition-transform duration-200', expanded && 'rotate-180')} />
+        </Button>
+      </BaseCardFooter>
+
+      <BaseCardExpandable>
+        <div className="bg-muted/30 px-3 py-3">
+          {/* Lotes + Estado + Aviso — solo visible en mobile/tablet (columnas ocultas en md/xl) */}
+          <div className="flex flex-wrap items-center gap-2 mb-3 xl:hidden">
+            <span className="text-xs text-muted-foreground">
+              {product.activeBatchCount} {t('columns.batches').toLowerCase()}
+            </span>
+            <ExpiryStatusBadge status={product.worstStatus} />
+            <AlertDaysEditor
+              productId={product.id}
+              subdomain={subdomain}
+              currentDays={product.expiryAlertDaysOverride}
+            />
+          </div>
+
+          {product.batches.length === 0 ? (
+            <p className="py-3 text-xs text-muted-foreground italic">{t('noBatches')}</p>
+          ) : (
+            <div className="overflow-x-auto rounded-none border border-border/50">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-border/50 bg-muted/40">
+                    <th className="py-1.5 pl-3 pr-2 text-left font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                      {t('subColumns.code')}
+                    </th>
+                    <th className="py-1.5 px-2 text-right font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                      {t('subColumns.qty')}
+                    </th>
+                    <th className="py-1.5 px-2 text-left font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                      {t('subColumns.expiry')}
+                    </th>
+                    <th className="py-1.5 px-2 text-left font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                      {t('subColumns.variant')}
+                    </th>
+                    <th className="py-1.5 px-2 text-left font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                      {t('subColumns.branch')}
+                    </th>
+                    <th className="py-1.5 px-2 text-left font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                      {t('subColumns.status')}
+                    </th>
+                    <th className="py-1.5 px-2" />
+                  </tr>
+                </thead>
+                <tbody>
+                  {product.batches.map((batch) => (
+                    <BatchSubRow
+                      key={batch.id}
+                      batch={batch}
+                      storeId={batch.storeId}
+                      subdomain={subdomain}
+                      isOwnerOrAdmin={isOwnerOrAdmin}
+                    />
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </BaseCardExpandable>
+    </BaseCard>
+  );
+}
+
 export function ExpiryTrackedSection({
   products,
   storeId,
@@ -195,7 +373,6 @@ export function ExpiryTrackedSection({
 }: ExpiryTrackedSectionProps) {
   const t = useTranslations('store.productExpiry.trackedSection');
   const [search, setSearch] = useState('');
-  const [expandedId, setExpandedId] = useState<string | null>(null);
   const [selectedProduct, setSelectedProduct] = useState<TrackedProductRow | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
 
@@ -206,10 +383,6 @@ export function ExpiryTrackedSection({
   function handleAddBatch(product: TrackedProductRow) {
     setSelectedProduct(product);
     setDialogOpen(true);
-  }
-
-  function handleToggleExpand(productId: string) {
-    setExpandedId((prev) => (prev === productId ? null : productId));
   }
 
   return (
@@ -254,140 +427,20 @@ export function ExpiryTrackedSection({
         </p>
       ) : (
         <>
-          <div className="overflow-x-auto rounded-md border border-border">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-border bg-muted/50">
-                  <Typography as="th" variant="eyebrow" weight="medium" className="py-2.5 px-3 text-left text-xs">
-                    {t('columns.product')}
-                  </Typography>
-                  <Typography as="th" variant="eyebrow" weight="medium" className="py-2.5 px-2 text-right text-xs">
-                    {t('columns.batches')}
-                  </Typography>
-                  <Typography as="th" variant="eyebrow" weight="medium" className="py-2.5 px-2 text-left text-xs">
-                    {t('columns.status')}
-                  </Typography>
-                  <Typography as="th" variant="eyebrow" weight="medium" className="py-2.5 px-2 text-left text-xs">
-                    {t('columns.notice')}
-                  </Typography>
-                  <th className="py-2.5 px-2" />
-                </tr>
-              </thead>
-              <tbody>
-                {filtered.map((product) => {
-                  const isExpanded = expandedId === product.id;
-                  return (
-                    <Fragment key={product.id}>
-                      <tr
-                        className="border-t border-border/50 hover:bg-muted/20 cursor-pointer transition-colors"
-                        onClick={() => handleToggleExpand(product.id)}
-                      >
-                        <td className={cn('py-3 px-3 font-medium', STATUS_LEFT_BORDER[product.worstStatus])}>
-                          <span className="flex items-center gap-2">
-                            <ChevronDown
-                              className={cn(
-                                'size-4 shrink-0 text-muted-foreground transition-transform duration-200',
-                                isExpanded && 'rotate-180',
-                              )}
-                            />
-                            {product.name}
-                          </span>
-                        </td>
-                        <td className="py-3 px-2 text-right text-muted-foreground text-sm tabular-nums">
-                          {product.activeBatchCount}
-                        </td>
-                        <td className="py-3 px-2">
-                          <ExpiryStatusBadge status={product.worstStatus} />
-                        </td>
-                        <td
-                          className="py-3 px-2"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <AlertDaysEditor
-                            productId={product.id}
-                            subdomain={subdomain}
-                            currentDays={product.expiryAlertDaysOverride}
-                          />
-                        </td>
-                        <td className="py-3 px-2 text-right">
-                          <div className="inline-flex items-center gap-1.5">
-                            <button
-                              type="button"
-                              data-testid={`add-batch-btn-${product.id}`}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleAddBatch(product);
-                              }}
-                              className="inline-flex items-center gap-1 rounded-md bg-primary px-2.5 py-1.5 text-xs font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
-                            >
-                              <Plus className="size-3" />
-                              {t('addBatch')}
-                            </button>
-                            <button
-                              type="button"
-                              disabled={product.activeBatchCount > 0}
-                              title={product.activeBatchCount > 0 ? t('disableTooltip') : undefined}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                void handleDisableExpiryTrackingAction(subdomain, product.id);
-                              }}
-                              className="inline-flex items-center rounded-md border border-border px-2.5 py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-                            >
-                              {t('disable')}
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-
-                      {/* Sub-header row — only shown when expanded and there are batches */}
-                      {isExpanded && product.batches.length > 0 && (
-                        <tr className="bg-muted/10 border-t border-border/30">
-                          <Typography as="th" variant="eyebrow-sm" weight="semibold" className="py-1.5 pl-12 pr-2 text-left tracking-widest text-muted-foreground/70">
-                            {t('subColumns.code')}
-                          </Typography>
-                          <Typography as="th" variant="eyebrow-sm" weight="semibold" className="py-1.5 px-2 text-right tracking-widest text-muted-foreground/70">
-                            {t('subColumns.qty')}
-                          </Typography>
-                          <Typography as="th" variant="eyebrow-sm" weight="semibold" className="py-1.5 px-2 text-left tracking-widest text-muted-foreground/70">
-                            {t('subColumns.expiry')}
-                          </Typography>
-                          <Typography as="th" variant="eyebrow-sm" weight="semibold" className="py-1.5 px-2 text-left tracking-widest text-muted-foreground/70">
-                            {t('subColumns.variant')}
-                          </Typography>
-                          <Typography as="th" variant="eyebrow-sm" weight="semibold" className="py-1.5 px-2 text-left tracking-widest text-muted-foreground/70">
-                            {t('subColumns.branch')}
-                          </Typography>
-                          <Typography as="th" variant="eyebrow-sm" weight="semibold" className="py-1.5 px-2 text-left tracking-widest text-muted-foreground/70">
-                            {t('subColumns.status')}
-                          </Typography>
-                          <th />
-                        </tr>
-                      )}
-
-                      {isExpanded && product.batches.length === 0 && (
-                        <tr className="border-t border-border/40 bg-muted/20">
-                          <td colSpan={7} className="py-3 pl-12 text-xs text-muted-foreground italic">
-                            {t('noBatches')}
-                          </td>
-                        </tr>
-                      )}
-
-                      {isExpanded &&
-                        product.batches.map((batch) => (
-                          <BatchSubRow
-                            key={batch.id}
-                            batch={batch}
-                            storeId={storeId}
-                            subdomain={subdomain}
-                            isOwnerOrAdmin={isOwnerOrAdmin}
-                          />
-                        ))}
-                    </Fragment>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+          <IndustrialTableShell>
+            <ExpiryTrackedColumnHeader />
+            <div className="flex flex-col divide-y divide-border">
+              {filtered.map((product) => (
+                <TrackedProductCardRow
+                  key={product.id}
+                  product={product}
+                  subdomain={subdomain}
+                  isOwnerOrAdmin={isOwnerOrAdmin}
+                  onAddBatch={handleAddBatch}
+                />
+              ))}
+            </div>
+          </IndustrialTableShell>
 
           {selectedProduct && (
             <CreateBatchDialog

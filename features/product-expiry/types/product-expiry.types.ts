@@ -348,9 +348,13 @@ export interface DeductBatchInventoryFifoParams {
 // ─── Operations / Expiry Page Types ──────────────────────────────────────────
 
 /** Per-batch sub-row in the tracked products table — superset of ProductBatchRow for BatchRowActions */
-export type TrackedBatchSubRow = ProductBatchRow & {
+export type TrackedBatchSubRow = Omit<ProductBatchRow, 'variant'> & {
   /** Denormalised for display (same as batch.branch.name) */
   branchName: string;
+  /** Variant with attribute values attached, for the natural variant name + link in the expiry table. */
+  variant: (NonNullable<ProductBatchRow['variant']> & {
+    attributeValues: { value: string; attribute: { name: string } }[];
+  }) | null;
 };
 
 /** One row per product in the tracked products section */
