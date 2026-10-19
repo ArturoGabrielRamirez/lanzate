@@ -18,8 +18,8 @@ import { useRouter as useIntlRouter, usePathname } from '@/i18n/navigation'
  *   1=Mi Tienda, 2=Products, 3=Orders, 4=Promotions, 5=History, 6=Analytics, 7=Settings
  *
  * Tab 2 (help) overrides: 1=Support
- * Products sub-sections: F=todos, G=cate[G]orías, E=vEncimiento
- * Operations (Mi Tienda) sub-sections: X=Inicio, S=Sucursales, L=empLeados, V=proVeedores, U=orden compra, E=vEncimiento
+ * Products sub-sections: F=todos, E=vEncimiento, G=cate[G]orías (E is also reachable from Operations, see below)
+ * Operations (Mi Tienda) sub-sections: X=Inicio, S=Sucursales, L=empLeados, V=proVeedores, U=orden compra
  * Operations quick actions: B=nueva Sucursal, I=Invitar empleado
  *
  * M / J / R switch to the nav / settings / help tab respectively.
@@ -178,7 +178,7 @@ export function StoreKeyboardShortcutsProvider({ subdomain }: { subdomain: strin
   useHotkeys('e', (e) => {
     if (segment !== 'products' && !isOpsContext) return
     e.preventDefault()
-    router.push(`${storeBase}/operations/expiry`)
+    router.push(`${storeBase}/products/expiry`)
   }, { enableOnFormTags: false })
 
   // ============================================================

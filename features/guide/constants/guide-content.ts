@@ -39,7 +39,7 @@ export const GUIDE_SECTIONS: GuideSection[] = [
         naviQuestion: 'Actualizar el stock de un producto',
         links: [
           { label: 'Ir a Productos', href: (s) => `/stores/${s}/products` },
-          { label: 'Ir a Vencimiento', href: (s) => `/stores/${s}/operations/expiry` },
+          { label: 'Ir a Vencimiento', href: (s) => `/stores/${s}/products/expiry` },
         ],
       },
       {
@@ -124,14 +124,14 @@ export const GUIDE_SECTIONS: GuideSection[] = [
         id: 'vencimiento-que-es',
         question: '¿Qué son los lotes de vencimiento?',
         answer: 'Son grupos de unidades de stock agrupados por fecha de vencimiento. Cuando activás el control en un producto, su stock total deja de ser un número manual y pasa a calcularse como la suma de todos los lotes activos. La app muestra automáticamente el estado de cada lote: "Por vencer" cuando se acerca la fecha límite y "Vencido" cuando ya la superó.',
-        links: [{ label: 'Ir a Vencimiento', href: (s) => `/stores/${s}/operations/expiry` }],
+        links: [{ label: 'Ir a Vencimiento', href: (s) => `/stores/${s}/products/expiry` }],
       },
       {
         id: 'vencimiento-activar',
         question: '¿Cómo activo el control de vencimiento en un producto?',
         answer: 'Andá a Operaciones → Vencimiento. En el panel "Sin seguimiento" buscá el producto por nombre y presioná Activar. El producto pasa a la sección "Con seguimiento" y su stock empieza a gestionarse por lotes. Si el producto ya tenía stock registrado, primero necesitás bajarlo a cero desde la card de inventario del producto.',
         links: [
-          { label: 'Ir a Vencimiento', href: (s) => `/stores/${s}/operations/expiry` },
+          { label: 'Ir a Vencimiento', href: (s) => `/stores/${s}/products/expiry` },
           { label: 'Ir a Productos', href: (s) => `/stores/${s}/products` },
         ],
       },
@@ -139,13 +139,13 @@ export const GUIDE_SECTIONS: GuideSection[] = [
         id: 'vencimiento-lote-nuevo',
         question: '¿Cómo registro un lote nuevo de stock?',
         answer: 'En Operaciones → Vencimiento, en la sección "Con seguimiento", presioná el botón "+ Lote" en la fila del producto. Ingresá la cantidad recibida y la fecha de vencimiento. El stock total del producto se actualiza automáticamente al guardar.',
-        links: [{ label: 'Ir a Vencimiento', href: (s) => `/stores/${s}/operations/expiry` }],
+        links: [{ label: 'Ir a Vencimiento', href: (s) => `/stores/${s}/products/expiry` }],
       },
       {
         id: 'vencimiento-alerta',
         question: '¿Puedo configurar con cuántos días de anticipación me avisa?',
         answer: 'Sí. En la fila de cada producto con seguimiento activo hay un indicador de días (ej. "7d"). Presionalo para cambiar el umbral de alerta de ese producto. El valor por defecto es 7 días — cuando un lote vence dentro de ese período aparece como "Por vencer".',
-        links: [{ label: 'Ir a Vencimiento', href: (s) => `/stores/${s}/operations/expiry` }],
+        links: [{ label: 'Ir a Vencimiento', href: (s) => `/stores/${s}/products/expiry` }],
       },
     ],
   },

@@ -695,6 +695,12 @@ export const KEYBOARD_SHORTCUTS: ShortcutDefinition[] = [
     conditionText: 'conditions.sectionProducts',
   },
   {
+    keyCombo: 'E',
+    descriptionKey: 'shortcuts.store.productsExpiry',
+    category: 'store',
+    conditionText: 'conditions.sectionProducts',
+  },
+  {
     keyCombo: 'G',
     descriptionKey: 'shortcuts.store.productsCategories',
     category: 'store',

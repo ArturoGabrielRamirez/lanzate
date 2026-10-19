@@ -94,7 +94,7 @@ export function AdminPanelSection({
           iconVariant={expiryAlertCount > 0 ? 'amber' : 'slate'}
           title={t('expiry.title')}
           subtitle={expirySubtitle}
-          href={`/stores/${subdomain}/operations/expiry`}
+          href={`/stores/${subdomain}/products/expiry`}
         />
         
       </div>

@@ -36,7 +36,7 @@ function NotificationsPanel({
 }) {
   const t = useTranslations('store.notifications');
   const { nearExpiryCount, expiredCount, pendingCreditCount, openOrderCount, totalCount } = notificationsData;
-  const expiryHref = `/stores/${subdomain}/operations/expiry` as const;
+  const expiryHref = `/stores/${subdomain}/products/expiry` as const;
   const ordersHref = `/stores/${subdomain}/orders` as const;
 
   if (totalCount === 0) {

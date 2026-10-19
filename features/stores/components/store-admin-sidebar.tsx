@@ -203,7 +203,7 @@ function StoreAdminSidebarContent({ subdomain, storeId, accessContext }: StoreAd
 
   // Sub-nav: for operations, filter branches/employees based on permissions
   // Index map (operations): branches(0), employees(1), suppliers(2), purchase-orders(3)
-  // Index map (products): all(0), categories(1), expiry(2)
+  // Index map (products): all(0), expiry(1), categories(2)
   const allSubNav = getSubNavButtons(storeBase, segment, subsegment, subNavLabels);
   const subNav = segment === 'operations'
     ? allSubNav.filter((_: NavBtn, idx: number) => {
@@ -213,7 +213,7 @@ function StoreAdminSidebarContent({ subdomain, storeId, accessContext }: StoreAd
       })
     : segment === 'products'
     ? allSubNav.filter((_: NavBtn, idx: number) => {
-        if (idx === 2) return canSeeSection(accessContext, ['can_manage_stock']);
+        if (idx === 1) return canSeeSection(accessContext, ['can_manage_stock']);
         return true;
       })
     : allSubNav;

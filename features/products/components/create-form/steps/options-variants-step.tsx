@@ -1513,7 +1513,7 @@ export function OptionsVariantsStep({
                     {t("expiryVariantsNotice")}
                   </p>
                   <Link
-                    href={`/${locale}/stores/${subdomain}/operations/expiry`}
+                    href={`/${locale}/stores/${subdomain}/products/expiry`}
                     target="_blank"
                     className="inline-flex items-center gap-1 text-xs text-primary hover:underline w-fit"
                   >
@@ -1949,7 +1949,7 @@ export function OptionsVariantsStep({
                   {tConfig("tracksExpiryLockedTooltip")}
                 </p>
                 <Link
-                  href={`/${locale}/stores/${subdomain}/operations/expiry`}
+                  href={`/${locale}/stores/${subdomain}/products/expiry`}
                   target="_blank"
                   className="inline-flex items-center gap-1 text-xs text-primary hover:underline w-fit"
                 >
@@ -1963,7 +1963,7 @@ export function OptionsVariantsStep({
           {!hasVariants && tracksExpiry && !tracksExpiryLocked && (
             <div className="flex flex-col gap-1.5">
               <Link
-                href={`/${locale}/stores/${subdomain}/operations/expiry`}
+                href={`/${locale}/stores/${subdomain}/products/expiry`}
                 target="_blank"
                 className="inline-flex items-center gap-1 text-sm text-primary hover:underline w-fit"
               >

@@ -72,7 +72,7 @@ export function SaleEventsTable({
               <TooltipContent className="space-y-1.5">
                 <p>{t('table.expiredProductsWarning')}</p>
                 <Link
-                  href={`/stores/${subdomain}/operations/expiry`}
+                  href={`/stores/${subdomain}/products/expiry`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-1 text-xs text-primary-foreground underline hover:opacity-70"

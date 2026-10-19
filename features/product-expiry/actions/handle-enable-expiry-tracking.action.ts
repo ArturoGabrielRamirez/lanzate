@@ -19,7 +19,7 @@ export async function handleEnableExpiryTrackingAction(
 
     await enableExpiryTrackingService({ productId, storeId: accessContext.store.id });
 
-    revalidatePath(`/stores/${subdomain}/operations/expiry`);
+    revalidatePath(`/stores/${subdomain}/products/expiry`);
     revalidatePath(`/stores/${subdomain}/products/${productId}`);
     return formatSuccess('', null);
   });

@@ -135,7 +135,7 @@ export interface ExpiryWarningChipProps {
 
 // ─── Page Prop Types ──────────────────────────────────────────────────────────
 
-export interface OperationsExpiryPageProps {
+export interface ProductsExpiryPageProps {
   params: Promise<{ locale: string; subdomain: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
@@ -345,7 +345,7 @@ export interface DeductBatchInventoryFifoParams {
   tx: PrismaTransactionClient;
 }
 
-// ─── Operations / Expiry Page Types ──────────────────────────────────────────
+// ─── Products / Expiry Page Types ────────────────────────────────────────────
 
 /** Per-batch sub-row in the tracked products table — superset of ProductBatchRow for BatchRowActions */
 export type TrackedBatchSubRow = Omit<ProductBatchRow, 'variant'> & {
