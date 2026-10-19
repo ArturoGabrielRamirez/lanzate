@@ -114,7 +114,9 @@ El primer pase solo miraba `button/input/select/textarea`. Este escaneo cubre su
 | `animate-pulse` a mano | 19 archivos | Skeletons ad-hoc; hay `ui/skeleton`. |
 | Badges armados con `<span>` | ≥8 archivos | `product-data-table`, `checkout-payment-step`, `pos-last-orders`, `order-tracking-client`, `card-brand-selector`, `branch-payment-card`, `payment-settings-card`, `payments-branches-section`. Global tiene `badge`. |
 
-**Qué NO detecta este audit todavía:** formularios completos (layout, labels, errores — solo controles sueltos), toasts, tabs (6 usos de `ui/tabs`, no revisados), paginación, estados vacíos y de carga, y consistencia de espaciado/tipografía. Cada uno es otro pase.
+**Cubierto en §6c:** formularios (labels/errores), toasts, tabs, paginación, estados vacíos/carga/error, navegación i18n, tipografía, z-index, imágenes y formato de fechas.
+
+**Todavía fuera del audit:** accesibilidad real (foco, `aria-*`, contraste), consistencia de espaciado entre páginas, animaciones (Framer Motion) y responsive mobile. Requieren revisión visual en navegador, no se detectan por grep.
 
 ### Sub-ramas adicionales sugeridas
 | Sub-rama | Contenido | Tamaño |
@@ -122,6 +124,67 @@ El primer pase solo miraba `button/input/select/textarea`. Este escaneo cubre su
 | 3f `refactor/overlays-unify` | Lightbox ×2 → `Dialog`; confirms destructivos → `ConfirmDialog`; `cart-drawer` y drawers de perfil vs regla Dialog/bottom-drawer | M |
 | 3g `refactor/global-bell-and-status-select` | `BellPopover` (3 campanas) + `StatusSelect` (3 selects de orden) | M |
 | 3h `refactor/surfaces-badges-skeletons` | Cards/tablas/badges/skeletons ad-hoc → globales | M |
+
+## 6c. Pase ampliado: formularios, feedback, navegación, tipografía, i18n de formato
+
+Escaneo por patrones de uso (conteos de archivos; no se leyó cada uno). Cubre los huecos que dejó §6b.
+
+### Formularios
+| Item | Hallazgo |
+|------|----------|
+| `<form>` nativo sin el `Form` global | 8: `edit/invite-employee-dialog`, `edit-variant-form`, `generate-flyer-dialog`, `sale-event-form`, `storefront/checkout-form`, `store-theme-editor-dialog`, `edit-profile-dialog`. Los 2 de empleados y `sale-event-form` son los mismos que usan controles nativos (§3): se arreglan juntos en 3c. |
+| `<label>` nativo | 9 archivos (los mismos más `pos-visibility-section`, `delete-branch-dialog`, `delete-store-button`, `variant-selector`, `legal-edit-form`). Reemplazo: `FieldLabel` / `Label`. |
+| `useForm` directo | 7; `yupResolver` en 33 archivos. El estándar (Yup + RHF) se cumple en general. |
+| Error de formulario/lista a mano | **24 archivos** con `<p className="text-destructive">` propio. 8 son *fetchers* de lista (`product-list-fetcher`, `order-list-fetcher`, `branch-list-fetcher`, `sale-event-list-fetcher`, `batch-list-fetcher`, `inventory-list-fetcher`, `activity-log-fetcher`, …): **mismo patrón repetido → un `ErrorState` global**. El resto son errores de campo → `FieldError`. |
+
+### Feedback y estados
+| Item | Hallazgo |
+|------|----------|
+| Toasts | **Limpio**: todo `sonner` (156 `error`, 84 `success`, 6 `info`, 3 `warning`, 1 `promise`). Sin librerías mezcladas. |
+| Estado vacío | **No existe `EmptyState` global.** ~34 archivos arman su `<p>` de "sin resultados". Candidato claro a componente global (icono + título + descripción + CTA opcional). |
+| Loading | `ui/skeleton` en 32 archivos, pero `animate-pulse` a mano en 19 y spinners `animate-spin` sueltos en 32. Falta un `Spinner` global y reemplazar los pulse manuales por `Skeleton`. |
+| `loading.tsx` / `error.tsx` por ruta | **0 y 0** en `app/`; solo 1 `not-found.tsx`. Un error de render en cualquier página cae en la pantalla genérica de Next. Evaluar `error.tsx` en `(private)` y `stores/[subdomain]`. |
+| `ui/alert` | 2 usos; 2 banners de aviso armados a mano con colores. Alinear con `Alert` + variantes `success/warning/info` (depende de los tokens de §0). |
+| Tooltips | `title=` nativo en solo 4 elementos HTML (el resto de las coincidencias son props `title` de componentes). **Limpio**; `Tooltip` de `ui` y `tooltip` del `Button` global cubren el caso. |
+
+### Navegación
+| Item | Hallazgo |
+|------|----------|
+| `next/link` directo | ~20 archivos (`notification-bell`, `guide-item`, `mercadopago-connect-card`, `mp-reauth-alert-banner`, `pos-store-selector`, `store-access-denied`, `followers/following-drawer`, `private-profile-card`, `profile-tabs`, `user-profile-not-found`, …). El resto usa `Link` de `@/i18n/navigation`. **Verificar**: un `next/link` con ruta sin prefijo de locale puede perder el idioma. |
+| `useRouter` / `usePathname` de `next/navigation` | 25 archivos (`analytics-filters`, `my-orders-paginator`, `billing-history-paginator`, `subscription-upgrade-button`, `user-avatar-menu`, `language-switcher`, `create-batch-dialog`, `correction-approval-dialog`, …). Mismo riesgo de locale; algunos son legítimos (el `language-switcher` necesita la ruta real). Auditar uno por uno antes de cambiar. |
+| `<a href="/…">` interno | 0. Limpio. |
+| Paginación | El componente global se usa en 10 archivos, pero hay **2 paginadores propios** (`my-orders-paginator`, `billing-history-paginator`) y `product-pagination` aparte. Candidato a absorber en el global. |
+| Tabs | `ui/tabs` en 6 lugares y 0 tabs hechos a mano. **Limpio.** (`dashboard-mode-toggle` y los selectores de §2-D son los únicos "tab-likes" fuera de `Tabs`.) |
+| Encabezado de página | `PageHeader` global en solo **3 de 75** `page.tsx`. Hay `<h1>`-`<h6>` nativos en 64 archivos. Falta definir si cada página debe usar `PageHeader`; hoy cada una arma el suyo. |
+
+### Tipografía, tamaños y capas
+| Item | Hallazgo |
+|------|----------|
+| Texto con tamaño arbitrario | 64 archivos con `text-[Npx]`: **`text-[10px]` ×60 y `text-[11px]` ×58** dominan. Indica que falta un escalón en la escala (`text-2xs`). Definir tokens en `@theme` y reemplazar. |
+| `<h1>–<h6>` nativos | 64 archivos (fuera de emails/print/typography); `Title`/`Typography` global se usa en 108. Mezcla de ambos estilos. |
+| `z-index` | `z-10` ×69, `z-50` ×26, `z-20` ×12, `z-30` ×4, `z-40` ×2, más `z-200` y `z-300` sueltos (POS fullscreen y otro). Definir una escala (`z-dropdown`, `z-modal`, `z-toast`) para evitar choques entre overlays. |
+| `rounded-[..]` / `shadow-[..]` | 13 y 5 archivos. Menor; mapear a tokens `--radius-*`. |
+| `style={{}}` inline | 72 archivos (fuera de emails/print/flyer). Muchos serán valores dinámicos legítimos (anchos, colores del tema de tienda); revisar los estáticos. |
+| Iconos | **Limpio**: `lucide-react` en 389 archivos; `react-icons/si` solo en 6 para logos de marca (MercadoPago, etc.), aceptable. |
+
+### Imágenes
+`<img>` nativo en **15 archivos** vs `next/image` en 30. Legítimos probables: `avatar`, `lanzate-mark`, galerías/editor de media (blob/canvas), `mp-dynamic-qr-block` (data URL del QR), logos del landing. A revisar: `payment-collection-card`, `storefront-account-menu`, `profile-header-visual`, `preview-header`, `s/[subdomain]/profile/page.tsx`.
+
+### Formato de fechas, números y locale
+| Item | Hallazgo |
+|------|----------|
+| `toLocale*String()` directo | 44 archivos |
+| `new Intl.NumberFormat/DateTimeFormat` directo | 16 archivos (vs `formatCurrency` global en 48) |
+| `'es-AR'` / `'es-ES'` fijos | **51 archivos**. Con `next-intl` ya hay locale activo; estos formatos ignoran el idioma del usuario (ej. `ProductReviews` formatea fecha con `es-ES`). Rama propia: `refactor/locale-aware-formatting`. |
+
+### Sub-ramas adicionales (de 6c)
+| Sub-rama | Contenido | Tamaño |
+|----------|-----------|--------|
+| 3i `refactor/global-states` | `EmptyState`, `ErrorState` (8 fetchers), `Spinner`; reemplazar `animate-pulse` manual por `Skeleton`; `error.tsx`/`not-found.tsx` por segmento | M |
+| 3j `refactor/form-leftovers` | `<form>`, `<label>` y errores de campo nativos (se solapa con 3c: hacerlos juntos si 3c no los absorbe) | S-M |
+| 3k `refactor/locale-aware-formatting` | `toLocale*`, `Intl.*` directos y `es-AR/es-ES` fijos → helpers globales con locale activo | M |
+| 3l `refactor/navigation-i18n` | Verificar y migrar `next/link` y `next/navigation` a `@/i18n/navigation`; absorber los 2 paginadores propios | S-M |
+| (rama de tokens) | Escala `text-2xs`, escala `z-*`, radios/sombras y colores `success/warning/info` | M |
 
 ## 7. Propuesta de recorte de la rama 3
 
@@ -133,5 +196,5 @@ El primer pase solo miraba `button/input/select/textarea`. Este escaneo cubre su
 | 3d `refactor/native-buttons-a-b` | Grupos A y B (iconos y links) | M |
 | 3e `refactor/native-buttons-c-d` | Grupos C y D (cookie-banner, forms legales, Navi, acordeón guide, toggles) | M-L |
 
-Orden: 3a → 3b → 3c → 3d → 3e → 3f → 3g → 3h (las tres últimas salen del §6b). Cada una con preview de Vercel y revisión visual antes de pasar a la siguiente.
+Orden: 3a → 3b → 3c (+3j) → 3d → 3e → 3f → 3g → 3h; 3i–3l y la rama de tokens son independientes y pueden intercalarse. 3k y 3l tocan comportamiento (idioma/ruta): probar en es y en antes de mergear.
 Después, `feature/eslint-conventions` fija las reglas (con la lista de excepciones del grupo E y §3) para que no se reacumule.
