@@ -658,3 +658,22 @@ Aparte: tests manuales de `navi-reliability` (ver memoria `project_navi_reliabil
 ### Deuda técnica abierta de `feature/mp-order-refund` (audit 2026-10-14)
 
 Resuelta en `feature/refund-polish` — BAJA items incluidos en el scope de esa rama. Audit limpio ✅.
+
+---
+
+## Backlog: Reseñas de producto (`feature/product-reviews-ui`) — análisis 2026-10-19
+
+**Estado en Prisma/código:**
+- `ProductReview` existe: rating, título, cuerpo, `status` (`PENDING` / `APPROVED` / `REJECTED`). `@@unique([userId, orderItemId])`: solo opina quien compró, una vez por ítem.
+- Existe `create-review.service` / `create-review.data`, pero ningún flujo lo llama.
+- Lectura lista: la página de producto muestra reseñas `APPROVED` con paginación (v0.103.2). Hoy sale vacía.
+
+**Qué falta (rama de tamaño medio, sin migración):**
+1. Action pública de crear reseña con schema Yup + auth.
+2. Formulario visible para el comprador en órdenes completadas.
+3. Vista de moderación en la tienda (aprobar / rechazar), con permiso a definir.
+
+**Reseñas de Google Maps (descartado para producto):**
+- Places API devuelve pocas reseñas por lugar (unas 5, a confirmar), son del local y no del producto, y los términos de Google exigen atribución y limitan guardarlas.
+- Solo tendría sentido en una página de la tienda, no en productos.
+- **Recomendación:** UI propia.
