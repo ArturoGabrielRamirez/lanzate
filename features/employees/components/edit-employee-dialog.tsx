@@ -33,6 +33,7 @@ import {
 } from '@/features/global/components/dialog/dialog';
 import { CheckboxField } from '@/features/global/components/form/checkbox-field';
 import { InputField } from '@/features/global/components/form/input-field';
+import { NumberField } from '@/features/global/components/form/number-field';
 import { SelectField } from '@/features/global/components/form/select-field';
 import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 
@@ -49,20 +50,13 @@ export function EditEmployeeDialog({ employee, subdomain, open, onOpenChange }: 
     resolver: yupResolver(editEmployeeSchema) as any,
     defaultValues: {
       role: employee.role,
-      can_create_orders: employee.can_create_orders,
-      can_update_orders: employee.can_update_orders,
-      can_create_products: employee.can_create_products,
-      can_update_products: employee.can_update_products,
-      can_manage_stock: employee.can_manage_stock,
-      can_process_refunds: employee.can_process_refunds,
-      can_view_reports: employee.can_view_reports,
-      can_manage_employees: employee.can_manage_employees,
-      can_manage_branches: employee.can_manage_branches,
-      can_manage_store: employee.can_manage_store,
-      can_manage_promotions: employee.can_manage_promotions,
+      // Built from PERMISSION_KEYS so a permission missing here can never silently reset to false on save
+      ...Object.fromEntries(
+        PERMISSION_KEYS.map((key) => [key, Boolean(employee[key as keyof typeof employee])]),
+      ),
       position: employee.position ?? '',
       department: employee.department ?? '',
-      salary: employee.salary ?? undefined,
+      salary: employee.salary ?? 0,
     },
   });
   const { handleSubmit, control, setValue } = methods;
@@ -142,12 +136,12 @@ export function EditEmployeeDialog({ employee, subdomain, open, onOpenChange }: 
                 placeholder={tEmp('departmentPlaceholder')}
               />
             </div>
-            <InputField
+            <NumberField
               name="salary"
-              type="number"
-              inputMode="decimal"
               label={tEmp('salaryLabel')}
-              placeholder="0.00"
+              prefix="$"
+              min={0}
+              step={1000}
             />
           </div>
 

@@ -25,15 +25,15 @@ function formatDate(date: Date): string {
 export function InvitationCardRow({ invitation, subdomain }: InvitationCardRowProps) {
   return (
     <BaseCard
-      grainy
-      rounded="md"
-      hover="primary"
+      variant="outline"
+      rounded="none"
+      hover="muted"
       layout="row"
       size="sm"
       divided
       padding="none"
       columnGap="none"
-      className="*:data-[slot=base-card-content]:border-l-0 md:grid! md:grid-cols-[2fr_1fr_100px] xl:grid-cols-[2fr_1fr_1fr_1fr_100px] md:*:data-[slot=base-card-content]:border-l"
+      className="border-0 shadow-none *:data-[slot=base-card-content]:border-l-0 md:grid! md:grid-cols-[2fr_1fr_100px] xl:grid-cols-[2fr_1fr_1fr_1fr_100px] md:*:data-[slot=base-card-content]:border-l"
     >
       <BaseCardHeader
         icon={
