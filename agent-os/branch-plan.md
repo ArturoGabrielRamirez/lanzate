@@ -5,9 +5,34 @@ Actualizar al abrir/cerrar cada rama.
 
 ---
 
-## Estado actual — 2026-10-15
+## Estado actual — 2026-10-16
 
-### Versión activa: v0.99.1 — dev estable, próxima rama por definir
+### Versión activa: v0.101.1 — dev estable
+
+**Última rama:** `fix/expiry-nav-permission` — ✅ mergeado a dev (v0.101.1)
+
+**Ramas anteriores recientes:**
+- `feature/navi-guide` → ✅ v0.101.0 — Página guía FAQ, hardening expiry (FOR UPDATE, guard rama archivada, guard stock no declarado), modelo AccountNotification, campana notificaciones header
+- `fix/navi-bubble-lies` → ✅ v0.100.5 — Eliminados 4 mensajes/chips mentirosos de Navi (promesas de órdenes sin tool coverage)
+- `feature/refund-polish` — ✅ mergeado a dev (v0.100.4)
+
+#### Scope de `feature/refund-polish`
+
+| Prioridad | Qué |
+|-----------|-----|
+| ALTA | `checkPosMpPaymentAction` retorna `mpPaymentId` del pago aprobado |
+| ALTA | `MpDynamicQrBlock.onQrPaid(mpPaymentId)` — pasa el ID hacia arriba |
+| ALTA | Form guarda `mpPaymentId` por fila de pago |
+| ALTA | `createPosOrderAction`/service guarda `mpPaymentId` en `OrderPayment` |
+| ALTA | Botón "Devolver" unificado — reemplaza `OrderMpRefundFetcher` + botón manual |
+| ALTA | Dialog contextual: CASH→info, MP→API, CARD→info terminal, TRANSFER→pide alias |
+| ALTA | Funciona para `COMPLETED` + `CANCELLED` (sin requerir cancelar primero) |
+| MEDIA | TRANSFER: muestra alias del cliente si quedó guardado en `OrderPayment.metadata` |
+| MEDIA | Mostrar `mpRefundId` en estado SUCCEEDED |
+| MEDIA | Investigar bug "CASH en vez de MERCADOPAGO" en órdenes QR |
+| BAJA | Persistir `OrderRefund.FAILED` (audit debt original) |
+| BAJA | Diferenciar error 400 de MP (audit debt original) |
+| BAJA | Analytics: verificar que revenue descuenta `OrderRefund.SUCCEEDED` |
 
 Últimas ramas completadas (más recientes primero):
 - `feature/mp-order-refund` → v0.99.1 — reembolso vía API MP post-cancelación: processMpRefundService, email del comprador como fallback (MEDIA-4), banner actualizado en CancelOrderDialog. Audit en `agent-os/audits/mp-order-refund.md`.
@@ -198,9 +223,10 @@ Para productos con `tracksExpiry = true` y lotes near-expiry, badge discreto en 
 4. `feature/mp-chargeback-dispute` + `feature/mp-point` — pendiente (hardware + decisión de diseño)
 
 ### Próxima prioridad sugerida
-- `feature/navi-context-persistence` ← **SIGUIENTE** — chat Navi en Zustand global, selector de tienda desde /dashboard, contexto empleado (ver detalle en backlog)
-- `fix/mp-order-refund-debt` — 4 ítems BAJA del audit: persistir OrderRefund.FAILED, diálogo de confirmación antes del refund, diferenciar error MP 400, select explícito en findFirst (rama chica, ~1h)
-- `feature/fast-product-entry` — carga masiva productos: nombre+precio+stock+Enter, lista acumulativa, batch create (BAJA-9, pendiente desde prompt gigante)
+- Ver sección **Deuda técnica — Pendiente de ramas recientes** antes de avanzar con nueva feature
+- `fix/quota-calibration` o `fix/product-expiry-auth` — ver deuda MEDIA acumulada
+- `feature/navi-context-persistence` — chat Navi en Zustand global, selector de tienda desde /dashboard, contexto empleado
+- `feature/fast-product-entry` — carga masiva productos: nombre+precio+stock+Enter, lista acumulativa, batch create
 
 ---
 
@@ -226,6 +252,10 @@ Para productos con `tracksExpiry = true` y lotes near-expiry, badge discreto en 
 | — | `feature/mp-pos-media` | ✅ v0.97.9 | MEDIA/BAJA deuda: badge comisión QR, tooltip (i), branding SiMercadopago, K shortcut Cuenta MP, cobros en drawer, grid fix |
 | — | `feature/new-styles` | ✅ v0.98.0 (compañero) | Nuevo diseño industrial para listas, card row components, store-card, logo carousel, benefits section, team page |
 | — | `feature/mp-order-refund` | ✅ v0.99.1 | Refund vía API MP post-cancelación, email fallback comprador, banner CancelOrderDialog actualizado |
+| — | `feature/refund-polish` | ✅ v0.100.4 | Botón "Devolver" unificado por método (MP API / manual), hints CARD/TRANSFER, cancel bloqueado en COMPLETED |
+| — | `fix/navi-bubble-lies` | ✅ v0.100.5 | Eliminados mensajes/chips engañosos de Navi que prometían capacidades de órdenes inexistentes |
+| — | `feature/navi-guide` | ✅ v0.101.0 | Guía FAQ, hardening expiry (FOR UPDATE, guards), AccountNotification model, campana header |
+| — | `fix/expiry-nav-permission` | ✅ v0.101.1 | `canSeeExpiry` incluye `can_approve_batch_adjustments`; fix import prisma en expiry data |
 | — | `fix/orders-list-auth` | ✅ v0.77.7 | `getStoreOrdersAction` sin auth |
 | — | `fix/orders-granular-permissions` | ✅ v0.77.8 | Permisos granulares en todas las order actions |
 | — | `fix/mp-webhook-signature` | ✅ v0.77.9 | Webhook unificado + firma HMAC + chargebacks |
@@ -331,6 +361,8 @@ Esto + edición inline desde la lista de productos elimina el 90% de la fricció
 | Internal notes en órdenes | `feature/orders-internal-notes` | Notas operativas internas, no visibles al cliente |
 | /my-orders como tab en perfil | `feature/account-my-orders` | Historial del cliente bajo ProfileAdminSidebar |
 | Unclaim de órdenes | `feature/orders-unclaim` | Liberar una orden reclamada (edge case operativo) |
+| Reembolso parcial por ítem | `feature/refund-partial-items` | Selector de ítems a reembolsar. V1 de refund-polish asume reembolso total del método de pago. Requiere UI de selección + lógica de prorate para órdenes con múltiples métodos |
+| TRANSFER: capturar alias del cliente en checkout | `feature/refund-polish-v2` | Cuando el método es TRANSFER, pedir alias/CBU del cliente al momento del pago (no solo al refund). Se guarda en OrderPayment.metadata para pre-llenar el dialog de devolución |
 
 ### MercadoPago — integraciones pendientes
 
@@ -342,7 +374,7 @@ Eventos habilitados en portal MP: ✅ Pagos (legacy) + ✅ Planes y suscripcione
 | Contracargos con notificación al owner | `feature/mp-chargebacks` ✅ | Email al owner del local + alerta interna a `LANZATE_ALERT_EMAIL`. Badge en dashboard → diferido a `feature/notifications-ui` |
 | Contracargos — UI de disputa | `feature/mp-chargeback-dispute` | Estudiar: ¿ofrecemos el flujo de disputa dentro de Lanzate (action + formulario), o botón que lleva al portal MP donde ocurre el reclamo? Decidir antes de encarar |
 | QR Dinámico en POS | `feature/mp-qr-dinamico` | Genera un QR de cobro desde el POS; el cliente lo escanea con la app MP. Elimina el "mandame el alias" presencial |
-| MP Point (terminal física) | `feature/mp-point` | Integración con lector de tarjetas MP Point vía Bluetooth. Para negocios con mostrador físico |
+| MP Point (terminal física) | `feature/mp-point` | Integración con lector de tarjetas MP Point vía Bluetooth. Para negocios con mostrador físico. **IMPORTANTE:** si se implementa, debe ser método `MP_POINT` separado (no reusar `CARD`) — así el refund puede llamar la API de MP con el mpPaymentId almacenado. Hoy `CARD` = cualquier terminal independiente sin API. |
 | Split de comisión de plataforma | `feature/mp-split` | Divide automáticamente cada pago entre el vendedor y Lanzate. Requiere definir modelo de comisión antes de encarar |
 | POS payment feedback | `feature/pos-payment-feedback` | Ver detalle completo más abajo |
 | MP account dashboard | `feature/mp-account-dashboard` | Ver detalle completo más abajo — requiere análisis previo de sync strategy |
@@ -556,15 +588,52 @@ Mostrar "otros locales cobran entre $X y $Y" implica exponer datos financieros d
 ---
 
 ## Versión actual
-**v0.99.1** — dev estable
+**v0.101.1** — dev estable
+
+---
+
+## Deuda técnica — Pendiente de ramas recientes
+
+> Items diferidos en audits desde v0.95.0 en adelante. Ordenados por prioridad.
+
+### MEDIA — Resolver antes de la próxima feature mayor
+
+| # | Problema | Origen | Rama sugerida |
+|---|----------|--------|--------------|
+| M1 | `lookupBarcodeAction` sin `requireAuth` — cualquier usuario puede consultar barcodes sin estar autenticado | audit/barcode-cache | `fix/barcode-auth` |
+| M2 | Actions de expiry (`createBatchAction`, `approveBatchAdjustmentAction`, `resolveBatchHoldAction`) usan patrón viejo sin check de tienda cerrada/deshabilitada | audit/product-expiry | `fix/product-expiry-auth` |
+| M3 | `cancelInvitationAction` sin check de ownership — cualquier empleado puede cancelar la invitación de otro | audit/employee-lifecycle | `fix/employee-cancel-invitation` |
+| M4 | `isOnSale` campo muerto en DB — se sigue incluyendo en queries y tipos aunque ya no se usa | audit/product-form-polish | `fix/cleanup-is-on-sale` |
+| M5 | Validación prematura de precio en Step 3 — muestra error antes del primer blur | audit/product-form-polish | `fix/product-form-price-validation` |
+| M6 | "Control de vencimientos" visualmente parece un tercer tipo de producto en el form | audit/product-form-polish | `fix/product-form-expiry-placement` |
+| M7 | Status del producto enterrado en "Avanzado" — no visible sin expandir | audit/product-form-polish | `fix/product-form-status-visibility` |
+| M8 | `trackInventory` en Step 5 desconectado del campo Stock en Step 3 | audit/product-form-polish | `fix/product-form-inventory-flow` |
+
+### BAJA — Backlog técnico
+
+| # | Problema | Origen | Rama sugerida |
+|---|----------|--------|--------------|
+| B1 | `BUBBLE_MESSAGES_BY_ROUTE['/orders']` con mensajes genéricos de placeholder | audit/navi-bubble-lies | `feature/navi-orders-tool` (cuando llegue el tool) |
+| B2 | Bubble messages/chips de Navi hardcodeados en español, no en i18n | audit/navi-bubble-lies | `feature/navi-i18n-strings` |
+| B3 | Guide inline links — agregar chips "Ir a →" en respuestas de la guía | audit/navi-guide | `feature/guide-inline-links` |
+| B4 | Guide content hardcodeado en español (no en messages/*.json) | audit/navi-guide | `feature/guide-i18n` |
+| B5 | `createOrderRefundAction` validaciones inline en inglés, no usa schema Yup | audit/orders-lifecycle | `refactor/orders-refund-schema` |
+| B6 | `getStoreOrdersAction` filtros sin validación Yup | audit/orders-lifecycle | `refactor/orders-filters-schema` |
+| B7 | Órdenes de ex-empleados sin indicador visual en UI | audit/orders-lifecycle | `feature/orders-employee-indicator` |
+| B8 | Estado de cobros MP en drawer POS usa strings crudos en inglés | audit/mp-pos-media | `feature/pos-ux-polish` |
+| B9 | Balance null en sidebar MP sin feedback de error visible | audit/mp-pos-media | `feature/mp-account-v2` |
+| B10 | "Cuenta MP" en sidebar siempre visible (spec: solo si CONNECTED) | audit/mp-pos-media | `feature/mp-account-v2` |
+| B11 | `error.noConnection` — key i18n huérfana | audit/mp-pos-media | próxima rama que toque POS |
+| B12 | Double ez-catalog lookup para prefijo 779 (bug: se consulta dos veces) | audit/barcode-cache | `fix/barcode-cache-779` |
+| B13 | `findBarcodeCache` hace 2 queries separadas en vez de 1 | audit/barcode-cache | `fix/barcode-cache-779` |
+| B14 | SEPA URL hardcodeada en código | audit/barcode-cache | próxima rama barcode |
+| B15 | `'Alguien'` hardcodeado en mensajes de empleado | audit/employee-lifecycle | próxima rama employee |
+| B16 | Sesión Supabase no invalidada al dar de baja empleado | audit/employee-lifecycle | `feature/employee-lifecycle-v2` |
+| B17 | Sin tests de integración para `transferInventoryAction` / `transferInventoryService` | audit/inventory-flux | próxima rama expiry |
+| B18 | `variantId` opcional en `createBatchSchema` (riesgo de regresión null) | audit/product-expiry | próxima rama expiry |
+
+---
 
 ### Deuda técnica abierta de `feature/mp-order-refund` (audit 2026-10-14)
 
-Todos BAJA — no bloquean nada. Candidatos para `fix/mp-order-refund-debt`:
-
-| Ítem | Fix |
-|------|-----|
-| `OrderRefund { status: FAILED }` no se persiste cuando la API de MP falla | Capturar error en `processMpRefundService`, crear el refund FAILED en catch |
-| Error MP 400 "already refunded" sin mensaje diferenciado | Parsear mensaje del SDK, lanzar `ALREADY_REFUNDED_IN_MP` |
-| Botón de reembolso sin diálogo de confirmación | `AlertDialog` antes de llamar a `handleRefund` |
-| `findFirst` sin `select` en `find-captured-mp-order-payment.data.ts` | Agregar `select: { id, mpPaymentId, amount, currency }` |
+Resuelta en `feature/refund-polish` — BAJA items incluidos en el scope de esa rama. Audit limpio ✅.

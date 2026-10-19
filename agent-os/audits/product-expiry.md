@@ -37,8 +37,8 @@
 | `handle-enable/disable-expiry-tracking` chequea `can_manage_stock` | ✅ | |
 | `handle-update-expiry-alert-days` chequea `can_manage_stock` | ✅ | |
 | `get-batches-by-store` sin permiso mínimo | ⚠️ | Cualquier miembro de la tienda puede ver batches vía action directa, aunque la página los bloquea. Probablemente intencional |
-| Tiendas con `deletedAt` bloqueadas | ❌ | **Ninguna action de write verifica `deletedAt`**. Un employee de una tienda cerrada puede seguir creando lotes y reportando ajustes |
-| Tiendas con `isEnabled = false` bloqueadas | ❌ | Idem — el patrón viejo no chequea `isEnabled` |
+| Tiendas con `deletedAt` bloqueadas | ✅ | Resuelto — actions migradas a `requireStoreAccessForActionBySubdomain` que verifica `deletedAt` y `isEnabled` (v0.101.0) |
+| Tiendas con `isEnabled = false` bloqueadas | ✅ | Idem — resuelto junto con el ítem anterior |
 | storeId filter previene IDOR en servicios | ✅ | Todos los servicios incluyen `storeId` en el where |
 | Variable `isOwnerOrAdmin` es correctamente semántica | ⚠️ | El nombre implica "owner o manager" pero solo es `isOwner`. No es un bug pero confunde al leer |
 
@@ -158,11 +158,11 @@
 
 | Ítem | Prioridad | Rama sugerida | Notas |
 |------|-----------|---------------|-------|
-| Actions usan patrón viejo sin check de tienda cerrada/deshabilitada | MEDIA | `fix/product-expiry-auth` o bundlear con próxima rama que toque expiry | Migrar a `requireStoreAccessForAction` — todas las actions de write de expiry |
+| Actions usan patrón viejo sin check de tienda cerrada/deshabilitada | ✅ RESUELTO | `feature/navi-guide` v0.101.0 | Migradas a `requireStoreAccessForActionBySubdomain` |
 | `variantId` opcional en `createBatchSchema` — riesgo de resurgir el bug | MEDIA | `fix/product-expiry-debt` (puede ir en esta misma rama) | Hacer required o agregar validación en el servicio que lo derive de la variante por defecto si viene null |
 | Crear batch para producto sin `tracksExpiry = true` no está bloqueado | BAJA | Próxima rama expiry | Agregar `Product.tracksExpiry = true` al where en `createBatchService` |
 | Race condition teórico en VariantInventory aggregate+upsert | BAJA | Backlog | Bajo en práctica; fix con advisory lock si escala |
-| `creditedQuantity > batch.quantity` no validado en resolve-hold | BAJA | Próxima rama expiry | Agregar `max(batch.quantity)` en el schema |
+| `creditedQuantity > batch.quantity` no validado en resolve-hold | ✅ RESUELTO | `feature/navi-guide` v0.101.0 | Validación `creditedQuantity > batch.quantity` → throw en `resolve-batch-hold.service.ts` |
 | `isOwnerOrAdmin` semánticamente engañoso (es solo `isOwner`) | BAJA | Próxima rama que toque permisos expiry | Renombrar a `isOwner` en props y services |
 | `handle-enable/disable-tracking` sin capa de servicio | BAJA | Refactor futuro | No urgente |
 | `getProductsWithExpiryTrackingData` sin paginación | BAJA | Feature larga futura | Solo problema con catálogos muy grandes |
@@ -173,9 +173,9 @@
 
 | Sección | Estado general | Issues abiertos |
 |---------|---------------|-----------------|
-| 1. Auth y Permisos | ⚠️ | ❌ tienda cerrada/deshabilitada no verificada; ⚠️ patrón viejo |
+| 1. Auth y Permisos | ✅ | Tienda cerrada/deshabilitada: resuelto v0.101.0. Patrón viejo migrado. |
 | 2. Flujos principales | ✅ | — |
-| 3. Edge cases | ⚠️ | variantId opcional; sin tracksExpiry check; creditedQuantity sin upper bound |
+| 3. Edge cases | ⚠️ | variantId opcional; sin tracksExpiry check. creditedQuantity: ✅ resuelto v0.101.0 |
 | 4. Integridad de datos | ⚠️ | Race condition teórico; enable/disable sin service layer |
 | 5. POS | ⚠️ | Riesgo residual variantId si schema no se endurece |
 | 6. Multi-sucursal | ✅ | — |

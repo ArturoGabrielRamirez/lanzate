@@ -43,6 +43,7 @@ export interface MpPosQrData {
 export interface PosMpPaymentStatus {
   status: 'paid' | 'pending'
   paidAmount: number
+  mpPaymentId?: string
 }
 
 export interface MpAccountBalance {
@@ -79,6 +80,19 @@ export interface CreateMpApiRefundInput {
   amount: Prisma.Decimal
   currency: string
   mpRefundId: string
+  reason?: string
+}
+
+export interface ProcessMpRefundOptions {
+  reason?: string
+  stockReturnMode?: 'RESTOCK_ALL' | 'NONE'
+  actorUserId?: string
+}
+
+export interface ProcessMpRefundActionInput {
+  orderId: string
+  reason?: string
+  stockReturnMode?: 'RESTOCK_ALL' | 'NONE'
 }
 
 /** Raw shape returned by MercadoPago's `POST /oauth/token` (create + refresh). */

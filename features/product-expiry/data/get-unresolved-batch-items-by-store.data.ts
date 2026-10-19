@@ -13,7 +13,7 @@
  * capture, for the activity log, what's about to be stranded.
  */
 
-import { prisma } from '@/lib/prisma';
+import { prisma } from '@/features/core';
 
 import type { Prisma } from '@prisma/client';
 

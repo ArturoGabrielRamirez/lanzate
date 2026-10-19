@@ -57,6 +57,7 @@ export interface CheckoutPaymentRow {
   id: string
   method: CheckoutPaymentMethod
   amount: string // string for controlled input binding
+  mpPaymentId?: string
 }
 
 export interface CheckoutDeliveryAddress {
@@ -109,7 +110,7 @@ export interface CheckoutSingleStepProps {
   selectedStore?: PosStore
   mpFeeRate?: number
   onClearCart?: () => void
-  onMpQrPaid?: () => void
+  onMpQrPaid?: (mpPaymentId?: string) => void
 }
 
 export interface CheckoutContextBarProps {

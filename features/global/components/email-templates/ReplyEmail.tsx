@@ -5,17 +5,15 @@ import {
   Body,
   Container,
   Section,
-  Heading,
   Text,
-  Hr,
   Tailwind,
-  Link,
 } from '@react-email/components';
 import * as React from 'react';
 
+import { EmailFooter } from '@/features/global/components/email-templates/EmailFooter';
 import { EmailHeader } from '@/features/global/components/email-templates/EmailHeader';
-import { BRAND_COLOR, BG_DARK, BORDER_DARK, LANZATE_URL } from '@/features/global/components/email-templates/constants';
-import { CATEGORY_LABELS, CATEGORY_COLORS } from '@/features/global/constants/contact-categories';
+import { BRAND_COLOR, BG_DARK, BORDER_DARK } from '@/features/global/components/email-templates/constants';
+import { CATEGORY_LABELS } from '@/features/global/constants/contact-categories';
 import type { ReplyEmailProps } from '@/features/global/types/email.types';
 
 /**
@@ -32,7 +30,6 @@ export function ReplyEmail({
   agentName = 'El equipo de Lanzate',
 }: ReplyEmailProps) {
   const categoryLabel = category ? (CATEGORY_LABELS[category] ?? 'Soporte') : null;
-  const categoryColor = category ? (CATEGORY_COLORS[category] ?? BRAND_COLOR) : BRAND_COLOR;
 
   return (
     <Html lang="es">
@@ -51,15 +48,20 @@ export function ReplyEmail({
               </Text>
             </Section>
 
-            {/* Category Badge */}
+            {/* Category Tag — industrial mono style */}
             {categoryLabel && (
               <Section className="mb-6">
                 <div
-                  className="inline-block px-4 py-2 rounded-lg text-sm font-semibold"
                   style={{
-                    backgroundColor: categoryColor + '20',
-                    color: categoryColor,
-                    border: `1px solid ${categoryColor}40`,
+                    display: 'inline-block',
+                    padding: '3px 10px',
+                    border: `1px solid ${BRAND_COLOR}50`,
+                    fontFamily: 'monospace',
+                    fontSize: '10px',
+                    fontWeight: 600,
+                    letterSpacing: '0.1em',
+                    textTransform: 'uppercase',
+                    color: BRAND_COLOR,
                   }}
                 >
                   {categoryLabel}
@@ -67,60 +69,83 @@ export function ReplyEmail({
               </Section>
             )}
 
-            {/* Reply Message Block */}
+            {/* Reply Message Block — same card treatment as MENSAJE in ContactNotification */}
             <Section
-              className="bg-[#0f0f0f] p-6 rounded-lg border border-[#2a2a2a] mb-6"
-              style={{ borderLeft: `4px solid ${BRAND_COLOR}` }}
+              style={{
+                backgroundColor: '#0f0f0f',
+                padding: '20px',
+                borderRadius: '8px',
+                border: '1px solid #2a2a2a',
+                borderLeft: `4px solid ${BRAND_COLOR}`,
+                marginBottom: '24px',
+              }}
             >
-              <Text className="text-[15px] text-gray-100 leading-relaxed m-0 whitespace-pre-wrap">
+              <Text
+                style={{
+                  fontFamily: 'monospace',
+                  fontSize: '10px',
+                  fontWeight: 600,
+                  letterSpacing: '0.1em',
+                  textTransform: 'uppercase',
+                  color: '#6b7280',
+                  margin: '0 0 8px 0',
+                }}
+              >
+                Respuesta
+              </Text>
+              <Text style={{ fontSize: '15px', color: '#f3f4f6', lineHeight: '1.6', margin: 0, whiteSpace: 'pre-wrap' }}>
                 {replyMessage}
               </Text>
             </Section>
 
-            {/* Agent Signature */}
-            <Section className="mb-8">
-              <Text className="text-[15px] text-gray-100 m-0 mb-1">
+            {/* Agent Signature — industrial, no orange */}
+            <Section style={{ marginBottom: '32px' }}>
+              <Text style={{ fontSize: '14px', color: '#9ca3af', margin: '0 0 2px 0' }}>
                 Saludos,
               </Text>
-              <Text className="text-[15px] font-semibold m-0" style={{ color: BRAND_COLOR }}>
-                {agentName}
+              <Text
+                style={{
+                  fontFamily: 'monospace',
+                  fontSize: '11px',
+                  fontWeight: 600,
+                  letterSpacing: '0.08em',
+                  color: '#d1d5db',
+                  margin: 0,
+                }}
+              >
+                {agentName.toUpperCase()}
               </Text>
             </Section>
 
             {/* Original Message Quoted Block */}
-            <Section className="bg-[#0a0a0a] p-5 rounded-lg border border-[#1a1a1a] mb-6">
-              <Text className="text-xs text-gray-500 font-semibold uppercase tracking-wider m-0 mb-3">
+            <Section
+              style={{
+                backgroundColor: '#111',
+                padding: '16px 20px',
+                borderRadius: '8px',
+                border: '1px solid #2a2a2a',
+                marginBottom: '24px',
+              }}
+            >
+              <Text
+                style={{
+                  fontFamily: 'monospace',
+                  fontSize: '10px',
+                  fontWeight: 600,
+                  letterSpacing: '0.1em',
+                  textTransform: 'uppercase',
+                  color: '#6b7280',
+                  margin: '0 0 8px 0',
+                }}
+              >
                 Tu mensaje original
               </Text>
-              <Text className="text-sm text-gray-400 leading-relaxed m-0 whitespace-pre-wrap italic">
+              <Text style={{ fontSize: '13px', color: '#9ca3af', lineHeight: '1.5', margin: 0, fontStyle: 'italic', whiteSpace: 'pre-wrap' }}>
                 {originalMessage}
               </Text>
             </Section>
 
-            {/* Help CTA */}
-            <Section className="text-center mb-6">
-              <Text className="text-sm text-gray-400 m-0">
-                ¿Necesitás más ayuda? Respondé directamente a este email.
-              </Text>
-            </Section>
-
-            {/* Footer */}
-            <Hr className="border-gray-700 my-6" />
-            <Section className="text-center">
-              <Text className="text-xs text-gray-500 m-0 mb-1">
-                  Este email fue enviado por{' '}
-                  <Link href={LANZATE_URL} className="no-underline font-medium" style={{ color: BRAND_COLOR }}>
-                    lanzate.app
-                  </Link>
-                </Text>
-              <Text className="text-xs text-gray-600 m-0">
-                {new Date().toLocaleDateString('es-ES', {
-                  year: 'numeric',
-                  month: 'long',
-                  day: 'numeric',
-                })}
-              </Text>
-            </Section>
+            <EmailFooter />
           </Container>
         </Body>
       </Tailwind>

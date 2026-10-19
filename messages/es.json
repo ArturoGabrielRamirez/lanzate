@@ -4,7 +4,7 @@
     "loadingDefault": "Cargando..."
   },
   "welcome": "Bienvenido a Lanzate",
-  "description": "Lo sueñas, Lanzate lo hace realidad",
+  "description": "Lo soñás, Lanzate lo hace realidad",
   "getStarted": "Comenzar",
   "login": "Iniciar sesion",
   "dashboard": {
@@ -64,8 +64,8 @@
   "light": "Claro",
   "dark": "Oscuro",
   "metadata": {
-    "defaultTitle": "Lanzate",
-    "defaultDescription": "El impulso que tu negocio necesita."
+    "defaultTitle": "Lo soñás, Lanzate lo hace realidad",
+    "defaultDescription": "Plataforma de e-commerce para crear y administrar tus tiendas en linea"
   },
   "landing": {
     "meta": {
@@ -74,7 +74,7 @@
     }
   },
   "hero": {
-    "titleBefore": "Lo sueñas,",
+    "titleBefore": "Lo soñás,",
     "titleHighlight": "Lanzate",
     "titleAfter": "lo hace realidad",
     "subtitle": "Administrar tu negocio nunca ha sido tan facil. Enfocate en el crecimiento mientras te damos el control total",
@@ -1683,7 +1683,8 @@
       "exportHistory": "Exportar Historial",
       "analytics": "Analíticas",
       "promotions": "Campañas",
-      "expiry": "Vencimientos"
+      "expiry": "Vencimientos",
+      "guide": "Guía"
     },
     "notifications": {
       "title": "Notificaciones",
@@ -3657,6 +3658,7 @@
         "cancelRefundNote": "El reembolso del dinero es independiente de la reposición de stock: podés procesarlo en cualquier momento, incluso después de cancelar esta orden.",
         "cancelSuccess": "Orden cancelada",
         "print": "Imprimir comprobante",
+        "printRefundReceipt": "Imprimir comprobante de devolución",
         "refund": "Reembolsar",
         "confirmRefund": "Confirmar reembolso",
         "addPayment": "Registrar pago",
@@ -3710,6 +3712,9 @@
       "addPaymentDescription": "Monto pendiente: {pending}",
       "lockedAmountHint": "Monto bloqueado — los pagos múltiples están desactivados en esta tienda.",
       "refundDescription": "Reembolsa hasta {amount} al cliente. Esto registra el reembolso en Lanzate — si el pago fue por MercadoPago, hacé la devolución real desde tu cuenta de MercadoPago (Actividad → Devolver dinero); no se ejecuta automáticamente desde acá.",
+      "refundDescriptionManual": "Devolvé el dinero al cliente manualmente y confirmá para registrar el reembolso en Lanzate.",
+      "refundMethodHintCard": "Pago con tarjeta: coordiná la devolución desde la terminal física y registrá acá una vez procesada.",
+      "refundMethodHintTransfer": "Pago por transferencia: enviá el monto al alias o CBU del cliente antes de registrar la devolución.",
       "cancelledRefundNotice": "Esta orden está cancelada. Podés reembolsar el dinero igual — es independiente de la reposición de stock.",
       "refundReason": "Motivo del reembolso",
       "refundReasonPlaceholder": "Nota opcional para el reembolso",
@@ -3728,6 +3733,11 @@
       "aliasMpUsed": "Alias MP",
       "linkUsed": "Link",
       "referenceUsed": "Ref.",
+      "refundRow": {
+        "label": "Devolución",
+        "mpId": "N° op. MP",
+        "viewDetail": "Ver detalle"
+      },
       "cancel": {
         "description": "Cancelar la orden no se puede deshacer. Seleccioná cómo manejar el inventario.",
         "reasonLabel": "Motivo (opcional)",
@@ -5632,6 +5642,7 @@
       "settingsDanger": "Zona de peligro",
       "settingsSave": "Guardar ajustes",
       "danger": "Zona de peligro",
+      "guide": "Centro de ayuda",
       "support": "Soporte",
       "productsAll": "Todos los productos",
       "productsCategories": "Categorías de productos",
@@ -5724,6 +5735,7 @@
       "save": "Guardar",
       "myStore": "Mi Tienda",
       "home": "Inicio",
+      "guide": "Guía",
       "support": "Soporte",
       "edit": "Editar",
       "myPlan": "Mi plan",

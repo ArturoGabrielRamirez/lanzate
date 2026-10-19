@@ -89,7 +89,6 @@ export const BUBBLE_MESSAGES = [
   '¿Tenés alguna duda sobre tu tienda?',
   '¿Querés cargar un producto nuevo? ¡Te ayudo!',
   'Podés consultarme sobre tus ventas y métricas.',
-  '¿Necesitás ayuda con tus órdenes?',
   '¿Configuraste tu sucursal? ¡Puedo guiarte!',
 ] as const;
 
@@ -110,9 +109,8 @@ export const BUBBLE_MESSAGES_BY_ROUTE: Record<string, string[]> = {
     '¿Tenés dudas sobre cómo agregar un producto nuevo?',
   ],
   '/orders': [
-    '¿Tenés pedidos pendientes para revisar?',
-    '¿Necesitás ayuda para gestionar tus órdenes?',
-    '¿Querés ver un resumen de tus últimos pedidos?',
+    '¿Necesitás ayuda con tus productos o sucursales?',
+    '¿Querés ver las métricas de tu tienda?',
   ],
 };
 
@@ -122,13 +120,20 @@ export const BUBBLE_MESSAGES_BY_ROUTE: Record<string, string[]> = {
 export const PANEL_SYNC_EVENT = 'lanzatito:panel';
 
 /**
+ * DOM custom event name used to pre-load a question into Navi's input.
+ * Detail shape: { question: string }
+ * The panel listens for this and sets the textarea value without auto-submitting.
+ */
+export const NAVI_PRELOAD_EVENT = 'lanzatito:preload';
+
+/**
  * Suggestion chips shown in the empty chat state.
  */
 export const SUGGESTION_CHIPS = [
   '¿Cuánto vendí en los últimos 30 días?',
   'Quiero crear un producto nuevo',
-  '¿Cuáles son mis últimos pedidos?',
   '¿Cuáles son mis productos más vendidos?',
+  '¿Cómo edito un producto existente?',
 ] as const;
 
 /**

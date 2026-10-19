@@ -57,7 +57,7 @@ No existe spec formal en `agent-os/specs/` para esta feature — fue diseñada i
 
 | Check | Estado | Notas |
 |-------|--------|-------|
-| Todas las server actions tienen `requireAuth` | ⚠️ | `lookupBarcodeAction` no tiene `requireAuth` — decisión deliberada: enriquecimiento sin acceso a DB. Riesgo: puede usarse como proxy de APIs externas sin autenticar. |
+| Todas las server actions tienen `requireAuth` | ✅ | `lookupBarcodeAction` — resuelto en `fix/barcode-auth` v0.101.2 |
 | Todas las actions con scope de tienda tienen `requireStoreAccessForAction` | N/A | No accede a datos de tienda |
 | Las pages/layouts tienen `requireStoreAccess` o equivalente | N/A | No agrega páginas |
 | Los permisos granulares (`can_manage_*`) están correctamente aplicados | N/A | El gate de crear productos existe upstream; la feature vive dentro del form |
@@ -181,7 +181,7 @@ N/A — no hay scope de tienda ni de sucursal.
 
 | Ítem | Prioridad | Rama sugerida | Fix sugerido |
 |------|-----------|---------------|--------------|
-| `lookupBarcodeAction` sin `requireAuth` | BAJA | Cualquier rama futura que toque actions | Agregar `const { userId } = await requireAuth()` al inicio de la action. Sin lógica adicional. |
+| `lookupBarcodeAction` sin `requireAuth` | ✅ RESUELTO | `fix/barcode-auth` v0.101.2 | — |
 | Productos locales argentinos sin cobertura | MEDIA | `feature/barcode-cache` | Tabla `BarcodeCache` en Prisma. Guardar hits de API; consultar cache antes de llamar APIs. Ver detalle en branch-plan. |
 | Fallback chain secuencial | BAJA | `feature/barcode-cache` | Envolver con `Promise.race()` con timeout de 3s por llamada. Mitigado por `revalidate: 86400`. |
 | Campos en "Avanzado" pre-llenados sin indicador visual | BAJA | `feature/product-form-ux-v2` | Abrir el Collapsible automáticamente (`setAdvancedOpen(true)`) cuando el lookup pre-llena `ogImageUrl` o `seoTitle`. |
@@ -194,7 +194,7 @@ N/A — no hay scope de tienda ni de sucursal.
 |---------|---------------|-----------------|
 | 0. Resumen ejecutivo | ✅ | Feature completa y funcional |
 | 1. Doc vs Spec | ✅ | Sin spec formal; todo lo acordado implementado |
-| 2. Auth y Permisos | ⚠️ | `lookupBarcodeAction` sin `requireAuth` — riesgo bajo |
+| 2. Auth y Permisos | ✅ | `lookupBarcodeAction` — resuelto en `fix/barcode-auth` v0.101.2 |
 | 3. Flujos principales | ✅ | — |
 | 4. Edge cases | ✅ | Calidad de datos API es informacional |
 | 5. Lógica de negocio | ✅ | Un ⚠️ menor: Avanzado colapsado sin indicador |

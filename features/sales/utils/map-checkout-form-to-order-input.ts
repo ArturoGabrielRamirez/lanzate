@@ -55,8 +55,9 @@ export function mapCheckoutFormToOrderInput({
   const modesWithPayment = ['PAID', 'RESERVED', 'PREORDER'] as const
   if (modesWithPayment.includes(checkoutMode as typeof modesWithPayment[number]) && payments.length > 0) {
     orderInput.payments = payments.map((row) => ({
-      method: row.method as 'CASH' | 'CARD' | 'TRANSFER' | 'OTHER' | 'ACCOUNT',
+      method: row.method as 'CASH' | 'CARD' | 'TRANSFER' | 'OTHER' | 'ACCOUNT' | 'MERCADOPAGO',
       amount: parseFloat(row.amount) || 0,
+      ...(row.mpPaymentId ? { mpPaymentId: row.mpPaymentId } : {}),
     }))
   }
 
