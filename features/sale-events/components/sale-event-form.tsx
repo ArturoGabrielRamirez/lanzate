@@ -17,7 +17,9 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { FormProvider, type Resolver, useForm, useWatch } from 'react-hook-form';
 
+import { InputField } from '@/features/global/components/form/input-field';
 import { NumberField } from '@/features/global/components/form/number-field';
+import { SelectField } from '@/features/global/components/form/select-field';
 import { formatNumber } from '@/features/global/utils/format-currency';
 import {
   DISCOUNT_TYPE_LABELS,
@@ -28,6 +30,10 @@ import { createSaleEventSchema } from '@/features/sale-events/schemas/sale-event
 import type { CreateSaleEventInput } from '@/features/sale-events/schemas/sale-event.schema';
 import type { SaleEventFormProps, SelectedProductDetail } from '@/features/sale-events/types';
 import { SaleEventDiscountType, SaleEventScope } from '@/features/sale-events/types';
+import { Checkbox } from '@/features/shadcn/components/ui/checkbox';
+import { Field, FieldError, FieldLabel } from '@/features/shadcn/components/ui/field';
+import { Input } from '@/features/shadcn/components/ui/input';
+import { Label } from '@/features/shadcn/components/ui/label';
 import { Skeleton } from '@/features/shadcn/components/ui/skeleton';
 
 /** Format a Date (or string/undefined) to the `datetime-local` input format */
@@ -64,7 +70,6 @@ export function SaleEventForm({
   defaultValues,
   initialSelectedProducts = [],
   onSubmit,
-  isPending = false,
   draftKey,
 }: SaleEventFormProps) {
   const t = useTranslations('store.saleEvents');
@@ -163,43 +168,21 @@ export function SaleEventForm({
       className="space-y-4 py-2"
     >
       {/* Name */}
-      <div className="space-y-1">
-        <label htmlFor="se-name" className="text-sm font-medium">
-          {t('form.name')} <span className="text-destructive">*</span>
-        </label>
-        <input
-          id="se-name"
-          type="text"
-          {...register('name')}
-          placeholder={t('form.namePlaceholder')}
-          className="w-full rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-        />
-        {errors.name && (
-          <p className="text-xs text-destructive">{errors.name.message}</p>
-        )}
-      </div>
+      <InputField
+        name="name"
+        label={t('form.name')}
+        placeholder={t('form.namePlaceholder')}
+        isRequired
+      />
 
       {/* Discount Type + Value row */}
       <div className="grid grid-cols-2 gap-3">
-        <div className="space-y-1">
-          <label htmlFor="se-discountType" className="text-sm font-medium">
-            {t('form.discountType')} <span className="text-destructive">*</span>
-          </label>
-          <select
-            id="se-discountType"
-            {...register('discountType')}
-            className="w-full rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-          >
-            {Object.entries(DISCOUNT_TYPE_LABELS).map(([key, label]) => (
-              <option key={key} value={key}>
-                {label}
-              </option>
-            ))}
-          </select>
-          {errors.discountType && (
-            <p className="text-xs text-destructive">{errors.discountType.message}</p>
-          )}
-        </div>
+        <SelectField
+          name="discountType"
+          label={t('form.discountType')}
+          options={Object.entries(DISCOUNT_TYPE_LABELS).map(([value, label]) => ({ value, label }))}
+          isRequired
+        />
 
         <NumberField
           name="value"
@@ -215,42 +198,30 @@ export function SaleEventForm({
       </div>
 
       {/* Scope */}
-      <div className="space-y-1">
-        <label htmlFor="se-scope" className="text-sm font-medium">
-          {t('form.scope')} <span className="text-destructive">*</span>
-        </label>
-        <select
-          id="se-scope"
-          {...register('scope')}
-          className="w-full rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-        >
-          {Object.entries(SCOPE_LABELS)
-            .filter(([key]) => key !== SaleEventScope.BUNDLE)
-            .map(([key, label]) => (
-              <option key={key} value={key}>
-                {label}
-              </option>
-            ))}
-        </select>
-        {errors.scope && (
-          <p className="text-xs text-destructive">{errors.scope.message}</p>
-        )}
-      </div>
+      <SelectField
+        name="scope"
+        label={t('form.scope')}
+        options={Object.entries(SCOPE_LABELS)
+          .filter(([value]) => value !== SaleEventScope.BUNDLE)
+          .map(([value, label]) => ({ value, label }))}
+        isRequired
+      />
 
       {/* Product multi-select — only when scope=SPECIFIC_PRODUCTS */}
       {scope === SaleEventScope.SPECIFIC_PRODUCTS && (
         <div className="space-y-1">
-          <label className="text-sm font-medium">
+          <Label>
             {t('form.productIds')} <span className="text-destructive">*</span>
-          </label>
+          </Label>
 
           {/* Search input — drives the lazy product search hook */}
-          <input
-            type="text"
+          <InputField
+            label={t('form.productIds')}
+            hideLabel
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => setQuery(e.currentTarget.value)}
             placeholder={t('form.productSearchPlaceholder')}
-            className="w-full rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+            inputMode="search"
           />
 
           {/* Persistent selected products — always visible when there are selections */}
@@ -260,15 +231,13 @@ export function SaleEventForm({
                 {t('form.selectedProductsLabel')} ({selectedProductDetails.length})
               </p>
               {selectedProductDetails.map((product) => (
-                <label
+                <Label
                   key={product.id}
                   className="flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-sm hover:bg-muted"
                 >
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     checked
-                    onChange={() => toggleProductId(product.id)}
-                    className="rounded border-border"
+                    onCheckedChange={() => toggleProductId(product.id)}
                   />
                   <span className="flex-1">{product.name}</span>
                   {product.price !== undefined && (
@@ -276,7 +245,7 @@ export function SaleEventForm({
                       ${formatNumber(product.price)}
                     </span>
                   )}
-                </label>
+                </Label>
               ))}
             </div>
           )}
@@ -308,15 +277,13 @@ export function SaleEventForm({
                 productOptions
                   .filter((p) => !selectedProductIds.includes(p.id))
                   .map((product) => (
-                    <label
+                    <Label
                       key={product.id}
                       className="flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-sm hover:bg-muted"
                     >
-                      <input
-                        type="checkbox"
+                      <Checkbox
                         checked={false}
-                        onChange={() => toggleProductId(product.id, { id: product.id, name: product.name, price: product.price })}
-                        className="rounded border-border"
+                        onCheckedChange={() => toggleProductId(product.id, { id: product.id, name: product.name, price: product.price })}
                       />
                       <span className="flex-1">{product.name}</span>
                       {product.price !== undefined && (
@@ -324,7 +291,7 @@ export function SaleEventForm({
                           ${formatNumber(product.price)}
                         </span>
                       )}
-                    </label>
+                    </Label>
                   ))
               )}
             </div>
@@ -340,37 +307,31 @@ export function SaleEventForm({
 
       {/* Dates row */}
       <div className="grid grid-cols-2 gap-3">
-        <div className="space-y-1">
-          <label htmlFor="se-startAt" className="text-sm font-medium">
+        <Field data-invalid={!!errors.startAt}>
+          <FieldLabel htmlFor="se-startAt">
             {t('form.startAt')} <span className="text-destructive">*</span>
-          </label>
-          <input
+          </FieldLabel>
+          <Input
             id="se-startAt"
             type="datetime-local"
+            aria-invalid={!!errors.startAt}
             {...register('startAt', { setValueAs: (v: string) => (v ? new Date(v) : undefined) })}
             defaultValue={toDatetimeLocal(defaultValues?.startAt as Date | undefined)}
-            className="w-full rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
           />
-          {errors.startAt && (
-            <p className="text-xs text-destructive">{errors.startAt.message}</p>
-          )}
-        </div>
+          <FieldError errors={[errors.startAt]} />
+        </Field>
 
-        <div className="space-y-1">
-          <label htmlFor="se-endAt" className="text-sm font-medium">
-            {t('form.endAt')}
-          </label>
-          <input
+        <Field data-invalid={!!errors.endAt}>
+          <FieldLabel htmlFor="se-endAt">{t('form.endAt')}</FieldLabel>
+          <Input
             id="se-endAt"
             type="datetime-local"
+            aria-invalid={!!errors.endAt}
             {...register('endAt', { setValueAs: (v: string) => (v ? new Date(v) : undefined) })}
             defaultValue={toDatetimeLocal(defaultValues?.endAt as Date | undefined)}
-            className="w-full rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
           />
-          {errors.endAt && (
-            <p className="text-xs text-destructive">{errors.endAt.message}</p>
-          )}
-        </div>
+          <FieldError errors={[errors.endAt]} />
+        </Field>
       </div>
     </form>
     </FormProvider>
