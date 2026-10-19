@@ -20,7 +20,11 @@ import { editEmployeeAction } from '@/features/employees/actions/edit-employee.a
 import { PERMISSION_KEYS, PERMISSION_LABELS } from '@/features/employees/constants';
 import { editEmployeeSchema } from '@/features/employees/schemas/employee.schema';
 import { StoreEmployeeRole } from '@/features/employees/types';
-import type { EditEmployeeDialogProps } from '@/features/employees/types/employee.types';
+import type {
+  EditEmployeeDialogProps,
+  EditEmployeeFormValues,
+  StoreEmployeePermissions,
+} from '@/features/employees/types/employee.types';
 import { Button } from '@/features/global/components/button/button';
 import { CancelButton } from '@/features/global/components/button/cancel-button';
 import {
@@ -44,8 +48,8 @@ export function EditEmployeeDialog({ employee, subdomain, open, onOpenChange }: 
   const employeeName =
     employee.user.displayName ?? employee.user.username ?? employee.user.email;
 
-  const methods = useForm({
-    // yupResolver with optional fields produces a narrower inferred type; omitting the generic avoids TS2322
+  const methods = useForm<EditEmployeeFormValues>({
+    // yupResolver with optional fields produces a narrower inferred type than the form values
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     resolver: yupResolver(editEmployeeSchema) as any,
     defaultValues: {
@@ -76,12 +80,13 @@ export function EditEmployeeDialog({ employee, subdomain, open, onOpenChange }: 
 
   const tEmp = useTranslations('store.employees.editDialog');
 
-  const permissionValues = useWatch({ control, name: PERMISSION_KEYS as unknown as 'can_create_orders'[] });
+  const permissionKeys = PERMISSION_KEYS as Array<keyof StoreEmployeePermissions>;
+  const permissionValues = useWatch({ control, name: permissionKeys });
   const allChecked = permissionValues.every(Boolean);
 
   function toggleAll() {
     const next = !allChecked;
-    PERMISSION_KEYS.forEach((key) => setValue(key as Parameters<typeof setValue>[0], next));
+    permissionKeys.forEach((key) => setValue(key, next));
   }
 
   return (

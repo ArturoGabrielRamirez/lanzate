@@ -41,6 +41,14 @@ export type StoreEmployeePermissions = Pick<
   | 'can_approve_batch_adjustments'
 >;
 
+/** Values held by the edit-employee form (permissions + role + HR fields). */
+export type EditEmployeeFormValues = StoreEmployeePermissions & {
+  role: StoreEmployeeRole;
+  position: string;
+  department: string;
+  salary: number | null;
+};
+
 export type StoreAccessContext =
   | { store: Store; isOwner: true; permissions: null }
   | { store: Store; isOwner: false; permissions: StoreEmployeePermissions };
