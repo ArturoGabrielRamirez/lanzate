@@ -3072,11 +3072,14 @@
       },
       "rowActions": {
         "editAria": "Editar empleado",
+        "editTooltip": "Editar rol, permisos y datos del empleado",
         "removeAria": "Remover empleado",
+        "removeTooltip": "Quitar del equipo (pierde el acceso a la tienda)",
         "removeDialogTitle": "¿Remover empleado?",
         "removeDialogDescription": "{name} perderá acceso al panel de la tienda.",
         "removeConfirm": "Remover",
         "leaveAria": "Renunciar al equipo",
+        "leaveTooltip": "Salir de este equipo",
         "leaveDialogTitle": "¿Renunciar al equipo?",
         "leaveDialogDescription": "Perderás acceso al panel de la tienda de inmediato. Esta acción es irreversible.",
         "leaveConfirm": "Renunciar"
@@ -3096,9 +3099,9 @@
       },
       "invitationActions": {
         "resendAria": "Reenviar invitación",
-        "resendTooltip": "Reenviar",
+        "resendTooltip": "Reenviar el email y renovar el vencimiento",
         "cancelAria": "Cancelar invitación",
-        "cancelTooltip": "Cancelar",
+        "cancelTooltip": "Cancelar la invitación",
         "cancelDialogTitle": "¿Cancelar invitación?",
         "cancelDialogDescription": "Se cancelará la invitación enviada a {email}.",
         "cancelDialogConfirm": "Cancelar invitación",

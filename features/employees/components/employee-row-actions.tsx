@@ -59,6 +59,7 @@ export function EmployeeRowActions({ employee, subdomain, isOwner, isSelf }: Emp
           onClick={() => setLeaveOpen(true)}
           disabled={isPending}
           aria-label={tRow('leaveAria')}
+          tooltip={tRow('leaveTooltip')}
         >
           <LogOut className="size-3.5" />
         </Button>
@@ -86,6 +87,7 @@ export function EmployeeRowActions({ employee, subdomain, isOwner, isSelf }: Emp
           variant="ghost"
           onClick={() => setEditOpen(true)}
           aria-label={tRow('editAria')}
+          tooltip={tRow('editTooltip')}
         >
           <Pencil className="size-3.5" />
         </Button>
@@ -96,6 +98,7 @@ export function EmployeeRowActions({ employee, subdomain, isOwner, isSelf }: Emp
           onClick={() => setConfirmOpen(true)}
           disabled={isPending}
           aria-label={tRow('removeAria')}
+          tooltip={tRow('removeTooltip')}
         >
           <Trash2 className="size-3.5" />
         </Button>

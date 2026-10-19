@@ -168,6 +168,13 @@ export type SelectFieldProps = {
   onChange?: (value: string) => void;
 };
 
+export type CheckboxFieldProps = {
+  name: string;
+  label: string;
+  disabled?: boolean;
+  className?: string;
+};
+
 export type SwitchFieldProps = {
   name: string;
   label?: string;
