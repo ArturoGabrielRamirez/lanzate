@@ -7,7 +7,7 @@ Actualizar al abrir/cerrar cada rama.
 
 ## Estado actual — 2026-10-16
 
-### Versión activa: v0.101.1 — dev estable
+### Versión activa: v0.103.0 — dev estable (ver `audits/pending-review-2026-10-19.md` para el estado de pendientes)
 
 **Última rama:** `fix/expiry-nav-permission` — ✅ mergeado a dev (v0.101.1)
 
@@ -588,7 +588,7 @@ Mostrar "otros locales cobran entre $X y $Y" implica exponer datos financieros d
 ---
 
 ## Versión actual
-**v0.101.1** — dev estable
+**v0.103.0** — dev estable
 
 ---
 
