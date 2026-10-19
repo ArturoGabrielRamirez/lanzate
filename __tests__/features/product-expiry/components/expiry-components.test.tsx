@@ -88,7 +88,7 @@ function makeTrackedProduct(overrides: Partial<TrackedProductRow> = {}): Tracked
     activeBatchCount: 1,
     worstStatus: 'OK',
     expiryAlertDaysOverride: null,
-    defaultVariantId: null,
+    variants: [],
     batches: [
       {
         id: 'batch-1',

@@ -2914,6 +2914,9 @@
       "create": {
         "dialogTitle": "Add Batch",
         "dialogDescription": "Register a new inventory batch with its expiry date.",
+        "variantLabel": "Variant",
+        "variantPlaceholder": "Select a variant...",
+        "variantRequired": "Select which variant this batch belongs to.",
         "branchLabel": "Branch",
         "branchPlaceholder": "Select branch...",
         "quantityLabel": "Quantity",
@@ -2952,6 +2955,7 @@
           "code": "Code",
           "qty": "Qty.",
           "expiry": "Expiry",
+          "variant": "Variant",
           "branch": "Branch",
           "status": "Status"
         }

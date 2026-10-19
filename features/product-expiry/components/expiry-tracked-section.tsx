@@ -12,7 +12,7 @@ import { handleUpdateExpiryAlertDaysAction } from '@/features/product-expiry/act
 import { BatchRowActions } from '@/features/product-expiry/components/batch-row-actions';
 import { CreateBatchDialog } from '@/features/product-expiry/components/create-batch-dialog';
 import { DEFAULT_EXPIRY_THRESHOLD_DAYS, STATUS_CLASSES, STATUS_LEFT_BORDER } from '@/features/product-expiry/constants';
-import type { AlertDaysEditorProps, BatchSubRowProps, ExpiryStatus, ExpiryTrackedSectionProps } from '@/features/product-expiry/types';
+import type { AlertDaysEditorProps, BatchSubRowProps, ExpiryStatus, ExpiryTrackedSectionProps, TrackedProductRow } from '@/features/product-expiry/types';
 import { cn } from '@/features/shadcn/utils/cn';
 
 function ExpiryStatusBadge({ status }: { status: ExpiryStatus }) {
@@ -53,6 +53,9 @@ function BatchSubRow({ batch, storeId, subdomain, isOwnerOrAdmin }: BatchSubRowP
       </td>
       <td className="py-2.5 px-2 text-xs text-foreground/70 whitespace-nowrap">
         {dateLabel}
+      </td>
+      <td className="py-2.5 px-2 text-xs text-foreground/70">
+        {batch.variant?.sku ?? <span className="text-muted-foreground select-none">—</span>}
       </td>
       <td className="py-2.5 px-2 text-xs text-foreground/70">
         {batch.branchName}
@@ -193,17 +196,15 @@ export function ExpiryTrackedSection({
   const t = useTranslations('store.productExpiry.trackedSection');
   const [search, setSearch] = useState('');
   const [expandedId, setExpandedId] = useState<string | null>(null);
-  const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
-  const [selectedVariantId, setSelectedVariantId] = useState<string | null>(null);
+  const [selectedProduct, setSelectedProduct] = useState<TrackedProductRow | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
 
   const filtered = search
     ? products.filter((p) => p.name.toLowerCase().includes(search.toLowerCase()))
     : products;
 
-  function handleAddBatch(productId: string, variantId: string | null) {
-    setSelectedProductId(productId);
-    setSelectedVariantId(variantId);
+  function handleAddBatch(product: TrackedProductRow) {
+    setSelectedProduct(product);
     setDialogOpen(true);
   }
 
@@ -315,7 +316,7 @@ export function ExpiryTrackedSection({
                               data-testid={`add-batch-btn-${product.id}`}
                               onClick={(e) => {
                                 e.stopPropagation();
-                                handleAddBatch(product.id, product.defaultVariantId);
+                                handleAddBatch(product);
                               }}
                               className="inline-flex items-center gap-1 rounded-md bg-primary px-2.5 py-1.5 text-xs font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
                             >
@@ -351,6 +352,9 @@ export function ExpiryTrackedSection({
                             {t('subColumns.expiry')}
                           </Typography>
                           <Typography as="th" variant="eyebrow-sm" weight="semibold" className="py-1.5 px-2 text-left tracking-widest text-muted-foreground/70">
+                            {t('subColumns.variant')}
+                          </Typography>
+                          <Typography as="th" variant="eyebrow-sm" weight="semibold" className="py-1.5 px-2 text-left tracking-widest text-muted-foreground/70">
                             {t('subColumns.branch')}
                           </Typography>
                           <Typography as="th" variant="eyebrow-sm" weight="semibold" className="py-1.5 px-2 text-left tracking-widest text-muted-foreground/70">
@@ -362,7 +366,7 @@ export function ExpiryTrackedSection({
 
                       {isExpanded && product.batches.length === 0 && (
                         <tr className="border-t border-border/40 bg-muted/20">
-                          <td colSpan={6} className="py-3 pl-12 text-xs text-muted-foreground italic">
+                          <td colSpan={7} className="py-3 pl-12 text-xs text-muted-foreground italic">
                             {t('noBatches')}
                           </td>
                         </tr>
@@ -385,12 +389,12 @@ export function ExpiryTrackedSection({
             </table>
           </div>
 
-          {selectedProductId && (
+          {selectedProduct && (
             <CreateBatchDialog
               storeId={storeId}
               subdomain={subdomain}
-              productId={selectedProductId}
-              variantId={selectedVariantId ?? undefined}
+              productId={selectedProduct.id}
+              variants={selectedProduct.variants}
               open={dialogOpen}
               onOpenChange={setDialogOpen}
             />

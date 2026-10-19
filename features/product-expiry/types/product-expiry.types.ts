@@ -66,11 +66,21 @@ export interface BatchRowActionsProps {
   isOwnerOrAdmin: boolean;
 }
 
+/** Option shown in the variant picker when a product has more than one active variant. */
+export type ProductExpiryVariantOption = {
+  id: string;
+  sku: string;
+  attributeValues: { value: string; attribute: { name: string } }[];
+};
+
 export interface CreateBatchDialogProps {
   storeId: string;
   subdomain: string;
   productId: string;
+  /** Locked variant — used when the caller already knows the variant (e.g. product detail page today). Ignored when `variants` has more than one entry. */
   variantId?: string;
+  /** When provided with more than one entry, renders a required variant selector instead of trusting `variantId`. */
+  variants?: ProductExpiryVariantOption[];
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
@@ -347,7 +357,7 @@ export type TrackedBatchSubRow = ProductBatchRow & {
 export interface TrackedProductRow {
   id: string;
   name: string;
-  defaultVariantId: string | null;
+  variants: ProductExpiryVariantOption[];
   activeBatchCount: number;
   worstStatus: ExpiryStatus;
   batches: TrackedBatchSubRow[];

@@ -12,7 +12,17 @@ export async function getProductsWithExpiryTrackingData(
       id: true,
       name: true,
       expiryAlertDaysOverride: true,
-      variants: { where: { deletedAt: null }, select: { id: true }, take: 1, orderBy: { createdAt: 'asc' } },
+      variants: {
+        where: { deletedAt: null },
+        select: {
+          id: true,
+          sku: true,
+          attributeValues: {
+            include: { attributeValue: { include: { attribute: true } } },
+          },
+        },
+        orderBy: { createdAt: 'asc' },
+      },
       productBatches: {
         where: { quantity: { gt: 0 } },
         include: {
@@ -75,7 +85,14 @@ export async function getProductsWithExpiryTrackingData(
     return {
       id: product.id,
       name: product.name,
-      defaultVariantId: product.variants[0]?.id ?? null,
+      variants: product.variants.map((v) => ({
+        id: v.id,
+        sku: v.sku,
+        attributeValues: v.attributeValues.map((av) => ({
+          value: av.attributeValue.value,
+          attribute: { name: av.attributeValue.attribute.name },
+        })),
+      })),
       activeBatchCount: batches.length,
       worstStatus,
       batches,

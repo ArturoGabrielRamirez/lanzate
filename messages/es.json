@@ -2923,6 +2923,9 @@
       "create": {
         "dialogTitle": "Registrá un lote",
         "dialogDescription": "Registrá un nuevo lote de inventario con su fecha de vencimiento.",
+        "variantLabel": "Variante",
+        "variantPlaceholder": "Seleccioná una variante...",
+        "variantRequired": "Seleccioná a qué variante pertenece este lote.",
         "branchLabel": "Sucursal",
         "branchPlaceholder": "Seleccioná una sucursal...",
         "quantityLabel": "Cantidad",
@@ -2961,6 +2964,7 @@
           "code": "Código",
           "qty": "Cant.",
           "expiry": "Vencimiento",
+          "variant": "Variante",
           "branch": "Sucursal",
           "status": "Estado"
         }
