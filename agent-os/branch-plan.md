@@ -598,7 +598,7 @@ Fuente: `agent-os/audits/pending-review-2026-10-19.md`. Orden de ejecución:
 |---|------|-------|--------|
 | 1 | `fix/storefront-fake-reviews` | Rating falso 4.5/23 en página pública de producto; "Cargar más" que no hacía nada; email de reviewers expuesto al cliente | ✅ v0.103.2 |
 | 2 | `fix/expiry-batch-validation` (incluye pos-drawer-i18n) | Lote para producto sin `tracksExpiry` ✅; `p.status` crudo en drawer POS (B8) ✅; enable/disable tracking sin service y key `error.noConnection` (B11) ya estaban resueltos | En curso |
-| 3 | `refactor/global-components-sweep` | `<button>` (64), `<input>` (24), `<select>`/`<textarea>` (13) nativos → globales; revisar `features/shadcn/` (bottom-menu, dynamic-toolbar, discover-button) | Auditoría hecha: `audits/global-components.md` (sub-ramas 3a–3l). 3a (borrar muertos) en curso |
+| 3 | `refactor/global-components-sweep` | `<button>` (64), `<input>` (24), `<select>`/`<textarea>` (13) nativos → globales; revisar `features/shadcn/` (bottom-menu, dynamic-toolbar, discover-button) | Auditoría hecha: `audits/global-components.md` (sub-ramas 3a–3l). 3a ✅ v0.103.4, 3b en curso |
 | 4 | `refactor/design-tokens-and-types` | Colores hardcodeados (87), types dentro de `.tsx` (52), strings sin i18n en Navi y guía (B2/B4) | Pendiente |
 | 5 | `refactor/orders-yup-schemas` | `createOrderRefundAction` y filtros de `getStoreOrdersAction` con Yup (B5/B6) | Pendiente |
 | 6 | `fix/cleanup-is-on-sale` | `isOnSale` en 17 archivos + migración (agrupar con otra rama que toque Prisma) | Pendiente |

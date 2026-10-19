@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronDown, HandCoins, Percent, X } from "lucide-react";
+import { Check, HandCoins, Percent, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -12,11 +12,11 @@ import {
   BaseCardHeader,
 } from "@/features/global/components/base-card";
 import { Button } from "@/features/global/components/button/button";
+import { ExpandToggleButton } from "@/features/global/components/button/expand-toggle-button";
 import { NumberField } from "@/features/global/components/form/number-field";
 import { Item } from "@/features/global/components/item/item";
 import { formatCurrency } from "@/features/global/utils/format-currency";
 import { Switch } from "@/features/shadcn/components/ui/switch";
-import { cn } from "@/features/shadcn/utils/cn";
 import { updateStoreMinimumOrderCheckoutSettingsAction } from "@/features/stores/actions/update-store-minimum-order-checkout-settings.action";
 import { updateStoreTaxRateAction } from "@/features/stores/actions/update-store-tax-rate.action";
 import { usePaymentsAccordionSection } from "@/features/stores/hooks/use-payments-accordion-section";
@@ -94,12 +94,7 @@ export function MinimumsTaxesCard({ storeId, checkoutSettings, initialTaxRate }:
         description={tMin("orderLimits.description")}
         icon={<HandCoins />}
         action={
-          <button
-            onClick={toggle}
-            className="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
-          >
-            <ChevronDown className={cn("size-4 transition-transform duration-300", isExpanded && "rotate-180")} />
-          </button>
+          <ExpandToggleButton isExpanded={isExpanded} onToggle={toggle} className="text-muted-foreground" />
         }
       />
       <BaseCardExpandable className="border-t border-border">
