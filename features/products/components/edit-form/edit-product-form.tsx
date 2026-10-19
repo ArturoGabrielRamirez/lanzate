@@ -81,6 +81,7 @@ export function EditProductForm({
           isOpen: true,
           isLoading: false,
           initialValues: mapProductToFormState(result.payload as ProductForEdit),
+          activeBatchQuantitySum: (result.payload as ProductForEdit).activeBatchQuantitySum,
         });
       })
       .catch(() => {
@@ -118,6 +119,7 @@ export function EditProductForm({
               storeId={storeId}
               subdomain={subdomain}
               canManageStock={canManageStock}
+              activeBatchQuantitySum={state.activeBatchQuantitySum}
             />
           </EditToCreateBridge>
         </EditProductProvider>
@@ -156,7 +158,7 @@ function EditProductLoadingContent() {
     <DialogContent size="xl" className="overflow-hidden">
       <DialogTitle className="sr-only">{t("products.edit.dialogHeader.1.title")}</DialogTitle>
       {/* Header */}
-      <div className="px-3 pt-6 pb-2 space-y-2">
+      <div className="flex flex-col items-center gap-2 px-3 pt-6 pb-2 sm:items-start">
         <div className="flex items-center gap-3">
           <Skeleton className="h-6 w-48" />
           <Skeleton className="h-5 w-16 rounded-full" />

@@ -173,8 +173,8 @@ export function BranchCardRow({ branch, storeId, subdomain, canManageStock = tru
                         </DropDrawerTrigger>
                         <DropDrawerContent>
                             <DropDrawerLabel className="flex flex-col">
-                                <span className="font-semibold text-foreground">{branch.name}</span>
-                                <span className="text-xs text-muted-foreground">{branch.address ?? branch.email ?? ''}</span>
+                                <Typography as="span" variant="small" weight="semibold" className="font-mono text-lg">{branch.name}</Typography>
+                                <Typography as="span" variant="muted" className="font-mono text-xs">{branch.address ?? branch.email ?? ''}</Typography>
                             </DropDrawerLabel>
                             <DropDrawerSeparator />
                             <DropDrawerGroup>
@@ -451,8 +451,8 @@ export function BranchCardRow({ branch, storeId, subdomain, canManageStock = tru
                         </DropDrawerTrigger>
                         <DropDrawerContent>
                             <DropDrawerLabel className="flex flex-col">
-                                <span className="font-semibold text-foreground">{branch.name}</span>
-                                <span className="text-xs text-muted-foreground">{branch.address ?? branch.email ?? ''}</span>
+                                <Typography as="span" variant="small" weight="semibold" className="font-mono text-lg">{branch.name}</Typography>
+                                <Typography as="span" variant="muted" className="font-mono text-xs">{branch.address ?? branch.email ?? ''}</Typography>
                             </DropDrawerLabel>
                             <DropDrawerSeparator />
                             <DropDrawerGroup>

@@ -2,12 +2,11 @@
 
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { startTransition, useCallback, useMemo } from "react";
+import { startTransition, useCallback } from "react";
 import { toast } from "sonner";
 
 import { DialogContent } from "@/features/global/components/dialog/dialog";
 import { useMultiStepFormKeyboard } from "@/features/global/hooks/use-multi-step-form-keyboard";
-import { getNextVisibleStep } from "@/features/global/utils/step-navigation";
 import { translateMessageKey } from "@/features/global/utils/translate-message-key";
 import { createBatchAction } from "@/features/product-expiry/actions/create-batch.action";
 import { createProductAction } from "@/features/products/actions";
@@ -16,7 +15,7 @@ import { ProductFormContent } from "@/features/products/components/shared/produc
 import { PRODUCT_SUCCESS_MESSAGES, PRODUCT_ERROR_MESSAGES } from "@/features/products/constants";
 import { useCreateProductContext } from "@/features/products/hooks";
 import type { CreateProductFormContentProps } from "@/features/products/types";
-import { mapFormStateToActionInput } from "@/features/products/utils";
+import { combinationKey, mapFormStateToActionInput } from "@/features/products/utils";
 
 /**
  * CreateProductFormContent - Form content for the create product dialog.
@@ -39,21 +38,16 @@ export function CreateProductFormContent({ storeId, onGoBack, onCancel }: Create
     totalSteps,
   } = useCreateProductContext();
 
-  // TypeSpecificStep (step 4) is skipped when the product has variants —
-  // keep the keyboard shortcuts in sync with the same skip the Next/Back buttons use.
-  const hasVariants = values.variants.hasVariants;
-  const hiddenSteps = useMemo(() => (hasVariants ? [4] : []), [hasVariants]);
-
   const handleKeyboardNext = useCallback(() => {
-    const next = getNextVisibleStep(step, 1, totalSteps, hiddenSteps);
+    const next = step + 1;
     if (next <= totalSteps) setStep(next);
-  }, [step, totalSteps, hiddenSteps, setStep]);
+  }, [step, totalSteps, setStep]);
 
   const handleKeyboardBack = useCallback(() => {
-    const prev = getNextVisibleStep(step, -1, totalSteps, hiddenSteps);
+    const prev = step - 1;
     if (prev >= 1) setStep(prev);
     else closeDialog();
-  }, [step, totalSteps, hiddenSteps, setStep, closeDialog]);
+  }, [step, setStep, closeDialog]);
 
   const validateAllSteps = useCallback((): boolean => {
     if (!isStepValid[1]) {
@@ -121,6 +115,38 @@ export function CreateProductFormContent({ storeId, onGoBack, onCancel }: Create
           }
         }
 
+        // Per-variant initial lotes (hasVariants mode). Matched back to their
+        // DB row via attributeValueIds — sku may be empty/non-unique, so it
+        // can't be used to find the right variant.
+        if (values.variants.hasVariants && values.configurations.tracksExpiry && productId && subdomain) {
+          const dbVariantByKey = new Map(
+            (result.payload?.variants ?? []).map((dbVariant) => [
+              combinationKey(dbVariant.attributeValues.map((av) => av.attributeValueId)),
+              dbVariant,
+            ])
+          );
+          let anyBatchFailed = false;
+          for (const variant of values.variants.variants) {
+            if (!variant.trackInventory || variant.stock === null || variant.stock <= 0) continue;
+            if (!variant.initialBatch?.branchId || !variant.initialBatch.expiryDate) continue;
+            const dbVariant = dbVariantByKey.get(combinationKey(variant.attributeValueIds));
+            if (!dbVariant) continue;
+            const variantBatchResult = await createBatchAction(subdomain, {
+              productId,
+              variantId: dbVariant.id,
+              branchId: variant.initialBatch.branchId,
+              quantity: variant.stock,
+              expiryDate: new Date(variant.initialBatch.expiryDate),
+              receivedAt: new Date(),
+              batchCode: variant.initialBatch.batchCode ?? null,
+            });
+            if (variantBatchResult.hasError) anyBatchFailed = true;
+          }
+          if (anyBatchFailed) {
+            toast.warning(t("products.create.initialBatchWarning"));
+          }
+        }
+
         toast.success(t(PRODUCT_SUCCESS_MESSAGES.CREATE));
         closeDialog();
         reset();
@@ -149,7 +175,6 @@ export function CreateProductFormContent({ storeId, onGoBack, onCancel }: Create
       <ProductFormContent
         entityId={storeId}
         onExitFlow={onGoBack}
-        onCancelFlow={onGoBack}
         onDestructiveCancel={onCancel}
         onComplete={handleComplete}
         isSubmitting={isSubmitting}

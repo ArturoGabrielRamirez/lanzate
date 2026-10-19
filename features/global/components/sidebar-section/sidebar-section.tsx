@@ -88,7 +88,7 @@ export function SidebarSection({ title, icon, buttons, cols = 4, variant = 'nav'
                       iconVariant="ghost"
                       iconSize='md'
                       variant="outline"
-                      className="aspect-square w-full gap-1 p-1 h-auto opacity-30 pointer-events-none"
+                      className="aspect-square w-full gap-1 p-1 h-auto opacity-30 pointer-events-none font-mono"
                     />
                   </div>
                 </TooltipTrigger>
@@ -109,7 +109,7 @@ export function SidebarSection({ title, icon, buttons, cols = 4, variant = 'nav'
                   variant={btn.active ? 'primary' : 'outline'}
                   shortcutKey={btn.shortcut?.[0]}
                   className={
-                    'aspect-square w-full gap-1 p-1 h-auto transition-opacity ' +
+                    'aspect-square w-full gap-1 p-1 h-auto transition-opacity font-mono ' +
                     (btn.active ? '' : 'opacity-50 hover:opacity-100')
                   }
                 >

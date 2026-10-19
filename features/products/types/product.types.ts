@@ -24,6 +24,10 @@ import type {
   ProductReview,
 } from '@prisma/client';
 
+// Narrow, not the full Prisma `VariantAttributeValue` row — this is all
+// create-full-product.data.ts selects and all consumers need.
+type VariantAttributeValueIdOnly = { attributeValueId: string };
+
 /**
  * Input types for data operations
  */
@@ -115,6 +119,8 @@ export interface AttributeInput {
 }
 
 export interface VariantInput {
+  /** Real DB id when editing an existing variant — absent for newly-added ones. Used to match against the existing row on update (preferred over sku, which the merchant can edit). */
+  id?: string;
   sku: string;
   price: number;
   promotionalPrice?: number;
@@ -122,6 +128,7 @@ export interface VariantInput {
   attributeValueIds?: string[];
   barcode?: string;
   initialStock?: number;
+  trackInventory?: boolean;
 
   // Physical (per-variant; omitted for digital products or variants without data yet)
   weight?: number;
@@ -213,7 +220,7 @@ export interface UpdateFullProductInput {
  */
 
 export type ProductWithAllRelations = Product & {
-  variants: ProductVariant[];
+  variants: (ProductVariant & { attributeValues: VariantAttributeValueIdOnly[] })[];
   images: ProductImage[];
   digitalProduct: DigitalProduct | null;
   physicalProduct: PhysicalProduct | null;
@@ -362,6 +369,7 @@ export interface DownloadUrlResponse {
 
 export interface DeleteVariantResult {
   convertedToSimple: boolean;
+  archived?: boolean;
 }
 
 /**

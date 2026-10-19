@@ -57,12 +57,20 @@ export interface CreateProductVariantForm {
   sku: string;
   price: number;
   stock: number | null;
+  /** Explicit per-variant signal for "Stock ilimitado" — not inferred from `stock === null`, since that also means "untouched" when loading an existing variant for edit. */
+  trackInventory: boolean;
   attributeValueIds: string[];
   attributeCombination: string;
   /** Null when the product has variants — set later on the variant detail page. */
   physical: CreateProductPhysicalConfig | null;
   /** Null when the product has variants — set later on the variant detail page. */
   digital: CreateProductDigitalConfig | null;
+  /**
+   * Per-variant initial lote, used when the product has variants and
+   * tracksExpiry is on. `quantity` is unused here — the lote's quantity is
+   * this variant's own `stock` field, not a separately entered number.
+   */
+  initialBatch: InitialBatchFormData | null;
 }
 
 /**
@@ -214,7 +222,7 @@ export interface CreateProductFormContentProps {
 /**
  * Available creation methods for a product
  */
-export type CreateProductMethod = "scan" | "ai" | "manual";
+export type CreateProductMethod = "barcode" | "scan" | "ai" | "manual";
 
 /**
  * Phases of the product creation dialog flow

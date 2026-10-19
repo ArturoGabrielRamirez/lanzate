@@ -22,21 +22,20 @@ export function CreateProductDialogHeader() {
   const tStatus = useTranslations("products.status");
 
   const status = ((values.basicInfo.status as string) ?? "DRAFT") as keyof typeof STATUS_VARIANTS;
-  const stepKey = String(step) as "1" | "2" | "3" | "4" | "5";
+  const stepKey = String(step) as "1" | "2" | "3" | "4";
 
   const configs: Record<string, { title: string; subtitle: string }> = {
     "1": { title: tHeader("1.title"), subtitle: tHeader("1.subtitle") },
     "2": { title: tHeader("2.title"), subtitle: tHeader("2.subtitle") },
     "3": { title: tHeader("3.title"), subtitle: tHeader("3.subtitle") },
     "4": { title: tHeader("4.title"), subtitle: tHeader("4.subtitle") },
-    "5": { title: tHeader("5.title"), subtitle: tHeader("5.subtitle") },
   };
 
   const config = configs[stepKey];
 
   return (
-    <DialogHeader className="px-3 pt-6 pb-2 text-left">
-      <div className="flex items-center gap-3">
+    <DialogHeader className="px-3 pt-6 pb-2">
+      <div className="flex items-center justify-center gap-3 sm:justify-start">
         <DialogTitle>{config?.title}</DialogTitle>
         {step === 1 && (
           <Badge variant={STATUS_VARIANTS[status] ?? STATUS_VARIANTS.DRAFT} size="sm">

@@ -7,6 +7,7 @@ import { useState } from 'react';
 
 import { Badge } from '@/features/global/components/badge/badge';
 import { DataTable } from '@/features/global/components/table';
+import { Typography } from '@/features/global/components/typography/typography/typography';
 import type { ColumnDef } from '@/features/global/types/data-table';
 import { formatShortDate } from '@/features/global/utils/date-formatting';
 import { formatNumber } from '@/features/global/utils/format-currency';
@@ -136,9 +137,9 @@ export function BatchTable({
 
           {showHistory && (
             <div className="opacity-60">
-              <p className="text-xs font-medium text-muted-foreground mb-2 uppercase tracking-wide">
+              <Typography as="p" variant="eyebrow" weight="medium" className="text-xs mb-2">
                 {t('table.closedSection')}
-              </p>
+              </Typography>
               <DataTable<ProductBatchRow>
                 data={closedBatches}
                 columns={columns}

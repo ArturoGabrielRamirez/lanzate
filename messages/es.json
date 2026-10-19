@@ -844,9 +844,11 @@
       "batchNotOnHold": "Este lote no tiene un hold de crédito a proveedor pendiente",
       "creditedQuantityExceedsBatch": "La cantidad acreditada no puede superar la cantidad del lote.",
       "productHasUntrackedStock": "Este producto ya tiene stock que no está declarado en ningún lote. Ajustá ese stock a cero, o declaralo como un lote primero, antes de activar el seguimiento de vencimiento.",
+      "productHasActiveBatches": "No se puede desactivar: el producto tiene lotes con stock activo. Agotalos o ajustalos a cero desde Vencimientos antes de desactivar el control de vencimientos.",
       "createFailed": "No se pudo crear el lote",
       "actionFailed": "No se pudo realizar la accion sobre el lote",
-      "ownerPendingDeletion": "No se pueden crear lotes mientras haya un borrado de cuenta pendiente — tuyo o del dueño de la tienda."
+      "ownerPendingDeletion": "No se pueden crear lotes mientras haya un borrado de cuenta pendiente — tuyo o del dueño de la tienda.",
+      "correctedQuantityRequired": "La cantidad corregida es obligatoria."
     }
   },
   "success": {
@@ -1738,7 +1740,10 @@
       "goToSupplierOrders": "Órdenes de suppliers",
       "goToSettings": "Configuración",
       "goToHistory": "Historial",
-      "disabledBadge": "Deshabilitada"
+      "disabledBadge": "Deshabilitada",
+      "employeeBadge": "Empleado",
+      "noDescription": "Sin descripción",
+      "tag": "TIENDA"
     },
     "storeTabs": {
       "products": "Productos",
@@ -2790,6 +2795,7 @@
         "viewReport": "Ver reporte pendiente",
         "viewApproved": "Ver ajuste aprobado",
         "viewClaimApproved": "Ver reclamo al proveedor",
+        "viewCorrection": "Ver corrección",
         "resolveHold": "Crédito recibido",
         "noPendingReport": "Sin reporte asociado"
       },
@@ -2868,6 +2874,8 @@
         "typeRenovado": "Renovado por proveedor",
         "typeCargaErronea": "Error de carga",
         "typeCargaErroneaDescription": "El lote fue ingresado por error. No genera impacto económico.",
+        "typeCorreccionCantidad": "Corrección de cantidad",
+        "typeCorreccionCantidadDescription": "La cantidad corregida se ingresa al aprobar el reporte.",
         "reasonLabel": "Motivo",
         "reasonPlaceholder": "Describí el motivo del reporte (mínimo 5 caracteres)...",
         "costAmountLabel": "Monto de la pérdida (ARS)",
@@ -2898,6 +2906,18 @@
         "expiryDateRequired": "La nueva fecha de vencimiento es obligatoria.",
         "cancel": "Cancelar",
         "submit": "Aprobar renovación"
+      },
+      "correction": {
+        "dialogTitle": "Aprobar corrección de cantidad",
+        "dialogDescription": "Revisá el motivo del reporte e ingresá la cantidad corregida del lote.",
+        "dialogTitleApproved": "Corrección de cantidad aprobada",
+        "dialogDescriptionApproved": "La cantidad de este lote fue corregida mediante el siguiente ajuste.",
+        "reasonLabel": "Motivo del reporte",
+        "originalSummary": "Cantidad actual: {quantity} unidades",
+        "newQuantityLabel": "Cantidad corregida",
+        "quantityRequired": "La cantidad corregida es obligatoria.",
+        "cancel": "Cancelar",
+        "submit": "Aprobar corrección"
       },
       "create": {
         "dialogTitle": "Registrá un lote",
@@ -3835,14 +3855,13 @@
       "updateFailed": "Error al actualizar el producto",
       "deleteFailed": "Error al eliminar el producto",
       "deletePermissionDenied": "No tenés permiso para eliminar este producto",
-      "deleteHasOrders": "Este producto no puede eliminarse porque forma parte de un pedido existente. Archívalo en su lugar.",
       "bulkNoSelection": "No hay productos seleccionados",
       "bulkOperationInvalid": "Operacion masiva invalida",
       "bulkOperationFailed": "Error en la operacion masiva",
-      "bulkDeleteHasOrders": "Uno o más productos seleccionados no se pudieron eliminar porque forman parte de pedidos existentes. Archívalos en su lugar.",
       "attributeLimitFree": "Has alcanzado el limite de atributos para tu plan GRATUITO. Actualiza a PRO para mas.",
       "attributeLimitPro": "Has alcanzado el limite de atributos para tu plan PRO. Actualiza a ENTERPRISE para mas.",
       "attributeLimitExceeded": "Limite de atributos excedido",
+      "variantHasPendingOrders": "No se puede eliminar esta variante: todavía tiene una orden en curso. Esperá a que se complete o cancele antes de eliminarla.",
       "inventoryUpdateFailed": "Error al actualizar el inventario",
       "inventoryNotFound": "Registro de inventario no encontrado",
       "negativeQuantity": "La cantidad no puede ser negativa",
@@ -3871,7 +3890,6 @@
       "variantCreateFailed": "Error al crear la variante",
       "variantNotFound": "Variante no encontrada",
       "variantSkuExists": "Ya existe una variante con este SKU",
-      "variantInOrder": "Esta variante no puede eliminarse porque forma parte de un pedido",
       "attributeCreateFailed": "Error al crear el atributo",
       "attributeNotFound": "Atributo no encontrado",
       "attributeInUse": "Este atributo esta en uso y no puede eliminarse",
@@ -4079,11 +4097,7 @@
         },
         "optionsVariants": {
           "label": "Opciones",
-          "description": "Variantes y SKUs"
-        },
-        "typeSpecific": {
-          "label": "Detalles",
-          "description": "Info por tipo"
+          "description": "Variantes, tipo y SKUs"
         },
         "configurations": {
           "label": "Config",
@@ -4118,14 +4132,7 @@
           "seoDescriptionLabel": "Descripción SEO",
           "seoDescriptionPlaceholder": "Descripción para buscadores (máx. 160 caracteres)",
           "seoDescriptionTooltip": "La descripción que aparecerá en los resultados de búsqueda",
-          "duplicateNameWarning": "Ya existe un producto con este nombre — podés continuar igual. Si tiene diferencias (talle, color, etc.), considerá agregar una variante en Opciones.",
-          "statusTooltipDraft": "Borrador: no visible en la tienda ni en el POS.",
-          "statusTooltipActive": "Activo: visible para clientes y disponible en el POS.",
-          "statusTooltipArchived": "Archivado: oculto permanentemente, no aparece en el POS.",
-          "barcodeLookupPlaceholder": "Buscá por código de barras para pre-cargar datos",
-          "barcodeLookupScanTooltip": "Escanear código de barras",
-          "barcodeLookupFound": "Datos pre-cargados. Revisá nombre, marca y descripción.",
-          "barcodeLookupNoMatch": "No encontramos datos para ese código. Completá los campos manualmente."
+          "duplicateNameWarning": "Ya existe un producto con este nombre — podés continuar igual. Si tiene diferencias (talle, color, etc.), considerá agregar una variante en Opciones."
         },
         "configurations": {
           "inventoryLabel": "Control de inventario",
@@ -4139,9 +4146,10 @@
           "allowPromotionsLabel": "Permitir promociones",
           "allowPromotionsDescription": "Permite que este producto participe en promociones.",
           "tracksExpiryLabel": "Control de vencimientos",
-          "tracksExpiryDescription": "Stock gestionado por lotes con vencimiento.",
+          "tracksExpiryDescription": "Activalo si vendés productos que vencen (alimentos, medicamentos, cosmética). El stock se carga por lotes, cada uno con su fecha de vencimiento, en vez de un número único.",
+          "tracksExpiryLockedTooltip": "No se puede desactivar: hay lotes con stock activo. Agotalos desde Vencimientos primero.",
           "branchLoadError": "No se pudieron cargar las sucursales",
-          "initialBatchTitle": "Lote inicial (opcional)",
+          "initialBatchTitle": "Lote inicial",
           "initialBatchDescription": "Si ya tenés stock en tránsito o en depósito, registralo ahora. Podés agregar más lotes después desde Operaciones → Vencimientos.",
           "initialBatchBranchLabel": "Sucursal",
           "initialBatchBranchPlaceholder": "Seleccioná una sucursal",
@@ -4152,16 +4160,17 @@
         },
         "optionsVariants": {
           "simpleLabel": "Producto simple",
-          "simpleDescription": "Un único precio y stock",
+          "simpleDescription": "Un único precio y stock para todo el producto. Ideal si no necesitás talles, colores u otras variaciones.\n\nEj: una lámpara o un termo — se vende siempre igual, sin combinaciones que elegir.",
           "withVariantsLabel": "Con variantes",
-          "withVariantsDescription": "Talla, color u otras opciones",
+          "withVariantsDescription": "Combiná opciones como talle o color para generar variantes, cada una con su propio precio y stock.\n\nEj: una remera en talles S/M/L y varios colores, o un café en 250g/500g/1kg.",
+          "pickHint": "Elegí cómo vas a vender este producto — vas a poder cambiarlo más adelante.",
           "priceLabel": "Precio",
           "pricePlaceholder": "0.00",
           "stockLabel": "Stock",
           "stockPlaceholder": "0",
           "stockExpiryManagedTooltip": "El stock de este producto se gestiona mediante lotes de vencimiento. Administralo desde Operaciones → Vencimientos.",
           "expiryManageLink": "Ir a Vencimientos",
-          "expiryStockWarning": "Este producto ya tiene {count} unidades registradas. Creá un lote inicial en Vencimientos para que quede sincronizado.",
+          "expiryStockWarning": "El stock cargado ({stock} u.) no coincide con la suma de lotes activos ({batches} u.). Revisá los lotes en Vencimientos.",
           "expiryVariantsNotice": "El control de vencimientos se aplica a todas las variantes. Cargá los lotes por variante desde Vencimientos una vez creado el producto.",
           "skuLabel": "SKU",
           "skuPlaceholder": "Ej: PROD-001",
@@ -4170,10 +4179,13 @@
           "barcodePlaceholder": "Ej: 7890123456789",
           "barcodeTooltip": "Código de barras del producto (EAN, UPC, ISBN, etc.)",
           "optionsTitle": "Opciones",
-          "generateVariants": "Generar variantes",
           "addOption": "Agregar opcion",
           "noOptions": "No hay opciones. Agrega una opcion como \"Talla\" o \"Color\".",
           "newOption": "Nueva opcion",
+          "newOptionTitle": "Nueva opción",
+          "editOptionTitle": "Editar opción",
+          "removeOption": "Eliminar opción",
+          "doneButton": "Listo",
           "valuesCount": "{count} valores",
           "optionNameLabel": "Nombre de la opcion",
           "optionNamePlaceholder": "Ej: Talla, Color, Sabor",
@@ -4184,6 +4196,7 @@
           "valuePlaceholder": "Ej: S",
           "valueTooltip": "El valor de la opción, por ejemplo: S, M, L para Talla; Rojo, Azul para Color.",
           "variantsTitle": "Variantes ({count})",
+          "variantsPricedCount": "{priced} de {total} con precio",
           "variantColumnVariant": "Variante",
           "variantColumnSku": "SKU",
           "variantColumnPrice": "Precio",
@@ -4197,15 +4210,25 @@
           "removeVariant": "Eliminar variante",
           "unlimitedStockLabel": "Stock ilimitado",
           "valueHint": "Presioná Enter para agregar. Ej: S · SM · M · L · XL",
-          "additionalOptions": "Opciones adicionales",
           "stockInventoryDisabledTooltip": "Activá el control de inventario para registrar el stock de este producto.",
-          "priceRequiredHint": "Ingresá el precio para poder avanzar al siguiente paso."
+          "priceRequiredHint": "Ingresá el precio para poder avanzar al siguiente paso.",
+          "variantBatchButton": "Lote",
+          "variantBatchNeeded": "Falta cargar el lote de esta variante",
+          "variantBatchComplete": "Lote cargado",
+          "variantBatchDrawerTitle": "Lote inicial — {variant}",
+          "copyBatchToAll": "Todos vencen el mismo día",
+          "copyBatchToAllHint": "Copia sucursal y fecha de vencimiento a las demás variantes con stock. El código de lote y la cantidad quedan por variante.",
+          "editChoiceTooltip": "Click para cambiar",
+          "kindChoiceDrawerTitle": "¿Producto simple o con variantes?",
+          "typeChoiceDrawerTitle": "¿Físico o digital?",
+          "cancelButton": "Cancelar",
+          "saveButton": "Guardar"
         },
         "typeSpecific": {
           "physicalLabel": "Producto Físico",
-          "physicalDescription": "Requiere envío y tiene dimensiones físicas.",
+          "physicalDescription": "Se envía o se retira en el local. Vas a poder cargar stock, peso y dimensiones para calcular el envío.\n\nEj: ropa, electrodomésticos, alimentos — cualquier cosa que haya que empaquetar y entregar.",
           "digitalLabel": "Producto Digital",
-          "digitalDescription": "Descarga instantánea, sin envío físico.",
+          "digitalDescription": "Se entrega por descarga automática al confirmar el pago. No ocupa stock físico ni necesita envío.\n\nEj: un ebook, una plantilla editable o una licencia de software.",
           "weightLabel": "Peso (opcional)",
           "widthLabel": "Ancho (opcional)",
           "heightLabel": "Alto (opcional)",
@@ -4265,6 +4288,10 @@
         "aiQuotaTooltip": "Alcanzaste el límite mensual de IA de tu plan. Mejorá tu suscripción para seguir usándola.",
         "title": "¿Cómo querés crear tu producto?",
         "description": "Elegí cómo vas a ingresar los datos de tu nuevo producto.",
+        "barcodeLabel": "Código de barras",
+        "barcodeDescription": "Escaneá el código y pre-cargamos los datos si los encontramos.",
+        "barcodeFound": "Datos pre-cargados. Revisá nombre, marca y descripción.",
+        "barcodeNoMatch": "No encontramos datos para ese código. Completá los campos manualmente.",
         "scanLabel": "Escanear producto",
         "scanDescription": "Tomá una foto y reconocemos los datos automáticamente.",
         "aiLabel": "Crear con IA",
@@ -4284,14 +4311,10 @@
           "subtitle": "Subí las imágenes de tu producto. La primera imagen será la principal."
         },
         "3": {
-          "title": "Opciones y variantes",
-          "subtitle": "Configurá las opciones del producto (talle, color, etc.) para generar variantes con precios individuales."
+          "title": "Opciones, variantes y tipo",
+          "subtitle": "Configurá las opciones del producto (talle, color, etc.), si es físico o digital, y generá variantes con precios individuales."
         },
         "4": {
-          "title": "Tipo de producto",
-          "subtitle": "Seleccioná si tu producto es físico o digital y configurá los detalles específicos."
-        },
-        "5": {
           "title": "Configuraciones",
           "subtitle": "Configurá opciones adicionales del producto."
         }
@@ -4529,14 +4552,10 @@
           "subtitle": "Administrá las imágenes de tu producto."
         },
         "3": {
-          "title": "Opciones y variantes",
-          "subtitle": "Actualizá las opciones del producto y sus variantes."
+          "title": "Opciones, variantes y tipo",
+          "subtitle": "Actualizá las opciones del producto, sus variantes, y si es físico o digital."
         },
         "4": {
-          "title": "Tipo de producto",
-          "subtitle": "Actualizá la configuración física o digital."
-        },
-        "5": {
           "title": "Configuraciones",
           "subtitle": "Actualizá opciones adicionales del producto."
         }
@@ -5418,7 +5437,15 @@
       "starting": "Iniciando escáner...",
       "switchCamera": "Cambiar cámara",
       "continuousHint": "Apuntá la cámara al código de barras. Seguirá escaneando automáticamente.",
-      "singleHint": "Apuntá la cámara al código de barras para escanearlo."
+      "singleHint": "Apuntá la cámara al código de barras para escanearlo.",
+      "goBack": "Volver",
+      "manualEntryLink": "Escribir manualmente",
+      "manualEntry": {
+        "title": "Escribir código de barras",
+        "description": "Ingresá el código manualmente si no podés escanearlo.",
+        "placeholder": "Código de barras",
+        "submit": "Confirmar"
+      }
     },
     "camera": {
       "dialogTitle": "Tomar foto",

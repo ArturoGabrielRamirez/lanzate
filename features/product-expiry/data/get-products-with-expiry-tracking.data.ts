@@ -12,13 +12,13 @@ export async function getProductsWithExpiryTrackingData(
       id: true,
       name: true,
       expiryAlertDaysOverride: true,
-      variants: { select: { id: true }, take: 1, orderBy: { createdAt: 'asc' } },
+      variants: { where: { deletedAt: null }, select: { id: true }, take: 1, orderBy: { createdAt: 'asc' } },
       productBatches: {
         where: { quantity: { gt: 0 } },
         include: {
           product: {
             include: {
-              variants: { select: { id: true, price: true, cost: true } },
+              variants: { where: { deletedAt: null }, select: { id: true, price: true, cost: true } },
             },
           },
           variant: true,

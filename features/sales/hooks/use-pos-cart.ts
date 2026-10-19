@@ -39,7 +39,7 @@ export function usePosCart(storeId?: string) {
   }, [t])
 
   const handleAddToCart = useCallback(async (variant: PosVariantResult) => {
-    if (variant.totalStock <= 0) return
+    if (variant.trackInventory && variant.totalStock <= 0) return
 
     const displayName = variant.variantLabel
       ? `${variant.productName} · ${variant.variantLabel}`

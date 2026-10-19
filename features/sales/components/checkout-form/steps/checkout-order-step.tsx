@@ -58,7 +58,7 @@ export function CheckoutOrderStep() {
     <div className="space-y-5 p-1">
       {/* Mode selector */}
       <div className="space-y-2">
-        <Label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+        <Label className="text-xs font-medium text-muted-foreground uppercase tracking-wide font-mono">
           {t("order.modeLabel")}
         </Label>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">

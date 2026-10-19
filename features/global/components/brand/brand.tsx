@@ -1,11 +1,9 @@
-import { Rocket } from "lucide-react"
-
 import {
     brandContainerVariants,
-    brandIconContainerVariants,
-    brandIconVariants,
+    brandMarkVariants,
     brandTextVariants,
 } from "@/features/global/components/brand/brand-variants"
+import { LanzateMark } from "@/features/global/components/brand/lanzate-mark"
 import type { BrandProps } from "@/features/global/types/brand.types"
 import { cn } from "@/features/shadcn/utils/cn"
 
@@ -26,9 +24,7 @@ function Brand({
             )}
             {...props}
         >
-            <div className={brandIconContainerVariants({ color, size })}>
-                <Rocket className={brandIconVariants({ color, size })} />
-            </div>
+            <LanzateMark className={brandMarkVariants({ size })} />
             {showText && (
                 <span className={brandTextVariants({ color, size })}>
                     Lanzate
@@ -38,10 +34,4 @@ function Brand({
     )
 }
 
-export {
-    Brand,
-    brandContainerVariants,
-    brandIconContainerVariants,
-    brandIconVariants,
-    brandTextVariants,
-}
+export { Brand, brandContainerVariants, brandMarkVariants, brandTextVariants }

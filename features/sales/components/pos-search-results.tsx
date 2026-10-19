@@ -117,9 +117,9 @@ export function PosSearchResults({ query, onChange, onScan, results, isPending, 
               <AnimatePresence initial={false}>
                 {(() => {
                   // When no explicit selection, auto-highlight the first in-stock card so the ↵ badge and ring stay in sync
-                  const autoHighlightIndex = selectedIndex === null ? results.findIndex((r) => r.totalStock > 0) : -1
+                  const autoHighlightIndex = selectedIndex === null ? results.findIndex((r) => !r.trackInventory || r.totalStock > 0) : -1
                   return results.map((variant, index) => {
-                  const isOutOfStock = variant.totalStock <= 0
+                  const isOutOfStock = variant.trackInventory && variant.totalStock <= 0
                   const isSelected = selectedIndex === index
                   const isAutoHighlighted = index === autoHighlightIndex
 

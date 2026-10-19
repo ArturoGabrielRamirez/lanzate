@@ -82,7 +82,7 @@ export default async function DashboardPage() {
   return (
     <DashboardModeProvider>
       <BlueprintFrame tag={tag} rev={<DashboardModeToggle />} wide fillHeight fixedPadding>
-        <div className="flex flex-col gap-6 px-4 lg:py-2">
+        <div className="flex flex-col gap-6 px-4 py-2">
           {false && (
             <DashboardHeader userName={userName} userEmail={userEmail} isNewUser={isNewUser} />
           )}

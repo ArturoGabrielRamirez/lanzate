@@ -1,6 +1,6 @@
 "use client";
 
-import { Camera, ClipboardList, Sparkles } from "lucide-react";
+import { Camera, ClipboardList, ScanLine, Sparkles } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
@@ -63,12 +63,29 @@ export function CreateProductMethodSelectionContent({
         </DialogDescription>
       </DialogHeader>
 
-      <div className="px-1 py-2">
+      <div className="px-1 py-2 flex flex-col gap-3">
         <RadioGroup
           value={selectedMethod}
           onValueChange={(v) => setSelectedMethod(v as CreateProductMethod)}
           className="grid grid-cols-1 gap-3"
         >
+          {/* Código de barras */}
+          <RadioGroupItem value="barcode" asChild>
+            <Item
+              layout="horizontal"
+              size="md"
+              icon={<ScanLine className="size-5" />}
+              iconVariant="primary"
+              label={t("barcodeLabel")}
+              description={t("barcodeDescription")}
+              interactive
+              hover="primary"
+              selected={selectedMethod === "barcode"}
+              className="w-full"
+              onClick={() => setSelectedMethod("barcode")}
+            />
+          </RadioGroupItem>
+
           {/* Escanear producto */}
           <RadioGroupItem value="scan" asChild>
             <AccessGate

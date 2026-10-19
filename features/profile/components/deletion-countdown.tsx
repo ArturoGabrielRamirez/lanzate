@@ -16,6 +16,7 @@ import { useTranslations } from 'next-intl';
 import { useLocale } from 'next-intl';
 import { useEffect } from 'react';
 
+import { Typography } from '@/features/global/components/typography/typography/typography';
 import { useCountdown } from '@/features/profile/hooks/use-countdown';
 import type { DeletionCountdownProps, DeletionUrgencyLevel, TimeBlockProps } from '@/features/profile/types/deletion.types';
 import { Button } from '@/features/shadcn/components/ui/button';
@@ -65,9 +66,9 @@ function TimeBlock({ value, label, urgencyLevel }: TimeBlockProps) {
       <span className={`text-3xl font-bold tabular-nums ${textClass}`}>
         {String(value).padStart(2, '0')}
       </span>
-      <span className="text-xs text-muted-foreground uppercase tracking-wide">
+      <Typography as="span" variant="eyebrow" className="text-xs">
         {label}
-      </span>
+      </Typography>
     </div>
   );
 }

@@ -103,14 +103,12 @@ export const PRODUCT_ERROR_MESSAGES = {
   UPDATE_FAILED: 'products.errors.updateFailed',
   DELETE_FAILED: 'products.errors.deleteFailed',
   DELETE_PERMISSION_DENIED: 'products.errors.deletePermissionDenied',
-  DELETE_HAS_ORDERS: 'products.errors.deleteHasOrders',
   DUPLICATE_FAILED: 'products.errors.duplicateFailed',
 
   // Bulk operations
   BULK_NO_SELECTION: 'products.errors.bulkNoSelection',
   BULK_OPERATION_INVALID: 'products.errors.bulkOperationInvalid',
   BULK_OPERATION_FAILED: 'products.errors.bulkOperationFailed',
-  BULK_DELETE_HAS_ORDERS: 'products.errors.bulkDeleteHasOrders',
 
   // Subscription limits
   ATTRIBUTE_LIMIT_FREE: 'products.errors.attributeLimitFree',
@@ -119,6 +117,9 @@ export const PRODUCT_ERROR_MESSAGES = {
   PRODUCT_LIMIT_FREE: 'products.errors.productLimitFree',
   PRODUCT_LIMIT_PRO: 'products.errors.productLimitPro',
   PRODUCT_LIMIT_EXCEEDED: 'products.errors.productLimitExceeded',
+
+  // Variant lifecycle (edit)
+  VARIANT_HAS_PENDING_ORDERS: 'products.errors.variantHasPendingOrders',
 
   // Inventory
   INVENTORY_UPDATE_FAILED: 'products.errors.inventoryUpdateFailed',
@@ -159,7 +160,6 @@ export const PRODUCT_ERROR_MESSAGES = {
   VARIANT_CREATE_FAILED: 'products.errors.variantCreateFailed',
   VARIANT_NOT_FOUND: 'products.errors.variantNotFound',
   VARIANT_SKU_EXISTS: 'products.errors.variantSkuExists',
-  VARIANT_IN_ORDER: 'products.errors.variantInOrder',
 
   // Attributes
   ATTRIBUTE_CREATE_FAILED: 'products.errors.attributeCreateFailed',

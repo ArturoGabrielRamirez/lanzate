@@ -100,7 +100,7 @@ export function BranchCardDefault({ branch, storeId, subdomain, canManageStock =
                         <Badge
                             variant="outline"
                             showDot
-                            className="font-bold uppercase tracking-widest text-amber-400 border-amber-300 bg-amber-50 dark:bg-amber-900/20"
+                            className="font-bold uppercase tracking-widest text-amber-400 border-amber-300 bg-amber-50 dark:bg-amber-900/20 font-mono"
                         >
                             {t('mainBadge')}
                         </Badge>
@@ -164,8 +164,8 @@ export function BranchCardDefault({ branch, storeId, subdomain, canManageStock =
                                 </DropDrawerTrigger>
                                 <DropDrawerContent>
                                     <DropDrawerLabel className="flex flex-col">
-                                        <span className="font-semibold text-foreground">{branch.name}</span>
-                                        <span className="text-xs text-muted-foreground">{branch.address ?? branch.email ?? ''}</span>
+                                        <Typography as="span" variant="small" weight="semibold" className="font-mono text-lg">{branch.name}</Typography>
+                                        <Typography as="span" variant="muted" className="font-mono text-xs">{branch.address ?? branch.email ?? ''}</Typography>
                                     </DropDrawerLabel>
                                     <DropDrawerSeparator />
                                     <DropDrawerGroup>

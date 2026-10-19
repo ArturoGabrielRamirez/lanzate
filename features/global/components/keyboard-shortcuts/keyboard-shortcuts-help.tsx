@@ -4,15 +4,15 @@ import { usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { useRef } from 'react'
 
-import { KEYBOARD_SHORTCUTS } from '@/features/global/constants/keyboard-shortcuts'
-import type { CategoryHeadingProps, KeyboardShortcutsHelpProps, ShortcutCategory, ShortcutDefinition, ShortcutListProps } from '@/features/global/types/keyboard-shortcuts.types'
-import { Badge } from '@/features/shadcn/components/ui/badge'
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-} from '@/features/shadcn/components/ui/dialog'
+} from '@/features/global/components/dialog/dialog'
+import { KEYBOARD_SHORTCUTS } from '@/features/global/constants/keyboard-shortcuts'
+import type { CategoryHeadingProps, KeyboardShortcutsHelpProps, ShortcutCategory, ShortcutDefinition, ShortcutListProps } from '@/features/global/types/keyboard-shortcuts.types'
+import { Badge } from '@/features/shadcn/components/ui/badge'
 
 /**
  * KeyboardShortcutsHelp
@@ -49,9 +49,9 @@ function KeyboardShortcutsHelp({ open, onOpenChange, context }: KeyboardShortcut
     : []
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog responsive="drawer-mobile" open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="w-[90vw] sm:max-w-6xl p-0 gap-0 flex flex-col max-h-[90vh]"
+        className="sm:max-w-6xl p-0 gap-0 flex flex-col max-h-[90vh]"
         onOpenAutoFocus={(e) => {
           e.preventDefault()
           bodyRef.current?.focus()
@@ -79,7 +79,7 @@ function KeyboardShortcutsHelp({ open, onOpenChange, context }: KeyboardShortcut
           </div>
 
           {/* Grid layout: global | context */}
-          <div className={activeContext ? 'grid grid-cols-[300px_1fr] divide-x divide-border' : 'max-w-sm mx-auto'}>
+          <div className={activeContext ? 'grid grid-cols-1 divide-y divide-border sm:grid-cols-[300px_1fr] sm:divide-x sm:divide-y-0' : 'max-w-sm mx-auto'}>
 
             {/* Left column: Global shortcuts */}
             <div className="p-6 flex flex-col gap-4">

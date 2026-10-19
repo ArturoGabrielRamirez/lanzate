@@ -19,6 +19,7 @@ export type {
   BatchListEmptyStateProps,
   BatchProductListFetcherProps,
   RenewalApprovalDialogProps,
+  CorrectionApprovalDialogProps,
   ResolveBatchHoldDialogProps,
   ViewAdjustmentDialogProps,
   NearestExpiryBatchResult,
@@ -41,6 +42,7 @@ export type {
   ReportBatchForReviewInput,
   ResolveBatchHoldServiceInput,
   EnableExpiryTrackingServiceInput,
+  DisableExpiryTrackingServiceInput,
   DeductBatchInventoryFifoParams,
 } from '@/features/product-expiry/types/product-expiry.types';
 

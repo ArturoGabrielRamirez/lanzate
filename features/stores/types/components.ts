@@ -44,6 +44,10 @@ export interface FirstStoreCTAProps {
     currentStoreCount: number;
     /** User's account type (FREE, PRO, ENTERPRISE) */
     accountType: AccountType;
+    /** Position in the grid, used to stagger the entrance animation */
+    index?: number;
+    /** Delay multiplier applied per index for the entrance animation */
+    animationDelay?: number;
 }
 
 export interface StoreDetailProps {
@@ -106,8 +110,8 @@ export interface AdminPanelSectionProps {
     runningEventsCount: number;
     /** Count of active batches that are expired or near expiry */
     expiryAlertCount: number;
-    /** If present, shows an MP quick-action card linking to this href */
-    mpHref?: string;
+    /** MP quick-action card href — mp-account if connected, payments settings otherwise */
+    mpHref: string;
 }
 
 export interface AdminCardProps {

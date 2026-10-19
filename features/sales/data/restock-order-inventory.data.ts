@@ -53,7 +53,7 @@ export async function restockOrderInventoryData(
     include: { product: { select: { trackInventory: true, tracksExpiry: true } } },
   })
 
-  const trackMap = new Map(variants.map((v) => [v.id, v.product.trackInventory]))
+  const trackMap = new Map(variants.map((v) => [v.id, v.product.trackInventory && v.trackInventory]))
 
   // Known gap, documented and accepted (docs/inventory-cancel-refund.md hallazgo 4):
   // this function only ever increments VariantInventory, never ProductBatch. A unit

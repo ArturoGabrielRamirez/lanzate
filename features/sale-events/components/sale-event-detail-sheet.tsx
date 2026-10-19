@@ -24,6 +24,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
+import { Typography } from '@/features/global/components/typography/typography/typography';
 import { GenerateFlyerDialog } from '@/features/sale-events/components/generate-flyer-dialog';
 import { SaleEventStatusChip } from '@/features/sale-events/components/sale-event-status-chip';
 import {
@@ -79,9 +80,9 @@ export function SaleEventDetailSheet({
           <div className="flex flex-col gap-4 py-2">
             {/* Discount */}
             <div className="flex flex-col gap-1">
-              <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+              <Typography as="span" variant="eyebrow" weight="medium" className="text-xs">
                 {t('table.discountType')}
-              </span>
+              </Typography>
               <span className="text-sm font-semibold">
                 {DISCOUNT_TYPE_LABELS[event.discountType]} — {value}
                 {event.discountType === 'PERCENTAGE' ? '%' : ''}
@@ -90,25 +91,25 @@ export function SaleEventDetailSheet({
 
             {/* Scope */}
             <div className="flex flex-col gap-1">
-              <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+              <Typography as="span" variant="eyebrow" weight="medium" className="text-xs">
                 {t('table.scope')}
-              </span>
+              </Typography>
               <span className="text-sm">{SCOPE_LABELS[event.scope]}</span>
             </div>
 
             {/* Date range */}
             <div className="flex flex-col gap-1">
-              <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+              <Typography as="span" variant="eyebrow" weight="medium" className="text-xs">
                 {t('table.startAt')}
-              </span>
+              </Typography>
               <span className="text-sm">{formatEventDate(event.startAt)}</span>
             </div>
 
             {event.endAt && (
               <div className="flex flex-col gap-1">
-                <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                <Typography as="span" variant="eyebrow" weight="medium" className="text-xs">
                   {t('table.endAt')}
-                </span>
+                </Typography>
                 <span className="text-sm">{formatEventDate(event.endAt)}</span>
               </div>
             )}

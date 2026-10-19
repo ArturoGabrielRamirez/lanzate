@@ -35,10 +35,11 @@ import {
   INVENTORY_STATUS_MESSAGES,
   PRODUCT_CARD_ROW_MESSAGES,
   PRODUCT_ERROR_MESSAGES,
+  PRODUCT_SUCCESS_MESSAGES,
   VARIANT_DETAIL_MESSAGES,
 } from '@/features/products/constants';
 import type { VariantCardRowProps } from '@/features/products/types/components';
-import { getInventoryStatus } from '@/features/products/utils';
+import { getInventoryStatus, isSimpleProductVariant } from '@/features/products/utils';
 import {
   DropDrawer,
   DropDrawerContent,
@@ -56,9 +57,10 @@ import { Link } from '@/i18n/navigation';
  * Single variant displayed as a BaseCard row, mirroring the ProductCardRow pattern.
  * Columns: Variant name | SKU | Price | Stock | Actions
  *
- * Delete behavior:
- * - isLastVariant=true  → "Delete product" (deleteProductBySubdomainAction) → redirect to products list
- * - isLastVariant=false → "Delete variant" (deleteVariantAction) → router.refresh()
+ * Delete behavior (mirrors variant-detail-actions-card.tsx via isSimpleProductVariant):
+ * - isSimple (last variant, no attributes) → "Delete product" (deleteProductBySubdomainAction) → redirect to products list
+ * - last variant, has attributes          → "Delete variant" (deleteVariantAction), server converts the product to simple
+ * - not the last variant                  → "Delete variant" (deleteVariantAction) → router.refresh()
  */
 export function VariantCardRow({ variant, storeId, productId, subdomain, isLastVariant, canDelete = true }: VariantCardRowProps) {
   const t = useTranslations();
@@ -66,6 +68,7 @@ export function VariantCardRow({ variant, storeId, productId, subdomain, isLastV
   const isMobile = useIsMobile();
 
   const inventoryStatus = getInventoryStatus(variant.totalStock);
+  const isSimple = isSimpleProductVariant(isLastVariant, variant.attributeValues);
 
   const variantLabel =
     variant.attributeValues.length > 0
@@ -82,7 +85,7 @@ export function VariantCardRow({ variant, storeId, productId, subdomain, isLastV
     startDeleteTransition(async () => {
       setOptimisticDeleting(true);
 
-      if (isLastVariant) {
+      if (isSimple) {
         const result = await deleteProductBySubdomainAction(productId, subdomain);
         if (result.hasError) {
           toast.error(t(result.message ?? PRODUCT_ERROR_MESSAGES.DELETE_FAILED));
@@ -96,27 +99,34 @@ export function VariantCardRow({ variant, storeId, productId, subdomain, isLastV
           return;
         }
         setIsDeleteOpen(false);
+        if (result.payload?.convertedToSimple) {
+          toast.success(t(PRODUCT_SUCCESS_MESSAGES.CONVERTED_TO_SIMPLE));
+        }
         router.refresh();
       }
     });
   }
 
-  const deleteTitle = isLastVariant
-    ? t(PRODUCT_CARD_ROW_MESSAGES.DELETE_CONFIRM_TITLE)
-    : t(VARIANT_DETAIL_MESSAGES.DELETE_CONFIRM_TITLE);
+  const deleteTitle = isSimple
+    ? t(VARIANT_DETAIL_MESSAGES.DELETE_PRODUCT_TITLE)
+    : isLastVariant
+      ? t(VARIANT_DETAIL_MESSAGES.LAST_VARIANT_TITLE)
+      : t(VARIANT_DETAIL_MESSAGES.DELETE_CONFIRM_TITLE);
 
-  const deleteDescription = isLastVariant
-    ? t(PRODUCT_CARD_ROW_MESSAGES.DELETE_CONFIRM_DESCRIPTION)
-    : t(VARIANT_DETAIL_MESSAGES.DELETE_CONFIRM_DESCRIPTION);
+  const deleteDescription = isSimple
+    ? t(VARIANT_DETAIL_MESSAGES.DELETE_PRODUCT_DESCRIPTION)
+    : isLastVariant
+      ? t(VARIANT_DETAIL_MESSAGES.LAST_VARIANT_DESCRIPTION)
+      : t(VARIANT_DETAIL_MESSAGES.DELETE_CONFIRM_DESCRIPTION);
 
-  const deleteCancel = isLastVariant
-    ? t(PRODUCT_CARD_ROW_MESSAGES.DELETE_CONFIRM_CANCEL)
-    : t(VARIANT_DETAIL_MESSAGES.DELETE_CANCEL);
+  const deleteCancel = t(VARIANT_DETAIL_MESSAGES.DELETE_CANCEL);
 
-  const deleteConfirm = t(VARIANT_DETAIL_MESSAGES.DELETE_CONFIRM_ACTION);
+  const deleteConfirm = isLastVariant && !isSimple
+    ? t(VARIANT_DETAIL_MESSAGES.CONVERT_TO_SIMPLE_ACTION)
+    : t(VARIANT_DETAIL_MESSAGES.DELETE_CONFIRM_ACTION);
 
-  const deleteLabel = isLastVariant
-    ? t(PRODUCT_CARD_ROW_MESSAGES.DELETE)
+  const deleteLabel = isSimple
+    ? t(VARIANT_DETAIL_MESSAGES.DELETE_PRODUCT_BUTTON)
     : t(VARIANT_DETAIL_MESSAGES.DELETE_BUTTON);
 
   return (

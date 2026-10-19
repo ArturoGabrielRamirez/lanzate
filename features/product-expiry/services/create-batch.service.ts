@@ -53,7 +53,7 @@ export async function createBatchService(
     let resolvedVariantId = input.variantId ?? null;
     if (!resolvedVariantId) {
       const defaultVariant = await tx.productVariant.findFirst({
-        where: { productId: input.productId },
+        where: { productId: input.productId, deletedAt: null },
         orderBy: { createdAt: 'asc' },
         select: { id: true },
       });

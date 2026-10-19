@@ -74,7 +74,7 @@ export function CheckoutFulfillmentStep({ storeId }: CheckoutFulfillmentStepProp
     <div className="space-y-5 p-1">
       {/* Fulfillment type toggle */}
       <div className="space-y-2">
-        <Label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+        <Label className="text-xs font-medium text-muted-foreground uppercase tracking-wide font-mono">
           {t('fulfillment.type')}
         </Label>
         <div className="grid grid-cols-2 gap-2">
@@ -148,7 +148,7 @@ export function CheckoutFulfillmentStep({ storeId }: CheckoutFulfillmentStepProp
       {/* Delivery address (DELIVERY mode only) */}
       {isDelivery && (
         <div className="space-y-3">
-          <Label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+          <Label className="text-xs font-medium text-muted-foreground uppercase tracking-wide font-mono">
             {t('fulfillment.address.title')}
           </Label>
 

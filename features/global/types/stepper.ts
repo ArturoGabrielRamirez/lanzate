@@ -70,6 +70,8 @@ export interface StepperNavigationConfig {
   destructiveCancelButtonText?: string;
   showBackOnFirstStep?: boolean;
   exitFlowTooltip?: string;
+  /** Suppresses the generic "fill required fields" hint — for steps that already show their own, more specific inline validation message. */
+  hideRequiredHint?: boolean;
 }
 
 /**

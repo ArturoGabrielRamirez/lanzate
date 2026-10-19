@@ -28,7 +28,7 @@ export async function getStoreProductsPreviewData(
     },
     include: {
       images: true,
-      variants: true,
+      variants: { where: { deletedAt: null } },
     },
     orderBy: { createdAt: 'desc' },
     take: limit,

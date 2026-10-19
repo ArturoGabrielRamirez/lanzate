@@ -23,8 +23,9 @@ type TxOrClient = PrismaTransactionClient | PrismaClient
  * highest-traffic read path (storefront availability checks). Only callers
  * that don't already need the full variant row should use this.
  *
- * @returns true if the variant's product tracks inventory (stock has a
- * ceiling); false if tracking is off (unlimited) or the variant doesn't exist.
+ * @returns true if both the product and this specific variant track
+ * inventory (stock has a ceiling); false if either is off (unlimited,
+ * e.g. the variant's own "Stock ilimitado" switch) or the variant doesn't exist.
  */
 export async function isVariantInventoryTracked(
   variantId: string,
@@ -32,10 +33,10 @@ export async function isVariantInventoryTracked(
 ): Promise<boolean> {
   const variant = await tx.productVariant.findUnique({
     where: { id: variantId },
-    select: { product: { select: { trackInventory: true } } },
+    select: { trackInventory: true, product: { select: { trackInventory: true } } },
   })
 
-  return variant?.product.trackInventory ?? false
+  return (variant?.product.trackInventory && variant?.trackInventory) ?? false
 }
 
 /**
@@ -65,8 +66,9 @@ export async function computeAvailableQuantity(
 
   if (!variant) return 0
 
-  // When inventory is not tracked the product is always available.
-  if (!variant.product.trackInventory) return 9999
+  // When inventory is not tracked — at the product level, or this specific
+  // variant opted out via "Stock ilimitado" — it's always available.
+  if (!variant.product.trackInventory || !variant.trackInventory) return 9999
 
   if (options.lock ?? true) {
     // Acquire a row-lock so concurrent reads within the same transaction see
@@ -98,7 +100,7 @@ export async function computeAvailableQuantity(
  * lock to protect (docs/inventory-availability.md hallazgo 6).
  *
  * Returns 0    — variant not found or all stock reserved.
- * Returns 9999 — product does not track inventory (unlimited).
+ * Returns 9999 — product or this variant does not track inventory (unlimited).
  */
 export async function getAvailableQuantityData(
   variantId: string,

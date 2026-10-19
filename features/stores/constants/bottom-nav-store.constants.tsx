@@ -12,7 +12,7 @@ import { SettingsActionsPanel } from "@/features/stores/components/bottom-nav/se
 import type { BuildStoreNavConfigOptions } from "@/features/stores/types";
 
 export const BOTTOM_NAV_PANEL_SHARED_HOVER =
-  "group transition-all duration-75 px-3 py-2 text-[15px] text-muted-foreground w-full text-left rounded-[12px] hover:bg-muted/80 hover:text-foreground flex items-center gap-3";
+  "group transition-all duration-75 px-3 py-2 text-[15px] text-muted-foreground w-full text-left rounded-[4px] hover:bg-muted/80 hover:text-foreground flex items-center gap-3";
 
 export const BOTTOM_NAV_PANEL_ACTIVE = "bg-muted/80 text-foreground";
 

@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from "motion/react";
 
+import { IndustrialCard } from "@/features/global/components/industrial-card";
 import type { BottomNavPanelProps } from "@/features/global/types/bottom-nav.types";
 
 export function BottomNavPanel({ activePanel, content }: BottomNavPanelProps) {
@@ -41,7 +42,7 @@ export function BottomNavPanel({ activePanel, content }: BottomNavPanelProps) {
           style={{ transformOrigin: "bottom center" }}
           className="overflow-hidden mb-2 w-full"
         >
-          <div className="rounded-[18px] bg-background/95 backdrop-blur-xl border border-border">
+          <IndustrialCard className="bg-card/55 backdrop-blur-xl">
             <AnimatePresence initial={false} mode="popLayout">
               <motion.div
                 key={activePanel}
@@ -54,7 +55,7 @@ export function BottomNavPanel({ activePanel, content }: BottomNavPanelProps) {
                 {content}
               </motion.div>
             </AnimatePresence>
-          </div>
+          </IndustrialCard>
         </motion.div>
       )}
     </AnimatePresence>

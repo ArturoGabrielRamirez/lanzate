@@ -21,7 +21,7 @@ export const getVariantAdminDetailData = cache(async function getVariantAdminDet
           allowPromotions: true,
           storeId: true,
           store: { select: { taxRate: true } },
-          _count: { select: { variants: true } },
+          _count: { select: { variants: { where: { deletedAt: null } } } },
           attributes: {
             select: {
               id: true,

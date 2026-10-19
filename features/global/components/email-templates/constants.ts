@@ -4,13 +4,14 @@
  * Shared visual constants used across all branded email templates
  * to ensure consistent dark-theme styling and Lanzate branding.
  *
+ * LOGO_URL     — always production (image must be publicly accessible for email clients)
  * LANZATE_URL  — always production (used for footer links and branding)
- * ROCKET_URL   — always production (image must be publicly accessible for email clients)
  * APP_URL      — dynamic: uses NEXT_PUBLIC_APP_URL in dev so reply links open on localhost
  */
 
-export const LOGO_URL = 'https://lanzate.app/logo.png';
-export const ROCKET_URL = 'https://lanzate.app/rocket.png';
+import { BRAND_LOGO_URL } from '@/features/global/constants/brand-assets.constants';
+
+export const LOGO_URL = BRAND_LOGO_URL;
 export const BRAND_COLOR = '#e56c43';
 export const BG_DARK = '#1a1a1a';
 export const BORDER_DARK = '#2a2a2a';

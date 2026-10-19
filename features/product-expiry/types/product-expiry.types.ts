@@ -152,6 +152,14 @@ export interface RenewalApprovalDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
+export interface CorrectionApprovalDialogProps {
+  adjustment: BatchAdjustment;
+  batch: ProductBatchRow;
+  subdomain: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
 export interface ResolveBatchHoldDialogProps {
   batch: ProductBatchRow;
   subdomain: string;
@@ -166,6 +174,8 @@ export interface ViewAdjustmentDialogProps {
   onOpenChange: (open: boolean) => void;
   readOnly?: boolean;
   variant?: 'claim';
+  /** Batch's current quantity — shown only for CORRECCION_CANTIDAD to display the corrected value. */
+  batchQuantity?: number;
 }
 
 // ─── Action Result Types ──────────────────────────────────────────────────────
@@ -307,6 +317,11 @@ export interface ResolveBatchHoldServiceInput {
 }
 
 export interface EnableExpiryTrackingServiceInput {
+  productId: string;
+  storeId: string;
+}
+
+export interface DisableExpiryTrackingServiceInput {
   productId: string;
   storeId: string;
 }

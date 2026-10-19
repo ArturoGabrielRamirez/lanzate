@@ -25,7 +25,7 @@ export function CreateStoreDialogHeader() {
     const stepKey = STEP_KEYS[step];
 
     return (
-        <DialogHeader className="px-6 pt-6 pb-2 text-left">
+        <DialogHeader className="px-6 pt-6 pb-2">
             <DialogTitle>{stepKey ? t(`${stepKey}.title`) : ""}</DialogTitle>
             {step === 1 ? (
                 <Item

@@ -23,6 +23,7 @@ export async function getBatchesByProductData({
       product: {
         include: {
           variants: {
+            where: { deletedAt: null },
             select: { id: true, price: true, cost: true },
             orderBy: { createdAt: 'asc' as const },
             take: 1,

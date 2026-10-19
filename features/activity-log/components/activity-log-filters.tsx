@@ -19,6 +19,7 @@ import {
 } from '@/features/global/components/dialog/dialog';
 import { InputField } from '@/features/global/components/form';
 import { ListLayoutToggle } from '@/features/global/components/list-layout-toggle/list-layout-toggle';
+import { Typography } from '@/features/global/components/typography/typography/typography';
 import { DEBOUNCE_SEARCH } from '@/features/global/constants';
 import { ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
 import {
@@ -210,9 +211,9 @@ export function ActivityLogFilters({ className = '' }: { className?: string }) {
 
                 <div className="flex flex-col gap-3 px-4 md:px-0">
                   <div className="flex flex-col gap-1.5">
-                    <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80">
+                    <Typography as="div" variant="eyebrow-sm" weight="bold" className="tracking-widest text-muted-foreground/80">
                       {t('typeLabel')}
-                    </div>
+                    </Typography>
                     <Select
                       value={optimisticEntityType === '' ? ALL_ENTITY_TYPES_VALUE : optimisticEntityType}
                       onValueChange={handleEntityTypeChange}
@@ -232,9 +233,9 @@ export function ActivityLogFilters({ className = '' }: { className?: string }) {
                   </div>
 
                   <div className="flex flex-col gap-1.5">
-                    <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80">
+                    <Typography as="div" variant="eyebrow-sm" weight="bold" className="tracking-widest text-muted-foreground/80">
                       {t('dateFromLabel')}
-                    </div>
+                    </Typography>
                     <input
                       type="date"
                       value={params.dateFrom}
@@ -246,9 +247,9 @@ export function ActivityLogFilters({ className = '' }: { className?: string }) {
                   </div>
 
                   <div className="flex flex-col gap-1.5">
-                    <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80">
+                    <Typography as="div" variant="eyebrow-sm" weight="bold" className="tracking-widest text-muted-foreground/80">
                       {t('dateToLabel')}
-                    </div>
+                    </Typography>
                     <input
                       type="date"
                       value={params.dateTo}
@@ -301,18 +302,18 @@ export function ActivityLogFilters({ className = '' }: { className?: string }) {
             <div className="flex items-center gap-2 px-1">
               {hasActiveFilters && !isPending && (
                 <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-primary/10 border border-primary/20 h-6">
-                  <span className="text-[9px] font-bold uppercase text-primary tracking-tighter">{t('filtered')}</span>
+                  <Typography as="span" variant="eyebrow-sm" weight="bold" className="text-primary">{t('filtered')}</Typography>
                 </div>
               )}
               {!hasActiveFilters && !isPending && (
                 <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-muted/20 border border-muted/30 h-6">
-                  <span className="text-[9px] font-bold uppercase text-muted-foreground tracking-tighter">{t('total')}</span>
+                  <Typography as="span" variant="eyebrow-sm" weight="bold">{t('total')}</Typography>
                 </div>
               )}
               {isPending && (
                 <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-primary/5 border border-primary/10 animate-in fade-in duration-300 h-6">
                   <div className="h-1 w-1 rounded-full bg-primary animate-bounce" />
-                  <span className="text-[9px] font-bold uppercase text-primary tracking-tighter">{t('loading')}</span>
+                  <Typography as="span" variant="eyebrow-sm" weight="bold" className="text-primary">{t('loading')}</Typography>
                 </div>
               )}
             </div>

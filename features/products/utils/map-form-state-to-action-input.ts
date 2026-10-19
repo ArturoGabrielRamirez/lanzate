@@ -84,7 +84,13 @@ export function mapFormStateToActionInput(
       .map((v) => ({
         sku: v.sku || `SKU-${v.id.slice(0, 8).toUpperCase()}`,
         price: v.price,
-        initialStock: v.stock ?? undefined,
+        // RHF's useWatch (via useFormStepSync) returns raw, uncoerced input
+        // values — v.stock can be the string "50" here despite its number|null
+        // type, since Yup only casts at submit time, never on every keystroke.
+        // VariantInventory.quantity is a strict Prisma Int, so an uncoerced
+        // string throws PrismaClientValidationError at save time.
+        initialStock: v.stock != null ? Number(v.stock) : undefined,
+        trackInventory: v.trackInventory,
         attributeValueIds: v.attributeValueIds,
       }))
     : [
@@ -92,7 +98,7 @@ export function mapFormStateToActionInput(
           sku: variants.simpleVariant.sku || `SKU-${Date.now()}`,
           price: variants.simpleVariant.price ?? 0,
           barcode: variants.simpleVariant.barcode || undefined,
-          initialStock: variants.simpleVariant.stock ?? undefined,
+          initialStock: variants.simpleVariant.stock != null ? Number(variants.simpleVariant.stock) : undefined,
           ...physicalFields,
           ...digitalFields,
         },

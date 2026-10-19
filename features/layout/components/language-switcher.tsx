@@ -39,7 +39,7 @@ function LanguageSwitcher() {
       tooltip={switchLabel}
     >
       <div className="flex items-center justify-center gap-1">
-        <span className="text-xs font-semibold uppercase">
+        <span className="text-xs font-semibold uppercase font-mono">
           {currentLocale}
         </span>
       </div>

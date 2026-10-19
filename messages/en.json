@@ -60,8 +60,8 @@
   "light": "Light",
   "dark": "Dark",
   "metadata": {
-    "defaultTitle": "You dream it, we make it happen",
-    "defaultDescription": "E-commerce platform for creating and managing your online stores"
+    "defaultTitle": "Lanzate",
+    "defaultDescription": "The boost your business needs."
   },
   "landing": {
     "meta": {
@@ -823,9 +823,11 @@
       "batchNotOnHold": "This batch doesn't have a pending supplier credit hold",
       "creditedQuantityExceedsBatch": "The credited quantity cannot exceed the batch quantity.",
       "productHasUntrackedStock": "This product already has stock that isn't declared in any batch. Adjust that stock to zero, or declare it as a batch first, before enabling expiry tracking.",
+      "productHasActiveBatches": "Can't disable: the product has batches with active stock. Deplete them or set them to zero from Expiry before disabling expiry tracking.",
       "createFailed": "Failed to create batch",
       "actionFailed": "Failed to perform action on batch",
-      "ownerPendingDeletion": "Batches can't be created while there's a pending account deletion — yours or the store owner's."
+      "ownerPendingDeletion": "Batches can't be created while there's a pending account deletion — yours or the store owner's.",
+      "correctedQuantityRequired": "The corrected quantity is required."
     },
     "employees": {
       "cannotInviteSelf": "The store owner cannot accept an invitation as an employee",
@@ -1729,7 +1731,10 @@
       "goToSupplierOrders": "Supplier orders",
       "goToSettings": "Settings",
       "goToHistory": "History",
-      "disabledBadge": "Disabled"
+      "disabledBadge": "Disabled",
+      "employeeBadge": "Employee",
+      "noDescription": "No description",
+      "tag": "STORE"
     },
     "storeTabs": {
       "products": "Products",
@@ -2781,6 +2786,7 @@
         "viewReport": "View pending report",
         "viewApproved": "View approved adjustment",
         "viewClaimApproved": "View supplier claim",
+        "viewCorrection": "View correction",
         "resolveHold": "Credit received",
         "noPendingReport": "No report on record"
       },
@@ -2859,6 +2865,8 @@
         "typeRenovado": "Renewed by Supplier",
         "typeCargaErronea": "Entry Error",
         "typeCargaErroneaDescription": "The batch was entered by mistake. No financial impact.",
+        "typeCorreccionCantidad": "Quantity Correction",
+        "typeCorreccionCantidadDescription": "The corrected quantity is entered when the report is approved.",
         "reasonLabel": "Reason",
         "reasonPlaceholder": "Describe the reason for this report (min 5 characters)...",
         "costAmountLabel": "Cost amount (ARS)",
@@ -2889,6 +2897,18 @@
         "expiryDateRequired": "The new expiry date is required.",
         "cancel": "Cancel",
         "submit": "Approve renewal"
+      },
+      "correction": {
+        "dialogTitle": "Approve Quantity Correction",
+        "dialogDescription": "Review the report's reason and enter the batch's corrected quantity.",
+        "dialogTitleApproved": "Quantity Correction Approved",
+        "dialogDescriptionApproved": "This batch's quantity was corrected through the following adjustment.",
+        "reasonLabel": "Report reason",
+        "originalSummary": "Current quantity: {quantity} units",
+        "newQuantityLabel": "Corrected quantity",
+        "quantityRequired": "The corrected quantity is required.",
+        "cancel": "Cancel",
+        "submit": "Approve correction"
       },
       "create": {
         "dialogTitle": "Add Batch",
@@ -3825,14 +3845,13 @@
       "updateFailed": "Failed to update product",
       "deleteFailed": "Failed to delete product",
       "deletePermissionDenied": "You do not have permission to delete this product",
-      "deleteHasOrders": "This product cannot be deleted because it is part of an existing order. Archive it instead.",
       "bulkNoSelection": "No products selected",
       "bulkOperationInvalid": "Invalid bulk operation",
       "bulkOperationFailed": "Bulk operation failed",
-      "bulkDeleteHasOrders": "One or more selected products could not be deleted because they are part of existing orders. Archive them instead.",
       "attributeLimitFree": "You have reached the attribute limit for your FREE plan. Upgrade to PRO for more.",
       "attributeLimitPro": "You have reached the attribute limit for your PRO plan. Upgrade to ENTERPRISE for more.",
       "attributeLimitExceeded": "Attribute limit exceeded",
+      "variantHasPendingOrders": "Can't delete this variant: it still has an order in progress. Wait for that order to complete or cancel before removing it.",
       "inventoryUpdateFailed": "Failed to update inventory",
       "inventoryNotFound": "Inventory record not found",
       "negativeQuantity": "Quantity cannot be negative",
@@ -3861,7 +3880,6 @@
       "variantCreateFailed": "Failed to create variant",
       "variantNotFound": "Variant not found",
       "variantSkuExists": "A variant with this SKU already exists",
-      "variantInOrder": "This variant cannot be deleted because it is part of an order",
       "attributeCreateFailed": "Failed to create attribute",
       "attributeNotFound": "Attribute not found",
       "attributeInUse": "This attribute is in use and cannot be deleted",
@@ -4069,11 +4087,7 @@
         },
         "optionsVariants": {
           "label": "Options",
-          "description": "Variants and SKUs"
-        },
-        "typeSpecific": {
-          "label": "Details",
-          "description": "Type-specific info"
+          "description": "Variants, type, and SKUs"
         },
         "configurations": {
           "label": "Config",
@@ -4108,14 +4122,7 @@
           "seoDescriptionLabel": "SEO Description",
           "seoDescriptionPlaceholder": "Description for search engines (max. 160 characters)",
           "seoDescriptionTooltip": "The description that will appear in search results",
-          "duplicateNameWarning": "A product with this name already exists — you can continue anyway. If it has differences (size, color, etc.), consider adding a variant in Options.",
-          "statusTooltipDraft": "Draft: not visible in your store or POS.",
-          "statusTooltipActive": "Active: visible to customers and available in POS.",
-          "statusTooltipArchived": "Archived: permanently hidden, does not appear in POS.",
-          "barcodeLookupPlaceholder": "Search by barcode to pre-fill product data",
-          "barcodeLookupScanTooltip": "Scan barcode",
-          "barcodeLookupFound": "Data pre-filled. Review name, brand and description.",
-          "barcodeLookupNoMatch": "No data found for this barcode. Fill in the fields manually."
+          "duplicateNameWarning": "A product with this name already exists — you can continue anyway. If it has differences (size, color, etc.), consider adding a variant in Options."
         },
         "configurations": {
           "inventoryLabel": "Inventory tracking",
@@ -4129,9 +4136,10 @@
           "allowPromotionsLabel": "Allow promotions",
           "allowPromotionsDescription": "Allow this product to participate in promotions.",
           "tracksExpiryLabel": "Expiry tracking",
-          "tracksExpiryDescription": "Stock managed by batches with expiry dates.",
+          "tracksExpiryDescription": "Turn this on if you sell products that expire (food, medicine, cosmetics). Stock is entered in batches, each with its own expiry date, instead of a single number.",
+          "tracksExpiryLockedTooltip": "Can't disable: there are batches with active stock. Deplete them from Expiry first.",
           "branchLoadError": "Could not load branches",
-          "initialBatchTitle": "Initial batch (optional)",
+          "initialBatchTitle": "Initial batch",
           "initialBatchDescription": "If you already have stock in transit or storage, register it now. You can add more batches later from Operations → Expiry.",
           "initialBatchBranchLabel": "Branch",
           "initialBatchBranchPlaceholder": "Select a branch",
@@ -4142,16 +4150,17 @@
         },
         "optionsVariants": {
           "simpleLabel": "Simple product",
-          "simpleDescription": "A single price and stock",
+          "simpleDescription": "A single price and stock for the whole product. Ideal if you don't need sizes, colors, or other variations.\n\nE.g. a lamp or a thermos — always sold the same way, no combinations to pick.",
           "withVariantsLabel": "With variants",
-          "withVariantsDescription": "Size, color, or other options",
+          "withVariantsDescription": "Combine options like size or color to generate variants, each with its own price and stock.\n\nE.g. a t-shirt in sizes S/M/L and several colors, or coffee in 250g/500g/1kg bags.",
+          "pickHint": "Choose how you'll sell this product — you can change it later.",
           "priceLabel": "Price",
           "pricePlaceholder": "0.00",
           "stockLabel": "Stock",
           "stockPlaceholder": "0",
           "stockExpiryManagedTooltip": "This product's stock is managed through expiry batches. Manage it from Operations → Expiry.",
           "expiryManageLink": "Go to Expiry",
-          "expiryStockWarning": "This product already has {count} units registered. Create an initial batch in Expiry to keep it in sync.",
+          "expiryStockWarning": "Loaded stock ({stock} u.) doesn't match the sum of active batches ({batches} u.). Check the batches in Expiry.",
           "expiryVariantsNotice": "Expiry tracking applies to all variants. Load batches per variant from Expiry once the product is created.",
           "skuLabel": "SKU",
           "skuPlaceholder": "e.g. PROD-001",
@@ -4160,10 +4169,13 @@
           "barcodePlaceholder": "e.g. 7890123456789",
           "barcodeTooltip": "Product barcode (EAN, UPC, ISBN, etc.)",
           "optionsTitle": "Options",
-          "generateVariants": "Generate variants",
           "addOption": "Add option",
           "noOptions": "No options yet. Add an option like \"Size\" or \"Color\".",
           "newOption": "New option",
+          "newOptionTitle": "New option",
+          "editOptionTitle": "Edit option",
+          "removeOption": "Remove option",
+          "doneButton": "Done",
           "valuesCount": "{count} values",
           "optionNameLabel": "Option name",
           "optionNamePlaceholder": "E.g. Size, Color, Flavor",
@@ -4174,6 +4186,7 @@
           "valuePlaceholder": "E.g. S",
           "valueTooltip": "The option value, for example: S, M, L for Size; Red, Blue for Color.",
           "variantsTitle": "Variants ({count})",
+          "variantsPricedCount": "{priced} of {total} priced",
           "variantColumnVariant": "Variant",
           "variantColumnSku": "SKU",
           "variantColumnPrice": "Price",
@@ -4187,15 +4200,25 @@
           "removeVariant": "Remove variant",
           "unlimitedStockLabel": "Unlimited stock",
           "valueHint": "Press Enter to add. E.g. S · SM · M · L · XL",
-          "additionalOptions": "Additional options",
           "stockInventoryDisabledTooltip": "Enable inventory tracking to record stock for this product.",
-          "priceRequiredHint": "Enter a price to move to the next step."
+          "priceRequiredHint": "Enter a price to move to the next step.",
+          "variantBatchButton": "Batch",
+          "variantBatchNeeded": "This variant still needs its batch",
+          "variantBatchComplete": "Batch set",
+          "variantBatchDrawerTitle": "Initial batch — {variant}",
+          "copyBatchToAll": "All expire on the same day",
+          "copyBatchToAllHint": "Copies branch and expiry date to the other variants with stock. Batch code and quantity stay per variant.",
+          "editChoiceTooltip": "Click to change",
+          "kindChoiceDrawerTitle": "Simple product or with variants?",
+          "typeChoiceDrawerTitle": "Physical or digital?",
+          "cancelButton": "Cancel",
+          "saveButton": "Save"
         },
         "typeSpecific": {
           "physicalLabel": "Physical Product",
-          "physicalDescription": "Requires shipping and has physical dimensions.",
+          "physicalDescription": "Shipped or picked up in store. You'll be able to set stock, weight, and dimensions for shipping.\n\nE.g. clothing, appliances, food — anything that needs packaging and delivery.",
           "digitalLabel": "Digital Product",
-          "digitalDescription": "Instant download, no physical shipping.",
+          "digitalDescription": "Delivered automatically by download once payment is confirmed. No physical stock or shipping needed.\n\nE.g. an ebook, an editable template, or a software license.",
           "weightLabel": "Weight (optional)",
           "widthLabel": "Width (optional)",
           "heightLabel": "Height (optional)",
@@ -4255,6 +4278,10 @@
         "aiQuotaTooltip": "You've reached your plan's monthly AI limit. Upgrade your subscription to continue using it.",
         "title": "How do you want to create your product?",
         "description": "Choose how you'll enter your new product's data.",
+        "barcodeLabel": "Barcode",
+        "barcodeDescription": "Scan the code and we'll pre-fill the data if we find it.",
+        "barcodeFound": "Data pre-filled. Review name, brand, and description.",
+        "barcodeNoMatch": "We couldn't find data for that code. Fill in the fields manually.",
         "scanLabel": "Scan product",
         "scanDescription": "Take a photo and we'll recognize the data automatically.",
         "aiLabel": "Create with AI",
@@ -4274,14 +4301,10 @@
           "subtitle": "Upload your product images. The first image will be the main one."
         },
         "3": {
-          "title": "Options & Variants",
-          "subtitle": "Configure product options (size, color, etc.) to generate variants with individual prices."
+          "title": "Options, Variants & Type",
+          "subtitle": "Configure product options (size, color, etc.), whether it's physical or digital, and generate variants with individual prices."
         },
         "4": {
-          "title": "Product Type",
-          "subtitle": "Select whether your product is physical or digital and configure the specific details."
-        },
-        "5": {
           "title": "Configurations",
           "subtitle": "Configure additional product options."
         }
@@ -4519,14 +4542,10 @@
           "subtitle": "Manage your product images."
         },
         "3": {
-          "title": "Options & Variants",
-          "subtitle": "Update product options and their variants."
+          "title": "Options, Variants & Type",
+          "subtitle": "Update product options, their variants, and whether it's physical or digital."
         },
         "4": {
-          "title": "Product Type",
-          "subtitle": "Update the physical or digital configuration."
-        },
-        "5": {
           "title": "Configurations",
           "subtitle": "Update additional product options."
         }
@@ -5408,7 +5427,15 @@
       "starting": "Starting scanner...",
       "switchCamera": "Switch camera",
       "continuousHint": "Point the camera at the barcode. It will keep scanning automatically.",
-      "singleHint": "Point the camera at the barcode to scan it."
+      "singleHint": "Point the camera at the barcode to scan it.",
+      "goBack": "Back",
+      "manualEntryLink": "Write manually",
+      "manualEntry": {
+        "title": "Write barcode",
+        "description": "Enter the code by hand if you can't scan it.",
+        "placeholder": "Barcode",
+        "submit": "Confirm"
+      }
     },
     "camera": {
       "dialogTitle": "Take photo",

@@ -118,7 +118,7 @@ export function PosStoreSelector() {
 
       <DropDrawerContent>
         <DropDrawerLabel asChild>
-          <Typography variant='muted'>
+          <Typography variant='eyebrow'>
             {t('changeStore')}
           </Typography>
         </DropDrawerLabel>

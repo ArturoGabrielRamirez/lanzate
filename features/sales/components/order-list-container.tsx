@@ -137,7 +137,7 @@ export function OrderListContainer({ orders, total, storeId: _storeId, subdomain
       >
         {orders.length === 0 ? (
           <Item
-            className="flex flex-col gap-2 border-dashed opacity-50 hover:opacity-100 transition-all grow justify-center"
+            className="flex flex-col gap-2 border-dashed md:opacity-50 md:hover:opacity-100 transition-all grow justify-center"
             variant="default"
             layout="vertical"
             icon={<ShoppingBag className="h-4 w-4" />}

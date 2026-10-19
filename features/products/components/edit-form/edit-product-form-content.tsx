@@ -41,6 +41,7 @@ export function EditProductFormContent({
   storeId,
   subdomain,
   canManageStock = false,
+  activeBatchQuantitySum,
 }: EditProductFormContentProps) {
   const t = useTranslations();
   const {
@@ -177,6 +178,8 @@ export function EditProductFormContent({
     <DialogContent size="xl" className="overflow-hidden">
       <ProductFormContent
         entityId={productId}
+        isEditing
+        activeBatchQuantitySum={activeBatchQuantitySum}
         onComplete={handleComplete}
         isSubmitting={isSubmitting}
         navigationLabels={{

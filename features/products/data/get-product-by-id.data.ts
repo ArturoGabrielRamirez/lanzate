@@ -25,6 +25,7 @@ export async function getProductByIdData(
     where: { id: productId },
     include: {
       variants: {
+        where: { deletedAt: null },
         orderBy: { createdAt: 'asc' },
       },
       images: {
@@ -39,7 +40,7 @@ export async function getProductByIdData(
       },
       _count: {
         select: {
-          variants: true,
+          variants: { where: { deletedAt: null } },
           images: true,
           reviews: true,
         },

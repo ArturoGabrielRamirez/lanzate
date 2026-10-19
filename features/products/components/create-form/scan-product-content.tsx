@@ -25,6 +25,7 @@ import {
   DialogTitle,
 } from "@/features/global/components/dialog/dialog";
 import { CameraView } from "@/features/global/components/media/camera/camera-view";
+import { Typography } from "@/features/global/components/typography/typography/typography";
 import { scanProductAction } from "@/features/products/actions/scan-product.action";
 import type {
   ScanPhase,
@@ -196,9 +197,9 @@ export function ScanProductContent({ onComplete, onGoBack, onCancel }: ScanProdu
           )}
 
           <div className="rounded-md border bg-muted/30 p-3">
-            <p className="mb-2 text-xs font-medium text-muted-foreground uppercase tracking-wide">
+            <Typography as="p" variant="eyebrow" weight="medium" className="mb-2 text-xs">
               {t("generatedData")}
-            </p>
+            </Typography>
             <ul className="flex flex-col gap-2">
               {fields.map(({ icon, label, value }) => (
                 <li key={label} className="flex items-start gap-2 text-sm">

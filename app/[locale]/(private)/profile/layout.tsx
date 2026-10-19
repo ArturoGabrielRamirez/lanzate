@@ -26,7 +26,7 @@ export default function ProfileLayout({ children }: PrivateLayoutProps) {
         </Suspense>
         <ProfileTopNav />
       </div>
-      <Container as="section" innerClassName="min-h-0 grid grid-cols-1 lg:grid-cols-[3fr_8fr] xl:grid-cols-[2fr_8fr] 2xl:grid-cols-[250px_1fr] grow" className='grow flex z-20'>
+      <Container as="section" innerClassName="min-h-0 grid grid-cols-1 lg:grid-cols-[3fr_8fr] xl:grid-cols-[2fr_8fr] 2xl:grid-cols-[250px_1fr] grow" className='grow flex z-20 px-0 lg:px-4'>
         <ProfileSideNav />
         <ProfilePageBlueprintFrame>
           {children}

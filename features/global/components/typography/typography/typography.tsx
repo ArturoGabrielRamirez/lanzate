@@ -21,7 +21,9 @@ const typographyVariants = cva("text-foreground", {
             large: "text-lg font-semibold",
             small: "text-sm font-medium leading-none",
             muted: "text-sm text-muted-foreground",
-            "2xs": "text-xs text-muted-foreground",
+            "2xs": "text-2xs text-muted-foreground",
+            eyebrow: "font-mono text-2xs uppercase tracking-wide text-muted-foreground",
+            "eyebrow-sm": "font-mono text-3xs uppercase tracking-wide text-muted-foreground",
         },
         weight: {
             light: "font-light",

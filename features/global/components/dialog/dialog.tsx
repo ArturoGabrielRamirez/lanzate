@@ -46,15 +46,15 @@ import { cn } from "@/features/shadcn/utils/cn"
 
 // ---- Root ----
 
-function Dialog({ responsive = "default", children, ...props }: DialogProps) {
+function Dialog({ responsive = "default", nested = false, children, ...props }: DialogProps) {
     const isMobile = useIsMobile()
     const useDrawer = responsive === "drawer-mobile" && isMobile
 
-    const Root = useDrawer ? Drawer : ShadcnDialog
-
     return (
         <DialogContext.Provider value={{ responsive, isMobile }}>
-            <Root {...props}>{children}</Root>
+            {useDrawer
+                ? <Drawer nested={nested} {...props}>{children}</Drawer>
+                : <ShadcnDialog {...props}>{children}</ShadcnDialog>}
         </DialogContext.Provider>
     )
 }
@@ -98,7 +98,7 @@ const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
                 <DrawerContent
                     ref={ref}
                     data-slot="dialog-content"
-                    className={cn("max-h-[90vh]", className)}
+                    className={cn("max-h-[90vh] bg-card", className)}
                     {...props}
                 >
                     <ModalBlock />
@@ -120,7 +120,7 @@ const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
                         role="dialog"
                         data-slot="dialog-content"
                         className={cn(
-                            "fixed inset-0 z-50 flex flex-col bg-background",
+                            "fixed inset-0 z-50 flex flex-col bg-card",
                             "animate-in fade-in-0 slide-in-from-bottom-4 duration-200",
                             className
                         )}
@@ -144,7 +144,7 @@ const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
             <ShadcnDialogContent
                 ref={ref}
                 data-slot="dialog-content"
-                className={cn(dialogContentVariants({ size }), className)}
+                className={cn(dialogContentVariants({ size }), "bg-card shadow-sm", className)}
                 {...props}
             >
                 <ModalBlock />
@@ -161,7 +161,13 @@ function DialogHeader({ className, ...props }: DialogHeaderProps) {
     const { responsive, isMobile } = useDialogContext()
 
     if (responsive === "drawer-mobile" && isMobile) {
-        return <DrawerHeader data-slot="dialog-header" className={className} {...props} />
+        return (
+            <DrawerHeader
+                data-slot="dialog-header"
+                className={cn("border-b border-border pb-4 mb-2", className)}
+                {...props}
+            />
+        )
     }
 
     if (responsive === "fullscreen-mobile" && isMobile) {
@@ -212,7 +218,7 @@ const DialogTitle = React.forwardRef<HTMLHeadingElement, DialogTitleProps>(
                 <DrawerTitle
                     ref={ref}
                     data-slot="dialog-title"
-                    className={className}
+                    className={cn("font-mono text-lg", className)}
                     {...props}
                 />
             )
@@ -222,7 +228,7 @@ const DialogTitle = React.forwardRef<HTMLHeadingElement, DialogTitleProps>(
             <ShadcnDialogTitle
                 ref={ref}
                 data-slot="dialog-title"
-                className={className}
+                className={cn("font-mono text-lg", className)}
                 {...props}
             />
         )

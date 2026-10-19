@@ -13,6 +13,7 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/features/global/components/dialog/dialog';
+import { Typography } from '@/features/global/components/typography/typography/typography';
 import { MarkdownRenderer } from '@/features/legal/components/markdown-renderer';
 import { parseHeadings } from '@/features/legal/utils/parse-headings';
 import { cn } from '@/features/shadcn/utils/cn';
@@ -81,9 +82,9 @@ function StoreLegalEditForm({ storeId, initialContent }: StoreLegalEditFormProps
                 {headings.length > 0 && (
                     <div className="w-52 shrink-0 border-r border-input flex flex-col bg-muted/20">
                         <div className="px-3 py-2 border-b border-input/60 shrink-0">
-                            <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+                            <Typography as="p" variant="eyebrow-sm" weight="semibold" className="tracking-widest">
                                 {t('sections')}
-                            </p>
+                            </Typography>
                         </div>
                         <div className="overflow-y-auto flex-1 p-1.5 flex flex-col gap-0.5">
                             {sections.map(({ h2, children }) => (
@@ -190,9 +191,9 @@ function StoreLegalEditForm({ storeId, initialContent }: StoreLegalEditFormProps
                                 {headings.length > 0 ? (
                                     <div className="grid grid-cols-[220px_1fr] gap-10 items-start">
                                         <nav className="sticky top-0 self-start bg-background pt-1 pb-6 z-10">
-                                            <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-3">
+                                            <Typography as="p" variant="eyebrow" weight="semibold" className="text-xs tracking-widest mb-3">
                                                 {t('previewContents')}
-                                            </p>
+                                            </Typography>
                                             <ul className="space-y-1.5">
                                                 {headings.map((h) => (
                                                     <li key={h.slug}>

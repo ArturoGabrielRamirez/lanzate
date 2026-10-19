@@ -26,6 +26,7 @@ export async function createFullProductData(
                 isOnSale: input.basicInfo.isOnSale ?? false,
                 allowPromotions: input.basicInfo.allowPromotions ?? true,
                 trackInventory: input.basicInfo.trackInventory ?? true,
+                tracksExpiry: input.basicInfo.tracksExpiry ?? false,
                 seoTitle: input.basicInfo.seoTitle,
                 seoDescription: input.basicInfo.seoDescription,
                 urlSlug: input.basicInfo.urlSlug,
@@ -64,6 +65,7 @@ export async function createFullProductData(
                         cost: variant.cost,
                         barcode: variant.barcode,
                         productId: createdProduct.id,
+                        trackInventory: variant.trackInventory ?? true,
                         weight: variant.weight,
                         weightUnit: variant.weightUnit,
                         width: variant.width,
@@ -188,6 +190,14 @@ export async function createFullProductData(
         include: {
             variants: {
                 orderBy: { createdAt: 'asc' },
+                include: {
+                    // Lets the client match a created variant back to its
+                    // form-local counterpart (by attribute value ids) to
+                    // create per-variant initial lotes after this call returns.
+                    attributeValues: {
+                        select: { attributeValueId: true },
+                    },
+                },
             },
             images: {
                 orderBy: { position: 'asc' },

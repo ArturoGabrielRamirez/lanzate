@@ -23,6 +23,7 @@ export const VALID_ADJUSTMENT_TYPES = [
   BatchAdjustmentType.RECLAMO_PROVEEDOR,
   BatchAdjustmentType.RENOVADO,
   BatchAdjustmentType.CARGA_ERRONEA,
+  BatchAdjustmentType.CORRECCION_CANTIDAD,
 ] as const;
 
 /** Badge variant map for ExpiryStatus display in the batch table. */

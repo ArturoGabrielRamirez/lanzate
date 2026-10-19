@@ -1,10 +1,12 @@
 'use client';
 
-import { AlertTriangle, Bell, CheckCircle, ChevronDown, Minus, Pencil, Plus, Search } from 'lucide-react';
+import { AlertTriangle, Bell, CheckCircle, ChevronDown, Minus, Pencil, Plus, Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Fragment, useRef, useState, useTransition } from 'react';
 
+import { Button } from '@/features/global/components/button/button';
 import { InputField } from '@/features/global/components/form';
+import { Typography } from '@/features/global/components/typography/typography/typography';
 import { handleDisableExpiryTrackingAction } from '@/features/product-expiry/actions/handle-disable-expiry-tracking.action';
 import { handleUpdateExpiryAlertDaysAction } from '@/features/product-expiry/actions/handle-update-expiry-alert-days.action';
 import { BatchRowActions } from '@/features/product-expiry/components/batch-row-actions';
@@ -221,7 +223,23 @@ export function ExpiryTrackedSection({
             value={search}
             inputMode="search"
             onChange={(e) => setSearch(e.currentTarget.value)}
+            className="bg-card! backdrop-blur-xs rounded-[4px]"
+            inputClassName="text-xs md:text-xs"
             startIcon={<Search className="h-4 w-4 text-muted-foreground" />}
+            endIcon={
+              search ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  onClick={() => setSearch('')}
+                  className="h-8 w-8 p-0 hover:bg-transparent rounded-[4px]"
+                  aria-label={t('clearSearch')}
+                >
+                  <X className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground" />
+                </Button>
+              ) : undefined
+            }
           />
         </div>
       </div>
@@ -239,18 +257,18 @@ export function ExpiryTrackedSection({
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border bg-muted/50">
-                  <th className="py-2.5 px-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                  <Typography as="th" variant="eyebrow" weight="medium" className="py-2.5 px-3 text-left text-xs">
                     {t('columns.product')}
-                  </th>
-                  <th className="py-2.5 px-2 text-right text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                  </Typography>
+                  <Typography as="th" variant="eyebrow" weight="medium" className="py-2.5 px-2 text-right text-xs">
                     {t('columns.batches')}
-                  </th>
-                  <th className="py-2.5 px-2 text-left text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                  </Typography>
+                  <Typography as="th" variant="eyebrow" weight="medium" className="py-2.5 px-2 text-left text-xs">
                     {t('columns.status')}
-                  </th>
-                  <th className="py-2.5 px-2 text-left text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                  </Typography>
+                  <Typography as="th" variant="eyebrow" weight="medium" className="py-2.5 px-2 text-left text-xs">
                     {t('columns.notice')}
-                  </th>
+                  </Typography>
                   <th className="py-2.5 px-2" />
                 </tr>
               </thead>
@@ -323,21 +341,21 @@ export function ExpiryTrackedSection({
                       {/* Sub-header row — only shown when expanded and there are batches */}
                       {isExpanded && product.batches.length > 0 && (
                         <tr className="bg-muted/10 border-t border-border/30">
-                          <th className="py-1.5 pl-12 pr-2 text-left text-[10px] font-semibold text-muted-foreground/70 uppercase tracking-widest">
+                          <Typography as="th" variant="eyebrow-sm" weight="semibold" className="py-1.5 pl-12 pr-2 text-left tracking-widest text-muted-foreground/70">
                             {t('subColumns.code')}
-                          </th>
-                          <th className="py-1.5 px-2 text-right text-[10px] font-semibold text-muted-foreground/70 uppercase tracking-widest">
+                          </Typography>
+                          <Typography as="th" variant="eyebrow-sm" weight="semibold" className="py-1.5 px-2 text-right tracking-widest text-muted-foreground/70">
                             {t('subColumns.qty')}
-                          </th>
-                          <th className="py-1.5 px-2 text-left text-[10px] font-semibold text-muted-foreground/70 uppercase tracking-widest">
+                          </Typography>
+                          <Typography as="th" variant="eyebrow-sm" weight="semibold" className="py-1.5 px-2 text-left tracking-widest text-muted-foreground/70">
                             {t('subColumns.expiry')}
-                          </th>
-                          <th className="py-1.5 px-2 text-left text-[10px] font-semibold text-muted-foreground/70 uppercase tracking-widest">
+                          </Typography>
+                          <Typography as="th" variant="eyebrow-sm" weight="semibold" className="py-1.5 px-2 text-left tracking-widest text-muted-foreground/70">
                             {t('subColumns.branch')}
-                          </th>
-                          <th className="py-1.5 px-2 text-left text-[10px] font-semibold text-muted-foreground/70 uppercase tracking-widest">
+                          </Typography>
+                          <Typography as="th" variant="eyebrow-sm" weight="semibold" className="py-1.5 px-2 text-left tracking-widest text-muted-foreground/70">
                             {t('subColumns.status')}
-                          </th>
+                          </Typography>
                           <th />
                         </tr>
                       )}

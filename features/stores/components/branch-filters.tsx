@@ -17,6 +17,7 @@ import {
     DialogTrigger,
 } from "@/features/global/components/dialog/dialog";
 import { InputField } from "@/features/global/components/form";
+import { Typography } from "@/features/global/components/typography/typography/typography";
 import { DEBOUNCE_SEARCH } from "@/features/global/constants";
 import {
     DropdownMenu,
@@ -56,14 +57,6 @@ export function BranchFilters({ className = "", storeId, accountType, currentBra
 
     const [localSearch, setLocalSearch] = useState(params.search);
     const [optimisticSort, setOptimisticSort] = useOptimistic(params.sort);
-
-    // Default to grid on mobile on first mount
-    useEffect(() => {
-        if (window.innerWidth < 768) {
-            void setLayoutParam("grid");
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
 
     // Sync local search with URL (browser back/forward)
     useEffect(() => {
@@ -108,7 +101,7 @@ export function BranchFilters({ className = "", storeId, accountType, currentBra
 
     return (
         <div className={cn("flex flex-col gap-4", className)}>
-            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex gap-2 flex-row lg:items-center lg:justify-between">
                 {/* Left: search + filter status */}
                 <div className="flex flex-1 flex-col gap-3 md:flex-row md:items-center">
                     <div className="flex w-full items-center gap-2">
@@ -148,8 +141,8 @@ export function BranchFilters({ className = "", storeId, accountType, currentBra
 
                         <Button
                             variant="outline"
-                            size="sm"
-                            className="h-9 w-9 shrink-0 p-0 rounded-[4px]"
+                            size="icon-lg"
+                            className="shrink-0 p-0"
                             aria-label={layout === "row" ? t("switchToGrid") : t("switchToRow")}
                             onClick={() => void setLayoutParam(layout === "row" ? "grid" : "row")}
                         >
@@ -160,25 +153,16 @@ export function BranchFilters({ className = "", storeId, accountType, currentBra
                             )}
                         </Button>
 
-                        {storeId && accountType !== undefined && currentBranchCount !== undefined && (
-                            <AddBranchButtonGate
-                                storeId={storeId}
-                                accountType={accountType}
-                                currentBranchCount={currentBranchCount}
-                                className="h-9 gap-1.5 px-3 md:hidden rounded-[4px]"
-                            />
-                        )}
-
                         <Dialog responsive="drawer-mobile" open={isMobileFiltersOpen} onOpenChange={setIsMobileFiltersOpen}>
                             <DialogTrigger asChild>
                                 <Button
                                     variant="outline"
-                                    size="sm"
-                                    className="relative h-9 gap-2 px-3 rounded-[4px]"
+                                    size="lg"
+                                    className="relative"
                                     aria-label={t("openFilters")}
                                 >
                                     <Filter className="h-4 w-4" />
-                                    <span className="text-xs font-medium">{t("filter")}</span>
+                                    <span className="text-xs font-medium hidden md:block">{t("filter")}</span>
                                     {hasActiveFilters ? (
                                         <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
                                             {activeFiltersCount}
@@ -203,9 +187,9 @@ export function BranchFilters({ className = "", storeId, accountType, currentBra
 
                                 <div className="flex flex-col gap-3 px-4 md:px-0">
                                     <div className="flex flex-col gap-1.5">
-                                        <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80">
+                                        <Typography as="div" variant="eyebrow-sm" weight="bold" className="tracking-widest text-muted-foreground/80">
                                             {t("sortSection")}
-                                        </div>
+                                        </Typography>
                                         <DropdownMenu>
                                             <DropdownMenuTrigger asChild>
                                                 <Button variant="outline" className="h-9 text-[11px] w-full justify-between rounded-[4px]">
@@ -266,13 +250,13 @@ export function BranchFilters({ className = "", storeId, accountType, currentBra
                             <div className="flex items-center gap-2 px-1">
                                 {hasActiveFilters && !isPending && (
                                     <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-primary/10 border border-primary/20 h-6">
-                                        <span className="text-[9px] font-bold uppercase text-primary tracking-tighter">{t("badgeFiltered")}</span>
+                                        <Typography as="span" variant="eyebrow-sm" weight="bold" className="text-primary">{t("badgeFiltered")}</Typography>
                                     </div>
                                 )}
                                 {isPending && (
                                     <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-primary/5 border border-primary/10 animate-in fade-in duration-300 h-6">
                                         <div className="h-1 w-1 rounded-full bg-primary animate-bounce" />
-                                        <span className="text-[9px] font-bold uppercase text-primary tracking-tighter">{t("badgeLoading")}</span>
+                                        <Typography as="span" variant="eyebrow-sm" weight="bold" className="text-primary">{t("badgeLoading")}</Typography>
                                     </div>
                                 )}
                             </div>
@@ -282,7 +266,7 @@ export function BranchFilters({ className = "", storeId, accountType, currentBra
 
                 {/* Right: create branch (desktop) */}
                 {storeId && accountType !== undefined && currentBranchCount !== undefined && (
-                    <div className="hidden md:flex items-center gap-2">
+                    <div className="flex items-center gap-2">
                         <AddBranchButtonGate
                             storeId={storeId}
                             accountType={accountType}

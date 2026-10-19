@@ -15,6 +15,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
+import { BRAND_LOGO_RELATIVE_PATH } from '@/features/global/constants/brand-assets.constants';
 import { formatCurrency } from '@/features/global/utils';
 
 let logoBuffer: Buffer | null | undefined;
@@ -22,7 +23,7 @@ let logoBuffer: Buffer | null | undefined;
 function getLogoBuffer(): Buffer | null {
   if (logoBuffer !== undefined) return logoBuffer;
   try {
-    logoBuffer = readFileSync(path.join(process.cwd(), 'public', 'logo.png'));
+    logoBuffer = readFileSync(path.join(process.cwd(), 'public', BRAND_LOGO_RELATIVE_PATH));
   } catch {
     logoBuffer = null;
   }

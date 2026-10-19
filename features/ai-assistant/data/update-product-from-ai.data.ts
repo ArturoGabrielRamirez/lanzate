@@ -78,7 +78,7 @@ export async function updateProductFromAiData(
   // rejecting only the stock part.
   if (input.stock !== undefined) {
     const variantForStock = await prisma.productVariant.findFirst({
-      where: { productId: input.productId },
+      where: { productId: input.productId, deletedAt: null },
       orderBy: { createdAt: 'asc' },
       select: { id: true },
     });
@@ -117,7 +117,7 @@ export async function updateProductFromAiData(
 
   // Step 3: Fetch the first variant (separate query to avoid nested include issues)
   const firstVariant = await prisma.productVariant.findFirst({
-    where: { productId: input.productId },
+    where: { productId: input.productId, deletedAt: null },
     orderBy: { createdAt: 'asc' },
     select: { id: true, price: true },
   });

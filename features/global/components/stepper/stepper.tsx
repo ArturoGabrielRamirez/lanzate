@@ -215,7 +215,7 @@ export function Stepper({
         className={classNames.content}
         disableAnimations={disableAnimations}
       >
-        <div className="w-full overflow-x-hidden overflow-y-auto max-h-[calc(100dvh-15rem)] md:max-h-100">
+        <div className="w-full overflow-x-hidden overflow-y-auto max-h-[calc(90dvh-20rem)] md:max-h-100">
           {stepsArray[currentStep - 1]}
         </div>
       </StepContentWrapper>

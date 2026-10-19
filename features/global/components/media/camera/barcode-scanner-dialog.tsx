@@ -1,11 +1,13 @@
 'use client'
 
-import { ScanLine } from 'lucide-react'
+import { ArrowLeft, ScanLine } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
+import { Button } from '@/features/global/components/button/button'
 import {
   Dialog,
   DialogContent,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog'
@@ -47,11 +49,14 @@ export function BarcodeScannerDialog({
   onScan,
   continuous = false,
   title,
+  onManualEntry,
+  onGoBack,
+  nested = false,
 }: BarcodeScannerDialogProps) {
   const t = useTranslations('media.barcodeScanner');
   const resolvedTitle = title ?? t('dialogTitle');
   return (
-    <Dialog open={open} onOpenChange={onOpenChange} responsive="drawer-mobile">
+    <Dialog open={open} onOpenChange={onOpenChange} responsive="drawer-mobile" nested={nested}>
       <DialogContent size="md" className="p-0 overflow-hidden">
         <DialogHeader className="px-6 pt-6 pb-0">
           <DialogTitle className="flex items-center gap-2">
@@ -60,7 +65,7 @@ export function BarcodeScannerDialog({
           </DialogTitle>
         </DialogHeader>
 
-        <div className="p-6">
+        <div className="p-6 flex flex-col gap-4">
           {/* Unmount BarcodeScannerView when dialog closes to stop the stream */}
           {open && (
             <BarcodeScannerView
@@ -70,7 +75,22 @@ export function BarcodeScannerDialog({
               continuous={continuous}
             />
           )}
+
+          {onManualEntry && (
+            <Button variant="link" className="self-center" onClick={onManualEntry}>
+              {t('manualEntryLink')}
+            </Button>
+          )}
         </div>
+
+        {onGoBack && (
+          <DialogFooter className="px-6 pb-6">
+            <Button variant="outline" onClick={onGoBack}>
+              <ArrowLeft className="mr-2 size-4" />
+              {t('goBack')}
+            </Button>
+          </DialogFooter>
+        )}
       </DialogContent>
     </Dialog>
   )
