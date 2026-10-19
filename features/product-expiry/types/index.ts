@@ -19,6 +19,7 @@ export type {
   BatchListEmptyStateProps,
   BatchProductListFetcherProps,
   RenewalApprovalDialogProps,
+  CorrectionApprovalDialogProps,
   ResolveBatchHoldDialogProps,
   ViewAdjustmentDialogProps,
   NearestExpiryBatchResult,

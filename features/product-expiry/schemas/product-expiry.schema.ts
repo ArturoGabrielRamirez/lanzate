@@ -70,9 +70,11 @@ export const reportBatchSchema = yup.object({
 
 export const approveBatchAdjustmentSchema = yup.object({
   adjustmentId: yup.string().required('El ajuste es obligatorio'),
-  // RENOVADO only: override the auto-derived values
+  // RENOVADO: override the auto-derived values. CORRECCION_CANTIDAD: required
+  // (enforced service-side, see approve-batch-adjustment.service.ts) corrected
+  // quantity — min 0 because a correction may legitimately zero out a batch.
   newExpiryDate: yup.date().optional().nullable().typeError('Ingresá una fecha válida'),
-  newQuantity: yup.number().integer().min(1).optional().nullable(),
+  newQuantity: yup.number().integer().min(0).optional().nullable(),
 });
 
 // ─── Resolve Batch Hold Schema ────────────────────────────────────────────────

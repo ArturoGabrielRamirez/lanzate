@@ -1,9 +1,10 @@
 'use client';
 
-import { AlertTriangle, Bell, CheckCircle, ChevronDown, Minus, Pencil, Plus, Search } from 'lucide-react';
+import { AlertTriangle, Bell, CheckCircle, ChevronDown, Minus, Pencil, Plus, Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Fragment, useRef, useState, useTransition } from 'react';
 
+import { Button } from '@/features/global/components/button/button';
 import { InputField } from '@/features/global/components/form';
 import { Typography } from '@/features/global/components/typography/typography/typography';
 import { handleDisableExpiryTrackingAction } from '@/features/product-expiry/actions/handle-disable-expiry-tracking.action';
@@ -222,7 +223,23 @@ export function ExpiryTrackedSection({
             value={search}
             inputMode="search"
             onChange={(e) => setSearch(e.currentTarget.value)}
+            className="bg-card! backdrop-blur-xs rounded-[4px]"
+            inputClassName="text-xs md:text-xs"
             startIcon={<Search className="h-4 w-4 text-muted-foreground" />}
+            endIcon={
+              search ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  onClick={() => setSearch('')}
+                  className="h-8 w-8 p-0 hover:bg-transparent rounded-[4px]"
+                  aria-label={t('clearSearch')}
+                >
+                  <X className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground" />
+                </Button>
+              ) : undefined
+            }
           />
         </div>
       </div>

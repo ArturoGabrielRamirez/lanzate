@@ -6,6 +6,7 @@ import { useState } from 'react';
 
 
 import { Button } from '@/features/global/components/button/button';
+import { CorrectionApprovalDialog } from '@/features/product-expiry/components/correction-approval-dialog';
 import { RenewalApprovalDialog } from '@/features/product-expiry/components/renewal-approval-dialog';
 import { ReportBatchDialog } from '@/features/product-expiry/components/report-batch-dialog';
 import { ResolveBatchHoldDialog } from '@/features/product-expiry/components/resolve-batch-hold-dialog';
@@ -31,6 +32,8 @@ export function BatchRowActions({
   const [adjustmentOpen, setAdjustmentOpen] = useState(false);
   const [resolveHoldOpen, setResolveHoldOpen] = useState(false);
   const [renewalOpen, setRenewalOpen] = useState(false);
+  const [correctionOpen, setCorrectionOpen] = useState(false);
+  const [approvedCorrectionOpen, setApprovedCorrectionOpen] = useState(false);
 
   const isClosed = batch.quantity === 0;
   const isOnHold = batch.holdStatus === 'PENDING_CREDIT';
@@ -38,6 +41,8 @@ export function BatchRowActions({
   const pendingAdjustment = latestAdjustment?.status === 'PENDING' ? latestAdjustment : null;
   const approvedAdjustment = latestAdjustment?.status === 'APPROVED' ? latestAdjustment : null;
   const isRenewal = pendingAdjustment?.type === BatchAdjustmentType.RENOVADO;
+  const isCorrection = pendingAdjustment?.type === BatchAdjustmentType.CORRECCION_CANTIDAD;
+  const isApprovedCorrection = approvedAdjustment?.type === BatchAdjustmentType.CORRECCION_CANTIDAD;
 
   // Closed batches show approved adjustment detail only
   if (isClosed) {
@@ -104,12 +109,20 @@ export function BatchRowActions({
             </>
           )}
 
-          {/* Sin hold: flujo normal de reporte / edición */}
+          {/* Sin hold, sin pendiente: ver corrección aprobada (si existe) + reportar */}
           {!isOnHold && !pendingAdjustment && (
-            <DropdownMenuItem onClick={() => setReportOpen(true)}>
-              <Flag className="size-4 mr-2" />
-              {t('actions.report')}
-            </DropdownMenuItem>
+            <>
+              {isApprovedCorrection && (
+                <DropdownMenuItem onClick={() => setApprovedCorrectionOpen(true)}>
+                  <ClipboardList className="size-4 mr-2" />
+                  {t('actions.viewCorrection')}
+                </DropdownMenuItem>
+              )}
+              <DropdownMenuItem onClick={() => setReportOpen(true)}>
+                <Flag className="size-4 mr-2" />
+                {t('actions.report')}
+              </DropdownMenuItem>
+            </>
           )}
 
           {!isOnHold && pendingAdjustment && (
@@ -122,7 +135,13 @@ export function BatchRowActions({
                 <>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem
-                    onClick={() => isRenewal ? setRenewalOpen(true) : setAdjustmentOpen(true)}
+                    onClick={() =>
+                      isRenewal
+                        ? setRenewalOpen(true)
+                        : isCorrection
+                          ? setCorrectionOpen(true)
+                          : setAdjustmentOpen(true)
+                    }
                   >
                     <ClipboardCheck className="size-4 mr-2" />
                     {t('actions.viewReport')}
@@ -144,8 +163,8 @@ export function BatchRowActions({
         />
       )}
 
-      {/* Pending non-renewal adjustment: view + approve */}
-      {pendingAdjustment && !isRenewal && (
+      {/* Pending adjustment, generic type (not RENOVADO/CORRECCION_CANTIDAD which have their own dialogs): view + approve */}
+      {pendingAdjustment && !isRenewal && !isCorrection && (
         <ViewAdjustmentDialog
           adjustment={pendingAdjustment}
           subdomain={subdomain}
@@ -174,6 +193,29 @@ export function BatchRowActions({
           subdomain={subdomain}
           open={renewalOpen}
           onOpenChange={setRenewalOpen}
+        />
+      )}
+
+      {/* CORRECCION_CANTIDAD: correction approval dialog (approver enters the corrected quantity) */}
+      {pendingAdjustment && isCorrection && (
+        <CorrectionApprovalDialog
+          adjustment={pendingAdjustment}
+          batch={batch}
+          subdomain={subdomain}
+          open={correctionOpen}
+          onOpenChange={setCorrectionOpen}
+        />
+      )}
+
+      {/* Approved CORRECCION_CANTIDAD on an active, non-held batch: view corrected quantity */}
+      {!isOnHold && !pendingAdjustment && isApprovedCorrection && approvedAdjustment && (
+        <ViewAdjustmentDialog
+          adjustment={approvedAdjustment}
+          subdomain={subdomain}
+          open={approvedCorrectionOpen}
+          onOpenChange={setApprovedCorrectionOpen}
+          readOnly
+          batchQuantity={batch.quantity}
         />
       )}
 

@@ -826,7 +826,8 @@
       "productHasActiveBatches": "Can't disable: the product has batches with active stock. Deplete them or set them to zero from Expiry before disabling expiry tracking.",
       "createFailed": "Failed to create batch",
       "actionFailed": "Failed to perform action on batch",
-      "ownerPendingDeletion": "Batches can't be created while there's a pending account deletion — yours or the store owner's."
+      "ownerPendingDeletion": "Batches can't be created while there's a pending account deletion — yours or the store owner's.",
+      "correctedQuantityRequired": "The corrected quantity is required."
     },
     "employees": {
       "cannotInviteSelf": "The store owner cannot accept an invitation as an employee",
@@ -2784,6 +2785,7 @@
         "viewReport": "View pending report",
         "viewApproved": "View approved adjustment",
         "viewClaimApproved": "View supplier claim",
+        "viewCorrection": "View correction",
         "resolveHold": "Credit received",
         "noPendingReport": "No report on record"
       },
@@ -2862,6 +2864,8 @@
         "typeRenovado": "Renewed by Supplier",
         "typeCargaErronea": "Entry Error",
         "typeCargaErroneaDescription": "The batch was entered by mistake. No financial impact.",
+        "typeCorreccionCantidad": "Quantity Correction",
+        "typeCorreccionCantidadDescription": "The corrected quantity is entered when the report is approved.",
         "reasonLabel": "Reason",
         "reasonPlaceholder": "Describe the reason for this report (min 5 characters)...",
         "costAmountLabel": "Cost amount (ARS)",
@@ -2892,6 +2896,18 @@
         "expiryDateRequired": "The new expiry date is required.",
         "cancel": "Cancel",
         "submit": "Approve renewal"
+      },
+      "correction": {
+        "dialogTitle": "Approve Quantity Correction",
+        "dialogDescription": "Review the report's reason and enter the batch's corrected quantity.",
+        "dialogTitleApproved": "Quantity Correction Approved",
+        "dialogDescriptionApproved": "This batch's quantity was corrected through the following adjustment.",
+        "reasonLabel": "Report reason",
+        "originalSummary": "Current quantity: {quantity} units",
+        "newQuantityLabel": "Corrected quantity",
+        "quantityRequired": "The corrected quantity is required.",
+        "cancel": "Cancel",
+        "submit": "Approve correction"
       },
       "create": {
         "dialogTitle": "Add Batch",

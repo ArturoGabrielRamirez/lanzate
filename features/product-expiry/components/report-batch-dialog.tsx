@@ -161,10 +161,18 @@ export function ReportBatchDialog({
               <option value={BatchAdjustmentType.CARGA_ERRONEA}>
                 {t('report.typeCargaErronea')}
               </option>
+              <option value={BatchAdjustmentType.CORRECCION_CANTIDAD}>
+                {t('report.typeCorreccionCantidad')}
+              </option>
             </select>
             {type === BatchAdjustmentType.CARGA_ERRONEA && (
               <p className="text-xs text-muted-foreground">
                 {t('report.typeCargaErroneaDescription')}
+              </p>
+            )}
+            {type === BatchAdjustmentType.CORRECCION_CANTIDAD && (
+              <p className="text-xs text-muted-foreground">
+                {t('report.typeCorreccionCantidadDescription')}
               </p>
             )}
           </div>

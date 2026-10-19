@@ -223,6 +223,7 @@ enum BatchAdjustmentType {
   RECLAMO_PROVEEDOR
   RENOVADO
   CARGA_ERRONEA
+  CORRECCION_CANTIDAD
 }
 
 enum BatchAdjustmentStatus {

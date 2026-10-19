@@ -847,7 +847,8 @@
       "productHasActiveBatches": "No se puede desactivar: el producto tiene lotes con stock activo. Agotalos o ajustalos a cero desde Vencimientos antes de desactivar el control de vencimientos.",
       "createFailed": "No se pudo crear el lote",
       "actionFailed": "No se pudo realizar la accion sobre el lote",
-      "ownerPendingDeletion": "No se pueden crear lotes mientras haya un borrado de cuenta pendiente — tuyo o del dueño de la tienda."
+      "ownerPendingDeletion": "No se pueden crear lotes mientras haya un borrado de cuenta pendiente — tuyo o del dueño de la tienda.",
+      "correctedQuantityRequired": "La cantidad corregida es obligatoria."
     }
   },
   "success": {
@@ -2793,6 +2794,7 @@
         "viewReport": "Ver reporte pendiente",
         "viewApproved": "Ver ajuste aprobado",
         "viewClaimApproved": "Ver reclamo al proveedor",
+        "viewCorrection": "Ver corrección",
         "resolveHold": "Crédito recibido",
         "noPendingReport": "Sin reporte asociado"
       },
@@ -2871,6 +2873,8 @@
         "typeRenovado": "Renovado por proveedor",
         "typeCargaErronea": "Error de carga",
         "typeCargaErroneaDescription": "El lote fue ingresado por error. No genera impacto económico.",
+        "typeCorreccionCantidad": "Corrección de cantidad",
+        "typeCorreccionCantidadDescription": "La cantidad corregida se ingresa al aprobar el reporte.",
         "reasonLabel": "Motivo",
         "reasonPlaceholder": "Describí el motivo del reporte (mínimo 5 caracteres)...",
         "costAmountLabel": "Monto de la pérdida (ARS)",
@@ -2901,6 +2905,18 @@
         "expiryDateRequired": "La nueva fecha de vencimiento es obligatoria.",
         "cancel": "Cancelar",
         "submit": "Aprobar renovación"
+      },
+      "correction": {
+        "dialogTitle": "Aprobar corrección de cantidad",
+        "dialogDescription": "Revisá el motivo del reporte e ingresá la cantidad corregida del lote.",
+        "dialogTitleApproved": "Corrección de cantidad aprobada",
+        "dialogDescriptionApproved": "La cantidad de este lote fue corregida mediante el siguiente ajuste.",
+        "reasonLabel": "Motivo del reporte",
+        "originalSummary": "Cantidad actual: {quantity} unidades",
+        "newQuantityLabel": "Cantidad corregida",
+        "quantityRequired": "La cantidad corregida es obligatoria.",
+        "cancel": "Cancelar",
+        "submit": "Aprobar corrección"
       },
       "create": {
         "dialogTitle": "Registrá un lote",

@@ -1,0 +1,2 @@
+-- AlterEnum
+ALTER TYPE "BatchAdjustmentType" ADD VALUE 'CORRECCION_CANTIDAD';
