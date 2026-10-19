@@ -8,7 +8,6 @@ export interface FixedNavLabels {
   operations: string
   history: string
   analytics: string
-  promotions: string
   settings: string
   guide: string
 }
@@ -22,6 +21,7 @@ export interface SubNavLabels {
   suppliers: string
   supplierOrders: string
   expiry: string
+  promotions: string
   general: string
   payments: string
   mpAccount: string

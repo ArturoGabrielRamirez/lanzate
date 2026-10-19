@@ -47,6 +47,7 @@ export function StoreSideNav({ subdomain, accessContext }: StoreSideNavProps) {
     suppliers: t("suppliers"),
     supplierOrders: t("supplierOrders"),
     expiry: t("expiry"),
+    promotions: t("promotions"),
     general: t("general"),
     payments: t("payments"),
     mpAccount: t("mpAccount"),
@@ -86,6 +87,7 @@ export function StoreSideNav({ subdomain, accessContext }: StoreSideNavProps) {
     : segment === "products"
     ? allSectionItems.filter((_: NavBtn, idx: number) => {
         if (idx === 1) return canSeeSection(accessContext, ["can_manage_stock"]);
+        if (idx === 2) return canSeeSection(accessContext, ["can_manage_promotions"]);
         return true;
       })
     // Settings sub-nav: Danger Zone (delete store) is owner-only — deleting a
