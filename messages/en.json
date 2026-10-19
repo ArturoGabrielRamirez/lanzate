@@ -3403,7 +3403,9 @@
     },
     "actions": {
       "cancel": "Cancel",
-      "confirm": "Confirm"
+      "confirm": "Confirm",
+      "expand": "Expand",
+      "collapse": "Collapse"
     },
     "mediaSelector": {
       "avatarTitle": "Change Avatar",

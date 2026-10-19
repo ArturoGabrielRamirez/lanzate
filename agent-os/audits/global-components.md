@@ -34,7 +34,7 @@ Fecha: 2026-10-19 · Base: dev @ v0.103.3 · Solo lectura, sin cambios de códig
 ## 2. `<button>` — clasificación
 
 ### A. Icono solo / acción chica → `Button variant="ghost" size="icon-xs|icon-sm"` (≈22)
-- Trigger de tooltip informativo, patrón idéntico `flex h-7 w-7 … text-muted-foreground hover:bg-muted` en 6 cards de settings: `settings/payments/{minimums-taxes,payment-settings,shipping-settings}-card.tsx`, `settings/pos/{pos-checkout,pos-display,pos-permissions}-card.tsx`. **Candidato a extraer un `InfoTooltipButton` global** (una sola pieza en vez de 6 copias).
+- **Corrección (3b):** los 6 botones `h-7 w-7` de `settings/payments/*` y `settings/pos/*` no eran tooltips informativos sino el chevron de expandir/contraer de la card. Se extrajo `ExpandToggleButton` (`features/global/components/button/expand-toggle-button.tsx`) y se adoptó en esas 6 cards. Quedan otros chevrones de expandir sin migrar (p. ej. `order-card-row`, `payment-card-row`, `product-card-row`, `legal-edit-form`).
 - Cerrar / acciones de Navi: `panel-header-content.tsx:38`, `navi-chat-card.tsx:340`, `navi-bubble.tsx:47`, `navi-store-selector.tsx`.
 - `order-refund-dialog.tsx:101`, `payment-card-row.tsx:233`, `schedule-card.tsx:129`, `storefront-home.tsx:112` (carrito, tiene TODO), `post-checkout-banner.tsx:57`.
 - Stepper `+/−` dentro de `form/number-field.tsx:184` (ya es un componente global: migrar adentro).
@@ -191,7 +191,7 @@ Escaneo por patrones de uso (conteos de archivos; no se leyó cada uno). Cubre l
 | Sub-rama | Contenido | Tamaño |
 |----------|-----------|--------|
 | 3a `refactor/remove-dead-shadcn-components` | Borrar los 3 archivos muertos | XS |
-| 3b `refactor/global-ui-primitives` | Crear `Checkbox`; extraer `InfoTooltipButton`; decidir `ToggleGroup`/`SelectableChip` | S |
+| 3b `refactor/global-ui-primitives` | Crear `Checkbox`; extraer `ExpandToggleButton`; decidir `ToggleGroup`/`SelectableChip` | S |
 | 3c `refactor/native-form-controls` | `<input>`/`<select>`/`<textarea>`/checkbox → globales (empleados, sale-events, legal, expiry, checkout, alerts, filtros) | M-L |
 | 3d `refactor/native-buttons-a-b` | Grupos A y B (iconos y links) | M |
 | 3e `refactor/native-buttons-c-d` | Grupos C y D (cookie-banner, forms legales, Navi, acordeón guide, toggles) | M-L |
