@@ -342,6 +342,15 @@ export interface DeductBatchInventoryFifoParams {
   variantId: string;
   branchId: string;
   quantityToDeduct: number;
+  /**
+   * The OrderItem this deduction is fulfilling. Required at the type level,
+   * but nullable at the value level: some reservation rows have no linked
+   * OrderItem (see consumeOrderReservations caller). When null, stock is
+   * still deducted from the batch as before — only the BatchConsumption
+   * audit row is skipped (same "best effort, never block the sale"
+   * philosophy already used throughout this file).
+   */
+  orderItemId: string | null;
   tx: PrismaTransactionClient;
 }
 

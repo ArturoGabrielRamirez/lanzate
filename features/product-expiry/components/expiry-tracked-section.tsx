@@ -1,6 +1,6 @@
 'use client';
 
-import { AlertTriangle, Bell, CheckCircle, ChevronDown, Minus, Package, Pencil, Plus, Search, X } from 'lucide-react';
+import { AlertTriangle, Bell, BellOff, CheckCircle, ChevronDown, Minus, MoreHorizontal, Package, Pencil, Plus, Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRef, useState, useTransition } from 'react';
 
@@ -24,6 +24,15 @@ import { ExpiryTrackedColumnHeader } from '@/features/product-expiry/components/
 import { DEFAULT_EXPIRY_THRESHOLD_DAYS, STATUS_BADGE_VARIANT, STATUS_LEFT_BORDER } from '@/features/product-expiry/constants';
 import type { AlertDaysEditorProps, BatchSubRowProps, ExpiryStatus, ExpiryTrackedSectionProps, TrackedProductRow } from '@/features/product-expiry/types';
 import { getVariantDisplayLabel } from '@/features/product-expiry/utils/get-variant-display-label';
+import {
+  DropDrawer,
+  DropDrawerContent,
+  DropDrawerGroup,
+  DropDrawerItem,
+  DropDrawerLabel,
+  DropDrawerSeparator,
+  DropDrawerTrigger,
+} from '@/features/shadcn/components/ui/dropdrawer';
 import { cn } from '@/features/shadcn/utils/cn';
 import { Link } from '@/i18n/navigation';
 
@@ -220,6 +229,10 @@ function TrackedProductCardRow({
   const t = useTranslations('store.productExpiry.trackedSection');
   const [expanded, setExpanded] = useState(true);
 
+  function handleDisable() {
+    void handleDisableExpiryTrackingAction(subdomain, product.id);
+  }
+
   function handleCardClick(event: React.MouseEvent<HTMLDivElement>) {
     const target = event.target as HTMLElement;
 
@@ -297,25 +310,78 @@ function TrackedProductCardRow({
       </BaseCardContent>
 
       <BaseCardFooter align="center" className="gap-1.5">
-        <Button
-          type="button"
-          data-testid={`add-batch-btn-${product.id}`}
-          size="sm"
-          onClick={() => onAddBatch(product)}
-        >
-          <Plus className="size-3" />
-          {t('addBatch')}
-        </Button>
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          disabled={product.activeBatchCount > 0}
-          tooltip={product.activeBatchCount > 0 ? t('disableTooltip') : undefined}
-          onClick={() => void handleDisableExpiryTrackingAction(subdomain, product.id)}
-        >
-          {t('disable')}
-        </Button>
+        {/* Mobile/tablet: three-dots → DropDrawer */}
+        <div className="lg:hidden">
+          <DropDrawer>
+            <DropDrawerTrigger asChild>
+              <Button
+                type="button"
+                variant="outline"
+                size="icon-sm"
+                aria-label={t('moreActionsAria')}
+                data-row-interactive="true"
+              >
+                <MoreHorizontal />
+              </Button>
+            </DropDrawerTrigger>
+            <DropDrawerContent>
+              <DropDrawerLabel className="flex flex-col">
+                <span className="text-sm font-semibold">{product.name}</span>
+                <span className="text-xs text-muted-foreground tabular-nums">
+                  {product.activeBatchCount} {t('columns.batches').toLowerCase()}
+                </span>
+              </DropDrawerLabel>
+              <DropDrawerSeparator />
+              <DropDrawerGroup>
+                <DropDrawerItem onSelect={() => onAddBatch(product)}>
+                  <Plus className="h-4 w-4 mr-2" />
+                  {t('addBatch')}
+                </DropDrawerItem>
+                <DropDrawerItem
+                  onSelect={handleDisable}
+                  disabled={product.activeBatchCount > 0}
+                >
+                  <BellOff className="h-4 w-4 mr-2" />
+                  <span className="flex flex-col text-left">
+                    <span>{t('disable')}</span>
+                    {product.activeBatchCount > 0 && (
+                      <span className="text-xs text-muted-foreground">{t('disableTooltip')}</span>
+                    )}
+                  </span>
+                </DropDrawerItem>
+              </DropDrawerGroup>
+            </DropDrawerContent>
+          </DropDrawer>
+        </div>
+
+        {/* Desktop lg+: icon buttons */}
+        <div className="hidden lg:flex items-center gap-1.5">
+          <Button
+            type="button"
+            data-testid={`add-batch-btn-${product.id}`}
+            size="icon-sm"
+            variant="outline"
+            data-row-interactive="true"
+            aria-label={t('addBatchAria')}
+            tooltip={t('addBatchAria')}
+            onClick={() => onAddBatch(product)}
+          >
+            <Plus className="size-4" />
+          </Button>
+          <Button
+            type="button"
+            size="icon-sm"
+            variant="outline"
+            data-row-interactive="true"
+            disabled={product.activeBatchCount > 0}
+            aria-label={t('disableAria')}
+            tooltip={product.activeBatchCount > 0 ? t('disableTooltip') : t('disableAria')}
+            onClick={handleDisable}
+          >
+            <BellOff className="size-4" />
+          </Button>
+        </div>
+
         <Button
           variant="outline"
           size="icon-sm"

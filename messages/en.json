@@ -2939,8 +2939,11 @@
         "searchPlaceholder": "Search by name…",
         "alertDaysUnit": "days",
         "addBatch": "Batch",
+        "addBatchAria": "Add batch",
         "disable": "Disable",
+        "disableAria": "Disable tracking",
         "disableTooltip": "Close all active batches before disabling",
+        "moreActionsAria": "More actions",
         "expandAria": "View batches",
         "collapseAria": "Hide batches",
         "statusLabels": {

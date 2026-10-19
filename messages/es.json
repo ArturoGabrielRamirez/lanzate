@@ -2948,8 +2948,11 @@
         "searchPlaceholder": "Buscar por nombre…",
         "alertDaysUnit": "días",
         "addBatch": "Lote",
+        "addBatchAria": "Agregar lote",
         "disable": "Desactivar",
+        "disableAria": "Desactivar seguimiento",
         "disableTooltip": "Cerrá todos los lotes activos antes de desactivar",
+        "moreActionsAria": "Más acciones",
         "expandAria": "Ver lotes",
         "collapseAria": "Ocultar lotes",
         "statusLabels": {
