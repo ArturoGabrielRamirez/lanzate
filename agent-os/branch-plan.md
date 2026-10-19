@@ -587,6 +587,27 @@ Mostrar "otros locales cobran entre $X y $Y" implica exponer datos financieros d
 
 ---
 
+
+---
+
+## Plan de ramas — pendientes verificados (2026-10-19)
+
+Fuente: `agent-os/audits/pending-review-2026-10-19.md`. Orden de ejecución:
+
+| # | Rama | Cubre | Estado |
+|---|------|-------|--------|
+| 1 | `fix/storefront-fake-reviews` | Rating falso 4.5/23 en página pública de producto; "Cargar más" que no hacía nada; email de reviewers expuesto al cliente | En curso |
+| 2 | `fix/expiry-batch-validation` + `fix/pos-drawer-i18n` | Lote para producto sin `tracksExpiry`; enable/disable tracking sin service; `p.status` crudo en drawer POS (B8); key huérfana `error.noConnection` (B11) | Pendiente |
+| 3 | `refactor/global-components-sweep` | `<button>` (64), `<input>` (24), `<select>`/`<textarea>` (13) nativos → globales; revisar `features/shadcn/` (bottom-menu, dynamic-toolbar, discover-button) | Pendiente |
+| 4 | `refactor/design-tokens-and-types` | Colores hardcodeados (87), types dentro de `.tsx` (52), strings sin i18n en Navi y guía (B2/B4) | Pendiente |
+| 5 | `refactor/orders-yup-schemas` | `createOrderRefundAction` y filtros de `getStoreOrdersAction` con Yup (B5/B6) | Pendiente |
+| 6 | `fix/cleanup-is-on-sale` | `isOnSale` en 17 archivos + migración (agrupar con otra rama que toque Prisma) | Pendiente |
+| 7 | `fix/cleanup-todos-and-stubs` | 8 TODOs restantes; página vieja `products/expiry` (solo redirect) | Pendiente |
+| — | `feature/eslint-conventions` | Reglas AST para nativos/types/colores, con el compañero senior; evita que 3 y 4 se reacumulen | Diferida |
+| — | `feature/waitlist-signup` | Subir antes de la 3 si el lanzamiento es pronto | Diferida |
+
+Aparte: tests manuales de `navi-reliability` (ver memoria `project_navi_reliability_pending_tests`).
+
 ## Versión actual
 **v0.103.0** — dev estable
 

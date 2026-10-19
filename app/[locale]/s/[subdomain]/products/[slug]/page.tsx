@@ -23,6 +23,7 @@ import { Title } from '@/features/global/components/typography/title/title';
 import { getProductBySlugAction } from '@/features/products/actions';
 import { ProductImageGallery } from '@/features/products/components/product-image-gallery';
 import { ProductReviews } from '@/features/products/components/product-reviews';
+import { getProductReviewsData } from '@/features/products/data/get-product-reviews.data';
 import type { ProductDetailPageProps } from '@/features/products/types/components';
 import type { VariantWithRelations } from '@/features/products/types/product-detail.types';
 import { resolveEffectivePrice } from '@/features/sale-events/services/resolve-effective-price.service';
@@ -147,8 +148,7 @@ export default async function ProductDetailPage({
     activeEventName: eventResults[i]?.eventName ?? null,
   })) as unknown as VariantWithRelations[];
 
-  const averageRating = 4.5; // TODO: Calculate from reviews
-  const totalReviews = 23;   // TODO: Get from reviews count
+  const reviewsPage = await getProductReviewsData(product.id);
 
   return (
     <Container innerClassName="py-8">
@@ -210,9 +210,9 @@ export default async function ProductDetailPage({
             >
               <ProductReviews
                 productId={product.id}
-                initialReviews={[]}
-                averageRating={averageRating}
-                totalReviews={totalReviews}
+                initialReviews={reviewsPage.reviews}
+                averageRating={reviewsPage.averageRating}
+                totalReviews={reviewsPage.total}
               />
             </Suspense>
           </div>

@@ -19,6 +19,8 @@ import { useState, useCallback } from 'react';
 
 import { Button } from "@/features/global/components/button/button";
 import { formatNumber } from "@/features/global/utils";
+import { getProductReviewsAction } from '@/features/products/actions/get-product-reviews.action';
+import { PRODUCT_DEFAULT_PAGE_SIZE } from '@/features/products/constants';
 import type {
   ProductReviewsProps,
   ReviewSummaryProps
@@ -136,9 +138,9 @@ export function ProductReviews({
   className = ""
 }: ProductReviewsProps) {
   const t = useTranslations("products.reviews");
-  const [reviews] = useState(initialReviews);
+  const [reviews, setReviews] = useState(initialReviews);
   const [loadingMore, setLoadingMore] = useState(false);
-  const [hasMore] = useState(true);
+  const hasMore = reviews.length < totalReviews;
 
   const handleLoadMore = useCallback(async () => {
     if (loadingMore || !hasMore) return;
@@ -146,18 +148,17 @@ export function ProductReviews({
     setLoadingMore(true);
 
     try {
-      // TODO: Implement pagination with real API
-      // const response = await getProductReviewsAction(productId, reviews.length, 5);
-      // if (!response.hasError && response.payload) {
-      //   setReviews(prev => [...prev, ...response.payload.reviews]);
-      //   setHasMore(response.payload.reviews.length === 5);
-      // }
+      const nextPage = Math.floor(reviews.length / PRODUCT_DEFAULT_PAGE_SIZE) + 1;
+      const response = await getProductReviewsAction(productId, nextPage, PRODUCT_DEFAULT_PAGE_SIZE);
+      if (!response.hasError && response.payload) {
+        const { reviews: nextReviews } = response.payload;
+        setReviews(prev => [...prev, ...nextReviews]);
+      }
     } catch (error) {
       console.error('Error loading more reviews:', error);
     } finally {
       setLoadingMore(false);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [productId, loadingMore, hasMore, reviews.length]);
 
   return (
