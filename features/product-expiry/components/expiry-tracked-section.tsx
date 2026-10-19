@@ -218,7 +218,30 @@ function TrackedProductCardRow({
   onAddBatch: (product: TrackedProductRow) => void;
 }) {
   const t = useTranslations('store.productExpiry.trackedSection');
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(true);
+
+  function handleCardClick(event: React.MouseEvent<HTMLDivElement>) {
+    const target = event.target as HTMLElement;
+
+    // Deja pasar los clicks sobre elementos interactivos
+    // (link del nombre, botones de acciones, editor de días, etc.)
+    if (target.closest('a, button, input, select, textarea, [role="button"], [role="link"]')) {
+      return;
+    }
+
+    // Los clicks dentro del panel de lotes no colapsan la fila:
+    // evita colapsos accidentales al seleccionar texto o usar la tabla.
+    if (target.closest('[data-slot="base-card-expandable"]')) {
+      return;
+    }
+
+    // No togglear si el usuario venía seleccionando texto
+    if (window.getSelection()?.toString()) {
+      return;
+    }
+
+    setExpanded((v) => !v);
+  }
 
   return (
     <BaseCard
@@ -231,14 +254,15 @@ function TrackedProductCardRow({
       expandable
       expanded={expanded}
       onExpandedChange={setExpanded}
+      onClick={handleCardClick}
       padding="none"
       columnGap="none"
       className={cn(
-        'border-0 shadow-none',
+        'cursor-pointer border-0 shadow-none',
         STATUS_LEFT_BORDER[product.worstStatus],
         '*:data-[slot=base-card-content]:border-l-0',
-        'md:grid! md:grid-cols-[2fr_80px_120px_190px]',
-        'xl:grid-cols-[2fr_80px_120px_140px_190px]',
+        'md:grid! md:grid-cols-[2fr_80px_120px_220px]',
+        'xl:grid-cols-[2fr_80px_120px_140px_220px]',
         'md:*:data-[slot=base-card-content]:border-l',
       )}
     >
@@ -297,13 +321,15 @@ function TrackedProductCardRow({
           size="icon-sm"
           onClick={() => setExpanded((v) => !v)}
           aria-label={expanded ? t('collapseAria') : t('expandAria')}
+          aria-expanded={expanded}
+          aria-controls={`batches-${product.id}`}
         >
           <ChevronDown className={cn('h-4 w-4 transition-transform duration-200', expanded && 'rotate-180')} />
         </Button>
       </BaseCardFooter>
 
-      <BaseCardExpandable>
-        <div className="bg-muted/30 px-3 py-3">
+      <BaseCardExpandable id={`batches-${product.id}`}>
+        <div className="cursor-default bg-muted/30 px-3 py-3">
           {/* Lotes + Estado + Aviso — solo visible en mobile/tablet (columnas ocultas en md/xl) */}
           <div className="flex flex-wrap items-center gap-2 mb-3 xl:hidden">
             <span className="text-xs text-muted-foreground">
@@ -386,7 +412,7 @@ export function ExpiryTrackedSection({
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       <div className="flex items-center gap-3 flex-wrap">
         <div className="w-full max-w-xs">
           <InputField
