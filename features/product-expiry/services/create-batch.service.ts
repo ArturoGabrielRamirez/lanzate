@@ -21,11 +21,15 @@ export async function createBatchService(
   // Validate product belongs to store
   const product = await prisma.product.findUnique({
     where: { id: input.productId, storeId: input.storeId },
-    select: { id: true, expiryAlertDaysOverride: true },
+    select: { id: true, tracksExpiry: true, expiryAlertDaysOverride: true },
   });
 
   if (!product) {
     throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.BATCH_NOT_FOUND);
+  }
+
+  if (!product.tracksExpiry) {
+    throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.PRODUCT_NOT_TRACKING_EXPIRY);
   }
 
   // Validate branch belongs to store

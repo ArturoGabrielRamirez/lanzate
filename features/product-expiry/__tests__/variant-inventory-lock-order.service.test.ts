@@ -76,7 +76,7 @@ beforeEach(() => {
 
 describe('createBatchService — VariantInventory lock ordering (hallazgo 2)', () => {
   it('takes a FOR UPDATE lock on variant_inventory before reading the batch aggregate', async () => {
-    mockProductFindUnique.mockResolvedValue({ id: PRODUCT_ID, expiryAlertDaysOverride: null });
+    mockProductFindUnique.mockResolvedValue({ id: PRODUCT_ID, tracksExpiry: true, expiryAlertDaysOverride: null });
     mockBranchFindUnique.mockResolvedValue({ id: BRANCH_ID });
     mockAlertSettingsFindUnique.mockResolvedValue({ expiryAlertDaysThreshold: 7 });
 
