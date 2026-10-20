@@ -1,6 +1,7 @@
 export { createBatchData } from '@/features/product-expiry/data/create-batch.data';
 export { getBatchesByProductData } from '@/features/product-expiry/data/get-batches-by-product.data';
 export { getBatchesByStoreData } from '@/features/product-expiry/data/get-batches-by-store.data';
+export { getBatchAdjustmentsByStoreData } from '@/features/product-expiry/data/get-batch-adjustments-by-store.data';
 export { getNearestExpiryBatchData } from '@/features/product-expiry/data/get-nearest-expiry-batch.data';
 export { createBatchAdjustmentData } from '@/features/product-expiry/data/create-batch-adjustment.data';
 export { updateBatchAdjustmentReportData } from '@/features/product-expiry/data/update-batch-adjustment-report.data';

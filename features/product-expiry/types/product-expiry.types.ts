@@ -12,6 +12,7 @@ import type {
   ProductBatch,
   BatchAdjustment,
   BatchAdjustmentType,
+  BatchAdjustmentStatus,
   BatchHoldStatus,
 } from '@prisma/client';
 import type { ReactNode } from 'react';
@@ -56,6 +57,36 @@ export type ProductBatchRow = ProductBatchWithRelations & {
   expiryStatus: ExpiryStatus;
 };
 
+/**
+ * Minimal batch reference for dialogs that only read the batch's current
+ * quantity (RenewalApprovalDialog, CorrectionApprovalDialog) — derived from
+ * ProductBatchRow via Pick so it can't drift from the real shape. Lets these
+ * dialogs be opened from a list context (e.g. a store-wide reports list)
+ * where only the BatchAdjustment's own `include` is available, with no need
+ * to re-fetch the full relation-laden row.
+ */
+export type BatchQuantityRef = Pick<ProductBatchRow, 'quantity'>;
+
+/**
+ * Minimal batch reference for ReportBatchDialog's suggested-loss-amount
+ * calculation (quantity × unit cost/price, falling back from the batch's own
+ * variant to the product's first variant) — same minimal-shape intent as
+ * BatchQuantityRef above.
+ *
+ * `cost`/`price` are plain `number` here, NOT the live `Decimal` Prisma
+ * returns on ProductVariant — a BatchAdjustment fetched via a server action
+ * (get-batch-adjustments-by-store.action.ts) must serialize Decimal to
+ * number before crossing the client boundary, so any caller building this
+ * from a live ProductBatchRow (e.g. batch-row-actions.tsx) must do the same
+ * `.toNumber()` conversion itself before passing it in.
+ */
+export type ReportBatchPricingContext = {
+  id: ProductBatchRow['id'];
+  quantity: ProductBatchRow['quantity'];
+  variant: { cost: number | null; price: number } | null;
+  product: { variants: { cost: number | null; price: number }[] };
+};
+
 // ─── Component Prop Types ─────────────────────────────────────────────────────
 
 export interface BatchRowActionsProps {
@@ -63,6 +94,47 @@ export interface BatchRowActionsProps {
   storeId: string;
   subdomain: string;
   /** Whether the current user is an owner or admin (controls "Registrar baja" visibility) */
+  isOwnerOrAdmin: boolean;
+}
+
+/**
+ * Shared "which dialog opens for this adjustment" dispatch — the underlying
+ * logic for both BatchRowActions' non-hold branch (menu items inside its
+ * existing kebab) and the store-wide reports list (standalone inline
+ * buttons). Keeping the type/status switch in one place means a 6th
+ * BatchAdjustmentType only needs updating here, not in two files.
+ *
+ * `adjustment` is nullable so a caller that must call this hook
+ * unconditionally (React's rules of hooks) on a row that might have no
+ * adjustment at all can still do so — `dialogs` is simply empty and the
+ * open* functions are no-ops in that case.
+ */
+export interface UseReportRowActionsParams {
+  adjustment: BatchAdjustment | null;
+  batch: ReportBatchPricingContext;
+  subdomain: string;
+}
+
+export interface UseReportRowActionsResult {
+  isPending: boolean;
+  isApproved: boolean;
+  openEdit: () => void;
+  openReview: () => void;
+  openViewApproved: () => void;
+  /**
+   * The actual dialog JSX. Must be rendered OUTSIDE any menu/dropdown content
+   * that unmounts on close (e.g. DropDrawerContent) — nesting it inside one
+   * causes it to flash open/closed or to leak the closing click to ancestors
+   * (see batch-row-actions.tsx, where this is rendered as a sibling of
+   * DropDrawer, not inside DropDrawerContent).
+   */
+  dialogs: ReactNode;
+}
+
+export interface ReportRowActionsProps {
+  adjustment: BatchAdjustment;
+  batch: ReportBatchPricingContext;
+  subdomain: string;
   isOwnerOrAdmin: boolean;
 }
 
@@ -86,7 +158,7 @@ export interface CreateBatchDialogProps {
 }
 
 export interface ReportBatchDialogProps {
-  batch: ProductBatchRow;
+  batch: ReportBatchPricingContext;
   subdomain: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -156,7 +228,7 @@ export interface BatchProductListFetcherProps {
 
 export interface RenewalApprovalDialogProps {
   adjustment: BatchAdjustment;
-  batch: ProductBatchRow;
+  batch: BatchQuantityRef;
   subdomain: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -164,7 +236,7 @@ export interface RenewalApprovalDialogProps {
 
 export interface CorrectionApprovalDialogProps {
   adjustment: BatchAdjustment;
-  batch: ProductBatchRow;
+  batch: BatchQuantityRef;
   subdomain: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -262,6 +334,47 @@ export interface GetBatchesByStoreResult {
   pageSize: number;
 }
 
+// ─── Batch Adjustment Reports (store-wide list) ──────────────────────────────
+
+/**
+ * A BatchAdjustment enriched with enough batch/reporter/approver context to
+ * render a report row (product/variant/branch, who reported/approved it)
+ * without a second fetch per row.
+ */
+export type BatchAdjustmentWithContext = Prisma.BatchAdjustmentGetPayload<{
+  include: {
+    batch: {
+      include: {
+        branch: true;
+        product: { include: { variants: { select: { id: true; price: true; cost: true } } } };
+        variant: true;
+      };
+    };
+    reportedBy: { select: { id: true; username: true; displayName: true } };
+    approvedBy: { select: { id: true; username: true; displayName: true } };
+  };
+}>;
+
+export interface GetBatchAdjustmentsByStoreFilters {
+  status?: BatchAdjustmentStatus;
+  type?: BatchAdjustmentType;
+  branchId?: string;
+  page?: number;
+  pageSize?: number;
+}
+
+export interface GetBatchAdjustmentsByStoreParams {
+  storeId: string;
+  filters?: GetBatchAdjustmentsByStoreFilters;
+}
+
+export interface GetBatchAdjustmentsByStoreResult {
+  adjustments: BatchAdjustmentWithContext[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
 export interface GetNearestExpiryBatchParams {
   variantId: string;
   branchId: string;
@@ -316,6 +429,9 @@ export interface GetBatchesByStoreServiceResult {
   page: number;
   pageSize: number;
 }
+
+export type GetBatchAdjustmentsByStoreServiceInput = GetBatchAdjustmentsByStoreParams;
+export type GetBatchAdjustmentsByStoreServiceResult = GetBatchAdjustmentsByStoreResult;
 
 export interface ReportBatchForReviewInput {
   batchId: string;

@@ -17,6 +17,9 @@ export const DEFAULT_EXPIRY_THRESHOLD_DAYS = 7;
 /** Batch list page size for paginated queries. */
 export const BATCH_PAGE_SIZE = 25;
 
+/** Default page size for the store-wide batch adjustment reports list — the "last 5" dialog overrides this explicitly. */
+export const BATCH_ADJUSTMENT_PAGE_SIZE = 25;
+
 /** All valid adjustment types for schema validation. */
 export const VALID_ADJUSTMENT_TYPES = [
   BatchAdjustmentType.PERDIDA_TOTAL,

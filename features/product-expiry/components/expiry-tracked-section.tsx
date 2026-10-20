@@ -294,6 +294,15 @@ function TrackedProductCardRow({
       return;
     }
 
+    // El contenido del DropDrawer (kebab de cada lote) se renderiza en un
+    // portal — sus items no son <button>/[role="button"] (son
+    // [role="menuitem"] del Radix subyacente), así que el check de arriba no
+    // los cubre. Sin este chequeo, clickear "Editar reporte"/"Ver reporte"
+    // etc. colapsaba la fila por error.
+    if (target.closest('[data-slot="drop-drawer-content"]')) {
+      return;
+    }
+
     // No togglear si el usuario venía seleccionando texto
     if (window.getSelection()?.toString()) {
       return;

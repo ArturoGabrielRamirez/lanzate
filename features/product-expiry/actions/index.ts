@@ -1,6 +1,7 @@
 export { createBatchAction } from '@/features/product-expiry/actions/create-batch.action';
 export { getBatchesByProductAction } from '@/features/product-expiry/actions/get-batches-by-product.action';
 export { getBatchesByStoreAction } from '@/features/product-expiry/actions/get-batches-by-store.action';
+export { getBatchAdjustmentsByStoreAction } from '@/features/product-expiry/actions/get-batch-adjustments-by-store.action';
 export { getNearestExpiryBatchAction } from '@/features/product-expiry/actions/get-nearest-expiry-batch.action';
 export { reportBatchForReviewAction } from '@/features/product-expiry/actions/report-batch-for-review.action';
 export { updateBatchAdjustmentReportAction } from '@/features/product-expiry/actions/update-batch-adjustment-report.action';
