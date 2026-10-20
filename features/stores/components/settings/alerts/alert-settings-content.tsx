@@ -19,6 +19,7 @@ import {
   BaseCardHeader,
 } from "@/features/global/components/base-card";
 import { Button } from "@/features/global/components/button/button";
+import { SelectField } from "@/features/global/components/form/select-field";
 import { Item } from "@/features/global/components/item/item";
 import { Input } from "@/features/shadcn/components/ui/input";
 import { Switch } from "@/features/shadcn/components/ui/switch";
@@ -266,20 +267,18 @@ export function AlertSettingsContent({
                     {t("dailySummary.hour.description")}
                   </p>
                 </div>
-                <select
-                  className="w-28 border rounded-md px-3 py-1.5 text-sm bg-background disabled:opacity-50"
-                  value={form.dailySummaryHour}
-                  onChange={(e) =>
-                    set("dailySummaryHour", parseInt(e.target.value))
-                  }
+                <SelectField
+                  hideLabel
+                  label={t("dailySummary.hour.label")}
+                  className="w-28 shrink-0"
+                  value={String(form.dailySummaryHour)}
+                  onChange={(value) => set("dailySummaryHour", parseInt(value))}
+                  options={ALERT_HOURS_OF_DAY.map((h) => ({
+                    value: String(h),
+                    label: `${String(h).padStart(2, "0")}:00`,
+                  }))}
                   disabled
-                >
-                  {ALERT_HOURS_OF_DAY.map((h) => (
-                    <option key={h} value={h}>
-                      {String(h).padStart(2, "0")}:00
-                    </option>
-                  ))}
-                </select>
+                />
               </div>
             </div>
           )}
@@ -322,20 +321,18 @@ export function AlertSettingsContent({
                     {t("weeklyReport.day.description")}
                   </p>
                 </div>
-                <select
-                  className="w-28 border rounded-md px-3 py-1.5 text-sm bg-background disabled:opacity-50"
-                  value={form.weeklyReportDay}
-                  onChange={(e) =>
-                    set("weeklyReportDay", parseInt(e.target.value))
-                  }
+                <SelectField
+                  hideLabel
+                  label={t("weeklyReport.day.label")}
+                  className="w-28 shrink-0"
+                  value={String(form.weeklyReportDay)}
+                  onChange={(value) => set("weeklyReportDay", parseInt(value))}
+                  options={ALERT_DAYS_OF_WEEK.map((d) => ({
+                    value: String(d),
+                    label: t(`weeklyReport.days.${d}`),
+                  }))}
                   disabled
-                >
-                  {ALERT_DAYS_OF_WEEK.map((d) => (
-                    <option key={d} value={d}>
-                      {t(`weeklyReport.days.${d}`)}
-                    </option>
-                  ))}
-                </select>
+                />
               </div>
             </div>
           )}

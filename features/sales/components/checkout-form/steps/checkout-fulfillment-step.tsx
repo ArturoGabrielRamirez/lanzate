@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useMemo, useTransition } from 'react'
 import { useState } from 'react'
 
+import { SelectField } from '@/features/global/components/form/select-field'
 import { useStepValidation } from '@/features/global/multi-step-form/hooks'
 import { usePosCheckoutContext } from '@/features/sales/components/checkout-form/pos-checkout-provider'
 import { useSelectedBranch } from '@/features/sales/hooks/use-selected-branch'
@@ -16,6 +17,9 @@ import { Input } from '@/features/shadcn/components/ui/input'
 import { Label } from '@/features/shadcn/components/ui/label'
 import { cn } from '@/features/shadcn/utils/cn'
 import { getStoreBranchesAction } from '@/features/stores/actions/get-store-branches.action'
+
+/** Radix Select cannot hold an empty value, so "same branch" is a sentinel mapped to '' */
+const SAME_BRANCH_VALUE = '__same_branch__'
 
 export function CheckoutFulfillmentStep({ storeId }: CheckoutFulfillmentStepProps) {
   const t = useTranslations('store.sales.pos.checkout')
@@ -125,23 +129,23 @@ export function CheckoutFulfillmentStep({ storeId }: CheckoutFulfillmentStepProp
       {/* Pickup branch (when multiple branches) */}
       {showPickupBranchSelector && (
         <div className="space-y-1.5">
-          <Label htmlFor="pickupBranchId" className="text-sm">
+          <Label className="text-sm">
             <MapPin className="mr-1 inline-block h-3.5 w-3.5" />
             {t('fulfillment.pickupBranch')}
           </Label>
-          <select
-            id="pickupBranchId"
-            className="h-9 w-full rounded-md border bg-background px-2 text-sm"
-            value={values.pickupBranchId}
-            onChange={(e) => setValues({ pickupBranchId: e.target.value })}
-          >
-            <option value="">{t('fulfillment.sameBranch')}</option>
-            {branches.map((b) => (
-              <option key={b.id} value={b.id}>
-                {b.name}{b.isMain ? ` (${t('fulfillment.main')})` : ''}
-              </option>
-            ))}
-          </select>
+          <SelectField
+            hideLabel
+            label={t('fulfillment.pickupBranch')}
+            value={values.pickupBranchId || SAME_BRANCH_VALUE}
+            onChange={(value) => setValues({ pickupBranchId: value === SAME_BRANCH_VALUE ? '' : value })}
+            options={[
+              { value: SAME_BRANCH_VALUE, label: t('fulfillment.sameBranch') },
+              ...branches.map((b) => ({
+                value: b.id,
+                label: `${b.name}${b.isMain ? ` (${t('fulfillment.main')})` : ''}`,
+              })),
+            ]}
+          />
         </div>
       )}
 
