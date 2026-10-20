@@ -1,6 +1,6 @@
 'use client';
 
-import { ClipboardCheck, ClipboardList, Flag, MoreHorizontal, PackageCheck } from 'lucide-react';
+import { ClipboardCheck, ClipboardList, Flag, History, MoreHorizontal, PackageCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
@@ -18,6 +18,7 @@ import {
   DropDrawerSeparator,
   DropDrawerTrigger,
 } from '@/features/shadcn/components/ui/dropdrawer';
+import { Link } from '@/i18n/navigation';
 
 export function BatchRowActions({
   batch,
@@ -99,6 +100,17 @@ export function BatchRowActions({
                 {t('actions.noPendingReport')}
               </DropDrawerItem>
             )}
+            {latestAdjustment && (
+              <>
+                <DropDrawerSeparator />
+                <DropDrawerItem asChild>
+                  <Link href={`/stores/${subdomain}/products/expiry/reports?batchId=${batch.id}`}>
+                    <History className="size-4 mr-2" />
+                    {t('actions.viewBatchHistory')}
+                  </Link>
+                </DropDrawerItem>
+              </>
+            )}
           </DropDrawerContent>
         </DropDrawer>
 
@@ -163,6 +175,18 @@ export function BatchRowActions({
               <Flag className="size-4 mr-2" />
               {t('actions.report')}
             </DropDrawerItem>
+          )}
+
+          {latestAdjustment && (
+            <>
+              <DropDrawerSeparator />
+              <DropDrawerItem asChild>
+                <Link href={`/stores/${subdomain}/products/expiry/reports?batchId=${batch.id}`}>
+                  <History className="size-4 mr-2" />
+                  {t('actions.viewBatchHistory')}
+                </Link>
+              </DropDrawerItem>
+            </>
           )}
         </DropDrawerContent>
       </DropDrawer>

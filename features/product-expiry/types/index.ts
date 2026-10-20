@@ -39,6 +39,7 @@ export type {
   GetBatchesByStoreParams,
   GetBatchesByStoreResult,
   BatchAdjustmentWithContext,
+  SerializableBatchAdjustmentWithContext,
   GetBatchAdjustmentsByStoreFilters,
   GetBatchAdjustmentsByStoreParams,
   GetBatchAdjustmentsByStoreResult,

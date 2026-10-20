@@ -2780,6 +2780,25 @@
         "statusNearExpiry": "Near Expiry",
         "statusOk": "OK"
       },
+      "reportsPage": {
+        "pageTitle": "Batch reports",
+        "pageDescription": "Full history of batch reports for this store.",
+        "colProduct": "Product",
+        "colType": "Type",
+        "colStatus": "Status",
+        "colReportedBy": "Reported by",
+        "colActions": "Actions",
+        "filterStatusLabel": "Status",
+        "filterStatusAll": "All",
+        "filterTypeLabel": "Type",
+        "filterTypeAll": "All",
+        "emptyTitle": "No reports",
+        "emptyDefault": "No batch report has been filed yet.",
+        "emptyFiltered": "No reports match the selected filters.",
+        "loadError": "Couldn't load the reports.",
+        "batchFilterNotice": "Showing the history for a specific batch.",
+        "clearBatchFilter": "View all reports"
+      },
       "recentReports": {
         "triggerLabel": "Reports",
         "dialogTitle": "Recent reports",
@@ -2803,7 +2822,8 @@
         "viewClaimApproved": "View supplier claim",
         "viewCorrection": "View correction",
         "resolveHold": "Credit received",
-        "noPendingReport": "No report on record"
+        "noPendingReport": "No report on record",
+        "viewBatchHistory": "View this batch's history"
       },
       "form": {
         "createTitle": "Add Batch",

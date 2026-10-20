@@ -19,7 +19,7 @@ import { getBatchAdjustmentsByStoreAction } from '@/features/product-expiry/acti
 import { ReportRowActions } from '@/features/product-expiry/components/report-row-actions';
 import { PRODUCT_EXPIRY_ERROR_MESSAGES } from '@/features/product-expiry/constants/messages';
 import { BatchAdjustmentType } from '@/features/product-expiry/types';
-import type { ReportBatchPricingContext } from '@/features/product-expiry/types';
+import type { ReportBatchPricingContext, SerializableBatchAdjustmentWithContext } from '@/features/product-expiry/types';
 import { Link } from '@/i18n/navigation';
 
 const RECENT_REPORTS_COUNT = 5;
@@ -29,9 +29,7 @@ interface RecentReportsDialogProps {
   isOwnerOrAdmin: boolean;
 }
 
-/** A single row of what getBatchAdjustmentsByStoreAction resolves to on success. */
-type GetBatchAdjustmentsByStoreResult = NonNullable<Awaited<ReturnType<typeof getBatchAdjustmentsByStoreAction>>['payload']>;
-type RecentReportRow = GetBatchAdjustmentsByStoreResult['adjustments'][number];
+type RecentReportRow = SerializableBatchAdjustmentWithContext;
 
 /**
  * RecentReportsDialog - self-contained trigger + dialog showing the 5 most

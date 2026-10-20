@@ -23,7 +23,7 @@ export async function getBatchAdjustmentsByStoreData({
   storeId,
   filters = {},
 }: GetBatchAdjustmentsByStoreParams): Promise<GetBatchAdjustmentsByStoreResult> {
-  const { status, type, branchId, page = 1, pageSize = BATCH_ADJUSTMENT_PAGE_SIZE } = filters;
+  const { status, type, branchId, batchId, page = 1, pageSize = BATCH_ADJUSTMENT_PAGE_SIZE } = filters;
   const skip = (page - 1) * pageSize;
 
   const where = {
@@ -33,6 +33,7 @@ export async function getBatchAdjustmentsByStoreData({
     },
     ...(status ? { status } : {}),
     ...(type ? { type } : {}),
+    ...(batchId ? { batchId } : {}),
   };
 
   const [adjustments, total] = await Promise.all([

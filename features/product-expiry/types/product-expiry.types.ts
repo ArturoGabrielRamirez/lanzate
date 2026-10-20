@@ -372,10 +372,40 @@ export type BatchAdjustmentWithContext = Prisma.BatchAdjustmentGetPayload<{
   };
 }>;
 
+/**
+ * BatchAdjustmentWithContext after crossing a server action boundary
+ * (get-batch-adjustments-by-store.action.ts) — every Decimal/Date field,
+ * including nested ones on batch/variant/product.variants, converted to a
+ * plain number/string. This is the shape components actually receive
+ * (recent-reports-dialog.tsx, the /products/expiry/reports table).
+ */
+export type SerializableBatchAdjustmentWithContext = Omit<BatchAdjustmentWithContext, 'costAmount' | 'createdAt' | 'approvedAt' | 'batch'> & {
+  costAmount: number | null;
+  createdAt: string;
+  approvedAt: string | null;
+  batch: Omit<BatchAdjustmentWithContext['batch'], 'variant' | 'product'> & {
+    variant: (Omit<NonNullable<BatchAdjustmentWithContext['batch']['variant']>, 'price' | 'cost' | 'promotionalPrice'> & {
+      price: number;
+      cost: number | null;
+      promotionalPrice: number | null;
+    }) | null;
+    product: Omit<BatchAdjustmentWithContext['batch']['product'], 'variants'> & {
+      variants: Array<
+        Omit<BatchAdjustmentWithContext['batch']['product']['variants'][number], 'price' | 'cost'> & {
+          price: number;
+          cost: number | null;
+        }
+      >;
+    };
+  };
+};
+
 export interface GetBatchAdjustmentsByStoreFilters {
   status?: BatchAdjustmentStatus;
   type?: BatchAdjustmentType;
   branchId?: string;
+  /** Scopes the list to a single batch's full history — "Ver historial de este lote" from batch-row-actions.tsx. */
+  batchId?: string;
   page?: number;
   pageSize?: number;
 }

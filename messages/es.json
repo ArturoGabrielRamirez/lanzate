@@ -2789,6 +2789,25 @@
         "statusNearExpiry": "Próximos a vencer",
         "statusOk": "Vigentes"
       },
+      "reportsPage": {
+        "pageTitle": "Reportes de lotes",
+        "pageDescription": "Historial completo de reportes de lotes de la tienda.",
+        "colProduct": "Producto",
+        "colType": "Tipo",
+        "colStatus": "Estado",
+        "colReportedBy": "Reportado por",
+        "colActions": "Acciones",
+        "filterStatusLabel": "Estado",
+        "filterStatusAll": "Todos",
+        "filterTypeLabel": "Tipo",
+        "filterTypeAll": "Todos",
+        "emptyTitle": "No hay reportes",
+        "emptyDefault": "Todavía no se generó ningún reporte de lote.",
+        "emptyFiltered": "No hay reportes que coincidan con los filtros.",
+        "loadError": "No se pudieron cargar los reportes.",
+        "batchFilterNotice": "Mostrando el historial de un lote específico.",
+        "clearBatchFilter": "Ver todos los reportes"
+      },
       "recentReports": {
         "triggerLabel": "Reportes",
         "dialogTitle": "Reportes recientes",
@@ -2812,7 +2831,8 @@
         "viewClaimApproved": "Ver reclamo al proveedor",
         "viewCorrection": "Ver corrección",
         "resolveHold": "Crédito recibido",
-        "noPendingReport": "Sin reporte asociado"
+        "noPendingReport": "Sin reporte asociado",
+        "viewBatchHistory": "Ver historial de este lote"
       },
       "form": {
         "createTitle": "Agregar lote",
