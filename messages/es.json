@@ -907,8 +907,10 @@
     "productExpiry": {
       "batchCreated": "Lote registrado correctamente",
       "batchReported": "Lote reportado para revision",
+      "batchAdjustmentUpdated": "Reporte actualizado",
       "batchAdjustmentApproved": "Ajuste de lote aprobado",
-      "batchHoldResolved": "Crédito del proveedor registrado. El lote volvió al estado normal."
+      "batchHoldResolved": "Crédito del proveedor registrado. El lote volvió al estado normal.",
+      "variantsFetched": "Variantes obtenidas correctamente"
     }
   },
   "subscriptions": {
@@ -2787,6 +2789,37 @@
         "statusNearExpiry": "Próximos a vencer",
         "statusOk": "Vigentes"
       },
+      "reportsPage": {
+        "pageTitle": "Reportes de lotes",
+        "pageDescription": "Historial completo de reportes de lotes de la tienda.",
+        "colProduct": "Producto",
+        "colType": "Tipo",
+        "colStatus": "Estado",
+        "colReportedBy": "Reportado por",
+        "colActions": "Acciones",
+        "filterStatusLabel": "Estado",
+        "filterStatusAll": "Todos",
+        "filterTypeLabel": "Tipo",
+        "filterTypeAll": "Todos",
+        "emptyTitle": "No hay reportes",
+        "emptyDefault": "Todavía no se generó ningún reporte de lote.",
+        "emptyFiltered": "No hay reportes que coincidan con los filtros.",
+        "loadError": "No se pudieron cargar los reportes.",
+        "batchFilterNotice": "Mostrando el historial de un lote específico.",
+        "clearBatchFilter": "Ver todos los reportes"
+      },
+      "recentReports": {
+        "triggerLabel": "Reportes",
+        "dialogTitle": "Reportes recientes",
+        "dialogDescription": "Los últimos reportes de lotes en toda la tienda.",
+        "viewAllLink": "Ver todos los reportes",
+        "loading": "Cargando…",
+        "empty": "Todavía no hay reportes.",
+        "loadError": "No se pudieron cargar los reportes.",
+        "statusPending": "Pendiente",
+        "statusApproved": "Aprobado",
+        "reportedBy": "Reportado por {name}"
+      },
       "actions": {
         "report": "Reportar para revisión",
         "editReport": "Editar reporte",
@@ -2798,7 +2831,8 @@
         "viewClaimApproved": "Ver reclamo al proveedor",
         "viewCorrection": "Ver corrección",
         "resolveHold": "Crédito recibido",
-        "noPendingReport": "Sin reporte asociado"
+        "noPendingReport": "Sin reporte asociado",
+        "viewBatchHistory": "Ver historial de este lote"
       },
       "form": {
         "createTitle": "Agregar lote",
@@ -2923,6 +2957,9 @@
       "create": {
         "dialogTitle": "Registrá un lote",
         "dialogDescription": "Registrá un nuevo lote de inventario con su fecha de vencimiento.",
+        "variantLabel": "Variante",
+        "variantPlaceholder": "Seleccioná una variante...",
+        "variantRequired": "Seleccioná a qué variante pertenece este lote.",
         "branchLabel": "Sucursal",
         "branchPlaceholder": "Seleccioná una sucursal...",
         "quantityLabel": "Cantidad",
@@ -2944,8 +2981,13 @@
         "searchPlaceholder": "Buscar por nombre…",
         "alertDaysUnit": "días",
         "addBatch": "Lote",
+        "addBatchAria": "Agregar lote",
         "disable": "Desactivar",
+        "disableAria": "Desactivar seguimiento",
         "disableTooltip": "Cerrá todos los lotes activos antes de desactivar",
+        "moreActionsAria": "Más acciones",
+        "expandAria": "Ver lotes",
+        "collapseAria": "Ocultar lotes",
         "statusLabels": {
           "EXPIRED": "Vencido",
           "NEAR_EXPIRY": "Por vencer",
@@ -2955,12 +2997,14 @@
           "product": "Producto",
           "batches": "Lotes",
           "status": "Estado",
-          "notice": "Aviso"
+          "notice": "Aviso",
+          "actions": "Acciones"
         },
         "subColumns": {
           "code": "Código",
           "qty": "Cant.",
           "expiry": "Vencimiento",
+          "variant": "Variante",
           "branch": "Sucursal",
           "status": "Estado"
         }
@@ -4222,6 +4266,8 @@
           "variantBatchNeeded": "Falta cargar el lote de esta variante",
           "variantBatchComplete": "Lote cargado",
           "variantBatchDrawerTitle": "Lote inicial — {variant}",
+          "variantLockedTooltip": "Para modificar la cantidad o el precio de esta variante, entrá al detalle de la variante.",
+          "variantDetailLink": "Ver detalle",
           "copyBatchToAll": "Todos vencen el mismo día",
           "copyBatchToAllHint": "Copia sucursal y fecha de vencimiento a las demás variantes con stock. El código de lote y la cantidad quedan por variante.",
           "editChoiceTooltip": "Click para cambiar",
@@ -5651,6 +5697,8 @@
       "guide": "Centro de ayuda",
       "support": "Soporte",
       "productsAll": "Todos los productos",
+      "productsExpiry": "Vencimientos",
+      "productsPromotions": "Campañas",
       "productsCategories": "Categorías de productos",
       "createProduct": "Crear producto",
       "createCategory": "Crear categoría",
@@ -5737,6 +5785,7 @@
       "suppliers": "Proveedores",
       "orders": "Órdenes",
       "expiry": "Vencimientos",
+      "promotions": "Campañas",
       "section": "Sección",
       "save": "Guardar",
       "myStore": "Mi Tienda",

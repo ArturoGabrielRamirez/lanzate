@@ -153,8 +153,11 @@ export async function createPosOrderTransaction(
       orderInput,
     })
 
-    // 5. Create items with snapshots
-    await createOrderItemsData({
+    // 5. Create items with snapshots — createOrderItemsData returns the
+    // created rows in the same order as `items` (see its own comment for
+    // why this is safe), so FIFO batch deduction below can correlate each
+    // cart line with its OrderItem.id.
+    const createdOrderItems = await createOrderItemsData({
       tx,
       orderId: createdOrder.id,
       items,
@@ -179,7 +182,8 @@ export async function createPosOrderTransaction(
       })
 
       // FIFO batch deduction: for products that track expiry, deduct from nearest-expiry batch first
-      for (const item of items) {
+      for (let i = 0; i < items.length; i++) {
+        const item = items[i]
         if (!item.variantId) continue
 
         // Check if variant's product tracks expiry
@@ -194,6 +198,7 @@ export async function createPosOrderTransaction(
               variantId: item.variantId,
               branchId,
               quantityToDeduct: item.quantity,
+              orderItemId: createdOrderItems[i].id,
               tx,
             })
           } catch (err) {

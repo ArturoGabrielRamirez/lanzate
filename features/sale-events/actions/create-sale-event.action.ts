@@ -42,7 +42,7 @@ export async function createSaleEventAction(
 
     const event = await createSaleEventData(accessContext.store.id, validatedData);
 
-    revalidatePath(`/stores/${subdomain}/promotions`);
+    revalidatePath(`/stores/${subdomain}/products/promotions`);
 
     return formatSuccess(SALE_EVENT_SUCCESS_MESSAGES.CREATED, {
       ...event,

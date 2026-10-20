@@ -68,6 +68,7 @@ export async function consumeOrderReservations(tx: Tx, orderId: string): Promise
           variantId: reservation.variant_id,
           branchId: reservation.branch_id,
           quantityToDeduct: reservation.quantity,
+          orderItemId: reservation.order_item_id,
           tx,
         })
       } catch (err) {

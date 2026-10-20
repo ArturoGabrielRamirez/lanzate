@@ -51,6 +51,7 @@ import { Item } from "@/features/global/components/item/item";
 import { BarcodeScannerButton } from "@/features/global/components/media/camera/barcode-scanner-button";
 import { useReducedMotion } from "@/features/global/hooks/use-reduced-motion";
 import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
+import { formatCurrency } from "@/features/global/utils/format-currency";
 import { useCreateProductContext } from "@/features/products/hooks";
 import { simpleVariantSchema } from "@/features/products/schemas";
 import type { InitialBatchFormData } from "@/features/products/types";
@@ -149,6 +150,7 @@ export function OptionsVariantsStep({
   isEditing = false,
   activeBatchQuantitySum = 0,
   onPickingStageChange,
+  productId,
 }: {
   storeId?: string;
   /** True when editing an existing product — hasVariants/isDigital are then
@@ -163,6 +165,10 @@ export function OptionsVariantsStep({
    *  wizard footer hide its generic "complete required fields" hint, since the kind/type
    *  picker shows its own inline instruction and nothing to actually fill in yet. */
   onPickingStageChange?: (isPicking: boolean) => void;
+  /** The product's real id — only set in edit mode. Used to link each variant
+   *  row to its own detail page once price/stock editing is locked out of this
+   *  table (see the tracksExpiry + isEditing branch below). */
+  productId?: string;
 }) {
   const t = useTranslations("products.create.steps.optionsVariants");
   const tConfig = useTranslations("products.create.steps.configurations");
@@ -852,6 +858,30 @@ export function OptionsVariantsStep({
     />
   );
 
+  /**
+   * Link + tooltip shown instead of the price/stock inputs once a variant's
+   * row is locked (editing an existing product with vencimiento on) —
+   * price and stock for that variant are only editable from its own detail
+   * page from this point on, so this is the way back there.
+   */
+  const renderVariantDetailLink = (variant: CreateProductVariantForm) => (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Link
+          href={`/${locale}/stores/${subdomain}/products/${productId}/variants/${variant.id}`}
+          target="_blank"
+          className="inline-flex items-center gap-1 text-xs text-primary hover:underline w-fit shrink-0"
+        >
+          <ExternalLink className="size-3.5" />
+          {t("variantDetailLink")}
+        </Link>
+      </TooltipTrigger>
+      <TooltipContent>
+        <p>{t("variantLockedTooltip")}</p>
+      </TooltipContent>
+    </Tooltip>
+  );
+
   return (
     <div className="space-y-6">
 
@@ -1504,26 +1534,6 @@ export function OptionsVariantsStep({
             transition={{ duration: 0.2, ease: "easeOut" }}
             className="space-y-6"
           >
-            {/* Expiry notice for variant products */}
-            {tracksExpiry && (
-              <div className="flex items-start gap-2 rounded-lg border border-blue-500/20 bg-blue-500/5 px-3 py-2.5">
-                <Info className="h-4 w-4 text-blue-500 mt-0.5 shrink-0" />
-                <div className="flex flex-col gap-1 min-w-0">
-                  <p className="text-xs text-blue-600 dark:text-blue-400">
-                    {t("expiryVariantsNotice")}
-                  </p>
-                  <Link
-                    href={`/${locale}/stores/${subdomain}/operations/expiry`}
-                    target="_blank"
-                    className="inline-flex items-center gap-1 text-xs text-primary hover:underline w-fit"
-                  >
-                    <ExternalLink className="size-3" />
-                    {t("expiryManageLink")}
-                  </Link>
-                </div>
-              </div>
-            )}
-
             {/* Options Section — a compact list; naming/values happen in the drawer below */}
             <div className="space-y-4">
               <div className="flex items-center justify-between">
@@ -1836,9 +1846,20 @@ export function OptionsVariantsStep({
                             <Trash2 className="h-4 w-4 text-destructive" />
                           </Button>
                         </div>
-                        {renderVariantPriceField(variant, true)}
-                        {renderVariantStockField(variant, true)}
-                        {renderVariantBatchButton(variant)}
+                        {isEditing && tracksExpiry ? (
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-sm text-muted-foreground">
+                              {formatCurrency(variant.price)} · {variant.trackInventory ? variant.totalStock ?? 0 : "∞"}
+                            </span>
+                            {renderVariantDetailLink(variant)}
+                          </div>
+                        ) : (
+                          <>
+                            {renderVariantPriceField(variant, true)}
+                            {renderVariantStockField(variant, true)}
+                            {renderVariantBatchButton(variant)}
+                          </>
+                        )}
                       </div>
                     ))}
                   </div>
@@ -1860,27 +1881,55 @@ export function OptionsVariantsStep({
                             <td className="p-3 font-medium">
                               {variant.attributeCombination}
                             </td>
-                            <td className={`p-3 align-baseline ${!variant.price || variant.price <= 0 ? "bg-destructive/5" : ""}`}>
-                              {renderVariantPriceField(variant, false)}
-                            </td>
-                            <td className="p-3">
-                              {renderVariantStockField(variant, false)}
-                            </td>
-                            <td className="p-3">
-                              <div className="flex items-center gap-1.5">
-                                {renderVariantBatchButton(variant)}
-                                <Button
-                                  type="button"
-                                  variant="ghost"
-                                  size="icon"
-                                  tooltip={t("removeVariant")}
-                                  aria-label={t("removeVariant")}
-                                  onClick={() => handleRemoveVariant(variant.id)}
-                                >
-                                  <Trash2 className="h-4 w-4 text-destructive" />
-                                </Button>
-                              </div>
-                            </td>
+                            {isEditing && tracksExpiry ? (
+                              <>
+                                <td className="p-3 text-muted-foreground">
+                                  {formatCurrency(variant.price)}
+                                </td>
+                                <td className="p-3 text-muted-foreground">
+                                  {variant.trackInventory ? variant.totalStock ?? 0 : "∞"}
+                                </td>
+                                <td className="p-3">
+                                  <div className="flex items-center gap-1.5">
+                                    {renderVariantDetailLink(variant)}
+                                    <Button
+                                      type="button"
+                                      variant="ghost"
+                                      size="icon"
+                                      tooltip={t("removeVariant")}
+                                      aria-label={t("removeVariant")}
+                                      onClick={() => handleRemoveVariant(variant.id)}
+                                    >
+                                      <Trash2 className="h-4 w-4 text-destructive" />
+                                    </Button>
+                                  </div>
+                                </td>
+                              </>
+                            ) : (
+                              <>
+                                <td className={`p-3 align-baseline ${!variant.price || variant.price <= 0 ? "bg-destructive/5" : ""}`}>
+                                  {renderVariantPriceField(variant, false)}
+                                </td>
+                                <td className="p-3">
+                                  {renderVariantStockField(variant, false)}
+                                </td>
+                                <td className="p-3">
+                                  <div className="flex items-center gap-1.5">
+                                    {renderVariantBatchButton(variant)}
+                                    <Button
+                                      type="button"
+                                      variant="ghost"
+                                      size="icon"
+                                      tooltip={t("removeVariant")}
+                                      aria-label={t("removeVariant")}
+                                      onClick={() => handleRemoveVariant(variant.id)}
+                                    >
+                                      <Trash2 className="h-4 w-4 text-destructive" />
+                                    </Button>
+                                  </div>
+                                </td>
+                              </>
+                            )}
                           </tr>
                         ))}
                       </tbody>
@@ -1938,6 +1987,28 @@ export function OptionsVariantsStep({
             }
           />
 
+          {/* Variant products manage their lotes per-variant from Vencimientos,
+              not from this step — point there instead of repeating the simple
+              product's "Lote inicial" form. */}
+          {hasVariants && tracksExpiry && (
+            <div className="flex items-start gap-2 rounded-lg border border-blue-500/20 bg-blue-500/5 px-3 py-2.5">
+              <Info className="h-4 w-4 text-blue-500 mt-0.5 shrink-0" />
+              <div className="flex flex-col gap-1 min-w-0">
+                <p className="text-xs text-blue-600 dark:text-blue-400">
+                  {t("expiryVariantsNotice")}
+                </p>
+                <Link
+                  href={`/${locale}/stores/${subdomain}/products/expiry`}
+                  target="_blank"
+                  className="inline-flex items-center gap-1 text-xs text-primary hover:underline w-fit"
+                >
+                  <ExternalLink className="size-3" />
+                  {t("expiryManageLink")}
+                </Link>
+              </div>
+            </div>
+          )}
+
           {/* Already has real lotes (editing, locked) — no "Lote inicial" form
               to fill, that's for declaring the very first one. Just point at
               Vencimientos, reusing the same explanation as the switch's tooltip. */}
@@ -1949,7 +2020,7 @@ export function OptionsVariantsStep({
                   {tConfig("tracksExpiryLockedTooltip")}
                 </p>
                 <Link
-                  href={`/${locale}/stores/${subdomain}/operations/expiry`}
+                  href={`/${locale}/stores/${subdomain}/products/expiry`}
                   target="_blank"
                   className="inline-flex items-center gap-1 text-xs text-primary hover:underline w-fit"
                 >
@@ -1963,7 +2034,7 @@ export function OptionsVariantsStep({
           {!hasVariants && tracksExpiry && !tracksExpiryLocked && (
             <div className="flex flex-col gap-1.5">
               <Link
-                href={`/${locale}/stores/${subdomain}/operations/expiry`}
+                href={`/${locale}/stores/${subdomain}/products/expiry`}
                 target="_blank"
                 className="inline-flex items-center gap-1 text-sm text-primary hover:underline w-fit"
               >

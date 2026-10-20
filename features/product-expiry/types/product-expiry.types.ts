@@ -12,6 +12,7 @@ import type {
   ProductBatch,
   BatchAdjustment,
   BatchAdjustmentType,
+  BatchAdjustmentStatus,
   BatchHoldStatus,
 } from '@prisma/client';
 import type { ReactNode } from 'react';
@@ -21,6 +22,23 @@ import type { ReactNode } from 'react';
 
 export type { ProductBatch, BatchAdjustment };
 export { BatchAdjustmentType, BatchAdjustmentStatus, BatchHoldStatus } from '@prisma/client';
+
+/**
+ * BatchAdjustment shape accepted by the report/approval dialogs —
+ * loosens costAmount/createdAt/approvedAt to also accept their serialized
+ * form (plain number/string), since these dialogs are opened both from a
+ * live server-rendered BatchAdjustment (batch-row-actions.tsx) and from a
+ * server action response that already converted Decimal/Date before
+ * crossing the client boundary (recent-reports-dialog.tsx). Every read of
+ * these fields in the dialog bodies already uses generic coercion
+ * (`Number(...)`, `formatShortDate` which accepts `Date | string`), so this
+ * is a type-only accommodation, not a behavior change.
+ */
+export type SerializableBatchAdjustment = Omit<BatchAdjustment, 'costAmount' | 'createdAt' | 'approvedAt'> & {
+  costAmount: number | BatchAdjustment['costAmount'];
+  createdAt: string | BatchAdjustment['createdAt'];
+  approvedAt: string | BatchAdjustment['approvedAt'];
+};
 
 // ─── Expiry Status ────────────────────────────────────────────────────────────
 
@@ -56,6 +74,36 @@ export type ProductBatchRow = ProductBatchWithRelations & {
   expiryStatus: ExpiryStatus;
 };
 
+/**
+ * Minimal batch reference for dialogs that only read the batch's current
+ * quantity (RenewalApprovalDialog, CorrectionApprovalDialog) — derived from
+ * ProductBatchRow via Pick so it can't drift from the real shape. Lets these
+ * dialogs be opened from a list context (e.g. a store-wide reports list)
+ * where only the BatchAdjustment's own `include` is available, with no need
+ * to re-fetch the full relation-laden row.
+ */
+export type BatchQuantityRef = Pick<ProductBatchRow, 'quantity'>;
+
+/**
+ * Minimal batch reference for ReportBatchDialog's suggested-loss-amount
+ * calculation (quantity × unit cost/price, falling back from the batch's own
+ * variant to the product's first variant) — same minimal-shape intent as
+ * BatchQuantityRef above.
+ *
+ * `cost`/`price` are plain `number` here, NOT the live `Decimal` Prisma
+ * returns on ProductVariant — a BatchAdjustment fetched via a server action
+ * (get-batch-adjustments-by-store.action.ts) must serialize Decimal to
+ * number before crossing the client boundary, so any caller building this
+ * from a live ProductBatchRow (e.g. batch-row-actions.tsx) must do the same
+ * `.toNumber()` conversion itself before passing it in.
+ */
+export type ReportBatchPricingContext = {
+  id: ProductBatchRow['id'];
+  quantity: ProductBatchRow['quantity'];
+  variant: { cost: number | null; price: number } | null;
+  product: { variants: { cost: number | null; price: number }[] };
+};
+
 // ─── Component Prop Types ─────────────────────────────────────────────────────
 
 export interface BatchRowActionsProps {
@@ -66,21 +114,72 @@ export interface BatchRowActionsProps {
   isOwnerOrAdmin: boolean;
 }
 
+/**
+ * Shared "which dialog opens for this adjustment" dispatch — the underlying
+ * logic for both BatchRowActions' non-hold branch (menu items inside its
+ * existing kebab) and the store-wide reports list (standalone inline
+ * buttons). Keeping the type/status switch in one place means a 6th
+ * BatchAdjustmentType only needs updating here, not in two files.
+ *
+ * `adjustment` is nullable so a caller that must call this hook
+ * unconditionally (React's rules of hooks) on a row that might have no
+ * adjustment at all can still do so — `dialogs` is simply empty and the
+ * open* functions are no-ops in that case.
+ */
+export interface UseReportRowActionsParams {
+  adjustment: SerializableBatchAdjustment | null;
+  batch: ReportBatchPricingContext;
+  subdomain: string;
+}
+
+export interface UseReportRowActionsResult {
+  isPending: boolean;
+  isApproved: boolean;
+  openEdit: () => void;
+  openReview: () => void;
+  openViewApproved: () => void;
+  /**
+   * The actual dialog JSX. Must be rendered OUTSIDE any menu/dropdown content
+   * that unmounts on close (e.g. DropDrawerContent) — nesting it inside one
+   * causes it to flash open/closed or to leak the closing click to ancestors
+   * (see batch-row-actions.tsx, where this is rendered as a sibling of
+   * DropDrawer, not inside DropDrawerContent).
+   */
+  dialogs: ReactNode;
+}
+
+export interface ReportRowActionsProps {
+  adjustment: SerializableBatchAdjustment;
+  batch: ReportBatchPricingContext;
+  subdomain: string;
+  isOwnerOrAdmin: boolean;
+}
+
+/** Option shown in the variant picker when a product has more than one active variant. */
+export type ProductExpiryVariantOption = {
+  id: string;
+  sku: string;
+  attributeValues: { value: string; attribute: { name: string } }[];
+};
+
 export interface CreateBatchDialogProps {
   storeId: string;
   subdomain: string;
   productId: string;
+  /** Locked variant — used when the caller already knows the variant (e.g. product detail page today). Ignored when `variants` has more than one entry. */
   variantId?: string;
+  /** When provided with more than one entry, renders a required variant selector instead of trusting `variantId`. */
+  variants?: ProductExpiryVariantOption[];
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
 export interface ReportBatchDialogProps {
-  batch: ProductBatchRow;
+  batch: ReportBatchPricingContext;
   subdomain: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  existingAdjustment?: BatchAdjustment | null;
+  existingAdjustment?: SerializableBatchAdjustment | null;
 }
 
 export interface BatchTableProps {
@@ -125,7 +224,7 @@ export interface ExpiryWarningChipProps {
 
 // ─── Page Prop Types ──────────────────────────────────────────────────────────
 
-export interface OperationsExpiryPageProps {
+export interface ProductsExpiryPageProps {
   params: Promise<{ locale: string; subdomain: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
@@ -145,16 +244,16 @@ export interface BatchProductListFetcherProps {
 }
 
 export interface RenewalApprovalDialogProps {
-  adjustment: BatchAdjustment;
-  batch: ProductBatchRow;
+  adjustment: SerializableBatchAdjustment;
+  batch: BatchQuantityRef;
   subdomain: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
 export interface CorrectionApprovalDialogProps {
-  adjustment: BatchAdjustment;
-  batch: ProductBatchRow;
+  adjustment: SerializableBatchAdjustment;
+  batch: BatchQuantityRef;
   subdomain: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -168,7 +267,7 @@ export interface ResolveBatchHoldDialogProps {
 }
 
 export interface ViewAdjustmentDialogProps {
-  adjustment: BatchAdjustment;
+  adjustment: SerializableBatchAdjustment;
   subdomain: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -199,6 +298,14 @@ export interface CreateBatchAdjustmentInput {
   batchId: string;
   type: BatchAdjustmentType;
   reportedById: string;
+  reason: string;
+  costAmount?: number | null;
+}
+
+/** Params for updateBatchAdjustmentReportData (DB write) — edits a PENDING adjustment in place. */
+export interface UpdateBatchAdjustmentReportDataInput {
+  adjustmentId: string;
+  type: BatchAdjustmentType;
   reason: string;
   costAmount?: number | null;
 }
@@ -239,6 +346,77 @@ export interface GetBatchesByStoreParams {
 
 export interface GetBatchesByStoreResult {
   batches: ProductBatchWithRelations[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+// ─── Batch Adjustment Reports (store-wide list) ──────────────────────────────
+
+/**
+ * A BatchAdjustment enriched with enough batch/reporter/approver context to
+ * render a report row (product/variant/branch, who reported/approved it)
+ * without a second fetch per row.
+ */
+export type BatchAdjustmentWithContext = Prisma.BatchAdjustmentGetPayload<{
+  include: {
+    batch: {
+      include: {
+        branch: true;
+        product: { include: { variants: { select: { id: true; price: true; cost: true } } } };
+        variant: true;
+      };
+    };
+    reportedBy: { select: { id: true; username: true; displayName: true } };
+    approvedBy: { select: { id: true; username: true; displayName: true } };
+  };
+}>;
+
+/**
+ * BatchAdjustmentWithContext after crossing a server action boundary
+ * (get-batch-adjustments-by-store.action.ts) — every Decimal/Date field,
+ * including nested ones on batch/variant/product.variants, converted to a
+ * plain number/string. This is the shape components actually receive
+ * (recent-reports-dialog.tsx, the /products/expiry/reports table).
+ */
+export type SerializableBatchAdjustmentWithContext = Omit<BatchAdjustmentWithContext, 'costAmount' | 'createdAt' | 'approvedAt' | 'batch'> & {
+  costAmount: number | null;
+  createdAt: string;
+  approvedAt: string | null;
+  batch: Omit<BatchAdjustmentWithContext['batch'], 'variant' | 'product'> & {
+    variant: (Omit<NonNullable<BatchAdjustmentWithContext['batch']['variant']>, 'price' | 'cost' | 'promotionalPrice'> & {
+      price: number;
+      cost: number | null;
+      promotionalPrice: number | null;
+    }) | null;
+    product: Omit<BatchAdjustmentWithContext['batch']['product'], 'variants'> & {
+      variants: Array<
+        Omit<BatchAdjustmentWithContext['batch']['product']['variants'][number], 'price' | 'cost'> & {
+          price: number;
+          cost: number | null;
+        }
+      >;
+    };
+  };
+};
+
+export interface GetBatchAdjustmentsByStoreFilters {
+  status?: BatchAdjustmentStatus;
+  type?: BatchAdjustmentType;
+  branchId?: string;
+  /** Scopes the list to a single batch's full history — "Ver historial de este lote" from batch-row-actions.tsx. */
+  batchId?: string;
+  page?: number;
+  pageSize?: number;
+}
+
+export interface GetBatchAdjustmentsByStoreParams {
+  storeId: string;
+  filters?: GetBatchAdjustmentsByStoreFilters;
+}
+
+export interface GetBatchAdjustmentsByStoreResult {
+  adjustments: BatchAdjustmentWithContext[];
   total: number;
   page: number;
   pageSize: number;
@@ -299,11 +477,23 @@ export interface GetBatchesByStoreServiceResult {
   pageSize: number;
 }
 
+export type GetBatchAdjustmentsByStoreServiceInput = GetBatchAdjustmentsByStoreParams;
+export type GetBatchAdjustmentsByStoreServiceResult = GetBatchAdjustmentsByStoreResult;
+
 export interface ReportBatchForReviewInput {
   batchId: string;
   storeId: string;
   type: BatchAdjustmentType;
   reportedById: string;
+  reason: string;
+  costAmount?: number | null;
+  isOwnerOrHasManageStock: boolean;
+}
+
+export interface UpdateBatchAdjustmentReportServiceInput {
+  adjustmentId: string;
+  storeId: string;
+  type: BatchAdjustmentType;
   reason: string;
   costAmount?: number | null;
   isOwnerOrHasManageStock: boolean;
@@ -332,22 +522,35 @@ export interface DeductBatchInventoryFifoParams {
   variantId: string;
   branchId: string;
   quantityToDeduct: number;
+  /**
+   * The OrderItem this deduction is fulfilling. Required at the type level,
+   * but nullable at the value level: some reservation rows have no linked
+   * OrderItem (see consumeOrderReservations caller). When null, stock is
+   * still deducted from the batch as before — only the BatchConsumption
+   * audit row is skipped (same "best effort, never block the sale"
+   * philosophy already used throughout this file).
+   */
+  orderItemId: string | null;
   tx: PrismaTransactionClient;
 }
 
-// ─── Operations / Expiry Page Types ──────────────────────────────────────────
+// ─── Products / Expiry Page Types ────────────────────────────────────────────
 
 /** Per-batch sub-row in the tracked products table — superset of ProductBatchRow for BatchRowActions */
-export type TrackedBatchSubRow = ProductBatchRow & {
+export type TrackedBatchSubRow = Omit<ProductBatchRow, 'variant'> & {
   /** Denormalised for display (same as batch.branch.name) */
   branchName: string;
+  /** Variant with attribute values attached, for the natural variant name + link in the expiry table. */
+  variant: (NonNullable<ProductBatchRow['variant']> & {
+    attributeValues: { value: string; attribute: { name: string } }[];
+  }) | null;
 };
 
 /** One row per product in the tracked products section */
 export interface TrackedProductRow {
   id: string;
   name: string;
-  defaultVariantId: string | null;
+  variants: ProductExpiryVariantOption[];
   activeBatchCount: number;
   worstStatus: ExpiryStatus;
   batches: TrackedBatchSubRow[];

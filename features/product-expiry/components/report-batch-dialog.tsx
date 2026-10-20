@@ -29,6 +29,7 @@ import {
 import { SelectField } from '@/features/global/components/form/select-field';
 import { formatCurrency, formatNumber } from '@/features/global/utils/format-currency';
 import { reportBatchForReviewAction } from '@/features/product-expiry/actions/report-batch-for-review.action';
+import { updateBatchAdjustmentReportAction } from '@/features/product-expiry/actions/update-batch-adjustment-report.action';
 import { PRODUCT_EXPIRY_ERROR_MESSAGES, PRODUCT_EXPIRY_SUCCESS_MESSAGES } from '@/features/product-expiry/constants/messages';
 import { BatchAdjustmentType } from '@/features/product-expiry/types';
 import type { ReportBatchDialogProps } from '@/features/product-expiry/types';
@@ -106,19 +107,30 @@ export function ReportBatchDialog({
     }
 
     startTransition(async () => {
-      const result = await reportBatchForReviewAction(subdomain, {
-        batchId: batch.id,
-        type,
-        reason: reason.trim(),
-        costAmount: showCostAmount ? parsedCost : null,
-      });
+      const result = existingAdjustment
+        ? await updateBatchAdjustmentReportAction(subdomain, {
+            adjustmentId: existingAdjustment.id,
+            type,
+            reason: reason.trim(),
+            costAmount: showCostAmount ? parsedCost : null,
+          })
+        : await reportBatchForReviewAction(subdomain, {
+            batchId: batch.id,
+            type,
+            reason: reason.trim(),
+            costAmount: showCostAmount ? parsedCost : null,
+          });
 
       if (result.hasError) {
         toast.error(tGlobal(result.message ?? PRODUCT_EXPIRY_ERROR_MESSAGES.ACTION_FAILED));
         return;
       }
 
-      toast.success(tGlobal(PRODUCT_EXPIRY_SUCCESS_MESSAGES.BATCH_REPORTED));
+      toast.success(tGlobal(
+        existingAdjustment
+          ? PRODUCT_EXPIRY_SUCCESS_MESSAGES.BATCH_ADJUSTMENT_UPDATED
+          : PRODUCT_EXPIRY_SUCCESS_MESSAGES.BATCH_REPORTED
+      ));
       setReason('');
       setCostAmount('');
       setType(BatchAdjustmentType.PERDIDA_TOTAL);

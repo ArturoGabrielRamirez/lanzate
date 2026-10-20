@@ -85,6 +85,7 @@ export function ProductFormContent({
               isEditing={isEditing}
               activeBatchQuantitySum={activeBatchQuantitySum}
               onPickingStageChange={setIsPickingProductKind}
+              productId={isEditing ? entityId : undefined}
             />
           </Step>
           <Step>

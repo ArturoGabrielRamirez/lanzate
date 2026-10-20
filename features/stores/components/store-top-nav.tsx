@@ -53,19 +53,11 @@ export function StoreTopNav({ subdomain, accessContext }: StoreTopNavProps) {
       visible: canSeeTab(accessContext, ["can_create_orders", "can_update_orders", "can_process_refunds"]),
     },
     {
-      key: "promotions",
-      label: t("promotions"),
-      href: `${storeBase}/promotions`,
-      active: segment === "promotions",
-      shortcut: "4",
-      visible: canSeeTab(accessContext, ["can_manage_promotions"]),
-    },
-    {
       key: "history",
       label: t("history"),
       href: `${storeBase}/history`,
       active: segment === "history",
-      shortcut: "5",
+      shortcut: "4",
       visible: canSeeTab(accessContext, ["can_create_orders", "can_update_orders", "can_process_refunds", "can_view_reports"]),
     },
     {
@@ -73,7 +65,7 @@ export function StoreTopNav({ subdomain, accessContext }: StoreTopNavProps) {
       label: t("analytics"),
       href: `${storeBase}/analytics`,
       active: segment === "analytics",
-      shortcut: "6",
+      shortcut: "5",
       visible: canSeeTab(accessContext, ["can_view_reports"]),
     },
     {
@@ -81,7 +73,7 @@ export function StoreTopNav({ subdomain, accessContext }: StoreTopNavProps) {
       label: t("settings"),
       href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.GENERAL}`,
       active: segment === "settings",
-      shortcut: "7",
+      shortcut: "6",
       visible: canSeeTab(accessContext, ["can_manage_store"]),
     },
   ];

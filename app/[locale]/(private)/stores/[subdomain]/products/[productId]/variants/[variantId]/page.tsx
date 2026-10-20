@@ -2,12 +2,14 @@ import { Tag } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 
+import { requireAuth } from '@/features/auth/utils';
 import { ContainerInner } from '@/features/global/components/container';
 import { getVariantAdminDetailAction } from '@/features/products/actions/get-variant-admin-detail.action';
 import { VariantAdminDetailLayout } from '@/features/products/components/admin-detail/variant-admin-detail-layout';
 import { PRODUCT_METADATA_MESSAGES } from '@/features/products/constants';
 import type { ProductVariantAdminDetailPageProps } from '@/features/products/types/components';
 import { StoreDetailPageHeader } from '@/features/stores/components/store-detail-page-header';
+import { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data';
 
 import type { Metadata } from 'next';
 
@@ -38,6 +40,12 @@ export default async function ProductVariantAdminDetailPage({ params }: ProductV
 
   const tStore = await getTranslations('store.storePageHeader');
 
+  const { dbUser } = await requireAuth();
+  const accessContext = await getStoreAccessContextData(subdomain, dbUser.id);
+  const isOwnerOrAdmin = accessContext
+    ? accessContext.isOwner || accessContext.permissions.can_approve_batch_adjustments
+    : false;
+
   const variantResult = await getVariantAdminDetailAction(variantId, subdomain);
   const variantSku = variantResult.payload?.sku ?? tStore('variantDetail');
   const title = tStore('variantTitle', { sku: variantSku });
@@ -63,6 +71,7 @@ export default async function ProductVariantAdminDetailPage({ params }: ProductV
             variantId={variantId}
             productId={productId}
             subdomain={subdomain}
+            isOwnerOrAdmin={isOwnerOrAdmin}
           />
         </div>
       </Suspense>

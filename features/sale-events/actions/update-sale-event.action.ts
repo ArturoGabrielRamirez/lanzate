@@ -32,7 +32,7 @@ export async function updateSaleEventAction(
 
     const event = await updateSaleEventData(id, accessContext.store.id, validatedData);
 
-    revalidatePath(`/stores/${subdomain}/promotions`);
+    revalidatePath(`/stores/${subdomain}/products/promotions`);
 
     return formatSuccess(SALE_EVENT_SUCCESS_MESSAGES.UPDATED, {
       ...event,

@@ -14,12 +14,12 @@ import { useRouter as useIntlRouter, usePathname } from '@/i18n/navigation'
  *
  * Client wrapper that registers store-specific shortcuts for navigation.
  *
- * Numbers 1–7 navigate main sections from any tab:
- *   1=Mi Tienda, 2=Products, 3=Orders, 4=Promotions, 5=History, 6=Analytics, 7=Settings
+ * Numbers 1–6 navigate main sections from any tab:
+ *   1=Mi Tienda, 2=Products, 3=Orders, 4=History, 5=Analytics, 6=Settings
  *
  * Tab 2 (help) overrides: 1=Support
- * Products sub-sections: F=todos, G=cate[G]orías, E=vEncimiento
- * Operations (Mi Tienda) sub-sections: X=Inicio, S=Sucursales, L=empLeados, V=proVeedores, U=orden compra, E=vEncimiento
+ * Products sub-sections: F=todos, E=vEncimiento, P=[P]romociones, G=cate[G]orías (E is also reachable from Operations, see below)
+ * Operations (Mi Tienda) sub-sections: X=Inicio, S=Sucursales, L=empLeados, V=proVeedores, U=orden compra
  * Operations quick actions: B=nueva Sucursal, I=Invitar empleado
  *
  * M / J / R switch to the nav / settings / help tab respectively.
@@ -54,7 +54,7 @@ export function StoreKeyboardShortcutsProvider({ subdomain }: { subdomain: strin
     onSectionChange: (num) => {
       const s = STORE_SETTINGS_SECTIONS
       const mainRoutes: Record<number, string> = {
-        1: '', 2: '/products', 3: '/orders', 4: '/promotions', 5: '/history', 6: '/analytics', 7: `/settings/${s.GENERAL}`,
+        1: '', 2: '/products', 3: '/orders', 4: '/history', 5: '/analytics', 6: `/settings/${s.GENERAL}`,
       }
       const routes: Record<number, Record<number, string>> = {
         0: mainRoutes,
@@ -178,7 +178,14 @@ export function StoreKeyboardShortcutsProvider({ subdomain }: { subdomain: strin
   useHotkeys('e', (e) => {
     if (segment !== 'products' && !isOpsContext) return
     e.preventDefault()
-    router.push(`${storeBase}/operations/expiry`)
+    router.push(`${storeBase}/products/expiry`)
+  }, { enableOnFormTags: false })
+
+  // P — promotions ([P]romociones)
+  useHotkeys('p', (e) => {
+    if (segment !== 'products') return
+    e.preventDefault()
+    router.push(`${storeBase}/products/promotions`)
   }, { enableOnFormTags: false })
 
   // ============================================================

@@ -1229,6 +1229,7 @@ model OrderItem {
   reservations       InventoryReservation[]
   inventoryMovements InventoryMovement[]    @relation("inventory_movement_order_item")
   reviews            ProductReview[]
+  batchConsumptions  BatchConsumption[]
 
   @@index([orderId])
   @@index([fulfillmentId])
@@ -1734,6 +1735,7 @@ model ProductBatch {
 
   adjustments    BatchAdjustment[] @relation("adjustment_batch")
   renewedByBatch BatchAdjustment[] @relation("adjustment_new_batch")
+  consumptions   BatchConsumption[]
 
   @@index([storeId])
   @@index([productId])
@@ -1780,6 +1782,42 @@ model BatchAdjustment {
   @@index([reportedById])
   @@index([status])
   @@map("batch_adjustments")
+}
+
+/**
+ * BatchConsumption
+ * Immutable ledger of which ProductBatch(es) fulfilled which OrderItem, and how much.
+ * Written by deductBatchInventoryFifo at sale time (positive quantityDelta).
+ * Rows are never mutated — a future reversal (cancel/refund) would insert a new
+ * row with a negative quantityDelta against the same (batchId, orderItemId) pair,
+ * mirroring the InventoryMovement ledger convention. Reversal writing is NOT part
+ * of this change — see restock-order-inventory.data.ts, which is untouched here.
+ */
+model BatchConsumption {
+  id          String @id @default(cuid())
+  batchId     String @map("batch_id")
+  orderItemId String @map("order_item_id")
+
+  // Denormalized (same convention as InventoryMovement.variantId/branchId) so
+  // "what sold from this batch" can be queried without joining through
+  // OrderItem → Order → Fulfillment.
+  variantId String @map("variant_id")
+  branchId  String @map("branch_id")
+
+  // Signed ledger entry. Always positive in this spec; negative values are
+  // reserved for a future reversal feature (out of scope here).
+  quantityDelta Int @map("quantity_delta")
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  // Relations
+  batch     ProductBatch @relation(fields: [batchId], references: [id], onDelete: Restrict)
+  orderItem OrderItem    @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+
+  @@index([batchId])
+  @@index([orderItemId])
+  @@index([variantId, branchId])
+  @@map("batch_consumptions")
 }
 
 // ─── AI Assistant — Conversation and Message Persistence ──────────────────────

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftRight, ExternalLink, Pencil, Trash2, Zap } from "lucide-react";
+import { ArrowLeftRight, ExternalLink, Pencil, PackagePlus, Trash2, Zap } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -22,6 +22,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/features/global/components/dialog/dialog";
+import { CreateBatchDialog } from "@/features/product-expiry/components/create-batch-dialog";
 import { deleteProductAction } from "@/features/products/actions/delete-product.action";
 import { deleteVariantAction } from "@/features/products/actions/delete-variant.action";
 import { EditProductForm } from "@/features/products/components/edit-form";
@@ -46,6 +47,7 @@ export function VariantDetailActionsCard({
 
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [isAddBatchOpen, setIsAddBatchOpen] = useState(false);
 
   const [isDeleteProductOpen, setIsDeleteProductOpen] = useState(false);
   const [isPendingDelete, startDeleteTransition] = useTransition();
@@ -130,6 +132,17 @@ export function VariantDetailActionsCard({
               </Button>
             }
           />
+        )}
+        {canManageStock && product.tracksExpiry && (
+          <Button
+            variant="outline"
+            size="sm"
+            className="justify-start w-full"
+            startIcon={<PackagePlus className="size-3.5" />}
+            onClick={() => setIsAddBatchOpen(true)}
+          >
+            {t(VARIANT_DETAIL_MESSAGES.ADD_BATCH_BUTTON)}
+          </Button>
         )}
         <Button variant="outline" size="sm" className="justify-start" startIcon={<ExternalLink className="size-3.5" />} asChild>
           <Link href={productHref}>{t(VARIANT_DETAIL_MESSAGES.VIEW_PRODUCT_BUTTON)}</Link>
@@ -220,6 +233,17 @@ export function VariantDetailActionsCard({
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {canManageStock && product.tracksExpiry && (
+        <CreateBatchDialog
+          storeId={product.storeId}
+          subdomain={subdomain}
+          productId={product.id}
+          variantId={variant.id}
+          open={isAddBatchOpen}
+          onOpenChange={setIsAddBatchOpen}
+        />
+      )}
     </BaseCard>
   );
 }

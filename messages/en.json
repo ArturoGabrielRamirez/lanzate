@@ -884,8 +884,10 @@
     "productExpiry": {
       "batchCreated": "Batch registered successfully",
       "batchReported": "Batch reported for review",
+      "batchAdjustmentUpdated": "Report updated",
       "batchAdjustmentApproved": "Batch adjustment approved",
-      "batchHoldResolved": "Supplier credit registered. Batch returned to normal status."
+      "batchHoldResolved": "Supplier credit registered. Batch returned to normal status.",
+      "variantsFetched": "Variants fetched successfully"
     },
     "employees": {
       "invitationAccepted": "Invitation accepted. You are now part of the team.",
@@ -2778,6 +2780,37 @@
         "statusNearExpiry": "Near Expiry",
         "statusOk": "OK"
       },
+      "reportsPage": {
+        "pageTitle": "Batch reports",
+        "pageDescription": "Full history of batch reports for this store.",
+        "colProduct": "Product",
+        "colType": "Type",
+        "colStatus": "Status",
+        "colReportedBy": "Reported by",
+        "colActions": "Actions",
+        "filterStatusLabel": "Status",
+        "filterStatusAll": "All",
+        "filterTypeLabel": "Type",
+        "filterTypeAll": "All",
+        "emptyTitle": "No reports",
+        "emptyDefault": "No batch report has been filed yet.",
+        "emptyFiltered": "No reports match the selected filters.",
+        "loadError": "Couldn't load the reports.",
+        "batchFilterNotice": "Showing the history for a specific batch.",
+        "clearBatchFilter": "View all reports"
+      },
+      "recentReports": {
+        "triggerLabel": "Reports",
+        "dialogTitle": "Recent reports",
+        "dialogDescription": "The most recent batch reports across the whole store.",
+        "viewAllLink": "View all reports",
+        "loading": "Loading…",
+        "empty": "No reports yet.",
+        "loadError": "Couldn't load the reports.",
+        "statusPending": "Pending",
+        "statusApproved": "Approved",
+        "reportedBy": "Reported by {name}"
+      },
       "actions": {
         "report": "Report for Review",
         "editReport": "Edit report",
@@ -2789,7 +2822,8 @@
         "viewClaimApproved": "View supplier claim",
         "viewCorrection": "View correction",
         "resolveHold": "Credit received",
-        "noPendingReport": "No report on record"
+        "noPendingReport": "No report on record",
+        "viewBatchHistory": "View this batch's history"
       },
       "form": {
         "createTitle": "Add Batch",
@@ -2914,6 +2948,9 @@
       "create": {
         "dialogTitle": "Add Batch",
         "dialogDescription": "Register a new inventory batch with its expiry date.",
+        "variantLabel": "Variant",
+        "variantPlaceholder": "Select a variant...",
+        "variantRequired": "Select which variant this batch belongs to.",
         "branchLabel": "Branch",
         "branchPlaceholder": "Select branch...",
         "quantityLabel": "Quantity",
@@ -2935,8 +2972,13 @@
         "searchPlaceholder": "Search by name…",
         "alertDaysUnit": "days",
         "addBatch": "Batch",
+        "addBatchAria": "Add batch",
         "disable": "Disable",
+        "disableAria": "Disable tracking",
         "disableTooltip": "Close all active batches before disabling",
+        "moreActionsAria": "More actions",
+        "expandAria": "View batches",
+        "collapseAria": "Hide batches",
         "statusLabels": {
           "EXPIRED": "Expired",
           "NEAR_EXPIRY": "Near expiry",
@@ -2946,12 +2988,14 @@
           "product": "Product",
           "batches": "Batches",
           "status": "Status",
-          "notice": "Notice"
+          "notice": "Notice",
+          "actions": "Actions"
         },
         "subColumns": {
           "code": "Code",
           "qty": "Qty.",
           "expiry": "Expiry",
+          "variant": "Variant",
           "branch": "Branch",
           "status": "Status"
         }
@@ -4212,6 +4256,8 @@
           "variantBatchNeeded": "This variant still needs its batch",
           "variantBatchComplete": "Batch set",
           "variantBatchDrawerTitle": "Initial batch — {variant}",
+          "variantLockedTooltip": "To change this variant's quantity or price, open its detail page.",
+          "variantDetailLink": "View details",
           "copyBatchToAll": "All expire on the same day",
           "copyBatchToAllHint": "Copies branch and expiry date to the other variants with stock. Batch code and quantity stay per variant.",
           "editChoiceTooltip": "Click to change",
@@ -5641,6 +5687,8 @@
       "guide": "Help Center",
       "support": "Support",
       "productsAll": "All Products",
+      "productsExpiry": "Expiry",
+      "productsPromotions": "Promotions",
       "productsCategories": "Product Categories",
       "createProduct": "Create Product",
       "createCategory": "Create Category",
@@ -5727,6 +5775,7 @@
       "suppliers": "Suppliers",
       "orders": "Orders",
       "expiry": "Expiry",
+      "promotions": "Promotions",
       "section": "Section",
       "save": "Save",
       "myStore": "My Store",

@@ -22,7 +22,7 @@ export async function archiveSaleEventAction(id: string, subdomain: string) {
 
     const event = await updateSaleEventStatusData(id, accessContext.store.id, SaleEventStatus.ARCHIVED);
 
-    revalidatePath(`/stores/${subdomain}/promotions`);
+    revalidatePath(`/stores/${subdomain}/products/promotions`);
 
     return formatSuccess(SALE_EVENT_SUCCESS_MESSAGES.ARCHIVED, {
       ...event,

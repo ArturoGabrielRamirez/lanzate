@@ -9,7 +9,7 @@
  * The fix: the default is now `false` (safe), and the product detail route
  * (`app/[locale]/(private)/stores/[subdomain]/products/[productId]/page.tsx`)
  * resolves a real `isOwnerOrAdmin` via `requireAuth` + `getStoreAccessContextData`
- * — same pattern as `operations/expiry/page.tsx` — and threads it down through
+ * — same pattern as `products/expiry/page.tsx` — and threads it down through
  * `ProductAdminDetailPageFetcher` → `ProductAdminDetailContent` →
  * `BatchProductListFetcher` → `BatchTable` → `BatchRowActions`.
  *

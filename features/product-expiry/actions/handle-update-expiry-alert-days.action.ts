@@ -22,7 +22,7 @@ export async function handleUpdateExpiryAlertDaysAction(
       data: { expiryAlertDaysOverride: days },
     });
 
-    revalidatePath(`/stores/${subdomain}/operations/expiry`);
+    revalidatePath(`/stores/${subdomain}/products/expiry`);
     return formatSuccess('', null);
   });
 }

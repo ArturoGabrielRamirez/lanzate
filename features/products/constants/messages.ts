@@ -544,6 +544,8 @@ export const VARIANT_DETAIL_MESSAGES = {
   TRANSFER_BUTTON: 'products.variantDetail.transferButton',
   EDIT_PRODUCT_BUTTON: 'products.variantDetail.editProductButton',
   ADD_VARIANT_BUTTON: 'products.variantDetail.addVariantButton',
+  ADD_BATCH_BUTTON: 'store.productExpiry.actions.addBatch',
+  BATCHES_TITLE: 'store.productExpiry.batchesTab',
 } as const;
 
 /**

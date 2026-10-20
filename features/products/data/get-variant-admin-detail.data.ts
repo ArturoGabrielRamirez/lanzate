@@ -19,6 +19,7 @@ export const getVariantAdminDetailData = cache(async function getVariantAdminDet
           isDigital: true,
           trackInventory: true,
           allowPromotions: true,
+          tracksExpiry: true,
           storeId: true,
           store: { select: { taxRate: true } },
           _count: { select: { variants: { where: { deletedAt: null } } } },
@@ -99,6 +100,7 @@ export const getVariantAdminDetailData = cache(async function getVariantAdminDet
       isDigital: variant.product.isDigital,
       trackInventory: variant.product.trackInventory,
       allowPromotions: variant.product.allowPromotions,
+      tracksExpiry: variant.product.tracksExpiry,
       storeId: variant.product.storeId,
       attributes: variant.product.attributes.map((attr) => ({
         id: attr.id,
