@@ -16,6 +16,7 @@ import {
 import { Typography } from '@/features/global/components/typography/typography/typography';
 import { MarkdownRenderer } from '@/features/legal/components/markdown-renderer';
 import { parseHeadings } from '@/features/legal/utils/parse-headings';
+import { Textarea } from '@/features/shadcn/components/ui/textarea';
 import { cn } from '@/features/shadcn/utils/cn';
 import { updateStoreLegalContentAction } from '@/features/stores/actions/update-store-legal-content.action';
 import type { StoreLegalEditFormProps } from '@/features/stores/types/store-legal-content.types';
@@ -138,14 +139,14 @@ function StoreLegalEditForm({ storeId, initialContent }: StoreLegalEditFormProps
                 )}
 
                 {/* Textarea — fills remaining width and full container height */}
-                <textarea
+                <Textarea
                     ref={textareaRef}
                     id="store-legal-content"
                     data-testid="legal-content-textarea"
                     value={content}
                     onChange={(e) => setContent(e.target.value)}
                     placeholder={t('textareaPlaceholder')}
-                    className="flex-1 h-full bg-transparent px-3 py-2 text-sm font-mono placeholder:text-muted-foreground focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 resize-none"
+                    className="flex-1 h-full min-h-0 field-sizing-fixed resize-none rounded-none border-0 bg-transparent px-3 py-2 font-mono text-sm shadow-xs focus-visible:ring-0 dark:bg-transparent"
                     disabled={isPending}
                 />
             </div>

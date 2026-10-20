@@ -13,11 +13,13 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/features/global/components/dialog/dialog';
+import { SelectField } from '@/features/global/components/form/select-field';
 import { Typography } from '@/features/global/components/typography/typography/typography';
 import { publishLegalContentAction } from '@/features/legal/actions/publish-legal-content.action';
 import { MarkdownRenderer } from '@/features/legal/components/markdown-renderer';
 import type { LegalDocType, LegalEditFormProps } from '@/features/legal/types/legal-content.types';
 import { parseHeadings } from '@/features/legal/utils/parse-headings';
+import { Textarea } from '@/features/shadcn/components/ui/textarea';
 import { cn } from '@/features/shadcn/utils/cn';
 
 function LegalEditForm({ initialDocType, initialContents }: LegalEditFormProps) {
@@ -98,24 +100,16 @@ function LegalEditForm({ initialDocType, initialContents }: LegalEditFormProps) 
     return (
         <div className="flex flex-col gap-4">
             {/* Document type selector */}
-            <div className="flex flex-col gap-2">
-                <label htmlFor="doc-type-select" className="text-sm font-medium text-foreground">
-                    {tForm('docTypeLabel')}
-                </label>
-                <select
-                    id="doc-type-select"
-                    value={docType}
-                    onChange={(e) => handleDocTypeChange(e.target.value as LegalDocType)}
-                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                    disabled={isPending}
-                >
-                    {(Object.keys(DOC_TYPE_LABELS) as LegalDocType[]).map((type) => (
-                        <option key={type} value={type}>
-                            {DOC_TYPE_LABELS[type]}
-                        </option>
-                    ))}
-                </select>
-            </div>
+            <SelectField
+                label={tForm('docTypeLabel')}
+                value={docType}
+                onChange={(value) => handleDocTypeChange(value as LegalDocType)}
+                options={(Object.keys(DOC_TYPE_LABELS) as LegalDocType[]).map((type) => ({
+                    value: type,
+                    label: DOC_TYPE_LABELS[type],
+                }))}
+                disabled={isPending}
+            />
 
             {/* Editor + section navigator — height fixed to viewport so the page no tiene scroll */}
             <div className="flex h-[calc(100vh-24rem)] min-h-64 border border-input rounded-md overflow-hidden bg-background">
@@ -181,13 +175,13 @@ function LegalEditForm({ initialDocType, initialContents }: LegalEditFormProps) 
                 )}
 
                 {/* Textarea — fills remaining width and full container height */}
-                <textarea
+                <Textarea
                     ref={textareaRef}
                     id="doc-content"
                     value={content}
                     onChange={(e) => setContent(e.target.value)}
                     placeholder={`# ${DOC_TYPE_LABELS[docType]}\n\n## Sección 1\n\nContenido...`}
-                    className="flex-1 h-full bg-transparent px-3 py-2 text-sm font-mono placeholder:text-muted-foreground focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 resize-none"
+                    className="flex-1 h-full min-h-0 field-sizing-fixed resize-none rounded-none border-0 bg-transparent px-3 py-2 font-mono text-sm shadow-xs focus-visible:ring-0 dark:bg-transparent"
                     disabled={isPending}
                 />
             </div>

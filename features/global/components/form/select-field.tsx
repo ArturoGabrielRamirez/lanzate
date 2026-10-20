@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useId } from "react";
 import { useFormContext, Controller, useForm } from "react-hook-form";
 
 import type { SelectFieldProps } from "@/features/global/types/form";
@@ -22,12 +23,18 @@ import { cn } from "@/features/shadcn/utils/cn";
 
 /**
  * Global reusable SelectField component
- * 
+ *
  * Integrates shadcn/ui Select with React Hook Form.
+ *
+ * Supports two modes:
+ * - **RHF mode** (default): pass `name` and use inside a `FormProvider`.
+ * - **Controlled mode**: pass `value` + `onChange` (or omit `name`).
+ *   The RHF Controller is skipped and no validation errors are shown.
  */
 export function SelectField({
   name,
   label,
+  value,
   placeholder,
   options,
   description,
@@ -41,65 +48,84 @@ export function SelectField({
   const context = useFormContext();
   const control = context?.control || undefined;
   const backupControl = useForm().control;
+  const controlledId = useId();
+
+  const isControlledMode = value !== undefined || name === undefined;
+
+  const renderUI = (
+    fieldId: string,
+    currentValue: string | undefined,
+    onValueChange: (val: string) => void,
+    isInvalid: boolean,
+    error?: { message?: string },
+  ) => (
+    <Field data-invalid={isInvalid} className={className}>
+      {!hideLabel && (
+        <FieldLabel htmlFor={fieldId}>
+          {label}
+          {isRequired && <span className="text-red-500 ml-1">*</span>}
+        </FieldLabel>
+      )}
+      <Select
+        onValueChange={onValueChange}
+        value={currentValue}
+        disabled={disabled}
+      >
+        <SelectTrigger
+          id={fieldId}
+          aria-label={hideLabel ? label : undefined}
+          className={cn("bg-background", isInvalid && "border-destructive")}
+        >
+          <SelectValue placeholder={placeholder ?? t('global.form.selectPlaceholder')} />
+        </SelectTrigger>
+        <SelectContent>
+          {options.map((option) => (
+            <SelectItem key={option.value} value={option.value}>
+              {option.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      {description && <FieldDescription>{description}</FieldDescription>}
+      {isInvalid && (
+        <FieldError
+          errors={[
+            error
+              ? {
+                  ...error,
+                  message: translateMessageKey(
+                    error.message,
+                    t,
+                    error.message || t('global.errors.validationFailed')
+                  ),
+                }
+              : undefined,
+          ]}
+        />
+      )}
+    </Field>
+  );
+
+  if (isControlledMode) {
+    return renderUI(controlledId, value, (val) => onChange?.(val), false);
+  }
 
   return (
     <Controller
-      name={name}
+      name={name!}
       control={control || backupControl}
-      render={({ field, fieldState }) => {
-        return (
-          <Field data-invalid={fieldState.invalid} className={className}>
-            {!hideLabel && (
-              <FieldLabel htmlFor={field.name}>
-                {label}
-                {isRequired && <span className="text-red-500 ml-1">*</span>}
-              </FieldLabel>
-            )}
-            <Select
-              onValueChange={(val) => {
-                field.onChange(val);
-                if (onChange) onChange(val);
-              }}
-              value={field.value}
-              disabled={disabled}
-            >
-              <SelectTrigger
-                id={field.name}
-                className={cn(
-                  "bg-background",
-                  fieldState.invalid && "border-destructive"
-                )}
-              >
-                <SelectValue placeholder={placeholder ?? t('global.form.selectPlaceholder')} />
-              </SelectTrigger>
-              <SelectContent>
-                {options.map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
-                    {option.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {description && <FieldDescription>{description}</FieldDescription>}
-            {fieldState.invalid && (
-              <FieldError
-                errors={[
-                  fieldState.error
-                    ? {
-                        ...fieldState.error,
-                        message: translateMessageKey(
-                          fieldState.error.message,
-                          t,
-                          fieldState.error.message || t('global.errors.validationFailed')
-                        ),
-                      }
-                    : undefined,
-                ]}
-              />
-            )}
-          </Field>
-        );
-      }}
+      render={({ field, fieldState }) =>
+        renderUI(
+          field.name,
+          field.value,
+          (val) => {
+            field.onChange(val);
+            if (onChange) onChange(val);
+          },
+          fieldState.invalid,
+          fieldState.error,
+        )
+      }
     />
   );
 }

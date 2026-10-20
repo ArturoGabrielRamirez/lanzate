@@ -26,6 +26,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
+import { SelectField } from '@/features/global/components/form/select-field';
 import { formatCurrency, formatNumber } from '@/features/global/utils/format-currency';
 import { reportBatchForReviewAction } from '@/features/product-expiry/actions/report-batch-for-review.action';
 import { PRODUCT_EXPIRY_ERROR_MESSAGES, PRODUCT_EXPIRY_SUCCESS_MESSAGES } from '@/features/product-expiry/constants/messages';
@@ -141,30 +142,19 @@ export function ReportBatchDialog({
         <div className="flex flex-col gap-4 py-2">
           {/* Adjustment type */}
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="report-type">{t('report.typeLabel')}</Label>
-            <select
-              id="report-type"
+            <SelectField
+              label={t('report.typeLabel')}
               value={type}
-              onChange={(e) => handleTypeChange(e.target.value as BatchAdjustmentType)}
+              onChange={(value) => handleTypeChange(value as BatchAdjustmentType)}
+              options={[
+                { value: BatchAdjustmentType.PERDIDA_TOTAL, label: t('report.typePerdidaTotal') },
+                { value: BatchAdjustmentType.RECLAMO_PROVEEDOR, label: t('report.typeReclamoProveedor') },
+                { value: BatchAdjustmentType.RENOVADO, label: t('report.typeRenovado') },
+                { value: BatchAdjustmentType.CARGA_ERRONEA, label: t('report.typeCargaErronea') },
+                { value: BatchAdjustmentType.CORRECCION_CANTIDAD, label: t('report.typeCorreccionCantidad') },
+              ]}
               disabled={isPending}
-              className="rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50"
-            >
-              <option value={BatchAdjustmentType.PERDIDA_TOTAL}>
-                {t('report.typePerdidaTotal')}
-              </option>
-              <option value={BatchAdjustmentType.RECLAMO_PROVEEDOR}>
-                {t('report.typeReclamoProveedor')}
-              </option>
-              <option value={BatchAdjustmentType.RENOVADO}>
-                {t('report.typeRenovado')}
-              </option>
-              <option value={BatchAdjustmentType.CARGA_ERRONEA}>
-                {t('report.typeCargaErronea')}
-              </option>
-              <option value={BatchAdjustmentType.CORRECCION_CANTIDAD}>
-                {t('report.typeCorreccionCantidad')}
-              </option>
-            </select>
+            />
             {type === BatchAdjustmentType.CARGA_ERRONEA && (
               <p className="text-xs text-muted-foreground">
                 {t('report.typeCargaErroneaDescription')}

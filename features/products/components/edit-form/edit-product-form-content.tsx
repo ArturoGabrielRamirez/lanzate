@@ -7,6 +7,7 @@ import { toast } from "sonner";
 
 import { DialogContent } from "@/features/global/components/dialog/dialog";
 import { NumberField } from "@/features/global/components/form/number-field";
+import { SelectField } from "@/features/global/components/form/select-field";
 import { translateMessageKey } from "@/features/global/utils/translate-message-key";
 import { createBatchAction } from "@/features/product-expiry/actions/create-batch.action";
 import { updateProductAction } from "@/features/products/actions";
@@ -214,25 +215,14 @@ export function EditProductFormContent({
               <div className="flex flex-col gap-3 pt-3">
                 {/* Branch select */}
                 {branches.length > 1 && (
-                  <div className="flex flex-col gap-1.5">
-                    <Label htmlFor="inline-batch-branch">
-                      {t("products.edit.batchSection.branchLabel")}
-                    </Label>
-                    <select
-                      id="inline-batch-branch"
-                      value={batchBranchId}
-                      onChange={(e) => setBatchBranchId(e.target.value)}
-                      disabled={isSubmitting}
-                      className="rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50"
-                    >
-                      <option value="">{t("products.edit.batchSection.branchPlaceholder")}</option>
-                      {branches.map((b) => (
-                        <option key={b.id} value={b.id}>
-                          {b.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+                  <SelectField
+                    label={t("products.edit.batchSection.branchLabel")}
+                    value={batchBranchId}
+                    onChange={setBatchBranchId}
+                    placeholder={t("products.edit.batchSection.branchPlaceholder")}
+                    options={branches.map((b) => ({ value: b.id, label: b.name }))}
+                    disabled={isSubmitting}
+                  />
                 )}
 
                 {/* Quantity */}
