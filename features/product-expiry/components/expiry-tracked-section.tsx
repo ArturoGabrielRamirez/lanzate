@@ -16,6 +16,7 @@ import {
 import { Button } from '@/features/global/components/button/button';
 import { InputField } from '@/features/global/components/form';
 import { IndustrialTableShell } from '@/features/global/components/industrial-table/industrial-table-shell';
+import { Item } from '@/features/global/components/item/item';
 import { handleDisableExpiryTrackingAction } from '@/features/product-expiry/actions/handle-disable-expiry-tracking.action';
 import { handleUpdateExpiryAlertDaysAction } from '@/features/product-expiry/actions/handle-update-expiry-alert-days.action';
 import { BatchRowActions } from '@/features/product-expiry/components/batch-row-actions';
@@ -50,14 +51,18 @@ function ExpiryStatusBadge({ status }: { status: ExpiryStatus }) {
   );
 }
 
-function BatchSubRow({ batch, storeId, subdomain, isOwnerOrAdmin }: BatchSubRowProps) {
-  // timeZone: 'UTC' prevents the UTC-midnight date from shifting back one day in local timezones
-  const dateLabel = new Date(batch.expiryDate).toLocaleDateString('es-AR', {
+// timeZone: 'UTC' prevents the UTC-midnight date from shifting back one day in local timezones
+function formatBatchExpiryDate(expiryDate: string | Date) {
+  return new Date(expiryDate).toLocaleDateString('es-AR', {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
     timeZone: 'UTC',
   });
+}
+
+function BatchSubRow({ batch, storeId, subdomain, isOwnerOrAdmin }: BatchSubRowProps) {
+  const dateLabel = formatBatchExpiryDate(batch.expiryDate);
 
   return (
     <tr className="border-t border-border/40 hover:bg-muted/20 transition-colors">
@@ -100,6 +105,47 @@ function BatchSubRow({ batch, storeId, subdomain, isOwnerOrAdmin }: BatchSubRowP
         />
       </td>
     </tr>
+  );
+}
+
+function BatchItemRow({ batch, storeId, subdomain, isOwnerOrAdmin }: BatchSubRowProps) {
+  const dateLabel = formatBatchExpiryDate(batch.expiryDate);
+
+  const title = (
+    <>
+      {batch.batchCode ?? '—'}
+      {batch.variant && (
+        <Link
+          href={`/stores/${subdomain}/products/${batch.productId}/variants/${batch.variant.id}`}
+          className="font-normal text-muted-foreground hover:underline underline-offset-2"
+        >
+          {' '}
+          ({getVariantDisplayLabel(batch.variant)})
+        </Link>
+      )}
+    </>
+  );
+
+  return (
+    <Item
+      layout="horizontal"
+      size="sm"
+      padding="md"
+      rounded="none"
+      label={title}
+      description={`${batch.branchName} · ${batch.quantity} u. · ${dateLabel}`}
+      suffix={
+        <div className="flex items-center gap-1.5">
+          <ExpiryStatusBadge status={batch.expiryStatus} />
+          <BatchRowActions
+            batch={batch}
+            storeId={storeId}
+            subdomain={subdomain}
+            isOwnerOrAdmin={isOwnerOrAdmin}
+          />
+        </div>
+      }
+    />
   );
 }
 
@@ -284,12 +330,27 @@ function TrackedProductCardRow({
           <Avatar shape="square" alt={product.name} fallback={<Package className="h-5 w-5 text-muted-foreground" />} />
         }
         title={
-          <Link
-            href={`/stores/${subdomain}/products/${product.id}`}
-            className="hover:underline underline-offset-2"
-          >
-            {product.name}
-          </Link>
+          <div className="flex min-w-0 flex-col">
+            <Link
+              href={`/stores/${subdomain}/products/${product.id}`}
+              className="block truncate hover:underline underline-offset-2"
+            >
+              {product.name}
+            </Link>
+            <span className="text-xs text-muted-foreground tabular-nums md:hidden">
+              {product.activeBatchCount} {t('columns.batches').toLowerCase()}
+            </span>
+          </div>
+        }
+        meta={
+          <div className="flex shrink-0 items-end gap-1.5 md:hidden flex-col">
+            <AlertDaysEditor
+              productId={product.id}
+              subdomain={subdomain}
+              currentDays={product.expiryAlertDaysOverride}
+            />
+            <ExpiryStatusBadge status={product.worstStatus} />
+          </div>
         }
       />
 
@@ -396,12 +457,8 @@ function TrackedProductCardRow({
 
       <BaseCardExpandable id={`batches-${product.id}`}>
         <div className="cursor-default bg-muted/30 px-3 py-3">
-          {/* Lotes + Estado + Aviso — solo visible en mobile/tablet (columnas ocultas en md/xl) */}
-          <div className="flex flex-wrap items-center gap-2 mb-3 xl:hidden">
-            <span className="text-xs text-muted-foreground">
-              {product.activeBatchCount} {t('columns.batches').toLowerCase()}
-            </span>
-            <ExpiryStatusBadge status={product.worstStatus} />
+          {/* Aviso — en mobile ya está en la fila principal; en tablet (md–lg) la columna dedicada solo existe desde xl */}
+          <div className="hidden items-center gap-2 mb-3 md:flex xl:hidden">
             <AlertDaysEditor
               productId={product.id}
               subdomain={subdomain}
@@ -412,44 +469,60 @@ function TrackedProductCardRow({
           {product.batches.length === 0 ? (
             <p className="py-3 text-xs text-muted-foreground italic">{t('noBatches')}</p>
           ) : (
-            <div className="overflow-x-auto rounded-none border border-border/50">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b border-border/50 bg-muted/40">
-                    <th className="py-1.5 pl-3 pr-2 text-left font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                      {t('subColumns.code')}
-                    </th>
-                    <th className="py-1.5 px-2 text-right font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                      {t('subColumns.qty')}
-                    </th>
-                    <th className="py-1.5 px-2 text-left font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                      {t('subColumns.expiry')}
-                    </th>
-                    <th className="py-1.5 px-2 text-left font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                      {t('subColumns.variant')}
-                    </th>
-                    <th className="py-1.5 px-2 text-left font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                      {t('subColumns.branch')}
-                    </th>
-                    <th className="py-1.5 px-2 text-left font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                      {t('subColumns.status')}
-                    </th>
-                    <th className="py-1.5 px-2" />
-                  </tr>
-                </thead>
-                <tbody>
-                  {product.batches.map((batch) => (
-                    <BatchSubRow
-                      key={batch.id}
-                      batch={batch}
-                      storeId={batch.storeId}
-                      subdomain={subdomain}
-                      isOwnerOrAdmin={isOwnerOrAdmin}
-                    />
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <>
+              {/* Mobile: lista compacta de Items en vez de tabla con scroll horizontal */}
+              <div className="flex flex-col divide-y divide-border rounded-none border border-border/50 md:hidden">
+                {product.batches.map((batch) => (
+                  <BatchItemRow
+                    key={batch.id}
+                    batch={batch}
+                    storeId={batch.storeId}
+                    subdomain={subdomain}
+                    isOwnerOrAdmin={isOwnerOrAdmin}
+                  />
+                ))}
+              </div>
+
+              {/* Tablet/desktop: tabla original */}
+              <div className="hidden overflow-x-auto rounded-none border border-border/50 md:block">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b border-border/50 bg-muted/40">
+                      <th className="py-1.5 pl-3 pr-2 text-left font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                        {t('subColumns.code')}
+                      </th>
+                      <th className="py-1.5 px-2 text-right font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                        {t('subColumns.qty')}
+                      </th>
+                      <th className="py-1.5 px-2 text-left font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                        {t('subColumns.expiry')}
+                      </th>
+                      <th className="py-1.5 px-2 text-left font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                        {t('subColumns.variant')}
+                      </th>
+                      <th className="py-1.5 px-2 text-left font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                        {t('subColumns.branch')}
+                      </th>
+                      <th className="py-1.5 px-2 text-left font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                        {t('subColumns.status')}
+                      </th>
+                      <th className="py-1.5 px-2" />
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {product.batches.map((batch) => (
+                      <BatchSubRow
+                        key={batch.id}
+                        batch={batch}
+                        storeId={batch.storeId}
+                        subdomain={subdomain}
+                        isOwnerOrAdmin={isOwnerOrAdmin}
+                      />
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
         </div>
       </BaseCardExpandable>

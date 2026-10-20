@@ -8,6 +8,7 @@
  * - Only active batches (quantity > 0, holdStatus IS NULL) are eligible.
  * - Batches are processed in ascending expiryDate order.
  * - If a batch is exhausted, deduction continues to the next batch.
+ * - Also writes a BatchConsumption audit row per batch touched, when orderItemId is provided.
  * - Throws InsufficientBatchStockError when total available < quantityToDeduct.
  *
  * Must be called within an existing Prisma transaction to prevent race conditions
@@ -39,6 +40,7 @@ export async function deductBatchInventoryFifo({
   variantId,
   branchId,
   quantityToDeduct,
+  orderItemId,
   tx,
 }: DeductBatchInventoryFifoParams): Promise<void> {
   // Fetch active batches sorted by expiryDate ASC (FIFO)
@@ -68,6 +70,18 @@ export async function deductBatchInventoryFifo({
     const newQuantity = batch.quantity - deducted;
 
     await updateBatchQuantityData({ batchId: batch.id, quantity: newQuantity }, tx);
+
+    if (orderItemId) {
+      await tx.batchConsumption.create({
+        data: {
+          batchId: batch.id,
+          orderItemId,
+          variantId,
+          branchId,
+          quantityDelta: deducted,
+        },
+      });
+    }
 
     remaining -= deducted;
   }
