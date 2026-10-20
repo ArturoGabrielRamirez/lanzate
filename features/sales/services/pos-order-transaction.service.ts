@@ -153,8 +153,11 @@ export async function createPosOrderTransaction(
       orderInput,
     })
 
-    // 5. Create items with snapshots
-    await createOrderItemsData({
+    // 5. Create items with snapshots — createOrderItemsData returns the
+    // created rows in the same order as `items` (see its own comment for
+    // why this is safe), so FIFO batch deduction below can correlate each
+    // cart line with its OrderItem.id.
+    const createdOrderItems = await createOrderItemsData({
       tx,
       orderId: createdOrder.id,
       items,

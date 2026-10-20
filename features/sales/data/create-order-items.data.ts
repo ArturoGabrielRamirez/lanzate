@@ -1,4 +1,4 @@
-import { Prisma } from '@prisma/client'
+import { Prisma, type OrderItem } from '@prisma/client'
 
 import { FULFILLMENT_DEFAULT_GROUP } from '@/features/sales/constants/fulfillment'
 import type { CreateOrderItemsDataInput } from '@/features/sales/types/order-creation.types'
@@ -25,8 +25,11 @@ const { Decimal } = Prisma
  *
  * @throws Error if a variant's price is not found in pricesMap
  * @throws Error if a required fulfillment is missing from fulfillmentMap
+ *
+ * Returns the created rows in input order, for callers that need to correlate
+ * `items[i]` with the created OrderItem.id.
  */
-export async function createOrderItemsData(input: CreateOrderItemsDataInput): Promise<void> {
+export async function createOrderItemsData(input: CreateOrderItemsDataInput): Promise<OrderItem[]> {
   const { tx, orderId, items, pricesMap, fulfillmentMap } = input
 
   // Fetch product + variant snapshots in one query
@@ -96,5 +99,5 @@ export async function createOrderItemsData(input: CreateOrderItemsDataInput): Pr
     }
   })
 
-  await tx.orderItem.createMany({ data: orderItemsData })
+  return Promise.all(orderItemsData.map((data) => tx.orderItem.create({ data })))
 }
