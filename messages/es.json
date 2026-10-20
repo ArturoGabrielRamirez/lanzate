@@ -907,6 +907,7 @@
     "productExpiry": {
       "batchCreated": "Lote registrado correctamente",
       "batchReported": "Lote reportado para revision",
+      "batchAdjustmentUpdated": "Reporte actualizado",
       "batchAdjustmentApproved": "Ajuste de lote aprobado",
       "batchHoldResolved": "Crédito del proveedor registrado. El lote volvió al estado normal.",
       "variantsFetched": "Variantes obtenidas correctamente"

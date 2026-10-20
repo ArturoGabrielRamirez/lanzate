@@ -213,6 +213,14 @@ export interface CreateBatchAdjustmentInput {
   costAmount?: number | null;
 }
 
+/** Params for updateBatchAdjustmentReportData (DB write) — edits a PENDING adjustment in place. */
+export interface UpdateBatchAdjustmentReportDataInput {
+  adjustmentId: string;
+  type: BatchAdjustmentType;
+  reason: string;
+  costAmount?: number | null;
+}
+
 /** Params for createBatchData (DB write). Different from the yup-inferred schema CreateBatchInput. */
 export interface CreateBatchDataInput {
   storeId: string;
@@ -314,6 +322,15 @@ export interface ReportBatchForReviewInput {
   storeId: string;
   type: BatchAdjustmentType;
   reportedById: string;
+  reason: string;
+  costAmount?: number | null;
+  isOwnerOrHasManageStock: boolean;
+}
+
+export interface UpdateBatchAdjustmentReportServiceInput {
+  adjustmentId: string;
+  storeId: string;
+  type: BatchAdjustmentType;
   reason: string;
   costAmount?: number | null;
   isOwnerOrHasManageStock: boolean;

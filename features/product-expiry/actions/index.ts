@@ -3,6 +3,7 @@ export { getBatchesByProductAction } from '@/features/product-expiry/actions/get
 export { getBatchesByStoreAction } from '@/features/product-expiry/actions/get-batches-by-store.action';
 export { getNearestExpiryBatchAction } from '@/features/product-expiry/actions/get-nearest-expiry-batch.action';
 export { reportBatchForReviewAction } from '@/features/product-expiry/actions/report-batch-for-review.action';
+export { updateBatchAdjustmentReportAction } from '@/features/product-expiry/actions/update-batch-adjustment-report.action';
 export { approveBatchAdjustmentAction } from '@/features/product-expiry/actions/approve-batch-adjustment.action';
 export { handleEnableExpiryTrackingAction } from '@/features/product-expiry/actions/handle-enable-expiry-tracking.action';
 export { handleDisableExpiryTrackingAction } from '@/features/product-expiry/actions/handle-disable-expiry-tracking.action';

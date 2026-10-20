@@ -884,6 +884,7 @@
     "productExpiry": {
       "batchCreated": "Batch registered successfully",
       "batchReported": "Batch reported for review",
+      "batchAdjustmentUpdated": "Report updated",
       "batchAdjustmentApproved": "Batch adjustment approved",
       "batchHoldResolved": "Supplier credit registered. Batch returned to normal status.",
       "variantsFetched": "Variants fetched successfully"
