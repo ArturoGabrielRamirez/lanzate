@@ -14,12 +14,12 @@ import { ViewAdjustmentDialog } from '@/features/product-expiry/components/view-
 import type { BatchRowActionsProps } from '@/features/product-expiry/types';
 import { BatchAdjustmentType } from '@/features/product-expiry/types';
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/features/shadcn/components/ui/dropdown-menu';
+  DropDrawer,
+  DropDrawerContent,
+  DropDrawerItem,
+  DropDrawerSeparator,
+  DropDrawerTrigger,
+} from '@/features/shadcn/components/ui/dropdrawer';
 
 export function BatchRowActions({
   batch,
@@ -48,26 +48,26 @@ export function BatchRowActions({
   if (isClosed) {
     return (
       <>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
+        <DropDrawer>
+          <DropDrawerTrigger asChild>
             <Button size="icon-xs" variant="ghost" aria-label={t('table.actions')}>
               <MoreHorizontal className="size-4" />
             </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
+          </DropDrawerTrigger>
+          <DropDrawerContent>
             {approvedAdjustment ? (
-              <DropdownMenuItem onClick={() => setAdjustmentOpen(true)}>
+              <DropDrawerItem onClick={() => setAdjustmentOpen(true)}>
                 <ClipboardList className="size-4 mr-2" />
                 {t('actions.viewApproved')}
-              </DropdownMenuItem>
+              </DropDrawerItem>
             ) : (
-              <DropdownMenuItem disabled>
+              <DropDrawerItem disabled>
                 <ClipboardList className="size-4 mr-2" />
                 {t('actions.noPendingReport')}
-              </DropdownMenuItem>
+              </DropDrawerItem>
             )}
-          </DropdownMenuContent>
-        </DropdownMenu>
+          </DropDrawerContent>
+        </DropDrawer>
 
         {approvedAdjustment && (
           <ViewAdjustmentDialog
@@ -85,27 +85,27 @@ export function BatchRowActions({
   // Active batches
   return (
     <>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
+      <DropDrawer>
+        <DropDrawerTrigger asChild>
           <Button size="icon-xs" variant="ghost" aria-label={t('table.actions')}>
             <MoreHorizontal className="size-4" />
           </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
+        </DropDrawerTrigger>
+        <DropDrawerContent>
           {/* Lote en espera de crédito del proveedor */}
           {isOnHold && approvedAdjustment && (
-            <DropdownMenuItem onClick={() => setAdjustmentOpen(true)}>
+            <DropDrawerItem onClick={() => setAdjustmentOpen(true)}>
               <ClipboardList className="size-4 mr-2" />
               {t('actions.viewClaimApproved')}
-            </DropdownMenuItem>
+            </DropDrawerItem>
           )}
           {isOnHold && isOwnerOrAdmin && (
             <>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => setResolveHoldOpen(true)}>
+              <DropDrawerSeparator />
+              <DropDrawerItem onClick={() => setResolveHoldOpen(true)}>
                 <PackageCheck className="size-4 mr-2" />
                 {t('actions.resolveHold')}
-              </DropdownMenuItem>
+              </DropDrawerItem>
             </>
           )}
 
@@ -113,28 +113,28 @@ export function BatchRowActions({
           {!isOnHold && !pendingAdjustment && (
             <>
               {isApprovedCorrection && (
-                <DropdownMenuItem onClick={() => setApprovedCorrectionOpen(true)}>
+                <DropDrawerItem onClick={() => setApprovedCorrectionOpen(true)}>
                   <ClipboardList className="size-4 mr-2" />
                   {t('actions.viewCorrection')}
-                </DropdownMenuItem>
+                </DropDrawerItem>
               )}
-              <DropdownMenuItem onClick={() => setReportOpen(true)}>
+              <DropDrawerItem onClick={() => setReportOpen(true)}>
                 <Flag className="size-4 mr-2" />
                 {t('actions.report')}
-              </DropdownMenuItem>
+              </DropDrawerItem>
             </>
           )}
 
           {!isOnHold && pendingAdjustment && (
             <>
-              <DropdownMenuItem onClick={() => setReportOpen(true)}>
+              <DropDrawerItem onClick={() => setReportOpen(true)}>
                 <Flag className="size-4 mr-2" />
                 {t('actions.editReport')}
-              </DropdownMenuItem>
+              </DropDrawerItem>
               {isOwnerOrAdmin && (
                 <>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem
+                  <DropDrawerSeparator />
+                  <DropDrawerItem
                     onClick={() =>
                       isRenewal
                         ? setRenewalOpen(true)
@@ -145,13 +145,13 @@ export function BatchRowActions({
                   >
                     <ClipboardCheck className="size-4 mr-2" />
                     {t('actions.viewReport')}
-                  </DropdownMenuItem>
+                  </DropDrawerItem>
                 </>
               )}
             </>
           )}
-        </DropdownMenuContent>
-      </DropdownMenu>
+        </DropDrawerContent>
+      </DropDrawer>
 
       {!isOnHold && (
         <ReportBatchDialog
