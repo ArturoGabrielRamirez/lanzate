@@ -5,9 +5,11 @@ import { useTranslations } from 'next-intl';
 
 import { Avatar } from '@/features/global/components/avatar/avatar';
 import { Badge } from '@/features/global/components/badge/badge';
-import { BaseCard, BaseCardContent, BaseCardFooter, BaseCardHeader } from '@/features/global/components/base-card';
+import { BaseCardContent, BaseCardFooter, BaseCardHeader } from '@/features/global/components/base-card';
+import { IndustrialTableRow } from '@/features/global/components/industrial-table';
 import { formatShortDate } from '@/features/global/utils/date-formatting';
 import { ReportRowActions } from '@/features/product-expiry/components/report-row-actions';
+import { EXPIRY_REPORT_ROW_GRID_CLASSNAME } from '@/features/product-expiry/constants';
 import { BatchAdjustmentType } from '@/features/product-expiry/types';
 import type { ReportBatchPricingContext, SerializableBatchAdjustmentWithContext } from '@/features/product-expiry/types';
 
@@ -53,17 +55,7 @@ export function ExpiryReportCardRow({ adjustment, subdomain, isOwnerOrAdmin }: E
   const statusVariant = adjustment.status === 'PENDING' ? 'warning' : 'success';
 
   return (
-    <BaseCard
-      variant="outline"
-      rounded="none"
-      hover="muted"
-      layout="row"
-      size="sm"
-      divided
-      padding="none"
-      columnGap="none"
-      className="border-0 shadow-none *:data-[slot=base-card-content]:border-l-0 md:grid! md:grid-cols-[2fr_1fr_1fr_1.5fr_160px] md:*:data-[slot=base-card-content]:border-l"
-    >
+    <IndustrialTableRow gridClassName={EXPIRY_REPORT_ROW_GRID_CLASSNAME}>
       <BaseCardHeader
         icon={<Avatar shape="square" alt={adjustment.batch.product.name} fallback={<Flag className="h-4 w-4 text-muted-foreground" />} />}
         title={<span className="text-sm font-medium">{adjustment.batch.product.name}</span>}
@@ -96,6 +88,6 @@ export function ExpiryReportCardRow({ adjustment, subdomain, isOwnerOrAdmin }: E
       <BaseCardFooter align="center" className="gap-1.5">
         <ReportRowActions adjustment={adjustment} batch={batchRef} subdomain={subdomain} isOwnerOrAdmin={isOwnerOrAdmin} />
       </BaseCardFooter>
-    </BaseCard>
+    </IndustrialTableRow>
   );
 }

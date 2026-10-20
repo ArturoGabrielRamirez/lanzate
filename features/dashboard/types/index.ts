@@ -8,7 +8,6 @@ export type {
   StoreStatsProps,
   UserStoresData,
   StoreStatsSkeletonProps,
-  DashboardHeaderProps,
   SectionHeaderProps,
 } from '@/features/dashboard/types/store-stats';
 

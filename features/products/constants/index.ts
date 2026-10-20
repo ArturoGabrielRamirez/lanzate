@@ -64,3 +64,5 @@ export {
 } from "@/features/products/constants/product-sales-chart.constants";
 
 export { LOW_STOCK_DEFAULT_THRESHOLD } from "@/features/products/constants/product-inventory.constants";
+
+export { PRODUCT_ROW_GRID_CLASSNAME } from "@/features/products/constants/product-table.constants";

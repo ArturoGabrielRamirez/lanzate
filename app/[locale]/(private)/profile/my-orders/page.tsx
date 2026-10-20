@@ -9,6 +9,7 @@ import { GlobalBuyerOrdersColumnHeader } from '@/features/auth/components/global
 import { MyOrdersPaginator } from '@/features/auth/components/my-orders-paginator'
 import { MY_ORDERS_DEFAULT_PAGE_SIZE } from '@/features/auth/constants'
 import type { GlobalMyOrdersPageProps } from '@/features/auth/types'
+import { IndustrialTableShell } from '@/features/global/components/industrial-table'
 import { Item } from '@/features/global/components/item/item'
 import { createClient } from '@/lib/supabase/server'
 
@@ -62,10 +63,10 @@ export default async function GlobalMyOrdersPage({ params, searchParams }: Globa
           ) : !result.payload || result.payload.orders.length === 0 ? (
             <EmptyState title={t('emptyTitle')} body={t('emptyBody')} />
           ) : (
-            <div className="space-y-1.5">
+            <IndustrialTableShell>
               <GlobalBuyerOrdersColumnHeader />
               {/* Rows */}
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col divide-y divide-border">
                 {result.payload.orders.map((order, index) => (
                   <GlobalBuyerOrderCard
                     key={order.id}
@@ -75,7 +76,7 @@ export default async function GlobalMyOrdersPage({ params, searchParams }: Globa
                   />
                 ))}
               </div>
-            </div>
+            </IndustrialTableShell>
           )}
         </div>
 

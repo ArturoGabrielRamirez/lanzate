@@ -20,9 +20,8 @@ export interface ProfilePageHeaderData {
 
 /**
  * Computes the current profile sub-route's title + breadcrumb trail from the
- * pathname. Shared by ProfilePageHeader and the BlueprintFrame tag/rev wired
- * up in the profile layout, so both stay in sync with a single source of
- * truth — mirrors useStorePageHeaderData.
+ * pathname. Feeds the BlueprintFrame tag/rev wired up in the profile layout —
+ * mirrors useStorePageHeaderData.
  */
 export function useProfilePageHeaderData(): ProfilePageHeaderData {
   const t = useTranslations('profile.pageHeader')
