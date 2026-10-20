@@ -468,9 +468,9 @@ function DropDrawerItem({
       {asChild ? (
         children
       ) : (
-        <div className="flex w-full items-center justify-between">
-          <div>{children}</div>
-          {icon && <div>{icon}</div>}
+        <div className="flex w-full items-center justify-between gap-2">
+          <div className="flex items-center gap-2">{children}</div>
+          {icon && <div className="flex items-center shrink-0">{icon}</div>}
         </div>
       )}
     </DropdownMenuItem>
