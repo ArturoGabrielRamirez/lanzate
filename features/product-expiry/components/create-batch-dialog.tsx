@@ -29,6 +29,7 @@ import {
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
 import { NumberField } from '@/features/global/components/form/number-field';
+import { SelectField } from '@/features/global/components/form/select-field';
 import { createBatchAction } from '@/features/product-expiry/actions/create-batch.action';
 import { PRODUCT_EXPIRY_ERROR_MESSAGES, PRODUCT_EXPIRY_SUCCESS_MESSAGES } from '@/features/product-expiry/constants/messages';
 import type { CreateBatchDialogProps } from '@/features/product-expiry/types';
@@ -154,23 +155,14 @@ export function CreateBatchDialog({
 
         <div className="flex flex-col gap-4 py-2">
           {/* Branch */}
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="batch-branch">{t('create.branchLabel')}</Label>
-            <select
-              id="batch-branch"
-              value={branchId}
-              onChange={(e) => setBranchId(e.target.value)}
-              disabled={isPending || branches.length === 0}
-              className="rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50"
-            >
-              <option value="">{t('create.branchPlaceholder')}</option>
-              {branches.map((b) => (
-                <option key={b.id} value={b.id}>
-                  {b.name}
-                </option>
-              ))}
-            </select>
-          </div>
+          <SelectField
+            label={t('create.branchLabel')}
+            value={branchId}
+            onChange={setBranchId}
+            placeholder={t('create.branchPlaceholder')}
+            options={branches.map((b) => ({ value: b.id, label: b.name }))}
+            disabled={isPending || branches.length === 0}
+          />
 
           {/* Quantity */}
           <NumberField

@@ -156,8 +156,11 @@ export type SelectFieldOption = {
 };
 
 export type SelectFieldProps = {
-  name: string;
+  /** When absent (or when `value` is provided), the component operates in controlled mode (no RHF). */
+  name?: string;
   label: string;
+  /** Controlled mode: current value (empty string shows the placeholder). */
+  value?: string;
   placeholder?: string;
   options: SelectFieldOption[];
   description?: string | React.ReactNode;
