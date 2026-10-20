@@ -5,6 +5,7 @@ import { nanoid } from 'nanoid'
 import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
+import { SelectField } from '@/features/global/components/form/select-field'
 import { useStepValidation } from '@/features/global/multi-step-form/hooks'
 import { formatCurrency } from '@/features/global/utils/format-currency'
 import { PaymentCollectionCard } from '@/features/sales/components/checkout-form/payment-collection-card'
@@ -202,19 +203,17 @@ export function CheckoutPaymentStep({ cartTotal, branchPaymentMethods }: Checkou
           return (
             <div key={row.id}>
               <div className="flex items-center gap-2">
-                <select
-                  className="h-9 flex-1 rounded-md border bg-background px-2 text-sm"
+                <SelectField
+                  hideLabel
+                  label={t('checkout.paymentSectionTitle')}
+                  className="flex-1 w-auto min-w-0"
                   value={row.method}
-                  onChange={(e) =>
-                    updateRow(row.id, { method: e.target.value as CheckoutPaymentMethod })
-                  }
-                >
-                  {activeMethods.map((method) => (
-                    <option key={method} value={method}>
-                      {methodLabels[method] ?? method}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(value) => updateRow(row.id, { method: value as CheckoutPaymentMethod })}
+                  options={activeMethods.map((method) => ({
+                    value: method,
+                    label: methodLabels[method] ?? method,
+                  }))}
+                />
 
                 <Input
                   type="number"

@@ -22,6 +22,7 @@ import { ListLayoutToggle } from '@/features/global/components/list-layout-toggl
 import { Typography } from '@/features/global/components/typography/typography/typography';
 import { DEBOUNCE_SEARCH } from '@/features/global/constants';
 import { ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
+import { Input } from '@/features/shadcn/components/ui/input';
 import {
   Select,
   SelectContent,
@@ -236,13 +237,13 @@ export function ActivityLogFilters({ className = '' }: { className?: string }) {
                     <Typography as="div" variant="eyebrow-sm" weight="bold" className="tracking-widest text-muted-foreground/80">
                       {t('dateFromLabel')}
                     </Typography>
-                    <input
+                    <Input
                       type="date"
                       value={params.dateFrom}
                       onChange={(e) => handleDateFromChange(e.target.value)}
                       disabled={isPending}
                       aria-label={t('dateFromLabel')}
-                      className="h-9 rounded-[4px] border border-input bg-card px-3 text-[11px] disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-ring"
+                      className="h-9 rounded-[4px] bg-card px-3 text-[11px]"
                     />
                   </div>
 
@@ -250,13 +251,13 @@ export function ActivityLogFilters({ className = '' }: { className?: string }) {
                     <Typography as="div" variant="eyebrow-sm" weight="bold" className="tracking-widest text-muted-foreground/80">
                       {t('dateToLabel')}
                     </Typography>
-                    <input
+                    <Input
                       type="date"
                       value={params.dateTo}
                       onChange={(e) => handleDateToChange(e.target.value)}
                       disabled={isPending}
                       aria-label={t('dateToLabel')}
-                      className="h-9 rounded-[4px] border border-input bg-card px-3 text-[11px] disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-ring"
+                      className="h-9 rounded-[4px] bg-card px-3 text-[11px]"
                     />
                   </div>
                 </div>

@@ -13,6 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog'
+import { SelectField } from '@/features/global/components/form/select-field'
 import { formatCurrency } from '@/features/global/utils/format-currency'
 import type { CheckoutMode, PaymentRow, PosCheckoutDialogProps, PosPaymentMethod } from '@/features/sales/types'
 import { Button } from '@/features/shadcn/components/ui/button'
@@ -142,19 +143,14 @@ export function PosCheckoutDialog({
           <div className="space-y-2">
             {paymentRows.map((row) => (
               <div key={row.id} className="flex items-center gap-2">
-                <select
-                  className="h-9 rounded-md border bg-background px-2 text-sm flex-1"
+                <SelectField
+                  hideLabel
+                  label={t('store.sales.pos.checkout.paymentSectionTitle')}
+                  className="flex-1 w-auto min-w-0"
                   value={row.method}
-                  onChange={(e) =>
-                    updateRow(row.id, { method: e.target.value as PosPaymentMethod })
-                  }
-                >
-                  {Object.entries(methodLabels).map(([value, label]) => (
-                    <option key={value} value={value}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(value) => updateRow(row.id, { method: value as PosPaymentMethod })}
+                  options={Object.entries(methodLabels).map(([value, label]) => ({ value, label }))}
+                />
 
                 <Input
                   type="number"
