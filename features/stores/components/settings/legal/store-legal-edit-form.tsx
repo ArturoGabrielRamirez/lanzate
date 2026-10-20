@@ -55,11 +55,10 @@ function StoreLegalEditForm({ storeId, initialContent }: StoreLegalEditFormProps
     }
 
     // Scrolls the textarea to the line that contains the given heading.
-    function jumpToHeading(headingText: string, level: 2 | 3) {
-        const prefix = level === 2 ? '## ' : '### ';
+    function jumpToHeading(headingLine: number) {
         const lines = content.split('\n');
-        const lineIndex = lines.findIndex((line) => line.startsWith(prefix + headingText));
-        if (lineIndex === -1 || !textareaRef.current) return;
+        const lineIndex = headingLine - 1;
+        if (lineIndex < 0 || lineIndex >= lines.length || !textareaRef.current) return;
 
         const textarea = textareaRef.current;
         const charIndex = lines.slice(0, lineIndex).reduce((acc, line) => acc + line.length + 1, 0);
@@ -92,7 +91,7 @@ function StoreLegalEditForm({ storeId, initialContent }: StoreLegalEditFormProps
                                     <button
                                         type="button"
                                         onClick={() => {
-                                            jumpToHeading(h2.text, 2);
+                                            jumpToHeading(h2.line);
                                             if (children.length > 0) {
                                                 setOpenSection((prev) => (prev === h2.slug ? null : h2.slug));
                                             }
@@ -122,7 +121,7 @@ function StoreLegalEditForm({ storeId, initialContent }: StoreLegalEditFormProps
                                                 <button
                                                     key={h3.slug}
                                                     type="button"
-                                                    onClick={() => jumpToHeading(h3.text, 3)}
+                                                    onClick={() => jumpToHeading(h3.line)}
                                                     className="text-left text-xs leading-snug px-2 py-0.5 rounded hover:bg-accent hover:text-accent-foreground text-muted-foreground/70 transition-colors w-full truncate"
                                                     title={h3.text}
                                                 >
