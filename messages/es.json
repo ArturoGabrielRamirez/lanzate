@@ -2789,6 +2789,18 @@
         "statusNearExpiry": "Próximos a vencer",
         "statusOk": "Vigentes"
       },
+      "recentReports": {
+        "triggerLabel": "Reportes",
+        "dialogTitle": "Reportes recientes",
+        "dialogDescription": "Los últimos reportes de lotes en toda la tienda.",
+        "viewAllLink": "Ver todos los reportes",
+        "loading": "Cargando…",
+        "empty": "Todavía no hay reportes.",
+        "loadError": "No se pudieron cargar los reportes.",
+        "statusPending": "Pendiente",
+        "statusApproved": "Aprobado",
+        "reportedBy": "Reportado por {name}"
+      },
       "actions": {
         "report": "Reportar para revisión",
         "editReport": "Editar reporte",

@@ -2780,6 +2780,18 @@
         "statusNearExpiry": "Near Expiry",
         "statusOk": "OK"
       },
+      "recentReports": {
+        "triggerLabel": "Reports",
+        "dialogTitle": "Recent reports",
+        "dialogDescription": "The most recent batch reports across the whole store.",
+        "viewAllLink": "View all reports",
+        "loading": "Loading…",
+        "empty": "No reports yet.",
+        "loadError": "Couldn't load the reports.",
+        "statusPending": "Pending",
+        "statusApproved": "Approved",
+        "reportedBy": "Reported by {name}"
+      },
       "actions": {
         "report": "Report for Review",
         "editReport": "Edit report",

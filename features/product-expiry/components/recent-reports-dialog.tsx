@@ -1,0 +1,160 @@
+'use client';
+
+import { ClipboardList } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { useEffect, useState } from 'react';
+import { toast } from 'sonner';
+
+import { Badge } from '@/features/global/components/badge/badge';
+import { Button } from '@/features/global/components/button/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/features/global/components/dialog/dialog';
+import { formatShortDate } from '@/features/global/utils/date-formatting';
+import { getBatchAdjustmentsByStoreAction } from '@/features/product-expiry/actions/get-batch-adjustments-by-store.action';
+import { ReportRowActions } from '@/features/product-expiry/components/report-row-actions';
+import { PRODUCT_EXPIRY_ERROR_MESSAGES } from '@/features/product-expiry/constants/messages';
+import { BatchAdjustmentType } from '@/features/product-expiry/types';
+import type { ReportBatchPricingContext } from '@/features/product-expiry/types';
+import { Link } from '@/i18n/navigation';
+
+const RECENT_REPORTS_COUNT = 5;
+
+interface RecentReportsDialogProps {
+  subdomain: string;
+  isOwnerOrAdmin: boolean;
+}
+
+/** A single row of what getBatchAdjustmentsByStoreAction resolves to on success. */
+type GetBatchAdjustmentsByStoreResult = NonNullable<Awaited<ReturnType<typeof getBatchAdjustmentsByStoreAction>>['payload']>;
+type RecentReportRow = GetBatchAdjustmentsByStoreResult['adjustments'][number];
+
+/**
+ * RecentReportsDialog - self-contained trigger + dialog showing the 5 most
+ * recent BatchAdjustment reports across the whole store (mixing pending and
+ * approved — a recent-activity view, not a pending queue). Each row reuses
+ * ReportRowActions as-is: unlike the per-batch kebab (batch-row-actions.tsx),
+ * there's no auto-closing menu wrapping these triggers, so the dialogs
+ * ReportRowActions renders inline don't risk the open/close race that forced
+ * useReportRowActions to exist in the first place — they can stack normally
+ * on top of this dialog.
+ */
+export function RecentReportsDialog({ subdomain, isOwnerOrAdmin }: RecentReportsDialogProps) {
+  const t = useTranslations('store.productExpiry');
+  const tGlobal = useTranslations();
+  const [open, setOpen] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [adjustments, setAdjustments] = useState<RecentReportRow[] | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    setIsLoading(true);
+    getBatchAdjustmentsByStoreAction(subdomain, {
+      page: '1',
+      pageSize: String(RECENT_REPORTS_COUNT),
+    }).then((result) => {
+      setIsLoading(false);
+      if (result.hasError || !result.payload) {
+        toast.error(tGlobal(result.message ?? PRODUCT_EXPIRY_ERROR_MESSAGES.ACTION_FAILED));
+        return;
+      }
+      setAdjustments(result.payload.adjustments);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, subdomain]);
+
+  const typeLabel: Record<BatchAdjustmentType, string> = {
+    [BatchAdjustmentType.PERDIDA_TOTAL]: t('report.typePerdidaTotal'),
+    [BatchAdjustmentType.RECLAMO_PROVEEDOR]: t('report.typeReclamoProveedor'),
+    [BatchAdjustmentType.RENOVADO]: t('report.typeRenovado'),
+    [BatchAdjustmentType.CARGA_ERRONEA]: t('report.typeCargaErronea'),
+    [BatchAdjustmentType.CORRECCION_CANTIDAD]: t('report.typeCorreccionCantidad'),
+  };
+
+  return (
+    <>
+      <Button type="button" variant="link" onClick={() => setOpen(true)}>
+        <ClipboardList className="size-4 mr-2" />
+        {t('recentReports.triggerLabel')}
+      </Button>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent size="lg">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <ClipboardList className="size-5" />
+              {t('recentReports.dialogTitle')}
+            </DialogTitle>
+            <DialogDescription>{t('recentReports.dialogDescription')}</DialogDescription>
+          </DialogHeader>
+
+          <div className="flex flex-col gap-2 py-2 max-h-[60vh] overflow-y-auto">
+            {isLoading && (
+              <p className="py-6 text-center text-sm text-muted-foreground">{t('recentReports.loading')}</p>
+            )}
+
+            {!isLoading && adjustments?.length === 0 && (
+              <p className="py-6 text-center text-sm text-muted-foreground">{t('recentReports.empty')}</p>
+            )}
+
+            {!isLoading && adjustments?.map((adjustment) => {
+              const batchRef: ReportBatchPricingContext = {
+                id: adjustment.batch.id,
+                quantity: adjustment.batch.quantity,
+                variant: adjustment.batch.variant
+                  ? { cost: adjustment.batch.variant.cost, price: adjustment.batch.variant.price }
+                  : null,
+                product: {
+                  variants: adjustment.batch.product.variants.map((v) => ({ cost: v.cost, price: v.price })),
+                },
+              };
+              const reporterName = adjustment.reportedBy.displayName ?? adjustment.reportedBy.username;
+
+              return (
+                <div
+                  key={adjustment.id}
+                  className="flex flex-col gap-2 rounded-lg border p-3 sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <div className="flex flex-col gap-0.5 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="font-medium text-sm">{adjustment.batch.product.name}</span>
+                      <Badge variant={adjustment.status === 'PENDING' ? 'warning' : 'success'} size="sm">
+                        {adjustment.status === 'PENDING'
+                          ? t('recentReports.statusPending')
+                          : t('recentReports.statusApproved')}
+                      </Badge>
+                    </div>
+                    <span className="text-xs text-muted-foreground">
+                      {typeLabel[adjustment.type]} · {adjustment.batch.branch.name}
+                    </span>
+                    <span className="text-xs text-muted-foreground">
+                      {t('recentReports.reportedBy', { name: reporterName })} · {formatShortDate(adjustment.createdAt)}
+                    </span>
+                  </div>
+
+                  <ReportRowActions
+                    adjustment={adjustment}
+                    batch={batchRef}
+                    subdomain={subdomain}
+                    isOwnerOrAdmin={isOwnerOrAdmin}
+                  />
+                </div>
+              );
+            })}
+          </div>
+
+          <Link
+            href={`/stores/${subdomain}/products/expiry/reports`}
+            className="text-sm text-primary hover:underline underline-offset-2 self-center"
+          >
+            {t('recentReports.viewAllLink')}
+          </Link>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}

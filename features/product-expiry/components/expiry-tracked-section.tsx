@@ -22,6 +22,7 @@ import { handleUpdateExpiryAlertDaysAction } from '@/features/product-expiry/act
 import { BatchRowActions } from '@/features/product-expiry/components/batch-row-actions';
 import { CreateBatchDialog } from '@/features/product-expiry/components/create-batch-dialog';
 import { ExpiryTrackedColumnHeader } from '@/features/product-expiry/components/expiry-tracked-column-header';
+import { RecentReportsDialog } from '@/features/product-expiry/components/recent-reports-dialog';
 import { DEFAULT_EXPIRY_THRESHOLD_DAYS, STATUS_BADGE_VARIANT, STATUS_LEFT_BORDER } from '@/features/product-expiry/constants';
 import type { AlertDaysEditorProps, BatchSubRowProps, ExpiryStatus, ExpiryTrackedSectionProps, TrackedProductRow } from '@/features/product-expiry/types';
 import { getVariantDisplayLabel } from '@/features/product-expiry/utils/get-variant-display-label';
@@ -561,7 +562,7 @@ export function ExpiryTrackedSection({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-3 flex-wrap">
+      <div className="flex items-center gap-3 flex-wrap justify-between">
         <div className="w-full max-w-xs">
           <InputField
             label={t('searchLabel')}
@@ -590,6 +591,8 @@ export function ExpiryTrackedSection({
             }
           />
         </div>
+
+        <RecentReportsDialog subdomain={subdomain} isOwnerOrAdmin={isOwnerOrAdmin} />
       </div>
 
       {filtered.length === 0 ? (

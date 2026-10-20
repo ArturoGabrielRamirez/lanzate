@@ -23,6 +23,23 @@ import type { ReactNode } from 'react';
 export type { ProductBatch, BatchAdjustment };
 export { BatchAdjustmentType, BatchAdjustmentStatus, BatchHoldStatus } from '@prisma/client';
 
+/**
+ * BatchAdjustment shape accepted by the report/approval dialogs —
+ * loosens costAmount/createdAt/approvedAt to also accept their serialized
+ * form (plain number/string), since these dialogs are opened both from a
+ * live server-rendered BatchAdjustment (batch-row-actions.tsx) and from a
+ * server action response that already converted Decimal/Date before
+ * crossing the client boundary (recent-reports-dialog.tsx). Every read of
+ * these fields in the dialog bodies already uses generic coercion
+ * (`Number(...)`, `formatShortDate` which accepts `Date | string`), so this
+ * is a type-only accommodation, not a behavior change.
+ */
+export type SerializableBatchAdjustment = Omit<BatchAdjustment, 'costAmount' | 'createdAt' | 'approvedAt'> & {
+  costAmount: number | BatchAdjustment['costAmount'];
+  createdAt: string | BatchAdjustment['createdAt'];
+  approvedAt: string | BatchAdjustment['approvedAt'];
+};
+
 // ─── Expiry Status ────────────────────────────────────────────────────────────
 
 /**
@@ -110,7 +127,7 @@ export interface BatchRowActionsProps {
  * open* functions are no-ops in that case.
  */
 export interface UseReportRowActionsParams {
-  adjustment: BatchAdjustment | null;
+  adjustment: SerializableBatchAdjustment | null;
   batch: ReportBatchPricingContext;
   subdomain: string;
 }
@@ -132,7 +149,7 @@ export interface UseReportRowActionsResult {
 }
 
 export interface ReportRowActionsProps {
-  adjustment: BatchAdjustment;
+  adjustment: SerializableBatchAdjustment;
   batch: ReportBatchPricingContext;
   subdomain: string;
   isOwnerOrAdmin: boolean;
@@ -162,7 +179,7 @@ export interface ReportBatchDialogProps {
   subdomain: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  existingAdjustment?: BatchAdjustment | null;
+  existingAdjustment?: SerializableBatchAdjustment | null;
 }
 
 export interface BatchTableProps {
@@ -227,7 +244,7 @@ export interface BatchProductListFetcherProps {
 }
 
 export interface RenewalApprovalDialogProps {
-  adjustment: BatchAdjustment;
+  adjustment: SerializableBatchAdjustment;
   batch: BatchQuantityRef;
   subdomain: string;
   open: boolean;
@@ -235,7 +252,7 @@ export interface RenewalApprovalDialogProps {
 }
 
 export interface CorrectionApprovalDialogProps {
-  adjustment: BatchAdjustment;
+  adjustment: SerializableBatchAdjustment;
   batch: BatchQuantityRef;
   subdomain: string;
   open: boolean;
@@ -250,7 +267,7 @@ export interface ResolveBatchHoldDialogProps {
 }
 
 export interface ViewAdjustmentDialogProps {
-  adjustment: BatchAdjustment;
+  adjustment: SerializableBatchAdjustment;
   subdomain: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;

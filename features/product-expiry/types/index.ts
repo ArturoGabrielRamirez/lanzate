@@ -1,6 +1,7 @@
 export type {
   ProductBatch,
   BatchAdjustment,
+  SerializableBatchAdjustment,
   ExpiryStatus,
   ProductBatchWithStatus,
   ProductBatchWithRelations,
