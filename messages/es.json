@@ -4233,6 +4233,8 @@
           "variantBatchNeeded": "Falta cargar el lote de esta variante",
           "variantBatchComplete": "Lote cargado",
           "variantBatchDrawerTitle": "Lote inicial — {variant}",
+          "variantLockedTooltip": "Para modificar la cantidad o el precio de esta variante, entrá al detalle de la variante.",
+          "variantDetailLink": "Ver detalle",
           "copyBatchToAll": "Todos vencen el mismo día",
           "copyBatchToAllHint": "Copia sucursal y fecha de vencimiento a las demás variantes con stock. El código de lote y la cantidad quedan por variante.",
           "editChoiceTooltip": "Click para cambiar",

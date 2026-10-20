@@ -4223,6 +4223,8 @@
           "variantBatchNeeded": "This variant still needs its batch",
           "variantBatchComplete": "Batch set",
           "variantBatchDrawerTitle": "Initial batch — {variant}",
+          "variantLockedTooltip": "To change this variant's quantity or price, open its detail page.",
+          "variantDetailLink": "View details",
           "copyBatchToAll": "All expire on the same day",
           "copyBatchToAllHint": "Copies branch and expiry date to the other variants with stock. Batch code and quantity stay per variant.",
           "editChoiceTooltip": "Click to change",
