@@ -77,7 +77,8 @@ export function mapProductToFormState(product: ProductForEdit): CreateProductFor
           id: v.id,
           sku: v.sku,
           price: v.price,
-          stock: null, // per-branch, not on the variant record
+          stock: null, // per-branch, not on the variant record — see CreateProductVariantForm
+          totalStock: v.totalStock, // display-only; never fed back into the save path
           trackInventory: v.trackInventory,
           attributeValueIds: attrValueIds,
           attributeCombination: combination,

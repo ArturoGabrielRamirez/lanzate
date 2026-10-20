@@ -1849,7 +1849,7 @@ export function OptionsVariantsStep({
                         {isEditing && tracksExpiry ? (
                           <div className="flex items-center justify-between gap-2">
                             <span className="text-sm text-muted-foreground">
-                              {formatCurrency(variant.price)} · {variant.trackInventory ? variant.stock ?? 0 : "∞"}
+                              {formatCurrency(variant.price)} · {variant.trackInventory ? variant.totalStock ?? 0 : "∞"}
                             </span>
                             {renderVariantDetailLink(variant)}
                           </div>
@@ -1887,7 +1887,7 @@ export function OptionsVariantsStep({
                                   {formatCurrency(variant.price)}
                                 </td>
                                 <td className="p-3 text-muted-foreground">
-                                  {variant.trackInventory ? variant.stock ?? 0 : "∞"}
+                                  {variant.trackInventory ? variant.totalStock ?? 0 : "∞"}
                                 </td>
                                 <td className="p-3">
                                   <div className="flex items-center gap-1.5">

@@ -56,7 +56,23 @@ export interface CreateProductVariantForm {
   id: string;
   sku: string;
   price: number;
+  /**
+   * Always null when loading an existing variant for edit — real stock is
+   * per-branch, not a single number on the variant record (see
+   * map-product-to-form-state.ts). This is what makes it into
+   * UpdateFullProductInput.initialStock on save (map-form-state-to-update-input.ts);
+   * leaving it null there means "untouched", so per-branch inventory survives
+   * the edit. For display-only reads, use `totalStock` instead — never repurpose
+   * this field for that, it would silently collapse branch-distributed stock
+   * into a single main-branch row on save.
+   */
   stock: number | null;
+  /**
+   * Current stock summed across branches — display-only, populated from
+   * ProductVariantForEdit.totalStock when editing. Never read by
+   * map-form-state-to-update-input.ts; has no effect on save.
+   */
+  totalStock?: number | null;
   /** Explicit per-variant signal for "Stock ilimitado" — not inferred from `stock === null`, since that also means "untouched" when loading an existing variant for edit. */
   trackInventory: boolean;
   attributeValueIds: string[];
