@@ -307,17 +307,20 @@ export function CheckoutForm({
 
   const selectedMethod = paymentMethods.find((m) => m.id === selectedPaymentMethodId) ?? null
 
-  // Display name for the order summary — custom label if the branch set one,
-  // otherwise the translated payment method type.
+  // Display name for the order summary. Only custom (OTHER) methods use
+  // their configured label — standard methods always show the canonical
+  // translated name, same rule as CheckoutPaymentSection, the branch
+  // payment-methods admin config, and the POS.
   const paymentMethodName = selectedMethod
-    ? selectedMethod.label ||
-      (() => {
-        try {
-          return tMethodLabel(selectedMethod.type as Parameters<typeof tMethodLabel>[0])
-        } catch {
-          return selectedMethod.type
-        }
-      })()
+    ? selectedMethod.customKey
+      ? selectedMethod.label || selectedMethod.type
+      : (() => {
+          try {
+            return tMethodLabel(selectedMethod.type as Parameters<typeof tMethodLabel>[0])
+          } catch {
+            return selectedMethod.type
+          }
+        })()
     : null
 
   // Branch-level rates override store-level rates
@@ -357,7 +360,11 @@ export function CheckoutForm({
       </Title>
 
       <FormProvider {...formMethods}>
-      <div className="grid gap-8 lg:grid-cols-[1fr_500px] items-start">
+      {/* No `items-start` here: the summary column's wrapper div is the actual
+          grid item, and it needs to stretch to the row's full height so the
+          sticky card inside it has room to stay pinned while the (taller)
+          form column scrolls past. */}
+      <div className="grid gap-8 lg:grid-cols-[1fr_500px]">
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           <CheckoutStepCard step={1} title={t('customerInfo.title')}>
             <CheckoutCustomerInfoSection />

@@ -23,7 +23,10 @@ export type StorefrontBranch = {
 export type StorefrontPaymentMethod = {
   id: string
   type: string
+  /** Display name override — only meaningful when `customKey` is set (custom OTHER method). */
   label: string | null
+  /** null = standard method (always shows the translated type name); cuid = custom OTHER method (shows `label`). */
+  customKey: string | null
   surchargeType: string
   surchargeValue: number
 }
