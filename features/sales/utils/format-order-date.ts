@@ -18,5 +18,5 @@ export function formatOrderDate(iso: string | null): string {
     timeZone: ORDER_DATE_TIME_ZONE,
   })
     .format(new Date(iso))
-    .replace(/[  ]/g, ' ');
+    .replace(/\s/g, ' ');
 }
