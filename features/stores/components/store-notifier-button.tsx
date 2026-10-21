@@ -55,7 +55,8 @@ function AlertItemRow({
   const t = useTranslations('store.notifications.alertItem');
   const Icon = ALERT_ICONS[item.alertType];
   const expiryHref = `/stores/${subdomain}/products/expiry` as const;
-  const date = item.expiryDate.toLocaleDateString('es-AR', { day: '2-digit', month: 'short' });
+  // timeZone: 'UTC' prevents the UTC-midnight date from shifting back one day in local timezones
+  const date = item.expiryDate.toLocaleDateString('es-AR', { day: '2-digit', month: 'short', timeZone: 'UTC' });
 
   return (
     <div className="flex items-center gap-1">
