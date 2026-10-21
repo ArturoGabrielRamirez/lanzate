@@ -24,6 +24,7 @@ import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
+import { Button } from '@/features/global/components/button/button';
 import { Alert, AlertDescription, AlertTitle } from '@/features/shadcn/components/ui/alert';
 import { cn } from '@/features/shadcn/utils/cn';
 
@@ -74,14 +75,15 @@ export function PostPaymentBanner({ className }: { className?: string }) {
       <AlertDescription>{t(descriptionKey)}</AlertDescription>
 
       {/* Dismiss button */}
-      <button
-        type="button"
+      <Button
+        variant="ghost"
+        size="icon-xs"
         aria-label={t('dismiss')}
         onClick={() => setDismissed(true)}
-        className="absolute right-3 top-3 rounded-sm opacity-70 transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+        className="absolute right-3 top-3"
       >
         <X className="h-4 w-4" />
-      </button>
+      </Button>
     </Alert>
   );
 }

@@ -15,6 +15,7 @@ import { AlertTriangle, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
+import { Button } from '@/features/global/components/button/button';
 import type { ExpiryWarningChipProps } from '@/features/product-expiry/types';
 import { cn } from '@/features/shadcn/utils/cn';
 
@@ -43,14 +44,15 @@ export function ExpiryWarningChip({ expiryStatus }: ExpiryWarningChipProps) {
       <span className="flex-1">
         {isExpired ? t('expired') : t('nearExpiry')}
       </span>
-      <button
-        type="button"
+      <Button
+        variant="ghost"
+        size="icon-xs"
         onClick={() => setDismissed(true)}
-        className="ml-1 rounded-sm opacity-70 hover:opacity-100 focus:outline-none"
         aria-label="Dismiss warning"
+        className="ml-1 size-4 rounded-sm opacity-70 hover:opacity-100"
       >
         <X className="size-3" />
-      </button>
+      </Button>
     </div>
   );
 }

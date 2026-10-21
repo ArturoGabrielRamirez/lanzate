@@ -134,13 +134,14 @@ function PosLastOrders({ storeId, subdomain, onViewMore }: PosLastOrdersProps) {
           >
             <RefreshCw size={12} className={isPending ? 'animate-spin' : ''} />
           </Button>
-          <button
-            type="button"
+          <Button
+            variant="link"
+            size="xs"
             onClick={onViewMore}
-            className="text-primary hover:text-primary/80 transition-colors"
+            className="h-auto p-0 font-normal"
           >
             {t('viewMore')}
-          </button>
+          </Button>
         </div>
       }
       className="w-full"

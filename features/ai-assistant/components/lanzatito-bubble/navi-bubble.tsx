@@ -16,6 +16,7 @@ import { useState } from 'react';
 
 
 import type { NaviBubbleProps } from '@/features/ai-assistant/types/ai-assistant.types';
+import { Button } from '@/features/global/components/button/button';
 
 export function NaviBubble({
   isVisible,
@@ -44,14 +45,15 @@ export function NaviBubble({
           {/* Bubble card */}
           <div className="relative bg-background border border-border rounded-xl shadow-lg px-3 py-2.5">
             {/* Close button */}
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              size="icon-xs"
               onClick={onDismiss}
               aria-label="Cerrar sugerencia"
-              className="absolute top-1.5 right-1.5 text-muted-foreground hover:text-foreground transition-colors"
+              className="absolute top-1 right-1"
             >
               <X className="h-3.5 w-3.5" />
-            </button>
+            </Button>
 
             {!confirming ? (
               <>
@@ -59,13 +61,14 @@ export function NaviBubble({
                 <p className="text-xs text-foreground pr-5 leading-snug">{message}</p>
 
                 {/* Never show again — first step */}
-                <button
-                  type="button"
+                <Button
+                  variant="link"
+                  size="xs"
                   onClick={() => setConfirming(true)}
-                  className="mt-1.5 text-[10px] text-muted-foreground hover:text-foreground underline underline-offset-2 transition-colors"
+                  className="mt-1.5 h-auto p-0 text-[10px] font-normal text-muted-foreground underline underline-offset-2 hover:text-foreground"
                 >
                   No mostrar más
-                </button>
+                </Button>
               </>
             ) : (
               <>
@@ -74,21 +77,23 @@ export function NaviBubble({
                   ¿Dejar de ver las sugerencias para siempre?
                 </p>
                 <div className="mt-2 flex items-center gap-2">
-                  <button
-                    type="button"
+                  <Button
+                    variant="link"
+                    size="xs"
                     onClick={handleDismissForever}
-                    className="text-[10px] font-medium text-destructive hover:text-destructive/80 transition-colors"
+                    className="h-auto p-0 text-[10px] font-medium text-destructive no-underline hover:text-destructive/80 hover:no-underline"
                   >
                     Sí, no mostrar
-                  </button>
+                  </Button>
                   <span className="text-muted-foreground text-[10px]">·</span>
-                  <button
-                    type="button"
+                  <Button
+                    variant="link"
+                    size="xs"
                     onClick={() => setConfirming(false)}
-                    className="text-[10px] text-muted-foreground hover:text-foreground transition-colors"
+                    className="h-auto p-0 text-[10px] font-normal text-muted-foreground no-underline hover:text-foreground hover:no-underline"
                   >
                     Cancelar
-                  </button>
+                  </Button>
                 </div>
               </>
             )}

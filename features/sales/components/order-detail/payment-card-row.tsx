@@ -230,13 +230,14 @@ export function PaymentCardRow({
                     </span>
                     {hasDetail && (
                       <CollapsibleTrigger asChild>
-                        <button
-                          type="button"
-                          className="flex items-center gap-1 text-muted-foreground/60 hover:text-foreground/70 transition-colors"
+                        <Button
+                          variant="link"
+                          size="xs"
+                          className="h-auto gap-1 p-0 font-normal text-muted-foreground/60 no-underline hover:text-foreground/70 hover:no-underline"
                         >
                           <span className="hidden sm:inline">{t('detail.refundRow.viewDetail')}</span>
                           <ChevronDown className="size-3 transition-transform [[data-state=open]_&]:rotate-180" />
-                        </button>
+                        </Button>
                       </CollapsibleTrigger>
                     )}
                   </div>
