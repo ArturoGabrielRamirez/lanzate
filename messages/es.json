@@ -1698,7 +1698,8 @@
       "empty": "Estás al día",
       "ariaLabel": "Notificaciones",
       "ariaLabelWithCount": "{count} {count, plural, one {notificación pendiente} other {notificaciones pendientes}}",
-      "close": "Cerrar"
+      "close": "Cerrar",
+      "recentActivity": "Actividad reciente"
     },
     "comingSoon": {
       "default": "Próximamente"

@@ -79,10 +79,15 @@ export default async function StoreSubdomainLayout({
     expiredCount: canSeeExpiry ? notificationsData.expiredCount : 0,
     pendingCreditCount: canSeeExpiry ? notificationsData.pendingCreditCount : 0,
     openOrderCount: canSeeOrders ? notificationsData.openOrderCount : 0,
+    // recentEvents/unreadEventCount are Notification rows already scoped to
+    // the viewing user at write time (resolveNotificationRecipientsData) —
+    // unlike the gauges above, they don't need permission re-filtering here.
+    unreadEventCount: notificationsData.unreadEventCount,
+    recentEvents: notificationsData.recentEvents,
     totalCount:
       (canSeeExpiry
         ? notificationsData.nearExpiryCount + notificationsData.expiredCount + notificationsData.pendingCreditCount
-        : 0) + (canSeeOrders ? notificationsData.openOrderCount : 0),
+        : 0) + (canSeeOrders ? notificationsData.openOrderCount : 0) + notificationsData.unreadEventCount,
   }
 
   return (

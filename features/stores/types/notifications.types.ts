@@ -1,8 +1,13 @@
+import type { NotificationItem } from '@/features/notifications/types/notification.types';
+
 /**
  * Store Notifications Types
  *
- * Aggregated notification counts for the store admin notification center.
- * All counts are computed at read time — no Notification model in the DB.
+ * Mixes two sources: the 4 gauge counts below are computed at read time
+ * (no persistence, no per-recipient scoping — permission-filtered by the
+ * caller). recentEvents/unreadEventCount are real Notification rows,
+ * already scoped to the viewing user at write time by
+ * resolveNotificationRecipientsData — no extra filtering needed when reading.
  */
 
 export interface StoreNotificationsData {
@@ -14,6 +19,10 @@ export interface StoreNotificationsData {
   pendingCreditCount: number;
   /** Online/remote orders with lifecycleStatus = OPEN and channel != POS */
   openOrderCount: number;
-  /** Sum of all four counts */
+  /** Unread Notification rows scoped to this store for the current viewer */
+  unreadEventCount: number;
+  /** Latest Notification rows scoped to this store for the current viewer, newest first */
+  recentEvents: NotificationItem[];
+  /** Sum of the 4 gauge counts + unreadEventCount */
   totalCount: number;
 }

@@ -31,7 +31,7 @@ export async function getStoreLayoutDataAction(subdomain: string) {
     const storeId = accessContext.store.id;
 
     const [notificationsData, sidebarAccessContext] = await Promise.all([
-      getStoreNotificationsData(storeId),
+      getStoreNotificationsData(storeId, dbUser.id),
       Promise.resolve(
         accessContext.isOwner
           ? { isOwner: true as const, permissions: null }

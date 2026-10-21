@@ -148,12 +148,17 @@ export function StoreHeaderToolbar({
     });
   };
 
-  const bellActive = isOwner && !!notificationsData && notificationsData.totalCount > 0;
+  const bellActive = !!notificationsData && notificationsData.totalCount > 0;
+  // Owner always sees the bell (even empty, same as before). An employee
+  // only sees it when they actually have something — gauge access or their
+  // own unread events — so a low-permission profile doesn't get a
+  // permanently empty icon in their header.
+  const showBell = !!notificationsData && (isOwner || notificationsData.totalCount > 0);
 
   return (
     <div className="flex items-center gap-2 justify-end container mx-auto mt-auto transition-opacity">
       {/* Bell: own wrapper so it escapes dimming when it has notifications */}
-      {isOwner && notificationsData && (
+      {showBell && notificationsData && (
         <div className={cn(
           'transition-opacity',
           bellActive ? 'opacity-100' : 'opacity-50 group-hover:opacity-100',
