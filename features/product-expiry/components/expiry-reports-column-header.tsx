@@ -2,22 +2,23 @@
 
 import { useTranslations } from 'next-intl';
 
-import { cn } from '@/features/shadcn/utils/cn';
+import { IndustrialTableHeader } from '@/features/global/components/industrial-table';
+import { EXPIRY_REPORT_ROW_GRID_CLASSNAME } from '@/features/product-expiry/constants';
 
-const columnLabelClassName =
-  'py-2 px-3 font-mono text-[10px] uppercase tracking-wider text-muted-foreground text-center';
-
-/** Desktop-only column header for /products/expiry/reports — same grid-cols as ExpiryReportCardRow, same visual convention as BranchListColumnHeader/ProductListColumnHeader. */
+/** Desktop-only column header for /products/expiry/reports — same grid as ExpiryReportCardRow. */
 export function ExpiryReportsColumnHeader() {
   const t = useTranslations('store.productExpiry.reportsPage');
 
   return (
-    <div className="hidden md:grid grid-cols-[2fr_1fr_1fr_1.5fr_160px] items-center border-b border-border">
-      <span className={cn(columnLabelClassName, 'text-left')}>{t('colProduct')}</span>
-      <span className={cn(columnLabelClassName, 'border-l border-border')}>{t('colType')}</span>
-      <span className={cn(columnLabelClassName, 'border-l border-border')}>{t('colStatus')}</span>
-      <span className={cn(columnLabelClassName, 'border-l border-border')}>{t('colReportedBy')}</span>
-      <span className={cn(columnLabelClassName, 'border-l border-border')}>{t('colActions')}</span>
-    </div>
+    <IndustrialTableHeader
+      gridClassName={EXPIRY_REPORT_ROW_GRID_CLASSNAME}
+      columns={[
+        { key: 'product', label: t('colProduct') },
+        { key: 'type', label: t('colType') },
+        { key: 'status', label: t('colStatus') },
+        { key: 'reportedBy', label: t('colReportedBy') },
+        { key: 'actions', label: t('colActions') },
+      ]}
+    />
   );
 }

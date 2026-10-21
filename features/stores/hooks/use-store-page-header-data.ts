@@ -16,8 +16,7 @@ export interface StorePageHeaderData {
  * pathname. Returns null on detail pages (product/variant/order/branch
  * detail) that render their own title inline instead.
  *
- * Shared by StorePageHeader and the BlueprintFrame tag/rev wired up in the
- * store subdomain layout, so both stay in sync with a single source of truth.
+ * Feeds the BlueprintFrame tag/rev wired up in the store subdomain layout.
  */
 export function useStorePageHeaderData(subdomain: string): StorePageHeaderData | null {
   const t = useTranslations('store.storePageHeader')

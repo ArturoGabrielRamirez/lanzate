@@ -42,15 +42,6 @@ export interface StoreStatsSkeletonProps {
 }
 
 /**
- * Props for DashboardHeader component
- */
-export interface DashboardHeaderProps {
-  userName: string | null;
-  userEmail: string;
-  isNewUser: boolean;
-}
-
-/**
  * Props for SectionHeader component
  */
 export interface SectionHeaderProps {

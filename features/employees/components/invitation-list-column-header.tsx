@@ -2,21 +2,22 @@
 
 import { useTranslations } from "next-intl";
 
-import { cn } from "@/features/shadcn/utils/cn";
-
-const columnLabelClassName =
-  "py-2 px-3 font-mono text-[10px] uppercase tracking-wider text-muted-foreground text-center";
+import { INVITATION_ROW_GRID_CLASSNAME } from "@/features/employees/constants";
+import { IndustrialTableHeader } from "@/features/global/components/industrial-table";
 
 export function InvitationListColumnHeader() {
   const t = useTranslations("store.employees.columns");
 
   return (
-    <div className="hidden md:grid grid-cols-[2fr_1fr_100px] xl:grid-cols-[2fr_1fr_1fr_1fr_100px] items-center border-b border-border">
-      <span className={cn(columnLabelClassName, "text-left")}>{t("email")}</span>
-      <span className={cn(columnLabelClassName, "border-l border-border")}>{t("role")}</span>
-      <span className={cn(columnLabelClassName, "border-l border-border hidden xl:block")}>{t("sent")}</span>
-      <span className={cn(columnLabelClassName, "border-l border-border hidden xl:block")}>{t("expires")}</span>
-      <span className={cn(columnLabelClassName, "border-l border-border")}>{t("actions")}</span>
-    </div>
+    <IndustrialTableHeader
+      gridClassName={INVITATION_ROW_GRID_CLASSNAME}
+      columns={[
+        { key: "email", label: t("email") },
+        { key: "role", label: t("role") },
+        { key: "sent", label: t("sent"), className: "hidden xl:block" },
+        { key: "expires", label: t("expires"), className: "hidden xl:block" },
+        { key: "actions", label: t("actions") },
+      ]}
+    />
   );
 }

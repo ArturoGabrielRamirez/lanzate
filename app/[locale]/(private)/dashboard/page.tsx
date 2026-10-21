@@ -3,7 +3,6 @@ import { Suspense } from "react";
 
 import { getDashboardDataAction } from "@/features/dashboard/actions";
 import { DashboardBuyingPlaceholder } from "@/features/dashboard/components/dashboard-buying-placeholder";
-import { DashboardHeader } from "@/features/dashboard/components/dashboard-header";
 import { DashboardModeContent } from "@/features/dashboard/components/dashboard-mode-content";
 import { DashboardModeToggle } from "@/features/dashboard/components/dashboard-mode-toggle";
 import { DashboardQuickTips } from "@/features/dashboard/components/dashboard-quick-tips";
@@ -71,22 +70,16 @@ export default async function DashboardPage() {
   }
 
   // Extract data from response
-  const { userName, userEmail, isNewUser } = result.payload;
+  const { userName, userEmail } = result.payload;
 
-  // Tag/rev reuse DashboardHeader's own data instead of duplicating copy:
-  // the greeting formula becomes the sheet tag, and the mode toggle (instead
-  // of a static revision string) becomes the rev slot. DashboardHeader itself
-  // is hidden below (not deleted) now that this covers the same ground.
+  // The greeting formula becomes the sheet tag, and the mode toggle (instead
+  // of a static revision string) becomes the rev slot.
   const tag = t("header.greeting", { name: userName || userEmail });
 
   return (
     <DashboardModeProvider>
       <BlueprintFrame tag={tag} rev={<DashboardModeToggle />} wide fillHeight fixedPadding>
         <div className="flex flex-col gap-6 px-4 py-2">
-          {false && (
-            <DashboardHeader userName={userName} userEmail={userEmail} isNewUser={isNewUser} />
-          )}
-
           <DashboardModeContent
             sellingContent={
               <>

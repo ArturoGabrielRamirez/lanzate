@@ -2,7 +2,6 @@
 
 import { Breadcrumbs } from "@/features/global/components/breadcrumbs"
 import { BlueprintFrame } from "@/features/landing/components/industrial/blueprint-frame"
-import { ProfilePageHeader } from "@/features/profile/components/profile-page-header"
 import { useProfilePageHeaderData } from "@/features/profile/hooks/use-profile-page-header-data"
 
 interface ProfilePageBlueprintFrameProps {
@@ -11,7 +10,7 @@ interface ProfilePageBlueprintFrameProps {
 
 /**
  * Wraps the profile content column in the industrial BlueprintFrame,
- * reusing ProfilePageHeader's own title/breadcrumb data for the sheet's tag
+ * using useProfilePageHeaderData's title/breadcrumb data for the sheet's tag
  * and rev slots instead of rendering a separate PageHeader above children —
  * mirrors StorePageBlueprintFrame.
  */
@@ -22,9 +21,7 @@ export function ProfilePageBlueprintFrame({ children }: ProfilePageBlueprintFram
     <div className="min-w-0">
       <BlueprintFrame tag={title} rev={<Breadcrumbs items={breadcrumbs} />} wide fixedPadding fillHeight>
         <div className="min-w-0 flex flex-1 flex-col px-4 py-1.5 pb-4">
-          {/* Title/breadcrumbs now live in the BlueprintFrame tag/rev above —
-              kept here (disabled) rather than deleted. */}
-          {false && <ProfilePageHeader />}
+          {/* Title/breadcrumbs live in the BlueprintFrame tag/rev above. */}
           {children}
         </div>
       </BlueprintFrame>

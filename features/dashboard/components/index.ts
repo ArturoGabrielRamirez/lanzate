@@ -5,7 +5,6 @@
  */
 
 export { DashboardBuyingPlaceholder } from '@/features/dashboard/components/dashboard-buying-placeholder';
-export { DashboardHeader } from '@/features/dashboard/components/dashboard-header';
 export { DashboardModeContent } from '@/features/dashboard/components/dashboard-mode-content';
 export { DashboardModeToggle } from '@/features/dashboard/components/dashboard-mode-toggle';
 export { DashboardQuickTips } from '@/features/dashboard/components/dashboard-quick-tips';

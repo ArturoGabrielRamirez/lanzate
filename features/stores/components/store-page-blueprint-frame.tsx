@@ -4,7 +4,6 @@ import { useState } from "react"
 
 import { Breadcrumbs } from "@/features/global/components/breadcrumbs"
 import { BlueprintFrame } from "@/features/landing/components/industrial/blueprint-frame"
-import { StorePageHeader } from "@/features/stores/components/store-page-header"
 import { StorePageHeaderOverrideContext } from "@/features/stores/contexts/store-page-header-override-context"
 import { useStorePageHeaderData } from "@/features/stores/hooks/use-store-page-header-data"
 import type { StorePageHeaderOverride } from "@/features/stores/types/store-page-header-override.types"
@@ -16,7 +15,7 @@ interface StorePageBlueprintFrameProps {
 
 /**
  * Wraps the store admin content column in the industrial BlueprintFrame,
- * reusing StorePageHeader's own title/breadcrumb data for the sheet's tag
+ * using useStorePageHeaderData's title/breadcrumb data for the sheet's tag
  * and rev slots instead of rendering a separate PageHeader above children.
  *
  * Detail routes (product/variant/order/branch) can't be described from the
@@ -44,9 +43,7 @@ export function StorePageBlueprintFrame({ subdomain, children }: StorePageBluepr
       >
         <StorePageHeaderOverrideContext.Provider value={{ override, setOverride }}>
           <div className="min-w-0 flex flex-1 flex-col px-4 py-4 pb-20 md:pb-4">
-            {/* Title/breadcrumbs now live in the BlueprintFrame tag/rev above —
-                kept here (disabled) rather than deleted. */}
-            {false && <StorePageHeader subdomain={subdomain} />}
+            {/* Title/breadcrumbs live in the BlueprintFrame tag/rev above. */}
             {children}
           </div>
         </StorePageHeaderOverrideContext.Provider>

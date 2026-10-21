@@ -7,7 +7,6 @@ import { useRef, useState, useTransition } from 'react';
 import { Avatar } from '@/features/global/components/avatar/avatar';
 import { Badge } from '@/features/global/components/badge/badge';
 import {
-  BaseCard,
   BaseCardContent,
   BaseCardExpandable,
   BaseCardFooter,
@@ -15,6 +14,7 @@ import {
 } from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';
 import { InputField } from '@/features/global/components/form';
+import { IndustrialTableRow } from '@/features/global/components/industrial-table';
 import { IndustrialTableShell } from '@/features/global/components/industrial-table/industrial-table-shell';
 import { Item } from '@/features/global/components/item/item';
 import { handleDisableExpiryTrackingAction } from '@/features/product-expiry/actions/handle-disable-expiry-tracking.action';
@@ -23,7 +23,7 @@ import { BatchRowActions } from '@/features/product-expiry/components/batch-row-
 import { CreateBatchDialog } from '@/features/product-expiry/components/create-batch-dialog';
 import { ExpiryTrackedColumnHeader } from '@/features/product-expiry/components/expiry-tracked-column-header';
 import { RecentReportsDialog } from '@/features/product-expiry/components/recent-reports-dialog';
-import { DEFAULT_EXPIRY_THRESHOLD_DAYS, STATUS_BADGE_VARIANT, STATUS_LEFT_BORDER } from '@/features/product-expiry/constants';
+import { DEFAULT_EXPIRY_THRESHOLD_DAYS, EXPIRY_TRACKED_ROW_GRID_CLASSNAME, STATUS_BADGE_VARIANT, STATUS_LEFT_BORDER } from '@/features/product-expiry/constants';
 import type { AlertDaysEditorProps, BatchSubRowProps, ExpiryStatus, ExpiryTrackedSectionProps, TrackedProductRow } from '@/features/product-expiry/types';
 import { getVariantDisplayLabel } from '@/features/product-expiry/utils/get-variant-display-label';
 import {
@@ -313,27 +313,13 @@ function TrackedProductCardRow({
   }
 
   return (
-    <BaseCard
-      variant="outline"
-      rounded="none"
-      hover="muted"
-      layout="row"
-      size="sm"
-      divided
+    <IndustrialTableRow
+      gridClassName={EXPIRY_TRACKED_ROW_GRID_CLASSNAME}
       expandable
       expanded={expanded}
       onExpandedChange={setExpanded}
       onClick={handleCardClick}
-      padding="none"
-      columnGap="none"
-      className={cn(
-        'cursor-pointer border-0 shadow-none',
-        STATUS_LEFT_BORDER[product.worstStatus],
-        '*:data-[slot=base-card-content]:border-l-0',
-        'md:grid! md:grid-cols-[2fr_80px_120px_220px]',
-        'xl:grid-cols-[2fr_80px_120px_140px_220px]',
-        'md:*:data-[slot=base-card-content]:border-l',
-      )}
+      className={cn('cursor-pointer', STATUS_LEFT_BORDER[product.worstStatus])}
     >
       <BaseCardHeader
         icon={
@@ -536,7 +522,7 @@ function TrackedProductCardRow({
           )}
         </div>
       </BaseCardExpandable>
-    </BaseCard>
+    </IndustrialTableRow>
   );
 }
 

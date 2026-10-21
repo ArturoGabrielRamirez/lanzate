@@ -16,17 +16,18 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { PaymentStatusBadge } from '@/features/billing/components/payment-status-badge';
+import { BILLING_HISTORY_ROW_GRID_CLASSNAME } from '@/features/billing/constants';
 import { INVOICE_API_PATH } from '@/features/billing/constants/invoice.constants';
 import type { Payment } from '@/features/billing/types/billing';
 import { Avatar } from '@/features/global/components/avatar/avatar';
 import {
-  BaseCard,
   BaseCardContent,
   BaseCardExpandable,
   BaseCardFooter,
   BaseCardHeader,
 } from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';
+import { IndustrialTableRow } from '@/features/global/components/industrial-table';
 import { formatCurrency } from '@/features/global/utils/format-currency';
 import { cn } from '@/features/shadcn/utils/cn';
 
@@ -51,24 +52,11 @@ export function PaymentCardRow({ payment }: { payment: Payment }) {
   };
 
   return (
-    <BaseCard
-      variant="default"
-      rounded="md"
-      hover="primary"
-      layout="row"
-      size="sm"
-      divided
-      grainy
+    <IndustrialTableRow
+      gridClassName={BILLING_HISTORY_ROW_GRID_CLASSNAME}
       expandable
       expanded={expanded}
       onExpandedChange={setExpanded}
-      padding="none"
-      columnGap="none"
-      className={cn(
-        '*:data-[slot=base-card-content]:border-l-0',
-        'md:grid! md:grid-cols-[1.5fr_1fr_120px]',
-        'md:*:data-[slot=base-card-content]:border-l',
-      )}
     >
       {/* Col 1: icon + date + payment id, amount in the action slot */}
       <BaseCardHeader
@@ -131,6 +119,6 @@ export function PaymentCardRow({ payment }: { payment: Payment }) {
           <PaymentStatusBadge status={payment.status} />
         </div>
       </BaseCardExpandable>
-    </BaseCard>
+    </IndustrialTableRow>
   );
 }

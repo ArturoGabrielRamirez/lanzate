@@ -3,16 +3,16 @@
 import { Mail } from "lucide-react";
 
 import { InvitationRowActions } from "@/features/employees/components/invitation-row-actions";
-import { ROLE_LABELS } from "@/features/employees/constants";
+import { INVITATION_ROW_GRID_CLASSNAME, ROLE_LABELS } from "@/features/employees/constants";
 import type { InvitationCardRowProps } from "@/features/employees/types";
 import { Avatar } from "@/features/global/components/avatar/avatar";
 import { Badge } from "@/features/global/components/badge/badge";
 import {
-  BaseCard,
   BaseCardContent,
   BaseCardFooter,
   BaseCardHeader,
 } from "@/features/global/components/base-card";
+import { IndustrialTableRow } from "@/features/global/components/industrial-table";
 
 function formatDate(date: Date): string {
   return new Date(date).toLocaleDateString("es-ES", {
@@ -24,17 +24,7 @@ function formatDate(date: Date): string {
 
 export function InvitationCardRow({ invitation, subdomain }: InvitationCardRowProps) {
   return (
-    <BaseCard
-      variant="outline"
-      rounded="none"
-      hover="muted"
-      layout="row"
-      size="sm"
-      divided
-      padding="none"
-      columnGap="none"
-      className="border-0 shadow-none *:data-[slot=base-card-content]:border-l-0 md:grid! md:grid-cols-[2fr_1fr_100px] xl:grid-cols-[2fr_1fr_1fr_1fr_100px] md:*:data-[slot=base-card-content]:border-l"
-    >
+    <IndustrialTableRow gridClassName={INVITATION_ROW_GRID_CLASSNAME}>
       <BaseCardHeader
         icon={
           <Avatar size="sm" alt={invitation.email} shape="circle">
@@ -61,6 +51,6 @@ export function InvitationCardRow({ invitation, subdomain }: InvitationCardRowPr
       <BaseCardFooter align="center">
         <InvitationRowActions invitation={invitation} subdomain={subdomain} />
       </BaseCardFooter>
-    </BaseCard>
+    </IndustrialTableRow>
   );
 }
