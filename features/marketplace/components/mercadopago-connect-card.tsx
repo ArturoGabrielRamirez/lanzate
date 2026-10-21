@@ -11,25 +11,17 @@ import { toast } from 'sonner'
 import { Badge } from '@/features/global/components/badge/badge'
 import { BaseCard, BaseCardContent, BaseCardHeader } from '@/features/global/components/base-card'
 import { Button } from '@/features/global/components/button/button'
-import type { BadgeVariant } from '@/features/global/types/badge.types'
 import { disconnectMercadoPagoAction } from '@/features/marketplace/actions/disconnect-mercadopago.action'
 import { getMercadoPagoConnectionStatusAction } from '@/features/marketplace/actions/get-mercadopago-connection-status.action'
 import { initiateMercadoPagoConnectAction } from '@/features/marketplace/actions/initiate-mercadopago-connect.action'
 import { MARKETPLACE_COMMISSION_BY_PLAN } from '@/features/marketplace/constants/commission.constants'
+import { MP_CONNECTION_BADGE_VARIANTS } from '@/features/marketplace/constants/mp-connection.constants'
 import type { MercadoPagoConnectCardProps } from '@/features/marketplace/types/components'
 import { buttonVariants } from '@/features/shadcn/components/ui/button'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/features/shadcn/components/ui/tooltip'
 import { cn } from '@/features/shadcn/utils/cn'
 
-import type { MpConnectionStatus } from '@prisma/client'
 
-
-const BADGE_VARIANT_BY_STATUS: Record<MpConnectionStatus, BadgeVariant> = {
-  CONNECTED: 'success',
-  PENDING: 'warning',
-  NEEDS_REAUTH: 'danger',
-  DISCONNECTED: 'muted',
-}
 
 export function MercadoPagoConnectCard({ storeId, initialStatus, accountType, subdomain, locale }: MercadoPagoConnectCardProps) {
   const t = useTranslations('store.settings.payments.mercadopagoConnect')
@@ -112,7 +104,7 @@ export function MercadoPagoConnectCard({ storeId, initialStatus, accountType, su
               {t(`status.${status.status}`)}
             </Badge>
           ) : (
-            <Badge variant={BADGE_VARIANT_BY_STATUS[status.status]}>
+            <Badge variant={MP_CONNECTION_BADGE_VARIANTS[status.status]}>
               {t(`status.${status.status}`)}
             </Badge>
           )

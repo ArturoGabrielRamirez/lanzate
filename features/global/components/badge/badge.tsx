@@ -1,13 +1,10 @@
 "use client"
 
 import { badgeVariants } from "@/features/global/components/badge/badge-variants"
+import { STATUS_DOT_VARIANTS } from "@/features/global/constants/badge.constants"
 import { type BadgeProps } from "@/features/global/types/badge.types"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/features/shadcn/components/ui/tooltip"
 import { cn } from "@/features/shadcn/utils/cn"
-
-
-/** Variants that read as a status and so show the square dot by default. */
-const STATUS_DOT_VARIANTS = new Set(["success", "danger", "warning", "info"])
 
 function Badge({ className, variant, size, shape, tooltip, statusDot, showDot, pulse, children, ...props }: BadgeProps) {
     const hasStatusDot = shape !== "circle" && (statusDot ?? STATUS_DOT_VARIANTS.has(variant ?? ""))

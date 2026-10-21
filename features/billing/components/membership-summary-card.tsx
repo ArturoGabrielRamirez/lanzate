@@ -3,6 +3,7 @@
 import { CreditCard } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
+import { SUBSCRIPTION_STATUS_TRANSLATION_KEYS } from '@/features/billing/constants/payment-status.constants';
 import type { SubscriptionStatusCardProps } from '@/features/billing/types/components';
 import { getStatusBadgeVariant } from '@/features/billing/utils/subscription-status-card.utils';
 import { Badge } from '@/features/global/components/badge/badge';
@@ -15,19 +16,12 @@ import {
 import { Button } from '@/features/global/components/button/button';
 import { Link } from '@/i18n/navigation';
 
-const STATUS_TRANSLATION_KEYS: Record<string, string> = {
-  AUTHORIZED: 'authorized',
-  PENDING: 'pending',
-  CANCELLED: 'cancelled',
-  PAUSED: 'paused',
-};
-
 export function MembershipSummaryCard({ subscriptionStatus, className }: SubscriptionStatusCardProps) {
   const tCard = useTranslations('billing.card');
   const tStatus = useTranslations('billing.subscriptionStatus');
 
   const { planType, status } = subscriptionStatus;
-  const statusLabel = STATUS_TRANSLATION_KEYS[status] ? tStatus(STATUS_TRANSLATION_KEYS[status]) : status;
+  const statusLabel = SUBSCRIPTION_STATUS_TRANSLATION_KEYS[status] ? tStatus(SUBSCRIPTION_STATUS_TRANSLATION_KEYS[status]) : status;
 
   return (
     <BaseCard variant="default" rounded="md" size="lg" divided className={className}>

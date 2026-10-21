@@ -9,3 +9,4 @@ export * from '@/features/global/constants/pagination.constants';
 export * from '@/features/global/constants/keyboard-shortcuts';
 export * from '@/features/global/constants/meta-item.constants';
 export * from '@/features/global/constants/dicebear.constants';
+export * from '@/features/global/constants/badge.constants';
