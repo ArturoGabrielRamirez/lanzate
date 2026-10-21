@@ -82,6 +82,7 @@ export function AddToCartButton({ variant, branchId, storeId: _storeId }: AddToC
       variantId: variant.variantId,
       productId: variant.productId,
       unitPrice: variant.unitPrice,
+      listPrice: variant.listPrice,
       productName: variant.productName,
       imageUrl: variant.imageUrl,
       quantity: 1,

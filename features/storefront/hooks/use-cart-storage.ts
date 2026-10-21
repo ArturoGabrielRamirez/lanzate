@@ -93,6 +93,7 @@ export function useCartStorage(storeId: string): CartState & CartMutations {
               productId: item.productId,
               quantity: qty,
               unitPrice: item.unitPrice,
+              listPrice: item.listPrice,
               productName: item.productName,
               imageUrl: item.imageUrl,
             },
@@ -158,7 +159,7 @@ export function useCartStorage(storeId: string): CartState & CartMutations {
         items: prev.items.map((item) => {
           const update = updatesByVariant.get(item.variantId)
           if (!update) return item
-          return { ...item, unitPrice: update.unitPrice, eventName: update.eventName }
+          return { ...item, unitPrice: update.unitPrice, listPrice: update.listPrice, eventName: update.eventName }
         }),
       }))
     },

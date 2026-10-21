@@ -101,8 +101,15 @@ export function CheckoutOrderSummary({
                   </span>
                 )}
               </span>
-              <span className="shrink-0 font-medium" style={{ color: 'var(--sf-text)' }}>
-                ${formatNumber(item.unitPrice * item.quantity, { minimumFractionDigits: 2 })}
+              <span className="flex shrink-0 items-baseline gap-1.5">
+                {item.listPrice != null && item.listPrice > item.unitPrice && (
+                  <span className="text-xs line-through" style={sfMutedText}>
+                    ${formatNumber(item.listPrice * item.quantity, { minimumFractionDigits: 2 })}
+                  </span>
+                )}
+                <span className="font-medium" style={{ color: 'var(--sf-text)' }}>
+                  ${formatNumber(item.unitPrice * item.quantity, { minimumFractionDigits: 2 })}
+                </span>
               </span>
             </div>
           ))}

@@ -32,7 +32,12 @@ export async function resolveStorefrontCartPricesAction(input: ResolveStorefront
         const updates: CartPriceSync[] = items.flatMap((item) => {
             const result = resolved.get(item.variantId);
             if (!result) return [];
-            return [{ variantId: item.variantId, unitPrice: result.effectivePrice, eventName: result.eventName }];
+            return [{
+                variantId: item.variantId,
+                unitPrice: result.effectivePrice,
+                listPrice: result.listPrice,
+                eventName: result.eventName,
+            }];
         });
 
         return formatSuccess('success.saleEvents.fetched', updates);

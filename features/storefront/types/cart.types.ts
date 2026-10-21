@@ -11,18 +11,21 @@ export interface CartItem {
   variantId: string
   productId: string
   quantity: number
-  /** Price snapshot captured at the moment the item was added to the cart. */
+  /** Price snapshot captured at the moment the item was added to the cart. Reflects any active promo. */
   unitPrice: number
   productName: string
   imageUrl: string | null
   /** Name of the active SaleEvent applied to unitPrice, when one qualifies. */
   eventName?: string | null
+  /** Catalog price before any promo — shown struck through when it differs from unitPrice. */
+  listPrice?: number
 }
 
 /** One reconciled price, from a server-side revalidation against running SaleEvents. */
 export interface CartPriceSync {
   variantId: string
   unitPrice: number
+  listPrice: number
   eventName: string | null
 }
 
@@ -66,6 +69,7 @@ export interface AddToCartVariantProps {
   variantId: string
   productId: string
   unitPrice: number
+  listPrice?: number
   productName: string
   imageUrl: string | null
 }
