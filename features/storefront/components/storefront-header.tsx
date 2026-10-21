@@ -3,8 +3,8 @@
  *
  * Public header for the store's subdomain page.
  * Displays store logo (if available) or text initials, store name,
- * a "Products" navigation link, a language switcher, a cart icon button,
- * and an account icon.
+ * a "Products" navigation link (plus a "My orders" link when logged in),
+ * a language switcher, a cart icon button, and an account icon.
  *
  * Account icon behavior (server-side auth check):
  * - Authenticated: circular avatar showing the first initial of user.email,
@@ -120,6 +120,15 @@ export async function StorefrontHeader({ store, theme }: StorefrontHeaderProps) 
             >
               {t('products')}
             </Link>
+            {user && (
+              <Link
+                href={`/s/${store.subdomain}/my-orders`}
+                className="rounded-md px-3 py-1.5 text-sm font-medium transition-colors hover:bg-muted"
+                style={{ color: 'var(--sf-text)' }}
+              >
+                {t('myOrders')}
+              </Link>
+            )}
           </nav>
         )}
 
@@ -133,6 +142,15 @@ export async function StorefrontHeader({ store, theme }: StorefrontHeaderProps) 
             >
               {t('products')}
             </Link>
+            {user && (
+              <Link
+                href={`/s/${store.subdomain}/my-orders`}
+                className="rounded-md px-3 py-1.5 text-sm font-medium transition-colors hover:bg-muted"
+                style={{ color: 'var(--sf-text)' }}
+              >
+                {t('myOrders')}
+              </Link>
+            )}
           </nav>
         )}
 

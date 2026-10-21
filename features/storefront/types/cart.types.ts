@@ -90,6 +90,7 @@ export interface CartDrawerProps {
 
 export interface ProductAddToCartSectionProps {
   variants: import('@/features/products/types/product-detail.types').VariantWithRelations[]
+  productName: string
   storeId: string
   branchId: string | null
 }

@@ -5171,6 +5171,7 @@
   "storefront": {
     "header": {
       "products": "Products",
+      "myOrders": "My orders",
       "accountMenu": {
         "title": "My account",
         "myOrders": "My orders",
@@ -5200,6 +5201,11 @@
       "originalPrice": "Original price: {price}",
       "priceNotAvailable": "Price not available",
       "variantFallbackName": "Variant"
+    },
+    "variantSelector": {
+      "outOfStock": "Out of stock",
+      "lowStock": "{quantity} units left",
+      "inStock": "{quantity} available"
     },
     "products": {
       "heading": "All products",

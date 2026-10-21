@@ -14,21 +14,24 @@
  * in the primary color and the original price is shown with line-through.
  */
 
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useTranslations } from 'next-intl'
 import { useState, useCallback } from 'react'
 
 import { formatNumber } from '@/features/global/utils/format-currency'
-import { VariantSelector } from '@/features/products/components/variant-selector'
 import type { VariantWithRelations } from '@/features/products/types/product-detail.types'
 import { AddToCartButton } from '@/features/storefront/components/add-to-cart-button'
+import { StorefrontVariantSelector } from '@/features/storefront/components/storefront-variant-selector'
 import type { AddToCartVariantProps, ProductAddToCartSectionProps } from '@/features/storefront/types/cart.types'
 
 export function ProductAddToCartSection({
   variants,
+  productName,
   storeId,
   branchId,
 }: ProductAddToCartSectionProps) {
   const t = useTranslations('storefront.product')
+  const prefersReducedMotion = useReducedMotion()
 
   const [selectedVariant, setSelectedVariant] = useState<VariantWithRelations | undefined>(
     variants[0]
@@ -38,14 +41,21 @@ export function ProductAddToCartSection({
     setSelectedVariant(variant)
   }, [])
 
-  // Build the cart variant props from the selected variant
+  // Build the cart variant props from the selected variant.
+  // Cart line-item name is "Product name" plus the variant's attribute
+  // values (e.g. "Remera - Rojo / XL") so the checkout summary shows what
+  // the buyer picked instead of the internal SKU.
+  const variantLabel = selectedVariant?.attributeValues?.length
+    ? selectedVariant.attributeValues.map((av) => av.value).join(' / ')
+    : null
+
   const cartVariant: AddToCartVariantProps | null = selectedVariant
     ? {
         variantId: selectedVariant.id,
         productId: selectedVariant.productId,
         unitPrice: selectedVariant.activeEventPrice ?? Number(selectedVariant.price),
         listPrice: Number(selectedVariant.price),
-        productName: selectedVariant.sku ?? t('variantFallbackName'),
+        productName: variantLabel ? `${productName} - ${variantLabel}` : productName,
         imageUrl: null,
       }
     : null
@@ -59,8 +69,15 @@ export function ProductAddToCartSection({
     <>
       {/* Price display — reactive to selected variant */}
       <div className="mt-2">
+        <AnimatePresence mode="wait">
         {selectedVariant ? (
-          <div className="flex flex-col gap-1">
+          <motion.div
+            key={selectedVariant.id}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.18 }}
+            className="flex flex-col gap-1"
+          >
             {/* Event price takes priority over promotional price */}
             {hasEventPrice ? (
               <div className="flex items-baseline gap-2">
@@ -106,7 +123,7 @@ export function ProductAddToCartSection({
                   )}
               </div>
             )}
-          </div>
+          </motion.div>
         ) : (
           <span
             className="text-3xl font-bold"
@@ -115,16 +132,17 @@ export function ProductAddToCartSection({
             {t('priceNotAvailable')}
           </span>
         )}
+        </AnimatePresence>
       </div>
 
       {/* Mobile variant selector */}
       <div className="lg:hidden mt-4">
-        <VariantSelector variants={variants} onVariantChange={handleVariantChange} />
+        <StorefrontVariantSelector variants={variants} onVariantChange={handleVariantChange} />
       </div>
 
       {/* Desktop variant selector */}
       <div className="hidden lg:block mt-6">
-        <VariantSelector variants={variants} onVariantChange={handleVariantChange} />
+        <StorefrontVariantSelector variants={variants} onVariantChange={handleVariantChange} />
       </div>
 
       {/* Add to Cart */}

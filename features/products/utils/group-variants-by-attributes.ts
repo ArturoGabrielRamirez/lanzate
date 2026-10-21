@@ -7,8 +7,6 @@
 
 import type { VariantAttributeGroup } from '@/features/products/types/product-detail.types';
 
-import type { ProductVariant } from '@prisma/client';
-
 /**
  * Group variants by their attribute values
  *
@@ -26,8 +24,8 @@ import type { ProductVariant } from '@prisma/client';
  * const groups = groupVariantsByAttributes(variants);
  * // Returns: [{ attributeName: 'Color', values: ['Red', 'Blue'] }]
  */
-export function groupVariantsByAttributes(
-  variants: (ProductVariant & {
+export function groupVariantsByAttributes<
+  V extends {
     attributeValues: {
       attribute: {
         name: string;
@@ -35,8 +33,8 @@ export function groupVariantsByAttributes(
       };
       value: string;
     }[];
-  })[]
-): VariantAttributeGroup[] {
+  },
+>(variants: V[]): VariantAttributeGroup[] {
   if (!variants || variants.length === 0) {
     return [];
   }
@@ -84,15 +82,14 @@ export function groupVariantsByAttributes(
  * @param selectedAttributes - Object with selected attribute names and values
  * @returns Matching variant or null
  */
-export function findVariantByAttributes(
-  variants: (ProductVariant & {
+export function findVariantByAttributes<
+  V extends {
     attributeValues: {
       attribute: { name: string };
       value: string;
     }[];
-  })[],
-  selectedAttributes: Record<string, string>
-): ProductVariant | null {
+  },
+>(variants: V[], selectedAttributes: Record<string, string>): V | null {
   return variants.find((variant) => {
     // Check if all selected attributes match this variant
     return Object.entries(selectedAttributes).every(([attrName, attrValue]) => {

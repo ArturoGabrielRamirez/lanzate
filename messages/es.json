@@ -5187,6 +5187,7 @@
     },
     "header": {
       "products": "Productos",
+      "myOrders": "Mis pedidos",
       "accountMenu": {
         "title": "Mi cuenta",
         "myOrders": "Mis pedidos",
@@ -5210,6 +5211,11 @@
       "originalPrice": "Precio original: {price}",
       "priceNotAvailable": "Precio no disponible",
       "variantFallbackName": "Variante"
+    },
+    "variantSelector": {
+      "outOfStock": "Sin stock",
+      "lowStock": "Quedan {quantity} unidades",
+      "inStock": "{quantity} disponibles"
     },
     "products": {
       "heading": "Todos los productos",

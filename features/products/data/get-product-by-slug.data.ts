@@ -17,14 +17,45 @@
  * }
  */
 
+import { type Prisma } from '@prisma/client';
+
 import { PRODUCT_STATUS_ACTIVE } from '@/features/products/constants';
-import type { ProductWithAllRelations } from '@/features/products/types/product.types';
 import { prisma } from '@/lib/prisma';
+
+
+/**
+ * Exact shape returned by this query's `include` tree — not the narrower
+ * `ProductWithAllRelations` (shared with `create-full-product.data.ts`,
+ * which only ever needs `attributeValueId` per variant). This function
+ * also needs each variant's attribute name/type/value for the public
+ * variant selector, so it gets its own precise payload type instead of
+ * forcing that shape through an `as` cast.
+ */
+export type ProductBySlugResult = Prisma.ProductGetPayload<{
+  include: {
+    variants: {
+      include: {
+        inventory: true;
+        attributeValues: {
+          include: {
+            attributeValue: {
+              include: { attribute: true };
+            };
+          };
+        };
+      };
+    };
+    images: true;
+    digitalProduct: true;
+    attributes: { include: { values: true } };
+    _count: { select: { variants: true; images: true; reviews: true } };
+  };
+}>;
 
 export async function getProductBySlugData(
   storeId: string,
   slug: string
-): Promise<ProductWithAllRelations | null> {
+): Promise<ProductBySlugResult | null> {
   const product = await prisma.product.findFirst({
     where: {
       storeId,
@@ -37,6 +68,15 @@ export async function getProductBySlugData(
         orderBy: { createdAt: 'asc' },
         include: {
           inventory: true,
+          attributeValues: {
+            include: {
+              attributeValue: {
+                include: {
+                  attribute: true,
+                },
+              },
+            },
+          },
         },
       },
       images: {
@@ -58,5 +98,5 @@ export async function getProductBySlugData(
     },
   });
 
-  return product as ProductWithAllRelations | null;
+  return product;
 }

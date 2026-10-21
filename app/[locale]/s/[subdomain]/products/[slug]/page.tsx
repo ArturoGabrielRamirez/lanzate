@@ -126,13 +126,20 @@ export default async function ProductDetailPage({
   // Fetch main branch now that we have storeId
   const branchId = await getStoreMainBranchData(product.storeId);
 
-  // Serialize Prisma Decimals before passing variants to client components
-  // Also resolve event prices in parallel for all variants
-  const baseVariants = (product.variants ?? []).map((v) => ({
+  // Serialize Prisma Decimals and flatten attributeValues before passing
+  // variants to client components. Also resolve event prices in parallel.
+  const baseVariants: VariantWithRelations[] = (product.variants ?? []).map((v) => ({
     ...v,
     price: Number(v.price),
     promotionalPrice: v.promotionalPrice != null ? Number(v.promotionalPrice) : null,
     cost: v.cost != null ? Number(v.cost) : null,
+    attributeValues: v.attributeValues.map((av) => ({
+      value: av.attributeValue.value,
+      attribute: {
+        name: av.attributeValue.attribute.name,
+        type: av.attributeValue.attribute.type,
+      },
+    })),
   }));
 
   // Resolve event prices for all variants in parallel (Best Deal Wins per variant)
@@ -142,11 +149,11 @@ export default async function ProductDetailPage({
     )
   );
 
-  const serializedVariants = baseVariants.map((v, i) => ({
+  const serializedVariants: VariantWithRelations[] = baseVariants.map((v, i) => ({
     ...v,
     activeEventPrice: eventResults[i]?.effectivePrice ?? null,
     activeEventName: eventResults[i]?.eventName ?? null,
-  })) as unknown as VariantWithRelations[];
+  }));
 
   const reviewsPage = await getProductReviewsData(product.id);
 
@@ -176,6 +183,7 @@ export default async function ProductDetailPage({
             {/* Variant selector + Add to Cart as a composed client section */}
             <ProductAddToCartSection
               variants={serializedVariants}
+              productName={product.name}
               storeId={product.storeId}
               branchId={branchId}
             />

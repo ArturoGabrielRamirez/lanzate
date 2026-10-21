@@ -316,7 +316,7 @@ export function CheckoutForm({
       </Title>
 
       <FormProvider {...formMethods}>
-      <div className="grid gap-8 lg:grid-cols-[1fr_320px] items-start">
+      <div className="grid gap-8 lg:grid-cols-[1fr_500px] items-start">
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           <CheckoutStepCard step={1} title={t('customerInfo.title')}>
             <CheckoutCustomerInfoSection />

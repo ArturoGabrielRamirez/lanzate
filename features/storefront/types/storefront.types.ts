@@ -5,10 +5,11 @@
  * Separate from features/products (merchant dashboard types).
  */
 
+import type { VariantWithRelations } from '@/features/products/types/product-detail.types';
 import type { AnyPageSection, BannerSettings, FeaturedProductsSettings, HeroSettings, PromotionsSettings, TextBlockSettings } from '@/features/storefront/types/storefront-sections.types';
 import type { StorePublicData, StoreTheme } from '@/features/stores/types';
 
-import type { Store } from '@prisma/client';
+import type { AttributeType, Store } from '@prisma/client';
 
 /**
  * Params for the buyer Profile page
@@ -200,6 +201,26 @@ export interface HeroContentProps {
     features: HeroContentFeature[];
     ctaLabel: string;
     ctaHref: string;
+}
+
+/**
+ * Props for StorefrontVariantSelector component
+ */
+export interface StorefrontVariantSelectorProps {
+    variants: VariantWithRelations[];
+    onVariantChange: (variant: VariantWithRelations) => void;
+    className?: string;
+}
+
+/**
+ * Props for StorefrontVariantOption component — one pill/swatch within a group
+ */
+export interface StorefrontVariantOptionProps {
+    value: string;
+    selected: boolean;
+    disabled?: boolean;
+    type?: AttributeType;
+    onClick: () => void;
 }
 
 export type ViewportMode = 'desktop' | 'mobile';
