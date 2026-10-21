@@ -244,14 +244,20 @@ enum AiMessageRole {
   @@map("ai_message_role")
 }
 
-// Account-level notification types (cross-store events)
-enum AccountNotificationType {
+// Notification types — account-level (cross-store) and store-scoped business events.
+enum NotificationType {
   EMPLOYEE_INVITE_ACCEPTED
   EMPLOYEE_INVITE_REJECTED
   ADDED_TO_STORE
   PLAN_CHANGED
   PLAN_ACTIVATED
   PLAN_CANCELLED
+  ORDER_RECEIVED
+  ORDER_CANCELLED
+  REFUND_PROCESSED
+  PRODUCT_CREATED
+  BATCH_ADJUSTMENT_SUBMITTED
+  BATCH_ADJUSTMENT_APPROVED
 }
 
 model User {
@@ -321,7 +327,7 @@ model User {
   reportedAdjustments  BatchAdjustment[]       @relation("adjustment_reporter")
   approvedAdjustments  BatchAdjustment[]       @relation("adjustment_approver")
   aiConversations      AiConversation[]
-  accountNotifications AccountNotification[]
+  notifications        Notification[]
 
   @@index([email])
   @@map("users")
@@ -510,6 +516,7 @@ model Store {
   productBatches   ProductBatch[]
   aiConversations  AiConversation[]
   whatsappSessions WhatsappSession[]
+  notifications    Notification[]
 
   @@index([subdomain])
   @@index([ownerId])
@@ -1920,19 +1927,24 @@ model WhatsappMessage {
  * Stores product catalog data (name, brand, quantity, image) indexed by EAN barcode.
  * No personal data — catalog data only. Cross-tenant sharing is safe.
  */
-// Account-level notifications — employee lifecycle and billing events.
+// Notifications — account-level events (employee lifecycle, billing) and
+// store-scoped business events (orders, products, batch adjustments).
 // Written at event time by services; never computed at read time.
-model AccountNotification {
-  id        String                  @id @default(cuid())
-  userId    String                  @map("user_id")
-  user      User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
-  type      AccountNotificationType
-  payload   Json                    @default("{}")
-  readAt    DateTime?               @map("read_at")
-  createdAt DateTime                @default(now()) @map("created_at")
+// storeId is null for account-level events, set for store-scoped ones.
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String           @map("user_id")
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  storeId   String?          @map("store_id")
+  store     Store?           @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  type      NotificationType
+  payload   Json             @default("{}")
+  readAt    DateTime?        @map("read_at")
+  createdAt DateTime         @default(now()) @map("created_at")
 
   @@index([userId, readAt])
-  @@map("account_notifications")
+  @@index([storeId, createdAt])
+  @@map("notifications")
 }
 
 model BarcodeCache {

@@ -8,6 +8,7 @@ import { insertActivityLog } from '@/features/global/data/insert-activity-log.da
 import type { ServerResponse } from '@/features/global/types'
 import { actionWrapper } from '@/features/global/utils/action-wrapper'
 import { formatSuccess } from '@/features/global/utils/format-response'
+import { fireNotification } from '@/features/notifications/utils/fire-notification'
 import {
   ORDER_ERROR_MESSAGES,
   ORDER_SUCCESS_MESSAGES,
@@ -101,6 +102,19 @@ export async function createPosOrderAction(
     } catch (e) {
       console.error('[createPosOrderAction] Activity log error:', e)
     }
+
+    fireNotification({
+      storeId: input.storeId,
+      type: 'ORDER_RECEIVED',
+      payload: {
+        orderId: result.orderId,
+        orderNumber: String(result.saleNumber),
+        channel: 'POS',
+        total: result.total,
+      },
+      permission: 'can_update_orders',
+      excludeUserId: dbUser.id,
+    })
 
     revalidatePath('/[locale]/new-sale', 'page')
 

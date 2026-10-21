@@ -1,16 +1,16 @@
 import { prisma } from '@/features/core';
-import type { AccountNotificationsData } from '@/features/notifications/types/account-notification.types';
+import type { NotificationsData } from '@/features/notifications/types/notification.types';
 
-export async function getAccountNotificationsData(userId: string): Promise<AccountNotificationsData> {
+export async function getNotificationsData(userId: string): Promise<NotificationsData> {
   const [unreadCount, items] = await Promise.all([
-    prisma.accountNotification.count({
+    prisma.notification.count({
       where: { userId, readAt: null },
     }),
-    prisma.accountNotification.findMany({
+    prisma.notification.findMany({
       where: { userId },
       orderBy: { createdAt: 'desc' },
       take: 20,
-      select: { id: true, type: true, payload: true, createdAt: true, readAt: true },
+      select: { id: true, type: true, payload: true, storeId: true, createdAt: true, readAt: true },
     }),
   ]);
 
@@ -20,6 +20,7 @@ export async function getAccountNotificationsData(userId: string): Promise<Accou
       id: n.id,
       type: n.type,
       payload: n.payload as Record<string, unknown>,
+      storeId: n.storeId,
       readAt: n.readAt,
       createdAt: n.createdAt,
     })),
