@@ -95,6 +95,7 @@ export function useCartStorage(storeId: string): CartState & CartMutations {
               unitPrice: item.unitPrice,
               listPrice: item.listPrice,
               productName: item.productName,
+              sku: item.sku,
               imageUrl: item.imageUrl,
             },
           ],

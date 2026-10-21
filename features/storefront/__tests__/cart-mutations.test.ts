@@ -46,6 +46,7 @@ function addItem(
         quantity: qty,
         unitPrice: item.unitPrice,
         productName: item.productName,
+        sku: item.sku,
         imageUrl: item.imageUrl,
       },
     ],
@@ -77,6 +78,7 @@ const ITEM_A: Omit<CartItem, 'quantity'> = {
   productId: 'prod-a',
   unitPrice: 100,
   productName: 'Product A',
+  sku: 'SKU-A',
   imageUrl: null,
 }
 
@@ -85,6 +87,7 @@ const ITEM_B: Omit<CartItem, 'quantity'> = {
   productId: 'prod-b',
   unitPrice: 200,
   productName: 'Product B',
+  sku: 'SKU-B',
   imageUrl: null,
 }
 

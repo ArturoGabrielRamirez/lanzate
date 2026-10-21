@@ -56,6 +56,7 @@ export function ProductAddToCartSection({
         unitPrice: selectedVariant.activeEventPrice ?? Number(selectedVariant.price),
         listPrice: Number(selectedVariant.price),
         productName: variantLabel ? `${productName} - ${variantLabel}` : productName,
+        sku: selectedVariant.sku,
         imageUrl: null,
       }
     : null

@@ -14,6 +14,7 @@ export interface CartItem {
   /** Price snapshot captured at the moment the item was added to the cart. Reflects any active promo. */
   unitPrice: number
   productName: string
+  sku: string
   imageUrl: string | null
   /** Name of the active SaleEvent applied to unitPrice, when one qualifies. */
   eventName?: string | null
@@ -71,6 +72,7 @@ export interface AddToCartVariantProps {
   unitPrice: number
   listPrice?: number
   productName: string
+  sku: string
   imageUrl: string | null
 }
 

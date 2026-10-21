@@ -121,6 +121,13 @@ export function CheckoutForm({
   } = formMethods
 
   const watchedFulfillmentType = watch('fulfillmentType')
+  const watchedCustomerName = watch('customerName')
+  const watchedCustomerEmail = watch('customerEmail')
+  const watchedStreet = watch('street')
+  const watchedNumber = watch('number')
+  const watchedCity = watch('city')
+  const watchedProvince = watch('province')
+  const watchedPostalCode = watch('postalCode')
 
   // ── Reconcile cart prices against currently-running promotions ──────────────
   // Runs once per distinct set of cart variants (not on every render) so the
@@ -307,6 +314,26 @@ export function CheckoutForm({
   const showAddressStep = watchedFulfillmentType === 'DELIVERY'
   const paymentStepNumber = showAddressStep ? 4 : 3
 
+  // ── Step gating — each card "lights up" only once the required fields of
+  // the previous step are filled in, so the flow reads as a progressive
+  // checklist rather than a flat stack of equally-prominent cards. ─────────
+  const isFilled = (value?: string | null) => Boolean(value && value.trim().length > 0)
+
+  const customerInfoComplete = isFilled(watchedCustomerName) && isFilled(watchedCustomerEmail)
+  const branchComplete = Boolean(selectedBranchId) && Boolean(selectedFulfillmentType)
+  const addressComplete =
+    isFilled(watchedStreet) &&
+    isFilled(watchedNumber) &&
+    isFilled(watchedCity) &&
+    isFilled(watchedProvince) &&
+    isFilled(watchedPostalCode)
+
+  const branchStepActive = customerInfoComplete
+  const addressStepActive = branchStepActive && branchComplete
+  const paymentStepActive = showAddressStep
+    ? addressStepActive && addressComplete
+    : branchStepActive && branchComplete
+
   return (
     <>
       {/* Page title sits above both columns so the form column and the
@@ -322,7 +349,7 @@ export function CheckoutForm({
             <CheckoutCustomerInfoSection />
           </CheckoutStepCard>
 
-          <CheckoutStepCard step={2} title={t('branch.title')}>
+          <CheckoutStepCard step={2} title={t('branch.title')} isActive={branchStepActive}>
             <CheckoutBranchSection
               branches={branches}
               branchesLoading={branchesLoading}
@@ -337,12 +364,12 @@ export function CheckoutForm({
           </CheckoutStepCard>
 
           {showAddressStep && (
-            <CheckoutStepCard step={3} title={t('deliveryAddress.title')}>
+            <CheckoutStepCard step={3} title={t('deliveryAddress.title')} isActive={addressStepActive}>
               <CheckoutDeliveryAddressSection />
             </CheckoutStepCard>
           )}
 
-          <CheckoutStepCard step={paymentStepNumber} title={t('payment.title')}>
+          <CheckoutStepCard step={paymentStepNumber} title={t('payment.title')} isActive={paymentStepActive}>
             <CheckoutPaymentSection
               paymentMethods={paymentMethods}
               methodsLoading={methodsLoading}

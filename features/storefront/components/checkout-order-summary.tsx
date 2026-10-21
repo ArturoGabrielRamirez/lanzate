@@ -84,35 +84,49 @@ export function CheckoutOrderSummary({
       <CardContent className="space-y-3 py-4">
         {/* Line items */}
         <div className="space-y-2">
-          {items.map((item) => (
-            <div key={item.variantId} className="flex items-start justify-between gap-2 text-sm">
-              <span style={sfMutedText}>
-                {item.productName}{' '}
-                <span className="text-xs">× {item.quantity}</span>
-                {item.eventName && (
+          {items.map((item) => {
+            const hasPromo = item.listPrice != null && item.listPrice > item.unitPrice
+
+            return (
+              <div key={item.variantId} className="flex items-start justify-between gap-2 text-sm">
+                {/* Left: product name + variant, then SKU + promo badge below */}
+                <div className="flex flex-col gap-0.5">
+                  <span style={{ color: 'var(--sf-text)' }}>
+                    {item.productName} <span className="text-xs" style={sfMutedText}>× {item.quantity}</span>
+                  </span>
+                  <span className="flex items-center gap-1.5 text-xs" style={sfMutedText}>
+                    {item.sku}
+                    {item.eventName && (
+                      <span
+                        className="inline-block rounded-full px-1.5 py-0.5 text-xs font-semibold"
+                        style={{
+                          backgroundColor: 'color-mix(in srgb, var(--sf-primary) 15%, transparent)',
+                          color: 'var(--sf-primary)',
+                        }}
+                      >
+                        {item.eventName}
+                      </span>
+                    )}
+                  </span>
+                </div>
+
+                {/* Right: original price, then promo price below when it applies */}
+                <div className="flex shrink-0 flex-col items-end gap-0.5">
                   <span
-                    className="ml-1.5 inline-block rounded-full px-1.5 py-0.5 text-xs font-semibold"
-                    style={{
-                      backgroundColor: 'color-mix(in srgb, var(--sf-primary) 15%, transparent)',
-                      color: 'var(--sf-primary)',
-                    }}
+                    className={hasPromo ? 'text-xs line-through' : 'font-medium'}
+                    style={hasPromo ? sfMutedText : { color: 'var(--sf-text)' }}
                   >
-                    {item.eventName}
+                    ${formatNumber((item.listPrice ?? item.unitPrice) * item.quantity, { minimumFractionDigits: 2 })}
                   </span>
-                )}
-              </span>
-              <span className="flex shrink-0 items-baseline gap-1.5">
-                {item.listPrice != null && item.listPrice > item.unitPrice && (
-                  <span className="text-xs line-through" style={sfMutedText}>
-                    ${formatNumber(item.listPrice * item.quantity, { minimumFractionDigits: 2 })}
-                  </span>
-                )}
-                <span className="font-medium" style={{ color: 'var(--sf-text)' }}>
-                  ${formatNumber(item.unitPrice * item.quantity, { minimumFractionDigits: 2 })}
-                </span>
-              </span>
-            </div>
-          ))}
+                  {hasPromo && (
+                    <span className="font-medium" style={{ color: 'var(--sf-text)' }}>
+                      ${formatNumber(item.unitPrice * item.quantity, { minimumFractionDigits: 2 })}
+                    </span>
+                  )}
+                </div>
+              </div>
+            )
+          })}
         </div>
 
         <Separator style={sfBorder} />
