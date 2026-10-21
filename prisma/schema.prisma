@@ -328,6 +328,7 @@ model User {
   approvedAdjustments  BatchAdjustment[]       @relation("adjustment_approver")
   aiConversations      AiConversation[]
   notifications        Notification[]
+  alertDismissals      StoreAlertDismissal[]
 
   @@index([email])
   @@map("users")
@@ -517,6 +518,7 @@ model Store {
   aiConversations  AiConversation[]
   whatsappSessions WhatsappSession[]
   notifications    Notification[]
+  alertDismissals  StoreAlertDismissal[]
 
   @@index([subdomain])
   @@index([ownerId])
@@ -1743,6 +1745,7 @@ model ProductBatch {
   adjustments    BatchAdjustment[] @relation("adjustment_batch")
   renewedByBatch BatchAdjustment[] @relation("adjustment_new_batch")
   consumptions   BatchConsumption[]
+  alertDismissals StoreAlertDismissal[]
 
   @@index([storeId])
   @@index([productId])
@@ -1945,6 +1948,34 @@ model Notification {
   @@index([userId, readAt])
   @@index([storeId, createdAt])
   @@map("notifications")
+}
+
+enum StoreAlertType {
+  NEAR_EXPIRY
+  EXPIRED
+  PENDING_CREDIT
+}
+
+// Per-user "snooze" for a specific batch alert (near-expiry/expired/pending
+// credit). Scoped to a single ProductBatch (not polymorphic) because that's
+// the only dismissible alert type today — gets cascade delete for free.
+// Keyed by (userId, batchId, alertType) so severity escalation (near-expiry
+// -> expired) re-surfaces automatically: dismissing one alertType never
+// suppresses a different alertType on the same batch.
+model StoreAlertDismissal {
+  id          String         @id @default(cuid())
+  userId      String         @map("user_id")
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  storeId     String         @map("store_id")
+  store       Store          @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  batchId     String         @map("batch_id")
+  batch       ProductBatch   @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  alertType   StoreAlertType
+  dismissedAt DateTime       @default(now()) @map("dismissed_at")
+
+  @@unique([userId, batchId, alertType])
+  @@index([storeId, userId])
+  @@map("store_alert_dismissals")
 }
 
 model BarcodeCache {

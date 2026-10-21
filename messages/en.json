@@ -1687,15 +1687,18 @@
     },
     "notifications": {
       "title": "Notifications",
-      "nearExpiry": "{count} {count, plural, one {batch} other {batches}} expiring soon",
-      "expired": "{count} {count, plural, one {expired batch} other {expired batches}}",
-      "pendingCredit": "{count} {count, plural, one {batch} other {batches}} pending credit",
       "openOrders": "{count} {count, plural, one {unattended order} other {unattended orders}}",
       "empty": "You're all caught up",
       "ariaLabel": "Notifications",
       "ariaLabelWithCount": "{count} {count, plural, one {pending notification} other {pending notifications}}",
       "close": "Close",
-      "recentActivity": "Recent activity"
+      "recentActivity": "Recent activity",
+      "alertItem": {
+        "NEAR_EXPIRY": "{productName} expires on {date}",
+        "EXPIRED": "{productName} expired on {date}",
+        "PENDING_CREDIT": "{productName} pending credit",
+        "dismiss": "Dismiss"
+      }
     },
     "comingSoon": {
       "default": "Coming soon"

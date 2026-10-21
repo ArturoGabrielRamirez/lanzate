@@ -1,6 +1,6 @@
 'use client';
 
-import { CalendarX2, CircleDollarSign, PackageOpen, ShoppingBag } from 'lucide-react';
+import { CalendarX2, CircleDollarSign, PackageOpen, ShoppingBag, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
@@ -24,9 +24,66 @@ import {
   PopoverTrigger,
 } from '@/features/shadcn/components/ui/popover';
 import { cn } from '@/features/shadcn/utils/cn';
-import type { StoreNotificationsData } from '@/features/stores/types';
+import { dismissStoreAlertAction } from '@/features/stores/actions/dismiss-store-alert.action';
+import type { StoreAlertItem, StoreNotificationsData } from '@/features/stores/types';
 import type { StoreNotifierButtonProps } from '@/features/stores/types/components';
 import { Link } from '@/i18n/navigation';
+
+const ALERT_ICONS: Record<StoreAlertItem['alertType'], typeof CalendarX2> = {
+  EXPIRED: CalendarX2,
+  NEAR_EXPIRY: PackageOpen,
+  PENDING_CREDIT: CircleDollarSign,
+};
+
+const ALERT_ICON_BG: Record<StoreAlertItem['alertType'], string> = {
+  EXPIRED: 'bg-destructive/10 text-destructive',
+  NEAR_EXPIRY: 'bg-amber-500/10 text-amber-600 dark:text-amber-400',
+  PENDING_CREDIT: 'bg-violet-500/10 text-violet-600 dark:text-violet-400',
+};
+
+function AlertItemRow({
+  item,
+  subdomain,
+  onDismiss,
+  onClose,
+}: {
+  item: StoreAlertItem;
+  subdomain: string;
+  onDismiss: (item: StoreAlertItem) => void;
+  onClose: () => void;
+}) {
+  const t = useTranslations('store.notifications.alertItem');
+  const Icon = ALERT_ICONS[item.alertType];
+  const expiryHref = `/stores/${subdomain}/products/expiry` as const;
+  const date = item.expiryDate.toLocaleDateString('es-AR', { day: '2-digit', month: 'short' });
+
+  return (
+    <div className="flex items-center gap-1">
+      <Link
+        href={expiryHref}
+        onClick={onClose}
+        className="flex-1 flex items-center gap-3 py-2 px-1 rounded-md hover:bg-muted/50 transition-colors min-w-0"
+      >
+        <div className={cn('flex items-center justify-center w-8 h-8 rounded-md shrink-0', ALERT_ICON_BG[item.alertType])}>
+          <Icon className="h-4 w-4" />
+        </div>
+        <span className="text-sm text-foreground flex-1 truncate">
+          {t(item.alertType, { productName: item.productName, date })}
+        </span>
+      </Link>
+      <Button
+        variant="ghost"
+        size="icon-xs"
+        aria-label={t('dismiss')}
+        tooltip={t('dismiss')}
+        onClick={() => onDismiss(item)}
+        className="shrink-0 text-muted-foreground"
+      >
+        <X className="h-3.5 w-3.5" />
+      </Button>
+    </div>
+  );
+}
 
 function EventRow({ item, onMarkRead }: { item: NotificationItem; onMarkRead: (id: string) => void }) {
   const tTypes = useTranslations('global.accountNotifications.types');
@@ -58,26 +115,29 @@ function EventRow({ item, onMarkRead }: { item: NotificationItem; onMarkRead: (i
 
 function NotificationsPanel({
   notificationsData,
+  alertItems,
   events,
-  onMarkRead,
+  onDismissAlert,
+  onMarkReadEvent,
   subdomain,
   onClose,
 }: {
   notificationsData: StoreNotificationsData;
+  alertItems: StoreAlertItem[];
   events: NotificationItem[];
-  onMarkRead: (id: string) => void;
+  onDismissAlert: (item: StoreAlertItem) => void;
+  onMarkReadEvent: (id: string) => void;
   subdomain: string;
   onClose: () => void;
 }) {
   const t = useTranslations('store.notifications');
-  const { nearExpiryCount, expiredCount, pendingCreditCount, openOrderCount } = notificationsData;
-  const expiryHref = `/stores/${subdomain}/products/expiry` as const;
+  const { openOrderCount } = notificationsData;
   const ordersHref = `/stores/${subdomain}/orders` as const;
 
-  const hasGaugeAlerts = nearExpiryCount > 0 || expiredCount > 0 || pendingCreditCount > 0 || openOrderCount > 0;
+  const hasAlerts = alertItems.length > 0 || openOrderCount > 0;
   const hasEvents = events.length > 0;
 
-  if (!hasGaugeAlerts && !hasEvents) {
+  if (!hasAlerts && !hasEvents) {
     return (
       <p className="text-sm text-muted-foreground text-center py-4">{t('empty')}</p>
     );
@@ -85,50 +145,11 @@ function NotificationsPanel({
 
   return (
     <div className="flex flex-col gap-1">
-      {hasGaugeAlerts && (
+      {hasAlerts && (
         <div className="flex flex-col divide-y divide-border">
-          {expiredCount > 0 && (
-            <Link
-              href={expiryHref}
-              onClick={onClose}
-              className="flex items-center gap-3 py-2.5 px-1 rounded-md hover:bg-muted/50 transition-colors"
-            >
-              <div className="flex items-center justify-center w-8 h-8 rounded-md bg-destructive/10 shrink-0">
-                <CalendarX2 className="h-4 w-4 text-destructive" />
-              </div>
-              <span className="text-sm text-destructive font-medium flex-1">
-                {t('expired', { count: expiredCount })}
-              </span>
-            </Link>
-          )}
-          {nearExpiryCount > 0 && (
-            <Link
-              href={expiryHref}
-              onClick={onClose}
-              className="flex items-center gap-3 py-2.5 px-1 rounded-md hover:bg-muted/50 transition-colors"
-            >
-              <div className="flex items-center justify-center w-8 h-8 rounded-md bg-amber-500/10 shrink-0">
-                <PackageOpen className="h-4 w-4 text-amber-600 dark:text-amber-400" />
-              </div>
-              <span className="text-sm text-foreground flex-1">
-                {t('nearExpiry', { count: nearExpiryCount })}
-              </span>
-            </Link>
-          )}
-          {pendingCreditCount > 0 && (
-            <Link
-              href={expiryHref}
-              onClick={onClose}
-              className="flex items-center gap-3 py-2.5 px-1 rounded-md hover:bg-muted/50 transition-colors"
-            >
-              <div className="flex items-center justify-center w-8 h-8 rounded-md bg-violet-500/10 shrink-0">
-                <CircleDollarSign className="h-4 w-4 text-violet-600 dark:text-violet-400" />
-              </div>
-              <span className="text-sm text-foreground flex-1">
-                {t('pendingCredit', { count: pendingCreditCount })}
-              </span>
-            </Link>
-          )}
+          {alertItems.map((item) => (
+            <AlertItemRow key={`${item.id}:${item.alertType}`} item={item} subdomain={subdomain} onDismiss={onDismissAlert} onClose={onClose} />
+          ))}
           {openOrderCount > 0 && (
             <Link
               href={ordersHref}
@@ -146,14 +167,14 @@ function NotificationsPanel({
         </div>
       )}
 
-      {hasGaugeAlerts && hasEvents && <div className="h-px bg-border my-1" aria-hidden="true" />}
+      {hasAlerts && hasEvents && <div className="h-px bg-border my-1" aria-hidden="true" />}
 
       {hasEvents && (
         <div className="flex flex-col gap-0.5">
           <h4 className="text-xs font-medium text-muted-foreground px-1 pt-1">{t('recentActivity')}</h4>
           <div className="flex flex-col divide-y divide-border">
             {events.map((item) => (
-              <EventRow key={item.id} item={item} onMarkRead={onMarkRead} />
+              <EventRow key={item.id} item={item} onMarkRead={onMarkReadEvent} />
             ))}
           </div>
         </div>
@@ -162,22 +183,24 @@ function NotificationsPanel({
   );
 }
 
-export function StoreNotifierButton({ notificationsData, subdomain }: StoreNotifierButtonProps) {
+export function StoreNotifierButton({ notificationsData, subdomain, storeId }: StoreNotifierButtonProps) {
   const t = useTranslations('store.notifications');
   const isMobile = useIsMobile();
   const [open, setOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [alertItems, setAlertItems] = useState(notificationsData.alertItems);
   const [events, setEvents] = useState(notificationsData.recentEvents);
 
-  const gaugeTotal =
-    notificationsData.nearExpiryCount +
-    notificationsData.expiredCount +
-    notificationsData.pendingCreditCount +
-    notificationsData.openOrderCount;
   const unreadEventCount = events.filter((e) => e.readAt === null).length;
-  const totalCount = gaugeTotal + unreadEventCount;
+  const totalCount = alertItems.length + notificationsData.openOrderCount + unreadEventCount;
 
-  const handleMarkRead = (id: string) => {
+  const handleDismissAlert = (item: StoreAlertItem) => {
+    setAlertItems((prev) => prev.filter((i) => !(i.id === item.id && i.alertType === item.alertType)));
+    dismissStoreAlertAction(storeId, item.id, item.alertType)
+      .catch((e) => console.error('[StoreNotifierButton] dismiss error:', e));
+  };
+
+  const handleMarkReadEvent = (id: string) => {
     const target = events.find((e) => e.id === id);
     if (!target || target.readAt !== null) return;
 
@@ -205,8 +228,10 @@ export function StoreNotifierButton({ notificationsData, subdomain }: StoreNotif
           <div className="px-4 pb-6">
             <NotificationsPanel
               notificationsData={notificationsData}
+              alertItems={alertItems}
               events={events}
-              onMarkRead={handleMarkRead}
+              onDismissAlert={handleDismissAlert}
+              onMarkReadEvent={handleMarkReadEvent}
               subdomain={subdomain}
               onClose={() => setDrawerOpen(false)}
             />
@@ -238,8 +263,10 @@ export function StoreNotifierButton({ notificationsData, subdomain }: StoreNotif
         <h3 className="text-sm font-semibold mb-2 text-foreground">{t('title')}</h3>
         <NotificationsPanel
           notificationsData={notificationsData}
+          alertItems={alertItems}
           events={events}
-          onMarkRead={handleMarkRead}
+          onDismissAlert={handleDismissAlert}
+          onMarkReadEvent={handleMarkReadEvent}
           subdomain={subdomain}
           onClose={() => setOpen(false)}
         />

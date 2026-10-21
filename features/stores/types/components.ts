@@ -311,6 +311,7 @@ export interface TopNavItem {
 export interface StoreNotifierButtonProps {
     notificationsData: import('@/features/stores/types/notifications.types').StoreNotificationsData;
     subdomain: string;
+    storeId: string;
 }
 
 export interface StoreTopNavProps {

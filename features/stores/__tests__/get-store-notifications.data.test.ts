@@ -1,23 +1,24 @@
 /**
  * Unit tests for getStoreNotificationsData.
  *
- * Covers the extension that adds unreadEventCount/recentEvents (real
- * Notification rows, scoped to storeId + the viewing userId) alongside
- * the 4 pre-existing live-computed gauges, and confirms totalCount now
- * sums all 5 terms.
+ * Covers composition: it delegates batch alert itemization to
+ * getStoreAlertItemsData (dismissal-aware, tested separately), resolves
+ * openOrderCount and the event feed itself, and sums all three into
+ * totalCount.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const mockAlertSettingsFindUnique = vi.fn();
-const mockBatchCount = vi.fn();
+const mockGetStoreAlertItemsData = vi.fn();
 const mockOrderCount = vi.fn();
 const mockNotificationCount = vi.fn();
 const mockNotificationFindMany = vi.fn();
 
+vi.mock('@/features/stores/data/get-store-alert-items.data', () => ({
+  getStoreAlertItemsData: (...args: unknown[]) => mockGetStoreAlertItemsData(...args),
+}));
+
 vi.mock('@/features/core', () => ({
   prisma: {
-    storeAlertSettings: { findUnique: (...args: unknown[]) => mockAlertSettingsFindUnique(...args) },
-    productBatch: { count: (...args: unknown[]) => mockBatchCount(...args) },
     order: { count: (...args: unknown[]) => mockOrderCount(...args) },
     notification: {
       count: (...args: unknown[]) => mockNotificationCount(...args),
@@ -33,14 +34,19 @@ const USER_ID = 'user-001';
 
 beforeEach(() => {
   vi.clearAllMocks();
-  mockAlertSettingsFindUnique.mockResolvedValue(null);
-  mockBatchCount.mockResolvedValue(0);
+  mockGetStoreAlertItemsData.mockResolvedValue([]);
   mockOrderCount.mockResolvedValue(0);
   mockNotificationCount.mockResolvedValue(0);
   mockNotificationFindMany.mockResolvedValue([]);
 });
 
 describe('getStoreNotificationsData', () => {
+  it('delegates alert itemization with storeId + userId', async () => {
+    await getStoreNotificationsData(STORE_ID, USER_ID);
+
+    expect(mockGetStoreAlertItemsData).toHaveBeenCalledWith(STORE_ID, USER_ID);
+  });
+
   it('scopes the event queries by storeId AND userId, not just storeId', async () => {
     await getStoreNotificationsData(STORE_ID, USER_ID);
 
@@ -56,22 +62,20 @@ describe('getStoreNotificationsData', () => {
     );
   });
 
-  it('sums all 5 terms (4 gauges + unreadEventCount) into totalCount', async () => {
-    mockBatchCount
-      .mockResolvedValueOnce(2) // nearExpiryCount
-      .mockResolvedValueOnce(1) // expiredCount
-      .mockResolvedValueOnce(3); // pendingCreditCount
-    mockOrderCount.mockResolvedValue(4); // openOrderCount
-    mockNotificationCount.mockResolvedValue(5); // unreadEventCount
+  it('sums alertItems.length + openOrderCount + unreadEventCount into totalCount', async () => {
+    mockGetStoreAlertItemsData.mockResolvedValue([
+      { id: 'b1', alertType: 'NEAR_EXPIRY', productName: 'P1', batchCode: null, expiryDate: new Date(), quantity: 1 },
+      { id: 'b2', alertType: 'EXPIRED', productName: 'P2', batchCode: null, expiryDate: new Date(), quantity: 1 },
+    ]);
+    mockOrderCount.mockResolvedValue(4);
+    mockNotificationCount.mockResolvedValue(5);
 
     const result = await getStoreNotificationsData(STORE_ID, USER_ID);
 
-    expect(result.nearExpiryCount).toBe(2);
-    expect(result.expiredCount).toBe(1);
-    expect(result.pendingCreditCount).toBe(3);
+    expect(result.alertItems).toHaveLength(2);
     expect(result.openOrderCount).toBe(4);
     expect(result.unreadEventCount).toBe(5);
-    expect(result.totalCount).toBe(2 + 1 + 3 + 4 + 5);
+    expect(result.totalCount).toBe(2 + 4 + 5);
   });
 
   it('maps recentEvents rows into NotificationItem shape', async () => {

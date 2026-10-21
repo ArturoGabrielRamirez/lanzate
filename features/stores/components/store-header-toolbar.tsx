@@ -163,7 +163,7 @@ export function StoreHeaderToolbar({
           'transition-opacity',
           bellActive ? 'opacity-100' : 'opacity-50 group-hover:opacity-100',
         )}>
-          <StoreNotifierButton notificationsData={notificationsData} subdomain={subdomain} />
+          <StoreNotifierButton notificationsData={notificationsData} subdomain={subdomain} storeId={store.id} />
         </div>
       )}
       {/* Desktop: all actions as inline icon buttons */}
