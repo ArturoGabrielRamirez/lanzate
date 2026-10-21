@@ -5232,6 +5232,16 @@
       "headingLatest": "Últimos productos",
       "viewAll": "Ver catálogo completo →"
     },
+    "promotions": {
+      "heading": "Promociones",
+      "emptyTitle": "Todavía no hay promociones",
+      "emptyDescription": "No hay promociones vigentes por el momento. Pronto vas a encontrar descuentos y ofertas especiales acá.",
+      "percentageOff": "{value}% OFF",
+      "fixedPrice": "Precio especial ${value}",
+      "comboPrice": "Combo por ${value}",
+      "validUntil": "Válido hasta {date}",
+      "ongoing": "Promoción activa"
+    },
     "hero": {
       "defaultTitle": "Bienvenido a {name}",
       "ctaLabel": "Ver todos los productos",

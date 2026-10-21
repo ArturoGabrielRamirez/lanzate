@@ -5,7 +5,7 @@
  * Derived from Prisma types — no manually duplicated interfaces.
  */
 
-import type { Prisma, SaleEvent, SaleEventProduct } from '@prisma/client';
+import type { Prisma, SaleEvent, SaleEventDiscountType, SaleEventProduct, SaleEventScope } from '@prisma/client';
 import type { ReactNode } from 'react';
 
 
@@ -56,6 +56,19 @@ export type RunningEventForPricing = Prisma.SaleEventGetPayload<{
     };
   };
 }>;
+
+/**
+ * Public-safe shape of a running sale event for the storefront promotions
+ * section. Decimal/Date fields are serialized to primitives.
+ */
+export interface StorefrontPromotion {
+  id: string;
+  name: string;
+  discountType: SaleEventDiscountType;
+  scope: SaleEventScope;
+  value: number;
+  endAt: string | null;
+}
 
 export type { SaleEvent, SaleEventProduct };
 export { SaleEventDiscountType, SaleEventScope, SaleEventStatus } from '@prisma/client';

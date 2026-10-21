@@ -12,6 +12,7 @@
 export type SectionType =
     | 'hero'
     | 'featured-products'
+    | 'promotions'
     | 'banner'
     | 'text-block';
 
@@ -33,6 +34,11 @@ export interface FeaturedProductsSettings {
     maxItems: number;
 }
 
+export interface PromotionsSettings {
+    /** Section heading */
+    title?: string;
+}
+
 export interface BannerSettings {
     imageUrl?: string;
     altText?: string;
@@ -48,6 +54,7 @@ export interface TextBlockSettings {
 export type SectionSettings = {
     hero: HeroSettings;
     'featured-products': FeaturedProductsSettings;
+    promotions: PromotionsSettings;
     banner: BannerSettings;
     'text-block': TextBlockSettings;
 };

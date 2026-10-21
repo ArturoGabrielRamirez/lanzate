@@ -31,6 +31,7 @@ export function HeroContent({ title, subtitle, showCoverImage, features, ctaLabe
         >
             <HeroText
                 size="lg"
+                align="center"
                 className="text-balance"
                 style={
                     showCoverImage
@@ -48,6 +49,7 @@ export function HeroContent({ title, subtitle, showCoverImage, features, ctaLabe
             </HeroText>
             {subtitle && (
                 <Text
+                    align="center"
                     className="mx-auto mt-4 text-balance text-lg font-normal"
                     style={{
                         color: showCoverImage

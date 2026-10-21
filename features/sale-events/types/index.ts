@@ -33,6 +33,7 @@ export type {
   SaleEventsPageContentProps,
   SaleEventListSkeletonProps,
   PromotionsPageProps,
+  StorefrontPromotion,
 } from '@/features/sale-events/types/sale-event.types';
 
 export { SaleEventDiscountType, SaleEventScope, SaleEventStatus } from '@/features/sale-events/types/sale-event.types';

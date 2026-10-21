@@ -5222,6 +5222,16 @@
       "headingLatest": "Latest products",
       "viewAll": "View full catalog →"
     },
+    "promotions": {
+      "heading": "Promotions",
+      "emptyTitle": "No promotions yet",
+      "emptyDescription": "There are no active promotions right now. Check back soon for discounts and special offers.",
+      "percentageOff": "{value}% OFF",
+      "fixedPrice": "Special price ${value}",
+      "comboPrice": "Combo for ${value}",
+      "validUntil": "Valid until {date}",
+      "ongoing": "Active promotion"
+    },
     "hero": {
       "defaultTitle": "Welcome to {name}",
       "ctaLabel": "View all products",

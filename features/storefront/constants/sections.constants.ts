@@ -1,6 +1,6 @@
 import type { AnyPageSection } from '@/features/storefront/types/storefront-sections.types';
 
-export const STOREFRONT_FEATURED_MAX_ITEMS = 8;
+export const STOREFRONT_FEATURED_MAX_ITEMS = 5;
 
 export const STOREFRONT_DEFAULT_HOME_SECTIONS: AnyPageSection[] = [
     {
@@ -30,5 +30,12 @@ export const STOREFRONT_DEFAULT_HOME_SECTIONS: AnyPageSection[] = [
         settings: {
             maxItems: STOREFRONT_FEATURED_MAX_ITEMS,
         },
+    },
+    {
+        id: 'promotions',
+        type: 'promotions',
+        enabled: true,
+        order: 3,
+        settings: {},
     },
 ];
