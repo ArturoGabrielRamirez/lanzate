@@ -5,6 +5,7 @@ import { InboxIcon, RefreshCw, X } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useState, useTransition } from 'react'
 
+import { Badge } from '@/features/global/components/badge/badge'
 import { Button } from '@/features/global/components/button/button'
 import {
   SheetDrawer,
@@ -22,7 +23,6 @@ import { LifecycleBadge, OrderRowSkeleton, PaymentBadge } from '@/features/sales
 import { usePosLastOrdersDrawer } from '@/features/sales/hooks/use-pos-last-orders-drawer'
 import type { PosLastOrdersDrawerProps } from '@/features/sales/types/components'
 import type { PosLastOrderDrawerRow } from '@/features/sales/types/pos.types'
-import { Badge } from '@/features/shadcn/components/ui/badge'
 import { Link } from '@/i18n/navigation'
 
 function MpPaymentsSection({ storeId, open }: { storeId: string | null; open: boolean }) {
@@ -84,7 +84,7 @@ function MpPaymentsSection({ storeId, open }: { storeId: string | null; open: bo
               <div key={p.id} className="flex items-center gap-2 py-2 border-b border-border/40 last:border-0">
                 <span className="text-[10px] text-muted-foreground shrink-0 w-10">{time}</span>
                 <div className="flex-1 min-w-0">
-                  <Badge variant={badgeVariant} className="text-[10px] h-4 px-1">
+                  <Badge variant={badgeVariant} size="sm">
                     {tStatus(statusKey)}
                   </Badge>
                 </div>

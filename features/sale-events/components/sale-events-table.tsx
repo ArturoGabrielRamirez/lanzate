@@ -13,8 +13,8 @@ import { SaleEventDetailSheet } from '@/features/sale-events/components/sale-eve
 import { SaleEventRowActions } from '@/features/sale-events/components/sale-event-row-actions';
 import { SaleEventStatusChip } from '@/features/sale-events/components/sale-event-status-chip';
 import {
-  DISCOUNT_TYPE_BADGE_CLASSES,
-  SCOPE_BADGE_CLASSES,
+  DISCOUNT_TYPE_BADGE_VARIANTS,
+  SCOPE_BADGE_VARIANTS,
 } from '@/features/sale-events/constants';
 import type { SaleEventWithProducts, SaleEventsTableProps } from '@/features/sale-events/types';
 import { deriveSaleEventDisplayStatus } from '@/features/sale-events/utils';
@@ -91,7 +91,7 @@ export function SaleEventsTable({
       header: t('table.discountType'),
       accessor: (row) => row.discountType,
       cell: (_value, row) => (
-        <Badge size="sm" className={DISCOUNT_TYPE_BADGE_CLASSES[row.discountType]}>
+        <Badge size="sm" variant={DISCOUNT_TYPE_BADGE_VARIANTS[row.discountType]}>
           {t(`discountTypes.${row.discountType}` as Parameters<typeof t>[0])}
         </Badge>
       ),
@@ -101,7 +101,7 @@ export function SaleEventsTable({
       header: t('table.scope'),
       accessor: (row) => row.scope,
       cell: (_value, row) => (
-        <Badge size="sm" className={SCOPE_BADGE_CLASSES[row.scope]}>
+        <Badge size="sm" variant={SCOPE_BADGE_VARIANTS[row.scope]}>
           {t(`scopes.${row.scope}` as Parameters<typeof t>[0])}
         </Badge>
       ),

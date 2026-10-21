@@ -4,9 +4,9 @@ import { motion } from "framer-motion";
 import { AlertCircle, CheckCircle2, Package2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
+import { Badge } from "@/features/global/components/badge/badge";
 import { useReducedMotion } from "@/features/global/hooks/use-reduced-motion";
 import { LOW_STOCK_DEFAULT_THRESHOLD } from "@/features/products/constants";
-import { Badge } from "@/features/shadcn/components/ui/badge";
 import { Skeleton } from "@/features/shadcn/components/ui/skeleton";
 import { cn } from "@/features/shadcn/utils/cn";
 
@@ -94,14 +94,7 @@ export function StockAvailabilityCard({ stock, isLoading }: StockAvailabilityCar
               </div>
             </div>
 
-            <Badge
-              variant={isOutOfStock ? "destructive" : isLowStock ? "outline" : "default"}
-              className={cn(
-                isHealthyStock && "bg-emerald-500 text-white hover:bg-emerald-600",
-                isLowStock && "border-2 border-amber-500 text-amber-700 dark:text-amber-400",
-                isOutOfStock && "hover:bg-destructive/90"
-              )}
-            >
+            <Badge variant={isOutOfStock ? "danger" : isLowStock ? "warning" : "success"}>
               {isOutOfStock ? t("noStockToTransfer") : isLowStock ? t("lowStock") : t("available")}
             </Badge>
           </div>

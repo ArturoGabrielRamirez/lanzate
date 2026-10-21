@@ -1,17 +1,20 @@
 "use client"
 
 import { badgeVariants } from "@/features/global/components/badge/badge-variants"
+import { STATUS_DOT_VARIANTS } from "@/features/global/constants/badge.constants"
 import { type BadgeProps } from "@/features/global/types/badge.types"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/features/shadcn/components/ui/tooltip"
 import { cn } from "@/features/shadcn/utils/cn"
 
+function Badge({ className, variant, size, shape, tooltip, statusDot, showDot, pulse, children, ...props }: BadgeProps) {
+    const hasStatusDot = shape !== "circle" && (statusDot ?? STATUS_DOT_VARIANTS.has(variant ?? ""))
 
-function Badge({ className, variant, size, shape, tooltip, showDot, pulse, children, ...props }: BadgeProps) {
     const badge = (
-        <div
+        <span
             className={cn(badgeVariants({ variant, size, shape, className }), showDot && "relative", pulse && "animate-pulse")}
             {...props}
         >
+            {hasStatusDot && <span aria-hidden="true" className="size-1.5 shrink-0 bg-current" />}
             {children}
             {showDot && (
                 <span className="absolute right-0 top-0 flex h-2 w-2">
@@ -19,7 +22,7 @@ function Badge({ className, variant, size, shape, tooltip, showDot, pulse, child
                     <span className="relative inline-flex h-2 w-2 rounded-full bg-destructive"></span>
                 </span>
             )}
-        </div>
+        </span>
     )
 
     if (tooltip) {

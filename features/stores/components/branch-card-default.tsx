@@ -97,11 +97,7 @@ export function BranchCardDefault({ branch, storeId, subdomain, canManageStock =
                     }
                     description={branch.address || t('noAddress')}
                     action={branch.isMain ? (
-                        <Badge
-                            variant="outline"
-                            showDot
-                            className="font-bold uppercase tracking-widest text-amber-400 border-amber-300 bg-amber-50 dark:bg-amber-900/20 font-mono"
-                        >
+                        <Badge variant="primary" showDot>
                             {t('mainBadge')}
                         </Badge>
                     ) : undefined}

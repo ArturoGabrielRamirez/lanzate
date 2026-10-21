@@ -5,29 +5,23 @@ import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useState, useTransition } from 'react'
+import { SiMercadopago } from 'react-icons/si'
 import { toast } from 'sonner'
 
+import { Badge } from '@/features/global/components/badge/badge'
 import { BaseCard, BaseCardContent, BaseCardHeader } from '@/features/global/components/base-card'
 import { Button } from '@/features/global/components/button/button'
-import { buttonVariants } from '@/features/shadcn/components/ui/button'
-import { cn } from '@/features/shadcn/utils/cn'
 import { disconnectMercadoPagoAction } from '@/features/marketplace/actions/disconnect-mercadopago.action'
 import { getMercadoPagoConnectionStatusAction } from '@/features/marketplace/actions/get-mercadopago-connection-status.action'
 import { initiateMercadoPagoConnectAction } from '@/features/marketplace/actions/initiate-mercadopago-connect.action'
 import { MARKETPLACE_COMMISSION_BY_PLAN } from '@/features/marketplace/constants/commission.constants'
+import { MP_CONNECTION_BADGE_VARIANTS } from '@/features/marketplace/constants/mp-connection.constants'
 import type { MercadoPagoConnectCardProps } from '@/features/marketplace/types/components'
-import { Badge } from '@/features/shadcn/components/ui/badge'
+import { buttonVariants } from '@/features/shadcn/components/ui/button'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/features/shadcn/components/ui/tooltip'
-import { SiMercadopago } from 'react-icons/si'
+import { cn } from '@/features/shadcn/utils/cn'
 
-import type { MpConnectionStatus } from '@prisma/client'
 
-const BADGE_VARIANT_BY_STATUS: Record<MpConnectionStatus, 'default' | 'secondary' | 'destructive' | 'outline'> = {
-  CONNECTED: 'default',
-  PENDING: 'secondary',
-  NEEDS_REAUTH: 'destructive',
-  DISCONNECTED: 'outline',
-}
 
 export function MercadoPagoConnectCard({ storeId, initialStatus, accountType, subdomain, locale }: MercadoPagoConnectCardProps) {
   const t = useTranslations('store.settings.payments.mercadopagoConnect')
@@ -110,7 +104,7 @@ export function MercadoPagoConnectCard({ storeId, initialStatus, accountType, su
               {t(`status.${status.status}`)}
             </Badge>
           ) : (
-            <Badge variant={BADGE_VARIANT_BY_STATUS[status.status]}>
+            <Badge variant={MP_CONNECTION_BADGE_VARIANTS[status.status]}>
               {t(`status.${status.status}`)}
             </Badge>
           )

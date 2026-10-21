@@ -6066,6 +6066,13 @@
     }
   },
   "activityLog": {
+    "columns": {
+      "userAction": "Usuario / Acción",
+      "type": "Tipo",
+      "entity": "Entidad",
+      "details": "Detalles",
+      "date": "Fecha"
+    },
     "viewDetailTooltip": "Ver detalle",
     "deletedUser": "Usuario eliminado",
     "filters": {

@@ -6060,6 +6060,13 @@
     }
   },
   "activityLog": {
+    "columns": {
+      "userAction": "User / Action",
+      "type": "Type",
+      "entity": "Entity",
+      "details": "Details",
+      "date": "Date"
+    },
     "viewDetailTooltip": "View detail",
     "deletedUser": "Deleted user",
     "filters": {
