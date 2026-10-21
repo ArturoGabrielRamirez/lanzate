@@ -29,6 +29,7 @@ export function CheckoutStepCard({ step, title, children, isActive = true }: Che
     <BaseCard
       padding="none"
       rounded="xl"
+      inert={!isActive}
       className={`transition-opacity duration-300 ${isActive ? '' : 'opacity-50'}`}
       style={{
         backgroundColor: 'var(--sf-bg)',

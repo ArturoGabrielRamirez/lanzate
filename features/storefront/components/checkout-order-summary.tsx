@@ -32,6 +32,7 @@ export function CheckoutOrderSummary({
   shippingFlatRate,
   shippingFreeAbove,
   fulfillmentType,
+  paymentMethodName,
 }: CheckoutOrderSummaryProps) {
   const t = useTranslations('storefront.checkout')
   const { items } = useCart()
@@ -73,7 +74,7 @@ export function CheckoutOrderSummary({
 
   return (
     <Card
-      className="sticky top-4 overflow-hidden py-0"
+      className="sticky top-20 overflow-hidden py-0"
       style={{ backgroundColor: 'var(--sf-bg)', ...sfBorder }}
     >
       <CardHeader className="border-b py-4" style={sfBorder}>
@@ -161,6 +162,24 @@ export function CheckoutOrderSummary({
             )}
           </span>
         </div>
+
+        {/* Fulfillment type — shown once the buyer picks pickup or delivery */}
+        {fulfillmentType && (
+          <div className="flex justify-between text-sm">
+            <span style={sfMutedText}>{t('orderSummary.fulfillmentMethod')}</span>
+            <span style={{ color: 'var(--sf-text)' }}>
+              {fulfillmentType === 'PICKUP' ? t('fulfillment.pickup') : t('fulfillment.delivery')}
+            </span>
+          </div>
+        )}
+
+        {/* Payment method — shown once the buyer selects one */}
+        {paymentMethodName && (
+          <div className="flex justify-between text-sm">
+            <span style={sfMutedText}>{t('orderSummary.paymentMethod')}</span>
+            <span style={{ color: 'var(--sf-text)' }}>{paymentMethodName}</span>
+          </div>
+        )}
 
         {/* Surcharge (only when a payment method with surcharge is selected) */}
         {surchargeValue > 0 && (

@@ -5308,7 +5308,9 @@
         "total": "Total",
         "surcharge": "Recargo",
         "shipping": "Envío",
-        "shippingFree": "Gratis"
+        "shippingFree": "Gratis",
+        "fulfillmentMethod": "Entrega",
+        "paymentMethod": "Medio de pago"
       },
       "customerInfo": {
         "title": "Información del comprador",

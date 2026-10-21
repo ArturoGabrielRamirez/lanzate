@@ -36,6 +36,8 @@ export type CheckoutOrderSummaryProps = {
   shippingFlatRate: number | null
   shippingFreeAbove: number | null
   fulfillmentType: 'PICKUP' | 'DELIVERY' | null
+  /** Display name of the selected payment method (label override or translated type), null until one is chosen. */
+  paymentMethodName: string | null
 }
 
 export type CheckoutBranchSectionProps = {

@@ -80,6 +80,7 @@ export function CheckoutForm({
 }: CheckoutFormProps) {
   const t = useTranslations('storefront.checkout')
   const tGlobal = useTranslations()
+  const tMethodLabel = useTranslations('storefront.orderTracking.paymentMethodLabel')
   const router = useRouter()
   const { items, clearCart, syncItemPrices } = useCart()
 
@@ -306,6 +307,19 @@ export function CheckoutForm({
 
   const selectedMethod = paymentMethods.find((m) => m.id === selectedPaymentMethodId) ?? null
 
+  // Display name for the order summary — custom label if the branch set one,
+  // otherwise the translated payment method type.
+  const paymentMethodName = selectedMethod
+    ? selectedMethod.label ||
+      (() => {
+        try {
+          return tMethodLabel(selectedMethod.type as Parameters<typeof tMethodLabel>[0])
+        } catch {
+          return selectedMethod.type
+        }
+      })()
+    : null
+
   // Branch-level rates override store-level rates
   const effectiveShippingFlatRate = selectedBranchRates.flatRate ?? shippingFlatRate
   const effectiveShippingFreeAbove = selectedBranchRates.freeAbove ?? shippingFreeAbove
@@ -409,6 +423,7 @@ export function CheckoutForm({
             shippingFlatRate={effectiveShippingFlatRate}
             shippingFreeAbove={effectiveShippingFreeAbove}
             fulfillmentType={selectedFulfillmentType}
+            paymentMethodName={paymentMethodName}
           />
         </div>
       </div>
