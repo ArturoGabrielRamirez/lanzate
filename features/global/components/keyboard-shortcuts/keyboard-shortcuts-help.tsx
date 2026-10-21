@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { useRef } from 'react'
 
+import { Badge } from '@/features/global/components/badge/badge'
 import {
   Dialog,
   DialogContent,
@@ -12,7 +13,6 @@ import {
 } from '@/features/global/components/dialog/dialog'
 import { KEYBOARD_SHORTCUTS } from '@/features/global/constants/keyboard-shortcuts'
 import type { CategoryHeadingProps, KeyboardShortcutsHelpProps, ShortcutCategory, ShortcutDefinition, ShortcutListProps } from '@/features/global/types/keyboard-shortcuts.types'
-import { Badge } from '@/features/shadcn/components/ui/badge'
 
 /**
  * KeyboardShortcutsHelp
@@ -107,7 +107,7 @@ function CategoryHeading({ label, hint }: CategoryHeadingProps) {
   return (
     <div className="flex items-center gap-2">
       <h3 className="text-sm font-semibold">{label}</h3>
-      <Badge variant="outline" className="text-xs font-normal text-muted-foreground">
+      <Badge variant="outline" size="sm">
         {hint}
       </Badge>
     </div>
@@ -139,7 +139,7 @@ function ShortcutList({
 
           <div className="flex items-center gap-0.5 shrink-0 mt-0.5">
             {shortcut.comingSoon ? (
-              <Badge variant="secondary" className="text-xs">
+              <Badge variant="muted" size="sm">
                 {t('shortcuts.comingSoon')}
               </Badge>
             ) : (
