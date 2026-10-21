@@ -30,12 +30,14 @@ import { Link } from '@/i18n/navigation';
 
 export function ActivityLogCardRow({ entry, subdomain }: ActivityLogEntryCardProps) {
   const t = useTranslations('activityLog');
+  const tEntity = useTranslations('activityLog.entityTypes');
   const [expanded, setExpanded] = useState(false);
   // Anonymized accounts keep their row (deletion is deferred, never erased) but
   // `username` is overwritten to `deleted_<cuid>` — show a placeholder instead
   // of that raw value (docs/account-delete.md #40).
   const displayName = entry.user.isAnonymized ? t('deletedUser') : entry.user.username;
   const avatarFallback = displayName?.[0] ?? entry.user.email[0] ?? '?';
+  const entityLabel = tEntity.has(entry.entityType as never) ? tEntity(entry.entityType as never) : entry.entityType;
   const actionLabel = ACTION_LABELS[entry.action] ?? entry.action;
   const badgeVariant = ENTITY_BADGE_VARIANT[entry.entityType] ?? FALLBACK_BADGE_VARIANT;
   const relativeTime = formatDistanceToNow(new Date(entry.createdAt), { addSuffix: true });
@@ -79,7 +81,7 @@ export function ActivityLogCardRow({ entry, subdomain }: ActivityLogEntryCardPro
       {/* Desktop: Column 2 — Entity type badge */}
       <BaseCardContent className="hidden md:flex items-center justify-center">
         <Badge variant={badgeVariant} size="sm">
-          {entry.entityType}
+          {entityLabel}
         </Badge>
       </BaseCardContent>
 
@@ -155,7 +157,7 @@ export function ActivityLogCardRow({ entry, subdomain }: ActivityLogEntryCardPro
         <div className="flex flex-col gap-2 px-4 pb-3 pt-2 border-t border-border/50">
           <div className="flex items-center gap-2">
             <Badge variant={badgeVariant} size="sm">
-              {entry.entityType}
+              {entityLabel}
             </Badge>
             {entry.entityId && (
               <span className="font-mono text-xs text-muted-foreground">

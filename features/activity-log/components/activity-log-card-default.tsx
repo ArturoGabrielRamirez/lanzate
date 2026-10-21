@@ -24,6 +24,8 @@ import { Link } from '@/i18n/navigation';
 
 export function ActivityLogCardDefault({ entry, subdomain }: ActivityLogEntryCardDefaultProps) {
   const t = useTranslations('activityLog');
+  const tEntity = useTranslations('activityLog.entityTypes');
+  const entityLabel = tEntity.has(entry.entityType as never) ? tEntity(entry.entityType as never) : entry.entityType;
   // Anonymized accounts keep their row (deletion is deferred, never erased) but
   // `username` is overwritten to `deleted_<cuid>` — show a placeholder instead
   // of that raw value (docs/account-delete.md #40).
@@ -59,7 +61,7 @@ export function ActivityLogCardDefault({ entry, subdomain }: ActivityLogEntryCar
       />
       <BaseCardContent className="flex items-center justify-between gap-2">
         <Badge variant={badgeVariant} size="sm">
-          {entry.entityType}
+          {entityLabel}
         </Badge>
         <time dateTime={new Date(entry.createdAt).toISOString()} className="text-xs text-muted-foreground">
           {relativeTime}

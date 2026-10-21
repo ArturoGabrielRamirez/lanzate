@@ -1,3 +1,5 @@
+import type { BadgeVariant } from '@/features/global/types/badge.types';
+
 export const POS_TOP_PRODUCTS_GRID_SIZE = 4
 export const POS_LAST_ORDERS_COUNT = 3
 /**
@@ -21,3 +23,18 @@ export const KEYBOARD_LOCK_KEYS = [
 export const MODES_WITHOUT_PAYMENT = ['UNPAID', 'QUOTE'] as const
 
 export const CHECKOUT_SUCCESS_DISMISS_MS = 2000
+
+export const ORDER_LIFECYCLE_BADGE_VARIANTS: Record<string, BadgeVariant> = {
+  OPEN: 'info',
+  COMPLETED: 'success',
+  CANCELLED: 'danger',
+  QUOTE: 'muted',
+};
+
+export const ORDER_PAYMENT_BADGE_VARIANTS: Record<string, BadgeVariant> = {
+  PAID: 'success',
+  UNPAID: 'danger',
+  PARTIALLY_PAID: 'warning',
+  PARTIALLY_REFUNDED: 'warning',
+  REFUNDED: 'muted',
+};
