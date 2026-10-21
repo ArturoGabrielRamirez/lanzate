@@ -8,6 +8,5 @@ export {
   STATUS_BADGE_VARIANT,
   STATUS_ORDER,
   STATUS_LEFT_BORDER,
-  STATUS_CLASSES,
 } from '@/features/product-expiry/constants/defaults';
 export { EXPIRY_REPORT_ROW_GRID_CLASSNAME, EXPIRY_TRACKED_ROW_GRID_CLASSNAME } from '@/features/product-expiry/constants/table';

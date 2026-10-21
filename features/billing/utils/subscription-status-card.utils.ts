@@ -4,6 +4,8 @@
  * Contains helper functions for formatting dates and mapping status to UI variants.
  */
 
+import type { BadgeVariant } from '@/features/global/types/badge.types';
+
 /**
  * Formats a date for locale display
  *
@@ -31,12 +33,12 @@ export function formatDateForArgentina(
  * @param status - Subscription status string
  * @returns Badge variant for styling
  */
-export function getStatusBadgeVariant(status: string): "default" | "secondary" | "destructive" | "outline" {
+export function getStatusBadgeVariant(status: string): BadgeVariant {
   switch (status) {
-    case 'AUTHORIZED': return 'default';
-    case 'PENDING': return 'secondary';
-    case 'CANCELLED': return 'destructive';
-    case 'PAUSED': return 'outline';
-    default: return 'secondary';
+    case 'AUTHORIZED': return 'success';
+    case 'PENDING': return 'warning';
+    case 'CANCELLED': return 'danger';
+    case 'PAUSED': return 'muted';
+    default: return 'muted';
   }
 }

@@ -21,7 +21,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { SubscriptionUpgradeButton } from '@/features/billing/components/subscription-upgrade-button';
 import type { SubscriptionStatusCardProps } from '@/features/billing/types/components';
 import { formatDateForArgentina, getStatusBadgeVariant } from '@/features/billing/utils/subscription-status-card.utils';
-import { Badge } from '@/features/shadcn/components/ui/badge';
+import { Badge } from '@/features/global/components/badge/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/features/shadcn/components/ui/card';
 import { isFreePlan, isEnterprisePlan } from '@/features/subscriptions/config';
 import { Link } from '@/i18n/navigation';

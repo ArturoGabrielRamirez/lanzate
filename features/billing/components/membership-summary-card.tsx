@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 
 import type { SubscriptionStatusCardProps } from '@/features/billing/types/components';
 import { getStatusBadgeVariant } from '@/features/billing/utils/subscription-status-card.utils';
+import { Badge } from '@/features/global/components/badge/badge';
 import {
   BaseCard,
   BaseCardContent,
@@ -12,7 +13,6 @@ import {
   BaseCardHeader,
 } from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';
-import { Badge } from '@/features/shadcn/components/ui/badge';
 import { Link } from '@/i18n/navigation';
 
 const STATUS_TRANSLATION_KEYS: Record<string, string> = {

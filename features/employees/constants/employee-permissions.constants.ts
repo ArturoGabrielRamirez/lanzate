@@ -1,3 +1,5 @@
+import type { BadgeVariant } from '@/features/global/types/badge.types';
+
 export const PERMISSION_LABELS: Record<string, string> = {
   can_create_orders: 'Crear órdenes',
   can_update_orders: 'Modificar y cancelar órdenes',
@@ -20,9 +22,9 @@ export const ROLE_LABELS: Record<string, string> = {
   EMPLOYEE: 'Empleado',
 };
 
-export const ROLE_BADGE_CLASSES: Record<string, string> = {
-  MANAGER: 'bg-violet-100 text-violet-700 border-violet-200',
-  EMPLOYEE: 'bg-teal-100 text-teal-700 border-teal-200',
+export const ROLE_BADGE_VARIANTS: Record<string, BadgeVariant> = {
+  MANAGER: 'info',
+  EMPLOYEE: 'muted',
 };
 
 export const INVITATION_EXPIRY_DAYS = 7;

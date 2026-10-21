@@ -6,10 +6,11 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { ACTION_LABELS, ACTIVITY_LOG_ROW_GRID_CLASSNAME } from '@/features/activity-log/constants';
-import { ENTITY_BADGE_CLASS, ENTITY_ROUTES, FALLBACK_BADGE_CLASS } from '@/features/activity-log/constants/activity-log-ui.constants';
+import { ENTITY_BADGE_VARIANT, ENTITY_ROUTES, FALLBACK_BADGE_VARIANT } from '@/features/activity-log/constants/activity-log-ui.constants';
 import type { ActivityLogEntryCardProps } from '@/features/activity-log/types';
 import { truncateId } from '@/features/activity-log/utils';
 import { Avatar } from '@/features/global/components/avatar/avatar';
+import { Badge } from '@/features/global/components/badge/badge';
 import {
   BaseCardContent,
   BaseCardExpandable,
@@ -18,7 +19,6 @@ import {
 } from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';
 import { IndustrialTableRow } from '@/features/global/components/industrial-table';
-import { Badge } from '@/features/shadcn/components/ui/badge';
 import {
   Tooltip,
   TooltipContent,
@@ -37,7 +37,7 @@ export function ActivityLogCardRow({ entry, subdomain }: ActivityLogEntryCardPro
   const displayName = entry.user.isAnonymized ? t('deletedUser') : entry.user.username;
   const avatarFallback = displayName?.[0] ?? entry.user.email[0] ?? '?';
   const actionLabel = ACTION_LABELS[entry.action] ?? entry.action;
-  const badgeClass = ENTITY_BADGE_CLASS[entry.entityType] ?? FALLBACK_BADGE_CLASS;
+  const badgeVariant = ENTITY_BADGE_VARIANT[entry.entityType] ?? FALLBACK_BADGE_VARIANT;
   const relativeTime = formatDistanceToNow(new Date(entry.createdAt), { addSuffix: true });
   const fullDate = new Date(entry.createdAt).toLocaleString();
 
@@ -78,7 +78,7 @@ export function ActivityLogCardRow({ entry, subdomain }: ActivityLogEntryCardPro
 
       {/* Desktop: Column 2 — Entity type badge */}
       <BaseCardContent className="hidden md:flex items-center justify-center">
-        <Badge variant="outline" className={cn('text-xs font-medium', badgeClass)}>
+        <Badge variant={badgeVariant} size="sm">
           {entry.entityType}
         </Badge>
       </BaseCardContent>
@@ -154,7 +154,7 @@ export function ActivityLogCardRow({ entry, subdomain }: ActivityLogEntryCardPro
       <BaseCardExpandable>
         <div className="flex flex-col gap-2 px-4 pb-3 pt-2 border-t border-border/50">
           <div className="flex items-center gap-2">
-            <Badge variant="outline" className={cn('text-xs font-medium', badgeClass)}>
+            <Badge variant={badgeVariant} size="sm">
               {entry.entityType}
             </Badge>
             {entry.entityId && (

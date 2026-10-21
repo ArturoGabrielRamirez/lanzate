@@ -16,7 +16,7 @@ import { getTranslations } from 'next-intl/server';
 import {
   SubscriptionUpgradeButton,
 } from '@/features/billing/components/subscription-upgrade-button';
-import { Badge } from '@/features/shadcn/components/ui/badge';
+import { Badge } from '@/features/global/components/badge/badge';
 import {
   Card,
   CardContent,

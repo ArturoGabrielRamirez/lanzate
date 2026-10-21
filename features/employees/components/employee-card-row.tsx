@@ -4,7 +4,7 @@ import { User } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { EmployeeRowActions } from "@/features/employees/components/employee-row-actions";
-import { EMPLOYEE_ROW_GRID_CLASSNAME, ROLE_BADGE_CLASSES, ROLE_LABELS } from "@/features/employees/constants";
+import { EMPLOYEE_ROW_GRID_CLASSNAME, ROLE_BADGE_VARIANTS, ROLE_LABELS } from "@/features/employees/constants";
 import type { EmployeeCardRowProps } from "@/features/employees/types";
 import { Avatar } from "@/features/global/components/avatar/avatar";
 import { Badge } from "@/features/global/components/badge/badge";
@@ -40,20 +40,13 @@ export function EmployeeCardRow({ employee, subdomain, isOwner, isSelf }: Employ
       />
 
       <BaseCardContent className="hidden items-center justify-center md:flex">
-        <Badge className={ROLE_BADGE_CLASSES[employee.role]} size="sm">
+        <Badge variant={ROLE_BADGE_VARIANTS[employee.role]} size="sm">
           {ROLE_LABELS[employee.role] ?? employee.role}
         </Badge>
       </BaseCardContent>
 
       <BaseCardContent className="hidden items-center justify-center md:flex">
-        <Badge
-          size="sm"
-          className={
-            employee.is_active
-              ? "bg-green-100 text-green-700 border-green-200"
-              : "bg-red-100 text-red-700 border-red-200"
-          }
-        >
+        <Badge size="sm" variant={employee.is_active ? "success" : "danger"}>
           {employee.is_active ? t("active") : t("inactive")}
         </Badge>
       </BaseCardContent>

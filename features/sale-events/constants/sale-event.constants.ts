@@ -5,6 +5,7 @@
  * discount types, scopes, and display statuses.
  */
 
+import type { BadgeVariant } from '@/features/global/types/badge.types';
 import type { SaleEventDisplayStatus } from '@/features/sale-events/types';
 import { SaleEventDiscountType, SaleEventScope, SaleEventStatus } from '@/features/sale-events/types';
 
@@ -47,27 +48,27 @@ export const DISPLAY_STATUS_BADGE_VARIANT: Record<SaleEventDisplayStatus, string
   ARCHIVED: 'gray',
 };
 
-/** CSS class names for discount type badges */
-export const DISCOUNT_TYPE_BADGE_CLASSES: Record<SaleEventDiscountType, string> = {
-  [SaleEventDiscountType.PERCENTAGE]: 'bg-violet-100 text-violet-700 border-violet-200',
-  [SaleEventDiscountType.FIXED_PRICE]: 'bg-blue-100 text-blue-700 border-blue-200',
-  [SaleEventDiscountType.COMBO_PRICE]: 'bg-orange-100 text-orange-700 border-orange-200',
+/** Badge variants for discount type badges */
+export const DISCOUNT_TYPE_BADGE_VARIANTS: Record<SaleEventDiscountType, BadgeVariant> = {
+  [SaleEventDiscountType.PERCENTAGE]: 'violet',
+  [SaleEventDiscountType.FIXED_PRICE]: 'info',
+  [SaleEventDiscountType.COMBO_PRICE]: 'primary',
 };
 
-/** CSS class names for scope badges */
-export const SCOPE_BADGE_CLASSES: Record<SaleEventScope, string> = {
-  [SaleEventScope.ALL_STORE]: 'bg-emerald-100 text-emerald-700 border-emerald-200',
-  [SaleEventScope.SPECIFIC_PRODUCTS]: 'bg-blue-100 text-blue-700 border-blue-200',
-  [SaleEventScope.BUNDLE]: 'bg-orange-100 text-orange-700 border-orange-200',
+/** Badge variants for scope badges */
+export const SCOPE_BADGE_VARIANTS: Record<SaleEventScope, BadgeVariant> = {
+  [SaleEventScope.ALL_STORE]: 'success',
+  [SaleEventScope.SPECIFIC_PRODUCTS]: 'info',
+  [SaleEventScope.BUNDLE]: 'primary',
 };
 
-/** CSS class names for display status chips */
-export const DISPLAY_STATUS_BADGE_CLASSES: Record<SaleEventDisplayStatus, string> = {
-  RUNNING: 'bg-green-100 text-green-700 border-green-200',
-  SCHEDULED: 'bg-blue-100 text-blue-700 border-blue-200',
-  EXPIRED: 'bg-gray-100 text-gray-600 border-gray-200',
-  PAUSED: 'bg-yellow-100 text-yellow-700 border-yellow-200',
-  ARCHIVED: 'bg-gray-100 text-gray-500 border-gray-200',
+/** Badge variants for display status chips */
+export const DISPLAY_STATUS_BADGE_VARIANTS: Record<SaleEventDisplayStatus, BadgeVariant> = {
+  RUNNING: 'success',
+  SCHEDULED: 'info',
+  EXPIRED: 'muted',
+  PAUSED: 'warning',
+  ARCHIVED: 'muted',
 };
 
 /** Default tagline used when none is provided for flyer generation */

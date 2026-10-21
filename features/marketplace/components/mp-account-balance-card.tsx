@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl';
 
+import { Badge } from '@/features/global/components/badge/badge';
 import { BaseCard, BaseCardContent, BaseCardHeader } from '@/features/global/components/base-card';
-import { Badge } from '@/features/shadcn/components/ui/badge';
 import type { MpAccountBalanceCardProps } from '@/features/marketplace/types/components';
 
 function formatCurrency(amount: number, currencyId: string): string {

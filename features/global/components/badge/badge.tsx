@@ -6,12 +6,18 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/feat
 import { cn } from "@/features/shadcn/utils/cn"
 
 
-function Badge({ className, variant, size, shape, tooltip, showDot, pulse, children, ...props }: BadgeProps) {
+/** Variants that read as a status and so show the square dot by default. */
+const STATUS_DOT_VARIANTS = new Set(["success", "danger", "warning", "info"])
+
+function Badge({ className, variant, size, shape, tooltip, statusDot, showDot, pulse, children, ...props }: BadgeProps) {
+    const hasStatusDot = shape !== "circle" && (statusDot ?? STATUS_DOT_VARIANTS.has(variant ?? ""))
+
     const badge = (
-        <div
+        <span
             className={cn(badgeVariants({ variant, size, shape, className }), showDot && "relative", pulse && "animate-pulse")}
             {...props}
         >
+            {hasStatusDot && <span aria-hidden="true" className="size-1.5 shrink-0 bg-current" />}
             {children}
             {showDot && (
                 <span className="absolute right-0 top-0 flex h-2 w-2">
@@ -19,7 +25,7 @@ function Badge({ className, variant, size, shape, tooltip, showDot, pulse, child
                     <span className="relative inline-flex h-2 w-2 rounded-full bg-destructive"></span>
                 </span>
             )}
-        </div>
+        </span>
     )
 
     if (tooltip) {
