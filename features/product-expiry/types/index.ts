@@ -3,6 +3,8 @@ export type {
   BatchAdjustment,
   SerializableBatchAdjustment,
   ExpiryStatus,
+  ClassifiedBatchAlert,
+  ClassifiedStoreBatchAlerts,
   ProductBatchWithStatus,
   ProductBatchWithRelations,
   ProductBatchRow,

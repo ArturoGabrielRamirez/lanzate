@@ -1,44 +1,25 @@
 import { prisma } from '@/features/core';
-import { DEFAULT_EXPIRY_THRESHOLD_DAYS } from '@/features/product-expiry/constants';
-import { deriveExpiryStatus } from '@/features/product-expiry/utils/derive-expiry-status';
+import { classifyStoreBatchAlertsService } from '@/features/product-expiry/services/classify-store-batch-alerts.service';
+import type { ClassifiedBatchAlert } from '@/features/product-expiry/types';
 import type { StoreAlertItem } from '@/features/stores/types/notifications.types';
 
+// How many of each alert type to show in the popover — a display cap only,
+// not a classification cap: classifyStoreBatchAlertsService itself has no
+// row limit, so this never hides a batch that should have escalated to a
+// more severe status just because an older one took its slot.
 const ITEMS_PER_ALERT_TYPE = 10;
-// Candidate pool for near-expiry/expired classification. Can't pre-filter by
-// date in SQL because the effective threshold varies per product
-// (expiryAlertDaysOverride) — so we fetch a generous batch of candidates
-// ordered by soonest-expiring first and classify each one in JS with the
-// same deriveExpiryStatus used by the expiry table, then cap per type below.
-const CANDIDATE_BATCH_LIMIT = 200;
 
 /**
  * Individual batch alerts (near-expiry/expired/pending credit), excluding
  * whatever this user already dismissed for that specific (batch, alertType)
- * pair. Capped at ITEMS_PER_ALERT_TYPE per type so the popover never shows
- * an unbounded list — a store with more than that has a bigger operational
- * problem than this badge can surface anyway.
+ * pair, capped at ITEMS_PER_ALERT_TYPE per type for display.
  */
 export async function getStoreAlertItemsData(storeId: string, userId: string): Promise<StoreAlertItem[]> {
-  const [alertSettings, dismissed, candidateBatches, pendingCreditBatches] = await Promise.all([
-    prisma.storeAlertSettings.findUnique({
-      where: { storeId },
-      select: { expiryAlertDaysThreshold: true },
-    }),
+  const [{ expired, nearExpiry }, dismissed, pendingCreditBatches] = await Promise.all([
+    classifyStoreBatchAlertsService(storeId),
     prisma.storeAlertDismissal.findMany({
       where: { userId, storeId },
       select: { batchId: true, alertType: true },
-    }),
-    prisma.productBatch.findMany({
-      where: { storeId, quantity: { gt: 0 } },
-      select: {
-        id: true,
-        batchCode: true,
-        quantity: true,
-        expiryDate: true,
-        product: { select: { name: true, expiryAlertDaysOverride: true } },
-      },
-      orderBy: { expiryDate: 'asc' },
-      take: CANDIDATE_BATCH_LIMIT,
     }),
     prisma.productBatch.findMany({
       where: { storeId, holdStatus: 'PENDING_CREDIT' },
@@ -48,31 +29,16 @@ export async function getStoreAlertItemsData(storeId: string, userId: string): P
     }),
   ]);
 
-  // Same resolution order as get-batches-by-store.service.ts /
-  // get-batches-by-product.service.ts: per-product override wins, then the
-  // store-wide setting, then the shared default.
-  const storeThreshold = alertSettings?.expiryAlertDaysThreshold ?? DEFAULT_EXPIRY_THRESHOLD_DAYS;
-
   const dismissedSet = new Set(dismissed.map((d) => `${d.batchId}:${d.alertType}`));
 
-  const expiredItems: StoreAlertItem[] = [];
-  const nearExpiryItems: StoreAlertItem[] = [];
-
-  for (const batch of candidateBatches) {
-    const effectiveThreshold = batch.product.expiryAlertDaysOverride ?? storeThreshold;
-    const status = deriveExpiryStatus(batch.expiryDate, effectiveThreshold);
-    if (status === 'OK') continue;
-
-    const item: StoreAlertItem = {
-      id: batch.id,
-      alertType: status,
-      productName: batch.product.name,
-      batchCode: batch.batchCode,
-      expiryDate: batch.expiryDate,
-      quantity: batch.quantity,
-    };
-    (status === 'EXPIRED' ? expiredItems : nearExpiryItems).push(item);
-  }
+  const toItem = (batch: ClassifiedBatchAlert, alertType: StoreAlertItem['alertType']): StoreAlertItem => ({
+    id: batch.id,
+    alertType,
+    productName: batch.productName,
+    batchCode: batch.batchCode,
+    expiryDate: batch.expiryDate,
+    quantity: batch.quantity,
+  });
 
   const pendingCreditItems: StoreAlertItem[] = pendingCreditBatches.map((b) => ({
     id: b.id,
@@ -84,9 +50,9 @@ export async function getStoreAlertItemsData(storeId: string, userId: string): P
   }));
 
   const items = [
-    ...expiredItems.slice(0, ITEMS_PER_ALERT_TYPE),
+    ...expired.slice(0, ITEMS_PER_ALERT_TYPE).map((b) => toItem(b, 'EXPIRED')),
     ...pendingCreditItems,
-    ...nearExpiryItems.slice(0, ITEMS_PER_ALERT_TYPE),
+    ...nearExpiry.slice(0, ITEMS_PER_ALERT_TYPE).map((b) => toItem(b, 'NEAR_EXPIRY')),
   ];
 
   return items.filter((item) => !dismissedSet.has(`${item.id}:${item.alertType}`));

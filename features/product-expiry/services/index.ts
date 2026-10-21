@@ -6,3 +6,4 @@ export { reportBatchForReviewService } from '@/features/product-expiry/services/
 export { updateBatchAdjustmentReportService } from '@/features/product-expiry/services/update-batch-adjustment-report.service';
 export { approveBatchAdjustmentService } from '@/features/product-expiry/services/approve-batch-adjustment.service';
 export { enableExpiryTrackingService } from '@/features/product-expiry/services/enable-expiry-tracking.service';
+export { classifyStoreBatchAlertsService } from '@/features/product-expiry/services/classify-store-batch-alerts.service';

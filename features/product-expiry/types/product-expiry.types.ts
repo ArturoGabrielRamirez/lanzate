@@ -48,6 +48,20 @@ export type SerializableBatchAdjustment = Omit<BatchAdjustment, 'costAmount' | '
  */
 export type ExpiryStatus = 'EXPIRED' | 'NEAR_EXPIRY' | 'OK';
 
+/** A batch classified as EXPIRED or NEAR_EXPIRY by classifyStoreBatchAlertsService, with enough display info for consumers. */
+export interface ClassifiedBatchAlert {
+  id: string;
+  batchCode: string | null;
+  quantity: number;
+  expiryDate: Date;
+  productName: string;
+}
+
+export interface ClassifiedStoreBatchAlerts {
+  expired: ClassifiedBatchAlert[];
+  nearExpiry: ClassifiedBatchAlert[];
+}
+
 // ─── Enriched Batch Types ─────────────────────────────────────────────────────
 
 /** ProductBatch with its computed expiry status appended */

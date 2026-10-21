@@ -1,17 +1,19 @@
 'use client';
 
+import { AnimatePresence, motion, type Variants } from 'framer-motion';
 import { Bell, CheckCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { parseAsInteger, parseAsStringEnum, useQueryStates } from 'nuqs';
 import { useState, useTransition } from 'react';
 
 import { Button } from '@/features/global/components/button/button';
+import { IndustrialTableShell } from '@/features/global/components/industrial-table';
 import { Item } from '@/features/global/components/item/item';
 import { ListPagination } from '@/features/global/components/pagination/list-pagination';
 import { markNotificationReadAction } from '@/features/notifications/actions/mark-notification-read.action';
 import { markNotificationsReadAction } from '@/features/notifications/actions/mark-notifications-read.action';
-import type { NotificationCategory, NotificationItem } from '@/features/notifications/types/notification.types';
-import { formatNotificationMessage } from '@/features/notifications/utils/format-notification-message';
+import { NotificationItemRow } from '@/features/notifications/components/notification-item-row';
+import type { NotificationCategory, NotificationItem as NotificationItemData } from '@/features/notifications/types/notification.types';
 import {
   Select,
   SelectContent,
@@ -22,11 +24,33 @@ import {
 import { cn } from '@/features/shadcn/utils/cn';
 
 export interface NotificationsPageContainerProps {
-  initialEntries: NotificationItem[];
+  initialEntries: NotificationItemData[];
   initialTotal: number;
   page: number;
   pageSize: number;
 }
+
+const containerVariants: Variants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: { staggerChildren: 0.05 },
+  },
+};
+
+const itemVariants: Variants = {
+  hidden: { opacity: 0, y: 10 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.3, ease: [0.4, 0, 0.2, 1] },
+  },
+  exit: {
+    opacity: 0,
+    y: -10,
+    transition: { duration: 0.2, ease: 'easeIn' },
+  },
+};
 
 export function NotificationsPageContainer({
   initialEntries,
@@ -35,7 +59,6 @@ export function NotificationsPageContainer({
   pageSize,
 }: NotificationsPageContainerProps) {
   const t = useTranslations('global.accountNotifications');
-  const tTypes = useTranslations('global.accountNotifications.types');
   const [isPending, startTransition] = useTransition();
   const [entries, setEntries] = useState(initialEntries);
 
@@ -82,29 +105,35 @@ export function NotificationsPageContainer({
   return (
     <div className="flex w-full flex-col gap-4 grow">
       <div className="flex items-center justify-between gap-2">
-        <Select value={searchParams.category} onValueChange={handleCategoryChange}>
-          <SelectTrigger className="h-8 w-40">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">{t('categoryAll')}</SelectItem>
-            <SelectItem value="account">{t('categoryAccount')}</SelectItem>
-            <SelectItem value="operational">{t('categoryOperational')}</SelectItem>
-          </SelectContent>
-        </Select>
+        <span className="font-mono text-xs tracking-wide text-primary/80">
+          {t('title')}{initialTotal > 0 && ` (${initialTotal})`}
+        </span>
 
-        {hasUnread && (
-          <Button variant="ghost" size="xs" onClick={handleMarkAllRead} className="text-xs text-muted-foreground gap-1">
-            <CheckCheck className="h-3 w-3" />
-            {t('markAllRead')}
-          </Button>
-        )}
+        <div className="flex items-center gap-2">
+          {hasUnread && (
+            <Button variant="ghost" size="xs" onClick={handleMarkAllRead} className="gap-1 rounded-[4px] text-xs text-muted-foreground">
+              <CheckCheck className="h-3 w-3" />
+              {t('markAllRead')}
+            </Button>
+          )}
+
+          <Select value={searchParams.category} onValueChange={handleCategoryChange}>
+            <SelectTrigger className="h-8 w-36 rounded-[4px] text-xs">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{t('categoryAll')}</SelectItem>
+              <SelectItem value="account">{t('categoryAccount')}</SelectItem>
+              <SelectItem value="operational">{t('categoryOperational')}</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
-      <div className={cn('flex flex-1 flex-col divide-y divide-border transition-opacity', isPending && 'opacity-60 pointer-events-none')}>
+      <div className={cn('flex flex-1 flex-col gap-1.5 transition-opacity duration-200', isPending && 'opacity-60 pointer-events-none')}>
         {entries.length === 0 ? (
           <Item
-            className="flex flex-col gap-2 border-dashed opacity-50 grow justify-center"
+            className="grow flex-col justify-center gap-2 border-dashed opacity-50"
             variant="default"
             layout="vertical"
             icon={<Bell className="h-4 w-4" />}
@@ -112,33 +141,29 @@ export function NotificationsPageContainer({
             size="lg"
           />
         ) : (
-          entries.map((item) => {
-            const message = formatNotificationMessage(item.type, item.payload, tTypes);
-            const isUnread = item.readAt === null;
-            const storeName = item.storeId ? String(item.payload.storeName ?? '') : null;
-
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => isUnread && handleMarkRead(item.id)}
-                className={cn(
-                  'flex items-start gap-3 py-3 px-1 w-full text-left transition-colors',
-                  isUnread ? 'bg-primary/5 hover:bg-primary/10' : 'hover:bg-muted/50',
-                )}
-              >
-                {isUnread && <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-primary" aria-hidden="true" />}
-                {!isUnread && <span className="mt-1.5 h-2 w-2 shrink-0" aria-hidden="true" />}
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm text-foreground leading-snug">{message}</p>
-                  <p className="text-xs text-muted-foreground mt-0.5">
-                    {storeName && <span className="font-medium">{storeName} · </span>}
-                    {item.createdAt.toLocaleDateString('es-AR', { day: '2-digit', month: 'short', year: 'numeric' })}
-                  </p>
-                </div>
-              </button>
-            );
-          })
+          <IndustrialTableShell>
+            <motion.div
+              variants={containerVariants}
+              initial="hidden"
+              animate="visible"
+              className="flex flex-col divide-y divide-border"
+            >
+              <AnimatePresence mode="popLayout" initial={false}>
+                {entries.map((item) => (
+                  <motion.div
+                    key={item.id}
+                    variants={itemVariants}
+                    initial="hidden"
+                    animate="visible"
+                    exit="exit"
+                    layout
+                  >
+                    <NotificationItemRow item={item} onMarkRead={handleMarkRead} />
+                  </motion.div>
+                ))}
+              </AnimatePresence>
+            </motion.div>
+          </IndustrialTableShell>
         )}
       </div>
 

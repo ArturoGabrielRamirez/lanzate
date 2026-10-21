@@ -8,9 +8,6 @@
 import { BatchAdjustmentType } from '@/features/product-expiry/types';
 import type { ExpiryStatus } from '@/features/product-expiry/types';
 
-/** Days ahead used by the sidebar alert badge to count near-expiry batches. */
-export const DEFAULT_ALERT_BADGE_THRESHOLD_DAYS = 30;
-
 /** Days ahead used for per-batch NEAR_EXPIRY status coloring (overridable per product). */
 export const DEFAULT_EXPIRY_THRESHOLD_DAYS = 7;
 
