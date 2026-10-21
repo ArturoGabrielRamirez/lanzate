@@ -1,6 +1,6 @@
 'use client'
 
-import { ChevronDown, ShoppingBag } from 'lucide-react'
+import { ShoppingBag } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 
@@ -14,7 +14,7 @@ import {
   BaseCardFooter,
   BaseCardHeader,
 } from '@/features/global/components/base-card'
-import { Button } from '@/features/global/components/button/button'
+import { ExpandToggleButton } from '@/features/global/components/button/expand-toggle-button';
 import { IndustrialTableRow } from '@/features/global/components/industrial-table'
 import { formatCurrency } from '@/features/global/utils/format-currency'
 import { lifecycleBadgeVariant } from '@/features/sales/utils/order-status-display'
@@ -91,15 +91,12 @@ export function GlobalBuyerOrderCard({ order, isNew, isFirst }: GlobalBuyerOrder
 
       {/* Mobile: expand toggle */}
       <BaseCardFooter align="center" className="md:hidden">
-        <Button
+        <ExpandToggleButton
           variant="outline"
-          size="icon-sm"
-          aria-label={expanded ? 'Contraer' : 'Expandir'}
+          isExpanded={expanded}
+          onToggle={(e) => { e.stopPropagation(); setExpanded((v) => !v) }}
           data-row-interactive="true"
-          onClick={(e) => { e.stopPropagation(); setExpanded((v) => !v) }}
-        >
-          <ChevronDown className={cn('h-4 w-4 transition-transform duration-300', expanded && 'rotate-180')} />
-        </Button>
+        />
       </BaseCardFooter>
 
       {/* Mobile expandable: status + date */}

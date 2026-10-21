@@ -2,7 +2,7 @@
 
 import { Duplicate } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { ArrowRightLeft, ArrowUpRight, ChevronDown, Edit2, MoreHorizontal, Package, Trash2 } from 'lucide-react';
+import { ArrowRightLeft, ArrowUpRight, Edit2, MoreHorizontal, Package, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useOptimistic, useState, useTransition } from 'react';
 import { toast } from 'sonner';
@@ -18,6 +18,7 @@ import {
 import { Button } from '@/features/global/components/button/button';
 import { CancelButton } from '@/features/global/components/button/cancel-button';
 import { CopyButton } from '@/features/global/components/button/copy-button';
+import { ExpandToggleButton } from '@/features/global/components/button/expand-toggle-button';
 import {
   Dialog,
   DialogContent,
@@ -48,7 +49,6 @@ import {
   DropDrawerTrigger,
 } from '@/features/shadcn/components/ui/dropdrawer';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/features/shadcn/components/ui/tooltip';
-import { cn } from '@/features/shadcn/utils/cn';
 import { Link, useRouter } from '@/i18n/navigation';
 
 import type { ProductImage } from '@prisma/client';
@@ -411,15 +411,13 @@ export function ProductCardRow({
           </Button>
 
           {/* Siempre visible: Expand (útil en desktop también para ver variantes) */}
-          <Button
+          <ExpandToggleButton
             variant="outline"
-            size="icon-sm"
-            data-row-interactive="true"
-            onClick={(event) => { event.stopPropagation(); setExpanded(v => !v); }}
+            isExpanded={expanded}
+            onToggle={(event) => { event.stopPropagation(); setExpanded(v => !v); }}
             aria-label={expanded ? t('products.cardRow.collapseAria') : t('products.cardRow.expandAria')}
-          >
-            <ChevronDown className={cn("h-4 w-4 transition-transform duration-200", expanded && "rotate-180")} />
-          </Button>
+            data-row-interactive="true"
+          />
         </BaseCardFooter>
 
         <BaseCardExpandable>

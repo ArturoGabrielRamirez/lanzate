@@ -1,7 +1,7 @@
 'use client';
 
 import { formatDistanceToNow } from 'date-fns';
-import { ArrowUpRight, ChevronDown } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
@@ -19,7 +19,7 @@ import {
   BaseCardHeader,
 } from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';
-import { cn } from '@/features/shadcn/utils/cn';
+import { ExpandToggleButton } from '@/features/global/components/button/expand-toggle-button';
 import { Link } from '@/i18n/navigation';
 
 export function ActivityLogCardDefault({ entry, subdomain }: ActivityLogEntryCardDefaultProps) {
@@ -85,14 +85,11 @@ export function ActivityLogCardDefault({ entry, subdomain }: ActivityLogEntryCar
             </Link>
           </Button>
         )}
-        <Button
+        <ExpandToggleButton
           variant="outline"
-          size="icon-sm"
-          aria-label={expanded ? 'Colapsar' : 'Expandir'}
-          onClick={() => setExpanded((v) => !v)}
-        >
-          <ChevronDown className={cn('h-4 w-4 transition-transform duration-300', expanded && 'rotate-180')} />
-        </Button>
+          isExpanded={expanded}
+          onToggle={() => setExpanded((v) => !v)}
+        />
       </BaseCardFooter>
     </BaseCard>
   );

@@ -11,7 +11,7 @@
  * Mobile: header only (date + amount), status revealed via expandable section.
  */
 
-import { ChevronDown, Download, Receipt } from 'lucide-react';
+import { Download, Receipt } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 
@@ -27,9 +27,9 @@ import {
   BaseCardHeader,
 } from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';
+import { ExpandToggleButton } from '@/features/global/components/button/expand-toggle-button';
 import { IndustrialTableRow } from '@/features/global/components/industrial-table';
 import { formatCurrency } from '@/features/global/utils/format-currency';
-import { cn } from '@/features/shadcn/utils/cn';
 
 function formatDate(date: Date | string | null, locale: string): string {
   if (!date) return '-';
@@ -101,15 +101,13 @@ export function PaymentCardRow({ payment }: { payment: Payment }) {
         >
           <Download className="h-4 w-4" />
         </Button>
-        <Button
-          className="md:hidden"
-          size="icon-sm"
+        <ExpandToggleButton
           variant="outline"
+          isExpanded={expanded}
+          onToggle={(e) => { e.stopPropagation(); setExpanded((v) => !v); }}
           aria-label={expanded ? t('collapseAria') : t('expandAria')}
-          onClick={(e) => { e.stopPropagation(); setExpanded((v) => !v); }}
-        >
-          <ChevronDown className={cn('h-4 w-4 transition-transform duration-300', expanded && 'rotate-180')} />
-        </Button>
+          className="md:hidden"
+        />
       </BaseCardFooter>
 
       {/* Mobile expandable — status */}

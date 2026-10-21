@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowUpRight, ChevronDown, MoreHorizontal, Printer, ShoppingBag } from 'lucide-react';
+import { ArrowUpRight, MoreHorizontal, Printer, ShoppingBag } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 
@@ -13,6 +13,7 @@ import {
   BaseCardHeader,
 } from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';
+import { ExpandToggleButton } from '@/features/global/components/button/expand-toggle-button';
 import { IndustrialTableRow } from '@/features/global/components/industrial-table';
 import { ShortcutBadge } from '@/features/global/components/keyboard-shortcuts/shortcut-hint';
 import { Typography } from '@/features/global/components/typography/typography/typography';
@@ -32,7 +33,6 @@ import {
   DropDrawerSeparator,
   DropDrawerTrigger,
 } from '@/features/shadcn/components/ui/dropdrawer';
-import { cn } from '@/features/shadcn/utils/cn';
 import { Link, useRouter } from '@/i18n/navigation';
 
 export function OrderCardRow({ order, subdomain, isSelected = false }: OrderCardRowProps) {
@@ -171,16 +171,14 @@ export function OrderCardRow({ order, subdomain, isSelected = false }: OrderCard
         </div>
 
         {/* Mobile: expand chevron */}
-        <Button
+        <ExpandToggleButton
           variant="outline"
-          size="icon-sm"
+          isExpanded={expanded}
+          onToggle={(e) => { e.stopPropagation(); setExpanded(v => !v); }}
           aria-label={expanded ? t('collapseAria') : t('expandAria')}
           className="md:hidden"
           data-row-interactive="true"
-          onClick={(e) => { e.stopPropagation(); setExpanded(v => !v); }}
-        >
-          <ChevronDown className={cn("h-4 w-4 transition-transform duration-300", expanded && "rotate-180")} />
-        </Button>
+        />
       </BaseCardFooter>
 
       {/* Mobile expandable — badges + date + meta */}

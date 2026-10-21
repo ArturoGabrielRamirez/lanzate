@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRightLeft, ArrowUpRight, Calendar, ChevronDown, Edit, Mail, MapPin, MoreHorizontal, Phone, Star, Store, Trash2 } from "lucide-react";
+import { ArrowRightLeft, ArrowUpRight, Calendar, Edit, Mail, MapPin, MoreHorizontal, Phone, Star, Store, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
@@ -14,6 +14,7 @@ import {
     BaseCardHeader,
 } from "@/features/global/components/base-card";
 import { Button } from "@/features/global/components/button/button";
+import { ExpandToggleButton } from "@/features/global/components/button/expand-toggle-button";
 import { IndustrialTableRow } from "@/features/global/components/industrial-table";
 import { WithShortcut } from "@/features/global/components/keyboard-shortcuts/shortcut-hint";
 import { Typography } from "@/features/global/components/typography/typography/typography";
@@ -280,15 +281,13 @@ export function BranchCardRow({ branch, storeId, subdomain, canManageStock = tru
                     </Button>
 
                     {/* Mobile: expand chevron — always rightmost */}
-                    <Button
-                        className="md:hidden"
-                        size="icon-sm"
-                        variant="outline"
-                        aria-label={expanded ? t('collapseAria') : t('expandAria')}
-                        onClick={(e) => { e.stopPropagation(); setExpanded(v => !v); }}
-                    >
-                        <ChevronDown className={cn("h-4 w-4 transition-transform duration-300", expanded && "rotate-180")} />
-                    </Button>
+                    <ExpandToggleButton
+                      variant="outline"
+                      isExpanded={expanded}
+                      onToggle={(e) => { e.stopPropagation(); setExpanded(v => !v); }}
+                      aria-label={expanded ? t('collapseAria') : t('expandAria')}
+                      className="md:hidden"
+                    />
                 </BaseCardFooter>
 
                 {/* Mobile expandable — address, contact, hours */}
