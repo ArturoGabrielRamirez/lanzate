@@ -5217,7 +5217,14 @@
       "metaDesc": "Explora el catálogo completo de {name}"
     },
     "footer": {
-      "rights": ". Todos los derechos reservados."
+      "rights": ". Todos los derechos reservados.",
+      "contactHeading": "Contacto",
+      "hoursHeading": "Horario",
+      "open24h": "Abierto las 24 horas",
+      "openNow": "Abierto ahora",
+      "closedNow": "Cerrado ahora",
+      "todayHours": "Hoy {open} a {close}",
+      "salesTermsLink": "Términos de venta"
     },
     "featuredProducts": {
       "comingSoon": "Próximamente habrá productos disponibles.",

@@ -7,7 +7,9 @@ export const THEME_BORDER_RADIUS_MAP = {
 } as const;
 
 export const THEME_FONT_FAMILY_MAP = {
-    sans: 'ui-sans-serif, system-ui, sans-serif',
+    // --font-geist-sans is set on <body> by the root layout (app/layout.tsx)
+    // and inherited here; the system stack is only a fallback.
+    sans: 'var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif',
     serif: 'ui-serif, Georgia, serif',
     mono: 'ui-monospace, SFMono-Regular, monospace',
 } as const;

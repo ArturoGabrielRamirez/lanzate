@@ -5207,7 +5207,14 @@
       "metaDesc": "Explore the complete catalog of {name}"
     },
     "footer": {
-      "rights": ". All rights reserved."
+      "rights": ". All rights reserved.",
+      "contactHeading": "Contact",
+      "hoursHeading": "Hours",
+      "open24h": "Open 24 hours",
+      "openNow": "Open now",
+      "closedNow": "Closed now",
+      "todayHours": "Today {open} to {close}",
+      "salesTermsLink": "Sales terms"
     },
     "featuredProducts": {
       "comingSoon": "Products coming soon.",

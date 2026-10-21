@@ -9,14 +9,24 @@ export const STOREFRONT_DEFAULT_HOME_SECTIONS: AnyPageSection[] = [
         enabled: true,
         order: 0,
         settings: {
-            showCoverImage: false,
+            showCoverImage: true,
+        },
+    },
+    {
+        id: 'tagline',
+        type: 'text-block',
+        enabled: true,
+        order: 1,
+        settings: {
+            content: '',
+            alignment: 'center',
         },
     },
     {
         id: 'featured-products',
         type: 'featured-products',
         enabled: true,
-        order: 1,
+        order: 2,
         settings: {
             maxItems: STOREFRONT_FEATURED_MAX_ITEMS,
         },

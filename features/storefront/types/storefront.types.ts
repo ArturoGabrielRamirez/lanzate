@@ -5,7 +5,7 @@
  * Separate from features/products (merchant dashboard types).
  */
 
-import type { AnyPageSection, BannerSettings, FeaturedProductsSettings, HeroSettings } from '@/features/storefront/types/storefront-sections.types';
+import type { AnyPageSection, BannerSettings, FeaturedProductsSettings, HeroSettings, TextBlockSettings } from '@/features/storefront/types/storefront-sections.types';
 import type { StorePublicData, StoreTheme } from '@/features/stores/types';
 
 import type { Store } from '@prisma/client';
@@ -164,6 +164,34 @@ export interface FeaturedProductsSectionProps {
  */
 export interface BannerSectionProps {
     settings: BannerSettings;
+}
+
+/**
+ * Props for TextBlockSection component
+ */
+export interface TextBlockSectionProps {
+    store: Store;
+    settings: TextBlockSettings;
+}
+
+/**
+ * A single capability badge shown under the hero heading (delivery, pickup, etc.)
+ */
+export interface HeroContentFeature {
+    icon: React.ReactNode;
+    label: string;
+}
+
+/**
+ * Props for HeroContent component
+ */
+export interface HeroContentProps {
+    title: string;
+    subtitle: string | null;
+    showCoverImage: boolean;
+    features: HeroContentFeature[];
+    ctaLabel: string;
+    ctaHref: string;
 }
 
 export type ViewportMode = 'desktop' | 'mobile';

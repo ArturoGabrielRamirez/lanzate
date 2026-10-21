@@ -6,6 +6,12 @@
       "sourceType": "github",
       "computedHash": "afdf97aa7adae2b9a42389ddb67e7418611bbd3d23604cad96c0f3ca194ab14a"
     },
+    "ecommerce-landing-page": {
+      "source": "nexscope-ai/ecommerce-skills",
+      "sourceType": "github",
+      "skillPath": "ecommerce-landing-page/SKILL.md",
+      "computedHash": "5561134e022c8007afa7e7345a4d161163a7f8c33ef3bfe910ceea690ece2121"
+    },
     "frontend-design": {
       "source": "anthropics/skills",
       "sourceType": "github",

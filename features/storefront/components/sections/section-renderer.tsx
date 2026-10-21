@@ -15,6 +15,7 @@
 import { BannerSection } from '@/features/storefront/components/sections/banner-section';
 import { FeaturedProductsSection } from '@/features/storefront/components/sections/featured-products-section';
 import { HeroSection } from '@/features/storefront/components/sections/hero-section';
+import { TextBlockSection } from '@/features/storefront/components/sections/text-block-section';
 import type { SectionRendererProps } from '@/features/storefront/types/storefront.types';
 
 export function SectionRenderer({ sections, store, storeSubdomain }: SectionRendererProps) {
@@ -47,6 +48,14 @@ export function SectionRenderer({ sections, store, storeSubdomain }: SectionRend
                         return (
                             <BannerSection
                                 key={section.id}
+                                settings={section.settings}
+                            />
+                        );
+                    case 'text-block':
+                        return (
+                            <TextBlockSection
+                                key={section.id}
+                                store={store}
                                 settings={section.settings}
                             />
                         );
