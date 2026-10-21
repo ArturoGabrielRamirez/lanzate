@@ -1,6 +1,7 @@
 'use client'
 
 import { yupResolver } from '@hookform/resolvers/yup'
+import { ShoppingBag } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useState, useTransition } from 'react'
@@ -19,6 +20,7 @@ import { translateMessageKey } from '@/features/global/utils/translate-message-k
 import { MarkdownRenderer } from '@/features/legal/components/markdown-renderer'
 import { resolveStorefrontCartPricesAction } from '@/features/sale-events/actions'
 import { Button } from '@/features/shadcn/components/ui/button'
+import { Card, CardContent } from '@/features/shadcn/components/ui/card'
 import { CheckoutBranchSection } from '@/features/storefront/components/checkout-branch-section'
 import { CheckoutCustomerInfoSection } from '@/features/storefront/components/checkout-customer-info-section'
 import { CheckoutDeliveryAddressSection } from '@/features/storefront/components/checkout-delivery-address-section'
@@ -26,6 +28,7 @@ import { CheckoutOrderSummary } from '@/features/storefront/components/checkout-
 import { CheckoutPaymentSection } from '@/features/storefront/components/checkout-payment-section'
 import { CheckoutStepCard } from '@/features/storefront/components/checkout-step-card'
 import { MpBricksWidget } from '@/features/storefront/components/mp-bricks-widget'
+import { STOREFRONT_PRODUCTS_ROUTE } from '@/features/storefront/constants'
 import { useCart } from '@/features/storefront/context/cart-context'
 import { createGuestStorefrontOrderAction } from '@/features/storefront/orders/actions/create-guest-storefront-order.action'
 import { createStorefrontOrderAction } from '@/features/storefront/orders/actions/create-storefront-order.action'
@@ -36,6 +39,7 @@ import type { CheckoutUiValues } from '@/features/storefront/orders/schemas/chec
 import type { CreateStorefrontOrderInput } from '@/features/storefront/orders/types/create-storefront-order.types'
 import type { CheckoutFormProps } from '@/features/storefront/types/checkout.types'
 import type { StorefrontBranch, StorefrontPaymentMethod } from '@/features/storefront/types/storefront-branches.types'
+import { Link } from '@/i18n/navigation'
 
 function buildFulfillmentInput(values: CheckoutUiValues) {
   if (values.fulfillmentType === 'DELIVERY') {
@@ -302,6 +306,40 @@ export function CheckoutForm({
         </Title>
         <MpBricksWidget orderId={mpOrderId} subdomain={subdomain} />
       </div>
+    )
+  }
+
+  // ── Empty cart — nothing to check out, send the buyer back to the catalog ──
+  if (items.length === 0) {
+    return (
+      <>
+        <Title as="h1" size="lg" className="border-none pb-0 mb-6" style={{ color: 'var(--sf-text)' }}>
+          {t('pageTitle')}
+        </Title>
+        <Card
+          style={{ backgroundColor: 'var(--sf-bg)', borderColor: 'color-mix(in srgb, var(--sf-text) 12%, transparent)' }}
+        >
+          <CardContent className="flex flex-col items-center gap-3 py-16 text-center">
+            <ShoppingBag
+              className="h-10 w-10"
+              style={{ color: 'color-mix(in srgb, var(--sf-text) 35%, transparent)' }}
+            />
+            <p className="text-lg font-semibold" style={{ color: 'var(--sf-text)' }}>
+              {t('emptyCart.title')}
+            </p>
+            <p className="max-w-xs text-sm" style={{ color: 'color-mix(in srgb, var(--sf-text) 60%, transparent)' }}>
+              {t('emptyCart.description')}
+            </p>
+            <Button
+              asChild
+              className="mt-2 text-white"
+              style={{ backgroundColor: 'var(--sf-primary)', borderRadius: 'var(--sf-radius)' }}
+            >
+              <Link href={`/s/${subdomain}${STOREFRONT_PRODUCTS_ROUTE}`}>{t('emptyCart.cta')}</Link>
+            </Button>
+          </CardContent>
+        </Card>
+      </>
     )
   }
 

@@ -5371,6 +5371,11 @@
         "fallbackContent": "Al confirmar tu compra aceptás las condiciones de venta de {storeName} y la política de devoluciones vigente.",
         "acceptButton": "Acepto y confirmo",
         "cancelButton": "Cancelar"
+      },
+      "emptyCart": {
+        "title": "Tu carrito está vacío",
+        "description": "Agregá productos a tu carrito para continuar con la compra.",
+        "cta": "Ver productos"
       }
     },
     "orderTracking": {
@@ -5465,6 +5470,10 @@
         "refundedAgo": "Reembolso procesado hace {time}",
         "refresh": "Actualizar",
         "refreshing": "Actualizando..."
+      },
+      "pageHeader": {
+        "title": "Pedido #{num}",
+        "subtitle": "Seguí el estado de tu pedido en {name}"
       }
     },
     "myOrders": {

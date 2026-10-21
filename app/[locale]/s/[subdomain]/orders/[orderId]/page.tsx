@@ -12,10 +12,12 @@ import { getTranslations } from 'next-intl/server'
 
 import { Container } from '@/features/global/components/container'
 import { Text } from '@/features/global/components/typography/text/text'
+import { Title } from '@/features/global/components/typography/title/title'
 import { Card, CardContent } from '@/features/shadcn/components/ui/card'
 import { OrderTrackingClient } from '@/features/storefront/components/order-tracking-client'
 import { getStorefrontOrderTrackingAction } from '@/features/storefront/orders/actions/get-storefront-order-tracking.action'
 import type { OrderTrackingPageParams } from '@/features/storefront/types/tracking.types'
+import { getStorePublicDataAction } from '@/features/stores/actions'
 
 export async function generateMetadata({
   params,
@@ -35,7 +37,10 @@ export default async function OrderTrackingPage({
   const { orderId, subdomain } = await params
   const t = await getTranslations('storefront.orderTracking')
 
-  const result = await getStorefrontOrderTrackingAction({ orderId })
+  const [result, storeResult] = await Promise.all([
+    getStorefrontOrderTrackingAction({ orderId }),
+    getStorePublicDataAction(subdomain),
+  ])
 
   if (result.hasError || !result.payload) {
     return (
@@ -57,9 +62,25 @@ export default async function OrderTrackingPage({
     )
   }
 
+  const storeName = (!storeResult.hasError && storeResult.payload?.store.name) || subdomain
+
   return (
     <Container innerClassName="py-8">
-      <OrderTrackingClient initialData={result.payload} subdomain={subdomain} />
+      <div className="space-y-6">
+        <div>
+          <Title as="h1" size="lg" className="border-none pb-0" style={{ color: 'var(--sf-text)' }}>
+            {t('pageHeader.title', { num: String(result.payload.saleNumber).padStart(4, '0') })}
+          </Title>
+          <Text
+            className="mt-1"
+            style={{ color: 'color-mix(in srgb, var(--sf-text) 65%, transparent)' }}
+          >
+            {t('pageHeader.subtitle', { name: storeName })}
+          </Text>
+        </div>
+
+        <OrderTrackingClient initialData={result.payload} subdomain={subdomain} />
+      </div>
     </Container>
   )
 }

@@ -5361,6 +5361,11 @@
         "fallbackContent": "By confirming your purchase, you accept the sales conditions of {storeName} and the applicable return policy.",
         "acceptButton": "I accept and confirm",
         "cancelButton": "Cancel"
+      },
+      "emptyCart": {
+        "title": "Your cart is empty",
+        "description": "Add products to your cart to continue with checkout.",
+        "cta": "View products"
       }
     },
     "orderTracking": {
@@ -5455,6 +5460,10 @@
         "refundedAgo": "Refund processed {time} ago",
         "refresh": "Refresh",
         "refreshing": "Refreshing..."
+      },
+      "pageHeader": {
+        "title": "Order #{num}",
+        "subtitle": "Track your order status at {name}"
       }
     },
     "myOrders": {

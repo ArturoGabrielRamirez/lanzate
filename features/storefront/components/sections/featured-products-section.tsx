@@ -59,29 +59,29 @@ export async function FeaturedProductsSection({
         <section>
             <SectionReveal>
                 <Container innerClassName="py-12">
-                    <Title
-                        size="lg"
-                        style={{ color: 'var(--sf-text)' }}
-                        className="border-none mb-6 pb-0 text-balance"
-                    >
-                        {heading}
-                    </Title>
+                    <div className="mb-6 flex items-center justify-between gap-4">
+                        <Title
+                            size="lg"
+                            style={{ color: 'var(--sf-text)' }}
+                            className="border-none mb-0 pb-0 text-balance"
+                        >
+                            {heading}
+                        </Title>
+                        {products.length > 0 && (
+                            <Link
+                                href={`/s/${storeSubdomain}/products`}
+                                className="shrink-0 text-sm font-medium underline underline-offset-4"
+                                style={{ color: 'var(--sf-primary)' }}
+                            >
+                                {t('viewAll')}
+                            </Link>
+                        )}
+                    </div>
                     <StorefrontProductGrid
                         products={mapProductsToStorefront(products)}
                         storeSubdomain={storeSubdomain}
                         emptyMessage={t('comingSoon')}
                     />
-                    {products.length > 0 && (
-                        <div className="mt-8 text-center">
-                            <Link
-                                href={`/s/${storeSubdomain}/products`}
-                                className="text-sm font-medium underline underline-offset-4"
-                                style={{ color: 'var(--sf-primary)' }}
-                            >
-                                {t('viewAll')}
-                            </Link>
-                        </div>
-                    )}
                 </Container>
             </SectionReveal>
         </section>

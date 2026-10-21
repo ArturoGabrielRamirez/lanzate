@@ -86,6 +86,7 @@ export type OrderTrackingPageParams = {
 
 export type OrderStatusTimelineProps = {
   events: OrderTrackingEvent[]
+  fulfillmentType: string | null
 }
 
 export type OrderSummarySectionProps = {
