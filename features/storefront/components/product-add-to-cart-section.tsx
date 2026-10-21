@@ -43,7 +43,7 @@ export function ProductAddToCartSection({
     ? {
         variantId: selectedVariant.id,
         productId: selectedVariant.productId,
-        unitPrice: Number(selectedVariant.price),
+        unitPrice: selectedVariant.activeEventPrice ?? Number(selectedVariant.price),
         productName: selectedVariant.sku ?? t('variantFallbackName'),
         imageUrl: null,
       }

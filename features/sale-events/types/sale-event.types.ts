@@ -70,6 +70,31 @@ export interface StorefrontPromotion {
   endAt: string | null;
 }
 
+/**
+ * One variant/product pair to resolve a price for — input shape shared by
+ * resolveEffectivePricesBatch and the storefront cart price sync action.
+ */
+export interface BatchPriceResolutionItem {
+  variantId: string;
+  productId: string;
+}
+
+/** Result of resolving one variant's effective price against running SaleEvents. */
+export interface BatchPriceResolutionResult {
+  /** Catalog price (ProductVariant.price), before any promo. */
+  listPrice: number;
+  /** Lowest qualifying price across running events, or listPrice when none apply. */
+  effectivePrice: number;
+  /** Name of the winning event, or null when no event applies. */
+  eventName: string | null;
+}
+
+/** Input for resolveStorefrontCartPricesAction. */
+export interface ResolveStorefrontCartPricesInput {
+  storeId: string;
+  items: BatchPriceResolutionItem[];
+}
+
 export type { SaleEvent, SaleEventProduct };
 export { SaleEventDiscountType, SaleEventScope, SaleEventStatus } from '@prisma/client';
 

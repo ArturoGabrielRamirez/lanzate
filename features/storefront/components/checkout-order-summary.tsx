@@ -89,6 +89,17 @@ export function CheckoutOrderSummary({
               <span style={sfMutedText}>
                 {item.productName}{' '}
                 <span className="text-xs">× {item.quantity}</span>
+                {item.eventName && (
+                  <span
+                    className="ml-1.5 inline-block rounded-full px-1.5 py-0.5 text-xs font-semibold"
+                    style={{
+                      backgroundColor: 'color-mix(in srgb, var(--sf-primary) 15%, transparent)',
+                      color: 'var(--sf-primary)',
+                    }}
+                  >
+                    {item.eventName}
+                  </span>
+                )}
               </span>
               <span className="shrink-0 font-medium" style={{ color: 'var(--sf-text)' }}>
                 ${formatNumber(item.unitPrice * item.quantity, { minimumFractionDigits: 2 })}

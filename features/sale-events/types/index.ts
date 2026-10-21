@@ -34,6 +34,9 @@ export type {
   SaleEventListSkeletonProps,
   PromotionsPageProps,
   StorefrontPromotion,
+  BatchPriceResolutionItem,
+  BatchPriceResolutionResult,
+  ResolveStorefrontCartPricesInput,
 } from '@/features/sale-events/types/sale-event.types';
 
 export { SaleEventDiscountType, SaleEventScope, SaleEventStatus } from '@/features/sale-events/types/sale-event.types';

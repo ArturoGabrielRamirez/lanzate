@@ -3,6 +3,7 @@
  */
 
 export { getActivePromotionsForStorefrontAction } from '@/features/sale-events/actions/get-active-promotions-for-storefront.action';
+export { resolveStorefrontCartPricesAction } from '@/features/sale-events/actions/resolve-storefront-cart-prices.action';
 export { getSaleEventsAction } from '@/features/sale-events/actions/get-sale-events.action';
 export { createSaleEventAction } from '@/features/sale-events/actions/create-sale-event.action';
 export { updateSaleEventAction } from '@/features/sale-events/actions/update-sale-event.action';

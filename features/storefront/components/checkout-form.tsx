@@ -17,6 +17,7 @@ import {
 import { Title } from '@/features/global/components/typography/title/title'
 import { translateMessageKey } from '@/features/global/utils/translate-message-key'
 import { MarkdownRenderer } from '@/features/legal/components/markdown-renderer'
+import { resolveStorefrontCartPricesAction } from '@/features/sale-events/actions'
 import { Button } from '@/features/shadcn/components/ui/button'
 import { CheckoutBranchSection } from '@/features/storefront/components/checkout-branch-section'
 import { CheckoutCustomerInfoSection } from '@/features/storefront/components/checkout-customer-info-section'
@@ -80,7 +81,7 @@ export function CheckoutForm({
   const t = useTranslations('storefront.checkout')
   const tGlobal = useTranslations()
   const router = useRouter()
-  const { items, clearCart } = useCart()
+  const { items, clearCart, syncItemPrices } = useCart()
 
   const [branches, setBranches] = useState<StorefrontBranch[]>([])
   const [paymentMethods, setPaymentMethods] = useState<StorefrontPaymentMethod[]>([])
@@ -102,6 +103,13 @@ export function CheckoutForm({
 
   const clientReferenceId = useRef<string>(crypto.randomUUID())
 
+  // Cart items can be a days-old localStorage snapshot — kept in a ref so the
+  // price-reconciliation effect below can read the latest items without
+  // re-running every time syncItemPrices changes their identity.
+  const itemsRef = useRef(items)
+  itemsRef.current = items
+  const cartVariantIdsKey = items.map((item) => item.variantId).sort().join(',')
+
   const formMethods = useForm<CheckoutUiValues>({
     resolver: yupResolver(checkoutUiSchema) as unknown as Resolver<CheckoutUiValues>,
   })
@@ -113,6 +121,23 @@ export function CheckoutForm({
   } = formMethods
 
   const watchedFulfillmentType = watch('fulfillmentType')
+
+  // ── Reconcile cart prices against currently-running promotions ──────────────
+  // Runs once per distinct set of cart variants (not on every render) so the
+  // sidebar reflects what the order will actually be created with — never the
+  // source of truth for charging, which is resolved again, independently, at
+  // order creation time.
+  useEffect(() => {
+    if (itemsRef.current.length === 0) return
+    resolveStorefrontCartPricesAction({
+      storeId,
+      items: itemsRef.current.map((item) => ({ variantId: item.variantId, productId: item.productId })),
+    }).then((result) => {
+      if (!result.hasError && result.payload) {
+        syncItemPrices(result.payload)
+      }
+    })
+  }, [storeId, cartVariantIdsKey, syncItemPrices])
 
   // ── Fetch branches on mount ─────────────────────────────────────────────────
   useEffect(() => {

@@ -15,6 +15,15 @@ export interface CartItem {
   unitPrice: number
   productName: string
   imageUrl: string | null
+  /** Name of the active SaleEvent applied to unitPrice, when one qualifies. */
+  eventName?: string | null
+}
+
+/** One reconciled price, from a server-side revalidation against running SaleEvents. */
+export interface CartPriceSync {
+  variantId: string
+  unitPrice: number
+  eventName: string | null
 }
 
 // ── Cart state ────────────────────────────────────────────────────────────────
@@ -34,6 +43,8 @@ export interface CartMutations {
   clearCart: () => void
   setBranch: (branchId: string | null) => void
   setFulfillmentType: (type: 'PICKUP' | 'DELIVERY' | null) => void
+  /** Reconciles unitPrice/eventName for the given variants against a fresh server read. */
+  syncItemPrices: (updates: CartPriceSync[]) => void
 }
 
 // ── Context value ─────────────────────────────────────────────────────────────
