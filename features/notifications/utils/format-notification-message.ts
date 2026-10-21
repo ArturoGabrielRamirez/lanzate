@@ -1,0 +1,38 @@
+import type { NotificationType } from '@prisma/client';
+import type { useTranslations } from 'next-intl';
+
+
+export function formatNotificationMessage(
+  type: NotificationType,
+  payload: Record<string, unknown>,
+  t: ReturnType<typeof useTranslations<'global.accountNotifications.types'>>,
+): string {
+  switch (type) {
+    case 'EMPLOYEE_INVITE_ACCEPTED':
+      return t('EMPLOYEE_INVITE_ACCEPTED', { name: String(payload.accepterName ?? '?'), storeName: String(payload.storeName ?? '?') });
+    case 'EMPLOYEE_INVITE_REJECTED':
+      return t('EMPLOYEE_INVITE_REJECTED', { name: String(payload.accepterName ?? '?'), storeName: String(payload.storeName ?? '?') });
+    case 'ADDED_TO_STORE':
+      return t('ADDED_TO_STORE', { storeName: String(payload.storeName ?? '?') });
+    case 'PLAN_CHANGED':
+      return t('PLAN_CHANGED', { planName: String(payload.newPlan ?? '?') });
+    case 'PLAN_ACTIVATED':
+      return t('PLAN_ACTIVATED', { planName: String(payload.planName ?? '?') });
+    case 'PLAN_CANCELLED':
+      return t('PLAN_CANCELLED');
+    case 'ORDER_RECEIVED':
+      return t('ORDER_RECEIVED', { orderNumber: String(payload.orderNumber ?? '?'), storeName: String(payload.storeName ?? '?') });
+    case 'ORDER_CANCELLED':
+      return t('ORDER_CANCELLED', { orderNumber: String(payload.orderNumber ?? '?'), storeName: String(payload.storeName ?? '?') });
+    case 'REFUND_PROCESSED':
+      return t('REFUND_PROCESSED', { orderNumber: String(payload.orderNumber ?? '?'), storeName: String(payload.storeName ?? '?') });
+    case 'PRODUCT_CREATED':
+      return t('PRODUCT_CREATED', { productName: String(payload.productName ?? '?'), storeName: String(payload.storeName ?? '?') });
+    case 'BATCH_ADJUSTMENT_SUBMITTED':
+      return t('BATCH_ADJUSTMENT_SUBMITTED', { storeName: String(payload.storeName ?? '?') });
+    case 'BATCH_ADJUSTMENT_APPROVED':
+      return t('BATCH_ADJUSTMENT_APPROVED', { storeName: String(payload.storeName ?? '?') });
+    default:
+      return type;
+  }
+}

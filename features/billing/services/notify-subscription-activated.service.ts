@@ -3,7 +3,7 @@ import type { SubscriptionActivatedDetails } from '@/features/billing/types/bill
 import { NewSubscriptionAlertEmail } from '@/features/global/components/email-templates/NewSubscriptionAlertEmail'
 import { SubscriptionActivatedEmail } from '@/features/global/components/email-templates/SubscriptionActivatedEmail'
 import { sendEmail } from '@/features/global/services/email.service'
-import { createAccountNotificationData } from '@/features/notifications/data/create-account-notification.data'
+import { createNotificationData } from '@/features/notifications/data/create-notification.data'
 
 export async function notifySubscriptionActivatedService({
   userId,
@@ -39,6 +39,6 @@ export async function notifySubscriptionActivatedService({
     }).catch((e) => console.error('[notifySubscriptionActivatedService] Alert email error:', e))
   }
 
-  createAccountNotificationData(userId, 'PLAN_ACTIVATED', { planName })
+  createNotificationData(userId, 'PLAN_ACTIVATED', { planName })
     .catch((e) => console.error('[notifySubscriptionActivatedService] Account notification error:', e))
 }

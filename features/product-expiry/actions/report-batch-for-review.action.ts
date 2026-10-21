@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { requireAuth } from '@/features/auth/utils';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
+import { fireNotification } from '@/features/notifications/utils/fire-notification';
 import { PRODUCT_EXPIRY_SUCCESS_MESSAGES } from '@/features/product-expiry/constants/messages';
 import { reportBatchSchema } from '@/features/product-expiry/schemas';
 import type { ReportBatchInput } from '@/features/product-expiry/schemas';
@@ -35,6 +36,19 @@ export async function reportBatchForReviewAction(
       reason: validatedData.reason,
       costAmount: validatedData.costAmount ?? null,
       isOwnerOrHasManageStock,
+    });
+
+    fireNotification({
+      storeId: accessContext.store.id,
+      type: 'BATCH_ADJUSTMENT_SUBMITTED',
+      payload: {
+        adjustmentId: adjustment.id,
+        batchId: adjustment.batchId,
+        type: adjustment.type,
+        reason: adjustment.reason,
+      },
+      permission: 'can_approve_batch_adjustments',
+      excludeUserId: dbUser.id,
     });
 
     revalidatePath(`/stores/${subdomain}/products/expiry`);

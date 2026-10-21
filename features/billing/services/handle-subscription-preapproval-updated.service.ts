@@ -35,7 +35,7 @@ import {
   getMercadoPagoPreapproval,
   mapMercadoPagoSubscriptionStatus,
 } from '@/features/billing/utils';
-import { createAccountNotificationData } from '@/features/notifications/data/create-account-notification.data';
+import { createNotificationData } from '@/features/notifications/data/create-notification.data';
 
 
 export async function handleSubscriptionPreapprovalUpdated(
@@ -118,7 +118,7 @@ export async function handleSubscriptionPreapprovalUpdated(
       )
 
       if (previousPlan !== AccountType.FREE) {
-        createAccountNotificationData(subscription.userId, 'PLAN_CHANGED', { newPlan: String(newPlan) })
+        createNotificationData(subscription.userId, 'PLAN_CHANGED', { newPlan: String(newPlan) })
           .catch((e) => console.error('[handleSubscriptionPreapprovalUpdated] PLAN_CHANGED notification error:', e))
       }
     }
@@ -152,7 +152,7 @@ export async function handleSubscriptionPreapprovalUpdated(
         initiatorId: null,
       });
 
-      createAccountNotificationData(subscription.userId, 'PLAN_CANCELLED')
+      createNotificationData(subscription.userId, 'PLAN_CANCELLED')
         .catch((e) => console.error('[handleSubscriptionPreapprovalUpdated] PLAN_CANCELLED notification error:', e))
     }
   } else {

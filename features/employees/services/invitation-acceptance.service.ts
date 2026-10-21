@@ -12,7 +12,7 @@ import { StoreInvitationAcceptedEmail } from '@/features/global/components/email
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
 import { insertActivityLog } from '@/features/global/data/insert-activity-log.data';
 import { sendEmail } from '@/features/global/services/email.service';
-import { createAccountNotificationData } from '@/features/notifications/data/create-account-notification.data';
+import { createNotificationData } from '@/features/notifications/data/create-notification.data';
 import { isStoreOwnerPendingDeletionData } from '@/features/stores/data/is-store-owner-pending-deletion.data';
 
 
@@ -107,9 +107,9 @@ export async function acceptInvitationService(
   }
 
   // Notify store owner and the accepter
-  createAccountNotificationData(invitation.store.ownerId, 'EMPLOYEE_INVITE_ACCEPTED', notifPayload)
+  createNotificationData(invitation.store.ownerId, 'EMPLOYEE_INVITE_ACCEPTED', notifPayload)
     .catch((e) => console.error('[acceptInvitationService] Owner account notification error:', e));
-  createAccountNotificationData(userId, 'ADDED_TO_STORE', { storeName: invitation.store.name })
+  createNotificationData(userId, 'ADDED_TO_STORE', { storeName: invitation.store.name })
     .catch((e) => console.error('[acceptInvitationService] Employee account notification error:', e));
 
   return employee;
@@ -131,7 +131,7 @@ export async function declineInvitationService(token: string, userId: string, us
   const declinerUser = await getUserBasicInfoData(userId);
   const declinerName = declinerUser?.displayName ?? declinerUser?.username ?? declinerUser?.email ?? EMPLOYEE_UNKNOWN_NAME_FALLBACK;
 
-  createAccountNotificationData(invitation.store.ownerId, 'EMPLOYEE_INVITE_REJECTED', {
+  createNotificationData(invitation.store.ownerId, 'EMPLOYEE_INVITE_REJECTED', {
     accepterName: declinerName,
     storeName: invitation.store.name,
   }).catch((e) => console.error('[declineInvitationService] Account notification error:', e));

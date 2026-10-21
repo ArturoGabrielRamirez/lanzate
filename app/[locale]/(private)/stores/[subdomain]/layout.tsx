@@ -75,14 +75,17 @@ export default async function StoreSubdomainLayout({
   const canSeeOrders = isOwner || permissions.can_create_orders || permissions.can_update_orders
 
   const filteredNotifications = {
-    nearExpiryCount: canSeeExpiry ? notificationsData.nearExpiryCount : 0,
-    expiredCount: canSeeExpiry ? notificationsData.expiredCount : 0,
-    pendingCreditCount: canSeeExpiry ? notificationsData.pendingCreditCount : 0,
+    alertItems: canSeeExpiry ? notificationsData.alertItems : [],
     openOrderCount: canSeeOrders ? notificationsData.openOrderCount : 0,
+    // recentEvents/unreadEventCount are Notification rows already scoped to
+    // the viewing user at write time (resolveNotificationRecipientsData) —
+    // unlike the alerts/orders above, they don't need permission re-filtering here.
+    unreadEventCount: notificationsData.unreadEventCount,
+    recentEvents: notificationsData.recentEvents,
     totalCount:
-      (canSeeExpiry
-        ? notificationsData.nearExpiryCount + notificationsData.expiredCount + notificationsData.pendingCreditCount
-        : 0) + (canSeeOrders ? notificationsData.openOrderCount : 0),
+      (canSeeExpiry ? notificationsData.alertItems.length : 0) +
+      (canSeeOrders ? notificationsData.openOrderCount : 0) +
+      notificationsData.unreadEventCount,
   }
 
   return (

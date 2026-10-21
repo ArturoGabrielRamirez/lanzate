@@ -1687,14 +1687,18 @@
     },
     "notifications": {
       "title": "Notifications",
-      "nearExpiry": "{count} {count, plural, one {batch} other {batches}} expiring soon",
-      "expired": "{count} {count, plural, one {expired batch} other {expired batches}}",
-      "pendingCredit": "{count} {count, plural, one {batch} other {batches}} pending credit",
       "openOrders": "{count} {count, plural, one {unattended order} other {unattended orders}}",
       "empty": "You're all caught up",
       "ariaLabel": "Notifications",
       "ariaLabelWithCount": "{count} {count, plural, one {pending notification} other {pending notifications}}",
-      "close": "Close"
+      "close": "Close",
+      "recentActivity": "Recent activity",
+      "alertItem": {
+        "NEAR_EXPIRY": "{productName} expires on {date}",
+        "EXPIRED": "{productName} expired on {date}",
+        "PENDING_CREDIT": "{productName} pending credit",
+        "dismiss": "Dismiss"
+      }
     },
     "comingSoon": {
       "default": "Coming soon"
@@ -3486,13 +3490,23 @@
       "ariaLabelWithCount": "{count} unread {count, plural, one {notification} other {notifications}}",
       "markAllRead": "Mark all as read",
       "close": "Close",
+      "viewAll": "View all",
+      "categoryAll": "All",
+      "categoryAccount": "Account",
+      "categoryOperational": "Operations",
       "types": {
         "EMPLOYEE_INVITE_ACCEPTED": "{name} accepted your invitation to {storeName}",
         "EMPLOYEE_INVITE_REJECTED": "{name} declined your invitation to {storeName}",
         "ADDED_TO_STORE": "You were added as a collaborator to {storeName}",
         "PLAN_CHANGED": "Your plan changed to {planName}",
         "PLAN_ACTIVATED": "Your {planName} plan was activated",
-        "PLAN_CANCELLED": "Your subscription was cancelled"
+        "PLAN_CANCELLED": "Your subscription was cancelled",
+        "ORDER_RECEIVED": "New order #{orderNumber} at {storeName}",
+        "ORDER_CANCELLED": "Order #{orderNumber} was cancelled at {storeName}",
+        "REFUND_PROCESSED": "A refund was processed for order #{orderNumber} at {storeName}",
+        "PRODUCT_CREATED": "Product {productName} was created at {storeName}",
+        "BATCH_ADJUSTMENT_SUBMITTED": "A batch adjustment is pending approval at {storeName}",
+        "BATCH_ADJUSTMENT_APPROVED": "Your batch adjustment was approved at {storeName}"
       }
     },
     "detailsItem": {

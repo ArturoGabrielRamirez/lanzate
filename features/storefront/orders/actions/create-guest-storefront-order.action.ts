@@ -14,6 +14,7 @@
 import type { ServerResponse } from '@/features/global/types'
 import { actionWrapper } from '@/features/global/utils/action-wrapper'
 import { formatSuccess } from '@/features/global/utils/format-response'
+import { fireNotification } from '@/features/notifications/utils/fire-notification'
 import { GUEST_ORDER_SUCCESS_MESSAGES } from '@/features/storefront/orders/constants/guest-order.messages'
 import { checkoutGuestOrderSchema } from '@/features/storefront/orders/schemas/checkout-guest-order.schema'
 import { createStorefrontOrderService } from '@/features/storefront/orders/services/create-storefront-order.service'
@@ -49,6 +50,18 @@ export async function createGuestStorefrontOrderAction(
       customerEmail: validated.customerEmail,
       customerPhone: validated.customerPhone,
       clientReferenceId: validated.clientReferenceId,
+    })
+
+    fireNotification({
+      storeId: validated.storeId,
+      type: 'ORDER_RECEIVED',
+      payload: {
+        orderId: result.orderId,
+        orderNumber: String(result.saleNumber),
+        channel: 'GUEST',
+        total: result.total,
+      },
+      permission: 'can_update_orders',
     })
 
     return formatSuccess(GUEST_ORDER_SUCCESS_MESSAGES.GUEST_ORDER_CREATED, { orderId: result.orderId })

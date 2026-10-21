@@ -2,12 +2,14 @@
 
 import { CheckCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useTransition } from 'react';
+import { useState, useTransition } from 'react';
 
 import { Button } from '@/features/global/components/button/button';
-import { markAccountNotificationsReadAction } from '@/features/notifications/actions/mark-account-notifications-read.action';
+import { markNotificationReadAction } from '@/features/notifications/actions/mark-notification-read.action';
+import { markNotificationsReadAction } from '@/features/notifications/actions/mark-notifications-read.action';
 import { BellWithBadge } from '@/features/notifications/components/bell-with-badge';
-import type { AccountNotificationBellProps, AccountNotificationItem, AccountNotificationsData } from '@/features/notifications/types/account-notification.types';
+import type { AccountNotificationBellProps, NotificationItem, NotificationsData } from '@/features/notifications/types/notification.types';
+import { formatNotificationMessage } from '@/features/notifications/utils/format-notification-message';
 import {
   Drawer,
   DrawerClose,
@@ -22,66 +24,72 @@ import {
   PopoverTrigger,
 } from '@/features/shadcn/components/ui/popover';
 import { cn } from '@/features/shadcn/utils/cn';
+import { Link, useRouter } from '@/i18n/navigation';
 
-import type { AccountNotificationType } from '@prisma/client';
-
-function formatNotificationMessage(
-  type: AccountNotificationType,
-  payload: Record<string, unknown>,
-  t: ReturnType<typeof useTranslations<'global.accountNotifications.types'>>,
-): string {
-  switch (type) {
-    case 'EMPLOYEE_INVITE_ACCEPTED':
-      return t('EMPLOYEE_INVITE_ACCEPTED', { name: String(payload.accepterName ?? '?'), storeName: String(payload.storeName ?? '?') });
-    case 'EMPLOYEE_INVITE_REJECTED':
-      return t('EMPLOYEE_INVITE_REJECTED', { name: String(payload.accepterName ?? '?'), storeName: String(payload.storeName ?? '?') });
-    case 'ADDED_TO_STORE':
-      return t('ADDED_TO_STORE', { storeName: String(payload.storeName ?? '?') });
-    case 'PLAN_CHANGED':
-      return t('PLAN_CHANGED', { planName: String(payload.newPlan ?? '?') });
-    case 'PLAN_ACTIVATED':
-      return t('PLAN_ACTIVATED', { planName: String(payload.planName ?? '?') });
-    case 'PLAN_CANCELLED':
-      return t('PLAN_CANCELLED');
-    default:
-      return type;
-  }
-}
-
-function NotificationRow({ item }: { item: AccountNotificationItem }) {
+function NotificationRow({ item, onMarkRead }: { item: NotificationItem; onMarkRead: (id: string) => void }) {
   const tTypes = useTranslations('global.accountNotifications.types');
   const message = formatNotificationMessage(item.type, item.payload, tTypes);
   const isUnread = item.readAt === null;
+  const storeName = item.storeId ? String(item.payload.storeName ?? '') : null;
 
   return (
-    <div className={cn('flex items-start gap-2 py-2.5 px-1 rounded-md', isUnread && 'bg-primary/5')}>
+    <button
+      type="button"
+      onClick={() => isUnread && onMarkRead(item.id)}
+      className={cn(
+        'flex items-start gap-2 py-2.5 px-1 rounded-md w-full text-left transition-colors',
+        isUnread ? 'bg-primary/5 hover:bg-primary/10' : 'hover:bg-muted/50',
+      )}
+    >
       {isUnread && <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-primary" aria-hidden="true" />}
       {!isUnread && <span className="mt-1.5 h-2 w-2 shrink-0" aria-hidden="true" />}
       <div className="flex-1 min-w-0">
         <p className="text-sm text-foreground leading-snug">{message}</p>
         <p className="text-xs text-muted-foreground mt-0.5">
+          {storeName && <span className="font-medium">{storeName} · </span>}
           {item.createdAt.toLocaleDateString('es-AR', { day: '2-digit', month: 'short' })}
         </p>
       </div>
-    </div>
+    </button>
   );
 }
 
 function NotificationsPanel({
   data,
-  onMarkRead,
+  onDataChange,
+  onClose,
   t,
 }: {
-  data: AccountNotificationsData;
-  onMarkRead: () => void;
+  data: NotificationsData;
+  onDataChange: (data: NotificationsData) => void;
+  onClose: () => void;
   t: ReturnType<typeof useTranslations<'global.accountNotifications'>>;
 }) {
   const [isPending, startTransition] = useTransition();
+  const router = useRouter();
 
-  const handleMarkRead = () => {
+  const handleMarkAllRead = () => {
+    onDataChange({
+      unreadCount: 0,
+      items: data.items.map((item) => ({ ...item, readAt: item.readAt ?? new Date() })),
+    });
     startTransition(async () => {
-      await markAccountNotificationsReadAction();
-      onMarkRead();
+      await markNotificationsReadAction();
+      router.refresh();
+    });
+  };
+
+  const handleMarkRead = (id: string) => {
+    const target = data.items.find((item) => item.id === id);
+    if (!target || target.readAt !== null) return;
+
+    onDataChange({
+      unreadCount: Math.max(0, data.unreadCount - 1),
+      items: data.items.map((item) => (item.id === id ? { ...item, readAt: new Date() } : item)),
+    });
+    startTransition(async () => {
+      await markNotificationReadAction(id);
+      router.refresh();
     });
   };
 
@@ -96,7 +104,7 @@ function NotificationsPanel({
           <Button
             variant="ghost"
             size="xs"
-            onClick={handleMarkRead}
+            onClick={handleMarkAllRead}
             disabled={isPending}
             className="text-xs text-muted-foreground gap-1"
           >
@@ -107,27 +115,33 @@ function NotificationsPanel({
       )}
       <div className="divide-y divide-border">
         {data.items.map((item) => (
-          <NotificationRow key={item.id} item={item} />
+          <NotificationRow key={item.id} item={item} onMarkRead={handleMarkRead} />
         ))}
+      </div>
+      <div className="mt-2 text-center">
+        <Link href="/notifications" onClick={onClose} className="text-xs text-primary hover:underline">
+          {t('viewAll')}
+        </Link>
       </div>
     </div>
   );
 }
 
-export function AccountNotificationBell({ data }: AccountNotificationBellProps) {
+export function AccountNotificationBell({ data: initialData }: AccountNotificationBellProps) {
+  const [data, setData] = useState(initialData);
+  const [open, setOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const t = useTranslations('global.accountNotifications');
   const ariaLabel = data.unreadCount > 0
     ? t('ariaLabelWithCount', { count: data.unreadCount })
     : t('ariaLabel');
   const triggerVariant = data.unreadCount > 0 ? 'default' : 'ghost';
 
-  const panel = <NotificationsPanel data={data} onMarkRead={() => {}} t={t} />;
-
   return (
     <>
       {/* Desktop: Popover */}
       <div className="hidden md:block">
-        <Popover>
+        <Popover open={open} onOpenChange={setOpen}>
           <PopoverTrigger asChild>
             <Button variant={triggerVariant} size="icon" aria-label={ariaLabel}>
               <BellWithBadge count={data.unreadCount} />
@@ -135,14 +149,14 @@ export function AccountNotificationBell({ data }: AccountNotificationBellProps) 
           </PopoverTrigger>
           <PopoverContent className="w-80 p-3" align="end">
             <h3 className="text-sm font-semibold mb-2 text-foreground">{t('title')}</h3>
-            {panel}
+            <NotificationsPanel data={data} onDataChange={setData} onClose={() => setOpen(false)} t={t} />
           </PopoverContent>
         </Popover>
       </div>
 
       {/* Mobile: bottom Drawer */}
       <div className="block md:hidden">
-        <Drawer>
+        <Drawer open={drawerOpen} onOpenChange={setDrawerOpen}>
           <DrawerTrigger asChild>
             <Button variant={triggerVariant} size="icon" aria-label={ariaLabel}>
               <BellWithBadge count={data.unreadCount} />
@@ -153,7 +167,7 @@ export function AccountNotificationBell({ data }: AccountNotificationBellProps) 
               <DrawerTitle>{t('title')}</DrawerTitle>
             </DrawerHeader>
             <div className="px-4 pb-6">
-              {panel}
+              <NotificationsPanel data={data} onDataChange={setData} onClose={() => setDrawerOpen(false)} t={t} />
               <DrawerClose asChild>
                 <Button variant="outline" className="w-full mt-4">{t('close')}</Button>
               </DrawerClose>

@@ -7,6 +7,7 @@ import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/acti
 import { fireLog } from '@/features/global/utils';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
+import { fireNotification } from '@/features/notifications/utils/fire-notification';
 import { PRODUCT_ERROR_MESSAGES, PRODUCT_SUCCESS_MESSAGES } from '@/features/products/constants';
 import { bundleSchema } from '@/features/products/schemas/product.schema';
 import { createBundleService } from '@/features/products/services/create-bundle.service';
@@ -70,6 +71,13 @@ export async function createBundleAction(input: CreateBundleInput) {
       action: ACTIVITY_ACTIONS.BUNDLE_CREATED,
       entityType: ENTITY_TYPES.BUNDLE,
       entityId: result.id,
+    });
+
+    fireNotification({
+      storeId: result.storeId,
+      type: 'PRODUCT_CREATED',
+      payload: { productId: result.id, productName: result.name },
+      excludeUserId: dbUser.id,
     });
 
     revalidatePath('/[locale]/dashboard/[storeSlug]/bundles');

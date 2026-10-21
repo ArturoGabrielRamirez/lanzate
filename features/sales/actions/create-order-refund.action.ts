@@ -6,6 +6,7 @@ import { requireAuth } from '@/features/auth/utils'
 import type { ServerResponse } from '@/features/global/types'
 import { actionWrapper } from '@/features/global/utils/action-wrapper'
 import { formatSuccess } from '@/features/global/utils/format-response'
+import { fireNotification } from '@/features/notifications/utils/fire-notification'
 import { ORDER_ERROR_MESSAGES, ORDER_SUCCESS_MESSAGES } from '@/features/sales/constants/messages'
 import { getOrderStoreIdData } from '@/features/sales/data'
 import { createOrderRefundService } from '@/features/sales/services/create-order-refund.service'
@@ -31,6 +32,18 @@ export async function createOrderRefundAction(
       // Use provided stockReturnMode or default to 'NONE' if not specified
       stockReturnMode: input.stockReturnMode ?? 'NONE',
       itemIds: input.itemIds,
+    })
+
+    fireNotification({
+      storeId,
+      type: 'REFUND_PROCESSED',
+      payload: {
+        orderId: result.order.id,
+        orderNumber: String(result.order.saleNumber),
+        amount: input.amount,
+      },
+      permission: 'can_process_refunds',
+      excludeUserId: dbUser.id,
     })
 
     return formatSuccess(ORDER_SUCCESS_MESSAGES.REFUNDED, {
