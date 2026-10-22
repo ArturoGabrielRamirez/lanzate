@@ -110,6 +110,35 @@ Hoy los 6 archivos con `timeZone: 'UTC'` ya resolvieron el segundo caso a mano. 
 ## 6. Decisiones que faltan
 
 1. **Zona de negocio:** fija `America/Argentina/Buenos_Aires` (simple, es lo que se hace hoy) o por tienda (más correcto si hay tiendas en otros países, pero requiere guardar la zona de cada tienda).
-2. **Inglés:** `en-US` (como usan hoy las 2 copias de billing) o `en-GB`. Cambia el orden día/mes.
+2. **Inglés:** ya no se resuelve con `en-US`/`en-GB` sino separando idioma y región (ver sección 7). Queda decidir si la región de formato es fija `AR` o configurable por usuario.
 3. **Tablas con fecha numérica** (`payment-card-row`, `format.utils`): mantener `20/10/2026` o pasar todo a `20 oct 2026`. Propuesta: preservar cada formato con el preset `numeric` y decidir el cambio en una rama visual aparte.
 4. **Emails y PDF:** incluirlos en una 3k-f con su propio criterio de idioma, o dejarlos fuera.
+
+## 7. Escenarios de uso reales (idioma ≠ país ≠ zona horaria)
+
+El idioma de la interfaz (`es`/`en`, viene de la URL) es **solo una de tres cosas** que influyen en cómo se muestra un dato. Hoy el código las mezcla. Conviene separarlas:
+
+| Cosa | De dónde sale | Qué controla |
+|---|---|---|
+| Idioma | URL (`/es`, `/en`) | Textos, nombres de mes y día, "hace 2 días" |
+| Región de formato | Hoy no existe; propuesta: fija `AR` hasta que haya preferencia de usuario | Orden día/mes, separador decimal |
+| Zona horaria de los datos | Hoy no existe en tienda ni usuario; propuesta: `America/Argentina/Buenos_Aires` | A qué hora y qué día ocurrió algo |
+
+Datos que ya existen y **no deben depender del idioma**: la moneda (`currency` en órdenes y pagos). Un pago en `ARS` se muestra como pesos aunque la interfaz esté en inglés.
+
+### Escenarios
+
+| Quién | Qué ve | Criterio |
+|---|---|---|
+| Usuario en Argentina, interfaz en español | Todo en formato argentino | Caso base, no cambia |
+| Usuario en Argentina, interfaz en **inglés** | Textos en inglés, pero **mismo día y hora y misma separación** que el resto del negocio | El idioma no cambia la zona ni la región. Usar nombres de mes (`20 Oct 2026`) y no `10/20/2026`, que un argentino leería como mes 20 |
+| Usuario en EE. UU., interfaz en inglés o español, viendo una tienda argentina | La orden de las 10:28 se ve **10:28**, igual que para el dueño | Los datos de negocio (órdenes, pagos, cierres de caja, horarios de sucursal) se muestran en la zona de la tienda. Si cada espectador viera su zona, el dueño en Buenos Aires y su contador en Nueva York hablarían de horas distintas para la misma venta |
+| Usuario en el exterior con interfaz en español | Español, formato argentino | Es una app para tiendas argentinas (Mercado Pago, `ARS`); `es-AR` es coherente. `es-US` usa punto decimal y confundiría con los precios |
+
+### Qué implica para el diseño
+
+1. **No derivar región ni zona del idioma.** `en` no significa EE. UU. La asociación `en → en-US` que hay hoy en 2 archivos de billing se reemplaza por una región fija configurable, con el idioma solo para los textos.
+2. **Preferir formatos con mes escrito** (`20 oct 2026`, `Oct 20, 2026`) en toda la interfaz. El formato numérico (`20/10/2026`) es el único ambiguo entre regiones; queda como preset opcional solo en tablas en español.
+3. **La zona horaria de negocio es un dato, no una suposición.** Hoy es una constante porque todas las tiendas son argentinas. Si alguna vez hay tiendas en otro país, hay que agregar `timeZone` (y `country`) a `Store`. La constante única `BUSINESS_TIME_ZONE` permite ese cambio en un solo lugar.
+4. **Decisión futura (no de esta rama):** una preferencia de usuario "mostrar fechas en mi zona horaria". Requiere leer la zona del navegador solo después de montar el componente, porque si el servidor la desconoce vuelve el error de hidratación.
+5. **Probar** cada escenario: `/en` con el navegador en zona de Buenos Aires, `/en` con el sistema operativo en zona de Nueva York (la hora mostrada no debe cambiar) y `/es` con el sistema en otra zona.
