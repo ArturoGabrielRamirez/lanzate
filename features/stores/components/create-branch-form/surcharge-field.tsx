@@ -3,6 +3,7 @@
 import { SurchargeType } from '@prisma/client';
 import { ChevronDown } from 'lucide-react';
 
+import { Button } from '@/features/global/components/button/button';
 import { NumberField } from '@/features/global/components/form';
 import {
     DropdownMenu,
@@ -35,13 +36,14 @@ export function SurchargeField({
             prefix={
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                        <button
-                            type="button"
-                            className="flex items-center gap-0.5 font-mono hover:text-foreground transition-colors"
+                        <Button
+                          variant="link"
+                          size="xs"
+                          className="h-auto gap-0.5 p-0 font-mono font-normal text-inherit no-underline hover:text-foreground hover:no-underline"
                         >
                             {isPercentage ? '%' : '$'}
                             <ChevronDown className="!size-3" />
-                        </button>
+                        </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="start">
                         <DropdownMenuItem onSelect={() => onTypeChange(SurchargeType.PERCENTAGE)}>

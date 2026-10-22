@@ -1,6 +1,6 @@
 'use client';
 
-import { AlertTriangle, Bell, BellOff, CheckCircle, ChevronDown, Minus, MoreHorizontal, Package, Pencil, Plus, Search, X } from 'lucide-react';
+import { AlertTriangle, Bell, BellOff, CheckCircle, Minus, MoreHorizontal, Package, Pencil, Plus, Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRef, useState, useTransition } from 'react';
 
@@ -13,6 +13,7 @@ import {
   BaseCardHeader,
 } from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';
+import { ExpandToggleButton } from '@/features/global/components/button/expand-toggle-button';
 import { InputField } from '@/features/global/components/form';
 import { IndustrialTableRow } from '@/features/global/components/industrial-table';
 import { IndustrialTableShell } from '@/features/global/components/industrial-table/industrial-table-shell';
@@ -439,16 +440,13 @@ function TrackedProductCardRow({
           </Button>
         </div>
 
-        <Button
+        <ExpandToggleButton
           variant="outline"
-          size="icon-sm"
-          onClick={() => setExpanded((v) => !v)}
+          isExpanded={expanded}
+          onToggle={() => setExpanded((v) => !v)}
           aria-label={expanded ? t('collapseAria') : t('expandAria')}
-          aria-expanded={expanded}
           aria-controls={`batches-${product.id}`}
-        >
-          <ChevronDown className={cn('h-4 w-4 transition-transform duration-200', expanded && 'rotate-180')} />
-        </Button>
+        />
       </BaseCardFooter>
 
       <BaseCardExpandable id={`batches-${product.id}`}>

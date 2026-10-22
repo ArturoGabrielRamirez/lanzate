@@ -12,6 +12,7 @@ import {
 } from "react-aria-components";
 import { Controller, useForm, useFormContext } from "react-hook-form";
 
+import { Button as GlobalButton } from "@/features/global/components/button/button";
 import { type NumberFieldProps } from "@/features/global/types/form";
 import { translateMessageKey } from "@/features/global/utils/translate-message-key";
 import {
@@ -181,13 +182,15 @@ export function NumberField({
         {tooltip && (
           <Tooltip>
             <TooltipTrigger asChild>
-              <button
+              <GlobalButton
                 type="button"
+                variant="ghost"
+                size="icon-lg"
                 aria-label={t("global.form.infoAriaLabel")}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-muted-foreground/80 transition-colors hover:text-foreground"
+                className="shrink-0 text-muted-foreground/80!"
               >
                 <InfoIcon size={16} aria-hidden="true" />
-              </button>
+              </GlobalButton>
             </TooltipTrigger>
             <TooltipContent className="max-w-xs">
               {typeof tooltip === "string" ? <p>{tooltip}</p> : tooltip}

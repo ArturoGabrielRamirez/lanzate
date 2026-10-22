@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { SiMercadopago } from 'react-icons/si'
 
+import { Button } from '@/features/global/components/button/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/features/global/components/dialog/dialog'
 import { Form, InputField, NumberField, SwitchField } from '@/features/global/components/form'
 import { formatAbsoluteDate } from '@/features/global/utils/date-formatting'
@@ -98,14 +99,16 @@ function MpRefundEntry({
         {payerEmail ? (
           <div className="flex items-center gap-2 rounded-md border border-border bg-background px-2.5 py-1.5">
             <p className="min-w-0 flex-1 truncate text-xs font-mono text-muted-foreground">{payerEmail}</p>
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              size="icon-xs"
               onClick={copyEmail}
-              className="shrink-0 text-muted-foreground hover:text-foreground transition-colors"
               title={t('detail.mpRefund.copyEmail')}
+              aria-label={t('detail.mpRefund.copyEmail')}
+              className="shrink-0 text-muted-foreground!"
             >
               <Copy className="size-3.5" />
-            </button>
+            </Button>
             {copied && <span className="text-xs text-emerald-600">{t('detail.mpRefund.copied')}</span>}
           </div>
         ) : loadingEmail ? (

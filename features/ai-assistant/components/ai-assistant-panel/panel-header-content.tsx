@@ -35,15 +35,16 @@ export function PanelHeaderContent({
         </Button>
       )}
       {hasMessages && onNewConversation && (
-        <button
-          type="button"
+        <Button
+          variant="ghost"
+          size="icon-xs"
           onClick={onNewConversation}
-          className="text-muted-foreground hover:text-foreground transition-colors p-1 rounded"
           aria-label="Nueva conversación"
           title="Nueva conversación"
+          className="text-muted-foreground!"
         >
           <RotateCcw className="h-3.5 w-3.5" />
-        </button>
+        </Button>
       )}
     </div>
   );

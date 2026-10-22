@@ -6141,7 +6141,14 @@
     "closePanel": "Close panel",
     "upgradeButton": "View plans",
     "quotaExceeded": "You have reached your plan's message limit for this month. To keep using Navi, upgrade your plan from the profile section.",
-    "networkError": "Could not connect to the server. Please try again."
+    "networkError": "Could not connect to the server. Please try again.",
+    "bubble": {
+      "closeAria": "Close suggestion",
+      "neverShowAgain": "Don't show again",
+      "confirmQuestion": "Stop seeing suggestions for good?",
+      "confirmYes": "Yes, don't show",
+      "cancel": "Cancel"
+    }
   },
   "marketplace": {
     "success": {

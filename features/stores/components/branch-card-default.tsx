@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRightLeft, ArrowUpRight, Calendar, ChevronDown, Edit, Mail, MapPin, MoreHorizontal, Phone, Star, Store, Trash2 } from "lucide-react";
+import { ArrowRightLeft, ArrowUpRight, Calendar, Edit, Mail, MoreHorizontal, Phone, Star, Store, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
@@ -15,6 +15,7 @@ import {
     BaseCardHeader,
 } from "@/features/global/components/base-card";
 import { Button } from "@/features/global/components/button/button";
+import { ExpandToggleButton } from "@/features/global/components/button/expand-toggle-button";
 import { Typography } from "@/features/global/components/typography/typography/typography";
 import { TransferStockDialog } from "@/features/products/components/inventory/transfer-stock-dialog";
 import {
@@ -26,7 +27,6 @@ import {
     DropDrawerSeparator,
     DropDrawerTrigger,
 } from "@/features/shadcn/components/ui/dropdrawer";
-import { cn } from "@/features/shadcn/utils/cn";
 import { setMainBranchAction } from "@/features/stores/actions/set-main-branch.action";
 import { DeleteBranchDialog } from "@/features/stores/components/delete-branch-dialog";
 import { EditBranchForm } from "@/features/stores/components/edit-branch-form";
@@ -267,14 +267,12 @@ export function BranchCardDefault({ branch, storeId, subdomain, canManageStock =
                         </Button>
 
                         {/* Expand toggle — always rightmost */}
-                        <Button
-                            variant="outline"
-                            size="icon-sm"
-                            aria-label={expanded ? t('collapseAria') : t('expandAria')}
-                            onClick={() => setExpanded(v => !v)}
-                        >
-                            <ChevronDown className={cn("h-4 w-4 transition-transform duration-300", expanded && "rotate-180")} />
-                        </Button>
+                        <ExpandToggleButton
+                          variant="outline"
+                          isExpanded={expanded}
+                          onToggle={() => setExpanded(v => !v)}
+                          aria-label={expanded ? t('collapseAria') : t('expandAria')}
+                        />
                     </div>
                 </BaseCardFooter>
             </BaseCard>

@@ -126,14 +126,15 @@ export function ScheduleCard({
                 {hasOverlap && (
                     <Tooltip>
                         <TooltipTrigger asChild>
-                            <button
-                                type="button"
-                                onClick={handleWarningClick}
-                                aria-label={t("overlapBadge")}
-                                className="flex size-7 items-center justify-center rounded-md text-destructive hover:bg-destructive/10 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                            <Button
+                              variant="ghost"
+                              size="icon-sm"
+                              onClick={handleWarningClick}
+                              aria-label={t("overlapBadge")}
+                              className="text-destructive! hover:bg-destructive/10"
                             >
                                 <AlertTriangle className="size-4" />
-                            </button>
+                            </Button>
                         </TooltipTrigger>
                         <TooltipContent>
                             <div className="flex flex-col gap-0.5">

@@ -1,7 +1,7 @@
 'use client';
 
 import { formatDistanceToNow } from 'date-fns';
-import { ArrowUpRight, ChevronDown } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
@@ -18,6 +18,7 @@ import {
   BaseCardHeader,
 } from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';
+import { ExpandToggleButton } from '@/features/global/components/button/expand-toggle-button';
 import { IndustrialTableRow } from '@/features/global/components/industrial-table';
 import {
   Tooltip,
@@ -25,7 +26,6 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/features/shadcn/components/ui/tooltip';
-import { cn } from '@/features/shadcn/utils/cn';
 import { Link } from '@/i18n/navigation';
 
 export function ActivityLogCardRow({ entry, subdomain }: ActivityLogEntryCardProps) {
@@ -141,15 +141,12 @@ export function ActivityLogCardRow({ entry, subdomain }: ActivityLogEntryCardPro
           <span className="size-7" />
         )}
 
-        <Button
+        <ExpandToggleButton
           variant="outline"
-          size="icon-sm"
+          isExpanded={expanded}
+          onToggle={(e) => { e.stopPropagation(); setExpanded(v => !v); }}
           data-row-interactive="true"
-          aria-label={expanded ? 'Colapsar' : 'Expandir'}
-          onClick={(e) => { e.stopPropagation(); setExpanded(v => !v); }}
-        >
-          <ChevronDown className={cn("h-4 w-4 transition-transform duration-300", expanded && "rotate-180")} />
-        </Button>
+        />
       </BaseCardFooter>
 
       {/* Expandable — entity badge + ID + details */}

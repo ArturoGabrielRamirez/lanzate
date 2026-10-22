@@ -3,6 +3,7 @@
 import { ChevronDown } from 'lucide-react';
 
 import type { NaviStoreSelectorProps } from '@/features/ai-assistant/types/ai-assistant.types';
+import { Button } from '@/features/global/components/button/button';
 import {
   Popover,
   PopoverContent,
@@ -21,14 +22,15 @@ export function NaviStoreSelector({
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger asChild>
-        <button
-          type="button"
-          className="flex items-center gap-1 max-w-[100px] px-2 py-1 rounded-md text-xs text-muted-foreground hover:text-foreground hover:bg-muted transition-colors truncate"
+        <Button
+          variant="ghost"
+          size="xs"
           title={activeStore?.name ?? ''}
+          className="max-w-[100px] truncate text-muted-foreground! hover:text-foreground!"
         >
           <span className="truncate">{activeStore?.name ?? '...'}</span>
           <ChevronDown className="h-3 w-3 shrink-0" />
-        </button>
+        </Button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-52 p-1">
         <div className="flex flex-col gap-0.5 max-h-48 overflow-y-auto">
