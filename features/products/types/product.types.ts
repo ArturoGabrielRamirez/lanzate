@@ -40,6 +40,12 @@ export interface CreateProductInput {
 // Use Partial of ProductBasicInfoInput for update operations
 export type UpdateProductInput = Partial<ProductBasicInfoInput>;
 
+/** One active facet selection: OR across `values`, scoped to a single StoreAttributeDefinition. */
+export interface ProductAttributeFilter {
+  definitionId: string;
+  values: string[];
+}
+
 export interface GetProductsFilters {
   storeId: string;
   page?: number;
@@ -53,6 +59,8 @@ export interface GetProductsFilters {
   sortOrder?: 'asc' | 'desc';
   /** When provided, totalStock reflects only this branch's inventory instead of the global sum. */
   branchId?: string;
+  /** AND across groups, OR within a group's values, matched against ANY of the product's non-deleted variants. */
+  attributes?: ProductAttributeFilter[];
 }
 
 /**

@@ -5,7 +5,9 @@
  * Separate from features/products (merchant dashboard types).
  */
 
+import type { ProductFacetGroup } from '@/features/products/types/facet.types';
 import type { VariantWithRelations } from '@/features/products/types/product-detail.types';
+import type { ProductAttributeFilter } from '@/features/products/types/product.types';
 import type { AnyPageSection, BannerSettings, FeaturedProductsSettings, HeroSettings, PromotionsSettings, TextBlockSettings } from '@/features/storefront/types/storefront-sections.types';
 import type { StorePublicData, StoreTheme } from '@/features/stores/types';
 
@@ -112,6 +114,19 @@ export interface StorefrontProductListContainerProps {
     initialSearch?: string;
     initialSort?: string;
     initialPage?: number;
+    /** Attribute-filter facets for the current result set — see getProductFacetsAction. */
+    facets: ProductFacetGroup[];
+    initialAttrs?: ProductAttributeFilter[];
+}
+
+/**
+ * Props for StorefrontFilterSidebar component
+ */
+export interface StorefrontFilterSidebarProps {
+    facets: ProductFacetGroup[];
+    selected: ProductAttributeFilter[];
+    onToggle: (definitionId: string, value: string) => void;
+    className?: string;
 }
 
 /**
@@ -123,6 +138,8 @@ export interface ProductListingPageProps {
         search?: string;
         sort?: string;
         page?: string;
+        /** Raw JSON-encoded ProductAttributeFilter[] — see parseAttrsParam. */
+        attrs?: string;
     }>;
 }
 
@@ -219,6 +236,20 @@ export interface StorefrontVariantOptionProps {
     value: string;
     selected: boolean;
     disabled?: boolean;
+    type?: AttributeType;
+    onClick: () => void;
+}
+
+/**
+ * Props for StorefrontFacetOption component — one checkbox-semantics
+ * swatch/thumbnail/pill within a filter-sidebar facet group. Same visual
+ * language as StorefrontVariantOption, but multi-select (checkbox, not
+ * radio) and with a trailing product count.
+ */
+export interface StorefrontFacetOptionProps {
+    value: string;
+    count: number;
+    selected: boolean;
     type?: AttributeType;
     onClick: () => void;
 }

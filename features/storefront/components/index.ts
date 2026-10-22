@@ -8,3 +8,4 @@ export { StorefrontFooter } from '@/features/storefront/components/storefront-fo
 export { StorefrontProductCard } from '@/features/storefront/components/storefront-product-card';
 export { StorefrontProductGrid } from '@/features/storefront/components/storefront-product-grid';
 export { StorefrontProductListContainer } from '@/features/storefront/components/storefront-product-list-container';
+export { StorefrontFilterSidebar } from '@/features/storefront/components/storefront-filter-sidebar';

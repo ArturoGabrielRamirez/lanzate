@@ -5289,6 +5289,9 @@
       "next": "Siguiente",
       "sortBy": "Ordenar por"
     },
+    "filters": {
+      "title": "Filtros"
+    },
     "cart": {
       "empty": "Tu carrito está vacío",
       "title": "Tu carrito",
