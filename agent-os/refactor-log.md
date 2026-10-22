@@ -145,7 +145,7 @@ Ver `agent-os/audits/native-buttons-c-d.md` (botones restantes) y `agent-os/audi
 
 | Rama | Estado |
 |---|---|
-| Tanda 0 de la 3e: borrar código sin uso del checkout de varios pasos (`checkout-order-step`, `checkout-fulfillment-step`, `checkout-payment-step`, `pos-checkout-step-indicator`) y `storefront-home` | Propuesto, falta confirmar |
+| Tanda 0 de la 3e: borrar código sin uso del checkout de varios pasos (`checkout-order-step`, `checkout-fulfillment-step`, `checkout-payment-step`, `pos-checkout-step-indicator`) y `storefront-home` | Confirmado, a hacer |
 | 3e tanda 2: botones restantes a `Button` (cookie-banner, íconos de Navi, links de tabla) | Pendiente |
 | 3e tanda 3: `ToggleGroup` para QR/Transferencia, `SelectableChip` para los días de un horario, `Checkbox` del cartel de cookies | Pendiente |
 | 3e tanda 6: acordeón de la guía a `Collapsible` | Pendiente |
@@ -157,12 +157,15 @@ Ver `agent-os/audits/native-buttons-c-d.md` (botones restantes) y `agent-os/audi
 | Rama de tokens (`success`, `warning`, `info`, escalón `text-2xs`, escala de z-index) | Pendiente |
 | `feature/eslint-conventions` (reglas para que los nativos no se vuelvan a acumular) | Diferida, con el compañero senior |
 
+### Decisiones tomadas (2026-10-22)
+1. Se borra el código sin uso del checkout de varios pasos y `storefront-home`.
+2. Días de un horario en conflicto: `tone="warning"` en `SelectableChip` (reutilizable).
+3. Stepper de días de aviso: `NumberStepper` global. El número va en un blanco más fuerte que el resto del control, para que se note que es el valor editable. Después reemplaza a los steppers viejos.
+4. Tarjetas de estadística del perfil: `IndustrialCard interactive`. Falta ver si la tira superior (`target`/tag) queda bien o es mucha carga visual; si sobra, se usa sin tira.
+5. Criterio de tarjetas: `IndustrialCard` para la tarjeta de sentido primario de una pantalla; `BaseCard` para las secundarias. La diferencia visual tiene que notarse, igual que la bandeja del `ToggleGroup`.
+
 ### Decisiones abiertas
-1. Borrar el código sin uso del checkout de varios pasos.
-2. Estado "en conflicto" de los días del horario: `tone="warning"` en `SelectableChip` o clase propia.
-3. Stepper de días de aviso: `NumberStepper` global o modo compacto del campo numérico.
-4. Tarjetas de estadística del perfil: `IndustrialCard interactive` o dejarlas.
-5. Formato de fechas: zona fija vs por tienda, formato numérico en tablas, tratamiento de emails y PDF.
+- Formato de fechas: zona fija vs por tienda, formato numérico en tablas, tratamiento de emails y PDF.
 
 ---
 

@@ -100,14 +100,13 @@ Orden sugerido: 0, 2, 3, 6, 5, 7 (la tanda 4 original desaparece). Cada tanda en
 - Hay textos fijos en español en el cookie-banner, el chat de Navi y otros; se pasan a i18n en la misma tanda cuando se tocan.
 - `navi-chat-card.tsx` quedó con los íconos que ya se migraron en el panel (`panel-header-content.tsx`): es la misma copia, en dos lugares.
 
-## 5. Decisiones
+## 5. Decisiones (cerradas el 2026-10-22)
 
-| # | Tema | Estado |
+| # | Tema | Resultado |
 |---|---|---|
-| 1 | `SelectableCard` | **Resuelta:** no se crea, sus usos eran código sin uso |
-| 2 | Estado "en conflicto" de los días de un horario | Abierta: `tone="warning"` en `SelectableChip` (recomendado) o clase propia |
-| 3 | Stepper de vencimientos | Abierta: `NumberStepper` global (recomendado) o modo compacto del campo numérico |
-| 4 | Código sin uso (`storefront-home.tsx` y los pasos del checkout) | **`storefront-home.tsx`: borrar (confirmado).** Los cuatro del checkout: falta confirmar |
-| 5 | Tarjetas de estadística del perfil | Abierta: `IndustrialCard interactive` (recomendado) o dejarlas |
-
-Diagrama visual de cada caso (dónde verlo, hoy y propuesto): artefacto compartido en la sesión del 2026-10-22.
+| 1 | `SelectableCard` | No se crea, sus usos eran código sin uso |
+| 2 | Estado "en conflicto" de los días | `tone="warning"` en `SelectableChip` |
+| 3 | Stepper de vencimientos | `NumberStepper` global, con el número en blanco más fuerte que el resto |
+| 4 | Código sin uso | Se borran `storefront-home.tsx` y los cuatro del checkout |
+| 5 | Tarjetas de estadística del perfil | `IndustrialCard interactive`; evaluar si la tira `target` queda bien o se omite |
+| 6 | Criterio de tarjetas | `IndustrialCard` para lo primario de la pantalla, `BaseCard` para lo secundario |
