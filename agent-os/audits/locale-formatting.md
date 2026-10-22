@@ -187,3 +187,10 @@ La IP sola no conviene: es aproximada, depende de la infraestructura y es dato p
 | Esfuerzo | Menor | Mayor (cookie, validación, pruebas en varias zonas) |
 
 **Recomendación:** empezar con A en la sub-rama 3k-a (núcleo) y dejar el punto de entrada preparado para B: que `timeZone` salga de **una sola función** (`resolveDisplayTimeZone()`), hoy devolviendo la constante. Pasar a B después significa cambiar esa función y sumar la cookie, sin tocar ningún componente.
+
+## 9. Decisión tomada (2026-10-21)
+
+1. **3k usa la zona fija `America/Argentina/Buenos_Aires`** para los instantes, UTC fijo para fechas de calendario, y región de formato fija `AR`. Nada de zona del navegador en esta rama.
+2. **Todo pasa por una sola función**, `resolveDisplayTimeZone()`, que hoy devuelve la constante. Ningún componente decide la zona por su cuenta.
+3. **La opción B (zona de cada persona) queda para una rama posterior.** Cuando se haga, la cadena de respaldo es: cookie `tz` del navegador → cabecera `x-vercel-ip-timezone` → Buenos Aires. Si el usuario rechaza o no puede guardar la cookie, la app sigue mostrando una hora válida.
+4. **Pendiente de confirmar antes de la opción B:** si la cookie `tz` entra como cookie funcional (sin consentimiento) según la política de cookies de la app y el banner (`features/global/components/cookie-banner`).
