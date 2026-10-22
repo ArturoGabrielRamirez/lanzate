@@ -20,6 +20,7 @@ export function DashboardModeToggle({ className }: DashboardModeToggleProps) {
 
   return (
     <ToggleGroup
+      size="sm"
       aria-label={t('ariaLabel')}
       options={DASHBOARD_MODES.map((value) => ({ value, label: t(value) }))}
       value={mode}
