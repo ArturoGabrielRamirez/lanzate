@@ -19,8 +19,8 @@ import {
 } from "@/features/shadcn/components/ui/input-group";
 import {
   Popover,
+  PopoverAnchor,
   PopoverContent,
-  PopoverTrigger,
 } from "@/features/shadcn/components/ui/popover";
 import {
   Tooltip,
@@ -85,7 +85,7 @@ export function AttributeNameCombobox({
     <Field>
       <FieldLabel>{label}</FieldLabel>
       <Popover open={showSuggestions} onOpenChange={setOpen}>
-        <PopoverTrigger asChild>
+        <PopoverAnchor asChild>
           <InputGroup className="bg-card!">
             <InputGroupAddon>
               <Tag />
@@ -116,7 +116,7 @@ export function AttributeNameCombobox({
               </InputGroupAddon>
             )}
           </InputGroup>
-        </PopoverTrigger>
+        </PopoverAnchor>
         <PopoverContent
           align="start"
           className="w-[--radix-popover-trigger-width] p-0"
