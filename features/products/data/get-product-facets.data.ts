@@ -28,6 +28,7 @@ import type {
   ProductFacetGroup,
   ProductFacetValueCountRow,
 } from '@/features/products/types/facet.types';
+import { buildVariantAttributeSqlConditions } from '@/features/products/utils/build-attribute-where';
 import { buildBaseProductWhere } from '@/features/products/utils/build-product-where';
 import { prisma } from '@/lib/prisma';
 
@@ -40,6 +41,7 @@ export async function getProductFacetsData(
   const matchingProducts = await prisma.product.findMany({ where, select: { id: true } });
   const ids = matchingProducts.map((p) => p.id);
   const filteredTotal = ids.length;
+  const selectedVariantConditions = buildVariantAttributeSqlConditions(params.attributes);
 
   if (filteredTotal === 0) return [];
 
@@ -52,6 +54,7 @@ export async function getProductFacetsData(
     JOIN product_attributes pa ON pa.id = pav.attribute_id
     JOIN store_attribute_definitions sad ON sad.id = pa.definition_id
     WHERE pv.product_id = ANY(${ids}::text[]) AND pv.deleted_at IS NULL
+      ${selectedVariantConditions ? Prisma.sql`AND ${selectedVariantConditions}` : Prisma.empty}
     GROUP BY sad.id, sad.name, sad.type
   `);
 
@@ -66,6 +69,10 @@ export async function getProductFacetsData(
   const groups = await Promise.all(
     qualifyingGroups.map(async (group): Promise<ProductFacetGroup> => {
       const whereExcludingGroup = buildBaseProductWhere(params, group.definition_id);
+      const variantConditionsExcludingGroup = buildVariantAttributeSqlConditions(
+        params.attributes,
+        group.definition_id
+      );
       const idsExcludingGroup = (
         await prisma.product.findMany({ where: whereExcludingGroup, select: { id: true } })
       ).map((p) => p.id);
@@ -83,6 +90,7 @@ export async function getProductFacetsData(
         WHERE pv.product_id = ANY(${idsExcludingGroup}::text[])
           AND pv.deleted_at IS NULL
           AND pa.definition_id = ${group.definition_id}
+          ${variantConditionsExcludingGroup ? Prisma.sql`AND ${variantConditionsExcludingGroup}` : Prisma.empty}
         GROUP BY pav.value
         ORDER BY pav.value ASC
       `);

@@ -22,6 +22,7 @@
 
 import { PRODUCT_DEFAULT_PAGE_SIZE } from '@/features/products/constants';
 import type { GetProductsFilters, PaginatedProducts } from '@/features/products/types/product.types';
+import { buildVariantAttributeWhere } from '@/features/products/utils/build-attribute-where';
 import { buildBaseProductWhere } from '@/features/products/utils/build-product-where';
 import { prisma } from '@/lib/prisma';
 
@@ -40,6 +41,7 @@ export async function getProductsData(
   // never silently disagree on what counts as "matching" (see
   // buildBaseProductWhere's doc comment).
   const where = buildBaseProductWhere(filters);
+  const matchingVariantWhere = buildVariantAttributeWhere(filters.attributes);
 
   // Quota count should ignore filters and include all statuses
   const whereAll: Prisma.ProductWhereInput = {
@@ -78,7 +80,7 @@ export async function getProductsData(
           },
         },
         variants: {
-          where: { deletedAt: null },
+          where: { deletedAt: null, ...matchingVariantWhere },
           include: {
             inventory: {
               where: filters.branchId ? { branchId: filters.branchId } : undefined,

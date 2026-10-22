@@ -59,7 +59,7 @@ export interface GetProductsFilters {
   sortOrder?: 'asc' | 'desc';
   /** When provided, totalStock reflects only this branch's inventory instead of the global sum. */
   branchId?: string;
-  /** AND across groups, OR within a group's values, matched against ANY of the product's non-deleted variants. */
+  /** AND across groups, OR within a group's values, all matched on the same non-deleted variant. */
   attributes?: ProductAttributeFilter[];
 }
 
