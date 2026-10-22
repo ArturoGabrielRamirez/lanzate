@@ -11,9 +11,8 @@
 
 import { AnimatePresence, motion } from 'framer-motion';
 import { X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-
-
 
 import type { NaviBubbleProps } from '@/features/ai-assistant/types/ai-assistant.types';
 import { Button } from '@/features/global/components/button/button';
@@ -24,6 +23,7 @@ export function NaviBubble({
   onDismiss,
   onDismissForever,
 }: NaviBubbleProps) {
+  const t = useTranslations('aiAssistant.bubble');
   const [confirming, setConfirming] = useState(false);
 
   const handleDismissForever = () => {
@@ -49,7 +49,7 @@ export function NaviBubble({
               variant="ghost"
               size="icon-xs"
               onClick={onDismiss}
-              aria-label="Cerrar sugerencia"
+              aria-label={t('closeAria')}
               className="absolute top-1 right-1"
             >
               <X className="h-3.5 w-3.5" />
@@ -67,14 +67,14 @@ export function NaviBubble({
                   onClick={() => setConfirming(true)}
                   className="mt-1.5 h-auto p-0 text-[10px] font-normal text-muted-foreground underline underline-offset-2 hover:text-foreground"
                 >
-                  No mostrar más
+                  {t('neverShowAgain')}
                 </Button>
               </>
             ) : (
               <>
                 {/* Confirm step */}
                 <p className="text-xs text-foreground pr-5 leading-snug">
-                  ¿Dejar de ver las sugerencias para siempre?
+                  {t('confirmQuestion')}
                 </p>
                 <div className="mt-2 flex items-center gap-2">
                   <Button
@@ -83,7 +83,7 @@ export function NaviBubble({
                     onClick={handleDismissForever}
                     className="h-auto p-0 text-[10px] font-medium text-destructive no-underline hover:text-destructive/80 hover:no-underline"
                   >
-                    Sí, no mostrar
+                    {t('confirmYes')}
                   </Button>
                   <span className="text-muted-foreground text-[10px]">·</span>
                   <Button
@@ -92,7 +92,7 @@ export function NaviBubble({
                     onClick={() => setConfirming(false)}
                     className="h-auto p-0 text-[10px] font-normal text-muted-foreground no-underline hover:text-foreground hover:no-underline"
                   >
-                    Cancelar
+                    {t('cancel')}
                   </Button>
                 </div>
               </>
