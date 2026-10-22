@@ -24,7 +24,8 @@
       "welcome": "Welcome to Lanzate",
       "modeToggle": {
         "selling": "Selling",
-        "buying": "Buying"
+        "buying": "Buying",
+        "ariaLabel": "Dashboard mode"
       }
     },
     "buying": {
@@ -2207,7 +2208,8 @@
         "fulfillment": {
           "pickup": "Pickup",
           "delivery": "Delivery",
-          "freeShipping": "Free"
+          "freeShipping": "Free",
+          "label": "Fulfillment type"
         },
         "camera": "Camera",
         "network": "Network",

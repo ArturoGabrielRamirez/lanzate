@@ -241,9 +241,7 @@ export function StoreHeaderVisual({
           }}
         >
           <Badge variant="outline" size="sm" tooltip={t("ownerTooltip")}>
-            <Text size="xs" className="text-primary">
-              {t("ownerBadge")}
-            </Text>
+            {t("ownerBadge")}
           </Badge>
         </motion.div>
       ) : null}

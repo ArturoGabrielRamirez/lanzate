@@ -28,7 +28,8 @@
       "welcome": "Bienvenido a Lanzate",
       "modeToggle": {
         "selling": "Vender",
-        "buying": "Comprar"
+        "buying": "Comprar",
+        "ariaLabel": "Modo del panel"
       }
     },
     "buying": {
@@ -2216,7 +2217,8 @@
         "fulfillment": {
           "pickup": "Retiro",
           "delivery": "Envío",
-          "freeShipping": "Gratis"
+          "freeShipping": "Gratis",
+          "label": "Tipo de entrega"
         },
         "camera": "Cámara",
         "network": "Red",

@@ -23,3 +23,7 @@ export interface DashboardModeContentProps {
   sellingContent: ReactNode;
   buyingContent: ReactNode;
 }
+
+export interface DashboardModeToggleProps {
+  className?: string;
+}

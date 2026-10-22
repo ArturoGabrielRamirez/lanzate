@@ -4,6 +4,7 @@ import { CreditCard, Package, Truck } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
 import { Button } from '@/features/global/components/button/button'
+import { ToggleGroup } from '@/features/global/components/toggle-group/toggle-group'
 import { Text } from '@/features/global/components/typography/text/text'
 import { formatCurrency } from '@/features/global/utils/format-currency'
 import { PosToolbar } from '@/features/sales/components/pos-toolbar'
@@ -70,22 +71,16 @@ export function PosCheckoutFooter({
           {/* Fulfillment toggle + shipping row */}
           <div className="flex items-center justify-between">
             {canToggleFulfillment ? (
-              <button
-                type="button"
-                onClick={onFulfillmentToggle}
-                className={cn(
-                  'flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1',
-                  isDelivery
-                    ? 'bg-primary/10 text-primary hover:bg-primary/20'
-                    : 'text-muted-foreground hover:text-foreground hover:bg-muted',
-                )}
-              >
-                {isDelivery
-                  ? <Truck className="size-3" />
-                  : <Package className="size-3" />
-                }
-                {isDelivery ? t('fulfillment.delivery') : t('fulfillment.pickup')}
-              </button>
+              <ToggleGroup
+                size="sm"
+                aria-label={t('fulfillment.label')}
+                options={[
+                  { value: 'DELIVERY', label: t('fulfillment.delivery'), icon: <Truck className="size-3" /> },
+                  { value: 'PICKUP', label: t('fulfillment.pickup'), icon: <Package className="size-3" /> },
+                ]}
+                value={fulfillmentOptions.resolvedFulfillmentType}
+                onValueChange={onFulfillmentToggle}
+              />
             ) : (
               <div
                 className={cn(
@@ -103,7 +98,7 @@ export function PosCheckoutFooter({
             <Text size="xs" className={cn('font-mono tabular-nums', isDelivery && shippingCost > 0 ? 'text-foreground' : 'text-muted-foreground')}>
               {isDelivery && shippingFlatRate
                 ? shippingCost > 0 ? formatCurrency(shippingCost) : t('fulfillment.freeShipping')
-                : 'â€”'
+                : '—'
               }
             </Text>
           </div>
