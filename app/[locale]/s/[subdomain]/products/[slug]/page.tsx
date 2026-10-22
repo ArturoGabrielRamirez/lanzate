@@ -108,8 +108,10 @@ export async function generateMetadata({
  */
 export default async function ProductDetailPage({
   params,
+  searchParams,
 }: ProductDetailPageProps) {
   const { subdomain, slug } = await params;
+  const { variant: initialVariantId } = await searchParams;
   const t = await getTranslations('storefront');
 
   // Fetch product data and main branch in parallel
@@ -186,6 +188,7 @@ export default async function ProductDetailPage({
               productName={product.name}
               storeId={product.storeId}
               branchId={branchId}
+              initialVariantId={initialVariantId}
             />
           </div>
 

@@ -29,12 +29,13 @@ export function ProductAddToCartSection({
   productName,
   storeId,
   branchId,
+  initialVariantId,
 }: ProductAddToCartSectionProps) {
   const t = useTranslations('storefront.product')
   const prefersReducedMotion = useReducedMotion()
 
   const [selectedVariant, setSelectedVariant] = useState<VariantWithRelations | undefined>(
-    variants[0]
+    () => (initialVariantId ? variants.find((v) => v.id === initialVariantId) ?? variants[0] : variants[0])
   )
 
   const handleVariantChange = useCallback((variant: VariantWithRelations) => {
@@ -138,12 +139,12 @@ export function ProductAddToCartSection({
 
       {/* Mobile variant selector */}
       <div className="lg:hidden mt-4">
-        <StorefrontVariantSelector variants={variants} onVariantChange={handleVariantChange} />
+        <StorefrontVariantSelector variants={variants} onVariantChange={handleVariantChange} initialVariantId={initialVariantId} />
       </div>
 
       {/* Desktop variant selector */}
       <div className="hidden lg:block mt-6">
-        <StorefrontVariantSelector variants={variants} onVariantChange={handleVariantChange} />
+        <StorefrontVariantSelector variants={variants} onVariantChange={handleVariantChange} initialVariantId={initialVariantId} />
       </div>
 
       {/* Add to Cart */}

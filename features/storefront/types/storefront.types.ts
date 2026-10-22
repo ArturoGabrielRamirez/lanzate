@@ -79,6 +79,12 @@ export interface StorefrontProduct {
         activeEventPrice?: number | null;
         /** Name of the winning sale event — null when no event applies */
         activeEventName?: string | null;
+        attributeValues: Array<{
+            value: string;
+            attribute: { name: string; type: AttributeType };
+        }>;
+        /** True when THIS variant has zero stock across all active branches (unlike the product-level isOutOfStock above). */
+        isOutOfStock: boolean;
     }>;
     /** Lowest active event price across all variants (used for "starting at" display) */
     lowestEventPrice?: number | null;
@@ -87,10 +93,34 @@ export interface StorefrontProduct {
 }
 
 /**
- * Props for StorefrontProductCard component
+ * One flattened "card" — a single variant of a product, ready to render in
+ * a grid where each variant gets its own card (see flattenToVariantCards).
  */
-export interface StorefrontProductCardProps {
-    product: StorefrontProduct;
+export interface StorefrontVariantCardData {
+    productId: string;
+    productSlug: string;
+    productName: string;
+    variantId: string;
+    price: number | string;
+    promotionalPrice: number | string | null;
+    activeEventPrice?: number | null;
+    activeEventName?: string | null;
+    /** Joined attribute values for this variant (e.g. "Rojo / M"), null if the variant has none. */
+    attributeLabel: string | null;
+    /** An IMAGE-type attribute value's URL if this variant has one, else the product's primary/first image. */
+    imageUrl: string | null;
+    imageAlt: string | null;
+    isOutOfStock: boolean;
+    isNew: boolean;
+    isOnSale: boolean;
+    isFeatured: boolean;
+}
+
+/**
+ * Props for StorefrontVariantCard component
+ */
+export interface StorefrontVariantCardProps {
+    card: StorefrontVariantCardData;
     storeSubdomain: string;
 }
 
@@ -101,6 +131,8 @@ export interface StorefrontProductGridProps {
     products: StorefrontProduct[];
     storeSubdomain: string;
     emptyMessage?: string;
+    /** Caps the number of rendered variant CARDS (applied after flattening products into variants) — e.g. a landing section that must never show more than N cards regardless of how many variants its products have. */
+    maxCards?: number;
 }
 
 /**
@@ -226,6 +258,8 @@ export interface HeroContentProps {
 export interface StorefrontVariantSelectorProps {
     variants: VariantWithRelations[];
     onVariantChange: (variant: VariantWithRelations) => void;
+    /** Pre-selects this variant (and its matching attribute swatches) instead of defaulting to variants[0] — e.g. arriving via a variant card's `?variant=` link. */
+    initialVariantId?: string;
     className?: string;
 }
 

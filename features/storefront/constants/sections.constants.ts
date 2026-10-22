@@ -2,6 +2,14 @@ import type { AnyPageSection } from '@/features/storefront/types/storefront-sect
 
 export const STOREFRONT_FEATURED_MAX_ITEMS = 5;
 
+/**
+ * Hard cap on rendered CARDS in the featured/latest-products landing
+ * section, independent of the merchant-configurable `maxItems` (which caps
+ * products fetched, not cards shown) — a product with several variants can
+ * expand into more cards than products fetched, so this bounds that too.
+ */
+export const FEATURED_PRODUCTS_MAX_CARDS = 5;
+
 export const STOREFRONT_DEFAULT_HOME_SECTIONS: AnyPageSection[] = [
     {
         id: 'hero',

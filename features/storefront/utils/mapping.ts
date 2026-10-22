@@ -1,5 +1,5 @@
-import type { StorefrontProduct } from "@/features/storefront/types/storefront.types";
-import type { ProductListItem } from "@/features/products/types";
+import type { ProductListItem, SerializedProductVariant } from "@/features/products/types";
+import type { StorefrontProduct, StorefrontVariantCardData } from "@/features/storefront/types/storefront.types";
 
 /**
  * Determines whether a product has zero availability across all its
@@ -38,6 +38,24 @@ export function computeIsOutOfStock(product: ProductListItem): boolean {
 }
 
 /**
+ * Same rule as computeIsOutOfStock, scoped to a single variant instead of
+ * aggregating across siblings — used when a variant gets its own card (see
+ * flattenToVariantCards) and needs its own stock badge, independent of
+ * whether other variants of the same product are in stock.
+ */
+export function computeIsVariantOutOfStock(product: ProductListItem, variant: SerializedProductVariant): boolean {
+    if (!product.trackInventory) return false;
+    if (!variant.trackInventory) return false;
+
+    const activeStock = variant.inventory.reduce((sum, inv) => {
+        if (inv.branchDeletedAt !== null) return sum;
+        return sum + inv.quantity;
+    }, 0);
+
+    return activeStock === 0;
+}
+
+/**
  * Maps a full product object (as returned by the data layer/Prisma)
  * to the minimal StorefrontProduct interface used by storefront components.
  */
@@ -61,6 +79,8 @@ export function mapProductToStorefront(product: ProductListItem): StorefrontProd
             promotionalPrice: v.promotionalPrice?.toString() ?? null,
             activeEventPrice: null,
             activeEventName: null,
+            attributeValues: v.attributeValues ?? [],
+            isOutOfStock: computeIsVariantOutOfStock(product, v),
         })),
         lowestEventPrice: null,
         lowestEventName: null,
@@ -72,4 +92,45 @@ export function mapProductToStorefront(product: ProductListItem): StorefrontProd
  */
 export function mapProductsToStorefront(products: ProductListItem[]): StorefrontProduct[] {
     return products.map(mapProductToStorefront);
+}
+
+/**
+ * Flattens products into one card per variant — the display unit for the
+ * storefront grid (landing's featured section and /products both use this).
+ * A simple product with a single variant still yields exactly one card,
+ * identical to today's per-product behavior.
+ */
+export function flattenToVariantCards(products: StorefrontProduct[]): StorefrontVariantCardData[] {
+    return products.flatMap((product) => {
+        const fallbackImage = product.images.find((img) => img.isPrimary) ?? product.images[0] ?? null;
+
+        return product.variants.map((variant) => {
+            // An IMAGE-type attribute value (e.g. a color swatch photo) is a
+            // real per-variant image the merchant already uploaded — prefer
+            // it over the shared product image when present, since it's the
+            // closest thing to a "variant image" this data model supports
+            // without a schema change.
+            const imageAttribute = variant.attributeValues.find((av) => av.attribute.type === 'IMAGE');
+
+            return {
+                productId: product.id,
+                productSlug: product.slug,
+                productName: product.name,
+                variantId: variant.id,
+                price: variant.price,
+                promotionalPrice: variant.promotionalPrice,
+                activeEventPrice: variant.activeEventPrice,
+                activeEventName: variant.activeEventName,
+                attributeLabel: variant.attributeValues.length > 0
+                    ? variant.attributeValues.map((av) => av.value).join(' / ')
+                    : null,
+                imageUrl: imageAttribute?.value ?? fallbackImage?.url ?? null,
+                imageAlt: imageAttribute ? product.name : fallbackImage?.altText ?? null,
+                isOutOfStock: variant.isOutOfStock,
+                isNew: product.isNew,
+                isOnSale: product.isOnSale,
+                isFeatured: product.isFeatured,
+            };
+        });
+    });
 }

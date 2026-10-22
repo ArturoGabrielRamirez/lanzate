@@ -95,4 +95,6 @@ export interface ProductAddToCartSectionProps {
   productName: string
   storeId: string
   branchId: string | null
+  /** Pre-selects this variant instead of defaulting to variants[0] — e.g. arriving via a variant card's `?variant=` link. */
+  initialVariantId?: string
 }

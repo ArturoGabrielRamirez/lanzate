@@ -10,7 +10,7 @@ export const PREVIEW_MOCK_PRODUCTS: StorefrontProduct[] = [
         isFeatured: true,
         isOutOfStock: false,
         images: [],
-        variants: [{ id: 'preview-v1', price: 1500, promotionalPrice: null }],
+        variants: [{ id: 'preview-v1', price: 1500, promotionalPrice: null, attributeValues: [], isOutOfStock: false }],
     },
     {
         id: 'preview-2',
@@ -21,7 +21,7 @@ export const PREVIEW_MOCK_PRODUCTS: StorefrontProduct[] = [
         isFeatured: true,
         isOutOfStock: false,
         images: [],
-        variants: [{ id: 'preview-v2', price: 2999, promotionalPrice: 2499 }],
+        variants: [{ id: 'preview-v2', price: 2999, promotionalPrice: 2499, attributeValues: [], isOutOfStock: false }],
     },
     {
         id: 'preview-3',
@@ -32,7 +32,7 @@ export const PREVIEW_MOCK_PRODUCTS: StorefrontProduct[] = [
         isFeatured: true,
         isOutOfStock: false,
         images: [],
-        variants: [{ id: 'preview-v3', price: 899, promotionalPrice: null }],
+        variants: [{ id: 'preview-v3', price: 899, promotionalPrice: null, attributeValues: [], isOutOfStock: false }],
     },
     {
         id: 'preview-4',
@@ -43,6 +43,6 @@ export const PREVIEW_MOCK_PRODUCTS: StorefrontProduct[] = [
         isFeatured: true,
         isOutOfStock: false,
         images: [],
-        variants: [{ id: 'preview-v4', price: 4500, promotionalPrice: 3999 }],
+        variants: [{ id: 'preview-v4', price: 4500, promotionalPrice: 3999, attributeValues: [], isOutOfStock: false }],
     },
 ];

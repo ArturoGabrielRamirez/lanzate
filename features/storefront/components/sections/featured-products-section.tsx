@@ -13,6 +13,7 @@ import { getProductsAction } from '@/features/products/actions';
 import { PRODUCT_STATUS_ACTIVE } from '@/features/products/constants';
 import { SectionReveal } from '@/features/storefront/components/sections/section-reveal';
 import { StorefrontProductGrid } from '@/features/storefront/components/storefront-product-grid';
+import { FEATURED_PRODUCTS_MAX_CARDS } from '@/features/storefront/constants/sections.constants';
 import type { FeaturedProductsSectionProps } from '@/features/storefront/types/storefront.types';
 import { mapProductsToStorefront } from '@/features/storefront/utils/mapping';
 import { Link } from '@/i18n/navigation';
@@ -81,6 +82,7 @@ export async function FeaturedProductsSection({
                         products={mapProductsToStorefront(products)}
                         storeSubdomain={storeSubdomain}
                         emptyMessage={t('comingSoon')}
+                        maxCards={FEATURED_PRODUCTS_MAX_CARDS}
                     />
                 </Container>
             </SectionReveal>

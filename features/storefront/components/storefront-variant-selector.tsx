@@ -19,7 +19,7 @@ import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useState } from 'react';
 
 import { LOW_STOCK_DEFAULT_THRESHOLD } from '@/features/products/constants';
-import { findVariantByAttributes, groupVariantsByAttributes } from '@/features/products/utils/group-variants-by-attributes';
+import { buildSelectedAttributesFromVariant, findVariantByAttributes, groupVariantsByAttributes } from '@/features/products/utils/group-variants-by-attributes';
 import type { StorefrontVariantOptionProps, StorefrontVariantSelectorProps } from '@/features/storefront/types/storefront.types';
 
 const BORDER = 'color-mix(in srgb, var(--sf-text) 18%, transparent)';
@@ -86,12 +86,16 @@ function StorefrontVariantOption({ value, selected, disabled = false, type = 'TE
     );
 }
 
-export function StorefrontVariantSelector({ variants, onVariantChange, className }: StorefrontVariantSelectorProps) {
+export function StorefrontVariantSelector({ variants, onVariantChange, initialVariantId, className }: StorefrontVariantSelectorProps) {
     const t = useTranslations('storefront.variantSelector');
     const prefersReducedMotion = useReducedMotion();
 
-    const [selectedAttributes, setSelectedAttributes] = useState<Record<string, string>>({});
-    const [selectedVariant, setSelectedVariant] = useState(() => variants[0]);
+    const initialVariant = initialVariantId ? variants.find((v) => v.id === initialVariantId) ?? variants[0] : variants[0];
+
+    const [selectedAttributes, setSelectedAttributes] = useState<Record<string, string>>(() =>
+        buildSelectedAttributesFromVariant(initialVariant)
+    );
+    const [selectedVariant, setSelectedVariant] = useState(() => initialVariant);
 
     const attributeGroups = useMemo(() => groupVariantsByAttributes(variants), [variants]);
 

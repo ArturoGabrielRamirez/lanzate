@@ -99,3 +99,26 @@ export function findVariantByAttributes<
     });
   }) || null;
 }
+
+/**
+ * Build a selected-attributes record from a single variant — the reverse of
+ * findVariantByAttributes. Used to pre-select a variant selector's swatches
+ * from a known variant (e.g. arriving via a variant card's `?variant=` link),
+ * instead of starting from an empty selection.
+ *
+ * @example
+ * const variant = { attributeValues: [{ attribute: { name: 'Color' }, value: 'Red' }] };
+ * buildSelectedAttributesFromVariant(variant);
+ * // Returns: { Color: 'Red' }
+ */
+export function buildSelectedAttributesFromVariant<
+  V extends {
+    attributeValues: {
+      attribute: { name: string };
+      value: string;
+    }[];
+  },
+>(variant: V | null | undefined): Record<string, string> {
+  if (!variant) return {};
+  return Object.fromEntries(variant.attributeValues.map((av) => [av.attribute.name, av.value]));
+}
