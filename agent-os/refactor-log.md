@@ -1,0 +1,177 @@
+# Registro del refactor de componentes globales
+
+**Para quién es:** cualquier persona o agente que toque la interfaz de Lanzate. Explica qué se cambió, por qué, qué componente reemplaza a qué, qué se descartó y qué viene. Está versionado en el repo (no está en `.gitignore`) para que nadie rehaga o deshaga algo por no saber que ya se decidió.
+
+**Cómo mantenerlo:** al mergear una rama de refactor, agregar una fila a la sección 3 y, si hubo una decisión nueva o una opción descartada, a la sección 4. Los análisis largos viven en `agent-os/audits/` y el plan de ramas en `agent-os/branch-plan.md`; este archivo es el resumen que enlaza todo.
+
+Última actualización: 2026-10-22, `dev` v0.104.8.
+
+---
+
+## 1. Qué se está haciendo y por qué
+
+La app fue creciendo con componentes que no seguían el estándar: botones, campos, badges y tablas escritos a mano en cada pantalla, cada uno con sus colores y su forma. El objetivo es **unificar todo en los componentes globales de `features/global/`** y en el estilo industrial de Lanzate (esquinas rectas, letra mono en mayúsculas para etiquetas, un solo color de acento). Se hace en ramas chicas, cada una con su PR.
+
+Informe de origen (grep, no lectura línea a línea): `agent-os/audits/global-components.md`. Plan de sub-ramas 3a a 3o: `agent-os/branch-plan.md`.
+
+### Reglas que valen para todo este flujo
+
+- **Primero reusar:** antes de escribir UI a mano, mirar la sección 2. Si falta algo, se agrega al global en vez de resolverlo en la pantalla.
+- **No tocar la paleta** de colores ni los tokens.
+- **Tienda pública excluida:** `tienda.lanzate.app`, `features/storefront` y `app/[locale]/s/...` **no se tocan**. El estilo lo va a definir otra persona del equipo. Si un componente lo comparten el admin y la tienda pública (por ejemplo `variant-selector`, `product-image-gallery` y el `Badge` de shadcn), se deja como está hasta que llegue ese estilo.
+- Código: imports con `@/`, tipos en `types/`, constantes en `constants/` (nunca sueltas dentro de un componente), funciones y no clases.
+- Commits: prefijos `fix`, `feature` o `refactor`, nunca `chore`.
+- Antes de borrar algo, buscar quién lo importa. Si nadie lo usa ni se planea usarlo, se borra.
+- Lo que está pensado como excepción queda en la sección 5, con el motivo.
+
+### Flujo de ramas
+
+1. Rama propia desde `dev` (`refactor/...` o `fix/...`), nunca commits directos a `dev`.
+2. PR a `dev`. Lo mergea una persona, a mano en GitHub.
+3. Después del merge, en `dev`: `git pull`, subir la versión patch en `package.json` y `package-lock.json`, commit `refactor|fix: bump version to vX.Y.Z — <rama> merged`, tag `vX.Y.Z`, push de `dev` y del tag. **Leer siempre la versión actual antes de subirla:** más de una persona hace bumps.
+4. Un merge que solo toca documentación no necesita bump.
+
+---
+
+## 2. Catálogo: si necesitás X, usá Y
+
+| Necesitás | Usá | Notas |
+|---|---|---|
+| Un botón | `Button` (`features/global/components/button/button.tsx`) | Variantes `default`, `outline`, `secondary`, `ghost`, `destructive`, `link`. Tamaños `xs`, `sm`, `lg`, `icon-xs`, `icon-sm`, `icon-lg`. Acepta `tooltip`, `startIcon`, `endIcon`, `isLoading` |
+| Botón de ícono solo | `Button variant="ghost" size="icon-xs"` o `icon-sm` | Con `aria-label` siempre |
+| Texto que parece link | `Button variant="link" size="xs" className="h-auto p-0"` | No usar `<button>` con `underline` |
+| Flecha de expandir/contraer | `ExpandToggleButton` | `onToggle` recibe el evento (para `stopPropagation` en filas). El `aria-label` sale traducido |
+| Copiar al portapapeles | `CopyButton` | |
+| Cancelar | `CancelButton` | |
+| Etiqueta de estado | `Badge` (`features/global/components/badge/`) | Variantes `success`, `danger`, `warning`, `info`, `primary`, `violet`, `teal`, `muted`, `default`, `secondary`, `destructive`, `outline`. Los de estado muestran un cuadradito. `shape="circle"` para contadores |
+| Contador sobre un ícono (campanita) | `Badge shape="circle" variant="default"` + `COUNTER_BADGE_CLASSNAME` | Usar `default` (sólido). El `primary` es translúcido y se pierde sobre un botón naranja |
+| Opción clickeable que se marca o desmarca (marcas de tarjeta, filtros) | `SelectableChip` | `selected` se expone como `aria-pressed` |
+| Elegir una opción entre dos o tres visibles | `ToggleGroup` | Bandeja con aire. Tamaños `sm` y `md` |
+| Tabla con estilo industrial | `IndustrialTableShell` + `IndustrialTableHeader` + `IndustrialTableRow` | El grid de columnas va en una constante `*_ROW_GRID_CLASSNAME` por feature |
+| Tarjeta general | `BaseCard` | 94 archivos. Sigue vigente |
+| Tarjeta con tira de datos y esquinas rectas | `IndustrialCard` | 10 archivos. Tiene `interactive` para tarjetas que son un solo clic |
+| Campo de formulario | Los campos de `features/global/components/form/` (`SelectField`, `NumberField`, `CheckboxField`, y los de texto) | No usar `<input>`, `<select>` ni `<textarea>` nativos |
+| Casilla | `Checkbox` (`ui/`) o `CheckboxField` (con etiqueta) | |
+| Formato de moneda | `formatCurrency` (`features/global/utils/format-currency.ts`) | La moneda sale del dato, no del idioma |
+| Fechas | `features/global/utils/date-formatting.ts` | **En revisión** (rama 3k): hoy hay copias locales. Ver `audits/locale-formatting.md` |
+
+### Lo que NO se debe volver a escribir
+
+| Patrón viejo | Reemplazo |
+|---|---|
+| `<span className="rounded-full bg-emerald-100 ...">` para un estado | `Badge` con su variante |
+| Mapas `*_BADGE_CLASSES` con clases `bg-*-100` | Mapas `BadgeVariant` en `constants/` |
+| `import { Badge } from '@/features/shadcn/components/ui/badge'` | El `Badge` global (el de shadcn queda solo para la tienda pública) |
+| `<button>` con chevron y `rotate-180` | `ExpandToggleButton` |
+| Cabecera y filas de tabla armadas con `BaseCard` y clases sueltas | `IndustrialTableHeader` e `IndustrialTableRow` |
+| Bloques `{false && (...)}` para "apagar" UI | Borrar el bloque |
+| Chips redondos hechos a mano que se marcan | `SelectableChip` |
+| Dos botones sueltos para alternar un modo | `ToggleGroup` |
+
+---
+
+## 3. Historial por versión
+
+| Versión | Rama | Qué cambió |
+|---|---|---|
+| v0.103.1 | `fix/vercel-build-deleted-scripts-tests` | Arreglo de build en Vercel |
+| v0.103.2 | `fix/storefront-fake-reviews` | Quitó el rating falso 4.5/23, el "Cargar más" que no hacía nada y la exposición de emails de reseñas |
+| v0.103.3 | `fix/expiry-batch-validation` | No se pueden crear lotes de un producto sin seguimiento de vencimiento; el estado de pago ya no se mostraba crudo en el POS |
+| v0.103.4 | `refactor/remove-dead-shadcn-components` (3a) | Borró `bottom-menu`, `discover-button` y `dynamic-toolbar`, que no usaba nadie |
+| v0.103.5 | `refactor/global-ui-primitives` (3b) | Nuevo `Checkbox` y `ExpandToggleButton`, adoptados en 6 tarjetas de ajustes (pagos y POS) |
+| v0.103.6 | `fix/employee-invitation-accept-status` | La invitación pasa a aceptada en la misma transacción que crea al empleado |
+| v0.103.7 | `refactor/native-form-controls` (3c, tanda 1) | Diálogos de empleados con campos globales; nuevo `CheckboxField`; sueldo con `NumberField`; tabla de invitaciones industrial |
+| v0.103.8 | `refactor/native-form-controls-sale-events` (3c, tanda 2) | Formulario de campañas con campos globales |
+| v0.103.9 | `refactor/native-form-controls-legal-expiry` (3c, tanda 3) | `SelectField` con modo controlado; legal y vencimientos sin `select` ni `textarea` nativos |
+| v0.103.10 | `fix/legal-duplicate-headings` | Identificadores únicos para títulos repetidos en el editor legal, la vista previa y el render |
+| v0.104.1 | `refactor/native-form-controls-checkout-filters` (3c, tanda 4) | Checkout, POS, alertas y filtros sin `select`, `textarea` ni fecha nativos. El valor `SAME_BRANCH_VALUE` pasó a `features/sales/constants/fulfillment.ts` |
+| v0.104.2 | `refactor/industrial-table-shared` (3m) | `IndustrialTableHeader` e `IndustrialTableRow`; 10 cabeceras y 10 filas migradas; borrados 14 bloques `{false && ...}` y los encabezados huérfanos `DashboardHeader`, `StorePageHeader` y `ProfilePageHeader` |
+| v0.104.4 | `refactor/industrial-badges` (3n) | `Badge` industrial (ver sección 4); mapas de color de empleados, campañas, activity-log, pagos, suscripción y Mercado Pago pasaron a variantes; billing, marketplace y POS dejaron el Badge de shadcn; activity-log con textos traducidos |
+| v0.104.5 | `refactor/badge-leftovers` (3o) | Contadores de campanita y atajos de teclado al `Badge` global; borrado `CATEGORY_COLORS` |
+| v0.104.6 | `fix/order-date-hydration` | La fecha de las órdenes fija zona horaria y normaliza espacios: arregló el error de hidratación en `/orders` en celular |
+| v0.104.7 | `refactor/native-buttons-icon-link` (3d) | 11 chevrones a `ExpandToggleButton`; 9 botones de ícono y 8 links a `Button`; 3 triggers de menú; textos de `NaviBubble` traducidos; análisis de formato por idioma (3k) |
+| v0.104.8 | `refactor/selectable-chip-toggle-group` (3e, tanda 1) | `SelectableChip` y `ToggleGroup`; migrados marcas de tarjeta, modo del dashboard y Envío/Retiro del POS; chip "propietario" más chico; corregido un guion largo mal codificado en el POS |
+
+---
+
+## 4. Decisiones y alternativas descartadas
+
+### Badge industrial (3n)
+- **Elegido:** rectángulo, letra mono en mayúsculas, cuadradito de estado en `success`, `danger`, `warning` e `info`.
+- **Descartado:** una versión con marcas de esquina tipo "mira". Las tablas ya usan esas marcas, y en una pantalla con tabla se iban a confundir.
+- **Colores:** se mantienen con color (no se pasó a monocromo), pero menos pastel y sin bordes redondeados. Un solo mapa de variantes en lugar de clases sueltas.
+- **Contador de campanita:** usa `variant="default"`. Con `primary` (translúcido) desaparecía sobre el botón naranja.
+
+### SelectableChip y ToggleGroup (3e, tanda 1)
+- **`SelectableChip`:** mismo lenguaje visual que el Badge, pero clickeable. Elegido: borde naranja, fondo suave y cuadradito.
+- **`ToggleGroup`:** primera versión como barra plana pegada. Se descartó: parecía una barra de formulario y desentonaba. **Elegido:** bandeja con padding y separación entre opciones, que ocupa solo lo necesario. También se evaluó dejar dos chips sueltos; se prefirió la bandeja.
+- **Tamaños:** `sm` y `md`. Un `xs` se puede agregar más adelante si hace falta.
+- **No se hizo `SelectableCard`:** se propuso para tarjetas de opción, pero sus dos únicos usos eran código que nadie importa (ver sección 6).
+
+### Tablas (3m)
+- Un solo conjunto de globales para cabecera y filas. El grid de columnas de cada tabla vive en una constante por feature, no dentro del componente.
+
+### BaseCard e IndustrialCard
+No se reemplazan entre sí. `BaseCard` es la tarjeta general (94 archivos). `IndustrialCard` es la variante industrial con tira de datos (10 archivos); su modo `interactive` está pensado para tarjetas de un solo clic.
+
+### Fechas, zona horaria e idioma (3k, solo análisis por ahora)
+- El idioma de la interfaz, la región de formato y la zona horaria son tres cosas distintas. `en` no significa EE. UU.
+- **Primera versión:** zona fija `America/Argentina/Buenos_Aires` para los momentos, UTC para fechas de calendario (vencimientos), región `AR`, y todo pasando por una sola función `resolveDisplayTimeZone()`.
+- **Más adelante:** zona de cada persona (cookie con la zona del navegador, luego la cabecera `x-vercel-ip-timezone` de Vercel, luego Buenos Aires). Falta confirmar si esa cookie entra como funcional según el cartel de cookies.
+- Detalle completo y escenarios: `agent-os/audits/locale-formatting.md`.
+
+---
+
+## 5. Excepciones: lo que se deja a propósito
+
+| Qué | Por qué |
+|---|---|
+| `selectable-tile.tsx` (galería de medios) | La imagen ocupa todo el botón y lleva un tilde y un botón de borrar encima; un chip no sirve |
+| `generic-step-indicator.tsx` | Es navegación entre pasos, no un grupo de opciones, y cambia de forma según la pantalla |
+| `entity-banner.tsx` | Superficies clickeables que cubren todo el banner |
+| `bottom-nav-bar.tsx` y `bottom-nav-item.tsx` | Ya son el componente global de navegación |
+| `print-page-shell.tsx` | Página de impresión en blanco y negro, fuera del tema |
+| `stores-list-keyboard-shortcuts-provider.tsx` | Disparador oculto (`aria-hidden`) |
+| Botón flotante de Navi (`ai-assistant-panel.tsx`) | Tiene animaciones propias de la mascota |
+| Chips con una X para quitar un valor (`options-variants-step.tsx`) | Se resuelve junto con el botón de ícono, no como un chip |
+
+**Fuera de alcance por la tienda pública:** `variant-selector.tsx`, `product-image-gallery.tsx`, el `Badge` de shadcn y todo `features/storefront`.
+
+---
+
+## 6. Lo que viene
+
+Ver `agent-os/audits/native-buttons-c-d.md` (botones restantes) y `agent-os/audits/locale-formatting.md` (fechas y números).
+
+| Rama | Estado |
+|---|---|
+| Tanda 0 de la 3e: borrar código sin uso del checkout de varios pasos (`checkout-order-step`, `checkout-fulfillment-step`, `checkout-payment-step`, `pos-checkout-step-indicator`) y `storefront-home` | Propuesto, falta confirmar |
+| 3e tanda 2: botones restantes a `Button` (cookie-banner, íconos de Navi, links de tabla) | Pendiente |
+| 3e tanda 3: `ToggleGroup` para QR/Transferencia, `SelectableChip` para los días de un horario, `Checkbox` del cartel de cookies | Pendiente |
+| 3e tanda 6: acordeón de la guía a `Collapsible` | Pendiente |
+| 3e tanda 5: unificar el índice de títulos del markdown (`MarkdownOutline`) y el selector de tienda de Navi | Pendiente, es refactor y no reemplazo |
+| 3e tanda 7: stepper de días de aviso (vencimientos) y tarjetas de estadística del perfil | A decidir |
+| 3f overlays (lightbox, diálogos destructivos propios frente a `ConfirmDialog`) | Pendiente |
+| 3g `BellPopover` y `StatusSelect`; 3h superficies y skeletons; 3i estados globales (vacío, error, carga); 3l navegación con idioma | Pendiente |
+| 3k formato de fechas y números (sub-ramas 3k-a a 3k-e) | Análisis hecho |
+| Rama de tokens (`success`, `warning`, `info`, escalón `text-2xs`, escala de z-index) | Pendiente |
+| `feature/eslint-conventions` (reglas para que los nativos no se vuelvan a acumular) | Diferida, con el compañero senior |
+
+### Decisiones abiertas
+1. Borrar el código sin uso del checkout de varios pasos.
+2. Estado "en conflicto" de los días del horario: `tone="warning"` en `SelectableChip` o clase propia.
+3. Stepper de días de aviso: `NumberStepper` global o modo compacto del campo numérico.
+4. Tarjetas de estadística del perfil: `IndustrialCard interactive` o dejarlas.
+5. Formato de fechas: zona fija vs por tienda, formato numérico en tablas, tratamiento de emails y PDF.
+
+---
+
+## 7. Trampas conocidas
+
+- **`Button variant="ghost"` fuerza `text-foreground`** y pisa el color que le pases por `className`. Para un color propio usar el modificador `!` (`text-destructive!`).
+- **`tsc` puede saltarse la verificación** si existe el archivo local corrupto `features/employees/__tests__/access-gating.test.ts` (ignorado por git, regla `access-*`). Si `tsc` no da errores de tipos reales, buscarlo y apartarlo, o borrarlo.
+- **Caché de Turbopack:** tras cambiar de rama con el servidor corriendo pueden aparecer errores raros (`X is not defined`, `MISSING_MESSAGE`, `CJS module can't be async`). Detener el servidor, borrar `.next` y volver a levantar.
+- **Base de datos de desarrollo compartida:** correr `prisma migrate dev` desde una rama modifica la base de todos, y el código de esa rama todavía no está en `dev`. Resultado típico: tablas que "no existen" para los demás. Mergear el código antes, o usar una base propia. En producción: primero el código de `dev` en `main`, después `prisma migrate deploy`.
+- **Errores de hidratación con fechas:** formatear una fecha sin zona horaria fija da distinto en el servidor (UTC) y en el navegador. Ver 3k.
+- **Finales de línea:** muchos archivos están en CRLF; los avisos de git sobre CRLF son inofensivos. Guardar siempre en UTF-8 para no romper tildes ni guiones largos.
+- **Tests viejos:** hay unos 42 tests que ya fallaban en `dev` (activity-log, órdenes, analytics) y no vienen de estas ramas. Rama sugerida: `fix/stale-tests`.

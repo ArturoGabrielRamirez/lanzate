@@ -276,6 +276,10 @@ export type { LoginFormData, SignupFormData } from './types';
 - **Authentication**: Use Supabase Auth properly
 - **Environment variables**: Never expose secrets to client
 
+## UI: componentes globales y refactor en curso
+
+Antes de escribir o cambiar interfaz, leé `agent-os/refactor-log.md`: tiene el catálogo "si necesitás X, usá Y" (botones, badges, chips, toggles, tablas, campos), el historial de qué se reemplazó y por qué, las excepciones y lo que viene. No hagas a mano un `<button>`, un badge o una fila de tabla si ya hay un componente global, y no toques la tienda pública (`features/storefront`, `app/[locale]/s/`). Si mergeás una rama de refactor, sumá una fila al historial de ese archivo.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 # This is NOT the Next.js you know

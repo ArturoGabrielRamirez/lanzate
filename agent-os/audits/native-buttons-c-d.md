@@ -29,11 +29,19 @@ La auditoría original contaba unos 111 `<button>` nativos. Después de la 3a a 
 | `schedule-edit-dialog.tsx:237` | Días de la semana, multi-selección, con estado "en conflicto" (amarillo) | `SelectableChip`; hace falta decidir cómo se expresa el conflicto (un `tone="warning"` o una clase propia) |
 | `cookie-banner.tsx:29` | Casilla propia con estado bloqueado (cookies necesarias) | `Checkbox` / `CheckboxField` (ya existen en `ui/` y en `global/form`); verificar el estado deshabilitado |
 
-### C. Falta una primitiva nueva (≈2 consumidores hoy)
+### C. Código sin uso (hallazgo posterior al primer análisis)
 
-| Archivo | Qué es | Propuesta |
-|---|---|---|
-| `checkout-order-step.tsx:69`, `checkout-fulfillment-step.tsx:91` | Tarjeta de opción (ícono, título y descripción, una sola elegida, borde primary al elegir) | `SelectableCard`, la versión grande del `SelectableChip`. Dos usos reales, y más adelante la galería y los planes pueden usarla |
+Revisando quién importa cada archivo de la lista, cinco no los importa nadie, así que **nunca se muestran en la app**:
+
+| Archivo | Qué era |
+|---|---|
+| `checkout-order-step.tsx` | Tarjetas de modo de venta (Cobrar ahora, Reservar, Presupuesto…) |
+| `checkout-fulfillment-step.tsx` | Tarjetas Retiro / Envío del checkout de varios pasos |
+| `checkout-payment-step.tsx` | Paso de pago. Solo lo nombra un comentario y un test que usa únicamente tipos |
+| `pos-checkout-step-indicator.tsx` | Indicador de pasos del checkout de varios pasos |
+| `storefront-home.tsx` | Portada de tienda de ejemplo, con el carrito en TODO |
+
+El POS usa solo `checkout-single-step.tsx`. Con esto **desaparece la necesidad de una `SelectableCard`**: sus dos únicos consumidores eran los pasos de orden y de entrega. Propuesta: borrar los cinco archivos (y los tipos que queden huérfanos), revisando antes `ALL_CHECKOUT_MODES`, `CHECKOUT_MODE_ICONS` y el test `checkout-payment-step-pos-config.test.ts`, que sí tienen otros usos.
 
 ### D. Se resuelve eliminando duplicación, no con un botón
 
@@ -54,9 +62,8 @@ La auditoría original contaba unos 111 `<button>` nativos. Después de la 3a a 
 |---|---|
 | `product-admin-image-grid.tsx` (×3) | Zoom, miniaturas y cierre sobre la imagen (botón circular `bg-black/50`). Es el lightbox: va con la 3f (overlays). Las miniaturas quedan como excepción |
 | `expiry-tracked-section.tsx:210, 232, 249` | Pequeño stepper `−/+` de "días de aviso" dentro de una celda: copia a mano del `NumberField`. Necesita decidir si se crea un `NumberStepper` global o se adapta el `NumberField` |
-| `profile-stats.tsx` (×2) | Envoltorio clickeable alrededor de una tarjeta de estadística. `BaseCard` hoy no tiene un modo interactivo. Decidir entre agregarlo o dejarlo como excepción |
+| `profile-stats.tsx` (×2) | Envoltorio clickeable alrededor de una tarjeta de estadística (página pública `/u/usuario`). `IndustrialCard` ya tiene `interactive`, pensado justo para esto: no hace falta tocar `BaseCard` |
 | `branch-activity-timeline-bar.tsx` | 24 celdas, una por hora. Es un control de selección tipo gráfico, no un botón |
-| `storefront-home.tsx` | El carrito tiene un TODO y el componente **no lo importa nadie** (solo se exporta en un `index.ts`). Candidato a borrar |
 
 ### G. Excepciones legítimas (se dejan, con un comentario que explique el motivo)
 
@@ -78,14 +85,14 @@ Retomarlos cuando llegue el estilo nuevo de tu compañero.
 
 | Tanda | Alcance | Archivos | Riesgo |
 |---|---|---|---|
+| 0 | Borrar el código sin uso (sección C) | 5 + tipos | Bajo, pero verificar constantes y el test |
 | 2 | Grupo A: sustitución mecánica por `Button`. Incluye el cookie-banner, que ya pasa por i18n | ~9 | Bajo |
 | 3 | Grupo B: `ToggleGroup` para QR/Transferencia, `SelectableChip` para los días y el `Checkbox` del cookie-banner | 3 | Bajo-medio (el estado de conflicto y el bloqueado) |
-| 4 | `SelectableCard` (primitiva nueva) y sus 2 consumidores del checkout | 3 | Medio: se ve en el POS |
 | 5 | Duplicaciones: `MarkdownOutline`, selector de tienda de Navi, fila de notificación | ~6 | Medio-alto: refactor, no solo reemplazo |
 | 6 | Acordeón de la guía a `Collapsible` | 2 | Bajo |
 | 7 | Stepper de vencimientos, `BaseCard` interactivo | 2 | A decidir |
 
-Orden sugerido: 2, 3, 6, 4, 5, 7. Cada tanda en su rama y su PR.
+Orden sugerido: 0, 2, 3, 6, 5, 7 (la tanda 4 original desaparece). Cada tanda en su rama y su PR.
 
 ## 4. Cosas que ya aparecieron en el análisis
 
@@ -93,10 +100,14 @@ Orden sugerido: 2, 3, 6, 4, 5, 7. Cada tanda en su rama y su PR.
 - Hay textos fijos en español en el cookie-banner, el chat de Navi y otros; se pasan a i18n en la misma tanda cuando se tocan.
 - `navi-chat-card.tsx` quedó con los íconos que ya se migraron en el panel (`panel-header-content.tsx`): es la misma copia, en dos lugares.
 
-## 5. Decisiones que faltan
+## 5. Decisiones
 
-1. **`SelectableCard`:** ¿primitiva global nueva (recomendado) o dejar los dos del checkout como están?
-2. **Conflicto en los días de la semana:** ¿`SelectableChip` con `tone` (`default` o `warning`) o una clase propia en ese diálogo?
-3. **Stepper de vencimientos:** ¿`NumberStepper` global o adaptar `NumberField`?
-4. **`storefront-home.tsx`:** ¿borrar el componente sin uso?
-5. **`profile-stats`:** ¿`BaseCard` con modo interactivo o excepción?
+| # | Tema | Estado |
+|---|---|---|
+| 1 | `SelectableCard` | **Resuelta:** no se crea, sus usos eran código sin uso |
+| 2 | Estado "en conflicto" de los días de un horario | Abierta: `tone="warning"` en `SelectableChip` (recomendado) o clase propia |
+| 3 | Stepper de vencimientos | Abierta: `NumberStepper` global (recomendado) o modo compacto del campo numérico |
+| 4 | Código sin uso (`storefront-home.tsx` y los pasos del checkout) | **`storefront-home.tsx`: borrar (confirmado).** Los cuatro del checkout: falta confirmar |
+| 5 | Tarjetas de estadística del perfil | Abierta: `IndustrialCard interactive` (recomendado) o dejarlas |
+
+Diagrama visual de cada caso (dónde verlo, hoy y propuesto): artefacto compartido en la sesión del 2026-10-22.
