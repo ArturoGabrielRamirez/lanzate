@@ -5170,8 +5170,13 @@
   },
   "storefront": {
     "header": {
+      "home": "Home",
       "products": "Products",
       "myOrders": "My orders",
+      "mobileMenu": {
+        "title": "Navigation",
+        "login": "Log in"
+      },
       "accountMenu": {
         "title": "My account",
         "myOrders": "My orders",

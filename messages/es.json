@@ -5186,8 +5186,13 @@
       "productNotFoundDesc": "El producto que buscas no existe o no está disponible."
     },
     "header": {
+      "home": "Inicio",
       "products": "Productos",
       "myOrders": "Mis pedidos",
+      "mobileMenu": {
+        "title": "Navegación",
+        "login": "Iniciar sesión"
+      },
       "accountMenu": {
         "title": "Mi cuenta",
         "myOrders": "Mis pedidos",
