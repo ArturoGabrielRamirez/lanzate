@@ -35,6 +35,13 @@ import {
     DropDrawerTrigger,
 } from '@/features/shadcn/components/ui/dropdrawer';
 import { Input } from '@/features/shadcn/components/ui/input';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/features/shadcn/components/ui/select';
 import { StorefrontFilterSidebar } from '@/features/storefront/components/storefront-filter-sidebar';
 import { StorefrontProductGrid } from '@/features/storefront/components/storefront-product-grid';
 import { STOREFRONT_SEARCH_DEBOUNCE_MS } from '@/features/storefront/constants';
@@ -128,32 +135,32 @@ export function StorefrontProductListContainer({
                 <div className="flex-1">
                     {/* ── Filters bar ── */}
                     <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center">
-                        {/* Search input */}
-                        <div className="relative flex-1 sm:max-w-xs">
-                            <Search
-                                className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 pointer-events-none"
-                                style={{ color: 'color-mix(in srgb, var(--sf-text) 50%, transparent)' }}
-                            />
-                            <Input
-                                type="search"
-                                placeholder={t('searchPlaceholder')}
-                                defaultValue={search}
-                                onChange={(e) => {
-                                    const val = e.target.value;
-                                    // Debounce via a small timeout to avoid hammering the router
-                                    clearTimeout((window as typeof window & { _sfSearchTimeout?: ReturnType<typeof setTimeout> })._sfSearchTimeout);
-                                    (window as typeof window & { _sfSearchTimeout?: ReturnType<typeof setTimeout> })._sfSearchTimeout = setTimeout(() => handleSearchChange(val), STOREFRONT_SEARCH_DEBOUNCE_MS);
-                                }}
-                                className="pl-10"
-                                style={{
-                                    color: 'var(--sf-text)',
-                                    borderColor: 'color-mix(in srgb, var(--sf-text) 20%, transparent)',
-                                }}
-                                aria-label={t('searchLabel')}
-                            />
-                        </div>
+                        <div className="flex w-full min-w-0 items-center gap-2 sm:flex-1 lg:w-auto lg:flex-none">
+                            {/* Search input */}
+                            <div className="relative min-w-0 flex-1 sm:max-w-xs">
+                                <Search
+                                    className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 pointer-events-none"
+                                    style={{ color: 'color-mix(in srgb, var(--sf-text) 50%, transparent)' }}
+                                />
+                                <Input
+                                    type="search"
+                                    placeholder={t('searchPlaceholder')}
+                                    defaultValue={search}
+                                    onChange={(e) => {
+                                        const val = e.target.value;
+                                        // Debounce via a small timeout to avoid hammering the router
+                                        clearTimeout((window as typeof window & { _sfSearchTimeout?: ReturnType<typeof setTimeout> })._sfSearchTimeout);
+                                        (window as typeof window & { _sfSearchTimeout?: ReturnType<typeof setTimeout> })._sfSearchTimeout = setTimeout(() => handleSearchChange(val), STOREFRONT_SEARCH_DEBOUNCE_MS);
+                                    }}
+                                    className="pl-10"
+                                    style={{
+                                        color: 'var(--sf-text)',
+                                        borderColor: 'color-mix(in srgb, var(--sf-text) 20%, transparent)',
+                                    }}
+                                    aria-label={t('searchLabel')}
+                                />
+                            </div>
 
-                        <div className="flex items-center gap-2">
                             {/* Mobile filter trigger */}
                             {facets.length > 0 && (
                                 <DropDrawer
@@ -164,14 +171,15 @@ export function StorefrontProductListContainer({
                                     <DropDrawerTrigger asChild>
                                         <Button
                                             variant="outline"
-                                            className="relative gap-2 lg:hidden"
+                                            size="icon"
+                                            className="relative shrink-0 lg:hidden"
                                             style={{
                                                 borderColor: 'var(--sf-primary)',
                                                 color: 'var(--sf-primary)',
                                             }}
+                                            aria-label={tFilters('title')}
                                         >
                                             <Filter className="h-4 w-4" />
-                                            <span className="text-xs">{tFilters('title')}</span>
                                             {activeFilterCount > 0 && (
                                                 <span
                                                     className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold text-white"
@@ -183,6 +191,38 @@ export function StorefrontProductListContainer({
                                         </Button>
                                     </DropDrawerTrigger>
                                     <DropDrawerContent className="bg-[var(--sf-bg)] text-[var(--sf-text)]">
+                                        <div className="px-4 pb-4 pt-2">
+                                            <label
+                                                htmlFor="storefront-mobile-sort"
+                                                className="mb-2 block text-sm font-medium"
+                                                style={{ color: 'var(--sf-text)' }}
+                                            >
+                                                {t('sortBy')}
+                                            </label>
+                                            <Select value={sort} onValueChange={handleSortChange}>
+                                                <SelectTrigger
+                                                    id="storefront-mobile-sort"
+                                                    className="w-full"
+                                                    style={{
+                                                        borderColor: 'color-mix(in srgb, var(--sf-text) 20%, transparent)',
+                                                        color: 'var(--sf-text)',
+                                                    }}
+                                                >
+                                                    <SelectValue>{currentSortLabel}</SelectValue>
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    {sortOptions.map((option) => (
+                                                        <SelectItem key={option.value} value={option.value}>
+                                                            {option.label}
+                                                        </SelectItem>
+                                                    ))}
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
+                                        <div
+                                            className="mx-4 border-t"
+                                            style={{ borderColor: 'color-mix(in srgb, var(--sf-text) 12%, transparent)' }}
+                                        />
                                         <div className="px-4">
                                             <StorefrontFilterSidebar
                                                 facets={facets}
@@ -216,7 +256,9 @@ export function StorefrontProductListContainer({
                                     </DropDrawerContent>
                                 </DropDrawer>
                             )}
+                        </div>
 
+                        <div className="hidden items-center gap-2 lg:flex">
                             {/* Sort dropdown */}
                             <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
