@@ -142,3 +142,48 @@ Datos que ya existen y **no deben depender del idioma**: la moneda (`currency` e
 3. **La zona horaria de negocio es un dato, no una suposición.** Hoy es una constante porque todas las tiendas son argentinas. Si alguna vez hay tiendas en otro país, hay que agregar `timeZone` (y `country`) a `Store`. La constante única `BUSINESS_TIME_ZONE` permite ese cambio en un solo lugar.
 4. **Decisión futura (no de esta rama):** una preferencia de usuario "mostrar fechas en mi zona horaria". Requiere leer la zona del navegador solo después de montar el componente, porque si el servidor la desconoce vuelve el error de hidratación.
 5. **Probar** cada escenario: `/en` con el navegador en zona de Buenos Aires, `/en` con el sistema operativo en zona de Nueva York (la hora mostrada no debe cambiar) y `/es` con el sistema en otra zona.
+
+## 8. Opción B: guardar en UTC y mostrar en la zona de cada persona
+
+Es el patrón estándar y no requiere guardar datos nuevos.
+
+**Qué se guarda.** Nada nuevo. Los instantes (`createdAt`, `paidAt`) ya quedan en UTC en la base (Prisma/Postgres). Lo único que hace falta es saber en qué zona mostrarlos.
+
+**De dónde sale la zona** (en este orden, la primera que exista):
+
+1. **Cookie `tz`** con la zona del navegador (`Intl.DateTimeFormat().resolvedOptions().timeZone`, p. ej. `America/New_York`). Un componente cliente chico la escribe la primera vez y cuando cambia. Es lo más exacto: refleja la zona real del dispositivo, incluso si viaja o usa VPN.
+2. **Cabecera `x-vercel-ip-timezone`** que Vercel agrega a cada request según la IP. Sirve solo para la primera visita, antes de que exista la cookie. No hace falta librería, pero es aproximada (VPN, redes corporativas).
+3. **`BUSINESS_TIME_ZONE`** (`America/Argentina/Buenos_Aires`) si no hay ninguna.
+
+La IP sola no conviene: es aproximada, depende de la infraestructura y es dato personal. El navegador es la fuente confiable.
+
+**Cómo se conecta, sin inventar nada.** `next-intl` (v4.3.4, ya instalado) acepta `timeZone` en `i18n/request.ts` y lo aplica igual en servidor y cliente a todo lo que se formatee con `useFormatter()` / `getFormatter()`. Hoy `request.ts` no la define, así que `next-intl` cae a la zona del servidor (UTC), que es la causa del desfase. La propuesta: leer la cookie `tz` ahí (validándola contra una lista de zonas válidas) y devolverla como `timeZone`. Con eso el servidor y el cliente renderizan con la **misma** zona y no hay error de hidratación.
+
+**Por qué esto cubre "que cada país transforme su caso".** Cada persona ve las horas en su propia zona sin que la app conozca su país. Alguien en Nueva York ve la venta de las 10:28 de Buenos Aires como 09:28; alguien en Madrid, como 14:28.
+
+### Lo que NO se transforma (aunque se use la opción B)
+
+| Dato | Zona | Motivo |
+|---|---|---|
+| Fecha de calendario (vencimiento de lote, entrega programada) | `UTC` fija | Es un día, no un momento. Si se la convierte, se corre al día anterior |
+| Agrupaciones por día (analíticas, cierre de caja, "ventas de hoy") | `BUSINESS_TIME_ZONE` fija | Si cada espectador agrupara por su zona, el total "de hoy" cambiaría según quién mire. Las cifras del negocio deben coincidir para todos |
+| Horarios de apertura de una sucursal | Zona de la sucursal | "Abre a las 9" significa las 9 del local, no las 9 de quien mira |
+
+### Costos y riesgos
+
+- **Primera visita:** si no hay cookie, se usa la cabecera de Vercel; si tampoco, Buenos Aires. Cuando el navegador informe una zona distinta, se guarda la cookie y se refresca una vez.
+- **Páginas dinámicas:** leer la cookie en `request.ts` vuelve dinámicas las rutas que formatean fechas. El área privada ya es dinámica (requiere sesión). La landing y las páginas públicas no formatean fechas de usuario.
+- **Más para probar:** hay que revisar la misma pantalla con el sistema operativo en tres zonas.
+- **Mensajes para el usuario:** conviene mostrar la zona (`GMT-3`) en el detalle de una orden cuando difiera de la de la tienda, para que quien compare con el dueño sepa por qué ve otra hora.
+
+### Comparación con la opción A (zona de negocio fija)
+
+| | A: zona fija | B: zona del navegador |
+|---|---|---|
+| Datos nuevos | Ninguno | Una cookie |
+| Hidratación | Resuelta | Resuelta (con la cookie en `request.ts`) |
+| El dueño y su contador ven la misma hora | Sí | No, cada uno la suya |
+| Sirve si hay tiendas en otros países | No sin agregar `timeZone` a `Store` | Sí |
+| Esfuerzo | Menor | Mayor (cookie, validación, pruebas en varias zonas) |
+
+**Recomendación:** empezar con A en la sub-rama 3k-a (núcleo) y dejar el punto de entrada preparado para B: que `timeZone` salga de **una sola función** (`resolveDisplayTimeZone()`), hoy devolviendo la constante. Pasar a B después significa cambiar esa función y sumar la cookie, sin tocar ningún componente.
