@@ -52,6 +52,7 @@ import { BarcodeScannerButton } from "@/features/global/components/media/camera/
 import { useReducedMotion } from "@/features/global/hooks/use-reduced-motion";
 import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
 import { formatCurrency } from "@/features/global/utils/format-currency";
+import { AttributeNameCombobox } from "@/features/products/components/create-form/steps/attribute-name-combobox";
 import { useCreateProductContext } from "@/features/products/hooks";
 import { simpleVariantSchema } from "@/features/products/schemas";
 import type { InitialBatchFormData } from "@/features/products/types";
@@ -90,6 +91,8 @@ import {
   TooltipTrigger,
 } from "@/features/shadcn/components/ui/tooltip";
 import { getBranchesAction } from "@/features/stores/actions/get-branches.action";
+
+import type { AttributeType } from "@prisma/client";
 
 /**
  * Per-variant price field — a standalone component (not an inline render
@@ -598,9 +601,13 @@ export function OptionsVariantsStep({
     setDraftOption({ ...option, values: option.values.map((v) => ({ ...v })) });
   };
 
-  /** Update the draft's name — local only, until "Guardar" commits it. */
-  const handleUpdateDraftName = (name: string) => {
-    setDraftOption((prev) => (prev ? { ...prev, name } : prev));
+  /**
+   * Update the draft's name — local only, until "Guardar" commits it.
+   * `type` is set when the merchant picks an autocomplete suggestion, so the
+   * draft inherits the existing definition's type instead of staying TEXT.
+   */
+  const handleUpdateDraftName = (name: string, type?: AttributeType) => {
+    setDraftOption((prev) => (prev ? { ...prev, name, ...(type ? { type } : {}) } : prev));
   };
 
   /** Confirm a tag value typed in the drawer's inline input — adds it to the draft. */
@@ -1625,12 +1632,12 @@ export function OptionsVariantsStep({
 
                 {draftOption && (
                   <div key={draftOption.id} className="space-y-4">
-                    <InputField
+                    <AttributeNameCombobox
+                      storeId={storeId}
                       value={draftOption.name}
-                      onChange={(e) => handleUpdateDraftName(e.target.value)}
+                      onChange={handleUpdateDraftName}
                       label={t("optionNameLabel")}
                       placeholder={t("optionNamePlaceholder")}
-                      startIcon={<Tag />}
                       tooltip={t("optionNameTooltip")}
                       autoFocus
                     />

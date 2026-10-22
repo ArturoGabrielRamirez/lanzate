@@ -1,5 +1,6 @@
 import { LOW_STOCK_DEFAULT_THRESHOLD } from '@/features/products/constants';
 import type { CreateFullProductInput, ProductWithAllRelations } from '@/features/products/types/product.types';
+import { resolveAttributeDefinition } from '@/features/products/utils/resolve-attribute-definition';
 import { prisma } from '@/lib/prisma';
 
 /**
@@ -38,11 +39,13 @@ export async function createFullProductData(
         // 2. Create attributes and their values
         if (input.attributes && input.attributes.length > 0) {
             for (const attr of input.attributes) {
+                const definition = await resolveAttributeDefinition(tx, input.storeId, attr.name, attr.type);
                 await tx.productAttribute.create({
                     data: {
-                        name: attr.name,
-                        type: attr.type,
+                        name: definition.name,
+                        type: definition.type,
                         productId: createdProduct.id,
+                        definitionId: definition.id,
                         values: {
                             create: attr.values.map((v) => ({
                                 id: v.id,

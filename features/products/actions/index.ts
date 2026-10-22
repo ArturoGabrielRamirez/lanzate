@@ -11,6 +11,7 @@ export { getProductAdminImagesAction } from '@/features/products/actions/get-pro
 export { getProductAdminInfoAction } from '@/features/products/actions/get-product-admin-info.action';
 export { getProductAdminVariantsAction } from '@/features/products/actions/get-product-admin-variants.action';
 export { getProductsAction } from '@/features/products/actions/get-products.action';
+export { getStoreAttributeDefinitionsAction } from '@/features/products/actions/get-store-attribute-definitions.action';
 export { getProductByIdAction } from '@/features/products/actions/get-product-by-id.action';
 export { getProductBySlugAction } from '@/features/products/actions/get-product-by-slug.action';
 export { updateProductAction } from '@/features/products/actions/update-product.action';

@@ -81,6 +81,9 @@ export async function duplicateFullProductData(
                     name: attr.name,
                     type: attr.type,
                     productId: createdProduct.id,
+                    // Same store, same attribute concept as the original — reuse its
+                    // definitionId directly rather than re-resolving by name.
+                    definitionId: attr.definitionId,
                     values: {
                         create: attr.values.map((v) => ({ value: v.value })),
                     },
