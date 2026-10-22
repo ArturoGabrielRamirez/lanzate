@@ -21,7 +21,12 @@ import {
 import { StorefrontFacetOption } from '@/features/storefront/components/storefront-facet-option';
 import type { StorefrontFilterSidebarProps } from '@/features/storefront/types/storefront.types';
 
-export function StorefrontFilterSidebar({ facets, selected, onToggle, className }: StorefrontFilterSidebarProps) {
+export function StorefrontFilterSidebar({
+    facets,
+    selected,
+    onToggle,
+    className,
+}: StorefrontFilterSidebarProps) {
     const t = useTranslations('storefront.filters');
 
     if (facets.length === 0) return null;

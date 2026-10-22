@@ -5290,7 +5290,9 @@
       "sortBy": "Ordenar por"
     },
     "filters": {
-      "title": "Filtros"
+      "title": "Filtros",
+      "clear": "Limpiar",
+      "done": "Listo"
     },
     "cart": {
       "empty": "Tu carrito está vacío",

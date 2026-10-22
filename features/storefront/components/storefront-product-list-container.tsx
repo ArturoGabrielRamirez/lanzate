@@ -14,7 +14,7 @@
  *   Server Component re-renders with new searchParams
  */
 
-import { Filter, Search, ChevronDown, X } from 'lucide-react';
+import { Search, ChevronDown, Filter, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { parseAsInteger, parseAsJson, parseAsString, useQueryStates } from 'nuqs';
 import { useState, useTransition } from 'react';
@@ -29,14 +29,12 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from '@/features/shadcn/components/ui/dropdown-menu';
-import { Input } from '@/features/shadcn/components/ui/input';
 import {
-    Sheet,
-    SheetContent,
-    SheetHeader,
-    SheetTitle,
-    SheetTrigger,
-} from '@/features/shadcn/components/ui/sheet';
+    DropDrawer,
+    DropDrawerContent,
+    DropDrawerTrigger,
+} from '@/features/shadcn/components/ui/dropdrawer';
+import { Input } from '@/features/shadcn/components/ui/input';
 import { StorefrontFilterSidebar } from '@/features/storefront/components/storefront-filter-sidebar';
 import { StorefrontProductGrid } from '@/features/storefront/components/storefront-product-grid';
 import { STOREFRONT_SEARCH_DEBOUNCE_MS } from '@/features/storefront/constants';
@@ -158,8 +156,12 @@ export function StorefrontProductListContainer({
                         <div className="flex items-center gap-2">
                             {/* Mobile filter trigger */}
                             {facets.length > 0 && (
-                                <Sheet open={isMobileFiltersOpen} onOpenChange={setIsMobileFiltersOpen}>
-                                    <SheetTrigger asChild>
+                                <DropDrawer
+                                    open={isMobileFiltersOpen}
+                                    onOpenChange={setIsMobileFiltersOpen}
+                                    shouldScaleBackground={false}
+                                >
+                                    <DropDrawerTrigger asChild>
                                         <Button
                                             variant="outline"
                                             className="relative gap-2 lg:hidden"
@@ -179,11 +181,8 @@ export function StorefrontProductListContainer({
                                                 </span>
                                             )}
                                         </Button>
-                                    </SheetTrigger>
-                                    <SheetContent side="left" className="overflow-y-auto">
-                                        <SheetHeader>
-                                            <SheetTitle>{tFilters('title')}</SheetTitle>
-                                        </SheetHeader>
+                                    </DropDrawerTrigger>
+                                    <DropDrawerContent className="bg-[var(--sf-bg)] text-[var(--sf-text)]">
                                         <div className="px-4">
                                             <StorefrontFilterSidebar
                                                 facets={facets}
@@ -191,8 +190,31 @@ export function StorefrontProductListContainer({
                                                 onToggle={handleToggleFacetValue}
                                             />
                                         </div>
-                                    </SheetContent>
-                                </Sheet>
+                                        <div
+                                            className="flex items-center justify-between gap-3 border-t px-4 py-3"
+                                            style={{ borderColor: 'color-mix(in srgb, var(--sf-text) 12%, transparent)' }}
+                                        >
+                                            <Button
+                                                variant="ghost"
+                                                disabled={activeFilterCount === 0}
+                                                onClick={() => setQuery({ attrs: null, page: 1 })}
+                                                style={{ color: 'var(--sf-text)' }}
+                                            >
+                                                {tFilters('clear')}
+                                            </Button>
+                                            <Button
+                                                onClick={() => setIsMobileFiltersOpen(false)}
+                                                className="rounded-md border-0 px-4 py-2 text-sm font-medium"
+                                                style={{
+                                                    backgroundColor: 'var(--sf-primary)',
+                                                    color: 'var(--sf-primary-foreground, white)',
+                                                }}
+                                            >
+                                                {tFilters('done')}
+                                            </Button>
+                                        </div>
+                                    </DropDrawerContent>
+                                </DropDrawer>
                             )}
 
                             {/* Sort dropdown */}
