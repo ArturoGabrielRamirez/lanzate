@@ -11,7 +11,6 @@ export { ProductImageGallery } from '@/features/products/components/product-imag
 export { VariantSelector } from '@/features/products/components/variant-selector';
 export { ProductReviews } from '@/features/products/components/product-reviews';
 export { ProductFilters } from '@/features/products/components/product-filters';
-export { StorefrontHome } from '@/features/products/components/storefront-home';
 export { ProductVariantSection } from '@/features/products/components/product-variant-section';
 
 // Product List components (BaseCard-based)

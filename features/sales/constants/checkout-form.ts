@@ -29,7 +29,7 @@ export const CHECKOUT_INITIAL_VALUES: PosCheckoutFormState = {
   quoteExpiresAt: "",
 
   // Step 2 — Pago
-  // Initialized dynamically by CheckoutPaymentStep based on cart total
+  // Initialized dynamically from the cart total
   payments: [],
 
   // Step 3 — Entrega

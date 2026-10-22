@@ -145,7 +145,7 @@ Ver `agent-os/audits/native-buttons-c-d.md` (botones restantes) y `agent-os/audi
 
 | Rama | Estado |
 |---|---|
-| Tanda 0 de la 3e: borrar código sin uso del checkout de varios pasos (`checkout-order-step`, `checkout-fulfillment-step`, `checkout-payment-step`, `pos-checkout-step-indicator`) y `storefront-home` | Confirmado, a hacer |
+| Tanda 0 de la 3e: borrar código sin uso del checkout de varios pasos (`checkout-order-step`, `checkout-fulfillment-step`, `checkout-payment-step`, `pos-checkout-step-indicator`) y `storefront-home` | Hecho en `refactor/remove-dead-checkout-code` |
 | 3e tanda 2: botones restantes a `Button` (cookie-banner, íconos de Navi, links de tabla) | Pendiente |
 | 3e tanda 3: `ToggleGroup` para QR/Transferencia, `SelectableChip` para los días de un horario, `Checkbox` del cartel de cookies | Pendiente |
 | 3e tanda 6: acordeón de la guía a `Collapsible` | Pendiente |
