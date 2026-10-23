@@ -94,3 +94,25 @@ export type PostCheckoutBannerProps = {
   customerEmail: string
   subdomain: string
 }
+
+/**
+ * Buyer's order summary for a single store — used by the storefront profile
+ * page to show a "relationship so far" snapshot instead of just a link.
+ *
+ * orderCount/totalSpent exclude CANCELLED orders (mirrors the revenue
+ * convention in features/analytics/data/get-analytics-kpis.data.ts).
+ */
+export type BuyerStoreOrdersSummary = {
+  orderCount: number
+  totalSpent: number
+  recentOrders: BuyerOrder[]
+}
+
+/**
+ * Props for StorefrontOrderSummary (profile page order snapshot).
+ */
+export type StorefrontOrderSummaryProps = {
+  summary: BuyerStoreOrdersSummary
+  subdomain: string
+  storeName: string
+}

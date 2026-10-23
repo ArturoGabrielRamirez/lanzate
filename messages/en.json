@@ -5519,8 +5519,14 @@
       "title": "Profile",
       "subtitle": "Your account information at {name}",
       "email": "Email address",
-      "memberSince": "Member since {date}",
-      "viewOrders": "View my orders"
+      "viewOrders": "View my orders",
+      "activitySummary": "{count, plural, one {# order} other {# orders}} · {total} spent",
+      "noOrdersYet": "You haven't placed your first order at {name} yet",
+      "exploreProducts": "Explore products",
+      "ordersSectionTitle": "Your orders at {name}",
+      "viewAllOrders": "View all my orders ({count})",
+      "viewPublicProfile": "View public profile",
+      "accountSettings": "Account settings"
     },
     "postCheckout": {
       "closeAria": "Close",

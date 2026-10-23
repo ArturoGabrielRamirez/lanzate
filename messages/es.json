@@ -5529,8 +5529,14 @@
       "title": "Perfil",
       "subtitle": "Tu información de cuenta en {name}",
       "email": "Correo electrónico",
-      "memberSince": "Miembro desde {date}",
-      "viewOrders": "Ver mis pedidos"
+      "viewOrders": "Ver mis pedidos",
+      "activitySummary": "{count, plural, one {# pedido} other {# pedidos}} · {total} gastado",
+      "noOrdersYet": "Todavía no hiciste tu primer pedido en {name}",
+      "exploreProducts": "Explorar productos",
+      "ordersSectionTitle": "Tus pedidos en {name}",
+      "viewAllOrders": "Ver todos mis pedidos ({count})",
+      "viewPublicProfile": "Ver perfil público",
+      "accountSettings": "Configuración de la cuenta"
     },
     "postCheckout": {
       "closeAria": "Cerrar",

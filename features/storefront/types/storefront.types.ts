@@ -54,6 +54,32 @@ export interface StorefrontFooterProps {
 }
 
 /**
+ * Props for StorefrontMembershipCard component — the profile page sidebar
+ * card: identity (avatar/name/handle), platform-wide social stats
+ * (followers/following/likes/member since), and the actions list.
+ */
+export interface StorefrontMembershipCardProps {
+    displayName: string;
+    username: string;
+    avatarUrl: string | null;
+    /** Pre-formatted "member since" value (e.g. "octubre 2026"), not a full sentence */
+    memberSince: string;
+    followerCount: number;
+    followingCount: number;
+    likeCount: number;
+    subdomain: string;
+}
+
+/**
+ * Props for StorefrontProfileActions component (profile page link list:
+ * my orders, public profile, account settings)
+ */
+export interface StorefrontProfileActionsProps {
+    subdomain: string;
+    username: string;
+}
+
+/**
  * Minimal product shape needed by storefront card/grid
  * (avoids importing heavy full product type from merchant layer)
  */
