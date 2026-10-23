@@ -43,16 +43,6 @@ export interface CheckoutConfirmViewProps {
   onBack: () => void
 }
 
-export interface CheckoutPaymentStepProps {
-  cartTotal: number
-  /** Enabled payment methods for this branch. When empty, all methods are shown as fallback. */
-  branchPaymentMethods?: BranchPaymentMethodRow[]
-}
-
-export interface CheckoutFulfillmentStepProps {
-  storeId: string
-}
-
 export interface CheckoutPaymentRow {
   id: string
   method: CheckoutPaymentMethod
