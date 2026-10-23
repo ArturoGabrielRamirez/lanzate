@@ -17,7 +17,10 @@ import { createClient } from '@/lib/supabase/server';
  * already a real segment, not a route group).
  *
  * Anonymous viewer: keep the landing header — a legitimate entry point for
- * someone who followed a shared profile link and has no account yet.
+ * someone who followed a shared profile link and has no account yet. Its
+ * content width is overridden to `container px-4` (instead of the landing
+ * page's fixed 1280px frame) so it lines up with this page's body, which is
+ * built on the same `container mx-auto px-4` pattern, not landing sections.
  * Authenticated viewer: swap it for MinimalAppHeader (no marketing nav).
  *
  * Background grid, footer, and cookie panel are unchanged from the
@@ -37,7 +40,11 @@ export default async function UserProfileLayout({ children }: LocaleLayoutPropsW
     <>
       <div className="absolute inset-0 bg-grid-pattern mask-radial-from-20% mask-radial-to-80% pointer-events-none" />
 
-      {isAuthenticated ? <MinimalAppHeader /> : <IndustrialLandingHeader />}
+      {isAuthenticated ? (
+        <MinimalAppHeader />
+      ) : (
+        <IndustrialLandingHeader contentClassName="container px-4" />
+      )}
 
       <main className="grow flex z-1">
         {children}
