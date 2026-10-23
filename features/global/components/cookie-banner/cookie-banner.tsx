@@ -1,11 +1,12 @@
 'use client';
 
-import { Check, ChevronDown, ChevronUp, Cookie, Info, Shield, X } from 'lucide-react';
+import { ChevronDown, ChevronUp, Cookie, Info, Shield, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 
 import { Button } from '@/features/global/components/button/button';
 import type { CookiePanelProps, CookiePrefs, PrefRowProps } from '@/features/global/components/cookie-banner/cookie-banner.types';
+import { Checkbox } from '@/features/shadcn/components/ui/checkbox';
 import { cn } from '@/features/shadcn/utils/cn';
 import { Link } from '@/i18n/navigation';
 
@@ -25,23 +26,17 @@ function PrefRow({
     onToggle,
     requiredLabel,
 }: PrefRowProps) {
+    const t = useTranslations('cookie');
+
     return (
         <div className="flex items-start gap-2 p-2 rounded-lg border border-border">
-            <button
-                type="button"
+            <Checkbox
+                className="mt-0.5 size-5"
+                checked={prefs[field]}
                 disabled={locked}
-                onClick={() => !locked && onToggle(field)}
-                className={cn(
-                    'mt-0.5 inline-flex size-5 items-center justify-center rounded border',
-                    locked
-                        ? 'bg-muted text-muted-foreground border-border cursor-not-allowed'
-                        : 'bg-background border-border hover:bg-accent cursor-pointer',
-                )}
-                aria-pressed={prefs[field]}
-                aria-label={`${title} cookie preference`}
-            >
-                {prefs[field] && <Check className="size-4" />}
-            </button>
+                onCheckedChange={() => onToggle(field)}
+                aria-label={t('preferenceAria', { title })}
+            />
 
             <div className="flex-1">
                 <div className="text-xs font-medium">
@@ -147,7 +142,7 @@ function CookiePanel({
         <div
             role="dialog"
             aria-live="polite"
-            aria-label="Cookie consent"
+            aria-label={t('dialogLabel')}
             className={cn('fixed right-4 bottom-4 md:right-6 md:bottom-6', 'z-50 w-[360px] max-w-[90vw]')}
         >
             <div

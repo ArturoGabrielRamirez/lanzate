@@ -15,13 +15,13 @@ import { useHotkeys } from 'react-hotkeys-hook'
 
 import { Button } from '@/features/global/components/button/button'
 import { CopyButton } from '@/features/global/components/button/copy-button'
-import { InputField, NumberField } from '@/features/global/components/form'
+import { NumberField } from '@/features/global/components/form'
 import { Item } from '@/features/global/components/item/item'
 import { InlineShortcut, ShortcutHint, WithShortcut } from '@/features/global/components/keyboard-shortcuts/shortcut-hint'
+import { ToggleGroup } from '@/features/global/components/toggle-group/toggle-group'
 import { Typography } from '@/features/global/components/typography/typography/typography'
 import { formatCurrency } from '@/features/global/utils/format-currency'
 import { MpDynamicQrBlock } from '@/features/marketplace/components/mp-dynamic-qr-block'
-import { usePosUiStore } from '@/features/sales/stores/pos-ui-store'
 import { BalanceBar } from '@/features/sales/components/checkout-form/balance-bar'
 import { AddressItem } from '@/features/sales/components/checkout-form/item-suffixes/address-item'
 import { BranchItem } from '@/features/sales/components/checkout-form/item-suffixes/branch-item'
@@ -40,6 +40,7 @@ import { CHECKOUT_MODE_ICONS } from '@/features/sales/constants/checkout-mode-ic
 import { MODES_WITHOUT_PAYMENT } from '@/features/sales/constants/pos'
 import { paymentCellFocus } from '@/features/sales/stores/payment-cell-focus'
 import { paymentNavActive } from '@/features/sales/stores/payment-nav-active'
+import { usePosUiStore } from '@/features/sales/stores/pos-ui-store'
 import type { CheckoutPaymentMethod, CheckoutPaymentRow, CheckoutSingleStepProps } from '@/features/sales/types/checkout-form.types'
 import type { PosBranch } from '@/features/sales/types/pos.types'
 import { resolveMethodLabels, resolvePaymentMethods } from '@/features/sales/utils/resolve-payment-methods'
@@ -633,37 +634,27 @@ export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeli
                     return (
                       <div className="flex flex-col gap-2">
                         {/* Tab switcher */}
-                        <div className="flex rounded-lg bg-muted p-0.5 text-xs">
-                          <button
-                            type="button"
-                            onClick={() => setMpPaymentMode('qr')}
-                            className={cn(
-                              'flex-1 rounded-md py-1.5 px-2 font-medium transition-colors',
-                              mpPaymentMode === 'qr'
-                                ? 'bg-background text-foreground shadow-sm'
-                                : 'text-muted-foreground hover:text-foreground'
-                            )}
-                          >
-                            {tMpQr('tabQr')}
-                            {mpFeeRate != null && mpFeeRate > 0 && (
-                              <span className="ml-1 text-[10px] font-normal opacity-70">
-                                +{Math.round(mpFeeRate * 100)}%
-                              </span>
-                            )}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setMpPaymentMode('transfer')}
-                            className={cn(
-                              'flex-1 rounded-md py-1.5 px-2 font-medium transition-colors',
-                              mpPaymentMode === 'transfer'
-                                ? 'bg-background text-foreground shadow-sm'
-                                : 'text-muted-foreground hover:text-foreground'
-                            )}
-                          >
-                            {tMpQr('tabAlias')}
-                          </button>
-                        </div>
+                        <ToggleGroup
+                          size="sm"
+                          aria-label={tMpQr('tabsLabel')}
+                          className="w-full [&>button]:flex-1"
+                          options={[
+                            {
+                              value: 'qr',
+                              label: (
+                                <>
+                                  {tMpQr('tabQr')}
+                                  {mpFeeRate != null && mpFeeRate > 0 && (
+                                    <span className="font-normal opacity-70">+{Math.round(mpFeeRate * 100)}%</span>
+                                  )}
+                                </>
+                              ),
+                            },
+                            { value: 'transfer', label: tMpQr('tabAlias') },
+                          ]}
+                          value={mpPaymentMode}
+                          onValueChange={setMpPaymentMode}
+                        />
                         {/* Tab content */}
                         {mpPaymentMode === 'qr' ? (
                           <MpDynamicQrBlock storeId={storeId} amount={parseFloat(row.amount) || 0} onClearCart={onClearCart} onQrPaid={onMpQrPaid} />

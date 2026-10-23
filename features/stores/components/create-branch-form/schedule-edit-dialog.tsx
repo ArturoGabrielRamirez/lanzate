@@ -14,6 +14,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/features/global/components/dialog/dialog";
+import { SelectableChip } from "@/features/global/components/selectable-chip/selectable-chip";
 import { WheelPicker, WheelPickerWrapper } from "@/features/shadcn/components/wheel-picker";
 import { cn } from "@/features/shadcn/utils/cn";
 import { WEEK_DAY_KEYS } from "@/features/stores/constants/create-branch-form";
@@ -234,18 +235,13 @@ export function ScheduleEditDialog({
                             const active = draft.days.includes(day);
                             const inConflict = !isDismissed && active && conflictDays.has(day);
                             return (
-                                <button
+                                <SelectableChip
                                     key={day}
-                                    type="button"
+                                    selected={active}
+                                    tone={inConflict ? "warning" : "default"}
+                                    selectedDot={!inConflict}
                                     onClick={() => handleDayToggle(day)}
-                                    className={cn(
-                                        "relative rounded-full px-2.5 py-0.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-                                        inConflict
-                                            ? "bg-yellow-500/20 text-yellow-700 dark:text-yellow-400 ring-1 ring-inset ring-yellow-500/50"
-                                            : active
-                                            ? "bg-primary text-primary-foreground"
-                                            : "bg-muted text-muted-foreground hover:bg-muted/80"
-                                    )}
+                                    className="relative"
                                 >
                                     {t(`days.${day.slice(0, 3)}`)}
                                     {inConflict && (
@@ -254,7 +250,7 @@ export function ScheduleEditDialog({
                                             <span className="relative inline-flex h-2 w-2 rounded-full bg-yellow-500" />
                                         </span>
                                     )}
-                                </button>
+                                </SelectableChip>
                             );
                         })}
                     </div>
