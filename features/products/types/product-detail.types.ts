@@ -68,8 +68,16 @@ export type ProductDetail = ProductWithAllRelations;
 
 /**
  * Variant with relations for selector
+ *
+ * Decimal fields are overridden to `number` — every real consumer is a
+ * client component (variant selector, add-to-cart section, cart), and
+ * Prisma Decimal instances can't cross the server/client boundary anyway.
+ * The page that builds this always serializes them before this type applies.
  */
-export type VariantWithRelations = ProductVariant & {
+export type VariantWithRelations = Omit<ProductVariant, 'price' | 'promotionalPrice' | 'cost'> & {
+  price: number;
+  promotionalPrice: number | null;
+  cost: number | null;
   attributeValues: {
     attribute: {
       name: string;

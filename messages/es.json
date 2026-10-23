@@ -5189,7 +5189,13 @@
       "productNotFoundDesc": "El producto que buscas no existe o no está disponible."
     },
     "header": {
+      "home": "Inicio",
       "products": "Productos",
+      "myOrders": "Mis pedidos",
+      "mobileMenu": {
+        "title": "Navegación",
+        "login": "Iniciar sesión"
+      },
       "accountMenu": {
         "title": "Mi cuenta",
         "myOrders": "Mis pedidos",
@@ -5214,19 +5220,41 @@
       "priceNotAvailable": "Precio no disponible",
       "variantFallbackName": "Variante"
     },
+    "variantSelector": {
+      "outOfStock": "Sin stock",
+      "lowStock": "Quedan {quantity} unidades",
+      "inStock": "{quantity} disponibles"
+    },
     "products": {
       "heading": "Todos los productos",
       "metaTitle": "Productos",
       "metaDesc": "Explora el catálogo completo de {name}"
     },
     "footer": {
-      "rights": ". Todos los derechos reservados."
+      "rights": ". Todos los derechos reservados.",
+      "contactHeading": "Contacto",
+      "hoursHeading": "Horario",
+      "open24h": "Abierto las 24 horas",
+      "openNow": "Abierto ahora",
+      "closedNow": "Cerrado ahora",
+      "todayHours": "Hoy {open} a {close}",
+      "salesTermsLink": "Términos de venta"
     },
     "featuredProducts": {
       "comingSoon": "Próximamente habrá productos disponibles.",
       "headingFeatured": "Productos destacados",
       "headingLatest": "Últimos productos",
       "viewAll": "Ver catálogo completo →"
+    },
+    "promotions": {
+      "heading": "Promociones",
+      "emptyTitle": "Todavía no hay promociones",
+      "emptyDescription": "No hay promociones vigentes por el momento. Pronto vas a encontrar descuentos y ofertas especiales acá.",
+      "percentageOff": "{value}% OFF",
+      "fixedPrice": "Precio especial ${value}",
+      "comboPrice": "Combo por ${value}",
+      "validUntil": "Válido hasta {date}",
+      "ongoing": "Promoción activa"
     },
     "hero": {
       "defaultTitle": "Bienvenido a {name}",
@@ -5269,6 +5297,11 @@
       "next": "Siguiente",
       "sortBy": "Ordenar por"
     },
+    "filters": {
+      "title": "Filtros",
+      "clear": "Limpiar",
+      "done": "Listo"
+    },
     "cart": {
       "empty": "Tu carrito está vacío",
       "title": "Tu carrito",
@@ -5288,7 +5321,9 @@
         "total": "Total",
         "surcharge": "Recargo",
         "shipping": "Envío",
-        "shippingFree": "Gratis"
+        "shippingFree": "Gratis",
+        "fulfillmentMethod": "Entrega",
+        "paymentMethod": "Medio de pago"
       },
       "customerInfo": {
         "title": "Información del comprador",
@@ -5349,6 +5384,11 @@
         "fallbackContent": "Al confirmar tu compra aceptás las condiciones de venta de {storeName} y la política de devoluciones vigente.",
         "acceptButton": "Acepto y confirmo",
         "cancelButton": "Cancelar"
+      },
+      "emptyCart": {
+        "title": "Tu carrito está vacío",
+        "description": "Agregá productos a tu carrito para continuar con la compra.",
+        "cta": "Ver productos"
       }
     },
     "orderTracking": {
@@ -5443,6 +5483,10 @@
         "refundedAgo": "Reembolso procesado hace {time}",
         "refresh": "Actualizar",
         "refreshing": "Actualizando..."
+      },
+      "pageHeader": {
+        "title": "Pedido #{num}",
+        "subtitle": "Seguí el estado de tu pedido en {name}"
       }
     },
     "myOrders": {
@@ -5488,8 +5532,14 @@
       "title": "Perfil",
       "subtitle": "Tu información de cuenta en {name}",
       "email": "Correo electrónico",
-      "memberSince": "Miembro desde {date}",
-      "viewOrders": "Ver mis pedidos"
+      "viewOrders": "Ver mis pedidos",
+      "activitySummary": "{count, plural, one {# pedido} other {# pedidos}} · {total} gastado",
+      "noOrdersYet": "Todavía no hiciste tu primer pedido en {name}",
+      "exploreProducts": "Explorar productos",
+      "ordersSectionTitle": "Tus pedidos en {name}",
+      "viewAllOrders": "Ver todos mis pedidos ({count})",
+      "viewPublicProfile": "Ver perfil público",
+      "accountSettings": "Configuración de la cuenta"
     },
     "postCheckout": {
       "closeAria": "Cerrar",

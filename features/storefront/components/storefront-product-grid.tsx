@@ -5,15 +5,23 @@
  * Server Component — no interactivity.
  */
 
-import { StorefrontProductCard } from '@/features/storefront/components/storefront-product-card';
+import { StorefrontVariantCard } from '@/features/storefront/components/storefront-variant-card';
 import type { StorefrontProductGridProps } from '@/features/storefront/types/storefront.types';
+import { flattenToVariantCards } from '@/features/storefront/utils/mapping';
 
 export function StorefrontProductGrid({
     products,
     storeSubdomain,
     emptyMessage = '',
+    maxCards,
 }: StorefrontProductGridProps) {
-    if (products.length === 0) {
+    // Sliced AFTER flattening — capping `products` before flattening wouldn't
+    // bound the card count, since a single product can expand into several
+    // variant cards on its own.
+    const allCards = flattenToVariantCards(products);
+    const cards = maxCards !== undefined ? allCards.slice(0, maxCards) : allCards;
+
+    if (cards.length === 0) {
         return (
             <div className="flex flex-col items-center justify-center py-16 text-center">
                 <p
@@ -28,10 +36,10 @@ export function StorefrontProductGrid({
 
     return (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-            {products.map((product) => (
-                <StorefrontProductCard
-                    key={product.id}
-                    product={product}
+            {cards.map((card) => (
+                <StorefrontVariantCard
+                    key={card.variantId}
+                    card={card}
                     storeSubdomain={storeSubdomain}
                 />
             ))}

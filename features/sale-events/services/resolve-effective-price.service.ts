@@ -12,7 +12,7 @@
 
 import { prisma } from '@/features/core';
 import { SaleEventDiscountType, SaleEventScope, SaleEventStatus } from '@/features/sale-events/types';
-import type { EffectivePriceResult } from '@/features/sale-events/types';
+import type { EffectivePriceResult, RunningEventForPricing } from '@/features/sale-events/types';
 
 /**
  * Resolve the effective price for a variant based on active sale events.
@@ -77,6 +77,25 @@ export async function resolveEffectivePrice(
     },
   });
 
+  return evaluateRunningEventsForVariant(variantPrice, productId, runningEvents, cartProductIds);
+}
+
+/**
+ * Evaluate Running Events For Variant
+ *
+ * Pure function — given a variant's list price, its product ID, and an
+ * already-fetched list of currently-running SaleEvents, applies the exact
+ * same qualification/compute rules as `resolveEffectivePrice` (ALL_STORE,
+ * SPECIFIC_PRODUCTS, BUNDLE+COMBO_PRICE, Best Deal Wins) without doing any
+ * DB access itself. Extracted so a batch resolver can evaluate many variants
+ * against one shared fetch of running events instead of querying per variant.
+ */
+export function evaluateRunningEventsForVariant(
+  variantPrice: number,
+  productId: string,
+  runningEvents: RunningEventForPricing[],
+  cartProductIds?: string[],
+): EffectivePriceResult | null {
   const qualifyingEvents: Array<{ effectivePrice: number; eventName: string }> = [];
 
   for (const event of runningEvents) {

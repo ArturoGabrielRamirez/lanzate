@@ -5,10 +5,13 @@
  * Separate from features/products (merchant dashboard types).
  */
 
-import type { AnyPageSection, BannerSettings, FeaturedProductsSettings, HeroSettings } from '@/features/storefront/types/storefront-sections.types';
+import type { ProductFacetGroup } from '@/features/products/types/facet.types';
+import type { VariantWithRelations } from '@/features/products/types/product-detail.types';
+import type { ProductAttributeFilter } from '@/features/products/types/product.types';
+import type { AnyPageSection, BannerSettings, FeaturedProductsSettings, HeroSettings, PromotionsSettings, TextBlockSettings } from '@/features/storefront/types/storefront-sections.types';
 import type { StorePublicData, StoreTheme } from '@/features/stores/types';
 
-import type { Store } from '@prisma/client';
+import type { AttributeType, Store } from '@prisma/client';
 
 /**
  * Params for the buyer Profile page
@@ -51,6 +54,32 @@ export interface StorefrontFooterProps {
 }
 
 /**
+ * Props for StorefrontMembershipCard component — the profile page sidebar
+ * card: identity (avatar/name/handle), platform-wide social stats
+ * (followers/following/likes/member since), and the actions list.
+ */
+export interface StorefrontMembershipCardProps {
+    displayName: string;
+    username: string;
+    avatarUrl: string | null;
+    /** Pre-formatted "member since" value (e.g. "octubre 2026"), not a full sentence */
+    memberSince: string;
+    followerCount: number;
+    followingCount: number;
+    likeCount: number;
+    subdomain: string;
+}
+
+/**
+ * Props for StorefrontProfileActions component (profile page link list:
+ * my orders, public profile, account settings)
+ */
+export interface StorefrontProfileActionsProps {
+    subdomain: string;
+    username: string;
+}
+
+/**
  * Minimal product shape needed by storefront card/grid
  * (avoids importing heavy full product type from merchant layer)
  */
@@ -76,6 +105,12 @@ export interface StorefrontProduct {
         activeEventPrice?: number | null;
         /** Name of the winning sale event — null when no event applies */
         activeEventName?: string | null;
+        attributeValues: Array<{
+            value: string;
+            attribute: { name: string; type: AttributeType };
+        }>;
+        /** True when THIS variant has zero stock across all active branches (unlike the product-level isOutOfStock above). */
+        isOutOfStock: boolean;
     }>;
     /** Lowest active event price across all variants (used for "starting at" display) */
     lowestEventPrice?: number | null;
@@ -84,10 +119,34 @@ export interface StorefrontProduct {
 }
 
 /**
- * Props for StorefrontProductCard component
+ * One flattened "card" — a single variant of a product, ready to render in
+ * a grid where each variant gets its own card (see flattenToVariantCards).
  */
-export interface StorefrontProductCardProps {
-    product: StorefrontProduct;
+export interface StorefrontVariantCardData {
+    productId: string;
+    productSlug: string;
+    productName: string;
+    variantId: string;
+    price: number | string;
+    promotionalPrice: number | string | null;
+    activeEventPrice?: number | null;
+    activeEventName?: string | null;
+    /** Joined attribute values for this variant (e.g. "Rojo / M"), null if the variant has none. */
+    attributeLabel: string | null;
+    /** An IMAGE-type attribute value's URL if this variant has one, else the product's primary/first image. */
+    imageUrl: string | null;
+    imageAlt: string | null;
+    isOutOfStock: boolean;
+    isNew: boolean;
+    isOnSale: boolean;
+    isFeatured: boolean;
+}
+
+/**
+ * Props for StorefrontVariantCard component
+ */
+export interface StorefrontVariantCardProps {
+    card: StorefrontVariantCardData;
     storeSubdomain: string;
 }
 
@@ -98,6 +157,8 @@ export interface StorefrontProductGridProps {
     products: StorefrontProduct[];
     storeSubdomain: string;
     emptyMessage?: string;
+    /** Caps the number of rendered variant CARDS (applied after flattening products into variants) — e.g. a landing section that must never show more than N cards regardless of how many variants its products have. */
+    maxCards?: number;
 }
 
 /**
@@ -111,6 +172,19 @@ export interface StorefrontProductListContainerProps {
     initialSearch?: string;
     initialSort?: string;
     initialPage?: number;
+    /** Attribute-filter facets for the current result set — see getProductFacetsAction. */
+    facets: ProductFacetGroup[];
+    initialAttrs?: ProductAttributeFilter[];
+}
+
+/**
+ * Props for StorefrontFilterSidebar component
+ */
+export interface StorefrontFilterSidebarProps {
+    facets: ProductFacetGroup[];
+    selected: ProductAttributeFilter[];
+    onToggle: (definitionId: string, value: string) => void;
+    className?: string;
 }
 
 /**
@@ -122,6 +196,8 @@ export interface ProductListingPageProps {
         search?: string;
         sort?: string;
         page?: string;
+        /** Raw JSON-encoded ProductAttributeFilter[] — see parseAttrsParam. */
+        attrs?: string;
     }>;
 }
 
@@ -160,10 +236,82 @@ export interface FeaturedProductsSectionProps {
 }
 
 /**
+ * Props for PromotionsSection component
+ */
+export interface PromotionsSectionProps {
+    storeId: string;
+    settings: PromotionsSettings;
+}
+
+/**
  * Props for BannerSection component
  */
 export interface BannerSectionProps {
     settings: BannerSettings;
+}
+
+/**
+ * Props for TextBlockSection component
+ */
+export interface TextBlockSectionProps {
+    store: Store;
+    settings: TextBlockSettings;
+}
+
+/**
+ * A single capability badge shown under the hero heading (delivery, pickup, etc.)
+ */
+export interface HeroContentFeature {
+    icon: React.ReactNode;
+    label: string;
+}
+
+/**
+ * Props for HeroContent component
+ */
+export interface HeroContentProps {
+    title: string;
+    subtitle: string | null;
+    showCoverImage: boolean;
+    features: HeroContentFeature[];
+    ctaLabel: string;
+    ctaHref: string;
+}
+
+/**
+ * Props for StorefrontVariantSelector component
+ */
+export interface StorefrontVariantSelectorProps {
+    variants: VariantWithRelations[];
+    onVariantChange: (variant: VariantWithRelations) => void;
+    /** Pre-selects this variant (and its matching attribute swatches) instead of defaulting to variants[0] — e.g. arriving via a variant card's `?variant=` link. */
+    initialVariantId?: string;
+    className?: string;
+}
+
+/**
+ * Props for StorefrontVariantOption component — one pill/swatch within a group
+ */
+export interface StorefrontVariantOptionProps {
+    value: string;
+    selected: boolean;
+    disabled?: boolean;
+    type?: AttributeType;
+    onClick: () => void;
+}
+
+/**
+ * Props for StorefrontFacetOption component — one checkbox-semantics
+ * swatch/thumbnail/pill within a filter-sidebar facet group. Same visual
+ * language as StorefrontVariantOption, but multi-select (checkbox, not
+ * radio) and with a trailing product count.
+ */
+export interface StorefrontFacetOptionProps {
+    value: string;
+    count: number;
+    selected: boolean;
+    type?: AttributeType;
+    onClick: () => void;
 }
 
 export type ViewportMode = 'desktop' | 'mobile';

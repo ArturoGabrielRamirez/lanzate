@@ -17,6 +17,16 @@ function PopoverTrigger({
   return <PopoverPrimitive.Trigger data-slot="popover-trigger" {...props} />
 }
 
+// Positions PopoverContent without PopoverTrigger's click-to-toggle behavior
+// — use this when open state is driven entirely by something else (e.g. an
+// input's focus/change handlers), so a click inside the anchor to reposition
+// the cursor doesn't also toggle the popover closed.
+function PopoverAnchor({
+  ...props
+}: React.ComponentProps<typeof PopoverPrimitive.Anchor>) {
+  return <PopoverPrimitive.Anchor data-slot="popover-anchor" {...props} />
+}
+
 function PopoverContent({
   className,
   align = "center",
@@ -40,4 +50,4 @@ function PopoverContent({
   )
 }
 
-export { Popover, PopoverTrigger, PopoverContent }
+export { Popover, PopoverTrigger, PopoverAnchor, PopoverContent }

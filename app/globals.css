@@ -158,6 +158,21 @@
   }
 }
 
+/* Storefront inputs: Chromium paints autofilled fields with its own
+   yellow/blue background (internally `:-internal-autofill-selected`) that
+   can only be overridden via the `:-webkit-autofill` inset box-shadow
+   trick — forces it back to white regardless of theme or browser. */
+.storefront-shell input:-webkit-autofill,
+.storefront-shell input:-webkit-autofill:hover,
+.storefront-shell input:-webkit-autofill:focus,
+.storefront-shell input:-webkit-autofill:active {
+  box-shadow: 0 0 0 1000px white inset !important;
+  -webkit-box-shadow: 0 0 0 1000px white inset !important;
+  -webkit-text-fill-color: var(--sf-text, #000) !important;
+  caret-color: var(--sf-text, #000);
+  transition: background-color 9999s ease-in-out 0s;
+}
+
 /* Barcode scanner scan line animation */
 @keyframes scan {
   0%, 100% { top: 0; }

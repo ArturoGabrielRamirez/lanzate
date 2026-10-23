@@ -99,6 +99,8 @@ export interface ProductListingPageProps {
  */
 export interface ProductDetailPageProps {
   params: Promise<{ subdomain: string; slug: string; locale: string }>;
+  /** `variant` pre-selects a variant on load — e.g. arriving from a variant card's link. */
+  searchParams: Promise<{ variant?: string }>;
 }
 
 // ---------------------------------------------------------------------------

@@ -1,6 +1,7 @@
 'use client'
 
 import { yupResolver } from '@hookform/resolvers/yup'
+import { ShoppingBag } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useState, useTransition } from 'react'
@@ -17,7 +18,9 @@ import {
 import { Title } from '@/features/global/components/typography/title/title'
 import { translateMessageKey } from '@/features/global/utils/translate-message-key'
 import { MarkdownRenderer } from '@/features/legal/components/markdown-renderer'
+import { resolveStorefrontCartPricesAction } from '@/features/sale-events/actions'
 import { Button } from '@/features/shadcn/components/ui/button'
+import { Card, CardContent } from '@/features/shadcn/components/ui/card'
 import { CheckoutBranchSection } from '@/features/storefront/components/checkout-branch-section'
 import { CheckoutCustomerInfoSection } from '@/features/storefront/components/checkout-customer-info-section'
 import { CheckoutDeliveryAddressSection } from '@/features/storefront/components/checkout-delivery-address-section'
@@ -25,6 +28,7 @@ import { CheckoutOrderSummary } from '@/features/storefront/components/checkout-
 import { CheckoutPaymentSection } from '@/features/storefront/components/checkout-payment-section'
 import { CheckoutStepCard } from '@/features/storefront/components/checkout-step-card'
 import { MpBricksWidget } from '@/features/storefront/components/mp-bricks-widget'
+import { STOREFRONT_PRODUCTS_ROUTE } from '@/features/storefront/constants'
 import { useCart } from '@/features/storefront/context/cart-context'
 import { createGuestStorefrontOrderAction } from '@/features/storefront/orders/actions/create-guest-storefront-order.action'
 import { createStorefrontOrderAction } from '@/features/storefront/orders/actions/create-storefront-order.action'
@@ -35,6 +39,7 @@ import type { CheckoutUiValues } from '@/features/storefront/orders/schemas/chec
 import type { CreateStorefrontOrderInput } from '@/features/storefront/orders/types/create-storefront-order.types'
 import type { CheckoutFormProps } from '@/features/storefront/types/checkout.types'
 import type { StorefrontBranch, StorefrontPaymentMethod } from '@/features/storefront/types/storefront-branches.types'
+import { Link } from '@/i18n/navigation'
 
 function buildFulfillmentInput(values: CheckoutUiValues) {
   if (values.fulfillmentType === 'DELIVERY') {
@@ -79,8 +84,9 @@ export function CheckoutForm({
 }: CheckoutFormProps) {
   const t = useTranslations('storefront.checkout')
   const tGlobal = useTranslations()
+  const tMethodLabel = useTranslations('storefront.orderTracking.paymentMethodLabel')
   const router = useRouter()
-  const { items, clearCart } = useCart()
+  const { items, clearCart, syncItemPrices } = useCart()
 
   const [branches, setBranches] = useState<StorefrontBranch[]>([])
   const [paymentMethods, setPaymentMethods] = useState<StorefrontPaymentMethod[]>([])
@@ -102,6 +108,13 @@ export function CheckoutForm({
 
   const clientReferenceId = useRef<string>(crypto.randomUUID())
 
+  // Cart items can be a days-old localStorage snapshot — kept in a ref so the
+  // price-reconciliation effect below can read the latest items without
+  // re-running every time syncItemPrices changes their identity.
+  const itemsRef = useRef(items)
+  itemsRef.current = items
+  const cartVariantIdsKey = items.map((item) => item.variantId).sort().join(',')
+
   const formMethods = useForm<CheckoutUiValues>({
     resolver: yupResolver(checkoutUiSchema) as unknown as Resolver<CheckoutUiValues>,
   })
@@ -113,6 +126,30 @@ export function CheckoutForm({
   } = formMethods
 
   const watchedFulfillmentType = watch('fulfillmentType')
+  const watchedCustomerName = watch('customerName')
+  const watchedCustomerEmail = watch('customerEmail')
+  const watchedStreet = watch('street')
+  const watchedNumber = watch('number')
+  const watchedCity = watch('city')
+  const watchedProvince = watch('province')
+  const watchedPostalCode = watch('postalCode')
+
+  // ── Reconcile cart prices against currently-running promotions ──────────────
+  // Runs once per distinct set of cart variants (not on every render) so the
+  // sidebar reflects what the order will actually be created with — never the
+  // source of truth for charging, which is resolved again, independently, at
+  // order creation time.
+  useEffect(() => {
+    if (itemsRef.current.length === 0) return
+    resolveStorefrontCartPricesAction({
+      storeId,
+      items: itemsRef.current.map((item) => ({ variantId: item.variantId, productId: item.productId })),
+    }).then((result) => {
+      if (!result.hasError && result.payload) {
+        syncItemPrices(result.payload)
+      }
+    })
+  }, [storeId, cartVariantIdsKey, syncItemPrices])
 
   // ── Fetch branches on mount ─────────────────────────────────────────────────
   useEffect(() => {
@@ -272,7 +309,57 @@ export function CheckoutForm({
     )
   }
 
+  // ── Empty cart — nothing to check out, send the buyer back to the catalog ──
+  if (items.length === 0) {
+    return (
+      <>
+        <Title as="h1" size="lg" className="border-none pb-0 mb-6" style={{ color: 'var(--sf-text)' }}>
+          {t('pageTitle')}
+        </Title>
+        <Card
+          style={{ backgroundColor: 'var(--sf-bg)', borderColor: 'color-mix(in srgb, var(--sf-text) 12%, transparent)' }}
+        >
+          <CardContent className="flex flex-col items-center gap-3 py-16 text-center">
+            <ShoppingBag
+              className="h-10 w-10"
+              style={{ color: 'color-mix(in srgb, var(--sf-text) 35%, transparent)' }}
+            />
+            <p className="text-lg font-semibold" style={{ color: 'var(--sf-text)' }}>
+              {t('emptyCart.title')}
+            </p>
+            <p className="max-w-xs text-sm" style={{ color: 'color-mix(in srgb, var(--sf-text) 60%, transparent)' }}>
+              {t('emptyCart.description')}
+            </p>
+            <Button
+              asChild
+              className="mt-2 text-white"
+              style={{ backgroundColor: 'var(--sf-primary)', borderRadius: 'var(--sf-radius)' }}
+            >
+              <Link href={`/s/${subdomain}${STOREFRONT_PRODUCTS_ROUTE}`}>{t('emptyCart.cta')}</Link>
+            </Button>
+          </CardContent>
+        </Card>
+      </>
+    )
+  }
+
   const selectedMethod = paymentMethods.find((m) => m.id === selectedPaymentMethodId) ?? null
+
+  // Display name for the order summary. Only custom (OTHER) methods use
+  // their configured label — standard methods always show the canonical
+  // translated name, same rule as CheckoutPaymentSection, the branch
+  // payment-methods admin config, and the POS.
+  const paymentMethodName = selectedMethod
+    ? selectedMethod.customKey
+      ? selectedMethod.label || selectedMethod.type
+      : (() => {
+          try {
+            return tMethodLabel(selectedMethod.type as Parameters<typeof tMethodLabel>[0])
+          } catch {
+            return selectedMethod.type
+          }
+        })()
+    : null
 
   // Branch-level rates override store-level rates
   const effectiveShippingFlatRate = selectedBranchRates.flatRate ?? shippingFlatRate
@@ -281,6 +368,26 @@ export function CheckoutForm({
   // Step numbers shift depending on whether the delivery-address step is shown
   const showAddressStep = watchedFulfillmentType === 'DELIVERY'
   const paymentStepNumber = showAddressStep ? 4 : 3
+
+  // ── Step gating — each card "lights up" only once the required fields of
+  // the previous step are filled in, so the flow reads as a progressive
+  // checklist rather than a flat stack of equally-prominent cards. ─────────
+  const isFilled = (value?: string | null) => Boolean(value && value.trim().length > 0)
+
+  const customerInfoComplete = isFilled(watchedCustomerName) && isFilled(watchedCustomerEmail)
+  const branchComplete = Boolean(selectedBranchId) && Boolean(selectedFulfillmentType)
+  const addressComplete =
+    isFilled(watchedStreet) &&
+    isFilled(watchedNumber) &&
+    isFilled(watchedCity) &&
+    isFilled(watchedProvince) &&
+    isFilled(watchedPostalCode)
+
+  const branchStepActive = customerInfoComplete
+  const addressStepActive = branchStepActive && branchComplete
+  const paymentStepActive = showAddressStep
+    ? addressStepActive && addressComplete
+    : branchStepActive && branchComplete
 
   return (
     <>
@@ -291,13 +398,17 @@ export function CheckoutForm({
       </Title>
 
       <FormProvider {...formMethods}>
-      <div className="grid gap-8 lg:grid-cols-[1fr_320px] items-start">
+      {/* No `items-start` here: the summary column's wrapper div is the actual
+          grid item, and it needs to stretch to the row's full height so the
+          sticky card inside it has room to stay pinned while the (taller)
+          form column scrolls past. */}
+      <div className="grid gap-8 lg:grid-cols-[1fr_500px]">
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           <CheckoutStepCard step={1} title={t('customerInfo.title')}>
             <CheckoutCustomerInfoSection />
           </CheckoutStepCard>
 
-          <CheckoutStepCard step={2} title={t('branch.title')}>
+          <CheckoutStepCard step={2} title={t('branch.title')} isActive={branchStepActive}>
             <CheckoutBranchSection
               branches={branches}
               branchesLoading={branchesLoading}
@@ -312,12 +423,12 @@ export function CheckoutForm({
           </CheckoutStepCard>
 
           {showAddressStep && (
-            <CheckoutStepCard step={3} title={t('deliveryAddress.title')}>
+            <CheckoutStepCard step={3} title={t('deliveryAddress.title')} isActive={addressStepActive}>
               <CheckoutDeliveryAddressSection />
             </CheckoutStepCard>
           )}
 
-          <CheckoutStepCard step={paymentStepNumber} title={t('payment.title')}>
+          <CheckoutStepCard step={paymentStepNumber} title={t('payment.title')} isActive={paymentStepActive}>
             <CheckoutPaymentSection
               paymentMethods={paymentMethods}
               methodsLoading={methodsLoading}
@@ -357,6 +468,7 @@ export function CheckoutForm({
             shippingFlatRate={effectiveShippingFlatRate}
             shippingFreeAbove={effectiveShippingFreeAbove}
             fulfillmentType={selectedFulfillmentType}
+            paymentMethodName={paymentMethodName}
           />
         </div>
       </div>

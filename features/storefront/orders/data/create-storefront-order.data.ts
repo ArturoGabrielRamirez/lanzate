@@ -1,5 +1,6 @@
 import { Prisma } from '@prisma/client'
 
+import { resolveEffectivePricesBatch } from '@/features/sale-events/services/resolve-effective-prices-batch.service'
 import { createInventoryReservation } from '@/features/sales/data/create-inventory-reservation.data'
 import { getLastSaleNumberData } from '@/features/sales/data/get-last-sale-number.data'
 import { getVariantPricesData } from '@/features/sales/data/get-variant-prices.data'
@@ -85,6 +86,16 @@ export async function createStorefrontOrderData(
 
     const pricesMap = await getVariantPricesData(variantIds, tx)
 
+    // Resolve the real effective price per line against currently-running
+    // SaleEvents — never trusts any price from the client (checkout never
+    // sends one). The full cart's productIds are passed so BUNDLE+COMBO_PRICE
+    // events can qualify too, since the complete order is already known here.
+    const effectivePrices = await resolveEffectivePricesBatch(
+      items.map((i) => ({ variantId: i.variantId, productId: i.productId })),
+      storeId,
+      items.map((i) => i.productId),
+    )
+
     // Sort by variantId before acquiring row locks to prevent deadlocks when
     // concurrent orders share overlapping variants locked in different orders.
     const sortedItems = [...items].sort((a, b) => a.variantId.localeCompare(b.variantId))
@@ -93,9 +104,18 @@ export async function createStorefrontOrderData(
     }
 
     const subtotal = items.reduce((sum, item) => {
-      const price = pricesMap.get(item.variantId)
-      if (!price) throw new Error(`Price not found for variant ${item.variantId}`)
-      return sum.add(price.mul(item.quantity))
+      const listPrice = pricesMap.get(item.variantId)
+      if (!listPrice) throw new Error(`Price not found for variant ${item.variantId}`)
+      const effectivePrice = effectivePrices.get(item.variantId)?.effectivePrice ?? listPrice.toNumber()
+      return sum.add(new Decimal(effectivePrice).mul(item.quantity))
+    }, new Decimal(0))
+
+    const discountTotal = items.reduce((sum, item) => {
+      const listPrice = pricesMap.get(item.variantId)
+      if (!listPrice) return sum
+      const effectivePrice = effectivePrices.get(item.variantId)?.effectivePrice ?? listPrice.toNumber()
+      const lineDiscount = listPrice.sub(new Decimal(effectivePrice)).mul(item.quantity)
+      return sum.add(lineDiscount)
     }, new Decimal(0))
 
     // Fetch branch delivery settings within the transaction to resolve the effective rate.
@@ -146,6 +166,7 @@ export async function createStorefrontOrderData(
         subtotal,
         shippingTotal,
         total,
+        discountTotal,
 
         lifecycleStatus: 'OPEN',
         paymentStatus: 'UNPAID',
@@ -197,13 +218,15 @@ export async function createStorefrontOrderData(
     )
 
     const orderItemsData = items.map((item) => {
-      const price = pricesMap.get(item.variantId)
-      if (!price) throw new Error(`Price not found for variant ${item.variantId}`)
+      const listPrice = pricesMap.get(item.variantId)
+      if (!listPrice) throw new Error(`Price not found for variant ${item.variantId}`)
 
       const snapshot = snapshotMap.get(item.productId)
       if (!snapshot) throw new Error(`Product snapshot not found: ${item.productId}`)
 
-      const lineSubtotal = price.mul(item.quantity)
+      const effectivePrice = new Decimal(effectivePrices.get(item.variantId)?.effectivePrice ?? listPrice.toNumber())
+      const lineDiscount = listPrice.sub(effectivePrice).mul(item.quantity)
+      const lineSubtotal = effectivePrice.mul(item.quantity)
 
       return {
         orderId: createdOrder.id,
@@ -213,10 +236,10 @@ export async function createStorefrontOrderData(
         quantity: item.quantity,
 
         currency: 'ARS',
-        unitPrice: price,
-        price,
+        unitPrice: listPrice,
+        price: effectivePrice,
         lineSubtotal,
-        lineDiscount: new Decimal(0),
+        lineDiscount,
         lineTax: new Decimal(0),
         lineTotal: lineSubtotal,
 

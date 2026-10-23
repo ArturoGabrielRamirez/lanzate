@@ -25,6 +25,23 @@ let testStoreId: string;
 let testProductId: string;
 let testAttributeId: string;
 
+// ProductAttribute.definitionId is required — tests create/reuse a canonical
+// StoreAttributeDefinition per (store, normalized name) via upsert, mirroring
+// resolveAttributeDefinition's matching rule without importing app code into
+// these model-level tests.
+async function getOrCreateAttributeDefinition(
+  storeId: string,
+  name: string,
+  type: 'TEXT' | 'NUMBER' | 'COLOR' | 'IMAGE'
+) {
+  const normalizedName = name.trim().toLowerCase();
+  return prisma.storeAttributeDefinition.upsert({
+    where: { storeId_normalizedName: { storeId, normalizedName } },
+    create: { storeId, name, normalizedName, type },
+    update: {},
+  });
+}
+
 // Clean up test data before and after all tests
 beforeAll(async () => {
   // Clean up any existing test data in reverse order of dependencies
@@ -221,11 +238,13 @@ describe('Product Model', () => {
 describe('ProductAttribute Model', () => {
   it('should create ProductAttribute with AttributeType enum (TEXT, NUMBER, COLOR, IMAGE)', async () => {
     // Test TEXT attribute type
+    const sizeDefinition = await getOrCreateAttributeDefinition(testStoreId, 'Size', 'TEXT');
     const textAttribute = await prisma.productAttribute.create({
       data: {
         name: 'Size',
         type: 'TEXT',
         productId: testProductId,
+        definitionId: sizeDefinition.id,
       },
     });
     testAttributeId = textAttribute.id;
@@ -238,31 +257,37 @@ describe('ProductAttribute Model', () => {
     expect(textAttribute.updatedAt).toBeInstanceOf(Date);
 
     // Test NUMBER attribute type
+    const weightDefinition = await getOrCreateAttributeDefinition(testStoreId, 'Weight', 'NUMBER');
     const numberAttribute = await prisma.productAttribute.create({
       data: {
         name: 'Weight',
         type: 'NUMBER',
         productId: testProductId,
+        definitionId: weightDefinition.id,
       },
     });
     expect(numberAttribute.type).toBe('NUMBER');
 
     // Test COLOR attribute type
+    const colorDefinition = await getOrCreateAttributeDefinition(testStoreId, 'Color', 'COLOR');
     const colorAttribute = await prisma.productAttribute.create({
       data: {
         name: 'Color',
         type: 'COLOR',
         productId: testProductId,
+        definitionId: colorDefinition.id,
       },
     });
     expect(colorAttribute.type).toBe('COLOR');
 
     // Test IMAGE attribute type
+    const patternDefinition = await getOrCreateAttributeDefinition(testStoreId, 'Pattern', 'IMAGE');
     const imageAttribute = await prisma.productAttribute.create({
       data: {
         name: 'Pattern',
         type: 'IMAGE',
         productId: testProductId,
+        definitionId: patternDefinition.id,
       },
     });
     expect(imageAttribute.type).toBe('IMAGE');
@@ -340,11 +365,13 @@ describe('Product-Attribute-Value Relationships', () => {
       },
     });
 
+    const tempDefinition = await getOrCreateAttributeDefinition(testStoreId, 'Temp Attribute', 'TEXT');
     const tempAttribute = await prisma.productAttribute.create({
       data: {
         name: 'Temp Attribute',
         type: 'TEXT',
         productId: tempProduct.id,
+        definitionId: tempDefinition.id,
       },
     });
 
@@ -374,6 +401,9 @@ describe('Product-Attribute-Value Relationships', () => {
   });
 
   it('should fetch full product hierarchy with store, attributes, and values', async () => {
+    const materialDefinition = await getOrCreateAttributeDefinition(testStoreId, 'Material', 'TEXT');
+    const colorDefinition = await getOrCreateAttributeDefinition(testStoreId, 'Color', 'COLOR');
+
     // Create a product with full hierarchy
     const fullProduct = await prisma.product.create({
       data: {
@@ -386,6 +416,7 @@ describe('Product-Attribute-Value Relationships', () => {
             {
               name: 'Material',
               type: 'TEXT',
+              definitionId: materialDefinition.id,
               values: {
                 create: [
                   { value: 'Cotton' },
@@ -396,6 +427,7 @@ describe('Product-Attribute-Value Relationships', () => {
             {
               name: 'Color',
               type: 'COLOR',
+              definitionId: colorDefinition.id,
               values: {
                 create: [
                   { value: '#FF0000' },

@@ -519,6 +519,7 @@ model Store {
   whatsappSessions WhatsappSession[]
   notifications    Notification[]
   alertDismissals  StoreAlertDismissal[]
+  attributeDefinitions StoreAttributeDefinition[]
 
   @@index([subdomain])
   @@index([ownerId])
@@ -814,21 +815,56 @@ model Product {
 }
 
 model ProductAttribute {
-  id        String        @id @default(cuid())
-  name      String
-  type      AttributeType
-  productId String        @map("product_id")
+  id           String        @id @default(cuid())
+  name         String
+  type         AttributeType
+  productId    String        @map("product_id")
+  // Links this product-scoped attribute row to the store's canonical
+  // vocabulary — this row's name/type are always written as a copy of
+  // definition.name/definition.type (see resolveAttributeDefinition), so
+  // every row sharing a definitionId is guaranteed to agree on both.
+  definitionId String        @map("definition_id")
 
   // Timestamps
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
   // Relations
-  product Product                 @relation(fields: [productId], references: [id], onDelete: Cascade)
-  values  ProductAttributeValue[]
+  product    Product                  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  definition StoreAttributeDefinition @relation(fields: [definitionId], references: [id], onDelete: Restrict)
+  values     ProductAttributeValue[]
 
   @@index([productId])
+  @@index([definitionId])
   @@map("product_attributes")
+}
+
+// Canonical, per-store attribute vocabulary ("Color", "Talle", ...). Exists so
+// cross-product facet aggregation (storefront filters) and the create-product
+// attribute-name autocomplete both key off a real identity instead of fuzzy
+// string matching — without this, "Tamaño"/"Tamanio"/a duplicate "Tamaño"
+// would be three unrelated ProductAttribute rows with nothing linking them.
+model StoreAttributeDefinition {
+  id             String        @id @default(cuid())
+  storeId        String        @map("store_id")
+  // Canonical display casing — whichever casing was used the first time this
+  // normalizedName was seen for this store.
+  name           String
+  // trim().toLowerCase() of `name` — the actual uniqueness/matching key, so
+  // "Color"/"color"/" Color " all resolve to the same definition.
+  normalizedName String        @map("normalized_name")
+  type           AttributeType
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  store      Store              @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  attributes ProductAttribute[]
+
+  @@unique([storeId, normalizedName])
+  @@index([storeId])
+  @@map("store_attribute_definitions")
 }
 
 model ProductAttributeValue {

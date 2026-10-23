@@ -20,13 +20,17 @@ interface CheckoutStepCardProps {
   step: number
   title: string
   children: React.ReactNode
+  /** Whether the previous step is complete. Defaults to true (step 1 is always active). */
+  isActive?: boolean
 }
 
-export function CheckoutStepCard({ step, title, children }: CheckoutStepCardProps) {
+export function CheckoutStepCard({ step, title, children, isActive = true }: CheckoutStepCardProps) {
   return (
     <BaseCard
       padding="none"
       rounded="xl"
+      inert={!isActive}
+      className={`transition-opacity duration-300 ${isActive ? '' : 'opacity-50'}`}
       style={{
         backgroundColor: 'var(--sf-bg)',
         borderColor: 'color-mix(in srgb, var(--sf-text) 12%, transparent)',

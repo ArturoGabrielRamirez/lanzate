@@ -21,8 +21,12 @@ export function CheckoutPaymentSection({
   const t = useTranslations('storefront.checkout')
   const tMethodLabel = useTranslations('storefront.orderTracking.paymentMethodLabel')
 
-  function getMethodDisplayName(type: string, label: string | null): string {
-    if (label) return label
+  // Only custom (OTHER) methods use their configured label as the display
+  // name — standard methods always show the canonical translated name, same
+  // as the branch payment-methods admin config and the POS. A standard
+  // method's `label` field isn't meant to override its display name.
+  function getMethodDisplayName(type: string, label: string | null, customKey: string | null): string {
+    if (customKey) return label || type
     try { return tMethodLabel(type as Parameters<typeof tMethodLabel>[0]) }
     catch { return type }
   }
@@ -64,7 +68,7 @@ export function CheckoutPaymentSection({
                     <MethodIcon className={`h-4 w-4 ${methodIconClassName}`} />
                   </span>
                 }
-                label={getMethodDisplayName(method.type, method.label)}
+                label={getMethodDisplayName(method.type, method.label, method.customKey)}
                 description={
                   method.surchargeValue > 0 ? (
                     <span style={sfMutedText}>

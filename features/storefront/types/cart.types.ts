@@ -11,10 +11,23 @@ export interface CartItem {
   variantId: string
   productId: string
   quantity: number
-  /** Price snapshot captured at the moment the item was added to the cart. */
+  /** Price snapshot captured at the moment the item was added to the cart. Reflects any active promo. */
   unitPrice: number
   productName: string
+  sku: string
   imageUrl: string | null
+  /** Name of the active SaleEvent applied to unitPrice, when one qualifies. */
+  eventName?: string | null
+  /** Catalog price before any promo — shown struck through when it differs from unitPrice. */
+  listPrice?: number
+}
+
+/** One reconciled price, from a server-side revalidation against running SaleEvents. */
+export interface CartPriceSync {
+  variantId: string
+  unitPrice: number
+  listPrice: number
+  eventName: string | null
 }
 
 // ── Cart state ────────────────────────────────────────────────────────────────
@@ -34,6 +47,8 @@ export interface CartMutations {
   clearCart: () => void
   setBranch: (branchId: string | null) => void
   setFulfillmentType: (type: 'PICKUP' | 'DELIVERY' | null) => void
+  /** Reconciles unitPrice/eventName for the given variants against a fresh server read. */
+  syncItemPrices: (updates: CartPriceSync[]) => void
 }
 
 // ── Context value ─────────────────────────────────────────────────────────────
@@ -55,7 +70,9 @@ export interface AddToCartVariantProps {
   variantId: string
   productId: string
   unitPrice: number
+  listPrice?: number
   productName: string
+  sku: string
   imageUrl: string | null
 }
 
@@ -75,6 +92,9 @@ export interface CartDrawerProps {
 
 export interface ProductAddToCartSectionProps {
   variants: import('@/features/products/types/product-detail.types').VariantWithRelations[]
+  productName: string
   storeId: string
   branchId: string | null
+  /** Pre-selects this variant instead of defaulting to variants[0] — e.g. arriving via a variant card's `?variant=` link. */
+  initialVariantId?: string
 }

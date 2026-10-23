@@ -5173,7 +5173,13 @@
   },
   "storefront": {
     "header": {
+      "home": "Home",
       "products": "Products",
+      "myOrders": "My orders",
+      "mobileMenu": {
+        "title": "Navigation",
+        "login": "Log in"
+      },
       "accountMenu": {
         "title": "My account",
         "myOrders": "My orders",
@@ -5204,19 +5210,41 @@
       "priceNotAvailable": "Price not available",
       "variantFallbackName": "Variant"
     },
+    "variantSelector": {
+      "outOfStock": "Out of stock",
+      "lowStock": "{quantity} units left",
+      "inStock": "{quantity} available"
+    },
     "products": {
       "heading": "All products",
       "metaTitle": "Products",
       "metaDesc": "Explore the complete catalog of {name}"
     },
     "footer": {
-      "rights": ". All rights reserved."
+      "rights": ". All rights reserved.",
+      "contactHeading": "Contact",
+      "hoursHeading": "Hours",
+      "open24h": "Open 24 hours",
+      "openNow": "Open now",
+      "closedNow": "Closed now",
+      "todayHours": "Today {open} to {close}",
+      "salesTermsLink": "Sales terms"
     },
     "featuredProducts": {
       "comingSoon": "Products coming soon.",
       "headingFeatured": "Featured products",
       "headingLatest": "Latest products",
       "viewAll": "View full catalog →"
+    },
+    "promotions": {
+      "heading": "Promotions",
+      "emptyTitle": "No promotions yet",
+      "emptyDescription": "There are no active promotions right now. Check back soon for discounts and special offers.",
+      "percentageOff": "{value}% OFF",
+      "fixedPrice": "Special price ${value}",
+      "comboPrice": "Combo for ${value}",
+      "validUntil": "Valid until {date}",
+      "ongoing": "Active promotion"
     },
     "hero": {
       "defaultTitle": "Welcome to {name}",
@@ -5259,6 +5287,11 @@
       "next": "Next",
       "sortBy": "Sort by"
     },
+    "filters": {
+      "title": "Filters",
+      "clear": "Clear",
+      "done": "Done"
+    },
     "cart": {
       "empty": "Your cart is empty",
       "title": "Your cart",
@@ -5278,7 +5311,9 @@
         "total": "Total",
         "surcharge": "Surcharge",
         "shipping": "Shipping",
-        "shippingFree": "Free"
+        "shippingFree": "Free",
+        "fulfillmentMethod": "Delivery",
+        "paymentMethod": "Payment method"
       },
       "customerInfo": {
         "title": "Your information",
@@ -5339,6 +5374,11 @@
         "fallbackContent": "By confirming your purchase, you accept the sales conditions of {storeName} and the applicable return policy.",
         "acceptButton": "I accept and confirm",
         "cancelButton": "Cancel"
+      },
+      "emptyCart": {
+        "title": "Your cart is empty",
+        "description": "Add products to your cart to continue with checkout.",
+        "cta": "View products"
       }
     },
     "orderTracking": {
@@ -5433,6 +5473,10 @@
         "refundedAgo": "Refund processed {time} ago",
         "refresh": "Refresh",
         "refreshing": "Refreshing..."
+      },
+      "pageHeader": {
+        "title": "Order #{num}",
+        "subtitle": "Track your order status at {name}"
       }
     },
     "myOrders": {
@@ -5478,8 +5522,14 @@
       "title": "Profile",
       "subtitle": "Your account information at {name}",
       "email": "Email address",
-      "memberSince": "Member since {date}",
-      "viewOrders": "View my orders"
+      "viewOrders": "View my orders",
+      "activitySummary": "{count, plural, one {# order} other {# orders}} · {total} spent",
+      "noOrdersYet": "You haven't placed your first order at {name} yet",
+      "exploreProducts": "Explore products",
+      "ordersSectionTitle": "Your orders at {name}",
+      "viewAllOrders": "View all my orders ({count})",
+      "viewPublicProfile": "View public profile",
+      "accountSettings": "Account settings"
     },
     "postCheckout": {
       "closeAria": "Close",

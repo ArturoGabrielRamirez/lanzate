@@ -12,6 +12,7 @@ export async function getStorefrontPaymentMethodsData(
         id: true,
         method: true,
         label: true,
+        customKey: true,
         surchargeType: true,
         surchargeValue: true,
       },
@@ -33,6 +34,7 @@ export async function getStorefrontPaymentMethodsData(
       id: m.id,
       type: m.method,
       label: m.label,
+      customKey: m.customKey,
       surchargeType: m.surchargeType,
       surchargeValue: m.surchargeValue.toNumber(),
     }))

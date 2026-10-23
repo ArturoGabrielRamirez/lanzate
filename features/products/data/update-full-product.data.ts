@@ -4,6 +4,7 @@ import { hasUndeclaredStockData } from '@/features/product-expiry/data/has-undec
 import { LOW_STOCK_DEFAULT_THRESHOLD } from '@/features/products/constants';
 import { archiveOrDeleteVariantData } from '@/features/products/data/archive-or-delete-variant.data';
 import type { UpdateFullProductInput, ProductWithAllRelations } from '@/features/products/types/product.types';
+import { resolveAttributeDefinition } from '@/features/products/utils/resolve-attribute-definition';
 import { prisma } from '@/lib/prisma';
 
 /**
@@ -69,6 +70,11 @@ export async function updateFullProductData(
 
         // 2. Replace attributes if provided (delete existing, create new)
         if (input.attributes) {
+            const { storeId } = await tx.product.findUniqueOrThrow({
+                where: { id: productId },
+                select: { storeId: true },
+            });
+
             // Delete existing attributes (cascades to values via Prisma)
             await tx.productAttribute.deleteMany({
                 where: { productId },
@@ -76,11 +82,13 @@ export async function updateFullProductData(
 
             // Create new attributes
             for (const attr of input.attributes) {
+                const definition = await resolveAttributeDefinition(tx, storeId, attr.name, attr.type);
                 await tx.productAttribute.create({
                     data: {
-                        name: attr.name,
-                        type: attr.type,
+                        name: definition.name,
+                        type: definition.type,
                         productId,
+                        definitionId: definition.id,
                         values: {
                             create: attr.values.map((v) => ({
                                 id: v.id,

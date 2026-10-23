@@ -32,6 +32,7 @@ export function CheckoutOrderSummary({
   shippingFlatRate,
   shippingFreeAbove,
   fulfillmentType,
+  paymentMethodName,
 }: CheckoutOrderSummaryProps) {
   const t = useTranslations('storefront.checkout')
   const { items } = useCart()
@@ -73,7 +74,7 @@ export function CheckoutOrderSummary({
 
   return (
     <Card
-      className="sticky top-4 overflow-hidden py-0"
+      className="sticky top-20 overflow-hidden py-0"
       style={{ backgroundColor: 'var(--sf-bg)', ...sfBorder }}
     >
       <CardHeader className="border-b py-4" style={sfBorder}>
@@ -84,17 +85,49 @@ export function CheckoutOrderSummary({
       <CardContent className="space-y-3 py-4">
         {/* Line items */}
         <div className="space-y-2">
-          {items.map((item) => (
-            <div key={item.variantId} className="flex items-start justify-between gap-2 text-sm">
-              <span style={sfMutedText}>
-                {item.productName}{' '}
-                <span className="text-xs">× {item.quantity}</span>
-              </span>
-              <span className="shrink-0 font-medium" style={{ color: 'var(--sf-text)' }}>
-                ${formatNumber(item.unitPrice * item.quantity, { minimumFractionDigits: 2 })}
-              </span>
-            </div>
-          ))}
+          {items.map((item) => {
+            const hasPromo = item.listPrice != null && item.listPrice > item.unitPrice
+
+            return (
+              <div key={item.variantId} className="flex items-start justify-between gap-2 text-sm">
+                {/* Left: product name + variant, then SKU + promo badge below */}
+                <div className="flex flex-col gap-0.5">
+                  <span style={{ color: 'var(--sf-text)' }}>
+                    {item.productName} <span className="text-xs" style={sfMutedText}>× {item.quantity}</span>
+                  </span>
+                  <span className="flex items-center gap-1.5 text-xs" style={sfMutedText}>
+                    {item.sku}
+                    {item.eventName && (
+                      <span
+                        className="inline-block rounded-full px-1.5 py-0.5 text-xs font-semibold"
+                        style={{
+                          backgroundColor: 'color-mix(in srgb, var(--sf-primary) 15%, transparent)',
+                          color: 'var(--sf-primary)',
+                        }}
+                      >
+                        {item.eventName}
+                      </span>
+                    )}
+                  </span>
+                </div>
+
+                {/* Right: original price, then promo price below when it applies */}
+                <div className="flex shrink-0 flex-col items-end gap-0.5">
+                  <span
+                    className={hasPromo ? 'text-xs line-through' : 'font-medium'}
+                    style={hasPromo ? sfMutedText : { color: 'var(--sf-text)' }}
+                  >
+                    ${formatNumber((item.listPrice ?? item.unitPrice) * item.quantity, { minimumFractionDigits: 2 })}
+                  </span>
+                  {hasPromo && (
+                    <span className="font-medium" style={{ color: 'var(--sf-text)' }}>
+                      ${formatNumber(item.unitPrice * item.quantity, { minimumFractionDigits: 2 })}
+                    </span>
+                  )}
+                </div>
+              </div>
+            )
+          })}
         </div>
 
         <Separator style={sfBorder} />
@@ -129,6 +162,24 @@ export function CheckoutOrderSummary({
             )}
           </span>
         </div>
+
+        {/* Fulfillment type — shown once the buyer picks pickup or delivery */}
+        {fulfillmentType && (
+          <div className="flex justify-between text-sm">
+            <span style={sfMutedText}>{t('orderSummary.fulfillmentMethod')}</span>
+            <span style={{ color: 'var(--sf-text)' }}>
+              {fulfillmentType === 'PICKUP' ? t('fulfillment.pickup') : t('fulfillment.delivery')}
+            </span>
+          </div>
+        )}
+
+        {/* Payment method — shown once the buyer selects one */}
+        {paymentMethodName && (
+          <div className="flex justify-between text-sm">
+            <span style={sfMutedText}>{t('orderSummary.paymentMethod')}</span>
+            <span style={{ color: 'var(--sf-text)' }}>{paymentMethodName}</span>
+          </div>
+        )}
 
         {/* Surcharge (only when a payment method with surcharge is selected) */}
         {surchargeValue > 0 && (

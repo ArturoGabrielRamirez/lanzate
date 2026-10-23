@@ -22,6 +22,8 @@
 
 import { PRODUCT_DEFAULT_PAGE_SIZE } from '@/features/products/constants';
 import type { GetProductsFilters, PaginatedProducts } from '@/features/products/types/product.types';
+import { buildVariantAttributeWhere } from '@/features/products/utils/build-attribute-where';
+import { buildBaseProductWhere } from '@/features/products/utils/build-product-where';
 import { prisma } from '@/lib/prisma';
 
 import type { Prisma } from '@prisma/client';
@@ -35,40 +37,16 @@ export async function getProductsData(
   const sortBy = filters.sortBy ?? 'createdAt';
   const sortOrder = filters.sortOrder ?? 'desc';
 
-  // Build where clause
-  const where: Prisma.ProductWhereInput = {
-    storeId: filters.storeId,
-  };
+  // Shared with getProductFacetsData so the listing and its facet counts can
+  // never silently disagree on what counts as "matching" (see
+  // buildBaseProductWhere's doc comment).
+  const where = buildBaseProductWhere(filters);
+  const matchingVariantWhere = buildVariantAttributeWhere(filters.attributes);
 
   // Quota count should ignore filters and include all statuses
   const whereAll: Prisma.ProductWhereInput = {
     storeId: filters.storeId,
   };
-
-  // Add optional filters. No explicit status filter = default listing, which
-  // excludes ARCHIVED — deleting a product with order history archives it
-  // under the hood (see deleteProductService) and it must disappear from the
-  // default view just like a hard delete would. Archived products are only
-  // reachable by explicitly filtering for status "ARCHIVED".
-  if (filters.status) {
-    where.status = filters.status;
-  } else {
-    where.status = { not: 'ARCHIVED' };
-  }
-  if (filters.isDigital !== undefined) where.isDigital = filters.isDigital;
-  if (filters.isFeatured !== undefined) where.isFeatured = filters.isFeatured;
-  if (filters.isNew !== undefined) where.isNew = filters.isNew;
-
-  // Add search filter (search in name, description, slug, and variant SKUs)
-  if (filters.search) {
-    where.OR = [
-      { name: { contains: filters.search, mode: 'insensitive' } },
-      { description: { contains: filters.search, mode: 'insensitive' } },
-      { slug: { contains: filters.search, mode: 'insensitive' } },
-      { variants: { some: { sku: { contains: filters.search, mode: 'insensitive' }, deletedAt: null } } },
-      { variants: { some: { barcode: { contains: filters.search, mode: 'insensitive' }, deletedAt: null } } },
-    ];
-  }
 
   // Build orderBy clause
   let orderBy: Prisma.ProductOrderByWithRelationInput;
@@ -102,7 +80,7 @@ export async function getProductsData(
           },
         },
         variants: {
-          where: { deletedAt: null },
+          where: { deletedAt: null, ...matchingVariantWhere },
           include: {
             inventory: {
               where: filters.branchId ? { branchId: filters.branchId } : undefined,

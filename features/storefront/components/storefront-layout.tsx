@@ -27,6 +27,7 @@ export function StorefrontLayout({
 
     return (
         <div
+            className="storefront-shell"
             style={
                 {
                     '--sf-primary': theme.primaryColor,
