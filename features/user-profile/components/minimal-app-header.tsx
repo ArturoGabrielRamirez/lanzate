@@ -19,11 +19,16 @@ import { Link } from '@/i18n/navigation';
  * reason. Visually matches IndustrialLandingHeader/PrivateHeaderShell
  * (sticky, border-b, bg-card/95, backdrop-blur) to keep the chrome swap
  * unobtrusive.
+ *
+ * Uses the `container mx-auto px-4` pattern (same as the page body below —
+ * see user-profile-header.tsx / page.tsx) rather than IndustrialLandingHeader's
+ * fixed `max-w-[1280px]` frame, so its content edges line up with the rest
+ * of the page instead of the landing "sheet" width.
  */
 export function MinimalAppHeader() {
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border bg-card/95 backdrop-blur-sm">
-      <div className="mx-auto flex w-full max-w-[1280px] items-center justify-between gap-4 px-4 py-4 md:px-10 lg:px-16">
+      <div className="container mx-auto flex w-full items-center justify-between gap-4 px-4 py-4">
         <Link href={AUTH_DASHBOARD_ROUTE} className="shrink-0">
           <Brand size="sm" />
         </Link>
