@@ -8,14 +8,26 @@ export const selectableChipVariants = cva(
                 true: "border-primary bg-primary/10 text-primary",
                 false: "border-border bg-transparent text-muted-foreground hover:bg-muted hover:text-foreground",
             },
+            tone: {
+                default: "",
+                warning: "",
+            },
             size: {
                 sm: "px-1.5 py-1 text-[10px]",
                 md: "px-2.5 py-1.5 text-xs",
                 lg: "px-3 py-2 text-sm",
             },
         },
+        compoundVariants: [
+            {
+                selected: true,
+                tone: "warning",
+                className: "border-yellow-500/50 bg-yellow-500/20 text-yellow-700 dark:text-yellow-400",
+            },
+        ],
         defaultVariants: {
             selected: false,
+            tone: "default",
             size: "md",
         },
     }
