@@ -7,6 +7,7 @@ import { useState } from 'react';
 
 
 import { Badge } from '@/features/global/components/badge/badge';
+import { Button } from '@/features/global/components/button/button';
 import { DataTable } from '@/features/global/components/table';
 import type { ColumnDef } from '@/features/global/types/data-table';
 import { SaleEventDetailSheet } from '@/features/sale-events/components/sale-event-detail-sheet';
@@ -57,13 +58,13 @@ export function SaleEventsTable({
       sortable: true,
       cell: (_value, row) => (
         <span className="inline-flex items-center gap-1">
-          <button
-            type="button"
+          <Button
+            variant="link"
             onClick={() => handleEventNameClick(row)}
-            className="text-left font-medium hover:underline focus-visible:outline-none focus-visible:underline"
+            className="h-auto p-0 text-left font-medium text-foreground!"
           >
             {row.name}
-          </button>
+          </Button>
           {expiredEventIds.has(row.id) && (
             <Tooltip>
               <TooltipTrigger asChild>

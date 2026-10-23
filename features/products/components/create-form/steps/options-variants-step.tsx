@@ -1653,14 +1653,15 @@ export function OptionsVariantsStep({
                               className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-primary/10 text-primary text-sm font-medium shrink-0"
                             >
                               {value.value}
-                              <button
-                                type="button"
+                              <Button
+                                variant="ghost"
+                                size="icon-xs"
                                 onClick={(e) => { e.stopPropagation(); handleRemoveDraftValue(value.id); }}
-                                className="hover:text-destructive transition-colors"
+                                className="size-4 text-primary! hover:text-destructive!"
                                 aria-label={`Eliminar ${value.value}`}
                               >
                                 <X className="h-3 w-3" />
-                              </button>
+                              </Button>
                             </motion.span>
                           ))}
                         </AnimatePresence>

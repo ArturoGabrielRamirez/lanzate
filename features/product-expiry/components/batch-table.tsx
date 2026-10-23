@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { Badge } from '@/features/global/components/badge/badge';
+import { Button } from '@/features/global/components/button/button';
 import { DataTable } from '@/features/global/components/table';
 import { Typography } from '@/features/global/components/typography/typography/typography';
 import type { ColumnDef } from '@/features/global/types/data-table';
@@ -117,10 +118,11 @@ export function BatchTable({
 
       {closedBatches.length > 0 && (
         <div className="flex flex-col gap-2">
-          <button
-            type="button"
+          <Button
+            variant="ghost"
+            size="xs"
             onClick={() => setShowHistory((v) => !v)}
-            className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors self-start"
+            className="self-start text-muted-foreground!"
           >
             {showHistory ? (
               <>
@@ -133,7 +135,7 @@ export function BatchTable({
                 {t('table.showHistory', { count: closedBatches.length })}
               </>
             )}
-          </button>
+          </Button>
 
           {showHistory && (
             <div className="opacity-60">

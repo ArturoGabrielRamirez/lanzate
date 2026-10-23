@@ -337,24 +337,26 @@ export function NaviChatCard({
                   </Button>
                 )}
                 {!showPicker && (
-                  <button
-                    type="button"
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
                     onClick={startNewConversation}
-                    className="text-muted-foreground hover:text-foreground transition-colors p-1 rounded"
+                    className="text-muted-foreground!"
                     aria-label="Nueva conversación"
                     title="Nueva conversación"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
-                  </button>
+                  </Button>
                 )}
-                <button
-                  type="button"
+                <Button
+                  variant="ghost"
+                  size="icon-xs"
                   onClick={() => setIsExpanded(false)}
-                  className="text-muted-foreground hover:text-foreground transition-colors p-1 rounded"
+                  className="text-muted-foreground!"
                   aria-label="Cerrar chat"
                 >
                   <X className="h-4 w-4" />
-                </button>
+                </Button>
               </div>
 
               {/* Chat content — store picker, loading, or ChatThreadView */}
