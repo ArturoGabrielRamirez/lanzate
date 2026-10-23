@@ -436,9 +436,9 @@ export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeli
                 {hasDetails && (
                   <Popover>
                     <PopoverTrigger asChild>
-                      <button className="ml-auto text-xs underline underline-offset-2 hover:text-foreground transition-colors">
+                      <Button variant="link" size="xs" className="ml-auto h-auto p-0 text-muted-foreground!">
                         ver datos
-                      </button>
+                      </Button>
                     </PopoverTrigger>
                     <PopoverContent side="top" align="end" className="w-72 p-3">
                       <PaymentCollectionCard

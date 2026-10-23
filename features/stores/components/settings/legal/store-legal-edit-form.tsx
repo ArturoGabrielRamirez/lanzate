@@ -154,19 +154,15 @@ function StoreLegalEditForm({ storeId, initialContent }: StoreLegalEditFormProps
             <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
                     <span className="text-xs text-muted-foreground">{t('charCount', { count: content.length })}</span>
-                    <button
-                        type="button"
+                    <Button
+                        variant={showGuide ? 'secondary' : 'outline'}
+                        size="xs"
                         onClick={() => setShowGuide((v) => !v)}
-                        className={cn(
-                            'flex items-center gap-1 text-xs rounded border px-1.5 py-0.5 transition-colors',
-                            showGuide
-                                ? 'border-primary/40 bg-primary/10 text-primary'
-                                : 'border-border text-muted-foreground hover:border-primary/40 hover:text-primary',
-                        )}
+                        aria-expanded={showGuide}
                     >
                         {t('markdownToggle')}
                         <ChevronDown className={cn('h-3 w-3 transition-transform duration-200', showGuide && 'rotate-180')} />
-                    </button>
+                    </Button>
                 </div>
 
                 <div className="flex items-center gap-2">
