@@ -14,7 +14,7 @@ import { prisma } from '@/lib/prisma';
 
 export async function getFirstStoreIdData(userId: string): Promise<string | null> {
   const store = await prisma.store.findFirst({
-    where: { ownerId: userId },
+    where: { ownerId: userId, deletedAt: null },
     select: { id: true },
     orderBy: { createdAt: 'asc' },
   });

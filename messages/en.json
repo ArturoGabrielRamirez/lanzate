@@ -54,6 +54,57 @@
       }
     }
   },
+  "onboarding": {
+    "controls": {
+      "next": "Next",
+      "back": "Back",
+      "skip": "Skip",
+      "done": "Done",
+      "stepOf": "{current} of {total}"
+    },
+    "intro": {
+      "title": "Welcome to Lanzate!",
+      "content": "Let's take a quick look around your dashboard."
+    },
+    "firstStore": {
+      "title": "Create your first store",
+      "content": "Click here to set up your store and start selling online."
+    },
+    "naviCard": {
+      "title": "Meet Navi",
+      "content": "Your AI assistant — ask Navi for help with products, orders, or anything about your store."
+    },
+    "newSaleLink": {
+      "title": "Quick sales",
+      "content": "Open the register and record a sale in seconds from here."
+    },
+    "shortcuts": {
+      "title": "Keyboard shortcuts",
+      "content": "Toggle on-screen shortcut hints anytime you want a faster way to navigate."
+    },
+    "operations": {
+      "branches": {
+        "title": "Branches",
+        "content": "Manage every physical location your store sells from here."
+      },
+      "employees": {
+        "title": "Employees",
+        "content": "Invite your team and control what each person can access."
+      },
+      "products": {
+        "title": "Products",
+        "content": "Add, edit, and organize everything you sell."
+      },
+      "orders": {
+        "title": "Orders",
+        "content": "Track every sale and manage fulfillment from here."
+      },
+      "settings": {
+        "title": "Settings",
+        "content": "Configure your store's payments, appearance, and other details."
+      }
+    }
+  },
   "stores": "Stores",
   "logout": "Log Out",
   "language": "Language",
@@ -3544,6 +3595,7 @@
       "legalEditor": "Legal Editor",
       "loggingOut": "Logging out...",
       "openMenuTooltip": "Click to see more options",
+      "replayTour": "Replay Tour",
       "logout": "Log Out"
     },
     "languageSwitcher": {

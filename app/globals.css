@@ -282,6 +282,20 @@
   background-size: 40px 40px;
 }
 
+/* nextstepjs wraps its children in plain `display: block` divs
+   (data-name="nextstep-wrapper"/"nextstep-site"), which breaks the flex/
+   height chain the private layout relies on (header/main/bottom-nav filling
+   the viewport). The tour's own overlay/card is portaled straight to
+   document.body (see DynamicPortal), so these wrapper divs don't need a box
+   of their own — making them `display: contents` restores the original
+   layout with no effect on the tour itself. `nextstep-site` sets `display:
+   block` via an inline style, which beats a plain selector on specificity
+   alone, hence `!important` here. */
+[data-name='nextstep-wrapper'],
+[data-name='nextstep-site'] {
+  display: contents !important;
+}
+
 /* Grid background pattern keyed to the per-store storefront theme color
    instead of the app's fixed --primary, so it stays on-brand for each tenant. */
 .bg-grid-pattern-sf {

@@ -58,6 +58,57 @@
       }
     }
   },
+  "onboarding": {
+    "controls": {
+      "next": "Siguiente",
+      "back": "Atrás",
+      "skip": "Omitir",
+      "done": "Listo",
+      "stepOf": "{current} de {total}"
+    },
+    "intro": {
+      "title": "¡Bienvenido a Lanzate!",
+      "content": "Dale, hagamos un recorrido rápido por tu panel."
+    },
+    "firstStore": {
+      "title": "Creá tu primera tienda",
+      "content": "Hacé clic aquí para configurar tu tienda y empezar a vender online."
+    },
+    "naviCard": {
+      "title": "Conocé a Navi",
+      "content": "Tu asistente con IA — pedile ayuda con productos, pedidos o lo que necesites de tu tienda."
+    },
+    "newSaleLink": {
+      "title": "Ventas rápidas",
+      "content": "Abrí la caja y registrá una venta en segundos desde aquí."
+    },
+    "shortcuts": {
+      "title": "Atajos de teclado",
+      "content": "Activá o desactivá las ayudas de atajos en pantalla cuando quieras navegar más rápido."
+    },
+    "operations": {
+      "branches": {
+        "title": "Sucursales",
+        "content": "Gestioná cada local físico desde el que vende tu tienda."
+      },
+      "employees": {
+        "title": "Empleados",
+        "content": "Invitá a tu equipo y controlá a qué puede acceder cada persona."
+      },
+      "products": {
+        "title": "Productos",
+        "content": "Agregá, editá y organizá todo lo que vendés."
+      },
+      "orders": {
+        "title": "Órdenes",
+        "content": "Seguí cada venta y gestioná el envío desde aquí."
+      },
+      "settings": {
+        "title": "Configuración",
+        "content": "Configurá los pagos, la apariencia y otros detalles de tu tienda."
+      }
+    }
+  },
   "stores": "Tiendas",
   "logout": "Cerrar sesion",
   "language": "Idioma",
@@ -3548,6 +3599,7 @@
       "legalEditor": "Editor de legales",
       "loggingOut": "Cerrando sesión...",
       "openMenuTooltip": "Hacé clic para ver más opciones",
+      "replayTour": "Repetir Recorrido",
       "logout": "Cerrar Sesión"
     },
     "languageSwitcher": {

@@ -12,6 +12,8 @@ export interface CreateStoreButtonGateProps {
   accountType: AccountType;
   /** Optional className for styling customization */
   className?: string;
+  /** Optional DOM id — e.g. so the onboarding tour can target this specific instance */
+  id?: string;
 }
 
 /**

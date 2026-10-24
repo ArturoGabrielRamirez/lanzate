@@ -58,9 +58,11 @@ export function BottomNavItem({
     </motion.div>
   );
 
+  const domId = `bottom-nav-item-${item.id}`;
+
   if (item.panel) {
     return (
-      <button onClick={() => onPanelToggle(item.id)} className="cursor-pointer flex-1 h-full flex">
+      <button id={domId} onClick={() => onPanelToggle(item.id)} className="cursor-pointer flex-1 h-full flex">
         {content}
       </button>
     );
@@ -68,15 +70,15 @@ export function BottomNavItem({
 
   if (item.onClick) {
     return (
-      <button onClick={item.onClick} className="cursor-pointer flex-1 h-full flex">
+      <button id={domId} onClick={item.onClick} className="cursor-pointer flex-1 h-full flex">
         {content}
       </button>
     );
   }
 
   if (item.href) {
-    return <Link href={item.href} onClick={() => setActivePanel(null)} className="flex-1 h-full flex">{content}</Link>;
+    return <Link id={domId} href={item.href} onClick={() => setActivePanel(null)} className="flex-1 h-full flex">{content}</Link>;
   }
 
-  return <div className="flex-1 h-full flex">{content}</div>;
+  return <div id={domId} className="flex-1 h-full flex">{content}</div>;
 }

@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import type { SidebarAccessContext, StoreEmployeePermissions } from "@/features/employees/types/employee.types";
 import { Container } from "@/features/global/components/container";
 import { InlineShortcut } from "@/features/global/components/keyboard-shortcuts/shortcut-hint";
+import { ONBOARDING_IDS } from "@/features/onboarding/constants/onboarding-ids";
 import { cn } from "@/features/shadcn/utils/cn";
 import { STORE_SETTINGS_SECTIONS } from "@/features/stores/constants/routes";
 import { TAB_ACTIVE_CLASS, TAB_CLASS, TAB_INACTIVE_CLASS } from "@/features/stores/constants/store-top-nav.constants";
@@ -80,6 +81,12 @@ export function StoreTopNav({ subdomain, accessContext }: StoreTopNavProps) {
 
   const items = allItems.filter((item) => item.visible);
 
+  const onboardingIdByKey: Partial<Record<TopNavItem['key'], string>> = {
+    products: ONBOARDING_IDS.operationsProductsTab,
+    orders: ONBOARDING_IDS.operationsOrdersTab,
+    settings: ONBOARDING_IDS.operationsSettingsTab,
+  };
+
   return (
     <div className="hidden lg:block border-b border-border bg-card/95 backdrop-blur-sm">
       <Container innerClassName="flex items-center border-x border-border px-4" className="px-0">
@@ -87,6 +94,7 @@ export function StoreTopNav({ subdomain, accessContext }: StoreTopNavProps) {
           {items.map((item) => (
             <Link
               key={item.key}
+              id={onboardingIdByKey[item.key]}
               href={item.href}
               className={cn(TAB_CLASS, item.active ? TAB_ACTIVE_CLASS : TAB_INACTIVE_CLASS)}
             >

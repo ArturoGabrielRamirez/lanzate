@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl';
 import { IndustrialCard } from '@/features/global/components/industrial-card';
 import { Item } from '@/features/global/components/item/item';
 import { useIsMobile } from '@/features/global/hooks/use-mobile';
+import { ONBOARDING_IDS } from '@/features/onboarding/constants/onboarding-ids';
 import { CreateStoreButtonGate } from '@/features/stores/components/create-store-button-gate';
 import type { FirstStoreCTAProps } from '@/features/stores/types/components';
 
@@ -67,6 +68,7 @@ export function FirstStoreCTA({
             <CreateStoreButtonGate
               currentStoreCount={currentStoreCount}
               accountType={accountType}
+              id={ONBOARDING_IDS.firstStoreButton}
             />
           </div>
         </div>

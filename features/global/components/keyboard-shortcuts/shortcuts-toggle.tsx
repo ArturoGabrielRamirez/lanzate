@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl'
 import { Button } from '@/features/global/components/button/button'
 import { useKeyboardShortcutsStore } from '@/features/global/stores/keyboard-shortcuts-store'
 import type { ShortcutsToggleProps } from '@/features/global/types/keyboard-shortcuts.types'
+import { ONBOARDING_IDS } from '@/features/onboarding/constants/onboarding-ids'
 
 /**
  * ShortcutsToggle
@@ -41,6 +42,7 @@ function ShortcutsToggle({ className }: ShortcutsToggleProps) {
 
   return (
     <Button
+      id={ONBOARDING_IDS.shortcutsToggle}
       variant={variant}
       size="icon"
       onClick={toggleHintMode}

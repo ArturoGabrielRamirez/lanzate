@@ -37,6 +37,7 @@ import { useNaviChat } from '@/features/ai-assistant/hooks/use-navi-chat';
 import type { NaviChatCardProps, NaviStoreOption, PanelView } from '@/features/ai-assistant/types/ai-assistant.types';
 import { Button } from '@/features/global/components/button/button';
 import { IndustrialCard } from '@/features/global/components/industrial-card';
+import { ONBOARDING_IDS } from '@/features/onboarding/constants/onboarding-ids';
 import {
   Popover,
   PopoverContent,
@@ -277,6 +278,7 @@ export function NaviChatCard({
        * pointer-events-none prevents accidental "open" clicks while covered.
        */}
       <IndustrialCard
+        id={ONBOARDING_IDS.naviCardDesktop}
         tag={MASCOT_NAME.toUpperCase()}
         hover
         interactive={!isExpanded}
