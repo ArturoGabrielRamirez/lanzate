@@ -4,7 +4,7 @@
 
 **Cómo mantenerlo:** al mergear una rama de refactor, agregar una fila a la sección 3 y, si hubo una decisión nueva o una opción descartada, a la sección 4. Los análisis largos viven en `agent-os/audits/` y el plan de ramas en `agent-os/branch-plan.md`; este archivo es el resumen que enlaza todo.
 
-Última actualización: 2026-10-24, `dev` v0.104.17.
+Última actualización: 2026-10-24, `dev` v0.105.1.
 
 ---
 
@@ -105,7 +105,8 @@ Informe de origen (grep, no lectura línea a línea): `agent-os/audits/global-co
 | v0.104.15 | `refactor/number-field-stepper-style` (3p) | `NumberField` con el mismo estilo industrial que `NumberStepper`: esquinas rectas, bandeja gris, botones discretos que se tiñen de primario al pasar el mouse, número en mono sobre el fondo claro. Lo usan 23 formularios |
 | v0.104.16 | `refactor/number-field-optional-stepper` (3q) | `NumberField` con `showStepper` (apagado por defecto). Activado solo en 8 campos de enteros chicos con tope: días de aviso, vencimiento de presupuesto, cantidades de lote (crear, corrección, renovación, resolver retención, editar producto) y transferir stock. Dinero y porcentajes quedan sin − y + |
 | v0.104.17 | `refactor/number-field-unit-select` (3r) | `NumberField` con `unitSelect`: celda con menú desplegable de unidad (divisoria, chevron fijo, primario al apuntar). Cambiar la unidad no convierte el número. Usada en el recargo (`%`/`$`, a la izquierda) y en peso y medidas de crear producto y editar variante (8 copias a mano menos). Etiqueta del recargo: "Recargo". El recargo en porcentaje se limita a 100 en el campo, al cambiar de tipo y en el esquema del servidor |
-| (en revisión) | `refactor/payment-method-cards` (3s) | Tarjetas de métodos de pago (paso Pagos del asistente y diálogo de editar): `BaseSurface` con esquinas rectas, dos líneas por tarjeta (nombre e interruptor / estado y "Configurar" con texto), el nombre ya no se corta, la línea de estado se oculta con el método apagado sin cambiar el alto, Cancelar al agregar un método propio con `CancelButton variant="ghost"` y el aviso informativo con `BaseSurface variant="muted"` |
+| v0.105.0 | `feature/onboarding` (compañero) | Recorrido de bienvenida de la página de operaciones de la tienda, fuera de este refactor |
+| v0.105.1 | `refactor/payment-method-cards` (3s) | Tarjetas de métodos de pago (paso Pagos del asistente y diálogo de editar): `BaseSurface` con esquinas rectas, dos líneas por tarjeta (nombre e interruptor / estado y "Configurar" con texto), el nombre ya no se corta, la línea de estado se oculta con el método apagado sin cambiar el alto, Cancelar al agregar un método propio con `CancelButton variant="ghost"` y el aviso informativo con `BaseSurface variant="muted"` |
 
 ---
 
@@ -170,7 +171,7 @@ Ver `agent-os/audits/native-buttons-c-d.md` (botones restantes) y `agent-os/audi
 | Cantidad del carrito del POS (`pos-cart-items`): evaluar si usa un stepper global | Pendiente |
 | 3q `refactor/number-field-optional-stepper`: − y + opcionales en `NumberField` | Hecho (v0.104.16) |
 | 3r `refactor/number-field-unit-select`: selector desplegable de unidad dentro de `NumberField` (recargo, peso, medidas) | Hecho (v0.104.17) |
-| 3s `refactor/payment-method-cards`: tarjetas de métodos de pago | En revisión |
+| 3s `refactor/payment-method-cards`: tarjetas de métodos de pago | Hecho (v0.105.1) |
 | Diferido (feature, no refactor): método propio con nombre en cada pago y cuenta corriente de clientes. Análisis en `agent-os/audits/custom-payment-methods-and-customer-accounts.md` | Diferido |
 | Deuda: `features/product-expiry/actions/get-nearest-expiry-batch.action.ts` usa Prisma directo; pasarlo a `data` y `service` (la acción de días de aviso ya se corrigió) | Pendiente |
 | 3f overlays (lightbox, diálogos destructivos propios frente a `ConfirmDialog`) | Pendiente |
