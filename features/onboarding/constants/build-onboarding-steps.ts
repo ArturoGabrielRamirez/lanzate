@@ -34,18 +34,23 @@ export function buildOnboardingSteps({ copy, hasAnyStore }: BuildOnboardingSteps
     title: copy.intro.title,
     content: copy.intro.content,
     selector: `#${ONBOARDING_IDS.introAnchor}`,
-    side: 'bottom',
+    // The brand logo sits at the far left of the header. NextStep's plain
+    // 'bottom' side horizontally CENTERS the card on the target with no
+    // viewport-edge clamping, which pushes most of a ~90vw-wide card off
+    // the left edge on narrow viewports. 'bottom-left' aligns the card's
+    // left edge with the target's left edge instead, extending rightward.
+    side: 'bottom-left',
   };
 
-  const firstStoreStep: Tour['steps'][number] = {
+  const firstStoreStep = (side: Tour['steps'][number]['side']): Tour['steps'][number] => ({
     icon: '🏬',
     title: copy.firstStore.title,
     content: copy.firstStore.content,
     selector: `#${ONBOARDING_IDS.firstStoreButton}`,
-    side: 'bottom',
+    side,
     selectorRetryAttempts: 5,
     selectorRetryDelay: 250,
-  };
+  });
 
   const naviCardStep = (selector: string, side: Tour['steps'][number]['side']): Tour['steps'][number] => ({
     icon: '✨',
@@ -73,17 +78,24 @@ export function buildOnboardingSteps({ copy, hasAnyStore }: BuildOnboardingSteps
 
   const desktopSteps: Tour['steps'] = [
     introStep,
-    ...(hasAnyStore ? [] : [firstStoreStep]),
+    ...(hasAnyStore ? [] : [firstStoreStep('bottom')]),
     naviCardStep(`#${ONBOARDING_IDS.naviCardDesktop}`, 'left'),
     newSaleLinkStep(`#${ONBOARDING_IDS.newSaleDesktopLink}`, 'bottom'),
     shortcutsStep,
   ];
 
+  // Same horizontal-centering caveat as introStep applies to every mobile
+  // step: NextStep centers 'top'/'bottom' cards on the target with no
+  // viewport-edge clamping, so each target's actual screen position decides
+  // which side to use. The create-store card spans most of the viewport
+  // width with its button left-of-center — bottom-left. In the bottom nav,
+  // "new sale" is the 2nd of 5 evenly-spaced icons (left-of-center) —
+  // top-left; Navi is the last icon (near the right edge) — top-right.
   const mobileSteps: Tour['steps'] = [
     introStep,
-    ...(hasAnyStore ? [] : [firstStoreStep]),
-    naviCardStep(`#${ONBOARDING_IDS.naviBottomNav}`, 'top'),
-    newSaleLinkStep(`#${ONBOARDING_IDS.newSaleBottomNav}`, 'top'),
+    ...(hasAnyStore ? [] : [firstStoreStep('bottom-left')]),
+    naviCardStep(`#${ONBOARDING_IDS.naviBottomNav}`, 'top-right'),
+    newSaleLinkStep(`#${ONBOARDING_IDS.newSaleBottomNav}`, 'top-left'),
   ];
 
   return {
