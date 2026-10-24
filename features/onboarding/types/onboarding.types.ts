@@ -14,13 +14,8 @@ export interface OnboardingCopy {
   shortcuts: OnboardingStepCopy;
 }
 
-export interface OnboardingSteps {
-  desktop: Tour[];
-  mobile: Tour[];
-}
-
 export interface OnboardingProviderProps {
   children: ReactNode;
-  steps: OnboardingSteps;
+  steps: Tour[];
   userId: string;
 }

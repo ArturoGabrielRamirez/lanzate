@@ -4,7 +4,7 @@ import { useNextStep } from 'nextstepjs';
 import { useCallback, useContext } from 'react';
 
 import { AUTH_DASHBOARD_ROUTE } from '@/features/auth/constants';
-import { useIsMobile } from '@/features/global/hooks/use-mobile';
+import { MOBILE_BREAKPOINT } from '@/features/global/hooks/use-mobile';
 import { ONBOARDING_TOUR_NAMES } from '@/features/onboarding/constants/build-onboarding-steps';
 import { OnboardingUserContext } from '@/features/onboarding/contexts/onboarding-user-context';
 import { isOnboardingCompleted } from '@/features/onboarding/utils/onboarding-storage';
@@ -18,7 +18,6 @@ import { usePathname, useRouter } from '@/i18n/navigation';
  */
 export function useOnboardingTour() {
   const { startNextStep } = useNextStep();
-  const isMobile = useIsMobile();
   const { userId } = useContext(OnboardingUserContext);
   const router = useRouter();
   const pathname = usePathname();
@@ -32,8 +31,14 @@ export function useOnboardingTour() {
     if (pathname !== AUTH_DASHBOARD_ROUTE) {
       router.push(AUTH_DASHBOARD_ROUTE);
     }
+    // Read the viewport directly here rather than via useIsMobile(): that
+    // hook's state only resolves after its own mount effect runs, so an
+    // auto-start effect firing in the same window can read a stale
+    // (default-false) value and start the desktop tour on a phone. A
+    // synchronous window.innerWidth check at call time is always current.
+    const isMobile = window.innerWidth < MOBILE_BREAKPOINT;
     startNextStep(isMobile ? ONBOARDING_TOUR_NAMES.mobile : ONBOARDING_TOUR_NAMES.desktop);
-  }, [isMobile, startNextStep, pathname, router]);
+  }, [startNextStep, pathname, router]);
 
   const isCompleted = useCallback(() => isOnboardingCompleted(userId), [userId]);
 

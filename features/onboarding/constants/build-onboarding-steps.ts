@@ -1,6 +1,6 @@
 
 import { ONBOARDING_IDS } from '@/features/onboarding/constants/onboarding-ids';
-import type { OnboardingCopy, OnboardingSteps } from '@/features/onboarding/types/onboarding.types';
+import type { OnboardingCopy } from '@/features/onboarding/types/onboarding.types';
 
 import type { Tour } from 'nextstepjs';
 
@@ -27,8 +27,18 @@ interface BuildOnboardingStepsArgs {
  * when the account already has a store — e.g. a manual "replay tour" for an
  * existing user — because its target won't be in the DOM in that case, and
  * NextStep has no auto-skip for a selector that never appears.
+ *
+ * Returns BOTH tour definitions in one flat array — this is passed to
+ * `<NextStep steps={...}>` as-is and never changes based on viewport.
+ * useIsMobile() only resolves after mount, so if the `steps` prop itself
+ * were swapped between a desktop-only and mobile-only array based on it,
+ * an auto-start firing in that same window could call startNextStep() with
+ * a tour name the (just-swapped) array no longer contains, crashing the
+ * card on `step` being undefined. Keeping both tours always present sidesteps
+ * that race entirely; only the tour *name* passed to startNextStep() needs
+ * isMobile, which is a one-time read with no shared-state fallout if stale.
  */
-export function buildOnboardingSteps({ copy, hasAnyStore }: BuildOnboardingStepsArgs): OnboardingSteps {
+export function buildOnboardingSteps({ copy, hasAnyStore }: BuildOnboardingStepsArgs): Tour[] {
   const introStep: Tour['steps'][number] = {
     icon: '👋',
     title: copy.intro.title,
@@ -98,8 +108,8 @@ export function buildOnboardingSteps({ copy, hasAnyStore }: BuildOnboardingSteps
     newSaleLinkStep(`#${ONBOARDING_IDS.newSaleBottomNav}`, 'top-left'),
   ];
 
-  return {
-    desktop: [{ tour: ONBOARDING_TOUR_NAMES.desktop, steps: desktopSteps }],
-    mobile: [{ tour: ONBOARDING_TOUR_NAMES.mobile, steps: mobileSteps }],
-  };
+  return [
+    { tour: ONBOARDING_TOUR_NAMES.desktop, steps: desktopSteps },
+    { tour: ONBOARDING_TOUR_NAMES.mobile, steps: mobileSteps },
+  ];
 }
