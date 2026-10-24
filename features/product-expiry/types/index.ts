@@ -60,6 +60,8 @@ export type {
   ResolveBatchHoldServiceInput,
   EnableExpiryTrackingServiceInput,
   DisableExpiryTrackingServiceInput,
+  UpdateExpiryAlertDaysServiceInput,
+  UpdateProductExpiryAlertDaysDataInput,
   DeductBatchInventoryFifoParams,
   ProductExpiryVariantOption,
 } from '@/features/product-expiry/types/product-expiry.types';

@@ -99,7 +99,7 @@ Informe de origen (grep, no lectura línea a línea): `agent-os/audits/global-co
 | v0.104.11 | `refactor/toggle-chip-checkbox-tanda-3` (3e, tanda 3) | QR/Alias de Mercado Pago a `ToggleGroup`; días de un horario a `SelectableChip` con el nuevo `tone="warning"` para conflictos; casillas del cookie-banner a `Checkbox`; textos accesibles del cartel a i18n |
 | v0.104.12 | `refactor/storefront-general` (compañero) | Cambios de la tienda pública, fuera de este refactor |
 | v0.104.13 | `refactor/guide-collapsible-tanda-6` (3e, tanda 6) | Acordeón de la guía a `Collapsible` + `Button`. El efecto de presión del `Button` ahora se puede pisar por `className` |
-| (en revisión) | `refactor/number-stepper-profile-stats` (3e, tanda 7) | Nuevo `NumberStepper` global (el número en el blanco más claro) usado en los días de aviso de vencimientos; tarjetas de estadística del perfil público a `IndustrialCard` (`ProfileStatCard`), interactivas las de seguidores y siguiendo; sus drawers pasan al `Dialog` global (`responsive="drawer-mobile"`); los días de aviso se limitan a 1–365 en el editor y en la acción |
+| (en revisión) | `refactor/number-stepper-profile-stats` (3e, tanda 7) | Nuevo `NumberStepper` global (el número en el blanco más claro) usado en los días de aviso de vencimientos; tarjetas de estadística del perfil público a `IndustrialCard` (`ProfileStatCard`), interactivas las de seguidores y siguiendo; sus drawers pasan al `Dialog` global (`responsive="drawer-mobile"`); los días de aviso se limitan a 1–365 en el editor y en el servicio (la acción ya no usa Prisma directo: pasa por `service` y `data`) |
 
 ---
 

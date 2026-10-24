@@ -530,6 +530,19 @@ export interface DisableExpiryTrackingServiceInput {
   storeId: string;
 }
 
+export interface UpdateExpiryAlertDaysServiceInput {
+  productId: string;
+  storeId: string;
+  /** null clears the override (falls back to the default threshold). */
+  days: number | null;
+}
+
+export interface UpdateProductExpiryAlertDaysDataInput {
+  productId: string;
+  storeId: string;
+  days: number | null;
+}
+
 // ─── Utility Param Types ──────────────────────────────────────────────────────
 
 export interface DeductBatchInventoryFifoParams {
