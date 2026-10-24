@@ -165,13 +165,16 @@ Ver `agent-os/audits/native-buttons-c-d.md` (botones restantes) y `agent-os/audi
 | 3e tanda 2: botones restantes a `Button` (cookie-banner, íconos de Navi, links de tabla) | Hecho (v0.104.10) |
 | 3e tanda 3: `ToggleGroup` para QR/Transferencia, `SelectableChip` para los días de un horario, `Checkbox` del cartel de cookies | Hecho (v0.104.11) |
 | 3e tanda 6: acordeón de la guía a `Collapsible` | Hecho (v0.104.13) |
-| 3e tanda 5: unificar el índice de títulos del markdown (`MarkdownOutline`) y el selector de tienda de Navi | Pendiente, es refactor y no reemplazo |
+| 3e tanda 5: unificar el índice de títulos del markdown y el selector de tienda de Navi | Analizada (ver 3t y 3u) |
 | 3e tanda 7: stepper de días de aviso (vencimientos) y tarjetas de estadística del perfil | Hecho (v0.104.14) |
 | 3p `refactor/number-field-stepper-style`: `NumberField` con el estilo de `NumberStepper` | Hecho (v0.104.15) |
 | Cantidad del carrito del POS (`pos-cart-items`): evaluar si usa un stepper global | Pendiente |
 | 3q `refactor/number-field-optional-stepper`: − y + opcionales en `NumberField` | Hecho (v0.104.16) |
 | 3r `refactor/number-field-unit-select`: selector desplegable de unidad dentro de `NumberField` (recargo, peso, medidas) | Hecho (v0.104.17) |
 | 3s `refactor/payment-method-cards`: tarjetas de métodos de pago | Hecho (v0.105.1) |
+| 3t `refactor/navi-store-selector-shared`: selector y pantalla de bienvenida de Navi compartidos, textos a i18n | Pendiente (análisis en `agent-os/audits/duplications-tanda-5.md`) |
+| 3u `refactor/markdown-editor-shared`: editor de markdown global para los dos formularios legales | Pendiente |
+| La fila de notificación de los popovers se unifica dentro de la 3g (`BellPopover`), no en una rama aparte | Pendiente |
 | Diferido (feature, no refactor): método propio con nombre en cada pago y cuenta corriente de clientes. Análisis en `agent-os/audits/custom-payment-methods-and-customer-accounts.md` | Diferido |
 | Deuda: `features/product-expiry/actions/get-nearest-expiry-batch.action.ts` usa Prisma directo; pasarlo a `data` y `service` (la acción de días de aviso ya se corrigió) | Pendiente |
 | 3f overlays (lightbox, diálogos destructivos propios frente a `ConfirmDialog`) | Pendiente |
