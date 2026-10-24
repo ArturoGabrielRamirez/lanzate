@@ -27,15 +27,15 @@ export const OPERATIONS_TOUR_NAMES = {
  * (operations/page.tsx) server-redirects any non-owner away before render.
  */
 export function buildOperationsOnboardingSteps(copy: OperationsOnboardingCopy): Tour[] {
-  // The sidebar sits flush against the right edge of the viewport (border-l,
-  // "hidden lg:flex" aside) — centering a card on it would push most of the
-  // card off the right edge, so point the card to its left instead.
+  // The sidebar sits flush against the left edge of the viewport — centering
+  // a card on it would push most of the card off the left edge, so point
+  // the card to its right instead, into the main content area.
   const branchesStep: Tour['steps'][number] = {
     icon: '🏪',
     title: copy.branches.title,
     content: copy.branches.content,
     selector: `#${ONBOARDING_IDS.operationsBranchesLink}`,
-    side: 'left',
+    side: 'right',
   };
 
   const employeesStep: Tour['steps'][number] = {
@@ -43,7 +43,7 @@ export function buildOperationsOnboardingSteps(copy: OperationsOnboardingCopy): 
     title: copy.employees.title,
     content: copy.employees.content,
     selector: `#${ONBOARDING_IDS.operationsEmployeesLink}`,
-    side: 'left',
+    side: 'right',
   };
 
   const productsStep: Tour['steps'][number] = {
@@ -78,15 +78,17 @@ export function buildOperationsOnboardingSteps(copy: OperationsOnboardingCopy): 
     settingsStep,
   ];
 
-  // Bottom-nav icons: "store-operations" (home) is the 1st of 4, evenly
-  // spaced — left-of-center; "store-products" 2nd, still left-of-center;
-  // "store-orders" 3rd and "store-settings" 4th/last sit right-of-center.
-  // Tapping "store-operations" opens a panel that includes the Sucursales
-  // link, so that's the closest mobile equivalent for the branches step.
+  // Bottom-nav icons, measured on a 468px-wide viewport (4 evenly-spaced
+  // icons): "store-operations" center ≈84 (left-of-center) — top-left;
+  // "store-products" ≈159 (left-of-center) — top-left; "store-orders" ≈234
+  // (dead center) — plain 'top' centers cleanly; "store-settings" ≈309
+  // (right-of-center) — top-right. Tapping "store-operations" opens a panel
+  // that includes the Sucursales link, so that's the closest mobile
+  // equivalent for the branches step.
   const mobileSteps: Tour['steps'] = [
     { ...branchesStep, selector: `#${ONBOARDING_IDS.operationsHomeBottomNav}`, side: 'top-left' },
     { ...productsStep, selector: `#${ONBOARDING_IDS.operationsProductsBottomNav}`, side: 'top-left' },
-    { ...ordersStep, selector: `#${ONBOARDING_IDS.operationsOrdersBottomNav}`, side: 'top-right' },
+    { ...ordersStep, selector: `#${ONBOARDING_IDS.operationsOrdersBottomNav}`, side: 'top' },
     { ...settingsStep, selector: `#${ONBOARDING_IDS.operationsSettingsBottomNav}`, side: 'top-right' },
   ];
 
