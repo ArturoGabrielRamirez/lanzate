@@ -9,6 +9,7 @@
  */
 
 import {
+  Compass01Icon,
   Home01Icon,
   HeadsetIcon,
   LogoutSquare01Icon,
@@ -34,6 +35,7 @@ import {
   LAYOUT_SUPPORT_REPLY_ROUTE,
 } from '@/features/layout/constants/routes';
 import type { UserAvatarMenuProps } from '@/features/layout/types';
+import { useOnboardingTour } from '@/features/onboarding/hooks/use-onboarding-tour';
 import {
   DropDrawer,
   DropDrawerContent,
@@ -50,6 +52,7 @@ export function UserAvatarMenu({ user, isLanzateAgent }: UserAvatarMenuProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const t = useTranslations('layout.userMenu');
+  const { startTour } = useOnboardingTour();
 
   const initials = user.name
     ? user.name
@@ -120,6 +123,10 @@ export function UserAvatarMenu({ user, isLanzateAgent }: UserAvatarMenuProps) {
         <DropDrawerSeparator />
 
         <DropDrawerGroup>
+          <DropDrawerItem onClick={startTour} className="flex items-center gap-2">
+            <HugeiconsIcon icon={Compass01Icon} className="h-4 w-4" />
+            {t('replayTour')}
+          </DropDrawerItem>
           {isLanzateAgent ? (
             <>
               <DropDrawerItem asChild>

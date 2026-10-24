@@ -37,6 +37,8 @@ export interface CreateStoreButtonProps {
     className?: string;
     /** Whether the button is disabled */
     disabled?: boolean;
+    /** Optional DOM id — e.g. so the onboarding tour can target this specific instance */
+    id?: string;
 }
 
 export interface FirstStoreCTAProps {

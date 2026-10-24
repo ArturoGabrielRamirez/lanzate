@@ -18,13 +18,16 @@ import { ThemeToggle } from '@/features/layout/components/theme-toggle';
 import { UserAvatarContainer } from '@/features/layout/components/user-avatar-container';
 import { UserAvatarSkeleton } from '@/features/layout/components/user-avatar-skeleton';
 import { AccountNotificationBellContainer } from '@/features/notifications/components';
+import { ONBOARDING_IDS } from '@/features/onboarding/constants/onboarding-ids';
 import { Link } from '@/i18n/navigation';
 
 export function PrivateHeaderNav() {
   return (
     <PrivateHeaderNavScrollContainer>
-      {/* Grid cell 1 — Brand, left-aligned (auto width) */}
-      <div className="flex items-center">
+      {/* Grid cell 1 — Brand, left-aligned (auto width). Also the onboarding
+          tour's intro anchor — present on every private route, so the tour
+          can always find a starting point regardless of where it begins. */}
+      <div className="flex items-center" id={ONBOARDING_IDS.introAnchor}>
         <Link href={AUTH_DASHBOARD_ROUTE}>
           <Brand />
         </Link>

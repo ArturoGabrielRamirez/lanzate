@@ -58,6 +58,35 @@
       }
     }
   },
+  "onboarding": {
+    "controls": {
+      "next": "Siguiente",
+      "back": "Atrás",
+      "skip": "Omitir",
+      "done": "Listo",
+      "stepOf": "{current} de {total}"
+    },
+    "intro": {
+      "title": "¡Bienvenido a Lanzate!",
+      "content": "Dale, hagamos un recorrido rápido por tu panel."
+    },
+    "firstStore": {
+      "title": "Creá tu primera tienda",
+      "content": "Hacé clic aquí para configurar tu tienda y empezar a vender online."
+    },
+    "naviCard": {
+      "title": "Conocé a Navi",
+      "content": "Tu asistente con IA — pedile ayuda con productos, pedidos o lo que necesites de tu tienda."
+    },
+    "newSaleLink": {
+      "title": "Ventas rápidas",
+      "content": "Abrí la caja y registrá una venta en segundos desde aquí."
+    },
+    "shortcuts": {
+      "title": "Atajos de teclado",
+      "content": "Activá o desactivá las ayudas de atajos en pantalla cuando quieras navegar más rápido."
+    }
+  },
   "stores": "Tiendas",
   "logout": "Cerrar sesion",
   "language": "Idioma",
@@ -3538,6 +3567,7 @@
       "legalEditor": "Editor de legales",
       "loggingOut": "Cerrando sesión...",
       "openMenuTooltip": "Hacé clic para ver más opciones",
+      "replayTour": "Repetir Recorrido",
       "logout": "Cerrar Sesión"
     },
     "languageSwitcher": {

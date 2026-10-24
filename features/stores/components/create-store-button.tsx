@@ -29,13 +29,14 @@ import type { CreateStoreButtonProps } from "@/features/stores/types";
 export function CreateStoreButton({
   className,
   disabled = false,
+  id,
 }: CreateStoreButtonProps) {
   const t = useTranslations("store.create");
 
   return (
     <CreateStoreForm
       trigger={
-        <Button disabled={disabled} className={className} startIcon={<PlusIcon />} size={"lg"}>
+        <Button id={id} disabled={disabled} className={className} startIcon={<PlusIcon />} size={"lg"}>
           {t("button")}
         </Button>
       }

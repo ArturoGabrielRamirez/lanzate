@@ -1,5 +1,6 @@
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { getTranslations } from 'next-intl/server';
 
 import { AccessManagerProvider } from '@/features/access/components';
 import { ROLE_PERMISSION_MAP } from '@/features/access/constants';
@@ -15,6 +16,9 @@ import { DefaultBottomNavRegistrar, PrivateHeader } from '@/features/layout/comp
 import { PrivateHeaderProvider } from '@/features/layout/providers/private-header-provider';
 import type { AppLayoutPropsWithParams, LocaleParams } from '@/features/layout/types';
 import { getLegalContentService } from '@/features/legal/services/get-legal-content.service';
+import { OnboardingAutoStart } from '@/features/onboarding/components/onboarding-auto-start';
+import { OnboardingProvider } from '@/features/onboarding/components/onboarding-provider';
+import { buildOnboardingSteps } from '@/features/onboarding/constants/build-onboarding-steps';
 import { isPendingDeletion } from '@/features/profile/utils/deletion-calculator';
 import { TooltipProvider } from '@/features/shadcn/components/ui/tooltip';
 import { DEFAULT_ACCOUNT_TYPE } from '@/features/subscriptions/config';
@@ -102,8 +106,11 @@ export default async function PrivateLayout({
   const accountType = subscription?.accountType ?? DEFAULT_ACCOUNT_TYPE;
 
   // Fetch the user's first owned store to provide a default store context
-  // for the Lanzatito AI assistant panel on all admin pages.
+  // for the Lanzatito AI assistant panel on all admin pages. Also doubles
+  // as the "does this account have a store yet" signal for the onboarding
+  // tour (gates the auto-start and the "create your first store" step).
   const defaultStoreId = await getFirstStoreIdData(dbUser.id);
+  const hasAnyStore = !!defaultStoreId;
 
   // Build user session for AccessManagerProvider
   const userSession: UserSession = {
@@ -113,25 +120,40 @@ export default async function PrivateLayout({
     permissions: [],
   };
 
+  const onboardingT = await getTranslations('onboarding');
+  const onboardingSteps = buildOnboardingSteps({
+    copy: {
+      intro: { title: onboardingT('intro.title'), content: onboardingT('intro.content') },
+      firstStore: { title: onboardingT('firstStore.title'), content: onboardingT('firstStore.content') },
+      naviCard: { title: onboardingT('naviCard.title'), content: onboardingT('naviCard.content') },
+      newSaleLink: { title: onboardingT('newSaleLink.title'), content: onboardingT('newSaleLink.content') },
+      shortcuts: { title: onboardingT('shortcuts.title'), content: onboardingT('shortcuts.content') },
+    },
+    hasAnyStore,
+  });
+
   return (
     <AccessManagerProvider user={userSession} rolePermissionMap={ROLE_PERMISSION_MAP}>
       <TooltipProvider>
         <BottomNavProvider>
           <PrivateHeaderProvider>
-            <DefaultBottomNavRegistrar />
-            <PrivateHeader />
-            <MainContent>
-              <div className="absolute inset-0 bg-grid-pattern mask-radial-from-20% mask-radial-to-80% pointer-events-none" />
-              {children}
-            </MainContent>
-            <BottomNavBar />
-            <KeyboardShortcutsProvider />
-            {/* Lanzatito AI assistant — fixed floating panel on all admin pages */}
-            <AiAssistantPanel
-              initialStoreId={defaultStoreId}
-              userId={dbUser.id}
-              planType={accountType}
-            />
+            <OnboardingProvider steps={onboardingSteps} userId={dbUser.id}>
+              <OnboardingAutoStart hasAnyStore={hasAnyStore} />
+              <DefaultBottomNavRegistrar />
+              <PrivateHeader />
+              <MainContent>
+                <div className="absolute inset-0 bg-grid-pattern mask-radial-from-20% mask-radial-to-80% pointer-events-none" />
+                {children}
+              </MainContent>
+              <BottomNavBar />
+              <KeyboardShortcutsProvider />
+              {/* Lanzatito AI assistant — fixed floating panel on all admin pages */}
+              <AiAssistantPanel
+                initialStoreId={defaultStoreId}
+                userId={dbUser.id}
+                planType={accountType}
+              />
+            </OnboardingProvider>
           </PrivateHeaderProvider>
         </BottomNavProvider>
       </TooltipProvider>

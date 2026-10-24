@@ -37,6 +37,7 @@ export function CreateStoreButtonGate({
   currentStoreCount,
   accountType,
   className,
+  id,
 }: CreateStoreButtonGateProps) {
   const t = useTranslations("store.create");
   const isMobile = useIsMobile();
@@ -67,7 +68,7 @@ export function CreateStoreButtonGate({
             className="cursor-not-allowed"
             onClick={isMobile ? () => toast.info(upgradeMessage) : undefined}
           >
-            <CreateStoreButton disabled className={className} />
+            <CreateStoreButton disabled className={className} id={id} />
           </span>
         </TooltipTrigger>
         <TooltipContent>
@@ -78,5 +79,5 @@ export function CreateStoreButtonGate({
   }
 
   // If within limit, render button normally
-  return <CreateStoreButton className={className} />;
+  return <CreateStoreButton className={className} id={id} />;
 }
