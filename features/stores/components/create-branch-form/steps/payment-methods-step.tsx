@@ -6,15 +6,12 @@ import { useTranslations } from "next-intl";
 import { useCallback, useState } from "react";
 import { useForm } from "react-hook-form";
 
+import { BaseSurface } from "@/features/global/components/base-surface/base-surface";
 import { Button } from "@/features/global/components/button/button";
+import { CancelButton } from "@/features/global/components/button/cancel-button";
 import { InputField } from "@/features/global/components/form";
 import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
 import { Switch } from "@/features/shadcn/components/ui/switch";
-import {
-    Tooltip,
-    TooltipContent,
-    TooltipTrigger,
-} from "@/features/shadcn/components/ui/tooltip";
 import { AliasPill } from "@/features/stores/components/alias-pill";
 import { useCreateBranchContext } from "@/features/stores/components/create-branch-form/create-branch-provider";
 import { PaymentMethodConfigDialog } from "@/features/stores/components/create-branch-form/payment-method-config-dialog";
@@ -79,74 +76,70 @@ export function PaymentMethodsStep() {
                     const key = getKey(config);
                     const isCustom = !!config.customKey;
                     const { Icon, className } = METHOD_META[isCustom ? OrderPaymentMethod.OTHER : config.method];
-                    const hasConfig = !!config.label || config.surchargeValue > 0 || !!config.alias || !!config.aliasMp;
                     const showAliasPill = (config.method === OrderPaymentMethod.TRANSFER && !!config.alias)
                         || (config.method === OrderPaymentMethod.MERCADOPAGO && !!config.aliasMp);
                     const aliasText = config.method === OrderPaymentMethod.MERCADOPAGO
                         ? (config.aliasMp ?? "")
                         : (config.alias ?? "");
+                    const methodName = isCustom
+                        ? (config.label || t("methods.OTHER"))
+                        : t(`methods.${config.method}`);
                     const showMissingBadge = config.isEnabled && !isCustom && isMissingRequired(config);
 
                     return (
-                        <div
+                        <BaseSurface
                             key={key}
-                            className="rounded-lg border p-3 space-y-2"
+                            padding="sm"
+                            rounded="none"
+                            className="flex flex-col gap-2"
                             data-testid={`payment-method-row-${key}`}
                         >
-                            <div className="flex items-center justify-between gap-2">
-                                <div className="flex items-center gap-2 min-w-0">
-                                    <Icon className={`size-5 shrink-0 ${className}`} />
-                                    <span className="text-sm font-medium truncate">
-                                        {isCustom
-                                            ? (config.label || t("methods.OTHER"))
-                                            : t(`methods.${config.method}`)}
-                                    </span>
-                                    {showAliasPill && (
-                                        <AliasPill alias={aliasText} />
-                                    )}
-                                </div>
-
-                                <div className="flex items-center gap-1.5 shrink-0">
-                                    {showMissingBadge && (
-                                        <MissingConfigBadge />
-                                    )}
-
-                                    <Tooltip>
-                                        <TooltipTrigger asChild>
-                                            <Button
-                                                variant={hasConfig ? "secondary" : "outline"}
-                                                size="sm"
-                                                className={`h-7 gap-1.5 px-2 ${!config.isEnabled ? "invisible pointer-events-none" : ""}`}
-                                                tabIndex={config.isEnabled ? 0 : -1}
-                                                onClick={() => config.isEnabled && setConfigOpen(key)}
-                                            >
-                                                <Settings2 className="size-3.5" />
-                                                <span className="text-xs sm:hidden">{t("configure")}</span>
-                                            </Button>
-                                        </TooltipTrigger>
-                                        <TooltipContent side="top">{t("configureTooltip")}</TooltipContent>
-                                    </Tooltip>
-
-                                    {isCustom && (
-                                        <Button
-                                            variant="ghost"
-                                            size="sm"
-                                            className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive"
-                                            onClick={() => removeCustom(key)}
-                                            aria-label={t("removeCustomMethod")}
-                                        >
-                                            <Trash2 className="size-3.5" />
-                                        </Button>
-                                    )}
-
-                                    <Switch
-                                        checked={config.isEnabled}
-                                        onCheckedChange={(checked) => handleToggle(key, checked)}
-                                        aria-label={isCustom ? (config.label || t("methods.OTHER")) : t(`methods.${config.method}`)}
-                                    />
-                                </div>
+                            <div className="flex items-center gap-2 min-w-0">
+                                <Icon className={`size-5 shrink-0 ${className}`} />
+                                <span className="min-w-0 flex-1 truncate text-sm font-medium">
+                                    {methodName}
+                                </span>
+                                {isCustom && (
+                                    <Button
+                                        variant="ghost"
+                                        size="icon-xs"
+                                        className="text-muted-foreground! hover:text-destructive!"
+                                        onClick={() => removeCustom(key)}
+                                        aria-label={t("removeCustomMethod")}
+                                    >
+                                        <Trash2 className="size-3.5" />
+                                    </Button>
+                                )}
+                                <Switch
+                                    checked={config.isEnabled}
+                                    onCheckedChange={(checked) => handleToggle(key, checked)}
+                                    aria-label={methodName}
+                                />
                             </div>
-                        </div>
+
+                            {/* Status line: what is missing or configured, plus the configure action.
+                                Kept (invisible) when the method is off so the card never changes height. */}
+                            <div className={`flex items-center gap-2 min-h-7 ${config.isEnabled ? "" : "invisible"}`}>
+                                <div className="flex min-w-0 flex-1 items-center">
+                                    {showMissingBadge ? (
+                                        <MissingConfigBadge />
+                                    ) : showAliasPill ? (
+                                        <AliasPill alias={aliasText} />
+                                    ) : null}
+                                </div>
+                                <Button
+                                    variant="ghost"
+                                    size="xs"
+                                    className="shrink-0"
+                                    tooltip={t("configureTooltip")}
+                                    startIcon={<Settings2 className="size-3.5" />}
+                                    tabIndex={config.isEnabled ? 0 : -1}
+                                    onClick={() => config.isEnabled && setConfigOpen(key)}
+                                >
+                                    {t("configure")}
+                                </Button>
+                            </div>
+                        </BaseSurface>
                     );
                 })}
             </div>
@@ -156,7 +149,7 @@ export function PaymentMethodsStep() {
                     type="button"
                     variant="outline"
                     size="sm"
-                    className="w-full gap-2"
+                    className="w-full gap-2 border-dashed"
                     onClick={() => setAddingName("")}
                 >
                     <Plus className="size-4" />
@@ -187,22 +180,21 @@ export function PaymentMethodsStep() {
                     >
                         {t("confirmAddCustomMethod")}
                     </Button>
-                    <Button
+                    <CancelButton
                         type="button"
-                        variant="destructive"
+                        variant="ghost"
                         size="sm"
                         className="shrink-0"
+                        label={t("cancelAddCustomMethod")}
                         onClick={() => setAddingName(null)}
-                    >
-                        {t("cancelAddCustomMethod")}
-                    </Button>
+                    />
                 </div>
             )}
 
-            <div className="flex items-start gap-2 rounded-md bg-muted/30 p-3 text-xs text-muted-foreground">
+            <BaseSurface variant="muted" padding="sm" rounded="none" className="flex items-start gap-2 text-xs text-muted-foreground">
                 <Info className="mt-0.5 size-3.5 shrink-0" />
                 <span>{t("aliasTip")}</span>
-            </div>
+            </BaseSurface>
 
             {openConfig && (
                 <PaymentMethodConfigDialog
