@@ -239,6 +239,7 @@ export function EditProductFormContent({
 
                 {/* Quantity */}
                 <NumberField
+                  showStepper
                   label={t("products.edit.batchSection.quantityLabel")}
                   value={batchQuantity}
                   controlledOnChange={(val) => setBatchQuantity(val)}

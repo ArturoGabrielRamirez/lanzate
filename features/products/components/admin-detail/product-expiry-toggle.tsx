@@ -89,6 +89,7 @@ export function ProductExpiryToggle({
             }}
           >
             <NumberField
+              showStepper
               label={t('expiryAlertDaysOverride.label')}
               hideLabel
               value={alertDays}
