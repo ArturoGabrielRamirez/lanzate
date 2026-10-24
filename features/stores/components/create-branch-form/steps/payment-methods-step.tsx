@@ -149,7 +149,7 @@ export function PaymentMethodsStep() {
                     type="button"
                     variant="outline"
                     size="sm"
-                    className="w-full gap-2 border-dashed"
+                    className="w-full gap-2"
                     onClick={() => setAddingName("")}
                 >
                     <Plus className="size-4" />

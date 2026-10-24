@@ -171,6 +171,7 @@ Ver `agent-os/audits/native-buttons-c-d.md` (botones restantes) y `agent-os/audi
 | 3q `refactor/number-field-optional-stepper`: − y + opcionales en `NumberField` | Hecho (v0.104.16) |
 | 3r `refactor/number-field-unit-select`: selector desplegable de unidad dentro de `NumberField` (recargo, peso, medidas) | Hecho (v0.104.17) |
 | 3s `refactor/payment-method-cards`: tarjetas de métodos de pago | En revisión |
+| Diferido (feature, no refactor): método propio con nombre en cada pago y cuenta corriente de clientes. Análisis en `agent-os/audits/custom-payment-methods-and-customer-accounts.md` | Diferido |
 | Deuda: `features/product-expiry/actions/get-nearest-expiry-batch.action.ts` usa Prisma directo; pasarlo a `data` y `service` (la acción de días de aviso ya se corrigió) | Pendiente |
 | 3f overlays (lightbox, diálogos destructivos propios frente a `ConfirmDialog`) | Pendiente |
 | 3g `BellPopover` y `StatusSelect`; 3h superficies y skeletons; 3i estados globales (vacío, error, carga); 3l navegación con idioma | Pendiente |
