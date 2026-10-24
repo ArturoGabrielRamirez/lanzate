@@ -41,6 +41,10 @@ export function OnboardingProvider({ children, steps, userId }: OnboardingProvid
           cardComponent={OnboardingTourCard}
           onComplete={handleComplete}
           onSkip={handleSkip}
+          // Default overlay is a faint 0.2 opacity — darkened so the
+          // spotlighted element stands out more clearly against the rest
+          // of the page.
+          shadowOpacity="0.65"
         >
           {children}
         </NextStep>
