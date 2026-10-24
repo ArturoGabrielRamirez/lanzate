@@ -98,10 +98,10 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         className={cn(
           baseClasses,
           "cursor-pointer",
+          "[transition:transform_100ms_ease] active:scale-[0.9]",
           className,
           variantClasses,
           rounded && "rounded-full",
-          "[transition:transform_100ms_ease] active:scale-[0.9]",
         )}
         disabled={isDisabled}
         style={
