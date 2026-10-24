@@ -11,6 +11,10 @@ import type { ExpiryStatus } from '@/features/product-expiry/types';
 /** Days ahead used for per-batch NEAR_EXPIRY status coloring (overridable per product). */
 export const DEFAULT_EXPIRY_THRESHOLD_DAYS = 7;
 
+/** Allowed range (in days) for a product's alert override. */
+export const EXPIRY_ALERT_DAYS_MIN = 1;
+export const EXPIRY_ALERT_DAYS_MAX = 365;
+
 /** Batch list page size for paginated queries. */
 export const BATCH_PAGE_SIZE = 25;
 

@@ -15,3 +15,4 @@ export { getProductsWithoutExpiryTrackingData } from '@/features/product-expiry/
 export { countProductsWithoutExpiryTrackingData } from '@/features/product-expiry/data/count-products-without-expiry-tracking.data';
 export { getUnresolvedBatchItemsByStoreData } from '@/features/product-expiry/data/get-unresolved-batch-items-by-store.data';
 export type { UnresolvedBatchItems } from '@/features/product-expiry/data/get-unresolved-batch-items-by-store.data';
+export { updateProductExpiryAlertDaysData } from '@/features/product-expiry/data/update-product-expiry-alert-days.data';
