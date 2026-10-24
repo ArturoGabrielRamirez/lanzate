@@ -18,7 +18,7 @@ export function GuideItem({ item, open, onToggle }: GuideItemProps) {
       <CollapsibleTrigger asChild>
         <Button
           variant="ghost"
-          className="h-auto w-full justify-between gap-3 rounded-none px-4 py-3 text-left text-sm font-medium whitespace-normal"
+          className="h-auto w-full justify-between gap-3 rounded-none px-4 py-3 text-left text-sm font-medium whitespace-normal active:scale-100"
         >
           <span>{item.question}</span>
           <ChevronDown

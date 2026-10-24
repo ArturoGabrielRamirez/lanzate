@@ -25,7 +25,7 @@ export function GuideSection({ section, open, onToggle }: GuideSectionProps) {
           <Button
             variant="ghost"
             className={cn(
-              'h-auto w-full justify-start gap-3 rounded-none px-4 py-3 text-left whitespace-normal',
+              'h-auto w-full justify-start gap-3 rounded-none px-4 py-3 text-left whitespace-normal active:scale-100',
               open && 'border-b border-border',
             )}
           >
