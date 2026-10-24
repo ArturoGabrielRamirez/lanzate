@@ -1,5 +1,4 @@
 
-import { DASHBOARD_STORES_ROUTE } from '@/features/dashboard/constants';
 import { ONBOARDING_IDS } from '@/features/onboarding/constants/onboarding-ids';
 import type { OnboardingCopy, OnboardingSteps } from '@/features/onboarding/types/onboarding.types';
 
@@ -17,17 +16,17 @@ interface BuildOnboardingStepsArgs {
 
 /**
  * Builds both the desktop and mobile step sets from the same translated
- * copy. The "create your first store" step is omitted entirely (not just
- * hidden) when the account already has a store — e.g. a manual "replay
- * tour" for an existing user — because its target never mounts on /stores
- * in that case, and NextStep has no auto-skip for a selector that never
- * appears.
+ * copy. The whole tour stays on /dashboard — StoreStatsContainer already
+ * renders the same StoresGrid there (with the create-store card and the
+ * Navi card) that the stores list page does, and the header/bottom-nav are
+ * shared across every private route, so no step needs to navigate anywhere.
+ * useOnboardingTour.startTour() navigates to /dashboard first if the tour
+ * is replayed from elsewhere, before any step is shown.
  *
- * The intro step always anchors on the header brand logo (present on every
- * private route) and always navigates to /stores, so the tour works the
- * same whether it auto-starts on /dashboard or is replayed from any other
- * private page. Every step after that lives on /stores or the shared
- * header/bottom-nav rendered there, so no further route hops are needed.
+ * The "create your first store" step is omitted entirely (not just hidden)
+ * when the account already has a store — e.g. a manual "replay tour" for an
+ * existing user — because its target won't be in the DOM in that case, and
+ * NextStep has no auto-skip for a selector that never appears.
  */
 export function buildOnboardingSteps({ copy, hasAnyStore }: BuildOnboardingStepsArgs): OnboardingSteps {
   const introStep: Tour['steps'][number] = {
@@ -36,7 +35,6 @@ export function buildOnboardingSteps({ copy, hasAnyStore }: BuildOnboardingSteps
     content: copy.intro.content,
     selector: `#${ONBOARDING_IDS.introAnchor}`,
     side: 'bottom',
-    nextRoute: DASHBOARD_STORES_ROUTE,
   };
 
   const firstStoreStep: Tour['steps'][number] = {
