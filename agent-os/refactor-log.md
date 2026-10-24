@@ -48,6 +48,7 @@ Informe de origen (grep, no lectura línea a línea): `agent-os/audits/global-co
 | Opción clickeable que se marca o desmarca (marcas de tarjeta, filtros, días) | `SelectableChip` | `selected` se expone como `aria-pressed`. `tone="warning"` pinta de amarillo el estado marcado (por ejemplo, un día en conflicto) |
 | Elegir una opción entre dos o tres visibles | `ToggleGroup` | Bandeja con aire. Tamaños `sm` y `md`. A ancho completo: `className="w-full [&>button]:flex-1"` |
 | Campo numérico de formulario | `NumberField` | Sin − y + por defecto. `showStepper` solo para enteros chicos con tope (días, cantidades de lote); nunca en dinero ni porcentajes |
+| Campo numérico con unidad (kg/g, %/$, cm/in) | `NumberField` con `unitSelect` | Menú desplegable dentro del campo. No convierte el valor al cambiar la unidad. Las opciones de peso y medidas están en `features/products/constants/physical-units.constants.ts` |
 | Número chico con − y + dentro de una fila o celda | `NumberStepper` (`features/global/components/number-stepper/`) | Valor como texto, `min`/`max`, etiquetas accesibles por i18n. Para un campo de formulario completo usar `NumberField` |
 | Casilla de verificación | `Checkbox` (`features/shadcn/components/ui/checkbox.tsx`) o `CheckboxField` con formularios | No armar casillas con un `<button>` |
 | Sección que se abre y cierra (acordeón) | `Collapsible` + `CollapsibleTrigger asChild` con `Button ghost` | Para filas anchas agregar `active:scale-100` (ver trampas) |
@@ -103,6 +104,7 @@ Informe de origen (grep, no lectura línea a línea): `agent-os/audits/global-co
 | v0.104.14 | `refactor/number-stepper-profile-stats` (3e, tanda 7) | Nuevo `NumberStepper` global (el número en el blanco más claro) usado en los días de aviso de vencimientos; tarjetas de estadística del perfil público a `IndustrialCard` (`ProfileStatCard`), interactivas las de seguidores y siguiendo; sus drawers pasan al `Dialog` global (`responsive="drawer-mobile"`); los días de aviso se limitan a 1–365 en el editor y en el servicio (la acción ya no usa Prisma directo: pasa por `service` y `data`) |
 | v0.104.15 | `refactor/number-field-stepper-style` (3p) | `NumberField` con el mismo estilo industrial que `NumberStepper`: esquinas rectas, bandeja gris, botones discretos que se tiñen de primario al pasar el mouse, número en mono sobre el fondo claro. Lo usan 23 formularios |
 | v0.104.16 | `refactor/number-field-optional-stepper` (3q) | `NumberField` con `showStepper` (apagado por defecto). Activado solo en 8 campos de enteros chicos con tope: días de aviso, vencimiento de presupuesto, cantidades de lote (crear, corrección, renovación, resolver retención, editar producto) y transferir stock. Dinero y porcentajes quedan sin − y + |
+| (en revisión) | `refactor/number-field-unit-select` (3r) | `NumberField` con `unitSelect`: celda con menú desplegable de unidad (divisoria, chevron fijo, primario al apuntar). Cambiar la unidad no convierte el número. Usada en el recargo (`%`/`$`, a la izquierda) y en peso y medidas de crear producto y editar variante (8 copias a mano menos). Etiqueta del recargo: "Recargo" |
 
 ---
 
@@ -166,7 +168,7 @@ Ver `agent-os/audits/native-buttons-c-d.md` (botones restantes) y `agent-os/audi
 | 3p `refactor/number-field-stepper-style`: `NumberField` con el estilo de `NumberStepper` | Hecho (v0.104.15) |
 | Cantidad del carrito del POS (`pos-cart-items`): evaluar si usa un stepper global | Pendiente |
 | 3q `refactor/number-field-optional-stepper`: − y + opcionales en `NumberField` | Hecho (v0.104.16) |
-| 3r `refactor/number-field-unit-select`: selector desplegable de unidad dentro de `NumberField` (recargo, peso, medidas) | Pendiente |
+| 3r `refactor/number-field-unit-select`: selector desplegable de unidad dentro de `NumberField` (recargo, peso, medidas) | En revisión |
 | 3s `refactor/payment-method-cards`: tarjetas de métodos de pago | Pendiente |
 | Deuda: `features/product-expiry/actions/get-nearest-expiry-batch.action.ts` usa Prisma directo; pasarlo a `data` y `service` (la acción de días de aviso ya se corrigió) | Pendiente |
 | 3f overlays (lightbox, diálogos destructivos propios frente a `ConfirmDialog`) | Pendiente |

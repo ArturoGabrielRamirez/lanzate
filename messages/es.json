@@ -709,6 +709,9 @@
       }
     },
     "branchPaymentMethod": {
+      "surchargeValue": {
+        "maxPercentage": "El recargo en porcentaje no puede superar el 100 %"
+      },
       "alias": {
         "max": "El alias no puede superar los 60 caracteres"
       },
@@ -1238,6 +1241,9 @@
             "surchargeType": "Tipo de recargo",
             "surchargeTypePercentage": "%",
             "surchargeTypeFixed": "$",
+            "surchargeLabel": "Recargo",
+            "surchargeTypePercentageLabel": "Porcentaje (%)",
+            "surchargeTypeFixedLabel": "Monto fijo ($)",
             "surchargeValuePercentage": "Recargo (%)",
             "surchargeValueFixed": "Recargo ($)",
             "surchargeValuePlaceholder": "0",
@@ -3383,6 +3389,7 @@
       "loading": "Cargando...",
       "togglePasswordVisibility": "Mostrar u ocultar contraseña",
       "infoAriaLabel": "Información",
+      "unitAriaLabel": "Unidad",
       "selectOption": "Seleccionar una opción",
       "selectPlaceholder": "Seleccioná una opción",
       "noOptions": "No hay opciones disponibles",

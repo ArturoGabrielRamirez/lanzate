@@ -13,6 +13,7 @@ import {
 import { Field, FieldDescription, FieldLabel } from "@/features/shadcn/components/ui/field";
 import { Textarea } from "@/features/shadcn/components/ui/textarea";
 import { SurchargeField } from "@/features/stores/components/create-branch-form/surcharge-field";
+import { MAX_SURCHARGE_PERCENTAGE } from "@/features/stores/constants/branch-payment-methods.constants";
 import type { AdvancedSectionProps } from "@/features/stores/types/branch-payment-methods.types";
 
 /**
@@ -54,10 +55,19 @@ export function AdvancedPaymentSection({
                     <SurchargeField
                         isPercentage={isPercentage}
                         value={config.surchargeValue}
-                        label={isPercentage ? t("surchargeValuePercentage") : t("surchargeValueFixed")}
-                        percentageLabel={`${t("surchargeTypePercentage")} — ${t("surchargeValuePercentage")}`}
-                        fixedLabel={`${t("surchargeTypeFixed")} — ${t("surchargeValueFixed")}`}
-                        onTypeChange={(type) => onChange({ surchargeType: type })}
+                        label={t("surchargeLabel")}
+                        percentageLabel={t("surchargeTypePercentageLabel")}
+                        fixedLabel={t("surchargeTypeFixedLabel")}
+                        typeAriaLabel={t("surchargeType")}
+                        onTypeChange={(type) =>
+                            onChange({
+                                surchargeType: type,
+                                // A fixed amount can be above 100: switching to % keeps it inside the limit.
+                                ...(type === 'PERCENTAGE' && config.surchargeValue > MAX_SURCHARGE_PERCENTAGE
+                                    ? { surchargeValue: MAX_SURCHARGE_PERCENTAGE }
+                                    : {}),
+                            })
+                        }
                         onValueChange={(val) => onChange({ surchargeValue: val })}
                     />
                     <Field>

@@ -13,6 +13,7 @@ import {
 import { Controller, useForm, useFormContext } from "react-hook-form";
 
 import { Button as GlobalButton } from "@/features/global/components/button/button";
+import { NumberFieldUnitSelect } from "@/features/global/components/form/number-field-unit-select";
 import { type NumberFieldProps } from "@/features/global/types/form";
 import { translateMessageKey } from "@/features/global/utils/translate-message-key";
 import {
@@ -88,6 +89,7 @@ export function NumberField({
   max,
   step = 1,
   showStepper = false,
+  unitSelect,
   allowDecimals = true,
   onChange,
   onFocus,
@@ -156,6 +158,9 @@ export function NumberField({
               <Minus size={16} strokeWidth={2} aria-hidden="true" />
             </Button>
           )}
+          {unitSelect && unitSelect.position === "start" && (
+            <NumberFieldUnitSelect unit={unitSelect} position="start" disabled={disabled} />
+          )}
           {prefix && (
             <span className="flex select-none items-center self-stretch bg-background pl-2 pr-1 text-sm text-muted-foreground [&>svg]:size-4">
               {prefix}
@@ -177,6 +182,9 @@ export function NumberField({
             <span className="flex select-none items-center self-stretch bg-background pr-2 text-sm text-muted-foreground [&>svg]:size-4">
               {suffix}
             </span>
+          )}
+          {unitSelect && unitSelect.position !== "start" && (
+            <NumberFieldUnitSelect unit={unitSelect} position="end" disabled={disabled} />
           )}
           {showStepper && (
             <Button

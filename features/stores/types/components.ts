@@ -279,6 +279,7 @@ export interface SurchargeFieldProps {
     label: string;
     percentageLabel: string;
     fixedLabel: string;
+    typeAriaLabel: string;
     onTypeChange: (type: SurchargeType) => void;
     onValueChange: (val: number) => void;
 }

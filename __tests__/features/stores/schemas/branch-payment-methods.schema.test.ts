@@ -89,3 +89,40 @@ describe('branchPaymentMethodConfigSchema — collection data fields', () => {
         expect(result.internalNote).toBeUndefined();
     });
 });
+
+describe('branchPaymentMethodConfigSchema — surcharge value limit', () => {
+    it('should reject a percentage surcharge above 100 and surface the max percentage key', async () => {
+        await expect(
+            branchPaymentMethodConfigSchema.validate({
+                method: 'CARD',
+                isEnabled: true,
+                surchargeType: 'PERCENTAGE',
+                surchargeValue: 150,
+            })
+        ).rejects.toMatchObject({
+            message: PAYMENT_METHOD_VALIDATION_KEYS.SURCHARGE_VALUE_MAX_PERCENTAGE,
+        });
+    });
+
+    it('should accept 100 as a percentage surcharge', async () => {
+        const result = await branchPaymentMethodConfigSchema.validate({
+            method: 'CARD',
+            isEnabled: true,
+            surchargeType: 'PERCENTAGE',
+            surchargeValue: 100,
+        });
+
+        expect(result.surchargeValue).toBe(100);
+    });
+
+    it('should accept a fixed surcharge above 100', async () => {
+        const result = await branchPaymentMethodConfigSchema.validate({
+            method: 'CARD',
+            isEnabled: true,
+            surchargeType: 'FIXED',
+            surchargeValue: 1500,
+        });
+
+        expect(result.surchargeValue).toBe(1500);
+    });
+});

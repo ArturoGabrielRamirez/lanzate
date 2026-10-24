@@ -705,6 +705,9 @@
       }
     },
     "branchPaymentMethod": {
+      "surchargeValue": {
+        "maxPercentage": "A percentage surcharge cannot exceed 100%"
+      },
       "alias": {
         "max": "Alias cannot exceed 60 characters"
       },
@@ -1234,6 +1237,9 @@
             "surchargeType": "Surcharge type",
             "surchargeTypePercentage": "%",
             "surchargeTypeFixed": "$",
+            "surchargeLabel": "Surcharge",
+            "surchargeTypePercentageLabel": "Percentage (%)",
+            "surchargeTypeFixedLabel": "Fixed amount ($)",
             "surchargeValuePercentage": "Surcharge (%)",
             "surchargeValueFixed": "Surcharge ($)",
             "surchargeValuePlaceholder": "0",
@@ -3379,6 +3385,7 @@
       "loading": "Loading...",
       "togglePasswordVisibility": "Toggle password visibility",
       "infoAriaLabel": "Info",
+      "unitAriaLabel": "Unit",
       "selectOption": "Select an option",
       "selectPlaceholder": "Select an option",
       "noOptions": "No options available",
