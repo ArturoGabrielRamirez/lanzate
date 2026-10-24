@@ -88,6 +88,7 @@ export function CorrectionApprovalDialog({
 
           {/* Corrected quantity */}
           <NumberField
+            showStepper
             label={t('correction.newQuantityLabel')}
             value={correctedQuantity}
             controlledOnChange={(val) => setCorrectedQuantity(val)}

@@ -232,6 +232,7 @@ export function CreateBatchDialog({
 
           {/* Quantity */}
           <NumberField
+            showStepper
             label={t('create.quantityLabel')}
             value={quantity}
             controlledOnChange={(val) => setQuantity(val)}

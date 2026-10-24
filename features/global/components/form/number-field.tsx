@@ -40,7 +40,7 @@ import { cn } from "@/features/shadcn/utils/cn";
  *   In controlled mode the RHF Controller is skipped and no validation errors are shown.
  *
  * Features:
- * - +/− stepper buttons with keyboard Up/Down arrow support
+ * - Optional +/− stepper buttons (`showStepper`, off by default); keyboard Up/Down arrows always work
  * - Optional `tooltip` info button to the right of the input
  * - Integrates with React Hook Form via Controller
  * - Stores value as number | null
@@ -52,6 +52,9 @@ import { cn } from "@/features/shadcn/utils/cn";
  * ```tsx
  * // RHF mode — decimal with currency prefix
  * <NumberField name="price" label="Precio" prefix="$" min={0} step={0.01} isRequired />
+ *
+ * // Small whole counts with a cap: turn the +/− buttons on
+ * <NumberField name="quantity" label="Cantidad" min={1} step={1} showStepper />
  *
  * // Controlled mode — stock field in a table
  * <NumberField
@@ -84,6 +87,7 @@ export function NumberField({
   min,
   max,
   step = 1,
+  showStepper = false,
   allowDecimals = true,
   onChange,
   onFocus,
@@ -144,12 +148,14 @@ export function NumberField({
             className
           )}
         >
-          <Button
-            slot="decrement"
-            className="flex aspect-square h-[inherit] items-center justify-center border-r border-input bg-transparent text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <Minus size={16} strokeWidth={2} aria-hidden="true" />
-          </Button>
+          {showStepper && (
+            <Button
+              slot="decrement"
+              className="flex aspect-square h-[inherit] items-center justify-center border-r border-input bg-transparent text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Minus size={16} strokeWidth={2} aria-hidden="true" />
+            </Button>
+          )}
           {prefix && (
             <span className="flex select-none items-center self-stretch bg-background pl-2 pr-1 text-sm text-muted-foreground [&>svg]:size-4">
               {prefix}
@@ -172,12 +178,14 @@ export function NumberField({
               {suffix}
             </span>
           )}
-          <Button
-            slot="increment"
-            className="flex aspect-square h-[inherit] items-center justify-center border-l border-input bg-transparent text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <Plus size={16} strokeWidth={2} aria-hidden="true" />
-          </Button>
+          {showStepper && (
+            <Button
+              slot="increment"
+              className="flex aspect-square h-[inherit] items-center justify-center border-l border-input bg-transparent text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Plus size={16} strokeWidth={2} aria-hidden="true" />
+            </Button>
+          )}
         </Group>
         {tooltip && (
           <Tooltip>

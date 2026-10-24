@@ -387,6 +387,7 @@ export function TransferStockDialog({
 
               <NumberField
                 name="quantity"
+                showStepper
                 label={t("quantity")}
                 min={1}
                 max={sourceStock > 0 ? sourceStock : undefined}

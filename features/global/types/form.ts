@@ -91,6 +91,8 @@ export type NumberFieldProps = {
   min?: number;
   max?: number;
   step?: number;
+  /** Shows the − and + buttons. Off by default: only for small whole counts with a cap (days, lot quantities); never for money or percentages. */
+  showStepper?: boolean;
   /** When false, only whole integers are accepted. Defaults to true. */
   allowDecimals?: boolean;
   onChange?: (value: number | null) => void;

@@ -86,6 +86,7 @@ export function RenewalApprovalDialog({
 
           {/* New quantity */}
           <NumberField
+            showStepper
             label={t('renewal.newQuantityLabel')}
             value={newQuantity}
             controlledOnChange={(val) => setNewQuantity(val)}

@@ -151,7 +151,7 @@ export function PosCheckoutCard({ storeId, settings }: PosCheckoutCardProps) {
                   value={form.quoteDefaultExpirationDays}
                   controlledOnChange={(v) => set("quoteDefaultExpirationDays", v ?? 7)}
                   suffix={t("checkout.quoteExpiration.unit")}
-                  min={1} step={1}
+                  min={1} step={1} showStepper
                   disabled={isPending}
                 />
               </div>
