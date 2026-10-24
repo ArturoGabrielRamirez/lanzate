@@ -160,6 +160,7 @@ Ver `agent-os/audits/native-buttons-c-d.md` (botones restantes) y `agent-os/audi
 | 3e tanda 6: acordeón de la guía a `Collapsible` | Hecho (v0.104.13) |
 | 3e tanda 5: unificar el índice de títulos del markdown (`MarkdownOutline`) y el selector de tienda de Navi | Pendiente, es refactor y no reemplazo |
 | 3e tanda 7: stepper de días de aviso (vencimientos) y tarjetas de estadística del perfil | En revisión |
+| 3p `refactor/number-field-stepper-style`: `NumberField` con el estilo de `NumberStepper`; evaluar la cantidad del carrito del POS | Pendiente |
 | 3f overlays (lightbox, diálogos destructivos propios frente a `ConfirmDialog`) | Pendiente |
 | 3g `BellPopover` y `StatusSelect`; 3h superficies y skeletons; 3i estados globales (vacío, error, carga); 3l navegación con idioma | Pendiente |
 | 3k formato de fechas y números (sub-ramas 3k-a a 3k-e) | Análisis hecho |
