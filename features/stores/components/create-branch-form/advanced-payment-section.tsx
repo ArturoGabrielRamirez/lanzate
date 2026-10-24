@@ -54,9 +54,10 @@ export function AdvancedPaymentSection({
                     <SurchargeField
                         isPercentage={isPercentage}
                         value={config.surchargeValue}
-                        label={isPercentage ? t("surchargeValuePercentage") : t("surchargeValueFixed")}
-                        percentageLabel={`${t("surchargeTypePercentage")} — ${t("surchargeValuePercentage")}`}
-                        fixedLabel={`${t("surchargeTypeFixed")} — ${t("surchargeValueFixed")}`}
+                        label={t("surchargeLabel")}
+                        percentageLabel={t("surchargeTypePercentageLabel")}
+                        fixedLabel={t("surchargeTypeFixedLabel")}
+                        typeAriaLabel={t("surchargeType")}
                         onTypeChange={(type) => onChange({ surchargeType: type })}
                         onValueChange={(val) => onChange({ surchargeValue: val })}
                     />

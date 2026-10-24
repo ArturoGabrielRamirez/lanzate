@@ -34,7 +34,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
-import { useForm, FormProvider, Controller, type Resolver } from "react-hook-form";
+import { useForm, FormProvider, type Resolver } from "react-hook-form";
 import { toast } from "sonner";
 import { v4 as uuidv4 } from "uuid";
 
@@ -46,13 +46,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/features/global/components/dialog/dialog";
-import { InputField } from "@/features/global/components/form";
+import { InputField, NumberField } from "@/features/global/components/form";
 import { Item } from "@/features/global/components/item/item";
 import { BarcodeScannerButton } from "@/features/global/components/media/camera/barcode-scanner-button";
 import { useReducedMotion } from "@/features/global/hooks/use-reduced-motion";
 import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
 import { formatCurrency } from "@/features/global/utils/format-currency";
 import { AttributeNameCombobox } from "@/features/products/components/create-form/steps/attribute-name-combobox";
+import { DIMENSION_UNIT_OPTIONS, WEIGHT_UNIT_OPTIONS } from "@/features/products/constants/physical-units.constants";
 import { useCreateProductContext } from "@/features/products/hooks";
 import { simpleVariantSchema } from "@/features/products/schemas";
 import type { InitialBatchFormData } from "@/features/products/types";
@@ -64,14 +65,8 @@ import type {
 } from "@/features/products/types";
 import { mergeVariantCombinations } from "@/features/products/utils";
 import { Badge } from "@/features/shadcn/components/ui/badge";
-import { ButtonGroup } from "@/features/shadcn/components/ui/button-group";
 import { Input } from "@/features/shadcn/components/ui/input";
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupButton,
-  InputGroupInput,
-} from "@/features/shadcn/components/ui/input-group";
+import { InputGroupButton } from "@/features/shadcn/components/ui/input-group";
 import { Label } from "@/features/shadcn/components/ui/label";
 import {
   RadioGroup,
@@ -176,6 +171,7 @@ export function OptionsVariantsStep({
   const t = useTranslations("products.create.steps.optionsVariants");
   const tConfig = useTranslations("products.create.steps.configurations");
   const tType = useTranslations("products.create.steps.typeSpecific");
+  const tForm = useTranslations("global.form");
   const { values, setValues, setStepValid } = useCreateProductContext();
   const { variants } = values;
   const { hasVariants, options, variants: variantsList, simpleVariant } = variants;
@@ -477,15 +473,6 @@ export function OptionsVariantsStep({
 
   // Local RHF forms for the físico/digital detail fields (simple product only —
   // for variant products these are deferred to the variant detail page).
-  const physicalMethods = useForm({
-    defaultValues: {
-      weight: physical?.weight ?? null,
-      width: physical?.width ?? null,
-      height: physical?.height ?? null,
-      depth: physical?.depth ?? null,
-    },
-  });
-
   const digitalMethods = useForm({
     defaultValues: {
       downloadUrl: digital?.downloadUrl ?? "",
@@ -1282,176 +1269,73 @@ export function OptionsVariantsStep({
                   exit={{ opacity: 0, y: -6 }}
                   transition={{ duration: 0.2, ease: "easeOut" }}
                 >
-                  <FormProvider {...physicalMethods}>
+                  <>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div className="space-y-1.5">
-                        <Label>{tType("weightLabel")}</Label>
-                        <Controller
-                          name="weight"
-                          control={physicalMethods.control}
-                          render={({ field, fieldState }) => (
-                            <ButtonGroup className="w-full">
-                              <InputGroup>
-                                <InputGroupAddon>
-                                  <Weight />
-                                </InputGroupAddon>
-                                <InputGroupInput
-                                  {...field}
-                                  value={field.value ?? ""}
-                                  placeholder="0.00"
-                                  inputMode="decimal"
-                                  aria-invalid={fieldState.invalid}
-                                  onChange={(e) => {
-                                    field.onChange(e);
-                                    handlePhysicalChange("weight", e.target.value.trim() === "" ? null : Number(e.target.value));
-                                  }}
-                                />
-                              </InputGroup>
-                              <Select
-                                value={physical.weightUnit}
-                                onValueChange={(value) =>
-                                  handlePhysicalChange("weightUnit", value as "kg" | "lb" | "g" | "oz")
-                                }
-                              >
-                                <SelectTrigger className="data-[size=default]:h-10 w-22.5">
-                                  <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                  <SelectItem value="kg">kg</SelectItem>
-                                  <SelectItem value="g">g</SelectItem>
-                                  <SelectItem value="lb">lb</SelectItem>
-                                  <SelectItem value="oz">oz</SelectItem>
-                                </SelectContent>
-                              </Select>
-                            </ButtonGroup>
-                          )}
-                        />
-                      </div>
+                      <NumberField
+                        label={tType("weightLabel")}
+                        placeholder="0.00"
+                        prefix={<Weight className="h-4 w-4" />}
+                        min={0}
+                        step={0.01}
+                        value={physical.weight}
+                        controlledOnChange={(val) => handlePhysicalChange("weight", val)}
+                        unitSelect={{
+                          value: physical.weightUnit,
+                          options: WEIGHT_UNIT_OPTIONS,
+                          ariaLabel: tForm("unitAriaLabel"),
+                          onValueChange: (value) => handlePhysicalChange("weightUnit", value),
+                        }}
+                      />
 
-                      <div className="space-y-1.5">
-                        <Label>{tType("widthLabel")}</Label>
-                        <Controller
-                          name="width"
-                          control={physicalMethods.control}
-                          render={({ field, fieldState }) => (
-                            <ButtonGroup className="w-full">
-                              <InputGroup>
-                                <InputGroupAddon>
-                                  <ArrowLeftRight />
-                                </InputGroupAddon>
-                                <InputGroupInput
-                                  {...field}
-                                  value={field.value ?? ""}
-                                  placeholder="0.00"
-                                  inputMode="decimal"
-                                  aria-invalid={fieldState.invalid}
-                                  onChange={(e) => {
-                                    field.onChange(e);
-                                    handlePhysicalChange("width", e.target.value.trim() === "" ? null : Number(e.target.value));
-                                  }}
-                                />
-                              </InputGroup>
-                              <Select
-                                value={physical.widthUnit}
-                                onValueChange={(value) => handlePhysicalChange("widthUnit", value as "cm" | "in" | "m")}
-                              >
-                                <SelectTrigger className="data-[size=default]:h-10 w-22.5">
-                                  <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                  <SelectItem value="cm">cm</SelectItem>
-                                  <SelectItem value="in">in</SelectItem>
-                                  <SelectItem value="m">m</SelectItem>
-                                </SelectContent>
-                              </Select>
-                            </ButtonGroup>
-                          )}
-                        />
-                      </div>
+                      <NumberField
+                        label={tType("widthLabel")}
+                        placeholder="0.00"
+                        prefix={<ArrowLeftRight className="h-4 w-4" />}
+                        min={0}
+                        step={0.01}
+                        value={physical.width}
+                        controlledOnChange={(val) => handlePhysicalChange("width", val)}
+                        unitSelect={{
+                          value: physical.widthUnit,
+                          options: DIMENSION_UNIT_OPTIONS,
+                          ariaLabel: tForm("unitAriaLabel"),
+                          onValueChange: (value) => handlePhysicalChange("widthUnit", value),
+                        }}
+                      />
 
-                      <div className="space-y-1.5">
-                        <Label>{tType("heightLabel")}</Label>
-                        <Controller
-                          name="height"
-                          control={physicalMethods.control}
-                          render={({ field, fieldState }) => (
-                            <ButtonGroup className="w-full">
-                              <InputGroup>
-                                <InputGroupAddon>
-                                  <ArrowUpDown />
-                                </InputGroupAddon>
-                                <InputGroupInput
-                                  {...field}
-                                  value={field.value ?? ""}
-                                  placeholder="0.00"
-                                  inputMode="decimal"
-                                  aria-invalid={fieldState.invalid}
-                                  onChange={(e) => {
-                                    field.onChange(e);
-                                    handlePhysicalChange("height", e.target.value.trim() === "" ? null : Number(e.target.value));
-                                  }}
-                                />
-                              </InputGroup>
-                              <Select
-                                value={physical.heightUnit}
-                                onValueChange={(value) => handlePhysicalChange("heightUnit", value as "cm" | "in" | "m")}
-                              >
-                                <SelectTrigger className="data-[size=default]:h-10 w-22.5">
-                                  <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                  <SelectItem value="cm">cm</SelectItem>
-                                  <SelectItem value="in">in</SelectItem>
-                                  <SelectItem value="m">m</SelectItem>
-                                </SelectContent>
-                              </Select>
-                            </ButtonGroup>
-                          )}
-                        />
-                      </div>
+                      <NumberField
+                        label={tType("heightLabel")}
+                        placeholder="0.00"
+                        prefix={<ArrowUpDown className="h-4 w-4" />}
+                        min={0}
+                        step={0.01}
+                        value={physical.height}
+                        controlledOnChange={(val) => handlePhysicalChange("height", val)}
+                        unitSelect={{
+                          value: physical.heightUnit,
+                          options: DIMENSION_UNIT_OPTIONS,
+                          ariaLabel: tForm("unitAriaLabel"),
+                          onValueChange: (value) => handlePhysicalChange("heightUnit", value),
+                        }}
+                      />
 
-                      <div className="space-y-1.5">
-                        <Label>{tType("depthLabel")}</Label>
-                        <Controller
-                          name="depth"
-                          control={physicalMethods.control}
-                          render={({ field, fieldState }) => (
-                            <ButtonGroup className="w-full">
-                              <InputGroup>
-                                <InputGroupAddon>
-                                  <Box />
-                                </InputGroupAddon>
-                                <InputGroupInput
-                                  {...field}
-                                  value={field.value ?? ""}
-                                  placeholder="0.00"
-                                  inputMode="decimal"
-                                  aria-invalid={fieldState.invalid}
-                                  onChange={(e) => {
-                                    field.onChange(e);
-                                    handlePhysicalChange("depth", e.target.value.trim() === "" ? null : Number(e.target.value));
-                                  }}
-                                />
-                              </InputGroup>
-                              <Select
-                                value={physical.depthUnit}
-                                onValueChange={(value) => handlePhysicalChange("depthUnit", value as "cm" | "in" | "m")}
-                              >
-                                <SelectTrigger className="data-[size=default]:h-10 w-22.5">
-                                  <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                  <SelectItem value="cm">cm</SelectItem>
-                                  <SelectItem value="in">in</SelectItem>
-                                  <SelectItem value="m">m</SelectItem>
-                                </SelectContent>
-                              </Select>
-                            </ButtonGroup>
-                          )}
-                        />
-                      </div>
+                      <NumberField
+                        label={tType("depthLabel")}
+                        placeholder="0.00"
+                        prefix={<Box className="h-4 w-4" />}
+                        min={0}
+                        step={0.01}
+                        value={physical.depth}
+                        controlledOnChange={(val) => handlePhysicalChange("depth", val)}
+                        unitSelect={{
+                          value: physical.depthUnit,
+                          options: DIMENSION_UNIT_OPTIONS,
+                          ariaLabel: tForm("unitAriaLabel"),
+                          onValueChange: (value) => handlePhysicalChange("depthUnit", value),
+                        }}
+                      />
                     </div>
-                  </FormProvider>
+                  </>
                 </motion.div>
               )}
 
