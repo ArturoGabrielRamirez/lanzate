@@ -19,6 +19,7 @@ import { getLegalContentService } from '@/features/legal/services/get-legal-cont
 import { OnboardingAutoStart } from '@/features/onboarding/components/onboarding-auto-start';
 import { OnboardingProvider } from '@/features/onboarding/components/onboarding-provider';
 import { buildOnboardingSteps } from '@/features/onboarding/constants/build-onboarding-steps';
+import { buildOperationsOnboardingSteps } from '@/features/onboarding/constants/build-operations-onboarding-steps';
 import { isPendingDeletion } from '@/features/profile/utils/deletion-calculator';
 import { TooltipProvider } from '@/features/shadcn/components/ui/tooltip';
 import { DEFAULT_ACCOUNT_TYPE } from '@/features/subscriptions/config';
@@ -121,7 +122,7 @@ export default async function PrivateLayout({
   };
 
   const onboardingT = await getTranslations('onboarding');
-  const onboardingSteps = buildOnboardingSteps({
+  const dashboardOnboardingSteps = buildOnboardingSteps({
     copy: {
       intro: { title: onboardingT('intro.title'), content: onboardingT('intro.content') },
       firstStore: { title: onboardingT('firstStore.title'), content: onboardingT('firstStore.content') },
@@ -131,6 +132,14 @@ export default async function PrivateLayout({
     },
     hasAnyStore,
   });
+  const operationsOnboardingSteps = buildOperationsOnboardingSteps({
+    branches: { title: onboardingT('operations.branches.title'), content: onboardingT('operations.branches.content') },
+    employees: { title: onboardingT('operations.employees.title'), content: onboardingT('operations.employees.content') },
+    products: { title: onboardingT('operations.products.title'), content: onboardingT('operations.products.content') },
+    orders: { title: onboardingT('operations.orders.title'), content: onboardingT('operations.orders.content') },
+    settings: { title: onboardingT('operations.settings.title'), content: onboardingT('operations.settings.content') },
+  });
+  const onboardingSteps = [...dashboardOnboardingSteps, ...operationsOnboardingSteps];
 
   return (
     <AccessManagerProvider user={userSession} rolePermissionMap={ROLE_PERMISSION_MAP}>

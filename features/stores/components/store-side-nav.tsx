@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import type { SidebarAccessContext, StoreEmployeePermissions } from "@/features/employees/types/employee.types";
 import { Item } from "@/features/global/components/item/item";
 import type { NavBtn } from "@/features/global/types/sidebar-nav.types";
+import { ONBOARDING_IDS } from "@/features/onboarding/constants/onboarding-ids";
 import { cn } from "@/features/shadcn/utils/cn";
 import { STORE_SETTINGS_SECTIONS } from "@/features/stores/constants/routes";
 import { getSubNavButtons } from "@/features/stores/constants/store-admin-sidebar.constants";
@@ -99,6 +100,18 @@ export function StoreSideNav({ subdomain, accessContext }: StoreSideNavProps) {
       })
     : allSectionItems;
 
+  // Tag the onboarding tour's targets by exact href match — only ever
+  // matches on the operations segment, where these two hrefs are unique.
+  const sectionItemsWithOnboardingIds = sectionItems.map((item) => {
+    if (item.href === `${storeBase}/operations/branches`) {
+      return { ...item, id: ONBOARDING_IDS.operationsBranchesLink };
+    }
+    if (item.href === `${storeBase}/operations/employees`) {
+      return { ...item, id: ONBOARDING_IDS.operationsEmployeesLink };
+    }
+    return item;
+  });
+
   const backItem: NavBtn = {
     icon: <ArrowLeft className="size-4.5" />,
     label: t("back"),
@@ -140,9 +153,9 @@ export function StoreSideNav({ subdomain, accessContext }: StoreSideNavProps) {
         <SideNavRow item={backItem} />
       </div>
       <div className="">
-        {sectionItems.length > 0 && (
+        {sectionItemsWithOnboardingIds.length > 0 && (
           <nav className="flex flex-col">
-            {sectionItems.map((item, i) => (
+            {sectionItemsWithOnboardingIds.map((item, i) => (
               <SideNavRow key={i} item={item} />
             ))}
           </nav>
@@ -189,7 +202,7 @@ function SideNavRow({ item }: { item: NavBtn }) {
   );
 
   if (item.href) {
-    return <Link href={item.href}>{content}</Link>;
+    return <Link id={item.id} href={item.href}>{content}</Link>;
   }
 
   return content;

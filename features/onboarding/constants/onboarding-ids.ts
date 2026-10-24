@@ -16,4 +16,21 @@ export const ONBOARDING_IDS = {
    *  for the "new-sale" primary item (see bottom-nav-item.tsx). */
   newSaleBottomNav: 'bottom-nav-item-new-sale',
   shortcutsToggle: 'onboarding-shortcuts-toggle',
+
+  // Store operations tour — sidebar (StoreSideNav) and topbar (StoreTopNav)
+  // targets, both desktop-only (hidden below the lg breakpoint).
+  operationsBranchesLink: 'onboarding-operations-branches-link',
+  operationsEmployeesLink: 'onboarding-operations-employees-link',
+  operationsProductsTab: 'onboarding-operations-products-tab',
+  operationsOrdersTab: 'onboarding-operations-orders-tab',
+  operationsSettingsTab: 'onboarding-operations-settings-tab',
+  /** Floating bottom-nav icons for the operations section (mobile). Same
+   *  `bottom-nav-item-${item.id}` generic pattern as newSaleBottomNav, ids
+   *  from buildStoreNavConfig (bottom-nav-store.constants.tsx). No mobile
+   *  equivalent exists for "Empleados" — it isn't reachable from the
+   *  floating toolbar at all, so that step is desktop-only. */
+  operationsHomeBottomNav: 'bottom-nav-item-store-operations',
+  operationsProductsBottomNav: 'bottom-nav-item-store-products',
+  operationsOrdersBottomNav: 'bottom-nav-item-store-orders',
+  operationsSettingsBottomNav: 'bottom-nav-item-store-settings',
 } as const;

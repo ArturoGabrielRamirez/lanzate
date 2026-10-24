@@ -14,6 +14,14 @@ export interface OnboardingCopy {
   shortcuts: OnboardingStepCopy;
 }
 
+export interface OperationsOnboardingCopy {
+  branches: OnboardingStepCopy;
+  employees: OnboardingStepCopy;
+  products: OnboardingStepCopy;
+  orders: OnboardingStepCopy;
+  settings: OnboardingStepCopy;
+}
+
 export interface OnboardingProviderProps {
   children: ReactNode;
   steps: Tour[];

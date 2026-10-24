@@ -81,6 +81,28 @@
     "shortcuts": {
       "title": "Keyboard shortcuts",
       "content": "Toggle on-screen shortcut hints anytime you want a faster way to navigate."
+    },
+    "operations": {
+      "branches": {
+        "title": "Branches",
+        "content": "Manage every physical location your store sells from here."
+      },
+      "employees": {
+        "title": "Employees",
+        "content": "Invite your team and control what each person can access."
+      },
+      "products": {
+        "title": "Products",
+        "content": "Add, edit, and organize everything you sell."
+      },
+      "orders": {
+        "title": "Orders",
+        "content": "Track every sale and manage fulfillment from here."
+      },
+      "settings": {
+        "title": "Settings",
+        "content": "Configure your store's payments, appearance, and other details."
+      }
     }
   },
   "stores": "Stores",

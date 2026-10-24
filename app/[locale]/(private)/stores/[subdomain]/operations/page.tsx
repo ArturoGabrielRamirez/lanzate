@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 
 import { getStoreMpConnectionData } from '@/features/marketplace/data/get-store-mp-connection.data';
+import { OperationsOnboardingAutoStart } from '@/features/onboarding/components/operations-onboarding-auto-start';
 import { getStoreDetailAction } from '@/features/stores/actions/get-store-detail.action';
 import { AdminPanelSection } from '@/features/stores/components/admin-panel-section';
 import { BranchSetupChecklist } from '@/features/stores/components/branch-setup-checklist';
@@ -48,6 +49,7 @@ export default async function OperationsPage({ params }: StorefrontPageProps) {
 
   return (
     <div className="flex flex-col-reverse md:flex-row gap-4">
+      <OperationsOnboardingAutoStart />
       <AdminPanelSection
         subdomain={subdomain}
         productCount={productCount}

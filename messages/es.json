@@ -85,6 +85,28 @@
     "shortcuts": {
       "title": "Atajos de teclado",
       "content": "Activá o desactivá las ayudas de atajos en pantalla cuando quieras navegar más rápido."
+    },
+    "operations": {
+      "branches": {
+        "title": "Sucursales",
+        "content": "Gestioná cada local físico desde el que vende tu tienda."
+      },
+      "employees": {
+        "title": "Empleados",
+        "content": "Invitá a tu equipo y controlá a qué puede acceder cada persona."
+      },
+      "products": {
+        "title": "Productos",
+        "content": "Agregá, editá y organizá todo lo que vendés."
+      },
+      "orders": {
+        "title": "Órdenes",
+        "content": "Seguí cada venta y gestioná el envío desde aquí."
+      },
+      "settings": {
+        "title": "Configuración",
+        "content": "Configurá los pagos, la apariencia y otros detalles de tu tienda."
+      }
     }
   },
   "stores": "Tiendas",

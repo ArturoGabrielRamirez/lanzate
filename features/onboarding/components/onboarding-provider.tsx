@@ -19,9 +19,19 @@ import { markOnboardingCompleted } from '@/features/onboarding/utils/onboarding-
  * localStorage on both finishing and skipping the tour.
  */
 export function OnboardingProvider({ children, steps, userId }: OnboardingProviderProps) {
-  const handleFinish = useCallback(() => {
-    markOnboardingCompleted(userId);
+  const finish = useCallback((tourName: string | null) => {
+    if (!tourName) return;
+    // Both tours' names are namespaced by prefix (see build-onboarding-steps.ts
+    // / build-operations-onboarding-steps.ts) — derive which independent
+    // completion flag to set from whichever tour just finished.
+    const tourId = tourName.startsWith('operations-onboarding') ? 'operations' : 'dashboard';
+    markOnboardingCompleted(tourId, userId);
   }, [userId]);
+
+  // onComplete and onSkip have different signatures (onSkip's first arg is
+  // the step index, not the tour name) — can't share one callback directly.
+  const handleComplete = useCallback((tourName: string | null) => finish(tourName), [finish]);
+  const handleSkip = useCallback((_step: number, tourName: string | null) => finish(tourName), [finish]);
 
   return (
     <OnboardingUserContext.Provider value={{ userId }}>
@@ -29,8 +39,8 @@ export function OnboardingProvider({ children, steps, userId }: OnboardingProvid
         <NextStep
           steps={steps}
           cardComponent={OnboardingTourCard}
-          onComplete={handleFinish}
-          onSkip={handleFinish}
+          onComplete={handleComplete}
+          onSkip={handleSkip}
         >
           {children}
         </NextStep>

@@ -40,7 +40,7 @@ export function useOnboardingTour() {
     startNextStep(isMobile ? ONBOARDING_TOUR_NAMES.mobile : ONBOARDING_TOUR_NAMES.desktop);
   }, [startNextStep, pathname, router]);
 
-  const isCompleted = useCallback(() => isOnboardingCompleted(userId), [userId]);
+  const isCompleted = useCallback(() => isOnboardingCompleted('dashboard', userId), [userId]);
 
   return { startTour, isCompleted };
 }
