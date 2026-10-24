@@ -1,6 +1,6 @@
 'use client';
 
-import { AlertTriangle, Bell, BellOff, CheckCircle, Minus, MoreHorizontal, Package, Pencil, Plus, Search, X } from 'lucide-react';
+import { AlertTriangle, Bell, BellOff, CheckCircle, MoreHorizontal, Package, Pencil, Plus, Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRef, useState, useTransition } from 'react';
 
@@ -18,6 +18,7 @@ import { InputField } from '@/features/global/components/form';
 import { IndustrialTableRow } from '@/features/global/components/industrial-table';
 import { IndustrialTableShell } from '@/features/global/components/industrial-table/industrial-table-shell';
 import { Item } from '@/features/global/components/item/item';
+import { NumberStepper } from '@/features/global/components/number-stepper/number-stepper';
 import { handleDisableExpiryTrackingAction } from '@/features/product-expiry/actions/handle-disable-expiry-tracking.action';
 import { handleUpdateExpiryAlertDaysAction } from '@/features/product-expiry/actions/handle-update-expiry-alert-days.action';
 import { BatchRowActions } from '@/features/product-expiry/components/batch-row-actions';
@@ -182,64 +183,21 @@ function AlertDaysEditor({ productId, subdomain, currentDays }: AlertDaysEditorP
   }
 
   if (editing) {
-    const numVal = parseInt(value, 10);
-    const canDecrement = !Number.isFinite(numVal) || numVal > 1;
-    const canIncrement = !Number.isFinite(numVal) || numVal < 365;
-
-    // rAF re-focus: when the − button is disabled, onMouseDown/preventDefault alone
-    // may not prevent blur in all browsers. Explicitly return focus after any button interaction.
-    const keepFocus = () => requestAnimationFrame(() => inputRef.current?.focus());
-
-    function decrement() {
-      const n = parseInt(value, 10);
-      if (Number.isFinite(n) && n > 1) setValue(String(n - 1));
-      keepFocus();
-    }
-    function increment() {
-      const n = parseInt(value, 10);
-      if (Number.isFinite(n) && n < 365) setValue(String(n + 1));
-      else if (!Number.isFinite(n)) setValue('1');
-      keepFocus();
-    }
-
     return (
       <div className="inline-flex items-center gap-1.5">
         <Bell className="size-3 text-muted-foreground shrink-0" />
-        {/* Mini-stepper — same visual style as NumberField, h-7 instead of h-9 */}
-        <div className="inline-flex h-7 items-center overflow-hidden rounded-lg border border-input text-xs shadow-sm">
-          <button
-            type="button"
-            onClick={decrement}
-            onMouseDown={(e) => { e.preventDefault(); keepFocus(); }}
-            disabled={!canDecrement}
-            aria-label="Reducir días"
-            className="flex aspect-square h-full items-center justify-center border-r border-input bg-primary text-primary-foreground hover:bg-accent hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <Minus size={12} strokeWidth={2} aria-hidden="true" />
-          </button>
-          <input
-            ref={inputRef}
-            type="number"
-            min={1}
-            max={365}
-            value={value}
-            onChange={(e) => setValue(e.target.value)}
-            onBlur={handleSave}
-            onKeyDown={handleKeyDown}
-            className="w-10 bg-input px-1 text-center tabular-nums text-foreground focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-            aria-label="Días de aviso antes del vencimiento"
-          />
-          <button
-            type="button"
-            onClick={increment}
-            onMouseDown={(e) => { e.preventDefault(); keepFocus(); }}
-            disabled={!canIncrement}
-            aria-label="Aumentar días"
-            className="flex aspect-square h-full items-center justify-center border-l border-input bg-primary text-primary-foreground hover:bg-accent hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <Plus size={12} strokeWidth={2} aria-hidden="true" />
-          </button>
-        </div>
+        <NumberStepper
+          value={value}
+          onValueChange={setValue}
+          min={1}
+          max={365}
+          inputRef={inputRef}
+          onBlur={handleSave}
+          onKeyDown={handleKeyDown}
+          aria-label={t('alertDaysInputLabel')}
+          decrementLabel={t('alertDaysDecrease')}
+          incrementLabel={t('alertDaysIncrease')}
+        />
         <span className="text-xs text-muted-foreground">{t('alertDaysUnit')}</span>
       </div>
     );

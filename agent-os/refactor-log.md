@@ -47,6 +47,7 @@ Informe de origen (grep, no lectura línea a línea): `agent-os/audits/global-co
 | Contador sobre un ícono (campanita) | `Badge shape="circle" variant="default"` + `COUNTER_BADGE_CLASSNAME` | Usar `default` (sólido). El `primary` es translúcido y se pierde sobre un botón naranja |
 | Opción clickeable que se marca o desmarca (marcas de tarjeta, filtros, días) | `SelectableChip` | `selected` se expone como `aria-pressed`. `tone="warning"` pinta de amarillo el estado marcado (por ejemplo, un día en conflicto) |
 | Elegir una opción entre dos o tres visibles | `ToggleGroup` | Bandeja con aire. Tamaños `sm` y `md`. A ancho completo: `className="w-full [&>button]:flex-1"` |
+| Número chico con − y + dentro de una fila o celda | `NumberStepper` (`features/global/components/number-stepper/`) | Valor como texto, `min`/`max`, etiquetas accesibles por i18n. Para un campo de formulario completo usar `NumberField` |
 | Casilla de verificación | `Checkbox` (`features/shadcn/components/ui/checkbox.tsx`) o `CheckboxField` con formularios | No armar casillas con un `<button>` |
 | Sección que se abre y cierra (acordeón) | `Collapsible` + `CollapsibleTrigger asChild` con `Button ghost` | Para filas anchas agregar `active:scale-100` (ver trampas) |
 | Tabla con estilo industrial | `IndustrialTableShell` + `IndustrialTableHeader` + `IndustrialTableRow` | El grid de columnas va en una constante `*_ROW_GRID_CLASSNAME` por feature |
@@ -98,6 +99,7 @@ Informe de origen (grep, no lectura línea a línea): `agent-os/audits/global-co
 | v0.104.11 | `refactor/toggle-chip-checkbox-tanda-3` (3e, tanda 3) | QR/Alias de Mercado Pago a `ToggleGroup`; días de un horario a `SelectableChip` con el nuevo `tone="warning"` para conflictos; casillas del cookie-banner a `Checkbox`; textos accesibles del cartel a i18n |
 | v0.104.12 | `refactor/storefront-general` (compañero) | Cambios de la tienda pública, fuera de este refactor |
 | v0.104.13 | `refactor/guide-collapsible-tanda-6` (3e, tanda 6) | Acordeón de la guía a `Collapsible` + `Button`. El efecto de presión del `Button` ahora se puede pisar por `className` |
+| (en revisión) | `refactor/number-stepper-profile-stats` (3e, tanda 7) | Nuevo `NumberStepper` global (el número en el blanco más claro) usado en los días de aviso de vencimientos; tarjetas de estadística del perfil público a `IndustrialCard` (`ProfileStatCard`), interactivas las de seguidores y siguiendo |
 
 ---
 
@@ -157,7 +159,7 @@ Ver `agent-os/audits/native-buttons-c-d.md` (botones restantes) y `agent-os/audi
 | 3e tanda 3: `ToggleGroup` para QR/Transferencia, `SelectableChip` para los días de un horario, `Checkbox` del cartel de cookies | Hecho (v0.104.11) |
 | 3e tanda 6: acordeón de la guía a `Collapsible` | Hecho (v0.104.13) |
 | 3e tanda 5: unificar el índice de títulos del markdown (`MarkdownOutline`) y el selector de tienda de Navi | Pendiente, es refactor y no reemplazo |
-| 3e tanda 7: stepper de días de aviso (vencimientos) y tarjetas de estadística del perfil | A decidir |
+| 3e tanda 7: stepper de días de aviso (vencimientos) y tarjetas de estadística del perfil | En revisión |
 | 3f overlays (lightbox, diálogos destructivos propios frente a `ConfirmDialog`) | Pendiente |
 | 3g `BellPopover` y `StatusSelect`; 3h superficies y skeletons; 3i estados globales (vacío, error, carga); 3l navegación con idioma | Pendiente |
 | 3k formato de fechas y números (sub-ramas 3k-a a 3k-e) | Análisis hecho |

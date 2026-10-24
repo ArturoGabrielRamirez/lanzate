@@ -117,6 +117,16 @@ export interface ProfileStatsProps {
   memberSince: Date;
 }
 
+export interface ProfileStatCardProps {
+  icon: React.ReactNode;
+  label: string;
+  value: string | number;
+  /** When set, the whole card is a button that runs this (e.g. opens a drawer). */
+  onClick?: () => void;
+  /** Accessible name of the button; only used together with `onClick`. */
+  ariaLabel?: string;
+}
+
 export interface UserProfilePageProps {
   params: Promise<{ username: string; locale: string }>;
 }

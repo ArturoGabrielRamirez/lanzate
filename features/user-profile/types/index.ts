@@ -13,6 +13,7 @@ export type {
   StatsDrawerProps,
   EditProfileDialogProps,
   ProfileStatsProps,
+  ProfileStatCardProps,
   PublicProfileSettingsSectionProps,
   UserProfilePageProps,
   ProfileActivityTabProps,
