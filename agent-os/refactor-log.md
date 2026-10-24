@@ -4,7 +4,7 @@
 
 **Cómo mantenerlo:** al mergear una rama de refactor, agregar una fila a la sección 3 y, si hubo una decisión nueva o una opción descartada, a la sección 4. Los análisis largos viven en `agent-os/audits/` y el plan de ramas en `agent-os/branch-plan.md`; este archivo es el resumen que enlaza todo.
 
-Última actualización: 2026-10-24, `dev` v0.104.13.
+Última actualización: 2026-10-24, `dev` v0.104.14.
 
 ---
 
@@ -99,7 +99,7 @@ Informe de origen (grep, no lectura línea a línea): `agent-os/audits/global-co
 | v0.104.11 | `refactor/toggle-chip-checkbox-tanda-3` (3e, tanda 3) | QR/Alias de Mercado Pago a `ToggleGroup`; días de un horario a `SelectableChip` con el nuevo `tone="warning"` para conflictos; casillas del cookie-banner a `Checkbox`; textos accesibles del cartel a i18n |
 | v0.104.12 | `refactor/storefront-general` (compañero) | Cambios de la tienda pública, fuera de este refactor |
 | v0.104.13 | `refactor/guide-collapsible-tanda-6` (3e, tanda 6) | Acordeón de la guía a `Collapsible` + `Button`. El efecto de presión del `Button` ahora se puede pisar por `className` |
-| (en revisión) | `refactor/number-stepper-profile-stats` (3e, tanda 7) | Nuevo `NumberStepper` global (el número en el blanco más claro) usado en los días de aviso de vencimientos; tarjetas de estadística del perfil público a `IndustrialCard` (`ProfileStatCard`), interactivas las de seguidores y siguiendo; sus drawers pasan al `Dialog` global (`responsive="drawer-mobile"`); los días de aviso se limitan a 1–365 en el editor y en el servicio (la acción ya no usa Prisma directo: pasa por `service` y `data`) |
+| v0.104.14 | `refactor/number-stepper-profile-stats` (3e, tanda 7) | Nuevo `NumberStepper` global (el número en el blanco más claro) usado en los días de aviso de vencimientos; tarjetas de estadística del perfil público a `IndustrialCard` (`ProfileStatCard`), interactivas las de seguidores y siguiendo; sus drawers pasan al `Dialog` global (`responsive="drawer-mobile"`); los días de aviso se limitan a 1–365 en el editor y en el servicio (la acción ya no usa Prisma directo: pasa por `service` y `data`) |
 
 ---
 
@@ -159,7 +159,7 @@ Ver `agent-os/audits/native-buttons-c-d.md` (botones restantes) y `agent-os/audi
 | 3e tanda 3: `ToggleGroup` para QR/Transferencia, `SelectableChip` para los días de un horario, `Checkbox` del cartel de cookies | Hecho (v0.104.11) |
 | 3e tanda 6: acordeón de la guía a `Collapsible` | Hecho (v0.104.13) |
 | 3e tanda 5: unificar el índice de títulos del markdown (`MarkdownOutline`) y el selector de tienda de Navi | Pendiente, es refactor y no reemplazo |
-| 3e tanda 7: stepper de días de aviso (vencimientos) y tarjetas de estadística del perfil | En revisión |
+| 3e tanda 7: stepper de días de aviso (vencimientos) y tarjetas de estadística del perfil | Hecho (v0.104.14) |
 | 3p `refactor/number-field-stepper-style`: `NumberField` con el estilo de `NumberStepper`; evaluar la cantidad del carrito del POS | Pendiente |
 | 3f overlays (lightbox, diálogos destructivos propios frente a `ConfirmDialog`) | Pendiente |
 | 3g `BellPopover` y `StatusSelect`; 3h superficies y skeletons; 3i estados globales (vacío, error, carga); 3l navegación con idioma | Pendiente |
