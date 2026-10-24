@@ -100,6 +100,7 @@ Informe de origen (grep, no lectura línea a línea): `agent-os/audits/global-co
 | v0.104.12 | `refactor/storefront-general` (compañero) | Cambios de la tienda pública, fuera de este refactor |
 | v0.104.13 | `refactor/guide-collapsible-tanda-6` (3e, tanda 6) | Acordeón de la guía a `Collapsible` + `Button`. El efecto de presión del `Button` ahora se puede pisar por `className` |
 | v0.104.14 | `refactor/number-stepper-profile-stats` (3e, tanda 7) | Nuevo `NumberStepper` global (el número en el blanco más claro) usado en los días de aviso de vencimientos; tarjetas de estadística del perfil público a `IndustrialCard` (`ProfileStatCard`), interactivas las de seguidores y siguiendo; sus drawers pasan al `Dialog` global (`responsive="drawer-mobile"`); los días de aviso se limitan a 1–365 en el editor y en el servicio (la acción ya no usa Prisma directo: pasa por `service` y `data`) |
+| (en revisión) | `refactor/number-field-stepper-style` (3p) | `NumberField` con el mismo estilo industrial que `NumberStepper`: esquinas rectas, bandeja gris, botones discretos que se tiñen de primario al pasar el mouse, número en mono sobre el fondo claro. Lo usan 23 formularios |
 
 ---
 
@@ -160,7 +161,8 @@ Ver `agent-os/audits/native-buttons-c-d.md` (botones restantes) y `agent-os/audi
 | 3e tanda 6: acordeón de la guía a `Collapsible` | Hecho (v0.104.13) |
 | 3e tanda 5: unificar el índice de títulos del markdown (`MarkdownOutline`) y el selector de tienda de Navi | Pendiente, es refactor y no reemplazo |
 | 3e tanda 7: stepper de días de aviso (vencimientos) y tarjetas de estadística del perfil | Hecho (v0.104.14) |
-| 3p `refactor/number-field-stepper-style`: `NumberField` con el estilo de `NumberStepper`; evaluar la cantidad del carrito del POS | Pendiente |
+| 3p `refactor/number-field-stepper-style`: `NumberField` con el estilo de `NumberStepper` | En revisión |
+| Cantidad del carrito del POS (`pos-cart-items`): evaluar si usa un stepper global | Pendiente |
 | 3f overlays (lightbox, diálogos destructivos propios frente a `ConfirmDialog`) | Pendiente |
 | 3g `BellPopover` y `StatusSelect`; 3h superficies y skeletons; 3i estados globales (vacío, error, carga); 3l navegación con idioma | Pendiente |
 | 3k formato de fechas y números (sub-ramas 3k-a a 3k-e) | Análisis hecho |
