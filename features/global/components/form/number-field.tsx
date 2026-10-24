@@ -136,7 +136,7 @@ export function NumberField({
       <div className="flex w-full items-center gap-1.5">
         <Group
           className={cn(
-            "relative inline-flex h-9 flex-1 items-center overflow-hidden whitespace-nowrap rounded-lg border border-input text-sm shadow-sm shadow-black/5 transition-shadow",
+            "relative inline-flex h-9 flex-1 items-center overflow-hidden whitespace-nowrap rounded-none border border-input bg-muted text-sm transition-shadow",
             "data-focus-within:border-ring data-focus-within:outline-none data-focus-within:ring-[3px] data-focus-within:ring-ring/20",
             "data-disabled:opacity-50",
             isInvalid &&
@@ -146,12 +146,12 @@ export function NumberField({
         >
           <Button
             slot="decrement"
-            className="-ms-px flex aspect-square h-[inherit] items-center justify-center rounded-s-lg border border-input bg-primary text-primary-foreground transition-shadow hover:bg-accent hover:text-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex aspect-square h-[inherit] items-center justify-center border-r border-input bg-transparent text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Minus size={16} strokeWidth={2} aria-hidden="true" />
           </Button>
           {prefix && (
-            <span className="flex select-none items-center self-stretch bg-input pl-2 pr-1 text-sm text-muted-foreground [&>svg]:size-4">
+            <span className="flex select-none items-center self-stretch bg-background pl-2 pr-1 text-sm text-muted-foreground [&>svg]:size-4">
               {prefix}
             </span>
           )}
@@ -163,18 +163,18 @@ export function NumberField({
             onBlur={onBlur}
             onInput={onNativeInput}
             className={cn(
-              "w-full grow bg-input py-2 tabular-nums text-foreground focus:outline-none",
+              "w-full grow bg-background py-2 font-mono tabular-nums text-foreground focus:outline-none",
               prefix ? "pl-1 pr-3 text-left" : "px-3 text-center"
             )}
           />
           {suffix && (
-            <span className="flex select-none items-center self-stretch bg-input pr-2 text-sm text-muted-foreground [&>svg]:size-4">
+            <span className="flex select-none items-center self-stretch bg-background pr-2 text-sm text-muted-foreground [&>svg]:size-4">
               {suffix}
             </span>
           )}
           <Button
             slot="increment"
-            className="-me-px flex aspect-square h-[inherit] items-center justify-center rounded-e-lg border border-input bg-primary text-primary-foreground transition-shadow hover:bg-accent hover:text-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex aspect-square h-[inherit] items-center justify-center border-l border-input bg-transparent text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Plus size={16} strokeWidth={2} aria-hidden="true" />
           </Button>

@@ -100,6 +100,7 @@ Informe de origen (grep, no lectura línea a línea): `agent-os/audits/global-co
 | v0.104.12 | `refactor/storefront-general` (compañero) | Cambios de la tienda pública, fuera de este refactor |
 | v0.104.13 | `refactor/guide-collapsible-tanda-6` (3e, tanda 6) | Acordeón de la guía a `Collapsible` + `Button`. El efecto de presión del `Button` ahora se puede pisar por `className` |
 | v0.104.14 | `refactor/number-stepper-profile-stats` (3e, tanda 7) | Nuevo `NumberStepper` global (el número en el blanco más claro) usado en los días de aviso de vencimientos; tarjetas de estadística del perfil público a `IndustrialCard` (`ProfileStatCard`), interactivas las de seguidores y siguiendo; sus drawers pasan al `Dialog` global (`responsive="drawer-mobile"`); los días de aviso se limitan a 1–365 en el editor y en el servicio (la acción ya no usa Prisma directo: pasa por `service` y `data`) |
+| (en revisión) | `refactor/number-field-stepper-style` (3p) | `NumberField` con el mismo estilo industrial que `NumberStepper`: esquinas rectas, bandeja gris, botones discretos que se tiñen de primario al pasar el mouse, número en mono sobre el fondo claro. Lo usan 23 formularios |
 
 ---
 
@@ -160,7 +161,12 @@ Ver `agent-os/audits/native-buttons-c-d.md` (botones restantes) y `agent-os/audi
 | 3e tanda 6: acordeón de la guía a `Collapsible` | Hecho (v0.104.13) |
 | 3e tanda 5: unificar el índice de títulos del markdown (`MarkdownOutline`) y el selector de tienda de Navi | Pendiente, es refactor y no reemplazo |
 | 3e tanda 7: stepper de días de aviso (vencimientos) y tarjetas de estadística del perfil | Hecho (v0.104.14) |
-| 3p `refactor/number-field-stepper-style`: `NumberField` con el estilo de `NumberStepper`; evaluar la cantidad del carrito del POS | Pendiente |
+| 3p `refactor/number-field-stepper-style`: `NumberField` con el estilo de `NumberStepper` | En revisión |
+| Cantidad del carrito del POS (`pos-cart-items`): evaluar si usa un stepper global | Pendiente |
+| 3q `refactor/number-field-optional-stepper`: − y + opcionales en `NumberField` | Pendiente |
+| 3r `refactor/number-field-unit-select`: selector desplegable de unidad dentro de `NumberField` (recargo, peso, medidas) | Pendiente |
+| 3s `refactor/payment-method-cards`: tarjetas de métodos de pago | Pendiente |
+| Deuda: `features/product-expiry/actions/get-nearest-expiry-batch.action.ts` usa Prisma directo; pasarlo a `data` y `service` (la acción de días de aviso ya se corrigió) | Pendiente |
 | 3f overlays (lightbox, diálogos destructivos propios frente a `ConfirmDialog`) | Pendiente |
 | 3g `BellPopover` y `StatusSelect`; 3h superficies y skeletons; 3i estados globales (vacío, error, carga); 3l navegación con idioma | Pendiente |
 | 3k formato de fechas y números (sub-ramas 3k-a a 3k-e) | Análisis hecho |
@@ -179,6 +185,13 @@ El patrón es `Dialog responsive="drawer-mobile"` (diálogo en escritorio, hoja 
 
 ### Convención de nombres de rama
 En inglés y descriptivas, con el prefijo `refactor|fix|feature/`, sin números de tanda ni palabras en español. Las tres de la 3e que llevan `tanda-N` quedaron así por historia.
+
+### Campos numéricos y métodos de pago (2026-10-24)
+- **Selector de unidad:** va dentro del `NumberField` como una celda propia (fondo, chevron fijo, línea divisoria), y es un **menú desplegable**, no un botón que rota el valor. El campo de peso de Horacio (`options-variants-step`, 4 copias a mano) se reemplaza por esta pieza.
+- **− y +:** apagados por defecto y activables. Solo en enteros chicos con tope: días de aviso, vencimiento de presupuesto, cantidades de lote, transferir stock. Nunca en dinero ni en porcentajes (sueldo con paso 1000 o impuestos con paso 0,01 no sirven con botones).
+- **Tarjetas de métodos de pago:** `BaseSurface` con esquinas rectas (son secundarias dentro de un diálogo, `IndustrialCard` queda para lo principal de la pantalla); dos líneas por tarjeta (nombre e interruptor arriba, estado y "Configurar" abajo); "Configurar" con ícono y texto (en celular las tarjetas ocupan una columna, así que entra; `hideTextOnMobile` del `Button` queda como respaldo); Cancelar sin rojo.
+- **Etiqueta del recargo:** pasa de "Recargo (%)" a "Recargo", porque la unidad vive en el selector.
+- Diagrama usado: artefacto compartido en la sesión del 2026-10-24.
 
 ### Decisiones abiertas
 - Formato de fechas: zona fija vs por tienda, formato numérico en tablas, tratamiento de emails y PDF.
