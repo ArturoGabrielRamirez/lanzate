@@ -705,6 +705,9 @@
       }
     },
     "branchPaymentMethod": {
+      "surchargeValue": {
+        "maxPercentage": "A percentage surcharge cannot exceed 100%"
+      },
       "alias": {
         "max": "Alias cannot exceed 60 characters"
       },

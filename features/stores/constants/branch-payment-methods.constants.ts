@@ -25,6 +25,9 @@ export const FIXED_METHODS: OrderPaymentMethod[] = [
     OrderPaymentMethod.ACCOUNT,
 ];
 
+/** A percentage surcharge cannot go above 100 %. */
+export const MAX_SURCHARGE_PERCENTAGE = 100;
+
 export const PAYMENT_METHOD_VALIDATION_KEYS = {
     METHOD_REQUIRED: 'validation.branchPaymentMethod.method.required',
     METHOD_INVALID: 'validation.branchPaymentMethod.method.invalid',
@@ -32,6 +35,7 @@ export const PAYMENT_METHOD_VALIDATION_KEYS = {
     LABEL_MAX: 'validation.branchPaymentMethod.label.max',
     SURCHARGE_TYPE_INVALID: 'validation.branchPaymentMethod.surchargeType.invalid',
     SURCHARGE_VALUE_MIN: 'validation.branchPaymentMethod.surchargeValue.min',
+    SURCHARGE_VALUE_MAX_PERCENTAGE: 'validation.branchPaymentMethod.surchargeValue.maxPercentage',
     SURCHARGE_VALUE_REQUIRED: 'validation.branchPaymentMethod.surchargeValue.required',
     BRANCH_ID_REQUIRED: 'validation.branchPaymentMethod.branchId.required',
     STORE_ID_REQUIRED: 'validation.branchPaymentMethod.storeId.required',

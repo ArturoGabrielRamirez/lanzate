@@ -3,6 +3,7 @@
 import { SurchargeType } from '@prisma/client';
 
 import { NumberField } from '@/features/global/components/form';
+import { MAX_SURCHARGE_PERCENTAGE } from '@/features/stores/constants/branch-payment-methods.constants';
 import type { SurchargeFieldProps } from '@/features/stores/types/components';
 
 export type { SurchargeFieldProps };
@@ -22,9 +23,12 @@ export function SurchargeField({
         <NumberField
             label={label}
             value={value || null}
-            controlledOnChange={(val) => onValueChange(val ?? 0)}
+            controlledOnChange={(val) => {
+                const next = val ?? 0;
+                onValueChange(isPercentage ? Math.min(next, MAX_SURCHARGE_PERCENTAGE) : next);
+            }}
             min={0}
-            max={isPercentage ? 100 : undefined}
+            max={isPercentage ? MAX_SURCHARGE_PERCENTAGE : undefined}
             step={isPercentage ? 0.1 : 1}
             unitSelect={{
                 position: 'start',
