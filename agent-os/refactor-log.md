@@ -4,7 +4,7 @@
 
 **Cómo mantenerlo:** al mergear una rama de refactor, agregar una fila a la sección 3 y, si hubo una decisión nueva o una opción descartada, a la sección 4. Los análisis largos viven en `agent-os/audits/` y el plan de ramas en `agent-os/branch-plan.md`; este archivo es el resumen que enlaza todo.
 
-Última actualización: 2026-10-22, `dev` v0.104.8.
+Última actualización: 2026-10-24, `dev` v0.104.11 (la rama de la guía, v0.104.12, está en revisión).
 
 ---
 
@@ -45,8 +45,10 @@ Informe de origen (grep, no lectura línea a línea): `agent-os/audits/global-co
 | Cancelar | `CancelButton` | |
 | Etiqueta de estado | `Badge` (`features/global/components/badge/`) | Variantes `success`, `danger`, `warning`, `info`, `primary`, `violet`, `teal`, `muted`, `default`, `secondary`, `destructive`, `outline`. Los de estado muestran un cuadradito. `shape="circle"` para contadores |
 | Contador sobre un ícono (campanita) | `Badge shape="circle" variant="default"` + `COUNTER_BADGE_CLASSNAME` | Usar `default` (sólido). El `primary` es translúcido y se pierde sobre un botón naranja |
-| Opción clickeable que se marca o desmarca (marcas de tarjeta, filtros) | `SelectableChip` | `selected` se expone como `aria-pressed` |
-| Elegir una opción entre dos o tres visibles | `ToggleGroup` | Bandeja con aire. Tamaños `sm` y `md` |
+| Opción clickeable que se marca o desmarca (marcas de tarjeta, filtros, días) | `SelectableChip` | `selected` se expone como `aria-pressed`. `tone="warning"` pinta de amarillo el estado marcado (por ejemplo, un día en conflicto) |
+| Elegir una opción entre dos o tres visibles | `ToggleGroup` | Bandeja con aire. Tamaños `sm` y `md`. A ancho completo: `className="w-full [&>button]:flex-1"` |
+| Casilla de verificación | `Checkbox` (`features/shadcn/components/ui/checkbox.tsx`) o `CheckboxField` con formularios | No armar casillas con un `<button>` |
+| Sección que se abre y cierra (acordeón) | `Collapsible` + `CollapsibleTrigger asChild` con `Button ghost` | Para filas anchas agregar `active:scale-100` (ver trampas) |
 | Tabla con estilo industrial | `IndustrialTableShell` + `IndustrialTableHeader` + `IndustrialTableRow` | El grid de columnas va en una constante `*_ROW_GRID_CLASSNAME` por feature |
 | Tarjeta general | `BaseCard` | 94 archivos. Sigue vigente |
 | Tarjeta con tira de datos y esquinas rectas | `IndustrialCard` | 10 archivos. Tiene `interactive` para tarjetas que son un solo clic |
@@ -91,6 +93,10 @@ Informe de origen (grep, no lectura línea a línea): `agent-os/audits/global-co
 | v0.104.6 | `fix/order-date-hydration` | La fecha de las órdenes fija zona horaria y normaliza espacios: arregló el error de hidratación en `/orders` en celular |
 | v0.104.7 | `refactor/native-buttons-icon-link` (3d) | 11 chevrones a `ExpandToggleButton`; 9 botones de ícono y 8 links a `Button`; 3 triggers de menú; textos de `NaviBubble` traducidos; análisis de formato por idioma (3k) |
 | v0.104.8 | `refactor/selectable-chip-toggle-group` (3e, tanda 1) | `SelectableChip` y `ToggleGroup`; migrados marcas de tarjeta, modo del dashboard y Envío/Retiro del POS; chip "propietario" más chico; corregido un guion largo mal codificado en el POS |
+| v0.104.9 | `refactor/remove-dead-checkout-code` (3e, tanda 0) | Borrados `storefront-home`, `pos-checkout-step-indicator` y los pasos de orden, entrega y pago del checkout de varios pasos (nadie los importaba). `SelectableCard` ya no hace falta |
+| v0.104.10 | `refactor/native-buttons-tanda-2` (3e, tanda 2) | Botones simples a `Button`: 5 del cookie-banner, 2 íconos de `navi-chat-card`, "ver datos" del checkout, nombre de campaña, historial de lotes, X de los valores de variantes, guía markdown |
+| v0.104.11 | `refactor/toggle-chip-checkbox-tanda-3` (3e, tanda 3) | QR/Alias de Mercado Pago a `ToggleGroup`; días de un horario a `SelectableChip` con el nuevo `tone="warning"` para conflictos; casillas del cookie-banner a `Checkbox`; textos accesibles del cartel a i18n |
+| v0.104.12 (en revisión) | `refactor/guide-collapsible-tanda-6` (3e, tanda 6) | Acordeón de la guía a `Collapsible` + `Button`. El efecto de presión del `Button` ahora se puede pisar por `className` |
 
 ---
 
@@ -145,10 +151,10 @@ Ver `agent-os/audits/native-buttons-c-d.md` (botones restantes) y `agent-os/audi
 
 | Rama | Estado |
 |---|---|
-| Tanda 0 de la 3e: borrar código sin uso del checkout de varios pasos (`checkout-order-step`, `checkout-fulfillment-step`, `checkout-payment-step`, `pos-checkout-step-indicator`) y `storefront-home` | Hecho en `refactor/remove-dead-checkout-code` |
-| 3e tanda 2: botones restantes a `Button` (cookie-banner, íconos de Navi, links de tabla) | Pendiente |
-| 3e tanda 3: `ToggleGroup` para QR/Transferencia, `SelectableChip` para los días de un horario, `Checkbox` del cartel de cookies | Pendiente |
-| 3e tanda 6: acordeón de la guía a `Collapsible` | Pendiente |
+| Tanda 0 de la 3e: borrar código sin uso del checkout de varios pasos (`checkout-order-step`, `checkout-fulfillment-step`, `checkout-payment-step`, `pos-checkout-step-indicator`) y `storefront-home` | Hecho (v0.104.9) |
+| 3e tanda 2: botones restantes a `Button` (cookie-banner, íconos de Navi, links de tabla) | Hecho (v0.104.10) |
+| 3e tanda 3: `ToggleGroup` para QR/Transferencia, `SelectableChip` para los días de un horario, `Checkbox` del cartel de cookies | Hecho (v0.104.11) |
+| 3e tanda 6: acordeón de la guía a `Collapsible` | En revisión (v0.104.12) |
 | 3e tanda 5: unificar el índice de títulos del markdown (`MarkdownOutline`) y el selector de tienda de Navi | Pendiente, es refactor y no reemplazo |
 | 3e tanda 7: stepper de días de aviso (vencimientos) y tarjetas de estadística del perfil | A decidir |
 | 3f overlays (lightbox, diálogos destructivos propios frente a `ConfirmDialog`) | Pendiente |
@@ -164,6 +170,9 @@ Ver `agent-os/audits/native-buttons-c-d.md` (botones restantes) y `agent-os/audi
 4. Tarjetas de estadística del perfil: `IndustrialCard interactive`. Falta ver si la tira superior (`target`/tag) queda bien o es mucha carga visual; si sobra, se usa sin tira.
 5. Criterio de tarjetas: `IndustrialCard` para la tarjeta de sentido primario de una pantalla; `BaseCard` para las secundarias. La diferencia visual tiene que notarse, igual que la bandeja del `ToggleGroup`.
 
+### Convención de nombres de rama
+En inglés y descriptivas, con el prefijo `refactor|fix|feature/`, sin números de tanda ni palabras en español. Las tres de la 3e que llevan `tanda-N` quedaron así por historia.
+
 ### Decisiones abiertas
 - Formato de fechas: zona fija vs por tienda, formato numérico en tablas, tratamiento de emails y PDF.
 
@@ -172,6 +181,7 @@ Ver `agent-os/audits/native-buttons-c-d.md` (botones restantes) y `agent-os/audi
 ## 7. Trampas conocidas
 
 - **`Button variant="ghost"` fuerza `text-foreground`** y pisa el color que le pases por `className`. Para un color propio usar el modificador `!` (`text-destructive!`).
+- **El `Button` se achica al apretar** (`active:scale-[0.9]`). En filas de ancho completo se ve mal: pasar `active:scale-100` en `className` (desde v0.104.12 el `className` puede pisarlo).
 - **`tsc` puede saltarse la verificación** si existe el archivo local corrupto `features/employees/__tests__/access-gating.test.ts` (ignorado por git, regla `access-*`). Si `tsc` no da errores de tipos reales, buscarlo y apartarlo, o borrarlo.
 - **Caché de Turbopack:** tras cambiar de rama con el servidor corriendo pueden aparecer errores raros (`X is not defined`, `MISSING_MESSAGE`, `CJS module can't be async`). Detener el servidor, borrar `.next` y volver a levantar.
 - **Base de datos de desarrollo compartida:** correr `prisma migrate dev` desde una rama modifica la base de todos, y el código de esa rama todavía no está en `dev`. Resultado típico: tablas que "no existen" para los demás. Mergear el código antes, o usar una base propia. En producción: primero el código de `dev` en `main`, después `prisma migrate deploy`.
