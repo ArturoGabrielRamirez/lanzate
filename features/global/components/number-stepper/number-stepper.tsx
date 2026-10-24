@@ -36,7 +36,9 @@ function NumberStepper({
     const canIncrement = !isNumber || parsed < max
 
     // The buttons must not blur the input (blur saves in the parent), so focus
-    // is returned explicitly after any interaction.
+    // is returned explicitly after any interaction. They use aria-disabled instead of
+    // `disabled`: a disabled button swallows mousedown, so the click would blur the
+    // input and save/close the editor when pressing − at the minimum.
     const keepFocus = () => requestAnimationFrame(() => innerRef.current?.focus())
 
     function decrement() {
@@ -60,9 +62,9 @@ function NumberStepper({
                     event.preventDefault()
                     keepFocus()
                 }}
-                disabled={!canDecrement}
+                aria-disabled={!canDecrement}
                 aria-label={decrementLabel}
-                className="h-full w-auto aspect-square rounded-none text-muted-foreground! hover:bg-primary/10 hover:text-primary! active:scale-100"
+                className="h-full w-auto aspect-square rounded-none text-muted-foreground! hover:bg-primary/10 hover:text-primary! active:scale-100 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:bg-transparent aria-disabled:hover:text-muted-foreground!"
             >
                 <Minus size={12} strokeWidth={2} aria-hidden="true" />
             </Button>
@@ -86,9 +88,9 @@ function NumberStepper({
                     event.preventDefault()
                     keepFocus()
                 }}
-                disabled={!canIncrement}
+                aria-disabled={!canIncrement}
                 aria-label={incrementLabel}
-                className="h-full w-auto aspect-square rounded-none text-muted-foreground! hover:bg-primary/10 hover:text-primary! active:scale-100"
+                className="h-full w-auto aspect-square rounded-none text-muted-foreground! hover:bg-primary/10 hover:text-primary! active:scale-100 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:bg-transparent aria-disabled:hover:text-muted-foreground!"
             >
                 <Plus size={12} strokeWidth={2} aria-hidden="true" />
             </Button>
