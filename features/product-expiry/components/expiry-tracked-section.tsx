@@ -25,7 +25,7 @@ import { BatchRowActions } from '@/features/product-expiry/components/batch-row-
 import { CreateBatchDialog } from '@/features/product-expiry/components/create-batch-dialog';
 import { ExpiryTrackedColumnHeader } from '@/features/product-expiry/components/expiry-tracked-column-header';
 import { RecentReportsDialog } from '@/features/product-expiry/components/recent-reports-dialog';
-import { DEFAULT_EXPIRY_THRESHOLD_DAYS, EXPIRY_TRACKED_ROW_GRID_CLASSNAME, STATUS_BADGE_VARIANT, STATUS_LEFT_BORDER } from '@/features/product-expiry/constants';
+import { DEFAULT_EXPIRY_THRESHOLD_DAYS, EXPIRY_ALERT_DAYS_MAX, EXPIRY_ALERT_DAYS_MIN, EXPIRY_TRACKED_ROW_GRID_CLASSNAME, STATUS_BADGE_VARIANT, STATUS_LEFT_BORDER } from '@/features/product-expiry/constants';
 import type { AlertDaysEditorProps, BatchSubRowProps, ExpiryStatus, ExpiryTrackedSectionProps, TrackedProductRow } from '@/features/product-expiry/types';
 import { getVariantDisplayLabel } from '@/features/product-expiry/utils/get-variant-display-label';
 import {
@@ -170,7 +170,9 @@ function AlertDaysEditor({ productId, subdomain, currentDays }: AlertDaysEditorP
 
   function handleSave() {
     const parsed = parseInt(value, 10);
-    const days = Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+    const days = Number.isFinite(parsed) && parsed > 0
+      ? Math.min(EXPIRY_ALERT_DAYS_MAX, Math.max(EXPIRY_ALERT_DAYS_MIN, parsed))
+      : null;
     startTransition(async () => {
       await handleUpdateExpiryAlertDaysAction(subdomain, productId, days);
     });
@@ -189,8 +191,8 @@ function AlertDaysEditor({ productId, subdomain, currentDays }: AlertDaysEditorP
         <NumberStepper
           value={value}
           onValueChange={setValue}
-          min={1}
-          max={365}
+          min={EXPIRY_ALERT_DAYS_MIN}
+          max={EXPIRY_ALERT_DAYS_MAX}
           inputRef={inputRef}
           onBlur={handleSave}
           onKeyDown={handleKeyDown}

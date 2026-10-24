@@ -6,6 +6,7 @@ import { requireAuth } from '@/features/auth/utils';
 import { prisma } from '@/features/core';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
+import { EXPIRY_ALERT_DAYS_MAX, EXPIRY_ALERT_DAYS_MIN } from '@/features/product-expiry/constants';
 import { requireStoreAccessForActionBySubdomain } from '@/features/stores/services';
 
 export async function handleUpdateExpiryAlertDaysAction(
@@ -19,7 +20,10 @@ export async function handleUpdateExpiryAlertDaysAction(
 
     await prisma.product.update({
       where: { id: productId, storeId: accessContext.store.id },
-      data: { expiryAlertDaysOverride: days },
+      data: {
+        expiryAlertDaysOverride:
+          days === null ? null : Math.min(EXPIRY_ALERT_DAYS_MAX, Math.max(EXPIRY_ALERT_DAYS_MIN, Math.trunc(days))),
+      },
     });
 
     revalidatePath(`/stores/${subdomain}/products/expiry`);

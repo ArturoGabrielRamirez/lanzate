@@ -99,7 +99,7 @@ Informe de origen (grep, no lectura línea a línea): `agent-os/audits/global-co
 | v0.104.11 | `refactor/toggle-chip-checkbox-tanda-3` (3e, tanda 3) | QR/Alias de Mercado Pago a `ToggleGroup`; días de un horario a `SelectableChip` con el nuevo `tone="warning"` para conflictos; casillas del cookie-banner a `Checkbox`; textos accesibles del cartel a i18n |
 | v0.104.12 | `refactor/storefront-general` (compañero) | Cambios de la tienda pública, fuera de este refactor |
 | v0.104.13 | `refactor/guide-collapsible-tanda-6` (3e, tanda 6) | Acordeón de la guía a `Collapsible` + `Button`. El efecto de presión del `Button` ahora se puede pisar por `className` |
-| (en revisión) | `refactor/number-stepper-profile-stats` (3e, tanda 7) | Nuevo `NumberStepper` global (el número en el blanco más claro) usado en los días de aviso de vencimientos; tarjetas de estadística del perfil público a `IndustrialCard` (`ProfileStatCard`), interactivas las de seguidores y siguiendo |
+| (en revisión) | `refactor/number-stepper-profile-stats` (3e, tanda 7) | Nuevo `NumberStepper` global (el número en el blanco más claro) usado en los días de aviso de vencimientos; tarjetas de estadística del perfil público a `IndustrialCard` (`ProfileStatCard`), interactivas las de seguidores y siguiendo; sus drawers pasan al `Dialog` global (`responsive="drawer-mobile"`); los días de aviso se limitan a 1–365 en el editor y en la acción |
 
 ---
 
@@ -173,6 +173,9 @@ Ver `agent-os/audits/native-buttons-c-d.md` (botones restantes) y `agent-os/audi
 3. Stepper de días de aviso: `NumberStepper` global. El número va en un blanco más fuerte que el resto del control, para que se note que es el valor editable. Después reemplaza a los steppers viejos.
 4. Tarjetas de estadística del perfil: `IndustrialCard interactive`. Falta ver si la tira superior (`target`/tag) queda bien o es mucha carga visual; si sobra, se usa sin tira.
 5. Criterio de tarjetas: `IndustrialCard` para la tarjeta de sentido primario de una pantalla; `BaseCard` para las secundarias. La diferencia visual tiene que notarse, igual que la bandeja del `ToggleGroup`.
+
+### Drawers
+El patrón es `Dialog responsive="drawer-mobile"` (diálogo en escritorio, hoja inferior en celular). Quedan con el `Drawer` crudo de shadcn, para revisar en la 3f: `contact-form-drawer`, `address-item`, `account-notification-bell`, `store-notifier-button`, `notification-bell` y `ai-assistant-panel` (algunos pueden ser excepciones válidas, como el panel de Navi).
 
 ### Convención de nombres de rama
 En inglés y descriptivas, con el prefijo `refactor|fix|feature/`, sin números de tanda ni palabras en español. Las tres de la 3e que llevan `tanda-N` quedaron así por historia.
