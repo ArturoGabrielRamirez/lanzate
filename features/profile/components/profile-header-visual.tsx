@@ -139,7 +139,7 @@ export function ProfileHeaderVisual({ user }: ProfileHeaderVisualProps) {
         style={{ opacity: badgeOpacity, scale: badgeScale, maxWidth: badgeMaxWidth }}
       >
         <Badge variant="outline" size="sm" tooltip={t('accountTooltip')}>
-          <Text size="xs">{t('accountBadge')}</Text>
+          {t('accountBadge')}
         </Badge>
       </motion.div>
     </div>

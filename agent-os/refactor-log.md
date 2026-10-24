@@ -184,6 +184,7 @@ En inglés y descriptivas, con el prefijo `refactor|fix|feature/`, sin números 
 ## 7. Trampas conocidas
 
 - **`Button variant="ghost"` fuerza `text-foreground`** y pisa el color que le pases por `className`. Para un color propio usar el modificador `!` (`text-destructive!`).
+- **No poner un `<Text size=...>` dentro de un `Badge`:** el tamaño del texto interno le gana al del badge y queda más grande que los demás (pasó con "propietario", "mi cuenta" y "principal"). El `Badge` ya define su tamaño con `size`.
 - **El `Button` se achica al apretar** (`active:scale-[0.9]`). En filas de ancho completo se ve mal: pasar `active:scale-100` en `className` (desde v0.104.12 el `className` puede pisarlo).
 - **`tsc` puede saltarse la verificación** si existe el archivo local corrupto `features/employees/__tests__/access-gating.test.ts` (ignorado por git, regla `access-*`). Si `tsc` no da errores de tipos reales, buscarlo y apartarlo, o borrarlo.
 - **Caché de Turbopack:** tras cambiar de rama con el servidor corriendo pueden aparecer errores raros (`X is not defined`, `MISSING_MESSAGE`, `CJS module can't be async`). Detener el servidor, borrar `.next` y volver a levantar.

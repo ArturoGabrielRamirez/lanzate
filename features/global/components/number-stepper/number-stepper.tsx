@@ -9,8 +9,9 @@ import { cn } from "@/features/shadcn/utils/cn"
 
 /**
  * Compact − / number / + control for small whole numbers inside a row or cell
- * (e.g. alert days). The number sits on the lightest surface so it reads as
- * the editable part; the buttons keep the primary color.
+ * (e.g. alert days). Industrial look: square corners, muted tray, discreet buttons that turn
+ * primary on hover. The number sits on the lightest surface so it reads as
+ * the editable part.
  * For a full-size form field use NumberField instead.
  */
 function NumberStepper({
@@ -50,8 +51,9 @@ function NumberStepper({
     }
 
     return (
-        <div className={cn("inline-flex h-7 items-center overflow-hidden rounded-lg border border-input text-xs shadow-sm", className)}>
+        <div className={cn("inline-flex h-7 items-center overflow-hidden rounded-none border border-input bg-muted text-xs", className)}>
             <Button
+                variant="ghost"
                 size="icon-xs"
                 onClick={decrement}
                 onMouseDown={(event) => {
@@ -60,7 +62,7 @@ function NumberStepper({
                 }}
                 disabled={!canDecrement}
                 aria-label={decrementLabel}
-                className="h-full w-auto aspect-square rounded-none border-r border-input active:scale-100"
+                className="h-full w-auto aspect-square rounded-none text-muted-foreground! hover:bg-primary/10 hover:text-primary! active:scale-100"
             >
                 <Minus size={12} strokeWidth={2} aria-hidden="true" />
             </Button>
@@ -74,9 +76,10 @@ function NumberStepper({
                 onBlur={onBlur}
                 onKeyDown={onKeyDown}
                 aria-label={ariaLabel}
-                className="w-10 bg-background px-1 text-center font-semibold tabular-nums text-foreground focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                className="h-full w-10 border-x border-input bg-background px-1 text-center font-mono font-semibold tabular-nums text-foreground focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
             />
             <Button
+                variant="ghost"
                 size="icon-xs"
                 onClick={increment}
                 onMouseDown={(event) => {
@@ -85,7 +88,7 @@ function NumberStepper({
                 }}
                 disabled={!canIncrement}
                 aria-label={incrementLabel}
-                className="h-full w-auto aspect-square rounded-none border-l border-input active:scale-100"
+                className="h-full w-auto aspect-square rounded-none text-muted-foreground! hover:bg-primary/10 hover:text-primary! active:scale-100"
             >
                 <Plus size={12} strokeWidth={2} aria-hidden="true" />
             </Button>
