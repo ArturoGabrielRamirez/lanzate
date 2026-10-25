@@ -6250,6 +6250,16 @@
   "aiAssistant": {
     "title": "Navi",
     "inputPlaceholder": "Escribí tu consulta...",
+    "emptyState": {
+      "greeting": "¡Hola! Soy Navi",
+      "subtitle": "¿En qué te puedo ayudar hoy?",
+      "suggestions": {
+        "sales30": "¿Cuánto vendí en los últimos 30 días?",
+        "createProduct": "Quiero crear un producto nuevo",
+        "topProducts": "¿Cuáles son mis productos más vendidos?",
+        "editProduct": "¿Cómo edito un producto existente?"
+      }
+    },
     "quotaRemaining": "{remaining} mensajes restantes este mes",
     "quotaExhausted": "¡Llegaste al límite!",
     "quotaExhaustedDescription": "Usaste todos tus mensajes de este mes. Actualizá tu plan para seguir chateando con Navi.",
@@ -6265,6 +6275,12 @@
     "upgradeButton": "Ver planes",
     "quotaExceeded": "Alcanzaste el límite de mensajes de tu plan este mes. Para seguir usando Navi, actualizá tu plan desde la sección de perfil.",
     "networkError": "No se pudo conectar con el servidor. Intentá de nuevo.",
+    "errors": {
+      "processing": "Error al procesar tu mensaje.",
+      "forbidden": "No tenés acceso a esta tienda.",
+      "rateLimited": "Demasiadas consultas seguidas. Esperá unos segundos e intentá de nuevo.",
+      "serviceUnavailable": "El servicio de IA no está disponible en este momento. Intentá de nuevo en unos segundos."
+    },
     "storeSelector": {
       "employeeSuffix": "(empleado)",
       "employee": "Empleado",

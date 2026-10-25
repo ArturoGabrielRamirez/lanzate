@@ -6244,6 +6244,16 @@
   "aiAssistant": {
     "title": "Navi",
     "inputPlaceholder": "Type your question...",
+    "emptyState": {
+      "greeting": "Hi! I'm Navi",
+      "subtitle": "How can I help you today?",
+      "suggestions": {
+        "sales30": "How much did I sell in the last 30 days?",
+        "createProduct": "I want to create a new product",
+        "topProducts": "What are my best-selling products?",
+        "editProduct": "How do I edit an existing product?"
+      }
+    },
     "quotaRemaining": "{remaining} messages remaining this month",
     "quotaExhausted": "Quota reached!",
     "quotaExhaustedDescription": "You have used all your messages for this month. Upgrade your plan to keep chatting with Navi.",
@@ -6259,6 +6269,12 @@
     "upgradeButton": "View plans",
     "quotaExceeded": "You have reached your plan's message limit for this month. To keep using Navi, upgrade your plan from the profile section.",
     "networkError": "Could not connect to the server. Please try again.",
+    "errors": {
+      "processing": "Something went wrong processing your message.",
+      "forbidden": "You don't have access to this store.",
+      "rateLimited": "Too many requests in a row. Wait a few seconds and try again.",
+      "serviceUnavailable": "The AI service is not available right now. Try again in a few seconds."
+    },
     "storeSelector": {
       "employeeSuffix": "(employee)",
       "employee": "Employee",

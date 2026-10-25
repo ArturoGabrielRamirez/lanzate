@@ -227,8 +227,8 @@ export function useNaviChat({
                 return;
               }
 
-              // Other server errors — use the server-provided message or a generic fallback
-              const errorMessage = errorData.message ?? 'Error al procesar tu mensaje.';
+              // Other server errors: the server message is Spanish-only, so pick the text by error code
+              const errorMessage = errorData.code === 'FORBIDDEN' ? t('errors.forbidden') : t('errors.processing');
               setMascotState('error');
               setMessages((prev) =>
                 prev.map((m) =>
@@ -243,7 +243,7 @@ export function useNaviChat({
               setMessages((prev) =>
                 prev.map((m) =>
                   m.id === assistantId
-                    ? { ...m, content: 'Error al procesar tu mensaje.' }
+                    ? { ...m, content: t('errors.processing') }
                     : m
                 )
               );
@@ -338,8 +338,8 @@ export function useNaviChat({
                     const errText = (chunk as ErrorChunk).errorText ?? '';
                     const isRateLimit = /quota|rate|429|exhausted|limit/i.test(errText);
                     const errorContent = isRateLimit
-                      ? 'Demasiadas consultas seguidas. Esperá unos segundos e intentá de nuevo.'
-                      : 'El servicio de IA no está disponible en este momento. Intentá de nuevo en unos segundos.';
+                      ? t('errors.rateLimited')
+                      : t('errors.serviceUnavailable');
                     setMascotState('error');
                     setMessages((prev) =>
                       prev.map((m) =>
