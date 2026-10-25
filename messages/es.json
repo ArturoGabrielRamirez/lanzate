@@ -6250,6 +6250,16 @@
   "aiAssistant": {
     "title": "Navi",
     "inputPlaceholder": "Escribí tu consulta...",
+    "emptyState": {
+      "greeting": "¡Hola! Soy Navi",
+      "subtitle": "¿En qué te puedo ayudar hoy?",
+      "suggestions": {
+        "sales30": "¿Cuánto vendí en los últimos 30 días?",
+        "createProduct": "Quiero crear un producto nuevo",
+        "topProducts": "¿Cuáles son mis productos más vendidos?",
+        "editProduct": "¿Cómo edito un producto existente?"
+      }
+    },
     "quotaRemaining": "{remaining} mensajes restantes este mes",
     "quotaExhausted": "¡Llegaste al límite!",
     "quotaExhaustedDescription": "Usaste todos tus mensajes de este mes. Actualizá tu plan para seguir chateando con Navi.",

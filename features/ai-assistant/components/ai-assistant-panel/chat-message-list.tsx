@@ -17,17 +17,19 @@
  * Auto-scrolls to the bottom when new messages arrive.
  */
 
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 
 import { ProductCardArtifact } from '@/features/ai-assistant/components/ai-assistant-panel/product-card-artifact';
 import { NaviMascot } from '@/features/ai-assistant/components/lanzatito-mascot';
-import { SUGGESTION_CHIPS } from '@/features/ai-assistant/constants/ai-assistant.constants';
+import { SUGGESTION_CHIP_KEYS } from '@/features/ai-assistant/constants/ai-assistant.constants';
 import type { ChatMessageListProps } from '@/features/ai-assistant/types/ai-assistant.types';
 import { cn } from '@/features/shadcn/utils/cn';
 
 export function ChatMessageList({ messages, isLoading, onSend, storeSubdomain }: ChatMessageListProps) {
+  const t = useTranslations('aiAssistant.emptyState');
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -39,19 +41,19 @@ export function ChatMessageList({ messages, isLoading, onSend, storeSubdomain }:
       <div className="flex-1 flex flex-col items-center justify-center p-4 gap-3 overflow-y-auto">
         <NaviMascot state="ready" size={72} />
         <div className="flex flex-col items-center gap-0.5">
-          <p className="text-sm font-semibold text-foreground text-center">¡Hola! Soy Navi</p>
-          <p className="text-xs text-muted-foreground text-center">¿En qué te puedo ayudar hoy?</p>
+          <p className="text-sm font-semibold text-foreground text-center">{t('greeting')}</p>
+          <p className="text-xs text-muted-foreground text-center">{t('subtitle')}</p>
         </div>
         {onSend && (
           <div className="w-full flex flex-col gap-2">
-            {SUGGESTION_CHIPS.map((chip) => (
+            {SUGGESTION_CHIP_KEYS.map((key) => (
               <button
-                key={chip}
+                key={key}
                 type="button"
-                onClick={() => onSend(chip)}
+                onClick={() => onSend(t(`suggestions.${key}`))}
                 className="w-full text-left text-xs text-foreground/80 bg-muted hover:bg-muted/70 border border-border/60 rounded-lg px-3 py-2 transition-colors leading-snug"
               >
-                {chip}
+                {t(`suggestions.${key}`)}
               </button>
             ))}
           </div>

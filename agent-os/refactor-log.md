@@ -109,6 +109,7 @@ Informe de origen (grep, no lectura línea a línea): `agent-os/audits/global-co
 | v0.105.1 | `refactor/payment-method-cards` (3s) | Tarjetas de métodos de pago (paso Pagos del asistente y diálogo de editar): `BaseSurface` con esquinas rectas, dos líneas por tarjeta (nombre e interruptor / estado y "Configurar" con texto), el nombre ya no se corta, la línea de estado se oculta con el método apagado sin cambiar el alto, Cancelar al agregar un método propio con `CancelButton variant="ghost"` y el aviso informativo con `BaseSurface variant="muted"` |
 | v0.105.2 | `refactor/navi-store-selector-shared` (3t) | `navi-chat-card` usa el `NaviStoreSelector` que ya existía (se borró la copia a mano); la pantalla de bienvenida pasa a `NaviStorePicker`; las tiendas de las listas son `Button`; textos fijos de Navi ("¿Con cuál tienda querés hablar?", "Empleado", "(empleado)") a i18n |
 | v0.105.3 | `fix/navi-store-selection` (3v) | El panel flotante de Navi (escritorio y móvil) pide elegir tienda cuando hay más de una, igual que la tarjeta del dashboard; la tienda elegida se guarda por sesión del navegador y se comparte entre ambos |
+| (en revisión) | `fix/navi-language-and-guardrails` (3w) | Navi responde en el idioma en que le escribís (la interfaz solo es el respaldo); el saludo y las 4 sugerencias de la pantalla vacía pasan a i18n; el prompt suma reglas de alcance: solo Lanzate y la tienda, sin código, sin datos de clientes ni de otras tiendas, sin revelar instrucciones ni cambiar de rol |
 
 ---
 

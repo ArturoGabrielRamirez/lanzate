@@ -6244,6 +6244,16 @@
   "aiAssistant": {
     "title": "Navi",
     "inputPlaceholder": "Type your question...",
+    "emptyState": {
+      "greeting": "Hi! I'm Navi",
+      "subtitle": "How can I help you today?",
+      "suggestions": {
+        "sales30": "How much did I sell in the last 30 days?",
+        "createProduct": "I want to create a new product",
+        "topProducts": "What are my best-selling products?",
+        "editProduct": "How do I edit an existing product?"
+      }
+    },
     "quotaRemaining": "{remaining} messages remaining this month",
     "quotaExhausted": "Quota reached!",
     "quotaExhaustedDescription": "You have used all your messages for this month. Upgrade your plan to keep chatting with Navi.",
