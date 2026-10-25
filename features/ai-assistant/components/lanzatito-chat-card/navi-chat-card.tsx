@@ -22,14 +22,16 @@
 
 
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronDown, History, RotateCcw, Sparkles, X } from 'lucide-react';
+import { History, RotateCcw, Sparkles, X } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 
 import { getNaviStoreListAction } from '@/features/ai-assistant/actions/get-navi-store-list.action';
+import { NaviStoreSelector } from '@/features/ai-assistant/components/ai-assistant-panel/navi-store-selector';
 import { ChatThreadView } from '@/features/ai-assistant/components/ai-assistant-panel/panel-views/chat-thread-view';
 import { ConversationFullView } from '@/features/ai-assistant/components/ai-assistant-panel/panel-views/conversation-full-view';
 import { ConversationListView } from '@/features/ai-assistant/components/ai-assistant-panel/panel-views/conversation-list-view';
 import { ConversationReadView } from '@/features/ai-assistant/components/ai-assistant-panel/panel-views/conversation-read-view';
+import { NaviStorePicker } from '@/features/ai-assistant/components/lanzatito-chat-card/navi-store-picker';
 import { NaviMascot } from '@/features/ai-assistant/components/lanzatito-mascot/navi-mascot';
 import { MASCOT_NAME, NAVI_STORE_STORAGE_KEY } from '@/features/ai-assistant/constants/ai-assistant.constants';
 import { useNaviBubble } from '@/features/ai-assistant/hooks/use-navi-bubble';
@@ -38,11 +40,6 @@ import type { NaviChatCardProps, NaviStoreOption, PanelView } from '@/features/a
 import { Button } from '@/features/global/components/button/button';
 import { IndustrialCard } from '@/features/global/components/industrial-card';
 import { ONBOARDING_IDS } from '@/features/onboarding/constants/onboarding-ids';
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/features/shadcn/components/ui/popover';
 import { cn } from '@/features/shadcn/utils/cn';
 
 export function NaviChatCard({
@@ -139,74 +136,19 @@ export function NaviChatCard({
 
   // Header dropdown — only visible once a store is chosen (picker is gone)
   const storeSelector = showSelector && storeChosenExplicitly ? (
-    <Popover open={storeSelectorOpen} onOpenChange={setStoreSelectorOpen}>
-      <PopoverTrigger asChild>
-        <button
-          type="button"
-          className="flex items-center gap-1 max-w-[90px] px-2 py-1 rounded-md text-xs text-muted-foreground hover:text-foreground hover:bg-muted transition-colors truncate"
-          title={activeStore?.name ?? ''}
-        >
-          <span className="truncate">{activeStore?.name ?? '...'}</span>
-          <ChevronDown className="h-3 w-3 shrink-0" />
-        </button>
-      </PopoverTrigger>
-      <PopoverContent align="start" className="w-52 p-1">
-        <div className="flex flex-col gap-0.5 max-h-48 overflow-y-auto">
-          {stores.map((store) => (
-            <button
-              key={store.id}
-              type="button"
-              onClick={() => handleStoreChange(store.id)}
-              className={cn(
-                'flex flex-col items-start w-full px-2 py-1.5 rounded-md text-xs transition-colors text-left',
-                store.id === activeStoreId
-                  ? 'bg-muted text-foreground font-medium'
-                  : 'text-muted-foreground hover:text-foreground hover:bg-muted'
-              )}
-            >
-              <span className="truncate">{store.name}</span>
-              {store.role === 'EMPLOYEE' && (
-                <span className="text-[10px] text-muted-foreground">(empleado)</span>
-              )}
-            </button>
-          ))}
-        </div>
-      </PopoverContent>
-    </Popover>
+    <NaviStoreSelector
+      stores={stores}
+      activeStore={activeStore}
+      activeStoreId={activeStoreId}
+      open={storeSelectorOpen}
+      onOpenChange={setStoreSelectorOpen}
+      onSelect={handleStoreChange}
+    />
   ) : null;
-
-  function renderStorePicker() {
-    return (
-      <div className="flex-1 flex flex-col items-center justify-start gap-5 p-5 pt-8 overflow-y-auto">
-        <div className="flex flex-col items-center gap-1 text-center">
-          <span className="text-sm font-semibold text-foreground">¿Con cuál tienda querés hablar?</span>
-          <span className="text-xs text-muted-foreground">Podés cambiar en cualquier momento desde el selector de arriba</span>
-        </div>
-        <div className="flex flex-col gap-3 w-full">
-          {stores.map((store) => (
-            <button
-              key={store.id}
-              type="button"
-              onClick={() => handleStoreChange(store.id)}
-              className="flex items-center gap-4 w-full px-4 py-3.5 rounded-xl border border-border hover:border-primary/40 hover:bg-muted/40 transition-colors text-left"
-            >
-              <NaviMascot state="searching" size={48} />
-              <div className="flex flex-col gap-0.5 min-w-0">
-                <span className="text-base font-medium text-foreground truncate">{store.name}</span>
-                {store.role === 'EMPLOYEE' && (
-                  <span className="text-xs text-muted-foreground">Empleado</span>
-                )}
-              </div>
-            </button>
-          ))}
-        </div>
-      </div>
-    );
-  }
 
   function renderChatContent() {
     // Show store picker when user hasn't chosen yet and has multiple stores
-    if (showPicker) return renderStorePicker();
+    if (showPicker) return <NaviStorePicker stores={stores} onSelect={handleStoreChange} />;
 
     // Brief loading while we check how many stores this user has
     if (!storesLoaded && !storeChosenExplicitly) {
