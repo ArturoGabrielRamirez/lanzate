@@ -107,6 +107,7 @@ Informe de origen (grep, no lectura línea a línea): `agent-os/audits/global-co
 | v0.104.17 | `refactor/number-field-unit-select` (3r) | `NumberField` con `unitSelect`: celda con menú desplegable de unidad (divisoria, chevron fijo, primario al apuntar). Cambiar la unidad no convierte el número. Usada en el recargo (`%`/`$`, a la izquierda) y en peso y medidas de crear producto y editar variante (8 copias a mano menos). Etiqueta del recargo: "Recargo". El recargo en porcentaje se limita a 100 en el campo, al cambiar de tipo y en el esquema del servidor |
 | v0.105.0 | `feature/onboarding` (compañero) | Recorrido de bienvenida de la página de operaciones de la tienda, fuera de este refactor |
 | v0.105.1 | `refactor/payment-method-cards` (3s) | Tarjetas de métodos de pago (paso Pagos del asistente y diálogo de editar): `BaseSurface` con esquinas rectas, dos líneas por tarjeta (nombre e interruptor / estado y "Configurar" con texto), el nombre ya no se corta, la línea de estado se oculta con el método apagado sin cambiar el alto, Cancelar al agregar un método propio con `CancelButton variant="ghost"` y el aviso informativo con `BaseSurface variant="muted"` |
+| (en revisión) | `refactor/navi-store-selector-shared` (3t) | `navi-chat-card` usa el `NaviStoreSelector` que ya existía (se borró la copia a mano); la pantalla de bienvenida pasa a `NaviStorePicker`; las tiendas de las listas son `Button`; textos fijos de Navi ("¿Con cuál tienda querés hablar?", "Empleado", "(empleado)") a i18n |
 
 ---
 
@@ -172,7 +173,7 @@ Ver `agent-os/audits/native-buttons-c-d.md` (botones restantes) y `agent-os/audi
 | 3q `refactor/number-field-optional-stepper`: − y + opcionales en `NumberField` | Hecho (v0.104.16) |
 | 3r `refactor/number-field-unit-select`: selector desplegable de unidad dentro de `NumberField` (recargo, peso, medidas) | Hecho (v0.104.17) |
 | 3s `refactor/payment-method-cards`: tarjetas de métodos de pago | Hecho (v0.105.1) |
-| 3t `refactor/navi-store-selector-shared`: selector y pantalla de bienvenida de Navi compartidos, textos a i18n | Pendiente (análisis en `agent-os/audits/duplications-tanda-5.md`) |
+| 3t `refactor/navi-store-selector-shared`: selector y pantalla de bienvenida de Navi compartidos, textos a i18n | En revisión (análisis en `agent-os/audits/duplications-tanda-5.md`) |
 | 3u `refactor/markdown-editor-shared`: editor de markdown global para los dos formularios legales | Pendiente |
 | La fila de notificación de los popovers se unifica dentro de la 3g (`BellPopover`), no en una rama aparte | Pendiente |
 | Diferido (feature, no refactor): método propio con nombre en cada pago y cuenta corriente de clientes. Análisis en `agent-os/audits/custom-payment-methods-and-customer-accounts.md` | Diferido |

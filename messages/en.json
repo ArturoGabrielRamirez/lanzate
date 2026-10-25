@@ -6259,6 +6259,12 @@
     "upgradeButton": "View plans",
     "quotaExceeded": "You have reached your plan's message limit for this month. To keep using Navi, upgrade your plan from the profile section.",
     "networkError": "Could not connect to the server. Please try again.",
+    "storeSelector": {
+      "employeeSuffix": "(employee)",
+      "employee": "Employee",
+      "pickerTitle": "Which store do you want to talk about?",
+      "pickerSubtitle": "You can switch at any time from the selector above"
+    },
     "bubble": {
       "closeAria": "Close suggestion",
       "neverShowAgain": "Don't show again",
