@@ -3,8 +3,8 @@
 import { useEffect, useState } from 'react';
 
 import { getNaviStoreListAction } from '@/features/ai-assistant/actions/get-navi-store-list.action';
-import { NAVI_STORE_STORAGE_KEY } from '@/features/ai-assistant/constants';
 import type { NaviStoreOption } from '@/features/ai-assistant/types/ai-assistant.types';
+import { saveChosenNaviStoreId } from '@/features/ai-assistant/utils/navi-store-choice.utils';
 
 /**
  * Loads the list of stores accessible to the user (owned + active employee).
@@ -24,7 +24,7 @@ export function useNaviStores(userId: string, activeStoreId: string | null, onFa
         if (activeStoreId && !list.some((s) => s.id === activeStoreId)) {
           const fallback = list[0]?.id ?? null;
           onFallback(fallback);
-          try { if (fallback) localStorage.setItem(NAVI_STORE_STORAGE_KEY, fallback); } catch { /* ignore */ }
+          if (fallback) saveChosenNaviStoreId(fallback);
         }
       }
     });
