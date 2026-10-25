@@ -33,10 +33,11 @@ import { ConversationListView } from '@/features/ai-assistant/components/ai-assi
 import { ConversationReadView } from '@/features/ai-assistant/components/ai-assistant-panel/panel-views/conversation-read-view';
 import { NaviStorePicker } from '@/features/ai-assistant/components/lanzatito-chat-card/navi-store-picker';
 import { NaviMascot } from '@/features/ai-assistant/components/lanzatito-mascot/navi-mascot';
-import { MASCOT_NAME, NAVI_STORE_STORAGE_KEY } from '@/features/ai-assistant/constants/ai-assistant.constants';
+import { MASCOT_NAME } from '@/features/ai-assistant/constants/ai-assistant.constants';
 import { useNaviBubble } from '@/features/ai-assistant/hooks/use-navi-bubble';
 import { useNaviChat } from '@/features/ai-assistant/hooks/use-navi-chat';
 import type { NaviChatCardProps, NaviStoreOption, PanelView } from '@/features/ai-assistant/types/ai-assistant.types';
+import { readChosenNaviStoreId, saveChosenNaviStoreId } from '@/features/ai-assistant/utils/navi-store-choice.utils';
 import { Button } from '@/features/global/components/button/button';
 import { IndustrialCard } from '@/features/global/components/industrial-card';
 import { ONBOARDING_IDS } from '@/features/onboarding/constants/onboarding-ids';
@@ -54,21 +55,9 @@ export function NaviChatCard({
   const [isExpanded, setIsExpanded] = useState(false);
 
   // ── Store selector state ────────────────────────────────────────────────
-  const [activeStoreId, setActiveStoreId] = useState<string | null>(() => {
-    try {
-      return localStorage.getItem(NAVI_STORE_STORAGE_KEY) ?? storeId;
-    } catch {
-      return storeId;
-    }
-  });
-  // true when the user has explicitly chosen a store (via picker or localStorage)
-  const [storeChosenExplicitly, setStoreChosenExplicitly] = useState<boolean>(() => {
-    try {
-      return !!localStorage.getItem(NAVI_STORE_STORAGE_KEY);
-    } catch {
-      return false;
-    }
-  });
+  const [activeStoreId, setActiveStoreId] = useState<string | null>(() => readChosenNaviStoreId() ?? storeId);
+  // true when the user has explicitly chosen a store during this browser session (via the picker)
+  const [storeChosenExplicitly, setStoreChosenExplicitly] = useState<boolean>(() => !!readChosenNaviStoreId());
   const [stores, setStores] = useState<NaviStoreOption[]>([]);
   const [storesLoaded, setStoresLoaded] = useState(false);
   const [storeSelectorOpen, setStoreSelectorOpen] = useState(false);
@@ -92,7 +81,7 @@ export function NaviChatCard({
         if (activeStoreId && !list.some((s) => s.id === activeStoreId)) {
           const fallback = list[0]?.id ?? null;
           setActiveStoreId(fallback);
-          try { if (fallback) localStorage.setItem(NAVI_STORE_STORAGE_KEY, fallback); } catch { /* ignore */ }
+          if (fallback) saveChosenNaviStoreId(fallback);
         }
       }
       setStoresLoaded(true);
@@ -125,7 +114,7 @@ export function NaviChatCard({
     setStoreChosenExplicitly(true);
     setStoreSelectorOpen(false);
     setView('chat');
-    try { localStorage.setItem(NAVI_STORE_STORAGE_KEY, newStoreId); } catch { /* ignore */ }
+    saveChosenNaviStoreId(newStoreId);
   }, [startNewConversation]);
 
   const { neverShow: bubbleNeverShow, restoreMessages: restoreBubble } = useNaviBubble(isExpanded);

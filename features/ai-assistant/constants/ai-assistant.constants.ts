@@ -56,7 +56,7 @@ export const AI_NAMESPACE_KEY = 'aiAssistant';
 export const PANEL_LOCALSTORAGE_KEY = 'lanzatito_panel_open';
 
 /**
- * localStorage key for persisting the active store in Navi's store selector.
+ * sessionStorage key for the store chosen in Navi's store selector (see `navi-store-choice.utils.ts`).
  * Shared between AiAssistantPanel and NaviChatCard.
  */
 export const NAVI_STORE_STORAGE_KEY = 'navi_active_store';
