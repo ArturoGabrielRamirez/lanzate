@@ -25,7 +25,8 @@ export function NaviStorePicker({ stores, onSelect }: NaviStorePickerProps) {
             key={store.id}
             variant="outline"
             onClick={() => onSelect(store.id)}
-            className="h-auto w-full justify-start gap-4 rounded-xl px-4 py-3.5 text-left active:scale-100"
+            // [&_svg]:size-12! keeps the 48px mascot: Button shrinks every inner svg to size-4
+            className="h-auto w-full justify-start gap-4 rounded-xl px-4 py-3.5 text-left active:scale-100 [&_svg]:size-12!"
           >
             <NaviMascot state="searching" size={48} />
             <div className="flex min-w-0 flex-col gap-0.5">
