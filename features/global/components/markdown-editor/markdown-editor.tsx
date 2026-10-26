@@ -139,8 +139,8 @@ function MarkdownEditor({
                             {/* Simulated public page layout — scrollable body */}
                             <div className="overflow-y-auto flex-1 min-h-0">
                                 {headings.length > 0 ? (
-                                    <div className="grid grid-cols-[220px_1fr] gap-10 items-start">
-                                        <nav className="sticky top-0 self-start bg-background pt-1 pb-6 z-10">
+                                    <div className="grid grid-cols-[minmax(0,1fr)] sm:grid-cols-[220px_minmax(0,1fr)] gap-4 sm:gap-10 items-start">
+                                        <nav className="sm:sticky sm:top-0 self-start bg-background pt-1 pb-2 sm:pb-6 z-10">
                                             <Typography as="p" variant="eyebrow" weight="semibold" className="text-xs tracking-widest mb-3">
                                                 {labels.previewContents}
                                             </Typography>
@@ -162,7 +162,7 @@ function MarkdownEditor({
                                                 ))}
                                             </ul>
                                         </nav>
-                                        <div className="min-w-0 py-1">
+                                        <div className="min-w-0 py-1 wrap-anywhere">
                                             <MarkdownRenderer content={value} idPrefix="preview-" />
                                         </div>
                                     </div>
