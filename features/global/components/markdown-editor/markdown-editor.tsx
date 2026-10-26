@@ -42,10 +42,10 @@ function MarkdownEditor({
     return (
         <div className={cn('flex flex-col gap-4', className)}>
             {/* Editor + section navigator */}
-            <div className={cn('flex min-h-64 border border-input rounded-md overflow-hidden bg-background', editorClassName)}>
-                {/* Section navigator — only when content has headings */}
+            <div className={cn('flex flex-col sm:flex-row min-h-64 border border-input rounded-md overflow-hidden bg-background', editorClassName)}>
+                {/* Section navigator — only when content has headings. Strip above the text on phones, side column from `sm` up */}
                 {headings.length > 0 && (
-                    <div className="w-52 shrink-0 border-r border-input flex flex-col bg-muted/20">
+                    <div className="w-full max-h-28 sm:max-h-none sm:w-52 shrink-0 border-b sm:border-b-0 sm:border-r border-input flex flex-col bg-muted/20">
                         <div className="px-3 py-2 border-b border-input/60 shrink-0">
                             <Typography as="p" variant="eyebrow-sm" weight="semibold" className="tracking-widest">
                                 {labels.sections}
