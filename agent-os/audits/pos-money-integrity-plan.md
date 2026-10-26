@@ -17,10 +17,10 @@ Forma de trabajo: **un punto por vez** → lo planificamos en detalle → lo apr
 
 ## Puntos, en orden
 
-1. **Sacar el precio promocional de la UI.** Formularios de producto y de variante, tarjetas, detalle, inventario, código de barras, búsqueda del POS y ficha de la tienda. Antes, revisar en producción si hay productos con precio promocional cargado.
-2. **Regla única de precio.** Precio normal o la mejor campaña, nunca más caro. Se valida que la variante pertenezca a la tienda. La usan el POS y la tienda online.
-3. **Calculadora única de totales.** Subtotal, descuento, impuesto, envío (sucursal → tienda) y total exacto. Es compartida por la pantalla y el servidor. Se saca la opción de redondeo.
-4. **Servidor del POS.**
+1. ✅ **Sacar el precio promocional de la UI.** Formularios de producto y de variante, tarjetas, detalle, inventario, código de barras, búsqueda del POS y ficha de la tienda. Antes, revisar en producción si hay productos con precio promocional cargado.
+2. ✅ **Regla única de precio.** Precio normal o la mejor campaña, nunca más caro. Se valida que la variante pertenezca a la tienda. La usan el POS y la tienda online.
+3. ✅ **Calculadora única de totales.** Subtotal, descuento, impuesto, envío (sucursal → tienda) y total exacto. Es compartida por la pantalla y el servidor. Se saca la opción de redondeo.
+4. ✅ **Servidor del POS.**
    - No acepta montos que vengan de la pantalla.
    - Calcula todo.
    - Bloquea si el precio cambió.
@@ -28,7 +28,7 @@ Forma de trabajo: **un punto por vez** → lo planificamos en detalle → lo apr
    - Guarda el vuelto aparte.
    - Guarda el impuesto y el envío.
    - Valida el mínimo de compra.
-5. **Pantalla del POS.** Los totales salen del servidor en todos lados: resumen, cobro, confirmación y QR de MP. Aviso cuando la promo terminó. Un ID fijo por cobro para que no se dupliquen ventas.
+5. ✅ **Pantalla del POS.** Los totales salen del servidor en todos lados: resumen, cobro, confirmación y QR de MP. Aviso cuando la promo terminó. Un ID fijo por cobro para que no se dupliquen ventas.
 6. **Tienda online.** Mismo cálculo que el POS, con el impuesto visible en el checkout y en el monto que se manda a Mercado Pago. Subtotal grabado bien. Validar el mínimo de compra (hoy no se valida en ningún lado de la tienda).
 7. **Ticket y detalle de la orden.** El vuelto se lee del dato guardado y la cuenta tiene que cerrar.
 8. **Ventas sin internet.**
