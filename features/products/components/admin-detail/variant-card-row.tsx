@@ -15,16 +15,8 @@ import {
   BaseCardHeader,
 } from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';
-import { CancelButton } from '@/features/global/components/button/cancel-button';
 import { CopyButton } from '@/features/global/components/button/copy-button';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/features/global/components/dialog/dialog';
+import { ConfirmDialog } from '@/features/global/components/dialog/confirm-dialog';
 import { Typography } from '@/features/global/components/typography/typography/typography';
 import { useIsMobile } from '@/features/global/hooks/use-mobile';
 import { formatCurrency } from '@/features/global/utils/format-currency';
@@ -339,30 +331,17 @@ export function VariantCardRow({ variant, storeId, productId, subdomain, isLastV
         </BaseCardFooter>
       </BaseCard>
 
-      <Dialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
-        <DialogContent size="sm">
-          <DialogHeader>
-            <DialogTitle>{deleteTitle}</DialogTitle>
-            <DialogDescription>{deleteDescription}</DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <CancelButton
-              size="sm"
-              onClick={() => setIsDeleteOpen(false)}
-              disabled={isPendingDelete || isOptimisticallyDeleting}
-              label={deleteCancel}
-            />
-            <Button
-              variant="destructive"
-              size="sm"
-              onClick={handleDelete}
-              isLoading={isPendingDelete || isOptimisticallyDeleting}
-            >
-              {deleteConfirm}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <ConfirmDialog
+        open={isDeleteOpen}
+        onOpenChange={setIsDeleteOpen}
+        title={deleteTitle}
+        description={deleteDescription}
+        cancelLabel={deleteCancel}
+        confirmLabel={deleteConfirm}
+        variant="destructive"
+        isPending={isPendingDelete || isOptimisticallyDeleting}
+        onConfirm={handleDelete}
+      />
     </>
   );
 }
