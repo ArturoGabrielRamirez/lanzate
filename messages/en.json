@@ -2078,10 +2078,6 @@
             "label": "Show product cost",
             "description": "Cashier can see the cost of each product to calculate margin"
           },
-          "roundTotals": {
-            "label": "Round totals",
-            "description": "Round the order total to the nearest whole number"
-          },
           "orderNotes": {
             "label": "Order notes",
             "description": "Prompt the cashier to enter notes when creating a new order"

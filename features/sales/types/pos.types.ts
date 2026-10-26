@@ -34,7 +34,6 @@ export interface PosStore {
   depositDefaultPercent: number
   quoteDefaultExpirationDays: number
   showProductCost: boolean
-  roundTotals: boolean
   notesRequirement: PosNotesRequirement
   customerRequirement: PosCustomerRequirement
   mpFeeRate: number

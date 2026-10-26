@@ -39,7 +39,6 @@ export async function findUserPosStoresData(userId: string) {
           depositDefaultPercent: true,
           quoteDefaultExpirationDays: true,
           showProductCost: true,
-          roundTotals: true,
           notesRequirement: true,
           customerRequirement: true,
         },

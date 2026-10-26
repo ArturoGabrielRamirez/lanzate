@@ -4,6 +4,7 @@ import { resolveEffectivePricesBatch } from '@/features/sale-events/services/res
 import { createInventoryReservation } from '@/features/sales/data/create-inventory-reservation.data'
 import { getLastSaleNumberData } from '@/features/sales/data/get-last-sale-number.data'
 import { getVariantPricesData } from '@/features/sales/data/get-variant-prices.data'
+import { computeShippingTotal as computeSharedShippingTotal } from '@/features/sales/utils/compute-order-totals'
 import { createOrderEventData } from '@/features/sales/utils/create-order-event-data'
 import { GUEST_ORDER_ERROR_MESSAGES } from '@/features/storefront/orders/constants/guest-order.messages'
 import { validateAvailableStockData } from '@/features/storefront/orders/data/get-available-quantity.data'
@@ -19,35 +20,20 @@ const { Decimal } = Prisma
 /**
  * Compute Shipping Total
  *
- * Pure function that determines the shipping charge for a storefront order.
- * Precedence: branch deliveryFlatRate → store shippingFlatRate → 0 (no charge).
- * Free-threshold precedence: branch deliveryFreeAbove → store shippingFreeAbove → null.
- *
- * Returns 0 for PICKUP, DIGITAL, or when effective rate is zero.
- * Returns 0 when the subtotal meets or exceeds the effective free-shipping threshold.
+ * Storefront adapter over the shared shipping rule (features/sales/utils/compute-order-totals),
+ * so the POS and the storefront always charge the same shipping:
+ * branch rate → store rate → 0, free when the discounted subtotal reaches the threshold
+ * (branch → store). Returns 0 for PICKUP and DIGITAL.
  */
 export function computeShippingTotal(params: ComputeShippingTotalInput): number {
-  const {
-    fulfillmentType,
-    subtotal,
-    branchDeliveryFlatRate,
-    branchDeliveryFreeAbove,
-    storeShippingFlatRate,
-    storeShippingFreeAbove,
-  } = params
-
-  // Only DELIVERY orders can incur a shipping charge
-  if (fulfillmentType !== 'DELIVERY') return 0
-
-  const effectiveRate = branchDeliveryFlatRate ?? storeShippingFlatRate ?? 0
-  if (effectiveRate <= 0) return 0
-
-  const effectiveThreshold = branchDeliveryFreeAbove ?? storeShippingFreeAbove ?? null
-
-  // Threshold reached → free shipping
-  if (effectiveThreshold !== null && subtotal >= effectiveThreshold) return 0
-
-  return effectiveRate
+  return computeSharedShippingTotal({
+    fulfillmentType: params.fulfillmentType,
+    netSubtotal: params.subtotal,
+    branchFlatRate: params.branchDeliveryFlatRate,
+    branchFreeAbove: params.branchDeliveryFreeAbove,
+    storeFlatRate: params.storeShippingFlatRate,
+    storeFreeAbove: params.storeShippingFreeAbove,
+  })
 }
 
 /**

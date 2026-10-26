@@ -2087,10 +2087,6 @@
             "label": "Mostrar costo del producto",
             "description": "El cajero puede ver el costo de cada producto para calcular el margen"
           },
-          "roundTotals": {
-            "label": "Redondear totales",
-            "description": "Redondea el total de la orden al peso más cercano"
-          },
           "orderNotes": {
             "label": "Notas de la orden",
             "description": "Solicita al cajero que ingrese notas al crear una nueva orden"

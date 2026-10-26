@@ -1,6 +1,6 @@
 "use client";
 
-import { DollarSign, FileText, Hash, MonitorSmartphone } from "lucide-react";
+import { DollarSign, FileText, MonitorSmartphone } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -35,13 +35,11 @@ export function PosDisplayCard({ storeId, settings }: PosDisplayCardProps) {
 
   const [form, setForm] = useState<PosDisplayFormState>({
     showProductCost: settings.showProductCost,
-    roundTotals: settings.roundTotals,
     notesRequirement: settings.notesRequirement,
   });
 
   const isDirty =
     form.showProductCost !== settings.showProductCost ||
-    form.roundTotals !== settings.roundTotals ||
     form.notesRequirement !== settings.notesRequirement;
 
   function set<K extends keyof PosDisplayFormState>(key: K, value: PosDisplayFormState[K]) {
@@ -84,19 +82,6 @@ export function PosDisplayCard({ storeId, settings }: PosDisplayCardProps) {
               <Switch
                 checked={form.showProductCost}
                 onCheckedChange={(v) => set("showProductCost", v)}
-                disabled={isPending}
-              />
-            }
-          />
-          <Item
-            variant="ghost" rounded="md" padding="md" size="sm" grainy
-            icon={<Hash />} iconVariant="primary"
-            label={t("display.roundTotals.label")}
-            description={t("display.roundTotals.description")}
-            suffix={
-              <Switch
-                checked={form.roundTotals}
-                onCheckedChange={(v) => set("roundTotals", v)}
                 disabled={isPending}
               />
             }

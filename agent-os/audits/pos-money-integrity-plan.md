@@ -73,5 +73,6 @@ Forma de trabajo: **un punto por vez** → lo planificamos en detalle → lo apr
     - Las campañas Combo que ya existen quedan en la DB pero no aplican.
   - Guardar qué campaña se aplicó en cada venta, para reportes.
 - **Tests de ventas rotos** (32 fallan y 10 dan error) y textos sin traducir en el POS.
+- **Opciones del POS que no hacen nada.** En la configuración se pueden guardar "permitir cambiar precio", "productos sin catálogo", "descuentos del cajero" y "descuento máximo" (`StorePosSettings`), pero el POS no las usa. El botón "Descuento" del POS tampoco funciona. Hay que implementarlas o sacarlas.
 
 > Los puntos 2 a 5 están muy atados entre sí. Se pueden planificar por separado, pero puede que convenga implementarlos juntos para que el POS no quede a mitad de camino. Lo vemos cuando lleguemos.

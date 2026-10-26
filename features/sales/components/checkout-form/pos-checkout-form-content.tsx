@@ -30,7 +30,6 @@ import { useSelectedStore } from '@/features/sales/hooks/use-selected-store'
 import { paymentCellFocus } from '@/features/sales/stores/payment-cell-focus'
 import { paymentNavActive } from '@/features/sales/stores/payment-nav-active'
 import type { PosCheckoutFormContentProps } from '@/features/sales/types/checkout-form.types'
-import { calculateRoundedTotal } from '@/features/sales/utils/calculate-rounded-total'
 import { calculateShippingCost } from '@/features/sales/utils/calculate-shipping-cost'
 import { mapCheckoutFormToOrderInput } from '@/features/sales/utils/map-checkout-form-to-order-input'
 import { resolveBranchFulfillmentOptions } from '@/features/sales/utils/resolve-branch-fulfillment-options'
@@ -154,8 +153,8 @@ export function PosCheckoutFormContent({
   )
 
   const taxTotal = useMemo(
-    () => calculateRoundedTotal(cartTotal * (taxRate / 100), selectedStore?.roundTotals ?? false),
-    [cartTotal, taxRate, selectedStore?.roundTotals]
+    () => cartTotal * (taxRate / 100),
+    [cartTotal, taxRate]
   )
 
   const modeRequiresPayment = !MODES_WITHOUT_PAYMENT.includes(
@@ -186,7 +185,7 @@ export function PosCheckoutFormContent({
   const hasNoFulfillmentSupport = fulfillmentOptions.isBlocked
   const hasOutOfStockItems = cartItems.some((i) => i.outOfStock === true)
   const stockBlocksSubmit = hasOutOfStockItems && ['PAID', 'RESERVED'].includes(values.checkoutMode)
-  const orderTotal = calculateRoundedTotal(cartTotal + shippingCost, selectedStore?.roundTotals ?? false)
+  const orderTotal = cartTotal + shippingCost
   const belowMinimum = checkoutSettings?.minimumOrderAmount != null && orderTotal < checkoutSettings.minimumOrderAmount
   const isNotesRequired = selectedStore?.notesRequirement === 'REQUIRED'
   const isNotesFilled = values.notes.trim().length > 0
