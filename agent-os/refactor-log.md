@@ -50,6 +50,7 @@ Informe de origen (grep, no lectura línea a línea): `agent-os/audits/global-co
 | Campo numérico de formulario | `NumberField` | Sin − y + por defecto. `showStepper` solo para enteros chicos con tope (días, cantidades de lote); nunca en dinero ni porcentajes |
 | Campo numérico con unidad (kg/g, %/$, cm/in) | `NumberField` con `unitSelect` | Menú desplegable dentro del campo. No convierte el valor al cambiar la unidad. Las opciones de peso y medidas están en `features/products/constants/physical-units.constants.ts` |
 | Número chico con − y + dentro de una fila o celda | `NumberStepper` (`features/global/components/number-stepper/`) | Valor como texto, `min`/`max`, etiquetas accesibles por i18n. Para un campo de formulario completo usar `NumberField` |
+| Texto largo en markdown con índice de secciones y vista previa | `MarkdownEditor` (`features/global/components/markdown-editor/`) y el hook `useMarkdownOutline` | Cada pantalla pasa sus textos por `labels`, su botón de publicar en `actions`, el pie en `footerStart` y lo extra (guía) como hijo. Usa `MarkdownRenderer` y `parseHeadings` de `features/legal` |
 | Casilla de verificación | `Checkbox` (`features/shadcn/components/ui/checkbox.tsx`) o `CheckboxField` con formularios | No armar casillas con un `<button>` |
 | Sección que se abre y cierra (acordeón) | `Collapsible` + `CollapsibleTrigger asChild` con `Button ghost` | Para filas anchas agregar `active:scale-100` (ver trampas) |
 | Tabla con estilo industrial | `IndustrialTableShell` + `IndustrialTableHeader` + `IndustrialTableRow` | El grid de columnas va en una constante `*_ROW_GRID_CLASSNAME` por feature |
@@ -110,6 +111,7 @@ Informe de origen (grep, no lectura línea a línea): `agent-os/audits/global-co
 | v0.105.2 | `refactor/navi-store-selector-shared` (3t) | `navi-chat-card` usa el `NaviStoreSelector` que ya existía (se borró la copia a mano); la pantalla de bienvenida pasa a `NaviStorePicker`; las tiendas de las listas son `Button`; textos fijos de Navi ("¿Con cuál tienda querés hablar?", "Empleado", "(empleado)") a i18n |
 | v0.105.3 | `fix/navi-store-selection` (3v) | El panel flotante de Navi (escritorio y móvil) pide elegir tienda cuando hay más de una, igual que la tarjeta del dashboard; la tienda elegida se guarda por sesión del navegador y se comparte entre ambos |
 | v0.105.4 | `fix/navi-language-and-guardrails` (3w) | Navi responde en el idioma en que le escribís (la interfaz solo es el respaldo); el saludo, las 4 sugerencias de la pantalla vacía y los mensajes de error del chat (servicio no disponible, demasiadas consultas, sin acceso) pasan a i18n, y el cliente elige el texto por código de error en vez de mostrar el texto en español del servidor; el prompt suma reglas de alcance: solo Lanzate y la tienda, sin código, sin datos de clientes ni de otras tiendas, sin revelar instrucciones ni cambiar de rol |
+| (en revisión) | `refactor/markdown-editor-shared` (3u) | Editor de markdown global (`MarkdownEditor` y `useMarkdownOutline`): los formularios legales de plataforma y de tienda dejan de repetir el índice de secciones, el truco de scroll y el diálogo de vista previa; cada uno conserva su acción de publicar y la tienda su guía. Unas 150 líneas menos |
 
 ---
 
@@ -176,7 +178,7 @@ Ver `agent-os/audits/native-buttons-c-d.md` (botones restantes) y `agent-os/audi
 | 3r `refactor/number-field-unit-select`: selector desplegable de unidad dentro de `NumberField` (recargo, peso, medidas) | Hecho (v0.104.17) |
 | 3s `refactor/payment-method-cards`: tarjetas de métodos de pago | Hecho (v0.105.1) |
 | 3t `refactor/navi-store-selector-shared`: selector y pantalla de bienvenida de Navi compartidos, textos a i18n | Hecho (v0.105.2; análisis en `agent-os/audits/duplications-tanda-5.md`) |
-| 3u `refactor/markdown-editor-shared`: editor de markdown global para los dos formularios legales | Pendiente |
+| 3u `refactor/markdown-editor-shared`: editor de markdown global para los dos formularios legales | En revisión |
 | La fila de notificación de los popovers se unifica dentro de la 3g (`BellPopover`), no en una rama aparte | Pendiente |
 | Diferido (feature, no refactor): método propio con nombre en cada pago y cuenta corriente de clientes. Análisis en `agent-os/audits/custom-payment-methods-and-customer-accounts.md` | Diferido |
 | Deuda: `features/product-expiry/actions/get-nearest-expiry-batch.action.ts` usa Prisma directo; pasarlo a `data` y `service` (la acción de días de aviso ya se corrigió) | Pendiente |
