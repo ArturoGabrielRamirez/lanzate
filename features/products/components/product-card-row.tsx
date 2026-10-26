@@ -16,17 +16,9 @@ import {
   BaseCardHeader,
 } from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';
-import { CancelButton } from '@/features/global/components/button/cancel-button';
 import { CopyButton } from '@/features/global/components/button/copy-button';
 import { ExpandToggleButton } from '@/features/global/components/button/expand-toggle-button';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/features/global/components/dialog/dialog';
+import { ConfirmDialog } from '@/features/global/components/dialog/confirm-dialog';
 import { IndustrialTableRow } from '@/features/global/components/industrial-table';
 import { Item } from '@/features/global/components/item/item';
 import { WithShortcut } from '@/features/global/components/keyboard-shortcuts/shortcut-hint';
@@ -588,54 +580,28 @@ export function ProductCardRow({
         />
       )}
 
-      <Dialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t(PRODUCT_CARD_ROW_MESSAGES.DELETE_CONFIRM_TITLE)}</DialogTitle>
-            <DialogDescription>{t(PRODUCT_CARD_ROW_MESSAGES.DELETE_CONFIRM_DESCRIPTION)}</DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <CancelButton
-              size="sm"
-              onClick={() => setIsDeleteOpen(false)}
-              disabled={isPendingDelete || isOptimisticallyDeleting}
-              label={t(PRODUCT_CARD_ROW_MESSAGES.DELETE_CONFIRM_CANCEL)}
-            />
-            <Button
-              variant="destructive"
-              size="sm"
-              onClick={handleDelete}
-              isLoading={isPendingDelete || isOptimisticallyDeleting}
-            >
-              {t(PRODUCT_CARD_ROW_MESSAGES.DELETE_CONFIRM_ACTION)}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <ConfirmDialog
+        open={isDeleteOpen}
+        onOpenChange={setIsDeleteOpen}
+        title={t(PRODUCT_CARD_ROW_MESSAGES.DELETE_CONFIRM_TITLE)}
+        description={t(PRODUCT_CARD_ROW_MESSAGES.DELETE_CONFIRM_DESCRIPTION)}
+        cancelLabel={t(PRODUCT_CARD_ROW_MESSAGES.DELETE_CONFIRM_CANCEL)}
+        confirmLabel={t(PRODUCT_CARD_ROW_MESSAGES.DELETE_CONFIRM_ACTION)}
+        variant="destructive"
+        isPending={isPendingDelete || isOptimisticallyDeleting}
+        onConfirm={handleDelete}
+      />
 
-      <Dialog open={isDuplicateOpen} onOpenChange={setIsDuplicateOpen} responsive="drawer-mobile">
-        <DialogContent size="sm">
-          <DialogHeader>
-            <DialogTitle>{t(PRODUCT_CARD_ROW_MESSAGES.DUPLICATE_CONFIRM_TITLE)}</DialogTitle>
-            <DialogDescription>{t(PRODUCT_CARD_ROW_MESSAGES.DUPLICATE_CONFIRM_DESCRIPTION)}</DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <CancelButton
-              size="sm"
-              onClick={() => setIsDuplicateOpen(false)}
-              disabled={isPendingDuplicate || isOptimisticallyDuplicating}
-              label={t(PRODUCT_CARD_ROW_MESSAGES.DUPLICATE_CONFIRM_CANCEL)}
-            />
-            <Button
-              size="sm"
-              onClick={handleDuplicate}
-              isLoading={isPendingDuplicate || isOptimisticallyDuplicating}
-            >
-              {t(PRODUCT_CARD_ROW_MESSAGES.DUPLICATE_CONFIRM_ACTION)}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <ConfirmDialog
+        open={isDuplicateOpen}
+        onOpenChange={setIsDuplicateOpen}
+        title={t(PRODUCT_CARD_ROW_MESSAGES.DUPLICATE_CONFIRM_TITLE)}
+        description={t(PRODUCT_CARD_ROW_MESSAGES.DUPLICATE_CONFIRM_DESCRIPTION)}
+        cancelLabel={t(PRODUCT_CARD_ROW_MESSAGES.DUPLICATE_CONFIRM_CANCEL)}
+        confirmLabel={t(PRODUCT_CARD_ROW_MESSAGES.DUPLICATE_CONFIRM_ACTION)}
+        isPending={isPendingDuplicate || isOptimisticallyDuplicating}
+        onConfirm={handleDuplicate}
+      />
     </>
   );
 }

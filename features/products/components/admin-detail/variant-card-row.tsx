@@ -15,16 +15,8 @@ import {
   BaseCardHeader,
 } from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';
-import { CancelButton } from '@/features/global/components/button/cancel-button';
 import { CopyButton } from '@/features/global/components/button/copy-button';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/features/global/components/dialog/dialog';
+import { ConfirmDialog } from '@/features/global/components/dialog/confirm-dialog';
 import { Typography } from '@/features/global/components/typography/typography/typography';
 import { useIsMobile } from '@/features/global/hooks/use-mobile';
 import { formatCurrency } from '@/features/global/utils/format-currency';
@@ -176,7 +168,7 @@ export function VariantCardRow({ variant, storeId, productId, subdomain, isLastV
 
         {/* Column 2: SKU (desktop only) */}
         {!isMobile && (
-          <BaseCardContent className="grow justify-center">
+          <BaseCardContent className="grow items-center justify-center">
             <div className="group flex items-center gap-1">
               <span className="font-mono text-xs text-muted-foreground">{variant.sku}</span>
               <CopyButton
@@ -191,7 +183,7 @@ export function VariantCardRow({ variant, storeId, productId, subdomain, isLastV
 
         {/* Column 3: Price (desktop only) */}
         {!isMobile && (
-          <BaseCardContent className="grow justify-center">
+          <BaseCardContent className="grow items-center justify-center">
             {variant.promotionalPrice ? (
               <div className="flex flex-col items-center">
                 <span className="text-xs text-muted-foreground line-through">
@@ -209,9 +201,9 @@ export function VariantCardRow({ variant, storeId, productId, subdomain, isLastV
 
         {/* Column 4: Stock (desktop only) */}
         {!isMobile && (
-          <BaseCardContent className="grow justify-center">
+          <BaseCardContent className="grow items-center justify-center">
             {inventoryStatus === 'OUT_OF_STOCK' ? (
-              <Badge variant="destructive" size="sm">
+              <Badge variant="danger" size="sm">
                 {t(INVENTORY_STATUS_MESSAGES.OUT_OF_STOCK)}
               </Badge>
             ) : inventoryStatus === 'LOW_STOCK' ? (
@@ -339,30 +331,17 @@ export function VariantCardRow({ variant, storeId, productId, subdomain, isLastV
         </BaseCardFooter>
       </BaseCard>
 
-      <Dialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
-        <DialogContent size="sm">
-          <DialogHeader>
-            <DialogTitle>{deleteTitle}</DialogTitle>
-            <DialogDescription>{deleteDescription}</DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <CancelButton
-              size="sm"
-              onClick={() => setIsDeleteOpen(false)}
-              disabled={isPendingDelete || isOptimisticallyDeleting}
-              label={deleteCancel}
-            />
-            <Button
-              variant="destructive"
-              size="sm"
-              onClick={handleDelete}
-              isLoading={isPendingDelete || isOptimisticallyDeleting}
-            >
-              {deleteConfirm}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <ConfirmDialog
+        open={isDeleteOpen}
+        onOpenChange={setIsDeleteOpen}
+        title={deleteTitle}
+        description={deleteDescription}
+        cancelLabel={deleteCancel}
+        confirmLabel={deleteConfirm}
+        variant="destructive"
+        isPending={isPendingDelete || isOptimisticallyDeleting}
+        onConfirm={handleDelete}
+      />
     </>
   );
 }

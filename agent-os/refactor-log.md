@@ -112,6 +112,7 @@ Informe de origen (grep, no lectura línea a línea): `agent-os/audits/global-co
 | v0.105.3 | `fix/navi-store-selection` (3v) | El panel flotante de Navi (escritorio y móvil) pide elegir tienda cuando hay más de una, igual que la tarjeta del dashboard; la tienda elegida se guarda por sesión del navegador y se comparte entre ambos |
 | v0.105.4 | `fix/navi-language-and-guardrails` (3w) | Navi responde en el idioma en que le escribís (la interfaz solo es el respaldo); el saludo, las 4 sugerencias de la pantalla vacía y los mensajes de error del chat (servicio no disponible, demasiadas consultas, sin acceso) pasan a i18n, y el cliente elige el texto por código de error en vez de mostrar el texto en español del servidor; el prompt suma reglas de alcance: solo Lanzate y la tienda, sin código, sin datos de clientes ni de otras tiendas, sin revelar instrucciones ni cambiar de rol |
 | v0.105.5 | `refactor/markdown-editor-shared` (3u) | Editor de markdown global (`MarkdownEditor` y `useMarkdownOutline`): los formularios legales de plataforma y de tienda dejan de repetir el índice de secciones, el truco de scroll y el diálogo de vista previa; cada uno conserva su acción de publicar y la tienda su guía. Unas 150 líneas menos. En celular el índice y la vista previa pasan a una sola columna |
+| (en revisión) | `refactor/confirm-dialog-adoption` (3f, rama 1) | Los 9 diálogos de confirmación armados a mano (borrar y duplicar producto, borrar variante, convertir a producto simple) pasan a `ConfirmDialog` en 5 archivos: se ven igual, con botones de tamaño normal y hoja inferior en celular. Incluye el análisis de 3f (`agent-os/audits/overlays-3f.md`) |
 
 ---
 
@@ -182,7 +183,7 @@ Ver `agent-os/audits/native-buttons-c-d.md` (botones restantes) y `agent-os/audi
 | La fila de notificación de los popovers se unifica dentro de la 3g (`BellPopover`), no en una rama aparte | Pendiente |
 | Diferido (feature, no refactor): método propio con nombre en cada pago y cuenta corriente de clientes. Análisis en `agent-os/audits/custom-payment-methods-and-customer-accounts.md` | Diferido |
 | Deuda: `features/product-expiry/actions/get-nearest-expiry-batch.action.ts` usa Prisma directo; pasarlo a `data` y `service` (la acción de días de aviso ya se corrigió) | Pendiente |
-| 3f overlays (lightbox, diálogos destructivos propios frente a `ConfirmDialog`) | Pendiente |
+| 3f overlays (diálogos de confirmación propios frente a `ConfirmDialog`, confirmar antes de desconectar MercadoPago / borrar imagen / borrar tema, lightbox, drawers crudos) | Analizada (ver `agent-os/audits/overlays-3f.md`). Rama 1 `confirm-dialog-adoption` en revisión; siguen `fix/confirm-before-destructive`, `refactor/image-lightbox` y `refactor/contact-form-dialog` |
 | 3g `BellPopover` y `StatusSelect`; 3h superficies y skeletons; 3i estados globales (vacío, error, carga); 3l navegación con idioma | Pendiente |
 | 3k formato de fechas y números (sub-ramas 3k-a a 3k-e) | Análisis hecho |
 | Rama de tokens (`success`, `warning`, `info`, escalón `text-2xs`, escala de z-index) | Pendiente |
