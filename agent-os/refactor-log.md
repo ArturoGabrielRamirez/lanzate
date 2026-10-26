@@ -182,7 +182,7 @@ Ver `agent-os/audits/native-buttons-c-d.md` (botones restantes) y `agent-os/audi
 | La fila de notificación de los popovers se unifica dentro de la 3g (`BellPopover`), no en una rama aparte | Pendiente |
 | Diferido (feature, no refactor): método propio con nombre en cada pago y cuenta corriente de clientes. Análisis en `agent-os/audits/custom-payment-methods-and-customer-accounts.md` | Diferido |
 | Deuda: `features/product-expiry/actions/get-nearest-expiry-batch.action.ts` usa Prisma directo; pasarlo a `data` y `service` (la acción de días de aviso ya se corrigió) | Pendiente |
-| 3f overlays (lightbox, diálogos destructivos propios frente a `ConfirmDialog`) | Pendiente |
+| 3f overlays (diálogos de confirmación propios frente a `ConfirmDialog`, confirmar antes de desconectar MercadoPago / borrar imagen / borrar tema, lightbox, drawers crudos) | Analizada (ver `agent-os/audits/overlays-3f.md`); ramas propuestas a decidir |
 | 3g `BellPopover` y `StatusSelect`; 3h superficies y skeletons; 3i estados globales (vacío, error, carga); 3l navegación con idioma | Pendiente |
 | 3k formato de fechas y números (sub-ramas 3k-a a 3k-e) | Análisis hecho |
 | Rama de tokens (`success`, `warning`, `info`, escalón `text-2xs`, escala de z-index) | Pendiente |
