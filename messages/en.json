@@ -3713,6 +3713,7 @@
       "branch": "Branch",
       "date": "Date",
       "financials": "Financial summary",
+      "cashTendered": "Received {tendered} · Change {change}",
       "subtotal": "Subtotal",
       "discount": "Discount",
       "tax": "Tax",
@@ -5468,7 +5469,11 @@
         "title": "Order",
         "pickup": "Pickup",
         "delivery": "Delivery",
-        "total": "Total"
+        "total": "Total",
+        "subtotal": "Subtotal",
+        "discount": "Discount",
+        "tax": "Tax",
+        "shipping": "Shipping"
       },
       "timeline": {
         "title": "Order status"

@@ -20,6 +20,7 @@ import type { OfflineSaleWarning } from '@/features/sales/types/pos-order-rules.
 import { checkPaymentMethodsAllowed } from '@/features/sales/utils/check-payment-methods-allowed'
 import { createOrderEventData } from '@/features/sales/utils/create-order-event-data'
 import { detectPriceChanges } from '@/features/sales/utils/detect-price-changes'
+import { buildLineCampaigns } from '@/features/sales/utils/line-campaigns'
 import { PosOrderError } from '@/features/sales/utils/pos-order-error'
 import { resolveOfflineMoment } from '@/features/sales/utils/resolve-offline-moment'
 import { validatePosPayments } from '@/features/sales/utils/validate-pos-payments'
@@ -381,7 +382,7 @@ export async function createPosOrderTransaction(
           itemCount: items.length,
           total: totals.total,
           branchId,
-          saleEventIds: pricedLines.map((line) => line.saleEventId),
+          lineCampaigns: buildLineCampaigns(createdOrderItems.map((orderItem, index) => ({ orderItemId: orderItem.id, ...pricedLines[index] }))),
           ...(moment.offline
             ? {
                 offline: {

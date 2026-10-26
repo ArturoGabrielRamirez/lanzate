@@ -115,6 +115,8 @@ export interface OrderDetailItemsListProps {
   items: Order['items'];
   currency: string;
   subdomain: string;
+  /** orderItemId → campaign name saved at sale time (see getLineCampaigns). */
+  campaignNames: Record<string, string>;
 }
 
 export interface OrderItemCardRowProps {
@@ -122,6 +124,8 @@ export interface OrderItemCardRowProps {
   currency: string;
   subdomain: string;
   gridCols: string;
+  /** Campaign that gave this line its discount, or null. */
+  campaignName: string | null;
 }
 
 export interface OrderDetailPaymentsFetcherProps {

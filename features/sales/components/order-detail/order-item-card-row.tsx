@@ -14,7 +14,7 @@ import { formatCurrency } from '@/features/global/utils/format-currency';
 import type { OrderItemCardRowProps } from '@/features/sales/types/order-detail.types';
 import { Link } from '@/i18n/navigation';
 
-export function OrderItemCardRow({ item, currency, subdomain, gridCols }: OrderItemCardRowProps) {
+export function OrderItemCardRow({ item, currency, subdomain, gridCols, campaignName }: OrderItemCardRowProps) {
   const isMobile = useIsMobile();
 
   const imageUrl = item.product?.images?.[0]?.url ?? '';
@@ -71,7 +71,7 @@ export function OrderItemCardRow({ item, currency, subdomain, gridCols }: OrderI
               </Text>
               {lineDiscount > 0 && (
                 <Text size="2xs" className="text-destructive font-mono tabular-nums">
-                  -{formatCurrency(lineDiscount, 'es-AR', currency)}
+                  -{formatCurrency(lineDiscount, 'es-AR', currency)}{campaignName ? ` · ${campaignName}` : ''}
                 </Text>
               )}
             </div>
@@ -109,7 +109,7 @@ export function OrderItemCardRow({ item, currency, subdomain, gridCols }: OrderI
           </Text>
           {lineDiscount > 0 && (
             <Text size="2xs" className="text-destructive font-mono tabular-nums">
-              -{formatCurrency(lineDiscount, 'es-AR', currency)}
+              -{formatCurrency(lineDiscount, 'es-AR', currency)}{campaignName ? ` · ${campaignName}` : ''}
             </Text>
           )}
         </BaseCardContent>

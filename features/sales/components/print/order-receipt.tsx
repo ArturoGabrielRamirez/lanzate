@@ -1,15 +1,26 @@
 import Image from 'next/image';
+import { Fragment } from 'react';
 
 import { TotalRow } from '@/features/sales/components/print/total-row';
 import { PAYMENT_METHOD_LABEL } from '@/features/sales/constants/payment-methods';
 import type { OrderReceiptProps } from '@/features/sales/types/order-detail.types';
-import { getCashChange } from '@/features/sales/utils/payment-metadata.utils';
+import { getLineCampaigns } from '@/features/sales/utils/line-campaigns';
+import { getCashChange, getCashTendered } from '@/features/sales/utils/payment-metadata.utils';
 import { fmtReceiptAmount as fmt, fmtReceiptDate } from '@/features/sales/utils/receipt-format';
+import { buildReceiptLines } from '@/features/sales/utils/receipt-lines';
 
 export function OrderReceipt({ order, store }: OrderReceiptProps) {
   const placedDate = fmtReceiptDate(order.placedAt ?? order.createdAt);
 
   const totalQty = order.items.reduce((sum, item) => sum + item.quantity, 0);
+
+  // Each line at list price with its discount (and campaign) below, so the lines
+  // add up to the subtotal and the totals block closes the account.
+  const receipt = buildReceiptLines(order, getLineCampaigns(order.events));
+  if (!receipt.isConsistent && process.env.NODE_ENV !== 'production') {
+    console.warn('[OrderReceipt] Order totals do not add up (legacy data?)', order.id);
+  }
+  const itemById = new Map(order.items.map((item) => [item.id, item]));
 
   const capturedPayments = order.payments.filter(
     (p) => p.status === 'CAPTURED' || p.status === 'AUTHORIZED',
@@ -101,25 +112,40 @@ export function OrderReceipt({ order, store }: OrderReceiptProps) {
             </tr>
           </thead>
           <tbody>
-            {order.items.map((item) => (
-              <tr key={item.id} className="border-b border-black/5">
-                <td className="py-2.5 pr-2">
-                  <span className="font-medium">{item.productNameSnapshot}</span>
-                  {item.variantSkuSnapshot && (
-                    <span className="ml-1.5 text-black/40 text-[11px]">
-                      — {item.variantSkuSnapshot}
-                    </span>
+            {receipt.lines.map((line) => {
+              const item = itemById.get(line.id)!;
+              return (
+                <Fragment key={line.id}>
+                  <tr className={line.lineDiscount > 0 ? '' : 'border-b border-black/5'}>
+                    <td className="py-2.5 pr-2">
+                      <span className="font-medium">{item.productNameSnapshot}</span>
+                      {item.variantSkuSnapshot && (
+                        <span className="ml-1.5 text-black/40 text-[11px]">
+                          — {item.variantSkuSnapshot}
+                        </span>
+                      )}
+                    </td>
+                    <td className="py-2.5 text-right font-mono">{line.quantity}</td>
+                    <td className="py-2.5 text-right font-mono">
+                      {fmt(line.unitPrice, order.currency)}
+                    </td>
+                    <td className="py-2.5 text-right font-mono font-medium">
+                      {fmt(line.lineGross, order.currency)}
+                    </td>
+                  </tr>
+                  {line.lineDiscount > 0 && (
+                    <tr className="border-b border-black/5">
+                      <td colSpan={3} className="pb-2.5 pl-3 text-[11px] text-black/50">
+                        Descuento{line.campaignName ? ` · ${line.campaignName}` : ''}
+                      </td>
+                      <td className="pb-2.5 text-right font-mono text-[12px] text-black/60">
+                        - {fmt(line.lineDiscount, order.currency)}
+                      </td>
+                    </tr>
                   )}
-                </td>
-                <td className="py-2.5 text-right font-mono">{item.quantity}</td>
-                <td className="py-2.5 text-right font-mono">
-                  {fmt(item.unitPrice, order.currency)}
-                </td>
-                <td className="py-2.5 text-right font-mono font-medium">
-                  {fmt(item.lineTotal, order.currency)}
-                </td>
-              </tr>
-            ))}
+                </Fragment>
+              );
+            })}
           </tbody>
           <tfoot>
             <tr>
@@ -167,6 +193,7 @@ export function OrderReceipt({ order, store }: OrderReceiptProps) {
           <div className="flex flex-col gap-1.5">
             {capturedPayments.map((payment) => {
               const paidDate = payment.paidAt ? fmtReceiptDate(payment.paidAt) : null;
+              const tendered = payment.method === 'CASH' ? getCashTendered(payment.metadata) : undefined;
               return (
                 <div key={payment.id} className="flex justify-between items-start text-[12px]">
                   <div className="flex flex-col gap-0.5">
@@ -175,6 +202,11 @@ export function OrderReceipt({ order, store }: OrderReceiptProps) {
                     </span>
                     {paidDate && (
                       <span className="text-black/40 text-[11px] font-mono">{paidDate}</span>
+                    )}
+                    {tendered !== undefined && (
+                      <span className="text-black/40 text-[11px]">
+                        Recibido {fmt(tendered, order.currency)}
+                      </span>
                     )}
                   </div>
                   <span className="font-mono font-medium tabular-nums">

@@ -1,7 +1,7 @@
 # Pruebas manuales — Integridad de dinero (POS + tienda online)
 
 Guía general: `agent-os/audits/pos-money-integrity-plan.md`
-Cubre los puntos **1 a 6**. Cada punto que se termine suma su sección acá.
+Cubre los puntos **1 a 7**. Cada punto que se termine suma su sección acá.
 
 Cada prueba tiene: **preparación**, **pasos** y **resultado esperado**. Marcá ✅ / ❌ en la columna y, si algo falla, anotá qué viste.
 
@@ -170,6 +170,29 @@ Tené abiertas dos pestañas: **POS** (`/new-sale`) y **panel** (productos, camp
 | 6.11 | Envío de la sucursal | Elegí la segunda sucursal (tarifa $1.500) con entrega | El resumen muestra Envío $1.500 | |
 | 6.12 | Comprador con sesión | Repetí 6.2 logueado como comprador | Mismo resultado. La orden queda asociada a la cuenta | |
 | 6.13 | Pago no-MP | Confirmá con Transferencia o Efectivo | Se crea la orden (pendiente de pago) con el total con IVA | |
+
+---
+
+## Punto 7 — Ticket, detalle y seguimiento
+
+**Dónde:**
+- **Ticket:** Panel → Órdenes → botón imprimir de una orden, o Detalle de la orden → "Imprimir".
+- **Detalle:** Panel → Órdenes → abrir la orden.
+- **Seguimiento del comprador:** tienda online → `/s/{tienda}/orders/{orden}`, la página a la que te lleva después de comprar.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| 7.1 | Renglón con campaña (ticket) | "Finde 20%" activa. Vendé el Producto A en el POS e imprimí el ticket | Renglón "Producto A · 1 · $1.000 · **$1.000**" y debajo "**Descuento · Finde 20%** −$200". Bloque: Subtotal $1.000, Descuento −$200, TOTAL $800. **Nada tachado** | |
+| 7.2 | Dos productos, uno con campaña | Campaña solo para el Producto A. Vendé A + B | Los renglones suman el Subtotal ($1.300) y el total cierra ($1.100) | |
+| 7.3 | Con IVA y envío | Impuesto 21% + entrega con envío. Imprimí el ticket | Subtotal − Descuento + Impuestos + Envío = TOTAL, y se ve | |
+| 7.4 | Recibido y vuelto (ticket) | Venta de $1.000 pagada con $1.500 en efectivo | En "Pagado con": Efectivo $1.000 y debajo "Recibido $1.500". Abajo, "Vuelto $500" | |
+| 7.5 | Recibido y vuelto (panel) | Abrí la venta de 7.4 en el panel → Pagos | Debajo del monto: "Recibido $1.500 · Vuelto $500" | |
+| 7.6 | Campaña en el detalle del panel | Abrí la venta de 7.1 → Productos | Debajo del total del producto: "−$200 · Finde 20%" | |
+| 7.7 | Renombrar la campaña | Renombrá "Finde 20%" a "Otro nombre" y volvé a imprimir el ticket de 7.1 | Sigue diciendo "**Finde 20%**" (el nombre que tenía cuando se vendió) | |
+| 7.8 | Seguimiento del comprador | Comprá en la tienda online el Producto A con campaña, IVA y envío. Abrí el seguimiento | Renglón $1.000 con "Descuento · Finde 20% −$200" debajo. Después Subtotal, Descuento, IVA, Envío y Total, y la cuenta cierra | |
+| 7.9 | Seguimiento sin extras | Compra sin campaña, sin IVA y con retiro | Solo el renglón, Subtotal y Total: no aparecen líneas en $0 | |
+| 7.10 | Orden vieja | Imprimí el ticket de una venta hecha **antes** de estos cambios que haya tenido descuento | Se imprime sin romperse. "Descuento" aparece sin nombre de campaña. *Si tenía el subtotal mal grabado, la cuenta puede no cerrar hasta el punto 9 (corrección de ventas viejas)* | |
+| 7.11 | Venta de la tienda online en el panel | Abrí en el panel la compra de 7.8 e imprimí el ticket | Mismo formato que una venta del POS, con "Descuento · Finde 20%" | |
 
 ---
 

@@ -111,7 +111,7 @@ describe('Storefront order pricing', () => {
   })
 
   it('stores the gross subtotal and the campaign discount', async () => {
-    await prisma.saleEvent.create({
+    const campaign = await prisma.saleEvent.create({
       data: { storeId, name: 'Promo 10%', discountType: 'PERCENTAGE', value: new Prisma.Decimal(10), scope: 'ALL_STORE', startAt: new Date(Date.now() - 3600_000) },
     })
 
@@ -121,6 +121,12 @@ describe('Storefront order pricing', () => {
     expect(saved.subtotal.toNumber()).toBe(1500)
     expect(saved.discountTotal.toNumber()).toBe(150)
     expect(saved.total.toNumber()).toBe(1350)
+
+    // The campaign name is saved per order line at sale time (receipt + tracking show it)
+    const items = await prisma.orderItem.findMany({ where: { orderId: result.orderId } })
+    const created = await prisma.orderEvent.findFirstOrThrow({ where: { orderId: result.orderId, type: 'CREATED' } })
+    const lineCampaigns = (created.metadata as { lineCampaigns: Record<string, { saleEventId: string; name: string }> }).lineCampaigns
+    expect(lineCampaigns[items[0].id]).toEqual({ saleEventId: campaign.id, name: 'Promo 10%' })
   })
 
   it('rejects an order below the minimum without creating it', async () => {

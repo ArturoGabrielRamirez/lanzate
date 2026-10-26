@@ -3717,6 +3717,7 @@
       "branch": "Sucursal",
       "date": "Fecha",
       "financials": "Resumen financiero",
+      "cashTendered": "Recibido {tendered} · Vuelto {change}",
       "subtotal": "Subtotal",
       "discount": "Descuento",
       "tax": "Impuesto",
@@ -5478,7 +5479,11 @@
         "title": "Pedido",
         "pickup": "Retiro",
         "delivery": "Envío",
-        "total": "Total"
+        "total": "Total",
+        "subtotal": "Subtotal",
+        "discount": "Descuento",
+        "tax": "IVA",
+        "shipping": "Envío"
       },
       "timeline": {
         "title": "Estado del pedido"

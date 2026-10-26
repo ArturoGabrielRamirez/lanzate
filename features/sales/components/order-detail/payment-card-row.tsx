@@ -16,7 +16,7 @@ import { voidOrderPaymentAction } from '@/features/sales/actions/void-order-paym
 import { ChangePaymentMethodDialog } from '@/features/sales/components/order-detail/change-payment-method-dialog';
 import type { PaymentCardRowProps } from '@/features/sales/types/order-detail.types';
 import { paymentMethodIcon, paymentStatusVariant } from '@/features/sales/utils/payment-display';
-import { getMetaString } from '@/features/sales/utils/payment-metadata.utils';
+import { getCashTendered, getMetaNumber, getMetaString } from '@/features/sales/utils/payment-metadata.utils';
 import { fmtReceiptAmount } from '@/features/sales/utils/receipt-format';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/features/shadcn/components/ui/collapsible';
 
@@ -52,6 +52,9 @@ export function PaymentCardRow({
   const aliasMpSnapshot = getMetaString(payment.metadata, 'aliasMpSnapshot');
   const paymentLinkSnapshot = getMetaString(payment.metadata, 'paymentLinkSnapshot');
   const reference = getMetaString(payment.metadata, 'reference');
+  // Cash change kept apart (POS): what the customer handed over and got back
+  const cashTendered = payment.method === 'CASH' ? getCashTendered(payment.metadata) : undefined;
+  const cashChange = payment.method === 'CASH' ? getMetaNumber(payment.metadata, 'change') : undefined;
 
   const handleVoidConfirm = () => {
     const unexpectedError = safeTranslate(tGlobal, 'global.errors.unexpected', 'Ocurrió un error inesperado');
@@ -148,6 +151,14 @@ export function PaymentCardRow({
               <span className="text-xs font-bold font-mono tabular-nums text-primary">
                 {formatCurrency(payment.amount, 'es-AR', currency)}
               </span>
+              {cashTendered !== undefined && cashChange !== undefined && (
+                <span className="text-2xs text-muted-foreground font-mono tabular-nums">
+                  {t('detail.cashTendered', {
+                    tendered: formatCurrency(cashTendered, 'es-AR', currency),
+                    change: formatCurrency(cashChange, 'es-AR', currency),
+                  })}
+                </span>
+              )}
               {(showStatusBadge || hasActions) && (
                 <div className="flex items-center gap-1">
                   {showStatusBadge && (

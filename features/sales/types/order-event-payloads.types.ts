@@ -22,8 +22,8 @@ export interface OrderCreatedMetadata {
   itemCount: number;
   total: number;
   branchId: string;
-  /** Campaign applied to each line, in item order (null = no campaign). */
-  saleEventIds?: (string | null)[];
+  /** Campaign applied to each order line (orderItemId → snapshot at sale time). Shown on receipts. */
+  lineCampaigns?: import('@/features/sales/types/receipt.types').LineCampaigns;
   /** Present when the sale was charged offline and replayed by the queue. */
   offline?: {
     queuedAt: string | null;

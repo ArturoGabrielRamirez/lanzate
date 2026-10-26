@@ -38,3 +38,12 @@ export function getCashChange(
   const legacyChange = cashTotal - orderTotal
   return legacyChange > 0.005 ? legacyChange : 0
 }
+
+/**
+ * What the customer handed over in cash, stored apart since the POS server keeps
+ * the change out of the captured amount. Undefined for payments without it
+ * (non-cash, legacy sales).
+ */
+export function getCashTendered(metadata: unknown): number | undefined {
+  return getMetaNumber(metadata, 'tendered')
+}

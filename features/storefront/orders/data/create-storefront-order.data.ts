@@ -8,6 +8,7 @@ import { getVariantPricesData } from '@/features/sales/data/get-variant-prices.d
 import { computeOrderTotals, computeShippingTotal as computeSharedShippingTotal } from '@/features/sales/utils/compute-order-totals'
 import { createOrderEventData } from '@/features/sales/utils/create-order-event-data'
 import { detectPriceChanges } from '@/features/sales/utils/detect-price-changes'
+import { buildLineCampaigns } from '@/features/sales/utils/line-campaigns'
 import { PosOrderError } from '@/features/sales/utils/pos-order-error'
 import { GUEST_ORDER_ERROR_MESSAGES } from '@/features/storefront/orders/constants/guest-order.messages'
 import { validateAvailableStockData } from '@/features/storefront/orders/data/get-available-quantity.data'
@@ -114,6 +115,7 @@ export async function createStorefrontOrderData(
         listPrice: listPrice.toNumber(),
         effectivePrice: resolved?.effectivePrice ?? listPrice.toNumber(),
         saleEventId: resolved?.saleEventId ?? null,
+        eventName: resolved?.eventName ?? null,
       }
     })
 
@@ -326,6 +328,9 @@ export async function createStorefrontOrderData(
         itemCount: items.length,
         total: total.toNumber(),
         branchId,
+        lineCampaigns: buildLineCampaigns(
+          createdItems.map((orderItem, index) => ({ orderItemId: orderItem.id, ...pricedLines[index] }))
+        ),
       },
     })
 

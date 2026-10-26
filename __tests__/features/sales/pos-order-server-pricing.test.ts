@@ -150,7 +150,7 @@ describe('POS server pricing', () => {
   })
 
   it('applies a running campaign: list unitPrice, campaign price and discountTotal', async () => {
-    await prisma.saleEvent.create({
+    const campaign = await prisma.saleEvent.create({
       data: { storeId, name: 'Finde 20%', discountType: 'PERCENTAGE', value: new Prisma.Decimal(20), scope: 'ALL_STORE', startAt: new Date(Date.now() - 3600_000) },
     })
 
@@ -162,6 +162,16 @@ describe('POS server pricing', () => {
     expect(order.total.toNumber()).toBe(800)
     expect(order.items[0].unitPrice.toNumber()).toBe(1000)
     expect(order.items[0].price.toNumber()).toBe(800)
+
+    // The campaign name is saved per order line at sale time (receipt shows it)
+    const created = await prisma.orderEvent.findFirstOrThrow({ where: { orderId: result.orderId, type: 'CREATED' } })
+    const lineCampaigns = (created.metadata as { lineCampaigns: Record<string, { saleEventId: string; name: string }> }).lineCampaigns
+    expect(lineCampaigns[order.items[0].id]).toEqual({ saleEventId: campaign.id, name: 'Finde 20%' })
+
+    // Renaming the campaign later does not change what was saved
+    await prisma.saleEvent.update({ where: { id: campaign.id }, data: { name: 'Otro nombre' } })
+    const after = await prisma.orderEvent.findFirstOrThrow({ where: { orderId: result.orderId, type: 'CREATED' } })
+    expect((after.metadata as { lineCampaigns: Record<string, { name: string }> }).lineCampaigns[order.items[0].id].name).toBe('Finde 20%')
   })
 
   it('blocks with PROMO_ENDED when the campaign the cashier saw is gone', async () => {
