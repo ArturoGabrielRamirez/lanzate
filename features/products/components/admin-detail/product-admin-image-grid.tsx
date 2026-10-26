@@ -1,10 +1,11 @@
 "use client";
 
-import { Package, X } from "lucide-react";
+import { Package } from "lucide-react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
+import { ImageLightbox } from "@/features/global/components/media/image-lightbox/image-lightbox";
 import { Typography } from "@/features/global/components/typography/typography/typography";
 import type { CropCoords } from "@/features/global/types/media.types";
 import { getCropStyle } from "@/features/global/utils/media/crop-css";
@@ -97,11 +98,10 @@ export function ProductAdminImageGrid({
               return (
                 <button
                   key={image.id}
-                  className={`relative aspect-square overflow-hidden rounded-md bg-muted transition-all ${
-                    isSelected
-                      ? "ring-2 ring-primary ring-offset-1"
-                      : "opacity-30 hover:opacity-100"
-                  }`}
+                  className={cn(
+                    "relative aspect-square overflow-hidden rounded-md bg-muted transition-all",
+                    !isSelected && "opacity-30 hover:opacity-100",
+                  )}
                   onClick={() => setSelectedIndex(index)}
                   aria-label={t("thumbnailAria", {
                     index: index + 1,
@@ -117,6 +117,9 @@ export function ProductAdminImageGrid({
                     style={getCropStyle(resolveCropCoords(image))}
                     sizes="25vw"
                   />
+                  {isSelected && (
+                    <span className="pointer-events-none absolute inset-0 rounded-md ring-2 ring-inset ring-primary" />
+                  )}
                   {isLastAndHasMore && (
                     <div className="absolute inset-0 flex items-center justify-center bg-black/60">
                       <span className="text-sm font-semibold text-white">
@@ -131,34 +134,14 @@ export function ProductAdminImageGrid({
         )}
       </div>
 
-      {/* Zoom modal — shows uncropped full image for inspection */}
-      {isZoomed && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4"
-          onClick={() => setIsZoomed(false)}
-          role="dialog"
-          aria-modal="true"
-          aria-label={t("expandedAria")}
-        >
-          <div className="relative max-h-[90vh] max-w-[90vw]">
-            <Image
-              src={selectedImage.url}
-              alt={selectedImage.altText || productName}
-              width={1200}
-              height={1200}
-              className="max-h-[90vh] max-w-[90vw] object-contain"
-              priority
-            />
-            <button
-              className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-sm transition hover:bg-black/70"
-              onClick={() => setIsZoomed(false)}
-              aria-label={t("closeExpandedAria")}
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
-      )}
+      {/* Zoom viewer — shows the uncropped full image for inspection */}
+      <ImageLightbox
+        open={isZoomed}
+        onOpenChange={setIsZoomed}
+        src={selectedImage.url}
+        alt={selectedImage.altText || productName}
+        title={t("expandedAria")}
+      />
     </>
   );
 }
