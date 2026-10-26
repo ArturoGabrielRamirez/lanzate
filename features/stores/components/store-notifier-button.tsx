@@ -4,25 +4,12 @@ import { CalendarX2, CircleDollarSign, PackageOpen, ShoppingBag, X } from 'lucid
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
+import { BellPopover } from '@/features/global/components/bell-popover/bell-popover';
+import { NotificationListRow } from '@/features/global/components/bell-popover/notification-list-row';
 import { Button } from '@/features/global/components/button/button';
-import { useIsMobile } from '@/features/global/hooks/use-mobile';
 import { markNotificationReadAction } from '@/features/notifications/actions/mark-notification-read.action';
-import { BellWithBadge } from '@/features/notifications/components/bell-with-badge';
 import type { NotificationItem } from '@/features/notifications/types/notification.types';
 import { formatNotificationMessage } from '@/features/notifications/utils/format-notification-message';
-import {
-  Drawer,
-  DrawerClose,
-  DrawerContent,
-  DrawerHeader,
-  DrawerTitle,
-  DrawerTrigger,
-} from '@/features/shadcn/components/ui/drawer';
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/features/shadcn/components/ui/popover';
 import { cn } from '@/features/shadcn/utils/cn';
 import { dismissStoreAlertAction } from '@/features/stores/actions/dismiss-store-alert.action';
 import type { StoreAlertItem, StoreNotificationsData } from '@/features/stores/types';
@@ -88,29 +75,15 @@ function AlertItemRow({
 
 function EventRow({ item, onMarkRead }: { item: NotificationItem; onMarkRead: (id: string) => void }) {
   const tTypes = useTranslations('global.accountNotifications.types');
-  const message = formatNotificationMessage(item.type, item.payload, tTypes);
   const isUnread = item.readAt === null;
 
   return (
-    <button
-      type="button"
+    <NotificationListRow
+      message={formatNotificationMessage(item.type, item.payload, tTypes)}
+      dateLabel={item.createdAt.toLocaleDateString('es-AR', { day: '2-digit', month: 'short' })}
+      isUnread={isUnread}
       onClick={() => isUnread && onMarkRead(item.id)}
-      className={cn(
-        'flex items-start gap-2 py-2.5 px-1 w-full text-left rounded-md transition-colors',
-        isUnread ? 'bg-primary/5 hover:bg-primary/10' : 'hover:bg-muted/50',
-      )}
-    >
-      {isUnread && <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-primary" aria-hidden="true" />}
-      {!isUnread && <span className="mt-1.5 h-2 w-2 shrink-0" aria-hidden="true" />}
-      <div className="flex-1 min-w-0">
-        <p className={cn('text-sm leading-snug', isUnread ? 'text-foreground font-medium' : 'text-muted-foreground')}>
-          {message}
-        </p>
-        <p className="text-xs text-muted-foreground mt-0.5">
-          {item.createdAt.toLocaleDateString('es-AR', { day: '2-digit', month: 'short' })}
-        </p>
-      </div>
-    </button>
+    />
   );
 }
 
@@ -186,9 +159,6 @@ function NotificationsPanel({
 
 export function StoreNotifierButton({ notificationsData, subdomain, storeId }: StoreNotifierButtonProps) {
   const t = useTranslations('store.notifications');
-  const isMobile = useIsMobile();
-  const [open, setOpen] = useState(false);
-  const [drawerOpen, setDrawerOpen] = useState(false);
   const [alertItems, setAlertItems] = useState(notificationsData.alertItems);
   const [events, setEvents] = useState(notificationsData.recentEvents);
 
@@ -212,56 +182,10 @@ export function StoreNotifierButton({ notificationsData, subdomain, storeId }: S
   const ariaLabel = totalCount > 0
     ? t('ariaLabelWithCount', { count: totalCount })
     : t('ariaLabel');
-  const triggerVariant = totalCount > 0 ? 'default' : 'ghost';
-
-  if (isMobile) {
-    return (
-      <Drawer open={drawerOpen} onOpenChange={setDrawerOpen}>
-        <DrawerTrigger asChild>
-          <Button variant={triggerVariant} size="icon" aria-label={ariaLabel} noTooltip>
-            <BellWithBadge count={totalCount} />
-          </Button>
-        </DrawerTrigger>
-        <DrawerContent>
-          <DrawerHeader className="pb-2">
-            <DrawerTitle>{t('title')}</DrawerTitle>
-          </DrawerHeader>
-          <div className="px-4 pb-6">
-            <NotificationsPanel
-              notificationsData={notificationsData}
-              alertItems={alertItems}
-              events={events}
-              onDismissAlert={handleDismissAlert}
-              onMarkReadEvent={handleMarkReadEvent}
-              subdomain={subdomain}
-              onClose={() => setDrawerOpen(false)}
-            />
-            <DrawerClose asChild>
-              <Button variant="outline" className="w-full mt-4">{t('close')}</Button>
-            </DrawerClose>
-          </div>
-        </DrawerContent>
-      </Drawer>
-    );
-  }
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button
-          variant={triggerVariant}
-          size="icon"
-          aria-label={ariaLabel}
-          noTooltip
-          className={cn(
-            open && totalCount > 0 && 'ring-2 ring-primary/70 ring-offset-1 ring-offset-background',
-          )}
-        >
-          <BellWithBadge count={totalCount} />
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent className="w-80 p-3" align="end">
-        <h3 className="text-sm font-semibold mb-2 text-foreground">{t('title')}</h3>
+    <BellPopover count={totalCount} ariaLabel={ariaLabel} title={t('title')} closeLabel={t('close')}>
+      {(close) => (
         <NotificationsPanel
           notificationsData={notificationsData}
           alertItems={alertItems}
@@ -269,9 +193,9 @@ export function StoreNotifierButton({ notificationsData, subdomain, storeId }: S
           onDismissAlert={handleDismissAlert}
           onMarkReadEvent={handleMarkReadEvent}
           subdomain={subdomain}
-          onClose={() => setOpen(false)}
+          onClose={close}
         />
-      </PopoverContent>
-    </Popover>
+      )}
+    </BellPopover>
   );
 }

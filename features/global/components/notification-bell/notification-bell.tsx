@@ -7,9 +7,7 @@
  * pending follow requests; the generic `items` API allows future notification
  * types (order updates, store events) to be added without component changes.
  *
- * Responsive layout:
- * - Desktop (md+): shadcn/ui Popover — anchored below the bell button
- * - Mobile (<md):  shadcn/ui Drawer  — bottom sheet (consistent with sidebar drawer pattern)
+ * Responsive layout comes from the global `BellPopover` (popover on desktop, bottom sheet on phones).
  *
  * Each notification item renders: actor avatar, label linked to their page,
  * and a row of action buttons. Actions call their `onClick` handlers inside
@@ -21,34 +19,19 @@
  * - `count`  — badge count; badge is not rendered when count === 0
  */
 
-import { Bell } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useTransition } from 'react';
 import { toast } from 'sonner';
 
 import { Avatar } from '@/features/global/components/avatar/avatar';
-import { Badge } from '@/features/global/components/badge/badge';
+import { BellPopover } from '@/features/global/components/bell-popover/bell-popover';
 import { Button } from '@/features/global/components/button/button';
 import type {
   NotificationAction,
   NotificationBellProps,
   NotificationItem,
 } from '@/features/global/components/notification-bell/notification-bell.types';
-import { COUNTER_BADGE_CLASSNAME } from '@/features/global/constants/badge.constants';
-import {
-  Drawer,
-  DrawerClose,
-  DrawerContent,
-  DrawerHeader,
-  DrawerTitle,
-  DrawerTrigger,
-} from '@/features/shadcn/components/ui/drawer';
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/features/shadcn/components/ui/popover';
 
 // ---------------------------------------------------------------------------
 // NotificationItemRow
@@ -135,25 +118,6 @@ function NotificationPanel({ items }: { items: NotificationItem[] }) {
 }
 
 // ---------------------------------------------------------------------------
-// BellIcon
-//
-// Bell icon with badge overlay. Badge is not rendered when count === 0.
-// ---------------------------------------------------------------------------
-
-function BellIcon({ count }: { count: number }) {
-  return (
-    <div className="relative inline-flex">
-      <Bell className="h-5 w-5" aria-hidden="true" />
-      {count > 0 && (
-        <Badge shape="circle" variant="default" className={COUNTER_BADGE_CLASSNAME}>
-          {count > 99 ? '99+' : count}
-        </Badge>
-      )}
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------------------
 // NotificationBell
 // ---------------------------------------------------------------------------
 
@@ -164,45 +128,8 @@ export function NotificationBell({ items, count }: NotificationBellProps) {
     : t('ariaLabel');
 
   return (
-    <>
-      {/* Desktop: Popover (hidden on mobile) */}
-      <div className="hidden md:block">
-        <Popover>
-          <PopoverTrigger asChild>
-            <Button variant="ghost" size="icon" aria-label={ariaLabel}>
-              <BellIcon count={count} />
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent className="w-80 p-3" align="end">
-            <h3 className="text-sm font-semibold mb-2 text-foreground">{t('title')}</h3>
-            <NotificationPanel items={items} />
-          </PopoverContent>
-        </Popover>
-      </div>
-
-      {/* Mobile: bottom Drawer (hidden on desktop) */}
-      <div className="block md:hidden">
-        <Drawer>
-          <DrawerTrigger asChild>
-            <Button variant="ghost" size="icon" aria-label={ariaLabel}>
-              <BellIcon count={count} />
-            </Button>
-          </DrawerTrigger>
-          <DrawerContent>
-            <DrawerHeader className="pb-2">
-              <DrawerTitle>{t('title')}</DrawerTitle>
-            </DrawerHeader>
-            <div className="px-4 pb-6">
-              <NotificationPanel items={items} />
-              <DrawerClose asChild>
-                <Button variant="outline" className="w-full mt-4">
-                  {t('close')}
-                </Button>
-              </DrawerClose>
-            </div>
-          </DrawerContent>
-        </Drawer>
-      </div>
-    </>
+    <BellPopover count={count} ariaLabel={ariaLabel} title={t('title')} closeLabel={t('close')}>
+      <NotificationPanel items={items} />
+    </BellPopover>
   );
 }
