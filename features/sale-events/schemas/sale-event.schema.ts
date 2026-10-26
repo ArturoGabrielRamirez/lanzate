@@ -9,10 +9,11 @@ import * as yup from 'yup';
 
 import { SaleEventDiscountType, SaleEventScope } from '@/features/sale-events/types';
 
+// COMBO_PRICE is intentionally excluded: combos are disabled until bundle
+// proration exists (see agent-os/audits/pos-money-integrity-plan.md).
 const VALID_DISCOUNT_TYPES = [
   SaleEventDiscountType.PERCENTAGE,
   SaleEventDiscountType.FIXED_PRICE,
-  SaleEventDiscountType.COMBO_PRICE,
 ] as const;
 
 const VALID_SCOPES = [
@@ -35,7 +36,7 @@ const baseSaleEventSchema = {
   value: yup
     .number()
     .required('El valor es obligatorio')
-    .min(0, 'El valor debe ser mayor o igual a 0')
+    .min(0.01, 'El valor debe ser mayor a 0')
     .when('discountType', {
       is: SaleEventDiscountType.PERCENTAGE,
       then: (schema) => schema.max(100, 'El porcentaje no puede superar 100%'),

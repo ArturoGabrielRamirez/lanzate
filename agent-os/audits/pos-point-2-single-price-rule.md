@@ -1,6 +1,26 @@
 # Punto 2 — Regla única de precio
 
-Guía general: `agent-os/audits/pos-money-integrity-plan.md` · Estado: **para aprobar, no implementado**.
+Guía general: `agent-os/audits/pos-money-integrity-plan.md` · Estado: **implementado (2026-10-25)**.
+
+## Resultado
+
+- **Tests:** `bun test` antes daba 981 pass / 394 fail / 124 errors (fin del punto 1). Ahora da **1005 pass / 393 fail / 123 errors**, sin fallas nuevas. Los 24 tests nuevos:
+  - 17 de la regla y del servicio en lote (`features/sale-events/__tests__/resolve-effective-price.test.ts`, reescrito en Bun; el viejo en Vitest no corría);
+  - 1 de la action del POS sin sesión;
+  - 6 de los valores del formulario.
+- **`tsc --noEmit`:** 0 errores.
+- **eslint de `features/sale-events`:** sin errores nuevos. Los 5 que quedan son previos y están en archivos que no se tocaron: `sale-event-actions.test.ts`, `generate-flyer-dialog.tsx`, `sale-event-detail-sheet.tsx`, `create-sale-event.data.ts` y `hooks/index.ts`.
+- **Hecho:**
+  - la regla pura `features/sale-events/utils/compute-effective-price.ts`;
+  - el servicio en lote, único y filtrado por tienda, con `at` y `tx`;
+  - el servicio individual queda como atajo, y se borra `evaluateRunningEventsForVariant`;
+  - las campañas se ordenan por fecha de creación, sin Combo; el banner de promociones de la tienda tampoco los muestra;
+  - la action del POS pide sesión y `can_create_orders`;
+  - la ficha de la tienda hace una sola consulta;
+  - la grilla (inicio y `/products`) muestra las campañas, con `features/storefront/services/with-event-prices.service.ts`;
+  - el formulario tiene valor mínimo > 0 y ya no ofrece Combo.
+- **Detalle a tener en cuenta:** las páginas de la tienda online se regeneran cada hora (`revalidate = 3600`). Ese comportamiento ya existía en la ficha. Por eso una campaña que empieza, termina o se pausa puede tardar hasta 1 hora en verse o dejar de verse en la grilla y la ficha. **Lo que se cobra no se ve afectado:** el checkout y la orden calculan siempre en el momento.
+- La clave i18n `form.valueLabelCombo` queda para cuando se rehabiliten los combos.
 
 ## Objetivo
 

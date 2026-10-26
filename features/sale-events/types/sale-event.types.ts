@@ -5,10 +5,10 @@
  * Derived from Prisma types — no manually duplicated interfaces.
  */
 
+import type { PrismaTransactionClient } from '@/features/global/types';
+
 import type { Prisma, SaleEvent, SaleEventDiscountType, SaleEventProduct, SaleEventScope } from '@prisma/client';
 import type { ReactNode } from 'react';
-
-import type { PrismaTransactionClient } from '@/features/global/types';
 
 
 export type SelectOption = { id: string; name: string; price?: number };

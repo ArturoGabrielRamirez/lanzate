@@ -112,12 +112,7 @@ export function SaleEventForm({
 
   const isPercentage = discountType === SaleEventDiscountType.PERCENTAGE;
 
-  const valueLabel =
-    discountType === SaleEventDiscountType.PERCENTAGE
-      ? t('form.valueLabelPct')
-      : discountType === SaleEventDiscountType.COMBO_PRICE
-      ? t('form.valueLabelCombo')
-      : t('form.valueLabelFixed');
+  const valueLabel = isPercentage ? t('form.valueLabelPct') : t('form.valueLabelFixed');
 
   // Save draft to localStorage whenever form values change
   const watchedValues = useWatch({ control });
@@ -180,7 +175,9 @@ export function SaleEventForm({
         <SelectField
           name="discountType"
           label={t('form.discountType')}
-          options={Object.entries(DISCOUNT_TYPE_LABELS).map(([value, label]) => ({ value, label }))}
+          options={Object.entries(DISCOUNT_TYPE_LABELS)
+            .filter(([value]) => value !== SaleEventDiscountType.COMBO_PRICE)
+            .map(([value, label]) => ({ value, label }))}
           isRequired
         />
 
@@ -190,7 +187,7 @@ export function SaleEventForm({
           isRequired
           prefix={!isPercentage ? '$' : undefined}
           suffix={isPercentage ? '%' : undefined}
-          min={0}
+          min={isPercentage ? 1 : 0.01}
           max={isPercentage ? 100 : undefined}
           step={1}
           allowDecimals={!isPercentage}

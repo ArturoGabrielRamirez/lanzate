@@ -26,7 +26,7 @@ import { ProductReviews } from '@/features/products/components/product-reviews';
 import { getProductReviewsData } from '@/features/products/data/get-product-reviews.data';
 import type { ProductDetailPageProps } from '@/features/products/types/components';
 import type { VariantWithRelations } from '@/features/products/types/product-detail.types';
-import { resolveEffectivePrice } from '@/features/sale-events/services/resolve-effective-price.service';
+import { resolveEffectivePricesBatch } from '@/features/sale-events/services/resolve-effective-prices-batch.service';
 import { ProductAddToCartSection } from '@/features/storefront/components/product-add-to-cart-section';
 import { getStoreMainBranchData } from '@/features/storefront/orders/data/get-store-main-branch.data';
 import { ROOT_DOMAIN } from '@/features/subdomain/constants/domains';
@@ -144,18 +144,20 @@ export default async function ProductDetailPage({
     })),
   }));
 
-  // Resolve event prices for all variants in parallel (Best Deal Wins per variant)
-  const eventResults = await Promise.all(
-    baseVariants.map((v) =>
-      resolveEffectivePrice(v.id, product.storeId).catch(() => null)
-    )
-  );
+  // Resolve campaign prices for all variants in one batch (single price rule)
+  const eventPrices = await resolveEffectivePricesBatch(
+    baseVariants.map((v) => ({ variantId: v.id, productId: product.id })),
+    product.storeId,
+  ).catch(() => null);
 
-  const serializedVariants: VariantWithRelations[] = baseVariants.map((v, i) => ({
-    ...v,
-    activeEventPrice: eventResults[i]?.effectivePrice ?? null,
-    activeEventName: eventResults[i]?.eventName ?? null,
-  }));
+  const serializedVariants: VariantWithRelations[] = baseVariants.map((v) => {
+    const resolved = eventPrices?.get(v.id);
+    return {
+      ...v,
+      activeEventPrice: resolved?.saleEventId ? resolved.effectivePrice : null,
+      activeEventName: resolved?.saleEventId ? resolved.eventName : null,
+    };
+  });
 
   const reviewsPage = await getProductReviewsData(product.id);
 
