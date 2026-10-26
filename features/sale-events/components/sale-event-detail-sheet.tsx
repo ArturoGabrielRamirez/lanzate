@@ -33,6 +33,7 @@ import {
 } from '@/features/sale-events/constants';
 import type { SaleEventDetailSheetProps } from '@/features/sale-events/types';
 import { deriveSaleEventDisplayStatus } from '@/features/sale-events/utils';
+import { describeSaleEventTargets, getSaleEventTargetsForDisplay } from '@/features/sale-events/utils/describe-sale-event-targets';
 
 function formatEventDate(date: Date | string | null): string {
   if (!date) return '—';
@@ -59,6 +60,9 @@ export function SaleEventDetailSheet({
     displayStatus === 'RUNNING' ||
     displayStatus === 'SCHEDULED' ||
     displayStatus === 'PAUSED';
+
+  const targets =
+    event.scope === 'SPECIFIC_PRODUCTS' ? describeSaleEventTargets(getSaleEventTargetsForDisplay(event)) : [];
 
   const value =
     typeof event.value === 'object' && 'toNumber' in event.value
@@ -96,6 +100,20 @@ export function SaleEventDetailSheet({
               </Typography>
               <span className="text-sm">{SCOPE_LABELS[event.scope]}</span>
             </div>
+
+            {/* Targets — whole products and picked variants (point 10) */}
+            {targets.length > 0 && (
+              <div className="flex flex-col gap-1">
+                <Typography as="span" variant="eyebrow" weight="medium" className="text-xs">
+                  {t('detail.targets')}
+                </Typography>
+                <ul className="flex flex-col gap-0.5 text-sm">
+                  {targets.map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
             {/* Date range */}
             <div className="flex flex-col gap-1">

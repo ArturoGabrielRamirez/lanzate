@@ -56,6 +56,7 @@ export async function resolveEffectivePricesBatch(
       computeEffectivePrice({
         listPrice: variant.price.toNumber(),
         productId: item.productId,
+        variantId: item.variantId,
         allowPromotions: variant.product.allowPromotions,
         events: runningEvents,
         at,

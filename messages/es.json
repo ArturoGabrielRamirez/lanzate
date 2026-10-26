@@ -895,7 +895,9 @@
         "generationFailed": "Error al generar el flyer. Intentá de nuevo.",
         "unauthorized": "No tenés permiso para generar este flyer.",
         "invalidState": "El evento debe estar activo, programado o pausado para generar un flyer."
-      }
+      },
+      "invalidTargets": "Algún producto o variante elegido no es de tu tienda o ya no existe.",
+      "targetConflict": "Un producto no puede estar con \"Todas las variantes\" y con variantes elegidas a la vez."
     },
     "productExpiry": {
       "unauthorized": "No tenes permiso para realizar esta accion",
@@ -2789,7 +2791,8 @@
         "actions": "Acciones",
         "noEndDate": "Sin fecha de fin",
         "expiredProductsWarning": "Esta campaña incluye productos con stock vencido",
-        "expiredProductsLink": "Ver vencimientos"
+        "expiredProductsLink": "Ver vencimientos",
+        "targetsMore": "y {count} más"
       },
       "actions": {
         "edit": "Editar",
@@ -2859,7 +2862,12 @@
         "noBundlesLink": "Creá uno en la sección de productos.",
         "bundleSummaryIndividual": "Precio individual",
         "bundleSummaryCombo": "Precio del combo",
-        "bundleSummarySavings": "Ahorro"
+        "bundleSummarySavings": "Ahorro",
+        "variantsModeLabel": "Variantes en la campaña",
+        "variantsAll": "Todas las variantes",
+        "variantsSome": "Elegir variantes",
+        "variantsFilterPlaceholder": "Filtrar variantes…",
+        "variantsRequired": "Elegí al menos una variante"
       },
       "flyer": {
         "title": "Generar flyer",
@@ -2870,6 +2878,9 @@
         "shareButton": "Compartir",
         "tipText": "Tip: en Instagram Web debés descargar la imagen para subirla a tu feed.",
         "generateMenuItem": "Generar flyer"
+      },
+      "detail": {
+        "targets": "Productos"
       }
     },
     "productExpiry": {

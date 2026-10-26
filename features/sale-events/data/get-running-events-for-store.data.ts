@@ -31,6 +31,7 @@ export async function getRunningEventsForStoreData(
     },
     include: {
       saleEventProducts: { select: { productId: true } },
+      saleEventVariants: { select: { variantId: true } },
     },
     orderBy: { createdAt: 'asc' },
   });

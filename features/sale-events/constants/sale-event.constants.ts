@@ -80,3 +80,6 @@ export const FLYER_RATE_LIMIT_WINDOW_MS = 60 * 1000;
 
 /** Display statuses that allow flyer generation */
 export const FLYER_ALLOWED_DISPLAY_STATUSES = new Set(['RUNNING', 'SCHEDULED', 'PAUSED']);
+
+/** Products with more variants than this get a text filter in the campaign form (point 10). */
+export const SALE_EVENT_VARIANT_FILTER_THRESHOLD = 8;

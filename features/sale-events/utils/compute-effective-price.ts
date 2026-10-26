@@ -14,6 +14,8 @@ import type {
  * Final price = the cheapest between the list price and the best campaign
  * running at `at`:
  * - Products with allowPromotions=false always get the list price.
+ * - SPECIFIC_PRODUCTS applies to whole products (every variant, including new
+ *   ones) and to picked variants (only those).
  * - PERCENTAGE: listPrice × (1 − value/100), rounded to cents per unit.
  * - FIXED_PRICE: value.
  * - COMBO_PRICE: ignored — combos are disabled until bundle proration exists.
@@ -27,6 +29,7 @@ import type {
 export function computeEffectivePrice({
   listPrice,
   productId,
+  variantId,
   allowPromotions,
   events,
   at = new Date(),
@@ -44,7 +47,7 @@ export function computeEffectivePrice({
   let winner: { cents: number; event: RunningEventForPricing } | null = null;
 
   for (const event of events) {
-    if (!isRunningAt(event, at) || !appliesToProduct(event, productId)) continue;
+    if (!isRunningAt(event, at) || !appliesToVariant(event, productId, variantId)) continue;
 
     const cents = computeCampaignCents(event, listCents);
     if (cents === null || cents >= listCents) continue;
@@ -72,10 +75,13 @@ function isRunningAt(event: RunningEventForPricing, at: Date): boolean {
   );
 }
 
-function appliesToProduct(event: RunningEventForPricing, productId: string): boolean {
+function appliesToVariant(event: RunningEventForPricing, productId: string, variantId: string): boolean {
   if (event.scope === SaleEventScope.ALL_STORE) return true;
   if (event.scope === SaleEventScope.SPECIFIC_PRODUCTS) {
-    return event.saleEventProducts.some((sep) => sep.productId === productId);
+    return (
+      event.saleEventProducts.some((sep) => sep.productId === productId) ||
+      event.saleEventVariants.some((sev) => sev.variantId === variantId)
+    );
   }
   return false;
 }

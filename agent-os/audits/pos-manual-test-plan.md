@@ -253,6 +253,50 @@ Tené abiertas dos pestañas: **POS** (`/new-sale`) y **panel** (productos, camp
 
 ---
 
+## Punto 10 — Campañas por variante
+
+**Preparación:** un producto "Remera" con 4 variantes a $1.000: Rojo / M, Rojo / L, Azul / M y Azul / L. Las campañas se crean en Panel → Productos → Campañas.
+
+### 10-A. Crear y editar
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| 10.1 | Selector de variantes | Nueva campaña "Rojo 20%" → Productos específicos → buscá y elegí "Remera" | Debajo de la Remera aparece "Todas las variantes / Elegir variantes", con "Todas" marcado | |
+| 10.2 | Elegir dos variantes | "Elegir variantes" → marcá Rojo / M y Rojo / L → guardá | Se guarda. En la lista de campañas, debajo de "Productos específicos" dice "Remera · Rojo / M, Rojo / L". El detalle de la campaña muestra lo mismo | |
+| 10.3 | Ninguna marcada | "Elegir variantes" sin marcar ninguna → guardar | No guarda. Debajo de la Remera dice "Elegí al menos una variante" | |
+| 10.4 | Todas marcadas | "Elegir variantes" con las 4 marcadas → guardá → reabrí la campaña | Al reabrirla dice "Todas las variantes": se guardó como producto entero | |
+| 10.5 | Editar | Abrí "Rojo 20%" (de 10.2) | Arranca en "Elegir variantes" con Rojo / M y Rojo / L marcadas | |
+| 10.6 | Pasar a todas | En 10.5 elegí "Todas las variantes" y guardá | La lista dice "Remera" sola. Las 4 variantes salen a $800 en el POS | |
+| 10.7 | Producto de una variante | Elegí un producto que tiene una sola variante | No aparece el selector | |
+| 10.8 | Muchas variantes | Elegí un producto con más de 8 variantes → "Elegir variantes" | Aparece "Filtrar variantes…". Al escribir "Rojo" quedan solo esas | |
+| 10.9 | Cambiar a toda la tienda | Editá "Rojo 20%" → alcance "Toda la tienda" → guardá → volvé a "Productos específicos" | La campaña aplica a todo mientras está en "Toda la tienda". Al volver, la lista de productos arranca vacía | |
+| 10.10 | Campañas viejas | Abrí una campaña creada antes de este cambio | Sus productos aparecen con "Todas las variantes" y se cobra igual que antes | |
+
+### 10-B. Precio en el POS y en la tienda
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| 10.11 | POS: búsqueda | Con "Rojo 20%" (Rojo / M y Rojo / L), buscá "Remera" en el POS | Rojo / M y Rojo / L a $800 con la campaña; Azul / M y Azul / L a $1.000 | |
+| 10.12 | POS: venta | Vendé Rojo / M + Azul / M e imprimí el ticket | Total $1.800. "Descuento · Rojo 20%" aparece **solo** debajo de Rojo / M | |
+| 10.13 | Tienda online: detalle | Abrí la Remera en la tienda | Al elegir Rojo / M se ve $800 con la campaña; al elegir Azul / M, $1.000 | |
+| 10.14 | Tienda online: compra | Comprá Rojo / M + Azul / M | El checkout y la orden dan $1.800; el seguimiento muestra el descuento solo en Rojo / M | |
+| 10.15 | Dos campañas | "Remera 10%" (producto entero) y "Rojo 20%" (Rojo / M y Rojo / L) a la vez | Rojo / M a $800 (gana la más barata); Azul / M a $900 | |
+| 10.16 | Variante nueva con "Elegir variantes" | Con "Rojo 20%" activa, creá la variante Rojo / XL | Rojo / XL sale a $1.000: no entra hasta que edites la campaña | |
+| 10.17 | Variante nueva con "Todas" | Con "Remera 10%" (producto entero), creá Verde / M | Verde / M sale a $900: entra sola | |
+| 10.18 | Promo que cambia en el carrito | En el POS cargá Rojo / M a $800 → desde otra pestaña sacá Rojo / M de la campaña → cobrá | Aviso de que la promo terminó y el precio pasa a $1.000 (igual que con una campaña terminada, punto 5) | |
+| 10.19 | Sin conexión: se saca la variante | Offline → vendé Rojo / M a $800 → desde otro dispositivo sacá Rojo / M de la campaña → Online | La venta se graba a $1.000 y queda Parcialmente pagada (faltan $200), con aviso en la orden. Igual que E4b: la lista de productos y variantes de la campaña no tiene historial, vale la de cuando se sube la venta. *Es el comportamiento esperado* | |
+
+### 10-C. Lista, flyer y avisos
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| 10.20 | Flyer | Generá el flyer de "Rojo 20%" | La línea de productos dice "Remera · Rojo / M, Rojo / L" y usa la foto de la Remera | |
+| 10.21 | Vencidos en otra variante | Lote vencido solo en Azul / M | "Rojo 20%" **no** muestra el aviso de vencidos; una campaña de la Remera entera **sí** | |
+| 10.22 | Vencidos en la variante elegida | Lote vencido en Rojo / M | "Rojo 20%" **sí** muestra el aviso | |
+| 10.23 | Marca "En campaña" | Panel → Productos con "Rojo 20%" activa | La Remera tiene la marca "En campaña" | |
+
+---
+
 ## Cruce POS ↔ tienda online
 
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |

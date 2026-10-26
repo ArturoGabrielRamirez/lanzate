@@ -5,7 +5,10 @@
  *
  * Shared form body for Create and Edit sale event dialogs.
  * Handles all field state via react-hook-form + Yup.
- * Conditionally renders the product multi-select when scope=SPECIFIC_PRODUCTS.
+ * Conditionally renders the product multi-select when scope=SPECIFIC_PRODUCTS;
+ * each picked product with several variants can target all of them or only
+ * some (point 10). The selection is turned into productIds / variantIds with
+ * buildSaleEventTargets.
  *
  * Product search uses useSaleEventProductSearch (debounced, server-side)
  * instead of loading all products upfront.
@@ -21,6 +24,8 @@ import { InputField } from '@/features/global/components/form/input-field';
 import { NumberField } from '@/features/global/components/form/number-field';
 import { SelectField } from '@/features/global/components/form/select-field';
 import { formatNumber } from '@/features/global/utils/format-currency';
+import { getVariantDisplayLabel } from '@/features/product-expiry/utils/get-variant-display-label';
+import { SaleEventProductTargetRow } from '@/features/sale-events/components/sale-event-product-target-row';
 import {
   DISCOUNT_TYPE_LABELS,
   SCOPE_LABELS,
@@ -30,6 +35,7 @@ import { createSaleEventSchema } from '@/features/sale-events/schemas/sale-event
 import type { CreateSaleEventInput } from '@/features/sale-events/schemas/sale-event.schema';
 import type { SaleEventFormProps, SelectedProductDetail } from '@/features/sale-events/types';
 import { SaleEventDiscountType, SaleEventScope } from '@/features/sale-events/types';
+import { buildSaleEventTargets } from '@/features/sale-events/utils/build-sale-event-targets';
 import { Checkbox } from '@/features/shadcn/components/ui/checkbox';
 import { Field, FieldError, FieldLabel } from '@/features/shadcn/components/ui/field';
 import { Input } from '@/features/shadcn/components/ui/input';
@@ -55,8 +61,22 @@ function readDraft(key: string): Partial<CreateSaleEventInput> | null {
 
 function saveDraft(key: string, values: Partial<CreateSaleEventInput>) {
   try {
-    localStorage.setItem(key, JSON.stringify(values));
+    // Targets are not drafted: the picked products' names and variants are not
+    // stored, so a restored draft would carry ids the form can't show.
+    const draft = { ...values };
+    delete draft.productIds;
+    delete draft.variantIds;
+    localStorage.setItem(key, JSON.stringify(draft));
   } catch {}
+}
+
+function toSelection(product: SelectedProductDetail) {
+  return {
+    productId: product.id,
+    mode: product.variants.length > 1 ? product.mode : ('all' as const),
+    selectedVariantIds: product.selectedVariantIds,
+    allVariantIds: product.variants.map((v) => v.id),
+  };
 }
 
 function clearDraft(key: string) {
@@ -93,6 +113,7 @@ export function SaleEventForm({
       startAt: undefined,
       endAt: undefined,
       productIds: [],
+      variantIds: [],
       ...savedDraft,    // draft fills in (lower priority)
       ...defaultValues, // passed-in values always win (edit mode)
     },
@@ -103,12 +124,13 @@ export function SaleEventForm({
     handleSubmit,
     control,
     setValue,
+    setError,
     formState: { errors },
   } = methods;
 
   const discountType = useWatch({ control, name: 'discountType' });
   const scope = useWatch({ control, name: 'scope' });
-  const selectedProductIds = (useWatch({ control, name: 'productIds' }) ?? []) as string[];
+  const selectedProductIds = selectedProductDetails.map((p) => p.id);
 
   const isPercentage = discountType === SaleEventDiscountType.PERCENTAGE;
 
@@ -126,25 +148,29 @@ export function SaleEventForm({
     saveDraft(draftKey, watchedValues as Partial<CreateSaleEventInput>);
   }, [watchedValues, draftKey]);
 
-  function toggleProductId(productId: string, detail?: SelectedProductDetail) {
-    if (selectedProductIds.includes(productId)) {
-      setValue('productIds', selectedProductIds.filter((id) => id !== productId), { shouldValidate: true });
-      setSelectedProductDetails((prev) => prev.filter((p) => p.id !== productId));
-    } else {
-      setValue('productIds', [...selectedProductIds, productId], { shouldValidate: true });
-      if (detail) {
-        setSelectedProductDetails((prev) => [...prev, detail]);
-      }
-    }
+  /** Keeps productIds / variantIds in sync with the picked products and their variant mode. */
+  function updateSelection(next: SelectedProductDetail[]) {
+    setSelectedProductDetails(next);
+    const targets = buildSaleEventTargets(next.map(toSelection));
+    setValue('productIds', targets.productIds, { shouldValidate: true });
+    setValue('variantIds', targets.variantIds, { shouldValidate: true });
   }
 
   function handleFormSubmit(data: CreateSaleEventInput) {
+    // "Pick variants" with none ticked: the row already shows why
+    if (
+      data.scope === SaleEventScope.SPECIFIC_PRODUCTS &&
+      buildSaleEventTargets(selectedProductDetails.map(toSelection)).productsWithoutVariants.length > 0
+    ) {
+      setError('productIds', { message: t('form.variantsRequired') });
+      return;
+    }
     if (draftKey) clearDraft(draftKey);
     onSubmit(data);
   }
 
-  /** Map ProductListItem[] to SelectOption[] inline for the checkbox list */
-  const productOptions = productResults
+  /** Map ProductListItem[] to picked-product details (all variants by default) */
+  const productOptions: SelectedProductDetail[] = productResults
     .filter((p) => p.status !== 'ARCHIVED')
     .map((p) => {
       const prices = p.variants.map((v) => v.price).filter((pr) => pr > 0);
@@ -152,6 +178,9 @@ export function SaleEventForm({
         id: p.id,
         name: p.name,
         price: prices.length > 0 ? Math.min(...prices) : undefined,
+        variants: p.variants.map((v) => ({ id: v.id, price: v.price, label: getVariantDisplayLabel({ sku: v.sku, attributeValues: v.attributeValues ?? [] }) })),
+        mode: 'all',
+        selectedVariantIds: [],
       };
     });
 
@@ -228,21 +257,14 @@ export function SaleEventForm({
                 {t('form.selectedProductsLabel')} ({selectedProductDetails.length})
               </p>
               {selectedProductDetails.map((product) => (
-                <Label
+                <SaleEventProductTargetRow
                   key={product.id}
-                  className="flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-sm hover:bg-muted"
-                >
-                  <Checkbox
-                    checked
-                    onCheckedChange={() => toggleProductId(product.id)}
-                  />
-                  <span className="flex-1">{product.name}</span>
-                  {product.price !== undefined && (
-                    <span className="text-xs text-muted-foreground">
-                      ${formatNumber(product.price)}
-                    </span>
-                  )}
-                </Label>
+                  product={product}
+                  onRemove={() => updateSelection(selectedProductDetails.filter((p) => p.id !== product.id))}
+                  onChange={(next) =>
+                    updateSelection(selectedProductDetails.map((p) => (p.id === product.id ? next : p)))
+                  }
+                />
               ))}
             </div>
           )}
@@ -280,7 +302,7 @@ export function SaleEventForm({
                     >
                       <Checkbox
                         checked={false}
-                        onCheckedChange={() => toggleProductId(product.id, { id: product.id, name: product.name, price: product.price })}
+                        onCheckedChange={() => updateSelection([...selectedProductDetails, product])}
                       />
                       <span className="flex-1">{product.name}</span>
                       {product.price !== undefined && (

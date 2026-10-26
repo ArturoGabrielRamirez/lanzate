@@ -9,3 +9,5 @@ export {
   shiftColorLuminance,
 } from '@/features/sale-events/utils/color-utils';
 export { computeEffectivePrice } from '@/features/sale-events/utils/compute-effective-price';
+export { buildSaleEventTargets } from '@/features/sale-events/utils/build-sale-event-targets';
+export { describeSaleEventTargets } from '@/features/sale-events/utils/describe-sale-event-targets';

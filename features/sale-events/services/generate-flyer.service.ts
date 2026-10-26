@@ -16,6 +16,7 @@ import React from 'react';
 import { BRAND_LOGO_RELATIVE_PATH } from '@/features/global/constants/brand-assets.constants';
 import type { FlyerStoreInfo, SaleEventWithProducts } from '@/features/sale-events/types';
 import { SaleEventDiscountType, SaleEventScope } from '@/features/sale-events/types';
+import { describeSaleEventTargets, getSaleEventTargetsForDisplay } from '@/features/sale-events/utils/describe-sale-event-targets';
 
 // ─── Font loading (cached at module scope — read once per server process) ─────
 
@@ -88,7 +89,8 @@ export function getScopeLineText(event: SaleEventWithProducts): string {
   }
 
   if (event.scope === SaleEventScope.SPECIFIC_PRODUCTS) {
-    const names = event.saleEventProducts.map((sep) => sep.product.name);
+    // Whole products by name, picked variants as "Remera · Rojo / M" (point 10)
+    const names = describeSaleEventTargets(getSaleEventTargetsForDisplay(event));
     if (names.length <= 3) {
       return names.join(' + ');
     }

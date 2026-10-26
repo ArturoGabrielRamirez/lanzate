@@ -22,6 +22,8 @@ const { Decimal } = Prisma
 
 const NOW = new Date('2026-10-25T12:00:00Z')
 const PRODUCT_ID = 'product-1'
+const VARIANT_ID = 'variant-1'
+const SIBLING_VARIANT_ID = 'variant-2'
 
 function makeEvent(overrides: Partial<RunningEventForPricing> = {}): RunningEventForPricing {
   return {
@@ -38,14 +40,16 @@ function makeEvent(overrides: Partial<RunningEventForPricing> = {}): RunningEven
     createdAt: new Date('2026-10-01T00:00:00Z'),
     updatedAt: new Date('2026-10-01T00:00:00Z'),
     saleEventProducts: [],
+    saleEventVariants: [],
     ...overrides,
   }
 }
 
-function compute(listPrice: number, events: RunningEventForPricing[], extra: { allowPromotions?: boolean; at?: Date } = {}) {
+function compute(listPrice: number, events: RunningEventForPricing[], extra: { allowPromotions?: boolean; at?: Date; variantId?: string } = {}) {
   return computeEffectivePrice({
     listPrice,
     productId: PRODUCT_ID,
+    variantId: extra.variantId ?? VARIANT_ID,
     allowPromotions: extra.allowPromotions ?? true,
     events,
     at: extra.at ?? NOW,
@@ -122,6 +126,36 @@ describe('computeEffectivePrice', () => {
     const targeted = makeEvent({ scope: 'SPECIFIC_PRODUCTS', saleEventProducts: [{ productId: PRODUCT_ID }] })
     const other = makeEvent({ scope: 'SPECIFIC_PRODUCTS', saleEventProducts: [{ productId: 'product-2' }] })
     expect(compute(1000, [targeted]).effectivePrice).toBe(800)
+    expect(compute(1000, [other]).effectivePrice).toBe(1000)
+  })
+
+  it('applies a campaign with picked variants only to those variants (point 10)', () => {
+    const rojoM = makeEvent({ scope: 'SPECIFIC_PRODUCTS', saleEventVariants: [{ variantId: VARIANT_ID }] })
+    expect(compute(1000, [rojoM]).effectivePrice).toBe(800)
+    expect(compute(1000, [rojoM], { variantId: SIBLING_VARIANT_ID }).effectivePrice).toBe(1000)
+  })
+
+  it('applies a whole-product campaign to every variant, including new ones', () => {
+    const whole = makeEvent({ scope: 'SPECIFIC_PRODUCTS', saleEventProducts: [{ productId: PRODUCT_ID }] })
+    expect(compute(1000, [whole]).effectivePrice).toBe(800)
+    expect(compute(1000, [whole], { variantId: 'variant-created-later' }).effectivePrice).toBe(800)
+  })
+
+  it('picks the cheapest between a whole-product and a variant campaign', () => {
+    const whole10 = makeEvent({ id: 'whole', name: 'Remera 10%', value: new Decimal(10), scope: 'SPECIFIC_PRODUCTS', saleEventProducts: [{ productId: PRODUCT_ID }] })
+    const rojo20 = makeEvent({ id: 'rojo', name: 'Rojo 20%', scope: 'SPECIFIC_PRODUCTS', saleEventVariants: [{ variantId: VARIANT_ID }] })
+
+    const picked = compute(1000, [whole10, rojo20])
+    expect(picked.effectivePrice).toBe(800)
+    expect(picked.saleEventId).toBe('rojo')
+
+    const sibling = compute(1000, [whole10, rojo20], { variantId: SIBLING_VARIANT_ID })
+    expect(sibling.effectivePrice).toBe(900)
+    expect(sibling.saleEventId).toBe('whole')
+  })
+
+  it('does not apply a variant campaign to another product that shares nothing', () => {
+    const other = makeEvent({ scope: 'SPECIFIC_PRODUCTS', saleEventVariants: [{ variantId: 'variant-of-product-2' }] })
     expect(compute(1000, [other]).effectivePrice).toBe(1000)
   })
 

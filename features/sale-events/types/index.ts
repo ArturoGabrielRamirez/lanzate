@@ -30,6 +30,7 @@ export type {
   SaleEventDetailSheetProps,
   SaleEventFormProps,
   SelectedProductDetail,
+  SaleEventProductTargetRowProps,
   SaleEventsTableProps,
   SaleEventListFetcherProps,
   SaleEventListContainerProps,
@@ -40,6 +41,11 @@ export type {
   BatchPriceResolutionItem,
   BatchPriceResolutionResult,
   ResolveStorefrontCartPricesInput,
+  SaleEventVariantOption,
+  SaleEventProductSelection,
+  BuiltSaleEventTargets,
+  SaleEventTargetsForDisplay,
+  SaleEventTargetsInput,
 } from '@/features/sale-events/types/sale-event.types';
 
 export { SaleEventDiscountType, SaleEventScope, SaleEventStatus } from '@/features/sale-events/types/sale-event.types';

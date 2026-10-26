@@ -1,15 +1,18 @@
 /**
  * Update Sale Event Data Function
  *
- * Updates an existing sale event and handles scope transitions:
- * - SPECIFIC_PRODUCTS: replaces all saleEventProducts via deleteMany + createMany
- * - BUNDLE: sets bundleId, clears saleEventProducts
- * - ALL_STORE: clears both bundleId and saleEventProducts
+ * Updates an existing sale event and replaces its targets, all in one
+ * transaction:
+ * - checks first that the campaign belongs to the store — otherwise throws
+ *   NOT_FOUND without touching anything (another store's campaign keeps its targets);
+ * - SPECIFIC_PRODUCTS: replaces whole products and picked variants (point 10);
+ * - ALL_STORE: clears both lists.
  *
- * Guards with storeId in where clause to prevent cross-store updates.
+ * Targets are validated beforehand by validateSaleEventTargetsService.
  */
 
 import { prisma } from '@/features/core';
+import { SALE_EVENT_ERROR_MESSAGES } from '@/features/sale-events/constants/messages';
 import type { EditSaleEventInput } from '@/features/sale-events/schemas';
 import { SaleEventScope } from '@/features/sale-events/types';
 
@@ -20,31 +23,40 @@ export async function updateSaleEventData(
   storeId: string,
   input: EditSaleEventInput,
 ): Promise<SaleEvent> {
-  const { name, discountType, value, scope, startAt, endAt, productIds } = input;
+  const { name, discountType, value, scope, startAt, endAt, productIds, variantIds } = input;
+  const isSpecific = scope === SaleEventScope.SPECIFIC_PRODUCTS;
+  const products = isSpecific ? productIds ?? [] : [];
+  const variants = isSpecific ? variantIds ?? [] : [];
 
-  // For SPECIFIC_PRODUCTS: replace all product associations
-  if (scope === SaleEventScope.SPECIFIC_PRODUCTS) {
-    await prisma.saleEventProduct.deleteMany({ where: { saleEventId: id } });
-    if (productIds && productIds.length > 0) {
-      await prisma.saleEventProduct.createMany({
-        data: productIds.map((pid) => ({ saleEventId: id, productId: pid })),
+  return prisma.$transaction(async (tx) => {
+    const existing = await tx.saleEvent.findFirst({ where: { id, storeId }, select: { id: true } });
+    if (!existing) throw new Error(SALE_EVENT_ERROR_MESSAGES.NOT_FOUND);
+
+    await tx.saleEventProduct.deleteMany({ where: { saleEventId: id } });
+    await tx.saleEventVariant.deleteMany({ where: { saleEventId: id } });
+
+    if (products.length > 0) {
+      await tx.saleEventProduct.createMany({
+        data: products.map((productId) => ({ saleEventId: id, productId })),
       });
     }
-  } else {
-    // For ALL_STORE or BUNDLE: clear product associations
-    await prisma.saleEventProduct.deleteMany({ where: { saleEventId: id } });
-  }
+    if (variants.length > 0) {
+      await tx.saleEventVariant.createMany({
+        data: variants.map((variantId) => ({ saleEventId: id, variantId })),
+      });
+    }
 
-  return prisma.saleEvent.update({
-    where: { id, storeId },
-    data: {
-      name,
-      discountType,
-      value,
-      scope,
-      startAt: new Date(startAt),
-      endAt: endAt ? new Date(endAt) : null,
-      bundleId: null,
-    },
+    return tx.saleEvent.update({
+      where: { id },
+      data: {
+        name,
+        discountType,
+        value,
+        scope,
+        startAt: new Date(startAt),
+        endAt: endAt ? new Date(endAt) : null,
+        bundleId: null,
+      },
+    });
   });
 }

@@ -37,8 +37,8 @@ Forma de trabajo: **un punto por vez** → lo planificamos en detalle → lo apr
    - Evaluar las campañas a la hora de la venta.
    - Mostrar el aviso en el historial de la orden.
    - Detalle: `agent-os/audits/pos-point-8-offline-sales.md`.
-9. **Corregir el subtotal de las ventas viejas.** Migración de solo datos.
-10. **Campañas por variante.** Que una campaña pueda apuntar a variantes puntuales (un talle, un color) y no solo al producto entero. Requiere cambiar la DB; se planifica aparte.
+9. ~~**Corregir el subtotal de las ventas viejas.**~~ **Descartado (2026-10-26):** la app todavía no está en producción y las órdenes viejas son de prueba. Las ventas nuevas ya se graban bien (puntos 4 y 6). Si apareciera data real con este formato, el análisis y la SQL están en `agent-os/audits/pos-point-9-legacy-subtotal.md`.
+10. ✅ **Campañas por variante.** Que una campaña pueda apuntar a variantes puntuales (un talle, un color) y no solo al producto entero. Tabla nueva `sale_event_variants`. Detalle: `agent-os/audits/pos-point-10-variant-campaigns.md`.
 11. **Stock y lotes iguales en los dos canales.**
     - El POS respeta las reservas de la tienda online.
     - Los lotes se descuentan en un solo lugar, sin importar cómo se cobró la venta.
