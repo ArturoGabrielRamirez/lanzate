@@ -4,18 +4,26 @@ import { Prisma } from '@prisma/client'
 
 import type { PrismaTransactionClient } from '@/features/global/types'
 import { deductBatchInventoryFifo, InsufficientBatchStockError } from '@/features/product-expiry/utils/deduct-batch-inventory-fifo'
+import { resolveEffectivePricesBatch } from '@/features/sale-events/services/resolve-effective-prices-batch.service'
 import { ORDER_ERROR_MESSAGES, ORDER_VALIDATION_MESSAGES } from '@/features/sales/constants/messages'
 import { addOrderPaymentData } from '@/features/sales/data/add-order-payment.data'
 import { createOrderFulfillmentsData } from '@/features/sales/data/create-order-fulfillments.data'
 import { createOrderItemsData } from '@/features/sales/data/create-order-items.data'
 import { createOrderData } from '@/features/sales/data/create-order.data'
+import { findActiveStoreBranchData } from '@/features/sales/data/find-active-store-branch.data'
 import { getLastSaleNumberData } from '@/features/sales/data/get-last-sale-number.data'
-import { getVariantPricesData } from '@/features/sales/data/get-variant-prices.data'
+import { getPosOrderContextData } from '@/features/sales/data/get-pos-order-context.data'
 import { reserveOrderInventoryData } from '@/features/sales/data/reserve-order-inventory.data'
 import { validateVariantAvailabilityData } from '@/features/sales/data/validate-variant-availability.data'
-import type { PosOrderInput, PosOrderResult } from '@/features/sales/types'
-import { calculateOrderTotal } from '@/features/sales/utils/calculate-order-total'
+import type { PosOrderInput, PosOrderResult, PricedPosOrderLine } from '@/features/sales/types'
+import type { OfflineSaleWarning } from '@/features/sales/types/pos-order-rules.types'
+import { checkPaymentMethodsAllowed } from '@/features/sales/utils/check-payment-methods-allowed'
+import { computeOrderTotals } from '@/features/sales/utils/compute-order-totals'
 import { createOrderEventData } from '@/features/sales/utils/create-order-event-data'
+import { detectPriceChanges } from '@/features/sales/utils/detect-price-changes'
+import { PosOrderError } from '@/features/sales/utils/pos-order-error'
+import { resolveOfflineMoment } from '@/features/sales/utils/resolve-offline-moment'
+import { validatePosPayments } from '@/features/sales/utils/validate-pos-payments'
 import { prisma } from '@/lib/prisma'
 
 /**
@@ -25,13 +33,21 @@ import { prisma } from '@/lib/prisma'
  * This is the core business logic layer — it decides WHICH steps to run
  * based on checkoutMode, delegating each step to a focused data function.
  *
+ * ─── Pricing (the server never trusts amounts from the screen) ─────────────
+ *
+ * 1. resolveEffectivePricesBatch — list + campaign price per variant (store-scoped,
+ *    campaigns evaluated now, or at the offline moment for queued sales)
+ * 2. computeOrderTotals      — subtotal/discount/tax/shipping/total from store config
+ * 3. detectPriceChanges      — compares against what the cashier saw (PROMO_ENDED /
+ *    PRICES_CHANGED); minimum order (except quotes)
+ * 4. validatePosPayments + checkPaymentMethodsAllowed — coverage, cash change kept
+ *    apart, enabled methods. Offline replays record warnings instead of throwing.
+ *
  * ─── Transaction steps (always run) ───────────────────────────────────────
  *
- * 1. getVariantPricesData    — fetches DB prices for all items with variantId
- * 2. calculateOrderTotal     — computes subtotal/total (DB prices + customUnitPrice)
- * 3. createOrderData         — creates the Order record (lifecycleStatus=OPEN|QUOTE)
- * 4. createOrderFulfillmentsData — creates OrderFulfillment(s), returns fulfillmentMap
- * 5. createOrderItemsData    — creates OrderItems with price snapshots + fulfillmentId
+ * 5. createOrderData         — creates the Order record (lifecycleStatus=OPEN|QUOTE)
+ * 6. createOrderFulfillmentsData — creates OrderFulfillment(s), returns fulfillmentMap
+ * 7. createOrderItemsData    — creates OrderItems with price snapshots + fulfillmentId
  *
  * ─── Mode-specific steps ──────────────────────────────────────────────────
  *
@@ -79,7 +95,10 @@ export async function createPosOrderTransaction(
   userId: string,
   orderInput: PosOrderInput
 ): Promise<PosOrderResult> {
-  const { storeId, branchId, items, checkoutMode = 'PAID', payments, fulfillmentType = 'PICKUP' } = orderInput
+  const { storeId, branchId, items, checkoutMode = 'PAID', payments = [], fulfillmentType = 'PICKUP' } = orderInput
+
+  const moment = resolveOfflineMoment(orderInput.offlineQueuedAt)
+  const context = await getPosOrderContextData(storeId, branchId)
 
   // Generate sale number OUTSIDE transaction (avoids holding a lock)
   const saleNumber = await getLastSaleNumberData(storeId)
@@ -96,9 +115,18 @@ export async function createPosOrderTransaction(
     // plain SELECT never blocks on another transaction's row lock under
     // Postgres MVCC, so the two sides would just race past each other.
     const lockedBranches = await tx.$queryRaw<
-      { id: string; storeId: string; deletedAt: Date | null; supportsDelivery: boolean; supportsPickup: boolean }[]
+      {
+        id: string
+        storeId: string
+        deletedAt: Date | null
+        supportsDelivery: boolean
+        supportsPickup: boolean
+        deliveryFlatRate: Prisma.Decimal | null
+        deliveryFreeAbove: Prisma.Decimal | null
+      }[]
     >(Prisma.sql`
-      SELECT id, store_id AS "storeId", deleted_at AS "deletedAt", supports_delivery AS "supportsDelivery", supports_pickup AS "supportsPickup"
+      SELECT id, store_id AS "storeId", deleted_at AS "deletedAt", supports_delivery AS "supportsDelivery", supports_pickup AS "supportsPickup",
+             delivery_flat_rate AS "deliveryFlatRate", delivery_free_above AS "deliveryFreeAbove"
       FROM "branches"
       WHERE id = ${branchId}
       FOR SHARE
@@ -117,69 +145,170 @@ export async function createPosOrderTransaction(
       throw new Error(ORDER_VALIDATION_MESSAGES.FULFILLMENT_TYPE_INVALID)
     }
 
-    // 1. Fetch prices from DB for all items that have a variantId
-    const variantIds = items
-      .map((i) => i.variantId)
-      .filter((id): id is string => id !== null)
+    if (orderInput.pickupBranchId && !(await findActiveStoreBranchData(tx, orderInput.pickupBranchId, storeId))) {
+      throw new Error(ORDER_ERROR_MESSAGES.NOT_FOUND)
+    }
 
-    const pricesMap = variantIds.length > 0
-      ? await getVariantPricesData(variantIds, tx)
-      : new Map<string, Prisma.Decimal>()
+    const warnings: OfflineSaleWarning[] = []
+    if (moment.tooOld && moment.queuedAt) {
+      warnings.push({ code: 'QUEUED_TOO_OLD', queuedAt: moment.queuedAt.toISOString() })
+    }
 
-    // 2. Calculate totals (DB prices for variants, customUnitPrice for custom items)
-    const subtotal = calculateOrderTotal(items, pricesMap)
-    const taxAmount = orderInput.taxRate
-      ? subtotal.mul(new Prisma.Decimal(orderInput.taxRate).div(100))
-      : new Prisma.Decimal(0)
-    const total = subtotal.add(taxAmount).add(orderInput.shippingTotal ?? 0)
+    // 1. Price every line server-side (store-scoped; campaigns at `moment.at`)
+    const resolvedPrices = await resolveEffectivePricesBatch(
+      items.flatMap((i) => (i.variantId ? [{ variantId: i.variantId, productId: i.productId }] : [])),
+      storeId,
+      { tx, at: moment.at },
+    )
 
-    // Compute discountTotal as the sum of per-item event price discounts
-    const discountTotal = items.reduce((sum, item) => {
-      if (!item.variantId || item.eventPrice === undefined) return sum
-      const dbPrice = pricesMap.get(item.variantId)
-      if (!dbPrice) return sum
-      const effectivePrice = item.eventPrice < dbPrice.toNumber() ? item.eventPrice : dbPrice.toNumber()
-      const lineDiscount = (dbPrice.toNumber() - effectivePrice) * item.quantity
-      return sum.add(new Prisma.Decimal(lineDiscount))
-    }, new Prisma.Decimal(0))
+    const pricedLines: Array<PricedPosOrderLine & { saleEventId: string | null }> = items.map((item) => {
+      if (item.variantId) {
+        const resolved = resolvedPrices.get(item.variantId)
+        if (!resolved) throw new Error(ORDER_ERROR_MESSAGES.NOT_FOUND)
+        return {
+          item,
+          listPrice: resolved.listPrice,
+          effectivePrice: resolved.effectivePrice,
+          saleEventId: resolved.saleEventId,
+        }
+      }
+      // Custom item (precio libre) — no catalog price, no campaign
+      if (item.customUnitPrice == null) {
+        throw new Error(`customUnitPrice is required for item without variantId (productId: ${item.productId})`)
+      }
+      return { item, listPrice: item.customUnitPrice, effectivePrice: item.customUnitPrice, saleEventId: null }
+    })
 
-    // 3. Create the Order record
-    const createdOrder = await createOrderData({ tx, userId, orderInput, saleNumber, subtotal, total, discountTotal })
+    // 2. Totals with the store/branch configuration
+    const totals = computeOrderTotals({
+      lines: pricedLines.map((line, index) => ({
+        key: String(index),
+        listPrice: line.listPrice,
+        effectivePrice: line.effectivePrice,
+        quantity: line.item.quantity,
+      })),
+      taxRate: context.taxRate,
+      shipping: {
+        fulfillmentType,
+        branchFlatRate: branch.deliveryFlatRate != null ? Number(branch.deliveryFlatRate) : null,
+        branchFreeAbove: branch.deliveryFreeAbove != null ? Number(branch.deliveryFreeAbove) : null,
+        storeFlatRate: context.settings.shippingFlatRate,
+        storeFreeAbove: context.settings.shippingFreeAbove,
+      },
+      // Quotes are not sales yet — the minimum does not apply to them
+      minimumOrderAmount: checkoutMode === 'QUOTE' ? null : context.settings.minimumOrderAmount,
+    })
 
-    // 4. Create fulfillment(s)
+    // 3. Did prices change since the cashier built the cart?
+    const productNames = await getProductNames(tx, storeId, items.map((i) => i.productId))
+    const priceChanges = detectPriceChanges({
+      lines: pricedLines.map((line, index) => ({
+        key: String(index),
+        productName: productNames.get(line.item.productId) ?? '',
+        listPrice: line.listPrice,
+        effectivePrice: line.effectivePrice,
+        quantity: line.item.quantity,
+        saleEventId: line.saleEventId,
+        expectedUnitPrice: line.item.expectedUnitPrice,
+        expectedSaleEventId: line.item.expectedSaleEventId,
+      })),
+      expectedTotal: orderInput.expectedTotal,
+      total: totals.total,
+    })
+
+    if (priceChanges.kind) {
+      if (!moment.offline) {
+        if (priceChanges.kind === 'PROMO_ENDED') {
+          const product = priceChanges.differences.map((d) => d.productName).join(', ')
+          throw new PosOrderError(ORDER_ERROR_MESSAGES.PROMO_ENDED, { product })
+        }
+        throw new PosOrderError(ORDER_ERROR_MESSAGES.PRICES_CHANGED)
+      }
+      for (const difference of priceChanges.differences) {
+        warnings.push({
+          code: 'PRICE_DIFFERENCE',
+          productName: difference.productName,
+          expected: difference.expected,
+          charged: difference.charged,
+        })
+      }
+      if (priceChanges.differences.length === 0 && orderInput.expectedTotal !== undefined) {
+        warnings.push({ code: 'TOTAL_DIFFERENCE', expected: orderInput.expectedTotal, charged: totals.total })
+      }
+    }
+
+    if (totals.belowMinimum && context.settings.minimumOrderAmount != null) {
+      if (!moment.offline) {
+        throw new PosOrderError(ORDER_ERROR_MESSAGES.BELOW_MINIMUM, { minimum: context.settings.minimumOrderAmount })
+      }
+      warnings.push({ code: 'BELOW_MINIMUM', minimum: context.settings.minimumOrderAmount })
+    }
+
+    // 4. Payments: coverage, cash change, enabled methods
+    const paymentResult = validatePosPayments({ checkoutMode, total: totals.total, payments, offline: moment.offline })
+    warnings.push(...paymentResult.warnings)
+
+    const offendingMethod = checkPaymentMethodsAllowed({
+      payments: paymentResult.payments,
+      branchMethods: context.branchMethods,
+      fiadoEnabled: context.settings.fiadoEnabled,
+      multiplePaymentsEnabled: context.settings.multiplePaymentsEnabled,
+    })
+    if (offendingMethod) {
+      if (!moment.offline) {
+        if (offendingMethod === 'MULTIPLE') throw new PosOrderError(ORDER_ERROR_MESSAGES.MULTIPLE_PAYMENTS_NOT_ENABLED)
+        throw new PosOrderError(ORDER_ERROR_MESSAGES.PAYMENT_METHOD_NOT_ENABLED, { method: offendingMethod })
+      }
+      warnings.push({ code: 'METHOD_NOT_ENABLED', method: offendingMethod })
+    }
+
+    // 5. Create the Order record
+    const createdOrder = await createOrderData({
+      tx,
+      userId,
+      orderInput,
+      saleNumber,
+      subtotal: new Prisma.Decimal(totals.subtotal),
+      discountTotal: new Prisma.Decimal(totals.discountTotal),
+      taxTotal: new Prisma.Decimal(totals.taxTotal),
+      shippingTotal: new Prisma.Decimal(totals.shippingTotal),
+      total: new Prisma.Decimal(totals.total),
+      placedAt: moment.queuedAt ?? new Date(),
+    })
+
+    // 6. Create fulfillment(s)
     const fulfillmentMap = await createOrderFulfillmentsData({
       tx,
       orderId: createdOrder.id,
       orderInput,
     })
 
-    // 5. Create items with snapshots — createOrderItemsData returns the
-    // created rows in the same order as `items` (see its own comment for
+    // 7. Create items with snapshots — createOrderItemsData returns the
+    // created rows in the same order as `lines` (see its own comment for
     // why this is safe), so FIFO batch deduction below can correlate each
     // cart line with its OrderItem.id.
     const createdOrderItems = await createOrderItemsData({
       tx,
       orderId: createdOrder.id,
-      items,
-      pricesMap,
+      storeId,
+      lines: pricedLines,
       fulfillmentMap,
     })
 
-    // 6. Mode-specific logic ─────────────────────────────────────────────────
+    // 8. Mode-specific logic ─────────────────────────────────────────────────
 
     if (checkoutMode === 'PAID') {
-      // addOrderPaymentData validates stock + deducts + recalculates + completes lifecycle
-      const resolvedPayments = payments && payments.length > 0
-        ? payments
-        : [{ method: 'CASH' as const, amount: total.toNumber() }]
-
+      // addOrderPaymentData validates stock + deducts + recalculates + completes lifecycle.
+      // Offline sales charged short still deduct stock: the goods already left.
       await addOrderPaymentData({
         tx,
         orderId: createdOrder.id,
         branchId,
-        payments: resolvedPayments,
+        payments: paymentResult.payments,
         createdByUserId: userId,
+        forceInventoryDeduction: moment.offline,
       })
+
 
       // FIFO batch deduction: for products that track expiry, deduct from nearest-expiry batch first
       for (let i = 0; i < items.length; i++) {
@@ -248,12 +377,12 @@ export async function createPosOrderTransaction(
       })
 
       // Optional seña payment (partial) — creates PARTIALLY_PAID, no stock deduction yet
-      if (payments && payments.length > 0) {
+      if (paymentResult.payments.length > 0) {
         await addOrderPaymentData({
           tx,
           orderId: createdOrder.id,
           branchId,
-          payments,
+          payments: paymentResult.payments,
           createdByUserId: userId,
         })
       }
@@ -261,12 +390,12 @@ export async function createPosOrderTransaction(
 
     if (checkoutMode === 'PREORDER') {
       // No stock check — stock doesn't exist yet. Payment captured without inventory deduction.
-      if (payments && payments.length > 0) {
+      if (paymentResult.payments.length > 0) {
         await addOrderPaymentData({
           tx,
           orderId: createdOrder.id,
           branchId,
-          payments,
+          payments: paymentResult.payments,
           createdByUserId: userId,
           skipInventoryDeduction: true,
         })
@@ -276,15 +405,25 @@ export async function createPosOrderTransaction(
     // UNPAID: order stays open, no payment, no stock touch
     // QUOTE:  order stays as QUOTE lifecycle, no payment, no stock touch
 
-    // 7. Audit event
+    // 9. Audit event
     await tx.orderEvent.create({
       data: createOrderEventData(createdOrder.id, userId, {
         eventType: 'CREATED',
         metadata: {
           channel: 'POS',
           itemCount: items.length,
-          total: total.toNumber(),
+          total: totals.total,
           branchId,
+          saleEventIds: pricedLines.map((line) => line.saleEventId),
+          ...(moment.offline
+            ? {
+                offline: {
+                  queuedAt: moment.queuedAt?.toISOString() ?? null,
+                  evaluatedAt: moment.at.toISOString(),
+                  warnings,
+                },
+              }
+            : {}),
         },
       }),
     })
@@ -311,4 +450,16 @@ export async function createPosOrderTransaction(
     lifecycleStatus: completeOrder.lifecycleStatus,
     paymentStatus: completeOrder.paymentStatus,
   }
+}
+
+async function getProductNames(
+  tx: PrismaTransactionClient,
+  storeId: string,
+  productIds: string[],
+): Promise<Map<string, string>> {
+  const products = await tx.product.findMany({
+    where: { id: { in: [...new Set(productIds)] }, storeId },
+    select: { id: true, name: true },
+  })
+  return new Map(products.map((p) => [p.id, p.name]))
 }

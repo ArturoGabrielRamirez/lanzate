@@ -241,8 +241,6 @@ export function PosCheckoutFormContent({
       branchId,
       clientReferenceId,
       posDeviceId,
-      shippingTotal: shippingCost,
-      taxRate,
     })
 
     if (typeof navigator !== 'undefined' && !navigator.onLine) {

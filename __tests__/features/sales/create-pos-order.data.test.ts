@@ -68,6 +68,11 @@ beforeAll(async () => {
   });
   testBranchId = branch.id;
 
+  // The POS server only accepts payment methods enabled for the branch.
+  await prisma.branchPaymentMethod.create({
+    data: { branchId: branch.id, method: 'CASH' },
+  });
+
   const product = await prisma.product.create({
     data: {
       name: 'Test Product',

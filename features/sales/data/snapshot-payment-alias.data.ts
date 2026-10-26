@@ -1,5 +1,8 @@
+
 import type { BranchPaymentMethodRow } from '@/features/stores/types/branch-payment-methods.types'
 import { prisma } from '@/lib/prisma'
+
+import type { Prisma } from '@prisma/client'
 
 /**
  * Snapshot alias/aliasMp/paymentLink from the branch's payment method config
@@ -15,7 +18,7 @@ export async function snapshotPaymentAliasData(
 ): Promise<void> {
   const payments = await prisma.orderPayment.findMany({
     where: { orderId },
-    select: { id: true, method: true },
+    select: { id: true, method: true, metadata: true },
   })
 
   for (const payment of payments) {
@@ -30,9 +33,14 @@ export async function snapshotPaymentAliasData(
     }
 
     if (Object.keys(metadata).length > 0) {
+      // Merge into existing metadata (e.g. cash change) instead of overwriting it
+      const existing =
+        payment.metadata && typeof payment.metadata === 'object' && !Array.isArray(payment.metadata)
+          ? (payment.metadata as Prisma.JsonObject)
+          : {}
       await prisma.orderPayment.update({
         where: { id: payment.id },
-        data: { metadata },
+        data: { metadata: { ...existing, ...metadata } },
       })
     }
   }

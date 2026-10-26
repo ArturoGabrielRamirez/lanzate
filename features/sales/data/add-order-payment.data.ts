@@ -2,6 +2,7 @@ import { Prisma } from '@prisma/client'
 
 import { TERMINAL_PAYMENT_STATUSES } from '@/features/sales/constants/pos-order'
 import { consumeOrderReservations } from '@/features/sales/data/consume-order-reservations.data'
+import { hasSaleDeductionData } from '@/features/sales/data/has-sale-deduction.data'
 import { listOrderReservations } from '@/features/sales/data/list-order-reservations.data'
 import { maybeCompleteOrderLifecycle } from '@/features/sales/data/maybe-complete-order-lifecycle.data'
 import { recalculateOrderPaymentStatus } from '@/features/sales/data/recalculate-order-payment-status.data'
@@ -21,7 +22,16 @@ const { Decimal } = Prisma
  * Sorts variantIds alphabetically before locking to prevent deadlocks.
  */
 export async function addOrderPaymentData(input: AddOrderPaymentDataInput): Promise<void> {
-  const { tx, orderId, branchId, payments, createdByUserId, skipInventoryDeduction = false, skipEvent = false } = input
+  const {
+    tx,
+    orderId,
+    branchId,
+    payments,
+    createdByUserId,
+    skipInventoryDeduction = false,
+    forceInventoryDeduction = false,
+    skipEvent = false,
+  } = input
 
   const order = await tx.order.findUnique({
     where: { id: orderId },
@@ -56,21 +66,27 @@ export async function addOrderPaymentData(input: AddOrderPaymentDataInput): Prom
         currency: 'ARS',
         paidAt: new Date(),
         ...(p.mpPaymentId ? { mpPaymentId: p.mpPaymentId, provider: 'MERCADOPAGO' } : {}),
+        ...(p.metadata ? { metadata: p.metadata as Prisma.InputJsonObject } : {}),
       },
     })
   }
 
   const newPaymentStatus = await recalculateOrderPaymentStatus(tx, orderId)
 
-  // If payment status became terminal, deduct inventory (skip for pre-orders)
-  if (!skipInventoryDeduction && TERMINAL_PAYMENT_STATUSES.includes(newPaymentStatus as typeof TERMINAL_PAYMENT_STATUSES[number])) {
+  // If payment status became terminal, deduct inventory (skip for pre-orders).
+  // forceInventoryDeduction covers offline sales charged short at the counter: the
+  // goods already left, so stock is deducted even though the order is not fully paid.
+  const isTerminal = TERMINAL_PAYMENT_STATUSES.includes(newPaymentStatus as typeof TERMINAL_PAYMENT_STATUSES[number])
+  if (!skipInventoryDeduction && (isTerminal || forceInventoryDeduction)) {
     // 1. Check for reservations first. If found, consuming them handles the inventory deduction.
     const activeReservations = await listOrderReservations(tx, orderId, 'ACTIVE')
 
     if (activeReservations.length > 0) {
       await consumeOrderReservations(tx, orderId)
-    } else {
-      // 2. Manual deduction for orders without reservations (standard sales)
+    } else if (!(await hasSaleDeductionData(tx, orderId))) {
+      // 2. Manual deduction for orders without reservations (standard sales).
+      // Skipped when this order already deducted stock (an offline sale charged
+      // short, now receiving the missing payment) so stock is never deducted twice.
       // Aggregate quantities by variantId
       const quantitiesByVariant = new Map<string, number>()
       for (const item of order.items) {

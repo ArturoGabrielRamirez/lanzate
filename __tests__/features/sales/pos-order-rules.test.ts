@@ -1,0 +1,246 @@
+/**
+ * POS Order Rules Tests
+ *
+ * Pure rules the POS server applies when confirming a sale (point 4):
+ * - validatePosPayments: payments must cover the total in a paid sale; only cash
+ *   may exceed it (the excess is change, stored apart so paidTotal === total);
+ *   partial payments allowed for deposits/pre-orders; offline replays never block,
+ *   they record warnings instead.
+ * - detectPriceChanges: compares what the cashier saw against what the server
+ *   charges; a line that lost its campaign is reported as PROMO_ENDED.
+ * - resolveOfflineMoment: validates the offline marker and decides the moment
+ *   campaigns are evaluated at (72 h cap).
+ * - checkPaymentMethodsAllowed: same enabled-methods rule as the POS screen.
+ */
+
+import { describe, expect, it } from 'bun:test'
+
+import { ORDER_ERROR_MESSAGES } from '@/features/sales/constants/messages'
+import { checkPaymentMethodsAllowed } from '@/features/sales/utils/check-payment-methods-allowed'
+import { detectPriceChanges } from '@/features/sales/utils/detect-price-changes'
+import { getCashChange } from '@/features/sales/utils/payment-metadata.utils'
+import { PosOrderError } from '@/features/sales/utils/pos-order-error'
+import { resolveOfflineMoment } from '@/features/sales/utils/resolve-offline-moment'
+import { validatePosPayments } from '@/features/sales/utils/validate-pos-payments'
+
+function expectPosError(fn: () => unknown, message: string) {
+  try {
+    fn()
+  } catch (error) {
+    expect(error).toBeInstanceOf(PosOrderError)
+    expect((error as Error).message).toBe(message)
+    return error as PosOrderError
+  }
+  throw new Error(`Expected PosOrderError ${message}`)
+}
+
+describe('validatePosPayments — paid sale', () => {
+  it('accepts an exact payment', () => {
+    const result = validatePosPayments({ checkoutMode: 'PAID', total: 800, payments: [{ method: 'CARD', amount: 800 }], offline: false })
+    expect(result.payments).toEqual([{ method: 'CARD', amount: 800 }])
+    expect(result.warnings).toEqual([])
+  })
+
+  it('creates a cash payment for the total when none is given', () => {
+    const result = validatePosPayments({ checkoutMode: 'PAID', total: 800, payments: [], offline: false })
+    expect(result.payments).toEqual([{ method: 'CASH', amount: 800 }])
+  })
+
+  it('rejects an insufficient payment', () => {
+    const error = expectPosError(
+      () => validatePosPayments({ checkoutMode: 'PAID', total: 800, payments: [{ method: 'CASH', amount: 700 }], offline: false }),
+      ORDER_ERROR_MESSAGES.PAYMENT_INSUFFICIENT,
+    )
+    expect(error.messageValues).toEqual({ missing: 100 })
+  })
+
+  it('stores cash change apart', () => {
+    const result = validatePosPayments({ checkoutMode: 'PAID', total: 800, payments: [{ method: 'CASH', amount: 1000 }], offline: false })
+    expect(result.payments).toEqual([{ method: 'CASH', amount: 800, metadata: { tendered: 1000, change: 200 } }])
+  })
+
+  it('rejects overpaying with a card', () => {
+    expectPosError(
+      () => validatePosPayments({ checkoutMode: 'PAID', total: 800, payments: [{ method: 'CARD', amount: 1000 }], offline: false }),
+      ORDER_ERROR_MESSAGES.PAYMENT_OVERPAID_NON_CASH,
+    )
+  })
+
+  it('takes the change from the cash row in a mixed payment', () => {
+    const result = validatePosPayments({
+      checkoutMode: 'PAID',
+      total: 800,
+      payments: [{ method: 'CARD', amount: 500 }, { method: 'CASH', amount: 500 }],
+      offline: false,
+    })
+    expect(result.payments).toEqual([
+      { method: 'CARD', amount: 500 },
+      { method: 'CASH', amount: 300, metadata: { tendered: 500, change: 200 } },
+    ])
+  })
+
+  it('takes the change from the last cash row first', () => {
+    const result = validatePosPayments({
+      checkoutMode: 'PAID',
+      total: 800,
+      payments: [{ method: 'CASH', amount: 500 }, { method: 'CASH', amount: 500 }],
+      offline: false,
+    })
+    expect(result.payments).toEqual([
+      { method: 'CASH', amount: 500 },
+      { method: 'CASH', amount: 300, metadata: { tendered: 500, change: 200 } },
+    ])
+  })
+
+  it('drops a cash row fully returned as change', () => {
+    const result = validatePosPayments({
+      checkoutMode: 'PAID',
+      total: 800,
+      payments: [{ method: 'CARD', amount: 800 }, { method: 'CASH', amount: 200 }],
+      offline: false,
+    })
+    expect(result.payments).toEqual([{ method: 'CARD', amount: 800 }])
+  })
+
+  it('works in cents (3 rows of $33.33 for $99.99)', () => {
+    const result = validatePosPayments({
+      checkoutMode: 'PAID',
+      total: 99.99,
+      payments: [{ method: 'CARD', amount: 33.33 }, { method: 'CARD', amount: 33.33 }, { method: 'CARD', amount: 33.33 }],
+      offline: false,
+    })
+    expect(result.payments).toHaveLength(3)
+  })
+})
+
+describe('validatePosPayments — deposits, pre-orders and unpaid', () => {
+  it('allows a partial deposit', () => {
+    const result = validatePosPayments({ checkoutMode: 'RESERVED', total: 800, payments: [{ method: 'CASH', amount: 200 }], offline: false })
+    expect(result.payments).toEqual([{ method: 'CASH', amount: 200 }])
+  })
+
+  it('allows a deposit without payments', () => {
+    expect(validatePosPayments({ checkoutMode: 'RESERVED', total: 800, payments: [], offline: false }).payments).toEqual([])
+  })
+
+  it('rejects a deposit overpaid with a card', () => {
+    expectPosError(
+      () => validatePosPayments({ checkoutMode: 'PREORDER', total: 800, payments: [{ method: 'CARD', amount: 900 }], offline: false }),
+      ORDER_ERROR_MESSAGES.PAYMENT_OVERPAID_NON_CASH,
+    )
+  })
+
+  it('ignores payments for unpaid sales and quotes', () => {
+    expect(validatePosPayments({ checkoutMode: 'UNPAID', total: 800, payments: [{ method: 'CASH', amount: 800 }], offline: false }).payments).toEqual([])
+    expect(validatePosPayments({ checkoutMode: 'QUOTE', total: 800, payments: [{ method: 'CASH', amount: 800 }], offline: false }).payments).toEqual([])
+  })
+})
+
+describe('validatePosPayments — offline replay', () => {
+  it('records a warning instead of rejecting an insufficient payment', () => {
+    const result = validatePosPayments({ checkoutMode: 'PAID', total: 800, payments: [{ method: 'CASH', amount: 700 }], offline: true })
+    expect(result.payments).toEqual([{ method: 'CASH', amount: 700 }])
+    expect(result.warnings).toEqual([{ code: 'PAYMENT_SHORT', missing: 100 }])
+  })
+
+  it('records a warning instead of rejecting a card overpayment', () => {
+    const result = validatePosPayments({ checkoutMode: 'PAID', total: 800, payments: [{ method: 'CARD', amount: 1000 }], offline: true })
+    expect(result.payments).toEqual([{ method: 'CARD', amount: 1000 }])
+    expect(result.warnings).toEqual([{ code: 'PAYMENT_OVER_NON_CASH', excess: 200 }])
+  })
+})
+
+describe('detectPriceChanges', () => {
+  const line = { key: 'v1', productName: 'Remera básica', listPrice: 1000, effectivePrice: 1000, quantity: 1, saleEventId: null }
+
+  it('reports nothing when the cashier sent no expectations', () => {
+    expect(detectPriceChanges({ lines: [line], total: 1000 })).toEqual({ kind: null, differences: [] })
+  })
+
+  it('reports nothing when prices match', () => {
+    expect(detectPriceChanges({ lines: [{ ...line, expectedUnitPrice: 1000 }], expectedTotal: 1000, total: 1000 }).kind).toBeNull()
+  })
+
+  it('reports PROMO_ENDED when a line lost the campaign the cashier saw', () => {
+    const result = detectPriceChanges({ lines: [{ ...line, expectedUnitPrice: 800, expectedSaleEventId: 'e-20' }], expectedTotal: 800, total: 1000 })
+    expect(result.kind).toBe('PROMO_ENDED')
+    expect(result.differences).toEqual([{ key: 'v1', productName: 'Remera básica', expected: 800, charged: 1000 }])
+  })
+
+  it('reports PRICES_CHANGED when the list price changed', () => {
+    const result = detectPriceChanges({ lines: [{ ...line, listPrice: 1200, effectivePrice: 1200, expectedUnitPrice: 1000 }], total: 1200 })
+    expect(result.kind).toBe('PRICES_CHANGED')
+  })
+
+  it('reports PRICES_CHANGED when only the total differs (tax or shipping changed)', () => {
+    const result = detectPriceChanges({ lines: [{ ...line, expectedUnitPrice: 1000 }], expectedTotal: 1000, total: 1210 })
+    expect(result.kind).toBe('PRICES_CHANGED')
+  })
+})
+
+describe('resolveOfflineMoment', () => {
+  const now = new Date('2026-10-25T12:00:00Z')
+
+  it('is a normal sale without the marker', () => {
+    expect(resolveOfflineMoment(undefined, now)).toEqual({ offline: false, at: now, queuedAt: null, tooOld: false })
+  })
+
+  it('evaluates at the queued moment when it is recent', () => {
+    const queued = '2026-10-24T23:58:00Z'
+    expect(resolveOfflineMoment(queued, now)).toEqual({ offline: true, at: new Date(queued), queuedAt: new Date(queued), tooOld: false })
+  })
+
+  it('falls back to now for a marker older than 72 h', () => {
+    const result = resolveOfflineMoment('2026-10-20T12:00:00Z', now)
+    expect(result).toEqual({ offline: true, at: now, queuedAt: new Date('2026-10-20T12:00:00Z'), tooOld: true })
+  })
+
+  it('falls back to now for a future or invalid marker', () => {
+    expect(resolveOfflineMoment('2026-10-26T12:00:00Z', now)).toEqual({ offline: true, at: now, queuedAt: null, tooOld: false })
+    expect(resolveOfflineMoment('not-a-date', now)).toEqual({ offline: true, at: now, queuedAt: null, tooOld: false })
+  })
+})
+
+describe('checkPaymentMethodsAllowed', () => {
+  const methods = [
+    { method: 'CASH', isEnabled: true },
+    { method: 'CARD', isEnabled: true },
+    { method: 'ACCOUNT', isEnabled: true },
+  ]
+
+  it('accepts enabled methods', () => {
+    expect(checkPaymentMethodsAllowed({ payments: [{ method: 'CASH' }], branchMethods: methods, fiadoEnabled: false, multiplePaymentsEnabled: false })).toBeNull()
+  })
+
+  it('rejects a disabled or unconfigured method', () => {
+    expect(checkPaymentMethodsAllowed({ payments: [{ method: 'TRANSFER' }], branchMethods: methods, fiadoEnabled: false, multiplePaymentsEnabled: false })).toBe('TRANSFER')
+  })
+
+  it('rejects ACCOUNT when fiado is disabled', () => {
+    expect(checkPaymentMethodsAllowed({ payments: [{ method: 'ACCOUNT' }], branchMethods: methods, fiadoEnabled: false, multiplePaymentsEnabled: false })).toBe('ACCOUNT')
+    expect(checkPaymentMethodsAllowed({ payments: [{ method: 'ACCOUNT' }], branchMethods: methods, fiadoEnabled: true, multiplePaymentsEnabled: false })).toBeNull()
+  })
+
+  it('rejects several payments when multiple payments are disabled', () => {
+    expect(checkPaymentMethodsAllowed({ payments: [{ method: 'CASH' }, { method: 'CARD' }], branchMethods: methods, fiadoEnabled: false, multiplePaymentsEnabled: false })).toBe('MULTIPLE')
+    expect(checkPaymentMethodsAllowed({ payments: [{ method: 'CASH' }, { method: 'CARD' }], branchMethods: methods, fiadoEnabled: false, multiplePaymentsEnabled: true })).toBeNull()
+  })
+
+  it('rejects everything when the branch has no methods configured', () => {
+    expect(checkPaymentMethodsAllowed({ payments: [{ method: 'CASH' }], branchMethods: [], fiadoEnabled: false, multiplePaymentsEnabled: false })).toBe('CASH')
+  })
+})
+
+describe('getCashChange (receipt)', () => {
+  it('reads the change stored apart on cash payments', () => {
+    expect(getCashChange([{ method: 'CASH', amount: 800, metadata: { tendered: 1000, change: 200 } }], 800)).toBe(200)
+  })
+
+  it('derives the change for legacy sales (cash − total)', () => {
+    expect(getCashChange([{ method: 'CASH', amount: 1000 }], 800)).toBe(200)
+  })
+
+  it('is 0 without cash change', () => {
+    expect(getCashChange([{ method: 'CARD', amount: 800 }], 800)).toBe(0)
+  })
+})

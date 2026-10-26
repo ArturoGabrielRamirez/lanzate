@@ -22,6 +22,14 @@ export interface OrderCreatedMetadata {
   itemCount: number;
   total: number;
   branchId: string;
+  /** Campaign applied to each line, in item order (null = no campaign). */
+  saleEventIds?: (string | null)[];
+  /** Present when the sale was charged offline and replayed by the queue. */
+  offline?: {
+    queuedAt: string | null;
+    evaluatedAt: string;
+    warnings: import('@/features/sales/types/pos-order-rules.types').OfflineSaleWarning[];
+  };
 }
 
 /**

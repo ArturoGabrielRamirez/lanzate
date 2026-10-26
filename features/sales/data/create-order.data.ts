@@ -1,20 +1,23 @@
-import { type Order, type OrderLifecycleStatus, Prisma } from '@prisma/client'
+import { type Order, type OrderLifecycleStatus } from '@prisma/client'
 
 import type { CreateOrderDataInput } from '@/features/sales/types/order-creation.types'
-
-const { Decimal } = Prisma
 
 /**
  * Create Order Data
  *
  * Creates only the Order record. All financial totals must be pre-calculated
- * by the caller (service layer). Does not touch stock or payments.
+ * by the caller (service layer, via computeOrderTotals) so that
+ * subtotal − discountTotal + taxTotal + shippingTotal = total.
+ * Does not touch stock or payments.
+ *
+ * placedAt/createdAt take the moment the sale happened (the offline moment for
+ * queued sales) so lists and analytics place it where it really occurred.
  *
  * customerUserId is set to storeCustomerId when present, otherwise null.
  * createdByUserId is always the logged-in cashier (userId).
  */
 export async function createOrderData(input: CreateOrderDataInput): Promise<Order> {
-  const { tx, userId, orderInput, saleNumber, subtotal, total, discountTotal } = input
+  const { tx, userId, orderInput, saleNumber, subtotal, discountTotal, taxTotal, shippingTotal, total, placedAt } = input
   const {
     storeId,
     branchId,
@@ -57,11 +60,14 @@ export async function createOrderData(input: CreateOrderDataInput): Promise<Orde
       customerPhone,
       currency: 'ARS',
       subtotal,
+      discountTotal,
+      taxTotal,
+      shippingTotal,
       total,
-      discountTotal: discountTotal ?? new Decimal(0),
       lifecycleStatus,
       paymentStatus: 'UNPAID',
-      placedAt: new Date(),
+      placedAt,
+      createdAt: placedAt,
       quoteExpiresAt: quoteExpiresAt ? new Date(quoteExpiresAt) : null,
       notes: notes ?? null,
     },

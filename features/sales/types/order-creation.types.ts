@@ -82,12 +82,13 @@ export interface PosOrderItemInput {
   fulfillmentGroup?: string;
 
   /**
-   * Resolved sale event effective price — client-provided hint for lineDiscount calculation.
-   * When present, the server uses this as the effective unit price and computes lineDiscount
-   * as (dbPrice - eventPrice) * quantity.
-   * Only used when < dbPrice (server silently ignores if event price >= db price).
+   * Unit price the cashier saw for this line — compared against the server price
+   * to detect price changes (PRICES_CHANGED / PROMO_ENDED). Never used to charge.
    */
-  eventPrice?: number;
+  expectedUnitPrice?: number;
+
+  /** Campaign the cashier saw applied to this line — lets the server report PROMO_ENDED. */
+  expectedSaleEventId?: string | null;
 }
 
 /**
@@ -195,11 +196,18 @@ export interface PosOrderInput {
    */
   quoteExpiresAt?: string;
 
-  /** Shipping cost to add to the order total — 0 for PICKUP or when free shipping threshold is met */
-  shippingTotal?: number;
+  /**
+   * Total the cashier saw — compared against the server total. Never used to charge.
+   * Tax, shipping and campaign prices are always computed server-side.
+   */
+  expectedTotal?: number;
 
-  /** Store tax rate as a percentage (0–100). Applied on top of subtotal before shipping. */
-  taxRate?: number;
+  /**
+   * Set by the offline queue when replaying a sale charged without connection:
+   * ISO moment the sale happened. Campaigns are evaluated at that moment (72 h cap)
+   * and business-rule mismatches are recorded as warnings instead of rejecting.
+   */
+  offlineQueuedAt?: string;
 
   /**
    * Order notes — free-text instructions from the cashier
@@ -233,23 +241,39 @@ export interface CreateOrderDataInput {
   userId: string
   orderInput: PosOrderInput
   saleNumber: number
+  /** Σ list price × qty (before discounts). */
   subtotal: Prisma.Decimal
+  discountTotal: Prisma.Decimal
+  taxTotal: Prisma.Decimal
+  shippingTotal: Prisma.Decimal
+  /** subtotal − discountTotal + taxTotal + shippingTotal */
   total: Prisma.Decimal
-  /** Sum of all lineDiscount values across items — populated when sale events apply */
-  discountTotal?: Prisma.Decimal
+  /** Moment the sale happened — the offline moment for replays, now otherwise. */
+  placedAt: Date
 }
 
 export interface AddOrderPaymentDataInput {
   tx: PrismaTransactionClient
   orderId: string
   branchId: string
-  payments: Array<{ method: 'CASH' | 'CARD' | 'TRANSFER' | 'OTHER' | 'ACCOUNT' | 'MERCADOPAGO'; amount: number; mpPaymentId?: string }>
+  payments: Array<{
+    method: 'CASH' | 'CARD' | 'TRANSFER' | 'OTHER' | 'ACCOUNT' | 'MERCADOPAGO'
+    amount: number
+    mpPaymentId?: string
+    /** Stored as OrderPayment.metadata (e.g. cash change: { tendered, change }). */
+    metadata?: Record<string, unknown>
+  }>
   createdByUserId: string
   /**
    * When true, skips inventory deduction even if payment status becomes terminal.
    * Use for PREORDER orders where stock does not yet exist.
    */
   skipInventoryDeduction?: boolean
+  /**
+   * When true, deducts inventory even if the payment does not reach a terminal status.
+   * Use for offline sales charged short at the counter (goods already left).
+   */
+  forceInventoryDeduction?: boolean
   /**
    * When true, suppresses the internal PAYMENT_UPDATED OrderEvent creation.
    * Use when the caller (e.g. changeOrderPaymentMethod) will create its own event.
@@ -300,12 +324,20 @@ export interface ReserveOrderInventoryDataInput {
   branchId: string
 }
 
+/** One cart line already priced by the server (list price + campaign price). */
+export interface PricedPosOrderLine {
+  item: PosOrderItemInput
+  listPrice: number
+  effectivePrice: number
+}
+
 export interface CreateOrderItemsDataInput {
   tx: import('@/features/global/types').PrismaTransactionClient
   orderId: string
-  items: PosOrderItemInput[]
-  /** Map of variantId → DB price (Decimal). Built from getVariantPricesData. */
-  pricesMap: Map<string, import('@prisma/client').Prisma.Decimal>
+  /** Products are looked up scoped to this store. */
+  storeId: string
+  /** Lines priced server-side, in cart order. */
+  lines: PricedPosOrderLine[]
   /** Map of fulfillmentGroup → fulfillmentId. Built from createOrderFulfillmentsData. */
   fulfillmentMap: Map<string, string>
 }
@@ -334,4 +366,13 @@ export interface VoidOrderPaymentDataResult {
   newPaymentStatus: string
   amount: number
   method: string
+}
+
+/** Store configuration used by the POS server to price and validate a sale. */
+export interface PosOrderContext {
+  /** Store tax rate as a percentage (0–100). */
+  taxRate: number
+  settings: import('@/features/stores/types/checkout-settings.types').CheckoutSettingsRow
+  /** Payment methods of the sale's branch (or the main branch). */
+  branchMethods: Array<{ method: string; isEnabled: boolean }>
 }

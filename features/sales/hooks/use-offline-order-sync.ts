@@ -45,7 +45,13 @@ export function useOfflineOrderSync() {
           },
         })
 
-        const result = await createPosOrderAction(order.orderData)
+        // Mark the replay as an offline sale charged at the counter at `timestamp`:
+        // the server evaluates campaigns at that moment and records mismatches as
+        // warnings instead of rejecting a sale the customer already paid for.
+        const result = await createPosOrderAction({
+          ...order.orderData,
+          offlineQueuedAt: order.metadata.timestamp,
+        })
 
         if (!result.hasError && result.payload?.orderId) {
           await deletePendingOrder(order.id)

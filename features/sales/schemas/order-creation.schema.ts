@@ -43,6 +43,10 @@ export const posOrderItemSchema = yup.object({
     .optional(),
 
   fulfillmentGroup: yup.string().optional(),
+
+  // What the cashier saw — compared against the server price, never charged.
+  expectedUnitPrice: yup.number().min(0).optional(),
+  expectedSaleEventId: yup.string().nullable().optional(),
 });
 
 export const posDeliveryAddressSchema = yup.object({
@@ -114,6 +118,7 @@ export const posOrderSchema = yup.object({
 
   deliveryAddress: yup
     .object()
+    .default(undefined)
     .when('fulfillmentType', {
       is: 'DELIVERY',
       then: (schema) =>
@@ -130,5 +135,13 @@ export const posOrderSchema = yup.object({
   useMixedFulfillment: yup.boolean().optional(),
 
   quoteExpiresAt: yup.string().nullable().optional(),
+
+  notes: yup.string().max(1000).optional(),
+
+  // Total the cashier saw — compared against the server total, never charged.
+  expectedTotal: yup.number().min(0).optional(),
+
+  // Set by the offline queue when replaying a sale charged without connection.
+  offlineQueuedAt: yup.string().optional(),
 });
 

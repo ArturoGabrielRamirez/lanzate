@@ -850,7 +850,14 @@
     "order": {
       "storeOwnerPendingDeletion": "Esta tienda no puede registrar ventas nuevas: hay un borrado de cuenta pendiente (tuyo o del dueño de la tienda). Las órdenes existentes se pueden seguir gestionando con normalidad.",
       "paymentMethodInvalid": "Medio de pago no válido",
-      "itemsMin": "La orden no puede estar vacía"
+      "itemsMin": "La orden no puede estar vacía",
+      "promoEnded": "Lamentablemente la promoción de {product} ya terminó. Actualizamos los precios: revisá el total y volvé a cobrar.",
+      "pricesChanged": "Los precios cambiaron desde que armaste el carrito. Actualizamos el total: revisalo y volvé a cobrar.",
+      "paymentInsufficient": "El pago no cubre el total de la venta: faltan ${missing}.",
+      "paymentOverpaidNonCash": "El pago supera el total por ${excess}. Solo el efectivo puede tener vuelto.",
+      "belowMinimum": "La venta no llega al monto mínimo de compra (${minimum}).",
+      "paymentMethodNotEnabled": "El medio de pago no está habilitado en esta sucursal.",
+      "multiplePaymentsNotEnabled": "La tienda no tiene habilitados los pagos múltiples."
     },
     "guestOrder": {
       "failed": "No se pudo crear el pedido. Por favor intentá nuevamente.",

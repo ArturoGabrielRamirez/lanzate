@@ -3,6 +3,7 @@ import Image from 'next/image';
 import { TotalRow } from '@/features/sales/components/print/total-row';
 import { PAYMENT_METHOD_LABEL } from '@/features/sales/constants/payment-methods';
 import type { OrderReceiptProps } from '@/features/sales/types/order-detail.types';
+import { getCashChange } from '@/features/sales/utils/payment-metadata.utils';
 import { fmtReceiptAmount as fmt, fmtReceiptDate } from '@/features/sales/utils/receipt-format';
 
 export function OrderReceipt({ order, store }: OrderReceiptProps) {
@@ -186,10 +187,8 @@ export function OrderReceipt({ order, store }: OrderReceiptProps) {
 
           {/* Change / Vuelto */}
           {(() => {
-            const cashPayments = capturedPayments.filter((p) => p.method === 'CASH');
-            const cashTotal = cashPayments.reduce((s, p) => s + p.amount, 0);
-            const change = cashTotal - order.total;
-            if (change > 0.005) {
+            const change = getCashChange(capturedPayments, order.total);
+            if (change > 0) {
               return (
                 <div className="flex justify-between text-[12px] mt-2 pt-2 border-t border-dashed border-black/15">
                   <span className="text-black/50">Vuelto</span>

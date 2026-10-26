@@ -70,7 +70,7 @@ export async function createStorefrontOrderData(
 
     const variantIds = items.map((i) => i.variantId)
 
-    const pricesMap = await getVariantPricesData(variantIds, tx)
+    const pricesMap = await getVariantPricesData(variantIds, storeId, tx)
 
     // Resolve the real effective price per line against currently-running
     // SaleEvents — never trusts any price from the client (checkout never

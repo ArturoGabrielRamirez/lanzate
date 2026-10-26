@@ -846,7 +846,14 @@
     "order": {
       "storeOwnerPendingDeletion": "This store can't record new sales: there's a pending account deletion (yours or the store owner's). Existing orders can still be managed as usual.",
       "paymentMethodInvalid": "Invalid payment method",
-      "itemsMin": "The order cannot be empty"
+      "itemsMin": "The order cannot be empty",
+      "promoEnded": "Unfortunately the promotion for {product} has ended. Prices were updated: review the total and charge again.",
+      "pricesChanged": "Prices changed since you built the cart. The total was updated: review it and charge again.",
+      "paymentInsufficient": "The payment doesn't cover the sale total: ${missing} missing.",
+      "paymentOverpaidNonCash": "The payment exceeds the total by ${excess}. Only cash can give change.",
+      "belowMinimum": "The sale doesn't reach the minimum order amount (${minimum}).",
+      "paymentMethodNotEnabled": "This payment method is not enabled at this branch.",
+      "multiplePaymentsNotEnabled": "Multiple payments are not enabled for this store."
     },
     "guestOrder": {
       "failed": "Couldn't create the order. Please try again.",

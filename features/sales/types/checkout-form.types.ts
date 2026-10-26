@@ -117,8 +117,6 @@ export interface MapCheckoutFormToOrderInputParams {
   branchId: string
   clientReferenceId: string
   posDeviceId: string
-  shippingTotal: number
-  taxRate: number
 }
 
 /**

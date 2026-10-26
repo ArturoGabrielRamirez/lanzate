@@ -8,8 +8,6 @@ export function mapCheckoutFormToOrderInput({
   branchId,
   clientReferenceId,
   posDeviceId,
-  shippingTotal,
-  taxRate,
 }: MapCheckoutFormToOrderInputParams): PosOrderInput {
   const {
     checkoutMode,
@@ -36,8 +34,6 @@ export function mapCheckoutFormToOrderInput({
       variantId: item.variantId,
       quantity: item.quantity,
       price: item.price,
-      // Thread sale event price through for server-side lineDiscount calculation
-      ...(item.eventPrice !== undefined && { eventPrice: item.eventPrice }),
     })),
   }
 
@@ -86,14 +82,6 @@ export function mapCheckoutFormToOrderInput({
   // Quote expiry
   if (checkoutMode === 'QUOTE' && quoteExpiresAt) {
     orderInput.quoteExpiresAt = new Date(quoteExpiresAt).toISOString()
-  }
-
-  if (shippingTotal > 0) {
-    orderInput.shippingTotal = shippingTotal
-  }
-
-  if (taxRate > 0) {
-    orderInput.taxRate = taxRate
   }
 
   return orderInput
