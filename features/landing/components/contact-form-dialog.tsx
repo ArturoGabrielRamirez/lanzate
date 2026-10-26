@@ -6,11 +6,7 @@ import { useState } from 'react';
 import { Button } from '@/features/global/components/button/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/features/global/components/dialog/dialog';
 import { ContactForm } from '@/features/landing/components/contact-form';
-
-interface ContactFormDialogProps {
-  ctaLabel: string;
-  dialogTitle: string;
-}
+import type { ContactFormDialogProps } from '@/features/landing/types/contact-form.types';
 
 export function ContactFormDialog({ ctaLabel, dialogTitle }: ContactFormDialogProps) {
   const [open, setOpen] = useState(false);
