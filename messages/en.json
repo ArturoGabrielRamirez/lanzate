@@ -1996,6 +1996,9 @@
           "connectError": "We couldn't start the MercadoPago connection. Please try again.",
           "disconnectSuccess": "MercadoPago account disconnected",
           "disconnectError": "We couldn't disconnect your MercadoPago account. Please try again.",
+          "disconnectConfirmTitle": "Disconnect MercadoPago?",
+          "disconnectConfirmDescription": "You will stop getting paid through MercadoPago in this store until you connect it again.",
+          "disconnectConfirmAction": "Disconnect",
           "refreshError": "We couldn't refresh the connection status. Please try again.",
           "commissionLabel": "Lanzate fee",
           "commissionNoFee": "No fee (PRO plan)",
@@ -3236,7 +3239,10 @@
         "delete": "Delete",
         "primaryColor": "Primary color",
         "bgColor": "Background",
-        "textColor": "Text"
+        "textColor": "Text",
+        "deleteConfirmTitle": "Delete the theme \"{name}\"?",
+        "deleteConfirmDescription": "This action cannot be undone.",
+        "deleteConfirmAction": "Delete"
       },
       "themeEditor": {
         "titleCreate": "New theme",
@@ -3533,7 +3539,10 @@
       "oauthAvatar": "Profile picture",
       "loadingFiles": "Loading files...",
       "noFilesUploaded": "No files uploaded yet",
-      "uploading": "Uploading..."
+      "uploading": "Uploading...",
+      "deleteConfirmTitle": "Delete this image?",
+      "deleteConfirmDescription": "The file is permanently removed from your gallery and cannot be recovered.",
+      "deleteConfirmAction": "Delete"
     },
     "contextualMenu": {
       "edit": "Edit",

@@ -2005,6 +2005,9 @@
           "connectError": "No pudimos iniciar la conexión con MercadoPago. Intentá de nuevo.",
           "disconnectSuccess": "Cuenta de MercadoPago desconectada",
           "disconnectError": "No pudimos desconectar tu cuenta de MercadoPago. Intentá de nuevo.",
+          "disconnectConfirmTitle": "¿Desconectar MercadoPago?",
+          "disconnectConfirmDescription": "Dejarás de cobrar con MercadoPago en esta tienda hasta que la vuelvas a conectar.",
+          "disconnectConfirmAction": "Desconectar",
           "refreshError": "No pudimos actualizar el estado de la conexión. Intentá de nuevo.",
           "commissionLabel": "Comisión Lanzate",
           "commissionNoFee": "Sin comisión (plan PRO)",
@@ -3240,7 +3243,10 @@
         "delete": "Eliminar",
         "primaryColor": "Color primario",
         "bgColor": "Fondo",
-        "textColor": "Texto"
+        "textColor": "Texto",
+        "deleteConfirmTitle": "¿Eliminar el tema \"{name}\"?",
+        "deleteConfirmDescription": "Esta acción no se puede deshacer.",
+        "deleteConfirmAction": "Eliminar"
       },
       "themeEditor": {
         "titleCreate": "Nuevo tema",
@@ -3537,7 +3543,10 @@
       "oauthAvatar": "Foto de perfil",
       "loadingFiles": "Cargando archivos...",
       "noFilesUploaded": "Todavía no subiste archivos",
-      "uploading": "Subiendo..."
+      "uploading": "Subiendo...",
+      "deleteConfirmTitle": "¿Eliminar esta imagen?",
+      "deleteConfirmDescription": "El archivo se elimina de tu galería de forma permanente y no se puede recuperar.",
+      "deleteConfirmAction": "Eliminar"
     },
     "contextualMenu": {
       "edit": "Editar",

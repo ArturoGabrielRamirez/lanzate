@@ -10,6 +10,7 @@ import { getUserMediaAction } from '@/features/global/actions/media/get-user-med
 import { uploadMediaAction } from '@/features/global/actions/media/upload-media.action';
 import { Button } from '@/features/global/components/button/button';
 import { CancelButton } from '@/features/global/components/button/cancel-button';
+import { ConfirmDialog } from '@/features/global/components/dialog/confirm-dialog';
 import {
   Dialog,
   DialogContent,
@@ -49,6 +50,7 @@ export function MediaSelectorDialog({
   const [loadingFiles, setLoadingFiles] = useState(false);
   const [selectedUrl, setSelectedUrl] = useState<string | null>(currentUrl ?? null);
   const [deletingUrl, setDeletingUrl] = useState<string | null>(null);
+  const [pendingDeleteUrl, setPendingDeleteUrl] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const [isUploading, setIsUploading] = useState(false);
 
@@ -105,6 +107,7 @@ export function MediaSelectorDialog({
     startTransition(async () => {
       const result = await deleteMediaAction({ url, uploadType });
       setDeletingUrl(null);
+      setPendingDeleteUrl(null);
 
       if (result.hasError) {
         toast.error(result.message);
@@ -202,7 +205,7 @@ export function MediaSelectorDialog({
                     isSelected={selectedUrl === url}
                     isAvatar={isAvatarMode}
                     onSelect={setSelectedUrl}
-                    onDelete={handleDelete}
+                    onDelete={setPendingDeleteUrl}
                     deleting={deletingUrl === url && isPending}
                   />
                 ))}
@@ -317,6 +320,21 @@ export function MediaSelectorDialog({
           </div>
         </DialogFooter>
       </DialogContent>
+
+      <ConfirmDialog
+        open={pendingDeleteUrl !== null}
+        onOpenChange={(isOpen) => {
+          if (!isOpen) setPendingDeleteUrl(null);
+        }}
+        title={t('deleteConfirmTitle')}
+        description={t('deleteConfirmDescription')}
+        confirmLabel={t('deleteConfirmAction')}
+        variant="destructive"
+        isPending={isPending}
+        onConfirm={() => {
+          if (pendingDeleteUrl) handleDelete(pendingDeleteUrl);
+        }}
+      />
     </Dialog>
   );
 }
