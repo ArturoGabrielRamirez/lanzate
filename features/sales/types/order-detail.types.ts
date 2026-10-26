@@ -239,6 +239,16 @@ export interface FulfillmentActionButtonsProps {
   };
 }
 
+export interface OfflineSaleFetcherProps {
+  orderId: string;
+  storeId: string;
+}
+
+export interface OfflineSaleAlertProps {
+  info: import('@/features/sales/types/offline-queue.types').OfflineSaleInfo;
+  currency: string;
+}
+
 export interface OrderStatusTimelineProps {
   events: Order['events'];
   lifecycleStatus: Order['lifecycleStatus'];

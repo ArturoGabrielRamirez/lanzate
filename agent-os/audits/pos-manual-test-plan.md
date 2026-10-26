@@ -196,6 +196,63 @@ Tené abiertas dos pestañas: **POS** (`/new-sale`) y **panel** (productos, camp
 
 ---
 
+## Punto 8 — Ventas sin internet
+
+> **Cómo simular cada cosa (F12 → Network):**
+> - **Sin conexión:** desplegable de velocidad → **Offline**.
+> - **"Internet mentiroso"** (el navegador cree que hay conexión pero el servidor no responde): clic derecho sobre cualquier pedido a tu dominio → **Block request domain**. Para desbloquear: pestaña **Network request blocking** → destildar.
+> - **Ver la cola del aparato:** F12 → Application → IndexedDB → la base de la cola de ventas.
+
+**Dónde se ve:**
+- **POS:** arriba de todo aparece una barra **ámbar** ("N ventas sin subir") o **roja** ("…necesitan revisión") mientras haya ventas guardadas en el aparato. "Ver" abre el panel "Ventas sin subir".
+- **Panel → Órdenes:** ícono de wifi tachado junto al número de las ventas sin conexión **con avisos**.
+- **Detalle de la orden:** tarjeta "Venta cobrada sin conexión", y en el historial el evento "Venta cobrada sin conexión" en lugar de "Orden creada".
+
+### 8-A. Cola confiable
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| 8.1 | Venta sin conexión básica | Offline → vendé el Producto A en efectivo | Toast "Guardada offline…", el carrito se limpia y aparece la barra ámbar "1 venta sin subir". Volvé a Online: en unos segundos la barra desaparece y la venta está en "Últimas ventas" | |
+| 8.2 | Panel de ventas sin subir | Offline → hacé 2 ventas → tocá "Ver" en la barra | El panel lista las 2 con hora, "N productos · CASH", total y estado "Pendiente". El texto explica que no hay que borrar los datos del navegador | |
+| 8.3 | Internet mentiroso | Online, pero bloqueá el dominio (Block request domain) → confirmá una venta | **No** aparece "error inesperado": aparece "No hubo respuesta del servidor. La venta quedó guardada…", el cobro se cierra y la barra muestra 1. Desbloqueá: la venta sube sola | |
+| 8.4 | Sin duplicados | Repetí 8.3 pero desbloqueá **justo después** de confirmar (para que el servidor sí la haya grabado) | En Órdenes hay **una sola** venta, no dos | |
+| 8.5 | Corte a mitad de envío | Offline → venta → volvé a Online y en el mismo segundo pasá a Offline otra vez | La venta queda "Reintentando" (nunca trabada en "Subiendo…"). Al volver a Online, sube | |
+| 8.6 | Pestaña cerrada a mitad de envío | Como 8.5, pero cerrá la pestaña en lugar de volver a Offline. Esperá **2 minutos** y abrí el POS | La venta se reintenta y sube | |
+| 8.7 | Servidor caído un rato largo | Bloqueá el dominio con ventas en la cola y dejá pasar **5 minutos o más** | Siguen en "Reintentando" con "Próximo intento: HH:MM:SS" (espera de hasta 60 s). **No** pasan a revisión. Al desbloquear, suben | |
+| 8.8 | Reintentar ahora | Con una venta "Reintentando", tocá "Reintentar ahora" ya desbloqueado | Sube enseguida, sin esperar el próximo intento | |
+| 8.9 | Dos pestañas del POS | Abrí el POS en dos pestañas. Offline → venta en una → Online con las dos abiertas | Se crea **una** venta, sin errores ni toasts falsos en la otra pestaña. La barra desaparece en las dos | |
+| 8.10 | No se pudo guardar en el aparato | *Difícil de forzar:* en una ventana de incógnito de Firefox, o con el almacenamiento del sitio lleno. Offline → confirmá | Error "No se pudo guardar la venta en este dispositivo. No cierres el cobro…". El cobro **queda abierto** y el carrito **no se limpia** | |
+
+### 8-B. Revisión y descarte
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| 8.11 | Stock insuficiente al subir | Producto con stock 1. Offline → vendé 1 en el POS → desde otro dispositivo vendé ese último → Online | La barra se pone **roja**, la venta queda "Necesita revisión" con "No hay stock suficiente para cargarla. Ajustá el stock y reintentá, o descartala" | |
+| 8.12 | Reintentar después de arreglar | En 8.11, cargá stock y tocá "Reintentar ahora" | Sube, la barra desaparece y la venta queda en Órdenes | |
+| 8.13 | Descartar | Repetí 8.11 → "Descartar" | Confirmación con hora, total, cantidad y medio de pago. Al confirmar: "Venta descartada…" y desaparece del panel. En **Actividad** aparece "Venta sin conexión descartada", con quién la descartó | |
+| 8.14 | Descartar sin permiso | Repetí 8.11 con un empleado **sin** "Modificar y cancelar órdenes" → "Descartar" → confirmar | Error de permiso. La venta **sigue** en el panel | |
+| 8.15 | Descartar sin conexión | Con una venta en revisión, Offline → "Descartar" → confirmar | "No se pudo descartar la venta…". La venta sigue en el panel (no se borra sin dejar registro) | |
+
+### 8-C. Otro usuario u otra tienda en el mismo aparato
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| 8.16 | Otro cajero | Cajero A: Offline → venta → cerrá sesión (ya Online). Entrá con el cajero B al POS de la misma tienda | La venta **no** sube a nombre de B. La barra muestra 1 y el panel dice "1 venta es de otro cajero u otra tienda…". Volvé a entrar con A: sube a nombre de A | |
+| 8.17 | Otra tienda | Mismo usuario: Offline → venta en la tienda 1 → Online → abrí el POS de la tienda 2 | Igual que 8.16: espera. Al volver al POS de la tienda 1, sube | |
+
+### 8-D. Avisos en la orden
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| 8.18 | Precio cambiado sin conexión | Repetí E5 (Offline → vendé a $1.000 → cambiá el precio a $1.100 desde otro dispositivo → Online). Abrí la orden | Tarjeta ámbar "Venta cobrada sin conexión": "Se cobró el dd/mm/aaaa hh:mm y se subió el …", y los avisos "Producto A: en el mostrador se cobró $1.000, pero el precio vigente era $1.100", la diferencia del total y "Faltaron $100 por cobrar" | |
+| 8.19 | Historial | En la misma orden → historial | El primer evento dice "Venta cobrada sin conexión" | |
+| 8.20 | Ícono en la lista | Panel → Órdenes | La venta de 8.18 tiene el ícono de wifi tachado junto al número, con el texto "Cobrada sin conexión, con avisos…" al pasar el mouse. Probalo en la vista de **filas** y en la de **tarjetas** | |
+| 8.21 | Sin avisos, sin ícono | Abrí la venta de 8.1 (sin cambios de precio) | En el detalle aparece la tarjeta gris "Venta cobrada sin conexión" **sin** lista de avisos. En la lista de órdenes **no** tiene ícono | |
+| 8.22 | Venta normal | Abrí una venta hecha con conexión | No aparece la tarjeta y el historial dice "Orden creada" | |
+| 8.23 | Más de 72 h | *Opcional:* Offline → venta → cambiá la hora del sistema 4 días hacia adelante → Online | La orden muestra el aviso "Se subió más de 72 horas después de cobrarse" y se evaluó a precios actuales | |
+
+---
+
 ## Cruce POS ↔ tienda online
 
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |

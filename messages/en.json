@@ -2519,6 +2519,53 @@
           "mpSectionTitle": "MP Payments",
           "mpEmpty": "No recent payments"
         }
+      },
+      "offline": {
+        "queueWriteFailed": "The sale could not be saved on this device. Don't close the checkout: write the sale down or try again.",
+        "queuedNoServer": "The server did not respond. The sale was saved on this device and will upload automatically.",
+        "bannerPending": "{count, plural, one {# sale not uploaded} other {# sales not uploaded}} — they upload automatically when the connection is back.",
+        "bannerReview": "{count, plural, one {# sale not uploaded} other {# sales not uploaded}} — some need review.",
+        "bannerOpen": "View",
+        "title": "Sales not uploaded",
+        "close": "Close",
+        "explanation": "These sales were charged offline and are still only on this device. They upload automatically; don't clear browser data until this list is empty.",
+        "waitingOtherOwner": "{count, plural, one {# sale belongs} other {# sales belong}} to another cashier or store on this device: they upload when that person opens that store's POS.",
+        "empty": "No pending sales.",
+        "status": {
+          "pending": "Pending",
+          "syncing": "Uploading…",
+          "failed": "Retrying",
+          "requires_review": "Needs review"
+        },
+        "itemCount": "{count, plural, one {# item} other {# items}}",
+        "nextRetry": "Next attempt: {time}",
+        "errors": {
+          "insufficientStock": "Not enough stock to record it. Adjust stock and retry, or discard it.",
+          "notAvailable": "Some product no longer exists or is not available.",
+          "storeUnavailable": "The store or branch is not available for sales.",
+          "invalidData": "The server rejected the sale data.",
+          "unknown": "The server rejected the sale."
+        },
+        "retryNow": "Retry now",
+        "discard": "Discard",
+        "discardTitle": "Discard this sale?",
+        "discardDescription": "Sale from {time} for {total} ({count, plural, one {# item} other {# items}}, {methods}). It is removed from this device and never recorded. Who discarded it is logged. This cannot be undone.",
+        "discardConfirm": "Discard sale",
+        "discarded": "Sale discarded and logged in the activity.",
+        "discardError": "The sale could not be discarded. Check your connection and permissions.",
+        "alertTitle": "Sale charged offline",
+        "alertWhen": "Charged on {queuedAt} and uploaded on {syncedAt}.",
+        "alertSynced": "Uploaded on {syncedAt}.",
+        "warnings": {
+          "priceDifference": "{product}: charged {charged} at the counter, but the current price was {expected}.",
+          "totalDifference": "The charged total was {charged}; with current prices it was {expected}.",
+          "paymentShort": "{missing} was left uncharged.",
+          "paymentOverNonCash": "{excess} was overcharged with a non-cash method.",
+          "belowMinimum": "The sale did not reach the minimum order ({minimum}).",
+          "methodNotEnabled": "The payment method \"{method}\" was used but is not enabled in the store.",
+          "queuedTooOld": "Uploaded more than 72 hours after it was charged ({queuedAt})."
+        },
+        "listIconTooltip": "Charged offline, with warnings. Open the order to see them."
       }
     },
     "media": {
@@ -3755,6 +3802,7 @@
         "collapse": "Collapse history",
         "events": {
           "CREATED": "Order created",
+          "CREATED_OFFLINE": "Sale charged offline",
           "STATUS_CHANGED": "Order completed",
           "PAYMENT_UPDATED": "Payment recorded",
           "PAYMENT_PARTIAL": "Partial payment",

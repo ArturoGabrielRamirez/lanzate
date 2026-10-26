@@ -1,0 +1,33 @@
+import type { OfflineWarningMessage } from '@/features/sales/types/offline-queue.types'
+import type { OfflineSaleWarning } from '@/features/sales/types/pos-order-rules.types'
+
+/**
+ * Describe Offline Warnings
+ *
+ * Turns the warnings the server recorded for an offline sale (CREATED event
+ * metadata.offline.warnings) into i18n messages (keys under
+ * store.sales.offline.warnings) the order detail shows in plain language.
+ */
+export function describeOfflineWarnings(warnings: OfflineSaleWarning[]): OfflineWarningMessage[] {
+  return warnings.map((warning): OfflineWarningMessage => {
+    switch (warning.code) {
+      case 'PRICE_DIFFERENCE':
+        return {
+          key: 'priceDifference',
+          values: { product: warning.productName, expected: warning.expected, charged: warning.charged },
+        }
+      case 'TOTAL_DIFFERENCE':
+        return { key: 'totalDifference', values: { expected: warning.expected, charged: warning.charged } }
+      case 'PAYMENT_SHORT':
+        return { key: 'paymentShort', values: { missing: warning.missing } }
+      case 'PAYMENT_OVER_NON_CASH':
+        return { key: 'paymentOverNonCash', values: { excess: warning.excess } }
+      case 'BELOW_MINIMUM':
+        return { key: 'belowMinimum', values: { minimum: warning.minimum } }
+      case 'METHOD_NOT_ENABLED':
+        return { key: 'methodNotEnabled', values: { method: warning.method } }
+      case 'QUEUED_TOO_OLD':
+        return { key: 'queuedTooOld', values: { queuedAt: warning.queuedAt } }
+    }
+  })
+}

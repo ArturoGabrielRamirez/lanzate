@@ -24,6 +24,8 @@ import { PosHeaderIndicators } from '@/features/sales/components/pos-header-indi
 import { PosHideBottomNav } from '@/features/sales/components/pos-hide-bottom-nav'
 import { PosLastOrders } from '@/features/sales/components/pos-last-orders'
 import { PosLastOrdersDrawer } from '@/features/sales/components/pos-last-orders-drawer'
+import { PosOfflineQueueBanner } from '@/features/sales/components/pos-offline-queue-banner'
+import { PosOfflineQueueDrawer } from '@/features/sales/components/pos-offline-queue-drawer'
 import { PosSaleNumber } from '@/features/sales/components/pos-sale-number'
 import { PosScanFab } from '@/features/sales/components/pos-scan-fab'
 import { PosSearchResults } from '@/features/sales/components/pos-search-results'
@@ -50,7 +52,6 @@ import type { CheckoutSettingsRow } from '@/features/stores/types/checkout-setti
 import { useRouter } from '@/i18n/navigation'
 
 function PosPageContentBody() {
-  useOfflineOrderSync()
 
   const router = useRouter()
   const t = useTranslations('store.sales.pos')
@@ -63,10 +64,13 @@ function PosPageContentBody() {
   const subdomain = selectedStore?.subdomain ?? ''
   const branchId = selectedBranch?.id
   const taxRate = selectedStore?.taxRate ?? 0
+  // Uploads sales charged without connection (only this cashier's, for this store)
+  const offlineQueue = useOfflineOrderSync(storeId ?? null)
   const [pendingStoreChange, setPendingStoreChange] = useState<PosStore | null>(null)
 
   const [scanOpen, setScanOpen] = useState(false)
   const [lastOrdersOpen, setLastOrdersOpen] = useState(false)
+  const [offlineQueueOpen, setOfflineQueueOpen] = useState(false)
   const [checkoutSettings, setCheckoutSettings] = useState<CheckoutSettingsRow | null>(null)
   const [fulfillmentType, setFulfillmentType] = useState<'PICKUP' | 'DELIVERY'>('PICKUP')
   const [selectedCartItemIndex, setSelectedCartItemIndex] = useState<number | null>(null)
@@ -352,6 +356,7 @@ function PosPageContentBody() {
 
   const mainContent = (
     <div className='flex flex-col gap-4 grow min-h-0'>
+      <PosOfflineQueueBanner queue={offlineQueue} onOpen={() => setOfflineQueueOpen(true)} />
       {(isFullscreen || isMobile) && (
         <PosHeader
           isFullscreen={isFullscreen}
@@ -492,6 +497,13 @@ function PosPageContentBody() {
           router.refresh()
         }}
         onClearCart={() => setCartItems([])}
+      />
+
+      <PosOfflineQueueDrawer
+        queue={offlineQueue}
+        storeId={storeId ?? null}
+        open={offlineQueueOpen}
+        onClose={() => setOfflineQueueOpen(false)}
       />
 
       <PosLastOrdersDrawer

@@ -32,10 +32,11 @@ Forma de trabajo: **un punto por vez** → lo planificamos en detalle → lo apr
 5. ✅ **Pantalla del POS.** Los totales salen del servidor en todos lados: resumen, cobro, confirmación y QR de MP. Aviso cuando la promo terminó. Un ID fijo por cobro para que no se dupliquen ventas.
 6. ✅ **Tienda online.** Mismo cálculo que el POS, con el impuesto visible en el checkout y en el monto que se manda a Mercado Pago. Subtotal grabado bien. Validar el mínimo de compra (hoy no se valida en ningún lado de la tienda).
 7. ✅ **Ticket y detalle de la orden.** El vuelto se lee del dato guardado y la cuenta tiene que cerrar.
-8. **Ventas sin internet.**
+8. ✅ **Ventas sin internet.**
    - Arreglar la cola: hoy las ventas pueden quedar trabadas.
    - Evaluar las campañas a la hora de la venta.
    - Mostrar el aviso en el historial de la orden.
+   - Detalle: `agent-os/audits/pos-point-8-offline-sales.md`.
 9. **Corregir el subtotal de las ventas viejas.** Migración de solo datos.
 10. **Campañas por variante.** Que una campaña pueda apuntar a variantes puntuales (un talle, un color) y no solo al producto entero. Requiere cambiar la DB; se planifica aparte.
 11. **Stock y lotes iguales en los dos canales.**

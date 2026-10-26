@@ -18,6 +18,7 @@ import { TimelineFull } from '@/features/sales/components/order-detail/timeline-
 import { TimelineMini } from '@/features/sales/components/order-detail/timeline-mini';
 import type { OrderStatusTimelineProps } from '@/features/sales/types/order-detail.types';
 import type { IconVariant, OrderEventType, TimelineItem } from '@/features/sales/types/order-timeline.types';
+import { getOfflineSaleInfo } from '@/features/sales/utils/offline-sale-info';
 import { lifecycleBadgeVariant } from '@/features/sales/utils/order-status-display';
 import { buildSyntheticPast, deduplicateTimelineEvents, getFutureSteps, resolveFulfillmentUpdatedIconVariant, resolvePaymentUpdatedIconVariant } from '@/features/sales/utils/order-timeline.utils';
 import { cn } from '@/features/shadcn/utils/cn';
@@ -45,6 +46,11 @@ export function OrderStatusTimeline({
 
       // If the order is completed, all past events should be success/green
       const isOrderCompleted = lifecycleStatus === 'COMPLETED'
+
+      // Sale charged without connection and uploaded later by the POS queue
+      if (e.type === 'CREATED' && getOfflineSaleInfo([e])) {
+        labelKey = 'detail.timeline.events.CREATED_OFFLINE'
+      }
 
       if (e.type === 'PAYMENT_UPDATED') {
         iconVariantOverride = isOrderCompleted

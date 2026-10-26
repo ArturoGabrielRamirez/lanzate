@@ -1,5 +1,6 @@
 import { ORDER_DEFAULT_PAGE_SIZE } from '@/features/sales/constants';
 import type { GetOrdersFilters, PaginatedOrders } from '@/features/sales/types/order-listing.types';
+import { getOfflineSaleInfo } from '@/features/sales/utils/offline-sale-info'
 import { prisma } from '@/lib/prisma';
 
 import type { Prisma } from '@prisma/client';
@@ -62,6 +63,8 @@ export async function getStoreOrdersPaginatedData(
       include: {
         branch: { select: { name: true } },
         fulfillments: { select: { status: true }, take: 1 },
+        // CREATED event carries the offline-sale warnings (metadata.offline)
+        events: { where: { type: 'CREATED' }, select: { type: true, metadata: true, createdAt: true }, take: 1 },
         _count: { select: { items: true } },
       },
     }),
@@ -83,6 +86,7 @@ export async function getStoreOrdersPaginatedData(
     itemCount: order._count.items,
     fulfillmentStatus: order.fulfillments[0]?.status ?? null,
     branchName: order.branch?.name ?? null,
+    hasOfflineWarnings: (getOfflineSaleInfo(order.events)?.warnings.length ?? 0) > 0,
   }));
 
   return {

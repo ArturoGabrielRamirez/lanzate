@@ -84,6 +84,7 @@ export const ACTION_LABELS: Record<string, string> = {
   ORDER_COMPLETED: 'Order completed',
   ORDER_CANCELLED: 'Order cancelled',
   ORDER_REFUNDED: 'Order refunded',
+  OFFLINE_SALE_DISCARDED: 'Venta sin conexión descartada',
   // Employee
   EMPLOYEE_INVITED: 'Empleado invitado',
   EMPLOYEE_ACCEPTED: 'Invitación aceptada',

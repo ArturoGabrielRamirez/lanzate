@@ -2,7 +2,8 @@
  * POS Pricing Actions — Auth Tests
  *
  * The cart preview and the search price lookup expose store prices and
- * campaign data; both must reject callers without a session.
+ * campaign data, and discarding an offline sale is a privileged action; all
+ * must reject callers without a session.
  */
 
 import { describe, expect, it, mock } from 'bun:test'
@@ -29,6 +30,20 @@ describe('POS pricing actions without a session', () => {
   it('getPosVariantPricesAction returns an error', async () => {
     const { getPosVariantPricesAction } = await import('@/features/sales/actions/get-pos-variant-prices.action')
     const result = await getPosVariantPricesAction({ storeId: 'store-1', items: [{ variantId: 'v1', productId: 'p1' }] })
+    expect(result.hasError).toBe(true)
+  })
+
+  it('discardOfflineSaleAction returns an error', async () => {
+    const { discardOfflineSaleAction } = await import('@/features/sales/actions/discard-offline-sale.action')
+    const result = await discardOfflineSaleAction({
+      storeId: 'store-1',
+      clientReferenceId: 'ref-1',
+      queuedAt: '2026-10-26T10:00:00Z',
+      total: 1000,
+      items: [],
+      payments: [],
+      error: null,
+    })
     expect(result.hasError).toBe(true)
   })
 })

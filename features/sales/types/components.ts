@@ -165,3 +165,15 @@ export interface PosCheckoutDialogProps {
     payments: Array<{ method: PosPaymentMethod; amount: number }>
   ) => void
 }
+
+export interface PosOfflineQueueBannerProps {
+  queue: import('@/features/sales/types/offline-queue.types').OfflineQueueState
+  onOpen: () => void
+}
+
+export interface PosOfflineQueueDrawerProps {
+  queue: import('@/features/sales/types/offline-queue.types').OfflineQueueState
+  storeId: string | null
+  open: boolean
+  onClose: () => void
+}

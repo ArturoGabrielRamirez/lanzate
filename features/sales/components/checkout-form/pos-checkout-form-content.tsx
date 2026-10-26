@@ -23,19 +23,22 @@ import { createPosOrderAction, getLastSaleNumberAction } from '@/features/sales/
 import { CheckoutConfirmView } from '@/features/sales/components/checkout-form/checkout-confirm-view'
 import { usePosCheckoutContext } from '@/features/sales/components/checkout-form/pos-checkout-provider'
 import { CheckoutSingleStep } from '@/features/sales/components/checkout-form/steps/checkout-single-step'
+import { OFFLINE_QUEUE_CHANGED_EVENT } from '@/features/sales/constants/offline-queue'
 import { MODES_WITHOUT_PAYMENT } from '@/features/sales/constants/pos'
 import { enqueuePendingOrder } from '@/features/sales/data/pending-orders-queue.data'
 import { useSelectedBranch } from '@/features/sales/hooks/use-selected-branch'
 import { useSelectedStore } from '@/features/sales/hooks/use-selected-store'
 import { paymentCellFocus } from '@/features/sales/stores/payment-cell-focus'
 import { paymentNavActive } from '@/features/sales/stores/payment-nav-active'
+import { usePosUiStore } from '@/features/sales/stores/pos-ui-store'
 import type { PosCheckoutFormContentProps } from '@/features/sales/types/checkout-form.types'
+import { decideCheckoutFailure } from '@/features/sales/utils/decide-checkout-failure'
+import { getQueueOwnerId } from '@/features/sales/utils/get-queue-owner-id'
 import { mapCheckoutFormToOrderInput } from '@/features/sales/utils/map-checkout-form-to-order-input'
 import { resolveBranchFulfillmentOptions } from '@/features/sales/utils/resolve-branch-fulfillment-options'
 import { resolvePosOrderErrorAction, resyncSinglePaymentRow } from '@/features/sales/utils/resolve-pos-order-error'
 import { getBranchPaymentMethodsAction } from '@/features/stores/actions/get-branch-payment-methods.action'
 import { getMainBranchPaymentMethodsAction } from '@/features/stores/actions/get-main-branch-payment-methods.action'
-import { usePosUiStore } from '@/features/sales/stores/pos-ui-store'
 import { getStoreCheckoutSettingsAction } from '@/features/stores/actions/get-store-checkout-settings.action'
 import type { BranchPaymentMethodRow } from '@/features/stores/types/branch-payment-methods.types'
 import type { CheckoutSettingsRow } from '@/features/stores/types/checkout-settings.types'
@@ -245,30 +248,51 @@ export function PosCheckoutFormContent({
       expectedTotal: orderTotal,
     })
 
-    if (typeof navigator !== 'undefined' && !navigator.onLine) {
-      enqueuePendingOrder({
-        id: clientReferenceId,
-        orderData,
-        userId: 'unknown',
-        metadata: {
-          timestamp: new Date().toISOString(),
-          retryCount: 0,
-          status: 'pending',
-          error: null,
-          lastAttemptAt: null,
-          nextRetryAt: null,
-        },
-      }).catch(() => { })
-
-      toast.success(t('store.sales.pos.checkoutQueued'))
+    /**
+     * Saves the sale (already charged at the counter) on this device so the queue
+     * uploads it later. Waits for the write: if it fails, the checkout stays open
+     * and the cashier is told — never a false "queued".
+     */
+    const queueSale = async (messageKey: string): Promise<boolean> => {
+      try {
+        await enqueuePendingOrder({
+          id: clientReferenceId,
+          orderData,
+          userId: (await getQueueOwnerId()) ?? 'unknown',
+          storeId,
+          metadata: {
+            timestamp: new Date().toISOString(),
+            retryCount: 0,
+            status: 'pending',
+            error: null,
+            lastAttemptAt: null,
+            nextRetryAt: null,
+          },
+        })
+      } catch {
+        toast.error(t('store.sales.offline.queueWriteFailed'))
+        return false
+      }
+      toast.success(t(messageKey))
+      window.dispatchEvent(new Event(OFFLINE_QUEUE_CHANGED_EVENT))
       onSuccess()
       closeDialog()
       reset()
-      return
+      return true
     }
 
     submittingRef.current = true
     setIsSubmitting(true)
+
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      try {
+        await queueSale('store.sales.pos.checkoutQueued')
+      } finally {
+        submittingRef.current = false
+        setIsSubmitting(false)
+      }
+      return
+    }
 
     startTransition(async () => {
       try {
@@ -302,7 +326,11 @@ export function PosCheckoutFormContent({
         reset()
         setIsMpQrPaid(false)
       } catch {
-        toast.error(t('global.errors.unexpected'))
+        // No server response although the browser looks online (server unreachable,
+        // connection dropped mid-request): the sale was charged — queue it.
+        if (decideCheckoutFailure({ kind: 'no-response' }) === 'enqueue') {
+          await queueSale('store.sales.offline.queuedNoServer')
+        }
       } finally {
         submittingRef.current = false
         setIsSubmitting(false)

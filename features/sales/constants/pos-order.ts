@@ -1,5 +1,4 @@
 export const MAX_POS_ORDER_CREATE_RETRIES = 3
-export const MAX_OFFLINE_SYNC_RETRIES = 5
 
 export const TERMINAL_PAYMENT_STATUSES = ['PAID', 'PARTIALLY_REFUNDED', 'REFUNDED'] as const
 
@@ -8,3 +7,9 @@ export const OFFLINE_REPLAY_WINDOW_MS = 72 * 60 * 60 * 1000
 
 /** Wait after the last cart change before asking the server for a cart preview. */
 export const POS_PREVIEW_DEBOUNCE_MS = 300
+
+/** A queued sale left in "syncing" longer than this (tab closed mid-send) is retried. */
+export const OFFLINE_SYNCING_STALE_MS = 2 * 60 * 1000
+
+/** Max backoff between sync retries of a queued sale. */
+export const OFFLINE_SYNC_MAX_BACKOFF_MS = 60 * 1000

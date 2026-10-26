@@ -2528,6 +2528,53 @@
           "mpSectionTitle": "Cobros MP",
           "mpEmpty": "No hay cobros recientes"
         }
+      },
+      "offline": {
+        "queueWriteFailed": "No se pudo guardar la venta en este dispositivo. No cierres el cobro: anotá la venta o reintentá.",
+        "queuedNoServer": "No hubo respuesta del servidor. La venta quedó guardada en este dispositivo y se subirá sola.",
+        "bannerPending": "{count, plural, one {# venta sin subir} other {# ventas sin subir}} — se suben solas al volver la conexión.",
+        "bannerReview": "{count, plural, one {# venta sin subir} other {# ventas sin subir}} — hay ventas que necesitan revisión.",
+        "bannerOpen": "Ver",
+        "title": "Ventas sin subir",
+        "close": "Cerrar",
+        "explanation": "Estas ventas se cobraron sin conexión y todavía están solo en este dispositivo. Se suben solas; no borres los datos del navegador hasta que la lista quede vacía.",
+        "waitingOtherOwner": "{count, plural, one {# venta es} other {# ventas son}} de otro cajero u otra tienda en este dispositivo: se suben cuando esa persona entre al POS de esa tienda.",
+        "empty": "No hay ventas pendientes.",
+        "status": {
+          "pending": "Pendiente",
+          "syncing": "Subiendo…",
+          "failed": "Reintentando",
+          "requires_review": "Necesita revisión"
+        },
+        "itemCount": "{count, plural, one {# producto} other {# productos}}",
+        "nextRetry": "Próximo intento: {time}",
+        "errors": {
+          "insufficientStock": "No hay stock suficiente para cargarla. Ajustá el stock y reintentá, o descartala.",
+          "notAvailable": "Algún producto ya no existe o no está disponible.",
+          "storeUnavailable": "La tienda o la sucursal no está disponible para vender.",
+          "invalidData": "El servidor rechazó los datos de la venta.",
+          "unknown": "El servidor rechazó la venta."
+        },
+        "retryNow": "Reintentar ahora",
+        "discard": "Descartar",
+        "discardTitle": "¿Descartar esta venta?",
+        "discardDescription": "Venta del {time} por {total} ({count, plural, one {# producto} other {# productos}}, {methods}). Se borra de este dispositivo y no se carga en el sistema. Queda registrado quién la descartó. Esto no se puede deshacer.",
+        "discardConfirm": "Descartar venta",
+        "discarded": "Venta descartada y registrada en la actividad.",
+        "discardError": "No se pudo descartar la venta. Revisá tu conexión y tus permisos.",
+        "alertTitle": "Venta cobrada sin conexión",
+        "alertWhen": "Se cobró el {queuedAt} y se subió el {syncedAt}.",
+        "alertSynced": "Se subió el {syncedAt}.",
+        "warnings": {
+          "priceDifference": "{product}: en el mostrador se cobró {charged}, pero el precio vigente era {expected}.",
+          "totalDifference": "El total cobrado fue {charged}; con los precios vigentes daba {expected}.",
+          "paymentShort": "Faltaron {missing} por cobrar.",
+          "paymentOverNonCash": "Se cobraron {excess} de más con un medio que no es efectivo.",
+          "belowMinimum": "La venta no llegó al mínimo de compra ({minimum}).",
+          "methodNotEnabled": "Se usó el medio de pago \"{method}\", que no está habilitado en la tienda.",
+          "queuedTooOld": "Se subió más de 72 horas después de cobrarse ({queuedAt})."
+        },
+        "listIconTooltip": "Cobrada sin conexión, con avisos. Abrí la orden para verlos."
       }
     },
     "media": {
@@ -3760,6 +3807,7 @@
         "collapse": "Contraer historial",
         "events": {
           "CREATED": "Orden creada",
+          "CREATED_OFFLINE": "Venta cobrada sin conexión",
           "STATUS_CHANGED": "Orden completada",
           "PAYMENT_UPDATED": "Pago registrado",
           "PAYMENT_PARTIAL": "Pago parcial",
