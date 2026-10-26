@@ -4,7 +4,7 @@
 
 **Cómo mantenerlo:** al mergear una rama de refactor, agregar una fila a la sección 3 y, si hubo una decisión nueva o una opción descartada, a la sección 4. Los análisis largos viven en `agent-os/audits/` y el plan de ramas en `agent-os/branch-plan.md`; este archivo es el resumen que enlaza todo.
 
-Última actualización: 2026-10-25, `dev` v0.105.7.
+Última actualización: 2026-10-25, `dev` v0.105.8.
 
 ---
 
@@ -115,7 +115,7 @@ Informe de origen (grep, no lectura línea a línea): `agent-os/audits/global-co
 | v0.105.5 | `refactor/markdown-editor-shared` (3u) | Editor de markdown global (`MarkdownEditor` y `useMarkdownOutline`): los formularios legales de plataforma y de tienda dejan de repetir el índice de secciones, el truco de scroll y el diálogo de vista previa; cada uno conserva su acción de publicar y la tienda su guía. Unas 150 líneas menos. En celular el índice y la vista previa pasan a una sola columna |
 | v0.105.6 | `refactor/confirm-dialog-adoption` (3f, rama 1) | Los 9 diálogos de confirmación armados a mano (borrar y duplicar producto, borrar variante, convertir a producto simple) pasan a `ConfirmDialog` en 5 archivos: se ven igual, con botones de tamaño normal y hoja inferior en celular. Incluye el análisis de 3f (`agent-os/audits/overlays-3f.md`) |
 | v0.105.7 | `fix/confirm-before-destructive` (3f, rama 2) | Ahora piden confirmación (`ConfirmDialog`) tres acciones que se ejecutaban con un solo clic: desconectar MercadoPago, borrar una imagen de la galería de perfil y borrar un tema de la tienda. En la galería, el tacho de borrar ahora se ve siempre en celular (antes solo aparecía al pasar el mouse) |
-| (en revisión) | `refactor/image-lightbox` (3f, rama 3) | `ImageLightbox` global sobre el `Dialog` (con Escape, foco atrapado y scroll bloqueado) usado en la galería de imágenes del detalle de producto; el formulario de contacto de la landing pasa del `Drawer` crudo al `Dialog` global (`contact-form-dialog`, sin el `✕` hecho a mano). La galería de la tienda pública no se toca |
+| v0.105.8 | `refactor/image-lightbox` (3f, rama 3) | `ImageLightbox` global sobre el `Dialog` (con Escape, foco atrapado y scroll bloqueado) usado en la galería de imágenes del detalle de producto; el formulario de contacto de la landing pasa del `Drawer` crudo al `Dialog` global (`contact-form-dialog`, sin el `✕` hecho a mano). La galería de la tienda pública no se toca |
 
 ---
 
@@ -186,7 +186,7 @@ Ver `agent-os/audits/native-buttons-c-d.md` (botones restantes) y `agent-os/audi
 | La fila de notificación de los popovers se unifica dentro de la 3g (`BellPopover`), no en una rama aparte | Pendiente |
 | Diferido (feature, no refactor): método propio con nombre en cada pago y cuenta corriente de clientes. Análisis en `agent-os/audits/custom-payment-methods-and-customer-accounts.md` | Diferido |
 | Deuda: `features/product-expiry/actions/get-nearest-expiry-batch.action.ts` usa Prisma directo; pasarlo a `data` y `service` (la acción de días de aviso ya se corrigió) | Pendiente |
-| 3f overlays (diálogos de confirmación propios frente a `ConfirmDialog`, confirmar antes de desconectar MercadoPago / borrar imagen / borrar tema, lightbox, drawers crudos) | Analizada (ver `agent-os/audits/overlays-3f.md`). Rama 1 `confirm-dialog-adoption` hecha (v0.105.6); rama 2 `confirm-before-destructive` hecha (v0.105.7); rama 3 `image-lightbox` (incluye el formulario de contacto) en revisión |
+| 3f overlays (diálogos de confirmación propios frente a `ConfirmDialog`, confirmar antes de desconectar MercadoPago / borrar imagen / borrar tema, lightbox, drawers crudos) | Analizada (ver `agent-os/audits/overlays-3f.md`). Rama 1 `confirm-dialog-adoption` hecha (v0.105.6); rama 2 `confirm-before-destructive` hecha (v0.105.7); rama 3 `image-lightbox` (incluye el formulario de contacto) hecha (v0.105.8). Serie 3f cerrada. Quedan: cambiar el visor de `ProductImageGallery` (compartido con la tienda pública) por `ImageLightbox` cuando el compañero termine su estilo; `contact-form-dialog` y `hero-section*` solo los usa la landing vieja `page.legacy.tsx`, candidata a borrarse |
 | 3g `BellPopover` y `StatusSelect`; 3h superficies y skeletons; 3i estados globales (vacío, error, carga); 3l navegación con idioma | Pendiente |
 | 3k formato de fechas y números (sub-ramas 3k-a a 3k-e) | Análisis hecho |
 | Cargas de imagen sin criterio común (rama de media, aún sin número): definir qué capacidades lleva cada tipo de carga (una imagen, un conjunto, una elegida de una biblioteca): galería de archivos, recorte no destructivo (por coordenadas, sin tocar la original), quitar fondo (`@imgly/background-removal`, hoy solo en producto, `MediaField`, crear tienda y logo; no en el encabezado de la tienda ni en el perfil), borrado con confirmación (`useMediaManager.removeItem` borra el archivo sin preguntar). Antes de implementar, análisis con tabla de capacidades por pantalla | Pendiente (análisis primero) |
