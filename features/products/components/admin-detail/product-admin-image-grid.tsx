@@ -98,11 +98,10 @@ export function ProductAdminImageGrid({
               return (
                 <button
                   key={image.id}
-                  className={`relative aspect-square overflow-hidden rounded-md bg-muted transition-all ${
-                    isSelected
-                      ? "outline-2 -outline-offset-2 outline-primary"
-                      : "opacity-30 hover:opacity-100"
-                  }`}
+                  className={cn(
+                    "relative aspect-square overflow-hidden rounded-md bg-muted transition-all",
+                    !isSelected && "opacity-30 hover:opacity-100",
+                  )}
                   onClick={() => setSelectedIndex(index)}
                   aria-label={t("thumbnailAria", {
                     index: index + 1,
@@ -118,6 +117,9 @@ export function ProductAdminImageGrid({
                     style={getCropStyle(resolveCropCoords(image))}
                     sizes="25vw"
                   />
+                  {isSelected && (
+                    <span className="pointer-events-none absolute inset-0 rounded-md ring-2 ring-inset ring-primary" />
+                  )}
                   {isLastAndHasMore && (
                     <div className="absolute inset-0 flex items-center justify-center bg-black/60">
                       <span className="text-sm font-semibold text-white">
