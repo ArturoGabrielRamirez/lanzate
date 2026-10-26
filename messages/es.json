@@ -2270,6 +2270,8 @@
         "item": "ítem",
         "items": "ítems",
         "subtotal": "Subtotal",
+        "discount": "Descuento",
+        "estimatedPrice": "Precio estimado: no se pudo confirmar con el servidor",
         "tax": "IVA ({rate})",
         "total": "Total",
         "addItemsToCheckout": "Agregar ítems para cobrar",

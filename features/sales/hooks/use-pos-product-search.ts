@@ -5,10 +5,14 @@ import { useState } from 'react'
 
 import { getProductsAction } from '@/features/products/actions/get-products.action'
 import type { ProductListItem } from '@/features/products/types/product.types'
+import { getPosVariantPricesAction } from '@/features/sales/actions/get-pos-variant-prices.action'
+import type { PosVariantPrice } from '@/features/sales/types/pos-cart-pricing.types'
 
 export function usePosProductSearch(storeId: string | null, branchId: string | null) {
   const [query, setQuery] = useState('')
   const [results, setResults] = useState<ProductListItem[]>([])
+  // Campaign prices per variantId for the current results — display only
+  const [prices, setPrices] = useState<Record<string, PosVariantPrice>>({})
   const [isPending, startTransition] = useTransition()
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -17,6 +21,7 @@ export function usePosProductSearch(storeId: string | null, branchId: string | n
 
     if (!storeId || query.trim() === '') {
       setResults([])
+      setPrices({})
       return
     }
 
@@ -32,9 +37,18 @@ export function usePosProductSearch(storeId: string | null, branchId: string | n
         })
 
         if (!result.hasError && result.payload) {
-          setResults(result.payload.data)
+          const products = result.payload.data
+          setResults(products)
+
+          // One batch with the single price rule; if it fails, list prices are shown
+          const items = products.flatMap((p) => p.variants.map((v) => ({ variantId: v.id, productId: p.id })))
+          const priceResult = items.length > 0
+            ? await getPosVariantPricesAction({ storeId, items }).catch(() => null)
+            : null
+          setPrices(priceResult && !priceResult.hasError && priceResult.payload ? priceResult.payload : {})
         } else {
           setResults([])
+          setPrices({})
         }
       })
     }, 300)
@@ -44,5 +58,5 @@ export function usePosProductSearch(storeId: string | null, branchId: string | n
     }
   }, [query, storeId, branchId])
 
-  return { query, setQuery, results, isPending }
+  return { query, setQuery, results, prices, isPending }
 }

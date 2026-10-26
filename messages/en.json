@@ -2261,6 +2261,8 @@
         "item": "item",
         "items": "items",
         "subtotal": "Subtotal",
+        "discount": "Discount",
+        "estimatedPrice": "Estimated price: could not confirm with the server",
         "tax": "Tax ({rate})",
         "total": "Total",
         "addItemsToCheckout": "Add items to checkout",

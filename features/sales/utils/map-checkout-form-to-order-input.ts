@@ -8,6 +8,7 @@ export function mapCheckoutFormToOrderInput({
   branchId,
   clientReferenceId,
   posDeviceId,
+  expectedTotal,
 }: MapCheckoutFormToOrderInputParams): PosOrderInput {
   const {
     checkoutMode,
@@ -34,7 +35,11 @@ export function mapCheckoutFormToOrderInput({
       variantId: item.variantId,
       quantity: item.quantity,
       price: item.price,
+      // What the cashier saw — the server compares it, never charges it
+      expectedUnitPrice: item.eventPrice ?? item.price,
+      expectedSaleEventId: item.saleEventId ?? null,
     })),
+    expectedTotal,
   }
 
   // Customer info — only include non-empty values

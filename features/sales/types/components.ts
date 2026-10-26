@@ -101,8 +101,10 @@ export interface PosCheckoutFooterProps {
   cartItems: CartItem[]
   taxRate: number
   fulfillmentType: 'PICKUP' | 'DELIVERY'
-  shippingCost: number
-  shippingFlatRate: number | null
+  /** Server cart preview totals (or the local estimate). */
+  totals: import('@/features/sales/types/order-totals.types').OrderTotals
+  /** The last preview failed — totals are a local estimate. */
+  isEstimated: boolean
   minimumOrderAmount?: number | null
   onFulfillmentToggle: () => void
   onCheckout: () => void
@@ -138,7 +140,8 @@ export interface PosSearchResultsProps {
 }
 
 export interface PaymentItemProps {
-  cartTotal: number
+  /** Order total (server preview): products after discounts + tax + shipping. */
+  orderTotal: number
   activeMethods: CheckoutPaymentMethod[]
   methodLabels: Record<string, string>
   multiplePaymentsEnabled: boolean

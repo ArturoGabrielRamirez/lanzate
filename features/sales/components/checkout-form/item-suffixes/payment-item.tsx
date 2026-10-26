@@ -38,7 +38,7 @@ import {
 import { cn } from '@/features/shadcn/utils/cn'
 
 
-export function PaymentItem({ cartTotal, activeMethods, methodLabels, multiplePaymentsEnabled, isLoadingMethods }: PaymentItemProps) {
+export function PaymentItem({ orderTotal, activeMethods, methodLabels, multiplePaymentsEnabled, isLoadingMethods }: PaymentItemProps) {
   const tPay = useTranslations('store.sales.pos')
   const { values, setValues } = usePosCheckoutContext()
   const isMobile = useIsMobile()
@@ -65,7 +65,7 @@ export function PaymentItem({ cartTotal, activeMethods, methodLabels, multiplePa
     [values.payments]
   )
 
-  const remaining = cartTotal - allocatedTotal
+  const remaining = orderTotal - allocatedTotal
 
   const addPaymentRow = useCallback(() => {
     setValues({
@@ -154,7 +154,7 @@ export function PaymentItem({ cartTotal, activeMethods, methodLabels, multiplePa
                             updatePaymentRow(values.payments[0].id, { method })
                           } else {
                             setValues({
-                              payments: [{ id: nanoid(), method, amount: cartTotal.toFixed(2) }],
+                              payments: [{ id: nanoid(), method, amount: orderTotal.toFixed(2) }],
                             })
                           }
                           setOpen(false)
@@ -206,7 +206,7 @@ export function PaymentItem({ cartTotal, activeMethods, methodLabels, multiplePa
                   <div className="flex flex-col gap-3">
                     <BalanceBar
                       allocatedTotal={allocatedTotal}
-                      cartTotal={cartTotal}
+                      orderTotal={orderTotal}
                       modeAllowsPartial={modeAllowsPartial}
                       modeRequiresPayment={modeRequiresPayment}
                       t={tPay}
@@ -275,7 +275,7 @@ export function PaymentItem({ cartTotal, activeMethods, methodLabels, multiplePa
                               {
                                 id: nanoid(),
                                 method: values.payments[0]?.method ?? 'CASH',
-                                amount: cartTotal.toFixed(2),
+                                amount: orderTotal.toFixed(2),
                               },
                             ],
                           })

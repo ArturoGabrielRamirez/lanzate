@@ -6,8 +6,7 @@ import { BAR_SEGMENTS } from '@/features/sales/constants/checkout-form'
 import type { BalanceBarProps } from '@/features/sales/types/checkout-form.types'
 import { cn } from '@/features/shadcn/utils/cn'
 
-export function BalanceBar({ allocatedTotal, cartTotal, shippingTotal = 0, modeAllowsPartial, modeRequiresPayment, t }: BalanceBarProps) {
-  const orderTotal = cartTotal + shippingTotal
+export function BalanceBar({ allocatedTotal, orderTotal, modeAllowsPartial, modeRequiresPayment, t }: BalanceBarProps) {
   const ratio = orderTotal > 0 ? allocatedTotal / orderTotal : 0
   const filled = Math.min(Math.round(ratio * BAR_SEGMENTS), BAR_SEGMENTS)
   const isBalanced = Math.abs(allocatedTotal - orderTotal) < 0.01

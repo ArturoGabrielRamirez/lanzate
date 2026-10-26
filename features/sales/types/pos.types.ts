@@ -61,6 +61,8 @@ export interface CartItem {
   eventPrice?: number
   /** Display name of the winning sale event */
   activeEventName?: string
+  /** Id of the winning sale event — sent to the server as expectedSaleEventId */
+  saleEventId?: string
   /** Computed expiry status from the nearest batch — only set when product tracks expiry */
   expiryStatus?: ExpiryStatus
 }
@@ -83,6 +85,10 @@ export interface PosVariantResult {
   sku: string
   price: number
   cost: number
+  /** Campaign price from the single price rule — undefined when no campaign applies */
+  eventPrice?: number
+  /** Name of the campaign driving eventPrice */
+  activeEventName?: string
   totalStock: number
   /** Combined product+variant "Stock ilimitado" check — see isVariantInventoryTracked. */
   trackInventory: boolean

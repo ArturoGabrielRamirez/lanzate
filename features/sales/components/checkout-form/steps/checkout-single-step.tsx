@@ -64,7 +64,7 @@ import { cn } from '@/features/shadcn/utils/cn'
 import { getStoreBranchesAction } from '@/features/stores/actions/get-store-branches.action'
 
 
-export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeliveryError, branchPaymentMethods, checkoutSettings, mpFeeRate, onClearCart, onMpQrPaid }: CheckoutSingleStepProps) {
+export function CheckoutSingleStep({ orderTotal, storeId, showDeliveryError, branchPaymentMethods, checkoutSettings, mpFeeRate, onClearCart, onMpQrPaid }: CheckoutSingleStepProps) {
   const tPay = useTranslations('store.sales.pos')
   const tCheckout = useTranslations('store.sales.pos.checkout')
   const tMpQr = useTranslations('store.sales.pos.payment.mpQr')
@@ -117,7 +117,6 @@ export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeli
     [values.payments]
   )
 
-  const orderTotal = cartTotal + (shippingTotal ?? 0)
   const remaining = orderTotal - allocatedTotal
 
   const isBalanced = Math.abs(allocatedTotal - orderTotal) < 0.01
@@ -359,7 +358,7 @@ export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeli
     setValues({
       payments: [{ id: nanoid(), method: activeMethods[0], amount: orderTotal.toFixed(2) }],
     })
-  }, [modeRequiresPayment, activeMethods, cartTotal, values.payments.length, setValues])
+  }, [modeRequiresPayment, activeMethods, orderTotal, values.payments.length, setValues])
 
   const isDelivery = values.fulfillmentType === 'DELIVERY'
 
@@ -411,7 +410,7 @@ export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeli
             label={tCheckout('order.typeLabel')}
             description={tCheckout(`modes.${values.checkoutMode}.label`)}
           />
-          <PaymentItem cartTotal={cartTotal} activeMethods={activeMethods} methodLabels={methodLabels} multiplePaymentsEnabled={multiplePaymentsEnabled} isLoadingMethods={branchPaymentMethods === null} />
+          <PaymentItem orderTotal={orderTotal} activeMethods={activeMethods} methodLabels={methodLabels} multiplePaymentsEnabled={multiplePaymentsEnabled} isLoadingMethods={branchPaymentMethods === null} />
           {(() => {
             const method = values.payments[0]?.method
             if (method !== 'TRANSFER' && method !== 'MERCADOPAGO') return null
@@ -529,8 +528,7 @@ export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeli
         </div>
         <BalanceBar
           allocatedTotal={allocatedTotal}
-          cartTotal={cartTotal}
-          shippingTotal={shippingTotal}
+          orderTotal={orderTotal}
           modeAllowsPartial={modeAllowsPartial}
           modeRequiresPayment={modeRequiresPayment}
           t={tPay}

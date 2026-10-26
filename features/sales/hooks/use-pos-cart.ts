@@ -4,10 +4,9 @@ import { useTranslations } from 'next-intl'
 import { useCallback, useState } from 'react'
 import { toast } from 'sonner'
 
-import { resolveEffectivePriceAction } from '@/features/sale-events/actions/resolve-effective-price.action'
 import type { CartItem, PosVariantResult } from '@/features/sales/types'
 
-export function usePosCart(storeId?: string) {
+export function usePosCart() {
   const t = useTranslations('store.sales.pos')
   const [cartItems, setCartItems] = useState<CartItem[]>([])
 
@@ -36,7 +35,7 @@ export function usePosCart(storeId?: string) {
     })
   }, [t])
 
-  const handleAddToCart = useCallback(async (variant: PosVariantResult) => {
+  const handleAddToCart = useCallback((variant: PosVariantResult) => {
     if (variant.trackInventory && variant.totalStock <= 0) return
 
     const displayName = variant.variantLabel
@@ -60,33 +59,13 @@ export function usePosCart(storeId?: string) {
         cost: variant.cost,
         quantity: 1,
         imageUrl: variant.imageUrl ?? undefined,
+        // Campaign price from the search results; the cart preview confirms it
+        eventPrice: variant.eventPrice,
+        activeEventName: variant.activeEventName,
       }]
     })
     toast.success(t('addedToCart'), { description: variant.productName })
-
-    // Resolve event price asynchronously — update the cart item if a price is found
-    if (storeId) {
-      resolveEffectivePriceAction(variant.variantId, storeId)
-        .then((result) => {
-          if (!result.hasError && result.payload) {
-            const { effectivePrice, eventName } = result.payload as {
-              effectivePrice: number;
-              eventName: string;
-            }
-            setCartItems((items) =>
-              items.map((item) =>
-                item.id === variant.variantId
-                  ? { ...item, eventPrice: effectivePrice, activeEventName: eventName }
-                  : item
-              )
-            )
-          }
-        })
-        .catch(() => {
-          // Price resolution failure is non-critical — item stays with base price
-        })
-    }
-  }, [storeId, t])
+  }, [t])
 
   return { cartItems, setCartItems, handleIncrease, handleDecrease, handleRemove, handleAddToCart }
 }

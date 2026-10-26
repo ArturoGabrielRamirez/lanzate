@@ -148,8 +148,18 @@ export function PosSearchResults({ query, onChange, onScan, results, isPending, 
                           title={variant.productName}
                           description={
                             <span className="flex flex-col gap-0.5">
-                              <span className="flex gap-1">
-                                <span>{formatCurrency(variant.price)}</span>
+                              <span className="flex flex-wrap items-center gap-1">
+                                {variant.eventPrice !== undefined ? (
+                                  <>
+                                    <span>{formatCurrency(variant.eventPrice)}</span>
+                                    <span className="line-through text-muted-foreground/60">{formatCurrency(variant.price)}</span>
+                                    {variant.activeEventName && (
+                                      <Badge variant="warning" size="sm">{variant.activeEventName}</Badge>
+                                    )}
+                                  </>
+                                ) : (
+                                  <span>{formatCurrency(variant.price)}</span>
+                                )}
                                 <span className="text-muted-foreground/60">·</span>
                               </span>
                               <span className={isOutOfStock ? 'text-destructive' : 'text-muted-foreground'}>

@@ -17,6 +17,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, setDefaultTimeou
 import { ORDER_ERROR_MESSAGES } from '@/features/sales/constants/messages'
 import { addOrderPaymentData } from '@/features/sales/data/add-order-payment.data'
 import { createPosOrderService } from '@/features/sales/services/create-pos-order.service'
+import { previewPosCartService } from '@/features/sales/services/preview-pos-cart.service'
 import type { PosOrderInput } from '@/features/sales/types'
 import { PosOrderError } from '@/features/sales/utils/pos-order-error'
 import { prisma } from '@/lib/prisma'
@@ -298,6 +299,56 @@ describe('POS server pricing — offline replays', () => {
           offlineQueuedAt: new Date(Date.now() - 60_000).toISOString(),
         }),
       ),
+    ).rejects.toThrow(ORDER_ERROR_MESSAGES.NOT_FOUND)
+  })
+})
+
+describe('POS cart preview', () => {
+  it('returns the same totals the sale will charge (campaign + tax)', async () => {
+    await prisma.store.update({ where: { id: storeId }, data: { taxRate: 21 } })
+    await prisma.saleEvent.create({
+      data: { storeId, name: 'Finde 20%', discountType: 'PERCENTAGE', value: new Prisma.Decimal(20), scope: 'ALL_STORE', startAt: new Date(Date.now() - 3600_000) },
+    })
+
+    const preview = await previewPosCartService({
+      storeId,
+      branchId,
+      items: [{ variantId, productId, quantity: 2 }],
+      fulfillmentType: 'PICKUP',
+      checkoutMode: 'PAID',
+    })
+
+    expect(preview.lines[0]).toMatchObject({ variantId, listPrice: 1000, effectivePrice: 800, eventName: 'Finde 20%' })
+    expect(preview.totals).toMatchObject({ subtotal: 2000, discountTotal: 400, taxTotal: 336, total: 1936 })
+
+    const result = await createPosOrderService(
+      userId,
+      sale({
+        items: [{
+          variantId,
+          productId,
+          quantity: 2,
+          price: 1000,
+          expectedUnitPrice: preview.lines[0].effectivePrice,
+          expectedSaleEventId: preview.lines[0].saleEventId,
+        }],
+        payments: [{ method: 'CASH', amount: preview.totals.total }],
+        expectedTotal: preview.totals.total,
+      }),
+    )
+    expect(result.total).toBe(preview.totals.total)
+    expect(result.paymentStatus).toBe('PAID')
+  })
+
+  it('does not create any order', async () => {
+    const before = await prisma.order.count({ where: { storeId } })
+    await previewPosCartService({ storeId, branchId, items: [{ variantId, productId, quantity: 1 }], fulfillmentType: 'PICKUP', checkoutMode: 'PAID' })
+    expect(await prisma.order.count({ where: { storeId } })).toBe(before)
+  })
+
+  it('rejects a variant of another store', async () => {
+    await expect(
+      previewPosCartService({ storeId, branchId, items: [{ variantId: foreignVariantId, productId: foreignProductId, quantity: 1 }], fulfillmentType: 'PICKUP', checkoutMode: 'PAID' }),
     ).rejects.toThrow(ORDER_ERROR_MESSAGES.NOT_FOUND)
   })
 })

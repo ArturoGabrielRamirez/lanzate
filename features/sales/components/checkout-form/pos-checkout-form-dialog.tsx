@@ -13,7 +13,7 @@ export function PosCheckoutFormDialog({
   cartItems,
   storeId,
   branchId,
-  taxRate,
+  pricing,
   onSuccess,
   onClearCart,
 }: PosCheckoutFormDialogProps) {
@@ -49,7 +49,7 @@ export function PosCheckoutFormDialog({
             cartItems={cartItems}
             storeId={storeId}
             branchId={branchId}
-            taxRate={taxRate}
+            pricing={pricing}
             onSuccess={handleSuccess}
             onClearCart={onClearCart}
           />

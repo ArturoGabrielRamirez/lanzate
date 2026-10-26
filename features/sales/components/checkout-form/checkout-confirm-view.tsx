@@ -28,7 +28,7 @@ import type { CheckoutConfirmViewProps } from '@/features/sales/types/checkout-f
 import { formatScheduledFor } from '@/features/sales/utils/scheduled-date'
 
 export function CheckoutConfirmView({
-  cartTotal,
+  orderTotal,
   cartItems,
   isSubmitting,
   onConfirm,
@@ -83,7 +83,7 @@ export function CheckoutConfirmView({
           iconVariant="primary"
           layout="horizontal"
           label={tCheckout(`modes.${values.checkoutMode}.label`)}
-          description={`${totalItems} ${totalItems === 1 ? tCheckout('confirmView.itemSingular') : tCheckout('confirmView.itemPlural')} · $${cartTotal.toFixed(2)}`}
+          description={`${totalItems} ${totalItems === 1 ? tCheckout('confirmView.itemSingular') : tCheckout('confirmView.itemPlural')} · $${orderTotal.toFixed(2)}`}
         />
 
         <Item

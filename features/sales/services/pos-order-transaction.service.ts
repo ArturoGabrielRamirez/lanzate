@@ -4,7 +4,6 @@ import { Prisma } from '@prisma/client'
 
 import type { PrismaTransactionClient } from '@/features/global/types'
 import { deductBatchInventoryFifo, InsufficientBatchStockError } from '@/features/product-expiry/utils/deduct-batch-inventory-fifo'
-import { resolveEffectivePricesBatch } from '@/features/sale-events/services/resolve-effective-prices-batch.service'
 import { ORDER_ERROR_MESSAGES, ORDER_VALIDATION_MESSAGES } from '@/features/sales/constants/messages'
 import { addOrderPaymentData } from '@/features/sales/data/add-order-payment.data'
 import { createOrderFulfillmentsData } from '@/features/sales/data/create-order-fulfillments.data'
@@ -15,10 +14,10 @@ import { getLastSaleNumberData } from '@/features/sales/data/get-last-sale-numbe
 import { getPosOrderContextData } from '@/features/sales/data/get-pos-order-context.data'
 import { reserveOrderInventoryData } from '@/features/sales/data/reserve-order-inventory.data'
 import { validateVariantAvailabilityData } from '@/features/sales/data/validate-variant-availability.data'
-import type { PosOrderInput, PosOrderResult, PricedPosOrderLine } from '@/features/sales/types'
+import { pricePosCartService } from '@/features/sales/services/price-pos-cart.service'
+import type { PosOrderInput, PosOrderResult } from '@/features/sales/types'
 import type { OfflineSaleWarning } from '@/features/sales/types/pos-order-rules.types'
 import { checkPaymentMethodsAllowed } from '@/features/sales/utils/check-payment-methods-allowed'
-import { computeOrderTotals } from '@/features/sales/utils/compute-order-totals'
 import { createOrderEventData } from '@/features/sales/utils/create-order-event-data'
 import { detectPriceChanges } from '@/features/sales/utils/detect-price-changes'
 import { PosOrderError } from '@/features/sales/utils/pos-order-error'
@@ -35,9 +34,9 @@ import { prisma } from '@/lib/prisma'
  *
  * ─── Pricing (the server never trusts amounts from the screen) ─────────────
  *
- * 1. resolveEffectivePricesBatch — list + campaign price per variant (store-scoped,
- *    campaigns evaluated now, or at the offline moment for queued sales)
- * 2. computeOrderTotals      — subtotal/discount/tax/shipping/total from store config
+ * 1–2. pricePosCartService — list + campaign price per line (store-scoped, campaigns
+ *    evaluated now, or at the offline moment for queued sales) and totals from the
+ *    store config. The cart preview the screen shows uses the same service.
  * 3. detectPriceChanges      — compares against what the cashier saw (PROMO_ENDED /
  *    PRICES_CHANGED); minimum order (except quotes)
  * 4. validatePosPayments + checkPaymentMethodsAllowed — coverage, cash change kept
@@ -154,49 +153,17 @@ export async function createPosOrderTransaction(
       warnings.push({ code: 'QUEUED_TOO_OLD', queuedAt: moment.queuedAt.toISOString() })
     }
 
-    // 1. Price every line server-side (store-scoped; campaigns at `moment.at`)
-    const resolvedPrices = await resolveEffectivePricesBatch(
-      items.flatMap((i) => (i.variantId ? [{ variantId: i.variantId, productId: i.productId }] : [])),
+    // 1–2. Price every line and compute totals — same service the cart preview uses
+    const { lines: pricedLines, totals } = await pricePosCartService({
       storeId,
-      { tx, at: moment.at },
-    )
-
-    const pricedLines: Array<PricedPosOrderLine & { saleEventId: string | null }> = items.map((item) => {
-      if (item.variantId) {
-        const resolved = resolvedPrices.get(item.variantId)
-        if (!resolved) throw new Error(ORDER_ERROR_MESSAGES.NOT_FOUND)
-        return {
-          item,
-          listPrice: resolved.listPrice,
-          effectivePrice: resolved.effectivePrice,
-          saleEventId: resolved.saleEventId,
-        }
-      }
-      // Custom item (precio libre) — no catalog price, no campaign
-      if (item.customUnitPrice == null) {
-        throw new Error(`customUnitPrice is required for item without variantId (productId: ${item.productId})`)
-      }
-      return { item, listPrice: item.customUnitPrice, effectivePrice: item.customUnitPrice, saleEventId: null }
-    })
-
-    // 2. Totals with the store/branch configuration
-    const totals = computeOrderTotals({
-      lines: pricedLines.map((line, index) => ({
-        key: String(index),
-        listPrice: line.listPrice,
-        effectivePrice: line.effectivePrice,
-        quantity: line.item.quantity,
-      })),
-      taxRate: context.taxRate,
-      shipping: {
-        fulfillmentType,
-        branchFlatRate: branch.deliveryFlatRate != null ? Number(branch.deliveryFlatRate) : null,
-        branchFreeAbove: branch.deliveryFreeAbove != null ? Number(branch.deliveryFreeAbove) : null,
-        storeFlatRate: context.settings.shippingFlatRate,
-        storeFreeAbove: context.settings.shippingFreeAbove,
-      },
-      // Quotes are not sales yet — the minimum does not apply to them
-      minimumOrderAmount: checkoutMode === 'QUOTE' ? null : context.settings.minimumOrderAmount,
+      items,
+      fulfillmentType,
+      checkoutMode,
+      branchFlatRate: branch.deliveryFlatRate != null ? Number(branch.deliveryFlatRate) : null,
+      branchFreeAbove: branch.deliveryFreeAbove != null ? Number(branch.deliveryFreeAbove) : null,
+      context,
+      at: moment.at,
+      tx,
     })
 
     // 3. Did prices change since the cashier built the cart?

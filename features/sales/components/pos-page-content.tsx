@@ -33,6 +33,7 @@ import { useFullscreen } from '@/features/sales/hooks/use-fullscreen'
 import { useOfflineOrderSync } from '@/features/sales/hooks/use-offline-order-sync'
 import { usePosBarcodeHandler } from '@/features/sales/hooks/use-pos-barcode-handler'
 import { usePosCart } from '@/features/sales/hooks/use-pos-cart'
+import { usePosCartPricing } from '@/features/sales/hooks/use-pos-cart-pricing'
 import { usePosProductSearch } from '@/features/sales/hooks/use-pos-product-search'
 import { usePosSaleNumber } from '@/features/sales/hooks/use-pos-sale-number'
 import { usePosZustandSync } from '@/features/sales/hooks/use-pos-zustand-sync'
@@ -40,8 +41,8 @@ import { useSelectedBranch } from '@/features/sales/hooks/use-selected-branch'
 import { useSelectedStore } from '@/features/sales/hooks/use-selected-store'
 import type { PosStore, PosVariantResult } from '@/features/sales/types'
 import type { PosCheckoutFormState } from '@/features/sales/types/checkout-form.types'
-import { calculateShippingCost } from '@/features/sales/utils/calculate-shipping-cost'
 import { resolveBranchFulfillmentOptions } from '@/features/sales/utils/resolve-branch-fulfillment-options'
+import { resyncSinglePaymentRow } from '@/features/sales/utils/resolve-pos-order-error'
 import { useIsMobile } from '@/features/shadcn/hooks/use-mobile'
 import { cn } from '@/features/shadcn/utils/cn'
 import { getStoreCheckoutSettingsAction } from '@/features/stores/actions/get-store-checkout-settings.action'
@@ -78,8 +79,27 @@ function PosPageContentBody() {
   const effectiveFulfillmentType = fulfillmentOptions.resolvedFulfillmentType
 
   const { nextSaleNumber, refresh: fetchNextSaleNumber } = usePosSaleNumber(storeId)
-  const { query, setQuery, results, isPending } = usePosProductSearch(storeId ?? null, branchId ?? null)
-  const { cartItems, setCartItems, handleIncrease, handleDecrease, handleRemove, handleAddToCart } = usePosCart(storeId ?? undefined)
+  const { query, setQuery, results, prices: searchPrices, isPending } = usePosProductSearch(storeId ?? null, branchId ?? null)
+  const { cartItems, setCartItems, handleIncrease, handleDecrease, handleRemove, handleAddToCart } = usePosCart()
+  // While the checkout is open its modality/mode drive the price (shipping, minimum);
+  // otherwise the footer toggle and the store's default mode do.
+  const checkoutFulfillmentType = resolveBranchFulfillmentOptions(
+    selectedBranch,
+    selectedStore?.defaultFulfillmentType,
+    checkoutValues.fulfillmentType
+  ).resolvedFulfillmentType
+  const pricing = usePosCartPricing({
+    storeId,
+    branchId,
+    cartItems,
+    setCartItems,
+    fulfillmentType: isCheckoutOpen ? checkoutFulfillmentType : effectiveFulfillmentType,
+    checkoutMode: isCheckoutOpen
+      ? checkoutValues.checkoutMode
+      : ((selectedStore?.defaultCheckoutMode as PosCheckoutFormState['checkoutMode']) || 'PAID'),
+    taxRate,
+    minimumOrderAmount: checkoutSettings?.minimumOrderAmount ?? null,
+  })
   const { isScanning, handleScan, scanInputRef } = usePosBarcodeHandler({
     storeId,
     isCheckoutOpen,
@@ -143,6 +163,13 @@ function PosPageContentBody() {
       sku: variant.sku,
       price: variant.price,
       cost: 0,
+      // Campaign price (display) — the cart preview confirms what is charged
+      ...(searchPrices[variant.id]?.saleEventId
+        ? {
+            eventPrice: searchPrices[variant.id].effectivePrice,
+            activeEventName: searchPrices[variant.id].eventName ?? undefined,
+          }
+        : {}),
       totalStock: variant.totalStock,
       trackInventory: product.trackInventory && variant.trackInventory,
       imageUrl: product.images[0]?.url ?? null,
@@ -170,24 +197,23 @@ function PosPageContentBody() {
   const handleCheckout = useCallback(() => {
     if (!storeId || !branchId) return
     if (cartItems.length === 0) return
-    const subtotal = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0)
-    const shipping = calculateShippingCost(
-      subtotal,
-      effectiveFulfillmentType,
-      checkoutSettings?.shippingFlatRate,
-      checkoutSettings?.shippingFreeAbove
-    )
-    const total = subtotal + shipping
+    // Prefill with the order total the server will charge (products after campaigns + tax + shipping)
+    const total = pricing.totals.total
     // Preserve the payment method the user already selected; only default to CASH on first open
     const existingMethod = checkoutValues.payments[0]?.method ?? 'CASH'
+    const payments = [{ id: nanoid(), method: existingMethod, amount: total.toFixed(2) }]
     setValues({
       checkoutMode: (selectedStore?.defaultCheckoutMode as PosCheckoutFormState['checkoutMode']) || 'PAID',
       pickupBranchId: effectiveFulfillmentType === 'PICKUP' ? branchId : '',
       fulfillmentType: effectiveFulfillmentType,
-      payments: [{ id: nanoid(), method: existingMethod, amount: total.toFixed(2) }],
+      payments,
     })
     openDialog()
-  }, [cartItems, branchId, storeId, selectedStore, effectiveFulfillmentType, checkoutSettings, setValues, openDialog, checkoutValues.payments])
+    // Always re-price on open; move the prefilled amount if the fresh total differs
+    void pricing.refresh().then((fresh) => {
+      if (fresh) setValues({ payments: resyncSinglePaymentRow(payments, total, fresh.totals.total) })
+    })
+  }, [cartItems, branchId, storeId, selectedStore, effectiveFulfillmentType, pricing, setValues, openDialog, checkoutValues.payments])
 
   useKeyboardShortcuts({
     isInPos: true,
@@ -422,13 +448,8 @@ function PosPageContentBody() {
                 cartItems={cartItems}
                 taxRate={taxRate}
                 fulfillmentType={effectiveFulfillmentType}
-                shippingCost={calculateShippingCost(
-                  cartItems.reduce((s, i) => s + i.price * i.quantity, 0),
-                  effectiveFulfillmentType,
-                  checkoutSettings?.shippingFlatRate,
-                  checkoutSettings?.shippingFreeAbove,
-                )}
-                shippingFlatRate={checkoutSettings?.shippingFlatRate ?? null}
+                totals={pricing.totals}
+                isEstimated={pricing.isEstimated}
                 minimumOrderAmount={checkoutSettings?.minimumOrderAmount ?? null}
                 onFulfillmentToggle={() => setFulfillmentType((p) => p === 'PICKUP' ? 'DELIVERY' : 'PICKUP')}
                 onCheckout={handleCheckout}
@@ -464,7 +485,7 @@ function PosPageContentBody() {
         cartItems={cartItems}
         storeId={storeId ?? ''}
         branchId={branchId ?? ''}
-        taxRate={taxRate}
+        pricing={pricing}
         onSuccess={() => {
           setCartItems([])
           fetchNextSaleNumber()

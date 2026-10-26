@@ -2,7 +2,7 @@
 
 import { CheckCircle2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { startTransition, useCallback, useEffect, useMemo, useState } from 'react'
+import { startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useHotkeys } from 'react-hotkeys-hook'
 import { toast } from 'sonner'
 
@@ -30,9 +30,9 @@ import { useSelectedStore } from '@/features/sales/hooks/use-selected-store'
 import { paymentCellFocus } from '@/features/sales/stores/payment-cell-focus'
 import { paymentNavActive } from '@/features/sales/stores/payment-nav-active'
 import type { PosCheckoutFormContentProps } from '@/features/sales/types/checkout-form.types'
-import { calculateShippingCost } from '@/features/sales/utils/calculate-shipping-cost'
 import { mapCheckoutFormToOrderInput } from '@/features/sales/utils/map-checkout-form-to-order-input'
 import { resolveBranchFulfillmentOptions } from '@/features/sales/utils/resolve-branch-fulfillment-options'
+import { resolvePosOrderErrorAction, resyncSinglePaymentRow } from '@/features/sales/utils/resolve-pos-order-error'
 import { getBranchPaymentMethodsAction } from '@/features/stores/actions/get-branch-payment-methods.action'
 import { getMainBranchPaymentMethodsAction } from '@/features/stores/actions/get-main-branch-payment-methods.action'
 import { usePosUiStore } from '@/features/sales/stores/pos-ui-store'
@@ -44,7 +44,7 @@ export function PosCheckoutFormContent({
   cartItems,
   storeId,
   branchId,
-  taxRate,
+  pricing,
   onSuccess,
   onClearCart,
 }: PosCheckoutFormContentProps) {
@@ -65,6 +65,17 @@ export function PosCheckoutFormContent({
   const [branchPaymentMethods, setBranchPaymentMethods] = useState<BranchPaymentMethodRow[] | null>(null)
   const [checkoutSettings, setCheckoutSettings] = useState<CheckoutSettingsRow | null>(null)
   const [showConfirm, setShowConfirm] = useState(false)
+  const [methodsReloadKey, setMethodsReloadKey] = useState(0)
+  // One sale = one clientReferenceId: generated when the checkout opens (this
+  // component mounts with the dialog) and reused on every confirm attempt, so a
+  // retry or a double Enter can never create two orders (server idempotency).
+  const [clientReferenceId] = useState(() =>
+    typeof crypto !== 'undefined' && 'randomUUID' in crypto
+      ? crypto.randomUUID()
+      : `${Date.now()}-${Math.random().toString(16).slice(2)}`
+  )
+  // Synchronous guard — isSubmitting state lags one render behind a fast double Enter/click
+  const submittingRef = useRef(false)
   const isMpQrPaid = usePosUiStore((s) => s.isMpQrPaid)
   const setIsMpQrPaid = usePosUiStore((s) => s.setIsMpQrPaid)
   const mpPaymentMode = usePosUiStore((s) => s.mpPaymentMode)
@@ -135,27 +146,17 @@ export function PosCheckoutFormContent({
       }
     })
   // values.payments intentionally omitted — we only want to run this when branchId/storeId change
+  // (or when the server rejected a payment method and they must be reloaded)
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [branchId, storeId])
+  }, [branchId, storeId, methodsReloadKey])
 
   const today = new Date().toLocaleDateString('es', {
     day: '2-digit', month: '2-digit', year: 'numeric',
   })
 
-  const cartTotal = useMemo(
-    () => cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0),
-    [cartItems]
-  )
-
-  const shippingCost = useMemo(
-    () => calculateShippingCost(cartTotal, effectiveFulfillmentType, checkoutSettings?.shippingFlatRate, checkoutSettings?.shippingFreeAbove),
-    [cartTotal, effectiveFulfillmentType, checkoutSettings?.shippingFlatRate, checkoutSettings?.shippingFreeAbove]
-  )
-
-  const taxTotal = useMemo(
-    () => cartTotal * (taxRate / 100),
-    [cartTotal, taxRate]
-  )
+  // Every amount comes from the server cart preview (or its local estimate):
+  // products after campaigns + tax + shipping — the same number the server charges.
+  const orderTotal = pricing.totals.total
 
   const modeRequiresPayment = !MODES_WITHOUT_PAYMENT.includes(
     values.checkoutMode as (typeof MODES_WITHOUT_PAYMENT)[number]
@@ -170,8 +171,8 @@ export function PosCheckoutFormContent({
     [values.payments]
   )
 
-  const isBalanced = Math.abs(allocatedTotal - (cartTotal + shippingCost)) < 0.01
-  const isOver = allocatedTotal > (cartTotal + shippingCost) + 0.01
+  const isBalanced = Math.abs(allocatedTotal - orderTotal) < 0.01
+  const isOver = allocatedTotal > orderTotal + 0.01
   const isPaymentValid =
     !modeRequiresPayment ||
     ['RESERVED', 'PREORDER'].includes(values.checkoutMode) ||
@@ -185,14 +186,17 @@ export function PosCheckoutFormContent({
   const hasNoFulfillmentSupport = fulfillmentOptions.isBlocked
   const hasOutOfStockItems = cartItems.some((i) => i.outOfStock === true)
   const stockBlocksSubmit = hasOutOfStockItems && ['PAID', 'RESERVED'].includes(values.checkoutMode)
-  const orderTotal = cartTotal + shippingCost
-  const belowMinimum = checkoutSettings?.minimumOrderAmount != null && orderTotal < checkoutSettings.minimumOrderAmount
+  const belowMinimum = pricing.totals.belowMinimum
+  // Wait for the server preview of the current cart before confirming — unless it
+  // failed (offline), then the local estimate is used and the server compares later.
+  const isPricingPending = pricing.isStale && !pricing.isEstimated
   const isNotesRequired = selectedStore?.notesRequirement === 'REQUIRED'
   const isNotesFilled = values.notes.trim().length > 0
   const isCustomerRequired = selectedStore?.customerRequirement === 'REQUIRED'
   const hasCustomerData = !!(values.customerName || values.customerPhone || values.customerEmail)
   const hasMercadoPago = modeRequiresPayment && values.payments.some((r) => r.method === 'MERCADOPAGO')
   const canSubmit = isPaymentValid && isDeliveryValid && !isSubmitting
+    && !isPricingPending
     && !(modeRequiresPayment && hasNoPaymentMethods)
     && !stockBlocksSubmit
     && !hasNoFulfillmentSupport
@@ -202,6 +206,7 @@ export function PosCheckoutFormContent({
     && (!hasMercadoPago || isMpQrPaid || mpPaymentMode === 'transfer')
 
   const handleComplete = useCallback(async () => {
+    if (submittingRef.current) return
     if (!isDeliveryValid) {
       setShowDeliveryError(true)
       return
@@ -218,11 +223,6 @@ export function PosCheckoutFormContent({
       window.localStorage.setItem(key, created)
       return created
     }
-
-    const clientReferenceId =
-      typeof crypto !== 'undefined' && 'randomUUID' in crypto
-        ? crypto.randomUUID()
-        : `${Date.now()}-${Math.random().toString(16).slice(2)}`
 
     const posDeviceId = getOrCreatePosDeviceId()
     const resolvedFormState = {
@@ -241,6 +241,8 @@ export function PosCheckoutFormContent({
       branchId,
       clientReferenceId,
       posDeviceId,
+      // What the cashier saw — the server compares it and rejects if prices changed
+      expectedTotal: orderTotal,
     })
 
     if (typeof navigator !== 'undefined' && !navigator.onLine) {
@@ -265,6 +267,7 @@ export function PosCheckoutFormContent({
       return
     }
 
+    submittingRef.current = true
     setIsSubmitting(true)
 
     startTransition(async () => {
@@ -280,6 +283,17 @@ export function PosCheckoutFormContent({
           )
           toast.error(msg)
           setShowConfirm(false)
+
+          const errorAction = resolvePosOrderErrorAction(result.message)
+          if (errorAction.refreshPricing) {
+            // Promo ended / prices changed: re-price the cart from the server and
+            // move a single payment row that still holds the old total.
+            const fresh = await pricing.refresh()
+            if (fresh) {
+              setValues({ payments: resyncSinglePaymentRow(values.payments, orderTotal, fresh.totals.total) })
+            }
+          }
+          if (errorAction.reloadPaymentMethods) setMethodsReloadKey((k) => k + 1)
           return
         }
 
@@ -290,12 +304,13 @@ export function PosCheckoutFormContent({
       } catch {
         toast.error(t('global.errors.unexpected'))
       } finally {
+        submittingRef.current = false
         setIsSubmitting(false)
       }
     })
   }, [
-    values, cartItems, storeId, branchId,
-    isDeliveryValid, setIsSubmitting, closeDialog, reset, onSuccess, t, shippingCost, effectiveFulfillmentType,
+    values, cartItems, storeId, branchId, clientReferenceId, orderTotal, pricing,
+    isDeliveryValid, setIsSubmitting, setValues, closeDialog, reset, onSuccess, t, effectiveFulfillmentType,
   ])
 
   // Enter — open confirm view, but not when an interactive element or dropdown has focus.
@@ -354,7 +369,7 @@ export function PosCheckoutFormContent({
     >
       {showConfirm ? (
         <CheckoutConfirmView
-          cartTotal={cartTotal}
+          orderTotal={orderTotal}
           cartItems={cartItems}
           isSubmitting={isSubmitting}
           onConfirm={handleComplete}
@@ -377,9 +392,7 @@ export function PosCheckoutFormContent({
 
           {/* Body */}
           <CheckoutSingleStep
-            cartTotal={cartTotal}
-            taxTotal={taxTotal}
-            shippingTotal={shippingCost}
+            orderTotal={orderTotal}
             storeId={storeId}
             showDeliveryError={showDeliveryError}
             branchPaymentMethods={branchPaymentMethods}
