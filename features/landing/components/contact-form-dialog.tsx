@@ -1,0 +1,39 @@
+'use client';
+
+import { SendIcon } from 'lucide-react';
+import { useState } from 'react';
+
+import { Button } from '@/features/global/components/button/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/features/global/components/dialog/dialog';
+import { ContactForm } from '@/features/landing/components/contact-form';
+
+interface ContactFormDialogProps {
+  ctaLabel: string;
+  dialogTitle: string;
+}
+
+export function ContactFormDialog({ ctaLabel, dialogTitle }: ContactFormDialogProps) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Button
+        variant="default"
+        size="lg"
+        endIcon={<SendIcon />}
+        onClick={() => setOpen(true)}
+      >
+        {ctaLabel}
+      </Button>
+
+      <Dialog responsive="drawer-mobile" open={open} onOpenChange={setOpen}>
+        <DialogContent size="md" className="max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>{dialogTitle}</DialogTitle>
+          </DialogHeader>
+          <ContactForm onSuccess={() => setOpen(false)} />
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
