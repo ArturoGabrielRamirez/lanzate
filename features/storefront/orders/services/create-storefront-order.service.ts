@@ -11,6 +11,7 @@ import type {
   CreateStorefrontOrderResult,
 } from '@/features/storefront/orders/types/create-storefront-order.types'
 import { getCheckoutSettingsData } from '@/features/stores/data/get-checkout-settings.data'
+import { getStoreTaxRateData } from '@/features/stores/data/get-store-tax-rate.data'
 import { isStoreOwnerPendingDeletionData } from '@/features/stores/data/is-store-owner-pending-deletion.data'
 
 const MAX_RETRIES = 5
@@ -49,9 +50,12 @@ export async function createStorefrontOrderService(
     throw new Error(GUEST_ORDER_ERROR_MESSAGES.STORE_PENDING_DELETION)
   }
 
-  // Fetch store-level shipping settings once before the retry loop to avoid
-  // redundant DB round-trips on collision retries.
-  const checkoutSettings = await getCheckoutSettingsData(input.storeId)
+  // Fetch store-level shipping/minimum settings and tax rate once before the
+  // retry loop to avoid redundant DB round-trips on collision retries.
+  const [checkoutSettings, taxRate] = await Promise.all([
+    getCheckoutSettingsData(input.storeId),
+    getStoreTaxRateData(input.storeId),
+  ])
 
   for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
     try {
@@ -60,6 +64,8 @@ export async function createStorefrontOrderService(
         input,
         storeShippingFlatRate: checkoutSettings.shippingFlatRate,
         storeShippingFreeAbove: checkoutSettings.shippingFreeAbove,
+        taxRate,
+        minimumOrderAmount: checkoutSettings.minimumOrderAmount,
       })
     } catch (error) {
       if (

@@ -2,6 +2,10 @@ export interface StorefrontOrderItemInput {
   variantId: string
   productId: string
   quantity: number
+  /** Unit price the buyer saw in the summary — compared by the server, never charged. */
+  expectedUnitPrice?: number
+  /** Campaign the buyer saw applied to this line — lets the server report PROMO_ENDED. */
+  expectedSaleEventId?: string | null
 }
 
 export type StorefrontFulfillmentInput =
@@ -29,6 +33,9 @@ export interface CreateStorefrontOrderInput {
   customerPhone?: string
 
   clientReferenceId?: string
+
+  /** Total the buyer saw in the summary — compared by the server, never charged. */
+  expectedTotal?: number
 }
 
 export interface CreateStorefrontOrderResult {
@@ -47,6 +54,10 @@ export interface CreateStorefrontOrderDataInput {
   storeShippingFlatRate: number | null
   /** Store-level free-shipping threshold (from StoreCheckoutSettings); branch-level threshold takes precedence */
   storeShippingFreeAbove: number | null
+  /** Store tax rate (0–100), applied on products like in the POS. */
+  taxRate: number
+  /** Minimum products amount after discounts (StoreCheckoutSettings), null = none. */
+  minimumOrderAmount: number | null
 }
 
 /** Input for the pure computeShippingTotal helper */

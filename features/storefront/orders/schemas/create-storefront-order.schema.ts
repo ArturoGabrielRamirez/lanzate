@@ -4,6 +4,9 @@ export const storefrontOrderItemSchema = yup.object({
   variantId: yup.string().required(),
   productId: yup.string().required(),
   quantity: yup.number().required().integer().min(1),
+  // What the buyer saw in the summary — compared by the server, never charged
+  expectedUnitPrice: yup.number().min(0).optional(),
+  expectedSaleEventId: yup.string().nullable().optional(),
 })
 
 export const storefrontFulfillmentSchema = yup
@@ -30,6 +33,9 @@ export const createStorefrontOrderSchema = yup.object({
   customerPhone: yup.string().max(50).optional(),
 
   clientReferenceId: yup.string().uuid().optional(),
+
+  // Total the buyer saw in the summary — compared by the server, never charged
+  expectedTotal: yup.number().min(0).optional(),
 })
 
 export type CreateStorefrontOrderSchemaType = yup.InferType<

@@ -5276,6 +5276,7 @@
       "loading": "Verificando stock...",
       "selectVariant": "Seleccioná una variante",
       "promoBadge": "Promo: {name}",
+      "plusTax": "+ IVA",
       "originalPrice": "Precio original: {price}",
       "priceNotAvailable": "Precio no disponible",
       "variantFallbackName": "Variante"
@@ -5378,6 +5379,9 @@
       "orderSummary": {
         "title": "Resumen del pedido",
         "subtotal": "Subtotal",
+        "discount": "Descuento",
+        "tax": "IVA ({rate})",
+        "minimumOrder": "El monto mínimo de compra es {amount}.",
         "total": "Total",
         "surcharge": "Recargo",
         "shipping": "Envío",

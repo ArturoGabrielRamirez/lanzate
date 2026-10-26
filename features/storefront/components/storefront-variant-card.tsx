@@ -8,6 +8,7 @@ import {
     BaseCardHeader,
 } from '@/features/global/components/base-card/base-card';
 import { formatNumber } from '@/features/global/utils/format-currency';
+import { useStorefrontTaxRate } from '@/features/storefront/context/storefront-context';
 import type { StorefrontVariantCardProps } from '@/features/storefront/types/storefront.types';
 import { Link } from '@/i18n/navigation';
 
@@ -16,6 +17,8 @@ export function StorefrontVariantCard({
     storeSubdomain,
 }: StorefrontVariantCardProps) {
     const t = useTranslations('storefront.product');
+    // Catalog prices exclude tax; it is added at checkout (same as the POS)
+    const taxRate = useStorefrontTaxRate();
 
     const price = Number(card.price);
     const hasEventPrice = card.activeEventPrice != null;
@@ -133,6 +136,14 @@ export function StorefrontVariantCard({
                             >
                                 {displayPrice}
                             </span>
+                            {taxRate > 0 && (
+                                <span
+                                    className="text-xs"
+                                    style={{ color: 'color-mix(in srgb, var(--sf-text) 55%, transparent)' }}
+                                >
+                                    {t('plusTax')}
+                                </span>
+                            )}
                         </div>
                     }
                 />

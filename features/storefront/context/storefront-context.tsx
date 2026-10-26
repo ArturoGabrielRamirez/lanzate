@@ -32,3 +32,14 @@ export function useStorefront(): StorePublicData {
     }
     return ctx;
 }
+
+/**
+ * Store tax rate (0–100) for display ("+ IVA" next to catalog prices).
+ * Never throws: components also render outside the provider (theme editor
+ * preview), where there is no tax to show.
+ */
+export function useStorefrontTaxRate(): number {
+    const ctx = useContext(StorefrontContext);
+    // The layout serializes taxRate to a number; Number() also covers a Decimal
+    return Number(ctx?.store.taxRate ?? 0);
+}

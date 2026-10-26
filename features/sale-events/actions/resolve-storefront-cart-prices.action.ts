@@ -33,6 +33,7 @@ export async function resolveStorefrontCartPricesAction(input: ResolveStorefront
                 unitPrice: result.effectivePrice,
                 listPrice: result.listPrice,
                 eventName: result.eventName,
+                saleEventId: result.saleEventId,
             }];
         });
 

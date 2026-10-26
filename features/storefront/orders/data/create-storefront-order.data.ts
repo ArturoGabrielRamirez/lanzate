@@ -1,11 +1,14 @@
 import { Prisma } from '@prisma/client'
 
 import { resolveEffectivePricesBatch } from '@/features/sale-events/services/resolve-effective-prices-batch.service'
+import { ORDER_ERROR_MESSAGES } from '@/features/sales/constants/messages'
 import { createInventoryReservation } from '@/features/sales/data/create-inventory-reservation.data'
 import { getLastSaleNumberData } from '@/features/sales/data/get-last-sale-number.data'
 import { getVariantPricesData } from '@/features/sales/data/get-variant-prices.data'
-import { computeShippingTotal as computeSharedShippingTotal } from '@/features/sales/utils/compute-order-totals'
+import { computeOrderTotals, computeShippingTotal as computeSharedShippingTotal } from '@/features/sales/utils/compute-order-totals'
 import { createOrderEventData } from '@/features/sales/utils/create-order-event-data'
+import { detectPriceChanges } from '@/features/sales/utils/detect-price-changes'
+import { PosOrderError } from '@/features/sales/utils/pos-order-error'
 import { GUEST_ORDER_ERROR_MESSAGES } from '@/features/storefront/orders/constants/guest-order.messages'
 import { validateAvailableStockData } from '@/features/storefront/orders/data/get-available-quantity.data'
 import type {
@@ -50,7 +53,7 @@ export function computeShippingTotal(params: ComputeShippingTotalInput): number 
 export async function createStorefrontOrderData(
   params: CreateStorefrontOrderDataInput
 ): Promise<CreateStorefrontOrderResult> {
-  const { userId, input, storeShippingFlatRate, storeShippingFreeAbove } = params
+  const { userId, input, storeShippingFlatRate, storeShippingFreeAbove, taxRate, minimumOrderAmount } = params
   const {
     storeId,
     branchId,
@@ -88,21 +91,6 @@ export async function createStorefrontOrderData(
       await validateAvailableStockData(item.variantId, branchId, item.quantity, tx)
     }
 
-    const subtotal = items.reduce((sum, item) => {
-      const listPrice = pricesMap.get(item.variantId)
-      if (!listPrice) throw new Error(`Price not found for variant ${item.variantId}`)
-      const effectivePrice = effectivePrices.get(item.variantId)?.effectivePrice ?? listPrice.toNumber()
-      return sum.add(new Decimal(effectivePrice).mul(item.quantity))
-    }, new Decimal(0))
-
-    const discountTotal = items.reduce((sum, item) => {
-      const listPrice = pricesMap.get(item.variantId)
-      if (!listPrice) return sum
-      const effectivePrice = effectivePrices.get(item.variantId)?.effectivePrice ?? listPrice.toNumber()
-      const lineDiscount = listPrice.sub(new Decimal(effectivePrice)).mul(item.quantity)
-      return sum.add(lineDiscount)
-    }, new Decimal(0))
-
     // Fetch branch delivery settings within the transaction to resolve the effective rate.
     // Also doubles as the "is this branch still active" check — an archived branch must
     // never receive new orders, only the ones it already had before archiving.
@@ -115,21 +103,78 @@ export async function createStorefrontOrderData(
       throw new Error(GUEST_ORDER_ERROR_MESSAGES.BRANCH_NOT_FOUND)
     }
 
-    const shippingTotalNumber = computeShippingTotal({
-      fulfillmentType: fulfillment.type,
-      subtotal: subtotal.toNumber(),
-      branchDeliveryFlatRate: branchDelivery?.deliveryFlatRate
-        ? branchDelivery.deliveryFlatRate.toNumber()
-        : null,
-      branchDeliveryFreeAbove: branchDelivery?.deliveryFreeAbove
-        ? branchDelivery.deliveryFreeAbove.toNumber()
-        : null,
-      storeShippingFlatRate,
-      storeShippingFreeAbove,
+    // Same calculator as the POS: list vs campaign price per line, store tax on
+    // products, branch → store shipping, minimum order.
+    const pricedLines = items.map((item) => {
+      const listPrice = pricesMap.get(item.variantId)
+      if (!listPrice) throw new Error(`Price not found for variant ${item.variantId}`)
+      const resolved = effectivePrices.get(item.variantId)
+      return {
+        item,
+        listPrice: listPrice.toNumber(),
+        effectivePrice: resolved?.effectivePrice ?? listPrice.toNumber(),
+        saleEventId: resolved?.saleEventId ?? null,
+      }
     })
 
-    const shippingTotal = new Decimal(shippingTotalNumber)
-    const total = subtotal.add(shippingTotal)
+    const totals = computeOrderTotals({
+      lines: pricedLines.map((line, index) => ({
+        key: String(index),
+        listPrice: line.listPrice,
+        effectivePrice: line.effectivePrice,
+        quantity: line.item.quantity,
+      })),
+      taxRate,
+      shipping: {
+        fulfillmentType: fulfillment.type,
+        branchFlatRate: branchDelivery.deliveryFlatRate?.toNumber() ?? null,
+        branchFreeAbove: branchDelivery.deliveryFreeAbove?.toNumber() ?? null,
+        storeFlatRate: storeShippingFlatRate,
+        storeFreeAbove: storeShippingFreeAbove,
+      },
+      minimumOrderAmount,
+    })
+
+    // Block when what the buyer saw in the summary no longer matches (campaign
+    // ended, price changed) — never charge a different amount silently.
+    const productNames = new Map(
+      (await tx.product.findMany({
+        where: { id: { in: [...new Set(items.map((i) => i.productId))] }, storeId },
+        select: { id: true, name: true },
+      })).map((p) => [p.id, p.name])
+    )
+    const priceChanges = detectPriceChanges({
+      lines: pricedLines.map((line, index) => ({
+        key: String(index),
+        productName: productNames.get(line.item.productId) ?? '',
+        listPrice: line.listPrice,
+        effectivePrice: line.effectivePrice,
+        quantity: line.item.quantity,
+        saleEventId: line.saleEventId,
+        expectedUnitPrice: line.item.expectedUnitPrice,
+        expectedSaleEventId: line.item.expectedSaleEventId,
+      })),
+      expectedTotal: input.expectedTotal,
+      total: totals.total,
+    })
+    if (priceChanges.kind === 'PROMO_ENDED') {
+      const product = priceChanges.differences.map((d) => d.productName).join(', ')
+      throw new PosOrderError(ORDER_ERROR_MESSAGES.PROMO_ENDED, { product })
+    }
+    if (priceChanges.kind === 'PRICES_CHANGED') {
+      throw new PosOrderError(ORDER_ERROR_MESSAGES.PRICES_CHANGED)
+    }
+
+    if (totals.belowMinimum && minimumOrderAmount != null) {
+      throw new PosOrderError(ORDER_ERROR_MESSAGES.BELOW_MINIMUM, { minimum: minimumOrderAmount })
+    }
+
+    // subtotal is gross (list prices) so subtotal − discount + tax + shipping = total
+    const subtotal = new Decimal(totals.subtotal)
+    const discountTotal = new Decimal(totals.discountTotal)
+    const taxTotal = new Decimal(totals.taxTotal)
+    const shippingTotal = new Decimal(totals.shippingTotal)
+    const total = new Decimal(totals.total)
 
     const createdOrder = await tx.order.create({
       data: {
@@ -149,9 +194,10 @@ export async function createStorefrontOrderData(
 
         currency: 'ARS',
         subtotal,
+        discountTotal,
+        taxTotal,
         shippingTotal,
         total,
-        discountTotal,
 
         lifecycleStatus: 'OPEN',
         paymentStatus: 'UNPAID',

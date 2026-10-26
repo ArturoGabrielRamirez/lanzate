@@ -17,6 +17,9 @@ const checkoutOrderItemSchema = yup.object({
   variantId: yup.string().required(),
   productId: yup.string().required(),
   quantity: yup.number().required().integer().min(1),
+  // What the buyer saw in the summary — compared by the server, never charged
+  expectedUnitPrice: yup.number().min(0).optional(),
+  expectedSaleEventId: yup.string().nullable().optional(),
 })
 
 // ── Argentine delivery address sub-schema ─────────────────────────────────────
@@ -72,6 +75,8 @@ export const checkoutGuestOrderSchema = yup.object({
   items: yup.array().of(checkoutOrderItemSchema).required().min(1),
   fulfillment: checkoutGuestFulfillmentSchema.required(),
   paymentMethodId: yup.string().optional(),
+  // Total the buyer saw in the summary — compared by the server, never charged
+  expectedTotal: yup.number().min(0).optional(),
 })
 
 export type CheckoutGuestOrderSchemaType = yup.InferType<typeof checkoutGuestOrderSchema>

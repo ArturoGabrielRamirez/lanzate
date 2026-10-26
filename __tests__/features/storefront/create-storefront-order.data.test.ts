@@ -127,6 +127,8 @@ describe('createStorefrontOrderData', () => {
       userId: testUserId,
       storeShippingFlatRate: null,
       storeShippingFreeAbove: null,
+      taxRate: 0,
+      minimumOrderAmount: null,
       input: {
         storeId: testStoreId,
         branchId: testBranchId,
@@ -164,6 +166,8 @@ describe('createStorefrontOrderData', () => {
         userId: testUserId,
         storeShippingFlatRate: null,
         storeShippingFreeAbove: null,
+        taxRate: 0,
+        minimumOrderAmount: null,
         input: {
           storeId: testStoreId,
           branchId: testBranchId,

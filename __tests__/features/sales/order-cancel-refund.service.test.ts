@@ -168,6 +168,8 @@ describe('Order cancellation + refunds', () => {
       userId: testUserId,
       storeShippingFlatRate: null,
       storeShippingFreeAbove: null,
+      taxRate: 0,
+      minimumOrderAmount: null,
       input: {
         storeId: testStoreId,
         branchId: testBranchId,

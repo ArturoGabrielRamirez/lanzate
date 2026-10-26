@@ -157,6 +157,8 @@ describe('createStorefrontOrderData — DELIVERY shippingTotal written to DB', (
             userId: null,
             storeShippingFlatRate: null,
             storeShippingFreeAbove: null,
+            taxRate: 0,
+            minimumOrderAmount: null,
             input: {
                 storeId,
                 branchId: branchWithRateId,
@@ -192,6 +194,8 @@ describe('createStorefrontOrderData — DELIVERY shippingTotal written to DB', (
             userId: null,
             storeShippingFlatRate: 150,
             storeShippingFreeAbove: null,
+            taxRate: 0,
+            minimumOrderAmount: null,
             input: {
                 storeId,
                 branchId: branchNoRateId,
@@ -224,6 +228,8 @@ describe('createStorefrontOrderData — DELIVERY shippingTotal written to DB', (
             userId: null,
             storeShippingFlatRate: null,
             storeShippingFreeAbove: null,
+            taxRate: 0,
+            minimumOrderAmount: null,
             input: {
                 storeId,
                 branchId: branchWithThresholdId,

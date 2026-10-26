@@ -2,6 +2,7 @@
 
 Fecha: 2026-10-25 · Rama: `refactor/pos-and-promotions`
 Contexto completo de los problemas: `agent-os/audits/pos-full-audit.md`.
+Pruebas manuales de cada punto terminado: `agent-os/audits/pos-manual-test-plan.md`. **Cada punto que se termine suma ahí sus pruebas.**
 Forma de trabajo: **un punto por vez** → lo planificamos en detalle → lo aprobás → se implementa con tests → pasamos al siguiente.
 
 ## Decisiones ya tomadas
@@ -29,7 +30,7 @@ Forma de trabajo: **un punto por vez** → lo planificamos en detalle → lo apr
    - Guarda el impuesto y el envío.
    - Valida el mínimo de compra.
 5. ✅ **Pantalla del POS.** Los totales salen del servidor en todos lados: resumen, cobro, confirmación y QR de MP. Aviso cuando la promo terminó. Un ID fijo por cobro para que no se dupliquen ventas.
-6. **Tienda online.** Mismo cálculo que el POS, con el impuesto visible en el checkout y en el monto que se manda a Mercado Pago. Subtotal grabado bien. Validar el mínimo de compra (hoy no se valida en ningún lado de la tienda).
+6. ✅ **Tienda online.** Mismo cálculo que el POS, con el impuesto visible en el checkout y en el monto que se manda a Mercado Pago. Subtotal grabado bien. Validar el mínimo de compra (hoy no se valida en ningún lado de la tienda).
 7. **Ticket y detalle de la orden.** El vuelto se lee del dato guardado y la cuenta tiene que cerrar.
 8. **Ventas sin internet.**
    - Arreglar la cola: hoy las ventas pueden quedar trabadas.
@@ -47,6 +48,14 @@ Forma de trabajo: **un punto por vez** → lo planificamos en detalle → lo apr
     - Los empleados con permiso pueden registrar, anular y cambiar pagos (hoy solo el dueño).
     - "Cambiar método" deja de fallar en ventas completadas.
     - El drawer de últimas ventas muestra el pago vigente.
+
+14. **Recargos por medio de pago.** En la configuración de cada medio se puede poner un recargo (por ejemplo, "+10% con tarjeta"), pero hoy no se cobra en ningún canal.
+    - **Tienda online:** desde el punto 6 deja de mostrarse en el resumen, porque se sumaba al total pero el servidor nunca lo cobraba.
+    - **Para hacerlo bien:**
+      - la orden guarda el medio elegido en la tienda online;
+      - la calculadora suma el recargo;
+      - el POS recalcula al cambiar de medio, con varios pagos cada uno con su recargo;
+      - el ticket muestra la línea "Recargo".
 
 ## Pendientes sueltos del informe (para no olvidarlos)
 

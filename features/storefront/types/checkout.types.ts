@@ -23,6 +23,10 @@ export type CheckoutFormProps = {
   /** Whether the buyer has an active session — when true, the order is created
    *  already linked to their account instead of as an anonymous guest order. */
   isAuthenticated: boolean
+  /** Store tax rate (0–100), added on products like in the POS. */
+  taxRate: number
+  /** Minimum products amount after discounts, null = none. */
+  minimumOrderAmount: number | null
 }
 
 export type MpBricksWidgetProps = {
@@ -31,10 +35,12 @@ export type MpBricksWidgetProps = {
 }
 
 export type CheckoutOrderSummaryProps = {
-  surchargeType: string | null
-  surchargeValue: number
+  /** Totals from the shared calculator (same as the server). */
+  totals: import('@/features/sales/types/order-totals.types').OrderTotals
+  taxRate: number
+  /** Effective (branch → store) flat rate — shown struck through when free shipping applies. */
   shippingFlatRate: number | null
-  shippingFreeAbove: number | null
+  minimumOrderAmount: number | null
   fulfillmentType: 'PICKUP' | 'DELIVERY' | null
   /** Display name of the selected payment method (label override or translated type), null until one is chosen. */
   paymentMethodName: string | null
@@ -58,4 +64,14 @@ export type CheckoutPaymentSectionProps = {
   selectedBranchId: string | null
   selectedPaymentMethodId: string | null
   onSelect: (id: string) => void
+}
+
+export type BuildStorefrontCheckoutTotalsInput = {
+  items: import('@/features/storefront/types/cart.types').CartItem[]
+  taxRate: number
+  fulfillmentType: 'PICKUP' | 'DELIVERY' | null
+  /** Effective (branch → store) flat rate and free-shipping threshold. */
+  shippingFlatRate: number | null
+  shippingFreeAbove: number | null
+  minimumOrderAmount: number | null
 }

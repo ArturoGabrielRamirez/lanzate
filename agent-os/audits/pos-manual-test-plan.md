@@ -1,0 +1,194 @@
+# Pruebas manuales — Integridad de dinero (POS + tienda online)
+
+Guía general: `agent-os/audits/pos-money-integrity-plan.md`
+Cubre los puntos **1 a 6**. Cada punto que se termine suma su sección acá.
+
+Cada prueba tiene: **preparación**, **pasos** y **resultado esperado**. Marcá ✅ / ❌ en la columna y, si algo falla, anotá qué viste.
+
+---
+
+## 0. Preparación general (una sola vez)
+
+Armá una **tienda de prueba** con:
+
+| Qué | Cómo | Para qué |
+|---|---|---|
+| Producto A | Precio **$1.000**, una sola variante, con control de stock y **stock 10** en la sucursal principal. Con código de barras cargado (por ejemplo `7790001000011`) | casi todas las pruebas |
+| Producto B | Precio **$300**, una variante | campañas que podrían subir el precio |
+| Producto C | Precio **$333,33** | centavos |
+| Producto D | Precio **$1.000**, con **"Permitir promociones" apagado** | campañas que no aplican |
+| Producto E | Producto con **2 variantes** (talle S y M), $1.000 cada una | variantes |
+| Sucursal principal | Medios de pago habilitados: **Efectivo, Tarjeta, Transferencia, Mercado Pago** (si tenés la cuenta conectada) | pagos |
+| Segunda sucursal (opcional) | Con **tarifa de envío propia** ($1.500) y entrega habilitada | envío por sucursal |
+| Configuración → Pagos | Al principio: **impuesto 0%, sin mínimo, sin envío, pagos múltiples apagados, fiado apagado** | se cambian por prueba |
+
+Tené abiertas dos pestañas: **POS** (`/new-sale`) y **panel** (productos, campañas, configuración). Para la tienda online, una pestaña de **incógnito** con la tienda pública.
+
+> Después de cada prueba que cambie la configuración (impuesto, mínimo, envío, campañas), **volvé al estado inicial** antes de seguir.
+
+---
+
+## Punto 1 — Precio promocional eliminado
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| 1.1 | El campo ya no existe | Panel → Producto A → editar la variante | No aparece "Precio Promo". El precio queda solo en su fila. Guardar funciona | |
+| 1.2 | Crear producto | Panel → crear un producto nuevo de punta a punta | En ningún paso aparece precio promocional ni "En oferta". Se crea bien | |
+| 1.3 | Duplicar producto | Duplicá el Producto A | El duplicado se crea con el precio normal y sin precio promocional | |
+| 1.4 | Listado y detalle del panel | Panel → listado de productos; abrí el detalle de una variante (en escritorio y en celular) | Solo se ve el precio normal: sin precio tachado ni línea "Promo". En celular, la fila muestra el precio normal | |
+| 1.5 | Búsqueda del POS sin campaña | POS → buscá el Producto A | Muestra $1.000, sin tachado | |
+| 1.6 | Tienda online sin campaña | Tienda pública → grilla y ficha del Producto A | $1.000, sin precio tachado ni cartel rojo "Oferta" | |
+| 1.7 | Vista previa del editor de la tienda | Panel → editor de la tienda online → vista previa de productos | Los productos de ejemplo 2 y 4 muestran una campaña de ejemplo ("Hot Sale"), con precio tachado y cartel | |
+| 1.8 | Dato viejo en la base (si podés) | Si alguna variante tiene precio promocional cargado de antes, vendela en el POS y en la tienda | Se cobra el **precio normal**. El promocional no se usa en ningún lado | |
+
+---
+
+## Punto 2 — Regla única de precio (campañas)
+
+**Campaña base:** "Finde 20%", porcentaje 20, toda la tienda, activa, sin fecha de fin.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| 2.1 | Campaña en la grilla de la tienda | Creá "Finde 20%". Tienda → inicio y `/products` | Producto A: **$800**, con $1.000 tachado y cartel "Finde 20%". *Puede tardar hasta 1 h en aparecer, porque la página se regenera cada hora; para verlo enseguida, redeploy o esperá* | |
+| 2.2 | Campaña en la ficha | Tienda → ficha del Producto A | $800, $1.000 tachado y el cartel de la campaña | |
+| 2.3 | Campaña en el POS | POS → agregá el Producto A | El carrito muestra $800 y $1.000 tachado, con el nombre de la campaña | |
+| 2.4 | Producto que no acepta promos | POS y tienda → Producto D | Se ve y se cobra **$1.000**, sin campaña | |
+| 2.5 | Precio fijo que subiría el precio | Pausá "Finde 20%". Creá "Fijo $500", precio fijo 500, toda la tienda | Producto B ($300) queda en **$300, sin promo**. Producto A ($1.000) queda en **$500** | |
+| 2.6 | Precio fijo igual al normal | Creá "Fijo $300" sobre productos específicos: Producto B | Producto B sigue en $300, **sin** cartel de promo | |
+| 2.7 | Dos campañas: gana la más barata | Activá "Finde 20%" y "Super 30%" (porcentaje 30, toda la tienda) | Producto A: **$700** con el cartel "Super 30%" | |
+| 2.8 | Empate | Dos campañas del 20%, una que termina mañana y otra sin fin | Se muestra la que **termina antes** (mañana) | |
+| 2.9 | Productos específicos | Campaña 20% solo para el Producto A | A: $800. B y C: precio normal | |
+| 2.10 | Centavos | Campaña 15% sobre el Producto C ($333,33) | Se ve **$283,33**, no $283,3305 | |
+| 2.11 | Campaña del 100% | Campaña 100% sobre el Producto B | Producto B a **$0**. Se puede vender | |
+| 2.12 | Pausar | Con "Finde 20%" activa, pausala | En el POS deja de aplicar al instante, al agregar un producto o al abrir el cobro. En la tienda, cuando se regenera la página | |
+| 2.13 | Campaña programada | Campaña que empieza mañana | Hoy no aplica en ningún lado | |
+| 2.14 | Formulario: valor 0 | Crear campaña de precio fijo con valor 0 | No deja guardar | |
+| 2.15 | Formulario: Combo | Crear campaña → tipo de descuento | **"Combo" no aparece** en las opciones | |
+| 2.16 | Combo viejo (si existe en la base) | Si hay una campaña Combo creada antes | Se ve en la lista con su etiqueta, pero **no aplica descuento**. Al editarla, hay que elegir otro tipo para poder guardar | |
+| 2.17 | Banner de promociones de la tienda | Tienda → sección de promociones activas | No muestra campañas Combo | |
+
+---
+
+## Punto 3 — Calculadora de totales y sin redondeo
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| 3.1 | Opción de redondeo eliminada | Configuración → POS → Pantalla | No aparece "Redondear totales" | |
+| 3.2 | Centavos exactos en el POS | Campaña 15% sobre el Producto C. POS → agregalo 3 veces | Total **$849,99** (3 × $283,33), sin redondeo a $850 | |
+| 3.3 | Impuesto con centavos | Impuesto 21%. POS → Producto C × 3 sin campaña ($999,99) | IVA **$210,00**, total **$1.209,99** | |
+| 3.4 | Envío en la tienda (sin cambios) | Configuración → envío de tienda $800. Tienda → checkout con entrega | Envío $800. Igual que antes de este cambio | |
+
+---
+
+## Puntos 4 y 5 — POS: servidor y pantalla
+
+### 4/5-A. Impuesto
+
+**Preparación:** impuesto **21%**.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| A1 | Resumen con IVA | POS → Producto A | Resumen: Subtotal $1.000, IVA (21%) $210, **Total $1.210**. El botón dice "Cobrar $1.210" | |
+| A2 | Precarga del cobro | Abrí el cobro | La fila de pago se precarga con **$1.210** y la barra dice "Balanceado" | |
+| A3 | Venta pagada | Confirmá en efectivo $1.210 | La venta queda **Pagada / Completada** y el stock del Producto A baja 1 | |
+| A4 | Ticket | Abrí la orden → imprimir ticket | Subtotal $1.000, Impuestos $210, **TOTAL $1.210**. La cuenta cierra | |
+| A5 | QR de Mercado Pago | Abrí el cobro → método Mercado Pago → QR | El QR se genera por **$1.210** | |
+| A6 | Impuesto + campaña | Con "Finde 20%" activa | Subtotal $1.000, Descuento −$200, IVA $168 (21% de $800), **Total $968** | |
+
+### 4/5-B. Campañas y cambio de precio
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| B1 | Desde la búsqueda | "Finde 20%" activa. POS → buscá el Producto A | El resultado muestra **$800**, $1.000 tachado y el cartel de la campaña | |
+| B2 | Con el lector de códigos | Escaneá el código del Producto A (lector USB o cámara) | El carrito muestra **$800** con la campaña. Antes se veía siempre $1.000 | |
+| B3 | Línea "Descuento" | Con el Producto A en el carrito | El resumen muestra Subtotal $1.000, **Descuento −$200**, Total $800 | |
+| B4 | Promo que termina antes de confirmar | Armá el carrito con la campaña aplicada y abrí el cobro. En otra pestaña **pausá la campaña**. Volvé y confirmá | Aviso: *"Lamentablemente la promoción de Producto A ya terminó…"*. No se crea la venta. El carrito pasa a $1.000 y el cobro se actualiza a $1.000 si había una sola fila de pago | |
+| B5 | Cambio del precio base | Carrito con el Producto A y el cobro abierto. En el panel cambiá su precio a $1.100. Confirmá | Aviso *"Los precios cambiaron…"*. No se crea la venta. Todo se actualiza a $1.100 | |
+| B6 | Varias filas de pago y precio cambiado | Pagos múltiples activados. Pagá con 2 filas ($400 + $400) y repetí B4 | Aparece el aviso. Las filas **no** se tocan y la barra muestra cuánto falta | |
+| B7 | Cambiar la cantidad | Producto A × 1 → subí a 3 | El total se actualiza solo (con la campaña: $2.400). Mientras actualiza, Confirmar queda deshabilitado un instante | |
+| B8 | Cambiar de sucursal | Con productos en el carrito, cambiá de sucursal | Los precios y el envío se recalculan para la sucursal nueva | |
+
+### 4/5-C. Pagos
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| C1 | Vuelto | Venta de $1.000 pagada con **$1.500 en efectivo** | La barra dice "Vuelto: $500". La venta queda **Pagada**. En el detalle, el pago figura por **$1.000**. El ticket muestra "Vuelto $500" | |
+| C2 | Reembolso con vuelto | En la venta de C1, reembolsá todo | El máximo a reembolsar es **$1.000**, no $1.500. Después del reembolso queda "Reembolsada" | |
+| C3 | Tarjeta de más | Venta de $1.000, pagá $1.200 con tarjeta | No se puede confirmar, o el servidor responde *"El pago supera el total por $200. Solo el efectivo puede tener vuelto"* | |
+| C4 | Mixto con vuelto | Pagos múltiples activados. Venta de $800: tarjeta $500 + efectivo $500 | Vuelto $200. El pago en efectivo queda en $300 y el ticket muestra "Vuelto $200" | |
+| C5 | Pago insuficiente | Venta de $1.000, pagá $700 (modo Cobrada) | No deja confirmar. Si se fuerza, el servidor responde *"faltan $300"* | |
+| C6 | Seña | Modo Reservada (seña), pagá $200 sobre $1.000 | Se crea la venta "Parcialmente pagada" | |
+| C7 | Método apagado | Apagá Transferencia en la sucursal *con el cobro ya abierto* y confirmá con Transferencia | Aviso *"El medio de pago no está habilitado en esta sucursal"* y los métodos se recargan | |
+| C8 | Fiado apagado | Fiado desactivado | "Cuenta corriente" no aparece. *(Nota: el fiado igual tiene sus propios pendientes; ver la guía)* | |
+| C9 | Pagos múltiples apagados | Con pagos múltiples desactivados, intentá agregar una segunda fila | No se puede. El servidor también lo rechaza | |
+| C10 | Doble confirmación | En la confirmación, apretá **Enter dos veces rápido** (o doble clic) | Se crea **una sola** venta | |
+
+### 4/5-D. Mínimo, envío y modos
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| D1 | Debajo del mínimo | Mínimo $5.000. Carrito de $1.000 | El resumen avisa del mínimo y "Cobrar" queda deshabilitado | |
+| D2 | Mínimo sobre productos | Mínimo $1.100, impuesto 21%, Producto A ($1.000 + IVA = $1.210) | **No llega**: el mínimo se mide sobre los productos con descuento, sin impuesto ni envío | |
+| D3 | Presupuesto debajo del mínimo | Mínimo $5.000. Modo **Presupuesto** con un carrito de $1.000 | Se puede crear el presupuesto | |
+| D4 | Envío de la sucursal | Sucursal con tarifa propia $1.500 y entrega | El resumen muestra **Envío $1.500** (no la tarifa de la tienda) | |
+| D5 | Envío gratis por umbral | Umbral de envío gratis $5.000, carrito de $6.000 con entrega | Envío "Gratis" | |
+| D6 | Umbral después del descuento | Umbral $10.000, productos por $11.000 con $2.000 de descuento | **Paga envío** (se mide sobre $9.000) | |
+| D7 | Notas | Escribí notas en la orden y confirmá | Las notas aparecen en el detalle de la orden | |
+
+### 4/5-E. Sin conexión
+
+> Para simular falta de conexión: en las herramientas del navegador (F12) → Network → **Offline**.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| E1 | Precio estimado | Con productos en el carrito, poné **Offline** y cambiá una cantidad | El resumen muestra "Precio estimado…" y el total se calcula igual | |
+| E2 | Venta sin conexión | Offline → confirmá una venta en efectivo | Aparece "venta encolada". Volvé a **Online**: en unos segundos la venta aparece en "Últimas ventas" | |
+| E3 | Hora de la venta | Repetí E2 dejando unos minutos en Offline antes de volver | La venta queda con la **hora en que se hizo**, no con la hora en que se sincronizó | |
+| E4 | Promo que termina mientras no hay conexión | Creá una campaña 20% con **fecha de fin dentro de ~5 minutos**. Offline → vendé el Producto A a $800 → esperá a que pase la fecha de fin → volvé a Online | La venta se crea a **$800**, porque se evalúa a la hora en que se hizo. No se rechaza | |
+| E4b | Pausar no es retroactivo | Igual que E4, pero en vez de esperar la fecha de fin, **pausá** la campaña desde otro dispositivo antes de volver a Online | La venta se crea a **$1.000** y queda Parcialmente pagada (faltan $200), con aviso. La pausa no tiene fecha, así que una campaña pausada ya no aplica a ninguna venta, tampoco a las hechas antes. *Es el comportamiento esperado* | |
+| E5 | Precio base cambiado sin conexión | Offline → vendé a $1.000 → cambiá el precio a $1.100 desde otro dispositivo → Online | La venta se crea a $1.100 y queda **Parcialmente pagada** (faltan $100). El stock baja igual | |
+| E6 | Cobrar la diferencia | En la venta de E5, agregá un pago de $100 | Queda Pagada y **el stock no vuelve a bajar** | |
+
+---
+
+## Punto 6 — Tienda online
+
+**Preparación:** impuesto **21%**. Usá la tienda en una pestaña de incógnito.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| 6.1 | "+ IVA" en el catálogo | Grilla y ficha del Producto A | Al lado del precio aparece "+ IVA". Con impuesto 0% **no** aparece | |
+| 6.2 | IVA en el checkout | Agregá el Producto A al carrito → checkout | Resumen: Subtotal $1.000, **IVA (21%) $210**, Total **$1.210** | |
+| 6.3 | Pago con Mercado Pago | Confirmá con Mercado Pago | Bricks cobra **$1.210** | |
+| 6.4 | Orden en el panel | Abrí la orden en el panel → ticket | IVA $210, total $1.210, la cuenta cierra | |
+| 6.5 | Descuento en el resumen | "Finde 20%" activa, impuesto 0% | Resumen: Subtotal $1.000, **Descuento −$200**, Total $800. Ticket del panel: Subtotal $1.000, Descuento −$200, Total $800 | |
+| 6.6 | Descuento + IVA | "Finde 20%" e impuesto 21% | Subtotal $1.000, Descuento −$200, IVA $168, Total **$968** | |
+| 6.7 | Mínimo | Mínimo $5.000, carrito de $3.000 | Aviso *"El monto mínimo de compra es $5.000"* y el botón de confirmar deshabilitado | |
+| 6.8 | Promo que termina en el checkout | Con el resumen mostrando la campaña, pausala desde el panel y confirmá | Aviso *"Lamentablemente la promoción de… ya terminó"*. No se crea la orden. El resumen pasa a $1.000 y al confirmar de nuevo se crea | |
+| 6.9 | Precio base cambiado | Con el checkout abierto, cambiá el precio en el panel y confirmá | Aviso *"Los precios cambiaron…"* y el resumen se actualiza | |
+| 6.10 | Sin recargo | Poné un recargo de 10% en "Tarjeta" (configuración del medio de pago). Checkout → elegí Tarjeta | **No** aparece "Recargo" ni en el selector ni en el resumen. El total no cambia | |
+| 6.11 | Envío de la sucursal | Elegí la segunda sucursal (tarifa $1.500) con entrega | El resumen muestra Envío $1.500 | |
+| 6.12 | Comprador con sesión | Repetí 6.2 logueado como comprador | Mismo resultado. La orden queda asociada a la cuenta | |
+| 6.13 | Pago no-MP | Confirmá con Transferencia o Efectivo | Se crea la orden (pendiente de pago) con el total con IVA | |
+
+---
+
+## Cruce POS ↔ tienda online
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| X1 | Mismo precio en los dos canales | Impuesto 21% y "Finde 20%". Vendé el Producto A en el POS y comprálo en la tienda | **Los dos** totales dan $968, y los dos tickets muestran las mismas líneas | |
+| X2 | Mismo envío | Entrega desde la segunda sucursal en los dos canales | El mismo envío en los dos ($1.500) | |
+| X3 | Mismo mínimo | Mínimo $5.000 | Los dos canales bloquean igual con un carrito de $3.000 | |
+
+---
+
+## Si algo falla
+
+Anotá:
+- el número de prueba;
+- qué esperabas;
+- qué pasó, con una captura si podés;
+- si estabas en celular o en escritorio.
+
+Con eso alcanza para reproducirlo.

@@ -5266,6 +5266,7 @@
       "loading": "Checking stock...",
       "selectVariant": "Select a variant",
       "promoBadge": "Promo: {name}",
+      "plusTax": "+ tax",
       "originalPrice": "Original price: {price}",
       "priceNotAvailable": "Price not available",
       "variantFallbackName": "Variant"
@@ -5368,6 +5369,9 @@
       "orderSummary": {
         "title": "Order summary",
         "subtotal": "Subtotal",
+        "discount": "Discount",
+        "tax": "Tax ({rate})",
+        "minimumOrder": "The minimum order amount is {amount}.",
         "total": "Total",
         "surcharge": "Surcharge",
         "shipping": "Shipping",
