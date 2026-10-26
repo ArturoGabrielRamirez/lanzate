@@ -187,6 +187,7 @@ Ver `agent-os/audits/native-buttons-c-d.md` (botones restantes) y `agent-os/audi
 | 3f overlays (diálogos de confirmación propios frente a `ConfirmDialog`, confirmar antes de desconectar MercadoPago / borrar imagen / borrar tema, lightbox, drawers crudos) | Analizada (ver `agent-os/audits/overlays-3f.md`). Rama 1 `confirm-dialog-adoption` hecha (v0.105.6); rama 2 `confirm-before-destructive` en revisión; siguen `refactor/image-lightbox` y `refactor/contact-form-dialog` |
 | 3g `BellPopover` y `StatusSelect`; 3h superficies y skeletons; 3i estados globales (vacío, error, carga); 3l navegación con idioma | Pendiente |
 | 3k formato de fechas y números (sub-ramas 3k-a a 3k-e) | Análisis hecho |
+| Cargas de imagen sin criterio común (rama de media, aún sin número): definir qué capacidades lleva cada tipo de carga (una imagen, un conjunto, una elegida de una biblioteca): galería de archivos, recorte no destructivo (por coordenadas, sin tocar la original), quitar fondo (`@imgly/background-removal`, hoy solo en producto, `MediaField`, crear tienda y logo; no en el encabezado de la tienda ni en el perfil), borrado con confirmación (`useMediaManager.removeItem` borra el archivo sin preguntar). Antes de implementar, análisis con tabla de capacidades por pantalla | Pendiente (análisis primero) |
 | Rama de tokens (`success`, `warning`, `info`, escalón `text-2xs`, escala de z-index) | Pendiente |
 | `feature/eslint-conventions` (reglas para que los nativos no se vuelvan a acumular) | Diferida, con el compañero senior |
 
