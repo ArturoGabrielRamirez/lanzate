@@ -4,7 +4,7 @@
 
 **Cómo mantenerlo:** al mergear una rama de refactor, agregar una fila a la sección 3 y, si hubo una decisión nueva o una opción descartada, a la sección 4. Los análisis largos viven en `agent-os/audits/` y el plan de ramas en `agent-os/branch-plan.md`; este archivo es el resumen que enlaza todo.
 
-Última actualización: 2026-10-25, `dev` v0.105.8.
+Última actualización: 2026-10-25, `dev` v0.105.9.
 
 ---
 
@@ -116,7 +116,7 @@ Informe de origen (grep, no lectura línea a línea): `agent-os/audits/global-co
 | v0.105.6 | `refactor/confirm-dialog-adoption` (3f, rama 1) | Los 9 diálogos de confirmación armados a mano (borrar y duplicar producto, borrar variante, convertir a producto simple) pasan a `ConfirmDialog` en 5 archivos: se ven igual, con botones de tamaño normal y hoja inferior en celular. Incluye el análisis de 3f (`agent-os/audits/overlays-3f.md`) |
 | v0.105.7 | `fix/confirm-before-destructive` (3f, rama 2) | Ahora piden confirmación (`ConfirmDialog`) tres acciones que se ejecutaban con un solo clic: desconectar MercadoPago, borrar una imagen de la galería de perfil y borrar un tema de la tienda. En la galería, el tacho de borrar ahora se ve siempre en celular (antes solo aparecía al pasar el mouse) |
 | v0.105.8 | `refactor/image-lightbox` (3f, rama 3) | `ImageLightbox` global sobre el `Dialog` (con Escape, foco atrapado y scroll bloqueado) usado en la galería de imágenes del detalle de producto; el formulario de contacto de la landing pasa del `Drawer` crudo al `Dialog` global (`contact-form-dialog`, sin el `✕` hecho a mano). La galería de la tienda pública no se toca |
-| (en revisión) | `fix/profile-header-onboarding-provider` | Las páginas de perfil público (`/u/...`) fallaban con `useNextStep must be used within a NextStepProvider` cuando se entraba logueado: el menú de avatar usa el tour de onboarding y el provider solo estaba en el layout privado. Se envuelve `app/[locale]/u/layout.tsx` en un `NextStepProvider` vacío (mínimo); queda para el compañero decidir si el tour también debe poder iniciarse desde `/u` |
+| v0.105.9 | `fix/profile-header-onboarding-provider` | Las páginas de perfil público (`/u/...`) fallaban con `useNextStep must be used within a NextStepProvider` cuando se entraba logueado: el menú de avatar usa el tour de onboarding y el provider solo estaba en el layout privado. Se envuelve `app/[locale]/u/layout.tsx` en un `NextStepProvider` vacío (mínimo); queda para el compañero decidir si el tour también debe poder iniciarse desde `/u` |
 
 ---
 
