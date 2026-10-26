@@ -88,7 +88,6 @@ export interface StorefrontProduct {
     name: string;
     slug: string;
     isNew: boolean;
-    isOnSale: boolean;
     isFeatured: boolean;
     /** True when the product has zero stock across all active (non-archived) branches. */
     isOutOfStock: boolean;
@@ -100,7 +99,6 @@ export interface StorefrontProduct {
     variants: Array<{
         id: string;
         price: number | string;
-        promotionalPrice: number | string | null;
         /** Resolved event price — null when no active event applies */
         activeEventPrice?: number | null;
         /** Name of the winning sale event — null when no event applies */
@@ -128,7 +126,6 @@ export interface StorefrontVariantCardData {
     productName: string;
     variantId: string;
     price: number | string;
-    promotionalPrice: number | string | null;
     activeEventPrice?: number | null;
     activeEventName?: string | null;
     /** Joined attribute values for this variant (e.g. "Rojo / M"), null if the variant has none. */
@@ -138,7 +135,6 @@ export interface StorefrontVariantCardData {
     imageAlt: string | null;
     isOutOfStock: boolean;
     isNew: boolean;
-    isOnSale: boolean;
     isFeatured: boolean;
 }
 

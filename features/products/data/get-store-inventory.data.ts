@@ -32,7 +32,6 @@ export async function getStoreInventoryData(storeId: string) {
         sku: true,
         barcode: true,
         price: true,
-        promotionalPrice: true,
         cost: true,
         productId: true,
         createdAt: true,

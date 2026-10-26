@@ -162,7 +162,6 @@ export interface CreateProductConfigurations {
   trackInventory: boolean;
   isFeatured: boolean;
   isNew: boolean;
-  isOnSale: boolean;
   allowPromotions: boolean;
   tracksExpiry: boolean;
   initialBatch: InitialBatchFormData | null;

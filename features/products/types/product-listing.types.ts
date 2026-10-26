@@ -30,7 +30,6 @@ export interface ProductListingFilters {
   isDigital?: boolean;
   isFeatured?: boolean;
   isNew?: boolean;
-  isOnSale?: boolean;
   sortBy?: 'name' | 'createdAt' | 'updatedAt' | 'price';
   sortOrder?: 'asc' | 'desc';
   storeId?: string;

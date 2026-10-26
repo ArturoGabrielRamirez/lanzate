@@ -23,9 +23,6 @@ export async function getStoreInventoryService(
   const serializedVariants: VariantWithInventory[] = variants.map((variant) => ({
     ...(variant as unknown as VariantWithInventory),
     price: variant.price ? Number(variant.price) : null,
-    promotionalPrice: variant.promotionalPrice
-      ? Number(variant.promotionalPrice)
-      : null,
     cost: variant.cost ? Number(variant.cost) : null,
   }));
 

@@ -7,8 +7,9 @@ type Decimal = Prisma.Decimal;
 /**
  * Get Variant Prices Data
  *
- * Fetches current prices for multiple variants from database.
- * Uses promotional price if available, otherwise regular price.
+ * Fetches the regular (list) price for multiple variants from database.
+ * Discounts come only from sale events (campaigns); the legacy
+ * `promotionalPrice` column is intentionally ignored.
  *
  * Security: This is the ONLY source of truth for prices - never trust client input.
  * Must be called within transaction context for consistency.
@@ -27,7 +28,6 @@ export async function getVariantPricesData(
     select: {
       id: true,
       price: true,
-      promotionalPrice: true,
     },
   });
 
@@ -38,11 +38,9 @@ export async function getVariantPricesData(
     throw new Error(`Variants not found: ${missingIds.join(', ')}`);
   }
 
-  // Build price map (promotional price takes precedence)
   const pricesMap = new Map<string, Decimal>();
   for (const variant of variants) {
-    const effectivePrice = variant.promotionalPrice ?? variant.price;
-    pricesMap.set(variant.id, effectivePrice);
+    pricesMap.set(variant.id, variant.price);
   }
 
   return pricesMap;

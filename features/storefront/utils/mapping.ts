@@ -65,7 +65,6 @@ export function mapProductToStorefront(product: ProductListItem): StorefrontProd
         name: product.name,
         slug: product.slug,
         isNew: product.isNew,
-        isOnSale: product.isOnSale,
         isFeatured: product.isFeatured,
         isOutOfStock: computeIsOutOfStock(product),
         images: product.images.map((img) => ({
@@ -76,7 +75,6 @@ export function mapProductToStorefront(product: ProductListItem): StorefrontProd
         variants: product.variants.map((v) => ({
             id: v.id,
             price: v.price.toString(),
-            promotionalPrice: v.promotionalPrice?.toString() ?? null,
             activeEventPrice: null,
             activeEventName: null,
             attributeValues: v.attributeValues ?? [],
@@ -118,7 +116,6 @@ export function flattenToVariantCards(products: StorefrontProduct[]): Storefront
                 productName: product.name,
                 variantId: variant.id,
                 price: variant.price,
-                promotionalPrice: variant.promotionalPrice,
                 activeEventPrice: variant.activeEventPrice,
                 activeEventName: variant.activeEventName,
                 attributeLabel: variant.attributeValues.length > 0
@@ -128,7 +125,6 @@ export function flattenToVariantCards(products: StorefrontProduct[]): Storefront
                 imageAlt: imageAttribute ? product.name : fallbackImage?.altText ?? null,
                 isOutOfStock: variant.isOutOfStock,
                 isNew: product.isNew,
-                isOnSale: product.isOnSale,
                 isFeatured: product.isFeatured,
             };
         });

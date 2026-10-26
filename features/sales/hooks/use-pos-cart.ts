@@ -1,7 +1,7 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { toast } from 'sonner'
 
 import { resolveEffectivePriceAction } from '@/features/sale-events/actions/resolve-effective-price.action'
@@ -10,8 +10,6 @@ import type { CartItem, PosVariantResult } from '@/features/sales/types'
 export function usePosCart(storeId?: string) {
   const t = useTranslations('store.sales.pos')
   const [cartItems, setCartItems] = useState<CartItem[]>([])
-  const cartItemsRef = useRef(cartItems)
-  useEffect(() => { cartItemsRef.current = cartItems })
 
   const handleIncrease = useCallback((id: string) => {
     setCartItems((prev) =>
@@ -68,12 +66,7 @@ export function usePosCart(storeId?: string) {
 
     // Resolve event price asynchronously — update the cart item if a price is found
     if (storeId) {
-      // Read current productIds from the ref (always up to date without closing over stale state).
-      // Include the just-added variant in case the state flush hasn't happened yet.
-      const cartProductIds = cartItemsRef.current.map((i) => i.productId)
-      if (!cartProductIds.includes(variant.productId)) cartProductIds.push(variant.productId)
-
-      resolveEffectivePriceAction(variant.variantId, storeId, cartProductIds)
+      resolveEffectivePriceAction(variant.variantId, storeId)
         .then((result) => {
           if (!result.hasError && result.payload) {
             const { effectivePrice, eventName } = result.payload as {

@@ -8,6 +8,8 @@
 import type { Prisma, SaleEvent, SaleEventDiscountType, SaleEventProduct, SaleEventScope } from '@prisma/client';
 import type { ReactNode } from 'react';
 
+import type { PrismaTransactionClient } from '@/features/global/types';
+
 
 export type SelectOption = { id: string; name: string; price?: number };
 
@@ -46,16 +48,42 @@ export interface BundleSelectItem {
 export interface EffectivePriceResult {
   effectivePrice: number;
   eventName: string;
+  saleEventId: string;
 }
 
 export type RunningEventForPricing = Prisma.SaleEventGetPayload<{
   include: {
     saleEventProducts: { select: { productId: true } };
-    bundle: {
-      include: { items: { select: { productId: true } } };
-    };
   };
 }>;
+
+/** Input for computeEffectivePrice — the single campaign price rule. */
+export interface EffectivePriceInput {
+  /** Catalog price (ProductVariant.price). */
+  listPrice: number;
+  productId: string;
+  allowPromotions: boolean;
+  /** Candidate campaigns; the rule itself re-checks status and dates against `at`. */
+  events: RunningEventForPricing[];
+  /** Moment to evaluate campaigns at. Defaults to now. */
+  at?: Date;
+}
+
+/** Output of computeEffectivePrice. effectivePrice === listPrice when no campaign applies. */
+export interface EffectivePriceResolution {
+  listPrice: number;
+  effectivePrice: number;
+  eventName: string | null;
+  saleEventId: string | null;
+}
+
+/** Options for resolveEffectivePricesBatch / getRunningEventsForStoreData. */
+export interface ResolveEffectivePricesOptions {
+  /** Moment to evaluate campaigns at. Defaults to now. */
+  at?: Date;
+  /** Run the reads inside an existing transaction. */
+  tx?: PrismaTransactionClient;
+}
 
 /**
  * Public-safe shape of a running sale event for the storefront promotions
@@ -80,14 +108,7 @@ export interface BatchPriceResolutionItem {
 }
 
 /** Result of resolving one variant's effective price against running SaleEvents. */
-export interface BatchPriceResolutionResult {
-  /** Catalog price (ProductVariant.price), before any promo. */
-  listPrice: number;
-  /** Lowest qualifying price across running events, or listPrice when none apply. */
-  effectivePrice: number;
-  /** Name of the winning event, or null when no event applies. */
-  eventName: string | null;
-}
+export type BatchPriceResolutionResult = EffectivePriceResolution;
 
 /** Input for resolveStorefrontCartPricesAction. */
 export interface ResolveStorefrontCartPricesInput {

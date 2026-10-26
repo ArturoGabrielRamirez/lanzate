@@ -88,12 +88,11 @@ export async function createStorefrontOrderData(
 
     // Resolve the real effective price per line against currently-running
     // SaleEvents — never trusts any price from the client (checkout never
-    // sends one). The full cart's productIds are passed so BUNDLE+COMBO_PRICE
-    // events can qualify too, since the complete order is already known here.
+    // sends one).
     const effectivePrices = await resolveEffectivePricesBatch(
       items.map((i) => ({ variantId: i.variantId, productId: i.productId })),
       storeId,
-      items.map((i) => i.productId),
+      { tx },
     )
 
     // Sort by variantId before acquiring row locks to prevent deadlocks when

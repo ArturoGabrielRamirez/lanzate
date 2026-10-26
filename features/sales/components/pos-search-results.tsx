@@ -149,14 +149,7 @@ export function PosSearchResults({ query, onChange, onScan, results, isPending, 
                           description={
                             <span className="flex flex-col gap-0.5">
                               <span className="flex gap-1">
-                                {variant.promotionalPrice != null ? (
-                                  <>
-                                    <span>{formatCurrency(variant.promotionalPrice)}</span>
-                                    <span className="line-through text-destructive/50!">{formatCurrency(variant.price)}</span>
-                                  </>
-                                ) : (
-                                  <span>{formatCurrency(variant.price)}</span>
-                                )}
+                                <span>{formatCurrency(variant.price)}</span>
                                 <span className="text-muted-foreground/60">·</span>
                               </span>
                               <span className={isOutOfStock ? 'text-destructive' : 'text-muted-foreground'}>

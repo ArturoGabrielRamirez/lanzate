@@ -19,21 +19,17 @@ export function StorefrontVariantCard({
 
     const price = Number(card.price);
     const hasEventPrice = card.activeEventPrice != null;
-    const hasPromo = card.promotionalPrice != null && Number(card.promotionalPrice) < price;
 
     const priceOptions = { minimumFractionDigits: 2 };
     const displayPrice = hasEventPrice
         ? `$${formatNumber(card.activeEventPrice!, priceOptions)}`
-        : hasPromo
-            ? `$${formatNumber(Number(card.promotionalPrice), priceOptions)}`
-            : Number.isFinite(price)
-                ? `$${formatNumber(price, priceOptions)}`
-                : t('noPrice');
+        : Number.isFinite(price)
+            ? `$${formatNumber(price, priceOptions)}`
+            : t('noPrice');
 
-    // Original price shown struck-through whenever a lower price (event or
-    // promo) is active — same "cheaper price wins" display rule as the
-    // detail page's ProductAddToCartSection.
-    const showOriginalPrice = hasEventPrice || hasPromo;
+    // Original price shown struck-through whenever a sale event price is
+    // active — same rule as the detail page's ProductAddToCartSection.
+    const showOriginalPrice = hasEventPrice;
 
     return (
         <Link
@@ -76,12 +72,12 @@ export function StorefrontVariantCard({
                         </div>
                     )}
 
-                    {/* Badges overlay — event badge, isNew, isOnSale, out of stock */}
+                    {/* Badges overlay — event badge, isNew, out of stock */}
                     {/* "Agotado" coexists with the other badges (e.g. a sold-out
-                        variant can still show "Nuevo"/"Oferta") rather than hiding
+                        variant can still show "Nuevo" or the event badge) rather than hiding
                         them — availability and promotional status are independent
                         facts. Listed first so it reads as the most important signal. */}
-                    {(card.isOutOfStock || card.isNew || card.isOnSale || hasEventPrice) && (
+                    {(card.isOutOfStock || card.isNew || hasEventPrice) && (
                         <div className="absolute left-2 top-2 flex flex-col gap-1">
                             {card.isOutOfStock && (
                                 <span className="rounded-full bg-neutral-700 px-2 py-0.5 text-xs font-semibold text-white shadow-sm">
@@ -96,11 +92,6 @@ export function StorefrontVariantCard({
                             {card.isNew && (
                                 <span className="rounded-full bg-blue-500 px-2 py-0.5 text-xs font-semibold text-white shadow-sm">
                                     {t('newBadge')}
-                                </span>
-                            )}
-                            {card.isOnSale && !hasEventPrice && (
-                                <span className="rounded-full bg-red-500 px-2 py-0.5 text-xs font-semibold text-white shadow-sm">
-                                    {t('saleBadge')}
                                 </span>
                             )}
                         </div>
@@ -138,9 +129,7 @@ export function StorefrontVariantCard({
                             )}
                             <span
                                 className="text-sm font-semibold"
-                                style={{
-                                    color: hasEventPrice ? 'var(--sf-primary)' : hasPromo ? '#ef4444' : 'var(--sf-primary)',
-                                }}
+                                style={{ color: 'var(--sf-primary)' }}
                             >
                                 {displayPrice}
                             </span>

@@ -37,7 +37,6 @@ export {
   seoDescriptionField,
   urlField,
   priceField,
-  promotionalPriceField,
   skuField,
   productStatusField,
   quantityField,

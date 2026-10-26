@@ -14,7 +14,6 @@ import {
   Link,
   Package,
   Pencil,
-  Percent,
   Tag,
   Weight,
   XCircle,
@@ -125,15 +124,6 @@ export async function VariantDetailsCard({ variant, subheaderSlot }: VariantDeta
           value={formatCurrency(variant.price)}
           editTrigger={editTrigger()}
         />
-        {variant.promotionalPrice != null && (
-          <DetailsItem
-            icon={<Percent className="size-3.5" />}
-            iconVariant="primary"
-            label={t(VARIANT_DETAIL_MESSAGES.PROMOTIONAL_PRICE_LABEL)}
-            value={formatCurrency(variant.promotionalPrice)}
-            editTrigger={editTrigger()}
-          />
-        )}
         {variant.cost != null && (
           <DetailsItem
             icon={<Tag className="size-3.5" />}

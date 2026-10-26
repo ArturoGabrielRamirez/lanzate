@@ -1,168 +1,190 @@
 /**
- * Unit tests for resolveEffectivePrice service.
+ * Effective Price Rule Tests
  *
- * Tests all 6 critical pricing behaviors:
- * 1. allowPromotions=false → null
- * 2. PERCENTAGE event → correct price
- * 3. FIXED_PRICE event → value as price
- * 4. Best Deal Wins when two events overlap
- * 5. COMBO_PRICE without cartProductIds → null (storefront context)
- * 6. COMBO_PRICE with full bundle in cart → correct price
+ * computeEffectivePrice is the single price rule used by every place that shows
+ * or charges a campaign price (POS cart, storefront grid/detail/checkout/order):
+ * final price = the cheapest between the list price and the best running campaign,
+ * never above the list price, never below 0, rounded to cents per unit.
  *
- * Prisma is mocked via vi.mock so no real DB connection is required.
+ * resolveEffectivePricesBatch is the only service that feeds it with DB data;
+ * these tests use a fake client to verify it never resolves another store's variant.
  */
 
-import { Prisma } from '@prisma/client';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { Prisma } from '@prisma/client'
+import { describe, expect, it } from 'bun:test'
 
-// ─── Mock @/features/core (prisma) ───────────────────────────────────────────
+import type { PrismaTransactionClient } from '@/features/global/types'
+import { resolveEffectivePricesBatch } from '@/features/sale-events/services/resolve-effective-prices-batch.service'
+import type { RunningEventForPricing } from '@/features/sale-events/types'
+import { computeEffectivePrice } from '@/features/sale-events/utils/compute-effective-price'
 
-const mockFindUnique = vi.fn();
-const mockFindMany = vi.fn();
+const { Decimal } = Prisma
 
-vi.mock('@/features/core', () => ({
-  prisma: {
-    productVariant: { findUnique: (...args: unknown[]) => mockFindUnique(...args) },
-    saleEvent: { findMany: (...args: unknown[]) => mockFindMany(...args) },
-  },
-}));
+const NOW = new Date('2026-10-25T12:00:00Z')
+const PRODUCT_ID = 'product-1'
 
-// ─── Import after mock ────────────────────────────────────────────────────────
-
-import { resolveEffectivePrice } from '@/features/sale-events/services/resolve-effective-price.service';
-
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-
-const VARIANT_ID = 'variant-001';
-const STORE_ID = 'store-001';
-const PRODUCT_ID = 'product-001';
-
-function makeVariant(allowPromotions: boolean, price: number) {
+function makeEvent(overrides: Partial<RunningEventForPricing> = {}): RunningEventForPricing {
   return {
-    price: new Prisma.Decimal(price),
-    product: { id: PRODUCT_ID, allowPromotions },
-  };
-}
-
-function daysFromNow(n: number) {
-  const d = new Date();
-  d.setDate(d.getDate() + n);
-  return d;
-}
-
-function makeEvent(overrides: {
-  name?: string;
-  discountType: string;
-  value: number;
-  scope: string;
-  saleEventProducts?: { productId: string }[];
-  bundle?: { items: { productId: string }[] } | null;
-}) {
-  return {
-    id: `event-${Math.random()}`,
-    name: overrides.name ?? 'Test Event',
-    discountType: overrides.discountType,
-    value: new Prisma.Decimal(overrides.value),
-    scope: overrides.scope,
+    id: 'event-1',
+    name: 'Promo',
+    discountType: 'PERCENTAGE',
+    value: new Decimal(20),
+    scope: 'ALL_STORE',
     status: 'ACTIVE',
-    startAt: daysFromNow(-1),
-    endAt: daysFromNow(1),
-    storeId: STORE_ID,
-    saleEventProducts: overrides.saleEventProducts ?? [],
-    bundle: overrides.bundle ?? null,
-  };
+    startAt: new Date('2026-10-01T00:00:00Z'),
+    endAt: null,
+    storeId: 'store-1',
+    bundleId: null,
+    createdAt: new Date('2026-10-01T00:00:00Z'),
+    updatedAt: new Date('2026-10-01T00:00:00Z'),
+    saleEventProducts: [],
+    ...overrides,
+  }
 }
 
-// ─── Tests ────────────────────────────────────────────────────────────────────
+function compute(listPrice: number, events: RunningEventForPricing[], extra: { allowPromotions?: boolean; at?: Date } = {}) {
+  return computeEffectivePrice({
+    listPrice,
+    productId: PRODUCT_ID,
+    allowPromotions: extra.allowPromotions ?? true,
+    events,
+    at: extra.at ?? NOW,
+  })
+}
 
-describe('resolveEffectivePrice', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
+describe('computeEffectivePrice', () => {
+  it('returns the list price when there are no campaigns', () => {
+    expect(compute(1000, [])).toEqual({ listPrice: 1000, effectivePrice: 1000, eventName: null, saleEventId: null })
+  })
 
-  it('1 — Product with allowPromotions=false → returns null', async () => {
-    mockFindUnique.mockResolvedValue(makeVariant(false, 100));
-    mockFindMany.mockResolvedValue([]);
+  it('ignores campaigns when the product does not allow promotions', () => {
+    const result = compute(1000, [makeEvent()], { allowPromotions: false })
+    expect(result.effectivePrice).toBe(1000)
+    expect(result.eventName).toBeNull()
+  })
 
-    const result = await resolveEffectivePrice(VARIANT_ID, STORE_ID);
+  it('applies a percentage campaign', () => {
+    const result = compute(1000, [makeEvent({ id: 'e-20', name: 'Finde 20%' })])
+    expect(result).toEqual({ listPrice: 1000, effectivePrice: 800, eventName: 'Finde 20%', saleEventId: 'e-20' })
+  })
 
-    expect(result).toBeNull();
-    // Should not fetch events since allowPromotions=false exits early
-    expect(mockFindMany).not.toHaveBeenCalled();
-  });
+  it('rounds a percentage price to cents', () => {
+    const result = compute(333.33, [makeEvent({ value: new Decimal(15) })])
+    expect(result.effectivePrice).toBe(283.33)
+  })
 
-  it('2 — Single PERCENTAGE event (10% off $100 variant) → effectivePrice: 90', async () => {
-    mockFindUnique.mockResolvedValue(makeVariant(true, 100));
-    mockFindMany.mockResolvedValue([
-      makeEvent({ discountType: 'PERCENTAGE', value: 10, scope: 'ALL_STORE' }),
-    ]);
+  it('allows a 100% campaign (free product)', () => {
+    expect(compute(1000, [makeEvent({ value: new Decimal(100) })]).effectivePrice).toBe(0)
+  })
 
-    const result = await resolveEffectivePrice(VARIANT_ID, STORE_ID);
+  it('applies a fixed price lower than the list price', () => {
+    const result = compute(1000, [makeEvent({ discountType: 'FIXED_PRICE', value: new Decimal(500) })])
+    expect(result.effectivePrice).toBe(500)
+  })
 
-    expect(result).not.toBeNull();
-    expect(result!.effectivePrice).toBe(90);
-  });
+  it('discards a fixed price higher than the list price', () => {
+    const result = compute(300, [makeEvent({ discountType: 'FIXED_PRICE', value: new Decimal(500) })])
+    expect(result).toEqual({ listPrice: 300, effectivePrice: 300, eventName: null, saleEventId: null })
+  })
 
-  it('3 — Single FIXED_PRICE event → returns value as effectivePrice', async () => {
-    mockFindUnique.mockResolvedValue(makeVariant(true, 100));
-    mockFindMany.mockResolvedValue([
-      makeEvent({ discountType: 'FIXED_PRICE', value: 75, scope: 'ALL_STORE' }),
-    ]);
+  it('discards a fixed price equal to the list price', () => {
+    const result = compute(500, [makeEvent({ discountType: 'FIXED_PRICE', value: new Decimal(500) })])
+    expect(result.eventName).toBeNull()
+  })
 
-    const result = await resolveEffectivePrice(VARIANT_ID, STORE_ID);
+  it('picks the cheapest of two campaigns', () => {
+    const result = compute(1000, [
+      makeEvent({ id: 'e-10', name: '10%', value: new Decimal(10) }),
+      makeEvent({ id: 'e-30', name: '30%', value: new Decimal(30) }),
+    ])
+    expect(result.effectivePrice).toBe(700)
+    expect(result.saleEventId).toBe('e-30')
+  })
 
-    expect(result).not.toBeNull();
-    expect(result!.effectivePrice).toBe(75);
-  });
+  it('breaks a tie by the campaign that ends first', () => {
+    const result = compute(1000, [
+      makeEvent({ id: 'no-end', name: 'Sin fin', endAt: null }),
+      makeEvent({ id: 'ends-later', name: 'Termina tarde', endAt: new Date('2026-12-01T00:00:00Z') }),
+      makeEvent({ id: 'ends-soon', name: 'Termina pronto', endAt: new Date('2026-11-01T00:00:00Z') }),
+    ])
+    expect(result.saleEventId).toBe('ends-soon')
+  })
 
-  it('4 — Two overlapping events → returns event with lowest effectivePrice (Best Deal Wins)', async () => {
-    mockFindUnique.mockResolvedValue(makeVariant(true, 100));
-    mockFindMany.mockResolvedValue([
-      makeEvent({ name: 'Promo A', discountType: 'PERCENTAGE', value: 10, scope: 'ALL_STORE' }), // $90
-      makeEvent({ name: 'Promo B', discountType: 'FIXED_PRICE', value: 80, scope: 'ALL_STORE' }), // $80
-    ]);
+  it('breaks a full tie by the campaign created first', () => {
+    const result = compute(1000, [
+      makeEvent({ id: 'newer', createdAt: new Date('2026-10-10T00:00:00Z') }),
+      makeEvent({ id: 'older', createdAt: new Date('2026-10-05T00:00:00Z') }),
+    ])
+    expect(result.saleEventId).toBe('older')
+  })
 
-    const result = await resolveEffectivePrice(VARIANT_ID, STORE_ID);
+  it('applies a specific-products campaign only to listed products', () => {
+    const targeted = makeEvent({ scope: 'SPECIFIC_PRODUCTS', saleEventProducts: [{ productId: PRODUCT_ID }] })
+    const other = makeEvent({ scope: 'SPECIFIC_PRODUCTS', saleEventProducts: [{ productId: 'product-2' }] })
+    expect(compute(1000, [targeted]).effectivePrice).toBe(800)
+    expect(compute(1000, [other]).effectivePrice).toBe(1000)
+  })
 
-    expect(result).not.toBeNull();
-    expect(result!.effectivePrice).toBe(80);
-    expect(result!.eventName).toBe('Promo B');
-  });
+  it('ignores paused, not-yet-started and ended campaigns', () => {
+    const result = compute(1000, [
+      makeEvent({ status: 'PAUSED' }),
+      makeEvent({ startAt: new Date('2026-11-01T00:00:00Z') }),
+      makeEvent({ endAt: new Date('2026-10-20T00:00:00Z') }),
+    ])
+    expect(result.effectivePrice).toBe(1000)
+  })
 
-  it('5 — COMBO_PRICE event without cartProductIds → returns null (storefront context)', async () => {
-    mockFindUnique.mockResolvedValue(makeVariant(true, 100));
-    mockFindMany.mockResolvedValue([
-      makeEvent({
-        discountType: 'COMBO_PRICE',
-        value: 50,
-        scope: 'BUNDLE',
-        bundle: { items: [{ productId: PRODUCT_ID }, { productId: 'product-002' }] },
-      }),
-    ]);
+  it('treats a campaign that ends exactly at `at` as ended', () => {
+    const result = compute(1000, [makeEvent({ endAt: NOW })])
+    expect(result.effectivePrice).toBe(1000)
+  })
 
-    // No cartProductIds passed (storefront context)
-    const result = await resolveEffectivePrice(VARIANT_ID, STORE_ID, undefined);
+  it('evaluates campaigns at a past moment when `at` is given', () => {
+    const ended = makeEvent({ endAt: new Date('2026-10-24T23:59:59Z') })
+    expect(compute(1000, [ended]).effectivePrice).toBe(1000)
+    expect(compute(1000, [ended], { at: new Date('2026-10-24T23:58:00Z') }).effectivePrice).toBe(800)
+  })
 
-    expect(result).toBeNull();
-  });
+  it('ignores combo campaigns', () => {
+    const combo = makeEvent({ discountType: 'COMBO_PRICE', value: new Decimal(10), scope: 'SPECIFIC_PRODUCTS', saleEventProducts: [{ productId: PRODUCT_ID }] })
+    expect(compute(1000, [combo]).effectivePrice).toBe(1000)
+  })
+})
 
-  it('6 — COMBO_PRICE event with all bundle products in cart → returns effectivePrice', async () => {
-    mockFindUnique.mockResolvedValue(makeVariant(true, 100));
-    mockFindMany.mockResolvedValue([
-      makeEvent({
-        name: 'Bundle Deal',
-        discountType: 'COMBO_PRICE',
-        value: 50,
-        scope: 'BUNDLE',
-        bundle: { items: [{ productId: PRODUCT_ID }, { productId: 'product-002' }] },
-      }),
-    ]);
+describe('resolveEffectivePricesBatch', () => {
+  function fakeTx(variants: Array<{ id: string; storeId: string; price: number; allowPromotions?: boolean }>, events: RunningEventForPricing[]) {
+    return {
+      productVariant: {
+        findMany: async ({ where }: { where: { id: { in: string[] }; product: { storeId: string } } }) =>
+          variants
+            .filter((v) => where.id.in.includes(v.id) && v.storeId === where.product.storeId)
+            .map((v) => ({ id: v.id, price: new Decimal(v.price), product: { allowPromotions: v.allowPromotions ?? true } })),
+      },
+      saleEvent: {
+        findMany: async () => events,
+      },
+    } as unknown as PrismaTransactionClient
+  }
 
-    // POS context: cart contains both bundle products
-    const result = await resolveEffectivePrice(VARIANT_ID, STORE_ID, [PRODUCT_ID, 'product-002']);
+  it('resolves only variants that belong to the store', async () => {
+    const tx = fakeTx(
+      [
+        { id: 'mine', storeId: 'store-1', price: 1000 },
+        { id: 'foreign', storeId: 'store-2', price: 1000 },
+      ],
+      [makeEvent()],
+    )
 
-    expect(result).not.toBeNull();
-    expect(result!.effectivePrice).toBe(50);
-    expect(result!.eventName).toBe('Bundle Deal');
-  });
-});
+    const result = await resolveEffectivePricesBatch(
+      [
+        { variantId: 'mine', productId: PRODUCT_ID },
+        { variantId: 'foreign', productId: 'product-9' },
+      ],
+      'store-1',
+      { tx, at: NOW },
+    )
+
+    expect(result.get('mine')?.effectivePrice).toBe(800)
+    expect(result.has('foreign')).toBe(false)
+  })
+})

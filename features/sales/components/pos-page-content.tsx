@@ -143,7 +143,6 @@ function PosPageContentBody() {
       sku: variant.sku,
       price: variant.price,
       cost: 0,
-      promotionalPrice: variant.promotionalPrice ?? null,
       totalStock: variant.totalStock,
       trackInventory: product.trackInventory && variant.trackInventory,
       imageUrl: product.images[0]?.url ?? null,

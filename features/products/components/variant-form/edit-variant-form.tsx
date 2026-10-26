@@ -58,7 +58,6 @@ export function EditVariantForm({
     defaultValues: {
       sku: variant.sku,
       price: variant.price,
-      promotionalPrice: variant.promotionalPrice,
       cost: variant.cost,
       barcode: variant.barcode ?? "",
       weight: variant.weight,
@@ -86,7 +85,6 @@ export function EditVariantForm({
       const result = await updateVariantAction(variant.id, storeId, {
         sku: data.sku,
         price: data.price,
-        promotionalPrice: data.promotionalPrice ?? null,
         cost: data.cost ?? null,
         barcode: data.barcode || null,
         ...(variant.isDigital
@@ -147,23 +145,14 @@ export function EditVariantForm({
           />
 
           {/* Price row */}
-          <div className="grid grid-cols-2 gap-3">
-            <NumberField
-              name="price"
-              label={t("priceLabel")}
-              prefix={<DollarSign className="h-4 w-4" />}
-              min={0}
-              step={0.01}
-              isRequired
-            />
-            <NumberField
-              name="promotionalPrice"
-              label={t("promotionalPriceLabel")}
-              prefix={<DollarSign className="h-4 w-4" />}
-              min={0}
-              step={0.01}
-            />
-          </div>
+          <NumberField
+            name="price"
+            label={t("priceLabel")}
+            prefix={<DollarSign className="h-4 w-4" />}
+            min={0}
+            step={0.01}
+            isRequired
+          />
 
           {/* Cost */}
           <NumberField

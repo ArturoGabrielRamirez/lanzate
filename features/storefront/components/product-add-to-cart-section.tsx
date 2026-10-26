@@ -80,7 +80,7 @@ export function ProductAddToCartSection({
             transition={{ duration: 0.18 }}
             className="flex flex-col gap-1"
           >
-            {/* Event price takes priority over promotional price */}
+            {/* Event price shown over the struck-through regular price */}
             {hasEventPrice ? (
               <div className="flex items-baseline gap-2">
                 {/* Event badge */}
@@ -105,25 +105,9 @@ export function ProductAddToCartSection({
                 </div>
               </div>
             ) : (
-              <div className="flex items-baseline gap-2">
-                <span className="text-3xl font-bold" style={{ color: 'var(--sf-primary)' }}>
-                  ${formatNumber(Number(selectedVariant.price), { minimumFractionDigits: 2 })}
-                </span>
-                {selectedVariant.promotionalPrice &&
-                  Number(selectedVariant.promotionalPrice) < Number(selectedVariant.price) && (
-                    <>
-                      <span
-                        className="text-lg line-through"
-                        style={{ color: 'color-mix(in srgb, var(--sf-text) 55%, transparent)' }}
-                      >
-                        ${formatNumber(Number(selectedVariant.price), { minimumFractionDigits: 2 })}
-                      </span>
-                      <span className="text-lg font-semibold text-red-500">
-                        ${formatNumber(Number(selectedVariant.promotionalPrice), { minimumFractionDigits: 2 })}
-                      </span>
-                    </>
-                  )}
-              </div>
+              <span className="text-3xl font-bold" style={{ color: 'var(--sf-primary)' }}>
+                ${formatNumber(Number(selectedVariant.price), { minimumFractionDigits: 2 })}
+              </span>
             )}
           </motion.div>
         ) : (

@@ -55,7 +55,6 @@ export async function updateFullProductData(
                     ...(input.basicInfo.isDigital !== undefined && { isDigital: input.basicInfo.isDigital }),
                     ...(input.basicInfo.isFeatured !== undefined && { isFeatured: input.basicInfo.isFeatured }),
                     ...(input.basicInfo.isNew !== undefined && { isNew: input.basicInfo.isNew }),
-                    ...(input.basicInfo.isOnSale !== undefined && { isOnSale: input.basicInfo.isOnSale }),
                     ...(input.basicInfo.allowPromotions !== undefined && { allowPromotions: input.basicInfo.allowPromotions }),
                     ...(input.basicInfo.trackInventory !== undefined && { trackInventory: input.basicInfo.trackInventory }),
                     ...(input.basicInfo.tracksExpiry !== undefined && { tracksExpiry: input.basicInfo.tracksExpiry }),
@@ -148,7 +147,6 @@ export async function updateFullProductData(
                         data: {
                             sku: variant.sku,
                             price: variant.price,
-                            promotionalPrice: variant.promotionalPrice,
                             cost: variant.cost,
                             barcode: variant.barcode,
                             trackInventory: variant.trackInventory ?? true,
@@ -160,7 +158,6 @@ export async function updateFullProductData(
                         data: {
                             sku: variant.sku,
                             price: variant.price,
-                            promotionalPrice: variant.promotionalPrice,
                             cost: variant.cost,
                             barcode: variant.barcode,
                             productId,

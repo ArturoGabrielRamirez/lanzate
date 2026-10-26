@@ -21,11 +21,7 @@ export async function resolveStorefrontCartPricesAction(input: ResolveStorefront
     return actionWrapper(async () => {
         const { storeId, items } = input;
 
-        const resolved = await resolveEffectivePricesBatch(
-            items,
-            storeId,
-            items.map((i) => i.productId),
-        );
+        const resolved = await resolveEffectivePricesBatch(items, storeId);
 
         // Skip variants the resolver couldn't find (e.g. deleted since being added to
         // the cart) — never overwrite a known price with a fabricated one.

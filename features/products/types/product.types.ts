@@ -131,7 +131,6 @@ export interface VariantInput {
   id?: string;
   sku: string;
   price: number;
-  promotionalPrice?: number;
   cost?: number;
   attributeValueIds?: string[];
   barcode?: string;

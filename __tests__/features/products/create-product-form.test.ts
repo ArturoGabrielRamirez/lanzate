@@ -249,7 +249,6 @@ describe('mapFormStateToActionInput', () => {
         trackInventory: false,
         isFeatured: false,
         isNew: true,
-        isOnSale: false,
         allowPromotions: true,
         tracksExpiry: false,
         initialBatch: null,

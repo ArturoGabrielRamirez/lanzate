@@ -128,7 +128,6 @@ export function mapFormStateToActionInput(
       isDigital: configurations.isDigital,
       isFeatured: configurations.isFeatured,
       isNew: configurations.isNew,
-      isOnSale: configurations.isOnSale,
       allowPromotions: configurations.allowPromotions,
       trackInventory: configurations.trackInventory,
       tracksExpiry: configurations.tracksExpiry || undefined,

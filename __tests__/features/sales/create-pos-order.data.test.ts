@@ -351,8 +351,9 @@ describe('createPosOrderData - V4', () => {
     expect(result.total).toBeCloseTo(50.00, 2);
   });
 
-  it('should use promotional price when available', async () => {
-    // Setup: Variant with regular price 100, promotional price 75
+  it('should charge the regular price even when a legacy promotional price is stored', async () => {
+    // promotionalPrice is no longer part of pricing (campaigns replace it), but the
+    // column still exists in the DB — a stale value must never change what is charged.
     const variant = await prisma.productVariant.create({
       data: {
         sku: 'PROMO-TEST',
@@ -372,8 +373,11 @@ describe('createPosOrderData - V4', () => {
       items: [{ variantId: variant.id, productId: testProductId, quantity: 1, price: 100 }],
     });
 
-    // Verify total uses promotional price
-    expect(result.total).toBeCloseTo(75.00, 2);
+    expect(result.total).toBeCloseTo(100.00, 2);
+
+    const orderItem = await prisma.orderItem.findFirstOrThrow({ where: { orderId: result.orderId } });
+    expect(orderItem.unitPrice.toNumber()).toBeCloseTo(100.00, 2);
+    expect(orderItem.lineDiscount.toNumber()).toBeCloseTo(0, 2);
   });
 
   it('should track inventory movement with balance', async () => {
