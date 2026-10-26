@@ -100,7 +100,7 @@ export function ProductAdminImageGrid({
                   key={image.id}
                   className={`relative aspect-square overflow-hidden rounded-md bg-muted transition-all ${
                     isSelected
-                      ? "ring-2 ring-primary ring-offset-1"
+                      ? "outline-2 -outline-offset-2 outline-primary"
                       : "opacity-30 hover:opacity-100"
                   }`}
                   onClick={() => setSelectedIndex(index)}
