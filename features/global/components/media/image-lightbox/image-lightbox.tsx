@@ -28,10 +28,10 @@ function ImageLightbox({ open, onOpenChange, src, alt, title }: ImageLightboxPro
                     alt={alt}
                     width={1200}
                     height={1200}
-                    className="max-h-[90vh] max-w-[90vw] object-contain"
+                    className="max-h-[90vh] max-w-[90vw] rounded-lg object-contain"
                     priority
                 />
-                <DialogClose className="absolute right-2 top-2 z-10 flex size-8 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-sm transition-colors hover:bg-black/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                <DialogClose className="absolute right-2 top-2 z-10 flex size-8 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-sm transition-colors hover:bg-black/80 focus-visible:bg-black/80 focus-visible:outline-none">
                     <X className="size-4" />
                     <span className="sr-only">{t('close')}</span>
                 </DialogClose>
