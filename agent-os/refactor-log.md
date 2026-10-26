@@ -4,7 +4,7 @@
 
 **Cómo mantenerlo:** al mergear una rama de refactor, agregar una fila a la sección 3 y, si hubo una decisión nueva o una opción descartada, a la sección 4. Los análisis largos viven en `agent-os/audits/` y el plan de ramas en `agent-os/branch-plan.md`; este archivo es el resumen que enlaza todo.
 
-Última actualización: 2026-10-25, `dev` v0.105.4.
+Última actualización: 2026-10-25, `dev` v0.105.5.
 
 ---
 
@@ -111,7 +111,7 @@ Informe de origen (grep, no lectura línea a línea): `agent-os/audits/global-co
 | v0.105.2 | `refactor/navi-store-selector-shared` (3t) | `navi-chat-card` usa el `NaviStoreSelector` que ya existía (se borró la copia a mano); la pantalla de bienvenida pasa a `NaviStorePicker`; las tiendas de las listas son `Button`; textos fijos de Navi ("¿Con cuál tienda querés hablar?", "Empleado", "(empleado)") a i18n |
 | v0.105.3 | `fix/navi-store-selection` (3v) | El panel flotante de Navi (escritorio y móvil) pide elegir tienda cuando hay más de una, igual que la tarjeta del dashboard; la tienda elegida se guarda por sesión del navegador y se comparte entre ambos |
 | v0.105.4 | `fix/navi-language-and-guardrails` (3w) | Navi responde en el idioma en que le escribís (la interfaz solo es el respaldo); el saludo, las 4 sugerencias de la pantalla vacía y los mensajes de error del chat (servicio no disponible, demasiadas consultas, sin acceso) pasan a i18n, y el cliente elige el texto por código de error en vez de mostrar el texto en español del servidor; el prompt suma reglas de alcance: solo Lanzate y la tienda, sin código, sin datos de clientes ni de otras tiendas, sin revelar instrucciones ni cambiar de rol |
-| (en revisión) | `refactor/markdown-editor-shared` (3u) | Editor de markdown global (`MarkdownEditor` y `useMarkdownOutline`): los formularios legales de plataforma y de tienda dejan de repetir el índice de secciones, el truco de scroll y el diálogo de vista previa; cada uno conserva su acción de publicar y la tienda su guía. Unas 150 líneas menos |
+| v0.105.5 | `refactor/markdown-editor-shared` (3u) | Editor de markdown global (`MarkdownEditor` y `useMarkdownOutline`): los formularios legales de plataforma y de tienda dejan de repetir el índice de secciones, el truco de scroll y el diálogo de vista previa; cada uno conserva su acción de publicar y la tienda su guía. Unas 150 líneas menos. En celular el índice y la vista previa pasan a una sola columna |
 
 ---
 
@@ -178,7 +178,7 @@ Ver `agent-os/audits/native-buttons-c-d.md` (botones restantes) y `agent-os/audi
 | 3r `refactor/number-field-unit-select`: selector desplegable de unidad dentro de `NumberField` (recargo, peso, medidas) | Hecho (v0.104.17) |
 | 3s `refactor/payment-method-cards`: tarjetas de métodos de pago | Hecho (v0.105.1) |
 | 3t `refactor/navi-store-selector-shared`: selector y pantalla de bienvenida de Navi compartidos, textos a i18n | Hecho (v0.105.2; análisis en `agent-os/audits/duplications-tanda-5.md`) |
-| 3u `refactor/markdown-editor-shared`: editor de markdown global para los dos formularios legales | En revisión |
+| 3u `refactor/markdown-editor-shared`: editor de markdown global para los dos formularios legales | Hecho (v0.105.5) |
 | La fila de notificación de los popovers se unifica dentro de la 3g (`BellPopover`), no en una rama aparte | Pendiente |
 | Diferido (feature, no refactor): método propio con nombre en cada pago y cuenta corriente de clientes. Análisis en `agent-os/audits/custom-payment-methods-and-customer-accounts.md` | Diferido |
 | Deuda: `features/product-expiry/actions/get-nearest-expiry-batch.action.ts` usa Prisma directo; pasarlo a `data` y `service` (la acción de días de aviso ya se corrigió) | Pendiente |
