@@ -1,3 +1,5 @@
+import { NextStepProvider } from 'nextstepjs';
+
 import { CookiePanel } from '@/features/global/components/cookie-banner/cookie-banner';
 import { IndustrialLandingFooter } from '@/features/landing/components/industrial/landing-footer';
 import { IndustrialLandingHeader } from '@/features/landing/components/industrial/landing-header';
@@ -36,8 +38,11 @@ export default async function UserProfileLayout({ children }: LocaleLayoutPropsW
     // Non-fatal: default to anonymous chrome so the page still loads
   }
 
+  // The avatar menu in MinimalAppHeader reads the onboarding tour (useNextStep), which needs a
+  // NextStepProvider. The tour itself only runs inside the (private) layout's OnboardingProvider,
+  // so here an empty provider is enough: "Replay tour" goes to the dashboard without starting it.
   return (
-    <>
+    <NextStepProvider>
       <div className="absolute inset-0 bg-grid-pattern mask-radial-from-20% mask-radial-to-80% pointer-events-none" />
 
       {isAuthenticated ? (
@@ -56,6 +61,6 @@ export default async function UserProfileLayout({ children }: LocaleLayoutPropsW
         privacyHref={LAYOUT_PRIVACY_ROUTE}
         termsHref={LAYOUT_TERMS_ROUTE}
       />
-    </>
+    </NextStepProvider>
   );
 }
