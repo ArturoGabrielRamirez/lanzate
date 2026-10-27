@@ -17,30 +17,6 @@ export interface PaymentStatusBadgeProps {
   status: string;
 }
 
-export interface OrderLifecycleStatusSelectProps {
-  value: string;
-  onChange: (value: string) => void;
-  className?: string;
-  open?: boolean;
-  onOpenChange?: (open: boolean) => void;
-}
-
-export interface OrderPaymentStatusSelectProps {
-  value: string;
-  onChange: (value: string) => void;
-  className?: string;
-  open?: boolean;
-  onOpenChange?: (open: boolean) => void;
-}
-
-export interface OrderChannelSelectProps {
-  value: string;
-  onChange: (value: string) => void;
-  className?: string;
-  open?: boolean;
-  onOpenChange?: (open: boolean) => void;
-}
-
 export interface OrderFiltersProps {
   className?: string;
 }
