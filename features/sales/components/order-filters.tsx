@@ -19,15 +19,19 @@ import {
 import { InputField } from '@/features/global/components/form';
 import { WithShortcut } from '@/features/global/components/keyboard-shortcuts/shortcut-hint';
 import { ListLayoutToggle } from '@/features/global/components/list-layout-toggle/list-layout-toggle';
+import { OptionSelect } from '@/features/global/components/option-select/option-select';
 import { Typography } from '@/features/global/components/typography/typography/typography';
 import { DEBOUNCE_SEARCH } from '@/features/global/constants';
 import { modalDepth } from '@/features/global/stores/modal-depth';
 import type { ListLayout } from '@/features/global/types/list-layout.types';
-import { OrderChannelSelect } from '@/features/sales/components/order-channel-select';
-import { OrderLifecycleStatusSelect } from '@/features/sales/components/order-lifecycle-status-select';
-import { OrderPaymentStatusSelect } from '@/features/sales/components/order-payment-status-select';
-import { ORDER_DEFAULT_SORT } from '@/features/sales/constants';
+import {
+  ORDER_CHANNEL_FILTER_OPTIONS,
+  ORDER_DEFAULT_SORT,
+  ORDER_LIFECYCLE_STATUS_FILTER_OPTIONS,
+  ORDER_PAYMENT_STATUS_FILTER_OPTIONS,
+} from '@/features/sales/constants';
 import type { OrderFiltersProps } from '@/features/sales/types/components';
+import type { OrderFilterOptionDefinition } from '@/features/sales/types/order-filter-options.types';
 import { cn } from '@/features/shadcn/utils/cn';
 
 export function OrderFilters({ className = '' }: OrderFiltersProps) {
@@ -84,6 +88,9 @@ export function OrderFilters({ className = '' }: OrderFiltersProps) {
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [localSearch]);
+
+  const toOptions = (definitions: OrderFilterOptionDefinition[]) =>
+    definitions.map(({ value, labelKey }) => ({ value, label: t(labelKey) }));
 
   const handleStatusChange = (newStatus: string) => {
     startTransition(() => {
@@ -252,9 +259,10 @@ export function OrderFilters({ className = '' }: OrderFiltersProps) {
                       <Typography as="div" variant="eyebrow-sm" weight="bold" className="tracking-widest text-muted-foreground/80">
                         {t('orders.filters.statusLabel')}
                       </Typography>
-                      <OrderLifecycleStatusSelect
+                      <OptionSelect
                         value={optimisticStatus}
                         onChange={handleStatusChange}
+                        options={toOptions(ORDER_LIFECYCLE_STATUS_FILTER_OPTIONS)}
                         className="h-9 text-[11px] w-full rounded-[4px]"
                       />
                     </div>
@@ -264,9 +272,10 @@ export function OrderFilters({ className = '' }: OrderFiltersProps) {
                       <Typography as="div" variant="eyebrow-sm" weight="bold" className="tracking-widest text-muted-foreground/80">
                         {t('orders.filters.paymentStatusLabel')}
                       </Typography>
-                      <OrderPaymentStatusSelect
+                      <OptionSelect
                         value={params.paymentStatus}
                         onChange={handlePaymentStatusChange}
+                        options={toOptions(ORDER_PAYMENT_STATUS_FILTER_OPTIONS)}
                         className="h-9 text-[11px] w-full rounded-[4px]"
                       />
                     </div>
@@ -276,9 +285,10 @@ export function OrderFilters({ className = '' }: OrderFiltersProps) {
                       <Typography as="div" variant="eyebrow-sm" weight="bold" className="tracking-widest text-muted-foreground/80">
                         {t('orders.filters.channelLabel')}
                       </Typography>
-                      <OrderChannelSelect
+                      <OptionSelect
                         value={params.channel}
                         onChange={handleChannelChange}
+                        options={toOptions(ORDER_CHANNEL_FILTER_OPTIONS)}
                         className="h-9 text-[11px] w-full rounded-[4px]"
                       />
                     </div>
