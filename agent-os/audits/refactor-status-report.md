@@ -1,6 +1,6 @@
 # Estado del refactor de componentes globales: qué se hizo y qué falta
 
-Informe del 2026-10-26, sobre `dev` v0.105.9 (más la rama de campanas, que está en revisión). Es un resumen de `agent-os/refactor-log.md` y `agent-os/branch-plan.md` pensado para quien retome el estilo de la interfaz, en particular para coordinar con lo que está haciendo Horacio en la tienda pública.
+Informe del 2026-10-26, sobre `dev` v0.105.10. Es un resumen de `agent-os/refactor-log.md` y `agent-os/branch-plan.md` pensado para quien retome el estilo de la interfaz, en particular para coordinar con lo que está haciendo Horacio en la tienda pública.
 
 **Cómo leer los números.** Los conteos "hoy" salen de un `grep` sobre `features/` y `app/` (sin `features/shadcn/components/ui/`), igual que la auditoría original (`audits/global-components.md`, hecha en v0.103.3). Son aproximados: sirven para ver la tendencia, no para prometer cifras exactas.
 
@@ -8,7 +8,7 @@ Informe del 2026-10-26, sobre `dev` v0.105.9 (más la rama de campanas, que est�
 
 ## 1. Lo que ya está hecho
 
-El objetivo es que botones, campos, badges, tablas y diálogos salgan de los componentes de `features/global/`, y no de código armado a mano en cada pantalla. Entre v0.103.1 y v0.105.9 se hicieron unas 35 ramas.
+El objetivo es que botones, campos, badges, tablas y diálogos salgan de los componentes de `features/global/`, y no de código armado a mano en cada pantalla. Entre v0.103.1 y v0.105.10 se hicieron unas 35 ramas.
 
 | Tema | Qué quedó | Versiones |
 |---|---|---|
@@ -22,7 +22,7 @@ El objetivo es que botones, campos, badges, tablas y diálogos salgan de los com
 | Navi | Selector y pantalla de bienvenida compartidos, elección de tienda en el panel flotante y en móvil, idioma de respuesta y límites | v0.105.2 a v0.105.4 |
 | Editor de markdown | `MarkdownEditor` global para los dos formularios legales | v0.105.5 |
 | Diálogos | 9 confirmaciones hechas a mano pasan a `ConfirmDialog`; ahora se pide confirmación antes de desconectar MercadoPago, borrar una imagen de la galería y borrar un tema; `ImageLightbox` global | v0.105.6 a v0.105.8 |
-| Campanas | `BellPopover`, `PopoverDrawer` y `NotificationListRow` para las tres campanas | **en revisión** (rama `refactor/bell-popover`) |
+| Campanas | `BellPopover`, `PopoverDrawer` y `NotificationListRow` para las tres campanas | v0.105.10 |
 
 Además salieron arreglos que aparecieron en el camino: error de hidratación de fechas en `/orders`, títulos repetidos del editor legal, invitaciones de empleados, lotes sin seguimiento de vencimiento, reseñas falsas de la tienda y el error del menú de avatar en `/u/...`.
 
