@@ -39,11 +39,12 @@ Forma de trabajo: **un punto por vez** → lo planificamos en detalle → lo apr
    - Detalle: `agent-os/audits/pos-point-8-offline-sales.md`.
 9. ~~**Corregir el subtotal de las ventas viejas.**~~ **Descartado (2026-10-26):** la app todavía no está en producción y las órdenes viejas son de prueba. Las ventas nuevas ya se graban bien (puntos 4 y 6). Si apareciera data real con este formato, el análisis y la SQL están en `agent-os/audits/pos-point-9-legacy-subtotal.md`.
 10. ✅ **Campañas por variante.** Que una campaña pueda apuntar a variantes puntuales (un talle, un color) y no solo al producto entero. Tabla nueva `sale_event_variants`. Detalle: `agent-os/audits/pos-point-10-variant-campaigns.md`.
-11. **Stock y lotes iguales en los dos canales.**
+11. ✅ **Stock y lotes iguales en los dos canales.**
     - El POS respeta las reservas de la tienda online.
     - Los lotes se descuentan en un solo lugar, sin importar cómo se cobró la venta.
     - Se saltean los lotes vencidos y se descuenta lo que haya si no alcanzan.
     - Cancelar o devolver repone los lotes.
+    - Plan: `agent-os/audits/pos-point-11-stock-batches.md`.
 12. **Unificar la creación de ventas.** POS y tienda online pasan de dos funciones casi iguales a una sola, con las diferencias de cada canal como opciones.
 13. **Pagos posteriores.**
     - Los empleados con permiso pueden registrar, anular y cambiar pagos (hoy solo el dueño).

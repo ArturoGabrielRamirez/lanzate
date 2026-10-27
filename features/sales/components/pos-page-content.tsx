@@ -3,7 +3,7 @@
 import { Loader2, Maximize2, ShoppingCart } from 'lucide-react'
 import { nanoid } from 'nanoid'
 import { useTranslations } from 'next-intl'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 
 import { Button } from '@/features/global/components/button/button'
@@ -12,7 +12,7 @@ import { ConfirmDialog } from '@/features/global/components/dialog/confirm-dialo
 import { IndustrialCard } from '@/features/global/components/industrial-card'
 import { useKeyboardShortcuts } from '@/features/global/hooks/use-keyboard-shortcuts'
 import { BlueprintFrame } from '@/features/landing/components/industrial/blueprint-frame'
-import { getVariantsStockAction } from '@/features/sales/actions/get-variants-stock.action'
+import { getPosStockAvailabilityAction } from '@/features/sales/actions/get-pos-stock-availability.action'
 import { PosCheckoutFormDialog } from '@/features/sales/components/checkout-form/pos-checkout-form-dialog'
 import { usePosCheckoutContext } from '@/features/sales/components/checkout-form/pos-checkout-provider'
 import { PosBranchSelector } from '@/features/sales/components/pos-branch-selector'
@@ -83,7 +83,7 @@ function PosPageContentBody() {
   const effectiveFulfillmentType = fulfillmentOptions.resolvedFulfillmentType
 
   const { nextSaleNumber, refresh: fetchNextSaleNumber } = usePosSaleNumber(storeId)
-  const { query, setQuery, results, prices: searchPrices, isPending } = usePosProductSearch(storeId ?? null, branchId ?? null)
+  const { query, setQuery, results, prices: searchPrices, stock: searchStock, isPending } = usePosProductSearch(storeId ?? null, branchId ?? null)
   const { cartItems, setCartItems, handleIncrease, handleDecrease, handleRemove, handleAddToCart } = usePosCart()
   // While the checkout is open its modality/mode drive the price (shipping, minimum);
   // otherwise the footer toggle and the store's default mode do.
@@ -133,22 +133,36 @@ function PosPageContentBody() {
     return () => document.removeEventListener('pos:requestStoreChange', handler)
   }, [cartItems.length, setSelectedStore])
 
-  // When the branch changes, recheck stock for existing cart items.
-  // Items not found in the new branch's inventory are flagged as outOfStock.
+  // What the POS can sell of each cart item (point 11): rechecked when an item is
+  // added or the branch changes. Items with nothing sellable at the branch are
+  // flagged outOfStock; quantities above the good units show "incluye N vencidas".
+  const cartVariantKey = cartItems.map((i) => i.variantId).sort().join(',')
+  const stockBranchRef = useRef(branchId)
   useEffect(() => {
-    if (!branchId || !storeId || cartItems.length === 0) return
-    const variantIds = cartItems.map((i) => i.variantId)
-    getVariantsStockAction(variantIds, branchId, storeId).then((result) => {
+    if (!branchId || !storeId || !cartVariantKey) return
+    const branchChanged = stockBranchRef.current !== branchId
+    stockBranchRef.current = branchId
+    const variantIds = cartVariantKey.split(',')
+    getPosStockAvailabilityAction({ storeId, branchId, variantIds }).then((result) => {
       if (result.hasError || !result.payload) return
       const stockMap = result.payload
-      const anyOutOfStock = variantIds.some((id) => (stockMap[id] ?? 0) === 0)
+      const isOut = (id: string) => !!stockMap[id]?.tracked && stockMap[id].available + stockMap[id].expired === 0
       setCartItems((prev) =>
-        prev.map((item) => ({ ...item, outOfStock: (stockMap[item.variantId] ?? 0) === 0 }))
+        prev.map((item) => {
+          const stock = stockMap[item.variantId]
+          if (!stock) return item
+          return {
+            ...item,
+            trackInventory: stock.tracked,
+            availableStock: stock.available,
+            expiredStock: stock.expired,
+            outOfStock: isOut(item.variantId),
+          }
+        })
       )
-      if (anyOutOfStock) toast.warning(t('branchStockWarning'))
+      if (branchChanged && variantIds.some(isOut)) toast.warning(t('branchStockWarning'))
     })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [branchId])
+  }, [branchId, storeId, cartVariantKey, setCartItems, t])
 
   useEffect(() => { setSelectedSearchIndex(null) }, [query])
 
@@ -174,8 +188,13 @@ function PosPageContentBody() {
             activeEventName: searchPrices[variant.id].eventName ?? undefined,
           }
         : {}),
-      totalStock: variant.totalStock,
-      trackInventory: product.trackInventory && variant.trackInventory,
+      // What the POS can sell (point 11): reservations and held lots apart,
+      // expired units counted but flagged; raw branch stock if the lookup failed
+      totalStock: searchStock[variant.id]
+        ? searchStock[variant.id].available + searchStock[variant.id].expired
+        : variant.totalStock,
+      expiredStock: searchStock[variant.id]?.expired ?? 0,
+      trackInventory: searchStock[variant.id]?.tracked ?? (product.trackInventory && variant.trackInventory),
       imageUrl: product.images[0]?.url ?? null,
       variantLabel:
         variant.attributeValues && variant.attributeValues.length > 0

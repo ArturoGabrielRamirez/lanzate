@@ -210,6 +210,12 @@ export interface PosOrderInput {
   offlineQueuedAt?: string;
 
   /**
+   * Variants whose units from expired lots the cashier agreed to sell (POS popup,
+   * point 11). Without it the server rejects with EXPIRED_CONFIRMATION_REQUIRED.
+   */
+  confirmExpiredVariantIds?: string[];
+
+  /**
    * Order notes — free-text instructions from the cashier
    * Maps to Order.notes
    */
@@ -274,6 +280,10 @@ export interface AddOrderPaymentDataInput {
    * Use for offline sales charged short at the counter (goods already left).
    */
   forceInventoryDeduction?: boolean
+  /** POS checkout only: selling expired units needs the cashier's confirmation (point 11). */
+  askBeforeExpired?: boolean
+  /** Variants whose expired units the cashier agreed to sell (POS popup, point 11). */
+  confirmExpiredVariantIds?: string[]
   /**
    * When true, suppresses the internal PAYMENT_UPDATED OrderEvent creation.
    * Use when the caller (e.g. changeOrderPaymentMethod) will create its own event.

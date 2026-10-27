@@ -41,3 +41,9 @@ export const getPosVariantPricesSchema = yup.object({
     .max(200)
     .required(),
 })
+
+export const getPosStockAvailabilitySchema = yup.object({
+  storeId: yup.string().required(),
+  branchId: yup.string().required(),
+  variantIds: yup.array().of(yup.string().required()).max(200).required(),
+})

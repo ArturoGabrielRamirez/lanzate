@@ -6,15 +6,26 @@ import { toast } from 'sonner'
 
 import type { CartItem, PosVariantResult } from '@/features/sales/types'
 
+/** Units the POS can sell of a cart item — Infinity while unknown or unlimited (point 11). */
+function sellableUnits(item: CartItem): number {
+  if (!item.trackInventory || item.availableStock === undefined) return Infinity
+  return item.availableStock + (item.expiredStock ?? 0)
+}
+
 export function usePosCart() {
   const t = useTranslations('store.sales.pos')
   const [cartItems, setCartItems] = useState<CartItem[]>([])
 
   const handleIncrease = useCallback((id: string) => {
+    const item = cartItems.find((i) => i.id === id)
+    if (item && item.quantity >= sellableUnits(item)) {
+      toast.warning(t('stockLimitReached', { count: sellableUnits(item) }), { description: item.name })
+      return
+    }
     setCartItems((prev) =>
-      prev.map((item) => item.id === id ? { ...item, quantity: item.quantity + 1 } : item)
+      prev.map((i) => i.id === id ? { ...i, quantity: i.quantity + 1 } : i)
     )
-  }, [])
+  }, [cartItems, t])
 
   const handleDecrease = useCallback((id: string) => {
     setCartItems((prev) => {
@@ -42,6 +53,12 @@ export function usePosCart() {
       ? `${variant.productName} · ${variant.variantLabel}`
       : variant.productName
 
+    const inCart = cartItems.find((item) => item.id === variant.variantId)
+    if (inCart && inCart.quantity >= sellableUnits(inCart)) {
+      toast.warning(t('stockLimitReached', { count: sellableUnits(inCart) }), { description: displayName })
+      return
+    }
+
     // Optimistically add to cart first, then resolve event price
     setCartItems((prev) => {
       const existing = prev.find((item) => item.id === variant.variantId)
@@ -62,10 +79,14 @@ export function usePosCart() {
         // Campaign price from the search results; the cart preview confirms it
         eventPrice: variant.eventPrice,
         activeEventName: variant.activeEventName,
+        // Sellable units from the search results; the cart availability sync refreshes them
+        trackInventory: variant.trackInventory,
+        availableStock: variant.totalStock - (variant.expiredStock ?? 0),
+        expiredStock: variant.expiredStock ?? 0,
       }]
     })
     toast.success(t('addedToCart'), { description: variant.productName })
-  }, [t])
+  }, [cartItems, t])
 
   return { cartItems, setCartItems, handleIncrease, handleDecrease, handleRemove, handleAddToCart }
 }

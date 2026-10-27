@@ -325,7 +325,8 @@ describe('createPosOrderData - V4', () => {
       });
       throw new Error('Should have thrown insufficient stock error');
     } catch (error) {
-      expect((error as Error).message).toContain('Insufficient stock');
+      // Point 11: an i18n key with product/available/reserved values for the cashier
+      expect((error as Error).message).toBe('errors.order.insufficientStock');
     }
 
     // Verify NO new Order was created (rollback)
@@ -417,8 +418,9 @@ describe('createPosOrderData - V4', () => {
       items: [{ variantId: testVariantId1, productId: testProductId, quantity: 1, price: 10 }],
     });
 
+    // PAYMENT_UPDATED is written before CREATED in the same transaction
     const event = await prisma.orderEvent.findFirst({
-      where: { orderId: result.orderId },
+      where: { orderId: result.orderId, type: 'CREATED' },
     });
 
     expect(event?.type).toBe('CREATED');

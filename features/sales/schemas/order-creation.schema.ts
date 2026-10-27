@@ -143,5 +143,8 @@ export const posOrderSchema = yup.object({
 
   // Set by the offline queue when replaying a sale charged without connection.
   offlineQueuedAt: yup.string().optional(),
+
+  // Variants whose expired units the cashier agreed to sell (point 11).
+  confirmExpiredVariantIds: yup.array().of(yup.string().required()).optional(),
 });
 

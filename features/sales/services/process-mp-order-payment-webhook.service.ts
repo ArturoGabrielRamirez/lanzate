@@ -4,8 +4,8 @@ import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/acti
 import { insertActivityLog } from '@/features/global/data/insert-activity-log.data'
 import { findStoreByMpSellerUserIdData } from '@/features/marketplace/data/find-store-by-mp-seller-user-id.data'
 import { decryptToken } from '@/features/marketplace/utils/token-encryption'
-import { consumeOrderReservations } from '@/features/sales/data/consume-order-reservations.data'
 import { createOrderRefundData } from '@/features/sales/data/create-order-refund.data'
+import { deductOrderStockData } from '@/features/sales/data/deduct-order-stock.data'
 import { findOrderPaymentByMpIdData } from '@/features/sales/data/find-order-payment-by-mp-id.data'
 import { insertOrderEventData } from '@/features/sales/data/insert-order-event.data'
 import { markWebhookEventErrorData } from '@/features/sales/data/mark-webhook-event-error.data'
@@ -154,7 +154,16 @@ export async function processMpOrderPaymentWebhookService(
     await markWebhookEventProcessedData(tx, eventId, orderPayment.id)
 
     if (txnStatus === 'CAPTURED' && !wasCaptured) {
-      await consumeOrderReservations(tx, orderPayment.orderId)
+      // Same deduction path as every other sale (point 11). The money already
+      // moved, so missing stock never blocks the capture — it's noted on the order.
+      await deductOrderStockData({
+        tx,
+        orderId: orderPayment.orderId,
+        branchId: orderPayment.order.branchId,
+        createdByUserId: null,
+        tolerateShortStock: true,
+        reservedOnly: true,
+      })
 
       const orderBefore = orderPayment.order
       const newPaymentStatus = await recalculateOrderPaymentStatus(tx, orderPayment.orderId)

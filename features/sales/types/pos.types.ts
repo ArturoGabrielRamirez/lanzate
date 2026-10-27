@@ -65,6 +65,15 @@ export interface CartItem {
   saleEventId?: string
   /** Computed expiry status from the nearest batch — only set when product tracks expiry */
   expiryStatus?: ExpiryStatus
+  /** Combined product+variant stock control — false means unlimited. */
+  trackInventory?: boolean
+  /**
+   * Units sellable without asking at the branch (point 11) — undefined until the
+   * availability lookup answers. Quantities above it come from expired lots.
+   */
+  availableStock?: number
+  /** Extra units from expired lots, sellable only with the cashier's confirmation. */
+  expiredStock?: number
 }
 
 export interface PosLastOrderDrawerRow {
@@ -89,7 +98,10 @@ export interface PosVariantResult {
   eventPrice?: number
   /** Name of the campaign driving eventPrice */
   activeEventName?: string
+  /** Units the POS can sell: available + expired (or raw branch stock if the lookup failed). */
   totalStock: number
+  /** Units from expired lots included in totalStock (point 11). */
+  expiredStock?: number
   /** Combined product+variant "Stock ilimitado" check — see isVariantInventoryTracked. */
   trackInventory: boolean
   imageUrl: string | null

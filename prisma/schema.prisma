@@ -1873,8 +1873,8 @@ model BatchConsumption {
   variantId String @map("variant_id")
   branchId  String @map("branch_id")
 
-  // Signed ledger entry. Always positive in this spec; negative values are
-  // reserved for a future reversal feature (out of scope here).
+  // Signed ledger entry: positive when a sale takes units from the lot,
+  // negative when a cancellation or refund puts them back (point 11).
   quantityDelta Int @map("quantity_delta")
 
   createdAt DateTime @default(now()) @map("created_at")

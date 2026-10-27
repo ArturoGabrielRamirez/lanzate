@@ -857,7 +857,9 @@
       "paymentOverpaidNonCash": "El pago supera el total por ${excess}. Solo el efectivo puede tener vuelto.",
       "belowMinimum": "La venta no llega al monto mínimo de compra (${minimum}).",
       "paymentMethodNotEnabled": "El medio de pago no está habilitado en esta sucursal.",
-      "multiplePaymentsNotEnabled": "La tienda no tiene habilitados los pagos múltiples."
+      "multiplePaymentsNotEnabled": "La tienda no tiene habilitados los pagos múltiples.",
+      "insufficientStock": "Sin stock suficiente de {product}: {available, plural, =0 {no quedan unidades} one {queda # unidad} other {quedan # unidades}} para vender{reserved, plural, =0 {} one { (# reservada por pedidos)} other { (# reservadas por pedidos)}}.",
+      "expiredConfirmationRequired": "{product}: {count, plural, one {# unidad sale} other {# unidades salen}} de lotes vencidos. Confirmá para venderlas."
     },
     "guestOrder": {
       "failed": "No se pudo crear el pedido. Por favor intentá nuevamente.",
@@ -2529,6 +2531,15 @@
           "close": "Cerrar",
           "mpSectionTitle": "Cobros MP",
           "mpEmpty": "No hay cobros recientes"
+        },
+        "stockExpiredExtra": "{count, plural, one {+# vencida} other {+# vencidas}}",
+        "stockLimitReached": "{count, plural, one {Solo hay # unidad para vender} other {Solo hay # unidades para vender}}",
+        "includesExpired": "{count, plural, one {Incluye # vencida} other {Incluye # vencidas}}",
+        "expiredConfirm": {
+          "title": "Unidades de lotes vencidos",
+          "line": "{product}: {count, plural, one {# unidad sale} other {# unidades salen}} de lotes vencidos.",
+          "question": "¿Querés venderlas igual?",
+          "confirm": "Vender igual"
         }
       },
       "offline": {
@@ -2577,6 +2588,15 @@
           "queuedTooOld": "Se subió más de 72 horas después de cobrarse ({queuedAt})."
         },
         "listIconTooltip": "Cobrada sin conexión, con avisos. Abrí la orden para verlos."
+      },
+      "stock": {
+        "alertTitle": "Avisos de stock de esta venta",
+        "warnings": {
+          "expiredConfirmed": "{product}: se {count, plural, one {vendió # unidad} other {vendieron # unidades}} de lotes vencidos (confirmado por el cajero).",
+          "expiredTaken": "{product}: se {count, plural, one {descontó # unidad} other {descontaron # unidades}} de lotes vencidos.",
+          "batchesShort": "{product}: los lotes no alcanzaron por {count, plural, one {# unidad} other {# unidades}}. Se descontó igual del stock: revisá los lotes.",
+          "stockShort": "{product}: {count, plural, one {faltó # unidad} other {faltaron # unidades}} de stock al cobrar. Revisá el inventario."
+        }
       }
     },
     "media": {
@@ -3832,7 +3852,8 @@
           "FULFILLMENT_DELIVERED": "Entregado",
           "CANCELLED": "Orden cancelada",
           "REFUNDED": "Reembolso procesado",
-          "NOTE_ADDED": "Nota agregada"
+          "NOTE_ADDED": "Nota agregada",
+          "NOTE_STOCK": "Aviso de stock"
         },
         "steps": {
           "PAYMENT_UPDATED": "Cobro pendiente",

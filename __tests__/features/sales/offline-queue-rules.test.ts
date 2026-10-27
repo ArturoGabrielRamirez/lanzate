@@ -154,6 +154,9 @@ describe('decideCheckoutFailure', () => {
 describe('syncErrorMessageKey', () => {
   it('maps raw server errors to plain-language keys', () => {
     expect(syncErrorMessageKey('Insufficient stock for variant v1 at branch b1. Available: 0, Requested: 1')).toBe('insufficientStock')
+    // Point 11: the stock check speaks i18n (product, available, reserved) — still a stock problem
+    expect(syncErrorMessageKey(ORDER_ERROR_MESSAGES.INSUFFICIENT_STOCK)).toBe('insufficientStock')
+    expect(classifySyncError({ kind: 'response', message: ORDER_ERROR_MESSAGES.INSUFFICIENT_STOCK })).toBe('review')
     expect(syncErrorMessageKey('errors.order.notFound')).toBe('notAvailable')
     expect(syncErrorMessageKey('errors.store.notFound')).toBe('storeUnavailable')
     expect(syncErrorMessageKey('errors.order.itemsMin')).toBe('invalidData')

@@ -3,7 +3,6 @@
 import { Prisma } from '@prisma/client'
 
 import type { PrismaTransactionClient } from '@/features/global/types'
-import { deductBatchInventoryFifo, InsufficientBatchStockError } from '@/features/product-expiry/utils/deduct-batch-inventory-fifo'
 import { ORDER_ERROR_MESSAGES, ORDER_VALIDATION_MESSAGES } from '@/features/sales/constants/messages'
 import { addOrderPaymentData } from '@/features/sales/data/add-order-payment.data'
 import { createOrderFulfillmentsData } from '@/features/sales/data/create-order-fulfillments.data'
@@ -52,8 +51,9 @@ import { prisma } from '@/lib/prisma'
  * ─── Mode-specific steps ──────────────────────────────────────────────────
  *
  * PAID
- *   addOrderPaymentData → validates stock availability, deducts variantInventory,
- *   creates InventoryMovement(SALE_DEDUCT), recalculates paymentStatus, calls
+ *   addOrderPaymentData → deductOrderStockData (the single deduction path: what is
+ *   sellable after other orders' reservations, held and expired lots; stock + lots;
+ *   SALE_DEDUCT per item), recalculates paymentStatus, calls
  *   maybeCompleteOrderLifecycle (OPEN → COMPLETED for instant PICKUP).
  *   If no payments[] provided, defaults to a single CASH payment for the full total.
  *
@@ -253,8 +253,8 @@ export async function createPosOrderTransaction(
 
     // 7. Create items with snapshots — createOrderItemsData returns the
     // created rows in the same order as `lines` (see its own comment for
-    // why this is safe), so FIFO batch deduction below can correlate each
-    // cart line with its OrderItem.id.
+    // why this is safe), so the CREATED event can correlate each cart line's
+    // campaign with its OrderItem.id.
     const createdOrderItems = await createOrderItemsData({
       tx,
       orderId: createdOrder.id,
@@ -266,8 +266,9 @@ export async function createPosOrderTransaction(
     // 8. Mode-specific logic ─────────────────────────────────────────────────
 
     if (checkoutMode === 'PAID') {
-      // addOrderPaymentData validates stock + deducts + recalculates + completes lifecycle.
-      // Offline sales charged short still deduct stock: the goods already left.
+      // addOrderPaymentData deducts stock + lots (deductOrderStockData), recalculates
+      // and completes the lifecycle. Offline sales charged short still deduct
+      // stock: the goods already left.
       await addOrderPaymentData({
         tx,
         orderId: createdOrder.id,
@@ -275,45 +276,9 @@ export async function createPosOrderTransaction(
         payments: paymentResult.payments,
         createdByUserId: userId,
         forceInventoryDeduction: moment.offline,
+        askBeforeExpired: !moment.offline,
+        confirmExpiredVariantIds: orderInput.confirmExpiredVariantIds,
       })
-
-
-      // FIFO batch deduction: for products that track expiry, deduct from nearest-expiry batch first
-      for (let i = 0; i < items.length; i++) {
-        const item = items[i]
-        if (!item.variantId) continue
-
-        // Check if variant's product tracks expiry
-        const variant = await tx.productVariant.findUnique({
-          where: { id: item.variantId },
-          select: { product: { select: { tracksExpiry: true } } },
-        })
-
-        if (variant?.product.tracksExpiry === true) {
-          try {
-            await deductBatchInventoryFifo({
-              variantId: item.variantId,
-              branchId,
-              quantityToDeduct: item.quantity,
-              orderItemId: createdOrderItems[i].id,
-              tx,
-            })
-          } catch (err) {
-            if (err instanceof InsufficientBatchStockError) {
-              // Non-fatal: batch state may be out of sync with general inventory.
-              // Log warning but do NOT block the POS sale.
-              console.warn(
-                '[FIFO] Insufficient batch stock for variant',
-                item.variantId,
-                '—',
-                err.message,
-              )
-            } else {
-              throw err
-            }
-          }
-        }
-      }
     }
 
     if (checkoutMode === 'RESERVED') {

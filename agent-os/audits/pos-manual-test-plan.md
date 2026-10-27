@@ -297,6 +297,73 @@ Tené abiertas dos pestañas: **POS** (`/new-sale`) y **panel** (productos, camp
 
 ---
 
+## Punto 11 — Stock y lotes en los dos canales
+
+**Preparación:**
+- **Remera** (sin vencimiento) con 2 unidades en la sucursal.
+- **Yogur** (con vencimiento) con estos lotes en la misma sucursal, cargados desde Vencimientos:
+
+| Lote | Unidades | Vence |
+|---|---|---|
+| A | 2 | en 10 días |
+| B | 3 | en 20 días |
+| C | 2 | ayer (vencido) |
+| D | 4 | en 15 días, **en reclamo** (reportá un ajuste "a crédito" y aprobalo) |
+
+El stock del Yogur es 11, la suma de los lotes. Cada prueba parte de esta preparación, salvo que diga otra cosa.
+
+### 11-A. Reservas online
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| 11.1 | El POS respeta lo reservado | En la tienda online, pedí 2 Remeras con retiro, sin pagar. En el POS buscá "Remera" | Muestra "Sin stock". Si ya estaba en el carrito, al cobrar sale *"Sin stock suficiente de Remera: no quedan unidades para vender (2 reservadas por pedidos)"* | |
+| 11.2 | Se libera al cancelar | Cancelá el pedido online de 11.1 y volvé a buscar en el POS | Remera: 2 unidades | |
+| 11.3 | Reservas y lotes buenos | En la tienda pedí 5 Yogures. En el POS vendé 1 Yogur | El POS muestra "0 unidades · +2 vencidas" y pide confirmar. Al vender, baja el lote **C**, no el A ni el B. Cuando se cobra el pedido online, salen A y B | |
+
+### 11-B. Lotes en la venta del POS
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| 11.4 | Lo que muestra la búsqueda | Buscá "Yogur" en el POS | "5 unidades · +2 vencidas": el lote en reclamo no cuenta | |
+| 11.5 | Venta normal | Vendé 3 Yogures | Sin popup. Lotes: A queda en 0, B en 2. El stock baja a 8 | |
+| 11.6 | Vencidas con confirmación | Cargá 6 Yogures en el carrito → Cobrar | El renglón dice "Incluye 1 vencida". Al cobrar aparece **"Unidades de lotes vencidos"**: *"Yogur: 1 unidad sale de lotes vencidos. ¿Querés venderlas igual?"*. **Cancelar** vuelve al cobro sin vender | |
+| 11.7 | Vender igual | En 11.6, apretá **Vender igual** | Se vende. A y B quedan en 0, C en 1. En el detalle de la orden: *"Avisos de stock de esta venta · Yogur: se vendió 1 unidad de lotes vencidos (confirmado por el cajero)"*, y en la línea de tiempo "Aviso de stock" | |
+| 11.8 | Tope del carrito | Sumá Yogures con + | No pasa de 7: *"Solo hay 7 unidades para vender"* | |
+| 11.9 | Lote en reclamo | Cualquier venta de Yogur | El lote D nunca baja | |
+| 11.10 | Cambió mientras armabas el carrito | Cargá 5 Yogures. En otra pestaña del POS vendé 1. Volvé y cobrá | El popup aparece al cobrar (1 unidad de lotes vencidos), aunque el carrito no lo mostraba | |
+
+### 11-C. Tienda online
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| 11.11 | Sin vencidas ni reclamos | Abrí el Yogur en la tienda | Se pueden comprar hasta 5. No deja pedir 6 | |
+
+### 11-D. Cobros posteriores
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| 11.12 | "Pagar después" | Vendé 2 Yogures con "Pagar después". Después registrá el pago desde el detalle | Al crearla no se toca ningún lote. Al cobrarla baja el lote A | |
+| 11.13 | Cobro posterior con vencidas | Dejá solo el lote C (vencido). Vendé 1 con "Pagar después" y registrá el pago | Se cobra sin popup (la mercadería ya salió). En la orden: *"se descontó 1 unidad de lotes vencidos"* | |
+
+### 11-E. Cancelar y devolver
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| 11.14 | Cancelar algo que no descontó | Cancelá un "Pagar después", un presupuesto y una seña de Remera | El stock de Remera **no cambia**. Antes subía | |
+| 11.15 | Devolver a los mismos lotes | Vendé 3 Yogures (salen 2 de A y 1 de B). Hacé un reembolso con devolución de productos | A vuelve a 2 y B a 3. Stock = suma de lotes | |
+| 11.16 | Sin stock fantasma | Después de 11.15, cargá un lote nuevo de 4 | El stock sube exactamente 4 | |
+| 11.17 | Dos reembolsos | Reembolsá en dos partes la misma venta, las dos con devolución | Las unidades vuelven una sola vez | |
+
+### 11-F. Sin conexión y empleados
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| 11.18 | Vencidas sin conexión | Con el carrito cargado (6 Yogures), cortá internet → Cobrar | Aparece el mismo popup. Al volver la conexión, la venta sube con el aviso "confirmado por el cajero" | |
+| 11.19 | Sin stock al subir | Sin conexión vendé 2 Remeras. Mientras tanto, en otra caja con conexión vendé las 2 | La venta offline queda en **revisión**: *"No hay stock suficiente para cargarla…"*. Cargá stock y "Reintentar ahora" la sube | |
+| 11.20 | Empleado cambia de sucursal | Con un empleado (no dueño), cargá Remeras en el carrito y cambiá a una sucursal sin stock | Los renglones se marcan "Sin stock" y aparece el aviso. Antes no pasaba nada | |
+
+---
+
 ## Cruce POS ↔ tienda online
 
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |

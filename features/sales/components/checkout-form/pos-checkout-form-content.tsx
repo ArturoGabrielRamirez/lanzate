@@ -8,6 +8,7 @@ import { toast } from 'sonner'
 
 import { Button } from '@/features/global/components/button/button'
 import { CancelButton } from '@/features/global/components/button/cancel-button'
+import { ConfirmDialog } from '@/features/global/components/dialog/confirm-dialog'
 import {
   DialogContent,
   DialogFooter,
@@ -23,6 +24,7 @@ import { createPosOrderAction, getLastSaleNumberAction } from '@/features/sales/
 import { CheckoutConfirmView } from '@/features/sales/components/checkout-form/checkout-confirm-view'
 import { usePosCheckoutContext } from '@/features/sales/components/checkout-form/pos-checkout-provider'
 import { CheckoutSingleStep } from '@/features/sales/components/checkout-form/steps/checkout-single-step'
+import { ORDER_ERROR_MESSAGES } from '@/features/sales/constants/messages'
 import { OFFLINE_QUEUE_CHANGED_EVENT } from '@/features/sales/constants/offline-queue'
 import { MODES_WITHOUT_PAYMENT } from '@/features/sales/constants/pos'
 import { enqueuePendingOrder } from '@/features/sales/data/pending-orders-queue.data'
@@ -32,7 +34,9 @@ import { paymentCellFocus } from '@/features/sales/stores/payment-cell-focus'
 import { paymentNavActive } from '@/features/sales/stores/payment-nav-active'
 import { usePosUiStore } from '@/features/sales/stores/pos-ui-store'
 import type { PosCheckoutFormContentProps } from '@/features/sales/types/checkout-form.types'
+import type { ExpiredCartLine } from '@/features/sales/types/order-stock.types'
 import { decideCheckoutFailure } from '@/features/sales/utils/decide-checkout-failure'
+import { getExpiredCartLines } from '@/features/sales/utils/expired-cart-lines'
 import { getQueueOwnerId } from '@/features/sales/utils/get-queue-owner-id'
 import { mapCheckoutFormToOrderInput } from '@/features/sales/utils/map-checkout-form-to-order-input'
 import { resolveBranchFulfillmentOptions } from '@/features/sales/utils/resolve-branch-fulfillment-options'
@@ -69,6 +73,9 @@ export function PosCheckoutFormContent({
   const [checkoutSettings, setCheckoutSettings] = useState<CheckoutSettingsRow | null>(null)
   const [showConfirm, setShowConfirm] = useState(false)
   const [methodsReloadKey, setMethodsReloadKey] = useState(0)
+  // Expired-lot units the cashier is asked about / already agreed to sell (point 11)
+  const [expiredPrompt, setExpiredPrompt] = useState<ExpiredCartLine[] | null>(null)
+  const [confirmedExpiredIds, setConfirmedExpiredIds] = useState<string[]>([])
   // One sale = one clientReferenceId: generated when the checkout opens (this
   // component mounts with the dialog) and reused on every confirm attempt, so a
   // retry or a double Enter can never create two orders (server idempotency).
@@ -208,10 +215,21 @@ export function PosCheckoutFormContent({
     && (!isCustomerRequired || hasCustomerData)
     && (!hasMercadoPago || isMpQrPaid || mpPaymentMode === 'transfer')
 
-  const handleComplete = useCallback(async () => {
+  const handleComplete = useCallback(async (justConfirmedIds?: string[]) => {
     if (submittingRef.current) return
     if (!isDeliveryValid) {
       setShowDeliveryError(true)
+      return
+    }
+
+    // Selling units from expired lots needs the cashier's OK (point 11) — only a
+    // paid sale takes stock now; the server asks again if the cart was stale.
+    const confirmedIds = [...confirmedExpiredIds, ...(Array.isArray(justConfirmedIds) ? justConfirmedIds : [])]
+    const unconfirmed = values.checkoutMode === 'PAID'
+      ? getExpiredCartLines(cartItems).filter((line) => !confirmedIds.includes(line.variantId))
+      : []
+    if (unconfirmed.length > 0) {
+      setExpiredPrompt(unconfirmed)
       return
     }
 
@@ -247,6 +265,7 @@ export function PosCheckoutFormContent({
       // What the cashier saw — the server compares it and rejects if prices changed
       expectedTotal: orderTotal,
     })
+    if (confirmedIds.length > 0) orderData.confirmExpiredVariantIds = confirmedIds
 
     /**
      * Saves the sale (already charged at the counter) on this device so the queue
@@ -298,6 +317,17 @@ export function PosCheckoutFormContent({
       try {
         const result = await createPosOrderAction(orderData)
 
+        if (result.hasError && result.message === ORDER_ERROR_MESSAGES.EXPIRED_CONFIRMATION_REQUIRED) {
+          // A lot expired since the cart was built: ask now, same popup
+          const expiredValues = result.messageValues ?? {}
+          setExpiredPrompt([{
+            variantId: String(expiredValues.variantId ?? ''),
+            name: String(expiredValues.product ?? ''),
+            count: Number(expiredValues.count ?? 0),
+          }])
+          return
+        }
+
         if (result.hasError) {
           const msg = translateMessageKey(
             result.message,
@@ -337,7 +367,7 @@ export function PosCheckoutFormContent({
       }
     })
   }, [
-    values, cartItems, storeId, branchId, clientReferenceId, orderTotal, pricing,
+    values, cartItems, storeId, branchId, clientReferenceId, orderTotal, pricing, confirmedExpiredIds,
     isDeliveryValid, setIsSubmitting, setValues, closeDialog, reset, onSuccess, t, effectiveFulfillmentType,
   ])
 
@@ -485,6 +515,23 @@ export function PosCheckoutFormContent({
           </DialogFooter>
         </>
       )}
+
+      {/* Units from expired lots: the cashier decides (point 11) */}
+      <ConfirmDialog
+        open={expiredPrompt !== null}
+        onOpenChange={(open) => { if (!open) setExpiredPrompt(null) }}
+        title={t('store.sales.pos.expiredConfirm.title')}
+        description={(expiredPrompt ?? [])
+          .map((line) => t('store.sales.pos.expiredConfirm.line', { product: line.name, count: line.count }))
+          .join(' ') + ' ' + t('store.sales.pos.expiredConfirm.question')}
+        confirmLabel={t('store.sales.pos.expiredConfirm.confirm')}
+        onConfirm={() => {
+          const ids = (expiredPrompt ?? []).map((line) => line.variantId)
+          setConfirmedExpiredIds((prev) => [...prev, ...ids])
+          setExpiredPrompt(null)
+          void handleComplete(ids)
+        }}
+      />
     </DialogContent>
   )
 }

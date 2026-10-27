@@ -8,11 +8,14 @@
  * These types provide compile-time safety when creating events.
  */
 
+import type { StockWarning } from '@/features/sales/types/order-stock.types';
+
 import type {
   FulfillmentStatus,
   OrderLifecycleStatus,
   OrderPaymentStatus,
 } from '@prisma/client';
+
 
 /**
  * CREATED Event - Order Creation Metadata
@@ -132,4 +135,6 @@ export type ExtendedOrderEventPayload =
   | {
       eventType: 'NOTE_ADDED';
       message: string;
+      /** Stock notes of a sale (point 11): expired units sold, lots short. */
+      metadata?: { stockWarnings: StockWarning[] };
     };

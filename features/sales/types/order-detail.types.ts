@@ -249,6 +249,15 @@ export interface OfflineSaleAlertProps {
   currency: string;
 }
 
+export interface OrderStockAlertFetcherProps {
+  orderId: string;
+  storeId: string;
+}
+
+export interface OrderStockAlertProps {
+  warnings: import('@/features/sales/types/order-stock.types').StockWarning[];
+}
+
 export interface OrderStatusTimelineProps {
   events: Order['events'];
   lifecycleStatus: Order['lifecycleStatus'];

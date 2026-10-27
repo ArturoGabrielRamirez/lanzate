@@ -853,7 +853,9 @@
       "paymentOverpaidNonCash": "The payment exceeds the total by ${excess}. Only cash can give change.",
       "belowMinimum": "The sale doesn't reach the minimum order amount (${minimum}).",
       "paymentMethodNotEnabled": "This payment method is not enabled at this branch.",
-      "multiplePaymentsNotEnabled": "Multiple payments are not enabled for this store."
+      "multiplePaymentsNotEnabled": "Multiple payments are not enabled for this store.",
+      "insufficientStock": "Not enough stock of {product}: {available, plural, =0 {no units left} one {# unit left} other {# units left}} to sell{reserved, plural, =0 {} one { (# reserved by orders)} other { (# reserved by orders)}}.",
+      "expiredConfirmationRequired": "{product}: {count, plural, one {# unit comes} other {# units come}} from expired lots. Confirm to sell them."
     },
     "guestOrder": {
       "failed": "Couldn't create the order. Please try again.",
@@ -2520,6 +2522,15 @@
           "close": "Close",
           "mpSectionTitle": "MP Payments",
           "mpEmpty": "No recent payments"
+        },
+        "stockExpiredExtra": "{count, plural, one {+# expired} other {+# expired}}",
+        "stockLimitReached": "{count, plural, one {Only # unit left to sell} other {Only # units left to sell}}",
+        "includesExpired": "{count, plural, one {Includes # expired} other {Includes # expired}}",
+        "expiredConfirm": {
+          "title": "Units from expired lots",
+          "line": "{product}: {count, plural, one {# unit comes} other {# units come}} from expired lots.",
+          "question": "Sell them anyway?",
+          "confirm": "Sell anyway"
         }
       },
       "offline": {
@@ -2568,6 +2579,15 @@
           "queuedTooOld": "Uploaded more than 72 hours after it was charged ({queuedAt})."
         },
         "listIconTooltip": "Charged offline, with warnings. Open the order to see them."
+      },
+      "stock": {
+        "alertTitle": "Stock notes for this sale",
+        "warnings": {
+          "expiredConfirmed": "{product}: {count, plural, one {# unit was} other {# units were}} sold from expired lots (confirmed by the cashier).",
+          "expiredTaken": "{product}: {count, plural, one {# unit was} other {# units were}} taken from expired lots.",
+          "batchesShort": "{product}: lots were short by {count, plural, one {# unit} other {# units}}. Stock was deducted anyway: review the lots.",
+          "stockShort": "{product}: {count, plural, one {# unit was} other {# units were}} missing from stock when charged. Review the inventory."
+        }
       }
     },
     "media": {
@@ -3827,7 +3847,8 @@
           "FULFILLMENT_DELIVERED": "Delivered",
           "CANCELLED": "Order cancelled",
           "REFUNDED": "Refund processed",
-          "NOTE_ADDED": "Note added"
+          "NOTE_ADDED": "Note added",
+          "NOTE_STOCK": "Stock note"
         },
         "steps": {
           "PAYMENT_UPDATED": "Payment pending",

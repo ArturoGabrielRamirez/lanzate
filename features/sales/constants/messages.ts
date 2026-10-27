@@ -35,6 +35,8 @@ export const ORDER_ERROR_MESSAGES = {
   BELOW_MINIMUM: 'errors.order.belowMinimum',
   PAYMENT_METHOD_NOT_ENABLED: 'errors.order.paymentMethodNotEnabled',
   MULTIPLE_PAYMENTS_NOT_ENABLED: 'errors.order.multiplePaymentsNotEnabled',
+  INSUFFICIENT_STOCK: 'errors.order.insufficientStock',
+  EXPIRED_CONFIRMATION_REQUIRED: 'errors.order.expiredConfirmationRequired',
 } as const
 
 export const ORDER_VALIDATION_MESSAGES = {

@@ -62,7 +62,17 @@ export type {
   DisableExpiryTrackingServiceInput,
   UpdateExpiryAlertDaysServiceInput,
   UpdateProductExpiryAlertDaysDataInput,
+  BatchDeductionAllocation,
+  BatchDeductionPlan,
+  BatchForDeduction,
+  BatchRestockPlan,
   DeductBatchInventoryFifoParams,
+  DeductBatchInventoryFifoResult,
+  PlanBatchDeductionInput,
+  PlanBatchRestockInput,
+  RestockBatchInventoryParams,
+  SellableStock,
+  SellableStockInput,
   ProductExpiryVariantOption,
 } from '@/features/product-expiry/types/product-expiry.types';
 

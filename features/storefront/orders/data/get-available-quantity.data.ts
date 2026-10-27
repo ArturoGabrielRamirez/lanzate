@@ -1,6 +1,8 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 
 import type { PrismaTransactionClient } from '@/features/global/types'
+import { getUnsellableBatchQuantitiesData } from '@/features/product-expiry/data/get-unsellable-batch-quantities.data'
+import { computeSellableStock } from '@/features/product-expiry/utils/plan-batch-movements'
 import { sumActiveReservedQuantity } from '@/features/sales/data/sum-active-reserved-quantity.data'
 import { prisma } from '@/lib/prisma'
 
@@ -44,6 +46,12 @@ export async function isVariantInventoryTracked(
  * Prisma client (or transaction client). Called internally by both the
  * standalone helper and the order-creation transaction (after locking).
  *
+ * available = stock − active reservations − units in held lots − units in
+ * expired lots (computeSellableStock, point 11). Held and expired units are
+ * only subtracted for products that track expiry. This is what the
+ * storefront and reservations (POS seña) may take; the POS can additionally
+ * sell expired units with the cashier's confirmation (deductOrderStockData).
+ *
  * `options.lock` (default `true`) controls whether the `FOR UPDATE` row-lock
  * below is taken. Read-only UI paths (product detail, checkout branch
  * selector) call this via `getAvailableQuantityData` just to display a
@@ -61,7 +69,7 @@ export async function computeAvailableQuantity(
 ): Promise<number> {
   const variant = await tx.productVariant.findUnique({
     where: { id: variantId },
-    include: { product: { select: { trackInventory: true } } },
+    include: { product: { select: { trackInventory: true, tracksExpiry: true } } },
   })
 
   if (!variant) return 0
@@ -84,8 +92,16 @@ export async function computeAvailableQuantity(
   })
 
   const reserved = await sumActiveReservedQuantity(tx, variantId, branchId)
+  const lots = variant.product.tracksExpiry
+    ? (await getUnsellableBatchQuantitiesData([variantId], branchId, tx as PrismaTransactionClient)).get(variantId)
+    : undefined
 
-  return Math.max(0, (inventory?.quantity ?? 0) - reserved)
+  return computeSellableStock({
+    stock: inventory?.quantity ?? 0,
+    reserved,
+    held: lots?.held ?? 0,
+    expired: lots?.expired ?? 0,
+  }).available
 }
 
 /**

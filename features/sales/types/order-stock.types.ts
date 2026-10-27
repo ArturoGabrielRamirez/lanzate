@@ -1,0 +1,70 @@
+/**
+ * Order Stock Types (point 11)
+ *
+ * One deduction path for stock + lots (deductOrderStockData), the stock the POS
+ * shows and checks against, and the notes a sale leaves when lots were short
+ * or expired units were sold.
+ */
+
+import type { PrismaTransactionClient } from '@/features/global/types'
+
+/** What the POS can sell of a variant at a branch right now. */
+export interface PosStockAvailability {
+  /** false → unlimited ("Stock ilimitado" or product without stock control). */
+  tracked: boolean
+  stock: number
+  /** Units held by other orders' active reservations (online buyers, señas). */
+  reserved: number
+  /** Sellable without asking. */
+  available: number
+  /** Extra units from expired lots, sellable at the POS only with confirmation. */
+  expired: number
+}
+
+export interface GetPosStockAvailabilityInput {
+  storeId: string
+  branchId: string
+  variantIds: string[]
+}
+
+/** Recorded on the order (NOTE_ADDED event metadata.stockWarnings). */
+export type StockWarning =
+  | { code: 'EXPIRED_UNITS_SOLD'; productName: string; quantity: number; confirmed: boolean }
+  | { code: 'BATCHES_SHORT'; productName: string; quantity: number }
+  | { code: 'STOCK_SHORT'; productName: string; quantity: number }
+
+export interface DeductOrderStockInput {
+  tx: PrismaTransactionClient
+  orderId: string
+  /** Branch for items without an active reservation (the sale's branch). */
+  branchId: string
+  createdByUserId: string | null
+  /**
+   * Only the POS checkout can ask the cashier: when true, selling expired units
+   * needs `confirmExpiredVariantIds` (else EXPIRED_CONFIRMATION_REQUIRED). Every
+   * other path — offline replay, a later payment, the webhook — happens after the
+   * goods already left, so expired units are taken and noted on the order.
+   */
+  askBeforeExpired?: boolean
+  /** Variants whose expired units the cashier agreed to sell (POS popup). */
+  confirmExpiredVariantIds?: string[]
+  /**
+   * Payment already captured elsewhere (MercadoPago webhook): never throw for
+   * missing stock — deduct what there is and note the rest on the order.
+   */
+  tolerateShortStock?: boolean
+  /**
+   * Only consume this order's active reservations; items without one are left
+   * alone (MercadoPago webhook: a cancelled order already released them, so a
+   * late capture must not deduct stock again).
+   */
+  reservedOnly?: boolean
+}
+
+/** A cart line that would sell units from expired lots (POS confirmation popup). */
+export interface ExpiredCartLine {
+  variantId: string
+  name: string
+  /** Units that would come from expired lots. */
+  count: number
+}
