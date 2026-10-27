@@ -113,6 +113,8 @@ export function AddressItem({ showDeliveryError }: AddressItemProps) {
           title={tCheckout('fulfillment.address.title')}
           hideTitle
           padded={false}
+          // w-72 (not the default w-80): the panel is end-aligned to the edit button and must fit inside the dialog
+          contentClassName="w-72"
           // No portal — renders inside the Dialog DOM so FocusScope lets Tab work naturally
           portal={false}
           open={open}
