@@ -858,7 +858,12 @@
       "expiredConfirmationRequired": "{product}: {count, plural, one {# unit comes} other {# units come}} from expired lots. Confirm to sell them.",
       "productUnavailable": "{product} is no longer for sale (archived or deleted). Remove it from the cart and charge again.",
       "fulfillmentTypeInvalid": "The selected branch does not offer this delivery option.",
-      "alreadyPaid": "The order is already paid: there is no balance left to collect."
+      "alreadyPaid": "The order is already paid: there is no balance left to collect.",
+      "mpPaymentNotApproved": "The Mercado Pago payment is not approved. Check with the customer and try again.",
+      "mpPaymentAmountMismatch": "The Mercado Pago payment is for a different amount than the sale.",
+      "mpPaymentWrongStore": "That Mercado Pago payment does not belong to this store.",
+      "mpPaymentAlreadyUsed": "That Mercado Pago payment was already used on another sale.",
+      "mpPaymentVerificationUnavailable": "Could not verify the Mercado Pago payment, please retry."
     },
     "guestOrder": {
       "failed": "Couldn't create the order. Please try again.",
@@ -2518,7 +2523,13 @@
             "aliasLabel": "MercadoPago Alias",
             "paymentLinkLabel": "Payment link",
             "commissionNote": "+2% Lanzate fee",
-            "noCommissionNote": "No Lanzate fee"
+            "noCommissionNote": "No Lanzate fee",
+            "transfersTitle": "Received transfers",
+            "transfersLoading": "Looking for transfers...",
+            "transfersEmpty": "No new transfers yet.",
+            "transfersUnknownPayer": "No payer info",
+            "transferMatched": "Transfer verified ✓",
+            "transferUnverifiedHint": "Can't find it? You can still charge it — it'll stay unverified."
           }
         },
         "noAddress": "No address",
@@ -2587,7 +2598,8 @@
           "methodNotEnabled": "The payment method \"{method}\" was used but is not enabled in the store.",
           "queuedTooOld": "Uploaded more than 72 hours after it was charged ({queuedAt}).",
           "productUnavailable": "{product} was no longer for sale when the sale was uploaded (archived or deleted). It was recorded anyway because the goods had already left.",
-          "surchargeDifference": "The payment method surcharge changed while the sale was offline: the counter computed {expected} and the current settings give {charged}."
+          "surchargeDifference": "The payment method surcharge changed while the sale was offline: the counter computed {expected} and the current settings give {charged}.",
+          "mpNotVerified": "Could not verify the Mercado Pago payment while offline: {reason, select, NOT_APPROVED {it was not approved} AMOUNT_MISMATCH {the amount did not match} WRONG_STORE {it did not belong to this store} ALREADY_USED {it was already used on another sale} other {it could not be confirmed}}. It was recorded anyway because the goods had already left."
         },
         "listIconTooltip": "Charged offline, with warnings. Open the order to see them."
       },
@@ -3992,6 +4004,7 @@
       },
       "digitalStatus": "Digital status",
       "paymentVia": "via {provider}",
+      "mpUnverified": "unverified",
       "surcharge": "Surcharge",
       "paymentSurcharge": "Includes {amount} surcharge"
     },

@@ -15,6 +15,12 @@ export interface PosPaymentInput {
   method: PosPaymentMethod
   amount: number
   mpPaymentId?: string
+  /** QR that collected this payment — descriptive only, not re-verified (point B). */
+  mpPreferenceId?: string
+  /** Set only once verifyPosMpPaymentsService confirmed the payment (point B). */
+  mpStatus?: string
+  mpStatusDetail?: string | null
+  mpExternalReference?: string | null
 }
 
 /** Cash change kept apart from the captured amount. */
@@ -40,6 +46,7 @@ export type OfflineSaleWarning =
   | { code: 'QUEUED_TOO_OLD'; queuedAt: string }
   | { code: 'PRODUCT_UNAVAILABLE'; productName: string }
   | { code: 'SURCHARGE_DIFFERENCE'; expected: number; charged: number }
+  | { code: 'MP_NOT_VERIFIED'; mpPaymentId: string; reason: string }
 
 export interface ValidatePosPaymentsInput {
   checkoutMode: PosCheckoutMode

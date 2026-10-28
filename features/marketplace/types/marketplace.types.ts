@@ -103,3 +103,36 @@ export interface MpOAuthTokenResponse {
   expires_in?: number;
   public_key?: string;
 }
+
+// ─── POS payment verification (audit point A/B) ────────────────────────────
+
+export interface VerifiedMpPaymentData {
+  mpStatus: string
+  mpStatusDetail: string | null
+  mpExternalReference: string | null
+}
+
+export interface VerifyPosMpPaymentsInput {
+  storeId: string
+  payments: import('@/features/sales/types/pos-order-rules.types').PosPaymentInput[]
+  /** Offline replays never reject: an unverifiable payment becomes a warning instead. */
+  offline: boolean
+}
+
+export interface VerifyPosMpPaymentsResult {
+  /** mpPaymentId → MP data to persist on the OrderPayment. */
+  verifiedById: Map<string, VerifiedMpPaymentData>
+  warnings: import('@/features/sales/types/pos-order-rules.types').OfflineSaleWarning[]
+}
+
+// ─── "Transferencias recibidas" (decision Q1) ──────────────────────────────
+
+export interface PosMpTransferCandidate {
+  mpPaymentId: string;
+  dateApproved: string;
+  amount: number;
+  payerEmail: string | null;
+  /** MP's own classification — e.g. account_money (MP wallet) vs bank_transfer. */
+  operationType: string | null;
+}
+

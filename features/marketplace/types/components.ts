@@ -34,13 +34,18 @@ export interface MpRecentPaymentsFetcherProps {
   storeId: string;
 }
 
+export interface MpTransferCandidatesListProps {
+  storeId: string;
+  onSelect: (candidate: import('@/features/marketplace/types/marketplace.types').PosMpTransferCandidate) => void;
+}
+
 export type PaymentStatusBadgeVariant = 'default' | 'secondary' | 'destructive' | 'outline';
 
 export interface MpDynamicQrBlockProps {
   storeId: string;
   amount: number;
   onClearCart?: () => void;
-  onQrPaid?: (mpPaymentId?: string) => void;
+  onQrPaid?: (mpPaymentId?: string, mpPreferenceId?: string) => void;
 }
 
 export type QrState =

@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { Button } from '@/features/global/components/button/button'
 import { checkPosMpPaymentAction } from '@/features/marketplace/actions/check-pos-mp-payment.action'
+import { expirePosMpQrAction } from '@/features/marketplace/actions/expire-pos-mp-qr.action'
 import { generatePosMpQrAction } from '@/features/marketplace/actions/generate-pos-mp-qr.action'
 import {
   MP_QR_DEBOUNCE_MS,
@@ -24,6 +25,10 @@ export function MpDynamicQrBlock({ storeId, amount, onClearCart, onQrPaid }: MpD
   const pollStartTimeRef = useRef<number | null>(null)
   const consecutiveErrorCountRef = useRef(0)
   const generateRef = useRef<((amt: number) => Promise<void>) | null>(null)
+  // Preference currently payable — expired the instant it stops being the one
+  // in use (a new QR replaces it, or the checkout closes unpaid), so money
+  // paid to it afterwards never arrives with no sale waiting for it (point C).
+  const activePreferenceIdRef = useRef<string | null>(null)
 
   const stopPolling = useCallback(() => {
     if (pollIntervalRef.current) {
@@ -65,8 +70,9 @@ export function MpDynamicQrBlock({ storeId, amount, onClearCart, onQrPaid }: MpD
           consecutiveErrorCountRef.current = 0
           if (result.payload?.status === 'paid') {
             stopPolling()
+            activePreferenceIdRef.current = null
             setState({ status: 'paid', amount: result.payload.paidAmount })
-            onQrPaidRef.current?.(result.payload.mpPaymentId)
+            onQrPaidRef.current?.(result.payload.mpPaymentId, prefId)
           }
         } catch {
           consecutiveErrorCountRef.current += 1
@@ -84,6 +90,15 @@ export function MpDynamicQrBlock({ storeId, amount, onClearCart, onQrPaid }: MpD
     async (amt: number) => {
       stopPolling()
       setState({ status: 'loading' })
+
+      // A new QR replaces whichever one was active — expire it right away
+      // instead of leaving it payable until its natural TTL (fire-and-forget:
+      // the sale itself is always re-verified server-side regardless).
+      if (activePreferenceIdRef.current) {
+        expirePosMpQrAction(storeId, activePreferenceIdRef.current).catch(() => {})
+        activePreferenceIdRef.current = null
+      }
+
       try {
         const result = await generatePosMpQrAction(storeId, amt)
         if (result.hasError) {
@@ -94,6 +109,7 @@ export function MpDynamicQrBlock({ storeId, amount, onClearCart, onQrPaid }: MpD
           setNotConnected(true)
           return
         }
+        activePreferenceIdRef.current = result.payload.preferenceId
         setState({
           status: 'success',
           qrDataUrl: result.payload.qrDataUrl,
@@ -125,8 +141,16 @@ export function MpDynamicQrBlock({ storeId, amount, onClearCart, onQrPaid }: MpD
   }, [amount])
 
   useEffect(() => {
-    return () => stopPolling()
-  }, [stopPolling])
+    return () => {
+      stopPolling()
+      // Checkout closed (row removed, method switched, dialog dismissed)
+      // without paying — expire whatever QR was still active (point C).
+      if (activePreferenceIdRef.current) {
+        expirePosMpQrAction(storeId, activePreferenceIdRef.current).catch(() => {})
+        activePreferenceIdRef.current = null
+      }
+    }
+  }, [stopPolling, storeId])
 
   if (notConnected) return null
   if (state.status === 'idle') return null

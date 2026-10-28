@@ -3,6 +3,7 @@
 import { Prisma } from '@prisma/client'
 
 import type { PrismaTransactionClient } from '@/features/global/types'
+import { verifyPosMpPaymentsService } from '@/features/marketplace/services/verify-pos-mp-payments.service'
 import { ORDER_ERROR_MESSAGES, ORDER_VALIDATION_MESSAGES } from '@/features/sales/constants/messages'
 import { addOrderPaymentData } from '@/features/sales/data/add-order-payment.data'
 import { createOrderFulfillmentsData } from '@/features/sales/data/create-order-fulfillments.data'
@@ -123,6 +124,12 @@ export async function createOrderTransaction({
   // Generate sale number OUTSIDE transaction (avoids holding a lock)
   const saleNumber = await getLastSaleNumberData(storeId)
 
+  // Verify every MERCADOPAGO row against MP itself (audit point A) BEFORE the
+  // transaction — it calls the network, and SET LOCAL lock_timeout inside the
+  // transaction would otherwise race a slow MP response. Offline replays never
+  // reject here: an unverifiable payment becomes a warning instead (point 5).
+  const mpVerification = await verifyPosMpPaymentsService({ storeId, payments, offline: moment.offline })
+
   const order = await prisma.$transaction(async (tx: PrismaTransactionClient) => {
     await tx.$executeRaw`SET LOCAL lock_timeout = '10s'`
 
@@ -169,7 +176,7 @@ export async function createOrderTransaction({
       throw new Error(ORDER_ERROR_MESSAGES.NOT_FOUND)
     }
 
-    const warnings: OfflineSaleWarning[] = []
+    const warnings: OfflineSaleWarning[] = [...mpVerification.warnings]
     if (moment.tooOld && moment.queuedAt) {
       warnings.push({ code: 'QUEUED_TOO_OLD', queuedAt: moment.queuedAt.toISOString() })
     }
@@ -252,6 +259,17 @@ export async function createOrderTransaction({
       surcharges: context.surcharges,
     })
     warnings.push(...paymentResult.warnings)
+
+    // Attach what verifyPosMpPaymentsService confirmed to each MERCADOPAGO row
+    // so addOrderPaymentData persists it (point B). A row that reached here
+    // unverified only did so offline (point 5) — its mpPaymentId is dropped
+    // instead of stored: it may already belong to a real payment (the unique
+    // index would reject it) or simply never have been real to begin with.
+    paymentResult.payments = paymentResult.payments.map((p) => {
+      if (!p.mpPaymentId) return p
+      const verified = mpVerification.verifiedById.get(p.mpPaymentId)
+      return verified ? { ...p, ...verified } : { ...p, mpPaymentId: undefined }
+    })
 
     if (
       moment.offline &&

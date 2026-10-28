@@ -1,6 +1,6 @@
 # Pendiente — Verificar los pagos de Mercado Pago del POS
 
-Guía general: `agent-os/audits/pos-money-integrity-plan.md` (pendientes sueltos, "Mercado Pago") · Estado: **planificado (2026-10-28), esperando respuestas**.
+Guía general: `agent-os/audits/pos-money-integrity-plan.md` (pendientes sueltos, "Mercado Pago") · Estado: **implementado (2026-10-28), A–D hechos. Pregunta 3 (aviso del webhook por pago huérfano) sigue sin decidirse — no implementada.**
 
 ## Objetivo
 
@@ -113,7 +113,16 @@ Según la pregunta 1.
 ## Decisiones (2026-10-28)
 
 - **Pregunta 2:** el QR dura 10 minutos y la pantalla espera lo mismo.
-- **Pregunta 1:** en revisión. Antes de decidir hay que probar si la API de MP muestra las transferencias que entran al alias (ver "Prueba previa para la pregunta 1").
+- **Pregunta 1 — probado (2026-10-28): las transferencias al alias SÍ aparecen** en `/v1/payments/search` con el token de la tienda. Se vio en la tabla de "Últimos cobros" de Configuración → Pagos → Cuenta de MP:
+  - una transferencia de $1 desde otra cuenta de MP sale como "Dinero en cuenta" (`account_money`), aprobada, con el email de quien pagó;
+  - las transferencias desde un banco salen como "Transferencia" (`bank_transfer`).
+
+  **Propuesta:** en el cobro con "MP por alias", el POS muestra **"Transferencias recibidas"**, que se actualiza cada pocos segundos.
+  - **Qué entra en la lista:** pagos aprobados desde que se abrió el cobro, **sin `external_reference`** (eso deja afuera los QR y la tienda online, que siempre la llevan) y que **no estén usados en otra venta** (su `mpPaymentId` no está en la base).
+  - **Qué muestra cada fila:** monto, hora, quién pagó y tipo.
+  - **Al tocar una,** el renglón toma ese monto y ese `mpPaymentId`, y el servidor la verifica igual que un QR (aprobada, de la tienda y no usada).
+  - **Si el cajero no encuentra la transferencia,** puede seguir con "sin verificar" (opción a): la decisión final es suya, pero ve lo que entró sin abrir la app de MP.
+  - **La lista no distingue una transferencia de "otro ingreso"** a la cuenta (por ejemplo, un cobro hecho por fuera de la app). Por eso es el cajero quien elige.
 - **Pregunta 3:** en revisión, para ver cómo afecta el flujo de la venta.
 
 ### Prueba previa para la pregunta 1
@@ -151,3 +160,57 @@ Con el vencimiento esto casi no pasa, pero puede pasar justo en el límite: el c
 - **(a) El webhook lo detecta y avisa al dueño.** Un pago con el prefijo `pos:` que no corresponde a ninguna venta genera una notificación: "Entró un pago de Mercado Pago de $X sin venta asociada". Usa el sistema de notificaciones que ya existe.
 - **(b) No se hace nada.** El dueño lo ve en su cuenta de MP.
 - **Recomiendo (a).** Es chico, y es la única forma de que no quede plata sin explicar.
+- **Sin decidir — no implementada.**
+
+---
+
+## Implementado (2026-10-28)
+
+### A + B — El servidor verifica cada pago antes de crear la venta
+`verifyPosMpPaymentsService(storeId, payments, offline)` (nuevo, `features/marketplace/services/verify-pos-mp-payments.service.ts`). Se llama en `createOrderTransaction` **antes** de `prisma.$transaction` (consulta a MP por la red). Por cada renglón `MERCADOPAGO` con `mpPaymentId`:
+- consulta el pago en MP con el token de la tienda (`Payment.get`);
+- exige aprobado, monto exacto (±0.005) y `external_reference` ausente (transferencia elegida de la lista) o con el prefijo `pos:{storeId}:` de esta tienda;
+- rechaza también si el `mpPaymentId` ya está en otra `OrderPayment` (antes esto dependía de que la base chocara con la clave única; ahora el motivo es claro: `MP_PAYMENT_ALREADY_USED`);
+- si no cumple: **online** rechaza con un mensaje por motivo (`MP_PAYMENT_NOT_APPROVED`, `MP_PAYMENT_AMOUNT_MISMATCH`, `MP_PAYMENT_WRONG_STORE`, `MP_PAYMENT_ALREADY_USED`, `MP_PAYMENT_VERIFICATION_UNAVAILABLE` si MP no responde o la tienda no está conectada); **offline** no rechaza — guarda el aviso `MP_NOT_VERIFIED` (con el motivo) en `warnings` y el `mpPaymentId` no se guarda (evita chocar con la clave única si era uno real reusado).
+- Lo verificado (`mpStatus`, `mpStatusDetail`, `mpExternalReference`) se mezcla en el pago antes de `addOrderPaymentData`, que ahora también guarda `mpPreferenceId` (viaja desde la pantalla, que lo tiene en memoria desde el QR) y pone `provider = MERCADOPAGO` en **todo** pago con `method = MERCADOPAGO`, con o sin número — así el detalle siempre puede mostrar "Mercado Pago" y, si falta `mpStatus`, "sin verificar" (`payment-card-row.tsx`).
+
+### C — El QR vence de verdad
+Ya estaba (sesión anterior): la preferencia se crea con `expires` + `expiration_date_to` = ahora + `MP_QR_TTL_MS` (10 min), y el `external_reference` lleva el prefijo `pos:{storeId}:`. Esta sesión agregó:
+- `expirePosMpQrAction` (nuevo, `features/marketplace/actions/expire-pos-mp-qr.action.ts`): pone `expiration_date_to = ahora` en la preferencia. Mejor esfuerzo — si falla (tienda desconectada, MP no responde) no se le muestra nada al cajero, porque la preferencia igual vence sola y la venta se verifica igual.
+- `mp-dynamic-qr-block.tsx` la llama al generar un QR nuevo (cambió el monto, refrescar) y al desmontarse sin haber cobrado (cerrar el cobro, cambiar de método).
+- El `mpPreferenceId` del QR que cobró viaja: `onQrPaid` ahora manda también el `preferenceId` → `pos-checkout-form-content.tsx` lo guarda en el renglón → `mapCheckoutFormToOrderInput`/`mapFormStateToActionInput` lo suman al payload → `addOrderPaymentData` lo persiste.
+
+### D — "Transferencias recibidas" (pregunta 1, con la variante (a) de respaldo)
+- `getPosMpTransferCandidatesService` (nuevo): busca pagos aprobados de la cuenta de la tienda, sin `external_reference`, que no estén en otra `OrderPayment`, desde que se abrió el cobro.
+- `getPosMpTransferCandidatesAction` (nuevo): a diferencia del drawer de "Últimas ventas" (solo dueño), este exige `can_create_orders` — cualquier empleado que puede vender la ve.
+- `MpTransferCandidatesList` (nuevo componente): se actualiza cada 5 s en la pestaña "Alias / Transferencia" del cobro con MP. Al tocar una fila, el renglón toma su monto y `mpPaymentId`, y el servidor la verifica igual que un QR.
+- Si el cajero no encuentra la transferencia, puede cobrar igual sin tocar ninguna fila: queda "sin verificar" (opción (a) de la pregunta 1), con la etiqueta en el detalle del pago.
+
+### E — Tests
+- Unitarios con el cliente de MP simulado (nunca Prisma): `__tests__/features/marketplace/services/verify-pos-mp-payments.service.test.ts` (12 casos — aprobado, pendiente, monto distinto, referencia de otra tienda, sin referencia, ya usado, MP no responde, sin conexión en cada caso, sin `mpPaymentId`) y el fix al test existente de `checkPosMpPaymentAction` (ahora exige `mpPaymentId` también por el camino de la merchant order).
+- Integración contra la base de dev real (mismo patrón que `payment-surcharges.test.ts`, solo se reemplaza `mercadopago`): `__tests__/features/sales/mp-payment-verification.integration.test.ts`. Cubre pago verificado (guarda todos los campos de MP), inventado, pendiente, monto distinto, otra tienda, transferencia sin referencia, sin número (decisión 1.a), y aviso sin conexión. **Un caso quedó afuera** ("reusar un `mpPaymentId` ya usado") porque dos llamadas reales a `createPosOrderService` en el mismo test traban un bug de Bun + Prisma 7 ajeno a esta feature (confirmado con pagos en efectivo, sin nada de MP de por medio: una consulta justo después de una `$transaction` fallida/revertida se cuelga para siempre; en `pg_stat_activity` no hay ninguna sesión ni lock real). Ese caso queda cubierto por el unitario.
+
+### Archivos
+| Archivo | Cambio |
+|---|---|
+| `features/marketplace/services/verify-pos-mp-payments.service.ts` (nuevo) | verificación |
+| `features/marketplace/services/get-pos-mp-transfer-candidates.service.ts` (nuevo) | lista de transferencias |
+| `features/marketplace/actions/expire-pos-mp-qr.action.ts` (nuevo) | vencer el QR anterior |
+| `features/marketplace/actions/get-pos-mp-transfer-candidates.action.ts` (nuevo) | acción con permiso de vender |
+| `features/marketplace/components/mp-transfer-candidates-list.tsx` (nuevo) | UI de "Transferencias recibidas" |
+| `features/marketplace/actions/generate-pos-mp-qr.action.ts`, `constants/pos-qr.constants.ts` | `expires`, prefijo (sesión anterior) |
+| `features/marketplace/actions/check-pos-mp-payment.action.ts` | `mpPaymentId` también por merchant order (sesión anterior) |
+| `features/marketplace/components/mp-dynamic-qr-block.tsx` | vencer al regenerar/cerrar, mandar `mpPreferenceId` |
+| `features/marketplace/types/marketplace.types.ts`, `types/components.ts` | tipos nuevos |
+| `features/sales/services/create-order-transaction.service.ts` | llama a la verificación antes de la transacción |
+| `features/sales/data/add-order-payment.data.ts` | guarda `mpStatus`/`mpStatusDetail`/`mpExternalReference`/`mpPreferenceId`, `provider` para todo MP |
+| `features/sales/types/order-creation.types.ts`, `types/pos-order-rules.types.ts`, `types/checkout-form.types.ts`, `schemas/order-creation.schema.ts` | `mpPreferenceId` en el payload, nuevo warning `MP_NOT_VERIFIED` |
+| `features/sales/utils/describe-offline-warnings.ts`, `utils/map-checkout-form-to-order-input.ts` | idem |
+| `features/sales/components/checkout-form/steps/checkout-single-step.tsx`, `pos-checkout-form-content.tsx` | pestaña de transferencias, `mpPreferenceId` |
+| `features/sales/components/order-detail/payment-card-row.tsx` | etiqueta "sin verificar" |
+| `features/sales/constants/messages.ts`, `messages/es.json`, `messages/en.json` | mensajes nuevos |
+
+### Pendiente real
+- **Pregunta 3** (aviso del webhook por un pago `pos:` sin venta asociada): sin decidir, no implementada.
+- **Punto 1(b)** (cajero escribe el número de operación a mano): no hace falta, (a) + "Transferencias recibidas" ya cubre el caso con más contexto que un número tipeado.
+- El bug de Bun + Prisma 7 en `afterAll` después de una transacción revertida (ver "Tests" arriba) no es de esta feature — vale la pena investigarlo aparte si se repite en otros tests nuevos.

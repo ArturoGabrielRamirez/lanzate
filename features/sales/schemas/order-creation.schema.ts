@@ -102,6 +102,7 @@ export const posOrderSchema = yup.object({
           .min(0.01, ORDER_VALIDATION_MESSAGES.PAYMENT_AMOUNT_MIN)
           .required(),
         mpPaymentId: yup.string().optional(),
+        mpPreferenceId: yup.string().optional(),
       })
     )
     .optional(),

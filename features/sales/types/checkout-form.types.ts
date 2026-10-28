@@ -53,6 +53,8 @@ export interface CheckoutPaymentRow {
   method: CheckoutPaymentMethod
   amount: string // string for controlled input binding
   mpPaymentId?: string
+  /** QR that collected this payment — traceability only, forwarded to the server as-is. */
+  mpPreferenceId?: string
 }
 
 export interface CheckoutDeliveryAddress {
@@ -103,7 +105,7 @@ export interface CheckoutSingleStepProps {
   selectedStore?: PosStore
   mpFeeRate?: number
   onClearCart?: () => void
-  onMpQrPaid?: (mpPaymentId?: string) => void
+  onMpQrPaid?: (mpPaymentId?: string, mpPreferenceId?: string) => void
 }
 
 export interface CheckoutContextBarProps {
