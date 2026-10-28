@@ -20,9 +20,29 @@ import { cn } from '@/features/shadcn/utils/cn';
  * Small panel anchored to its trigger on desktop (popover) and a bottom sheet on phones (drawer).
  * Renders a single tree, so there is only one trigger button in the page.
  */
-function PopoverDrawer({ trigger, title, closeLabel, children, contentClassName, align = 'end' }: PopoverDrawerProps) {
+function PopoverDrawer({
+    trigger,
+    title,
+    closeLabel,
+    children,
+    contentClassName,
+    align = 'end',
+    open: openProp,
+    onOpenChange,
+    hideTitle = false,
+    padded = true,
+    portal = true,
+    onOpenAutoFocus,
+    onCloseAutoFocus,
+}: PopoverDrawerProps) {
     const isMobile = useIsMobile();
-    const [open, setOpen] = useState(false);
+    const [innerOpen, setInnerOpen] = useState(false);
+    const open = openProp ?? innerOpen;
+
+    const setOpen = (next: boolean) => {
+        setInnerOpen(next);
+        onOpenChange?.(next);
+    };
 
     const content = typeof children === 'function' ? children(() => setOpen(false)) : children;
 
@@ -31,16 +51,18 @@ function PopoverDrawer({ trigger, title, closeLabel, children, contentClassName,
             <Drawer open={open} onOpenChange={setOpen}>
                 <DrawerTrigger asChild>{trigger}</DrawerTrigger>
                 <DrawerContent>
-                    <DrawerHeader className="pb-2">
+                    <DrawerHeader className={hideTitle ? 'sr-only' : 'pb-2'}>
                         <DrawerTitle>{title}</DrawerTitle>
                     </DrawerHeader>
-                    <div className="px-4 pb-6">
+                    <div className={cn(padded && 'px-4 pb-6')}>
                         {content}
-                        <DrawerClose asChild>
-                            <Button variant="outline" className="mt-4 w-full">
-                                {closeLabel}
-                            </Button>
-                        </DrawerClose>
+                        {closeLabel && (
+                            <DrawerClose asChild>
+                                <Button variant="outline" className="mt-4 w-full">
+                                    {closeLabel}
+                                </Button>
+                            </DrawerClose>
+                        )}
                     </div>
                 </DrawerContent>
             </Drawer>
@@ -50,8 +72,14 @@ function PopoverDrawer({ trigger, title, closeLabel, children, contentClassName,
     return (
         <Popover open={open} onOpenChange={setOpen}>
             <PopoverTrigger asChild>{trigger}</PopoverTrigger>
-            <PopoverContent className={cn('w-80 p-3', contentClassName)} align={align}>
-                <h3 className="mb-2 text-sm font-semibold text-foreground">{title}</h3>
+            <PopoverContent
+                className={cn('w-80', padded ? 'p-3' : 'p-0', contentClassName)}
+                align={align}
+                portal={portal}
+                onOpenAutoFocus={onOpenAutoFocus}
+                onCloseAutoFocus={onCloseAutoFocus}
+            >
+                <h3 className={cn('text-sm font-semibold text-foreground', hideTitle ? 'sr-only' : 'mb-2')}>{title}</h3>
                 {content}
             </PopoverContent>
         </Popover>
