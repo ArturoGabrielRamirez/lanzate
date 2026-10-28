@@ -60,7 +60,20 @@ export async function addOrderPaymentData(input: AddOrderPaymentDataInput): Prom
         surchargeAmount: new Decimal(p.surchargeAmount ?? 0),
         currency: 'ARS',
         paidAt: new Date(),
-        ...(p.mpPaymentId ? { mpPaymentId: p.mpPaymentId, provider: 'MERCADOPAGO' } : {}),
+        // provider is set for every MERCADOPAGO row — even an alias transfer
+        // confirmed without a number (decision Q1.a) — so the detail always
+        // shows "Mercado Pago"; the mpStatus fields below only land once
+        // verifyPosMpPaymentsService actually confirmed the payment.
+        ...(p.method === 'MERCADOPAGO' ? { provider: 'MERCADOPAGO' } : {}),
+        ...(p.mpPaymentId
+          ? {
+              mpPaymentId: p.mpPaymentId,
+              ...(p.mpStatus ? { mpStatus: p.mpStatus } : {}),
+              ...(p.mpStatusDetail ? { mpStatusDetail: p.mpStatusDetail } : {}),
+              ...(p.mpExternalReference ? { mpExternalReference: p.mpExternalReference } : {}),
+              ...(p.mpPreferenceId ? { mpPreferenceId: p.mpPreferenceId } : {}),
+            }
+          : {}),
         ...(p.metadata ? { metadata: p.metadata as Prisma.InputJsonObject } : {}),
       },
     })

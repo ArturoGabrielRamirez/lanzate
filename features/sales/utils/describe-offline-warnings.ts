@@ -32,6 +32,8 @@ export function describeOfflineWarnings(warnings: OfflineSaleWarning[]): Offline
         return { key: 'productUnavailable', values: { product: warning.productName } }
       case 'SURCHARGE_DIFFERENCE':
         return { key: 'surchargeDifference', values: { expected: warning.expected, charged: warning.charged } }
+      case 'MP_NOT_VERIFIED':
+        return { key: 'mpNotVerified', values: { mpPaymentId: warning.mpPaymentId, reason: warning.reason } }
     }
   })
 }

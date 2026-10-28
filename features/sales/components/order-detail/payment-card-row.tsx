@@ -107,6 +107,9 @@ export function PaymentCardRow({
               {payment.provider && (
                 <span className="text-xs text-muted-foreground">
                   {t('detail.paymentVia', { provider: payment.provider })}
+                  {payment.provider === 'MERCADOPAGO' && !payment.mpStatus && (
+                    <> · {t('detail.mpUnverified')}</>
+                  )}
                 </span>
               )}
               {/* Metadata snapshot rows — rendered below the date/provider */}
