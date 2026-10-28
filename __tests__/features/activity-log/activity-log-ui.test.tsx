@@ -73,6 +73,7 @@ function makeEntry(id: string): ActivityLogEntry {
     userAgent: null,
     createdAt: new Date('2024-01-15T10:00:00Z'),
     user: { email: 'owner@test.com', username: 'owner', isAnonymized: false },
+    entityName: null,
   };
 }
 

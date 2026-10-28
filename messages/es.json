@@ -6383,6 +6383,17 @@
       "EMPLOYEE_UPDATED": "Empleado actualizado",
       "EMPLOYEE_REMOVED": "Empleado removido"
     },
+    "details": {
+      "orderCreatedViaPos": "Orden creada desde el POS",
+      "orderMarkedPaid": "Orden marcada como pagada",
+      "orderMarkedPaidMercadoPago": "Orden marcada como pagada por MercadoPago",
+      "paymentVoided": "Pago anulado",
+      "paymentMethodChanged": "Medio de pago cambiado a {method}",
+      "orderRefunded": "Reembolso de {amount} {currency}",
+      "orderCancelled": "Motivo: {reason}",
+      "offlineSaleDiscarded": "Venta sin conexión descartada (en cola desde {queuedAt}, total {total})",
+      "storeClosedAccountDeletion": "Tienda cerrada automáticamente: venció el plazo de eliminación de la cuenta del dueño"
+    },
     "entityTypes": {
       "USER": "Usuario",
       "STORE": "Tienda",

@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { ENTITY_BADGE_VARIANT, ENTITY_ROUTES, FALLBACK_BADGE_VARIANT } from '@/features/activity-log/constants/activity-log-ui.constants';
 import { type ActivityLogEntryCardDefaultProps } from '@/features/activity-log/types/activity-log.types';
 import { truncateId } from '@/features/activity-log/utils';
+import { getActivityDetail } from '@/features/activity-log/utils/activity-detail';
 import { Avatar } from '@/features/global/components/avatar/avatar';
 import { Badge } from '@/features/global/components/badge/badge';
 import {
@@ -32,6 +33,8 @@ export function ActivityLogCardDefault({ entry, subdomain }: ActivityLogEntryCar
   const displayName = entry.user.isAnonymized ? t('deletedUser') : entry.user.username;
   const avatarFallback = displayName?.[0] ?? entry.user.email[0] ?? '?';
   const actionLabel = t.has(`actions.${entry.action}` as never) ? t(`actions.${entry.action}` as never) : entry.action;
+  const detail = getActivityDetail(entry.details, entry.metadata);
+  const detailText = detail ? t(`details.${detail.key}` as never, detail.params as never) : entry.details;
   const badgeVariant = ENTITY_BADGE_VARIANT[entry.entityType] ?? FALLBACK_BADGE_VARIANT;
   const relativeTime = formatTimeAgo(entry.createdAt, locale);
   const [expanded, setExpanded] = useState(false);
@@ -69,12 +72,15 @@ export function ActivityLogCardDefault({ entry, subdomain }: ActivityLogEntryCar
       </BaseCardContent>
       <BaseCardExpandable>
         <div className="flex flex-col gap-2 px-4 py-3 border-t border-border/50">
+          {entry.entityName && (
+            <span className="text-xs font-medium text-foreground">{entry.entityName}</span>
+          )}
           {entry.entityId && (
             <span className="font-mono text-xs text-muted-foreground">
               {truncateId(entry.entityId)}
             </span>
           )}
-          <p className="text-xs text-muted-foreground">{entry.details ?? '—'}</p>
+          <p className="text-xs text-muted-foreground">{detailText ?? '—'}</p>
         </div>
       </BaseCardExpandable>
       <BaseCardFooter align="end">

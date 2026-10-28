@@ -46,6 +46,7 @@ export async function voidOrderPaymentService(
       entityType: ENTITY_TYPES.ORDER,
       entityId: orderId,
       details: 'Payment voided',
+      detail: { key: 'paymentVoided' },
     })
   } catch (e) {
     console.error('[voidOrderPaymentService] Activity log error:', e)

@@ -26,6 +26,8 @@ export interface ActivityLogEntry extends ActivityLog {
     username: string;
     isAnonymized: boolean;
   };
+  /** Readable name of the entity ("#0023", a product name…), or null when unknown. */
+  entityName: string | null;
 }
 
 /**

@@ -126,6 +126,7 @@ export async function forceCloseAbandonedStoresService(): Promise<ForceCloseAban
       entityType: ENTITY_TYPES.STORE,
       entityId: store.id,
       details: 'Store closed automatically — owner account deletion grace period lapsed.',
+      detail: { key: 'storeClosedAccountDeletion' },
       ...(Object.keys(metadata).length > 0 ? { metadata } : {}),
     }).catch((e) => console.error('[forceCloseAbandonedStoresService] Log error:', e));
   }
