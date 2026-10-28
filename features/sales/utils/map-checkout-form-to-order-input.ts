@@ -59,6 +59,7 @@ export function mapCheckoutFormToOrderInput({
       method: row.method as 'CASH' | 'CARD' | 'TRANSFER' | 'OTHER' | 'ACCOUNT' | 'MERCADOPAGO',
       amount: parseFloat(row.amount) || 0,
       ...(row.mpPaymentId ? { mpPaymentId: row.mpPaymentId } : {}),
+      ...(row.mpPreferenceId ? { mpPreferenceId: row.mpPreferenceId } : {}),
     }))
   }
 
