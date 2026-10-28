@@ -10,7 +10,7 @@ import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
 import { getChangedFields, toFieldsChangedDetail } from '@/features/global/utils/get-changed-fields';
 import { PRODUCT_ERROR_MESSAGES, PRODUCT_SUCCESS_MESSAGES } from '@/features/products/constants';
-import { getVariantDiffSnapshotData } from '@/features/products/data/get-product-diff-snapshot.data';
+import { getVariantDiffSnapshotData } from '@/features/products/data/get-variant-diff-snapshot.data';
 import { checkVariantOwnershipData } from '@/features/products/data/product-queries.data';
 import { updateVariantData } from '@/features/products/data/update-variant.data';
 import type { UpdateVariantInput } from '@/features/products/types/edit-variant-form.types';

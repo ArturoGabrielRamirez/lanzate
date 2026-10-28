@@ -11,7 +11,8 @@ import { formatSuccess } from '@/features/global/utils/format-response';
 import { getChangedFields, getChangedVariantFields, toFieldsChangedDetail } from '@/features/global/utils/get-changed-fields';
 import { PRODUCT_ERROR_MESSAGES, PRODUCT_SUCCESS_MESSAGES } from '@/features/products/constants';
 import { getProductStoreIdData } from '@/features/products/data';
-import { getProductDiffSnapshotData, getProductVariantsDiffSnapshotData } from '@/features/products/data/get-product-diff-snapshot.data';
+import { getProductDiffSnapshotData } from '@/features/products/data/get-product-diff-snapshot.data';
+import { getProductVariantsDiffSnapshotData } from '@/features/products/data/get-product-variants-diff-snapshot.data';
 import {
   productBasicInfoSchema,
   productMediaSchema,
