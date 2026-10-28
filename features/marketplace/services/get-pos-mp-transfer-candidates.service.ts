@@ -24,6 +24,15 @@ import { prisma } from '@/lib/prisma'
  * - happened at or after `sinceISO` — the moment this collection was opened,
  *   so a transfer from an hour ago (someone else's sale) doesn't show up.
  *
+ * The MP search itself asks for the same thing getMpRecentPaymentsService
+ * does (proven to work, no date filter) — every other condition above,
+ * including the `sinceISO` cutoff, is applied here in code instead of via
+ * MP's search-time `range`/`begin_date` params. A previous version filtered
+ * at the search call (`range: 'date_approved', begin_date: sinceISO`) and a
+ * real transfer never showed up: that combination either isn't accepted the
+ * way it looks on paper, or needs `end_date` alongside it — MP just returns
+ * an empty/short result instead of an error, so it fails silently.
+ *
  * Does NOT distinguish a genuine alias transfer from some other deposit that
  * also lacks a reference (point D's limit) — the cashier makes that call by
  * matching the amount and payer, same as checking a bank app by eye.
@@ -40,14 +49,27 @@ export async function getPosMpTransferCandidatesService(
   const accessToken = decryptToken(connection.accessTokenEncrypted)
   const config = getMercadoPagoConfigForToken(accessToken)
 
-  const searchResult = await new Payment(config).search({
-    options: { sort: 'date_approved', criteria: 'desc', limit: 20, range: 'date_approved', begin_date: sinceISO },
-  })
+  let results: Awaited<ReturnType<Payment['search']>>['results']
+  try {
+    const searchResult = await new Payment(config).search({
+      options: { sort: 'date_created', criteria: 'desc', limit: 20 },
+    })
+    results = searchResult.results
+  } catch (error) {
+    // Logged, not thrown: an MP hiccup here should never block the cashier
+    // from charging unverified (decision Q1.a) — but it must not look
+    // identical to "no transfers yet" in the server logs either.
+    console.error('[getPosMpTransferCandidatesService] MP search failed', error)
+    return []
+  }
 
-  const candidates = (searchResult.results ?? []).filter(
-    (p): p is typeof p & { id: string | number } =>
-      p.status === 'approved' && !p.external_reference && p.id != null,
-  )
+  const since = new Date(sinceISO).getTime()
+
+  const candidates = (results ?? []).filter((p): p is typeof p & { id: string | number } => {
+    if (p.id == null || p.status !== 'approved' || p.external_reference) return false
+    const approvedAt = p.date_approved ?? p.date_created
+    return approvedAt != null && new Date(approvedAt).getTime() >= since
+  })
   if (candidates.length === 0) return []
 
   const ids = candidates.map((p) => String(p.id))
