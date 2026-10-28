@@ -3,12 +3,15 @@
 import { revalidatePath } from 'next/cache';
 
 import { requireAuth } from '@/features/auth/utils';
+import { PRODUCT_DIFF_FIELDS } from '@/features/global/constants/activity-diff-fields.constants';
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
 import { fireLog } from '@/features/global/utils';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
+import { getChangedFields, toFieldsChangedDetail } from '@/features/global/utils/get-changed-fields';
 import { PRODUCT_ERROR_MESSAGES, PRODUCT_SUCCESS_MESSAGES } from '@/features/products/constants';
 import { getProductStoreIdData } from '@/features/products/data';
+import { getProductDiffSnapshotData } from '@/features/products/data/get-product-diff-snapshot.data';
 import {
   productBasicInfoSchema,
   productMediaSchema,
@@ -74,7 +77,9 @@ export async function updateProductAction(
       }
     }
 
+    const before = await getProductDiffSnapshotData(productId);
     const product = await updateProductService(productId, input, dbUser.id);
+    const changed = getChangedFields(before, input.basicInfo, PRODUCT_DIFF_FIELDS);
 
     fireLog({
       userId: dbUser.id,
@@ -82,6 +87,7 @@ export async function updateProductAction(
       action: ACTIVITY_ACTIONS.PRODUCT_UPDATED,
       entityType: ENTITY_TYPES.PRODUCT,
       entityId: product.id,
+      detail: toFieldsChangedDetail(changed),
     });
 
     revalidatePath('/[locale]/(private)/stores/[subdomain]/products', 'page');
