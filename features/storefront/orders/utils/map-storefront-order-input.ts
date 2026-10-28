@@ -29,6 +29,7 @@ export function mapStorefrontOrderInput(input: CreateStorefrontOrderInput): Orde
     customerEmail: input.customerEmail,
     customerPhone: input.customerPhone,
     expectedTotal: input.expectedTotal,
+    storefrontPaymentMethodId: input.paymentMethodId,
     checkoutMode: 'RESERVED',
     payments: [],
     fulfillmentType: fulfillment.type,

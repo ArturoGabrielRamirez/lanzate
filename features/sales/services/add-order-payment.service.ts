@@ -8,6 +8,7 @@ import { ORDER_ERROR_MESSAGES } from '@/features/sales/constants/messages'
 import { MANUAL_PAYMENT_METHOD_VALUES } from '@/features/sales/constants/payment-methods'
 import { addOrderPaymentData } from '@/features/sales/data/add-order-payment.data'
 import { getPosOrderContextData } from '@/features/sales/data/get-pos-order-context.data'
+import { refreshOrderSurchargeData } from '@/features/sales/data/refresh-order-surcharge.data'
 import { updatePaymentReferenceData } from '@/features/sales/data/update-payment-reference.data'
 import type { AddOrderPaymentInput, AddOrderPaymentResult } from '@/features/sales/types/order-creation.types'
 import { checkPaymentMethodsAllowed } from '@/features/sales/utils/check-payment-methods-allowed'
@@ -29,7 +30,9 @@ import { prisma } from '@/lib/prisma'
  *   enabled at the branch, fiado only when on, several rows only when allowed;
  * - the order row is locked, so two payments at once never see the same balance;
  * - nothing above the balance except cash, whose excess is change kept apart
- *   (validatePosPayments) — paidTotal never exceeds the total.
+ *   (validatePosPayments) — paidTotal never exceeds the total;
+ * - each method adds its surcharge on what it covers, and the order's surcharge
+ *   is recalculated with the methods really used (point 14).
  *
  * Accepts an optional `reference` field (e.g. transaction ID) persisted into
  * OrderPayment.metadata for display in order detail.
@@ -73,17 +76,33 @@ export async function addOrderPaymentService(
     // here and then sees the balance the first one left
     await tx.$executeRaw(Prisma.sql`SELECT 1 FROM orders WHERE id = ${orderId} FOR UPDATE`)
 
+    // Balance of the sale itself, without surcharges: each payment adds its
+    // method's surcharge on what it covers (point 14)
     const current = await tx.order.findUniqueOrThrow({
       where: { id: orderId },
-      select: { total: true, payments: { where: { status: 'CAPTURED' }, select: { amount: true } } },
+      select: {
+        total: true,
+        surchargeTotal: true,
+        payments: { where: { status: 'CAPTURED' }, select: { amount: true, surchargeAmount: true } },
+      },
     })
-    const captured = current.payments.reduce((sum, p) => sum.add(p.amount), new Prisma.Decimal(0))
-    const balance = current.total.sub(captured).toNumber()
+    const covered = current.payments.reduce((sum, p) => sum.add(p.amount).sub(p.surchargeAmount), new Prisma.Decimal(0))
+    const balance = current.total.sub(current.surchargeTotal).sub(covered).toNumber()
     if (balance <= 0) throw new PosOrderError(ORDER_ERROR_MESSAGES.ORDER_ALREADY_PAID)
 
     // Partial payments allowed; only cash may go above the balance (change)
-    const { payments: validated } = validatePosPayments({ checkoutMode: 'RESERVED', total: balance, payments, offline: false })
+    const { payments: validated } = validatePosPayments({
+      checkoutMode: 'RESERVED',
+      total: balance,
+      payments,
+      offline: false,
+      surcharges: context.surcharges,
+    })
     recorded = validated.length
+
+    // The order's surcharge follows the methods really used (decision 3) —
+    // updated before the payments so their status is computed on the new total
+    await refreshOrderSurchargeData({ tx, orderId, actorUserId: userId, newPayments: validated })
 
     await addOrderPaymentData({
       tx,

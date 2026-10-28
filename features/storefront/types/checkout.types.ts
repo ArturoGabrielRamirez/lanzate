@@ -44,6 +44,8 @@ export type CheckoutOrderSummaryProps = {
   fulfillmentType: 'PICKUP' | 'DELIVERY' | null
   /** Display name of the selected payment method (label override or translated type), null until one is chosen. */
   paymentMethodName: string | null
+  /** Surcharge of the selected payment method on the total (point 14) — 0 until one with a surcharge is chosen. */
+  surchargeTotal: number
 }
 
 export type CheckoutBranchSectionProps = {

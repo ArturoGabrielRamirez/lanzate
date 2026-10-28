@@ -74,9 +74,11 @@ export const checkoutGuestOrderSchema = yup.object({
   customerPhone: yup.string().max(50).optional(),
   items: yup.array().of(checkoutOrderItemSchema).required().min(1),
   fulfillment: checkoutGuestFulfillmentSchema.required(),
-  paymentMethodId: yup.string().optional(),
   // Total the buyer saw in the summary — compared by the server, never charged
   expectedTotal: yup.number().min(0).optional(),
+
+  // Payment method the buyer chose — its surcharge goes into the total (point 14)
+  paymentMethodId: yup.string().required(),
 })
 
 export type CheckoutGuestOrderSchemaType = yup.InferType<typeof checkoutGuestOrderSchema>

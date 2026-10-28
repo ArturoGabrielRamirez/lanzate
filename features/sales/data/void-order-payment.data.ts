@@ -1,4 +1,5 @@
 import { recalculateOrderPaymentStatus } from '@/features/sales/data/recalculate-order-payment-status.data'
+import { refreshOrderSurchargeData } from '@/features/sales/data/refresh-order-surcharge.data'
 import type { VoidOrderPaymentDataInput, VoidOrderPaymentDataResult } from '@/features/sales/types/order-creation.types'
 import { createOrderEventData } from '@/features/sales/utils/create-order-event-data'
 
@@ -42,6 +43,9 @@ export async function voidOrderPaymentData(
     where: { id: paymentId },
     data: { status: 'CANCELLED' },
   })
+
+  // The voided payment's surcharge leaves the order total (point 14)
+  await refreshOrderSurchargeData({ tx, orderId, actorUserId })
 
   const newPaymentStatus = await recalculateOrderPaymentStatus(tx, orderId)
 

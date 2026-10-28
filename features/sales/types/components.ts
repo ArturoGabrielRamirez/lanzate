@@ -8,6 +8,7 @@ import type { CheckoutPaymentMethod } from '@/features/sales/types/checkout-form
 import type { OrderListItem } from '@/features/sales/types/order-listing.types'
 import type { CheckoutMode, PosPaymentMethod } from '@/features/sales/types/order-management.types'
 import type { CartItem, PosBranch, PosVariantResult } from '@/features/sales/types/pos.types'
+import type { BranchPaymentMethodRow } from '@/features/stores/types/branch-payment-methods.types'
 
 export interface ChannelBadgeProps {
   channel: string;
@@ -139,9 +140,19 @@ export interface PosSearchResultsProps {
   onSelectIndex?: (index: number) => void
 }
 
+export interface UseSurchargedPaymentRowsInput {
+  /** The sale without surcharges (server preview): products after discounts + tax + shipping. */
+  orderTotal: number
+  /** Branch payment methods — their surcharges apply to the rows (point 14). */
+  branchPaymentMethods: BranchPaymentMethodRow[] | null | undefined
+  modeRequiresPayment: boolean
+}
+
 export interface PaymentItemProps {
   /** Order total (server preview): products after discounts + tax + shipping. */
   orderTotal: number
+  /** Branch payment methods — their surcharges apply to the rows (point 14). */
+  branchPaymentMethods: BranchPaymentMethodRow[] | null | undefined
   activeMethods: CheckoutPaymentMethod[]
   methodLabels: Record<string, string>
   multiplePaymentsEnabled: boolean

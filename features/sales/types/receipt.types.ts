@@ -20,6 +20,8 @@ export interface ReceiptOrderInput {
   discountTotal: number
   taxTotal: number
   shippingTotal: number
+  /** Payment-method surcharges (point 14); 0 on orders without any. */
+  surchargeTotal?: number
   total: number
 }
 

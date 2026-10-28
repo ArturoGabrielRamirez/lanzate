@@ -40,6 +40,8 @@ export interface CheckoutSuccessOverlayProps {
 export interface CheckoutConfirmViewProps {
   /** Order total (server preview): products after discounts + tax + shipping. */
   orderTotal: number
+  /** Payment-method surcharges of the payment rows (point 14) — added to orderTotal. */
+  surchargeTotal: number
   cartItems: CartItem[]
   isSubmitting: boolean
   onConfirm: () => void

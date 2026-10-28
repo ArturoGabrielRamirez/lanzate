@@ -58,6 +58,7 @@ export async function createGuestStorefrontOrderAction(
         customerPhone: validated.customerPhone,
         clientReferenceId: validated.clientReferenceId,
         expectedTotal: validated.expectedTotal,
+        paymentMethodId: validated.paymentMethodId,
       })
     } catch (error) {
       // Price changed / below minimum — return the message with its values

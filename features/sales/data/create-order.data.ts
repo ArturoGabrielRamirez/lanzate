@@ -1,4 +1,4 @@
-import { type Order, type OrderLifecycleStatus } from '@prisma/client'
+import { type Order, type OrderLifecycleStatus, type Prisma } from '@prisma/client'
 
 import type { CreateOrderDataInput } from '@/features/sales/types/order-creation.types'
 
@@ -20,7 +20,7 @@ import type { CreateOrderDataInput } from '@/features/sales/types/order-creation
  *   createdByUserId null — nobody from the store created it.
  */
 export async function createOrderData(input: CreateOrderDataInput): Promise<Order> {
-  const { tx, actor, orderInput, saleNumber, subtotal, discountTotal, taxTotal, shippingTotal, total, placedAt } = input
+  const { tx, actor, orderInput, saleNumber, subtotal, discountTotal, taxTotal, shippingTotal, surchargeTotal, total, placedAt, selectedPaymentMethod } = input
   const isPos = actor.channel === 'POS'
   const {
     storeId,
@@ -67,7 +67,9 @@ export async function createOrderData(input: CreateOrderDataInput): Promise<Orde
       discountTotal,
       taxTotal,
       shippingTotal,
+      surchargeTotal,
       total,
+      ...(selectedPaymentMethod ? { selectedPaymentMethod: selectedPaymentMethod as unknown as Prisma.InputJsonObject } : {}),
       lifecycleStatus,
       paymentStatus: 'UNPAID',
       placedAt,

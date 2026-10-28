@@ -2498,7 +2498,9 @@
               "AMEX": "Amex",
               "NARANJA": "Naranja"
             }
-          }
+          },
+          "surchargeIncluded": "Incluye {amount} de recargo",
+          "rowSurcharge": "+ {amount} de recargo"
         },
         "payment": {
           "cash": "Efectivo",
@@ -2590,7 +2592,8 @@
           "belowMinimum": "La venta no llegó al mínimo de compra ({minimum}).",
           "methodNotEnabled": "Se usó el medio de pago \"{method}\", que no está habilitado en la tienda.",
           "queuedTooOld": "Se subió más de 72 horas después de cobrarse ({queuedAt}).",
-          "productUnavailable": "{product} ya no estaba a la venta al subir la venta (se archivó o se borró). Se registró igual porque la mercadería ya había salido."
+          "productUnavailable": "{product} ya no estaba a la venta al subir la venta (se archivó o se borró). Se registró igual porque la mercadería ya había salido.",
+          "surchargeDifference": "El recargo del medio de pago cambió mientras la venta estaba sin conexión: en la caja se calcularon {expected} y con la configuración actual corresponden {charged}."
         },
         "listIconTooltip": "Cobrada sin conexión, con avisos. Abrí la orden para verlos."
       },
@@ -3979,7 +3982,9 @@
         "fulfillment": "ENTREGA",
         "products": "{count, plural, one {# producto} other {# productos}}"
       },
-      "digitalStatus": "Estado digital"
+      "digitalStatus": "Estado digital",
+      "surcharge": "Recargo",
+      "paymentSurcharge": "Incluye {amount} de recargo"
     },
     "paymentMethod": {
       "CASH": "Efectivo",
@@ -5569,7 +5574,8 @@
         "subtotal": "Subtotal",
         "discount": "Descuento",
         "tax": "IVA",
-        "shipping": "Envío"
+        "shipping": "Envío",
+        "surcharge": "Recargo"
       },
       "timeline": {
         "title": "Estado del pedido"

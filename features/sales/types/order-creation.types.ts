@@ -208,6 +208,12 @@ export interface PosOrderInput {
   confirmExpiredVariantIds?: string[];
 
   /**
+   * Payment-method surcharges the screen added (point 14). Compared, never
+   * charged: an offline replay whose surcharge changed meanwhile gets a warning.
+   */
+  expectedSurchargeTotal?: number;
+
+  /**
    * Order notes — free-text instructions from the cashier
    * Maps to Order.notes
    */
@@ -249,6 +255,8 @@ export interface OrderCreationInput extends Omit<PosOrderInput, 'fulfillmentType
   fulfillmentType?: OrderFulfillmentType
   pickupNotes?: string
   deliveryNotes?: string
+  /** Storefront: BranchPaymentMethod the buyer chose — its surcharge goes into the total (point 14). */
+  storefrontPaymentMethodId?: string
 }
 
 export interface CreateOrderTransactionInput {
@@ -256,6 +264,23 @@ export interface CreateOrderTransactionInput {
   /** POS: the cashier. Storefront: the buyer, null for guests. */
   actorUserId: string | null
   orderInput: OrderCreationInput
+}
+
+/** What a storefront order keeps of the payment method the buyer chose (point 14). */
+export interface SelectedPaymentMethodSnapshot {
+  branchPaymentMethodId: string
+  method: string
+  customKey: string | null
+  label: string | null
+  surchargeType: 'PERCENTAGE' | 'FIXED'
+  surchargeValue: number
+}
+
+export interface RefreshOrderSurchargeInput {
+  orderId: string
+  actorUserId: string | null
+  /** Payments about to be created in the same transaction. */
+  newPayments?: Array<{ amount: number; surchargeAmount?: number }>
 }
 
 /** Lines with the variant's real productId, plus products that can't be sold any more. */
@@ -289,10 +314,14 @@ export interface CreateOrderDataInput {
   discountTotal: Prisma.Decimal
   taxTotal: Prisma.Decimal
   shippingTotal: Prisma.Decimal
-  /** subtotal − discountTotal + taxTotal + shippingTotal */
+  /** Payment-method surcharges (point 14). */
+  surchargeTotal: Prisma.Decimal
+  /** subtotal − discountTotal + taxTotal + shippingTotal + surchargeTotal */
   total: Prisma.Decimal
   /** Moment the sale happened — the offline moment for replays, now otherwise. */
   placedAt: Date
+  /** Storefront: the payment method the buyer chose. */
+  selectedPaymentMethod?: SelectedPaymentMethodSnapshot | null
 }
 
 export interface AddOrderPaymentDataInput {
@@ -305,6 +334,8 @@ export interface AddOrderPaymentDataInput {
     mpPaymentId?: string
     /** Stored as OrderPayment.metadata (e.g. cash change: { tendered, change }). */
     metadata?: Record<string, unknown>
+    /** Part of `amount` that is the method's surcharge (point 14). */
+    surchargeAmount?: number
   }>
   /** null for orders nobody from the store created (storefront). */
   createdByUserId: string | null
@@ -424,4 +455,6 @@ export interface PosOrderContext {
   settings: import('@/features/stores/types/checkout-settings.types').CheckoutSettingsRow
   /** Payment methods of the sale's branch (or the main branch). */
   branchMethods: Array<{ method: string; isEnabled: boolean }>
+  /** Surcharge per payment method of those same methods (point 14). */
+  surcharges: import('@/features/sales/types/order-totals.types').SurchargeConfigByMethod
 }

@@ -6,7 +6,7 @@ import type { ReceiptLines, ReceiptOrderInput } from '@/features/sales/types/rec
  * How an already saved order is shown so its numbers add up (ticket, buyer
  * tracking): each line at list price — quantity × unit price — with its
  * discount (and campaign name) below, so the lines add up to the subtotal and
- * subtotal − discount + tax + shipping = total.
+ * subtotal − discount + tax + shipping + payment surcharge = total.
  *
  * Never invents numbers: orders that do not add up (e.g. legacy orders whose
  * subtotal was stored already discounted) are shown as stored and flagged
@@ -25,7 +25,8 @@ export function buildReceiptLines(order: ReceiptOrderInput, campaigns: Map<strin
 
   const grossCents = lines.reduce((sum, line) => sum + toCents(line.lineGross), 0)
   const totalCents =
-    toCents(order.subtotal) - toCents(order.discountTotal) + toCents(order.taxTotal) + toCents(order.shippingTotal)
+    toCents(order.subtotal) - toCents(order.discountTotal) + toCents(order.taxTotal) + toCents(order.shippingTotal) +
+    toCents(order.surchargeTotal ?? 0)
 
   return {
     lines,

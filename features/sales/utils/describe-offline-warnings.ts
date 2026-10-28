@@ -30,6 +30,8 @@ export function describeOfflineWarnings(warnings: OfflineSaleWarning[]): Offline
         return { key: 'queuedTooOld', values: { queuedAt: warning.queuedAt } }
       case 'PRODUCT_UNAVAILABLE':
         return { key: 'productUnavailable', values: { product: warning.productName } }
+      case 'SURCHARGE_DIFFERENCE':
+        return { key: 'surchargeDifference', values: { expected: warning.expected, charged: warning.charged } }
     }
   })
 }

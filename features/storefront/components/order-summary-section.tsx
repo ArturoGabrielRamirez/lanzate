@@ -92,6 +92,12 @@ export function OrderSummarySection({ data }: OrderSummarySectionProps) {
               <span>${formatNumber(data.shippingTotal, { minimumFractionDigits: 2 })}</span>
             </div>
           )}
+          {data.surchargeTotal > 0 && (
+            <div className="flex justify-between">
+              <span className="text-muted-foreground">{t('surcharge')}</span>
+              <span>${formatNumber(data.surchargeTotal, { minimumFractionDigits: 2 })}</span>
+            </div>
+          )}
         </div>
 
         <Separator />

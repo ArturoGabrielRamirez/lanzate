@@ -164,6 +164,12 @@ export function PaymentCardRow({
                   })}
                 </span>
               )}
+              {/* Payment-method surcharge included in this payment (point 14) */}
+              {payment.surchargeAmount > 0 && (
+                <span className="text-2xs text-muted-foreground font-mono tabular-nums">
+                  {t('detail.paymentSurcharge', { amount: formatCurrency(payment.surchargeAmount, 'es-AR', currency) })}
+                </span>
+              )}
               {(showStatusBadge || hasActions) && (
                 <div className="flex items-center gap-1">
                   {showStatusBadge && (

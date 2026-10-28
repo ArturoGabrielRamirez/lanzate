@@ -6,7 +6,8 @@
  * Sidebar / sticky card that shows the buyer a live summary of their cart
  * while they fill in the checkout form. Every amount comes from `totals`,
  * computed by the checkout with the same calculator the server uses
- * (computeOrderTotals): subtotal, campaign discount, tax, shipping, total.
+ * (computeOrderTotals): subtotal, campaign discount, tax, shipping, total —
+ * plus the chosen payment method's surcharge (surchargeForBase, point 14).
  */
 
 import { useTranslations } from 'next-intl'
@@ -33,6 +34,7 @@ export function CheckoutOrderSummary({
   minimumOrderAmount,
   fulfillmentType,
   paymentMethodName,
+  surchargeTotal,
 }: CheckoutOrderSummaryProps) {
   const t = useTranslations('storefront.checkout')
   const { items } = useCart()
@@ -175,6 +177,16 @@ export function CheckoutOrderSummary({
           </div>
         )}
 
+        {/* Surcharge of the chosen payment method — the server charges the same (point 14) */}
+        {surchargeTotal > 0 && (
+          <div className="flex justify-between text-sm">
+            <span style={sfMutedText}>{t('orderSummary.surcharge')}</span>
+            <span style={{ color: 'var(--sf-text)' }}>
+              ${formatNumber(surchargeTotal, { minimumFractionDigits: 2 })}
+            </span>
+          </div>
+        )}
+
         {/* Minimum order not reached — the confirm button is disabled meanwhile */}
         {totals.belowMinimum && minimumOrderAmount != null && (
           <p className="text-sm text-amber-600 dark:text-amber-400">
@@ -192,7 +204,7 @@ export function CheckoutOrderSummary({
           {t('orderSummary.total')}
         </span>
         <span className="text-lg font-bold" style={{ color: 'var(--sf-primary)' }}>
-          ${formatNumber(totals.total, { minimumFractionDigits: 2 })}
+          ${formatNumber(totals.total + surchargeTotal, { minimumFractionDigits: 2 })}
         </span>
       </div>
     </Card>

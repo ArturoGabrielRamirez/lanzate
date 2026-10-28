@@ -1194,8 +1194,16 @@ model Order {
   discountTotal Decimal @default(0) @map("discount_total") @db.Decimal(10, 2)
   taxTotal      Decimal @default(0) @map("tax_total") @db.Decimal(10, 2)
   shippingTotal Decimal @default(0) @map("shipping_total") @db.Decimal(10, 2)
+  // Payment-method surcharges (point 14): Σ OrderPayment.surchargeAmount, plus the
+  // surcharge expected for the storefront's chosen method while unpaid.
+  // total = subtotal − discountTotal + taxTotal + shippingTotal + surchargeTotal.
+  surchargeTotal Decimal @default(0) @map("surcharge_total") @db.Decimal(10, 2)
   total         Decimal @db.Decimal(10, 2)
   paidTotal     Decimal @default(0) @map("paid_total") @db.Decimal(10, 2)
+
+  // Storefront only: snapshot of the payment method the buyer chose
+  // ({ branchPaymentMethodId, method, customKey, label, surchargeType, surchargeValue }).
+  selectedPaymentMethod Json? @map("selected_payment_method")
 
   // Timestamps
   placedAt       DateTime? @map("placed_at")
@@ -1372,6 +1380,8 @@ model OrderPayment {
 
   status   OrderPaymentTxnStatus
   amount   Decimal               @db.Decimal(10, 2)
+  // Part of `amount` that is the payment method's surcharge (point 14).
+  surchargeAmount Decimal        @default(0) @map("surcharge_amount") @db.Decimal(10, 2)
   currency String                @default("ARS")
 
   paidAt   DateTime? @map("paid_at")

@@ -59,3 +59,39 @@ export interface OrderTotals {
   /** True when a minimum is configured and netSubtotal does not reach it. */
   belowMinimum: boolean
 }
+
+// ─── Payment-method surcharges (point 14) ─────────────────────────────────────
+
+export interface SurchargeConfig {
+  type: 'PERCENTAGE' | 'FIXED'
+  /** Percentage (0–100) or fixed pesos, per BranchPaymentMethod.surchargeType. */
+  value: number
+}
+
+/** Surcharge per payment method (OrderPaymentMethod); missing = no surcharge. */
+export type SurchargeConfigByMethod = Partial<Record<string, SurchargeConfig>>
+
+/** The BranchPaymentMethod fields the surcharge rule reads. */
+export interface BranchMethodSurchargeSource {
+  method: string
+  customKey: string | null
+  isEnabled: boolean
+  surchargeType: 'PERCENTAGE' | 'FIXED'
+  surchargeValue: number | string | { toString(): string }
+}
+
+export interface AllocatePaymentSurchargesInput {
+  /** What the sale costs without surcharges (computeOrderTotals total, or the balance left). */
+  base: number
+  payments: Array<{ method: string; amount: number }>
+  surcharges: SurchargeConfigByMethod
+}
+
+export interface AllocatedPaymentSurcharges {
+  rows: Array<{ surcharge: number; net: number }>
+  surchargeTotal: number
+  /** Σ what the rows cover of the base. */
+  coveredBase: number
+  /** Base still uncovered (never negative). */
+  remainingBase: number
+}

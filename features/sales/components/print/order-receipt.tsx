@@ -175,6 +175,10 @@ export function OrderReceipt({ order, store }: OrderReceiptProps) {
           {order.shippingTotal > 0 && (
             <TotalRow label="Envío" value={fmt(order.shippingTotal, order.currency)} />
           )}
+          {/* Payment-method surcharge (point 14) */}
+          {order.surchargeTotal > 0 && (
+            <TotalRow label="Recargo" value={fmt(order.surchargeTotal, order.currency)} />
+          )}
           <div className="flex justify-between items-center pt-1.5 mt-1 border-t border-black/20">
             <span className="font-bold text-[15px]">TOTAL</span>
             <span className="font-bold font-mono text-[15px]">
@@ -206,6 +210,11 @@ export function OrderReceipt({ order, store }: OrderReceiptProps) {
                     {tendered !== undefined && (
                       <span className="text-black/40 text-[11px]">
                         Recibido {fmt(tendered, order.currency)}
+                      </span>
+                    )}
+                    {payment.surchargeAmount > 0 && (
+                      <span className="text-black/40 text-[11px]">
+                        Incluye recargo {fmt(payment.surchargeAmount, order.currency)}
                       </span>
                     )}
                   </div>

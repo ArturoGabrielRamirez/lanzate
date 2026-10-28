@@ -142,5 +142,8 @@ export const posOrderSchema = yup.object({
 
   // Variants whose expired units the cashier agreed to sell (point 11).
   confirmExpiredVariantIds: yup.array().of(yup.string().required()).optional(),
+
+  // Surcharges the screen added — compared, never charged (point 14).
+  expectedSurchargeTotal: yup.number().min(0).optional(),
 });
 

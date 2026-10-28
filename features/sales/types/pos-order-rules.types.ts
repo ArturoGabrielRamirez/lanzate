@@ -7,6 +7,7 @@
  */
 
 import type { PosCheckoutMode } from '@/features/sales/types/order-creation.types'
+import type { SurchargeConfigByMethod } from '@/features/sales/types/order-totals.types'
 
 export type PosPaymentMethod = 'CASH' | 'CARD' | 'TRANSFER' | 'OTHER' | 'ACCOUNT' | 'MERCADOPAGO'
 
@@ -24,6 +25,8 @@ export type PosPaymentChangeMetadata = {
 
 export interface ValidatedPosPayment extends PosPaymentInput {
   metadata?: PosPaymentChangeMetadata
+  /** Part of `amount` that is the method's surcharge (point 14) — only when > 0. */
+  surchargeAmount?: number
 }
 
 /** Something an offline replay did not satisfy — recorded instead of rejecting the sale. */
@@ -36,6 +39,7 @@ export type OfflineSaleWarning =
   | { code: 'METHOD_NOT_ENABLED'; method: string }
   | { code: 'QUEUED_TOO_OLD'; queuedAt: string }
   | { code: 'PRODUCT_UNAVAILABLE'; productName: string }
+  | { code: 'SURCHARGE_DIFFERENCE'; expected: number; charged: number }
 
 export interface ValidatePosPaymentsInput {
   checkoutMode: PosCheckoutMode
@@ -43,11 +47,15 @@ export interface ValidatePosPaymentsInput {
   payments: PosPaymentInput[]
   /** Offline replays record warnings instead of throwing. */
   offline: boolean
+  /** Payment-method surcharges of the branch (point 14); none when omitted. */
+  surcharges?: SurchargeConfigByMethod
 }
 
 export interface ValidatePosPaymentsResult {
   payments: ValidatedPosPayment[]
   warnings: OfflineSaleWarning[]
+  /** Σ surchargeAmount of the validated payments. */
+  surchargeTotal: number
 }
 
 export interface PriceCheckLine {

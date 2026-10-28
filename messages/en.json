@@ -2489,7 +2489,9 @@
               "AMEX": "Amex",
               "NARANJA": "Naranja"
             }
-          }
+          },
+          "surchargeIncluded": "Includes {amount} surcharge",
+          "rowSurcharge": "+ {amount} surcharge"
         },
         "payment": {
           "cash": "Cash",
@@ -2581,7 +2583,8 @@
           "belowMinimum": "The sale did not reach the minimum order ({minimum}).",
           "methodNotEnabled": "The payment method \"{method}\" was used but is not enabled in the store.",
           "queuedTooOld": "Uploaded more than 72 hours after it was charged ({queuedAt}).",
-          "productUnavailable": "{product} was no longer for sale when the sale was uploaded (archived or deleted). It was recorded anyway because the goods had already left."
+          "productUnavailable": "{product} was no longer for sale when the sale was uploaded (archived or deleted). It was recorded anyway because the goods had already left.",
+          "surchargeDifference": "The payment method surcharge changed while the sale was offline: the counter computed {expected} and the current settings give {charged}."
         },
         "listIconTooltip": "Charged offline, with warnings. Open the order to see them."
       },
@@ -3969,7 +3972,9 @@
         "products": "{count, plural, one {# product} other {# products}}"
       },
       "digitalStatus": "Digital status",
-      "paymentVia": "via {provider}"
+      "paymentVia": "via {provider}",
+      "surcharge": "Surcharge",
+      "paymentSurcharge": "Includes {amount} surcharge"
     },
     "paymentMethod": {
       "CASH": "Cash",
@@ -5559,7 +5564,8 @@
         "subtotal": "Subtotal",
         "discount": "Discount",
         "tax": "Tax",
-        "shipping": "Shipping"
+        "shipping": "Shipping",
+        "surcharge": "Surcharge"
       },
       "timeline": {
         "title": "Order status"

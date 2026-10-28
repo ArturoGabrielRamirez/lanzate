@@ -53,13 +53,14 @@ Forma de trabajo: **un punto por vez** → lo planificamos en detalle → lo apr
     - El drawer de últimas ventas muestra el pago vigente.
     - Plan: `agent-os/audits/pos-point-13-later-payments.md`.
 
-14. **Recargos por medio de pago.** En la configuración de cada medio se puede poner un recargo (por ejemplo, "+10% con tarjeta"), pero hoy no se cobra en ningún canal.
+14. ✅ **Recargos por medio de pago.** En la configuración de cada medio se puede poner un recargo (por ejemplo, "+10% con tarjeta"), pero hoy no se cobra en ningún canal.
     - **Tienda online:** desde el punto 6 deja de mostrarse en el resumen, porque se sumaba al total pero el servidor nunca lo cobraba.
     - **Para hacerlo bien:**
       - la orden guarda el medio elegido en la tienda online;
       - la calculadora suma el recargo;
       - el POS recalcula al cambiar de medio, con varios pagos cada uno con su recargo;
       - el ticket muestra la línea "Recargo".
+    - Plan: `agent-os/audits/pos-point-14-payment-surcharges.md`.
 
 ## Pendientes sueltos del informe (para no olvidarlos)
 

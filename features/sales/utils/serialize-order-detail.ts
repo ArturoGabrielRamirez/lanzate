@@ -16,6 +16,7 @@ export function serializeOrderDetail(order: RawOrder) {
     discountTotal: toNum(order.discountTotal),
     taxTotal: toNum(order.taxTotal),
     shippingTotal: toNum(order.shippingTotal),
+    surchargeTotal: toNum(order.surchargeTotal),
     total: toNum(order.total),
     paidTotal: toNum(order.paidTotal),
     items: order.items.map((item) => ({
@@ -30,6 +31,7 @@ export function serializeOrderDetail(order: RawOrder) {
     payments: order.payments.map((payment) => ({
       ...payment,
       amount: toNum(payment.amount),
+      surchargeAmount: toNum(payment.surchargeAmount),
       refunds: payment.refunds.map((refund) => ({
         ...refund,
         amount: toNum(refund.amount),

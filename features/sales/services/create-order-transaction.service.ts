@@ -9,6 +9,7 @@ import { createOrderFulfillmentsData } from '@/features/sales/data/create-order-
 import { createOrderItemsData } from '@/features/sales/data/create-order-items.data'
 import { createOrderData } from '@/features/sales/data/create-order.data'
 import { findActiveStoreBranchData } from '@/features/sales/data/find-active-store-branch.data'
+import { findStorefrontPaymentMethodData } from '@/features/sales/data/find-storefront-payment-method.data'
 import { getLastSaleNumberData } from '@/features/sales/data/get-last-sale-number.data'
 import { getPosOrderContextData } from '@/features/sales/data/get-pos-order-context.data'
 import { reserveOrderInventoryData } from '@/features/sales/data/reserve-order-inventory.data'
@@ -21,6 +22,7 @@ import { checkPaymentMethodsAllowed } from '@/features/sales/utils/check-payment
 import { createOrderEventData } from '@/features/sales/utils/create-order-event-data'
 import { detectPriceChanges } from '@/features/sales/utils/detect-price-changes'
 import { buildLineCampaigns } from '@/features/sales/utils/line-campaigns'
+import { surchargeForBase } from '@/features/sales/utils/payment-surcharge'
 import { PosOrderError } from '@/features/sales/utils/pos-order-error'
 import { resolveOfflineMoment } from '@/features/sales/utils/resolve-offline-moment'
 import { validatePosPayments } from '@/features/sales/utils/validate-pos-payments'
@@ -55,7 +57,9 @@ import { prisma } from '@/lib/prisma'
  * 3. detectPriceChanges      — compares against what the cashier saw (PROMO_ENDED /
  *    PRICES_CHANGED); minimum order (except quotes)
  * 4. validatePosPayments + checkPaymentMethodsAllowed — coverage, cash change kept
- *    apart, enabled methods. Offline replays record warnings instead of throwing.
+ *    apart, enabled methods, each method's surcharge on what it covers (point 14).
+ *    Offline replays record warnings instead of throwing. Storefront orders take
+ *    the surcharge of the method the buyer chose (snapshot in selectedPaymentMethod).
  *
  * ─── Transaction steps (always run) ───────────────────────────────────────
  *
@@ -238,9 +242,37 @@ export async function createOrderTransaction({
       warnings.push({ code: 'BELOW_MINIMUM', minimum: context.settings.minimumOrderAmount })
     }
 
-    // 4. Payments: coverage, cash change, enabled methods
-    const paymentResult = validatePosPayments({ checkoutMode, total: totals.total, payments, offline: moment.offline })
+    // 4. Payments: coverage, cash change, enabled methods; each method's surcharge
+    //    on what it covers (point 14)
+    const paymentResult = validatePosPayments({
+      checkoutMode,
+      total: totals.total,
+      payments,
+      offline: moment.offline,
+      surcharges: context.surcharges,
+    })
     warnings.push(...paymentResult.warnings)
+
+    if (
+      moment.offline &&
+      orderInput.expectedSurchargeTotal !== undefined &&
+      Math.abs(orderInput.expectedSurchargeTotal - paymentResult.surchargeTotal) >= 0.005
+    ) {
+      warnings.push({ code: 'SURCHARGE_DIFFERENCE', expected: orderInput.expectedSurchargeTotal, charged: paymentResult.surchargeTotal })
+    }
+
+    // Storefront: the chosen method's surcharge on the whole sale, until it gets
+    // paid — a payment with another method recalculates it (point 14, decision 3)
+    const selectedPaymentMethod =
+      channel === 'STOREFRONT' && orderInput.storefrontPaymentMethodId
+        ? await findStorefrontPaymentMethodData(tx, orderInput.storefrontPaymentMethodId, branchId)
+        : null
+    if (channel === 'STOREFRONT' && orderInput.storefrontPaymentMethodId && !selectedPaymentMethod) {
+      throw new PosOrderError(ORDER_ERROR_MESSAGES.PAYMENT_METHOD_NOT_ENABLED, { method: '' })
+    }
+    const surchargeTotal = selectedPaymentMethod
+      ? surchargeForBase(totals.total, { type: selectedPaymentMethod.surchargeType, value: selectedPaymentMethod.surchargeValue })
+      : paymentResult.surchargeTotal
 
     const offendingMethod = checkPaymentMethodsAllowed({
       payments: paymentResult.payments,
@@ -266,8 +298,10 @@ export async function createOrderTransaction({
       discountTotal: new Prisma.Decimal(totals.discountTotal),
       taxTotal: new Prisma.Decimal(totals.taxTotal),
       shippingTotal: new Prisma.Decimal(totals.shippingTotal),
-      total: new Prisma.Decimal(totals.total),
+      surchargeTotal: new Prisma.Decimal(surchargeTotal),
+      total: new Prisma.Decimal(totals.total).add(surchargeTotal),
       placedAt: moment.queuedAt ?? new Date(),
+      selectedPaymentMethod,
     })
 
     // 6. Create fulfillment(s)
@@ -372,7 +406,7 @@ export async function createOrderTransaction({
         metadata: {
           channel,
           itemCount: items.length,
-          total: totals.total,
+          total: totals.total + surchargeTotal,
           branchId,
           lineCampaigns: buildLineCampaigns(createdOrderItems.map((orderItem, index) => ({ orderItemId: orderItem.id, ...pricedLines[index] }))),
           ...(moment.offline

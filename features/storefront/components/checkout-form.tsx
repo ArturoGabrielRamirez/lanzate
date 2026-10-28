@@ -19,6 +19,7 @@ import { Title } from '@/features/global/components/typography/title/title'
 import { translateMessageKey } from '@/features/global/utils/translate-message-key'
 import { MarkdownRenderer } from '@/features/legal/components/markdown-renderer'
 import { resolveStorefrontCartPricesAction } from '@/features/sale-events/actions'
+import { surchargeForBase } from '@/features/sales/utils/payment-surcharge'
 import { resolvePosOrderErrorAction } from '@/features/sales/utils/resolve-pos-order-error'
 import { Button } from '@/features/shadcn/components/ui/button'
 import { Card, CardContent } from '@/features/shadcn/components/ui/card'
@@ -276,6 +277,7 @@ export function CheckoutForm({
         customerPhone: values.customerPhone,
         clientReferenceId: clientReferenceId.current,
         expectedTotal: checkoutTotals.total,
+        paymentMethodId: selectedMethod.id,
       })
       if (result.hasError) {
         handleOrderError(result.message, result.messageValues)
@@ -299,6 +301,7 @@ export function CheckoutForm({
         customerPhone: values.customerPhone,
         clientReferenceId: clientReferenceId.current,
         expectedTotal: checkoutTotals.total,
+        paymentMethodId: selectedPaymentMethodId ?? '',
       })
       if (result.hasError) {
         handleOrderError(result.message, result.messageValues)
@@ -380,6 +383,11 @@ export function CheckoutForm({
           }
         })()
     : null
+
+  // The chosen method's surcharge on the whole sale — same rule as the server (point 14)
+  const surchargeTotal = selectedMethod
+    ? surchargeForBase(checkoutTotals.total, { type: selectedMethod.surchargeType, value: selectedMethod.surchargeValue })
+    : 0
 
   // Step numbers shift depending on whether the delivery-address step is shown
   const showAddressStep = watchedFulfillmentType === 'DELIVERY'
@@ -485,6 +493,7 @@ export function CheckoutForm({
             minimumOrderAmount={minimumOrderAmount}
             fulfillmentType={selectedFulfillmentType}
             paymentMethodName={paymentMethodName}
+            surchargeTotal={surchargeTotal}
           />
         </div>
       </div>

@@ -59,7 +59,7 @@ export async function changeOrderPaymentMethodService(
 
     const payment = await tx.orderPayment.findUnique({
       where: { id: paymentId },
-      select: { id: true, status: true, method: true, amount: true, currency: true, paidAt: true, metadata: true, orderId: true },
+      select: { id: true, status: true, method: true, amount: true, surchargeAmount: true, currency: true, paidAt: true, metadata: true, orderId: true },
     })
 
     if (!payment) throw new Error(`Payment not found: ${paymentId}`)
@@ -95,6 +95,8 @@ export async function changeOrderPaymentMethodService(
         method: newMethod,
         status: 'CAPTURED',
         amount: payment.amount,
+        // What was really charged doesn't change, surcharge included (point 14, decision 4)
+        surchargeAmount: payment.surchargeAmount,
         currency: payment.currency,
         paidAt: payment.paidAt ?? new Date(),
         ...(typeof reference === 'string' ? { metadata: { reference } } : {}),

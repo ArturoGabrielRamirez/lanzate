@@ -425,6 +425,45 @@ Casi todo debería verse **igual que antes**: el punto cambia cómo se crea la v
 
 ---
 
+## Punto 14 — Recargos por medio de pago
+
+**Preparación:**
+- En los medios de pago de la sucursal: **Tarjeta con 10% de recargo**; Efectivo y Transferencia sin recargo. Si Mercado Pago está conectado, ponele 5%.
+- Un producto de $1.000 y la tienda sin impuesto, salvo en 14.13.
+- "Varios pagos" prendido.
+
+### 14-A. POS
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| 14.1 | Cobro con tarjeta | Cargá el producto → Cobrar → elegí Tarjeta | El monto propuesto es $1.100. Debajo del renglón: "+ $100 de recargo". El total dice $1.100 e "Incluye $100 de recargo". La confirmación muestra lo mismo | |
+| 14.2 | La venta queda con el recargo | Confirmá 14.1 | Detalle de la orden: total $1.100, línea "Recargo $100", y el pago dice "Incluye $100 de recargo". El ticket tiene la línea "Recargo" y la cuenta cierra | |
+| 14.3 | Cambiar el medio del renglón | En el cobro, pasá de Tarjeta a Efectivo | El monto vuelve a $1.000 y desaparece el recargo | |
+| 14.4 | Pago mixto | Efectivo $400 → agregá un renglón y elegí Tarjeta | El renglón de tarjeta propone $660. Total $1.060. Se cobra bien | |
+| 14.5 | Tarjeta sin el recargo | Con Tarjeta, escribí $1.000 | La barra dice que faltan $90,91 y no deja cobrar como pagado | |
+| 14.6 | QR de Mercado Pago | Con MP al 5%, generá el QR | El QR es por $1.050 | |
+| 14.7 | Seña con tarjeta | Seña de $330 con tarjeta | La orden queda en $1.030 (recargo $30), parcialmente pagada. Desde el detalle registrá $700 en efectivo → pagada | |
+| 14.8 | Anular el pago con recargo | En una seña como la de 14.7, anulá el pago con tarjeta | El total vuelve a $1.000 | |
+| 14.9 | Cambiar método no cambia montos | En la venta de 14.2, cambiá el método a Efectivo | El total sigue en $1.100 y el pago conserva "Incluye $100 de recargo" | |
+
+### 14-B. Tienda online
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| 14.10 | Elegir tarjeta | En el checkout elegí Tarjeta | El resumen muestra "Recargo por medio de pago $100" y el total es $1.100. El pedido se crea por $1.100 y el seguimiento muestra "Recargo" | |
+| 14.11 | Elegir transferencia | Elegí Transferencia | Sin recargo: total $1.000 | |
+| 14.12 | Pagar con Mercado Pago | Con MP al 5%, pagá con MP | MP cobra $1.050 | |
+| 14.13 | Pagado en el local con otro medio | Pedido online con Tarjeta ($1.100). En el local, registrá el pago en efectivo por $1.000 | El pedido pasa a $1.000 y queda pagado. En la línea de tiempo aparece una nota con el recargo recalculado | |
+
+### 14-C. Impuesto y sin conexión
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| 14.14 | Con impuesto | Impuesto 21%, venta de $1.000 con tarjeta | Total $1.331: $1.210 + 10% de recargo. El recargo no paga impuesto | |
+| 14.15 | Recargo cambiado sin conexión | Sin conexión, vendé con tarjeta ($1.100). Antes de volver la conexión, cambiá el recargo a 20% desde otro dispositivo. Volvé a conectarte | La venta sube con dos avisos: que el recargo cambió ($100 en la caja, $183,33 con la configuración actual) y que faltó cobrar una parte | |
+
+---
+
 ## Cruce POS ↔ tienda online
 
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |

@@ -4,6 +4,7 @@ import {
   Calendar,
   Mail,
   Package,
+  Percent,
   Phone,
   Receipt,
   ReceiptText,
@@ -31,6 +32,7 @@ export async function OrderDetailsCard({ order, subheaderSlot }: OrderDetailsCar
     discountTotal,
     taxTotal,
     shippingTotal,
+    surchargeTotal,
     total,
     paidTotal,
     currency,
@@ -160,6 +162,16 @@ export async function OrderDetailsCard({ order, subheaderSlot }: OrderDetailsCar
             iconVariant="muted"
             label={t("detail.shipping")}
             value={formatCurrency(shippingTotal, "es-AR", currency)}
+            hideEditButton
+          />
+        )}
+        {/* Payment-method surcharge (point 14) */}
+        {surchargeTotal > 0 && (
+          <DetailsItem
+            icon={<Percent className="size-3.5" />}
+            iconVariant="muted"
+            label={t("detail.surcharge")}
+            value={formatCurrency(surchargeTotal, "es-AR", currency)}
             hideEditButton
           />
         )}

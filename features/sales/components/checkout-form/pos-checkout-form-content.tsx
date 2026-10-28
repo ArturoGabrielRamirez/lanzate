@@ -39,6 +39,7 @@ import { decideCheckoutFailure } from '@/features/sales/utils/decide-checkout-fa
 import { getExpiredCartLines } from '@/features/sales/utils/expired-cart-lines'
 import { getQueueOwnerId } from '@/features/sales/utils/get-queue-owner-id'
 import { mapCheckoutFormToOrderInput } from '@/features/sales/utils/map-checkout-form-to-order-input'
+import { allocatePaymentSurcharges, buildSurchargeConfigs, surchargeForBase } from '@/features/sales/utils/payment-surcharge'
 import { resolveBranchFulfillmentOptions } from '@/features/sales/utils/resolve-branch-fulfillment-options'
 import { resolvePosOrderErrorAction, resyncSinglePaymentRow } from '@/features/sales/utils/resolve-pos-order-error'
 import { getBranchPaymentMethodsAction } from '@/features/stores/actions/get-branch-payment-methods.action'
@@ -167,6 +168,16 @@ export function PosCheckoutFormContent({
   // Every amount comes from the server cart preview (or its local estimate):
   // products after campaigns + tax + shipping — the same number the server charges.
   const orderTotal = pricing.totals.total
+  // Payment-method surcharges of the rows (point 14): shown on the confirmation and
+  // sent so the server can tell an offline replay whose surcharge changed meanwhile
+  const surchargeTotal = useMemo(() => {
+    if ((MODES_WITHOUT_PAYMENT as readonly string[]).includes(values.checkoutMode)) return 0
+    return allocatePaymentSurcharges({
+      base: orderTotal,
+      payments: values.payments.map((p) => ({ method: p.method, amount: parseFloat(p.amount) || 0 })),
+      surcharges: buildSurchargeConfigs(branchPaymentMethods ?? []),
+    }).surchargeTotal
+  }, [orderTotal, values.payments, values.checkoutMode, branchPaymentMethods])
 
   const modeRequiresPayment = !MODES_WITHOUT_PAYMENT.includes(
     values.checkoutMode as (typeof MODES_WITHOUT_PAYMENT)[number]
@@ -266,6 +277,7 @@ export function PosCheckoutFormContent({
       expectedTotal: orderTotal,
     })
     if (confirmedIds.length > 0) orderData.confirmExpiredVariantIds = confirmedIds
+    orderData.expectedSurchargeTotal = surchargeTotal
 
     /**
      * Saves the sale (already charged at the counter) on this device so the queue
@@ -344,7 +356,14 @@ export function PosCheckoutFormContent({
             // move a single payment row that still holds the old total.
             const fresh = await pricing.refresh()
             if (fresh) {
-              setValues({ payments: resyncSinglePaymentRow(values.payments, orderTotal, fresh.totals.total) })
+              // The single row held the old total plus its method's surcharge
+              const method = values.payments[0]?.method
+              const surcharge = method
+                ? surchargeForBase(fresh.totals.total, buildSurchargeConfigs(branchPaymentMethods ?? [])[method])
+                : 0
+              setValues({
+                payments: resyncSinglePaymentRow(values.payments, orderTotal + surchargeTotal, fresh.totals.total + surcharge),
+              })
             }
           }
           if (errorAction.reloadPaymentMethods) setMethodsReloadKey((k) => k + 1)
@@ -367,7 +386,7 @@ export function PosCheckoutFormContent({
       }
     })
   }, [
-    values, cartItems, storeId, branchId, clientReferenceId, orderTotal, pricing, confirmedExpiredIds,
+    values, cartItems, storeId, branchId, clientReferenceId, orderTotal, surchargeTotal, branchPaymentMethods, pricing, confirmedExpiredIds,
     isDeliveryValid, setIsSubmitting, setValues, closeDialog, reset, onSuccess, t, effectiveFulfillmentType,
   ])
 
@@ -428,6 +447,7 @@ export function PosCheckoutFormContent({
       {showConfirm ? (
         <CheckoutConfirmView
           orderTotal={orderTotal}
+          surchargeTotal={surchargeTotal}
           cartItems={cartItems}
           isSubmitting={isSubmitting}
           onConfirm={handleComplete}

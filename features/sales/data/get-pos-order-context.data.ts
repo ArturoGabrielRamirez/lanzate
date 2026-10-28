@@ -1,4 +1,5 @@
 import type { PosOrderContext } from '@/features/sales/types/order-creation.types'
+import { buildSurchargeConfigs } from '@/features/sales/utils/payment-surcharge'
 import { getBranchPaymentMethodsData } from '@/features/stores/data/get-branch-payment-methods.data'
 import { getCheckoutSettingsData } from '@/features/stores/data/get-checkout-settings.data'
 import { getMainBranchPaymentMethodsData } from '@/features/stores/data/get-main-branch-payment-methods.data'
@@ -8,9 +9,10 @@ import { prisma } from '@/lib/prisma'
  * Get POS Order Context Data
  *
  * Store configuration the POS server needs to price and validate a sale:
- * tax rate, checkout settings (shipping, minimum, fiado, multiple payments) and
- * the enabled payment methods — the branch's, or the main branch's when
- * payment methods are not configured per branch (same rule as the POS screen).
+ * tax rate, checkout settings (shipping, minimum, fiado, multiple payments),
+ * the enabled payment methods and their surcharges (point 14) — the branch's,
+ * or the main branch's when payment methods are not configured per branch
+ * (same rule as the POS screen).
  *
  * Read before the sale transaction: getCheckoutSettingsData upserts its row.
  */
@@ -28,5 +30,6 @@ export async function getPosOrderContextData(storeId: string, branchId: string):
     taxRate: store?.taxRate.toNumber() ?? 0,
     settings,
     branchMethods: branchMethods.map((m) => ({ method: m.method, isEnabled: m.isEnabled })),
+    surcharges: buildSurchargeConfigs(branchMethods),
   }
 }

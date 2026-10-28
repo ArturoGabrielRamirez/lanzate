@@ -7,7 +7,6 @@ import {
   Trash2,
 } from 'lucide-react'
 import { Info } from 'lucide-react'
-import { nanoid } from 'nanoid'
 import { useTranslations } from 'next-intl'
 import { Fragment, useCallback, useEffect, useMemo, useRef, useTransition } from 'react'
 import { useState } from 'react'
@@ -19,6 +18,7 @@ import { NumberField } from '@/features/global/components/form'
 import { Item } from '@/features/global/components/item/item'
 import { InlineShortcut, ShortcutHint, WithShortcut } from '@/features/global/components/keyboard-shortcuts/shortcut-hint'
 import { ToggleGroup } from '@/features/global/components/toggle-group/toggle-group'
+import { Text } from '@/features/global/components/typography/text/text'
 import { Typography } from '@/features/global/components/typography/typography/typography'
 import { formatCurrency } from '@/features/global/utils/format-currency'
 import { MpDynamicQrBlock } from '@/features/marketplace/components/mp-dynamic-qr-block'
@@ -38,10 +38,11 @@ import {
 } from '@/features/sales/constants/checkout-form'
 import { CHECKOUT_MODE_ICONS } from '@/features/sales/constants/checkout-mode-icons.constants'
 import { MODES_WITHOUT_PAYMENT } from '@/features/sales/constants/pos'
+import { useSurchargedPaymentRows } from '@/features/sales/hooks/use-surcharged-payment-rows'
 import { paymentCellFocus } from '@/features/sales/stores/payment-cell-focus'
 import { paymentNavActive } from '@/features/sales/stores/payment-nav-active'
 import { usePosUiStore } from '@/features/sales/stores/pos-ui-store'
-import type { CheckoutPaymentMethod, CheckoutPaymentRow, CheckoutSingleStepProps } from '@/features/sales/types/checkout-form.types'
+import type { CheckoutPaymentMethod, CheckoutSingleStepProps } from '@/features/sales/types/checkout-form.types'
 import type { PosBranch } from '@/features/sales/types/pos.types'
 import { resolveMethodLabels, resolvePaymentMethods } from '@/features/sales/utils/resolve-payment-methods'
 import { toPosPaymentMethods } from '@/features/sales/utils/to-pos-payment-methods'
@@ -109,18 +110,20 @@ export function CheckoutSingleStep({ orderTotal, storeId, showDeliveryError, bra
     values.checkoutMode as (typeof MODES_ALLOW_PARTIAL)[number]
   )
 
-  const allocatedTotal = useMemo(
-    () => values.payments.reduce((sum, row) => {
-      const val = parseFloat(row.amount)
-      return sum + (isNaN(val) ? 0 : val)
-    }, 0),
-    [values.payments]
-  )
+  // Payment-method surcharges (point 14): what to collect is the sale plus the
+  // rows' surcharges; rows propose and swap amounts with the same rule
+  const {
+    allocatedTotal,
+    collectTotal,
+    surchargeTotal,
+    rowSurcharges,
+    newPaymentRow,
+    singlePaymentRow,
+    updatePaymentRow,
+  } = useSurchargedPaymentRows({ orderTotal, branchPaymentMethods, modeRequiresPayment })
 
-  const remaining = orderTotal - allocatedTotal
-
-  const isBalanced = Math.abs(allocatedTotal - orderTotal) < 0.01
-  const isOver = allocatedTotal > orderTotal + 0.01
+  const isBalanced = Math.abs(allocatedTotal - collectTotal) < 0.01
+  const isOver = allocatedTotal > collectTotal + 0.01
 
   const totalColor = !modeRequiresPayment
     ? 'text-primary'
@@ -133,26 +136,16 @@ export function CheckoutSingleStep({ orderTotal, storeId, showDeliveryError, bra
           : 'text-destructive'
 
   const addPaymentRow = useCallback(() => {
-    const newId = nanoid()
-    justAddedRowIdRef.current = newId
-    setValues({
-      payments: [
-        ...values.payments,
-        { id: newId, method: 'CASH', amount: Math.max(0, remaining).toFixed(2) },
-      ],
-    })
-  }, [values.payments, remaining, setValues])
+    const row = newPaymentRow('CASH')
+    justAddedRowIdRef.current = row.id
+    setValues({ payments: [...values.payments, row] })
+  }, [values.payments, newPaymentRow, setValues])
 
   const removePaymentRow = useCallback(
     (id: string) => setValues({ payments: values.payments.filter((r) => r.id !== id) }),
     [values.payments, setValues]
   )
 
-  const updatePaymentRow = useCallback(
-    (id: string, patch: Partial<Omit<CheckoutPaymentRow, 'id'>>) =>
-      setValues({ payments: values.payments.map((r) => (r.id === id ? { ...r, ...patch } : r)) }),
-    [values.payments, setValues]
-  )
 
   // M — open the mode selector dropdown via controlled open state
   const [modeOpen, setModeOpen] = useState(false)
@@ -356,9 +349,9 @@ export function CheckoutSingleStep({ orderTotal, storeId, showDeliveryError, bra
   useEffect(() => {
     if (!modeRequiresPayment || values.payments.length > 0 || activeMethods.length === 0) return
     setValues({
-      payments: [{ id: nanoid(), method: activeMethods[0], amount: orderTotal.toFixed(2) }],
+      payments: [singlePaymentRow(activeMethods[0])],
     })
-  }, [modeRequiresPayment, activeMethods, orderTotal, values.payments.length, setValues])
+  }, [modeRequiresPayment, activeMethods, values.payments.length, singlePaymentRow, setValues])
 
   const isDelivery = values.fulfillmentType === 'DELIVERY'
 
@@ -410,7 +403,7 @@ export function CheckoutSingleStep({ orderTotal, storeId, showDeliveryError, bra
             label={tCheckout('order.typeLabel')}
             description={tCheckout(`modes.${values.checkoutMode}.label`)}
           />
-          <PaymentItem orderTotal={orderTotal} activeMethods={activeMethods} methodLabels={methodLabels} multiplePaymentsEnabled={multiplePaymentsEnabled} isLoadingMethods={branchPaymentMethods === null} />
+          <PaymentItem orderTotal={orderTotal} branchPaymentMethods={branchPaymentMethods} activeMethods={activeMethods} methodLabels={methodLabels} multiplePaymentsEnabled={multiplePaymentsEnabled} isLoadingMethods={branchPaymentMethods === null} />
           {(() => {
             const method = values.payments[0]?.method
             if (method !== 'TRANSFER' && method !== 'MERCADOPAGO') return null
@@ -471,10 +464,15 @@ export function CheckoutSingleStep({ orderTotal, storeId, showDeliveryError, bra
             label={tCheckout('total')}
             suffix={
               <Typography className={cn('font-semibold text-sm', totalColor)}>
-                {formatCurrency(orderTotal)}
+                {formatCurrency(collectTotal)}
               </Typography>
             }
           />
+          {surchargeTotal > 0 && (
+            <Text size="xs" className="px-1.5 text-muted-foreground">
+              {tCheckout('surchargeIncluded', { amount: formatCurrency(surchargeTotal) })}
+            </Text>
+          )}
         </div>
 
       </div>
@@ -483,7 +481,7 @@ export function CheckoutSingleStep({ orderTotal, storeId, showDeliveryError, bra
         <div className='flex justify-between items-end'>
           <div className='flex items-end justify-center md:justify-start'>
             <Typography variant="h1" as="p" className={cn('leading-none', totalColor)}>
-              {formatCurrency(orderTotal)}
+              {formatCurrency(collectTotal)}
             </Typography>
           </div>
           <WithShortcut letter="M">
@@ -528,7 +526,7 @@ export function CheckoutSingleStep({ orderTotal, storeId, showDeliveryError, bra
         </div>
         <BalanceBar
           allocatedTotal={allocatedTotal}
-          orderTotal={orderTotal}
+          orderTotal={collectTotal}
           modeAllowsPartial={modeAllowsPartial}
           modeRequiresPayment={modeRequiresPayment}
           t={tPay}
@@ -610,6 +608,11 @@ export function CheckoutSingleStep({ orderTotal, storeId, showDeliveryError, bra
                       }}
                       onBlur={() => setFocusedAmountRowId(null)}
                     />
+                    {(rowSurcharges[idx] ?? 0) > 0 && (
+                      <Text size="xs" className="col-span-full px-1 text-muted-foreground">
+                        {tCheckout('rowSurcharge', { amount: formatCurrency(rowSurcharges[idx]) })}
+                      </Text>
+                    )}
                     {values.payments.length > 1 && (
                       <Button
                         type="button"

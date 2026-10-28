@@ -61,6 +61,8 @@ export type OrderTrackingData = {
   discountTotal: number
   taxTotal: number
   shippingTotal: number
+  /** Payment-method surcharge (point 14). */
+  surchargeTotal: number
   total: number
   items: OrderTrackingItem[]
   events: OrderTrackingEvent[]

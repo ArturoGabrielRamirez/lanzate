@@ -135,6 +135,9 @@ export type ExtendedOrderEventPayload =
   | {
       eventType: 'NOTE_ADDED';
       message: string;
-      /** Stock notes of a sale (point 11): expired units sold, lots short. */
-      metadata?: { stockWarnings: StockWarning[] };
+      /**
+       * Stock notes of a sale (point 11): expired units sold, lots short.
+       * Surcharge recalculated with the method actually used (point 14).
+       */
+      metadata?: { stockWarnings: StockWarning[] } | { surchargeChange: { from: number; to: number } };
     };
