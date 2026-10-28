@@ -4,7 +4,7 @@
 
 **Cómo mantenerlo:** al mergear una rama de refactor, agregar una fila a la sección 3 y, si hubo una decisión nueva o una opción descartada, a la sección 4. Los análisis largos viven en `agent-os/audits/` y el plan de ramas en `agent-os/branch-plan.md`; este archivo es el resumen que enlaza todo.
 
-Última actualización: 2026-10-28, `dev` v0.105.15.
+Última actualización: 2026-10-28, `dev` v0.105.16.
 
 ---
 
@@ -128,7 +128,7 @@ Informe de origen (grep, no lectura línea a línea): `agent-os/audits/global-co
 | v0.105.13 | `refactor/pos-and-promotions` (Horacio, no es de la 3) | Rama del compañero: reordena el POS y las promociones en 14 puntos (precio único, calculadora de totales, servidor del POS, ventas sin conexión, lotes y stock iguales en caja y tienda, campañas por variantes, una sola transacción de creación de órdenes, pagos posteriores y recargos por medio de pago). Trae dos migraciones nuevas (`add_sale_event_variants`, `add_payment_surcharges`) y los análisis `agent-os/audits/pos-*.md` |
 | v0.105.14 | `refactor/empty-state` (3i, rama 1) | `EmptyState` global: reemplaza el "sin resultados" armado a mano en 17 pantallas (órdenes, productos, sucursales, actividad, empleados, invitaciones, facturación, notificaciones, campañas, inventario, lotes, reportes, variantes, pedidos del perfil, POS, temas y detalle de orden). Se saca la opacidad al 50 % que parecía deshabilitado. Los textos fijos en español (temas) e inglés (actividad) pasan a `next-intl`. Incluye el análisis de 3i (`agent-os/audits/global-states-3i.md`) |
 | v0.105.15 | `refactor/error-state` (3i, rama 2) | `ErrorState` global con botón Reintentar: reemplaza el recuadro rojo repetido en los 9 fetchers de lista (actividad, notificaciones, lotes, reportes, inventario, productos, órdenes, campañas, sucursales), en `my-orders` y `billing`. Los dos que tenían el texto fijo en inglés (actividad y notificaciones) usan el mensaje traducido. Si falla la carga de los lotes de un producto, ya no se muestra como "sin lotes" |
-| (en revisión) | `fix/activity-log-readable` (historial, rama 1) | Las 46 etiquetas de acción del historial pasan a `next-intl` (es/en); "hace X días" sale en el idioma de la interfaz (y en la fila de notificaciones) con `formatTimeAgo`; el botón de flecha de órdenes, productos y sucursales lleva a la administración y no a la tienda pública. Incluye el análisis `agent-os/audits/activity-log-readable.md` |
+| v0.105.16 | `fix/activity-log-readable` (historial, rama 1) | Las 46 etiquetas de acción del historial pasan a `next-intl` (es/en); "hace X días" sale en el idioma de la interfaz (y en la fila de notificaciones) con `formatTimeAgo`; el botón de flecha de órdenes, productos y sucursales lleva a la administración y no a la tienda pública. Incluye el análisis `agent-os/audits/activity-log-readable.md` |
 
 ---
 
@@ -203,7 +203,7 @@ Ver `agent-os/audits/native-buttons-c-d.md` (botones restantes) y `agent-os/audi
 | 3g campanas, popover de dirección y selects de filtro | Analizada (ver `agent-os/audits/bell-and-status-select-3g.md`). Rama 1 `bell-popover` hecha (v0.105.10); rama 2 `option-select` hecha (v0.105.11); rama 3 `address-popover-drawer` (popover de dirección de la caja) hecha (v0.105.12) |
 | 3h superficies y skeletons; 3l navegación con idioma | Pendiente |
 | 3i estados globales | Analizada (ver `agent-os/audits/global-states-3i.md`). Rama 1 `empty-state` hecha (v0.105.14); rama 2 `error-state` hecha (v0.105.15); faltan `spinner-and-skeletons` y `feature/route-boundaries` (`error.tsx`, `loading.tsx`, `not-found.tsx`) |
-| Historial de actividad legible | Analizado (ver `agent-os/audits/activity-log-readable.md`). Rama 1 `fix/activity-log-readable` en revisión; falta `refactor/activity-log-entities-and-details` (nombre de la entidad guardado al escribir y resuelto al leer, detalles como clave y datos en `metadata`) |
+| Historial de actividad legible | Analizado (ver `agent-os/audits/activity-log-readable.md`). Rama 1 `fix/activity-log-readable` hecha (v0.105.16); falta `refactor/activity-log-entities-and-details` (nombre de la entidad guardado al escribir y resuelto al leer, detalles como clave y datos en `metadata`) |
 | 3k formato de fechas y números (sub-ramas 3k-a a 3k-e) | Análisis hecho |
 | Cargas de imagen sin criterio común (rama de media, aún sin número): definir qué capacidades lleva cada tipo de carga (una imagen, un conjunto, una elegida de una biblioteca): galería de archivos, recorte no destructivo (por coordenadas, sin tocar la original), quitar fondo (`@imgly/background-removal`, hoy solo en producto, `MediaField`, crear tienda y logo; no en el encabezado de la tienda ni en el perfil), borrado con confirmación (`useMediaManager.removeItem` borra el archivo sin preguntar). Antes de implementar, análisis con tabla de capacidades por pantalla | Pendiente (análisis primero) |
 | Rama de tokens (`success`, `warning`, `info`, escalón `text-2xs`, escala de z-index) | Pendiente |
