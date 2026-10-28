@@ -7,8 +7,8 @@ import { parseAsInteger, parseAsStringEnum, useQueryStates } from 'nuqs';
 import { useState, useTransition } from 'react';
 
 import { Button } from '@/features/global/components/button/button';
+import { EmptyState } from '@/features/global/components/empty-state/empty-state';
 import { IndustrialTableShell } from '@/features/global/components/industrial-table';
-import { Item } from '@/features/global/components/item/item';
 import { ListPagination } from '@/features/global/components/pagination/list-pagination';
 import { markNotificationReadAction } from '@/features/notifications/actions/mark-notification-read.action';
 import { markNotificationsReadAction } from '@/features/notifications/actions/mark-notifications-read.action';
@@ -132,14 +132,7 @@ export function NotificationsPageContainer({
 
       <div className={cn('flex flex-1 flex-col gap-1.5 transition-opacity duration-200', isPending && 'opacity-60 pointer-events-none')}>
         {entries.length === 0 ? (
-          <Item
-            className="grow flex-col justify-center gap-2 border-dashed opacity-50"
-            variant="default"
-            layout="vertical"
-            icon={<Bell className="h-4 w-4" />}
-            label={t('empty')}
-            size="lg"
-          />
+          <EmptyState icon={<Bell className="h-4 w-4" />} title={t('empty')} />
         ) : (
           <IndustrialTableShell>
             <motion.div

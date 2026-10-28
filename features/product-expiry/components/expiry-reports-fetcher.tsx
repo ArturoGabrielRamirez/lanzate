@@ -1,5 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 
+import { ErrorState } from '@/features/global/components/error-state/error-state';
 import { getBatchAdjustmentsByStoreAction } from '@/features/product-expiry/actions/get-batch-adjustments-by-store.action';
 import { ExpiryReportsContainer } from '@/features/product-expiry/components/expiry-reports-container';
 
@@ -21,11 +22,7 @@ export async function ExpiryReportsFetcher({ subdomain, isOwnerOrAdmin, searchPa
   const result = await getBatchAdjustmentsByStoreAction(subdomain, searchParams);
 
   if (result.hasError || !result.payload) {
-    return (
-      <div className="rounded-lg border border-destructive/50 bg-destructive/10 p-4">
-        <p className="text-destructive">{t('loadError')}</p>
-      </div>
-    );
+    return <ErrorState title={t('loadError')} />;
   }
 
   return (

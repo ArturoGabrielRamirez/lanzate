@@ -3,15 +3,18 @@
 import { revalidatePath } from 'next/cache';
 
 import { requireAuth } from '@/features/auth/utils';
+import { BRANCH_DIFF_FIELDS } from '@/features/global/constants/activity-diff-fields.constants';
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { fireLog } from '@/features/global/utils/fire-log';
 import { formatSuccess } from '@/features/global/utils/format-response';
+import { getChangedFields, toFieldsChangedDetail } from '@/features/global/utils/get-changed-fields';
 import {
   BRANCH_SUCCESS_MESSAGES,
   STORE_ERROR_MESSAGES,
   STORES_REVALIDATE_DASHBOARD_PATH,
 } from '@/features/stores/constants';
+import { getBranchForEditData } from '@/features/stores/data/get-branch-for-edit.data';
 import { createBranchSchema } from '@/features/stores/schemas/schemaFactory';
 import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service';
 import { updateBranchService } from '@/features/stores/services/update-branch.service';
@@ -51,7 +54,9 @@ export async function updateBranchAction(
             stripUnknown: true,
         });
 
+        const before = await getBranchForEditData(branchId);
         const updatedBranch = await updateBranchService(branchId, storeId, validatedInput);
+        const changed = getChangedFields(before, validatedInput as Record<string, unknown>, BRANCH_DIFF_FIELDS);
 
         // Fire-and-forget: log branch update activity
         fireLog({
@@ -60,6 +65,7 @@ export async function updateBranchAction(
             action: ACTIVITY_ACTIONS.BRANCH_UPDATED,
             entityType: ENTITY_TYPES.BRANCH,
             entityId: branchId,
+            detail: toFieldsChangedDetail(changed),
         });
 
         revalidatePath(STORES_REVALIDATE_DASHBOARD_PATH);

@@ -132,6 +132,7 @@ export async function addOrderPaymentService(
         entityType: ENTITY_TYPES.ORDER,
         entityId: orderId,
         details: 'Order marked as fully paid',
+        detail: { key: 'orderMarkedPaid' },
       })
     } catch (e) {
       console.error('[addOrderPaymentService] Activity log error:', e)

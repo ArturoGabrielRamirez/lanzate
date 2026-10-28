@@ -1,5 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 
+import { ErrorState } from "@/features/global/components/error-state/error-state";
 import { getProductsAction } from '@/features/products/actions';
 import { ProductListContainer } from '@/features/products/components/product-list-container';
 import type { ProductListFetcherProps } from '@/features/products/types';
@@ -44,17 +45,7 @@ export async function ProductListFetcher({
     });
 
     if (productsResult.hasError || !productsResult.payload) {
-        return (
-            <div className="">
-                <div className="container mx-auto py-8">
-                    <div className="rounded-lg border border-destructive/50 bg-destructive/10 p-4">
-                        <p className="text-destructive">
-                            {t('loadError')}
-                        </p>
-                    </div>
-                </div>
-            </div>
-        );
+        return <ErrorState title={t('loadError')} />;
     }
 
     return (

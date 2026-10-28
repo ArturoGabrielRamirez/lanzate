@@ -59,6 +59,7 @@ export async function createSubscriptionCheckoutAction(
       action: ACTIVITY_ACTIONS.SUBSCRIPTION_CHECKOUT,
       entityType: ENTITY_TYPES.SUBSCRIPTION,
       entityId: 'CHECKOUT',
+      detail: { key: 'subscriptionCheckout', params: { plan: String(targetPlan) } },
       metadata: { targetPlan },
     });
 

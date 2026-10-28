@@ -148,6 +148,8 @@ export interface PosOrderInput {
     method: 'CASH' | 'CARD' | 'TRANSFER' | 'OTHER' | 'ACCOUNT' | 'MERCADOPAGO';
     amount: number;
     mpPaymentId?: string;
+    /** QR that collected this payment (generatePosMpQrAction) — for traceability, not re-verified. */
+    mpPreferenceId?: string;
   }>;
 
   // ─── Fulfillment ────────────────────────────────────────────────────────────
@@ -332,6 +334,12 @@ export interface AddOrderPaymentDataInput {
     method: 'CASH' | 'CARD' | 'TRANSFER' | 'OTHER' | 'ACCOUNT' | 'MERCADOPAGO'
     amount: number
     mpPaymentId?: string
+    /** Set only once verifyPosMpPaymentsService confirmed the payment (point B). */
+    mpStatus?: string
+    mpStatusDetail?: string | null
+    mpExternalReference?: string | null
+    /** QR that collected this payment — traceability only, not re-verified. */
+    mpPreferenceId?: string
     /** Stored as OrderPayment.metadata (e.g. cash change: { tendered, change }). */
     metadata?: Record<string, unknown>
     /** Part of `amount` that is the method's surcharge (point 14). */

@@ -478,12 +478,12 @@ export function PosCheckoutFormContent({
             selectedStore={selectedStore ?? undefined}
             mpFeeRate={selectedStore?.mpFeeRate}
             onClearCart={onClearCart}
-            onMpQrPaid={(mpPaymentId) => {
+            onMpQrPaid={(mpPaymentId, mpPreferenceId) => {
               setIsMpQrPaid(true)
               if (mpPaymentId) {
                 setValues({
                   payments: values.payments.map((p) =>
-                    p.method === 'MERCADOPAGO' ? { ...p, mpPaymentId } : p
+                    p.method === 'MERCADOPAGO' ? { ...p, mpPaymentId, mpPreferenceId } : p
                   ),
                 })
               }

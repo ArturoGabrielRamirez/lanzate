@@ -1,9 +1,9 @@
 'use client';
 
-import { formatDistanceToNow } from 'date-fns';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 
 import { Item } from '@/features/global/components/item/item';
+import { formatTimeAgo } from '@/features/global/utils/date-formatting';
 import { NOTIFICATION_DISPLAY } from '@/features/notifications/constants/notification-display.constants';
 import type { NotificationItem } from '@/features/notifications/types/notification.types';
 import { formatNotificationMessage } from '@/features/notifications/utils/format-notification-message';
@@ -20,14 +20,15 @@ export interface NotificationItemRowProps {
 
 export function NotificationItemRow({ item, onMarkRead }: NotificationItemRowProps) {
   const tTypes = useTranslations('global.accountNotifications.types');
+  const locale = useLocale();
   const message = formatNotificationMessage(item.type, item.payload, tTypes);
   const isUnread = item.readAt === null;
   const storeName = item.storeId ? String(item.payload.storeName ?? '') || null : null;
   const display = NOTIFICATION_DISPLAY[item.type];
   const Icon = display?.icon;
 
-  const relativeTime = formatDistanceToNow(item.createdAt, { addSuffix: true });
-  const fullDate = item.createdAt.toLocaleString('es-AR', { dateStyle: 'long', timeStyle: 'short' });
+  const relativeTime = formatTimeAgo(item.createdAt, locale);
+  const fullDate = item.createdAt.toLocaleString(locale, { dateStyle: 'long', timeStyle: 'short' });
 
   return (
     <Item

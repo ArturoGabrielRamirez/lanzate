@@ -1,3 +1,4 @@
+import { attachEntityNamesData } from '@/features/activity-log/data/attach-entity-names.data';
 import type { GetBranchActivityLogsInput, GetBranchActivityLogsResult } from '@/features/stores/types/branch-detail.types';
 import { prisma } from '@/lib/prisma';
 
@@ -44,5 +45,5 @@ export async function getBranchActivityLogsData({
     prisma.activityLog.count({ where }),
   ]);
 
-  return { entries, total, page, pageSize };
+  return { entries: await attachEntityNamesData(entries), total, page, pageSize };
 }

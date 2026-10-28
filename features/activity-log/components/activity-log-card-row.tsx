@@ -1,12 +1,12 @@
 'use client';
 
-import { formatDistanceToNow } from 'date-fns';
 import { ArrowUpRight } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 
-import { ACTION_LABELS, ACTIVITY_LOG_ROW_GRID_CLASSNAME } from '@/features/activity-log/constants';
+import { ACTIVITY_LOG_ROW_GRID_CLASSNAME } from '@/features/activity-log/constants';
 import { ENTITY_BADGE_VARIANT, ENTITY_ROUTES, FALLBACK_BADGE_VARIANT } from '@/features/activity-log/constants/activity-log-ui.constants';
+import { useActivityDetailText } from '@/features/activity-log/hooks/use-activity-detail-text';
 import type { ActivityLogEntryCardProps } from '@/features/activity-log/types';
 import { truncateId } from '@/features/activity-log/utils';
 import { Avatar } from '@/features/global/components/avatar/avatar';
@@ -20,16 +20,19 @@ import {
 import { Button } from '@/features/global/components/button/button';
 import { ExpandToggleButton } from '@/features/global/components/button/expand-toggle-button';
 import { IndustrialTableRow } from '@/features/global/components/industrial-table';
+import { formatTimeAgo } from '@/features/global/utils/date-formatting';
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from '@/features/shadcn/components/ui/tooltip';
+import { cn } from '@/features/shadcn/utils/cn';
 import { Link } from '@/i18n/navigation';
 
 export function ActivityLogCardRow({ entry, subdomain }: ActivityLogEntryCardProps) {
   const t = useTranslations('activityLog');
+  const locale = useLocale();
   const tEntity = useTranslations('activityLog.entityTypes');
   const [expanded, setExpanded] = useState(false);
   // Anonymized accounts keep their row (deletion is deferred, never erased) but
@@ -38,10 +41,11 @@ export function ActivityLogCardRow({ entry, subdomain }: ActivityLogEntryCardPro
   const displayName = entry.user.isAnonymized ? t('deletedUser') : entry.user.username;
   const avatarFallback = displayName?.[0] ?? entry.user.email[0] ?? '?';
   const entityLabel = tEntity.has(entry.entityType as never) ? tEntity(entry.entityType as never) : entry.entityType;
-  const actionLabel = ACTION_LABELS[entry.action] ?? entry.action;
+  const actionLabel = t.has(`actions.${entry.action}` as never) ? t(`actions.${entry.action}` as never) : entry.action;
+  const detailText = useActivityDetailText(entry);
   const badgeVariant = ENTITY_BADGE_VARIANT[entry.entityType] ?? FALLBACK_BADGE_VARIANT;
-  const relativeTime = formatDistanceToNow(new Date(entry.createdAt), { addSuffix: true });
-  const fullDate = new Date(entry.createdAt).toLocaleString();
+  const relativeTime = formatTimeAgo(entry.createdAt, locale);
+  const fullDate = new Date(entry.createdAt).toLocaleString(locale);
 
   const entityHref = entry.entityId && ENTITY_ROUTES[entry.entityType]
     ? ENTITY_ROUTES[entry.entityType](subdomain, entry.entityId)
@@ -88,17 +92,17 @@ export function ActivityLogCardRow({ entry, subdomain }: ActivityLogEntryCardPro
       {/* Desktop: Column 3 — Entity ID */}
       <BaseCardContent className="hidden md:flex items-center">
         <span
-          className="font-mono text-xs text-muted-foreground truncate"
-          title={entry.entityId ?? ''}
+          className={cn('text-xs text-muted-foreground truncate', !entry.entityName && 'font-mono')}
+          title={entry.entityName ?? entry.entityId ?? ''}
         >
-          {entry.entityId ? truncateId(entry.entityId) : '—'}
+          {entry.entityName ?? (entry.entityId ? truncateId(entry.entityId) : '—')}
         </span>
       </BaseCardContent>
 
       {/* Desktop: Column 4 — Details */}
       <BaseCardContent className="hidden md:flex items-center">
         <span className="truncate text-xs text-muted-foreground">
-          {entry.details ?? '—'}
+          {detailText ?? '—'}
         </span>
       </BaseCardContent>
 
@@ -156,14 +160,17 @@ export function ActivityLogCardRow({ entry, subdomain }: ActivityLogEntryCardPro
             <Badge variant={badgeVariant} size="sm">
               {entityLabel}
             </Badge>
+            {entry.entityName && (
+              <span className="text-xs font-medium text-foreground">{entry.entityName}</span>
+            )}
             {entry.entityId && (
               <span className="font-mono text-xs text-muted-foreground">
                 {truncateId(entry.entityId)}
               </span>
             )}
           </div>
-          {entry.details && (
-            <p className="text-xs text-muted-foreground">{entry.details}</p>
+          {detailText && (
+            <p className="text-xs text-muted-foreground">{detailText}</p>
           )}
         </div>
       </BaseCardExpandable>

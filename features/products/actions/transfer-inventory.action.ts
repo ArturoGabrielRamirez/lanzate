@@ -55,9 +55,11 @@ export async function transferInventoryAction(input: InventoryTransferActionInpu
 
     fireLog({
       userId: dbUser.id,
+      storeId,
       action: ACTIVITY_ACTIONS.INVENTORY_UPDATED,
       entityType: ENTITY_TYPES.VARIANT,
       entityId: input.variantId,
+      detail: { key: 'inventoryTransferred', params: { quantity: input.quantity } },
       metadata: { sourceBranchId: input.sourceBranchId, destinationBranchId: input.destinationBranchId, quantity: input.quantity },
     });
 

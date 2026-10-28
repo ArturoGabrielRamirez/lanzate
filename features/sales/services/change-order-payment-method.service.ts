@@ -122,6 +122,7 @@ export async function changeOrderPaymentMethodService(
       entityType: ENTITY_TYPES.ORDER,
       entityId: orderId,
       details: `Payment method changed to ${newMethod}`,
+      detail: { key: 'paymentMethodChanged', params: { method: String(newMethod) } },
     })
   } catch (e) {
     console.error('[changeOrderPaymentMethodService] Activity log error:', e)

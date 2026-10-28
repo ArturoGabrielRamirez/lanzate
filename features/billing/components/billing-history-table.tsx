@@ -19,8 +19,8 @@ import { useTranslations } from 'next-intl';
 import { BillingHistoryColumnHeader } from '@/features/billing/components/billing-history-column-header';
 import { PaymentCardRow } from '@/features/billing/components/payment-card-row';
 import type { BillingHistoryTableProps } from '@/features/billing/types/components';
+import { EmptyState } from '@/features/global/components/empty-state/empty-state';
 import { IndustrialTableShell } from '@/features/global/components/industrial-table';
-import { Item } from '@/features/global/components/item/item';
 
 export function BillingHistoryTable({
   payments,
@@ -30,15 +30,10 @@ export function BillingHistoryTable({
 
   if (payments.length === 0) {
     return (
-      <Item
-        className="flex flex-col gap-2 border-dashed opacity-50 hover:opacity-100 transition-all grow justify-center"
-        variant="default"
-        layout="vertical"
+      <EmptyState
         icon={<Receipt className="h-4 w-4" />}
-        iconVariant="primary"
-        label={emptyMessage ?? tHistory('noPayments')}
+        title={emptyMessage ?? tHistory('noPayments')}
         description={tHistory('noPaymentsDescription')}
-        size="lg"
       />
     );
   }

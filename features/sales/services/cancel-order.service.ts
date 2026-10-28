@@ -126,6 +126,7 @@ export async function cancelOrderService(input: CancelOrderInput) {
         entityType: ENTITY_TYPES.ORDER,
         entityId: orderId,
         details: `Order cancelled – reason: ${reasonCode ?? reasonText ?? 'unspecified'}`,
+        detail: { key: 'orderCancelled', params: { reason: String(reasonCode ?? reasonText ?? '') } },
       })
     } catch (e) {
       console.error('[cancelOrderService] Activity log error:', e)

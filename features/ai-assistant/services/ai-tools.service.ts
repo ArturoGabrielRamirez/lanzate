@@ -219,6 +219,7 @@ export function buildWriteTools(storeId: string, userId: string, accessContext: 
             action: ACTIVITY_ACTIONS.PRODUCT_CREATED,
             entityType: ENTITY_TYPES.PRODUCT,
             entityId: product.id,
+            detail: { key: 'byNavi' },
             metadata: { source: 'navi' },
           });
 
@@ -293,6 +294,7 @@ export function buildWriteTools(storeId: string, userId: string, accessContext: 
             action: ACTIVITY_ACTIONS.PRODUCT_UPDATED,
             entityType: ENTITY_TYPES.PRODUCT,
             entityId: product.id,
+            detail: { key: 'byNavi' },
             metadata: { source: 'navi' },
           });
 
@@ -307,6 +309,7 @@ export function buildWriteTools(storeId: string, userId: string, accessContext: 
               action: ACTIVITY_ACTIONS.INVENTORY_UPDATED,
               entityType: ENTITY_TYPES.PRODUCT,
               entityId: product.id,
+              detail: { key: 'inventorySet', params: { quantity: stock } },
               metadata: { quantity: stock, source: 'navi' },
             });
           }

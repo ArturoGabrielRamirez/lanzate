@@ -1,38 +1,26 @@
 "use client";
 
 import { Palette, Plus } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/features/global/components/button/button";
-import { Item } from "@/features/global/components/item/item";
+import { EmptyState } from "@/features/global/components/empty-state/empty-state";
 import type { EmptyThemesStateProps } from "@/features/stores/types/store-theme.types";
 
 export function StoreThemeEmptyState({ onCreate }: EmptyThemesStateProps) {
+  const t = useTranslations("store.appearance.themeEmpty");
+
   return (
-    <Item
-      layout="vertical"
-      variant="ghost"
-      padding="md"
-      rounded="md"
-      icon={<Palette />}
-      iconVariant="muted"
-      label="Sin temas configurados"
-      description={
-        <div className="flex flex-col items-center">
-          <span>
-            Creá tu primer tema para personalizar el aspecto del storefront
-          </span>
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={onCreate}
-            className="mt-2"
-          >
-            <Plus className="size-3.5" />
-            Crear primer tema
-          </Button>
-        </div>
+    <EmptyState
+      icon={<Palette className="h-4 w-4" />}
+      title={t("title")}
+      description={t("description")}
+      action={
+        <Button size="sm" variant="outline" onClick={onCreate}>
+          <Plus className="size-3.5" />
+          {t("create")}
+        </Button>
       }
-      className="border border-dashed border-border items-center text-center justify-center"
     />
   );
 }

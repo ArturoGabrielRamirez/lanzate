@@ -9,8 +9,9 @@ import { GlobalBuyerOrdersColumnHeader } from '@/features/auth/components/global
 import { MyOrdersPaginator } from '@/features/auth/components/my-orders-paginator'
 import { MY_ORDERS_DEFAULT_PAGE_SIZE } from '@/features/auth/constants'
 import type { GlobalMyOrdersPageProps } from '@/features/auth/types'
+import { EmptyState } from '@/features/global/components/empty-state/empty-state'
+import { ErrorState } from '@/features/global/components/error-state/error-state'
 import { IndustrialTableShell } from '@/features/global/components/industrial-table'
-import { Item } from '@/features/global/components/item/item'
 import { createClient } from '@/lib/supabase/server'
 
 
@@ -59,9 +60,9 @@ export default async function GlobalMyOrdersPage({ params, searchParams }: Globa
       <section id="orders-list" className="flex flex-1 min-h-0 flex-col gap-4">
         <div className="flex flex-1 min-h-0 flex-col">
           {result.hasError ? (
-            <ErrorState title={t('errorTitle')} body={t('errorBody')} />
+            <ErrorState title={t('errorTitle')} description={t('errorBody')} />
           ) : !result.payload || result.payload.orders.length === 0 ? (
-            <EmptyState title={t('emptyTitle')} body={t('emptyBody')} />
+            <EmptyState icon={<Package className="h-4 w-4" />} title={t('emptyTitle')} description={t('emptyBody')} />
           ) : (
             <IndustrialTableShell>
               <GlobalBuyerOrdersColumnHeader />
@@ -87,35 +88,5 @@ export default async function GlobalMyOrdersPage({ params, searchParams }: Globa
         />
       </section>
     </div>
-  )
-}
-
-function EmptyState({ title, body }: { title: string; body: string }) {
-  return (
-    <Item
-      className="flex flex-col gap-2 border-dashed opacity-50 hover:opacity-100 transition-all grow justify-center"
-      variant="default"
-      layout="vertical"
-      icon={<Package className="h-4 w-4" />}
-      iconVariant="primary"
-      label={title}
-      description={body}
-      size="lg"
-    />
-  )
-}
-
-function ErrorState({ title, body }: { title: string; body: string }) {
-  return (
-    <Item
-      className="flex flex-col gap-2 border-dashed opacity-50 hover:opacity-100 transition-all grow justify-center"
-      variant="default"
-      layout="vertical"
-      icon={<Package className="h-4 w-4" />}
-      iconVariant="destructive"
-      label={title}
-      description={body}
-      size="lg"
-    />
   )
 }
