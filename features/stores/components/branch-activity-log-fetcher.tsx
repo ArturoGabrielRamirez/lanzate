@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server';
 import { ActivityLogCardRow } from '@/features/activity-log/components/activity-log-card-row';
 import { ActivityLogColumnHeader } from '@/features/activity-log/components/activity-log-column-header';
 import { Badge } from '@/features/global/components/badge/badge';
+import { EmptyState } from '@/features/global/components/empty-state/empty-state';
 import { Title } from '@/features/global/components/typography/title/title';
 import { getBranchActivityLogsData } from '@/features/stores/data';
 import type { BranchActivityLogFetcherProps } from '@/features/stores/types/branch-detail.types';
@@ -25,10 +26,7 @@ export async function BranchActivityLogFetcher({
       </div>
 
       {result.entries.length === 0 ? (
-        <div className="flex items-center gap-3 rounded-md border border-dashed border-border px-4 py-8 text-sm text-muted-foreground">
-          <ClockIcon className="size-4" />
-          {t('empty')}
-        </div>
+        <EmptyState size="compact" icon={<ClockIcon className="h-4 w-4" />} title={t('empty')} />
       ) : (
         <>
           <ActivityLogColumnHeader />

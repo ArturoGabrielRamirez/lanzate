@@ -10,6 +10,7 @@ import {
   BaseCardExpandable,
   BaseCardHeader,
 } from "@/features/global/components/base-card";
+import { EmptyState } from "@/features/global/components/empty-state/empty-state";
 import { TimelineCard, TimelineExpandToggle } from "@/features/global/components/timeline";
 import { Title } from "@/features/global/components/typography/title/title";
 import { Typography } from "@/features/global/components/typography/typography/typography";
@@ -98,10 +99,7 @@ export function BranchTodayActivityTimeline({
           </div>
 
           {orders.length === 0 ? (
-            <div className="flex items-center gap-3 rounded-md border border-dashed border-border px-4 py-6 text-sm text-muted-foreground">
-              <ReceiptText className="size-4" />
-              {t("empty")}
-            </div>
+            <EmptyState size="compact" icon={<ReceiptText className="h-4 w-4" />} title={t("empty")} />
           ) : (
             <div className="grid gap-3 md:grid-cols-2">
               <AnimatePresence initial={false}>

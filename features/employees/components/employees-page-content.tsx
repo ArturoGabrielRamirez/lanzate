@@ -18,8 +18,8 @@ import { InviteEmployeeButtonGate } from '@/features/employees/components/invite
 import { PendingInvitationsTable } from '@/features/employees/components/pending-invitations-table';
 import type { EmployeesPageContentProps } from '@/features/employees/types';
 import { Button } from '@/features/global/components/button/button';
+import { EmptyState } from '@/features/global/components/empty-state/empty-state';
 import { InputField } from '@/features/global/components/form';
-import { Item } from '@/features/global/components/item/item';
 
 export function EmployeesPageContent({
   employees,
@@ -88,15 +88,7 @@ export function EmployeesPageContent({
       <section className="flex flex-1 flex-col gap-3 grow">
         {/* <h2 className="mb-3 text-sm font-medium text-muted-foreground">{t('activeSectionTitle')}</h2> */}
         {filteredEmployees.length === 0 && employees.length > 0 ? (
-          <Item
-            className="flex flex-col gap-2 border-dashed opacity-50 hover:opacity-100 transition-all grow justify-center"
-            variant="default"
-            layout="vertical"
-            icon={<Search className="h-4 w-4" />}
-            label={t('noResultsFiltered')}
-            iconVariant="primary"
-            size="lg"
-          />
+          <EmptyState icon={<Search className="h-4 w-4" />} title={t('noResultsFiltered')} />
         ) : (
           <EmployeesTable employees={filteredEmployees} storeId={storeId} subdomain={subdomain} isOwner={isOwner} currentUserId={currentUserId} />
         )}

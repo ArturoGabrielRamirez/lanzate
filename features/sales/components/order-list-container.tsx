@@ -8,8 +8,8 @@ import { parseAsInteger, parseAsString, useQueryState, useQueryStates } from 'nu
 import React, { useTransition } from 'react';
 import { useHotkeys } from 'react-hotkeys-hook';
 
+import { EmptyState } from '@/features/global/components/empty-state/empty-state';
 import { IndustrialTableShell } from '@/features/global/components/industrial-table';
-import { Item } from '@/features/global/components/item/item';
 import { ListPagination } from '@/features/global/components/pagination/list-pagination';
 import { useListKeyboardNav } from '@/features/global/hooks/use-list-keyboard-nav';
 import { modalDepth } from '@/features/global/stores/modal-depth';
@@ -136,12 +136,9 @@ export function OrderListContainer({ orders, total, storeId: _storeId, subdomain
         )}
       >
         {orders.length === 0 ? (
-          <Item
-            className="flex flex-col gap-2 border-dashed md:opacity-50 md:hover:opacity-100 transition-all grow justify-center"
-            variant="default"
-            layout="vertical"
+          <EmptyState
             icon={<ShoppingBag className="h-4 w-4" />}
-            label={t('list.noOrders')}
+            title={t('list.noOrders')}
             description={
               searchParams.search || searchParams.lifecycleStatus || searchParams.channel ? (
                 t('list.noResultsFiltered')
@@ -152,8 +149,6 @@ export function OrderListContainer({ orders, total, storeId: _storeId, subdomain
                 </>
               )
             }
-            iconVariant="primary"
-            size="lg"
           />
         ) : layout === 'row' ? (
           <IndustrialTableShell>

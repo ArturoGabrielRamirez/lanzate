@@ -3125,6 +3125,7 @@
       "trackedSection": {
         "empty": "No products with expiry tracking registered.",
         "searchNoResults": "No products match your search.",
+        "clearSearch": "Clear search",
         "noBatches": "No active batches registered.",
         "searchLabel": "Search product",
         "searchPlaceholder": "Search by name…",
@@ -3334,6 +3335,11 @@
         "deleteConfirmTitle": "Delete the theme \"{name}\"?",
         "deleteConfirmDescription": "This action cannot be undone.",
         "deleteConfirmAction": "Delete"
+      },
+      "themeEmpty": {
+        "title": "No themes yet",
+        "description": "Create your first theme to customize how your store looks.",
+        "create": "Create first theme"
       },
       "themeEditor": {
         "titleCreate": "New theme",
@@ -6285,6 +6291,8 @@
     }
   },
   "activityLog": {
+    "emptyTitle": "No activity found",
+    "emptyDescription": "Activity for this store will appear here.",
     "columns": {
       "userAction": "User / Action",
       "type": "Type",

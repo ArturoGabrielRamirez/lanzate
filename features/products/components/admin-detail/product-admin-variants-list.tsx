@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 
 import { Badge } from '@/features/global/components/badge/badge';
 import { BaseSurface } from '@/features/global/components/base-surface/base-surface';
+import { EmptyState } from '@/features/global/components/empty-state/empty-state';
 import { Title } from '@/features/global/components/typography/title/title';
 import { Typography } from '@/features/global/components/typography/typography/typography';
 import { VariantCardRow } from '@/features/products/components/admin-detail/variant-card-row';
@@ -74,12 +75,11 @@ export function ProductAdminVariantsList({ variants, storeId, productId, subdoma
 
       {/* Variants list */}
       {displayedVariants.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/5 py-16">
-          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-muted/50 ring-1 ring-border shadow-sm">
-            <Package className="h-6 w-6 text-muted-foreground" />
-          </div>
-          <p className="text-sm font-medium text-muted-foreground">{t(PRODUCT_CARD_ROW_MESSAGES.NO_VARIANTS)}</p>
-        </div>
+        <EmptyState
+          size="compact"
+          icon={<Package className="h-4 w-4" />}
+          title={t(PRODUCT_CARD_ROW_MESSAGES.NO_VARIANTS)}
+        />
       ) : (
         <motion.div
           variants={containerVariants}

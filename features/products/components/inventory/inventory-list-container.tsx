@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { parseAsString, useQueryState } from "nuqs";
 import { useMemo } from "react";
 
+import { EmptyState } from "@/features/global/components/empty-state/empty-state";
 import { InventoryTransferRow } from "@/features/products/components/inventory/inventory-transfer-row";
 import type { InventoryListContainerProps, VariantWithInventory } from "@/features/products/types/inventory.types";
 import { Input } from "@/features/shadcn/components/ui/input";
@@ -106,18 +107,12 @@ export function InventoryListContainer({
 
       {/* Empty state */}
       {filteredVariants.length === 0 && (
-        <div className="flex flex-col items-center justify-center rounded-lg border border-dashed py-12">
-          <Package className="size-12 text-muted-foreground/50" />
-          <p className="mt-4 text-sm text-muted-foreground">
-            {search
-              ? t("noResults", {
-                  defaultValue: "No products match your search",
-                })
-              : t("noInventory", {
-                  defaultValue: "No inventory found",
-                })}
-          </p>
-        </div>
+        <EmptyState
+          icon={<Package className="h-4 w-4" />}
+          title={search
+            ? t("noResults", { defaultValue: "No products match your search" })
+            : t("noInventory", { defaultValue: "No inventory found" })}
+        />
       )}
 
       {/* Inventory list */}

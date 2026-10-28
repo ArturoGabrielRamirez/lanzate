@@ -13,23 +13,15 @@ import { useTranslations } from 'next-intl';
 import { InvitationCardRow } from '@/features/employees/components/invitation-card-row';
 import { InvitationListColumnHeader } from '@/features/employees/components/invitation-list-column-header';
 import type { PendingInvitationsTableProps } from '@/features/employees/types';
+import { EmptyState } from '@/features/global/components/empty-state/empty-state';
 import { IndustrialTableShell } from '@/features/global/components/industrial-table';
-import { Item } from '@/features/global/components/item/item';
 
 export function PendingInvitationsTable({ invitations, subdomain }: PendingInvitationsTableProps) {
   const t = useTranslations('store.employees');
 
   if (invitations.length === 0) {
     return (
-      <Item
-        className="flex flex-col gap-2 border-dashed opacity-50 hover:opacity-100 transition-all"
-        variant="default"
-        layout="vertical"
-        icon={<Mail className="h-4 w-4" />}
-        label={t('noPendingInvitations')}
-        iconVariant="primary"
-        size="lg"
-      />
+      <EmptyState icon={<Mail className="h-4 w-4" />} title={t('noPendingInvitations')} className="grow-0" />
     );
   }
 
