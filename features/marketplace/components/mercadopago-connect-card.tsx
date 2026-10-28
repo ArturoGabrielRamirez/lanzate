@@ -11,6 +11,7 @@ import { toast } from 'sonner'
 import { Badge } from '@/features/global/components/badge/badge'
 import { BaseCard, BaseCardContent, BaseCardHeader } from '@/features/global/components/base-card'
 import { Button } from '@/features/global/components/button/button'
+import { ConfirmDialog } from '@/features/global/components/dialog/confirm-dialog'
 import { disconnectMercadoPagoAction } from '@/features/marketplace/actions/disconnect-mercadopago.action'
 import { getMercadoPagoConnectionStatusAction } from '@/features/marketplace/actions/get-mercadopago-connection-status.action'
 import { initiateMercadoPagoConnectAction } from '@/features/marketplace/actions/initiate-mercadopago-connect.action'
@@ -29,6 +30,7 @@ export function MercadoPagoConnectCard({ storeId, initialStatus, accountType, su
   const [isConnecting, startConnecting] = useTransition()
   const [isDisconnecting, startDisconnecting] = useTransition()
   const [isRefreshing, startRefreshing] = useTransition()
+  const [isDisconnectOpen, setIsDisconnectOpen] = useState(false)
   const searchParams = useSearchParams()
   const didShowCallbackToast = useRef(false)
 
@@ -60,6 +62,7 @@ export function MercadoPagoConnectCard({ storeId, initialStatus, accountType, su
   function handleDisconnect() {
     startDisconnecting(async () => {
       const result = await disconnectMercadoPagoAction(storeId)
+      setIsDisconnectOpen(false)
       if (result.hasError) {
         toast.error(t('disconnectError'))
         return
@@ -187,7 +190,7 @@ export function MercadoPagoConnectCard({ storeId, initialStatus, accountType, su
               <Button
                 variant="destructive"
                 size="sm"
-                onClick={handleDisconnect}
+                onClick={() => setIsDisconnectOpen(true)}
                 isLoading={isDisconnecting}
                 disabled={isBusy}
               >
@@ -203,6 +206,17 @@ export function MercadoPagoConnectCard({ storeId, initialStatus, accountType, su
           )}
         </div>
       </BaseCardContent>
+
+      <ConfirmDialog
+        open={isDisconnectOpen}
+        onOpenChange={setIsDisconnectOpen}
+        title={t('disconnectConfirmTitle')}
+        description={t('disconnectConfirmDescription')}
+        confirmLabel={t('disconnectConfirmAction')}
+        variant="destructive"
+        isPending={isDisconnecting}
+        onConfirm={handleDisconnect}
+      />
     </BaseCard>
   )
 }

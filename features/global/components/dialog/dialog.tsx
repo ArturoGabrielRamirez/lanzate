@@ -144,6 +144,7 @@ const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
             <ShadcnDialogContent
                 ref={ref}
                 data-slot="dialog-content"
+                showCloseButton={showClose}
                 className={cn(dialogContentVariants({ size }), "bg-card shadow-sm", className)}
                 {...props}
             >

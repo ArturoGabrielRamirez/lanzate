@@ -2011,6 +2011,9 @@
           "connectError": "We couldn't start the MercadoPago connection. Please try again.",
           "disconnectSuccess": "MercadoPago account disconnected",
           "disconnectError": "We couldn't disconnect your MercadoPago account. Please try again.",
+          "disconnectConfirmTitle": "Disconnect MercadoPago?",
+          "disconnectConfirmDescription": "You will stop getting paid through MercadoPago in this store until you connect it again.",
+          "disconnectConfirmAction": "Disconnect",
           "refreshError": "We couldn't refresh the connection status. Please try again.",
           "commissionLabel": "Lanzate fee",
           "commissionNoFee": "No fee (PRO plan)",
@@ -3327,7 +3330,10 @@
         "delete": "Delete",
         "primaryColor": "Primary color",
         "bgColor": "Background",
-        "textColor": "Text"
+        "textColor": "Text",
+        "deleteConfirmTitle": "Delete the theme \"{name}\"?",
+        "deleteConfirmDescription": "This action cannot be undone.",
+        "deleteConfirmAction": "Delete"
       },
       "themeEditor": {
         "titleCreate": "New theme",
@@ -3624,7 +3630,10 @@
       "oauthAvatar": "Profile picture",
       "loadingFiles": "Loading files...",
       "noFilesUploaded": "No files uploaded yet",
-      "uploading": "Uploading..."
+      "uploading": "Uploading...",
+      "deleteConfirmTitle": "Delete this image?",
+      "deleteConfirmDescription": "The file is permanently removed from your gallery and cannot be recovered.",
+      "deleteConfirmAction": "Delete"
     },
     "contextualMenu": {
       "edit": "Edit",
@@ -6343,6 +6352,16 @@
   "aiAssistant": {
     "title": "Navi",
     "inputPlaceholder": "Type your question...",
+    "emptyState": {
+      "greeting": "Hi! I'm Navi",
+      "subtitle": "How can I help you today?",
+      "suggestions": {
+        "sales30": "How much did I sell in the last 30 days?",
+        "createProduct": "I want to create a new product",
+        "topProducts": "What are my best-selling products?",
+        "editProduct": "How do I edit an existing product?"
+      }
+    },
     "quotaRemaining": "{remaining} messages remaining this month",
     "quotaExhausted": "Quota reached!",
     "quotaExhaustedDescription": "You have used all your messages for this month. Upgrade your plan to keep chatting with Navi.",
@@ -6358,6 +6377,18 @@
     "upgradeButton": "View plans",
     "quotaExceeded": "You have reached your plan's message limit for this month. To keep using Navi, upgrade your plan from the profile section.",
     "networkError": "Could not connect to the server. Please try again.",
+    "errors": {
+      "processing": "Something went wrong processing your message.",
+      "forbidden": "You don't have access to this store.",
+      "rateLimited": "Too many requests in a row. Wait a few seconds and try again.",
+      "serviceUnavailable": "The AI service is not available right now. Try again in a few seconds."
+    },
+    "storeSelector": {
+      "employeeSuffix": "(employee)",
+      "employee": "Employee",
+      "pickerTitle": "Which store do you want to talk about?",
+      "pickerSubtitle": "You can switch at any time from the selector above"
+    },
     "bubble": {
       "closeAria": "Close suggestion",
       "neverShowAgain": "Don't show again",

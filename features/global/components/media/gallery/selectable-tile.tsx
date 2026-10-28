@@ -49,7 +49,7 @@ export function SelectableTile({
           type="button"
           onClick={() => onDelete(url)}
           disabled={deleting}
-          className="absolute top-1 left-1 hidden h-6 w-6 items-center justify-center rounded-full bg-destructive/80 text-white opacity-0 transition-opacity group-hover:opacity-100 group-hover:flex disabled:pointer-events-none"
+          className="absolute top-1 left-1 flex h-7 w-7 items-center justify-center rounded-full bg-destructive/80 text-white transition-opacity disabled:pointer-events-none md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100"
           aria-label="Delete"
         >
           {deleting ? (

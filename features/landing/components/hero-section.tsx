@@ -7,7 +7,7 @@ import FeaturesImage from '@/features/landing/assets/features-section.svg';
 import GoodTeam from '@/features/landing/assets/good-team.svg';
 import HeroImage from '@/features/landing/assets/hero-section.svg';
 import { ContactForm } from '@/features/landing/components/contact-form';
-import { ContactFormDrawer } from '@/features/landing/components/contact-form-drawer';
+import { ContactFormDialog } from '@/features/landing/components/contact-form-dialog';
 import { FeaturesGrid } from '@/features/landing/components/features-grid';
 import { HeroSectionClient } from '@/features/landing/components/hero-section-client';
 import type { FeatureItem } from '@/features/landing/types/features-grid.types';
@@ -85,7 +85,7 @@ async function HeroSection({ locale }: { locale: string }) {
       overlay: {
         title: t('sections.contact.overlay.title'),
         subtitle: t('sections.contact.overlay.subtitle'),
-        action: <ContactFormDrawer ctaLabel={t('sections.contact.form.cta')} drawerTitle={t('sections.contact.overlay.title')} />,
+        action: <ContactFormDialog ctaLabel={t('sections.contact.form.cta')} dialogTitle={t('sections.contact.overlay.title')} />,
       },
     },
   ];

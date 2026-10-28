@@ -56,7 +56,7 @@ export const AI_NAMESPACE_KEY = 'aiAssistant';
 export const PANEL_LOCALSTORAGE_KEY = 'lanzatito_panel_open';
 
 /**
- * localStorage key for persisting the active store in Navi's store selector.
+ * sessionStorage key for the store chosen in Navi's store selector (see `navi-store-choice.utils.ts`).
  * Shared between AiAssistantPanel and NaviChatCard.
  */
 export const NAVI_STORE_STORAGE_KEY = 'navi_active_store';
@@ -127,14 +127,9 @@ export const PANEL_SYNC_EVENT = 'lanzatito:panel';
 export const NAVI_PRELOAD_EVENT = 'lanzatito:preload';
 
 /**
- * Suggestion chips shown in the empty chat state.
+ * Suggestion chips shown in the empty chat state: keys under `aiAssistant.emptyState.suggestions`.
  */
-export const SUGGESTION_CHIPS = [
-  '¿Cuánto vendí en los últimos 30 días?',
-  'Quiero crear un producto nuevo',
-  '¿Cuáles son mis productos más vendidos?',
-  '¿Cómo edito un producto existente?',
-] as const;
+export const SUGGESTION_CHIP_KEYS = ['sales30', 'createProduct', 'topProducts', 'editProduct'] as const;
 
 /**
  * Display name of the AI assistant mascot.

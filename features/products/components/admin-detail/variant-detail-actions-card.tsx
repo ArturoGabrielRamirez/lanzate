@@ -13,15 +13,7 @@ import {
   BaseCardHeader,
 } from "@/features/global/components/base-card";
 import { Button } from "@/features/global/components/button/button";
-import { CancelButton } from "@/features/global/components/button/cancel-button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/features/global/components/dialog/dialog";
+import { ConfirmDialog } from "@/features/global/components/dialog/confirm-dialog";
 import { CreateBatchDialog } from "@/features/product-expiry/components/create-batch-dialog";
 import { deleteProductAction } from "@/features/products/actions/delete-product.action";
 import { deleteVariantAction } from "@/features/products/actions/delete-variant.action";
@@ -173,66 +165,42 @@ export function VariantDetailActionsCard({
       </BaseCardContent>
 
       {/* Eliminar variante / convertir a producto simple */}
-      <Dialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
-        <DialogContent size="sm">
-          <DialogHeader>
-            <DialogTitle>
-              {variant.isLastVariant
-                ? t(VARIANT_DETAIL_MESSAGES.LAST_VARIANT_TITLE)
-                : t(VARIANT_DETAIL_MESSAGES.DELETE_CONFIRM_TITLE)}
-            </DialogTitle>
-            <DialogDescription>
-              {variant.isLastVariant
-                ? t(VARIANT_DETAIL_MESSAGES.LAST_VARIANT_DESCRIPTION)
-                : t(VARIANT_DETAIL_MESSAGES.DELETE_CONFIRM_DESCRIPTION)}
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <CancelButton
-              size="sm"
-              onClick={() => setIsDeleteOpen(false)}
-              disabled={isDeleting}
-              label={t(VARIANT_DETAIL_MESSAGES.DELETE_CANCEL)}
-            />
-            <Button
-              variant={variant.isLastVariant ? "default" : "destructive"}
-              size="sm"
-              onClick={handleDelete}
-              isLoading={isDeleting}
-            >
-              {variant.isLastVariant
-                ? t(VARIANT_DETAIL_MESSAGES.CONVERT_TO_SIMPLE_ACTION)
-                : t(VARIANT_DETAIL_MESSAGES.DELETE_CONFIRM_ACTION)}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <ConfirmDialog
+        open={isDeleteOpen}
+        onOpenChange={setIsDeleteOpen}
+        title={
+          variant.isLastVariant
+            ? t(VARIANT_DETAIL_MESSAGES.LAST_VARIANT_TITLE)
+            : t(VARIANT_DETAIL_MESSAGES.DELETE_CONFIRM_TITLE)
+        }
+        description={
+          variant.isLastVariant
+            ? t(VARIANT_DETAIL_MESSAGES.LAST_VARIANT_DESCRIPTION)
+            : t(VARIANT_DETAIL_MESSAGES.DELETE_CONFIRM_DESCRIPTION)
+        }
+        cancelLabel={t(VARIANT_DETAIL_MESSAGES.DELETE_CANCEL)}
+        confirmLabel={
+          variant.isLastVariant
+            ? t(VARIANT_DETAIL_MESSAGES.CONVERT_TO_SIMPLE_ACTION)
+            : t(VARIANT_DETAIL_MESSAGES.DELETE_CONFIRM_ACTION)
+        }
+        variant={variant.isLastVariant ? "default" : "destructive"}
+        isPending={isDeleting}
+        onConfirm={handleDelete}
+      />
 
       {/* Eliminar producto (caso producto simple) */}
-      <Dialog open={isDeleteProductOpen} onOpenChange={setIsDeleteProductOpen}>
-        <DialogContent size="sm">
-          <DialogHeader>
-            <DialogTitle>{t(VARIANT_DETAIL_MESSAGES.DELETE_PRODUCT_TITLE)}</DialogTitle>
-            <DialogDescription>{t(VARIANT_DETAIL_MESSAGES.DELETE_PRODUCT_DESCRIPTION)}</DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <CancelButton
-              size="sm"
-              onClick={() => setIsDeleteProductOpen(false)}
-              disabled={isPendingDelete || isOptimisticallyDeleting}
-              label={t(VARIANT_DETAIL_MESSAGES.DELETE_CANCEL)}
-            />
-            <Button
-              variant="destructive"
-              size="sm"
-              onClick={handleDeleteProduct}
-              isLoading={isPendingDelete || isOptimisticallyDeleting}
-            >
-              {t(VARIANT_DETAIL_MESSAGES.DELETE_CONFIRM_ACTION)}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <ConfirmDialog
+        open={isDeleteProductOpen}
+        onOpenChange={setIsDeleteProductOpen}
+        title={t(VARIANT_DETAIL_MESSAGES.DELETE_PRODUCT_TITLE)}
+        description={t(VARIANT_DETAIL_MESSAGES.DELETE_PRODUCT_DESCRIPTION)}
+        cancelLabel={t(VARIANT_DETAIL_MESSAGES.DELETE_CANCEL)}
+        confirmLabel={t(VARIANT_DETAIL_MESSAGES.DELETE_CONFIRM_ACTION)}
+        variant="destructive"
+        isPending={isPendingDelete || isOptimisticallyDeleting}
+        onConfirm={handleDeleteProduct}
+      />
 
       {canManageStock && product.tracksExpiry && (
         <CreateBatchDialog
