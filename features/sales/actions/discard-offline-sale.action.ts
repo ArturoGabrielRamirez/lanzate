@@ -32,6 +32,7 @@ export async function discardOfflineSaleAction(input: DiscardOfflineSaleInput): 
       entityType: ENTITY_TYPES.ORDER,
       entityId: input.clientReferenceId,
       details: `Offline sale discarded (queued ${input.queuedAt}, total ${input.total})`,
+      detail: { key: 'offlineSaleDiscarded', params: { queuedAt: String(input.queuedAt), total: String(input.total) } },
       metadata: {
         queuedAt: input.queuedAt,
         total: input.total,

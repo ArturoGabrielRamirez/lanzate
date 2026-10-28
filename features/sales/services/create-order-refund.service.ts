@@ -107,6 +107,7 @@ export async function createOrderRefundService(input: CreateOrderRefundInput) {
           entityType: ENTITY_TYPES.ORDER,
           entityId: orderId,
           details: `Order refunded – amount: ${amount.toFixed(2)} ${result.order.currency}`,
+          detail: { key: 'orderRefunded', params: { amount: amount.toFixed(2), currency: String(result.order.currency) } },
         })
       } catch {}
     })()

@@ -8,6 +8,7 @@ import { ACTIVITY_LOG_ROW_GRID_CLASSNAME } from '@/features/activity-log/constan
 import { ENTITY_BADGE_VARIANT, ENTITY_ROUTES, FALLBACK_BADGE_VARIANT } from '@/features/activity-log/constants/activity-log-ui.constants';
 import type { ActivityLogEntryCardProps } from '@/features/activity-log/types';
 import { truncateId } from '@/features/activity-log/utils';
+import { getActivityDetail } from '@/features/activity-log/utils/activity-detail';
 import { Avatar } from '@/features/global/components/avatar/avatar';
 import { Badge } from '@/features/global/components/badge/badge';
 import {
@@ -40,6 +41,8 @@ export function ActivityLogCardRow({ entry, subdomain }: ActivityLogEntryCardPro
   const avatarFallback = displayName?.[0] ?? entry.user.email[0] ?? '?';
   const entityLabel = tEntity.has(entry.entityType as never) ? tEntity(entry.entityType as never) : entry.entityType;
   const actionLabel = t.has(`actions.${entry.action}` as never) ? t(`actions.${entry.action}` as never) : entry.action;
+  const detail = getActivityDetail(entry.details, entry.metadata);
+  const detailText = detail ? t(`details.${detail.key}` as never, detail.params as never) : entry.details;
   const badgeVariant = ENTITY_BADGE_VARIANT[entry.entityType] ?? FALLBACK_BADGE_VARIANT;
   const relativeTime = formatTimeAgo(entry.createdAt, locale);
   const fullDate = new Date(entry.createdAt).toLocaleString(locale);
@@ -92,14 +95,14 @@ export function ActivityLogCardRow({ entry, subdomain }: ActivityLogEntryCardPro
           className="font-mono text-xs text-muted-foreground truncate"
           title={entry.entityId ?? ''}
         >
-          {entry.entityId ? truncateId(entry.entityId) : '—'}
+          {entry.entityName ?? (entry.entityId ? truncateId(entry.entityId) : '—')}
         </span>
       </BaseCardContent>
 
       {/* Desktop: Column 4 — Details */}
       <BaseCardContent className="hidden md:flex items-center">
         <span className="truncate text-xs text-muted-foreground">
-          {entry.details ?? '—'}
+          {detailText ?? '—'}
         </span>
       </BaseCardContent>
 
@@ -157,14 +160,17 @@ export function ActivityLogCardRow({ entry, subdomain }: ActivityLogEntryCardPro
             <Badge variant={badgeVariant} size="sm">
               {entityLabel}
             </Badge>
+            {entry.entityName && (
+              <span className="text-xs font-medium text-foreground">{entry.entityName}</span>
+            )}
             {entry.entityId && (
               <span className="font-mono text-xs text-muted-foreground">
                 {truncateId(entry.entityId)}
               </span>
             )}
           </div>
-          {entry.details && (
-            <p className="text-xs text-muted-foreground">{entry.details}</p>
+          {detailText && (
+            <p className="text-xs text-muted-foreground">{detailText}</p>
           )}
         </div>
       </BaseCardExpandable>

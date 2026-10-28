@@ -38,6 +38,7 @@
  * });
  */
 
+import { attachEntityNamesData } from '@/features/activity-log/data/attach-entity-names.data';
 import type { GetActivityLogsInput, GetActivityLogsResult } from '@/features/activity-log/types';
 import { PUBLIC_ACTIVITY_TYPES } from '@/features/user-profile/constants';
 import { prisma } from '@/lib/prisma';
@@ -111,8 +112,11 @@ export async function getActivityLogsData(
     prisma.activityLog.count({ where }),
   ]);
 
+  // Public profile viewers never get entity names (orders, products…) of someone else's activity.
+  const entries = await attachEntityNamesData(items, { isPublicView: visibilityScope === 'public' });
+
   return {
-    entries: items,
+    entries,
     total,
   };
 }

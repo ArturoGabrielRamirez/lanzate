@@ -219,6 +219,7 @@ export async function processMpOrderPaymentWebhookService(
               entityType: ENTITY_TYPES.ORDER,
               entityId: orderPayment.orderId,
               details: 'Order marked as fully paid via MercadoPago',
+              detail: { key: 'orderMarkedPaidMercadoPago' },
             })
           } catch {}
         })()

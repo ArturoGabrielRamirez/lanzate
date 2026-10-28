@@ -6377,6 +6377,17 @@
       "EMPLOYEE_UPDATED": "Employee updated",
       "EMPLOYEE_REMOVED": "Employee removed"
     },
+    "details": {
+      "orderCreatedViaPos": "Order created via POS",
+      "orderMarkedPaid": "Order marked as fully paid",
+      "orderMarkedPaidMercadoPago": "Order marked as fully paid via MercadoPago",
+      "paymentVoided": "Payment voided",
+      "paymentMethodChanged": "Payment method changed to {method}",
+      "orderRefunded": "Refunded {amount} {currency}",
+      "orderCancelled": "Reason: {reason}",
+      "offlineSaleDiscarded": "Offline sale discarded (queued {queuedAt}, total {total})",
+      "storeClosedAccountDeletion": "Store closed automatically: the owner account deletion grace period lapsed"
+    },
     "entityTypes": {
       "USER": "User",
       "STORE": "Store",

@@ -40,6 +40,18 @@ export const ENTITY_BADGE_VARIANT: Record<string, BadgeVariant> = {
   EMPLOYEE: 'teal',
 };
 
+/**
+ * Fixed English sentences written before details became translatable, mapped to their
+ * `activityLog.details.<key>` message. Sentences with data glued in are not listed.
+ */
+export const LEGACY_DETAIL_KEYS: Record<string, string> = {
+  'Order created via POS': 'orderCreatedViaPos',
+  'Payment voided': 'paymentVoided',
+  'Order marked as fully paid': 'orderMarkedPaid',
+  'Order marked as fully paid via MercadoPago': 'orderMarkedPaidMercadoPago',
+  'Store closed automatically — owner account deletion grace period lapsed.': 'storeClosedAccountDeletion',
+};
+
 export const FALLBACK_BADGE_VARIANT: BadgeVariant = 'muted';
 
 export const ACTIVITY_LOG_SKELETON_ROWS = 5;

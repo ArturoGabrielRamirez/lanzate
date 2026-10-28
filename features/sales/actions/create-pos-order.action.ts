@@ -108,6 +108,7 @@ export async function createPosOrderAction(
         entityType: ENTITY_TYPES.ORDER,
         entityId: result.orderId,
         details: 'Order created via POS',
+        detail: { key: 'orderCreatedViaPos' },
       })
     } catch (e) {
       console.error('[createPosOrderAction] Activity log error:', e)
