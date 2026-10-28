@@ -48,8 +48,15 @@ export async function checkPosMpPaymentAction(
         o.order_status === 'paid' ||
         (o.paid_amount != null && o.total_amount != null && o.paid_amount >= o.total_amount),
     )
-    if (paidOrder) {
-      return formatSuccess('', { status: 'paid' as const, paidAmount: paidOrder.paid_amount ?? 0 })
+    // Without the payment's id the sale could not be refunded or traced, so
+    // "paid" needs an approved payment of the merchant order
+    const orderPayment = paidOrder?.payments?.find((p) => p.status === 'approved' && p.id != null)
+    if (paidOrder && orderPayment) {
+      return formatSuccess('', {
+        status: 'paid' as const,
+        paidAmount: paidOrder.paid_amount ?? 0,
+        mpPaymentId: String(orderPayment.id),
+      })
     }
 
     return formatSuccess('', { status: 'pending' as const, paidAmount: 0 })

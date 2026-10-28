@@ -36,7 +36,12 @@ mock.module('@/features/marketplace/services/resolve-seller-checkout-credentials
 
 // --- MP mocks: Payment (primary) returns empty by default; MerchantOrder (fallback) also empty ---
 let mockPaymentResults: Array<{ status: string; transaction_amount: number }> = [];
-let mockMerchantOrderElements: Array<{ order_status?: string; paid_amount: number; total_amount: number }> = [];
+let mockMerchantOrderElements: Array<{
+  order_status?: string;
+  paid_amount: number;
+  total_amount: number;
+  payments?: Array<{ id: number; status: string }>;
+}> = [];
 
 mock.module('mercadopago', () => ({
   Payment: class {
@@ -78,13 +83,24 @@ describe('checkPosMpPaymentAction', () => {
 
   it('falls back to MerchantOrder when Payment.search has no approved result', async () => {
     mockPaymentResults = [{ status: 'pending', transaction_amount: 0 }];
-    mockMerchantOrderElements = [{ paid_amount: 1500, total_amount: 1500 }];
+    mockMerchantOrderElements = [{ paid_amount: 1500, total_amount: 1500, payments: [{ id: 999, status: 'approved' }] }];
 
     const result = await checkPosMpPaymentAction('store-1', 'pref-1', 'ext-ref-1');
 
     expect(result.hasError).toBeFalsy();
     expect(result.payload?.status).toBe('paid');
     expect(result.payload?.paidAmount).toBe(1500);
+    expect(result.payload?.mpPaymentId).toBe('999');
+  });
+
+  it('stays pending when MerchantOrder shows paid but has no approved payment id', async () => {
+    mockPaymentResults = [{ status: 'pending', transaction_amount: 0 }];
+    mockMerchantOrderElements = [{ paid_amount: 1500, total_amount: 1500 }];
+
+    const result = await checkPosMpPaymentAction('store-1', 'pref-1', 'ext-ref-1');
+
+    expect(result.hasError).toBeFalsy();
+    expect(result.payload?.status).toBe('pending');
   });
 
   it('returns pending when neither Payment nor MerchantOrder shows paid', async () => {

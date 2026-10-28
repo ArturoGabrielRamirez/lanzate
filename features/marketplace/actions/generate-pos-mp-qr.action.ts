@@ -9,6 +9,7 @@ import type { ServerResponse } from '@/features/global/types'
 import { actionWrapper } from '@/features/global/utils/action-wrapper'
 import { formatSuccess } from '@/features/global/utils/format-response'
 import { MARKETPLACE_ERROR_MESSAGES } from '@/features/marketplace/constants/messages'
+import { MP_QR_EXTERNAL_REFERENCE_PREFIX, MP_QR_TTL_MS } from '@/features/marketplace/constants/pos-qr.constants'
 import { resolveSellerCheckoutCredentialsService } from '@/features/marketplace/services/resolve-seller-checkout-credentials.service'
 import type { MpPosQrData } from '@/features/marketplace/types/marketplace.types'
 import { getMercadoPagoConfigForToken } from '@/features/marketplace/utils/get-mercadopago-config-for-token'
@@ -43,7 +44,8 @@ export async function generatePosMpQrAction(
 
     const preferenceClient = new Preference(getMercadoPagoConfigForToken(accessToken))
     const notificationUrl = process.env.MP_WEBHOOK_URL ?? undefined
-    const externalReference = nanoid()
+    const externalReference = `${MP_QR_EXTERNAL_REFERENCE_PREFIX}:${storeId}:${nanoid()}`
+    const now = new Date()
 
     const preference = await preferenceClient.create({
       body: {
@@ -51,6 +53,10 @@ export async function generatePosMpQrAction(
         notification_url: notificationUrl,
         marketplace_fee: marketplaceFee,
         external_reference: externalReference,
+        // The QR stops accepting payments when the screen stops waiting for it
+        expires: true,
+        expiration_date_from: now.toISOString(),
+        expiration_date_to: new Date(now.getTime() + MP_QR_TTL_MS).toISOString(),
       },
     })
 
