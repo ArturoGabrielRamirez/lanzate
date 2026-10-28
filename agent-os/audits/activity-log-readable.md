@@ -6,7 +6,7 @@ Informe del 2026-10-28, sobre `dev` v0.105.15. Nació de una captura del histori
 
 | Lo que se ve | Causa |
 |---|---|
-| "Order created", "Order updated"… (45 de las 49 acciones) | `ACTION_LABELS` en `features/activity-log/constants/activity-log-ui.constants.ts` está en inglés fijo. Solo las 5 de empleados están en español (también fijo). No pasan por `next-intl` |
+| "Order created", "Order updated"… (41 de las 46 acciones) | `ACTION_LABELS` en `features/activity-log/constants/activity-log-ui.constants.ts` está en inglés fijo. Solo 5 (las de empleados) están en español (también fijo). No pasan por `next-intl` |
 | "9 days ago" con la interfaz en español | Las dos tarjetas (`activity-log-card-row.tsx`, `activity-log-card-default.tsx`) llaman a `formatDistanceToNow` de `date-fns` sin el idioma. El mismo problema está en `notifications/components/notification-item-row.tsx`. La fecha larga del tooltip usa `toLocaleString()` sin idioma |
 | "Order created via POS" en Detalles | El texto se guarda ya armado en inglés en `activity_logs.details`. Hay unas 9 escrituras así (pago anulado, orden pagada, cancelada con motivo, reembolsada con monto, cambio de medio de pago, venta sin conexión descartada, cierre de tienda por baja de cuenta) |
 | "cmv41vql…" en Entidad | La tabla guarda solo `entity_id` y la pantalla lo recorta con `truncateId`. No hay forma de saber qué orden, producto o empleado es |
@@ -18,7 +18,7 @@ Notas: el modelo `ActivityLog` ya tiene `metadata Json?`, así que no hace falta
 ## 2. Qué se propone
 
 ### A. Etiquetas traducidas
-Mover las 49 etiquetas a `messages/{es,en}.json` bajo `activityLog.actions.<ACCIÓN>`. Si falta una clave, se muestra la acción cruda (como hoy). `ACTION_LABELS` se borra.
+Mover las 46 etiquetas a `messages/{es,en}.json` bajo `activityLog.actions.<ACCIÓN>`. Si falta una clave, se muestra la acción cruda (como hoy). `ACTION_LABELS` se borra.
 
 ### B. Fechas según idioma
 Un helper `formatRelativeTime(date, locale)` con el idioma de `date-fns` (`es` / `enUS`), usado en las dos tarjetas del historial y en la fila de notificaciones. La fecha larga del tooltip pasa a `toLocaleString(locale)`. Es un adelanto acotado de 3k; el resto de 3k (números, zona horaria) no se toca.
