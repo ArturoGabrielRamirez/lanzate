@@ -30,6 +30,8 @@ export interface ItemProps
     icon?: React.ReactNode
     label?: React.ReactNode
     description?: React.ReactNode
+    /** Extra classes merged onto the description's wrapping element — e.g. to opt out of the default single-line truncation for a longer, multi-line description. */
+    descriptionClassName?: string
     meta?: React.ReactNode
     suffix?: React.ReactNode
     iconVariant?: ItemIconVariant
@@ -41,6 +43,8 @@ export interface ItemProps
     showStatusDot?: boolean
     statusDotColor?: ItemStatusDotColor
     animate?: boolean
+    /** Shared-layout id (Framer Motion) — only applies when `animate` renders the item as a `motion.div`. */
+    layoutId?: string
     selected?: boolean
     grainy?: boolean
     tooltip?: React.ReactNode

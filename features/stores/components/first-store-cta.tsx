@@ -4,11 +4,14 @@ import { motion } from 'framer-motion';
 import { Store } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
-import { BaseSurface } from '@/features/global/components/base-surface/base-surface';
+import { IndustrialCard } from '@/features/global/components/industrial-card';
 import { Item } from '@/features/global/components/item/item';
 import { useIsMobile } from '@/features/global/hooks/use-mobile';
+import { ONBOARDING_IDS } from '@/features/onboarding/constants/onboarding-ids';
 import { CreateStoreButtonGate } from '@/features/stores/components/create-store-button-gate';
 import type { FirstStoreCTAProps } from '@/features/stores/types/components';
+
+const DEFAULT_ANIMATION_DELAY = 0.1;
 
 /**
  * FirstStoreCTA Component
@@ -17,7 +20,9 @@ import type { FirstStoreCTAProps } from '@/features/stores/types/components';
  * Encourages first-time users to create their first store.
  *
  * Features:
- * - Same BaseSurface/Item styling as StoreCard/NewStoreCard
+ * - Same IndustrialCard/Item styling as StoreCard/NewStoreCard, so it sits in
+ *   the grid like any other store card (next to the Navi card) instead of a
+ *   standalone full-width block
  * - Heading + description from translations
  * - CreateStoreButtonGate for store creation with limit enforcement
  * - Framer-motion entrance animation
@@ -33,6 +38,8 @@ import type { FirstStoreCTAProps } from '@/features/stores/types/components';
 export function FirstStoreCTA({
   currentStoreCount,
   accountType,
+  index = 0,
+  animationDelay = DEFAULT_ANIMATION_DELAY,
 }: FirstStoreCTAProps) {
   const t = useTranslations('store.firstStore');
   const isMobile = useIsMobile();
@@ -41,32 +48,31 @@ export function FirstStoreCTA({
     <motion.div
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.3 }}
-      className="col-span-full"
+      transition={{ duration: 0.3, delay: index * animationDelay }}
     >
-      <BaseSurface
-        className="group h-full w-full min-h-30 flex flex-col items-center justify-center gap-3 dark:shadow-2xl"
-        grainy
-      >
-        <Item
-          rounded="md"
-          layout="vertical"
-          variant="ghost"
-          icon={<Store />}
-          iconSize={isMobile ? 'lg' : '2xl'}
-          iconVariant="primary"
-          size={isMobile ? 'sm' : '2xl'}
-          label={t('heading')}
-          description={t('description')}
-          className="opacity-50 group-hover:opacity-100 text-center bg-transparent"
-        />
-        <div className="opacity-50 group-hover:opacity-100">
-          <CreateStoreButtonGate
-            currentStoreCount={currentStoreCount}
-            accountType={accountType}
+      <IndustrialCard tag={t('heading').toUpperCase()} hover className="group h-full min-h-30">
+        <div className="flex flex-1 flex-col items-center justify-center gap-3 p-4">
+          <Item
+            rounded="sm"
+            layout="vertical"
+            variant="ghost"
+            icon={<Store />}
+            iconSize={isMobile ? 'lg' : '2xl'}
+            iconVariant="primary"
+            size={isMobile ? 'sm' : 'lg'}
+            label={t('heading')}
+            description={t('description')}
+            className="opacity-50 group-hover:opacity-100 text-center bg-transparent"
           />
+          <div className="opacity-50 group-hover:opacity-100">
+            <CreateStoreButtonGate
+              currentStoreCount={currentStoreCount}
+              accountType={accountType}
+              id={ONBOARDING_IDS.firstStoreButton}
+            />
+          </div>
         </div>
-      </BaseSurface>
+      </IndustrialCard>
     </motion.div>
   );
 }

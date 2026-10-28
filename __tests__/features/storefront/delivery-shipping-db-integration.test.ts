@@ -16,7 +16,7 @@
 import { Prisma } from '@prisma/client'
 import { describe, it, expect, beforeAll, afterAll } from 'bun:test'
 
-import { createStorefrontOrderData } from '@/features/storefront/orders/data/create-storefront-order.data'
+import { createStorefrontOrderService } from '@/features/storefront/orders/services/create-storefront-order.service'
 import { prisma } from '@/lib/prisma'
 
 // ── Unique fixture identifiers ────────────────────────────────────────────────
@@ -107,7 +107,7 @@ beforeAll(async () => {
 
     // Product A — variant price: 500 (for test 1)
     const productA = await prisma.product.create({
-        data: { name: 'Product A', slug: 'prod-shipping-integ-a', storeId, trackInventory: false },
+        data: { status: 'ACTIVE', name: 'Product A', slug: 'prod-shipping-integ-a', storeId, trackInventory: false },
     })
     productAId = productA.id
     const variantA = await prisma.productVariant.create({
@@ -117,7 +117,7 @@ beforeAll(async () => {
 
     // Product B — variant price: 300 (for test 2, store fallback)
     const productB = await prisma.product.create({
-        data: { name: 'Product B', slug: 'prod-shipping-integ-b', storeId, trackInventory: false },
+        data: { status: 'ACTIVE', name: 'Product B', slug: 'prod-shipping-integ-b', storeId, trackInventory: false },
     })
     productBId = productB.id
     const variantB = await prisma.productVariant.create({
@@ -127,7 +127,7 @@ beforeAll(async () => {
 
     // Product C — variant price: 400 (for test 3, threshold 300, 400 >= 300 → free)
     const productC = await prisma.product.create({
-        data: { name: 'Product C', slug: 'prod-shipping-integ-c', storeId, trackInventory: false },
+        data: { status: 'ACTIVE', name: 'Product C', slug: 'prod-shipping-integ-c', storeId, trackInventory: false },
     })
     productCId = productC.id
     const variantC = await prisma.productVariant.create({
@@ -149,15 +149,11 @@ afterAll(async () => {
 
 // ── Tests ─────────────────────────────────────────────────────────────────────
 
-describe('createStorefrontOrderData — DELIVERY shippingTotal written to DB', () => {
+describe('createStorefrontOrderService — DELIVERY shippingTotal written to DB', () => {
     it('applies branch deliveryFlatRate: shippingTotal = 200 and total = subtotal + 200', async () => {
         // Subtotal: 500 (1 × price 500). Branch rate: 200. No threshold.
         // Expected: shippingTotal = 200, total = 700
-        const result = await createStorefrontOrderData({
-            userId: null,
-            storeShippingFlatRate: null,
-            storeShippingFreeAbove: null,
-            input: {
+        const result = await createStorefrontOrderService(null, {
                 storeId,
                 branchId: branchWithRateId,
                 customerName: 'Buyer A',
@@ -167,8 +163,7 @@ describe('createStorefrontOrderData — DELIVERY shippingTotal written to DB', (
                     address: { street: '123 Test St', city: 'Buenos Aires' },
                 },
                 items: [{ variantId: variantAId, productId: productAId, quantity: 1 }],
-            },
-        })
+            })
 
         // Verify the returned total from the function
         expect(result.total).toBe(700)
@@ -188,11 +183,14 @@ describe('createStorefrontOrderData — DELIVERY shippingTotal written to DB', (
     it('falls back to store-level shippingFlatRate when branch has no delivery rate', async () => {
         // Subtotal: 300 (1 × price 300). Branch has no rate. Store rate: 150.
         // Expected: shippingTotal = 150, total = 450
-        const result = await createStorefrontOrderData({
-            userId: null,
-            storeShippingFlatRate: 150,
-            storeShippingFreeAbove: null,
-            input: {
+        // The store-level rate now comes from the store's checkout settings (point 12:
+        // the single sale transaction reads them, like the POS)
+        await prisma.storeCheckoutSettings.upsert({
+            where: { storeId },
+            create: { storeId, shippingFlatRate: 150 },
+            update: { shippingFlatRate: 150 },
+        })
+        const result = await createStorefrontOrderService(null, {
                 storeId,
                 branchId: branchNoRateId,
                 customerName: 'Buyer B',
@@ -202,8 +200,7 @@ describe('createStorefrontOrderData — DELIVERY shippingTotal written to DB', (
                     address: { street: '456 Test Ave', city: 'Córdoba' },
                 },
                 items: [{ variantId: variantBId, productId: productBId, quantity: 1 }],
-            },
-        })
+            })
 
         expect(result.total).toBe(450)
 
@@ -214,17 +211,14 @@ describe('createStorefrontOrderData — DELIVERY shippingTotal written to DB', (
 
         expect(dbOrder!.subtotal.toNumber()).toBe(300)
         expect(dbOrder!.shippingTotal.toNumber()).toBe(150)
+        await prisma.storeCheckoutSettings.update({ where: { storeId }, data: { shippingFlatRate: null } })
         expect(dbOrder!.total.toNumber()).toBe(450)
     })
 
     it('waives shipping when subtotal meets the branch deliveryFreeAbove threshold', async () => {
         // Subtotal: 400 (1 × price 400). Branch rate: 200, threshold: 300.
         // 400 >= 300 → shippingTotal = 0, total = 400
-        const result = await createStorefrontOrderData({
-            userId: null,
-            storeShippingFlatRate: null,
-            storeShippingFreeAbove: null,
-            input: {
+        const result = await createStorefrontOrderService(null, {
                 storeId,
                 branchId: branchWithThresholdId,
                 customerName: 'Buyer C',
@@ -234,8 +228,7 @@ describe('createStorefrontOrderData — DELIVERY shippingTotal written to DB', (
                     address: { street: '789 Test Blvd', city: 'Rosario' },
                 },
                 items: [{ variantId: variantCId, productId: productCId, quantity: 1 }],
-            },
-        })
+            })
 
         expect(result.total).toBe(400)
 

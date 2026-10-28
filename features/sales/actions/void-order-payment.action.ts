@@ -22,7 +22,7 @@ export async function voidOrderPaymentAction(input: VoidOrderPaymentInput) {
     if (!storeId) throw new Error(ORDER_ERROR_MESSAGES.NOT_FOUND)
     await requireStoreAccessForAction(storeId, dbUser.id, 'can_process_refunds')
 
-    const result = await voidOrderPaymentService(dbUser.id, input)
+    const result = await voidOrderPaymentService(dbUser.id, storeId, input)
 
     revalidatePath(`/[locale]/stores/[subdomain]/orders/${input.orderId}`, 'page')
 

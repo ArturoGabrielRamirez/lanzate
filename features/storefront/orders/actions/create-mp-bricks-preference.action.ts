@@ -95,6 +95,7 @@ export async function createMpBricksPreferenceAction(input: {
     const payment = await createMpOrderPaymentData({
       orderId: order.id,
       amount: order.total,
+      surchargeAmount: order.surchargeTotal,
       currency: order.currency,
       mpPreferenceId,
       mpExternalReference: order.id,

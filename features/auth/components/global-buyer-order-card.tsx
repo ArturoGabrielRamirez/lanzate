@@ -1,20 +1,21 @@
 'use client'
 
-import { ChevronDown, ShoppingBag } from 'lucide-react'
+import { ShoppingBag } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 
+import { MY_ORDERS_ROW_GRID_CLASSNAME } from '@/features/auth/constants'
 import type { GlobalBuyerOrderCardProps } from '@/features/auth/types/components'
 import { Avatar } from '@/features/global/components/avatar/avatar'
 import { Badge } from '@/features/global/components/badge/badge'
 import {
-  BaseCard,
   BaseCardContent,
   BaseCardExpandable,
   BaseCardFooter,
   BaseCardHeader,
 } from '@/features/global/components/base-card'
-import { Button } from '@/features/global/components/button/button'
+import { ExpandToggleButton } from '@/features/global/components/button/expand-toggle-button';
+import { IndustrialTableRow } from '@/features/global/components/industrial-table'
 import { formatCurrency } from '@/features/global/utils/format-currency'
 import { lifecycleBadgeVariant } from '@/features/sales/utils/order-status-display'
 import { cn } from '@/features/shadcn/utils/cn'
@@ -36,26 +37,13 @@ export function GlobalBuyerOrderCard({ order, isNew, isFirst }: GlobalBuyerOrder
     order.branch.name !== order.store.name ? ` · ${order.branch.name}` : ''
 
   return (
-    <BaseCard
-      layout="row"
-      divided
-      size="sm"
-      padding="none"
-      hover="primary"
-      columnGap="none"
-      grainy
-      rounded="md"
+    <IndustrialTableRow
+      gridClassName={MY_ORDERS_ROW_GRID_CLASSNAME}
       expandable
       expanded={expanded}
       onExpandedChange={setExpanded}
       id={isFirst ? 'claimed-top' : undefined}
-      className={cn(
-        isFirst && 'scroll-mt-24',
-        '*:data-[slot=base-card-content]:border-l-0',
-        'md:grid! md:grid-cols-[2fr_1fr_1fr]',
-        'md:*:data-[slot=base-card-content]:border-l',
-        isNew && 'ring-1 ring-primary/40',
-      )}
+      className={cn(isFirst && 'scroll-mt-24', isNew && 'ring-1 ring-inset ring-primary/40')}
     >
       {/* Col 1: icon + order # + store + total */}
       <BaseCardHeader
@@ -103,15 +91,12 @@ export function GlobalBuyerOrderCard({ order, isNew, isFirst }: GlobalBuyerOrder
 
       {/* Mobile: expand toggle */}
       <BaseCardFooter align="center" className="md:hidden">
-        <Button
+        <ExpandToggleButton
           variant="outline"
-          size="icon-sm"
-          aria-label={expanded ? 'Contraer' : 'Expandir'}
+          isExpanded={expanded}
+          onToggle={(e) => { e.stopPropagation(); setExpanded((v) => !v) }}
           data-row-interactive="true"
-          onClick={(e) => { e.stopPropagation(); setExpanded((v) => !v) }}
-        >
-          <ChevronDown className={cn('h-4 w-4 transition-transform duration-300', expanded && 'rotate-180')} />
-        </Button>
+        />
       </BaseCardFooter>
 
       {/* Mobile expandable: status + date */}
@@ -124,6 +109,6 @@ export function GlobalBuyerOrderCard({ order, isNew, isFirst }: GlobalBuyerOrder
           <span className="text-xs text-muted-foreground">{formattedDate}</span>
         </div>
       </BaseCardExpandable>
-    </BaseCard>
+    </IndustrialTableRow>
   )
 }

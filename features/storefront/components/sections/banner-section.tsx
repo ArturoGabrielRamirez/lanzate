@@ -8,6 +8,7 @@
 import Image from 'next/image';
 
 import { Container } from '@/features/global/components/container';
+import { SectionReveal } from '@/features/storefront/components/sections/section-reveal';
 import type { BannerSectionProps } from '@/features/storefront/types/storefront.types';
 
 export function BannerSection({ settings }: BannerSectionProps) {
@@ -29,20 +30,22 @@ export function BannerSection({ settings }: BannerSectionProps) {
     );
 
     return (
-        <section className="animate-in fade-in slide-in-from-bottom-2 duration-700">
-            <Container innerClassName="py-8">
-                {settings.linkUrl ? (
-                    // Plain <a> — linkUrl may be an external URL, not a typed app route
-                    <a
-                        href={settings.linkUrl}
-                        className="block transition-opacity hover:opacity-90"
-                    >
-                        {image}
-                    </a>
-                ) : (
-                    image
-                )}
-            </Container>
+        <section>
+            <SectionReveal>
+                <Container innerClassName="py-8">
+                    {settings.linkUrl ? (
+                        // Plain <a> — linkUrl may be an external URL, not a typed app route
+                        <a
+                            href={settings.linkUrl}
+                            className="block transition-opacity hover:opacity-90"
+                        >
+                            {image}
+                        </a>
+                    ) : (
+                        image
+                    )}
+                </Container>
+            </SectionReveal>
         </section>
     );
 }

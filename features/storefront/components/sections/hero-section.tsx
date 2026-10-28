@@ -21,9 +21,8 @@ import Image from 'next/image';
 import { getTranslations } from 'next-intl/server';
 
 import { Container } from '@/features/global/components/container';
-import { HeroText } from '@/features/global/components/typography/hero-text/hero-text';
-import { Text } from '@/features/global/components/typography/text/text';
 import { formatNumber } from '@/features/global/utils/format-currency';
+import { HeroContent } from '@/features/storefront/components/sections/hero-content';
 import type { HeroSectionProps } from '@/features/storefront/types/storefront.types';
 import { getStoreBranchesAction } from '@/features/stores/actions/get-store-branches.action';
 import type { OpeningHours } from '@/features/stores/types/branch';
@@ -33,7 +32,7 @@ export async function HeroSection({ store, settings }: HeroSectionProps) {
     const title = settings.title ?? t('defaultTitle', { name: store.name });
     const subtitle = settings.subtitle ?? store.description;
     const showCoverImage = settings.showCoverImage && !!store.coverImage;
-    const textColor = showCoverImage ? '#ffffff' : 'var(--sf-text)';
+    const ctaLabel = settings.ctaLabel ?? t('ctaLabel');
 
     const branchesResult = await getStoreBranchesAction(store.id);
     const branches = branchesResult.payload ?? [];
@@ -102,47 +101,15 @@ export async function HeroSection({ store, settings }: HeroSectionProps) {
                 </>
             )}
 
-            <Container className="relative text-center animate-in fade-in slide-in-from-bottom-4 duration-700">
-                <HeroText size="lg" style={{ color: textColor }}>
-                    {title}
-                </HeroText>
-                {subtitle && (
-                    <Text
-                        className="mx-auto mt-4 max-w-xl text-lg font-normal"
-                        style={{
-                            color: showCoverImage
-                                ? 'rgba(255,255,255,0.85)'
-                                : 'color-mix(in srgb, var(--sf-text) 70%, transparent)',
-                        }}
-                    >
-                        {subtitle}
-                    </Text>
-                )}
-
-                {features.length > 0 && (
-                    <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
-                        {features.map((feature, index) => (
-                            <div
-                                key={index}
-                                className="flex items-center gap-2 text-sm font-medium"
-                                style={{ color: textColor }}
-                            >
-                                <span
-                                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full"
-                                    style={{
-                                        backgroundColor: showCoverImage
-                                            ? 'rgba(255,255,255,0.15)'
-                                            : 'color-mix(in srgb, var(--sf-primary) 15%, transparent)',
-                                        color: showCoverImage ? '#ffffff' : 'var(--sf-primary)',
-                                    }}
-                                >
-                                    {feature.icon}
-                                </span>
-                                {feature.label}
-                            </div>
-                        ))}
-                    </div>
-                )}
+            <Container className="relative text-center">
+                <HeroContent
+                    title={title}
+                    subtitle={subtitle}
+                    showCoverImage={showCoverImage}
+                    features={features}
+                    ctaLabel={ctaLabel}
+                    ctaHref={`/s/${store.subdomain}/products`}
+                />
             </Container>
         </section>
     );

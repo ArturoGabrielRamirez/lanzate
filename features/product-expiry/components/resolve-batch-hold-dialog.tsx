@@ -78,6 +78,7 @@ export function ResolveBatchHoldDialog({
 
         <div className="flex flex-col gap-4 py-2">
           <NumberField
+            showStepper
             label={t('resolveHold.creditedQtyLabel')}
             value={creditedQty}
             controlledOnChange={(val) => setCreditedQty(val)}

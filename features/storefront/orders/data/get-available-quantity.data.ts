@@ -1,7 +1,11 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 
 import type { PrismaTransactionClient } from '@/features/global/types'
+import { getUnsellableBatchQuantitiesData } from '@/features/product-expiry/data/get-unsellable-batch-quantities.data'
+import { computeSellableStock } from '@/features/product-expiry/utils/plan-batch-movements'
+import { ORDER_ERROR_MESSAGES } from '@/features/sales/constants/messages'
 import { sumActiveReservedQuantity } from '@/features/sales/data/sum-active-reserved-quantity.data'
+import { PosOrderError } from '@/features/sales/utils/pos-order-error'
 import { prisma } from '@/lib/prisma'
 
 type TxOrClient = PrismaTransactionClient | PrismaClient
@@ -23,8 +27,9 @@ type TxOrClient = PrismaTransactionClient | PrismaClient
  * highest-traffic read path (storefront availability checks). Only callers
  * that don't already need the full variant row should use this.
  *
- * @returns true if the variant's product tracks inventory (stock has a
- * ceiling); false if tracking is off (unlimited) or the variant doesn't exist.
+ * @returns true if both the product and this specific variant track
+ * inventory (stock has a ceiling); false if either is off (unlimited,
+ * e.g. the variant's own "Stock ilimitado" switch) or the variant doesn't exist.
  */
 export async function isVariantInventoryTracked(
   variantId: string,
@@ -32,16 +37,22 @@ export async function isVariantInventoryTracked(
 ): Promise<boolean> {
   const variant = await tx.productVariant.findUnique({
     where: { id: variantId },
-    select: { product: { select: { trackInventory: true } } },
+    select: { trackInventory: true, product: { select: { trackInventory: true } } },
   })
 
-  return variant?.product.trackInventory ?? false
+  return (variant?.product.trackInventory && variant?.trackInventory) ?? false
 }
 
 /**
  * Computes available quantity for a variant at a branch using the given
  * Prisma client (or transaction client). Called internally by both the
  * standalone helper and the order-creation transaction (after locking).
+ *
+ * available = stock − active reservations − units in held lots − units in
+ * expired lots (computeSellableStock, point 11). Held and expired units are
+ * only subtracted for products that track expiry. This is what the
+ * storefront and reservations (POS seña) may take; the POS can additionally
+ * sell expired units with the cashier's confirmation (deductOrderStockData).
  *
  * `options.lock` (default `true`) controls whether the `FOR UPDATE` row-lock
  * below is taken. Read-only UI paths (product detail, checkout branch
@@ -60,13 +71,14 @@ export async function computeAvailableQuantity(
 ): Promise<number> {
   const variant = await tx.productVariant.findUnique({
     where: { id: variantId },
-    include: { product: { select: { trackInventory: true } } },
+    include: { product: { select: { trackInventory: true, tracksExpiry: true } } },
   })
 
   if (!variant) return 0
 
-  // When inventory is not tracked the product is always available.
-  if (!variant.product.trackInventory) return 9999
+  // When inventory is not tracked — at the product level, or this specific
+  // variant opted out via "Stock ilimitado" — it's always available.
+  if (!variant.product.trackInventory || !variant.trackInventory) return 9999
 
   if (options.lock ?? true) {
     // Acquire a row-lock so concurrent reads within the same transaction see
@@ -82,8 +94,16 @@ export async function computeAvailableQuantity(
   })
 
   const reserved = await sumActiveReservedQuantity(tx, variantId, branchId)
+  const lots = variant.product.tracksExpiry
+    ? (await getUnsellableBatchQuantitiesData([variantId], branchId, tx as PrismaTransactionClient)).get(variantId)
+    : undefined
 
-  return Math.max(0, (inventory?.quantity ?? 0) - reserved)
+  return computeSellableStock({
+    stock: inventory?.quantity ?? 0,
+    reserved,
+    held: lots?.held ?? 0,
+    expired: lots?.expired ?? 0,
+  }).available
 }
 
 /**
@@ -98,7 +118,7 @@ export async function computeAvailableQuantity(
  * lock to protect (docs/inventory-availability.md hallazgo 6).
  *
  * Returns 0    — variant not found or all stock reserved.
- * Returns 9999 — product does not track inventory (unlimited).
+ * Returns 9999 — product or this variant does not track inventory (unlimited).
  */
 export async function getAvailableQuantityData(
   variantId: string,
@@ -128,7 +148,7 @@ export async function getAvailableQuantityData(
  * for the lifetime of that transaction.
  *
  * @throws Error - "Variant not found" if the variant doesn't exist
- * @throws Error - "Insufficient stock" if available < requestedQuantity
+ * @throws PosOrderError(INSUFFICIENT_STOCK) if available < requestedQuantity
  */
 export async function validateAvailableStockData(
   variantId: string,
@@ -152,8 +172,16 @@ export async function validateAvailableStockData(
   }
 
   if (available < requestedQuantity) {
-    throw new Error(
-      `Insufficient stock for variant ${variantId} at branch ${branchId}. Available: ${available}, Requested: ${requestedQuantity}`
-    )
+    // Same message as a POS sale without stock (point 11), so the buyer or the
+    // cashier reads which product, how many are left and how many are reserved
+    const [variant, reserved] = await Promise.all([
+      tx.productVariant.findUnique({ where: { id: variantId }, select: { product: { select: { name: true } } } }),
+      sumActiveReservedQuantity(tx, variantId, branchId),
+    ])
+    throw new PosOrderError(ORDER_ERROR_MESSAGES.INSUFFICIENT_STOCK, {
+      product: variant?.product.name ?? '',
+      available,
+      reserved,
+    })
   }
 }

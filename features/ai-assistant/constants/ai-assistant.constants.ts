@@ -56,7 +56,7 @@ export const AI_NAMESPACE_KEY = 'aiAssistant';
 export const PANEL_LOCALSTORAGE_KEY = 'lanzatito_panel_open';
 
 /**
- * localStorage key for persisting the active store in Navi's store selector.
+ * sessionStorage key for the store chosen in Navi's store selector (see `navi-store-choice.utils.ts`).
  * Shared between AiAssistantPanel and NaviChatCard.
  */
 export const NAVI_STORE_STORAGE_KEY = 'navi_active_store';
@@ -89,7 +89,6 @@ export const BUBBLE_MESSAGES = [
   '¿Tenés alguna duda sobre tu tienda?',
   '¿Querés cargar un producto nuevo? ¡Te ayudo!',
   'Podés consultarme sobre tus ventas y métricas.',
-  '¿Necesitás ayuda con tus órdenes?',
   '¿Configuraste tu sucursal? ¡Puedo guiarte!',
 ] as const;
 
@@ -110,9 +109,8 @@ export const BUBBLE_MESSAGES_BY_ROUTE: Record<string, string[]> = {
     '¿Tenés dudas sobre cómo agregar un producto nuevo?',
   ],
   '/orders': [
-    '¿Tenés pedidos pendientes para revisar?',
-    '¿Necesitás ayuda para gestionar tus órdenes?',
-    '¿Querés ver un resumen de tus últimos pedidos?',
+    '¿Necesitás ayuda con tus productos o sucursales?',
+    '¿Querés ver las métricas de tu tienda?',
   ],
 };
 
@@ -122,14 +120,16 @@ export const BUBBLE_MESSAGES_BY_ROUTE: Record<string, string[]> = {
 export const PANEL_SYNC_EVENT = 'lanzatito:panel';
 
 /**
- * Suggestion chips shown in the empty chat state.
+ * DOM custom event name used to pre-load a question into Navi's input.
+ * Detail shape: { question: string }
+ * The panel listens for this and sets the textarea value without auto-submitting.
  */
-export const SUGGESTION_CHIPS = [
-  '¿Cuánto vendí en los últimos 30 días?',
-  'Quiero crear un producto nuevo',
-  '¿Cuáles son mis últimos pedidos?',
-  '¿Cuáles son mis productos más vendidos?',
-] as const;
+export const NAVI_PRELOAD_EVENT = 'lanzatito:preload';
+
+/**
+ * Suggestion chips shown in the empty chat state: keys under `aiAssistant.emptyState.suggestions`.
+ */
+export const SUGGESTION_CHIP_KEYS = ['sales30', 'createProduct', 'topProducts', 'editProduct'] as const;
 
 /**
  * Display name of the AI assistant mascot.

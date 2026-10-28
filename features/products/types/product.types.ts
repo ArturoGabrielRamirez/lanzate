@@ -24,6 +24,10 @@ import type {
   ProductReview,
 } from '@prisma/client';
 
+// Narrow, not the full Prisma `VariantAttributeValue` row — this is all
+// create-full-product.data.ts selects and all consumers need.
+type VariantAttributeValueIdOnly = { attributeValueId: string };
+
 /**
  * Input types for data operations
  */
@@ -35,6 +39,12 @@ export interface CreateProductInput {
 
 // Use Partial of ProductBasicInfoInput for update operations
 export type UpdateProductInput = Partial<ProductBasicInfoInput>;
+
+/** One active facet selection: OR across `values`, scoped to a single StoreAttributeDefinition. */
+export interface ProductAttributeFilter {
+  definitionId: string;
+  values: string[];
+}
 
 export interface GetProductsFilters {
   storeId: string;
@@ -49,6 +59,8 @@ export interface GetProductsFilters {
   sortOrder?: 'asc' | 'desc';
   /** When provided, totalStock reflects only this branch's inventory instead of the global sum. */
   branchId?: string;
+  /** AND across groups, OR within a group's values, all matched on the same non-deleted variant. */
+  attributes?: ProductAttributeFilter[];
 }
 
 /**
@@ -115,13 +127,15 @@ export interface AttributeInput {
 }
 
 export interface VariantInput {
+  /** Real DB id when editing an existing variant — absent for newly-added ones. Used to match against the existing row on update (preferred over sku, which the merchant can edit). */
+  id?: string;
   sku: string;
   price: number;
-  promotionalPrice?: number;
   cost?: number;
   attributeValueIds?: string[];
   barcode?: string;
   initialStock?: number;
+  trackInventory?: boolean;
 
   // Physical (per-variant; omitted for digital products or variants without data yet)
   weight?: number;
@@ -213,7 +227,7 @@ export interface UpdateFullProductInput {
  */
 
 export type ProductWithAllRelations = Product & {
-  variants: ProductVariant[];
+  variants: (ProductVariant & { attributeValues: VariantAttributeValueIdOnly[] })[];
   images: ProductImage[];
   digitalProduct: DigitalProduct | null;
   physicalProduct: PhysicalProduct | null;
@@ -306,7 +320,6 @@ export interface CreateReviewDataInput extends CreateReviewInput {
 export type ProductReviewWithUser = ProductReview & {
   user: {
     username: string;
-    email: string;
     isAnonymized: boolean;
   };
 };
@@ -362,6 +375,7 @@ export interface DownloadUrlResponse {
 
 export interface DeleteVariantResult {
   convertedToSimple: boolean;
+  archived?: boolean;
 }
 
 /**

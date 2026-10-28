@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowLeftRight, Ban } from 'lucide-react';
+import { ArrowLeftRight, Ban, ChevronDown, RotateCcw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
@@ -16,7 +16,9 @@ import { voidOrderPaymentAction } from '@/features/sales/actions/void-order-paym
 import { ChangePaymentMethodDialog } from '@/features/sales/components/order-detail/change-payment-method-dialog';
 import type { PaymentCardRowProps } from '@/features/sales/types/order-detail.types';
 import { paymentMethodIcon, paymentStatusVariant } from '@/features/sales/utils/payment-display';
-import { getMetaString } from '@/features/sales/utils/payment-metadata.utils';
+import { getCashTendered, getMetaNumber, getMetaString } from '@/features/sales/utils/payment-metadata.utils';
+import { fmtReceiptAmount } from '@/features/sales/utils/receipt-format';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/features/shadcn/components/ui/collapsible';
 
 export function PaymentCardRow({
   payment,
@@ -24,6 +26,8 @@ export function PaymentCardRow({
   orderId,
   orderLifecycleStatus,
   branchPaymentMethods,
+  canUpdateOrders,
+  canProcessRefunds,
 }: Omit<PaymentCardRowProps, 'isMobile'>) {
   const t = useTranslations('orders');
   const tGlobal = useTranslations();
@@ -35,12 +39,15 @@ export function PaymentCardRow({
     ? new Date(payment.paidAt).toLocaleDateString('es-AR')
     : null;
 
+  // Each action shows only with its permission (point 13): the server checks it too
   const canChange =
+    canUpdateOrders &&
     payment.status === 'CAPTURED' &&
     payment.method !== 'MERCADOPAGO' &&
     orderLifecycleStatus !== 'CANCELLED';
 
   const canVoid =
+    canProcessRefunds &&
     payment.status === 'CAPTURED' &&
     payment.method !== 'MERCADOPAGO' &&
     !['CANCELLED', 'COMPLETED'].includes(orderLifecycleStatus);
@@ -50,6 +57,9 @@ export function PaymentCardRow({
   const aliasMpSnapshot = getMetaString(payment.metadata, 'aliasMpSnapshot');
   const paymentLinkSnapshot = getMetaString(payment.metadata, 'paymentLinkSnapshot');
   const reference = getMetaString(payment.metadata, 'reference');
+  // Cash change kept apart (POS): what the customer handed over and got back
+  const cashTendered = payment.method === 'CASH' ? getCashTendered(payment.metadata) : undefined;
+  const cashChange = payment.method === 'CASH' ? getMetaNumber(payment.metadata, 'change') : undefined;
 
   const handleVoidConfirm = () => {
     const unexpectedError = safeTranslate(tGlobal, 'global.errors.unexpected', 'Ocurrió un error inesperado');
@@ -146,6 +156,20 @@ export function PaymentCardRow({
               <span className="text-xs font-bold font-mono tabular-nums text-primary">
                 {formatCurrency(payment.amount, 'es-AR', currency)}
               </span>
+              {cashTendered !== undefined && cashChange !== undefined && (
+                <span className="text-2xs text-muted-foreground font-mono tabular-nums">
+                  {t('detail.cashTendered', {
+                    tendered: formatCurrency(cashTendered, 'es-AR', currency),
+                    change: formatCurrency(cashChange, 'es-AR', currency),
+                  })}
+                </span>
+              )}
+              {/* Payment-method surcharge included in this payment (point 14) */}
+              {payment.surchargeAmount > 0 && (
+                <span className="text-2xs text-muted-foreground font-mono tabular-nums">
+                  {t('detail.paymentSurcharge', { amount: formatCurrency(payment.surchargeAmount, 'es-AR', currency) })}
+                </span>
+              )}
               {(showStatusBadge || hasActions) && (
                 <div className="flex items-center gap-1">
                   {showStatusBadge && (
@@ -205,6 +229,60 @@ export function PaymentCardRow({
           branchPaymentMethods={branchPaymentMethods}
         />
       )}
+
+      {payment.refunds
+        .filter((r) => r.status === 'SUCCEEDED')
+        .map((refund) => {
+          const refundDate = refund.processedAt
+            ? new Date(refund.processedAt).toLocaleDateString('es-AR')
+            : null;
+          const mpRefundId = getMetaString(refund.metadata, 'mpRefundId');
+          const hasDetail = !!(refundDate || refund.reason || mpRefundId);
+          return (
+            <Collapsible key={refund.id}>
+              <div className="mt-1 rounded-md border border-dashed border-muted-foreground/20 bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="flex items-center gap-1.5 font-medium text-foreground/70">
+                    <RotateCcw className="size-3 shrink-0" />
+                    {t('detail.refundRow.label')}
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono font-semibold tabular-nums text-foreground/80">
+                      -{fmtReceiptAmount(refund.amount, currency)}
+                    </span>
+                    {hasDetail && (
+                      <CollapsibleTrigger asChild>
+                        <Button
+                          variant="link"
+                          size="xs"
+                          className="h-auto gap-1 p-0 font-normal text-muted-foreground/60 no-underline hover:text-foreground/70 hover:no-underline"
+                        >
+                          <span className="hidden sm:inline">{t('detail.refundRow.viewDetail')}</span>
+                          <ChevronDown className="size-3 transition-transform [[data-state=open]_&]:rotate-180" />
+                        </Button>
+                      </CollapsibleTrigger>
+                    )}
+                  </div>
+                </div>
+                <CollapsibleContent className="mt-1.5 flex flex-col gap-0.5 border-t border-dashed border-muted-foreground/15 pt-1.5">
+                  {refundDate && (
+                    <p className="font-mono">{refundDate}</p>
+                  )}
+                  {refund.reason && (
+                    <p className="italic">{refund.reason}</p>
+                  )}
+                  {mpRefundId && (
+                    <span className="flex items-center gap-1">
+                      <span>{t('detail.refundRow.mpId')}:</span>
+                      <span className="font-mono">{mpRefundId}</span>
+                      <CopyButton value={mpRefundId} size="icon-xs" variant="ghost" />
+                    </span>
+                  )}
+                </CollapsibleContent>
+              </div>
+            </Collapsible>
+          );
+        })}
     </>
   );
 }

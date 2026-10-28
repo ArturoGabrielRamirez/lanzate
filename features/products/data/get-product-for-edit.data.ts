@@ -5,39 +5,44 @@
  * The attributeValues are required to reconstruct the form state for editing.
  */
 
+import { getActiveBatchQuantitySumData } from '@/features/product-expiry/data/get-active-batch-quantity-sum.data';
 import type { ProductForEdit } from '@/features/products/types/edit-product-form.types';
 import { prisma } from '@/lib/prisma';
 
 export async function getProductForEditData(productId: string): Promise<ProductForEdit | null> {
-  const product = await prisma.product.findUnique({
-    where: { id: productId },
-    include: {
-      variants: {
-        orderBy: { createdAt: 'asc' },
-        include: {
-          attributeValues: true,
-          inventory: { select: { quantity: true } },
+  const [product, activeBatchQuantitySum] = await Promise.all([
+    prisma.product.findUnique({
+      where: { id: productId },
+      include: {
+        variants: {
+          where: { deletedAt: null },
+          orderBy: { createdAt: 'asc' },
+          include: {
+            attributeValues: true,
+            inventory: { select: { quantity: true } },
+          },
+        },
+        images: {
+          orderBy: { position: 'asc' },
+        },
+        digitalProduct: true,
+        physicalProduct: true,
+        attributes: {
+          include: {
+            values: true,
+          },
+        },
+        _count: {
+          select: {
+            variants: { where: { deletedAt: null } },
+            images: true,
+            reviews: true,
+          },
         },
       },
-      images: {
-        orderBy: { position: 'asc' },
-      },
-      digitalProduct: true,
-      physicalProduct: true,
-      attributes: {
-        include: {
-          values: true,
-        },
-      },
-      _count: {
-        select: {
-          variants: true,
-          images: true,
-          reviews: true,
-        },
-      },
-    },
-  });
+    }),
+    getActiveBatchQuantitySumData(productId),
+  ]);
 
   if (!product) return null;
 
@@ -53,6 +58,7 @@ export async function getProductForEditData(productId: string): Promise<ProductF
         ? v.inventory.reduce((sum, inv) => sum + inv.quantity, 0)
         : null,
     })),
+    activeBatchQuantitySum,
   };
 
   return serialized as unknown as ProductForEdit;

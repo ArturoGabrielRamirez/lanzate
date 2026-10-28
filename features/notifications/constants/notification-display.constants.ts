@@ -1,0 +1,40 @@
+import {
+  Ban,
+  CheckCircle2,
+  ClipboardList,
+  Package,
+  RefreshCw,
+  ShoppingCart,
+  Sparkles,
+  Store,
+  Undo2,
+  UserCheck,
+  UserX,
+  XCircle,
+  type LucideIcon,
+} from 'lucide-react';
+
+import type { ItemIconVariant } from '@/features/global/types/item.types';
+
+import type { NotificationType } from '@prisma/client';
+
+/**
+ * Per-type icon + semantic color for the notifications feed row (Item's
+ * iconVariant). Grouped by what happened rather than by account/operational
+ * category: rejections/cancellations read as destructive, approvals/acceptance
+ * as success, pending-action items as warning, everything else as neutral info.
+ */
+export const NOTIFICATION_DISPLAY: Record<NotificationType, { icon: LucideIcon; variant: ItemIconVariant }> = {
+  EMPLOYEE_INVITE_ACCEPTED: { icon: UserCheck, variant: 'success' },
+  EMPLOYEE_INVITE_REJECTED: { icon: UserX, variant: 'destructive' },
+  ADDED_TO_STORE: { icon: Store, variant: 'info' },
+  PLAN_CHANGED: { icon: RefreshCw, variant: 'info' },
+  PLAN_ACTIVATED: { icon: Sparkles, variant: 'success' },
+  PLAN_CANCELLED: { icon: XCircle, variant: 'destructive' },
+  ORDER_RECEIVED: { icon: ShoppingCart, variant: 'info' },
+  ORDER_CANCELLED: { icon: Ban, variant: 'destructive' },
+  REFUND_PROCESSED: { icon: Undo2, variant: 'info' },
+  PRODUCT_CREATED: { icon: Package, variant: 'info' },
+  BATCH_ADJUSTMENT_SUBMITTED: { icon: ClipboardList, variant: 'warning' },
+  BATCH_ADJUSTMENT_APPROVED: { icon: CheckCircle2, variant: 'success' },
+};

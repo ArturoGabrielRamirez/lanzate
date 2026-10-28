@@ -2,6 +2,7 @@
 
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants'
 import { insertActivityLog } from '@/features/global/data/insert-activity-log.data'
+import { ORDER_ERROR_MESSAGES } from '@/features/sales/constants/messages'
 import { voidOrderPaymentData } from '@/features/sales/data/void-order-payment.data'
 import type { VoidOrderPaymentInput } from '@/features/sales/types/order-management.types'
 import { prisma } from '@/lib/prisma'
@@ -11,22 +12,24 @@ import { prisma } from '@/lib/prisma'
  *
  * Cancels an existing CAPTURED payment, recalculates the order's payment status,
  * and records an audit event. Does NOT reverse inventory.
+ *
+ * The order is looked up in the store the action already checked access to
+ * (with "can_process_refunds") — employees with that permission can void too,
+ * not only the owner (point 13).
  */
 export async function voidOrderPaymentService(
   userId: string,
+  storeId: string,
   input: VoidOrderPaymentInput
 ): Promise<{ orderId: string; paymentStatus: string }> {
   const { orderId, paymentId } = input
 
   const order = await prisma.order.findFirst({
-    where: {
-      id: orderId,
-      store: { ownerId: userId },
-    },
+    where: { id: orderId, storeId },
     select: { id: true, storeId: true },
   })
 
-  if (!order) throw new Error(`Order not found or access denied: ${orderId}`)
+  if (!order) throw new Error(ORDER_ERROR_MESSAGES.NOT_FOUND)
 
   let newPaymentStatus: string
 

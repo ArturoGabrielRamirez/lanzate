@@ -2,7 +2,6 @@
 
 import {
   Building2,
-  ChevronDown,
   Clock,
   Handshake,
   Layers,
@@ -19,9 +18,9 @@ import {
   BaseCardHeader,
 } from "@/features/global/components/base-card";
 import { Button } from "@/features/global/components/button/button";
+import { ExpandToggleButton } from "@/features/global/components/button/expand-toggle-button";
 import { Item } from "@/features/global/components/item/item";
 import { Switch } from "@/features/shadcn/components/ui/switch";
-import { cn } from "@/features/shadcn/utils/cn";
 import { updateStorePaymentCheckoutSettingsAction } from "@/features/stores/actions/update-store-payment-checkout-settings.action";
 import { BranchPaymentCard } from "@/features/stores/components/settings/payments/branch-payment-card";
 import { usePaymentsAccordionSection } from "@/features/stores/hooks/use-payments-accordion-section";
@@ -86,17 +85,7 @@ export function PaymentSettingsCard({
                 {t("save")}
               </Button>
             )}
-            <button
-              onClick={toggle}
-              className="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
-            >
-              <ChevronDown
-                className={cn(
-                  "size-4 transition-transform duration-300",
-                  isExpanded && "rotate-180",
-                )}
-              />
-            </button>
+            <ExpandToggleButton isExpanded={isExpanded} onToggle={toggle} className="text-muted-foreground" />
           </div>
         }
       />

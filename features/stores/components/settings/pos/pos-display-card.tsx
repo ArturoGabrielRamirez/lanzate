@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, DollarSign, FileText, Hash, MonitorSmartphone } from "lucide-react";
+import { DollarSign, FileText, MonitorSmartphone } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -12,6 +12,7 @@ import {
   BaseCardHeader,
 } from "@/features/global/components/base-card";
 import { Button } from "@/features/global/components/button/button";
+import { ExpandToggleButton } from "@/features/global/components/button/expand-toggle-button";
 import { Item } from "@/features/global/components/item/item";
 import {
   Select,
@@ -21,7 +22,6 @@ import {
   SelectValue,
 } from "@/features/shadcn/components/ui/select";
 import { Switch } from "@/features/shadcn/components/ui/switch";
-import { cn } from "@/features/shadcn/utils/cn";
 import { updateStorePosDisplaySettingsAction } from "@/features/stores/actions/update-store-pos-display-settings.action";
 import { POS_NOTES_REQUIREMENTS } from "@/features/stores/constants/pos-settings.constants";
 import { usePosAccordionSection } from "@/features/stores/hooks/use-pos-accordion-section";
@@ -35,13 +35,11 @@ export function PosDisplayCard({ storeId, settings }: PosDisplayCardProps) {
 
   const [form, setForm] = useState<PosDisplayFormState>({
     showProductCost: settings.showProductCost,
-    roundTotals: settings.roundTotals,
     notesRequirement: settings.notesRequirement,
   });
 
   const isDirty =
     form.showProductCost !== settings.showProductCost ||
-    form.roundTotals !== settings.roundTotals ||
     form.notesRequirement !== settings.notesRequirement;
 
   function set<K extends keyof PosDisplayFormState>(key: K, value: PosDisplayFormState[K]) {
@@ -69,12 +67,7 @@ export function PosDisplayCard({ storeId, settings }: PosDisplayCardProps) {
                 {t("save")}
               </Button>
             )}
-            <button
-              onClick={toggle}
-              className="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
-            >
-              <ChevronDown className={cn("size-4 transition-transform duration-300", isExpanded && "rotate-180")} />
-            </button>
+            <ExpandToggleButton isExpanded={isExpanded} onToggle={toggle} className="text-muted-foreground" />
           </div>
         }
       />
@@ -89,19 +82,6 @@ export function PosDisplayCard({ storeId, settings }: PosDisplayCardProps) {
               <Switch
                 checked={form.showProductCost}
                 onCheckedChange={(v) => set("showProductCost", v)}
-                disabled={isPending}
-              />
-            }
-          />
-          <Item
-            variant="ghost" rounded="md" padding="md" size="sm" grainy
-            icon={<Hash />} iconVariant="primary"
-            label={t("display.roundTotals.label")}
-            description={t("display.roundTotals.description")}
-            suffix={
-              <Switch
-                checked={form.roundTotals}
-                onCheckedChange={(v) => set("roundTotals", v)}
                 disabled={isPending}
               />
             }

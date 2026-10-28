@@ -15,4 +15,6 @@ export interface ButtonProps
     canGlow?: boolean
     /** Single letter to display as a ShortcutBadge at the button's corner (inline mode only). */
     shortcutKey?: string
+    /** Hides the text label below the `md` breakpoint, leaving only the icon(s) visible. */
+    hideTextOnMobile?: boolean
 }

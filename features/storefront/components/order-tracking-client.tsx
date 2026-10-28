@@ -18,6 +18,7 @@ import { useCallback, useEffect, useRef, useState, useTransition } from 'react'
 
 import { formatNumber } from '@/features/global/utils/format-currency'
 import { Button } from '@/features/shadcn/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/features/shadcn/components/ui/card'
 import { Skeleton } from '@/features/shadcn/components/ui/skeleton'
 import { OrderStatusTimeline } from '@/features/storefront/components/order-status-timeline'
 import { PaymentInstructionsCard } from '@/features/storefront/components/payment-instructions-card'
@@ -163,40 +164,57 @@ export function OrderTrackingClient({ initialData, subdomain }: OrderTrackingCli
         )}
       </div>
 
-      {/* ── Payment: instructions (UNPAID) or confirmation (PAID) ── */}
-      {shouldShowPaymentInstructions && (
-        <PaymentInstructionsCard paymentMethod={data.paymentMethod!} />
-      )}
-      {data.payments.length > 0 && (
-        <PaymentConfirmationCard payments={data.payments} currency={data.currency} t={t} />
-      )}
+      {/* ── Content (order summary + payment) on the left, status
+          timeline on the right — same asymmetric two-column pattern as the
+          checkout form/summary layout. No `items-start` here: the timeline
+          column's wrapper needs to stretch to the row's full height so the
+          sticky timeline has room to stay pinned while the content column
+          scrolls past. ── */}
+      <div className="grid gap-6 lg:grid-cols-[1fr_400px]">
+        <div className="space-y-6">
+          {/* ── Order summary ──────────────────────────────────── */}
+          {isPolling ? (
+            <Skeleton className="h-48 w-full" />
+          ) : (
+            <OrderSummarySectionClient data={data} />
+          )}
 
-      {/* ── Order summary ────────────────────────────────────────── */}
-      {isPolling ? (
-        <Skeleton className="h-48 w-full" />
-      ) : (
-        <OrderSummarySectionClient data={data} />
-      )}
+          {/* ── Payment: instructions (UNPAID) or confirmation (PAID) ── */}
+          {shouldShowPaymentInstructions && (
+            <PaymentInstructionsCard paymentMethod={data.paymentMethod!} />
+          )}
+          {data.payments.length > 0 && (
+            <PaymentConfirmationCard payments={data.payments} currency={data.currency} t={t} />
+          )}
 
-      {/* ── WhatsApp contact ─────────────────────────────────────── */}
-      {whatsappUrl && (
-        <a
-          href={whatsappUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex w-full items-center justify-center gap-2 rounded-lg border border-green-500/40 bg-green-500/5 px-4 py-3 text-sm font-medium text-green-700 transition-colors hover:bg-green-500/10 dark:text-green-400"
+          {/* ── WhatsApp contact ───────────────────────────────── */}
+          {whatsappUrl && (
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex w-full items-center justify-center gap-2 rounded-lg border border-green-500/40 bg-green-500/5 px-4 py-3 text-sm font-medium text-green-700 transition-colors hover:bg-green-500/10 dark:text-green-400"
+            >
+              <WhatsAppIcon className="h-4 w-4" />
+              {t('contact.whatsapp')}
+            </a>
+          )}
+        </div>
+
+        {/* ── Status timeline ─────────────────────────────────── */}
+        <Card
+          className="lg:sticky lg:top-20"
+          style={{ backgroundColor: 'var(--sf-bg)', borderColor: 'color-mix(in srgb, var(--sf-text) 12%, transparent)' }}
         >
-          <WhatsAppIcon className="h-4 w-4" />
-          {t('contact.whatsapp')}
-        </a>
-      )}
-
-      {/* ── Status timeline ──────────────────────────────────────── */}
-      <div className="space-y-3">
-        <h2 className="text-lg font-semibold" style={{ color: 'var(--sf-text)' }}>
-          {t('timeline.title')}
-        </h2>
-        <OrderStatusTimeline events={data.events} />
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base" style={{ color: 'var(--sf-text)' }}>
+              {t('timeline.title')}
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <OrderStatusTimeline events={data.events} fulfillmentType={data.fulfillmentType} />
+          </CardContent>
+        </Card>
       </div>
     </div>
   )
@@ -212,10 +230,7 @@ function OrderSummarySectionClient({ data }: { data: OrderTrackingData }) {
   const sfBorder = { borderColor: 'color-mix(in srgb, var(--sf-text) 12%, transparent)' }
 
   return (
-    <div
-      className="rounded-lg border p-4 space-y-3"
-      style={{ backgroundColor: 'var(--sf-bg)', ...sfBorder }}
-    >
+    <div className="space-y-3">
       <div className="flex items-center justify-between">
         <h2 className="font-semibold" style={{ color: 'var(--sf-text)' }}>
           {t('title')} #{String(data.saleNumber).padStart(4, '0')}

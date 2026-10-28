@@ -27,18 +27,11 @@ import {
   BaseCardHeader,
 } from "@/features/global/components/base-card";
 import { Button } from "@/features/global/components/button/button";
-import { CancelButton } from "@/features/global/components/button/cancel-button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/features/global/components/dialog/dialog";
+import { ConfirmDialog } from "@/features/global/components/dialog/confirm-dialog";
 import { MetaItem } from "@/features/global/components/meta-item";
 import { Text } from "@/features/global/components/typography/text/text";
 import { Title } from "@/features/global/components/typography/title/title";
+import { Typography } from "@/features/global/components/typography/typography/typography";
 import { deleteProductBySubdomainAction } from "@/features/products/actions/delete-product-by-subdomain.action";
 import { updateProductAction } from "@/features/products/actions/update-product.action";
 import {
@@ -141,9 +134,9 @@ export function ProductIdentityCard({
             )}
           </div>
           <div className="shrink-0 flex flex-col items-end gap-px">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground leading-none">
+            <Typography as="span" variant="eyebrow-sm" weight="semibold" className="tracking-wider leading-none">
               {t('products.detail.totalStock')}
-            </span>
+            </Typography>
             <span className="text-sm font-bold text-foreground">
               {product.totalStock} u.
             </span>
@@ -307,38 +300,17 @@ export function ProductIdentityCard({
         </Button>
       </BaseCardFooter>
 
-      <Dialog
+      <ConfirmDialog
         open={isDeleteOpen}
         onOpenChange={setIsDeleteOpen}
-        responsive="drawer-mobile"
-      >
-        <DialogContent size="sm">
-          <DialogHeader>
-            <DialogTitle>
-              {t(PRODUCT_CARD_ROW_MESSAGES.DELETE_CONFIRM_TITLE)}
-            </DialogTitle>
-            <DialogDescription>
-              {t(PRODUCT_CARD_ROW_MESSAGES.DELETE_CONFIRM_DESCRIPTION)}
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <CancelButton
-              size="sm"
-              onClick={() => setIsDeleteOpen(false)}
-              disabled={isPendingDelete || isOptimisticallyDeleting}
-              label={t(PRODUCT_CARD_ROW_MESSAGES.DELETE_CONFIRM_CANCEL)}
-            />
-            <Button
-              variant="destructive"
-              size="sm"
-              onClick={handleDeleteProduct}
-              isLoading={isPendingDelete || isOptimisticallyDeleting}
-            >
-              {t(PRODUCT_CARD_ROW_MESSAGES.DELETE_CONFIRM_ACTION)}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+        title={t(PRODUCT_CARD_ROW_MESSAGES.DELETE_CONFIRM_TITLE)}
+        description={t(PRODUCT_CARD_ROW_MESSAGES.DELETE_CONFIRM_DESCRIPTION)}
+        cancelLabel={t(PRODUCT_CARD_ROW_MESSAGES.DELETE_CONFIRM_CANCEL)}
+        confirmLabel={t(PRODUCT_CARD_ROW_MESSAGES.DELETE_CONFIRM_ACTION)}
+        variant="destructive"
+        isPending={isPendingDelete || isOptimisticallyDeleting}
+        onConfirm={handleDeleteProduct}
+      />
     </BaseCard>
   );
 }

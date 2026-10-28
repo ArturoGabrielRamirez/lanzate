@@ -5,7 +5,9 @@
  * Derived from Prisma types — no manually duplicated interfaces.
  */
 
-import type { Prisma, SaleEvent, SaleEventProduct } from '@prisma/client';
+import type { PrismaTransactionClient } from '@/features/global/types';
+
+import type { Prisma, SaleEvent, SaleEventDiscountType, SaleEventProduct, SaleEventScope } from '@prisma/client';
 import type { ReactNode } from 'react';
 
 
@@ -46,45 +48,110 @@ export interface BundleSelectItem {
 export interface EffectivePriceResult {
   effectivePrice: number;
   eventName: string;
+  saleEventId: string;
 }
 
 export type RunningEventForPricing = Prisma.SaleEventGetPayload<{
   include: {
     saleEventProducts: { select: { productId: true } };
-    bundle: {
-      include: { items: { select: { productId: true } } };
-    };
+    saleEventVariants: { select: { variantId: true } };
   };
 }>;
+
+/** Input for computeEffectivePrice — the single campaign price rule. */
+export interface EffectivePriceInput {
+  /** Catalog price (ProductVariant.price). */
+  listPrice: number;
+  productId: string;
+  /** Variant being priced — campaigns can target picked variants (point 10). */
+  variantId: string;
+  allowPromotions: boolean;
+  /** Candidate campaigns; the rule itself re-checks status and dates against `at`. */
+  events: RunningEventForPricing[];
+  /** Moment to evaluate campaigns at. Defaults to now. */
+  at?: Date;
+}
+
+/** Output of computeEffectivePrice. effectivePrice === listPrice when no campaign applies. */
+export interface EffectivePriceResolution {
+  listPrice: number;
+  effectivePrice: number;
+  eventName: string | null;
+  saleEventId: string | null;
+}
+
+/** Options for resolveEffectivePricesBatch / getRunningEventsForStoreData. */
+export interface ResolveEffectivePricesOptions {
+  /** Moment to evaluate campaigns at. Defaults to now. */
+  at?: Date;
+  /** Run the reads inside an existing transaction. */
+  tx?: PrismaTransactionClient;
+}
+
+/**
+ * Public-safe shape of a running sale event for the storefront promotions
+ * section. Decimal/Date fields are serialized to primitives.
+ */
+export interface StorefrontPromotion {
+  id: string;
+  name: string;
+  discountType: SaleEventDiscountType;
+  scope: SaleEventScope;
+  value: number;
+  endAt: string | null;
+}
+
+/**
+ * One variant/product pair to resolve a price for — input shape shared by
+ * resolveEffectivePricesBatch and the storefront cart price sync action.
+ */
+export interface BatchPriceResolutionItem {
+  variantId: string;
+  productId: string;
+}
+
+/** Result of resolving one variant's effective price against running SaleEvents. */
+export type BatchPriceResolutionResult = EffectivePriceResolution;
+
+/** Input for resolveStorefrontCartPricesAction. */
+export interface ResolveStorefrontCartPricesInput {
+  storeId: string;
+  items: BatchPriceResolutionItem[];
+}
 
 export type { SaleEvent, SaleEventProduct };
 export { SaleEventDiscountType, SaleEventScope, SaleEventStatus } from '@prisma/client';
 
+/** A variant of a campaign target, serialized for client components (point 10). */
+export interface SaleEventVariantOption {
+  id: string;
+  price: number;
+  /** "Rojo / M", or the SKU when the variant has no attributes. */
+  label: string;
+}
+
 /**
- * SaleEvent with full relations for admin UI.
- * variant.price is serialized to `number` (not Decimal) for client component compatibility.
+ * SaleEvent with full relations for admin UI (SALE_EVENT_ADMIN_INCLUDE):
+ * whole products and picked variants, each product with its active variants.
+ * Prices are serialized to `number` (not Decimal) for client components.
  */
 type _RawSaleEventWithProducts = Prisma.SaleEventGetPayload<{
-  include: {
-    saleEventProducts: {
-      include: {
-        product: {
-          include: { variants: { select: { price: true } } };
-        };
-      };
-    };
-    bundle: true;
-  };
+  include: typeof import('@/features/sale-events/data/sale-event-admin-include').SALE_EVENT_ADMIN_INCLUDE;
 }>;
+type _RawTargetProduct = _RawSaleEventWithProducts['saleEventProducts'][number];
+type _RawTargetVariant = _RawSaleEventWithProducts['saleEventVariants'][number];
 
-export type SaleEventWithProducts = Omit<_RawSaleEventWithProducts, 'saleEventProducts'> & {
+export type SaleEventWithProducts = Omit<_RawSaleEventWithProducts, 'saleEventProducts' | 'saleEventVariants'> & {
   saleEventProducts: Array<
-    Omit<_RawSaleEventWithProducts['saleEventProducts'][number], 'product'> & {
-      product: Omit<
-        _RawSaleEventWithProducts['saleEventProducts'][number]['product'],
-        'variants'
-      > & {
-        variants: { price: number }[];
+    Omit<_RawTargetProduct, 'product'> & {
+      product: Omit<_RawTargetProduct['product'], 'variants'> & { variants: SaleEventVariantOption[] };
+    }
+  >;
+  saleEventVariants: Array<
+    Omit<_RawTargetVariant, 'variant'> & {
+      variant: SaleEventVariantOption & {
+        productId: string;
+        product: { id: string; name: string; variants: SaleEventVariantOption[] };
       };
     }
   >;
@@ -152,10 +219,54 @@ export interface SaleEventDetailSheetProps {
   onOpenChange: (open: boolean) => void;
 }
 
+/** One picked product in the campaign form (point 10). */
+export interface SaleEventProductSelection {
+  productId: string;
+  /** 'all' = whole product (new variants included); 'some' = only selectedVariantIds. */
+  mode: 'all' | 'some';
+  selectedVariantIds: string[];
+  /** Every active variant of the product, to detect "all ticked" and drop stale ids. */
+  allVariantIds: string[];
+}
+
+/** What a campaign form selection saves as. */
+export interface BuiltSaleEventTargets {
+  productIds: string[];
+  variantIds: string[];
+  /** Products in "pick variants" mode with none ticked — the form blocks saving. */
+  productsWithoutVariants: string[];
+}
+
+/** Targets of a campaign, flattened for describeSaleEventTargets. */
+export interface SaleEventTargetsForDisplay {
+  products: { id: string; name: string }[];
+  variants: { productId: string; productName: string; label: string }[];
+}
+
+/** Input of validateSaleEventTargetsService. */
+export interface SaleEventTargetsInput {
+  scope: SaleEventScope;
+  productIds?: string[] | null;
+  variantIds?: string[] | null;
+}
+
+/** A picked product in the campaign form, with how its variants are targeted (point 10). */
 export interface SelectedProductDetail {
   id: string;
   name: string;
+  /** Lowest variant price, shown next to the name. */
   price?: number;
+  /** Every active variant of the product. */
+  variants: SaleEventVariantOption[];
+  /** 'all' = whole product (new variants included); 'some' = only selectedVariantIds. */
+  mode: 'all' | 'some';
+  selectedVariantIds: string[];
+}
+
+export interface SaleEventProductTargetRowProps {
+  product: SelectedProductDetail;
+  onRemove: () => void;
+  onChange: (next: SelectedProductDetail) => void;
 }
 
 export interface SaleEventFormProps {

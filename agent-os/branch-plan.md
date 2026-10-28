@@ -5,11 +5,16 @@ Actualizar al abrir/cerrar cada rama.
 
 ---
 
-## Estado actual — 2026-10-15
+## Estado actual — 2026-10-16
 
-### Versión activa: v0.99.1 → en curso: `feature/refund-polish`
+### Versión activa: v0.103.0 — dev estable (ver `audits/pending-review-2026-10-19.md` para el estado de pendientes)
 
-**Rama actual:** `feature/refund-polish` — Botón "Devolver" unificado por método de pago + fix de mpPaymentId en flujo QR
+**Última rama:** `fix/expiry-nav-permission` — ✅ mergeado a dev (v0.101.1)
+
+**Ramas anteriores recientes:**
+- `feature/navi-guide` → ✅ v0.101.0 — Página guía FAQ, hardening expiry (FOR UPDATE, guard rama archivada, guard stock no declarado), modelo AccountNotification, campana notificaciones header
+- `fix/navi-bubble-lies` → ✅ v0.100.5 — Eliminados 4 mensajes/chips mentirosos de Navi (promesas de órdenes sin tool coverage)
+- `feature/refund-polish` — ✅ mergeado a dev (v0.100.4)
 
 #### Scope de `feature/refund-polish`
 
@@ -218,8 +223,9 @@ Para productos con `tracksExpiry = true` y lotes near-expiry, badge discreto en 
 4. `feature/mp-chargeback-dispute` + `feature/mp-point` — pendiente (hardware + decisión de diseño)
 
 ### Próxima prioridad sugerida
-- `feature/refund-polish` ← **EN CURSO** — botón unificado + fix mpPaymentId QR
-- `feature/navi-context-persistence` ← **SIGUIENTE** post refund-polish — chat Navi en Zustand global, selector de tienda desde /dashboard, contexto empleado
+- Ver sección **Deuda técnica — Pendiente de ramas recientes** antes de avanzar con nueva feature
+- `fix/quota-calibration` o `fix/product-expiry-auth` — ver deuda MEDIA acumulada
+- `feature/navi-context-persistence` — chat Navi en Zustand global, selector de tienda desde /dashboard, contexto empleado
 - `feature/fast-product-entry` — carga masiva productos: nombre+precio+stock+Enter, lista acumulativa, batch create
 
 ---
@@ -246,6 +252,10 @@ Para productos con `tracksExpiry = true` y lotes near-expiry, badge discreto en 
 | — | `feature/mp-pos-media` | ✅ v0.97.9 | MEDIA/BAJA deuda: badge comisión QR, tooltip (i), branding SiMercadopago, K shortcut Cuenta MP, cobros en drawer, grid fix |
 | — | `feature/new-styles` | ✅ v0.98.0 (compañero) | Nuevo diseño industrial para listas, card row components, store-card, logo carousel, benefits section, team page |
 | — | `feature/mp-order-refund` | ✅ v0.99.1 | Refund vía API MP post-cancelación, email fallback comprador, banner CancelOrderDialog actualizado |
+| — | `feature/refund-polish` | ✅ v0.100.4 | Botón "Devolver" unificado por método (MP API / manual), hints CARD/TRANSFER, cancel bloqueado en COMPLETED |
+| — | `fix/navi-bubble-lies` | ✅ v0.100.5 | Eliminados mensajes/chips engañosos de Navi que prometían capacidades de órdenes inexistentes |
+| — | `feature/navi-guide` | ✅ v0.101.0 | Guía FAQ, hardening expiry (FOR UPDATE, guards), AccountNotification model, campana header |
+| — | `fix/expiry-nav-permission` | ✅ v0.101.1 | `canSeeExpiry` incluye `can_approve_batch_adjustments`; fix import prisma en expiry data |
 | — | `fix/orders-list-auth` | ✅ v0.77.7 | `getStoreOrdersAction` sin auth |
 | — | `fix/orders-granular-permissions` | ✅ v0.77.8 | Permisos granulares en todas las order actions |
 | — | `fix/mp-webhook-signature` | ✅ v0.77.9 | Webhook unificado + firma HMAC + chargebacks |
@@ -577,9 +587,120 @@ Mostrar "otros locales cobran entre $X y $Y" implica exponer datos financieros d
 
 ---
 
+
+---
+
+## Plan de ramas — pendientes verificados (2026-10-19)
+
+Fuente: `agent-os/audits/pending-review-2026-10-19.md`. Orden de ejecución:
+
+| # | Rama | Cubre | Estado |
+|---|------|-------|--------|
+| 1 | `fix/storefront-fake-reviews` | Rating falso 4.5/23 en página pública de producto; "Cargar más" que no hacía nada; email de reviewers expuesto al cliente | ✅ v0.103.2 |
+| 2 | `fix/expiry-batch-validation` (incluye pos-drawer-i18n) | Lote para producto sin `tracksExpiry` ✅; `p.status` crudo en drawer POS (B8) ✅; enable/disable tracking sin service y key `error.noConnection` (B11) ya estaban resueltos | En curso |
+| 3 | `refactor/global-components-sweep` | `<button>` (64), `<input>` (24), `<select>`/`<textarea>` (13) nativos → globales; revisar `features/shadcn/` (bottom-menu, dynamic-toolbar, discover-button) | Auditoría hecha: `audits/global-components.md` (sub-ramas 3a–3l). 3a ✅ v0.103.4, 3b ✅ v0.103.5, 3c ✅ (v0.104.1, 4 tandas) |
+| 3m | `refactor/industrial-table-shared` | Globals `IndustrialTableHeader` / `IndustrialTableRow` (junto a `IndustrialTableShell`); 10 cabeceras y 10 filas migradas (empleados, invitaciones, productos, órdenes, sucursales, activity-log, vencimientos x2, billing, mis órdenes); borrados los 14 `{false && …}` y los componentes huérfanos `DashboardHeader`, `StorePageHeader`, `ProfilePageHeader`. **No toca la tienda pública** (`tienda.lanzate.app`, el compañero le dará otro estilo) | En curso |
+| 3n | `refactor/industrial-badges` | `Badge` global con estética industrial (opción A elegida: rectángulo, mono en mayúsculas, punto cuadrado de estado en success/danger/warning/info). Variants nuevos `primary`, `violet`, `teal`. Mapas de color de empleados, campañas, activity-log, pagos, suscripción y MP pasaron a variants (sin clases `bg-*-100` sueltas). Billing, marketplace y POS pasaron del Badge de shadcn al global. **No toca la tienda pública**. Constantes de billing/marketplace/badge movidas a `constants/`; activity-log con i18n | ✅ v0.104.4 |
+| 3o | `refactor/badge-leftovers` | Contadores de campanita (`COUNTER_BADGE_CLASSNAME`, `shape="circle"`) y atajos de teclado pasan al `Badge` global; import muerto en `shortcut-hint` y `CATEGORY_COLORS` borrados. Quedan fuera: chips clicables de `options-variants-step` (excepción hasta decidir `SelectableChip` en 3e) y todo `features/storefront` (esperar el nuevo estilo del compañero) | ✅ en PR |
+| 3d | `refactor/native-buttons-icon-link` | Grupos A y B: 11 chevrones de expandir de cards/filas pasan a `ExpandToggleButton` (ahora `onToggle` recibe el evento para `stopPropagation`; label i18n por defecto); 9 botones de solo ícono (cerrar/ignorar, copiar, reiniciar, aviso de solapamiento, info de `number-field`) a `Button ghost icon-xs/sm`; 8 links de texto a `Button variant="link"`; 3 triggers de menú (`navi-store-selector`, `surcharge-field`, fila de reembolso) a `Button`. Nota: el `Button` global fuerza `text-foreground` en `ghost`, por eso los íconos con color propio usan el modificador `!` | ✅ en PR |
+| 3e | `refactor/native-buttons-c-d` | Por tandas. **Tanda 1 ✅ (`refactor/selectable-chip-toggle-group`):** globals `SelectableChip` y `ToggleGroup` (bandeja con aire, opción A) en `features/global/components/`; migrados `card-brand-selector`, `dashboard-mode-toggle` (constantes y tipo movidos a `constants/` y `types/`) y el toggle Entrega/Retiro de `pos-checkout-footer` (de paso se corrigió el guion largo mal codificado). **`variant-selector` queda afuera a propósito:** también lo usa la tienda pública (`storefront/product-add-to-cart-section`); retomarlo cuando llegue el estilo nuevo del compañero. Excepciones documentadas, no se tocan: `selectable-tile` y `generic-step-indicator`. Pendiente de clasificar: `branch-activity-timeline-bar` (24 celdas por hora), lista de tiendas de `navi-store-selector`, toggle de guía markdown de `store-legal-edit-form`, `CollapsibleTrigger` de `checkout-single-step`, carrito de `storefront-home` (tiene TODO), y el grupo C (cookie-banner, forms legales, Navi, expiry, checkout, acordeón de guía) | Tanda 1 ✅ v0.104.8; análisis del resto en `agent-os/audits/native-buttons-c-d.md` (67 botones en 35 archivos; hallazgo: 5 archivos sin uso, entre ellos el checkout de varios pasos, así que no se crea `SelectableCard`; tandas 0, 2, 3, 5, 6, 7). Resumen general del refactor en `agent-os/refactor-log.md` |
+| 3p | `refactor/number-field-stepper-style` | `NumberField` (campo de formulario con − y +) usa el mismo estilo industrial que `NumberStepper` (esquinas rectas, bandeja gris, botones discretos, número en mono). Evaluar aparte la cantidad del carrito del POS (`pos-cart-items`: atajos, animación y sin stock) | ✅ `NumberField` en rama `refactor/number-field-stepper-style`; carrito del POS pendiente |
+| 3q | `refactor/number-field-optional-stepper` | `NumberField` con los botones − y + apagados por defecto y una opción para activarlos. Se activan solo en enteros chicos con tope (días, cantidades de lote, transferir stock). Dinero, porcentajes y recargos quedan como campo de escribir | ✅ v0.104.16 |
+| 3r | `refactor/number-field-unit-select` | Celda con selector desplegable (`DropdownMenu`) dentro de `NumberField`, para recargo (`%`/`$`), peso y medidas. Reemplaza las 4 copias a mano de `options-variants-step` (y las 4 de `edit-variant-form`) y el selector sin caja de `SurchargeField`. Decidido: cambiar la unidad NO convierte el número | ✅ v0.104.17 |
+| 3s | `refactor/payment-method-cards` | Tarjetas de métodos de pago (`PaymentMethodsStep`): `BaseSurface` con esquinas rectas, dos líneas por tarjeta, botón "Configurar" con texto, Cancelar sin rojo y aviso informativo con componente global. | ✅ v0.105.1 |
+| Diferido | `feature/custom-payment-methods-and-customer-accounts` | Método propio con nombre en cada pago (migración chica) y cuenta corriente de clientes (`StoreCustomer`, libro de movimientos, fiado, vínculo con la cuenta de Lanzate, límites de crédito). Análisis en `agent-os/audits/custom-payment-methods-and-customer-accounts.md`. Se retoma al terminar el plan de componentes globales | Diferido |
+| 3t | `refactor/navi-store-selector-shared` | El panel de Navi y `navi-chat-card` comparten `NaviStoreSelector`; la pantalla de bienvenida pasa a `NaviStorePicker`; textos fijos a i18n. Análisis en `agent-os/audits/duplications-tanda-5.md` | ✅ v0.105.2 |
+| 3u | `refactor/markdown-editor-shared` | `useMarkdownOutline` y `MarkdownEditor` globales para los editores legales de plataforma y de tienda (unas 170 líneas menos) | ✅ v0.105.5 |
+| 3k | `refactor/locale-formatting` | Formateo de fechas y números según idioma y zona horaria. Análisis completo en `agent-os/audits/locale-formatting.md` (63 archivos: 29 con `es-AR` fijo, 5 con `es-ES`, 14 sin locale, `date-fns` sin locale que muestra "1 day ago"). Propuesta: núcleo en `features/global` con dos tipos de fecha (instante → zona de negocio, calendario → UTC), hook `useDateFormatter`, `formatRelative` con `Intl`; sub-ramas 3k-a (núcleo + tests), 3k-b (copias locales), 3k-c (`date-fns`), 3k-d (sin locale / `es-ES`), 3k-e (números). Decisiones pendientes: zona fija vs por tienda, `en-US` vs `en-GB`, formato numérico en tablas, emails/PDF. Excluye storefront | Análisis hecho, pendiente |
+| media | (sin nombre todavía) | Unificar las cargas de imagen: qué capacidades lleva cada una (galería, recorte no destructivo por coordenadas, quitar fondo, borrado con confirmación). Análisis primero. Ver `agent-os/refactor-log.md` | Pendiente |
+| 3v | `fix/navi-store-selection` | Navi pregunta la tienda también en el panel flotante y en móvil (antes usaba la primera en silencio); la elección se guarda por sesión del navegador (`sessionStorage`) en vez de para siempre | ✅ v0.105.3 |
+| 3w | `fix/navi-language-and-guardrails` | Idioma de respuesta según el mensaje del usuario, saludo y sugerencias de Navi a i18n, reglas de alcance y seguridad en el prompt (con tests) | ✅ v0.105.4 (falta probar con el servicio de IA activo) |
+| 3f | `refactor/confirm-dialog-adoption`, `fix/confirm-before-destructive`, `refactor/image-lightbox`, `refactor/contact-form-dialog` (propuestas) | Superficies que se abren encima: 9 diálogos de confirmación armados a mano a `ConfirmDialog`; confirmar antes de desconectar MercadoPago, borrar imagen de la galería y borrar tema; `ImageLightbox` global (con Escape, foco y scroll bloqueado); formulario de contacto al `Dialog`. Los drawers de campana van en la 3g. Análisis en `agent-os/audits/overlays-3f.md` | Rama 1 (`confirm-dialog-adoption`) hecha v0.105.6; rama 2 (`confirm-before-destructive`) hecha v0.105.7; rama 3 (`image-lightbox`, con el formulario de contacto) hecha v0.105.8 |
+| 4 | `refactor/design-tokens-and-types` | Colores hardcodeados (87), types dentro de `.tsx` (52), strings sin i18n en Navi y guía (B2/B4) | Pendiente |
+| 5 | `refactor/orders-yup-schemas` | `createOrderRefundAction` y filtros de `getStoreOrdersAction` con Yup (B5/B6) | Pendiente |
+| 6 | `fix/cleanup-is-on-sale` | `isOnSale` en 17 archivos + migración (agrupar con otra rama que toque Prisma) | Pendiente |
+| 7 | `fix/cleanup-todos-and-stubs` | 8 TODOs restantes; página vieja `products/expiry` (solo redirect) | Pendiente |
+| — | `feature/eslint-conventions` | Reglas AST para nativos/types/colores, con el compañero senior; evita que 3 y 4 se reacumulen | Diferida |
+| — | `feature/waitlist-signup` | Subir antes de la 3 si el lanzamiento es pronto | Diferida |
+
+**Decisiones y notas abiertas de la rama 3 (`global-components-sweep`):**
+- Chevrones de expandir sin migrar a `ExpandToggleButton` (3d): `order-card-row`, `payment-card-row`, `product-card-row`, `legal-edit-form`, y otros con `rotate-180`.
+- Chips / tiles de selección (`variant-selector`, `card-brand-selector`, `selectable-tile`): decidir antes de 3e si se crea un `SelectableChip`/`ToggleGroup` global o se documentan como excepción.
+- ESLint con 2 errores previos en `dev` (no de la rama 3): `BellOff` sin usar en `alert-settings-skeleton.tsx` y `StoreThemesManagerHandle` sin usar en `store-themes-manager.tsx`.
+- Archivo local corrupto y gitignored (regla `access-*`): `features/employees/__tests__/access-gating.test.ts` rompe `tsc`/`bun test` en local; borrarlo o rehacerlo.
+- Strings fijos en los diálogos de empleados ("Quitar todos" / "Seleccionar todos", `PERMISSION_LABELS`, placeholder de email): van a la rama de i18n.
+- 3c por tandas ✅ cerrada en v0.104.1: (1) empleados v0.103.7, (2) sale-events v0.103.8, (3) legal + vencimientos v0.103.9, (4) checkout/POS/alertas/filtros v0.104.1. `CheckboxField` global agregado en la tanda 1.
+
+- Tests desactualizados: `bun test features/sales __tests__/features/sales __tests__/features/analytics __tests__/features/activity-log` da 42 fallos que ya existían en `dev` (activity-log data/params/container, servicios de órdenes que loguean, etc.). Rama sugerida: `fix/stale-tests`.
+
+Aparte: tests manuales de `navi-reliability` (ver memoria `project_navi_reliability_pending_tests`).
+
 ## Versión actual
-**v0.99.1** — dev estable
+**v0.103.0** — dev estable
+
+---
+
+## Deuda técnica — Pendiente de ramas recientes
+
+> Items diferidos en audits desde v0.95.0 en adelante. Ordenados por prioridad.
+
+### MEDIA — Resolver antes de la próxima feature mayor
+
+| # | Problema | Origen | Rama sugerida |
+|---|----------|--------|--------------|
+| M1 | `lookupBarcodeAction` sin `requireAuth` — cualquier usuario puede consultar barcodes sin estar autenticado | audit/barcode-cache | `fix/barcode-auth` |
+| M2 | Actions de expiry (`createBatchAction`, `approveBatchAdjustmentAction`, `resolveBatchHoldAction`) usan patrón viejo sin check de tienda cerrada/deshabilitada | audit/product-expiry | `fix/product-expiry-auth` |
+| M3 | `cancelInvitationAction` sin check de ownership — cualquier empleado puede cancelar la invitación de otro | audit/employee-lifecycle | `fix/employee-cancel-invitation` |
+| M4 | `isOnSale` campo muerto en DB — se sigue incluyendo en queries y tipos aunque ya no se usa | audit/product-form-polish | `fix/cleanup-is-on-sale` |
+| M5 | Validación prematura de precio en Step 3 — muestra error antes del primer blur | audit/product-form-polish | `fix/product-form-price-validation` |
+| M6 | "Control de vencimientos" visualmente parece un tercer tipo de producto en el form | audit/product-form-polish | `fix/product-form-expiry-placement` |
+| M7 | Status del producto enterrado en "Avanzado" — no visible sin expandir | audit/product-form-polish | `fix/product-form-status-visibility` |
+| M8 | `trackInventory` en Step 5 desconectado del campo Stock en Step 3 | audit/product-form-polish | `fix/product-form-inventory-flow` |
+
+### BAJA — Backlog técnico
+
+| # | Problema | Origen | Rama sugerida |
+|---|----------|--------|--------------|
+| B1 | `BUBBLE_MESSAGES_BY_ROUTE['/orders']` con mensajes genéricos de placeholder | audit/navi-bubble-lies | `feature/navi-orders-tool` (cuando llegue el tool) |
+| B2 | Bubble messages/chips de Navi hardcodeados en español, no en i18n | audit/navi-bubble-lies | `feature/navi-i18n-strings` |
+| B3 | Guide inline links — agregar chips "Ir a →" en respuestas de la guía | audit/navi-guide | `feature/guide-inline-links` |
+| B4 | Guide content hardcodeado en español (no en messages/*.json) | audit/navi-guide | `feature/guide-i18n` |
+| B5 | `createOrderRefundAction` validaciones inline en inglés, no usa schema Yup | audit/orders-lifecycle | `refactor/orders-refund-schema` |
+| B6 | `getStoreOrdersAction` filtros sin validación Yup | audit/orders-lifecycle | `refactor/orders-filters-schema` |
+| B7 | Órdenes de ex-empleados sin indicador visual en UI | audit/orders-lifecycle | `feature/orders-employee-indicator` |
+| B8 | Estado de cobros MP en drawer POS usa strings crudos en inglés | audit/mp-pos-media | `feature/pos-ux-polish` |
+| B9 | Balance null en sidebar MP sin feedback de error visible | audit/mp-pos-media | `feature/mp-account-v2` |
+| B10 | "Cuenta MP" en sidebar siempre visible (spec: solo si CONNECTED) | audit/mp-pos-media | `feature/mp-account-v2` |
+| B11 | `error.noConnection` — key i18n huérfana | audit/mp-pos-media | próxima rama que toque POS |
+| B12 | Double ez-catalog lookup para prefijo 779 (bug: se consulta dos veces) | audit/barcode-cache | `fix/barcode-cache-779` |
+| B13 | `findBarcodeCache` hace 2 queries separadas en vez de 1 | audit/barcode-cache | `fix/barcode-cache-779` |
+| B14 | SEPA URL hardcodeada en código | audit/barcode-cache | próxima rama barcode |
+| B15 | `'Alguien'` hardcodeado en mensajes de empleado | audit/employee-lifecycle | próxima rama employee |
+| B16 | Sesión Supabase no invalidada al dar de baja empleado | audit/employee-lifecycle | `feature/employee-lifecycle-v2` |
+| B17 | Sin tests de integración para `transferInventoryAction` / `transferInventoryService` | audit/inventory-flux | próxima rama expiry |
+| B18 | `variantId` opcional en `createBatchSchema` (riesgo de regresión null) | audit/product-expiry | próxima rama expiry |
+
+---
 
 ### Deuda técnica abierta de `feature/mp-order-refund` (audit 2026-10-14)
 
-Integrada en `feature/refund-polish` (BAJA items incluidos en el scope de esa rama).
+Resuelta en `feature/refund-polish` — BAJA items incluidos en el scope de esa rama. Audit limpio ✅.
+
+---
+
+## Backlog: Reseñas de producto (`feature/product-reviews-ui`) — análisis 2026-10-19
+
+**Estado en Prisma/código:**
+- `ProductReview` existe: rating, título, cuerpo, `status` (`PENDING` / `APPROVED` / `REJECTED`). `@@unique([userId, orderItemId])`: solo opina quien compró, una vez por ítem.
+- Existe `create-review.service` / `create-review.data`, pero ningún flujo lo llama.
+- Lectura lista: la página de producto muestra reseñas `APPROVED` con paginación (v0.103.2). Hoy sale vacía.
+
+**Qué falta (rama de tamaño medio, sin migración):**
+1. Action pública de crear reseña con schema Yup + auth.
+2. Formulario visible para el comprador en órdenes completadas.
+3. Vista de moderación en la tienda (aprobar / rechazar), con permiso a definir.
+
+**Reseñas de Google Maps (descartado para producto):**
+- Places API devuelve pocas reseñas por lugar (unas 5, a confirmar), son del local y no del producto, y los términos de Google exigen atribución y limitan guardarlas.
+- Solo tendría sentido en una página de la tienda, no en productos.
+- **Recomendación:** UI propia.

@@ -8,6 +8,7 @@ import type { CheckoutPaymentMethod } from '@/features/sales/types/checkout-form
 import type { OrderListItem } from '@/features/sales/types/order-listing.types'
 import type { CheckoutMode, PosPaymentMethod } from '@/features/sales/types/order-management.types'
 import type { CartItem, PosBranch, PosVariantResult } from '@/features/sales/types/pos.types'
+import type { BranchPaymentMethodRow } from '@/features/stores/types/branch-payment-methods.types'
 
 export interface ChannelBadgeProps {
   channel: string;
@@ -15,30 +16,6 @@ export interface ChannelBadgeProps {
 
 export interface PaymentStatusBadgeProps {
   status: string;
-}
-
-export interface OrderLifecycleStatusSelectProps {
-  value: string;
-  onChange: (value: string) => void;
-  className?: string;
-  open?: boolean;
-  onOpenChange?: (open: boolean) => void;
-}
-
-export interface OrderPaymentStatusSelectProps {
-  value: string;
-  onChange: (value: string) => void;
-  className?: string;
-  open?: boolean;
-  onOpenChange?: (open: boolean) => void;
-}
-
-export interface OrderChannelSelectProps {
-  value: string;
-  onChange: (value: string) => void;
-  className?: string;
-  open?: boolean;
-  onOpenChange?: (open: boolean) => void;
 }
 
 export interface OrderFiltersProps {
@@ -101,8 +78,10 @@ export interface PosCheckoutFooterProps {
   cartItems: CartItem[]
   taxRate: number
   fulfillmentType: 'PICKUP' | 'DELIVERY'
-  shippingCost: number
-  shippingFlatRate: number | null
+  /** Server cart preview totals (or the local estimate). */
+  totals: import('@/features/sales/types/order-totals.types').OrderTotals
+  /** The last preview failed — totals are a local estimate. */
+  isEstimated: boolean
   minimumOrderAmount?: number | null
   onFulfillmentToggle: () => void
   onCheckout: () => void
@@ -137,8 +116,19 @@ export interface PosSearchResultsProps {
   onSelectIndex?: (index: number) => void
 }
 
+export interface UseSurchargedPaymentRowsInput {
+  /** The sale without surcharges (server preview): products after discounts + tax + shipping. */
+  orderTotal: number
+  /** Branch payment methods — their surcharges apply to the rows (point 14). */
+  branchPaymentMethods: BranchPaymentMethodRow[] | null | undefined
+  modeRequiresPayment: boolean
+}
+
 export interface PaymentItemProps {
-  cartTotal: number
+  /** Order total (server preview): products after discounts + tax + shipping. */
+  orderTotal: number
+  /** Branch payment methods — their surcharges apply to the rows (point 14). */
+  branchPaymentMethods: BranchPaymentMethodRow[] | null | undefined
   activeMethods: CheckoutPaymentMethod[]
   methodLabels: Record<string, string>
   multiplePaymentsEnabled: boolean
@@ -161,4 +151,16 @@ export interface PosCheckoutDialogProps {
     mode: CheckoutMode,
     payments: Array<{ method: PosPaymentMethod; amount: number }>
   ) => void
+}
+
+export interface PosOfflineQueueBannerProps {
+  queue: import('@/features/sales/types/offline-queue.types').OfflineQueueState
+  onOpen: () => void
+}
+
+export interface PosOfflineQueueDrawerProps {
+  queue: import('@/features/sales/types/offline-queue.types').OfflineQueueState
+  storeId: string | null
+  open: boolean
+  onClose: () => void
 }

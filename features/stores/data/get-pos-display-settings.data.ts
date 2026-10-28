@@ -1,7 +1,7 @@
 import type { PosDisplaySettingsRow } from "@/features/stores/types/pos-settings.types";
 import { prisma } from "@/lib/prisma";
 
-const DISPLAY_SELECT = { id: true, storeId: true, showProductCost: true, roundTotals: true, notesRequirement: true } as const;
+const DISPLAY_SELECT = { id: true, storeId: true, showProductCost: true, notesRequirement: true } as const;
 
 export async function getPosDisplaySettingsData(
   storeId: string,

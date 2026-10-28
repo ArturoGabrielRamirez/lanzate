@@ -5,29 +5,24 @@ import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useState, useTransition } from 'react'
+import { SiMercadopago } from 'react-icons/si'
 import { toast } from 'sonner'
 
+import { Badge } from '@/features/global/components/badge/badge'
 import { BaseCard, BaseCardContent, BaseCardHeader } from '@/features/global/components/base-card'
 import { Button } from '@/features/global/components/button/button'
-import { buttonVariants } from '@/features/shadcn/components/ui/button'
-import { cn } from '@/features/shadcn/utils/cn'
+import { ConfirmDialog } from '@/features/global/components/dialog/confirm-dialog'
 import { disconnectMercadoPagoAction } from '@/features/marketplace/actions/disconnect-mercadopago.action'
 import { getMercadoPagoConnectionStatusAction } from '@/features/marketplace/actions/get-mercadopago-connection-status.action'
 import { initiateMercadoPagoConnectAction } from '@/features/marketplace/actions/initiate-mercadopago-connect.action'
 import { MARKETPLACE_COMMISSION_BY_PLAN } from '@/features/marketplace/constants/commission.constants'
+import { MP_CONNECTION_BADGE_VARIANTS } from '@/features/marketplace/constants/mp-connection.constants'
 import type { MercadoPagoConnectCardProps } from '@/features/marketplace/types/components'
-import { Badge } from '@/features/shadcn/components/ui/badge'
+import { buttonVariants } from '@/features/shadcn/components/ui/button'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/features/shadcn/components/ui/tooltip'
-import { SiMercadopago } from 'react-icons/si'
+import { cn } from '@/features/shadcn/utils/cn'
 
-import type { MpConnectionStatus } from '@prisma/client'
 
-const BADGE_VARIANT_BY_STATUS: Record<MpConnectionStatus, 'default' | 'secondary' | 'destructive' | 'outline'> = {
-  CONNECTED: 'default',
-  PENDING: 'secondary',
-  NEEDS_REAUTH: 'destructive',
-  DISCONNECTED: 'outline',
-}
 
 export function MercadoPagoConnectCard({ storeId, initialStatus, accountType, subdomain, locale }: MercadoPagoConnectCardProps) {
   const t = useTranslations('store.settings.payments.mercadopagoConnect')
@@ -35,6 +30,7 @@ export function MercadoPagoConnectCard({ storeId, initialStatus, accountType, su
   const [isConnecting, startConnecting] = useTransition()
   const [isDisconnecting, startDisconnecting] = useTransition()
   const [isRefreshing, startRefreshing] = useTransition()
+  const [isDisconnectOpen, setIsDisconnectOpen] = useState(false)
   const searchParams = useSearchParams()
   const didShowCallbackToast = useRef(false)
 
@@ -66,6 +62,7 @@ export function MercadoPagoConnectCard({ storeId, initialStatus, accountType, su
   function handleDisconnect() {
     startDisconnecting(async () => {
       const result = await disconnectMercadoPagoAction(storeId)
+      setIsDisconnectOpen(false)
       if (result.hasError) {
         toast.error(t('disconnectError'))
         return
@@ -110,7 +107,7 @@ export function MercadoPagoConnectCard({ storeId, initialStatus, accountType, su
               {t(`status.${status.status}`)}
             </Badge>
           ) : (
-            <Badge variant={BADGE_VARIANT_BY_STATUS[status.status]}>
+            <Badge variant={MP_CONNECTION_BADGE_VARIANTS[status.status]}>
               {t(`status.${status.status}`)}
             </Badge>
           )
@@ -193,7 +190,7 @@ export function MercadoPagoConnectCard({ storeId, initialStatus, accountType, su
               <Button
                 variant="destructive"
                 size="sm"
-                onClick={handleDisconnect}
+                onClick={() => setIsDisconnectOpen(true)}
                 isLoading={isDisconnecting}
                 disabled={isBusy}
               >
@@ -209,6 +206,17 @@ export function MercadoPagoConnectCard({ storeId, initialStatus, accountType, su
           )}
         </div>
       </BaseCardContent>
+
+      <ConfirmDialog
+        open={isDisconnectOpen}
+        onOpenChange={setIsDisconnectOpen}
+        title={t('disconnectConfirmTitle')}
+        description={t('disconnectConfirmDescription')}
+        confirmLabel={t('disconnectConfirmAction')}
+        variant="destructive"
+        isPending={isDisconnecting}
+        onConfirm={handleDisconnect}
+      />
     </BaseCard>
   )
 }

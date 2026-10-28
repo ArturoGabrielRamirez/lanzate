@@ -5,7 +5,10 @@
  *
  * Shared form body for Create and Edit sale event dialogs.
  * Handles all field state via react-hook-form + Yup.
- * Conditionally renders the product multi-select when scope=SPECIFIC_PRODUCTS.
+ * Conditionally renders the product multi-select when scope=SPECIFIC_PRODUCTS;
+ * each picked product with several variants can target all of them or only
+ * some (point 10). The selection is turned into productIds / variantIds with
+ * buildSaleEventTargets.
  *
  * Product search uses useSaleEventProductSearch (debounced, server-side)
  * instead of loading all products upfront.
@@ -17,8 +20,12 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { FormProvider, type Resolver, useForm, useWatch } from 'react-hook-form';
 
+import { InputField } from '@/features/global/components/form/input-field';
 import { NumberField } from '@/features/global/components/form/number-field';
+import { SelectField } from '@/features/global/components/form/select-field';
 import { formatNumber } from '@/features/global/utils/format-currency';
+import { getVariantDisplayLabel } from '@/features/product-expiry/utils/get-variant-display-label';
+import { SaleEventProductTargetRow } from '@/features/sale-events/components/sale-event-product-target-row';
 import {
   DISCOUNT_TYPE_LABELS,
   SCOPE_LABELS,
@@ -28,15 +35,13 @@ import { createSaleEventSchema } from '@/features/sale-events/schemas/sale-event
 import type { CreateSaleEventInput } from '@/features/sale-events/schemas/sale-event.schema';
 import type { SaleEventFormProps, SelectedProductDetail } from '@/features/sale-events/types';
 import { SaleEventDiscountType, SaleEventScope } from '@/features/sale-events/types';
+import { buildSaleEventTargets } from '@/features/sale-events/utils/build-sale-event-targets';
+import { fromDatetimeLocalValue, toDatetimeLocalValue } from '@/features/sale-events/utils/datetime-local';
+import { Checkbox } from '@/features/shadcn/components/ui/checkbox';
+import { Field, FieldError, FieldLabel } from '@/features/shadcn/components/ui/field';
+import { Input } from '@/features/shadcn/components/ui/input';
+import { Label } from '@/features/shadcn/components/ui/label';
 import { Skeleton } from '@/features/shadcn/components/ui/skeleton';
-
-/** Format a Date (or string/undefined) to the `datetime-local` input format */
-function toDatetimeLocal(date?: Date | string | null): string {
-  if (!date) return '';
-  const d = new Date(date);
-  if (isNaN(d.getTime())) return '';
-  return d.toISOString().slice(0, 16);
-}
 
 function readDraft(key: string): Partial<CreateSaleEventInput> | null {
   try {
@@ -49,8 +54,22 @@ function readDraft(key: string): Partial<CreateSaleEventInput> | null {
 
 function saveDraft(key: string, values: Partial<CreateSaleEventInput>) {
   try {
-    localStorage.setItem(key, JSON.stringify(values));
+    // Targets are not drafted: the picked products' names and variants are not
+    // stored, so a restored draft would carry ids the form can't show.
+    const draft = { ...values };
+    delete draft.productIds;
+    delete draft.variantIds;
+    localStorage.setItem(key, JSON.stringify(draft));
   } catch {}
+}
+
+function toSelection(product: SelectedProductDetail) {
+  return {
+    productId: product.id,
+    mode: product.variants.length > 1 ? product.mode : ('all' as const),
+    selectedVariantIds: product.selectedVariantIds,
+    allVariantIds: product.variants.map((v) => v.id),
+  };
 }
 
 function clearDraft(key: string) {
@@ -64,7 +83,6 @@ export function SaleEventForm({
   defaultValues,
   initialSelectedProducts = [],
   onSubmit,
-  isPending = false,
   draftKey,
 }: SaleEventFormProps) {
   const t = useTranslations('store.saleEvents');
@@ -88,6 +106,7 @@ export function SaleEventForm({
       startAt: undefined,
       endAt: undefined,
       productIds: [],
+      variantIds: [],
       ...savedDraft,    // draft fills in (lower priority)
       ...defaultValues, // passed-in values always win (edit mode)
     },
@@ -98,21 +117,17 @@ export function SaleEventForm({
     handleSubmit,
     control,
     setValue,
+    setError,
     formState: { errors },
   } = methods;
 
   const discountType = useWatch({ control, name: 'discountType' });
   const scope = useWatch({ control, name: 'scope' });
-  const selectedProductIds = (useWatch({ control, name: 'productIds' }) ?? []) as string[];
+  const selectedProductIds = selectedProductDetails.map((p) => p.id);
 
   const isPercentage = discountType === SaleEventDiscountType.PERCENTAGE;
 
-  const valueLabel =
-    discountType === SaleEventDiscountType.PERCENTAGE
-      ? t('form.valueLabelPct')
-      : discountType === SaleEventDiscountType.COMBO_PRICE
-      ? t('form.valueLabelCombo')
-      : t('form.valueLabelFixed');
+  const valueLabel = isPercentage ? t('form.valueLabelPct') : t('form.valueLabelFixed');
 
   // Save draft to localStorage whenever form values change
   const watchedValues = useWatch({ control });
@@ -126,25 +141,29 @@ export function SaleEventForm({
     saveDraft(draftKey, watchedValues as Partial<CreateSaleEventInput>);
   }, [watchedValues, draftKey]);
 
-  function toggleProductId(productId: string, detail?: SelectedProductDetail) {
-    if (selectedProductIds.includes(productId)) {
-      setValue('productIds', selectedProductIds.filter((id) => id !== productId), { shouldValidate: true });
-      setSelectedProductDetails((prev) => prev.filter((p) => p.id !== productId));
-    } else {
-      setValue('productIds', [...selectedProductIds, productId], { shouldValidate: true });
-      if (detail) {
-        setSelectedProductDetails((prev) => [...prev, detail]);
-      }
-    }
+  /** Keeps productIds / variantIds in sync with the picked products and their variant mode. */
+  function updateSelection(next: SelectedProductDetail[]) {
+    setSelectedProductDetails(next);
+    const targets = buildSaleEventTargets(next.map(toSelection));
+    setValue('productIds', targets.productIds, { shouldValidate: true });
+    setValue('variantIds', targets.variantIds, { shouldValidate: true });
   }
 
   function handleFormSubmit(data: CreateSaleEventInput) {
+    // "Pick variants" with none ticked: the row already shows why
+    if (
+      data.scope === SaleEventScope.SPECIFIC_PRODUCTS &&
+      buildSaleEventTargets(selectedProductDetails.map(toSelection)).productsWithoutVariants.length > 0
+    ) {
+      setError('productIds', { message: t('form.variantsRequired') });
+      return;
+    }
     if (draftKey) clearDraft(draftKey);
     onSubmit(data);
   }
 
-  /** Map ProductListItem[] to SelectOption[] inline for the checkbox list */
-  const productOptions = productResults
+  /** Map ProductListItem[] to picked-product details (all variants by default) */
+  const productOptions: SelectedProductDetail[] = productResults
     .filter((p) => p.status !== 'ARCHIVED')
     .map((p) => {
       const prices = p.variants.map((v) => v.price).filter((pr) => pr > 0);
@@ -152,6 +171,9 @@ export function SaleEventForm({
         id: p.id,
         name: p.name,
         price: prices.length > 0 ? Math.min(...prices) : undefined,
+        variants: p.variants.map((v) => ({ id: v.id, price: v.price, label: getVariantDisplayLabel({ sku: v.sku, attributeValues: v.attributeValues ?? [] }) })),
+        mode: 'all',
+        selectedVariantIds: [],
       };
     });
 
@@ -163,43 +185,23 @@ export function SaleEventForm({
       className="space-y-4 py-2"
     >
       {/* Name */}
-      <div className="space-y-1">
-        <label htmlFor="se-name" className="text-sm font-medium">
-          {t('form.name')} <span className="text-destructive">*</span>
-        </label>
-        <input
-          id="se-name"
-          type="text"
-          {...register('name')}
-          placeholder={t('form.namePlaceholder')}
-          className="w-full rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-        />
-        {errors.name && (
-          <p className="text-xs text-destructive">{errors.name.message}</p>
-        )}
-      </div>
+      <InputField
+        name="name"
+        label={t('form.name')}
+        placeholder={t('form.namePlaceholder')}
+        isRequired
+      />
 
       {/* Discount Type + Value row */}
       <div className="grid grid-cols-2 gap-3">
-        <div className="space-y-1">
-          <label htmlFor="se-discountType" className="text-sm font-medium">
-            {t('form.discountType')} <span className="text-destructive">*</span>
-          </label>
-          <select
-            id="se-discountType"
-            {...register('discountType')}
-            className="w-full rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-          >
-            {Object.entries(DISCOUNT_TYPE_LABELS).map(([key, label]) => (
-              <option key={key} value={key}>
-                {label}
-              </option>
-            ))}
-          </select>
-          {errors.discountType && (
-            <p className="text-xs text-destructive">{errors.discountType.message}</p>
-          )}
-        </div>
+        <SelectField
+          name="discountType"
+          label={t('form.discountType')}
+          options={Object.entries(DISCOUNT_TYPE_LABELS)
+            .filter(([value]) => value !== SaleEventDiscountType.COMBO_PRICE)
+            .map(([value, label]) => ({ value, label }))}
+          isRequired
+        />
 
         <NumberField
           name="value"
@@ -207,7 +209,7 @@ export function SaleEventForm({
           isRequired
           prefix={!isPercentage ? '$' : undefined}
           suffix={isPercentage ? '%' : undefined}
-          min={0}
+          min={isPercentage ? 1 : 0.01}
           max={isPercentage ? 100 : undefined}
           step={1}
           allowDecimals={!isPercentage}
@@ -215,42 +217,30 @@ export function SaleEventForm({
       </div>
 
       {/* Scope */}
-      <div className="space-y-1">
-        <label htmlFor="se-scope" className="text-sm font-medium">
-          {t('form.scope')} <span className="text-destructive">*</span>
-        </label>
-        <select
-          id="se-scope"
-          {...register('scope')}
-          className="w-full rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-        >
-          {Object.entries(SCOPE_LABELS)
-            .filter(([key]) => key !== SaleEventScope.BUNDLE)
-            .map(([key, label]) => (
-              <option key={key} value={key}>
-                {label}
-              </option>
-            ))}
-        </select>
-        {errors.scope && (
-          <p className="text-xs text-destructive">{errors.scope.message}</p>
-        )}
-      </div>
+      <SelectField
+        name="scope"
+        label={t('form.scope')}
+        options={Object.entries(SCOPE_LABELS)
+          .filter(([value]) => value !== SaleEventScope.BUNDLE)
+          .map(([value, label]) => ({ value, label }))}
+        isRequired
+      />
 
       {/* Product multi-select — only when scope=SPECIFIC_PRODUCTS */}
       {scope === SaleEventScope.SPECIFIC_PRODUCTS && (
         <div className="space-y-1">
-          <label className="text-sm font-medium">
+          <Label>
             {t('form.productIds')} <span className="text-destructive">*</span>
-          </label>
+          </Label>
 
           {/* Search input — drives the lazy product search hook */}
-          <input
-            type="text"
+          <InputField
+            label={t('form.productIds')}
+            hideLabel
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => setQuery(e.currentTarget.value)}
             placeholder={t('form.productSearchPlaceholder')}
-            className="w-full rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+            inputMode="search"
           />
 
           {/* Persistent selected products — always visible when there are selections */}
@@ -260,23 +250,14 @@ export function SaleEventForm({
                 {t('form.selectedProductsLabel')} ({selectedProductDetails.length})
               </p>
               {selectedProductDetails.map((product) => (
-                <label
+                <SaleEventProductTargetRow
                   key={product.id}
-                  className="flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-sm hover:bg-muted"
-                >
-                  <input
-                    type="checkbox"
-                    checked
-                    onChange={() => toggleProductId(product.id)}
-                    className="rounded border-border"
-                  />
-                  <span className="flex-1">{product.name}</span>
-                  {product.price !== undefined && (
-                    <span className="text-xs text-muted-foreground">
-                      ${formatNumber(product.price)}
-                    </span>
-                  )}
-                </label>
+                  product={product}
+                  onRemove={() => updateSelection(selectedProductDetails.filter((p) => p.id !== product.id))}
+                  onChange={(next) =>
+                    updateSelection(selectedProductDetails.map((p) => (p.id === product.id ? next : p)))
+                  }
+                />
               ))}
             </div>
           )}
@@ -308,15 +289,13 @@ export function SaleEventForm({
                 productOptions
                   .filter((p) => !selectedProductIds.includes(p.id))
                   .map((product) => (
-                    <label
+                    <Label
                       key={product.id}
                       className="flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-sm hover:bg-muted"
                     >
-                      <input
-                        type="checkbox"
+                      <Checkbox
                         checked={false}
-                        onChange={() => toggleProductId(product.id, { id: product.id, name: product.name, price: product.price })}
-                        className="rounded border-border"
+                        onCheckedChange={() => updateSelection([...selectedProductDetails, product])}
                       />
                       <span className="flex-1">{product.name}</span>
                       {product.price !== undefined && (
@@ -324,7 +303,7 @@ export function SaleEventForm({
                           ${formatNumber(product.price)}
                         </span>
                       )}
-                    </label>
+                    </Label>
                   ))
               )}
             </div>
@@ -340,37 +319,31 @@ export function SaleEventForm({
 
       {/* Dates row */}
       <div className="grid grid-cols-2 gap-3">
-        <div className="space-y-1">
-          <label htmlFor="se-startAt" className="text-sm font-medium">
+        <Field data-invalid={!!errors.startAt}>
+          <FieldLabel htmlFor="se-startAt">
             {t('form.startAt')} <span className="text-destructive">*</span>
-          </label>
-          <input
+          </FieldLabel>
+          <Input
             id="se-startAt"
             type="datetime-local"
-            {...register('startAt', { setValueAs: (v: string) => (v ? new Date(v) : undefined) })}
-            defaultValue={toDatetimeLocal(defaultValues?.startAt as Date | undefined)}
-            className="w-full rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+            aria-invalid={!!errors.startAt}
+            {...register('startAt', { setValueAs: (v: string) => fromDatetimeLocalValue(v) })}
+            defaultValue={toDatetimeLocalValue(defaultValues?.startAt as Date | undefined)}
           />
-          {errors.startAt && (
-            <p className="text-xs text-destructive">{errors.startAt.message}</p>
-          )}
-        </div>
+          <FieldError errors={[errors.startAt]} />
+        </Field>
 
-        <div className="space-y-1">
-          <label htmlFor="se-endAt" className="text-sm font-medium">
-            {t('form.endAt')}
-          </label>
-          <input
+        <Field data-invalid={!!errors.endAt}>
+          <FieldLabel htmlFor="se-endAt">{t('form.endAt')}</FieldLabel>
+          <Input
             id="se-endAt"
             type="datetime-local"
-            {...register('endAt', { setValueAs: (v: string) => (v ? new Date(v) : undefined) })}
-            defaultValue={toDatetimeLocal(defaultValues?.endAt as Date | undefined)}
-            className="w-full rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+            aria-invalid={!!errors.endAt}
+            {...register('endAt', { setValueAs: (v: string) => fromDatetimeLocalValue(v) })}
+            defaultValue={toDatetimeLocalValue(defaultValues?.endAt as Date | undefined)}
           />
-          {errors.endAt && (
-            <p className="text-xs text-destructive">{errors.endAt.message}</p>
-          )}
-        </div>
+          <FieldError errors={[errors.endAt]} />
+        </Field>
       </div>
     </form>
     </FormProvider>

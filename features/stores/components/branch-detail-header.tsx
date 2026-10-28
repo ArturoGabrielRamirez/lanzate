@@ -10,7 +10,6 @@ import {
     BaseCardHeader,
 } from "@/features/global/components/base-card";
 import { CopyButton } from "@/features/global/components/button/copy-button";
-import { Text } from "@/features/global/components/typography/text/text";
 import { Title } from "@/features/global/components/typography/title/title";
 import { cn } from "@/features/shadcn/utils/cn";
 import { BranchEditTrigger } from "@/features/stores/components/branch-edit-trigger";
@@ -39,15 +38,8 @@ export async function BranchDetailHeader({ branch, subdomain }: BranchDetailHead
                     <div className="flex items-center gap-2">
                         <Title size="sm" className="capitalize">{branch.name}</Title>
                         {branch.isMain && (
-                            <Badge
-                                variant="outline"
-                                size="sm"
-                                showDot
-                                className="lowercase text-amber-400 border-amber-300 bg-amber-50 dark:bg-amber-900/20"
-                            >
-                                <Text size="2xs">
-                                    {t("mainBadge")}
-                                </Text>
+                            <Badge variant="primary" size="sm" showDot>
+                                {t("mainBadge")}
                             </Badge>
                         )}
                     </div>

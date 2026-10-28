@@ -13,14 +13,18 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { Pencil } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useTransition } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
+import { FormProvider, useForm, useWatch } from 'react-hook-form';
 import { toast } from 'sonner';
 
 import { editEmployeeAction } from '@/features/employees/actions/edit-employee.action';
 import { PERMISSION_KEYS, PERMISSION_LABELS } from '@/features/employees/constants';
 import { editEmployeeSchema } from '@/features/employees/schemas/employee.schema';
 import { StoreEmployeeRole } from '@/features/employees/types';
-import type { EditEmployeeDialogProps } from '@/features/employees/types/employee.types';
+import type {
+  EditEmployeeDialogProps,
+  EditEmployeeFormValues,
+  StoreEmployeePermissions,
+} from '@/features/employees/types/employee.types';
 import { Button } from '@/features/global/components/button/button';
 import { CancelButton } from '@/features/global/components/button/cancel-button';
 import {
@@ -31,6 +35,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
+import { CheckboxField } from '@/features/global/components/form/checkbox-field';
+import { InputField } from '@/features/global/components/form/input-field';
+import { NumberField } from '@/features/global/components/form/number-field';
+import { SelectField } from '@/features/global/components/form/select-field';
 import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 
 export function EditEmployeeDialog({ employee, subdomain, open, onOpenChange }: EditEmployeeDialogProps) {
@@ -40,34 +48,22 @@ export function EditEmployeeDialog({ employee, subdomain, open, onOpenChange }: 
   const employeeName =
     employee.user.displayName ?? employee.user.username ?? employee.user.email;
 
-  const {
-    register,
-    handleSubmit,
-    control,
-    setValue,
-    formState: { errors },
-    // yupResolver with optional fields produces a narrower inferred type; omitting the generic avoids TS2322
-  } = useForm({
+  const methods = useForm<EditEmployeeFormValues>({
+    // yupResolver with optional fields produces a narrower inferred type than the form values
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     resolver: yupResolver(editEmployeeSchema) as any,
     defaultValues: {
       role: employee.role,
-      can_create_orders: employee.can_create_orders,
-      can_update_orders: employee.can_update_orders,
-      can_create_products: employee.can_create_products,
-      can_update_products: employee.can_update_products,
-      can_manage_stock: employee.can_manage_stock,
-      can_process_refunds: employee.can_process_refunds,
-      can_view_reports: employee.can_view_reports,
-      can_manage_employees: employee.can_manage_employees,
-      can_manage_branches: employee.can_manage_branches,
-      can_manage_store: employee.can_manage_store,
-      can_manage_promotions: employee.can_manage_promotions,
+      // Built from PERMISSION_KEYS so a permission missing here can never silently reset to false on save
+      ...Object.fromEntries(
+        PERMISSION_KEYS.map((key) => [key, Boolean(employee[key as keyof typeof employee])]),
+      ),
       position: employee.position ?? '',
       department: employee.department ?? '',
-      salary: employee.salary ?? undefined,
+      salary: employee.salary ?? 0,
     },
   });
+  const { handleSubmit, control, setValue } = methods;
 
   function onSubmit(data: Record<string, unknown>) {
     startTransition(async () => {
@@ -84,12 +80,13 @@ export function EditEmployeeDialog({ employee, subdomain, open, onOpenChange }: 
 
   const tEmp = useTranslations('store.employees.editDialog');
 
-  const permissionValues = useWatch({ control, name: PERMISSION_KEYS as unknown as 'can_create_orders'[] });
+  const permissionKeys = PERMISSION_KEYS as Array<keyof StoreEmployeePermissions>;
+  const permissionValues = useWatch({ control, name: permissionKeys });
   const allChecked = permissionValues.every(Boolean);
 
   function toggleAll() {
     const next = !allChecked;
-    PERMISSION_KEYS.forEach((key) => setValue(key as Parameters<typeof setValue>[0], next));
+    permissionKeys.forEach((key) => setValue(key, next));
   }
 
   return (
@@ -105,46 +102,27 @@ export function EditEmployeeDialog({ employee, subdomain, open, onOpenChange }: 
           </DialogDescription>
         </DialogHeader>
 
+        <FormProvider {...methods}>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 py-2">
-          <div className="space-y-1">
-            <label htmlFor="edit-role" className="text-sm font-medium">
-              {tEmp('roleLabel')}
-            </label>
-            <select
-              id="edit-role"
-              {...register('role')}
-              className="w-full rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-            >
-              <option value={StoreEmployeeRole.EMPLOYEE}>{tEmp('roleEmployee')}</option>
-              <option value={StoreEmployeeRole.MANAGER}>{tEmp('roleManager')}</option>
-            </select>
-            {errors.role && (
-              <p className="text-xs text-destructive">{String(errors.role.message)}</p>
-            )}
-          </div>
+          <SelectField
+            name="role"
+            label={tEmp('roleLabel')}
+            options={[
+              { value: StoreEmployeeRole.EMPLOYEE, label: tEmp('roleEmployee') },
+              { value: StoreEmployeeRole.MANAGER, label: tEmp('roleManager') },
+            ]}
+          />
 
           <fieldset className="space-y-2">
             <div className="flex items-center justify-between">
               <legend className="text-sm font-medium">{tEmp('permissionsLabel')}</legend>
-              <button
-                type="button"
-                onClick={toggleAll}
-                className="text-xs text-primary hover:underline"
-              >
+              <Button type="button" variant="link" size="xs" onClick={toggleAll}>
                 {allChecked ? 'Quitar todos' : 'Seleccionar todos'}
-              </button>
+              </Button>
             </div>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {PERMISSION_KEYS.map((key) => (
-                <label key={key} className="flex cursor-pointer items-center gap-2 text-sm">
-                  <input
-                    type="checkbox"
-                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                    {...register(key as any)}
-                    className="rounded border-border"
-                  />
-                  {PERMISSION_LABELS[key]}
-                </label>
+                <CheckboxField key={key} name={key} label={PERMISSION_LABELS[key]} />
               ))}
             </div>
           </fieldset>
@@ -152,48 +130,24 @@ export function EditEmployeeDialog({ employee, subdomain, open, onOpenChange }: 
           <div className="space-y-3">
             <h4 className="text-sm font-medium">{tEmp('hrDataLabel')}</h4>
             <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1">
-                <label htmlFor="edit-position" className="text-xs font-medium text-muted-foreground">
-                  {tEmp('positionLabel')}
-                </label>
-                <input
-                  id="edit-position"
-                  type="text"
-                  {...register('position')}
-                  className="w-full rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-                  placeholder={tEmp('positionPlaceholder')}
-                />
-              </div>
-              <div className="space-y-1">
-                <label
-                  htmlFor="edit-department"
-                  className="text-xs font-medium text-muted-foreground"
-                >
-                  {tEmp('departmentLabel')}
-                </label>
-                <input
-                  id="edit-department"
-                  type="text"
-                  {...register('department')}
-                  className="w-full rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-                  placeholder={tEmp('departmentPlaceholder')}
-                />
-              </div>
-            </div>
-            <div className="space-y-1">
-              <label htmlFor="edit-salary" className="text-xs font-medium text-muted-foreground">
-                {tEmp('salaryLabel')}
-              </label>
-              <input
-                id="edit-salary"
-                type="number"
-                {...register('salary', { valueAsNumber: true })}
-                className="w-full rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-                placeholder="0.00"
-                min="0"
-                step="0.01"
+              <InputField
+                name="position"
+                label={tEmp('positionLabel')}
+                placeholder={tEmp('positionPlaceholder')}
+              />
+              <InputField
+                name="department"
+                label={tEmp('departmentLabel')}
+                placeholder={tEmp('departmentPlaceholder')}
               />
             </div>
+            <NumberField
+              name="salary"
+              label={tEmp('salaryLabel')}
+              prefix="$"
+              min={0}
+              step={1000}
+            />
           </div>
 
           <DialogFooter>
@@ -208,6 +162,7 @@ export function EditEmployeeDialog({ employee, subdomain, open, onOpenChange }: 
             </Button>
           </DialogFooter>
         </form>
+        </FormProvider>
       </DialogContent>
     </Dialog>
   );

@@ -103,14 +103,12 @@ export const PRODUCT_ERROR_MESSAGES = {
   UPDATE_FAILED: 'products.errors.updateFailed',
   DELETE_FAILED: 'products.errors.deleteFailed',
   DELETE_PERMISSION_DENIED: 'products.errors.deletePermissionDenied',
-  DELETE_HAS_ORDERS: 'products.errors.deleteHasOrders',
   DUPLICATE_FAILED: 'products.errors.duplicateFailed',
 
   // Bulk operations
   BULK_NO_SELECTION: 'products.errors.bulkNoSelection',
   BULK_OPERATION_INVALID: 'products.errors.bulkOperationInvalid',
   BULK_OPERATION_FAILED: 'products.errors.bulkOperationFailed',
-  BULK_DELETE_HAS_ORDERS: 'products.errors.bulkDeleteHasOrders',
 
   // Subscription limits
   ATTRIBUTE_LIMIT_FREE: 'products.errors.attributeLimitFree',
@@ -119,6 +117,9 @@ export const PRODUCT_ERROR_MESSAGES = {
   PRODUCT_LIMIT_FREE: 'products.errors.productLimitFree',
   PRODUCT_LIMIT_PRO: 'products.errors.productLimitPro',
   PRODUCT_LIMIT_EXCEEDED: 'products.errors.productLimitExceeded',
+
+  // Variant lifecycle (edit)
+  VARIANT_HAS_PENDING_ORDERS: 'products.errors.variantHasPendingOrders',
 
   // Inventory
   INVENTORY_UPDATE_FAILED: 'products.errors.inventoryUpdateFailed',
@@ -159,7 +160,6 @@ export const PRODUCT_ERROR_MESSAGES = {
   VARIANT_CREATE_FAILED: 'products.errors.variantCreateFailed',
   VARIANT_NOT_FOUND: 'products.errors.variantNotFound',
   VARIANT_SKU_EXISTS: 'products.errors.variantSkuExists',
-  VARIANT_IN_ORDER: 'products.errors.variantInOrder',
 
   // Attributes
   ATTRIBUTE_CREATE_FAILED: 'products.errors.attributeCreateFailed',
@@ -214,7 +214,6 @@ export const PRODUCT_VALIDATION_MESSAGES = {
   PRICE_TYPE_ERROR: 'products.validation.priceTypeError',
   PRICE_POSITIVE: 'products.validation.pricePositive',
   PRICE_MAX: 'products.validation.priceMax',
-  PROMOTIONAL_PRICE_LESS_THAN_REGULAR: 'products.validation.promotionalPriceLessThanRegular',
 
   // SKU validation
   SKU_FORMAT: 'products.validation.skuFormat',
@@ -324,7 +323,6 @@ export const PRODUCT_UI_MESSAGES = {
   // Pricing
   STARTING_AT: 'products.ui.startingAt',
   REGULAR_PRICE: 'products.ui.regularPrice',
-  PROMOTIONAL_PRICE: 'products.ui.promotionalPrice',
   SAVE: 'products.ui.save',
 
   // Product badges
@@ -537,13 +535,14 @@ export const VARIANT_DETAIL_MESSAGES = {
   NOT_SET: 'products.variantDetail.notSet',
   PRICING_TITLE: 'products.variantDetail.pricingTitle',
   PRICE_LABEL: 'products.variantDetail.priceLabel',
-  PROMOTIONAL_PRICE_LABEL: 'products.variantDetail.promotionalPriceLabel',
   COST_LABEL: 'products.variantDetail.costLabel',
   TOTAL_UNITS_LABEL: 'products.variantDetail.totalUnitsLabel',
   EDIT_BUTTON: 'products.variantDetail.editButton',
   TRANSFER_BUTTON: 'products.variantDetail.transferButton',
   EDIT_PRODUCT_BUTTON: 'products.variantDetail.editProductButton',
   ADD_VARIANT_BUTTON: 'products.variantDetail.addVariantButton',
+  ADD_BATCH_BUTTON: 'store.productExpiry.actions.addBatch',
+  BATCHES_TITLE: 'store.productExpiry.batchesTab',
 } as const;
 
 /**

@@ -3,41 +3,29 @@
 /**
  * Dashboard Mode Toggle
  *
- * Selling/Buying pill switch. Purely a mode selector — the active
- * option is highlighted in primary, everything else stays muted.
+ * Selling/Buying switch. Purely a mode selector: both options stay visible
+ * and the active one is highlighted in primary.
  */
 
 import { useTranslations } from 'next-intl';
 
+import { DASHBOARD_MODES } from '@/features/dashboard/constants/dashboard.constants';
 import { useDashboardMode } from '@/features/dashboard/providers/dashboard-mode-provider';
-import type { DashboardMode } from '@/features/dashboard/types';
-import { Badge } from '@/features/global/components/badge/badge';
-import { cn } from '@/features/shadcn/utils/cn';
-
-const DASHBOARD_MODES: DashboardMode[] = ['selling', 'buying'];
-
-interface DashboardModeToggleProps {
-  className?: string;
-}
+import type { DashboardModeToggleProps } from '@/features/dashboard/types/dashboard-mode';
+import { ToggleGroup } from '@/features/global/components/toggle-group/toggle-group';
 
 export function DashboardModeToggle({ className }: DashboardModeToggleProps) {
   const t = useTranslations('dashboard.header.modeToggle');
   const { mode, setMode } = useDashboardMode();
 
   return (
-    <div className={cn('flex items-center gap-2', className)}>
-      {DASHBOARD_MODES.map((value) => (
-        <button
-          key={value}
-          type="button"
-          onClick={() => setMode(value)}
-          className="appearance-none bg-transparent p-0 cursor-pointer"
-        >
-          <Badge variant={mode === value ? 'default' : 'muted'}>
-            {t(value)}
-          </Badge>
-        </button>
-      ))}
-    </div>
+    <ToggleGroup
+      size="sm"
+      aria-label={t('ariaLabel')}
+      options={DASHBOARD_MODES.map((value) => ({ value, label: t(value) }))}
+      value={mode}
+      onValueChange={setMode}
+      className={className}
+    />
   );
 }

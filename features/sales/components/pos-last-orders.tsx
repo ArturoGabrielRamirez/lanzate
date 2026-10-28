@@ -6,11 +6,14 @@ import { useLocale, useTranslations } from 'next-intl'
 import { Badge } from '@/features/global/components/badge/badge'
 import { Button } from '@/features/global/components/button/button'
 import { IndustrialCard } from '@/features/global/components/industrial-card'
-import { POS_LAST_ORDERS_COUNT } from '@/features/sales/constants/pos'
+import {
+  ORDER_LIFECYCLE_BADGE_VARIANTS,
+  ORDER_PAYMENT_BADGE_VARIANTS,
+  POS_LAST_ORDERS_COUNT,
+} from '@/features/sales/constants/pos'
 import { usePosLastOrders } from '@/features/sales/hooks/use-pos-last-orders'
 import type { PosLastOrder, PosLastOrdersProps } from '@/features/sales/types/pos.types'
 import { Skeleton } from '@/features/shadcn/components/ui/skeleton'
-import { cn } from '@/features/shadcn/utils/cn'
 import { Link } from '@/i18n/navigation'
 
 function formatCurrency(amount: number, currency: string): string {
@@ -35,35 +38,17 @@ function formatTimeAgo(isoString: string, locale: string): string {
 
 export function LifecycleBadge({ status }: { status: string }) {
   const t = useTranslations('orders.lifecycleStatus')
-  const colorMap: Record<string, string> = {
-    OPEN: 'bg-blue-500/10 text-blue-600 border-blue-500/20',
-    COMPLETED: 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20',
-    CANCELLED: 'bg-destructive/10 text-destructive border-destructive/20',
-    QUOTE: 'bg-muted text-muted-foreground border-border',
-  }
   return (
-    <span
-      className={cn(
-        'inline-flex items-center rounded-full border px-1.5 py-0.5 text-[10px] font-semibold shrink-0',
-        colorMap[status] ?? colorMap.QUOTE
-      )}
-    >
+    <Badge variant={ORDER_LIFECYCLE_BADGE_VARIANTS[status] ?? 'muted'} size="sm" className="shrink-0">
       {t(status as Parameters<typeof t>[0], { defaultValue: status })}
-    </span>
+    </Badge>
   )
 }
 
 export function PaymentBadge({ status }: { status: string }) {
   const t = useTranslations('orders.paymentStatus')
-  const variantMap: Record<string, 'default' | 'destructive' | 'secondary' | 'outline'> = {
-    PAID: 'default',
-    UNPAID: 'destructive',
-    PARTIALLY_PAID: 'secondary',
-    PARTIALLY_REFUNDED: 'secondary',
-    REFUNDED: 'outline',
-  }
   return (
-    <Badge variant={variantMap[status] ?? 'outline'} size="sm">
+    <Badge variant={ORDER_PAYMENT_BADGE_VARIANTS[status] ?? 'muted'} size="sm" className="shrink-0">
       {t(status as Parameters<typeof t>[0], { defaultValue: status })}
     </Badge>
   )
@@ -149,13 +134,14 @@ function PosLastOrders({ storeId, subdomain, onViewMore }: PosLastOrdersProps) {
           >
             <RefreshCw size={12} className={isPending ? 'animate-spin' : ''} />
           </Button>
-          <button
-            type="button"
+          <Button
+            variant="link"
+            size="xs"
             onClick={onViewMore}
-            className="text-primary hover:text-primary/80 transition-colors"
+            className="h-auto p-0 font-normal"
           >
             {t('viewMore')}
-          </button>
+          </Button>
         </div>
       }
       className="w-full"

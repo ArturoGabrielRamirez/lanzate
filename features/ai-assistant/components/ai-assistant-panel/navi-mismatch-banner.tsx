@@ -3,6 +3,7 @@
 import { X } from 'lucide-react';
 
 import type { NaviMismatchBannerProps } from '@/features/ai-assistant/types/ai-assistant.types';
+import { Button } from '@/features/global/components/button/button';
 
 export function NaviMismatchBanner({
   activeStoreName,
@@ -15,21 +16,23 @@ export function NaviMismatchBanner({
       <span className="text-amber-700 dark:text-amber-400 flex-1 leading-snug">
         Navi está en <strong>{activeStoreName}</strong>, estás viendo <strong>{mismatchStoreName}</strong>
       </span>
-      <button
-        type="button"
+      <Button
+        variant="link"
+        size="xs"
         onClick={onSwitch}
-        className="text-amber-700 dark:text-amber-400 hover:text-amber-900 dark:hover:text-amber-200 font-medium underline underline-offset-2 whitespace-nowrap transition-colors"
+        className="h-auto p-0 font-medium whitespace-nowrap text-amber-700 underline underline-offset-2 hover:text-amber-900 dark:text-amber-400 dark:hover:text-amber-200"
       >
         Cambiar
-      </button>
-      <button
-        type="button"
+      </Button>
+      <Button
+        variant="ghost"
+        size="icon-xs"
         onClick={onDismiss}
-        className="text-amber-500 hover:text-amber-700 dark:text-amber-600 dark:hover:text-amber-400 ml-0.5 transition-colors"
         aria-label="Ignorar"
+        className="ml-0.5 text-amber-500! hover:text-amber-700! dark:text-amber-600! dark:hover:text-amber-400!"
       >
         <X className="h-3 w-3" />
-      </button>
+      </Button>
     </div>
   );
 }

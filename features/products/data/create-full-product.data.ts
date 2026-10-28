@@ -1,5 +1,6 @@
 import { LOW_STOCK_DEFAULT_THRESHOLD } from '@/features/products/constants';
 import type { CreateFullProductInput, ProductWithAllRelations } from '@/features/products/types/product.types';
+import { resolveAttributeDefinition } from '@/features/products/utils/resolve-attribute-definition';
 import { prisma } from '@/lib/prisma';
 
 /**
@@ -23,9 +24,9 @@ export async function createFullProductData(
                 isDigital: input.basicInfo.isDigital ?? false,
                 isFeatured: input.basicInfo.isFeatured ?? false,
                 isNew: input.basicInfo.isNew ?? false,
-                isOnSale: input.basicInfo.isOnSale ?? false,
                 allowPromotions: input.basicInfo.allowPromotions ?? true,
                 trackInventory: input.basicInfo.trackInventory ?? true,
+                tracksExpiry: input.basicInfo.tracksExpiry ?? false,
                 seoTitle: input.basicInfo.seoTitle,
                 seoDescription: input.basicInfo.seoDescription,
                 urlSlug: input.basicInfo.urlSlug,
@@ -37,11 +38,13 @@ export async function createFullProductData(
         // 2. Create attributes and their values
         if (input.attributes && input.attributes.length > 0) {
             for (const attr of input.attributes) {
+                const definition = await resolveAttributeDefinition(tx, input.storeId, attr.name, attr.type);
                 await tx.productAttribute.create({
                     data: {
-                        name: attr.name,
-                        type: attr.type,
+                        name: definition.name,
+                        type: definition.type,
                         productId: createdProduct.id,
+                        definitionId: definition.id,
                         values: {
                             create: attr.values.map((v) => ({
                                 id: v.id,
@@ -60,10 +63,10 @@ export async function createFullProductData(
                     data: {
                         sku: variant.sku,
                         price: variant.price,
-                        promotionalPrice: variant.promotionalPrice,
                         cost: variant.cost,
                         barcode: variant.barcode,
                         productId: createdProduct.id,
+                        trackInventory: variant.trackInventory ?? true,
                         weight: variant.weight,
                         weightUnit: variant.weightUnit,
                         width: variant.width,
@@ -188,6 +191,14 @@ export async function createFullProductData(
         include: {
             variants: {
                 orderBy: { createdAt: 'asc' },
+                include: {
+                    // Lets the client match a created variant back to its
+                    // form-local counterpart (by attribute value ids) to
+                    // create per-variant initial lotes after this call returns.
+                    attributeValues: {
+                        select: { attributeValueId: true },
+                    },
+                },
             },
             images: {
                 orderBy: { position: 'asc' },

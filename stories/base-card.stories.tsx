@@ -31,6 +31,7 @@ import {
 } from "@/features/global/components/base-card"
 import { Button } from "@/features/global/components/button/button"
 import { Item } from "@/features/global/components/item/item"
+import { Typography } from "@/features/global/components/typography/typography/typography"
 import {
     actionControl,
     booleanControl,
@@ -476,7 +477,7 @@ export const EventCard: Story = {
             <BaseCardHeader
                 icon={
                     <div className="flex h-9 w-9 shrink-0 flex-col items-center justify-center rounded-lg bg-primary/10 leading-none">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-primary">Jul</span>
+                        <Typography as="span" variant="eyebrow-sm" weight="bold" className="tracking-wider text-primary">Jul</Typography>
                         <span className="text-lg font-bold leading-none text-primary">24</span>
                     </div>
                 }
@@ -589,18 +590,18 @@ export const TableRows: Story = {
         <div className="flex w-190 flex-col gap-1.5">
             {/* Header row */}
             <div className="flex items-center px-4 py-1.5">
-                <span className="flex-1 min-w-0 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                <Typography as="span" variant="eyebrow" weight="medium" className="flex-1 min-w-0 text-xs tracking-wider">
                     Company
-                </span>
-                <span className="flex-1 min-w-0 text-xs font-medium uppercase tracking-wider text-muted-foreground px-5">
+                </Typography>
+                <Typography as="span" variant="eyebrow" weight="medium" className="flex-1 min-w-0 text-xs tracking-wider px-5">
                     Contact
-                </span>
-                <span className="flex-1 min-w-0 text-xs font-medium uppercase tracking-wider text-muted-foreground px-5">
+                </Typography>
+                <Typography as="span" variant="eyebrow" weight="medium" className="flex-1 min-w-0 text-xs tracking-wider px-5">
                     Location
-                </span>
-                <div className="shrink-0 w-30 text-xs font-medium uppercase tracking-wider text-muted-foreground px-5">
+                </Typography>
+                <Typography as="div" variant="eyebrow" weight="medium" className="shrink-0 w-30 text-xs tracking-wider px-5">
                     Score
-                </div>
+                </Typography>
             </div>
 
             {tableData.map((row) => (
@@ -786,9 +787,9 @@ function ExpandableRowDemo() {
             <BaseCardExpandable className="border-t border-border">
                 <div className="grid grid-cols-3 gap-3 p-4 text-sm">
                     <div>
-                        <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                        <Typography as="p" variant="eyebrow" weight="medium" className="text-xs tracking-wider">
                             Variante
-                        </p>
+                        </Typography>
                         <ul className="mt-1.5 space-y-1 text-foreground">
                             <li>Negro · 32GB</li>
                             <li>Blanco · 32GB</li>
@@ -796,9 +797,9 @@ function ExpandableRowDemo() {
                         </ul>
                     </div>
                     <div>
-                        <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                        <Typography as="p" variant="eyebrow" weight="medium" className="text-xs tracking-wider">
                             Stock
-                        </p>
+                        </Typography>
                         <ul className="mt-1.5 space-y-1 text-muted-foreground">
                             <li>120 uds.</li>
                             <li>80 uds.</li>
@@ -806,9 +807,9 @@ function ExpandableRowDemo() {
                         </ul>
                     </div>
                     <div>
-                        <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                        <Typography as="p" variant="eyebrow" weight="medium" className="text-xs tracking-wider">
                             Precio
-                        </p>
+                        </Typography>
                         <ul className="mt-1.5 space-y-1 font-medium">
                             <li>$49.99</li>
                             <li>$49.99</li>
@@ -867,15 +868,15 @@ function ExpandableTableRowsDemo() {
     return (
         <div className="flex w-190 flex-col gap-1.5">
             <div className="flex items-center px-4 py-1.5">
-                <span className="flex-1 min-w-0 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                <Typography as="span" variant="eyebrow" weight="medium" className="flex-1 min-w-0 text-xs tracking-wider">
                     Producto
-                </span>
-                <span className="flex-1 min-w-0 text-xs font-medium uppercase tracking-wider text-muted-foreground px-5">
+                </Typography>
+                <Typography as="span" variant="eyebrow" weight="medium" className="flex-1 min-w-0 text-xs tracking-wider px-5">
                     Stock
-                </span>
-                <span className="flex-1 min-w-0 text-xs font-medium uppercase tracking-wider text-muted-foreground px-5">
+                </Typography>
+                <Typography as="span" variant="eyebrow" weight="medium" className="flex-1 min-w-0 text-xs tracking-wider px-5">
                     Precio
-                </span>
+                </Typography>
                 <div className="shrink-0 w-16" />
             </div>
 
@@ -929,25 +930,25 @@ function ExpandableTableRowsDemo() {
                         <BaseCardExpandable className="border-t border-border">
                             <div className="grid grid-cols-3 gap-3 p-4 text-sm">
                                 <div>
-                                    <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                                    <Typography as="p" variant="eyebrow" weight="medium" className="text-xs tracking-wider">
                                         Variante
-                                    </p>
+                                    </Typography>
                                     <ul className="mt-1.5 space-y-1 text-foreground">
                                         {row.variants.map((v) => <li key={v.label}>{v.label}</li>)}
                                     </ul>
                                 </div>
                                 <div>
-                                    <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                                    <Typography as="p" variant="eyebrow" weight="medium" className="text-xs tracking-wider">
                                         Stock
-                                    </p>
+                                    </Typography>
                                     <ul className="mt-1.5 space-y-1 text-muted-foreground">
                                         {row.variants.map((v) => <li key={v.label}>{v.stock} uds.</li>)}
                                     </ul>
                                 </div>
                                 <div>
-                                    <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                                    <Typography as="p" variant="eyebrow" weight="medium" className="text-xs tracking-wider">
                                         Precio
-                                    </p>
+                                    </Typography>
                                     <ul className="mt-1.5 space-y-1 font-medium">
                                         {row.variants.map((v) => <li key={v.label}>{v.price}</li>)}
                                     </ul>

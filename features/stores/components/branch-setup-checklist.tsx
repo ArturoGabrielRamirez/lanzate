@@ -138,7 +138,7 @@ function renderBranchSetupCards(
   const checklistCard = checklistComplete ? null : (
     <BranchSetupChecklistShell
       key={`checklist-${branchId}`}
-      title={isMain ? t("title") : t("titleNamed", { name: branchName })}
+      title={t("titleNamed", { name: branchName })}
       description={
         isMain
           ? t("description")
@@ -232,11 +232,7 @@ function renderBranchSetupCards(
       icon={<AlertTriangle />}
       iconVariant="warning"
       iconSize="xl"
-      label={
-        isMain
-          ? t("paymentWarning.label")
-          : t("paymentWarning.labelNamed", { name: branchName })
-      }
+      label={t("paymentWarning.labelNamed", { name: branchName })}
       description={t("paymentWarning.description")}
       suffix={
         <BranchEditButton
@@ -255,7 +251,7 @@ function renderBranchSetupCards(
 
   return {
     element: (
-      <div key={branchId} className="flex flex-col gap-2">
+      <div key={branchId} className="flex flex-col gap-4">
         {checklistCard}
         {paymentWarning}
       </div>

@@ -26,6 +26,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       noTooltip,
       canGlow,
       shortcutKey,
+      hideTextOnMobile,
       children,
 
       asChild: _asChild,
@@ -97,10 +98,10 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         className={cn(
           baseClasses,
           "cursor-pointer",
+          "[transition:transform_100ms_ease] active:scale-[0.9]",
           className,
           variantClasses,
           rounded && "rounded-full",
-          "[transition:transform_100ms_ease] active:scale-[0.9]",
         )}
         disabled={isDisabled}
         style={
@@ -111,9 +112,13 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         {...props}
       >
         {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-        {!isLoading && startIcon && <span className="mr-2">{startIcon}</span>}
-        {children}
-        {!isLoading && endIcon && <span className="ml-2">{endIcon}</span>}
+        {!isLoading && startIcon && (
+          <span className={cn("mr-2", hideTextOnMobile && "max-md:mr-0")}>{startIcon}</span>
+        )}
+        {hideTextOnMobile ? <span className="max-md:hidden">{children}</span> : children}
+        {!isLoading && endIcon && (
+          <span className={cn("ml-2", hideTextOnMobile && "max-md:ml-0")}>{endIcon}</span>
+        )}
       </button>
     );
 

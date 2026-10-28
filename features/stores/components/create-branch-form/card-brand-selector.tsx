@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 
+import { SelectableChip } from "@/features/global/components/selectable-chip/selectable-chip";
 import { CARD_BRANDS } from "@/features/stores/constants/branch-payment-methods.constants";
 import type { CardBrandSelectorProps } from "@/features/stores/types/branch-payment-methods.types";
 
@@ -33,21 +34,14 @@ export function CardBrandSelector({ selected, onChange }: CardBrandSelectorProps
                 {CARD_BRANDS.map((brand) => {
                     const isSelected = selectedSet.has(brand);
                     return (
-                        <button
+                        <SelectableChip
                             key={brand}
-                            type="button"
+                            selected={isSelected}
                             onClick={() => handleToggle(brand)}
-                            aria-pressed={isSelected}
-                            className={[
-                                "inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium transition-colors",
-                                isSelected
-                                    ? "border-primary bg-primary text-primary-foreground"
-                                    : "border-border bg-background text-foreground hover:bg-muted",
-                            ].join(" ")}
                             data-testid={`card-brand-chip-${brand}`}
                         >
                             {t(`cardBrands.brands.${brand}`)}
-                        </button>
+                        </SelectableChip>
                     );
                 })}
             </div>

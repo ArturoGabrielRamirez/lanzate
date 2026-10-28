@@ -16,16 +16,16 @@ import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
-import { translateMessageKey } from '@/features/global/utils/translate-message-key';
-import { cancelDeletionAction } from '@/features/profile/actions/cancel-deletion.action';
-import type { CancelDeletionModalProps } from '@/features/profile/types/deletion.types';
-import { Button } from '@/features/shadcn/components/ui/button';
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-} from '@/features/shadcn/components/ui/dialog';
+} from '@/features/global/components/dialog/dialog';
+import { translateMessageKey } from '@/features/global/utils/translate-message-key';
+import { cancelDeletionAction } from '@/features/profile/actions/cancel-deletion.action';
+import type { CancelDeletionModalProps } from '@/features/profile/types/deletion.types';
+import { Button } from '@/features/shadcn/components/ui/button';
 import { Label } from '@/features/shadcn/components/ui/label';
 import { Textarea } from '@/features/shadcn/components/ui/textarea';
 
@@ -62,8 +62,8 @@ export function CancelDeletionModal({
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-w-md">
+    <Dialog responsive="drawer-mobile" open={open} onOpenChange={handleOpenChange}>
+      <DialogContent>
         <DialogHeader>
           <DialogTitle className="text-blue-400">
             {t('title')}

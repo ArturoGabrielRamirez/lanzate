@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowUpRight, ChevronDown, Printer, ShoppingBag } from 'lucide-react';
+import { ArrowUpRight, Printer, ShoppingBag } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 
@@ -8,13 +8,14 @@ import { Avatar } from '@/features/global/components/avatar/avatar';
 import { Badge } from '@/features/global/components/badge/badge';
 import { BaseCard, BaseCardContent, BaseCardExpandable, BaseCardFooter, BaseCardHeader } from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';
+import { ExpandToggleButton } from '@/features/global/components/button/expand-toggle-button';
 import { formatCurrency } from '@/features/global/utils/format-currency';
 import { ChannelBadge } from '@/features/sales/components/channel-badge';
+import { OfflineSaleIcon } from '@/features/sales/components/offline-sale-icon';
 import { PaymentStatusBadge } from '@/features/sales/components/payment-status-badge';
 import type { OrderCardDefaultProps } from '@/features/sales/types/components';
 import { formatOrderDate } from '@/features/sales/utils/format-order-date';
 import { lifecycleBadgeVariant } from '@/features/sales/utils/order-status-display';
-import { cn } from '@/features/shadcn/utils/cn';
 import { Link } from '@/i18n/navigation';
 
 export function OrderCardDefault({ order, subdomain }: OrderCardDefaultProps) {
@@ -42,9 +43,12 @@ export function OrderCardDefault({ order, subdomain }: OrderCardDefaultProps) {
       <BaseCardHeader
         icon={<Avatar shape="square" alt={tRow('orderIconAlt')} fallback={<ShoppingBag className="h-5 w-5 text-muted-foreground" />} />}
         title={(
+<span className="inline-flex items-center gap-1.5">
           <Link href={detailHref} className="font-mono text-sm font-semibold hover:underline">
             #{String(order.saleNumber).padStart(4, '0')}
           </Link>
+            {order.hasOfflineWarnings && <OfflineSaleIcon />}
+          </span>
         )}
         description={order.customerName ?? tRow('unknownCustomer')}
         action={(
@@ -77,14 +81,12 @@ export function OrderCardDefault({ order, subdomain }: OrderCardDefaultProps) {
             <ArrowUpRight className="h-4 w-4" />
           </Link>
         </Button>
-        <Button
+        <ExpandToggleButton
           variant="outline"
-          size="icon-sm"
+          isExpanded={expanded}
+          onToggle={() => setExpanded((v) => !v)}
           aria-label={expanded ? tRow('collapseAria') : tRow('expandAria')}
-          onClick={() => setExpanded((v) => !v)}
-        >
-          <ChevronDown className={cn('h-4 w-4 transition-transform duration-300', expanded && 'rotate-180')} />
-        </Button>
+        />
       </BaseCardFooter>
     </BaseCard>
   );

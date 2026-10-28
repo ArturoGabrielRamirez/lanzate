@@ -8,8 +8,16 @@
 export type OrderTrackingItem = {
   productName: string
   quantity: number
+  /** List price per unit. */
   unitPrice: number
+  /** unitPrice × quantity — what the line shows. */
+  lineGross: number
+  /** Discount shown below the line (0 = none). */
+  lineDiscount: number
+  /** What the line actually costs. */
   lineTotal: number
+  /** Campaign name saved at sale time, or null. */
+  campaignName: string | null
 }
 
 export type OrderTrackingEvent = {
@@ -48,6 +56,13 @@ export type OrderTrackingData = {
   branchName: string
   branchPhone: string | null
   currency: string
+  /** subtotal (list prices) − discountTotal + taxTotal + shippingTotal = total */
+  subtotal: number
+  discountTotal: number
+  taxTotal: number
+  shippingTotal: number
+  /** Payment-method surcharge (point 14). */
+  surchargeTotal: number
   total: number
   items: OrderTrackingItem[]
   events: OrderTrackingEvent[]
@@ -86,6 +101,7 @@ export type OrderTrackingPageParams = {
 
 export type OrderStatusTimelineProps = {
   events: OrderTrackingEvent[]
+  fulfillmentType: string | null
 }
 
 export type OrderSummarySectionProps = {

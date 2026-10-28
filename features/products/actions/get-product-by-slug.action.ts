@@ -7,7 +7,7 @@ import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
 import { PRODUCT_SUCCESS_MESSAGES } from '@/features/products/constants';
 import { getProductBySlugData } from '@/features/products/data';
-import type { ProductWithAllRelations } from '@/features/products/types';
+import type { ProductBySlugResult } from '@/features/products/data/get-product-by-slug.data';
 import { findStoreBySubdomainData } from '@/features/stores/data';
 
 /**
@@ -38,8 +38,8 @@ import { findStoreBySubdomainData } from '@/features/stores/data';
 export async function getProductBySlugAction(
   slug: string,
   subdomain: string
-): Promise<ServerResponse<ProductWithAllRelations>> {
-  return actionWrapper<ProductWithAllRelations>(async () => {
+): Promise<ServerResponse<ProductBySlugResult>> {
+  return actionWrapper<ProductBySlugResult>(async () => {
     const store = await findStoreBySubdomainData(subdomain);
 
     if (!store) {

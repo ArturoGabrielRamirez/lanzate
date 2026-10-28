@@ -18,7 +18,6 @@ export async function updateVariantData(
     data: {
       sku: input.sku,
       price: input.price,
-      promotionalPrice: input.promotionalPrice,
       cost: input.cost,
       barcode: input.barcode,
       weight: input.weight,

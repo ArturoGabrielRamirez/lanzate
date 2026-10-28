@@ -11,6 +11,8 @@ export interface DialogProps {
     open?: boolean
     onOpenChange?: (open: boolean) => void
     children?: React.ReactNode
+    /** Only relevant when responsive="drawer-mobile": renders as a nested drawer (vaul's NestedRoot) instead of a plain Root, for dialogs opened from inside another already-open drawer-mobile dialog. */
+    nested?: boolean
 }
 
 export interface DialogContentProps

@@ -5,9 +5,16 @@
  * Unauthenticated users are redirected to /login with a redirect param
  * so they land back here after signing in.
  *
- * Read-only account summary (avatar, name, email, member since) — this is
- * the buyer's own account info, scoped to this store's storefront. It is
- * intentionally not the merchant/admin profile settings surface.
+ * Two-column layout once there's room (full container width, not a
+ * narrow centered column):
+ * - Sidebar: the buyer's "membership card" with THIS store — identity,
+ *   platform-wide social stats (followers/following/likes/member since),
+ *   and the actions list (my orders, public profile, account settings).
+ * - Main: the buyer's order history with THIS store.
+ *
+ * Scoped to this store's storefront — not the merchant/admin profile
+ * settings surface, which lives at (private)/profile/account and is one
+ * of the actions linked from the sidebar.
  *
  * Inherits the storefront shell layout (header, footer, theme CSS variables)
  * from app/[locale]/s/[subdomain]/layout.tsx.
@@ -17,14 +24,15 @@ import { notFound, redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 
 import { getUserBySupabaseId } from '@/features/auth/data'
-import { BaseCard, BaseCardContent } from '@/features/global/components/base-card/base-card'
 import { Container } from '@/features/global/components/container'
 import { Text } from '@/features/global/components/typography/text/text'
 import { Title } from '@/features/global/components/typography/title/title'
-import { Button } from '@/features/shadcn/components/ui/button'
+import { StorefrontMembershipCard } from '@/features/storefront/components/storefront-membership-card'
+import { StorefrontOrderSummary } from '@/features/storefront/components/storefront-order-summary'
+import { getBuyerStoreOrdersSummaryData } from '@/features/storefront/orders/data/get-buyer-store-orders-summary.data'
 import type { ProfilePageParams } from '@/features/storefront/types/storefront.types'
 import { getStorePublicDataAction } from '@/features/stores/actions'
-import { Link } from '@/i18n/navigation'
+import { getPublicProfileData } from '@/features/user-profile/data'
 import { createClient } from '@/lib/supabase/server'
 
 export async function generateMetadata({ params }: ProfilePageParams) {
@@ -63,15 +71,27 @@ export default async function StorefrontProfilePage({ params }: ProfilePageParam
   }
 
   const displayName = dbUser.displayName || dbUser.username
-  const initial = displayName.charAt(0).toUpperCase()
   const memberSince = new Date(dbUser.createdAt).toLocaleDateString(locale, {
     year: 'numeric',
     month: 'long',
   })
 
+  // ── Platform-wide social stats (same counts shown on /u/[username]) ────────
+  const publicProfileResult = await getPublicProfileData(dbUser.username)
+  const socialCounts = publicProfileResult
+    ? {
+        followerCount: publicProfileResult.user._count.followedBy,
+        followingCount: publicProfileResult.user._count.following,
+        likeCount: publicProfileResult.user._count.productLikes,
+      }
+    : { followerCount: 0, followingCount: 0, likeCount: 0 }
+
+  // ── Order relationship with this store ──────────────────────────────────────
+  const summary = await getBuyerStoreOrdersSummaryData(dbUser.id, store.id)
+
   return (
     <Container innerClassName="py-8">
-      <div className="space-y-6 mx-auto max-w-lg">
+      <div className="space-y-6">
         <div>
           <Title as="h1" size="lg" className="border-none pb-0" style={{ color: 'var(--sf-text)' }}>
             {t('title')}
@@ -84,54 +104,20 @@ export default async function StorefrontProfilePage({ params }: ProfilePageParam
           </Text>
         </div>
 
-        <BaseCard
-          style={{
-            backgroundColor: 'var(--sf-bg)',
-            borderColor: 'color-mix(in srgb, var(--sf-text) 12%, transparent)',
-          }}
-        >
-          <BaseCardContent className="flex flex-col items-center gap-4 py-8 text-center">
-            <span
-              className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full text-2xl font-bold text-white"
-              style={!dbUser.avatarUrl ? { backgroundColor: 'var(--sf-primary)' } : undefined}
-            >
-              {dbUser.avatarUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={dbUser.avatarUrl} alt="" className="h-full w-full object-cover" />
-              ) : (
-                initial
-              )}
-            </span>
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(320px,380px)_1fr] gap-6 lg:gap-8">
+          <div className="lg:sticky lg:top-24 lg:self-start">
+            <StorefrontMembershipCard
+              displayName={displayName}
+              username={dbUser.username}
+              avatarUrl={dbUser.avatarUrl}
+              memberSince={memberSince}
+              subdomain={subdomain}
+              {...socialCounts}
+            />
+          </div>
 
-            <div className="space-y-1">
-              <p className="text-lg font-semibold" style={{ color: 'var(--sf-text)' }}>
-                {displayName}
-              </p>
-              <p style={{ color: 'color-mix(in srgb, var(--sf-text) 60%, transparent)' }}>
-                {dbUser.email}
-              </p>
-            </div>
-
-            <p
-              className="text-xs"
-              style={{ color: 'color-mix(in srgb, var(--sf-text) 50%, transparent)' }}
-            >
-              {t('memberSince', { date: memberSince })}
-            </p>
-
-            <Button
-              asChild
-              variant="outline"
-              className="mt-2"
-              style={{
-                color: 'var(--sf-text)',
-                borderColor: 'color-mix(in srgb, var(--sf-text) 20%, transparent)',
-              }}
-            >
-              <Link href={`/s/${subdomain}/my-orders`}>{t('viewOrders')}</Link>
-            </Button>
-          </BaseCardContent>
-        </BaseCard>
+          <StorefrontOrderSummary summary={summary} subdomain={subdomain} storeName={store.name} />
+        </div>
       </div>
     </Container>
   )

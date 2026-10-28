@@ -60,7 +60,6 @@ export async function duplicateFullProductData(
                 isDigital: original.isDigital,
                 isFeatured: false,
                 isNew: false,
-                isOnSale: false,
                 allowPromotions: original.allowPromotions,
                 trackInventory: original.trackInventory,
                 seoTitle: original.seoTitle,
@@ -81,6 +80,9 @@ export async function duplicateFullProductData(
                     name: attr.name,
                     type: attr.type,
                     productId: createdProduct.id,
+                    // Same store, same attribute concept as the original — reuse its
+                    // definitionId directly rather than re-resolving by name.
+                    definitionId: attr.definitionId,
                     values: {
                         create: attr.values.map((v) => ({ value: v.value })),
                     },
@@ -107,10 +109,10 @@ export async function duplicateFullProductData(
                 data: {
                     sku: `${variant.sku}-copia`,
                     price: variant.price,
-                    promotionalPrice: variant.promotionalPrice,
                     cost: variant.cost,
                     barcode: variant.barcode,
                     productId: createdProduct.id,
+                    trackInventory: variant.trackInventory,
                 },
             });
 

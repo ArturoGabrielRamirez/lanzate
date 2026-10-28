@@ -7,6 +7,7 @@
 import { ChevronRight } from 'lucide-react';
 
 import { Item } from '@/features/global/components/item/item';
+import { Typography } from '@/features/global/components/typography/typography/typography';
 import type { AdminCardProps } from '@/features/stores/types';
 import { Link } from '@/i18n/navigation';
 
@@ -34,7 +35,8 @@ export function AdminCard({
       iconVariant={iconVariant}
       iconBgOpacity={15}
       label={title}
-      description={subtitle}
+      description={<Typography as={"span"} variant='small' className="truncate text-muted-foreground">{subtitle}</Typography>}
+      //description={subtitle}
       suffix={isNavigable ? <ChevronRight className="size-4 shrink-0 text-muted-foreground" /> : undefined}
       className={disabled ? 'opacity-50 cursor-not-allowed' : "h-full grow"}
     />

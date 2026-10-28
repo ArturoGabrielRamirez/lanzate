@@ -44,7 +44,7 @@ async function lockAndValidateBranches(
  * two concurrent transfers of the same variant between the same pair of
  * branches (in opposite directions) can't lock them in opposite order and
  * deadlock. Same pattern as add-order-payment.data.ts/
- * consume-order-reservations.data.ts for variant_inventory, and
+ * deduct-order-stock.data.ts for variant_inventory, and
  * lock-branches-for-update.data.ts for branches.
  *
  * Caller must re-read quantity AFTER this resolves, inside the same
@@ -83,7 +83,7 @@ async function lockVariantInventoryRows(
  *
  * Must run inside the same transaction as the quantity update it documents
  * — same reasoning as every other InventoryMovement write in the app
- * (add-order-payment.data.ts, consume-order-reservations.data.ts,
+ * (add-order-payment.data.ts, deduct-order-stock.data.ts,
  * restock-order-inventory.data.ts): the movement row and the stock change it
  * describes must commit or roll back together.
  *
@@ -240,7 +240,7 @@ export async function transferInventoryWithBatchesData(
     // used to read/write ProductBatch with no lock at all, inheriting the
     // exact same race (docs/inventory-branch-transfer.md hallazgo 1, note
     // under the fix). Locking variant_inventory (not ProductBatch rows
-    // directly) mirrors the precedent in consume-order-reservations.data.ts:
+    // directly) mirrors the precedent in deduct-order-stock.data.ts:
     // deductBatchInventoryFifo there also relies on the caller's
     // variant_inventory lock to serialize concurrent batch consumption
     // instead of taking its own lock on ProductBatch.

@@ -48,6 +48,7 @@ function Item({
   icon,
   label,
   description,
+  descriptionClassName,
   suffix,
   iconVariant = "default",
   iconBgOpacity,
@@ -57,6 +58,7 @@ function Item({
   showStatusDot,
   statusDotColor = "success",
   animate,
+  layoutId,
   selected,
   grainy,
   tooltip,
@@ -161,6 +163,7 @@ function Item({
               className={cn(
                 itemDescriptionVariants({ size }),
                 label && "mt-0.5",
+                descriptionClassName,
               )}
             >
               {description}
@@ -215,6 +218,7 @@ function Item({
         data-layout={layout}
         data-interactive={interactive || undefined}
         data-selected={selected || undefined}
+        layoutId={layoutId}
         initial={{ opacity: 0, y: 6 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.2, ease: "easeOut" }}

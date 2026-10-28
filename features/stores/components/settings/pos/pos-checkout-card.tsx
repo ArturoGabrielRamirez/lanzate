@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, Clock, Percent, ShoppingCart, Truck } from "lucide-react";
+import { Clock, Percent, ShoppingCart, Truck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -12,6 +12,7 @@ import {
   BaseCardHeader,
 } from "@/features/global/components/base-card";
 import { Button } from "@/features/global/components/button/button";
+import { ExpandToggleButton } from "@/features/global/components/button/expand-toggle-button";
 import { NumberField } from "@/features/global/components/form/number-field";
 import { Item } from "@/features/global/components/item/item";
 import {
@@ -21,7 +22,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/features/shadcn/components/ui/select";
-import { cn } from "@/features/shadcn/utils/cn";
 import { updateStorePosCheckoutSettingsAction } from "@/features/stores/actions/update-store-pos-checkout-settings.action";
 import { POS_CHECKOUT_MODES, POS_FULFILLMENT_TYPES } from "@/features/stores/constants/pos-settings.constants";
 import { usePosAccordionSection } from "@/features/stores/hooks/use-pos-accordion-section";
@@ -71,12 +71,7 @@ export function PosCheckoutCard({ storeId, settings }: PosCheckoutCardProps) {
                 {t("save")}
               </Button>
             )}
-            <button
-              onClick={toggle}
-              className="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
-            >
-              <ChevronDown className={cn("size-4 transition-transform duration-300", isExpanded && "rotate-180")} />
-            </button>
+            <ExpandToggleButton isExpanded={isExpanded} onToggle={toggle} className="text-muted-foreground" />
           </div>
         }
       />
@@ -156,7 +151,7 @@ export function PosCheckoutCard({ storeId, settings }: PosCheckoutCardProps) {
                   value={form.quoteDefaultExpirationDays}
                   controlledOnChange={(v) => set("quoteDefaultExpirationDays", v ?? 7)}
                   suffix={t("checkout.quoteExpiration.unit")}
-                  min={1} step={1}
+                  min={1} step={1} showStepper
                   disabled={isPending}
                 />
               </div>

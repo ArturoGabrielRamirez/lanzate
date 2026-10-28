@@ -8,7 +8,6 @@
 
 import { BarChart3, Box, CalendarClock, MapPin, ShoppingCart, Tag, Users } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-
 import { SiMercadopago } from 'react-icons/si';
 
 import { AdminCard } from '@/features/stores/components/admin-card';
@@ -45,6 +44,15 @@ export function AdminPanelSection({
           title={t('newSale')}
           subtitle={t('newSaleSubtitle')}
           href="/new-sale"
+          className="col-span-2 md:col-span-1"
+        />
+        <AdminCard
+          icon={MpLogoIcon}
+          iconVariant="info"
+          title={t('mercadopago.title')}
+          subtitle={t('mercadopago.subtitle')}
+          href={mpHref}
+          className="col-span-2 md:col-span-1"
         />
         <AdminCard
           icon={Box}
@@ -72,7 +80,7 @@ export function AdminPanelSection({
           iconVariant="orange"
           title={t('promotions.title')}
           subtitle={promotionsSubtitle}
-          href={`/stores/${subdomain}/promotions`}
+          href={`/stores/${subdomain}/products/promotions`}
         />
         <AdminCard
           icon={BarChart3}
@@ -86,17 +94,9 @@ export function AdminPanelSection({
           iconVariant={expiryAlertCount > 0 ? 'amber' : 'slate'}
           title={t('expiry.title')}
           subtitle={expirySubtitle}
-          href={`/stores/${subdomain}/operations/expiry`}
+          href={`/stores/${subdomain}/products/expiry`}
         />
-        {mpHref && (
-          <AdminCard
-            icon={MpLogoIcon}
-            iconVariant="info"
-            title={t('mercadopago.title')}
-            subtitle={t('mercadopago.subtitle')}
-            href={mpHref}
-          />
-        )}
+        
       </div>
     </section>
   );

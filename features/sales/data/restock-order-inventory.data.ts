@@ -1,11 +1,30 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 
 import type { PrismaTransactionClient } from '@/features/global/types'
+import { restockBatchInventory } from '@/features/product-expiry/utils/deduct-batch-inventory-fifo'
 import type { RestockOrderInventoryInput } from '@/features/sales/types'
 
 
 type Tx = PrismaTransactionClient | PrismaClient
 
+/**
+ * Restock Order Inventory (data layer)
+ *
+ * Puts back into stock what an order item actually took out (point 11):
+ * - Cap per OrderItem: `deducted − already restocked`. "Deducted" comes from its
+ *   SALE_DEDUCT movements (deductOrderStockData writes one per item), so an
+ *   order that never deducted stock — pay later, quote, seña — restocks nothing
+ *   when cancelled. "Already restocked" sums any prior CANCEL_RESTOCK or
+ *   RETURN_RESTOCK of the item, so repeated refunds or refund + cancel never
+ *   restock twice (docs/inventory-cancel-refund.md, hallazgos 1 y 2).
+ * - Back to the branch the units were deducted at (read from the movement).
+ * - Products that track expiry: units go back to the lots they came from
+ *   (restockBatchInventory, negative BatchConsumption rows), so stock keeps
+ *   matching SUM(lots).
+ *
+ * Orders from before point 11 have SALE_DEDUCT movements without orderItemId;
+ * their per-variant total is spread over the order's items of that variant.
+ */
 export async function restockOrderInventoryData(
   input: RestockOrderInventoryInput & { tx: Tx }
 ): Promise<void> {
@@ -24,118 +43,87 @@ export async function restockOrderInventoryData(
   // instead of a stale pre-commit snapshot.
   await tx.$executeRaw(Prisma.sql`SELECT 1 FROM orders WHERE id = ${orderId} FOR UPDATE`)
 
-  // Idempotency cap: how much of each OrderItem was already restocked by
-  // ANY prior restock movement, regardless of type (CANCEL_RESTOCK or
-  // RETURN_RESTOCK) or which refund created it. Scoping this per order item
-  // instead of per (orderId|orderRefundId, type) is what prevents repeated
-  // partial refunds, or a refund followed by a cancellation, from restocking
-  // the same sold units more than once (docs/inventory-cancel-refund.md,
-  // hallazgos 1 y 2).
-  const orderItemIds = candidateItems.map((item) => item.orderItemId)
-
-  const alreadyRestocked = await tx.inventoryMovement.groupBy({
-    by: ['orderItemId'],
-    where: {
-      orderItemId: { in: orderItemIds },
-      type: { in: ['CANCEL_RESTOCK', 'RETURN_RESTOCK'] },
-    },
-    _sum: { quantityDelta: true },
+  const movements = await tx.inventoryMovement.findMany({
+    where: { orderId, type: { in: ['SALE_DEDUCT', 'CANCEL_RESTOCK', 'RETURN_RESTOCK'] } },
+    select: { type: true, orderItemId: true, variantId: true, branchId: true, quantityDelta: true },
   })
 
-  const restockedByItem = new Map(
-    alreadyRestocked.map((row) => [row.orderItemId as string, row._sum.quantityDelta ?? 0])
-  )
+  const deductedByItem = new Map<string, { quantity: number; branchId: string }>()
+  const legacyByVariant = new Map<string, { quantity: number; branchId: string }>()
+  const restockedByItem = new Map<string, number>()
+
+  for (const movement of movements) {
+    if (movement.type === 'SALE_DEDUCT') {
+      const target = movement.orderItemId ? deductedByItem : legacyByVariant
+      const key = movement.orderItemId ?? movement.variantId
+      const entry = target.get(key) ?? { quantity: 0, branchId: movement.branchId }
+      entry.quantity += -movement.quantityDelta
+      target.set(key, entry)
+    } else if (movement.orderItemId) {
+      restockedByItem.set(movement.orderItemId, (restockedByItem.get(movement.orderItemId) ?? 0) + movement.quantityDelta)
+    }
+  }
+
+  // Legacy orders: spread each variant's deduction over the order's items of that variant
+  if (legacyByVariant.size > 0) {
+    const orderItems = await tx.orderItem.findMany({
+      where: { orderId },
+      select: { id: true, variantId: true, quantity: true },
+      orderBy: { createdAt: 'asc' },
+    })
+    for (const orderItem of orderItems) {
+      const legacy = orderItem.variantId ? legacyByVariant.get(orderItem.variantId) : undefined
+      if (!legacy || legacy.quantity <= 0 || deductedByItem.has(orderItem.id)) continue
+      const quantity = Math.min(orderItem.quantity, legacy.quantity)
+      deductedByItem.set(orderItem.id, { quantity, branchId: legacy.branchId })
+      legacy.quantity -= quantity
+    }
+  }
 
   const variantIds = Array.from(new Set(candidateItems.map((item) => item.variantId)))
-
   const variants = await tx.productVariant.findMany({
     where: { id: { in: variantIds } },
     include: { product: { select: { trackInventory: true, tracksExpiry: true } } },
   })
+  const variantById = new Map(variants.map((v) => [v.id, v]))
 
-  const trackMap = new Map(variants.map((v) => [v.id, v.product.trackInventory]))
+  // Sorted by variant to lock rows in the same order as deductOrderStockData
+  const sortedItems = [...candidateItems].sort((a, b) => a.variantId.localeCompare(b.variantId))
 
-  // Known gap, documented and accepted (docs/inventory-cancel-refund.md hallazgo 4):
-  // this function only ever increments VariantInventory, never ProductBatch. A unit
-  // sold from a near-expiry batch (FEFO, see deductBatchInventoryFifo) that gets
-  // restocked here reappears in the general count but isn't tied back to any batch
-  // or expiry date. Synthesizing a ProductBatch row here would require inventing an
-  // expiry date for a batch we have no record of (InventoryMovement doesn't track
-  // which batch(es) a sale consumed) — worse than no batch at all, since a fabricated
-  // date can make expired stock look fresh or vice versa. Same tradeoff already
-  // accepted in the opposite drift direction, see deduct-batch-inventory-fifo.ts and
-  // docs/branch-delete.md hallazgo #97. We only log for visibility, same rationale as
-  // the FIFO deduction warnings below.
-  const expiryMap = new Map(variants.map((v) => [v.id, v.product.tracksExpiry]))
+  for (const item of sortedItems) {
+    const variant = variantById.get(item.variantId)
+    if (!variant || !(variant.product.trackInventory && variant.trackInventory)) continue
 
-  // Group by (variantId, branchId) for the VariantInventory increment (that
-  // table is keyed by that pair), but keep one InventoryMovement per order
-  // item so the next restock attempt can cap against it individually.
-  const quantitiesByKey = new Map<
-    string,
-    { variantId: string; branchId: string; quantity: number }
-  >()
-  const movementsToCreate: Array<{
-    variantId: string
-    branchId: string
-    orderItemId: string
-    quantity: number
-  }> = []
+    const deducted = deductedByItem.get(item.orderItemId)
+    if (!deducted) continue
 
-  for (const item of candidateItems) {
-    if (!trackMap.get(item.variantId)) continue
-
-    const remaining = item.quantity - (restockedByItem.get(item.orderItemId) ?? 0)
+    const remaining = Math.min(item.quantity, deducted.quantity) - (restockedByItem.get(item.orderItemId) ?? 0)
     if (remaining <= 0) continue
 
-    if (expiryMap.get(item.variantId)) {
-      // Non-fatal, does not block the restock: VariantInventory still goes up correctly,
-      // only ProductBatch traceability is lost for this quantity. See comment above.
-      console.warn(
-        '[ProductBatch] Restocking variant with tracksExpiry without updating ProductBatch',
-        item.variantId,
-        '— branch',
-        item.branchId,
-        '— quantity',
-        remaining,
-      )
+    const branchId = deducted.branchId
+
+    await tx.$executeRaw(
+      Prisma.sql`SELECT 1 FROM variant_inventory WHERE variant_id = ${item.variantId} AND branch_id = ${branchId} FOR UPDATE`
+    )
+
+    await tx.variantInventory.upsert({
+      where: { variantId_branchId: { variantId: item.variantId, branchId } },
+      create: { variantId: item.variantId, branchId, quantity: remaining },
+      update: { quantity: { increment: remaining } },
+    })
+
+    if (variant.product.tracksExpiry) {
+      await restockBatchInventory({ orderItemId: item.orderItemId, quantity: remaining, tx: tx as PrismaTransactionClient })
     }
 
-    const key = `${item.variantId}_${item.branchId}`
-    const current = quantitiesByKey.get(key)
-    quantitiesByKey.set(key, {
-      variantId: item.variantId,
-      branchId: item.branchId,
-      quantity: (current?.quantity ?? 0) + remaining,
-    })
-
-    movementsToCreate.push({
-      variantId: item.variantId,
-      branchId: item.branchId,
-      orderItemId: item.orderItemId,
-      quantity: remaining,
-    })
-  }
-
-  if (quantitiesByKey.size === 0) return
-
-  for (const { variantId, branchId, quantity } of quantitiesByKey.values()) {
-    await tx.variantInventory.upsert({
-      where: { variantId_branchId: { variantId, branchId } },
-      create: { variantId, branchId, quantity },
-      update: { quantity: { increment: quantity } },
-    })
-  }
-
-  for (const movement of movementsToCreate) {
     await tx.inventoryMovement.create({
       data: {
-        variantId: movement.variantId,
-        branchId: movement.branchId,
+        variantId: item.variantId,
+        branchId,
         type: movementType,
-        quantityDelta: movement.quantity,
+        quantityDelta: remaining,
         orderId,
-        orderItemId: movement.orderItemId,
+        orderItemId: item.orderItemId,
         orderRefundId,
         createdByUserId,
       },

@@ -4,13 +4,13 @@ import { CreditCard, Package, Truck } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
 import { Button } from '@/features/global/components/button/button'
+import { ToggleGroup } from '@/features/global/components/toggle-group/toggle-group'
 import { Text } from '@/features/global/components/typography/text/text'
 import { formatCurrency } from '@/features/global/utils/format-currency'
 import { PosToolbar } from '@/features/sales/components/pos-toolbar'
 import { useSelectedBranch } from '@/features/sales/hooks/use-selected-branch'
 import { useSelectedStore } from '@/features/sales/hooks/use-selected-store'
 import type { PosCheckoutFooterProps } from '@/features/sales/types'
-import { calculateRoundedTotal } from '@/features/sales/utils/calculate-rounded-total'
 import { resolveBranchFulfillmentOptions } from '@/features/sales/utils/resolve-branch-fulfillment-options'
 import { cn } from '@/features/shadcn/utils/cn'
 
@@ -18,8 +18,8 @@ export function PosCheckoutFooter({
   cartItems,
   taxRate,
   fulfillmentType,
-  shippingCost,
-  shippingFlatRate,
+  totals,
+  isEstimated,
   minimumOrderAmount,
   onFulfillmentToggle,
   onCheckout,
@@ -29,12 +29,11 @@ export function PosCheckoutFooter({
   const { selectedBranch } = useSelectedBranch()
   const { selectedStore } = useSelectedStore()
   const totalItems = cartItems.reduce((acc, item) => acc + item.quantity, 0)
-  const subtotal = cartItems.reduce((acc, item) => acc + item.price * item.quantity, 0)
-  const taxAmount = calculateRoundedTotal(subtotal * (taxRate / 100), selectedStore?.roundTotals ?? false)
-  const total = calculateRoundedTotal(subtotal + taxAmount + shippingCost, selectedStore?.roundTotals ?? false)
+  // All amounts come from the server cart preview — what the sale will charge
+  const { subtotal, discountTotal, taxTotal: taxAmount, shippingTotal: shippingCost, total } = totals
   const hasTax = taxRate > 0
   const isEmpty = cartItems.length === 0
-  const belowMinimum = !isEmpty && minimumOrderAmount != null && total < minimumOrderAmount
+  const belowMinimum = !isEmpty && totals.belowMinimum
   const fulfillmentOptions = resolveBranchFulfillmentOptions(
     selectedBranch,
     selectedStore?.defaultFulfillmentType,
@@ -56,6 +55,17 @@ export function PosCheckoutFooter({
             </Text>
           </div>
 
+          {discountTotal > 0 && (
+            <div className="flex items-center justify-between">
+              <Text size="xs" className="text-muted-foreground">
+                {t('discount')}
+              </Text>
+              <Text size="xs" className="font-mono tabular-nums text-muted-foreground">
+                -{formatCurrency(discountTotal)}
+              </Text>
+            </div>
+          )}
+
           {hasTax && (
             <div className="flex items-center justify-between">
               <Text size="xs" className="text-muted-foreground">
@@ -70,22 +80,16 @@ export function PosCheckoutFooter({
           {/* Fulfillment toggle + shipping row */}
           <div className="flex items-center justify-between">
             {canToggleFulfillment ? (
-              <button
-                type="button"
-                onClick={onFulfillmentToggle}
-                className={cn(
-                  'flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1',
-                  isDelivery
-                    ? 'bg-primary/10 text-primary hover:bg-primary/20'
-                    : 'text-muted-foreground hover:text-foreground hover:bg-muted',
-                )}
-              >
-                {isDelivery
-                  ? <Truck className="size-3" />
-                  : <Package className="size-3" />
-                }
-                {isDelivery ? t('fulfillment.delivery') : t('fulfillment.pickup')}
-              </button>
+              <ToggleGroup
+                size="sm"
+                aria-label={t('fulfillment.label')}
+                options={[
+                  { value: 'DELIVERY', label: t('fulfillment.delivery'), icon: <Truck className="size-3" /> },
+                  { value: 'PICKUP', label: t('fulfillment.pickup'), icon: <Package className="size-3" /> },
+                ]}
+                value={fulfillmentOptions.resolvedFulfillmentType}
+                onValueChange={onFulfillmentToggle}
+              />
             ) : (
               <div
                 className={cn(
@@ -101,9 +105,9 @@ export function PosCheckoutFooter({
               </div>
             )}
             <Text size="xs" className={cn('font-mono tabular-nums', isDelivery && shippingCost > 0 ? 'text-foreground' : 'text-muted-foreground')}>
-              {isDelivery && shippingFlatRate
+              {isDelivery
                 ? shippingCost > 0 ? formatCurrency(shippingCost) : t('fulfillment.freeShipping')
-                : 'â€”'
+                : '—'
               }
             </Text>
           </div>
@@ -116,6 +120,12 @@ export function PosCheckoutFooter({
               {formatCurrency(total)}
             </Text>
           </div>
+
+          {isEstimated && (
+            <Text size="xs" className="text-muted-foreground">
+              {t('estimatedPrice')}
+            </Text>
+          )}
 
           {belowMinimum && (
             <Text size="xs" className="text-amber-600 dark:text-amber-400">

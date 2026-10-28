@@ -61,7 +61,7 @@ export async function EmployeeStoreHome({ subdomain, permissions }: EmployeeStor
             iconVariant="amber"
             title={t('expiry.title')}
             subtitle={t('expiry.subtitle')}
-            href={`/stores/${subdomain}/operations/expiry`}
+            href={`/stores/${subdomain}/products/expiry`}
           />
         )}
         {canManageBranches && (
@@ -79,7 +79,7 @@ export async function EmployeeStoreHome({ subdomain, permissions }: EmployeeStor
             iconVariant="orange"
             title={t('promotions.title')}
             subtitle={t('promotions.subtitle')}
-            href={`/stores/${subdomain}/promotions`}
+            href={`/stores/${subdomain}/products/promotions`}
           />
         )}
         {canManageStore && (

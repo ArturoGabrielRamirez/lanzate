@@ -8,6 +8,8 @@
  * - RENOVADO: closes original batch (quantity = 0), creates new replacement batch
  * - CARGA_ERRONEA: zeroes batch quantity (same inventory deduction as PERDIDA_TOTAL),
  *   but no costAmount/financial record is created — the batch never existed economically
+ * - CORRECCION_CANTIDAD: sets batch quantity to the approver-entered corrected value,
+ *   without closing/replacing the batch — the only type that edits quantity in place
  *
  * BatchAdjustment records are immutable after approval — never re-approved.
  */
@@ -25,6 +27,33 @@ import { BatchAdjustmentType } from '@/features/product-expiry/types';
 import type { ApproveBatchAdjustmentServiceInput } from '@/features/product-expiry/types';
 
 import { Prisma, type BatchAdjustment } from '@prisma/client';
+
+/**
+ * Resyncs VariantInventory to SUM(active batches) for a variant+branch after
+ * a batch's quantity changed. Locks the VariantInventory row (FOR UPDATE)
+ * before reading the batch aggregate so this transaction serializes against
+ * any concurrent sale/batch operation on the same variant+branch instead of
+ * overwriting it with a stale SUM (docs/inventory-batches-expiry.md hallazgo 2).
+ */
+async function resyncVariantInventoryFromBatches(
+  tx: PrismaTransactionClient,
+  variantId: string,
+  branchId: string,
+): Promise<void> {
+  await tx.$executeRaw(
+    Prisma.sql`SELECT 1 FROM variant_inventory WHERE variant_id = ${variantId} AND branch_id = ${branchId} FOR UPDATE`,
+  );
+
+  const { _sum } = await tx.productBatch.aggregate({
+    where: { variantId, branchId, quantity: { gt: 0 } },
+    _sum: { quantity: true },
+  });
+  await tx.variantInventory.upsert({
+    where: { variantId_branchId: { variantId, branchId } },
+    update: { quantity: _sum.quantity ?? 0 },
+    create: { variantId, branchId, quantity: _sum.quantity ?? 0 },
+  });
+}
 
 export async function approveBatchAdjustmentService(
   input: ApproveBatchAdjustmentServiceInput,
@@ -74,23 +103,7 @@ export async function approveBatchAdjustmentService(
 
       // Sync VariantInventory: batch is now zeroed
       if (adjustment.batch.variantId) {
-        // Lock the VariantInventory row before reading the batch aggregate so this
-        // transaction serializes against any concurrent sale/batch operation on the
-        // same variant+branch instead of overwriting it with a stale SUM
-        // (docs/inventory-batches-expiry.md hallazgo 2).
-        await tx.$executeRaw(
-          Prisma.sql`SELECT 1 FROM variant_inventory WHERE variant_id = ${adjustment.batch.variantId} AND branch_id = ${adjustment.batch.branchId} FOR UPDATE`,
-        );
-
-        const { _sum } = await tx.productBatch.aggregate({
-          where: { variantId: adjustment.batch.variantId, branchId: adjustment.batch.branchId, quantity: { gt: 0 } },
-          _sum: { quantity: true },
-        });
-        await tx.variantInventory.upsert({
-          where: { variantId_branchId: { variantId: adjustment.batch.variantId, branchId: adjustment.batch.branchId } },
-          update: { quantity: _sum.quantity ?? 0 },
-          create: { variantId: adjustment.batch.variantId, branchId: adjustment.batch.branchId, quantity: _sum.quantity ?? 0 },
-        });
+        await resyncVariantInventoryFromBatches(tx, adjustment.batch.variantId, adjustment.batch.branchId);
       }
 
     } else if (adjustment.type === BatchAdjustmentType.RECLAMO_PROVEEDOR) {
@@ -124,23 +137,7 @@ export async function approveBatchAdjustmentService(
 
       // Sync VariantInventory: old batch zeroed + new batch created
       if (originalBatch.variantId) {
-        // Lock the VariantInventory row before reading the batch aggregate so this
-        // transaction serializes against any concurrent sale/batch operation on the
-        // same variant+branch instead of overwriting it with a stale SUM
-        // (docs/inventory-batches-expiry.md hallazgo 2).
-        await tx.$executeRaw(
-          Prisma.sql`SELECT 1 FROM variant_inventory WHERE variant_id = ${originalBatch.variantId} AND branch_id = ${originalBatch.branchId} FOR UPDATE`,
-        );
-
-        const { _sum } = await tx.productBatch.aggregate({
-          where: { variantId: originalBatch.variantId, branchId: originalBatch.branchId, quantity: { gt: 0 } },
-          _sum: { quantity: true },
-        });
-        await tx.variantInventory.upsert({
-          where: { variantId_branchId: { variantId: originalBatch.variantId, branchId: originalBatch.branchId } },
-          update: { quantity: _sum.quantity ?? 0 },
-          create: { variantId: originalBatch.variantId, branchId: originalBatch.branchId, quantity: _sum.quantity ?? 0 },
-        });
+        await resyncVariantInventoryFromBatches(tx, originalBatch.variantId, originalBatch.branchId);
       }
 
     } else if (adjustment.type === BatchAdjustmentType.CARGA_ERRONEA) {
@@ -151,23 +148,21 @@ export async function approveBatchAdjustmentService(
 
       // Sync VariantInventory down by the original batch quantity
       if (adjustment.batch.variantId) {
-        // Lock the VariantInventory row before reading the batch aggregate so this
-        // transaction serializes against any concurrent sale/batch operation on the
-        // same variant+branch instead of overwriting it with a stale SUM
-        // (docs/inventory-batches-expiry.md hallazgo 2).
-        await tx.$executeRaw(
-          Prisma.sql`SELECT 1 FROM variant_inventory WHERE variant_id = ${adjustment.batch.variantId} AND branch_id = ${adjustment.batch.branchId} FOR UPDATE`,
-        );
+        await resyncVariantInventoryFromBatches(tx, adjustment.batch.variantId, adjustment.batch.branchId);
+      }
 
-        const { _sum } = await tx.productBatch.aggregate({
-          where: { variantId: adjustment.batch.variantId, branchId: adjustment.batch.branchId, quantity: { gt: 0 } },
-          _sum: { quantity: true },
-        });
-        await tx.variantInventory.upsert({
-          where: { variantId_branchId: { variantId: adjustment.batch.variantId, branchId: adjustment.batch.branchId } },
-          update: { quantity: _sum.quantity ?? 0 },
-          create: { variantId: adjustment.batch.variantId, branchId: adjustment.batch.branchId, quantity: _sum.quantity ?? 0 },
-        });
+    } else if (adjustment.type === BatchAdjustmentType.CORRECCION_CANTIDAD) {
+      // Side-effect: set batch quantity to the approver-entered corrected value.
+      // Unlike every other type, this does NOT zero/close/replace the batch —
+      // it edits the existing one in place, which is the whole point of this type.
+      if (input.newQuantity == null) {
+        throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.CORRECTED_QUANTITY_REQUIRED);
+      }
+      await updateBatchQuantityData({ batchId: adjustment.batchId, quantity: input.newQuantity }, tx);
+
+      // Sync VariantInventory to the corrected quantity
+      if (adjustment.batch.variantId) {
+        await resyncVariantInventoryFromBatches(tx, adjustment.batch.variantId, adjustment.batch.branchId);
       }
     }
 

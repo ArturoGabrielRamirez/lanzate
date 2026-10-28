@@ -17,4 +17,6 @@ export interface AddProductButtonGateProps {
   className?: string;
   /** Whether the current user can create products (default true) */
   canCreate?: boolean;
+  /** Hides the button's text label below the `md` breakpoint, leaving only the icon visible */
+  hideTextOnMobile?: boolean;
 }

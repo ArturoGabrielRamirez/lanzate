@@ -1,24 +1,24 @@
 'use client';
 
-import { ClipboardCheck, ClipboardList, Flag, MoreHorizontal, PackageCheck } from 'lucide-react';
+import { ClipboardCheck, ClipboardList, Flag, History, MoreHorizontal, PackageCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 
 import { Button } from '@/features/global/components/button/button';
-import { RenewalApprovalDialog } from '@/features/product-expiry/components/renewal-approval-dialog';
 import { ReportBatchDialog } from '@/features/product-expiry/components/report-batch-dialog';
 import { ResolveBatchHoldDialog } from '@/features/product-expiry/components/resolve-batch-hold-dialog';
 import { ViewAdjustmentDialog } from '@/features/product-expiry/components/view-adjustment-dialog';
-import type { BatchRowActionsProps } from '@/features/product-expiry/types';
-import { BatchAdjustmentType } from '@/features/product-expiry/types';
+import { useReportRowActions } from '@/features/product-expiry/hooks';
+import type { BatchRowActionsProps, ReportBatchPricingContext } from '@/features/product-expiry/types';
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/features/shadcn/components/ui/dropdown-menu';
+  DropDrawer,
+  DropDrawerContent,
+  DropDrawerItem,
+  DropDrawerSeparator,
+  DropDrawerTrigger,
+} from '@/features/shadcn/components/ui/dropdrawer';
+import { Link } from '@/i18n/navigation';
 
 export function BatchRowActions({
   batch,
@@ -30,49 +30,91 @@ export function BatchRowActions({
   const [reportOpen, setReportOpen] = useState(false);
   const [adjustmentOpen, setAdjustmentOpen] = useState(false);
   const [resolveHoldOpen, setResolveHoldOpen] = useState(false);
-  const [renewalOpen, setRenewalOpen] = useState(false);
 
   const isClosed = batch.quantity === 0;
   const isOnHold = batch.holdStatus === 'PENDING_CREDIT';
   const latestAdjustment = batch.adjustments?.[0] ?? null;
   const pendingAdjustment = latestAdjustment?.status === 'PENDING' ? latestAdjustment : null;
   const approvedAdjustment = latestAdjustment?.status === 'APPROVED' ? latestAdjustment : null;
-  const isRenewal = pendingAdjustment?.type === BatchAdjustmentType.RENOVADO;
+
+  // ReportBatchDialog/RenewalApprovalDialog/CorrectionApprovalDialog take a
+  // plain-number pricing shape (see ReportBatchPricingContext). `batch` here
+  // is a prop that already crossed a server→client boundary (this component
+  // is 'use client'), so `variant.price`/`cost` are no longer real Decimal
+  // instances by this point — same reason the pre-existing code in
+  // report-batch-dialog.tsx always used `Number(...)` coercion instead of
+  // `.toNumber()`. Only a 'use server' action body (still fully server-side)
+  // can safely call `.toNumber()` on a fresh Prisma Decimal — see
+  // get-batch-adjustments-by-store.action.ts.
+  const pricingContext: ReportBatchPricingContext = {
+    id: batch.id,
+    quantity: batch.quantity,
+    variant: batch.variant
+      ? { cost: batch.variant.cost != null ? Number(batch.variant.cost) : null, price: Number(batch.variant.price) }
+      : null,
+    product: {
+      variants: batch.product.variants.map((v) => ({
+        cost: v.cost != null ? Number(v.cost) : null,
+        price: Number(v.price),
+      })),
+    },
+  };
+
+  // Closed batches only ever dispatch off an approved adjustment (matches
+  // the original behavior: a closed batch with a stray PENDING adjustment —
+  // not expected in practice — still shows the "no report" fallback below,
+  // same as before this hook existed). Active batches dispatch off whatever
+  // is latest, pending or approved.
+  //
+  // IMPORTANT: this hook's `dialogs` must be rendered OUTSIDE <DropDrawer>
+  // (see both returns below) — DropDrawerContent unmounts its children on
+  // close, which would destroy the dialog's own open state mid-flight
+  // (opens and instantly closes), and a dialog nested inside it also leaks
+  // its own closing click up through the DropDrawer into this row's
+  // expand/collapse handler.
+  const { isPending, isApproved, openEdit, openReview, openViewApproved, dialogs } = useReportRowActions({
+    adjustment: isClosed ? approvedAdjustment : latestAdjustment,
+    batch: pricingContext,
+    subdomain,
+  });
 
   // Closed batches show approved adjustment detail only
   if (isClosed) {
     return (
       <>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
+        <DropDrawer>
+          <DropDrawerTrigger asChild>
             <Button size="icon-xs" variant="ghost" aria-label={t('table.actions')}>
               <MoreHorizontal className="size-4" />
             </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
+          </DropDrawerTrigger>
+          <DropDrawerContent>
             {approvedAdjustment ? (
-              <DropdownMenuItem onClick={() => setAdjustmentOpen(true)}>
+              <DropDrawerItem onClick={openViewApproved}>
                 <ClipboardList className="size-4 mr-2" />
                 {t('actions.viewApproved')}
-              </DropdownMenuItem>
+              </DropDrawerItem>
             ) : (
-              <DropdownMenuItem disabled>
+              <DropDrawerItem disabled>
                 <ClipboardList className="size-4 mr-2" />
                 {t('actions.noPendingReport')}
-              </DropdownMenuItem>
+              </DropDrawerItem>
             )}
-          </DropdownMenuContent>
-        </DropdownMenu>
+            {latestAdjustment && (
+              <>
+                <DropDrawerSeparator />
+                <DropDrawerItem asChild>
+                  <Link href={`/stores/${subdomain}/products/expiry/reports?batchId=${batch.id}`}>
+                    <History className="size-4 mr-2" />
+                    {t('actions.viewBatchHistory')}
+                  </Link>
+                </DropDrawerItem>
+              </>
+            )}
+          </DropDrawerContent>
+        </DropDrawer>
 
-        {approvedAdjustment && (
-          <ViewAdjustmentDialog
-            adjustment={approvedAdjustment}
-            subdomain={subdomain}
-            open={adjustmentOpen}
-            onOpenChange={setAdjustmentOpen}
-            readOnly
-          />
-        )}
+        {dialogs}
       </>
     );
   }
@@ -80,77 +122,83 @@ export function BatchRowActions({
   // Active batches
   return (
     <>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
+      <DropDrawer>
+        <DropDrawerTrigger asChild>
           <Button size="icon-xs" variant="ghost" aria-label={t('table.actions')}>
             <MoreHorizontal className="size-4" />
           </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
+        </DropDrawerTrigger>
+        <DropDrawerContent>
           {/* Lote en espera de crédito del proveedor */}
           {isOnHold && approvedAdjustment && (
-            <DropdownMenuItem onClick={() => setAdjustmentOpen(true)}>
+            <DropDrawerItem onClick={() => setAdjustmentOpen(true)}>
               <ClipboardList className="size-4 mr-2" />
               {t('actions.viewClaimApproved')}
-            </DropdownMenuItem>
+            </DropDrawerItem>
           )}
           {isOnHold && isOwnerOrAdmin && (
             <>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => setResolveHoldOpen(true)}>
+              <DropDrawerSeparator />
+              <DropDrawerItem onClick={() => setResolveHoldOpen(true)}>
                 <PackageCheck className="size-4 mr-2" />
                 {t('actions.resolveHold')}
-              </DropdownMenuItem>
+              </DropDrawerItem>
             </>
           )}
 
-          {/* Sin hold: flujo normal de reporte / edición */}
+          {/* Sin hold: dispatch del ajuste pendiente/aprobado más reciente */}
+          {!isOnHold && isPending && (
+            <DropDrawerItem onClick={openEdit}>
+              <Flag className="size-4 mr-2" />
+              {t('actions.editReport')}
+            </DropDrawerItem>
+          )}
+          {!isOnHold && isPending && isOwnerOrAdmin && (
+            <>
+              <DropDrawerSeparator />
+              <DropDrawerItem onClick={openReview}>
+                <ClipboardCheck className="size-4 mr-2" />
+                {t('actions.viewReport')}
+              </DropDrawerItem>
+            </>
+          )}
+          {!isOnHold && isApproved && (
+            <DropDrawerItem onClick={openViewApproved}>
+              <ClipboardList className="size-4 mr-2" />
+              {t('actions.viewApproved')}
+            </DropDrawerItem>
+          )}
+
+          {/* Sin hold y sin reporte pendiente: alta de un reporte nuevo */}
           {!isOnHold && !pendingAdjustment && (
-            <DropdownMenuItem onClick={() => setReportOpen(true)}>
+            <DropDrawerItem onClick={() => setReportOpen(true)}>
               <Flag className="size-4 mr-2" />
               {t('actions.report')}
-            </DropdownMenuItem>
+            </DropDrawerItem>
           )}
 
-          {!isOnHold && pendingAdjustment && (
+          {latestAdjustment && (
             <>
-              <DropdownMenuItem onClick={() => setReportOpen(true)}>
-                <Flag className="size-4 mr-2" />
-                {t('actions.editReport')}
-              </DropdownMenuItem>
-              {isOwnerOrAdmin && (
-                <>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem
-                    onClick={() => isRenewal ? setRenewalOpen(true) : setAdjustmentOpen(true)}
-                  >
-                    <ClipboardCheck className="size-4 mr-2" />
-                    {t('actions.viewReport')}
-                  </DropdownMenuItem>
-                </>
-              )}
+              <DropDrawerSeparator />
+              <DropDrawerItem asChild>
+                <Link href={`/stores/${subdomain}/products/expiry/reports?batchId=${batch.id}`}>
+                  <History className="size-4 mr-2" />
+                  {t('actions.viewBatchHistory')}
+                </Link>
+              </DropDrawerItem>
             </>
           )}
-        </DropdownMenuContent>
-      </DropdownMenu>
+        </DropDrawerContent>
+      </DropDrawer>
 
-      {!isOnHold && (
+      {dialogs}
+
+      {!isOnHold && !pendingAdjustment && (
         <ReportBatchDialog
-          batch={batch}
+          batch={pricingContext}
           subdomain={subdomain}
           open={reportOpen}
           onOpenChange={setReportOpen}
-          existingAdjustment={pendingAdjustment}
-        />
-      )}
-
-      {/* Pending non-renewal adjustment: view + approve */}
-      {pendingAdjustment && !isRenewal && (
-        <ViewAdjustmentDialog
-          adjustment={pendingAdjustment}
-          subdomain={subdomain}
-          open={adjustmentOpen}
-          onOpenChange={setAdjustmentOpen}
         />
       )}
 
@@ -163,17 +211,6 @@ export function BatchRowActions({
           onOpenChange={setAdjustmentOpen}
           readOnly
           variant="claim"
-        />
-      )}
-
-      {/* RENOVADO: renewal form dialog */}
-      {pendingAdjustment && isRenewal && (
-        <RenewalApprovalDialog
-          adjustment={pendingAdjustment}
-          batch={batch}
-          subdomain={subdomain}
-          open={renewalOpen}
-          onOpenChange={setRenewalOpen}
         />
       )}
 

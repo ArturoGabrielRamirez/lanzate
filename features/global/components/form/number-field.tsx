@@ -12,6 +12,8 @@ import {
 } from "react-aria-components";
 import { Controller, useForm, useFormContext } from "react-hook-form";
 
+import { Button as GlobalButton } from "@/features/global/components/button/button";
+import { NumberFieldUnitSelect } from "@/features/global/components/form/number-field-unit-select";
 import { type NumberFieldProps } from "@/features/global/types/form";
 import { translateMessageKey } from "@/features/global/utils/translate-message-key";
 import {
@@ -39,7 +41,7 @@ import { cn } from "@/features/shadcn/utils/cn";
  *   In controlled mode the RHF Controller is skipped and no validation errors are shown.
  *
  * Features:
- * - +/− stepper buttons with keyboard Up/Down arrow support
+ * - Optional +/− stepper buttons (`showStepper`, off by default); keyboard Up/Down arrows always work
  * - Optional `tooltip` info button to the right of the input
  * - Integrates with React Hook Form via Controller
  * - Stores value as number | null
@@ -51,6 +53,9 @@ import { cn } from "@/features/shadcn/utils/cn";
  * ```tsx
  * // RHF mode — decimal with currency prefix
  * <NumberField name="price" label="Precio" prefix="$" min={0} step={0.01} isRequired />
+ *
+ * // Small whole counts with a cap: turn the +/− buttons on
+ * <NumberField name="quantity" label="Cantidad" min={1} step={1} showStepper />
  *
  * // Controlled mode — stock field in a table
  * <NumberField
@@ -83,6 +88,8 @@ export function NumberField({
   min,
   max,
   step = 1,
+  showStepper = false,
+  unitSelect,
   allowDecimals = true,
   onChange,
   onFocus,
@@ -135,7 +142,7 @@ export function NumberField({
       <div className="flex w-full items-center gap-1.5">
         <Group
           className={cn(
-            "relative inline-flex h-9 flex-1 items-center overflow-hidden whitespace-nowrap rounded-lg border border-input text-sm shadow-sm shadow-black/5 transition-shadow",
+            "relative inline-flex h-9 flex-1 items-center overflow-hidden whitespace-nowrap rounded-none border border-input bg-muted text-sm transition-shadow",
             "data-focus-within:border-ring data-focus-within:outline-none data-focus-within:ring-[3px] data-focus-within:ring-ring/20",
             "data-disabled:opacity-50",
             isInvalid &&
@@ -143,14 +150,19 @@ export function NumberField({
             className
           )}
         >
-          <Button
-            slot="decrement"
-            className="-ms-px flex aspect-square h-[inherit] items-center justify-center rounded-s-lg border border-input bg-primary text-primary-foreground transition-shadow hover:bg-accent hover:text-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <Minus size={16} strokeWidth={2} aria-hidden="true" />
-          </Button>
+          {showStepper && (
+            <Button
+              slot="decrement"
+              className="flex aspect-square h-[inherit] items-center justify-center border-r border-input bg-transparent text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Minus size={16} strokeWidth={2} aria-hidden="true" />
+            </Button>
+          )}
+          {unitSelect && unitSelect.position === "start" && (
+            <NumberFieldUnitSelect unit={unitSelect} position="start" disabled={disabled} />
+          )}
           {prefix && (
-            <span className="flex select-none items-center self-stretch bg-input pl-2 pr-1 text-sm text-muted-foreground [&>svg]:size-4">
+            <span className="flex select-none items-center self-stretch bg-background pl-2 pr-1 text-sm text-muted-foreground [&>svg]:size-4">
               {prefix}
             </span>
           )}
@@ -162,32 +174,39 @@ export function NumberField({
             onBlur={onBlur}
             onInput={onNativeInput}
             className={cn(
-              "w-full grow bg-input py-2 tabular-nums text-foreground focus:outline-none",
+              "w-full grow bg-background py-2 font-mono tabular-nums text-foreground focus:outline-none",
               prefix ? "pl-1 pr-3 text-left" : "px-3 text-center"
             )}
           />
           {suffix && (
-            <span className="flex select-none items-center self-stretch bg-input pr-2 text-sm text-muted-foreground [&>svg]:size-4">
+            <span className="flex select-none items-center self-stretch bg-background pr-2 text-sm text-muted-foreground [&>svg]:size-4">
               {suffix}
             </span>
           )}
-          <Button
-            slot="increment"
-            className="-me-px flex aspect-square h-[inherit] items-center justify-center rounded-e-lg border border-input bg-primary text-primary-foreground transition-shadow hover:bg-accent hover:text-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <Plus size={16} strokeWidth={2} aria-hidden="true" />
-          </Button>
+          {unitSelect && unitSelect.position !== "start" && (
+            <NumberFieldUnitSelect unit={unitSelect} position="end" disabled={disabled} />
+          )}
+          {showStepper && (
+            <Button
+              slot="increment"
+              className="flex aspect-square h-[inherit] items-center justify-center border-l border-input bg-transparent text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Plus size={16} strokeWidth={2} aria-hidden="true" />
+            </Button>
+          )}
         </Group>
         {tooltip && (
           <Tooltip>
             <TooltipTrigger asChild>
-              <button
+              <GlobalButton
                 type="button"
+                variant="ghost"
+                size="icon-lg"
                 aria-label={t("global.form.infoAriaLabel")}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-muted-foreground/80 transition-colors hover:text-foreground"
+                className="shrink-0 text-muted-foreground/80!"
               >
                 <InfoIcon size={16} aria-hidden="true" />
-              </button>
+              </GlobalButton>
             </TooltipTrigger>
             <TooltipContent className="max-w-xs">
               {typeof tooltip === "string" ? <p>{tooltip}</p> : tooltip}

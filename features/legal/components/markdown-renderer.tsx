@@ -1,35 +1,45 @@
 'use client';
 
+import { useMemo } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 
 import type { MarkdownRendererProps } from '@/features/legal/types/legal-content.types';
-import { slugify } from '@/features/legal/utils/parse-headings';
+import { headingSlugsByLine, slugify } from '@/features/legal/utils/parse-headings';
 
 function MarkdownRenderer({ content, idPrefix = '' }: MarkdownRendererProps) {
+    // Unique slug per heading, keyed by source line, so repeated titles get distinct
+    // DOM ids that match the ones used by the table of contents.
+    const slugsByLine = useMemo(() => headingSlugsByLine(content), [content]);
+
+    const headingId = (
+        node: { position?: { start: { line: number } } } | undefined,
+        children: React.ReactNode,
+    ) => `${idPrefix}${slugsByLine.get(node?.position?.start.line ?? -1) ?? slugify(String(children))}`;
+
     return (
         <ReactMarkdown
             remarkPlugins={[remarkGfm]}
             components={{
-                h1: ({ children }) => (
+                h1: ({ node, children }) => (
                     <h1
-                        id={`${idPrefix}${slugify(String(children))}`}
+                        id={headingId(node, children)}
                         className="text-2xl font-bold mt-8 mb-4 text-foreground scroll-mt-24"
                     >
                         {children}
                     </h1>
                 ),
-                h2: ({ children }) => (
+                h2: ({ node, children }) => (
                     <h2
-                        id={`${idPrefix}${slugify(String(children))}`}
+                        id={headingId(node, children)}
                         className="text-lg font-semibold mt-8 mb-3 text-foreground scroll-mt-24 border-b border-border pb-2"
                     >
                         {children}
                     </h2>
                 ),
-                h3: ({ children }) => (
+                h3: ({ node, children }) => (
                     <h3
-                        id={`${idPrefix}${slugify(String(children))}`}
+                        id={headingId(node, children)}
                         className="text-base font-semibold mt-5 mb-2 text-foreground scroll-mt-24"
                     >
                         {children}

@@ -24,6 +24,8 @@ const VALID_PICKUP_ORDER = {
   customerEmail: 'juan@example.com',
   items: [{ variantId: 'var-1', productId: 'prod-1', quantity: 1 }],
   fulfillment: { type: 'PICKUP' as const },
+  // Required since point 14: the chosen method's surcharge goes into the total
+  paymentMethodId: 'bpm-1',
 }
 
 const VALID_DELIVERY_ADDRESS = {

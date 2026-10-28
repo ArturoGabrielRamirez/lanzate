@@ -16,7 +16,8 @@ export interface PosCheckoutFormDialogProps {
   cartItems: CartItem[]
   storeId: string
   branchId: string
-  taxRate: number
+  /** Server cart preview (or local estimate) — source of every amount in the checkout. */
+  pricing: import('@/features/sales/types/pos-cart-pricing.types').PosCartPricingState
   onSuccess: (result?: PosOrderResult) => void
   onClearCart?: () => void
 }
@@ -25,7 +26,8 @@ export interface PosCheckoutFormContentProps {
   cartItems: CartItem[]
   storeId: string
   branchId: string
-  taxRate: number
+  /** Server cart preview (or local estimate) — source of every amount in the checkout. */
+  pricing: import('@/features/sales/types/pos-cart-pricing.types').PosCartPricingState
   onSuccess: (result?: PosOrderResult) => void
   onClearCart?: () => void
 }
@@ -36,21 +38,14 @@ export interface CheckoutSuccessOverlayProps {
 }
 
 export interface CheckoutConfirmViewProps {
-  cartTotal: number
+  /** Order total (server preview): products after discounts + tax + shipping. */
+  orderTotal: number
+  /** Payment-method surcharges of the payment rows (point 14) — added to orderTotal. */
+  surchargeTotal: number
   cartItems: CartItem[]
   isSubmitting: boolean
   onConfirm: () => void
   onBack: () => void
-}
-
-export interface CheckoutPaymentStepProps {
-  cartTotal: number
-  /** Enabled payment methods for this branch. When empty, all methods are shown as fallback. */
-  branchPaymentMethods?: BranchPaymentMethodRow[]
-}
-
-export interface CheckoutFulfillmentStepProps {
-  storeId: string
 }
 
 export interface CheckoutPaymentRow {
@@ -90,18 +85,16 @@ export interface PosCheckoutFormState {
 
 export interface BalanceBarProps {
   allocatedTotal: number
-  cartTotal: number
-  taxTotal?: number
-  shippingTotal?: number
+  /** Order total (server preview): products after discounts + tax + shipping. */
+  orderTotal: number
   modeAllowsPartial: boolean
   modeRequiresPayment: boolean
   t: ReturnType<typeof useTranslations>
 }
 
 export interface CheckoutSingleStepProps {
-  cartTotal: number
-  taxTotal: number
-  shippingTotal: number
+  /** Order total (server preview): products after discounts + tax + shipping. */
+  orderTotal: number
   storeId: string
   showDeliveryError: boolean
   /** null = loading; [] = no methods configured (blocks checkout); [...] = configured methods. */
@@ -127,8 +120,8 @@ export interface MapCheckoutFormToOrderInputParams {
   branchId: string
   clientReferenceId: string
   posDeviceId: string
-  shippingTotal: number
-  taxRate: number
+  /** Total the cashier saw (server preview) — compared by the server, never charged. */
+  expectedTotal: number
 }
 
 /**

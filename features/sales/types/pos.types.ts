@@ -34,7 +34,6 @@ export interface PosStore {
   depositDefaultPercent: number
   quoteDefaultExpirationDays: number
   showProductCost: boolean
-  roundTotals: boolean
   notesRequirement: PosNotesRequirement
   customerRequirement: PosCustomerRequirement
   mpFeeRate: number
@@ -62,8 +61,19 @@ export interface CartItem {
   eventPrice?: number
   /** Display name of the winning sale event */
   activeEventName?: string
+  /** Id of the winning sale event — sent to the server as expectedSaleEventId */
+  saleEventId?: string
   /** Computed expiry status from the nearest batch — only set when product tracks expiry */
   expiryStatus?: ExpiryStatus
+  /** Combined product+variant stock control — false means unlimited. */
+  trackInventory?: boolean
+  /**
+   * Units sellable without asking at the branch (point 11) — undefined until the
+   * availability lookup answers. Quantities above it come from expired lots.
+   */
+  availableStock?: number
+  /** Extra units from expired lots, sellable only with the cashier's confirmation. */
+  expiredStock?: number
 }
 
 export interface PosLastOrderDrawerRow {
@@ -73,9 +83,15 @@ export interface PosLastOrderDrawerRow {
   currency: string
   lifecycleStatus: string
   paymentStatus: string
-  paymentMethod: string | null
+  /** Distinct methods of the CAPTURED payments, in payment order (point 13). */
+  paymentMethods: string[]
   createdAt: string
 }
+
+export type PaymentMethodsDescription =
+  | { kind: 'none' }
+  | { kind: 'methods'; methods: string[] }
+  | { kind: 'mixed'; count: number }
 
 export interface PosVariantResult {
   variantId: string
@@ -84,8 +100,16 @@ export interface PosVariantResult {
   sku: string
   price: number
   cost: number
-  promotionalPrice: number | null
+  /** Campaign price from the single price rule — undefined when no campaign applies */
+  eventPrice?: number
+  /** Name of the campaign driving eventPrice */
+  activeEventName?: string
+  /** Units the POS can sell: available + expired (or raw branch stock if the lookup failed). */
   totalStock: number
+  /** Units from expired lots included in totalStock (point 11). */
+  expiredStock?: number
+  /** Combined product+variant "Stock ilimitado" check — see isVariantInventoryTracked. */
+  trackInventory: boolean
   imageUrl: string | null
   variantLabel: string | null
 }

@@ -1,8 +1,9 @@
 /**
  * Unit tests for BatchAdjustment service layer.
  *
- * Tests PENDING creation, APPROVED side-effects for all three types,
- * immutability enforcement, and approver audit fields.
+ * Tests PENDING creation, APPROVED side-effects for PERDIDA_TOTAL,
+ * RECLAMO_PROVEEDOR, and CORRECCION_CANTIDAD, immutability enforcement,
+ * and approver audit fields.
  *
  * These tests use pure logic testing (no DB) to verify
  * the business rules of the adjustment workflow.
@@ -48,6 +49,7 @@ function simulateApproval(
   adjustment: MockAdjustment,
   batch: { quantity: number; holdStatus: BatchHoldStatus | null },
   approverId: string,
+  correctedQuantity?: number | null,
 ): { adjustment: MockAdjustment; batch: { quantity: number; holdStatus: BatchHoldStatus | null } } {
   if (adjustment.status === BatchAdjustmentStatus.APPROVED) {
     throw new Error('errors.productExpiry.batchAlreadyApproved');
@@ -66,6 +68,8 @@ function simulateApproval(
     updatedBatch.quantity = 0;
   } else if (adjustment.type === BatchAdjustmentType.RECLAMO_PROVEEDOR) {
     updatedBatch.holdStatus = BatchHoldStatus.PENDING_CREDIT;
+  } else if (adjustment.type === BatchAdjustmentType.CORRECCION_CANTIDAD) {
+    updatedBatch.quantity = correctedQuantity ?? batch.quantity;
   }
 
   return { adjustment: approvedAdjustment, batch: updatedBatch };
@@ -93,6 +97,21 @@ describe('BatchAdjustment service', () => {
     const batch = { quantity: 30, holdStatus: null };
     const { batch: updatedBatch } = simulateApproval(adjustment, batch, 'user-owner');
     expect(updatedBatch.holdStatus).toBe(BatchHoldStatus.PENDING_CREDIT);
+  });
+
+  it('3b — approveBatchAdjustment with CORRECCION_CANTIDAD sets quantity to the approver-entered value, without closing the batch', () => {
+    const adjustment = createMockAdjustment({ type: BatchAdjustmentType.CORRECCION_CANTIDAD });
+    const batch = { quantity: 50, holdStatus: null };
+    const { batch: updatedBatch } = simulateApproval(adjustment, batch, 'user-owner', 42);
+    expect(updatedBatch.quantity).toBe(42);
+    expect(updatedBatch.holdStatus).toBeNull();
+  });
+
+  it('3c — approveBatchAdjustment with CORRECCION_CANTIDAD allows correcting down to 0', () => {
+    const adjustment = createMockAdjustment({ type: BatchAdjustmentType.CORRECCION_CANTIDAD });
+    const batch = { quantity: 50, holdStatus: null };
+    const { batch: updatedBatch } = simulateApproval(adjustment, batch, 'user-owner', 0);
+    expect(updatedBatch.quantity).toBe(0);
   });
 
   it('4 — approveBatchAdjustment throws when adjustment is already APPROVED (immutability)', () => {

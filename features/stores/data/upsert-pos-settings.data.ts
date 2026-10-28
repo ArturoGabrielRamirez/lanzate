@@ -16,7 +16,6 @@ export async function upsertPosSettingsData(input: UpdatePosSettingsInput): Prom
             allowCashierDiscounts: input.allowCashierDiscounts,
             maxDiscountPercent: input.maxDiscountPercent,
             showProductCost: input.showProductCost,
-            roundTotals: input.roundTotals,
             notesRequirement: input.notesRequirement,
         },
         update: {
@@ -30,7 +29,6 @@ export async function upsertPosSettingsData(input: UpdatePosSettingsInput): Prom
             allowCashierDiscounts: input.allowCashierDiscounts,
             maxDiscountPercent: input.maxDiscountPercent,
             showProductCost: input.showProductCost,
-            roundTotals: input.roundTotals,
             notesRequirement: input.notesRequirement,
         },
         select: {
@@ -46,7 +44,6 @@ export async function upsertPosSettingsData(input: UpdatePosSettingsInput): Prom
             allowCashierDiscounts: true,
             maxDiscountPercent: true,
             showProductCost: true,
-            roundTotals: true,
             notesRequirement: true,
         },
     });

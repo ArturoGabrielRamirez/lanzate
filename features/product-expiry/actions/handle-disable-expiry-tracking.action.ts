@@ -3,9 +3,9 @@
 import { revalidatePath } from 'next/cache';
 
 import { requireAuth } from '@/features/auth/utils';
-import { prisma } from '@/features/core';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
+import { disableExpiryTrackingService } from '@/features/product-expiry/services/disable-expiry-tracking.service';
 import { requireStoreAccessForActionBySubdomain } from '@/features/stores/services';
 
 export async function handleDisableExpiryTrackingAction(
@@ -17,12 +17,9 @@ export async function handleDisableExpiryTrackingAction(
 
     const accessContext = await requireStoreAccessForActionBySubdomain(subdomain, dbUser.id, 'can_manage_stock');
 
-    await prisma.product.update({
-      where: { id: productId, storeId: accessContext.store.id },
-      data: { tracksExpiry: false, expiryAlertDaysOverride: null },
-    });
+    await disableExpiryTrackingService({ productId, storeId: accessContext.store.id });
 
-    revalidatePath(`/stores/${subdomain}/operations/expiry`);
+    revalidatePath(`/stores/${subdomain}/products/expiry`);
     revalidatePath(`/stores/${subdomain}/products/${productId}`);
     return formatSuccess('', null);
   });

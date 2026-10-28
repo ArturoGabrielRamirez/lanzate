@@ -7,17 +7,19 @@ import { useState } from 'react';
 
 
 import { Badge } from '@/features/global/components/badge/badge';
+import { Button } from '@/features/global/components/button/button';
 import { DataTable } from '@/features/global/components/table';
 import type { ColumnDef } from '@/features/global/types/data-table';
 import { SaleEventDetailSheet } from '@/features/sale-events/components/sale-event-detail-sheet';
 import { SaleEventRowActions } from '@/features/sale-events/components/sale-event-row-actions';
 import { SaleEventStatusChip } from '@/features/sale-events/components/sale-event-status-chip';
 import {
-  DISCOUNT_TYPE_BADGE_CLASSES,
-  SCOPE_BADGE_CLASSES,
+  DISCOUNT_TYPE_BADGE_VARIANTS,
+  SCOPE_BADGE_VARIANTS,
 } from '@/features/sale-events/constants';
 import type { SaleEventWithProducts, SaleEventsTableProps } from '@/features/sale-events/types';
 import { deriveSaleEventDisplayStatus } from '@/features/sale-events/utils';
+import { describeSaleEventTargets, getSaleEventTargetsForDisplay } from '@/features/sale-events/utils/describe-sale-event-targets';
 import {
   Tooltip,
   TooltipContent,
@@ -57,13 +59,13 @@ export function SaleEventsTable({
       sortable: true,
       cell: (_value, row) => (
         <span className="inline-flex items-center gap-1">
-          <button
-            type="button"
+          <Button
+            variant="link"
             onClick={() => handleEventNameClick(row)}
-            className="text-left font-medium hover:underline focus-visible:outline-none focus-visible:underline"
+            className="h-auto p-0 text-left font-medium text-foreground!"
           >
             {row.name}
-          </button>
+          </Button>
           {expiredEventIds.has(row.id) && (
             <Tooltip>
               <TooltipTrigger asChild>
@@ -72,7 +74,7 @@ export function SaleEventsTable({
               <TooltipContent className="space-y-1.5">
                 <p>{t('table.expiredProductsWarning')}</p>
                 <Link
-                  href={`/stores/${subdomain}/operations/expiry`}
+                  href={`/stores/${subdomain}/products/expiry`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-1 text-xs text-primary-foreground underline hover:opacity-70"
@@ -91,7 +93,7 @@ export function SaleEventsTable({
       header: t('table.discountType'),
       accessor: (row) => row.discountType,
       cell: (_value, row) => (
-        <Badge size="sm" className={DISCOUNT_TYPE_BADGE_CLASSES[row.discountType]}>
+        <Badge size="sm" variant={DISCOUNT_TYPE_BADGE_VARIANTS[row.discountType]}>
           {t(`discountTypes.${row.discountType}` as Parameters<typeof t>[0])}
         </Badge>
       ),
@@ -100,11 +102,24 @@ export function SaleEventsTable({
       id: 'scope',
       header: t('table.scope'),
       accessor: (row) => row.scope,
-      cell: (_value, row) => (
-        <Badge size="sm" className={SCOPE_BADGE_CLASSES[row.scope]}>
-          {t(`scopes.${row.scope}` as Parameters<typeof t>[0])}
-        </Badge>
-      ),
+      cell: (_value, row) => {
+        // Whole products and picked variants ("Remera · Rojo / M") — point 10
+        const targets =
+          row.scope === 'SPECIFIC_PRODUCTS' ? describeSaleEventTargets(getSaleEventTargetsForDisplay(row)) : [];
+        return (
+          <div className="flex flex-col items-start gap-1">
+            <Badge size="sm" variant={SCOPE_BADGE_VARIANTS[row.scope]}>
+              {t(`scopes.${row.scope}` as Parameters<typeof t>[0])}
+            </Badge>
+            {targets.length > 0 && (
+              <span className="text-xs text-muted-foreground max-w-56 truncate" title={targets.join(', ')}>
+                {targets.slice(0, 2).join(' — ')}
+                {targets.length > 2 && ` ${t('table.targetsMore', { count: targets.length - 2 })}`}
+              </span>
+            )}
+          </div>
+        );
+      },
     },
     {
       id: 'status',

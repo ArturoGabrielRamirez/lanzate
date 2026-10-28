@@ -13,6 +13,7 @@ export async function createMpOrderPaymentData(
       provider: 'MERCADOPAGO',
       status: 'PENDING',
       amount: input.amount,
+      surchargeAmount: input.surchargeAmount,
       currency: input.currency,
       mpPreferenceId: input.mpPreferenceId,
       mpExternalReference: input.mpExternalReference,

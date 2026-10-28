@@ -11,4 +11,6 @@ export interface NavBtn {
   shortcut?: string[]
   /** Count badge shown as a small pill on the nav item icon. */
   badge?: number
+  /** Optional DOM id — e.g. so the onboarding tour can target this specific instance */
+  id?: string
 }

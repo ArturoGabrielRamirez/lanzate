@@ -115,6 +115,8 @@ export interface OrderDetailItemsListProps {
   items: Order['items'];
   currency: string;
   subdomain: string;
+  /** orderItemId → campaign name saved at sale time (see getLineCampaigns). */
+  campaignNames: Record<string, string>;
 }
 
 export interface OrderItemCardRowProps {
@@ -122,12 +124,16 @@ export interface OrderItemCardRowProps {
   currency: string;
   subdomain: string;
   gridCols: string;
+  /** Campaign that gave this line its discount, or null. */
+  campaignName: string | null;
 }
 
 export interface OrderDetailPaymentsFetcherProps {
   orderId: string;
   storeId: string;
   canUpdateOrders: boolean;
+  /** Voiding a payment needs "Procesar reembolsos" (point 13). */
+  canProcessRefunds: boolean;
 }
 
 export type Payment = Order['payments'][number];
@@ -139,6 +145,10 @@ export interface PaymentCardRowProps {
   orderId: string;
   orderLifecycleStatus: string;
   branchPaymentMethods?: BranchPaymentMethodRow[];
+  /** "Cambiar método" needs "Editar órdenes" (point 13). */
+  canUpdateOrders: boolean;
+  /** "Anular" needs "Procesar reembolsos" (point 13). */
+  canProcessRefunds: boolean;
 }
 
 export interface OrderDetailPaymentsListProps {
@@ -152,6 +162,7 @@ export interface OrderDetailPaymentsListProps {
   checkoutSettings?: CheckoutSettingsRow | null;
   branchPaymentMethods?: BranchPaymentMethodRow[];
   canUpdateOrders: boolean;
+  canProcessRefunds: boolean;
 }
 
 export interface ChangePaymentMethodDialogProps {
@@ -235,6 +246,25 @@ export interface FulfillmentActionButtonsProps {
   };
 }
 
+export interface OfflineSaleFetcherProps {
+  orderId: string;
+  storeId: string;
+}
+
+export interface OfflineSaleAlertProps {
+  info: import('@/features/sales/types/offline-queue.types').OfflineSaleInfo;
+  currency: string;
+}
+
+export interface OrderStockAlertFetcherProps {
+  orderId: string;
+  storeId: string;
+}
+
+export interface OrderStockAlertProps {
+  warnings: import('@/features/sales/types/order-stock.types').StockWarning[];
+}
+
 export interface OrderStatusTimelineProps {
   events: Order['events'];
   lifecycleStatus: Order['lifecycleStatus'];
@@ -279,6 +309,11 @@ export interface OrderReceiptProps {
 export interface PrintPageShellProps {
   children: React.ReactNode;
   orderNumber: number;
+}
+
+export interface OrderRefundReceiptProps {
+  order: SerializedOrderDetail;
+  store: OrderReceiptStore;
 }
 
 export interface TotalRowProps {

@@ -3,92 +3,165 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { createPosOrderAction } from '@/features/sales/actions'
-import { MAX_OFFLINE_SYNC_RETRIES } from '@/features/sales/constants/pos-order'
+import { OFFLINE_QUEUE_CHANGED_EVENT, OFFLINE_SYNC_LOCK_NAME } from '@/features/sales/constants/offline-queue'
 import {
   deletePendingOrder,
   listPendingOrders,
   updatePendingOrder,
 } from '@/features/sales/data/pending-orders-queue.data'
-import type { SyncStatus } from '@/features/sales/types/offline-queue.types'
-import { computeNextRetryAt, isNonRetryableError } from '@/features/sales/utils'
+import type {
+  OfflineQueueState,
+  PendingOrder,
+  SyncAttemptOutcome,
+  SyncStatus,
+} from '@/features/sales/types/offline-queue.types'
+import { computeNextRetryAt } from '@/features/sales/utils'
+import { classifySyncError } from '@/features/sales/utils/classify-sync-error'
+import { getQueueOwnerId } from '@/features/sales/utils/get-queue-owner-id'
+import { selectSyncCandidates } from '@/features/sales/utils/select-sync-candidates'
 
-export function useOfflineOrderSync() {
-  const [lastSyncAt, setLastSyncAt] = useState<string | null>(null)
+const SYNC_INTERVAL_MS = 5_000
+
+/**
+ * useOfflineOrderSync
+ *
+ * Uploads the sales the POS charged without connection (IndexedDB queue):
+ * - only sales of the logged-in cashier and the selected store; others wait;
+ * - pending sales, failed sales whose retry is due, and sales left "syncing"
+ *   when a tab closed mid-send (selectSyncCandidates);
+ * - a send that throws (no server response) or returns a retryable error goes
+ *   back to "failed" with backoff — forever; only problems retrying cannot fix
+ *   go to "requires_review" (classifySyncError);
+ * - one tab at a time (Web Locks API, when available — server idempotency still
+ *   prevents duplicates if two tabs race).
+ *
+ * Each replay carries offlineQueuedAt so the server evaluates campaigns at the
+ * moment of the sale and records warnings instead of rejecting (point 4).
+ */
+export function useOfflineOrderSync(storeId: string | null): OfflineQueueState {
+  const [orders, setOrders] = useState<PendingOrder[]>([])
+  const [waitingOtherOwner, setWaitingOtherOwner] = useState(0)
   const isSyncingRef = useRef(false)
+  const storeIdRef = useRef(storeId)
+  useEffect(() => {
+    storeIdRef.current = storeId
+  })
 
-  const syncOnce = useCallback(async () => {
-    if (isSyncingRef.current) return
-    if (typeof navigator !== 'undefined' && !navigator.onLine) return
+  const refreshState = useCallback(async (userId: string | null) => {
+    const all = await listPendingOrders().catch(() => [] as PendingOrder[])
+    const currentStore = storeIdRef.current
+    const mine = all.filter(
+      (o) =>
+        (!o.userId || o.userId === 'unknown' || o.userId === userId) &&
+        (!o.storeId || o.storeId === currentStore),
+    )
+    setOrders(mine)
+    setWaitingOtherOwner(
+      selectSyncCandidates(all, { now: new Date(), userId, storeId: currentStore }).waitingOtherOwner,
+    )
+  }, [])
 
-    isSyncingRef.current = true
-    try {
-      const all = await listPendingOrders()
-      const now = Date.now()
+  const runSync = useCallback(async () => {
+    const userId = await getQueueOwnerId()
 
-      const candidates = all.filter((o) => {
-        const status = o.metadata.status
-        if (status === 'requires_review' || status === 'syncing') return false
-        if (status === 'pending') return true
-        if (status === 'failed') {
-          if (!o.metadata.nextRetryAt) return true
-          return Date.parse(o.metadata.nextRetryAt) <= now
-        }
-        return false
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      await refreshState(userId)
+      return
+    }
+
+    const all = await listPendingOrders().catch(() => [] as PendingOrder[])
+    const { toSync } = selectSyncCandidates(all, { now: new Date(), userId, storeId: storeIdRef.current })
+
+    for (const order of toSync) {
+      await updatePendingOrder(order.id, {
+        metadata: { ...order.metadata, status: 'syncing' satisfies SyncStatus, lastAttemptAt: new Date().toISOString() },
       })
 
-      for (const order of candidates) {
-        await updatePendingOrder(order.id, {
-          metadata: {
-            ...order.metadata,
-            status: 'syncing' satisfies SyncStatus,
-            lastAttemptAt: new Date().toISOString(),
-          },
-        })
-
-        const result = await createPosOrderAction(order.orderData)
-
+      let outcome: SyncAttemptOutcome
+      try {
+        const result = await createPosOrderAction({ ...order.orderData, offlineQueuedAt: order.metadata.timestamp })
         if (!result.hasError && result.payload?.orderId) {
           await deletePendingOrder(order.id)
           continue
         }
-
-        const retryCount = order.metadata.retryCount + 1
-        const nonRetryable = isNonRetryableError(result.message)
-        const shouldRetry = !nonRetryable && retryCount <= MAX_OFFLINE_SYNC_RETRIES
-
-        await updatePendingOrder(order.id, {
-          metadata: {
-            ...order.metadata,
-            retryCount,
-            status: shouldRetry ? ('failed' satisfies SyncStatus) : ('requires_review' satisfies SyncStatus),
-            error: result.message ?? 'Sync failed',
-            nextRetryAt: shouldRetry ? computeNextRetryAt(retryCount) : null,
-            lastAttemptAt: new Date().toISOString(),
-          },
-        })
+        outcome = { kind: 'response', message: result.message }
+      } catch {
+        // No server response (connection dropped mid-send, server unreachable)
+        outcome = { kind: 'no-response' }
       }
 
-      setLastSyncAt(new Date().toISOString())
+      const retryCount = order.metadata.retryCount + 1
+      const decision = classifySyncError(outcome)
+      await updatePendingOrder(order.id, {
+        metadata: {
+          ...order.metadata,
+          retryCount,
+          status: decision === 'retry' ? ('failed' satisfies SyncStatus) : ('requires_review' satisfies SyncStatus),
+          error: outcome.kind === 'response' ? (outcome.message ?? null) : null,
+          nextRetryAt: decision === 'retry' ? computeNextRetryAt(retryCount) : null,
+          lastAttemptAt: new Date().toISOString(),
+        },
+      })
+    }
+
+    await refreshState(userId)
+  }, [refreshState])
+
+  const syncOnce = useCallback(async () => {
+    if (isSyncingRef.current) return
+    isSyncingRef.current = true
+    try {
+      // One tab syncs at a time; if another tab holds the lock, skip this round
+      if (typeof navigator !== 'undefined' && 'locks' in navigator) {
+        await navigator.locks.request(OFFLINE_SYNC_LOCK_NAME, { ifAvailable: true }, async (lock) => {
+          if (lock) await runSync()
+          else await refreshState(await getQueueOwnerId())
+        })
+      } else {
+        await runSync()
+      }
     } finally {
       isSyncingRef.current = false
     }
-  }, [])
+  }, [runSync, refreshState])
+
+  useEffect(() => {
+    void syncOnce()
+  }, [storeId, syncOnce])
 
   useEffect(() => {
     const handleOnline = () => {
       void syncOnce()
     }
     window.addEventListener('online', handleOnline)
-    return () => window.removeEventListener('online', handleOnline)
+    window.addEventListener(OFFLINE_QUEUE_CHANGED_EVENT, handleOnline)
+    const interval = window.setInterval(handleOnline, SYNC_INTERVAL_MS)
+    return () => {
+      window.removeEventListener('online', handleOnline)
+      window.removeEventListener(OFFLINE_QUEUE_CHANGED_EVENT, handleOnline)
+      window.clearInterval(interval)
+    }
   }, [syncOnce])
 
-  useEffect(() => {
-    const interval = window.setInterval(() => {
-      void syncOnce()
-    }, 5_000)
-    return () => window.clearInterval(interval)
-  }, [syncOnce])
+  const retryNow = useCallback(
+    async (id: string) => {
+      const order = (await listPendingOrders()).find((o) => o.id === id)
+      if (!order) return
+      await updatePendingOrder(id, {
+        metadata: { ...order.metadata, status: 'failed' satisfies SyncStatus, nextRetryAt: null, error: null },
+      })
+      await syncOnce()
+    },
+    [syncOnce],
+  )
 
-  return { syncOnce, lastSyncAt }
+  const removeLocal = useCallback(
+    async (id: string) => {
+      await deletePendingOrder(id)
+      await refreshState(await getQueueOwnerId())
+    },
+    [refreshState],
+  )
+
+  return { orders, waitingOtherOwner, retryNow, removeLocal }
 }
-

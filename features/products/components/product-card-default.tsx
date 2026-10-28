@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowUpRight, ChevronDown, Package } from 'lucide-react';
+import { ArrowUpRight, Package } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
@@ -8,11 +8,11 @@ import { Avatar } from '@/features/global/components/avatar/avatar';
 import { Badge } from '@/features/global/components/badge/badge';
 import { BaseCard, BaseCardContent, BaseCardExpandable, BaseCardFooter, BaseCardHeader } from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';
+import { ExpandToggleButton } from '@/features/global/components/button/expand-toggle-button';
 import type { CropCoords } from '@/features/global/types/media.types';
 import { formatCurrency } from '@/features/global/utils/format-currency';
 import { PRODUCT_STATUS_MESSAGES } from '@/features/products/constants';
 import type { ProductCardDefaultProps } from '@/features/products/types/components';
-import { cn } from '@/features/shadcn/utils/cn';
 import { Link } from '@/i18n/navigation';
 
 import type { ProductImage } from '@prisma/client';
@@ -102,14 +102,12 @@ export function ProductCardDefault({ product, subdomain }: ProductCardDefaultPro
             <ArrowUpRight className="h-4 w-4" />
           </Link>
         </Button>
-        <Button
+        <ExpandToggleButton
           variant="outline"
-          size="icon-sm"
+          isExpanded={expanded}
+          onToggle={() => setExpanded((v) => !v)}
           aria-label={expanded ? t('products.cardRow.collapseAria') : t('products.cardRow.expandAria')}
-          onClick={() => setExpanded((v) => !v)}
-        >
-          <ChevronDown className={cn('h-4 w-4 transition-transform duration-300', expanded && 'rotate-180')} />
-        </Button>
+        />
       </BaseCardFooter>
     </BaseCard>
   );

@@ -19,19 +19,13 @@ import { CreditCard } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 
 import { SubscriptionUpgradeButton } from '@/features/billing/components/subscription-upgrade-button';
+import { SUBSCRIPTION_STATUS_TRANSLATION_KEYS } from '@/features/billing/constants/payment-status.constants';
 import type { SubscriptionStatusCardProps } from '@/features/billing/types/components';
 import { formatDateForArgentina, getStatusBadgeVariant } from '@/features/billing/utils/subscription-status-card.utils';
-import { Badge } from '@/features/shadcn/components/ui/badge';
+import { Badge } from '@/features/global/components/badge/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/features/shadcn/components/ui/card';
 import { isFreePlan, isEnterprisePlan } from '@/features/subscriptions/config';
 import { Link } from '@/i18n/navigation';
-
-const STATUS_TRANSLATION_KEYS: Record<string, string> = {
-  AUTHORIZED: 'authorized',
-  PENDING: 'pending',
-  CANCELLED: 'cancelled',
-  PAUSED: 'paused',
-};
 
 export function SubscriptionStatusCard({
   subscriptionStatus,
@@ -43,7 +37,7 @@ export function SubscriptionStatusCard({
   const intlLocale = locale === "es" ? "es-AR" : "en-US";
 
   const { planType, status, nextBillingDate, mercadopagoId } = subscriptionStatus;
-  const statusLabel = STATUS_TRANSLATION_KEYS[status] ? tStatus(STATUS_TRANSLATION_KEYS[status]) : status;
+  const statusLabel = SUBSCRIPTION_STATUS_TRANSLATION_KEYS[status] ? tStatus(SUBSCRIPTION_STATUS_TRANSLATION_KEYS[status]) : status;
 
   return (
     <Card className={className}>

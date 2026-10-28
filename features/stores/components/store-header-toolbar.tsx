@@ -18,15 +18,8 @@ import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/features/global/components/button/button";
-import { CancelButton } from "@/features/global/components/button/cancel-button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/features/global/components/dialog/dialog";
+import { ConfirmDialog } from "@/features/global/components/dialog/confirm-dialog";
+import { Typography } from "@/features/global/components/typography/typography/typography";
 import { useIsMobile } from "@/features/global/hooks/use-mobile";
 import { deleteProductBySubdomainAction } from "@/features/products/actions/delete-product-by-subdomain.action";
 import { deleteVariantAction } from "@/features/products/actions/delete-variant.action";
@@ -147,17 +140,22 @@ export function StoreHeaderToolbar({
     });
   };
 
-  const bellActive = isOwner && !!notificationsData && notificationsData.totalCount > 0;
+  const bellActive = !!notificationsData && notificationsData.totalCount > 0;
+  // Owner always sees the bell (even empty, same as before). An employee
+  // only sees it when they actually have something — gauge access or their
+  // own unread events — so a low-permission profile doesn't get a
+  // permanently empty icon in their header.
+  const showBell = !!notificationsData && (isOwner || notificationsData.totalCount > 0);
 
   return (
     <div className="flex items-center gap-2 justify-end container mx-auto mt-auto transition-opacity">
       {/* Bell: own wrapper so it escapes dimming when it has notifications */}
-      {isOwner && notificationsData && (
+      {showBell && notificationsData && (
         <div className={cn(
           'transition-opacity',
           bellActive ? 'opacity-100' : 'opacity-50 group-hover:opacity-100',
         )}>
-          <StoreNotifierButton notificationsData={notificationsData} subdomain={subdomain} />
+          <StoreNotifierButton notificationsData={notificationsData} subdomain={subdomain} storeId={store.id} />
         </div>
       )}
       {/* Desktop: all actions as inline icon buttons */}
@@ -251,8 +249,8 @@ export function StoreHeaderToolbar({
           </DropDrawerTrigger>
           <DropDrawerContent>
             <DropDrawerLabel className="flex flex-col">
-              <span className="font-semibold text-foreground">{store.name}</span>
-              <span className="text-xs text-muted-foreground">{store.subdomain}</span>
+              <Typography as="span" variant="small" weight="semibold" className="font-mono text-lg">{store.name}</Typography>
+              <Typography as="span" variant="muted" className="font-mono text-xs">{store.subdomain}</Typography>
             </DropDrawerLabel>
             <DropDrawerSeparator />
             <DropDrawerGroup>
@@ -374,36 +372,30 @@ export function StoreHeaderToolbar({
       />
 
       {/* Delete Product Dialog */}
-      <Dialog open={isDeleteProductOpen} onOpenChange={setIsDeleteProductOpen}>
-        <DialogContent size="sm">
-          <DialogHeader>
-            <DialogTitle>{t("deleteProductTitle")}</DialogTitle>
-            <DialogDescription>{t("deleteProductDescription")}</DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <CancelButton size="sm" onClick={() => setIsDeleteProductOpen(false)} label={t("cancel")} />
-            <Button variant="destructive" size="sm" onClick={confirmDeleteProduct} isLoading={isPendingDelete}>
-              {t("delete")}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <ConfirmDialog
+        open={isDeleteProductOpen}
+        onOpenChange={setIsDeleteProductOpen}
+        title={t("deleteProductTitle")}
+        description={t("deleteProductDescription")}
+        cancelLabel={t("cancel")}
+        confirmLabel={t("delete")}
+        variant="destructive"
+        isPending={isPendingDelete}
+        onConfirm={confirmDeleteProduct}
+      />
 
       {/* Delete Variant Dialog */}
-      <Dialog open={isDeleteVariantOpen} onOpenChange={setIsDeleteVariantOpen}>
-        <DialogContent size="sm">
-          <DialogHeader>
-            <DialogTitle>{t("deleteVariantTitle")}</DialogTitle>
-            <DialogDescription>{t("deleteVariantDescription")}</DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <CancelButton size="sm" onClick={() => setIsDeleteVariantOpen(false)} label={t("cancel")} />
-            <Button variant="destructive" size="sm" onClick={confirmDeleteVariant} isLoading={isPendingDeleteVariant}>
-              {t("delete")}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <ConfirmDialog
+        open={isDeleteVariantOpen}
+        onOpenChange={setIsDeleteVariantOpen}
+        title={t("deleteVariantTitle")}
+        description={t("deleteVariantDescription")}
+        cancelLabel={t("cancel")}
+        confirmLabel={t("delete")}
+        variant="destructive"
+        isPending={isPendingDeleteVariant}
+        onConfirm={confirmDeleteVariant}
+      />
     </div>
   );
 }

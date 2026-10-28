@@ -9,6 +9,7 @@ import { Button } from '@/features/global/components/button/button';
 import { LanguageSwitcher } from '@/features/layout/components/language-switcher';
 import { ThemeToggle } from '@/features/layout/components/theme-toggle';
 import { LAYOUT_HOME_ROUTE } from '@/features/layout/constants/routes';
+import { cn } from '@/features/shadcn/utils/cn';
 import { Link } from '@/i18n/navigation';
 
 const NAV_ANCHORS = [
@@ -21,6 +22,18 @@ const NAV_ANCHORS = [
   { key: 'contact', hash: '#contacto' },
 ] as const;
 
+interface IndustrialLandingHeaderProps {
+  /**
+   * Override for the header's content-width wrapper. Defaults to the
+   * landing page's fixed 1280px "sheet" frame (plus its bounding border-x
+   * rules) so every (public) page lines up with the landing sections. Pass
+   * a different width (e.g. "container px-4") on pages whose body isn't
+   * built on that frame — the default border-x rules come along with the
+   * default frame only, since they have nothing to line up with otherwise.
+   */
+  contentClassName?: string;
+}
+
 /**
  * The site's global header, styled as a technical-drawing title block: brand
  * on the left, a numbered index of the home sheet's sections in the middle,
@@ -28,13 +41,18 @@ const NAV_ANCHORS = [
  * edge (it is the site chrome); its content is centered to the same
  * max-width as every section so the rule under it lines up with the sheet.
  */
-export function IndustrialLandingHeader() {
+export function IndustrialLandingHeader({ contentClassName }: IndustrialLandingHeaderProps = {}) {
   const tNav = useTranslations('landingV2.nav');
   const tCommon = useTranslations('nav');
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border bg-card/95 backdrop-blur-sm">
-      <div className="mx-auto flex w-full max-w-[1280px] items-center justify-between gap-4 border-x border-border px-4 py-4 md:px-10 lg:px-16">
+      <div
+        className={cn(
+          'mx-auto flex w-full items-center justify-between gap-4 py-4',
+          contentClassName ?? 'max-w-[1280px] border-x border-border px-4 md:px-10 lg:px-16',
+        )}
+      >
         <Link href={LAYOUT_HOME_ROUTE} className="shrink-0">
           <Brand size="sm" />
         </Link>

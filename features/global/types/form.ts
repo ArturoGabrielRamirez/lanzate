@@ -68,6 +68,30 @@ export type InputFieldProps = {
  * a numeric-specific input that stores values as number | null.
  * Empty input is coerced to null.
  */
+export type NumberFieldUnitOption = {
+  value: string;
+  /** Text of the menu item. */
+  label: string;
+  /** Shorter text for the cell itself (e.g. "%" for "Percentage (%)"). Defaults to `label`. */
+  short?: string;
+};
+
+export type NumberFieldUnitSelect = {
+  value: string;
+  options: NumberFieldUnitOption[];
+  onValueChange: (value: string) => void;
+  /** Accessible name of the unit menu button. */
+  ariaLabel: string;
+  /** Side of the field the cell sits on. Defaults to "end". */
+  position?: 'start' | 'end';
+};
+
+export type NumberFieldUnitSelectProps = {
+  unit: NumberFieldUnitSelect;
+  position: 'start' | 'end';
+  disabled?: boolean;
+};
+
 export type NumberFieldProps = {
   /** When absent (or when `value` is provided), the component operates in controlled mode (no RHF). */
   name?: string;
@@ -91,6 +115,10 @@ export type NumberFieldProps = {
   min?: number;
   max?: number;
   step?: number;
+  /** Unit cell with a dropdown (kg/g, %/$...) inside the field. Changing it never converts the number. */
+  unitSelect?: NumberFieldUnitSelect;
+  /** Shows the − and + buttons. Off by default: only for small whole counts with a cap (days, lot quantities); never for money or percentages. */
+  showStepper?: boolean;
   /** When false, only whole integers are accepted. Defaults to true. */
   allowDecimals?: boolean;
   onChange?: (value: number | null) => void;
@@ -156,8 +184,11 @@ export type SelectFieldOption = {
 };
 
 export type SelectFieldProps = {
-  name: string;
+  /** When absent (or when `value` is provided), the component operates in controlled mode (no RHF). */
+  name?: string;
   label: string;
+  /** Controlled mode: current value (empty string shows the placeholder). */
+  value?: string;
   placeholder?: string;
   options: SelectFieldOption[];
   description?: string | React.ReactNode;
@@ -166,6 +197,13 @@ export type SelectFieldProps = {
   hideLabel?: boolean;
   className?: string;
   onChange?: (value: string) => void;
+};
+
+export type CheckboxFieldProps = {
+  name: string;
+  label: string;
+  disabled?: boolean;
+  className?: string;
 };
 
 export type SwitchFieldProps = {

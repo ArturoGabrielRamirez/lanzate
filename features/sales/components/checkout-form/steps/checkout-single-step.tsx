@@ -7,7 +7,6 @@ import {
   Trash2,
 } from 'lucide-react'
 import { Info } from 'lucide-react'
-import { nanoid } from 'nanoid'
 import { useTranslations } from 'next-intl'
 import { Fragment, useCallback, useEffect, useMemo, useRef, useTransition } from 'react'
 import { useState } from 'react'
@@ -15,13 +14,14 @@ import { useHotkeys } from 'react-hotkeys-hook'
 
 import { Button } from '@/features/global/components/button/button'
 import { CopyButton } from '@/features/global/components/button/copy-button'
-import { InputField, NumberField } from '@/features/global/components/form'
+import { NumberField } from '@/features/global/components/form'
 import { Item } from '@/features/global/components/item/item'
 import { InlineShortcut, ShortcutHint, WithShortcut } from '@/features/global/components/keyboard-shortcuts/shortcut-hint'
+import { ToggleGroup } from '@/features/global/components/toggle-group/toggle-group'
+import { Text } from '@/features/global/components/typography/text/text'
 import { Typography } from '@/features/global/components/typography/typography/typography'
 import { formatCurrency } from '@/features/global/utils/format-currency'
 import { MpDynamicQrBlock } from '@/features/marketplace/components/mp-dynamic-qr-block'
-import { usePosUiStore } from '@/features/sales/stores/pos-ui-store'
 import { BalanceBar } from '@/features/sales/components/checkout-form/balance-bar'
 import { AddressItem } from '@/features/sales/components/checkout-form/item-suffixes/address-item'
 import { BranchItem } from '@/features/sales/components/checkout-form/item-suffixes/branch-item'
@@ -38,9 +38,11 @@ import {
 } from '@/features/sales/constants/checkout-form'
 import { CHECKOUT_MODE_ICONS } from '@/features/sales/constants/checkout-mode-icons.constants'
 import { MODES_WITHOUT_PAYMENT } from '@/features/sales/constants/pos'
+import { useSurchargedPaymentRows } from '@/features/sales/hooks/use-surcharged-payment-rows'
 import { paymentCellFocus } from '@/features/sales/stores/payment-cell-focus'
 import { paymentNavActive } from '@/features/sales/stores/payment-nav-active'
-import type { CheckoutPaymentMethod, CheckoutPaymentRow, CheckoutSingleStepProps } from '@/features/sales/types/checkout-form.types'
+import { usePosUiStore } from '@/features/sales/stores/pos-ui-store'
+import type { CheckoutPaymentMethod, CheckoutSingleStepProps } from '@/features/sales/types/checkout-form.types'
 import type { PosBranch } from '@/features/sales/types/pos.types'
 import { resolveMethodLabels, resolvePaymentMethods } from '@/features/sales/utils/resolve-payment-methods'
 import { toPosPaymentMethods } from '@/features/sales/utils/to-pos-payment-methods'
@@ -63,7 +65,7 @@ import { cn } from '@/features/shadcn/utils/cn'
 import { getStoreBranchesAction } from '@/features/stores/actions/get-store-branches.action'
 
 
-export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeliveryError, branchPaymentMethods, checkoutSettings, mpFeeRate, onClearCart, onMpQrPaid }: CheckoutSingleStepProps) {
+export function CheckoutSingleStep({ orderTotal, storeId, showDeliveryError, branchPaymentMethods, checkoutSettings, mpFeeRate, onClearCart, onMpQrPaid }: CheckoutSingleStepProps) {
   const tPay = useTranslations('store.sales.pos')
   const tCheckout = useTranslations('store.sales.pos.checkout')
   const tMpQr = useTranslations('store.sales.pos.payment.mpQr')
@@ -108,19 +110,20 @@ export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeli
     values.checkoutMode as (typeof MODES_ALLOW_PARTIAL)[number]
   )
 
-  const allocatedTotal = useMemo(
-    () => values.payments.reduce((sum, row) => {
-      const val = parseFloat(row.amount)
-      return sum + (isNaN(val) ? 0 : val)
-    }, 0),
-    [values.payments]
-  )
+  // Payment-method surcharges (point 14): what to collect is the sale plus the
+  // rows' surcharges; rows propose and swap amounts with the same rule
+  const {
+    allocatedTotal,
+    collectTotal,
+    surchargeTotal,
+    rowSurcharges,
+    newPaymentRow,
+    singlePaymentRow,
+    updatePaymentRow,
+  } = useSurchargedPaymentRows({ orderTotal, branchPaymentMethods, modeRequiresPayment })
 
-  const orderTotal = cartTotal + (shippingTotal ?? 0)
-  const remaining = orderTotal - allocatedTotal
-
-  const isBalanced = Math.abs(allocatedTotal - orderTotal) < 0.01
-  const isOver = allocatedTotal > orderTotal + 0.01
+  const isBalanced = Math.abs(allocatedTotal - collectTotal) < 0.01
+  const isOver = allocatedTotal > collectTotal + 0.01
 
   const totalColor = !modeRequiresPayment
     ? 'text-primary'
@@ -133,26 +136,16 @@ export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeli
           : 'text-destructive'
 
   const addPaymentRow = useCallback(() => {
-    const newId = nanoid()
-    justAddedRowIdRef.current = newId
-    setValues({
-      payments: [
-        ...values.payments,
-        { id: newId, method: 'CASH', amount: Math.max(0, remaining).toFixed(2) },
-      ],
-    })
-  }, [values.payments, remaining, setValues])
+    const row = newPaymentRow('CASH')
+    justAddedRowIdRef.current = row.id
+    setValues({ payments: [...values.payments, row] })
+  }, [values.payments, newPaymentRow, setValues])
 
   const removePaymentRow = useCallback(
     (id: string) => setValues({ payments: values.payments.filter((r) => r.id !== id) }),
     [values.payments, setValues]
   )
 
-  const updatePaymentRow = useCallback(
-    (id: string, patch: Partial<Omit<CheckoutPaymentRow, 'id'>>) =>
-      setValues({ payments: values.payments.map((r) => (r.id === id ? { ...r, ...patch } : r)) }),
-    [values.payments, setValues]
-  )
 
   // M — open the mode selector dropdown via controlled open state
   const [modeOpen, setModeOpen] = useState(false)
@@ -356,9 +349,9 @@ export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeli
   useEffect(() => {
     if (!modeRequiresPayment || values.payments.length > 0 || activeMethods.length === 0) return
     setValues({
-      payments: [{ id: nanoid(), method: activeMethods[0], amount: orderTotal.toFixed(2) }],
+      payments: [singlePaymentRow(activeMethods[0])],
     })
-  }, [modeRequiresPayment, activeMethods, cartTotal, values.payments.length, setValues])
+  }, [modeRequiresPayment, activeMethods, values.payments.length, singlePaymentRow, setValues])
 
   const isDelivery = values.fulfillmentType === 'DELIVERY'
 
@@ -410,7 +403,7 @@ export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeli
             label={tCheckout('order.typeLabel')}
             description={tCheckout(`modes.${values.checkoutMode}.label`)}
           />
-          <PaymentItem cartTotal={cartTotal} activeMethods={activeMethods} methodLabels={methodLabels} multiplePaymentsEnabled={multiplePaymentsEnabled} isLoadingMethods={branchPaymentMethods === null} />
+          <PaymentItem orderTotal={orderTotal} branchPaymentMethods={branchPaymentMethods} activeMethods={activeMethods} methodLabels={methodLabels} multiplePaymentsEnabled={multiplePaymentsEnabled} isLoadingMethods={branchPaymentMethods === null} />
           {(() => {
             const method = values.payments[0]?.method
             if (method !== 'TRANSFER' && method !== 'MERCADOPAGO') return null
@@ -436,9 +429,9 @@ export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeli
                 {hasDetails && (
                   <Popover>
                     <PopoverTrigger asChild>
-                      <button className="ml-auto text-xs underline underline-offset-2 hover:text-foreground transition-colors">
+                      <Button variant="link" size="xs" className="ml-auto h-auto p-0 text-muted-foreground!">
                         ver datos
-                      </button>
+                      </Button>
                     </PopoverTrigger>
                     <PopoverContent side="top" align="end" className="w-72 p-3">
                       <PaymentCollectionCard
@@ -471,10 +464,15 @@ export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeli
             label={tCheckout('total')}
             suffix={
               <Typography className={cn('font-semibold text-sm', totalColor)}>
-                {formatCurrency(orderTotal)}
+                {formatCurrency(collectTotal)}
               </Typography>
             }
           />
+          {surchargeTotal > 0 && (
+            <Text size="xs" className="px-1.5 text-muted-foreground">
+              {tCheckout('surchargeIncluded', { amount: formatCurrency(surchargeTotal) })}
+            </Text>
+          )}
         </div>
 
       </div>
@@ -483,7 +481,7 @@ export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeli
         <div className='flex justify-between items-end'>
           <div className='flex items-end justify-center md:justify-start'>
             <Typography variant="h1" as="p" className={cn('leading-none', totalColor)}>
-              {formatCurrency(orderTotal)}
+              {formatCurrency(collectTotal)}
             </Typography>
           </div>
           <WithShortcut letter="M">
@@ -528,8 +526,7 @@ export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeli
         </div>
         <BalanceBar
           allocatedTotal={allocatedTotal}
-          cartTotal={cartTotal}
-          shippingTotal={shippingTotal}
+          orderTotal={collectTotal}
           modeAllowsPartial={modeAllowsPartial}
           modeRequiresPayment={modeRequiresPayment}
           t={tPay}
@@ -538,7 +535,7 @@ export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeli
 
       {modeRequiresPayment && (
         <Collapsible open={paymentOpen} onOpenChange={setPaymentOpen}>
-          <CollapsibleTrigger className="flex w-full items-center justify-between py-2 text-xs font-medium uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors">
+          <CollapsibleTrigger className="flex w-full items-center justify-between py-2 text-xs font-medium uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors font-mono">
             <span>{tPay('checkout.paymentSectionTitle')}</span>
             <div className="flex items-center gap-2">
               <InlineShortcut keys={['C']} />
@@ -611,6 +608,11 @@ export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeli
                       }}
                       onBlur={() => setFocusedAmountRowId(null)}
                     />
+                    {(rowSurcharges[idx] ?? 0) > 0 && (
+                      <Text size="xs" className="col-span-full px-1 text-muted-foreground">
+                        {tCheckout('rowSurcharge', { amount: formatCurrency(rowSurcharges[idx]) })}
+                      </Text>
+                    )}
                     {values.payments.length > 1 && (
                       <Button
                         type="button"
@@ -633,37 +635,27 @@ export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeli
                     return (
                       <div className="flex flex-col gap-2">
                         {/* Tab switcher */}
-                        <div className="flex rounded-lg bg-muted p-0.5 text-xs">
-                          <button
-                            type="button"
-                            onClick={() => setMpPaymentMode('qr')}
-                            className={cn(
-                              'flex-1 rounded-md py-1.5 px-2 font-medium transition-colors',
-                              mpPaymentMode === 'qr'
-                                ? 'bg-background text-foreground shadow-sm'
-                                : 'text-muted-foreground hover:text-foreground'
-                            )}
-                          >
-                            {tMpQr('tabQr')}
-                            {mpFeeRate != null && mpFeeRate > 0 && (
-                              <span className="ml-1 text-[10px] font-normal opacity-70">
-                                +{Math.round(mpFeeRate * 100)}%
-                              </span>
-                            )}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setMpPaymentMode('transfer')}
-                            className={cn(
-                              'flex-1 rounded-md py-1.5 px-2 font-medium transition-colors',
-                              mpPaymentMode === 'transfer'
-                                ? 'bg-background text-foreground shadow-sm'
-                                : 'text-muted-foreground hover:text-foreground'
-                            )}
-                          >
-                            {tMpQr('tabAlias')}
-                          </button>
-                        </div>
+                        <ToggleGroup
+                          size="sm"
+                          aria-label={tMpQr('tabsLabel')}
+                          className="w-full [&>button]:flex-1"
+                          options={[
+                            {
+                              value: 'qr',
+                              label: (
+                                <>
+                                  {tMpQr('tabQr')}
+                                  {mpFeeRate != null && mpFeeRate > 0 && (
+                                    <span className="font-normal opacity-70">+{Math.round(mpFeeRate * 100)}%</span>
+                                  )}
+                                </>
+                              ),
+                            },
+                            { value: 'transfer', label: tMpQr('tabAlias') },
+                          ]}
+                          value={mpPaymentMode}
+                          onValueChange={setMpPaymentMode}
+                        />
                         {/* Tab content */}
                         {mpPaymentMode === 'qr' ? (
                           <MpDynamicQrBlock storeId={storeId} amount={parseFloat(row.amount) || 0} onClearCart={onClearCart} onQrPaid={onMpQrPaid} />

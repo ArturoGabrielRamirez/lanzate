@@ -13,7 +13,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { UserPlus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useTransition } from 'react';
-import { useForm } from 'react-hook-form';
+import { FormProvider, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 
 import { inviteEmployeeAction } from '@/features/employees/actions/invite-employee.action';
@@ -33,6 +33,9 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/features/global/components/dialog/dialog';
+import { CheckboxField } from '@/features/global/components/form/checkbox-field';
+import { InputField } from '@/features/global/components/form/input-field';
+import { SelectField } from '@/features/global/components/form/select-field';
 import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 
 type PermissionKey = Exclude<keyof InviteEmployeeInput, 'email' | 'role' | 'position' | 'department' | 'salary'>;
@@ -48,14 +51,7 @@ export function InviteEmployeeDialog({
   const t = useTranslations();
   const [isPending, startTransition] = useTransition();
 
-  const {
-    register,
-    handleSubmit,
-    watch,
-    setValue,
-    reset,
-    formState: { errors },
-  } = useForm<InviteEmployeeInput>({
+  const methods = useForm<InviteEmployeeInput>({
     resolver: yupResolver(inviteEmployeeSchema),
     defaultValues: {
       email: '',
@@ -63,6 +59,7 @@ export function InviteEmployeeDialog({
       ...EMPLOYEE_PERMISSION_DEFAULTS[StoreEmployeeRole.EMPLOYEE],
     },
   });
+  const { handleSubmit, watch, setValue, reset } = methods;
 
   const selectedRole = watch('role');
   const permissionValues = PERMISSION_KEYS.map((k) => watch(k));
@@ -111,61 +108,35 @@ export function InviteEmployeeDialog({
           </DialogDescription>
         </DialogHeader>
 
+        <FormProvider {...methods}>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 py-2">
-          <div className="space-y-1">
-            <label htmlFor="invite-email" className="text-sm font-medium">
-              {tInvD('emailLabel')}
-            </label>
-            <input
-              id="invite-email"
-              type="email"
-              {...register('email')}
-              className="w-full rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-              placeholder="empleado@ejemplo.com"
-            />
-            {errors.email && (
-              <p className="text-xs text-destructive">{errors.email.message}</p>
-            )}
-          </div>
+          <InputField
+            name="email"
+            type="email"
+            inputMode="email"
+            label={tInvD('emailLabel')}
+            placeholder="empleado@ejemplo.com"
+          />
 
-          <div className="space-y-1">
-            <label htmlFor="invite-role" className="text-sm font-medium">
-              {tInvD('roleLabel')}
-            </label>
-            <select
-              id="invite-role"
-              {...register('role')}
-              className="w-full rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-            >
-              <option value={StoreEmployeeRole.EMPLOYEE}>{tInvD('roleEmployee')}</option>
-              <option value={StoreEmployeeRole.MANAGER}>{tInvD('roleManager')}</option>
-            </select>
-            {errors.role && (
-              <p className="text-xs text-destructive">{errors.role.message}</p>
-            )}
-          </div>
+          <SelectField
+            name="role"
+            label={tInvD('roleLabel')}
+            options={[
+              { value: StoreEmployeeRole.EMPLOYEE, label: tInvD('roleEmployee') },
+              { value: StoreEmployeeRole.MANAGER, label: tInvD('roleManager') },
+            ]}
+          />
 
           <fieldset className="space-y-2">
             <div className="flex items-center justify-between">
               <legend className="text-sm font-medium">{tInvD('permissionsLabel')}</legend>
-              <button
-                type="button"
-                onClick={toggleAll}
-                className="text-xs text-primary hover:underline"
-              >
+              <Button type="button" variant="link" size="xs" onClick={toggleAll}>
                 {allChecked ? 'Quitar todos' : 'Seleccionar todos'}
-              </button>
+              </Button>
             </div>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {PERMISSION_KEYS.map((key) => (
-                <label key={key} className="flex cursor-pointer items-center gap-2 text-sm">
-                  <input
-                    type="checkbox"
-                    {...register(key)}
-                    className="rounded border-border"
-                  />
-                  {PERMISSION_LABELS[key]}
-                </label>
+                <CheckboxField key={key} name={key} label={PERMISSION_LABELS[key]} />
               ))}
             </div>
             <p className="text-xs text-muted-foreground">
@@ -185,6 +156,7 @@ export function InviteEmployeeDialog({
             </Button>
           </DialogFooter>
         </form>
+        </FormProvider>
       </DialogContent>
     </Dialog>
   );

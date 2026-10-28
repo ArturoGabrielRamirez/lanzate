@@ -29,19 +29,12 @@ import { InputField, NumberField } from "@/features/global/components/form";
 import { BarcodeScannerButton } from "@/features/global/components/media/camera/barcode-scanner-button";
 import { Text } from "@/features/global/components/typography/text/text";
 import { updateVariantAction } from "@/features/products/actions/update-variant.action";
+import { DIMENSION_UNIT_OPTIONS, WEIGHT_UNIT_OPTIONS } from "@/features/products/constants/physical-units.constants";
 import { editVariantSchema } from "@/features/products/schemas/edit-variant.schema";
 import type {
   EditVariantFormProps,
   EditVariantFormState,
 } from "@/features/products/types/edit-variant-form.types";
-import { Label } from "@/features/shadcn/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/features/shadcn/components/ui/select";
 
 /**
  * EditVariantForm
@@ -57,6 +50,7 @@ export function EditVariantForm({
   onCancel,
 }: EditVariantFormProps) {
   const t = useTranslations("products.editVariant");
+  const tForm = useTranslations("global.form");
   const [isPending, startTransition] = useTransition();
 
   const methods = useForm<EditVariantFormState>({
@@ -64,7 +58,6 @@ export function EditVariantForm({
     defaultValues: {
       sku: variant.sku,
       price: variant.price,
-      promotionalPrice: variant.promotionalPrice,
       cost: variant.cost,
       barcode: variant.barcode ?? "",
       weight: variant.weight,
@@ -92,7 +85,6 @@ export function EditVariantForm({
       const result = await updateVariantAction(variant.id, storeId, {
         sku: data.sku,
         price: data.price,
-        promotionalPrice: data.promotionalPrice ?? null,
         cost: data.cost ?? null,
         barcode: data.barcode || null,
         ...(variant.isDigital
@@ -153,23 +145,14 @@ export function EditVariantForm({
           />
 
           {/* Price row */}
-          <div className="grid grid-cols-2 gap-3">
-            <NumberField
-              name="price"
-              label={t("priceLabel")}
-              prefix={<DollarSign className="h-4 w-4" />}
-              min={0}
-              step={0.01}
-              isRequired
-            />
-            <NumberField
-              name="promotionalPrice"
-              label={t("promotionalPriceLabel")}
-              prefix={<DollarSign className="h-4 w-4" />}
-              min={0}
-              step={0.01}
-            />
-          </div>
+          <NumberField
+            name="price"
+            label={t("priceLabel")}
+            prefix={<DollarSign className="h-4 w-4" />}
+            min={0}
+            step={0.01}
+            isRequired
+          />
 
           {/* Cost */}
           <NumberField
@@ -272,137 +255,72 @@ export function EditVariantForm({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {/* Weight */}
-                <div className="space-y-1.5">
-                  <Label>{t("weightLabel")}</Label>
-                  <div className="flex gap-2 items-end">
-                    <div className="flex-1">
-                      <NumberField
-                        name="weight"
-                        label={t("weightLabel")}
-                        hideLabel
-                        placeholder="0.00"
-                        prefix={<Weight className="h-4 w-4" />}
-                        min={0}
-                        step={0.01}
-                      />
-                    </div>
-                    <Select
-                      value={watch("weightUnit") ?? "kg"}
-                      onValueChange={(value) =>
-                        setValue("weightUnit", value as EditVariantFormState["weightUnit"])
-                      }
-                    >
-                      <SelectTrigger className="w-22.5">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="kg">kg</SelectItem>
-                        <SelectItem value="g">g</SelectItem>
-                        <SelectItem value="lb">lb</SelectItem>
-                        <SelectItem value="oz">oz</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
+                <NumberField
+                  name="weight"
+                  label={t("weightLabel")}
+                  placeholder="0.00"
+                  prefix={<Weight className="h-4 w-4" />}
+                  min={0}
+                  step={0.01}
+                  unitSelect={{
+                    value: watch("weightUnit") ?? "kg",
+                    options: WEIGHT_UNIT_OPTIONS,
+                    ariaLabel: tForm("unitAriaLabel"),
+                    onValueChange: (value) =>
+                      setValue("weightUnit", value as EditVariantFormState["weightUnit"]),
+                  }}
+                />
 
                 {/* Width */}
-                <div className="space-y-1.5">
-                  <Label>{t("widthLabel")}</Label>
-                  <div className="flex gap-2 items-end">
-                    <div className="flex-1">
-                      <NumberField
-                        name="width"
-                        label={t("widthLabel")}
-                        hideLabel
-                        placeholder="0.00"
-                        prefix={<ArrowLeftRight className="h-4 w-4" />}
-                        min={0}
-                        step={0.01}
-                      />
-                    </div>
-                    <Select
-                      value={watch("widthUnit") ?? "cm"}
-                      onValueChange={(value) =>
-                        setValue("widthUnit", value as EditVariantFormState["widthUnit"])
-                      }
-                    >
-                      <SelectTrigger className="w-22.5">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="cm">cm</SelectItem>
-                        <SelectItem value="in">in</SelectItem>
-                        <SelectItem value="m">m</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
+                <NumberField
+                  name="width"
+                  label={t("widthLabel")}
+                  placeholder="0.00"
+                  prefix={<ArrowLeftRight className="h-4 w-4" />}
+                  min={0}
+                  step={0.01}
+                  unitSelect={{
+                    value: watch("widthUnit") ?? "cm",
+                    options: DIMENSION_UNIT_OPTIONS,
+                    ariaLabel: tForm("unitAriaLabel"),
+                    onValueChange: (value) =>
+                      setValue("widthUnit", value as EditVariantFormState["widthUnit"]),
+                  }}
+                />
 
                 {/* Height */}
-                <div className="space-y-1.5">
-                  <Label>{t("heightLabel")}</Label>
-                  <div className="flex gap-2 items-end">
-                    <div className="flex-1">
-                      <NumberField
-                        name="height"
-                        label={t("heightLabel")}
-                        hideLabel
-                        placeholder="0.00"
-                        prefix={<ArrowUpDown className="h-4 w-4" />}
-                        min={0}
-                        step={0.01}
-                      />
-                    </div>
-                    <Select
-                      value={watch("heightUnit") ?? "cm"}
-                      onValueChange={(value) =>
-                        setValue("heightUnit", value as EditVariantFormState["heightUnit"])
-                      }
-                    >
-                      <SelectTrigger className="w-22.5">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="cm">cm</SelectItem>
-                        <SelectItem value="in">in</SelectItem>
-                        <SelectItem value="m">m</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
+                <NumberField
+                  name="height"
+                  label={t("heightLabel")}
+                  placeholder="0.00"
+                  prefix={<ArrowUpDown className="h-4 w-4" />}
+                  min={0}
+                  step={0.01}
+                  unitSelect={{
+                    value: watch("heightUnit") ?? "cm",
+                    options: DIMENSION_UNIT_OPTIONS,
+                    ariaLabel: tForm("unitAriaLabel"),
+                    onValueChange: (value) =>
+                      setValue("heightUnit", value as EditVariantFormState["heightUnit"]),
+                  }}
+                />
 
                 {/* Depth */}
-                <div className="space-y-1.5">
-                  <Label>{t("depthLabel")}</Label>
-                  <div className="flex gap-2 items-end">
-                    <div className="flex-1">
-                      <NumberField
-                        name="depth"
-                        label={t("depthLabel")}
-                        hideLabel
-                        placeholder="0.00"
-                        prefix={<Box className="h-4 w-4" />}
-                        min={0}
-                        step={0.01}
-                      />
-                    </div>
-                    <Select
-                      value={watch("depthUnit") ?? "cm"}
-                      onValueChange={(value) =>
-                        setValue("depthUnit", value as EditVariantFormState["depthUnit"])
-                      }
-                    >
-                      <SelectTrigger className="w-22.5">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="cm">cm</SelectItem>
-                        <SelectItem value="in">in</SelectItem>
-                        <SelectItem value="m">m</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
+                <NumberField
+                  name="depth"
+                  label={t("depthLabel")}
+                  placeholder="0.00"
+                  prefix={<Box className="h-4 w-4" />}
+                  min={0}
+                  step={0.01}
+                  unitSelect={{
+                    value: watch("depthUnit") ?? "cm",
+                    options: DIMENSION_UNIT_OPTIONS,
+                    ariaLabel: tForm("unitAriaLabel"),
+                    onValueChange: (value) =>
+                      setValue("depthUnit", value as EditVariantFormState["depthUnit"]),
+                  }}
+                />
               </div>
             </div>
           )}

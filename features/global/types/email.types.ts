@@ -11,7 +11,7 @@ import type { ReactElement } from 'react';
  * Input type for the sendEmail service function.
  */
 export interface SendEmailInput {
-  to: string;
+  to: string | string[];
   subject: string;
   react: ReactElement;
   replyTo?: string;

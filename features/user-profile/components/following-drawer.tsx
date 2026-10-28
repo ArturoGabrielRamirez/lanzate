@@ -7,12 +7,12 @@ import { useEffect, useState, useTransition } from 'react';
 import { Avatar } from '@/features/global/components/avatar/avatar';
 import { Button } from '@/features/global/components/button/button';
 import {
-  Drawer,
-  DrawerClose,
-  DrawerContent,
-  DrawerHeader,
-  DrawerTitle,
-} from '@/features/shadcn/components/ui/drawer';
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/features/global/components/dialog/dialog';
 import { getFollowingAction } from '@/features/user-profile/actions/get-following.action';
 import type { FollowUserEntry, StatsDrawerProps } from '@/features/user-profile/types';
 
@@ -32,11 +32,11 @@ export function FollowingDrawer({ userId, open, onOpenChange }: StatsDrawerProps
   }, [open, userId]);
 
   return (
-    <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent>
-        <DrawerHeader>
-          <DrawerTitle>{t('title')}</DrawerTitle>
-        </DrawerHeader>
+    <Dialog responsive="drawer-mobile" open={open} onOpenChange={onOpenChange}>
+      <DialogContent size="sm">
+        <DialogHeader>
+          <DialogTitle>{t('title')}</DialogTitle>
+        </DialogHeader>
         <div className="px-4 pb-6">
           {isPending ? (
             <p className="text-sm text-muted-foreground text-center py-6">{t('loading')}</p>
@@ -86,13 +86,13 @@ export function FollowingDrawer({ userId, open, onOpenChange }: StatsDrawerProps
               })}
             </ul>
           )}
-          <DrawerClose asChild>
+          <DialogClose asChild>
             <Button variant="outline" className="w-full mt-4">
               {t('closeButton')}
             </Button>
-          </DrawerClose>
+          </DialogClose>
         </div>
-      </DrawerContent>
-    </Drawer>
+      </DialogContent>
+    </Dialog>
   );
 }

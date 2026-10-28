@@ -1,5 +1,6 @@
 import { createInventoryReservation } from '@/features/sales/data/create-inventory-reservation.data'
 import type { ReserveOrderInventoryDataInput } from '@/features/sales/types/order-creation.types'
+import { isVariantInventoryTracked } from '@/features/storefront/orders/data/get-available-quantity.data'
 
 /**
  * Reserve Order Inventory Data
@@ -7,7 +8,9 @@ import type { ReserveOrderInventoryDataInput } from '@/features/sales/types/orde
  * Creates InventoryReservation records for all items that have a variantId and
  * belong to a product with inventory tracking enabled.
  *
- * Used for RESERVED checkout mode (seña/layaway) to hold stock without deducting it.
+ * The single reservation path of both channels (point 12): POS seña/layaway and
+ * every storefront order hold stock this way without deducting it. Quantities
+ * are summed per variant (one reservation per order + branch + variant).
  * Reservations are consumed or released when the order is paid or cancelled.
  *
  * Must be called inside a prisma.$transaction — uses the provided tx.
@@ -24,24 +27,20 @@ export async function reserveOrderInventoryData(
       .map((oi) => [oi.variantId!, oi.id])
   )
 
+  const quantitiesByVariant = new Map<string, number>()
   for (const item of items) {
-    if (!item.variantId) continue
+    quantitiesByVariant.set(item.variantId, (quantitiesByVariant.get(item.variantId) ?? 0) + item.quantity)
+  }
 
-    const variant = await tx.productVariant.findUnique({
-      where: { id: item.variantId },
-      select: { product: { select: { trackInventory: true } } },
-    })
-
-    if (!variant?.product.trackInventory) continue
-
-    const orderItemId = orderItemIdMap.get(item.variantId) ?? null
+  for (const [variantId, quantity] of quantitiesByVariant) {
+    if (!(await isVariantInventoryTracked(variantId, tx))) continue
 
     await createInventoryReservation(tx, {
       orderId,
-      orderItemId,
+      orderItemId: orderItemIdMap.get(variantId) ?? null,
       branchId,
-      variantId: item.variantId,
-      quantity: item.quantity,
+      variantId,
+      quantity,
     })
   }
 }

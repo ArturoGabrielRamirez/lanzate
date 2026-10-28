@@ -17,9 +17,11 @@ export async function getLastOrdersForDrawerData(storeId: string): Promise<PosLa
       lifecycleStatus: true,
       paymentStatus: true,
       createdAt: true,
+      // Only the payments that stand: a voided or replaced payment (method
+      // changed) no longer describes the sale (point 13)
       payments: {
+        where: { status: 'CAPTURED' },
         orderBy: { createdAt: 'asc' },
-        take: 1,
         select: { method: true },
       },
     },
@@ -32,7 +34,7 @@ export async function getLastOrdersForDrawerData(storeId: string): Promise<PosLa
     currency: o.currency,
     lifecycleStatus: o.lifecycleStatus,
     paymentStatus: o.paymentStatus,
-    paymentMethod: o.payments[0]?.method ?? null,
+    paymentMethods: [...new Set(o.payments.map((p) => p.method))],
     createdAt: o.createdAt.toISOString(),
   }))
 }

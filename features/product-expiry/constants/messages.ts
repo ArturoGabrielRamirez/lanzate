@@ -8,8 +8,10 @@
 export const PRODUCT_EXPIRY_SUCCESS_MESSAGES = {
   BATCH_CREATED: 'success.productExpiry.batchCreated',
   BATCH_REPORTED: 'success.productExpiry.batchReported',
+  BATCH_ADJUSTMENT_UPDATED: 'success.productExpiry.batchAdjustmentUpdated',
   BATCH_ADJUSTMENT_APPROVED: 'success.productExpiry.batchAdjustmentApproved',
   BATCH_HOLD_RESOLVED: 'success.productExpiry.batchHoldResolved',
+  VARIANTS_FETCHED: 'success.productExpiry.variantsFetched',
 } as const;
 
 export const PRODUCT_EXPIRY_ERROR_MESSAGES = {
@@ -22,6 +24,9 @@ export const PRODUCT_EXPIRY_ERROR_MESSAGES = {
   BATCH_NOT_ON_HOLD: 'errors.productExpiry.batchNotOnHold',
   CREDITED_QUANTITY_EXCEEDS_BATCH: 'errors.productExpiry.creditedQuantityExceedsBatch',
   PRODUCT_HAS_UNTRACKED_STOCK: 'errors.productExpiry.productHasUntrackedStock',
+  PRODUCT_HAS_ACTIVE_BATCHES: 'errors.productExpiry.productHasActiveBatches',
+  PRODUCT_NOT_TRACKING_EXPIRY: 'errors.productExpiry.productNotTrackingExpiry',
+  CORRECTED_QUANTITY_REQUIRED: 'errors.productExpiry.correctedQuantityRequired',
   CREATE_FAILED: 'errors.productExpiry.createFailed',
   ACTION_FAILED: 'errors.productExpiry.actionFailed',
   OWNER_PENDING_DELETION: 'errors.productExpiry.ownerPendingDeletion',

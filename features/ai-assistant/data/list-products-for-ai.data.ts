@@ -25,6 +25,7 @@ export async function listProductsForAiData(
       name: true,
       brand: true,
       variants: {
+        where: { deletedAt: null },
         select: {
           price: true,
           inventory: {

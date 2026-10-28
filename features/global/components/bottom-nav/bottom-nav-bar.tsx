@@ -13,6 +13,7 @@ import { BOTTOM_NAV_BAR_SPRING } from "@/features/global/constants/ui.constants"
 import { useBottomNav } from "@/features/global/hooks/use-bottom-nav";
 import { useIsMobile } from "@/features/global/hooks/use-mobile";
 import { useScrollDirection } from "@/features/global/hooks/use-scroll-direction";
+import { ONBOARDING_IDS } from "@/features/onboarding/constants/onboarding-ids";
 
 export function BottomNavBar() {
   const isMobile = useIsMobile();
@@ -100,6 +101,7 @@ export function BottomNavBar() {
 
         {/* Navi — AI assistant */}
         <button
+          id={ONBOARDING_IDS.naviBottomNav}
           onClick={() => { setActivePanel(null); toggleNavi(); }}
           aria-label={isNaviOpen ? t("closePanel") : t("title")}
           aria-expanded={isNaviOpen}

@@ -23,6 +23,7 @@ import {
 } from "@/features/global/components/dialog/dialog";
 import { InputField } from "@/features/global/components/form";
 import { ListLayoutToggle } from "@/features/global/components/list-layout-toggle/list-layout-toggle";
+import { Typography } from "@/features/global/components/typography/typography/typography";
 import { DEBOUNCE_SEARCH } from "@/features/global/constants";
 import type { ListLayout } from "@/features/global/types/list-layout.types";
 import { AddProductButtonGate } from "@/features/products/components/add-product-button-gate";
@@ -134,7 +135,7 @@ export function ProductFilters({ className = "", storeId, accountType, currentPr
 
   return (
     <div className={cn("flex flex-col gap-4", className)}>
-      <div className="flex gap-3 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex gap-2 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-1 flex-col gap-3 md:flex-row md:items-center">
           <div className="flex w-full items-center gap-2">
             <div className="flex-1 md:flex-none md:w-55">
@@ -189,12 +190,13 @@ export function ProductFilters({ className = "", storeId, accountType, currentPr
               <DialogTrigger asChild>
                 <Button
                   variant="outline"
-                  size="sm"
-                  className="relative h-9 gap-2 px-3 rounded-[4px]"
+                  size="lg"
+                  className="relative gap-2 rounded-[4px]"
                   aria-label={t("products.filters.filterButtonAria")}
+                  
                 >
-                  <Filter className="h-4 w-4" />
-                  <span className="text-xs font-medium">
+                  <Filter />
+                  <span className="text-xs font-medium max-md:hidden">
                     {t("products.filters.filterButton")}
                   </span>
                   {hasActiveFilters ? (
@@ -227,9 +229,9 @@ export function ProductFilters({ className = "", storeId, accountType, currentPr
 
                 <div className="flex flex-col gap-3 px-4 md:px-0">
                   <div className="flex flex-col gap-1.5">
-                    <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80">
+                    <Typography as="div" variant="eyebrow-sm" weight="bold" className="tracking-widest text-muted-foreground/80">
                       {t("products.filters.statusLabel")}
-                    </div>
+                    </Typography>
                     <ProductStatusSelect
                       value={optimisticStatus}
                       onChange={handleStatusChange}
@@ -237,9 +239,9 @@ export function ProductFilters({ className = "", storeId, accountType, currentPr
                     />
                   </div>
                   <div className="flex flex-col gap-1.5">
-                    <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80">
+                    <Typography as="div" variant="eyebrow-sm" weight="bold" className="tracking-widest text-muted-foreground/80">
                       {t("products.filters.sortLabel")}
-                    </div>
+                    </Typography>
                     <ProductSortSelect
                       value={optimisticSort}
                       onChange={handleSortChange}
@@ -301,18 +303,18 @@ export function ProductFilters({ className = "", storeId, accountType, currentPr
               <div className="flex items-center gap-2 px-1">
                 {hasActiveFilters && !isPending && (
                   <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-primary/10 border border-primary/20 h-6">
-                    <span className="text-[9px] font-bold uppercase text-primary tracking-tighter">
+                    <Typography as="span" variant="eyebrow-sm" weight="bold" className="text-primary">
                       {t("products.filters.filtered")}
-                    </span>
+                    </Typography>
                   </div>
                 )}
 
                 {isPending && (
                   <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-primary/5 border border-primary/10 animate-in fade-in duration-300 h-6">
                     <div className="h-1 w-1 rounded-full bg-primary animate-bounce" />
-                    <span className="text-[9px] font-bold uppercase text-primary tracking-tighter">
+                    <Typography as="span" variant="eyebrow-sm" weight="bold" className="text-primary">
                       {t("products.filters.loading")}
-                    </span>
+                    </Typography>
                   </div>
                 )}
               </div>
@@ -321,13 +323,14 @@ export function ProductFilters({ className = "", storeId, accountType, currentPr
         </div>
 
         {storeId && accountType !== undefined && currentProductCount !== undefined && (
-          <div className="hidden md:flex items-center gap-2">
+          <div className="flex items-center gap-2">
             <AddProductButtonGate
               storeId={storeId}
               accountType={accountType}
               currentProductCount={currentProductCount}
               canCreate={canCreate}
               className="h-9 rounded-[4px]"
+              hideTextOnMobile
             />
           </div>
         )}

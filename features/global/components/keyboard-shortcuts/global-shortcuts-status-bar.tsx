@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl'
 
 import { ShortcutHint } from '@/features/global/components/keyboard-shortcuts/shortcut-hint'
+import { Typography } from '@/features/global/components/typography/typography/typography'
 import {
   cartShortcuts,
   checkoutShortcuts,
@@ -84,9 +85,9 @@ function GlobalShortcutsStatusBar() {
   return (
     <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[300] hidden lg:flex">
       <div className="bg-background/70 border border-border/40 shadow-md rounded-full px-4 py-2 flex items-center gap-0 backdrop-blur-md">
-        <span className="text-[11px] font-medium text-muted-foreground/60 shrink-0 pr-3 mr-3 border-r border-border/40 uppercase tracking-wide">
+        <Typography as="span" variant="eyebrow" weight="medium" className="text-muted-foreground/60 shrink-0 pr-3 mr-3 border-r border-border/40">
           {t('hintModes.shortcutsLabel')}
-        </span>
+        </Typography>
         {activeShortcuts.map((shortcut, index) => (
           <span key={index} className="inline-flex items-center">
             {index > 0 && (

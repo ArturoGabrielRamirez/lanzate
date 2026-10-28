@@ -4,7 +4,7 @@
     "loadingDefault": "Cargando..."
   },
   "welcome": "Bienvenido a Lanzate",
-  "description": "Lo sueñas, Lanzate lo hace realidad",
+  "description": "Lo soñás, Lanzate lo hace realidad",
   "getStarted": "Comenzar",
   "login": "Iniciar sesion",
   "dashboard": {
@@ -28,7 +28,8 @@
       "welcome": "Bienvenido a Lanzate",
       "modeToggle": {
         "selling": "Vender",
-        "buying": "Comprar"
+        "buying": "Comprar",
+        "ariaLabel": "Modo del panel"
       }
     },
     "buying": {
@@ -57,6 +58,57 @@
       }
     }
   },
+  "onboarding": {
+    "controls": {
+      "next": "Siguiente",
+      "back": "Atrás",
+      "skip": "Omitir",
+      "done": "Listo",
+      "stepOf": "{current} de {total}"
+    },
+    "intro": {
+      "title": "¡Bienvenido a Lanzate!",
+      "content": "Dale, hagamos un recorrido rápido por tu panel."
+    },
+    "firstStore": {
+      "title": "Creá tu primera tienda",
+      "content": "Hacé clic aquí para configurar tu tienda y empezar a vender online."
+    },
+    "naviCard": {
+      "title": "Conocé a Navi",
+      "content": "Tu asistente con IA — pedile ayuda con productos, pedidos o lo que necesites de tu tienda."
+    },
+    "newSaleLink": {
+      "title": "Ventas rápidas",
+      "content": "Abrí la caja y registrá una venta en segundos desde aquí."
+    },
+    "shortcuts": {
+      "title": "Atajos de teclado",
+      "content": "Activá o desactivá las ayudas de atajos en pantalla cuando quieras navegar más rápido."
+    },
+    "operations": {
+      "branches": {
+        "title": "Sucursales",
+        "content": "Gestioná cada local físico desde el que vende tu tienda."
+      },
+      "employees": {
+        "title": "Empleados",
+        "content": "Invitá a tu equipo y controlá a qué puede acceder cada persona."
+      },
+      "products": {
+        "title": "Productos",
+        "content": "Agregá, editá y organizá todo lo que vendés."
+      },
+      "orders": {
+        "title": "Órdenes",
+        "content": "Seguí cada venta y gestioná el envío desde aquí."
+      },
+      "settings": {
+        "title": "Configuración",
+        "content": "Configurá los pagos, la apariencia y otros detalles de tu tienda."
+      }
+    }
+  },
   "stores": "Tiendas",
   "logout": "Cerrar sesion",
   "language": "Idioma",
@@ -64,7 +116,7 @@
   "light": "Claro",
   "dark": "Oscuro",
   "metadata": {
-    "defaultTitle": "Lo sueñas, Lanzate lo hace realidad",
+    "defaultTitle": "Lo soñás, Lanzate lo hace realidad",
     "defaultDescription": "Plataforma de e-commerce para crear y administrar tus tiendas en linea"
   },
   "landing": {
@@ -74,7 +126,7 @@
     }
   },
   "hero": {
-    "titleBefore": "Lo sueñas,",
+    "titleBefore": "Lo soñás,",
     "titleHighlight": "Lanzate",
     "titleAfter": "lo hace realidad",
     "subtitle": "Administrar tu negocio nunca ha sido tan facil. Enfocate en el crecimiento mientras te damos el control total",
@@ -708,6 +760,9 @@
       }
     },
     "branchPaymentMethod": {
+      "surchargeValue": {
+        "maxPercentage": "El recargo en porcentaje no puede superar el 100 %"
+      },
       "alias": {
         "max": "El alias no puede superar los 60 caracteres"
       },
@@ -795,7 +850,19 @@
     "order": {
       "storeOwnerPendingDeletion": "Esta tienda no puede registrar ventas nuevas: hay un borrado de cuenta pendiente (tuyo o del dueño de la tienda). Las órdenes existentes se pueden seguir gestionando con normalidad.",
       "paymentMethodInvalid": "Medio de pago no válido",
-      "itemsMin": "La orden no puede estar vacía"
+      "itemsMin": "La orden no puede estar vacía",
+      "promoEnded": "Lamentablemente la promoción de {product} ya terminó. Actualizamos los precios: revisá el total y volvé a cobrar.",
+      "pricesChanged": "Los precios cambiaron desde que armaste el carrito. Actualizamos el total: revisalo y volvé a cobrar.",
+      "paymentInsufficient": "El pago no cubre el total de la venta: faltan ${missing}.",
+      "paymentOverpaidNonCash": "El pago supera el total por ${excess}. Solo el efectivo puede tener vuelto.",
+      "belowMinimum": "La venta no llega al monto mínimo de compra (${minimum}).",
+      "paymentMethodNotEnabled": "El medio de pago no está habilitado en esta sucursal.",
+      "multiplePaymentsNotEnabled": "La tienda no tiene habilitados los pagos múltiples.",
+      "insufficientStock": "Sin stock suficiente de {product}: {available, plural, =0 {no quedan unidades} one {queda # unidad} other {quedan # unidades}} para vender{reserved, plural, =0 {} one { (# reservada por pedidos)} other { (# reservadas por pedidos)}}.",
+      "expiredConfirmationRequired": "{product}: {count, plural, one {# unidad sale} other {# unidades salen}} de lotes vencidos. Confirmá para venderlas.",
+      "productUnavailable": "{product} ya no está a la venta (se archivó o se borró). Sacalo del carrito y volvé a cobrar.",
+      "fulfillmentTypeInvalid": "La sucursal elegida no admite esta forma de entrega.",
+      "alreadyPaid": "El pedido ya está pagado: no queda saldo para cobrar."
     },
     "guestOrder": {
       "failed": "No se pudo crear el pedido. Por favor intentá nuevamente.",
@@ -803,7 +870,8 @@
       "invalidBranch": "La sucursal seleccionada no es válida.",
       "mpPreferenceFailed": "No se pudo generar el link de pago. Por favor intentá nuevamente.",
       "branchNotFound": "Sucursal no encontrada.",
-      "storePendingDeletion": "Esta tienda no puede recibir pedidos nuevos en este momento."
+      "storePendingDeletion": "Esta tienda no puede recibir pedidos nuevos en este momento.",
+      "storefrontClosed": "La tienda online está cerrada por el momento."
     },
     "employees": {
       "limitReached": {
@@ -833,7 +901,9 @@
         "generationFailed": "Error al generar el flyer. Intentá de nuevo.",
         "unauthorized": "No tenés permiso para generar este flyer.",
         "invalidState": "El evento debe estar activo, programado o pausado para generar un flyer."
-      }
+      },
+      "invalidTargets": "Algún producto o variante elegido no es de tu tienda o ya no existe.",
+      "targetConflict": "Un producto no puede estar con \"Todas las variantes\" y con variantes elegidas a la vez."
     },
     "productExpiry": {
       "unauthorized": "No tenes permiso para realizar esta accion",
@@ -844,9 +914,12 @@
       "batchNotOnHold": "Este lote no tiene un hold de crédito a proveedor pendiente",
       "creditedQuantityExceedsBatch": "La cantidad acreditada no puede superar la cantidad del lote.",
       "productHasUntrackedStock": "Este producto ya tiene stock que no está declarado en ningún lote. Ajustá ese stock a cero, o declaralo como un lote primero, antes de activar el seguimiento de vencimiento.",
+      "productHasActiveBatches": "No se puede desactivar: el producto tiene lotes con stock activo. Agotalos o ajustalos a cero desde Vencimientos antes de desactivar el control de vencimientos.",
+      "productNotTrackingExpiry": "Este producto no tiene el control de vencimientos activado. Activalo antes de cargar lotes.",
       "createFailed": "No se pudo crear el lote",
       "actionFailed": "No se pudo realizar la accion sobre el lote",
-      "ownerPendingDeletion": "No se pueden crear lotes mientras haya un borrado de cuenta pendiente — tuyo o del dueño de la tienda."
+      "ownerPendingDeletion": "No se pueden crear lotes mientras haya un borrado de cuenta pendiente — tuyo o del dueño de la tienda.",
+      "correctedQuantityRequired": "La cantidad corregida es obligatoria."
     }
   },
   "success": {
@@ -904,8 +977,10 @@
     "productExpiry": {
       "batchCreated": "Lote registrado correctamente",
       "batchReported": "Lote reportado para revision",
+      "batchAdjustmentUpdated": "Reporte actualizado",
       "batchAdjustmentApproved": "Ajuste de lote aprobado",
-      "batchHoldResolved": "Crédito del proveedor registrado. El lote volvió al estado normal."
+      "batchHoldResolved": "Crédito del proveedor registrado. El lote volvió al estado normal.",
+      "variantsFetched": "Variantes obtenidas correctamente"
     }
   },
   "subscriptions": {
@@ -1232,6 +1307,9 @@
             "surchargeType": "Tipo de recargo",
             "surchargeTypePercentage": "%",
             "surchargeTypeFixed": "$",
+            "surchargeLabel": "Recargo",
+            "surchargeTypePercentageLabel": "Porcentaje (%)",
+            "surchargeTypeFixedLabel": "Monto fijo ($)",
             "surchargeValuePercentage": "Recargo (%)",
             "surchargeValueFixed": "Recargo ($)",
             "surchargeValuePlaceholder": "0",
@@ -1681,18 +1759,23 @@
       "exportHistory": "Exportar Historial",
       "analytics": "Analíticas",
       "promotions": "Campañas",
-      "expiry": "Vencimientos"
+      "expiry": "Vencimientos",
+      "guide": "Guía"
     },
     "notifications": {
       "title": "Notificaciones",
-      "nearExpiry": "{count} {count, plural, one {lote} other {lotes}} por vencer",
-      "expired": "{count} {count, plural, one {lote vencido} other {lotes vencidos}}",
-      "pendingCredit": "{count} {count, plural, one {lote} other {lotes}} en crédito pendiente",
       "openOrders": "{count} {count, plural, one {orden} other {órdenes}} sin atender",
       "empty": "Estás al día",
       "ariaLabel": "Notificaciones",
       "ariaLabelWithCount": "{count} {count, plural, one {notificación pendiente} other {notificaciones pendientes}}",
-      "close": "Cerrar"
+      "close": "Cerrar",
+      "recentActivity": "Actividad reciente",
+      "alertItem": {
+        "NEAR_EXPIRY": "{productName} vence el {date}",
+        "EXPIRED": "{productName} venció el {date}",
+        "PENDING_CREDIT": "{productName} en crédito pendiente",
+        "dismiss": "Descartar"
+      }
     },
     "comingSoon": {
       "default": "Próximamente"
@@ -1737,7 +1820,10 @@
       "goToSupplierOrders": "Órdenes de suppliers",
       "goToSettings": "Configuración",
       "goToHistory": "Historial",
-      "disabledBadge": "Deshabilitada"
+      "disabledBadge": "Deshabilitada",
+      "employeeBadge": "Empleado",
+      "noDescription": "Sin descripción",
+      "tag": "TIENDA"
     },
     "storeTabs": {
       "products": "Productos",
@@ -1934,6 +2020,9 @@
           "connectError": "No pudimos iniciar la conexión con MercadoPago. Intentá de nuevo.",
           "disconnectSuccess": "Cuenta de MercadoPago desconectada",
           "disconnectError": "No pudimos desconectar tu cuenta de MercadoPago. Intentá de nuevo.",
+          "disconnectConfirmTitle": "¿Desconectar MercadoPago?",
+          "disconnectConfirmDescription": "Dejarás de cobrar con MercadoPago en esta tienda hasta que la vuelvas a conectar.",
+          "disconnectConfirmAction": "Desconectar",
           "refreshError": "No pudimos actualizar el estado de la conexión. Intentá de nuevo.",
           "commissionLabel": "Comisión Lanzate",
           "commissionNoFee": "Sin comisión (plan PRO)",
@@ -2015,10 +2104,6 @@
           "showCost": {
             "label": "Mostrar costo del producto",
             "description": "El cajero puede ver el costo de cada producto para calcular el margen"
-          },
-          "roundTotals": {
-            "label": "Redondear totales",
-            "description": "Redondea el total de la orden al peso más cercano"
           },
           "orderNotes": {
             "label": "Notas de la orden",
@@ -2196,6 +2281,8 @@
         "item": "ítem",
         "items": "ítems",
         "subtotal": "Subtotal",
+        "discount": "Descuento",
+        "estimatedPrice": "Precio estimado: no se pudo confirmar con el servidor",
         "tax": "IVA ({rate})",
         "total": "Total",
         "addItemsToCheckout": "Agregar ítems para cobrar",
@@ -2203,7 +2290,8 @@
         "fulfillment": {
           "pickup": "Retiro",
           "delivery": "Envío",
-          "freeShipping": "Gratis"
+          "freeShipping": "Gratis",
+          "label": "Tipo de entrega"
         },
         "camera": "Cámara",
         "network": "Red",
@@ -2413,7 +2501,9 @@
               "AMEX": "Amex",
               "NARANJA": "Naranja"
             }
-          }
+          },
+          "surchargeIncluded": "Incluye {amount} de recargo",
+          "rowSurcharge": "+ {amount} de recargo"
         },
         "payment": {
           "cash": "Efectivo",
@@ -2433,6 +2523,7 @@
             "clearCart": "Limpiar carrito",
             "tabQr": "QR Dinámico",
             "tabAlias": "Alias / Transferencia",
+            "tabsLabel": "Método de cobro de Mercado Pago",
             "aliasLabel": "Alias de MercadoPago",
             "paymentLinkLabel": "Link de pago",
             "commissionNote": "+2% comisión Lanzate",
@@ -2449,6 +2540,73 @@
           "close": "Cerrar",
           "mpSectionTitle": "Cobros MP",
           "mpEmpty": "No hay cobros recientes"
+        },
+        "stockExpiredExtra": "{count, plural, one {+# vencida} other {+# vencidas}}",
+        "stockLimitReached": "{count, plural, one {Solo hay # unidad para vender} other {Solo hay # unidades para vender}}",
+        "includesExpired": "{count, plural, one {Incluye # vencida} other {Incluye # vencidas}}",
+        "expiredConfirm": {
+          "title": "Unidades de lotes vencidos",
+          "line": "{product}: {count, plural, one {# unidad sale} other {# unidades salen}} de lotes vencidos.",
+          "question": "¿Querés venderlas igual?",
+          "confirm": "Vender igual"
+        }
+      },
+      "offline": {
+        "queueWriteFailed": "No se pudo guardar la venta en este dispositivo. No cierres el cobro: anotá la venta o reintentá.",
+        "queuedNoServer": "No hubo respuesta del servidor. La venta quedó guardada en este dispositivo y se subirá sola.",
+        "bannerPending": "{count, plural, one {# venta sin subir} other {# ventas sin subir}} — se suben solas al volver la conexión.",
+        "bannerReview": "{count, plural, one {# venta sin subir} other {# ventas sin subir}} — hay ventas que necesitan revisión.",
+        "bannerOpen": "Ver",
+        "title": "Ventas sin subir",
+        "close": "Cerrar",
+        "explanation": "Estas ventas se cobraron sin conexión y todavía están solo en este dispositivo. Se suben solas; no borres los datos del navegador hasta que la lista quede vacía.",
+        "waitingOtherOwner": "{count, plural, one {# venta es} other {# ventas son}} de otro cajero u otra tienda en este dispositivo: se suben cuando esa persona entre al POS de esa tienda.",
+        "empty": "No hay ventas pendientes.",
+        "status": {
+          "pending": "Pendiente",
+          "syncing": "Subiendo…",
+          "failed": "Reintentando",
+          "requires_review": "Necesita revisión"
+        },
+        "itemCount": "{count, plural, one {# producto} other {# productos}}",
+        "nextRetry": "Próximo intento: {time}",
+        "errors": {
+          "insufficientStock": "No hay stock suficiente para cargarla. Ajustá el stock y reintentá, o descartala.",
+          "notAvailable": "Algún producto ya no existe o no está disponible.",
+          "storeUnavailable": "La tienda o la sucursal no está disponible para vender.",
+          "invalidData": "El servidor rechazó los datos de la venta.",
+          "unknown": "El servidor rechazó la venta."
+        },
+        "retryNow": "Reintentar ahora",
+        "discard": "Descartar",
+        "discardTitle": "¿Descartar esta venta?",
+        "discardDescription": "Venta del {time} por {total} ({count, plural, one {# producto} other {# productos}}, {methods}). Se borra de este dispositivo y no se carga en el sistema. Queda registrado quién la descartó. Esto no se puede deshacer.",
+        "discardConfirm": "Descartar venta",
+        "discarded": "Venta descartada y registrada en la actividad.",
+        "discardError": "No se pudo descartar la venta. Revisá tu conexión y tus permisos.",
+        "alertTitle": "Venta cobrada sin conexión",
+        "alertWhen": "Se cobró el {queuedAt} y se subió el {syncedAt}.",
+        "alertSynced": "Se subió el {syncedAt}.",
+        "warnings": {
+          "priceDifference": "{product}: en el mostrador se cobró {charged}, pero el precio vigente era {expected}.",
+          "totalDifference": "El total cobrado fue {charged}; con los precios vigentes daba {expected}.",
+          "paymentShort": "Faltaron {missing} por cobrar.",
+          "paymentOverNonCash": "Se cobraron {excess} de más con un medio que no es efectivo.",
+          "belowMinimum": "La venta no llegó al mínimo de compra ({minimum}).",
+          "methodNotEnabled": "Se usó el medio de pago \"{method}\", que no está habilitado en la tienda.",
+          "queuedTooOld": "Se subió más de 72 horas después de cobrarse ({queuedAt}).",
+          "productUnavailable": "{product} ya no estaba a la venta al subir la venta (se archivó o se borró). Se registró igual porque la mercadería ya había salido.",
+          "surchargeDifference": "El recargo del medio de pago cambió mientras la venta estaba sin conexión: en la caja se calcularon {expected} y con la configuración actual corresponden {charged}."
+        },
+        "listIconTooltip": "Cobrada sin conexión, con avisos. Abrí la orden para verlos."
+      },
+      "stock": {
+        "alertTitle": "Avisos de stock de esta venta",
+        "warnings": {
+          "expiredConfirmed": "{product}: se {count, plural, one {vendió # unidad} other {vendieron # unidades}} de lotes vencidos (confirmado por el cajero).",
+          "expiredTaken": "{product}: se {count, plural, one {descontó # unidad} other {descontaron # unidades}} de lotes vencidos.",
+          "batchesShort": "{product}: los lotes no alcanzaron por {count, plural, one {# unidad} other {# unidades}}. Se descontó igual del stock: revisá los lotes.",
+          "stockShort": "{product}: {count, plural, one {faltó # unidad} other {faltaron # unidades}} de stock al cobrar. Revisá el inventario."
         }
       }
     },
@@ -2664,7 +2822,8 @@
         "actions": "Acciones",
         "noEndDate": "Sin fecha de fin",
         "expiredProductsWarning": "Esta campaña incluye productos con stock vencido",
-        "expiredProductsLink": "Ver vencimientos"
+        "expiredProductsLink": "Ver vencimientos",
+        "targetsMore": "y {count} más"
       },
       "actions": {
         "edit": "Editar",
@@ -2734,7 +2893,12 @@
         "noBundlesLink": "Creá uno en la sección de productos.",
         "bundleSummaryIndividual": "Precio individual",
         "bundleSummaryCombo": "Precio del combo",
-        "bundleSummarySavings": "Ahorro"
+        "bundleSummarySavings": "Ahorro",
+        "variantsModeLabel": "Variantes en la campaña",
+        "variantsAll": "Todas las variantes",
+        "variantsSome": "Elegir variantes",
+        "variantsFilterPlaceholder": "Filtrar variantes…",
+        "variantsRequired": "Elegí al menos una variante"
       },
       "flyer": {
         "title": "Generar flyer",
@@ -2745,6 +2909,9 @@
         "shareButton": "Compartir",
         "tipText": "Tip: en Instagram Web debés descargar la imagen para subirla a tu feed.",
         "generateMenuItem": "Generar flyer"
+      },
+      "detail": {
+        "targets": "Productos"
       }
     },
     "productExpiry": {
@@ -2780,6 +2947,37 @@
         "statusNearExpiry": "Próximos a vencer",
         "statusOk": "Vigentes"
       },
+      "reportsPage": {
+        "pageTitle": "Reportes de lotes",
+        "pageDescription": "Historial completo de reportes de lotes de la tienda.",
+        "colProduct": "Producto",
+        "colType": "Tipo",
+        "colStatus": "Estado",
+        "colReportedBy": "Reportado por",
+        "colActions": "Acciones",
+        "filterStatusLabel": "Estado",
+        "filterStatusAll": "Todos",
+        "filterTypeLabel": "Tipo",
+        "filterTypeAll": "Todos",
+        "emptyTitle": "No hay reportes",
+        "emptyDefault": "Todavía no se generó ningún reporte de lote.",
+        "emptyFiltered": "No hay reportes que coincidan con los filtros.",
+        "loadError": "No se pudieron cargar los reportes.",
+        "batchFilterNotice": "Mostrando el historial de un lote específico.",
+        "clearBatchFilter": "Ver todos los reportes"
+      },
+      "recentReports": {
+        "triggerLabel": "Reportes",
+        "dialogTitle": "Reportes recientes",
+        "dialogDescription": "Los últimos reportes de lotes en toda la tienda.",
+        "viewAllLink": "Ver todos los reportes",
+        "loading": "Cargando…",
+        "empty": "Todavía no hay reportes.",
+        "loadError": "No se pudieron cargar los reportes.",
+        "statusPending": "Pendiente",
+        "statusApproved": "Aprobado",
+        "reportedBy": "Reportado por {name}"
+      },
       "actions": {
         "report": "Reportar para revisión",
         "editReport": "Editar reporte",
@@ -2789,8 +2987,10 @@
         "viewReport": "Ver reporte pendiente",
         "viewApproved": "Ver ajuste aprobado",
         "viewClaimApproved": "Ver reclamo al proveedor",
+        "viewCorrection": "Ver corrección",
         "resolveHold": "Crédito recibido",
-        "noPendingReport": "Sin reporte asociado"
+        "noPendingReport": "Sin reporte asociado",
+        "viewBatchHistory": "Ver historial de este lote"
       },
       "form": {
         "createTitle": "Agregar lote",
@@ -2867,6 +3067,8 @@
         "typeRenovado": "Renovado por proveedor",
         "typeCargaErronea": "Error de carga",
         "typeCargaErroneaDescription": "El lote fue ingresado por error. No genera impacto económico.",
+        "typeCorreccionCantidad": "Corrección de cantidad",
+        "typeCorreccionCantidadDescription": "La cantidad corregida se ingresa al aprobar el reporte.",
         "reasonLabel": "Motivo",
         "reasonPlaceholder": "Describí el motivo del reporte (mínimo 5 caracteres)...",
         "costAmountLabel": "Monto de la pérdida (ARS)",
@@ -2898,9 +3100,24 @@
         "cancel": "Cancelar",
         "submit": "Aprobar renovación"
       },
+      "correction": {
+        "dialogTitle": "Aprobar corrección de cantidad",
+        "dialogDescription": "Revisá el motivo del reporte e ingresá la cantidad corregida del lote.",
+        "dialogTitleApproved": "Corrección de cantidad aprobada",
+        "dialogDescriptionApproved": "La cantidad de este lote fue corregida mediante el siguiente ajuste.",
+        "reasonLabel": "Motivo del reporte",
+        "originalSummary": "Cantidad actual: {quantity} unidades",
+        "newQuantityLabel": "Cantidad corregida",
+        "quantityRequired": "La cantidad corregida es obligatoria.",
+        "cancel": "Cancelar",
+        "submit": "Aprobar corrección"
+      },
       "create": {
         "dialogTitle": "Registrá un lote",
         "dialogDescription": "Registrá un nuevo lote de inventario con su fecha de vencimiento.",
+        "variantLabel": "Variante",
+        "variantPlaceholder": "Seleccioná una variante...",
+        "variantRequired": "Seleccioná a qué variante pertenece este lote.",
         "branchLabel": "Sucursal",
         "branchPlaceholder": "Seleccioná una sucursal...",
         "quantityLabel": "Cantidad",
@@ -2921,9 +3138,17 @@
         "searchLabel": "Buscar producto",
         "searchPlaceholder": "Buscar por nombre…",
         "alertDaysUnit": "días",
+        "alertDaysInputLabel": "Días de aviso antes del vencimiento",
+        "alertDaysDecrease": "Reducir días",
+        "alertDaysIncrease": "Aumentar días",
         "addBatch": "Lote",
+        "addBatchAria": "Agregar lote",
         "disable": "Desactivar",
+        "disableAria": "Desactivar seguimiento",
         "disableTooltip": "Cerrá todos los lotes activos antes de desactivar",
+        "moreActionsAria": "Más acciones",
+        "expandAria": "Ver lotes",
+        "collapseAria": "Ocultar lotes",
         "statusLabels": {
           "EXPIRED": "Vencido",
           "NEAR_EXPIRY": "Por vencer",
@@ -2933,12 +3158,14 @@
           "product": "Producto",
           "batches": "Lotes",
           "status": "Estado",
-          "notice": "Aviso"
+          "notice": "Aviso",
+          "actions": "Acciones"
         },
         "subColumns": {
           "code": "Código",
           "qty": "Cant.",
           "expiry": "Vencimiento",
+          "variant": "Variante",
           "branch": "Sucursal",
           "status": "Estado"
         }
@@ -3050,11 +3277,14 @@
       },
       "rowActions": {
         "editAria": "Editar empleado",
+        "editTooltip": "Editar rol, permisos y datos del empleado",
         "removeAria": "Remover empleado",
+        "removeTooltip": "Quitar del equipo (pierde el acceso a la tienda)",
         "removeDialogTitle": "¿Remover empleado?",
         "removeDialogDescription": "{name} perderá acceso al panel de la tienda.",
         "removeConfirm": "Remover",
         "leaveAria": "Renunciar al equipo",
+        "leaveTooltip": "Salir de este equipo",
         "leaveDialogTitle": "¿Renunciar al equipo?",
         "leaveDialogDescription": "Perderás acceso al panel de la tienda de inmediato. Esta acción es irreversible.",
         "leaveConfirm": "Renunciar"
@@ -3074,9 +3304,9 @@
       },
       "invitationActions": {
         "resendAria": "Reenviar invitación",
-        "resendTooltip": "Reenviar",
+        "resendTooltip": "Reenviar el email y renovar el vencimiento",
         "cancelAria": "Cancelar invitación",
-        "cancelTooltip": "Cancelar",
+        "cancelTooltip": "Cancelar la invitación",
         "cancelDialogTitle": "¿Cancelar invitación?",
         "cancelDialogDescription": "Se cancelará la invitación enviada a {email}.",
         "cancelDialogConfirm": "Cancelar invitación",
@@ -3104,7 +3334,10 @@
         "delete": "Eliminar",
         "primaryColor": "Color primario",
         "bgColor": "Fondo",
-        "textColor": "Texto"
+        "textColor": "Texto",
+        "deleteConfirmTitle": "¿Eliminar el tema \"{name}\"?",
+        "deleteConfirmDescription": "Esta acción no se puede deshacer.",
+        "deleteConfirmAction": "Eliminar"
       },
       "themeEditor": {
         "titleCreate": "Nuevo tema",
@@ -3304,6 +3537,7 @@
       "loading": "Cargando...",
       "togglePasswordVisibility": "Mostrar u ocultar contraseña",
       "infoAriaLabel": "Información",
+      "unitAriaLabel": "Unidad",
       "selectOption": "Seleccionar una opción",
       "selectPlaceholder": "Seleccioná una opción",
       "noOptions": "No hay opciones disponibles",
@@ -3385,7 +3619,9 @@
     },
     "actions": {
       "cancel": "Cancelar",
-      "confirm": "Confirmar"
+      "confirm": "Confirmar",
+      "expand": "Expandir",
+      "collapse": "Contraer"
     },
     "mediaSelector": {
       "avatarTitle": "Cambiar Avatar",
@@ -3398,7 +3634,10 @@
       "oauthAvatar": "Foto de perfil",
       "loadingFiles": "Cargando archivos...",
       "noFilesUploaded": "Todavía no subiste archivos",
-      "uploading": "Subiendo..."
+      "uploading": "Subiendo...",
+      "deleteConfirmTitle": "¿Eliminar esta imagen?",
+      "deleteConfirmDescription": "El archivo se elimina de tu galería de forma permanente y no se puede recuperar.",
+      "deleteConfirmAction": "Eliminar"
     },
     "contextualMenu": {
       "edit": "Editar",
@@ -3419,13 +3658,23 @@
       "ariaLabelWithCount": "{count} {count, plural, one {notificación sin leer} other {notificaciones sin leer}}",
       "markAllRead": "Marcar todo como leído",
       "close": "Cerrar",
+      "viewAll": "Ver todas",
+      "categoryAll": "Todas",
+      "categoryAccount": "Cuenta",
+      "categoryOperational": "Operación",
       "types": {
         "EMPLOYEE_INVITE_ACCEPTED": "{name} aceptó tu invitación para {storeName}",
         "EMPLOYEE_INVITE_REJECTED": "{name} rechazó tu invitación para {storeName}",
         "ADDED_TO_STORE": "Fuiste agregado como colaborador en {storeName}",
         "PLAN_CHANGED": "Tu plan cambió a {planName}",
         "PLAN_ACTIVATED": "Tu plan {planName} fue activado",
-        "PLAN_CANCELLED": "Tu suscripción fue cancelada"
+        "PLAN_CANCELLED": "Tu suscripción fue cancelada",
+        "ORDER_RECEIVED": "Nuevo pedido #{orderNumber} en {storeName}",
+        "ORDER_CANCELLED": "Se canceló el pedido #{orderNumber} en {storeName}",
+        "REFUND_PROCESSED": "Se procesó un reembolso del pedido #{orderNumber} en {storeName}",
+        "PRODUCT_CREATED": "Se creó el producto {productName} en {storeName}",
+        "BATCH_ADJUSTMENT_SUBMITTED": "Hay un ajuste de lote pendiente de aprobar en {storeName}",
+        "BATCH_ADJUSTMENT_APPROVED": "Tu ajuste de lote fue aprobado en {storeName}"
       }
     },
     "detailsItem": {
@@ -3450,6 +3699,7 @@
       "legalEditor": "Editor de legales",
       "loggingOut": "Cerrando sesión...",
       "openMenuTooltip": "Hacé clic para ver más opciones",
+      "replayTour": "Repetir Recorrido",
       "logout": "Cerrar Sesión"
     },
     "languageSwitcher": {
@@ -3562,6 +3812,7 @@
       "branch": "Sucursal",
       "date": "Fecha",
       "financials": "Resumen financiero",
+      "cashTendered": "Recibido {tendered} · Vuelto {change}",
       "subtotal": "Subtotal",
       "discount": "Descuento",
       "tax": "Impuesto",
@@ -3604,6 +3855,7 @@
         "collapse": "Contraer historial",
         "events": {
           "CREATED": "Orden creada",
+          "CREATED_OFFLINE": "Venta cobrada sin conexión",
           "STATUS_CHANGED": "Orden completada",
           "PAYMENT_UPDATED": "Pago registrado",
           "PAYMENT_PARTIAL": "Pago parcial",
@@ -3617,7 +3869,8 @@
           "FULFILLMENT_DELIVERED": "Entregado",
           "CANCELLED": "Orden cancelada",
           "REFUNDED": "Reembolso procesado",
-          "NOTE_ADDED": "Nota agregada"
+          "NOTE_ADDED": "Nota agregada",
+          "NOTE_STOCK": "Aviso de stock"
         },
         "steps": {
           "PAYMENT_UPDATED": "Cobro pendiente",
@@ -3637,6 +3890,7 @@
         "cancelRefundNote": "El reembolso del dinero es independiente de la reposición de stock: podés procesarlo en cualquier momento, incluso después de cancelar esta orden.",
         "cancelSuccess": "Orden cancelada",
         "print": "Imprimir comprobante",
+        "printRefundReceipt": "Imprimir comprobante de devolución",
         "refund": "Reembolsar",
         "confirmRefund": "Confirmar reembolso",
         "addPayment": "Registrar pago",
@@ -3691,6 +3945,8 @@
       "lockedAmountHint": "Monto bloqueado — los pagos múltiples están desactivados en esta tienda.",
       "refundDescription": "Reembolsa hasta {amount} al cliente. Esto registra el reembolso en Lanzate — si el pago fue por MercadoPago, hacé la devolución real desde tu cuenta de MercadoPago (Actividad → Devolver dinero); no se ejecuta automáticamente desde acá.",
       "refundDescriptionManual": "Devolvé el dinero al cliente manualmente y confirmá para registrar el reembolso en Lanzate.",
+      "refundMethodHintCard": "Pago con tarjeta: coordiná la devolución desde la terminal física y registrá acá una vez procesada.",
+      "refundMethodHintTransfer": "Pago por transferencia: enviá el monto al alias o CBU del cliente antes de registrar la devolución.",
       "cancelledRefundNotice": "Esta orden está cancelada. Podés reembolsar el dinero igual — es independiente de la reposición de stock.",
       "refundReason": "Motivo del reembolso",
       "refundReasonPlaceholder": "Nota opcional para el reembolso",
@@ -3709,6 +3965,11 @@
       "aliasMpUsed": "Alias MP",
       "linkUsed": "Link",
       "referenceUsed": "Ref.",
+      "refundRow": {
+        "label": "Devolución",
+        "mpId": "N° op. MP",
+        "viewDetail": "Ver detalle"
+      },
       "cancel": {
         "description": "Cancelar la orden no se puede deshacer. Seleccioná cómo manejar el inventario.",
         "reasonLabel": "Motivo (opcional)",
@@ -3730,7 +3991,9 @@
         "fulfillment": "ENTREGA",
         "products": "{count, plural, one {# producto} other {# productos}}"
       },
-      "digitalStatus": "Estado digital"
+      "digitalStatus": "Estado digital",
+      "surcharge": "Recargo",
+      "paymentSurcharge": "Incluye {amount} de recargo"
     },
     "paymentMethod": {
       "CASH": "Efectivo",
@@ -3738,7 +4001,8 @@
       "TRANSFER": "Transferencia",
       "MERCADOPAGO": "MercadoPago",
       "OTHER": "Otro",
-      "ACCOUNT": "Cuenta"
+      "ACCOUNT": "Cuenta",
+      "mixed": "Mixto ({count} pagos)"
     },
     "paymentTxnStatus": {
       "PENDING": "Pendiente",
@@ -3826,14 +4090,13 @@
       "updateFailed": "Error al actualizar el producto",
       "deleteFailed": "Error al eliminar el producto",
       "deletePermissionDenied": "No tenés permiso para eliminar este producto",
-      "deleteHasOrders": "Este producto no puede eliminarse porque forma parte de un pedido existente. Archívalo en su lugar.",
       "bulkNoSelection": "No hay productos seleccionados",
       "bulkOperationInvalid": "Operacion masiva invalida",
       "bulkOperationFailed": "Error en la operacion masiva",
-      "bulkDeleteHasOrders": "Uno o más productos seleccionados no se pudieron eliminar porque forman parte de pedidos existentes. Archívalos en su lugar.",
       "attributeLimitFree": "Has alcanzado el limite de atributos para tu plan GRATUITO. Actualiza a PRO para mas.",
       "attributeLimitPro": "Has alcanzado el limite de atributos para tu plan PRO. Actualiza a ENTERPRISE para mas.",
       "attributeLimitExceeded": "Limite de atributos excedido",
+      "variantHasPendingOrders": "No se puede eliminar esta variante: todavía tiene una orden en curso. Esperá a que se complete o cancele antes de eliminarla.",
       "inventoryUpdateFailed": "Error al actualizar el inventario",
       "inventoryNotFound": "Registro de inventario no encontrado",
       "negativeQuantity": "La cantidad no puede ser negativa",
@@ -3862,7 +4125,6 @@
       "variantCreateFailed": "Error al crear la variante",
       "variantNotFound": "Variante no encontrada",
       "variantSkuExists": "Ya existe una variante con este SKU",
-      "variantInOrder": "Esta variante no puede eliminarse porque forma parte de un pedido",
       "attributeCreateFailed": "Error al crear el atributo",
       "attributeNotFound": "Atributo no encontrado",
       "attributeInUse": "Este atributo esta en uso y no puede eliminarse",
@@ -3892,7 +4154,6 @@
       "priceTypeError": "El precio debe ser un numero",
       "pricePositive": "El precio debe ser mayor a cero",
       "priceMax": "El precio supera el valor maximo permitido",
-      "promotionalPriceLessThanRegular": "El precio promocional debe ser menor al precio regular",
       "skuFormat": "El SKU solo puede contener letras, numeros y guiones",
       "skuMaxLength": "El SKU no debe exceder 100 caracteres",
       "quantityTypeError": "La cantidad debe ser un numero",
@@ -4005,7 +4266,6 @@
       "products": "Productos",
       "startingAt": "Desde",
       "regularPrice": "Precio Regular",
-      "promotionalPrice": "Precio Promocional",
       "save": "Ahorra {percent}%",
       "featured": "Destacado",
       "new": "Nuevo",
@@ -4070,11 +4330,7 @@
         },
         "optionsVariants": {
           "label": "Opciones",
-          "description": "Variantes y SKUs"
-        },
-        "typeSpecific": {
-          "label": "Detalles",
-          "description": "Info por tipo"
+          "description": "Variantes, tipo y SKUs"
         },
         "configurations": {
           "label": "Config",
@@ -4109,14 +4365,7 @@
           "seoDescriptionLabel": "Descripción SEO",
           "seoDescriptionPlaceholder": "Descripción para buscadores (máx. 160 caracteres)",
           "seoDescriptionTooltip": "La descripción que aparecerá en los resultados de búsqueda",
-          "duplicateNameWarning": "Ya existe un producto con este nombre — podés continuar igual. Si tiene diferencias (talle, color, etc.), considerá agregar una variante en Opciones.",
-          "statusTooltipDraft": "Borrador: no visible en la tienda ni en el POS.",
-          "statusTooltipActive": "Activo: visible para clientes y disponible en el POS.",
-          "statusTooltipArchived": "Archivado: oculto permanentemente, no aparece en el POS.",
-          "barcodeLookupPlaceholder": "Buscá por código de barras para pre-cargar datos",
-          "barcodeLookupScanTooltip": "Escanear código de barras",
-          "barcodeLookupFound": "Datos pre-cargados. Revisá nombre, marca y descripción.",
-          "barcodeLookupNoMatch": "No encontramos datos para ese código. Completá los campos manualmente."
+          "duplicateNameWarning": "Ya existe un producto con este nombre — podés continuar igual. Si tiene diferencias (talle, color, etc.), considerá agregar una variante en Opciones."
         },
         "configurations": {
           "inventoryLabel": "Control de inventario",
@@ -4125,14 +4374,13 @@
           "featuredDescription": "Muestra este producto en secciones destacadas.",
           "isNewLabel": "Marcar como nuevo",
           "isNewDescription": "Muestra un badge de \"Nuevo\" en el producto.",
-          "onSaleLabel": "En oferta",
-          "onSaleDescription": "Muestra un badge de \"Oferta\" en el producto.",
           "allowPromotionsLabel": "Permitir promociones",
           "allowPromotionsDescription": "Permite que este producto participe en promociones.",
           "tracksExpiryLabel": "Control de vencimientos",
-          "tracksExpiryDescription": "Stock gestionado por lotes con vencimiento.",
+          "tracksExpiryDescription": "Activalo si vendés productos que vencen (alimentos, medicamentos, cosmética). El stock se carga por lotes, cada uno con su fecha de vencimiento, en vez de un número único.",
+          "tracksExpiryLockedTooltip": "No se puede desactivar: hay lotes con stock activo. Agotalos desde Vencimientos primero.",
           "branchLoadError": "No se pudieron cargar las sucursales",
-          "initialBatchTitle": "Lote inicial (opcional)",
+          "initialBatchTitle": "Lote inicial",
           "initialBatchDescription": "Si ya tenés stock en tránsito o en depósito, registralo ahora. Podés agregar más lotes después desde Operaciones → Vencimientos.",
           "initialBatchBranchLabel": "Sucursal",
           "initialBatchBranchPlaceholder": "Seleccioná una sucursal",
@@ -4143,16 +4391,17 @@
         },
         "optionsVariants": {
           "simpleLabel": "Producto simple",
-          "simpleDescription": "Un único precio y stock",
+          "simpleDescription": "Un único precio y stock para todo el producto. Ideal si no necesitás talles, colores u otras variaciones.\n\nEj: una lámpara o un termo — se vende siempre igual, sin combinaciones que elegir.",
           "withVariantsLabel": "Con variantes",
-          "withVariantsDescription": "Talla, color u otras opciones",
+          "withVariantsDescription": "Combiná opciones como talle o color para generar variantes, cada una con su propio precio y stock.\n\nEj: una remera en talles S/M/L y varios colores, o un café en 250g/500g/1kg.",
+          "pickHint": "Elegí cómo vas a vender este producto — vas a poder cambiarlo más adelante.",
           "priceLabel": "Precio",
           "pricePlaceholder": "0.00",
           "stockLabel": "Stock",
           "stockPlaceholder": "0",
           "stockExpiryManagedTooltip": "El stock de este producto se gestiona mediante lotes de vencimiento. Administralo desde Operaciones → Vencimientos.",
           "expiryManageLink": "Ir a Vencimientos",
-          "expiryStockWarning": "Este producto ya tiene {count} unidades registradas. Creá un lote inicial en Vencimientos para que quede sincronizado.",
+          "expiryStockWarning": "El stock cargado ({stock} u.) no coincide con la suma de lotes activos ({batches} u.). Revisá los lotes en Vencimientos.",
           "expiryVariantsNotice": "El control de vencimientos se aplica a todas las variantes. Cargá los lotes por variante desde Vencimientos una vez creado el producto.",
           "skuLabel": "SKU",
           "skuPlaceholder": "Ej: PROD-001",
@@ -4161,10 +4410,13 @@
           "barcodePlaceholder": "Ej: 7890123456789",
           "barcodeTooltip": "Código de barras del producto (EAN, UPC, ISBN, etc.)",
           "optionsTitle": "Opciones",
-          "generateVariants": "Generar variantes",
           "addOption": "Agregar opcion",
           "noOptions": "No hay opciones. Agrega una opcion como \"Talla\" o \"Color\".",
           "newOption": "Nueva opcion",
+          "newOptionTitle": "Nueva opción",
+          "editOptionTitle": "Editar opción",
+          "removeOption": "Eliminar opción",
+          "doneButton": "Listo",
           "valuesCount": "{count} valores",
           "optionNameLabel": "Nombre de la opcion",
           "optionNamePlaceholder": "Ej: Talla, Color, Sabor",
@@ -4175,6 +4427,7 @@
           "valuePlaceholder": "Ej: S",
           "valueTooltip": "El valor de la opción, por ejemplo: S, M, L para Talla; Rojo, Azul para Color.",
           "variantsTitle": "Variantes ({count})",
+          "variantsPricedCount": "{priced} de {total} con precio",
           "variantColumnVariant": "Variante",
           "variantColumnSku": "SKU",
           "variantColumnPrice": "Precio",
@@ -4188,15 +4441,27 @@
           "removeVariant": "Eliminar variante",
           "unlimitedStockLabel": "Stock ilimitado",
           "valueHint": "Presioná Enter para agregar. Ej: S · SM · M · L · XL",
-          "additionalOptions": "Opciones adicionales",
           "stockInventoryDisabledTooltip": "Activá el control de inventario para registrar el stock de este producto.",
-          "priceRequiredHint": "Ingresá el precio para poder avanzar al siguiente paso."
+          "priceRequiredHint": "Ingresá el precio para poder avanzar al siguiente paso.",
+          "variantBatchButton": "Lote",
+          "variantBatchNeeded": "Falta cargar el lote de esta variante",
+          "variantBatchComplete": "Lote cargado",
+          "variantBatchDrawerTitle": "Lote inicial — {variant}",
+          "variantLockedTooltip": "Para modificar la cantidad o el precio de esta variante, entrá al detalle de la variante.",
+          "variantDetailLink": "Ver detalle",
+          "copyBatchToAll": "Todos vencen el mismo día",
+          "copyBatchToAllHint": "Copia sucursal y fecha de vencimiento a las demás variantes con stock. El código de lote y la cantidad quedan por variante.",
+          "editChoiceTooltip": "Click para cambiar",
+          "kindChoiceDrawerTitle": "¿Producto simple o con variantes?",
+          "typeChoiceDrawerTitle": "¿Físico o digital?",
+          "cancelButton": "Cancelar",
+          "saveButton": "Guardar"
         },
         "typeSpecific": {
           "physicalLabel": "Producto Físico",
-          "physicalDescription": "Requiere envío y tiene dimensiones físicas.",
+          "physicalDescription": "Se envía o se retira en el local. Vas a poder cargar stock, peso y dimensiones para calcular el envío.\n\nEj: ropa, electrodomésticos, alimentos — cualquier cosa que haya que empaquetar y entregar.",
           "digitalLabel": "Producto Digital",
-          "digitalDescription": "Descarga instantánea, sin envío físico.",
+          "digitalDescription": "Se entrega por descarga automática al confirmar el pago. No ocupa stock físico ni necesita envío.\n\nEj: un ebook, una plantilla editable o una licencia de software.",
           "weightLabel": "Peso (opcional)",
           "widthLabel": "Ancho (opcional)",
           "heightLabel": "Alto (opcional)",
@@ -4256,6 +4521,10 @@
         "aiQuotaTooltip": "Alcanzaste el límite mensual de IA de tu plan. Mejorá tu suscripción para seguir usándola.",
         "title": "¿Cómo querés crear tu producto?",
         "description": "Elegí cómo vas a ingresar los datos de tu nuevo producto.",
+        "barcodeLabel": "Código de barras",
+        "barcodeDescription": "Escaneá el código y pre-cargamos los datos si los encontramos.",
+        "barcodeFound": "Datos pre-cargados. Revisá nombre, marca y descripción.",
+        "barcodeNoMatch": "No encontramos datos para ese código. Completá los campos manualmente.",
         "scanLabel": "Escanear producto",
         "scanDescription": "Tomá una foto y reconocemos los datos automáticamente.",
         "aiLabel": "Crear con IA",
@@ -4275,14 +4544,10 @@
           "subtitle": "Subí las imágenes de tu producto. La primera imagen será la principal."
         },
         "3": {
-          "title": "Opciones y variantes",
-          "subtitle": "Configurá las opciones del producto (talle, color, etc.) para generar variantes con precios individuales."
+          "title": "Opciones, variantes y tipo",
+          "subtitle": "Configurá las opciones del producto (talle, color, etc.), si es físico o digital, y generá variantes con precios individuales."
         },
         "4": {
-          "title": "Tipo de producto",
-          "subtitle": "Seleccioná si tu producto es físico o digital y configurá los detalles específicos."
-        },
-        "5": {
           "title": "Configuraciones",
           "subtitle": "Configurá opciones adicionales del producto."
         }
@@ -4440,7 +4705,6 @@
       "notSet": "No definido",
       "pricingTitle": "Precios",
       "priceLabel": "Precio",
-      "promotionalPriceLabel": "Promo",
       "costLabel": "Costo",
       "totalUnitsLabel": "unidades totales",
       "editButton": "Editar Variante",
@@ -4520,14 +4784,10 @@
           "subtitle": "Administrá las imágenes de tu producto."
         },
         "3": {
-          "title": "Opciones y variantes",
-          "subtitle": "Actualizá las opciones del producto y sus variantes."
+          "title": "Opciones, variantes y tipo",
+          "subtitle": "Actualizá las opciones del producto, sus variantes, y si es físico o digital."
         },
         "4": {
-          "title": "Tipo de producto",
-          "subtitle": "Actualizá la configuración física o digital."
-        },
-        "5": {
           "title": "Configuraciones",
           "subtitle": "Actualizá opciones adicionales del producto."
         }
@@ -4563,7 +4823,6 @@
       "skuLabel": "SKU",
       "skuPlaceholder": "ej. PROD-ROJO-L",
       "priceLabel": "Precio",
-      "promotionalPriceLabel": "Precio Promo",
       "costLabel": "Costo",
       "costDescription": "Costo interno — no se muestra a los clientes",
       "barcodeLabel": "Código de barras",
@@ -5092,7 +5351,13 @@
       "productNotFoundDesc": "El producto que buscas no existe o no está disponible."
     },
     "header": {
+      "home": "Inicio",
       "products": "Productos",
+      "myOrders": "Mis pedidos",
+      "mobileMenu": {
+        "title": "Navegación",
+        "login": "Iniciar sesión"
+      },
       "accountMenu": {
         "title": "Mi cuenta",
         "myOrders": "Mis pedidos",
@@ -5104,7 +5369,6 @@
       "startingAt": "Desde",
       "noPrice": "Sin precio",
       "newBadge": "Nuevo",
-      "saleBadge": "Oferta",
       "outOfStockBadge": "Agotado",
       "descriptionHeading": "Descripción",
       "addToCart": "Agregar al carrito",
@@ -5113,9 +5377,15 @@
       "loading": "Verificando stock...",
       "selectVariant": "Seleccioná una variante",
       "promoBadge": "Promo: {name}",
+      "plusTax": "+ IVA",
       "originalPrice": "Precio original: {price}",
       "priceNotAvailable": "Precio no disponible",
       "variantFallbackName": "Variante"
+    },
+    "variantSelector": {
+      "outOfStock": "Sin stock",
+      "lowStock": "Quedan {quantity} unidades",
+      "inStock": "{quantity} disponibles"
     },
     "products": {
       "heading": "Todos los productos",
@@ -5123,13 +5393,30 @@
       "metaDesc": "Explora el catálogo completo de {name}"
     },
     "footer": {
-      "rights": ". Todos los derechos reservados."
+      "rights": ". Todos los derechos reservados.",
+      "contactHeading": "Contacto",
+      "hoursHeading": "Horario",
+      "open24h": "Abierto las 24 horas",
+      "openNow": "Abierto ahora",
+      "closedNow": "Cerrado ahora",
+      "todayHours": "Hoy {open} a {close}",
+      "salesTermsLink": "Términos de venta"
     },
     "featuredProducts": {
       "comingSoon": "Próximamente habrá productos disponibles.",
       "headingFeatured": "Productos destacados",
       "headingLatest": "Últimos productos",
       "viewAll": "Ver catálogo completo →"
+    },
+    "promotions": {
+      "heading": "Promociones",
+      "emptyTitle": "Todavía no hay promociones",
+      "emptyDescription": "No hay promociones vigentes por el momento. Pronto vas a encontrar descuentos y ofertas especiales acá.",
+      "percentageOff": "{value}% OFF",
+      "fixedPrice": "Precio especial ${value}",
+      "comboPrice": "Combo por ${value}",
+      "validUntil": "Válido hasta {date}",
+      "ongoing": "Promoción activa"
     },
     "hero": {
       "defaultTitle": "Bienvenido a {name}",
@@ -5172,6 +5459,11 @@
       "next": "Siguiente",
       "sortBy": "Ordenar por"
     },
+    "filters": {
+      "title": "Filtros",
+      "clear": "Limpiar",
+      "done": "Listo"
+    },
     "cart": {
       "empty": "Tu carrito está vacío",
       "title": "Tu carrito",
@@ -5188,10 +5480,15 @@
       "orderSummary": {
         "title": "Resumen del pedido",
         "subtotal": "Subtotal",
+        "discount": "Descuento",
+        "tax": "IVA ({rate})",
+        "minimumOrder": "El monto mínimo de compra es {amount}.",
         "total": "Total",
         "surcharge": "Recargo",
         "shipping": "Envío",
-        "shippingFree": "Gratis"
+        "shippingFree": "Gratis",
+        "fulfillmentMethod": "Entrega",
+        "paymentMethod": "Medio de pago"
       },
       "customerInfo": {
         "title": "Información del comprador",
@@ -5252,6 +5549,11 @@
         "fallbackContent": "Al confirmar tu compra aceptás las condiciones de venta de {storeName} y la política de devoluciones vigente.",
         "acceptButton": "Acepto y confirmo",
         "cancelButton": "Cancelar"
+      },
+      "emptyCart": {
+        "title": "Tu carrito está vacío",
+        "description": "Agregá productos a tu carrito para continuar con la compra.",
+        "cta": "Ver productos"
       }
     },
     "orderTracking": {
@@ -5277,7 +5579,12 @@
         "title": "Pedido",
         "pickup": "Retiro",
         "delivery": "Envío",
-        "total": "Total"
+        "total": "Total",
+        "subtotal": "Subtotal",
+        "discount": "Descuento",
+        "tax": "IVA",
+        "shipping": "Envío",
+        "surcharge": "Recargo"
       },
       "timeline": {
         "title": "Estado del pedido"
@@ -5346,6 +5653,10 @@
         "refundedAgo": "Reembolso procesado hace {time}",
         "refresh": "Actualizar",
         "refreshing": "Actualizando..."
+      },
+      "pageHeader": {
+        "title": "Pedido #{num}",
+        "subtitle": "Seguí el estado de tu pedido en {name}"
       }
     },
     "myOrders": {
@@ -5391,8 +5702,14 @@
       "title": "Perfil",
       "subtitle": "Tu información de cuenta en {name}",
       "email": "Correo electrónico",
-      "memberSince": "Miembro desde {date}",
-      "viewOrders": "Ver mis pedidos"
+      "viewOrders": "Ver mis pedidos",
+      "activitySummary": "{count, plural, one {# pedido} other {# pedidos}} · {total} gastado",
+      "noOrdersYet": "Todavía no hiciste tu primer pedido en {name}",
+      "exploreProducts": "Explorar productos",
+      "ordersSectionTitle": "Tus pedidos en {name}",
+      "viewAllOrders": "Ver todos mis pedidos ({count})",
+      "viewPublicProfile": "Ver perfil público",
+      "accountSettings": "Configuración de la cuenta"
     },
     "postCheckout": {
       "closeAria": "Cerrar",
@@ -5409,7 +5726,15 @@
       "starting": "Iniciando escáner...",
       "switchCamera": "Cambiar cámara",
       "continuousHint": "Apuntá la cámara al código de barras. Seguirá escaneando automáticamente.",
-      "singleHint": "Apuntá la cámara al código de barras para escanearlo."
+      "singleHint": "Apuntá la cámara al código de barras para escanearlo.",
+      "goBack": "Volver",
+      "manualEntryLink": "Escribir manualmente",
+      "manualEntry": {
+        "title": "Escribir código de barras",
+        "description": "Ingresá el código manualmente si no podés escanearlo.",
+        "placeholder": "Código de barras",
+        "submit": "Confirmar"
+      }
     },
     "camera": {
       "dialogTitle": "Tomar foto",
@@ -5606,8 +5931,11 @@
       "settingsDanger": "Zona de peligro",
       "settingsSave": "Guardar ajustes",
       "danger": "Zona de peligro",
+      "guide": "Centro de ayuda",
       "support": "Soporte",
       "productsAll": "Todos los productos",
+      "productsExpiry": "Vencimientos",
+      "productsPromotions": "Campañas",
       "productsCategories": "Categorías de productos",
       "createProduct": "Crear producto",
       "createCategory": "Crear categoría",
@@ -5694,10 +6022,12 @@
       "suppliers": "Proveedores",
       "orders": "Órdenes",
       "expiry": "Vencimientos",
+      "promotions": "Campañas",
       "section": "Sección",
       "save": "Guardar",
       "myStore": "Mi Tienda",
       "home": "Inicio",
+      "guide": "Guía",
       "support": "Soporte",
       "edit": "Editar",
       "myPlan": "Mi plan",
@@ -5745,6 +6075,8 @@
     "privacyPolicy": "Política de Privacidad",
     "and": "y nuestros",
     "termsAndConditions": "Términos y Condiciones",
+    "dialogLabel": "Consentimiento de cookies",
+    "preferenceAria": "Preferencia de cookies: {title}",
     "close": "Cerrar",
     "acceptText": "Aceptar todo",
     "customizeText": "Personalizar",
@@ -5959,6 +6291,13 @@
     }
   },
   "activityLog": {
+    "columns": {
+      "userAction": "Usuario / Acción",
+      "type": "Tipo",
+      "entity": "Entidad",
+      "details": "Detalles",
+      "date": "Fecha"
+    },
     "viewDetailTooltip": "Ver detalle",
     "deletedUser": "Usuario eliminado",
     "filters": {
@@ -6019,6 +6358,16 @@
   "aiAssistant": {
     "title": "Navi",
     "inputPlaceholder": "Escribí tu consulta...",
+    "emptyState": {
+      "greeting": "¡Hola! Soy Navi",
+      "subtitle": "¿En qué te puedo ayudar hoy?",
+      "suggestions": {
+        "sales30": "¿Cuánto vendí en los últimos 30 días?",
+        "createProduct": "Quiero crear un producto nuevo",
+        "topProducts": "¿Cuáles son mis productos más vendidos?",
+        "editProduct": "¿Cómo edito un producto existente?"
+      }
+    },
     "quotaRemaining": "{remaining} mensajes restantes este mes",
     "quotaExhausted": "¡Llegaste al límite!",
     "quotaExhaustedDescription": "Usaste todos tus mensajes de este mes. Actualizá tu plan para seguir chateando con Navi.",
@@ -6033,7 +6382,26 @@
     "closePanel": "Cerrar panel",
     "upgradeButton": "Ver planes",
     "quotaExceeded": "Alcanzaste el límite de mensajes de tu plan este mes. Para seguir usando Navi, actualizá tu plan desde la sección de perfil.",
-    "networkError": "No se pudo conectar con el servidor. Intentá de nuevo."
+    "networkError": "No se pudo conectar con el servidor. Intentá de nuevo.",
+    "errors": {
+      "processing": "Error al procesar tu mensaje.",
+      "forbidden": "No tenés acceso a esta tienda.",
+      "rateLimited": "Demasiadas consultas seguidas. Esperá unos segundos e intentá de nuevo.",
+      "serviceUnavailable": "El servicio de IA no está disponible en este momento. Intentá de nuevo en unos segundos."
+    },
+    "storeSelector": {
+      "employeeSuffix": "(empleado)",
+      "employee": "Empleado",
+      "pickerTitle": "¿Con cuál tienda querés hablar?",
+      "pickerSubtitle": "Podés cambiar en cualquier momento desde el selector de arriba"
+    },
+    "bubble": {
+      "closeAria": "Cerrar sugerencia",
+      "neverShowAgain": "No mostrar más",
+      "confirmQuestion": "¿Dejar de ver las sugerencias para siempre?",
+      "confirmYes": "Sí, no mostrar",
+      "cancel": "Cancelar"
+    }
   },
   "marketplace": {
     "success": {

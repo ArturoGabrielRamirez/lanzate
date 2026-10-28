@@ -56,13 +56,37 @@ export interface CreateProductVariantForm {
   id: string;
   sku: string;
   price: number;
+  /**
+   * Always null when loading an existing variant for edit — real stock is
+   * per-branch, not a single number on the variant record (see
+   * map-product-to-form-state.ts). This is what makes it into
+   * UpdateFullProductInput.initialStock on save (map-form-state-to-update-input.ts);
+   * leaving it null there means "untouched", so per-branch inventory survives
+   * the edit. For display-only reads, use `totalStock` instead — never repurpose
+   * this field for that, it would silently collapse branch-distributed stock
+   * into a single main-branch row on save.
+   */
   stock: number | null;
+  /**
+   * Current stock summed across branches — display-only, populated from
+   * ProductVariantForEdit.totalStock when editing. Never read by
+   * map-form-state-to-update-input.ts; has no effect on save.
+   */
+  totalStock?: number | null;
+  /** Explicit per-variant signal for "Stock ilimitado" — not inferred from `stock === null`, since that also means "untouched" when loading an existing variant for edit. */
+  trackInventory: boolean;
   attributeValueIds: string[];
   attributeCombination: string;
   /** Null when the product has variants — set later on the variant detail page. */
   physical: CreateProductPhysicalConfig | null;
   /** Null when the product has variants — set later on the variant detail page. */
   digital: CreateProductDigitalConfig | null;
+  /**
+   * Per-variant initial lote, used when the product has variants and
+   * tracksExpiry is on. `quantity` is unused here — the lote's quantity is
+   * this variant's own `stock` field, not a separately entered number.
+   */
+  initialBatch: InitialBatchFormData | null;
 }
 
 /**
@@ -138,7 +162,6 @@ export interface CreateProductConfigurations {
   trackInventory: boolean;
   isFeatured: boolean;
   isNew: boolean;
-  isOnSale: boolean;
   allowPromotions: boolean;
   tracksExpiry: boolean;
   initialBatch: InitialBatchFormData | null;
@@ -214,7 +237,7 @@ export interface CreateProductFormContentProps {
 /**
  * Available creation methods for a product
  */
-export type CreateProductMethod = "scan" | "ai" | "manual";
+export type CreateProductMethod = "barcode" | "scan" | "ai" | "manual";
 
 /**
  * Phases of the product creation dialog flow

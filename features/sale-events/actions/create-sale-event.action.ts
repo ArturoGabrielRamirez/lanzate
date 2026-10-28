@@ -9,6 +9,7 @@ import { SALE_EVENT_ERROR_MESSAGES, SALE_EVENT_SUCCESS_MESSAGES } from '@/featur
 import { createSaleEventData } from '@/features/sale-events/data';
 import { createSaleEventSchema } from '@/features/sale-events/schemas';
 import type { CreateSaleEventInput } from '@/features/sale-events/schemas';
+import { validateSaleEventTargetsService } from '@/features/sale-events/services/validate-sale-event-targets.service';
 import { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data';
 import { isStoreOwnerPendingDeletionData } from '@/features/stores/data/is-store-owner-pending-deletion.data';
 
@@ -40,9 +41,12 @@ export async function createSaleEventAction(
       stripUnknown: true,
     }) as CreateSaleEventInput;
 
-    const event = await createSaleEventData(accessContext.store.id, validatedData);
+    // Targets must belong to the store; a product can't be whole and picked (point 10)
+    const targets = await validateSaleEventTargetsService(accessContext.store.id, validatedData);
 
-    revalidatePath(`/stores/${subdomain}/promotions`);
+    const event = await createSaleEventData(accessContext.store.id, { ...validatedData, ...targets });
+
+    revalidatePath(`/stores/${subdomain}/products/promotions`);
 
     return formatSuccess(SALE_EVENT_SUCCESS_MESSAGES.CREATED, {
       ...event,

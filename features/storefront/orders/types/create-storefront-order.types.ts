@@ -2,6 +2,10 @@ export interface StorefrontOrderItemInput {
   variantId: string
   productId: string
   quantity: number
+  /** Unit price the buyer saw in the summary — compared by the server, never charged. */
+  expectedUnitPrice?: number
+  /** Campaign the buyer saw applied to this line — lets the server report PROMO_ENDED. */
+  expectedSaleEventId?: string | null
 }
 
 export type StorefrontFulfillmentInput =
@@ -29,6 +33,12 @@ export interface CreateStorefrontOrderInput {
   customerPhone?: string
 
   clientReferenceId?: string
+
+  /** Total the buyer saw in the summary — compared by the server, never charged. */
+  expectedTotal?: number
+
+  /** BranchPaymentMethod the buyer chose; its surcharge goes into the order total (point 14). */
+  paymentMethodId?: string
 }
 
 export interface CreateStorefrontOrderResult {
@@ -38,15 +48,6 @@ export interface CreateStorefrontOrderResult {
   createdAt: string
   lifecycleStatus: string
   paymentStatus: string
-}
-
-export interface CreateStorefrontOrderDataInput {
-  userId: string | null
-  input: CreateStorefrontOrderInput
-  /** Store-level flat shipping rate (from StoreCheckoutSettings); branch-level rate takes precedence */
-  storeShippingFlatRate: number | null
-  /** Store-level free-shipping threshold (from StoreCheckoutSettings); branch-level threshold takes precedence */
-  storeShippingFreeAbove: number | null
 }
 
 /** Input for the pure computeShippingTotal helper */

@@ -5,6 +5,8 @@
  * for the activity log feature.
  */
 
+import type { BadgeVariant } from '@/features/global/types/badge.types';
+
 /**
  * Default filter and pagination values for the activity log viewer.
  * These match the nuqs param defaults used in ActivityLogContainer.
@@ -82,6 +84,7 @@ export const ACTION_LABELS: Record<string, string> = {
   ORDER_COMPLETED: 'Order completed',
   ORDER_CANCELLED: 'Order cancelled',
   ORDER_REFUNDED: 'Order refunded',
+  OFFLINE_SALE_DISCARDED: 'Venta sin conexión descartada',
   // Employee
   EMPLOYEE_INVITED: 'Empleado invitado',
   EMPLOYEE_ACCEPTED: 'Invitación aceptada',
@@ -94,14 +97,17 @@ export const ACTION_LABELS: Record<string, string> = {
  * Color classes applied to the entity-type Badge per entity type.
  * Falls back to neutral when the entity type is not explicitly mapped.
  */
-export const ENTITY_BADGE_CLASS: Record<string, string> = {
-  ORDER: 'bg-blue-100 text-blue-700 border-blue-200',
-  PRODUCT: 'bg-green-100 text-green-700 border-green-200',
-  BRANCH: 'bg-orange-100 text-orange-700 border-orange-200',
-  USER: 'bg-purple-100 text-purple-700 border-purple-200',
-  EMPLOYEE: 'bg-teal-100 text-teal-700 border-teal-200',
+export const ENTITY_BADGE_VARIANT: Record<string, BadgeVariant> = {
+  ORDER: 'info',
+  PRODUCT: 'success',
+  BRANCH: 'primary',
+  USER: 'violet',
+  EMPLOYEE: 'teal',
 };
 
-export const FALLBACK_BADGE_CLASS = 'bg-muted text-muted-foreground border-border';
+export const FALLBACK_BADGE_VARIANT: BadgeVariant = 'muted';
 
 export const ACTIVITY_LOG_SKELETON_ROWS = 5;
+
+/** Grid template shared by the activity log table header and rows. */
+export const ACTIVITY_LOG_ROW_GRID_CLASSNAME = 'md:grid-cols-[2fr_1.5fr_1fr_1fr_1fr_80px]';

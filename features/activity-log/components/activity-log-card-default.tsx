@@ -1,15 +1,16 @@
 'use client';
 
 import { formatDistanceToNow } from 'date-fns';
-import { ArrowUpRight, ChevronDown } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { ACTION_LABELS } from '@/features/activity-log/constants';
-import { ENTITY_BADGE_CLASS, ENTITY_ROUTES, FALLBACK_BADGE_CLASS } from '@/features/activity-log/constants/activity-log-ui.constants';
+import { ENTITY_BADGE_VARIANT, ENTITY_ROUTES, FALLBACK_BADGE_VARIANT } from '@/features/activity-log/constants/activity-log-ui.constants';
 import { type ActivityLogEntryCardDefaultProps } from '@/features/activity-log/types/activity-log.types';
 import { truncateId } from '@/features/activity-log/utils';
 import { Avatar } from '@/features/global/components/avatar/avatar';
+import { Badge } from '@/features/global/components/badge/badge';
 import {
   BaseCard,
   BaseCardContent,
@@ -18,19 +19,20 @@ import {
   BaseCardHeader,
 } from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';
-import { Badge } from '@/features/shadcn/components/ui/badge';
-import { cn } from '@/features/shadcn/utils/cn';
+import { ExpandToggleButton } from '@/features/global/components/button/expand-toggle-button';
 import { Link } from '@/i18n/navigation';
 
 export function ActivityLogCardDefault({ entry, subdomain }: ActivityLogEntryCardDefaultProps) {
   const t = useTranslations('activityLog');
+  const tEntity = useTranslations('activityLog.entityTypes');
+  const entityLabel = tEntity.has(entry.entityType as never) ? tEntity(entry.entityType as never) : entry.entityType;
   // Anonymized accounts keep their row (deletion is deferred, never erased) but
   // `username` is overwritten to `deleted_<cuid>` — show a placeholder instead
   // of that raw value (docs/account-delete.md #40).
   const displayName = entry.user.isAnonymized ? t('deletedUser') : entry.user.username;
   const avatarFallback = displayName?.[0] ?? entry.user.email[0] ?? '?';
   const actionLabel = ACTION_LABELS[entry.action] ?? entry.action;
-  const badgeClass = ENTITY_BADGE_CLASS[entry.entityType] ?? FALLBACK_BADGE_CLASS;
+  const badgeVariant = ENTITY_BADGE_VARIANT[entry.entityType] ?? FALLBACK_BADGE_VARIANT;
   const relativeTime = formatDistanceToNow(new Date(entry.createdAt), { addSuffix: true });
   const [expanded, setExpanded] = useState(false);
 
@@ -58,8 +60,8 @@ export function ActivityLogCardDefault({ entry, subdomain }: ActivityLogEntryCar
         description={<span className="text-xs text-muted-foreground">{actionLabel}</span>}
       />
       <BaseCardContent className="flex items-center justify-between gap-2">
-        <Badge variant="outline" className={cn('text-xs font-medium', badgeClass)}>
-          {entry.entityType}
+        <Badge variant={badgeVariant} size="sm">
+          {entityLabel}
         </Badge>
         <time dateTime={new Date(entry.createdAt).toISOString()} className="text-xs text-muted-foreground">
           {relativeTime}
@@ -83,14 +85,11 @@ export function ActivityLogCardDefault({ entry, subdomain }: ActivityLogEntryCar
             </Link>
           </Button>
         )}
-        <Button
+        <ExpandToggleButton
           variant="outline"
-          size="icon-sm"
-          aria-label={expanded ? 'Colapsar' : 'Expandir'}
-          onClick={() => setExpanded((v) => !v)}
-        >
-          <ChevronDown className={cn('h-4 w-4 transition-transform duration-300', expanded && 'rotate-180')} />
-        </Button>
+          isExpanded={expanded}
+          onToggle={() => setExpanded((v) => !v)}
+        />
       </BaseCardFooter>
     </BaseCard>
   );

@@ -1,7 +1,9 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { toast } from "sonner";
 
+import { useIsMobile } from "@/features/global/hooks/use-mobile";
 import {
   Tooltip,
   TooltipContent,
@@ -35,8 +37,10 @@ export function CreateStoreButtonGate({
   currentStoreCount,
   accountType,
   className,
+  id,
 }: CreateStoreButtonGateProps) {
   const t = useTranslations("store.create");
+  const isMobile = useIsMobile();
 
   const isLimitReached = hasReachedStoreLimit(accountType, currentStoreCount);
 
@@ -54,20 +58,26 @@ export function CreateStoreButtonGate({
 
   // If limit reached, show disabled button with tooltip
   if (isLimitReached) {
+    const upgradeMessage = getUpgradeTooltip();
+
     return (
       <Tooltip>
         <TooltipTrigger asChild>
-          <span tabIndex={0} className="cursor-not-allowed">
-            <CreateStoreButton disabled className={className} />
+          <span
+            tabIndex={0}
+            className="cursor-not-allowed"
+            onClick={isMobile ? () => toast.info(upgradeMessage) : undefined}
+          >
+            <CreateStoreButton disabled className={className} id={id} />
           </span>
         </TooltipTrigger>
         <TooltipContent>
-          <p>{getUpgradeTooltip()}</p>
+          <p>{upgradeMessage}</p>
         </TooltipContent>
       </Tooltip>
     );
   }
 
   // If within limit, render button normally
-  return <CreateStoreButton className={className} />;
+  return <CreateStoreButton className={className} id={id} />;
 }

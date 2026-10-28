@@ -64,4 +64,4 @@ export type {
 
 export type { NavBtn, FixedNavLabels, SubNavLabels, QuickActionLabels } from '@/features/stores/types/sidebar.types';
 
-export type { StoreNotificationsData } from '@/features/stores/types/notifications.types';
+export type { StoreAlertItem, StoreNotificationsData } from '@/features/stores/types/notifications.types';

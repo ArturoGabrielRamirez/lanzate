@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   useCallback,
   useImperativeHandle,
@@ -8,6 +9,7 @@ import {
 } from "react";
 import { toast } from "sonner";
 
+import { ConfirmDialog } from "@/features/global/components/dialog/confirm-dialog";
 import { Title } from "@/features/global/components/typography/title/title";
 import { activateStoreThemeAction } from "@/features/stores/actions/activate-store-theme.action";
 import { createStoreThemeAction } from "@/features/stores/actions/create-store-theme.action";
@@ -29,11 +31,13 @@ export function StoreThemesManager({
   onHoverTheme,
   onActivateTheme,
 }: StoreThemesManagerProps) {
+  const t = useTranslations("store.appearance.themeCard");
   const [themes, setThemes] = useState<StoreTheme[]>(initialThemes);
   const [editorOpen, setEditorOpen] = useState(false);
   const [editingTheme, setEditingTheme] = useState<StoreTheme | null>(null);
   const [activatingId, setActivatingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [themeToDelete, setThemeToDelete] = useState<StoreTheme | null>(null);
   const [, startTransition] = useTransition();
 
   const handleEditorSuccess = useCallback((updated: StoreTheme) => {
@@ -102,6 +106,7 @@ export function StoreThemesManager({
     startTransition(async () => {
       const result = await deleteStoreThemeAction(subdomain, theme.id);
       setDeletingId(null);
+      setThemeToDelete(null);
       if (result.hasError) {
         toast.error("Error al eliminar el tema");
         return;
@@ -140,7 +145,7 @@ export function StoreThemesManager({
                   onEdit={handleEdit}
                   onActivate={handleActivate}
                   onDuplicate={handleDuplicate}
-                  onDelete={handleDelete}
+                  onDelete={setThemeToDelete}
                 />
               </div>
             ))}
@@ -154,6 +159,21 @@ export function StoreThemesManager({
         onOpenChange={setEditorOpen}
         theme={editingTheme}
         onSuccess={handleEditorSuccess}
+      />
+
+      <ConfirmDialog
+        open={themeToDelete !== null}
+        onOpenChange={(isOpen) => {
+          if (!isOpen) setThemeToDelete(null);
+        }}
+        title={t("deleteConfirmTitle", { name: themeToDelete?.name ?? "" })}
+        description={t("deleteConfirmDescription")}
+        confirmLabel={t("deleteConfirmAction")}
+        variant="destructive"
+        isPending={deletingId !== null}
+        onConfirm={() => {
+          if (themeToDelete) handleDelete(themeToDelete);
+        }}
       />
     </>
   );

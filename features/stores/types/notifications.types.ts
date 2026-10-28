@@ -1,19 +1,40 @@
+import type { NotificationItem } from '@/features/notifications/types/notification.types';
+
+import type { StoreAlertType } from '@prisma/client';
+
 /**
  * Store Notifications Types
  *
- * Aggregated notification counts for the store admin notification center.
- * All counts are computed at read time — no Notification model in the DB.
+ * Mixes three sources:
+ * - alertItems: individual ProductBatch alerts (near-expiry/expired/pending
+ *   credit), computed at read time but dismissal-aware — a dismissed
+ *   (userId, batchId, alertType) combo is excluded by getStoreAlertItemsData.
+ * - openOrderCount: computed at read time, no dismissal (real pending work,
+ *   not an informational alert — shouldn't be hideable).
+ * - recentEvents/unreadEventCount: real Notification rows, already scoped
+ *   to the viewing user at write time by resolveNotificationRecipientsData
+ *   — no extra filtering needed when reading.
  */
 
+export interface StoreAlertItem {
+  /** ProductBatch id */
+  id: string;
+  alertType: StoreAlertType;
+  productName: string;
+  batchCode: string | null;
+  expiryDate: Date;
+  quantity: number;
+}
+
 export interface StoreNotificationsData {
-  /** Batches expiring within the configured threshold window (not yet expired, quantity > 0) */
-  nearExpiryCount: number;
-  /** Batches already past their expiry date with remaining stock (quantity > 0) */
-  expiredCount: number;
-  /** Batches in PENDING_CREDIT hold status awaiting supplier credit approval */
-  pendingCreditCount: number;
+  /** Individual batch alerts (near-expiry/expired/pending credit), dismissal-aware */
+  alertItems: StoreAlertItem[];
   /** Online/remote orders with lifecycleStatus = OPEN and channel != POS */
   openOrderCount: number;
-  /** Sum of all four counts */
+  /** Unread Notification rows scoped to this store for the current viewer */
+  unreadEventCount: number;
+  /** Latest Notification rows scoped to this store for the current viewer, newest first */
+  recentEvents: NotificationItem[];
+  /** alertItems.length + openOrderCount + unreadEventCount */
   totalCount: number;
 }

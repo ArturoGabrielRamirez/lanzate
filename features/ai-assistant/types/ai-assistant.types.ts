@@ -442,6 +442,11 @@ export interface NaviStoreSelectorProps {
   onSelect: (storeId: string) => void;
 }
 
+export interface NaviStorePickerProps {
+  stores: NaviStoreOption[];
+  onSelect: (storeId: string) => void;
+}
+
 export interface UseNaviMismatchParams {
   pathname: string;
   stores: NaviStoreOption[];

@@ -5,18 +5,16 @@ import {
   Body,
   Container,
   Section,
-  Heading,
   Text,
-  Hr,
   Tailwind,
-  Link,
   Button,
 } from '@react-email/components';
 import * as React from 'react';
 
+import { EmailFooter } from '@/features/global/components/email-templates/EmailFooter';
 import { EmailHeader } from '@/features/global/components/email-templates/EmailHeader';
-import { APP_URL, BRAND_COLOR, BG_DARK, BORDER_DARK, LANZATE_URL } from '@/features/global/components/email-templates/constants';
-import { CATEGORY_LABELS, CATEGORY_COLORS } from '@/features/global/constants/contact-categories';
+import { APP_URL, BRAND_COLOR, BG_DARK, BORDER_DARK } from '@/features/global/components/email-templates/constants';
+import { CATEGORY_LABELS } from '@/features/global/constants/contact-categories';
 import type { ContactNotificationEmailProps } from '@/features/global/types/email.types';
 
 /**
@@ -28,7 +26,6 @@ import type { ContactNotificationEmailProps } from '@/features/global/types/emai
  */
 export function ContactNotificationEmail({ name, email, category, message }: ContactNotificationEmailProps) {
   const categoryLabel = CATEGORY_LABELS[category] ?? 'Soporte';
-  const categoryColor = CATEGORY_COLORS[category] ?? BRAND_COLOR;
 
   const replyData = { email, name, category, message };
   const base64Data = Buffer.from(JSON.stringify(replyData)).toString('base64');
@@ -45,14 +42,19 @@ export function ContactNotificationEmail({ name, email, category, message }: Con
             {/* Header */}
             <EmailHeader subtitle="Nuevo mensaje de soporte" />
 
-            {/* Category Badge */}
+            {/* Category Tag — industrial mono style */}
             <Section className="mb-6">
               <div
-                className="inline-block px-4 py-2 rounded-lg text-sm font-semibold"
                 style={{
-                  backgroundColor: categoryColor + '20',
-                  color: categoryColor,
-                  border: `1px solid ${categoryColor}40`,
+                  display: 'inline-block',
+                  padding: '3px 10px',
+                  border: `1px solid ${BRAND_COLOR}50`,
+                  fontFamily: 'monospace',
+                  fontSize: '10px',
+                  fontWeight: 600,
+                  letterSpacing: '0.1em',
+                  textTransform: 'uppercase',
+                  color: BRAND_COLOR,
                 }}
               >
                 {categoryLabel}
@@ -102,23 +104,7 @@ export function ContactNotificationEmail({ name, email, category, message }: Con
               </Text>
             </Section>
 
-            {/* Footer */}
-            <Hr className="border-gray-700 my-6" />
-            <Section className="text-center">
-              <Text className="text-xs text-gray-500 m-0 mb-1">
-                  Enviado desde{' '}
-                  <Link href={LANZATE_URL} className="no-underline font-medium" style={{ color: BRAND_COLOR }}>
-                    lanzate.app
-                  </Link>
-                </Text>
-              <Text className="text-xs text-gray-600 m-0">
-                {new Date().toLocaleDateString('es-ES', {
-                  year: 'numeric',
-                  month: 'long',
-                  day: 'numeric',
-                })}
-              </Text>
-            </Section>
+            <EmailFooter />
           </Container>
         </Body>
       </Tailwind>

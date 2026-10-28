@@ -19,14 +19,19 @@ import {
 import { InputField } from '@/features/global/components/form';
 import { WithShortcut } from '@/features/global/components/keyboard-shortcuts/shortcut-hint';
 import { ListLayoutToggle } from '@/features/global/components/list-layout-toggle/list-layout-toggle';
+import { OptionSelect } from '@/features/global/components/option-select/option-select';
+import { Typography } from '@/features/global/components/typography/typography/typography';
 import { DEBOUNCE_SEARCH } from '@/features/global/constants';
 import { modalDepth } from '@/features/global/stores/modal-depth';
 import type { ListLayout } from '@/features/global/types/list-layout.types';
-import { OrderChannelSelect } from '@/features/sales/components/order-channel-select';
-import { OrderLifecycleStatusSelect } from '@/features/sales/components/order-lifecycle-status-select';
-import { OrderPaymentStatusSelect } from '@/features/sales/components/order-payment-status-select';
-import { ORDER_DEFAULT_SORT } from '@/features/sales/constants';
+import {
+  ORDER_CHANNEL_FILTER_OPTIONS,
+  ORDER_DEFAULT_SORT,
+  ORDER_LIFECYCLE_STATUS_FILTER_OPTIONS,
+  ORDER_PAYMENT_STATUS_FILTER_OPTIONS,
+} from '@/features/sales/constants';
 import type { OrderFiltersProps } from '@/features/sales/types/components';
+import type { OrderFilterOptionDefinition } from '@/features/sales/types/order-filter-options.types';
 import { cn } from '@/features/shadcn/utils/cn';
 
 export function OrderFilters({ className = '' }: OrderFiltersProps) {
@@ -83,6 +88,9 @@ export function OrderFilters({ className = '' }: OrderFiltersProps) {
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [localSearch]);
+
+  const toOptions = (definitions: OrderFilterOptionDefinition[]) =>
+    definitions.map(({ value, labelKey }) => ({ value, label: t(labelKey) }));
 
   const handleStatusChange = (newStatus: string) => {
     startTransition(() => {
@@ -248,45 +256,48 @@ export function OrderFilters({ className = '' }: OrderFiltersProps) {
                   <div className="flex flex-col gap-3 px-4 md:px-0">
                     {/* Lifecycle status */}
                     <div className="flex flex-col gap-1.5">
-                      <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80">
+                      <Typography as="div" variant="eyebrow-sm" weight="bold" className="tracking-widest text-muted-foreground/80">
                         {t('orders.filters.statusLabel')}
-                      </div>
-                      <OrderLifecycleStatusSelect
+                      </Typography>
+                      <OptionSelect
                         value={optimisticStatus}
                         onChange={handleStatusChange}
+                        options={toOptions(ORDER_LIFECYCLE_STATUS_FILTER_OPTIONS)}
                         className="h-9 text-[11px] w-full rounded-[4px]"
                       />
                     </div>
 
                     {/* Payment status */}
                     <div className="flex flex-col gap-1.5">
-                      <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80">
+                      <Typography as="div" variant="eyebrow-sm" weight="bold" className="tracking-widest text-muted-foreground/80">
                         {t('orders.filters.paymentStatusLabel')}
-                      </div>
-                      <OrderPaymentStatusSelect
+                      </Typography>
+                      <OptionSelect
                         value={params.paymentStatus}
                         onChange={handlePaymentStatusChange}
+                        options={toOptions(ORDER_PAYMENT_STATUS_FILTER_OPTIONS)}
                         className="h-9 text-[11px] w-full rounded-[4px]"
                       />
                     </div>
 
                     {/* Channel */}
                     <div className="flex flex-col gap-1.5">
-                      <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80">
+                      <Typography as="div" variant="eyebrow-sm" weight="bold" className="tracking-widest text-muted-foreground/80">
                         {t('orders.filters.channelLabel')}
-                      </div>
-                      <OrderChannelSelect
+                      </Typography>
+                      <OptionSelect
                         value={params.channel}
                         onChange={handleChannelChange}
+                        options={toOptions(ORDER_CHANNEL_FILTER_OPTIONS)}
                         className="h-9 text-[11px] w-full rounded-[4px]"
                       />
                     </div>
 
                     {/* Date from */}
                     <div className="flex flex-col gap-1.5">
-                      <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80">
+                      <Typography as="div" variant="eyebrow-sm" weight="bold" className="tracking-widest text-muted-foreground/80">
                         {t('orders.filters.dateFromLabel')}
-                      </div>
+                      </Typography>
                       <InputField
                         label={t('orders.filters.dateFromLabel')}
                         placeholder=""
@@ -302,9 +313,9 @@ export function OrderFilters({ className = '' }: OrderFiltersProps) {
 
                     {/* Date to */}
                     <div className="flex flex-col gap-1.5">
-                      <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80">
+                      <Typography as="div" variant="eyebrow-sm" weight="bold" className="tracking-widest text-muted-foreground/80">
                         {t('orders.filters.dateToLabel')}
-                      </div>
+                      </Typography>
                       <InputField
                         label={t('orders.filters.dateToLabel')}
                         placeholder=""
@@ -364,18 +375,18 @@ export function OrderFilters({ className = '' }: OrderFiltersProps) {
           <div className="flex items-center gap-2 px-1">
             {hasActiveFilters && !isPending && (
               <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-primary/10 border border-primary/20 h-6">
-                <span className="text-[9px] font-bold uppercase text-primary tracking-tighter">
+                <Typography as="span" variant="eyebrow-sm" weight="bold" className="text-primary">
                   {t('orders.filters.filtered')}
-                </span>
+                </Typography>
               </div>
             )}
 
             {isPending && (
               <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-primary/5 border border-primary/10 animate-in fade-in duration-300 h-6">
                 <div className="h-1 w-1 rounded-full bg-primary animate-bounce" />
-                <span className="text-[9px] font-bold uppercase text-primary tracking-tighter">
+                <Typography as="span" variant="eyebrow-sm" weight="bold" className="text-primary">
                   {t('orders.filters.loading')}
-                </span>
+                </Typography>
               </div>
             )}
           </div>

@@ -29,17 +29,17 @@ import { toast } from 'sonner';
 
 import { sendOtpAction, verifyOtpAction } from '@/features/auth/actions';
 import { CancelButton } from '@/features/global/components/button/cancel-button';
-import { translateMessageKey } from '@/features/global/utils/translate-message-key';
-import { requestDeletionAction } from '@/features/profile/actions/request-deletion.action';
-import { MIN_DELETION_REASON_LENGTH } from '@/features/profile/constants';
-import type { DeleteConfirmationModalProps, DeleteModalStep } from '@/features/profile/types/deletion.types';
-import { Button } from '@/features/shadcn/components/ui/button';
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-} from '@/features/shadcn/components/ui/dialog';
+} from '@/features/global/components/dialog/dialog';
+import { translateMessageKey } from '@/features/global/utils/translate-message-key';
+import { requestDeletionAction } from '@/features/profile/actions/request-deletion.action';
+import { MIN_DELETION_REASON_LENGTH } from '@/features/profile/constants';
+import type { DeleteConfirmationModalProps, DeleteModalStep } from '@/features/profile/types/deletion.types';
+import { Button } from '@/features/shadcn/components/ui/button';
 import { Input } from '@/features/shadcn/components/ui/input';
 import { Label } from '@/features/shadcn/components/ui/label';
 import { Textarea } from '@/features/shadcn/components/ui/textarea';
@@ -168,8 +168,8 @@ export function DeleteConfirmationModal({
   // ── Render ─────────────────────────────────────────────────────────────────
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-w-md">
+    <Dialog responsive="drawer-mobile" open={open} onOpenChange={handleOpenChange}>
+      <DialogContent>
         <DialogHeader>
           <DialogTitle className="text-destructive">
             {t('title')}

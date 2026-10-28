@@ -16,4 +16,5 @@ export const GUEST_ORDER_ERROR_MESSAGES = {
   MP_PREFERENCE_FAILED: 'errors.guestOrder.mpPreferenceFailed',
   BRANCH_NOT_FOUND: 'errors.guestOrder.branchNotFound',
   STORE_PENDING_DELETION: 'errors.guestOrder.storePendingDeletion',
+  STOREFRONT_CLOSED: 'errors.guestOrder.storefrontClosed',
 } as const

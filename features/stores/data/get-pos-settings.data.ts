@@ -16,7 +16,6 @@ const POS_SELECT = {
     allowCashierDiscounts: true,
     maxDiscountPercent: true,
     showProductCost: true,
-    roundTotals: true,
     notesRequirement: true,
 } as const;
 

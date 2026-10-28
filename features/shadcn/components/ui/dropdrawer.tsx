@@ -291,7 +291,7 @@ function DropDrawerContent({
       >
         <DrawerContent
           data-slot="drop-drawer-content"
-          className={cn("max-h-[90vh]", className)}
+          className={cn("max-h-[90vh] bg-card", className)}
           {...props}
         >
           {activeSubmenu ? (
@@ -378,7 +378,7 @@ function DropDrawerContent({
         align="end"
         sideOffset={4}
         className={cn(
-          "max-h-[var(--radix-dropdown-menu-content-available-height)] min-w-[220px] overflow-y-auto",
+          "max-h-[var(--radix-dropdown-menu-content-available-height)] min-w-[220px] overflow-y-auto bg-card shadow-sm",
           className
         )}
         {...props}
@@ -405,8 +405,6 @@ function DropDrawerItem({
 }) {
   const { isMobile } = useDropDrawerContext();
 
-  const isInsideGroup = React.useContext(DropDrawerGroupContext);
-
   if (isMobile) {
     const handleClick = (e: React.MouseEvent<HTMLElement>) => {
       if (disabled) return;
@@ -420,12 +418,8 @@ function DropDrawerItem({
       "data-inset": inset,
       "data-disabled": disabled,
       className: cn(
-        "flex cursor-pointer items-center px-4 py-4",
+        "flex cursor-pointer items-center px-4 py-4 border-b border-border last:border-b-0 active:bg-muted transition-colors",
         !asChild && "justify-between",
-        // Only apply margin, background and rounded corners if not in a group
-        !isInsideGroup && "bg-accent dark:bg-accent mx-2 my-1.5 rounded-md",
-        // For items in a group, don't add background but add more padding
-        isInsideGroup && "bg-transparent py-4",
         inset && "pl-8",
         variant === "destructive" && "text-destructive dark:text-destructive",
         disabled && "pointer-events-none opacity-50",
@@ -474,9 +468,9 @@ function DropDrawerItem({
       {asChild ? (
         children
       ) : (
-        <div className="flex w-full items-center justify-between">
-          <div>{children}</div>
-          {icon && <div>{icon}</div>}
+        <div className="flex w-full items-center justify-between gap-2">
+          <div className="flex items-center gap-2">{children}</div>
+          {icon && <div className="flex items-center shrink-0">{icon}</div>}
         </div>
       )}
     </DropdownMenuItem>
@@ -515,11 +509,11 @@ function DropDrawerLabel({
 
   if (isMobile) {
     return (
-      <DrawerHeader className="p-0">
+      <DrawerHeader className="p-0 border-b border-border pb-2 mb-1">
         <DrawerTitle
           data-slot="drop-drawer-label"
           className={cn(
-            "text-muted-foreground px-4 py-2 text-sm font-medium",
+            "px-4 py-2 text-sm font-medium text-muted-foreground",
             className
           )}
           {...props}
@@ -581,46 +575,19 @@ function DropDrawerGroup({
 }) {
   const { isMobile } = useDropDrawerContext();
 
-  // Add separators between children on mobile
-  const childrenWithSeparators = React.useMemo(() => {
-    if (!isMobile) return children;
-
-    const childArray = React.Children.toArray(children);
-
-    // Filter out any existing separators
-    const filteredChildren = childArray.filter(
-      (child) =>
-        React.isValidElement(child) && child.type !== DropDrawerSeparator
-    );
-
-    // Add separators between items
-    return filteredChildren.flatMap((child, index) => {
-      if (index === filteredChildren.length - 1) return [child];
-      return [
-        child,
-        <div
-          key={`separator-${index}`}
-          className="bg-border h-px"
-          aria-hidden="true"
-        />,
-      ];
-    });
-  }, [children, isMobile]);
-
   if (isMobile) {
+    // Items supply their own border-b divider now, so the group is just a
+    // logical/spacing wrapper — no extra background, no manual separators.
     return (
       <DropDrawerGroupContext.Provider value={true}>
         <div
           data-drop-drawer-group
           data-slot="drop-drawer-group"
           role="group"
-          className={cn(
-            "bg-accent dark:bg-accent mx-2 my-3 overflow-hidden rounded-xl",
-            className
-          )}
+          className={cn("my-1", className)}
           {...props}
         >
-          {childrenWithSeparators}
+          {children}
         </div>
       </DropDrawerGroupContext.Provider>
     );
@@ -774,8 +741,6 @@ function DropDrawerSubTrigger({
   const { isMobile } = useDropDrawerContext();
   const { navigateToSubmenu } = React.useContext(SubmenuContext);
 
-  const isInsideGroup = React.useContext(DropDrawerGroupContext);
-
   if (isMobile) {
     // Find the parent submenu ID
     const handleClick = (e: React.MouseEvent) => {
@@ -840,11 +805,7 @@ function DropDrawerSubTrigger({
         data-slot="drop-drawer-sub-trigger"
         data-inset={inset}
         className={cn(
-          "flex cursor-pointer items-center justify-between px-4 py-4",
-          // Only apply margin, background and rounded corners if not in a group
-          !isInsideGroup && "bg-accent dark:bg-accent mx-2 my-1.5 rounded-md",
-          // For items in a group, don't add background but add more padding
-          isInsideGroup && "bg-transparent py-4",
+          "flex cursor-pointer items-center justify-between px-4 py-4 border-b border-border last:border-b-0 active:bg-muted transition-colors",
           inset && "pl-8",
           className
         )}
@@ -889,7 +850,7 @@ function DropDrawerSubContent({
       data-slot="drop-drawer-sub-content"
       sideOffset={sideOffset}
       className={cn(
-        "z-50 min-w-[8rem] overflow-hidden rounded-md border p-1 shadow-lg",
+        "z-50 min-w-[8rem] overflow-hidden rounded-md border bg-card p-1 shadow-sm",
         className
       )}
       {...props}

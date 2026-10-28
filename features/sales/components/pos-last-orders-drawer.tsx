@@ -5,7 +5,15 @@ import { InboxIcon, RefreshCw, X } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useState, useTransition } from 'react'
 
+import { Badge } from '@/features/global/components/badge/badge'
 import { Button } from '@/features/global/components/button/button'
+import {
+  SheetDrawer,
+  SheetDrawerContent,
+  SheetDrawerHeader,
+  SheetDrawerTitle,
+} from '@/features/global/components/sheet-drawer/sheet-drawer'
+import { Typography } from '@/features/global/components/typography/typography/typography'
 import { useIsMobile } from '@/features/global/hooks/use-mobile'
 import { formatCurrency } from '@/features/global/utils/format-currency'
 import { getPosMpRecentPaymentsAction } from '@/features/marketplace/actions/get-pos-mp-recent-payments.action'
@@ -15,23 +23,12 @@ import { LifecycleBadge, OrderRowSkeleton, PaymentBadge } from '@/features/sales
 import { usePosLastOrdersDrawer } from '@/features/sales/hooks/use-pos-last-orders-drawer'
 import type { PosLastOrdersDrawerProps } from '@/features/sales/types/components'
 import type { PosLastOrderDrawerRow } from '@/features/sales/types/pos.types'
-import { Badge } from '@/features/shadcn/components/ui/badge'
-import {
-  Drawer,
-  DrawerContent,
-  DrawerHeader,
-  DrawerTitle,
-} from '@/features/shadcn/components/ui/drawer'
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-} from '@/features/shadcn/components/ui/sheet'
+import { describePaymentMethods } from '@/features/sales/utils/describe-payment-methods'
 import { Link } from '@/i18n/navigation'
 
 function MpPaymentsSection({ storeId, open }: { storeId: string | null; open: boolean }) {
   const t = useTranslations('store.sales.pos.lastOrdersDrawer')
+  const tStatus = useTranslations('store.marketplace.accountDashboard.paymentsTable.status')
   const [payments, setPayments] = useState<MpPaymentSummary[]>([])
   const [notConnected, setNotConnected] = useState(false)
   const [isPending, startTransition] = useTransition()
@@ -58,9 +55,9 @@ function MpPaymentsSection({ storeId, open }: { storeId: string | null; open: bo
   return (
     <div className="flex flex-col border-t border-border/40 mt-1">
       <div className="flex items-center justify-between px-4 py-2">
-        <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+        <Typography as="span" variant="eyebrow" weight="semibold" className="text-xs">
           {t('mpSectionTitle')}
-        </span>
+        </Typography>
         <Button type="button" variant="ghost" size="icon-sm" onClick={fetch} tooltip={t('refresh')}>
           <RefreshCw size={12} className={isPending ? 'animate-spin' : ''} />
         </Button>
@@ -82,13 +79,14 @@ function MpPaymentsSection({ storeId, open }: { storeId: string | null; open: bo
         <div className="flex flex-col px-4">
           {payments.slice(0, 10).map((p) => {
             const badgeVariant = PAYMENT_STATUS_BADGE_VARIANT[p.status] ?? 'outline'
+            const statusKey = p.status in PAYMENT_STATUS_BADGE_VARIANT ? p.status : 'other'
             const time = format(new Date(p.date_created), 'HH:mm')
             return (
               <div key={p.id} className="flex items-center gap-2 py-2 border-b border-border/40 last:border-0">
                 <span className="text-[10px] text-muted-foreground shrink-0 w-10">{time}</span>
                 <div className="flex-1 min-w-0">
-                  <Badge variant={badgeVariant} className="text-[10px] h-4 px-1">
-                    {p.status}
+                  <Badge variant={badgeVariant} size="sm">
+                    {tStatus(statusKey)}
                   </Badge>
                 </div>
                 <span className="text-xs font-semibold tabular-nums shrink-0">
@@ -185,9 +183,15 @@ function OrderRow({
   noMethod: string
 }) {
   const time = format(new Date(order.createdAt), 'HH:mm')
-  const methodLabel = order.paymentMethod
-    ? tMethod(order.paymentMethod as Parameters<typeof tMethod>[0], { defaultValue: order.paymentMethod })
-    : noMethod
+  const payments = describePaymentMethods(order.paymentMethods)
+  const methodLabel =
+    payments.kind === 'none'
+      ? noMethod
+      : payments.kind === 'mixed'
+        ? tMethod('mixed', { count: payments.count })
+        : payments.methods
+            .map((method) => tMethod(method as Parameters<typeof tMethod>[0], { defaultValue: method }))
+            .join(' + ')
 
   return (
     <div className="flex items-center gap-2 py-2.5 border-b border-border/40 last:border-0">
@@ -215,33 +219,20 @@ function OrderRow({
 export function PosLastOrdersDrawer({ storeId, subdomain, open, onClose }: PosLastOrdersDrawerProps) {
   const isMobile = useIsMobile()
 
-  if (isMobile) {
-    return (
-      <div className="block md:hidden">
-        <Drawer open={open} onOpenChange={(v) => { if (!v) onClose() }}>
-          <DrawerContent>
-            <DrawerHeader className="sr-only">
-              <DrawerTitle>Últimas ventas</DrawerTitle>
-            </DrawerHeader>
-            <div className="flex flex-col max-h-[80vh]">
-              <DrawerBody storeId={storeId} subdomain={subdomain} open={open} onClose={onClose} />
-            </div>
-          </DrawerContent>
-        </Drawer>
-      </div>
-    )
-  }
-
   return (
-    <div className="hidden md:block">
-      <Sheet open={open} onOpenChange={(v) => { if (!v) onClose() }}>
-        <SheetContent side="right" className="w-96 p-0 flex flex-col" hideCloseButton>
-          <SheetHeader className="sr-only">
-            <SheetTitle>Últimas ventas</SheetTitle>
-          </SheetHeader>
+    <SheetDrawer open={open} onOpenChange={(v) => { if (!v) onClose() }}>
+      <SheetDrawerContent
+        side="right"
+        hideCloseButton
+        className={isMobile ? undefined : 'w-96 p-0 flex flex-col'}
+      >
+        <SheetDrawerHeader className="sr-only">
+          <SheetDrawerTitle>Últimas ventas</SheetDrawerTitle>
+        </SheetDrawerHeader>
+        <div className={isMobile ? 'flex flex-col max-h-[80vh]' : 'flex flex-col flex-1 min-h-0'}>
           <DrawerBody storeId={storeId} subdomain={subdomain} open={open} onClose={onClose} />
-        </SheetContent>
-      </Sheet>
-    </div>
+        </div>
+      </SheetDrawerContent>
+    </SheetDrawer>
   )
 }

@@ -3,8 +3,8 @@
  *
  * Public header for the store's subdomain page.
  * Displays store logo (if available) or text initials, store name,
- * a "Products" navigation link, a language switcher, a cart icon button,
- * and an account icon.
+ * a "Products" navigation link (plus a "My orders" link when logged in),
+ * a language switcher, a cart icon button, and an account icon.
  *
  * Account icon behavior (server-side auth check):
  * - Authenticated: circular avatar showing the first initial of user.email,
@@ -33,6 +33,7 @@ import { CartDrawer } from '@/features/storefront/components/cart-drawer';
 import { CartHeaderButton } from '@/features/storefront/components/cart-header-button';
 import { StorefrontAccountMenu } from '@/features/storefront/components/storefront-account-menu';
 import { StorefrontLanguageSwitcher } from '@/features/storefront/components/storefront-language-switcher';
+import { StorefrontMobileMenu } from '@/features/storefront/components/storefront-mobile-menu';
 import { STOREFRONT_PRODUCTS_ROUTE } from '@/features/storefront/constants';
 import type { StorefrontHeaderProps } from '@/features/storefront/types/storefront.types';
 import { Link } from '@/i18n/navigation';
@@ -112,7 +113,7 @@ export async function StorefrontHeader({ store, theme }: StorefrontHeaderProps) 
 
         {/* Navigation */}
         {theme.headerLayout !== 'centered' && (
-          <nav className="flex items-center gap-1">
+          <nav className="hidden items-center gap-1 lg:flex">
             <Link
               href={`/s/${store.subdomain}${STOREFRONT_PRODUCTS_ROUTE}`}
               className="rounded-md px-3 py-1.5 text-sm font-medium transition-colors hover:bg-muted"
@@ -120,12 +121,21 @@ export async function StorefrontHeader({ store, theme }: StorefrontHeaderProps) 
             >
               {t('products')}
             </Link>
+            {user && (
+              <Link
+                href={`/s/${store.subdomain}/my-orders`}
+                className="rounded-md px-3 py-1.5 text-sm font-medium transition-colors hover:bg-muted"
+                style={{ color: 'var(--sf-text)' }}
+              >
+                {t('myOrders')}
+              </Link>
+            )}
           </nav>
         )}
 
         {/* Centered layout navigation below brand */}
         {theme.headerLayout === 'centered' && (
-          <nav className="absolute right-24 top-1/2 -translate-y-1/2 flex items-center gap-1">
+          <nav className="absolute right-24 top-1/2 hidden -translate-y-1/2 items-center gap-1 lg:flex">
             <Link
               href={`/s/${store.subdomain}${STOREFRONT_PRODUCTS_ROUTE}`}
               className="rounded-md px-3 py-1.5 text-sm font-medium transition-colors hover:bg-muted"
@@ -133,6 +143,15 @@ export async function StorefrontHeader({ store, theme }: StorefrontHeaderProps) 
             >
               {t('products')}
             </Link>
+            {user && (
+              <Link
+                href={`/s/${store.subdomain}/my-orders`}
+                className="rounded-md px-3 py-1.5 text-sm font-medium transition-colors hover:bg-muted"
+                style={{ color: 'var(--sf-text)' }}
+              >
+                {t('myOrders')}
+              </Link>
+            )}
           </nav>
         )}
 
@@ -148,22 +167,44 @@ export async function StorefrontHeader({ store, theme }: StorefrontHeaderProps) 
 
           <CartHeaderButton />
 
-          {/* Account icon — authenticated shows a dropdown menu, guest shows a login link */}
+          {/* Keep the existing account controls on desktop and use the drawer on mobile. */}
           {user ? (
-            <StorefrontAccountMenu
-              subdomain={store.subdomain}
-              avatarUrl={avatarUrl}
-              accountInitial={accountInitial}
-            />
+            <>
+              <div className="hidden lg:block">
+                <StorefrontAccountMenu
+                  subdomain={store.subdomain}
+                  avatarUrl={avatarUrl}
+                  accountInitial={accountInitial}
+                />
+              </div>
+              <div className="lg:hidden">
+                <StorefrontMobileMenu
+                  subdomain={store.subdomain}
+                  isAuthenticated
+                  avatarUrl={avatarUrl}
+                  accountInitial={accountInitial}
+                />
+              </div>
+            </>
           ) : (
-            <Button variant="ghost" size="icon" asChild>
-              <Link
-                href={`/login?redirect=/s/${store.subdomain}/my-orders`}
-                aria-label="Iniciar sesión"
-              >
-                <UserRound className="h-5 w-5" />
-              </Link>
-            </Button>
+            <>
+              <div className="hidden lg:block">
+                <Button variant="ghost" size="icon" asChild>
+                  <Link
+                    href={`/login?redirect=/s/${store.subdomain}/my-orders`}
+                    aria-label="Iniciar sesión"
+                  >
+                    <UserRound className="h-5 w-5" />
+                  </Link>
+                </Button>
+              </div>
+              <div className="lg:hidden">
+                <StorefrontMobileMenu
+                  subdomain={store.subdomain}
+                  isAuthenticated={false}
+                />
+              </div>
+            </>
           )}
         </div>
       </Container>

@@ -77,7 +77,8 @@ export const dashboardShortcuts: ShortcutEntry[] = [
 
 export const storeNavShortcuts: ShortcutEntry[] = [
   { keys: ['0'], label: 'statusBar.back' },
-  { keys: ['1-7'], label: 'statusBar.navigate' },
+  { keys: ['1-6'], label: 'statusBar.navigate' },
+  { keys: ['G'], label: 'statusBar.guide' },
   { keys: ['C'], label: 'statusBar.createProduct' },
   { keys: ['N'], label: 'statusBar.sale' },
   H_HINT,
@@ -85,8 +86,10 @@ export const storeNavShortcuts: ShortcutEntry[] = [
 
 export const storeProductsShortcuts: ShortcutEntry[] = [
   { keys: ['0'], label: 'statusBar.back' },
-  { keys: ['1-7'], label: 'statusBar.navigate' },
+  { keys: ['1-6'], label: 'statusBar.navigate' },
   { keys: ['F'], label: 'statusBar.all' },
+  { keys: ['E'], label: 'statusBar.expiry' },
+  { keys: ['P'], label: 'statusBar.promotions' },
   { keys: ['G'], label: 'statusBar.categories' },
   { keys: ['C'], label: 'statusBar.create' },
   H_HINT,
@@ -94,7 +97,7 @@ export const storeProductsShortcuts: ShortcutEntry[] = [
 
 export const storeOrdersShortcuts: ShortcutEntry[] = [
   { keys: ['0'], label: 'statusBar.back' },
-  { keys: ['1-7'], label: 'statusBar.navigate' },
+  { keys: ['1-6'], label: 'statusBar.navigate' },
   { keys: ['N'], label: 'statusBar.newSale' },
   H_HINT,
 ]
@@ -111,7 +114,7 @@ export const orderDetailShortcuts: ShortcutEntry[] = [
 
 export const storeOperationsShortcuts: ShortcutEntry[] = [
   { keys: ['0'], label: 'statusBar.back' },
-  { keys: ['1-7'], label: 'statusBar.navigate' },
+  { keys: ['1-6'], label: 'statusBar.navigate' },
   { keys: ['X'], label: 'statusBar.home' },
   { keys: ['S'], label: 'statusBar.branches' },
   { keys: ['L'], label: 'statusBar.employees' },
@@ -124,7 +127,7 @@ export const storeOperationsShortcuts: ShortcutEntry[] = [
 
 export const storeSettingsShortcuts: ShortcutEntry[] = [
   { keys: ['0'], label: 'statusBar.back' },
-  { keys: ['1-7'], label: 'statusBar.navigate' },
+  { keys: ['1-6'], label: 'statusBar.navigate' },
   { keys: ['G', 'C', 'K', 'O', 'Q', 'V', 'L', 'Z'], label: 'statusBar.section', separator: '/' },
   { keys: ['Ctrl', 'S'], label: 'statusBar.save', separator: '+' },
   { keys: ['M'], label: 'statusBar.myStore' },
@@ -134,6 +137,7 @@ export const storeSettingsShortcuts: ShortcutEntry[] = [
 export const storeHelpShortcuts: ShortcutEntry[] = [
   { keys: ['0'], label: 'statusBar.back' },
   { keys: ['M'], label: 'statusBar.myStore' },
+  { keys: ['G'], label: 'statusBar.guide' },
   { keys: ['1'], label: 'statusBar.support' },
   H_HINT,
 ]
@@ -572,24 +576,18 @@ export const KEYBOARD_SHORTCUTS: ShortcutDefinition[] = [
   },
   {
     keyCombo: '4',
-    descriptionKey: 'shortcuts.store.promotions',
-    category: 'store',
-    conditionText: 'conditions.tabNav',
-  },
-  {
-    keyCombo: '5',
     descriptionKey: 'shortcuts.store.history',
     category: 'store',
     conditionText: 'conditions.tabNav',
   },
   {
-    keyCombo: '6',
+    keyCombo: '5',
     descriptionKey: 'shortcuts.store.analytics',
     category: 'store',
     conditionText: 'conditions.tabNav',
   },
   {
-    keyCombo: '7',
+    keyCombo: '6',
     descriptionKey: 'shortcuts.store.settingsNav',
     category: 'store',
     conditionText: 'conditions.tabNav',
@@ -670,6 +668,12 @@ export const KEYBOARD_SHORTCUTS: ShortcutDefinition[] = [
     category: 'store',
     conditionText: 'conditions.tabSettings',
   },
+  // Guide (available from any store context except settings/products)
+  {
+    keyCombo: 'G',
+    descriptionKey: 'shortcuts.store.guide',
+    category: 'store',
+  },
   // Tab 2 — help
   {
     keyCombo: '1',
@@ -683,6 +687,18 @@ export const KEYBOARD_SHORTCUTS: ShortcutDefinition[] = [
   {
     keyCombo: 'F',
     descriptionKey: 'shortcuts.store.productsAll',
+    category: 'store',
+    conditionText: 'conditions.sectionProducts',
+  },
+  {
+    keyCombo: 'E',
+    descriptionKey: 'shortcuts.store.productsExpiry',
+    category: 'store',
+    conditionText: 'conditions.sectionProducts',
+  },
+  {
+    keyCombo: 'P',
+    descriptionKey: 'shortcuts.store.productsPromotions',
     category: 'store',
     conditionText: 'conditions.sectionProducts',
   },

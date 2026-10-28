@@ -161,7 +161,7 @@ export function ProductListContainer({
       >
         {products.length === 0 ? (
           <Item
-            className="flex flex-col gap-2 border-dashed opacity-50 hover:opacity-100 transition-all grow justify-center"
+            className="flex flex-col gap-2 border-dashed md:opacity-50 md:hover:opacity-100 transition-all grow justify-center"
             variant="default"
             layout="vertical"
             size="lg"

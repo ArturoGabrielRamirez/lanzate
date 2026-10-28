@@ -8,3 +8,6 @@ export function getBranchSortOptions(t: (key: string) => string) {
     { value: "name-desc", label: t("nameDescLabel") },
   ];
 }
+
+/** Grid template shared by the branches table header and rows. */
+export const BRANCH_ROW_GRID_CLASSNAME = "md:grid-cols-[2fr_1.5fr_1fr_1.5fr_160px]";

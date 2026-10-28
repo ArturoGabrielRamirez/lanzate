@@ -12,12 +12,13 @@ export async function getVariantByBarcodeData(barcode: string, storeId: string) 
       id: true,
       sku: true,
       price: true,
-      promotionalPrice: true,
       cost: true,
+      trackInventory: true,
       product: {
         select: {
           id: true,
           name: true,
+          trackInventory: true,
           images: { select: { url: true }, take: 1, orderBy: { position: 'asc' } },
         },
       },

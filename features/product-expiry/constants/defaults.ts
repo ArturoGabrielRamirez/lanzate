@@ -8,14 +8,18 @@
 import { BatchAdjustmentType } from '@/features/product-expiry/types';
 import type { ExpiryStatus } from '@/features/product-expiry/types';
 
-/** Days ahead used by the sidebar alert badge to count near-expiry batches. */
-export const DEFAULT_ALERT_BADGE_THRESHOLD_DAYS = 30;
-
 /** Days ahead used for per-batch NEAR_EXPIRY status coloring (overridable per product). */
 export const DEFAULT_EXPIRY_THRESHOLD_DAYS = 7;
 
+/** Allowed range (in days) for a product's alert override. */
+export const EXPIRY_ALERT_DAYS_MIN = 1;
+export const EXPIRY_ALERT_DAYS_MAX = 365;
+
 /** Batch list page size for paginated queries. */
 export const BATCH_PAGE_SIZE = 25;
+
+/** Default page size for the store-wide batch adjustment reports list — the "last 5" dialog overrides this explicitly. */
+export const BATCH_ADJUSTMENT_PAGE_SIZE = 25;
 
 /** All valid adjustment types for schema validation. */
 export const VALID_ADJUSTMENT_TYPES = [
@@ -23,6 +27,7 @@ export const VALID_ADJUSTMENT_TYPES = [
   BatchAdjustmentType.RECLAMO_PROVEEDOR,
   BatchAdjustmentType.RENOVADO,
   BatchAdjustmentType.CARGA_ERRONEA,
+  BatchAdjustmentType.CORRECCION_CANTIDAD,
 ] as const;
 
 /** Badge variant map for ExpiryStatus display in the batch table. */
@@ -45,10 +50,3 @@ export const STATUS_LEFT_BORDER: Record<ExpiryStatus, string> = {
   NEAR_EXPIRY: 'border-l-[3px] border-l-yellow-500',
   OK: 'border-l-[3px] border-l-transparent',
 };
-
-/** Badge background/text Tailwind classes per ExpiryStatus. */
-export const STATUS_CLASSES: Record<ExpiryStatus, string> = {
-  EXPIRED: 'bg-destructive/10 text-destructive border border-destructive/20',
-  NEAR_EXPIRY: 'bg-yellow-500/10 text-yellow-600 dark:text-yellow-400 border border-yellow-500/20',
-  OK: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20',
-};;

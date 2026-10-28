@@ -60,7 +60,7 @@ Ninguno de estos fixes cambia la arquitectura ni los riesgos identificados en el
 
 | Check | Estado | Notas |
 |-------|--------|-------|
-| Todas las server actions tienen `requireAuth` | ⚠️ | `lookupBarcodeAction` no tiene `requireAuth` — arrastrado de la rama anterior |
+| Todas las server actions tienen `requireAuth` | ✅ | `lookupBarcodeAction` — resuelto en `fix/barcode-auth` v0.101.2 |
 | Todas las actions con scope de tienda tienen `requireStoreAccessForAction` | N/A | Esta action no requiere scope de tienda |
 | Las pages/layouts tienen `requireStoreAccess` o equivalente | N/A | No hay pages nuevas |
 | Los permisos granulares están correctamente aplicados | N/A | No aplica a barcode lookup |
@@ -180,7 +180,7 @@ N/A — no hay strings nuevos visibles al usuario.
 
 | Ítem | Prioridad | Rama sugerida | Fix sugerido |
 |------|-----------|---------------|--------------|
-| `lookupBarcodeAction` sin `requireAuth` | MEDIA | `feature/permissions-audit` | Agregar `requireAuth` — arrastrado de rama anterior |
+| `lookupBarcodeAction` sin `requireAuth` | ✅ RESUELTO | `fix/barcode-auth` v0.101.2 | — |
 | Double ez-catalog para prefijo 779 (bug previo) | BAJA | `feature/barcode-cache-v2` | Eliminar ez-catalog del final de la cadena si ya se intentó por el prefijo |
 | `findBarcodeCache`: 2 queries en vez de 1 | BAJA | `feature/barcode-cache-v2` | Usar `prisma.$transaction` o rediseñar como `upsert` con increment |
 | `saveBarcodeCache` fire-and-forget sin log de error | BAJA | `feature/barcode-cache-v2` | Agregar `console.error` dentro del catch para visibilidad en prod |
@@ -194,7 +194,7 @@ N/A — no hay strings nuevos visibles al usuario.
 |---------|---------------|-----------------|
 | 0. Resumen ejecutivo | ✅ | — |
 | 1. Doc vs Spec | ✅ | Sin gaps |
-| 2. Auth y Permisos | ⚠️ | `lookupBarcodeAction` sin requireAuth (heredado) |
+| 2. Auth y Permisos | ✅ | `lookupBarcodeAction` — resuelto en `fix/barcode-auth` v0.101.2 |
 | 3. Flujos principales | ✅ | — |
 | 4. Edge cases | ✅ | saveBarcodeCache silencia errores (aceptable para cache) |
 | 5. Lógica de negocio | ✅ | Double ez-catalog para 779 (bug heredado) |

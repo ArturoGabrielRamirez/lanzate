@@ -136,31 +136,22 @@ export function Button({ variant, size, className, children }: ButtonProps) {
 
 ### Tailwind Config - Design Tokens
 
-```typescript
-// tailwind.config.ts
-import type { Config } from 'tailwindcss';
+Tailwind v4 has no `tailwind.config.ts` — tokens live in `app/globals.css` via `@theme`:
 
-export default {
-  content: ['./app/**/*.{ts,tsx}', './features/**/*.{ts,tsx}'],
-  theme: {
-    extend: {
-      colors: {
-        brand: {
-          50: '#f0f9ff',
-          500: '#0ea5e9',
-          900: '#0c4a6e',
-        },
-      },
-      spacing: {
-        '128': '32rem',
-      },
-      fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
-      },
-    },
-  },
-} satisfies Config;
+```css
+/* app/globals.css */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --text-2xs: 0.6875rem; /* 11px */
+  --text-3xs: 0.625rem;  /* 10px */
+  /* ... */
+}
 ```
+
+`--font-sans`/`--font-mono` are fed by Geist Sans/Geist Mono, loaded via `next/font/google` in `app/layout.tsx`. This makes `font-sans`/`font-mono` (and the implicit default body font) resolve to Geist with zero extra config — no `Inter` or any other font should be introduced.
 
 ### Dark Mode with CSS Variables
 

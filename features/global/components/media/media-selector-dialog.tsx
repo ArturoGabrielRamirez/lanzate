@@ -10,19 +10,21 @@ import { getUserMediaAction } from '@/features/global/actions/media/get-user-med
 import { uploadMediaAction } from '@/features/global/actions/media/upload-media.action';
 import { Button } from '@/features/global/components/button/button';
 import { CancelButton } from '@/features/global/components/button/cancel-button';
-import { MediaUploadZone } from '@/features/global/components/media/gallery/media-upload-zone';
-import { SelectableTile } from '@/features/global/components/media/gallery/selectable-tile';
-import { AVATAR_UPLOAD_LIMIT, DICEBEAR_STYLES } from '@/features/global/constants/dicebear.constants';
-import { buildDicebearUrl } from '@/features/global/utils/dicebear';
-import { BANNER_PRESETS } from '@/features/profile/constants/banner-presets.constants';
-import type { MediaSelectorDialogProps } from '@/features/profile/types/media-selector.types';
+import { ConfirmDialog } from '@/features/global/components/dialog/confirm-dialog';
 import {
   Dialog,
   DialogContent,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/features/shadcn/components/ui/dialog';
+} from '@/features/global/components/dialog/dialog';
+import { MediaUploadZone } from '@/features/global/components/media/gallery/media-upload-zone';
+import { SelectableTile } from '@/features/global/components/media/gallery/selectable-tile';
+import { Typography } from '@/features/global/components/typography/typography/typography';
+import { AVATAR_UPLOAD_LIMIT, DICEBEAR_STYLES } from '@/features/global/constants/dicebear.constants';
+import { buildDicebearUrl } from '@/features/global/utils/dicebear';
+import { BANNER_PRESETS } from '@/features/profile/constants/banner-presets.constants';
+import type { MediaSelectorDialogProps } from '@/features/profile/types/media-selector.types';
 import {
   Tabs,
   TabsContent,
@@ -48,6 +50,7 @@ export function MediaSelectorDialog({
   const [loadingFiles, setLoadingFiles] = useState(false);
   const [selectedUrl, setSelectedUrl] = useState<string | null>(currentUrl ?? null);
   const [deletingUrl, setDeletingUrl] = useState<string | null>(null);
+  const [pendingDeleteUrl, setPendingDeleteUrl] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const [isUploading, setIsUploading] = useState(false);
 
@@ -104,6 +107,7 @@ export function MediaSelectorDialog({
     startTransition(async () => {
       const result = await deleteMediaAction({ url, uploadType });
       setDeletingUrl(null);
+      setPendingDeleteUrl(null);
 
       if (result.hasError) {
         toast.error(result.message);
@@ -130,8 +134,8 @@ export function MediaSelectorDialog({
   const title = isAvatarMode ? t('avatarTitle') : t('bannerTitle');
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-3xl max-h-[90vh] flex flex-col gap-0 p-0">
+    <Dialog responsive="drawer-mobile" open={open} onOpenChange={onOpenChange}>
+      <DialogContent size="xl" className="max-h-[90vh] flex flex-col gap-0 p-0">
         <DialogHeader className="px-6 pt-6 pb-4">
           <DialogTitle>{title}</DialogTitle>
         </DialogHeader>
@@ -201,7 +205,7 @@ export function MediaSelectorDialog({
                     isSelected={selectedUrl === url}
                     isAvatar={isAvatarMode}
                     onSelect={setSelectedUrl}
-                    onDelete={handleDelete}
+                    onDelete={setPendingDeleteUrl}
                     deleting={deletingUrl === url && isPending}
                   />
                 ))}
@@ -221,9 +225,9 @@ export function MediaSelectorDialog({
                   <div className="mb-4">
                     {oauthAvatars.map((avatar) => (
                       <div key={avatar.provider} className="mb-4 last:mb-0">
-                        <p className="mb-2 text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                        <Typography as="p" variant="eyebrow" weight="medium" className="mb-2 text-xs">
                           {avatar.provider.charAt(0).toUpperCase() + avatar.provider.slice(1)}
-                        </p>
+                        </Typography>
                         <div className="grid grid-cols-4 sm:grid-cols-6 gap-2">
                           <SelectableTile
                             url={avatar.url}
@@ -316,6 +320,21 @@ export function MediaSelectorDialog({
           </div>
         </DialogFooter>
       </DialogContent>
+
+      <ConfirmDialog
+        open={pendingDeleteUrl !== null}
+        onOpenChange={(isOpen) => {
+          if (!isOpen) setPendingDeleteUrl(null);
+        }}
+        title={t('deleteConfirmTitle')}
+        description={t('deleteConfirmDescription')}
+        confirmLabel={t('deleteConfirmAction')}
+        variant="destructive"
+        isPending={isPending}
+        onConfirm={() => {
+          if (pendingDeleteUrl) handleDelete(pendingDeleteUrl);
+        }}
+      />
     </Dialog>
   );
 }

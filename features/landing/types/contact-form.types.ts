@@ -9,3 +9,8 @@ export interface ContactFormProps {
   onSuccess?: () => void;
   className?: string;
 }
+
+export interface ContactFormDialogProps {
+  ctaLabel: string;
+  dialogTitle: string;
+}

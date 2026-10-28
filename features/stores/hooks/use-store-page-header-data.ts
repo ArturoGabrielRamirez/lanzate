@@ -16,8 +16,7 @@ export interface StorePageHeaderData {
  * pathname. Returns null on detail pages (product/variant/order/branch
  * detail) that render their own title inline instead.
  *
- * Shared by StorePageHeader and the BlueprintFrame tag/rev wired up in the
- * store subdomain layout, so both stay in sync with a single source of truth.
+ * Feeds the BlueprintFrame tag/rev wired up in the store subdomain layout.
  */
 export function useStorePageHeaderData(subdomain: string): StorePageHeaderData | null {
   const t = useTranslations('store.storePageHeader')
@@ -30,7 +29,7 @@ export function useStorePageHeaderData(subdomain: string): StorePageHeaderData |
   const segments = afterBase.replace(/^\//, "").split("/")
 
   const segment = segments[0] ?? ""
-  const PRODUCT_SUB_PAGES = ["categories", "expiry"]
+  const PRODUCT_SUB_PAGES = ["categories", "expiry", "promotions"]
   const OPERATIONS_SUB_PAGES = ["branches", "employees", "suppliers", "purchase-orders"]
   const isProductSubPage = segment === "products" && PRODUCT_SUB_PAGES.includes(segments[1] ?? "")
   const isProductDetail = segment === "products" && !!segments[1] && !isProductSubPage
@@ -57,7 +56,10 @@ export function useStorePageHeaderData(subdomain: string): StorePageHeaderData |
   if (isProductSubPage) {
     const subsegment = segments[1] ?? ""
     const subPageLabel =
-      subsegment === "categories" ? t("categories") : subsegment === "expiry" ? t("expiry") : subsegment
+      subsegment === "categories" ? t("categories")
+        : subsegment === "expiry" ? t("expiry")
+        : subsegment === "promotions" ? t("promotions")
+        : subsegment
     title = subPageLabel
     breadcrumbs = [
       { label: tLayout('stores'), href: storesListHref },

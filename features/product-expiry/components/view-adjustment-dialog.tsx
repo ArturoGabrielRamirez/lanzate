@@ -17,7 +17,7 @@ import {
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
 import { formatShortDate } from '@/features/global/utils/date-formatting';
-import { formatCurrency } from '@/features/global/utils/format-currency';
+import { formatCurrency, formatNumber } from '@/features/global/utils/format-currency';
 import { approveBatchAdjustmentAction } from '@/features/product-expiry/actions/approve-batch-adjustment.action';
 import {
   PRODUCT_EXPIRY_ERROR_MESSAGES,
@@ -33,6 +33,7 @@ export function ViewAdjustmentDialog({
   onOpenChange,
   readOnly = false,
   variant,
+  batchQuantity,
 }: ViewAdjustmentDialogProps) {
   const t = useTranslations('store.productExpiry');
   const tGlobal = useTranslations();
@@ -59,6 +60,7 @@ export function ViewAdjustmentDialog({
     [BatchAdjustmentType.RECLAMO_PROVEEDOR]: t('report.typeReclamoProveedor'),
     [BatchAdjustmentType.RENOVADO]: t('report.typeRenovado'),
     [BatchAdjustmentType.CARGA_ERRONEA]: t('report.typeCargaErronea'),
+    [BatchAdjustmentType.CORRECCION_CANTIDAD]: t('report.typeCorreccionCantidad'),
   };
 
   const costAmount =
@@ -66,6 +68,9 @@ export function ViewAdjustmentDialog({
 
   const reportedAt = formatShortDate(adjustment.createdAt);
   const approvedAt = adjustment.approvedAt ? formatShortDate(adjustment.approvedAt) : null;
+  // CORRECCION_CANTIDAD never closes the batch — the generic "approved" copy
+  // ("este lote fue cerrado...") would be misleading here.
+  const isApprovedCorrection = readOnly && adjustment.type === BatchAdjustmentType.CORRECCION_CANTIDAD;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange} responsive="drawer-mobile">
@@ -75,16 +80,20 @@ export function ViewAdjustmentDialog({
             <ClipboardCheck className="size-5" />
             {variant === 'claim'
               ? t('viewAdjustment.dialogTitleClaim')
-              : readOnly
-                ? t('viewAdjustment.dialogTitleApproved')
-                : t('viewAdjustment.dialogTitle')}
+              : isApprovedCorrection
+                ? t('correction.dialogTitleApproved')
+                : readOnly
+                  ? t('viewAdjustment.dialogTitleApproved')
+                  : t('viewAdjustment.dialogTitle')}
           </DialogTitle>
           <DialogDescription>
             {variant === 'claim'
               ? t('viewAdjustment.dialogDescriptionClaim')
-              : readOnly
-                ? t('viewAdjustment.dialogDescriptionApproved')
-                : t('viewAdjustment.dialogDescription')}
+              : isApprovedCorrection
+                ? t('correction.dialogDescriptionApproved')
+                : readOnly
+                  ? t('viewAdjustment.dialogDescriptionApproved')
+                  : t('viewAdjustment.dialogDescription')}
           </DialogDescription>
         </DialogHeader>
 
@@ -102,6 +111,14 @@ export function ViewAdjustmentDialog({
               <Row label={t('viewAdjustment.costAmountLabel')}>
                 <span className="font-medium tabular-nums">
                   {formatCurrency(costAmount)}
+                </span>
+              </Row>
+            )}
+
+            {adjustment.type === BatchAdjustmentType.CORRECCION_CANTIDAD && batchQuantity !== undefined && (
+              <Row label={t('correction.newQuantityLabel')}>
+                <span className="font-medium tabular-nums">
+                  {formatNumber(batchQuantity)}
                 </span>
               </Row>
             )}

@@ -13,6 +13,7 @@ import { ChatInput } from '@/features/ai-assistant/components/ai-assistant-panel
 import { ChatMessageList } from '@/features/ai-assistant/components/ai-assistant-panel/chat-message-list';
 import { QuotaCounter } from '@/features/ai-assistant/components/ai-assistant-panel/quota-counter';
 import type { ChatThreadViewProps } from '@/features/ai-assistant/types/ai-assistant.types';
+import { Button } from '@/features/global/components/button/button';
 
 export function ChatThreadView({
   messages,
@@ -36,13 +37,14 @@ export function ChatThreadView({
       {/* Restore bubble link — only when user dismissed it forever */}
       {bubbleDismissedForever && onRestoreBubble && (
         <div className="px-3 pb-1 flex justify-end">
-          <button
-            type="button"
+          <Button
+            variant="link"
+            size="xs"
             onClick={onRestoreBubble}
-            className="text-[10px] text-muted-foreground hover:text-foreground underline underline-offset-2 transition-colors"
+            className="h-auto p-0 text-[10px] font-normal text-muted-foreground underline underline-offset-2 hover:text-foreground"
           >
             Restaurar sugerencias de burbuja
-          </button>
+          </Button>
         </div>
       )}
 

@@ -11,7 +11,6 @@ export function getStoreSegmentConfig(
     orders: { title: t("orders"), label: t("orders") },
     operations: { title: t("myStore"), label: t("myStore") },
     history: { title: t("history"), label: t("history") },
-    promotions: { title: t("promotions"), label: t("promotions") },
   };
 }
 

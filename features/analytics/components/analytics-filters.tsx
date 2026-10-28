@@ -12,6 +12,7 @@ import {
 } from '@/features/analytics/constants/analytics-chart.constants';
 import type { AnalyticsFiltersProps, AnalyticsPeriodPreset } from '@/features/analytics/types';
 import { Button } from '@/features/global/components/button/button';
+import { Input } from '@/features/shadcn/components/ui/input';
 import {
   Select,
   SelectContent,
@@ -93,7 +94,7 @@ export function AnalyticsFilters({ branches, action }: AnalyticsFiltersProps) {
   };
 
   const dateInputClass =
-    'h-8 w-32 rounded-md border border-input bg-background px-2 text-[11px] shrink-0 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-ring';
+    'h-8 w-32 px-2 text-[11px] shrink-0';
 
   return (
     <div className="flex items-center gap-2">
@@ -120,7 +121,7 @@ export function AnalyticsFilters({ branches, action }: AnalyticsFiltersProps) {
         {/* Date pickers immediately after the chips — no layout shift, no extra row */}
         {params.period === 'custom' && (
           <>
-            <input
+            <Input
               type="date"
               value={params.dateFrom}
               onChange={(e) => handleDateFromChange(e.target.value)}
@@ -129,7 +130,7 @@ export function AnalyticsFilters({ branches, action }: AnalyticsFiltersProps) {
               className={dateInputClass}
             />
             <span className="text-xs text-muted-foreground shrink-0">—</span>
-            <input
+            <Input
               type="date"
               value={params.dateTo}
               onChange={(e) => handleDateToChange(e.target.value)}

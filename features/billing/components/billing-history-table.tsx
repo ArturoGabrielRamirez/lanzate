@@ -19,6 +19,7 @@ import { useTranslations } from 'next-intl';
 import { BillingHistoryColumnHeader } from '@/features/billing/components/billing-history-column-header';
 import { PaymentCardRow } from '@/features/billing/components/payment-card-row';
 import type { BillingHistoryTableProps } from '@/features/billing/types/components';
+import { IndustrialTableShell } from '@/features/global/components/industrial-table';
 import { Item } from '@/features/global/components/item/item';
 
 export function BillingHistoryTable({
@@ -43,13 +44,13 @@ export function BillingHistoryTable({
   }
 
   return (
-    <div className="flex flex-col gap-1.5">
+    <IndustrialTableShell>
       <BillingHistoryColumnHeader />
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col divide-y divide-border">
         {payments.map((payment) => (
           <PaymentCardRow key={payment.id} payment={payment} />
         ))}
       </div>
-    </div>
+    </IndustrialTableShell>
   );
 }

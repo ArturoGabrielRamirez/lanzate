@@ -17,6 +17,7 @@ import {
   DropDrawerContent,
   DropDrawerTrigger,
 } from '@/features/shadcn/components/ui/dropdrawer'
+import { Label } from '@/features/shadcn/components/ui/label'
 
 const today = new Date()
 today.setHours(0, 0, 0, 0)
@@ -145,10 +146,11 @@ export function DateItem() {
                 </div>
                 <div className="flex w-full items-center gap-2 border-t pt-3 px-1">
                   <CalendarIcon size={14} className="text-muted-foreground shrink-0" />
-                  <label className="text-xs text-muted-foreground uppercase tracking-widest shrink-0">
+                  <Label htmlFor="checkoutScheduledTime" className="text-xs text-muted-foreground uppercase tracking-widest shrink-0 font-mono">
                     {tCheckout('order.timeLabel')}
-                  </label>
+                  </Label>
                   <input
+                    id="checkoutScheduledTime"
                     ref={timeInputRef}
                     type="time"
                     value={values.scheduledFor ? isoToTimeValue(values.scheduledFor) : saleTime}

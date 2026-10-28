@@ -12,6 +12,8 @@ export type TypographyVariant =
     | "small"
     | "muted"
     | "2xs"
+    | "eyebrow"
+    | "eyebrow-sm"
 
 export type TypographyWeight = "light" | "normal" | "medium" | "semibold" | "bold"
 export type TypographyAlign = "left" | "center" | "right" | "justify"

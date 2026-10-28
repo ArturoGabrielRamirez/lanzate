@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl';
 
+import { Badge } from '@/features/global/components/badge/badge';
 import { BaseCard, BaseCardContent, BaseCardHeader } from '@/features/global/components/base-card';
-import { Badge } from '@/features/shadcn/components/ui/badge';
 import { PAYMENT_STATUS_BADGE_VARIANT } from '@/features/marketplace/constants/mp-account-dashboard.constants';
 import type { MpRecentPaymentsTableProps } from '@/features/marketplace/types/components';
 import type { PaymentStatusBadgeVariant } from '@/features/marketplace/types/components';
@@ -46,7 +46,7 @@ export function MpRecentPaymentsTable({ payments }: MpRecentPaymentsTableProps) 
                         {new Intl.NumberFormat('es-AR', { style: 'currency', currency: payment.currency_id }).format(payment.transaction_amount)}
                       </td>
                       <td className="py-2.5 pr-3">
-                        <Badge variant={badgeVariant} className="text-xs">
+                        <Badge variant={badgeVariant} size="sm">
                           {t(`status.${statusKey}`)}
                         </Badge>
                       </td>

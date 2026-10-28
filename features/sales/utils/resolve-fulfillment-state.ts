@@ -1,4 +1,4 @@
-import type { FulfillmentState, PosCheckoutMode, PosFulfillmentType } from '@/features/sales/types/order-creation.types'
+import type { FulfillmentState, OrderChannel, OrderFulfillmentType, PosCheckoutMode } from '@/features/sales/types/order-creation.types'
 
 /**
  * Derive initial fulfillment status and sub-status from checkout mode + fulfillment type.
@@ -9,12 +9,23 @@ import type { FulfillmentState, PosCheckoutMode, PosFulfillmentType } from '@/fe
  * - PAID + DELIVERY                   → PENDING / AWAITING_COURIER
  * - PREORDER (any type)               → AWAITING_STOCK
  * - Everything else                   → PENDING
+ * - STOREFRONT orders (point 12)      → PENDING, pickup IN_PREPARATION /
+ *   delivery AWAITING_COURIER — the store prepares what the buyer ordered
  */
 export function resolveFulfillmentState(
   checkoutMode: PosCheckoutMode,
-  fulfillmentType: PosFulfillmentType,
-  scheduledFor: string | undefined
+  fulfillmentType: OrderFulfillmentType,
+  scheduledFor: string | undefined,
+  channel: OrderChannel = 'POS'
 ): FulfillmentState {
+  if (channel === 'STOREFRONT') {
+    return {
+      status: 'PENDING',
+      pickupStatus: fulfillmentType === 'PICKUP' ? 'IN_PREPARATION' : null,
+      deliveryStatus: fulfillmentType === 'DELIVERY' ? 'AWAITING_COURIER' : null,
+    }
+  }
+
   if (checkoutMode === 'PREORDER') {
     return { status: 'AWAITING_STOCK', pickupStatus: null, deliveryStatus: null }
   }

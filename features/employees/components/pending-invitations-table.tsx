@@ -3,9 +3,8 @@
 /**
  * PendingInvitationsTable Component
  *
- * Displays pending store invitations as a list of card rows, matching the
- * visual language used by products/orders/branches (BaseSurface column
- * header + BaseCard rows) instead of the generic DataTable primitive.
+ * Displays pending store invitations with the same industrial table shell
+ * used by the active employees list.
  */
 
 import { Mail } from 'lucide-react';
@@ -14,6 +13,7 @@ import { useTranslations } from 'next-intl';
 import { InvitationCardRow } from '@/features/employees/components/invitation-card-row';
 import { InvitationListColumnHeader } from '@/features/employees/components/invitation-list-column-header';
 import type { PendingInvitationsTableProps } from '@/features/employees/types';
+import { IndustrialTableShell } from '@/features/global/components/industrial-table';
 import { Item } from '@/features/global/components/item/item';
 
 export function PendingInvitationsTable({ invitations, subdomain }: PendingInvitationsTableProps) {
@@ -34,11 +34,13 @@ export function PendingInvitationsTable({ invitations, subdomain }: PendingInvit
   }
 
   return (
-    <div className="flex flex-col gap-2">
+    <IndustrialTableShell>
       <InvitationListColumnHeader />
-      {invitations.map((invitation) => (
-        <InvitationCardRow key={invitation.id} invitation={invitation} subdomain={subdomain} />
-      ))}
-    </div>
+      <div className="flex flex-col divide-y divide-border">
+        {invitations.map((invitation) => (
+          <InvitationCardRow key={invitation.id} invitation={invitation} subdomain={subdomain} />
+        ))}
+      </div>
+    </IndustrialTableShell>
   );
 }

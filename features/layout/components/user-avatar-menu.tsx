@@ -9,6 +9,7 @@
  */
 
 import {
+  Compass01Icon,
   Home01Icon,
   HeadsetIcon,
   LogoutSquare01Icon,
@@ -26,6 +27,7 @@ import { handleLogoutAction } from '@/features/auth/actions/handle-logout.action
 import { AUTH_DASHBOARD_ROUTE, AUTH_PROFILE_ROUTE } from '@/features/auth/constants';
 import { DASHBOARD_STORES_ROUTE } from '@/features/dashboard/constants';
 import { Avatar } from '@/features/global/components/avatar/avatar';
+import { Typography } from '@/features/global/components/typography/typography/typography';
 import {
   LAYOUT_HOME_ROUTE,
   LAYOUT_LEGAL_EDITOR_ROUTE,
@@ -33,6 +35,7 @@ import {
   LAYOUT_SUPPORT_REPLY_ROUTE,
 } from '@/features/layout/constants/routes';
 import type { UserAvatarMenuProps } from '@/features/layout/types';
+import { useOnboardingTour } from '@/features/onboarding/hooks/use-onboarding-tour';
 import {
   DropDrawer,
   DropDrawerContent,
@@ -49,6 +52,7 @@ export function UserAvatarMenu({ user, isLanzateAgent }: UserAvatarMenuProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const t = useTranslations('layout.userMenu');
+  const { startTour } = useOnboardingTour();
 
   const initials = user.name
     ? user.name
@@ -83,8 +87,8 @@ export function UserAvatarMenu({ user, isLanzateAgent }: UserAvatarMenuProps) {
 
       <DropDrawerContent>
         <DropDrawerLabel className="flex flex-col">
-          <span className="font-semibold text-foreground">{user.name || t('defaultName')}</span>
-          <span className="text-xs text-muted-foreground">{user.email}</span>
+          <Typography as="span" variant="small" weight="semibold" className="font-mono text-lg">{user.name || t('defaultName')}</Typography>
+          <Typography as="span" variant="muted" className="font-mono text-xs">{user.email}</Typography>
         </DropDrawerLabel>
 
         <DropDrawerSeparator />
@@ -119,6 +123,10 @@ export function UserAvatarMenu({ user, isLanzateAgent }: UserAvatarMenuProps) {
         <DropDrawerSeparator />
 
         <DropDrawerGroup>
+          <DropDrawerItem onClick={startTour} className="flex items-center gap-2">
+            <HugeiconsIcon icon={Compass01Icon} className="h-4 w-4" />
+            {t('replayTour')}
+          </DropDrawerItem>
           {isLanzateAgent ? (
             <>
               <DropDrawerItem asChild>

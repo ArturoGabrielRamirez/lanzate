@@ -37,6 +37,8 @@ export interface CreateStoreButtonProps {
     className?: string;
     /** Whether the button is disabled */
     disabled?: boolean;
+    /** Optional DOM id — e.g. so the onboarding tour can target this specific instance */
+    id?: string;
 }
 
 export interface FirstStoreCTAProps {
@@ -44,6 +46,10 @@ export interface FirstStoreCTAProps {
     currentStoreCount: number;
     /** User's account type (FREE, PRO, ENTERPRISE) */
     accountType: AccountType;
+    /** Position in the grid, used to stagger the entrance animation */
+    index?: number;
+    /** Delay multiplier applied per index for the entrance animation */
+    animationDelay?: number;
 }
 
 export interface StoreDetailProps {
@@ -106,8 +112,8 @@ export interface AdminPanelSectionProps {
     runningEventsCount: number;
     /** Count of active batches that are expired or near expiry */
     expiryAlertCount: number;
-    /** If present, shows an MP quick-action card linking to this href */
-    mpHref?: string;
+    /** MP quick-action card href — mp-account if connected, payments settings otherwise */
+    mpHref: string;
 }
 
 export interface AdminCardProps {
@@ -220,10 +226,6 @@ export interface CreateStoreFormDialogProps {
     trigger?: React.ReactNode;
 }
 
-export interface StorePageHeaderProps {
-    subdomain: string;
-}
-
 export interface StoreSegmentConfig {
     title: string;
     label: string;
@@ -279,6 +281,7 @@ export interface SurchargeFieldProps {
     label: string;
     percentageLabel: string;
     fixedLabel: string;
+    typeAriaLabel: string;
     onTypeChange: (type: SurchargeType) => void;
     onValueChange: (val: number) => void;
 }
@@ -307,6 +310,7 @@ export interface TopNavItem {
 export interface StoreNotifierButtonProps {
     notificationsData: import('@/features/stores/types/notifications.types').StoreNotificationsData;
     subdomain: string;
+    storeId: string;
 }
 
 export interface StoreTopNavProps {

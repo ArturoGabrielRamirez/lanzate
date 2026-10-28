@@ -141,8 +141,8 @@ function StoreAdminSidebarContent({ subdomain, storeId, accessContext }: StoreAd
     operations: t("operations"),
     history: t("history"),
     analytics: t("analytics"),
-    promotions: t("promotions"),
     settings: t("settings"),
+    guide: t("guide"),
   };
   const subNavLabels = {
     home: t("home"),
@@ -153,6 +153,7 @@ function StoreAdminSidebarContent({ subdomain, storeId, accessContext }: StoreAd
     suppliers: t("suppliers"),
     supplierOrders: t("supplierOrders"),
     expiry: t("expiry"),
+    promotions: t("promotions"),
     general: t("general"),
     payments: t("payments"),
     mpAccount: t("mpAccount"),
@@ -188,21 +189,20 @@ function StoreAdminSidebarContent({ subdomain, storeId, accessContext }: StoreAd
   }, [openProductDialog, openBranchDialog, openInviteDialog])
 
   // Fixed nav: filter items based on employee permissions
-  // Order: back(0), dashboard(1), products(2), orders(3), operations(4), promotions(5), history(6), analytics(7), settings(8)
+  // Order: back(0), dashboard(1), products(2), orders(3), operations(4), history(5), analytics(6), settings(7)
   const allFixedNav = getFixedNavButtons(storesListHref, storeBase, segment, fixedNavLabels);
   const fixedNav = allFixedNav.filter((_: NavBtn, idx: number) => {
     if (idx === 2) return showProducts;
     if (idx === 3) return showOrders;
     if (idx === 4) return showOperations;
-    if (idx === 5) return showPromotions;
-    if (idx === 7) return showAnalytics;
-    if (idx === 8) return showSettings;
+    if (idx === 6) return showAnalytics;
+    if (idx === 7) return showSettings;
     return true; // back, dashboard, history always visible
   });
 
   // Sub-nav: for operations, filter branches/employees based on permissions
   // Index map (operations): branches(0), employees(1), suppliers(2), purchase-orders(3)
-  // Index map (products): all(0), categories(1), expiry(2)
+  // Index map (products): all(0), expiry(1), promotions(2), categories(3)
   const allSubNav = getSubNavButtons(storeBase, segment, subsegment, subNavLabels);
   const subNav = segment === 'operations'
     ? allSubNav.filter((_: NavBtn, idx: number) => {
@@ -212,7 +212,8 @@ function StoreAdminSidebarContent({ subdomain, storeId, accessContext }: StoreAd
       })
     : segment === 'products'
     ? allSubNav.filter((_: NavBtn, idx: number) => {
-        if (idx === 2) return canSeeSection(accessContext, ['can_manage_stock']);
+        if (idx === 1) return canSeeSection(accessContext, ['can_manage_stock']);
+        if (idx === 2) return showPromotions;
         return true;
       })
     : allSubNav;
@@ -340,6 +341,13 @@ function StoreAdminSidebarContent({ subdomain, storeId, accessContext }: StoreAd
         title={t("help")}
         icon={<CircleHelp className="size-3.5" />}
         buttons={[
+          {
+            icon: <CircleHelp className="size-4.5" />,
+            label: t("guide"),
+            href: `${storeBase}/guide`,
+            active: segment === 'guide',
+            shortcut: ["9"],
+          },
           {
             icon: <BookOpen className="size-4.5" />,
             label: t("docs"),

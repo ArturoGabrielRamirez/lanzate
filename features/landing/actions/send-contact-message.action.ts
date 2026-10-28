@@ -2,7 +2,7 @@
 
 import { ContactNotificationEmail } from '@/features/global/components/email-templates';
 import { CATEGORY_LABELS } from '@/features/global/constants/contact-categories';
-import { EMAIL_SUPPORT } from '@/features/global/constants/email.constants';
+import { EMAIL_SUPPORT_RECIPIENTS } from '@/features/global/constants/email.constants';
 import { sendEmail } from '@/features/global/services/email.service';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
@@ -20,7 +20,7 @@ export async function sendContactMessageAction(input: ContactFormInput) {
 
     // Fire-and-forget — never block user success on email delivery
     sendEmail({
-      to: EMAIL_SUPPORT,
+      to: EMAIL_SUPPORT_RECIPIENTS,
       replyTo: email,
       subject: `Nuevo mensaje de soporte - ${categoryLabel}`,
       react: ContactNotificationEmail({ name, email, category, message }),

@@ -30,14 +30,16 @@ import { ConversationListView } from '@/features/ai-assistant/components/ai-assi
 import { ConversationReadView } from '@/features/ai-assistant/components/ai-assistant-panel/panel-views/conversation-read-view';
 import { QuotaExhaustedView } from '@/features/ai-assistant/components/ai-assistant-panel/panel-views/quota-exhausted-view';
 import { NaviBubble } from '@/features/ai-assistant/components/lanzatito-bubble/navi-bubble';
+import { NaviStorePicker } from '@/features/ai-assistant/components/lanzatito-chat-card/navi-store-picker';
 import { NaviMascot } from '@/features/ai-assistant/components/lanzatito-mascot/navi-mascot';
-import { AI_PANEL_VARIANTS, IDLE_TIMEOUT_MS, NAVI_STORE_STORAGE_KEY } from '@/features/ai-assistant/constants';
+import { AI_PANEL_VARIANTS, IDLE_TIMEOUT_MS } from '@/features/ai-assistant/constants';
 import { useNaviBubble } from '@/features/ai-assistant/hooks/use-navi-bubble';
 import { useNaviChat } from '@/features/ai-assistant/hooks/use-navi-chat';
 import { useNaviMismatch } from '@/features/ai-assistant/hooks/use-navi-mismatch';
 import { useNaviPanel } from '@/features/ai-assistant/hooks/use-navi-panel';
 import { useNaviStores } from '@/features/ai-assistant/hooks/use-navi-stores';
 import type { AiAssistantPanelProps, MascotState, PanelView } from '@/features/ai-assistant/types/ai-assistant.types';
+import { readChosenNaviStoreId, saveChosenNaviStoreId } from '@/features/ai-assistant/utils/navi-store-choice.utils';
 import { useIsMobile } from '@/features/global/hooks/use-mobile';
 import {
   Drawer,
@@ -55,14 +57,15 @@ export function AiAssistantPanel({ initialStoreId, userId, planType }: AiAssista
   const isDashboard = /\/dashboard$/.test(pathname);
 
   // ── Store selector ─────────────────────────────────────────────────────────
-  const [activeStoreId, setActiveStoreId] = useState<string | null>(() => {
-    try { return localStorage.getItem(NAVI_STORE_STORAGE_KEY) ?? initialStoreId; } catch { return initialStoreId; }
-  });
+  const [activeStoreId, setActiveStoreId] = useState<string | null>(() => readChosenNaviStoreId() ?? initialStoreId);
+  // true when the user picked a store during this browser session; until then, with several stores, Navi asks
+  const [storeChosenExplicitly, setStoreChosenExplicitly] = useState<boolean>(() => !!readChosenNaviStoreId());
   const [storeSelectorOpen, setStoreSelectorOpen] = useState(false);
 
   const stores = useNaviStores(userId, activeStoreId, setActiveStoreId);
   const activeStore = stores.find((s) => s.id === activeStoreId);
   const showSelector = stores.length > 1;
+  const showPicker = showSelector && !storeChosenExplicitly;
 
   // ── Chat ───────────────────────────────────────────────────────────────────
   const {
@@ -84,8 +87,9 @@ export function AiAssistantPanel({ initialStoreId, userId, planType }: AiAssista
   const handleStoreChange = useCallback((newStoreId: string) => {
     startNewConversation();
     setActiveStoreId(newStoreId);
+    setStoreChosenExplicitly(true);
     setStoreSelectorOpen(false);
-    try { localStorage.setItem(NAVI_STORE_STORAGE_KEY, newStoreId); } catch { /* ignore */ }
+    saveChosenNaviStoreId(newStoreId);
   }, [startNewConversation]);
 
   // ── Mismatch detection ─────────────────────────────────────────────────────
@@ -131,7 +135,7 @@ export function AiAssistantPanel({ initialStoreId, userId, planType }: AiAssista
   const quotaExhausted = quotaStatus !== null && !quotaStatus.allowed;
   const panelTitle = t('title');
 
-  const storeSelector = showSelector ? (
+  const storeSelector = showSelector && storeChosenExplicitly ? (
     <NaviStoreSelector
       stores={stores}
       activeStore={activeStore}
@@ -142,7 +146,7 @@ export function AiAssistantPanel({ initialStoreId, userId, planType }: AiAssista
     />
   ) : null;
 
-  const mismatchBanner = mismatchStore ? (
+  const mismatchBanner = mismatchStore && !showPicker ? (
     <NaviMismatchBanner
       activeStoreName={activeStore?.name}
       mismatchStoreName={mismatchStore.name}
@@ -152,6 +156,7 @@ export function AiAssistantPanel({ initialStoreId, userId, planType }: AiAssista
   ) : null;
 
   function renderPanelContent() {
+    if (showPicker) return <NaviStorePicker stores={stores} onSelect={handleStoreChange} />;
     if (quotaExhausted) return <QuotaExhaustedView />;
     if (isConversationFull) return <ConversationFullView onStartNew={startNewConversation} />;
 

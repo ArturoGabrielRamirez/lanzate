@@ -22,6 +22,8 @@
 
 import { PRODUCT_DEFAULT_PAGE_SIZE } from '@/features/products/constants';
 import type { GetProductsFilters, PaginatedProducts } from '@/features/products/types/product.types';
+import { buildVariantAttributeWhere } from '@/features/products/utils/build-attribute-where';
+import { buildBaseProductWhere } from '@/features/products/utils/build-product-where';
 import { prisma } from '@/lib/prisma';
 
 import type { Prisma } from '@prisma/client';
@@ -35,32 +37,16 @@ export async function getProductsData(
   const sortBy = filters.sortBy ?? 'createdAt';
   const sortOrder = filters.sortOrder ?? 'desc';
 
-  // Build where clause
-  const where: Prisma.ProductWhereInput = {
-    storeId: filters.storeId,
-  };
+  // Shared with getProductFacetsData so the listing and its facet counts can
+  // never silently disagree on what counts as "matching" (see
+  // buildBaseProductWhere's doc comment).
+  const where = buildBaseProductWhere(filters);
+  const matchingVariantWhere = buildVariantAttributeWhere(filters.attributes);
 
   // Quota count should ignore filters and include all statuses
   const whereAll: Prisma.ProductWhereInput = {
     storeId: filters.storeId,
   };
-
-  // Add optional filters
-  if (filters.status) where.status = filters.status;
-  if (filters.isDigital !== undefined) where.isDigital = filters.isDigital;
-  if (filters.isFeatured !== undefined) where.isFeatured = filters.isFeatured;
-  if (filters.isNew !== undefined) where.isNew = filters.isNew;
-
-  // Add search filter (search in name, description, slug, and variant SKUs)
-  if (filters.search) {
-    where.OR = [
-      { name: { contains: filters.search, mode: 'insensitive' } },
-      { description: { contains: filters.search, mode: 'insensitive' } },
-      { slug: { contains: filters.search, mode: 'insensitive' } },
-      { variants: { some: { sku: { contains: filters.search, mode: 'insensitive' } } } },
-    { variants: { some: { barcode: { contains: filters.search, mode: 'insensitive' } } } },
-    ];
-  }
 
   // Build orderBy clause
   let orderBy: Prisma.ProductOrderByWithRelationInput;
@@ -94,6 +80,7 @@ export async function getProductsData(
           },
         },
         variants: {
+          where: { deletedAt: null, ...matchingVariantWhere },
           include: {
             inventory: {
               where: filters.branchId ? { branchId: filters.branchId } : undefined,
@@ -111,6 +98,20 @@ export async function getProductsData(
                 attributeValue: {
                   include: {
                     attribute: true,
+                  },
+                },
+              },
+            },
+            // Variant picked by a specific-products campaign (point 10)
+            _count: {
+              select: {
+                saleEventVariants: {
+                  where: {
+                    saleEvent: {
+                      startAt: { lte: now },
+                      OR: [{ endAt: null }, { endAt: { gte: now } }],
+                      scope: 'SPECIFIC_PRODUCTS',
+                    },
                   },
                 },
               },
@@ -149,7 +150,7 @@ export async function getProductsData(
     const { _count, ...productWithoutCount } = product;
     return {
       ...productWithoutCount,
-      variants: product.variants.map(({ attributeValues: _prismaAttributeValues, inventory: _inventory, ...variant }) => ({
+      variants: product.variants.map(({ attributeValues: _prismaAttributeValues, inventory: _inventory, _count: _variantCount, ...variant }) => ({
         ...variant,
         price: variant.price.toNumber(),
         promotionalPrice: variant.promotionalPrice?.toNumber() ?? null,
@@ -168,7 +169,10 @@ export async function getProductsData(
           }
         })) : [],
       })),
-      hasActiveCampaign: activeStoreWideCampaignCount > 0 || _count.saleEventProducts > 0,
+      hasActiveCampaign:
+        activeStoreWideCampaignCount > 0 ||
+        _count.saleEventProducts > 0 ||
+        product.variants.some((variant) => variant._count.saleEventVariants > 0),
     };
   });
 

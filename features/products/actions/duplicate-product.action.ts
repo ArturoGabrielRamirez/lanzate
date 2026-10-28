@@ -7,6 +7,7 @@ import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/acti
 import { fireLog } from '@/features/global/utils';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
+import { fireNotification } from '@/features/notifications/utils/fire-notification';
 import { PRODUCT_ERROR_MESSAGES, PRODUCT_SUCCESS_MESSAGES } from '@/features/products/constants';
 import { duplicateProductService } from '@/features/products/services/duplicate-product.service';
 import { isStoreOwnerPendingDeletionData } from '@/features/stores/data/is-store-owner-pending-deletion.data';
@@ -39,6 +40,13 @@ export async function duplicateProductAction(productId: string, storeId: string)
             action: ACTIVITY_ACTIONS.PRODUCT_CREATED,
             entityType: ENTITY_TYPES.PRODUCT,
             entityId: newProduct.id,
+        });
+
+        fireNotification({
+            storeId,
+            type: 'PRODUCT_CREATED',
+            payload: { productId: newProduct.id, productName: newProduct.name },
+            excludeUserId: dbUser.id,
         });
 
         revalidatePath('/[locale]/s/[subdomain]/products');

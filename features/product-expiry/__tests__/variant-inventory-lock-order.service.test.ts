@@ -12,11 +12,15 @@
  * unit test against mocks. What IS testable here, and what regresses if
  * someone reorders the code again, is call ORDER: `$executeRaw` (the lock)
  * must be invoked, and it must be invoked before `productBatch.aggregate`,
- * in every one of the 4 affected blocks:
+ * in every one of the 5 affected blocks:
  *   1. create-batch.service.ts
  *   2. approve-batch-adjustment.service.ts — PERDIDA_TOTAL branch
  *   3. approve-batch-adjustment.service.ts — RENOVADO branch
  *   4. approve-batch-adjustment.service.ts — CARGA_ERRONEA branch
+ *   5. approve-batch-adjustment.service.ts — CORRECCION_CANTIDAD branch
+ * All 4 branches in approve-batch-adjustment.service.ts share one
+ * `resyncVariantInventoryFromBatches` helper, so this file also guards that
+ * refactor: a reorder inside the helper would break every branch at once.
  * (resolve-batch-hold.service.ts's partial-credit branch has its own test in
  * resolve-batch-hold.service.test.ts.)
  *
@@ -72,7 +76,7 @@ beforeEach(() => {
 
 describe('createBatchService — VariantInventory lock ordering (hallazgo 2)', () => {
   it('takes a FOR UPDATE lock on variant_inventory before reading the batch aggregate', async () => {
-    mockProductFindUnique.mockResolvedValue({ id: PRODUCT_ID, expiryAlertDaysOverride: null });
+    mockProductFindUnique.mockResolvedValue({ id: PRODUCT_ID, tracksExpiry: true, expiryAlertDaysOverride: null });
     mockBranchFindUnique.mockResolvedValue({ id: BRANCH_ID });
     mockAlertSettingsFindUnique.mockResolvedValue({ expiryAlertDaysThreshold: 7 });
 
@@ -220,6 +224,48 @@ describe('approveBatchAdjustmentService — VariantInventory lock ordering (hall
     await approveBatchAdjustmentService(baseInput());
 
     expectLockBeforeAggregate(mockExecuteRaw, mockAggregate);
+  });
+
+  it('CORRECCION_CANTIDAD — locks variant_inventory before reading the batch aggregate', async () => {
+    mockBatchAdjustmentFindUnique.mockResolvedValue(makeAdjustment(BatchAdjustmentType.CORRECCION_CANTIDAD));
+
+    const mockExecuteRaw = vi.fn().mockResolvedValue(undefined);
+    const mockAggregate = vi.fn().mockResolvedValue({ _sum: { quantity: 42 } });
+
+    mockTransaction.mockImplementation(async (callback: (tx: unknown) => unknown) => {
+      const tx = {
+        $executeRaw: mockExecuteRaw,
+        productBatch: {
+          update: vi.fn().mockResolvedValue({ id: 'batch-001', quantity: 42 }),
+          aggregate: mockAggregate,
+        },
+        variantInventory: { upsert: vi.fn().mockResolvedValue({}) },
+        batchAdjustment: {
+          update: vi.fn().mockResolvedValue({ id: 'adj-001', status: 'APPROVED' }),
+        },
+      };
+      return callback(tx);
+    });
+
+    await approveBatchAdjustmentService(baseInput({ newQuantity: 42 }));
+
+    expectLockBeforeAggregate(mockExecuteRaw, mockAggregate);
+  });
+
+  it('CORRECCION_CANTIDAD — rejects approval when no corrected quantity was provided', async () => {
+    mockBatchAdjustmentFindUnique.mockResolvedValue(makeAdjustment(BatchAdjustmentType.CORRECCION_CANTIDAD));
+
+    mockTransaction.mockImplementation(async (callback: (tx: unknown) => unknown) => {
+      const tx = {
+        $executeRaw: vi.fn(),
+        productBatch: { update: vi.fn(), aggregate: vi.fn() },
+        variantInventory: { upsert: vi.fn() },
+        batchAdjustment: { update: vi.fn() },
+      };
+      return callback(tx);
+    });
+
+    await expect(approveBatchAdjustmentService(baseInput({ newQuantity: null }))).rejects.toThrow();
   });
 
   it('RECLAMO_PROVEEDOR — does not touch VariantInventory at all (no lock, no aggregate)', async () => {

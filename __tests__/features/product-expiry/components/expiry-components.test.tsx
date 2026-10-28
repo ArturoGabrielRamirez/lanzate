@@ -73,6 +73,13 @@ mock.module('@/features/global/components/form', () => ({
   ),
 }));
 
+// Mock @/i18n/navigation Link to render as a plain anchor element
+mock.module('@/i18n/navigation', () => ({
+  Link: ({ href, children, className }: { href: string; children: React.ReactNode; className?: string }) => (
+    <a href={href} className={className}>{children}</a>
+  ),
+}));
+
 // ─── Component imports (after mocks) ─────────────────────────────────────────
 
 import { ExpiryTrackedSection } from '@/features/product-expiry/components/expiry-tracked-section';
@@ -88,7 +95,7 @@ function makeTrackedProduct(overrides: Partial<TrackedProductRow> = {}): Tracked
     activeBatchCount: 1,
     worstStatus: 'OK',
     expiryAlertDaysOverride: null,
-    defaultVariantId: null,
+    variants: [],
     batches: [
       {
         id: 'batch-1',

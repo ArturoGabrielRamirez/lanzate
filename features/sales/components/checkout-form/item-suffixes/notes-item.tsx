@@ -16,6 +16,7 @@ import {
   DropDrawerContent,
   DropDrawerTrigger,
 } from '@/features/shadcn/components/ui/dropdrawer'
+import { Textarea } from '@/features/shadcn/components/ui/textarea'
 
 export function NotesItem() {
   const tCheckout = useTranslations('store.sales.pos.checkout')
@@ -64,13 +65,13 @@ export function NotesItem() {
               onOpenAutoFocus={(e) => { e.preventDefault(); textareaRef.current?.focus() }}
               onCloseAutoFocus={(e) => e.preventDefault()}
             >
-              <textarea
+              <Textarea
                 ref={textareaRef}
                 value={values.notes}
                 onChange={(e) => setValues({ notes: e.target.value })}
                 placeholder={tCheckout('order.notesPlaceholder')}
                 rows={4}
-                className="w-full resize-none bg-transparent text-sm text-foreground placeholder:text-muted-foreground/50 outline-none border border-border rounded-md p-2 focus:border-ring transition-colors"
+                className="field-sizing-fixed resize-none"
               />
             </DropDrawerContent>
           </DropDrawer>

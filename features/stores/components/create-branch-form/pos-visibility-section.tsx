@@ -4,6 +4,7 @@ import { ChevronDown, ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
+import { Button } from "@/features/global/components/button/button";
 import {
     Collapsible,
     CollapsibleContent,
@@ -45,10 +46,11 @@ export function PosVisibilitySection({ method, config, onChange }: PosVisibility
     return (
         <Collapsible open={isOpen} onOpenChange={setIsOpen}>
             <CollapsibleTrigger asChild>
-                <button
-                    type="button"
-                    className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors py-1"
-                    data-testid="pos-visibility-section-trigger"
+                <Button
+                  variant="link"
+                  size="xs"
+                  className="h-auto gap-1.5 px-0 py-1 font-normal text-muted-foreground no-underline hover:text-foreground hover:no-underline"
+                  data-testid="pos-visibility-section-trigger"
                 >
                     {isOpen ? (
                         <ChevronDown className="size-3.5 shrink-0" />
@@ -56,7 +58,7 @@ export function PosVisibilitySection({ method, config, onChange }: PosVisibility
                         <ChevronRight className="size-3.5 shrink-0" />
                     )}
                     <span>{t("posVisibility.title")}</span>
-                </button>
+                </Button>
             </CollapsibleTrigger>
 
             <CollapsibleContent className="overflow-hidden data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0">

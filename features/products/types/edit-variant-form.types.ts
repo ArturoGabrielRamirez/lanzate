@@ -7,7 +7,6 @@
 export interface EditVariantFormState {
   sku: string;
   price: number;
-  promotionalPrice: number | null;
   cost: number | null;
   barcode: string;
 
@@ -89,7 +88,6 @@ export interface EditVariantFormProps {
 export interface UpdateVariantInput {
   sku: string;
   price: number;
-  promotionalPrice: number | null;
   cost: number | null;
   barcode: string | null;
 

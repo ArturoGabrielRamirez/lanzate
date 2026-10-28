@@ -15,7 +15,7 @@ import { containerVariants, itemVariants } from '@/features/sales/utils/order-de
 
 const GRID_COLS = 'grid-cols-[3fr_1fr_1fr_1fr]';
 
-export function OrderDetailItemsList({ items, currency, subdomain }: OrderDetailItemsListProps) {
+export function OrderDetailItemsList({ items, currency, subdomain, campaignNames }: OrderDetailItemsListProps) {
   const t = useTranslations('orders');
 
   const totalQty = items.reduce((acc, item) => acc + item.quantity, 0);
@@ -67,7 +67,7 @@ export function OrderDetailItemsList({ items, currency, subdomain }: OrderDetail
                 animate="visible"
                 layout
               >
-                <OrderItemCardRow item={item} currency={currency} subdomain={subdomain} gridCols={GRID_COLS} />
+                <OrderItemCardRow item={item} currency={currency} subdomain={subdomain} gridCols={GRID_COLS} campaignName={campaignNames[item.id] ?? null} />
               </motion.div>
             ))}
           </AnimatePresence>

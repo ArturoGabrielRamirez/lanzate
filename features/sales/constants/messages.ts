@@ -28,6 +28,17 @@ export const ORDER_ERROR_MESSAGES = {
   NOT_AUTHENTICATED: 'errors.order.notAuthenticated',
   NOT_FOUND: 'errors.order.notFound',
   STORE_OWNER_PENDING_DELETION: 'errors.order.storeOwnerPendingDeletion',
+  PROMO_ENDED: 'errors.order.promoEnded',
+  PRICES_CHANGED: 'errors.order.pricesChanged',
+  PAYMENT_INSUFFICIENT: 'errors.order.paymentInsufficient',
+  PAYMENT_OVERPAID_NON_CASH: 'errors.order.paymentOverpaidNonCash',
+  BELOW_MINIMUM: 'errors.order.belowMinimum',
+  PAYMENT_METHOD_NOT_ENABLED: 'errors.order.paymentMethodNotEnabled',
+  MULTIPLE_PAYMENTS_NOT_ENABLED: 'errors.order.multiplePaymentsNotEnabled',
+  INSUFFICIENT_STOCK: 'errors.order.insufficientStock',
+  EXPIRED_CONFIRMATION_REQUIRED: 'errors.order.expiredConfirmationRequired',
+  PRODUCT_UNAVAILABLE: 'errors.order.productUnavailable',
+  ORDER_ALREADY_PAID: 'errors.order.alreadyPaid',
 } as const
 
 export const ORDER_VALIDATION_MESSAGES = {
@@ -44,7 +55,6 @@ export const ORDER_VALIDATION_MESSAGES = {
   PRICE_REQUIRED: 'errors.order.priceRequired',
   PRICE_MIN: 'errors.order.priceMin',
   PRICE_MAX: 'errors.order.priceMax',
-  CUSTOM_UNIT_PRICE_MIN: 'errors.order.customUnitPriceMin',
   CLIENT_REFERENCE_ID_INVALID: 'errors.order.clientReferenceIdInvalid',
   CHECKOUT_MODE_INVALID: 'errors.order.checkoutModeInvalid',
   FULFILLMENT_TYPE_INVALID: 'errors.order.fulfillmentTypeInvalid',

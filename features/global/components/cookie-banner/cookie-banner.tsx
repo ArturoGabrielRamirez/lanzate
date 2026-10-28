@@ -1,10 +1,12 @@
 'use client';
 
-import { Check, ChevronDown, ChevronUp, Cookie, Info, Shield, X } from 'lucide-react';
+import { ChevronDown, ChevronUp, Cookie, Info, Shield, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 
+import { Button } from '@/features/global/components/button/button';
 import type { CookiePanelProps, CookiePrefs, PrefRowProps } from '@/features/global/components/cookie-banner/cookie-banner.types';
+import { Checkbox } from '@/features/shadcn/components/ui/checkbox';
 import { cn } from '@/features/shadcn/utils/cn';
 import { Link } from '@/i18n/navigation';
 
@@ -24,23 +26,17 @@ function PrefRow({
     onToggle,
     requiredLabel,
 }: PrefRowProps) {
+    const t = useTranslations('cookie');
+
     return (
         <div className="flex items-start gap-2 p-2 rounded-lg border border-border">
-            <button
-                type="button"
+            <Checkbox
+                className="mt-0.5 size-5"
+                checked={prefs[field]}
                 disabled={locked}
-                onClick={() => !locked && onToggle(field)}
-                className={cn(
-                    'mt-0.5 inline-flex size-5 items-center justify-center rounded border',
-                    locked
-                        ? 'bg-muted text-muted-foreground border-border cursor-not-allowed'
-                        : 'bg-background border-border hover:bg-accent cursor-pointer',
-                )}
-                aria-pressed={prefs[field]}
-                aria-label={`${title} cookie preference`}
-            >
-                {prefs[field] && <Check className="size-4" />}
-            </button>
+                onCheckedChange={() => onToggle(field)}
+                aria-label={t('preferenceAria', { title })}
+            />
 
             <div className="flex-1">
                 <div className="text-xs font-medium">
@@ -146,7 +142,7 @@ function CookiePanel({
         <div
             role="dialog"
             aria-live="polite"
-            aria-label="Cookie consent"
+            aria-label={t('dialogLabel')}
             className={cn('fixed right-4 bottom-4 md:right-6 md:bottom-6', 'z-50 w-[360px] max-w-[90vw]')}
         >
             <div
@@ -168,14 +164,15 @@ function CookiePanel({
 
                     <h2 className="text-sm font-semibold leading-5">{title || t('title')}</h2>
 
-                    <button
-                        type="button"
+                    <Button
+                        variant="ghost"
+                        size="icon-sm"
                         onClick={() => closeWithExit()}
-                        className="ml-auto inline-flex size-8 items-center justify-center rounded-md hover:bg-foreground/5 cursor-pointer"
+                        className="ml-auto text-muted-foreground!"
                         aria-label={t('close')}
                     >
-                        <X className="size-4 text-muted-foreground" />
-                    </button>
+                        <X className="size-4" />
+                    </Button>
                 </div>
 
                 {/* Description with privacy and terms links */}
@@ -199,32 +196,20 @@ function CookiePanel({
 
                 {/* Primary action buttons */}
                 <div className="flex items-center gap-2">
-                    <button
-                        type="button"
+                    <Button
+                        variant="secondary"
+                        size="sm"
                         onClick={() => setShowPrefs((p) => !p)}
-                        className={cn(
-                            'px-3 py-1.5 rounded-md border border-border/70 cursor-pointer',
-                            'bg-muted text-muted-foreground text-xs',
-                            'hover:bg-muted/80 transition-colors flex items-center gap-1',
-                        )}
                         aria-expanded={showPrefs}
                         aria-controls="cookie-preferences-inline"
                     >
                         {customizeText || t('customizeText')}
                         {showPrefs ? <ChevronUp className="size-3" /> : <ChevronDown className="size-3" />}
-                    </button>
+                    </Button>
 
-                    <button
-                        type="button"
-                        onClick={() => closeWithExit('true')}
-                        className={cn(
-                            'px-3 py-1.5 rounded-md text-xs cursor-pointer',
-                            'bg-primary text-primary-foreground',
-                            'hover:bg-primary/90 transition-colors',
-                        )}
-                    >
+                    <Button size="sm" onClick={() => closeWithExit('true')}>
                         {acceptText || t('acceptText')}
-                    </button>
+                    </Button>
                 </div>
 
                 {/* Expandable preferences panel */}
@@ -271,20 +256,12 @@ function CookiePanel({
                             />
 
                             <div className="flex justify-end gap-2 mt-1">
-                                <button
-                                    type="button"
-                                    onClick={() => setShowPrefs(false)}
-                                    className="px-2.5 py-1 rounded-md border border-border bg-muted text-muted-foreground text-xs hover:bg-muted/80 cursor-pointer"
-                                >
+                                <Button variant="secondary" size="xs" onClick={() => setShowPrefs(false)}>
                                     {t('cancel')}
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={savePreferences}
-                                    className="px-2.5 py-1 rounded-md bg-primary text-primary-foreground text-xs hover:bg-primary/90 cursor-pointer"
-                                >
+                                </Button>
+                                <Button size="xs" onClick={savePreferences}>
                                     {t('savePreferences')}
-                                </button>
+                                </Button>
                             </div>
                         </div>
                     )}

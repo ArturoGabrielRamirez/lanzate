@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { requireAuth } from '@/features/auth/utils';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
+import { fireNotificationTo } from '@/features/notifications/utils/fire-notification';
 import { PRODUCT_EXPIRY_SUCCESS_MESSAGES } from '@/features/product-expiry/constants/messages';
 import { approveBatchAdjustmentSchema } from '@/features/product-expiry/schemas';
 import type { ApproveBatchAdjustmentInput } from '@/features/product-expiry/schemas';
@@ -47,7 +48,21 @@ export async function approveBatchAdjustmentAction(
       newQuantity: validatedData.newQuantity ?? null,
     });
 
-    revalidatePath(`/stores/${subdomain}/operations/expiry`);
+    if (adjustment.reportedById !== dbUser.id) {
+      fireNotificationTo(
+        adjustment.reportedById,
+        'BATCH_ADJUSTMENT_APPROVED',
+        {
+          storeName: accessContext.store.name,
+          adjustmentId: adjustment.id,
+          batchId: adjustment.batchId,
+          approvedByName: dbUser.displayName ?? dbUser.username ?? dbUser.email,
+        },
+        accessContext.store.id,
+      );
+    }
+
+    revalidatePath(`/stores/${subdomain}/products/expiry`);
     revalidatePath(`/stores/${subdomain}/products`);
 
     return formatSuccess(PRODUCT_EXPIRY_SUCCESS_MESSAGES.BATCH_ADJUSTMENT_APPROVED, {

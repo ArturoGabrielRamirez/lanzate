@@ -8,7 +8,7 @@
 import { OrderPaymentMethod, SurchargeType } from '@prisma/client';
 import * as yup from 'yup';
 
-import { PAYMENT_METHOD_VALIDATION_KEYS } from '@/features/stores/constants/branch-payment-methods.constants';
+import { MAX_SURCHARGE_PERCENTAGE, PAYMENT_METHOD_VALIDATION_KEYS } from '@/features/stores/constants/branch-payment-methods.constants';
 
 const ORDER_PAYMENT_METHOD_VALUES = Object.values(OrderPaymentMethod) as [string, ...string[]];
 const SURCHARGE_TYPE_VALUES = Object.values(SurchargeType) as [string, ...string[]];
@@ -39,6 +39,10 @@ export const branchPaymentMethodConfigSchema = yup.object({
     surchargeValue: yup
         .number()
         .min(0, PAYMENT_METHOD_VALIDATION_KEYS.SURCHARGE_VALUE_MIN)
+        .when('surchargeType', {
+            is: SurchargeType.PERCENTAGE,
+            then: (schema) => schema.max(MAX_SURCHARGE_PERCENTAGE, PAYMENT_METHOD_VALIDATION_KEYS.SURCHARGE_VALUE_MAX_PERCENTAGE),
+        })
         .required(PAYMENT_METHOD_VALIDATION_KEYS.SURCHARGE_VALUE_REQUIRED)
         .default(0),
     // Collection data fields — all optional, trimmed, with max-length constraints

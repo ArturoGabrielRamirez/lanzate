@@ -22,12 +22,13 @@ import { getTranslations } from 'next-intl/server';
 import { Container } from '@/features/global/components/container';
 import { Text } from '@/features/global/components/typography/text/text';
 import { Title } from '@/features/global/components/typography/title/title';
-import { getProductsAction } from '@/features/products/actions';
+import { getProductFacetsAction, getProductsAction } from '@/features/products/actions';
 import { PRODUCT_DEFAULT_SORT, PRODUCT_STATUS_ACTIVE } from '@/features/products/constants';
 import { StorefrontProductListContainer } from '@/features/storefront/components';
 import { STOREFRONT_PAGE_SIZE } from '@/features/storefront/constants';
+import { withEventPrices } from '@/features/storefront/services/with-event-prices.service';
 import { type ProductListingPageProps } from '@/features/storefront/types/storefront.types';
-import { mapProductsToStorefront } from '@/features/storefront/utils';
+import { mapProductsToStorefront, parseAttrsParam } from '@/features/storefront/utils';
 import { getStorePublicDataAction } from '@/features/stores/actions';
 
 import type { Metadata } from 'next';
@@ -64,7 +65,7 @@ export default async function StorefrontProductsPage({
   searchParams,
 }: ProductListingPageProps) {
   const { subdomain } = await params;
-  const { search, sort, page } = await searchParams;
+  const { search, sort, page, attrs } = await searchParams;
   const t = await getTranslations('storefront');
 
   const storeResult = await getStorePublicDataAction(subdomain);
@@ -80,21 +81,34 @@ export default async function StorefrontProductsPage({
   const sortBy = (sortParts[0] as 'name' | 'createdAt' | 'updatedAt') ?? 'createdAt';
   const sortOrder = (sortParts[1] as 'asc' | 'desc') ?? 'desc';
   const currentPage = page ? Math.max(1, parseInt(page, 10)) : 1;
+  const attributes = parseAttrsParam(attrs);
 
-  // Fetch paginated products
-  const productsResult = await getProductsAction({
-    storeId: store.id,
-    status: PRODUCT_STATUS_ACTIVE,
-    search: search ?? undefined,
-    sortBy,
-    sortOrder,
-    page: currentPage,
-    pageSize: STOREFRONT_PAGE_SIZE,
-  });
+  // Fetch the paginated listing and its filter-sidebar facets in parallel —
+  // two independent server-side calls, no added client-visible round trip.
+  const [productsResult, facetsResult] = await Promise.all([
+    getProductsAction({
+      storeId: store.id,
+      status: PRODUCT_STATUS_ACTIVE,
+      search: search ?? undefined,
+      sortBy,
+      sortOrder,
+      page: currentPage,
+      pageSize: STOREFRONT_PAGE_SIZE,
+      attributes,
+    }),
+    getProductFacetsAction({
+      storeId: store.id,
+      status: PRODUCT_STATUS_ACTIVE,
+      search: search ?? undefined,
+      attributes,
+    }),
+  ]);
 
   const products = productsResult.payload?.data ?? [];
   const totalPages = productsResult.payload?.totalPages ?? 1;
   const totalCount = productsResult.payload?.total ?? 0;
+  const facets = facetsResult.payload ?? [];
+  const storefrontProducts = await withEventPrices(mapProductsToStorefront(products), store.id);
 
   return (
     <Container as="main" className="flex-1" innerClassName="py-10">
@@ -114,15 +128,17 @@ export default async function StorefrontProductsPage({
         </Text>
       </div>
 
-      {/* Client container handles search/sort/pagination via nuqs */}
+      {/* Client container handles search/sort/pagination/filters via nuqs */}
       <StorefrontProductListContainer
-        initialProducts={mapProductsToStorefront(products)}
+        initialProducts={storefrontProducts}
         totalPages={totalPages}
         totalCount={totalCount}
         storeSubdomain={subdomain}
         initialSearch={search ?? ''}
         initialSort={sort ?? PRODUCT_DEFAULT_SORT}
         initialPage={currentPage}
+        facets={facets}
+        initialAttrs={attributes}
       />
     </Container>
   );

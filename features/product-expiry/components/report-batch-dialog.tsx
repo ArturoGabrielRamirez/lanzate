@@ -26,8 +26,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
+import { SelectField } from '@/features/global/components/form/select-field';
 import { formatCurrency, formatNumber } from '@/features/global/utils/format-currency';
 import { reportBatchForReviewAction } from '@/features/product-expiry/actions/report-batch-for-review.action';
+import { updateBatchAdjustmentReportAction } from '@/features/product-expiry/actions/update-batch-adjustment-report.action';
 import { PRODUCT_EXPIRY_ERROR_MESSAGES, PRODUCT_EXPIRY_SUCCESS_MESSAGES } from '@/features/product-expiry/constants/messages';
 import { BatchAdjustmentType } from '@/features/product-expiry/types';
 import type { ReportBatchDialogProps } from '@/features/product-expiry/types';
@@ -105,19 +107,30 @@ export function ReportBatchDialog({
     }
 
     startTransition(async () => {
-      const result = await reportBatchForReviewAction(subdomain, {
-        batchId: batch.id,
-        type,
-        reason: reason.trim(),
-        costAmount: showCostAmount ? parsedCost : null,
-      });
+      const result = existingAdjustment
+        ? await updateBatchAdjustmentReportAction(subdomain, {
+            adjustmentId: existingAdjustment.id,
+            type,
+            reason: reason.trim(),
+            costAmount: showCostAmount ? parsedCost : null,
+          })
+        : await reportBatchForReviewAction(subdomain, {
+            batchId: batch.id,
+            type,
+            reason: reason.trim(),
+            costAmount: showCostAmount ? parsedCost : null,
+          });
 
       if (result.hasError) {
         toast.error(tGlobal(result.message ?? PRODUCT_EXPIRY_ERROR_MESSAGES.ACTION_FAILED));
         return;
       }
 
-      toast.success(tGlobal(PRODUCT_EXPIRY_SUCCESS_MESSAGES.BATCH_REPORTED));
+      toast.success(tGlobal(
+        existingAdjustment
+          ? PRODUCT_EXPIRY_SUCCESS_MESSAGES.BATCH_ADJUSTMENT_UPDATED
+          : PRODUCT_EXPIRY_SUCCESS_MESSAGES.BATCH_REPORTED
+      ));
       setReason('');
       setCostAmount('');
       setType(BatchAdjustmentType.PERDIDA_TOTAL);
@@ -141,30 +154,27 @@ export function ReportBatchDialog({
         <div className="flex flex-col gap-4 py-2">
           {/* Adjustment type */}
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="report-type">{t('report.typeLabel')}</Label>
-            <select
-              id="report-type"
+            <SelectField
+              label={t('report.typeLabel')}
               value={type}
-              onChange={(e) => handleTypeChange(e.target.value as BatchAdjustmentType)}
+              onChange={(value) => handleTypeChange(value as BatchAdjustmentType)}
+              options={[
+                { value: BatchAdjustmentType.PERDIDA_TOTAL, label: t('report.typePerdidaTotal') },
+                { value: BatchAdjustmentType.RECLAMO_PROVEEDOR, label: t('report.typeReclamoProveedor') },
+                { value: BatchAdjustmentType.RENOVADO, label: t('report.typeRenovado') },
+                { value: BatchAdjustmentType.CARGA_ERRONEA, label: t('report.typeCargaErronea') },
+                { value: BatchAdjustmentType.CORRECCION_CANTIDAD, label: t('report.typeCorreccionCantidad') },
+              ]}
               disabled={isPending}
-              className="rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50"
-            >
-              <option value={BatchAdjustmentType.PERDIDA_TOTAL}>
-                {t('report.typePerdidaTotal')}
-              </option>
-              <option value={BatchAdjustmentType.RECLAMO_PROVEEDOR}>
-                {t('report.typeReclamoProveedor')}
-              </option>
-              <option value={BatchAdjustmentType.RENOVADO}>
-                {t('report.typeRenovado')}
-              </option>
-              <option value={BatchAdjustmentType.CARGA_ERRONEA}>
-                {t('report.typeCargaErronea')}
-              </option>
-            </select>
+            />
             {type === BatchAdjustmentType.CARGA_ERRONEA && (
               <p className="text-xs text-muted-foreground">
                 {t('report.typeCargaErroneaDescription')}
+              </p>
+            )}
+            {type === BatchAdjustmentType.CORRECCION_CANTIDAD && (
+              <p className="text-xs text-muted-foreground">
+                {t('report.typeCorreccionCantidadDescription')}
               </p>
             )}
           </div>

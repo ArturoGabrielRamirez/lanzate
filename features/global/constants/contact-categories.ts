@@ -8,16 +8,6 @@ export const CATEGORY_LABELS: Record<string, string> = {
   general: 'Consulta general',
 };
 
-export const CATEGORY_COLORS: Record<string, string> = {
-  technical: '#ef4444',
-  products: '#f59e0b',
-  ecommerce: '#10b981',
-  subdomain: '#3b82f6',
-  billing: '#8b5cf6',
-  integrations: '#ec4899',
-  general: '#6b7280',
-};
-
 export const CATEGORY_OPTIONS = [
   { value: 'technical', label: CATEGORY_LABELS.technical },
   { value: 'products', label: CATEGORY_LABELS.products },

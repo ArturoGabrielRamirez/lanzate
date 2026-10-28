@@ -7,6 +7,9 @@
  */
 
 import { prisma } from '@/features/core';
+import { SALE_EVENT_VARIANT_OPTION_SELECT, serializeSaleEventTargets } from '@/features/sale-events/data/sale-event-admin-include';
+
+const PRIMARY_IMAGE = { where: { isPrimary: true }, take: 1, select: { url: true } } as const;
 
 export type SaleEventForFlyer = Awaited<ReturnType<typeof getSaleEventForFlyerData>>;
 
@@ -21,10 +24,25 @@ export async function getSaleEventForFlyerData(
         include: {
           product: {
             include: {
-              images: {
-                where: { isPrimary: true },
-                take: 1,
-                select: { url: true },
+              images: PRIMARY_IMAGE,
+              variants: { where: { deletedAt: null }, select: SALE_EVENT_VARIANT_OPTION_SELECT },
+            },
+          },
+        },
+      },
+      // Picked variants (point 10), with their product name and image
+      saleEventVariants: {
+        include: {
+          variant: {
+            select: {
+              ...SALE_EVENT_VARIANT_OPTION_SELECT,
+              product: {
+                select: {
+                  id: true,
+                  name: true,
+                  images: PRIMARY_IMAGE,
+                  variants: { where: { deletedAt: null }, select: SALE_EVENT_VARIANT_OPTION_SELECT },
+                },
               },
             },
           },
@@ -46,5 +64,5 @@ export async function getSaleEventForFlyerData(
     },
   });
 
-  return event ?? null;
+  return event ? serializeSaleEventTargets(event) : null;
 }

@@ -66,13 +66,47 @@ export const reportBatchSchema = yup.object({
     }),
 });
 
+// ─── Update Batch Adjustment Report Schema ───────────────────────────────────
+// Same shape as reportBatchSchema, plus the id of the PENDING adjustment being
+// edited — used by "Editar reporte" to update an existing report instead of
+// creating a new one (see update-batch-adjustment-report.service.ts).
+
+export const updateBatchAdjustmentReportSchema = yup.object({
+  adjustmentId: yup.string().required('El reporte es obligatorio'),
+
+  type: yup
+    .mixed<BatchAdjustmentType>()
+    .oneOf(VALID_ADJUSTMENT_TYPES, 'Tipo de ajuste inválido')
+    .required('El tipo de ajuste es obligatorio'),
+
+  reason: yup
+    .string()
+    .trim()
+    .required('El motivo es obligatorio')
+    .min(5, 'El motivo debe tener al menos 5 caracteres'),
+
+  costAmount: yup
+    .number()
+    .nullable()
+    .optional()
+    .min(0, 'El monto debe ser mayor o igual a 0')
+    .when('type', {
+      is: BatchAdjustmentType.PERDIDA_TOTAL,
+      then: (schema) =>
+        schema.required('El monto de pérdida es obligatorio para PERDIDA_TOTAL'),
+      otherwise: (schema) => schema.optional().nullable(),
+    }),
+});
+
 // ─── Approve Batch Adjustment Schema ─────────────────────────────────────────
 
 export const approveBatchAdjustmentSchema = yup.object({
   adjustmentId: yup.string().required('El ajuste es obligatorio'),
-  // RENOVADO only: override the auto-derived values
+  // RENOVADO: override the auto-derived values. CORRECCION_CANTIDAD: required
+  // (enforced service-side, see approve-batch-adjustment.service.ts) corrected
+  // quantity — min 0 because a correction may legitimately zero out a batch.
   newExpiryDate: yup.date().optional().nullable().typeError('Ingresá una fecha válida'),
-  newQuantity: yup.number().integer().min(1).optional().nullable(),
+  newQuantity: yup.number().integer().min(0).optional().nullable(),
 });
 
 // ─── Resolve Batch Hold Schema ────────────────────────────────────────────────
@@ -86,5 +120,6 @@ export const resolveBatchHoldSchema = yup.object({
 
 export type CreateBatchInput = yup.InferType<typeof createBatchSchema>;
 export type ReportBatchInput = yup.InferType<typeof reportBatchSchema>;
+export type UpdateBatchAdjustmentReportInput = yup.InferType<typeof updateBatchAdjustmentReportSchema>;
 export type ApproveBatchAdjustmentInput = yup.InferType<typeof approveBatchAdjustmentSchema>;
 export type ResolveBatchHoldInput = yup.InferType<typeof resolveBatchHoldSchema>;

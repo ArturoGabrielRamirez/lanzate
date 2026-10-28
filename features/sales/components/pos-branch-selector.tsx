@@ -98,7 +98,7 @@ export function PosBranchSelector() {
 
       <DropDrawerContent>
         <DropDrawerLabel>
-          <Typography variant='muted'>
+          <Typography variant='eyebrow'>
             {t('changeBranch')}
           </Typography>
         </DropDrawerLabel>

@@ -17,6 +17,7 @@ import {
 } from "@/features/global/components/dialog/dialog";
 import { Form } from "@/features/global/components/form/Form";
 import { NumberField } from "@/features/global/components/form/number-field";
+import { Typography } from "@/features/global/components/typography/typography/typography";
 import { useReducedMotion } from "@/features/global/hooks/use-reduced-motion";
 import { getStoreInventoryAction } from "@/features/products/actions/get-store-inventory.action";
 import { transferInventoryAction } from "@/features/products/actions/transfer-inventory.action";
@@ -219,9 +220,9 @@ export function TransferStockDialog({
             <div className="flex size-6 items-center justify-center rounded-lg bg-muted/50">
               <Package className="size-3.5" />
             </div>
-            <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            <Typography as="span" variant="eyebrow" weight="medium" className="text-xs">
               {t("variantSectionLabel")}
-            </span>
+            </Typography>
           </div>
           <TransferOptionField
             label={t("variantLabel")}
@@ -261,9 +262,9 @@ export function TransferStockDialog({
                 <div className="flex size-6 items-center justify-center rounded-lg bg-muted/50">
                   <ArrowRightLeft className="size-3.5" />
                 </div>
-                <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                <Typography as="span" variant="eyebrow" weight="medium" className="text-xs">
                   {t("transferSectionLabel")}
-                </span>
+                </Typography>
               </div>
 
               {/* Horizontal branch selectors with arrow */}
@@ -379,13 +380,14 @@ export function TransferStockDialog({
                 <div className="flex size-6 items-center justify-center rounded-lg bg-muted/50">
                   <Hash className="size-3.5" />
                 </div>
-                <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                <Typography as="span" variant="eyebrow" weight="medium" className="text-xs">
                   {t("quantitySectionLabel")}
-                </span>
+                </Typography>
               </div>
 
               <NumberField
                 name="quantity"
+                showStepper
                 label={t("quantity")}
                 min={1}
                 max={sourceStock > 0 ? sourceStock : undefined}

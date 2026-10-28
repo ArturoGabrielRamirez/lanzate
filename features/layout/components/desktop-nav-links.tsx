@@ -15,6 +15,7 @@ import { DASHBOARD_STORES_ROUTE } from '@/features/dashboard/constants';
 import { Button } from "@/features/global/components/button/button";
 import { LAYOUT_NEW_SALE_ROUTE } from '@/features/layout/constants/routes';
 import type { DesktopNavLinksProps } from '@/features/layout/types';
+import { ONBOARDING_IDS } from '@/features/onboarding/constants/onboarding-ids';
 import { cn } from '@/features/shadcn/utils/cn';
 import { Link, usePathname } from '@/i18n/navigation';
 
@@ -27,9 +28,9 @@ export function DesktopNavLinks({ className }: DesktopNavLinksProps) {
     return pathname.includes(path);
   };
 
-  const navLinks = [
+  const navLinks: { href: string; label: string; key: string; letter: string; id?: string }[] = [
     { href: AUTH_DASHBOARD_ROUTE, label: t('dashboard'), key: 'dashboard', letter: 'D' },
-    { href: LAYOUT_NEW_SALE_ROUTE, label: t('newSale'), key: 'new-sale', letter: 'N' },
+    { href: LAYOUT_NEW_SALE_ROUTE, label: t('newSale'), key: 'new-sale', letter: 'N', id: ONBOARDING_IDS.newSaleDesktopLink },
     { href: DASHBOARD_STORES_ROUTE, label: t('stores'), key: 'stores', letter: 'T' },
     { href: AUTH_PROFILE_ROUTE, label: t('profile'), key: 'profile', letter: 'P' },
   ];
@@ -39,6 +40,7 @@ export function DesktopNavLinks({ className }: DesktopNavLinksProps) {
       {navLinks.map((link) => (
         <Button
           key={link.key}
+          id={link.id}
           variant="link"
           asChild
           shortcutKey={link.letter}

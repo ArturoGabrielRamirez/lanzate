@@ -9,6 +9,7 @@ export type {
   CreateProductInput,
   UpdateProductInput,
   GetProductsFilters,
+  ProductAttributeFilter,
   AttributeValueInput,
   AttributeInput,
   VariantInput,

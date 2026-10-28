@@ -2,25 +2,22 @@
 
 import { useTranslations } from "next-intl";
 
-import { BaseSurface } from "@/features/global/components/base-surface/base-surface";
-import { Typography } from "@/features/global/components/typography/typography/typography";
+import { INVITATION_ROW_GRID_CLASSNAME } from "@/features/employees/constants";
+import { IndustrialTableHeader } from "@/features/global/components/industrial-table";
 
 export function InvitationListColumnHeader() {
   const t = useTranslations("store.employees.columns");
 
   return (
-    <BaseSurface
-      grainy
-      rounded="md"
-      variant="muted"
-      className="hidden md:grid grid-cols-[2fr_1fr_100px] xl:grid-cols-[2fr_1fr_1fr_1fr_100px] items-center"
-      padding="sm"
-    >
-      <Typography variant="muted" className="text-center">{t("email")}</Typography>
-      <Typography variant="muted" className="text-center border-l border-border">{t("role")}</Typography>
-      <Typography variant="muted" className="text-center border-l border-border hidden xl:block">{t("sent")}</Typography>
-      <Typography variant="muted" className="text-center border-l border-border hidden xl:block">{t("expires")}</Typography>
-      <Typography variant="muted" className="text-center border-l border-border">{t("actions")}</Typography>
-    </BaseSurface>
+    <IndustrialTableHeader
+      gridClassName={INVITATION_ROW_GRID_CLASSNAME}
+      columns={[
+        { key: "email", label: t("email") },
+        { key: "role", label: t("role") },
+        { key: "sent", label: t("sent"), className: "hidden xl:block" },
+        { key: "expires", label: t("expires"), className: "hidden xl:block" },
+        { key: "actions", label: t("actions") },
+      ]}
+    />
   );
 }

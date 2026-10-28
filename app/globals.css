@@ -8,6 +8,8 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --text-2xs: 0.6875rem; /* 11px — technical-label size (nav links, blueprint headers) */
+  --text-3xs: 0.625rem; /* 10px — smaller technical-label size (filter badges/counters) */
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -156,6 +158,21 @@
   }
 }
 
+/* Storefront inputs: Chromium paints autofilled fields with its own
+   yellow/blue background (internally `:-internal-autofill-selected`) that
+   can only be overridden via the `:-webkit-autofill` inset box-shadow
+   trick — forces it back to white regardless of theme or browser. */
+.storefront-shell input:-webkit-autofill,
+.storefront-shell input:-webkit-autofill:hover,
+.storefront-shell input:-webkit-autofill:focus,
+.storefront-shell input:-webkit-autofill:active {
+  box-shadow: 0 0 0 1000px white inset !important;
+  -webkit-box-shadow: 0 0 0 1000px white inset !important;
+  -webkit-text-fill-color: var(--sf-text, #000) !important;
+  caret-color: var(--sf-text, #000);
+  transition: background-color 9999s ease-in-out 0s;
+}
+
 /* Barcode scanner scan line animation */
 @keyframes scan {
   0%, 100% { top: 0; }
@@ -263,6 +280,20 @@
     linear-gradient(to right, oklch(from var(--primary) l c h / 0.05) 1px, transparent 1px),
     linear-gradient(to bottom, oklch(from var(--primary) l c h / 0.05) 1px, transparent 1px);
   background-size: 40px 40px;
+}
+
+/* nextstepjs wraps its children in plain `display: block` divs
+   (data-name="nextstep-wrapper"/"nextstep-site"), which breaks the flex/
+   height chain the private layout relies on (header/main/bottom-nav filling
+   the viewport). The tour's own overlay/card is portaled straight to
+   document.body (see DynamicPortal), so these wrapper divs don't need a box
+   of their own — making them `display: contents` restores the original
+   layout with no effect on the tour itself. `nextstep-site` sets `display:
+   block` via an inline style, which beats a plain selector on specificity
+   alone, hence `!important` here. */
+[data-name='nextstep-wrapper'],
+[data-name='nextstep-site'] {
+  display: contents !important;
 }
 
 /* Grid background pattern keyed to the per-store storefront theme color

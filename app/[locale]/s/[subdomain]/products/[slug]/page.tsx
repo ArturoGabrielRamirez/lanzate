@@ -23,9 +23,10 @@ import { Title } from '@/features/global/components/typography/title/title';
 import { getProductBySlugAction } from '@/features/products/actions';
 import { ProductImageGallery } from '@/features/products/components/product-image-gallery';
 import { ProductReviews } from '@/features/products/components/product-reviews';
+import { getProductReviewsData } from '@/features/products/data/get-product-reviews.data';
 import type { ProductDetailPageProps } from '@/features/products/types/components';
 import type { VariantWithRelations } from '@/features/products/types/product-detail.types';
-import { resolveEffectivePrice } from '@/features/sale-events/services/resolve-effective-price.service';
+import { resolveEffectivePricesBatch } from '@/features/sale-events/services/resolve-effective-prices-batch.service';
 import { ProductAddToCartSection } from '@/features/storefront/components/product-add-to-cart-section';
 import { getStoreMainBranchData } from '@/features/storefront/orders/data/get-store-main-branch.data';
 import { ROOT_DOMAIN } from '@/features/subdomain/constants/domains';
@@ -107,8 +108,10 @@ export async function generateMetadata({
  */
 export default async function ProductDetailPage({
   params,
+  searchParams,
 }: ProductDetailPageProps) {
   const { subdomain, slug } = await params;
+  const { variant: initialVariantId } = await searchParams;
   const t = await getTranslations('storefront');
 
   // Fetch product data and main branch in parallel
@@ -125,30 +128,38 @@ export default async function ProductDetailPage({
   // Fetch main branch now that we have storeId
   const branchId = await getStoreMainBranchData(product.storeId);
 
-  // Serialize Prisma Decimals before passing variants to client components
-  // Also resolve event prices in parallel for all variants
-  const baseVariants = (product.variants ?? []).map((v) => ({
+  // Serialize Prisma Decimals and flatten attributeValues before passing
+  // variants to client components. Also resolve event prices in parallel.
+  const baseVariants: VariantWithRelations[] = (product.variants ?? []).map((v) => ({
     ...v,
     price: Number(v.price),
     promotionalPrice: v.promotionalPrice != null ? Number(v.promotionalPrice) : null,
     cost: v.cost != null ? Number(v.cost) : null,
+    attributeValues: v.attributeValues.map((av) => ({
+      value: av.attributeValue.value,
+      attribute: {
+        name: av.attributeValue.attribute.name,
+        type: av.attributeValue.attribute.type,
+      },
+    })),
   }));
 
-  // Resolve event prices for all variants in parallel (Best Deal Wins per variant)
-  const eventResults = await Promise.all(
-    baseVariants.map((v) =>
-      resolveEffectivePrice(v.id, product.storeId).catch(() => null)
-    )
-  );
+  // Resolve campaign prices for all variants in one batch (single price rule)
+  const eventPrices = await resolveEffectivePricesBatch(
+    baseVariants.map((v) => ({ variantId: v.id, productId: product.id })),
+    product.storeId,
+  ).catch(() => null);
 
-  const serializedVariants = baseVariants.map((v, i) => ({
-    ...v,
-    activeEventPrice: eventResults[i]?.effectivePrice ?? null,
-    activeEventName: eventResults[i]?.eventName ?? null,
-  })) as unknown as VariantWithRelations[];
+  const serializedVariants: VariantWithRelations[] = baseVariants.map((v) => {
+    const resolved = eventPrices?.get(v.id);
+    return {
+      ...v,
+      activeEventPrice: resolved?.saleEventId ? resolved.effectivePrice : null,
+      activeEventName: resolved?.saleEventId ? resolved.eventName : null,
+    };
+  });
 
-  const averageRating = 4.5; // TODO: Calculate from reviews
-  const totalReviews = 23;   // TODO: Get from reviews count
+  const reviewsPage = await getProductReviewsData(product.id);
 
   return (
     <Container innerClassName="py-8">
@@ -176,8 +187,10 @@ export default async function ProductDetailPage({
             {/* Variant selector + Add to Cart as a composed client section */}
             <ProductAddToCartSection
               variants={serializedVariants}
+              productName={product.name}
               storeId={product.storeId}
               branchId={branchId}
+              initialVariantId={initialVariantId}
             />
           </div>
 
@@ -210,9 +223,9 @@ export default async function ProductDetailPage({
             >
               <ProductReviews
                 productId={product.id}
-                initialReviews={[]}
-                averageRating={averageRating}
-                totalReviews={totalReviews}
+                initialReviews={reviewsPage.reviews}
+                averageRating={reviewsPage.averageRating}
+                totalReviews={reviewsPage.total}
               />
             </Suspense>
           </div>

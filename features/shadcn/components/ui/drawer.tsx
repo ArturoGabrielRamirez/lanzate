@@ -7,9 +7,14 @@ import { cn } from '@/features/shadcn/utils/cn';
 
 function Drawer({
   shouldScaleBackground = true,
+  nested = false,
   ...props
-}: React.ComponentProps<typeof DrawerPrimitive.Root>) {
-  return <DrawerPrimitive.Root
+}: React.ComponentProps<typeof DrawerPrimitive.Root> & {
+  /** Renders vaul's NestedRoot instead of Root — required when this drawer is opened from inside another already-open drawer-mobile dialog, so the outer one scales back instead of closing. */
+  nested?: boolean
+}) {
+  const Comp = nested ? DrawerPrimitive.NestedRoot : DrawerPrimitive.Root
+  return <Comp
     shouldScaleBackground={shouldScaleBackground}
     {...props}
   />

@@ -11,24 +11,25 @@
  * Mobile: header only (date + amount), status revealed via expandable section.
  */
 
-import { ChevronDown, Download, Receipt } from 'lucide-react';
+import { Download, Receipt } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { PaymentStatusBadge } from '@/features/billing/components/payment-status-badge';
+import { BILLING_HISTORY_ROW_GRID_CLASSNAME } from '@/features/billing/constants';
 import { INVOICE_API_PATH } from '@/features/billing/constants/invoice.constants';
 import type { Payment } from '@/features/billing/types/billing';
 import { Avatar } from '@/features/global/components/avatar/avatar';
 import {
-  BaseCard,
   BaseCardContent,
   BaseCardExpandable,
   BaseCardFooter,
   BaseCardHeader,
 } from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';
+import { ExpandToggleButton } from '@/features/global/components/button/expand-toggle-button';
+import { IndustrialTableRow } from '@/features/global/components/industrial-table';
 import { formatCurrency } from '@/features/global/utils/format-currency';
-import { cn } from '@/features/shadcn/utils/cn';
 
 function formatDate(date: Date | string | null, locale: string): string {
   if (!date) return '-';
@@ -51,24 +52,11 @@ export function PaymentCardRow({ payment }: { payment: Payment }) {
   };
 
   return (
-    <BaseCard
-      variant="default"
-      rounded="md"
-      hover="primary"
-      layout="row"
-      size="sm"
-      divided
-      grainy
+    <IndustrialTableRow
+      gridClassName={BILLING_HISTORY_ROW_GRID_CLASSNAME}
       expandable
       expanded={expanded}
       onExpandedChange={setExpanded}
-      padding="none"
-      columnGap="none"
-      className={cn(
-        '*:data-[slot=base-card-content]:border-l-0',
-        'md:grid! md:grid-cols-[1.5fr_1fr_120px]',
-        'md:*:data-[slot=base-card-content]:border-l',
-      )}
     >
       {/* Col 1: icon + date + payment id, amount in the action slot */}
       <BaseCardHeader
@@ -113,15 +101,13 @@ export function PaymentCardRow({ payment }: { payment: Payment }) {
         >
           <Download className="h-4 w-4" />
         </Button>
-        <Button
-          className="md:hidden"
-          size="icon-sm"
+        <ExpandToggleButton
           variant="outline"
+          isExpanded={expanded}
+          onToggle={(e) => { e.stopPropagation(); setExpanded((v) => !v); }}
           aria-label={expanded ? t('collapseAria') : t('expandAria')}
-          onClick={(e) => { e.stopPropagation(); setExpanded((v) => !v); }}
-        >
-          <ChevronDown className={cn('h-4 w-4 transition-transform duration-300', expanded && 'rotate-180')} />
-        </Button>
+          className="md:hidden"
+        />
       </BaseCardFooter>
 
       {/* Mobile expandable — status */}
@@ -131,6 +117,6 @@ export function PaymentCardRow({ payment }: { payment: Payment }) {
           <PaymentStatusBadge status={payment.status} />
         </div>
       </BaseCardExpandable>
-    </BaseCard>
+    </IndustrialTableRow>
   );
 }

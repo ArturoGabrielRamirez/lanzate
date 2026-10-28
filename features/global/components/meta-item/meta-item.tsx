@@ -6,6 +6,7 @@ import {
   Item,
   itemIconContainerVariants,
 } from "@/features/global/components/item/item";
+import { Typography } from "@/features/global/components/typography/typography/typography";
 import { DOT_COLOR_CLASS } from "@/features/global/constants/meta-item.constants";
 import type {
   DotColor,
@@ -41,9 +42,9 @@ export function MetaItem({
         {icon}
       </div>
       <div className="flex flex-col flex-1 min-w-0 gap-px">
-        <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground leading-none">
+        <Typography as="span" variant="eyebrow-sm" weight="semibold" className="tracking-wider leading-none">
           {keyLabel}
-        </span>
+        </Typography>
         <span className="text-sm font-semibold leading-tight text-foreground truncate">
           {value}
         </span>
