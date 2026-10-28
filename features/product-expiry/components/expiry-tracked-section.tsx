@@ -14,6 +14,7 @@ import {
 } from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';
 import { ExpandToggleButton } from '@/features/global/components/button/expand-toggle-button';
+import { EmptyState } from '@/features/global/components/empty-state/empty-state';
 import { InputField } from '@/features/global/components/form';
 import { IndustrialTableRow } from '@/features/global/components/industrial-table';
 import { IndustrialTableShell } from '@/features/global/components/industrial-table/industrial-table-shell';
@@ -540,12 +541,13 @@ export function ExpiryTrackedSection({
       </div>
 
       {filtered.length === 0 ? (
-        <p
-          data-testid="expiry-tracked-empty"
-          className="text-sm text-muted-foreground py-4"
-        >
-          {search ? t('searchNoResults') : t('empty')}
-        </p>
+        <div data-testid="expiry-tracked-empty">
+          <EmptyState
+            size="compact"
+            icon={search ? <Search className="h-4 w-4" /> : <Package className="h-4 w-4" />}
+            title={search ? t('searchNoResults') : t('empty')}
+          />
+        </div>
       ) : (
         <>
           <IndustrialTableShell>

@@ -35,7 +35,9 @@ function EmptyState({
             </div>
             <div className="flex w-full min-w-0 flex-col items-center gap-3">
                 <div className="flex flex-col items-center">
-                    <span className={itemLabelVariants({ size: itemSize })}>{title}</span>
+                    <span className={cn(itemLabelVariants({ size: itemSize }), "w-full overflow-visible whitespace-normal text-center leading-snug text-balance")}>
+                        {title}
+                    </span>
                     {description && (
                         <span className={cn(itemDescriptionVariants({ size: itemSize }), "mt-0.5")}>
                             {description}
