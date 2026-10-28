@@ -13,6 +13,7 @@
  *   units first; expired units stay sellable only with confirmation (POS).
  */
 
+import { DEFAULT_TIME_ZONE } from '@/features/global/constants/time-zone.constants';
 import type {
   BatchDeductionPlan,
   BatchRestockPlan,
@@ -22,17 +23,25 @@ import type {
   SellableStockInput,
 } from '@/features/product-expiry/types';
 
-const startOfDay = (date: Date) => {
-  const d = new Date(date);
-  d.setHours(0, 0, 0, 0);
-  return d;
-};
+
+// "Today" is Argentina's calendar day (en-CA formats as YYYY-MM-DD)
+const todayFormatter = new Intl.DateTimeFormat('en-CA', {
+  timeZone: DEFAULT_TIME_ZONE,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
 
 const byExpiry = (a: { expiryDate: Date }, b: { expiryDate: Date }) => a.expiryDate.getTime() - b.expiryDate.getTime();
 
-/** Same day rule as deriveExpiryStatus: a lot expiring today is still good. */
+/**
+ * A lot expiring today is still good. The expiry is a calendar date stored as
+ * UTC midnight; it is compared with today's date in Argentina — not the
+ * server's UTC day, which made lots expire at 21:00 the day before.
+ */
 export function isBatchExpired(expiryDate: Date, today: Date = new Date()): boolean {
-  return startOfDay(expiryDate) < startOfDay(today);
+  const expiryDay = new Date(expiryDate).toISOString().slice(0, 10);
+  return expiryDay < todayFormatter.format(today);
 }
 
 export function planBatchDeduction({ batches, quantity, goodCap, today = new Date() }: PlanBatchDeductionInput): BatchDeductionPlan {

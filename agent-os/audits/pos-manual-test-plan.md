@@ -464,6 +464,21 @@ Casi todo debería verse **igual que antes**: el punto cambia cómo se crea la v
 
 ---
 
+## Pendiente — Fechas de campañas y vencimientos
+
+**Preparación:** el navegador en hora argentina.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| F.1 | Editar muestra la hora real | Creá una campaña del 05/11 12:00 al 05/11 18:00 → Editar | Los campos dicen 12:00 y 18:00. Antes decían 15:00 y 21:00 | |
+| F.2 | Editar no corre las fechas | Cambiá solo el nombre y guardá. Repetilo tres veces | La tabla y el detalle siguen diciendo 12:00 a 18:00 | |
+| F.3 | La promo arranca a su hora | Campaña que empieza en 5 minutos. Editala sin tocar las fechas. Mirá el precio en el POS | El precio de campaña aparece a la hora indicada, no 3 horas después | |
+| F.4 | Fechas del flyer | Generá el flyer de una campaña que termina a las 23:00 de un día | El flyer dice ese día, no el siguiente | |
+| F.5 | Lote que vence hoy, de noche | Un lote que vence hoy. Después de las 21:00, mirá el producto en la tienda y en el POS | Se sigue vendiendo como bueno: en la tienda está disponible y el POS no muestra "+ vencidas". Al día siguiente sí pasa a vencido | |
+| F.6 | Fecha de recepción propuesta | Cargá un lote después de las 21:00 | La fecha de recepción propuesta es hoy, no mañana | |
+
+---
+
 ## Cruce POS ↔ tienda online
 
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |

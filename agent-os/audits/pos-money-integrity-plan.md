@@ -79,7 +79,7 @@ Forma de trabajo: **un punto por vez** → lo planificamos en detalle → lo apr
   - Acciones sin control de acceso (más vendidos, número de venta, precio de promo, vencimiento más próximo).
   - Al editar una campaña se pueden borrar productos de una campaña de otra tienda.
 - **Campañas.**
-  - La fecha se corre +3h al editar.
+  - ✅ La fecha se corre +3h al editar. Arreglado junto con el flyer y el "hoy" de los vencimientos: `agent-os/audits/pos-pending-campaign-dates.md`.
   - **Combos (COMBO_PRICE / BUNDLE), para desarrollar más adelante.** En el punto 2 se sacan del formulario y la regla de precio los ignora. Para habilitarlos bien hace falta:
     - guardar el combo asociado (hoy siempre queda `bundleId: null`);
     - repartir el precio del combo entre sus productos (hoy le pondría el precio del combo a cada uno);

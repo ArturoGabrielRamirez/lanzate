@@ -36,19 +36,12 @@ import type { CreateSaleEventInput } from '@/features/sale-events/schemas/sale-e
 import type { SaleEventFormProps, SelectedProductDetail } from '@/features/sale-events/types';
 import { SaleEventDiscountType, SaleEventScope } from '@/features/sale-events/types';
 import { buildSaleEventTargets } from '@/features/sale-events/utils/build-sale-event-targets';
+import { fromDatetimeLocalValue, toDatetimeLocalValue } from '@/features/sale-events/utils/datetime-local';
 import { Checkbox } from '@/features/shadcn/components/ui/checkbox';
 import { Field, FieldError, FieldLabel } from '@/features/shadcn/components/ui/field';
 import { Input } from '@/features/shadcn/components/ui/input';
 import { Label } from '@/features/shadcn/components/ui/label';
 import { Skeleton } from '@/features/shadcn/components/ui/skeleton';
-
-/** Format a Date (or string/undefined) to the `datetime-local` input format */
-function toDatetimeLocal(date?: Date | string | null): string {
-  if (!date) return '';
-  const d = new Date(date);
-  if (isNaN(d.getTime())) return '';
-  return d.toISOString().slice(0, 16);
-}
 
 function readDraft(key: string): Partial<CreateSaleEventInput> | null {
   try {
@@ -334,8 +327,8 @@ export function SaleEventForm({
             id="se-startAt"
             type="datetime-local"
             aria-invalid={!!errors.startAt}
-            {...register('startAt', { setValueAs: (v: string) => (v ? new Date(v) : undefined) })}
-            defaultValue={toDatetimeLocal(defaultValues?.startAt as Date | undefined)}
+            {...register('startAt', { setValueAs: (v: string) => fromDatetimeLocalValue(v) })}
+            defaultValue={toDatetimeLocalValue(defaultValues?.startAt as Date | undefined)}
           />
           <FieldError errors={[errors.startAt]} />
         </Field>
@@ -346,8 +339,8 @@ export function SaleEventForm({
             id="se-endAt"
             type="datetime-local"
             aria-invalid={!!errors.endAt}
-            {...register('endAt', { setValueAs: (v: string) => (v ? new Date(v) : undefined) })}
-            defaultValue={toDatetimeLocal(defaultValues?.endAt as Date | undefined)}
+            {...register('endAt', { setValueAs: (v: string) => fromDatetimeLocalValue(v) })}
+            defaultValue={toDatetimeLocalValue(defaultValues?.endAt as Date | undefined)}
           />
           <FieldError errors={[errors.endAt]} />
         </Field>

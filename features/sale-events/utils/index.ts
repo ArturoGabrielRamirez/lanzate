@@ -11,3 +11,5 @@ export {
 export { computeEffectivePrice } from '@/features/sale-events/utils/compute-effective-price';
 export { buildSaleEventTargets } from '@/features/sale-events/utils/build-sale-event-targets';
 export { describeSaleEventTargets } from '@/features/sale-events/utils/describe-sale-event-targets';
+export { fromDatetimeLocalValue, toDatetimeLocalValue } from '@/features/sale-events/utils/datetime-local';
+export { formatFlyerDateRange } from '@/features/sale-events/utils/format-flyer-date-range';
