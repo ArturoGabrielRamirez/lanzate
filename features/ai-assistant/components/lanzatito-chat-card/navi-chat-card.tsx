@@ -40,6 +40,7 @@ import type { NaviChatCardProps, NaviStoreOption, PanelView } from '@/features/a
 import { readChosenNaviStoreId, saveChosenNaviStoreId } from '@/features/ai-assistant/utils/navi-store-choice.utils';
 import { Button } from '@/features/global/components/button/button';
 import { IndustrialCard } from '@/features/global/components/industrial-card';
+import { Spinner } from '@/features/global/components/spinner/spinner';
 import { ONBOARDING_IDS } from '@/features/onboarding/constants/onboarding-ids';
 import { cn } from '@/features/shadcn/utils/cn';
 
@@ -143,7 +144,7 @@ export function NaviChatCard({
     if (!storesLoaded && !storeChosenExplicitly) {
       return (
         <div className="flex-1 flex items-center justify-center">
-          <div className="w-4 h-4 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+          <Spinner size="sm" className="text-primary" />
         </div>
       );
     }

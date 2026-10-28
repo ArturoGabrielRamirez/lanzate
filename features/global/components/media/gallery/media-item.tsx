@@ -4,7 +4,6 @@ import {
   Star,
   X,
   Pencil,
-  Loader2,
   CloudUpload,
   AlertCircle,
   ChevronUp,
@@ -15,6 +14,7 @@ import {
 import { useTranslations } from 'next-intl'
 
 import { Button } from '@/features/global/components/button/button'
+import { Spinner } from '@/features/global/components/spinner/spinner';
 import type { MediaItemProps } from '@/features/global/types/media.types'
 import { translateMessageKey } from '@/features/global/utils/translate-message-key'
 
@@ -86,7 +86,7 @@ export function MediaItem({
       {/* Uploading overlay */}
       {isUploading && (
         <div className="absolute inset-0 bg-black/40 flex flex-col items-center justify-center gap-2 z-20">
-          <Loader2 className="w-6 h-6 animate-spin text-white" />
+          <Spinner size="md" className="text-white" />
           {uploadProgress !== undefined && (
             <div className="w-3/4">
               <div className="h-1.5 bg-white/30 rounded-full overflow-hidden">

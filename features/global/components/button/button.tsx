@@ -1,7 +1,7 @@
-import { Loader2 } from "lucide-react";
 import * as React from "react";
 
 import { ShortcutBadge } from "@/features/global/components/keyboard-shortcuts/shortcut-hint";
+import { Spinner } from "@/features/global/components/spinner/spinner";
 import { type ButtonProps } from "@/features/global/types/button.types";
 import { buttonVariants } from "@/features/shadcn/components/ui/button";
 import {
@@ -111,7 +111,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         }
         {...props}
       >
-        {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+        {isLoading && <Spinner size="sm" className="mr-2" />}
         {!isLoading && startIcon && (
           <span className={cn("mr-2", hideTextOnMobile && "max-md:mr-0")}>{startIcon}</span>
         )}
