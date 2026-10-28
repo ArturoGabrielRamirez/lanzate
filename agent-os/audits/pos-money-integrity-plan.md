@@ -69,6 +69,7 @@ Forma de trabajo: **un punto por vez** → lo planificamos en detalle → lo apr
   - Verificar en el servidor que el pago del QR existe, coincide y es de la tienda.
   - Que el QR venza de verdad.
   - Guardar la referencia del pago.
+  - Plan: `agent-os/audits/pos-pending-mp-verification.md`.
 - **Mobile del POS.**
   - "Cobrar" y escanear fijos en pantalla.
   - Botones del carrito más grandes.
