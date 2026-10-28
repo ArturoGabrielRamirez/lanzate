@@ -17,10 +17,9 @@ export const previewPosCartSchema = yup.object({
     .array()
     .of(
       yup.object({
-        variantId: yup.string().nullable().defined(),
+        variantId: yup.string().required(),
         productId: yup.string().required(),
         quantity: yup.number().integer().min(1).required(),
-        customUnitPrice: yup.number().min(0).optional(),
       }),
     )
     .required(),

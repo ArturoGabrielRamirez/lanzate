@@ -6,22 +6,21 @@
  */
 
 import type { PrismaTransactionClient } from '@/features/global/types'
-import type { PosCheckoutMode, PosFulfillmentType, PosOrderContext } from '@/features/sales/types/order-creation.types'
+import type { OrderFulfillmentType, PosCheckoutMode, PosFulfillmentType, PosOrderContext } from '@/features/sales/types/order-creation.types'
 import type { OrderTotals } from '@/features/sales/types/order-totals.types'
 
 /** Minimal line needed to price a cart. */
 export interface PosCartPricingItem {
-  variantId: string | null
+  variantId: string
+  /** The variant's real product — the server overwrites whatever the client sent (point 12). */
   productId: string
   quantity: number
-  /** Only for items without variant (precio libre). */
-  customUnitPrice?: number
 }
 
 export interface PricePosCartInput<TItem extends PosCartPricingItem = PosCartPricingItem> {
   storeId: string
   items: TItem[]
-  fulfillmentType: PosFulfillmentType
+  fulfillmentType: OrderFulfillmentType
   checkoutMode: PosCheckoutMode
   /** Delivery rates of the sale's branch. */
   branchFlatRate: number | null

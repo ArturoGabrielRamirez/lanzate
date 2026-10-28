@@ -855,7 +855,9 @@
       "paymentMethodNotEnabled": "This payment method is not enabled at this branch.",
       "multiplePaymentsNotEnabled": "Multiple payments are not enabled for this store.",
       "insufficientStock": "Not enough stock of {product}: {available, plural, =0 {no units left} one {# unit left} other {# units left}} to sell{reserved, plural, =0 {} one { (# reserved by orders)} other { (# reserved by orders)}}.",
-      "expiredConfirmationRequired": "{product}: {count, plural, one {# unit comes} other {# units come}} from expired lots. Confirm to sell them."
+      "expiredConfirmationRequired": "{product}: {count, plural, one {# unit comes} other {# units come}} from expired lots. Confirm to sell them.",
+      "productUnavailable": "{product} is no longer for sale (archived or deleted). Remove it from the cart and charge again.",
+      "fulfillmentTypeInvalid": "The selected branch does not offer this delivery option."
     },
     "guestOrder": {
       "failed": "Couldn't create the order. Please try again.",
@@ -863,7 +865,8 @@
       "invalidBranch": "The selected branch is not valid.",
       "mpPreferenceFailed": "Couldn't generate the payment link. Please try again.",
       "branchNotFound": "Branch not found.",
-      "storePendingDeletion": "This store can't accept new orders right now."
+      "storePendingDeletion": "This store can't accept new orders right now.",
+      "storefrontClosed": "The online store is closed for now."
     },
     "saleEvents": {
       "unauthorized": "You do not have permission to perform this action",
@@ -2576,7 +2579,8 @@
           "paymentOverNonCash": "{excess} was overcharged with a non-cash method.",
           "belowMinimum": "The sale did not reach the minimum order ({minimum}).",
           "methodNotEnabled": "The payment method \"{method}\" was used but is not enabled in the store.",
-          "queuedTooOld": "Uploaded more than 72 hours after it was charged ({queuedAt})."
+          "queuedTooOld": "Uploaded more than 72 hours after it was charged ({queuedAt}).",
+          "productUnavailable": "{product} was no longer for sale when the sale was uploaded (archived or deleted). It was recorded anyway because the goods had already left."
         },
         "listIconTooltip": "Charged offline, with warnings. Open the order to see them."
       },

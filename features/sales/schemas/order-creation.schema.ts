@@ -15,9 +15,10 @@ const FULFILLMENT_TYPES: PosFulfillmentType[] = ['PICKUP', 'DELIVERY']
 const PAYMENT_METHODS = ['CASH', 'CARD', 'TRANSFER', 'OTHER', 'ACCOUNT', 'MERCADOPAGO'] as const
 
 export const posOrderItemSchema = yup.object({
+  // Every line sells a catalog variant (point 12: no "precio libre" lines)
   variantId: yup
     .string()
-    .nullable()
+    .required(ORDER_VALIDATION_MESSAGES.VARIANT_ID_INVALID)
     .matches(/^[a-zA-Z0-9_-]+$/, ORDER_VALIDATION_MESSAGES.VARIANT_ID_INVALID),
 
   productId: yup
@@ -36,11 +37,6 @@ export const posOrderItemSchema = yup.object({
     .required(ORDER_VALIDATION_MESSAGES.PRICE_REQUIRED)
     .min(0, ORDER_VALIDATION_MESSAGES.PRICE_MIN)
     .max(999999.99, ORDER_VALIDATION_MESSAGES.PRICE_MAX),
-
-  customUnitPrice: yup
-    .number()
-    .min(0, ORDER_VALIDATION_MESSAGES.CUSTOM_UNIT_PRICE_MIN)
-    .optional(),
 
   fulfillmentGroup: yup.string().optional(),
 

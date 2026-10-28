@@ -7,6 +7,9 @@
  *
  * - Variants are looked up scoped to `storeId`; variants of another store are
  *   simply absent from the result.
+ * - Campaigns are matched against the variant's own product, never the
+ *   `productId` the caller sent (point 12: a variant sent with the id of a
+ *   product on sale must not get that product's discount).
  * - Campaigns are those running at `at` (default: now).
  * - Each variant is priced with computeEffectivePrice, the single price rule.
  * - Pass `tx` to read inside an existing transaction.
@@ -39,6 +42,7 @@ export async function resolveEffectivePricesBatch(
       select: {
         id: true,
         price: true,
+        productId: true,
         product: { select: { allowPromotions: true } },
       },
     }),
@@ -55,7 +59,7 @@ export async function resolveEffectivePricesBatch(
       item.variantId,
       computeEffectivePrice({
         listPrice: variant.price.toNumber(),
-        productId: item.productId,
+        productId: variant.productId,
         variantId: item.variantId,
         allowPromotions: variant.product.allowPromotions,
         events: runningEvents,

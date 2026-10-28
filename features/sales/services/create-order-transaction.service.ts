@@ -12,9 +12,10 @@ import { findActiveStoreBranchData } from '@/features/sales/data/find-active-sto
 import { getLastSaleNumberData } from '@/features/sales/data/get-last-sale-number.data'
 import { getPosOrderContextData } from '@/features/sales/data/get-pos-order-context.data'
 import { reserveOrderInventoryData } from '@/features/sales/data/reserve-order-inventory.data'
+import { resolveOrderLinesData } from '@/features/sales/data/resolve-order-lines.data'
 import { validateVariantAvailabilityData } from '@/features/sales/data/validate-variant-availability.data'
 import { pricePosCartService } from '@/features/sales/services/price-pos-cart.service'
-import type { PosOrderInput, PosOrderResult } from '@/features/sales/types'
+import type { CreateOrderTransactionInput, PosOrderResult } from '@/features/sales/types'
 import type { OfflineSaleWarning } from '@/features/sales/types/pos-order-rules.types'
 import { checkPaymentMethodsAllowed } from '@/features/sales/utils/check-payment-methods-allowed'
 import { createOrderEventData } from '@/features/sales/utils/create-order-event-data'
@@ -23,14 +24,28 @@ import { buildLineCampaigns } from '@/features/sales/utils/line-campaigns'
 import { PosOrderError } from '@/features/sales/utils/pos-order-error'
 import { resolveOfflineMoment } from '@/features/sales/utils/resolve-offline-moment'
 import { validatePosPayments } from '@/features/sales/utils/validate-pos-payments'
+import { GUEST_ORDER_ERROR_MESSAGES } from '@/features/storefront/orders/constants/guest-order.messages'
 import { prisma } from '@/lib/prisma'
 
 /**
- * Create POS Order Transaction
+ * Create Order Transaction
  *
- * Executes the full POS order creation inside a single Prisma transaction.
- * This is the core business logic layer — it decides WHICH steps to run
- * based on checkoutMode, delegating each step to a focused data function.
+ * The single way a sale is created, for both channels (point 12): the POS
+ * (createPosOrderService) and the storefront (createStorefrontOrderService, a
+ * RESERVED order without payments). Executes everything inside one Prisma
+ * transaction and decides WHICH steps to run based on checkoutMode, delegating
+ * each step to a focused data function.
+ *
+ * Channel differences are options, never a second implementation:
+ * - who the order belongs to (createOrderData: cashier vs buyer/guest);
+ * - initial fulfillment state and notes (createOrderFulfillmentsData);
+ * - offline replays, payments and expired-lot confirmation only come from the POS.
+ *
+ * ─── Lines (the server never trusts the client's product) ──────────────────
+ *
+ * 0. resolveOrderLinesData — each line takes its variant's real productId; lines of
+ *    deleted variants or non-ACTIVE products are rejected (offline: a warning,
+ *    the goods already left).
  *
  * ─── Pricing (the server never trusts amounts from the screen) ─────────────
  *
@@ -86,16 +101,17 @@ import { prisma } from '@/lib/prisma'
  * - variantIds are sorted alphabetically before locking in addOrderPaymentData
  *   to prevent deadlocks on concurrent transactions touching the same variants.
  * - saleNumber is generated OUTSIDE the transaction to avoid holding a gap lock
- *   on the orders table. P2002 collisions are handled by the retry loop in
- *   createPosOrderService.
+ *   on the orders table. P2002 collisions are handled by withSaleNumberRetry in
+ *   both channel services.
  *
- * Called by: createPosOrderService
+ * Called by: createPosOrderService, createStorefrontOrderService
  */
-export async function createPosOrderTransaction(
-  userId: string,
-  orderInput: PosOrderInput
-): Promise<PosOrderResult> {
-  const { storeId, branchId, items, checkoutMode = 'PAID', payments = [], fulfillmentType = 'PICKUP' } = orderInput
+export async function createOrderTransaction({
+  channel,
+  actorUserId,
+  orderInput,
+}: CreateOrderTransactionInput): Promise<PosOrderResult> {
+  const { storeId, branchId, checkoutMode = 'PAID', payments = [], fulfillmentType = 'PICKUP' } = orderInput
 
   const moment = resolveOfflineMoment(orderInput.offlineQueuedAt)
   const context = await getPosOrderContextData(storeId, branchId)
@@ -134,7 +150,7 @@ export async function createPosOrderTransaction(
     const branch = lockedBranches[0] ?? null
 
     if (!branch || branch.deletedAt || branch.storeId !== storeId) {
-      throw new Error(ORDER_ERROR_MESSAGES.NOT_FOUND)
+      throw new Error(channel === 'STOREFRONT' ? GUEST_ORDER_ERROR_MESSAGES.BRANCH_NOT_FOUND : ORDER_ERROR_MESSAGES.NOT_FOUND)
     }
 
     if (fulfillmentType === 'DELIVERY' && !branch.supportsDelivery) {
@@ -153,6 +169,16 @@ export async function createPosOrderTransaction(
     if (moment.tooOld && moment.queuedAt) {
       warnings.push({ code: 'QUEUED_TOO_OLD', queuedAt: moment.queuedAt.toISOString() })
     }
+
+    // 0. Real product per line; only ACTIVE products and live variants are sold
+    const { items, unavailableProducts } = await resolveOrderLinesData(tx, storeId, orderInput.items)
+    if (unavailableProducts.length > 0) {
+      if (!moment.offline) {
+        throw new PosOrderError(ORDER_ERROR_MESSAGES.PRODUCT_UNAVAILABLE, { product: unavailableProducts.join(', ') })
+      }
+      for (const productName of unavailableProducts) warnings.push({ code: 'PRODUCT_UNAVAILABLE', productName })
+    }
+    const resolvedInput = { ...orderInput, items }
 
     // 1–2. Price every line and compute totals — same service the cart preview uses
     const { lines: pricedLines, totals } = await pricePosCartService({
@@ -233,8 +259,8 @@ export async function createPosOrderTransaction(
     // 5. Create the Order record
     const createdOrder = await createOrderData({
       tx,
-      userId,
-      orderInput,
+      actor: { channel, actorUserId },
+      orderInput: resolvedInput,
       saleNumber,
       subtotal: new Prisma.Decimal(totals.subtotal),
       discountTotal: new Prisma.Decimal(totals.discountTotal),
@@ -248,7 +274,8 @@ export async function createPosOrderTransaction(
     const fulfillmentMap = await createOrderFulfillmentsData({
       tx,
       orderId: createdOrder.id,
-      orderInput,
+      channel,
+      orderInput: resolvedInput,
     })
 
     // 7. Create items with snapshots — createOrderItemsData returns the
@@ -274,7 +301,7 @@ export async function createPosOrderTransaction(
         orderId: createdOrder.id,
         branchId,
         payments: paymentResult.payments,
-        createdByUserId: userId,
+        createdByUserId: actorUserId,
         forceInventoryDeduction: moment.offline,
         askBeforeExpired: !moment.offline,
         confirmExpiredVariantIds: orderInput.confirmExpiredVariantIds,
@@ -316,7 +343,7 @@ export async function createPosOrderTransaction(
           orderId: createdOrder.id,
           branchId,
           payments: paymentResult.payments,
-          createdByUserId: userId,
+          createdByUserId: actorUserId,
         })
       }
     }
@@ -329,7 +356,7 @@ export async function createPosOrderTransaction(
           orderId: createdOrder.id,
           branchId,
           payments: paymentResult.payments,
-          createdByUserId: userId,
+          createdByUserId: actorUserId,
           skipInventoryDeduction: true,
         })
       }
@@ -340,10 +367,10 @@ export async function createPosOrderTransaction(
 
     // 9. Audit event
     await tx.orderEvent.create({
-      data: createOrderEventData(createdOrder.id, userId, {
+      data: createOrderEventData(createdOrder.id, actorUserId, {
         eventType: 'CREATED',
         metadata: {
-          channel: 'POS',
+          channel,
           itemCount: items.length,
           total: totals.total,
           branchId,

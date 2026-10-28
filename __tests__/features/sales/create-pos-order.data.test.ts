@@ -74,7 +74,7 @@ beforeAll(async () => {
   });
 
   const product = await prisma.product.create({
-    data: {
+    data: { status: 'ACTIVE',
       name: 'Test Product',
       slug: 'test-product',
       storeId: store.id,
@@ -84,7 +84,7 @@ beforeAll(async () => {
   testProductId = product.id;
 
   const productWithTracking = await prisma.product.create({
-    data: {
+    data: { status: 'ACTIVE',
       name: 'Test Product With Tracking',
       slug: 'test-product-tracking',
       storeId: store.id,

@@ -28,6 +28,8 @@ export function describeOfflineWarnings(warnings: OfflineSaleWarning[]): Offline
         return { key: 'methodNotEnabled', values: { method: warning.method } }
       case 'QUEUED_TOO_OLD':
         return { key: 'queuedTooOld', values: { queuedAt: warning.queuedAt } }
+      case 'PRODUCT_UNAVAILABLE':
+        return { key: 'productUnavailable', values: { product: warning.productName } }
     }
   })
 }

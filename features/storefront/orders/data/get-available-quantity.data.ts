@@ -3,7 +3,9 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import type { PrismaTransactionClient } from '@/features/global/types'
 import { getUnsellableBatchQuantitiesData } from '@/features/product-expiry/data/get-unsellable-batch-quantities.data'
 import { computeSellableStock } from '@/features/product-expiry/utils/plan-batch-movements'
+import { ORDER_ERROR_MESSAGES } from '@/features/sales/constants/messages'
 import { sumActiveReservedQuantity } from '@/features/sales/data/sum-active-reserved-quantity.data'
+import { PosOrderError } from '@/features/sales/utils/pos-order-error'
 import { prisma } from '@/lib/prisma'
 
 type TxOrClient = PrismaTransactionClient | PrismaClient
@@ -146,7 +148,7 @@ export async function getAvailableQuantityData(
  * for the lifetime of that transaction.
  *
  * @throws Error - "Variant not found" if the variant doesn't exist
- * @throws Error - "Insufficient stock" if available < requestedQuantity
+ * @throws PosOrderError(INSUFFICIENT_STOCK) if available < requestedQuantity
  */
 export async function validateAvailableStockData(
   variantId: string,
@@ -170,8 +172,16 @@ export async function validateAvailableStockData(
   }
 
   if (available < requestedQuantity) {
-    throw new Error(
-      `Insufficient stock for variant ${variantId} at branch ${branchId}. Available: ${available}, Requested: ${requestedQuantity}`
-    )
+    // Same message as a POS sale without stock (point 11), so the buyer or the
+    // cashier reads which product, how many are left and how many are reserved
+    const [variant, reserved] = await Promise.all([
+      tx.productVariant.findUnique({ where: { id: variantId }, select: { product: { select: { name: true } } } }),
+      sumActiveReservedQuantity(tx, variantId, branchId),
+    ])
+    throw new PosOrderError(ORDER_ERROR_MESSAGES.INSUFFICIENT_STOCK, {
+      product: variant?.product.name ?? '',
+      available,
+      reserved,
+    })
   }
 }

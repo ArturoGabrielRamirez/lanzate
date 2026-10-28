@@ -43,14 +43,14 @@ export interface PosDeliveryAddress {
  */
 export interface PosOrderItemInput {
   /**
-   * Product variant ID
-   * Maps to OrderItem.variantId (nullable in DB for simple products)
+   * Product variant ID — every line sells a catalog variant (point 12).
+   * Maps to OrderItem.variantId
    */
-  variantId: string | null;
+  variantId: string;
 
   /**
-   * Product ID (required for DB relation)
-   * Maps to OrderItem.productId
+   * Product ID — the server replaces it with the variant's real product before
+   * pricing or saving anything (point 12). Maps to OrderItem.productId
    */
   productId: string;
 
@@ -61,18 +61,10 @@ export interface PosOrderItemInput {
   quantity: number;
 
   /**
-   * Price per unit at time of sale (sent from client for reference, overridden by DB price for variants)
-   * NOTE: Server fetches the actual price from DB for any item with variantId.
-   * For items with variantId=null (custom/service items), customUnitPrice is used instead.
+   * Price per unit the screen showed — reference only, the server prices every
+   * line from the DB.
    */
   price: number;
-
-  /**
-   * Custom unit price — only used when variantId is null (precio libre)
-   * Set by the cashier for custom/service items with no product variant in the system.
-   * Trusted server-side since there is no DB price to look up.
-   */
-  customUnitPrice?: number;
 
   /**
    * Fulfillment group key — for mixed fulfillment (items taken now + items shipped later)
@@ -242,10 +234,55 @@ export interface PosOrderResult {
 
 
 
+export type OrderChannel = 'POS' | 'STOREFRONT'
+
+/** Storefront also sells digital products (no branch delivery rules, no shipping). */
+export type OrderFulfillmentType = PosFulfillmentType | 'DIGITAL'
+
+/**
+ * Order Creation Input (point 12)
+ *
+ * What createOrderTransaction needs from either channel: the POS input plus the
+ * storefront-only fulfillment fields. The storefront maps its own input into it.
+ */
+export interface OrderCreationInput extends Omit<PosOrderInput, 'fulfillmentType'> {
+  fulfillmentType?: OrderFulfillmentType
+  pickupNotes?: string
+  deliveryNotes?: string
+}
+
+export interface CreateOrderTransactionInput {
+  channel: OrderChannel
+  /** POS: the cashier. Storefront: the buyer, null for guests. */
+  actorUserId: string | null
+  orderInput: OrderCreationInput
+}
+
+/** Lines with the variant's real productId, plus products that can't be sold any more. */
+export interface ResolvedOrderLines<TItem> {
+  items: TItem[]
+  /** Names of products with a deleted variant or not ACTIVE (draft, archived). */
+  unavailableProducts: string[]
+}
+
+export interface WithSaleNumberRetryOptions<T> {
+  run: () => Promise<T>
+  /** Looks up the order by clientReferenceId — null when the client sent none. */
+  findExisting: (() => Promise<T | null>) | null
+  maxRetries: number
+  failureMessage: string
+}
+
+/** Who an order belongs to, per channel (Order.userId / createdByUserId / customerUserId). */
+export interface OrderActor {
+  channel: OrderChannel
+  actorUserId: string | null
+}
+
 export interface CreateOrderDataInput {
   tx: PrismaTransactionClient
-  userId: string
-  orderInput: PosOrderInput
+  actor: OrderActor
+  orderInput: OrderCreationInput
   saleNumber: number
   /** Σ list price × qty (before discounts). */
   subtotal: Prisma.Decimal
@@ -269,7 +306,8 @@ export interface AddOrderPaymentDataInput {
     /** Stored as OrderPayment.metadata (e.g. cash change: { tendered, change }). */
     metadata?: Record<string, unknown>
   }>
-  createdByUserId: string
+  /** null for orders nobody from the store created (storefront). */
+  createdByUserId: string | null
   /**
    * When true, skips inventory deduction even if payment status becomes terminal.
    * Use for PREORDER orders where stock does not yet exist.
@@ -330,7 +368,7 @@ export interface ReserveOrderInventoryDataInput {
   orderId: string
   /** orderItemId per variantId — built after createOrderItemsData */
   orderItems: Array<{ id: string; variantId: string | null }>
-  items: PosOrderItemInput[]
+  items: Array<{ variantId: string; quantity: number }>
   branchId: string
 }
 
@@ -355,7 +393,8 @@ export interface CreateOrderItemsDataInput {
 export interface CreateOrderFulfillmentsDataInput {
   tx: import('@/features/global/types').PrismaTransactionClient
   orderId: string
-  orderInput: PosOrderInput
+  channel: OrderChannel
+  orderInput: OrderCreationInput
 }
 
 

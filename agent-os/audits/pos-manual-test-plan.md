@@ -364,6 +364,44 @@ El stock del Yogur es 11, la suma de los lotes. Cada prueba parte de esta prepar
 
 ---
 
+## Punto 12 — Una sola creación de ventas
+
+**Preparación:**
+- **Remera** a $1.000 y **Taza** a $800 con la campaña "Taza 50%". Los dos productos, activos.
+- Una sucursal que hace retiro y envío.
+- Para 12.7, una segunda sucursal que solo hace retiro.
+
+Casi todo debería verse **igual que antes**: el punto cambia cómo se crea la venta por dentro, no la pantalla.
+
+### 12-A. Nada cambió para lo normal
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| 12.1 | Venta del POS | Vendé 2 Tazas + 1 Remera en efectivo | Total $1.800. Ticket, detalle de la orden y "Descuento · Taza 50%" como siempre | |
+| 12.2 | Pedido online | Comprá lo mismo en la tienda, con retiro | Total $1.800. La orden aparece "Sin pagar", con el retiro "En preparación" y la reserva del stock | |
+| 12.3 | Pedido online con envío | Comprá con envío | El costo de envío es el de siempre (sucursal → tienda). La entrega queda "Esperando courier" | |
+| 12.4 | Pago con MP | Pagá con Mercado Pago un pedido online | Se descuenta el stock al aprobarse el pago (punto 11) | |
+
+### 12-B. Lo que ahora se bloquea
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| 12.5 | Producto archivado en el POS | Cargá una Remera en el carrito. En otra pestaña, archivá la Remera. Cobrá | *"Remera ya no está a la venta (se archivó o se borró). Sacalo del carrito y volvé a cobrar."* No se crea la venta | |
+| 12.6 | Producto archivado en la tienda | Con la Remera en el carrito de la tienda, archivala desde el panel. Confirmá el pedido | El mismo mensaje. No se crea el pedido | |
+| 12.7 | Envío a una sucursal que no hace envíos | En el checkout de la tienda elegí envío. Antes de confirmar, desactivá el envío de esa sucursal desde el panel. Confirmá | *"La sucursal elegida no admite esta forma de entrega."* | |
+| 12.8 | Tienda online apagada | Con el checkout abierto, apagá la tienda online desde Configuración → General. Confirmá el pedido | *"La tienda online está cerrada por el momento."* Los pedidos que ya existían siguen igual, incluido el pago con MP | |
+| 12.9 | Sin stock al reservar | En dos pestañas de la tienda pedí la última unidad de un producto con stock. Confirmá en las dos | La segunda dice *"Sin stock suficiente de …: no quedan unidades para vender (1 reservada por pedidos)."* Antes salía un error en inglés | |
+| 12.10 | Seña sin stock en el POS | Cobrá una seña de más unidades de las que hay | El mismo mensaje en español | |
+
+### 12-C. Sin conexión y doble clic
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| 12.11 | Archivado mientras estabas sin conexión | Sin conexión vendé una Remera. Archivá la Remera desde otro dispositivo. Volvé a conectarte | La venta sube igual. En el detalle, el aviso dice que la Remera ya no estaba a la venta, pero se registró porque la mercadería ya había salido | |
+| 12.12 | Doble clic en "Confirmar pedido" | En la tienda, hacé doble clic rápido en confirmar | Se crea **un solo** pedido, sin error | |
+
+---
+
 ## Cruce POS ↔ tienda online
 
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |

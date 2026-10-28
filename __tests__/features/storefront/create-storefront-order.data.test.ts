@@ -1,7 +1,8 @@
 ﻿import { Prisma } from '@prisma/client'
 import { describe, it, expect, beforeAll, afterAll } from 'bun:test'
 
-import { createStorefrontOrderData } from '@/features/storefront/orders/data/create-storefront-order.data'
+import { ORDER_ERROR_MESSAGES } from '@/features/sales/constants/messages'
+import { createStorefrontOrderService } from '@/features/storefront/orders/services/create-storefront-order.service'
 import { prisma } from '@/lib/prisma'
 
 const testUserEmail = 'storefront-order-test@example.com'
@@ -69,7 +70,7 @@ beforeAll(async () => {
   testBranchId = branch.id
 
   const product = await prisma.product.create({
-    data: {
+    data: { status: 'ACTIVE',
       name: 'SF Product',
       slug: 'sf-product',
       storeId: store.id,
@@ -121,23 +122,16 @@ afterAll(async () => {
   })
 })
 
-describe('createStorefrontOrderData', () => {
+describe('createStorefrontOrderService', () => {
   it('should create storefront order and reserve stock without deducting inventory', async () => {
-    const result = await createStorefrontOrderData({
-      userId: testUserId,
-      storeShippingFlatRate: null,
-      storeShippingFreeAbove: null,
-      taxRate: 0,
-      minimumOrderAmount: null,
-      input: {
+    const result = await createStorefrontOrderService(testUserId, {
         storeId: testStoreId,
         branchId: testBranchId,
         fulfillment: { type: 'PICKUP' },
         items: [
           { variantId: testVariantId, productId: testProductId, quantity: 3 },
         ],
-      },
-    })
+      })
 
     expect(result.orderId).toBeDefined()
     expect(result.paymentStatus).toBe('UNPAID')
@@ -162,24 +156,18 @@ describe('createStorefrontOrderData', () => {
   it('should prevent over-reserving beyond available stock', async () => {
     // Existing reservation from previous test: 3 out of 10, leaving 7 available
     try {
-      await createStorefrontOrderData({
-        userId: testUserId,
-        storeShippingFlatRate: null,
-        storeShippingFreeAbove: null,
-        taxRate: 0,
-        minimumOrderAmount: null,
-        input: {
+      await createStorefrontOrderService(testUserId, {
           storeId: testStoreId,
           branchId: testBranchId,
           fulfillment: { type: 'PICKUP' },
           items: [
             { variantId: testVariantId, productId: testProductId, quantity: 8 },
           ],
-        },
-      })
+        })
       throw new Error('Expected insufficient stock error')
     } catch (error) {
-      expect((error as Error).message).toContain('Insufficient stock')
+      // Point 12: same i18n stock message as the POS (product, available, reserved)
+      expect((error as Error).message).toBe(ORDER_ERROR_MESSAGES.INSUFFICIENT_STOCK)
     }
   })
 })

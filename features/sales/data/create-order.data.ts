@@ -13,11 +13,15 @@ import type { CreateOrderDataInput } from '@/features/sales/types/order-creation
  * placedAt/createdAt take the moment the sale happened (the offline moment for
  * queued sales) so lists and analytics place it where it really occurred.
  *
- * customerUserId is set to storeCustomerId when present, otherwise null.
- * createdByUserId is always the logged-in cashier (userId).
+ * Who the order belongs to depends on the channel (point 12):
+ * - POS: userId = createdByUserId = the cashier; customerUserId null (the
+ *   customer, if any, is storeCustomerId).
+ * - STOREFRONT: userId = customerUserId = the buyer (null for guests);
+ *   createdByUserId null — nobody from the store created it.
  */
 export async function createOrderData(input: CreateOrderDataInput): Promise<Order> {
-  const { tx, userId, orderInput, saleNumber, subtotal, discountTotal, taxTotal, shippingTotal, total, placedAt } = input
+  const { tx, actor, orderInput, saleNumber, subtotal, discountTotal, taxTotal, shippingTotal, total, placedAt } = input
+  const isPos = actor.channel === 'POS'
   const {
     storeId,
     branchId,
@@ -45,15 +49,15 @@ export async function createOrderData(input: CreateOrderDataInput): Promise<Orde
 
   return tx.order.create({
     data: {
-      userId,
+      userId: actor.actorUserId,
       storeId,
       branchId,
-      channel: 'POS',
+      channel: actor.channel,
       saleNumber,
-      clientReferenceId,
+      clientReferenceId: clientReferenceId ?? null,
       posDeviceId,
-      createdByUserId: userId,
-      customerUserId: null,           // anonymous by default — no customerUser FK yet
+      createdByUserId: isPos ? actor.actorUserId : null,
+      customerUserId: isPos ? null : actor.actorUserId,
       storeCustomerId: storeCustomerId ?? null,
       customerName,
       customerEmail,

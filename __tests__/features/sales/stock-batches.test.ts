@@ -163,9 +163,9 @@ beforeAll(async () => {
   const store = await prisma.store.create({ data: { name: 'Stock Lotes', subdomain: 'stock-lotes-test', ownerId: user.id } })
   const branch = await prisma.branch.create({ data: { name: 'Main', storeId: store.id, isMain: true } })
   await prisma.branchPaymentMethod.createMany({ data: [{ branchId: branch.id, method: 'CASH' }] })
-  const remera = await prisma.product.create({ data: { name: 'Remera', slug: 'remera-stock', storeId: store.id } })
+  const remera = await prisma.product.create({ data: { status: 'ACTIVE', name: 'Remera', slug: 'remera-stock', storeId: store.id } })
   const remeraV = await prisma.productVariant.create({ data: { sku: 'STK-REMERA', price: 100, productId: remera.id } })
-  const yogur = await prisma.product.create({ data: { name: 'Yogur', slug: 'yogur-stock', storeId: store.id, tracksExpiry: true } })
+  const yogur = await prisma.product.create({ data: { status: 'ACTIVE', name: 'Yogur', slug: 'yogur-stock', storeId: store.id, tracksExpiry: true } })
   const yogurV = await prisma.productVariant.create({ data: { sku: 'STK-YOGUR', price: 100, productId: yogur.id } })
   userId = user.id
   storeId = store.id

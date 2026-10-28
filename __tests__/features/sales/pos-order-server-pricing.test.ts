@@ -64,7 +64,7 @@ async function createStoreWithVariant(email: string, suffix: string, price: numb
     ],
   })
   const product = await prisma.product.create({
-    data: { name: `Remera ${suffix}`, slug: `remera-${suffix}`, storeId: store.id, trackInventory: false },
+    data: { status: 'ACTIVE', name: `Remera ${suffix}`, slug: `remera-${suffix}`, storeId: store.id, trackInventory: false },
   })
   const variant = await prisma.productVariant.create({ data: { sku: `PRC-${suffix}`.toUpperCase(), price, productId: product.id } })
   return { user, store, branch, product, variant }
@@ -268,7 +268,7 @@ describe('POS server pricing — offline replays', () => {
   })
 
   it('deducts stock for a short offline sale once, even after the missing payment arrives', async () => {
-    const tracked = await prisma.product.create({ data: { name: 'Taza', slug: 'taza-pricing', storeId, trackInventory: true } })
+    const tracked = await prisma.product.create({ data: { status: 'ACTIVE', name: 'Taza', slug: 'taza-pricing', storeId, trackInventory: true } })
     const trackedVariant = await prisma.productVariant.create({ data: { sku: 'PRC-TAZA', price: 1000, productId: tracked.id } })
     await prisma.variantInventory.create({ data: { variantId: trackedVariant.id, branchId, quantity: 10 } })
 

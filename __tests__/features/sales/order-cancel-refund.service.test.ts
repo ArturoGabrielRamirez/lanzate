@@ -4,7 +4,7 @@ import { describe, it, expect, beforeAll, afterAll } from 'bun:test'
 import { cancelOrderService } from '@/features/sales/services/cancel-order.service'
 import { createOrderRefundService } from '@/features/sales/services/create-order-refund.service'
 import { createPosOrderService } from '@/features/sales/services/create-pos-order.service'
-import { createStorefrontOrderData } from '@/features/storefront/orders/data/create-storefront-order.data'
+import { createStorefrontOrderService } from '@/features/storefront/orders/services/create-storefront-order.service'
 import { prisma } from '@/lib/prisma'
 
 const testUserEmail = 'order-cancel-refund-test@example.com'
@@ -98,7 +98,7 @@ beforeAll(async () => {
   testBranchId = branch.id
 
   const product = await prisma.product.create({
-    data: {
+    data: { status: 'ACTIVE',
       name: 'Order Product',
       slug: 'order-product',
       storeId: store.id,
@@ -164,19 +164,12 @@ afterAll(async () => {
 
 describe('Order cancellation + refunds', () => {
   it('should cancel storefront order and release reservations', async () => {
-    const sf = await createStorefrontOrderData({
-      userId: testUserId,
-      storeShippingFlatRate: null,
-      storeShippingFreeAbove: null,
-      taxRate: 0,
-      minimumOrderAmount: null,
-      input: {
+    const sf = await createStorefrontOrderService(testUserId, {
         storeId: testStoreId,
         branchId: testBranchId,
         fulfillment: { type: 'PICKUP' },
         items: [{ variantId: testVariantId, productId: testProductId, quantity: 2 }],
-      },
-    })
+      })
 
     const reservationBefore = await getReservation(sf.orderId, testVariantId)
     expect(reservationBefore?.status).toBe('ACTIVE')

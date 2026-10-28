@@ -45,7 +45,8 @@ Forma de trabajo: **un punto por vez** → lo planificamos en detalle → lo apr
     - Se saltean los lotes vencidos y se descuenta lo que haya si no alcanzan.
     - Cancelar o devolver repone los lotes.
     - Plan: `agent-os/audits/pos-point-11-stock-batches.md`.
-12. **Unificar la creación de ventas.** POS y tienda online pasan de dos funciones casi iguales a una sola, con las diferencias de cada canal como opciones.
+12. ✅ **Unificar la creación de ventas.** POS y tienda online pasan de dos funciones casi iguales a una sola, con las diferencias de cada canal como opciones.
+    - Plan: `agent-os/audits/pos-point-12-unified-order-creation.md`.
 13. **Pagos posteriores.**
     - Los empleados con permiso pueden registrar, anular y cambiar pagos (hoy solo el dueño).
     - "Cambiar método" deja de fallar en ventas completadas.

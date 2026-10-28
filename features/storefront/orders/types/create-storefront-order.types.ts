@@ -47,19 +47,6 @@ export interface CreateStorefrontOrderResult {
   paymentStatus: string
 }
 
-export interface CreateStorefrontOrderDataInput {
-  userId: string | null
-  input: CreateStorefrontOrderInput
-  /** Store-level flat shipping rate (from StoreCheckoutSettings); branch-level rate takes precedence */
-  storeShippingFlatRate: number | null
-  /** Store-level free-shipping threshold (from StoreCheckoutSettings); branch-level threshold takes precedence */
-  storeShippingFreeAbove: number | null
-  /** Store tax rate (0–100), applied on products like in the POS. */
-  taxRate: number
-  /** Minimum products amount after discounts (StoreCheckoutSettings), null = none. */
-  minimumOrderAmount: number | null
-}
-
 /** Input for the pure computeShippingTotal helper */
 export interface ComputeShippingTotalInput {
   fulfillmentType: string

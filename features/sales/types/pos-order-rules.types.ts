@@ -35,6 +35,7 @@ export type OfflineSaleWarning =
   | { code: 'BELOW_MINIMUM'; minimum: number }
   | { code: 'METHOD_NOT_ENABLED'; method: string }
   | { code: 'QUEUED_TOO_OLD'; queuedAt: string }
+  | { code: 'PRODUCT_UNAVAILABLE'; productName: string }
 
 export interface ValidatePosPaymentsInput {
   checkoutMode: PosCheckoutMode
