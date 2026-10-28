@@ -20,5 +20,14 @@ export function getActivityDetail(details: string | null, metadata: unknown): Ac
     return metadata.detail as unknown as ActivityDetail;
   }
   const legacyKey = details ? LEGACY_DETAIL_KEYS[details] : undefined;
-  return legacyKey ? { key: legacyKey } : null;
+  if (legacyKey) return { key: legacyKey };
+
+  // Older entries have no `detail`, but some saved plain data in `metadata`.
+  if (isRecord(metadata)) {
+    if (typeof metadata.operation === 'string' && typeof metadata.count === 'number') {
+      return { key: `bulk_${metadata.operation}`, params: { count: metadata.count } };
+    }
+    if (metadata.source === 'navi') return { key: 'byNavi' };
+  }
+  return null;
 }

@@ -26,6 +26,7 @@ export async function deleteVariantAction(variantId: string, subdomain: string) 
 
     fireLog({
       userId: dbUser.id,
+      storeId: accessContext.store.id,
       action: ACTIVITY_ACTIONS.VARIANT_DELETED,
       entityType: ENTITY_TYPES.VARIANT,
       entityId: variantId,

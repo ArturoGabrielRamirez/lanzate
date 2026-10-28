@@ -6,9 +6,9 @@ import { useState } from 'react';
 
 import { ACTIVITY_LOG_ROW_GRID_CLASSNAME } from '@/features/activity-log/constants';
 import { ENTITY_BADGE_VARIANT, ENTITY_ROUTES, FALLBACK_BADGE_VARIANT } from '@/features/activity-log/constants/activity-log-ui.constants';
+import { useActivityDetailText } from '@/features/activity-log/hooks/use-activity-detail-text';
 import type { ActivityLogEntryCardProps } from '@/features/activity-log/types';
 import { truncateId } from '@/features/activity-log/utils';
-import { getActivityDetail } from '@/features/activity-log/utils/activity-detail';
 import { Avatar } from '@/features/global/components/avatar/avatar';
 import { Badge } from '@/features/global/components/badge/badge';
 import {
@@ -27,6 +27,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/features/shadcn/components/ui/tooltip';
+import { cn } from '@/features/shadcn/utils/cn';
 import { Link } from '@/i18n/navigation';
 
 export function ActivityLogCardRow({ entry, subdomain }: ActivityLogEntryCardProps) {
@@ -41,8 +42,7 @@ export function ActivityLogCardRow({ entry, subdomain }: ActivityLogEntryCardPro
   const avatarFallback = displayName?.[0] ?? entry.user.email[0] ?? '?';
   const entityLabel = tEntity.has(entry.entityType as never) ? tEntity(entry.entityType as never) : entry.entityType;
   const actionLabel = t.has(`actions.${entry.action}` as never) ? t(`actions.${entry.action}` as never) : entry.action;
-  const detail = getActivityDetail(entry.details, entry.metadata);
-  const detailText = detail ? t(`details.${detail.key}` as never, detail.params as never) : entry.details;
+  const detailText = useActivityDetailText(entry);
   const badgeVariant = ENTITY_BADGE_VARIANT[entry.entityType] ?? FALLBACK_BADGE_VARIANT;
   const relativeTime = formatTimeAgo(entry.createdAt, locale);
   const fullDate = new Date(entry.createdAt).toLocaleString(locale);
@@ -92,8 +92,8 @@ export function ActivityLogCardRow({ entry, subdomain }: ActivityLogEntryCardPro
       {/* Desktop: Column 3 — Entity ID */}
       <BaseCardContent className="hidden md:flex items-center">
         <span
-          className="font-mono text-xs text-muted-foreground truncate"
-          title={entry.entityId ?? ''}
+          className={cn('text-xs text-muted-foreground truncate', !entry.entityName && 'font-mono')}
+          title={entry.entityName ?? entry.entityId ?? ''}
         >
           {entry.entityName ?? (entry.entityId ? truncateId(entry.entityId) : '—')}
         </span>
