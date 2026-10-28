@@ -3125,6 +3125,7 @@
       "trackedSection": {
         "empty": "No products with expiry tracking registered.",
         "searchNoResults": "No products match your search.",
+        "clearSearch": "Clear search",
         "noBatches": "No active batches registered.",
         "searchLabel": "Search product",
         "searchPlaceholder": "Search by name…",
