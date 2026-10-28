@@ -3526,6 +3526,10 @@
     }
   },
   "global": {
+    "errorState": {
+      "title": "No pudimos cargar esta sección",
+      "retry": "Reintentar"
+    },
     "loading": "Cargando...",
     "stepNavigation": {
       "back": "Anterior",

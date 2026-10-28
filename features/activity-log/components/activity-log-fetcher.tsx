@@ -2,6 +2,7 @@ import { getActivityLogsAction } from '@/features/activity-log/actions';
 import { ActivityLogContainer } from '@/features/activity-log/components/activity-log-container';
 import type { ActivityLogFetcherProps } from '@/features/activity-log/types';
 import { parseActivityLogParams } from '@/features/activity-log/utils';
+import { ErrorState } from '@/features/global/components/error-state/error-state';
 
 /**
  * ActivityLogFetcher Component
@@ -10,8 +11,7 @@ import { parseActivityLogParams } from '@/features/activity-log/utils';
  * getActivityLogsAction, and renders ActivityLogContainer with initial
  * data. Designed to be wrapped in a <Suspense> boundary.
  *
- * On error, renders an inline error card matching the ProductListFetcher
- * error-display pattern.
+ * On error, renders the global ErrorState with a retry button.
  */
 export async function ActivityLogFetcher({
   storeId,
@@ -32,15 +32,7 @@ export async function ActivityLogFetcher({
   });
 
   if (result.hasError || !result.payload) {
-    return (
-      <div className="container mx-auto py-8">
-        <div className="rounded-lg border border-destructive/50 bg-destructive/10 p-4">
-          <p className="text-destructive">
-            Failed to load activity log. Please try again.
-          </p>
-        </div>
-      </div>
-    );
+    return <ErrorState />;
   }
 
   return (

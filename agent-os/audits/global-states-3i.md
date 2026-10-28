@@ -75,3 +75,11 @@ La 4 depende de la 2 (usa `ErrorState`); las 1 y 3 son independientes. Se prueba
 2. **Reintentar en `ErrorState`**: ¿botón que hace `router.refresh()` (recomendado) o solo el mensaje?
 3. **Rama 4**: ¿entra en 3i o la dejamos como `feature/` aparte, más adelante? Recomiendo hacerla después de la 2.
 4. **Fetchers sin manejo de error**: ¿los arreglo todos dentro de la rama 2 (recomendado) o solo los que hoy dan pantalla en blanco?
+
+## 5. Corrección al revisar los fetchers (rama 2)
+El análisis decía que ~27 fetchers no manejaban el error. Al leerlos uno por uno, la situación es mejor:
+- **Detalle de producto, variante y orden (~17):** ya manejan el fallo con `notFound()`. Funciona, pero un error real de base de datos se muestra como 404. Distinguir "no existe" de "falló" se resuelve con `error.tsx` (rama 4), no acá.
+- **Alertas opcionales (stock, contracargo, venta sin conexión, ajustes de alertas):** devuelven `null` a propósito.
+- **MercadoPago (saldo y cobros):** capturan el error y no muestran nada, a propósito.
+- **Sucursal (actividad, actividad de hoy, detalle) y vencimientos sin seguimiento:** llaman a la capa de datos sin `try/catch`. Si falla, la excepción llega al límite de ruta, que hoy no existe (rama 4).
+- **Fallos que sí se mostraban mal o con texto fijo:** actividad y notificaciones (en inglés fijo), lotes de un producto (mostraba "sin lotes"). Se arreglan en la rama 2.
