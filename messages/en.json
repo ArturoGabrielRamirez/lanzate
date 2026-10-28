@@ -2523,7 +2523,13 @@
             "aliasLabel": "MercadoPago Alias",
             "paymentLinkLabel": "Payment link",
             "commissionNote": "+2% Lanzate fee",
-            "noCommissionNote": "No Lanzate fee"
+            "noCommissionNote": "No Lanzate fee",
+            "transfersTitle": "Received transfers",
+            "transfersLoading": "Looking for transfers...",
+            "transfersEmpty": "No new transfers yet.",
+            "transfersUnknownPayer": "No payer info",
+            "transferMatched": "Transfer verified ✓",
+            "transferUnverifiedHint": "Can't find it? You can still charge it — it'll stay unverified."
           }
         },
         "noAddress": "No address",

@@ -2532,7 +2532,13 @@
             "aliasLabel": "Alias de MercadoPago",
             "paymentLinkLabel": "Link de pago",
             "commissionNote": "+2% comisión Lanzate",
-            "noCommissionNote": "Sin comisión de Lanzate"
+            "noCommissionNote": "Sin comisión de Lanzate",
+            "transfersTitle": "Transferencias recibidas",
+            "transfersLoading": "Buscando transferencias...",
+            "transfersEmpty": "Todavía no vemos ninguna transferencia nueva.",
+            "transfersUnknownPayer": "Sin datos de quién pagó",
+            "transferMatched": "Transferencia verificada ✓",
+            "transferUnverifiedHint": "¿No la encontrás? Podés cobrar igual, va a quedar sin verificar."
           }
         },
         "noAddress": "Sin dirección",

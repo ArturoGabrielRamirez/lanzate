@@ -22,6 +22,7 @@ import { Text } from '@/features/global/components/typography/text/text'
 import { Typography } from '@/features/global/components/typography/typography/typography'
 import { formatCurrency } from '@/features/global/utils/format-currency'
 import { MpDynamicQrBlock } from '@/features/marketplace/components/mp-dynamic-qr-block'
+import { MpTransferCandidatesList } from '@/features/marketplace/components/mp-transfer-candidates-list'
 import { BalanceBar } from '@/features/sales/components/checkout-form/balance-bar'
 import { AddressItem } from '@/features/sales/components/checkout-form/item-suffixes/address-item'
 import { BranchItem } from '@/features/sales/components/checkout-form/item-suffixes/branch-item'
@@ -677,6 +678,23 @@ export function CheckoutSingleStep({ orderTotal, storeId, showDeliveryError, bra
                               </a>
                             )}
                             <p className="text-xs text-muted-foreground">{tMpQr('noCommissionNote')}</p>
+                            {row.mpPaymentId ? (
+                              <p className="text-xs font-medium text-green-600">{tMpQr('transferMatched')}</p>
+                            ) : (
+                              <>
+                                <div className="my-1 border-t border-dashed border-border/60" />
+                                <MpTransferCandidatesList
+                                  storeId={storeId}
+                                  onSelect={(candidate) =>
+                                    updatePaymentRow(row.id, {
+                                      amount: candidate.amount.toFixed(2),
+                                      mpPaymentId: candidate.mpPaymentId,
+                                    })
+                                  }
+                                />
+                                <p className="text-xs text-muted-foreground">{tMpQr('transferUnverifiedHint')}</p>
+                              </>
+                            )}
                           </div>
                         )}
                       </div>
