@@ -6399,6 +6399,7 @@
       "fieldsChanged": "Changed: {fields}"
     },
     "fields": {
+      "variants": "variants",
       "name": "name",
       "description": "description",
       "slug": "URL",

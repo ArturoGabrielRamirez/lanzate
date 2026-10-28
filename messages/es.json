@@ -6405,6 +6405,7 @@
       "fieldsChanged": "Cambió: {fields}"
     },
     "fields": {
+      "variants": "variantes",
       "name": "nombre",
       "description": "descripción",
       "slug": "URL",
