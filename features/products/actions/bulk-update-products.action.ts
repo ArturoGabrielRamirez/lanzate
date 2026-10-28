@@ -108,6 +108,7 @@ export async function bulkUpdateProductsAction(
       action: ACTIVITY_ACTIONS.PRODUCT_BULK_UPDATED,
       entityType: ENTITY_TYPES.PRODUCT,
       entityId: 'BULK',
+      detail: { key: `bulk_${operation.type}`, params: { count } },
       metadata: { productIds, operation: operation.type, count },
     });
 

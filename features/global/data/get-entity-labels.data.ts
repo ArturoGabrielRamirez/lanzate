@@ -42,6 +42,24 @@ export async function getEntityLabelsData(refs: EntityRef[]): Promise<Map<string
       rows.forEach((r) => set('PRODUCT', r.id, r.name));
     })(),
     (async () => {
+      const ids = idsOf('VARIANT');
+      if (ids.length === 0) return;
+      const rows = await prisma.productVariant.findMany({
+        where: { id: { in: ids } },
+        select: { id: true, sku: true, product: { select: { name: true } } },
+      });
+      rows.forEach((r) => set('VARIANT', r.id, `${r.product.name} · ${r.sku}`));
+    })(),
+    (async () => {
+      const ids = idsOf('VARIANT');
+      if (ids.length === 0) return;
+      const rows = await prisma.productVariant.findMany({
+        where: { id: { in: ids } },
+        select: { id: true, sku: true, product: { select: { name: true } } },
+      });
+      rows.forEach((r) => set('VARIANT', r.id, `${r.product.name} · ${r.sku}`));
+    })(),
+    (async () => {
       const ids = idsOf('BRANCH');
       if (ids.length === 0) return;
       const rows = await prisma.branch.findMany({ where: { id: { in: ids } }, select: { id: true, name: true } });

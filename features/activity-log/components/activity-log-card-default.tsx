@@ -5,9 +5,9 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { ENTITY_BADGE_VARIANT, ENTITY_ROUTES, FALLBACK_BADGE_VARIANT } from '@/features/activity-log/constants/activity-log-ui.constants';
+import { useActivityDetailText } from '@/features/activity-log/hooks/use-activity-detail-text';
 import { type ActivityLogEntryCardDefaultProps } from '@/features/activity-log/types/activity-log.types';
 import { truncateId } from '@/features/activity-log/utils';
-import { getActivityDetail } from '@/features/activity-log/utils/activity-detail';
 import { Avatar } from '@/features/global/components/avatar/avatar';
 import { Badge } from '@/features/global/components/badge/badge';
 import {
@@ -33,8 +33,7 @@ export function ActivityLogCardDefault({ entry, subdomain }: ActivityLogEntryCar
   const displayName = entry.user.isAnonymized ? t('deletedUser') : entry.user.username;
   const avatarFallback = displayName?.[0] ?? entry.user.email[0] ?? '?';
   const actionLabel = t.has(`actions.${entry.action}` as never) ? t(`actions.${entry.action}` as never) : entry.action;
-  const detail = getActivityDetail(entry.details, entry.metadata);
-  const detailText = detail ? t(`details.${detail.key}` as never, detail.params as never) : entry.details;
+  const detailText = useActivityDetailText(entry);
   const badgeVariant = ENTITY_BADGE_VARIANT[entry.entityType] ?? FALLBACK_BADGE_VARIANT;
   const relativeTime = formatTimeAgo(entry.createdAt, locale);
   const [expanded, setExpanded] = useState(false);

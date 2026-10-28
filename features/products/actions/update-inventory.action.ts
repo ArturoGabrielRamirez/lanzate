@@ -64,9 +64,11 @@ export async function updateInventoryAction(input: InventoryUpdateInput) {
 
     fireLog({
       userId: dbUser.id,
+      storeId,
       action: ACTIVITY_ACTIONS.INVENTORY_UPDATED,
       entityType: ENTITY_TYPES.VARIANT,
       entityId: input.variantId,
+      detail: { key: 'inventorySet', params: { quantity: input.quantity } },
       metadata: { branchId: input.branchId, quantity: input.quantity },
     });
 
