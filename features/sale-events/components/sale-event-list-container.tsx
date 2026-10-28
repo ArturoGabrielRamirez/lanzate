@@ -10,7 +10,7 @@
 import { Tag } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
-import { Item } from '@/features/global/components/item/item';
+import { EmptyState } from '@/features/global/components/empty-state/empty-state';
 import { SaleEventsTable } from '@/features/sale-events/components/sale-events-table';
 import type { SaleEventListContainerProps } from '@/features/sale-events/types';
 
@@ -25,14 +25,9 @@ export function SaleEventListContainer({
 
   if (events.length === 0) {
     return (
-      <Item
-        className="flex flex-col gap-2 border-dashed opacity-50 hover:opacity-100 transition-all grow justify-center"
-        variant="default"
-        layout="vertical"
+      <EmptyState
         icon={<Tag className="h-4 w-4" />}
-        label={hasFilters ? t('emptyStateWithFilters') : t('emptyState')}
-        iconVariant="primary"
-        size="lg"
+        title={hasFilters ? t('emptyStateWithFilters') : t('emptyState')}
       />
     );
   }

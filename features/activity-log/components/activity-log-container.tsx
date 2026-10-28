@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion, type Variants } from "framer-motion";
 import { ClockIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import {
   parseAsInteger,
   parseAsString,
@@ -18,6 +19,7 @@ import type {
   ActivityLogContainerProps,
   ActivityLogEntry,
 } from "@/features/activity-log/types";
+import { EmptyState } from "@/features/global/components/empty-state/empty-state";
 import { IndustrialTableShell } from "@/features/global/components/industrial-table";
 import { ListPagination } from "@/features/global/components/pagination/list-pagination";
 import { cn } from "@/features/shadcn/utils/cn";
@@ -50,6 +52,7 @@ export function ActivityLogContainer({
   storeId: _storeId,
   subdomain,
 }: ActivityLogContainerProps) {
+  const t = useTranslations("activityLog");
   const [isPending, startTransition] = useTransition();
   const [layout] = useQueryState("layout", parseAsString.withDefault("row"));
 
@@ -86,17 +89,11 @@ export function ActivityLogContainer({
         )}
       >
         {entries.length === 0 ? (
-          <div className="flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/5 py-24">
-            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-muted/50 ring-1 ring-border shadow-sm">
-              <ClockIcon className="h-8 w-8 text-muted-foreground" />
-            </div>
-            <h3 className="mb-2 text-xl font-semibold tracking-tight">
-              No activity found
-            </h3>
-            <p className="max-w-100 text-center text-sm text-muted-foreground leading-relaxed">
-              Activity for this store will appear here.
-            </p>
-          </div>
+          <EmptyState
+            icon={<ClockIcon className="h-4 w-4" />}
+            title={t("emptyTitle")}
+            description={t("emptyDescription")}
+          />
         ) : layout === "row" ? (
           <IndustrialTableShell>
             <ActivityLogColumnHeader />

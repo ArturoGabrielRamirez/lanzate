@@ -3335,6 +3335,11 @@
         "deleteConfirmDescription": "This action cannot be undone.",
         "deleteConfirmAction": "Delete"
       },
+      "themeEmpty": {
+        "title": "No themes yet",
+        "description": "Create your first theme to customize how your store looks.",
+        "create": "Create first theme"
+      },
       "themeEditor": {
         "titleCreate": "New theme",
         "titleEdit": "Edit \"{name}\"",
@@ -6285,6 +6290,8 @@
     }
   },
   "activityLog": {
+    "emptyTitle": "No activity found",
+    "emptyDescription": "Activity for this store will appear here.",
     "columns": {
       "userAction": "User / Action",
       "type": "Type",

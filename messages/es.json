@@ -3339,6 +3339,11 @@
         "deleteConfirmDescription": "Esta acción no se puede deshacer.",
         "deleteConfirmAction": "Eliminar"
       },
+      "themeEmpty": {
+        "title": "Sin temas configurados",
+        "description": "Creá tu primer tema para personalizar el aspecto de tu tienda.",
+        "create": "Crear primer tema"
+      },
       "themeEditor": {
         "titleCreate": "Nuevo tema",
         "titleEdit": "Editar \"{name}\"",
@@ -6291,6 +6296,8 @@
     }
   },
   "activityLog": {
+    "emptyTitle": "No hay actividad",
+    "emptyDescription": "La actividad de esta tienda va a aparecer acá.",
     "columns": {
       "userAction": "Usuario / Acción",
       "type": "Tipo",

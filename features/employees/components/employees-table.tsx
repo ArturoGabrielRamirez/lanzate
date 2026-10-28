@@ -17,8 +17,8 @@ import { EmployeeCardRow } from '@/features/employees/components/employee-card-r
 import { EmployeeListColumnHeader } from '@/features/employees/components/employee-list-column-header';
 import { EMPLOYEE_DEFAULT_PAGE_SIZE } from '@/features/employees/constants';
 import type { EmployeesTableProps } from '@/features/employees/types';
+import { EmptyState } from '@/features/global/components/empty-state/empty-state';
 import { IndustrialTableShell } from '@/features/global/components/industrial-table';
-import { Item } from '@/features/global/components/item/item';
 import { ListPagination } from '@/features/global/components/pagination/list-pagination';
 
 export function EmployeesTable({ employees, storeId: _storeId, subdomain, isOwner, currentUserId }: EmployeesTableProps) {
@@ -53,15 +53,7 @@ export function EmployeesTable({ employees, storeId: _storeId, subdomain, isOwne
 
   if (employees.length === 0) {
     return (
-      <Item
-        className="flex flex-col gap-2 border-dashed opacity-50 hover:opacity-100 transition-all grow justify-center"
-        variant="default"
-        layout="vertical"
-        icon={<Users className="h-4 w-4" />}
-        label={t('noActiveEmployees')}
-        iconVariant="primary"
-        size="lg"
-      />
+      <EmptyState icon={<Users className="h-4 w-4" />} title={t('noActiveEmployees')} />
     );
   }
 

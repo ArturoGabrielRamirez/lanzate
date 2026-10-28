@@ -8,13 +8,8 @@ import React, { useState, useTransition } from "react";
 import { useHotkeys } from "react-hotkeys-hook";
 
 import { Button } from "@/features/global/components/button/button";
+import { EmptyState } from "@/features/global/components/empty-state/empty-state";
 import { IndustrialTableShell } from "@/features/global/components/industrial-table";
-import { Item } from "@/features/global/components/item/item";
-import {
-  itemDescriptionVariants,
-  itemIconContainerVariants,
-  itemLabelVariants,
-} from "@/features/global/components/item/item-variants";
 import { useListKeyboardNav } from "@/features/global/hooks/use-list-keyboard-nav";
 import { modalDepth } from "@/features/global/stores/modal-depth";
 import { isTypingInInput } from "@/features/global/utils/is-typing-in-input";
@@ -160,27 +155,16 @@ export function ProductListContainer({
         )}
       >
         {products.length === 0 ? (
-          <Item
-            className="flex flex-col gap-2 border-dashed md:opacity-50 md:hover:opacity-100 transition-all grow justify-center"
-            variant="default"
-            layout="vertical"
-            size="lg"
-          >
-            <div className={itemIconContainerVariants({ size: "lg", iconVariant: "primary", rounded: "md" })}>
-              <Package className="h-4 w-4" />
-            </div>
-            <div className="flex min-w-0 w-full flex-col items-center gap-3">
-              <div className="flex flex-col items-center">
-                <span className={itemLabelVariants({ size: "lg" })}>
-                  {t(PRODUCT_UI_MESSAGES.NO_PRODUCTS)}
-                </span>
-                <span className={cn(itemDescriptionVariants({ size: "lg" }), "mt-0.5")}>
-                  {searchParams.search || searchParams.status
-                    ? t("products.list.noResultsFiltered")
-                    : t(PRODUCT_UI_MESSAGES.NO_PRODUCTS_DESCRIPTION)}
-                </span>
-              </div>
-              {hasActiveFilters ? (
+          <EmptyState
+            icon={<Package className="h-4 w-4" />}
+            title={t(PRODUCT_UI_MESSAGES.NO_PRODUCTS)}
+            description={
+              searchParams.search || searchParams.status
+                ? t("products.list.noResultsFiltered")
+                : t(PRODUCT_UI_MESSAGES.NO_PRODUCTS_DESCRIPTION)
+            }
+            action={
+              hasActiveFilters ? (
                 <Button variant="outline" size="sm" onClick={handleClearFilters}>
                   {t("products.list.clearFilters")}
                 </Button>
@@ -193,9 +177,9 @@ export function ProductListContainer({
                     </Button>
                   }
                 />
-              ) : null}
-            </div>
-          </Item>
+              ) : null
+            }
+          />
         ) : layout === "row" ? (
           <IndustrialTableShell>
             <ProductListColumnHeader />

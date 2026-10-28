@@ -1,8 +1,7 @@
 'use client';
 
-import { Item } from '@/features/global/components/item/item';
+import { EmptyState } from '@/features/global/components/empty-state/empty-state';
 import type { OrderDetailEmptyStateProps } from '@/features/sales/types/order-detail.types';
-import { cn } from '@/features/shadcn/utils/cn';
 
 
 export function OrderDetailEmptyState({
@@ -11,20 +10,12 @@ export function OrderDetailEmptyState({
   className,
 }: OrderDetailEmptyStateProps) {
   return (
-    <Item
-      layout="vertical"
-      variant="ghost"
-      padding="sm"
-      rounded="lg"
+    <EmptyState
+      size="compact"
       icon={icon}
-      label={text}
+      title={text}
       iconVariant="muted"
-      iconSize="md"
-      labelSize="md"
-      className={cn(
-        'border border-dashed border-border',
-        className
-      )}
+      className={className}
     />
   );
 }

@@ -7,6 +7,7 @@ import { parseAsInteger, parseAsString, useQueryState, useQueryStates } from "nu
 import React, { useEffect, useState, useTransition } from "react";
 import { useHotkeys } from "react-hotkeys-hook";
 
+import { EmptyState } from "@/features/global/components/empty-state/empty-state";
 import { IndustrialTableShell } from "@/features/global/components/industrial-table";
 import { ListPagination } from "@/features/global/components/pagination/list-pagination";
 import { useListKeyboardNav } from "@/features/global/hooks/use-list-keyboard-nav";
@@ -119,17 +120,11 @@ export function BranchListContainer({
                 )}
             >
                 {branches.length === 0 ? (
-                    <div className="flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/5 py-24">
-                        <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-muted/50 ring-1 ring-border shadow-sm">
-                            <GitBranch className="h-8 w-8 text-muted-foreground" />
-                        </div>
-                        <h3 className="mb-2 text-xl font-semibold tracking-tight">
-                            {t("emptyTitle")}
-                        </h3>
-                        <p className="max-w-100 text-center text-sm text-muted-foreground leading-relaxed">
-                            {hasActiveFilters ? t("emptyFiltered") : t("emptyDefault")}
-                        </p>
-                    </div>
+                    <EmptyState
+                        icon={<GitBranch className="h-4 w-4" />}
+                        title={t("emptyTitle")}
+                        description={hasActiveFilters ? t("emptyFiltered") : t("emptyDefault")}
+                    />
                 ) : effectiveLayout === "row" ? (
                     <IndustrialTableShell>
                         <BranchListColumnHeader />
