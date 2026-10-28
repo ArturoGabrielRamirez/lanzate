@@ -28,7 +28,6 @@ export type AdminProductInfoData = {
   status: ProductStatus;
   isNew: boolean;
   isFeatured: boolean;
-  isOnSale: boolean;
   _count: { variants: number };
   variants: AdminProductVariantInfo[];
   // Configuration flags

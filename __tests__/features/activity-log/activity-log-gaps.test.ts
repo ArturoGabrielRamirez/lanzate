@@ -236,7 +236,7 @@ describe('addOrderPaymentService – does NOT log when payment status is not yet
       '@/features/sales/services/add-order-payment.service'
     );
 
-    await addOrderPaymentService('user-id-pay', {
+    await addOrderPaymentService('user-id-pay', 'store-id-pay', {
       orderId: 'order-id-pay',
       payments: [{ method: 'CASH', amount: 50 }],
     });

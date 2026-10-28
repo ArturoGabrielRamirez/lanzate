@@ -11,7 +11,6 @@ import { PosToolbar } from '@/features/sales/components/pos-toolbar'
 import { useSelectedBranch } from '@/features/sales/hooks/use-selected-branch'
 import { useSelectedStore } from '@/features/sales/hooks/use-selected-store'
 import type { PosCheckoutFooterProps } from '@/features/sales/types'
-import { calculateRoundedTotal } from '@/features/sales/utils/calculate-rounded-total'
 import { resolveBranchFulfillmentOptions } from '@/features/sales/utils/resolve-branch-fulfillment-options'
 import { cn } from '@/features/shadcn/utils/cn'
 
@@ -19,8 +18,8 @@ export function PosCheckoutFooter({
   cartItems,
   taxRate,
   fulfillmentType,
-  shippingCost,
-  shippingFlatRate,
+  totals,
+  isEstimated,
   minimumOrderAmount,
   onFulfillmentToggle,
   onCheckout,
@@ -30,12 +29,11 @@ export function PosCheckoutFooter({
   const { selectedBranch } = useSelectedBranch()
   const { selectedStore } = useSelectedStore()
   const totalItems = cartItems.reduce((acc, item) => acc + item.quantity, 0)
-  const subtotal = cartItems.reduce((acc, item) => acc + item.price * item.quantity, 0)
-  const taxAmount = calculateRoundedTotal(subtotal * (taxRate / 100), selectedStore?.roundTotals ?? false)
-  const total = calculateRoundedTotal(subtotal + taxAmount + shippingCost, selectedStore?.roundTotals ?? false)
+  // All amounts come from the server cart preview — what the sale will charge
+  const { subtotal, discountTotal, taxTotal: taxAmount, shippingTotal: shippingCost, total } = totals
   const hasTax = taxRate > 0
   const isEmpty = cartItems.length === 0
-  const belowMinimum = !isEmpty && minimumOrderAmount != null && total < minimumOrderAmount
+  const belowMinimum = !isEmpty && totals.belowMinimum
   const fulfillmentOptions = resolveBranchFulfillmentOptions(
     selectedBranch,
     selectedStore?.defaultFulfillmentType,
@@ -56,6 +54,17 @@ export function PosCheckoutFooter({
               {formatCurrency(subtotal)}
             </Text>
           </div>
+
+          {discountTotal > 0 && (
+            <div className="flex items-center justify-between">
+              <Text size="xs" className="text-muted-foreground">
+                {t('discount')}
+              </Text>
+              <Text size="xs" className="font-mono tabular-nums text-muted-foreground">
+                -{formatCurrency(discountTotal)}
+              </Text>
+            </div>
+          )}
 
           {hasTax && (
             <div className="flex items-center justify-between">
@@ -96,7 +105,7 @@ export function PosCheckoutFooter({
               </div>
             )}
             <Text size="xs" className={cn('font-mono tabular-nums', isDelivery && shippingCost > 0 ? 'text-foreground' : 'text-muted-foreground')}>
-              {isDelivery && shippingFlatRate
+              {isDelivery
                 ? shippingCost > 0 ? formatCurrency(shippingCost) : t('fulfillment.freeShipping')
                 : '—'
               }
@@ -111,6 +120,12 @@ export function PosCheckoutFooter({
               {formatCurrency(total)}
             </Text>
           </div>
+
+          {isEstimated && (
+            <Text size="xs" className="text-muted-foreground">
+              {t('estimatedPrice')}
+            </Text>
+          )}
 
           {belowMinimum && (
             <Text size="xs" className="text-amber-600 dark:text-amber-400">

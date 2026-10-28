@@ -4,7 +4,7 @@ import { yupResolver } from '@hookform/resolvers/yup'
 import { ShoppingBag } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { useEffect, useRef, useState, useTransition } from 'react'
+import { useCallback, useEffect, useRef, useState, useTransition } from 'react'
 import { FormProvider, useForm, type Resolver } from 'react-hook-form'
 
 import { CancelButton } from '@/features/global/components/button/cancel-button'
@@ -19,6 +19,8 @@ import { Title } from '@/features/global/components/typography/title/title'
 import { translateMessageKey } from '@/features/global/utils/translate-message-key'
 import { MarkdownRenderer } from '@/features/legal/components/markdown-renderer'
 import { resolveStorefrontCartPricesAction } from '@/features/sale-events/actions'
+import { surchargeForBase } from '@/features/sales/utils/payment-surcharge'
+import { resolvePosOrderErrorAction } from '@/features/sales/utils/resolve-pos-order-error'
 import { Button } from '@/features/shadcn/components/ui/button'
 import { Card, CardContent } from '@/features/shadcn/components/ui/card'
 import { CheckoutBranchSection } from '@/features/storefront/components/checkout-branch-section'
@@ -39,6 +41,7 @@ import type { CheckoutUiValues } from '@/features/storefront/orders/schemas/chec
 import type { CreateStorefrontOrderInput } from '@/features/storefront/orders/types/create-storefront-order.types'
 import type { CheckoutFormProps } from '@/features/storefront/types/checkout.types'
 import type { StorefrontBranch, StorefrontPaymentMethod } from '@/features/storefront/types/storefront-branches.types'
+import { buildStorefrontCheckoutTotals } from '@/features/storefront/utils/checkout-totals'
 import { Link } from '@/i18n/navigation'
 
 function buildFulfillmentInput(values: CheckoutUiValues) {
@@ -81,6 +84,8 @@ export function CheckoutForm({
   storeLegalContent,
   storeName,
   isAuthenticated,
+  taxRate,
+  minimumOrderAmount,
 }: CheckoutFormProps) {
   const t = useTranslations('storefront.checkout')
   const tGlobal = useTranslations()
@@ -134,22 +139,58 @@ export function CheckoutForm({
   const watchedProvince = watch('province')
   const watchedPostalCode = watch('postalCode')
 
+  // Branch-level rates override store-level rates
+  const effectiveShippingFlatRate = selectedBranchRates.flatRate ?? shippingFlatRate
+  const effectiveShippingFreeAbove = selectedBranchRates.freeAbove ?? shippingFreeAbove
+
+  // Same calculator as the server (tax on products, branch → store shipping, minimum)
+  const checkoutTotals = buildStorefrontCheckoutTotals({
+    items,
+    taxRate,
+    fulfillmentType: selectedFulfillmentType,
+    shippingFlatRate: effectiveShippingFlatRate,
+    shippingFreeAbove: effectiveShippingFreeAbove,
+    minimumOrderAmount,
+  })
+
+  /** Items + what the buyer saw — the server compares it and rejects if prices changed. */
+  function buildOrderItems() {
+    return items.map((item) => ({
+      variantId: item.variantId,
+      productId: item.productId,
+      quantity: item.quantity,
+      expectedUnitPrice: item.unitPrice,
+      expectedSaleEventId: item.saleEventId ?? null,
+    }))
+  }
+
+  /** Shows the error and, when prices changed, re-syncs the cart so the summary updates. */
+  function handleOrderError(message: string, messageValues?: Record<string, string | number | Date>) {
+    setSubmitError(
+      translateMessageKey(message, tGlobal, tGlobal('global.errors.unexpected'), messageValues)
+    )
+    if (resolvePosOrderErrorAction(message).refreshPricing) void syncCartPrices()
+  }
+
   // ── Reconcile cart prices against currently-running promotions ──────────────
   // Runs once per distinct set of cart variants (not on every render) so the
   // sidebar reflects what the order will actually be created with — never the
   // source of truth for charging, which is resolved again, independently, at
   // order creation time.
-  useEffect(() => {
+  const syncCartPrices = useCallback(async () => {
     if (itemsRef.current.length === 0) return
-    resolveStorefrontCartPricesAction({
+    const result = await resolveStorefrontCartPricesAction({
       storeId,
       items: itemsRef.current.map((item) => ({ variantId: item.variantId, productId: item.productId })),
-    }).then((result) => {
-      if (!result.hasError && result.payload) {
-        syncItemPrices(result.payload)
-      }
     })
-  }, [storeId, cartVariantIdsKey, syncItemPrices])
+    if (!result.hasError && result.payload) {
+      syncItemPrices(result.payload)
+    }
+  }, [storeId, syncItemPrices])
+
+  useEffect(() => {
+    void syncCartPrices()
+  }, [cartVariantIdsKey, syncCartPrices])
 
   // ── Fetch branches on mount ─────────────────────────────────────────────────
   useEffect(() => {
@@ -229,26 +270,17 @@ export function CheckoutForm({
       const result = await submitOrder(isAuthenticated, {
         storeId,
         branchId: values.branchId,
-        items: items.map((item) => ({
-          variantId: item.variantId,
-          productId: item.productId,
-          quantity: item.quantity,
-        })),
+        items: buildOrderItems(),
         fulfillment: buildFulfillmentInput(values),
         customerName: values.customerName,
         customerEmail: values.customerEmail,
         customerPhone: values.customerPhone,
         clientReferenceId: clientReferenceId.current,
+        expectedTotal: checkoutTotals.total,
+        paymentMethodId: selectedMethod.id,
       })
       if (result.hasError) {
-        setSubmitError(
-          translateMessageKey(
-            result.message,
-            tGlobal,
-            tGlobal('global.errors.unexpected'),
-            result.messageValues
-          )
-        )
+        handleOrderError(result.message, result.messageValues)
         return
       }
       clearCart()
@@ -262,26 +294,17 @@ export function CheckoutForm({
       const result = await submitOrder(isAuthenticated, {
         storeId,
         branchId: values.branchId,
-        items: items.map((item) => ({
-          variantId: item.variantId,
-          productId: item.productId,
-          quantity: item.quantity,
-        })),
+        items: buildOrderItems(),
         fulfillment: buildFulfillmentInput(values),
         customerName: values.customerName,
         customerEmail: values.customerEmail,
         customerPhone: values.customerPhone,
         clientReferenceId: clientReferenceId.current,
+        expectedTotal: checkoutTotals.total,
+        paymentMethodId: selectedPaymentMethodId ?? '',
       })
       if (result.hasError) {
-        setSubmitError(
-          translateMessageKey(
-            result.message,
-            tGlobal,
-            tGlobal('global.errors.unexpected'),
-            result.messageValues
-          )
-        )
+        handleOrderError(result.message, result.messageValues)
         return
       }
       clearCart()
@@ -361,9 +384,10 @@ export function CheckoutForm({
         })()
     : null
 
-  // Branch-level rates override store-level rates
-  const effectiveShippingFlatRate = selectedBranchRates.flatRate ?? shippingFlatRate
-  const effectiveShippingFreeAbove = selectedBranchRates.freeAbove ?? shippingFreeAbove
+  // The chosen method's surcharge on the whole sale — same rule as the server (point 14)
+  const surchargeTotal = selectedMethod
+    ? surchargeForBase(checkoutTotals.total, { type: selectedMethod.surchargeType, value: selectedMethod.surchargeValue })
+    : 0
 
   // Step numbers shift depending on whether the delivery-address step is shown
   const showAddressStep = watchedFulfillmentType === 'DELIVERY'
@@ -450,7 +474,7 @@ export function CheckoutForm({
               size="lg"
               className="w-full text-white"
               style={{ backgroundColor: 'var(--sf-primary)', borderRadius: 'var(--sf-radius)' }}
-              disabled={isPending}
+              disabled={isPending || checkoutTotals.belowMinimum}
             >
               {isPending
                 ? t('payment.loading')
@@ -463,12 +487,13 @@ export function CheckoutForm({
 
         <div>
           <CheckoutOrderSummary
-            surchargeType={selectedMethod?.surchargeType ?? null}
-            surchargeValue={selectedMethod?.surchargeValue ?? 0}
+            totals={checkoutTotals}
+            taxRate={taxRate}
             shippingFlatRate={effectiveShippingFlatRate}
-            shippingFreeAbove={effectiveShippingFreeAbove}
+            minimumOrderAmount={minimumOrderAmount}
             fulfillmentType={selectedFulfillmentType}
             paymentMethodName={paymentMethodName}
+            surchargeTotal={surchargeTotal}
           />
         </div>
       </div>

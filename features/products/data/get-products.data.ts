@@ -102,6 +102,20 @@ export async function getProductsData(
                 },
               },
             },
+            // Variant picked by a specific-products campaign (point 10)
+            _count: {
+              select: {
+                saleEventVariants: {
+                  where: {
+                    saleEvent: {
+                      startAt: { lte: now },
+                      OR: [{ endAt: null }, { endAt: { gte: now } }],
+                      scope: 'SPECIFIC_PRODUCTS',
+                    },
+                  },
+                },
+              },
+            },
           },
         },
         _count: {
@@ -136,7 +150,7 @@ export async function getProductsData(
     const { _count, ...productWithoutCount } = product;
     return {
       ...productWithoutCount,
-      variants: product.variants.map(({ attributeValues: _prismaAttributeValues, inventory: _inventory, ...variant }) => ({
+      variants: product.variants.map(({ attributeValues: _prismaAttributeValues, inventory: _inventory, _count: _variantCount, ...variant }) => ({
         ...variant,
         price: variant.price.toNumber(),
         promotionalPrice: variant.promotionalPrice?.toNumber() ?? null,
@@ -155,7 +169,10 @@ export async function getProductsData(
           }
         })) : [],
       })),
-      hasActiveCampaign: activeStoreWideCampaignCount > 0 || _count.saleEventProducts > 0,
+      hasActiveCampaign:
+        activeStoreWideCampaignCount > 0 ||
+        _count.saleEventProducts > 0 ||
+        product.variants.some((variant) => variant._count.saleEventVariants > 0),
     };
   });
 

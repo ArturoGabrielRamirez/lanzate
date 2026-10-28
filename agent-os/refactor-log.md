@@ -4,7 +4,7 @@
 
 **Cómo mantenerlo:** al mergear una rama de refactor, agregar una fila a la sección 3 y, si hubo una decisión nueva o una opción descartada, a la sección 4. Los análisis largos viven en `agent-os/audits/` y el plan de ramas en `agent-os/branch-plan.md`; este archivo es el resumen que enlaza todo.
 
-Última actualización: 2026-10-28, `dev` v0.105.12.
+Última actualización: 2026-10-28, `dev` v0.105.13.
 
 ---
 
@@ -123,6 +123,7 @@ Informe de origen (grep, no lectura línea a línea): `agent-os/audits/global-co
 | v0.105.10 | `refactor/bell-popover` (3g, rama 1) | Las tres campanas (perfil público, cuenta y tienda) usan `BellPopover`, `PopoverDrawer` y `NotificationListRow`: un solo botón por campana (antes dos de ellas dibujaban escritorio y celular a la vez), mismo color al tener pendientes y fila con el mensaje en negrita si no está leído. Se borra `BellWithBadge`. Incluye el análisis de 3g |
 | v0.105.11 | `refactor/option-select` (3g, rama 2) | `OptionSelect` global; los tres selects de filtro de órdenes (estado, pago y canal), que eran el mismo archivo copiado con otra lista, pasan a usarlo con sus opciones en `order-filter-options.constants.ts`. Se borran los tres archivos y las props sin uso `open` y `onOpenChange`. El enlace directo de la tarjeta de WhatsApp (ajustes generales) ahora se corta con puntos suspensivos en celular, en vez de ensanchar la página y achicar el menú inferior. Incluye el informe de estado del refactor (`agent-os/audits/refactor-status-report.md`) |
 | v0.105.12 | `refactor/address-popover-drawer` (3g, rama 3) | El popover de dirección de la caja usa `PopoverDrawer` (antes tenía su propio popover y drawer). `PopoverDrawer` ahora acepta estado de apertura controlado, título oculto, contenido sin relleno, `portal={false}` (para vivir dentro de un diálogo sin romper Tab) y manejo del foco al abrir y cerrar; `PopoverContent` de shadcn recibe `portal`. El comportamiento no cambia: se abre solo al elegir envío, con la tecla `D`, y el foco va al primer campo |
+| v0.105.13 | `refactor/pos-and-promotions` (Horacio, no es de la 3) | Rama del compañero: reordena el POS y las promociones en 14 puntos (precio único, calculadora de totales, servidor del POS, ventas sin conexión, lotes y stock iguales en caja y tienda, campañas por variantes, una sola transacción de creación de órdenes, pagos posteriores y recargos por medio de pago). Trae dos migraciones nuevas (`add_sale_event_variants`, `add_payment_surcharges`) y los análisis `agent-os/audits/pos-*.md` |
 
 ---
 

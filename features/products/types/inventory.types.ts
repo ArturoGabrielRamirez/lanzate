@@ -9,7 +9,7 @@
  * createdByUserId is who actually performed the transfer (resolved from
  * requireAuth in the action) — null is allowed only so this type can mirror
  * the same optional-actor convention already used by
- * consume-order-reservations.data.ts, not because transfers are ever
+ * deduct-order-stock.data.ts, not because transfers are ever
  * triggered without an authenticated caller in practice.
  */
 export interface TransferInventoryDataInput {

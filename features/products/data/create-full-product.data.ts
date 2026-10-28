@@ -24,7 +24,6 @@ export async function createFullProductData(
                 isDigital: input.basicInfo.isDigital ?? false,
                 isFeatured: input.basicInfo.isFeatured ?? false,
                 isNew: input.basicInfo.isNew ?? false,
-                isOnSale: input.basicInfo.isOnSale ?? false,
                 allowPromotions: input.basicInfo.allowPromotions ?? true,
                 trackInventory: input.basicInfo.trackInventory ?? true,
                 tracksExpiry: input.basicInfo.tracksExpiry ?? false,
@@ -64,7 +63,6 @@ export async function createFullProductData(
                     data: {
                         sku: variant.sku,
                         price: variant.price,
-                        promotionalPrice: variant.promotionalPrice,
                         cost: variant.cost,
                         barcode: variant.barcode,
                         productId: createdProduct.id,

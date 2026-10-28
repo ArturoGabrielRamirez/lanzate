@@ -2,12 +2,13 @@
 
 import { CheckCircle2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { startTransition, useCallback, useEffect, useMemo, useState } from 'react'
+import { startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useHotkeys } from 'react-hotkeys-hook'
 import { toast } from 'sonner'
 
 import { Button } from '@/features/global/components/button/button'
 import { CancelButton } from '@/features/global/components/button/cancel-button'
+import { ConfirmDialog } from '@/features/global/components/dialog/confirm-dialog'
 import {
   DialogContent,
   DialogFooter,
@@ -23,20 +24,26 @@ import { createPosOrderAction, getLastSaleNumberAction } from '@/features/sales/
 import { CheckoutConfirmView } from '@/features/sales/components/checkout-form/checkout-confirm-view'
 import { usePosCheckoutContext } from '@/features/sales/components/checkout-form/pos-checkout-provider'
 import { CheckoutSingleStep } from '@/features/sales/components/checkout-form/steps/checkout-single-step'
+import { ORDER_ERROR_MESSAGES } from '@/features/sales/constants/messages'
+import { OFFLINE_QUEUE_CHANGED_EVENT } from '@/features/sales/constants/offline-queue'
 import { MODES_WITHOUT_PAYMENT } from '@/features/sales/constants/pos'
 import { enqueuePendingOrder } from '@/features/sales/data/pending-orders-queue.data'
 import { useSelectedBranch } from '@/features/sales/hooks/use-selected-branch'
 import { useSelectedStore } from '@/features/sales/hooks/use-selected-store'
 import { paymentCellFocus } from '@/features/sales/stores/payment-cell-focus'
 import { paymentNavActive } from '@/features/sales/stores/payment-nav-active'
+import { usePosUiStore } from '@/features/sales/stores/pos-ui-store'
 import type { PosCheckoutFormContentProps } from '@/features/sales/types/checkout-form.types'
-import { calculateRoundedTotal } from '@/features/sales/utils/calculate-rounded-total'
-import { calculateShippingCost } from '@/features/sales/utils/calculate-shipping-cost'
+import type { ExpiredCartLine } from '@/features/sales/types/order-stock.types'
+import { decideCheckoutFailure } from '@/features/sales/utils/decide-checkout-failure'
+import { getExpiredCartLines } from '@/features/sales/utils/expired-cart-lines'
+import { getQueueOwnerId } from '@/features/sales/utils/get-queue-owner-id'
 import { mapCheckoutFormToOrderInput } from '@/features/sales/utils/map-checkout-form-to-order-input'
+import { allocatePaymentSurcharges, buildSurchargeConfigs, surchargeForBase } from '@/features/sales/utils/payment-surcharge'
 import { resolveBranchFulfillmentOptions } from '@/features/sales/utils/resolve-branch-fulfillment-options'
+import { resolvePosOrderErrorAction, resyncSinglePaymentRow } from '@/features/sales/utils/resolve-pos-order-error'
 import { getBranchPaymentMethodsAction } from '@/features/stores/actions/get-branch-payment-methods.action'
 import { getMainBranchPaymentMethodsAction } from '@/features/stores/actions/get-main-branch-payment-methods.action'
-import { usePosUiStore } from '@/features/sales/stores/pos-ui-store'
 import { getStoreCheckoutSettingsAction } from '@/features/stores/actions/get-store-checkout-settings.action'
 import type { BranchPaymentMethodRow } from '@/features/stores/types/branch-payment-methods.types'
 import type { CheckoutSettingsRow } from '@/features/stores/types/checkout-settings.types'
@@ -45,7 +52,7 @@ export function PosCheckoutFormContent({
   cartItems,
   storeId,
   branchId,
-  taxRate,
+  pricing,
   onSuccess,
   onClearCart,
 }: PosCheckoutFormContentProps) {
@@ -66,6 +73,20 @@ export function PosCheckoutFormContent({
   const [branchPaymentMethods, setBranchPaymentMethods] = useState<BranchPaymentMethodRow[] | null>(null)
   const [checkoutSettings, setCheckoutSettings] = useState<CheckoutSettingsRow | null>(null)
   const [showConfirm, setShowConfirm] = useState(false)
+  const [methodsReloadKey, setMethodsReloadKey] = useState(0)
+  // Expired-lot units the cashier is asked about / already agreed to sell (point 11)
+  const [expiredPrompt, setExpiredPrompt] = useState<ExpiredCartLine[] | null>(null)
+  const [confirmedExpiredIds, setConfirmedExpiredIds] = useState<string[]>([])
+  // One sale = one clientReferenceId: generated when the checkout opens (this
+  // component mounts with the dialog) and reused on every confirm attempt, so a
+  // retry or a double Enter can never create two orders (server idempotency).
+  const [clientReferenceId] = useState(() =>
+    typeof crypto !== 'undefined' && 'randomUUID' in crypto
+      ? crypto.randomUUID()
+      : `${Date.now()}-${Math.random().toString(16).slice(2)}`
+  )
+  // Synchronous guard — isSubmitting state lags one render behind a fast double Enter/click
+  const submittingRef = useRef(false)
   const isMpQrPaid = usePosUiStore((s) => s.isMpQrPaid)
   const setIsMpQrPaid = usePosUiStore((s) => s.setIsMpQrPaid)
   const mpPaymentMode = usePosUiStore((s) => s.mpPaymentMode)
@@ -136,27 +157,27 @@ export function PosCheckoutFormContent({
       }
     })
   // values.payments intentionally omitted — we only want to run this when branchId/storeId change
+  // (or when the server rejected a payment method and they must be reloaded)
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [branchId, storeId])
+  }, [branchId, storeId, methodsReloadKey])
 
   const today = new Date().toLocaleDateString('es', {
     day: '2-digit', month: '2-digit', year: 'numeric',
   })
 
-  const cartTotal = useMemo(
-    () => cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0),
-    [cartItems]
-  )
-
-  const shippingCost = useMemo(
-    () => calculateShippingCost(cartTotal, effectiveFulfillmentType, checkoutSettings?.shippingFlatRate, checkoutSettings?.shippingFreeAbove),
-    [cartTotal, effectiveFulfillmentType, checkoutSettings?.shippingFlatRate, checkoutSettings?.shippingFreeAbove]
-  )
-
-  const taxTotal = useMemo(
-    () => calculateRoundedTotal(cartTotal * (taxRate / 100), selectedStore?.roundTotals ?? false),
-    [cartTotal, taxRate, selectedStore?.roundTotals]
-  )
+  // Every amount comes from the server cart preview (or its local estimate):
+  // products after campaigns + tax + shipping — the same number the server charges.
+  const orderTotal = pricing.totals.total
+  // Payment-method surcharges of the rows (point 14): shown on the confirmation and
+  // sent so the server can tell an offline replay whose surcharge changed meanwhile
+  const surchargeTotal = useMemo(() => {
+    if ((MODES_WITHOUT_PAYMENT as readonly string[]).includes(values.checkoutMode)) return 0
+    return allocatePaymentSurcharges({
+      base: orderTotal,
+      payments: values.payments.map((p) => ({ method: p.method, amount: parseFloat(p.amount) || 0 })),
+      surcharges: buildSurchargeConfigs(branchPaymentMethods ?? []),
+    }).surchargeTotal
+  }, [orderTotal, values.payments, values.checkoutMode, branchPaymentMethods])
 
   const modeRequiresPayment = !MODES_WITHOUT_PAYMENT.includes(
     values.checkoutMode as (typeof MODES_WITHOUT_PAYMENT)[number]
@@ -171,8 +192,8 @@ export function PosCheckoutFormContent({
     [values.payments]
   )
 
-  const isBalanced = Math.abs(allocatedTotal - (cartTotal + shippingCost)) < 0.01
-  const isOver = allocatedTotal > (cartTotal + shippingCost) + 0.01
+  const isBalanced = Math.abs(allocatedTotal - orderTotal) < 0.01
+  const isOver = allocatedTotal > orderTotal + 0.01
   const isPaymentValid =
     !modeRequiresPayment ||
     ['RESERVED', 'PREORDER'].includes(values.checkoutMode) ||
@@ -186,14 +207,17 @@ export function PosCheckoutFormContent({
   const hasNoFulfillmentSupport = fulfillmentOptions.isBlocked
   const hasOutOfStockItems = cartItems.some((i) => i.outOfStock === true)
   const stockBlocksSubmit = hasOutOfStockItems && ['PAID', 'RESERVED'].includes(values.checkoutMode)
-  const orderTotal = calculateRoundedTotal(cartTotal + shippingCost, selectedStore?.roundTotals ?? false)
-  const belowMinimum = checkoutSettings?.minimumOrderAmount != null && orderTotal < checkoutSettings.minimumOrderAmount
+  const belowMinimum = pricing.totals.belowMinimum
+  // Wait for the server preview of the current cart before confirming — unless it
+  // failed (offline), then the local estimate is used and the server compares later.
+  const isPricingPending = pricing.isStale && !pricing.isEstimated
   const isNotesRequired = selectedStore?.notesRequirement === 'REQUIRED'
   const isNotesFilled = values.notes.trim().length > 0
   const isCustomerRequired = selectedStore?.customerRequirement === 'REQUIRED'
   const hasCustomerData = !!(values.customerName || values.customerPhone || values.customerEmail)
   const hasMercadoPago = modeRequiresPayment && values.payments.some((r) => r.method === 'MERCADOPAGO')
   const canSubmit = isPaymentValid && isDeliveryValid && !isSubmitting
+    && !isPricingPending
     && !(modeRequiresPayment && hasNoPaymentMethods)
     && !stockBlocksSubmit
     && !hasNoFulfillmentSupport
@@ -202,9 +226,21 @@ export function PosCheckoutFormContent({
     && (!isCustomerRequired || hasCustomerData)
     && (!hasMercadoPago || isMpQrPaid || mpPaymentMode === 'transfer')
 
-  const handleComplete = useCallback(async () => {
+  const handleComplete = useCallback(async (justConfirmedIds?: string[]) => {
+    if (submittingRef.current) return
     if (!isDeliveryValid) {
       setShowDeliveryError(true)
+      return
+    }
+
+    // Selling units from expired lots needs the cashier's OK (point 11) — only a
+    // paid sale takes stock now; the server asks again if the cart was stale.
+    const confirmedIds = [...confirmedExpiredIds, ...(Array.isArray(justConfirmedIds) ? justConfirmedIds : [])]
+    const unconfirmed = values.checkoutMode === 'PAID'
+      ? getExpiredCartLines(cartItems).filter((line) => !confirmedIds.includes(line.variantId))
+      : []
+    if (unconfirmed.length > 0) {
+      setExpiredPrompt(unconfirmed)
       return
     }
 
@@ -219,11 +255,6 @@ export function PosCheckoutFormContent({
       window.localStorage.setItem(key, created)
       return created
     }
-
-    const clientReferenceId =
-      typeof crypto !== 'undefined' && 'randomUUID' in crypto
-        ? crypto.randomUUID()
-        : `${Date.now()}-${Math.random().toString(16).slice(2)}`
 
     const posDeviceId = getOrCreatePosDeviceId()
     const resolvedFormState = {
@@ -242,37 +273,72 @@ export function PosCheckoutFormContent({
       branchId,
       clientReferenceId,
       posDeviceId,
-      shippingTotal: shippingCost,
-      taxRate,
+      // What the cashier saw — the server compares it and rejects if prices changed
+      expectedTotal: orderTotal,
     })
+    if (confirmedIds.length > 0) orderData.confirmExpiredVariantIds = confirmedIds
+    orderData.expectedSurchargeTotal = surchargeTotal
 
-    if (typeof navigator !== 'undefined' && !navigator.onLine) {
-      enqueuePendingOrder({
-        id: clientReferenceId,
-        orderData,
-        userId: 'unknown',
-        metadata: {
-          timestamp: new Date().toISOString(),
-          retryCount: 0,
-          status: 'pending',
-          error: null,
-          lastAttemptAt: null,
-          nextRetryAt: null,
-        },
-      }).catch(() => { })
-
-      toast.success(t('store.sales.pos.checkoutQueued'))
+    /**
+     * Saves the sale (already charged at the counter) on this device so the queue
+     * uploads it later. Waits for the write: if it fails, the checkout stays open
+     * and the cashier is told — never a false "queued".
+     */
+    const queueSale = async (messageKey: string): Promise<boolean> => {
+      try {
+        await enqueuePendingOrder({
+          id: clientReferenceId,
+          orderData,
+          userId: (await getQueueOwnerId()) ?? 'unknown',
+          storeId,
+          metadata: {
+            timestamp: new Date().toISOString(),
+            retryCount: 0,
+            status: 'pending',
+            error: null,
+            lastAttemptAt: null,
+            nextRetryAt: null,
+          },
+        })
+      } catch {
+        toast.error(t('store.sales.offline.queueWriteFailed'))
+        return false
+      }
+      toast.success(t(messageKey))
+      window.dispatchEvent(new Event(OFFLINE_QUEUE_CHANGED_EVENT))
       onSuccess()
       closeDialog()
       reset()
-      return
+      return true
     }
 
+    submittingRef.current = true
     setIsSubmitting(true)
+
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      try {
+        await queueSale('store.sales.pos.checkoutQueued')
+      } finally {
+        submittingRef.current = false
+        setIsSubmitting(false)
+      }
+      return
+    }
 
     startTransition(async () => {
       try {
         const result = await createPosOrderAction(orderData)
+
+        if (result.hasError && result.message === ORDER_ERROR_MESSAGES.EXPIRED_CONFIRMATION_REQUIRED) {
+          // A lot expired since the cart was built: ask now, same popup
+          const expiredValues = result.messageValues ?? {}
+          setExpiredPrompt([{
+            variantId: String(expiredValues.variantId ?? ''),
+            name: String(expiredValues.product ?? ''),
+            count: Number(expiredValues.count ?? 0),
+          }])
+          return
+        }
 
         if (result.hasError) {
           const msg = translateMessageKey(
@@ -283,6 +349,24 @@ export function PosCheckoutFormContent({
           )
           toast.error(msg)
           setShowConfirm(false)
+
+          const errorAction = resolvePosOrderErrorAction(result.message)
+          if (errorAction.refreshPricing) {
+            // Promo ended / prices changed: re-price the cart from the server and
+            // move a single payment row that still holds the old total.
+            const fresh = await pricing.refresh()
+            if (fresh) {
+              // The single row held the old total plus its method's surcharge
+              const method = values.payments[0]?.method
+              const surcharge = method
+                ? surchargeForBase(fresh.totals.total, buildSurchargeConfigs(branchPaymentMethods ?? [])[method])
+                : 0
+              setValues({
+                payments: resyncSinglePaymentRow(values.payments, orderTotal + surchargeTotal, fresh.totals.total + surcharge),
+              })
+            }
+          }
+          if (errorAction.reloadPaymentMethods) setMethodsReloadKey((k) => k + 1)
           return
         }
 
@@ -291,14 +375,19 @@ export function PosCheckoutFormContent({
         reset()
         setIsMpQrPaid(false)
       } catch {
-        toast.error(t('global.errors.unexpected'))
+        // No server response although the browser looks online (server unreachable,
+        // connection dropped mid-request): the sale was charged — queue it.
+        if (decideCheckoutFailure({ kind: 'no-response' }) === 'enqueue') {
+          await queueSale('store.sales.offline.queuedNoServer')
+        }
       } finally {
+        submittingRef.current = false
         setIsSubmitting(false)
       }
     })
   }, [
-    values, cartItems, storeId, branchId,
-    isDeliveryValid, setIsSubmitting, closeDialog, reset, onSuccess, t, shippingCost, effectiveFulfillmentType,
+    values, cartItems, storeId, branchId, clientReferenceId, orderTotal, surchargeTotal, branchPaymentMethods, pricing, confirmedExpiredIds,
+    isDeliveryValid, setIsSubmitting, setValues, closeDialog, reset, onSuccess, t, effectiveFulfillmentType,
   ])
 
   // Enter — open confirm view, but not when an interactive element or dropdown has focus.
@@ -357,7 +446,8 @@ export function PosCheckoutFormContent({
     >
       {showConfirm ? (
         <CheckoutConfirmView
-          cartTotal={cartTotal}
+          orderTotal={orderTotal}
+          surchargeTotal={surchargeTotal}
           cartItems={cartItems}
           isSubmitting={isSubmitting}
           onConfirm={handleComplete}
@@ -380,9 +470,7 @@ export function PosCheckoutFormContent({
 
           {/* Body */}
           <CheckoutSingleStep
-            cartTotal={cartTotal}
-            taxTotal={taxTotal}
-            shippingTotal={shippingCost}
+            orderTotal={orderTotal}
             storeId={storeId}
             showDeliveryError={showDeliveryError}
             branchPaymentMethods={branchPaymentMethods}
@@ -447,6 +535,23 @@ export function PosCheckoutFormContent({
           </DialogFooter>
         </>
       )}
+
+      {/* Units from expired lots: the cashier decides (point 11) */}
+      <ConfirmDialog
+        open={expiredPrompt !== null}
+        onOpenChange={(open) => { if (!open) setExpiredPrompt(null) }}
+        title={t('store.sales.pos.expiredConfirm.title')}
+        description={(expiredPrompt ?? [])
+          .map((line) => t('store.sales.pos.expiredConfirm.line', { product: line.name, count: line.count }))
+          .join(' ') + ' ' + t('store.sales.pos.expiredConfirm.question')}
+        confirmLabel={t('store.sales.pos.expiredConfirm.confirm')}
+        onConfirm={() => {
+          const ids = (expiredPrompt ?? []).map((line) => line.variantId)
+          setConfirmedExpiredIds((prev) => [...prev, ...ids])
+          setExpiredPrompt(null)
+          void handleComplete(ids)
+        }}
+      />
     </DialogContent>
   )
 }

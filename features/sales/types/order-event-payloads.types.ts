@@ -8,11 +8,14 @@
  * These types provide compile-time safety when creating events.
  */
 
+import type { StockWarning } from '@/features/sales/types/order-stock.types';
+
 import type {
   FulfillmentStatus,
   OrderLifecycleStatus,
   OrderPaymentStatus,
 } from '@prisma/client';
+
 
 /**
  * CREATED Event - Order Creation Metadata
@@ -22,6 +25,14 @@ export interface OrderCreatedMetadata {
   itemCount: number;
   total: number;
   branchId: string;
+  /** Campaign applied to each order line (orderItemId → snapshot at sale time). Shown on receipts. */
+  lineCampaigns?: import('@/features/sales/types/receipt.types').LineCampaigns;
+  /** Present when the sale was charged offline and replayed by the queue. */
+  offline?: {
+    queuedAt: string | null;
+    evaluatedAt: string;
+    warnings: import('@/features/sales/types/pos-order-rules.types').OfflineSaleWarning[];
+  };
 }
 
 /**
@@ -124,4 +135,9 @@ export type ExtendedOrderEventPayload =
   | {
       eventType: 'NOTE_ADDED';
       message: string;
+      /**
+       * Stock notes of a sale (point 11): expired units sold, lots short.
+       * Surcharge recalculated with the method actually used (point 14).
+       */
+      metadata?: { stockWarnings: StockWarning[] } | { surchargeChange: { from: number; to: number } };
     };

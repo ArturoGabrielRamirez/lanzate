@@ -150,7 +150,7 @@ export function VariantCardRow({ variant, storeId, productId, subdomain, isLastV
           action={
             isMobile && (
               <Typography variant="large" className="font-bold">
-                {formatCurrency(Number(variant.promotionalPrice ?? variant.price))}
+                {formatCurrency(Number(variant.price))}
               </Typography>
             )
           }
@@ -183,19 +183,8 @@ export function VariantCardRow({ variant, storeId, productId, subdomain, isLastV
 
         {/* Column 3: Price (desktop only) */}
         {!isMobile && (
-          <BaseCardContent className="grow items-center justify-center">
-            {variant.promotionalPrice ? (
-              <div className="flex flex-col items-center">
-                <span className="text-xs text-muted-foreground line-through">
-                  {formatCurrency(Number(variant.price))}
-                </span>
-                <span className="text-sm font-semibold text-primary">
-                  {formatCurrency(Number(variant.promotionalPrice))}
-                </span>
-              </div>
-            ) : (
-              <span className="text-sm font-semibold">{formatCurrency(Number(variant.price))}</span>
-            )}
+          <BaseCardContent className="grow justify-center">
+            <span className="text-sm font-semibold">{formatCurrency(Number(variant.price))}</span>
           </BaseCardContent>
         )}
 

@@ -550,15 +550,81 @@ export interface DeductBatchInventoryFifoParams {
   branchId: string;
   quantityToDeduct: number;
   /**
-   * The OrderItem this deduction is fulfilling. Required at the type level,
-   * but nullable at the value level: some reservation rows have no linked
-   * OrderItem (see consumeOrderReservations caller). When null, stock is
-   * still deducted from the batch as before — only the BatchConsumption
-   * audit row is skipped (same "best effort, never block the sale"
-   * philosophy already used throughout this file).
+   * The OrderItem this deduction is fulfilling. When null (legacy reservation
+   * rows without a linked item), lots are still deducted — only the
+   * BatchConsumption row is skipped, so that quantity can't be restocked to its lot.
    */
   orderItemId: string | null;
+  /** Good (not expired) units this sale may take — the rest cover other orders' reservations. */
+  goodCap?: number;
   tx: PrismaTransactionClient;
+}
+
+export interface DeductBatchInventoryFifoResult {
+  /** Units taken from expired lots (only after the good ones ran out). */
+  fromExpired: number;
+  /** Units the lots couldn't cover (data already out of sync) — stock was still deducted. */
+  missing: number;
+}
+
+export interface RestockBatchInventoryParams {
+  orderItemId: string;
+  quantity: number;
+  tx: PrismaTransactionClient;
+}
+
+export interface BatchForDeduction {
+  id: string;
+  quantity: number;
+  expiryDate: Date;
+  holdStatus: string | null;
+}
+
+export interface PlanBatchDeductionInput {
+  batches: BatchForDeduction[];
+  quantity: number;
+  goodCap?: number;
+  today?: Date;
+}
+
+export interface BatchDeductionAllocation {
+  batchId: string;
+  quantity: number;
+  expired: boolean;
+}
+
+export interface BatchDeductionPlan {
+  allocations: BatchDeductionAllocation[];
+  fromExpired: number;
+  missing: number;
+}
+
+export interface PlanBatchRestockInput {
+  /** Net units each lot gave to the order item (consumed − already restocked). */
+  consumed: Array<{ batchId: string; quantity: number; expiryDate: Date }>;
+  quantity: number;
+}
+
+export interface BatchRestockPlan {
+  allocations: Array<{ batchId: string; quantity: number }>;
+  /** Units with no lot to go back to (sold before lots were tracked per item). */
+  unassigned: number;
+}
+
+export interface SellableStockInput {
+  stock: number;
+  reserved: number;
+  /** Units in lots on hold (PENDING_CREDIT). */
+  held: number;
+  /** Units in expired lots (not on hold). */
+  expired: number;
+}
+
+export interface SellableStock {
+  /** Sellable without asking — the storefront and reservations only use this. */
+  available: number;
+  /** Extra expired units the POS may sell with the cashier's confirmation. */
+  expired: number;
 }
 
 // ─── Products / Expiry Page Types ────────────────────────────────────────────

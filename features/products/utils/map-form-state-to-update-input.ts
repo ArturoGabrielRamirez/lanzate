@@ -98,7 +98,6 @@ export function mapFormStateToUpdateInput(values: CreateProductFormState): Updat
       isDigital: configurations.isDigital,
       isFeatured: configurations.isFeatured,
       isNew: configurations.isNew,
-      isOnSale: configurations.isOnSale,
       allowPromotions: configurations.allowPromotions,
       trackInventory: configurations.trackInventory,
       seoTitle: basicInfo.seoTitle || undefined,

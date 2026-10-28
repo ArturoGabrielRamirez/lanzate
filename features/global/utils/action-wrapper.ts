@@ -73,9 +73,11 @@ export async function actionWrapper<T = unknown>(
       return formatError(GLOBAL_ERROR_MESSAGES.INVALID_DATA);
     }
 
-    // Return formatted error response for generic errors
+    // Return formatted error response for generic errors. Business-rule errors
+    // that carry i18n values (e.g. PosOrderError) keep them.
     if (error instanceof Error) {
-      return formatError(error.message);
+      const { messageValues } = error as Error & { messageValues?: Parameters<typeof formatError>[1] };
+      return formatError(error.message, messageValues);
     }
 
     // Fallback for unknown error types

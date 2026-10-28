@@ -11,6 +11,7 @@ import { Button } from '@/features/global/components/button/button';
 import { ExpandToggleButton } from '@/features/global/components/button/expand-toggle-button';
 import { formatCurrency } from '@/features/global/utils/format-currency';
 import { ChannelBadge } from '@/features/sales/components/channel-badge';
+import { OfflineSaleIcon } from '@/features/sales/components/offline-sale-icon';
 import { PaymentStatusBadge } from '@/features/sales/components/payment-status-badge';
 import type { OrderCardDefaultProps } from '@/features/sales/types/components';
 import { formatOrderDate } from '@/features/sales/utils/format-order-date';
@@ -42,9 +43,12 @@ export function OrderCardDefault({ order, subdomain }: OrderCardDefaultProps) {
       <BaseCardHeader
         icon={<Avatar shape="square" alt={tRow('orderIconAlt')} fallback={<ShoppingBag className="h-5 w-5 text-muted-foreground" />} />}
         title={(
+<span className="inline-flex items-center gap-1.5">
           <Link href={detailHref} className="font-mono text-sm font-semibold hover:underline">
             #{String(order.saleNumber).padStart(4, '0')}
           </Link>
+            {order.hasOfflineWarnings && <OfflineSaleIcon />}
+          </span>
         )}
         description={order.customerName ?? tRow('unknownCustomer')}
         action={(

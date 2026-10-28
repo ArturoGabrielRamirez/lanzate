@@ -27,6 +27,6 @@ export type StorefrontPaymentMethod = {
   label: string | null
   /** null = standard method (always shows the translated type name); cuid = custom OTHER method (shows `label`). */
   customKey: string | null
-  surchargeType: string
+  surchargeType: 'PERCENTAGE' | 'FIXED'
   surchargeValue: number
 }

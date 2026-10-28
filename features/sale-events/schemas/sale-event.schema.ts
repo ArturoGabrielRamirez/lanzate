@@ -9,10 +9,11 @@ import * as yup from 'yup';
 
 import { SaleEventDiscountType, SaleEventScope } from '@/features/sale-events/types';
 
+// COMBO_PRICE is intentionally excluded: combos are disabled until bundle
+// proration exists (see agent-os/audits/pos-money-integrity-plan.md).
 const VALID_DISCOUNT_TYPES = [
   SaleEventDiscountType.PERCENTAGE,
   SaleEventDiscountType.FIXED_PRICE,
-  SaleEventDiscountType.COMBO_PRICE,
 ] as const;
 
 const VALID_SCOPES = [
@@ -35,7 +36,7 @@ const baseSaleEventSchema = {
   value: yup
     .number()
     .required('El valor es obligatorio')
-    .min(0, 'El valor debe ser mayor o igual a 0')
+    .min(0.01, 'El valor debe ser mayor a 0')
     .when('discountType', {
       is: SaleEventDiscountType.PERCENTAGE,
       then: (schema) => schema.max(100, 'El porcentaje no puede superar 100%'),
@@ -67,36 +68,40 @@ const baseSaleEventSchema = {
     ),
 };
 
-export const createSaleEventSchema = yup.object({
-  ...baseSaleEventSchema,
-
+/**
+ * Campaign targets (point 10): productIds are whole products (variants created
+ * later included), variantIds picked variants (only those). SPECIFIC_PRODUCTS
+ * needs at least one of either; ownership is checked server-side by
+ * validateSaleEventTargetsService.
+ */
+const targetsSchema = {
   productIds: yup
     .array()
     .of(yup.string().required())
-    .when('scope', {
-      is: SaleEventScope.SPECIFIC_PRODUCTS,
-      then: (schema) =>
-        schema
-          .min(1, 'Seleccioná al menos un producto')
-          .required('Seleccioná al menos un producto'),
-      otherwise: (schema) => schema.optional(),
-    }),
+    .default([])
+    .test(
+      'at-least-one-target',
+      'Seleccioná al menos un producto o una variante',
+      function (productIds) {
+        const { scope, variantIds } = this.parent as { scope?: SaleEventScope; variantIds?: string[] };
+        if (scope !== SaleEventScope.SPECIFIC_PRODUCTS) return true;
+        return (productIds?.length ?? 0) + (variantIds?.length ?? 0) > 0;
+      },
+    ),
+
+  variantIds: yup.array().of(yup.string().required()).default([]),
+};
+
+export const createSaleEventSchema = yup.object({
+  ...baseSaleEventSchema,
+
+  ...targetsSchema,
 });
 
 export const editSaleEventSchema = yup.object({
   ...baseSaleEventSchema,
 
-  productIds: yup
-    .array()
-    .of(yup.string().required())
-    .when('scope', {
-      is: SaleEventScope.SPECIFIC_PRODUCTS,
-      then: (schema) =>
-        schema
-          .min(1, 'Seleccioná al menos un producto')
-          .required('Seleccioná al menos un producto'),
-      otherwise: (schema) => schema.optional(),
-    }),
+  ...targetsSchema,
 });
 
 export type CreateSaleEventInput = yup.InferType<typeof createSaleEventSchema>;

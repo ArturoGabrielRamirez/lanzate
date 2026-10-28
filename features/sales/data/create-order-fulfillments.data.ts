@@ -15,11 +15,15 @@ import { resolveFulfillmentState } from '@/features/sales/utils/resolve-fulfillm
  * to assign each item to the correct fulfillment.
  *
  * The default group key '__default__' covers items without a fulfillmentGroup.
+ *
+ * Both channels use it (point 12): storefront orders start in preparation /
+ * awaiting courier, carry the buyer's pickup or delivery notes, and digital
+ * products get a DIGITAL fulfillment.
  */
 export async function createOrderFulfillmentsData(
   input: CreateOrderFulfillmentsDataInput
 ): Promise<Map<string, string>> {
-  const { tx, orderId, orderInput } = input
+  const { tx, orderId, channel, orderInput } = input
   const {
     branchId,
     pickupBranchId,
@@ -29,6 +33,8 @@ export async function createOrderFulfillmentsData(
     checkoutMode = 'PAID',
     useMixedFulfillment,
     items,
+    pickupNotes,
+    deliveryNotes,
   } = orderInput
 
   const fulfillmentBranchId =
@@ -36,7 +42,8 @@ export async function createOrderFulfillmentsData(
   const { status, pickupStatus, deliveryStatus } = resolveFulfillmentState(
     checkoutMode,
     fulfillmentType,
-    scheduledFor
+    scheduledFor,
+    channel
   )
 
   const completedAt = status === 'COMPLETED' ? new Date() : null
@@ -54,6 +61,9 @@ export async function createOrderFulfillmentsData(
     ...(fulfillmentType === 'DELIVERY' && deliveryAddress
       ? { address: deliveryAddress as object }
       : {}),
+    ...(fulfillmentType === 'DELIVERY' && deliveryNotes ? { deliveryNotes } : {}),
+    ...(fulfillmentType === 'PICKUP' && pickupNotes ? { pickupNotes } : {}),
+    ...(fulfillmentType === 'DIGITAL' ? { digitalStatus: 'PENDING' as const } : {}),
   }
 
   const fulfillmentMap = new Map<string, string>()

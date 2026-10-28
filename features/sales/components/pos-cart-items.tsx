@@ -6,12 +6,14 @@ import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 
+import { Badge } from '@/features/global/components/badge/badge'
 import { Button } from '@/features/global/components/button/button'
 import { Item } from '@/features/global/components/item/item'
 import { useReducedMotion } from '@/features/global/hooks/use-reduced-motion'
 import { formatCurrency } from '@/features/global/utils/format-currency'
 import { ExpiryWarningChip } from '@/features/product-expiry/components/expiry-warning-chip'
 import type { PosCartItemsProps } from '@/features/sales/types'
+import { getExpiredCartLines } from '@/features/sales/utils/expired-cart-lines'
 import { cn } from '@/features/shadcn/utils/cn'
 
 /**
@@ -59,6 +61,7 @@ export function PosCartItems({ cartItems, selectedIndex, onSelectIndex, onIncrea
   // Micro-cascade stagger, capped so a large cart never drags the reveal
   // out past ~150ms end to end.
   const staggerDelay = (index: number) => (prefersReducedMotion ? 0 : Math.min(index, 6) * 0.025)
+  const expiredCounts = new Map(getExpiredCartLines(cartItems).map((line) => [line.variantId, line.count]))
 
   return (
     <div className="flex flex-col gap-2 w-full">
@@ -116,6 +119,12 @@ export function PosCartItems({ cartItems, selectedIndex, onSelectIndex, onIncrea
                     {/* Expiry warning chip — non-blocking, dismissible per item */}
                     {item.expiryStatus && (
                       <ExpiryWarningChip expiryStatus={item.expiryStatus} />
+                    )}
+                    {/* Part of the quantity comes from expired lots — confirmed at checkout (point 11) */}
+                    {expiredCounts.get(item.variantId) && (
+                      <Badge variant="warning" size="sm" className="w-fit">
+                        {t('includesExpired', { count: expiredCounts.get(item.variantId) ?? 0 })}
+                      </Badge>
                     )}
                   </span>
                 }

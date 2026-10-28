@@ -106,15 +106,15 @@ describe('getPosLastOrdersForDrawerAction', () => {
     expect(rows.every((r) => r.id !== 'order-other-store')).toBe(true)
   })
 
-  it('includes paymentMethod from the first payment row; null when no payment exists', async () => {
+  it('includes the methods of the payments that stand; empty when no payment exists (point 13)', async () => {
     const result = await getPosLastOrdersForDrawerAction('store-1')
 
     const rows = result.payload ?? []
     const withPayment = rows.find((r) => r.id === 'order-today-1')
     const withoutPayment = rows.find((r) => r.id === 'order-today-2')
 
-    expect(withPayment?.paymentMethod).toBe('MERCADOPAGO')
-    expect(withoutPayment?.paymentMethod).toBeNull()
+    expect(withPayment?.paymentMethods).toEqual(['MERCADOPAGO'])
+    expect(withoutPayment?.paymentMethods).toEqual([])
   })
 
   it('returns hasError when unauthenticated', async () => {

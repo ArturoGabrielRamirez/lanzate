@@ -15,7 +15,6 @@ export async function getProductAdminInfoData(
       status: true,
       isNew: true,
       isFeatured: true,
-      isOnSale: true,
       trackInventory: true,
       tracksExpiry: true,
       expiryAlertDaysOverride: true,

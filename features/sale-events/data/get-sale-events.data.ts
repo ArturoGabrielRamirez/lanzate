@@ -5,11 +5,13 @@
  * Includes full product and bundle relations for admin display.
  *
  * Also computes expiredEventIds: a Set of event IDs where at least one linked
- * product has an expired batch (quantity > 0, expiryDate <= now). Uses exactly
+ * targeted product — or picked variant — has an expired batch (quantity > 0,
+ * expiryDate <= now). Uses exactly
  * 2 Prisma queries — no N+1 sub-queries.
  */
 
 import { prisma } from '@/features/core';
+import { SALE_EVENT_ADMIN_INCLUDE, serializeSaleEventTargets } from '@/features/sale-events/data/sale-event-admin-include';
 import type { GetSaleEventsResult, SaleEventWithProducts } from '@/features/sale-events/types';
 import { type SaleEventStatus } from '@/features/sale-events/types';
 
@@ -17,7 +19,7 @@ export async function getSaleEventsData(
   storeId: string,
   filters?: { search?: string; status?: SaleEventStatus },
 ): Promise<GetSaleEventsResult> {
-  // Query 1: fetch events with product and bundle relations
+  // Query 1: fetch events with whole products, picked variants and bundle
   const rawEvents = await prisma.saleEvent.findMany({
     where: {
       storeId,
@@ -26,34 +28,14 @@ export async function getSaleEventsData(
       }),
       ...(filters?.status && { status: filters.status }),
     },
-    include: {
-      saleEventProducts: {
-        include: {
-          product: {
-            include: {
-              variants: { where: { deletedAt: null }, select: { price: true } },
-            },
-          },
-        },
-      },
-      bundle: true,
-    },
+    include: SALE_EVENT_ADMIN_INCLUDE,
     orderBy: { createdAt: 'desc' },
   });
 
   // Serialize Decimal prices to numbers for client component compatibility
-  const events = rawEvents.map((event) => ({
-    ...event,
-    saleEventProducts: event.saleEventProducts.map((sep) => ({
-      ...sep,
-      product: {
-        ...sep.product,
-        variants: sep.product.variants.map((v) => ({ price: v.price.toNumber() })),
-      },
-    })),
-  })) as unknown as SaleEventWithProducts[];
+  const events = rawEvents.map(serializeSaleEventTargets) as unknown as SaleEventWithProducts[];
 
-  // Query 2: fetch IDs of products that have at least one expired batch
+  // Query 2: fetch products/variants that have at least one expired batch
   // Pattern reused from features/product-expiry/data/get-expiry-alert-count.data.ts
   const expiredBatches = await prisma.productBatch.findMany({
     where: {
@@ -61,18 +43,20 @@ export async function getSaleEventsData(
       quantity: { gt: 0 },
       expiryDate: { lte: new Date() },
     },
-    select: { productId: true },
+    select: { productId: true, variantId: true },
   });
 
-  // Build expired product ID set in memory (O(n) — no per-event sub-queries)
+  // Build expired ID sets in memory (O(n) — no per-event sub-queries)
   const expiredProductIds = new Set(expiredBatches.map((b) => b.productId));
+  const expiredVariantIds = new Set(expiredBatches.flatMap((b) => (b.variantId ? [b.variantId] : [])));
 
-  // Cross-reference with event products to find which events have expired items
+  // Whole products look at every batch of the product; picked variants only at
+  // their own batches (point 10)
   const expiredEventIds = new Set<string>();
   for (const event of events) {
-    const hasExpired = event.saleEventProducts.some((sep) =>
-      expiredProductIds.has(sep.product.id),
-    );
+    const hasExpired =
+      event.saleEventProducts.some((sep) => expiredProductIds.has(sep.product.id)) ||
+      event.saleEventVariants.some((sev) => expiredVariantIds.has(sev.variantId));
     if (hasExpired) {
       expiredEventIds.add(event.id);
     }

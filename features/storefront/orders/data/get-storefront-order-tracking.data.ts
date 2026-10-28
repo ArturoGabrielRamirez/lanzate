@@ -1,3 +1,5 @@
+import { getLineCampaigns } from '@/features/sales/utils/line-campaigns'
+import { buildReceiptLines } from '@/features/sales/utils/receipt-lines'
 import type { OrderTrackingData } from '@/features/storefront/types/tracking.types'
 import { prisma } from '@/lib/prisma'
 
@@ -12,21 +14,28 @@ export async function getStorefrontOrderTrackingData(
       lifecycleStatus: true,
       paymentStatus: true,
       currency: true,
+      subtotal: true,
+      discountTotal: true,
+      taxTotal: true,
+      shippingTotal: true,
+      surchargeTotal: true,
       total: true,
       userId: true,
       customerEmail: true,
       branch: { select: { id: true, name: true, phone: true, paymentMethods: true } },
       items: {
         select: {
+          id: true,
           productNameSnapshot: true,
           quantity: true,
           unitPrice: true,
+          lineDiscount: true,
           lineTotal: true,
         },
       },
       events: {
         orderBy: { createdAt: 'asc' },
-        select: { id: true, type: true, createdAt: true, message: true, from: true, to: true },
+        select: { id: true, type: true, createdAt: true, message: true, from: true, to: true, metadata: true },
       },
       fulfillments: {
         take: 1,
@@ -66,6 +75,25 @@ export async function getStorefrontOrderTrackingData(
     }
   }
 
+  const receipt = buildReceiptLines(
+    {
+      items: order.items.map((item) => ({
+        id: item.id,
+        quantity: item.quantity,
+        unitPrice: item.unitPrice.toNumber(),
+        lineDiscount: item.lineDiscount.toNumber(),
+        lineTotal: item.lineTotal.toNumber(),
+      })),
+      subtotal: order.subtotal.toNumber(),
+      discountTotal: order.discountTotal.toNumber(),
+      taxTotal: order.taxTotal.toNumber(),
+      shippingTotal: order.shippingTotal.toNumber(),
+      surchargeTotal: order.surchargeTotal.toNumber(),
+      total: order.total.toNumber(),
+    },
+    getLineCampaigns(order.events),
+  )
+
   return {
     orderId: order.id,
     saleNumber: order.saleNumber,
@@ -75,14 +103,24 @@ export async function getStorefrontOrderTrackingData(
     branchName: order.branch.name,
     branchPhone: order.branch.phone ?? null,
     currency: order.currency,
+    subtotal: order.subtotal.toNumber(),
+    discountTotal: order.discountTotal.toNumber(),
+    taxTotal: order.taxTotal.toNumber(),
+    shippingTotal: order.shippingTotal.toNumber(),
+    surchargeTotal: order.surchargeTotal.toNumber(),
     total: order.total.toNumber(),
     userId: order.userId ?? null,
     customerEmail: order.customerEmail ?? null,
-    items: order.items.map((item) => ({
-      productName: item.productNameSnapshot,
-      quantity: item.quantity,
-      unitPrice: item.unitPrice.toNumber(),
-      lineTotal: item.lineTotal.toNumber(),
+    // Same lines as the receipt: list price per line + discount (and campaign) below.
+    // Campaign names are resolved here so the buyer never receives event metadata.
+    items: receipt.lines.map((line, index) => ({
+      productName: order.items[index].productNameSnapshot,
+      quantity: line.quantity,
+      unitPrice: line.unitPrice,
+      lineGross: line.lineGross,
+      lineDiscount: line.lineDiscount,
+      lineTotal: line.lineNet,
+      campaignName: line.campaignName,
     })),
     events: order.events.map((event) => ({
       id: event.id,

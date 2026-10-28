@@ -1,8 +1,9 @@
 /**
  * Create Sale Event Data Function
  *
- * Creates a new sale event with optional product/bundle associations
- * based on the chosen scope.
+ * Creates a new sale event with its targets in a single write. For
+ * SPECIFIC_PRODUCTS, productIds are whole products and variantIds picked
+ * variants (point 10) — validated beforehand by validateSaleEventTargetsService.
  */
 
 import { prisma } from '@/features/core';
@@ -15,8 +16,10 @@ export async function createSaleEventData(
   storeId: string,
   input: CreateSaleEventInput,
 ): Promise<SaleEvent> {
-  const { name, discountType, value, scope, status, startAt, endAt, productIds } =
-    input as CreateSaleEventInput & { status?: string };
+  const { name, discountType, value, scope, startAt, endAt, productIds, variantIds } = input;
+  const isSpecific = scope === SaleEventScope.SPECIFIC_PRODUCTS;
+  const products = isSpecific ? productIds ?? [] : [];
+  const variants = isSpecific ? variantIds ?? [] : [];
 
   return prisma.saleEvent.create({
     data: {
@@ -28,15 +31,11 @@ export async function createSaleEventData(
       endAt: endAt ? new Date(endAt) : null,
       storeId,
       bundleId: null,
-      // Create product associations for SPECIFIC_PRODUCTS scope
-      ...(scope === SaleEventScope.SPECIFIC_PRODUCTS && productIds && productIds.length > 0
-        ? {
-            saleEventProducts: {
-              createMany: {
-                data: productIds.map((pid) => ({ productId: pid })),
-              },
-            },
-          }
+      ...(products.length > 0
+        ? { saleEventProducts: { createMany: { data: products.map((productId) => ({ productId })) } } }
+        : {}),
+      ...(variants.length > 0
+        ? { saleEventVariants: { createMany: { data: variants.map((variantId) => ({ variantId })) } } }
         : {}),
     },
   });

@@ -1,75 +1,48 @@
 /**
- * Deduct Batch Inventory FIFO
+ * Deduct Batch Inventory FIFO / Restock Batch Inventory
  *
- * Automatically deducts stock from the batch(es) with the nearest expiry date first
- * (First-In, First-Out based on expiryDate ASC).
+ * The only code that moves lot (ProductBatch) quantities for a sale, and back
+ * for a cancellation or refund (point 11). Lot choice follows
+ * planBatchDeduction / planBatchRestock (plan-batch-movements.ts):
+ * - sale: good lots nearest expiry first, then expired lots oldest first, held
+ *   lots never; never all-or-nothing — what lots can't cover is returned as
+ *   `missing` so the caller can note it on the order;
+ * - restock: back to the lots the order item consumed (BatchConsumption),
+ *   written as negative BatchConsumption rows.
  *
- * Rules:
- * - Only active batches (quantity > 0, holdStatus IS NULL) are eligible.
- * - Batches are processed in ascending expiryDate order.
- * - If a batch is exhausted, deduction continues to the next batch.
- * - Also writes a BatchConsumption audit row per batch touched, when orderItemId is provided.
- * - Throws InsufficientBatchStockError when total available < quantityToDeduct.
+ * Stock (VariantInventory) moves by the same quantity in the caller, so for
+ * products that track expiry stock always equals SUM(lots).
  *
- * Must be called within an existing Prisma transaction to prevent race conditions
- * on concurrent POS sales for the same variant/branch.
+ * Must be called within the sale/restock transaction, after the caller locked
+ * the variant_inventory row — that lock serializes concurrent lot movements.
  */
 
 import { updateBatchQuantityData } from '@/features/product-expiry/data/update-batch-quantity.data';
-import type { DeductBatchInventoryFifoParams } from '@/features/product-expiry/types';
-
-/**
- * Thrown when the total active batch quantity is insufficient to fulfill
- * the requested deduction. The POS sale is NOT blocked — this is logged
- * as a warning to allow batch state to drift from general inventory.
- * Kept as class (not factory function) because POS service uses instanceof check.
- */
-export class InsufficientBatchStockError extends Error {
-  constructor(
-    public readonly requested: number,
-    public readonly available: number,
-  ) {
-    super(
-      `Insufficient batch stock: requested ${requested}, available ${available}`,
-    );
-    this.name = 'InsufficientBatchStockError';
-  }
-}
+import type {
+  DeductBatchInventoryFifoParams,
+  DeductBatchInventoryFifoResult,
+  RestockBatchInventoryParams,
+} from '@/features/product-expiry/types';
+import { planBatchDeduction, planBatchRestock } from '@/features/product-expiry/utils/plan-batch-movements';
 
 export async function deductBatchInventoryFifo({
   variantId,
   branchId,
   quantityToDeduct,
   orderItemId,
+  goodCap,
   tx,
-}: DeductBatchInventoryFifoParams): Promise<void> {
-  // Fetch active batches sorted by expiryDate ASC (FIFO)
-  const activeBatches = await tx.productBatch.findMany({
-    where: {
-      variantId,
-      branchId,
-      quantity: { gt: 0 },
-      holdStatus: null,
-    },
-    orderBy: { expiryDate: 'asc' },
-    select: { id: true, quantity: true },
+}: DeductBatchInventoryFifoParams): Promise<DeductBatchInventoryFifoResult> {
+  const batches = await tx.productBatch.findMany({
+    where: { variantId, branchId, quantity: { gt: 0 } },
+    select: { id: true, quantity: true, expiryDate: true, holdStatus: true },
   });
 
-  const totalAvailable = activeBatches.reduce((sum, b) => sum + b.quantity, 0);
+  const plan = planBatchDeduction({ batches, quantity: quantityToDeduct, goodCap });
 
-  if (totalAvailable < quantityToDeduct) {
-    throw new InsufficientBatchStockError(quantityToDeduct, totalAvailable);
-  }
-
-  let remaining = quantityToDeduct;
-
-  for (const batch of activeBatches) {
-    if (remaining <= 0) break;
-
-    const deducted = Math.min(batch.quantity, remaining);
-    const newQuantity = batch.quantity - deducted;
-
-    await updateBatchQuantityData({ batchId: batch.id, quantity: newQuantity }, tx);
+  for (const allocation of plan.allocations) {
+    const batch = batches.find((b) => b.id === allocation.batchId)!;
+    await updateBatchQuantityData({ batchId: batch.id, quantity: batch.quantity - allocation.quantity }, tx);
 
     if (orderItemId) {
       await tx.batchConsumption.create({
@@ -78,11 +51,63 @@ export async function deductBatchInventoryFifo({
           orderItemId,
           variantId,
           branchId,
-          quantityDelta: deducted,
+          quantityDelta: allocation.quantity,
         },
       });
     }
-
-    remaining -= deducted;
   }
+
+  return { fromExpired: plan.fromExpired, missing: plan.missing };
+}
+
+/**
+ * Puts `quantity` units of an order item back into the lots it consumed.
+ * Returns the units that had no lot to go back to (sold before lots were
+ * recorded per item) — the caller still restocks them as plain stock.
+ */
+export async function restockBatchInventory({ orderItemId, quantity, tx }: RestockBatchInventoryParams): Promise<number> {
+  const rows = await tx.batchConsumption.findMany({
+    where: { orderItemId },
+    select: {
+      batchId: true,
+      variantId: true,
+      branchId: true,
+      quantityDelta: true,
+      batch: { select: { quantity: true, expiryDate: true } },
+    },
+  });
+
+  const netByBatch = new Map<string, { quantity: number; expiryDate: Date; current: number; variantId: string; branchId: string }>();
+  for (const row of rows) {
+    const entry = netByBatch.get(row.batchId) ?? {
+      quantity: 0,
+      expiryDate: row.batch.expiryDate,
+      current: row.batch.quantity,
+      variantId: row.variantId,
+      branchId: row.branchId,
+    };
+    entry.quantity += row.quantityDelta;
+    netByBatch.set(row.batchId, entry);
+  }
+
+  const plan = planBatchRestock({
+    consumed: Array.from(netByBatch, ([batchId, entry]) => ({ batchId, quantity: entry.quantity, expiryDate: entry.expiryDate })),
+    quantity,
+  });
+
+  for (const allocation of plan.allocations) {
+    const lot = netByBatch.get(allocation.batchId)!;
+    await updateBatchQuantityData({ batchId: allocation.batchId, quantity: lot.current + allocation.quantity }, tx);
+    await tx.batchConsumption.create({
+      data: {
+        batchId: allocation.batchId,
+        orderItemId,
+        variantId: lot.variantId,
+        branchId: lot.branchId,
+        quantityDelta: -allocation.quantity,
+      },
+    });
+  }
+
+  return plan.unassigned;
 }

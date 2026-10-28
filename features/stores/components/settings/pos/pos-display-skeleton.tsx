@@ -1,6 +1,6 @@
 "use client";
 
-import { DollarSign, FileText, Hash, MonitorSmartphone } from "lucide-react";
+import { DollarSign, FileText, MonitorSmartphone } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import {
@@ -22,13 +22,6 @@ export function PosDisplaySkeleton() {
           variant="ghost" rounded="md" padding="md" size="sm" grainy
           icon={<DollarSign />} iconVariant="primary"
           label={t("display.showCost.label")}
-          description={<Skeleton className="h-3 w-48 mt-0.5" />}
-          suffix={<Skeleton className="h-6 w-11 rounded-full" />}
-        />
-        <Item
-          variant="ghost" rounded="md" padding="md" size="sm" grainy
-          icon={<Hash />} iconVariant="primary"
-          label={t("display.roundTotals.label")}
           description={<Skeleton className="h-3 w-48 mt-0.5" />}
           suffix={<Skeleton className="h-6 w-11 rounded-full" />}
         />

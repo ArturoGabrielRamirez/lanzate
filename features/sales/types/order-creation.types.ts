@@ -43,14 +43,14 @@ export interface PosDeliveryAddress {
  */
 export interface PosOrderItemInput {
   /**
-   * Product variant ID
-   * Maps to OrderItem.variantId (nullable in DB for simple products)
+   * Product variant ID — every line sells a catalog variant (point 12).
+   * Maps to OrderItem.variantId
    */
-  variantId: string | null;
+  variantId: string;
 
   /**
-   * Product ID (required for DB relation)
-   * Maps to OrderItem.productId
+   * Product ID — the server replaces it with the variant's real product before
+   * pricing or saving anything (point 12). Maps to OrderItem.productId
    */
   productId: string;
 
@@ -61,18 +61,10 @@ export interface PosOrderItemInput {
   quantity: number;
 
   /**
-   * Price per unit at time of sale (sent from client for reference, overridden by DB price for variants)
-   * NOTE: Server fetches the actual price from DB for any item with variantId.
-   * For items with variantId=null (custom/service items), customUnitPrice is used instead.
+   * Price per unit the screen showed — reference only, the server prices every
+   * line from the DB.
    */
   price: number;
-
-  /**
-   * Custom unit price — only used when variantId is null (precio libre)
-   * Set by the cashier for custom/service items with no product variant in the system.
-   * Trusted server-side since there is no DB price to look up.
-   */
-  customUnitPrice?: number;
 
   /**
    * Fulfillment group key — for mixed fulfillment (items taken now + items shipped later)
@@ -82,12 +74,13 @@ export interface PosOrderItemInput {
   fulfillmentGroup?: string;
 
   /**
-   * Resolved sale event effective price — client-provided hint for lineDiscount calculation.
-   * When present, the server uses this as the effective unit price and computes lineDiscount
-   * as (dbPrice - eventPrice) * quantity.
-   * Only used when < dbPrice (server silently ignores if event price >= db price).
+   * Unit price the cashier saw for this line — compared against the server price
+   * to detect price changes (PRICES_CHANGED / PROMO_ENDED). Never used to charge.
    */
-  eventPrice?: number;
+  expectedUnitPrice?: number;
+
+  /** Campaign the cashier saw applied to this line — lets the server report PROMO_ENDED. */
+  expectedSaleEventId?: string | null;
 }
 
 /**
@@ -195,11 +188,30 @@ export interface PosOrderInput {
    */
   quoteExpiresAt?: string;
 
-  /** Shipping cost to add to the order total — 0 for PICKUP or when free shipping threshold is met */
-  shippingTotal?: number;
+  /**
+   * Total the cashier saw — compared against the server total. Never used to charge.
+   * Tax, shipping and campaign prices are always computed server-side.
+   */
+  expectedTotal?: number;
 
-  /** Store tax rate as a percentage (0–100). Applied on top of subtotal before shipping. */
-  taxRate?: number;
+  /**
+   * Set by the offline queue when replaying a sale charged without connection:
+   * ISO moment the sale happened. Campaigns are evaluated at that moment (72 h cap)
+   * and business-rule mismatches are recorded as warnings instead of rejecting.
+   */
+  offlineQueuedAt?: string;
+
+  /**
+   * Variants whose units from expired lots the cashier agreed to sell (POS popup,
+   * point 11). Without it the server rejects with EXPIRED_CONFIRMATION_REQUIRED.
+   */
+  confirmExpiredVariantIds?: string[];
+
+  /**
+   * Payment-method surcharges the screen added (point 14). Compared, never
+   * charged: an offline replay whose surcharge changed meanwhile gets a warning.
+   */
+  expectedSurchargeTotal?: number;
 
   /**
    * Order notes — free-text instructions from the cashier
@@ -228,28 +240,119 @@ export interface PosOrderResult {
 
 
 
+export type OrderChannel = 'POS' | 'STOREFRONT'
+
+/** Storefront also sells digital products (no branch delivery rules, no shipping). */
+export type OrderFulfillmentType = PosFulfillmentType | 'DIGITAL'
+
+/**
+ * Order Creation Input (point 12)
+ *
+ * What createOrderTransaction needs from either channel: the POS input plus the
+ * storefront-only fulfillment fields. The storefront maps its own input into it.
+ */
+export interface OrderCreationInput extends Omit<PosOrderInput, 'fulfillmentType'> {
+  fulfillmentType?: OrderFulfillmentType
+  pickupNotes?: string
+  deliveryNotes?: string
+  /** Storefront: BranchPaymentMethod the buyer chose — its surcharge goes into the total (point 14). */
+  storefrontPaymentMethodId?: string
+}
+
+export interface CreateOrderTransactionInput {
+  channel: OrderChannel
+  /** POS: the cashier. Storefront: the buyer, null for guests. */
+  actorUserId: string | null
+  orderInput: OrderCreationInput
+}
+
+/** What a storefront order keeps of the payment method the buyer chose (point 14). */
+export interface SelectedPaymentMethodSnapshot {
+  branchPaymentMethodId: string
+  method: string
+  customKey: string | null
+  label: string | null
+  surchargeType: 'PERCENTAGE' | 'FIXED'
+  surchargeValue: number
+}
+
+export interface RefreshOrderSurchargeInput {
+  orderId: string
+  actorUserId: string | null
+  /** Payments about to be created in the same transaction. */
+  newPayments?: Array<{ amount: number; surchargeAmount?: number }>
+}
+
+/** Lines with the variant's real productId, plus products that can't be sold any more. */
+export interface ResolvedOrderLines<TItem> {
+  items: TItem[]
+  /** Names of products with a deleted variant or not ACTIVE (draft, archived). */
+  unavailableProducts: string[]
+}
+
+export interface WithSaleNumberRetryOptions<T> {
+  run: () => Promise<T>
+  /** Looks up the order by clientReferenceId — null when the client sent none. */
+  findExisting: (() => Promise<T | null>) | null
+  maxRetries: number
+  failureMessage: string
+}
+
+/** Who an order belongs to, per channel (Order.userId / createdByUserId / customerUserId). */
+export interface OrderActor {
+  channel: OrderChannel
+  actorUserId: string | null
+}
+
 export interface CreateOrderDataInput {
   tx: PrismaTransactionClient
-  userId: string
-  orderInput: PosOrderInput
+  actor: OrderActor
+  orderInput: OrderCreationInput
   saleNumber: number
+  /** Σ list price × qty (before discounts). */
   subtotal: Prisma.Decimal
+  discountTotal: Prisma.Decimal
+  taxTotal: Prisma.Decimal
+  shippingTotal: Prisma.Decimal
+  /** Payment-method surcharges (point 14). */
+  surchargeTotal: Prisma.Decimal
+  /** subtotal − discountTotal + taxTotal + shippingTotal + surchargeTotal */
   total: Prisma.Decimal
-  /** Sum of all lineDiscount values across items — populated when sale events apply */
-  discountTotal?: Prisma.Decimal
+  /** Moment the sale happened — the offline moment for replays, now otherwise. */
+  placedAt: Date
+  /** Storefront: the payment method the buyer chose. */
+  selectedPaymentMethod?: SelectedPaymentMethodSnapshot | null
 }
 
 export interface AddOrderPaymentDataInput {
   tx: PrismaTransactionClient
   orderId: string
   branchId: string
-  payments: Array<{ method: 'CASH' | 'CARD' | 'TRANSFER' | 'OTHER' | 'ACCOUNT' | 'MERCADOPAGO'; amount: number; mpPaymentId?: string }>
-  createdByUserId: string
+  payments: Array<{
+    method: 'CASH' | 'CARD' | 'TRANSFER' | 'OTHER' | 'ACCOUNT' | 'MERCADOPAGO'
+    amount: number
+    mpPaymentId?: string
+    /** Stored as OrderPayment.metadata (e.g. cash change: { tendered, change }). */
+    metadata?: Record<string, unknown>
+    /** Part of `amount` that is the method's surcharge (point 14). */
+    surchargeAmount?: number
+  }>
+  /** null for orders nobody from the store created (storefront). */
+  createdByUserId: string | null
   /**
    * When true, skips inventory deduction even if payment status becomes terminal.
    * Use for PREORDER orders where stock does not yet exist.
    */
   skipInventoryDeduction?: boolean
+  /**
+   * When true, deducts inventory even if the payment does not reach a terminal status.
+   * Use for offline sales charged short at the counter (goods already left).
+   */
+  forceInventoryDeduction?: boolean
+  /** POS checkout only: selling expired units needs the cashier's confirmation (point 11). */
+  askBeforeExpired?: boolean
+  /** Variants whose expired units the cashier agreed to sell (POS popup, point 11). */
+  confirmExpiredVariantIds?: string[]
   /**
    * When true, suppresses the internal PAYMENT_UPDATED OrderEvent creation.
    * Use when the caller (e.g. changeOrderPaymentMethod) will create its own event.
@@ -296,16 +399,24 @@ export interface ReserveOrderInventoryDataInput {
   orderId: string
   /** orderItemId per variantId — built after createOrderItemsData */
   orderItems: Array<{ id: string; variantId: string | null }>
-  items: PosOrderItemInput[]
+  items: Array<{ variantId: string; quantity: number }>
   branchId: string
+}
+
+/** One cart line already priced by the server (list price + campaign price). */
+export interface PricedPosOrderLine {
+  item: PosOrderItemInput
+  listPrice: number
+  effectivePrice: number
 }
 
 export interface CreateOrderItemsDataInput {
   tx: import('@/features/global/types').PrismaTransactionClient
   orderId: string
-  items: PosOrderItemInput[]
-  /** Map of variantId → DB price (Decimal). Built from getVariantPricesData. */
-  pricesMap: Map<string, import('@prisma/client').Prisma.Decimal>
+  /** Products are looked up scoped to this store. */
+  storeId: string
+  /** Lines priced server-side, in cart order. */
+  lines: PricedPosOrderLine[]
   /** Map of fulfillmentGroup → fulfillmentId. Built from createOrderFulfillmentsData. */
   fulfillmentMap: Map<string, string>
 }
@@ -313,7 +424,8 @@ export interface CreateOrderItemsDataInput {
 export interface CreateOrderFulfillmentsDataInput {
   tx: import('@/features/global/types').PrismaTransactionClient
   orderId: string
-  orderInput: PosOrderInput
+  channel: OrderChannel
+  orderInput: OrderCreationInput
 }
 
 
@@ -334,4 +446,15 @@ export interface VoidOrderPaymentDataResult {
   newPaymentStatus: string
   amount: number
   method: string
+}
+
+/** Store configuration used by the POS server to price and validate a sale. */
+export interface PosOrderContext {
+  /** Store tax rate as a percentage (0–100). */
+  taxRate: number
+  settings: import('@/features/stores/types/checkout-settings.types').CheckoutSettingsRow
+  /** Payment methods of the sale's branch (or the main branch). */
+  branchMethods: Array<{ method: string; isEnabled: boolean }>
+  /** Surcharge per payment method of those same methods (point 14). */
+  surcharges: import('@/features/sales/types/order-totals.types').SurchargeConfigByMethod
 }
