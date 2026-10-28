@@ -237,7 +237,7 @@ describe('one deduction for stock and lots', () => {
     const order = await createPosOrderService(userId, yogurSale(2, { checkoutMode: 'UNPAID', payments: [] }))
     expect(await lotQuantities(lots)).toEqual([3])
 
-    await addOrderPaymentService(userId, { orderId: order.orderId, payments: [{ method: 'CASH', amount: 200 }] })
+    await addOrderPaymentService(userId, storeId, { orderId: order.orderId, payments: [{ method: 'CASH', amount: 200 }] })
 
     expect(await lotQuantities(lots)).toEqual([1])
     await expectInvariant()
@@ -247,7 +247,7 @@ describe('one deduction for stock and lots', () => {
     const lots = await setLots([{ quantity: 1, expiresInDays: -2 }])
     const order = await createPosOrderService(userId, yogurSale(1, { checkoutMode: 'UNPAID', payments: [] }))
 
-    await addOrderPaymentService(userId, { orderId: order.orderId, payments: [{ method: 'CASH', amount: 100 }] })
+    await addOrderPaymentService(userId, storeId, { orderId: order.orderId, payments: [{ method: 'CASH', amount: 100 }] })
 
     expect(await lotQuantities(lots)).toEqual([0])
     const events = await prisma.orderEvent.findMany({ where: { orderId: order.orderId } })

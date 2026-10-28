@@ -1,43 +1,65 @@
 'use server'
 
+import { Prisma } from '@prisma/client'
+
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants'
 import { insertActivityLog } from '@/features/global/data/insert-activity-log.data'
-import { addOrderPaymentData } from '@/features/sales/data/add-order-payment.data'
+import { ORDER_ERROR_MESSAGES } from '@/features/sales/constants/messages'
+import { getPosOrderContextData } from '@/features/sales/data/get-pos-order-context.data'
 import { recalculateOrderPaymentStatus } from '@/features/sales/data/recalculate-order-payment-status.data'
 import type { ChangeOrderPaymentMethodInput, ChangeOrderPaymentMethodResult } from '@/features/sales/types/order-management.types'
+import { checkPaymentMethodsAllowed } from '@/features/sales/utils/check-payment-methods-allowed'
 import { createOrderEventData } from '@/features/sales/utils/create-order-event-data'
+import { PosOrderError } from '@/features/sales/utils/pos-order-error'
 import { prisma } from '@/lib/prisma'
 
 /**
  * Change Order Payment Method Service
  *
- * Atomically cancels the existing CAPTURED payment and re-creates it with the new
- * method and the same amount. Inventory is NOT re-deducted (skipInventoryDeduction).
- * A single PAYMENT_METHOD_CHANGED event is written to the audit trail.
+ * Fixes how an existing payment was charged ("it was card, not cash"): cancels
+ * the CAPTURED payment and re-creates it with the new method and the same
+ * amount, atomically. A single PAYMENT_METHOD_CHANGED event goes to the
+ * timeline (who and when).
+ *
+ * It is not a new charge (point 13): it never goes through addOrderPaymentData,
+ * so it works on COMPLETED sales — almost every POS sale — and never touches
+ * stock or the order's lifecycle. The new method follows the POS rule
+ * (checkPaymentMethodsAllowed): enabled at the branch, fiado only when on.
+ *
+ * The order is looked up in the store the action already checked access to
+ * (with "can_update_orders") — employees with that permission can change it too.
  */
 export async function changeOrderPaymentMethodService(
   userId: string,
+  storeId: string,
   input: ChangeOrderPaymentMethodInput
 ): Promise<ChangeOrderPaymentMethodResult> {
   const { orderId, paymentId, newMethod } = input
 
   const order = await prisma.order.findFirst({
-    where: {
-      id: orderId,
-      store: { ownerId: userId },
-    },
+    where: { id: orderId, storeId },
     select: { id: true, storeId: true, branchId: true },
   })
 
-  if (!order) throw new Error(`Order not found or access denied: ${orderId}`)
+  if (!order) throw new Error(ORDER_ERROR_MESSAGES.NOT_FOUND)
+
+  const context = await getPosOrderContextData(storeId, order.branchId)
+  const offendingMethod = checkPaymentMethodsAllowed({
+    payments: [{ method: newMethod }],
+    branchMethods: context.branchMethods,
+    fiadoEnabled: context.settings.fiadoEnabled,
+    multiplePaymentsEnabled: true,
+  })
+  if (offendingMethod) throw new PosOrderError(ORDER_ERROR_MESSAGES.PAYMENT_METHOD_NOT_ENABLED, { method: offendingMethod })
 
   let finalPaymentStatus: string
 
   await prisma.$transaction(async (tx) => {
-    // Fetch the payment inside the transaction for a consistent read
+    await tx.$executeRaw(Prisma.sql`SELECT 1 FROM orders WHERE id = ${orderId} FOR UPDATE`)
+
     const payment = await tx.orderPayment.findUnique({
       where: { id: paymentId },
-      select: { id: true, status: true, method: true, amount: true, orderId: true },
+      select: { id: true, status: true, method: true, amount: true, currency: true, paidAt: true, metadata: true, orderId: true },
     })
 
     if (!payment) throw new Error(`Payment not found: ${paymentId}`)
@@ -45,45 +67,46 @@ export async function changeOrderPaymentMethodService(
     if (payment.status !== 'CAPTURED') throw new Error(`Only CAPTURED payments can have their method changed. Current status: ${payment.status}`)
     if (payment.method === 'MERCADOPAGO') throw new Error('MercadoPago payment methods cannot be changed manually')
 
-    const orderRecord = await tx.order.findUnique({
+    const orderRecord = await tx.order.findUniqueOrThrow({
       where: { id: orderId },
       select: { lifecycleStatus: true, paymentStatus: true },
     })
 
-    if (!orderRecord) throw new Error(`Order not found: ${orderId}`)
     if (orderRecord.lifecycleStatus === 'CANCELLED') {
       throw new Error(`Cannot change payment method on a CANCELLED order`)
     }
 
-    const previousPaymentStatus = orderRecord.paymentStatus
-    const oldMethod = payment.method
-    const amount = Number(payment.amount)
+    if (payment.method === newMethod) {
+      finalPaymentStatus = orderRecord.paymentStatus
+      return
+    }
 
-    // Cancel the old payment (direct update — no void data fn to avoid a duplicate event)
     await tx.orderPayment.update({
       where: { id: paymentId },
       data: { status: 'CANCELLED' },
     })
 
-    // Re-add with the new method, skipping inventory deduction and internal event
-    await addOrderPaymentData({
-      tx,
-      orderId,
-      branchId: order.branchId,
-      payments: [{ method: newMethod, amount }],
-      createdByUserId: userId,
-      skipInventoryDeduction: true,
-      skipEvent: true,
+    // Same amount and moment; the cash "tendered / change" no longer applies,
+    // a transaction reference typed by the cashier does
+    const reference = (payment.metadata as Record<string, unknown> | null)?.reference
+    await tx.orderPayment.create({
+      data: {
+        orderId,
+        method: newMethod,
+        status: 'CAPTURED',
+        amount: payment.amount,
+        currency: payment.currency,
+        paidAt: payment.paidAt ?? new Date(),
+        ...(typeof reference === 'string' ? { metadata: { reference } } : {}),
+      },
     })
 
-    // Get the updated payment status after re-add
     const newPaymentStatus = await recalculateOrderPaymentStatus(tx, orderId)
     finalPaymentStatus = newPaymentStatus
 
-    // Write a single descriptive audit event for the method change
     const eventData = createOrderEventData(orderId, userId, {
       eventType: 'PAYMENT_METHOD_CHANGED',
-      from: { method: oldMethod, paymentStatus: previousPaymentStatus, paidTotal: 0 },
+      from: { method: payment.method, paymentStatus: orderRecord.paymentStatus, paidTotal: 0 },
       to: { method: newMethod, paymentStatus: newPaymentStatus, paidTotal: 0 },
     })
     await tx.orderEvent.create({ data: eventData })

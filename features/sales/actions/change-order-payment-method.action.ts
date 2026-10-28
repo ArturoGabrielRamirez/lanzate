@@ -26,7 +26,7 @@ export async function changeOrderPaymentMethodAction(input: ChangeOrderPaymentMe
     if (!storeId) throw new Error(ORDER_ERROR_MESSAGES.NOT_FOUND)
     await requireStoreAccessForAction(storeId, dbUser.id, 'can_update_orders')
 
-    const result = await changeOrderPaymentMethodService(dbUser.id, input)
+    const result = await changeOrderPaymentMethodService(dbUser.id, storeId, input)
 
     revalidatePath(`/[locale]/stores/[subdomain]/orders/${input.orderId}`, 'page')
 

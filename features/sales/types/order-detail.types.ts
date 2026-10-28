@@ -132,6 +132,8 @@ export interface OrderDetailPaymentsFetcherProps {
   orderId: string;
   storeId: string;
   canUpdateOrders: boolean;
+  /** Voiding a payment needs "Procesar reembolsos" (point 13). */
+  canProcessRefunds: boolean;
 }
 
 export type Payment = Order['payments'][number];
@@ -143,6 +145,10 @@ export interface PaymentCardRowProps {
   orderId: string;
   orderLifecycleStatus: string;
   branchPaymentMethods?: BranchPaymentMethodRow[];
+  /** "Cambiar método" needs "Editar órdenes" (point 13). */
+  canUpdateOrders: boolean;
+  /** "Anular" needs "Procesar reembolsos" (point 13). */
+  canProcessRefunds: boolean;
 }
 
 export interface OrderDetailPaymentsListProps {
@@ -156,6 +162,7 @@ export interface OrderDetailPaymentsListProps {
   checkoutSettings?: CheckoutSettingsRow | null;
   branchPaymentMethods?: BranchPaymentMethodRow[];
   canUpdateOrders: boolean;
+  canProcessRefunds: boolean;
 }
 
 export interface ChangePaymentMethodDialogProps {

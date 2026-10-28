@@ -1,27 +1,42 @@
 'use server'
 
+import { Prisma } from '@prisma/client'
+
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants'
 import { insertActivityLog } from '@/features/global/data/insert-activity-log.data'
+import { ORDER_ERROR_MESSAGES } from '@/features/sales/constants/messages'
+import { MANUAL_PAYMENT_METHOD_VALUES } from '@/features/sales/constants/payment-methods'
 import { addOrderPaymentData } from '@/features/sales/data/add-order-payment.data'
+import { getPosOrderContextData } from '@/features/sales/data/get-pos-order-context.data'
 import { updatePaymentReferenceData } from '@/features/sales/data/update-payment-reference.data'
 import type { AddOrderPaymentInput, AddOrderPaymentResult } from '@/features/sales/types/order-creation.types'
+import { checkPaymentMethodsAllowed } from '@/features/sales/utils/check-payment-methods-allowed'
+import { PosOrderError } from '@/features/sales/utils/pos-order-error'
+import { validatePosPayments } from '@/features/sales/utils/validate-pos-payments'
 import { prisma } from '@/lib/prisma'
-
 
 /**
  * Add Order Payment Service
  *
- * Adds one or more in-person payments to an existing OPEN/UNPAID POS order.
- * On payment completion, deducts inventory and completes lifecycle if applicable.
+ * Adds one or more in-person payments to an existing OPEN/UNPAID order (a
+ * "Pagar después", a seña, a storefront order paid at the counter). On payment
+ * completion, deducts inventory and completes lifecycle if applicable.
  *
- * Accepts an optional `reference` field (e.g. transaction ID / MP payment ID)
- * that is persisted into OrderPayment.metadata for display in order detail.
+ * Same rules as charging at the POS (point 13):
+ * - the order is looked up in the store the action already checked access to
+ *   (with "can_update_orders") — not only the owner can collect;
+ * - methods: in-person only (MercadoPago goes through the QR or checkout),
+ *   enabled at the branch, fiado only when on, several rows only when allowed;
+ * - the order row is locked, so two payments at once never see the same balance;
+ * - nothing above the balance except cash, whose excess is change kept apart
+ *   (validatePosPayments) — paidTotal never exceeds the total.
  *
- * Only supports in-person POS methods (CASH, CARD, TRANSFER, OTHER).
- * MERCADOPAGO payments go through the storefront checkout flow.
+ * Accepts an optional `reference` field (e.g. transaction ID) persisted into
+ * OrderPayment.metadata for display in order detail.
  */
 export async function addOrderPaymentService(
   userId: string,
+  storeId: string,
   input: AddOrderPaymentInput
 ): Promise<AddOrderPaymentResult> {
   const { orderId, payments, reference } = input
@@ -30,25 +45,51 @@ export async function addOrderPaymentService(
     throw new Error('At least one payment is required')
   }
 
-  // Verify order exists and user has access (via store ownership)
   const order = await prisma.order.findFirst({
-    where: {
-      id: orderId,
-      store: { ownerId: userId },
-    },
+    where: { id: orderId, storeId },
     select: { id: true, branchId: true, storeId: true },
   })
 
-  if (!order) throw new Error(`Order not found or access denied: ${orderId}`)
+  if (!order) throw new Error(ORDER_ERROR_MESSAGES.NOT_FOUND)
+
+  const manual = payments.find((p) => !(MANUAL_PAYMENT_METHOD_VALUES as readonly string[]).includes(p.method))
+  if (manual) throw new PosOrderError(ORDER_ERROR_MESSAGES.PAYMENT_METHOD_NOT_ENABLED, { method: manual.method })
+
+  const context = await getPosOrderContextData(storeId, order.branchId)
+  const offendingMethod = checkPaymentMethodsAllowed({
+    payments,
+    branchMethods: context.branchMethods,
+    fiadoEnabled: context.settings.fiadoEnabled,
+    multiplePaymentsEnabled: context.settings.multiplePaymentsEnabled,
+  })
+  if (offendingMethod === 'MULTIPLE') throw new PosOrderError(ORDER_ERROR_MESSAGES.MULTIPLE_PAYMENTS_NOT_ENABLED)
+  if (offendingMethod) throw new PosOrderError(ORDER_ERROR_MESSAGES.PAYMENT_METHOD_NOT_ENABLED, { method: offendingMethod })
 
   let paymentStatus: string
+  let recorded = 0
 
   await prisma.$transaction(async (tx) => {
+    // Serializes concurrent payments on the same order: the second one waits
+    // here and then sees the balance the first one left
+    await tx.$executeRaw(Prisma.sql`SELECT 1 FROM orders WHERE id = ${orderId} FOR UPDATE`)
+
+    const current = await tx.order.findUniqueOrThrow({
+      where: { id: orderId },
+      select: { total: true, payments: { where: { status: 'CAPTURED' }, select: { amount: true } } },
+    })
+    const captured = current.payments.reduce((sum, p) => sum.add(p.amount), new Prisma.Decimal(0))
+    const balance = current.total.sub(captured).toNumber()
+    if (balance <= 0) throw new PosOrderError(ORDER_ERROR_MESSAGES.ORDER_ALREADY_PAID)
+
+    // Partial payments allowed; only cash may go above the balance (change)
+    const { payments: validated } = validatePosPayments({ checkoutMode: 'RESERVED', total: balance, payments, offline: false })
+    recorded = validated.length
+
     await addOrderPaymentData({
       tx,
       orderId,
       branchId: order.branchId,
-      payments,
+      payments: validated,
       createdByUserId: userId,
     })
     const updated = await tx.order.findUnique({
@@ -58,14 +99,12 @@ export async function addOrderPaymentService(
     paymentStatus = updated?.paymentStatus ?? 'UNPAID'
   })
 
-  if (reference?.trim()) {
-    await updatePaymentReferenceData(orderId, payments.length, reference.trim())
+  if (reference?.trim() && recorded > 0) {
+    await updatePaymentReferenceData(orderId, recorded, reference.trim())
   }
 
-  const updated = { paymentStatus: paymentStatus! }
-
   // Fire-and-forget activity log when order reaches fully-paid state
-  if (updated.paymentStatus === 'PAID') {
+  if (paymentStatus! === 'PAID') {
     try {
       void insertActivityLog({
         userId,
@@ -80,5 +119,5 @@ export async function addOrderPaymentService(
     }
   }
 
-  return { orderId, paymentStatus: updated.paymentStatus }
+  return { orderId, paymentStatus: paymentStatus! }
 }

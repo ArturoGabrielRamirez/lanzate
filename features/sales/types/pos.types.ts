@@ -83,9 +83,15 @@ export interface PosLastOrderDrawerRow {
   currency: string
   lifecycleStatus: string
   paymentStatus: string
-  paymentMethod: string | null
+  /** Distinct methods of the CAPTURED payments, in payment order (point 13). */
+  paymentMethods: string[]
   createdAt: string
 }
+
+export type PaymentMethodsDescription =
+  | { kind: 'none' }
+  | { kind: 'methods'; methods: string[] }
+  | { kind: 'mixed'; count: number }
 
 export interface PosVariantResult {
   variantId: string

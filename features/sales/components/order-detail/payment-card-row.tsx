@@ -26,6 +26,8 @@ export function PaymentCardRow({
   orderId,
   orderLifecycleStatus,
   branchPaymentMethods,
+  canUpdateOrders,
+  canProcessRefunds,
 }: Omit<PaymentCardRowProps, 'isMobile'>) {
   const t = useTranslations('orders');
   const tGlobal = useTranslations();
@@ -37,12 +39,15 @@ export function PaymentCardRow({
     ? new Date(payment.paidAt).toLocaleDateString('es-AR')
     : null;
 
+  // Each action shows only with its permission (point 13): the server checks it too
   const canChange =
+    canUpdateOrders &&
     payment.status === 'CAPTURED' &&
     payment.method !== 'MERCADOPAGO' &&
     orderLifecycleStatus !== 'CANCELLED';
 
   const canVoid =
+    canProcessRefunds &&
     payment.status === 'CAPTURED' &&
     payment.method !== 'MERCADOPAGO' &&
     !['CANCELLED', 'COMPLETED'].includes(orderLifecycleStatus);

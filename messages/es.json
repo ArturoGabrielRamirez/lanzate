@@ -861,7 +861,8 @@
       "insufficientStock": "Sin stock suficiente de {product}: {available, plural, =0 {no quedan unidades} one {queda # unidad} other {quedan # unidades}} para vender{reserved, plural, =0 {} one { (# reservada por pedidos)} other { (# reservadas por pedidos)}}.",
       "expiredConfirmationRequired": "{product}: {count, plural, one {# unidad sale} other {# unidades salen}} de lotes vencidos. Confirmá para venderlas.",
       "productUnavailable": "{product} ya no está a la venta (se archivó o se borró). Sacalo del carrito y volvé a cobrar.",
-      "fulfillmentTypeInvalid": "La sucursal elegida no admite esta forma de entrega."
+      "fulfillmentTypeInvalid": "La sucursal elegida no admite esta forma de entrega.",
+      "alreadyPaid": "El pedido ya está pagado: no queda saldo para cobrar."
     },
     "guestOrder": {
       "failed": "No se pudo crear el pedido. Por favor intentá nuevamente.",
@@ -3986,7 +3987,8 @@
       "TRANSFER": "Transferencia",
       "MERCADOPAGO": "MercadoPago",
       "OTHER": "Otro",
-      "ACCOUNT": "Cuenta"
+      "ACCOUNT": "Cuenta",
+      "mixed": "Mixto ({count} pagos)"
     },
     "paymentTxnStatus": {
       "PENDING": "Pendiente",

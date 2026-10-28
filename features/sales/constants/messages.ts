@@ -38,6 +38,7 @@ export const ORDER_ERROR_MESSAGES = {
   INSUFFICIENT_STOCK: 'errors.order.insufficientStock',
   EXPIRED_CONFIRMATION_REQUIRED: 'errors.order.expiredConfirmationRequired',
   PRODUCT_UNAVAILABLE: 'errors.order.productUnavailable',
+  ORDER_ALREADY_PAID: 'errors.order.alreadyPaid',
 } as const
 
 export const ORDER_VALIDATION_MESSAGES = {

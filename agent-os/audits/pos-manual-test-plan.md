@@ -402,6 +402,29 @@ Casi todo debería verse **igual que antes**: el punto cambia cómo se crea la v
 
 ---
 
+## Punto 13 — Pagos posteriores
+
+**Preparación:**
+- Una sucursal con Efectivo y Tarjeta habilitados, y Transferencia apagada.
+- "Varios pagos" prendido en la configuración del cobro.
+- Un empleado **A** con "Editar órdenes" y sin "Procesar reembolsos" (así viene un empleado nuevo).
+- Un empleado **B** con los dos permisos.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| 13.1 | Empleado registra un pago | Con el empleado A, abrí un "Pagar después" y registrá el pago en efectivo | Queda "Pagado". Antes daba "Order not found or access denied" | |
+| 13.2 | "Anular" según el permiso | Con A, abrí una seña con un pago | No aparece "Anular". Con B aparece, y al anular el pago la seña vuelve a "Sin pagar" | |
+| 13.3 | Sin "Editar órdenes" | Sacale a A "Editar órdenes" y abrí una orden | No aparecen ni "Registrar pago" ni "Cambiar método" | |
+| 13.4 | Cambiar método de una venta completada | Con A, en una venta del POS ya completada (efectivo), cambiá el método a Tarjeta | Funciona. La orden sigue "Completada" y "Pagada". El pago en efectivo queda tachado y el nuevo dice Tarjeta. En la línea de tiempo: "Método cambiado". Antes fallaba siempre | |
+| 13.5 | Método apagado | Intentá cambiar a Transferencia, o registrar un pago con Transferencia | *"El medio de pago no está habilitado en esta sucursal."* | |
+| 13.6 | Tarjeta por más del saldo | En un "Pagar después" de $1.000, registrá $1.500 con tarjeta | *"El pago supera el total por $500. Solo el efectivo puede tener vuelto."* | |
+| 13.7 | Efectivo de más | En un "Pagar después" de $1.000, registrá $2.000 en efectivo | Se registra $1.000 y el pago muestra "Entregó $2.000 · Vuelto $1.000". El pagado es igual al total | |
+| 13.8 | Dos pestañas a la vez | Abrí el mismo "Pagar después" en dos pestañas y registrá el pago completo en las dos | Entra uno. El otro dice *"El pedido ya está pagado: no queda saldo para cobrar."* | |
+| 13.9 | Drawer: método cambiado y mixto | Abrí "Últimas ventas" en el POS | La venta de 13.4 dice "Tarjeta". Una venta cobrada mitad efectivo y mitad tarjeta dice "Efectivo + Tarjeta". Un pago anulado no aparece | |
+| 13.10 | Drawer: tres métodos | Cobrá una venta con tres métodos | El drawer dice "Mixto (3 pagos)" | |
+
+---
+
 ## Cruce POS ↔ tienda online
 
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |

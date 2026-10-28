@@ -37,7 +37,7 @@ export function OrderDetailContent({ orderId, storeId, subdomain, canProcessRefu
             <OrderFulfillmentHeroFetcher orderId={orderId} storeId={storeId} />
           </Suspense>
           <Suspense fallback={<OrderDetailSectionSkeleton />}>
-            <OrderDetailPaymentsFetcher orderId={orderId} storeId={storeId} canUpdateOrders={canUpdateOrders} />
+            <OrderDetailPaymentsFetcher orderId={orderId} storeId={storeId} canUpdateOrders={canUpdateOrders} canProcessRefunds={canProcessRefunds} />
           </Suspense>
           <Suspense fallback={<OrderDetailSectionSkeleton />}>
             <OrderDetailFulfillmentFetcher orderId={orderId} storeId={storeId} subdomain={subdomain} />

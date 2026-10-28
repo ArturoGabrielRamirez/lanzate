@@ -857,7 +857,8 @@
       "insufficientStock": "Not enough stock of {product}: {available, plural, =0 {no units left} one {# unit left} other {# units left}} to sell{reserved, plural, =0 {} one { (# reserved by orders)} other { (# reserved by orders)}}.",
       "expiredConfirmationRequired": "{product}: {count, plural, one {# unit comes} other {# units come}} from expired lots. Confirm to sell them.",
       "productUnavailable": "{product} is no longer for sale (archived or deleted). Remove it from the cart and charge again.",
-      "fulfillmentTypeInvalid": "The selected branch does not offer this delivery option."
+      "fulfillmentTypeInvalid": "The selected branch does not offer this delivery option.",
+      "alreadyPaid": "The order is already paid: there is no balance left to collect."
     },
     "guestOrder": {
       "failed": "Couldn't create the order. Please try again.",
@@ -3976,7 +3977,8 @@
       "TRANSFER": "Transfer",
       "MERCADOPAGO": "MercadoPago",
       "OTHER": "Other",
-      "ACCOUNT": "Account"
+      "ACCOUNT": "Account",
+      "mixed": "Mixed ({count} payments)"
     },
     "paymentTxnStatus": {
       "PENDING": "Pending",

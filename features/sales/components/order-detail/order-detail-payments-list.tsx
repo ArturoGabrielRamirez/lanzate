@@ -21,7 +21,7 @@ import type { OrderDetailPaymentsListProps } from '@/features/sales/types/order-
 import { containerVariants, itemVariants } from '@/features/sales/utils/order-detail-list-animations';
 import { paymentBadgeVariant } from '@/features/sales/utils/order-status-display';
 
-export function OrderDetailPaymentsList({ payments, currency, orderId, orderLifecycleStatus, orderPaymentStatus, total, paidTotal, checkoutSettings, branchPaymentMethods, canUpdateOrders }: OrderDetailPaymentsListProps) {
+export function OrderDetailPaymentsList({ payments, currency, orderId, orderLifecycleStatus, orderPaymentStatus, total, paidTotal, checkoutSettings, branchPaymentMethods, canUpdateOrders, canProcessRefunds }: OrderDetailPaymentsListProps) {
   const t = useTranslations('orders');
   const [paymentOpen, setPaymentOpen] = useState(false);
 
@@ -101,6 +101,8 @@ export function OrderDetailPaymentsList({ payments, currency, orderId, orderLife
                     orderId={orderId}
                     orderLifecycleStatus={orderLifecycleStatus}
                     branchPaymentMethods={branchPaymentMethods}
+                    canUpdateOrders={canUpdateOrders}
+                    canProcessRefunds={canProcessRefunds}
                   />
                 </motion.div>
               ))}
