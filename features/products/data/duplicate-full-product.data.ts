@@ -60,7 +60,6 @@ export async function duplicateFullProductData(
                 isDigital: original.isDigital,
                 isFeatured: false,
                 isNew: false,
-                isOnSale: false,
                 allowPromotions: original.allowPromotions,
                 trackInventory: original.trackInventory,
                 seoTitle: original.seoTitle,
@@ -110,7 +109,6 @@ export async function duplicateFullProductData(
                 data: {
                     sku: `${variant.sku}-copia`,
                     price: variant.price,
-                    promotionalPrice: variant.promotionalPrice,
                     cost: variant.cost,
                     barcode: variant.barcode,
                     productId: createdProduct.id,

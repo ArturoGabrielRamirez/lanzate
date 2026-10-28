@@ -15,9 +15,10 @@ const FULFILLMENT_TYPES: PosFulfillmentType[] = ['PICKUP', 'DELIVERY']
 const PAYMENT_METHODS = ['CASH', 'CARD', 'TRANSFER', 'OTHER', 'ACCOUNT', 'MERCADOPAGO'] as const
 
 export const posOrderItemSchema = yup.object({
+  // Every line sells a catalog variant (point 12: no "precio libre" lines)
   variantId: yup
     .string()
-    .nullable()
+    .required(ORDER_VALIDATION_MESSAGES.VARIANT_ID_INVALID)
     .matches(/^[a-zA-Z0-9_-]+$/, ORDER_VALIDATION_MESSAGES.VARIANT_ID_INVALID),
 
   productId: yup
@@ -37,12 +38,11 @@ export const posOrderItemSchema = yup.object({
     .min(0, ORDER_VALIDATION_MESSAGES.PRICE_MIN)
     .max(999999.99, ORDER_VALIDATION_MESSAGES.PRICE_MAX),
 
-  customUnitPrice: yup
-    .number()
-    .min(0, ORDER_VALIDATION_MESSAGES.CUSTOM_UNIT_PRICE_MIN)
-    .optional(),
-
   fulfillmentGroup: yup.string().optional(),
+
+  // What the cashier saw — compared against the server price, never charged.
+  expectedUnitPrice: yup.number().min(0).optional(),
+  expectedSaleEventId: yup.string().nullable().optional(),
 });
 
 export const posDeliveryAddressSchema = yup.object({
@@ -114,6 +114,7 @@ export const posOrderSchema = yup.object({
 
   deliveryAddress: yup
     .object()
+    .default(undefined)
     .when('fulfillmentType', {
       is: 'DELIVERY',
       then: (schema) =>
@@ -130,5 +131,19 @@ export const posOrderSchema = yup.object({
   useMixedFulfillment: yup.boolean().optional(),
 
   quoteExpiresAt: yup.string().nullable().optional(),
+
+  notes: yup.string().max(1000).optional(),
+
+  // Total the cashier saw — compared against the server total, never charged.
+  expectedTotal: yup.number().min(0).optional(),
+
+  // Set by the offline queue when replaying a sale charged without connection.
+  offlineQueuedAt: yup.string().optional(),
+
+  // Variants whose expired units the cashier agreed to sell (point 11).
+  confirmExpiredVariantIds: yup.array().of(yup.string().required()).optional(),
+
+  // Surcharges the screen added — compared, never charged (point 14).
+  expectedSurchargeTotal: yup.number().min(0).optional(),
 });
 

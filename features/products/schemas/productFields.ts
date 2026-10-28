@@ -74,15 +74,6 @@ export const priceField = yup
   .positive(V.PRICE_POSITIVE)
   .max(999999.99, V.PRICE_MAX);
 
-export const promotionalPriceField = yup
-  .number()
-  .typeError(V.PRICE_TYPE_ERROR)
-  .positive(V.PRICE_POSITIVE)
-  .test('less-than-regular', V.PROMOTIONAL_PRICE_LESS_THAN_REGULAR, function(value) {
-    const { price } = this.parent;
-    return !value || !price || value < price;
-  });
-
 /**
  * Variant fields
  */

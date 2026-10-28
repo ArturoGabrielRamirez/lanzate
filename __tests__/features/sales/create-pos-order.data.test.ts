@@ -68,8 +68,13 @@ beforeAll(async () => {
   });
   testBranchId = branch.id;
 
+  // The POS server only accepts payment methods enabled for the branch.
+  await prisma.branchPaymentMethod.create({
+    data: { branchId: branch.id, method: 'CASH' },
+  });
+
   const product = await prisma.product.create({
-    data: {
+    data: { status: 'ACTIVE',
       name: 'Test Product',
       slug: 'test-product',
       storeId: store.id,
@@ -79,7 +84,7 @@ beforeAll(async () => {
   testProductId = product.id;
 
   const productWithTracking = await prisma.product.create({
-    data: {
+    data: { status: 'ACTIVE',
       name: 'Test Product With Tracking',
       slug: 'test-product-tracking',
       storeId: store.id,
@@ -320,7 +325,8 @@ describe('createPosOrderData - V4', () => {
       });
       throw new Error('Should have thrown insufficient stock error');
     } catch (error) {
-      expect((error as Error).message).toContain('Insufficient stock');
+      // Point 11: an i18n key with product/available/reserved values for the cashier
+      expect((error as Error).message).toBe('errors.order.insufficientStock');
     }
 
     // Verify NO new Order was created (rollback)
@@ -351,8 +357,9 @@ describe('createPosOrderData - V4', () => {
     expect(result.total).toBeCloseTo(50.00, 2);
   });
 
-  it('should use promotional price when available', async () => {
-    // Setup: Variant with regular price 100, promotional price 75
+  it('should charge the regular price even when a legacy promotional price is stored', async () => {
+    // promotionalPrice is no longer part of pricing (campaigns replace it), but the
+    // column still exists in the DB — a stale value must never change what is charged.
     const variant = await prisma.productVariant.create({
       data: {
         sku: 'PROMO-TEST',
@@ -372,8 +379,11 @@ describe('createPosOrderData - V4', () => {
       items: [{ variantId: variant.id, productId: testProductId, quantity: 1, price: 100 }],
     });
 
-    // Verify total uses promotional price
-    expect(result.total).toBeCloseTo(75.00, 2);
+    expect(result.total).toBeCloseTo(100.00, 2);
+
+    const orderItem = await prisma.orderItem.findFirstOrThrow({ where: { orderId: result.orderId } });
+    expect(orderItem.unitPrice.toNumber()).toBeCloseTo(100.00, 2);
+    expect(orderItem.lineDiscount.toNumber()).toBeCloseTo(0, 2);
   });
 
   it('should track inventory movement with balance', async () => {
@@ -408,8 +418,9 @@ describe('createPosOrderData - V4', () => {
       items: [{ variantId: testVariantId1, productId: testProductId, quantity: 1, price: 10 }],
     });
 
+    // PAYMENT_UPDATED is written before CREATED in the same transaction
     const event = await prisma.orderEvent.findFirst({
-      where: { orderId: result.orderId },
+      where: { orderId: result.orderId, type: 'CREATED' },
     });
 
     expect(event?.type).toBe('CREATED');

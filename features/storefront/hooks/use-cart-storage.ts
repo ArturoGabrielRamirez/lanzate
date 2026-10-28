@@ -160,7 +160,13 @@ export function useCartStorage(storeId: string): CartState & CartMutations {
         items: prev.items.map((item) => {
           const update = updatesByVariant.get(item.variantId)
           if (!update) return item
-          return { ...item, unitPrice: update.unitPrice, listPrice: update.listPrice, eventName: update.eventName }
+          return {
+            ...item,
+            unitPrice: update.unitPrice,
+            listPrice: update.listPrice,
+            eventName: update.eventName,
+            saleEventId: update.saleEventId,
+          }
         }),
       }))
     },

@@ -37,7 +37,7 @@ import type { PrismaClient } from '@prisma/client';
  * @param requestedQuantity - Quantity requested
  * @param branchId - Branch ID to check inventory for (specific branch, not assumed main)
  * @param tx - Prisma transaction client
- * @throws Error - "Insufficient stock for variant {variantId}" if available < requested
+ * @throws PosOrderError(INSUFFICIENT_STOCK) if available < requested (product, available, reserved)
  * @throws Error - "Variant not found: {variantId}" only if requestedQuantity > 0
  *   and the variant doesn't exist (see `validateAvailableStockData` for why)
  */

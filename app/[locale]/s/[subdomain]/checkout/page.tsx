@@ -23,6 +23,7 @@ import type { CheckoutPageParams } from '@/features/storefront/types/checkout.ty
 import { getStorePublicDataAction } from '@/features/stores/actions'
 import { getCheckoutSettingsData } from '@/features/stores/data/get-checkout-settings.data'
 import { getStoreLegalContentData } from '@/features/stores/data/get-store-legal-content.data'
+import { getStoreTaxRateData } from '@/features/stores/data/get-store-tax-rate.data'
 import { createClient } from '@/lib/supabase/server'
 
 export async function generateMetadata({
@@ -61,9 +62,10 @@ export default async function CheckoutPage({
   }
 
   // Fetch checkout settings (shipping rates) and published store T&C in parallel
-  const [checkoutSettings, legalContent] = await Promise.all([
+  const [checkoutSettings, legalContent, taxRate] = await Promise.all([
     getCheckoutSettingsData(store.id),
     getStoreLegalContentData(store.id, StoreLegalDocType.SALES_TERMS),
+    getStoreTaxRateData(store.id),
   ])
 
   return (
@@ -76,6 +78,8 @@ export default async function CheckoutPage({
         storeLegalContent={legalContent?.content ?? null}
         storeName={store.name}
         isAuthenticated={isAuthenticated}
+        taxRate={taxRate}
+        minimumOrderAmount={checkoutSettings.minimumOrderAmount}
       />
     </Container>
   )

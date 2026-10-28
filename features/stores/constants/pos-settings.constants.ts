@@ -7,5 +7,4 @@ export const POS_NOTES_REQUIREMENTS = ['NONE', 'OPTIONAL', 'REQUIRED'] as const;
 
 export const POS_DISPLAY_ITEMS = [
     { key: 'showProductCost', tKey: 'display.showCost' },
-    { key: 'roundTotals', tKey: 'display.roundTotals' },
 ] as const;

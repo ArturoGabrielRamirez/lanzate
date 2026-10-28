@@ -1,9 +1,8 @@
 "use client"
 
 import { HelpCircle, Layers, Plus, Trash2 } from 'lucide-react'
-import { nanoid } from 'nanoid'
 import { useTranslations } from 'next-intl'
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { useHotkeys } from 'react-hotkeys-hook'
 
 import { Button } from '@/features/global/components/button/button'
@@ -19,7 +18,8 @@ import {
   MODES_WITHOUT_PAYMENT,
   PAYMENT_METHOD_ICONS,
 } from '@/features/sales/constants'
-import type { CheckoutPaymentMethod, CheckoutPaymentRow } from '@/features/sales/types/checkout-form.types'
+import { useSurchargedPaymentRows } from '@/features/sales/hooks/use-surcharged-payment-rows'
+import type { CheckoutPaymentMethod } from '@/features/sales/types/checkout-form.types'
 import type { PaymentItemProps } from '@/features/sales/types/components'
 import {
   DropDrawer,
@@ -38,7 +38,7 @@ import {
 import { cn } from '@/features/shadcn/utils/cn'
 
 
-export function PaymentItem({ cartTotal, activeMethods, methodLabels, multiplePaymentsEnabled, isLoadingMethods }: PaymentItemProps) {
+export function PaymentItem({ orderTotal, branchPaymentMethods, activeMethods, methodLabels, multiplePaymentsEnabled, isLoadingMethods }: PaymentItemProps) {
   const tPay = useTranslations('store.sales.pos')
   const { values, setValues } = usePosCheckoutContext()
   const isMobile = useIsMobile()
@@ -56,38 +56,17 @@ export function PaymentItem({ cartTotal, activeMethods, methodLabels, multiplePa
 
   const isMultiPago = values.payments.length > 1
 
-  const allocatedTotal = useMemo(
-    () =>
-      values.payments.reduce((sum, row) => {
-        const val = parseFloat(row.amount)
-        return sum + (isNaN(val) ? 0 : val)
-      }, 0),
-    [values.payments]
-  )
-
-  const remaining = cartTotal - allocatedTotal
+  // Same surcharge-aware rows as the checkout form (point 14)
+  const { allocatedTotal, collectTotal, newPaymentRow, singlePaymentRow, updatePaymentRow } =
+    useSurchargedPaymentRows({ orderTotal, branchPaymentMethods, modeRequiresPayment })
 
   const addPaymentRow = useCallback(() => {
-    setValues({
-      payments: [
-        ...values.payments,
-        { id: nanoid(), method: 'CASH', amount: Math.max(0, remaining).toFixed(2) },
-      ],
-    })
-  }, [values.payments, remaining, setValues])
+    setValues({ payments: [...values.payments, newPaymentRow('CASH')] })
+  }, [values.payments, newPaymentRow, setValues])
 
   const removePaymentRow = useCallback(
     (id: string) => {
       setValues({ payments: values.payments.filter((r) => r.id !== id) })
-    },
-    [values.payments, setValues]
-  )
-
-  const updatePaymentRow = useCallback(
-    (id: string, patch: Partial<Omit<CheckoutPaymentRow, 'id'>>) => {
-      setValues({
-        payments: values.payments.map((r) => (r.id === id ? { ...r, ...patch } : r)),
-      })
     },
     [values.payments, setValues]
   )
@@ -154,7 +133,7 @@ export function PaymentItem({ cartTotal, activeMethods, methodLabels, multiplePa
                             updatePaymentRow(values.payments[0].id, { method })
                           } else {
                             setValues({
-                              payments: [{ id: nanoid(), method, amount: cartTotal.toFixed(2) }],
+                              payments: [singlePaymentRow(method)],
                             })
                           }
                           setOpen(false)
@@ -206,7 +185,7 @@ export function PaymentItem({ cartTotal, activeMethods, methodLabels, multiplePa
                   <div className="flex flex-col gap-3">
                     <BalanceBar
                       allocatedTotal={allocatedTotal}
-                      cartTotal={cartTotal}
+                      orderTotal={collectTotal}
                       modeAllowsPartial={modeAllowsPartial}
                       modeRequiresPayment={modeRequiresPayment}
                       t={tPay}
@@ -271,13 +250,7 @@ export function PaymentItem({ cartTotal, activeMethods, methodLabels, multiplePa
                         size="sm"
                         onClick={() => {
                           setValues({
-                            payments: [
-                              {
-                                id: nanoid(),
-                                method: values.payments[0]?.method ?? 'CASH',
-                                amount: cartTotal.toFixed(2),
-                              },
-                            ],
+                            payments: [singlePaymentRow(values.payments[0]?.method ?? 'CASH')],
                           })
                         }}
                       >

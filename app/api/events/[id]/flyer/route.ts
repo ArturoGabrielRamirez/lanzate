@@ -164,9 +164,12 @@ export async function POST(
     const tagline = validatedData.tagline ?? FLYER_DEFAULT_TAGLINE;
     const productImageUrls =
       fullEvent.scope === SaleEventScope.SPECIFIC_PRODUCTS
-        ? fullEvent.saleEventProducts
-            .map((sep) => sep.product.images?.[0]?.url)
-            .filter((url): url is string => !!url?.trim())
+        ? [
+            ...fullEvent.saleEventProducts.map((sep) => sep.product.images?.[0]?.url),
+            // Picked variants show their product image once per product (point 10)
+            ...[...new Map(fullEvent.saleEventVariants.map((sev) => [sev.variant.product.id, sev.variant.product])).values()]
+              .map((product) => product.images?.[0]?.url),
+          ].filter((url): url is string => !!url?.trim())
         : [];
     const pngBuffer = await generateFlyerService(fullEvent as unknown as SaleEventWithProducts, store, tagline, productImageUrls);
 

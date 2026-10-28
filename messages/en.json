@@ -846,7 +846,19 @@
     "order": {
       "storeOwnerPendingDeletion": "This store can't record new sales: there's a pending account deletion (yours or the store owner's). Existing orders can still be managed as usual.",
       "paymentMethodInvalid": "Invalid payment method",
-      "itemsMin": "The order cannot be empty"
+      "itemsMin": "The order cannot be empty",
+      "promoEnded": "Unfortunately the promotion for {product} has ended. Prices were updated: review the total and charge again.",
+      "pricesChanged": "Prices changed since you built the cart. The total was updated: review it and charge again.",
+      "paymentInsufficient": "The payment doesn't cover the sale total: ${missing} missing.",
+      "paymentOverpaidNonCash": "The payment exceeds the total by ${excess}. Only cash can give change.",
+      "belowMinimum": "The sale doesn't reach the minimum order amount (${minimum}).",
+      "paymentMethodNotEnabled": "This payment method is not enabled at this branch.",
+      "multiplePaymentsNotEnabled": "Multiple payments are not enabled for this store.",
+      "insufficientStock": "Not enough stock of {product}: {available, plural, =0 {no units left} one {# unit left} other {# units left}} to sell{reserved, plural, =0 {} one { (# reserved by orders)} other { (# reserved by orders)}}.",
+      "expiredConfirmationRequired": "{product}: {count, plural, one {# unit comes} other {# units come}} from expired lots. Confirm to sell them.",
+      "productUnavailable": "{product} is no longer for sale (archived or deleted). Remove it from the cart and charge again.",
+      "fulfillmentTypeInvalid": "The selected branch does not offer this delivery option.",
+      "alreadyPaid": "The order is already paid: there is no balance left to collect."
     },
     "guestOrder": {
       "failed": "Couldn't create the order. Please try again.",
@@ -854,7 +866,8 @@
       "invalidBranch": "The selected branch is not valid.",
       "mpPreferenceFailed": "Couldn't generate the payment link. Please try again.",
       "branchNotFound": "Branch not found.",
-      "storePendingDeletion": "This store can't accept new orders right now."
+      "storePendingDeletion": "This store can't accept new orders right now.",
+      "storefrontClosed": "The online store is closed for now."
     },
     "saleEvents": {
       "unauthorized": "You do not have permission to perform this action",
@@ -867,7 +880,9 @@
         "generationFailed": "Failed to generate flyer. Please try again.",
         "unauthorized": "You do not have permission to generate this flyer.",
         "invalidState": "The event must be active, scheduled, or paused to generate a flyer."
-      }
+      },
+      "invalidTargets": "A selected product or variant does not belong to your store or no longer exists.",
+      "targetConflict": "A product cannot be in \"All variants\" and have picked variants at the same time."
     },
     "productExpiry": {
       "unauthorized": "You do not have permission to perform this action",
@@ -2081,10 +2096,6 @@
             "label": "Show product cost",
             "description": "Cashier can see the cost of each product to calculate margin"
           },
-          "roundTotals": {
-            "label": "Round totals",
-            "description": "Round the order total to the nearest whole number"
-          },
           "orderNotes": {
             "label": "Order notes",
             "description": "Prompt the cashier to enter notes when creating a new order"
@@ -2261,6 +2272,8 @@
         "item": "item",
         "items": "items",
         "subtotal": "Subtotal",
+        "discount": "Discount",
+        "estimatedPrice": "Estimated price: could not confirm with the server",
         "tax": "Tax ({rate})",
         "total": "Total",
         "addItemsToCheckout": "Add items to checkout",
@@ -2479,7 +2492,9 @@
               "AMEX": "Amex",
               "NARANJA": "Naranja"
             }
-          }
+          },
+          "surchargeIncluded": "Includes {amount} surcharge",
+          "rowSurcharge": "+ {amount} surcharge"
         },
         "payment": {
           "cash": "Cash",
@@ -2516,6 +2531,73 @@
           "close": "Close",
           "mpSectionTitle": "MP Payments",
           "mpEmpty": "No recent payments"
+        },
+        "stockExpiredExtra": "{count, plural, one {+# expired} other {+# expired}}",
+        "stockLimitReached": "{count, plural, one {Only # unit left to sell} other {Only # units left to sell}}",
+        "includesExpired": "{count, plural, one {Includes # expired} other {Includes # expired}}",
+        "expiredConfirm": {
+          "title": "Units from expired lots",
+          "line": "{product}: {count, plural, one {# unit comes} other {# units come}} from expired lots.",
+          "question": "Sell them anyway?",
+          "confirm": "Sell anyway"
+        }
+      },
+      "offline": {
+        "queueWriteFailed": "The sale could not be saved on this device. Don't close the checkout: write the sale down or try again.",
+        "queuedNoServer": "The server did not respond. The sale was saved on this device and will upload automatically.",
+        "bannerPending": "{count, plural, one {# sale not uploaded} other {# sales not uploaded}} — they upload automatically when the connection is back.",
+        "bannerReview": "{count, plural, one {# sale not uploaded} other {# sales not uploaded}} — some need review.",
+        "bannerOpen": "View",
+        "title": "Sales not uploaded",
+        "close": "Close",
+        "explanation": "These sales were charged offline and are still only on this device. They upload automatically; don't clear browser data until this list is empty.",
+        "waitingOtherOwner": "{count, plural, one {# sale belongs} other {# sales belong}} to another cashier or store on this device: they upload when that person opens that store's POS.",
+        "empty": "No pending sales.",
+        "status": {
+          "pending": "Pending",
+          "syncing": "Uploading…",
+          "failed": "Retrying",
+          "requires_review": "Needs review"
+        },
+        "itemCount": "{count, plural, one {# item} other {# items}}",
+        "nextRetry": "Next attempt: {time}",
+        "errors": {
+          "insufficientStock": "Not enough stock to record it. Adjust stock and retry, or discard it.",
+          "notAvailable": "Some product no longer exists or is not available.",
+          "storeUnavailable": "The store or branch is not available for sales.",
+          "invalidData": "The server rejected the sale data.",
+          "unknown": "The server rejected the sale."
+        },
+        "retryNow": "Retry now",
+        "discard": "Discard",
+        "discardTitle": "Discard this sale?",
+        "discardDescription": "Sale from {time} for {total} ({count, plural, one {# item} other {# items}}, {methods}). It is removed from this device and never recorded. Who discarded it is logged. This cannot be undone.",
+        "discardConfirm": "Discard sale",
+        "discarded": "Sale discarded and logged in the activity.",
+        "discardError": "The sale could not be discarded. Check your connection and permissions.",
+        "alertTitle": "Sale charged offline",
+        "alertWhen": "Charged on {queuedAt} and uploaded on {syncedAt}.",
+        "alertSynced": "Uploaded on {syncedAt}.",
+        "warnings": {
+          "priceDifference": "{product}: charged {charged} at the counter, but the current price was {expected}.",
+          "totalDifference": "The charged total was {charged}; with current prices it was {expected}.",
+          "paymentShort": "{missing} was left uncharged.",
+          "paymentOverNonCash": "{excess} was overcharged with a non-cash method.",
+          "belowMinimum": "The sale did not reach the minimum order ({minimum}).",
+          "methodNotEnabled": "The payment method \"{method}\" was used but is not enabled in the store.",
+          "queuedTooOld": "Uploaded more than 72 hours after it was charged ({queuedAt}).",
+          "productUnavailable": "{product} was no longer for sale when the sale was uploaded (archived or deleted). It was recorded anyway because the goods had already left.",
+          "surchargeDifference": "The payment method surcharge changed while the sale was offline: the counter computed {expected} and the current settings give {charged}."
+        },
+        "listIconTooltip": "Charged offline, with warnings. Open the order to see them."
+      },
+      "stock": {
+        "alertTitle": "Stock notes for this sale",
+        "warnings": {
+          "expiredConfirmed": "{product}: {count, plural, one {# unit was} other {# units were}} sold from expired lots (confirmed by the cashier).",
+          "expiredTaken": "{product}: {count, plural, one {# unit was} other {# units were}} taken from expired lots.",
+          "batchesShort": "{product}: lots were short by {count, plural, one {# unit} other {# units}}. Stock was deducted anyway: review the lots.",
+          "stockShort": "{product}: {count, plural, one {# unit was} other {# units were}} missing from stock when charged. Review the inventory."
         }
       }
     },
@@ -2731,7 +2813,8 @@
         "actions": "Actions",
         "noEndDate": "No end date",
         "expiredProductsWarning": "This campaign includes products with expired stock",
-        "expiredProductsLink": "View expiry records"
+        "expiredProductsLink": "View expiry records",
+        "targetsMore": "and {count} more"
       },
       "actions": {
         "edit": "Edit",
@@ -2801,7 +2884,12 @@
         "noBundlesLink": "Create one in the products section.",
         "bundleSummaryIndividual": "Individual price",
         "bundleSummaryCombo": "Bundle price",
-        "bundleSummarySavings": "Savings"
+        "bundleSummarySavings": "Savings",
+        "variantsModeLabel": "Variants in the campaign",
+        "variantsAll": "All variants",
+        "variantsSome": "Pick variants",
+        "variantsFilterPlaceholder": "Filter variants…",
+        "variantsRequired": "Pick at least one variant"
       },
       "flyer": {
         "title": "Generate flyer",
@@ -2812,6 +2900,9 @@
         "shareButton": "Share",
         "tipText": "Tip: on Instagram Web you need to download the image to upload it to your feed.",
         "generateMenuItem": "Generate flyer"
+      },
+      "detail": {
+        "targets": "Products"
       }
     },
     "productExpiry": {
@@ -3717,6 +3808,7 @@
       "branch": "Branch",
       "date": "Date",
       "financials": "Financial summary",
+      "cashTendered": "Received {tendered} · Change {change}",
       "subtotal": "Subtotal",
       "discount": "Discount",
       "tax": "Tax",
@@ -3758,6 +3850,7 @@
         "collapse": "Collapse history",
         "events": {
           "CREATED": "Order created",
+          "CREATED_OFFLINE": "Sale charged offline",
           "STATUS_CHANGED": "Order completed",
           "PAYMENT_UPDATED": "Payment recorded",
           "PAYMENT_PARTIAL": "Partial payment",
@@ -3771,7 +3864,8 @@
           "FULFILLMENT_DELIVERED": "Delivered",
           "CANCELLED": "Order cancelled",
           "REFUNDED": "Refund processed",
-          "NOTE_ADDED": "Note added"
+          "NOTE_ADDED": "Note added",
+          "NOTE_STOCK": "Stock note"
         },
         "steps": {
           "PAYMENT_UPDATED": "Payment pending",
@@ -3887,7 +3981,9 @@
         "products": "{count, plural, one {# product} other {# products}}"
       },
       "digitalStatus": "Digital status",
-      "paymentVia": "via {provider}"
+      "paymentVia": "via {provider}",
+      "surcharge": "Surcharge",
+      "paymentSurcharge": "Includes {amount} surcharge"
     },
     "paymentMethod": {
       "CASH": "Cash",
@@ -3895,7 +3991,8 @@
       "TRANSFER": "Transfer",
       "MERCADOPAGO": "MercadoPago",
       "OTHER": "Other",
-      "ACCOUNT": "Account"
+      "ACCOUNT": "Account",
+      "mixed": "Mixed ({count} payments)"
     },
     "paymentTxnStatus": {
       "PENDING": "Pending",
@@ -4047,7 +4144,6 @@
       "priceTypeError": "Price must be a number",
       "pricePositive": "Price must be greater than zero",
       "priceMax": "Price exceeds the maximum allowed value",
-      "promotionalPriceLessThanRegular": "Promotional price must be less than the regular price",
       "skuFormat": "SKU must contain only letters, numbers, and hyphens",
       "skuMaxLength": "SKU must not exceed 100 characters",
       "quantityTypeError": "Quantity must be a number",
@@ -4160,7 +4256,6 @@
       "products": "Products",
       "startingAt": "Starting at",
       "regularPrice": "Regular Price",
-      "promotionalPrice": "Promotional Price",
       "save": "Save {percent}%",
       "featured": "Featured",
       "new": "New",
@@ -4269,8 +4364,6 @@
           "featuredDescription": "Show in featured sections.",
           "isNewLabel": "Mark as new",
           "isNewDescription": "Shows a \"New\" badge on the product.",
-          "onSaleLabel": "On sale",
-          "onSaleDescription": "Shows a \"Sale\" badge on the product.",
           "allowPromotionsLabel": "Allow promotions",
           "allowPromotionsDescription": "Allow this product to participate in promotions.",
           "tracksExpiryLabel": "Expiry tracking",
@@ -4602,7 +4695,6 @@
       "notSet": "Not set",
       "pricingTitle": "Pricing",
       "priceLabel": "Price",
-      "promotionalPriceLabel": "Promo",
       "costLabel": "Cost",
       "totalUnitsLabel": "total units",
       "editButton": "Edit Variant",
@@ -4721,7 +4813,6 @@
       "skuLabel": "SKU",
       "skuPlaceholder": "e.g. PROD-RED-L",
       "priceLabel": "Price",
-      "promotionalPriceLabel": "Promo Price",
       "costLabel": "Cost",
       "costDescription": "Internal cost — not shown to customers",
       "barcodeLabel": "Barcode",
@@ -5268,7 +5359,6 @@
       "startingAt": "Starting at",
       "noPrice": "No price",
       "newBadge": "New",
-      "saleBadge": "Sale",
       "outOfStockBadge": "Out of stock",
       "descriptionHeading": "Description",
       "addToCart": "Add to cart",
@@ -5277,6 +5367,7 @@
       "loading": "Checking stock...",
       "selectVariant": "Select a variant",
       "promoBadge": "Promo: {name}",
+      "plusTax": "+ tax",
       "originalPrice": "Original price: {price}",
       "priceNotAvailable": "Price not available",
       "variantFallbackName": "Variant"
@@ -5379,6 +5470,9 @@
       "orderSummary": {
         "title": "Order summary",
         "subtotal": "Subtotal",
+        "discount": "Discount",
+        "tax": "Tax ({rate})",
+        "minimumOrder": "The minimum order amount is {amount}.",
         "total": "Total",
         "surcharge": "Surcharge",
         "shipping": "Shipping",
@@ -5475,7 +5569,12 @@
         "title": "Order",
         "pickup": "Pickup",
         "delivery": "Delivery",
-        "total": "Total"
+        "total": "Total",
+        "subtotal": "Subtotal",
+        "discount": "Discount",
+        "tax": "Tax",
+        "shipping": "Shipping",
+        "surcharge": "Surcharge"
       },
       "timeline": {
         "title": "Order status"

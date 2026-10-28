@@ -214,7 +214,6 @@ export const PRODUCT_VALIDATION_MESSAGES = {
   PRICE_TYPE_ERROR: 'products.validation.priceTypeError',
   PRICE_POSITIVE: 'products.validation.pricePositive',
   PRICE_MAX: 'products.validation.priceMax',
-  PROMOTIONAL_PRICE_LESS_THAN_REGULAR: 'products.validation.promotionalPriceLessThanRegular',
 
   // SKU validation
   SKU_FORMAT: 'products.validation.skuFormat',
@@ -324,7 +323,6 @@ export const PRODUCT_UI_MESSAGES = {
   // Pricing
   STARTING_AT: 'products.ui.startingAt',
   REGULAR_PRICE: 'products.ui.regularPrice',
-  PROMOTIONAL_PRICE: 'products.ui.promotionalPrice',
   SAVE: 'products.ui.save',
 
   // Product badges
@@ -537,7 +535,6 @@ export const VARIANT_DETAIL_MESSAGES = {
   NOT_SET: 'products.variantDetail.notSet',
   PRICING_TITLE: 'products.variantDetail.pricingTitle',
   PRICE_LABEL: 'products.variantDetail.priceLabel',
-  PROMOTIONAL_PRICE_LABEL: 'products.variantDetail.promotionalPriceLabel',
   COST_LABEL: 'products.variantDetail.costLabel',
   TOTAL_UNITS_LABEL: 'products.variantDetail.totalUnitsLabel',
   EDIT_BUTTON: 'products.variantDetail.editButton',

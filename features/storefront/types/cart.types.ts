@@ -20,6 +20,8 @@ export interface CartItem {
   eventName?: string | null
   /** Catalog price before any promo — shown struck through when it differs from unitPrice. */
   listPrice?: number
+  /** Id of the SaleEvent applied to unitPrice — sent to the server as expectedSaleEventId. */
+  saleEventId?: string | null
 }
 
 /** One reconciled price, from a server-side revalidation against running SaleEvents. */
@@ -28,6 +30,7 @@ export interface CartPriceSync {
   unitPrice: number
   listPrice: number
   eventName: string | null
+  saleEventId: string | null
 }
 
 // ── Cart state ────────────────────────────────────────────────────────────────

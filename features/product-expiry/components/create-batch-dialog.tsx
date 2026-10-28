@@ -12,6 +12,7 @@
  */
 
 
+import { format } from 'date-fns';
 import { Boxes } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -38,8 +39,9 @@ import { Input } from '@/features/shadcn/components/ui/input';
 import { Label } from '@/features/shadcn/components/ui/label';
 import { getBranchesAction } from '@/features/stores/actions/get-branches.action';
 
+/** Today's local date as YYYY-MM-DD — toISOString() is UTC and gave tomorrow after 21:00 in Argentina. */
 function todayDateString(): string {
-  return new Date().toISOString().split('T')[0];
+  return format(new Date(), 'yyyy-MM-dd');
 }
 
 /** Generates an auto-filled batch code from the expiry date, e.g. LOT-2026-10-10 */

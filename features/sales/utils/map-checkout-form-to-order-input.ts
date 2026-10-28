@@ -8,8 +8,7 @@ export function mapCheckoutFormToOrderInput({
   branchId,
   clientReferenceId,
   posDeviceId,
-  shippingTotal,
-  taxRate,
+  expectedTotal,
 }: MapCheckoutFormToOrderInputParams): PosOrderInput {
   const {
     checkoutMode,
@@ -36,9 +35,11 @@ export function mapCheckoutFormToOrderInput({
       variantId: item.variantId,
       quantity: item.quantity,
       price: item.price,
-      // Thread sale event price through for server-side lineDiscount calculation
-      ...(item.eventPrice !== undefined && { eventPrice: item.eventPrice }),
+      // What the cashier saw — the server compares it, never charges it
+      expectedUnitPrice: item.eventPrice ?? item.price,
+      expectedSaleEventId: item.saleEventId ?? null,
     })),
+    expectedTotal,
   }
 
   // Customer info — only include non-empty values
@@ -86,14 +87,6 @@ export function mapCheckoutFormToOrderInput({
   // Quote expiry
   if (checkoutMode === 'QUOTE' && quoteExpiresAt) {
     orderInput.quoteExpiresAt = new Date(quoteExpiresAt).toISOString()
-  }
-
-  if (shippingTotal > 0) {
-    orderInput.shippingTotal = shippingTotal
-  }
-
-  if (taxRate > 0) {
-    orderInput.taxRate = taxRate
   }
 
   return orderInput

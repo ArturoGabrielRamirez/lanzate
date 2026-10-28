@@ -16,6 +16,8 @@ import React from 'react';
 import { BRAND_LOGO_RELATIVE_PATH } from '@/features/global/constants/brand-assets.constants';
 import type { FlyerStoreInfo, SaleEventWithProducts } from '@/features/sale-events/types';
 import { SaleEventDiscountType, SaleEventScope } from '@/features/sale-events/types';
+import { describeSaleEventTargets, getSaleEventTargetsForDisplay } from '@/features/sale-events/utils/describe-sale-event-targets';
+import { formatFlyerDateRange } from '@/features/sale-events/utils/format-flyer-date-range';
 
 // ─── Font loading (cached at module scope — read once per server process) ─────
 
@@ -88,7 +90,8 @@ export function getScopeLineText(event: SaleEventWithProducts): string {
   }
 
   if (event.scope === SaleEventScope.SPECIFIC_PRODUCTS) {
-    const names = event.saleEventProducts.map((sep) => sep.product.name);
+    // Whole products by name, picked variants as "Remera · Rojo / M" (point 10)
+    const names = describeSaleEventTargets(getSaleEventTargetsForDisplay(event));
     if (names.length <= 3) {
       return names.join(' + ');
     }
@@ -100,24 +103,6 @@ export function getScopeLineText(event: SaleEventWithProducts): string {
   }
 
   return '';
-}
-
-// ─── Helper: format date range ────────────────────────────────────────────────
-
-function formatDateRange(startAt: Date | string, endAt: Date | string | null): string {
-  const start = new Date(startAt).toLocaleDateString('es-AR', {
-    day: 'numeric',
-    month: 'short',
-  });
-
-  if (!endAt) return `Desde ${start}`;
-
-  const end = new Date(endAt).toLocaleDateString('es-AR', {
-    day: 'numeric',
-    month: 'short',
-  });
-
-  return `${start} – ${end}`;
 }
 
 // ─── Helper: fetch any remote image as base64 data URI ───────────────────────
@@ -250,7 +235,7 @@ export function buildFlyerLayout(
 ): React.ReactElement {
   const discountText = formatDiscountDisplay(event);
   const scopeLine = getScopeLineText(event);
-  const dateRange = formatDateRange(event.startAt, event.endAt);
+  const dateRange = formatFlyerDateRange(event.startAt, event.endAt);
   const eventName = truncateName(event.name);
   const storeUrl = `${store.subdomain}.lanzate.com`;
 

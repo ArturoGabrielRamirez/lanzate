@@ -32,7 +32,6 @@ export async function getUserPosStoresService(
     quoteDefaultExpirationDays:
       store.posSettings?.quoteDefaultExpirationDays ?? 7,
     showProductCost: store.posSettings?.showProductCost ?? false,
-    roundTotals: store.posSettings?.roundTotals ?? false,
     notesRequirement: (store.posSettings?.notesRequirement ?? "OPTIONAL") as PosStore["notesRequirement"],
     customerRequirement: (store.posSettings?.customerRequirement ?? "OPTIONAL") as PosStore["customerRequirement"],
     mpFeeRate: MARKETPLACE_COMMISSION_BY_PLAN[store.owner?.subscription?.accountType ?? "FREE"],

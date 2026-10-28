@@ -23,6 +23,7 @@ import { LifecycleBadge, OrderRowSkeleton, PaymentBadge } from '@/features/sales
 import { usePosLastOrdersDrawer } from '@/features/sales/hooks/use-pos-last-orders-drawer'
 import type { PosLastOrdersDrawerProps } from '@/features/sales/types/components'
 import type { PosLastOrderDrawerRow } from '@/features/sales/types/pos.types'
+import { describePaymentMethods } from '@/features/sales/utils/describe-payment-methods'
 import { Link } from '@/i18n/navigation'
 
 function MpPaymentsSection({ storeId, open }: { storeId: string | null; open: boolean }) {
@@ -182,9 +183,15 @@ function OrderRow({
   noMethod: string
 }) {
   const time = format(new Date(order.createdAt), 'HH:mm')
-  const methodLabel = order.paymentMethod
-    ? tMethod(order.paymentMethod as Parameters<typeof tMethod>[0], { defaultValue: order.paymentMethod })
-    : noMethod
+  const payments = describePaymentMethods(order.paymentMethods)
+  const methodLabel =
+    payments.kind === 'none'
+      ? noMethod
+      : payments.kind === 'mixed'
+        ? tMethod('mixed', { count: payments.count })
+        : payments.methods
+            .map((method) => tMethod(method as Parameters<typeof tMethod>[0], { defaultValue: method }))
+            .join(' + ')
 
   return (
     <div className="flex items-center gap-2 py-2.5 border-b border-border/40 last:border-0">

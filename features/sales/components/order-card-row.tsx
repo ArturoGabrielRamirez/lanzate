@@ -19,6 +19,7 @@ import { ShortcutBadge } from '@/features/global/components/keyboard-shortcuts/s
 import { Typography } from '@/features/global/components/typography/typography/typography';
 import { formatCurrency } from '@/features/global/utils/format-currency';
 import { ChannelBadge } from '@/features/sales/components/channel-badge';
+import { OfflineSaleIcon } from '@/features/sales/components/offline-sale-icon';
 import { PaymentStatusBadge } from '@/features/sales/components/payment-status-badge';
 import { ORDER_ROW_GRID_CLASSNAME } from '@/features/sales/constants';
 import type { OrderCardRowProps } from '@/features/sales/types/components';
@@ -57,6 +58,7 @@ export function OrderCardRow({ order, subdomain, isSelected = false }: OrderCard
       <BaseCardHeader
         icon={<Avatar shape="square" alt="Order" fallback={<ShoppingBag className="h-5 w-5 text-muted-foreground" />} />}
         title={
+<span className="inline-flex items-center gap-1.5">
           <Link
             href={detailHref}
             className="font-mono text-sm font-bold hover:underline underline-offset-2"
@@ -64,6 +66,8 @@ export function OrderCardRow({ order, subdomain, isSelected = false }: OrderCard
           >
             #{String(order.saleNumber).padStart(4, '0')}
           </Link>
+            {order.hasOfflineWarnings && <OfflineSaleIcon />}
+          </span>
         }
         description={
           <span className="text-xs text-muted-foreground line-clamp-1">

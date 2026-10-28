@@ -532,14 +532,7 @@ export function ProductCardRow({
                               </Tooltip>
                             </TooltipProvider>
                           )}
-                          {variant.promotionalPrice ? (
-                            <>
-                              <span className="text-muted-foreground line-through">{formatCurrency(Number(variant.price))}</span>
-                              <span className="font-semibold text-destructive">{formatCurrency(Number(variant.promotionalPrice))}</span>
-                            </>
-                          ) : (
-                            <span className="font-semibold">{formatCurrency(Number(variant.price))}</span>
-                          )}
+                          <span className="font-semibold">{formatCurrency(Number(variant.price))}</span>
                           {canManageStock && (
                             <TransferStockDialog
                               context={{ type: "variant", variantId: variant.id, variantLabel: variant.sku }}

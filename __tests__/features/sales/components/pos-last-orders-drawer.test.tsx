@@ -39,7 +39,7 @@ mock.module('@/features/shadcn/components/ui/drawer', () => ({
 let mockHookResult = {
   orders: [] as Array<{
     id: string; saleNumber: number; total: number; currency: string;
-    lifecycleStatus: string; paymentStatus: string; paymentMethod: string | null; createdAt: string;
+    lifecycleStatus: string; paymentStatus: string; paymentMethods: string[]; createdAt: string;
   }>,
   isPending: false,
   refresh: mock(),
@@ -98,7 +98,7 @@ describe('PosLastOrdersDrawer', () => {
       orders: [{
         id: 'o-1', saleNumber: 42, total: 1500, currency: 'ARS',
         lifecycleStatus: 'OPEN', paymentStatus: 'PAID',
-        paymentMethod: 'CASH', createdAt: TODAY,
+        paymentMethods: ['CASH'], createdAt: TODAY,
       }],
       isPending: false,
       refresh: mock(),

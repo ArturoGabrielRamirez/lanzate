@@ -14,8 +14,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { PrismaTransactionClient } from '@/features/global/types';
-import { isVariantInventoryTracked } from '@/features/storefront/orders/data/get-available-quantity.data';
+import { ORDER_ERROR_MESSAGES } from '@/features/sales/constants/messages';
 import { validateVariantAvailabilityData } from '@/features/sales/data/validate-variant-availability.data';
+import { isVariantInventoryTracked } from '@/features/storefront/orders/data/get-available-quantity.data';
 
 interface Variant {
   trackInventory: boolean;
@@ -27,7 +28,12 @@ function createFakeTx(variants: Map<string, Variant>, inventoryQty = new Map<str
       findUnique: async ({ where }: { where: { id: string } }) => {
         const variant = variants.get(where.id);
         if (!variant) return null;
-        return { id: where.id, product: { trackInventory: variant.trackInventory } };
+        // Variant-level "Stock ilimitado" switch on, so only the product flag decides
+        return {
+          id: where.id,
+          trackInventory: true,
+          product: { name: 'Remera', trackInventory: variant.trackInventory, tracksExpiry: false },
+        };
       },
     },
     variantInventory: {
@@ -85,7 +91,7 @@ describe('validateVariantAvailabilityData — trackInventory=false (hallazgo 5)'
 });
 
 describe('validateVariantAvailabilityData — trackInventory=true', () => {
-  it('throws Insufficient stock when requested exceeds available', async () => {
+  it('throws the i18n insufficient-stock error when requested exceeds available (point 12)', async () => {
     const tx = createFakeTx(
       new Map([['v1', { trackInventory: true }]]),
       new Map([['v1_branch-1', 3]])
@@ -93,7 +99,7 @@ describe('validateVariantAvailabilityData — trackInventory=true', () => {
 
     await expect(
       validateVariantAvailabilityData('v1', 10, 'branch-1', tx)
-    ).rejects.toThrow(/Insufficient stock/);
+    ).rejects.toThrow(ORDER_ERROR_MESSAGES.INSUFFICIENT_STOCK);
   });
 
   it('does not throw when requested is within available stock', async () => {

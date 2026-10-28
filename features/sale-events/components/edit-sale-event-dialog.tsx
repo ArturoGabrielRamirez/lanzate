@@ -27,7 +27,44 @@ import { updateSaleEventAction } from '@/features/sale-events/actions/update-sal
 import { SaleEventForm } from '@/features/sale-events/components/sale-event-form';
 import { SALE_EVENT_ERROR_MESSAGES, SALE_EVENT_SUCCESS_MESSAGES } from '@/features/sale-events/constants';
 import type { CreateSaleEventInput } from '@/features/sale-events/schemas';
-import type { EditSaleEventDialogProps } from '@/features/sale-events/types';
+import type { EditSaleEventDialogProps, SelectedProductDetail } from '@/features/sale-events/types';
+
+function lowestPrice(variants: { price: number }[]): number | undefined {
+  const prices = variants.map((v) => v.price).filter((p) => p > 0);
+  return prices.length > 0 ? Math.min(...prices) : undefined;
+}
+
+/**
+ * Picked products for the form: whole products start in "All variants", and
+ * products with picked variants start in "Pick variants" with those ticked (point 10).
+ */
+function toInitialSelectedProducts(event: EditSaleEventDialogProps['event']): SelectedProductDetail[] {
+  const whole: SelectedProductDetail[] = event.saleEventProducts.map((sep) => ({
+    id: sep.productId,
+    name: sep.product.name,
+    price: lowestPrice(sep.product.variants),
+    variants: sep.product.variants,
+    mode: 'all',
+    selectedVariantIds: [],
+  }));
+
+  const picked = new Map<string, SelectedProductDetail>();
+  for (const sev of event.saleEventVariants) {
+    const product = sev.variant.product;
+    const entry = picked.get(product.id) ?? {
+      id: product.id,
+      name: product.name,
+      price: lowestPrice(product.variants),
+      variants: product.variants,
+      mode: 'some' as const,
+      selectedVariantIds: [],
+    };
+    entry.selectedVariantIds.push(sev.variantId);
+    picked.set(product.id, entry);
+  }
+
+  return [...whole, ...picked.values()];
+}
 
 export function EditSaleEventDialog({
   event,
@@ -66,6 +103,7 @@ export function EditSaleEventDialog({
     startAt: new Date(event.startAt),
     endAt: event.endAt ? new Date(event.endAt) : undefined,
     productIds: event.saleEventProducts.map((sep) => sep.productId),
+    variantIds: event.saleEventVariants.map((sev) => sev.variantId),
   };
 
   return (
@@ -84,16 +122,7 @@ export function EditSaleEventDialog({
         <SaleEventForm
           storeId={storeId}
           defaultValues={defaultValues}
-          initialSelectedProducts={event.saleEventProducts.map((sep) => {
-            const prices = sep.product.variants
-              .map((v) => v.price)
-              .filter((p) => p > 0);
-            return {
-              id: sep.productId,
-              name: sep.product.name,
-              price: prices.length > 0 ? Math.min(...prices) : undefined,
-            };
-          })}
+          initialSelectedProducts={toInitialSelectedProducts(event)}
           onSubmit={handleSubmit}
           isPending={isPending}
         />

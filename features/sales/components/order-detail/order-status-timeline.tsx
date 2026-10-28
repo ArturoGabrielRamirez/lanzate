@@ -18,8 +18,10 @@ import { TimelineFull } from '@/features/sales/components/order-detail/timeline-
 import { TimelineMini } from '@/features/sales/components/order-detail/timeline-mini';
 import type { OrderStatusTimelineProps } from '@/features/sales/types/order-detail.types';
 import type { IconVariant, OrderEventType, TimelineItem } from '@/features/sales/types/order-timeline.types';
+import { getOfflineSaleInfo } from '@/features/sales/utils/offline-sale-info';
 import { lifecycleBadgeVariant } from '@/features/sales/utils/order-status-display';
 import { buildSyntheticPast, deduplicateTimelineEvents, getFutureSteps, resolveFulfillmentUpdatedIconVariant, resolvePaymentUpdatedIconVariant } from '@/features/sales/utils/order-timeline.utils';
+import { getStockWarnings } from '@/features/sales/utils/stock-warnings';
 import { cn } from '@/features/shadcn/utils/cn';
 
 export function OrderStatusTimeline({
@@ -45,6 +47,16 @@ export function OrderStatusTimeline({
 
       // If the order is completed, all past events should be success/green
       const isOrderCompleted = lifecycleStatus === 'COMPLETED'
+
+      // Sale charged without connection and uploaded later by the POS queue
+      if (e.type === 'CREATED' && getOfflineSaleInfo([e])) {
+        labelKey = 'detail.timeline.events.CREATED_OFFLINE'
+      }
+
+      // Stock notes of the sale: expired units sold, lots short (point 11)
+      if (e.type === 'NOTE_ADDED' && getStockWarnings([e]).length > 0) {
+        labelKey = 'detail.timeline.events.NOTE_STOCK'
+      }
 
       if (e.type === 'PAYMENT_UPDATED') {
         iconVariantOverride = isOrderCompleted

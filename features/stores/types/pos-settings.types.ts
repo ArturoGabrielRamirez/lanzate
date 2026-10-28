@@ -11,7 +11,6 @@ export interface PosSettingsRow {
   allowCashierDiscounts: boolean;
   maxDiscountPercent: number;
   showProductCost: boolean;
-  roundTotals: boolean;
   notesRequirement: string;
 }
 
@@ -27,7 +26,6 @@ export interface UpdatePosSettingsInput {
   allowCashierDiscounts: boolean;
   maxDiscountPercent: number;
   showProductCost: boolean;
-  roundTotals: boolean;
   notesRequirement: string;
 }
 
@@ -52,7 +50,6 @@ export interface PosDisplaySettingsRow {
   id: string;
   storeId: string;
   showProductCost: boolean;
-  roundTotals: boolean;
   notesRequirement: string;
 }
 

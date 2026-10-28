@@ -57,7 +57,7 @@ const demoProducts = [
         id: 'var_2',
         sku: 'ITL-YOG-1L-VAN',
         price: 1500,
-        promotionalPrice: 1200,
+        promotionalPrice: null,
         cost: null,
         totalStock: 3,
         attributeValues: [{ value: 'Vainilla', attribute: { name: 'Sabor', type: 'TEXT' } }],

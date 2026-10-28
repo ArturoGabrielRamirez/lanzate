@@ -69,16 +69,6 @@ export function CheckoutPaymentSection({
                   </span>
                 }
                 label={getMethodDisplayName(method.type, method.label, method.customKey)}
-                description={
-                  method.surchargeValue > 0 ? (
-                    <span style={sfMutedText}>
-                      {t('payment.surcharge')}{' '}
-                      {method.surchargeType === 'PERCENTAGE'
-                        ? `${method.surchargeValue}%`
-                        : `$${method.surchargeValue}`}
-                    </span>
-                  ) : undefined
-                }
                 suffix={
                   isSelected && (
                     <CheckCircle2 className="h-5 w-5 shrink-0" style={{ color: 'var(--sf-primary)' }} />

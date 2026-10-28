@@ -148,11 +148,14 @@ export function PosSearchResults({ query, onChange, onScan, results, isPending, 
                           title={variant.productName}
                           description={
                             <span className="flex flex-col gap-0.5">
-                              <span className="flex gap-1">
-                                {variant.promotionalPrice != null ? (
+                              <span className="flex flex-wrap items-center gap-1">
+                                {variant.eventPrice !== undefined ? (
                                   <>
-                                    <span>{formatCurrency(variant.promotionalPrice)}</span>
-                                    <span className="line-through text-destructive/50!">{formatCurrency(variant.price)}</span>
+                                    <span>{formatCurrency(variant.eventPrice)}</span>
+                                    <span className="line-through text-muted-foreground/60">{formatCurrency(variant.price)}</span>
+                                    {variant.activeEventName && (
+                                      <Badge variant="warning" size="sm">{variant.activeEventName}</Badge>
+                                    )}
                                   </>
                                 ) : (
                                   <span>{formatCurrency(variant.price)}</span>
@@ -160,7 +163,13 @@ export function PosSearchResults({ query, onChange, onScan, results, isPending, 
                                 <span className="text-muted-foreground/60">·</span>
                               </span>
                               <span className={isOutOfStock ? 'text-destructive' : 'text-muted-foreground'}>
-                                {t('stockAvailable', { count: variant.totalStock })}
+                                {t('stockAvailable', { count: variant.totalStock - (variant.expiredStock ?? 0) })}
+                                {/* Expired lots: sellable only after the checkout confirmation (point 11) */}
+                                {(variant.expiredStock ?? 0) > 0 && (
+                                  <span className="text-amber-600 dark:text-amber-400">
+                                    {' · '}{t('stockExpiredExtra', { count: variant.expiredStock ?? 0 })}
+                                  </span>
+                                )}
                               </span>
                               {variant.variantLabel && (
                                 <span className="text-xs text-muted-foreground/70">{variant.variantLabel}</span>

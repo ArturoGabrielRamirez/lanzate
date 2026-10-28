@@ -19,6 +19,7 @@ import {
 } from '@/features/sale-events/constants';
 import type { SaleEventWithProducts, SaleEventsTableProps } from '@/features/sale-events/types';
 import { deriveSaleEventDisplayStatus } from '@/features/sale-events/utils';
+import { describeSaleEventTargets, getSaleEventTargetsForDisplay } from '@/features/sale-events/utils/describe-sale-event-targets';
 import {
   Tooltip,
   TooltipContent,
@@ -101,11 +102,24 @@ export function SaleEventsTable({
       id: 'scope',
       header: t('table.scope'),
       accessor: (row) => row.scope,
-      cell: (_value, row) => (
-        <Badge size="sm" variant={SCOPE_BADGE_VARIANTS[row.scope]}>
-          {t(`scopes.${row.scope}` as Parameters<typeof t>[0])}
-        </Badge>
-      ),
+      cell: (_value, row) => {
+        // Whole products and picked variants ("Remera · Rojo / M") — point 10
+        const targets =
+          row.scope === 'SPECIFIC_PRODUCTS' ? describeSaleEventTargets(getSaleEventTargetsForDisplay(row)) : [];
+        return (
+          <div className="flex flex-col items-start gap-1">
+            <Badge size="sm" variant={SCOPE_BADGE_VARIANTS[row.scope]}>
+              {t(`scopes.${row.scope}` as Parameters<typeof t>[0])}
+            </Badge>
+            {targets.length > 0 && (
+              <span className="text-xs text-muted-foreground max-w-56 truncate" title={targets.join(', ')}>
+                {targets.slice(0, 2).join(' — ')}
+                {targets.length > 2 && ` ${t('table.targetsMore', { count: targets.length - 2 })}`}
+              </span>
+            )}
+          </div>
+        );
+      },
     },
     {
       id: 'status',

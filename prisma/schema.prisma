@@ -931,6 +931,7 @@ model ProductVariant {
   reservations       InventoryReservation[]
   inventoryMovements InventoryMovement[]
   productBatches     ProductBatch[]
+  saleEventVariants  SaleEventVariant[]
 
   @@index([productId])
   @@index([productId, deletedAt])
@@ -1193,8 +1194,16 @@ model Order {
   discountTotal Decimal @default(0) @map("discount_total") @db.Decimal(10, 2)
   taxTotal      Decimal @default(0) @map("tax_total") @db.Decimal(10, 2)
   shippingTotal Decimal @default(0) @map("shipping_total") @db.Decimal(10, 2)
+  // Payment-method surcharges (point 14): Σ OrderPayment.surchargeAmount, plus the
+  // surcharge expected for the storefront's chosen method while unpaid.
+  // total = subtotal − discountTotal + taxTotal + shippingTotal + surchargeTotal.
+  surchargeTotal Decimal @default(0) @map("surcharge_total") @db.Decimal(10, 2)
   total         Decimal @db.Decimal(10, 2)
   paidTotal     Decimal @default(0) @map("paid_total") @db.Decimal(10, 2)
+
+  // Storefront only: snapshot of the payment method the buyer chose
+  // ({ branchPaymentMethodId, method, customKey, label, surchargeType, surchargeValue }).
+  selectedPaymentMethod Json? @map("selected_payment_method")
 
   // Timestamps
   placedAt       DateTime? @map("placed_at")
@@ -1371,6 +1380,8 @@ model OrderPayment {
 
   status   OrderPaymentTxnStatus
   amount   Decimal               @db.Decimal(10, 2)
+  // Part of `amount` that is the payment method's surcharge (point 14).
+  surchargeAmount Decimal        @default(0) @map("surcharge_amount") @db.Decimal(10, 2)
   currency String                @default("ARS")
 
   paidAt   DateTime? @map("paid_at")
@@ -1714,6 +1725,7 @@ model SaleEvent {
   store             Store              @relation(fields: [storeId], references: [id], onDelete: Cascade)
   bundle            ProductBundle?     @relation(fields: [bundleId], references: [id], onDelete: SetNull)
   saleEventProducts SaleEventProduct[]
+  saleEventVariants SaleEventVariant[]
 
   @@index([storeId])
   @@index([storeId, status])
@@ -1738,6 +1750,27 @@ model SaleEventProduct {
   @@index([saleEventId])
   @@index([productId])
   @@map("sale_event_products")
+}
+
+/// Picked variants of a SPECIFIC_PRODUCTS campaign (point 10). A product in
+/// SaleEventProduct is the whole product (variants created later included);
+/// a variant here is only that variant. A product is never both.
+model SaleEventVariant {
+  id          String @id @default(cuid())
+  saleEventId String @map("sale_event_id")
+  variantId   String @map("variant_id")
+
+  // Timestamps
+  createdAt DateTime @default(now()) @map("created_at")
+
+  // Relations
+  saleEvent SaleEvent      @relation(fields: [saleEventId], references: [id], onDelete: Cascade)
+  variant   ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+
+  @@unique([saleEventId, variantId])
+  @@index([saleEventId])
+  @@index([variantId])
+  @@map("sale_event_variants")
 }
 
 // ─── Product Expiry — Batch Management ──────────────────────────────────────
@@ -1850,8 +1883,8 @@ model BatchConsumption {
   variantId String @map("variant_id")
   branchId  String @map("branch_id")
 
-  // Signed ledger entry. Always positive in this spec; negative values are
-  // reserved for a future reversal feature (out of scope here).
+  // Signed ledger entry: positive when a sale takes units from the lot,
+  // negative when a cancellation or refund puts them back (point 11).
   quantityDelta Int @map("quantity_delta")
 
   createdAt DateTime @default(now()) @map("created_at")

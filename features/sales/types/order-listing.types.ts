@@ -26,6 +26,8 @@ export interface OrderListItem {
   itemCount: number;
   fulfillmentStatus: string | null;
   branchName: string | null;
+  /** Charged offline and uploaded later with warnings (price difference, missing payment…). */
+  hasOfflineWarnings: boolean;
 }
 
 export interface PaginatedOrders {

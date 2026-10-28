@@ -31,7 +31,6 @@ import {
   seoDescriptionField,
   urlField,
   priceField,
-  promotionalPriceField,
   skuField,
   productStatusField,
   quantityField,
@@ -62,7 +61,6 @@ export const productBasicInfoSchema = yup.object({
   isDigital: yup.boolean().default(false),
   isFeatured: yup.boolean().default(false),
   isNew: yup.boolean().default(false),
-  isOnSale: yup.boolean().default(false),
   allowPromotions: yup.boolean().default(true),
   trackInventory: yup.boolean().default(true),
   tracksExpiry: yup.boolean().optional(),
@@ -103,7 +101,6 @@ export const productMediaSchema = yup.object({
 export const productVariantSchema = yup.object({
   sku: skuField.required(V.SKU_REQUIRED),
   price: priceField.required(V.PRICE_REQUIRED),
-  promotionalPrice: promotionalPriceField.optional(),
   cost: priceField.optional(),
   barcode: yup.string().max(100).optional(),
   attributeValueIds: yup.array()

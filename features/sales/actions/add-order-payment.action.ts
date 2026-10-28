@@ -30,7 +30,7 @@ export async function addOrderPaymentAction(
     if (!storeId) throw new Error(ORDER_ERROR_MESSAGES.NOT_FOUND)
     await requireStoreAccessForAction(storeId, dbUser.id, 'can_update_orders')
 
-    const result = await addOrderPaymentService(dbUser.id, {
+    const result = await addOrderPaymentService(dbUser.id, storeId, {
       orderId: input.orderId,
       payments: input.payments,
       reference: input.reference,

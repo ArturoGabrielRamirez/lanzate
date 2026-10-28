@@ -1,0 +1,500 @@
+# Pruebas manuales — Integridad de dinero (POS + tienda online)
+
+Guía general: `agent-os/audits/pos-money-integrity-plan.md`
+Cubre los puntos **1 a 7**. Cada punto que se termine suma su sección acá.
+
+Cada prueba tiene: **preparación**, **pasos** y **resultado esperado**. Marcá ✅ / ❌ en la columna y, si algo falla, anotá qué viste.
+
+---
+
+## 0. Preparación general (una sola vez)
+
+Armá una **tienda de prueba** con:
+
+| Qué | Cómo | Para qué |
+|---|---|---|
+| Producto A | Precio **$1.000**, una sola variante, con control de stock y **stock 10** en la sucursal principal. Con código de barras cargado (por ejemplo `7790001000011`) | casi todas las pruebas |
+| Producto B | Precio **$300**, una variante | campañas que podrían subir el precio |
+| Producto C | Precio **$333,33** | centavos |
+| Producto D | Precio **$1.000**, con **"Permitir promociones" apagado** | campañas que no aplican |
+| Producto E | Producto con **2 variantes** (talle S y M), $1.000 cada una | variantes |
+| Sucursal principal | Medios de pago habilitados: **Efectivo, Tarjeta, Transferencia, Mercado Pago** (si tenés la cuenta conectada) | pagos |
+| Segunda sucursal (opcional) | Con **tarifa de envío propia** ($1.500) y entrega habilitada | envío por sucursal |
+| Configuración → Pagos | Al principio: **impuesto 0%, sin mínimo, sin envío, pagos múltiples apagados, fiado apagado** | se cambian por prueba |
+
+Tené abiertas dos pestañas: **POS** (`/new-sale`) y **panel** (productos, campañas, configuración). Para la tienda online, una pestaña de **incógnito** con la tienda pública.
+
+> Después de cada prueba que cambie la configuración (impuesto, mínimo, envío, campañas), **volvé al estado inicial** antes de seguir.
+
+---
+
+## Punto 1 — Precio promocional eliminado
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| 1.1 | El campo ya no existe | Panel → Producto A → editar la variante | No aparece "Precio Promo". El precio queda solo en su fila. Guardar funciona | |
+| 1.2 | Crear producto | Panel → crear un producto nuevo de punta a punta | En ningún paso aparece precio promocional ni "En oferta". Se crea bien | |
+| 1.3 | Duplicar producto | Duplicá el Producto A | El duplicado se crea con el precio normal y sin precio promocional | |
+| 1.4 | Listado y detalle del panel | Panel → listado de productos; abrí el detalle de una variante (en escritorio y en celular) | Solo se ve el precio normal: sin precio tachado ni línea "Promo". En celular, la fila muestra el precio normal | |
+| 1.5 | Búsqueda del POS sin campaña | POS → buscá el Producto A | Muestra $1.000, sin tachado | |
+| 1.6 | Tienda online sin campaña | Tienda pública → grilla y ficha del Producto A | $1.000, sin precio tachado ni cartel rojo "Oferta" | |
+| 1.7 | Vista previa del editor de la tienda | Panel → editor de la tienda online → vista previa de productos | Los productos de ejemplo 2 y 4 muestran una campaña de ejemplo ("Hot Sale"), con precio tachado y cartel | |
+| 1.8 | Dato viejo en la base (si podés) | Si alguna variante tiene precio promocional cargado de antes, vendela en el POS y en la tienda | Se cobra el **precio normal**. El promocional no se usa en ningún lado | |
+
+---
+
+## Punto 2 — Regla única de precio (campañas)
+
+**Campaña base:** "Finde 20%", porcentaje 20, toda la tienda, activa, sin fecha de fin.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| 2.1 | Campaña en la grilla de la tienda | Creá "Finde 20%". Tienda → inicio y `/products` | Producto A: **$800**, con $1.000 tachado y cartel "Finde 20%". *Puede tardar hasta 1 h en aparecer, porque la página se regenera cada hora; para verlo enseguida, redeploy o esperá* | |
+| 2.2 | Campaña en la ficha | Tienda → ficha del Producto A | $800, $1.000 tachado y el cartel de la campaña | |
+| 2.3 | Campaña en el POS | POS → agregá el Producto A | El carrito muestra $800 y $1.000 tachado, con el nombre de la campaña | |
+| 2.4 | Producto que no acepta promos | POS y tienda → Producto D | Se ve y se cobra **$1.000**, sin campaña | |
+| 2.5 | Precio fijo que subiría el precio | Pausá "Finde 20%". Creá "Fijo $500", precio fijo 500, toda la tienda | Producto B ($300) queda en **$300, sin promo**. Producto A ($1.000) queda en **$500** | |
+| 2.6 | Precio fijo igual al normal | Creá "Fijo $300" sobre productos específicos: Producto B | Producto B sigue en $300, **sin** cartel de promo | |
+| 2.7 | Dos campañas: gana la más barata | Activá "Finde 20%" y "Super 30%" (porcentaje 30, toda la tienda) | Producto A: **$700** con el cartel "Super 30%" | |
+| 2.8 | Empate | Dos campañas del 20%, una que termina mañana y otra sin fin | Se muestra la que **termina antes** (mañana) | |
+| 2.9 | Productos específicos | Campaña 20% solo para el Producto A | A: $800. B y C: precio normal | |
+| 2.10 | Centavos | Campaña 15% sobre el Producto C ($333,33) | Se ve **$283,33**, no $283,3305 | |
+| 2.11 | Campaña del 100% | Campaña 100% sobre el Producto B | Producto B a **$0**. Se puede vender | |
+| 2.12 | Pausar | Con "Finde 20%" activa, pausala | En el POS deja de aplicar al instante, al agregar un producto o al abrir el cobro. En la tienda, cuando se regenera la página | |
+| 2.13 | Campaña programada | Campaña que empieza mañana | Hoy no aplica en ningún lado | |
+| 2.14 | Formulario: valor 0 | Crear campaña de precio fijo con valor 0 | No deja guardar | |
+| 2.15 | Formulario: Combo | Crear campaña → tipo de descuento | **"Combo" no aparece** en las opciones | |
+| 2.16 | Combo viejo (si existe en la base) | Si hay una campaña Combo creada antes | Se ve en la lista con su etiqueta, pero **no aplica descuento**. Al editarla, hay que elegir otro tipo para poder guardar | |
+| 2.17 | Banner de promociones de la tienda | Tienda → sección de promociones activas | No muestra campañas Combo | |
+
+---
+
+## Punto 3 — Calculadora de totales y sin redondeo
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| 3.1 | Opción de redondeo eliminada | Configuración → POS → Pantalla | No aparece "Redondear totales" | |
+| 3.2 | Centavos exactos en el POS | Campaña 15% sobre el Producto C. POS → agregalo 3 veces | Total **$849,99** (3 × $283,33), sin redondeo a $850 | |
+| 3.3 | Impuesto con centavos | Impuesto 21%. POS → Producto C × 3 sin campaña ($999,99) | IVA **$210,00**, total **$1.209,99** | |
+| 3.4 | Envío en la tienda (sin cambios) | Configuración → envío de tienda $800. Tienda → checkout con entrega | Envío $800. Igual que antes de este cambio | |
+
+---
+
+## Puntos 4 y 5 — POS: servidor y pantalla
+
+### 4/5-A. Impuesto
+
+**Preparación:** impuesto **21%**.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| A1 | Resumen con IVA | POS → Producto A | Resumen: Subtotal $1.000, IVA (21%) $210, **Total $1.210**. El botón dice "Cobrar $1.210" | |
+| A2 | Precarga del cobro | Abrí el cobro | La fila de pago se precarga con **$1.210** y la barra dice "Balanceado" | |
+| A3 | Venta pagada | Confirmá en efectivo $1.210 | La venta queda **Pagada / Completada** y el stock del Producto A baja 1 | |
+| A4 | Ticket | Abrí la orden → imprimir ticket | Subtotal $1.000, Impuestos $210, **TOTAL $1.210**. La cuenta cierra | |
+| A5 | QR de Mercado Pago | Abrí el cobro → método Mercado Pago → QR | El QR se genera por **$1.210** | |
+| A6 | Impuesto + campaña | Con "Finde 20%" activa | Subtotal $1.000, Descuento −$200, IVA $168 (21% de $800), **Total $968** | |
+
+### 4/5-B. Campañas y cambio de precio
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| B1 | Desde la búsqueda | "Finde 20%" activa. POS → buscá el Producto A | El resultado muestra **$800**, $1.000 tachado y el cartel de la campaña | |
+| B2 | Con el lector de códigos | Escaneá el código del Producto A (lector USB o cámara) | El carrito muestra **$800** con la campaña. Antes se veía siempre $1.000 | |
+| B3 | Línea "Descuento" | Con el Producto A en el carrito | El resumen muestra Subtotal $1.000, **Descuento −$200**, Total $800 | |
+| B4 | Promo que termina antes de confirmar | Armá el carrito con la campaña aplicada y abrí el cobro. En otra pestaña **pausá la campaña**. Volvé y confirmá | Aviso: *"Lamentablemente la promoción de Producto A ya terminó…"*. No se crea la venta. El carrito pasa a $1.000 y el cobro se actualiza a $1.000 si había una sola fila de pago | |
+| B5 | Cambio del precio base | Carrito con el Producto A y el cobro abierto. En el panel cambiá su precio a $1.100. Confirmá | Aviso *"Los precios cambiaron…"*. No se crea la venta. Todo se actualiza a $1.100 | |
+| B6 | Varias filas de pago y precio cambiado | Pagos múltiples activados. Pagá con 2 filas ($400 + $400) y repetí B4 | Aparece el aviso. Las filas **no** se tocan y la barra muestra cuánto falta | |
+| B7 | Cambiar la cantidad | Producto A × 1 → subí a 3 | El total se actualiza solo (con la campaña: $2.400). Mientras actualiza, Confirmar queda deshabilitado un instante | |
+| B8 | Cambiar de sucursal | Con productos en el carrito, cambiá de sucursal | Los precios y el envío se recalculan para la sucursal nueva | |
+
+### 4/5-C. Pagos
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| C1 | Vuelto | Venta de $1.000 pagada con **$1.500 en efectivo** | La barra dice "Vuelto: $500". La venta queda **Pagada**. En el detalle, el pago figura por **$1.000**. El ticket muestra "Vuelto $500" | |
+| C2 | Reembolso con vuelto | En la venta de C1, reembolsá todo | El máximo a reembolsar es **$1.000**, no $1.500. Después del reembolso queda "Reembolsada" | |
+| C3 | Tarjeta de más | Venta de $1.000, pagá $1.200 con tarjeta | No se puede confirmar, o el servidor responde *"El pago supera el total por $200. Solo el efectivo puede tener vuelto"* | |
+| C4 | Mixto con vuelto | Pagos múltiples activados. Venta de $800: tarjeta $500 + efectivo $500 | Vuelto $200. El pago en efectivo queda en $300 y el ticket muestra "Vuelto $200" | |
+| C5 | Pago insuficiente | Venta de $1.000, pagá $700 (modo Cobrada) | No deja confirmar. Si se fuerza, el servidor responde *"faltan $300"* | |
+| C6 | Seña | Modo Reservada (seña), pagá $200 sobre $1.000 | Se crea la venta "Parcialmente pagada" | |
+| C7 | Método apagado | Apagá Transferencia en la sucursal *con el cobro ya abierto* y confirmá con Transferencia | Aviso *"El medio de pago no está habilitado en esta sucursal"* y los métodos se recargan | |
+| C8 | Fiado apagado | Fiado desactivado | "Cuenta corriente" no aparece. *(Nota: el fiado igual tiene sus propios pendientes; ver la guía)* | |
+| C9 | Pagos múltiples apagados | Con pagos múltiples desactivados, intentá agregar una segunda fila | No se puede. El servidor también lo rechaza | |
+| C10 | Doble confirmación | En la confirmación, apretá **Enter dos veces rápido** (o doble clic) | Se crea **una sola** venta | |
+
+### 4/5-D. Mínimo, envío y modos
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| D1 | Debajo del mínimo | Mínimo $5.000. Carrito de $1.000 | El resumen avisa del mínimo y "Cobrar" queda deshabilitado | |
+| D2 | Mínimo sobre productos | Mínimo $1.100, impuesto 21%, Producto A ($1.000 + IVA = $1.210) | **No llega**: el mínimo se mide sobre los productos con descuento, sin impuesto ni envío | |
+| D3 | Presupuesto debajo del mínimo | Mínimo $5.000. Modo **Presupuesto** con un carrito de $1.000 | Se puede crear el presupuesto | |
+| D4 | Envío de la sucursal | Sucursal con tarifa propia $1.500 y entrega | El resumen muestra **Envío $1.500** (no la tarifa de la tienda) | |
+| D5 | Envío gratis por umbral | Umbral de envío gratis $5.000, carrito de $6.000 con entrega | Envío "Gratis" | |
+| D6 | Umbral después del descuento | Umbral $10.000, productos por $11.000 con $2.000 de descuento | **Paga envío** (se mide sobre $9.000) | |
+| D7 | Notas | Escribí notas en la orden y confirmá | Las notas aparecen en el detalle de la orden | |
+
+### 4/5-E. Sin conexión
+
+> Para simular falta de conexión: en las herramientas del navegador (F12) → Network → **Offline**.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| E1 | Precio estimado | Con productos en el carrito, poné **Offline** y cambiá una cantidad | El resumen muestra "Precio estimado…" y el total se calcula igual | |
+| E2 | Venta sin conexión | Offline → confirmá una venta en efectivo | Aparece "venta encolada". Volvé a **Online**: en unos segundos la venta aparece en "Últimas ventas" | |
+| E3 | Hora de la venta | Repetí E2 dejando unos minutos en Offline antes de volver | La venta queda con la **hora en que se hizo**, no con la hora en que se sincronizó | |
+| E4 | Promo que termina mientras no hay conexión | Creá una campaña 20% con **fecha de fin dentro de ~5 minutos**. Offline → vendé el Producto A a $800 → esperá a que pase la fecha de fin → volvé a Online | La venta se crea a **$800**, porque se evalúa a la hora en que se hizo. No se rechaza | |
+| E4b | Pausar no es retroactivo | Igual que E4, pero en vez de esperar la fecha de fin, **pausá** la campaña desde otro dispositivo antes de volver a Online | La venta se crea a **$1.000** y queda Parcialmente pagada (faltan $200), con aviso. La pausa no tiene fecha, así que una campaña pausada ya no aplica a ninguna venta, tampoco a las hechas antes. *Es el comportamiento esperado* | |
+| E5 | Precio base cambiado sin conexión | Offline → vendé a $1.000 → cambiá el precio a $1.100 desde otro dispositivo → Online | La venta se crea a $1.100 y queda **Parcialmente pagada** (faltan $100). El stock baja igual | |
+| E6 | Cobrar la diferencia | En la venta de E5, agregá un pago de $100 | Queda Pagada y **el stock no vuelve a bajar** | |
+
+---
+
+## Punto 6 — Tienda online
+
+**Preparación:** impuesto **21%**. Usá la tienda en una pestaña de incógnito.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| 6.1 | "+ IVA" en el catálogo | Grilla y ficha del Producto A | Al lado del precio aparece "+ IVA". Con impuesto 0% **no** aparece | |
+| 6.2 | IVA en el checkout | Agregá el Producto A al carrito → checkout | Resumen: Subtotal $1.000, **IVA (21%) $210**, Total **$1.210** | |
+| 6.3 | Pago con Mercado Pago | Confirmá con Mercado Pago | Bricks cobra **$1.210** | |
+| 6.4 | Orden en el panel | Abrí la orden en el panel → ticket | IVA $210, total $1.210, la cuenta cierra | |
+| 6.5 | Descuento en el resumen | "Finde 20%" activa, impuesto 0% | Resumen: Subtotal $1.000, **Descuento −$200**, Total $800. Ticket del panel: Subtotal $1.000, Descuento −$200, Total $800 | |
+| 6.6 | Descuento + IVA | "Finde 20%" e impuesto 21% | Subtotal $1.000, Descuento −$200, IVA $168, Total **$968** | |
+| 6.7 | Mínimo | Mínimo $5.000, carrito de $3.000 | Aviso *"El monto mínimo de compra es $5.000"* y el botón de confirmar deshabilitado | |
+| 6.8 | Promo que termina en el checkout | Con el resumen mostrando la campaña, pausala desde el panel y confirmá | Aviso *"Lamentablemente la promoción de… ya terminó"*. No se crea la orden. El resumen pasa a $1.000 y al confirmar de nuevo se crea | |
+| 6.9 | Precio base cambiado | Con el checkout abierto, cambiá el precio en el panel y confirmá | Aviso *"Los precios cambiaron…"* y el resumen se actualiza | |
+| 6.10 | Sin recargo | Poné un recargo de 10% en "Tarjeta" (configuración del medio de pago). Checkout → elegí Tarjeta | **No** aparece "Recargo" ni en el selector ni en el resumen. El total no cambia | |
+| 6.11 | Envío de la sucursal | Elegí la segunda sucursal (tarifa $1.500) con entrega | El resumen muestra Envío $1.500 | |
+| 6.12 | Comprador con sesión | Repetí 6.2 logueado como comprador | Mismo resultado. La orden queda asociada a la cuenta | |
+| 6.13 | Pago no-MP | Confirmá con Transferencia o Efectivo | Se crea la orden (pendiente de pago) con el total con IVA | |
+
+---
+
+## Punto 7 — Ticket, detalle y seguimiento
+
+**Dónde:**
+- **Ticket:** Panel → Órdenes → botón imprimir de una orden, o Detalle de la orden → "Imprimir".
+- **Detalle:** Panel → Órdenes → abrir la orden.
+- **Seguimiento del comprador:** tienda online → `/s/{tienda}/orders/{orden}`, la página a la que te lleva después de comprar.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| 7.1 | Renglón con campaña (ticket) | "Finde 20%" activa. Vendé el Producto A en el POS e imprimí el ticket | Renglón "Producto A · 1 · $1.000 · **$1.000**" y debajo "**Descuento · Finde 20%** −$200". Bloque: Subtotal $1.000, Descuento −$200, TOTAL $800. **Nada tachado** | |
+| 7.2 | Dos productos, uno con campaña | Campaña solo para el Producto A. Vendé A + B | Los renglones suman el Subtotal ($1.300) y el total cierra ($1.100) | |
+| 7.3 | Con IVA y envío | Impuesto 21% + entrega con envío. Imprimí el ticket | Subtotal − Descuento + Impuestos + Envío = TOTAL, y se ve | |
+| 7.4 | Recibido y vuelto (ticket) | Venta de $1.000 pagada con $1.500 en efectivo | En "Pagado con": Efectivo $1.000 y debajo "Recibido $1.500". Abajo, "Vuelto $500" | |
+| 7.5 | Recibido y vuelto (panel) | Abrí la venta de 7.4 en el panel → Pagos | Debajo del monto: "Recibido $1.500 · Vuelto $500" | |
+| 7.6 | Campaña en el detalle del panel | Abrí la venta de 7.1 → Productos | Debajo del total del producto: "−$200 · Finde 20%" | |
+| 7.7 | Renombrar la campaña | Renombrá "Finde 20%" a "Otro nombre" y volvé a imprimir el ticket de 7.1 | Sigue diciendo "**Finde 20%**" (el nombre que tenía cuando se vendió) | |
+| 7.8 | Seguimiento del comprador | Comprá en la tienda online el Producto A con campaña, IVA y envío. Abrí el seguimiento | Renglón $1.000 con "Descuento · Finde 20% −$200" debajo. Después Subtotal, Descuento, IVA, Envío y Total, y la cuenta cierra | |
+| 7.9 | Seguimiento sin extras | Compra sin campaña, sin IVA y con retiro | Solo el renglón, Subtotal y Total: no aparecen líneas en $0 | |
+| 7.10 | Orden vieja | Imprimí el ticket de una venta hecha **antes** de estos cambios que haya tenido descuento | Se imprime sin romperse. "Descuento" aparece sin nombre de campaña. *Si tenía el subtotal mal grabado, la cuenta puede no cerrar hasta el punto 9 (corrección de ventas viejas)* | |
+| 7.11 | Venta de la tienda online en el panel | Abrí en el panel la compra de 7.8 e imprimí el ticket | Mismo formato que una venta del POS, con "Descuento · Finde 20%" | |
+
+---
+
+## Punto 8 — Ventas sin internet
+
+> **Cómo simular cada cosa (F12 → Network):**
+> - **Sin conexión:** desplegable de velocidad → **Offline**.
+> - **"Internet mentiroso"** (el navegador cree que hay conexión pero el servidor no responde): clic derecho sobre cualquier pedido a tu dominio → **Block request domain**. Para desbloquear: pestaña **Network request blocking** → destildar.
+> - **Ver la cola del aparato:** F12 → Application → IndexedDB → la base de la cola de ventas.
+
+**Dónde se ve:**
+- **POS:** arriba de todo aparece una barra **ámbar** ("N ventas sin subir") o **roja** ("…necesitan revisión") mientras haya ventas guardadas en el aparato. "Ver" abre el panel "Ventas sin subir".
+- **Panel → Órdenes:** ícono de wifi tachado junto al número de las ventas sin conexión **con avisos**.
+- **Detalle de la orden:** tarjeta "Venta cobrada sin conexión", y en el historial el evento "Venta cobrada sin conexión" en lugar de "Orden creada".
+
+### 8-A. Cola confiable
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| 8.1 | Venta sin conexión básica | Offline → vendé el Producto A en efectivo | Toast "Guardada offline…", el carrito se limpia y aparece la barra ámbar "1 venta sin subir". Volvé a Online: en unos segundos la barra desaparece y la venta está en "Últimas ventas" | |
+| 8.2 | Panel de ventas sin subir | Offline → hacé 2 ventas → tocá "Ver" en la barra | El panel lista las 2 con hora, "N productos · CASH", total y estado "Pendiente". El texto explica que no hay que borrar los datos del navegador | |
+| 8.3 | Internet mentiroso | Online, pero bloqueá el dominio (Block request domain) → confirmá una venta | **No** aparece "error inesperado": aparece "No hubo respuesta del servidor. La venta quedó guardada…", el cobro se cierra y la barra muestra 1. Desbloqueá: la venta sube sola | |
+| 8.4 | Sin duplicados | Repetí 8.3 pero desbloqueá **justo después** de confirmar (para que el servidor sí la haya grabado) | En Órdenes hay **una sola** venta, no dos | |
+| 8.5 | Corte a mitad de envío | Offline → venta → volvé a Online y en el mismo segundo pasá a Offline otra vez | La venta queda "Reintentando" (nunca trabada en "Subiendo…"). Al volver a Online, sube | |
+| 8.6 | Pestaña cerrada a mitad de envío | Como 8.5, pero cerrá la pestaña en lugar de volver a Offline. Esperá **2 minutos** y abrí el POS | La venta se reintenta y sube | |
+| 8.7 | Servidor caído un rato largo | Bloqueá el dominio con ventas en la cola y dejá pasar **5 minutos o más** | Siguen en "Reintentando" con "Próximo intento: HH:MM:SS" (espera de hasta 60 s). **No** pasan a revisión. Al desbloquear, suben | |
+| 8.8 | Reintentar ahora | Con una venta "Reintentando", tocá "Reintentar ahora" ya desbloqueado | Sube enseguida, sin esperar el próximo intento | |
+| 8.9 | Dos pestañas del POS | Abrí el POS en dos pestañas. Offline → venta en una → Online con las dos abiertas | Se crea **una** venta, sin errores ni toasts falsos en la otra pestaña. La barra desaparece en las dos | |
+| 8.10 | No se pudo guardar en el aparato | *Difícil de forzar:* en una ventana de incógnito de Firefox, o con el almacenamiento del sitio lleno. Offline → confirmá | Error "No se pudo guardar la venta en este dispositivo. No cierres el cobro…". El cobro **queda abierto** y el carrito **no se limpia** | |
+
+### 8-B. Revisión y descarte
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| 8.11 | Stock insuficiente al subir | Producto con stock 1. Offline → vendé 1 en el POS → desde otro dispositivo vendé ese último → Online | La barra se pone **roja**, la venta queda "Necesita revisión" con "No hay stock suficiente para cargarla. Ajustá el stock y reintentá, o descartala" | |
+| 8.12 | Reintentar después de arreglar | En 8.11, cargá stock y tocá "Reintentar ahora" | Sube, la barra desaparece y la venta queda en Órdenes | |
+| 8.13 | Descartar | Repetí 8.11 → "Descartar" | Confirmación con hora, total, cantidad y medio de pago. Al confirmar: "Venta descartada…" y desaparece del panel. En **Actividad** aparece "Venta sin conexión descartada", con quién la descartó | |
+| 8.14 | Descartar sin permiso | Repetí 8.11 con un empleado **sin** "Modificar y cancelar órdenes" → "Descartar" → confirmar | Error de permiso. La venta **sigue** en el panel | |
+| 8.15 | Descartar sin conexión | Con una venta en revisión, Offline → "Descartar" → confirmar | "No se pudo descartar la venta…". La venta sigue en el panel (no se borra sin dejar registro) | |
+
+### 8-C. Otro usuario u otra tienda en el mismo aparato
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| 8.16 | Otro cajero | Cajero A: Offline → venta → cerrá sesión (ya Online). Entrá con el cajero B al POS de la misma tienda | La venta **no** sube a nombre de B. La barra muestra 1 y el panel dice "1 venta es de otro cajero u otra tienda…". Volvé a entrar con A: sube a nombre de A | |
+| 8.17 | Otra tienda | Mismo usuario: Offline → venta en la tienda 1 → Online → abrí el POS de la tienda 2 | Igual que 8.16: espera. Al volver al POS de la tienda 1, sube | |
+
+### 8-D. Avisos en la orden
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| 8.18 | Precio cambiado sin conexión | Repetí E5 (Offline → vendé a $1.000 → cambiá el precio a $1.100 desde otro dispositivo → Online). Abrí la orden | Tarjeta ámbar "Venta cobrada sin conexión": "Se cobró el dd/mm/aaaa hh:mm y se subió el …", y los avisos "Producto A: en el mostrador se cobró $1.000, pero el precio vigente era $1.100", la diferencia del total y "Faltaron $100 por cobrar" | |
+| 8.19 | Historial | En la misma orden → historial | El primer evento dice "Venta cobrada sin conexión" | |
+| 8.20 | Ícono en la lista | Panel → Órdenes | La venta de 8.18 tiene el ícono de wifi tachado junto al número, con el texto "Cobrada sin conexión, con avisos…" al pasar el mouse. Probalo en la vista de **filas** y en la de **tarjetas** | |
+| 8.21 | Sin avisos, sin ícono | Abrí la venta de 8.1 (sin cambios de precio) | En el detalle aparece la tarjeta gris "Venta cobrada sin conexión" **sin** lista de avisos. En la lista de órdenes **no** tiene ícono | |
+| 8.22 | Venta normal | Abrí una venta hecha con conexión | No aparece la tarjeta y el historial dice "Orden creada" | |
+| 8.23 | Más de 72 h | *Opcional:* Offline → venta → cambiá la hora del sistema 4 días hacia adelante → Online | La orden muestra el aviso "Se subió más de 72 horas después de cobrarse" y se evaluó a precios actuales | |
+
+---
+
+## Punto 10 — Campañas por variante
+
+**Preparación:** un producto "Remera" con 4 variantes a $1.000: Rojo / M, Rojo / L, Azul / M y Azul / L. Las campañas se crean en Panel → Productos → Campañas.
+
+### 10-A. Crear y editar
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| 10.1 | Selector de variantes | Nueva campaña "Rojo 20%" → Productos específicos → buscá y elegí "Remera" | Debajo de la Remera aparece "Todas las variantes / Elegir variantes", con "Todas" marcado | |
+| 10.2 | Elegir dos variantes | "Elegir variantes" → marcá Rojo / M y Rojo / L → guardá | Se guarda. En la lista de campañas, debajo de "Productos específicos" dice "Remera · Rojo / M, Rojo / L". El detalle de la campaña muestra lo mismo | |
+| 10.3 | Ninguna marcada | "Elegir variantes" sin marcar ninguna → guardar | No guarda. Debajo de la Remera dice "Elegí al menos una variante" | |
+| 10.4 | Todas marcadas | "Elegir variantes" con las 4 marcadas → guardá → reabrí la campaña | Al reabrirla dice "Todas las variantes": se guardó como producto entero | |
+| 10.5 | Editar | Abrí "Rojo 20%" (de 10.2) | Arranca en "Elegir variantes" con Rojo / M y Rojo / L marcadas | |
+| 10.6 | Pasar a todas | En 10.5 elegí "Todas las variantes" y guardá | La lista dice "Remera" sola. Las 4 variantes salen a $800 en el POS | |
+| 10.7 | Producto de una variante | Elegí un producto que tiene una sola variante | No aparece el selector | |
+| 10.8 | Muchas variantes | Elegí un producto con más de 8 variantes → "Elegir variantes" | Aparece "Filtrar variantes…". Al escribir "Rojo" quedan solo esas | |
+| 10.9 | Cambiar a toda la tienda | Editá "Rojo 20%" → alcance "Toda la tienda" → guardá → volvé a "Productos específicos" | La campaña aplica a todo mientras está en "Toda la tienda". Al volver, la lista de productos arranca vacía | |
+| 10.10 | Campañas viejas | Abrí una campaña creada antes de este cambio | Sus productos aparecen con "Todas las variantes" y se cobra igual que antes | |
+
+### 10-B. Precio en el POS y en la tienda
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| 10.11 | POS: búsqueda | Con "Rojo 20%" (Rojo / M y Rojo / L), buscá "Remera" en el POS | Rojo / M y Rojo / L a $800 con la campaña; Azul / M y Azul / L a $1.000 | |
+| 10.12 | POS: venta | Vendé Rojo / M + Azul / M e imprimí el ticket | Total $1.800. "Descuento · Rojo 20%" aparece **solo** debajo de Rojo / M | |
+| 10.13 | Tienda online: detalle | Abrí la Remera en la tienda | Al elegir Rojo / M se ve $800 con la campaña; al elegir Azul / M, $1.000 | |
+| 10.14 | Tienda online: compra | Comprá Rojo / M + Azul / M | El checkout y la orden dan $1.800; el seguimiento muestra el descuento solo en Rojo / M | |
+| 10.15 | Dos campañas | "Remera 10%" (producto entero) y "Rojo 20%" (Rojo / M y Rojo / L) a la vez | Rojo / M a $800 (gana la más barata); Azul / M a $900 | |
+| 10.16 | Variante nueva con "Elegir variantes" | Con "Rojo 20%" activa, creá la variante Rojo / XL | Rojo / XL sale a $1.000: no entra hasta que edites la campaña | |
+| 10.17 | Variante nueva con "Todas" | Con "Remera 10%" (producto entero), creá Verde / M | Verde / M sale a $900: entra sola | |
+| 10.18 | Promo que cambia en el carrito | En el POS cargá Rojo / M a $800 → desde otra pestaña sacá Rojo / M de la campaña → cobrá | Aviso de que la promo terminó y el precio pasa a $1.000 (igual que con una campaña terminada, punto 5) | |
+| 10.19 | Sin conexión: se saca la variante | Offline → vendé Rojo / M a $800 → desde otro dispositivo sacá Rojo / M de la campaña → Online | La venta se graba a $1.000 y queda Parcialmente pagada (faltan $200), con aviso en la orden. Igual que E4b: la lista de productos y variantes de la campaña no tiene historial, vale la de cuando se sube la venta. *Es el comportamiento esperado* | |
+
+### 10-C. Lista, flyer y avisos
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| 10.20 | Flyer | Generá el flyer de "Rojo 20%" | La línea de productos dice "Remera · Rojo / M, Rojo / L" y usa la foto de la Remera | |
+| 10.21 | Vencidos en otra variante | Lote vencido solo en Azul / M | "Rojo 20%" **no** muestra el aviso de vencidos; una campaña de la Remera entera **sí** | |
+| 10.22 | Vencidos en la variante elegida | Lote vencido en Rojo / M | "Rojo 20%" **sí** muestra el aviso | |
+| 10.23 | Marca "En campaña" | Panel → Productos con "Rojo 20%" activa | La Remera tiene la marca "En campaña" | |
+
+---
+
+## Punto 11 — Stock y lotes en los dos canales
+
+**Preparación:**
+- **Remera** (sin vencimiento) con 2 unidades en la sucursal.
+- **Yogur** (con vencimiento) con estos lotes en la misma sucursal, cargados desde Vencimientos:
+
+| Lote | Unidades | Vence |
+|---|---|---|
+| A | 2 | en 10 días |
+| B | 3 | en 20 días |
+| C | 2 | ayer (vencido) |
+| D | 4 | en 15 días, **en reclamo** (reportá un ajuste "a crédito" y aprobalo) |
+
+El stock del Yogur es 11, la suma de los lotes. Cada prueba parte de esta preparación, salvo que diga otra cosa.
+
+### 11-A. Reservas online
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| 11.1 | El POS respeta lo reservado | En la tienda online, pedí 2 Remeras con retiro, sin pagar. En el POS buscá "Remera" | Muestra "Sin stock". Si ya estaba en el carrito, al cobrar sale *"Sin stock suficiente de Remera: no quedan unidades para vender (2 reservadas por pedidos)"* | |
+| 11.2 | Se libera al cancelar | Cancelá el pedido online de 11.1 y volvé a buscar en el POS | Remera: 2 unidades | |
+| 11.3 | Reservas y lotes buenos | En la tienda pedí 5 Yogures. En el POS vendé 1 Yogur | El POS muestra "0 unidades · +2 vencidas" y pide confirmar. Al vender, baja el lote **C**, no el A ni el B. Cuando se cobra el pedido online, salen A y B | |
+
+### 11-B. Lotes en la venta del POS
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| 11.4 | Lo que muestra la búsqueda | Buscá "Yogur" en el POS | "5 unidades · +2 vencidas": el lote en reclamo no cuenta | |
+| 11.5 | Venta normal | Vendé 3 Yogures | Sin popup. Lotes: A queda en 0, B en 2. El stock baja a 8 | |
+| 11.6 | Vencidas con confirmación | Cargá 6 Yogures en el carrito → Cobrar | El renglón dice "Incluye 1 vencida". Al cobrar aparece **"Unidades de lotes vencidos"**: *"Yogur: 1 unidad sale de lotes vencidos. ¿Querés venderlas igual?"*. **Cancelar** vuelve al cobro sin vender | |
+| 11.7 | Vender igual | En 11.6, apretá **Vender igual** | Se vende. A y B quedan en 0, C en 1. En el detalle de la orden: *"Avisos de stock de esta venta · Yogur: se vendió 1 unidad de lotes vencidos (confirmado por el cajero)"*, y en la línea de tiempo "Aviso de stock" | |
+| 11.8 | Tope del carrito | Sumá Yogures con + | No pasa de 7: *"Solo hay 7 unidades para vender"* | |
+| 11.9 | Lote en reclamo | Cualquier venta de Yogur | El lote D nunca baja | |
+| 11.10 | Cambió mientras armabas el carrito | Cargá 5 Yogures. En otra pestaña del POS vendé 1. Volvé y cobrá | El popup aparece al cobrar (1 unidad de lotes vencidos), aunque el carrito no lo mostraba | |
+
+### 11-C. Tienda online
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| 11.11 | Sin vencidas ni reclamos | Abrí el Yogur en la tienda | Se pueden comprar hasta 5. No deja pedir 6 | |
+
+### 11-D. Cobros posteriores
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| 11.12 | "Pagar después" | Vendé 2 Yogures con "Pagar después". Después registrá el pago desde el detalle | Al crearla no se toca ningún lote. Al cobrarla baja el lote A | |
+| 11.13 | Cobro posterior con vencidas | Dejá solo el lote C (vencido). Vendé 1 con "Pagar después" y registrá el pago | Se cobra sin popup (la mercadería ya salió). En la orden: *"se descontó 1 unidad de lotes vencidos"* | |
+
+### 11-E. Cancelar y devolver
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| 11.14 | Cancelar algo que no descontó | Cancelá un "Pagar después", un presupuesto y una seña de Remera | El stock de Remera **no cambia**. Antes subía | |
+| 11.15 | Devolver a los mismos lotes | Vendé 3 Yogures (salen 2 de A y 1 de B). Hacé un reembolso con devolución de productos | A vuelve a 2 y B a 3. Stock = suma de lotes | |
+| 11.16 | Sin stock fantasma | Después de 11.15, cargá un lote nuevo de 4 | El stock sube exactamente 4 | |
+| 11.17 | Dos reembolsos | Reembolsá en dos partes la misma venta, las dos con devolución | Las unidades vuelven una sola vez | |
+
+### 11-F. Sin conexión y empleados
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| 11.18 | Vencidas sin conexión | Con el carrito cargado (6 Yogures), cortá internet → Cobrar | Aparece el mismo popup. Al volver la conexión, la venta sube con el aviso "confirmado por el cajero" | |
+| 11.19 | Sin stock al subir | Sin conexión vendé 2 Remeras. Mientras tanto, en otra caja con conexión vendé las 2 | La venta offline queda en **revisión**: *"No hay stock suficiente para cargarla…"*. Cargá stock y "Reintentar ahora" la sube | |
+| 11.20 | Empleado cambia de sucursal | Con un empleado (no dueño), cargá Remeras en el carrito y cambiá a una sucursal sin stock | Los renglones se marcan "Sin stock" y aparece el aviso. Antes no pasaba nada | |
+
+---
+
+## Punto 12 — Una sola creación de ventas
+
+**Preparación:**
+- **Remera** a $1.000 y **Taza** a $800 con la campaña "Taza 50%". Los dos productos, activos.
+- Una sucursal que hace retiro y envío.
+- Para 12.7, una segunda sucursal que solo hace retiro.
+
+Casi todo debería verse **igual que antes**: el punto cambia cómo se crea la venta por dentro, no la pantalla.
+
+### 12-A. Nada cambió para lo normal
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| 12.1 | Venta del POS | Vendé 2 Tazas + 1 Remera en efectivo | Total $1.800. Ticket, detalle de la orden y "Descuento · Taza 50%" como siempre | |
+| 12.2 | Pedido online | Comprá lo mismo en la tienda, con retiro | Total $1.800. La orden aparece "Sin pagar", con el retiro "En preparación" y la reserva del stock | |
+| 12.3 | Pedido online con envío | Comprá con envío | El costo de envío es el de siempre (sucursal → tienda). La entrega queda "Esperando courier" | |
+| 12.4 | Pago con MP | Pagá con Mercado Pago un pedido online | Se descuenta el stock al aprobarse el pago (punto 11) | |
+
+### 12-B. Lo que ahora se bloquea
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| 12.5 | Producto archivado en el POS | Cargá una Remera en el carrito. En otra pestaña, archivá la Remera. Cobrá | *"Remera ya no está a la venta (se archivó o se borró). Sacalo del carrito y volvé a cobrar."* No se crea la venta | |
+| 12.6 | Producto archivado en la tienda | Con la Remera en el carrito de la tienda, archivala desde el panel. Confirmá el pedido | El mismo mensaje. No se crea el pedido | |
+| 12.7 | Envío a una sucursal que no hace envíos | En el checkout de la tienda elegí envío. Antes de confirmar, desactivá el envío de esa sucursal desde el panel. Confirmá | *"La sucursal elegida no admite esta forma de entrega."* | |
+| 12.8 | Tienda online apagada | Con el checkout abierto, apagá la tienda online desde Configuración → General. Confirmá el pedido | *"La tienda online está cerrada por el momento."* Los pedidos que ya existían siguen igual, incluido el pago con MP | |
+| 12.9 | Sin stock al reservar | En dos pestañas de la tienda pedí la última unidad de un producto con stock. Confirmá en las dos | La segunda dice *"Sin stock suficiente de …: no quedan unidades para vender (1 reservada por pedidos)."* Antes salía un error en inglés | |
+| 12.10 | Seña sin stock en el POS | Cobrá una seña de más unidades de las que hay | El mismo mensaje en español | |
+
+### 12-C. Sin conexión y doble clic
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| 12.11 | Archivado mientras estabas sin conexión | Sin conexión vendé una Remera. Archivá la Remera desde otro dispositivo. Volvé a conectarte | La venta sube igual. En el detalle, el aviso dice que la Remera ya no estaba a la venta, pero se registró porque la mercadería ya había salido | |
+| 12.12 | Doble clic en "Confirmar pedido" | En la tienda, hacé doble clic rápido en confirmar | Se crea **un solo** pedido, sin error | |
+
+---
+
+## Punto 13 — Pagos posteriores
+
+**Preparación:**
+- Una sucursal con Efectivo y Tarjeta habilitados, y Transferencia apagada.
+- "Varios pagos" prendido en la configuración del cobro.
+- Un empleado **A** con "Editar órdenes" y sin "Procesar reembolsos" (así viene un empleado nuevo).
+- Un empleado **B** con los dos permisos.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| 13.1 | Empleado registra un pago | Con el empleado A, abrí un "Pagar después" y registrá el pago en efectivo | Queda "Pagado". Antes daba "Order not found or access denied" | |
+| 13.2 | "Anular" según el permiso | Con A, abrí una seña con un pago | No aparece "Anular". Con B aparece, y al anular el pago la seña vuelve a "Sin pagar" | |
+| 13.3 | Sin "Editar órdenes" | Sacale a A "Editar órdenes" y abrí una orden | No aparecen ni "Registrar pago" ni "Cambiar método" | |
+| 13.4 | Cambiar método de una venta completada | Con A, en una venta del POS ya completada (efectivo), cambiá el método a Tarjeta | Funciona. La orden sigue "Completada" y "Pagada". El pago en efectivo queda tachado y el nuevo dice Tarjeta. En la línea de tiempo: "Método cambiado". Antes fallaba siempre | |
+| 13.5 | Método apagado | Intentá cambiar a Transferencia, o registrar un pago con Transferencia | *"El medio de pago no está habilitado en esta sucursal."* | |
+| 13.6 | Tarjeta por más del saldo | En un "Pagar después" de $1.000, registrá $1.500 con tarjeta | *"El pago supera el total por $500. Solo el efectivo puede tener vuelto."* | |
+| 13.7 | Efectivo de más | En un "Pagar después" de $1.000, registrá $2.000 en efectivo | Se registra $1.000 y el pago muestra "Entregó $2.000 · Vuelto $1.000". El pagado es igual al total | |
+| 13.8 | Dos pestañas a la vez | Abrí el mismo "Pagar después" en dos pestañas y registrá el pago completo en las dos | Entra uno. El otro dice *"El pedido ya está pagado: no queda saldo para cobrar."* | |
+| 13.9 | Drawer: método cambiado y mixto | Abrí "Últimas ventas" en el POS | La venta de 13.4 dice "Tarjeta". Una venta cobrada mitad efectivo y mitad tarjeta dice "Efectivo + Tarjeta". Un pago anulado no aparece | |
+| 13.10 | Drawer: tres métodos | Cobrá una venta con tres métodos | El drawer dice "Mixto (3 pagos)" | |
+
+---
+
+## Punto 14 — Recargos por medio de pago
+
+**Preparación:**
+- En los medios de pago de la sucursal: **Tarjeta con 10% de recargo**; Efectivo y Transferencia sin recargo. Si Mercado Pago está conectado, ponele 5%.
+- Un producto de $1.000 y la tienda sin impuesto, salvo en 14.13.
+- "Varios pagos" prendido.
+
+### 14-A. POS
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| 14.1 | Cobro con tarjeta | Cargá el producto → Cobrar → elegí Tarjeta | El monto propuesto es $1.100. Debajo del renglón: "+ $100 de recargo". El total dice $1.100 e "Incluye $100 de recargo". La confirmación muestra lo mismo | |
+| 14.2 | La venta queda con el recargo | Confirmá 14.1 | Detalle de la orden: total $1.100, línea "Recargo $100", y el pago dice "Incluye $100 de recargo". El ticket tiene la línea "Recargo" y la cuenta cierra | |
+| 14.3 | Cambiar el medio del renglón | En el cobro, pasá de Tarjeta a Efectivo | El monto vuelve a $1.000 y desaparece el recargo | |
+| 14.4 | Pago mixto | Efectivo $400 → agregá un renglón y elegí Tarjeta | El renglón de tarjeta propone $660. Total $1.060. Se cobra bien | |
+| 14.5 | Tarjeta sin el recargo | Con Tarjeta, escribí $1.000 | La barra dice que faltan $90,91 y no deja cobrar como pagado | |
+| 14.6 | QR de Mercado Pago | Con MP al 5%, generá el QR | El QR es por $1.050 | |
+| 14.7 | Seña con tarjeta | Seña de $330 con tarjeta | La orden queda en $1.030 (recargo $30), parcialmente pagada. Desde el detalle registrá $700 en efectivo → pagada | |
+| 14.8 | Anular el pago con recargo | En una seña como la de 14.7, anulá el pago con tarjeta | El total vuelve a $1.000 | |
+| 14.9 | Cambiar método no cambia montos | En la venta de 14.2, cambiá el método a Efectivo | El total sigue en $1.100 y el pago conserva "Incluye $100 de recargo" | |
+
+### 14-B. Tienda online
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| 14.10 | Elegir tarjeta | En el checkout elegí Tarjeta | El resumen muestra "Recargo por medio de pago $100" y el total es $1.100. El pedido se crea por $1.100 y el seguimiento muestra "Recargo" | |
+| 14.11 | Elegir transferencia | Elegí Transferencia | Sin recargo: total $1.000 | |
+| 14.12 | Pagar con Mercado Pago | Con MP al 5%, pagá con MP | MP cobra $1.050 | |
+| 14.13 | Pagado en el local con otro medio | Pedido online con Tarjeta ($1.100). En el local, registrá el pago en efectivo por $1.000 | El pedido pasa a $1.000 y queda pagado. En la línea de tiempo aparece una nota con el recargo recalculado | |
+
+### 14-C. Impuesto y sin conexión
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| 14.14 | Con impuesto | Impuesto 21%, venta de $1.000 con tarjeta | Total $1.331: $1.210 + 10% de recargo. El recargo no paga impuesto | |
+| 14.15 | Recargo cambiado sin conexión | Sin conexión, vendé con tarjeta ($1.100). Antes de volver la conexión, cambiá el recargo a 20% desde otro dispositivo. Volvé a conectarte | La venta sube con dos avisos: que el recargo cambió ($100 en la caja, $183,33 con la configuración actual) y que faltó cobrar una parte | |
+
+---
+
+## Pendiente — Fechas de campañas y vencimientos
+
+**Preparación:** el navegador en hora argentina.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| F.1 | Editar muestra la hora real | Creá una campaña del 05/11 12:00 al 05/11 18:00 → Editar | Los campos dicen 12:00 y 18:00. Antes decían 15:00 y 21:00 | |
+| F.2 | Editar no corre las fechas | Cambiá solo el nombre y guardá. Repetilo tres veces | La tabla y el detalle siguen diciendo 12:00 a 18:00 | |
+| F.3 | La promo arranca a su hora | Campaña que empieza en 5 minutos. Editala sin tocar las fechas. Mirá el precio en el POS | El precio de campaña aparece a la hora indicada, no 3 horas después | |
+| F.4 | Fechas del flyer | Generá el flyer de una campaña que termina a las 23:00 de un día | El flyer dice ese día, no el siguiente | |
+| F.5 | Lote que vence hoy, de noche | Un lote que vence hoy. Después de las 21:00, mirá el producto en la tienda y en el POS | Se sigue vendiendo como bueno: en la tienda está disponible y el POS no muestra "+ vencidas". Al día siguiente sí pasa a vencido | |
+| F.6 | Fecha de recepción propuesta | Cargá un lote después de las 21:00 | La fecha de recepción propuesta es hoy, no mañana | |
+
+---
+
+## Cruce POS ↔ tienda online
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| X1 | Mismo precio en los dos canales | Impuesto 21% y "Finde 20%". Vendé el Producto A en el POS y comprálo en la tienda | **Los dos** totales dan $968, y los dos tickets muestran las mismas líneas | |
+| X2 | Mismo envío | Entrega desde la segunda sucursal en los dos canales | El mismo envío en los dos ($1.500) | |
+| X3 | Mismo mínimo | Mínimo $5.000 | Los dos canales bloquean igual con un carrito de $3.000 | |
+
+---
+
+## Si algo falla
+
+Anotá:
+- el número de prueba;
+- qué esperabas;
+- qué pasó, con una captura si podés;
+- si estabas en celular o en escritorio.
+
+Con eso alcanza para reproducirlo.
