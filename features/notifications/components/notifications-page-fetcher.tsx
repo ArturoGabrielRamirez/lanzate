@@ -1,3 +1,4 @@
+import { ErrorState } from '@/features/global/components/error-state/error-state';
 import { getNotificationsPageAction } from '@/features/notifications/actions/get-notifications-page.action';
 import { NotificationsPageContainer } from '@/features/notifications/components/notifications-page-container';
 import type { NotificationCategory } from '@/features/notifications/types/notification.types';
@@ -23,11 +24,7 @@ export async function NotificationsPageFetcher({ searchParams }: NotificationsPa
   const result = await getNotificationsPageAction({ page, pageSize, category });
 
   if (result.hasError || !result.payload) {
-    return (
-      <div className="rounded-lg border border-destructive/50 bg-destructive/10 p-4">
-        <p className="text-destructive">Failed to load notifications. Please try again.</p>
-      </div>
-    );
+    return <ErrorState />;
   }
 
   return (

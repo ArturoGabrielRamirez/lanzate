@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 
+import { ErrorState } from "@/features/global/components/error-state/error-state";
 import { getStoreInventoryAction } from "@/features/products/actions/get-store-inventory.action";
 import { InventoryListContainer } from "@/features/products/components/inventory/inventory-list-container";
 import type { InventoryListFetcherProps } from "@/features/products/types";
@@ -21,15 +22,7 @@ export async function InventoryListFetcher({
   const inventoryResult = await getStoreInventoryAction(storeId);
 
   if (inventoryResult.hasError || !inventoryResult.payload) {
-    return (
-      <div className="container mx-auto py-8">
-        <div className="rounded-lg border border-destructive/50 bg-destructive/10 p-4">
-          <p className="text-destructive">
-            {t("loadError", { defaultValue: "Error loading inventory" })}
-          </p>
-        </div>
-      </div>
-    );
+    return <ErrorState title={t("loadError", { defaultValue: "Error loading inventory" })} />;
   }
 
   return (

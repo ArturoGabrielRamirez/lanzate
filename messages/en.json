@@ -3522,6 +3522,10 @@
     }
   },
   "global": {
+    "errorState": {
+      "title": "We could not load this section",
+      "retry": "Retry"
+    },
     "loading": "Loading...",
     "stepNavigation": {
       "back": "Back",

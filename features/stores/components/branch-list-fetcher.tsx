@@ -1,5 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 
+import { ErrorState } from "@/features/global/components/error-state/error-state";
 import { getBranchesAction } from '@/features/stores/actions/get-branches.action';
 import { BranchListContainer } from '@/features/stores/components/branch-list-container';
 import type { BranchListFetcherProps } from '@/features/stores/types/components';
@@ -31,13 +32,7 @@ export async function BranchListFetcher({
     });
 
     if (result.hasError || !result.payload) {
-        return (
-            <div className="rounded-lg border border-destructive/50 bg-destructive/10 p-4">
-                <p className="text-destructive">
-                    {t('loadError')}
-                </p>
-            </div>
-        );
+        return <ErrorState title={t('loadError')} />;
     }
 
     return (

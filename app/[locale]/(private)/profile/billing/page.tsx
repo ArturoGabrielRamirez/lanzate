@@ -17,6 +17,7 @@ import { BILLING_DEFAULT_PAGE_SIZE } from '@/features/billing/constants/invoice.
 import { getSubscriptionByUserEmailData } from '@/features/billing/data';
 import type { PaymentStatus, SubscriptionStatus } from '@/features/billing/types/billing';
 import type { BillingPageProps } from '@/features/billing/types/components';
+import { ErrorState } from '@/features/global/components/error-state/error-state';
 /* import { ACCOUNT_TYPES } from '@/features/subscriptions/config'; */
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -121,14 +122,11 @@ export default async function BillingPage({ searchParams }: BillingPageProps) {
 
         <MembershipSummaryCard subscriptionStatus={errorStatus} />
 
-        <div className="rounded-lg border border-destructive bg-destructive/10 p-6 text-center">
-          <h2 className="text-lg font-semibold text-destructive">
-            {t('error')}
-          </h2>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {billingResult.message || t('errorDescription')}
-          </p>
-        </div>
+        <ErrorState
+          size="compact"
+          title={t('error')}
+          description={billingResult.message || t('errorDescription')}
+        />
       </div>
     );
   }

@@ -5,6 +5,7 @@
  * BatchTable or BatchListEmptyState. Wrapped in Suspense by the parent.
  */
 
+import { ErrorState } from '@/features/global/components/error-state/error-state';
 import { getBatchesByProductAction } from '@/features/product-expiry/actions/get-batches-by-product.action';
 import { BatchListEmptyState } from '@/features/product-expiry/components/batch-list-empty-state';
 import { BatchTable } from '@/features/product-expiry/components/batch-table';
@@ -20,7 +21,7 @@ export async function BatchProductListFetcher({
   const result = await getBatchesByProductAction(subdomain, productId, variantId);
 
   if (result.hasError || !result.payload) {
-    return <BatchListEmptyState hasFilters={false} />;
+    return <ErrorState />;
   }
 
   // Serialize Prisma Decimal fields (branch.deliveryFlatRate, variant.price/cost, etc.)

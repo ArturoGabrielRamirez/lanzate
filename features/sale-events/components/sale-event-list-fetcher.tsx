@@ -9,6 +9,7 @@
 
 import { getTranslations } from 'next-intl/server';
 
+import { ErrorState } from '@/features/global/components/error-state/error-state';
 import { SaleEventListContainer } from '@/features/sale-events/components/sale-event-list-container';
 import { getSaleEventsData } from '@/features/sale-events/data';
 import type { SaleEventListFetcherProps, SaleEventWithProducts } from '@/features/sale-events/types';
@@ -39,13 +40,7 @@ export async function SaleEventListFetcher({
   }
 
   if (hasError) {
-    return (
-      <div className="rounded-lg border border-destructive/50 bg-destructive/10 p-4">
-        <p className="text-sm text-destructive">
-          {t('loadError')}
-        </p>
-      </div>
-    );
+    return <ErrorState title={t('loadError')} />;
   }
 
   const hasFilters = Boolean(search || statusParam);
