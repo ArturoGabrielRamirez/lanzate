@@ -47,7 +47,10 @@ Cuidado: en empleados, `EMPLOYEE_INVITED` guarda el id de la invitación y el re
 - La búsqueda: hoy busca en la acción cruda, el detalle y el id. Con nombres legibles quedaría buscar por nombre; se evalúa en la segunda rama.
 - El resto de 3k (números, monedas, zona horaria).
 
-## 5. Decisiones
-1. ¿Dos ramas (recomendado) o todo junto?
-2. Detalles: ¿clave + datos en `metadata` para lo nuevo y tabla para lo viejo (recomendado)?
-3. Entidad: ¿resolver al leer (recomendado, sirve para lo viejo) o guardar el nombre en `metadata` al escribir (se conserva aunque se renombre o borre, pero no cubre lo ya escrito)?
+## 5. Decisiones tomadas (2026-10-28)
+1. Dos ramas.
+2. Detalles: clave y datos en `metadata` para lo nuevo, tabla de frases fijas para lo viejo.
+3. Entidad: se guarda el nombre al escribir **y** se resuelve al leer como respaldo:
+   - `insertActivityLog` (un solo lugar, sin tocar las ~62 escrituras) guarda el nombre de la entidad en `metadata.entityLabel` al crear la entrada. Una consulta extra en segundo plano por entrada.
+   - Al leer se usa `entityLabel` si existe (queda como foto aunque se renombre o borre).
+   - Si no existe (entradas viejas), se busca el nombre actual por tipo, y si se borró, el id corto.
