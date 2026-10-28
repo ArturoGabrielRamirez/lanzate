@@ -6,6 +6,9 @@
  * consistent timestamps across server and client.
  */
 
+import { formatDistanceToNow } from 'date-fns';
+import { enUS, es as esLocale } from 'date-fns/locale';
+
 /**
  * Format a date as a relative time string (e.g., "hace 2 días", "in 3 hours")
  *
@@ -26,6 +29,20 @@ export function formatRelativeDate(
 
   const formatter = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
   return formatter.format(diffInDays, 'day');
+}
+
+/**
+ * Format how long ago a date was (e.g., "hace 9 días", "9 days ago") in the given locale.
+ *
+ * @param date - The date to compare against now
+ * @param locale - 'es' or 'en' (the app locales); anything else falls back to English
+ * @returns Formatted time-ago string with suffix
+ */
+export function formatTimeAgo(date: Date | string, locale: string = 'es'): string {
+  return formatDistanceToNow(new Date(date), {
+    addSuffix: true,
+    locale: locale === 'es' ? esLocale : enUS,
+  });
 }
 
 /**
