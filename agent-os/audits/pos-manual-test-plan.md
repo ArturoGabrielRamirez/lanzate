@@ -494,6 +494,34 @@ Detalle: `agent-os/audits/sales-full-audit-2026-10-28.md`, punto A2.
 
 ---
 
+## Auditoría 2026-10-28 · C5 — Editar un producto no toca el stock + "Ajustar stock"
+
+Detalle: `agent-os/audits/sales-full-audit-2026-10-28.md`, punto C5.
+
+**Preparación:** una tienda con dos sucursales, Centro (principal) y Norte.
+- **Producto A** (simple): 5 unidades en Centro y 3 en Norte.
+- **Producto B** (con variantes, talle S y M): S con 4 en Centro.
+- **Producto C** (simple): controla vencimientos y tiene un lote.
+- Un empleado **sin** permiso de stock.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| S.1 | Editar sin tocar el stock | Producto A → Editar → cambiá solo la descripción → Guardar | Sigue 5 en Centro y 3 en Norte. Antes quedaban 8 en Centro y nada en Norte | |
+| S.2 | Cambiar el SKU | Producto A → Editar → cambiá el SKU → Guardar | Mismo producto, mismo stock por sucursal, mismas ventas. No aparece una variante nueva | |
+| S.3 | El stock se ve, no se escribe | Producto A → Editar, paso de variantes | El stock dice 8, en un campo que no se puede editar, con el botón "Ajustar stock" | |
+| S.4 | Ajustar desde la edición | En S.3, "Ajustar stock" → Norte a 6, motivo "Ingreso de mercadería", nota "proveedor" → Guardar ajuste | Toast "Stock actualizado". El campo pasa a 11. Si cancelás la edición del producto, el ajuste queda igual | |
+| S.5 | Ajustar desde la ficha | Ficha de la variante S del Producto B → "Ajustar stock" → Norte (sin stock) a 2 → Guardar | Norte queda con 2. En la tabla, Norte aparecía con "—" antes de guardar | |
+| S.6 | Variante con stock en la tabla | Producto B → Editar | S muestra 4, solo para ver, con el ícono de ajustar. M (sin stock) sigue con su campo para cargar stock inicial | |
+| S.7 | Variante nueva | Producto B → Editar → agregá el talle L con stock 3 → Guardar | L queda con 3 en Centro (la principal) | |
+| S.8 | El stock cambió mientras tanto | Abrí "Ajustar stock" del Producto A. En otra pestaña vendé 1 en el POS desde Centro. Volvé y guardá un número nuevo para Centro | Aviso de que el stock de Centro cambió (dice cuánto hay ahora). La tabla se recarga con el número real. No se guarda nada | |
+| S.9 | Debajo de lo apartado | Hacé un pedido online de 2 unidades del Producto A (sin pagar). En "Ajustar stock", intentá dejar Centro en 1 | El campo avisa que no puede quedar debajo de 2 y no deja guardar | |
+| S.10 | Producto con vencimiento | Producto C → Editar | El stock se ve pero no se puede ajustar (el tooltip remite a los lotes). En la ficha de la variante no aparece "Ajustar stock" | |
+| S.11 | Sin permiso | Entrá con el empleado sin permiso de stock → Editar el Producto A | Ve el stock, sin botón, con el aviso de que hace falta el permiso | |
+| S.12 | Historial | Después de S.4, mirá los movimientos de inventario del Producto A | Hay un movimiento de ajuste manual con el motivo, la nota, el antes y el después | |
+| S.13 | Navi | Pedile a Navi que cambie el stock de un producto simple con stock en una sola sucursal | Se cambia y queda un movimiento de ajuste con la nota "Navi" | |
+
+---
+
 ## Cruce POS ↔ tienda online
 
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |

@@ -139,7 +139,14 @@ Esto importa tanto como los errores: estas partes **se pueden dar por seguras**.
   - tope de pedidos abiertos sin pagar;
   - captcha para compras de invitado.
 
-### C5 — Guardar la edición de un producto simple pisa y mueve su stock ✔
+### C5 — Guardar la edición de un producto simple pisa y mueve su stock ✔ — ✅ RESUELTO (2026-10-29)
+
+> **Resuelto.**
+> - **Servidor** (`update-full-product.data.ts`): el guardado nunca reescribe el stock que una variante ya tiene. Solo pone stock inicial en variantes nuevas o sin stock cargado, en la sucursal principal, y nunca en productos con vencimiento (también cierra M14 para la edición). Pasar a "Stock ilimitado" deja un movimiento por sucursal.
+> - **Formulario:** guarda el id de la variante del producto simple, así cambiar el SKU ya no crea una variante nueva. El stock existente se muestra solo para mirar.
+> - **"Ajustar stock"** (diálogo nuevo, en "Editar producto" y en la ficha de la variante): stock por sucursal con lo apartado; candado por fila; rechazo si el número cambió mientras el diálogo estaba abierto; no deja bajar por debajo de lo apartado; movimiento `MANUAL_ADJUSTMENT` con motivo y nota. Navi usa el mismo servicio.
+>
+> Tests: `__tests__/features/products/product-stock-edit.integration.test.ts` (12 casos contra la base real; con el guardado viejo fallan 3 de los 6 de edición) y `edit-form-stock-mappers.test.ts`. Pruebas manuales: `pos-manual-test-plan.md`, sección C5.
 
 - **Técnico:**
   1. `map-product-to-form-state.ts:101` precarga el campo stock con `totalStock`, que es la **suma de todas las sucursales** (`get-product-for-edit.data.ts:57`).
