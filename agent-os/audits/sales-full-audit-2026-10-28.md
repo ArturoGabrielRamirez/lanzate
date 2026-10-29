@@ -1,0 +1,468 @@
+# Auditoría completa de ventas: POS y tienda online
+
+Fecha: 2026-10-28 · Rama: `refactor/pos-storefront-sales` · Tipo: solo lectura (no se cambió código ni datos).
+
+## Cómo se hizo
+
+- **Seis revisiones en paralelo:**
+  - stock sin vencimiento;
+  - lotes y vencimientos;
+  - promociones;
+  - medios de pago;
+  - guardado de órdenes;
+  - recorrido del comprador en la tienda.
+- **Cada revisión siguió el código real de punta a punta.** Los documentos de `agent-os/audits/` y `docs/` se usaron como contexto, no como verdad.
+- **Los hallazgos más graves los volví a verificar a mano en el código.** Están marcados con ✔.
+- **Tests:** corrieron solo los unitarios puros (precios, totales, recargos, pagos, cola offline, lotes) y pasaron todos (más de 200). Los tests que escriben en la base compartida no se corrieron. Los tests de `features/storefront/__tests__` fallan porque usan `vi.mock` (de vitest), que bun no tiene; no dicen nada del código.
+- **Lo que NO se probó:** nada se ejecutó contra la base ni contra Mercado Pago real. Las carreras de concurrencia salen de razonar sobre el orden de los locks, y lo de Mercado Pago, de compararlo con su documentación pública. Por eso algunos hallazgos dicen "probar en sandbox".
+
+## Cómo leer cada hallazgo
+
+Cada punto tiene tres partes:
+
+- **Técnico:** qué pasa, en qué archivo y por qué.
+- **En simple:** lo mismo, para alguien que no conoce la app ni programa.
+- **Arreglo:** qué habría que hacer.
+
+Gravedad:
+
+| Nivel | Qué significa |
+|---|---|
+| 🔴 CRÍTICO | En uso normal se pierde plata o stock, o se rompe la venta. Hay que arreglarlo antes de vender. |
+| 🟠 ALTO | Puede pasar con cierta frecuencia y deja datos mal (plata, stock o datos de clientes). |
+| 🟡 MEDIO | Pasa en casos menos comunes, o con alguien que fuerza la app a propósito. |
+| ⚪ BAJO | Detalle, mejora o caso muy raro. |
+
+---
+
+## Veredicto
+
+**Ventas presenciales (POS): el corazón está bien hecho.** Hay una sola forma de crear una venta, en una sola operación de base de datos: o se guarda todo o no se guarda nada. El precio lo calcula siempre el servidor. El stock se descuenta con "candado", así que dos cajas no pueden vender la última unidad a la vez. Un doble clic no duplica la venta y el vuelto se guarda bien. **Antes de vender con tranquilidad hay que arreglar 4 cosas** que no están en la venta misma sino alrededor:
+
+1. Editar un producto pisa su stock (🔴 C5).
+2. Una devolución parcial repone todos los productos (🟠 A1).
+3. Dos devoluciones al mismo tiempo pueden devolver de más (🟠 A2).
+4. La operación de venta puede cortarse a los 5 segundos con carritos grandes o mucha concurrencia (🟠 A3).
+
+**Tienda online cobrando con Mercado Pago: hoy NO es segura para vender.**
+
+- El pago con tarjeta probablemente nunca se crea (🔴 C1).
+- La verificación de los avisos de Mercado Pago está mal armada (🔴 C2).
+- Si un aviso falla, el pago se pierde para siempre (🟠 A6).
+- Los pedidos abandonados bloquean stock sin límite de tiempo (🔴 C4).
+
+La tienda con medios manuales (transferencia, efectivo al retirar) funciona, pero comparte el problema de las reservas que no vencen (C4).
+
+**Promociones: funcionan bien, pero NO se suman.** Si un producto tiene varias promos, se aplica solo la que deja el precio más bajo. Es lo que se decidió en el plan de octubre, pero es lo contrario de lo que esperabas. Es una **decisión de producto pendiente** (sección D1).
+
+### Semáforo por área
+
+| Área | Estado | Resumen |
+|---|---|---|
+| Stock sin vencimiento | 🟡 | Venta y devolución sólidas. Fallan la edición de producto, las devoluciones parciales y las reservas que no vencen. |
+| Lotes con vencimiento | 🟡 | El orden de consumo es correcto y la devolución vuelve al mismo lote. Se rompe en casos de borde: reclamos, bajas y altas con varias sucursales. |
+| Promociones | 🟢 | Cálculo correcto y el mismo en todos lados. Falta decidir si se suman. |
+| Medios de pago (POS) | 🟢 | Validación completa en el servidor. |
+| Medios de pago (tienda / Mercado Pago) | 🔴 | Cobro con tarjeta, verificación de avisos, reintentos y aislamiento entre tiendas. |
+| Guardado de órdenes | 🟢/🟡 | Atómico y con montos exactos. Hay carreras en devoluciones y cancelaciones, y presupuestos que se pueden cobrar. |
+
+---
+
+## Lo que está bien (verificado)
+
+Esto importa tanto como los errores: estas partes **se pueden dar por seguras**.
+
+- **Una sola forma de crear ventas para los dos canales** (`features/sales/services/create-order-transaction.service.ts`). Orden, productos, pagos, descuento de stock, lotes, reservas e historial van en **una sola transacción**: si algo falla, no queda nada a medias.
+  - *En simple:* o la venta se guarda completa, o no se guarda. Nunca queda una venta sin su stock descontado, ni stock descontado sin venta.
+- **El servidor nunca confía en precios que manda la pantalla.** Recalcula precio, promo, impuesto, envío, recargo y total. Lo que manda la pantalla solo sirve para detectar si algo cambió; en ese caso bloquea con "la promo terminó" o "los precios cambiaron".
+  - *En simple:* aunque alguien manipule la página para poner un precio menor, el sistema cobra el precio real.
+- **El stock se descuenta con candado** (`deduct-order-stock.data.ts:83`, `SELECT … FOR UPDATE`).
+  - Dos cajeros, o la caja y la tienda online, compitiendo por la última unidad: uno vende y el otro recibe "sin stock".
+  - El stock no puede quedar negativo.
+  - El POS respeta las reservas de la tienda online.
+- **Doble clic, reintento o venta offline reenviada no duplican la venta:** hay un índice único en la base `[storeId, channel, clientReferenceId]`.
+- **La cuenta cierra al centavo.** Todo se calcula en centavos enteros y se guarda como `Decimal`: total = subtotal − descuento + impuesto + envío + recargo. El vuelto se guarda aparte. El ticket y el detalle leen lo guardado, no recalculan con precios nuevos.
+- **Devoluciones y cancelaciones nunca reponen dos veces.** Hay un tope por producto ("descontado − ya repuesto") y un candado sobre la orden. Reponen en la sucursal de la que salió la mercadería.
+- **Lotes:**
+  - se consumen primero los que vencen antes;
+  - después, los vencidos (y en el POS piden confirmación al cajero);
+  - nunca los que están en reclamo;
+  - se registra qué lote salió para cada producto vendido, y la devolución vuelve a ese mismo lote.
+- **Promociones:** se calculan igual en la caja, el servidor, la grilla de la tienda, la ficha, el carrito, el checkout y las ventas offline. Una promo nunca sube el precio ni lo deja negativo, y el redondeo es al centavo por unidad.
+- **POS y medios de pago:** el servidor rechaza medios deshabilitados, fiado apagado y pagos múltiples no permitidos. Solo el efectivo puede pasarse del total (es vuelto). Los recargos se cobran, se guardan y se recalculan al agregar o anular un pago. Los pagos de Mercado Pago del POS se verifican contra Mercado Pago: monto, estado y que no se usen dos veces.
+- **Multi-tienda al crear ventas:** no se puede vender un producto, una sucursal o un medio de pago de otra tienda.
+
+---
+
+## 🔴 Críticos (bloquean la venta segura)
+
+### C1 — La tienda online no cobra con tarjeta en Mercado Pago ✔
+
+- **Técnico:** `features/storefront/components/mp-bricks-widget.tsx:121-131`. El Payment Brick se inicializa con `amount: 0` y su `onSubmit` solo hace `router.push` al seguimiento. Nunca manda el `formData` (el token de la tarjeta) a un servidor que llame a `POST /v1/payments`, y no existe ninguna acción que cree pagos. Con el Payment Brick, la tarjeta y los cupones de efectivo los tiene que cobrar el backend; solo la billetera de Mercado Pago funciona sola.
+- **En simple:** el comprador carga su tarjeta, toca "Pagar" y la página lo lleva a "tu pedido". Pero nadie le cobró: el pedido queda "sin pagar" y la mercadería queda apartada para siempre.
+- **Arreglo:** crear una acción de servidor que reciba los datos del Brick y cree el pago con el token del vendedor, con el monto que calcula el servidor y la referencia del pedido. La alternativa es usar el checkout con redirección de Mercado Pago. Probar en sandbox.
+
+### C2 — La verificación de los avisos (webhooks) de Mercado Pago está mal armada, y sin ella cualquiera puede marcar pedidos como pagados ✔
+
+- **Técnico:**
+  1. `verify-mp-webhook-signature.service.ts:36` arma el texto firmado como `id:<id>;request-date:<ts>;`, pero Mercado Pago firma `id:<data.id>;request-id:<x-request-id>;ts:<ts>;`. El header `x-request-id` no se lee en ningún lado. Resultado: con `MP_WEBHOOK_SECRET` cargado, **todos** los avisos reales se rechazan con 400; sin la variable, **no hay ninguna verificación** (`app/api/mercadopago/route.ts:37-48`).
+  2. Para encontrar el pago, `find-order-payment-by-mp-id.data.ts:14-21` busca por `mpPaymentId` **o** por `external_reference` en **todas** las tiendas, sin comparar con la tienda del aviso.
+  3. `process-mp-order-payment-webhook.service.ts` no compara el monto pagado (`transaction_amount`) ni la moneda contra lo que se debía.
+  4. El aviso se dirige a pedidos solo si trae `user_id` en la URL (`route.ts:50`), pero la preferencia no lo agrega a `notification_url`. Si Mercado Pago lo manda en el cuerpo y no en la URL, todos los pagos de la tienda caen en el camino de suscripciones y se ignoran. *Probar en sandbox.*
+- **En simple:** cuando alguien paga, Mercado Pago le "avisa" a la app. Hoy pasa una de dos cosas:
+  - la app rechaza todos los avisos verdaderos y ningún pedido se marca como pagado;
+  - o acepta cualquier aviso, incluso uno inventado. Alguien con otra tienda podría pagarse $1 a sí mismo, "avisar" que pagó un pedido ajeno, y ese pedido se marcaría como pagado completo.
+- **Arreglo:**
+  - armar la firma como dice Mercado Pago y rechazar avisos viejos (más de 5 minutos);
+  - en producción, rechazar todo si falta el secreto;
+  - buscar el pago solo dentro de la tienda del aviso;
+  - exigir que monto y moneda coincidan, y si no coinciden, dejar una nota sin marcar pagado;
+  - leer `user_id` también del cuerpo.
+
+### C3 — Los avisos de Mercado Pago que fallan se pierden para siempre ✔
+
+- **Técnico:** `handle-mp-order-payment-webhook.service.ts:55-63` atrapa cualquier error, lo anota en `order_payment_webhook_events.processing_error` y responde 200, así que Mercado Pago no reintenta. Si lo reenviara igual, la deduplicación por hash del cuerpo (`payloadHash @unique`) lo descarta. No hay ningún proceso que reprocese los eventos con error ni que concilie pagos pendientes.
+- **En simple:** si en el momento justo del aviso la base tarda o Mercado Pago no responde, la plata entra a la cuenta del vendedor pero el pedido queda "sin pagar" y nadie se entera.
+- **Arreglo:**
+  - responder error (5xx) cuando la falla es pasajera, para que Mercado Pago reintente;
+  - deduplicar solo los avisos ya procesados;
+  - una tarea programada que reconcilie con Mercado Pago los pagos pendientes;
+  - un botón "verificar pago" en el pedido.
+
+### C4 — Las reservas de la tienda online no vencen nunca, y cualquiera puede crear pedidos sin límite ✔
+
+- **Técnico:** `InventoryReservation` no tiene `expiresAt` (`prisma/schema.prisma`). Lo único que libera una reserva es cancelar el pedido (`cancel-order.service.ts:64`); no hay ninguna tarea programada. La acción de compra como invitado (`create-guest-storefront-order.action.ts`) es pública, sin límite de frecuencia, sin captcha y sin tope de cantidad en el servidor. El POS descuenta las reservas activas del disponible (`sum-active-reserved-quantity`). El plan para resolverlo ya está escrito en `agent-os/audits/pos-pending-reservation-expiry.md`, pero sin implementar.
+- **En simple:** cuando alguien hace un pedido en la tienda online, la mercadería queda "apartada" hasta que pague. Si nunca paga, queda apartada para siempre. El cajero tiene el producto en la mano y el sistema le dice "sin stock". Peor: alguien malintencionado puede hacer pedidos falsos por todo el stock y dejar la tienda "agotada" en los dos canales.
+- **Arreglo:**
+  - implementar el plan de `pos-pending-reservation-expiry.md`: vencimiento de reservas, tarea que cancele los pedidos vencidos y vencimiento de la preferencia de Mercado Pago;
+  - límite de pedidos por IP y por email;
+  - tope de pedidos abiertos sin pagar;
+  - captcha para compras de invitado.
+
+### C5 — Guardar la edición de un producto simple pisa y mueve su stock ✔
+
+- **Técnico:**
+  1. `map-product-to-form-state.ts:101` precarga el campo stock con `totalStock`, que es la **suma de todas las sucursales** (`get-product-for-edit.data.ts:57`).
+  2. `map-form-state-to-update-input.ts:59` siempre manda `initialStock`, aunque el usuario no lo haya tocado.
+  3. `update-full-product.data.ts:221-238` hace `variantInventory.deleteMany` (todas las sucursales) y crea una fila en la sucursal principal con ese número. No deja movimiento en el historial ni usa candado.
+  4. Los productos **con** variantes no se ven afectados.
+- **En simple:** si tenés 5 unidades en el local Centro y 3 en el local Norte, y editás el producto solo para cambiarle la descripción, al guardar quedan 8 en Centro y 0 en Norte. Y si mientras tenías el formulario abierto la caja vendió 2, al guardar esas 2 "vuelven" al stock aunque ya se vendieron.
+- **Arreglo:** que el formulario de edición mande el stock **solo si el usuario lo modificó**. Mejor todavía: sacar el stock del formulario de edición y que se cambie desde el ajuste de inventario por sucursal, que ya existe y deja historial. Nunca borrar las filas de todas las sucursales.
+
+---
+
+## 🟠 Altos
+
+### A1 — Una devolución parcial repone TODOS los productos de la venta ✔
+
+- **Técnico:** en `order-refund-dialog.tsx:149,167,218,226`, el switch "productos devueltos" arranca activado y se traduce en `RESTOCK_ALL`. `create-order-refund.service.ts:63-81` repone entonces `order.items` completo. La interfaz nunca ofrece `RESTOCK_ITEMS` y no existe la devolución de una cantidad parcial de un mismo producto. Lo mismo pasa con la devolución por Mercado Pago.
+- **En simple:** un cliente compró A, B y C, y devuelve solo B. El cajero carga la devolución de B y deja el switch como viene: el sistema suma al stock A, B y C. Ahora el sistema cree que hay 2 unidades que en realidad no existen, y se pueden vender.
+- **Arreglo:** que la devolución pida qué productos y qué cantidades vuelven, y que el switch arranque apagado cuando el monto es menor al total.
+
+### A2 — Dos devoluciones al mismo tiempo pueden devolver más plata de la cobrada ✔ — ✅ RESUELTO (2026-10-29)
+
+> **Resuelto.** Los tres lugares que graban devoluciones bloquean la orden (`lockOrderForUpdateData`) antes de calcular el saldo:
+> - la devolución manual (`create-order-refund.service.ts`);
+> - la devolución por la API de Mercado Pago (`process-mp-refund.service.ts`), que además reusa la devolución si el otro clic o el aviso de MP ya la grabó (`findRecordedMpRefundData`);
+> - el aviso de devolución de MP, que ahora marca sus devoluciones con `source: mp_webhook`.
+>
+> Tests: `__tests__/features/sales/refund-concurrency.integration.test.ts` (6 casos contra la base real; sin el arreglo fallan 5). Pruebas manuales: `pos-manual-test-plan.md`, sección A2. También cierra el doble clic de la devolución por MP que figuraba en "Bajos → Medios de pago".
+
+- **Técnico:** `create-order-refund.service.ts:32-51` lee `paidTotal` y la suma de devoluciones sin candado (`get-order-for-refund.data.ts` es un `findUnique` común) y recién después escribe. Con el aislamiento READ COMMITTED de Postgres, dos pedidos simultáneos pasan el control.
+- **En simple:** una venta de $1.000; dos empleados (o dos pestañas, o un doble clic) cargan una devolución de $1.000 a la vez, y el sistema registra $2.000 devueltos.
+- **Arreglo:** bloquear la orden (`SELECT … FOR UPDATE`) como primer paso de la devolución, antes de calcular el saldo.
+
+### A3 — La operación de venta tiene 5 segundos de límite, menos que la espera del candado (10 s) ✔
+
+- **Técnico:** `create-order-transaction.service.ts:133` llama a `prisma.$transaction` sin opciones, así que usa el default de Prisma: `timeout` 5000 ms y `maxWait` 2000 ms. A la vez fija `lock_timeout = 10s` (`:134` y `lib/prisma.ts:16`). El descuento hace varias consultas en serie por producto, así que un carrito de unas 40 líneas con 20-30 ms de latencia entre Vercel y Supabase ya pasa los 5 s. Lo mismo vale para agregar un pago y para cancelar. *Sospechado: depende de la latencia real.*
+- **En simple:** en un día de mucho movimiento, o con una venta de muchos productos, la venta se cancela sola y el cajero ve "error al procesar". No se pierde nada, pero hay que repetirla.
+- **Arreglo:** `prisma.$transaction(fn, { timeout: 15000, maxWait: 5000 })`, más agrupar consultas (traer todos los productos juntos y crear los movimientos de una vez).
+
+### A4 — El webhook toma el pago equivocado entre varios intentos ✔
+
+- **Técnico:** `find-order-payment-by-mp-id.data.ts` usa `findFirst` con un `OR` (`mpPaymentId` o `external_reference`), sin orden ni prioridad. `process-mp-order-payment-webhook.service.ts:145` conserva el `mpPaymentId` viejo con `orderPayment.mpPaymentId ?? nuevo`.
+  - El intento 1 se rechaza: la fila queda FAILED con el id 111.
+  - El intento 2 se aprueba: se encuentra la misma fila por la referencia, pasa a CAPTURED y conserva el id 111.
+  - Un aviso tardío del 111 la vuelve a FAILED. El reembolso posterior del pago 2 se ignora.
+- **En simple:** si la primera tarjeta del comprador se rechaza y la segunda pasa, un aviso atrasado de la primera puede hacer que el pedido figure como "no pagado", aunque se cobró.
+- **Arreglo:**
+  - buscar primero por id exacto del pago;
+  - por referencia, solo filas pendientes sin id;
+  - nunca pasar un pago cobrado a fallido;
+  - crear una fila por intento.
+
+### A5 — Cualquiera puede generar un cobro de Mercado Pago para cualquier pedido, saltándose recargos y validaciones
+
+- **Técnico:** `create-mp-bricks-preference.action.ts:33-46` es pública y `find-order-for-mp-bricks.data.ts` busca solo por id. No controla:
+  - canal, estado o saldo del pedido;
+  - que el medio elegido sea Mercado Pago, ni que Mercado Pago esté habilitado;
+  - el monto: cobra `order.total`, no el saldo pendiente;
+  - la preferencia anterior: la reutiliza aunque el monto haya cambiado y no le pone vencimiento.
+- **En simple:**
+  - un comprador elige "transferencia" (sin recargo) y después pide a mano el link de Mercado Pago: paga con tarjeta sin el 10% de recargo;
+  - si pagó una seña en el local, Mercado Pago le cobra el total de nuevo;
+  - se puede pedir un link de pago para un pedido ya cancelado o ya pagado.
+- **Arreglo:**
+  - exigir pedido de la tienda online, abierto, con saldo y con Mercado Pago como medio elegido;
+  - cobrar el saldo;
+  - vencer y recrear la preferencia si el monto cambia;
+  - cancelar la preferencia si se cobra en el local.
+
+### A6 — Datos de compradores expuestos sin iniciar sesión ✔
+
+- **Técnico:**
+  - `get-buyer-orders.action.ts` es una acción de servidor que recibe `userId` y `storeId` del cliente y **no** llama a `requireAuth`.
+  - `get-storefront-order-tracking.data.ts` busca el pedido solo por id, sin filtrar por tienda ni canal, y devuelve `userId`, `customerEmail` y todos los eventos (incluidas notas internas y avisos de stock).
+  - Con un pedido del POS, el `userId` es **el del cajero**, así que se podrían listar todas sus ventas.
+  - La ficha de producto manda al navegador el **costo** de cada variante y el stock por sucursal (`products/[slug]/page.tsx:133-194`).
+- **En simple:** con el link de seguimiento de un pedido, alguien con conocimientos técnicos puede ver los pedidos y emails de otros clientes, y además ver cuánto le cuesta cada producto al comercio.
+- **Arreglo:**
+  - en `getBuyerOrdersAction`, exigir sesión y usar el usuario de la sesión;
+  - en el seguimiento, filtrar por tienda y canal, no devolver `userId` y elegir qué eventos mostrar;
+  - mandar al navegador solo los campos que la pantalla usa.
+
+### A7 — Lotes: si un lote reservado pasa a "reclamo", después reaparecen unidades vendidas
+
+- **Técnico:** con reserva, `deduct-order-stock.data.ts:101-111` solo controla `stock < cantidad`, sin mirar lotes en reclamo. Resta la cantidad completa del stock (`:131`), pero `planBatchDeduction` no toca lotes en reclamo, así que esa cantidad queda como faltante. Después, `resolve-batch-hold.service.ts:90-98` y `create-batch.service.ts:79-87` resincronizan el stock al valor de la suma de lotes (no por diferencia). *Confirmado con una simulación.*
+- **En simple:** hay 10 unidades en un lote. Un cliente online las aparta, el dueño marca el lote "en reclamo al proveedor" y el cliente paga. El sistema descuenta las 10 del stock pero el lote sigue diciendo 10. Cuando se resuelve el reclamo o entra un lote nuevo, el sistema "recupera" esas 10 unidades ya vendidas.
+- **Arreglo:** con reserva, descontar del stock solo lo que efectivamente salió de lotes, o no dejar marcar en reclamo un lote que tiene unidades reservadas. Resincronizar por diferencia, no pisando el valor.
+
+### A8 — Bajas de lotes, transferencias y ajustes manuales ignoran las reservas
+
+- **Técnico:**
+  - Las bajas de lotes, el crédito parcial de un reclamo y las transferencias comparan solo contra `quantity`, sin restar las reservas activas: `approve-batch-adjustment.service.ts:100-166`, `resolve-batch-hold.service.ts:76-99` y `transfer-inventory.data.ts:150-160` y `:251-262`.
+  - El ajuste manual pisa un valor absoluto (`update-inventory.data.ts:63-84`).
+  - Al cobrar después, `deduct-order-stock.data.ts:103-107` lanza un `Error` en inglés ("Insufficient stock to consume reservation"), no un mensaje para el cajero.
+- **En simple:** hay 3 unidades, las 3 apartadas por un pedido online, y alguien las transfiere a otro local. Cuando el cliente viene a retirar y pagar, la caja da un error incomprensible. Si en cambio paga por Mercado Pago, se le cobra por mercadería que ya no está.
+- **Arreglo:** que transferencias, bajas y ajustes validen contra "stock − reservas" (la función `computeSellableStock` ya existe) y avisen o bloqueen. Además, convertir el error en un mensaje claro.
+
+### A9 — Alta de producto con vencimiento en una tienda con varias sucursales: el stock se duplica
+
+- **Técnico:** `map-form-state-to-action-input.ts:91,100` siempre manda `initialStock`. `create-full-product.data.ts:97-111` lo crea en la sucursal principal. Después el cliente, en otra llamada, crea el lote inicial en la sucursal elegida (`create-product-form-content.tsx:93-147`), que puede ser otra. Si esa segunda llamada falla, solo aparece un aviso y queda stock sin lote.
+- **En simple:** cargás un producto nuevo con 20 unidades y vencimiento, con el lote en el local Norte. El sistema anota 20 en Norte (con lote) y 20 en Centro (sin lote): 40 en total cuando hay 20.
+- **Arreglo:** para productos con vencimiento, ignorar el stock inicial y crear el lote dentro de la misma operación del alta.
+
+### A10 — Las resincronizaciones de lotes pisan el stock, y el control de "stock no declarado" deja pasar casos
+
+- **Técnico:** `has-undeclared-stock.data.ts:130-141` considera declarada una combinación variante + sucursal si tiene **cualquier** lote, aunque esté en 0. Además, cada vez que se crea un lote, se aprueba un ajuste, se resuelve un reclamo o se transfiere, el stock se reemplaza por la suma de lotes en vez de ajustarse por la diferencia.
+- **En simple:** si en algún momento el stock y los lotes quedaron desparejos (por ejemplo, porque se apagó y volvió a prender el control de vencimiento), la próxima vez que cargás un lote el sistema "borra" o "inventa" unidades sin avisar.
+- **Arreglo:** que el control compare contra lotes con cantidad mayor a 0, y que las resincronizaciones ajusten por diferencia o al menos avisen cuando había un desfase.
+
+---
+
+## 🟡 Medios
+
+### Stock y ventas
+
+**M1 — Mandar el mismo producto en dos líneas aparta más de lo que hay.**
+- *Técnico:* en modo RESERVED, `create-order-transaction.service.ts:368-375` valida el disponible **por línea**, pero `reserve-order-inventory.data.ts:30-33` reserva la **suma** por variante. Con disponible 5, `[{v,3},{v,3}]` reserva 6. El carrito normal fusiona las líneas, pero la compra de invitado es pública y se puede armar a mano.
+- *En simple:* forzando la página, alguien puede apartar más unidades de las que existen y dejar el producto "agotado" para todos.
+- *Arreglo:* sumar por producto antes de validar, o rechazar líneas repetidas.
+
+**M2 — Si el cliente paga por Mercado Pago y a la vez le cobran en el local, se descuenta el stock dos veces.** ✔
+- *Técnico:* `deduct-order-stock.data.ts:59` lee las reservas activas **antes** de tomar el candado del inventario (`:83`) y no las vuelve a leer después. `consumeReservationById` no controla cuántas filas cambió. El webhook no bloquea la orden ni consulta `hasSaleDeductionData`. *Requiere coincidencia de tiempos.*
+- *En simple:* si justo en el mismo segundo entra el pago online y el cajero también cobra, el sistema descuenta 4 unidades por una venta de 2.
+- *Arreglo:* releer la reserva después del candado (o usar `UPDATE … RETURNING` como compuerta), y que el webhook bloquee la orden como lo hace el cobro en el local.
+
+**M3 — "Retirar en otra sucursal" descuenta el stock de la sucursal que vende.**
+- *Técnico:* el envío o retiro va a `pickupBranchId` (`create-order-fulfillments.data.ts:40`), pero el descuento y la reserva usan `branchId` (`create-order-transaction.service.ts:354,388`).
+- *En simple:* el cajero de Centro vende algo "para retirar en Norte". El sistema descuenta de Centro, pero la mercadería sale de Norte. Los dos locales quedan con el stock mal.
+- *Arreglo:* descontar de la sucursal que entrega.
+
+**M4 — Cancelar un pedido justo mientras se lo cobra puede dejarlo "cancelado y cobrado".**
+- *Técnico:* `cancel-order.service.ts:43-61` lee el estado sin candado, mientras que el cobro sí bloquea la orden. Así se puede saltar la regla "no cancelar una venta completada". *Sospechado: carrera.*
+- *En simple:* si alguien cancela en el mismo instante en que otro cobra, puede quedar una venta cancelada pero con la plata cobrada y el stock descontado.
+- *Arreglo:* bloquear la orden al empezar la cancelación.
+
+**M5 — Un presupuesto se puede cobrar, descuenta stock y queda como "presupuesto" para siempre.** ✔
+- *Técnico:* `add-order-payment.data.ts:46` acepta `lifecycleStatus = 'QUOTE'`, pero `maybe-complete-order-lifecycle` solo completa órdenes OPEN. Tampoco se mira `quoteExpiresAt`: un presupuesto vencido conserva el precio de una promo que ya terminó.
+- *En simple:* si se registra un pago sobre un presupuesto, el sistema cobra y descuenta stock, pero la venta nunca figura como completada. Y se puede cobrar con el precio de una promo de hace semanas.
+- *Arreglo:* no permitir pagos sobre presupuestos, o convertirlos a venta (recalculando el precio) en el mismo paso.
+
+**M6 — Una venta offline sin stock no se registra y queda "en revisión".**
+- *Técnico:* `deduct-order-stock.data.ts:114-120` rechaza también las ventas offline, y `classify-sync-error.ts:22` las manda a revisión. Si se descartan, el stock queda inflado. Es una decisión de diseño previa.
+- *En simple:* si se vendió sin internet algo que el sistema creía agotado (por ejemplo, por una reserva abandonada, ver C4), la venta queda trabada aunque la plata ya entró y el producto ya se fue.
+- *Arreglo (a decidir):* registrar igual la venta offline, con una nota en la orden.
+
+### Ventas sin conexión (offline)
+
+**M7 — La marca "venta offline" la pone la pantalla, y con ella se saltan los controles.**
+- *Técnico:* `offlineQueuedAt` es un texto libre (`order-creation.schema.ts:142`). Un usuario con permiso de venta que lo mande en una venta normal:
+  - pasa a modo offline, donde "promo terminada", "medio no habilitado", "monto insuficiente" y "mínimo de compra" son solo avisos;
+  - puede aplicar promos de hasta 72 h atrás;
+  - puede fechar la venta en cualquier fecha (`placedAt = queuedAt` sin límite inferior, `create-order-transaction.service.ts:321`).
+- *En simple:* un empleado que sepa manipular la página podría vender con una promo vencida o cobrar menos, y queda solo como un aviso en el historial.
+- *Arreglo:*
+  - rechazar fechas inválidas;
+  - limitar `placedAt`;
+  - aceptar una promo vencida solo si es la que vio la caja;
+  - avisar al dueño de las ventas offline con diferencias.
+
+**M8 — Si el dueño pausa una promo mientras una venta offline espera conexión, la venta queda "con deuda" aunque el cliente pagó bien.**
+- *Técnico:* la venta offline se evalúa "a la hora de la venta" solo en las fechas. El estado, el valor y los productos de la campaña se leen como están ahora (`get-running-events-for-store.data.ts`).
+- *En simple:* a las 10 se vendió con 20% de descuento sin internet; a las 10:30 el dueño pausó la promo; a las 11, cuando vuelve internet, el sistema dice que faltan $2.000.
+- *Arreglo:* respetar la promo que vio la caja si estaba vigente en ese momento.
+
+### Lotes y vencimientos
+
+**M9 — Con stock "no declarado", la venta descuenta de lotes vencidos aunque se vendieron unidades buenas** (`plan-batch-movements.ts:65-72`).
+- *En simple:* el sistema anota que vendiste mercadería vencida cuando no fue así, y el conteo de vencidos queda mal.
+
+**M10 — Se pueden entregar unidades vencidas sin aviso:**
+- pedidos online cuyo lote venció antes del cobro;
+- ventas "pagar después" del POS, porque `add-order-payment.service.ts` no pasa `askBeforeExpired`.
+
+Los avisos solo quedan en el detalle de la orden.
+- *En simple:* un cliente online puede recibir un producto vencido, y el cajero no ve ninguna advertencia en el momento.
+
+**M11 — Devolver productos sin registro de lote los suma al stock sin lote,** y la próxima resincronización los borra (`restock-order-inventory.data.ts:115-117`).
+
+**M12 — Una devolución después de archivar una sucursal deja el stock en la sucursal archivada y el lote en otra** (`restock-order-inventory.data.ts:103-113`).
+
+**M13 — Un lote reportado (pendiente de revisión) se sigue vendiendo;** la aprobación usa cantidades viejas, y dos aprobaciones a la vez duplican el stock (`approve-batch-adjustment.service.ts:67-81`).
+
+**M14 — La edición del producto escribe stock directo en productos con vencimiento**, sin el control que sí tiene el ajuste de inventario (`update-full-product.data.ts:196-246`).
+
+### Medios de pago
+
+**M15 — La tienda online ofrece "Cuenta corriente" (fiado) y cualquier medio habilitado; no hay forma de ocultarlos.**
+- *Técnico:* `showInStorefront` no se guarda (`update-branch-payment-methods.data.ts:89-115`) y la tienda no mira `fiadoEnabled`.
+- *En simple:* un comprador anónimo puede elegir "pagar con cuenta corriente".
+
+**M16 — La tienda ignora "mismos medios de pago para todas las sucursales"** (`perBranchPaymentMethods`), que el POS sí respeta.
+
+**M17 — "Pagar después" se controla solo en la pantalla**; el servidor acepta ventas UNPAID aunque esté apagado.
+
+**M18 — La página de seguimiento muestra instrucciones de un medio de pago que el comprador no eligió.**
+- *Técnico:* toma el primer medio que no es Mercado Pago (`get-storefront-order-tracking.data.ts:55-76`).
+- *En simple:* el comprador eligió transferencia y la página le muestra instrucciones de efectivo, sin el alias.
+
+**M19 — Un reembolso hecho desde el panel de Mercado Pago se ignora** si antes hubo un intento de reembolso fallido (`process-mp-order-payment-webhook.service.ts:89-96` no filtra por estado).
+
+**M20 — Un reembolso puede quedar asociado al pago de otra orden u otra tienda** (`create-order-refund.service.ts:53` no valida `orderPaymentId`).
+
+**M21 — Guardar la configuración de medios de pago les cambia los IDs.**
+- Borra y recrea todo (`update-branch-payment-methods.data.ts:87-88`), así que un checkout abierto falla.
+- Además, se puede habilitar Mercado Pago sin conectarlo, o transferencia sin alias ni CBU.
+
+**M22 — Si el recargo cambia entre que el comprador ve el resumen y confirma, se cobra el nuevo sin avisar** (la tienda no manda el recargo esperado).
+
+**M23 — Un pago de Mercado Pago sobre un pedido cancelado queda "cobrado" sin aviso a nadie.** Tampoco hay ninguna notificación cuando un pedido online se paga.
+
+**M24 — Los cupones de efectivo (Rapipago, Pago Fácil) no están excluidos.** Si el cupón vence, el pedido queda abierto con la mercadería apartada.
+
+### Tienda online (experiencia del comprador)
+
+**M25 — El disponible no coincide entre grilla, ficha y checkout.**
+- La grilla suma todas las sucursales y no resta reservas ni vencidos.
+- La ficha mira solo la sucursal principal.
+- El checkout mira todas.
+- *En simple:* la grilla dice "hay stock", la ficha dice "sin stock" y no deja comprar, aunque otro local tiene.
+
+**M26 — Si el comprador cierra la ventana de Mercado Pago, no puede volver a pagar:** el carrito ya se vació y el seguimiento no ofrece "pagar".
+
+**M27 — Tras un aviso de "los precios cambiaron", el checkout cambia sin avisar la sucursal y el tipo de entrega** (`checkout-form.tsx:196-220`).
+
+**M28 — La tienda puede mostrar precios de promo viejos hasta 1 hora** (las páginas se cachean con `revalidate = 3600`). No se cobra mal (el checkout recalcula), pero se anuncia un precio que después no se respeta. *Sospechado: depende de que las páginas se sirvan realmente cacheadas.*
+
+### Órdenes
+
+**M29 — Un empleado de una tienda podría modificar el envío de un pedido de otra tienda** si conoce su id (`update-order-fulfillment.service.ts:31` busca el fulfillment sin filtrar por orden). Además, no hay reglas de transición: se puede volver de "entregado" a "pendiente". ✔
+
+**M30 — Reintentar una venta ya creada repite la notificación, el registro de actividad y la copia del alias** (`create-pos-order.action.ts:96-117`).
+
+**M31 — El número de venta es "máximo + 1" calculado fuera de la transacción.** Con varias cajas a la vez, se reintenta la operación entera, incluida la llamada a Mercado Pago. Además, cualquier error de duplicado se trata como choque de número.
+
+---
+
+## ⚪ Bajos (resumen)
+
+**Órdenes y stock**
+- La línea de la orden no guarda el costo, el nombre de la variante (solo el SKU), el id de la promo ni la tasa de impuesto. La promo queda solo en un JSON del evento de creación.
+- PREORDER está oculto en la interfaz pero el servidor lo acepta, y si se paga completo nunca descuenta stock.
+- Una venta sin cobrar no aparta stock y se puede marcar "retirada" antes de cobrar.
+- Si se apaga el control de stock después de vender, cancelar no repone.
+- "Stock ilimitado" tiene un tope de 9999 en las reservas.
+- Sin tope de cantidad ni de cantidad de líneas en el servidor.
+- `clientReferenceId` de respaldo no es UUID: si el POS se abre por HTTP en la red local, todas las ventas fallan.
+- `try { void insertActivityLog() } catch`: el catch no atrapa el error asíncrono.
+- Algunos eventos guardan montos falsos (`paidTotal: 0`).
+- `storeCustomerId` se guarda sin validar.
+
+**Promociones**
+- "Precio fijo" en toda la tienda está permitido: con un "500" mal cargado, una TV de $800.000 se vende a $500.
+- Un 100% de descuento también está permitido sin confirmación.
+- La sección de promos de la tienda muestra cada promo por separado y sugiere que se suman.
+- El carrito de la tienda no guarda qué promo aplicó.
+- Las fechas de promo usan la zona horaria del navegador del dueño, y el fin es exclusivo.
+
+**Lotes**
+- No hay desempate entre lotes con el mismo vencimiento.
+- Borrar una variante sin ventas deja lotes huérfanos.
+- Un producto con vencimiento y variante con stock ilimitado tiene los lotes congelados.
+- Puede haber un deadlock entre aprobar un lote y vender (se reintenta, no corrompe datos).
+
+**Medios de pago**
+- La devolución por la API de Mercado Pago admite una sola por orden, devuelve siempre el total y puede duplicarse con doble clic.
+- Cambiar un pago a Mercado Pago no tiene vuelta atrás.
+- Los medios propios (OTHER) cobran recargo en la tienda pero no en el POS.
+- No se verifica la moneda.
+- El fiado cuenta como "pagado".
+- `maximumOrderAmount` y `allowGuestCheckout` existen en la configuración pero no hacen nada.
+
+**Tienda**
+- El esquema de compra con sesión es más flojo que el de invitado: acepta "digital" para productos físicos.
+- Una sesión vencida en el checkout no pasa al modo invitado.
+- `createMercadoPagoOrderCheckoutAction` es código sin uso.
+
+---
+
+## Decisiones de producto pendientes
+
+Estas no son errores de código: hay que decidir qué se quiere.
+
+**D1 — ¿Las promos se suman?** Hoy **no**: gana la que deja el precio más bajo (`compute-effective-price.ts:49-58`).
+
+| Precio | Promos activas | Hoy | Si se encadenan | Si se suman los % |
+|---|---|---|---|---|
+| $10.000 | Toda la tienda 10% + este producto 20% | **$8.000** | $7.200 | $7.000 |
+| $10.000 | Toda la tienda 20% + "precio especial" $9.000 para este producto | **$8.000** (la excepción nunca se aplica) | — | — |
+
+- **Opciones:**
+  - (a) dejar "gana la mejor" y aclararlo en la pantalla;
+  - (b) encadenar porcentajes;
+  - (c) sumar porcentajes;
+  - (d) prioridad por especificidad: la de la variante le gana a la del producto, y esa a la de toda la tienda;
+  - (e) marcar por promo si es combinable.
+- **Si se combinan, hay que definir además:** el orden entre precio fijo y porcentaje, el tope de descuento y qué nombre de promo se muestra.
+- **No existen hoy:** promos por categoría, "monto fijo de descuento", 2x1, escalas por cantidad ni cupones.
+
+**D2 — Venta offline sin stock:** ¿se registra con una nota (recomendado) o sigue yendo a revisión?
+
+**D3 — Presupuestos:** ¿se pueden cobrar? ¿Mantienen el precio del día en que se hicieron, aun vencidos?
+
+**D4 — Vencimiento de reservas:** aprobar el plan de `pos-pending-reservation-expiry.md`, incluido el plazo.
+
+**D5 — ¿Se permite "precio fijo" con alcance "toda la tienda"?**
+
+**D6 — ¿Zona horaria por tienda, y promos que terminan "al final del día"?**
+
+## Orden sugerido de arreglos
+
+1. **Antes de abrir la tienda online con Mercado Pago:**
+   - C1, C2 y C3: cobro con tarjeta, firma y reintentos (probar todo en sandbox);
+   - A4 y A5: búsqueda del pago y validación de la preferencia;
+   - A6: datos expuestos;
+   - C4 + M1: vencimiento de reservas, límites y líneas duplicadas.
+2. **Antes de usar el POS a diario:** C5 (edición de producto), A1 y A2 (devoluciones) y A3 (timeout).
+3. **Lotes:** A7, A8, A9 y A10, y después M9-M14.
+4. **Concurrencia y seguridad interna:** M2, M4, M7, M29 y M20.
+5. **El resto de los medios**, por impacto en el negocio.
+
+## Preguntas abiertas que hay que confirmar en el entorno real
+
+- ¿Está cargado `MP_WEBHOOK_SECRET` en producción? Si sí, revisar los logs `[mp-webhook] Invalid signature`: confirmaría C2.
+- ¿Mercado Pago manda `user_id` en la URL del aviso o solo en el cuerpo? Define si los pagos de la tienda llegan al camino correcto.
+- ¿Alguna vez se acreditó un pago real con tarjeta en la tienda? Si nunca, C1 + C2 lo explican.
+- ¿`PRISMA_DATABASE_URL` apunta al pooler de Supabase en modo transacción? En ese caso el `lock_timeout` de `lib/prisma.ts` podría ignorarse.
+- Las tareas programadas existentes ¿corren en Vercel? Según `pos-pending-reservation-expiry.md`, exportan `POST` y usan un header propio.

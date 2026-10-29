@@ -479,6 +479,21 @@ Casi todo debería verse **igual que antes**: el punto cambia cómo se crea la v
 
 ---
 
+## Auditoría 2026-10-28 · A2 — Devoluciones al mismo tiempo
+
+Detalle: `agent-os/audits/sales-full-audit-2026-10-28.md`, punto A2.
+
+**Preparación:** una venta del POS cobrada en efectivo por $1.000. Para R.3 y R.4, una venta cobrada con Mercado Pago en sandbox.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| R.1 | Dos devoluciones totales a la vez | Abrí la misma venta en dos pestañas. En las dos abrí "Reembolsar" y cargá $1.000. Confirmá las dos lo más juntas posible | Una pasa. La otra muestra que el monto supera lo que queda por devolver. En el detalle hay una sola devolución de $1.000 y la venta dice "Reembolsada" | |
+| R.2 | Dos parciales que no entran | Misma preparación, en dos pestañas: $600 en cada una, confirmadas juntas | Pasa una sola. El total devuelto nunca supera $1.000 | |
+| R.3 | Doble clic en "Reembolsar por Mercado Pago" | Venta con MP. Doble clic rápido en el reembolso por Mercado Pago | En el detalle hay **una sola** devolución por el total. Antes quedaban dos y la venta figuraba con el doble devuelto | |
+| R.4 | Devolución en efectivo + Mercado Pago | Venta con MP. Primero cargá una devolución manual de $300. Después usá "Reembolsar por Mercado Pago" | Quedan las dos devoluciones registradas (la manual y la de MP) | |
+
+---
+
 ## Cruce POS ↔ tienda online
 
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |
