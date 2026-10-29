@@ -359,9 +359,10 @@ describe('Webhook Handler - subscription_preapproval.updated', () => {
 });
 
 describe('Webhook Handler - Response Handling', () => {
-  it('should return 200 immediately for all notification types', async () => {
-    // This test verifies the webhook route returns 200 without waiting for processing
-    // We test by simulating a webhook request
+  it('should return 200 for notifications whose resource MercadoPago does not have', async () => {
+    // The route now processes before answering (block 1: on Vercel, work after
+    // the response may never run). MercadoPago answering "resource not found"
+    // is final, so it still gets a 200 — only transient failures get a 5xx.
 
     // Create a mock Request object
     const createMockRequest = (body: object): Request => {

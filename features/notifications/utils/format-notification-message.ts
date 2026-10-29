@@ -32,6 +32,12 @@ export function formatNotificationMessage(
       return t('BATCH_ADJUSTMENT_SUBMITTED', { storeName: String(payload.storeName ?? '?') });
     case 'BATCH_ADJUSTMENT_APPROVED':
       return t('BATCH_ADJUSTMENT_APPROVED', { storeName: String(payload.storeName ?? '?') });
+    case 'ORDER_PAYMENT_ISSUE':
+      return t('ORDER_PAYMENT_ISSUE', {
+        issue: String(payload.issue ?? 'other'),
+        orderNumber: String(payload.orderNumber ?? '?'),
+        storeName: String(payload.storeName ?? '?'),
+      });
     default:
       return type;
   }

@@ -37,7 +37,7 @@ Gravedad:
 
 ## Veredicto
 
-> **Estado al 2026-10-29.** Resuelto: C5, A1, A2, A3 (los 4 del POS), D1 (promos combinables) y A6 (datos expuestos en la tienda). Pendiente: todo lo de Mercado Pago en la tienda (C1-C4, A4, A5), lotes (A7-A10) y los medios y bajos. Cada punto resuelto lleva "✅" en su título y un bloque con lo hecho; las pruebas manuales están en `pos-manual-test-plan.md`. El texto de abajo es el veredicto original del 2026-10-28.
+> **Estado al 2026-10-29.** Resuelto: C5, A1, A2, A3 (los 4 del POS), D1 (promos combinables), A6 (datos expuestos en la tienda) y el bloque 1 de Mercado Pago (C2, C3, A4, M19). Pendiente: C1, C4 y A5 en la tienda, lotes (A7-A10) y los medios y bajos. Cada punto resuelto lleva "✅" en su título y un bloque con lo hecho; las pruebas manuales están en `pos-manual-test-plan.md`. El texto de abajo es el veredicto original del 2026-10-28.
 
 **Ventas presenciales (POS): el corazón está bien hecho.** Hay una sola forma de crear una venta, en una sola operación de base de datos: o se guarda todo o no se guarda nada. El precio lo calcula siempre el servidor. El stock se descuenta con "candado", así que dos cajas no pueden vender la última unidad a la vez. Un doble clic no duplica la venta y el vuelto se guarda bien. **Antes de vender con tranquilidad hay que arreglar 4 cosas** que no están en la venta misma sino alrededor:
 
@@ -108,7 +108,13 @@ Esto importa tanto como los errores: estas partes **se pueden dar por seguras**.
 
 > **Decidido (2026-10-29): redirección.** Se saca el Payment Brick y se manda al comprador al link de Checkout Pro, como el QR del POS. Ver "Orden sugerido de arreglos".
 
-### C2 — La verificación de los avisos (webhooks) de Mercado Pago está mal armada, y sin ella cualquiera puede marcar pedidos como pagados ✔
+### C2 — La verificación de los avisos (webhooks) de Mercado Pago está mal armada, y sin ella cualquiera puede marcar pedidos como pagados ✔ — ✅ RESUELTO (2026-10-29)
+
+> **Resuelto en el bloque 1** (`sales-block1-mp-webhooks.md`).
+> - La firma se arma como la arma Mercado Pago, con `x-request-id`. Sin secreto, fuera de desarrollo, se responde 503.
+> - `user_id` se lee también del cuerpo.
+> - Cada pago se aplica con `applyMpPaymentToOrderService`: tiene que cobrarlo la cuenta de la tienda (`collector_id`) y ser de un pedido de esa tienda. Se registra el monto que de verdad entró, y otra moneda no se registra; los dos casos dejan nota y aviso.
+> - **Hallazgo:** como el `user_id` venía en el cuerpo y no en la URL, los pagos de la tienda probablemente nunca llegaron al camino de pedidos. Hay que confirmarlo en sandbox.
 
 - **Técnico:**
   1. `verify-mp-webhook-signature.service.ts:36` arma el texto firmado como `id:<id>;request-date:<ts>;`, pero Mercado Pago firma `id:<data.id>;request-id:<x-request-id>;ts:<ts>;`. El header `x-request-id` no se lee en ningún lado. Resultado: con `MP_WEBHOOK_SECRET` cargado, **todos** los avisos reales se rechazan con 400; sin la variable, **no hay ninguna verificación** (`app/api/mercadopago/route.ts:37-48`).
@@ -125,7 +131,13 @@ Esto importa tanto como los errores: estas partes **se pueden dar por seguras**.
   - exigir que monto y moneda coincidan, y si no coinciden, dejar una nota sin marcar pagado;
   - leer `user_id` también del cuerpo.
 
-### C3 — Los avisos de Mercado Pago que fallan se pierden para siempre ✔
+### C3 — Los avisos de Mercado Pago que fallan se pierden para siempre ✔ — ✅ RESUELTO (2026-10-29)
+
+> **Resuelto en el bloque 1.**
+> - Una falla pasajera responde 500 y no marca el aviso como procesado, así que el reenvío se procesa. Un aviso ya procesado se toma como repetido.
+> - Conciliación `api/sales/reconcile-mp-payments`: cada 10 minutos con Supabase pg_cron, y una vez por día con Vercel como respaldo.
+> - Botón "Verificar pago" en el detalle del pedido.
+> - El camino de suscripciones ya no procesa después de responder.
 
 - **Técnico:** `handle-mp-order-payment-webhook.service.ts:55-63` atrapa cualquier error, lo anota en `order_payment_webhook_events.processing_error` y responde 200, así que Mercado Pago no reintenta. Si lo reenviara igual, la deduplicación por hash del cuerpo (`payloadHash @unique`) lo descarta. No hay ningún proceso que reprocese los eventos con error ni que concilie pagos pendientes.
 - **En simple:** si en el momento justo del aviso la base tarda o Mercado Pago no responde, la plata entra a la cuenta del vendedor pero el pedido queda "sin pagar" y nadie se entera.
@@ -213,7 +225,13 @@ Esto importa tanto como los errores: estas partes **se pueden dar por seguras**.
 - **En simple:** en un día de mucho movimiento, o con una venta de muchos productos, la venta se cancela sola y el cajero ve "error al procesar". No se pierde nada, pero hay que repetirla.
 - **Arreglo:** `prisma.$transaction(fn, { timeout: 15000, maxWait: 5000 })`, más agrupar consultas (traer todos los productos juntos y crear los movimientos de una vez).
 
-### A4 — El webhook toma el pago equivocado entre varios intentos ✔
+### A4 — El webhook toma el pago equivocado entre varios intentos ✔ — ✅ RESUELTO (2026-10-29)
+
+> **Resuelto en el bloque 1.**
+> - Se busca primero por el id exacto, y después por la referencia, dentro de la tienda.
+> - Un pago cobrado no se baja por el aviso de otro intento, y se guarda el id aprobado.
+> - Con candado de la orden: dos avisos simultáneos descuentan el stock una sola vez.
+> - Un segundo pago aprobado se registra con una nota "devolvé uno".
 
 - **Técnico:** `find-order-payment-by-mp-id.data.ts` usa `findFirst` con un `OR` (`mpPaymentId` o `external_reference`), sin orden ni prioridad. `process-mp-order-payment-webhook.service.ts:145` conserva el `mpPaymentId` viejo con `orderPayment.mpPaymentId ?? nuevo`.
   - El intento 1 se rechaza: la fila queda FAILED con el id 111.
@@ -380,7 +398,7 @@ Los avisos solo quedan en el detalle de la orden.
 - *Técnico:* toma el primer medio que no es Mercado Pago (`get-storefront-order-tracking.data.ts:55-76`).
 - *En simple:* el comprador eligió transferencia y la página le muestra instrucciones de efectivo, sin el alias.
 
-**M19 — Un reembolso hecho desde el panel de Mercado Pago se ignora** si antes hubo un intento de reembolso fallido (`process-mp-order-payment-webhook.service.ts:89-96` no filtra por estado).
+**M19 — Un reembolso hecho desde el panel de Mercado Pago se ignora** si antes hubo un intento de reembolso fallido (`process-mp-order-payment-webhook.service.ts:89-96` no filtra por estado). ✅ Resuelto en el bloque 1: la devolución sale del total devuelto que informa Mercado Pago, menos lo ya registrado como `SUCCEEDED`. También cubre las devoluciones parciales del panel, que antes nunca se registraban.
 
 **M20 — Un reembolso puede quedar asociado al pago de otra orden u otra tienda** (`create-order-refund.service.ts:53` no valida `orderPaymentId`).
 
@@ -498,7 +516,7 @@ Estas no son errores de código: hay que decidir qué se quiere.
 >
 > 1. **POS:** C5, A1, A2 y A3. ✅ Hecho, falta la prueba manual. D1 (promos) también hecho.
 > 2. **A6, datos expuestos.** ✅ Hecho, falta la prueba manual (`sales-a6-buyer-data-exposure.md`).
-> 3. **Bloque 1, avisos de Mercado Pago:** arreglar las tareas programadas de Vercel, C2 (firma), A4 (pago equivocado), C3 (reintentos) y M19 (reembolso desde el panel de MP).
+> 3. **Bloque 1, avisos de Mercado Pago:** arreglar las tareas programadas de Vercel, C2 (firma), A4 (pago equivocado), C3 (reintentos) y M19 (reembolso desde el panel de MP). ✅ Hecho, falta la prueba manual y en sandbox (`sales-block1-mp-webhooks.md`).
 > 4. **Bloque 2, cobro:** C1 (redirección a Checkout Pro), A5 (validación de la preferencia), M24 (cupones de efectivo) y M26 (volver a pagar).
 > 5. **Bloque 3, reservas y concurrencia:** C4 (vencimiento de reservas), M1, M2, M4, M23 y límite de pedidos o captcha.
 > 6. **Lotes:** A7, A8, A9 y A10, y después M9-M14.

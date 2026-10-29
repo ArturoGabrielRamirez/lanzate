@@ -22,11 +22,15 @@ export const ORDER_SUCCESS_MESSAGES = {
   REFUNDED: 'success.order.refunded',
   FETCHED: 'success.order.fetched',
   UPDATED: 'success.order.updated',
+  MP_PAYMENT_VERIFIED: 'success.order.mpPaymentVerified',
+  MP_PAYMENT_STILL_PENDING: 'success.order.mpPaymentStillPending',
 } as const
 
 export const ORDER_ERROR_MESSAGES = {
   NOT_AUTHENTICATED: 'errors.order.notAuthenticated',
   NOT_FOUND: 'errors.order.notFound',
+  MP_NOT_CONNECTED: 'errors.order.mpNotConnected',
+  MP_UNAVAILABLE: 'errors.order.mpUnavailable',
   STORE_OWNER_PENDING_DELETION: 'errors.order.storeOwnerPendingDeletion',
   PROMO_ENDED: 'errors.order.promoEnded',
   PRICES_CHANGED: 'errors.order.pricesChanged',

@@ -25,6 +25,17 @@ export interface RefundProcessedPayload {
   amount: number;
 }
 
+export interface OrderPaymentIssuePayload {
+  storeId: string;
+  storeName: string;
+  orderId: string;
+  orderNumber: string;
+  issue: 'DUPLICATE_PAYMENT' | 'AMOUNT_MISMATCH' | 'CURRENCY_MISMATCH';
+  expected: number | null;
+  received: number | null;
+  currency: string | null;
+}
+
 export interface ProductCreatedPayload {
   storeId: string;
   storeName: string;

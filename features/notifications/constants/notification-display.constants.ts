@@ -2,6 +2,7 @@ import {
   Ban,
   CheckCircle2,
   ClipboardList,
+  CreditCard,
   Package,
   RefreshCw,
   ShoppingCart,
@@ -37,4 +38,5 @@ export const NOTIFICATION_DISPLAY: Record<NotificationType, { icon: LucideIcon; 
   PRODUCT_CREATED: { icon: Package, variant: 'info' },
   BATCH_ADJUSTMENT_SUBMITTED: { icon: ClipboardList, variant: 'warning' },
   BATCH_ADJUSTMENT_APPROVED: { icon: CheckCircle2, variant: 'success' },
+  ORDER_PAYMENT_ISSUE: { icon: CreditCard, variant: 'warning' },
 };

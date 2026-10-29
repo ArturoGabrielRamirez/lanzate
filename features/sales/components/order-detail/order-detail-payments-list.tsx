@@ -17,6 +17,7 @@ import { InlineShortcut } from '@/features/global/components/keyboard-shortcuts/
 import { AddPaymentDialog } from '@/features/sales/components/order-detail/add-payment-dialog';
 import { OrderDetailEmptyState } from '@/features/sales/components/order-detail/order-detail-empty-state';
 import { PaymentCardRow } from '@/features/sales/components/order-detail/payment-card-row';
+import { VerifyMpPaymentButton } from '@/features/sales/components/order-detail/verify-mp-payment-button';
 import type { OrderDetailPaymentsListProps } from '@/features/sales/types/order-detail.types';
 import { containerVariants, itemVariants } from '@/features/sales/utils/order-detail-list-animations';
 import { paymentBadgeVariant } from '@/features/sales/utils/order-status-display';
@@ -32,6 +33,8 @@ export function OrderDetailPaymentsList({ payments, currency, orderId, orderLife
   const isPartiallyPaid = orderPaymentStatus === 'PARTIALLY_PAID';
   const isRecoveryMode = !multiplePaymentsEnabled && capturedCount > 0 && isPartiallyPaid;
   const canAddPayment = canUpdateOrders && !isTerminal && !isPaid && (multiplePaymentsEnabled || capturedCount === 0 || isRecoveryMode);
+  // A MercadoPago payment still waiting for its notification (block 1)
+  const canVerifyMpPayment = canUpdateOrders && orderLifecycleStatus !== 'CANCELLED' && payments.some((p) => p.method === 'MERCADOPAGO' && p.status === 'PENDING' && p.mpExternalReference);
 
   useEffect(() => {
     if (!canAddPayment) return
@@ -110,12 +113,15 @@ export function OrderDetailPaymentsList({ payments, currency, orderId, orderLife
           </motion.div>
         )}
       </BaseCardContent>
-      {canAddPayment && (
+      {(canAddPayment || canVerifyMpPayment) && (
         <BaseCardFooter align='end'>
-          <Button size="sm" variant="default" onClick={() => setPaymentOpen(true)} className="gap-1.5" startIcon={<Plus />}>
-            {t('detail.actions.addPayment')}
-            <InlineShortcut keys={['P']} />
-          </Button>
+          {canVerifyMpPayment && <VerifyMpPaymentButton orderId={orderId} />}
+          {canAddPayment && (
+            <Button size="sm" variant="default" onClick={() => setPaymentOpen(true)} className="gap-1.5" startIcon={<Plus />}>
+              {t('detail.actions.addPayment')}
+              <InlineShortcut keys={['P']} />
+            </Button>
+          )}
         </BaseCardFooter>
       )}
     </BaseCard>

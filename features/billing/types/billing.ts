@@ -121,9 +121,13 @@ export interface MPPaymentData {
   status: string;
   status_detail?: string;
   transaction_amount: number;
+  /** Total refunded so far, from the MP panel or the API (partial refunds keep status 'approved'). */
+  transaction_amount_refunded?: number;
   currency_id: string;
   date_approved?: string;
   external_reference?: string;
+  /** MercadoPago account that collected the payment — must be the store's connected account. */
+  collector_id?: string | number;
   payer?: {
     email?: string;
   };

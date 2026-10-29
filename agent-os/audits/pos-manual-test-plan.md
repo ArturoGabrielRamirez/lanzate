@@ -586,6 +586,27 @@ Preparación: un producto con dos variantes, con costo cargado (por ejemplo **$1
 | E.7 | Mis pedidos sin POS | Con tu cuenta de dueño, cobrá una venta en el POS. Después entrá a "Mis pedidos" y al perfil de la tienda | La venta del POS no aparece en ninguno de los dos. Si compraste online en tu tienda, eso sí aparece | |
 | E.8 | Cargar más | Con más pedidos online que los que entran en una página, tocá "Cargar más" | Trae los siguientes, sin errores | |
 
+## Auditoría 2026-10-28 · Bloque 1 — Avisos de Mercado Pago
+
+Detalle: `agent-os/audits/sales-block1-mp-webhooks.md`. Necesita **sandbox de Mercado Pago**: una tienda conectada con una cuenta de prueba (skill `mp-test-setup`) y la app desplegada en una URL pública. Los avisos no llegan a `localhost`.
+
+Preparación:
+- en Vercel: `CRON_SECRET`, `MP_RECONCILE_SECRET`, el secreto del webhook de Mercado Pago y `MP_WEBHOOK_URL`;
+- en Supabase: el bloque SQL de pg_cron;
+- en el panel de Mercado Pago: el webhook con el tema `payment`.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| W.1 | Tareas programadas | En Vercel → Cron Jobs, ejecutá a mano `refresh-tokens` y `reconcile-mp-payments` | Las dos responden 200 (antes, 405) | |
+| W.2 | El aviso llega y paga | Pagá un pedido de la tienda con una tarjeta de prueba aprobada | En menos de un minuto el pedido figura **pagado**, y el stock baja una sola vez | |
+| W.3 | Rechazo y después aprobación | En otro pedido, pagá primero con una tarjeta de prueba rechazada y después con una aprobada | Queda pagado, con el id del pago aprobado. Un rato después sigue pagado | |
+| W.4 | Verificar pago | Hacé un pedido, pagalo y, antes de que llegue el aviso (o con el webhook apagado en Mercado Pago), tocá "Verificar pago" en el detalle | Dice "El pago está aprobado…" y el pedido queda pagado | |
+| W.5 | Conciliación | Con el webhook apagado en Mercado Pago, pagá un pedido y esperá 20 minutos | Queda pagado solo (pg_cron). En Supabase, `cron.job_run_details` muestra las corridas | |
+| W.6 | Devolución parcial desde Mercado Pago | En el panel de Mercado Pago, devolvé una parte de un pago | El pedido muestra esa devolución con el monto exacto | |
+| W.7 | Pago duplicado | Abrí el link de pago de un pedido en dos pestañas y pagá en las dos | El pedido muestra los dos pagos, la tarjeta "Revisá los pagos de Mercado Pago…" y una notificación en la campanita | |
+| W.8 | Firma | Con `curl`, mandá un aviso inventado a `/api/mercadopago` | 401, y nada cambia | |
+| W.9 | Sin secreto | En un despliegue de prueba sin el secreto del webhook, mandá un aviso | 503 | |
+
 ---
 
 ## Cruce POS ↔ tienda online

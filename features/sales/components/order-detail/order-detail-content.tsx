@@ -11,6 +11,7 @@ import { OrderDetailItemsFetcher } from '@/features/sales/components/order-detai
 import { OrderDetailPaymentsFetcher } from '@/features/sales/components/order-detail/order-detail-payments-fetcher';
 import { OrderDetailSectionSkeleton } from '@/features/sales/components/order-detail/order-detail-section-skeleton';
 import { OrderFulfillmentHeroFetcher } from '@/features/sales/components/order-detail/order-fulfillment-hero-fetcher';
+import { OrderMpPaymentIssuesFetcher } from '@/features/sales/components/order-detail/order-mp-payment-issues-fetcher';
 import { OrderStockAlertFetcher } from '@/features/sales/components/order-detail/order-stock-alert-fetcher';
 import type { OrderDetailContentProps } from '@/features/sales/types/order-detail.types';
 
@@ -29,6 +30,9 @@ export function OrderDetailContent({ orderId, storeId, subdomain, canProcessRefu
           </Suspense>
           <Suspense fallback={null}>
             <OfflineSaleFetcher orderId={orderId} storeId={storeId} />
+          </Suspense>
+          <Suspense fallback={null}>
+            <OrderMpPaymentIssuesFetcher orderId={orderId} storeId={storeId} />
           </Suspense>
           <Suspense fallback={null}>
             <OrderStockAlertFetcher orderId={orderId} storeId={storeId} />

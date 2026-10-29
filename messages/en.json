@@ -866,7 +866,9 @@
       "mpPaymentVerificationUnavailable": "Could not verify the Mercado Pago payment, please retry.",
       "refundItemsInvalid": "Check the products to return: each one once, with at least one unit.",
       "refundItemNotInOrder": "One of the products to return is not part of this sale.",
-      "refundItemQuantityExceeded": "\"{product}\" has {remaining} units left to return."
+      "refundItemQuantityExceeded": "\"{product}\" has {remaining} units left to return.",
+      "mpNotConnected": "The store has no Mercado Pago account connected",
+      "mpUnavailable": "Mercado Pago didn't respond. Try again in a while"
     },
     "guestOrder": {
       "failed": "Couldn't create the order. Please try again.",
@@ -984,7 +986,9 @@
       "created": "Order created successfully",
       "fetched": "Order fetched successfully",
       "refunded": "Refund processed successfully",
-      "updated": "Order updated successfully"
+      "updated": "Order updated successfully",
+      "mpPaymentVerified": "The payment is approved in Mercado Pago and was recorded",
+      "mpPaymentStillPending": "Mercado Pago has no approved payment for this order yet"
     }
   },
   "subscriptions": {
@@ -3702,7 +3706,8 @@
         "REFUND_PROCESSED": "A refund was processed for order #{orderNumber} at {storeName}",
         "PRODUCT_CREATED": "Product {productName} was created at {storeName}",
         "BATCH_ADJUSTMENT_SUBMITTED": "A batch adjustment is pending approval at {storeName}",
-        "BATCH_ADJUSTMENT_APPROVED": "Your batch adjustment was approved at {storeName}"
+        "BATCH_ADJUSTMENT_APPROVED": "Your batch adjustment was approved at {storeName}",
+        "ORDER_PAYMENT_ISSUE": "{issue, select, DUPLICATE_PAYMENT {Order #{orderNumber} at {storeName} was paid twice via Mercado Pago: refund one of the payments} AMOUNT_MISMATCH {The Mercado Pago payment of order #{orderNumber} at {storeName} doesn't match the total: review it} other {A Mercado Pago payment of order #{orderNumber} at {storeName} came in another currency and wasn't recorded}}"
       }
     },
     "detailsItem": {
@@ -3897,7 +3902,8 @@
           "CANCELLED": "Order cancelled",
           "REFUNDED": "Refund processed",
           "NOTE_ADDED": "Note added",
-          "NOTE_STOCK": "Stock note"
+          "NOTE_STOCK": "Stock note",
+          "NOTE_PAYMENT_ISSUE": "Payment note"
         },
         "steps": {
           "PAYMENT_UPDATED": "Payment pending",
@@ -3946,7 +3952,8 @@
         "revokeAccess": "Revoke access",
         "revokeAccessSuccess": "Access revoked",
         "revokeAccessTitle": "Revoke digital access",
-        "revokeAccessDescription": "This will revoke the customer digital access. They will no longer be able to download the product."
+        "revokeAccessDescription": "This will revoke the customer digital access. They will no longer be able to download the product.",
+        "verifyMpPayment": "Verify payment"
       },
       "chargeback": {
         "title": "Chargeback in dispute",
@@ -4031,7 +4038,14 @@
       "paymentVia": "via {provider}",
       "mpUnverified": "unverified",
       "surcharge": "Surcharge",
-      "paymentSurcharge": "Includes {amount} surcharge"
+      "paymentSurcharge": "Includes {amount} surcharge",
+      "mpPaymentIssues": {
+        "alertTitle": "Review this order's Mercado Pago payments",
+        "DUPLICATE_PAYMENT": "A second approved payment arrived ({received}). Both were recorded: refund one with \"Refund\".",
+        "AMOUNT_MISMATCH": "Mercado Pago charged {received} and {expected} was expected. What came in was recorded.",
+        "CURRENCY_MISMATCH": "A payment came in {currency} and wasn't recorded. Check it in your Mercado Pago account.",
+        "paymentId": "Mercado Pago payment {id}"
+      }
     },
     "paymentMethod": {
       "CASH": "Cash",

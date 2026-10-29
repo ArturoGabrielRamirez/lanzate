@@ -258,6 +258,8 @@ enum NotificationType {
   PRODUCT_CREATED
   BATCH_ADJUSTMENT_SUBMITTED
   BATCH_ADJUSTMENT_APPROVED
+  // A MercadoPago payment needs the owner's attention: paid twice, wrong amount or currency (block 1)
+  ORDER_PAYMENT_ISSUE
 }
 
 model User {

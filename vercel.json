@@ -4,6 +4,7 @@
     { "path": "/api/billing/cancel-anonymized-subscriptions", "schedule": "30 3 * * *" },
     { "path": "/api/profile/purge-anonymized-media", "schedule": "30 3 * * *" },
     { "path": "/api/profile/purge-anonymized-auth-users", "schedule": "30 3 * * *" },
-    { "path": "/api/marketplace/mercadopago/refresh-tokens", "schedule": "0 4 * * *" }
+    { "path": "/api/marketplace/mercadopago/refresh-tokens", "schedule": "0 4 * * *" },
+    { "path": "/api/sales/reconcile-mp-payments", "schedule": "0 5 * * *" }
   ]
 }

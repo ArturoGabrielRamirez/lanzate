@@ -870,7 +870,9 @@
       "mpPaymentVerificationUnavailable": "No se pudo verificar el pago de Mercado Pago, reintentá.",
       "refundItemsInvalid": "Revisá los productos a devolver: cada uno va una sola vez y con al menos una unidad.",
       "refundItemNotInOrder": "Uno de los productos a devolver no es de esta venta.",
-      "refundItemQuantityExceeded": "De \"{product}\" quedan {remaining} unidades por devolver."
+      "refundItemQuantityExceeded": "De \"{product}\" quedan {remaining} unidades por devolver.",
+      "mpNotConnected": "La tienda no tiene Mercado Pago conectado",
+      "mpUnavailable": "Mercado Pago no respondió. Probá de nuevo en un rato"
     },
     "guestOrder": {
       "failed": "No se pudo crear el pedido. Por favor intentá nuevamente.",
@@ -962,7 +964,9 @@
       "cancelled": "Orden cancelada exitosamente",
       "refunded": "Reembolso realizado exitosamente",
       "fetched": "Orden obtenida exitosamente",
-      "updated": "Orden actualizada exitosamente"
+      "updated": "Orden actualizada exitosamente",
+      "mpPaymentVerified": "El pago está aprobado en Mercado Pago y quedó registrado",
+      "mpPaymentStillPending": "Mercado Pago todavía no tiene un pago aprobado para este pedido"
     },
     "employees": {
       "invitationCancelled": "Invitación cancelada.",
@@ -3706,7 +3710,8 @@
         "REFUND_PROCESSED": "Se procesó un reembolso del pedido #{orderNumber} en {storeName}",
         "PRODUCT_CREATED": "Se creó el producto {productName} en {storeName}",
         "BATCH_ADJUSTMENT_SUBMITTED": "Hay un ajuste de lote pendiente de aprobar en {storeName}",
-        "BATCH_ADJUSTMENT_APPROVED": "Tu ajuste de lote fue aprobado en {storeName}"
+        "BATCH_ADJUSTMENT_APPROVED": "Tu ajuste de lote fue aprobado en {storeName}",
+        "ORDER_PAYMENT_ISSUE": "{issue, select, DUPLICATE_PAYMENT {El pedido #{orderNumber} de {storeName} se pagó dos veces por Mercado Pago: devolvé uno de los pagos} AMOUNT_MISMATCH {El pago de Mercado Pago del pedido #{orderNumber} de {storeName} no coincide con el total: revisalo} other {Un pago de Mercado Pago del pedido #{orderNumber} de {storeName} llegó en otra moneda y no se registró}}"
       }
     },
     "detailsItem": {
@@ -3903,7 +3908,8 @@
           "CANCELLED": "Orden cancelada",
           "REFUNDED": "Reembolso procesado",
           "NOTE_ADDED": "Nota agregada",
-          "NOTE_STOCK": "Aviso de stock"
+          "NOTE_STOCK": "Aviso de stock",
+          "NOTE_PAYMENT_ISSUE": "Aviso de pago"
         },
         "steps": {
           "PAYMENT_UPDATED": "Cobro pendiente",
@@ -3953,7 +3959,8 @@
         "revokeAccess": "Revocar acceso",
         "revokeAccessSuccess": "Acceso revocado",
         "revokeAccessTitle": "Revocar acceso digital",
-        "revokeAccessDescription": "Se revocará el acceso digital del cliente. Ya no podrá descargar el producto."
+        "revokeAccessDescription": "Se revocará el acceso digital del cliente. Ya no podrá descargar el producto.",
+        "verifyMpPayment": "Verificar pago"
       },
       "chargeback": {
         "title": "Contracargo en disputa",
@@ -4041,7 +4048,14 @@
       },
       "digitalStatus": "Estado digital",
       "surcharge": "Recargo",
-      "paymentSurcharge": "Incluye {amount} de recargo"
+      "paymentSurcharge": "Incluye {amount} de recargo",
+      "mpPaymentIssues": {
+        "alertTitle": "Revisá los pagos de Mercado Pago de este pedido",
+        "DUPLICATE_PAYMENT": "Llegó un segundo pago aprobado ({received}). Los dos quedaron registrados: devolvé uno con \"Reembolsar\".",
+        "AMOUNT_MISMATCH": "Mercado Pago cobró {received} y se esperaba {expected}. Quedó registrado lo que entró.",
+        "CURRENCY_MISMATCH": "Un pago llegó en {currency} y no se registró. Revisalo en tu cuenta de Mercado Pago.",
+        "paymentId": "Pago de Mercado Pago {id}"
+      }
     },
     "paymentMethod": {
       "CASH": "Efectivo",

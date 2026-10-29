@@ -1,4 +1,33 @@
+import type { MPPaymentData } from '@/features/billing/types/billing'
+
 export type WebhookResponse = { ok: boolean; duplicate?: boolean }
+
+/**
+ * Something about a MercadoPago payment the owner has to look at (block 1):
+ * - DUPLICATE_PAYMENT: a second approved payment for an order already paid
+ *   (both are recorded — refund one with "Reembolsar");
+ * - AMOUNT_MISMATCH: the payment's amount differs from what was due (the real
+ *   amount is recorded);
+ * - CURRENCY_MISMATCH: another currency (not recorded).
+ * Saved as NOTE_ADDED metadata.paymentIssues and sent as ORDER_PAYMENT_ISSUE.
+ */
+export type MpPaymentIssue = {
+  code: 'DUPLICATE_PAYMENT' | 'AMOUNT_MISMATCH' | 'CURRENCY_MISMATCH'
+  mpPaymentId: string
+  expected?: number
+  received?: number
+  currency?: string
+}
+
+/** What applying a MercadoPago payment did — see applyMpPaymentToOrderService. */
+export type ApplyMpPaymentOutcome =
+  | { kind: 'applied' | 'unchanged'; orderId: string; orderPaymentId: string }
+  /** A POS QR payment: the POS verifies it when the sale is created. */
+  | { kind: 'pos' }
+  /** Collected by another account, or the order belongs to another store. */
+  | { kind: 'foreign' }
+  /** No order of this store matches it. */
+  | { kind: 'not_found' }
 
 export interface StoreOwnerEmailInfo {
   storeName: string
@@ -27,4 +56,21 @@ export type UpdateOrderPaymentStatusInput = {
   mpStatusDetail?: string
   status: 'CAPTURED' | 'AUTHORIZED' | 'PENDING' | 'CANCELLED' | 'FAILED'
   paidAt?: Date
+}
+
+export interface ApplyMpPaymentInput {
+  storeId: string
+  /** The store's connected MercadoPago account — the only valid collector. */
+  mpSellerUserId: string
+  /** The payment as MercadoPago reports it now (never the notification body). */
+  mpPayment: MPPaymentData
+  /** The webhook event to mark, when called from a notification. */
+  eventId?: string
+}
+
+export interface VerifyMpWebhookSignatureInput {
+  xSignature: string | null
+  xRequestId: string | null
+  dataId: string | null
+  secret: string
 }

@@ -9,6 +9,7 @@
  */
 
 import type { StockWarning } from '@/features/sales/types/order-stock.types';
+import type { MpPaymentIssue } from '@/features/sales/types/webhook.types';
 
 import type {
   FulfillmentStatus,
@@ -143,5 +144,9 @@ export type ExtendedOrderEventPayload =
        * Stock notes of a sale (point 11): expired units sold, lots short.
        * Surcharge recalculated with the method actually used (point 14).
        */
-      metadata?: { stockWarnings: StockWarning[] } | { surchargeChange: { from: number; to: number } };
+      metadata?:
+        | { stockWarnings: StockWarning[] }
+        | { surchargeChange: { from: number; to: number } }
+        /** A MercadoPago payment the owner has to look at (block 1). */
+        | { paymentIssues: MpPaymentIssue[] };
     };

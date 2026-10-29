@@ -259,6 +259,15 @@ export interface OrderStockAlertProps {
   warnings: import('@/features/sales/types/order-stock.types').StockWarning[];
 }
 
+export interface OrderMpPaymentIssuesAlertProps {
+  issues: import('@/features/sales/types/webhook.types').MpPaymentIssue[];
+  currency: string;
+}
+
+export interface VerifyMpPaymentButtonProps {
+  orderId: string;
+}
+
 export interface OrderStatusTimelineProps {
   events: Order['events'];
   lifecycleStatus: Order['lifecycleStatus'];
