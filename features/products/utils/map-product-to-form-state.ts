@@ -92,13 +92,17 @@ export function mapProductToFormState(product: ProductForEdit): CreateProductFor
       })
     : [];
 
-  // Simple variant (no options)
+  // Simple variant (no options). `stock` starts null ("untouched") like the
+  // variant rows: seeding it with totalStock made every save collapse the stock
+  // of all branches into the main one (sales-full-audit-2026-10-28.md, C5).
   const defaultSimple = CREATE_PRODUCT_INITIAL_VALUES.variants.simpleVariant;
   const simpleVariant: CreateProductSimpleVariant =
     !hasVariants && variants[0]
       ? {
+          id: variants[0].id,
           price: variants[0].price,
-          stock: variants[0].totalStock,
+          stock: null,
+          totalStock: variants[0].totalStock,
           sku: variants[0].sku,
           barcode: variants[0].barcode ?? '',
         }

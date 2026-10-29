@@ -53,6 +53,7 @@ export function mapFormStateToUpdateInput(values: CreateProductFormState): Updat
       }))
     : [
         {
+          id: variants.simpleVariant.id,
           sku: variants.simpleVariant.sku || `SKU-${Date.now()}`,
           price: variants.simpleVariant.price ?? 0,
           barcode: variants.simpleVariant.barcode || undefined,

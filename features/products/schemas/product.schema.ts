@@ -23,6 +23,11 @@ import * as yup from 'yup';
 import { PRODUCT_DEFAULT_STATUS } from '@/features/products/constants';
 import { PRODUCT_VALIDATION_MESSAGES as V } from '@/features/products/constants/messages';
 import {
+  STOCK_ADJUSTMENT_MAX_QUANTITY,
+  STOCK_ADJUSTMENT_NOTE_MAX_LENGTH,
+  STOCK_ADJUSTMENT_REASONS,
+} from '@/features/products/constants/stock-adjustment.constants';
+import {
   nameField,
   descriptionField,
   slugField,
@@ -130,8 +135,14 @@ export const productVariantSchema = yup.object({
  * Simple Variant Schema (product without attribute variants)
  */
 export const simpleVariantSchema = yup.object({
+  // Edit only: the variant's real id, so a changed SKU updates the same row
+  // instead of being read as a new variant (sales-full-audit-2026-10-28.md, C5)
+  id: yup.string().optional(),
   price: priceField.nullable().required(V.PRICE_REQUIRED),
   stock: quantityField.nullable().optional(),
+  // Edit only, display-only: stock summed across active branches (null = no
+  // stock rows yet). Never sent on save — stock changes go through "Ajustar stock".
+  totalStock: yup.number().nullable().optional(),
   sku: yup.string().optional(),
   barcode: yup.string().optional(),
 });
@@ -199,6 +210,25 @@ export const inventoryTransferSchema = yup.object({
   quantity: quantityField
     .required(V.QUANTITY_REQUIRED)
     .min(1, V.QUANTITY_MIN),
+});
+
+/**
+ * Adjust Variant Stock Schema — "Ajustar stock" (one row per branch that changed)
+ */
+export const adjustVariantStockSchema = yup.object({
+  variantId: yup.string().required(),
+  adjustments: yup
+    .array(
+      yup.object({
+        branchId: yup.string().required(),
+        expectedQuantity: quantityField.nullable().defined(),
+        newQuantity: quantityField.required(V.QUANTITY_REQUIRED).max(STOCK_ADJUSTMENT_MAX_QUANTITY),
+      })
+    )
+    .min(1)
+    .required(),
+  reason: yup.string().oneOf([...STOCK_ADJUSTMENT_REASONS]).required(),
+  note: yup.string().trim().max(STOCK_ADJUSTMENT_NOTE_MAX_LENGTH).nullable().optional(),
 });
 
 /**

@@ -1,0 +1,83 @@
+/**
+ * Edit form ↔ stock (sales-full-audit-2026-10-28.md, C5)
+ *
+ * The edit form used to seed the simple product's stock field with the total
+ * of all branches and send it back on every save (collapsing every branch into
+ * the main one), and it never carried the variant's id (a changed SKU became a
+ * new variant). Now existing stock is display-only and the id travels with it.
+ */
+
+import { describe, expect, it } from 'bun:test'
+
+import type { ProductForEdit } from '@/features/products/types/edit-product-form.types'
+import { mapFormStateToUpdateInput } from '@/features/products/utils/map-form-state-to-update-input'
+import { mapProductToFormState } from '@/features/products/utils/map-product-to-form-state'
+
+function simpleProduct(totalStock: number | null): ProductForEdit {
+  return {
+    id: 'product-1',
+    name: 'Yerba 1kg',
+    description: null,
+    slug: 'yerba-1kg',
+    brand: null,
+    status: 'ACTIVE',
+    isDigital: false,
+    isFeatured: false,
+    isNew: false,
+    allowPromotions: true,
+    trackInventory: true,
+    tracksExpiry: false,
+    seoTitle: null,
+    seoDescription: null,
+    urlSlug: null,
+    ogImageUrl: null,
+    attributes: [],
+    images: [],
+    digitalProduct: null,
+    physicalProduct: null,
+    activeBatchQuantitySum: 0,
+    variants: [
+      {
+        id: 'variant-1',
+        sku: 'YERBA-1KG',
+        price: 4500,
+        barcode: '7790001',
+        trackInventory: true,
+        attributeValues: [],
+        totalStock,
+      },
+    ],
+  } as unknown as ProductForEdit
+}
+
+describe('mapProductToFormState — simple product stock', () => {
+  it('keeps the variant id and shows the saved total without putting it in the editable stock', () => {
+    const { simpleVariant } = mapProductToFormState(simpleProduct(8)).variants
+
+    expect(simpleVariant.id).toBe('variant-1')
+    expect(simpleVariant.totalStock).toBe(8)
+    expect(simpleVariant.stock).toBeNull()
+  })
+})
+
+describe('mapFormStateToUpdateInput — simple product stock', () => {
+  it('sends the variant id and no initial stock for a product that already has stock', () => {
+    const state = mapProductToFormState(simpleProduct(8))
+    state.variants.simpleVariant.sku = 'YERBA-1KG-NUEVO'
+
+    const [variant] = mapFormStateToUpdateInput(state).variants!
+
+    expect(variant.id).toBe('variant-1')
+    expect(variant.sku).toBe('YERBA-1KG-NUEVO')
+    expect(variant.initialStock).toBeUndefined()
+  })
+
+  it('still sends the initial stock typed for a product with no stock rows yet', () => {
+    const state = mapProductToFormState(simpleProduct(null))
+    state.variants.simpleVariant.stock = 6
+
+    const [variant] = mapFormStateToUpdateInput(state).variants!
+
+    expect(variant.initialStock).toBe(6)
+  })
+})

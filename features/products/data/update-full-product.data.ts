@@ -2,6 +2,7 @@ import { PRODUCT_EXPIRY_ERROR_MESSAGES } from '@/features/product-expiry/constan
 import { getActiveBatchQuantitySumData } from '@/features/product-expiry/data/get-active-batch-quantity-sum.data';
 import { hasUndeclaredStockData } from '@/features/product-expiry/data/has-undeclared-stock.data';
 import { LOW_STOCK_DEFAULT_THRESHOLD } from '@/features/products/constants';
+import { UNLIMITED_STOCK_MOVEMENT_REASON } from '@/features/products/constants/stock-adjustment.constants';
 import { archiveOrDeleteVariantData } from '@/features/products/data/archive-or-delete-variant.data';
 import type { UpdateFullProductInput, ProductWithAllRelations } from '@/features/products/types/product.types';
 import { resolveAttributeDefinition } from '@/features/products/utils/resolve-attribute-definition';
@@ -12,10 +13,17 @@ import { prisma } from '@/lib/prisma';
  *
  * Updates a product and all its related data (variants, attributes, images, digital info)
  * within a single database transaction.
+ *
+ * Never rewrites stock a variant already has: per-branch stock changes only
+ * through "Ajustar stock" (adjustVariantStockService) or lotes. This save can
+ * only set initial stock where there is none (see the inventory block below).
+ *
+ * @param actorUserId - recorded on the inventory movements this save writes
  */
 export async function updateFullProductData(
     productId: string,
-    input: UpdateFullProductInput
+    input: UpdateFullProductInput,
+    actorUserId: string | null = null
 ): Promise<ProductWithAllRelations> {
     await prisma.$transaction(async (tx) => {
         // 1. Update basic info if provided
@@ -112,11 +120,14 @@ export async function updateFullProductData(
         // orphaned them (variantId → null, invisible to FEFO deduction from
         // then on). See docs/product-edit-variants.md (hallazgos 1-2).
         if (input.variants) {
-            // Get storeId to find main branch for initialStock (mirrors create flow)
+            // storeId to find the main branch for initialStock (mirrors create
+            // flow); tracksExpiry — final value of this save — because stock of
+            // those products only ever comes from lotes
             const productRecord = await tx.product.findUnique({
                 where: { id: productId },
-                select: { storeId: true },
+                select: { storeId: true, tracksExpiry: true },
             });
+            const stockFromLotsOnly = productRecord?.tracksExpiry ?? false;
 
             // Snapshot of the product's currently-active variants, before any
             // change in this save — used both to match incoming variants to
@@ -124,7 +135,14 @@ export async function updateFullProductData(
             // variants the merchant removed from the form.
             const existingVariants = await tx.productVariant.findMany({
                 where: { productId, deletedAt: null },
-                select: { id: true, sku: true, inventory: { select: { branchId: true, quantity: true, lowStockThreshold: true } } },
+                select: {
+                    id: true,
+                    sku: true,
+                    inventory: {
+                        where: { branch: { deletedAt: null } },
+                        select: { branchId: true, quantity: true, lowStockThreshold: true },
+                    },
+                },
             });
             const existingById = new Map(existingVariants.map((v) => [v.id, v]));
             const existingBySku = new Map(existingVariants.map((v) => [v.sku, v]));
@@ -182,36 +200,51 @@ export async function updateFullProductData(
                     });
                 }
 
-                // Inventory priority (mirrors create flow):
-                // 0. trackInventory explicitly false ("Stock ilimitado") — no
-                //    inventory rows at all, and skip restoring old ones. This
-                //    is what makes the toggle actually take effect — without
-                //    this branch, initialStock is undefined either way
-                //    ("ilimitado" or "untouched"), so the code fell through to
-                //    branch 3 and silently restored the merchant's old stock.
-                // 1. Explicit per-branch inventory from input
-                // 2. User-provided initialStock → main branch (user explicitly changed stock field)
-                // 3. Restore previously saved inventory (user did not touch
-                //    stock field) — only applies to a variant that didn't keep
-                //    its own row (new variant reusing a freed-up sku); an
-                //    updated variant's own inventory rows are already correct
-                //    and untouched, so branches 0-2 clear them first via
-                //    deleteMany (same variantId now reused for a fresh write,
-                //    VariantInventory is unique on variantId+branchId).
+                // Inventory priority. Stock a variant already has is NEVER
+                // rewritten here — the old code deleted every branch's row and
+                // wrote the form's number (pre-filled with the total of all
+                // branches) into the main branch on every save, moving stock
+                // between branches and reviving units sold while the form was
+                // open (sales-full-audit-2026-10-28.md, C5).
+                // 0. trackInventory explicitly false ("Stock ilimitado") — the
+                //    rows go away (they'd go stale: untracked sales don't
+                //    deduct), each one leaving a MANUAL_ADJUSTMENT movement.
+                // 1. Stock from lotes only (tracksExpiry), or the variant
+                //    already has stock → untouched ("Ajustar stock" / lotes).
+                // 2. Explicit per-branch inventory from input
+                // 3. initialStock → main branch: a new variant, or an existing
+                //    one with no stock rows yet (it was "ilimitado").
+                // 4. Restore previously saved inventory — a new variant
+                //    reusing a freed-up sku.
                 const explicitInventory = input.inventory?.filter((inv) => inv.variantSku === variant.sku) ?? []
                 const prev = savedInventory.get(variant.sku) ?? []
+                const currentStock = existingMatch?.inventory ?? []
 
                 if (variant.trackInventory === false) {
                     if (existingMatch) {
+                        for (const inv of currentStock) {
+                            if (inv.quantity === 0) continue;
+                            await tx.inventoryMovement.create({
+                                data: {
+                                    variantId,
+                                    branchId: inv.branchId,
+                                    type: 'MANUAL_ADJUSTMENT',
+                                    quantityDelta: -inv.quantity,
+                                    createdByUserId: actorUserId,
+                                    metadata: { reason: UNLIMITED_STOCK_MOVEMENT_REASON, previousQuantity: inv.quantity, newQuantity: 0 },
+                                },
+                            });
+                        }
                         await tx.variantInventory.deleteMany({ where: { variantId } });
                     }
+                } else if (stockFromLotsOnly || currentStock.length > 0) {
+                    // Untouched — see 1. above
                 } else if (explicitInventory.length > 0) {
-                    if (existingMatch) {
-                        await tx.variantInventory.deleteMany({ where: { variantId } });
-                    }
                     for (const inv of explicitInventory) {
-                        await tx.variantInventory.create({
-                            data: {
+                        await tx.variantInventory.upsert({
+                            where: { variantId_branchId: { variantId, branchId: inv.branchId } },
+                            update: { quantity: inv.quantity },
+                            create: {
                                 variantId,
                                 branchId: inv.branchId,
                                 quantity: inv.quantity,
@@ -220,16 +253,14 @@ export async function updateFullProductData(
                         });
                     }
                 } else if (variant.initialStock != null && productRecord?.storeId) {
-                    // User entered a stock value in the form — use main branch (same as create)
-                    if (existingMatch) {
-                        await tx.variantInventory.deleteMany({ where: { variantId } });
-                    }
                     const mainBranch = await tx.branch.findFirst({
                         where: { storeId: productRecord.storeId, isMain: true, deletedAt: null },
                     });
                     if (mainBranch) {
-                        await tx.variantInventory.create({
-                            data: {
+                        await tx.variantInventory.upsert({
+                            where: { variantId_branchId: { variantId, branchId: mainBranch.id } },
+                            update: { quantity: variant.initialStock },
+                            create: {
                                 variantId,
                                 branchId: mainBranch.id,
                                 quantity: variant.initialStock,

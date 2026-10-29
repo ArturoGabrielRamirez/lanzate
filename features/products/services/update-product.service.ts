@@ -50,5 +50,5 @@ export async function updateProductService(
   }
 
   // Update product via data layer
-  return await updateFullProductData(productId, input);
+  return await updateFullProductData(productId, input, userId);
 }
