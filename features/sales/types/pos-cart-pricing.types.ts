@@ -6,6 +6,7 @@
  */
 
 import type { PrismaTransactionClient } from '@/features/global/types'
+import type { AppliedSaleEvent } from '@/features/sale-events/types'
 import type { OrderFulfillmentType, PosCheckoutMode, PosFulfillmentType, PosOrderContext } from '@/features/sales/types/order-creation.types'
 import type { OrderTotals } from '@/features/sales/types/order-totals.types'
 
@@ -35,7 +36,10 @@ export interface PricedPosCartLine<TItem extends PosCartPricingItem = PosCartPri
   item: TItem
   listPrice: number
   effectivePrice: number
-  saleEventId: string | null
+  /** Campaigns that priced the line, in order — two or more when chained (D1). */
+  appliedEvents: AppliedSaleEvent[]
+  saleEventIds: string[]
+  /** Names joined with " + ". */
   eventName: string | null
 }
 
@@ -58,7 +62,7 @@ export interface PosCartPreviewLine {
   productId: string
   listPrice: number
   effectivePrice: number
-  saleEventId: string | null
+  saleEventIds: string[]
   eventName: string | null
 }
 
@@ -77,7 +81,7 @@ export interface GetPosVariantPricesInput {
 export interface PosVariantPrice {
   listPrice: number
   effectivePrice: number
-  saleEventId: string | null
+  saleEventIds: string[]
   eventName: string | null
 }
 

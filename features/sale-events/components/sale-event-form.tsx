@@ -20,6 +20,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { FormProvider, type Resolver, useForm, useWatch } from 'react-hook-form';
 
+import { CheckboxField } from '@/features/global/components/form/checkbox-field';
 import { InputField } from '@/features/global/components/form/input-field';
 import { NumberField } from '@/features/global/components/form/number-field';
 import { SelectField } from '@/features/global/components/form/select-field';
@@ -102,6 +103,7 @@ export function SaleEventForm({
       name: '',
       discountType: SaleEventDiscountType.PERCENTAGE,
       value: 0,
+      combinable: false,
       scope: SaleEventScope.ALL_STORE,
       startAt: undefined,
       endAt: undefined,
@@ -128,6 +130,11 @@ export function SaleEventForm({
   const isPercentage = discountType === SaleEventDiscountType.PERCENTAGE;
 
   const valueLabel = isPercentage ? t('form.valueLabelPct') : t('form.valueLabelFixed');
+
+  // Only percentages chain (D1): switching to a fixed price unticks "combinable"
+  useEffect(() => {
+    if (!isPercentage) setValue('combinable', false);
+  }, [isPercentage, setValue]);
 
   // Save draft to localStorage whenever form values change
   const watchedValues = useWatch({ control });
@@ -214,6 +221,14 @@ export function SaleEventForm({
           step={1}
           allowDecimals={!isPercentage}
         />
+      </div>
+
+      {/* Combinable (D1) */}
+      <div className="space-y-1">
+        <CheckboxField name="combinable" label={t('form.combinable')} disabled={!isPercentage} />
+        <p className="text-xs text-muted-foreground pl-6">
+          {isPercentage ? t('form.combinableHelp') : t('form.combinableFixedPrice')}
+        </p>
       </div>
 
       {/* Scope */}

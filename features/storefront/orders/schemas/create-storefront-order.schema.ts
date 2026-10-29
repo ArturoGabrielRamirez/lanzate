@@ -6,6 +6,8 @@ export const storefrontOrderItemSchema = yup.object({
   quantity: yup.number().required().integer().min(1),
   // What the buyer saw in the summary — compared by the server, never charged
   expectedUnitPrice: yup.number().min(0).optional(),
+  expectedSaleEventIds: yup.array().of(yup.string().required()).optional(),
+  // Legacy single-campaign form — carts built before D1
   expectedSaleEventId: yup.string().nullable().optional(),
 })
 

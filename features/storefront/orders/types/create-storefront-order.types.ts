@@ -4,7 +4,9 @@ export interface StorefrontOrderItemInput {
   quantity: number
   /** Unit price the buyer saw in the summary — compared by the server, never charged. */
   expectedUnitPrice?: number
-  /** Campaign the buyer saw applied to this line — lets the server report PROMO_ENDED. */
+  /** Campaigns the buyer saw applied to this line — lets the server report PROMO_ENDED. */
+  expectedSaleEventIds?: string[]
+  /** Legacy single-campaign form, from carts built before combinable campaigns (D1). */
   expectedSaleEventId?: string | null
 }
 

@@ -42,6 +42,8 @@ export const posOrderItemSchema = yup.object({
 
   // What the cashier saw — compared against the server price, never charged.
   expectedUnitPrice: yup.number().min(0).optional(),
+  expectedSaleEventIds: yup.array().of(yup.string().required()).optional(),
+  // Legacy single-campaign form — offline sales queued before D1
   expectedSaleEventId: yup.string().nullable().optional(),
 });
 

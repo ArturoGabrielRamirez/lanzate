@@ -71,12 +71,12 @@ export interface PriceCheckLine {
   listPrice: number
   effectivePrice: number
   quantity: number
-  /** Campaign applied by the server now, or null. */
-  saleEventId: string | null
+  /** Campaigns applied by the server now (empty when none). */
+  saleEventIds: string[]
   /** Unit price the cashier saw — comparison only, never charged. */
   expectedUnitPrice?: number
-  /** Campaign the cashier saw applied to this line, or null/undefined. */
-  expectedSaleEventId?: string | null
+  /** Campaigns the cashier saw applied to this line, if known. */
+  expectedSaleEventIds?: string[]
 }
 
 export interface DetectPriceChangesInput {

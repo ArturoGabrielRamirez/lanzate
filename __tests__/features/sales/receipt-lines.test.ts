@@ -20,10 +20,27 @@ const created = (metadata: unknown) => ({ type: 'CREATED', metadata })
 describe('getLineCampaigns', () => {
   it('maps order line ids to the campaign name saved at sale time', () => {
     const campaigns = getLineCampaigns([
-      created({ channel: 'POS', lineCampaigns: { 'item-1': { saleEventId: 'e-20', name: 'Finde 20%' } } }),
+      created({ channel: 'POS', lineCampaigns: { 'item-1': [{ saleEventId: 'e-20', name: 'Finde 20%' }] } }),
     ])
     expect(campaigns.get('item-1')).toBe('Finde 20%')
     expect(campaigns.has('item-2')).toBe(false)
+  })
+
+  it('joins the names of chained campaigns (D1)', () => {
+    const campaigns = getLineCampaigns([
+      created({
+        channel: 'POS',
+        lineCampaigns: { 'item-1': [{ saleEventId: 'e-10', name: 'Tienda 10%' }, { saleEventId: 'e-20', name: 'Remera 20%' }] },
+      }),
+    ])
+    expect(campaigns.get('item-1')).toBe('Tienda 10% + Remera 20%')
+  })
+
+  it('reads the single-object snapshot of orders created before D1', () => {
+    const campaigns = getLineCampaigns([
+      created({ channel: 'POS', lineCampaigns: { 'item-1': { saleEventId: 'e-20', name: 'Finde 20%' } } }),
+    ])
+    expect(campaigns.get('item-1')).toBe('Finde 20%')
   })
 
   it('is empty for legacy orders without lineCampaigns', () => {

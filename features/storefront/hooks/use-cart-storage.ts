@@ -165,7 +165,7 @@ export function useCartStorage(storeId: string): CartState & CartMutations {
             unitPrice: update.unitPrice,
             listPrice: update.listPrice,
             eventName: update.eventName,
-            saleEventId: update.saleEventId,
+            saleEventIds: update.saleEventIds,
           }
         }),
       }))

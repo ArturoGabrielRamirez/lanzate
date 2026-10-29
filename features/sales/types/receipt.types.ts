@@ -11,8 +11,12 @@ export interface LineCampaignSnapshot {
   name: string
 }
 
-/** CREATED event metadata.lineCampaigns: orderItemId → campaign snapshot. */
-export type LineCampaigns = Record<string, LineCampaignSnapshot>
+/**
+ * CREATED event metadata.lineCampaigns: orderItemId → the campaigns applied, in
+ * order (two or more when combinable campaigns were chained, D1). Orders created
+ * before D1 hold a single snapshot object instead of a list.
+ */
+export type LineCampaigns = Record<string, LineCampaignSnapshot[] | LineCampaignSnapshot>
 
 export interface ReceiptOrderInput {
   items: Array<{ id: string; quantity: number; unitPrice: number; lineDiscount: number; lineTotal: number }>

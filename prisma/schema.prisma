@@ -1743,6 +1743,8 @@ model SaleEvent {
   endAt        DateTime?             @map("end_at")
   storeId      String                @map("store_id")
   bundleId     String?               @map("bundle_id")
+  /// Chains with other combinable campaigns on the same variant (D1). Never true for FIXED_PRICE.
+  combinable   Boolean               @default(false) @map("is_combinable")
 
   // Timestamps
   createdAt DateTime @default(now()) @map("created_at")

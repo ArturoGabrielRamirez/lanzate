@@ -27,7 +27,7 @@ function cartItem(overrides: Partial<CartItem> = {}): CartItem {
 
 function preview(overrides: Partial<PosCartPreview> = {}): PosCartPreview {
   return {
-    lines: [{ variantId: 'v1', productId: 'p1', listPrice: 1000, effectivePrice: 800, saleEventId: 'e-20', eventName: 'Finde 20%' }],
+    lines: [{ variantId: 'v1', productId: 'p1', listPrice: 1000, effectivePrice: 800, saleEventIds: ['e-20'], eventName: 'Finde 20%' }],
     totals: { lines: [], subtotal: 2000, discountTotal: 400, netSubtotal: 1600, taxTotal: 0, shippingTotal: 0, total: 1600, belowMinimum: false },
     minimumOrderAmount: null,
     ...overrides,
@@ -37,15 +37,15 @@ function preview(overrides: Partial<PosCartPreview> = {}): PosCartPreview {
 describe('applyPreviewToCart', () => {
   it('sets list price, campaign price, name and id from the server', () => {
     const [item] = applyPreviewToCart([cartItem({ price: 900 })], preview())
-    expect(item).toMatchObject({ price: 1000, eventPrice: 800, activeEventName: 'Finde 20%', saleEventId: 'e-20' })
+    expect(item).toMatchObject({ price: 1000, eventPrice: 800, activeEventName: 'Finde 20%', saleEventIds: ['e-20'] })
   })
 
   it('clears a campaign the server no longer applies', () => {
-    const noCampaign = preview({ lines: [{ variantId: 'v1', productId: 'p1', listPrice: 1000, effectivePrice: 1000, saleEventId: null, eventName: null }] })
-    const [item] = applyPreviewToCart([cartItem({ eventPrice: 800, activeEventName: 'Finde 20%', saleEventId: 'e-20' })], noCampaign)
+    const noCampaign = preview({ lines: [{ variantId: 'v1', productId: 'p1', listPrice: 1000, effectivePrice: 1000, saleEventIds: [], eventName: null }] })
+    const [item] = applyPreviewToCart([cartItem({ eventPrice: 800, activeEventName: 'Finde 20%', saleEventIds: ['e-20'] })], noCampaign)
     expect(item.eventPrice).toBeUndefined()
     expect(item.activeEventName).toBeUndefined()
-    expect(item.saleEventId).toBeUndefined()
+    expect(item.saleEventIds).toBeUndefined()
   })
 
   it('leaves lines the preview does not include untouched', () => {
@@ -126,7 +126,7 @@ describe('mapCheckoutFormToOrderInput', () => {
   it('sends the expectations the cashier saw and no client money fields', () => {
     const input = mapCheckoutFormToOrderInput({
       formState,
-      cartItems: [cartItem({ eventPrice: 800, saleEventId: 'e-20' })],
+      cartItems: [cartItem({ eventPrice: 800, saleEventIds: ['e-20'] })],
       storeId: 's1',
       branchId: 'b1',
       clientReferenceId: '00000000-0000-4000-8000-000000000000',
@@ -134,7 +134,7 @@ describe('mapCheckoutFormToOrderInput', () => {
       expectedTotal: 1600,
     })
 
-    expect(input.items[0]).toMatchObject({ expectedUnitPrice: 800, expectedSaleEventId: 'e-20' })
+    expect(input.items[0]).toMatchObject({ expectedUnitPrice: 800, expectedSaleEventIds: ['e-20'] })
     expect(input.expectedTotal).toBe(1600)
     expect(input.items[0]).not.toHaveProperty('eventPrice')
     expect(input).not.toHaveProperty('taxRate')
@@ -151,6 +151,6 @@ describe('mapCheckoutFormToOrderInput', () => {
       posDeviceId: 'device',
       expectedTotal: 2000,
     })
-    expect(input.items[0]).toMatchObject({ expectedUnitPrice: 1000, expectedSaleEventId: null })
+    expect(input.items[0]).toMatchObject({ expectedUnitPrice: 1000, expectedSaleEventIds: [] })
   })
 })

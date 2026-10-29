@@ -48,7 +48,8 @@ export async function pricePosCartService<TItem extends PosCartPricingItem>({
       item,
       listPrice: resolved.listPrice,
       effectivePrice: resolved.effectivePrice,
-      saleEventId: resolved.saleEventId,
+      appliedEvents: resolved.appliedEvents,
+      saleEventIds: resolved.saleEventIds,
       eventName: resolved.eventName,
     }
   })

@@ -79,7 +79,13 @@ export interface PosOrderItemInput {
    */
   expectedUnitPrice?: number;
 
-  /** Campaign the cashier saw applied to this line — lets the server report PROMO_ENDED. */
+  /** Campaigns the cashier saw applied to this line — lets the server report PROMO_ENDED. */
+  expectedSaleEventIds?: string[];
+
+  /**
+   * Single-campaign form, from before combinable campaigns (D1). Still accepted
+   * for offline sales queued with an older build; read via getExpectedSaleEventIds.
+   */
   expectedSaleEventId?: string | null;
 }
 

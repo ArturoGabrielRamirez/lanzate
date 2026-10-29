@@ -57,12 +57,12 @@ export interface CartItem {
   quantity: number
   imageUrl?: string
   outOfStock?: boolean
-  /** Resolved effective price from the winning sale event — undefined when no event applies */
+  /** Resolved effective price from the applied sale event(s) — undefined when no event applies */
   eventPrice?: number
-  /** Display name of the winning sale event */
+  /** Display name of the applied sale event(s), joined with " + " when chained (D1) */
   activeEventName?: string
-  /** Id of the winning sale event — sent to the server as expectedSaleEventId */
-  saleEventId?: string
+  /** Ids of the applied sale events — sent to the server as expectedSaleEventIds */
+  saleEventIds?: string[]
   /** Computed expiry status from the nearest batch — only set when product tracks expiry */
   expiryStatus?: ExpiryStatus
   /** Combined product+variant stock control — false means unlimited. */

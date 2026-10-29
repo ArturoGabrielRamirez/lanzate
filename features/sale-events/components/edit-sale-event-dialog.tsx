@@ -99,6 +99,7 @@ export function EditSaleEventDialog({
     value: typeof event.value === 'object' && 'toNumber' in event.value
       ? (event.value as { toNumber: () => number }).toNumber()
       : (event.value as unknown as number),
+    combinable: event.combinable,
     scope: event.scope,
     startAt: new Date(event.startAt),
     endAt: event.endAt ? new Date(event.endAt) : undefined,

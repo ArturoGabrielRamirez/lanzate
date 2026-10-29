@@ -31,11 +31,11 @@ export async function resolveEffectivePrice(
   );
   const price = resolved.get(variantId);
 
-  if (!price?.saleEventId || !price.eventName) return null;
+  if (!price?.eventName) return null;
 
   return {
     effectivePrice: price.effectivePrice,
     eventName: price.eventName,
-    saleEventId: price.saleEventId,
+    saleEventIds: price.saleEventIds,
   };
 }

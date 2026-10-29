@@ -37,34 +37,38 @@ Gravedad:
 
 ## Veredicto
 
+> **Estado al 2026-10-29.** Resuelto: C5, A1, A2, A3 (los 4 del POS) y D1 (promos combinables). Pendiente: todo lo de Mercado Pago en la tienda (C1-C4, A4-A6), lotes (A7-A10) y los medios y bajos. Cada punto resuelto lleva "✅" en su título y un bloque con lo hecho; las pruebas manuales están en `pos-manual-test-plan.md`. El texto de abajo es el veredicto original del 2026-10-28.
+
 **Ventas presenciales (POS): el corazón está bien hecho.** Hay una sola forma de crear una venta, en una sola operación de base de datos: o se guarda todo o no se guarda nada. El precio lo calcula siempre el servidor. El stock se descuenta con "candado", así que dos cajas no pueden vender la última unidad a la vez. Un doble clic no duplica la venta y el vuelto se guarda bien. **Antes de vender con tranquilidad hay que arreglar 4 cosas** que no están en la venta misma sino alrededor:
 
-1. Editar un producto pisa su stock (🔴 C5).
-2. Una devolución parcial repone todos los productos (🟠 A1).
-3. Dos devoluciones al mismo tiempo pueden devolver de más (🟠 A2).
-4. La operación de venta puede cortarse a los 5 segundos con carritos grandes o mucha concurrencia (🟠 A3).
+1. Editar un producto pisa su stock (🔴 C5). ✅
+2. Una devolución parcial repone todos los productos (🟠 A1). ✅
+3. Dos devoluciones al mismo tiempo pueden devolver de más (🟠 A2). ✅
+4. La operación de venta puede cortarse a los 5 segundos con carritos grandes o mucha concurrencia (🟠 A3). ✅
 
 **Tienda online cobrando con Mercado Pago: hoy NO es segura para vender.**
 
 - El pago con tarjeta probablemente nunca se crea (🔴 C1).
 - La verificación de los avisos de Mercado Pago está mal armada (🔴 C2).
-- Si un aviso falla, el pago se pierde para siempre (🟠 A6).
+- Si un aviso falla, el pago se pierde para siempre (🔴 C3).
 - Los pedidos abandonados bloquean stock sin límite de tiempo (🔴 C4).
 
 La tienda con medios manuales (transferencia, efectivo al retirar) funciona, pero comparte el problema de las reservas que no vencen (C4).
 
 **Promociones: funcionan bien, pero NO se suman.** Si un producto tiene varias promos, se aplica solo la que deja el precio más bajo. Es lo que se decidió en el plan de octubre, pero es lo contrario de lo que esperabas. Es una **decisión de producto pendiente** (sección D1).
 
+> ✅ **D1 resuelto (2026-10-29):** cada promo se puede marcar como combinable; las marcadas se encadenan y, si no, gana la mejor como antes.
+
 ### Semáforo por área
 
 | Área | Estado | Resumen |
 |---|---|---|
-| Stock sin vencimiento | 🟡 | Venta y devolución sólidas. Fallan la edición de producto, las devoluciones parciales y las reservas que no vencen. |
+| Stock sin vencimiento | 🟡 | Venta y devolución sólidas. Fallan la edición de producto, las devoluciones parciales y las reservas que no vencen. **2026-10-29:** edición de producto (C5) y devoluciones parciales (A1) resueltas; quedan las reservas (C4). |
 | Lotes con vencimiento | 🟡 | El orden de consumo es correcto y la devolución vuelve al mismo lote. Se rompe en casos de borde: reclamos, bajas y altas con varias sucursales. |
-| Promociones | 🟢 | Cálculo correcto y el mismo en todos lados. Falta decidir si se suman. |
+| Promociones | 🟢 | Cálculo correcto y el mismo en todos lados. Falta decidir si se suman. **2026-10-29:** decidido e implementado (D1). |
 | Medios de pago (POS) | 🟢 | Validación completa en el servidor. |
 | Medios de pago (tienda / Mercado Pago) | 🔴 | Cobro con tarjeta, verificación de avisos, reintentos y aislamiento entre tiendas. |
-| Guardado de órdenes | 🟢/🟡 | Atómico y con montos exactos. Hay carreras en devoluciones y cancelaciones, y presupuestos que se pueden cobrar. |
+| Guardado de órdenes | 🟢/🟡 | Atómico y con montos exactos. Hay carreras en devoluciones y cancelaciones, y presupuestos que se pueden cobrar. **2026-10-29:** la carrera de devoluciones (A2) y el límite de 5 s (A3) resueltos; quedan cancelaciones (M4) y presupuestos (M5). |
 
 ---
 
@@ -101,6 +105,8 @@ Esto importa tanto como los errores: estas partes **se pueden dar por seguras**.
 - **Técnico:** `features/storefront/components/mp-bricks-widget.tsx:121-131`. El Payment Brick se inicializa con `amount: 0` y su `onSubmit` solo hace `router.push` al seguimiento. Nunca manda el `formData` (el token de la tarjeta) a un servidor que llame a `POST /v1/payments`, y no existe ninguna acción que cree pagos. Con el Payment Brick, la tarjeta y los cupones de efectivo los tiene que cobrar el backend; solo la billetera de Mercado Pago funciona sola.
 - **En simple:** el comprador carga su tarjeta, toca "Pagar" y la página lo lleva a "tu pedido". Pero nadie le cobró: el pedido queda "sin pagar" y la mercadería queda apartada para siempre.
 - **Arreglo:** crear una acción de servidor que reciba los datos del Brick y cree el pago con el token del vendedor, con el monto que calcula el servidor y la referencia del pedido. La alternativa es usar el checkout con redirección de Mercado Pago. Probar en sandbox.
+
+> **Decidido (2026-10-29): redirección.** Se saca el Payment Brick y se manda al comprador al link de Checkout Pro, como el QR del POS. Ver "Orden sugerido de arreglos".
 
 ### C2 — La verificación de los avisos (webhooks) de Mercado Pago está mal armada, y sin ella cualquiera puede marcar pedidos como pagados ✔
 
@@ -421,7 +427,7 @@ Los avisos solo quedan en el detalle de la orden.
 **Promociones**
 - "Precio fijo" en toda la tienda está permitido: con un "500" mal cargado, una TV de $800.000 se vende a $500.
 - Un 100% de descuento también está permitido sin confirmación.
-- La sección de promos de la tienda muestra cada promo por separado y sugiere que se suman.
+- La sección de promos de la tienda muestra cada promo por separado y sugiere que se suman. ✅ Resuelto con D1: cada tarjeta dice si se suma o no.
 - El carrito de la tienda no guarda qué promo aplicó.
 - Las fechas de promo usan la zona horaria del navegador del dueño, y el fin es exclusivo.
 
@@ -450,7 +456,9 @@ Los avisos solo quedan en el detalle de la orden.
 
 Estas no son errores de código: hay que decidir qué se quiere.
 
-**D1 — ¿Las promos se suman?** Hoy **no**: gana la que deja el precio más bajo (`compute-effective-price.ts:49-58`).
+**D1 — ¿Las promos se suman?** ✅ RESUELTO (2026-10-29). Antes **no**: gana la que deja el precio más bajo (`compute-effective-price.ts:49-58`).
+
+> **Decidido (2026-10-29): opción (e).** Cada promo tiene la casilla "Se combina con otras promos", apagada por defecto. Las combinables se encadenan; si no, gana la mejor como hoy. ✅ Implementado (2026-10-29): `sales-d1-combinable-promotions.md`. Pruebas manuales: `pos-manual-test-plan.md`, sección D1.
 
 | Precio | Promos activas | Hoy | Si se encadenan | Si se suman los % |
 |---|---|---|---|---|
@@ -478,12 +486,24 @@ Estas no son errores de código: hay que decidir qué se quiere.
 
 ## Orden sugerido de arreglos
 
+> **Orden acordado el 2026-10-29** (reemplaza la lista original, que queda abajo). La tienda online **no va a tener formulario de tarjeta**: el Payment Brick se reemplaza por un botón "Pagar con Mercado Pago" que lleva al link de Checkout Pro, igual que el QR del POS (se reusa su preferencia, vencimiento y verificación). El comprador elige el medio dentro de Mercado Pago. Así, **C1 pasa a ser "sacar el Brick y redirigir"**, no crear pagos con tarjeta desde el servidor.
+>
+> 1. **POS:** C5, A1, A2 y A3. ✅ Hecho, falta la prueba manual. D1 (promos) también hecho.
+> 2. **A6, datos expuestos.** Plan en `sales-a6-buyer-data-exposure.md`, con decisiones pendientes.
+> 3. **Bloque 1, avisos de Mercado Pago:** arreglar las tareas programadas de Vercel, C2 (firma), A4 (pago equivocado), C3 (reintentos) y M19 (reembolso desde el panel de MP).
+> 4. **Bloque 2, cobro:** C1 (redirección a Checkout Pro), A5 (validación de la preferencia), M24 (cupones de efectivo) y M26 (volver a pagar).
+> 5. **Bloque 3, reservas y concurrencia:** C4 (vencimiento de reservas), M1, M2, M4, M23 y límite de pedidos o captcha.
+> 6. **Lotes:** A7, A8, A9 y A10, y después M9-M14.
+> 7. **El resto**, por impacto en el negocio.
+
+Lista original (2026-10-28):
+
 1. **Antes de abrir la tienda online con Mercado Pago:**
    - C1, C2 y C3: cobro con tarjeta, firma y reintentos (probar todo en sandbox);
    - A4 y A5: búsqueda del pago y validación de la preferencia;
    - A6: datos expuestos;
    - C4 + M1: vencimiento de reservas, límites y líneas duplicadas.
-2. **Antes de usar el POS a diario:** C5 (edición de producto), A1 y A2 (devoluciones) y A3 (timeout).
+2. **Antes de usar el POS a diario:** C5 (edición de producto), A1 y A2 (devoluciones) y A3 (timeout). ✅ Hecho el 2026-10-29, falta la prueba manual.
 3. **Lotes:** A7, A8, A9 y A10, y después M9-M14.
 4. **Concurrencia y seguridad interna:** M2, M4, M7, M29 y M20.
 5. **El resto de los medios**, por impacto en el negocio.

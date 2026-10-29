@@ -182,7 +182,7 @@ function PosPageContentBody() {
       price: variant.price,
       cost: 0,
       // Campaign price (display) — the cart preview confirms what is charged
-      ...(searchPrices[variant.id]?.saleEventId
+      ...(searchPrices[variant.id]?.eventName
         ? {
             eventPrice: searchPrices[variant.id].effectivePrice,
             activeEventName: searchPrices[variant.id].eventName ?? undefined,

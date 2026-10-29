@@ -154,8 +154,8 @@ export default async function ProductDetailPage({
     const resolved = eventPrices?.get(v.id);
     return {
       ...v,
-      activeEventPrice: resolved?.saleEventId ? resolved.effectivePrice : null,
-      activeEventName: resolved?.saleEventId ? resolved.eventName : null,
+      activeEventPrice: resolved?.eventName ? resolved.effectivePrice : null,
+      activeEventName: resolved?.eventName ?? null,
     };
   });
 

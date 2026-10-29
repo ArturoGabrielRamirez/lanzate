@@ -160,7 +160,7 @@ export function CheckoutForm({
       productId: item.productId,
       quantity: item.quantity,
       expectedUnitPrice: item.unitPrice,
-      expectedSaleEventId: item.saleEventId ?? null,
+      expectedSaleEventIds: item.saleEventIds ?? [],
     }))
   }
 

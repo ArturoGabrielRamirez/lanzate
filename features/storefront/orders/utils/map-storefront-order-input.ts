@@ -22,6 +22,7 @@ export function mapStorefrontOrderInput(input: CreateStorefrontOrderInput): Orde
       quantity: item.quantity,
       price: 0,
       expectedUnitPrice: item.expectedUnitPrice,
+      expectedSaleEventIds: item.expectedSaleEventIds,
       expectedSaleEventId: item.expectedSaleEventId,
     })),
     clientReferenceId: input.clientReferenceId,

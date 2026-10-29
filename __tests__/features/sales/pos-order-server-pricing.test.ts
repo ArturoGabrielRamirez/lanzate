@@ -165,21 +165,83 @@ describe('POS server pricing', () => {
 
     // The campaign name is saved per order line at sale time (receipt shows it)
     const created = await prisma.orderEvent.findFirstOrThrow({ where: { orderId: result.orderId, type: 'CREATED' } })
-    const lineCampaigns = (created.metadata as { lineCampaigns: Record<string, { saleEventId: string; name: string }> }).lineCampaigns
-    expect(lineCampaigns[order.items[0].id]).toEqual({ saleEventId: campaign.id, name: 'Finde 20%' })
+    const lineCampaigns = (created.metadata as { lineCampaigns: Record<string, Array<{ saleEventId: string; name: string }>> }).lineCampaigns
+    expect(lineCampaigns[order.items[0].id]).toEqual([{ saleEventId: campaign.id, name: 'Finde 20%' }])
 
     // Renaming the campaign later does not change what was saved
     await prisma.saleEvent.update({ where: { id: campaign.id }, data: { name: 'Otro nombre' } })
     const after = await prisma.orderEvent.findFirstOrThrow({ where: { orderId: result.orderId, type: 'CREATED' } })
-    expect((after.metadata as { lineCampaigns: Record<string, { name: string }> }).lineCampaigns[order.items[0].id].name).toBe('Finde 20%')
+    expect((after.metadata as { lineCampaigns: Record<string, Array<{ name: string }>> }).lineCampaigns[order.items[0].id][0].name).toBe('Finde 20%')
   })
 
   it('blocks with PROMO_ENDED when the campaign the cashier saw is gone', async () => {
+    // Legacy single-campaign field — what an offline sale queued before D1 sends
     await expectRejected(
       sale({
         items: [{ variantId, productId, quantity: 1, price: 1000, expectedUnitPrice: 800, expectedSaleEventId: 'ended-campaign' }],
         payments: [{ method: 'CASH', amount: 800 }],
         expectedTotal: 800,
+      }),
+      ORDER_ERROR_MESSAGES.PROMO_ENDED,
+    )
+  })
+
+  it('chains two combinable campaigns and saves both names on the line (D1)', async () => {
+    const startAt = new Date(Date.now() - 3600_000)
+    const store10 = await prisma.saleEvent.create({
+      data: { storeId, name: 'Tienda 10%', discountType: 'PERCENTAGE', value: new Prisma.Decimal(10), scope: 'ALL_STORE', combinable: true, startAt, createdAt: new Date(Date.now() - 7200_000) },
+    })
+    const product20 = await prisma.saleEvent.create({
+      data: {
+        storeId,
+        name: 'Remera 20%',
+        discountType: 'PERCENTAGE',
+        value: new Prisma.Decimal(20),
+        scope: 'SPECIFIC_PRODUCTS',
+        combinable: true,
+        startAt,
+        saleEventProducts: { create: { productId } },
+      },
+    })
+
+    const preview = await previewPosCartService({ storeId, branchId, items: [{ variantId, productId, quantity: 1 }], fulfillmentType: 'PICKUP', checkoutMode: 'PAID' })
+    expect(preview.lines[0].effectivePrice).toBe(720)
+    expect(preview.lines[0].saleEventIds).toEqual([store10.id, product20.id])
+    expect(preview.lines[0].eventName).toBe('Tienda 10% + Remera 20%')
+
+    const result = await createPosOrderService(userId, sale({
+      items: [{ variantId, productId, quantity: 1, price: 1000, expectedUnitPrice: 720, expectedSaleEventIds: preview.lines[0].saleEventIds }],
+      payments: [{ method: 'CASH', amount: 720 }],
+      expectedTotal: 720,
+    }))
+    const order = await prisma.order.findUniqueOrThrow({ where: { id: result.orderId }, include: { items: true } })
+
+    expect(order.total.toNumber()).toBe(720)
+    expect(order.discountTotal.toNumber()).toBe(280)
+    expect(order.items[0].price.toNumber()).toBe(720)
+
+    const created = await prisma.orderEvent.findFirstOrThrow({ where: { orderId: result.orderId, type: 'CREATED' } })
+    const lineCampaigns = (created.metadata as { lineCampaigns: Record<string, Array<{ saleEventId: string; name: string }>> }).lineCampaigns
+    expect(lineCampaigns[order.items[0].id]).toEqual([
+      { saleEventId: store10.id, name: 'Tienda 10%' },
+      { saleEventId: product20.id, name: 'Remera 20%' },
+    ])
+  })
+
+  it('blocks with PROMO_ENDED when one of two chained campaigns was paused (D1)', async () => {
+    const startAt = new Date(Date.now() - 3600_000)
+    const store10 = await prisma.saleEvent.create({
+      data: { storeId, name: 'Tienda 10%', discountType: 'PERCENTAGE', value: new Prisma.Decimal(10), scope: 'ALL_STORE', combinable: true, startAt, status: 'PAUSED' },
+    })
+    const all20 = await prisma.saleEvent.create({
+      data: { storeId, name: 'Finde 20%', discountType: 'PERCENTAGE', value: new Prisma.Decimal(20), scope: 'ALL_STORE', combinable: true, startAt },
+    })
+
+    await expectRejected(
+      sale({
+        items: [{ variantId, productId, quantity: 1, price: 1000, expectedUnitPrice: 720, expectedSaleEventIds: [store10.id, all20.id] }],
+        payments: [{ method: 'CASH', amount: 720 }],
+        expectedTotal: 720,
       }),
       ORDER_ERROR_MESSAGES.PROMO_ENDED,
     )
@@ -340,7 +402,7 @@ describe('POS cart preview', () => {
           quantity: 2,
           price: 1000,
           expectedUnitPrice: preview.lines[0].effectivePrice,
-          expectedSaleEventId: preview.lines[0].saleEventId,
+          expectedSaleEventIds: preview.lines[0].saleEventIds,
         }],
         payments: [{ method: 'CASH', amount: preview.totals.total }],
         expectedTotal: preview.totals.total,

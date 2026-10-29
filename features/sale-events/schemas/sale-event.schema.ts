@@ -42,6 +42,10 @@ const baseSaleEventSchema = {
       then: (schema) => schema.max(100, 'El porcentaje no puede superar 100%'),
     }),
 
+  // Chains with other combinable campaigns (D1). Only percentages chain — the
+  // data layer saves it off for a fixed price whatever the client sends.
+  combinable: yup.boolean().default(false),
+
   scope: yup
     .mixed<SaleEventScope>()
     .oneOf(VALID_SCOPES, 'Alcance inválido')

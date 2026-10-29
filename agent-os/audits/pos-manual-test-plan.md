@@ -551,6 +551,24 @@ Detalle: `agent-os/audits/sales-full-audit-2026-10-28.md`, punto A3. Antes, una 
 | T.3 | Devolver todo | En la venta de T.1, "Reembolsar" → "Seleccionar todo" → confirmar | Todo vuelve al stock | |
 | T.4 | Con vencimiento | Repetí T.1 sumando dos productos con lotes | Sale bien; los lotes bajan como antes | |
 
+## Auditoría 2026-10-28 · D1 — Promociones que se combinan
+
+Detalle: `agent-os/audits/sales-d1-combinable-promotions.md`. Antes, si dos promos aplicaban al mismo producto, siempre ganaba la más barata. Ahora se pueden marcar para que se encadenen.
+
+Preparación: una remera de $10.000 sin otras promos activas en la tienda.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| P.1 | Las de antes no cambian | Abrí cualquier promo que ya existía | La casilla "Se combina con otras promos" está apagada; los precios del POS y de la tienda son los de siempre | |
+| P.2 | Casilla y precio fijo | Creá una promo, elegí "Precio fijo" | La casilla queda deshabilitada y dice que un precio fijo no se combina. Volvé a "Porcentaje": se puede marcar | |
+| P.3 | Dos combinables | Creá "Tienda 10%" (toda la tienda) y "Remera 20%" (solo la remera), las dos con la casilla marcada | En la tabla de promos las dos muestran el chip "Combinable" | |
+| P.4 | POS | Cargá la remera en el POS | Sale $7.200, con "Tienda 10% + Remera 20%" en el carrito. Cobrá: el ticket y el detalle de la venta muestran los dos nombres y un descuento de $2.800 | |
+| P.5 | Solo una combinable | Editá "Tienda 10%" y desmarcá la casilla | La remera vuelve a $8.000 con "Remera 20%" solamente (gana la mejor, como antes) | |
+| P.6 | Tienda online | Volvé a marcar "Tienda 10%". En la tienda: ficha, carrito y checkout de la remera | Todos muestran $7.200 y los dos nombres; el pedido se guarda a $7.200 | |
+| P.7 | Promo pausada a mitad de camino | Con la remera en el carrito del POS a $7.200, pausá "Tienda 10%" desde otra pestaña y cobrá | Aviso de "la promo terminó"; al aceptarlo el precio pasa a $8.000 | |
+| P.8 | Sección de promos de la tienda | Mirá la sección "Promociones" del inicio de la tienda | Cada tarjeta dice si se suma a otras promos o no | |
+| P.9 | Tickets viejos | Abrí una venta con promo hecha antes de este cambio | Sigue mostrando su promo como antes | |
+
 ---
 
 ## Cruce POS ↔ tienda online

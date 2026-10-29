@@ -151,7 +151,7 @@ describe('validatePosPayments — offline replay', () => {
 })
 
 describe('detectPriceChanges', () => {
-  const line = { key: 'v1', productName: 'Remera básica', listPrice: 1000, effectivePrice: 1000, quantity: 1, saleEventId: null }
+  const line = { key: 'v1', productName: 'Remera básica', listPrice: 1000, effectivePrice: 1000, quantity: 1, saleEventIds: [] as string[] }
 
   it('reports nothing when the cashier sent no expectations', () => {
     expect(detectPriceChanges({ lines: [line], total: 1000 })).toEqual({ kind: null, differences: [] })
@@ -162,9 +162,27 @@ describe('detectPriceChanges', () => {
   })
 
   it('reports PROMO_ENDED when a line lost the campaign the cashier saw', () => {
-    const result = detectPriceChanges({ lines: [{ ...line, expectedUnitPrice: 800, expectedSaleEventId: 'e-20' }], expectedTotal: 800, total: 1000 })
+    const result = detectPriceChanges({ lines: [{ ...line, expectedUnitPrice: 800, expectedSaleEventIds: ['e-20'] }], expectedTotal: 800, total: 1000 })
     expect(result.kind).toBe('PROMO_ENDED')
     expect(result.differences).toEqual([{ key: 'v1', productName: 'Remera básica', expected: 800, charged: 1000 }])
+  })
+
+  it('reports PROMO_ENDED when one of two chained campaigns ended (D1)', () => {
+    const result = detectPriceChanges({
+      lines: [{ ...line, effectivePrice: 800, saleEventIds: ['e-20'], expectedUnitPrice: 720, expectedSaleEventIds: ['e-10', 'e-20'] }],
+      expectedTotal: 720,
+      total: 800,
+    })
+    expect(result.kind).toBe('PROMO_ENDED')
+  })
+
+  it('reports PRICES_CHANGED, not PROMO_ENDED, when a new campaign lowered the price', () => {
+    const result = detectPriceChanges({
+      lines: [{ ...line, effectivePrice: 720, saleEventIds: ['e-10', 'e-20'], expectedUnitPrice: 800, expectedSaleEventIds: ['e-20'] }],
+      expectedTotal: 800,
+      total: 720,
+    })
+    expect(result.kind).toBe('PRICES_CHANGED')
   })
 
   it('reports PRICES_CHANGED when the list price changed', () => {

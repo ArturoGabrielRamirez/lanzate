@@ -2838,7 +2838,8 @@
         "noEndDate": "Sin fecha de fin",
         "expiredProductsWarning": "Esta campaña incluye productos con stock vencido",
         "expiredProductsLink": "Ver vencimientos",
-        "targetsMore": "y {count} más"
+        "targetsMore": "y {count} más",
+        "combinable": "Combinable"
       },
       "actions": {
         "edit": "Editar",
@@ -2913,7 +2914,10 @@
         "variantsAll": "Todas las variantes",
         "variantsSome": "Elegir variantes",
         "variantsFilterPlaceholder": "Filtrar variantes…",
-        "variantsRequired": "Elegí al menos una variante"
+        "variantsRequired": "Elegí al menos una variante",
+        "combinable": "Se combina con otras promos",
+        "combinableHelp": "Si otra promo marcada aplica al mismo producto, los descuentos se encadenan. Si no, se aplica la de mejor precio.",
+        "combinableFixedPrice": "Un precio fijo no se combina con otras promos."
       },
       "flyer": {
         "title": "Generar flyer",
@@ -2926,7 +2930,10 @@
         "generateMenuItem": "Generar flyer"
       },
       "detail": {
-        "targets": "Productos"
+        "targets": "Productos",
+        "combinable": "Combinación",
+        "combinableYes": "Se combina con otras promos combinables",
+        "combinableNo": "No se combina: si hay otra promo, se aplica la de mejor precio"
       }
     },
     "productExpiry": {
@@ -5499,7 +5506,9 @@
       "fixedPrice": "Precio especial ${value}",
       "comboPrice": "Combo por ${value}",
       "validUntil": "Válido hasta {date}",
-      "ongoing": "Promoción activa"
+      "ongoing": "Promoción activa",
+      "combinable": "Se suma a otras promos combinables",
+      "notCombinable": "No se suma a otras promos"
     },
     "hero": {
       "defaultTitle": "Bienvenido a {name}",

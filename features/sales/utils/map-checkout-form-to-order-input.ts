@@ -37,7 +37,7 @@ export function mapCheckoutFormToOrderInput({
       price: item.price,
       // What the cashier saw — the server compares it, never charges it
       expectedUnitPrice: item.eventPrice ?? item.price,
-      expectedSaleEventId: item.saleEventId ?? null,
+      expectedSaleEventIds: item.saleEventIds ?? [],
     })),
     expectedTotal,
   }

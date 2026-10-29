@@ -16,12 +16,12 @@ export interface CartItem {
   productName: string
   sku: string
   imageUrl: string | null
-  /** Name of the active SaleEvent applied to unitPrice, when one qualifies. */
+  /** Name(s) of the SaleEvent(s) applied to unitPrice, joined with " + " when chained (D1). */
   eventName?: string | null
   /** Catalog price before any promo — shown struck through when it differs from unitPrice. */
   listPrice?: number
-  /** Id of the SaleEvent applied to unitPrice — sent to the server as expectedSaleEventId. */
-  saleEventId?: string | null
+  /** Ids of the SaleEvents applied to unitPrice — sent to the server as expectedSaleEventIds. */
+  saleEventIds?: string[]
 }
 
 /** One reconciled price, from a server-side revalidation against running SaleEvents. */
@@ -30,7 +30,7 @@ export interface CartPriceSync {
   unitPrice: number
   listPrice: number
   eventName: string | null
-  saleEventId: string | null
+  saleEventIds: string[]
 }
 
 // ── Cart state ────────────────────────────────────────────────────────────────

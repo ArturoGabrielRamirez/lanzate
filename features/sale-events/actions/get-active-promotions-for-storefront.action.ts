@@ -23,6 +23,7 @@ export async function getActivePromotionsForStorefrontAction(storeId: string) {
             discountType: event.discountType,
             scope: event.scope,
             value: event.value.toNumber(),
+            combinable: event.combinable,
             endAt: event.endAt?.toISOString() ?? null,
         }));
 

@@ -12,7 +12,8 @@ import type {
  * lines/totals without them are not compared.
  *
  * - PROMO_ENDED: some line was shown with a campaign that no longer applies
- *   and is now charged more (the campaign ended, was paused or changed).
+ *   and is now charged more (the campaign ended, was paused or changed). With
+ *   chained campaigns (D1), losing any one of them counts.
  * - PRICES_CHANGED: any other difference (list price, new campaign, tax, shipping).
  *
  * Compares in integer cents. Expectations are never used to charge.
@@ -35,7 +36,7 @@ export function detectPriceChanges({ lines, expectedTotal, total }: DetectPriceC
       charged: line.effectivePrice,
     })
 
-    const lostCampaign = !!line.expectedSaleEventId && line.saleEventId !== line.expectedSaleEventId
+    const lostCampaign = (line.expectedSaleEventIds ?? []).some((id) => !line.saleEventIds.includes(id))
     if (lostCampaign && chargedCents > expectedCents) promoEnded = true
   }
 

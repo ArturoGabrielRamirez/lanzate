@@ -44,7 +44,7 @@ export async function previewPosCartService({
       productId: line.item.productId,
       listPrice: line.listPrice,
       effectivePrice: line.effectivePrice,
-      saleEventId: line.saleEventId,
+      saleEventIds: line.saleEventIds,
       eventName: line.eventName,
     })),
     totals,

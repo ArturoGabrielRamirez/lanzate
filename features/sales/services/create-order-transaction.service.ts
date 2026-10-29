@@ -23,6 +23,7 @@ import type { OfflineSaleWarning } from '@/features/sales/types/pos-order-rules.
 import { checkPaymentMethodsAllowed } from '@/features/sales/utils/check-payment-methods-allowed'
 import { createOrderEventData } from '@/features/sales/utils/create-order-event-data'
 import { detectPriceChanges } from '@/features/sales/utils/detect-price-changes'
+import { getExpectedSaleEventIds } from '@/features/sales/utils/get-expected-sale-event-ids'
 import { buildLineCampaigns } from '@/features/sales/utils/line-campaigns'
 import { surchargeForBase } from '@/features/sales/utils/payment-surcharge'
 import { PosOrderError } from '@/features/sales/utils/pos-order-error'
@@ -214,9 +215,9 @@ export async function createOrderTransaction({
         listPrice: line.listPrice,
         effectivePrice: line.effectivePrice,
         quantity: line.item.quantity,
-        saleEventId: line.saleEventId,
+        saleEventIds: line.saleEventIds,
         expectedUnitPrice: line.item.expectedUnitPrice,
-        expectedSaleEventId: line.item.expectedSaleEventId,
+        expectedSaleEventIds: getExpectedSaleEventIds(line.item),
       })),
       expectedTotal: orderInput.expectedTotal,
       total: totals.total,

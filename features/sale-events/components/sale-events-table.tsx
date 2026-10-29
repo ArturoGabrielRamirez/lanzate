@@ -93,9 +93,16 @@ export function SaleEventsTable({
       header: t('table.discountType'),
       accessor: (row) => row.discountType,
       cell: (_value, row) => (
-        <Badge size="sm" variant={DISCOUNT_TYPE_BADGE_VARIANTS[row.discountType]}>
-          {t(`discountTypes.${row.discountType}` as Parameters<typeof t>[0])}
-        </Badge>
+        <span className="flex flex-wrap items-center gap-1">
+          <Badge size="sm" variant={DISCOUNT_TYPE_BADGE_VARIANTS[row.discountType]}>
+            {t(`discountTypes.${row.discountType}` as Parameters<typeof t>[0])}
+          </Badge>
+          {row.combinable && (
+            <Badge size="sm" variant="teal">
+              {t('table.combinable')}
+            </Badge>
+          )}
+        </span>
       ),
     },
     {

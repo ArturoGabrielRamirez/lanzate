@@ -47,8 +47,9 @@ export interface BundleSelectItem {
 
 export interface EffectivePriceResult {
   effectivePrice: number;
+  /** Names joined with " + " when combinable campaigns were chained (D1). */
   eventName: string;
-  saleEventId: string;
+  saleEventIds: string[];
 }
 
 export type RunningEventForPricing = Prisma.SaleEventGetPayload<{
@@ -72,12 +73,24 @@ export interface EffectivePriceInput {
   at?: Date;
 }
 
-/** Output of computeEffectivePrice. effectivePrice === listPrice when no campaign applies. */
+/** A campaign that priced a variant, in the order it was applied. */
+export interface AppliedSaleEvent {
+  id: string;
+  name: string;
+}
+
+/**
+ * Output of computeEffectivePrice. effectivePrice === listPrice when no campaign
+ * applies (then eventName is null and both lists are empty). Two or more
+ * applied events mean combinable campaigns were chained (D1).
+ */
 export interface EffectivePriceResolution {
   listPrice: number;
   effectivePrice: number;
+  /** Names joined with " + ", for display. */
   eventName: string | null;
-  saleEventId: string | null;
+  saleEventIds: string[];
+  appliedEvents: AppliedSaleEvent[];
 }
 
 /** Options for resolveEffectivePricesBatch / getRunningEventsForStoreData. */
@@ -98,6 +111,8 @@ export interface StorefrontPromotion {
   discountType: SaleEventDiscountType;
   scope: SaleEventScope;
   value: number;
+  /** Chains with other combinable promotions (D1) — told to the buyer on the card. */
+  combinable: boolean;
   endAt: string | null;
 }
 
