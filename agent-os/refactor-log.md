@@ -4,7 +4,7 @@
 
 **Cómo mantenerlo:** al mergear una rama de refactor, agregar una fila a la sección 3 y, si hubo una decisión nueva o una opción descartada, a la sección 4. Los análisis largos viven en `agent-os/audits/` y el plan de ramas en `agent-os/branch-plan.md`; este archivo es el resumen que enlaza todo.
 
-Última actualización: 2026-10-28, `dev` v0.105.18.
+Última actualización: 2026-10-29, `dev` v0.105.20.
 
 ---
 
@@ -134,6 +134,8 @@ Informe de origen (grep, no lectura línea a línea): `agent-os/audits/global-co
 | v0.105.18 | `feature/pos-mp-payment-verification` (Horacio, no es de la 3) | Rama del compañero: todo cobro de MercadoPago en el POS se verifica con el servidor antes de cerrar la venta; el QR vence al instante cuando deja de ser el que se usa; el cajero puede hacer coincidir una transferencia por alias en lugar de confirmar a ciegas. Sin migraciones; análisis en `agent-os/audits/pos-pending-mp-verification.md` |
 | v0.105.18 | `refactor/activity-log-details` (historial, rama 3) | El historial muestra qué pasó, no solo qué acción fue. Paso 1: stock fijado y transferido (`Stock fijado en 12`), ediciones en lote (`3 productos archivados`), cambios hechos por Navi y plan elegido; las entradas de inventario y de variante eliminada ahora llevan `storeId` y aparecen en el historial de la tienda (antes no); las variantes muestran `Producto · SKU` como entidad. Paso 2: al editar un producto, variante, sucursal o empleado se compara con el estado anterior y se guarda qué cambió (`Cambió: precio, SKU`, o permisos del empleado); el sueldo nunca se guarda. Nombres en letra normal y tooltip con el nombre completo. Sin migración |
 | (en revisión) | `refactor/spinner-and-skeletons` (3i, rama 3) | `Spinner` global: reemplaza los `Loader2` y `Loader` sueltos (43 usos en 22 archivos, incluido el botón con `isLoading`), los tres círculos armados con `border` (cuenta eliminada, restablecer contraseña, Navi) y el paquete que giraba en stock. Los `animate-pulse` a mano (pestañas del perfil, tres fallbacks de `Suspense` de páginas privadas, `PosSearchResultSkeleton` con colores `zinc` fijos y el skeleton de secciones del producto, que armaba una clase `h-${...}` que Tailwind no genera) pasan a `Skeleton`. La tienda pública no se tocó |
+| v0.105.19 | `fix/pos-mp-transfer-candidates-not-found` (Horacio, no es de la 3) | Arreglo del compañero: "Transferencias recibidas" del cobro con MercadoPago en el POS nunca encontraba una transferencia real. Incluye un test del servicio |
+| v0.105.20 | `fix/background-remover-use-image-disabled` | En el editor de imagen, tras quitar el fondo, "Usar imagen" quedaba deshabilitado hasta abrir la pestaña "Editar detalles": los canvas que exporta ese botón viven en esa pestaña, que no se montaba hasta entrar. Ahora se monta siempre (oculta mientras no está activa). Además, al guardar, la imagen sin fondo se exportaba de 1 píxel (en blanco): `optimizeCanvas` recibía la calidad (0.85) en el lugar del tamaño máximo; ahora recibe cada cosa en su lugar |
 
 ---
 
