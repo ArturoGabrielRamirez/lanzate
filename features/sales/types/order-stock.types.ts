@@ -33,6 +33,12 @@ export type StockWarning =
   | { code: 'BATCHES_SHORT'; productName: string; quantity: number }
   | { code: 'STOCK_SHORT'; productName: string; quantity: number }
 
+/** A variant's stock row at one branch. */
+export interface VariantBranchKey {
+  variantId: string
+  branchId: string
+}
+
 export interface DeductOrderStockInput {
   tx: PrismaTransactionClient
   orderId: string

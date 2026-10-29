@@ -74,5 +74,16 @@ export async function createOrderItemsData(input: CreateOrderItemsDataInput): Pr
     }
   })
 
-  return Promise.all(orderItemsData.map((data) => tx.orderItem.create({ data })))
+  // One INSERT for every line (audit A3: one create per line was a round trip
+  // each inside the sale's transaction). Postgres returns the rows in VALUES
+  // order; they're still matched back to `lines` by product, variant and
+  // quantity so the input-order contract above never depends on that.
+  const created = await tx.orderItem.createManyAndReturn({ data: orderItemsData })
+  const pending = [...created]
+  return orderItemsData.map((data) => {
+    const index = pending.findIndex(
+      (row) => row.productId === data.productId && row.variantId === data.variantId && row.quantity === data.quantity,
+    )
+    return pending.splice(index, 1)[0]
+  })
 }

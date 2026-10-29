@@ -1,15 +1,18 @@
-import { Prisma } from '@prisma/client'
+import { type Prisma } from '@prisma/client'
 
 import { getUnsellableBatchQuantitiesData } from '@/features/product-expiry/data/get-unsellable-batch-quantities.data'
 import { deductBatchInventoryFifo } from '@/features/product-expiry/utils/deduct-batch-inventory-fifo'
 import { computeSellableStock } from '@/features/product-expiry/utils/plan-batch-movements'
 import { ORDER_ERROR_MESSAGES } from '@/features/sales/constants/messages'
-import { consumeReservationById } from '@/features/sales/data/consume-reservation-by-id.data'
+import { applyVariantInventoryDeltasData } from '@/features/sales/data/apply-variant-inventory-deltas.data'
+import { consumeReservationsByIdsData } from '@/features/sales/data/consume-reservations-by-ids.data'
 import { listOrderReservations } from '@/features/sales/data/list-order-reservations.data'
-import { sumActiveReservedQuantity } from '@/features/sales/data/sum-active-reserved-quantity.data'
+import { lockVariantInventoriesData } from '@/features/sales/data/lock-variant-inventories.data'
+import { sumActiveReservedQuantitiesData } from '@/features/sales/data/sum-active-reserved-quantities.data'
 import type { DeductOrderStockInput, StockWarning } from '@/features/sales/types/order-stock.types'
 import { createOrderEventData } from '@/features/sales/utils/create-order-event-data'
 import { PosOrderError } from '@/features/sales/utils/pos-order-error'
+import { variantBranchKey } from '@/features/sales/utils/variant-branch-key'
 
 /**
  * Deduct Order Stock (data layer)
@@ -37,6 +40,11 @@ import { PosOrderError } from '@/features/sales/utils/pos-order-error'
  * Expired units sold, or lots that couldn't cover the sale, are recorded on the
  * order (NOTE_ADDED event, metadata.stockWarnings) instead of a console warning.
  *
+ * Round trips (audit A3): the reads, locks, stock updates and movements are
+ * done for all variants at once — a few queries per sale instead of ~8 per
+ * cart line, which ran a 10-line sale past the transaction timeout. Only the
+ * lot consumption of expiry-tracked products still goes item by item.
+ *
  * Must be called inside a prisma.$transaction.
  */
 export async function deductOrderStockData(input: DeductOrderStockInput): Promise<StockWarning[]> {
@@ -60,40 +68,50 @@ export async function deductOrderStockData(input: DeductOrderStockInput): Promis
   const warnings: StockWarning[] = []
 
   const variantIds = Array.from(new Set(items.map((i) => i.variantId!))).sort()
+  const variantRows = await tx.productVariant.findMany({
+    where: { id: { in: variantIds } },
+    select: { id: true, trackInventory: true, product: { select: { trackInventory: true, tracksExpiry: true } } },
+  })
+  const variantById = new Map(variantRows.map((v) => [v.id, v]))
 
-  for (const variantId of variantIds) {
+  // One entry per variant this call deducts, in variant order
+  const plan = variantIds.flatMap((variantId) => {
     const variantItems = items.filter((i) => i.variantId === variantId)
-    const quantity = variantItems.reduce((sum, i) => sum + i.quantity, 0)
-    const productName = variantItems[0].productNameSnapshot
     const reservation = reservations.find((r) => r.variant_id === variantId)
-    if (reservedOnly && !reservation) continue
-    const stockBranchId = reservation?.branch_id ?? branchId
+    if (reservedOnly && !reservation) return []
+    const variant = variantById.get(variantId)
+    return [{
+      variantId,
+      variantItems,
+      quantity: variantItems.reduce((sum, i) => sum + i.quantity, 0),
+      productName: variantItems[0].productNameSnapshot,
+      reservation,
+      stockBranchId: reservation?.branch_id ?? branchId,
+      tracked: !!variant && variant.product.trackInventory && variant.trackInventory,
+      tracksExpiry: !!variant?.product.tracksExpiry,
+    }]
+  })
+  const tracked = plan.filter((entry) => entry.tracked)
+  const pairs = tracked.map((entry) => ({ variantId: entry.variantId, branchId: entry.stockBranchId }))
 
-    const variant = await tx.productVariant.findUnique({
-      where: { id: variantId },
-      select: { trackInventory: true, product: { select: { trackInventory: true, tracksExpiry: true } } },
-    })
-    const tracked = !!variant && variant.product.trackInventory && variant.trackInventory
-    if (!tracked) {
-      if (reservation) await consumeReservationById(tx, reservation.id)
-      continue
-    }
-    const tracksExpiry = variant.product.tracksExpiry
+  // Lock every stock row first (sorted, one query), then read what each needs
+  const stockByKey = await lockVariantInventoriesData(tx, pairs)
+  const reservedByKey = await sumActiveReservedQuantitiesData(tx, pairs)
+  const lotsByKey = new Map<string, { held: number; expired: number }>()
+  const expiryBranches = Array.from(new Set(tracked.filter((e) => e.tracksExpiry).map((e) => e.stockBranchId)))
+  for (const lotBranchId of expiryBranches) {
+    const expiryVariantIds = tracked.filter((e) => e.tracksExpiry && e.stockBranchId === lotBranchId).map((e) => e.variantId)
+    const lots = await getUnsellableBatchQuantitiesData(expiryVariantIds, lotBranchId, tx)
+    for (const [variantId, entry] of lots) lotsByKey.set(variantBranchKey(variantId, lotBranchId), entry)
+  }
 
-    await tx.$executeRaw(
-      Prisma.sql`SELECT 1 FROM variant_inventory WHERE variant_id = ${variantId} AND branch_id = ${stockBranchId} FOR UPDATE`
-    )
-
-    const inventory = await tx.variantInventory.findUnique({
-      where: { variantId_branchId: { variantId, branchId: stockBranchId } },
-      select: { quantity: true },
-    })
-    const stock = inventory?.quantity ?? 0
-    const reservedByOthers =
-      (await sumActiveReservedQuantity(tx, variantId, stockBranchId)) - (reservation?.quantity ?? 0)
-    const lots = tracksExpiry
-      ? (await getUnsellableBatchQuantitiesData([variantId], stockBranchId, tx)).get(variantId)
-      : undefined
+  // Validate every line before writing anything — same checks and errors, in the same order
+  const deductions = tracked.map((entry) => {
+    const { variantId, quantity, productName, reservation, stockBranchId } = entry
+    const key = variantBranchKey(variantId, stockBranchId)
+    const stock = stockByKey.get(key) ?? 0
+    const reservedByOthers = (reservedByKey.get(key) ?? 0) - (reservation?.quantity ?? 0)
+    const lots = entry.tracksExpiry ? lotsByKey.get(key) : undefined
     const held = lots?.held ?? 0
     const expired = lots?.expired ?? 0
 
@@ -128,15 +146,20 @@ export async function deductOrderStockData(input: DeductOrderStockInput): Promis
       }
     }
 
-    if (deduct > 0) {
-      await tx.variantInventory.update({
-        where: { variantId_branchId: { variantId, branchId: stockBranchId } },
-        data: { quantity: { decrement: deduct } },
-      })
-    }
-
     // Good units this sale may take: the rest cover other orders' reservations
-    let goodCap = Math.max(0, stock - held - expired - Math.max(0, reservedByOthers))
+    const goodCap = Math.max(0, stock - held - expired - Math.max(0, reservedByOthers))
+    return { entry, deduct, goodCap }
+  })
+
+  await applyVariantInventoryDeltasData(
+    tx,
+    deductions.map(({ entry, deduct }) => ({ variantId: entry.variantId, branchId: entry.stockBranchId, delta: -deduct })),
+  )
+
+  const movements: Prisma.InventoryMovementCreateManyInput[] = []
+  for (const { entry, deduct, goodCap: initialGoodCap } of deductions) {
+    const { variantId, variantItems, productName, stockBranchId, tracksExpiry } = entry
+    let goodCap = initialGoodCap
     let left = deduct
     let fromExpired = 0
     let missing = 0
@@ -146,16 +169,14 @@ export async function deductOrderStockData(input: DeductOrderStockInput): Promis
       if (itemQuantity <= 0) break
       left -= itemQuantity
 
-      await tx.inventoryMovement.create({
-        data: {
-          variantId,
-          branchId: stockBranchId,
-          type: 'SALE_DEDUCT',
-          quantityDelta: -itemQuantity,
-          orderId,
-          orderItemId: item.id,
-          createdByUserId,
-        },
+      movements.push({
+        variantId,
+        branchId: stockBranchId,
+        type: 'SALE_DEDUCT',
+        quantityDelta: -itemQuantity,
+        orderId,
+        orderItemId: item.id,
+        createdByUserId,
       })
 
       if (tracksExpiry) {
@@ -177,9 +198,15 @@ export async function deductOrderStockData(input: DeductOrderStockInput): Promis
       warnings.push({ code: 'EXPIRED_UNITS_SOLD', productName, quantity: fromExpired, confirmed: confirmExpiredVariantIds.includes(variantId) })
     }
     if (missing > 0) warnings.push({ code: 'BATCHES_SHORT', productName, quantity: missing })
-
-    if (reservation) await consumeReservationById(tx, reservation.id)
   }
+
+  if (movements.length > 0) await tx.inventoryMovement.createMany({ data: movements })
+
+  // Untracked variants just release their hold; tracked ones consumed it above
+  await consumeReservationsByIdsData(
+    tx,
+    plan.flatMap((entry) => (entry.reservation ? [entry.reservation.id] : [])),
+  )
 
   if (warnings.length > 0) {
     await tx.orderEvent.create({
