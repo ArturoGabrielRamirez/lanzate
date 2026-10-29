@@ -66,7 +66,7 @@ export function BackgroundRemoverView({ file, onComplete, onCancel }: Background
     if (!editor.refs.canvasRef.current) return
     setIsExporting(true)
     try {
-      const blob = await optimizeCanvas(editor.refs.canvasRef.current, IMAGE_EXPORT_QUALITY)
+      const blob = await optimizeCanvas(editor.refs.canvasRef.current, undefined, IMAGE_EXPORT_QUALITY)
       const outputFile = new File([blob], `bg-removed_${Date.now()}.webp`, {
         type: 'image/webp',
         lastModified: Date.now(),
