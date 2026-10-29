@@ -166,6 +166,8 @@ Esto importa tanto como los errores: estas partes **se pueden dar por seguras**.
 - **En simple:** un cliente compró A, B y C, y devuelve solo B. El cajero carga la devolución de B y deja el switch como viene: el sistema suma al stock A, B y C. Ahora el sistema cree que hay 2 unidades que en realidad no existen, y se pueden vender.
 - **Arreglo:** que la devolución pida qué productos y qué cantidades vuelven, y que el switch arranque apagado cuando el monto es menor al total.
 
+> **Pendiente (decidido 2026-10-29): devoluciones parciales por Mercado Pago.** Hoy `process-mp-refund.service.ts` manda `body: {}` a la API, o sea que siempre devuelve el cobro completo. Se quiere poder devolver un monto parcial por MP (`body: { amount }`). Queda fuera de A1 porque cambia cómo se detectan duplicados: `findMpApiRefundData` corta con `ALREADY_REFUNDED` ante cualquier devolución exitosa, y `findRecordedMpRefundData` y el webhook asumen una sola devolución por pago (ver A2). Hacerlo como un punto propio, después de A1.
+
 ### A2 — Dos devoluciones al mismo tiempo pueden devolver más plata de la cobrada ✔ — ✅ RESUELTO (2026-10-29)
 
 > **Resuelto.** Los tres lugares que graban devoluciones bloquean la orden (`lockOrderForUpdateData`) antes de calcular el saldo:
