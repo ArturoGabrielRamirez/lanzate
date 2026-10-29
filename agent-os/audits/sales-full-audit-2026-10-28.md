@@ -160,7 +160,16 @@ Esto importa tanto como los errores: estas partes **se pueden dar por seguras**.
 
 ## 🟠 Altos
 
-### A1 — Una devolución parcial repone TODOS los productos de la venta ✔
+### A1 — Una devolución parcial repone TODOS los productos de la venta ✔ — ✅ RESUELTO (2026-10-29)
+
+> **Resuelto.** La devolución pide qué productos y cuántas unidades vuelven, y solo eso se repone:
+> - **Diálogo** (`order-refund-dialog.tsx` + `refund-items-picker.tsx`): lista las líneas de la venta agrupadas por producto, como el selector de campañas. Cada línea tiene casilla y cantidad con − y + (hasta lo que queda por devolver); las ya devueltas se ven pero no se pueden marcar. El monto se propone solo (`computeSuggestedRefundAmount`: lo marcado al precio cobrado; si no se marca nada o se marca todo, el saldo completo) y se puede editar. El switch "Vuelven al stock" aparece solo si lo marcado maneja stock.
+> - **Base:** tabla nueva `OrderRefundItem` (línea, unidades, monto, si volvió al stock). Lo devuelto por línea es el mayor entre esa tabla y los movimientos `RETURN_RESTOCK`, así las devoluciones de antes tampoco se repiten.
+> - **Servidor:** `createOrderRefundService` y `processMpRefundService` validan las líneas bajo el candado de la orden (`resolveRefundItems`: de esta venta, enteros ≥ 1, sin pasarse). La de Mercado Pago valida antes de pedir la plata a MP.
+> - **Bug encontrado y arreglado:** `restockOrderInventoryData` tomaba la cantidad pedida como tope acumulado (`min(pedido, descontado) − ya repuesto`): una segunda devolución parcial reponía de menos. Ahora es `min(pedido, descontado − ya repuesto)`.
+> - **También:** el botón "Reembolsar" queda mientras haya saldo (hallazgo de abajo); el comprobante de devolución lista solo lo devuelto y suma las devoluciones manuales (antes contaba solo las que tenían pago asociado, y el botón para imprimirlo no aparecía tras una devolución manual); el detalle de la venta muestra "Devueltas N" por línea.
+>
+> Tests: `__tests__/features/sales/refund-items.integration.test.ts` (10 casos contra la base) y `refund-selection.test.ts` (5, cálculos). Pruebas manuales: `pos-manual-test-plan.md`, sección A1.
 
 - **Técnico:** en `order-refund-dialog.tsx:149,167,218,226`, el switch "productos devueltos" arranca activado y se traduce en `RESTOCK_ALL`. `create-order-refund.service.ts:63-81` repone entonces `order.items` completo. La interfaz nunca ofrece `RESTOCK_ITEMS` y no existe la devolución de una cantidad parcial de un mismo producto. Lo mismo pasa con la devolución por Mercado Pago.
 - **En simple:** un cliente compró A, B y C, y devuelve solo B. El cajero carga la devolución de B y deja el switch como viene: el sistema suma al stock A, B y C. Ahora el sistema cree que hay 2 unidades que en realidad no existen, y se pueden vender.

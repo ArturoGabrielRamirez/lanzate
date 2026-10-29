@@ -521,6 +521,25 @@ Detalle: `agent-os/audits/sales-full-audit-2026-10-28.md`, punto C5.
 | S.13 | Navi | Pedile a Navi que cambie el stock de un producto simple con stock en una sola sucursal | Se cambia y queda un movimiento de ajuste con la nota "Navi" | |
 | S.14 | Desde todas las entradas | Abrí "Editar producto" desde el lápiz de la tarjeta de detalle del producto, desde el lápiz de la barra de la tienda (escritorio y el menú en celular) y desde la fila del listado | En las cuatro aparece "Ajustar stock" al lado del stock (con el empleado sin permiso, el aviso de S.11) | |
 
+## Auditoría 2026-10-28 · A1 — Devolver productos y unidades puntuales
+
+Detalle: `agent-os/audits/sales-full-audit-2026-10-28.md`, punto A1. El diálogo está en el detalle de la venta → "Reembolsar" (o la tecla R).
+
+**Preparación:** una venta del POS pagada en efectivo con **3 Remeras** (talle M), **1 Remera** talle S y **1 Pantalón**. Anotá el stock de cada uno antes de empezar. Si podés, una segunda venta igual pagada con Mercado Pago.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| D.1 | La lista | Abrí "Reembolsar" | Aparecen "Remera" con sus dos talles abajo y "Pantalón" en una sola fila. Cada fila dice "Compró N". Nada viene marcado y el monto es el total cobrado | |
+| D.2 | Unidades sueltas | Marcá Remera M y bajala a 1 con el − | El monto pasa a lo que se cobró una remera. Aparece "Vuelven al stock" prendido | |
+| D.3 | Confirmar parcial | Con D.2, Confirmar devolución | Se suma **1** remera M al stock. La talle S y el pantalón no cambian. En el detalle, la línea dice "Devueltas 1" | |
+| D.4 | Segunda visita | Volvé a "Reembolsar" (el botón sigue estando) | Remera M dice "Compró 3 · devolvió 1" y el − y + no pasan de 2 | |
+| D.5 | Monto a mano | Marcá el pantalón, cambiá el monto a otro número | Aparece "Según lo seleccionado: $X" con "Usar ese monto". Al tocarlo vuelve el monto sugerido | |
+| D.6 | Sin volver al stock | Marcá el pantalón, apagá "Vuelven al stock", confirmá | El stock del pantalón no cambia, pero en una nueva devolución ya figura "Ya devuelto" | |
+| D.7 | Solo plata | Sin marcar nada, devolvé un monto chico | Dice que se registra solo la devolución de dinero; no cambia ningún stock | |
+| D.8 | Todo | Marcá "Seleccionar todo" en una venta nueva | El monto es el saldo completo (incluye envío o recargo si hubo). Al confirmar vuelve todo al stock | |
+| D.9 | Comprobante | Después de D.3, "Imprimir comprobante de devolución" | Lista solo la remera devuelta, con 1 unidad, y el total devuelto | |
+| D.10 | Mercado Pago | En la venta pagada con MP, "Reembolsar" → marcá solo el pantalón → confirmá | MP devuelve el cobro completo; solo el pantalón vuelve al stock | |
+
 ---
 
 ## Cruce POS ↔ tienda online
