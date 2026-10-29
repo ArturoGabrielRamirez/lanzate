@@ -1,6 +1,7 @@
 'use server'
 
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants'
+import { STOCK_TRANSACTION_OPTIONS } from '@/features/global/constants/transaction.constants'
 import { insertActivityLog } from '@/features/global/data/insert-activity-log.data'
 import { createOrderRefundItemsData } from '@/features/sales/data/create-order-refund-items.data'
 import { createOrderRefundData } from '@/features/sales/data/create-order-refund.data'
@@ -110,7 +111,7 @@ export async function createOrderRefundService(input: CreateOrderRefundInput) {
       refund: createdRefund,
       order: { ...order, paymentStatus: newPaymentStatus },
     }
-  }).then((result) => {
+  }, STOCK_TRANSACTION_OPTIONS).then((result) => {
     void (async () => {
       try {
         await insertActivityLog({

@@ -3,6 +3,7 @@
 import { Prisma } from '@prisma/client'
 
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants'
+import { STOCK_TRANSACTION_OPTIONS } from '@/features/global/constants/transaction.constants'
 import { insertActivityLog } from '@/features/global/data/insert-activity-log.data'
 import { ORDER_ERROR_MESSAGES } from '@/features/sales/constants/messages'
 import { MANUAL_PAYMENT_METHOD_VALUES } from '@/features/sales/constants/payment-methods'
@@ -116,7 +117,7 @@ export async function addOrderPaymentService(
       select: { paymentStatus: true },
     })
     paymentStatus = updated?.paymentStatus ?? 'UNPAID'
-  })
+  }, STOCK_TRANSACTION_OPTIONS)
 
   if (reference?.trim() && recorded > 0) {
     await updatePaymentReferenceData(orderId, recorded, reference.trim())

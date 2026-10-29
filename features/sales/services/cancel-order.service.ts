@@ -3,6 +3,7 @@
 import { Prisma } from '@prisma/client'
 
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants'
+import { STOCK_TRANSACTION_OPTIONS } from '@/features/global/constants/transaction.constants'
 import { insertActivityLog } from '@/features/global/data/insert-activity-log.data'
 import { cancelOrderFulfillmentsData } from '@/features/sales/data/cancel-order-fulfillments.data'
 import { insertOrderEventData } from '@/features/sales/data/insert-order-event.data'
@@ -102,7 +103,7 @@ export async function cancelOrderService(input: CancelOrderInput) {
       )
 
       return { order: updated, storeId: order.storeId, alreadyCancelled: false as const }
-    })
+    }, STOCK_TRANSACTION_OPTIONS)
     .catch(async (error) => {
       if (!isOrderAlreadyCancelledConflict(error)) throw error
 

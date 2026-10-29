@@ -1,5 +1,6 @@
 import { PaymentRefund } from 'mercadopago'
 
+import { STOCK_TRANSACTION_OPTIONS } from '@/features/global/constants/transaction.constants'
 import { createMpApiRefundData } from '@/features/marketplace/data/create-mp-api-refund.data'
 import { findCapturedMpOrderPaymentData } from '@/features/marketplace/data/find-captured-mp-order-payment.data'
 import { findMpApiRefundData } from '@/features/marketplace/data/find-mp-api-refund.data'
@@ -119,7 +120,7 @@ export async function processMpRefundService(
       }
 
       await recalculateOrderPaymentStatus(tx, orderId)
-    })
+    }, STOCK_TRANSACTION_OPTIONS)
 
     return { mpRefundId }
   } catch (err) {
@@ -133,7 +134,7 @@ export async function processMpRefundService(
           await createMpApiRefundData(refundInput, 'SUCCEEDED', tx)
         }
         await recalculateOrderPaymentStatus(tx, orderId)
-      })
+      }, STOCK_TRANSACTION_OPTIONS)
       throw new Error('ALREADY_REFUNDED')
     }
 

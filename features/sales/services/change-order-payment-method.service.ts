@@ -3,6 +3,7 @@
 import { Prisma } from '@prisma/client'
 
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants'
+import { STOCK_TRANSACTION_OPTIONS } from '@/features/global/constants/transaction.constants'
 import { insertActivityLog } from '@/features/global/data/insert-activity-log.data'
 import { ORDER_ERROR_MESSAGES } from '@/features/sales/constants/messages'
 import { getPosOrderContextData } from '@/features/sales/data/get-pos-order-context.data'
@@ -112,7 +113,7 @@ export async function changeOrderPaymentMethodService(
       to: { method: newMethod, paymentStatus: newPaymentStatus, paidTotal: 0 },
     })
     await tx.orderEvent.create({ data: eventData })
-  })
+  }, STOCK_TRANSACTION_OPTIONS)
 
   try {
     void insertActivityLog({

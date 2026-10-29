@@ -2,6 +2,7 @@
 
 import { Prisma } from "@prisma/client";
 
+import { STOCK_TRANSACTION_OPTIONS } from '@/features/global/constants/transaction.constants';
 import type { PrismaTransactionClient } from "@/features/global/types";
 import { LOW_STOCK_DEFAULT_THRESHOLD } from "@/features/products/constants";
 import { PRODUCT_ERROR_MESSAGES } from "@/features/products/constants/messages";
@@ -206,7 +207,7 @@ export async function transferInventoryData(input: TransferInventoryDataInput) {
       source: sourceInventory,
       destination: destinationInventory,
     };
-  });
+  }, STOCK_TRANSACTION_OPTIONS);
 }
 
 /**
@@ -337,5 +338,5 @@ export async function transferInventoryWithBatchesData(
       source: sourceInventory,
       destination: destinationInventory,
     };
-  });
+  }, STOCK_TRANSACTION_OPTIONS);
 }

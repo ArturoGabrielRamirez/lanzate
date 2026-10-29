@@ -1,8 +1,8 @@
 import { Prisma } from '@prisma/client';
 
+import { STOCK_TRANSACTION_OPTIONS } from '@/features/global/constants/transaction.constants';
 import { LOW_STOCK_DEFAULT_THRESHOLD } from '@/features/products/constants';
 import { PRODUCT_ERROR_MESSAGES } from '@/features/products/constants/messages';
-import { STOCK_ADJUSTMENT_TRANSACTION_OPTIONS } from '@/features/products/constants/stock-adjustment.constants';
 import type { AdjustVariantStockDataInput, AppliedStockAdjustment } from '@/features/products/types/inventory.types';
 import { stockAdjustmentError } from '@/features/products/utils/stock-adjustment-error';
 import { sumActiveReservedQuantity } from '@/features/sales/data/sum-active-reserved-quantity.data';
@@ -102,5 +102,5 @@ export async function adjustVariantStockData({
     }
 
     return applied;
-  }, STOCK_ADJUSTMENT_TRANSACTION_OPTIONS);
+  }, STOCK_TRANSACTION_OPTIONS);
 }

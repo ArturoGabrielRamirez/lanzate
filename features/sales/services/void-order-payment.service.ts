@@ -1,6 +1,7 @@
 'use server'
 
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants'
+import { STOCK_TRANSACTION_OPTIONS } from '@/features/global/constants/transaction.constants'
 import { insertActivityLog } from '@/features/global/data/insert-activity-log.data'
 import { ORDER_ERROR_MESSAGES } from '@/features/sales/constants/messages'
 import { voidOrderPaymentData } from '@/features/sales/data/void-order-payment.data'
@@ -36,7 +37,7 @@ export async function voidOrderPaymentService(
   await prisma.$transaction(async (tx) => {
     const result = await voidOrderPaymentData({ tx, orderId, paymentId, actorUserId: userId })
     newPaymentStatus = result.newPaymentStatus
-  })
+  }, STOCK_TRANSACTION_OPTIONS)
 
   try {
     void insertActivityLog({

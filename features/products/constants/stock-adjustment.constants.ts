@@ -21,13 +21,6 @@ export const STOCK_ADJUSTMENT_MAX_QUANTITY = 1_000_000
 
 export const STOCK_ADJUSTMENT_NOTE_MAX_LENGTH = 500
 
-/**
- * Prisma's interactive-transaction default (5 s) is shorter than the 10 s
- * lock_timeout: a wait on a row a sale is holding would surface as a generic
- * "transaction expired" instead of the lock error (audit A3).
- */
-export const STOCK_ADJUSTMENT_TRANSACTION_OPTIONS = { timeout: 15000, maxWait: 5000 }
-
 /** Note on the movement when Navi (the AI assistant) changes stock. */
 export const NAVI_STOCK_ADJUSTMENT_NOTE = 'Navi'
 

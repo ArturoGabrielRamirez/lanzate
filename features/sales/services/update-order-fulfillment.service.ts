@@ -1,3 +1,4 @@
+import { STOCK_TRANSACTION_OPTIONS } from '@/features/global/constants/transaction.constants';
 import { maybeCompleteOrderLifecycle } from '@/features/sales/data/maybe-complete-order-lifecycle.data';
 import { updateOrderFulfillmentData } from '@/features/sales/data/update-order-fulfillment.data';
 import { validateFulfillmentSubStatus } from '@/features/sales/services/validate-fulfillment-substatus.service';
@@ -81,5 +82,5 @@ export async function updateOrderFulfillmentService(
 
     // 6. Try to complete order if this was the last pending step
     await maybeCompleteOrderLifecycle(tx, orderId);
-  });
+  }, STOCK_TRANSACTION_OPTIONS);
 }

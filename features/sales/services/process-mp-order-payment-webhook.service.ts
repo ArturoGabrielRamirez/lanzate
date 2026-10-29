@@ -1,6 +1,7 @@
 import { getMercadoPagoPayment } from '@/features/billing/utils/getMercadoPagoPayment'
 import { mapMpStatusToOrderPaymentStatus } from '@/features/billing/utils/mapMpStatusToOrderPaymentStatus'
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants'
+import { STOCK_TRANSACTION_OPTIONS } from '@/features/global/constants/transaction.constants'
 import { insertActivityLog } from '@/features/global/data/insert-activity-log.data'
 import { findStoreByMpSellerUserIdData } from '@/features/marketplace/data/find-store-by-mp-seller-user-id.data'
 import { decryptToken } from '@/features/marketplace/utils/token-encryption'
@@ -232,7 +233,7 @@ export async function processMpOrderPaymentWebhookService(
         })()
       }
     }
-  })
+  }, STOCK_TRANSACTION_OPTIONS)
 
   if (chargebackDetails) {
     notifyOrderChargebackService(chargebackDetails).catch((e) =>
