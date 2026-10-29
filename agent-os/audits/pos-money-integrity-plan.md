@@ -70,6 +70,7 @@ Forma de trabajo: **un punto por vez** → lo planificamos en detalle → lo apr
   - Que el QR venza de verdad.
   - Guardar la referencia del pago.
   - Plan: `agent-os/audits/pos-pending-mp-verification.md`.
+- **Reservas de la tienda online que nunca vencen.** Un pedido online sin pagar bloquea stock para siempre, también en el POS desde el punto 11. Además, la grilla de la tienda usa el stock crudo y MP permite pagar pedidos cancelados o ya cobrados. Plan: `agent-os/audits/pos-pending-reservation-expiry.md`.
 - **Mobile del POS.**
   - "Cobrar" y escanear fijos en pantalla.
   - Botones del carrito más grandes.
