@@ -97,7 +97,9 @@ export async function restockOrderInventoryData(
     const deducted = deductedByItem.get(item.orderItemId)
     if (!deducted) continue
 
-    const remaining = Math.min(item.quantity, deducted.quantity) - (restockedByItem.get(item.orderItemId) ?? 0)
+    // `item.quantity` is what THIS call restocks (a refund may return part of a line),
+    // capped by what the sale deducted minus what earlier refunds/cancellations put back
+    const remaining = Math.min(item.quantity, deducted.quantity - (restockedByItem.get(item.orderItemId) ?? 0))
     if (remaining <= 0) continue
 
     const branchId = deducted.branchId
