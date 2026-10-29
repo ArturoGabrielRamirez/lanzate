@@ -540,6 +540,17 @@ Detalle: `agent-os/audits/sales-full-audit-2026-10-28.md`, punto A1. El diálogo
 | D.9 | Comprobante | Después de D.3, "Imprimir comprobante de devolución" | Lista solo la remera devuelta, con 1 unidad, y el total devuelto | |
 | D.10 | Mercado Pago | En la venta pagada con MP, "Reembolsar" → marcá solo el pantalón → confirmá | MP devuelve el cobro completo; solo el pantalón vuelve al stock | |
 
+## Auditoría 2026-10-28 · A3 — Ventas con muchos productos
+
+Detalle: `agent-os/audits/sales-full-audit-2026-10-28.md`, punto A3. Antes, una venta de unos 10 productos podía fallar con "error al procesar".
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| T.1 | Carrito grande | En el POS, cargá 15 a 20 productos distintos y cobrá en efectivo | La venta sale de una; cada producto baja su stock en lo vendido | |
+| T.2 | Uno sin stock | Repetí T.1 con un producto con más unidades que su stock | Avisa qué producto no alcanza y no descuenta nada de los demás | |
+| T.3 | Devolver todo | En la venta de T.1, "Reembolsar" → "Seleccionar todo" → confirmar | Todo vuelve al stock | |
+| T.4 | Con vencimiento | Repetí T.1 sumando dos productos con lotes | Sale bien; los lotes bajan como antes | |
+
 ---
 
 ## Cruce POS ↔ tienda online

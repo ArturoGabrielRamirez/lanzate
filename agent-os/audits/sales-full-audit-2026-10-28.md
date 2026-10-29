@@ -192,7 +192,16 @@ Esto importa tanto como los errores: estas partes **se pueden dar por seguras**.
 - **En simple:** una venta de $1.000; dos empleados (o dos pestañas, o un doble clic) cargan una devolución de $1.000 a la vez, y el sistema registra $2.000 devueltos.
 - **Arreglo:** bloquear la orden (`SELECT … FOR UPDATE`) como primer paso de la devolución, antes de calcular el saldo.
 
-### A3 — La operación de venta tiene 5 segundos de límite, menos que la espera del candado (10 s) ✔
+### A3 — La operación de venta tiene 5 segundos de límite, menos que la espera del candado (10 s) ✔ — ✅ RESUELTO (2026-10-29)
+
+> **Resuelto.** Medido antes del arreglo contra la base de desarrollo (62 ms por consulta desde la máquina de desarrollo): una venta de 1 producto hacía 39 consultas dentro de la transacción y **8 más por cada producto**; una de 10 productos ya fallaba a los 5 s. Era peor que lo sospechado.
+> - **Más tiempo:** `STOCK_TRANSACTION_OPTIONS` (`features/global/constants/transaction.constants.ts`, `timeout` 20 s, `maxWait` 5 s) en crear venta (POS y tienda), agregar pago, cambiar medio de pago, cancelar, reembolso manual y por MP, aviso de MP, anular pago, actualizar entrega, transferir y ajustar stock.
+> - **Menos viajes:** `deductOrderStockData` bloquea y lee todo el stock en una consulta (`lockVariantInventoriesData`, mismo orden de bloqueo), suma lo apartado en otra, descuenta con un solo `UPDATE` (`applyVariantInventoryDeltasData`) y graba los movimientos con un `createMany`. Lo mismo `restockOrderInventoryData`. Las líneas de la venta se insertan de una vez (`createManyAndReturn`). Solo los lotes de productos con vencimiento siguen línea por línea.
+> - **Resultado:** una venta de 40 productos pasa de unas 350 consultas a unas 43 (en desarrollo, de fallar a tardar ~3 s), y su devolución completa a menos de 60.
+>
+> Test: `__tests__/features/sales/sale-round-trips.integration.test.ts` cuenta las consultas de una venta y una devolución de 40 productos (tope 60), así no depende de la red. Pruebas manuales: `pos-manual-test-plan.md`, sección A3.
+>
+> **Fuera de este punto:** en `vercel.json` no hay región. Si las funciones corren en Washington (la región por defecto) y la base en San Pablo (sa-east-1), cada consulta cuesta ~120 ms; moverlas a `gru1` es decisión del dueño del proyecto.
 
 - **Técnico:** `create-order-transaction.service.ts:133` llama a `prisma.$transaction` sin opciones, así que usa el default de Prisma: `timeout` 5000 ms y `maxWait` 2000 ms. A la vez fija `lock_timeout = 10s` (`:134` y `lib/prisma.ts:16`). El descuento hace varias consultas en serie por producto, así que un carrito de unas 40 líneas con 20-30 ms de latencia entre Vercel y Supabase ya pasa los 5 s. Lo mismo vale para agregar un pago y para cancelar. *Sospechado: depende de la latencia real.*
 - **En simple:** en un día de mucho movimiento, o con una venta de muchos productos, la venta se cancela sola y el cajero ve "error al procesar". No se pierde nada, pero hay que repetirla.
