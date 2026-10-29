@@ -219,8 +219,9 @@ export function BackgroundRemoverView({ file, onComplete, onCancel }: Background
               </div>
             </TabsContent>
 
-            {/* Edit tab */}
-            <TabsContent value="edit" className="mt-4">
+            {/* Edit tab — always mounted (hidden while inactive): it owns the canvases that
+                "Use image" exports, which would never initialize if it only mounted on click. */}
+            <TabsContent value="edit" forceMount className="mt-4 data-[state=inactive]:hidden">
               <CanvasEditorView editor={editor} />
             </TabsContent>
           </Tabs>
