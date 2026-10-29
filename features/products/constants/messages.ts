@@ -36,6 +36,7 @@ export const PRODUCT_SUCCESS_MESSAGES = {
   // Inventory
   INVENTORY_UPDATED: 'products.success.inventoryUpdated',
   INVENTORY_TRANSFERRED: 'products.success.inventoryTransferred',
+  BRANCH_STOCK_FETCHED: 'products.success.branchStockFetched',
   STOCK_ADDED: 'products.success.stockAdded',
   STOCK_ADJUSTED: 'products.success.stockAdjusted',
 
@@ -129,6 +130,10 @@ export const PRODUCT_ERROR_MESSAGES = {
   BRANCHES_DIFFERENT_STORES: 'products.errors.branchesDifferentStores',
   STOCK_MANAGED_BY_EXPIRY: 'products.errors.stockManagedByExpiry',
   INVENTORY_CONFLICT: 'products.errors.inventoryConflict',
+  STOCK_ADJUSTMENT_CONFLICT: 'products.errors.stockAdjustmentConflict',
+  STOCK_BELOW_RESERVED: 'products.errors.stockBelowReserved',
+  STOCK_UNLIMITED: 'products.errors.stockUnlimited',
+  STOCK_ADJUSTMENT_EMPTY: 'products.errors.stockAdjustmentEmpty',
 
   // Reviews
   REVIEW_CREATE_FAILED: 'products.errors.reviewCreateFailed',

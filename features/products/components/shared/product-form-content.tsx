@@ -30,6 +30,7 @@ export function ProductFormContent({
   headerComponent,
   isEditing = false,
   activeBatchQuantitySum,
+  canManageStock = false,
 }: ProductFormContentProps) {
   const { step, setStep, isStepValid, closeDialog } = useCreateProductContext();
   // Opciones step (3) has its own inline instruction while picking kind/type —
@@ -86,6 +87,7 @@ export function ProductFormContent({
               activeBatchQuantitySum={activeBatchQuantitySum}
               onPickingStageChange={setIsPickingProductKind}
               productId={isEditing ? entityId : undefined}
+              canManageStock={canManageStock}
             />
           </Step>
           <Step>

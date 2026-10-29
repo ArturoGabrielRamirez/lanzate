@@ -164,6 +164,12 @@ export type {
   TransferInventoryDataInput,
   VariantWithInventory,
   BranchInfo,
+  StockAdjustmentReason,
+  VariantBranchStock,
+  VariantStockOverview,
+  BranchStockAdjustment,
+  AdjustVariantStockInput,
+  AppliedStockAdjustment,
 } from '@/features/products/types/inventory.types';
 
 // Edit Variant Form types

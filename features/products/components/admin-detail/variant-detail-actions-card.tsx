@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftRight, ExternalLink, Pencil, PackagePlus, Trash2, Zap } from "lucide-react";
+import { ArrowLeftRight, ExternalLink, Pencil, PackagePlus, SlidersHorizontal, Trash2, Zap } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -18,6 +18,7 @@ import { CreateBatchDialog } from "@/features/product-expiry/components/create-b
 import { deleteProductAction } from "@/features/products/actions/delete-product.action";
 import { deleteVariantAction } from "@/features/products/actions/delete-variant.action";
 import { EditProductForm } from "@/features/products/components/edit-form";
+import { AdjustStockDialog } from "@/features/products/components/inventory/adjust-stock-dialog";
 import { TransferStockDialog } from "@/features/products/components/inventory/transfer-stock-dialog";
 import { EditVariantDialog } from "@/features/products/components/variant-form/edit-variant-dialog";
 import {
@@ -50,6 +51,9 @@ export function VariantDetailActionsCard({
   const productsHref = `/stores/${subdomain}/products`;
 
   const isSimple = isSimpleProductVariant(variant.isLastVariant, variant.attributeValues);
+  const variantLabel = variant.attributeValues.length > 0
+    ? `${product.name} — ${variant.attributeValues.map((av) => av.value).join(" / ")}`
+    : product.name;
   const deleteLabel = isSimple
     ? t(VARIANT_DETAIL_MESSAGES.DELETE_PRODUCT_BUTTON)
     : t(VARIANT_DETAIL_MESSAGES.DELETE_BUTTON);
@@ -125,6 +129,19 @@ export function VariantDetailActionsCard({
             }
           />
         )}
+        {/* Lotes-tracked stock moves through "Cargar lote", never a direct adjustment */}
+        {canManageStock && !product.tracksExpiry && product.trackInventory && (
+          <AdjustStockDialog
+            variantId={variant.id}
+            variantLabel={variantLabel}
+            onAdjusted={() => router.refresh()}
+            trigger={
+              <Button variant="outline" size="sm" className="justify-start w-full" startIcon={<SlidersHorizontal className="size-3.5" />}>
+                {t("products.inventory.adjust.trigger")}
+              </Button>
+            }
+          />
+        )}
         {canManageStock && product.tracksExpiry && (
           <Button
             variant="outline"
@@ -144,6 +161,7 @@ export function VariantDetailActionsCard({
             productId={product.id}
             storeId={product.storeId}
             subdomain={subdomain}
+            canManageStock={canManageStock}
             trigger={
               <Button variant="outline" size="sm" className="justify-start w-full" startIcon={<Pencil className="size-3.5" />}>
                 {t(VARIANT_DETAIL_MESSAGES.EDIT_PRODUCT_BUTTON)}

@@ -16,6 +16,7 @@ export {
 
 // Inventory services
 export { updateInventoryService } from '@/features/products/services/update-inventory.service';
+export { adjustVariantStockService } from '@/features/products/services/adjust-variant-stock.service';
 export { getInventoryStatusService } from '@/features/products/services/get-inventory-status.service';
 export { getStoreInventoryService } from '@/features/products/services/get-store-inventory.service';
 

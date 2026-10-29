@@ -610,6 +610,8 @@ export interface ProductFormContentProps {
   isEditing?: boolean;
   /** Sum of active ProductBatch quantities for this product — forwarded to OptionsVariantsStep to disable the tracksExpiry switch and power the stock-vs-batches warning. Always 0/undefined in create mode. */
   activeBatchQuantitySum?: number;
+  /** Edit mode: owner or employee with can_manage_stock — shows "Ajustar stock" for existing stock. */
+  canManageStock?: boolean;
 }
 
 /**
@@ -712,4 +714,17 @@ export interface ProductExpiryToggleProps {
   productId: string;
   initialTracksExpiry: boolean;
   initialExpiryAlertDaysOverride: number | null;
+}
+
+export interface AdjustStockDialogProps {
+  variantId: string;
+  /** Shown in the description, e.g. the product name or "Talle M / Rojo". */
+  variantLabel: string;
+  /** Custom trigger (uncontrolled mode). */
+  trigger?: ReactNode;
+  /** Controlled open state — when provided, no trigger is rendered. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /** Called after a successful save with the new stock summed across active branches. */
+  onAdjusted?: (totalStock: number) => void;
 }

@@ -31,6 +31,9 @@
  */
 
 import type { AiProductData, UpdateProductFromAiInput } from '@/features/ai-assistant/types/ai-assistant.types';
+import { PRODUCT_ERROR_MESSAGES } from '@/features/products/constants/messages';
+import { NAVI_STOCK_ADJUSTMENT_NOTE } from '@/features/products/constants/stock-adjustment.constants';
+import { adjustVariantStockService } from '@/features/products/services/adjust-variant-stock.service';
 import { prisma } from '@/lib/prisma';
 
 export async function updateProductFromAiData(
@@ -136,16 +139,37 @@ export async function updateProductFromAiData(
     const firstInventory = await prisma.variantInventory.findFirst({
       where: { variantId: firstVariant.id },
       orderBy: { createdAt: 'asc' },
-      select: { id: true, quantity: true },
+      select: { branchId: true, quantity: true },
     });
 
     if (firstInventory) {
       currentStock = firstInventory.quantity;
       if (input.stock !== undefined) {
-        await prisma.variantInventory.update({
-          where: { id: firstInventory.id },
-          data: { quantity: input.stock },
-        });
+        // Same path as "Ajustar stock": row lock, reservation floor and a
+        // MANUAL_ADJUSTMENT movement — no stock write without history
+        // (sales-full-audit-2026-10-28.md, C5)
+        try {
+          await adjustVariantStockService(
+            {
+              variantId: firstVariant.id,
+              adjustments: [{ branchId: firstInventory.branchId, newQuantity: input.stock }],
+              reason: 'COUNT_CORRECTION',
+              note: NAVI_STOCK_ADJUSTMENT_NOTE,
+            },
+            input.storeId,
+            null
+          );
+        } catch (error) {
+          if (error instanceof Error && error.message === PRODUCT_ERROR_MESSAGES.STOCK_BELOW_RESERVED) {
+            throw new Error(
+              'No puedo bajar el stock por debajo de lo que tienen apartado los pedidos online sin cobrar. Ajustalo desde el dashboard, donde ves lo apartado por sucursal.'
+            );
+          }
+          if (error instanceof Error && error.message === PRODUCT_ERROR_MESSAGES.STOCK_UNLIMITED) {
+            throw new Error('Este producto tiene stock ilimitado: no lleva una cantidad que se pueda cambiar.');
+          }
+          throw error;
+        }
         currentStock = input.stock;
       }
     }

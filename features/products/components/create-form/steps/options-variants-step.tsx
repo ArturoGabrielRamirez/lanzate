@@ -24,6 +24,7 @@ import {
   Package,
   Plus,
   ScanLine,
+  SlidersHorizontal,
   Tag,
   Trash2,
   Weight,
@@ -53,6 +54,7 @@ import { useReducedMotion } from "@/features/global/hooks/use-reduced-motion";
 import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
 import { formatCurrency } from "@/features/global/utils/format-currency";
 import { AttributeNameCombobox } from "@/features/products/components/create-form/steps/attribute-name-combobox";
+import { AdjustStockDialog } from "@/features/products/components/inventory/adjust-stock-dialog";
 import { DIMENSION_UNIT_OPTIONS, WEIGHT_UNIT_OPTIONS } from "@/features/products/constants/physical-units.constants";
 import { useCreateProductContext } from "@/features/products/hooks";
 import { simpleVariantSchema } from "@/features/products/schemas";
@@ -149,6 +151,7 @@ export function OptionsVariantsStep({
   activeBatchQuantitySum = 0,
   onPickingStageChange,
   productId,
+  canManageStock = false,
 }: {
   storeId?: string;
   /** True when editing an existing product — hasVariants/isDigital are then
@@ -167,15 +170,27 @@ export function OptionsVariantsStep({
    *  row to its own detail page once price/stock editing is locked out of this
    *  table (see the tracksExpiry + isEditing branch below). */
   productId?: string;
+  /** Owner or employee with can_manage_stock — shows "Ajustar stock" next to
+   *  the stock an existing variant already has (edit mode only). */
+  canManageStock?: boolean;
 }) {
   const t = useTranslations("products.create.steps.optionsVariants");
   const tConfig = useTranslations("products.create.steps.configurations");
   const tType = useTranslations("products.create.steps.typeSpecific");
   const tForm = useTranslations("global.form");
+  const tAdjust = useTranslations("products.inventory.adjust");
   const { values, setValues, setStepValid } = useCreateProductContext();
   const { variants } = values;
   const { hasVariants, options, variants: variantsList, simpleVariant } = variants;
   const { trackInventory, tracksExpiry, initialBatch, isDigital, physical, digital } = values.configurations;
+  // Edit mode, simple product that already has stock rows: the stock is shown
+  // read-only and changes only through "Ajustar stock" (or lotes) — sending it
+  // back on save is what used to collapse every branch into the main one
+  // (sales-full-audit-2026-10-28.md, C5)
+  const simpleHasStock = isEditing && !!simpleVariant.id && simpleVariant.totalStock != null && trackInventory;
+  // Stock the simple product holds right now — the saved total when it has
+  // stock rows, otherwise whatever was typed as initial stock
+  const simpleCurrentStock = simpleHasStock ? simpleVariant.totalStock ?? 0 : simpleVariant.stock;
   const params = useParams();
   const locale = params.locale as string;
   const subdomain = params.subdomain as string;
@@ -408,7 +423,7 @@ export function OptionsVariantsStep({
           // to make them retype it. Only applies to simple products; variant
           // products manage their own lotes per-variant from Vencimientos.
           : !hasVariants
-            ? { initialBatch: { quantity: simpleVariant.stock ?? null, expiryDate: null, batchCode: null, branchId: null } }
+            ? { initialBatch: { quantity: simpleCurrentStock ?? null, expiryDate: null, batchCode: null, branchId: null } }
             : {}),
       },
     });
@@ -811,6 +826,78 @@ export function OptionsVariantsStep({
     />
   );
 
+  /** "Stock ilimitado" toggle at the end of the simple product's stock field. */
+  const renderSimpleUnlimitedToggle = () => (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <InputGroupButton
+          size="icon-xs"
+          variant="ghost"
+          aria-label={t("unlimitedStockLabel")}
+          aria-pressed={!trackInventory}
+          data-active={!trackInventory}
+          disabled={tracksExpiry}
+          className="data-[active=true]:bg-primary/15! data-[active=true]:text-primary!"
+          onClick={() => handleTrackInventoryToggle(!trackInventory)}
+        >
+          <InfinityIcon />
+        </InputGroupButton>
+      </TooltipTrigger>
+      <TooltipContent>
+        <p>{t("unlimitedStockLabel")}</p>
+      </TooltipContent>
+    </Tooltip>
+  );
+
+  /**
+   * Stock cell for a variant row. A variant that already has stock (edit mode,
+   * stock rows loaded) shows it read-only with "Ajustar stock" — the form never
+   * rewrites existing per-branch stock (sales-full-audit-2026-10-28.md, C5).
+   * New variants, or ones with no stock rows yet, keep the initial-stock input.
+   */
+  const renderVariantStockCell = (variant: CreateProductVariantForm, fullWidth: boolean) => {
+    if (!isEditing || variant.totalStock == null || !variant.trackInventory) {
+      return renderVariantStockField(variant, fullWidth);
+    }
+    return (
+      <div className={`flex items-center gap-1.5 ${fullWidth ? "w-full" : "w-40"}`}>
+        <span className="inline-flex h-8 min-w-0 flex-1 items-center gap-1.5 rounded-md border border-input bg-muted/40 px-2.5 text-sm tabular-nums text-muted-foreground">
+          <Boxes className="size-3.5 shrink-0" />
+          {variant.totalStock}
+        </span>
+        {canManageStock && (
+          <AdjustStockDialog
+            variantId={variant.id}
+            variantLabel={variant.attributeCombination}
+            onAdjusted={(total) => handleUpdateVariant(variant.id, "totalStock", total)}
+            trigger={
+              <Button
+                type="button"
+                variant="outline"
+                size="icon-sm"
+                tooltip={tAdjust("trigger")}
+                aria-label={tAdjust("trigger")}
+              >
+                <SlidersHorizontal className="size-3.5" />
+              </Button>
+            }
+          />
+        )}
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          tooltip={t("unlimitedStockLabel")}
+          aria-label={t("unlimitedStockLabel")}
+          aria-pressed={false}
+          onClick={() => handleToggleVariantUnlimited(variant.id, variant.trackInventory)}
+        >
+          <InfinityIcon className="size-3.5" />
+        </Button>
+      </div>
+    );
+  };
+
   /** Stock field + "unlimited" switch for a variant row — same sharing as above. */
   const renderVariantStockField = (variant: CreateProductVariantForm, fullWidth: boolean) => (
     <InputField
@@ -1204,36 +1291,41 @@ export function OptionsVariantsStep({
                   isRequired
                   autoFocus
                 />
-                <InputField
-                  name="stock"
-                  label={t("stockLabel")}
-                  placeholder="0"
-                  startIcon={<Boxes />}
-                  inputMode="numeric"
-                  disabled={tracksExpiry || !trackInventory}
-                  tooltip={tracksExpiry ? t("stockExpiryManagedTooltip") : undefined}
-                  endIcon={
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <InputGroupButton
-                          size="icon-xs"
-                          variant="ghost"
-                          aria-label={t("unlimitedStockLabel")}
-                          aria-pressed={!trackInventory}
-                          data-active={!trackInventory}
-                          disabled={tracksExpiry}
-                          className="data-[active=true]:bg-primary/15! data-[active=true]:text-primary!"
-                          onClick={() => handleTrackInventoryToggle(!trackInventory)}
-                        >
-                          <InfinityIcon />
-                        </InputGroupButton>
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <p>{t("unlimitedStockLabel")}</p>
-                      </TooltipContent>
-                    </Tooltip>
-                  }
-                />
+                <div className="flex flex-col gap-2">
+                  {simpleHasStock ? (
+                    // Existing stock: read-only, changed per branch with "Ajustar stock"
+                    <InputField
+                      label={t("stockLabel")}
+                      placeholder="0"
+                      value={String(simpleCurrentStock ?? 0)}
+                      readOnly
+                      startIcon={<Boxes />}
+                      tooltip={tracksExpiry ? t("stockExpiryManagedTooltip") : t("stockAdjustTooltip")}
+                      description={!tracksExpiry && !canManageStock ? t("stockAdjustNoPermission") : undefined}
+                      endIcon={renderSimpleUnlimitedToggle()}
+                    />
+                  ) : (
+                    <InputField
+                      name="stock"
+                      label={t("stockLabel")}
+                      placeholder="0"
+                      startIcon={<Boxes />}
+                      inputMode="numeric"
+                      disabled={tracksExpiry || !trackInventory}
+                      tooltip={tracksExpiry ? t("stockExpiryManagedTooltip") : undefined}
+                      endIcon={renderSimpleUnlimitedToggle()}
+                    />
+                  )}
+                  {simpleHasStock && !tracksExpiry && canManageStock && simpleVariant.id && (
+                    <div>
+                      <AdjustStockDialog
+                        variantId={simpleVariant.id}
+                        variantLabel={values.basicInfo.name || simpleVariant.sku || ""}
+                        onAdjusted={(total) => simpleVariantMethods.setValue("totalStock", total, { shouldDirty: true })}
+                      />
+                    </div>
+                  )}
+                </div>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <InputField
@@ -1748,7 +1840,7 @@ export function OptionsVariantsStep({
                         ) : (
                           <>
                             {renderVariantPriceField(variant, true)}
-                            {renderVariantStockField(variant, true)}
+                            {renderVariantStockCell(variant, true)}
                             {renderVariantBatchButton(variant)}
                           </>
                         )}
@@ -1803,7 +1895,7 @@ export function OptionsVariantsStep({
                                   {renderVariantPriceField(variant, false)}
                                 </td>
                                 <td className="p-3">
-                                  {renderVariantStockField(variant, false)}
+                                  {renderVariantStockCell(variant, false)}
                                 </td>
                                 <td className="p-3">
                                   <div className="flex items-center gap-1.5">
@@ -1933,10 +2025,10 @@ export function OptionsVariantsStep({
                 <ExternalLink className="size-3.5" />
                 {t("expiryManageLink")}
               </Link>
-              {isEditing && simpleVariant.stock != null && simpleVariant.stock !== activeBatchQuantitySum && (
+              {isEditing && simpleCurrentStock != null && simpleCurrentStock !== activeBatchQuantitySum && (
                 <p className="flex items-center gap-1.5 text-xs text-yellow-500">
                   <AlertCircle className="size-3.5 shrink-0" />
-                  {t("expiryStockWarning", { stock: simpleVariant.stock ?? 0, batches: activeBatchQuantitySum })}
+                  {t("expiryStockWarning", { stock: simpleCurrentStock ?? 0, batches: activeBatchQuantitySum })}
                 </p>
               )}
             </div>

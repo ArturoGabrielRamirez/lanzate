@@ -193,6 +193,7 @@ export function EditProductFormContent({
         entityId={productId}
         isEditing
         activeBatchQuantitySum={activeBatchQuantitySum}
+        canManageStock={canManageStock}
         onComplete={handleComplete}
         isSubmitting={isSubmitting}
         navigationLabels={{
