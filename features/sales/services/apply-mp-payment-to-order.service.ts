@@ -268,6 +268,13 @@ export async function applyMpPaymentToOrderService(input: ApplyMpPaymentInput): 
       },
     })
 
+    // Other links of the order that were never used stop being "pending":
+    // the reconciliation no longer checks them (block 2)
+    await tx.orderPayment.updateMany({
+      where: { orderId: order.id, method: 'MERCADOPAGO', status: 'PENDING', mpPaymentId: null, id: { not: row.id } },
+      data: { status: 'CANCELLED' },
+    })
+
     // Same deduction path as every other sale (point 11). The money already
     // moved, so missing stock never blocks the capture — it's noted on the order.
     await deductOrderStockData({

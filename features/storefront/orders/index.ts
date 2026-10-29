@@ -5,4 +5,4 @@ export type {
   StorefrontOrderItemInput,
   StorefrontFulfillmentInput,
 } from '@/features/storefront/orders/types/create-storefront-order.types'
-export { createMercadoPagoOrderCheckoutAction } from '@/features/storefront/orders/actions/create-mercadopago-order-checkout.action'
+export { getStorefrontMpPaymentLinkAction } from '@/features/storefront/orders/actions/get-storefront-mp-payment-link.action'

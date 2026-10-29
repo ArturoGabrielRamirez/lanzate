@@ -7,7 +7,6 @@
  * 1. createGuestStorefrontOrderAction — creates order with userId = null
  * 2. getStorefrontBranchesAction — returns disabled branch on insufficient stock
  * 3. getStorefrontOrderTrackingAction — returns order data without auth
- * 4. createMpBricksPreferenceAction — returns preferenceId (not checkoutUrl)
  */
 
 import { describe, expect, it, vi, beforeEach } from 'vitest'
@@ -37,14 +36,6 @@ vi.mock('@/features/storefront/orders/data/get-available-quantity.data', () => (
   getAvailableQuantityData: vi.fn(),
 }))
 
-vi.mock('@/features/storefront/orders/data/find-pending-mp-order-payment.data', () => ({
-  findPendingMpOrderPaymentData: vi.fn(),
-}))
-
-vi.mock('@/features/storefront/orders/data/create-mp-order-payment.data', () => ({
-  createMpOrderPaymentData: vi.fn(),
-}))
-
 vi.mock('@/features/billing/utils/mercadopagoConfig', () => ({
   getMercadoPagoConfig: vi.fn().mockReturnValue({}),
 }))
@@ -62,11 +53,8 @@ vi.mock('mercadopago', () => ({
 
 
 import { createGuestStorefrontOrderAction } from '@/features/storefront/orders/actions/create-guest-storefront-order.action'
-import { createMpBricksPreferenceAction } from '@/features/storefront/orders/actions/create-mp-bricks-preference.action'
 import { getStorefrontBranchesAction } from '@/features/storefront/orders/actions/get-storefront-branches.action'
 import { getStorefrontOrderTrackingAction } from '@/features/storefront/orders/actions/get-storefront-order-tracking.action'
-import { createMpOrderPaymentData } from '@/features/storefront/orders/data/create-mp-order-payment.data'
-import { findPendingMpOrderPaymentData } from '@/features/storefront/orders/data/find-pending-mp-order-payment.data'
 import { getAvailableQuantityData } from '@/features/storefront/orders/data/get-available-quantity.data'
 import { createStorefrontOrderService } from '@/features/storefront/orders/services/create-storefront-order.service'
 import { prisma } from '@/lib/prisma'
@@ -82,8 +70,6 @@ const mockPrisma = prisma as unknown as {
 
 const mockCreateService = createStorefrontOrderService as ReturnType<typeof vi.fn>
 const mockGetAvailableQuantity = getAvailableQuantityData as ReturnType<typeof vi.fn>
-const mockFindPendingMp = findPendingMpOrderPaymentData as ReturnType<typeof vi.fn>
-const mockCreateMpPayment = createMpOrderPaymentData as ReturnType<typeof vi.fn>
 
 // ── Fixtures ──────────────────────────────────────────────────────────────────
 
@@ -220,32 +206,5 @@ describe('getStorefrontOrderTrackingAction', () => {
     expect(result.payload!.canClaimAccount).toBe(true)
     expect(JSON.stringify(result.payload)).not.toContain('guest@example.com')
     // No auth was required — the call succeeded with just an orderId and its store
-  })
-})
-
-describe('createMpBricksPreferenceAction', () => {
-  beforeEach(() => {
-    vi.clearAllMocks()
-  })
-
-  it('returns preferenceId (not checkoutUrl) for use with MP Bricks', async () => {
-    mockPrisma.order.findUnique.mockResolvedValue({
-      id: 'order-123',
-      saleNumber: 1,
-      total: { toNumber: () => 300 },
-      currency: 'ARS',
-      store: { name: 'Mi Tienda' },
-    })
-
-    mockFindPendingMp.mockResolvedValue(null)
-    mockPreferenceCreate.mockResolvedValue({ id: 'pref-abc-123' })
-    mockCreateMpPayment.mockResolvedValue({ id: 'payment-1' })
-
-    const result = await createMpBricksPreferenceAction({ orderId: 'order-123' })
-
-    expect(result.hasError).toBe(false)
-    expect(result.payload).toMatchObject({ preferenceId: 'pref-abc-123' })
-    // The result should NOT have checkoutUrl — Bricks uses preferenceId inline
-    expect(result.payload).not.toHaveProperty('checkoutUrl')
   })
 })

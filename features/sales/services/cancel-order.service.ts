@@ -10,6 +10,7 @@ import { insertOrderEventData } from '@/features/sales/data/insert-order-event.d
 import { releaseOrderReservations } from '@/features/sales/data/release-order-reservations.data'
 import { restockOrderInventoryData } from '@/features/sales/data/restock-order-inventory.data'
 import { updateOrderCancelledData } from '@/features/sales/data/update-order-cancelled.data'
+import { retireOrderMpPaymentLinksService } from '@/features/sales/services/retire-order-mp-payment-links.service'
 import type { CancelOrderInput } from '@/features/sales/types'
 import { createOrderEventData } from '@/features/sales/utils/create-order-event-data'
 import { prisma } from '@/lib/prisma'
@@ -116,6 +117,9 @@ export async function cancelOrderService(input: CancelOrderInput) {
       const order = await prisma.order.findUniqueOrThrow({ where: { id: orderId } })
       return { order, alreadyCancelled: true as const }
     })
+
+  // A cancelled order stops taking Mercado Pago payments (block 2, A5)
+  if (!txResult.alreadyCancelled) await retireOrderMpPaymentLinksService(orderId)
 
   // Fire-and-forget activity log — only when the order was actually cancelled now
   if (!txResult.alreadyCancelled) {

@@ -16,7 +16,7 @@ import { Title } from '@/features/global/components/typography/title/title'
 import { Card, CardContent } from '@/features/shadcn/components/ui/card'
 import { OrderTrackingClient } from '@/features/storefront/components/order-tracking-client'
 import { getStorefrontOrderTrackingAction } from '@/features/storefront/orders/actions/get-storefront-order-tracking.action'
-import type { OrderTrackingPageParams } from '@/features/storefront/types/tracking.types'
+import type { OrderTrackingPageParams, OrderTrackingPageSearchParams } from '@/features/storefront/types/tracking.types'
 import { getStorePublicDataAction } from '@/features/stores/actions'
 
 export async function generateMetadata({
@@ -31,10 +31,14 @@ export async function generateMetadata({
 
 export default async function OrderTrackingPage({
   params,
+  searchParams,
 }: {
   params: Promise<OrderTrackingPageParams>
+  searchParams: Promise<OrderTrackingPageSearchParams>
 }) {
   const { orderId, subdomain } = await params
+  // Mercado Pago's back_urls add these when the buyer comes back (block 2)
+  const { mp, payment_id, collection_id } = await searchParams
   const t = await getTranslations('storefront.orderTracking')
 
   const [result, storeResult] = await Promise.all([
@@ -79,7 +83,11 @@ export default async function OrderTrackingPage({
           </Text>
         </div>
 
-        <OrderTrackingClient initialData={result.payload} subdomain={subdomain} />
+        <OrderTrackingClient
+          initialData={result.payload}
+          subdomain={subdomain}
+          mpReturn={{ status: mp ?? null, paymentId: payment_id ?? collection_id ?? null }}
+        />
       </div>
     </Container>
   )

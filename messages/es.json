@@ -881,7 +881,10 @@
       "mpPreferenceFailed": "No se pudo generar el link de pago. Por favor intentá nuevamente.",
       "branchNotFound": "Sucursal no encontrada.",
       "storePendingDeletion": "Esta tienda no puede recibir pedidos nuevos en este momento.",
-      "storefrontClosed": "La tienda online está cerrada por el momento."
+      "storefrontClosed": "La tienda online está cerrada por el momento.",
+      "mpOrderNotPayable": "Este pedido ya no se puede pagar con Mercado Pago.",
+      "mpOrderAlreadyPaid": "Este pedido ya está pagado.",
+      "mpNotSelected": "Este pedido no se paga con Mercado Pago."
     },
     "employees": {
       "limitReached": {
@@ -993,6 +996,10 @@
       "batchAdjustmentApproved": "Ajuste de lote aprobado",
       "batchHoldResolved": "Crédito del proveedor registrado. El lote volvió al estado normal.",
       "variantsFetched": "Variantes obtenidas correctamente"
+    },
+    "storefrontMp": {
+      "linkReady": "Link de pago listo",
+      "returnChecked": "Pago verificado"
     }
   },
   "subscriptions": {
@@ -5648,7 +5655,8 @@
         "surcharge": "Recargo:",
         "loading": "Procesando...",
         "placeOrder": "Confirmar pedido",
-        "proceedToPayment": "Ir al pago"
+        "proceedToPayment": "Ir al pago",
+        "mpRedirectNotice": "Vas a pagar en Mercado Pago, con el medio que elijas ahí. Tenés 30 minutos para completar el pago; si no, lo podés retomar desde tu pedido."
       },
       "confirmationDialog": {
         "title": "Confirmar pedido",
@@ -5763,6 +5771,21 @@
       "pageHeader": {
         "title": "Pedido #{num}",
         "subtitle": "Seguí el estado de tu pedido en {name}"
+      },
+      "mercadoPago": {
+        "title": "Pagá con Mercado Pago",
+        "description": "Falta pagar {amount}. Elegís el medio en Mercado Pago: dinero en cuenta, débito o crédito.",
+        "payButton": "Pagar con Mercado Pago",
+        "loading": "Abriendo Mercado Pago...",
+        "qrButton": "Pagar con el celular (QR)",
+        "qrAlt": "QR para pagar con Mercado Pago",
+        "qrHint": "Escaneá el código con la app de Mercado Pago.",
+        "linkError": "No se pudo abrir Mercado Pago. Probá de nuevo en un rato.",
+        "return": {
+          "approved": "¡Listo! Recibimos tu pago.",
+          "processing": "Tu pago se está procesando. Te avisamos acá apenas se acredite.",
+          "failed": "El pago no se completó. Podés intentar de nuevo."
+        }
       }
     },
     "myOrders": {

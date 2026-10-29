@@ -76,12 +76,34 @@ export type OrderTrackingData = {
    * The page is public, so neither the user id nor the email are sent.
    */
   canClaimAccount: boolean
+  /** What's still to pay. */
+  balanceDue: number
+  /** Open order, balance due and Mercado Pago chosen: offer "Pagar con Mercado Pago" (block 2, M26). */
+  canPayWithMercadoPago: boolean
+}
+
+export type MpPayCardProps = {
+  orderId: string
+  subdomain: string
+  balanceDue: number
+  currency: string
+}
+
+/** Query params Mercado Pago adds when it sends the buyer back (back_urls, block 2). */
+export type MpReturnParams = {
+  /** Which back_url: success / pending / failure. */
+  status: string | null
+  paymentId: string | null
 }
 
 export type OrderTrackingClientProps = {
   initialData: OrderTrackingData
   subdomain: string
+  mpReturn?: MpReturnParams
 }
+
+/** What the order page tells the buyer after coming back from Mercado Pago. */
+export type MpReturnNotice = 'approved' | 'processing' | 'failed'
 
 export type PaymentInstructionsCardProps = {
   paymentMethod: NonNullable<OrderTrackingData['paymentMethod']>
@@ -91,6 +113,12 @@ export type OrderTrackingPageParams = {
   locale: string
   subdomain: string
   orderId: string
+}
+
+export type OrderTrackingPageSearchParams = {
+  mp?: string
+  payment_id?: string
+  collection_id?: string
 }
 
 export type OrderStatusTimelineProps = {

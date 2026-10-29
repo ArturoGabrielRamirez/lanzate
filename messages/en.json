@@ -877,7 +877,10 @@
       "mpPreferenceFailed": "Couldn't generate the payment link. Please try again.",
       "branchNotFound": "Branch not found.",
       "storePendingDeletion": "This store can't accept new orders right now.",
-      "storefrontClosed": "The online store is closed for now."
+      "storefrontClosed": "The online store is closed for now.",
+      "mpOrderNotPayable": "This order can no longer be paid with Mercado Pago.",
+      "mpOrderAlreadyPaid": "This order is already paid.",
+      "mpNotSelected": "This order isn't paid with Mercado Pago."
     },
     "saleEvents": {
       "unauthorized": "You do not have permission to perform this action",
@@ -989,6 +992,10 @@
       "updated": "Order updated successfully",
       "mpPaymentVerified": "The payment is approved in Mercado Pago and was recorded",
       "mpPaymentStillPending": "Mercado Pago has no approved payment for this order yet"
+    },
+    "storefrontMp": {
+      "linkReady": "Payment link ready",
+      "returnChecked": "Payment checked"
     }
   },
   "subscriptions": {
@@ -5638,7 +5645,8 @@
         "surcharge": "Surcharge:",
         "loading": "Processing...",
         "placeOrder": "Place order",
-        "proceedToPayment": "Proceed to payment"
+        "proceedToPayment": "Proceed to payment",
+        "mpRedirectNotice": "You'll pay on Mercado Pago, with the method you choose there. You have 30 minutes to complete the payment; otherwise you can resume it from your order."
       },
       "confirmationDialog": {
         "title": "Confirm order",
@@ -5753,6 +5761,21 @@
       "pageHeader": {
         "title": "Order #{num}",
         "subtitle": "Track your order status at {name}"
+      },
+      "mercadoPago": {
+        "title": "Pay with Mercado Pago",
+        "description": "{amount} left to pay. You choose the method on Mercado Pago: account balance, debit or credit card.",
+        "payButton": "Pay with Mercado Pago",
+        "loading": "Opening Mercado Pago...",
+        "qrButton": "Pay from your phone (QR)",
+        "qrAlt": "QR to pay with Mercado Pago",
+        "qrHint": "Scan the code with the Mercado Pago app.",
+        "linkError": "Mercado Pago couldn't be opened. Try again in a while.",
+        "return": {
+          "approved": "Done! We received your payment.",
+          "processing": "Your payment is being processed. We'll show it here as soon as it's credited.",
+          "failed": "The payment wasn't completed. You can try again."
+        }
       }
     },
     "myOrders": {

@@ -29,11 +29,6 @@ export type CheckoutFormProps = {
   minimumOrderAmount: number | null
 }
 
-export type MpBricksWidgetProps = {
-  orderId: string
-  subdomain: string
-}
-
 export type CheckoutOrderSummaryProps = {
   /** Totals from the shared calculator (same as the server). */
   totals: import('@/features/sales/types/order-totals.types').OrderTotals

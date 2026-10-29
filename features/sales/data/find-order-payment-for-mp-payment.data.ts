@@ -13,7 +13,8 @@ export type OrderPaymentMatch = { orderPaymentId: string; orderId: string }
  *    another store, 'OTHER_STORE' (never touched).
  * 2. Otherwise a row of THIS store with the payment's external_reference,
  *    preferring one with no MP payment yet, then one not captured, then the
- *    newest. Before, the lookup ran across every store, so a payment from
+ *    newest; a CANCELLED row (an old storefront link replaced by a new one,
+ *    block 2) only as a last resort. Before, the lookup ran across every store, so a payment from
  *    store A carrying the id of store B's order could pay it.
  */
 export async function findOrderPaymentForMpPaymentData(
@@ -35,7 +36,8 @@ export async function findOrderPaymentForMpPaymentData(
   })
   if (rows.length === 0) return null
 
-  const rank = (row: (typeof rows)[number]) => (row.mpPaymentId ? 2 : 0) + (row.status === 'CAPTURED' ? 1 : 0)
+  const rank = (row: (typeof rows)[number]) =>
+    (row.status === 'CANCELLED' ? 4 : 0) + (row.mpPaymentId ? 2 : 0) + (row.status === 'CAPTURED' ? 1 : 0)
   const best = [...rows].sort((a, b) => rank(a) - rank(b))[0]
   return { orderPaymentId: best.id, orderId: best.orderId }
 }

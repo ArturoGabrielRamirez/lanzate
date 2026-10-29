@@ -1,3 +1,4 @@
+import type { SelectedPaymentMethodSnapshot } from '@/features/sales/types/order-creation.types'
 import { getLineCampaigns } from '@/features/sales/utils/line-campaigns'
 import { buildReceiptLines } from '@/features/sales/utils/receipt-lines'
 import type { OrderTrackingData } from '@/features/storefront/types/tracking.types'
@@ -27,6 +28,8 @@ export async function getStorefrontOrderTrackingData(
       shippingTotal: true,
       surchargeTotal: true,
       total: true,
+      paidTotal: true,
+      selectedPaymentMethod: true,
       userId: true,
       customerEmail: true,
       branch: { select: { id: true, name: true, phone: true, paymentMethods: true } },
@@ -59,15 +62,24 @@ export async function getStorefrontOrderTrackingData(
 
   if (!order) return null
 
-  const shouldIncludePaymentMethod =
-    order.paymentStatus === 'UNPAID' && order.branch.paymentMethods.length > 0
+  const selected = order.selectedPaymentMethod as SelectedPaymentMethodSnapshot | null
+  const balanceDue = Math.max(0, Math.round((order.total.toNumber() - order.paidTotal.toNumber()) * 100) / 100)
 
   let paymentMethod: OrderTrackingData['paymentMethod'] = null
 
-  if (shouldIncludePaymentMethod) {
-    const method = order.branch.paymentMethods.find(
+  // Instructions for the method the buyer chose (M18) — not the branch's first
+  // one. Orders from before the choice was saved only get instructions when
+  // the branch has a single non-Mercado Pago method, so they're never wrong.
+  if (order.paymentStatus === 'UNPAID' && selected?.method !== 'MERCADOPAGO') {
+    const candidates = order.branch.paymentMethods.filter(
       (pm) => pm.method !== 'MERCADOPAGO' && pm.showInStorefront && pm.isEnabled
     )
+    // The chosen method may belong to the main branch ("same methods for every branch")
+    const method = selected
+      ? candidates.find((pm) => pm.id === selected.branchPaymentMethodId) ??
+        (await prisma.branchPaymentMethod.findUnique({ where: { id: selected.branchPaymentMethodId } })) ??
+        undefined
+      : candidates.length === 1 ? candidates[0] : undefined
     if (method) {
       paymentMethod = {
         type: method.method,
@@ -117,6 +129,8 @@ export async function getStorefrontOrderTrackingData(
     surchargeTotal: order.surchargeTotal.toNumber(),
     total: order.total.toNumber(),
     canClaimAccount: order.userId === null && Boolean(order.customerEmail),
+    balanceDue,
+    canPayWithMercadoPago: order.lifecycleStatus === 'OPEN' && balanceDue > 0 && selected?.method === 'MERCADOPAGO',
     // Same lines as the receipt: list price per line + discount (and campaign) below.
     // Campaign names are resolved here so the buyer never receives event metadata.
     items: receipt.lines.map((line, index) => ({

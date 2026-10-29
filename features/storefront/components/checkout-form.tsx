@@ -29,12 +29,12 @@ import { CheckoutDeliveryAddressSection } from '@/features/storefront/components
 import { CheckoutOrderSummary } from '@/features/storefront/components/checkout-order-summary'
 import { CheckoutPaymentSection } from '@/features/storefront/components/checkout-payment-section'
 import { CheckoutStepCard } from '@/features/storefront/components/checkout-step-card'
-import { MpBricksWidget } from '@/features/storefront/components/mp-bricks-widget'
 import { STOREFRONT_PRODUCTS_ROUTE } from '@/features/storefront/constants'
 import { useCart } from '@/features/storefront/context/cart-context'
 import { createGuestStorefrontOrderAction } from '@/features/storefront/orders/actions/create-guest-storefront-order.action'
 import { createStorefrontOrderAction } from '@/features/storefront/orders/actions/create-storefront-order.action'
 import { getStorefrontBranchesAction } from '@/features/storefront/orders/actions/get-storefront-branches.action'
+import { getStorefrontMpPaymentLinkAction } from '@/features/storefront/orders/actions/get-storefront-mp-payment-link.action'
 import { getStorefrontPaymentMethodsAction } from '@/features/storefront/orders/actions/get-storefront-payment-methods.action'
 import { checkoutUiSchema } from '@/features/storefront/orders/schemas/checkout-ui.schema'
 import type { CheckoutUiValues } from '@/features/storefront/orders/schemas/checkout-ui.schema'
@@ -102,7 +102,6 @@ export function CheckoutForm({
   const [branchesLoading, setBranchesLoading] = useState(true)
   const [methodsLoading, setMethodsLoading] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
-  const [mpOrderId, setMpOrderId] = useState<string | null>(null)
 
   // Confirmation dialog state
   const [confirmOpen, setConfirmOpen] = useState(false)
@@ -308,7 +307,15 @@ export function CheckoutForm({
         return
       }
       clearCart()
-      setMpOrderId(result.payload!.orderId)
+      const orderId = result.payload!.orderId
+      // Pay on Mercado Pago (block 2): no card form here. If the link can't be
+      // created right now, the order page offers "Pagar con Mercado Pago".
+      const link = await getStorefrontMpPaymentLinkAction({ orderId, subdomain })
+      if (!link.hasError && link.payload) {
+        window.location.assign(link.payload.initPoint)
+        return
+      }
+      router.push(`/s/${subdomain}/orders/${orderId}`)
     })
   }
 
@@ -318,18 +325,6 @@ export function CheckoutForm({
     if (!values) return
     setConfirmOpen(false)
     executeOrderCreation(values)
-  }
-
-  // ── MP Bricks view ──────────────────────────────────────────────────────────
-  if (mpOrderId) {
-    return (
-      <div className="mx-auto max-w-lg">
-        <Title as="h1" size="lg" className="border-none pb-0 mb-6" style={{ color: 'var(--sf-text)' }}>
-          {t('payment.title')}
-        </Title>
-        <MpBricksWidget orderId={mpOrderId} subdomain={subdomain} />
-      </div>
-    )
   }
 
   // ── Empty cart — nothing to check out, send the buyer back to the catalog ──
@@ -466,6 +461,12 @@ export function CheckoutForm({
             <div className="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">
               {submitError}
             </div>
+          )}
+
+          {selectedMethod?.type === 'MERCADOPAGO' && (
+            <p className="text-xs" style={{ color: 'color-mix(in srgb, var(--sf-text) 60%, transparent)' }}>
+              {t('payment.mpRedirectNotice')}
+            </p>
           )}
 
           {selectedPaymentMethodId && (

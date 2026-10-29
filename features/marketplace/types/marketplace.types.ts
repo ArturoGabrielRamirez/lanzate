@@ -36,6 +36,28 @@ export interface MpConnectSectionData {
   accountType: AccountType;
 }
 
+export interface CreateMpPaymentLinkInput {
+  storeId: string;
+  storeOwnerId: string;
+  /** What the buyer pays — always computed on the server. */
+  amount: number;
+  currency?: string;
+  title: string;
+  itemId: string;
+  /** Lets the webhook and the reconciliation find what this payment is for. */
+  externalReference: string;
+  expiresAt: Date;
+  /** Where Mercado Pago sends the buyer back (storefront only). */
+  backUrls?: { success: string; pending: string; failure: string };
+}
+
+export interface MpPaymentLink {
+  preferenceId: string;
+  /** The Checkout Pro link — never sandbox_init_point (Mercado Pago removed the sandbox). */
+  initPoint: string;
+  expiresAt: Date;
+}
+
 export interface MpPosQrData {
   qrDataUrl: string;
   preferenceId: string;

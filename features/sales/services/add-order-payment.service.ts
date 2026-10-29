@@ -11,6 +11,7 @@ import { addOrderPaymentData } from '@/features/sales/data/add-order-payment.dat
 import { getPosOrderContextData } from '@/features/sales/data/get-pos-order-context.data'
 import { refreshOrderSurchargeData } from '@/features/sales/data/refresh-order-surcharge.data'
 import { updatePaymentReferenceData } from '@/features/sales/data/update-payment-reference.data'
+import { retireOrderMpPaymentLinksService } from '@/features/sales/services/retire-order-mp-payment-links.service'
 import type { AddOrderPaymentInput, AddOrderPaymentResult } from '@/features/sales/types/order-creation.types'
 import { checkPaymentMethodsAllowed } from '@/features/sales/utils/check-payment-methods-allowed'
 import { PosOrderError } from '@/features/sales/utils/pos-order-error'
@@ -122,6 +123,9 @@ export async function addOrderPaymentService(
   if (reference?.trim() && recorded > 0) {
     await updatePaymentReferenceData(orderId, recorded, reference.trim())
   }
+
+  // Paid in full here: its Mercado Pago link must not be payable too (block 2, A5)
+  if (paymentStatus! === 'PAID') await retireOrderMpPaymentLinksService(orderId)
 
   // Fire-and-forget activity log when order reaches fully-paid state
   if (paymentStatus! === 'PAID') {

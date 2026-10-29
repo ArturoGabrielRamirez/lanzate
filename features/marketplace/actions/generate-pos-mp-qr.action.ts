@@ -1,6 +1,5 @@
 'use server'
 
-import { Preference } from 'mercadopago'
 import { nanoid } from 'nanoid'
 import QRCode from 'qrcode'
 
@@ -10,9 +9,8 @@ import { actionWrapper } from '@/features/global/utils/action-wrapper'
 import { formatSuccess } from '@/features/global/utils/format-response'
 import { MARKETPLACE_ERROR_MESSAGES } from '@/features/marketplace/constants/messages'
 import { MP_QR_EXTERNAL_REFERENCE_PREFIX, MP_QR_TTL_MS } from '@/features/marketplace/constants/pos-qr.constants'
-import { resolveSellerCheckoutCredentialsService } from '@/features/marketplace/services/resolve-seller-checkout-credentials.service'
+import { createMpPaymentLinkService } from '@/features/marketplace/services/create-mp-payment-link.service'
 import type { MpPosQrData } from '@/features/marketplace/types/marketplace.types'
-import { getMercadoPagoConfigForToken } from '@/features/marketplace/utils/get-mercadopago-config-for-token'
 import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service'
 
 /**
@@ -31,46 +29,30 @@ export async function generatePosMpQrAction(
     const accessContext = await requireStoreAccessForAction(storeId, dbUser.id)
     const ownerId = accessContext.store.ownerId
 
-    let accessToken: string
-    let marketplaceFee: number
+    const externalReference = `${MP_QR_EXTERNAL_REFERENCE_PREFIX}:${storeId}:${nanoid()}`
+
+    let link: { preferenceId: string; initPoint: string }
     try {
-      const credentials = await resolveSellerCheckoutCredentialsService(storeId, ownerId, amount)
-      accessToken = credentials.accessToken
-      marketplaceFee = credentials.marketplaceFee
-    } catch {
+      // The QR stops accepting payments when the screen stops waiting for it
+      link = await createMpPaymentLinkService({
+        storeId,
+        storeOwnerId: ownerId,
+        amount,
+        title: 'Pago en local',
+        itemId: storeId,
+        externalReference,
+        expiresAt: new Date(Date.now() + MP_QR_TTL_MS),
+      })
+    } catch (error) {
       // Store is not MP-connected — return null so UI shows static fallback
-      return formatSuccess('marketplace.success.posQr', null)
+      if (error instanceof Error && error.message === MARKETPLACE_ERROR_MESSAGES.NOT_CONNECTED) {
+        return formatSuccess('marketplace.success.posQr', null)
+      }
+      throw error
     }
 
-    const preferenceClient = new Preference(getMercadoPagoConfigForToken(accessToken))
-    const notificationUrl = process.env.MP_WEBHOOK_URL ?? undefined
-    const externalReference = `${MP_QR_EXTERNAL_REFERENCE_PREFIX}:${storeId}:${nanoid()}`
-    const now = new Date()
+    const qrDataUrl = await QRCode.toDataURL(link.initPoint, { width: 280, margin: 1 })
 
-    const preference = await preferenceClient.create({
-      body: {
-        items: [{ id: storeId, title: 'Pago en local', quantity: 1, unit_price: amount }],
-        notification_url: notificationUrl,
-        marketplace_fee: marketplaceFee,
-        external_reference: externalReference,
-        // The QR stops accepting payments when the screen stops waiting for it
-        expires: true,
-        expiration_date_from: now.toISOString(),
-        expiration_date_to: new Date(now.getTime() + MP_QR_TTL_MS).toISOString(),
-      },
-    })
-
-    const initPoint =
-      (preference.init_point as string | undefined) ??
-      (preference.sandbox_init_point as string | undefined)
-
-    if (!initPoint) throw new Error('MercadoPago did not return a checkout URL')
-
-    const preferenceId = preference.id
-    if (!preferenceId) throw new Error('MercadoPago did not return a preference ID')
-
-    const qrDataUrl = await QRCode.toDataURL(initPoint, { width: 280, margin: 1 })
-
-    return formatSuccess('marketplace.success.posQr', { qrDataUrl, preferenceId, externalReference })
+    return formatSuccess('marketplace.success.posQr', { qrDataUrl, preferenceId: link.preferenceId, externalReference })
   })
 }

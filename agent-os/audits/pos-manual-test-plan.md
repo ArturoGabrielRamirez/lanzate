@@ -607,6 +607,22 @@ Preparación:
 | W.8 | Firma | Con `curl`, mandá un aviso inventado a `/api/mercadopago` | 401, y nada cambia | |
 | W.9 | Sin secreto | En un despliegue de prueba sin el secreto del webhook, mandá un aviso | 503 | |
 
+## Auditoría 2026-10-28 · Bloque 2 — La tienda cobra en Mercado Pago, sin formulario de tarjeta
+
+Detalle: `agent-os/audits/sales-block2-storefront-mp-redirect.md`. Necesita lo mismo que el bloque 1: sandbox, URL pública y tienda conectada con una cuenta de prueba.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| R.1 | Sin tarjeta en Lanzate | En la tienda, armá un carrito y elegí Mercado Pago | Sobre el botón aparece el aviso de los 30 minutos. Al confirmar, vas a la página de Mercado Pago, sin formulario de tarjeta en la tienda | |
+| R.2 | Sin efectivo | En la página de Mercado Pago, mirá los medios | No aparecen Rapipago, Pago Fácil ni otros pagos en efectivo | |
+| R.3 | Pago y vuelta | Pagá con una tarjeta de prueba aprobada | Volvés al pedido con "¡Listo! Recibimos tu pago" y el pedido figura pagado | |
+| R.4 | Cerrar y volver a pagar | Hacé otro pedido, cerrá Mercado Pago sin pagar y abrí el pedido (desde "Mis pedidos" o el link) | Aparece "Pagá con Mercado Pago" con el saldo. El botón te lleva a pagar y, al terminar, queda pagado | |
+| R.5 | Pago rechazado | Pagá con una tarjeta de prueba rechazada | Volvés con "El pago no se completó…" y el botón para intentar de nuevo | |
+| R.6 | QR en la computadora | En un pedido sin pagar, en la computadora, tocá "Pagar con el celular (QR)" y escanealo con la app | Se paga desde el celular; el pedido figura pagado | |
+| R.7 | Otro medio elegido | Hacé un pedido con transferencia | El pedido muestra las instrucciones **de transferencia** (con tu alias), sin el botón de Mercado Pago | |
+| R.8 | Cobrar en el local con el link abierto | Generá el link de un pedido y, sin pagarlo, cobralo completo en el panel | Si después intentás pagar con ese link, Mercado Pago dice que venció | |
+| R.9 | QR del POS | Cobrá una venta con el QR del POS | Funciona como antes, y la página de Mercado Pago no ofrece efectivo | |
+
 ---
 
 ## Cruce POS ↔ tienda online

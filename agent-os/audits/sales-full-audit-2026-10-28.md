@@ -37,7 +37,7 @@ Gravedad:
 
 ## Veredicto
 
-> **Estado al 2026-10-29.** Resuelto: C5, A1, A2, A3 (los 4 del POS), D1 (promos combinables), A6 (datos expuestos en la tienda) y el bloque 1 de Mercado Pago (C2, C3, A4, M19). Pendiente: C1, C4 y A5 en la tienda, lotes (A7-A10) y los medios y bajos. Cada punto resuelto lleva "✅" en su título y un bloque con lo hecho; las pruebas manuales están en `pos-manual-test-plan.md`. El texto de abajo es el veredicto original del 2026-10-28.
+> **Estado al 2026-10-29.** Resuelto: C5, A1, A2, A3 (los 4 del POS), D1 (promos combinables), A6 (datos expuestos en la tienda) y los bloques 1 y 2 de Mercado Pago (C1, C2, C3, A4, A5, M18, M19, M24, M26). Pendiente: C4 en la tienda, lotes (A7-A10) y los medios y bajos. Cada punto resuelto lleva "✅" en su título y un bloque con lo hecho; las pruebas manuales están en `pos-manual-test-plan.md`. El texto de abajo es el veredicto original del 2026-10-28.
 
 **Ventas presenciales (POS): el corazón está bien hecho.** Hay una sola forma de crear una venta, en una sola operación de base de datos: o se guarda todo o no se guarda nada. El precio lo calcula siempre el servidor. El stock se descuenta con "candado", así que dos cajas no pueden vender la última unidad a la vez. Un doble clic no duplica la venta y el vuelto se guarda bien. **Antes de vender con tranquilidad hay que arreglar 4 cosas** que no están en la venta misma sino alrededor:
 
@@ -100,7 +100,9 @@ Esto importa tanto como los errores: estas partes **se pueden dar por seguras**.
 
 ## 🔴 Críticos (bloquean la venta segura)
 
-### C1 — La tienda online no cobra con tarjeta en Mercado Pago ✔
+### C1 — La tienda online no cobra con tarjeta en Mercado Pago ✔ — ✅ RESUELTO (2026-10-29)
+
+> **Resuelto en el bloque 2** (`sales-block2-storefront-mp-redirect.md`). La tienda ya no tiene formulario de tarjeta: el checkout redirige al link de Mercado Pago (Checkout Pro), igual que el QR del POS. El pago se confirma por el aviso (bloque 1) y, al volver, se verifica en el servidor por `payment_id`.
 
 - **Técnico:** `features/storefront/components/mp-bricks-widget.tsx:121-131`. El Payment Brick se inicializa con `amount: 0` y su `onSubmit` solo hace `router.push` al seguimiento. Nunca manda el `formData` (el token de la tarjeta) a un servidor que llame a `POST /v1/payments`, y no existe ninguna acción que cree pagos. Con el Payment Brick, la tarjeta y los cupones de efectivo los tiene que cobrar el backend; solo la billetera de Mercado Pago funciona sola.
 - **En simple:** el comprador carga su tarjeta, toca "Pagar" y la página lo lleva a "tu pedido". Pero nadie le cobró: el pedido queda "sin pagar" y la mercadería queda apartada para siempre.
@@ -244,7 +246,12 @@ Esto importa tanto como los errores: estas partes **se pueden dar por seguras**.
   - nunca pasar un pago cobrado a fallido;
   - crear una fila por intento.
 
-### A5 — Cualquiera puede generar un cobro de Mercado Pago para cualquier pedido, saltándose recargos y validaciones
+### A5 — Cualquiera puede generar un cobro de Mercado Pago para cualquier pedido, saltándose recargos y validaciones — ✅ RESUELTO (2026-10-29)
+
+> **Resuelto en el bloque 2.**
+> - El link solo se genera para un pedido online abierto de la tienda de la URL, con Mercado Pago como medio elegido, y cobra el saldo.
+> - Se reusa si le queda vigencia y el monto no cambió; si no, el anterior se vence.
+> - Cobrar en el local o cancelar vence los links pendientes.
 
 - **Técnico:** `create-mp-bricks-preference.action.ts:33-46` es pública y `find-order-for-mp-bricks.data.ts` busca solo por id. No controla:
   - canal, estado o saldo del pedido;
@@ -394,7 +401,7 @@ Los avisos solo quedan en el detalle de la orden.
 
 **M17 — "Pagar después" se controla solo en la pantalla**; el servidor acepta ventas UNPAID aunque esté apagado.
 
-**M18 — La página de seguimiento muestra instrucciones de un medio de pago que el comprador no eligió.**
+**M18 — La página de seguimiento muestra instrucciones de un medio de pago que el comprador no eligió.** ✅ Resuelto en el bloque 2: salen de `selectedPaymentMethod`.
 - *Técnico:* toma el primer medio que no es Mercado Pago (`get-storefront-order-tracking.data.ts:55-76`).
 - *En simple:* el comprador eligió transferencia y la página le muestra instrucciones de efectivo, sin el alias.
 
@@ -410,7 +417,7 @@ Los avisos solo quedan en el detalle de la orden.
 
 **M23 — Un pago de Mercado Pago sobre un pedido cancelado queda "cobrado" sin aviso a nadie.** Tampoco hay ninguna notificación cuando un pedido online se paga.
 
-**M24 — Los cupones de efectivo (Rapipago, Pago Fácil) no están excluidos.** Si el cupón vence, el pedido queda abierto con la mercadería apartada.
+**M24 — Los cupones de efectivo (Rapipago, Pago Fácil) no están excluidos.** ✅ Resuelto en el bloque 2: toda preferencia, de la tienda y del QR del POS, excluye `ticket` y `atm`. Si el cupón vence, el pedido queda abierto con la mercadería apartada.
 
 ### Tienda online (experiencia del comprador)
 
@@ -420,7 +427,7 @@ Los avisos solo quedan en el detalle de la orden.
 - El checkout mira todas.
 - *En simple:* la grilla dice "hay stock", la ficha dice "sin stock" y no deja comprar, aunque otro local tiene.
 
-**M26 — Si el comprador cierra la ventana de Mercado Pago, no puede volver a pagar:** el carrito ya se vació y el seguimiento no ofrece "pagar".
+**M26 — Si el comprador cierra la ventana de Mercado Pago, no puede volver a pagar:** el carrito ya se vació y el seguimiento no ofrece "pagar". ✅ Resuelto en el bloque 2: el seguimiento muestra "Pagar con Mercado Pago" (y un QR en la computadora) mientras el pedido esté abierto y tenga saldo.
 
 **M27 — Tras un aviso de "los precios cambiaron", el checkout cambia sin avisar la sucursal y el tipo de entrega** (`checkout-form.tsx:196-220`).
 
@@ -517,7 +524,7 @@ Estas no son errores de código: hay que decidir qué se quiere.
 > 1. **POS:** C5, A1, A2 y A3. ✅ Hecho, falta la prueba manual. D1 (promos) también hecho.
 > 2. **A6, datos expuestos.** ✅ Hecho, falta la prueba manual (`sales-a6-buyer-data-exposure.md`).
 > 3. **Bloque 1, avisos de Mercado Pago:** arreglar las tareas programadas de Vercel, C2 (firma), A4 (pago equivocado), C3 (reintentos) y M19 (reembolso desde el panel de MP). ✅ Hecho, falta la prueba manual y en sandbox (`sales-block1-mp-webhooks.md`).
-> 4. **Bloque 2, cobro:** C1 (redirección a Checkout Pro), A5 (validación de la preferencia), M24 (cupones de efectivo) y M26 (volver a pagar).
+> 4. **Bloque 2, cobro:** C1 (redirección a Checkout Pro), A5 (validación de la preferencia), M24 (cupones de efectivo) y M26 (volver a pagar). ✅ Hecho, con M18; falta la prueba manual y en sandbox (`sales-block2-storefront-mp-redirect.md`).
 > 5. **Bloque 3, reservas y concurrencia:** C4 (vencimiento de reservas), M1, M2, M4, M23 y límite de pedidos o captcha.
 > 6. **Lotes:** A7, A8, A9 y A10, y después M9-M14.
 > 7. **El resto**, por impacto en el negocio.
