@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, ArrowRightLeft, Loader2, ShieldAlert, Trash2 } from "lucide-react";
+import { AlertTriangle, ArrowRightLeft, ShieldAlert, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -20,6 +20,7 @@ import {
     DialogTitle,
 } from "@/features/global/components/dialog/dialog";
 import { Item } from "@/features/global/components/item/item";
+import { Spinner } from "@/features/global/components/spinner/spinner";
 import { translateMessageKey } from "@/features/global/utils/translate-message-key";
 import { Input } from "@/features/shadcn/components/ui/input";
 import {
@@ -194,7 +195,7 @@ export function DeleteBranchDialog({
             <DialogContent size="sm">
                 {step === "loading" && (
                     <div className="flex items-center justify-center py-10">
-                        <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+                        <Spinner size="md" className="text-muted-foreground" />
                     </div>
                 )}
 
@@ -307,7 +308,7 @@ export function DeleteBranchDialog({
                                 onClick={goToNextFromWarning}
                                 disabled={isPending || !isConfirmed}
                             >
-                                {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
+                                {isPending ? <Spinner size="sm" /> : <Trash2 className="h-4 w-4" />}
                                 {hasStock ? t("continue") : t("confirmDelete")}
                             </Button>
                         </DialogFooter>
@@ -397,7 +398,7 @@ export function DeleteBranchDialog({
                                     (stockChoice === "transfer" && !destinationBranchId)
                                 }
                             >
-                                {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
+                                {isPending ? <Spinner size="sm" /> : <Trash2 className="h-4 w-4" />}
                                 {t("confirmDelete")}
                             </Button>
                         </DialogFooter>

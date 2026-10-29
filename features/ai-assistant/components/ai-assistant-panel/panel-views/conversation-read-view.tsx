@@ -16,7 +16,7 @@
  * No ChatInput is rendered — this view is strictly read-only.
  */
 
-import { ArrowLeft, Loader2 } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 import { loadConversationHistoryAction } from '@/features/ai-assistant/actions/load-conversation-history.action';
@@ -24,6 +24,7 @@ import { ChatMessageList } from '@/features/ai-assistant/components/ai-assistant
 import type { ChatMessage, ConversationReadViewProps } from '@/features/ai-assistant/types/ai-assistant.types';
 import { mapAiMessageToChatMessage } from '@/features/ai-assistant/utils';
 import { Button } from '@/features/global/components/button/button';
+import { Spinner } from '@/features/global/components/spinner/spinner';
 
 export function ConversationReadView({ conversationId, onBack }: ConversationReadViewProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -73,7 +74,7 @@ export function ConversationReadView({ conversationId, onBack }: ConversationRea
       {/* Content area */}
       {isLoading && (
         <div className="flex flex-1 items-center justify-center">
-          <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+          <Spinner size="md" className="text-muted-foreground" />
         </div>
       )}
 

@@ -2,10 +2,11 @@
 
 /* eslint-disable react-hooks/refs -- False positive: React Compiler flags all editor.* accesses because the prop object type contains RefObject fields. The state values (editMode, brushSize, zoom, etc.) and callbacks are render-safe. Known issue: github.com/facebook/react/issues/31330 */
 
-import { Eraser, Sparkles, Undo2, Redo2, RotateCcw, Loader2, ZoomIn, ZoomOut } from 'lucide-react'
+import { Eraser, Sparkles, Undo2, Redo2, RotateCcw, ZoomIn, ZoomOut } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
 import { Button } from '@/features/global/components/button/button'
+import { Spinner } from '@/features/global/components/spinner/spinner';
 import {
   CANVAS_BRUSH_SIZE_MAX,
   CANVAS_BRUSH_SIZE_MIN,
@@ -186,7 +187,7 @@ export function CanvasEditorView({ editor }: CanvasEditorViewProps) {
           />
         ) : (
           <div className="flex flex-col items-center gap-2 text-muted-foreground">
-            <Loader2 className="w-8 h-8 animate-spin" />
+            <Spinner size="lg" />
             <p className="text-sm">{t('loadingEditor')}</p>
           </div>
         )}

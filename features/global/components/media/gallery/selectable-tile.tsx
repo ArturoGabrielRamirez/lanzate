@@ -1,7 +1,8 @@
 'use client';
 
-import { Check, Loader2, Trash2 } from 'lucide-react';
+import { Check, Trash2 } from 'lucide-react';
 
+import { Spinner } from '@/features/global/components/spinner/spinner';
 import type { SelectableTileProps } from '@/features/profile/types/media-selector.types';
 import { cn } from '@/features/shadcn/utils/cn';
 
@@ -53,7 +54,7 @@ export function SelectableTile({
           aria-label="Delete"
         >
           {deleting ? (
-            <Loader2 className="h-3 w-3 animate-spin" />
+            <Spinner size="xs" />
           ) : (
             <Trash2 className="h-3 w-3" />
           )}

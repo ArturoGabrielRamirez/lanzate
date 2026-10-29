@@ -1,12 +1,13 @@
 'use client'
 
-import { ArrowLeft, Sparkles, AlertCircle, Loader2 } from 'lucide-react'
+import { ArrowLeft, Sparkles, AlertCircle } from 'lucide-react'
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import { useState, useEffect, useCallback } from 'react'
 
 import { Button } from '@/features/global/components/button/button'
 import { CanvasEditorView } from '@/features/global/components/media/editor/canvas-editor-view'
+import { Spinner } from '@/features/global/components/spinner/spinner';
 import {
   CHECKERBOARD_BG_STYLE,
   IMAGE_EXPORT_QUALITY,
@@ -112,7 +113,7 @@ export function BackgroundRemoverView({ file, onComplete, onCancel }: Background
       {/* ── State 2: Processing ─────────────────────────────────────── */}
       {remover.isProcessing && (
         <div className="flex flex-col items-center gap-4 py-8">
-          <Loader2 className="w-10 h-10 animate-spin text-primary" />
+          <Spinner size="xl" className="text-primary" />
           <p className="text-sm font-medium">{t('processing')}</p>
           {/* Progress bar */}
           <div className="w-full max-w-xs">
@@ -239,7 +240,7 @@ export function BackgroundRemoverView({ file, onComplete, onCancel }: Background
             <Button onClick={handleConfirm} disabled={isExporting || !editor.canvasInitialized}>
               {isExporting ? (
                 <>
-                  <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
+                  <Spinner size="sm" className="mr-1.5" />
                   {t('exporting')}
                 </>
               ) : (

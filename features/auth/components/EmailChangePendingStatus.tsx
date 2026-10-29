@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, Clock, Loader2, Mail, RefreshCw } from "lucide-react";
+import { CheckCircle2, Clock, Mail, RefreshCw } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useState, useTransition } from "react";
@@ -17,6 +17,7 @@ import {
 } from "@/features/auth/constants/email-change.constants";
 import type { EmailChangePendingStatusProps } from "@/features/auth/types/components";
 import { Button } from "@/features/global/components/button/button";
+import { Spinner } from "@/features/global/components/spinner/spinner";
 import { Card, CardContent } from "@/features/shadcn/components/ui/card";
 
 /**
@@ -223,7 +224,7 @@ export function EmailChangePendingStatus({
           size="sm"
         >
           {isResending ? (
-            <Loader2 className="size-4 animate-spin mr-2" />
+            <Spinner size="sm" className="mr-2" />
           ) : (
             <RefreshCw className="size-4 mr-2" />
           )}
@@ -238,7 +239,7 @@ export function EmailChangePendingStatus({
           size="sm"
         >
           {isVerifying ? (
-            <Loader2 className="size-4 animate-spin mr-2" />
+            <Spinner size="sm" className="mr-2" />
           ) : (
             <CheckCircle2 className="size-4 mr-2" />
           )}
@@ -250,7 +251,7 @@ export function EmailChangePendingStatus({
           variant="ghost"
           size="sm"
         >
-          {isCancelling && <Loader2 className="size-4 animate-spin mr-2" />}
+          {isCancelling && <Spinner size="sm" className="mr-2" />}
           {t("actions.cancel")}
         </Button>
       </div>

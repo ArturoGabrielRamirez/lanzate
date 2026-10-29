@@ -11,11 +11,12 @@
 
 'use client';
 
-import { AlertTriangle, Loader2 } from 'lucide-react';
+import { AlertTriangle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useLocale } from 'next-intl';
 import { useEffect } from 'react';
 
+import { Spinner } from '@/features/global/components/spinner/spinner';
 import { Typography } from '@/features/global/components/typography/typography/typography';
 import { useCountdown } from '@/features/profile/hooks/use-countdown';
 import type { DeletionCountdownProps, DeletionUrgencyLevel, TimeBlockProps } from '@/features/profile/types/deletion.types';
@@ -107,7 +108,7 @@ export function DeletionCountdown({ deletionScheduledAt, onCancelClick, onExpire
           {t('countdown.title')}
         </h3>
         <div className="flex flex-col items-center gap-3 py-4">
-          <Loader2 className="size-8 text-red-400 animate-spin" />
+          <Spinner size="lg" className="text-red-400" />
           <p className="text-sm text-red-400 font-medium text-center">
             {t('countdown.processingDeletion')}
           </p>
