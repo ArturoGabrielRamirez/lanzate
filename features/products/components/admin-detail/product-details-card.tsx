@@ -37,7 +37,12 @@ import {
 import type { ProductDetailsCardProps } from "@/features/products/types/components";
 import { productStatusBadgeVariant } from "@/features/products/utils/product-status-display";
 
-export async function ProductDetailsCard({ product, activitySlot }: ProductDetailsCardProps) {
+export async function ProductDetailsCard({
+  product,
+  activitySlot,
+  subdomain,
+  canManageStock = false,
+}: ProductDetailsCardProps) {
   const t = await getTranslations();
 
   const editTooltip = t(PRODUCT_CARD_ROW_MESSAGES.EDIT);
@@ -47,6 +52,8 @@ export async function ProductDetailsCard({ product, activitySlot }: ProductDetai
     <EditProductForm
       productId={product.id}
       storeId={product.storeId}
+      subdomain={subdomain}
+      canManageStock={canManageStock}
       initialStep={step}
       trigger={
         <Button size="icon-sm" variant="ghost" aria-label={editTooltip} className="size-6">

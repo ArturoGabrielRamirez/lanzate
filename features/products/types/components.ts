@@ -531,6 +531,10 @@ export interface ProductHeroCardProps {
 export interface ProductDetailsCardProps {
   product: AdminProductDetail;
   activitySlot?: ReactNode;
+  /** Forwarded to EditProductForm (inline batch section, "Ajustar stock"). */
+  subdomain?: string;
+  /** Owner or employee with can_manage_stock. */
+  canManageStock?: boolean;
 }
 
 /**

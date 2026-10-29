@@ -199,6 +199,8 @@ export function StoreHeaderToolbar({
             <EditProductForm
               productId={productId}
               storeId={store.id}
+              subdomain={subdomain}
+              canManageStock={isOwner}
               trigger={
                 <Button
                   variant="default"
@@ -340,6 +342,8 @@ export function StoreHeaderToolbar({
                   <EditProductForm
                     productId={productId!}
                     storeId={store.id}
+                    subdomain={subdomain}
+                    canManageStock={isOwner}
                     trigger={
                       <DropDrawerItem>
                         <Pencil className="h-4 w-4 mr-2" />

@@ -519,6 +519,7 @@ Detalle: `agent-os/audits/sales-full-audit-2026-10-28.md`, punto C5.
 | S.11 | Sin permiso | Entrá con el empleado sin permiso de stock → Editar el Producto A | Ve el stock, sin botón, con el aviso de que hace falta el permiso | |
 | S.12 | Historial | Después de S.4, mirá los movimientos de inventario del Producto A | Hay un movimiento de ajuste manual con el motivo, la nota, el antes y el después | |
 | S.13 | Navi | Pedile a Navi que cambie el stock de un producto simple con stock en una sola sucursal | Se cambia y queda un movimiento de ajuste con la nota "Navi" | |
+| S.14 | Desde todas las entradas | Abrí "Editar producto" desde el lápiz de la tarjeta de detalle del producto, desde el lápiz de la barra de la tienda (escritorio y el menú en celular) y desde la fila del listado | En las cuatro aparece "Ajustar stock" al lado del stock (con el empleado sin permiso, el aviso de S.11) | |
 
 ---
 
