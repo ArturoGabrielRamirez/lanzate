@@ -5,7 +5,7 @@
  * Uses mocked Prisma and auth utilities — no live database or auth required.
  *
  * Tests:
- *   1. getBuyerOrdersAction calls data function with correct userId, storeId, page
+ *   1. getBuyerOrdersAction calls data function with the session's user, storeId, page
  *   2. claimAnonymousOrdersAction returns error when unauthenticated
  *   3. claimAnonymousOrdersAction updates matching anonymous orders to the current userId
  */
@@ -92,11 +92,11 @@ describe('getBuyerOrdersAction', () => {
     vi.clearAllMocks()
   })
 
-  it('calls data function with the correct userId, storeId, and page', async () => {
+  it("calls data function with the session's user, storeId, and page", async () => {
+    mockRequireAuth.mockResolvedValue({ authUser: MOCK_AUTH_USER, dbUser: { id: 'user-123' } })
     mockGetBuyerOrdersData.mockResolvedValue(MOCK_BUYER_ORDERS_RESULT)
 
     const result = await getBuyerOrdersAction({
-      userId: 'user-123',
       storeId: 'store-456',
       page: 2,
     })
@@ -107,9 +107,10 @@ describe('getBuyerOrdersAction', () => {
   })
 
   it('defaults page to 1 when not provided', async () => {
+    mockRequireAuth.mockResolvedValue({ authUser: MOCK_AUTH_USER, dbUser: { id: 'user-123' } })
     mockGetBuyerOrdersData.mockResolvedValue(MOCK_BUYER_ORDERS_RESULT)
 
-    await getBuyerOrdersAction({ userId: 'user-123', storeId: 'store-456' })
+    await getBuyerOrdersAction({ storeId: 'store-456' })
 
     expect(mockGetBuyerOrdersData).toHaveBeenCalledWith('user-123', 'store-456', 1)
   })

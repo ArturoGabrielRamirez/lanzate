@@ -163,7 +163,7 @@ describe('getStorefrontOrderTrackingAction', () => {
   })
 
   it('returns public order data without requiring authentication', async () => {
-    mockPrisma.order.findUnique.mockResolvedValue({
+    mockPrisma.order.findFirst.mockResolvedValue({
       id: 'order-123',
       saleNumber: 42,
       lifecycleStatus: 'OPEN',
@@ -202,7 +202,7 @@ describe('getStorefrontOrderTrackingAction', () => {
       payments: [],
     })
 
-    const result = await getStorefrontOrderTrackingAction({ orderId: 'order-123' })
+    const result = await getStorefrontOrderTrackingAction({ orderId: 'order-123', subdomain: 'mi-tienda' })
 
     expect(result.hasError).toBe(false)
     expect(result.payload).toMatchObject({
@@ -216,10 +216,10 @@ describe('getStorefrontOrderTrackingAction', () => {
     })
     expect(result.payload!.items).toHaveLength(1)
     expect(result.payload!.events).toHaveLength(1)
-    // New fields verified: anonymous order has null userId
-    expect(result.payload!.userId).toBeNull()
-    expect(result.payload!.customerEmail).toBe('guest@example.com')
-    // No auth was required — the call succeeded with just an orderId
+    // Guest order with email: banner shown, but neither the user id nor the email are sent (A6)
+    expect(result.payload!.canClaimAccount).toBe(true)
+    expect(JSON.stringify(result.payload)).not.toContain('guest@example.com')
+    // No auth was required — the call succeeded with just an orderId and its store
   })
 })
 

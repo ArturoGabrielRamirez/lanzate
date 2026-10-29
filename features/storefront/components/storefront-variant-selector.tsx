@@ -18,7 +18,6 @@ import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useState } from 'react';
 
-import { LOW_STOCK_DEFAULT_THRESHOLD } from '@/features/products/constants';
 import { buildSelectedAttributesFromVariant, findVariantByAttributes, groupVariantsByAttributes } from '@/features/products/utils/group-variants-by-attributes';
 import type { StorefrontVariantOptionProps, StorefrontVariantSelectorProps } from '@/features/storefront/types/storefront.types';
 
@@ -120,9 +119,8 @@ export function StorefrontVariantSelector({ variants, onVariantChange, initialVa
     );
 
     const inventoryStatus = useMemo(() => {
-        if (!selectedVariant?.inventory || selectedVariant.inventory.length === 0) return null;
-        const totalQuantity = selectedVariant.inventory.reduce((sum, inv) => sum + inv.quantity, 0);
-        const lowStockThreshold = selectedVariant.inventory[0]?.lowStockThreshold ?? LOW_STOCK_DEFAULT_THRESHOLD;
+        if (!selectedVariant?.stock) return null;
+        const { quantity: totalQuantity, lowStockThreshold } = selectedVariant.stock;
         return {
             available: totalQuantity > 0,
             quantity: totalQuantity,

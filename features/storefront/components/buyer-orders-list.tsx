@@ -22,7 +22,6 @@ import type { BuyerOrder, BuyerOrdersListProps } from '@/features/storefront/typ
 export function BuyerOrdersList({
   initialOrders,
   total,
-  userId,
   storeId,
   subdomain,
 }: BuyerOrdersListProps) {
@@ -36,7 +35,7 @@ export function BuyerOrdersList({
   function handleLoadMore() {
     const nextPage = page + 1
     startTransition(async () => {
-      const result = await getBuyerOrdersAction({ userId, storeId, page: nextPage })
+      const result = await getBuyerOrdersAction({ storeId, page: nextPage })
       if (!result.hasError && result.payload) {
         setOrders((prev) => [...prev, ...result.payload!.orders])
         setPage(nextPage)

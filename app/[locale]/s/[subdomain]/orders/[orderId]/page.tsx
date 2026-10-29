@@ -38,7 +38,7 @@ export default async function OrderTrackingPage({
   const t = await getTranslations('storefront.orderTracking')
 
   const [result, storeResult] = await Promise.all([
-    getStorefrontOrderTrackingAction({ orderId }),
+    getStorefrontOrderTrackingAction({ orderId, subdomain }),
     getStorePublicDataAction(subdomain),
   ])
 

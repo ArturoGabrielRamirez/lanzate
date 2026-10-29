@@ -1,5 +1,3 @@
-'use server'
-
 import { Preference } from 'mercadopago'
 
 import { resolveSellerCheckoutCredentialsService } from '@/features/marketplace/services/resolve-seller-checkout-credentials.service'

@@ -92,7 +92,6 @@ export default async function MyOrdersPage({ params, searchParams }: MyOrdersPag
         )}
 
         <BuyerOrdersContainer
-          userId={dbUser!.id}
           storeId={store.id}
           subdomain={subdomain}
         />

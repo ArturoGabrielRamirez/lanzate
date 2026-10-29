@@ -37,7 +37,7 @@ Gravedad:
 
 ## Veredicto
 
-> **Estado al 2026-10-29.** Resuelto: C5, A1, A2, A3 (los 4 del POS) y D1 (promos combinables). Pendiente: todo lo de Mercado Pago en la tienda (C1-C4, A4-A6), lotes (A7-A10) y los medios y bajos. Cada punto resuelto lleva "✅" en su título y un bloque con lo hecho; las pruebas manuales están en `pos-manual-test-plan.md`. El texto de abajo es el veredicto original del 2026-10-28.
+> **Estado al 2026-10-29.** Resuelto: C5, A1, A2, A3 (los 4 del POS), D1 (promos combinables) y A6 (datos expuestos en la tienda). Pendiente: todo lo de Mercado Pago en la tienda (C1-C4, A4, A5), lotes (A7-A10) y los medios y bajos. Cada punto resuelto lleva "✅" en su título y un bloque con lo hecho; las pruebas manuales están en `pos-manual-test-plan.md`. El texto de abajo es el veredicto original del 2026-10-28.
 
 **Ventas presenciales (POS): el corazón está bien hecho.** Hay una sola forma de crear una venta, en una sola operación de base de datos: o se guarda todo o no se guarda nada. El precio lo calcula siempre el servidor. El stock se descuenta con "candado", así que dos cajas no pueden vender la última unidad a la vez. Un doble clic no duplica la venta y el vuelto se guarda bien. **Antes de vender con tranquilidad hay que arreglar 4 cosas** que no están en la venta misma sino alrededor:
 
@@ -243,7 +243,15 @@ Esto importa tanto como los errores: estas partes **se pueden dar por seguras**.
   - vencer y recrear la preferencia si el monto cambia;
   - cancelar la preferencia si se cobra en el local.
 
-### A6 — Datos de compradores expuestos sin iniciar sesión ✔
+### A6 — Datos de compradores expuestos sin iniciar sesión ✔ — ✅ RESUELTO (2026-10-29)
+
+> **Resuelto.** Plan y detalle: `sales-a6-buyer-data-exposure.md`.
+> - **"Mis pedidos":** pide sesión y usa el usuario de la sesión; muestra solo pedidos online. El resumen del perfil del comprador también. Antes, el dueño veía como compras propias las ventas que cobró en el POS.
+> - **Seguimiento:** solo encuentra pedidos online de la tienda de la URL. Ya no manda `userId` ni el email; el banner "creá tu cuenta" no lo pone en la dirección. La línea de tiempo muestra solo los cambios de estado, sin `NOTE_ADDED` ni textos libres. Antes le *mostraba* al comprador las notas internas en inglés (recargo recalculado, notas de stock, pago con la tienda cerrada) y mandaba los motivos que escribe el personal.
+> - **Ficha de producto:** manda por variante solo lo que usa la pantalla y el total de stock. Sin costo, código de barras ni stock por sucursal. Ya no trae el producto digital.
+> - **También:** se sacó `'use server'` de dos servicios de la tienda (`create-storefront-order`, `create-mercadopago-order-checkout`).
+>
+> Tests: `__tests__/features/storefront/buyer-data-exposure.integration.test.ts` (8, contra la base), `buyer-data-exposure.test.ts` (8) y `buyer-orders-action-session.test.ts` (2). Pruebas manuales: `pos-manual-test-plan.md`, sección A6.
 
 - **Técnico:**
   - `get-buyer-orders.action.ts` es una acción de servidor que recibe `userId` y `storeId` del cliente y **no** llama a `requireAuth`.
@@ -489,7 +497,7 @@ Estas no son errores de código: hay que decidir qué se quiere.
 > **Orden acordado el 2026-10-29** (reemplaza la lista original, que queda abajo). La tienda online **no va a tener formulario de tarjeta**: el Payment Brick se reemplaza por un botón "Pagar con Mercado Pago" que lleva al link de Checkout Pro, igual que el QR del POS (se reusa su preferencia, vencimiento y verificación). El comprador elige el medio dentro de Mercado Pago. Así, **C1 pasa a ser "sacar el Brick y redirigir"**, no crear pagos con tarjeta desde el servidor.
 >
 > 1. **POS:** C5, A1, A2 y A3. ✅ Hecho, falta la prueba manual. D1 (promos) también hecho.
-> 2. **A6, datos expuestos.** Plan en `sales-a6-buyer-data-exposure.md`, con decisiones pendientes.
+> 2. **A6, datos expuestos.** ✅ Hecho, falta la prueba manual (`sales-a6-buyer-data-exposure.md`).
 > 3. **Bloque 1, avisos de Mercado Pago:** arreglar las tareas programadas de Vercel, C2 (firma), A4 (pago equivocado), C3 (reintentos) y M19 (reembolso desde el panel de MP).
 > 4. **Bloque 2, cobro:** C1 (redirección a Checkout Pro), A5 (validación de la preferencia), M24 (cupones de efectivo) y M26 (volver a pagar).
 > 5. **Bloque 3, reservas y concurrencia:** C4 (vencimiento de reservas), M1, M2, M4, M23 y límite de pedidos o captcha.

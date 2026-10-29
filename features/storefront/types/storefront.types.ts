@@ -275,11 +275,24 @@ export interface HeroContentProps {
 }
 
 /**
+ * A variant as the public product page sends it to the browser (A6): only
+ * what the selector and "Add to cart" use — no cost, barcode or per-branch
+ * stock. Built on the server by `toStorefrontVariant`.
+ */
+export type StorefrontVariant = Pick<VariantWithRelations, 'id' | 'productId' | 'sku' | 'price' | 'attributeValues'> & {
+    /** Promo price from the winning sale event(s); null when none applies. */
+    activeEventPrice: number | null;
+    activeEventName: string | null;
+    /** Total units across branches, for the stock line; null when the variant has no stock rows. */
+    stock: { quantity: number; lowStockThreshold: number } | null;
+};
+
+/**
  * Props for StorefrontVariantSelector component
  */
 export interface StorefrontVariantSelectorProps {
-    variants: VariantWithRelations[];
-    onVariantChange: (variant: VariantWithRelations) => void;
+    variants: StorefrontVariant[];
+    onVariantChange: (variant: StorefrontVariant) => void;
     /** Pre-selects this variant (and its matching attribute swatches) instead of defaulting to variants[0] — e.g. arriving via a variant card's `?variant=` link. */
     initialVariantId?: string;
     className?: string;

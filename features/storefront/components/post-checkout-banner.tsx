@@ -11,7 +11,9 @@
  * - On mount: reads localStorage to check if the buyer dismissed this banner
  *   for this specific orderId. If dismissed, renders nothing.
  * - X button: persists the dismissed state to localStorage and hides the banner.
- * - CTA button: links to /signup?email=<customerEmail> with the email pre-filled.
+ * - CTA button: links to /signup. The email is not pre-filled: the tracking
+ *   page is public, so it never receives it (A6). Signing up with the same
+ *   email lets "Mis pedidos" offer to claim this order.
  *
  * The localStorage key is `lanzate_banner_dismissed_{orderId}` so each order
  * has its own dismiss state — dismiss survives page refreshes.
@@ -24,7 +26,7 @@ import { useState } from 'react'
 import { Button } from '@/features/shadcn/components/ui/button'
 import type { PostCheckoutBannerProps } from '@/features/storefront/types/buyer-orders.types'
 
-export function PostCheckoutBanner({ orderId, customerEmail, subdomain }: PostCheckoutBannerProps) {
+export function PostCheckoutBanner({ orderId, subdomain }: PostCheckoutBannerProps) {
   const t = useTranslations('storefront.postCheckout')
   const dismissKey = `lanzate_banner_dismissed_${orderId}`
 
@@ -43,7 +45,7 @@ export function PostCheckoutBanner({ orderId, customerEmail, subdomain }: PostCh
   }
 
   const redirectTo = `/s/${subdomain}/orders/${orderId}`
-  const signupHref = `/signup?email=${encodeURIComponent(customerEmail)}&redirect=${encodeURIComponent(redirectTo)}`
+  const signupHref = `/signup?redirect=${encodeURIComponent(redirectTo)}`
 
   return (
     <div

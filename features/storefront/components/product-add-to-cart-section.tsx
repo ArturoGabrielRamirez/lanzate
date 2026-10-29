@@ -19,11 +19,11 @@ import { useTranslations } from 'next-intl'
 import { useState, useCallback } from 'react'
 
 import { formatNumber } from '@/features/global/utils/format-currency'
-import type { VariantWithRelations } from '@/features/products/types/product-detail.types'
 import { AddToCartButton } from '@/features/storefront/components/add-to-cart-button'
 import { StorefrontVariantSelector } from '@/features/storefront/components/storefront-variant-selector'
 import { useStorefrontTaxRate } from '@/features/storefront/context/storefront-context'
 import type { AddToCartVariantProps, ProductAddToCartSectionProps } from '@/features/storefront/types/cart.types'
+import type { StorefrontVariant } from '@/features/storefront/types/storefront.types'
 
 export function ProductAddToCartSection({
   variants,
@@ -37,11 +37,11 @@ export function ProductAddToCartSection({
   const taxRate = useStorefrontTaxRate()
   const prefersReducedMotion = useReducedMotion()
 
-  const [selectedVariant, setSelectedVariant] = useState<VariantWithRelations | undefined>(
+  const [selectedVariant, setSelectedVariant] = useState<StorefrontVariant | undefined>(
     () => (initialVariantId ? variants.find((v) => v.id === initialVariantId) ?? variants[0] : variants[0])
   )
 
-  const handleVariantChange = useCallback((variant: VariantWithRelations) => {
+  const handleVariantChange = useCallback((variant: StorefrontVariant) => {
     setSelectedVariant(variant)
   }, [])
 

@@ -24,7 +24,6 @@ export type OrderTrackingEvent = {
   id: string
   eventType: string
   createdAt: string
-  note?: string
   from: Record<string, unknown> | null
   to: Record<string, unknown> | null
 }
@@ -73,15 +72,10 @@ export type OrderTrackingData = {
    */
   paymentMethod: OrderTrackingPaymentMethod | null
   /**
-   * The database user ID of the buyer who placed this order.
-   * null when the order was placed as a guest (anonymous checkout).
+   * Guest order with an email: show the "create your account" banner.
+   * The page is public, so neither the user id nor the email are sent.
    */
-  userId: string | null
-  /**
-   * The email address provided by the buyer at checkout.
-   * Populated for both guest and authenticated orders.
-   */
-  customerEmail: string | null
+  canClaimAccount: boolean
 }
 
 export type OrderTrackingClientProps = {

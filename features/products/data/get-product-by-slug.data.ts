@@ -3,7 +3,9 @@
  *
  * Pure database operation to retrieve a product by its slug within a store.
  * Used primarily for public storefront pages where products are accessed by URL.
- * Includes variants, images, digital product info, attributes, and aggregate counts.
+ * Includes variants, images, attributes, and aggregate counts. No digital
+ * product data (its download URL is private) and only quantity/threshold
+ * of the stock rows.
  *
  * @param storeId - Store ID to search within
  * @param slug - Product slug (URL-friendly identifier)
@@ -35,7 +37,7 @@ export type ProductBySlugResult = Prisma.ProductGetPayload<{
   include: {
     variants: {
       include: {
-        inventory: true;
+        inventory: { select: { quantity: true; lowStockThreshold: true } };
         attributeValues: {
           include: {
             attributeValue: {
@@ -46,7 +48,6 @@ export type ProductBySlugResult = Prisma.ProductGetPayload<{
       };
     };
     images: true;
-    digitalProduct: true;
     attributes: { include: { values: true } };
     _count: { select: { variants: true; images: true; reviews: true } };
   };
@@ -67,7 +68,8 @@ export async function getProductBySlugData(
         where: { deletedAt: null },
         orderBy: { createdAt: 'asc' },
         include: {
-          inventory: true,
+          // Public page: per-branch rows only feed the total stock line
+          inventory: { select: { quantity: true, lowStockThreshold: true } },
           attributeValues: {
             include: {
               attributeValue: {
@@ -82,7 +84,6 @@ export async function getProductBySlugData(
       images: {
         orderBy: { position: 'asc' },
       },
-      digitalProduct: true,
       attributes: {
         include: {
           values: true,

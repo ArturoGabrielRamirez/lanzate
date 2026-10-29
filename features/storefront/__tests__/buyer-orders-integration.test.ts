@@ -144,7 +144,7 @@ describe('getBuyerOrdersAction — pagination', () => {
     mockPrisma.order.findMany.mockResolvedValue([])
     mockPrisma.order.count.mockResolvedValue(25)
 
-    const result = await getBuyerOrdersAction({ userId: 'u', storeId: 's', page: 2 })
+    const result = await getBuyerOrdersAction({ storeId: 's', page: 2 })
 
     expect(result.hasError).toBe(false)
   })

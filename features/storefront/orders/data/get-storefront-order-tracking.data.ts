@@ -1,13 +1,20 @@
 import { getLineCampaigns } from '@/features/sales/utils/line-campaigns'
 import { buildReceiptLines } from '@/features/sales/utils/receipt-lines'
 import type { OrderTrackingData } from '@/features/storefront/types/tracking.types'
+import { BUYER_VISIBLE_EVENT_TYPES, pickBuyerEventState } from '@/features/storefront/utils/buyer-order-events'
 import { prisma } from '@/lib/prisma'
 
+/**
+ * The buyer's view of an online order. The page is public (the link is the
+ * key), so it only finds online orders of the store in the URL and never
+ * sends internal data: no user id, no email, no free-text notes.
+ */
 export async function getStorefrontOrderTrackingData(
-  orderId: string
+  orderId: string,
+  subdomain: string
 ): Promise<OrderTrackingData | null> {
-  const order = await prisma.order.findUnique({
-    where: { id: orderId },
+  const order = await prisma.order.findFirst({
+    where: { id: orderId, channel: 'STOREFRONT', store: { subdomain } },
     select: {
       id: true,
       saleNumber: true,
@@ -35,7 +42,7 @@ export async function getStorefrontOrderTrackingData(
       },
       events: {
         orderBy: { createdAt: 'asc' },
-        select: { id: true, type: true, createdAt: true, message: true, from: true, to: true, metadata: true },
+        select: { id: true, type: true, createdAt: true, from: true, to: true, metadata: true },
       },
       fulfillments: {
         take: 1,
@@ -109,8 +116,7 @@ export async function getStorefrontOrderTrackingData(
     shippingTotal: order.shippingTotal.toNumber(),
     surchargeTotal: order.surchargeTotal.toNumber(),
     total: order.total.toNumber(),
-    userId: order.userId ?? null,
-    customerEmail: order.customerEmail ?? null,
+    canClaimAccount: order.userId === null && Boolean(order.customerEmail),
     // Same lines as the receipt: list price per line + discount (and campaign) below.
     // Campaign names are resolved here so the buyer never receives event metadata.
     items: receipt.lines.map((line, index) => ({
@@ -122,14 +128,17 @@ export async function getStorefrontOrderTrackingData(
       lineTotal: line.lineNet,
       campaignName: line.campaignName,
     })),
-    events: order.events.map((event) => ({
-      id: event.id,
-      eventType: event.type,
-      createdAt: event.createdAt.toISOString(),
-      note: event.message ?? undefined,
-      from: (event.from as Record<string, unknown>) ?? null,
-      to: (event.to as Record<string, unknown>) ?? null,
-    })),
+    // Campaign names above still come from every event; only buyer-facing
+    // types reach the timeline, with just the state keys it reads.
+    events: order.events
+      .filter((event) => (BUYER_VISIBLE_EVENT_TYPES as readonly string[]).includes(event.type))
+      .map((event) => ({
+        id: event.id,
+        eventType: event.type,
+        createdAt: event.createdAt.toISOString(),
+        from: pickBuyerEventState(event.from),
+        to: pickBuyerEventState(event.to),
+      })),
     payments: order.payments.map((p) => ({
       method: p.method,
       status: p.status,

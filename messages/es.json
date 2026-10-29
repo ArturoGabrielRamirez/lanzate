@@ -5806,7 +5806,7 @@
     "postCheckout": {
       "closeAria": "Cerrar",
       "heading": "Guardá tu historial de compras",
-      "body": "Creá una cuenta para ver todos tus pedidos en un solo lugar.",
+      "body": "Creá una cuenta con el mismo email de esta compra y vas a ver todos tus pedidos en un solo lugar.",
       "ctaButton": "Crear cuenta gratis"
     }
   },

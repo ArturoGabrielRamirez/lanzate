@@ -5796,7 +5796,7 @@
     "postCheckout": {
       "closeAria": "Close",
       "heading": "Save your purchase history",
-      "body": "Create an account to view all your orders in one place.",
+      "body": "Create an account with the same email you used for this order to see all your orders in one place.",
       "ctaButton": "Create free account"
     }
   },

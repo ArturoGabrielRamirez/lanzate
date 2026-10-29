@@ -3,7 +3,8 @@ import type { BuyerOrdersResult } from '@/features/storefront/types/buyer-orders
 import { prisma } from '@/lib/prisma'
 
 /**
- * Fetch paginated orders for an authenticated buyer scoped to a single store.
+ * Fetch paginated online orders for an authenticated buyer scoped to a single store.
+ * POS sales are left out: their userId is the cashier, not a buyer.
  *
  * @param userId  - Internal database user ID (not Supabase ID)
  * @param storeId - Store to scope the results to
@@ -15,7 +16,7 @@ export async function getBuyerOrdersData(
   storeId: string,
   page: number
 ): Promise<BuyerOrdersResult> {
-  const where = { userId, storeId }
+  const where = { userId, storeId, channel: 'STOREFRONT' as const }
   const skip = (page - 1) * STOREFRONT_PAGE_SIZE
 
   const [orders, total] = await Promise.all([

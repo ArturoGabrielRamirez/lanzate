@@ -569,6 +569,23 @@ Preparación: una remera de $10.000 sin otras promos activas en la tienda.
 | P.8 | Sección de promos de la tienda | Mirá la sección "Promociones" del inicio de la tienda | Cada tarjeta dice si se suma a otras promos o no | |
 | P.9 | Tickets viejos | Abrí una venta con promo hecha antes de este cambio | Sigue mostrando su promo como antes | |
 
+## Auditoría 2026-10-28 · A6 — Datos de compradores en la tienda online
+
+Detalle: `agent-os/audits/sales-a6-buyer-data-exposure.md`. Antes, el seguimiento del pedido mostraba notas internas en inglés y mandaba el email del comprador, "Mis pedidos" listaba las ventas del POS de quien las cobró y la ficha de producto mandaba el costo.
+
+Preparación: un producto con dos variantes, con costo cargado (por ejemplo **$1234,56**) y stock en dos sucursales.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| E.1 | Ficha sin costo | Abrí la ficha del producto en la tienda. Click derecho → "Ver código fuente" y buscá `1234` | No aparece. La línea de stock dice lo mismo que antes ("N disponibles" o "Quedan N unidades", con el total de las dos sucursales) | |
+| E.2 | Banner sin email | Comprá como invitado con tu email y abrí el seguimiento | Aparece el banner "Creá una cuenta con el mismo email…". Al tocar "Crear cuenta", la dirección no tiene tu email y el campo está vacío | |
+| E.3 | Reclamar el pedido | Registrate con el mismo email y entrá a "Mis pedidos" | Te ofrece sumar el pedido de E.2 | |
+| E.4 | Sin nota de recargo | Hacé un pedido online eligiendo transferencia. En el panel, cobralo con un medio que tenga recargo (por ejemplo, tarjeta con 10%) | El detalle de la venta en el panel muestra la nota de recargo recalculado. En el seguimiento del comprador se ve el pago, sin ningún texto en inglés | |
+| E.5 | Sin motivo de cancelación | Hacé otro pedido online y cancelalo desde el panel escribiendo un motivo | El panel muestra tu motivo. El seguimiento del comprador dice "Cancelado", sin tu motivo | |
+| E.6 | Otra tienda | Copiá la dirección del seguimiento y cambiá el subdominio por el de otra tienda tuya | "Pedido no encontrado" | |
+| E.7 | Mis pedidos sin POS | Con tu cuenta de dueño, cobrá una venta en el POS. Después entrá a "Mis pedidos" y al perfil de la tienda | La venta del POS no aparece en ninguno de los dos. Si compraste online en tu tienda, eso sí aparece | |
+| E.8 | Cargar más | Con más pedidos online que los que entran en una página, tocá "Cargar más" | Trae los siguientes, sin errores | |
+
 ---
 
 ## Cruce POS ↔ tienda online

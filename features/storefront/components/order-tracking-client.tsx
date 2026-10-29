@@ -8,8 +8,8 @@
  * - Stops polling when lifecycleStatus is COMPLETED or CANCELLED
  * - Shows "Updated X seconds ago" counter with a "Refresh" button
  * - Renders PaymentInstructionsCard, OrderSummarySection, OrderStatusTimeline
- * - Renders PostCheckoutBanner for anonymous orders (userId === null) that
- *   have a customerEmail, inviting the buyer to create an account
+ * - Renders PostCheckoutBanner for guest orders with an email (canClaimAccount),
+ *   inviting the buyer to create an account
  */
 
 import { RefreshCw, CheckCircle2 } from 'lucide-react'
@@ -53,13 +53,13 @@ export function OrderTrackingClient({ initialData, subdomain }: OrderTrackingCli
   // ── Poll function ───────────────────────────────────────────────────────
   const poll = useCallback(() => {
     startPollingTransition(async () => {
-      const result = await getStorefrontOrderTrackingAction({ orderId: data.orderId })
+      const result = await getStorefrontOrderTrackingAction({ orderId: data.orderId, subdomain })
       if (!result.hasError && result.payload) {
         setData(result.payload)
         setSecondsAgo(0)
       }
     })
-  }, [data.orderId])
+  }, [data.orderId, subdomain])
 
   // ── 30-second poll interval ─────────────────────────────────────────────
   useEffect(() => {
@@ -138,8 +138,8 @@ export function OrderTrackingClient({ initialData, subdomain }: OrderTrackingCli
   return (
     <div className="space-y-6">
       {/* ── Post-checkout banner — shown only for anonymous orders with an email ── */}
-      {data.userId === null && data.customerEmail !== null && (
-        <PostCheckoutBanner orderId={data.orderId} customerEmail={data.customerEmail} subdomain={subdomain} />
+      {data.canClaimAccount && (
+        <PostCheckoutBanner orderId={data.orderId} subdomain={subdomain} />
       )}
 
       {/* ── Status bar ──────────────────────────────────────────────── */}

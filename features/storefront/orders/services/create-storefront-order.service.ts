@@ -1,5 +1,3 @@
-'use server'
-
 import { createOrderTransaction } from '@/features/sales/services/create-order-transaction.service'
 import { withSaleNumberRetry } from '@/features/sales/utils/with-sale-number-retry'
 import { GUEST_ORDER_ERROR_MESSAGES } from '@/features/storefront/orders/constants/guest-order.messages'

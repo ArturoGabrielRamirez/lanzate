@@ -25,10 +25,11 @@ import { ProductImageGallery } from '@/features/products/components/product-imag
 import { ProductReviews } from '@/features/products/components/product-reviews';
 import { getProductReviewsData } from '@/features/products/data/get-product-reviews.data';
 import type { ProductDetailPageProps } from '@/features/products/types/components';
-import type { VariantWithRelations } from '@/features/products/types/product-detail.types';
 import { resolveEffectivePricesBatch } from '@/features/sale-events/services/resolve-effective-prices-batch.service';
 import { ProductAddToCartSection } from '@/features/storefront/components/product-add-to-cart-section';
 import { getStoreMainBranchData } from '@/features/storefront/orders/data/get-store-main-branch.data';
+import type { StorefrontVariant } from '@/features/storefront/types/storefront.types';
+import { toStorefrontVariant } from '@/features/storefront/utils/to-storefront-variant';
 import { ROOT_DOMAIN } from '@/features/subdomain/constants/domains';
 
 import type { Metadata } from 'next';
@@ -128,36 +129,35 @@ export default async function ProductDetailPage({
   // Fetch main branch now that we have storeId
   const branchId = await getStoreMainBranchData(product.storeId);
 
-  // Serialize Prisma Decimals and flatten attributeValues before passing
-  // variants to client components. Also resolve event prices in parallel.
-  const baseVariants: VariantWithRelations[] = (product.variants ?? []).map((v) => ({
-    ...v,
-    price: Number(v.price),
-    promotionalPrice: v.promotionalPrice != null ? Number(v.promotionalPrice) : null,
-    cost: v.cost != null ? Number(v.cost) : null,
-    attributeValues: v.attributeValues.map((av) => ({
-      value: av.attributeValue.value,
-      attribute: {
-        name: av.attributeValue.attribute.name,
-        type: av.attributeValue.attribute.type,
-      },
-    })),
-  }));
+  const productVariants = product.variants ?? [];
 
   // Resolve campaign prices for all variants in one batch (single price rule)
   const eventPrices = await resolveEffectivePricesBatch(
-    baseVariants.map((v) => ({ variantId: v.id, productId: product.id })),
+    productVariants.map((v) => ({ variantId: v.id, productId: product.id })),
     product.storeId,
   ).catch(() => null);
 
-  const serializedVariants: VariantWithRelations[] = baseVariants.map((v) => {
-    const resolved = eventPrices?.get(v.id);
-    return {
-      ...v,
-      activeEventPrice: resolved?.eventName ? resolved.effectivePrice : null,
-      activeEventName: resolved?.eventName ?? null,
-    };
-  });
+  // Only what the selector and "Add to cart" use reaches the browser (A6):
+  // no cost, barcode or per-branch stock — just the total for the stock line.
+  const serializedVariants: StorefrontVariant[] = productVariants.map((v) =>
+    toStorefrontVariant(
+      {
+        id: v.id,
+        productId: v.productId,
+        sku: v.sku,
+        price: Number(v.price),
+        attributeValues: v.attributeValues.map((av) => ({
+          value: av.attributeValue.value,
+          attribute: {
+            name: av.attributeValue.attribute.name,
+            type: av.attributeValue.attribute.type,
+          },
+        })),
+        inventory: v.inventory,
+      },
+      eventPrices?.get(v.id),
+    ),
+  );
 
   const reviewsPage = await getProductReviewsData(product.id);
 

@@ -56,7 +56,6 @@ export type StorefrontOrderCardProps = {
 export type BuyerOrdersListProps = {
   initialOrders: BuyerOrder[]
   total: number
-  userId: string
   storeId: string
   subdomain: string
 }
@@ -69,17 +68,15 @@ export type BuyerOrdersListProps = {
 export type BuyerOrdersContainerProps = {
   storeId: string
   subdomain: string
-  userId: string
 }
 
 /**
  * Props for PostCheckoutBanner (client component).
  *
- * Rendered on the anonymous order tracking page to invite guest buyers to
- * create an account with their email pre-filled.
+ * Rendered on the guest order tracking page to invite the buyer to create
+ * an account with the same email they used at checkout.
  */
 export type GetBuyerOrdersInput = {
-  userId: string
   storeId: string
   page?: number
 }
@@ -91,7 +88,6 @@ export type MyOrdersPageParams = {
 
 export type PostCheckoutBannerProps = {
   orderId: string
-  customerEmail: string
   subdomain: string
 }
 
