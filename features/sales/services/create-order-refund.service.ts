@@ -2,8 +2,10 @@
 
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants'
 import { insertActivityLog } from '@/features/global/data/insert-activity-log.data'
+import { createOrderRefundItemsData } from '@/features/sales/data/create-order-refund-items.data'
 import { createOrderRefundData } from '@/features/sales/data/create-order-refund.data'
 import { getOrderForRefundData } from '@/features/sales/data/get-order-for-refund.data'
+import { getOrderItemsReturnedQuantitiesData } from '@/features/sales/data/get-order-items-returned-quantities.data'
 import { insertOrderEventData } from '@/features/sales/data/insert-order-event.data'
 import { lockOrderForUpdateData } from '@/features/sales/data/lock-order-for-update.data'
 import { recalculateOrderPaymentStatus } from '@/features/sales/data/recalculate-order-payment-status.data'
@@ -11,10 +13,12 @@ import { restockOrderInventoryData } from '@/features/sales/data/restock-order-i
 import { sumSucceededOrderRefundsData } from '@/features/sales/data/sum-succeeded-order-refunds.data'
 import type { CreateOrderRefundInput } from '@/features/sales/types'
 import { createOrderEventData } from '@/features/sales/utils/create-order-event-data'
+import { resolveRefundItems } from '@/features/sales/utils/resolve-refund-items'
+import { toRefundableOrderLines } from '@/features/sales/utils/to-refundable-order-lines'
 import { prisma } from '@/lib/prisma'
 
 export async function createOrderRefundService(input: CreateOrderRefundInput) {
-  const { orderId, amount, reason, actorUserId, orderPaymentId, stockReturnMode, itemIds } = input
+  const { orderId, amount, reason, actorUserId, orderPaymentId, items = [], returnToStock = false } = input
 
   // Server-side guard, independent of the client-only yup validation on
   // refundOrderSchema (`.positive()`) — that schema only runs in the dialog's
@@ -47,7 +51,7 @@ export async function createOrderRefundService(input: CreateOrderRefundInput) {
     // cancelling without restocking permanently strands the customer's money with no
     // path back. Safe to allow unconditionally because:
     // - recalculateOrderPaymentStatus only reads payments/refunds, never lifecycleStatus.
-    // - restockOrderInventoryData (below, when stockReturnMode !== 'NONE') caps the
+    // - restockOrderInventoryData (below, when returnToStock) caps the
     //   restocked quantity per OrderItem against ANY prior CANCEL_RESTOCK/RETURN_RESTOCK
     //   movement (hallazgos 1/2) — calling it again after a cancellation that already
     //   restocked everything just restocks 0 more, it never double-restocks.
@@ -58,6 +62,13 @@ export async function createOrderRefundService(input: CreateOrderRefundInput) {
       throw new Error('REFUND_EXCEEDS_REFUNDABLE_BALANCE')
     }
 
+    // The lines and units the customer gives back (audit A1): each must belong
+    // to the order and not exceed what's still unreturned, read under the lock
+    // so two refunds can't return the same unit. The amount stays editable —
+    // it is checked against the balance above, not against these items.
+    const returned = await getOrderItemsReturnedQuantitiesData(tx, orderId)
+    const refundItems = resolveRefundItems(toRefundableOrderLines(order.items), returned, items)
+
     const createdRefund = await createOrderRefundData(tx, {
       orderId,
       orderPaymentId,
@@ -66,24 +77,17 @@ export async function createOrderRefundService(input: CreateOrderRefundInput) {
       reason,
     })
 
+    await createOrderRefundItemsData(tx, createdRefund.id, refundItems, returnToStock)
+
     const newPaymentStatus = await recalculateOrderPaymentStatus(tx, orderId)
 
-    if (stockReturnMode && stockReturnMode !== 'NONE') {
-      const itemsToRestock =
-        stockReturnMode === 'RESTOCK_ITEMS'
-          ? order.items.filter((i) => itemIds?.includes(i.id))
-          : order.items
-
+    // Only the picked units go back, never the whole sale (audit A1)
+    if (returnToStock && refundItems.length > 0) {
       await restockOrderInventoryData({
         tx,
         orderId,
         orderRefundId: createdRefund.id,
-        items: itemsToRestock.map((i) => ({
-          orderItemId: i.id,
-          variantId: i.variantId,
-          branchId: i.fulfillment.branchId,
-          quantity: i.quantity,
-        })),
+        items: refundItems,
         createdByUserId: actorUserId,
       })
     }
@@ -95,7 +99,8 @@ export async function createOrderRefundService(input: CreateOrderRefundInput) {
         metadata: {
           amount: amount.toNumber(),
           orderPaymentId,
-          stockReturnMode: stockReturnMode ?? 'NONE',
+          items: refundItems.map(({ orderItemId, quantity }) => ({ orderItemId, quantity })),
+          returnToStock: returnToStock && refundItems.length > 0,
           paymentStatus: newPaymentStatus,
         },
       })

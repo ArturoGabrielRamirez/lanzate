@@ -26,7 +26,7 @@ export const addOrderPaymentSchema = yup.object({
  * Refund Order Schema
  *
  * Used to record a partial or full refund for an order.
- * If itemsReturned is true, the items will be restocked.
+ * The picked lines travel apart from the form; returnToStock sends their units back to stock.
  */
 export const refundOrderSchema = yup.object({
   amount: yup
@@ -35,7 +35,8 @@ export const refundOrderSchema = yup.object({
     .positive('errors.positiveAmount')
     .required('errors.required'),
   reason: yup.string().optional(),
-  itemsReturned: yup.boolean().default(false),
+  // Picked units go back to stock (audit A1); the lines themselves live outside the form
+  returnToStock: yup.boolean().default(true),
 });
 
 /**
@@ -68,7 +69,7 @@ export const changeOrderPaymentMethodSchema = yup.object({
  */
 export const mpRefundSchema = yup.object({
   reason: yup.string().optional(),
-  itemsReturned: yup.boolean().default(true),
+  returnToStock: yup.boolean().default(true),
 })
 
 /**

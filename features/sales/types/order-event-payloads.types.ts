@@ -93,7 +93,11 @@ export interface OrderRefundedMetadata {
   totalRefunded?: number;
   paymentStatus: string;
   orderPaymentId?: string;
+  /** Older refunds: whether everything went back to stock. */
   stockReturnMode?: 'NONE' | 'RESTOCK_ALL' | 'RESTOCK_ITEMS';
+  /** Lines and units given back (refunds since audit A1). */
+  items?: { orderItemId: string; quantity: number }[];
+  returnToStock?: boolean;
 }
 
 export interface FulfillmentUpdatedState {

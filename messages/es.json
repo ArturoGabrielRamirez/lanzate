@@ -867,7 +867,10 @@
       "mpPaymentAmountMismatch": "El pago de Mercado Pago es por un monto distinto al de la venta.",
       "mpPaymentWrongStore": "Ese pago de Mercado Pago no es de esta tienda.",
       "mpPaymentAlreadyUsed": "Ese pago de Mercado Pago ya se usó en otra venta.",
-      "mpPaymentVerificationUnavailable": "No se pudo verificar el pago de Mercado Pago, reintentá."
+      "mpPaymentVerificationUnavailable": "No se pudo verificar el pago de Mercado Pago, reintentá.",
+      "refundItemsInvalid": "Revisá los productos a devolver: cada uno va una sola vez y con al menos una unidad.",
+      "refundItemNotInOrder": "Uno de los productos a devolver no es de esta venta.",
+      "refundItemQuantityExceeded": "De \"{product}\" quedan {remaining} unidades por devolver."
     },
     "guestOrder": {
       "failed": "No se pudo crear el pedido. Por favor intentá nuevamente.",
@@ -3973,8 +3976,23 @@
       "cancelledRefundNotice": "Esta orden está cancelada. Podés reembolsar el dinero igual — es independiente de la reposición de stock.",
       "refundReason": "Motivo del reembolso",
       "refundReasonPlaceholder": "Nota opcional para el reembolso",
-      "itemsReturned": "Los artículos fueron devueltos al inventario",
-      "itemsReturnedDescription": "Restaurar el stock completo cuando los artículos son devueltos",
+      "refundItems": {
+        "title": "Productos que devuelve",
+        "selectAll": "Seleccionar todo",
+        "clearAll": "Quitar todo",
+        "bought": "Compró {quantity}",
+        "boughtReturned": "Compró {quantity} · devolvió {returned}",
+        "fullyReturned": "Ya devuelto",
+        "quantityLabel": "Unidades a devolver de {name}",
+        "decrease": "Una unidad menos",
+        "increase": "Una unidad más",
+        "moneyOnlyHint": "Sin productos marcados se registra solo la devolución de dinero.",
+        "suggestedAmount": "Según lo seleccionado: {amount}",
+        "recalculate": "Usar ese monto",
+        "returnToStock": "Vuelven al stock",
+        "returnToStockDescription": "Las unidades marcadas se suman de nuevo al stock de la sucursal de donde salieron. Apagalo si vuelven rotas o no se pueden vender.",
+        "returnedBadge": "Devueltas {quantity}"
+      },
       "changeMethodDescription": "Cambiando método para {amount}",
       "dispatchDescription": "Ingresá el transportista y el número de seguimiento para este envío",
       "paymentAmount": "Monto",

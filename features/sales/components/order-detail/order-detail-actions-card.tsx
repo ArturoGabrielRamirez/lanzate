@@ -23,6 +23,8 @@ export function OrderDetailActionsCard({
   currency,
   canProcessRefunds,
   refundableEntries,
+  refundLines,
+  hasSucceededRefund,
 }: OrderDetailActionsCardProps) {
   const t = useTranslations("orders");
   const pathname = usePathname();
@@ -35,7 +37,6 @@ export function OrderDetailActionsCard({
   // Refunding money is independent from restocking inventory (docs/inventory-cancel-refund.md,
   // hallazgo 6) — a cancelled order can still be refunded as long as there's a balance left.
   const canRefund = refundableAmount > 0;
-  const hasSucceededRefund = refundableEntries.some((e) => e.alreadyRefunded);
   const isTerminal = lifecycleStatus === "COMPLETED" || lifecycleStatus === "CANCELLED";
   const hasMercadoPagoPayment = refundableEntries.some((e) => e.method === "MERCADOPAGO");
 
@@ -90,7 +91,8 @@ export function OrderDetailActionsCard({
             </a>
           </Button>
         )}
-        {canRefund && !hasSucceededRefund && (
+        {/* Shown while there's balance left, so a sale can be returned in several visits (audit A1) */}
+        {canRefund && (
           <>
             <Button
               variant="secondary"
@@ -127,6 +129,7 @@ export function OrderDetailActionsCard({
         currency={currency}
         refundableAmount={refundableAmount}
         entries={refundableEntries}
+        refundLines={refundLines}
         canProcessRefunds={canProcessRefunds}
         open={isRefundOpen}
         onOpenChange={setIsRefundOpen}

@@ -4,10 +4,10 @@ import { requireAuth } from '@/features/auth/utils'
 import type { ServerResponse } from '@/features/global/types'
 import { actionWrapper } from '@/features/global/utils/action-wrapper'
 import { formatSuccess } from '@/features/global/utils/format-response'
-import { ORDER_ERROR_MESSAGES, ORDER_SUCCESS_MESSAGES } from '@/features/sales/constants/messages'
-import { getOrderStoreIdData } from '@/features/sales/data'
 import { processMpRefundService } from '@/features/marketplace/services/process-mp-refund.service'
 import type { ProcessMpRefundActionInput } from '@/features/marketplace/types/marketplace.types'
+import { ORDER_ERROR_MESSAGES, ORDER_SUCCESS_MESSAGES } from '@/features/sales/constants/messages'
+import { getOrderStoreIdData } from '@/features/sales/data'
 import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service'
 
 export async function processMpRefundAction(
@@ -23,7 +23,8 @@ export async function processMpRefundAction(
 
     const result = await processMpRefundService(input.orderId, storeId, {
       reason: input.reason,
-      stockReturnMode: input.stockReturnMode,
+      items: input.items ?? [],
+      returnToStock: input.returnToStock ?? false,
       actorUserId: dbUser.id,
     })
 

@@ -863,7 +863,10 @@
       "mpPaymentAmountMismatch": "The Mercado Pago payment is for a different amount than the sale.",
       "mpPaymentWrongStore": "That Mercado Pago payment does not belong to this store.",
       "mpPaymentAlreadyUsed": "That Mercado Pago payment was already used on another sale.",
-      "mpPaymentVerificationUnavailable": "Could not verify the Mercado Pago payment, please retry."
+      "mpPaymentVerificationUnavailable": "Could not verify the Mercado Pago payment, please retry.",
+      "refundItemsInvalid": "Check the products to return: each one once, with at least one unit.",
+      "refundItemNotInOrder": "One of the products to return is not part of this sale.",
+      "refundItemQuantityExceeded": "\"{product}\" has {remaining} units left to return."
     },
     "guestOrder": {
       "failed": "Couldn't create the order. Please try again.",
@@ -3966,8 +3969,23 @@
       "cancelledRefundNotice": "This order is cancelled. You can still refund the money — it's independent from restocking inventory.",
       "refundReason": "Refund reason",
       "refundReasonPlaceholder": "Optional note for the refund",
-      "itemsReturned": "Items were returned to inventory",
-      "itemsReturnedDescription": "Restore full stock when items are returned",
+      "refundItems": {
+        "title": "Products returned",
+        "selectAll": "Select all",
+        "clearAll": "Clear all",
+        "bought": "Bought {quantity}",
+        "boughtReturned": "Bought {quantity} · returned {returned}",
+        "fullyReturned": "Already returned",
+        "quantityLabel": "Units to return of {name}",
+        "decrease": "One unit less",
+        "increase": "One unit more",
+        "moneyOnlyHint": "With no products ticked, only the money refund is recorded.",
+        "suggestedAmount": "Based on the selection: {amount}",
+        "recalculate": "Use that amount",
+        "returnToStock": "Back to stock",
+        "returnToStockDescription": "The ticked units are added back to the stock of the branch they came from. Turn it off if they come back damaged or can’t be sold.",
+        "returnedBadge": "{quantity} returned"
+      },
       "changeMethodDescription": "Changing method for {amount}",
       "dispatchDescription": "Enter the carrier and tracking number for this shipment",
       "paymentAmount": "Amount",

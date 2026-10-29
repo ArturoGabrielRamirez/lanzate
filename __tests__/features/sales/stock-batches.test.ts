@@ -382,15 +382,16 @@ describe('cancel and refund', () => {
     expect(await lotQuantities(lots)).toEqual([0, 1])
 
     // PAID + PICKUP completes at once — cancel goes through a refund with items returned
+    const item = await prisma.orderItem.findFirstOrThrow({ where: { orderId: sale.orderId } })
     await createOrderRefundService({
       orderId: sale.orderId,
       amount: new Prisma.Decimal(200),
       actorUserId: userId,
-      stockReturnMode: 'RESTOCK_ALL',
+      items: [{ orderItemId: item.id, quantity: 2 }],
+      returnToStock: true,
     })
 
     expect(await lotQuantities(lots)).toEqual([1, 2])
-    const item = await prisma.orderItem.findFirstOrThrow({ where: { orderId: sale.orderId } })
     const net = await prisma.batchConsumption.aggregate({ where: { orderItemId: item.id }, _sum: { quantityDelta: true } })
     expect(net._sum.quantityDelta).toBe(0)
     await expectInvariant()
@@ -402,8 +403,17 @@ describe('cancel and refund', () => {
   it('refunding twice never restocks twice', async () => {
     await setLots([{ quantity: 2, expiresInDays: 10 }])
     const sale = await createPosOrderService(userId, yogurSale(1))
-    await createOrderRefundService({ orderId: sale.orderId, amount: new Prisma.Decimal(50), actorUserId: userId, stockReturnMode: 'RESTOCK_ALL' })
-    await createOrderRefundService({ orderId: sale.orderId, amount: new Prisma.Decimal(50), actorUserId: userId, stockReturnMode: 'RESTOCK_ALL' })
+    const item = await prisma.orderItem.findFirstOrThrow({ where: { orderId: sale.orderId } })
+    await createOrderRefundService({ orderId: sale.orderId, amount: new Prisma.Decimal(50), actorUserId: userId, items: [{ orderItemId: item.id, quantity: 1 }], returnToStock: true })
+    // The line is fully returned: picking it again is refused, and a money-only refund restocks nothing
+    let secondError: string | null = null
+    try {
+      await createOrderRefundService({ orderId: sale.orderId, amount: new Prisma.Decimal(10), actorUserId: userId, items: [{ orderItemId: item.id, quantity: 1 }], returnToStock: true })
+    } catch (error) {
+      secondError = (error as Error).message
+    }
+    expect(secondError).toBe(ORDER_ERROR_MESSAGES.REFUND_ITEM_QUANTITY_EXCEEDED)
+    await createOrderRefundService({ orderId: sale.orderId, amount: new Prisma.Decimal(10), actorUserId: userId, returnToStock: true })
 
     expect(await stockOf(yogurVariant)).toBe(2)
     await expectInvariant()

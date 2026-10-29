@@ -4,7 +4,8 @@ import { yupResolver } from '@hookform/resolvers/yup'
 import { ArrowDownCircle, CheckCircle2, Copy, ExternalLink } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useFormContext, useWatch } from 'react-hook-form'
 import { SiMercadopago } from 'react-icons/si'
 
 import { Button } from '@/features/global/components/button/button';
@@ -16,17 +17,89 @@ import { getMpPaymentPayerAction } from '@/features/marketplace/actions/get-mp-p
 import { processMpRefundAction } from '@/features/marketplace/actions/process-mp-refund.action'
 import { MP_PORTAL_ACTIVITIES_URL } from '@/features/marketplace/constants/mp-account-dashboard.constants'
 import { createOrderRefundAction } from '@/features/sales/actions/create-order-refund.action'
+import { RefundItemsPicker } from '@/features/sales/components/order-detail/refund-items-picker'
 import { mpRefundSchema, refundOrderSchema } from '@/features/sales/schemas/order-management.schema'
-import type { OrderRefundDialogProps, OrderRefundableEntry } from '@/features/sales/types/order-detail.types'
+import type { OrderRefundDialogProps, OrderRefundLine, OrderRefundableEntry, RefundSelection } from '@/features/sales/types/order-detail.types'
 import type { MpRefundFormValues, RefundOrderFormValues } from '@/features/sales/types/order-management.types'
+import { computeSuggestedRefundAmount, parseRefundSelection } from '@/features/sales/utils/refund-selection'
 import { cn } from '@/features/shadcn/utils/cn'
 
 import type { Resolver } from 'react-hook-form'
+
+/** Picked lines, their parsed quantities and whether any of them can go back to stock. */
+function useRefundSelection(lines: OrderRefundLine[]) {
+  const [selection, setSelection] = useState<RefundSelection>({})
+  const items = useMemo(() => parseRefundSelection(lines, selection), [lines, selection])
+  const canReturnToStock = useMemo(() => {
+    const restockable = new Set(lines.filter((line) => line.canReturnToStock).map((line) => line.orderItemId))
+    return items.some((item) => restockable.has(item.orderItemId))
+  }, [lines, items])
+  return { selection, setSelection, items, canReturnToStock }
+}
+
+function ReturnToStockSwitch() {
+  const t = useTranslations('orders.detail.refundItems')
+  return (
+    <SwitchField
+      name="returnToStock"
+      label={t('returnToStock')}
+      description={t('returnToStockDescription')}
+    />
+  )
+}
+
+/**
+ * The amount field follows the selection: it shows the suggested amount
+ * (computeSuggestedRefundAmount) until the cashier types another one, and then
+ * offers to go back to it. It only follows while the value is still the last
+ * suggestion, so a typed amount is never overwritten.
+ */
+function RefundAmountField({ suggested, hasSelection, currency }: { suggested: number; hasSelection: boolean; currency: string }) {
+  const t = useTranslations('orders')
+  const { setValue, getValues } = useFormContext<RefundOrderFormValues>()
+  const amount = useWatch<RefundOrderFormValues, 'amount'>({ name: 'amount' })
+  const lastSuggested = useRef(suggested)
+
+  useEffect(() => {
+    if (suggested === lastSuggested.current) return
+    const current = getValues('amount')
+    const followsSuggestion = current == null || Math.round(current * 100) === Math.round(lastSuggested.current * 100)
+    lastSuggested.current = suggested
+    if (followsSuggestion) setValue('amount', suggested, { shouldValidate: true, shouldDirty: true })
+  }, [suggested, getValues, setValue])
+
+  const differs = amount == null || Math.round(amount * 100) !== Math.round(suggested * 100)
+
+  return (
+    <div className="flex flex-col gap-1.5">
+      <NumberField
+        name="amount"
+        label={t('detail.paymentAmount')}
+        placeholder="0.00"
+        isRequired
+      />
+      {hasSelection && differs && (
+        <div className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
+          <span>{t('detail.refundItems.suggestedAmount', { amount: formatCurrency(suggested, 'es-AR', currency) })}</span>
+          <Button
+            variant="link"
+            size="sm"
+            className="h-auto p-0 text-xs"
+            onClick={() => setValue('amount', suggested, { shouldValidate: true, shouldDirty: true })}
+          >
+            {t('detail.refundItems.recalculate')}
+          </Button>
+        </div>
+      )}
+    </div>
+  )
+}
 
 function MpRefundEntry({
   orderId,
   entry,
   currency,
+  lines,
   canProcessRefunds,
   onSuccess,
   hideHeader = false,
@@ -34,11 +107,15 @@ function MpRefundEntry({
   orderId: string
   entry: OrderRefundableEntry
   currency: string
+  lines: OrderRefundLine[]
   canProcessRefunds: boolean
   onSuccess: () => void
   hideHeader?: boolean
 }) {
   const t = useTranslations('orders')
+  const { selection, setSelection, items, canReturnToStock } = useRefundSelection(lines)
+  // Stable: the global Form resets itself whenever defaultValues changes identity
+  const defaultValues = useMemo(() => ({ reason: '', returnToStock: true }), [])
   const [error, setError] = useState(false)
   const [localSucceeded, setLocalSucceeded] = useState(false)
   const [payerEmail, setPayerEmail] = useState<string | null>(null)
@@ -146,7 +223,8 @@ function MpRefundEntry({
           return await processMpRefundAction({
             orderId,
             reason: data.reason?.trim() || undefined,
-            stockReturnMode: data.itemsReturned ? 'RESTOCK_ALL' : 'NONE',
+            items,
+            returnToStock: canReturnToStock && data.returnToStock,
           })
         }}
         onSuccess={() => {
@@ -164,20 +242,25 @@ function MpRefundEntry({
           'border-[#009EE3]/40 text-[#009EE3] hover:bg-[#009EE3]/10 dark:hover:bg-[#009EE3]/10',
           !canProcessRefunds && 'opacity-50',
         )}
-        defaultValues={{ reason: '', itemsReturned: true }}
+        defaultValues={defaultValues}
         className="gap-3 pt-1"
       >
+        {lines.length > 0 && (
+          <RefundItemsPicker
+            lines={lines}
+            selection={selection}
+            onSelectionChange={setSelection}
+            currency={currency}
+            disabled={!canProcessRefunds}
+          />
+        )}
+        {canReturnToStock && <ReturnToStockSwitch />}
         <InputField
           name="reason"
           label={t('detail.refundReason')}
           placeholder={t('detail.refundReasonPlaceholder')}
           as="textarea"
           rows={3}
-        />
-        <SwitchField
-          name="itemsReturned"
-          label={t('detail.itemsReturned')}
-          description={t('detail.itemsReturnedDescription')}
         />
         {!canProcessRefunds && (
           <p className="text-xs text-muted-foreground">{t('detail.mpRefund.noPermission')}</p>
@@ -190,15 +273,26 @@ function MpRefundEntry({
 function ManualRefundForm({
   orderId,
   refundableAmount,
+  currency,
+  lines,
   method,
   onSuccess,
 }: {
   orderId: string
   refundableAmount: number
+  currency: string
+  lines: OrderRefundLine[]
   method?: string | null
   onSuccess: () => void
 }) {
   const t = useTranslations('orders')
+  const { selection, setSelection, items, canReturnToStock } = useRefundSelection(lines)
+  const suggested = computeSuggestedRefundAmount(lines, items, refundableAmount)
+  // Stable: the global Form resets itself whenever defaultValues changes identity
+  const defaultValues = useMemo(
+    () => ({ amount: refundableAmount, reason: '', returnToStock: true }),
+    [refundableAmount],
+  )
 
   const methodHint =
     method === 'CARD'
@@ -215,16 +309,13 @@ function ManualRefundForm({
           orderId,
           amount: data.amount,
           reason: data.reason,
-          stockReturnMode: data.itemsReturned ? 'RESTOCK_ALL' : 'NONE',
+          items,
+          returnToStock: canReturnToStock && data.returnToStock,
         })
       }}
       onSuccess={onSuccess}
       contentButton={t('detail.actions.confirmRefund')}
-      defaultValues={{
-        amount: refundableAmount,
-        reason: '',
-        itemsReturned: true,
-      }}
+      defaultValues={defaultValues}
     >
       <div className="space-y-4 py-4">
         {methodHint && (
@@ -232,24 +323,25 @@ function ManualRefundForm({
             {methodHint}
           </p>
         )}
-        <NumberField
-          name="amount"
-          label={t('detail.paymentAmount')}
-          placeholder="0.00"
-          isRequired
-          autoFocus
-        />
+        {lines.length > 0 && (
+          <RefundItemsPicker
+            lines={lines}
+            selection={selection}
+            onSelectionChange={setSelection}
+            currency={currency}
+          />
+        )}
+        {canReturnToStock && <ReturnToStockSwitch />}
+        {lines.length > 0 && items.length === 0 && (
+          <p className="text-xs text-muted-foreground">{t('detail.refundItems.moneyOnlyHint')}</p>
+        )}
+        <RefundAmountField suggested={suggested} hasSelection={items.length > 0} currency={currency} />
         <InputField
           name="reason"
           label={t('detail.refundReason')}
           placeholder={t('detail.refundReasonPlaceholder')}
           as="textarea"
-          rows={4}
-        />
-        <SwitchField
-          name="itemsReturned"
-          label={t('detail.itemsReturned')}
-          description={t('detail.itemsReturnedDescription')}
+          rows={3}
         />
       </div>
     </Form>
@@ -261,6 +353,7 @@ export function OrderRefundDialog({
   currency,
   refundableAmount,
   entries,
+  refundLines,
   canProcessRefunds,
   open,
   onOpenChange,
@@ -275,7 +368,9 @@ export function OrderRefundDialog({
     router.refresh()
   }
 
-  const mpEntry = entries.find((e) => e.method === 'MERCADOPAGO' && e.mpPaymentId)
+  // A MercadoPago payment already refunded no longer takes over the dialog:
+  // what's left of the balance (a cash payment of the same sale) goes by hand
+  const mpEntry = entries.find((e) => e.method === 'MERCADOPAGO' && e.mpPaymentId && !e.alreadyRefunded)
   const hasMpWithId = !!mpEntry
 
   const nonMpEntries = entries.filter((e) => !(e.method === 'MERCADOPAGO' && e.mpPaymentId))
@@ -284,7 +379,7 @@ export function OrderRefundDialog({
   return (
     <Dialog responsive="drawer-mobile" open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        size="sm"
+        size={refundLines.length > 0 ? 'md' : 'sm'}
         className={hasMpWithId ? 'border-[#009EE3]/25 bg-[#009EE3]/5 dark:bg-[#009EE3]/10' : undefined}
       >
         <DialogHeader>
@@ -313,6 +408,7 @@ export function OrderRefundDialog({
             orderId={orderId}
             entry={mpEntry}
             currency={currency}
+            lines={refundLines}
             canProcessRefunds={canProcessRefunds}
             onSuccess={handleSuccess}
             hideHeader
@@ -321,6 +417,8 @@ export function OrderRefundDialog({
           <ManualRefundForm
             orderId={orderId}
             refundableAmount={refundableAmount}
+            currency={currency}
+            lines={refundLines}
             method={primaryMethod}
             onSuccess={handleSuccess}
           />

@@ -1284,6 +1284,7 @@ model OrderItem {
   inventoryMovements InventoryMovement[]    @relation("inventory_movement_order_item")
   reviews            ProductReview[]
   batchConsumptions  BatchConsumption[]
+  refundItems        OrderRefundItem[]
 
   @@index([orderId])
   @@index([fulfillmentId])
@@ -1432,10 +1433,36 @@ model OrderRefund {
   order              Order               @relation(fields: [orderId], references: [id], onDelete: Cascade)
   payment            OrderPayment?       @relation(fields: [orderPaymentId], references: [id], onDelete: SetNull)
   inventoryMovements InventoryMovement[] @relation("inventory_movement_order_refund")
+  items              OrderRefundItem[]
 
   @@index([orderId])
   @@index([orderPaymentId])
   @@map("order_refunds")
+}
+
+// What a refund gave back, per order line: how many units the customer
+// returned and what they were worth at the price charged. Recorded whether or
+// not the units went back to stock (damaged goods, digital, untracked), so a
+// line can never be returned twice (sales-full-audit-2026-10-28.md, A1).
+model OrderRefundItem {
+  id            String @id @default(cuid())
+  orderRefundId String @map("order_refund_id")
+  orderItemId   String @map("order_item_id")
+
+  quantity      Int
+  amount        Decimal @db.Decimal(10, 2)
+  // Whether the units were sent back to stock. What actually went back is in
+  // the RETURN_RESTOCK movements (capped by what the sale deducted).
+  returnToStock Boolean @default(false) @map("return_to_stock")
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  refund    OrderRefund @relation(fields: [orderRefundId], references: [id], onDelete: Cascade)
+  orderItem OrderItem   @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+
+  @@unique([orderRefundId, orderItemId])
+  @@index([orderItemId])
+  @@map("order_refund_items")
 }
 
 model OrderPaymentWebhookEvent {

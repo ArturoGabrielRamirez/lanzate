@@ -65,6 +65,31 @@ export interface CreateOrderRefundDataInput {
   metadata?: Prisma.InputJsonValue
 }
 
+/** One order line the customer gives back, and how many of its units. */
+export interface OrderRefundItemSelection {
+  orderItemId: string
+  quantity: number
+}
+
+/** An order line as resolveRefundItems needs it. */
+export interface RefundableOrderLine {
+  id: string
+  name: string
+  quantity: number
+  lineTotal: number
+  variantId: string | null
+  branchId: string
+}
+
+/** A picked line after validation, priced at what was charged. */
+export interface ResolvedRefundItem {
+  orderItemId: string
+  variantId: string | null
+  branchId: string
+  quantity: number
+  amount: number
+}
+
 export interface CreateOrderRefundInput {
   orderId: string
   amount: Prisma.Decimal
@@ -72,10 +97,10 @@ export interface CreateOrderRefundInput {
   actorUserId: string
   /** FK to the OrderPayment being refunded. Required for MercadoPago refunds; optional for manual POS refunds. */
   orderPaymentId?: string
-  /** Whether to return items to stock. Defaults to 'NONE'. */
-  stockReturnMode?: 'NONE' | 'RESTOCK_ALL' | 'RESTOCK_ITEMS'
-  /** Item IDs to restock selectively. Only used when stockReturnMode === 'RESTOCK_ITEMS'. */
-  itemIds?: string[]
+  /** Lines and units the customer gives back. Empty or missing: a money-only refund. */
+  items?: OrderRefundItemSelection[]
+  /** Send the returned units back to stock (never more than the sale deducted). Defaults to false. */
+  returnToStock?: boolean
 }
 
 export interface CreateOrderRefundActionInput {
@@ -84,10 +109,10 @@ export interface CreateOrderRefundActionInput {
   reason?: string
   /** FK to the OrderPayment being refunded. Optional for manual POS refunds. */
   orderPaymentId?: string
-  /** Whether to return items to stock. Defaults to 'NONE'. */
-  stockReturnMode?: 'NONE' | 'RESTOCK_ALL' | 'RESTOCK_ITEMS'
-  /** Item IDs to restock selectively. Only used when stockReturnMode === 'RESTOCK_ITEMS'. */
-  itemIds?: string[]
+  /** Lines and units the customer gives back. Empty or missing: a money-only refund. */
+  items?: OrderRefundItemSelection[]
+  /** Send the returned units back to stock. Defaults to false. */
+  returnToStock?: boolean
 }
 
 // ─── Fulfillment update ───────────────────────────────────────────────────────

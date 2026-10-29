@@ -1,8 +1,10 @@
 'use client';
 
 import { Package } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 import { Avatar } from '@/features/global/components/avatar/avatar';
+import { Badge } from '@/features/global/components/badge/badge';
 import {
   BaseCard,
   BaseCardContent,
@@ -16,6 +18,13 @@ import { Link } from '@/i18n/navigation';
 
 export function OrderItemCardRow({ item, currency, subdomain, gridCols, campaignName }: OrderItemCardRowProps) {
   const isMobile = useIsMobile();
+  const t = useTranslations('orders.detail.refundItems');
+  // Units given back by refunds (audit A1)
+  const returnedBadge = item.returnedQuantity > 0 ? (
+    <Badge variant="warning" size="sm" className="w-fit">
+      {t('returnedBadge', { quantity: item.returnedQuantity })}
+    </Badge>
+  ) : null;
 
   const imageUrl = item.product?.images?.[0]?.url ?? '';
   const sku = item.variantSkuSnapshot ?? item.variant?.sku ?? null;
@@ -62,7 +71,14 @@ export function OrderItemCardRow({ item, currency, subdomain, gridCols, campaign
             <span className="leading-none">{item.productNameSnapshot}</span>
           )
         }
-        description={isMobile && sku ? `SKU: ${sku}` : undefined}
+        description={
+          isMobile && (sku || returnedBadge) ? (
+            <span className="flex flex-wrap items-center gap-1.5">
+              {sku && <span>SKU: {sku}</span>}
+              {returnedBadge}
+            </span>
+          ) : undefined
+        }
         action={
           isMobile ? (
             <div className="flex flex-col items-end shrink-0 gap-0.5">
@@ -94,10 +110,11 @@ export function OrderItemCardRow({ item, currency, subdomain, gridCols, campaign
 
       {/* Col 3: Qty — desktop only */}
       {!isMobile && (
-        <BaseCardContent className="flex items-center justify-center">
+        <BaseCardContent className="flex flex-col items-center justify-center gap-1">
           <Text size="sm" className="tabular-nums">
             x{item.quantity}
           </Text>
+          {returnedBadge}
         </BaseCardContent>
       )}
 

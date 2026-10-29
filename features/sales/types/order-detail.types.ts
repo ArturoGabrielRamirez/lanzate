@@ -87,6 +87,9 @@ export interface OrderDetailActionsCardProps {
   currency: string;
   canProcessRefunds: boolean;
   refundableEntries: OrderRefundableEntry[];
+  refundLines: OrderRefundLine[];
+  /** Any successful refund, by hand or MercadoPago — shows the refund receipt. */
+  hasSucceededRefund: boolean;
 }
 
 export interface OrderDetailActionsFetcherProps {
@@ -172,15 +175,6 @@ export interface ChangePaymentMethodDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   branchPaymentMethods?: BranchPaymentMethodRow[];
-}
-
-export interface RefundOrderDialogProps {
-  orderId: string;
-  currency: string;
-  refundableAmount: number;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  onSuccess?: () => void;
 }
 
 export interface OrderDetailFulfillmentFetcherProps {
@@ -337,11 +331,38 @@ export interface OrderRefundableEntry {
   existingMpRefundId: string | null
 }
 
+/** An order line as the refund dialog lists it (audit A1). */
+export interface OrderRefundLine {
+  orderItemId: string
+  productId: string
+  productName: string
+  /** Variant attribute values ("Negra / M"), or null for a product without options. */
+  variantLabel: string | null
+  sku: string | null
+  quantity: number
+  returnedQuantity: number
+  lineTotal: number
+  /** Its units can go back to stock: tracked inventory and not digital. */
+  canReturnToStock: boolean
+}
+
+/** Picked lines → raw quantity text of their stepper (empty or half-typed while editing). */
+export type RefundSelection = Record<string, string>
+
+export interface RefundItemsPickerProps {
+  lines: OrderRefundLine[]
+  selection: RefundSelection
+  onSelectionChange: (selection: RefundSelection) => void
+  currency: string
+  disabled?: boolean
+}
+
 export interface OrderRefundDialogProps {
   orderId: string
   currency: string
   refundableAmount: number
   entries: OrderRefundableEntry[]
+  refundLines: OrderRefundLine[]
   canProcessRefunds: boolean
   open: boolean
   onOpenChange: (open: boolean) => void

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getOrderDetailAction } from "@/features/sales/actions/get-order-detail.action";
 import { OrderDetailActionsCard } from "@/features/sales/components/order-detail/order-detail-actions-card";
 import type { OrderDetailActionsFetcherProps } from "@/features/sales/types/order-detail.types";
+import { getOrderRefundLines } from "@/features/sales/utils/get-order-refund-lines";
 import { getOrderRefundableEntries } from "@/features/sales/utils/get-order-refundable-entries";
 
 export async function OrderDetailActionsFetcher({ orderId, storeId, canProcessRefunds }: OrderDetailActionsFetcherProps) {
@@ -35,6 +36,8 @@ export async function OrderDetailActionsFetcher({ orderId, storeId, canProcessRe
       currency={order.currency}
       canProcessRefunds={canProcessRefunds}
       refundableEntries={entries}
+      refundLines={getOrderRefundLines(order)}
+      hasSucceededRefund={order.refunds.some((refund) => refund.status === 'SUCCEEDED')}
     />
   );
 }

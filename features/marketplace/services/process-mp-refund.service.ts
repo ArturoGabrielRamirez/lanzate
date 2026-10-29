@@ -8,10 +8,15 @@ import { getStoreMpConnectionData } from '@/features/marketplace/data/get-store-
 import type { ProcessMpRefundOptions } from '@/features/marketplace/types/marketplace.types'
 import { getMercadoPagoConfigForToken } from '@/features/marketplace/utils/get-mercadopago-config-for-token'
 import { decryptToken } from '@/features/marketplace/utils/token-encryption'
+import { createOrderRefundItemsData } from '@/features/sales/data/create-order-refund-items.data'
 import { getOrderForRefundData } from '@/features/sales/data/get-order-for-refund.data'
+import { getOrderItemsReturnedQuantitiesData } from '@/features/sales/data/get-order-items-returned-quantities.data'
+import { hasOrderRefundItemsData } from '@/features/sales/data/has-order-refund-items.data'
 import { lockOrderForUpdateData } from '@/features/sales/data/lock-order-for-update.data'
 import { recalculateOrderPaymentStatus } from '@/features/sales/data/recalculate-order-payment-status.data'
 import { restockOrderInventoryData } from '@/features/sales/data/restock-order-inventory.data'
+import { resolveRefundItems } from '@/features/sales/utils/resolve-refund-items'
+import { toRefundableOrderLines } from '@/features/sales/utils/to-refundable-order-lines'
 import { prisma } from '@/lib/prisma'
 
 function isMpAlreadyRefundedError(err: unknown): boolean {
@@ -51,6 +56,18 @@ export async function processMpRefundService(
   const accessToken = decryptToken(connection.accessTokenEncrypted)
   const config = getMercadoPagoConfigForToken(accessToken)
 
+  const selections = options.items ?? []
+  const returnToStock = options.returnToStock ?? false
+
+  // Check the picked lines BEFORE asking MP for the money: once MP refunds,
+  // there's no undoing it, so a bad selection must fail here (audit A1).
+  if (selections.length > 0) {
+    const order = await getOrderForRefundData(prisma, orderId)
+    if (!order) throw new Error('Order not found')
+    const returned = await getOrderItemsReturnedQuantitiesData(prisma, orderId)
+    resolveRefundItems(toRefundableOrderLines(order.items), returned, selections)
+  }
+
   const refundInput = {
     orderId,
     orderPaymentId: payment.id,
@@ -79,19 +96,23 @@ export async function processMpRefundService(
         (await findRecordedMpRefundData(tx, payment.id)) ??
         (await createMpApiRefundData(refundInput, 'SUCCEEDED', tx))
 
-      if (options.stockReturnMode && options.stockReturnMode !== 'NONE') {
-        const order = await getOrderForRefundData(tx, orderId)
-        if (order) {
+      // The lines given back (audit A1). The money is already back at this
+      // point, so a line returned by someone else in the meantime is trimmed
+      // (clamp) instead of failing; and if the webhook recorded this refund
+      // first, its items are added here only once.
+      const order = selections.length > 0 ? await getOrderForRefundData(tx, orderId) : null
+      const alreadyHasItems = await hasOrderRefundItemsData(tx, refund.id)
+      if (order && !alreadyHasItems) {
+        const returned = await getOrderItemsReturnedQuantitiesData(tx, orderId)
+        const refundItems = resolveRefundItems(toRefundableOrderLines(order.items), returned, selections, { clamp: true })
+        await createOrderRefundItemsData(tx, refund.id, refundItems, returnToStock)
+
+        if (returnToStock && refundItems.length > 0) {
           await restockOrderInventoryData({
             tx,
             orderId,
             orderRefundId: refund.id,
-            items: order.items.map((i) => ({
-              orderItemId: i.id,
-              variantId: i.variantId,
-              branchId: i.fulfillment.branchId,
-              quantity: i.quantity,
-            })),
+            items: refundItems,
             createdByUserId: options.actorUserId ?? null,
           })
         }

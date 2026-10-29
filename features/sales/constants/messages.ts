@@ -44,6 +44,9 @@ export const ORDER_ERROR_MESSAGES = {
   MP_PAYMENT_WRONG_STORE: 'errors.order.mpPaymentWrongStore',
   MP_PAYMENT_ALREADY_USED: 'errors.order.mpPaymentAlreadyUsed',
   MP_PAYMENT_VERIFICATION_UNAVAILABLE: 'errors.order.mpPaymentVerificationUnavailable',
+  REFUND_ITEMS_INVALID: 'errors.order.refundItemsInvalid',
+  REFUND_ITEM_NOT_IN_ORDER: 'errors.order.refundItemNotInOrder',
+  REFUND_ITEM_QUANTITY_EXCEEDED: 'errors.order.refundItemQuantityExceeded',
 } as const
 
 export const ORDER_VALIDATION_MESSAGES = {

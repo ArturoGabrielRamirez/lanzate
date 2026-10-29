@@ -1,3 +1,5 @@
+import type { OrderRefundItemSelection } from '@/features/sales/types/order-management.types';
+
 import type { AccountType, MpConnectionStatus, Prisma } from '@prisma/client';
 
 export interface StoreMpConnectionSummary {
@@ -85,14 +87,18 @@ export interface CreateMpApiRefundInput {
 
 export interface ProcessMpRefundOptions {
   reason?: string
-  stockReturnMode?: 'RESTOCK_ALL' | 'NONE'
+  /** Lines and units the customer gives back (the money refund is always the full payment). */
+  items?: OrderRefundItemSelection[]
+  /** Send the returned units back to stock. */
+  returnToStock?: boolean
   actorUserId?: string
 }
 
 export interface ProcessMpRefundActionInput {
   orderId: string
   reason?: string
-  stockReturnMode?: 'RESTOCK_ALL' | 'NONE'
+  items?: OrderRefundItemSelection[]
+  returnToStock?: boolean
 }
 
 /** Raw shape returned by MercadoPago's `POST /oauth/token` (create + refresh). */
