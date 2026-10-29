@@ -8,6 +8,7 @@ import { createOrderRefundData } from '@/features/sales/data/create-order-refund
 import { deductOrderStockData } from '@/features/sales/data/deduct-order-stock.data'
 import { findOrderPaymentByMpIdData } from '@/features/sales/data/find-order-payment-by-mp-id.data'
 import { insertOrderEventData } from '@/features/sales/data/insert-order-event.data'
+import { lockOrderForUpdateData } from '@/features/sales/data/lock-order-for-update.data'
 import { markWebhookEventErrorData } from '@/features/sales/data/mark-webhook-event-error.data'
 import { markWebhookEventProcessedData } from '@/features/sales/data/mark-webhook-event-processed.data'
 import { maybeCompleteOrderLifecycle } from '@/features/sales/data/maybe-complete-order-lifecycle.data'
@@ -85,7 +86,10 @@ export async function processMpOrderPaymentWebhookService(
       }
 
       // Idempotency: a retried webhook, or a refund already recorded manually
-      // by the owner for this same payment, must not be double-counted.
+      // by the owner for this same payment, must not be double-counted. The
+      // order lock makes this check see a refund committed an instant earlier
+      // by "Reembolsar" or the MP API refund running at the same time (audit A2).
+      await lockOrderForUpdateData(tx, orderPayment.orderId)
       const alreadyRefunded = await tx.orderRefund.findFirst({
         where: { orderPaymentId: orderPayment.id },
         select: { id: true },
@@ -109,6 +113,9 @@ export async function processMpOrderPaymentWebhookService(
           mpStatus === 'charged_back'
             ? 'MercadoPago chargeback (reported via webhook)'
             : 'MercadoPago refund (reported via webhook)',
+        // Lets processMpRefundService recognise this as the MP-side refund
+        // (findRecordedMpRefundData) instead of recording it a second time
+        metadata: { source: 'mp_webhook' },
       })
 
       const newPaymentStatus = await recalculateOrderPaymentStatus(tx, orderPayment.orderId)

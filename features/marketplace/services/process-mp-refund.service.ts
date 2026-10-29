@@ -1,16 +1,18 @@
 import { PaymentRefund } from 'mercadopago'
 
-import { prisma } from '@/lib/prisma'
 import { createMpApiRefundData } from '@/features/marketplace/data/create-mp-api-refund.data'
 import { findCapturedMpOrderPaymentData } from '@/features/marketplace/data/find-captured-mp-order-payment.data'
 import { findMpApiRefundData } from '@/features/marketplace/data/find-mp-api-refund.data'
+import { findRecordedMpRefundData } from '@/features/marketplace/data/find-recorded-mp-refund.data'
 import { getStoreMpConnectionData } from '@/features/marketplace/data/get-store-mp-connection.data'
+import type { ProcessMpRefundOptions } from '@/features/marketplace/types/marketplace.types'
 import { getMercadoPagoConfigForToken } from '@/features/marketplace/utils/get-mercadopago-config-for-token'
 import { decryptToken } from '@/features/marketplace/utils/token-encryption'
-import type { ProcessMpRefundOptions } from '@/features/marketplace/types/marketplace.types'
 import { getOrderForRefundData } from '@/features/sales/data/get-order-for-refund.data'
+import { lockOrderForUpdateData } from '@/features/sales/data/lock-order-for-update.data'
 import { recalculateOrderPaymentStatus } from '@/features/sales/data/recalculate-order-payment-status.data'
 import { restockOrderInventoryData } from '@/features/sales/data/restock-order-inventory.data'
+import { prisma } from '@/lib/prisma'
 
 function isMpAlreadyRefundedError(err: unknown): boolean {
   if (!err || typeof err !== 'object') return false
@@ -68,7 +70,14 @@ export async function processMpRefundService(
     refundInput.mpRefundId = mpRefundId
 
     await prisma.$transaction(async (tx) => {
-      const createdRefund = await createMpApiRefundData(refundInput, 'SUCCEEDED', tx)
+      // A double click sends two refunds to MP: one succeeds, the other gets
+      // "already refunded" and records it below — and the payment webhook may
+      // record the same refund too. Under the order lock, reuse whichever was
+      // recorded first instead of counting the money twice (audit A2).
+      await lockOrderForUpdateData(tx, orderId)
+      const refund =
+        (await findRecordedMpRefundData(tx, payment.id)) ??
+        (await createMpApiRefundData(refundInput, 'SUCCEEDED', tx))
 
       if (options.stockReturnMode && options.stockReturnMode !== 'NONE') {
         const order = await getOrderForRefundData(tx, orderId)
@@ -76,7 +85,7 @@ export async function processMpRefundService(
           await restockOrderInventoryData({
             tx,
             orderId,
-            orderRefundId: createdRefund.id,
+            orderRefundId: refund.id,
             items: order.items.map((i) => ({
               orderItemId: i.id,
               variantId: i.variantId,
@@ -95,8 +104,13 @@ export async function processMpRefundService(
   } catch (err) {
     if (isMpAlreadyRefundedError(err)) {
       // Refund was done outside Lanzate — record as SUCCEEDED so UI reflects reality
+      // Only when nobody recorded it yet: the other click of a double click or
+      // the webhook may already have (audit A2)
       await prisma.$transaction(async (tx) => {
-        await createMpApiRefundData(refundInput, 'SUCCEEDED', tx)
+        await lockOrderForUpdateData(tx, orderId)
+        if (!(await findRecordedMpRefundData(tx, payment.id))) {
+          await createMpApiRefundData(refundInput, 'SUCCEEDED', tx)
+        }
         await recalculateOrderPaymentStatus(tx, orderId)
       })
       throw new Error('ALREADY_REFUNDED')

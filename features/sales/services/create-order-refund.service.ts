@@ -5,6 +5,7 @@ import { insertActivityLog } from '@/features/global/data/insert-activity-log.da
 import { createOrderRefundData } from '@/features/sales/data/create-order-refund.data'
 import { getOrderForRefundData } from '@/features/sales/data/get-order-for-refund.data'
 import { insertOrderEventData } from '@/features/sales/data/insert-order-event.data'
+import { lockOrderForUpdateData } from '@/features/sales/data/lock-order-for-update.data'
 import { recalculateOrderPaymentStatus } from '@/features/sales/data/recalculate-order-payment-status.data'
 import { restockOrderInventoryData } from '@/features/sales/data/restock-order-inventory.data'
 import { sumSucceededOrderRefundsData } from '@/features/sales/data/sum-succeeded-order-refunds.data'
@@ -30,6 +31,13 @@ export async function createOrderRefundService(input: CreateOrderRefundInput) {
   }
 
   return prisma.$transaction(async (tx) => {
+    // Lock the order BEFORE reading the balance: two refunds submitted at the
+    // same time (two tabs, a double click) would otherwise both read the same
+    // "paid − already refunded" and both pass the check below, recording more
+    // than was ever paid. With the lock, the second one waits for the first to
+    // commit and then sees its refund (sales-full-audit-2026-10-28.md, A2).
+    await lockOrderForUpdateData(tx, orderId)
+
     const order = await getOrderForRefundData(tx, orderId)
     if (!order) throw new Error('Order not found')
 

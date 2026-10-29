@@ -14,6 +14,7 @@ export { restockOrderInventoryData } from '@/features/sales/data/restock-order-i
 export { updateOrderCancelledData } from '@/features/sales/data/update-order-cancelled.data'
 export { insertOrderEventData } from '@/features/sales/data/insert-order-event.data'
 export { getOrderForRefundData } from '@/features/sales/data/get-order-for-refund.data'
+export { lockOrderForUpdateData } from '@/features/sales/data/lock-order-for-update.data'
 export { sumSucceededOrderRefundsData } from '@/features/sales/data/sum-succeeded-order-refunds.data'
 export { createOrderRefundData } from '@/features/sales/data/create-order-refund.data'
 export { getLastOrdersByStoreData } from '@/features/sales/data/get-last-orders-by-store.data'
