@@ -1,5 +1,6 @@
 import { cache } from "react";
 
+import { getStockLotGapsData } from "@/features/product-expiry/data/get-stock-lot-gaps.data";
 import type { AdminVariantDetail } from "@/features/products/types/product-detail.types";
 import { prisma } from "@/lib/prisma";
 
@@ -55,6 +56,9 @@ export const getVariantAdminDetailData = cache(async function getVariantAdminDet
 
   if (!variant) return null;
 
+  // Stock vs lots per branch, for products that track expiry (bloque 2)
+  const stockGaps = variant.product.tracksExpiry ? await getStockLotGapsData({ variantId: variant.id }) : [];
+
   return {
     id: variant.id,
     sku: variant.sku,
@@ -84,6 +88,7 @@ export const getVariantAdminDetailData = cache(async function getVariantAdminDet
       lowStockThreshold: inv.lowStockThreshold,
       isMain: inv.branch.isMain,
     })),
+    stockGaps: stockGaps.map(({ branchId, branchName, stock, lots }) => ({ branchId, branchName, stock, lots })),
     attributeValues: variant.attributeValues.map((av) => ({
       attribute: {
         name: av.attributeValue.attribute.name,

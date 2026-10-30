@@ -26,7 +26,8 @@ export async function applyBatchStockDeltaData(
   input: {
     variantId: string;
     branchId: string;
-    batchId: string;
+    /** The lot that changed; null for a change of all the lots at once (reconcile). */
+    batchId: string | null;
     delta: number;
     previousQuantity: number;
     reason: BatchStockMovementReason;

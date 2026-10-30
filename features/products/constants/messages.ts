@@ -524,6 +524,8 @@ export const VARIANT_DETAIL_MESSAGES = {
   OUT_OF_STOCK_TOOLTIP: 'products.variantDetail.outOfStockTooltip',
   STOCK_BY_BRANCH_TITLE: 'products.variantDetail.stockByBranchTitle',
   MAIN_BRANCH_BADGE: 'products.variantDetail.mainBranchBadge',
+  BRANCH_LOTS_GAP: 'products.variantDetail.branchLotsGap',
+  BRANCH_LOTS_GAP_TOOLTIP: 'products.variantDetail.branchLotsGapTooltip',
   LOW_STOCK_THRESHOLD: 'products.variantDetail.lowStockThreshold',
   PARENT_PRODUCT_TITLE: 'products.variantDetail.parentProductTitle',
   VIEW_PRODUCT_BUTTON: 'products.variantDetail.viewProductButton',

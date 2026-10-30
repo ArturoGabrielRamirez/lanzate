@@ -178,6 +178,8 @@ export type AdminVariantDetail = {
     lowStockThreshold: number;
     isMain: boolean;
   }[];
+  /** Branches where stock and lots don't match — only for products that track expiry (bloque 2). */
+  stockGaps: { branchId: string; branchName: string; stock: number; lots: number }[];
   attributeValues: {
     attribute: { name: string; type: AttributeType };
     value: string;

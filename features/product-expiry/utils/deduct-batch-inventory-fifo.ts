@@ -4,9 +4,10 @@
  * The only code that moves lot (ProductBatch) quantities for a sale, and back
  * for a cancellation or refund (point 11). Lot choice follows
  * planBatchDeduction / planBatchRestock (plan-batch-movements.ts):
- * - sale: good lots nearest expiry first, then expired lots oldest first, held
- *   lots never; never all-or-nothing — what lots can't cover is returned as
- *   `missing` so the caller can note it on the order;
+ * - sale: good lots nearest expiry first, then stock without a lot
+ *   (`untracked`, M9), then expired lots oldest first, held lots never; never
+ *   all-or-nothing — what isn't covered is returned as `missing` so the caller
+ *   can note it on the order;
  * - restock: back to the lots the order item consumed (BatchConsumption),
  *   written as negative BatchConsumption rows.
  *
@@ -31,6 +32,7 @@ export async function deductBatchInventoryFifo({
   quantityToDeduct,
   orderItemId,
   goodCap,
+  untracked,
   tx,
 }: DeductBatchInventoryFifoParams): Promise<DeductBatchInventoryFifoResult> {
   const batches = await tx.productBatch.findMany({
@@ -38,7 +40,7 @@ export async function deductBatchInventoryFifo({
     select: { id: true, quantity: true, expiryDate: true, holdStatus: true },
   });
 
-  const plan = planBatchDeduction({ batches, quantity: quantityToDeduct, goodCap });
+  const plan = planBatchDeduction({ batches, quantity: quantityToDeduct, goodCap, untracked });
 
   for (const allocation of plan.allocations) {
     const batch = batches.find((b) => b.id === allocation.batchId)!;
@@ -57,7 +59,7 @@ export async function deductBatchInventoryFifo({
     }
   }
 
-  return { fromExpired: plan.fromExpired, missing: plan.missing };
+  return { fromUntracked: plan.fromUntracked, fromExpired: plan.fromExpired, missing: plan.missing };
 }
 
 /**

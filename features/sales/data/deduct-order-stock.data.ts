@@ -41,7 +41,10 @@ import { variantBranchKey } from '@/features/sales/utils/variant-branch-key'
  *   orderItemId, so a restock knows exactly what each item took);
  * - products that track expiry also take the same quantity from lots
  *   (deductBatchInventoryFifo), never using the good units that cover other
- *   orders' reservations — stock keeps matching SUM(lots).
+ *   orders' reservations — stock keeps matching SUM(lots). Stock without a lot
+ *   (stock above SUM(lots)) is taken after the good lots and before any expired
+ *   one (M9): the sellable count already took those units as good, so the
+ *   cashier was never asked about them.
  *
  * Expired units sold, or lots that couldn't cover the sale, are recorded on the
  * order (NOTE_ADDED event, metadata.stockWarnings) instead of a console warning.
@@ -112,7 +115,7 @@ export async function deductOrderStockData(input: DeductOrderStockInput): Promis
   // Lock every stock row first (sorted, one query), then read what each needs
   const stockByKey = await lockVariantInventoriesData(tx, pairs)
   const reservedByKey = await sumActiveReservedQuantitiesData(tx, pairs)
-  const lotsByKey = new Map<string, { held: number; expired: number }>()
+  const lotsByKey = new Map<string, { held: number; expired: number; total: number }>()
   const expiryBranches = Array.from(new Set(tracked.filter((e) => e.tracksExpiry).map((e) => e.stockBranchId)))
   for (const lotBranchId of expiryBranches) {
     const expiryVariantIds = tracked.filter((e) => e.tracksExpiry && e.stockBranchId === lotBranchId).map((e) => e.variantId)
@@ -168,7 +171,9 @@ export async function deductOrderStockData(input: DeductOrderStockInput): Promis
 
     // Good units this sale may take: the rest cover other orders' reservations
     const goodCap = Math.max(0, stock - held - expired - Math.max(0, reservedByOthers))
-    return { entry, deduct, goodCap }
+    // Stock without a lot behind it (M9) — a variant without lots has all of it so
+    const untracked = Math.max(0, stock - (lots?.total ?? 0))
+    return { entry, deduct, goodCap, untracked }
   })
 
   await applyVariantInventoryDeltasData(
@@ -177,9 +182,10 @@ export async function deductOrderStockData(input: DeductOrderStockInput): Promis
   )
 
   const movements: Prisma.InventoryMovementCreateManyInput[] = []
-  for (const { entry, deduct, goodCap: initialGoodCap } of deductions) {
+  for (const { entry, deduct, goodCap: initialGoodCap, untracked: initialUntracked } of deductions) {
     const { variantId, variantItems, productName, stockBranchId, tracksExpiry } = entry
     let goodCap = initialGoodCap
+    let untracked = initialUntracked
     let left = deduct
     let fromExpired = 0
     let missing = 0
@@ -206,11 +212,14 @@ export async function deductOrderStockData(input: DeductOrderStockInput): Promis
           quantityToDeduct: itemQuantity,
           orderItemId: item.id,
           goodCap,
+          untracked,
           tx,
         })
         goodCap = Math.max(0, goodCap - (itemQuantity - result.fromExpired - result.missing))
+        untracked -= result.fromUntracked
         fromExpired += result.fromExpired
-        missing += result.missing
+        // Units without a lot also left no lot behind: the same "lots short" note
+        missing += result.fromUntracked + result.missing
       }
     }
 

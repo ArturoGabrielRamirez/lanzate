@@ -699,6 +699,25 @@ Detalle: `agent-os/audits/sales-full-audit-2026-10-28.md`, punto A10. Cada cambi
 | L.7 | Transferir con lotes | Transferí 3 Yogures de Centro a Norte | Centro baja 3, Norte sube 3, y los lotes se mueven con ellos | |
 | L.8 | Activar vencimiento con stock que no coincide | Un producto sin vencimiento con stock 5 en Centro → activá "Vencimiento" | No deja: avisa que el stock no coincide con sus lotes y pide dejarlo en 0 primero | |
 
+## Auditoría 2026-10-28 · M9 — Stock sin lote y desfases
+
+Detalle: `agent-os/audits/sales-full-audit-2026-10-28.md`, punto M9. Para armar un desfase hace falta tocar la base o tener un producto viejo con stock sin lote (por ejemplo, uno creado antes del arreglo de A9).
+
+**Preparación:** Yogur en Centro con stock 3, un lote bueno de 1 y un lote vencido de 1 (queda 1 unidad sin lote). Un empleado sin permiso de stock.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| G.1 | Vender sin tocar vencidos | En el POS, vendé 2 Yogures | No pregunta por vencidos. El lote vencido sigue con 1. El detalle de la venta dice que los lotes no alcanzaron por 1 unidad, no que vendiste vencidos | |
+| G.2 | Vencidos solo si hacen falta | Con la preparación, vendé 3 | Pide confirmar 1 vencido. Al confirmar, el lote vencido queda en 0 | |
+| G.3 | Ver el desfase | Vencimientos → Yogur | El producto tiene la etiqueta "Desfase". Al abrirlo: "Centro — Stock 3 · lotes 2 · 1 unidad sin lote" con dos botones | |
+| G.4 | En la ficha de la variante | Ficha del Yogur → Inventario | Centro dice "3 u. · lotes 2" con la etiqueta "Desfase" | |
+| G.5 | Cargar como lote | En G.3, "Cargar como lote" → fecha → Cargar lote | Aparece un lote de 1. El stock sigue en 3 y la etiqueta "Desfase" desaparece | |
+| G.6 | No más de las que hay | Con 1 sin lote, intentá cargar 2 | El campo no deja pasar de 1 | |
+| G.7 | Igualar a los lotes (sobra stock) | Rearmá el desfase → "Igualar a los lotes" → Igualar | El stock pasa de 3 a 2. En los movimientos hay un ajuste de −1 | |
+| G.8 | Igualar a los lotes (faltan) | Con stock 1 y lotes que suman 3 → "Igualar a los lotes" | El stock pasa a 3 | |
+| G.9 | Cambió mientras tanto | Abrí "Igualar", en otra pestaña vendé 1, volvé y confirmá | Avisa que el stock o los lotes cambiaron y la pantalla se recarga | |
+| G.10 | Sin permiso | Entrá con el empleado sin permiso de stock | Ve el desfase, pero sin los botones | |
+
 ---
 
 ## Cruce POS ↔ tienda online

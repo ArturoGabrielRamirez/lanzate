@@ -917,7 +917,10 @@
       "createFailed": "Failed to create batch",
       "actionFailed": "Failed to perform action on batch",
       "ownerPendingDeletion": "Batches can't be created while there's a pending account deletion — yours or the store owner's.",
-      "correctedQuantityRequired": "The corrected quantity is required."
+      "correctedQuantityRequired": "The corrected quantity is required.",
+      "stockLotGapChanged": "Stock or batches changed in the meantime (for example, a sale). Check the numbers again.",
+      "untrackedQuantityExceeded": "There aren't that many units without a batch: {available} left.",
+      "reconcileBelowReserved": "Stock can't be set to {lots}: {reserved} are held by online orders."
     },
     "employees": {
       "cannotInviteSelf": "The store owner cannot accept an invitation as an employee",
@@ -976,7 +979,9 @@
       "batchAdjustmentUpdated": "Report updated",
       "batchAdjustmentApproved": "Batch adjustment approved",
       "batchHoldResolved": "Supplier credit registered. Batch returned to normal status.",
-      "variantsFetched": "Variants fetched successfully"
+      "variantsFetched": "Variants fetched successfully",
+      "untrackedStockDeclared": "Batch created with the units that had none.",
+      "stockReconciled": "Stock now matches the batches."
     },
     "employees": {
       "invitationAccepted": "Invitation accepted. You are now part of the team.",
@@ -2970,6 +2975,35 @@
       }
     },
     "productExpiry": {
+      "stockGaps": {
+        "badge": "Mismatch",
+        "badgeTooltip": "At some branch, stock doesn't match the batches",
+        "title": "Stock doesn't match the batches",
+        "description": "Sales take units without a batch as good ones, before expired ones. Fix it so expiry tracking is exact.",
+        "rowUntracked": "Stock {stock} · batches {lots} · {count, plural, one {# unit without a batch} other {# units without a batch}}",
+        "rowMissing": "Stock {stock} · batches {lots} · {count, plural, one {batches hold # unit too many} other {batches hold # units too many}}",
+        "declare": "Add as a batch",
+        "reconcile": "Match the batches",
+        "declareDialog": {
+          "title": "Add as a batch",
+          "description": "The units without a batch of {target} are already in stock: this batch gives them an expiry date without adding stock. {count, plural, one {# unit has} other {# units have}} no batch.",
+          "quantityLabel": "Units",
+          "expiryDateLabel": "Expiry date",
+          "batchCodeLabel": "Batch code",
+          "batchCodePlaceholder": "Optional",
+          "expiryDateRequired": "Enter the expiry date",
+          "submit": "Add batch",
+          "cancel": "Cancel"
+        },
+        "reconcileDialog": {
+          "title": "Match stock to the batches",
+          "descriptionDown": "Stock of {target} goes from {stock} to {lots}: the {count, plural, one {# unit} other {# units}} without a batch leave the stock. Use it if those units aren't there.",
+          "descriptionUp": "Stock of {target} goes from {stock} to {lots}, what its batches add up to. Use it if the batches are counted right.",
+          "note": "It's recorded in the stock movements.",
+          "submit": "Match",
+          "cancel": "Cancel"
+        }
+      },
       "pageTitle": "Expiry Tracking",
       "pageDescription": "Monitor inventory batches with expiry dates across all products.",
       "table": {
@@ -4831,6 +4865,8 @@
       "outOfStockTooltip": "Branches with no units available",
       "stockByBranchTitle": "Stock by branch",
       "mainBranchBadge": "Main",
+      "branchLotsGap": "{stock} u. · batches {lots}",
+      "branchLotsGapTooltip": "Stock doesn't match the batches at this branch. Fix it from Expiry Tracking.",
       "lowStockThreshold": "Min. threshold: {threshold} u.",
       "parentProductTitle": "Product",
       "viewProductButton": "View product",

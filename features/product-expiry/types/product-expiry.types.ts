@@ -462,6 +462,40 @@ export interface ApproveBatchAdjustmentServiceInput {
   newQuantity?: number | null;
 }
 
+/** A variant × branch whose stock doesn't match its lots (getStockLotGapsData). */
+export interface StockLotGap {
+  productId: string;
+  variantId: string;
+  branchId: string;
+  branchName: string;
+  /** VariantInventory.quantity */
+  stock: number;
+  /** SUM of its lots with quantity > 0 */
+  lots: number;
+}
+
+/** "Cargar como lote": declares stock without a lot as a lot, without moving stock. */
+export interface DeclareUntrackedStockServiceInput {
+  storeId: string;
+  variantId: string;
+  branchId: string;
+  quantity: number;
+  expiryDate: Date;
+  batchCode?: string | null;
+  createdByUserId: string;
+}
+
+/** "Igualar el stock a los lotes": sets stock to SUM(lots), with a movement. */
+export interface ReconcileStockToLotsServiceInput {
+  storeId: string;
+  variantId: string;
+  branchId: string;
+  /** The stock and lots the user saw — rejected if they changed meanwhile. */
+  expectedStock: number;
+  expectedLots: number;
+  createdByUserId: string;
+}
+
 export interface CreateBatchServiceInput {
   storeId: string;
   productId: string;
@@ -561,10 +595,14 @@ export interface DeductBatchInventoryFifoParams {
   orderItemId: string | null;
   /** Good (not expired) units this sale may take — the rest cover other orders' reservations. */
   goodCap?: number;
+  /** Units of stock without a lot at this variant × branch, taken before expired lots (M9). */
+  untracked?: number;
   tx: PrismaTransactionClient;
 }
 
 export interface DeductBatchInventoryFifoResult {
+  /** Units taken from stock without a lot (after the good lots, before expired ones — M9). */
+  fromUntracked: number;
   /** Units taken from expired lots (only after the good ones ran out). */
   fromExpired: number;
   /** Units the lots couldn't cover (data already out of sync) — stock was still deducted. */
@@ -588,6 +626,8 @@ export interface PlanBatchDeductionInput {
   batches: BatchForDeduction[];
   quantity: number;
   goodCap?: number;
+  /** Units of stock without a lot, taken after the good lots and before expired ones (M9). */
+  untracked?: number;
   today?: Date;
 }
 
@@ -599,6 +639,7 @@ export interface BatchDeductionAllocation {
 
 export interface BatchDeductionPlan {
   allocations: BatchDeductionAllocation[];
+  fromUntracked: number;
   fromExpired: number;
   missing: number;
 }
@@ -652,6 +693,26 @@ export interface TrackedProductRow {
   worstStatus: ExpiryStatus;
   batches: TrackedBatchSubRow[];
   expiryAlertDaysOverride: number | null;
+  /** Variant × branch where stock and lots don't match (bloque 2). */
+  stockGaps: StockLotGapRow[];
+}
+
+/** A stock ↔ lots gap ready to show: `variantLabel` is null for a product with one variant. */
+export interface StockLotGapRow extends StockLotGap {
+  variantLabel: string | null;
+}
+
+export interface StockLotGapsPanelProps {
+  gaps: StockLotGapRow[];
+  subdomain: string;
+  canManageStock: boolean;
+}
+
+export interface StockLotGapDialogProps {
+  gap: StockLotGapRow;
+  subdomain: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
 }
 
 /** One row per product in the untracked products panel */
@@ -678,6 +739,8 @@ export interface ExpiryTrackedSectionProps {
   storeId: string;
   subdomain: string;
   isOwnerOrAdmin: boolean;
+  /** Can fix stock ↔ lots gaps (can_manage_stock or owner). */
+  canManageStock: boolean;
 }
 
 export interface ExpiryUntrackedPanelProps {

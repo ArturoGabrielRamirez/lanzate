@@ -26,6 +26,7 @@ import { BatchRowActions } from '@/features/product-expiry/components/batch-row-
 import { CreateBatchDialog } from '@/features/product-expiry/components/create-batch-dialog';
 import { ExpiryTrackedColumnHeader } from '@/features/product-expiry/components/expiry-tracked-column-header';
 import { RecentReportsDialog } from '@/features/product-expiry/components/recent-reports-dialog';
+import { StockLotGapsPanel } from '@/features/product-expiry/components/stock-lot-gaps-panel';
 import { DEFAULT_EXPIRY_THRESHOLD_DAYS, EXPIRY_ALERT_DAYS_MAX, EXPIRY_ALERT_DAYS_MIN, EXPIRY_TRACKED_ROW_GRID_CLASSNAME, STATUS_BADGE_VARIANT, STATUS_LEFT_BORDER } from '@/features/product-expiry/constants';
 import type { AlertDaysEditorProps, BatchSubRowProps, ExpiryStatus, ExpiryTrackedSectionProps, TrackedProductRow } from '@/features/product-expiry/types';
 import { getVariantDisplayLabel } from '@/features/product-expiry/utils/get-variant-display-label';
@@ -224,15 +225,28 @@ function AlertDaysEditor({ productId, subdomain, currentDays }: AlertDaysEditorP
   );
 }
 
+/** "Desfase": stock and lots of this product don't match somewhere (bloque 2). */
+function StockGapBadge({ product }: { product: TrackedProductRow }) {
+  const t = useTranslations('store.productExpiry.stockGaps');
+  if (product.stockGaps.length === 0) return null;
+  return (
+    <Badge variant="warning" size="sm" tooltip={t('badgeTooltip')}>
+      {t('badge')}
+    </Badge>
+  );
+}
+
 function TrackedProductCardRow({
   product,
   subdomain,
   isOwnerOrAdmin,
+  canManageStock,
   onAddBatch,
 }: {
   product: TrackedProductRow;
   subdomain: string;
   isOwnerOrAdmin: boolean;
+  canManageStock: boolean;
   onAddBatch: (product: TrackedProductRow) => void;
 }) {
   const t = useTranslations('store.productExpiry.trackedSection');
@@ -308,6 +322,7 @@ function TrackedProductCardRow({
               currentDays={product.expiryAlertDaysOverride}
             />
             <ExpiryStatusBadge status={product.worstStatus} />
+            <StockGapBadge product={product} />
           </div>
         }
       />
@@ -316,8 +331,9 @@ function TrackedProductCardRow({
         <span className="text-sm text-muted-foreground tabular-nums">{product.activeBatchCount}</span>
       </BaseCardContent>
 
-      <BaseCardContent className="hidden items-center justify-center md:flex">
+      <BaseCardContent className="hidden flex-col items-center justify-center gap-1 md:flex">
         <ExpiryStatusBadge status={product.worstStatus} />
+        <StockGapBadge product={product} />
       </BaseCardContent>
 
       <BaseCardContent className="hidden items-center justify-center xl:flex">
@@ -421,6 +437,8 @@ function TrackedProductCardRow({
             />
           </div>
 
+          <StockLotGapsPanel gaps={product.stockGaps} subdomain={subdomain} canManageStock={canManageStock} />
+
           {product.batches.length === 0 ? (
             <p className="py-3 text-xs text-muted-foreground italic">{t('noBatches')}</p>
           ) : (
@@ -490,6 +508,7 @@ export function ExpiryTrackedSection({
   storeId,
   subdomain,
   isOwnerOrAdmin,
+  canManageStock,
 }: ExpiryTrackedSectionProps) {
   const t = useTranslations('store.productExpiry.trackedSection');
   const [search, setSearch] = useState('');
@@ -559,6 +578,7 @@ export function ExpiryTrackedSection({
                   product={product}
                   subdomain={subdomain}
                   isOwnerOrAdmin={isOwnerOrAdmin}
+                  canManageStock={canManageStock}
                   onAddBatch={handleAddBatch}
                 />
               ))}

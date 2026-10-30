@@ -9,3 +9,5 @@ export { approveBatchAdjustmentAction } from '@/features/product-expiry/actions/
 export { handleEnableExpiryTrackingAction } from '@/features/product-expiry/actions/handle-enable-expiry-tracking.action';
 export { handleDisableExpiryTrackingAction } from '@/features/product-expiry/actions/handle-disable-expiry-tracking.action';
 export { handleUpdateExpiryAlertDaysAction } from '@/features/product-expiry/actions/handle-update-expiry-alert-days.action';
+export { declareUntrackedStockAction } from '@/features/product-expiry/actions/declare-untracked-stock.action';
+export { reconcileStockToLotsAction } from '@/features/product-expiry/actions/reconcile-stock-to-lots.action';

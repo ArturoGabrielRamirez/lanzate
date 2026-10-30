@@ -12,6 +12,8 @@ export const PRODUCT_EXPIRY_SUCCESS_MESSAGES = {
   BATCH_ADJUSTMENT_APPROVED: 'success.productExpiry.batchAdjustmentApproved',
   BATCH_HOLD_RESOLVED: 'success.productExpiry.batchHoldResolved',
   VARIANTS_FETCHED: 'success.productExpiry.variantsFetched',
+  UNTRACKED_STOCK_DECLARED: 'success.productExpiry.untrackedStockDeclared',
+  STOCK_RECONCILED: 'success.productExpiry.stockReconciled',
 } as const;
 
 export const PRODUCT_EXPIRY_ERROR_MESSAGES = {
@@ -30,4 +32,7 @@ export const PRODUCT_EXPIRY_ERROR_MESSAGES = {
   CREATE_FAILED: 'errors.productExpiry.createFailed',
   ACTION_FAILED: 'errors.productExpiry.actionFailed',
   OWNER_PENDING_DELETION: 'errors.productExpiry.ownerPendingDeletion',
+  STOCK_LOT_GAP_CHANGED: 'errors.productExpiry.stockLotGapChanged',
+  UNTRACKED_QUANTITY_EXCEEDED: 'errors.productExpiry.untrackedQuantityExceeded',
+  RECONCILE_BELOW_RESERVED: 'errors.productExpiry.reconcileBelowReserved',
 } as const;

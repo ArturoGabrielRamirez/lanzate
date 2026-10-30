@@ -938,7 +938,10 @@
       "createFailed": "No se pudo crear el lote",
       "actionFailed": "No se pudo realizar la accion sobre el lote",
       "ownerPendingDeletion": "No se pueden crear lotes mientras haya un borrado de cuenta pendiente — tuyo o del dueño de la tienda.",
-      "correctedQuantityRequired": "La cantidad corregida es obligatoria."
+      "correctedQuantityRequired": "La cantidad corregida es obligatoria.",
+      "stockLotGapChanged": "El stock o los lotes cambiaron mientras tanto (por ejemplo, por una venta). Revisá los números de nuevo.",
+      "untrackedQuantityExceeded": "No hay tantas unidades sin lote: quedan {available}.",
+      "reconcileBelowReserved": "No se puede dejar el stock en {lots}: hay {reserved} apartadas por pedidos online."
     }
   },
   "success": {
@@ -1002,7 +1005,9 @@
       "batchAdjustmentUpdated": "Reporte actualizado",
       "batchAdjustmentApproved": "Ajuste de lote aprobado",
       "batchHoldResolved": "Crédito del proveedor registrado. El lote volvió al estado normal.",
-      "variantsFetched": "Variantes obtenidas correctamente"
+      "variantsFetched": "Variantes obtenidas correctamente",
+      "untrackedStockDeclared": "Lote cargado con las unidades que no tenían lote.",
+      "stockReconciled": "El stock quedó igual a los lotes."
     },
     "storefrontMp": {
       "linkReady": "Link de pago listo",
@@ -2979,6 +2984,35 @@
       }
     },
     "productExpiry": {
+      "stockGaps": {
+        "badge": "Desfase",
+        "badgeTooltip": "En alguna sucursal, el stock no coincide con los lotes",
+        "title": "El stock no coincide con los lotes",
+        "description": "Las ventas toman las unidades sin lote como buenas, antes que las vencidas. Corregilo para que el control de vencimientos sea exacto.",
+        "rowUntracked": "Stock {stock} · lotes {lots} · {count, plural, one {# unidad sin lote} other {# unidades sin lote}}",
+        "rowMissing": "Stock {stock} · lotes {lots} · {count, plural, one {a los lotes les sobra # unidad} other {a los lotes les sobran # unidades}}",
+        "declare": "Cargar como lote",
+        "reconcile": "Igualar a los lotes",
+        "declareDialog": {
+          "title": "Cargar como lote",
+          "description": "Las unidades sin lote de {target} ya están en el stock: este lote les pone fecha de vencimiento sin sumar stock. Hay {count, plural, one {# unidad} other {# unidades}} sin lote.",
+          "quantityLabel": "Unidades",
+          "expiryDateLabel": "Fecha de vencimiento",
+          "batchCodeLabel": "Código de lote",
+          "batchCodePlaceholder": "Opcional",
+          "expiryDateRequired": "Ingresá la fecha de vencimiento",
+          "submit": "Cargar lote",
+          "cancel": "Cancelar"
+        },
+        "reconcileDialog": {
+          "title": "Igualar el stock a los lotes",
+          "descriptionDown": "El stock de {target} pasa de {stock} a {lots}: se sacan del stock las {count, plural, one {# unidad} other {# unidades}} sin lote. Usalo si esas unidades no están.",
+          "descriptionUp": "El stock de {target} pasa de {stock} a {lots}, lo que suman sus lotes. Usalo si los lotes están bien contados.",
+          "note": "Queda registrado en los movimientos de stock.",
+          "submit": "Igualar",
+          "cancel": "Cancelar"
+        }
+      },
       "pageTitle": "Control de Vencimientos",
       "pageDescription": "Monitoreá lotes de inventario con fecha de vencimiento en todos los productos.",
       "table": {
@@ -4841,6 +4875,8 @@
       "outOfStockTooltip": "Sucursales sin unidades disponibles",
       "stockByBranchTitle": "Stock por sucursal",
       "mainBranchBadge": "Principal",
+      "branchLotsGap": "{stock} u. · lotes {lots}",
+      "branchLotsGapTooltip": "El stock no coincide con los lotes en esta sucursal. Corregilo desde Vencimientos.",
       "lowStockThreshold": "Umbral mínimo: {threshold} u.",
       "parentProductTitle": "Producto",
       "viewProductButton": "Ver producto",

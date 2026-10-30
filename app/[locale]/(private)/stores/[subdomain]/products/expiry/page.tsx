@@ -69,6 +69,7 @@ export default async function ProductsExpiryPage({
           storeId={storeId}
           subdomain={subdomain}
           isOwnerOrAdmin={isOwnerOrAdmin}
+          canManageStock={accessContext.isOwner || accessContext.permissions.can_manage_stock}
         />
       </section>
 

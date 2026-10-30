@@ -37,7 +37,7 @@ Gravedad:
 
 ## Veredicto
 
-> **Estado al 2026-10-30.** Resuelto: C5, A1, A2, A3 (los 4 del POS), D1 (promos combinables), A6 (datos expuestos en la tienda), los bloques 1 y 2 de Mercado Pago (C1, C2, C3, A4, A5, M18, M19, M24, M26), el bloque 3 (C4, M1, M2, M4, M23) y M3 (retirar en otra sucursal). A9 (alta de productos con vencimiento) y A10 (los lotes mueven el stock por la diferencia, con M11 y parte de M13) quedaron resueltos el 2026-10-30. Pendiente: lotes (A7, A8) y los medios y bajos. Cada punto resuelto lleva "✅" en su título y un bloque con lo hecho; las pruebas manuales están en `pos-manual-test-plan.md`. El texto de abajo es el veredicto original del 2026-10-28.
+> **Estado al 2026-10-30.** Resuelto: C5, A1, A2, A3 (los 4 del POS), D1 (promos combinables), A6 (datos expuestos en la tienda), los bloques 1 y 2 de Mercado Pago (C1, C2, C3, A4, A5, M18, M19, M24, M26), el bloque 3 (C4, M1, M2, M4, M23) y M3 (retirar en otra sucursal). A9 (alta de productos con vencimiento) y A10 (los lotes mueven el stock por la diferencia, con M11 y parte de M13) quedaron resueltos el 2026-10-30, y también M9 (la venta toma el stock sin lote antes que los vencidos, y el desfase se ve y se corrige). Pendiente: lotes (A7, A8) y los medios y bajos. Cada punto resuelto lleva "✅" en su título y un bloque con lo hecho; las pruebas manuales están en `pos-manual-test-plan.md`. El texto de abajo es el veredicto original del 2026-10-28.
 
 **Ventas presenciales (POS): el corazón está bien hecho.** Hay una sola forma de crear una venta, en una sola operación de base de datos: o se guarda todo o no se guarda nada. El precio lo calcula siempre el servidor. El stock se descuenta con "candado", así que dos cajas no pueden vender la última unidad a la vez. Un doble clic no duplica la venta y el vuelto se guarda bien. **Antes de vender con tranquilidad hay que arreglar 4 cosas** que no están en la venta misma sino alrededor:
 
@@ -399,10 +399,16 @@ Esto importa tanto como los errores: estas partes **se pueden dar por seguras**.
 
 ### Lotes y vencimientos
 
-**M9 — Con stock "no declarado", la venta descuenta de lotes vencidos aunque se vendieron unidades buenas** (`plan-batch-movements.ts:65-72`).
+**M9 — Con stock "no declarado", la venta descuenta de lotes vencidos aunque se vendieron unidades buenas** (`plan-batch-movements.ts:65-72`). ✅ Resuelto (2026-10-30, bloque 2 de lotes).
+> - **La venta** (`planBatchDeduction`, llamado desde `deductOrderStockData`) toma primero los lotes buenos, después el stock sin lote y recién al final los vencidos. El tope que protege las reservas online cubre los dos primeros. El POS ya contaba ese stock como bueno, así que solo pregunta por vencidas cuando de verdad hacen falta. Lo vendido sin lote deja la nota "los lotes no alcanzaron" y ya no anota vencidas que siguen en la góndola. Cubre todos los cobros: POS, pagar después, seña, Mercado Pago y sin conexión.
+> - **Mostrar el desfase:** `getStockLotGapsData` lista cada variante y sucursal donde el stock no coincide con los lotes, en las dos direcciones (el control de "Activar vencimiento" la usa). Vencimientos muestra la etiqueta "Desfase" en el producto y, al abrirlo, la lista ("Entera · Centro — Stock 10 · lotes 7 · 3 unidades sin lote"). La ficha de la variante muestra "10 u. · lotes 7" con la misma etiqueta.
+> - **Corregirlo** (permiso de stock): "Cargar como lote" crea un lote con las unidades sin lote **sin sumar stock** (cargar un lote normal las sumaría de nuevo, por A10), nunca más de las que hay. "Igualar a los lotes" deja el stock en lo que suman los lotes, con un movimiento `STOCK_LOTS_RECONCILED`; rechaza si los números cambiaron desde que se cargó la pantalla y no baja de lo reservado. Las dos bloquean la fila de stock y recalculan.
+> - **Queda como estaba:** si los lotes tienen más que el stock, no se sabe qué unidades faltan; la venta sigue suponiendo que faltan buenas y pide confirmar vencidas.
+>
+> Tests: `__tests__/features/product-expiry/stock-lot-gaps.integration.test.ts` (12 casos contra la base) y 3 casos nuevos en `plan-batch-movements.test.ts`. Pruebas manuales: `pos-manual-test-plan.md`, sección M9.
 - *En simple:* el sistema anota que vendiste mercadería vencida cuando no fue así, y el conteo de vencidos queda mal.
 - *Confirmado con una prueba el 2026-10-30:* tampoco le pregunta al cajero; la nota de la orden dice "vencidas vendidas, sin confirmar". El stock sin lote que lo dispara venía sobre todo de A9 (resuelto).
-- *Para hacer junto con M9 (anotado 2026-10-30):* mostrar el desfase entre stock y lotes, por variante y sucursal, en Vencimientos (y en la ficha de la variante). Por ejemplo, "Stock 10 · lotes 7". Desde A10 los lotes ajustan el stock por la diferencia, así que un desfase previo ya no se borra solo: hay que verlo para corregirlo.
+- *Para hacer junto con M9 (anotado 2026-10-30, ✅ hecho):* mostrar el desfase entre stock y lotes, por variante y sucursal, en Vencimientos (y en la ficha de la variante). Por ejemplo, "Stock 10 · lotes 7". Desde A10 los lotes ajustan el stock por la diferencia, así que un desfase previo ya no se borra solo: hay que verlo para corregirlo.
 
 **M10 — Se pueden entregar unidades vencidas sin aviso:**
 - pedidos online cuyo lote venció antes del cobro;

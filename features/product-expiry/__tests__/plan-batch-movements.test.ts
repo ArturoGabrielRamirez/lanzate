@@ -78,6 +78,31 @@ describe('planBatchDeduction', () => {
     const plan = planBatchDeduction({ batches: [{ ...good1, quantity: 0 }, good2], quantity: 1, today: TODAY })
     expect(plan.allocations).toEqual([{ batchId: 'nov20', quantity: 1, expired: false }])
   })
+
+  it('takes stock without a lot after the good lots and before any expired one (M9)', () => {
+    const plan = planBatchDeduction({ batches: [expiredOld, good1], quantity: 3, untracked: 2, today: TODAY })
+    expect(plan.allocations).toEqual([{ batchId: 'nov05', quantity: 2, expired: false }])
+    expect([plan.fromUntracked, plan.fromExpired, plan.missing]).toEqual([1, 0, 0])
+  })
+
+  it('reaches expired lots only once the stock without a lot runs out', () => {
+    const plan = planBatchDeduction({ batches: [expiredOld, good1], quantity: 5, untracked: 2, today: TODAY })
+    expect(plan.allocations).toEqual([
+      { batchId: 'nov05', quantity: 2, expired: false },
+      { batchId: 'oct20', quantity: 1, expired: true },
+    ])
+    expect([plan.fromUntracked, plan.fromExpired, plan.missing]).toEqual([2, 1, 0])
+  })
+
+  it('the good-unit cap covers stock without a lot too', () => {
+    // 2 good + 2 without a lot, 3 of them covering a reservation → the sale may take 1
+    const plan = planBatchDeduction({ batches: [good1, expiredOld], quantity: 2, goodCap: 1, untracked: 2, today: TODAY })
+    expect(plan.allocations).toEqual([
+      { batchId: 'nov05', quantity: 1, expired: false },
+      { batchId: 'oct20', quantity: 1, expired: true },
+    ])
+    expect(plan.fromUntracked).toBe(0)
+  })
 })
 
 describe('planBatchRestock', () => {

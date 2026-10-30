@@ -5,8 +5,10 @@
  * every sale and every restock (point 11), so stock and SUM(lots) never drift:
  *
  * - Deduction: good lots (no hold, not expired) nearest expiry first; then
- *   expired lots oldest first; held lots (PENDING_CREDIT) never. Never
- *   all-or-nothing — what lots can't cover is reported as `missing`.
+ *   stock without a lot (M9: units the sellable count already took as good);
+ *   then expired lots oldest first; held lots (PENDING_CREDIT) never. Never
+ *   all-or-nothing — what neither lots nor stock without a lot cover is
+ *   reported as `missing`.
  * - Restock: units go back to the lots they were consumed from, nearest expiry
  *   first when a partial return could come from several of them.
  * - Sellable stock: stock − reserved − held − expired. Reservations take good
@@ -44,7 +46,7 @@ export function isBatchExpired(expiryDate: Date, today: Date = new Date()): bool
   return expiryDay < todayFormatter.format(today);
 }
 
-export function planBatchDeduction({ batches, quantity, goodCap, today = new Date() }: PlanBatchDeductionInput): BatchDeductionPlan {
+export function planBatchDeduction({ batches, quantity, goodCap, untracked = 0, today = new Date() }: PlanBatchDeductionInput): BatchDeductionPlan {
   const usable = batches.filter((b) => b.quantity > 0 && b.holdStatus === null);
   const good = usable.filter((b) => !isBatchExpired(b.expiryDate, today)).sort(byExpiry);
   const expired = usable.filter((b) => isBatchExpired(b.expiryDate, today)).sort(byExpiry);
@@ -62,6 +64,11 @@ export function planBatchDeduction({ batches, quantity, goodCap, today = new Dat
     goodLeft -= take;
   }
 
+  // Stock without a lot counts as good units (computeSellableStock), so it goes
+  // before any expired lot (M9) — under the same cap as the good lots
+  const fromUntracked = Math.max(0, Math.min(untracked, remaining, goodLeft));
+  remaining -= fromUntracked;
+
   let fromExpired = 0;
   for (const batch of expired) {
     if (remaining <= 0) break;
@@ -71,7 +78,7 @@ export function planBatchDeduction({ batches, quantity, goodCap, today = new Dat
     fromExpired += take;
   }
 
-  return { allocations, fromExpired, missing: remaining };
+  return { allocations, fromUntracked, fromExpired, missing: remaining };
 }
 
 export function planBatchRestock({ consumed, quantity }: PlanBatchRestockInput): BatchRestockPlan {
