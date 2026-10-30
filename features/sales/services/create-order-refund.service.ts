@@ -10,6 +10,7 @@ import { getOrderItemsReturnedQuantitiesData } from '@/features/sales/data/get-o
 import { insertOrderEventData } from '@/features/sales/data/insert-order-event.data'
 import { lockOrderForUpdateData } from '@/features/sales/data/lock-order-for-update.data'
 import { recalculateOrderPaymentStatus } from '@/features/sales/data/recalculate-order-payment-status.data'
+import { assertRefundReturnBranchData } from '@/features/sales/data/refund-return-branch.data'
 import { restockOrderInventoryData } from '@/features/sales/data/restock-order-inventory.data'
 import { sumSucceededOrderRefundsData } from '@/features/sales/data/sum-succeeded-order-refunds.data'
 import type { CreateOrderRefundInput } from '@/features/sales/types'
@@ -19,7 +20,7 @@ import { toRefundableOrderLines } from '@/features/sales/utils/to-refundable-ord
 import { prisma } from '@/lib/prisma'
 
 export async function createOrderRefundService(input: CreateOrderRefundInput) {
-  const { orderId, amount, reason, actorUserId, orderPaymentId, items = [], returnToStock = false } = input
+  const { orderId, amount, reason, actorUserId, orderPaymentId, items = [], returnToStock = false, returnBranchId = null } = input
 
   // Server-side guard, independent of the client-only yup validation on
   // refundOrderSchema (`.positive()`) — that schema only runs in the dialog's
@@ -45,6 +46,9 @@ export async function createOrderRefundService(input: CreateOrderRefundInput) {
 
     const order = await getOrderForRefundData(tx, orderId)
     if (!order) throw new Error('Order not found')
+
+    // A sale of a branch archived since needs to know where its units go back (M12)
+    await assertRefundReturnBranchData(tx, { orderId, storeId: order.storeId, returnBranchId, returnToStock: returnToStock && items.length > 0 })
 
     // Deliberately NOT gated on order.lifecycleStatus (docs/inventory-cancel-refund.md,
     // hallazgo 6, product decision 2026-10-10): money refunds and stock restocking are
@@ -90,6 +94,7 @@ export async function createOrderRefundService(input: CreateOrderRefundInput) {
         orderRefundId: createdRefund.id,
         items: refundItems,
         createdByUserId: actorUserId,
+        returnBranchId,
       })
     }
 

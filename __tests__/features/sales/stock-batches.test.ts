@@ -244,9 +244,16 @@ describe('one deduction for stock and lots', () => {
     await expectInvariant()
   })
 
-  it('a later payment takes expired units without asking (the goods already left) and notes it', async () => {
+  it('a later payment of an order already picked up takes expired units without asking (the goods left) and notes it', async () => {
     const lots = await setLots([{ quantity: 1, expiresInDays: -2 }])
     const order = await createPosOrderService(userId, yogurSale(1, { checkoutMode: 'UNPAID', payments: [] }))
+
+    // Not picked up yet, the cashier is asked (M10)
+    await expectPosError(
+      addOrderPaymentService(userId, storeId, { orderId: order.orderId, payments: [{ method: 'CASH', amount: 100 }] }),
+      ORDER_ERROR_MESSAGES.EXPIRED_CONFIRMATION_REQUIRED,
+    )
+    await prisma.orderFulfillment.updateMany({ where: { orderId: order.orderId }, data: { status: 'COMPLETED', pickupStatus: 'PICKED_UP' } })
 
     await addOrderPaymentService(userId, storeId, { orderId: order.orderId, payments: [{ method: 'CASH', amount: 100 }] })
 

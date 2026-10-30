@@ -114,6 +114,8 @@ export interface ProcessMpRefundOptions {
   /** Send the returned units back to stock. */
   returnToStock?: boolean
   actorUserId?: string
+  /** Branch the returned units go back to when the sale's branch is archived (M12). */
+  returnBranchId?: string | null
 }
 
 export interface ProcessMpRefundActionInput {
@@ -121,6 +123,8 @@ export interface ProcessMpRefundActionInput {
   reason?: string
   items?: OrderRefundItemSelection[]
   returnToStock?: boolean
+  /** Branch the returned units go back to when the sale's branch is archived (M12). */
+  returnBranchId?: string | null
 }
 
 /** Raw shape returned by MercadoPago's `POST /oauth/token` (create + refresh). */

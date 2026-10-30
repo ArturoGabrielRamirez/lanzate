@@ -28,12 +28,24 @@ export interface RestockOrderInventoryItem {
   quantity: number
 }
 
+/** Choosing where returned units go when the sale's branch is archived (M12). */
+export interface RefundReturnBranchOptions {
+  required: boolean
+  suggestedBranchId: string | null
+  branches: Array<{ id: string; name: string }>
+}
+
 export interface RestockOrderInventoryInput {
   orderId: string
   items: RestockOrderInventoryItem[]
   createdByUserId: string | null
   /** When set, movements are recorded as RETURN_RESTOCK and linked to this refund instead of CANCEL_RESTOCK. */
   orderRefundId?: string
+  /**
+   * Where units deducted at a branch that is now archived go back to (M12) —
+   * required then, chosen in the refund dialog. Ignored for live branches.
+   */
+  returnBranchId?: string | null
 }
 
 export interface UpdateOrderCancelledInput {
@@ -100,6 +112,8 @@ export interface CreateOrderRefundInput {
   items?: OrderRefundItemSelection[]
   /** Send the returned units back to stock (never more than the sale deducted). Defaults to false. */
   returnToStock?: boolean
+  /** Branch the returned units go back to when the sale's branch is archived (M12). */
+  returnBranchId?: string | null
 }
 
 export interface CreateOrderRefundActionInput {
@@ -112,12 +126,16 @@ export interface CreateOrderRefundActionInput {
   items?: OrderRefundItemSelection[]
   /** Send the returned units back to stock. Defaults to false. */
   returnToStock?: boolean
+  /** Branch the returned units go back to when the sale's branch is archived (M12). */
+  returnBranchId?: string | null
 }
 
 // ─── Fulfillment update ───────────────────────────────────────────────────────
 
 export interface UpdateOrderFulfillmentInput {
   fulfillmentId: string
+  /** The person handing the order over saw its unconfirmed expired units (M10). */
+  confirmExpiredHandover?: boolean
   orderId: string
   status?: import('@prisma/client').FulfillmentStatus
   deliveryStatus?: DeliveryStatus
@@ -130,6 +148,8 @@ export interface UpdateOrderFulfillmentInput {
 
 export interface UpdateOrderFulfillmentActionInput {
   fulfillmentId: string
+  /** The person handing the order over saw its unconfirmed expired units (M10). */
+  confirmExpiredHandover?: boolean
   status?: import('@prisma/client').FulfillmentStatus
   deliveryStatus?: DeliveryStatus
   pickupStatus?: PickupStatus

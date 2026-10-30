@@ -10,6 +10,7 @@ import { fireNotification } from '@/features/notifications/utils/fire-notificati
 import { createOrderRefundData } from '@/features/sales/data/create-order-refund.data'
 import { deductOrderStockData } from '@/features/sales/data/deduct-order-stock.data'
 import { findOrderPaymentForMpPaymentData } from '@/features/sales/data/find-order-payment-for-mp-payment.data'
+import { describeExpiredUnits } from '@/features/sales/data/get-unacknowledged-expired-units.data'
 import { hasSaleDeductionData } from '@/features/sales/data/has-sale-deduction.data'
 import { insertOrderEventData } from '@/features/sales/data/insert-order-event.data'
 import { lockOrderForUpdateData } from '@/features/sales/data/lock-order-for-update.data'
@@ -109,6 +110,7 @@ export async function applyMpPaymentToOrderService(input: ApplyMpPaymentInput): 
   const issues: { orderId: string; saleNumber: number; issue: MpPaymentIssue }[] = []
   let chargeback: OrderChargebackDetails | null = null
   let paidOrder: { orderId: string; saleNumber: number; total: number } | null = null
+  let expiredUnitsOrder: { orderId: string; saleNumber: number; products: string } | null = null
 
   const outcome = await prisma.$transaction(async (tx): Promise<ApplyMpPaymentOutcome> => {
     await lockOrderForUpdateData(tx, match.orderId)
@@ -287,13 +289,18 @@ export async function applyMpPaymentToOrderService(input: ApplyMpPaymentInput): 
       // moved, so missing stock never blocks the capture — it's noted on the
       // order. Skipped when the sale already deducted (paid in the store at the
       // same time, M2): the order lock above makes that check reliable.
-      await deductOrderStockData({
+      const stockWarnings = await deductOrderStockData({
         tx,
         orderId: order.id,
         createdByUserId: null,
         tolerateShortStock: true,
         reservedOnly: true,
       })
+      // Nobody in the store saw them (M10): tell the store before it hands the order over
+      const expired = stockWarnings.filter((w) => w.code === 'EXPIRED_UNITS_SOLD')
+      if (expired.length > 0) {
+        expiredUnitsOrder = { orderId: order.id, saleNumber: order.saleNumber, products: describeExpiredUnits(expired) }
+      }
     }
 
     const newPaymentStatus = await recalculateOrderPaymentStatus(tx, order.id)
@@ -366,6 +373,16 @@ export async function applyMpPaymentToOrderService(input: ApplyMpPaymentInput): 
       storeId,
       type: 'ORDER_PAID',
       payload: { orderId: paid.orderId, orderNumber: String(paid.saleNumber), total: paid.total },
+      permission: 'can_update_orders',
+    })
+  }
+
+  const expiredUnits = expiredUnitsOrder as { orderId: string; saleNumber: number; products: string } | null
+  if (expiredUnits) {
+    fireNotification({
+      storeId,
+      type: 'ORDER_EXPIRED_UNITS',
+      payload: { orderId: expiredUnits.orderId, orderNumber: String(expiredUnits.saleNumber), products: expiredUnits.products },
       permission: 'can_update_orders',
     })
   }

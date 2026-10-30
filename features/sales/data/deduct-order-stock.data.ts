@@ -145,6 +145,17 @@ export async function deductOrderStockData(input: DeductOrderStockInput): Promis
         deduct = Math.max(0, stock)
         warnings.push({ code: 'STOCK_SHORT', productName, quantity: quantity - deduct })
       }
+      // The lot that covered the reservation may have expired while the order
+      // waited (M10): whoever is handing it over is asked, like any POS sale
+      const goodForThisOrder = Math.max(0, stock - held - expired - Math.max(0, reservedByOthers))
+      const expiredNeeded = Math.min(deduct, quantity) - goodForThisOrder
+      if (expiredNeeded > 0 && askBeforeExpired && !confirmExpiredVariantIds.includes(variantId)) {
+        throw new PosOrderError(ORDER_ERROR_MESSAGES.EXPIRED_CONFIRMATION_REQUIRED, {
+          product: productName,
+          count: expiredNeeded,
+          variantId,
+        })
+      }
     } else {
       const sellable = computeSellableStock({ stock, reserved: reservedByOthers, held, expired })
       if (entry.reservationExpired && tolerateShortStock && quantity > sellable.available + sellable.expired) {

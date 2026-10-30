@@ -112,6 +112,10 @@ export async function transferMainAndDeleteBranchService(
             throw new Error(BRANCH_ERROR_MESSAGES.INVALID_STOCK_RESOLUTION_TYPE);
         }
 
-        await deleteBranchData(branchId, tx);
+        await deleteBranchData(
+            branchId,
+            tx,
+            hasStock && stockResolution?.type === 'transfer' ? stockResolution.destinationBranchId : null,
+        );
     });
 }

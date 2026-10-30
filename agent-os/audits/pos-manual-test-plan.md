@@ -756,6 +756,24 @@ Detalle: `agent-os/audits/sales-full-audit-2026-10-28.md`, punto M13.
 | R.10 | Retirar uno ajeno | Con el dueño, editá un reporte del empleado → Retirar reporte | Avisa que solo quien lo hizo lo puede retirar (el dueño usa Rechazar) | |
 | R.11 | Aprobar sigue igual | Reportá el lote A como pérdida total y aprobalo | El lote queda en 0 y el stock baja 3 | |
 
+## Auditoría 2026-10-28 · M10 + M12 — Vencidas al entregar y devoluciones de sucursales cerradas
+
+Detalle: `agent-os/audits/sales-full-audit-2026-10-28.md`, puntos M10 y M12.
+
+**Preparación:** Yogur con un lote en Centro. Dos sucursales, Centro y Norte.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| E.1 | Pedido online que vence esperando | Hacé un pedido online de 2 sin pagar. Cambiá en la base la fecha del lote a ayer. En el detalle, "Agregar pago" en efectivo | Pregunta "2 unidades de Yogur salen de lotes vencidos… ¿Vender igual?". Al confirmar, se cobra | |
+| E.2 | No vuelve a preguntar | Con E.1, marcá el pedido como retirado | No pregunta | |
+| E.3 | Pagar después sin retirar | Venta "pagar después" con un lote vencido y cobrala desde el detalle | Pregunta antes de cobrar | |
+| E.4 | Pagar después ya retirado | Igual que E.3, pero marcala como retirada antes de cobrar | No pregunta; el detalle anota las vencidas | |
+| E.5 | Mercado Pago (sandbox) | Pedido online pagado por Mercado Pago cuyo lote venció | Llega la notificación "El pedido #N se pagó e incluye unidades vencidas". Al marcarlo retirado, pregunta "¿Las entregás igual?" | |
+| E.6 | Envío | Mismo caso que E.5 con envío → Despachar | Pregunta antes de despachar | |
+| E.7 | Devolución de una sucursal cerrada | Vendé 2 en Norte, cerrá Norte pasando el stock a Centro y devolvé la venta con "Vuelven al stock" | Aparece "¿A qué sucursal vuelven?" con Centro elegida. Las 2 vuelven a Centro, al lote | |
+| E.8 | Cerrada con stock descartado | Igual que E.7, pero al cerrar Norte descartá el stock | Sugiere la principal. Vuelven como stock sin lote: en Vencimientos aparece "Desfase" | |
+| E.9 | Sucursal abierta | Devolvé una venta de una sucursal abierta | No aparece la pregunta; vuelve a esa sucursal como antes | |
+
 ---
 
 ## Cruce POS ↔ tienda online

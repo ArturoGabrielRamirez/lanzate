@@ -266,6 +266,8 @@ enum NotificationType {
   ORDER_PAYMENT_ISSUE
   // An online order was paid via Mercado Pago (block 3, M23)
   ORDER_PAID
+  // A paid order took units from expired lots and nobody confirmed them yet (bloque 5, M10)
+  ORDER_EXPIRED_UNITS
 }
 
 model User {
@@ -554,6 +556,10 @@ model Branch {
   // Orders/Payments/Fulfillments/InventoryMovements keep a valid branchId
   // for billing and reporting purposes. Null = active branch.
   deletedAt DateTime? @map("deleted_at")
+  // Where its stock went when it was archived with stockResolution 'transfer'
+  // (null: discarded, or archived before this existed). A refund of a sale of
+  // this branch suggests it as the branch the units go back to (bloque 5, M12).
+  stockMovedToBranchId String? @map("stock_moved_to_branch_id")
 
   // Timestamps
   createdAt DateTime  @default(now()) @map("created_at")

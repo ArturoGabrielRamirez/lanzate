@@ -106,11 +106,18 @@ export async function addOrderPaymentService(
     // updated before the payments so their status is computed on the new total
     await refreshOrderSurchargeData({ tx, orderId, actorUserId: userId, newPayments: validated })
 
+    // Expired units are asked about when the goods change hands (M10): the
+    // cashier charging an order not picked up yet is about to hand it over.
+    // An order already picked up just takes them and notes it — they left.
+    const notHandedOver = await tx.orderFulfillment.count({ where: { orderId, status: { notIn: ['COMPLETED', 'CANCELLED'] } } })
+
     await addOrderPaymentData({
       tx,
       orderId,
       payments: validated,
       createdByUserId: userId,
+      askBeforeExpired: notHandedOver > 0,
+      confirmExpiredVariantIds: input.confirmExpiredVariantIds,
     })
     const updated = await tx.order.findUnique({
       where: { id: orderId },

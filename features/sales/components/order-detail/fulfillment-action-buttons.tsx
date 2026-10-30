@@ -11,6 +11,7 @@ import { InlineShortcut } from "@/features/global/components/keyboard-shortcuts/
 import { safeTranslate, translateMessageKey } from "@/features/global/utils/translate-message-key";
 import { updateOrderFulfillmentAction } from "@/features/sales/actions/update-order-fulfillment.action";
 import { DispatchDialog } from "@/features/sales/components/order-detail/dispatch-dialog";
+import { ORDER_ERROR_MESSAGES } from "@/features/sales/constants/messages";
 import type { FulfillmentActionButtonsProps } from "@/features/sales/types/order-detail.types";
 import type { UpdateOrderFulfillmentActionInput } from "@/features/sales/types/order-management.types";
 
@@ -38,6 +39,14 @@ export function FulfillmentActionButtons({
 
   const unexpectedError = safeTranslate(tGlobal, 'global.errors.unexpected', 'Ocurrió un error inesperado');
 
+  // Handing over an order with expired units nobody confirmed (M10): ask, then repeat it confirmed
+  const [handoverPrompt, setHandoverPrompt] = useState<{
+    actionId: string;
+    update: Omit<UpdateOrderFulfillmentActionInput, 'fulfillmentId'>;
+    successKey: string;
+    products: string;
+  } | null>(null);
+
   const handleUpdate = (
     actionId: string,
     update: Omit<UpdateOrderFulfillmentActionInput, 'fulfillmentId'>,
@@ -51,7 +60,10 @@ export function FulfillmentActionButtons({
           fulfillmentId: fulfillment.id,
           ...update,
         });
-        if (result.hasError) {
+        if (result.hasError && result.message === ORDER_ERROR_MESSAGES.EXPIRED_HANDOVER_CONFIRMATION_REQUIRED) {
+          toast.dismiss(toastId);
+          setHandoverPrompt({ actionId, update, successKey, products: String(result.messageValues?.products ?? '') });
+        } else if (result.hasError) {
           toast.error(translateMessageKey(result.message, tGlobal, unexpectedError), { id: toastId });
         } else {
           toast.success(t(successKey as Parameters<typeof t>[0]), { id: toastId });
@@ -65,6 +77,21 @@ export function FulfillmentActionButtons({
   };
 
   const isActionPending = (actionId: string) => isPending && pendingAction === actionId;
+
+  const handoverDialog = (
+    <ConfirmDialog
+      open={handoverPrompt !== null}
+      onOpenChange={(open) => { if (!open) setHandoverPrompt(null); }}
+      title={t("detail.expiredHandover.title")}
+      description={t("detail.expiredHandover.description", { products: handoverPrompt?.products ?? "" })}
+      confirmLabel={t("detail.expiredHandover.confirm")}
+      onConfirm={() => {
+        const prompt = handoverPrompt;
+        setHandoverPrompt(null);
+        if (prompt) handleUpdate(prompt.actionId, { ...prompt.update, confirmExpiredHandover: true }, prompt.successKey);
+      }}
+    />
+  );
 
   // 1. PICKUP Flow
   if (fulfillment.type === "PICKUP") {
@@ -90,6 +117,7 @@ export function FulfillmentActionButtons({
           >
             {t("detail.actions.notReadyYet")}
           </Button>
+          {handoverDialog}
         </div>
       );
     }
@@ -116,6 +144,7 @@ export function FulfillmentActionButtons({
           >
             {t("detail.actions.directPickUp")}
           </Button>
+          {handoverDialog}
         </div>
       );
     }
@@ -148,6 +177,7 @@ export function FulfillmentActionButtons({
 
     if (fulfillment.deliveryStatus === "IN_TRANSIT") {
       return (
+        <>
         <Button
           size="sm"
           onClick={() => handleUpdate('markDelivered', { status: "COMPLETED", deliveryStatus: "DELIVERED" }, 'detail.actions.markDeliveredSuccess')}
@@ -158,6 +188,8 @@ export function FulfillmentActionButtons({
           <CheckCircle2 className="h-4 w-4" />
           {t("detail.actions.markDelivered")}
         </Button>
+        {handoverDialog}
+        </>
       );
     }
   }

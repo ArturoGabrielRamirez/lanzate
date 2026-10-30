@@ -10,17 +10,18 @@ import { SiMercadopago } from 'react-icons/si'
 
 import { Button } from '@/features/global/components/button/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/features/global/components/dialog/dialog'
-import { Form, InputField, NumberField, SwitchField } from '@/features/global/components/form'
+import { Form, InputField, NumberField, SelectField, SwitchField } from '@/features/global/components/form'
 import { formatAbsoluteDate } from '@/features/global/utils/date-formatting'
 import { formatCurrency } from '@/features/global/utils/format-currency'
 import { getMpPaymentPayerAction } from '@/features/marketplace/actions/get-mp-payment-payer.action'
 import { processMpRefundAction } from '@/features/marketplace/actions/process-mp-refund.action'
 import { MP_PORTAL_ACTIVITIES_URL } from '@/features/marketplace/constants/mp-account-dashboard.constants'
 import { createOrderRefundAction } from '@/features/sales/actions/create-order-refund.action'
+import { getRefundReturnBranchOptionsAction } from '@/features/sales/actions/get-refund-return-branch-options.action'
 import { RefundItemsPicker } from '@/features/sales/components/order-detail/refund-items-picker'
 import { mpRefundSchema, refundOrderSchema } from '@/features/sales/schemas/order-management.schema'
 import type { OrderRefundDialogProps, OrderRefundLine, OrderRefundableEntry, RefundSelection } from '@/features/sales/types/order-detail.types'
-import type { MpRefundFormValues, RefundOrderFormValues } from '@/features/sales/types/order-management.types'
+import type { MpRefundFormValues, RefundOrderFormValues, RefundReturnBranchOptions } from '@/features/sales/types/order-management.types'
 import { computeSuggestedRefundAmount, parseRefundSelection } from '@/features/sales/utils/refund-selection'
 import { cn } from '@/features/shadcn/utils/cn'
 
@@ -37,14 +38,53 @@ function useRefundSelection(lines: OrderRefundLine[]) {
   return { selection, setSelection, items, canReturnToStock }
 }
 
-function ReturnToStockSwitch() {
+/** Where returned units go when the sale's branch is closed (M12): asked, with a suggestion picked. */
+interface ReturnBranchState {
+  options: RefundReturnBranchOptions | null
+  value: string
+  setValue: (branchId: string) => void
+}
+
+/** Loads, when the dialog opens, whether this refund has to ask for the return branch. */
+function useReturnBranch(orderId: string, open: boolean): ReturnBranchState {
+  const [options, setOptions] = useState<RefundReturnBranchOptions | null>(null)
+  const [value, setValue] = useState('')
+  useEffect(() => {
+    if (!open) return
+    let cancelled = false
+    getRefundReturnBranchOptionsAction(orderId).then((result) => {
+      if (cancelled || result.hasError || !result.payload) return
+      setOptions(result.payload)
+      setValue(result.payload.suggestedBranchId ?? '')
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [orderId, open])
+  return { options, value, setValue }
+}
+
+function ReturnToStockSwitch({ returnBranch }: { returnBranch: ReturnBranchState }) {
   const t = useTranslations('orders.detail.refundItems')
+  const returnToStock = useWatch<{ returnToStock: boolean }, 'returnToStock'>({ name: 'returnToStock' })
   return (
-    <SwitchField
-      name="returnToStock"
-      label={t('returnToStock')}
-      description={t('returnToStockDescription')}
-    />
+    <>
+      <SwitchField
+        name="returnToStock"
+        label={t('returnToStock')}
+        description={t('returnToStockDescription')}
+      />
+      {returnToStock && returnBranch.options?.required && (
+        <SelectField
+          label={t('returnBranchLabel')}
+          description={t('returnBranchDescription')}
+          value={returnBranch.value}
+          onChange={returnBranch.setValue}
+          options={returnBranch.options.branches.map((b) => ({ value: b.id, label: b.name }))}
+          isRequired
+        />
+      )}
+    </>
   )
 }
 
@@ -103,6 +143,7 @@ function MpRefundEntry({
   canProcessRefunds,
   onSuccess,
   hideHeader = false,
+  returnBranch,
 }: {
   orderId: string
   entry: OrderRefundableEntry
@@ -111,6 +152,7 @@ function MpRefundEntry({
   canProcessRefunds: boolean
   onSuccess: () => void
   hideHeader?: boolean
+  returnBranch: ReturnBranchState
 }) {
   const t = useTranslations('orders')
   const { selection, setSelection, items, canReturnToStock } = useRefundSelection(lines)
@@ -225,6 +267,7 @@ function MpRefundEntry({
             reason: data.reason?.trim() || undefined,
             items,
             returnToStock: canReturnToStock && data.returnToStock,
+            returnBranchId: returnBranch.value || null,
           })
         }}
         onSuccess={() => {
@@ -254,7 +297,7 @@ function MpRefundEntry({
             disabled={!canProcessRefunds}
           />
         )}
-        {canReturnToStock && <ReturnToStockSwitch />}
+        {canReturnToStock && <ReturnToStockSwitch returnBranch={returnBranch} />}
         <InputField
           name="reason"
           label={t('detail.refundReason')}
@@ -277,6 +320,7 @@ function ManualRefundForm({
   lines,
   method,
   onSuccess,
+  returnBranch,
 }: {
   orderId: string
   refundableAmount: number
@@ -284,6 +328,7 @@ function ManualRefundForm({
   lines: OrderRefundLine[]
   method?: string | null
   onSuccess: () => void
+  returnBranch: ReturnBranchState
 }) {
   const t = useTranslations('orders')
   const { selection, setSelection, items, canReturnToStock } = useRefundSelection(lines)
@@ -311,6 +356,7 @@ function ManualRefundForm({
           reason: data.reason,
           items,
           returnToStock: canReturnToStock && data.returnToStock,
+          returnBranchId: returnBranch.value || null,
         })
       }}
       onSuccess={onSuccess}
@@ -331,7 +377,7 @@ function ManualRefundForm({
             currency={currency}
           />
         )}
-        {canReturnToStock && <ReturnToStockSwitch />}
+        {canReturnToStock && <ReturnToStockSwitch returnBranch={returnBranch} />}
         {lines.length > 0 && items.length === 0 && (
           <p className="text-xs text-muted-foreground">{t('detail.refundItems.moneyOnlyHint')}</p>
         )}
@@ -361,6 +407,7 @@ export function OrderRefundDialog({
 }: OrderRefundDialogProps) {
   const t = useTranslations('orders')
   const router = useRouter()
+  const returnBranch = useReturnBranch(orderId, open)
 
   function handleSuccess() {
     onOpenChange(false)
@@ -412,6 +459,7 @@ export function OrderRefundDialog({
             canProcessRefunds={canProcessRefunds}
             onSuccess={handleSuccess}
             hideHeader
+            returnBranch={returnBranch}
           />
         ) : (
           <ManualRefundForm
@@ -421,6 +469,7 @@ export function OrderRefundDialog({
             lines={refundLines}
             method={primaryMethod}
             onSuccess={handleSuccess}
+            returnBranch={returnBranch}
           />
         )}
       </DialogContent>

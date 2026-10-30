@@ -40,6 +40,7 @@ function createBranch(overrides: Partial<Branch> = {}): Branch {
   return {
     id: 'branch-1',
     name: 'Downtown',
+    stockMovedToBranchId: null,
     phone: null,
     email: null,
     address: null,

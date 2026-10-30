@@ -642,6 +642,8 @@ export interface DeductBatchInventoryFifoResult {
 export interface RestockBatchInventoryParams {
   orderItemId: string;
   quantity: number;
+  /** Only refill lots currently at this branch (the branch the stock goes back to). */
+  branchId?: string;
   tx: PrismaTransactionClient;
 }
 

@@ -31,6 +31,7 @@ export async function createOrderRefundAction(
       orderPaymentId: input.orderPaymentId,
       items: input.items ?? [],
       returnToStock: input.returnToStock ?? false,
+      returnBranchId: input.returnBranchId ?? null,
     })
 
     fireNotification({

@@ -856,6 +856,9 @@
       "paymentMethodNotEnabled": "This payment method is not enabled at this branch.",
       "multiplePaymentsNotEnabled": "Multiple payments are not enabled for this store.",
       "insufficientStock": "Not enough stock of {product}: {available, plural, =0 {no units left} one {# unit left} other {# units left}} to sell{reserved, plural, =0 {} one { (# reserved by orders)} other { (# reserved by orders)}}.",
+      "expiredHandoverConfirmationRequired": "This order includes units from expired batches nobody confirmed: {products}. Confirm you are handing them over anyway.",
+      "returnBranchRequired": "This sale's branch is closed: choose which branch the units go back to.",
+      "returnBranchInvalid": "That branch doesn't exist or is closed. Choose another one.",
       "reservedStockGone": "The units of {product} held for this order are no longer at the branch ({available, plural, =0 {none left} one {# left} other {# left}}): they were transferred or written off. Restock or cancel the order.",
       "expiredConfirmationRequired": "{product}: {count, plural, one {# unit comes} other {# units come}} from expired lots. Confirm to sell them.",
       "productUnavailable": "{product} is no longer for sale (archived or deleted). Remove it from the cart and charge again.",
@@ -3819,6 +3822,7 @@
         "REFUND_PROCESSED": "A refund was processed for order #{orderNumber} at {storeName}",
         "PRODUCT_CREATED": "Product {productName} was created at {storeName}",
         "BATCH_ADJUSTMENT_SUBMITTED": "A batch adjustment is pending approval at {storeName}",
+        "ORDER_EXPIRED_UNITS": "Order #{orderNumber} was paid and includes expired units ({products}): check it before handing it over",
         "BATCH_ADJUSTMENT_REJECTED": "Your batch report was rejected at {storeName}: {reason}",
         "BATCH_ADJUSTMENT_APPROVED": "Your batch adjustment was approved at {storeName}",
         "ORDER_PAYMENT_ISSUE": "{issue, select, DUPLICATE_PAYMENT {Order #{orderNumber} at {storeName} was paid twice via Mercado Pago: refund one of the payments} AMOUNT_MISMATCH {The Mercado Pago payment of order #{orderNumber} at {storeName} doesn't match the total: review it} CURRENCY_MISMATCH {A Mercado Pago payment of order #{orderNumber} at {storeName} came in another currency and wasn't recorded} PAID_AFTER_CANCEL {Order #{orderNumber} at {storeName} was paid via Mercado Pago after it was cancelled: refund it or reopen it} other {Review the Mercado Pago payment of order #{orderNumber} at {storeName}}}",
@@ -3951,6 +3955,11 @@
       "dateToLabel": "To"
     },
     "detail": {
+      "expiredHandover": {
+        "title": "Units from expired batches",
+        "description": "This order includes units from expired batches nobody confirmed: {products}. Hand them over anyway?",
+        "confirm": "Hand over anyway"
+      },
       "title": "Sale #{number}",
       "titleFallback": "Sale detail",
       "detailsCardTitle": "Details",
@@ -4102,6 +4111,8 @@
       "refundReason": "Refund reason",
       "refundReasonPlaceholder": "Optional note for the refund",
       "refundItems": {
+        "returnBranchLabel": "Which branch do they go back to?",
+        "returnBranchDescription": "This sale's branch is closed. Choose where the customer is returning the goods.",
         "title": "Products returned",
         "selectAll": "Select all",
         "clearAll": "Clear all",

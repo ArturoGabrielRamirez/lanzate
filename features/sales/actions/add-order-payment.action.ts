@@ -34,6 +34,9 @@ export async function addOrderPaymentAction(
       orderId: input.orderId,
       payments: input.payments,
       reference: input.reference,
+      confirmExpiredVariantIds: Array.isArray(input.confirmExpiredVariantIds)
+        ? input.confirmExpiredVariantIds.filter((id): id is string => typeof id === 'string')
+        : undefined,
     })
     revalidatePath(`/[locale]/stores/[subdomain]/orders/${input.orderId}`, 'page')
     return formatSuccess(ORDER_SUCCESS_MESSAGES.CREATED, result)

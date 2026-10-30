@@ -2,9 +2,11 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 
 import type { PrismaTransactionClient } from '@/features/global/types'
 import { restockBatchInventory } from '@/features/product-expiry/utils/deduct-batch-inventory-fifo'
+import { ORDER_ERROR_MESSAGES } from '@/features/sales/constants/messages'
 import { applyVariantInventoryDeltasData } from '@/features/sales/data/apply-variant-inventory-deltas.data'
 import { lockVariantInventoriesData } from '@/features/sales/data/lock-variant-inventories.data'
 import type { RestockOrderInventoryInput } from '@/features/sales/types'
+import { PosOrderError } from '@/features/sales/utils/pos-order-error'
 import { variantBranchKey } from '@/features/sales/utils/variant-branch-key'
 
 
@@ -20,7 +22,8 @@ type Tx = PrismaTransactionClient | PrismaClient
  *   when cancelled. "Already restocked" sums any prior CANCEL_RESTOCK or
  *   RETURN_RESTOCK of the item, so repeated refunds or refund + cancel never
  *   restock twice (docs/inventory-cancel-refund.md, hallazgos 1 y 2).
- * - Back to the branch the units were deducted at (read from the movement).
+ * - Back to the branch the units were deducted at (read from the movement) —
+ *   unless it was archived since (M12): then to `returnBranchId`, required.
  * - Products that track expiry: units go back to the lots they came from
  *   (restockBatchInventory, negative BatchConsumption rows), so stock keeps
  *   matching SUM(lots).
@@ -35,7 +38,7 @@ type Tx = PrismaTransactionClient | PrismaClient
 export async function restockOrderInventoryData(
   input: RestockOrderInventoryInput & { tx: Tx }
 ): Promise<void> {
-  const { tx, orderId, items, createdByUserId, orderRefundId } = input
+  const { tx, orderId, items, createdByUserId, orderRefundId, returnBranchId } = input
   const movementType = orderRefundId ? 'RETURN_RESTOCK' : 'CANCEL_RESTOCK'
 
   const candidateItems = items.filter(
@@ -109,10 +112,27 @@ export async function restockOrderInventoryData(
       const remaining = Math.min(item.quantity, deducted.quantity - (restockedByItem.get(item.orderItemId) ?? 0))
       if (remaining <= 0) return []
 
-      return [{ item, branchId: deducted.branchId, remaining, tracksExpiry: variant.product.tracksExpiry }]
+      return [{ item, branchId: deducted.branchId, archivedBranchId: null as string | null, remaining, tracksExpiry: variant.product.tracksExpiry }]
     })
 
   if (restocks.length === 0) return
+
+  // Units deducted at a branch archived since (M12) don't go back there, where
+  // nobody can see or sell them: they go to the branch chosen in the refund
+  // dialog, and the movement remembers where the sale was
+  const archivedBranches = await tx.branch.findMany({
+    where: { id: { in: [...new Set(restocks.map((r) => r.branchId))] }, deletedAt: { not: null } },
+    select: { id: true },
+  })
+  if (archivedBranches.length > 0) {
+    if (!returnBranchId) throw new PosOrderError(ORDER_ERROR_MESSAGES.RETURN_BRANCH_REQUIRED)
+    const archivedIds = new Set(archivedBranches.map((b) => b.id))
+    for (const restock of restocks) {
+      if (!archivedIds.has(restock.branchId)) continue
+      restock.archivedBranchId = restock.branchId
+      restock.branchId = returnBranchId
+    }
+  }
 
   const pairKeys = new Map<string, { variantId: string; branchId: string }>()
   for (const { item, branchId } of restocks) pairKeys.set(variantBranchKey(item.variantId, branchId), { variantId: item.variantId, branchId })
@@ -129,16 +149,18 @@ export async function restockOrderInventoryData(
     restocks.map(({ item, branchId, remaining }) => ({ variantId: item.variantId, branchId, delta: remaining })),
   )
 
-  for (const { item, remaining, tracksExpiry } of restocks) {
+  for (const { item, branchId, remaining, tracksExpiry } of restocks) {
     if (tracksExpiry) {
-      await restockBatchInventory({ orderItemId: item.orderItemId, quantity: remaining, tx: tx as PrismaTransactionClient })
+      // Only into lots that are at that branch now — units with no lot there stay as stock without a lot
+      await restockBatchInventory({ orderItemId: item.orderItemId, quantity: remaining, branchId, tx: tx as PrismaTransactionClient })
     }
   }
 
   await tx.inventoryMovement.createMany({
-    data: restocks.map(({ item, branchId, remaining }) => ({
+    data: restocks.map(({ item, branchId, archivedBranchId, remaining }) => ({
       variantId: item.variantId,
       branchId,
+      ...(archivedBranchId ? { metadata: { archivedBranchId } } : {}),
       type: movementType,
       quantityDelta: remaining,
       orderId,

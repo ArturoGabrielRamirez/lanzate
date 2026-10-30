@@ -860,6 +860,9 @@
       "paymentMethodNotEnabled": "El medio de pago no está habilitado en esta sucursal.",
       "multiplePaymentsNotEnabled": "La tienda no tiene habilitados los pagos múltiples.",
       "insufficientStock": "Sin stock suficiente de {product}: {available, plural, =0 {no quedan unidades} one {queda # unidad} other {quedan # unidades}} para vender{reserved, plural, =0 {} one { (# reservada por pedidos)} other { (# reservadas por pedidos)}}.",
+      "expiredHandoverConfirmationRequired": "Este pedido incluye unidades de lotes vencidos que nadie confirmó: {products}. Confirmá que las entregás igual.",
+      "returnBranchRequired": "La sucursal de esta venta está cerrada: elegí a qué sucursal vuelven las unidades.",
+      "returnBranchInvalid": "Esa sucursal no existe o está cerrada. Elegí otra.",
       "reservedStockGone": "Las unidades apartadas de {product} para este pedido ya no están en la sucursal ({available, plural, =0 {no queda ninguna} one {queda #} other {quedan #}}): se transfirieron o se dieron de baja. Reponé el stock o cancelá el pedido.",
       "expiredConfirmationRequired": "{product}: {count, plural, one {# unidad sale} other {# unidades salen}} de lotes vencidos. Confirmá para venderlas.",
       "productUnavailable": "{product} ya no está a la venta (se archivó o se borró). Sacalo del carrito y volvé a cobrar.",
@@ -3823,6 +3826,7 @@
         "REFUND_PROCESSED": "Se procesó un reembolso del pedido #{orderNumber} en {storeName}",
         "PRODUCT_CREATED": "Se creó el producto {productName} en {storeName}",
         "BATCH_ADJUSTMENT_SUBMITTED": "Hay un ajuste de lote pendiente de aprobar en {storeName}",
+        "ORDER_EXPIRED_UNITS": "El pedido #{orderNumber} se pagó e incluye unidades vencidas ({products}): revisalo antes de entregar",
         "BATCH_ADJUSTMENT_REJECTED": "Rechazaron tu reporte de lote en {storeName}: {reason}",
         "BATCH_ADJUSTMENT_APPROVED": "Tu ajuste de lote fue aprobado en {storeName}",
         "ORDER_PAYMENT_ISSUE": "{issue, select, DUPLICATE_PAYMENT {El pedido #{orderNumber} de {storeName} se pagó dos veces por Mercado Pago: devolvé uno de los pagos} AMOUNT_MISMATCH {El pago de Mercado Pago del pedido #{orderNumber} de {storeName} no coincide con el total: revisalo} CURRENCY_MISMATCH {Un pago de Mercado Pago del pedido #{orderNumber} de {storeName} llegó en otra moneda y no se registró} PAID_AFTER_CANCEL {Se pagó por Mercado Pago el pedido #{orderNumber} de {storeName}, que ya estaba cancelado: devolvelo o reactivalo} other {Revisá el pago de Mercado Pago del pedido #{orderNumber} de {storeName}}}",
@@ -3955,6 +3959,11 @@
       "dateToLabel": "Hasta"
     },
     "detail": {
+      "expiredHandover": {
+        "title": "Unidades de lotes vencidos",
+        "description": "Este pedido incluye unidades de lotes vencidos que nadie confirmó: {products}. ¿Las entregás igual?",
+        "confirm": "Entregar igual"
+      },
       "title": "Venta #{number}",
       "titleFallback": "Detalle de venta",
       "detailsCardTitle": "Detalle",
@@ -4109,6 +4118,8 @@
       "refundReason": "Motivo del reembolso",
       "refundReasonPlaceholder": "Nota opcional para el reembolso",
       "refundItems": {
+        "returnBranchLabel": "¿A qué sucursal vuelven?",
+        "returnBranchDescription": "La sucursal de esta venta está cerrada. Elegí dónde está el cliente devolviendo la mercadería.",
         "title": "Productos que devuelve",
         "selectAll": "Seleccionar todo",
         "clearAll": "Quitar todo",

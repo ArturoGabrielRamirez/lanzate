@@ -79,9 +79,10 @@ export async function deductBatchInventoryFifo({
  * Returns the units that had no lot to go back to (sold before lots were
  * recorded per item) — the caller still restocks them as plain stock.
  */
-export async function restockBatchInventory({ orderItemId, quantity, tx }: RestockBatchInventoryParams): Promise<number> {
+export async function restockBatchInventory({ orderItemId, quantity, branchId, tx }: RestockBatchInventoryParams): Promise<number> {
   const rows = await tx.batchConsumption.findMany({
-    where: { orderItemId },
+    // A lot that is at another branch now (its branch was archived, M12) isn't refilled here
+    where: { orderItemId, ...(branchId ? { batch: { branchId } } : {}) },
     select: {
       batchId: true,
       variantId: true,

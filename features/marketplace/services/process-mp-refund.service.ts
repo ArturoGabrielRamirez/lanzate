@@ -15,6 +15,7 @@ import { getOrderItemsReturnedQuantitiesData } from '@/features/sales/data/get-o
 import { hasOrderRefundItemsData } from '@/features/sales/data/has-order-refund-items.data'
 import { lockOrderForUpdateData } from '@/features/sales/data/lock-order-for-update.data'
 import { recalculateOrderPaymentStatus } from '@/features/sales/data/recalculate-order-payment-status.data'
+import { assertRefundReturnBranchData } from '@/features/sales/data/refund-return-branch.data';
 import { restockOrderInventoryData } from '@/features/sales/data/restock-order-inventory.data'
 import { resolveRefundItems } from '@/features/sales/utils/resolve-refund-items'
 import { toRefundableOrderLines } from '@/features/sales/utils/to-refundable-order-lines'
@@ -59,6 +60,10 @@ export async function processMpRefundService(
 
   const selections = options.items ?? []
   const returnToStock = options.returnToStock ?? false
+
+  // Before Mercado Pago moves the money: a sale of an archived branch needs
+  // the branch its units go back to (M12), or the refund would be half done
+  await assertRefundReturnBranchData(prisma, { orderId, storeId, returnBranchId: options.returnBranchId, returnToStock: returnToStock && selections.length > 0 })
 
   // Check the picked lines BEFORE asking MP for the money: once MP refunds,
   // there's no undoing it, so a bad selection must fail here (audit A1).
@@ -115,6 +120,7 @@ export async function processMpRefundService(
             orderRefundId: refund.id,
             items: refundItems,
             createdByUserId: options.actorUserId ?? null,
+            returnBranchId: options.returnBranchId ?? null,
           })
         }
       }

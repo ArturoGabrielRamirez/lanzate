@@ -393,6 +393,8 @@ export interface AddOrderPaymentInput {
   payments: Array<{ method: 'CASH' | 'CARD' | 'TRANSFER' | 'OTHER'; amount: number }>
   /** Optional transaction reference (e.g. MP payment ID) stored in OrderPayment.metadata */
   reference?: string
+  /** Variants whose expired units the cashier agreed to hand over (M10), when the order wasn't picked up yet. */
+  confirmExpiredVariantIds?: string[]
 }
 
 export interface AddOrderPaymentResult {
@@ -405,6 +407,8 @@ export interface AddOrderPaymentActionInput {
   payments: Array<{ method: 'CASH' | 'CARD' | 'TRANSFER' | 'OTHER'; amount: number }>
   /** Optional transaction reference (e.g. MP payment ID) stored in OrderPayment.metadata */
   reference?: string
+  /** Variants whose expired units the cashier agreed to hand over (M10). */
+  confirmExpiredVariantIds?: string[]
 }
 
 export interface ReserveOrderInventoryDataInput {

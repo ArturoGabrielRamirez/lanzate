@@ -25,6 +25,7 @@ export async function processMpRefundAction(
       reason: input.reason,
       items: input.items ?? [],
       returnToStock: input.returnToStock ?? false,
+      returnBranchId: input.returnBranchId ?? null,
       actorUserId: dbUser.id,
     })
 

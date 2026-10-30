@@ -1,9 +1,15 @@
 import { STOCK_TRANSACTION_OPTIONS } from '@/features/global/constants/transaction.constants';
+import { ORDER_ERROR_MESSAGES } from '@/features/sales/constants/messages';
+import {
+  describeExpiredUnits,
+  getUnacknowledgedExpiredUnitsData,
+} from '@/features/sales/data/get-unacknowledged-expired-units.data';
 import { maybeCompleteOrderLifecycle } from '@/features/sales/data/maybe-complete-order-lifecycle.data';
 import { updateOrderFulfillmentData } from '@/features/sales/data/update-order-fulfillment.data';
 import { validateFulfillmentSubStatus } from '@/features/sales/services/validate-fulfillment-substatus.service';
 import type { UpdateOrderFulfillmentInput } from '@/features/sales/types/order-management.types';
 import { createOrderEventData } from '@/features/sales/utils/create-order-event-data';
+import { PosOrderError } from '@/features/sales/utils/pos-order-error';
 import { prisma } from '@/lib/prisma';
 
 /**
@@ -14,7 +20,7 @@ import { prisma } from '@/lib/prisma';
 export async function updateOrderFulfillmentService(
   input: UpdateOrderFulfillmentInput
 ): Promise<void> {
-  const { orderId, actorUserId, ...updateFields } = input;
+  const { orderId, actorUserId, confirmExpiredHandover = false, ...updateFields } = input;
 
   await prisma.$transaction(async (tx) => {
     // 1. Validate order is not cancelled
@@ -48,6 +54,29 @@ export async function updateOrderFulfillmentService(
         pickupStatus:   nextPickupStatus,
         digitalStatus:  nextDigitalStatus,
       });
+    }
+
+    // 3b. Handing the goods over (M10): units from expired lots nobody in the
+    // store confirmed (a Mercado Pago payment, say) are asked about now
+    const handsOver =
+      updateFields.deliveryStatus === 'IN_TRANSIT' ||
+      (updateFields.status === 'COMPLETED' && (updateFields.pickupStatus === 'PICKED_UP' || updateFields.deliveryStatus === 'DELIVERED'));
+    if (handsOver) {
+      const expiredUnits = await getUnacknowledgedExpiredUnitsData(tx, orderId);
+      if (expiredUnits.length > 0) {
+        if (!confirmExpiredHandover) {
+          throw new PosOrderError(ORDER_ERROR_MESSAGES.EXPIRED_HANDOVER_CONFIRMATION_REQUIRED, {
+            products: describeExpiredUnits(expiredUnits),
+          });
+        }
+        await tx.orderEvent.create({
+          data: createOrderEventData(orderId, actorUserId, {
+            eventType: 'NOTE_ADDED',
+            message: 'Expired units acknowledged when handing the order over.',
+            metadata: { expiredUnitsAcknowledged: true, units: expiredUnits },
+          }),
+        });
+      }
     }
 
     // 4. Core update
