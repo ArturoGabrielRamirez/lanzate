@@ -19,6 +19,8 @@ export interface ListSkeletonProps {
     actionButtons?: number
     /** Display class of the buttons after the second, for lists that show fewer actions at narrow widths (default always shown). */
     extraActionsClassName?: string
+    /** What each middle column shows: a short "chip" (default) or "text-button", two lines of text plus a button (the SKU column). */
+    middleKinds?: ("chip" | "text-button")[]
     /** Display class of each middle column, for lists that hide some at narrow widths (default "md:flex"). */
     middleCells?: string[]
 }

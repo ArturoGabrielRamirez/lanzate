@@ -17,6 +17,7 @@ export function ProductListSkeleton() {
             actionButtons={6}
             extraActionsClassName="hidden xl:block"
             middleCells={['md:flex', 'md:flex', 'xl:flex']}
+            middleKinds={['chip', 'chip', 'text-button']}
             pagination={
                 <ProductPagination
                     currentPage={1}

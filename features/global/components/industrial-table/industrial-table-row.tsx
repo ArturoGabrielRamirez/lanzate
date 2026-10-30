@@ -24,7 +24,7 @@ export function IndustrialTableRow({ gridClassName, className, ...props }: Indus
       className={cn(
         "border-0 shadow-none",
         "*:data-[slot=base-card-content]:border-l-0",
-        "md:grid! md:*:data-[slot=base-card-content]:border-l",
+        "md:grid! md:items-stretch md:*:data-[slot=base-card-content]:border-l",
         gridClassName,
         className,
       )}

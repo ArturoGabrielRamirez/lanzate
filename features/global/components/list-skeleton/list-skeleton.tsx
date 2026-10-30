@@ -15,6 +15,7 @@ function ListSkeleton({
     gridClassName,
     columns,
     middleCells,
+    middleKinds,
     rowClassName = "min-h-17",
     showAmount = false,
     actionButtons = 2,
@@ -38,7 +39,17 @@ function ListSkeleton({
                                 </div>
                                 {Array.from({ length: Math.max(columns - 2, 0) }).map((_, cell) => (
                                     <div key={cell} className={cn("hidden items-center justify-center self-stretch border-l border-border px-3", middleCells?.[cell] ?? "md:flex")}>
-                                        <Skeleton className="h-5 w-16 max-w-full" />
+                                        {middleKinds?.[cell] === "text-button" ? (
+                                            <div className="flex items-center gap-3">
+                                                <div className="flex flex-col gap-1.5">
+                                                    <Skeleton className="h-4 w-24" />
+                                                    <Skeleton className="h-3 w-12" />
+                                                </div>
+                                                <Skeleton className="size-7 shrink-0 rounded-md" />
+                                            </div>
+                                        ) : (
+                                            <Skeleton className="h-5 w-16 max-w-full rounded-xs" />
+                                        )}
                                     </div>
                                 ))}
                                 <div className="hidden items-center justify-center gap-1.5 self-stretch border-l border-border px-3 md:flex">
