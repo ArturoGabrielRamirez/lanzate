@@ -12,6 +12,7 @@ export const GLOBAL_ERROR_MESSAGES = {
   HOOK_MISUSE_BOTTOM_NAV: "global.errors.hookMisuseBottomNav",
   HOOK_MISUSE_PRIVATE_HEADER: "global.errors.hookMisusePrivateHeader",
   HOOK_MISUSE_STORE_PAGE_HEADER: "global.errors.hookMisuseStorePageHeader",
+  HOOK_MISUSE_STORE_SIDEBAR: "global.errors.hookMisuseStoreSidebar",
 } as const;
 
 export const GLOBAL_PRISMA_MESSAGES = {

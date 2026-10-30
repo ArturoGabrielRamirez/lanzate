@@ -668,6 +668,11 @@ export const KEYBOARD_SHORTCUTS: ShortcutDefinition[] = [
     category: 'store',
     conditionText: 'conditions.tabSettings',
   },
+  {
+    keyCombo: 'Ctrl+B',
+    descriptionKey: 'shortcuts.store.toggleSidebar',
+    category: 'store',
+  },
   // Guide (available from any store context except settings/products)
   {
     keyCombo: 'G',

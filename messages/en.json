@@ -1783,7 +1783,9 @@
       "exportHistory": "Export History",
       "promotions": "Promotions",
       "expiry": "Expiry",
-      "guide": "Guide"
+      "guide": "Guide",
+      "collapse": "Collapse menu",
+      "expand": "Expand menu"
     },
     "notifications": {
       "title": "Notifications",
@@ -3621,7 +3623,8 @@
       "stepNotValid": "Step is not valid",
       "hookMisuseBottomNav": "useBottomNav must be used within a BottomNavProvider",
       "hookMisusePrivateHeader": "usePrivateHeader must be used within a PrivateHeaderProvider",
-      "hookMisuseStorePageHeader": "useStorePageHeaderOverride must be used within a StorePageBlueprintFrame"
+      "hookMisuseStorePageHeader": "useStorePageHeaderOverride must be used within a StorePageBlueprintFrame",
+      "hookMisuseStoreSidebar": "useStoreSidebar must be used within a StoreSidebarLayout"
     },
     "prisma": {
       "uniqueConstraint": "A record with this {field} already exists",
@@ -6074,6 +6077,7 @@
     },
     "store": {
       "back": "Back to stores",
+      "toggleSidebar": "Collapse or expand the side menu",
       "dashboard": "Dashboard",
       "myStore": "My Store",
       "operationsHome": "Home",

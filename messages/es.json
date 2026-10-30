@@ -1787,7 +1787,9 @@
       "analytics": "Analíticas",
       "promotions": "Campañas",
       "expiry": "Vencimientos",
-      "guide": "Guía"
+      "guide": "Guía",
+      "collapse": "Contraer menú",
+      "expand": "Expandir menú"
     },
     "notifications": {
       "title": "Notificaciones",
@@ -3625,7 +3627,8 @@
       "stepNotValid": "El paso no es válido",
       "hookMisuseBottomNav": "useBottomNav debe usarse dentro de un BottomNavProvider",
       "hookMisusePrivateHeader": "usePrivateHeader debe usarse dentro de un PrivateHeaderProvider",
-      "hookMisuseStorePageHeader": "useStorePageHeaderOverride debe usarse dentro de un StorePageBlueprintFrame"
+      "hookMisuseStorePageHeader": "useStorePageHeaderOverride debe usarse dentro de un StorePageBlueprintFrame",
+      "hookMisuseStoreSidebar": "useStoreSidebar debe usarse dentro de un StoreSidebarLayout"
     },
     "prisma": {
       "uniqueConstraint": "Ya existe un registro con este {field}",
@@ -6084,6 +6087,7 @@
     },
     "store": {
       "back": "Volver a tiendas",
+      "toggleSidebar": "Contraer o expandir el menú lateral",
       "dashboard": "Dashboard",
       "myStore": "Mi Tienda",
       "operationsHome": "Inicio",
