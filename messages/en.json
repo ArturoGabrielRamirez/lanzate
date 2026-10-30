@@ -3546,9 +3546,6 @@
       "backToDashboard": "Back to dashboard",
       "backHome": "Back to home"
     },
-    "pageLoading": {
-      "label": "Loading"
-    },
     "errorState": {
       "title": "We could not load this section",
       "retry": "Retry"

@@ -3550,9 +3550,6 @@
       "backToDashboard": "Volver al panel",
       "backHome": "Volver al inicio"
     },
-    "pageLoading": {
-      "label": "Cargando"
-    },
     "errorState": {
       "title": "No pudimos cargar esta sección",
       "retry": "Reintentar"

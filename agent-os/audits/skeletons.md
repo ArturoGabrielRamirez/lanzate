@@ -75,3 +75,14 @@ Para lo marcado "verificar": en DevTools, pestaña Network, elegí **Slow 4G**, 
 1. ¿Borramos los 5 archivos sin uso y revisamos después el código muerto del inventario? (recomendado)
 2. ¿Un `ListSkeleton` global para las cinco listas? (recomendado)
 3. ¿Dos ramas, como se propone, o una sola?
+
+## 7. Lo que se vio probando la rama 1 (2026-10-30)
+- **Listas:** el skeleton de productos y la lista cargada coinciden en columnas y filas.
+- **`loading.tsx` genérico (v0.105.22):** aparecía antes de cada tabla (órdenes, historial, productos) y antes de "Mi tienda", con una forma que no es la de ninguna de esas pantallas. Se quitó junto con `PageLoading`. Para la rama 2: un `loading.tsx` por ruta, armado con las mismas piezas de la página (filtros + `ListSkeleton`; en "Mi tienda", los accesos rápidos y los avisos).
+- **"Mi tienda" (`/stores/<tienda>/operations`) se desfasa según la resolución** (capturas del 2026-10-30):
+  - ancho (≥ 1600 px): bien;
+  - ~1500 px: el texto de los accesos rápidos se corta ("Abrí la caja y cargá…");
+  - ~1200 px: los accesos rápidos quedan en una sola columna con los títulos cortados ("Nueva V…", "Mercado…") y los avisos solo con "No mostrar más / Expandir";
+  - ~940 px: los accesos rápidos pasan a mosaicos de solo ícono y los avisos a botones de solo ícono; aparece el menú inferior;
+  - ~860 px: encabezado con el rótulo debajo del nombre y mosaicos de solo ícono.
+  Va a una rama aparte (`refactor/store-home-responsive`): definir cómo debe verse en cada ancho y arreglar los cortes.
