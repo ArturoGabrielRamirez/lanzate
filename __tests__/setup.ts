@@ -4,7 +4,6 @@ if (process.env.PRISMA_DIRECT_URL) {
   process.env.PRISMA_DATABASE_URL = process.env.PRISMA_DIRECT_URL;
 }
 
-import { configure } from '@testing-library/react';
 import { Window } from 'happy-dom';
 
 // Create a new Window instance
@@ -28,6 +27,10 @@ Object.assign(global, {
   KeyboardEvent: window.KeyboardEvent,
   getComputedStyle: window.getComputedStyle.bind(window),
 });
+
+// Testing Library reads `document` when it is first evaluated (`screen` binds to document.body then),
+// so it has to be imported after the globals above exist, not hoisted with the other imports.
+const { configure } = await import('@testing-library/react');
 
 // Configure testing library
 configure({ testIdAttribute: 'data-testid' });

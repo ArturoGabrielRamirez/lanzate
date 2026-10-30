@@ -1,0 +1,66 @@
+/**
+ * Drop-in replacement for `@testing-library/react`.
+ *
+ * Components read their texts with `useTranslations`, which throws without a
+ * `NextIntlClientProvider`, and use `useRouter` / `usePathname` / `useSearchParams` from
+ * `next/navigation`, which throw without the app router. `render` here wraps what it renders in
+ * both: the provider with the real Spanish messages (a test sees the same texts the app does), the
+ * router contexts with a no-op router at `/`, and nuqs' testing adapter for URL state. Everything else is re-exported as is.
+ */
+
+import { render as rtlRender } from '@testing-library/react';
+import { AppRouterContext } from 'next/dist/shared/lib/app-router-context.shared-runtime';
+import { PathnameContext, SearchParamsContext } from 'next/dist/shared/lib/hooks-client-context.shared-runtime';
+import { NextIntlClientProvider } from 'next-intl';
+import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
+
+import messages from '@/messages/es.json';
+
+import type { RenderOptions } from '@testing-library/react';
+import type { AppRouterInstance } from 'next/dist/shared/lib/app-router-context.shared-runtime';
+import type { ReactElement, ReactNode } from 'react';
+
+export * from '@testing-library/react';
+
+const noop = () => {};
+const testRouter: AppRouterInstance = {
+  back: noop,
+  forward: noop,
+  refresh: noop,
+  push: noop,
+  replace: noop,
+  prefetch: noop,
+  bfcacheId: '',
+};
+const testSearchParams = new URLSearchParams();
+
+interface RenderWithIntlOptions extends Omit<RenderOptions, 'wrapper'> {
+  /** URL state for nuqs: the search params the page starts with and a callback for each URL update. */
+  nuqs?: { searchParams?: Record<string, string>; onUrlUpdate?: (event: { queryString: string }) => void };
+}
+
+function createWrapper(nuqs: RenderWithIntlOptions['nuqs']) {
+  return function IntlWrapper({ children }: { children: ReactNode }) {
+    return <IntlProviders nuqs={nuqs}>{children}</IntlProviders>;
+  };
+}
+
+function IntlProviders({ children, nuqs }: { children: ReactNode; nuqs: RenderWithIntlOptions['nuqs'] }) {
+  return (
+    <AppRouterContext.Provider value={testRouter}>
+      <PathnameContext.Provider value="/">
+        <SearchParamsContext.Provider value={testSearchParams}>
+          <NuqsTestingAdapter searchParams={nuqs?.searchParams} onUrlUpdate={nuqs?.onUrlUpdate}>
+            <NextIntlClientProvider locale="es" messages={messages} timeZone="America/Argentina/Buenos_Aires">
+              {children}
+            </NextIntlClientProvider>
+          </NuqsTestingAdapter>
+        </SearchParamsContext.Provider>
+      </PathnameContext.Provider>
+    </AppRouterContext.Provider>
+  );
+}
+
+export function render(ui: ReactElement, { nuqs, ...options }: RenderWithIntlOptions = {}) {
+  return rtlRender(ui, { wrapper: createWrapper(nuqs), ...options });
+}
