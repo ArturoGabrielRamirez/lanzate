@@ -8,8 +8,6 @@
 import { describe, it, expect, mock, beforeEach } from 'bun:test'
 import React from 'react'
 
-import { act, render } from '@/__tests__/helpers/render-with-intl'
-
 mock.module('next-intl', () => ({
   useTranslations: () => (key: string) => key,
 }))
@@ -67,6 +65,7 @@ mock.module('@/features/global/components/button/button', () => ({
   ),
 }))
 
+import { act, render } from '@/__tests__/helpers/render-with-intl'
 import { PosLastOrdersDrawer } from '@/features/sales/components/pos-last-orders-drawer'
 
 const TODAY = new Date().toISOString()

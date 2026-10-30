@@ -17,8 +17,6 @@
 
 import { describe, expect, it, mock } from 'bun:test';
 
-import { act, fireEvent, render } from '@/__tests__/helpers/render-with-intl';
-
 // ---------------------------------------------------------------------------
 // Mock framer-motion before any component imports
 // ---------------------------------------------------------------------------
@@ -125,6 +123,7 @@ mock.module('@/features/ai-assistant/actions/get-quota-status.action', () => ({
 // ---------------------------------------------------------------------------
 // Component imports — must come after all mock.module() calls
 // ---------------------------------------------------------------------------
+import { act, fireEvent, render } from '@/__tests__/helpers/render-with-intl';
 import { AiAssistantPanel } from '@/features/ai-assistant/components/ai-assistant-panel/ai-assistant-panel';
 import { ChatInput } from '@/features/ai-assistant/components/ai-assistant-panel/chat-input';
 

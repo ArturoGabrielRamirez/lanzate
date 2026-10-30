@@ -11,8 +11,6 @@
 
 import { describe, it, expect, afterEach, mock } from 'bun:test';
 
-import { render, cleanup } from '@/__tests__/helpers/render-with-intl';
-
 // Mock the next-intl navigation Link component
 mock.module('@/i18n/navigation', () => ({
   Link: ({ href, children, className }: { href: string; children: React.ReactNode; className?: string }) => (
@@ -21,6 +19,7 @@ mock.module('@/i18n/navigation', () => ({
 }));
 
 // Import after mocking
+import { render, cleanup } from '@/__tests__/helpers/render-with-intl';
 import { SubscriptionStatusCard } from '@/features/billing/components/subscription-status-card';
 import type { SubscriptionStatus } from '@/features/billing/types/billing';
 
