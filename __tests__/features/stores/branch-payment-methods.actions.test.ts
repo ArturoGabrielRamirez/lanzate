@@ -5,9 +5,10 @@
  * - getBranchPaymentMethodsAction returns payment methods for an authenticated owner
  * - getBranchPaymentMethodsAction rejects unauthenticated requests
  * - updateBranchPaymentMethodsAction persists changes and revalidates cache
- * - updateBranchPaymentMethodsAction rejects requests from non-owner users
+ * - updateBranchPaymentMethodsAction follows the store access rules: owner and employees with
+ *   can_manage_branches may change them; others, and everyone on a closed store, may not
  *
- * All external dependencies (requireAuth, data functions, next/cache) are mocked
+ * All external dependencies (requireAuth, the store access lookup, data functions, next/cache) are mocked
  * so tests focus on action-level orchestration logic only.
  */
 
@@ -32,14 +33,25 @@ mock.module('@/features/auth/utils', () => ({
     requireAuth: mockRequireAuth,
 }));
 
-// ---- Mock getOwnedStoreByIdData ----
-const mockGetOwnedStoreByIdData = mock(async () => ({
-    id: 'store-id',
-    name: 'Test Store',
-}));
+// ---- Mock the store access lookup: the real guard (requireStoreAccessForAction) runs on top of it ----
+// Owner of an enabled, open store by default; each test can change who is asking.
+type AccessContext = {
+    isOwner: boolean;
+    store: { id: string; isEnabled: boolean; deletedAt: Date | null };
+    permissions: Record<string, boolean>;
+} | null;
 
-mock.module('@/features/stores/data', () => ({
-    getOwnedStoreByIdData: mockGetOwnedStoreByIdData,
+const OWNER_CONTEXT: NonNullable<AccessContext> = {
+    isOwner: true,
+    store: { id: 'store-id', isEnabled: true, deletedAt: null },
+    permissions: {},
+};
+
+const mockGetStoreAccessContextById = mock(async (): Promise<AccessContext> => OWNER_CONTEXT);
+
+mock.module('@/features/stores/data/get-store-access-context.data', () => ({
+    getStoreAccessContextByIdData: mockGetStoreAccessContextById,
+    getStoreAccessContextData: mock(async (): Promise<AccessContext> => OWNER_CONTEXT),
 }));
 
 // ---- Mock getBranchPaymentMethodsData ----
@@ -133,23 +145,64 @@ describe('updateBranchPaymentMethodsAction — persists changes and revalidates 
     });
 });
 
-describe('updateBranchPaymentMethodsAction — non-owner user', () => {
-    it('should return hasError=true when store ownership check fails', async () => {
-        // Override getOwnedStoreByIdData to return null (not owner)
-        mockGetOwnedStoreByIdData.mockImplementationOnce(async () => null as unknown as { id: string; name: string });
+describe('updateBranchPaymentMethodsAction — who may change the payment methods', () => {
+    const input = {
+        branchId: 'branch-id',
+        storeId: 'store-id',
+        methods: [{ method: 'CASH' as const, isEnabled: true, surchargeType: SurchargeType.PERCENTAGE, surchargeValue: 0, posShowCollectionCard: true, posShowShareButtons: true, posShowQr: true, posShowBrands: true }],
+    };
 
+    async function runUpdate() {
         const { updateBranchPaymentMethodsAction } = await import(
             '@/features/stores/actions/update-branch-payment-methods.action'
         );
+        return updateBranchPaymentMethodsAction(input);
+    }
 
-        const result = await updateBranchPaymentMethodsAction({
-            branchId: 'branch-id',
-            storeId: 'other-store-id',
-            methods: [{ method: 'CASH', isEnabled: true, surchargeType: SurchargeType.PERCENTAGE, surchargeValue: 0, posShowCollectionCard: true, posShowShareButtons: true, posShowQr: true, posShowBrands: true }],
-        });
+    it('should return hasError=true when the user has no access to the store', async () => {
+        mockGetStoreAccessContextById.mockImplementationOnce(async () => null);
+
+        const result = await runUpdate();
 
         expect(result.hasError).toBe(true);
         expect(result.payload).toBeNull();
         expect(result.message).toBeTruthy();
+    });
+
+    it('should return hasError=true for an employee without can_manage_branches', async () => {
+        mockGetStoreAccessContextById.mockImplementationOnce(async () => ({
+            isOwner: false,
+            store: { id: 'store-id', isEnabled: true, deletedAt: null },
+            permissions: { can_manage_branches: false },
+        }));
+
+        const result = await runUpdate();
+
+        expect(result.hasError).toBe(true);
+        expect(result.payload).toBeNull();
+    });
+
+    it('should let an employee with can_manage_branches change them', async () => {
+        mockGetStoreAccessContextById.mockImplementationOnce(async () => ({
+            isOwner: false,
+            store: { id: 'store-id', isEnabled: true, deletedAt: null },
+            permissions: { can_manage_branches: true },
+        }));
+
+        const result = await runUpdate();
+
+        expect(result.hasError).toBe(false);
+    });
+
+    it('should return hasError=true when the store is closed, even for the owner', async () => {
+        mockGetStoreAccessContextById.mockImplementationOnce(async () => ({
+            ...OWNER_CONTEXT,
+            store: { id: 'store-id', isEnabled: true, deletedAt: new Date() },
+        }));
+
+        const result = await runUpdate();
+
+        expect(result.hasError).toBe(true);
+        expect(result.payload).toBeNull();
     });
 });

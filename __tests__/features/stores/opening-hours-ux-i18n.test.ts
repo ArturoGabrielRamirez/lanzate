@@ -36,11 +36,15 @@ describe('es.json — openingHours key presence', () => {
         }
     });
 
-    it('does not contain copySchedule, copyTo, or noDays', () => {
+    it('does not contain the removed copySchedule and copyTo keys', () => {
         const keys = Object.keys(oh);
         expect(keys).not.toContain('copySchedule');
         expect(keys).not.toContain('copyTo');
-        expect(keys).not.toContain('noDays');
+    });
+
+    // ScheduleCard shows it for a group with no days
+    it('contains noDays, which ScheduleCard shows for a group with no days', () => {
+        expect(oh.noDays).toBeTypeOf('string');
     });
 });
 
