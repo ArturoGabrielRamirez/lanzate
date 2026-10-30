@@ -29,8 +29,8 @@ import {
   Building2,
   ShoppingBag,
 } from 'lucide-react'
-
 import { SiMercadopago } from 'react-icons/si'
+
 import { STORE_SETTINGS_SECTIONS } from '@/features/stores/constants/routes'
 import type { FixedNavLabels, NavBtn, QuickActionLabels, SubNavLabels } from '@/features/stores/types/sidebar.types'
 
