@@ -15,6 +15,7 @@ export {
   FLYER_RATE_LIMIT_MAX,
   FLYER_RATE_LIMIT_WINDOW_MS,
   FLYER_ALLOWED_DISPLAY_STATUSES,
+  SALE_EVENTS_TABLE_COLUMNS,
 } from '@/features/sale-events/constants/sale-event.constants';
 
 export {
