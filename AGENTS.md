@@ -30,8 +30,9 @@ bun lint                   # Run ESLint
 bun typecheck              # Run TypeScript type checking (if available)
 
 # Testing
-bun test                   # Run all tests
+bun test                   # Run all unit tests (never touches a database)
 bun test path/to/test.test.ts    # Run single test file
+bun run test:db            # Run the database tests (*.dbtest.ts); needs TEST_DATABASE_URL, see below
 ```
 
 ## Project Structure
@@ -191,6 +192,7 @@ const handleSubmit = async (data: FormData) => {
 - **Test-first approach**: Write tests before implementation
 - **Integration tests**: Test complete flows when possible
 - **Descriptive comments**: Explain what each test covers
+- **Database tests**: a test that creates or deletes real rows through `prisma` is named `*.dbtest.ts` (or `.dbtest.tsx`), so `bun test` does not discover it. `bun run test:db` runs them and refuses unless `TEST_DATABASE_URL` points at a throwaway database different from the one in `.env`. Never run a `*.dbtest.ts` file directly with `bun test` against the project's own database
 
 ```typescript
 // __tests__/features/auth/actions.test.ts
