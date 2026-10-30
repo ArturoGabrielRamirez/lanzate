@@ -93,4 +93,5 @@ Los skeletons de la sección de tarjetas del panel y de `/stores` (`StoresListSk
 ## 9. Detalles (2026-10-30, `refactor/skeletons-details`)
 - Medidas tomadas en la app real (CSS px, 2133 de ancho): producto, tarjeta de detalle 833 de alto, imágenes 350, resumen 328; variante 732 / 438 / 233; orden 750 / 265 / 149 / 139 / 125. La sucursal quedó con alturas estimadas (656 / 224 / 224 / 160), sin medir.
 - Los `loading.tsx` de órdenes, productos y sucursales tapaban también las rutas hijas (el detalle de una orden mostraba el skeleton de la lista). Se resolvió con grupos de rutas `(list)` y un `loading.tsx` propio por detalle.
-- Pendiente: skeletons en los `fallback={null}` de análisis (4), facturación (3) y panel (1). Los avisos condicionales del detalle de orden se dejan sin skeleton a propósito.
+- Los `fallback={null}` de análisis (4) y facturación (3) no cubrían nada: la página espera los datos antes de renderizar, y en facturación el `Suspense` solo envuelve al banner de pago (condicional). Se resolvió con un `loading.tsx` en cada ruta (`AnalyticsSkeleton`, `BillingHistorySkeleton`; facturación en un grupo `(history)` para no tapar `my-plan`).
+- Siguen sin skeleton a propósito: los avisos condicionales del detalle de orden, el banner de pago y el banner de MercadoPago del panel (reservar lugar dejaría un hueco cuando no aparecen).
