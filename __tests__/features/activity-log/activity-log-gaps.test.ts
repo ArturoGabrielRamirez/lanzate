@@ -12,7 +12,10 @@
  * All external dependencies are mocked — no real DB connections required.
  */
 
+import { Prisma } from '@prisma/client';
 import { describe, it, expect, mock, beforeEach } from 'bun:test';
+
+import { ACTIVITY_LOG_DEFAULTS } from '@/features/activity-log/constants';
 
 // ─── Mock insertActivityLog ──────────────────────────────────────────────────
 
@@ -25,29 +28,40 @@ mock.module('@/features/global/data/insert-activity-log.data', () => ({
 // ─── Mock prisma ─────────────────────────────────────────────────────────────
 
 const mockFindMany = mock(async () => [] as unknown[]);
+const mockCount = mock(async () => 0);
 const mockOrderFindFirst = mock(async () => ({
   id: 'order-id-pay',
   branchId: 'branch-id-pay',
   storeId: 'store-id-pay',
 }));
-const mockOrderFindUniqueOrThrow = mock(async () => ({ paymentStatus: 'UNPAID' }));
+// The payment service reads the order balance (total minus what is covered) inside its transaction
+const mockOrderFindUniqueOrThrow = mock(async () => ({
+  total: new Prisma.Decimal(100),
+  surchargeTotal: new Prisma.Decimal(0),
+  payments: [] as unknown[],
+}));
+// What tx.order.findUnique returns inside the transactions of both services
+const mockTxOrderFindUnique = mock(async () => ({
+  paymentStatus: 'PAID',
+  lifecycleStatus: 'OPEN',
+  fulfillments: [{ status: 'COMPLETED' }],
+}));
 const mockOrderFulfillmentFindUnique = mock(async () => null);
 const mockTransactionFn = mock(async (fn: (tx: unknown) => Promise<unknown>) => {
   const fakeTx = {
     orderFulfillment: {
+      findUnique: mockOrderFulfillmentFindUnique,
       update: mock(async () => ({})),
     },
     orderEvent: {
       create: mock(async () => ({})),
     },
     order: {
-      findUnique: mock(async () => ({
-        paymentStatus: 'PAID',
-        lifecycleStatus: 'OPEN',
-        fulfillments: [{ status: 'COMPLETED' }],
-      })),
+      findUnique: mockTxOrderFindUnique,
+      findUniqueOrThrow: mockOrderFindUniqueOrThrow,
       updateMany: mock(async () => ({})),
     },
+    $executeRaw: mock(async () => 0),
   };
   return fn(fakeTx);
 });
@@ -56,6 +70,7 @@ mock.module('@/lib/prisma', () => ({
   prisma: {
     activityLog: {
       findMany: mockFindMany,
+      count: mockCount,
     },
     order: {
       findFirst: mockOrderFindFirst,
@@ -68,7 +83,29 @@ mock.module('@/lib/prisma', () => ({
   },
 }));
 
+// ─── Entity names are looked up in other tables; these tests are about the query, not the names ───
+
+mock.module('@/features/activity-log/data/attach-entity-names.data', () => ({
+  attachEntityNamesData: async (items: unknown[]) => items,
+}));
+
 // ─── Mock dependencies used by addOrderPaymentService ────────────────────────
+
+mock.module('@/features/sales/data/get-pos-order-context.data', () => ({
+  getPosOrderContextData: mock(async () => ({
+    branchMethods: [{ method: 'CASH', isEnabled: true }],
+    settings: { fiadoEnabled: false, multiplePaymentsEnabled: true },
+    surcharges: {},
+  })),
+}));
+
+mock.module('@/features/sales/data/refresh-order-surcharge.data', () => ({
+  refreshOrderSurchargeData: mock(async () => {}),
+}));
+
+mock.module('@/features/sales/data/update-payment-reference.data', () => ({
+  updatePaymentReferenceData: mock(async () => {}),
+}));
 
 mock.module('@/features/sales/data/add-order-payment.data', () => ({
   addOrderPaymentData: mock(async () => {}),
@@ -96,12 +133,12 @@ mock.module('@/features/sales/utils/create-order-event-data', () => ({
 // Tests: getActivityLogsData – cursor pagination (next page without duplicates)
 // ─────────────────────────────────────────────────────────────────────────────
 
-describe('getActivityLogsData – cursor returns next page without duplicating cursor item', () => {
+describe('getActivityLogsData – a page returns its entries without duplicates', () => {
   beforeEach(() => {
     mockFindMany.mockClear();
   });
 
-  it('should return nextCursor pointing to the last item when results exceed the limit', async () => {
+  it('should return the entries of the page and a numeric total', async () => {
     // Return limit + 1 items to simulate a next page existing
     const limit = 3;
     const fakeItems = Array.from({ length: limit + 1 }, (_, i) => ({
@@ -186,30 +223,31 @@ describe('parseActivityLogParams – returns defaults when all params are absent
       dateFrom: '',
       dateTo: '',
       search: '',
-      page: 1, pageSize: 25,
+      page: ACTIVITY_LOG_DEFAULTS.PAGE,
+      pageSize: ACTIVITY_LOG_DEFAULTS.PAGE_SIZE,
     });
   });
 });
 
-describe('parseActivityLogParams – clamps out-of-range limit to default', () => {
-  it('should clamp a limit of 99 (not in options) to the default of 25', async () => {
+describe('parseActivityLogParams – clamps out-of-range page size to default', () => {
+  it('should clamp a page size of 99 (not in options) to the default', async () => {
     const { parseActivityLogParams } = await import(
       '@/features/activity-log/utils/params'
     );
 
     const result = parseActivityLogParams({ pageSize: '99' });
 
-    expect(result.pageSize).toBe(25);
+    expect(result.pageSize).toBe(ACTIVITY_LOG_DEFAULTS.PAGE_SIZE);
   });
 
-  it('should clamp a limit of 0 (not in options) to the default of 25', async () => {
+  it('should clamp a page size of 0 (not in options) to the default', async () => {
     const { parseActivityLogParams } = await import(
       '@/features/activity-log/utils/params'
     );
 
     const result = parseActivityLogParams({ pageSize: '0' });
 
-    expect(result.pageSize).toBe(25);
+    expect(result.pageSize).toBe(ACTIVITY_LOG_DEFAULTS.PAGE_SIZE);
   });
 });
 
@@ -229,8 +267,12 @@ describe('addOrderPaymentService – does NOT log when payment status is not yet
   });
 
   it('should NOT call insertActivityLog when paymentStatus is PARTIALLY_PAID', async () => {
-    // findUniqueOrThrow returns PARTIALLY_PAID — order is not yet fully paid
-    mockOrderFindUniqueOrThrow.mockResolvedValueOnce({ paymentStatus: 'PARTIALLY_PAID' });
+    // After the payment the order is PARTIALLY_PAID — not yet fully paid
+    mockTxOrderFindUnique.mockResolvedValueOnce({
+      paymentStatus: 'PARTIALLY_PAID',
+      lifecycleStatus: 'OPEN',
+      fulfillments: [],
+    });
 
     const { addOrderPaymentService } = await import(
       '@/features/sales/services/add-order-payment.service'
