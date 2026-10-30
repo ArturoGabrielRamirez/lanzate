@@ -4,6 +4,8 @@
  * Re-exports all constants from the products feature.
  */
 
+export * from "@/features/products/constants/product-detail-skeleton.constants";
+
 export {
   PRODUCT_MESSAGES,
   PRODUCT_SUCCESS_MESSAGES,

@@ -39,10 +39,6 @@ export interface OrderDetailStackSectionProps {
 
 
 
-export interface OrderDetailCardSkeletonProps {
-  className?: string;
-}
-
 export interface OrderDetailPageProps {
   params: Promise<{ subdomain: string; orderId: string; locale: string }>
 }

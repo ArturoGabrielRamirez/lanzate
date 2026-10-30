@@ -8,6 +8,7 @@ export * from '@/features/stores/constants/branch-listing.constants';
 export * from '@/features/stores/constants/branch-setup.constants';
 export * from '@/features/stores/constants/branch-payment-methods.constants';
 export * from '@/features/stores/constants/branch-pagination.constants';
+export * from '@/features/stores/constants/branch-detail-skeleton.constants';
 export * from '@/features/stores/constants/stores-grid.constants';
 export * from '@/features/stores/constants/store-header.constants';
 export * from '@/features/stores/constants/store-home.constants';

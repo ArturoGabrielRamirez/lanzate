@@ -5,10 +5,10 @@ import { Suspense } from 'react';
 import { requireAuth } from '@/features/auth/utils';
 import { ContainerInner } from '@/features/global/components/container';
 import { getVariantAdminDetailAction } from '@/features/products/actions/get-variant-admin-detail.action';
+import { VariantAdminDetailSkeleton } from '@/features/products/components/admin-detail/skeletons/variant-admin-detail-skeleton';
 import { VariantAdminDetailLayout } from '@/features/products/components/admin-detail/variant-admin-detail-layout';
 import { PRODUCT_METADATA_MESSAGES } from '@/features/products/constants';
 import type { ProductVariantAdminDetailPageProps } from '@/features/products/types/components';
-import { Skeleton } from '@/features/shadcn/components/ui/skeleton';
 import { StoreDetailPageHeader } from '@/features/stores/components/store-detail-page-header';
 import { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data';
 
@@ -55,7 +55,7 @@ export default async function ProductVariantAdminDetailPage({ params }: ProductV
 
   return (
     <ContainerInner className="grow pb-16">
-      <Suspense fallback={<Skeleton className="h-64 rounded-xl" />}>
+      <Suspense fallback={<VariantAdminDetailSkeleton />}>
         <div className="flex flex-col">
           <StoreDetailPageHeader
             locale={locale}

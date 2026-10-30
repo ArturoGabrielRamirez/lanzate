@@ -5,8 +5,8 @@ import { Suspense } from 'react';
 
 import { requireAuth } from '@/features/auth/utils';
 import { ContainerInner } from '@/features/global/components/container';
-import { Skeleton } from '@/features/shadcn/components/ui/skeleton';
 import { BranchDetailContent } from '@/features/stores/components/branch-detail-content';
+import { BranchDetailSkeleton } from '@/features/stores/components/branch-detail-skeleton';
 import { StoreAccessDenied } from '@/features/stores/components/store-access-denied';
 import { StoreDetailPageHeader } from '@/features/stores/components/store-detail-page-header';
 import { getBranchWithStoreData } from '@/features/stores/data';
@@ -64,7 +64,7 @@ export default async function BranchDetailPage({ params }: BranchDetailPageProps
                 ]}
             />
 
-            <Suspense fallback={<Skeleton className="h-96 rounded-xl" />}>
+            <Suspense fallback={<BranchDetailSkeleton />}>
                 <BranchDetailContent branch={serializedBranch} storeId={accessContext.store.id} subdomain={subdomain} />
             </Suspense>
         </ContainerInner>

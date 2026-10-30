@@ -3,13 +3,20 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { DetailPageLayout } from "@/features/global/components/detail-page-layout";
+import { DetailRowsSkeleton } from "@/features/global/components/details-card/detail-rows-skeleton";
+import { DetailSideCardSkeleton } from "@/features/global/components/details-card/detail-side-card-skeleton";
 import { Item } from "@/features/global/components/item/item";
-import { Skeleton } from "@/features/shadcn/components/ui/skeleton";
 import { BranchActivityLogFetcher } from "@/features/stores/components/branch-activity-log-fetcher";
 import { BranchDetailActionsCard } from "@/features/stores/components/branch-detail-actions-card";
 import { BranchDetailInfoFetcher } from "@/features/stores/components/branch-detail-info-fetcher";
 import { BranchEmployeesPlaceholderCard } from "@/features/stores/components/branch-employees-placeholder-card";
 import { BranchHeroCard } from "@/features/stores/components/branch-hero-card";
+import {
+  BRANCH_ACTIONS_SKELETON_CLASSNAME,
+  BRANCH_ACTIVITY_SKELETON_ROWS,
+  BRANCH_EMPLOYEES_SKELETON_CLASSNAME,
+  BRANCH_HERO_SKELETON_CLASSNAME,
+} from "@/features/stores/constants";
 import type { BranchDetailContentProps } from "@/features/stores/types/branch-detail.types";
 
 export async function BranchDetailContent({
@@ -40,21 +47,21 @@ export async function BranchDetailContent({
       }
       rightColumn={
         <>
-          <Suspense fallback={<Skeleton className="h-56 w-full rounded-xl" />}>
+          <Suspense fallback={<DetailSideCardSkeleton className={BRANCH_HERO_SKELETON_CLASSNAME} />}>
             <BranchHeroCard branchName={branch.name} address={branch.address} />
           </Suspense>
-          <Suspense fallback={<Skeleton className="h-56 w-full rounded-xl" />}>
+          <Suspense fallback={<DetailSideCardSkeleton className={BRANCH_EMPLOYEES_SKELETON_CLASSNAME} />}>
             <BranchEmployeesPlaceholderCard />
           </Suspense>
           {!isArchived && (
-            <Suspense fallback={<Skeleton className="h-40 w-full rounded-xl" />}>
+            <Suspense fallback={<DetailSideCardSkeleton className={BRANCH_ACTIONS_SKELETON_CLASSNAME} />}>
               <BranchDetailActionsCard branch={branch} subdomain={subdomain} />
             </Suspense>
           )}
         </>
       }
       bottomSection={
-        <Suspense fallback={<Skeleton className="h-72 w-full rounded-xl" />}>
+        <Suspense fallback={<DetailRowsSkeleton rows={BRANCH_ACTIVITY_SKELETON_ROWS} />}>
           <BranchActivityLogFetcher
             branchId={branch.id}
             storeId={storeId}
