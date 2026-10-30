@@ -1,24 +1,33 @@
 import { Suspense } from 'react';
 
 import { DetailPageLayout } from '@/features/global/components/detail-page-layout';
+import { DetailRowsSkeleton } from '@/features/global/components/details-card/detail-rows-skeleton';
+import { DetailSideCardSkeleton } from '@/features/global/components/details-card/detail-side-card-skeleton';
+import { DetailsCardSkeleton } from '@/features/global/components/details-card/details-card-skeleton';
 import { MpChargebackFetcher } from '@/features/sales/components/order-detail/mp-chargeback-fetcher';
 import { OfflineSaleFetcher } from '@/features/sales/components/order-detail/offline-sale-fetcher';
 import { OrderDetailActionsFetcher } from '@/features/sales/components/order-detail/order-detail-actions-fetcher';
-import { OrderDetailCardSkeleton } from '@/features/sales/components/order-detail/order-detail-card-skeleton';
 import { OrderDetailFulfillmentFetcher } from '@/features/sales/components/order-detail/order-detail-fulfillment-fetcher';
 import { OrderDetailInfoFetcher } from '@/features/sales/components/order-detail/order-detail-info-fetcher';
 import { OrderDetailItemsFetcher } from '@/features/sales/components/order-detail/order-detail-items-fetcher';
 import { OrderDetailPaymentsFetcher } from '@/features/sales/components/order-detail/order-detail-payments-fetcher';
-import { OrderDetailSectionSkeleton } from '@/features/sales/components/order-detail/order-detail-section-skeleton';
 import { OrderFulfillmentHeroFetcher } from '@/features/sales/components/order-detail/order-fulfillment-hero-fetcher';
 import { OrderStockAlertFetcher } from '@/features/sales/components/order-detail/order-stock-alert-fetcher';
+import {
+  ORDER_ACTIONS_SKELETON_CLASSNAME,
+  ORDER_DETAIL_SKELETON_SECTIONS,
+  ORDER_FULFILLMENT_SKELETON_CLASSNAME,
+  ORDER_ITEMS_SKELETON_ROWS,
+  ORDER_PAYMENTS_SKELETON_CLASSNAME,
+  ORDER_PICKUP_SKELETON_CLASSNAME,
+} from '@/features/sales/constants';
 import type { OrderDetailContentProps } from '@/features/sales/types/order-detail.types';
 
 export function OrderDetailContent({ orderId, storeId, subdomain, canProcessRefunds, canUpdateOrders }: OrderDetailContentProps) {
   return (
     <DetailPageLayout
       leftColumn={
-        <Suspense fallback={<OrderDetailCardSkeleton className="h-96" />}>
+        <Suspense fallback={<DetailsCardSkeleton sections={ORDER_DETAIL_SKELETON_SECTIONS} />}>
           <OrderDetailInfoFetcher orderId={orderId} storeId={storeId} />
         </Suspense>
       }
@@ -33,22 +42,22 @@ export function OrderDetailContent({ orderId, storeId, subdomain, canProcessRefu
           <Suspense fallback={null}>
             <OrderStockAlertFetcher orderId={orderId} storeId={storeId} />
           </Suspense>
-          <Suspense fallback={<OrderDetailCardSkeleton className="h-56" />}>
+          <Suspense fallback={<DetailSideCardSkeleton className={ORDER_FULFILLMENT_SKELETON_CLASSNAME} />}>
             <OrderFulfillmentHeroFetcher orderId={orderId} storeId={storeId} />
           </Suspense>
-          <Suspense fallback={<OrderDetailSectionSkeleton />}>
+          <Suspense fallback={<DetailSideCardSkeleton className={ORDER_PAYMENTS_SKELETON_CLASSNAME} />}>
             <OrderDetailPaymentsFetcher orderId={orderId} storeId={storeId} canUpdateOrders={canUpdateOrders} canProcessRefunds={canProcessRefunds} />
           </Suspense>
-          <Suspense fallback={<OrderDetailSectionSkeleton />}>
+          <Suspense fallback={<DetailSideCardSkeleton className={ORDER_PICKUP_SKELETON_CLASSNAME} />}>
             <OrderDetailFulfillmentFetcher orderId={orderId} storeId={storeId} subdomain={subdomain} />
           </Suspense>
-          <Suspense fallback={<OrderDetailCardSkeleton className="h-40" />}>
+          <Suspense fallback={<DetailSideCardSkeleton className={ORDER_ACTIONS_SKELETON_CLASSNAME} />}>
             <OrderDetailActionsFetcher orderId={orderId} storeId={storeId} canProcessRefunds={canProcessRefunds} />
           </Suspense>
         </>
       }
       bottomSection={
-        <Suspense fallback={<OrderDetailSectionSkeleton />}>
+        <Suspense fallback={<DetailRowsSkeleton rows={ORDER_ITEMS_SKELETON_ROWS} />}>
           <OrderDetailItemsFetcher orderId={orderId} storeId={storeId} subdomain={subdomain} />
         </Suspense>
       }

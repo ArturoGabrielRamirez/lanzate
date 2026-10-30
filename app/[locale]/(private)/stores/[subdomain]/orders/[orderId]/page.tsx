@@ -9,8 +9,8 @@ import { notFoundOrThrow } from '@/features/global/utils/not-found-or-throw';
 import { getOrderDetailAction } from '@/features/sales/actions/get-order-detail.action';
 import { OrderDetailContent } from '@/features/sales/components/order-detail/order-detail-content';
 import { OrderDetailKeyboardShortcutsProvider } from '@/features/sales/components/order-detail/order-detail-keyboard-shortcuts-provider';
+import { OrderDetailSkeleton } from '@/features/sales/components/order-detail/order-detail-skeleton';
 import type { OrderDetailPageProps } from '@/features/sales/types/order-detail.types';
-import { Skeleton } from '@/features/shadcn/components/ui/skeleton';
 import { StoreAccessDenied } from '@/features/stores/components/store-access-denied';
 import { StoreDetailPageHeader } from '@/features/stores/components/store-detail-page-header';
 import { getStoreAccessContextData } from '@/features/stores/data';
@@ -75,7 +75,7 @@ export default async function OrderDetailPage({ params }: OrderDetailPageProps) 
         ordersHref={ordersHref}
         orderReference={String(order.saleNumber)}
       />
-      <Suspense fallback={<Skeleton className="h-96 rounded-xl" />}>
+      <Suspense fallback={<OrderDetailSkeleton />}>
         <div className="flex flex-col">
           <StoreDetailPageHeader
             locale={locale}

@@ -5,6 +5,7 @@
  */
 
 export * from '@/features/billing/constants/billing-filters.constants';
+export * from '@/features/billing/constants/billing-skeleton.constants';
 export * from '@/features/billing/constants/invoice.constants';
 export * from '@/features/billing/constants/mercadopago.constants';
 export * from '@/features/billing/constants/messages';

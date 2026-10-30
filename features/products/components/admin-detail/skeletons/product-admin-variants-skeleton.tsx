@@ -1,24 +1,7 @@
-import { Skeleton } from '@/features/shadcn/components/ui/skeleton';
+import { DetailRowsSkeleton } from '@/features/global/components/details-card/detail-rows-skeleton';
+import { PRODUCT_VARIANTS_SKELETON_ROWS } from '@/features/products/constants';
 
-/**
- * Skeleton for the variants list in the admin detail page.
- * Mimics the column header row and 3 variant card rows.
- */
+/** Skeleton for the variants list of the admin detail pages. */
 export function ProductAdminVariantsSkeleton() {
-  return (
-    <div className="flex flex-col gap-3">
-      {/* Column header (desktop) */}
-      <div className="hidden items-center gap-4 px-4 md:flex">
-        <Skeleton className="h-4 w-32" />
-        <Skeleton className="h-4 w-20" />
-        <Skeleton className="h-4 w-16" />
-        <Skeleton className="h-4 w-16" />
-      </div>
-
-      {/* Variant rows */}
-      {Array.from({ length: 3 }).map((_, i) => (
-        <Skeleton key={i} className="h-16 w-full rounded-xl" />
-      ))}
-    </div>
-  );
+  return <DetailRowsSkeleton rows={PRODUCT_VARIANTS_SKELETON_ROWS} />;
 }
