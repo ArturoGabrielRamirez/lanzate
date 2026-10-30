@@ -18,6 +18,13 @@ export const CATEGORY_LABEL: Record<ShortcutCategory, string> = {
 
 const H_HINT: ShortcutEntry = { keys: ['H'], label: 'statusBar.help' }
 
+/**
+ * Ctrl/⌘+B collapses the store sidebar on every store route, so instead of
+ * repeating it in each store group below, resolveShortcuts() adds it to
+ * whichever group is active inside a store (right before the H hint).
+ */
+export const STORE_SIDEBAR_HINT: ShortcutEntry = { keys: ['Ctrl', 'B'], label: 'statusBar.sidebar', separator: '+' }
+
 export const checkoutShortcuts: ShortcutEntry[] = [
   { keys: ['Enter'], label: 'statusBar.confirm' },
   { keys: ['1-5'], label: 'statusBar.mode' },

@@ -11,6 +11,17 @@ export const STORE_SIDEBAR_COOKIE_NAME = 'store_sidebar_collapsed'
 /** One year, in seconds. */
 export const STORE_SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 365
 
+/**
+ * Toggle hotkey. `mod` = Ctrl on Windows/Linux, ⌘ on macOS. A plain-letter
+ * shortcut (like B = add branch) doesn't fire on Ctrl+B: react-hotkeys-hook
+ * requires the modifiers to match.
+ * Also listed in KEYBOARD_SHORTCUTS (help modal) and STORE_SIDEBAR_HINT (status bar).
+ */
+export const STORE_SIDEBAR_HOTKEY = 'mod+b'
+
+/** How the hotkey is shown in the toggle's tooltip and inline hint badge. */
+export const STORE_SIDEBAR_HOTKEY_LABEL = 'Ctrl+B'
+
 /** `id` of the sidebar `<aside>`, referenced by the toggle's `aria-controls`. */
 export const STORE_SIDEBAR_ID = 'store-side-nav'
 

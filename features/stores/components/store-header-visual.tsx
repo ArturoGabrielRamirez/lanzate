@@ -306,7 +306,8 @@ export function StoreHeaderVisual({
       )}
 
       <EntityBanner
-        bannerClassName="rounded-none"
+        // At lg the StoreTopNav below draws this rule itself, so its active tab can sit on it
+        bannerClassName="rounded-none lg:border-b-0"
         className="rounded-none group"
         innerClassName="rounded-none mx-auto container border-x border-border sm:px-4"
         contentClassName="rounded-none"

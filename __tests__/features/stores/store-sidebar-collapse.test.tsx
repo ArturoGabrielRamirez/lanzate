@@ -149,6 +149,12 @@ describe('StoreSidebarLayout — collapse to icon rail', () => {
     expect(headerBar.textContent).toContain('operations')
   })
 
+  /** The toggle advertises its hotkey to assistive tech. */
+  it('exposes the Ctrl/⌘+B hotkey on the toggle', () => {
+    const { container } = renderSidebar(false)
+    expect(getToggle(container).getAttribute('aria-keyshortcuts')).toBe('Control+B Meta+B')
+  })
+
   /** Ctrl/⌘+B toggles, but not while a modal is open. */
   it('toggles with mod+b unless a modal is open', () => {
     const { container } = renderSidebar(false)

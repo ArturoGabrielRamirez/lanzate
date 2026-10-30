@@ -12,6 +12,7 @@ import {
   STORE_SIDEBAR_COOKIE_NAME,
   STORE_SIDEBAR_EXPANDED_WIDTH_CLASSNAME,
   STORE_SIDEBAR_GRID_CLASSNAME,
+  STORE_SIDEBAR_HOTKEY,
 } from "@/features/stores/constants/store-sidebar.constants"
 import { StoreSidebarContext } from "@/features/stores/contexts/store-sidebar-context"
 import type { StoreSidebarLayoutProps } from "@/features/stores/types/store-sidebar.types"
@@ -26,7 +27,7 @@ import type { StoreSidebarLayoutProps } from "@/features/stores/types/store-side
  * Toggled from the sidebar's own button or with Ctrl/⌘+B; the choice is
  * persisted in a cookie so the server renders the same width next time.
  */
-export function StoreSidebarLayout({ initialCollapsed, children }: StoreSidebarLayoutProps) {
+export function StoreSidebarLayout({ initialCollapsed, header, children }: StoreSidebarLayoutProps) {
   const [collapsed, setCollapsed] = useState(initialCollapsed)
 
   const toggleCollapsed = useCallback(() => {
@@ -35,7 +36,7 @@ export function StoreSidebarLayout({ initialCollapsed, children }: StoreSidebarL
     document.cookie = `${STORE_SIDEBAR_COOKIE_NAME}=${next}; path=/; max-age=${STORE_SIDEBAR_COOKIE_MAX_AGE}; samesite=lax`
   }, [collapsed])
 
-  useHotkeys('mod+b', (e) => {
+  useHotkeys(STORE_SIDEBAR_HOTKEY, (e) => {
     if (modalDepth.get() > 0) return
     e.preventDefault()
     toggleCollapsed()
@@ -45,9 +46,13 @@ export function StoreSidebarLayout({ initialCollapsed, children }: StoreSidebarL
 
   return (
     <StoreSidebarContext.Provider value={contextValue}>
+      {header}
+      {/* lg:-mt-px: the sheets' top border slides under StoreTopNav's bottom rule,
+          so both read as one line. The header covers that row, so the nav redraws
+          the top arm of the sheets' corner marks itself. */}
       <Container
         as="section"
-        className="grow flex px-0"
+        className="grow flex px-0 lg:-mt-px"
         innerClassName={cn(
           STORE_SIDEBAR_GRID_CLASSNAME,
           collapsed ? STORE_SIDEBAR_COLLAPSED_WIDTH_CLASSNAME : STORE_SIDEBAR_EXPANDED_WIDTH_CLASSNAME,

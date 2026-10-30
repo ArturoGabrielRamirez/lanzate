@@ -6153,6 +6153,7 @@
     },
     "statusBar": {
       "help": "Help",
+      "sidebar": "Menu",
       "confirm": "Confirm",
       "mode": "Mode",
       "orderType": "Order type",

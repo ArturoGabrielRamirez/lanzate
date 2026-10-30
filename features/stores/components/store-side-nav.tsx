@@ -16,6 +16,7 @@ import { cn } from "@/features/shadcn/utils/cn";
 import { STORE_SETTINGS_SECTIONS } from "@/features/stores/constants/routes";
 import { getSubNavButtons } from "@/features/stores/constants/store-admin-sidebar.constants";
 import {
+  STORE_SIDEBAR_HOTKEY_LABEL,
   STORE_SIDEBAR_ID,
   STORE_SIDEBAR_ROW_COLLAPSED_CLASSNAME,
   STORE_SIDEBAR_ROW_EXPANDED_CLASSNAME,
@@ -194,7 +195,9 @@ export function StoreSideNav({ subdomain, accessContext }: StoreSideNavProps) {
             aria-label={toggleLabel}
             aria-expanded={!collapsed}
             aria-controls={STORE_SIDEBAR_ID}
-            tooltip={toggleLabel}
+            aria-keyshortcuts="Control+B Meta+B"
+            tooltip={`${toggleLabel} (${STORE_SIDEBAR_HOTKEY_LABEL})`}
+            shortcutKey={STORE_SIDEBAR_HOTKEY_LABEL}
             className={STORE_SIDEBAR_TOGGLE_CLASSNAME}
           >
             {collapsed ? <PanelLeftOpen className="size-3.5" /> : <PanelLeftClose className="size-3.5" />}

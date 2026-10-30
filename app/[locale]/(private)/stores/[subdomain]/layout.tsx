@@ -99,16 +99,20 @@ export default async function StoreSubdomainLayout({
     <>
       <StoreKeyboardShortcutsProvider subdomain={subdomain} />
       <StoreBottomNavRegistrar subdomain={subdomain} storeId={storeId} />
-      <div className="sticky top-0 z-30 bg-background/20 backdrop-blur-sm">
-        <StoreHeaderWrapper>
-          <Suspense fallback={<StoreHeaderSkeleton />}>
-            {subdomain && <StoreHeaderBar subdomain={subdomain} notificationsData={filteredNotifications} />}
-          </Suspense>
-        </StoreHeaderWrapper>
+      <StoreSidebarLayout
+        initialCollapsed={sidebarCollapsed}
+        header={
+          <div className="sticky top-0 z-30 bg-background/20 backdrop-blur-sm">
+            <StoreHeaderWrapper>
+              <Suspense fallback={<StoreHeaderSkeleton />}>
+                {subdomain && <StoreHeaderBar subdomain={subdomain} notificationsData={filteredNotifications} />}
+              </Suspense>
+            </StoreHeaderWrapper>
 
-        <StoreTopNav subdomain={subdomain} notificationsData={filteredNotifications} accessContext={sidebarAccessContext} />
-      </div>
-      <StoreSidebarLayout initialCollapsed={sidebarCollapsed}>
+            <StoreTopNav subdomain={subdomain} notificationsData={filteredNotifications} accessContext={sidebarAccessContext} />
+          </div>
+        }
+      >
         {/* <StoreAdminSidebar subdomain={subdomain} storeId={storeId} accessContext={sidebarAccessContext} expiryAlertCount={expiryAlertCount} /> */}
         <StoreSideNav subdomain={subdomain} accessContext={sidebarAccessContext} />
         <StorePageBlueprintFrame subdomain={subdomain}>

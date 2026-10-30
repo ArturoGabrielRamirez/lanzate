@@ -8,7 +8,22 @@ import { InlineShortcut } from "@/features/global/components/keyboard-shortcuts/
 import { ONBOARDING_IDS } from "@/features/onboarding/constants/onboarding-ids";
 import { cn } from "@/features/shadcn/utils/cn";
 import { STORE_SETTINGS_SECTIONS } from "@/features/stores/constants/routes";
-import { TAB_ACTIVE_CLASS, TAB_CLASS, TAB_INACTIVE_CLASS } from "@/features/stores/constants/store-top-nav.constants";
+import {
+  STORE_SIDEBAR_COLLAPSED_WIDTH_CLASSNAME,
+  STORE_SIDEBAR_EXPANDED_WIDTH_CLASSNAME,
+} from "@/features/stores/constants/store-sidebar.constants";
+import {
+  TAB_ACTIVE_CLASS,
+  TAB_CLASS,
+  TAB_INACTIVE_CLASS,
+  TOP_NAV_BAR_CLASS,
+  TOP_NAV_CORNER_MARK_CLASS,
+  TOP_NAV_CORNER_MARK_END_CLASS,
+  TOP_NAV_CORNER_MARK_SEAM_CLASS,
+  TOP_NAV_CORNER_MARK_START_CLASS,
+  TOP_NAV_INNER_CLASS,
+} from "@/features/stores/constants/store-top-nav.constants";
+import { useStoreSidebar } from "@/features/stores/hooks/use-store-sidebar";
 import type { StoreTopNavProps, TopNavItem } from "@/features/stores/types/components";
 import { Link, usePathname } from "@/i18n/navigation";
 
@@ -23,6 +38,7 @@ function canSeeTab(
 export function StoreTopNav({ subdomain, accessContext }: StoreTopNavProps) {
   const pathname = usePathname();
   const t = useTranslations("store.sidebar");
+  const { collapsed } = useStoreSidebar();
 
   const storeBase = pathname.split(`/stores/${subdomain}`)[0] + `/stores/${subdomain}`;
   const afterBase = pathname.split(`/stores/${subdomain}`)[1] ?? "";
@@ -88,9 +104,19 @@ export function StoreTopNav({ subdomain, accessContext }: StoreTopNavProps) {
   };
 
   return (
-    <div className="hidden lg:block border-b border-border bg-card/95 backdrop-blur-sm">
-      <Container innerClassName="flex items-center border-x border-border px-4" className="px-0">
-        <nav className="flex items-center gap-6 overflow-x-auto flex-1">
+    <div className={TOP_NAV_BAR_CLASS}>
+      <Container innerClassName={TOP_NAV_INNER_CLASS} className="px-0">
+        <span aria-hidden="true" className={cn(TOP_NAV_CORNER_MARK_CLASS, TOP_NAV_CORNER_MARK_START_CLASS)} />
+        <span
+          aria-hidden="true"
+          className={cn(
+            TOP_NAV_CORNER_MARK_CLASS,
+            TOP_NAV_CORNER_MARK_SEAM_CLASS,
+            collapsed ? STORE_SIDEBAR_COLLAPSED_WIDTH_CLASSNAME : STORE_SIDEBAR_EXPANDED_WIDTH_CLASSNAME,
+          )}
+        />
+        <span aria-hidden="true" className={cn(TOP_NAV_CORNER_MARK_CLASS, TOP_NAV_CORNER_MARK_END_CLASS)} />
+        <nav className="flex items-center gap-2 overflow-x-auto flex-1">
           {items.map((item) => (
             <Link
               key={item.key}
