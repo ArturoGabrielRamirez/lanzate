@@ -28,6 +28,21 @@ Object.assign(global, {
   getComputedStyle: window.getComputedStyle.bind(window),
 });
 
+// happy-dom has no layout, so these observers never fire. Components that use them (viewport
+// animations, resize hooks) only need them to exist.
+class NoopObserver {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+  takeRecords() {
+    return [];
+  }
+}
+Object.assign(global, {
+  IntersectionObserver: window.IntersectionObserver ?? NoopObserver,
+  ResizeObserver: window.ResizeObserver ?? NoopObserver,
+});
+
 // Testing Library reads `document` when it is first evaluated (`screen` binds to document.body then),
 // so it has to be imported after the globals above exist, not hoisted with the other imports.
 const { configure } = await import('@testing-library/react');

@@ -10,13 +10,15 @@
 
 import { describe, it, expect, mock } from 'bun:test';
 
+import { mockBarrelExports } from '@/__tests__/helpers/mock-barrel-exports';
+
 // --- Mock all external dependencies before importing actions ---
 
 mock.module('next/cache', () => ({
   revalidatePath: mock(() => {}),
 }));
 
-mock.module('@/features/auth/utils', () => ({
+mock.module('@/features/auth/utils', () => mockBarrelExports('features/auth/utils/index.ts', {
   requireAuth: mock(async () => ({
     authUser: {
       id: 'supabase-user-id',
@@ -29,9 +31,11 @@ mock.module('@/features/auth/utils', () => ({
 }));
 
 const mockUpdateEmailChangeRequest = mock(async () => ({}));
+const mockFindPending = mock(async () => null);
 
-mock.module('@/features/auth/data', () => ({
+mock.module('@/features/auth/data', () => mockBarrelExports('features/auth/data/index.ts', {
   findActiveEmailChangeRequestData: mock(async () => null),
+  findPendingEmailChangeRequestData: mockFindPending,
   createEmailChangeRequestData: mock(async () => ({})),
   updateEmailChangeRequestData: mockUpdateEmailChangeRequest,
   updateUserData: mock(async () => ({})),
@@ -41,25 +45,15 @@ mock.module('@/features/global/data/insert-activity-log.data', () => ({
   insertActivityLog: mock(async () => ({})),
 }));
 
-const mockPrismaFindFirst = mock(async () => null);
-
-mock.module('@/lib/prisma', () => ({
-  prisma: {
-    emailChangeRequest: {
-      findFirst: mockPrismaFindFirst,
-    },
-  },
-}));
-
 // --- Tests ---
 
 describe('handleCheckEmailChangeStatusAction - expiration handling', () => {
   it('should mark an expired request as cancelled and return expired status', async () => {
     // findActiveEmailChangeRequestData returns null (request expired, filtered out)
-    // But the raw Prisma query finds an expired pending request
+    // But findPendingEmailChangeRequestData still finds the expired pending request
     const expiredDate = new Date(Date.now() - 1000); // 1 second in the past
 
-    mockPrismaFindFirst.mockImplementation(async () => ({
+    mockFindPending.mockImplementation(async () => ({
       id: 'expired-req-id',
       userId: 'db-user-id',
       oldEmail: 'current@example.com',
@@ -85,7 +79,7 @@ describe('handleCheckEmailChangeStatusAction - expiration handling', () => {
     expect(result.message).toBe('auth.errors.emailChangeExpired');
 
     // Reset
-    mockPrismaFindFirst.mockImplementation(async () => null);
+    mockFindPending.mockImplementation(async () => null);
   });
 
   it('should return pending status when request exists but email not yet changed', async () => {
