@@ -380,6 +380,7 @@ Esto importa tanto como los errores: estas partes **se pueden dar por seguras**.
 
 **M9 — Con stock "no declarado", la venta descuenta de lotes vencidos aunque se vendieron unidades buenas** (`plan-batch-movements.ts:65-72`).
 - *En simple:* el sistema anota que vendiste mercadería vencida cuando no fue así, y el conteo de vencidos queda mal.
+- *Confirmado con una prueba el 2026-10-30:* tampoco le pregunta al cajero; la nota de la orden dice "vencidas vendidas, sin confirmar". El stock sin lote que lo dispara venía sobre todo de A9 (resuelto).
 
 **M10 — Se pueden entregar unidades vencidas sin aviso:**
 - pedidos online cuyo lote venció antes del cobro;
@@ -471,6 +472,7 @@ Los avisos solo quedan en el detalle de la orden.
 
 **Lotes**
 - No hay desempate entre lotes con el mismo vencimiento.
+- Una devolución parcial de una línea que salió de un lote bueno y de uno vencido vuelve primero al vencido (el que vence antes), aunque la unidad devuelta fuera buena. *Encontrado y confirmado con una prueba el 2026-10-30.*
 - Borrar una variante sin ventas deja lotes huérfanos.
 - Un producto con vencimiento y variante con stock ilimitado tiene los lotes congelados.
 - Puede haber un deadlock entre aprobar un lote y vender (se reintenta, no corrompe datos).
