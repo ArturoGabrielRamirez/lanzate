@@ -48,17 +48,19 @@ export default async function OperationsPage({ params }: StorefrontPageProps) {
     : `/stores/${subdomain}/settings/payments`;
 
   return (
-    <div className="flex flex-col-reverse md:flex-row gap-4">
-      <OperationsOnboardingAutoStart />
-      <AdminPanelSection
-        subdomain={subdomain}
-        productCount={productCount}
-        branchCount={branchCount}
-        runningEventsCount={runningEventsCount}
-        expiryAlertCount={expiryAlertCount}
-        mpHref={mpHref}
-      />
-      <BranchSetupChecklist storeId={store.id} />
+    <div className="@container w-full">
+      <div className="flex flex-col-reverse gap-4 @6xl:flex-row">
+        <OperationsOnboardingAutoStart />
+        <AdminPanelSection
+          subdomain={subdomain}
+          productCount={productCount}
+          branchCount={branchCount}
+          runningEventsCount={runningEventsCount}
+          expiryAlertCount={expiryAlertCount}
+          mpHref={mpHref}
+        />
+        <BranchSetupChecklist storeId={store.id} />
+      </div>
     </div>
   );
 }
