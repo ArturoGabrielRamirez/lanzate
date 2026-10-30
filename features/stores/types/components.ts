@@ -66,7 +66,7 @@ export interface StoresListProps {
 }
 
 export interface StoresListSkeletonProps {
-    cardCount?: number;
+    storeCards?: number;
 }
 
 export interface DeleteStoreButtonProps {

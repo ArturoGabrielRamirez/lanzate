@@ -37,8 +37,8 @@ export interface UserStoresData {
  * Props for StoreStatsSkeleton component
  */
 export interface StoreStatsSkeletonProps {
-  /** Number of skeleton cards to show */
-  cardCount?: number;
+  /** Number of store cards to show before the "new store" card */
+  storeCards?: number;
 }
 
 /**
