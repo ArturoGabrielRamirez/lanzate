@@ -30,6 +30,7 @@ import { SelectField } from '@/features/global/components/form/select-field';
 import { formatCurrency, formatNumber } from '@/features/global/utils/format-currency';
 import { reportBatchForReviewAction } from '@/features/product-expiry/actions/report-batch-for-review.action';
 import { updateBatchAdjustmentReportAction } from '@/features/product-expiry/actions/update-batch-adjustment-report.action';
+import { CloseReportButton } from '@/features/product-expiry/components/close-report-button';
 import { PRODUCT_EXPIRY_ERROR_MESSAGES, PRODUCT_EXPIRY_SUCCESS_MESSAGES } from '@/features/product-expiry/constants/messages';
 import { BatchAdjustmentType } from '@/features/product-expiry/types';
 import type { ReportBatchDialogProps } from '@/features/product-expiry/types';
@@ -225,6 +226,15 @@ export function ReportBatchDialog({
             disabled={isPending}
             label={t('report.cancel')}
           />
+          {existingAdjustment && (
+            <CloseReportButton
+              adjustmentId={existingAdjustment.id}
+              subdomain={subdomain}
+              mode="withdraw"
+              disabled={isPending}
+              onClosed={() => onOpenChange(false)}
+            />
+          )}
           <Button
             type="button"
             onClick={handleSubmit}

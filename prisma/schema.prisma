@@ -229,6 +229,8 @@ enum BatchAdjustmentType {
 enum BatchAdjustmentStatus {
   PENDING
   APPROVED
+  // Rejected by an approver, or withdrawn by whoever reported it (bloque 4, M13)
+  REJECTED
 }
 
 enum BatchHoldStatus {
@@ -258,6 +260,8 @@ enum NotificationType {
   PRODUCT_CREATED
   BATCH_ADJUSTMENT_SUBMITTED
   BATCH_ADJUSTMENT_APPROVED
+  // A lot report was rejected by an approver (bloque 4, M13)
+  BATCH_ADJUSTMENT_REJECTED
   // A MercadoPago payment needs the owner's attention: paid twice, wrong amount or currency (block 1)
   ORDER_PAYMENT_ISSUE
   // An online order was paid via Mercado Pago (block 3, M23)
@@ -330,6 +334,7 @@ model User {
   sentInvitations     StoreInvitation[]    @relation("invitation_sender")
   reportedAdjustments  BatchAdjustment[]       @relation("adjustment_reporter")
   approvedAdjustments  BatchAdjustment[]       @relation("adjustment_approver")
+  rejectedAdjustments  BatchAdjustment[]       @relation("adjustment_rejecter")
   aiConversations      AiConversation[]
   notifications        Notification[]
   alertDismissals      StoreAlertDismissal[]
@@ -1880,6 +1885,8 @@ model BatchAdjustment {
   status       BatchAdjustmentStatus @default(PENDING)
   reportedById String                @map("reported_by_id")
   approvedById String?               @map("approved_by_id")
+  // Who rejected or withdrew it (REJECTED); equal to reportedById for a withdrawal
+  rejectedById String?               @map("rejected_by_id")
 
   // Reason for the adjustment (required)
   reason String
@@ -1893,12 +1900,16 @@ model BatchAdjustment {
   // Timestamps
   createdAt  DateTime  @default(now()) @map("created_at")
   approvedAt DateTime? @map("approved_at")
+  rejectedAt DateTime? @map("rejected_at")
+  // Required when an approver rejects; optional when the reporter withdraws
+  rejectionReason String? @map("rejection_reason")
 
   // Relations
   batch      ProductBatch  @relation("adjustment_batch", fields: [batchId], references: [id], onDelete: Cascade)
   newBatch   ProductBatch? @relation("adjustment_new_batch", fields: [newBatchId], references: [id], onDelete: SetNull)
   reportedBy User          @relation("adjustment_reporter", fields: [reportedById], references: [id])
   approvedBy User?         @relation("adjustment_approver", fields: [approvedById], references: [id])
+  rejectedBy User?         @relation("adjustment_rejecter", fields: [rejectedById], references: [id])
 
   @@index([batchId])
   @@index([reportedById])

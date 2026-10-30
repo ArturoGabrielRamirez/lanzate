@@ -3,9 +3,9 @@
  * (sales-full-audit-2026-10-28.md, A7 + A8 — bloque 3 de lotes)
  *
  * Units apartadas by an unpaid online order or a POS seña (live reservations)
- * can't leave through a stock operation: approving a total loss, an entry
- * error, a lower correction or renewal, putting a lot on supplier claim (A7),
- * or transferring stock — with or without lots. What isn't apartado can still
+ * can't leave through a stock operation: reporting (bloque 4) or approving a
+ * total loss, an entry error, a renewal or a supplier claim (A7), approving a
+ * lower correction, or transferring stock — with or without lots. What isn't apartado can still
  * be taken, and the rejection says how many are apartadas, by which orders,
  * and how many can be taken. Expired online reservations don't count.
  *
@@ -19,6 +19,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, setDefaultTimeou
 
 import { PRODUCT_EXPIRY_ERROR_MESSAGES } from '@/features/product-expiry/constants/messages'
 import { approveBatchAdjustmentService } from '@/features/product-expiry/services/approve-batch-adjustment.service'
+import { reportBatchForReviewService } from '@/features/product-expiry/services/report-batch-for-review.service'
 import { transferInventoryWithBatchesData, transferInventoryData } from '@/features/products/data/transfer-inventory.data'
 import { ORDER_ERROR_MESSAGES } from '@/features/sales/constants/messages'
 import { addOrderPaymentService } from '@/features/sales/services/add-order-payment.service'
@@ -126,8 +127,13 @@ async function saleNumberOf(orderId: string) {
   return (await prisma.order.findUniqueOrThrow({ where: { id: orderId } })).saleNumber
 }
 
+/**
+ * Reports the lot and approves it. A report that stops sales (bloque 4) is
+ * already rejected when filed if it would take units apartadas; a correction
+ * is checked at approval, once its new quantity is known.
+ */
 async function approve(batchId: string, type: 'PERDIDA_TOTAL' | 'CARGA_ERRONEA' | 'CORRECCION_CANTIDAD' | 'RENOVADO' | 'RECLAMO_PROVEEDOR', newQuantity?: number) {
-  const adjustment = await prisma.batchAdjustment.create({ data: { batchId, type, reason: 'Prueba apartadas', reportedById: userId } })
+  const adjustment = await reportBatchForReviewService({ batchId, storeId, type, reportedById: userId, reason: 'Prueba apartadas', isOwnerOrHasManageStock: true })
   return approveBatchAdjustmentService({ adjustmentId: adjustment.id, approvedById: userId, isOwnerOrAdmin: true, storeId, newQuantity })
 }
 
@@ -202,17 +208,23 @@ describe('approving a report (A8)', () => {
 
     expect((await rejectionOf(approve(lot.id, 'CARGA_ERRONEA')))?.message).toBe(PRODUCT_EXPIRY_ERROR_MESSAGES.RESERVED_UNITS_IN_USE)
     expect((await rejectionOf(approve(lot.id, 'CORRECCION_CANTIDAD', 1)))?.message).toBe(PRODUCT_EXPIRY_ERROR_MESSAGES.RESERVED_UNITS_IN_USE)
-    expect(await rejectionOf(approve(lot.id, 'CORRECCION_CANTIDAD', 3))).toBeNull()
+    // The rejected approval leaves that correction pending: approve it with a number that fits
+    const pending = await prisma.batchAdjustment.findFirstOrThrow({ where: { batchId: lot.id, status: 'PENDING' } })
+    expect(
+      await rejectionOf(approveBatchAdjustmentService({ adjustmentId: pending.id, approvedById: userId, isOwnerOrAdmin: true, storeId, newQuantity: 3 })),
+    ).toBeNull()
     expect(await rejectionOf(approve(lot.id, 'CORRECCION_CANTIDAD', 9))).toBeNull()
     expect(await stockAt(yogur)).toBe(9)
   })
 
-  it('a renewal with fewer units follows the rule too', async () => {
+  it('a renewal takes the whole lot out of sale while under review, so it follows the rule too', async () => {
     const [lot] = await setYogurLots([{ quantity: 5 }])
     await reserveOnline(yogur, 4)
 
-    expect((await rejectionOf(approve(lot.id, 'RENOVADO', 2)))?.message).toBe(PRODUCT_EXPIRY_ERROR_MESSAGES.RESERVED_UNITS_IN_USE)
-    expect(await rejectionOf(approve(lot.id, 'RENOVADO', 4))).toBeNull()
+    expect((await rejectionOf(approve(lot.id, 'RENOVADO', 4)))?.message).toBe(PRODUCT_EXPIRY_ERROR_MESSAGES.RESERVED_UNITS_IN_USE)
+
+    await prisma.inventoryReservation.updateMany({ where: { order: { storeId } }, data: { status: 'RELEASED' } })
+    expect(await rejectionOf(approve(lot.id, 'RENOVADO', 2))).toBeNull()
   })
 
   it('writing off a lot already on supplier claim never blocks: those units were not covering anything', async () => {

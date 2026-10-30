@@ -5,6 +5,7 @@ import { Prisma } from "@prisma/client";
 import { STOCK_TRANSACTION_OPTIONS } from '@/features/global/constants/transaction.constants';
 import type { PrismaTransactionClient } from "@/features/global/types";
 import { assertReservationsCoveredData } from "@/features/product-expiry/data/assert-reservations-covered.data";
+import { NOT_UNDER_REVIEW_WHERE } from "@/features/product-expiry/utils/lot-under-review";
 import { LOW_STOCK_DEFAULT_THRESHOLD } from "@/features/products/constants";
 import { PRODUCT_ERROR_MESSAGES } from "@/features/products/constants/messages";
 import type { TransferInventoryDataInput, TransferInventoryWithBatchesDataInput } from "@/features/products/types/inventory.types";
@@ -266,6 +267,8 @@ export async function transferInventoryWithBatchesData(
         branchId: sourceBranchId,
         quantity: { gt: 0 },
         holdStatus: null,
+        // A lot under review stays where it is (bloque 4, M13)
+        ...NOT_UNDER_REVIEW_WHERE,
       },
       orderBy: { expiryDate: 'asc' },
     });

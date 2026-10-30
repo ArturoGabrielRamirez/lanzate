@@ -22,7 +22,6 @@ import { Link } from '@/i18n/navigation';
 
 export function BatchRowActions({
   batch,
-  storeId,
   subdomain,
   isOwnerOrAdmin,
 }: BatchRowActionsProps) {
@@ -72,7 +71,7 @@ export function BatchRowActions({
   // (opens and instantly closes), and a dialog nested inside it also leaks
   // its own closing click up through the DropDrawer into this row's
   // expand/collapse handler.
-  const { isPending, isApproved, openEdit, openReview, openViewApproved, dialogs } = useReportRowActions({
+  const { isPending, isApproved, isRejected, openEdit, openReview, openViewApproved, dialogs } = useReportRowActions({
     adjustment: isClosed ? approvedAdjustment : latestAdjustment,
     batch: pricingContext,
     subdomain,
@@ -162,10 +161,10 @@ export function BatchRowActions({
               </DropDrawerItem>
             </>
           )}
-          {!isOnHold && isApproved && (
+          {!isOnHold && (isApproved || isRejected) && (
             <DropDrawerItem onClick={openViewApproved}>
               <ClipboardList className="size-4 mr-2" />
-              {t('actions.viewApproved')}
+              {t(isRejected ? 'actions.viewRejected' : 'actions.viewApproved')}
             </DropDrawerItem>
           )}
 

@@ -736,6 +736,26 @@ Detalle: `agent-os/audits/sales-full-audit-2026-10-28.md`, puntos A7 y A8.
 | P.8 | Pedido cancelado | Cancelá el pedido online de Yogures y repetí P.1 | Se aprueba | |
 | P.9 | Mensaje del POS | (Requiere datos de antes del arreglo) Cobrá en el POS un pedido online cuyas unidades ya no están | Mensaje claro en castellano en vez del error en inglés | |
 
+## Auditoría 2026-10-28 · M13 — Lotes en revisión y reportes rechazados
+
+Detalle: `agent-os/audits/sales-full-audit-2026-10-28.md`, punto M13.
+
+**Preparación:** Yogur en Centro con dos lotes, A de 3 (vence antes) y B de 2. Un empleado con permiso de stock pero sin permiso de aprobar reportes.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| R.1 | En revisión | Con el empleado, reportá el lote A como pérdida total | El lote A muestra "En revisión" en Vencimientos | |
+| R.2 | No se vende | En el POS, vendé 3 Yogures | Avisa que no hay stock suficiente: solo quedan las 2 del lote B. Vendé 2 y el lote A sigue con 3 | |
+| R.3 | Corrección no frena | Reportá el lote B como corrección de cantidad | No aparece "En revisión" y se sigue vendiendo | |
+| R.4 | Con unidades apartadas | Hacé un pedido online de 3 sin pagar y después reportá el lote A como pérdida total | No deja reportar: avisa que hay 3 apartadas por el pedido #N | |
+| R.5 | Rechazar | Con el dueño, abrí el reporte de R.1 → Rechazar → sin motivo | No deja confirmar hasta escribir el motivo | |
+| R.6 | Rechazado | Escribí un motivo y confirmá | El reporte dice "Rechazado". El lote A deja de estar "En revisión" y se puede vender. El empleado recibe la notificación con el motivo | |
+| R.7 | Ver el rechazado | En la lista de reportes, abrí el rechazado | Se ve en modo lectura con quién, cuándo y el motivo. No hay botón de aprobar | |
+| R.8 | Filtro | Filtrá la lista por "Rechazados" | Aparece solo ese | |
+| R.9 | Retirar | Con el empleado, reportá de nuevo el lote A → editá el reporte → Retirar reporte → confirmá | El reporte dice "Retirado" y el lote se puede vender | |
+| R.10 | Retirar uno ajeno | Con el dueño, editá un reporte del empleado → Retirar reporte | Avisa que solo quien lo hizo lo puede retirar (el dueño usa Rechazar) | |
+| R.11 | Aprobar sigue igual | Reportá el lote A como pérdida total y aprobalo | El lote queda en 0 y el stock baja 3 | |
+
 ---
 
 ## Cruce POS ↔ tienda online

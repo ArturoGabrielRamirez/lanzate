@@ -919,6 +919,9 @@
       "actionFailed": "Failed to perform action on batch",
       "ownerPendingDeletion": "Batches can't be created while there's a pending account deletion — yours or the store owner's.",
       "correctedQuantityRequired": "The corrected quantity is required.",
+      "reportAlreadyRejected": "This report was already rejected or withdrawn.",
+      "rejectionReasonRequired": "Write the reason for the rejection.",
+      "reportNotYours": "Only whoever filed the report can withdraw it.",
       "reservedUnitsInUse": "Not possible: {reserved, plural, one {# unit is} other {# units are}} held by orders not picked up yet ({orders}). Up to {max} can be taken. Cancel those orders or wait until they're picked up.",
       "stockLotGapChanged": "Stock or batches changed in the meantime (for example, a sale). Check the numbers again.",
       "untrackedQuantityExceeded": "There aren't that many units without a batch: {available} left.",
@@ -983,6 +986,8 @@
       "batchHoldResolved": "Supplier credit registered. Batch returned to normal status.",
       "variantsFetched": "Variants fetched successfully",
       "untrackedStockDeclared": "Batch created with the units that had none.",
+      "batchAdjustmentRejected": "Report rejected. The batch can be sold again.",
+      "batchReportWithdrawn": "Report withdrawn. The batch can be sold again.",
       "stockReconciled": "Stock now matches the batches."
     },
     "employees": {
@@ -2977,6 +2982,28 @@
       }
     },
     "productExpiry": {
+      "reject": {
+        "button": "Reject",
+        "title": "Reject report",
+        "description": "The report closes without being applied: the batch and the stock don't change, and the batch can be sold again. We'll let whoever filed it know.",
+        "reasonLabel": "Reason",
+        "reasonPlaceholder": "For example: the batch is fine, it was another one",
+        "submit": "Reject report",
+        "cancel": "Cancel"
+      },
+      "withdraw": {
+        "button": "Withdraw report",
+        "title": "Withdraw report",
+        "description": "The report closes without being applied and the batch can be sold again. Only whoever filed the report can withdraw it.",
+        "reasonLabel": "Reason (optional)",
+        "reasonPlaceholder": "For example: wrong batch",
+        "submit": "Withdraw",
+        "cancel": "Cancel"
+      },
+      "underReview": {
+        "badge": "Under review",
+        "tooltip": "It has a pending report: it isn't sold until the report is approved or rejected."
+      },
       "stockGaps": {
         "badge": "Mismatch",
         "badgeTooltip": "At some branch, stock doesn't match the batches",
@@ -3058,6 +3085,8 @@
         "clearBatchFilter": "View all reports"
       },
       "recentReports": {
+        "statusRejected": "Rejected",
+        "statusWithdrawn": "Withdrawn",
         "triggerLabel": "Reports",
         "dialogTitle": "Recent reports",
         "dialogDescription": "The most recent batch reports across the whole store.",
@@ -3070,6 +3099,7 @@
         "reportedBy": "Reported by {name}"
       },
       "actions": {
+        "viewRejected": "View closed report",
         "report": "Report for Review",
         "editReport": "Edit report",
         "registerWriteOff": "Register Write-off",
@@ -3133,6 +3163,14 @@
       },
       "loadError": "Failed to load batches. Please try again.",
       "viewAdjustment": {
+        "dialogTitleRejected": "Report rejected",
+        "dialogTitleWithdrawn": "Report withdrawn",
+        "dialogDescriptionRejected": "This report wasn't applied: the batch and the stock didn't change.",
+        "dialogDescriptionWithdrawn": "Whoever filed it withdrew it: the batch and the stock didn't change.",
+        "rejectedAtLabel": "Closed on",
+        "rejectedByLabel": "Rejected by",
+        "withdrawnByLabel": "Withdrawn by",
+        "rejectionReasonLabel": "Reason",
         "dialogTitle": "Pending Adjustment Report",
         "dialogDescription": "Review the report details before approving the adjustment.",
         "dialogTitleApproved": "Approved Adjustment Detail",
@@ -3781,6 +3819,7 @@
         "REFUND_PROCESSED": "A refund was processed for order #{orderNumber} at {storeName}",
         "PRODUCT_CREATED": "Product {productName} was created at {storeName}",
         "BATCH_ADJUSTMENT_SUBMITTED": "A batch adjustment is pending approval at {storeName}",
+        "BATCH_ADJUSTMENT_REJECTED": "Your batch report was rejected at {storeName}: {reason}",
         "BATCH_ADJUSTMENT_APPROVED": "Your batch adjustment was approved at {storeName}",
         "ORDER_PAYMENT_ISSUE": "{issue, select, DUPLICATE_PAYMENT {Order #{orderNumber} at {storeName} was paid twice via Mercado Pago: refund one of the payments} AMOUNT_MISMATCH {The Mercado Pago payment of order #{orderNumber} at {storeName} doesn't match the total: review it} CURRENCY_MISMATCH {A Mercado Pago payment of order #{orderNumber} at {storeName} came in another currency and wasn't recorded} PAID_AFTER_CANCEL {Order #{orderNumber} at {storeName} was paid via Mercado Pago after it was cancelled: refund it or reopen it} other {Review the Mercado Pago payment of order #{orderNumber} at {storeName}}}",
         "ORDER_PAID": "Order #{orderNumber} was paid at {storeName}"

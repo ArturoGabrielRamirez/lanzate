@@ -40,6 +40,8 @@ import { updateBatchHoldStatusData } from '@/features/product-expiry/data/update
 import { updateBatchQuantityData } from '@/features/product-expiry/data/update-batch-quantity.data';
 import { BatchAdjustmentType } from '@/features/product-expiry/types';
 import type { ApproveBatchAdjustmentServiceInput } from '@/features/product-expiry/types';
+import { blocksSales } from '@/features/product-expiry/utils/lot-under-review';
+import { reportClosedMessage } from '@/features/product-expiry/utils/report-closed-message';
 
 import type { BatchAdjustment } from '@prisma/client';
 
@@ -71,9 +73,9 @@ export async function approveBatchAdjustmentService(
     throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.UNAUTHORIZED);
   }
 
-  // Immutability check — no re-approval
-  if (adjustment.status === 'APPROVED') {
-    throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.BATCH_ALREADY_APPROVED);
+  // Immutability check — no re-approval, and a rejected report stays rejected
+  if (adjustment.status !== 'PENDING') {
+    throw new Error(reportClosedMessage(adjustment.status));
   }
 
   // Archived-branch guard — if the batch's branch was archived (transfer or
@@ -98,11 +100,13 @@ export async function approveBatchAdjustmentService(
     // the lot may have sold units since it was loaded
     const fresh = await tx.batchAdjustment.findUniqueOrThrow({
       where: { id: input.adjustmentId },
-      select: { status: true, batch: { select: { quantity: true, holdStatus: true } } },
+      select: { status: true, type: true, batch: { select: { quantity: true, holdStatus: true } } },
     });
-    if (fresh.status === 'APPROVED') {
-      throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.BATCH_ALREADY_APPROVED);
+    if (fresh.status !== 'PENDING') {
+      throw new Error(reportClosedMessage(fresh.status));
     }
+    // The type as it is now — the report may have been edited since it was loaded
+    const type = fresh.type;
     const lotQuantity = fresh.batch.quantity;
 
     /** The lot went from lotQuantity to `newLotTotal` units: stock follows by that difference. */
@@ -122,34 +126,35 @@ export async function approveBatchAdjustmentService(
     // Units apartadas can't leave (A7 + A8): what the lot will hold after this
     // approval, and whether it stays on hold, decide how many leave the sellable stock
     if (variantId) {
-      const wasHeld = fresh.batch.holdStatus !== null;
-      const newLotTotal = lotTotalAfterApproval(adjustment.type, lotQuantity, input.newQuantity);
+      // A report that stops sales already took the lot out of sale while pending (bloque 4)
+      const wasHeld = fresh.batch.holdStatus !== null || blocksSales(type);
+      const newLotTotal = lotTotalAfterApproval(type, lotQuantity, input.newQuantity);
       const stockDelta = newLotTotal - lotQuantity;
       // A renewal closes this lot (held units leave the hold) and opens a fresh one
       const heldDelta =
-        adjustment.type === BatchAdjustmentType.RECLAMO_PROVEEDOR
+        type === BatchAdjustmentType.RECLAMO_PROVEEDOR
           ? (wasHeld ? 0 : lotQuantity)
           : wasHeld
-            ? (adjustment.type === BatchAdjustmentType.RENOVADO ? -lotQuantity : stockDelta)
+            ? (type === BatchAdjustmentType.RENOVADO ? -lotQuantity : stockDelta)
             : 0;
       await assertReservationsCoveredData(tx, { variantId, branchId, stock: previousQuantity, stockDelta, heldDelta, tracksExpiry: true });
     }
 
     let newBatchId: string | undefined;
 
-    if (adjustment.type === BatchAdjustmentType.PERDIDA_TOTAL) {
+    if (type === BatchAdjustmentType.PERDIDA_TOTAL) {
       // Side-effect: zero out batch quantity
       await updateBatchQuantityData({ batchId: adjustment.batchId, quantity: 0 }, tx);
       await moveStock(0, BATCH_STOCK_MOVEMENT_REASONS.BATCH_TOTAL_LOSS);
 
-    } else if (adjustment.type === BatchAdjustmentType.RECLAMO_PROVEEDOR) {
+    } else if (type === BatchAdjustmentType.RECLAMO_PROVEEDOR) {
       // Side-effect: mark batch as pending supplier credit (stock unchanged)
       await updateBatchHoldStatusData(
         { batchId: adjustment.batchId, holdStatus: 'PENDING_CREDIT' },
         tx,
       );
 
-    } else if (adjustment.type === BatchAdjustmentType.RENOVADO) {
+    } else if (type === BatchAdjustmentType.RENOVADO) {
       // Side-effect: close original batch and create replacement
       await updateBatchQuantityData({ batchId: adjustment.batchId, quantity: 0 }, tx);
 
@@ -175,14 +180,14 @@ export async function approveBatchAdjustmentService(
       // Old lot closed + replacement created: stock moves by the net difference
       await moveStock(renewedQuantity, BATCH_STOCK_MOVEMENT_REASONS.BATCH_RENEWED);
 
-    } else if (adjustment.type === BatchAdjustmentType.CARGA_ERRONEA) {
+    } else if (type === BatchAdjustmentType.CARGA_ERRONEA) {
       // Side-effect: zero out batch quantity — same inventory deduction as PERDIDA_TOTAL.
       // No financial record is created: the batch was entered by mistake and never
       // existed economically, so costAmount stays null.
       await updateBatchQuantityData({ batchId: adjustment.batchId, quantity: 0 }, tx);
       await moveStock(0, BATCH_STOCK_MOVEMENT_REASONS.BATCH_ENTRY_ERROR);
 
-    } else if (adjustment.type === BatchAdjustmentType.CORRECCION_CANTIDAD) {
+    } else if (type === BatchAdjustmentType.CORRECCION_CANTIDAD) {
       // Side-effect: set batch quantity to the approver-entered corrected value.
       // Unlike every other type, this does NOT zero/close/replace the batch —
       // it edits the existing one in place, which is the whole point of this type.

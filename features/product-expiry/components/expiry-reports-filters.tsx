@@ -74,6 +74,7 @@ export function ExpiryReportsFilters() {
             <SelectItem value="ALL">{t('reportsPage.filterStatusAll')}</SelectItem>
             <SelectItem value={BatchAdjustmentStatus.PENDING}>{t('recentReports.statusPending')}</SelectItem>
             <SelectItem value={BatchAdjustmentStatus.APPROVED}>{t('recentReports.statusApproved')}</SelectItem>
+            <SelectItem value={BatchAdjustmentStatus.REJECTED}>{t('recentReports.statusRejected')}</SelectItem>
           </SelectContent>
         </Select>
 

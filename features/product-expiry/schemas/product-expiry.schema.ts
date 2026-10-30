@@ -124,6 +124,13 @@ export const updateBatchAdjustmentReportSchema = yup.object({
 
 // ─── Approve Batch Adjustment Schema ─────────────────────────────────────────
 
+// ─── Reject / withdraw a report (bloque 4) ───────────────────────────────────
+
+export const rejectBatchAdjustmentSchema = yup.object({
+  adjustmentId: yup.string().required('El reporte es obligatorio'),
+  reason: yup.string().trim().max(500, 'El motivo puede tener hasta 500 caracteres').optional().nullable(),
+});
+
 export const approveBatchAdjustmentSchema = yup.object({
   adjustmentId: yup.string().required('El ajuste es obligatorio'),
   // RENOVADO: override the auto-derived values. CORRECCION_CANTIDAD: required
@@ -150,3 +157,4 @@ export type ResolveBatchHoldInput = yup.InferType<typeof resolveBatchHoldSchema>
 
 export type DeclareUntrackedStockInput = yup.InferType<typeof declareUntrackedStockSchema>;
 export type ReconcileStockToLotsInput = yup.InferType<typeof reconcileStockToLotsSchema>;
+export type RejectBatchAdjustmentInput = yup.InferType<typeof rejectBatchAdjustmentSchema>;

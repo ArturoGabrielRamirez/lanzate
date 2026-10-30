@@ -12,6 +12,7 @@ import { ReportRowActions } from '@/features/product-expiry/components/report-ro
 import { EXPIRY_REPORT_ROW_GRID_CLASSNAME } from '@/features/product-expiry/constants';
 import { BatchAdjustmentType } from '@/features/product-expiry/types';
 import type { ReportBatchPricingContext, SerializableBatchAdjustmentWithContext } from '@/features/product-expiry/types';
+import { reportStatusDisplay } from '@/features/product-expiry/utils/report-status';
 
 interface ExpiryReportCardRowProps {
   adjustment: SerializableBatchAdjustmentWithContext;
@@ -51,8 +52,9 @@ export function ExpiryReportCardRow({ adjustment, subdomain, isOwnerOrAdmin }: E
   };
 
   const reporterName = adjustment.reportedBy.displayName ?? adjustment.reportedBy.username;
-  const statusLabel = adjustment.status === 'PENDING' ? t('recentReports.statusPending') : t('recentReports.statusApproved');
-  const statusVariant = adjustment.status === 'PENDING' ? 'warning' : 'success';
+  const status = reportStatusDisplay(adjustment);
+  const statusLabel = t(status.labelKey);
+  const statusVariant = status.variant;
 
   return (
     <IndustrialTableRow gridClassName={EXPIRY_REPORT_ROW_GRID_CLASSNAME}>

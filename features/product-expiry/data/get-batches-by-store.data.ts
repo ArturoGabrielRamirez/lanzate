@@ -8,10 +8,8 @@
 import { prisma } from '@/features/core';
 import { BATCH_PAGE_SIZE } from '@/features/product-expiry/constants';
 import type {
-  GetBatchesByStoreFilters,
   GetBatchesByStoreParams,
   GetBatchesByStoreResult,
-  ProductBatchWithRelations,
 } from '@/features/product-expiry/types';
 
 export async function getBatchesByStoreData({
@@ -44,6 +42,8 @@ export async function getBatchesByStoreData({
         branch: true,
         adjustments: {
           orderBy: { createdAt: 'desc' as const },
+          // Who rejected or withdrew it, for the read-only view (bloque 4)
+          include: { rejectedBy: { select: { displayName: true, username: true } } },
           take: 1,
         },
       },

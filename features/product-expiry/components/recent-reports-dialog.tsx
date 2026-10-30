@@ -20,6 +20,7 @@ import { ReportRowActions } from '@/features/product-expiry/components/report-ro
 import { PRODUCT_EXPIRY_ERROR_MESSAGES } from '@/features/product-expiry/constants/messages';
 import { BatchAdjustmentType } from '@/features/product-expiry/types';
 import type { ReportBatchPricingContext, SerializableBatchAdjustmentWithContext } from '@/features/product-expiry/types';
+import { reportStatusDisplay } from '@/features/product-expiry/utils/report-status';
 import { Link } from '@/i18n/navigation';
 
 const RECENT_REPORTS_COUNT = 5;
@@ -120,10 +121,8 @@ export function RecentReportsDialog({ subdomain, isOwnerOrAdmin }: RecentReports
                   <div className="flex flex-col gap-0.5 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="font-medium text-sm">{adjustment.batch.product.name}</span>
-                      <Badge variant={adjustment.status === 'PENDING' ? 'warning' : 'success'} size="sm">
-                        {adjustment.status === 'PENDING'
-                          ? t('recentReports.statusPending')
-                          : t('recentReports.statusApproved')}
+                      <Badge variant={reportStatusDisplay(adjustment).variant} size="sm">
+                        {t(reportStatusDisplay(adjustment).labelKey)}
                       </Badge>
                     </div>
                     <span className="text-xs text-muted-foreground">

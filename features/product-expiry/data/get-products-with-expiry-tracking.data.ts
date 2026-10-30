@@ -41,6 +41,8 @@ export async function getProductsWithExpiryTrackingData(
           branch: true,
           adjustments: {
             orderBy: { createdAt: 'desc' },
+            // Who rejected or withdrew it, for the read-only view (bloque 4)
+            include: { rejectedBy: { select: { displayName: true, username: true } } },
           },
         },
         orderBy: { expiryDate: 'asc' },

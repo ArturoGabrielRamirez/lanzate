@@ -25,6 +25,7 @@ import { handleUpdateExpiryAlertDaysAction } from '@/features/product-expiry/act
 import { BatchRowActions } from '@/features/product-expiry/components/batch-row-actions';
 import { CreateBatchDialog } from '@/features/product-expiry/components/create-batch-dialog';
 import { ExpiryTrackedColumnHeader } from '@/features/product-expiry/components/expiry-tracked-column-header';
+import { LotUnderReviewBadge } from '@/features/product-expiry/components/lot-under-review-badge';
 import { RecentReportsDialog } from '@/features/product-expiry/components/recent-reports-dialog';
 import { StockLotGapsPanel } from '@/features/product-expiry/components/stock-lot-gaps-panel';
 import { DEFAULT_EXPIRY_THRESHOLD_DAYS, EXPIRY_ALERT_DAYS_MAX, EXPIRY_ALERT_DAYS_MIN, EXPIRY_TRACKED_ROW_GRID_CLASSNAME, STATUS_BADGE_VARIANT, STATUS_LEFT_BORDER } from '@/features/product-expiry/constants';
@@ -99,7 +100,10 @@ function BatchSubRow({ batch, storeId, subdomain, isOwnerOrAdmin }: BatchSubRowP
         {batch.branchName}
       </td>
       <td className="py-2 px-2">
-        <ExpiryStatusBadge status={batch.expiryStatus} />
+        <div className="flex flex-wrap items-center gap-1">
+          <ExpiryStatusBadge status={batch.expiryStatus} />
+          <LotUnderReviewBadge adjustments={batch.adjustments} />
+        </div>
       </td>
       <td className="py-2 px-2 text-right">
         <BatchRowActions
@@ -142,6 +146,7 @@ function BatchItemRow({ batch, storeId, subdomain, isOwnerOrAdmin }: BatchSubRow
       suffix={
         <div className="flex items-center gap-1.5">
           <ExpiryStatusBadge status={batch.expiryStatus} />
+          <LotUnderReviewBadge adjustments={batch.adjustments} />
           <BatchRowActions
             batch={batch}
             storeId={storeId}

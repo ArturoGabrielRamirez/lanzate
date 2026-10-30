@@ -21,6 +21,7 @@ import { NumberField } from '@/features/global/components/form/number-field';
 import { formatNumber } from '@/features/global/utils/format-currency';
 import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 import { approveBatchAdjustmentAction } from '@/features/product-expiry/actions/approve-batch-adjustment.action';
+import { CloseReportButton } from '@/features/product-expiry/components/close-report-button';
 import {
   PRODUCT_EXPIRY_ERROR_MESSAGES,
   PRODUCT_EXPIRY_SUCCESS_MESSAGES,
@@ -106,6 +107,13 @@ export function CorrectionApprovalDialog({
             onClick={() => onOpenChange(false)}
             disabled={isPending}
             label={t('correction.cancel')}
+          />
+          <CloseReportButton
+            adjustmentId={adjustment.id}
+            subdomain={subdomain}
+            mode="reject"
+            disabled={isPending}
+            onClosed={() => onOpenChange(false)}
           />
           <Button type="button" onClick={handleApprove} isLoading={isPending}>
             {t('correction.submit')}

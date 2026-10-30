@@ -227,24 +227,33 @@ describe('approving a report', () => {
     ])
   })
 
-  it('a renewal uses the lot as it is at approval: units sold after the report do not come back', async () => {
+  it('a renewal uses the lot as it is at approval: units returned to it meanwhile are kept', async () => {
     const lot = await addLot(5)
     await setStock(5)
-    const adjustment = await report(lot.id, 'RENOVADO')
-
-    await createPosOrderService(userId, {
+    const sale = await createPosOrderService(userId, {
       storeId,
       branchId: centroId,
       items: [{ productId, variantId, quantity: 2, price: 100 }],
       payments: [{ method: 'CASH', amount: 200 }],
     })
-    expect(await stockAt()).toBe(3)
+    const adjustment = await report(lot.id, 'RENOVADO')
+
+    // The lot isn't sold while under review (bloque 4), but a refund can still put units back into it
+    const [line] = await prisma.orderItem.findMany({ where: { orderId: sale.orderId } })
+    await createOrderRefundService({
+      orderId: sale.orderId,
+      amount: new Prisma.Decimal(200),
+      actorUserId: userId,
+      items: [{ orderItemId: line.id, quantity: 2 }],
+      returnToStock: true,
+    })
+    expect([await lotQuantity(lot.id), await stockAt()]).toEqual([5, 5])
 
     await approve(adjustment.id)
 
     const renewed = await prisma.productBatch.findFirstOrThrow({ where: { variantId, id: { not: lot.id } } })
-    expect(renewed.quantity).toBe(3)
-    expect(await stockAt()).toBe(3)
+    expect(renewed.quantity).toBe(5)
+    expect(await stockAt()).toBe(5)
     expect(await lotMovements()).toHaveLength(0)
   })
 

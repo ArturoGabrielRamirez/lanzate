@@ -11,3 +11,5 @@ export { handleDisableExpiryTrackingAction } from '@/features/product-expiry/act
 export { handleUpdateExpiryAlertDaysAction } from '@/features/product-expiry/actions/handle-update-expiry-alert-days.action';
 export { declareUntrackedStockAction } from '@/features/product-expiry/actions/declare-untracked-stock.action';
 export { reconcileStockToLotsAction } from '@/features/product-expiry/actions/reconcile-stock-to-lots.action';
+export { rejectBatchAdjustmentAction } from '@/features/product-expiry/actions/reject-batch-adjustment.action';
+export { withdrawBatchReportAction } from '@/features/product-expiry/actions/withdraw-batch-report.action';

@@ -3,8 +3,8 @@
 import { useState } from 'react';
 
 import { CorrectionApprovalDialog } from '@/features/product-expiry/components/correction-approval-dialog';
-import { ReportBatchDialog } from '@/features/product-expiry/components/report-batch-dialog';
 import { RenewalApprovalDialog } from '@/features/product-expiry/components/renewal-approval-dialog';
+import { ReportBatchDialog } from '@/features/product-expiry/components/report-batch-dialog';
 import { ViewAdjustmentDialog } from '@/features/product-expiry/components/view-adjustment-dialog';
 import type { UseReportRowActionsParams, UseReportRowActionsResult } from '@/features/product-expiry/types';
 import { BatchAdjustmentType } from '@/features/product-expiry/types';
@@ -27,6 +27,8 @@ export function useReportRowActions({
 
   const isPending = adjustment?.status === 'PENDING';
   const isApproved = adjustment?.status === 'APPROVED';
+  // Rejected or withdrawn (bloque 4): opens read-only, like an approved one
+  const isRejected = adjustment?.status === 'REJECTED';
   const isRenewal = adjustment?.type === BatchAdjustmentType.RENOVADO;
   const isCorrection = adjustment?.type === BatchAdjustmentType.CORRECCION_CANTIDAD;
 
@@ -69,7 +71,7 @@ export function useReportRowActions({
         />
       )}
 
-      {isApproved && (
+      {(isApproved || isRejected) && (
         <ViewAdjustmentDialog
           adjustment={adjustment}
           subdomain={subdomain}
@@ -85,6 +87,7 @@ export function useReportRowActions({
   return {
     isPending,
     isApproved,
+    isRejected,
     openEdit: () => setEditOpen(true),
     openReview: () => setReviewOpen(true),
     openViewApproved: () => setViewApprovedOpen(true),

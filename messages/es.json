@@ -940,6 +940,9 @@
       "actionFailed": "No se pudo realizar la accion sobre el lote",
       "ownerPendingDeletion": "No se pueden crear lotes mientras haya un borrado de cuenta pendiente — tuyo o del dueño de la tienda.",
       "correctedQuantityRequired": "La cantidad corregida es obligatoria.",
+      "reportAlreadyRejected": "Este reporte ya fue rechazado o retirado.",
+      "rejectionReasonRequired": "Escribí el motivo del rechazo.",
+      "reportNotYours": "Solo quien hizo el reporte lo puede retirar.",
       "reservedUnitsInUse": "No se puede: {reserved, plural, one {hay # unidad apartada} other {hay # unidades apartadas}} por pedidos que todavía no se retiraron ({orders}). Se pueden sacar hasta {max}. Cancelá esos pedidos o esperá a que los retiren.",
       "stockLotGapChanged": "El stock o los lotes cambiaron mientras tanto (por ejemplo, por una venta). Revisá los números de nuevo.",
       "untrackedQuantityExceeded": "No hay tantas unidades sin lote: quedan {available}.",
@@ -1009,6 +1012,8 @@
       "batchHoldResolved": "Crédito del proveedor registrado. El lote volvió al estado normal.",
       "variantsFetched": "Variantes obtenidas correctamente",
       "untrackedStockDeclared": "Lote cargado con las unidades que no tenían lote.",
+      "batchAdjustmentRejected": "Reporte rechazado. El lote se puede volver a vender.",
+      "batchReportWithdrawn": "Reporte retirado. El lote se puede volver a vender.",
       "stockReconciled": "El stock quedó igual a los lotes."
     },
     "storefrontMp": {
@@ -2986,6 +2991,28 @@
       }
     },
     "productExpiry": {
+      "reject": {
+        "button": "Rechazar",
+        "title": "Rechazar reporte",
+        "description": "El reporte se cierra sin aplicarse: el lote y el stock no cambian, y el lote se puede volver a vender. Le avisamos a quien lo reportó.",
+        "reasonLabel": "Motivo",
+        "reasonPlaceholder": "Por ejemplo: el lote está bien, era otro",
+        "submit": "Rechazar reporte",
+        "cancel": "Cancelar"
+      },
+      "withdraw": {
+        "button": "Retirar reporte",
+        "title": "Retirar reporte",
+        "description": "El reporte se cierra sin aplicarse y el lote se puede volver a vender. Solo quien hizo el reporte lo puede retirar.",
+        "reasonLabel": "Motivo (opcional)",
+        "reasonPlaceholder": "Por ejemplo: me equivoqué de lote",
+        "submit": "Retirar",
+        "cancel": "Cancelar"
+      },
+      "underReview": {
+        "badge": "En revisión",
+        "tooltip": "Tiene un reporte pendiente: no se vende hasta que se apruebe o se rechace."
+      },
       "stockGaps": {
         "badge": "Desfase",
         "badgeTooltip": "En alguna sucursal, el stock no coincide con los lotes",
@@ -3067,6 +3094,8 @@
         "clearBatchFilter": "Ver todos los reportes"
       },
       "recentReports": {
+        "statusRejected": "Rechazado",
+        "statusWithdrawn": "Retirado",
         "triggerLabel": "Reportes",
         "dialogTitle": "Reportes recientes",
         "dialogDescription": "Los últimos reportes de lotes en toda la tienda.",
@@ -3079,6 +3108,7 @@
         "reportedBy": "Reportado por {name}"
       },
       "actions": {
+        "viewRejected": "Ver reporte cerrado",
         "report": "Reportar para revisión",
         "editReport": "Editar reporte",
         "registerWriteOff": "Registrar baja",
@@ -3142,6 +3172,14 @@
       },
       "loadError": "No se pudieron cargar los lotes. Intentá de nuevo.",
       "viewAdjustment": {
+        "dialogTitleRejected": "Reporte rechazado",
+        "dialogTitleWithdrawn": "Reporte retirado",
+        "dialogDescriptionRejected": "Este reporte no se aplicó: el lote y el stock no cambiaron.",
+        "dialogDescriptionWithdrawn": "Quien lo reportó lo retiró: el lote y el stock no cambiaron.",
+        "rejectedAtLabel": "Cerrado el",
+        "rejectedByLabel": "Rechazado por",
+        "withdrawnByLabel": "Retirado por",
+        "rejectionReasonLabel": "Motivo",
         "dialogTitle": "Reporte pendiente de aprobación",
         "dialogDescription": "Revisá los detalles del reporte antes de aprobar el ajuste.",
         "dialogTitleApproved": "Detalle del ajuste aprobado",
@@ -3785,6 +3823,7 @@
         "REFUND_PROCESSED": "Se procesó un reembolso del pedido #{orderNumber} en {storeName}",
         "PRODUCT_CREATED": "Se creó el producto {productName} en {storeName}",
         "BATCH_ADJUSTMENT_SUBMITTED": "Hay un ajuste de lote pendiente de aprobar en {storeName}",
+        "BATCH_ADJUSTMENT_REJECTED": "Rechazaron tu reporte de lote en {storeName}: {reason}",
         "BATCH_ADJUSTMENT_APPROVED": "Tu ajuste de lote fue aprobado en {storeName}",
         "ORDER_PAYMENT_ISSUE": "{issue, select, DUPLICATE_PAYMENT {El pedido #{orderNumber} de {storeName} se pagó dos veces por Mercado Pago: devolvé uno de los pagos} AMOUNT_MISMATCH {El pago de Mercado Pago del pedido #{orderNumber} de {storeName} no coincide con el total: revisalo} CURRENCY_MISMATCH {Un pago de Mercado Pago del pedido #{orderNumber} de {storeName} llegó en otra moneda y no se registró} PAID_AFTER_CANCEL {Se pagó por Mercado Pago el pedido #{orderNumber} de {storeName}, que ya estaba cancelado: devolvelo o reactivalo} other {Revisá el pago de Mercado Pago del pedido #{orderNumber} de {storeName}}}",
         "ORDER_PAID": "Se pagó el pedido #{orderNumber} en {storeName}"

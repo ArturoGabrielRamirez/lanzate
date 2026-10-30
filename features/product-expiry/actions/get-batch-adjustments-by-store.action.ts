@@ -65,6 +65,7 @@ export async function getBatchAdjustmentsByStoreAction(
         costAmount: adjustment.costAmount?.toNumber() ?? null,
         createdAt: adjustment.createdAt.toISOString(),
         approvedAt: adjustment.approvedAt?.toISOString() ?? null,
+        rejectedAt: adjustment.rejectedAt?.toISOString() ?? null,
         batch: {
           ...adjustment.batch,
           variant: adjustment.batch.variant

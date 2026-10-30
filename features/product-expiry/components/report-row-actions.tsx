@@ -26,7 +26,7 @@ export function ReportRowActions({
   isOwnerOrAdmin,
 }: ReportRowActionsProps) {
   const t = useTranslations('store.productExpiry');
-  const { isPending, isApproved, openEdit, openReview, openViewApproved, dialogs } = useReportRowActions({
+  const { isPending, isApproved, isRejected, openEdit, openReview, openViewApproved, dialogs } = useReportRowActions({
     adjustment,
     batch,
     subdomain,
@@ -58,13 +58,13 @@ export function ReportRowActions({
             <ClipboardCheck className="size-3.5" />
           </Button>
         )}
-        {isApproved && (
+        {(isApproved || isRejected) && (
           <Button
             type="button"
             variant="outline"
             size="icon-sm"
-            aria-label={t('actions.viewApproved')}
-            tooltip={t('actions.viewApproved')}
+            aria-label={t(isRejected ? 'actions.viewRejected' : 'actions.viewApproved')}
+            tooltip={t(isRejected ? 'actions.viewRejected' : 'actions.viewApproved')}
             onClick={openViewApproved}
           >
             <ClipboardList className="size-3.5" />

@@ -20,12 +20,14 @@ import { formatShortDate } from '@/features/global/utils/date-formatting';
 import { formatCurrency, formatNumber } from '@/features/global/utils/format-currency';
 import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 import { approveBatchAdjustmentAction } from '@/features/product-expiry/actions/approve-batch-adjustment.action';
+import { CloseReportButton } from '@/features/product-expiry/components/close-report-button';
 import {
   PRODUCT_EXPIRY_ERROR_MESSAGES,
   PRODUCT_EXPIRY_SUCCESS_MESSAGES,
 } from '@/features/product-expiry/constants/messages';
 import { BatchAdjustmentType } from '@/features/product-expiry/types';
 import type { ViewAdjustmentDialogProps } from '@/features/product-expiry/types';
+import { isWithdrawnReport } from '@/features/product-expiry/utils/report-status';
 
 export function ViewAdjustmentDialog({
   adjustment,
@@ -71,7 +73,12 @@ export function ViewAdjustmentDialog({
   const approvedAt = adjustment.approvedAt ? formatShortDate(adjustment.approvedAt) : null;
   // CORRECCION_CANTIDAD never closes the batch — the generic "approved" copy
   // ("este lote fue cerrado...") would be misleading here.
-  const isApprovedCorrection = readOnly && adjustment.type === BatchAdjustmentType.CORRECCION_CANTIDAD;
+  const isApprovedCorrection = readOnly && adjustment.status === 'APPROVED' && adjustment.type === BatchAdjustmentType.CORRECCION_CANTIDAD;
+  // Closed without being applied (bloque 4): rejected by an approver or withdrawn by its reporter
+  const isRejected = adjustment.status === 'REJECTED';
+  const isWithdrawn = isWithdrawnReport(adjustment);
+  const rejectedAt = adjustment.rejectedAt ? formatShortDate(adjustment.rejectedAt) : null;
+  const rejectedByName = adjustment.rejectedBy ? adjustment.rejectedBy.displayName ?? adjustment.rejectedBy.username : null;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange} responsive="drawer-mobile">
@@ -79,7 +86,9 @@ export function ViewAdjustmentDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <ClipboardCheck className="size-5" />
-            {variant === 'claim'
+            {isRejected
+              ? t(isWithdrawn ? 'viewAdjustment.dialogTitleWithdrawn' : 'viewAdjustment.dialogTitleRejected')
+              : variant === 'claim'
               ? t('viewAdjustment.dialogTitleClaim')
               : isApprovedCorrection
                 ? t('correction.dialogTitleApproved')
@@ -88,7 +97,9 @@ export function ViewAdjustmentDialog({
                   : t('viewAdjustment.dialogTitle')}
           </DialogTitle>
           <DialogDescription>
-            {variant === 'claim'
+            {isRejected
+              ? t(isWithdrawn ? 'viewAdjustment.dialogDescriptionWithdrawn' : 'viewAdjustment.dialogDescriptionRejected')
+              : variant === 'claim'
               ? t('viewAdjustment.dialogDescriptionClaim')
               : isApprovedCorrection
                 ? t('correction.dialogDescriptionApproved')
@@ -116,7 +127,7 @@ export function ViewAdjustmentDialog({
               </Row>
             )}
 
-            {adjustment.type === BatchAdjustmentType.CORRECCION_CANTIDAD && batchQuantity !== undefined && (
+            {isApprovedCorrection && batchQuantity !== undefined && (
               <Row label={t('correction.newQuantityLabel')}>
                 <span className="font-medium tabular-nums">
                   {formatNumber(batchQuantity)}
@@ -131,6 +142,22 @@ export function ViewAdjustmentDialog({
             {readOnly && approvedAt && (
               <Row label={t('viewAdjustment.approvedAtLabel')}>
                 <span className="text-sm text-muted-foreground">{approvedAt}</span>
+              </Row>
+            )}
+
+            {isRejected && rejectedByName && (
+              <Row label={t(isWithdrawn ? 'viewAdjustment.withdrawnByLabel' : 'viewAdjustment.rejectedByLabel')}>
+                <span className="text-sm">{rejectedByName}</span>
+              </Row>
+            )}
+            {isRejected && rejectedAt && (
+              <Row label={t('viewAdjustment.rejectedAtLabel')}>
+                <span className="text-sm text-muted-foreground">{rejectedAt}</span>
+              </Row>
+            )}
+            {isRejected && adjustment.rejectionReason && (
+              <Row label={t('viewAdjustment.rejectionReasonLabel')}>
+                <span className="text-sm">{adjustment.rejectionReason}</span>
               </Row>
             )}
           </div>
@@ -152,6 +179,15 @@ export function ViewAdjustmentDialog({
               onClick={() => onOpenChange(false)}
               disabled={isPending}
               label={t('viewAdjustment.cancel')}
+            />
+          )}
+          {!readOnly && (
+            <CloseReportButton
+              adjustmentId={adjustment.id}
+              subdomain={subdomain}
+              mode="reject"
+              disabled={isPending}
+              onClosed={() => onOpenChange(false)}
             />
           )}
           {!readOnly && (

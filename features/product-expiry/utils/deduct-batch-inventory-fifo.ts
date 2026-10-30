@@ -4,7 +4,7 @@
  * The only code that moves lot (ProductBatch) quantities for a sale, and back
  * for a cancellation or refund (point 11). Lot choice follows
  * planBatchDeduction / planBatchRestock (plan-batch-movements.ts):
- * - sale: good lots nearest expiry first, then stock without a lot
+ * - sale: good lots nearest expiry first (never one on hold or under review), then stock without a lot
  *   (`untracked`, M9), then expired lots oldest first, held lots never; never
  *   all-or-nothing — what isn't covered is returned as `missing` so the caller
  *   can note it on the order;
@@ -24,6 +24,7 @@ import type {
   DeductBatchInventoryFifoResult,
   RestockBatchInventoryParams,
 } from '@/features/product-expiry/types';
+import { PENDING_BLOCKING_REPORT_WHERE } from '@/features/product-expiry/utils/lot-under-review';
 import { planBatchDeduction, planBatchRestock } from '@/features/product-expiry/utils/plan-batch-movements';
 
 export async function deductBatchInventoryFifo({
@@ -35,10 +36,21 @@ export async function deductBatchInventoryFifo({
   untracked,
   tx,
 }: DeductBatchInventoryFifoParams): Promise<DeductBatchInventoryFifoResult> {
-  const batches = await tx.productBatch.findMany({
+  const rows = await tx.productBatch.findMany({
     where: { variantId, branchId, quantity: { gt: 0 } },
-    select: { id: true, quantity: true, expiryDate: true, holdStatus: true },
+    select: {
+      id: true,
+      quantity: true,
+      expiryDate: true,
+      holdStatus: true,
+      adjustments: { where: PENDING_BLOCKING_REPORT_WHERE, select: { id: true }, take: 1 },
+    },
   });
+  // A lot under review (bloque 4) is skipped like a lot on hold
+  const batches = rows.map(({ adjustments, ...batch }) => ({
+    ...batch,
+    holdStatus: batch.holdStatus ?? (adjustments.length > 0 ? 'UNDER_REVIEW' : null),
+  }));
 
   const plan = planBatchDeduction({ batches, quantity: quantityToDeduct, goodCap, untracked });
 

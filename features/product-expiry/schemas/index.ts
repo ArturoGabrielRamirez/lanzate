@@ -1,5 +1,6 @@
 export {
   createBatchSchema,
+  rejectBatchAdjustmentSchema,
   declareUntrackedStockSchema,
   reconcileStockToLotsSchema,
   reportBatchSchema,
@@ -10,6 +11,7 @@ export {
 
 export type {
   CreateBatchInput,
+  RejectBatchAdjustmentInput,
   DeclareUntrackedStockInput,
   ReconcileStockToLotsInput,
   ReportBatchInput,
