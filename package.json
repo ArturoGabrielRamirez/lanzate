@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint . --fix",
     "emails:supabase": "bun scripts/build-supabase-email-templates.tsx",
+    "test:db": "bun scripts/run-db-tests.ts",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"
   },
