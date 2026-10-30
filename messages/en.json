@@ -3542,6 +3542,7 @@
     "notFoundState": {
       "title": "We could not find this page",
       "description": "The link may be mistyped or the page may no longer exist.",
+      "backToStore": "Back to the store",
       "backToDashboard": "Back to dashboard",
       "backHome": "Back to home"
     },
