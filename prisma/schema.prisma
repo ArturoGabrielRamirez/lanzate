@@ -260,6 +260,8 @@ enum NotificationType {
   BATCH_ADJUSTMENT_APPROVED
   // A MercadoPago payment needs the owner's attention: paid twice, wrong amount or currency (block 1)
   ORDER_PAYMENT_ISSUE
+  // An online order was paid via Mercado Pago (block 3, M23)
+  ORDER_PAID
 }
 
 model User {
@@ -642,6 +644,9 @@ model StoreCheckoutSettings {
   minimumOrderAmount      Decimal? @map("minimum_order_amount") @db.Decimal(10, 2)
   maximumOrderAmount      Decimal? @map("maximum_order_amount") @db.Decimal(10, 2)
   allowGuestCheckout      Boolean  @default(true) @map("allow_guest_checkout")
+  // How long an unpaid online order holds its stock (block 3)
+  reservationMinutesMercadoPago Int @default(30) @map("reservation_minutes_mercado_pago")
+  reservationHoursOther         Int @default(48) @map("reservation_hours_other")
   // PICKUP | DELIVERY
   defaultFulfillmentType  String   @default("PICKUP") @map("default_fulfillment_type")
   createdAt               DateTime @default(now()) @map("created_at")
@@ -1184,6 +1189,8 @@ model Order {
   storeCustomerId String? @map("store_customer_id") // FK futura a StoreCustomer (cuenta corriente)
   customerName    String? @map("customer_name")
   customerEmail   String? @map("customer_email")
+  // HMAC of the buyer's IP (online orders) — only to limit fake orders, never the IP itself (block 3)
+  clientIpHash    String? @map("client_ip_hash")
   customerPhone   String? @map("customer_phone")
 
   // Estados separados
@@ -1244,6 +1251,7 @@ model Order {
   @@index([clientReferenceId])
   @@index([userId])
   @@index([storeCustomerId])
+  @@index([storeId, clientIpHash, createdAt])
   @@map("orders")
 }
 
@@ -1570,6 +1578,9 @@ model InventoryReservation {
   createdAt  DateTime  @default(now()) @map("created_at")
   releasedAt DateTime? @map("released_at")
   consumedAt DateTime? @map("consumed_at")
+  // Online orders only: after this the reservation stops holding stock and the
+  // order is cancelled. null = never expires (POS seña) — block 3
+  expiresAt  DateTime? @map("expires_at")
 
   // Relations
   order   Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
@@ -1581,6 +1592,7 @@ model InventoryReservation {
   @@index([orderId])
   @@index([branchId, variantId, createdAt])
   @@index([status])
+  @@index([status, expiresAt])
   @@map("inventory_reservations")
 }
 

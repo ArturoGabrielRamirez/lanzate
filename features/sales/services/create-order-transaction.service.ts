@@ -27,6 +27,7 @@ import { getExpectedSaleEventIds } from '@/features/sales/utils/get-expected-sal
 import { buildLineCampaigns } from '@/features/sales/utils/line-campaigns'
 import { surchargeForBase } from '@/features/sales/utils/payment-surcharge'
 import { PosOrderError } from '@/features/sales/utils/pos-order-error'
+import { reservationDeadline } from '@/features/sales/utils/reservation-deadline'
 import { resolveOfflineMoment } from '@/features/sales/utils/resolve-offline-moment'
 import { validatePosPayments } from '@/features/sales/utils/validate-pos-payments'
 import { GUEST_ORDER_ERROR_MESSAGES } from '@/features/storefront/orders/constants/guest-order.messages'
@@ -367,13 +368,14 @@ export async function createOrderTransaction({
       // Sorted by variantId before locking (validateVariantAvailabilityData
       // takes a FOR UPDATE row lock) to avoid deadlocking against another
       // transaction that locks the same two variants in the opposite order.
-      const sortedItems = [...items].sort((a, b) =>
-        (a.variantId ?? '').localeCompare(b.variantId ?? '')
-      )
-      for (const item of sortedItems) {
-        if (item.variantId) {
-          await validateVariantAvailabilityData(item.variantId, item.quantity, branchId, tx)
-        }
+      // Summed per variant first (M1): the reservation below holds the sum,
+      // so validating line by line let [{v,3},{v,3}] reserve 6 of 5.
+      const quantityByVariant = new Map<string, number>()
+      for (const item of items) {
+        if (item.variantId) quantityByVariant.set(item.variantId, (quantityByVariant.get(item.variantId) ?? 0) + item.quantity)
+      }
+      for (const [variantId, quantity] of [...quantityByVariant].sort(([a], [b]) => a.localeCompare(b))) {
+        await validateVariantAvailabilityData(variantId, quantity, branchId, tx)
       }
 
       // Fetch created item IDs for reservation linking
@@ -388,6 +390,8 @@ export async function createOrderTransaction({
         orderItems: createdItems,
         items,
         branchId,
+        // Online orders hold stock for a while (block 3); a POS seña never expires
+        expiresAt: channel === 'STOREFRONT' ? reservationDeadline(selectedPaymentMethod?.method, context.settings) : null,
       })
 
       // Optional seña payment (partial) — creates PARTIALLY_PAID, no stock deduction yet

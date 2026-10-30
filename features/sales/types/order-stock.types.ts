@@ -74,3 +74,25 @@ export interface ExpiredCartLine {
   /** Units that would come from expired lots. */
   count: number
 }
+
+/** Per-store reservation deadlines (StoreCheckoutSettings, block 3). */
+export interface ReservationDeadlineSettings {
+  reservationMinutesMercadoPago: number
+  reservationHoursOther: number
+}
+
+/** An order's reservation deadline (block 3). */
+export interface OrderReservationDeadline {
+  /** null = nothing expires (POS seña, or no tracked products). */
+  expiresAt: Date | null
+  expired: boolean
+}
+
+/** What one run of the reservation expiry job did (block 3). */
+export interface ExpireReservationsResult {
+  checked: number
+  cancelled: number
+  /** Mercado Pago orders found paid while reconciling, instead of cancelled. */
+  paid: number
+  failed: number
+}

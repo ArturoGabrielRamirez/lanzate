@@ -8,6 +8,9 @@ export interface CheckoutSettingsRow {
     minimumOrderAmount: number | null;
     shippingFlatRate: number | null;
     shippingFreeAbove: number | null;
+    /** How long an unpaid online order holds its stock (block 3). */
+    reservationMinutesMercadoPago: number;
+    reservationHoursOther: number;
 }
 
 export interface UpdateCheckoutSettingsInput {
@@ -38,4 +41,10 @@ export interface UpdateShippingCheckoutSettingsInput {
 export interface UpdateMinimumOrderCheckoutSettingsInput {
     storeId: string;
     minimumOrderAmount: number | null;
+}
+
+export interface UpdateReservationDeadlinesInput {
+    storeId: string;
+    reservationMinutesMercadoPago: number;
+    reservationHoursOther: number;
 }

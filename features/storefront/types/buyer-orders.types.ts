@@ -18,6 +18,8 @@ export type BuyerOrder = {
   total: number
   currency: string
   lifecycleStatus: string
+  /** Cancelled because its reservation expired without payment (block 3). */
+  expiredUnpaid: boolean
   branch: {
     phone: string | null
     name: string

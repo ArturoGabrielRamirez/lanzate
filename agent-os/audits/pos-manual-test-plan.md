@@ -623,6 +623,26 @@ Detalle: `agent-os/audits/sales-block2-storefront-mp-redirect.md`. Necesita lo m
 | R.8 | Cobrar en el local con el link abierto | Generá el link de un pedido y, sin pagarlo, cobralo completo en el panel | Si después intentás pagar con ese link, Mercado Pago dice que venció | |
 | R.9 | QR del POS | Cobrá una venta con el QR del POS | Funciona como antes, y la página de Mercado Pago no ofrece efectivo | |
 
+## Auditoría 2026-10-28 · Bloque 3 — Reservas que vencen y pedidos falsos
+
+Detalle: `agent-os/audits/sales-block3-reservations-and-abuse.md`. Para no esperar 30 minutos, en Ajustes → Pagos → "Plazo de reserva" poné **10 minutos** para Mercado Pago y **1 hora** para el resto. La tarea corre cada 10 minutos (pg_cron), o se puede llamar a mano a `/api/sales/expire-reservations` con el secreto.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| V.1 | Aviso del checkout | En la tienda, elegí Mercado Pago y después efectivo | El aviso dice "Tenés 10 minutos…" y "Te guardamos los productos 1 hora…" | |
+| V.2 | Reservado hasta | Hacé un pedido con efectivo y abrí su seguimiento | "Te guardamos los productos hasta …" con la hora. En el panel, la tarjeta "Reserva hasta …" | |
+| V.3 | Vence y libera | Con un producto de 2 unidades, hacé un pedido de 2 y esperá a que venza | Apenas vence, el POS ya deja vender esas 2. Cuando corre la tarea, el pedido queda cancelado ("Venció sin pago" en el panel, el seguimiento y "Mis pedidos"), llega la notificación y el email al comprador | |
+| V.4 | Mercado Pago vencido | Hacé un pedido con Mercado Pago, no lo pagues y esperá a que venza | El seguimiento ya no muestra "Pagar con Mercado Pago". El link viejo no deja pagar | |
+| V.5 | Pagó justo al límite | Hacé un pedido con Mercado Pago, pagalo y apagá el webhook en Mercado Pago antes de que llegue el aviso | Cuando corre la tarea, el pedido queda **pagado**, no cancelado | |
+| V.6 | Extender | En un pedido abierto, tocá "Extender reserva" | La hora avanza el plazo del medio y el historial dice "Reserva extendida" | |
+| V.7 | Extender sin stock | Dejá vencer un pedido, vendé esas unidades en el POS y tocá "Extender reserva" | Avisa "sin stock" y no extiende | |
+| V.8 | Cobrar vencido | Dejá vencer un pedido (sin que corra la tarea) y cobralo en el panel | Si hay stock, se cobra y descuenta; si no, avisa "sin stock" | |
+| V.9 | Pago sobre cancelado | Cancelá un pedido de Mercado Pago y pagá el link viejo antes de que venza | El pedido queda cancelado, con el pago registrado, la tarjeta "Llegó un pago después de cancelar…", la notificación y el stock sin tocar | |
+| V.10 | Pedido pagado | Pagá un pedido online por Mercado Pago | Llega la notificación "Se pagó el pedido #…" | |
+| V.11 | Tope por email | Como invitado, hacé 3 pedidos sin pagar con el mismo email y probá un 4.º | El 4.º dice "Ya tenés pedidos pendientes de pago en esta tienda…" | |
+| V.12 | Líneas repetidas | (técnico) Mandá a mano un pedido con dos líneas del mismo producto que juntas superan el stock | Se rechaza por stock | |
+| V.13 | Seña del POS | Hacé una seña en el POS | Nunca vence: no aparece "Reserva hasta" y la tarea no la toca | |
+
 ---
 
 ## Cruce POS ↔ tienda online

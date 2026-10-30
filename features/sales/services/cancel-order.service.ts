@@ -7,6 +7,7 @@ import { STOCK_TRANSACTION_OPTIONS } from '@/features/global/constants/transacti
 import { insertActivityLog } from '@/features/global/data/insert-activity-log.data'
 import { cancelOrderFulfillmentsData } from '@/features/sales/data/cancel-order-fulfillments.data'
 import { insertOrderEventData } from '@/features/sales/data/insert-order-event.data'
+import { lockOrderForUpdateData } from '@/features/sales/data/lock-order-for-update.data'
 import { releaseOrderReservations } from '@/features/sales/data/release-order-reservations.data'
 import { restockOrderInventoryData } from '@/features/sales/data/restock-order-inventory.data'
 import { updateOrderCancelledData } from '@/features/sales/data/update-order-cancelled.data'
@@ -41,6 +42,10 @@ export async function cancelOrderService(input: CancelOrderInput) {
 
   const txResult = await prisma
     .$transaction(async (tx) => {
+      // Same lock as charging the order (M4): a cancel and a payment at the
+      // same instant are serialized, so the second one sees what the first did
+      await lockOrderForUpdateData(tx, orderId)
+
       // Fetch with guards — orchestration-level read, accepted pattern in services
       const order = await tx.order.findUnique({
         where: { id: orderId },
@@ -121,8 +126,9 @@ export async function cancelOrderService(input: CancelOrderInput) {
   // A cancelled order stops taking Mercado Pago payments (block 2, A5)
   if (!txResult.alreadyCancelled) await retireOrderMpPaymentLinksService(orderId)
 
-  // Fire-and-forget activity log — only when the order was actually cancelled now
-  if (!txResult.alreadyCancelled) {
+  // Fire-and-forget activity log — only when the order was actually cancelled
+  // now, by someone (its userId is a required FK; the system has no user)
+  if (!txResult.alreadyCancelled && cancelledByUserId) {
     try {
       void insertActivityLog({
         userId: cancelledByUserId,

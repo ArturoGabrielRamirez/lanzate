@@ -59,13 +59,29 @@ select cron.schedule(
   );
   $$
 );
+
+-- Bloque 3: cancela los pedidos online vencidos sin pago (5 minutos después
+-- de la conciliación, así un pago que llegó tarde se cobra antes)
+select cron.schedule(
+  'expire-reservations',
+  '5-59/10 * * * *',
+  $$
+  select net.http_get(
+    url := 'https://<dominio>/api/sales/expire-reservations',
+    headers := jsonb_build_object(
+      'x-internal-secret',
+      (select decrypted_secret from vault.decrypted_secrets where name = 'mp_reconcile_secret')
+    )
+  );
+  $$
+);
 ```
 
 Para revisarlo:
 - `select * from cron.job_run_details order by start_time desc limit 5;`
-- en los logs de Vercel, buscar `[reconcile-mp]`.
+- en los logs de Vercel, buscar `[reconcile-mp]` y `[expire-reservations]`.
 
-Para sacarlo: `select cron.unschedule('reconcile-mp-payments');`.
+Para sacarlas: `select cron.unschedule('reconcile-mp-payments');` y `select cron.unschedule('expire-reservations');`.
 
 ## Objetivo
 

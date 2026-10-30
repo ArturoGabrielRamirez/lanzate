@@ -7,6 +7,7 @@ import {
 } from '@/features/marketplace/constants/mp-payment-link.constants'
 import { createMpPaymentLinkService } from '@/features/marketplace/services/create-mp-payment-link.service'
 import { expireMpPaymentLinkService } from '@/features/marketplace/services/expire-mp-payment-link.service'
+import { getOrderReservationDeadlineData } from '@/features/sales/data/get-order-reservation-deadline.data'
 import type { SelectedPaymentMethodSnapshot } from '@/features/sales/types/order-creation.types'
 import { GUEST_ORDER_ERROR_MESSAGES } from '@/features/storefront/orders/constants/guest-order.messages'
 import type { StorefrontMpPaymentLink } from '@/features/storefront/orders/types/storefront-mp-payment.types'
@@ -32,7 +33,8 @@ export function isStorefrontMpLinkError(error: unknown): error is Error {
  * - it charges that balance, not the total (a deposit paid in the store
  *   isn't charged again), with the surcharge already in the total;
  * - a still-valid link for the same amount is reused; otherwise the old ones
- *   are expired (their rows CANCELLED) and a new 30-minute link is created.
+ *   are expired (their rows CANCELLED) and a new one is created, valid until
+ *   the order's reservation expires (block 3; 30 minutes when nothing expires).
  * Before, any order could get a link for its full total, whatever the buyer
  * had chosen — e.g. pick transfer (no surcharge), then pay by card.
  */
@@ -59,6 +61,11 @@ export async function getStorefrontMpPaymentLinkService(orderId: string, subdoma
 
   const balanceCents = toCents(order.total) - toCents(order.paidTotal)
   if (balanceCents <= 0) throw new StorefrontMpLinkError(GUEST_ORDER_ERROR_MESSAGES.MP_ORDER_ALREADY_PAID)
+
+  // The link lasts as long as the reservation (block 3): an expired one can't be paid
+  const deadline = await getOrderReservationDeadlineData(order.id, now)
+  if (deadline.expired) throw new StorefrontMpLinkError(GUEST_ORDER_ERROR_MESSAGES.MP_ORDER_EXPIRED)
+  const linkExpiresAt = deadline.expiresAt ?? new Date(now.getTime() + STOREFRONT_MP_LINK_TTL_MS)
 
   const openRows = await prisma.orderPayment.findMany({
     where: { orderId: order.id, method: 'MERCADOPAGO', status: { in: ['PENDING', 'FAILED'] }, mpPreferenceId: { not: null } },
@@ -88,7 +95,7 @@ export async function getStorefrontMpPaymentLinkService(orderId: string, subdoma
       title: `${order.store.name} - Pedido #${String(order.saleNumber).padStart(4, '0')}`,
       itemId: order.id,
       externalReference: order.id,
-      expiresAt: new Date(now.getTime() + STOREFRONT_MP_LINK_TTL_MS),
+      expiresAt: linkExpiresAt,
       backUrls: { success: backUrl('success'), pending: backUrl('pending'), failure: backUrl('failure') },
     })
   } catch (error) {

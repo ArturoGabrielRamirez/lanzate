@@ -349,6 +349,11 @@ export interface MinimumOrderCardProps {
     checkoutSettings: CheckoutSettingsRow;
 }
 
+export interface ReservationDeadlinesCardProps {
+    storeId: string;
+    checkoutSettings: CheckoutSettingsRow;
+}
+
 export interface BranchPaymentCardProps {
     branch: BranchWithPaymentMethods;
     storeId: string;

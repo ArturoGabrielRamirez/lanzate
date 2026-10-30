@@ -3,6 +3,7 @@ import { Prisma } from '@prisma/client'
 import { getUnsellableBatchQuantitiesData } from '@/features/product-expiry/data/get-unsellable-batch-quantities.data'
 import { computeSellableStock } from '@/features/product-expiry/utils/plan-batch-movements'
 import type { PosStockAvailability } from '@/features/sales/types/order-stock.types'
+import { LIVE_RESERVATION_SQL } from '@/features/sales/utils/active-reservation'
 import { prisma } from '@/lib/prisma'
 
 /**
@@ -32,7 +33,7 @@ export async function getStockAvailabilityBatchData(
     }),
     prisma.$queryRaw<{ variant_id: string; reserved: bigint | number }[]>(
       Prisma.sql`SELECT variant_id, COALESCE(SUM(quantity), 0) AS reserved FROM inventory_reservations
-                 WHERE variant_id IN (${Prisma.join(ids)}) AND branch_id = ${branchId} AND status = 'ACTIVE'
+                 WHERE variant_id IN (${Prisma.join(ids)}) AND branch_id = ${branchId} AND ${LIVE_RESERVATION_SQL}
                  GROUP BY variant_id`
     ),
   ])

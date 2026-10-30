@@ -148,5 +148,7 @@ export type ExtendedOrderEventPayload =
         | { stockWarnings: StockWarning[] }
         | { surchargeChange: { from: number; to: number } }
         /** A MercadoPago payment the owner has to look at (block 1). */
-        | { paymentIssues: MpPaymentIssue[] };
+        | { paymentIssues: MpPaymentIssue[] }
+        /** Reservation deadline moved by "Extender reserva" (block 3). */
+        | { reservationExtended: { until: string; wasExpired: boolean } };
     };

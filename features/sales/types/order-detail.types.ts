@@ -268,6 +268,20 @@ export interface VerifyMpPaymentButtonProps {
   orderId: string;
 }
 
+export interface OrderReservationFetcherProps {
+  orderId: string;
+  storeId: string;
+  canUpdateOrders: boolean;
+}
+
+export interface OrderReservationCardProps {
+  orderId: string;
+  /** ISO date the reservation holds stock until. */
+  expiresAt: string;
+  expired: boolean;
+  canUpdateOrders: boolean;
+}
+
 export interface OrderStatusTimelineProps {
   events: Order['events'];
   lifecycleStatus: Order['lifecycleStatus'];

@@ -27,6 +27,9 @@ export type CheckoutFormProps = {
   taxRate: number
   /** Minimum products amount after discounts, null = none. */
   minimumOrderAmount: number | null
+  /** How long an unpaid order holds its stock, shown before confirming (block 3). */
+  reservationMinutesMercadoPago: number
+  reservationHoursOther: number
 }
 
 export type CheckoutOrderSummaryProps = {

@@ -1,3 +1,5 @@
+import { RESERVATION_EXPIRED_REASON } from '@/features/sales/constants/reservation-expiry.constants'
+import { getOrderReservationDeadlineData } from '@/features/sales/data/get-order-reservation-deadline.data'
 import type { SelectedPaymentMethodSnapshot } from '@/features/sales/types/order-creation.types'
 import { getLineCampaigns } from '@/features/sales/utils/line-campaigns'
 import { buildReceiptLines } from '@/features/sales/utils/receipt-lines'
@@ -30,6 +32,7 @@ export async function getStorefrontOrderTrackingData(
       total: true,
       paidTotal: true,
       selectedPaymentMethod: true,
+      cancellation: { select: { reasonCode: true } },
       userId: true,
       customerEmail: true,
       branch: { select: { id: true, name: true, phone: true, paymentMethods: true } },
@@ -64,6 +67,7 @@ export async function getStorefrontOrderTrackingData(
 
   const selected = order.selectedPaymentMethod as SelectedPaymentMethodSnapshot | null
   const balanceDue = Math.max(0, Math.round((order.total.toNumber() - order.paidTotal.toNumber()) * 100) / 100)
+  const deadline = order.lifecycleStatus === 'OPEN' ? await getOrderReservationDeadlineData(order.id) : null
 
   let paymentMethod: OrderTrackingData['paymentMethod'] = null
 
@@ -130,7 +134,11 @@ export async function getStorefrontOrderTrackingData(
     total: order.total.toNumber(),
     canClaimAccount: order.userId === null && Boolean(order.customerEmail),
     balanceDue,
-    canPayWithMercadoPago: order.lifecycleStatus === 'OPEN' && balanceDue > 0 && selected?.method === 'MERCADOPAGO',
+    canPayWithMercadoPago:
+      order.lifecycleStatus === 'OPEN' && balanceDue > 0 && selected?.method === 'MERCADOPAGO' && !deadline?.expired,
+    // "Reservado hasta…" while it holds stock; "Venció sin pago" once the job cancelled it (block 3)
+    reservationExpiresAt: balanceDue > 0 && deadline?.expiresAt && !deadline.expired ? deadline.expiresAt.toISOString() : null,
+    expiredUnpaid: order.lifecycleStatus === 'CANCELLED' && order.cancellation?.reasonCode === RESERVATION_EXPIRED_REASON,
     // Same lines as the receipt: list price per line + discount (and campaign) below.
     // Campaign names are resolved here so the buyer never receives event metadata.
     items: receipt.lines.map((line, index) => ({

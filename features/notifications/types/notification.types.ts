@@ -30,10 +30,18 @@ export interface OrderPaymentIssuePayload {
   storeName: string;
   orderId: string;
   orderNumber: string;
-  issue: 'DUPLICATE_PAYMENT' | 'AMOUNT_MISMATCH' | 'CURRENCY_MISMATCH';
+  issue: 'DUPLICATE_PAYMENT' | 'AMOUNT_MISMATCH' | 'CURRENCY_MISMATCH' | 'PAID_AFTER_CANCEL';
   expected: number | null;
   received: number | null;
   currency: string | null;
+}
+
+export interface OrderPaidPayload {
+  storeId: string;
+  storeName: string;
+  orderId: string;
+  orderNumber: string;
+  total: number;
 }
 
 export interface ProductCreatedPayload {

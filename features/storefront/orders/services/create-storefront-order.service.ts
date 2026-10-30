@@ -2,13 +2,16 @@ import { createOrderTransaction } from '@/features/sales/services/create-order-t
 import { withSaleNumberRetry } from '@/features/sales/utils/with-sale-number-retry'
 import { GUEST_ORDER_ERROR_MESSAGES } from '@/features/storefront/orders/constants/guest-order.messages'
 import { getStorefrontOrderResultData } from '@/features/storefront/orders/data/get-storefront-order-result.data'
+import { checkStorefrontOrderLimitsService } from '@/features/storefront/orders/services/check-storefront-order-limits.service'
 import type {
   CreateStorefrontOrderInput,
+  CreateStorefrontOrderOptions,
   CreateStorefrontOrderResult,
 } from '@/features/storefront/orders/types/create-storefront-order.types'
 import { mapStorefrontOrderInput } from '@/features/storefront/orders/utils/map-storefront-order-input'
 import { isStoreOwnerPendingDeletionData } from '@/features/stores/data/is-store-owner-pending-deletion.data'
 import { isStorefrontEnabledData } from '@/features/stores/data/is-storefront-enabled.data'
+import { prisma } from '@/lib/prisma'
 
 const MAX_RETRIES = 5
 
@@ -31,7 +34,8 @@ const MAX_RETRIES = 5
  */
 export async function createStorefrontOrderService(
   userId: string | null,
-  input: CreateStorefrontOrderInput
+  input: CreateStorefrontOrderInput,
+  options: CreateStorefrontOrderOptions = {},
 ): Promise<CreateStorefrontOrderResult> {
   const { storeId, clientReferenceId } = input
   const findExisting = clientReferenceId ? () => getStorefrontOrderResultData(storeId, clientReferenceId) : null
@@ -57,9 +61,14 @@ export async function createStorefrontOrderService(
     throw new Error(GUEST_ORDER_ERROR_MESSAGES.STORE_PENDING_DELETION)
   }
 
+  // Against fake orders that empty the store (block 3): a retry with the same
+  // clientReferenceId already returned above, so it never counts against itself
+  const clientIpHash = options.clientIpHash ?? null
+  await checkStorefrontOrderLimitsService({ storeId, userId, customerEmail: input.customerEmail, clientIpHash })
+
   const orderInput = mapStorefrontOrderInput(input)
 
-  return withSaleNumberRetry({
+  const created = await withSaleNumberRetry({
     run: async () => {
       const result = await createOrderTransaction({ channel: 'STOREFRONT', actorUserId: userId, orderInput })
       return {
@@ -75,4 +84,7 @@ export async function createStorefrontOrderService(
     maxRetries: MAX_RETRIES,
     failureMessage: 'Failed to create storefront order after retries',
   })
+
+  if (clientIpHash) await prisma.order.update({ where: { id: created.orderId }, data: { clientIpHash } })
+  return created
 }

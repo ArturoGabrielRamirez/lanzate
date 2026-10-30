@@ -65,6 +65,8 @@ mock.module('@/lib/prisma', () => ({
   prisma: {
     $transaction: mock(async (fn: (tx: unknown) => Promise<unknown>) =>
       fn({
+        // cancelOrderService locks the order first (block 3, M4)
+        $executeRaw: mock(async () => 1),
         order: { findUnique: mockFindUnique },
       })
     ),
@@ -79,6 +81,8 @@ mock.module('@/lib/prisma', () => ({
     orderFulfillment: {
       findUnique: mock(async () => null),
     },
+    // retireOrderMpPaymentLinksService (block 2): no Mercado Pago links here
+    orderPayment: { findMany: mock(async () => []) },
   },
 }))
 

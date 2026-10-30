@@ -7,6 +7,7 @@ import { PaymentsMinimumsTaxesSection } from "@/features/stores/components/setti
 import { PaymentsMinimumsTaxesSkeleton } from "@/features/stores/components/settings/payments/payments-minimums-taxes-skeleton";
 import { PaymentsPaymentSettingsSection } from "@/features/stores/components/settings/payments/payments-payment-settings-section";
 import { PaymentsPaymentSettingsSkeleton } from "@/features/stores/components/settings/payments/payments-payment-settings-skeleton";
+import { PaymentsReservationDeadlinesSection } from "@/features/stores/components/settings/payments/payments-reservation-deadlines-section";
 import { PaymentsShippingSettingsSection } from "@/features/stores/components/settings/payments/payments-shipping-settings-section";
 import { PaymentsShippingSettingsSkeleton } from "@/features/stores/components/settings/payments/payments-shipping-settings-skeleton";
 import { StoreAccessDenied } from "@/features/stores/components/store-access-denied";
@@ -49,6 +50,9 @@ export default async function StorePaymentsPage({ params }: StorefrontPageProps)
         </Suspense>
         <Suspense fallback={<PaymentsMinimumsTaxesSkeleton />}>
           <PaymentsMinimumsTaxesSection storeId={storeId} />
+        </Suspense>
+        <Suspense fallback={null}>
+          <PaymentsReservationDeadlinesSection storeId={storeId} />
         </Suspense>
       </div>
     </PaymentsAccordionProvider>

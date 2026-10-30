@@ -153,7 +153,8 @@ async function reserveOnline(variantId: string, productId: string, quantity: num
     items: [{ variantId, productId, quantity }],
     fulfillment: { type: 'PICKUP' },
     customerName: 'Comprador',
-    customerEmail: 'comprador@example.com',
+    // A new buyer each time: block 3 allows 3 unpaid online orders per email
+    customerEmail: `comprador-${crypto.randomUUID()}@example.com`,
   })
 }
 

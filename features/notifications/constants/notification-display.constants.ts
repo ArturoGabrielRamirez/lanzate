@@ -1,4 +1,5 @@
 import {
+  BadgeCheck,
   Ban,
   CheckCircle2,
   ClipboardList,
@@ -39,4 +40,5 @@ export const NOTIFICATION_DISPLAY: Record<NotificationType, { icon: LucideIcon; 
   BATCH_ADJUSTMENT_SUBMITTED: { icon: ClipboardList, variant: 'warning' },
   BATCH_ADJUSTMENT_APPROVED: { icon: CheckCircle2, variant: 'success' },
   ORDER_PAYMENT_ISSUE: { icon: CreditCard, variant: 'warning' },
+  ORDER_PAID: { icon: BadgeCheck, variant: 'success' },
 };

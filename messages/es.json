@@ -872,7 +872,8 @@
       "refundItemNotInOrder": "Uno de los productos a devolver no es de esta venta.",
       "refundItemQuantityExceeded": "De \"{product}\" quedan {remaining} unidades por devolver.",
       "mpNotConnected": "La tienda no tiene Mercado Pago conectado",
-      "mpUnavailable": "Mercado Pago no respondió. Probá de nuevo en un rato"
+      "mpUnavailable": "Mercado Pago no respondió. Probá de nuevo en un rato",
+      "reservationNotExtendable": "Solo se puede extender la reserva de un pedido online abierto y sin pagar."
     },
     "guestOrder": {
       "failed": "No se pudo crear el pedido. Por favor intentá nuevamente.",
@@ -884,7 +885,11 @@
       "storefrontClosed": "La tienda online está cerrada por el momento.",
       "mpOrderNotPayable": "Este pedido ya no se puede pagar con Mercado Pago.",
       "mpOrderAlreadyPaid": "Este pedido ya está pagado.",
-      "mpNotSelected": "Este pedido no se paga con Mercado Pago."
+      "mpNotSelected": "Este pedido no se paga con Mercado Pago.",
+      "mpOrderExpired": "Este pedido venció: la reserva terminó y los productos se liberaron.",
+      "tooManyPendingOrders": "Ya tenés pedidos pendientes de pago en esta tienda. Pagalos o esperá a que venzan antes de hacer otro.",
+      "tooManyOrders": "Hiciste demasiados pedidos seguidos. Probá de nuevo más tarde.",
+      "botDetected": "No pudimos verificar tu navegador. Recargá la página y probá de nuevo."
     },
     "employees": {
       "limitReached": {
@@ -969,7 +974,8 @@
       "fetched": "Orden obtenida exitosamente",
       "updated": "Orden actualizada exitosamente",
       "mpPaymentVerified": "El pago está aprobado en Mercado Pago y quedó registrado",
-      "mpPaymentStillPending": "Mercado Pago todavía no tiene un pago aprobado para este pedido"
+      "mpPaymentStillPending": "Mercado Pago todavía no tiene un pago aprobado para este pedido",
+      "reservationExtended": "Reserva extendida"
     },
     "employees": {
       "invitationCancelled": "Invitación cancelada.",
@@ -2047,6 +2053,23 @@
           "commissionNoFee": "Sin comisión (plan PRO)",
           "viewAccountButton": "Ver cuenta",
           "commissionTooltip": "Solo aplica al QR generado en caja. Efectivo, transferencia y alias no tienen comisión. Con plan PRO o ENTERPRISE esta comisión no aplica."
+        },
+        "reservationDeadlines": {
+          "title": "Plazo de reserva",
+          "description": "Cuánto tiempo un pedido online sin pagar aparta el stock. Al vencer, se cancela solo y los productos se liberan. Vale para los pedidos nuevos.",
+          "mercadoPago": {
+            "label": "Mercado Pago (minutos)",
+            "description": "Lo mismo que dura el link de pago."
+          },
+          "other": {
+            "label": "Otros medios (horas)",
+            "description": "Pago al retirar, transferencia o efectivo."
+          },
+          "decrease": "Restar",
+          "increase": "Sumar",
+          "save": "Guardar",
+          "saveSuccess": "Plazos guardados",
+          "saveError": "No se pudieron guardar los plazos"
         }
       },
       "pos": {
@@ -3718,7 +3741,8 @@
         "PRODUCT_CREATED": "Se creó el producto {productName} en {storeName}",
         "BATCH_ADJUSTMENT_SUBMITTED": "Hay un ajuste de lote pendiente de aprobar en {storeName}",
         "BATCH_ADJUSTMENT_APPROVED": "Tu ajuste de lote fue aprobado en {storeName}",
-        "ORDER_PAYMENT_ISSUE": "{issue, select, DUPLICATE_PAYMENT {El pedido #{orderNumber} de {storeName} se pagó dos veces por Mercado Pago: devolvé uno de los pagos} AMOUNT_MISMATCH {El pago de Mercado Pago del pedido #{orderNumber} de {storeName} no coincide con el total: revisalo} other {Un pago de Mercado Pago del pedido #{orderNumber} de {storeName} llegó en otra moneda y no se registró}}"
+        "ORDER_PAYMENT_ISSUE": "{issue, select, DUPLICATE_PAYMENT {El pedido #{orderNumber} de {storeName} se pagó dos veces por Mercado Pago: devolvé uno de los pagos} AMOUNT_MISMATCH {El pago de Mercado Pago del pedido #{orderNumber} de {storeName} no coincide con el total: revisalo} CURRENCY_MISMATCH {Un pago de Mercado Pago del pedido #{orderNumber} de {storeName} llegó en otra moneda y no se registró} PAID_AFTER_CANCEL {Se pagó por Mercado Pago el pedido #{orderNumber} de {storeName}, que ya estaba cancelado: devolvelo o reactivalo} other {Revisá el pago de Mercado Pago del pedido #{orderNumber} de {storeName}}}",
+        "ORDER_PAID": "Se pagó el pedido #{orderNumber} en {storeName}"
       }
     },
     "detailsItem": {
@@ -3804,7 +3828,8 @@
       "OPEN": "En curso",
       "COMPLETED": "Completado",
       "CANCELLED": "Cancelado",
-      "QUOTE": "Presupuesto"
+      "QUOTE": "Presupuesto",
+      "EXPIRED_UNPAID": "Venció sin pago"
     },
     "paymentStatus": {
       "PAID": "Pagada",
@@ -3916,7 +3941,9 @@
           "REFUNDED": "Reembolso procesado",
           "NOTE_ADDED": "Nota agregada",
           "NOTE_STOCK": "Aviso de stock",
-          "NOTE_PAYMENT_ISSUE": "Aviso de pago"
+          "NOTE_PAYMENT_ISSUE": "Aviso de pago",
+          "NOTE_RESERVATION_EXTENDED": "Reserva extendida",
+          "CANCELLED_EXPIRED": "Venció sin pago"
         },
         "steps": {
           "PAYMENT_UPDATED": "Cobro pendiente",
@@ -4061,7 +4088,15 @@
         "DUPLICATE_PAYMENT": "Llegó un segundo pago aprobado ({received}). Los dos quedaron registrados: devolvé uno con \"Reembolsar\".",
         "AMOUNT_MISMATCH": "Mercado Pago cobró {received} y se esperaba {expected}. Quedó registrado lo que entró.",
         "CURRENCY_MISMATCH": "Un pago llegó en {currency} y no se registró. Revisalo en tu cuenta de Mercado Pago.",
-        "paymentId": "Pago de Mercado Pago {id}"
+        "paymentId": "Pago de Mercado Pago {id}",
+        "PAID_AFTER_CANCEL": "Llegó un pago ({received}) después de cancelar el pedido. Quedó registrado sin descontar stock: devolvelo con \"Reembolsar\" o reactivá el pedido."
+      },
+      "reservation": {
+        "title": "Reserva hasta {time}",
+        "hint": "Si no se paga antes, el pedido se cancela y el stock se libera.",
+        "expiredTitle": "La reserva venció",
+        "expiredHint": "El stock ya está liberado y el pedido se va a cancelar en unos minutos. Si el cliente todavía lo quiere, extendé la reserva.",
+        "extend": "Extender reserva"
       }
     },
     "paymentMethod": {
@@ -5656,7 +5691,8 @@
         "loading": "Procesando...",
         "placeOrder": "Confirmar pedido",
         "proceedToPayment": "Ir al pago",
-        "mpRedirectNotice": "Vas a pagar en Mercado Pago, con el medio que elijas ahí. Tenés 30 minutos para completar el pago; si no, lo podés retomar desde tu pedido."
+        "mpRedirectNotice": "Vas a pagar en Mercado Pago, con el medio que elijas ahí. Tenés {minutes} minutos para completar el pago; si no, el pedido se cancela y los productos se liberan.",
+        "reservationNotice": "Te guardamos los productos {hours, plural, one {# hora} other {# horas}}. Si no pagás o retirás antes, el pedido se cancela."
       },
       "confirmationDialog": {
         "title": "Confirmar pedido",
@@ -5766,7 +5802,8 @@
         "cancelledAgo": "Pedido cancelado hace {time}",
         "refundedAgo": "Reembolso procesado hace {time}",
         "refresh": "Actualizar",
-        "refreshing": "Actualizando..."
+        "refreshing": "Actualizando...",
+        "expiredUnpaidAgo": "Pedido vencido sin pago hace {time}"
       },
       "pageHeader": {
         "title": "Pedido #{num}",
@@ -5786,6 +5823,10 @@
           "processing": "Tu pago se está procesando. Te avisamos acá apenas se acredite.",
           "failed": "El pago no se completó. Podés intentar de nuevo."
         }
+      },
+      "reservation": {
+        "until": "Te guardamos los productos hasta el {time}.",
+        "expired": "Este pedido venció sin pago: los productos volvieron a estar a la venta. Si todavía los querés, hacé un pedido nuevo."
       }
     },
     "myOrders": {

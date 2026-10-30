@@ -10,6 +10,7 @@ import { fireNotification } from '@/features/notifications/utils/fire-notificati
 import { createOrderRefundData } from '@/features/sales/data/create-order-refund.data'
 import { deductOrderStockData } from '@/features/sales/data/deduct-order-stock.data'
 import { findOrderPaymentForMpPaymentData } from '@/features/sales/data/find-order-payment-for-mp-payment.data'
+import { hasSaleDeductionData } from '@/features/sales/data/has-sale-deduction.data'
 import { insertOrderEventData } from '@/features/sales/data/insert-order-event.data'
 import { lockOrderForUpdateData } from '@/features/sales/data/lock-order-for-update.data'
 import { markWebhookEventErrorData } from '@/features/sales/data/mark-webhook-event-error.data'
@@ -107,6 +108,7 @@ export async function applyMpPaymentToOrderService(input: ApplyMpPaymentInput): 
 
   const issues: { orderId: string; saleNumber: number; issue: MpPaymentIssue }[] = []
   let chargeback: OrderChargebackDetails | null = null
+  let paidOrder: { orderId: string; saleNumber: number; total: number } | null = null
 
   const outcome = await prisma.$transaction(async (tx): Promise<ApplyMpPaymentOutcome> => {
     await lockOrderForUpdateData(tx, match.orderId)
@@ -275,19 +277,31 @@ export async function applyMpPaymentToOrderService(input: ApplyMpPaymentInput): 
       data: { status: 'CANCELLED' },
     })
 
-    // Same deduction path as every other sale (point 11). The money already
-    // moved, so missing stock never blocks the capture — it's noted on the order.
-    await deductOrderStockData({
-      tx,
-      orderId: order.id,
-      branchId: order.branchId,
-      createdByUserId: null,
-      tolerateShortStock: true,
-      reservedOnly: true,
-    })
+    if (order.lifecycleStatus === 'CANCELLED') {
+      // Paid after the order was cancelled (M23): the money is in, so the
+      // payment is recorded, but nothing leaves the stock — its reservation
+      // was already released. The owner decides: refund it or reopen the order.
+      await noteIssue({ code: 'PAID_AFTER_CANCEL', mpPaymentId, received: mpPayment.transaction_amount, currency: row.currency })
+    } else if (!(await hasSaleDeductionData(tx, order.id))) {
+      // Same deduction path as every other sale (point 11). The money already
+      // moved, so missing stock never blocks the capture — it's noted on the
+      // order. Skipped when the sale already deducted (paid in the store at the
+      // same time, M2): the order lock above makes that check reliable.
+      await deductOrderStockData({
+        tx,
+        orderId: order.id,
+        branchId: order.branchId,
+        createdByUserId: null,
+        tolerateShortStock: true,
+        reservedOnly: true,
+      })
+    }
 
     const newPaymentStatus = await recalculateOrderPaymentStatus(tx, order.id)
-    await maybeCompleteOrderLifecycle(tx, order.id)
+    if (order.lifecycleStatus !== 'CANCELLED') await maybeCompleteOrderLifecycle(tx, order.id)
+    if (newPaymentStatus === 'PAID' && order.channel === 'STOREFRONT' && order.lifecycleStatus !== 'CANCELLED') {
+      paidOrder = { orderId: order.id, saleNumber: order.saleNumber, total: order.total.toNumber() }
+    }
     const after = await tx.order.findUniqueOrThrow({ where: { id: order.id }, select: { paidTotal: true } })
     await insertOrderEventData(
       tx,
@@ -342,6 +356,17 @@ export async function applyMpPaymentToOrderService(input: ApplyMpPaymentInput): 
         received: issue.received ?? null,
         currency: issue.currency ?? null,
       },
+      permission: 'can_update_orders',
+    })
+  }
+
+  // An online order just got fully paid (M23): the owner hears about it
+  const paid = paidOrder as { orderId: string; saleNumber: number; total: number } | null
+  if (paid) {
+    fireNotification({
+      storeId,
+      type: 'ORDER_PAID',
+      payload: { orderId: paid.orderId, orderNumber: String(paid.saleNumber), total: paid.total },
       permission: 'can_update_orders',
     })
   }

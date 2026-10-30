@@ -18,7 +18,7 @@ import { isVariantInventoryTracked } from '@/features/storefront/orders/data/get
 export async function reserveOrderInventoryData(
   input: ReserveOrderInventoryDataInput
 ): Promise<void> {
-  const { tx, orderId, orderItems, items, branchId } = input
+  const { tx, orderId, orderItems, items, branchId, expiresAt = null } = input
 
   // Build map: productId+variantId → orderItemId (for linking reservation to item)
   const orderItemIdMap = new Map(
@@ -41,6 +41,7 @@ export async function reserveOrderInventoryData(
       branchId,
       variantId,
       quantity,
+      expiresAt,
     })
   }
 }

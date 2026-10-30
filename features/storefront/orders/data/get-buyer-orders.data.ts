@@ -1,3 +1,4 @@
+import { RESERVATION_EXPIRED_REASON } from '@/features/sales/constants/reservation-expiry.constants'
 import { STOREFRONT_PAGE_SIZE } from '@/features/storefront/constants/pagination.constants'
 import type { BuyerOrdersResult } from '@/features/storefront/types/buyer-orders.types'
 import { prisma } from '@/lib/prisma'
@@ -32,6 +33,7 @@ export async function getBuyerOrdersData(
         total: true,
         currency: true,
         lifecycleStatus: true,
+        cancellation: { select: { reasonCode: true } },
         branch: {
           select: { phone: true, name: true },
         },
@@ -48,6 +50,7 @@ export async function getBuyerOrdersData(
       total: o.total.toNumber(),
       currency: o.currency,
       lifecycleStatus: o.lifecycleStatus,
+      expiredUnpaid: o.lifecycleStatus === 'CANCELLED' && o.cancellation?.reasonCode === RESERVATION_EXPIRED_REASON,
       branch: {
         phone: o.branch.phone ?? null,
         name: o.branch.name,

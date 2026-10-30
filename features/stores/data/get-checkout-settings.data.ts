@@ -13,6 +13,8 @@ const SELECT = {
     minimumOrderAmount: true,
     shippingFlatRate: true,
     shippingFreeAbove: true,
+    reservationMinutesMercadoPago: true,
+    reservationHoursOther: true,
 } as const;
 
 type RawRow = Prisma.StoreCheckoutSettingsGetPayload<{ select: typeof SELECT }>;

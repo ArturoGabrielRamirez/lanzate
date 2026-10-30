@@ -868,7 +868,8 @@
       "refundItemNotInOrder": "One of the products to return is not part of this sale.",
       "refundItemQuantityExceeded": "\"{product}\" has {remaining} units left to return.",
       "mpNotConnected": "The store has no Mercado Pago account connected",
-      "mpUnavailable": "Mercado Pago didn't respond. Try again in a while"
+      "mpUnavailable": "Mercado Pago didn't respond. Try again in a while",
+      "reservationNotExtendable": "Only an open, unpaid online order's reservation can be extended."
     },
     "guestOrder": {
       "failed": "Couldn't create the order. Please try again.",
@@ -880,7 +881,11 @@
       "storefrontClosed": "The online store is closed for now.",
       "mpOrderNotPayable": "This order can no longer be paid with Mercado Pago.",
       "mpOrderAlreadyPaid": "This order is already paid.",
-      "mpNotSelected": "This order isn't paid with Mercado Pago."
+      "mpNotSelected": "This order isn't paid with Mercado Pago.",
+      "mpOrderExpired": "This order expired: its reservation ended and the products were released.",
+      "tooManyPendingOrders": "You already have unpaid orders at this store. Pay them or wait for them to expire before placing another one.",
+      "tooManyOrders": "Too many orders in a row. Try again later.",
+      "botDetected": "We couldn't verify your browser. Reload the page and try again."
     },
     "saleEvents": {
       "unauthorized": "You do not have permission to perform this action",
@@ -991,7 +996,8 @@
       "refunded": "Refund processed successfully",
       "updated": "Order updated successfully",
       "mpPaymentVerified": "The payment is approved in Mercado Pago and was recorded",
-      "mpPaymentStillPending": "Mercado Pago has no approved payment for this order yet"
+      "mpPaymentStillPending": "Mercado Pago has no approved payment for this order yet",
+      "reservationExtended": "Reservation extended"
     },
     "storefrontMp": {
       "linkReady": "Payment link ready",
@@ -2038,6 +2044,23 @@
           "commissionNoFee": "No fee (PRO plan)",
           "viewAccountButton": "View account",
           "commissionTooltip": "Only applies to QR generated at checkout. Cash, transfers, and alias have no fee. PRO and ENTERPRISE plans are exempt from this commission."
+        },
+        "reservationDeadlines": {
+          "title": "Reservation time",
+          "description": "How long an unpaid online order holds its stock. When it runs out, the order is cancelled and the products released. Applies to new orders.",
+          "mercadoPago": {
+            "label": "Mercado Pago (minutes)",
+            "description": "The same as the payment link lasts."
+          },
+          "other": {
+            "label": "Other methods (hours)",
+            "description": "Pay at pickup, transfer or cash."
+          },
+          "decrease": "Decrease",
+          "increase": "Increase",
+          "save": "Save",
+          "saveSuccess": "Times saved",
+          "saveError": "The times couldn't be saved"
         }
       },
       "pos": {
@@ -3714,7 +3737,8 @@
         "PRODUCT_CREATED": "Product {productName} was created at {storeName}",
         "BATCH_ADJUSTMENT_SUBMITTED": "A batch adjustment is pending approval at {storeName}",
         "BATCH_ADJUSTMENT_APPROVED": "Your batch adjustment was approved at {storeName}",
-        "ORDER_PAYMENT_ISSUE": "{issue, select, DUPLICATE_PAYMENT {Order #{orderNumber} at {storeName} was paid twice via Mercado Pago: refund one of the payments} AMOUNT_MISMATCH {The Mercado Pago payment of order #{orderNumber} at {storeName} doesn't match the total: review it} other {A Mercado Pago payment of order #{orderNumber} at {storeName} came in another currency and wasn't recorded}}"
+        "ORDER_PAYMENT_ISSUE": "{issue, select, DUPLICATE_PAYMENT {Order #{orderNumber} at {storeName} was paid twice via Mercado Pago: refund one of the payments} AMOUNT_MISMATCH {The Mercado Pago payment of order #{orderNumber} at {storeName} doesn't match the total: review it} CURRENCY_MISMATCH {A Mercado Pago payment of order #{orderNumber} at {storeName} came in another currency and wasn't recorded} PAID_AFTER_CANCEL {Order #{orderNumber} at {storeName} was paid via Mercado Pago after it was cancelled: refund it or reopen it} other {Review the Mercado Pago payment of order #{orderNumber} at {storeName}}}",
+        "ORDER_PAID": "Order #{orderNumber} was paid at {storeName}"
       }
     },
     "detailsItem": {
@@ -3800,7 +3824,8 @@
       "OPEN": "In progress",
       "COMPLETED": "Completed",
       "CANCELLED": "Cancelled",
-      "QUOTE": "Quote"
+      "QUOTE": "Quote",
+      "EXPIRED_UNPAID": "Expired without payment"
     },
     "paymentStatus": {
       "PAID": "Paid",
@@ -3910,7 +3935,9 @@
           "REFUNDED": "Refund processed",
           "NOTE_ADDED": "Note added",
           "NOTE_STOCK": "Stock note",
-          "NOTE_PAYMENT_ISSUE": "Payment note"
+          "NOTE_PAYMENT_ISSUE": "Payment note",
+          "NOTE_RESERVATION_EXTENDED": "Reservation extended",
+          "CANCELLED_EXPIRED": "Expired without payment"
         },
         "steps": {
           "PAYMENT_UPDATED": "Payment pending",
@@ -4051,7 +4078,15 @@
         "DUPLICATE_PAYMENT": "A second approved payment arrived ({received}). Both were recorded: refund one with \"Refund\".",
         "AMOUNT_MISMATCH": "Mercado Pago charged {received} and {expected} was expected. What came in was recorded.",
         "CURRENCY_MISMATCH": "A payment came in {currency} and wasn't recorded. Check it in your Mercado Pago account.",
-        "paymentId": "Mercado Pago payment {id}"
+        "paymentId": "Mercado Pago payment {id}",
+        "PAID_AFTER_CANCEL": "A payment ({received}) arrived after the order was cancelled. It was recorded without deducting stock: refund it with \"Refund\" or reopen the order."
+      },
+      "reservation": {
+        "title": "Reserved until {time}",
+        "hint": "If it isn't paid before then, the order is cancelled and the stock released.",
+        "expiredTitle": "The reservation expired",
+        "expiredHint": "The stock is already released and the order will be cancelled in a few minutes. If the customer still wants it, extend the reservation.",
+        "extend": "Extend reservation"
       }
     },
     "paymentMethod": {
@@ -5646,7 +5681,8 @@
         "loading": "Processing...",
         "placeOrder": "Place order",
         "proceedToPayment": "Proceed to payment",
-        "mpRedirectNotice": "You'll pay on Mercado Pago, with the method you choose there. You have 30 minutes to complete the payment; otherwise you can resume it from your order."
+        "mpRedirectNotice": "You'll pay on Mercado Pago, with the method you choose there. You have {minutes} minutes to complete the payment; otherwise the order is cancelled and the products are released.",
+        "reservationNotice": "We'll hold the products for {hours, plural, one {# hour} other {# hours}}. If you don't pay or pick up before then, the order is cancelled."
       },
       "confirmationDialog": {
         "title": "Confirm order",
@@ -5756,7 +5792,8 @@
         "cancelledAgo": "Order cancelled {time} ago",
         "refundedAgo": "Refund processed {time} ago",
         "refresh": "Refresh",
-        "refreshing": "Refreshing..."
+        "refreshing": "Refreshing...",
+        "expiredUnpaidAgo": "Order expired without payment {time} ago"
       },
       "pageHeader": {
         "title": "Order #{num}",
@@ -5776,6 +5813,10 @@
           "processing": "Your payment is being processed. We'll show it here as soon as it's credited.",
           "failed": "The payment wasn't completed. You can try again."
         }
+      },
+      "reservation": {
+        "until": "We're holding the products until {time}.",
+        "expired": "This order expired without payment: the products are back on sale. If you still want them, place a new order."
       }
     },
     "myOrders": {

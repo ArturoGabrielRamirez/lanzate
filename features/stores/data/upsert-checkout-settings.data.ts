@@ -35,6 +35,8 @@ export async function upsertCheckoutSettingsData(
             minimumOrderAmount: true,
             shippingFlatRate: true,
             shippingFreeAbove: true,
+            reservationMinutesMercadoPago: true,
+            reservationHoursOther: true,
         },
     });
 

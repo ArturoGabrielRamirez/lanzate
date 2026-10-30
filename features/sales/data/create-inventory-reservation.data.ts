@@ -14,7 +14,7 @@ export async function createInventoryReservation(
   const orderItemId = input.orderItemId ?? null
 
   await tx.$executeRaw(
-    Prisma.sql`INSERT INTO inventory_reservations (id, order_id, order_item_id, branch_id, variant_id, quantity, status, created_at) VALUES (${id}, ${input.orderId}, ${orderItemId}, ${input.branchId}, ${input.variantId}, ${input.quantity}, 'ACTIVE', NOW())`
+    Prisma.sql`INSERT INTO inventory_reservations (id, order_id, order_item_id, branch_id, variant_id, quantity, status, created_at, expires_at) VALUES (${id}, ${input.orderId}, ${orderItemId}, ${input.branchId}, ${input.variantId}, ${input.quantity}, 'ACTIVE', NOW(), ${input.expiresAt ?? null})`
   )
 
   return id

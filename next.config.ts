@@ -1,3 +1,4 @@
+import { withBotId } from "botid/next/config";
 import createNextIntlPlugin from "next-intl/plugin";
 
 import type { NextConfig } from "next";
@@ -66,5 +67,5 @@ const nextConfig: NextConfig = {
   turbopack: {},
 };
 
-// Wrap Next.js config with next-intl plugin
-export default withNextIntl(nextConfig);
+// Wrap Next.js config with next-intl, then BotID (its proxy rewrites, block 3)
+export default withBotId(withNextIntl(nextConfig));

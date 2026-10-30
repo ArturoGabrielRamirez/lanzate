@@ -1,4 +1,5 @@
 import type { VariantStockOverview } from '@/features/products/types/inventory.types';
+import { liveReservationWhere } from '@/features/sales/utils/active-reservation';
 import { prisma } from '@/lib/prisma';
 
 /**
@@ -33,7 +34,7 @@ export async function getVariantStockOverviewData(
     }),
     prisma.inventoryReservation.groupBy({
       by: ['branchId'],
-      where: { variantId, status: 'ACTIVE' },
+      where: { variantId, ...liveReservationWhere() },
       _sum: { quantity: true },
     }),
   ]);

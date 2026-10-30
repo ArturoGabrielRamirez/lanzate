@@ -415,6 +415,8 @@ export interface ReserveOrderInventoryDataInput {
   orderItems: Array<{ id: string; variantId: string | null }>
   items: Array<{ variantId: string; quantity: number }>
   branchId: string
+  /** Online orders: the reservation's deadline (block 3). null/absent = never expires (POS seña). */
+  expiresAt?: Date | null
 }
 
 /** One cart line already priced by the server (list price + campaign price). */

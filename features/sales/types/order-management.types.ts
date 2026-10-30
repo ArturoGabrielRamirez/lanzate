@@ -46,7 +46,8 @@ export interface UpdateOrderCancelledInput {
 
 export interface CancelOrderInput {
   orderId: string
-  cancelledByUserId: string
+  /** null = cancelled by the system (reservation expired, block 3). */
+  cancelledByUserId: string | null
   reasonCode?: string
   reasonText?: string
   stockReturnMode: 'NONE' | 'RESTOCK_ALL' | 'RESTOCK_ITEMS'

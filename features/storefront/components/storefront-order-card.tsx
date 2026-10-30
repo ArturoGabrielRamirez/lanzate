@@ -67,7 +67,9 @@ export function StorefrontOrderCard({ order, subdomain }: StorefrontOrderCardPro
               <span className="font-semibold" style={{ color: 'var(--sf-text)' }}>
                 {t('orderNumber', { num: orderNumber })}
               </span>
-              <Badge variant="secondary">{getStatusLabel(order.lifecycleStatus)}</Badge>
+              <Badge variant="secondary">
+                {order.expiredUnpaid ? tStatus('EXPIRED_UNPAID') : getStatusLabel(order.lifecycleStatus)}
+              </Badge>
             </div>
             <p className="text-sm" style={sfMutedText}>{formattedDate}</p>
             <p className="text-sm font-medium" style={{ color: 'var(--sf-text)' }}>

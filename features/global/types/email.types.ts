@@ -186,3 +186,11 @@ export interface StoreEmployeeLeftEmailProps {
   storeName: string;
   storeUrl: string;
 }
+
+export interface OrderExpiredEmailProps {
+  customerName: string | null;
+  storeName: string;
+  orderNumber: string;
+  /** The order's tracking page on the store. */
+  orderUrl: string;
+}

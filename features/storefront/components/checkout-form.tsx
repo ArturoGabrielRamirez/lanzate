@@ -86,6 +86,8 @@ export function CheckoutForm({
   isAuthenticated,
   taxRate,
   minimumOrderAmount,
+  reservationMinutesMercadoPago,
+  reservationHoursOther,
 }: CheckoutFormProps) {
   const t = useTranslations('storefront.checkout')
   const tGlobal = useTranslations()
@@ -463,9 +465,11 @@ export function CheckoutForm({
             </div>
           )}
 
-          {selectedMethod?.type === 'MERCADOPAGO' && (
+          {selectedMethod && (
             <p className="text-xs" style={{ color: 'color-mix(in srgb, var(--sf-text) 60%, transparent)' }}>
-              {t('payment.mpRedirectNotice')}
+              {selectedMethod.type === 'MERCADOPAGO'
+                ? t('payment.mpRedirectNotice', { minutes: reservationMinutesMercadoPago })
+                : t('payment.reservationNotice', { hours: reservationHoursOther })}
             </p>
           )}
 

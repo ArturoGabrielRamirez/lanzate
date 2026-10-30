@@ -80,6 +80,10 @@ export type OrderTrackingData = {
   balanceDue: number
   /** Open order, balance due and Mercado Pago chosen: offer "Pagar con Mercado Pago" (block 2, M26). */
   canPayWithMercadoPago: boolean
+  /** ISO date — the order holds its stock until then (block 3); null when nothing expires. */
+  reservationExpiresAt: string | null
+  /** Cancelled because its reservation expired without payment. */
+  expiredUnpaid: boolean
 }
 
 export type MpPayCardProps = {

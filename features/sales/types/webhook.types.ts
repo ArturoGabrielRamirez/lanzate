@@ -8,11 +8,13 @@ export type WebhookResponse = { ok: boolean; duplicate?: boolean }
  *   (both are recorded — refund one with "Reembolsar");
  * - AMOUNT_MISMATCH: the payment's amount differs from what was due (the real
  *   amount is recorded);
- * - CURRENCY_MISMATCH: another currency (not recorded).
+ * - CURRENCY_MISMATCH: another currency (not recorded);
+ * - PAID_AFTER_CANCEL: paid after the order was cancelled (recorded, no stock
+ *   leaves — refund it or reopen the order, block 3).
  * Saved as NOTE_ADDED metadata.paymentIssues and sent as ORDER_PAYMENT_ISSUE.
  */
 export type MpPaymentIssue = {
-  code: 'DUPLICATE_PAYMENT' | 'AMOUNT_MISMATCH' | 'CURRENCY_MISMATCH'
+  code: 'DUPLICATE_PAYMENT' | 'AMOUNT_MISMATCH' | 'CURRENCY_MISMATCH' | 'PAID_AFTER_CANCEL'
   mpPaymentId: string
   expected?: number
   received?: number

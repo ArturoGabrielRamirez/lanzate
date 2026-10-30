@@ -20,6 +20,10 @@ export const GUEST_ORDER_ERROR_MESSAGES = {
   MP_ORDER_NOT_PAYABLE: 'errors.guestOrder.mpOrderNotPayable',
   MP_ORDER_ALREADY_PAID: 'errors.guestOrder.mpOrderAlreadyPaid',
   MP_NOT_SELECTED: 'errors.guestOrder.mpNotSelected',
+  MP_ORDER_EXPIRED: 'errors.guestOrder.mpOrderExpired',
+  TOO_MANY_PENDING_ORDERS: 'errors.guestOrder.tooManyPendingOrders',
+  TOO_MANY_ORDERS: 'errors.guestOrder.tooManyOrders',
+  BOT_DETECTED: 'errors.guestOrder.botDetected',
 } as const
 
 export const STOREFRONT_MP_SUCCESS_MESSAGES = {

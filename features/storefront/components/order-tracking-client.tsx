@@ -13,7 +13,7 @@
  */
 
 import { RefreshCw, CheckCircle2 } from 'lucide-react'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { useCallback, useEffect, useRef, useState, useTransition } from 'react'
 
 import { formatNumber } from '@/features/global/utils/format-currency'
@@ -45,6 +45,7 @@ function noticeForStatus(mpStatus: string | null, backUrl: string | null): MpRet
 
 export function OrderTrackingClient({ initialData, subdomain, mpReturn }: OrderTrackingClientProps) {
   const t = useTranslations('storefront.orderTracking')
+  const locale = useLocale()
   const [data, setData] = useState<OrderTrackingData>(initialData)
   // Back from Mercado Pago: until the server checked the payment, only the
   // back_url (never its `status` param) says what to tell the buyer
@@ -161,6 +162,7 @@ export function OrderTrackingClient({ initialData, subdomain, mpReturn }: OrderT
   function getStatusLabel(): string {
     const time = formatElapsed(secondsAgo)
     if (data.lifecycleStatus === 'COMPLETED') return t('status.completedAgo', { time })
+    if (data.expiredUnpaid) return t('status.expiredUnpaidAgo', { time })
     if (data.lifecycleStatus === 'CANCELLED') return t('status.cancelledAgo', { time })
     if (data.lifecycleStatus === 'REFUNDED') return t('status.refundedAgo', { time })
     return t('status.updatedAgo', { time })
@@ -218,6 +220,19 @@ export function OrderTrackingClient({ initialData, subdomain, mpReturn }: OrderT
               {t(`mercadoPago.return.${mpNotice}`)}
             </div>
           )}
+
+          {/* ── Reservation deadline / expired without payment (block 3) ── */}
+          {data.expiredUnpaid ? (
+            <div role="status" className="rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">
+              {t('reservation.expired')}
+            </div>
+          ) : data.reservationExpiresAt ? (
+            <p className="text-sm" style={{ color: 'color-mix(in srgb, var(--sf-text) 70%, transparent)' }}>
+              {t('reservation.until', {
+                time: new Date(data.reservationExpiresAt).toLocaleString(locale, { dateStyle: 'short', timeStyle: 'short' }),
+              })}
+            </p>
+          ) : null}
 
           {/* ── Pay (or pay again) with Mercado Pago ───────────── */}
           {data.canPayWithMercadoPago && (

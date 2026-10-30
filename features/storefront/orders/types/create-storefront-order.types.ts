@@ -61,3 +61,16 @@ export interface ComputeShippingTotalInput {
   storeShippingFlatRate: number | null
   storeShippingFreeAbove: number | null
 }
+
+/** Who is placing an online order, for the fake-order limits (block 3). */
+export interface StorefrontOrderLimitsInput {
+  storeId: string
+  userId: string | null
+  customerEmail?: string | null
+  clientIpHash: string | null
+}
+
+export interface CreateStorefrontOrderOptions {
+  /** HMAC of the buyer's IP (getClientIpHash); null skips the per-IP limits. */
+  clientIpHash?: string | null
+}

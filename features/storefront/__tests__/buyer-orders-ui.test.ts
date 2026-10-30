@@ -22,7 +22,7 @@ const BASE_ORDER: BuyerOrder = {
   createdAt: '2026-06-15T14:30:00.000Z',
   total: 1250.5,
   currency: 'ARS',
-  lifecycleStatus: 'OPEN',
+  lifecycleStatus: 'OPEN', expiredUnpaid: false,
   branch: { phone: '1155551234', name: 'Sucursal Norte' },
 }
 

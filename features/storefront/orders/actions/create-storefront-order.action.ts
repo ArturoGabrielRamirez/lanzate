@@ -13,6 +13,7 @@ import type {
   CreateStorefrontOrderInput,
   CreateStorefrontOrderResult,
 } from '@/features/storefront/orders/types/create-storefront-order.types'
+import { getClientIpHash } from '@/features/storefront/orders/utils/client-ip-hash'
 
 export async function createStorefrontOrderAction(
   input: CreateStorefrontOrderInput
@@ -27,7 +28,7 @@ export async function createStorefrontOrderAction(
 
     let result: CreateStorefrontOrderResult
     try {
-      result = await createStorefrontOrderService(dbUser.id, data)
+      result = await createStorefrontOrderService(dbUser.id, data, { clientIpHash: await getClientIpHash() })
     } catch (error) {
       // Price changed / below minimum — return the message with its values
       if (error instanceof PosOrderError) return formatError(error.message, error.messageValues)

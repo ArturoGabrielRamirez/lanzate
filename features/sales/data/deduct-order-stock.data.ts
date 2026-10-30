@@ -8,8 +8,10 @@ import { applyVariantInventoryDeltasData } from '@/features/sales/data/apply-var
 import { consumeReservationsByIdsData } from '@/features/sales/data/consume-reservations-by-ids.data'
 import { listOrderReservations } from '@/features/sales/data/list-order-reservations.data'
 import { lockVariantInventoriesData } from '@/features/sales/data/lock-variant-inventories.data'
+import { releaseReservationsByIdsData } from '@/features/sales/data/release-reservations-by-ids.data'
 import { sumActiveReservedQuantitiesData } from '@/features/sales/data/sum-active-reserved-quantities.data'
 import type { DeductOrderStockInput, StockWarning } from '@/features/sales/types/order-stock.types'
+import { isReservationExpired } from '@/features/sales/utils/active-reservation'
 import { createOrderEventData } from '@/features/sales/utils/create-order-event-data'
 import { PosOrderError } from '@/features/sales/utils/pos-order-error'
 import { variantBranchKey } from '@/features/sales/utils/variant-branch-key'
@@ -64,7 +66,14 @@ export async function deductOrderStockData(input: DeductOrderStockInput): Promis
     select: { id: true, variantId: true, quantity: true, productNameSnapshot: true },
     orderBy: { createdAt: 'asc' },
   })
-  const reservations = await listOrderReservations(tx, orderId, 'ACTIVE')
+  // A reservation past its deadline no longer holds stock (block 3): it's
+  // released here, and that line goes through the normal availability check —
+  // its units may have been sold in the meantime.
+  const now = new Date()
+  const activeReservations = await listOrderReservations(tx, orderId, 'ACTIVE')
+  const reservations = activeReservations.filter((r) => !isReservationExpired(r, now))
+  const expiredReservations = activeReservations.filter((r) => isReservationExpired(r, now))
+  await releaseReservationsByIdsData(tx, expiredReservations.map((r) => r.id))
   const warnings: StockWarning[] = []
 
   const variantIds = Array.from(new Set(items.map((i) => i.variantId!))).sort()
@@ -78,7 +87,8 @@ export async function deductOrderStockData(input: DeductOrderStockInput): Promis
   const plan = variantIds.flatMap((variantId) => {
     const variantItems = items.filter((i) => i.variantId === variantId)
     const reservation = reservations.find((r) => r.variant_id === variantId)
-    if (reservedOnly && !reservation) return []
+    const expiredReservation = reservation ? undefined : expiredReservations.find((r) => r.variant_id === variantId)
+    if (reservedOnly && !reservation && !expiredReservation) return []
     const variant = variantById.get(variantId)
     return [{
       variantId,
@@ -86,7 +96,8 @@ export async function deductOrderStockData(input: DeductOrderStockInput): Promis
       quantity: variantItems.reduce((sum, i) => sum + i.quantity, 0),
       productName: variantItems[0].productNameSnapshot,
       reservation,
-      stockBranchId: reservation?.branch_id ?? branchId,
+      reservationExpired: !!expiredReservation,
+      stockBranchId: reservation?.branch_id ?? expiredReservation?.branch_id ?? branchId,
       tracked: !!variant && variant.product.trackInventory && variant.trackInventory,
       tracksExpiry: !!variant?.product.tracksExpiry,
     }]
@@ -129,7 +140,12 @@ export async function deductOrderStockData(input: DeductOrderStockInput): Promis
       }
     } else {
       const sellable = computeSellableStock({ stock, reserved: reservedByOthers, held, expired })
-      if (quantity > sellable.available + sellable.expired) {
+      if (entry.reservationExpired && tolerateShortStock && quantity > sellable.available + sellable.expired) {
+        // Paid online after the reservation expired (webhook): the money is in,
+        // so take what's left and note the rest, like a reservation left uncovered
+        deduct = Math.max(0, sellable.available + sellable.expired)
+        warnings.push({ code: 'STOCK_SHORT', productName, quantity: quantity - deduct })
+      } else if (quantity > sellable.available + sellable.expired) {
         throw new PosOrderError(ORDER_ERROR_MESSAGES.INSUFFICIENT_STOCK, {
           product: productName,
           available: sellable.available + sellable.expired,

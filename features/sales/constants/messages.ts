@@ -24,6 +24,7 @@ export const ORDER_SUCCESS_MESSAGES = {
   UPDATED: 'success.order.updated',
   MP_PAYMENT_VERIFIED: 'success.order.mpPaymentVerified',
   MP_PAYMENT_STILL_PENDING: 'success.order.mpPaymentStillPending',
+  RESERVATION_EXTENDED: 'success.order.reservationExtended',
 } as const
 
 export const ORDER_ERROR_MESSAGES = {
@@ -31,6 +32,7 @@ export const ORDER_ERROR_MESSAGES = {
   NOT_FOUND: 'errors.order.notFound',
   MP_NOT_CONNECTED: 'errors.order.mpNotConnected',
   MP_UNAVAILABLE: 'errors.order.mpUnavailable',
+  RESERVATION_NOT_EXTENDABLE: 'errors.order.reservationNotExtendable',
   STORE_OWNER_PENDING_DELETION: 'errors.order.storeOwnerPendingDeletion',
   PROMO_ENDED: 'errors.order.promoEnded',
   PRICES_CHANGED: 'errors.order.pricesChanged',

@@ -16,6 +16,7 @@ import { Title } from '@/features/global/components/typography/title/title';
 import { useBaseCardContext } from '@/features/global/hooks/use-base-card-context';
 import { TimelineFull } from '@/features/sales/components/order-detail/timeline-full';
 import { TimelineMini } from '@/features/sales/components/order-detail/timeline-mini';
+import { RESERVATION_EXPIRED_REASON } from '@/features/sales/constants/reservation-expiry.constants';
 import type { OrderStatusTimelineProps } from '@/features/sales/types/order-detail.types';
 import type { IconVariant, OrderEventType, TimelineItem } from '@/features/sales/types/order-timeline.types';
 import { getMpPaymentIssues } from '@/features/sales/utils/mp-payment-issues';
@@ -62,6 +63,15 @@ export function OrderStatusTimeline({
       // MercadoPago payment the owner has to look at: paid twice, other amount or currency (block 1)
       if (e.type === 'NOTE_ADDED' && getMpPaymentIssues([e]).length > 0) {
         labelKey = 'detail.timeline.events.NOTE_PAYMENT_ISSUE'
+      }
+
+      // Reservation deadline moved, or the order expired without payment (block 3)
+      const metadata = e.metadata && typeof e.metadata === 'object' ? (e.metadata as Record<string, unknown>) : null
+      if (e.type === 'NOTE_ADDED' && metadata?.reservationExtended) {
+        labelKey = 'detail.timeline.events.NOTE_RESERVATION_EXTENDED'
+      }
+      if (e.type === 'CANCELLED' && metadata?.reasonCode === RESERVATION_EXPIRED_REASON) {
+        labelKey = 'detail.timeline.events.CANCELLED_EXPIRED'
       }
 
       if (e.type === 'PAYMENT_UPDATED') {

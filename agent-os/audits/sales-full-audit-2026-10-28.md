@@ -37,7 +37,7 @@ Gravedad:
 
 ## Veredicto
 
-> **Estado al 2026-10-29.** Resuelto: C5, A1, A2, A3 (los 4 del POS), D1 (promos combinables), A6 (datos expuestos en la tienda) y los bloques 1 y 2 de Mercado Pago (C1, C2, C3, A4, A5, M18, M19, M24, M26). Pendiente: C4 en la tienda, lotes (A7-A10) y los medios y bajos. Cada punto resuelto lleva "✅" en su título y un bloque con lo hecho; las pruebas manuales están en `pos-manual-test-plan.md`. El texto de abajo es el veredicto original del 2026-10-28.
+> **Estado al 2026-10-29.** Resuelto: C5, A1, A2, A3 (los 4 del POS), D1 (promos combinables), A6 (datos expuestos en la tienda) los bloques 1 y 2 de Mercado Pago (C1, C2, C3, A4, A5, M18, M19, M24, M26) y el bloque 3 (C4, M1, M2, M4, M23). Pendiente: lotes (A7-A10) y los medios y bajos. Cada punto resuelto lleva "✅" en su título y un bloque con lo hecho; las pruebas manuales están en `pos-manual-test-plan.md`. El texto de abajo es el veredicto original del 2026-10-28.
 
 **Ventas presenciales (POS): el corazón está bien hecho.** Hay una sola forma de crear una venta, en una sola operación de base de datos: o se guarda todo o no se guarda nada. El precio lo calcula siempre el servidor. El stock se descuenta con "candado", así que dos cajas no pueden vender la última unidad a la vez. Un doble clic no duplica la venta y el vuelto se guarda bien. **Antes de vender con tranquilidad hay que arreglar 4 cosas** que no están en la venta misma sino alrededor:
 
@@ -149,7 +149,12 @@ Esto importa tanto como los errores: estas partes **se pueden dar por seguras**.
   - una tarea programada que reconcilie con Mercado Pago los pagos pendientes;
   - un botón "verificar pago" en el pedido.
 
-### C4 — Las reservas de la tienda online no vencen nunca, y cualquiera puede crear pedidos sin límite ✔
+### C4 — Las reservas de la tienda online no vencen nunca, y cualquiera puede crear pedidos sin límite ✔ — ✅ RESUELTO (2026-10-29)
+
+> ✅ **RESUELTO en el bloque 3 (2026-10-29)** (`sales-block3-reservations-and-abuse.md`).
+> - Las reservas online tienen plazo: 30 minutos con Mercado Pago y 48 horas con el resto, configurable por tienda. Vencidas, dejan de contar al instante.
+> - Una tarea las cancela cada 10 minutos, después de buscar en Mercado Pago si el pago llegó.
+> - Contra pedidos falsos: 3 sin pagar por email o IP, 10 por hora por IP, y Vercel BotID.
 
 - **Técnico:** `InventoryReservation` no tiene `expiresAt` (`prisma/schema.prisma`). Lo único que libera una reserva es cancelar el pedido (`cancel-order.service.ts:64`); no hay ninguna tarea programada. La acción de compra como invitado (`create-guest-storefront-order.action.ts`) es pública, sin límite de frecuencia, sin captcha y sin tope de cantidad en el servidor. El POS descuenta las reservas activas del disponible (`sum-active-reserved-quantity`). El plan para resolverlo ya está escrito en `agent-os/audits/pos-pending-reservation-expiry.md`, pero sin implementar.
 - **En simple:** cuando alguien hace un pedido en la tienda online, la mercadería queda "apartada" hasta que pague. Si nunca paga, queda apartada para siempre. El cajero tiene el producto en la mano y el sistema le dice "sin stock". Peor: alguien malintencionado puede hacer pedidos falsos por todo el stock y dejar la tienda "agotada" en los dos canales.
@@ -322,12 +327,12 @@ Esto importa tanto como los errores: estas partes **se pueden dar por seguras**.
 
 ### Stock y ventas
 
-**M1 — Mandar el mismo producto en dos líneas aparta más de lo que hay.**
+**M1 — Mandar el mismo producto en dos líneas aparta más de lo que hay.** ✅ Resuelto en el bloque 3: se suma por variante antes de validar.
 - *Técnico:* en modo RESERVED, `create-order-transaction.service.ts:368-375` valida el disponible **por línea**, pero `reserve-order-inventory.data.ts:30-33` reserva la **suma** por variante. Con disponible 5, `[{v,3},{v,3}]` reserva 6. El carrito normal fusiona las líneas, pero la compra de invitado es pública y se puede armar a mano.
 - *En simple:* forzando la página, alguien puede apartar más unidades de las que existen y dejar el producto "agotado" para todos.
 - *Arreglo:* sumar por producto antes de validar, o rechazar líneas repetidas.
 
-**M2 — Si el cliente paga por Mercado Pago y a la vez le cobran en el local, se descuenta el stock dos veces.** ✔
+**M2 — Si el cliente paga por Mercado Pago y a la vez le cobran en el local, se descuenta el stock dos veces.** ✔ ✅ Resuelto en los bloques 1 y 3: el aviso bloquea la orden y no descuenta si ya hubo descuento.
 - *Técnico:* `deduct-order-stock.data.ts:59` lee las reservas activas **antes** de tomar el candado del inventario (`:83`) y no las vuelve a leer después. `consumeReservationById` no controla cuántas filas cambió. El webhook no bloquea la orden ni consulta `hasSaleDeductionData`. *Requiere coincidencia de tiempos.*
 - *En simple:* si justo en el mismo segundo entra el pago online y el cajero también cobra, el sistema descuenta 4 unidades por una venta de 2.
 - *Arreglo:* releer la reserva después del candado (o usar `UPDATE … RETURNING` como compuerta), y que el webhook bloquee la orden como lo hace el cobro en el local.
@@ -337,7 +342,7 @@ Esto importa tanto como los errores: estas partes **se pueden dar por seguras**.
 - *En simple:* el cajero de Centro vende algo "para retirar en Norte". El sistema descuenta de Centro, pero la mercadería sale de Norte. Los dos locales quedan con el stock mal.
 - *Arreglo:* descontar de la sucursal que entrega.
 
-**M4 — Cancelar un pedido justo mientras se lo cobra puede dejarlo "cancelado y cobrado".**
+**M4 — Cancelar un pedido justo mientras se lo cobra puede dejarlo "cancelado y cobrado".** ✅ Resuelto en el bloque 3: la cancelación bloquea la orden antes de leerla.
 - *Técnico:* `cancel-order.service.ts:43-61` lee el estado sin candado, mientras que el cobro sí bloquea la orden. Así se puede saltar la regla "no cancelar una venta completada". *Sospechado: carrera.*
 - *En simple:* si alguien cancela en el mismo instante en que otro cobra, puede quedar una venta cancelada pero con la plata cobrada y el stock descontado.
 - *Arreglo:* bloquear la orden al empezar la cancelación.
@@ -415,7 +420,7 @@ Los avisos solo quedan en el detalle de la orden.
 
 **M22 — Si el recargo cambia entre que el comprador ve el resumen y confirma, se cobra el nuevo sin avisar** (la tienda no manda el recargo esperado).
 
-**M23 — Un pago de Mercado Pago sobre un pedido cancelado queda "cobrado" sin aviso a nadie.** Tampoco hay ninguna notificación cuando un pedido online se paga.
+**M23 — Un pago de Mercado Pago sobre un pedido cancelado queda "cobrado" sin aviso a nadie.** Tampoco hay ninguna notificación cuando un pedido online se paga. ✅ Resuelto en el bloque 3: se registra con la nota `PAID_AFTER_CANCEL`, sin descontar stock. Además, la notificación `ORDER_PAID` avisa cuando se paga un pedido online.
 
 **M24 — Los cupones de efectivo (Rapipago, Pago Fácil) no están excluidos.** ✅ Resuelto en el bloque 2: toda preferencia, de la tienda y del QR del POS, excluye `ticket` y `atm`. Si el cupón vence, el pedido queda abierto con la mercadería apartada.
 
@@ -525,7 +530,7 @@ Estas no son errores de código: hay que decidir qué se quiere.
 > 2. **A6, datos expuestos.** ✅ Hecho, falta la prueba manual (`sales-a6-buyer-data-exposure.md`).
 > 3. **Bloque 1, avisos de Mercado Pago:** arreglar las tareas programadas de Vercel, C2 (firma), A4 (pago equivocado), C3 (reintentos) y M19 (reembolso desde el panel de MP). ✅ Hecho, falta la prueba manual y en sandbox (`sales-block1-mp-webhooks.md`).
 > 4. **Bloque 2, cobro:** C1 (redirección a Checkout Pro), A5 (validación de la preferencia), M24 (cupones de efectivo) y M26 (volver a pagar). ✅ Hecho, con M18; falta la prueba manual y en sandbox (`sales-block2-storefront-mp-redirect.md`).
-> 5. **Bloque 3, reservas y concurrencia:** C4 (vencimiento de reservas), M1, M2, M4, M23 y límite de pedidos o captcha.
+> 5. **Bloque 3, reservas y concurrencia:** C4 (vencimiento de reservas), M1, M2, M4, M23 y límite de pedidos o captcha. ✅ Hecho, falta la prueba manual (`sales-block3-reservations-and-abuse.md`).
 > 6. **Lotes:** A7, A8, A9 y A10, y después M9-M14.
 > 7. **El resto**, por impacto en el negocio.
 
