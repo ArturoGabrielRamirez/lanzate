@@ -56,6 +56,12 @@ const MOCK_TRACKING_ORDER = {
   lifecycleStatus: 'OPEN',
   paymentStatus: 'UNPAID',
   currency: 'ARS',
+  // The receipt of the order is built from these totals: 400 of items plus 100 of shipping
+  subtotal: { toNumber: () => 400 },
+  discountTotal: { toNumber: () => 0 },
+  taxTotal: { toNumber: () => 0 },
+  shippingTotal: { toNumber: () => 100 },
+  surchargeTotal: { toNumber: () => 0 },
   total: { toNumber: () => 500 },
   userId: 'user-abc',
   customerEmail: 'buyer@example.com',
@@ -67,9 +73,11 @@ const MOCK_TRACKING_ORDER = {
   },
   items: [
     {
+      id: 'item-1',
       productNameSnapshot: 'Producto A',
       quantity: 2,
       unitPrice: { toNumber: () => 200 },
+      lineDiscount: { toNumber: () => 0 },
       lineTotal: { toNumber: () => 400 },
     },
   ],
