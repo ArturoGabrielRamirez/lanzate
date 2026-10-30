@@ -28,6 +28,8 @@ import { ORDER_ERROR_MESSAGES } from '@/features/sales/constants/messages'
 import { OFFLINE_QUEUE_CHANGED_EVENT } from '@/features/sales/constants/offline-queue'
 import { MODES_WITHOUT_PAYMENT } from '@/features/sales/constants/pos'
 import { enqueuePendingOrder } from '@/features/sales/data/pending-orders-queue.data'
+import { usePickupBranchStock } from '@/features/sales/hooks/use-pickup-branch-stock'
+import { usePosBranches } from '@/features/sales/hooks/use-pos-branches'
 import { useSelectedBranch } from '@/features/sales/hooks/use-selected-branch'
 import { useSelectedStore } from '@/features/sales/hooks/use-selected-store'
 import { paymentCellFocus } from '@/features/sales/stores/payment-cell-focus'
@@ -102,6 +104,16 @@ export function PosCheckoutFormContent({
     values.fulfillmentType
   )
   const effectiveFulfillmentType = fulfillmentOptions.resolvedFulfillmentType
+
+  // Pickup at another branch (M3): the stock leaves from there, so the checkout
+  // checks the cart against that branch's stock instead of the till's
+  const branches = usePosBranches(storeId)
+  const pickupBranchId = effectiveFulfillmentType === 'PICKUP' ? values.pickupBranchId : ''
+  const pickupStock = usePickupBranchStock({ storeId, branchId, pickupBranchId, cartItems })
+  const stockCartItems = pickupStock.items
+  const pickupBranchName = pickupBranchId && pickupBranchId !== branchId
+    ? branches.find((b) => b.id === pickupBranchId)?.name ?? null
+    : null
 
   useEffect(() => {
     if (!storeId) return
@@ -205,8 +217,9 @@ export function PosCheckoutFormContent({
 
   const hasNoPaymentMethods = branchPaymentMethods !== null && branchPaymentMethods.length === 0
   const hasNoFulfillmentSupport = fulfillmentOptions.isBlocked
-  const hasOutOfStockItems = cartItems.some((i) => i.outOfStock === true)
-  const stockBlocksSubmit = hasOutOfStockItems && ['PAID', 'RESERVED'].includes(values.checkoutMode)
+  const hasOutOfStockItems = stockCartItems.some((i) => i.outOfStock === true) || pickupStock.shortLines.length > 0
+  const modeTakesStock = ['PAID', 'RESERVED'].includes(values.checkoutMode)
+  const stockBlocksSubmit = modeTakesStock && (hasOutOfStockItems || pickupStock.isPending)
   const belowMinimum = pricing.totals.belowMinimum
   // Wait for the server preview of the current cart before confirming — unless it
   // failed (offline), then the local estimate is used and the server compares later.
@@ -237,7 +250,7 @@ export function PosCheckoutFormContent({
     // paid sale takes stock now; the server asks again if the cart was stale.
     const confirmedIds = [...confirmedExpiredIds, ...(Array.isArray(justConfirmedIds) ? justConfirmedIds : [])]
     const unconfirmed = values.checkoutMode === 'PAID'
-      ? getExpiredCartLines(cartItems).filter((line) => !confirmedIds.includes(line.variantId))
+      ? getExpiredCartLines(stockCartItems).filter((line) => !confirmedIds.includes(line.variantId))
       : []
     if (unconfirmed.length > 0) {
       setExpiredPrompt(unconfirmed)
@@ -386,7 +399,7 @@ export function PosCheckoutFormContent({
       }
     })
   }, [
-    values, cartItems, storeId, branchId, clientReferenceId, orderTotal, surchargeTotal, branchPaymentMethods, pricing, confirmedExpiredIds,
+    values, cartItems, stockCartItems, storeId, branchId, clientReferenceId, orderTotal, surchargeTotal, branchPaymentMethods, pricing, confirmedExpiredIds,
     isDeliveryValid, setIsSubmitting, setValues, closeDialog, reset, onSuccess, t, effectiveFulfillmentType,
   ])
 
@@ -449,6 +462,7 @@ export function PosCheckoutFormContent({
           orderTotal={orderTotal}
           surchargeTotal={surchargeTotal}
           cartItems={cartItems}
+          pickupBranchName={pickupBranchName}
           isSubmitting={isSubmitting}
           onConfirm={handleComplete}
           onBack={() => setShowConfirm(false)}
@@ -472,6 +486,8 @@ export function PosCheckoutFormContent({
           <CheckoutSingleStep
             orderTotal={orderTotal}
             storeId={storeId}
+            branches={branches}
+            branchId={branchId}
             showDeliveryError={showDeliveryError}
             branchPaymentMethods={branchPaymentMethods}
             checkoutSettings={checkoutSettings}
@@ -492,6 +508,16 @@ export function PosCheckoutFormContent({
 
           {/* Footer */}
           <DialogFooter className="p-3 pt-0 lg:pb-4 lg:px-6 flex-col gap-2">
+            {modeTakesStock && pickupBranchName && pickupStock.shortLines.length > 0 && (
+              <p className="text-xs text-destructive w-full text-center">
+                {t('store.sales.pos.checkout.pickupBranchShort', {
+                  branch: pickupBranchName,
+                  products: pickupStock.shortLines
+                    .map((line) => t('store.sales.pos.checkout.pickupBranchShortLine', { product: line.name, count: line.available }))
+                    .join(', '),
+                })}
+              </p>
+            )}
             {belowMinimum && (
               <p className="text-xs text-amber-600 dark:text-amber-400 w-full text-center">
                 {t('store.sales.pos.minimumOrderWarning', { amount: formatCurrency(checkoutSettings!.minimumOrderAmount!) })}

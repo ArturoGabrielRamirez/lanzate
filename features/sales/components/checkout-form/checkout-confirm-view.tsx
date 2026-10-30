@@ -31,6 +31,7 @@ export function CheckoutConfirmView({
   orderTotal,
   surchargeTotal,
   cartItems,
+  pickupBranchName,
   isSubmitting,
   onConfirm,
   onBack,
@@ -59,9 +60,12 @@ export function CheckoutConfirmView({
         .join(' · ')
     : `${PAYMENT_METHOD_LABEL[values.payments[0]?.method ?? 'CASH']} · $${parseFloat(values.payments[0]?.amount ?? '0').toFixed(2)}`
 
-  const fulfillmentLabel = values.scheduledFor
+  const whenLabel = values.scheduledFor
     ? formatScheduledFor(values.scheduledFor)
     : tCheckout('confirmView.immediate')
+  const fulfillmentLabel = pickupBranchName && values.fulfillmentType !== 'DELIVERY'
+    ? `${tCheckout('confirmView.pickupAt', { branch: pickupBranchName })} · ${whenLabel}`
+    : whenLabel
 
   return (
     <>

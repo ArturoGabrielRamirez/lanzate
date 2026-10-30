@@ -34,6 +34,8 @@ export function describeOfflineWarnings(warnings: OfflineSaleWarning[]): Offline
         return { key: 'surchargeDifference', values: { expected: warning.expected, charged: warning.charged } }
       case 'MP_NOT_VERIFIED':
         return { key: 'mpNotVerified', values: { mpPaymentId: warning.mpPaymentId, reason: warning.reason } }
+      case 'PICKUP_BRANCH_UNAVAILABLE':
+        return { key: 'pickupBranchUnavailable', values: {} }
     }
   })
 }

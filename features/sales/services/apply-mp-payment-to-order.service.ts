@@ -290,7 +290,6 @@ export async function applyMpPaymentToOrderService(input: ApplyMpPaymentInput): 
       await deductOrderStockData({
         tx,
         orderId: order.id,
-        branchId: order.branchId,
         createdByUserId: null,
         tolerateShortStock: true,
         reservedOnly: true,

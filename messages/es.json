@@ -848,6 +848,7 @@
       "storeRequired": "Es necesario seleccionar una tienda para continuar"
     },
     "order": {
+      "pickupBranchInvalid": "La sucursal de retiro elegida no existe o no recibe retiros. Elegí otra.",
       "storeOwnerPendingDeletion": "Esta tienda no puede registrar ventas nuevas: hay un borrado de cuenta pendiente (tuyo o del dueño de la tienda). Las órdenes existentes se pueden seguir gestionando con normalidad.",
       "paymentMethodInvalid": "Medio de pago no válido",
       "itemsMin": "La orden no puede estar vacía",
@@ -1675,7 +1676,8 @@
           "items": "{count, plural, one {# item} other {# items}}",
           "unknownCustomer": "Cliente sin nombre",
           "hourLabel": "{hour}:00",
-          "empty": "Todavia no se recibieron ordenes en esta sucursal hoy."
+          "empty": "Todavia no se recibieron ordenes en esta sucursal hoy.",
+          "pickupFrom": "Retira acá · cobrada en {branch}"
         },
         "location": {
           "sectionTitle": "Ubicacion",
@@ -2399,6 +2401,8 @@
           "confirmSave": "Guardar orden",
           "confirm": "Confirmar venta",
           "waitingMpQr": "Esperando confirmación del pago por QR",
+          "pickupBranchShort": "Sin stock suficiente en {branch} para retirar: {products}. Elegí otra sucursal o ajustá las cantidades.",
+          "pickupBranchShortLine": "{product} ({count, plural, =0 {no quedan} one {queda #} other {quedan #}})",
           "addPayment": "Agregar pago",
           "paymentAmount": "Monto",
           "paymentSectionTitle": "Medio de pago",
@@ -2506,6 +2510,7 @@
           "paymentItemLabel": "Pago",
           "loading": "Cargando...",
           "confirmView": {
+            "pickupAt": "Retira en {branch}",
             "summary": "Resumen",
             "immediate": "Inmediato",
             "delivery": "Envío",
@@ -2645,7 +2650,8 @@
           "queuedTooOld": "Se subió más de 72 horas después de cobrarse ({queuedAt}).",
           "productUnavailable": "{product} ya no estaba a la venta al subir la venta (se archivó o se borró). Se registró igual porque la mercadería ya había salido.",
           "surchargeDifference": "El recargo del medio de pago cambió mientras la venta estaba sin conexión: en la caja se calcularon {expected} y con la configuración actual corresponden {charged}.",
-          "mpNotVerified": "No se pudo verificar el pago de Mercado Pago sin conexión: {reason, select, NOT_APPROVED {no estaba aprobado} AMOUNT_MISMATCH {el monto no coincidía} WRONG_STORE {no era de esta tienda} ALREADY_USED {ya se había usado en otra venta} other {no se pudo confirmar}}. Se registró igual porque la mercadería ya había salido."
+          "mpNotVerified": "No se pudo verificar el pago de Mercado Pago sin conexión: {reason, select, NOT_APPROVED {no estaba aprobado} AMOUNT_MISMATCH {el monto no coincidía} WRONG_STORE {no era de esta tienda} ALREADY_USED {ya se había usado en otra venta} other {no se pudo confirmar}}. Se registró igual porque la mercadería ya había salido.",
+          "pickupBranchUnavailable": "La sucursal de retiro elegida ya no recibe retiros (se archivó o se le apagó el retiro). El stock se descontó de la sucursal que cobró y el retiro quedó en esa sucursal."
         },
         "listIconTooltip": "Cobrada sin conexión, con avisos. Abrí la orden para verlos."
       },

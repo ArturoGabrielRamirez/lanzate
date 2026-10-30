@@ -350,7 +350,7 @@ describe('POS server pricing — offline replays', () => {
     expect(stockAfterSale.quantity).toBe(8)
 
     await prisma.$transaction((tx) =>
-      addOrderPaymentData({ tx, orderId: result.orderId, branchId, payments: [{ method: 'CASH', amount: 500 }], createdByUserId: userId }),
+      addOrderPaymentData({ tx, orderId: result.orderId, payments: [{ method: 'CASH', amount: 500 }], createdByUserId: userId }),
     )
 
     const order = await prisma.order.findUniqueOrThrow({ where: { id: result.orderId } })

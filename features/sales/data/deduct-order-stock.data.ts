@@ -24,10 +24,14 @@ import { variantBranchKey } from '@/features/sales/utils/variant-branch-key'
  * payment method, seña completion, storefront paid in person or by the
  * MercadoPago webhook.
  *
+ * Stock leaves from the branch of each item's fulfillment (M3): the pickup
+ * branch when the POS sells for pickup at another branch, otherwise the
+ * sale's own branch (shipping and storefront orders share it with the order).
+ *
  * Per variant (sorted, to avoid deadlocks), after a FOR UPDATE lock on its
  * variant_inventory row:
  * - with an active reservation of this order → consumes it at its branch;
- * - otherwise → checks what is sellable at `branchId`: stock − other orders'
+ * - otherwise → checks what is sellable at the fulfillment branch: stock − other orders'
  *   reservations − held lots − expired lots. Expired units can be sold too: the
  *   POS checkout (`askBeforeExpired`) needs the cashier's confirmation
  *   (`confirmExpiredVariantIds`, else EXPIRED_CONFIRMATION_REQUIRED); later
@@ -53,7 +57,6 @@ export async function deductOrderStockData(input: DeductOrderStockInput): Promis
   const {
     tx,
     orderId,
-    branchId,
     createdByUserId,
     askBeforeExpired = false,
     confirmExpiredVariantIds = [],
@@ -63,7 +66,7 @@ export async function deductOrderStockData(input: DeductOrderStockInput): Promis
 
   const items = await tx.orderItem.findMany({
     where: { orderId, variantId: { not: null } },
-    select: { id: true, variantId: true, quantity: true, productNameSnapshot: true },
+    select: { id: true, variantId: true, quantity: true, productNameSnapshot: true, fulfillment: { select: { branchId: true } } },
     orderBy: { createdAt: 'asc' },
   })
   // A reservation past its deadline no longer holds stock (block 3): it's
@@ -97,7 +100,8 @@ export async function deductOrderStockData(input: DeductOrderStockInput): Promis
       productName: variantItems[0].productNameSnapshot,
       reservation,
       reservationExpired: !!expiredReservation,
-      stockBranchId: reservation?.branch_id ?? expiredReservation?.branch_id ?? branchId,
+      // Every fulfillment of an order shares its branch (createOrderFulfillmentsData)
+      stockBranchId: reservation?.branch_id ?? expiredReservation?.branch_id ?? variantItems[0].fulfillment.branchId,
       tracked: !!variant && variant.product.trackInventory && variant.trackInventory,
       tracksExpiry: !!variant?.product.tracksExpiry,
     }]

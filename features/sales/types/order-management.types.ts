@@ -21,10 +21,10 @@ export type PosPaymentMethod = 'CASH' | 'CARD' | 'TRANSFER' | 'OTHER'
 
 // ─── Cancel order ─────────────────────────────────────────────────────────────
 
+/** Restocks go back to the branch the sale deducted from (its SALE_DEDUCT movements). */
 export interface RestockOrderInventoryItem {
   orderItemId: string
   variantId: string | null
-  branchId: string
   quantity: number
 }
 
@@ -79,14 +79,12 @@ export interface RefundableOrderLine {
   quantity: number
   lineTotal: number
   variantId: string | null
-  branchId: string
 }
 
 /** A picked line after validation, priced at what was charged. */
 export interface ResolvedRefundItem {
   orderItemId: string
   variantId: string | null
-  branchId: string
   quantity: number
   amount: number
 }

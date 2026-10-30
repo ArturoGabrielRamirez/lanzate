@@ -8,7 +8,7 @@ import {
 } from 'lucide-react'
 import { Info } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { Fragment, useCallback, useEffect, useMemo, useRef, useTransition } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useRef } from 'react'
 import { useState } from 'react'
 import { useHotkeys } from 'react-hotkeys-hook'
 
@@ -44,7 +44,6 @@ import { paymentCellFocus } from '@/features/sales/stores/payment-cell-focus'
 import { paymentNavActive } from '@/features/sales/stores/payment-nav-active'
 import { usePosUiStore } from '@/features/sales/stores/pos-ui-store'
 import type { CheckoutPaymentMethod, CheckoutSingleStepProps } from '@/features/sales/types/checkout-form.types'
-import type { PosBranch } from '@/features/sales/types/pos.types'
 import { resolveMethodLabels, resolvePaymentMethods } from '@/features/sales/utils/resolve-payment-methods'
 import { toPosPaymentMethods } from '@/features/sales/utils/to-pos-payment-methods'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/features/shadcn/components/ui/collapsible'
@@ -63,18 +62,15 @@ import {
   SelectValue,
 } from '@/features/shadcn/components/ui/select'
 import { cn } from '@/features/shadcn/utils/cn'
-import { getStoreBranchesAction } from '@/features/stores/actions/get-store-branches.action'
 
 
-export function CheckoutSingleStep({ orderTotal, storeId, showDeliveryError, branchPaymentMethods, checkoutSettings, mpFeeRate, onClearCart, onMpQrPaid }: CheckoutSingleStepProps) {
+export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, showDeliveryError, branchPaymentMethods, checkoutSettings, mpFeeRate, onClearCart, onMpQrPaid }: CheckoutSingleStepProps) {
   const tPay = useTranslations('store.sales.pos')
   const tCheckout = useTranslations('store.sales.pos.checkout')
   const tMpQr = useTranslations('store.sales.pos.payment.mpQr')
   const { values, setValues } = usePosCheckoutContext()
   const mpPaymentMode = usePosUiStore((s) => s.mpPaymentMode)
   const setMpPaymentMode = usePosUiStore((s) => s.setMpPaymentMode)
-  const [branches, setBranches] = useState<PosBranch[]>([])
-  const [, startBranchTransition] = useTransition()
 
   // payLaterEnabled: DB default = true → optimistic while loading (show UNPAID)
   const payLaterEnabled = checkoutSettings?.payLaterEnabled !== false
@@ -83,24 +79,6 @@ export function CheckoutSingleStep({ orderTotal, storeId, showDeliveryError, bra
   const availableModes = payLaterEnabled
     ? ALL_CHECKOUT_MODES
     : ALL_CHECKOUT_MODES.filter((m) => m !== 'UNPAID')
-
-  useEffect(() => {
-    if (!storeId) return
-    startBranchTransition(async () => {
-      const result = await getStoreBranchesAction(storeId)
-      if (!result.hasError && result.payload) {
-        setBranches(
-          result.payload.map((b) => ({
-            id: b.id,
-            name: b.name,
-            isMain: b.isMain,
-            supportsDelivery: b.supportsDelivery,
-            supportsPickup: b.supportsPickup,
-          }))
-        )
-      }
-    })
-  }, [storeId])
 
   const CurrentModeIcon = CHECKOUT_MODE_ICONS[values.checkoutMode]
 
@@ -380,7 +358,7 @@ export function CheckoutSingleStep({ orderTotal, storeId, showDeliveryError, bra
         {/* Left col: Modalidad · Sucursal · Fecha · Cliente */}
         <div>
           <ModalityItem />
-          <BranchItem branches={branches} />
+          {!isDelivery && <BranchItem branches={branches} currentBranchId={branchId} />}
           <DateItem />
           <CustomerItem />
           {isDelivery && <AddressItem showDeliveryError={showDeliveryError} />}

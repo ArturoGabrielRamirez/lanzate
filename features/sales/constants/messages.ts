@@ -30,6 +30,7 @@ export const ORDER_SUCCESS_MESSAGES = {
 export const ORDER_ERROR_MESSAGES = {
   NOT_AUTHENTICATED: 'errors.order.notAuthenticated',
   NOT_FOUND: 'errors.order.notFound',
+  PICKUP_BRANCH_INVALID: 'errors.order.pickupBranchInvalid',
   MP_NOT_CONNECTED: 'errors.order.mpNotConnected',
   MP_UNAVAILABLE: 'errors.order.mpUnavailable',
   RESERVATION_NOT_EXTENDABLE: 'errors.order.reservationNotExtendable',

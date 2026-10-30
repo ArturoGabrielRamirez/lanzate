@@ -24,7 +24,6 @@ export async function addOrderPaymentData(input: AddOrderPaymentDataInput): Prom
   const {
     tx,
     orderId,
-    branchId,
     payments,
     createdByUserId,
     skipInventoryDeduction = false,
@@ -93,7 +92,6 @@ export async function addOrderPaymentData(input: AddOrderPaymentDataInput): Prom
       await deductOrderStockData({
         tx,
         orderId,
-        branchId,
         createdByUserId,
         askBeforeExpired,
         confirmExpiredVariantIds,

@@ -6,7 +6,6 @@ type OrderItemForRefund = {
   quantity: number
   lineTotal: { toNumber: () => number } | number
   variantId: string | null
-  fulfillment: { branchId: string }
 }
 
 /** Order items as read by getOrderForRefundData → the shape resolveRefundItems works on. */
@@ -17,6 +16,5 @@ export function toRefundableOrderLines(items: OrderItemForRefund[]): RefundableO
     quantity: item.quantity,
     lineTotal: typeof item.lineTotal === 'number' ? item.lineTotal : item.lineTotal.toNumber(),
     variantId: item.variantId,
-    branchId: item.fulfillment.branchId,
   }))
 }

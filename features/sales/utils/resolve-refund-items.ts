@@ -51,7 +51,6 @@ export function resolveRefundItems(
     resolved.push({
       orderItemId: line.id,
       variantId: line.variantId,
-      branchId: line.branchId,
       quantity,
       amount: computeRefundLineAmount(line.lineTotal, line.quantity, quantity),
     })

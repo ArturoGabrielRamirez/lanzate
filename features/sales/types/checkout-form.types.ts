@@ -43,6 +43,8 @@ export interface CheckoutConfirmViewProps {
   /** Payment-method surcharges of the payment rows (point 14) — added to orderTotal. */
   surchargeTotal: number
   cartItems: CartItem[]
+  /** Set when the customer picks up at another branch (M3). */
+  pickupBranchName?: string | null
   isSubmitting: boolean
   onConfirm: () => void
   onBack: () => void
@@ -98,6 +100,10 @@ export interface CheckoutSingleStepProps {
   /** Order total (server preview): products after discounts + tax + shipping. */
   orderTotal: number
   storeId: string
+  /** Active branches of the store (pickup-branch selector). */
+  branches: PosBranch[]
+  /** The till's branch. */
+  branchId: string
   showDeliveryError: boolean
   /** null = loading; [] = no methods configured (blocks checkout); [...] = configured methods. */
   branchPaymentMethods?: BranchPaymentMethodRow[] | null

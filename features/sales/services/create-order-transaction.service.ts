@@ -10,7 +10,7 @@ import { addOrderPaymentData } from '@/features/sales/data/add-order-payment.dat
 import { createOrderFulfillmentsData } from '@/features/sales/data/create-order-fulfillments.data'
 import { createOrderItemsData } from '@/features/sales/data/create-order-items.data'
 import { createOrderData } from '@/features/sales/data/create-order.data'
-import { findActiveStoreBranchData } from '@/features/sales/data/find-active-store-branch.data'
+import { findPickupBranchData } from '@/features/sales/data/find-pickup-branch.data'
 import { findStorefrontPaymentMethodData } from '@/features/sales/data/find-storefront-payment-method.data'
 import { getLastSaleNumberData } from '@/features/sales/data/get-last-sale-number.data'
 import { getPosOrderContextData } from '@/features/sales/data/get-pos-order-context.data'
@@ -72,6 +72,10 @@ import { prisma } from '@/lib/prisma'
  * 7. createOrderItemsData    — creates OrderItems with price snapshots + fulfillmentId
  *
  * ─── Mode-specific steps ──────────────────────────────────────────────────
+ *
+ * Stock leaves from the fulfillment's branch (M3): a POS pickup at another
+ * branch validates, reserves and deducts there; everything else uses branchId,
+ * which stays the till that charged (payment methods, surcharges, shipping, reports).
  *
  * PAID
  *   addOrderPaymentData → deductOrderStockData (the single deduction path: what is
@@ -175,14 +179,23 @@ export async function createOrderTransaction({
       throw new Error(ORDER_VALIDATION_MESSAGES.FULFILLMENT_TYPE_INVALID)
     }
 
-    if (orderInput.pickupBranchId && !(await findActiveStoreBranchData(tx, orderInput.pickupBranchId, storeId))) {
-      throw new Error(ORDER_ERROR_MESSAGES.NOT_FOUND)
-    }
-
     const warnings: OfflineSaleWarning[] = [...mpVerification.warnings]
     if (moment.tooOld && moment.queuedAt) {
       warnings.push({ code: 'QUEUED_TOO_OLD', queuedAt: moment.queuedAt.toISOString() })
     }
+
+    // Pickup at another branch (M3): the stock leaves from there and the sale
+    // waits for the pickup. Offline, a pickup branch archived (or no longer
+    // taking pickups) meanwhile falls back to this branch: it was charged.
+    let pickupBranchId: string | undefined
+    if (fulfillmentType === 'PICKUP' && orderInput.pickupBranchId && orderInput.pickupBranchId !== branchId) {
+      pickupBranchId = (await findPickupBranchData(tx, orderInput.pickupBranchId, storeId)) ?? undefined
+      if (!pickupBranchId) {
+        if (!moment.offline) throw new PosOrderError(ORDER_ERROR_MESSAGES.PICKUP_BRANCH_INVALID)
+        warnings.push({ code: 'PICKUP_BRANCH_UNAVAILABLE' })
+      }
+    }
+    const stockBranchId = pickupBranchId ?? branchId
 
     // 0. Real product per line; only ACTIVE products and live variants are sold
     const { items, unavailableProducts } = await resolveOrderLinesData(tx, storeId, orderInput.items)
@@ -192,7 +205,7 @@ export async function createOrderTransaction({
       }
       for (const productName of unavailableProducts) warnings.push({ code: 'PRODUCT_UNAVAILABLE', productName })
     }
-    const resolvedInput = { ...orderInput, items }
+    const resolvedInput = { ...orderInput, items, pickupBranchId }
 
     // 1–2. Price every line and compute totals — same service the cart preview uses
     const { lines: pricedLines, totals } = await pricePosCartService({
@@ -354,7 +367,6 @@ export async function createOrderTransaction({
       await addOrderPaymentData({
         tx,
         orderId: createdOrder.id,
-        branchId,
         payments: paymentResult.payments,
         createdByUserId: actorUserId,
         forceInventoryDeduction: moment.offline,
@@ -375,7 +387,7 @@ export async function createOrderTransaction({
         if (item.variantId) quantityByVariant.set(item.variantId, (quantityByVariant.get(item.variantId) ?? 0) + item.quantity)
       }
       for (const [variantId, quantity] of [...quantityByVariant].sort(([a], [b]) => a.localeCompare(b))) {
-        await validateVariantAvailabilityData(variantId, quantity, branchId, tx)
+        await validateVariantAvailabilityData(variantId, quantity, stockBranchId, tx)
       }
 
       // Fetch created item IDs for reservation linking
@@ -389,7 +401,7 @@ export async function createOrderTransaction({
         orderId: createdOrder.id,
         orderItems: createdItems,
         items,
-        branchId,
+        branchId: stockBranchId,
         // Online orders hold stock for a while (block 3); a POS seña never expires
         expiresAt: channel === 'STOREFRONT' ? reservationDeadline(selectedPaymentMethod?.method, context.settings) : null,
       })
@@ -399,7 +411,6 @@ export async function createOrderTransaction({
         await addOrderPaymentData({
           tx,
           orderId: createdOrder.id,
-          branchId,
           payments: paymentResult.payments,
           createdByUserId: actorUserId,
         })
@@ -412,7 +423,6 @@ export async function createOrderTransaction({
         await addOrderPaymentData({
           tx,
           orderId: createdOrder.id,
-          branchId,
           payments: paymentResult.payments,
           createdByUserId: actorUserId,
           skipInventoryDeduction: true,

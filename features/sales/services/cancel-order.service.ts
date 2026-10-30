@@ -49,11 +49,7 @@ export async function cancelOrderService(input: CancelOrderInput) {
       // Fetch with guards — orchestration-level read, accepted pattern in services
       const order = await tx.order.findUnique({
         where: { id: orderId },
-        include: {
-          items: {
-            include: { fulfillment: { select: { branchId: true } } },
-          },
-        },
+        include: { items: true },
       })
 
       if (!order) {
@@ -83,7 +79,6 @@ export async function cancelOrderService(input: CancelOrderInput) {
           items: itemsToRestock.map((i) => ({
             orderItemId: i.id,
             variantId: i.variantId,
-            branchId: i.fulfillment.branchId,
             quantity: i.quantity,
           })),
           createdByUserId: cancelledByUserId,

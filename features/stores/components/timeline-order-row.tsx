@@ -23,6 +23,7 @@ export function TimelineOrderRow({ order, subdomain }: TimelineOrderRowProps) {
         </span>
         <span className="block text-xs text-muted-foreground">
           {t("items", { count: order.itemCount })}
+          {order.pickupFromBranchName && ` · ${t("pickupFrom", { branch: order.pickupFromBranchName })}`}
         </span>
       </span>
       <span className="text-sm font-semibold">

@@ -7,6 +7,7 @@
  */
 
 import type { PrismaTransactionClient } from '@/features/global/types'
+import type { CartItem } from '@/features/sales/types/pos.types'
 
 /** What the POS can sell of a variant at a branch right now. */
 export interface PosStockAvailability {
@@ -42,8 +43,6 @@ export interface VariantBranchKey {
 export interface DeductOrderStockInput {
   tx: PrismaTransactionClient
   orderId: string
-  /** Branch for items without an active reservation (the sale's branch). */
-  branchId: string
   createdByUserId: string | null
   /**
    * Only the POS checkout can ask the cashier: when true, selling expired units
@@ -95,4 +94,29 @@ export interface ExpireReservationsResult {
   /** Mercado Pago orders found paid while reconciling, instead of cancelled. */
   paid: number
   failed: number
+}
+
+export interface UsePickupBranchStockInput {
+  storeId: string
+  /** The till's branch. */
+  branchId: string
+  /** Pickup branch picked in the checkout ('' = the till's own branch). */
+  pickupBranchId: string
+  cartItems: CartItem[]
+}
+
+/** A cart line the pickup branch can't fully cover. */
+export interface PickupShortLine {
+  variantId: string
+  name: string
+  /** Units the pickup branch can sell (good + expired). */
+  available: number
+}
+
+export interface PickupBranchStock {
+  /** Cart items with the pickup branch's availability (or the cart as it is). */
+  items: CartItem[]
+  shortLines: PickupShortLine[]
+  /** The pickup branch's stock is still loading. */
+  isPending: boolean
 }

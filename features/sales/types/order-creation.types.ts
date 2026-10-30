@@ -335,7 +335,6 @@ export interface CreateOrderDataInput {
 export interface AddOrderPaymentDataInput {
   tx: PrismaTransactionClient
   orderId: string
-  branchId: string
   payments: Array<{
     method: 'CASH' | 'CARD' | 'TRANSFER' | 'OTHER' | 'ACCOUNT' | 'MERCADOPAGO'
     amount: number

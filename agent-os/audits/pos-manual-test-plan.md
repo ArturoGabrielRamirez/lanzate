@@ -645,6 +645,25 @@ Detalle: `agent-os/audits/sales-block3-reservations-and-abuse.md`. Para no esper
 
 ---
 
+## Auditoría 2026-10-28 · M3 — Retirar en otra sucursal
+
+Detalle: `agent-os/audits/sales-m3-pickup-branch.md`. Hacen falta dos sucursales con retiro (por ejemplo **Centro** y **Norte**) y una tercera con el retiro apagado (**Sur**). Cargá un producto con 5 unidades en Centro y 5 en Norte. Cobrá siempre desde la caja de Centro.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| R.1 | Selector | Abrí el cobro con retiro | "Sucursal de retiro" muestra Centro (la caja, no la principal). La lista no ofrece Sur. Con envío, el selector no aparece | |
+| R.2 | Stock de Norte | Elegí Norte y cobrá 2 en efectivo | Norte queda con 3, Centro con 5 | |
+| R.3 | Pendiente de retiro | Abrí esa venta | Está pagada y abierta; la entrega dice "Retiro · Norte" y está en preparación. El ticket dice "Retira en: Norte" | |
+| R.4 | Norte la ve | Abrí la ficha de Norte → actividad de hoy | Aparece la venta con "Retira acá · cobrada en Centro" | |
+| R.5 | Retirado | En la venta, marcá la entrega como retirada | La venta pasa a completada | |
+| R.6 | Sin stock en Norte | Dejá Norte en 0 (Centro con stock), elegí Norte | El cobro avisa "Sin stock suficiente en Norte para retirar…" y no deja confirmar. Volviendo a Centro, deja | |
+| R.7 | Confirmación | Elegí Norte y llegá a la confirmación | La fila de retiro dice "Retira en Norte · Inmediato" | |
+| R.8 | Pagar después | Guardá sin cobrar con retiro en Norte y cobrala después desde el detalle | Al cobrar, baja el stock de Norte | |
+| R.9 | Seña | Hacé una seña con retiro en Norte y completala | El stock de Norte queda apartado y se descuenta al completar | |
+| R.10 | Cancelar y devolver | Cancelá una venta de R.2 (repone todo) y devolvé 1 unidad de otra | Las unidades vuelven a Norte | |
+| R.11 | Misma caja | Cobrá con retiro en Centro | Como antes: baja Centro y la venta queda completada al instante | |
+| R.12 | Vencidos en Norte | Con un producto con vencimiento cuyo lote vencido está en Norte, elegí Norte | Te pregunta por las unidades vencidas de Norte | |
+
 ## Cruce POS ↔ tienda online
 
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |

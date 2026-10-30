@@ -47,6 +47,7 @@ export type OfflineSaleWarning =
   | { code: 'PRODUCT_UNAVAILABLE'; productName: string }
   | { code: 'SURCHARGE_DIFFERENCE'; expected: number; charged: number }
   | { code: 'MP_NOT_VERIFIED'; mpPaymentId: string; reason: string }
+  | { code: 'PICKUP_BRANCH_UNAVAILABLE' }
 
 export interface ValidatePosPaymentsInput {
   checkoutMode: PosCheckoutMode

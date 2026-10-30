@@ -109,7 +109,6 @@ export async function addOrderPaymentService(
     await addOrderPaymentData({
       tx,
       orderId,
-      branchId: order.branchId,
       payments: validated,
       createdByUserId: userId,
     })

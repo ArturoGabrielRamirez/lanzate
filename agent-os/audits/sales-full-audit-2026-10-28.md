@@ -37,7 +37,7 @@ Gravedad:
 
 ## Veredicto
 
-> **Estado al 2026-10-29.** Resuelto: C5, A1, A2, A3 (los 4 del POS), D1 (promos combinables), A6 (datos expuestos en la tienda) los bloques 1 y 2 de Mercado Pago (C1, C2, C3, A4, A5, M18, M19, M24, M26) y el bloque 3 (C4, M1, M2, M4, M23). Pendiente: lotes (A7-A10) y los medios y bajos. Cada punto resuelto lleva "✅" en su título y un bloque con lo hecho; las pruebas manuales están en `pos-manual-test-plan.md`. El texto de abajo es el veredicto original del 2026-10-28.
+> **Estado al 2026-10-30.** Resuelto: C5, A1, A2, A3 (los 4 del POS), D1 (promos combinables), A6 (datos expuestos en la tienda), los bloques 1 y 2 de Mercado Pago (C1, C2, C3, A4, A5, M18, M19, M24, M26), el bloque 3 (C4, M1, M2, M4, M23) y M3 (retirar en otra sucursal). Pendiente: lotes (A7-A10) y los medios y bajos. Cada punto resuelto lleva "✅" en su título y un bloque con lo hecho; las pruebas manuales están en `pos-manual-test-plan.md`. El texto de abajo es el veredicto original del 2026-10-28.
 
 **Ventas presenciales (POS): el corazón está bien hecho.** Hay una sola forma de crear una venta, en una sola operación de base de datos: o se guarda todo o no se guarda nada. El precio lo calcula siempre el servidor. El stock se descuenta con "candado", así que dos cajas no pueden vender la última unidad a la vez. Un doble clic no duplica la venta y el vuelto se guarda bien. **Antes de vender con tranquilidad hay que arreglar 4 cosas** que no están en la venta misma sino alrededor:
 
@@ -337,7 +337,7 @@ Esto importa tanto como los errores: estas partes **se pueden dar por seguras**.
 - *En simple:* si justo en el mismo segundo entra el pago online y el cajero también cobra, el sistema descuenta 4 unidades por una venta de 2.
 - *Arreglo:* releer la reserva después del candado (o usar `UPDATE … RETURNING` como compuerta), y que el webhook bloquee la orden como lo hace el cobro en el local.
 
-**M3 — "Retirar en otra sucursal" descuenta el stock de la sucursal que vende.**
+**M3 — "Retirar en otra sucursal" descuenta el stock de la sucursal que vende.** ✅ Resuelto (2026-10-30, `sales-m3-pickup-branch.md`): el stock sale de la sucursal de la entrega en todos los caminos (cobrada, pagar después, seña, Mercado Pago, devoluciones). La venta queda pendiente de retiro allá, el POS mira el stock de esa sucursal y Norte la ve en su ficha.
 - *Técnico:* el envío o retiro va a `pickupBranchId` (`create-order-fulfillments.data.ts:40`), pero el descuento y la reserva usan `branchId` (`create-order-transaction.service.ts:354,388`).
 - *En simple:* el cajero de Centro vende algo "para retirar en Norte". El sistema descuenta de Centro, pero la mercadería sale de Norte. Los dos locales quedan con el stock mal.
 - *Arreglo:* descontar de la sucursal que entrega.

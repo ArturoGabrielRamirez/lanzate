@@ -327,7 +327,7 @@ describe('expired lots', () => {
 
     // The buyer pays (MercadoPago webhook path): the reservation takes the good units
     await prisma.$transaction((tx) =>
-      deductOrderStockData({ tx, orderId: online.orderId, branchId, createdByUserId: null, tolerateShortStock: true, reservedOnly: true }),
+      deductOrderStockData({ tx, orderId: online.orderId, createdByUserId: null, tolerateShortStock: true, reservedOnly: true }),
     )
     expect(await lotQuantities(lots)).toEqual([0, 0])
     await expectInvariant()
@@ -341,7 +341,7 @@ describe('MercadoPago webhook path', () => {
     await cancelOrderService({ orderId: online.orderId, cancelledByUserId: userId, stockReturnMode: 'RESTOCK_ALL' })
 
     await prisma.$transaction((tx) =>
-      deductOrderStockData({ tx, orderId: online.orderId, branchId, createdByUserId: null, tolerateShortStock: true, reservedOnly: true }),
+      deductOrderStockData({ tx, orderId: online.orderId, createdByUserId: null, tolerateShortStock: true, reservedOnly: true }),
     )
     expect(await stockOf(remeraVariant)).toBe(3)
   })
