@@ -11,9 +11,10 @@ import {
  */
 export function StoreHomeSkeleton() {
     return (
-        <div aria-hidden="true" className="flex flex-col-reverse gap-4 md:flex-row">
-            <section className="min-w-0 flex-1 space-y-4">
-                <div className="grid w-full grid-cols-2 gap-3 lg:grid-cols-1 xl:grid-cols-2">
+        <div aria-hidden="true" className="@container w-full">
+          <div className="flex flex-col-reverse gap-4 @6xl:flex-row">
+            <section className="@container min-w-0 flex-1 space-y-4">
+                <div className="grid w-full grid-cols-1 gap-3 @xl:grid-cols-2">
                     {Array.from({ length: STORE_HOME_SKELETON_TILES }).map((_, index) => (
                         <div key={index} className="flex h-14 items-center gap-3 border border-border bg-card px-3">
                             <Skeleton className="size-9 shrink-0 rounded-md" />
@@ -26,7 +27,7 @@ export function StoreHomeSkeleton() {
                     ))}
                 </div>
             </section>
-            <section className="flex w-full flex-col gap-3 md:w-130 md:shrink-0">
+            <section className="flex flex-col gap-3 @6xl:w-130 @6xl:shrink-0">
                 {STORE_HOME_SKELETON_CHECKLIST_STEPS.map((steps, card) => (
                     <div key={card} className="flex flex-col border border-border bg-card">
                         <div className="flex h-18.5 flex-col justify-center gap-2 px-3">
@@ -62,6 +63,7 @@ export function StoreHomeSkeleton() {
                     </div>
                 ))}
             </section>
+          </div>
         </div>
     )
 }

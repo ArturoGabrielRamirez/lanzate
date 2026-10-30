@@ -86,6 +86,7 @@ Para lo marcado "verificar": en DevTools, pestaña Network, elegí **Slow 4G**, 
   - ~940 px: los accesos rápidos pasan a mosaicos de solo ícono y los avisos a botones de solo ícono; aparece el menú inferior;
   - ~860 px: encabezado con el rótulo debajo del nombre y mosaicos de solo ícono.
   Va a una rama aparte (`refactor/store-home-responsive`): definir cómo debe verse en cada ancho y arreglar los cortes.
+  Causa y arreglo (rama `refactor/store-home-responsive`): el grupo de avisos fijo en ~520 px dejaba a los accesos rápidos solo lo que sobraba (172 px a 1200, 452 a 1500 de ancho CSS). Ahora el layout sigue el ancho del contenedor y no el de la pantalla.
 
 ## 8. Nota del 2026-10-30: las tarjetas de tiendas
 Los skeletons de la sección de tarjetas del panel y de `/stores` (`StoresListSkeleton` y `StoreStatsSkeleton`) tienen el **estilo viejo**: tarjetas `Card` de shadcn, redondeadas, con avatar circular. La sección real ya es industrial y no solo trae las tarjetas de tienda (`IndustrialCard` con la cabecera "TIENDA — 01", el logo cuadrado, el banner y los íconos de acción): también la tarjeta de **Navi**, la de **"Nueva tienda"** (con su botón "Crear tienda") y, en el panel, los tres avisos de abajo. Los tres tipos de tarjeta necesitan su skeleton, con esquinas rectas, la cabecera con el rótulo en monoespaciada y las marcas de las esquinas. Va en `refactor/skeletons-cards-and-details`.

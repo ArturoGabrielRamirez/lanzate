@@ -57,7 +57,7 @@ export function BranchSetupChecklistGroup({
 
   return (
     <BranchSetupVisibilityContext.Provider value={reportDismissed}>
-      <div className="flex flex-col gap-3">{children}</div>
+      <div className="flex flex-col gap-3 @6xl:w-130 @6xl:shrink-0">{children}</div>
     </BranchSetupVisibilityContext.Provider>
   );
 }

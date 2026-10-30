@@ -12,10 +12,11 @@ import {
 } from "@/features/global/components/base-card";
 import { Button } from "@/features/global/components/button/button";
 import { CancelButton } from "@/features/global/components/button/cancel-button";
+import { useMaxWidth } from "@/features/global/hooks/use-max-width";
 import { useIsMobile } from "@/features/global/hooks/use-mobile";
 import { cn } from "@/features/shadcn/utils/cn";
 import { useReportBranchSetupDismissed } from "@/features/stores/components/branch-setup-checklist-group";
-import { BRANCH_SETUP_CHECKLIST_DISMISSED_KEY } from "@/features/stores/constants";
+import { BRANCH_SETUP_CHECKLIST_DISMISSED_KEY, BRANCH_SETUP_COMPACT_BREAKPOINT } from "@/features/stores/constants";
 import type { BranchSetupChecklistShellProps } from "@/features/stores/types/components";
 
 export function BranchSetupChecklistShell({
@@ -29,6 +30,7 @@ export function BranchSetupChecklistShell({
   const [expanded, setExpanded] = useState(true);
   const reportDismissed = useReportBranchSetupDismissed();
   const isMobile = useIsMobile();
+  const isCompact = useMaxWidth(BRANCH_SETUP_COMPACT_BREAKPOINT);
   const hasAppliedInitialExpanded = useRef(false);
 
   const storageKey = `${BRANCH_SETUP_CHECKLIST_DISMISSED_KEY}:${dismissKey}`;
@@ -82,9 +84,9 @@ export function BranchSetupChecklistShell({
       </BaseCardExpandable>
       <BaseCardFooter align="end">
         <CancelButton
-          iconOnly={isMobile}
-          size={isMobile ? "icon" : undefined}
-          tooltip={isMobile ? labels.dismiss : undefined}
+          iconOnly={isCompact}
+          size={isCompact ? "icon" : undefined}
+          tooltip={isCompact ? labels.dismiss : undefined}
           aria-label={labels.dismiss}
           onClick={handleDismiss}
         >
@@ -92,8 +94,8 @@ export function BranchSetupChecklistShell({
         </CancelButton>
         <Button
           variant="outline"
-          size={isMobile ? "icon" : undefined}
-          tooltip={isMobile ? (expanded ? labels.minimize : labels.expand) : undefined}
+          size={isCompact ? "icon" : undefined}
+          tooltip={isCompact ? (expanded ? labels.minimize : labels.expand) : undefined}
           aria-label={expanded ? labels.minimize : labels.expand}
           onClick={() => setExpanded((prev) => !prev)}
         >
@@ -103,7 +105,7 @@ export function BranchSetupChecklistShell({
               expanded && "rotate-180",
             )}
           />
-          {!isMobile && (
+          {!isCompact && (
             <span>{expanded ? labels.minimize : labels.expand}</span>
           )}
         </Button>
