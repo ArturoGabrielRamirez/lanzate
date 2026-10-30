@@ -1,5 +1,5 @@
-import { notFound } from "next/navigation";
 
+import { notFoundOrThrow } from "@/features/global/utils/not-found-or-throw";
 import { getProductAdminDetailAction } from "@/features/products/actions/get-product-admin-detail.action";
 import { ProductHeroCard } from "@/features/products/components/admin-detail/product-hero-card";
 import { ProductPricingCard } from "@/features/products/components/admin-detail/product-pricing-card";
@@ -11,7 +11,7 @@ export async function ProductAdminImagesFetcher({
 }: ProductAdminImagesFetcherProps) {
   const result = await getProductAdminDetailAction(productId, subdomain);
 
-  if (result.hasError || !result.payload) notFound();
+  if (result.hasError || !result.payload) notFoundOrThrow(result);
 
   return (
     <div className="flex flex-col gap-4">

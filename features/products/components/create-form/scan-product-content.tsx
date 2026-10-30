@@ -4,7 +4,6 @@ import {
   AlertCircle,
   ArrowLeft,
   CheckCircle2,
-  Loader2,
   RotateCcw,
   Tag,
   DollarSign,
@@ -25,6 +24,7 @@ import {
   DialogTitle,
 } from "@/features/global/components/dialog/dialog";
 import { CameraView } from "@/features/global/components/media/camera/camera-view";
+import { Spinner } from "@/features/global/components/spinner/spinner";
 import { Typography } from "@/features/global/components/typography/typography/typography";
 import { scanProductAction } from "@/features/products/actions/scan-product.action";
 import type {
@@ -150,7 +150,7 @@ export function ScanProductContent({ onComplete, onGoBack, onCancel }: ScanProdu
             </div>
           )}
           <div className="flex flex-col items-center gap-3 text-center">
-            <Loader2 className="size-8 animate-spin text-primary" />
+            <Spinner size="lg" className="text-primary" />
             <p className="text-sm text-muted-foreground">
               {t("processingWait")}
             </p>

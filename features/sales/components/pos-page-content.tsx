@@ -1,6 +1,6 @@
 'use client'
 
-import { Loader2, Maximize2, ShoppingCart } from 'lucide-react'
+import { Maximize2, ShoppingCart } from 'lucide-react'
 import { nanoid } from 'nanoid'
 import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -10,6 +10,7 @@ import { Button } from '@/features/global/components/button/button'
 import { Container } from '@/features/global/components/container'
 import { ConfirmDialog } from '@/features/global/components/dialog/confirm-dialog'
 import { IndustrialCard } from '@/features/global/components/industrial-card'
+import { Spinner } from '@/features/global/components/spinner/spinner';
 import { useKeyboardShortcuts } from '@/features/global/hooks/use-keyboard-shortcuts'
 import { BlueprintFrame } from '@/features/landing/components/industrial/blueprint-frame'
 import { getPosStockAvailabilityAction } from '@/features/sales/actions/get-pos-stock-availability.action'
@@ -446,7 +447,7 @@ function PosPageContentBody() {
                       #{String(nextSaleNumber).padStart(4, '0')}
                     </span>
                   )}
-                  {isScanning && <Loader2 className="h-3 w-3 animate-spin" />}
+                  {isScanning && <Spinner size="xs" />}
                 </span>
               }
               className="flex-1 min-h-0"

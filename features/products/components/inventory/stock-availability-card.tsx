@@ -1,10 +1,11 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { AlertCircle, CheckCircle2, Package2 } from "lucide-react";
+import { AlertCircle, CheckCircle2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Badge } from "@/features/global/components/badge/badge";
+import { Spinner } from "@/features/global/components/spinner/spinner";
 import { useReducedMotion } from "@/features/global/hooks/use-reduced-motion";
 import { LOW_STOCK_DEFAULT_THRESHOLD } from "@/features/products/constants";
 import { Skeleton } from "@/features/shadcn/components/ui/skeleton";
@@ -49,7 +50,7 @@ export function StockAvailabilityCard({ stock, isLoading }: StockAvailabilityCar
       {isLoading ? (
         <div className="flex items-center gap-3">
           <div className="flex size-10 items-center justify-center rounded-xl bg-muted/50">
-            <Package2 className="size-5 animate-spin text-muted-foreground" />
+            <Spinner size="md" className="text-muted-foreground" />
           </div>
           <Skeleton className="h-6 w-32" />
         </div>

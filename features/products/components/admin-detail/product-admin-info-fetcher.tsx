@@ -1,6 +1,6 @@
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
+import { notFoundOrThrow } from "@/features/global/utils/not-found-or-throw";
 import { getProductAdminDetailAction } from "@/features/products/actions/get-product-admin-detail.action";
 import { ProductAdminTimelineFetcher } from "@/features/products/components/admin-detail/product-admin-timeline-fetcher";
 import { ProductDetailsCard } from "@/features/products/components/admin-detail/product-details-card";
@@ -13,7 +13,7 @@ export async function ProductAdminInfoFetcher({
 }: ProductAdminInfoFetcherProps) {
   const result = await getProductAdminDetailAction(productId, subdomain);
 
-  if (result.hasError || !result.payload) notFound();
+  if (result.hasError || !result.payload) notFoundOrThrow(result);
 
   const product = result.payload;
 

@@ -1,6 +1,6 @@
-import { notFound } from "next/navigation";
 
 import { requireAuth } from "@/features/auth/utils";
+import { notFoundOrThrow } from "@/features/global/utils/not-found-or-throw";
 import { getProductAdminVariantsAction } from "@/features/products/actions/get-product-admin-variants.action";
 import { ProductVariantsSection } from "@/features/products/components/admin-detail/product-variants-section";
 import type { ProductAdminVariantsFetcherProps } from "@/features/products/types/components";
@@ -20,7 +20,7 @@ export async function ProductAdminVariantsFetcher({
     requireAuth(),
   ]);
 
-  if (result.hasError || !result.payload) notFound();
+  if (result.hasError || !result.payload) notFoundOrThrow(result);
 
   const accessContext = await getStoreAccessContextData(subdomain.toLowerCase(), dbUser.id);
   const canDelete = accessContext?.isOwner || accessContext?.permissions?.can_update_products === true;

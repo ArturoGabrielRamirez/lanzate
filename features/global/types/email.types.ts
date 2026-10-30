@@ -5,7 +5,7 @@
  * all branded email templates.
  */
 
-import type { ReactElement } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 
 /**
  * Input type for the sendEmail service function.
@@ -185,4 +185,44 @@ export interface StoreEmployeeLeftEmailProps {
   leaverName: string;
   storeName: string;
   storeUrl: string;
+}
+
+/** Props of the shared email frame (document, header, footer). */
+export interface EmailLayoutProps {
+  /** Preview text shown next to the subject in the inbox. */
+  preview: string;
+  subtitle: string;
+  /** Wordmark under the logo. Defaults to "Lanzate". */
+  heading?: string;
+  /** The footer date is left out for static templates (e.g. Supabase) where it would be the build date. */
+  showDate?: boolean;
+  children: ReactNode;
+}
+
+export interface EmailHeaderProps {
+  subtitle: string;
+  heading?: string;
+}
+
+export interface EmailFooterProps {
+  showDate?: boolean;
+}
+
+export interface EmailButtonProps {
+  href: string;
+  children: ReactNode;
+  variant?: 'primary' | 'danger';
+}
+
+export interface EmailCodeProps {
+  code: string;
+}
+
+export interface EmailAlertProps {
+  tone?: 'primary' | 'danger' | 'success' | 'warning' | 'info';
+  children: ReactNode;
+}
+
+export interface EmailInfoBlockProps {
+  rows: { label: string; value: ReactNode; highlight?: boolean }[];
 }

@@ -8,6 +8,7 @@ import { getVariantAdminDetailAction } from '@/features/products/actions/get-var
 import { VariantAdminDetailLayout } from '@/features/products/components/admin-detail/variant-admin-detail-layout';
 import { PRODUCT_METADATA_MESSAGES } from '@/features/products/constants';
 import type { ProductVariantAdminDetailPageProps } from '@/features/products/types/components';
+import { Skeleton } from '@/features/shadcn/components/ui/skeleton';
 import { StoreDetailPageHeader } from '@/features/stores/components/store-detail-page-header';
 import { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data';
 
@@ -54,7 +55,7 @@ export default async function ProductVariantAdminDetailPage({ params }: ProductV
 
   return (
     <ContainerInner className="grow pb-16">
-      <Suspense fallback={<div className="h-64 animate-pulse rounded-xl bg-muted" />}>
+      <Suspense fallback={<Skeleton className="h-64 rounded-xl" />}>
         <div className="flex flex-col">
           <StoreDetailPageHeader
             locale={locale}

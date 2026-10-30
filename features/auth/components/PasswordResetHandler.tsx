@@ -10,6 +10,7 @@ import type {
   PasswordResetHandlerErrorInfo,
 } from "@/features/auth/types/components";
 import { Item } from "@/features/global/components/item/item";
+import { Spinner } from "@/features/global/components/spinner/spinner";
 import { Text } from "@/features/global/components/typography/text/text";
 import { Button } from "@/features/shadcn/components/ui/button";
 import { Link } from "@/i18n/navigation";
@@ -129,11 +130,7 @@ export function PasswordResetHandler() {
         role="status"
         aria-label={t("loading")}
       >
-        {/* Spinner */}
-        <div
-          className="h-8 w-8 animate-spin rounded-full border-4 border-muted border-t-primary"
-          aria-hidden="true"
-        />
+        <Spinner size="lg" className="text-primary" />
         <Text size="sm" className="text-muted-foreground">
           {t("loading")}
         </Text>

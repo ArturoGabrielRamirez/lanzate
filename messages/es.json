@@ -3538,6 +3538,21 @@
     }
   },
   "global": {
+    "routeError": {
+      "title": "Algo salió mal",
+      "description": "No pudimos mostrar esta pantalla. Probá de nuevo en unos segundos.",
+      "digest": "No pudimos mostrar esta pantalla. Código de error: {digest}"
+    },
+    "notFoundState": {
+      "title": "No encontramos esta página",
+      "description": "Puede que el enlace esté mal escrito o que ya no exista.",
+      "backToStore": "Volver a la tienda",
+      "backToDashboard": "Volver al panel",
+      "backHome": "Volver al inicio"
+    },
+    "pageLoading": {
+      "label": "Cargando"
+    },
     "errorState": {
       "title": "No pudimos cargar esta sección",
       "retry": "Reintentar"
