@@ -43,6 +43,7 @@ export const ORDER_ERROR_MESSAGES = {
   PAYMENT_METHOD_NOT_ENABLED: 'errors.order.paymentMethodNotEnabled',
   MULTIPLE_PAYMENTS_NOT_ENABLED: 'errors.order.multiplePaymentsNotEnabled',
   INSUFFICIENT_STOCK: 'errors.order.insufficientStock',
+  RESERVED_STOCK_GONE: 'errors.order.reservedStockGone',
   EXPIRED_CONFIRMATION_REQUIRED: 'errors.order.expiredConfirmationRequired',
   PRODUCT_UNAVAILABLE: 'errors.order.productUnavailable',
   ORDER_ALREADY_PAID: 'errors.order.alreadyPaid',

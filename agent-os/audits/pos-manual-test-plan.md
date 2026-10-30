@@ -718,6 +718,24 @@ Detalle: `agent-os/audits/sales-full-audit-2026-10-28.md`, punto M9. Para armar 
 | G.9 | Cambió mientras tanto | Abrí "Igualar", en otra pestaña vendé 1, volvé y confirmá | Avisa que el stock o los lotes cambiaron y la pantalla se recarga | |
 | G.10 | Sin permiso | Entrá con el empleado sin permiso de stock | Ve el desfase, pero sin los botones | |
 
+## Auditoría 2026-10-28 · A7 + A8 — Lo apartado no se puede sacar
+
+Detalle: `agent-os/audits/sales-full-audit-2026-10-28.md`, puntos A7 y A8.
+
+**Preparación:** Yogur (con vencimiento) en Centro con dos lotes, A de 3 y B de 2 (stock 5). Remera (sin vencimiento) con 5 en Centro. Un pedido online sin pagar de 3 Yogures y otro de 3 Remeras, para retirar en Centro. Anotá sus números.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| P.1 | Pérdida total bloqueada | Reportá el lote A como pérdida total y aprobalo | No deja: "hay 3 unidades apartadas por pedidos que todavía no se retiraron (#N)… Se pueden sacar hasta 2". El lote sigue en 3 | |
+| P.2 | Pérdida total que sí se puede | Reportá el lote B (2) como pérdida total y aprobalo | Se aprueba: quedan 3, justo lo apartado | |
+| P.3 | Reclamo bloqueado (A7) | Con los dos lotes, reportá el lote A como reclamo al proveedor y aprobalo | No deja, con el mismo mensaje | |
+| P.4 | Corrección | Reportá una corrección del lote A a 1 y aprobala | No deja. Una corrección a 3 o más se aprueba | |
+| P.5 | Transferir sin lotes | Transferí 3 Remeras a Norte | No deja: "Se pueden sacar hasta 2". Con 2, se transfiere | |
+| P.6 | Transferir con lotes | Transferí 3 Yogures a Norte | No deja; con 2 sí | |
+| P.7 | Seña del POS | Hacé una seña de 2 Remeras en el POS y transferí 4 | No deja: la seña cuenta como apartado | |
+| P.8 | Pedido cancelado | Cancelá el pedido online de Yogures y repetí P.1 | Se aprueba | |
+| P.9 | Mensaje del POS | (Requiere datos de antes del arreglo) Cobrá en el POS un pedido online cuyas unidades ya no están | Mensaje claro en castellano en vez del error en inglés | |
+
 ---
 
 ## Cruce POS ↔ tienda online

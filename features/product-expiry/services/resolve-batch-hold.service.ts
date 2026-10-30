@@ -9,6 +9,10 @@
  * by that difference and with a movement in the history (A10). The stock row is
  * locked first and the lot re-read under it, so a concurrent operation can't
  * leave this working on an old quantity.
+ *
+ * Units apartadas (A8) need no check here: the uncredited units leave from a
+ * lot on hold, and units on hold never cover a reservation — what can be
+ * handed over stays the same, and clearing the hold only adds to it.
  */
 
 

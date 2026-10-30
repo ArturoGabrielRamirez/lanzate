@@ -856,6 +856,7 @@
       "paymentMethodNotEnabled": "This payment method is not enabled at this branch.",
       "multiplePaymentsNotEnabled": "Multiple payments are not enabled for this store.",
       "insufficientStock": "Not enough stock of {product}: {available, plural, =0 {no units left} one {# unit left} other {# units left}} to sell{reserved, plural, =0 {} one { (# reserved by orders)} other { (# reserved by orders)}}.",
+      "reservedStockGone": "The units of {product} held for this order are no longer at the branch ({available, plural, =0 {none left} one {# left} other {# left}}): they were transferred or written off. Restock or cancel the order.",
       "expiredConfirmationRequired": "{product}: {count, plural, one {# unit comes} other {# units come}} from expired lots. Confirm to sell them.",
       "productUnavailable": "{product} is no longer for sale (archived or deleted). Remove it from the cart and charge again.",
       "fulfillmentTypeInvalid": "The selected branch does not offer this delivery option.",
@@ -918,6 +919,7 @@
       "actionFailed": "Failed to perform action on batch",
       "ownerPendingDeletion": "Batches can't be created while there's a pending account deletion — yours or the store owner's.",
       "correctedQuantityRequired": "The corrected quantity is required.",
+      "reservedUnitsInUse": "Not possible: {reserved, plural, one {# unit is} other {# units are}} held by orders not picked up yet ({orders}). Up to {max} can be taken. Cancel those orders or wait until they're picked up.",
       "stockLotGapChanged": "Stock or batches changed in the meantime (for example, a sale). Check the numbers again.",
       "untrackedQuantityExceeded": "There aren't that many units without a batch: {available} left.",
       "reconcileBelowReserved": "Stock can't be set to {lots}: {reserved} are held by online orders."

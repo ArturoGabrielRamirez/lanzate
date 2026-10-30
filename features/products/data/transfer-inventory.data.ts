@@ -4,6 +4,7 @@ import { Prisma } from "@prisma/client";
 
 import { STOCK_TRANSACTION_OPTIONS } from '@/features/global/constants/transaction.constants';
 import type { PrismaTransactionClient } from "@/features/global/types";
+import { assertReservationsCoveredData } from "@/features/product-expiry/data/assert-reservations-covered.data";
 import { LOW_STOCK_DEFAULT_THRESHOLD } from "@/features/products/constants";
 import { PRODUCT_ERROR_MESSAGES } from "@/features/products/constants/messages";
 import type { TransferInventoryDataInput, TransferInventoryWithBatchesDataInput } from "@/features/products/types/inventory.types";
@@ -133,6 +134,7 @@ export async function createTransferMovements(
 
 /**
  * Transfer inventory between branches using an atomic transaction.
+ * Units apartadas by online orders or POS señas never leave the source (A8).
  *
  * Takes a branch lock (re-validating neither is archived) and a
  * variant_inventory row lock (re-validating available quantity) before
@@ -159,6 +161,15 @@ export async function transferInventoryData(input: TransferInventoryDataInput) {
     if (!currentSource || currentSource.quantity < quantity) {
       throw new Error(PRODUCT_ERROR_MESSAGES.INSUFFICIENT_STOCK);
     }
+
+    // Units apartadas at the source don't move (A8)
+    await assertReservationsCoveredData(tx, {
+      variantId,
+      branchId: sourceBranchId,
+      stock: currentSource.quantity,
+      stockDelta: -quantity,
+      tracksExpiry: false,
+    });
 
     // 1. Decrement stock from source branch
     const sourceInventory = await tx.variantInventory.update({
@@ -268,6 +279,15 @@ export async function transferInventoryWithBatchesData(
     if (totalAvailable < quantity || (sourceStock?.quantity ?? 0) < quantity) {
       throw new Error(PRODUCT_ERROR_MESSAGES.INSUFFICIENT_STOCK);
     }
+
+    // Units apartadas at the source don't move (A8)
+    await assertReservationsCoveredData(tx, {
+      variantId,
+      branchId: sourceBranchId,
+      stock: sourceStock?.quantity ?? 0,
+      stockDelta: -quantity,
+      tracksExpiry: true,
+    });
 
     let remaining = quantity;
 

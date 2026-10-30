@@ -860,6 +860,7 @@
       "paymentMethodNotEnabled": "El medio de pago no está habilitado en esta sucursal.",
       "multiplePaymentsNotEnabled": "La tienda no tiene habilitados los pagos múltiples.",
       "insufficientStock": "Sin stock suficiente de {product}: {available, plural, =0 {no quedan unidades} one {queda # unidad} other {quedan # unidades}} para vender{reserved, plural, =0 {} one { (# reservada por pedidos)} other { (# reservadas por pedidos)}}.",
+      "reservedStockGone": "Las unidades apartadas de {product} para este pedido ya no están en la sucursal ({available, plural, =0 {no queda ninguna} one {queda #} other {quedan #}}): se transfirieron o se dieron de baja. Reponé el stock o cancelá el pedido.",
       "expiredConfirmationRequired": "{product}: {count, plural, one {# unidad sale} other {# unidades salen}} de lotes vencidos. Confirmá para venderlas.",
       "productUnavailable": "{product} ya no está a la venta (se archivó o se borró). Sacalo del carrito y volvé a cobrar.",
       "fulfillmentTypeInvalid": "La sucursal elegida no admite esta forma de entrega.",
@@ -939,6 +940,7 @@
       "actionFailed": "No se pudo realizar la accion sobre el lote",
       "ownerPendingDeletion": "No se pueden crear lotes mientras haya un borrado de cuenta pendiente — tuyo o del dueño de la tienda.",
       "correctedQuantityRequired": "La cantidad corregida es obligatoria.",
+      "reservedUnitsInUse": "No se puede: {reserved, plural, one {hay # unidad apartada} other {hay # unidades apartadas}} por pedidos que todavía no se retiraron ({orders}). Se pueden sacar hasta {max}. Cancelá esos pedidos o esperá a que los retiren.",
       "stockLotGapChanged": "El stock o los lotes cambiaron mientras tanto (por ejemplo, por una venta). Revisá los números de nuevo.",
       "untrackedQuantityExceeded": "No hay tantas unidades sin lote: quedan {available}.",
       "reconcileBelowReserved": "No se puede dejar el stock en {lots}: hay {reserved} apartadas por pedidos online."

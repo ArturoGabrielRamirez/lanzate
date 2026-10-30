@@ -33,6 +33,7 @@ export const PRODUCT_EXPIRY_ERROR_MESSAGES = {
   ACTION_FAILED: 'errors.productExpiry.actionFailed',
   OWNER_PENDING_DELETION: 'errors.productExpiry.ownerPendingDeletion',
   STOCK_LOT_GAP_CHANGED: 'errors.productExpiry.stockLotGapChanged',
+  RESERVED_UNITS_IN_USE: 'errors.productExpiry.reservedUnitsInUse',
   UNTRACKED_QUANTITY_EXCEEDED: 'errors.productExpiry.untrackedQuantityExceeded',
   RECONCILE_BELOW_RESERVED: 'errors.productExpiry.reconcileBelowReserved',
 } as const;

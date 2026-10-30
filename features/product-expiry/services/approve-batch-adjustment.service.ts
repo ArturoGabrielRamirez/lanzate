@@ -14,7 +14,10 @@
  * BatchAdjustment records are immutable after approval — never re-approved.
  *
  * Stock follows each lot change by its difference, with a movement in the
- * history (A10) — never reset to SUM(lots). Inside the transaction the stock
+ * history (A10) — never reset to SUM(lots). Units apartadas by online orders
+ * or POS señas can't leave: a loss, entry error, lower correction or renewal,
+ * or putting a lot on supplier claim (A7), is rejected when what is left
+ * wouldn't cover them (A8, assertReservationsCoveredData). Inside the transaction the stock
  * row is locked first, then the lot and the adjustment are re-read under that
  * lock: a sale at the same time can't leave the approval on an old quantity,
  * and two approvals of the same report can't both apply it.
@@ -29,6 +32,7 @@ import type { BatchStockMovementReason } from '@/features/product-expiry/constan
 import { PRODUCT_EXPIRY_ERROR_MESSAGES } from '@/features/product-expiry/constants/messages';
 import { applyBatchStockDeltaData } from '@/features/product-expiry/data/apply-batch-stock-delta.data';
 import { approveBatchAdjustmentData } from '@/features/product-expiry/data/approve-batch-adjustment.data';
+import { assertReservationsCoveredData } from '@/features/product-expiry/data/assert-reservations-covered.data';
 import { createBatchData } from '@/features/product-expiry/data/create-batch.data';
 import { getBatchAdjustmentData } from '@/features/product-expiry/data/get-batch-adjustment.data';
 import { lockBatchStockRowData } from '@/features/product-expiry/data/lock-batch-stock-row.data';
@@ -38,6 +42,14 @@ import { BatchAdjustmentType } from '@/features/product-expiry/types';
 import type { ApproveBatchAdjustmentServiceInput } from '@/features/product-expiry/types';
 
 import type { BatchAdjustment } from '@prisma/client';
+
+/** Units the lot holds once the approval applies (a renewal: its replacement lot). */
+function lotTotalAfterApproval(type: BatchAdjustmentType, lotQuantity: number, newQuantity?: number | null): number {
+  if (type === BatchAdjustmentType.PERDIDA_TOTAL || type === BatchAdjustmentType.CARGA_ERRONEA) return 0;
+  if (type === BatchAdjustmentType.RENOVADO) return newQuantity ?? lotQuantity;
+  if (type === BatchAdjustmentType.CORRECCION_CANTIDAD) return newQuantity ?? lotQuantity;
+  return lotQuantity;
+}
 
 export async function approveBatchAdjustmentService(
   input: ApproveBatchAdjustmentServiceInput,
@@ -86,7 +98,7 @@ export async function approveBatchAdjustmentService(
     // the lot may have sold units since it was loaded
     const fresh = await tx.batchAdjustment.findUniqueOrThrow({
       where: { id: input.adjustmentId },
-      select: { status: true, batch: { select: { quantity: true } } },
+      select: { status: true, batch: { select: { quantity: true, holdStatus: true } } },
     });
     if (fresh.status === 'APPROVED') {
       throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.BATCH_ALREADY_APPROVED);
@@ -106,6 +118,22 @@ export async function approveBatchAdjustmentService(
         createdByUserId: input.approvedById,
       });
     };
+
+    // Units apartadas can't leave (A7 + A8): what the lot will hold after this
+    // approval, and whether it stays on hold, decide how many leave the sellable stock
+    if (variantId) {
+      const wasHeld = fresh.batch.holdStatus !== null;
+      const newLotTotal = lotTotalAfterApproval(adjustment.type, lotQuantity, input.newQuantity);
+      const stockDelta = newLotTotal - lotQuantity;
+      // A renewal closes this lot (held units leave the hold) and opens a fresh one
+      const heldDelta =
+        adjustment.type === BatchAdjustmentType.RECLAMO_PROVEEDOR
+          ? (wasHeld ? 0 : lotQuantity)
+          : wasHeld
+            ? (adjustment.type === BatchAdjustmentType.RENOVADO ? -lotQuantity : stockDelta)
+            : 0;
+      await assertReservationsCoveredData(tx, { variantId, branchId, stock: previousQuantity, stockDelta, heldDelta, tracksExpiry: true });
+    }
 
     let newBatchId: string | undefined;
 

@@ -138,9 +138,9 @@ export async function deductOrderStockData(input: DeductOrderStockInput): Promis
       // Reserved units are this order's — only drifted data can leave them uncovered
       if (stock < quantity) {
         if (!tolerateShortStock) {
-          throw new Error(
-            `Insufficient stock to consume reservation for variant ${variantId} at branch ${stockBranchId}. Available: ${stock}, Reserved: ${quantity}`
-          )
+          // Units apartadas that left anyway (transferred or written off before A8): a
+          // message the cashier can act on, not an internal error
+          throw new PosOrderError(ORDER_ERROR_MESSAGES.RESERVED_STOCK_GONE, { product: productName, available: Math.max(0, stock) })
         }
         deduct = Math.max(0, stock)
         warnings.push({ code: 'STOCK_SHORT', productName, quantity: quantity - deduct })

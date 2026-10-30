@@ -37,7 +37,7 @@ Gravedad:
 
 ## Veredicto
 
-> **Estado al 2026-10-30.** Resuelto: C5, A1, A2, A3 (los 4 del POS), D1 (promos combinables), A6 (datos expuestos en la tienda), los bloques 1 y 2 de Mercado Pago (C1, C2, C3, A4, A5, M18, M19, M24, M26), el bloque 3 (C4, M1, M2, M4, M23) y M3 (retirar en otra sucursal). A9 (alta de productos con vencimiento) y A10 (los lotes mueven el stock por la diferencia, con M11 y parte de M13) quedaron resueltos el 2026-10-30, y también M9 (la venta toma el stock sin lote antes que los vencidos, y el desfase se ve y se corrige). Pendiente: lotes (A7, A8) y los medios y bajos. Cada punto resuelto lleva "✅" en su título y un bloque con lo hecho; las pruebas manuales están en `pos-manual-test-plan.md`. El texto de abajo es el veredicto original del 2026-10-28.
+> **Estado al 2026-10-30.** Resuelto: C5, A1, A2, A3 (los 4 del POS), D1 (promos combinables), A6 (datos expuestos en la tienda), los bloques 1 y 2 de Mercado Pago (C1, C2, C3, A4, A5, M18, M19, M24, M26), el bloque 3 (C4, M1, M2, M4, M23) y M3 (retirar en otra sucursal). A9 (alta de productos con vencimiento) y A10 (los lotes mueven el stock por la diferencia, con M11 y parte de M13) quedaron resueltos el 2026-10-30, y también M9 (la venta toma el stock sin lote antes que los vencidos, y el desfase se ve y se corrige), A7 y A8 (lo apartado no se puede sacar). Pendiente: de lotes, lo que queda de M13 y M10-M12; y los medios y bajos. Cada punto resuelto lleva "✅" en su título y un bloque con lo hecho; las pruebas manuales están en `pos-manual-test-plan.md`. El texto de abajo es el veredicto original del 2026-10-28.
 
 **Ventas presenciales (POS): el corazón está bien hecho.** Hay una sola forma de crear una venta, en una sola operación de base de datos: o se guarda todo o no se guarda nada. El precio lo calcula siempre el servidor. El stock se descuenta con "candado", así que dos cajas no pueden vender la última unidad a la vez. Un doble clic no duplica la venta y el vuelto se guarda bien. **Antes de vender con tranquilidad hay que arreglar 4 cosas** que no están en la venta misma sino alrededor:
 
@@ -294,13 +294,24 @@ Esto importa tanto como los errores: estas partes **se pueden dar por seguras**.
   - en el seguimiento, filtrar por tienda y canal, no devolver `userId` y elegir qué eventos mostrar;
   - mandar al navegador solo los campos que la pantalla usa.
 
-### A7 — Lotes: si un lote reservado pasa a "reclamo", después reaparecen unidades vendidas
+### A7 — Lotes: si un lote reservado pasa a "reclamo", después reaparecen unidades vendidas — ✅ RESUELTO (2026-10-30)
+
+> **Resuelto (bloque 3 de lotes, opción a).** Ya no se puede poner un lote en reclamo si sus unidades hacen falta para lo apartado (pedidos online sin pagar y señas del POS): la aprobación del reclamo se rechaza diciendo cuántas hay apartadas, por qué pedidos y cuántas se pueden sacar. Lo de "reaparecen unidades vendidas" ya se había cortado con A10 (los lotes mueven el stock por la diferencia). Tests: `reserved-units.integration.test.ts`.
 
 - **Técnico:** con reserva, `deduct-order-stock.data.ts:101-111` solo controla `stock < cantidad`, sin mirar lotes en reclamo. Resta la cantidad completa del stock (`:131`), pero `planBatchDeduction` no toca lotes en reclamo, así que esa cantidad queda como faltante. Después, `resolve-batch-hold.service.ts:90-98` y `create-batch.service.ts:79-87` resincronizan el stock al valor de la suma de lotes (no por diferencia). *Confirmado con una simulación.*
 - **En simple:** hay 10 unidades en un lote. Un cliente online las aparta, el dueño marca el lote "en reclamo al proveedor" y el cliente paga. El sistema descuenta las 10 del stock pero el lote sigue diciendo 10. Cuando se resuelve el reclamo o entra un lote nuevo, el sistema "recupera" esas 10 unidades ya vendidas.
 - **Arreglo:** con reserva, descontar del stock solo lo que efectivamente salió de lotes, o no dejar marcar en reclamo un lote que tiene unidades reservadas. Resincronizar por diferencia, no pisando el valor.
 
-### A8 — Bajas de lotes, transferencias y ajustes manuales ignoran las reservas
+### A8 — Bajas de lotes, transferencias y ajustes manuales ignoran las reservas — ✅ RESUELTO (2026-10-30)
+
+> **Resuelto (bloque 3 de lotes).** Una sola regla, `assertReservationsCoveredData`: después de la operación, lo que se puede entregar (stock menos lo que está en reclamo) tiene que cubrir lo apartado por reservas vigentes (pedidos online sin pagar y señas del POS; una reserva online vencida no cuenta). Se revisa con la fila de stock bloqueada.
+> - **Dónde:** aprobar pérdida total, carga errónea, corrección hacia abajo, renovación con menos unidades y reclamo al proveedor (A7); transferir, con y sin lotes (también productos sin vencimiento).
+> - **El mensaje** dice cuántas hay apartadas, los números de pedido y cuántas se pueden sacar ("Se pueden sacar hasta 3"). Los 4 diálogos de Vencimientos ahora muestran esos números.
+> - **No hacía falta:** resolver un reclamo con crédito parcial (las unidades que salen ya estaban en reclamo y no cubrían nada), "Ajustar stock" (ya tenía el piso desde C5) ni el ajuste manual viejo (`update-inventory`, sin pantalla y bloqueado para productos con vencimiento). Dar de baja un lote que ya estaba en reclamo tampoco se bloquea.
+> - **Error del POS:** si unas unidades apartadas igual faltan (datos de antes del arreglo), cobrar el pedido muestra "Las unidades apartadas de {producto} para este pedido ya no están en la sucursal…" en vez del error en inglés.
+> - **Flujo para una pérdida real:** primero se cancela el pedido (o se espera a que lo retiren) y después se aprueba la baja.
+>
+> Tests: `__tests__/features/product-expiry/reserved-units.integration.test.ts` (10 casos contra la base). Pruebas manuales: `pos-manual-test-plan.md`, sección A7 + A8.
 
 - **Técnico:**
   - Las bajas de lotes, el crédito parcial de un reclamo y las transferencias comparan solo contra `quantity`, sin restar las reservas activas: `approve-batch-adjustment.service.ts:100-166`, `resolve-batch-hold.service.ts:76-99` y `transfer-inventory.data.ts:150-160` y `:251-262`.

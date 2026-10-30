@@ -18,13 +18,14 @@ import {
 } from '@/features/global/components/dialog/dialog';
 import { formatShortDate } from '@/features/global/utils/date-formatting';
 import { formatCurrency, formatNumber } from '@/features/global/utils/format-currency';
+import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 import { approveBatchAdjustmentAction } from '@/features/product-expiry/actions/approve-batch-adjustment.action';
 import {
   PRODUCT_EXPIRY_ERROR_MESSAGES,
   PRODUCT_EXPIRY_SUCCESS_MESSAGES,
 } from '@/features/product-expiry/constants/messages';
 import { BatchAdjustmentType } from '@/features/product-expiry/types';
-import type { BatchAdjustment, ViewAdjustmentDialogProps } from '@/features/product-expiry/types';
+import type { ViewAdjustmentDialogProps } from '@/features/product-expiry/types';
 
 export function ViewAdjustmentDialog({
   adjustment,
@@ -46,7 +47,7 @@ export function ViewAdjustmentDialog({
         adjustmentId: adjustment.id,
       });
       if (result.hasError) {
-        toast.error(tGlobal(result.message ?? PRODUCT_EXPIRY_ERROR_MESSAGES.ACTION_FAILED));
+        toast.error(translateMessageKey(result.message, tGlobal, tGlobal(PRODUCT_EXPIRY_ERROR_MESSAGES.ACTION_FAILED), result.messageValues));
         return;
       }
       toast.success(tGlobal(PRODUCT_EXPIRY_SUCCESS_MESSAGES.BATCH_ADJUSTMENT_APPROVED));
