@@ -25,6 +25,7 @@ const mockInsertActivityLog = vi.fn()
 const mockStoreFindUnique = vi.fn()
 const mockStoreEmployeeFindMany = vi.fn()
 const mockNotificationCreateMany = vi.fn()
+const mockPosOrderValidate = vi.fn()
 
 vi.mock('@/features/auth/utils', () => ({
   requireAuth: (...args: unknown[]) => mockRequireAuth(...args),
@@ -39,7 +40,7 @@ vi.mock('@/features/stores/data/is-store-owner-pending-deletion.data', () => ({
 }))
 
 vi.mock('@/features/sales/schemas/order-creation.schema', () => ({
-  posOrderSchema: { validate: vi.fn().mockResolvedValue(undefined) },
+  posOrderSchema: { validate: (...args: unknown[]) => mockPosOrderValidate(...args) },
 }))
 
 vi.mock('@/features/sales/services/create-pos-order.service', () => ({
@@ -71,6 +72,9 @@ const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
 
 beforeEach(() => {
   vi.clearAllMocks()
+  // The action uses what the schema returns, so the validation hands back its input
+  // (set here, not in the factory: bun's vi.clearAllMocks also clears implementations)
+  mockPosOrderValidate.mockImplementation(async (input: unknown) => input)
   mockRequireAuth.mockResolvedValue({ dbUser: { id: ACTOR_EMPLOYEE_ID } })
   mockRequireStoreAccessForAction.mockResolvedValue({ store: { id: STORE_ID }, isOwner: false, permissions: {} })
   mockIsStoreOwnerPendingDeletionData.mockResolvedValue(false)
