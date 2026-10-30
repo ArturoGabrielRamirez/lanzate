@@ -3534,6 +3534,21 @@
     }
   },
   "global": {
+    "routeError": {
+      "title": "Something went wrong",
+      "description": "We could not show this screen. Try again in a few seconds.",
+      "digest": "We could not show this screen. Error code: {digest}"
+    },
+    "notFoundState": {
+      "title": "We could not find this page",
+      "description": "The link may be mistyped or the page may no longer exist.",
+      "backToStore": "Back to the store",
+      "backToDashboard": "Back to dashboard",
+      "backHome": "Back to home"
+    },
+    "pageLoading": {
+      "label": "Loading"
+    },
     "errorState": {
       "title": "We could not load this section",
       "retry": "Retry"

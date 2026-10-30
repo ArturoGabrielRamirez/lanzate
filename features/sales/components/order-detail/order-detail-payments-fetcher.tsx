@@ -1,5 +1,5 @@
-import { notFound } from 'next/navigation';
 
+import { notFoundOrThrow } from '@/features/global/utils/not-found-or-throw';
 import { getOrderDetailAction } from '@/features/sales/actions/get-order-detail.action';
 import { OrderDetailPaymentsList } from '@/features/sales/components/order-detail/order-detail-payments-list';
 import type { OrderDetailPaymentsFetcherProps } from '@/features/sales/types/order-detail.types';
@@ -14,7 +14,7 @@ export async function OrderDetailPaymentsFetcher({ orderId, storeId, canUpdateOr
     getStoreCheckoutSettingsAction(storeId),
   ]);
 
-  if (result.hasError || !result.payload) notFound();
+  if (result.hasError || !result.payload) notFoundOrThrow(result);
 
   const settings = !settingsResult.hasError ? settingsResult.payload : null;
 

@@ -1,9 +1,9 @@
-import { notFound } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 import { Suspense } from 'react'
 
 import { requireAuth } from '@/features/auth/utils'
 import { Container } from '@/features/global/components/container'
+import { notFoundOrThrow } from '@/features/global/utils/not-found-or-throw'
 import { StoreHeaderWrapper } from '@/features/layout/components'
 import type { AppLayoutPropsWithParams, LocaleSubdomainParams } from '@/features/layout/types'
 import { getStoreLayoutDataAction } from '@/features/stores/actions/get-store-layout-data.action'
@@ -65,7 +65,7 @@ export default async function StoreSubdomainLayout({
   const result = await getStoreLayoutDataAction(subdomain)
 
   if (result.hasError || !result.payload) {
-    notFound()
+    notFoundOrThrow(result)
   }
 
   const { storeId, sidebarAccessContext, notificationsData } = result.payload
