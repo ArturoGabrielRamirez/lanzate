@@ -4,8 +4,9 @@ import { getTranslations } from 'next-intl/server';
 
 import { requireAuth } from '@/features/auth/utils';
 import { StoreLegalEditForm } from '@/features/stores/components/settings/legal/store-legal-edit-form';
+import { StoreAccessDenied } from '@/features/stores/components/store-access-denied';
 import { getStoreLegalContentData } from '@/features/stores/data/get-store-legal-content.data';
-import { requireStoreAccess } from '@/features/stores/services/require-store-access.service';
+import { checkStoreAccess } from '@/features/stores/services/require-store-access.service';
 import type { StorefrontPageProps } from '@/features/stores/types';
 
 import type { Metadata } from 'next';
@@ -16,10 +17,14 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function StoreLegalPage({ params }: StorefrontPageProps) {
-    const { subdomain } = await params;
+    const { subdomain, locale } = await params;
 
     const { dbUser } = await requireAuth();
-    const accessContext = await requireStoreAccess(subdomain, dbUser.id, 'can_manage_store');
+    const { accessContext, hasPermission } = await checkStoreAccess(subdomain, dbUser.id, 'can_manage_store');
+
+    if (!hasPermission) {
+        return <StoreAccessDenied storeName={accessContext.store.name} backHref={`/${locale}/stores/${subdomain}`} />;
+    }
 
     const legalContent = await getStoreLegalContentData(accessContext.store.id, StoreLegalDocType.SALES_TERMS);
     const initialContent = legalContent?.content ?? null;

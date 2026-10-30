@@ -8,8 +8,9 @@ import { ProductFilters } from '@/features/products/components/product-filters';
 import { ProductListFetcher } from '@/features/products/components/product-list-fetcher';
 import { ProductListSkeleton } from '@/features/products/components/product-list-skeleton';
 import type { ProductListPageProps } from '@/features/products/types';
+import { StoreAccessDenied } from '@/features/stores/components/store-access-denied';
 import { countStoreProductsData } from '@/features/stores/data';
-import { requireStoreAccess } from '@/features/stores/services/require-store-access.service';
+import { checkStoreAccess } from '@/features/stores/services/require-store-access.service';
 import { DEFAULT_ACCOUNT_TYPE } from '@/features/subscriptions/config';
 
 import type { Metadata } from 'next';
@@ -38,12 +39,17 @@ export default async function ProductListPage({
   params,
   searchParams,
 }: ProductListPageProps) {
-  const { subdomain } = await params;
+  const { subdomain, locale } = await params;
   const resolvedSearchParams = await searchParams;
 
   const { dbUser } = await requireAuth();
 
-  const accessContext = await requireStoreAccess(subdomain, dbUser.id, 'can_create_products');
+  const { accessContext, hasPermission } = await checkStoreAccess(subdomain, dbUser.id, 'can_create_products');
+
+  if (!hasPermission) {
+    return <StoreAccessDenied storeName={accessContext.store.name} backHref={`/${locale}/stores/${subdomain}`} />;
+  }
+
   const storeId = accessContext.store.id;
 
   // Gates the "Transferir stock" trigger on ProductCardRow (same criterion the

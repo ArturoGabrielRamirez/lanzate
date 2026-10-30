@@ -7,9 +7,10 @@ import { requireAuth } from '@/features/auth/utils';
 import { ContainerInner } from '@/features/global/components/container';
 import { Skeleton } from '@/features/shadcn/components/ui/skeleton';
 import { BranchDetailContent } from '@/features/stores/components/branch-detail-content';
+import { StoreAccessDenied } from '@/features/stores/components/store-access-denied';
 import { StoreDetailPageHeader } from '@/features/stores/components/store-detail-page-header';
 import { getBranchWithStoreData } from '@/features/stores/data';
-import { requireStoreAccess } from '@/features/stores/services/require-store-access.service';
+import { checkStoreAccess } from '@/features/stores/services/require-store-access.service';
 import type { BranchDetailPageProps } from '@/features/stores/types/branch-detail.types';
 
 import type { Metadata } from 'next';
@@ -24,11 +25,15 @@ export default async function BranchDetailPage({ params }: BranchDetailPageProps
 
     const { dbUser } = await requireAuth();
 
-    const [accessContext, branch, tHeader] = await Promise.all([
-        requireStoreAccess(subdomain, dbUser.id, 'can_manage_branches'),
+    const [{ accessContext, hasPermission }, branch, tHeader] = await Promise.all([
+        checkStoreAccess(subdomain, dbUser.id, 'can_manage_branches'),
         getBranchWithStoreData(branchId, true),
         getTranslations('store.storePageHeader'),
     ]);
+
+    if (!hasPermission) {
+        return <StoreAccessDenied storeName={accessContext.store.name} backHref={`/${locale}/stores/${subdomain}`} />;
+    }
 
     if (!branch || branch.storeId !== accessContext.store.id) notFound();
 
