@@ -1,9 +1,12 @@
 /** KPI cards at the top of the analytics page (revenue, orders, average ticket, completion rate). */
 export const ANALYTICS_SKELETON_KPI_CARDS = 4;
 
-/** Ranked rows in the top products card and in the channel breakdown card. */
+/** Period buttons (7 days, 30 days, 90 days, year, all time, custom). */
+export const ANALYTICS_SKELETON_PERIOD_BUTTONS = 6;
+
+/** Ranked rows of the top products card and channel tiles (POS and online). */
 export const ANALYTICS_SKELETON_TOP_PRODUCT_ROWS = 5;
-export const ANALYTICS_SKELETON_CHANNEL_ROWS = 3;
+export const ANALYTICS_SKELETON_CHANNELS = 2;
 
 /** Bars of the sales chart placeholder. */
 export const ANALYTICS_SKELETON_CHART_BARS = 7;
