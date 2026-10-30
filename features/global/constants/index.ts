@@ -11,3 +11,4 @@ export * from '@/features/global/constants/meta-item.constants';
 export * from '@/features/global/constants/dicebear.constants';
 export * from '@/features/global/constants/badge.constants';
 export * from '@/features/global/constants/time-zone.constants';
+export * from '@/features/global/constants/skeleton.constants';
