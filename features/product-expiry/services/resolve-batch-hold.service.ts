@@ -4,18 +4,27 @@
  * Clears the holdStatus of a batch that is in PENDING_CREDIT state,
  * indicating that the supplier credit has been received.
  * Only owner or admin can perform this operation.
+ *
+ * A partial credit takes the uncredited units out of the lot and out of stock,
+ * by that difference and with a movement in the history (A10). The stock row is
+ * locked first and the lot re-read under it, so a concurrent operation can't
+ * leave this working on an old quantity.
  */
 
 
 import { prisma } from '@/features/core';
+import { STOCK_TRANSACTION_OPTIONS } from '@/features/global/constants/transaction.constants';
 import type { PrismaTransactionClient } from '@/features/global/types';
+import { BATCH_STOCK_MOVEMENT_REASONS } from '@/features/product-expiry/constants';
 import { PRODUCT_EXPIRY_ERROR_MESSAGES } from '@/features/product-expiry/constants/messages';
+import { applyBatchStockDeltaData } from '@/features/product-expiry/data/apply-batch-stock-delta.data';
+import { lockBatchStockRowData } from '@/features/product-expiry/data/lock-batch-stock-row.data';
 import { updateBatchHoldStatusData } from '@/features/product-expiry/data/update-batch-hold-status.data';
 import { updateBatchQuantityData } from '@/features/product-expiry/data/update-batch-quantity.data';
 import { BatchHoldStatus } from '@/features/product-expiry/types';
 import type { ResolveBatchHoldServiceInput } from '@/features/product-expiry/types';
 
-import { Prisma, type ProductBatch } from '@prisma/client';
+import type { ProductBatch } from '@prisma/client';
 
 export async function resolveBatchHoldService(
   input: ResolveBatchHoldServiceInput,
@@ -25,50 +34,46 @@ export async function resolveBatchHoldService(
   }
 
   // storeId filter prevents IDOR across stores
-  const batch = await prisma.productBatch.findUnique({
+  const found = await prisma.productBatch.findUnique({
     where: { id: input.batchId, storeId: input.storeId },
-    select: { id: true, holdStatus: true, quantity: true, variantId: true, branchId: true },
+    select: { variantId: true, branchId: true },
   });
 
-  if (!batch) {
+  if (!found) {
     throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.BATCH_NOT_FOUND);
   }
 
-  if (batch.holdStatus !== BatchHoldStatus.PENDING_CREDIT) {
-    throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.BATCH_NOT_ON_HOLD);
-  }
-
-  if (input.creditedQuantity !== null && input.creditedQuantity !== undefined && input.creditedQuantity > batch.quantity) {
-    throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.CREDITED_QUANTITY_EXCEEDS_BATCH);
-  }
-
   return prisma.$transaction(async (tx: PrismaTransactionClient) => {
-    // If partial credit: deduct uncredited units from stock
+    const previousQuantity = found.variantId ? await lockBatchStockRowData(tx, found.variantId, found.branchId) : 0;
+    const batch = await tx.productBatch.findUniqueOrThrow({
+      where: { id: input.batchId },
+      select: { holdStatus: true, quantity: true },
+    });
+
+    if (batch.holdStatus !== BatchHoldStatus.PENDING_CREDIT) {
+      throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.BATCH_NOT_ON_HOLD);
+    }
+
     const credited = input.creditedQuantity ?? batch.quantity;
+    if (credited > batch.quantity) {
+      throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.CREDITED_QUANTITY_EXCEEDS_BATCH);
+    }
+
+    // Partial credit: the uncredited units leave the lot and the stock
     if (credited < batch.quantity) {
       await updateBatchQuantityData({ batchId: input.batchId, quantity: credited }, tx);
-
-      // Sync VariantInventory after partial credit quantity reduction
-      if (batch.variantId) {
-        // Lock the VariantInventory row before reading the batch aggregate so this
-        // transaction serializes against any concurrent sale/batch operation on the
-        // same variant+branch instead of overwriting it with a stale SUM
-        // (docs/inventory-batches-expiry.md hallazgo 2).
-        await tx.$executeRaw(
-          Prisma.sql`SELECT 1 FROM variant_inventory WHERE variant_id = ${batch.variantId} AND branch_id = ${batch.branchId} FOR UPDATE`,
-        );
-
-        const { _sum } = await tx.productBatch.aggregate({
-          where: { variantId: batch.variantId, branchId: batch.branchId, quantity: { gt: 0 } },
-          _sum: { quantity: true },
-        });
-        await tx.variantInventory.upsert({
-          where: { variantId_branchId: { variantId: batch.variantId, branchId: batch.branchId } },
-          update: { quantity: _sum.quantity ?? 0 },
-          create: { variantId: batch.variantId, branchId: batch.branchId, quantity: _sum.quantity ?? 0 },
+      if (found.variantId) {
+        await applyBatchStockDeltaData(tx, {
+          variantId: found.variantId,
+          branchId: found.branchId,
+          batchId: input.batchId,
+          delta: credited - batch.quantity,
+          previousQuantity,
+          reason: BATCH_STOCK_MOVEMENT_REASONS.BATCH_PARTIAL_CREDIT,
+          createdByUserId: input.resolvedByUserId,
         });
       }
     }
     return updateBatchHoldStatusData({ batchId: input.batchId, holdStatus: null }, tx);
-  });
+  }, STOCK_TRANSACTION_OPTIONS);
 }

@@ -12,48 +12,32 @@
  *   without closing/replacing the batch — the only type that edits quantity in place
  *
  * BatchAdjustment records are immutable after approval — never re-approved.
+ *
+ * Stock follows each lot change by its difference, with a movement in the
+ * history (A10) — never reset to SUM(lots). Inside the transaction the stock
+ * row is locked first, then the lot and the adjustment are re-read under that
+ * lock: a sale at the same time can't leave the approval on an old quantity,
+ * and two approvals of the same report can't both apply it.
  */
 
 
 import { prisma } from '@/features/core';
+import { STOCK_TRANSACTION_OPTIONS } from '@/features/global/constants/transaction.constants';
 import type { PrismaTransactionClient } from '@/features/global/types';
+import { BATCH_STOCK_MOVEMENT_REASONS } from '@/features/product-expiry/constants';
+import type { BatchStockMovementReason } from '@/features/product-expiry/constants';
 import { PRODUCT_EXPIRY_ERROR_MESSAGES } from '@/features/product-expiry/constants/messages';
+import { applyBatchStockDeltaData } from '@/features/product-expiry/data/apply-batch-stock-delta.data';
 import { approveBatchAdjustmentData } from '@/features/product-expiry/data/approve-batch-adjustment.data';
 import { createBatchData } from '@/features/product-expiry/data/create-batch.data';
 import { getBatchAdjustmentData } from '@/features/product-expiry/data/get-batch-adjustment.data';
+import { lockBatchStockRowData } from '@/features/product-expiry/data/lock-batch-stock-row.data';
 import { updateBatchHoldStatusData } from '@/features/product-expiry/data/update-batch-hold-status.data';
 import { updateBatchQuantityData } from '@/features/product-expiry/data/update-batch-quantity.data';
 import { BatchAdjustmentType } from '@/features/product-expiry/types';
 import type { ApproveBatchAdjustmentServiceInput } from '@/features/product-expiry/types';
 
-import { Prisma, type BatchAdjustment } from '@prisma/client';
-
-/**
- * Resyncs VariantInventory to SUM(active batches) for a variant+branch after
- * a batch's quantity changed. Locks the VariantInventory row (FOR UPDATE)
- * before reading the batch aggregate so this transaction serializes against
- * any concurrent sale/batch operation on the same variant+branch instead of
- * overwriting it with a stale SUM (docs/inventory-batches-expiry.md hallazgo 2).
- */
-async function resyncVariantInventoryFromBatches(
-  tx: PrismaTransactionClient,
-  variantId: string,
-  branchId: string,
-): Promise<void> {
-  await tx.$executeRaw(
-    Prisma.sql`SELECT 1 FROM variant_inventory WHERE variant_id = ${variantId} AND branch_id = ${branchId} FOR UPDATE`,
-  );
-
-  const { _sum } = await tx.productBatch.aggregate({
-    where: { variantId, branchId, quantity: { gt: 0 } },
-    _sum: { quantity: true },
-  });
-  await tx.variantInventory.upsert({
-    where: { variantId_branchId: { variantId, branchId } },
-    update: { quantity: _sum.quantity ?? 0 },
-    create: { variantId, branchId, quantity: _sum.quantity ?? 0 },
-  });
-}
+import type { BatchAdjustment } from '@prisma/client';
 
 export async function approveBatchAdjustmentService(
   input: ApproveBatchAdjustmentServiceInput,
@@ -95,19 +79,43 @@ export async function approveBatchAdjustmentService(
   const approvedAt = new Date();
 
   return prisma.$transaction(async (tx: PrismaTransactionClient) => {
+    const { variantId, branchId } = adjustment.batch;
+    const previousQuantity = variantId ? await lockBatchStockRowData(tx, variantId, branchId) : 0;
+
+    // Re-read under the lock: the report may have been approved meanwhile, and
+    // the lot may have sold units since it was loaded
+    const fresh = await tx.batchAdjustment.findUniqueOrThrow({
+      where: { id: input.adjustmentId },
+      select: { status: true, batch: { select: { quantity: true } } },
+    });
+    if (fresh.status === 'APPROVED') {
+      throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.BATCH_ALREADY_APPROVED);
+    }
+    const lotQuantity = fresh.batch.quantity;
+
+    /** The lot went from lotQuantity to `newLotTotal` units: stock follows by that difference. */
+    const moveStock = async (newLotTotal: number, reason: BatchStockMovementReason) => {
+      if (!variantId) return;
+      await applyBatchStockDeltaData(tx, {
+        variantId,
+        branchId,
+        batchId: adjustment.batchId,
+        delta: newLotTotal - lotQuantity,
+        previousQuantity,
+        reason,
+        createdByUserId: input.approvedById,
+      });
+    };
+
     let newBatchId: string | undefined;
 
     if (adjustment.type === BatchAdjustmentType.PERDIDA_TOTAL) {
       // Side-effect: zero out batch quantity
       await updateBatchQuantityData({ batchId: adjustment.batchId, quantity: 0 }, tx);
-
-      // Sync VariantInventory: batch is now zeroed
-      if (adjustment.batch.variantId) {
-        await resyncVariantInventoryFromBatches(tx, adjustment.batch.variantId, adjustment.batch.branchId);
-      }
+      await moveStock(0, BATCH_STOCK_MOVEMENT_REASONS.BATCH_TOTAL_LOSS);
 
     } else if (adjustment.type === BatchAdjustmentType.RECLAMO_PROVEEDOR) {
-      // Side-effect: mark batch as pending supplier credit
+      // Side-effect: mark batch as pending supplier credit (stock unchanged)
       await updateBatchHoldStatusData(
         { batchId: adjustment.batchId, holdStatus: 'PENDING_CREDIT' },
         tx,
@@ -118,6 +126,7 @@ export async function approveBatchAdjustmentService(
       await updateBatchQuantityData({ batchId: adjustment.batchId, quantity: 0 }, tx);
 
       const originalBatch = adjustment.batch;
+      const renewedQuantity = input.newQuantity ?? lotQuantity;
       const newBatch = await createBatchData(
         {
           storeId: originalBatch.storeId,
@@ -127,7 +136,7 @@ export async function approveBatchAdjustmentService(
           batchCode: originalBatch.batchCode
             ? `${originalBatch.batchCode}-R`
             : null,
-          quantity: input.newQuantity ?? originalBatch.quantity,
+          quantity: renewedQuantity,
           expiryDate: input.newExpiryDate ?? originalBatch.expiryDate,
           receivedAt: new Date(),
         },
@@ -135,21 +144,15 @@ export async function approveBatchAdjustmentService(
       );
       newBatchId = newBatch.id;
 
-      // Sync VariantInventory: old batch zeroed + new batch created
-      if (originalBatch.variantId) {
-        await resyncVariantInventoryFromBatches(tx, originalBatch.variantId, originalBatch.branchId);
-      }
+      // Old lot closed + replacement created: stock moves by the net difference
+      await moveStock(renewedQuantity, BATCH_STOCK_MOVEMENT_REASONS.BATCH_RENEWED);
 
     } else if (adjustment.type === BatchAdjustmentType.CARGA_ERRONEA) {
       // Side-effect: zero out batch quantity — same inventory deduction as PERDIDA_TOTAL.
       // No financial record is created: the batch was entered by mistake and never
       // existed economically, so costAmount stays null.
       await updateBatchQuantityData({ batchId: adjustment.batchId, quantity: 0 }, tx);
-
-      // Sync VariantInventory down by the original batch quantity
-      if (adjustment.batch.variantId) {
-        await resyncVariantInventoryFromBatches(tx, adjustment.batch.variantId, adjustment.batch.branchId);
-      }
+      await moveStock(0, BATCH_STOCK_MOVEMENT_REASONS.BATCH_ENTRY_ERROR);
 
     } else if (adjustment.type === BatchAdjustmentType.CORRECCION_CANTIDAD) {
       // Side-effect: set batch quantity to the approver-entered corrected value.
@@ -159,11 +162,7 @@ export async function approveBatchAdjustmentService(
         throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.CORRECTED_QUANTITY_REQUIRED);
       }
       await updateBatchQuantityData({ batchId: adjustment.batchId, quantity: input.newQuantity }, tx);
-
-      // Sync VariantInventory to the corrected quantity
-      if (adjustment.batch.variantId) {
-        await resyncVariantInventoryFromBatches(tx, adjustment.batch.variantId, adjustment.batch.branchId);
-      }
+      await moveStock(input.newQuantity, BATCH_STOCK_MOVEMENT_REASONS.BATCH_QUANTITY_CORRECTION);
     }
 
     // Mark adjustment as APPROVED (immutable after this point)
@@ -176,5 +175,5 @@ export async function approveBatchAdjustmentService(
       },
       tx,
     );
-  });
+  }, STOCK_TRANSACTION_OPTIONS);
 }

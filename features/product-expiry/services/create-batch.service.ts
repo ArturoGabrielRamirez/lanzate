@@ -1,17 +1,21 @@
 /**
  * Create Batch Service
  *
- * Validates store/product/branch ownership, creates the batch,
- * and returns it with a computed expiryStatus.
+ * Validates store/product/branch ownership, creates the batch, adds its units
+ * to the stock of its variant × branch (by the difference, with a movement in
+ * the history — A10) and returns it with a computed expiryStatus.
+ *
+ * Used by Vencimientos (create-batch-dialog) and "Agregar lote" in Editar producto.
  */
 
-import { Prisma } from '@prisma/client';
-
 import { prisma } from '@/features/core';
+import { STOCK_TRANSACTION_OPTIONS } from '@/features/global/constants/transaction.constants';
 import type { PrismaTransactionClient } from '@/features/global/types';
-import { DEFAULT_EXPIRY_THRESHOLD_DAYS } from '@/features/product-expiry/constants';
+import { BATCH_STOCK_MOVEMENT_REASONS, DEFAULT_EXPIRY_THRESHOLD_DAYS } from '@/features/product-expiry/constants';
 import { PRODUCT_EXPIRY_ERROR_MESSAGES } from '@/features/product-expiry/constants/messages';
+import { applyBatchStockDeltaData } from '@/features/product-expiry/data/apply-batch-stock-delta.data';
 import { createBatchData } from '@/features/product-expiry/data/create-batch.data';
+import { lockBatchStockRowData } from '@/features/product-expiry/data/lock-batch-stock-row.data';
 import type { CreateBatchServiceInput, ProductBatchWithStatus } from '@/features/product-expiry/types';
 import { deriveExpiryStatus } from '@/features/product-expiry/utils/derive-expiry-status';
 
@@ -55,7 +59,14 @@ export async function createBatchService(
 
   const batch = await prisma.$transaction(async (tx: PrismaTransactionClient) => {
     let resolvedVariantId = input.variantId ?? null;
-    if (!resolvedVariantId) {
+    if (resolvedVariantId) {
+      // The variant must be one of this product's
+      const variant = await tx.productVariant.findFirst({
+        where: { id: resolvedVariantId, productId: input.productId, deletedAt: null },
+        select: { id: true },
+      });
+      if (!variant) throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.BATCH_NOT_FOUND);
+    } else {
       const defaultVariant = await tx.productVariant.findFirst({
         where: { productId: input.productId, deletedAt: null },
         orderBy: { createdAt: 'asc' },
@@ -64,31 +75,28 @@ export async function createBatchService(
       resolvedVariantId = defaultVariant?.id ?? null;
     }
 
+    // Lock the stock row before writing the lot, so a sale at the same time
+    // serializes against this instead of racing it (A10)
+    const previousQuantity = resolvedVariantId
+      ? await lockBatchStockRowData(tx, resolvedVariantId, input.branchId)
+      : 0;
+
     const newBatch = await createBatchData({ ...input, variantId: resolvedVariantId }, tx);
 
-    // Sync VariantInventory to reflect the new batch quantity
     if (newBatch.variantId) {
-      // Lock the VariantInventory row before reading the batch aggregate so this
-      // transaction serializes against any concurrent sale/batch operation on the
-      // same variant+branch instead of overwriting it with a stale SUM
-      // (docs/inventory-batches-expiry.md hallazgo 2).
-      await tx.$executeRaw(
-        Prisma.sql`SELECT 1 FROM variant_inventory WHERE variant_id = ${newBatch.variantId} AND branch_id = ${newBatch.branchId} FOR UPDATE`,
-      );
-
-      const { _sum } = await tx.productBatch.aggregate({
-        where: { variantId: newBatch.variantId, branchId: newBatch.branchId, quantity: { gt: 0 } },
-        _sum: { quantity: true },
-      });
-      await tx.variantInventory.upsert({
-        where: { variantId_branchId: { variantId: newBatch.variantId, branchId: newBatch.branchId } },
-        update: { quantity: _sum.quantity ?? 0 },
-        create: { variantId: newBatch.variantId, branchId: newBatch.branchId, quantity: _sum.quantity ?? 0 },
+      await applyBatchStockDeltaData(tx, {
+        variantId: newBatch.variantId,
+        branchId: newBatch.branchId,
+        batchId: newBatch.id,
+        delta: newBatch.quantity,
+        previousQuantity,
+        reason: BATCH_STOCK_MOVEMENT_REASONS.BATCH_CREATED,
+        createdByUserId: input.createdByUserId,
       });
     }
 
     return newBatch;
-  });
+  }, STOCK_TRANSACTION_OPTIONS);
 
   const expiryStatus = deriveExpiryStatus(batch.expiryDate, effectiveThreshold);
 

@@ -11,3 +11,5 @@ export {
   STATUS_LEFT_BORDER,
 } from '@/features/product-expiry/constants/defaults';
 export { EXPIRY_REPORT_ROW_GRID_CLASSNAME, EXPIRY_TRACKED_ROW_GRID_CLASSNAME } from '@/features/product-expiry/constants/table';
+export { BATCH_STOCK_MOVEMENT_REASONS } from '@/features/product-expiry/constants/batch-stock';
+export type { BatchStockMovementReason } from '@/features/product-expiry/constants/batch-stock';

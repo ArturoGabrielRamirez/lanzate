@@ -7,6 +7,7 @@ import type { PrismaTransactionClient } from "@/features/global/types";
 import { LOW_STOCK_DEFAULT_THRESHOLD } from "@/features/products/constants";
 import { PRODUCT_ERROR_MESSAGES } from "@/features/products/constants/messages";
 import type { TransferInventoryDataInput, TransferInventoryWithBatchesDataInput } from "@/features/products/types/inventory.types";
+import { applyVariantInventoryDeltasData } from "@/features/sales/data/apply-variant-inventory-deltas.data";
 import { lockBranchesForUpdate } from "@/features/stores/data/lock-branches-for-update.data";
 import { prisma } from "@/lib/prisma";
 
@@ -226,10 +227,10 @@ export async function transferInventoryData(input: TransferInventoryDataInput) {
  * with an existing destination lot, same precedent as
  * transferBranchProductBatchesData (branch archival transfer).
  *
- * VariantInventory on both branches is resynced from
- * SUM(ProductBatch.quantity) at the end, the same formula createBatchService
- * already uses, instead of being decremented/incremented by hand — so there
- * is a single source of truth for that invariant instead of two.
+ * VariantInventory on both branches moves by the units transferred, like the
+ * lots (A10) — it used to be reset to SUM(ProductBatch.quantity), which erased
+ * any gap between stock and lots that was already there. The source must
+ * also have that stock, not only the lots.
  */
 export async function transferInventoryWithBatchesData(
   input: TransferInventoryWithBatchesDataInput
@@ -259,8 +260,12 @@ export async function transferInventoryWithBatchesData(
     });
 
     const totalAvailable = activeBatches.reduce((sum, batch) => sum + batch.quantity, 0);
+    const sourceStock = await tx.variantInventory.findUnique({
+      where: { variantId_branchId: { variantId, branchId: sourceBranchId } },
+      select: { quantity: true },
+    });
 
-    if (totalAvailable < quantity) {
+    if (totalAvailable < quantity || (sourceStock?.quantity ?? 0) < quantity) {
       throw new Error(PRODUCT_ERROR_MESSAGES.INSUFFICIENT_STOCK);
     }
 
@@ -292,38 +297,19 @@ export async function transferInventoryWithBatchesData(
       remaining -= moved;
     }
 
-    const [sourceSum, destinationSum] = await Promise.all([
-      tx.productBatch.aggregate({
-        where: { variantId, branchId: sourceBranchId, quantity: { gt: 0 } },
-        _sum: { quantity: true },
-      }),
-      tx.productBatch.aggregate({
-        where: { variantId, branchId: destinationBranchId, quantity: { gt: 0 } },
-        _sum: { quantity: true },
-      }),
+    // Stock follows the lots that moved, by that difference (A10)
+    await tx.variantInventory.createMany({
+      data: [{ variantId, branchId: destinationBranchId, quantity: 0, lowStockThreshold: LOW_STOCK_DEFAULT_THRESHOLD }],
+      skipDuplicates: true,
+    });
+    await applyVariantInventoryDeltasData(tx, [
+      { variantId, branchId: sourceBranchId, delta: -quantity },
+      { variantId, branchId: destinationBranchId, delta: quantity },
     ]);
 
     const [sourceInventory, destinationInventory] = await Promise.all([
-      tx.variantInventory.upsert({
-        where: { variantId_branchId: { variantId, branchId: sourceBranchId } },
-        update: { quantity: sourceSum._sum.quantity ?? 0 },
-        create: {
-          variantId,
-          branchId: sourceBranchId,
-          quantity: sourceSum._sum.quantity ?? 0,
-          lowStockThreshold: LOW_STOCK_DEFAULT_THRESHOLD,
-        },
-      }),
-      tx.variantInventory.upsert({
-        where: { variantId_branchId: { variantId, branchId: destinationBranchId } },
-        update: { quantity: destinationSum._sum.quantity ?? 0 },
-        create: {
-          variantId,
-          branchId: destinationBranchId,
-          quantity: destinationSum._sum.quantity ?? 0,
-          lowStockThreshold: LOW_STOCK_DEFAULT_THRESHOLD,
-        },
-      }),
+      tx.variantInventory.findUniqueOrThrow({ where: { variantId_branchId: { variantId, branchId: sourceBranchId } } }),
+      tx.variantInventory.findUniqueOrThrow({ where: { variantId_branchId: { variantId, branchId: destinationBranchId } } }),
     ]);
 
     await createTransferMovements(tx, {

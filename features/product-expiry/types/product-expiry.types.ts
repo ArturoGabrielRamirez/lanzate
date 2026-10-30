@@ -471,6 +471,8 @@ export interface CreateBatchServiceInput {
   quantity: number;
   expiryDate: Date;
   receivedAt: Date;
+  /** Who created it — recorded on the stock movement (A10). */
+  createdByUserId?: string | null;
 }
 
 export interface GetBatchesByProductServiceInput {
@@ -518,6 +520,8 @@ export interface ResolveBatchHoldServiceInput {
   storeId: string;
   isOwnerOrAdmin: boolean;
   creditedQuantity?: number | null;
+  /** Who resolved it — recorded on the stock movement (A10). */
+  resolvedByUserId?: string | null;
 }
 
 export interface EnableExpiryTrackingServiceInput {

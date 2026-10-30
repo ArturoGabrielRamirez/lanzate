@@ -1,117 +1,153 @@
 /**
- * Regression tests for docs/inventory-batches-expiry.md, hallazgo 6
- * (also docs/branch-delete.md hallazgo #99): enableExpiryTrackingService
- * must refuse to flip Product.tracksExpiry to true when the product
- * already carries VariantInventory stock for a variant+branch that has
- * zero ProductBatch rows behind it — that stock would otherwise be
- * silently overwritten (not summed) the moment the first batch is created,
- * via createBatchService's SUM(ProductBatch) resync.
+ * Turning expiry tracking on — Integration Tests
+ * (docs/inventory-batches-expiry.md hallazgo 6, docs/branch-delete.md #99;
+ * sales-full-audit-2026-10-28.md, A10)
  *
- * Mocks `@/features/core` directly — same convention as
- * resolve-batch-hold.service.test.ts.
+ * enableExpiryTrackingService refuses to turn tracking on while, at some
+ * variant × branch, stock doesn't match what the lots add up to. Stock
+ * without lots behind it would become undeclared stock (sales would take it
+ * as good units and lots drift, M9). Before A10 a combination passed with ANY
+ * lot, even one at 0, and stock 10 with a lot of 3 also passed.
+ *
+ * Replaces the old mock test, which described that weaker check and never
+ * ran under bun (it used vi.mock). Against the real dev DB.
  */
-import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const mockProductFindUnique = vi.fn();
-const mockVariantInventoryFindMany = vi.fn();
-const mockProductBatchFindMany = vi.fn();
-const mockProductUpdate = vi.fn();
+import { afterAll, beforeAll, beforeEach, describe, expect, it, setDefaultTimeout } from 'bun:test'
 
-vi.mock('@/features/core', () => ({
-  prisma: {
-    product: {
-      findUnique: (...args: unknown[]) => mockProductFindUnique(...args),
-      update: (...args: unknown[]) => mockProductUpdate(...args),
-    },
-    variantInventory: {
-      findMany: (...args: unknown[]) => mockVariantInventoryFindMany(...args),
-    },
-    productBatch: {
-      findMany: (...args: unknown[]) => mockProductBatchFindMany(...args),
-    },
-  },
-}));
+import { PRODUCT_EXPIRY_ERROR_MESSAGES } from '@/features/product-expiry/constants/messages'
+import { enableExpiryTrackingService } from '@/features/product-expiry/services/enable-expiry-tracking.service'
+import { prisma } from '@/lib/prisma'
 
-import { PRODUCT_EXPIRY_ERROR_MESSAGES } from '@/features/product-expiry/constants/messages';
-import { enableExpiryTrackingService } from '@/features/product-expiry/services/enable-expiry-tracking.service';
+setDefaultTimeout(60000)
 
-const PRODUCT_ID = 'product-001';
-const STORE_ID = 'store-001';
+const OWNER_EMAIL = 'enable-expiry-tracking-test@example.com'
 
-beforeEach(() => {
-  vi.clearAllMocks();
-  mockProductFindUnique.mockResolvedValue({ id: PRODUCT_ID });
-  mockProductUpdate.mockResolvedValue({ id: PRODUCT_ID, tracksExpiry: true });
-});
+let storeId: string
+let centroId: string
+let norteId: string
+let productId: string
+let firstVariantId: string
+let secondVariantId: string
 
-describe('enableExpiryTrackingService — undeclared-stock guard (hallazgo 6)', () => {
-  it('throws BATCH_NOT_FOUND when the product does not belong to the store (IDOR)', async () => {
-    mockProductFindUnique.mockResolvedValue(null);
+async function cleanup() {
+  const owner = { owner: { email: OWNER_EMAIL } }
+  await prisma.productBatch.deleteMany({ where: { store: owner } })
+  await prisma.variantInventory.deleteMany({ where: { variant: { product: { store: owner } } } })
+  await prisma.productVariant.deleteMany({ where: { product: { store: owner } } })
+  await prisma.product.deleteMany({ where: { store: owner } })
+  await prisma.branch.deleteMany({ where: { store: owner } })
+  await prisma.store.deleteMany({ where: owner })
+  await prisma.user.deleteMany({ where: { email: OWNER_EMAIL } })
+}
 
-    await expect(
-      enableExpiryTrackingService({ productId: PRODUCT_ID, storeId: STORE_ID }),
-    ).rejects.toThrow(PRODUCT_EXPIRY_ERROR_MESSAGES.BATCH_NOT_FOUND);
+/** Awaits a call and returns its error message, or null. Never use expect().rejects here (see memory note). */
+async function rejectionOf(promise: Promise<unknown>): Promise<string | null> {
+  try {
+    await promise
+    return null
+  } catch (error) {
+    return (error as Error).message
+  }
+}
 
-    expect(mockVariantInventoryFindMany).not.toHaveBeenCalled();
-    expect(mockProductUpdate).not.toHaveBeenCalled();
-  });
+async function setStock(variantId: string, branchId: string, quantity: number) {
+  await prisma.variantInventory.upsert({
+    where: { variantId_branchId: { variantId, branchId } },
+    create: { variantId, branchId, quantity },
+    update: { quantity },
+  })
+}
 
-  it('allows activation when the product has no stock at all', async () => {
-    mockVariantInventoryFindMany.mockResolvedValue([]);
+async function addLot(variantId: string, branchId: string, quantity: number) {
+  await prisma.productBatch.create({
+    data: { storeId, productId, variantId, branchId, quantity, expiryDate: new Date('2027-01-31'), receivedAt: new Date() },
+  })
+}
 
-    await enableExpiryTrackingService({ productId: PRODUCT_ID, storeId: STORE_ID });
+async function enable() {
+  return rejectionOf(enableExpiryTrackingService({ productId, storeId }))
+}
 
-    expect(mockProductBatchFindMany).not.toHaveBeenCalled();
-    expect(mockProductUpdate).toHaveBeenCalledWith({
-      where: { id: PRODUCT_ID, storeId: STORE_ID },
-      data: { tracksExpiry: true },
-    });
-  });
+async function tracksExpiry() {
+  return (await prisma.product.findUniqueOrThrow({ where: { id: productId } })).tracksExpiry
+}
 
-  it('blocks activation when a variant+branch has stock but zero batches — the core hallazgo 6 scenario', async () => {
-    // VariantInventory.quantity = 50 for variant-001/branch-001, no batches ever created for it.
-    mockVariantInventoryFindMany.mockResolvedValue([
-      { variantId: 'variant-001', branchId: 'branch-001' },
-    ]);
-    mockProductBatchFindMany.mockResolvedValue([]);
+beforeAll(async () => {
+  await cleanup()
+  const user = await prisma.user.create({ data: { email: OWNER_EMAIL, username: 'enable-expiry-tracking', supabaseId: 'enable-expiry-tracking' } })
+  const store = await prisma.store.create({ data: { name: 'Activar vencimiento', subdomain: 'enable-expiry-tracking-test', ownerId: user.id } })
+  const centro = await prisma.branch.create({ data: { name: 'Centro', storeId: store.id, isMain: true } })
+  const norte = await prisma.branch.create({ data: { name: 'Norte', storeId: store.id } })
+  const product = await prisma.product.create({ data: { status: 'ACTIVE', name: 'Leche', slug: 'leche-enable-expiry', storeId: store.id } })
+  const first = await prisma.productVariant.create({ data: { sku: 'EET-ENTERA', price: 100, productId: product.id } })
+  const second = await prisma.productVariant.create({ data: { sku: 'EET-DESCREMADA', price: 100, productId: product.id } })
 
-    await expect(
-      enableExpiryTrackingService({ productId: PRODUCT_ID, storeId: STORE_ID }),
-    ).rejects.toThrow(PRODUCT_EXPIRY_ERROR_MESSAGES.PRODUCT_HAS_UNTRACKED_STOCK);
+  storeId = store.id
+  centroId = centro.id
+  norteId = norte.id
+  productId = product.id
+  firstVariantId = first.id
+  secondVariantId = second.id
+})
 
-    expect(mockProductUpdate).not.toHaveBeenCalled();
-  });
+afterAll(async () => {
+  await cleanup()
+})
 
-  it('allows activation when every variant+branch with stock already has at least one batch', async () => {
-    mockVariantInventoryFindMany.mockResolvedValue([
-      { variantId: 'variant-001', branchId: 'branch-001' },
-    ]);
-    mockProductBatchFindMany.mockResolvedValue([
-      { variantId: 'variant-001', branchId: 'branch-001' },
-    ]);
+beforeEach(async () => {
+  await prisma.product.update({ where: { id: productId }, data: { tracksExpiry: false } })
+  await prisma.productBatch.deleteMany({ where: { productId } })
+  await prisma.variantInventory.deleteMany({ where: { variant: { productId } } })
+})
 
-    await enableExpiryTrackingService({ productId: PRODUCT_ID, storeId: STORE_ID });
+describe('enableExpiryTrackingService', () => {
+  it('rejects a product of another store', async () => {
+    expect(await rejectionOf(enableExpiryTrackingService({ productId, storeId: 'otra-tienda' }))).toBe(PRODUCT_EXPIRY_ERROR_MESSAGES.BATCH_NOT_FOUND)
+  })
 
-    expect(mockProductUpdate).toHaveBeenCalledWith({
-      where: { id: PRODUCT_ID, storeId: STORE_ID },
-      data: { tracksExpiry: true },
-    });
-  });
+  it('turns on a product without stock', async () => {
+    expect(await enable()).toBeNull()
+    expect(await tracksExpiry()).toBe(true)
+  })
 
-  it('blocks activation when only ONE of several stocked variant+branch combos lacks a batch', async () => {
-    mockVariantInventoryFindMany.mockResolvedValue([
-      { variantId: 'variant-001', branchId: 'branch-001' },
-      { variantId: 'variant-002', branchId: 'branch-001' },
-    ]);
-    // Only variant-001/branch-001 has a batch — variant-002/branch-001 does not.
-    mockProductBatchFindMany.mockResolvedValue([
-      { variantId: 'variant-001', branchId: 'branch-001' },
-    ]);
+  it('turns on when every stock row matches its lots', async () => {
+    await setStock(firstVariantId, centroId, 5)
+    await addLot(firstVariantId, centroId, 2)
+    await addLot(firstVariantId, centroId, 3)
+    await setStock(secondVariantId, centroId, 0)
 
-    await expect(
-      enableExpiryTrackingService({ productId: PRODUCT_ID, storeId: STORE_ID }),
-    ).rejects.toThrow(PRODUCT_EXPIRY_ERROR_MESSAGES.PRODUCT_HAS_UNTRACKED_STOCK);
+    expect(await enable()).toBeNull()
+    expect(await tracksExpiry()).toBe(true)
+  })
 
-    expect(mockProductUpdate).not.toHaveBeenCalled();
-  });
-});
+  it('blocks stock with no lot behind it', async () => {
+    await setStock(firstVariantId, centroId, 5)
+
+    expect(await enable()).toBe(PRODUCT_EXPIRY_ERROR_MESSAGES.PRODUCT_HAS_UNTRACKED_STOCK)
+    expect(await tracksExpiry()).toBe(false)
+  })
+
+  it('blocks stock whose only lot is at 0', async () => {
+    await setStock(firstVariantId, centroId, 5)
+    await addLot(firstVariantId, centroId, 0)
+
+    expect(await enable()).toBe(PRODUCT_EXPIRY_ERROR_MESSAGES.PRODUCT_HAS_UNTRACKED_STOCK)
+  })
+
+  it('blocks stock that the lots do not add up to', async () => {
+    await setStock(firstVariantId, centroId, 10)
+    await addLot(firstVariantId, centroId, 3)
+
+    expect(await enable()).toBe(PRODUCT_EXPIRY_ERROR_MESSAGES.PRODUCT_HAS_UNTRACKED_STOCK)
+  })
+
+  it('blocks when only one variant × branch is off, even if the rest match', async () => {
+    await setStock(firstVariantId, centroId, 3)
+    await addLot(firstVariantId, centroId, 3)
+    await setStock(secondVariantId, norteId, 2)
+
+    expect(await enable()).toBe(PRODUCT_EXPIRY_ERROR_MESSAGES.PRODUCT_HAS_UNTRACKED_STOCK)
+    expect(await tracksExpiry()).toBe(false)
+  })
+})

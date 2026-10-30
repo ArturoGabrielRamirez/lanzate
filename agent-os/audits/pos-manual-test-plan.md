@@ -682,6 +682,25 @@ Detalle: `agent-os/audits/sales-full-audit-2026-10-28.md`, punto A9. El lote ini
 | V.8 | Se vende de donde está | Con el producto de V.1, vendé 1 en el POS desde Centro, y después desde Norte (o con retiro en Norte) | Desde Centro: "sin stock". Desde Norte: se vende y el lote baja a 19 | |
 | V.9 | Empleado sin permiso de stock | Con ese empleado, creá un producto con vencimiento y lote inicial | El producto se crea con su lote (antes el lote fallaba con un aviso y quedaba stock sin lote) | |
 
+## Auditoría 2026-10-28 · A10 — Los lotes mueven el stock por la diferencia
+
+Detalle: `agent-os/audits/sales-full-audit-2026-10-28.md`, punto A10. Cada cambio de un lote suma o resta al stock solo lo que cambió el lote, y queda en los movimientos de inventario.
+
+**Preparación:** una tienda con dos sucursales, Centro y Norte. Un producto simple con vencimiento, el **Yogur**, con un lote de 5 en Centro. Anotá el stock de Centro antes de cada prueba.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| L.1 | Cargar un lote | Vencimientos → Yogur → nuevo lote de 4 en Centro | El stock de Centro sube 4. En los movimientos hay un ajuste de +4 | |
+| L.2 | Lote desde Editar producto | Editar producto → Yogur → "Agregar lote" de 2 en Centro → Guardar | El stock sube 2, con su movimiento | |
+| L.3 | Pérdida total | Reportá un lote de Centro como pérdida total y aprobalo | El stock baja exactamente lo que tenía ese lote, con un movimiento negativo | |
+| L.4 | Corrección | Reportá un lote de 5 como corrección y aprobalo con 3 | El stock baja 2 | |
+| L.5 | Renovación con una venta en el medio | Reportá un lote de 5 como renovado. Antes de aprobar, vendé 2 en el POS. Aprobá sin cambiar la cantidad | El lote nuevo queda con 3 (no 5) y el stock no sube | |
+| L.6 | Reclamo con crédito parcial | Reportá un lote de 10 como reclamo al proveedor, aprobalo y resolvelo con 6 acreditadas | El lote queda en 6 y el stock baja 4 | |
+| L.7 | Transferir con lotes | Transferí 3 Yogures de Centro a Norte | Centro baja 3, Norte sube 3, y los lotes se mueven con ellos | |
+| L.8 | Activar vencimiento con stock que no coincide | Un producto sin vencimiento con stock 5 en Centro → activá "Vencimiento" | No deja: avisa que el stock no coincide con sus lotes y pide dejarlo en 0 primero | |
+
+---
+
 ## Cruce POS ↔ tienda online
 
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |

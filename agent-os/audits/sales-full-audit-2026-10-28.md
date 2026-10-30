@@ -37,7 +37,7 @@ Gravedad:
 
 ## Veredicto
 
-> **Estado al 2026-10-30.** Resuelto: C5, A1, A2, A3 (los 4 del POS), D1 (promos combinables), A6 (datos expuestos en la tienda), los bloques 1 y 2 de Mercado Pago (C1, C2, C3, A4, A5, M18, M19, M24, M26), el bloque 3 (C4, M1, M2, M4, M23) y M3 (retirar en otra sucursal). A9 (alta de productos con vencimiento) quedó resuelto el 2026-10-30. Pendiente: lotes (A7, A8, A10) y los medios y bajos. Cada punto resuelto lleva "✅" en su título y un bloque con lo hecho; las pruebas manuales están en `pos-manual-test-plan.md`. El texto de abajo es el veredicto original del 2026-10-28.
+> **Estado al 2026-10-30.** Resuelto: C5, A1, A2, A3 (los 4 del POS), D1 (promos combinables), A6 (datos expuestos en la tienda), los bloques 1 y 2 de Mercado Pago (C1, C2, C3, A4, A5, M18, M19, M24, M26), el bloque 3 (C4, M1, M2, M4, M23) y M3 (retirar en otra sucursal). A9 (alta de productos con vencimiento) y A10 (los lotes mueven el stock por la diferencia, con M11 y parte de M13) quedaron resueltos el 2026-10-30. Pendiente: lotes (A7, A8) y los medios y bajos. Cada punto resuelto lleva "✅" en su título y un bloque con lo hecho; las pruebas manuales están en `pos-manual-test-plan.md`. El texto de abajo es el veredicto original del 2026-10-28.
 
 **Ventas presenciales (POS): el corazón está bien hecho.** Hay una sola forma de crear una venta, en una sola operación de base de datos: o se guarda todo o no se guarda nada. El precio lo calcula siempre el servidor. El stock se descuenta con "candado", así que dos cajas no pueden vender la última unidad a la vez. Un doble clic no duplica la venta y el vuelto se guarda bien. **Antes de vender con tranquilidad hay que arreglar 4 cosas** que no están en la venta misma sino alrededor:
 
@@ -323,9 +323,22 @@ Esto importa tanto como los errores: estas partes **se pueden dar por seguras**.
 - **En simple:** cargás un producto nuevo con 20 unidades y vencimiento, con el lote en el local Norte. El sistema anota 20 en Norte (con lote) y 20 en Centro (sin lote): 40 en total cuando hay 20.
 - **Arreglo:** para productos con vencimiento, ignorar el stock inicial y crear el lote dentro de la misma operación del alta.
 
-### A10 — Las resincronizaciones de lotes pisan el stock, y el control de "stock no declarado" deja pasar casos
+### A10 — Las resincronizaciones de lotes pisan el stock, y el control de "stock no declarado" deja pasar casos — ✅ RESUELTO (2026-10-30)
+
+> **Resuelto: por diferencia.** Cada cambio de un lote suma o resta al stock exactamente lo que cambió el lote; ya no se reemplaza el stock por la suma de lotes.
+> - **Un solo camino:** `lockBatchStockRowData` bloquea la fila de stock (la crea en 0 si no existe) y `applyBatchStockDeltaData` aplica la diferencia y deja un movimiento `MANUAL_ADJUSTMENT` con `{ reason, batchId, previousQuantity, newQuantity }`. Los motivos están en `BATCH_STOCK_MOVEMENT_REASONS` (lote creado, pérdida total, renovado, carga errónea, corrección, crédito parcial). Sin migración. Antes ninguno de estos cambios quedaba en el historial.
+> - **Los 4 lugares:** crear un lote (Vencimientos y Editar producto), aprobar un reporte, resolver un reclamo con crédito parcial y transferir con lotes. La transferencia mueve el stock por lo transferido (ya dejaba sus movimientos `TRANSFER`) y ahora también exige que el origen tenga ese stock, no solo los lotes.
+> - **El stock nunca queda negativo:** si los lotes tenían más que el stock (una venta tomó unidades que los lotes no cubrían), bajar un lote solo saca lo que hay.
+> - **Control de stock no declarado** (`has-undeclared-stock.data.ts`): compara, por variante y sucursal, el stock con lo que suman los lotes con cantidad mayor a 0, en las dos direcciones. Antes alcanzaba con tener cualquier lote, aunque estuviera en 0, y no miraba si sumaban. Lo usan "Activar vencimiento" y el guardado del producto; el mensaje de error se ajustó.
+> - **De paso:** crear un lote rechaza una variante de otro producto.
+> - **Qué queda:** un desfase que ya existía se conserva sin crecer. Mostrarlo para poder corregirlo quedó anotado en M9.
+>
+> Tests: `__tests__/features/product-expiry/batch-stock-delta.integration.test.ts` (13 casos contra la base). Siguen pasando `stock-batches.test.ts`, `cash-variant-expiry-sale`, `product-stock-edit` y `create-product-initial-batch`. Los tres tests con `vi.mock` de `features/product-expiry/__tests__` que describían el código viejo (orden del candado, reclamo, activar vencimiento) se reescribieron para bun contra la base: 18 casos, incluidas una venta y un cambio de lote al mismo tiempo, y dos resoluciones del mismo reclamo a la vez. Pruebas manuales: `pos-manual-test-plan.md`, sección A10.
+
 
 - **Técnico:** `has-undeclared-stock.data.ts:130-141` considera declarada una combinación variante + sucursal si tiene **cualquier** lote, aunque esté en 0. Además, cada vez que se crea un lote, se aprueba un ajuste, se resuelve un reclamo o se transfiere, el stock se reemplaza por la suma de lotes en vez de ajustarse por la diferencia.
+  - Crear un lote pasa siempre por `createBatchService` (`create-batch.service.ts`), desde dos lugares: el diálogo de Vencimientos (`create-batch-dialog.tsx`) y "Agregar lote" en Editar producto (`edit-product-form-content.tsx`). Arreglar el servicio cubre los dos. *Agregado el 2026-10-30.*
+  - El alta de producto ya no pasa por acá: desde A9 crea el lote y el stock juntos, sobre una variante nueva, sin resincronizar.
 - **En simple:** si en algún momento el stock y los lotes quedaron desparejos (por ejemplo, porque se apagó y volvió a prender el control de vencimiento), la próxima vez que cargás un lote el sistema "borra" o "inventa" unidades sin avisar.
 - **Arreglo:** que el control compare contra lotes con cantidad mayor a 0, y que las resincronizaciones ajusten por diferencia o al menos avisen cuando había un desfase.
 
@@ -389,6 +402,7 @@ Esto importa tanto como los errores: estas partes **se pueden dar por seguras**.
 **M9 — Con stock "no declarado", la venta descuenta de lotes vencidos aunque se vendieron unidades buenas** (`plan-batch-movements.ts:65-72`).
 - *En simple:* el sistema anota que vendiste mercadería vencida cuando no fue así, y el conteo de vencidos queda mal.
 - *Confirmado con una prueba el 2026-10-30:* tampoco le pregunta al cajero; la nota de la orden dice "vencidas vendidas, sin confirmar". El stock sin lote que lo dispara venía sobre todo de A9 (resuelto).
+- *Para hacer junto con M9 (anotado 2026-10-30):* mostrar el desfase entre stock y lotes, por variante y sucursal, en Vencimientos (y en la ficha de la variante). Por ejemplo, "Stock 10 · lotes 7". Desde A10 los lotes ajustan el stock por la diferencia, así que un desfase previo ya no se borra solo: hay que verlo para corregirlo.
 
 **M10 — Se pueden entregar unidades vencidas sin aviso:**
 - pedidos online cuyo lote venció antes del cobro;
@@ -397,11 +411,11 @@ Esto importa tanto como los errores: estas partes **se pueden dar por seguras**.
 Los avisos solo quedan en el detalle de la orden.
 - *En simple:* un cliente online puede recibir un producto vencido, y el cajero no ve ninguna advertencia en el momento.
 
-**M11 — Devolver productos sin registro de lote los suma al stock sin lote,** y la próxima resincronización los borra (`restock-order-inventory.data.ts:115-117`).
+**M11 — Devolver productos sin registro de lote los suma al stock sin lote,** y la próxima resincronización los borra (`restock-order-inventory.data.ts:115-117`). ✅ Resuelto con A10 (2026-10-30): siguen volviendo como stock sin lote (no se sabe de qué lote salieron), pero ningún cambio de lote posterior los borra.
 
 **M12 — Una devolución después de archivar una sucursal deja el stock en la sucursal archivada y el lote en otra** (`restock-order-inventory.data.ts:103-113`).
 
-**M13 — Un lote reportado (pendiente de revisión) se sigue vendiendo;** la aprobación usa cantidades viejas, y dos aprobaciones a la vez duplican el stock (`approve-batch-adjustment.service.ts:67-81`).
+**M13 — Un lote reportado (pendiente de revisión) se sigue vendiendo;** la aprobación usa cantidades viejas, y dos aprobaciones a la vez duplican el stock (`approve-batch-adjustment.service.ts:67-81`). *Parcial con A10 (2026-10-30):* la aprobación vuelve a leer el lote y el reporte bajo el candado del stock, así que usa la cantidad actual (una renovación ya no devuelve unidades vendidas) y dos aprobaciones a la vez aplican una sola. **Sigue pendiente:** que un lote reportado no se venda mientras se revisa.
 
 **M14 — La edición del producto escribe stock directo en productos con vencimiento**, sin el control que sí tiene el ajuste de inventario (`update-full-product.data.ts:196-246`).
 

@@ -932,7 +932,7 @@
       "batchBranchArchived": "No se puede aprobar este ajuste: la sucursal del lote fue archivada",
       "batchNotOnHold": "Este lote no tiene un hold de crédito a proveedor pendiente",
       "creditedQuantityExceedsBatch": "La cantidad acreditada no puede superar la cantidad del lote.",
-      "productHasUntrackedStock": "Este producto ya tiene stock que no está declarado en ningún lote. Ajustá ese stock a cero, o declaralo como un lote primero, antes de activar el seguimiento de vencimiento.",
+      "productHasUntrackedStock": "En alguna sucursal, el stock de este producto no coincide con sus lotes. Ajustá ese stock a cero antes de activar el seguimiento de vencimiento, y después cargalo como lotes.",
       "productHasActiveBatches": "No se puede desactivar: el producto tiene lotes con stock activo. Agotalos o ajustalos a cero desde Vencimientos antes de desactivar el control de vencimientos.",
       "productNotTrackingExpiry": "Este producto no tiene el control de vencimientos activado. Activalo antes de cargar lotes.",
       "createFailed": "No se pudo crear el lote",
