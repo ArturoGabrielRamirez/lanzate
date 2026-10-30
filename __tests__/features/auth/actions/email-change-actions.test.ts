@@ -11,13 +11,26 @@
 
 import { describe, it, expect, mock, beforeEach } from 'bun:test';
 
+import { mockBarrelExports } from '@/__tests__/helpers/mock-barrel-exports';
+
 // --- Mock all external dependencies before importing actions ---
 
 mock.module('next/cache', () => ({
   revalidatePath: mock(() => {}),
 }));
 
-mock.module('@/features/auth/utils', () => ({
+// next-intl's server helpers need a request too
+mock.module('next-intl/server', () => ({
+  getLocale: async () => 'es',
+  getTranslations: async () => (key: string) => key,
+}));
+
+// The action reads the host from the request headers, which only exist inside a request
+mock.module('next/headers', () => ({
+  headers: async () => new Headers({ host: 'localhost:3000' }),
+}));
+
+mock.module('@/features/auth/utils', () => mockBarrelExports('features/auth/utils/index.ts', {
   requireAuth: mock(async () => ({
     authUser: {
       id: 'supabase-user-id',
@@ -49,7 +62,7 @@ const mockCreate = mock(async () => ({ id: 'req-id', newEmail: 'new@example.com'
 const mockUpdate = mock(async () => ({}));
 const mockUpdateUserData = mock(async () => ({}));
 
-mock.module('@/features/auth/data', () => ({
+mock.module('@/features/auth/data', () => mockBarrelExports('features/auth/data/index.ts', {
   findActiveEmailChangeRequestData: mockFindActive,
   createEmailChangeRequestData: mockCreate,
   updateEmailChangeRequestData: mockUpdate,

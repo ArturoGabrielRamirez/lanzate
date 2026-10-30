@@ -6,13 +6,16 @@
  * - Page renders a back-to-login link pointing to /login
  */
 
-import { render } from '@testing-library/react';
 import { describe, it, expect, mock } from 'bun:test';
 import React from 'react';
 
-// Mock next-intl/server with key→value lookup returning the key as value
+import { render } from '@/__tests__/helpers/render-with-intl';
+
+// Mock next-intl/server with key→value lookup returning the key as value.
+// getLocale is imported by the page's dependencies, so the mock has to export it too.
 mock.module('next-intl/server', () => ({
   getTranslations: async (_namespace: string) => (key: string) => key,
+  getLocale: async () => 'es',
 }));
 
 // Mock @/i18n/navigation Link to render as a plain anchor element

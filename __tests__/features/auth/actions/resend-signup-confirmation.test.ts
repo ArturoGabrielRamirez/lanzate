@@ -10,10 +10,18 @@
 
 import { describe, it, expect, mock, beforeEach } from 'bun:test';
 
+import { mockBarrelExports } from '@/__tests__/helpers/mock-barrel-exports';
+
 // --- Mock all external dependencies before importing the action ---
 
-mock.module('@/features/auth/utils', () => ({
+mock.module('@/features/auth/utils', () => mockBarrelExports('features/auth/utils/index.ts', {
   requireAuth: mock(async () => ({ authUser: {}, dbUser: {} })),
+}));
+
+// next-intl's server helpers need a request, which a test does not have
+mock.module('next-intl/server', () => ({
+  getLocale: async () => 'es',
+  getTranslations: async () => (key: string) => key,
 }));
 
 const mockResend = mock(async () => ({ error: null }));

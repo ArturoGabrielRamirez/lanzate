@@ -37,7 +37,8 @@ describe('Email Service', () => {
   });
 
   it('EMAIL_FROM constant is correctly formatted', () => {
-    expect(EMAIL_FROM).toBe('Lanzate <noreply@lanzate.app>');
+    // "Name <address>", with the branded sender of the mail.lanzate.app domain
+    expect(EMAIL_FROM).toBe('Lanzate <hola@mail.lanzate.app>');
   });
 
   it('sendEmail calls resend.emails.send with correct parameters', async () => {
@@ -52,7 +53,7 @@ describe('Email Service', () => {
     const callArg = mockSend.mock.calls[0][0] as Record<string, unknown>;
     expect(callArg.to).toBe('user@example.com');
     expect(callArg.subject).toBe('Test Subject');
-    expect(callArg.from).toBe('Lanzate <noreply@lanzate.app>');
+    expect(callArg.from).toBe(EMAIL_FROM);
     expect(callArg.react).toBe(fakeComponent);
   });
 
