@@ -66,13 +66,25 @@ if (files.length === 0) fail("No database tests matched.");
 
 console.log(`[test:db] ${files.length} files against ${testUrl.hostname}${testUrl.pathname}`);
 
-const child = Bun.spawn(["bun", "test", ...files], {
-  stdio: ["inherit", "inherit", "inherit"],
-  env: {
-    ...process.env,
-    PRISMA_DATABASE_URL: process.env.TEST_DATABASE_URL,
-    PRISMA_DIRECT_URL: process.env.TEST_DATABASE_URL,
-  },
-});
+// One process per file, one after the other: `mock.module` is global inside a bun process, so
+// files must not share one, and these tests share fixtures in the same database, so they must
+// not run at the same time either.
+const env = {
+  ...process.env,
+  PRISMA_DATABASE_URL: process.env.TEST_DATABASE_URL,
+  PRISMA_DIRECT_URL: process.env.TEST_DATABASE_URL,
+};
 
-process.exit(await child.exited);
+const failing: string[] = [];
+for (const file of files) {
+  console.log(`
+[test:db] ${file}`);
+  const child = Bun.spawn(["bun", "test", file], { stdio: ["inherit", "inherit", "inherit"], env });
+  if ((await child.exited) !== 0) failing.push(file);
+}
+
+console.log(`
+[test:db] ${files.length - failing.length}/${files.length} files passed`);
+for (const file of failing) console.log(`  FAIL ${file}`);
+
+process.exit(failing.length === 0 ? 0 : 1);

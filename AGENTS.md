@@ -30,9 +30,10 @@ bun lint                   # Run ESLint
 bun typecheck              # Run TypeScript type checking (if available)
 
 # Testing
-bun test                   # Run all unit tests (never touches a database)
-bun test path/to/test.test.ts    # Run single test file
-bun run test:db            # Run the database tests (*.dbtest.ts); needs TEST_DATABASE_URL, see below
+bun run test               # Run all unit tests, one process per file (never touches a database)
+bun run test billing       # Only the files whose path contains "billing"
+bun test path/to/test.test.ts    # Run a single test file
+bun run test:db            # Run the database tests (*.dbtest.ts); needs TEST_DATABASE_URL, see agent-os/test-database.md
 ```
 
 ## Project Structure
@@ -192,6 +193,7 @@ const handleSubmit = async (data: FormData) => {
 - **Test-first approach**: Write tests before implementation
 - **Integration tests**: Test complete flows when possible
 - **Descriptive comments**: Explain what each test covers
+- **Run the suite with `bun run test`, not `bun test`**: in one process `mock.module` is global, so a mock in one file leaks into the ones that run after it ("Export named 'x' not found"). `bun run test` gives every file its own process. Do not mock `next-intl`, `nuqs` or `@/i18n/navigation`; use `__tests__/helpers/render-with-intl.tsx`, and `__tests__/helpers/mock-barrel-exports.ts` when a test must mock a barrel (`index.ts`)
 - **Database tests**: a test that creates or deletes real rows through `prisma` is named `*.dbtest.ts` (or `.dbtest.tsx`), so `bun test` does not discover it. `bun run test:db` runs them and refuses unless `TEST_DATABASE_URL` points at a throwaway database different from the one in `.env`. Never run a `*.dbtest.ts` file directly with `bun test` against the project's own database
 
 ```typescript
