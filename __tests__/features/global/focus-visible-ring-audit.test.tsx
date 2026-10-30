@@ -5,9 +5,9 @@
  * and that the CheckoutSuccessOverlay container receives programmatic focus.
  */
 
-import { render } from '@testing-library/react'
 import { describe, it, expect, mock, beforeEach } from 'bun:test'
 
+import { render } from '@/__tests__/helpers/render-with-intl'
 import { modalDepth } from '@/features/global/stores/modal-depth'
 import { CheckoutSuccessOverlay } from '@/features/sales/components/checkout-success-overlay'
 import { buttonVariants } from '@/features/shadcn/components/ui/button'

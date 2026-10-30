@@ -4,12 +4,11 @@
  * Tests the SubscriptionStatusCard component for:
  * - Displaying current plan type and status
  * - Displaying next billing date (formatted)
- * - "Ver historial de pagos" link navigating to /account/billing
+ * - "Ver historial de pagos" link navigating to /profile/billing
  *
  * Priority: HIGH - Core billing feature component
  */
 
-import { render, cleanup } from '@testing-library/react';
 import { describe, it, expect, afterEach, mock } from 'bun:test';
 
 // Mock the next-intl navigation Link component
@@ -20,6 +19,7 @@ mock.module('@/i18n/navigation', () => ({
 }));
 
 // Import after mocking
+import { render, cleanup } from '@/__tests__/helpers/render-with-intl';
 import { SubscriptionStatusCard } from '@/features/billing/components/subscription-status-card';
 import type { SubscriptionStatus } from '@/features/billing/types/billing';
 
@@ -78,7 +78,7 @@ describe('SubscriptionStatusCard Component', () => {
   });
 
   describe('Billing History Link', () => {
-    it('should include "Ver historial de pagos" link to /account/billing', () => {
+    it('should include "Ver historial de pagos" link to /profile/billing', () => {
       const { getByRole } = render(
         <SubscriptionStatusCard subscriptionStatus={mockSubscriptionStatus} />
       );
@@ -88,7 +88,7 @@ describe('SubscriptionStatusCard Component', () => {
 
       // Verify the link exists and has correct href
       expect(billingLink).toBeDefined();
-      expect(billingLink.getAttribute('href')).toBe('/account/billing');
+      expect(billingLink.getAttribute('href')).toBe('/profile/billing');
     });
   });
 });

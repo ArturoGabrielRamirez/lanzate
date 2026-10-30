@@ -5,7 +5,6 @@
  * Hook is mocked — no real DB or network.
  */
 
-import { act, render } from '@testing-library/react'
 import { describe, it, expect, mock, beforeEach } from 'bun:test'
 import React from 'react'
 
@@ -66,6 +65,7 @@ mock.module('@/features/global/components/button/button', () => ({
   ),
 }))
 
+import { act, render } from '@/__tests__/helpers/render-with-intl'
 import { PosLastOrdersDrawer } from '@/features/sales/components/pos-last-orders-drawer'
 
 const TODAY = new Date().toISOString()
@@ -81,8 +81,11 @@ describe('PosLastOrdersDrawer', () => {
     const { container } = render(
       <PosLastOrdersDrawer storeId="store-1" subdomain="test-store" open={true} onClose={mock()} />
     )
-    const skeletons = container.querySelectorAll('[data-testid="skeleton-row"]')
-    expect(skeletons.length).toBe(5)
+    // The pending payments section above the list has its own skeleton rows with the same test id,
+    // so count only the ones inside the orders list
+    const ordersList = container.querySelector('.overflow-y-auto')
+    const skeletons = ordersList?.querySelectorAll('[data-testid="skeleton-row"]')
+    expect(skeletons?.length).toBe(5)
   })
 
   it('renders empty state when orders list is empty', () => {

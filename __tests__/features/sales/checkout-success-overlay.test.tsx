@@ -4,9 +4,9 @@
  * Verifies modalDepth, keyboard dismissal, and ARIA attributes.
  */
 
-import { render, act } from '@testing-library/react'
 import { describe, it, expect, mock, beforeEach } from 'bun:test'
 
+import { render, act } from '@/__tests__/helpers/render-with-intl'
 import { modalDepth } from '@/features/global/stores/modal-depth'
 import { CheckoutSuccessOverlay } from '@/features/sales/components/checkout-success-overlay'
 

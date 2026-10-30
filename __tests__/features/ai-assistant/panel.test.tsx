@@ -15,7 +15,6 @@
  * since happy-dom's global.document is not recognized by screen.getByX queries.
  */
 
-import { act, fireEvent, render } from '@testing-library/react';
 import { describe, expect, it, mock } from 'bun:test';
 
 // ---------------------------------------------------------------------------
@@ -124,6 +123,7 @@ mock.module('@/features/ai-assistant/actions/get-quota-status.action', () => ({
 // ---------------------------------------------------------------------------
 // Component imports — must come after all mock.module() calls
 // ---------------------------------------------------------------------------
+import { act, fireEvent, render } from '@/__tests__/helpers/render-with-intl';
 import { AiAssistantPanel } from '@/features/ai-assistant/components/ai-assistant-panel/ai-assistant-panel';
 import { ChatInput } from '@/features/ai-assistant/components/ai-assistant-panel/chat-input';
 
