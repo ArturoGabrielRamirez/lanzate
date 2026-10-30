@@ -1,11 +1,10 @@
 import { NextIntlClientProvider } from "next-intl"
 import { getLocale, getMessages } from "next-intl/server"
-import { NextStepProvider } from "nextstepjs"
 
 import { AUTH_DASHBOARD_ROUTE } from "@/features/auth/constants"
 import { NotFoundState } from "@/features/global/components/not-found-state/not-found-state"
-import { IndustrialLandingHeader } from "@/features/landing/components/industrial/landing-header"
-import { MinimalAppHeader } from "@/features/user-profile/components/minimal-app-header"
+import { PrivateShell } from "@/features/layout/components/private-shell"
+import { PublicShell } from "@/features/layout/components/public-shell"
 import { createClient } from "@/lib/supabase/server"
 
 /**
@@ -13,8 +12,9 @@ import { createClient } from "@/lib/supabase/server"
  * `app/[locale]/not-found.tsx`, so this one renders under the root layout, which has no
  * translations provider: it brings its own.
  *
- * It uses the same chrome choice as `/u`: a signed-in person gets the app header and a way
- * back to the dashboard; anyone else gets the landing header and a way back to the landing.
+ * It wears the same shell as the rest of the app: a signed-in person sees it inside the
+ * private shell (header, menu, shortcuts, assistant) with a way back to the dashboard; anyone
+ * else sees it inside the public shell (landing header and footer) with a way back to the landing.
  */
 export default async function RootNotFound() {
   const locale = await getLocale()
@@ -26,22 +26,20 @@ export default async function RootNotFound() {
     const { data } = await supabase.auth.getUser()
     isAuthenticated = Boolean(data.user)
   } catch {
-    // Non-fatal: fall back to the anonymous chrome so the 404 still renders
+    // Non-fatal: fall back to the public shell so the 404 still renders
   }
 
   return (
     <NextIntlClientProvider locale={locale} messages={messages}>
-      {/* The avatar menu in MinimalAppHeader reads the onboarding tour, which needs this provider. */}
-      <NextStepProvider>
-        {isAuthenticated ? <MinimalAppHeader /> : <IndustrialLandingHeader contentClassName="container px-4" />}
-        <main className="z-1 flex grow">
-          {isAuthenticated ? (
-            <NotFoundState homeHref={AUTH_DASHBOARD_ROUTE} homeLabelKey="backToDashboard" />
-          ) : (
-            <NotFoundState />
-          )}
-        </main>
-      </NextStepProvider>
+      {isAuthenticated ? (
+        <PrivateShell locale={locale}>
+          <NotFoundState homeHref={AUTH_DASHBOARD_ROUTE} homeLabelKey="backToDashboard" />
+        </PrivateShell>
+      ) : (
+        <PublicShell>
+          <NotFoundState />
+        </PublicShell>
+      )}
     </NextIntlClientProvider>
   )
 }

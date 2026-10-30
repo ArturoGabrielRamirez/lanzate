@@ -1,7 +1,4 @@
-import { CookiePanel } from '@/features/global/components/cookie-banner/cookie-banner';
-import { IndustrialLandingFooter } from '@/features/landing/components/industrial/landing-footer';
-import { IndustrialLandingHeader } from '@/features/landing/components/industrial/landing-header';
-import { LAYOUT_PRIVACY_ROUTE, LAYOUT_TERMS_ROUTE } from '@/features/layout/constants/routes';
+import { PublicShell } from '@/features/layout/components/public-shell';
 import type { LocaleLayoutPropsWithParams } from '@/features/layout/types';
 
 /**
@@ -45,36 +42,6 @@ import type { LocaleLayoutPropsWithParams } from '@/features/layout/types';
  * // - /[locale]/privacy-policy
  * // - /[locale]/cookies
  */
-export default async function PublicLayout({ children }: LocaleLayoutPropsWithParams) {
-    return (
-        <>
-
-            {/* Background Pattern Layer - Subtle grid pattern with primary color tint */}
-            <div className="absolute inset-0 bg-grid-pattern mask-radial-from-20% mask-radial-to-80% pointer-events-none" />
-
-            {/* Gradient Overlay Layer - Reduces brightness for better contrast and readability */}
-            {/* <div className="absolute inset-0 bg-linear-to-b from-transparent via-background/50 to-card" /> */}
-
-            {/* Header - Fixed at top with navigation and branding */}
-            <IndustrialLandingHeader />
-
-            {/* Main Content Area - Flexible container that grows to fill space */}
-            {/* Note: Individual pages implement their own container structure */}
-            {/* - Landing page: full-width sections */}
-            {/* - Auth pages: centered containers with consistent padding */}
-            <main className="grow flex z-1">
-                {children}
-            </main>
-
-            {/* Footer - Fixed at bottom with links and copyright */}
-            <IndustrialLandingFooter />
-
-            {/* Cookie consent banner — shown on first visit, dismissed via localStorage */}
-            <CookiePanel
-                privacyHref={LAYOUT_PRIVACY_ROUTE}
-                termsHref={LAYOUT_TERMS_ROUTE}
-            />
-
-        </>
-    );
+export default function PublicLayout({ children }: LocaleLayoutPropsWithParams) {
+  return <PublicShell>{children}</PublicShell>;
 }
