@@ -37,3 +37,9 @@ Una rama `refactor/email-design-system`:
 1. ¿Mantenemos el fondo oscuro (como hoy) o pasamos a un mail claro con la marca? Los clientes con modo oscuro automático pueden invertir los colores de un diseño oscuro.
 2. ¿Incluimos el cambio de idioma (`next-intl`) o queda para después?
 3. Los mails de Supabase Auth: ¿los revisamos juntos en el panel? Hay que mirar si usan la ruta vieja del logo.
+
+## 5. Decisiones tomadas (2026-10-30)
+1. Se mantiene el diseño **oscuro** (es la marca), reforzado con tablas, colores de fondo explícitos y `color-scheme: dark`. No hay versión clara.
+2. Idioma: se deja para cuando haya usuarios en inglés. Los mails de Supabase podrán cambiar de idioma con condicionales del propio template (`{{ if eq .Data.locale "en" }}`) si se guarda el idioma al registrarse.
+3. Los mails de Supabase viven en el repo (`supabase/email-templates/`), generados desde las mismas piezas; se pegan en el panel de Supabase.
+4. El avatar del remitente (la "L" verde de Gmail) requiere BIMI: `_dmarc` de `lanzate.app` está en `p=none` y hace falta `quarantine` o `reject`, más un certificado de marca (VMC o CMC) para Gmail y Apple Mail. Queda para después del lanzamiento.

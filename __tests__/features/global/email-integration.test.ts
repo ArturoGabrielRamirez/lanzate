@@ -27,10 +27,10 @@ describe('Email template index re-exports', () => {
     const { LOGO_URL, BRAND_COLOR, BG_DARK, BORDER_DARK, LANZATE_URL } =
       await import('@/features/global/components/email-templates/constants');
 
-    expect(LOGO_URL).toBe('https://lanzate.app/logo.png');
-    expect(BRAND_COLOR).toBe('#e56c43');
-    expect(BG_DARK).toBe('#1a1a1a');
-    expect(BORDER_DARK).toBe('#2a2a2a');
+    expect(LOGO_URL).toBe('https://lanzate.app/brand/logo.png');
+    expect(BRAND_COLOR).toBe('#fa6c4b');
+    expect(BG_DARK).toBe('#1a1614');
+    expect(BORDER_DARK).toBe('#302824');
     expect(LANZATE_URL).toBe('https://lanzate.app');
   });
 });
