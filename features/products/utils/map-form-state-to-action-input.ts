@@ -13,6 +13,8 @@ import type {
   AttributeInput,
   VariantInput,
   ImageInput,
+  InitialBatchFormData,
+  InitialBatchInput,
 } from "@/features/products/types";
 
 /**
@@ -26,6 +28,11 @@ import type {
  * - Attaching physical/digital fields to the single implicit variant of a
  *   simple product (real variants get them later, per variant, after creation)
  * - Merging configuration flags into basicInfo
+ * - Products that track expiry (A9): each variant carries its initial lote
+ *   instead of `initialStock` (its stock is that lote). A simple product sends
+ *   the configuration's lote; a product with variants, each variant's lote with
+ *   its own stock as quantity — never the configuration's, which is left over
+ *   from simple mode and would land on the first variant.
  *
  * @param values - The complete form state from all steps
  * @param storeId - The store ID to create the product in
@@ -78,27 +85,41 @@ export function mapFormStateToActionInput(
         }
       : {};
 
+  const tracksExpiry = !configurations.isDigital && configurations.tracksExpiry;
+
   // Map variants
   const variantInputs: VariantInput[] = variants.hasVariants
     ? variants.variants
-      .map((v) => ({
-        sku: v.sku || `SKU-${v.id.slice(0, 8).toUpperCase()}`,
-        price: v.price,
+      .map((v) => {
         // RHF's useWatch (via useFormStepSync) returns raw, uncoerced input
         // values — v.stock can be the string "50" here despite its number|null
         // type, since Yup only casts at submit time, never on every keystroke.
         // VariantInventory.quantity is a strict Prisma Int, so an uncoerced
         // string throws PrismaClientValidationError at save time.
-        initialStock: v.stock != null ? Number(v.stock) : undefined,
-        trackInventory: v.trackInventory,
-        attributeValueIds: v.attributeValueIds,
-      }))
+        const stock = v.stock != null ? Number(v.stock) : undefined;
+        const initialBatch = tracksExpiry && v.trackInventory
+          ? toInitialBatchInput(v.initialBatch, stock)
+          : undefined;
+        return {
+          sku: v.sku || `SKU-${v.id.slice(0, 8).toUpperCase()}`,
+          price: v.price,
+          ...(tracksExpiry ? { initialBatch } : { initialStock: stock }),
+          trackInventory: v.trackInventory,
+          attributeValueIds: v.attributeValueIds,
+        };
+      })
     : [
         {
           sku: variants.simpleVariant.sku || `SKU-${Date.now()}`,
           price: variants.simpleVariant.price ?? 0,
           barcode: variants.simpleVariant.barcode || undefined,
-          initialStock: variants.simpleVariant.stock != null ? Number(variants.simpleVariant.stock) : undefined,
+          ...(tracksExpiry
+            ? {
+                initialBatch: configurations.trackInventory
+                  ? toInitialBatchInput(configurations.initialBatch, configurations.initialBatch?.quantity)
+                  : undefined,
+              }
+            : { initialStock: variants.simpleVariant.stock != null ? Number(variants.simpleVariant.stock) : undefined }),
           ...physicalFields,
           ...digitalFields,
         },
@@ -143,4 +164,22 @@ export function mapFormStateToActionInput(
   };
 
   return actionInput;
+}
+
+/**
+ * A form lote → the action's initial lote, or undefined while it is incomplete
+ * or there is nothing to put in it (the step validation asks for it before submit).
+ */
+function toInitialBatchInput(
+  batch: InitialBatchFormData | null,
+  quantity: number | string | null | undefined
+): InitialBatchInput | undefined {
+  const units = quantity != null ? Number(quantity) : 0;
+  if (!batch?.branchId || !batch.expiryDate || !(units > 0)) return undefined;
+  return {
+    branchId: batch.branchId,
+    quantity: units,
+    expiryDate: new Date(batch.expiryDate),
+    batchCode: batch.batchCode?.trim() || null,
+  };
 }

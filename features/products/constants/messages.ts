@@ -229,6 +229,9 @@ export const PRODUCT_VALIDATION_MESSAGES = {
   QUANTITY_INTEGER: 'products.validation.quantityInteger',
   QUANTITY_MIN: 'products.validation.quantityMin',
 
+  // Initial lot of a product that tracks expiry (A9)
+  INITIAL_BATCH_INVALID: 'products.validation.initialBatchInvalid',
+
   // Threshold validation
   THRESHOLD_TYPE_ERROR: 'products.validation.thresholdTypeError',
   THRESHOLD_INTEGER: 'products.validation.thresholdInteger',

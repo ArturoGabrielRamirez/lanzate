@@ -4274,6 +4274,7 @@
       "quantityTypeError": "La cantidad debe ser un numero",
       "quantityInteger": "La cantidad debe ser un numero entero",
       "quantityMin": "La cantidad no puede ser negativa",
+      "initialBatchInvalid": "Al lote inicial le falta la sucursal, la cantidad o la fecha de vencimiento",
       "thresholdTypeError": "El umbral debe ser un numero",
       "thresholdInteger": "El umbral debe ser un numero entero",
       "thresholdMin": "El umbral no puede ser negativo",
@@ -4703,8 +4704,7 @@
           "title": "Configuraciones",
           "subtitle": "Configurá opciones adicionales del producto."
         }
-      },
-      "initialBatchWarning": "Producto creado, pero el lote inicial no pudo registrarse. Crealo desde Vencimientos."
+      }
     },
     "list": {
       "limitTooltip": "Alcanzaste el límite de {limit} productos para tu plan. Mejorá tu suscripción para seguir creando.",

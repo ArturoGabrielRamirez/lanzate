@@ -1,4 +1,6 @@
 import { LOW_STOCK_DEFAULT_THRESHOLD } from '@/features/products/constants';
+import { PRODUCT_ERROR_MESSAGES } from '@/features/products/constants/messages';
+import { createVariantInitialBatchData } from '@/features/products/data/create-variant-initial-batch.data';
 import type { CreateFullProductInput, ProductWithAllRelations } from '@/features/products/types/product.types';
 import { resolveAttributeDefinition } from '@/features/products/utils/resolve-attribute-definition';
 import { prisma } from '@/lib/prisma';
@@ -8,11 +10,32 @@ import { prisma } from '@/lib/prisma';
  *
  * Creates a product with all its related data (variants, attributes, images, digital info)
  * within a single database transaction.
+ *
+ * Opening stock:
+ * - products without expiry: `initialStock` at the main branch, plus any explicit
+ *   `inventory` rows;
+ * - products that track expiry (A9): only each variant's `initialBatch` — the lote
+ *   and the stock of its branch are created together, here, so stock equals
+ *   SUM(lots). `initialStock` and `inventory` are ignored: stock without a lote
+ *   is exactly what A9 duplicated.
  */
 export async function createFullProductData(
     input: CreateFullProductInput
 ): Promise<ProductWithAllRelations> {
+    const tracksExpiry = input.basicInfo.tracksExpiry ?? false;
+
     const product = await prisma.$transaction(async (tx) => {
+        // 0. Every initial lote goes to a live branch of this store
+        const batchBranchIds = tracksExpiry
+            ? [...new Set((input.variants ?? []).flatMap((v) => (v.initialBatch ? [v.initialBatch.branchId] : [])))]
+            : [];
+        if (batchBranchIds.length > 0) {
+            const liveBranches = await tx.branch.count({
+                where: { id: { in: batchBranchIds }, storeId: input.storeId, deletedAt: null },
+            });
+            if (liveBranches !== batchBranchIds.length) throw new Error(PRODUCT_ERROR_MESSAGES.BRANCH_NOT_FOUND);
+        }
+
         // 1. Create the base product
         const createdProduct = await tx.product.create({
             data: {
@@ -92,6 +115,20 @@ export async function createFullProductData(
                             attributeValueId,
                         })),
                     });
+                }
+
+                // Expiry-tracked: the opening stock is the initial lote, at its branch (A9).
+                // A variant with unlimited stock has no lots.
+                if (tracksExpiry) {
+                    if (variant.initialBatch && (variant.trackInventory ?? true)) {
+                        await createVariantInitialBatchData(tx, {
+                            storeId: input.storeId,
+                            productId: createdProduct.id,
+                            variantId: createdVariant.id,
+                            batch: variant.initialBatch,
+                        });
+                    }
+                    continue;
                 }
 
                 // Create inventory for main branch if initialStock provided
@@ -193,8 +230,7 @@ export async function createFullProductData(
                 orderBy: { createdAt: 'asc' },
                 include: {
                     // Lets the client match a created variant back to its
-                    // form-local counterpart (by attribute value ids) to
-                    // create per-variant initial lotes after this call returns.
+                    // form-local counterpart (by attribute value ids).
                     attributeValues: {
                         select: { attributeValueId: true },
                     },

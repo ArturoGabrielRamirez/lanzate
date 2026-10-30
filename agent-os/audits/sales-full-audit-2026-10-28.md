@@ -37,7 +37,7 @@ Gravedad:
 
 ## Veredicto
 
-> **Estado al 2026-10-30.** Resuelto: C5, A1, A2, A3 (los 4 del POS), D1 (promos combinables), A6 (datos expuestos en la tienda), los bloques 1 y 2 de Mercado Pago (C1, C2, C3, A4, A5, M18, M19, M24, M26), el bloque 3 (C4, M1, M2, M4, M23) y M3 (retirar en otra sucursal). Pendiente: lotes (A7-A10) y los medios y bajos. Cada punto resuelto lleva "✅" en su título y un bloque con lo hecho; las pruebas manuales están en `pos-manual-test-plan.md`. El texto de abajo es el veredicto original del 2026-10-28.
+> **Estado al 2026-10-30.** Resuelto: C5, A1, A2, A3 (los 4 del POS), D1 (promos combinables), A6 (datos expuestos en la tienda), los bloques 1 y 2 de Mercado Pago (C1, C2, C3, A4, A5, M18, M19, M24, M26), el bloque 3 (C4, M1, M2, M4, M23) y M3 (retirar en otra sucursal). A9 (alta de productos con vencimiento) quedó resuelto el 2026-10-30. Pendiente: lotes (A7, A8, A10) y los medios y bajos. Cada punto resuelto lleva "✅" en su título y un bloque con lo hecho; las pruebas manuales están en `pos-manual-test-plan.md`. El texto de abajo es el veredicto original del 2026-10-28.
 
 **Ventas presenciales (POS): el corazón está bien hecho.** Hay una sola forma de crear una venta, en una sola operación de base de datos: o se guarda todo o no se guarda nada. El precio lo calcula siempre el servidor. El stock se descuenta con "candado", así que dos cajas no pueden vender la última unidad a la vez. Un doble clic no duplica la venta y el vuelto se guarda bien. **Antes de vender con tranquilidad hay que arreglar 4 cosas** que no están en la venta misma sino alrededor:
 
@@ -309,7 +309,15 @@ Esto importa tanto como los errores: estas partes **se pueden dar por seguras**.
 - **En simple:** hay 3 unidades, las 3 apartadas por un pedido online, y alguien las transfiere a otro local. Cuando el cliente viene a retirar y pagar, la caja da un error incomprensible. Si en cambio paga por Mercado Pago, se le cobra por mercadería que ya no está.
 - **Arreglo:** que transferencias, bajas y ajustes validen contra "stock − reservas" (la función `computeSellableStock` ya existe) y avisen o bloqueen. Además, convertir el error en un mensaje claro.
 
-### A9 — Alta de producto con vencimiento en una tienda con varias sucursales: el stock se duplica
+### A9 — Alta de producto con vencimiento en una tienda con varias sucursales: el stock se duplica — ✅ RESUELTO (2026-10-30)
+
+> **Resuelto.** El lote inicial viaja dentro del alta y se crea en la misma operación (`createFullProductData` → `createVariantInitialBatchData`):
+> - Un producto con vencimiento recibe stock **solo** de su lote inicial, en la sucursal del lote. `initialStock` y las filas de `inventory` se ignoran: el stock sin lote es justo lo que se duplicaba. Una variante con stock ilimitado no lleva lote.
+> - El lote tiene que ir a una sucursal activa de la tienda; si no, el alta entera se rechaza y no queda nada a medias. El navegador ya no llama a `createBatchAction` después del alta, así que un fallo ya no deja stock sin lote. El esquema del servidor valida el lote (sucursal, cantidad entera ≥ 1, fecha).
+> - **Hallazgo y arreglo (2026-10-30), lote fantasma:** el lote del producto simple quedaba guardado (oculto) al pasar a "con variantes" y al crear se asignaba a la primera variante, sumándole stock. Ahora el mapeo manda el lote de la configuración solo en modo simple, y el formulario lo limpia al cambiar de modo (al volver a simple arranca uno nuevo). Apagar el vencimiento también vacía los lotes de las variantes, y prenderlo apaga "Stock ilimitado".
+> - **Cambio de permiso:** el lote inicial ahora es parte de crear el producto (`can_create_products`), igual que el stock inicial de un producto sin vencimiento. Antes pedía además `can_manage_stock` y, sin él, fallaba con un aviso y dejaba el stock sin lote.
+>
+> Tests: `__tests__/features/products/create-product-initial-batch.integration.test.ts` (6 casos contra la base) y 3 casos nuevos en `create-product-form.test.ts` (mapeo). Pruebas manuales: `pos-manual-test-plan.md`, sección A9.
 
 - **Técnico:** `map-form-state-to-action-input.ts:91,100` siempre manda `initialStock`. `create-full-product.data.ts:97-111` lo crea en la sucursal principal. Después el cliente, en otra llamada, crea el lote inicial en la sucursal elegida (`create-product-form-content.tsx:93-147`), que puede ser otra. Si esa segunda llamada falla, solo aparece un aviso y queda stock sin lote.
 - **En simple:** cargás un producto nuevo con 20 unidades y vencimiento, con el lote en el local Norte. El sistema anota 20 en Norte (con lote) y 20 en Centro (sin lote): 40 en total cuando hay 20.

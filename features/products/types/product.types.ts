@@ -134,8 +134,14 @@ export interface VariantInput {
   cost?: number;
   attributeValueIds?: string[];
   barcode?: string;
+  /** Ignored when the product tracks expiry: its stock comes only from `initialBatch` (A9). */
   initialStock?: number;
   trackInventory?: boolean;
+  /**
+   * First lote of a product that tracks expiry, created with the product in
+   * the same transaction (A9): the variant's stock is this lote, at its branch.
+   */
+  initialBatch?: InitialBatchInput;
 
   // Physical (per-variant; omitted for digital products or variants without data yet)
   weight?: number;
@@ -154,6 +160,13 @@ export interface VariantInput {
   fileSize?: number;
   expirationDate?: Date;
   downloadLimit?: number;
+}
+
+export interface InitialBatchInput {
+  branchId: string;
+  quantity: number;
+  expiryDate: Date;
+  batchCode?: string | null;
 }
 
 export interface ImageInput {

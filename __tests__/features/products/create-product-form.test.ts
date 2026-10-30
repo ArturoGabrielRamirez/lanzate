@@ -425,3 +425,83 @@ describe('CREATE_PRODUCT_INITIAL_VALUES', () => {
     expect(initial.configurations.physical).not.toBeNull();
   });
 });
+
+/**
+ * Products that track expiry (sales-full-audit-2026-10-28.md, A9): their
+ * opening stock travels as each variant's initial lote, never as initialStock,
+ * and a lote left over from the other mode (simple ↔ variants) never travels.
+ */
+describe('mapFormStateToActionInput — initial lotes (A9)', () => {
+  const storeId = 'store-123';
+  const lote = { quantity: 20, expiryDate: '2026-12-31', batchCode: ' LOT-1 ', branchId: 'norte' };
+  const variantRow = (id: string, stock: number | null, initialBatch: typeof lote | null, trackInventory = true) => ({
+    id,
+    sku: id,
+    price: 100,
+    stock,
+    attributeValueIds: [`val-${id}`],
+    attributeCombination: id,
+    trackInventory,
+    physical: null,
+    digital: null,
+    initialBatch,
+  });
+
+  it('a simple product sends the configuration lote and no initialStock', () => {
+    const result = mapFormStateToActionInput(
+      {
+        ...CREATE_PRODUCT_INITIAL_VALUES,
+        variants: { ...CREATE_PRODUCT_INITIAL_VALUES.variants, simpleVariant: { price: 100, stock: 7, barcode: '', sku: 'YOG' } },
+        configurations: { ...CREATE_PRODUCT_INITIAL_VALUES.configurations, tracksExpiry: true, initialBatch: lote },
+      },
+      storeId
+    );
+
+    expect(result.variants![0].initialStock).toBeUndefined();
+    expect(result.variants![0].initialBatch).toEqual({
+      branchId: 'norte',
+      quantity: 20,
+      expiryDate: new Date('2026-12-31'),
+      batchCode: 'LOT-1',
+    });
+  });
+
+  it('variants send their own lote with their own stock; the leftover simple lote never travels', () => {
+    const result = mapFormStateToActionInput(
+      {
+        ...CREATE_PRODUCT_INITIAL_VALUES,
+        variants: {
+          ...CREATE_PRODUCT_INITIAL_VALUES.variants,
+          hasVariants: true,
+          variants: [
+            variantRow('entera', 5, { ...lote, quantity: null as unknown as number }),
+            variantRow('descremada', 0, null),
+            variantRow('sin-lote', 3, null),
+            variantRow('ilimitada', 4, lote, false),
+          ],
+        },
+        // Left over from simple mode — would land on the first variant
+        configurations: { ...CREATE_PRODUCT_INITIAL_VALUES.configurations, tracksExpiry: true, initialBatch: lote },
+      },
+      storeId
+    );
+
+    expect(result.variants!.map((v) => v.initialStock)).toEqual([undefined, undefined, undefined, undefined]);
+    expect(result.variants!.map((v) => v.initialBatch?.quantity)).toEqual([5, undefined, undefined, undefined]);
+    expect(result.variants![0].initialBatch?.branchId).toBe('norte');
+  });
+
+  it('without expiry, stock is initialStock as before and no lote travels', () => {
+    const result = mapFormStateToActionInput(
+      {
+        ...CREATE_PRODUCT_INITIAL_VALUES,
+        variants: { ...CREATE_PRODUCT_INITIAL_VALUES.variants, hasVariants: true, variants: [variantRow('remera', 5, lote)] },
+        configurations: { ...CREATE_PRODUCT_INITIAL_VALUES.configurations, tracksExpiry: false, initialBatch: lote },
+      },
+      storeId
+    );
+
+    expect(result.variants![0].initialStock).toBe(5);
+    expect(result.variants![0].initialBatch).toBeUndefined();
+  });
+});

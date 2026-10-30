@@ -13,6 +13,7 @@ export type {
   AttributeValueInput,
   AttributeInput,
   VariantInput,
+  InitialBatchInput,
   ImageInput,
   DigitalProductInput,
   PhysicalProductInput,

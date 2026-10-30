@@ -129,6 +129,22 @@ export const productVariantSchema = yup.object({
   fileSize: fileSizeField,
   expirationDate: expirationDateField,
   downloadLimit: downloadLimitField,
+
+  // First lote of a product that tracks expiry (A9) — create only
+  initialBatch: yup
+    .object({
+      branchId: yup.string().required(V.INITIAL_BATCH_INVALID),
+      quantity: yup
+        .number()
+        .typeError(V.INITIAL_BATCH_INVALID)
+        .required(V.INITIAL_BATCH_INVALID)
+        .integer(V.INITIAL_BATCH_INVALID)
+        .min(1, V.INITIAL_BATCH_INVALID),
+      expiryDate: yup.date().typeError(V.INITIAL_BATCH_INVALID).required(V.INITIAL_BATCH_INVALID),
+      batchCode: yup.string().trim().nullable().optional(),
+    })
+    .default(undefined)
+    .optional(),
 });
 
 /**

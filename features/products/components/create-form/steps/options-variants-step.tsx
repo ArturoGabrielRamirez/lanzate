@@ -411,22 +411,41 @@ export function OptionsVariantsStep({
     });
   };
 
+  /** Empty simple-product lote, its quantity pre-filled with the stock already entered. */
+  const freshSimpleBatch = (): InitialBatchFormData => ({
+    quantity: simpleCurrentStock ?? null,
+    expiryDate: null,
+    batchCode: null,
+    branchId: null,
+  });
+
   const handleTracksExpiryToggle = (enabled: boolean) => {
     setValues({
       configurations: {
         ...values.configurations,
         tracksExpiry: enabled,
+        // Lotes need tracked stock: "Stock ilimitado" is locked while this is on,
+        // and an unlimited product's initial lote would never be created (A9)
+        ...(enabled && !isEditing ? { trackInventory: true } : {}),
         ...(!enabled
           ? { initialBatch: null }
           // Pre-fill the initial lote's quantity with the stock already
           // entered above — the merchant just told us the number, no reason
-          // to make them retype it. Only applies to simple products; variant
-          // products manage their own lotes per-variant from Vencimientos.
+          // to make them retype it. Only applies to simple products; each
+          // variant of a variant product has its own lote.
           : !hasVariants
-            ? { initialBatch: { quantity: simpleCurrentStock ?? null, expiryDate: null, batchCode: null, branchId: null } }
+            ? { initialBatch: freshSimpleBatch() }
             : {}),
       },
+      // Turned off: no variant keeps a lote that would never be shown again (A9)
+      ...(!enabled && variantsList.some((v) => v.initialBatch)
+        ? { variants: { ...variants, variants: variantsList.map((v) => ({ ...v, initialBatch: null })) } }
+        : {}),
     });
+    // Same stock sync as leaving "Stock ilimitado" (handleTrackInventoryToggle)
+    if (enabled && !isEditing && !trackInventory && !hasVariants) {
+      simpleVariantMethods.setValue("stock", 0, { shouldValidate: true });
+    }
   };
 
 
@@ -583,6 +602,12 @@ export function OptionsVariantsStep({
         options: enabled ? options : [],
         variants: enabled ? variantsList : [],
       },
+      // Each mode has its own lote (A9): the simple product's would otherwise
+      // stay hidden in the state and be created on the first variant; going
+      // back to simple starts a fresh one, like turning vencimiento on.
+      ...(tracksExpiry
+        ? { configurations: { ...values.configurations, initialBatch: enabled ? null : freshSimpleBatch() } }
+        : {}),
     });
   };
 

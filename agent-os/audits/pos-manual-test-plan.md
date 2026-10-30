@@ -664,6 +664,24 @@ Detalle: `agent-os/audits/sales-m3-pickup-branch.md`. Hacen falta dos sucursales
 | R.11 | Misma caja | Cobrá con retiro en Centro | Como antes: baja Centro y la venta queda completada al instante | |
 | R.12 | Vencidos en Norte | Con un producto con vencimiento cuyo lote vencido está en Norte, elegí Norte | Te pregunta por las unidades vencidas de Norte | |
 
+## Auditoría 2026-10-28 · A9 — Alta de productos con vencimiento
+
+Detalle: `agent-os/audits/sales-full-audit-2026-10-28.md`, punto A9. El lote inicial ahora se crea junto con el producto, en la misma operación: el stock de un producto con vencimiento sale solo de sus lotes.
+
+**Preparación:** una tienda con dos sucursales, Centro (principal) y Norte. Un empleado con permiso para crear productos pero **sin** permiso de stock.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| V.1 | Simple, lote en Norte | Nuevo producto simple → prendé "Vencimiento" → lote inicial: Norte, 20, una fecha → Crear | En Vencimientos hay un lote de 20 en Norte. El stock es 20 en Norte y nada en Centro (antes: 20 + 20 = 40) | |
+| V.2 | Con variantes | Nuevo producto con variantes Entera y Descremada → "Vencimiento" → Entera: 5 con lote en Norte; Descremada: 3 con lote en Centro → Crear | Entera: 5 en Norte, con su lote. Descremada: 3 en Centro, con su lote. Nada más | |
+| V.3 | De simple a variantes | Simple → "Vencimiento" → completá el lote inicial (Centro, 10) → pasá a "Con variantes" → armá Entera y Descremada con sus lotes → Crear | Cada variante tiene solo su lote. No aparece un lote de 10 en la primera variante | |
+| V.4 | De variantes a simple | Después de V.3 sin crear, volvé a "Simple" | El lote inicial aparece vacío (la cantidad, con el stock cargado) y hay que completarlo de nuevo | |
+| V.5 | Apagar y prender el vencimiento | Con variantes y sus lotes completos, apagá "Vencimiento" y prendelo de nuevo | Los lotes de las variantes quedaron vacíos y el paso pide completarlos | |
+| V.6 | Stock ilimitado | Simple con "Stock ilimitado" prendido → prendé "Vencimiento" | "Stock ilimitado" se apaga solo y el paso pide el lote inicial | |
+| V.7 | Sin vencimiento, como antes | Producto simple sin vencimiento, stock 6 → Crear | 6 en Centro (la principal) | |
+| V.8 | Se vende de donde está | Con el producto de V.1, vendé 1 en el POS desde Centro, y después desde Norte (o con retiro en Norte) | Desde Centro: "sin stock". Desde Norte: se vende y el lote baja a 19 | |
+| V.9 | Empleado sin permiso de stock | Con ese empleado, creá un producto con vencimiento y lote inicial | El producto se crea con su lote (antes el lote fallaba con un aviso y quedaba stock sin lote) | |
+
 ## Cruce POS ↔ tienda online
 
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |

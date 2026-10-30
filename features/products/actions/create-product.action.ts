@@ -111,6 +111,8 @@ export async function createProductAction(input: CreateFullProductInput) {
     }
 
     revalidatePath('/[locale]/dashboard/[storeSlug]/products');
+    // Products and Vencimientos: the initial lotes are created with the product (A9)
+    revalidatePath('/[locale]/(private)/stores/[subdomain]/products', 'layout');
 
     return formatSuccess(PRODUCT_SUCCESS_MESSAGES.CREATE, product);
   });

@@ -1,6 +1,5 @@
 "use client";
 
-import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { startTransition, useCallback } from "react";
 import { toast } from "sonner";
@@ -8,24 +7,23 @@ import { toast } from "sonner";
 import { DialogContent } from "@/features/global/components/dialog/dialog";
 import { useMultiStepFormKeyboard } from "@/features/global/hooks/use-multi-step-form-keyboard";
 import { translateMessageKey } from "@/features/global/utils/translate-message-key";
-import { createBatchAction } from "@/features/product-expiry/actions/create-batch.action";
 import { createProductAction } from "@/features/products/actions";
 import { CreateProductDialogHeader } from "@/features/products/components/create-form/create-product-dialog-header";
 import { ProductFormContent } from "@/features/products/components/shared/product-form-content";
 import { PRODUCT_SUCCESS_MESSAGES, PRODUCT_ERROR_MESSAGES } from "@/features/products/constants";
 import { useCreateProductContext } from "@/features/products/hooks";
 import type { CreateProductFormContentProps } from "@/features/products/types";
-import { combinationKey, mapFormStateToActionInput } from "@/features/products/utils";
+import { mapFormStateToActionInput } from "@/features/products/utils";
 
 /**
  * CreateProductFormContent - Form content for the create product dialog.
  *
  * Thin wrapper over ProductFormContent. Owns the submit logic (createProductAction).
+ * Initial lotes of a product that tracks expiry travel inside that same call
+ * and are created in the product's transaction (A9) — nothing is created after it.
  */
 export function CreateProductFormContent({ storeId, onGoBack, onCancel }: CreateProductFormContentProps) {
   const t = useTranslations();
-  const params = useParams();
-  const subdomain = params.subdomain as string;
   const {
     step,
     isStepValid,
@@ -87,64 +85,6 @@ export function CreateProductFormContent({ storeId, onGoBack, onCancel }: Create
             )
           );
           return;
-        }
-
-        // C2: create initial batch if tracksExpiry and batch data is provided
-        const { initialBatch } = values.configurations;
-        const productId = result.payload?.id;
-        if (
-          values.configurations.tracksExpiry &&
-          productId &&
-          subdomain &&
-          initialBatch?.quantity &&
-          initialBatch.quantity > 0 &&
-          initialBatch.expiryDate &&
-          initialBatch.branchId
-        ) {
-          const batchResult = await createBatchAction(subdomain, {
-            productId,
-            variantId: null,
-            branchId: initialBatch.branchId,
-            quantity: initialBatch.quantity,
-            expiryDate: new Date(initialBatch.expiryDate),
-            receivedAt: new Date(),
-            batchCode: initialBatch.batchCode ?? null,
-          });
-          if (batchResult.hasError) {
-            toast.warning(t("products.create.initialBatchWarning"));
-          }
-        }
-
-        // Per-variant initial lotes (hasVariants mode). Matched back to their
-        // DB row via attributeValueIds — sku may be empty/non-unique, so it
-        // can't be used to find the right variant.
-        if (values.variants.hasVariants && values.configurations.tracksExpiry && productId && subdomain) {
-          const dbVariantByKey = new Map(
-            (result.payload?.variants ?? []).map((dbVariant) => [
-              combinationKey(dbVariant.attributeValues.map((av) => av.attributeValueId)),
-              dbVariant,
-            ])
-          );
-          let anyBatchFailed = false;
-          for (const variant of values.variants.variants) {
-            if (!variant.trackInventory || variant.stock === null || variant.stock <= 0) continue;
-            if (!variant.initialBatch?.branchId || !variant.initialBatch.expiryDate) continue;
-            const dbVariant = dbVariantByKey.get(combinationKey(variant.attributeValueIds));
-            if (!dbVariant) continue;
-            const variantBatchResult = await createBatchAction(subdomain, {
-              productId,
-              variantId: dbVariant.id,
-              branchId: variant.initialBatch.branchId,
-              quantity: variant.stock,
-              expiryDate: new Date(variant.initialBatch.expiryDate),
-              receivedAt: new Date(),
-              batchCode: variant.initialBatch.batchCode ?? null,
-            });
-            if (variantBatchResult.hasError) anyBatchFailed = true;
-          }
-          if (anyBatchFailed) {
-            toast.warning(t("products.create.initialBatchWarning"));
-          }
         }
 
         toast.success(t(PRODUCT_SUCCESS_MESSAGES.CREATE));

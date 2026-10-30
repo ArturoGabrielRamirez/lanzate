@@ -4264,6 +4264,7 @@
       "quantityTypeError": "Quantity must be a number",
       "quantityInteger": "Quantity must be a whole number",
       "quantityMin": "Quantity cannot be negative",
+      "initialBatchInvalid": "The initial lot is missing its branch, quantity or expiry date",
       "thresholdTypeError": "Threshold must be a number",
       "thresholdInteger": "Threshold must be a whole number",
       "thresholdMin": "Threshold cannot be negative",
@@ -4693,8 +4694,7 @@
           "title": "Configurations",
           "subtitle": "Configure additional product options."
         }
-      },
-      "initialBatchWarning": "Product created, but the initial batch could not be registered. Add it from Expiry Tracking."
+      }
     },
     "list": {
       "limitTooltip": "You've reached the limit of {limit} products for your plan. Upgrade your subscription to keep creating.",
