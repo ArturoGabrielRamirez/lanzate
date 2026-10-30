@@ -228,10 +228,11 @@ export function ProductCardRow({
         </BaseCardContent>
 
         {/* Desktop xl: Col 4 — SKU */}
-        <BaseCardContent className="items-center gap-2 justify-center hidden xl:flex">
+        {/* Same height as the status and stock cells (h-11), so the column separators are inset the same */}
+        <BaseCardContent className="items-center gap-2 justify-center hidden xl:flex h-11 py-0">
           <Item
             variant="ghost"
-            padding="sm"
+            padding="none"
             label={firstVariantSku ?? "—"}
             description={firstVariantSku ? t('products.cardRow.moreVariants', { count: product.variants.length - 1 }) : undefined}
             suffix={firstVariantSku ? (
