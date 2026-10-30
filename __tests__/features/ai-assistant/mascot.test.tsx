@@ -11,9 +11,9 @@
  * skipped — only behavior and attributes are asserted.
  */
 
-import { render } from '@testing-library/react';
 import { describe, it, expect, mock } from 'bun:test';
 
+import { render } from '@/__tests__/helpers/render-with-intl';
 import type { MascotState } from '@/features/ai-assistant/types/ai-assistant.types';
 
 // Mock framer-motion so tests run in a non-browser environment without animation.
@@ -95,25 +95,22 @@ describe('NaviMascot', () => {
   });
 
   /**
-   * Test: the flame element is present and receives the red flame color for error state.
-   * The NaviBody receives flameColor="#FF4444" when state is error.
+   * Test: the error state draws a jagged red flame.
+   * NaviBody picks the flame by state: red and jagged for error, orange otherwise.
    */
-  it('passes the red flame color to the body for the error state', () => {
+  it('draws a red flame for the error state', () => {
     const { container } = render(<NaviMascot state="error" />);
 
-    const flame = container.querySelector('[data-testid="lanzatito-flame"]');
-    expect(flame).toBeTruthy();
-    expect(flame?.getAttribute('fill')).toBe('#FF4444');
+    expect(container.querySelector('path[fill="#ef4444"]')).toBeTruthy();
   });
 
   /**
-   * Test: the flame element receives the default orange color for non-error states.
+   * Test: the ready state draws the orange celebratory flame and no red one.
    */
-  it('passes the default orange flame color for the ready state', () => {
+  it('draws an orange flame, not a red one, for the ready state', () => {
     const { container } = render(<NaviMascot state="ready" />);
 
-    const flame = container.querySelector('[data-testid="lanzatito-flame"]');
-    expect(flame).toBeTruthy();
-    expect(flame?.getAttribute('fill')).toBe('#FF9500');
+    expect(container.querySelector('path[fill="#fb923c"]')).toBeTruthy();
+    expect(container.querySelector('path[fill="#ef4444"]')).toBeNull();
   });
 });

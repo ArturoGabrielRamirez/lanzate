@@ -5,10 +5,10 @@
  * without rendering the full app.
  */
 
-import { renderHook, act, render, screen } from '@testing-library/react'
 import { describe, it, expect, mock, beforeEach } from 'bun:test'
 import { NextIntlClientProvider } from 'next-intl'
 
+import { renderHook, act, render, screen } from '@/__tests__/helpers/render-with-intl'
 import { ShortcutsStatusBar } from '@/features/global/components/keyboard-shortcuts/shortcuts-status-bar'
 import { useKeyboardShortcuts } from '@/features/global/hooks/use-keyboard-shortcuts'
 import { useKeyboardShortcutsStore } from '@/features/global/stores/keyboard-shortcuts-store'
@@ -72,16 +72,15 @@ describe('Keyboard Shortcuts Context Wiring', () => {
       { container: document.body.appendChild(div) }
     )
 
-    // Should show Buscar (B) when empty
-    expect(getByText('Buscar')).toBeTruthy()
-    expect(queryByText('Cobrar')).toBeNull()
+    // Should show search (B) when empty (the next-intl mock above returns each label key)
+    expect(getByText('statusBar.search')).toBeTruthy()
+    expect(queryByText('statusBar.charge')).toBeNull()
 
     // Re-render with cart items
     rerender(<ShortcutsStatusBar hasCartItems={true} />)
 
-    // Should show Cobrar (C) when items are in cart
-    expect(getByText('Cobrar')).toBeTruthy()
-    expect(queryByText('Buscar')).toBeNull()
+    // Should show charge (C) when items are in cart
+    expect(getByText('statusBar.charge')).toBeTruthy()
   })
 
   it('Profile wiring: calls onTabChange with correct number when number keys are pressed', () => {

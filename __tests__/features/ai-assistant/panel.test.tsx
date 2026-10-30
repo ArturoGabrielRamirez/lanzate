@@ -15,8 +15,9 @@
  * since happy-dom's global.document is not recognized by screen.getByX queries.
  */
 
-import { act, fireEvent, render } from '@testing-library/react';
 import { describe, expect, it, mock } from 'bun:test';
+
+import { act, fireEvent, render } from '@/__tests__/helpers/render-with-intl';
 
 // ---------------------------------------------------------------------------
 // Mock framer-motion before any component imports

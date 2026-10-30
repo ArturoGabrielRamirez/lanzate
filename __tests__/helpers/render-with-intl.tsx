@@ -35,21 +35,32 @@ const testRouter: AppRouterInstance = {
 const testSearchParams = new URLSearchParams();
 
 interface RenderWithIntlOptions extends Omit<RenderOptions, 'wrapper'> {
+  /** What `usePathname()` returns from next/navigation (default "/"). */
+  pathname?: string;
+  /** What `useSearchParams()` returns from next/navigation (default none). */
+  searchParams?: URLSearchParams;
   /** URL state for nuqs: the search params the page starts with and a callback for each URL update. */
   nuqs?: { searchParams?: Record<string, string>; onUrlUpdate?: (event: { queryString: string }) => void };
 }
 
-function createWrapper(nuqs: RenderWithIntlOptions['nuqs']) {
+type WrapperOptions = Pick<RenderWithIntlOptions, 'nuqs' | 'pathname' | 'searchParams'>;
+
+function createWrapper(wrapperOptions: WrapperOptions) {
   return function IntlWrapper({ children }: { children: ReactNode }) {
-    return <IntlProviders nuqs={nuqs}>{children}</IntlProviders>;
+    return <IntlProviders {...wrapperOptions}>{children}</IntlProviders>;
   };
 }
 
-function IntlProviders({ children, nuqs }: { children: ReactNode; nuqs: RenderWithIntlOptions['nuqs'] }) {
+function IntlProviders({
+  children,
+  nuqs,
+  pathname = '/',
+  searchParams = testSearchParams,
+}: WrapperOptions & { children: ReactNode }) {
   return (
     <AppRouterContext.Provider value={testRouter}>
-      <PathnameContext.Provider value="/">
-        <SearchParamsContext.Provider value={testSearchParams}>
+      <PathnameContext.Provider value={pathname}>
+        <SearchParamsContext.Provider value={searchParams}>
           <NuqsTestingAdapter searchParams={nuqs?.searchParams} onUrlUpdate={nuqs?.onUrlUpdate}>
             <NextIntlClientProvider locale="es" messages={messages} timeZone="America/Argentina/Buenos_Aires">
               {children}
@@ -61,6 +72,6 @@ function IntlProviders({ children, nuqs }: { children: ReactNode; nuqs: RenderWi
   );
 }
 
-export function render(ui: ReactElement, { nuqs, ...options }: RenderWithIntlOptions = {}) {
-  return rtlRender(ui, { wrapper: createWrapper(nuqs), ...options });
+export function render(ui: ReactElement, { nuqs, pathname, searchParams, ...options }: RenderWithIntlOptions = {}) {
+  return rtlRender(ui, { wrapper: createWrapper({ nuqs, pathname, searchParams }), ...options });
 }

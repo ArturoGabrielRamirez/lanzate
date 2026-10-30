@@ -11,7 +11,6 @@
  * bun + happy-dom setup).
  */
 
-import { render, fireEvent, cleanup } from '@testing-library/react';
 import { afterEach, describe, expect, it, mock } from 'bun:test';
 
 // ── next-intl mock ────────────────────────────────────────────────────────────
@@ -70,6 +69,8 @@ mock.module('@/features/global/components/dialog/dialog', () => {
             React.createElement('div', null, children),
         DialogTitle: ({ children }: { children: React.ReactNode }) =>
             React.createElement('h2', null, children),
+        DialogDescription: ({ children }: { children: React.ReactNode }) =>
+            React.createElement('p', null, children),
         DialogFooter: ({ children }: { children: React.ReactNode }) =>
             React.createElement('div', null, children),
     };
@@ -90,6 +91,7 @@ mock.module('@/features/shadcn/components/ui/tooltip', () => {
 });
 
 // Imports must come AFTER mock.module calls.
+import { render, fireEvent, cleanup } from '@/__tests__/helpers/render-with-intl';
 import { ScheduleCard } from '@/features/stores/components/create-branch-form/schedule-card';
 import { ScheduleEditDialog } from '@/features/stores/components/create-branch-form/schedule-edit-dialog';
 import type { TimeSlotGroup } from '@/features/stores/types/branch';
@@ -125,12 +127,12 @@ describe('ScheduleCard', () => {
 
         expect(getByText('Schedule 1')).toBeDefined();
         expect(getByText(/09:00.*–.*18:00/)).toBeDefined();
-        // Day pills (short labels) — at least 7 short labels render.
+        // Day pills (short labels): only the days of the slot render, not all seven.
         const shortLabels = container.querySelectorAll('span');
         const dayPillTexts = Array.from(shortLabels)
             .map((el) => el.textContent ?? '')
             .filter((t) => ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].includes(t));
-        expect(dayPillTexts.length).toBe(7);
+        expect(dayPillTexts).toEqual(['mon', 'tue']);
     });
 
     it('calls onEdit when the card body is clicked', () => {
@@ -152,11 +154,11 @@ describe('ScheduleCard', () => {
         expect(calledIndex).toBe(2);
     });
 
-    it('does NOT call onEdit when the trash button is clicked (stops propagation)', () => {
+    it('asks for confirmation when the trash button is clicked, without editing or removing yet', () => {
         const slot = makeSlot();
         let editCalled = false;
         let removeCalledIndex = -1;
-        const { getByLabelText } = render(
+        const { getByLabelText, queryByTestId } = render(
             <ScheduleCard
                 slot={slot}
                 index={1}
@@ -167,10 +169,37 @@ describe('ScheduleCard', () => {
             />,
         );
 
-        const removeButton = getByLabelText('Remove');
-        fireEvent.click(removeButton);
-        expect(removeCalledIndex).toBe(1);
+        expect(queryByTestId('dialog-root')).toBeNull();
+
+        fireEvent.click(getByLabelText('Remove'));
+
+        // The click opens the confirmation and does not bubble up to the card (no edit)
+        expect(queryByTestId('dialog-root')).not.toBeNull();
         expect(editCalled).toBe(false);
+        expect(removeCalledIndex).toBe(-1);
+    });
+
+    it('removes the schedule once the confirmation is accepted', () => {
+        const slot = makeSlot();
+        let removeCalledIndex = -1;
+        const { getByLabelText, getByTestId } = render(
+            <ScheduleCard
+                slot={slot}
+                index={1}
+                isLast={false}
+                schedules={[slot, slot]}
+                onEdit={() => { /* noop */ }}
+                onRemove={(idx) => { removeCalledIndex = idx; }}
+            />,
+        );
+
+        fireEvent.click(getByLabelText('Remove'));
+
+        // The dialog footer holds the cancel button first and the confirm button last
+        const dialogButtons = getByTestId('dialog-content').querySelectorAll('button');
+        fireEvent.click(dialogButtons[dialogButtons.length - 1]);
+
+        expect(removeCalledIndex).toBe(1);
     });
 
     it('disables the trash button when isLast is true', () => {
