@@ -35,8 +35,23 @@ mock.module('@/features/auth/utils', () => ({
 
 // ─── Mock posOrderSchema validation ─────────────────────────────────────────
 
+// The action uses what the schema returns, so the validation hands back its input
 mock.module('@/features/sales/schemas/order-creation.schema', () => ({
-  posOrderSchema: { validate: mock(async () => {}) },
+  posOrderSchema: { validate: mock(async (input: unknown) => input) },
+}))
+
+// ─── Mock the guards of createPosOrderAction and the notification it fires ───
+
+mock.module('@/features/stores/services/require-store-access.service', () => ({
+  requireStoreAccessForAction: mock(async () => ({ isOwner: true, store: { id: 'store-id-456' }, permissions: {} })),
+}))
+
+mock.module('@/features/stores/data/is-store-owner-pending-deletion.data', () => ({
+  isStoreOwnerPendingDeletionData: mock(async () => false),
+}))
+
+mock.module('@/features/notifications/utils/fire-notification', () => ({
+  fireNotification: mock(() => {}),
 }))
 
 // ─── Mock createPosOrderService ──────────────────────────────────────────────

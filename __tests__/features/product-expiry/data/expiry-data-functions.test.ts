@@ -52,7 +52,14 @@ describe('getProductsWithExpiryTrackingData', () => {
         id: 'prod-1',
         name: 'Leche',
         expiryAlertDaysOverride: null,
-        variants: [{ id: 'var-1' }],
+        // The product's variants come with their sku and attribute values, for the variant column
+        variants: [
+          {
+            id: 'var-1',
+            sku: 'LECHE-1L',
+            attributeValues: [{ attributeValue: { value: '1 L', attribute: { name: 'Tamaño' } } }],
+          },
+        ],
         productBatches: [
           {
             id: 'batch-1',
@@ -92,6 +99,10 @@ describe('getProductsWithExpiryTrackingData', () => {
     expect(result[0].batches).toHaveLength(2);
     expect(result[0].batches[0].expiryStatus).toBe('EXPIRED');
     expect(result[0].batches[1].expiryStatus).toBe('OK');
+    // Variants are flattened to sku plus readable attribute values
+    expect(result[0].variants).toEqual([
+      { id: 'var-1', sku: 'LECHE-1L', attributeValues: [{ value: '1 L', attribute: { name: 'Tamaño' } }] },
+    ]);
   });
 });
 
