@@ -1,19 +1,13 @@
 import {
-  Html,
-  Head,
-  Preview,
-  Body,
-  Container,
   Section,
   Heading,
   Text,
-  Tailwind,
 } from '@react-email/components';
 import * as React from 'react';
 
-import { EmailFooter } from '@/features/global/components/email-templates/EmailFooter';
-import { EmailHeader } from '@/features/global/components/email-templates/EmailHeader';
 import { BRAND_COLOR } from '@/features/global/components/email-templates/constants';
+import { EmailCode } from '@/features/global/components/email-templates/EmailCode';
+import { EmailLayout } from '@/features/global/components/email-templates/EmailLayout';
 import type { OtpEmailProps } from '@/features/global/types/email.types';
 
 /**
@@ -26,51 +20,32 @@ import type { OtpEmailProps } from '@/features/global/types/email.types';
  */
 export function OtpEmail({ email, code }: OtpEmailProps) {
   return (
-    <Html lang="es">
-      <Head />
-      <Preview>Tu código de verificación: {code}</Preview>
-      <Tailwind>
-        <Body className="bg-black text-gray-100 font-sans p-4">
-          <Container className="bg-[#1a1a1a] p-8 rounded-xl max-w-lg border border-[#2a2a2a]">
-            <EmailHeader subtitle="Código de verificación" />
+    <EmailLayout preview={`Tu código de verificación: ${code}`} subtitle="Código de verificación">
 
-            {/* Body */}
-            <Section className="mb-6">
-              <Heading className="text-xl font-semibold text-gray-100 mb-4">
-                Tu código de verificación
-              </Heading>
-              <Text className="text-gray-100 leading-relaxed mb-4">
-                Recibimos una solicitud de verificación para la cuenta asociada a{' '}
-                <span style={{ color: BRAND_COLOR }}>{email}</span>.
-              </Text>
-              <Text className="text-gray-300 leading-relaxed mb-6">
-                Ingresá el siguiente código para confirmar la operación:
-              </Text>
+      {/* Body */}
+      <Section className="mb-6">
+        <Heading className="text-xl font-semibold text-gray-100 mb-4">
+          Tu código de verificación
+        </Heading>
+        <Text className="text-gray-100 leading-relaxed mb-4">
+          Recibimos una solicitud de verificación para la cuenta asociada a{' '}
+          <span style={{ color: BRAND_COLOR }}>{email}</span>.
+        </Text>
+        <Text className="text-gray-300 leading-relaxed mb-6">
+          Ingresá el siguiente código para confirmar la operación:
+        </Text>
 
-              {/* OTP Code display */}
-              <Section className="text-center mb-6">
-                <Text
-                  className="text-5xl font-bold tracking-widest m-0"
-                  style={{ color: BRAND_COLOR, letterSpacing: '0.3em' }}
-                >
-                  {code}
-                </Text>
-              </Section>
+      <EmailCode code={code} />
 
-              <Text className="text-gray-400 text-sm leading-relaxed mb-4">
-                Este código es válido por <strong className="text-gray-300">10 minutos</strong>.
-                No lo compartas con nadie.
-              </Text>
-              <Text className="text-gray-400 text-sm leading-relaxed">
-                Si no solicitaste este código, ignorá este correo. Tu cuenta permanece segura.
-              </Text>
-            </Section>
-
-            <EmailFooter />
-          </Container>
-        </Body>
-      </Tailwind>
-    </Html>
+        <Text className="text-gray-400 text-sm leading-relaxed mb-4">
+          Este código es válido por <strong className="text-gray-300">10 minutos</strong>.
+          No lo compartas con nadie.
+        </Text>
+        <Text className="text-gray-400 text-sm leading-relaxed">
+          Si no solicitaste este código, ignorá este correo. Tu cuenta permanece segura.
+        </Text>
+      </Section>
+    </EmailLayout>
   );
 }
 

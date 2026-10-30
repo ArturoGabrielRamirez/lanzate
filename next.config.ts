@@ -56,6 +56,15 @@ const nextConfig: NextConfig = {
     ],
   },
 
+  // Old public paths of the logo. Emails already sent still point at them, so they keep
+  // working by redirecting to the current file (public/brand/logo.png).
+  async redirects() {
+    return [
+      { source: "/logo.png", destination: "/brand/logo.png", permanent: true },
+      { source: "/logo-mark.png", destination: "/brand/logo.png", permanent: true },
+    ];
+  },
+
   // Transpile packages
   transpilePackages: ["yup", "react-icons"],
 
