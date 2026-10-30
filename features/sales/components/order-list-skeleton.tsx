@@ -12,6 +12,7 @@ export function OrderListSkeleton() {
       rows={ORDER_LIST_SKELETON_ROWS}
       gridClassName={ORDER_ROW_GRID_CLASSNAME}
       columns={6}
+      showAmount
       pagination={
         <ListPagination
           currentPage={1}

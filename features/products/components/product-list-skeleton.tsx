@@ -12,6 +12,10 @@ export function ProductListSkeleton() {
             rows={PRODUCT_LIST_SKELETON_ROWS}
             gridClassName={PRODUCT_ROW_GRID_CLASSNAME}
             columns={5}
+            rowClassName="min-h-19"
+            showAmount
+            actionButtons={6}
+            extraActionsClassName="hidden xl:block"
             middleCells={['md:flex', 'md:flex', 'xl:flex']}
             pagination={
                 <ProductPagination
