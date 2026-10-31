@@ -54,6 +54,8 @@ export type CheckoutBranchSectionProps = {
   selectedFulfillmentType: 'PICKUP' | 'DELIVERY' | null
   onBranchSelect: (branchId: string) => void
   onFulfillmentSelect: (type: 'PICKUP' | 'DELIVERY') => void
+  /** The buyer's branch or fulfillment type was replaced after the cart changed. */
+  selectionChanged?: boolean
   branchIdError?: string
   fulfillmentTypeError?: string
 }

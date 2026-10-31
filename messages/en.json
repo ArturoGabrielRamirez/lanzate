@@ -5759,7 +5759,8 @@
         "title": "Branch",
         "emptyCart": "Add products to your cart to see available branches.",
         "disabledTooltip": "Insufficient stock at this branch for one or more cart items.",
-        "allDisabled": "There isn't enough stock at any branch for the items in your cart."
+        "allDisabled": "There isn't enough stock at any branch for the items in your cart.",
+        "selectionChanged": "The branch or delivery option you chose is no longer available for your cart. Please check your choice."
       },
       "fulfillment": {
         "title": "Fulfillment type",

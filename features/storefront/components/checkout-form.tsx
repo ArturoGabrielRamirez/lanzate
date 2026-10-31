@@ -42,6 +42,7 @@ import type { CreateStorefrontOrderInput } from '@/features/storefront/orders/ty
 import type { CheckoutFormProps } from '@/features/storefront/types/checkout.types'
 import type { StorefrontBranch, StorefrontPaymentMethod } from '@/features/storefront/types/storefront-branches.types'
 import { buildStorefrontCheckoutTotals } from '@/features/storefront/utils/checkout-totals'
+import { resolveCheckoutBranchSelection } from '@/features/storefront/utils/resolve-checkout-branch-selection'
 import { Link } from '@/i18n/navigation'
 
 function buildFulfillmentInput(values: CheckoutUiValues) {
@@ -104,6 +105,11 @@ export function CheckoutForm({
   const [branchesLoading, setBranchesLoading] = useState(true)
   const [methodsLoading, setMethodsLoading] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
+  const [branchSelectionChanged, setBranchSelectionChanged] = useState(false)
+
+  // Read by the branch-loading effect without re-running it on every choice
+  const selectionRef = useRef({ branchId: selectedBranchId, fulfillmentType: selectedFulfillmentType })
+  selectionRef.current = { branchId: selectedBranchId, fulfillmentType: selectedFulfillmentType }
 
   // Confirmation dialog state
   const [confirmOpen, setConfirmOpen] = useState(false)
@@ -120,6 +126,7 @@ export function CheckoutForm({
   const itemsRef = useRef(items)
   itemsRef.current = items
   const cartVariantIdsKey = items.map((item) => item.variantId).sort().join(',')
+  const cartStockKey = items.map((item) => `${item.variantId}:${item.quantity}`).sort().join(',')
 
   const formMethods = useForm<CheckoutUiValues>({
     resolver: yupResolver(checkoutUiSchema) as unknown as Resolver<CheckoutUiValues>,
@@ -193,32 +200,33 @@ export function CheckoutForm({
     void syncCartPrices()
   }, [cartVariantIdsKey, syncCartPrices])
 
-  // ── Fetch branches on mount ─────────────────────────────────────────────────
+  // ── Fetch branches when what's in the cart changes ──────────────────────────
+  // Keyed on variants + quantities (what stock depends on), not on prices, so a
+  // price re-sync doesn't reload them. A reload keeps the buyer's choice while
+  // it's still offered, and says so when it had to change (M27).
   useEffect(() => {
-    if (items.length === 0) {
+    const currentItems = itemsRef.current
+    if (currentItems.length === 0) {
       setBranchesLoading(false)
       return
     }
     setBranchesLoading(true)
-    const cartItems = items.map((item) => ({ variantId: item.variantId, quantity: item.quantity }))
+    const cartItems = currentItems.map((item) => ({ variantId: item.variantId, quantity: item.quantity }))
     getStorefrontBranchesAction({ storeId, cartItems }).then((result) => {
       setBranchesLoading(false)
-      if (!result.hasError) {
-        setBranches(result.payload ?? [])
-        const firstEnabled = (result.payload ?? []).find((b) => !b.disabled)
-        if (firstEnabled) {
-          setSelectedBranchId(firstEnabled.branchId)
-          setValue('branchId', firstEnabled.branchId)
-          setSelectedBranchRates({ flatRate: firstEnabled.deliveryFlatRate, freeAbove: firstEnabled.deliveryFreeAbove })
-          const defaultFulfillment = firstEnabled.fulfillmentTypes[0] ?? null
-          if (defaultFulfillment) {
-            setSelectedFulfillmentType(defaultFulfillment)
-            setValue('fulfillmentType', defaultFulfillment)
-          }
-        }
-      }
+      if (result.hasError) return
+      const loaded = result.payload ?? []
+      setBranches(loaded)
+      const selection = resolveCheckoutBranchSelection(loaded, selectionRef.current)
+      setBranchSelectionChanged(selection.changed)
+      setSelectedBranchId(selection.branchId)
+      setValue('branchId', selection.branchId ?? (undefined as unknown as string))
+      const branch = loaded.find((b) => b.branchId === selection.branchId)
+      setSelectedBranchRates({ flatRate: branch?.deliveryFlatRate ?? null, freeAbove: branch?.deliveryFreeAbove ?? null })
+      setSelectedFulfillmentType(selection.fulfillmentType)
+      setValue('fulfillmentType', selection.fulfillmentType ?? (undefined as unknown as 'PICKUP' | 'DELIVERY'))
     })
-  }, [storeId, items, setValue])
+  }, [storeId, cartStockKey, setValue])
 
   // ── Fetch payment methods when branch changes ───────────────────────────────
   useEffect(() => {
@@ -233,6 +241,7 @@ export function CheckoutForm({
 
   function handleBranchSelect(branchId: string) {
     if (branchId === selectedBranchId) return
+    setBranchSelectionChanged(false)
     setSelectedBranchId(branchId)
     setValue('branchId', branchId)
     setSelectedFulfillmentType(null)
@@ -242,6 +251,7 @@ export function CheckoutForm({
   }
 
   function handleFulfillmentSelect(type: 'PICKUP' | 'DELIVERY') {
+    setBranchSelectionChanged(false)
     setSelectedFulfillmentType(type)
     setValue('fulfillmentType', type)
   }
@@ -438,6 +448,7 @@ export function CheckoutForm({
               selectedFulfillmentType={selectedFulfillmentType}
               onBranchSelect={handleBranchSelect}
               onFulfillmentSelect={handleFulfillmentSelect}
+              selectionChanged={branchSelectionChanged}
               branchIdError={errors.branchId?.message}
               fulfillmentTypeError={errors.fulfillmentType?.message}
             />

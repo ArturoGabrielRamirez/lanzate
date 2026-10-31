@@ -5769,7 +5769,8 @@
         "title": "Sucursal",
         "emptyCart": "Agregá productos al carrito para ver las sucursales disponibles.",
         "disabledTooltip": "Stock insuficiente en esta sucursal para uno o más artículos del carrito.",
-        "allDisabled": "No hay stock suficiente en ninguna sucursal para los productos de tu carrito."
+        "allDisabled": "No hay stock suficiente en ninguna sucursal para los productos de tu carrito.",
+        "selectionChanged": "La sucursal o el tipo de entrega que elegiste ya no está disponible para tu carrito. Revisá tu elección."
       },
       "fulfillment": {
         "title": "Tipo de entrega",
