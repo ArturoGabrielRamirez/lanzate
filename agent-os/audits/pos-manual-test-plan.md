@@ -940,6 +940,24 @@ Detalle: `agent-os/audits/sales-full-audit-2026-10-28.md`, punto M30.
 
 ---
 
+## Auditoría 2026-10-28 · M22 — Si el recargo cambia antes de confirmar, la tienda no cobra el nuevo sin avisar
+
+Detalle: `agent-os/audits/sales-full-audit-2026-10-28.md`, punto M22.
+
+**Preparación:** Centro con Efectivo y Tarjeta, los dos con "Mostrar en la tienda online" prendido y retiro en la tienda. Tarjeta con recargo de **10%**, Efectivo sin recargo. Una Remera de $1.000. Dos pestañas: la tienda en incógnito y el panel.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| J.1 | Sin cambios | En la tienda, llegá al checkout con la Remera, elegí Tarjeta y confirmá | El resumen dice Recargo $100 y Total $1.100. El pedido se crea por $1.100 | |
+| J.2 | El recargo sube | Otra vez al checkout, elegí Tarjeta sin confirmar (Total $1.100). En el panel, Centro → Medios de pago → Tarjeta al **15%** y guardá. Volvé a la tienda y confirmá | No se crea el pedido. Sale "El recargo del medio de pago cambió. Actualizamos el total: revisalo y confirmá de nuevo." Tarjeta sigue elegida y el resumen pasa a Recargo $150 y Total $1.150 | |
+| J.3 | Confirmar después del aviso | Después de J.2, confirmá otra vez | El pedido se crea por $1.150 | |
+| J.4 | El recargo se saca | Con Tarjeta elegida en el checkout, poné Tarjeta en **0%** en el panel y confirmá | Mismo aviso que J.2; el resumen ya no muestra recargo y el total queda en $1.000 | |
+| J.5 | El medio se apaga | Con Tarjeta elegida en el checkout, apagá Tarjeta en el panel y confirmá | Sale "El medio de pago no está habilitado en esta sucursal." Tarjeta desaparece de la lista y no queda nada elegido, así que el botón de confirmar no se ve hasta elegir otro medio | |
+| J.6 | Medio sin recargo | Con Efectivo elegido, cambiá el recargo de Tarjeta y confirmá | El pedido se crea normal: el cambio no toca a Efectivo | |
+| J.7 | Mercado Pago | Si la tienda tiene Mercado Pago conectado con recargo, repetí J.2 con Mercado Pago | No se abre Mercado Pago: sale el aviso y el resumen se actualiza | |
+
+---
+
 ## Cruce POS ↔ tienda online
 
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |

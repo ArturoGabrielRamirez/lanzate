@@ -88,7 +88,7 @@ Los bajos son una línea cada uno y empiezan con el ícono de su estado.
 |---|---|---|---|---|
 | 🔴 Críticos (C1-C5) | 5 | — | — | — |
 | 🟠 Altos (A1-A10, A1-MP) | 11 | — | — | — |
-| 🟡 Medios (M1-M32) | 30 | — | 2: M22, M31 | — |
+| 🟡 Medios (M1-M32) | 31 | — | 1: M31 | — |
 | ⚪ Bajos | 6 | 1 | 20 | 1 📌, 2 ⏸️ |
 | Decisiones (D1-D7) | 4 | — | 3: D5, D6, D7 | — |
 
@@ -98,7 +98,6 @@ Los bajos son una línea cada uno y empiezan con el ícono de su estado.
 
 | Punto | Qué falta |
 |---|---|
-| M22 | La tienda no manda el recargo que vio el comprador; si cambia, se cobra el nuevo sin avisar. Solo importa con recargos cargados. |
 | M31 | Número de venta fuera de la transacción; cada reintento vuelve a llamar a Mercado Pago, y cualquier duplicado se trata como choque de número. |
 | D7 | Decidir si se puede entregar un pedido sin cobrar; con eso se cierra el bajo de "retirada sin cobrar". |
 | D5 | Decidir sobre "precio fijo" en toda la tienda y el 100% de descuento; con eso se cierran dos bajos. |
@@ -163,7 +162,7 @@ La tienda con medios manuales (transferencia, efectivo al retirar) funciona, per
 | Lotes con vencimiento | 🟡 | 🟢 | El orden de consumo es correcto y la devolución vuelve al mismo lote. Los casos de borde (reclamos, bajas y altas con varias sucursales) se resolvieron en A7-A10 y M9-M14. |
 | Promociones | 🟢 | 🟢 | Cálculo correcto y el mismo en todos lados. Se suman según D1. Quedan D5, D6 y dos bajos. |
 | Medios de pago (POS) | 🟢 | 🟢 | Validación completa en el servidor, también "Pagar después" (M17). Queda M30 (copia del alias). |
-| Medios de pago (tienda / Mercado Pago) | 🔴 | 🟡 | Cobro, avisos, reintentos y aislamiento resueltos en los bloques 1-3 y A1-MP. Falta el sandbox y configurar el entorno; queda M22 (recargo). |
+| Medios de pago (tienda / Mercado Pago) | 🔴 | 🟡 | Cobro, avisos, reintentos y aislamiento resueltos en los bloques 1-3 y A1-MP. Falta el sandbox y configurar el entorno. Un recargo que cambia antes de confirmar se rechaza (M22). |
 | Guardado de órdenes | 🟢/🟡 | 🟢 | Atómico y con montos exactos. Las carreras de devoluciones (A2) y cancelaciones (M4) y los presupuestos (M5) están resueltos; quedan M30 y M31. |
 
 ---
@@ -854,12 +853,21 @@ Lo bueno: el token del vendedor se usa solo en el servidor, por tienda y sin cac
 - Borra y recrea todo (`update-branch-payment-methods.data.ts:87-88`), así que un checkout abierto falla.
 - Además, se puede habilitar Mercado Pago sin conectarlo, o transferencia sin alias ni CBU.
 
-#### M22 — Si el recargo cambia entre que el comprador ve el resumen y confirma, se cobra el nuevo sin avisar — ⏳ Pendiente
+#### M22 — Si el recargo cambia entre que el comprador ve el resumen y confirma, se cobra el nuevo sin avisar — ✅ Resuelto (2026-10-31)
 
+> **Hecho (2026-10-31):**
+> - **La tienda manda lo que vio:** el checkout manda `expectedSurchargeTotal`, el recargo del medio elegido que mostraba el resumen (`checkout-form.tsx`, `surchargeFor`), en los dos caminos (Mercado Pago y los demás). Lo aceptan los dos esquemas (`create-storefront-order.schema.ts`, `checkout-guest-order.schema.ts`), la acción de invitado y `mapStorefrontOrderInput`.
+> - **El servidor rechaza si cambió:** en `createOrderTransaction`, con un medio elegido en la tienda, si el recargo que calcula ahora difiere en 1 centavo o más de lo que vio el comprador, lanza `SURCHARGE_CHANGED` y no graba nada. Sin el campo (una pestaña con el código viejo) no compara, como antes. El POS no cambia: con conexión, un recargo distinto ya hace que los pagos no cierren; sin conexión sigue el aviso `SURCHARGE_DIFFERENCE`.
+> - **El checkout se actualiza:** el mensaje nuevo es "El recargo del medio de pago cambió. Actualizamos el total: revisalo y confirmá de nuevo." `SURCHARGE_CHANGED` pide recargar los medios de pago (`resolvePosOrderErrorAction`), y el checkout vuelve a leer los de la sucursal y conserva el elegido si sigue ofrecido. Lo mismo pasa ahora con "medio de pago no habilitado", que antes no recargaba nada en la tienda.
+>
+> **Tests:** `__tests__/features/sales/payment-surcharges.test.ts` (3 casos nuevos contra la base: el recargo coincide y se crea; cambió y no se crea; un medio que ya no tiene recargo también se rechaza), `pos-screen-pricing.test.ts` (`SURCHARGE_CHANGED` recarga los medios) y `storefront-order-schema.test.ts` (el campo pasa los dos esquemas).
+>
 > **Notas:**
-> - ⏳ **Verificado 2026-10-31:** sigue igual. La tienda manda `expectedTotal` sin el recargo (`checkout-form.tsx:290` y `:314`, armado con `buildStorefrontCheckoutTotals`) y el servidor lo compara contra el total sin recargo; el recargo del medio elegido se suma después (`create-order-transaction.service.ts:326-328`) sin comparar nada.
-> - ℹ️ **Hallazgo (2026-10-31), el arreglo ya tiene dónde engancharse:** el esquema acepta `expectedSurchargeTotal` (`order-creation.schema.ts:161`), pero solo lo usa el POS sin conexión, y como aviso (`SURCHARGE_DIFFERENCE`). Falta que la tienda lo mande y que, con conexión, una diferencia rechace con "los precios cambiaron".
+> - ℹ️ **Verificado 2026-10-31, antes del arreglo:** seguía igual. La tienda mandaba `expectedTotal` sin el recargo (`checkout-form.tsx:290` y `:314`, armado con `buildStorefrontCheckoutTotals`) y el servidor lo comparaba contra el total sin recargo; el recargo del medio elegido se sumaba después (`create-order-transaction.service.ts:326-328`) sin comparar nada.
+> - ✅ **Hallazgo (2026-10-31), el arreglo ya tenía dónde engancharse:** el esquema aceptaba `expectedSurchargeTotal` (`order-creation.schema.ts:161`), pero solo lo usaba el POS sin conexión, y como aviso (`SURCHARGE_DIFFERENCE`). Resuelto arriba, con un error propio (`SURCHARGE_CHANGED`) en vez de "los precios cambiaron": lo que hay que recargar son los medios de pago, no los precios del carrito.
+> - ℹ️ **Hallazgo (2026-10-31), texto de "los precios cambiaron" en la tienda:** `PRICES_CHANGED` y `PROMO_ENDED` terminan con "volvé a cobrar", que es texto de caja; en la tienda lo lee el comprador. No se tocó con M22.
 > - ℹ️ **Decisión:** si no se cargan recargos en los medios que ve la tienda, no pasa.
+> - 🧪 **Falta probar:** manual, sección M22.
 
 - *Técnico:* la tienda no manda el recargo esperado.
 
@@ -1107,7 +1115,7 @@ Antes **no**: ganaba la que deja el precio más bajo (`compute-effective-price.t
 > 5. ✅ **Bloque 3, reservas y concurrencia:** C4 (vencimiento de reservas), M1, M2, M4, M23 y límite de pedidos o captcha (`sales-block3-reservations-and-abuse.md`). 🧪 Falta la prueba manual.
 > 6. ✅ **Lotes:** A7, A8, A9 y A10, y después M9-M14. 🧪 Falta la prueba manual.
 > 7. ✅ **A1-MP, devoluciones parciales por Mercado Pago** (agregado 2026-10-31): fases 1, 2 y 3. 🧪 Falta la prueba manual y en sandbox.
-> 8. ⏳ **El resto**, por impacto en el negocio. Ya hechos: M3, M5-M8, M15-M17, M20, M21, M25, M27-M30 y M32. Quedan M22, M31, D5-D7 y los bajos (ver "Qué queda" en el Tablero).
+> 8. ⏳ **El resto**, por impacto en el negocio. Ya hechos: M3, M5-M8, M15-M17, M20-M22, M25, M27-M30 y M32. Quedan M31, D5-D7 y los bajos (ver "Qué queda" en el Tablero).
 
 Lista original (2026-10-28):
 
