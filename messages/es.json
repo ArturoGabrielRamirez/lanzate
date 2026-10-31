@@ -5809,6 +5809,7 @@
     "backgroundRemover": {
       "cancel": "Cancelar",
       "removeBackground": "Quitar fondo con IA",
+      "useWithoutRemoving": "Usar sin quitar el fondo",
       "processing": "Procesando con IA...",
       "downloadingModel": "Descargando el modelo de IA...",
       "progress": "Progreso",

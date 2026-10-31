@@ -23,7 +23,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/features/shadcn/comp
  * BackgroundRemoverView — consolidated AI background removal + editing UI.
  *
  * State machine:
- * 1. Initial  — shows original thumbnail + "Quitar fondo" button
+ * 1. Initial  — shows original thumbnail + "Quitar fondo" button, or "Usar sin quitar el fondo" to take the image as it is
  * 2. Processing — real progress bar (0→100%): downloading the AI model the first time, then processing
  * 3. Editor   — tabs: Compare (original vs. processed) | Edit (canvas tools)
  *
@@ -102,6 +102,10 @@ export function BackgroundRemoverView({ file, onComplete, onCancel }: Background
           <div className="flex items-center justify-end gap-2 shrink-0">
             <Button variant="destructive" onClick={onCancel} startIcon={<ArrowLeft className="w-4 h-4" />}>
               {t('cancel')}
+            </Button>
+            {/* The image may already have no background (removed before, or a PNG that never had one) */}
+            <Button variant="outline" onClick={() => onComplete(file)}>
+              {t('useWithoutRemoving')}
             </Button>
             <Button onClick={handleRemoveBackground}>
               <Sparkles className="w-4 h-4 mr-1.5" />

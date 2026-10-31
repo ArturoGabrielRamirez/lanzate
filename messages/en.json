@@ -5799,6 +5799,7 @@
     "backgroundRemover": {
       "cancel": "Cancel",
       "removeBackground": "Remove background with AI",
+      "useWithoutRemoving": "Use without removing the background",
       "processing": "Processing with AI...",
       "downloadingModel": "Downloading the AI model...",
       "progress": "Progress",
