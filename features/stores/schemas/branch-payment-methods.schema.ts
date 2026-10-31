@@ -78,6 +78,7 @@ export const branchPaymentMethodConfigSchema = yup.object({
         .boolean()
         .required(PAYMENT_METHOD_VALIDATION_KEYS.POS_SHOW_BRANDS_REQUIRED)
         .default(true),
+    showInStorefront: yup.boolean().optional().default(true),
 });
 
 export const updateBranchPaymentMethodsSchema = yup.object({

@@ -34,6 +34,7 @@ export function buildInitialState(existing: BranchPaymentMethodConfig[]): Branch
             posShowShareButtons: true,
             posShowQr: true,
             posShowBrands: true,
+            showInStorefront: true,
         };
     });
     const custom = existing.filter((m) => m.customKey);
@@ -64,6 +65,7 @@ export function newCustomMethod(label: string): BranchPaymentMethodConfig {
         posShowShareButtons: true,
         posShowQr: true,
         posShowBrands: true,
+        showInStorefront: true,
     };
 }
 

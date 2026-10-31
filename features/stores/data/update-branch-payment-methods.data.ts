@@ -46,6 +46,8 @@ export async function updateBranchPaymentMethodsData(
                 posShowShareButtons: config.posShowShareButtons ?? true,
                 posShowQr: config.posShowQr ?? true,
                 posShowBrands: config.posShowBrands ?? true,
+                // Was never saved before (M15): every save reset it to the DB default
+                showInStorefront: config.showInStorefront ?? true,
             })),
         });
     });

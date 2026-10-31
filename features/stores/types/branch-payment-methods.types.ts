@@ -35,6 +35,8 @@ export interface BranchPaymentMethodConfig {
     posShowShareButtons: boolean;
     posShowQr: boolean;
     posShowBrands: boolean;
+    // Offered in the online store checkout — missing means true (the DB default)
+    showInStorefront?: boolean;
 }
 
 /**
@@ -65,6 +67,7 @@ export interface BranchPaymentMethodRow {
     posShowShareButtons: boolean;
     posShowQr: boolean;
     posShowBrands: boolean;
+    showInStorefront: boolean;
 }
 
 /**

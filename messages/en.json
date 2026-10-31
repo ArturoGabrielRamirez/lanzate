@@ -1419,6 +1419,10 @@
               "showShareButtons": "Show share buttons",
               "showQr": "Show QR",
               "showBrands": "Show card brands"
+            },
+            "storefrontVisibility": {
+              "label": "Show in the online store",
+              "description": "When off, it's still available at the POS but online buyers don't see it."
             }
           }
         },

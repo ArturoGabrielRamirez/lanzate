@@ -80,6 +80,7 @@ export function EditBranchPaymentMethodsDialog({
                     posShowShareButtons: pm.posShowShareButtons,
                     posShowQr: pm.posShowQr,
                     posShowBrands: pm.posShowBrands,
+                    showInStorefront: pm.showInStorefront,
                 }))
             ),
         }

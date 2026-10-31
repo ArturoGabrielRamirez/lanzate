@@ -30,6 +30,7 @@ export async function getMainBranchPaymentMethodsData(storeId: string): Promise<
                     posShowShareButtons: true,
                     posShowQr: true,
                     posShowBrands: true,
+                    showInStorefront: true,
                 },
             },
         },
@@ -60,5 +61,6 @@ export async function getMainBranchPaymentMethodsData(storeId: string): Promise<
         posShowShareButtons: pm.posShowShareButtons,
         posShowQr: pm.posShowQr,
         posShowBrands: pm.posShowBrands,
+        showInStorefront: pm.showInStorefront,
     }));
 }

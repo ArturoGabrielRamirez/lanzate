@@ -1423,6 +1423,10 @@
               "showShareButtons": "Mostrar botones de compartir",
               "showQr": "Mostrar QR",
               "showBrands": "Mostrar marcas de tarjeta"
+            },
+            "storefrontVisibility": {
+              "label": "Mostrar en la tienda online",
+              "description": "Si lo apagás, se sigue usando en la caja pero los compradores online no lo ven."
             }
           }
         },
