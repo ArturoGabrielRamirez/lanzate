@@ -43,7 +43,6 @@ export function DispatchDialog({
     startConfirm(async () => {
       const result = await updateOrderFulfillmentAction(orderId, {
         fulfillmentId,
-        status: "IN_PROGRESS",
         deliveryStatus: "IN_TRANSIT",
         carrier: prompt.data.carrier,
         trackingNumber: prompt.data.trackingNumber,
@@ -78,7 +77,6 @@ export function DispatchDialog({
           formAction={async (data) => {
             const result = await updateOrderFulfillmentAction(orderId, {
               fulfillmentId,
-              status: "IN_PROGRESS",
               deliveryStatus: "IN_TRANSIT",
               carrier: data.carrier,
               trackingNumber: data.trackingNumber,

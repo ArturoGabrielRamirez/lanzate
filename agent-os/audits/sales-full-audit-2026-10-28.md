@@ -511,6 +511,7 @@ Los avisos solo quedan en el detalle de la orden.
 ### Órdenes
 
 **M29 — Un empleado de una tienda podría modificar el envío de un pedido de otra tienda** si conoce su id (`update-order-fulfillment.service.ts:31` busca el fulfillment sin filtrar por orden). Además, no hay reglas de transición: se puede volver de "entregado" a "pendiente". ✔
+- ✅ Resuelto 2026-10-31 (`sales-m29-fulfillment-transitions.md`): el envío se busca con su pedido (uno de otra tienda da "no encontrado") y solo avanza por una tabla de pasos; el servidor calcula el estado. No se vuelve atrás desde "entregado" o "retirado", no se cancela un retiro o envío fuera de cancelar el pedido, y un pedido esperando stock no se despacha a mano. Si dos personas lo mueven a la vez, pasa una sola. QA manual pendiente.
 
 **M30 — Reintentar una venta ya creada repite la notificación, el registro de actividad y la copia del alias** (`create-pos-order.action.ts:96-117`).
 

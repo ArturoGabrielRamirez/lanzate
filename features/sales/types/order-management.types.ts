@@ -11,7 +11,7 @@ import {
   type refundOrderSchema,
 } from '@/features/sales/schemas/order-management.schema'
 
-import type { DeliveryStatus, DigitalStatus, PickupStatus } from '@prisma/client'
+import type { DeliveryStatus, DigitalStatus, FulfillmentStatus, FulfillmentType, PickupStatus } from '@prisma/client'
 import type * as yup from 'yup'
 
 // ─── Shared primitives ────────────────────────────────────────────────────────
@@ -132,28 +132,54 @@ export interface CreateOrderRefundActionInput {
 
 // ─── Fulfillment update ───────────────────────────────────────────────────────
 
-export interface UpdateOrderFulfillmentInput {
-  fulfillmentId: string
-  /** The person handing the order over saw its unconfirmed expired units (M10). */
-  confirmExpiredHandover?: boolean
-  orderId: string
-  status?: import('@prisma/client').FulfillmentStatus
+/**
+ * The step the store asks for (M29): one sub-status field, the one of the
+ * fulfillment's type. The status it leaves is worked out on the server.
+ */
+export interface FulfillmentTransitionRequest {
   deliveryStatus?: DeliveryStatus
   pickupStatus?: PickupStatus
   digitalStatus?: DigitalStatus
+}
+
+export type FulfillmentSubStatusField = keyof FulfillmentTransitionRequest
+
+export interface FulfillmentTransitionState {
+  type: FulfillmentType
+  status: FulfillmentStatus
+  deliveryStatus: DeliveryStatus | null
+  pickupStatus: PickupStatus | null
+  digitalStatus: DigitalStatus | null
+}
+
+export interface FulfillmentTransition {
+  field: FulfillmentSubStatusField
+  /** As stored — null for a fulfillment created without a sub-status. */
+  from: DeliveryStatus | PickupStatus | DigitalStatus | null
+  to: DeliveryStatus | PickupStatus | DigitalStatus
+  status: FulfillmentStatus
+}
+
+export interface UpdateOrderFulfillmentActionInput extends FulfillmentTransitionRequest {
+  fulfillmentId: string
+  /** The person handing the order over saw its unconfirmed expired units (M10). */
+  confirmExpiredHandover?: boolean
+  /** Only when dispatching a delivery (IN_TRANSIT). */
   carrier?: string
   trackingNumber?: string
+}
+
+export interface UpdateOrderFulfillmentInput extends UpdateOrderFulfillmentActionInput {
+  orderId: string
   actorUserId: string
 }
 
-export interface UpdateOrderFulfillmentActionInput {
+export interface UpdateOrderFulfillmentDataInput {
   fulfillmentId: string
-  /** The person handing the order over saw its unconfirmed expired units (M10). */
-  confirmExpiredHandover?: boolean
-  status?: import('@prisma/client').FulfillmentStatus
-  deliveryStatus?: DeliveryStatus
-  pickupStatus?: PickupStatus
-  digitalStatus?: DigitalStatus
+  orderId: string
+  /** The status the service read — the update only applies if it's still that. */
+  fromStatus: FulfillmentStatus
+  transition: FulfillmentTransition
   carrier?: string
   trackingNumber?: string
 }

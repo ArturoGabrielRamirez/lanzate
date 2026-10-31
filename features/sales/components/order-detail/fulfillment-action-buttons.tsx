@@ -101,7 +101,7 @@ export function FulfillmentActionButtons({
           <Button
             size="sm"
             startIcon={<CheckCircle2 className="h-4 w-4" />}
-            onClick={() => handleUpdate('markPickedUp', { status: "COMPLETED", pickupStatus: "PICKED_UP" }, 'detail.actions.markPickedUpSuccess')}
+            onClick={() => handleUpdate('markPickedUp', { pickupStatus: "PICKED_UP" }, 'detail.actions.markPickedUpSuccess')}
             isLoading={isActionPending('markPickedUp')}
             disabled={isPending}
           >
@@ -111,7 +111,7 @@ export function FulfillmentActionButtons({
             variant="outline"
             size="sm"
             startIcon={<RotateCcw className="h-4 w-4" />}
-            onClick={() => handleUpdate('notReady', { status: "IN_PROGRESS", pickupStatus: "IN_PREPARATION" }, 'detail.actions.notReadySuccess')}
+            onClick={() => handleUpdate('notReady', { pickupStatus: "IN_PREPARATION" }, 'detail.actions.notReadySuccess')}
             isLoading={isActionPending('notReady')}
             disabled={isPending}
           >
@@ -128,7 +128,7 @@ export function FulfillmentActionButtons({
           <Button
             size="sm"
             startIcon={<PackageCheck className="h-4 w-4" />}
-            onClick={() => handleUpdate('markReady', { status: "IN_PROGRESS", pickupStatus: "READY_FOR_PICKUP" }, 'detail.actions.markReadySuccess')}
+            onClick={() => handleUpdate('markReady', { pickupStatus: "READY_FOR_PICKUP" }, 'detail.actions.markReadySuccess')}
             isLoading={isActionPending('markReady')}
             disabled={isPending}
           >
@@ -138,7 +138,7 @@ export function FulfillmentActionButtons({
             variant="outline"
             size="sm"
             startIcon={<UserCheck className="h-4 w-4" />}
-            onClick={() => handleUpdate('directPickUp', { status: "COMPLETED", pickupStatus: "PICKED_UP" }, 'detail.actions.directPickUpSuccess')}
+            onClick={() => handleUpdate('directPickUp', { pickupStatus: "PICKED_UP" }, 'detail.actions.directPickUpSuccess')}
             isLoading={isActionPending('directPickUp')}
             disabled={isPending}
           >
@@ -152,7 +152,8 @@ export function FulfillmentActionButtons({
 
   // 2. DELIVERY Flow
   if (fulfillment.type === "DELIVERY") {
-    if (fulfillment.status === "PENDING" || fulfillment.status === "AWAITING_STOCK") {
+    // AWAITING_STOCK isn't dispatched by hand: it moves on once it's paid (M29)
+    if (fulfillment.status === "PENDING") {
       return (
         <>
           <Button
@@ -180,7 +181,7 @@ export function FulfillmentActionButtons({
         <>
         <Button
           size="sm"
-          onClick={() => handleUpdate('markDelivered', { status: "COMPLETED", deliveryStatus: "DELIVERED" }, 'detail.actions.markDeliveredSuccess')}
+          onClick={() => handleUpdate('markDelivered', { deliveryStatus: "DELIVERED" }, 'detail.actions.markDeliveredSuccess')}
           isLoading={isActionPending('markDelivered')}
           disabled={isPending}
           className="gap-2"
@@ -214,7 +215,7 @@ export function FulfillmentActionButtons({
           onClick={() =>
             handleUpdate(
               'makeAvailable',
-              { digitalStatus: "AVAILABLE", status: "IN_PROGRESS" },
+              { digitalStatus: "AVAILABLE" },
               'detail.actions.makeAvailableSuccess',
             )
           }
@@ -249,7 +250,7 @@ export function FulfillmentActionButtons({
             onConfirm={() =>
               handleUpdate(
                 'revokeAccess',
-                { digitalStatus: "REVOKED", status: "CANCELLED" },
+                { digitalStatus: "REVOKED" },
                 'detail.actions.revokeAccessSuccess',
               )
             }

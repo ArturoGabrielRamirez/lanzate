@@ -31,11 +31,12 @@ const mockOrderFindFirst = mock(async () => ({
   storeId: 'store-id-pay',
 }));
 const mockOrderFindUniqueOrThrow = mock(async () => ({ paymentStatus: 'UNPAID' }));
-const mockOrderFulfillmentFindUnique = mock(async () => null);
+const mockOrderFulfillmentFindFirst = mock(async () => null);
 const mockTransactionFn = mock(async (fn: (tx: unknown) => Promise<unknown>) => {
   const fakeTx = {
     orderFulfillment: {
-      update: mock(async () => ({})),
+      findFirst: mockOrderFulfillmentFindFirst,
+      updateMany: mock(async () => ({ count: 1 })),
     },
     orderEvent: {
       create: mock(async () => ({})),
@@ -61,9 +62,6 @@ mock.module('@/lib/prisma', () => ({
       findFirst: mockOrderFindFirst,
       findUniqueOrThrow: mockOrderFindUniqueOrThrow,
     },
-    orderFulfillment: {
-      findUnique: mockOrderFulfillmentFindUnique,
-    },
     $transaction: mockTransactionFn,
   },
 }));
@@ -76,8 +74,9 @@ mock.module('@/features/sales/data/add-order-payment.data', () => ({
 
 // ─── Mock dependencies used by updateOrderFulfillmentService ─────────────────
 
-mock.module('@/features/sales/services/validate-fulfillment-substatus.service', () => ({
-  validateFulfillmentSubStatus: mock(() => {}),
+mock.module('@/features/sales/data/get-unacknowledged-expired-units.data', () => ({
+  getUnacknowledgedExpiredUnitsData: mock(async () => []),
+  describeExpiredUnits: mock(() => ''),
 }));
 
 mock.module('@/features/sales/data/maybe-complete-order-lifecycle.data', () => ({
@@ -258,7 +257,7 @@ describe('updateOrderFulfillmentService – does NOT log when fulfillment is not
 
   it('should NOT call insertActivityLog when transitioning to IN_TRANSIT (non-terminal DELIVERY status)', async () => {
     // Fulfillment is DELIVERY type, currently AWAITING_COURIER → transitioning to IN_TRANSIT
-    mockOrderFulfillmentFindUnique.mockResolvedValueOnce({
+    mockOrderFulfillmentFindFirst.mockResolvedValueOnce({
       id: 'fulfill-id-1',
       type: 'DELIVERY',
       status: 'PENDING',

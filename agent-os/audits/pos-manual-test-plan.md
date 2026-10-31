@@ -882,6 +882,23 @@ Detalle: `agent-os/audits/sales-m17-pay-later-server.md`.
 
 ---
 
+## Auditoría 2026-10-28 · M29 — El envío solo avanza por los pasos permitidos
+
+Detalle: `agent-os/audits/sales-m29-fulfillment-transitions.md`.
+
+**Preparación:** "Envíos/retiros sin pago" prendido. Una sucursal con envío. Una Remera con stock.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| Q.1 | Retiro "Pagar después" | Cobrá una Remera con "Pagar después" y retiro. Abrí el pedido | Se ven "Marcar listo" y "Retiró directo" | |
+| Q.2 | Listo y vuelta atrás | En ese pedido, tocá "Marcar listo" y después "Todavía no está" | Cada paso avisa que se guardó; vuelve a mostrar "Marcar listo" | |
+| Q.3 | Retirado | Tocá "Marcar listo" y después "Marcar retirado" | El retiro queda completado y no quedan botones de entrega | |
+| Q.4 | Envío completo | Cobrá una Remera pagada con envío. En el pedido, tocá "Despachar", cargá transportista y número, confirmá. Después "Marcar entregado" | Queda en camino con el transportista y el número, y después entregado. Como estaba pagado, el pedido queda completado | |
+| Q.5 | Dos pestañas | Abrí en dos pestañas el mismo pedido con un retiro "listo". En la primera, "Marcar retirado". En la segunda, sin recargar, "Todavía no está" | La segunda muestra "Ese cambio de estado no se puede hacer desde el estado actual del pedido." y, al recargar, el retiro sigue completado | |
+| Q.6 | Pedido cancelado | Cancelá un pedido con retiro pendiente | El pedido no muestra botones de entrega | |
+
+---
+
 ## Cruce POS ↔ tienda online
 
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |
