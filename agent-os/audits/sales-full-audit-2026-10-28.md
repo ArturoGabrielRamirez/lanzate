@@ -202,7 +202,68 @@ Esto importa tanto como los errores: estas partes **se pueden dar por seguras**.
 
 > **Hallazgo relacionado (2026-10-29): no se puede reembolsar dos veces.** En `order-detail-actions-card.tsx:93` el botón "Reembolsar" se muestra solo con `canRefund && !hasSucceededRefund`: después de la primera devolución exitosa desaparece, aunque quede saldo. Sin arreglarlo, A1 no permite devolver unidades en varias visitas. Se suma a A1: el botón se muestra mientras quede saldo devolvible (el servidor ya lo controla contra `paidTotal − devoluciones`).
 
-> **Pendiente (decidido 2026-10-29): devoluciones parciales por Mercado Pago.** Hoy `process-mp-refund.service.ts` manda `body: {}` a la API, o sea que siempre devuelve el cobro completo. Se quiere poder devolver un monto parcial por MP (`body: { amount }`). Queda fuera de A1 porque cambia cómo se detectan duplicados: `findMpApiRefundData` corta con `ALREADY_REFUNDED` ante cualquier devolución exitosa, y `findRecordedMpRefundData` y el webhook asumen una sola devolución por pago (ver A2). Hacerlo como un punto propio, después de A1.
+> **Pendiente (decidido 2026-10-29): devoluciones parciales por Mercado Pago.** Hoy `process-mp-refund.service.ts` manda `body: {}` a la API, o sea que siempre devuelve el cobro completo. Se quiere poder devolver un monto parcial por MP (`body: { amount }`). Queda fuera de A1 porque cambia cómo se detectan duplicados: `findMpApiRefundData` corta con `ALREADY_REFUNDED` ante cualquier devolución exitosa, y `findRecordedMpRefundData` y el webhook asumen una sola devolución por pago (ver A2). Hacerlo como un punto propio, después de A1. Análisis y plan: **A1-MP**, abajo.
+
+### A1-MP — Devoluciones parciales por Mercado Pago — 🟢 FASES 1 Y 2 HECHAS (2026-10-31), falta la 3 y la prueba en sandbox
+
+> **Hecho (fases 1 y 2, 2026-10-31).** Una devolución por Mercado Pago puede ser por todo o por una parte de lo que queda del pago, y un pago se puede devolver en varias veces.
+> - **Base:** `OrderRefund.mpRefundId` e `idempotencyKey`, los dos únicos (migración `20261031120000_order_refund_mp_refund_id`, que copia los `metadata.mpRefundId` existentes a la columna).
+> - **Servidor** (`process-mp-refund.service.ts`): bajo el candado de la orden se controla el monto contra lo que queda **del pago** y **de la orden** (una devolución en efectivo cargada a mano también resta), se validan las líneas y se anota la devolución `PENDING` con su clave. Después se pide a MP: sin body si es todo el pago y no hubo devoluciones antes, `{ amount }` si no, siempre con `X-Idempotency-Key` y una instancia del SDK por llamada. Con la respuesta pasa a `SUCCEEDED` con el id y el **monto que informa MP**, y recién ahí se guardan las líneas y se repone stock.
+> - **Doble clic:** el segundo encuentra la `PENDING` y recibe "ya hay una devolución en curso"; MP se llama una sola vez.
+> - **Sin respuesta de MP** (timeout, red, 5xx): queda `PENDING` y reserva el monto (también para la devolución manual). La cierra el webhook cuando MP la informa, o un nuevo intento pasados 2 minutos, que la reintenta con **la misma clave** y sus propias líneas (el resultado avisa `resumed`).
+> - **Rechazos:** `3024`/`4295` → `FAILED` y el mensaje "este cobro no admite devolución parcial"; cualquier otro 4xx → `FAILED`. "Ya devuelto" (`4296`, `4037` o el texto) → si se pidió todo el pago se anota como hecha, si no `FAILED` y el webhook anota lo real.
+> - **Webhook y conciliación** (`record-mp-refunds.data.ts`, desde `apply-mp-payment-to-order.service.ts`): primero cierra la `PENDING` propia con la devolución de MP del mismo monto que no tenga fila; después anota lo que falta (total devuelto según MP menos lo anotado o en curso) como las devoluciones de MP sin fila, cada una con su id, y el resto (contracargo, pago sin lista) en una fila sin id. El control por total es lo que evita volver a contar las filas viejas, que no tienen id. `toMpPaymentData` ahora trae `refunds[]`.
+> - **Diálogo:** el pago de MP queda mientras le quede saldo (`remainingAmount` en `get-order-refundable-entries.ts`); el formulario de MP tiene campo de monto, propuesto según lo marcado y con tope en lo que queda del pago y de la orden; avisa si hay una devolución sin confirmar. El cartel de error ya no queda fijo por un intento fallido viejo, y no manda al panel sin avisar que primero hay que revisar que no figure ya en la venta.
+> - **Mensajes:** los errores nuevos están traducidos (`errors.order.mpRefund*`).
+>
+> Tests: `__tests__/features/sales/mp-partial-refunds.integration.test.ts` (11 casos contra la base). `refund-concurrency.integration.test.ts` actualizado: si el webhook ya anotó todo el pago, ahora se rechaza sin llamar a MP.
+>
+> **Falta:**
+> - **Fase 3** (marcar qué productos volvieron en una devolución hecha desde el panel).
+> - **Prueba en sandbox de MP:** parcial, segunda parcial, el resto, parcial desde el panel con el webhook, y qué responde MP al repetir una clave (se asume que devuelve la misma devolución; si respondiera error, el reintento de una `PENDING` caería en `FAILED` y la cerraría el webhook).
+
+**Por qué no alcanza con mandar al comerciante al panel de MP.** La devolución total ya sale por la API desde Lanzate. La parcial hecha en el panel deja la plata bien (el webhook la anota, M19), pero:
+- **El stock no vuelve, y no hay forma correcta de hacerlo volver.** El webhook no sabe qué productos se devolvieron. Después de esa devolución el pago queda como "ya devuelto" (`get-order-refundable-entries.ts:24`) y el diálogo muestra la devolución manual. Esa pide un monto mayor a 0 y se guarda sin pago asociado, así que **la plata se cuenta dos veces**. El orden no cambia nada: si la manual va primero, el webhook no la ve (suma solo por `orderPaymentId`) y vuelve a anotar el monto.
+- **El resto del saldo no tiene buen camino:** el diálogo ofrece devolverlo "a mano", pero esa plata tiene que salir por MP.
+
+**Verificado contra Mercado Pago (2026-10-31)** ([referencia "Crear reembolso"](https://www.mercadopago.com.ar/developers/es/reference/online-payments/checkout-pro-preferences/create-refund/post) y SDK `mercadopago` 2.11.0 instalado):
+- `POST /v1/payments/{id}/refunds`: sin `amount` es devolución total; con `amount`, parcial. Existe un endpoint que lista las devoluciones de un pago, y el pago trae `refunds[]` (id, monto, estado) y `transaction_amount_refunded`.
+- `X-Idempotency-Key` es **obligatorio**. Si no se pasa `requestOptions: { idempotencyKey }`, el SDK inventa una clave nueva en cada llamada: **hoy no hay protección contra duplicados.** Con devoluciones totales no se nota (MP rechaza la segunda); con parciales, un doble clic devolvería dos veces. Ojo: el SDK guarda la clave en la instancia de `PaymentRefund`, así que hay que crear una instancia por llamada.
+- Plazo de 180 días desde la aprobación; el vendedor necesita saldo disponible. Algunos cobros no admiten parcial (errores `3024` y `4295`). "Ya devuelto" figura como `4296`; el código busca `4037` o el texto "already" (probablemente lo detecta igual, a probar).
+- No documentado: si hay un máximo de devoluciones parciales por pago, y qué responde MP al repetir una clave (se asume que devuelve la misma devolución; probar en sandbox).
+
+**Hallazgos de la revisión local** (no se notan con solo devoluciones totales; con parciales se vuelven reales):
+1. No se manda una clave de idempotencia fija (`process-mp-refund.service.ts:87`).
+2. Se anota `payment.amount`, no el monto que MP informa que devolvió.
+3. `findRecordedMpRefundData` reusa cualquier devolución previa del pago: una parcial del panel ya anotada "se come" una nueva hecha por la API.
+4. `findCapturedMpOrderPaymentData` toma el primer pago de MP: una venta con dos pagos de MP solo puede devolver uno (menor).
+
+Lo bueno: el token del vendedor se usa solo en el servidor, por tienda y sin cachear; se controla `can_process_refunds`; el webhook verifica la firma y el `collector_id`.
+
+**Propuesta: devolución parcial por la API, con una fila por devolución de MP.**
+
+*Fase 1 — Base y servidor*
+- **Migración:** `OrderRefund.mpRefundId String? @unique` (hoy vive en `metadata`) e `idempotencyKey String? @unique`. Pasar los valores existentes de `metadata.mpRefundId` a la columna.
+- **Reservar antes de llamar a MP.** En `processMpRefundService`, bajo el candado de la orden: validar líneas y monto contra lo que queda de **ese pago** (`payment.amount − SUCCEEDED − PENDING`) y crear la devolución en `PENDING` con `idempotencyKey = id`. Un doble clic encuentra la `PENDING` y corta con `REFUND_IN_PROGRESS`. Así se reemplaza el "reusar la primera que se anotó" de A2.
+- **Llamar a MP** con `body: amount < saldo del pago ? { amount } : {}` y `requestOptions: { idempotencyKey }`, con una instancia nueva por llamada.
+- **Si sale bien:** pasar a `SUCCEEDED` con `mpRefundId` y el **monto que devuelve MP**, guardar las líneas y reponer stock (como hoy). **Si falla:** `FAILED`, salvo `3024`/`4295`, que devuelven un error claro ("este cobro no admite devolución parcial: hacela total o desde el panel"). Si falla sin respuesta (timeout), queda `PENDING`: reintentarla con la **misma clave** es seguro.
+- **Webhook (`apply-mp-payment-to-order.service.ts`) y `reconcile-order-mp-payments.service.ts`:** recorrer `mpPayment.refunds[]` aprobadas y anotar las que no tengan fila con ese `mpRefundId` (`source: mp_webhook`). Si hay una `PENDING` de la API para ese pago, cerrarla con la devolución de MP del mismo monto que no esté anotada, en vez de duplicarla. Contracargos: se mantiene el cálculo por total que existe hoy.
+- **Duplicados:** `findMpApiRefundData` y `findRecordedMpRefundData` pasan a buscar por `mpRefundId`/`idempotencyKey`, no "la devolución del pago".
+
+*Fase 2 — Diálogo*
+- `get-order-refundable-entries.ts`: cambiar `alreadyRefunded` por `remainingAmount` del pago. El pago de MP sigue en el diálogo mientras le quede saldo.
+- `MpRefundEntry`: sumar `RefundAmountField` (propuesto según lo marcado, con tope en el saldo del pago), como la devolución manual. El texto dice cuánto se devuelve y que sale por Mercado Pago.
+- Mostrar la lista de devoluciones de MP ya hechas (monto, fecha, #id), en vez de un solo estado "devuelto".
+- Para un pago de MP, no ofrecer "devolver a mano" el saldo de ese pago.
+
+*Fase 3 — Devoluciones hechas en el panel*
+- En una devolución anotada por el webhook sin productos, ofrecer "Marcar qué productos volvieron": se eligen líneas y si vuelven al stock, **sin monto nuevo** (se guardan como `OrderRefundItem` de esa devolución). Cierra el problema de stock de las devoluciones hechas en el panel.
+
+*Tests*
+- Integración (`refund-items.integration.test.ts` o un archivo nuevo, con MP simulado): dos parciales seguidas; doble clic (`REFUND_IN_PROGRESS`); timeout y reintento con la misma clave; webhook antes y después de la respuesta de la API (una sola fila); panel parcial + API por el resto; `3024`; tope por pago.
+- Manuales en sandbox: parcial, segunda parcial, total del resto, parcial desde el panel + marcar productos.
+
+**Propuesta de orden:** fases 1 y 2 juntas (sin la 2 la 1 no se ve), y la 3 después. No bloquea nada: mientras tanto la plata del panel queda bien, pero **no conviene devolver productos de ventas pagadas por MP hasta tenerlo**, porque el stock queda mal o la plata se cuenta dos veces.
 
 ### A2 — Dos devoluciones al mismo tiempo pueden devolver más plata de la cobrada ✔ — ✅ RESUELTO (2026-10-29)
 
@@ -614,7 +675,8 @@ Estas no son errores de código: hay que decidir qué se quiere.
 > 4. **Bloque 2, cobro:** C1 (redirección a Checkout Pro), A5 (validación de la preferencia), M24 (cupones de efectivo) y M26 (volver a pagar). ✅ Hecho, con M18; falta la prueba manual y en sandbox (`sales-block2-storefront-mp-redirect.md`).
 > 5. **Bloque 3, reservas y concurrencia:** C4 (vencimiento de reservas), M1, M2, M4, M23 y límite de pedidos o captcha. ✅ Hecho, falta la prueba manual (`sales-block3-reservations-and-abuse.md`).
 > 6. **Lotes:** A7, A8, A9 y A10, y después M9-M14.
-> 7. **El resto**, por impacto en el negocio.
+> 7. **A1-MP, devoluciones parciales por Mercado Pago** (agregado 2026-10-31): fases 1 y 2 ✅ hechas, falta la prueba en sandbox; después la 3.
+> 8. **El resto**, por impacto en el negocio.
 
 Lista original (2026-10-28):
 

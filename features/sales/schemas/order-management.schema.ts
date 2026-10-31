@@ -65,9 +65,15 @@ export const changeOrderPaymentMethodSchema = yup.object({
 /**
  * MP Refund Schema
  *
- * Used when processing an API refund via MercadoPago. Amount is fixed (full payment).
+ * Used when processing an API refund via MercadoPago. Less than what's left of
+ * the payment is a partial refund (A1-MP); the server checks the ceiling.
  */
 export const mpRefundSchema = yup.object({
+  amount: yup
+    .number()
+    .transform((value) => (isNaN(value) ? undefined : value))
+    .positive('errors.positiveAmount')
+    .required('errors.required'),
   reason: yup.string().optional(),
   returnToStock: yup.boolean().default(true),
 })

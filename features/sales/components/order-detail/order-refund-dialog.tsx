@@ -1,7 +1,7 @@
 'use client'
 
 import { yupResolver } from '@hookform/resolvers/yup'
-import { ArrowDownCircle, CheckCircle2, Copy, ExternalLink } from 'lucide-react'
+import { ArrowDownCircle, Copy, ExternalLink } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -11,7 +11,6 @@ import { SiMercadopago } from 'react-icons/si'
 import { Button } from '@/features/global/components/button/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/features/global/components/dialog/dialog'
 import { Form, InputField, NumberField, SelectField, SwitchField } from '@/features/global/components/form'
-import { formatAbsoluteDate } from '@/features/global/utils/date-formatting'
 import { formatCurrency } from '@/features/global/utils/format-currency'
 import { getMpPaymentPayerAction } from '@/features/marketplace/actions/get-mp-payment-payer.action'
 import { processMpRefundAction } from '@/features/marketplace/actions/process-mp-refund.action'
@@ -135,11 +134,17 @@ function RefundAmountField({ suggested, hasSelection, currency }: { suggested: n
   )
 }
 
+/**
+ * Refund through MercadoPago's API (A1-MP): all or part of what's left of the
+ * payment. The amount follows the picked lines like the manual refund; the
+ * whole of what's left goes as a full refund, less as a partial one.
+ */
 function MpRefundEntry({
   orderId,
   entry,
   currency,
   lines,
+  refundableAmount,
   canProcessRefunds,
   onSuccess,
   hideHeader = false,
@@ -149,6 +154,8 @@ function MpRefundEntry({
   entry: OrderRefundableEntry
   currency: string
   lines: OrderRefundLine[]
+  /** What's left of the whole order; a cash refund by hand also comes out of it. */
+  refundableAmount: number
   canProcessRefunds: boolean
   onSuccess: () => void
   hideHeader?: boolean
@@ -156,18 +163,18 @@ function MpRefundEntry({
 }) {
   const t = useTranslations('orders')
   const { selection, setSelection, items, canReturnToStock } = useRefundSelection(lines)
+  const maxAmount = Math.min(entry.remainingAmount, refundableAmount)
+  const suggested = computeSuggestedRefundAmount(lines, items, maxAmount)
   // Stable: the global Form resets itself whenever defaultValues changes identity
-  const defaultValues = useMemo(() => ({ reason: '', returnToStock: true }), [])
+  const defaultValues = useMemo(() => ({ amount: maxAmount, reason: '', returnToStock: true }), [maxAmount])
   const [error, setError] = useState(false)
-  const [localSucceeded, setLocalSucceeded] = useState(false)
   const [payerEmail, setPayerEmail] = useState<string | null>(null)
   const [loadingEmail, setLoadingEmail] = useState(false)
   const [copied, setCopied] = useState(false)
 
   const mpPaymentId = entry.mpPaymentId!
-  const formattedAmount = formatCurrency(entry.amount, 'es-AR', currency)
-  const succeeded = localSucceeded || entry.existingRefundStatus === 'SUCCEEDED'
-  const failed = error || entry.existingRefundStatus === 'FAILED'
+  const formattedAmount = formatCurrency(maxAmount, 'es-AR', currency)
+  const isPartiallyRefunded = entry.remainingAmount < entry.amount
 
   async function fetchPayerEmail() {
     if (payerEmail !== null) return
@@ -190,62 +197,6 @@ function MpRefundEntry({
     }
   }
 
-  if (succeeded) {
-    return (
-      <div className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2.5 dark:border-emerald-800 dark:bg-emerald-950/40">
-        <CheckCircle2 className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
-        <div className="flex flex-col gap-0.5 min-w-0">
-          <p className="text-sm font-medium text-emerald-800 dark:text-emerald-300">{t('detail.mpRefund.succeeded')}</p>
-          {entry.existingRefundAt && (
-            <p className="text-xs text-emerald-700/70 dark:text-emerald-400/70">
-              {formatAbsoluteDate(new Date(entry.existingRefundAt), 'es-AR')}
-            </p>
-          )}
-          {entry.existingMpRefundId && (
-            <p className="text-xs font-mono text-emerald-700/60 dark:text-emerald-400/60 truncate">
-              #{entry.existingMpRefundId}
-            </p>
-          )}
-        </div>
-      </div>
-    )
-  }
-
-  if (failed) {
-    return (
-      <div className="flex flex-col gap-2.5 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-3">
-        <p className="text-sm text-destructive">{t('detail.mpRefund.failed')}</p>
-        {payerEmail ? (
-          <div className="flex items-center gap-2 rounded-md border border-border bg-background px-2.5 py-1.5">
-            <p className="min-w-0 flex-1 truncate text-xs font-mono text-muted-foreground">{payerEmail}</p>
-            <Button
-              variant="ghost"
-              size="icon-xs"
-              onClick={copyEmail}
-              title={t('detail.mpRefund.copyEmail')}
-              aria-label={t('detail.mpRefund.copyEmail')}
-              className="shrink-0 text-muted-foreground!"
-            >
-              <Copy className="size-3.5" />
-            </Button>
-            {copied && <span className="text-xs text-emerald-600">{t('detail.mpRefund.copied')}</span>}
-          </div>
-        ) : loadingEmail ? (
-          <p className="text-xs text-muted-foreground">{t('detail.mpRefund.loadingEmail')}</p>
-        ) : null}
-        <a
-          href={MP_PORTAL_ACTIVITIES_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground underline underline-offset-2"
-        >
-          <ExternalLink className="size-3" />
-          {t('detail.mpRefund.failedLink')}
-        </a>
-      </div>
-    )
-  }
-
   return (
     <div className={cn(
       'flex flex-col gap-2',
@@ -257,23 +208,69 @@ function MpRefundEntry({
           <p className="text-sm font-medium">{t('detail.mpRefund.title')}</p>
         </div>
       )}
-      <p className="text-xs text-muted-foreground">{t('detail.mpRefund.description', { amount: formattedAmount })}</p>
+      <p className="text-xs text-muted-foreground">
+        {isPartiallyRefunded
+          ? t('detail.mpRefund.descriptionRemaining', {
+              amount: formattedAmount,
+              total: formatCurrency(entry.amount, 'es-AR', currency),
+            })
+          : t('detail.mpRefund.description', { amount: formattedAmount })}
+      </p>
+
+      {entry.pendingRefundAmount != null && (
+        <p className="text-xs rounded-md border border-amber-300/60 bg-amber-50 px-2.5 py-2 text-amber-900 dark:border-amber-700/50 dark:bg-amber-950/40 dark:text-amber-200">
+          {t('detail.mpRefund.pending', { amount: formatCurrency(entry.pendingRefundAmount, 'es-AR', currency) })}
+        </p>
+      )}
+
+      {error && (
+        <div className="flex flex-col gap-2.5 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-3">
+          <p className="text-sm text-destructive">{t('detail.mpRefund.failed')}</p>
+          {payerEmail ? (
+            <div className="flex items-center gap-2 rounded-md border border-border bg-background px-2.5 py-1.5">
+              <p className="min-w-0 flex-1 truncate text-xs font-mono text-muted-foreground">{payerEmail}</p>
+              <Button
+                variant="ghost"
+                size="icon-xs"
+                onClick={copyEmail}
+                title={t('detail.mpRefund.copyEmail')}
+                aria-label={t('detail.mpRefund.copyEmail')}
+                className="shrink-0 text-muted-foreground!"
+              >
+                <Copy className="size-3.5" />
+              </Button>
+              {copied && <span className="text-xs text-emerald-600">{t('detail.mpRefund.copied')}</span>}
+            </div>
+          ) : loadingEmail ? (
+            <p className="text-xs text-muted-foreground">{t('detail.mpRefund.loadingEmail')}</p>
+          ) : null}
+          <a
+            href={MP_PORTAL_ACTIVITIES_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground underline underline-offset-2"
+          >
+            <ExternalLink className="size-3" />
+            {t('detail.mpRefund.failedLink')}
+          </a>
+        </div>
+      )}
 
       <Form<MpRefundFormValues>
         resolver={yupResolver(mpRefundSchema) as Resolver<MpRefundFormValues>}
         formAction={async (data) => {
           return await processMpRefundAction({
             orderId,
+            orderPaymentId: entry.orderPaymentId,
+            // The whole of what's left goes without an amount: a full refund at MP
+            amount: Math.round(data.amount * 100) >= Math.round(entry.remainingAmount * 100) ? undefined : data.amount,
             reason: data.reason?.trim() || undefined,
             items,
             returnToStock: canReturnToStock && data.returnToStock,
             returnBranchId: returnBranch.value || null,
           })
         }}
-        onSuccess={() => {
-          setLocalSucceeded(true)
-          onSuccess()
-        }}
+        onSuccess={onSuccess}
         onError={() => {
           setError(true)
           fetchPayerEmail()
@@ -298,6 +295,10 @@ function MpRefundEntry({
           />
         )}
         {canReturnToStock && <ReturnToStockSwitch returnBranch={returnBranch} />}
+        {lines.length > 0 && items.length === 0 && (
+          <p className="text-xs text-muted-foreground">{t('detail.refundItems.moneyOnlyHint')}</p>
+        )}
+        <RefundAmountField suggested={suggested} hasSelection={items.length > 0} currency={currency} />
         <InputField
           name="reason"
           label={t('detail.refundReason')}
@@ -415,8 +416,9 @@ export function OrderRefundDialog({
     router.refresh()
   }
 
-  // A MercadoPago payment already refunded no longer takes over the dialog:
-  // what's left of the balance (a cash payment of the same sale) goes by hand
+  // A MercadoPago payment with something left to refund takes over the dialog
+  // (in parts, A1-MP); once it's all given back, what's left of the balance
+  // (a cash payment of the same sale) goes by hand
   const mpEntry = entries.find((e) => e.method === 'MERCADOPAGO' && e.mpPaymentId && !e.alreadyRefunded)
   const hasMpWithId = !!mpEntry
 
@@ -456,6 +458,7 @@ export function OrderRefundDialog({
             entry={mpEntry}
             currency={currency}
             lines={refundLines}
+            refundableAmount={refundableAmount}
             canProcessRefunds={canProcessRefunds}
             onSuccess={handleSuccess}
             hideHeader

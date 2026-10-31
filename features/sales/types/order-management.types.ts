@@ -75,6 +75,8 @@ export interface CreateOrderRefundDataInput {
   amount: Prisma.Decimal
   currency: string
   reason?: string
+  /** MercadoPago's refund id, when the refund is one at MP (A1-MP). */
+  mpRefundId?: string | null
   metadata?: Prisma.InputJsonValue
 }
 

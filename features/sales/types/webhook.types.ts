@@ -1,4 +1,6 @@
-import type { MPPaymentData } from '@/features/billing/types/billing'
+import type { MPPaymentData, MPPaymentRefund } from '@/features/billing/types/billing'
+
+import type { Prisma } from '@prisma/client'
 
 export type WebhookResponse = { ok: boolean; duplicate?: boolean }
 
@@ -75,4 +77,23 @@ export interface VerifyMpWebhookSignatureInput {
   xRequestId: string | null
   dataId: string | null
   secret: string
+}
+
+/** A payment's refunds as MercadoPago reports them — see recordMpRefundsData. */
+export interface RecordMpRefundsInput {
+  orderId: string
+  orderPaymentId: string
+  paymentAmount: Prisma.Decimal
+  currency: string
+  mpStatus: string
+  /** MP's `transaction_amount_refunded`, in cents. */
+  refundedCents: number
+  mpRefunds: MPPaymentRefund[]
+}
+
+export interface RecordMpRefundsResult {
+  /** A refund Lanzate asked for and was still PENDING got closed. */
+  closedPending: boolean
+  /** Cents recorded as new refund rows. */
+  recordedCents: number
 }

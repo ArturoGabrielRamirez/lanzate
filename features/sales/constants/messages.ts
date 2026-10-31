@@ -64,6 +64,12 @@ export const ORDER_ERROR_MESSAGES = {
   REFUND_ITEMS_INVALID: 'errors.order.refundItemsInvalid',
   REFUND_ITEM_NOT_IN_ORDER: 'errors.order.refundItemNotInOrder',
   REFUND_ITEM_QUANTITY_EXCEEDED: 'errors.order.refundItemQuantityExceeded',
+  MP_REFUND_ALREADY_REFUNDED: 'errors.order.mpRefundAlreadyRefunded',
+  MP_REFUND_IN_PROGRESS: 'errors.order.mpRefundInProgress',
+  MP_REFUND_UNCONFIRMED: 'errors.order.mpRefundUnconfirmed',
+  MP_REFUND_PARTIAL_NOT_SUPPORTED: 'errors.order.mpRefundPartialNotSupported',
+  MP_REFUND_EXCEEDS_BALANCE: 'errors.order.mpRefundExceedsBalance',
+  MP_REFUND_AMOUNT_MUST_BE_POSITIVE: 'errors.order.mpRefundAmountMustBePositive',
 } as const
 
 export const ORDER_VALIDATION_MESSAGES = {

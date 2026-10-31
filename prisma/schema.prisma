@@ -1448,6 +1448,13 @@ model OrderRefund {
   processedAt DateTime?         @map("processed_at")
   metadata    Json?
 
+  // MercadoPago refunds (A1-MP): one row per refund at MP, so a payment can
+  // be refunded in parts. `mpRefundId` is MP's refund id; `idempotencyKey` is
+  // the X-Idempotency-Key sent when Lanzate asked MP for it, so a retry after
+  // a timeout never refunds twice.
+  mpRefundId     String? @unique @map("mp_refund_id")
+  idempotencyKey String? @unique @map("idempotency_key")
+
   // Timestamps
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")

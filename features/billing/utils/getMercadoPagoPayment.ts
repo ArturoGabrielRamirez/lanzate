@@ -31,6 +31,7 @@ type MpPaymentLike = {
   status_detail?: string;
   transaction_amount?: number;
   transaction_amount_refunded?: number;
+  refunds?: { id?: number | string; amount?: number; status?: string }[];
   currency_id?: string;
   date_approved?: string;
   external_reference?: string;
@@ -47,6 +48,7 @@ export function toMpPaymentData(response: MpPaymentLike, fallbackId: string | nu
     status_detail: response.status_detail ?? undefined,
     transaction_amount: response.transaction_amount ?? 0,
     transaction_amount_refunded: response.transaction_amount_refunded ?? 0,
+    refunds: (response.refunds ?? []).map((r) => ({ id: r.id, amount: r.amount, status: r.status })),
     currency_id: response.currency_id ?? BILLING_DEFAULT_CURRENCY,
     date_approved: response.date_approved ?? undefined,
     external_reference: response.external_reference ?? undefined,

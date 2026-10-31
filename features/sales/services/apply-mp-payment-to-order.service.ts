@@ -7,7 +7,6 @@ import { insertActivityLog } from '@/features/global/data/insert-activity-log.da
 import type { PrismaTransactionClient } from '@/features/global/types'
 import { MP_QR_EXTERNAL_REFERENCE_PREFIX } from '@/features/marketplace/constants/pos-qr.constants'
 import { fireNotification } from '@/features/notifications/utils/fire-notification'
-import { createOrderRefundData } from '@/features/sales/data/create-order-refund.data'
 import { deductOrderStockData } from '@/features/sales/data/deduct-order-stock.data'
 import { findOrderPaymentForMpPaymentData } from '@/features/sales/data/find-order-payment-for-mp-payment.data'
 import { describeExpiredUnits } from '@/features/sales/data/get-unacknowledged-expired-units.data'
@@ -18,6 +17,7 @@ import { markWebhookEventErrorData } from '@/features/sales/data/mark-webhook-ev
 import { markWebhookEventProcessedData } from '@/features/sales/data/mark-webhook-event-processed.data'
 import { maybeCompleteOrderLifecycle } from '@/features/sales/data/maybe-complete-order-lifecycle.data'
 import { recalculateOrderPaymentStatus } from '@/features/sales/data/recalculate-order-payment-status.data'
+import { recordMpRefundsData } from '@/features/sales/data/record-mp-refunds.data'
 import { notifyOrderChargebackService } from '@/features/sales/services/notify-order-chargeback.service'
 import type { ApplyMpPaymentInput, ApplyMpPaymentOutcome, MpPaymentIssue, OrderChargebackDetails } from '@/features/sales/types/webhook.types'
 import { createOrderEventData } from '@/features/sales/utils/create-order-event-data'
@@ -71,7 +71,8 @@ async function notePaymentIssue(tx: PrismaTransactionClient, orderId: string, is
  *   charged; another currency is not recorded (C2.3). The owner and whoever
  *   can update orders are notified.
  * - Refunds are taken from MercadoPago's refunded total, so partial refunds
- *   from the MercadoPago panel are recorded and nothing is counted twice (M19).
+ *   from the MercadoPago panel are recorded and nothing is counted twice (M19),
+ *   one row per MP refund id when MP lists them (A1-MP, recordMpRefundsData).
  */
 export async function applyMpPaymentToOrderService(input: ApplyMpPaymentInput): Promise<ApplyMpPaymentOutcome> {
   const { storeId, mpSellerUserId, mpPayment, eventId } = input
@@ -128,7 +129,7 @@ export async function applyMpPaymentToOrderService(input: ApplyMpPaymentInput): 
     const mpStatus = mpPayment.status
     const isThisPayment = row.mpPaymentId === mpPaymentId
 
-    // ── Refunds and chargebacks (M19) ────────────────────────────────────────
+    // ── Refunds and chargebacks (M19, A1-MP) ─────────────────────────────────
     const refundedCents = toCents(mpPayment.transaction_amount_refunded ?? 0)
     const isReversal = mpStatus === 'refunded' || mpStatus === 'charged_back'
     if (isReversal || refundedCents > 0) {
@@ -136,52 +137,42 @@ export async function applyMpPaymentToOrderService(input: ApplyMpPaymentInput): 
         // A reversal on an attempt that was never captured here: nothing to give back
         if (isReversal) return finish('unchanged')
       } else {
-        const recorded = await tx.orderRefund.aggregate({
-          where: { orderPaymentId: row.id, status: 'SUCCEEDED' },
-          _sum: { amount: true },
+        const { closedPending, recordedCents } = await recordMpRefundsData(tx, {
+          orderId: order.id,
+          orderPaymentId: row.id,
+          paymentAmount: row.amount,
+          currency: row.currency,
+          mpStatus,
+          refundedCents,
+          mpRefunds: mpPayment.refunds ?? [],
         })
-        const mpReversedCents =
-          mpStatus === 'charged_back' || (mpStatus === 'refunded' && refundedCents === 0) ? toCents(row.amount) : refundedCents
-        const missingCents = Math.min(mpReversedCents, toCents(row.amount)) - toCents(recorded._sum.amount ?? 0)
 
-        if (missingCents > 0) {
-          const refund = await createOrderRefundData(tx, {
-            orderId: order.id,
-            orderPaymentId: row.id,
-            amount: fromCents(missingCents),
-            currency: row.currency,
-            reason:
-              mpStatus === 'charged_back'
-                ? 'MercadoPago chargeback (reported via webhook)'
-                : 'MercadoPago refund (reported via webhook)',
-            // Lets processMpRefundService recognise this as the MP-side refund
-            // (findRecordedMpRefundData) instead of recording it a second time
-            metadata: { source: 'mp_webhook', mpRefundedTotal: mpReversedCents / 100 },
-          })
+        if (closedPending || recordedCents > 0) {
           await tx.orderPayment.update({
             where: { id: row.id },
             data: { mpStatus, mpStatusDetail: mpPayment.status_detail ?? null },
           })
           const newPaymentStatus = await recalculateOrderPaymentStatus(tx, order.id)
-          await insertOrderEventData(
-            tx,
-            createOrderEventData(order.id, null, {
-              eventType: 'REFUNDED',
-              metadata: { amount: refund.amount.toNumber(), orderPaymentId: row.id, paymentStatus: newPaymentStatus },
-            }),
-          )
-          if (mpStatus === 'charged_back') {
+          if (recordedCents > 0) {
+            await insertOrderEventData(
+              tx,
+              createOrderEventData(order.id, null, {
+                eventType: 'REFUNDED',
+                metadata: { amount: recordedCents / 100, orderPaymentId: row.id, paymentStatus: newPaymentStatus },
+              }),
+            )
+          }
+          if (mpStatus === 'charged_back' && recordedCents > 0) {
             chargeback = {
               storeId: order.storeId,
               orderId: order.id,
               saleNumber: order.saleNumber,
-              amount: missingCents / 100,
+              amount: recordedCents / 100,
               currency: row.currency,
             }
           }
           return finish('applied')
         }
-        if (isReversal) return finish('unchanged')
         // Partially refunded but already recorded: nothing else changes for an approved payment
         return finish('unchanged')
       }

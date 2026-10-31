@@ -44,6 +44,7 @@ mock.module('mercadopago', () => ({
 
 import { processMpRefundService } from '@/features/marketplace/services/process-mp-refund.service'
 import { encryptToken } from '@/features/marketplace/utils/token-encryption'
+import { ORDER_ERROR_MESSAGES } from '@/features/sales/constants/messages'
 import { createOrderRefundService } from '@/features/sales/services/create-order-refund.service'
 import { prisma } from '@/lib/prisma'
 
@@ -194,7 +195,7 @@ describe('processMpRefundService — double click', () => {
     expect(await succeededRefunds(orderId)).toHaveLength(1)
   })
 
-  it('reuses a refund the webhook already recorded instead of adding another', async () => {
+  it('does not ask MercadoPago again when the webhook already recorded the whole payment', async () => {
     const { orderId, paymentId } = await createPaidOrder('MERCADOPAGO')
     await prisma.orderRefund.create({
       data: {
@@ -209,8 +210,16 @@ describe('processMpRefundService — double click', () => {
     })
     refundResponses = [{ delayMs: 0, result: { id: 9003 } }]
 
-    await processMpRefundService(orderId, storeId, { actorUserId: userId })
+    // Nothing is left of the payment (A1-MP): refused before MercadoPago is asked
+    let message: string | null = null
+    try {
+      await processMpRefundService(orderId, storeId, { actorUserId: userId })
+    } catch (error) {
+      message = (error as Error).message
+    }
 
+    expect(message).toBe(ORDER_ERROR_MESSAGES.MP_REFUND_ALREADY_REFUNDED)
+    expect(refundResponses).toHaveLength(1)
     expect(await succeededRefunds(orderId)).toHaveLength(1)
   })
 

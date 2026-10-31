@@ -98,18 +98,35 @@ export interface MpPaymentPayer {
   email: string | null
 }
 
-export interface CreateMpApiRefundInput {
+/**
+ * What a MercadoPago refund still PENDING remembers about the request (A1-MP),
+ * so a retry after a timeout finishes it with the same lines and stock choice.
+ */
+export interface PendingMpRefundMetadata {
+  /** Asked MP for the whole payment (empty body) rather than an amount. */
+  total: boolean
+  items: OrderRefundItemSelection[]
+  returnToStock: boolean
+  returnBranchId: string | null
+  actorUserId: string | null
+}
+
+export interface CreatePendingMpApiRefundInput {
   orderId: string
   orderPaymentId: string
   amount: Prisma.Decimal
   currency: string
-  mpRefundId: string
   reason?: string
+  metadata: PendingMpRefundMetadata
 }
 
 export interface ProcessMpRefundOptions {
   reason?: string
-  /** Lines and units the customer gives back (the money refund is always the full payment). */
+  /** The MercadoPago payment to refund; the order's first one when omitted. */
+  orderPaymentId?: string | null
+  /** Amount to give back; what's left of the payment when omitted. Less than that is a partial refund (A1-MP). */
+  amount?: Prisma.Decimal
+  /** Lines and units the customer gives back. */
   items?: OrderRefundItemSelection[]
   /** Send the returned units back to stock. */
   returnToStock?: boolean
@@ -118,8 +135,21 @@ export interface ProcessMpRefundOptions {
   returnBranchId?: string | null
 }
 
+export interface ProcessMpRefundResult {
+  mpRefundId: string
+  amount: number
+  /**
+   * A refund left unconfirmed by an earlier attempt was finished instead of
+   * the one just asked for: its own amount and lines were used.
+   */
+  resumed: boolean
+}
+
 export interface ProcessMpRefundActionInput {
   orderId: string
+  orderPaymentId?: string | null
+  /** Amount to give back; the whole of what's left of the payment when omitted. */
+  amount?: number
   reason?: string
   items?: OrderRefundItemSelection[]
   returnToStock?: boolean

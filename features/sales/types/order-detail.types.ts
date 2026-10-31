@@ -346,12 +346,12 @@ export interface OrderRefundableEntry {
   method: string
   amount: number
   mpPaymentId: string | null
-  /** Whether this payment already has a SUCCEEDED refund */
+  /** What's left to refund of this payment: its amount minus SUCCEEDED and PENDING refunds (A1-MP). */
+  remainingAmount: number
+  /** Nothing left to refund of this payment. */
   alreadyRefunded: boolean
-  existingRefundStatus: 'SUCCEEDED' | 'FAILED' | null
-  existingRefundAt: string | null
-  /** MP refund ID from metadata (available when existingRefundStatus === 'SUCCEEDED') */
-  existingMpRefundId: string | null
+  /** A MercadoPago refund asked for and not confirmed yet (timeout): its amount. */
+  pendingRefundAmount: number | null
 }
 
 /** An order line as the refund dialog lists it (audit A1). */

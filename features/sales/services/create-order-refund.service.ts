@@ -60,7 +60,8 @@ export async function createOrderRefundService(input: CreateOrderRefundInput) {
     //   restocked quantity per OrderItem against ANY prior CANCEL_RESTOCK/RETURN_RESTOCK
     //   movement (hallazgos 1/2) — calling it again after a cancellation that already
     //   restocked everything just restocks 0 more, it never double-restocks.
-    const alreadyRefunded = await sumSucceededOrderRefundsData(tx, orderId)
+    // A MercadoPago refund still on its way counts too (A1-MP)
+    const alreadyRefunded = await sumSucceededOrderRefundsData(tx, orderId, { includePending: true })
     const refundableBalance = order.paidTotal.sub(alreadyRefunded)
 
     if (amount.greaterThan(refundableBalance)) {
