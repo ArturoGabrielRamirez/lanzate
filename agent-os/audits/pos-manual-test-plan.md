@@ -958,6 +958,22 @@ Detalle: `agent-os/audits/sales-full-audit-2026-10-28.md`, punto M22.
 
 ---
 
+## Auditoría 2026-10-28 · M31 — Ventas a la vez en la misma tienda, y cada duplicado con su mensaje
+
+Detalle: `agent-os/audits/sales-full-audit-2026-10-28.md`, punto M31.
+
+**Preparación:** una tienda con dos cajas abiertas a la vez (dos pestañas o dos dispositivos con el POS de la misma tienda), con Efectivo. Para U.3, Mercado Pago conectado y un pago aprobado en "Transferencias recibidas". Lo de "a la vez" es difícil de forzar a mano: si no sale, lo cubre `sale-number-concurrency.integration.test.ts`.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| U.1 | Dos cajas al mismo tiempo | Armá una venta en efectivo en cada caja y cobrá en las dos casi juntas | Se guardan las dos, con números seguidos (por ejemplo 41 y 42), sin error ni demora visible | |
+| U.2 | Número que se muestra | Antes de cobrar, las dos cajas muestran el mismo "próximo número". Cobrá en las dos | Cada venta sale con su propio número; el que se mostraba es solo orientativo | |
+| U.3 | El mismo pago de Mercado Pago en dos cajas | En las dos cajas elegí el mismo pago de "Transferencias recibidas" y cobrá casi juntas | Una venta se guarda; la otra no y sale "Ese pago de Mercado Pago ya se usó en otra venta.", nunca un error técnico | |
+| U.4 | Dos cancelaciones de la misma venta | Abrí la misma venta en dos pestañas y cancelala en las dos casi juntas | La venta queda cancelada una sola vez (el stock vuelve una vez) y la segunda pestaña no muestra un error técnico | |
+| U.5 | Usuario repetido al registrarse | Registrate con un mail cuyo nombre antes de la @ ya es el usuario de otra cuenta (por ejemplo `juan@otro.com` si ya existe `juan`) | La cuenta se crea con un usuario con sufijo (`juan7k2p`), sin error | |
+
+---
+
 ## Cruce POS ↔ tienda online
 
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |

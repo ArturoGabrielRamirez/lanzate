@@ -88,7 +88,7 @@ Los bajos son una línea cada uno y empiezan con el ícono de su estado.
 |---|---|---|---|---|
 | 🔴 Críticos (C1-C5) | 5 | — | — | — |
 | 🟠 Altos (A1-A10, A1-MP) | 11 | — | — | — |
-| 🟡 Medios (M1-M32) | 31 | — | 1: M31 | — |
+| 🟡 Medios (M1-M32) | 32 | — | — | — |
 | ⚪ Bajos | 6 | 1 | 20 | 1 📌, 2 ⏸️ |
 | Decisiones (D1-D7) | 4 | — | 3: D5, D6, D7 | — |
 
@@ -98,7 +98,6 @@ Los bajos son una línea cada uno y empiezan con el ícono de su estado.
 
 | Punto | Qué falta |
 |---|---|
-| M31 | Número de venta fuera de la transacción; cada reintento vuelve a llamar a Mercado Pago, y cualquier duplicado se trata como choque de número. |
 | D7 | Decidir si se puede entregar un pedido sin cobrar; con eso se cierra el bajo de "retirada sin cobrar". |
 | D5 | Decidir sobre "precio fijo" en toda la tienda y el 100% de descuento; con eso se cierran dos bajos. |
 | D6 | Decidir zona horaria por tienda y fin de las promos; con eso se cierra un bajo. |
@@ -163,7 +162,7 @@ La tienda con medios manuales (transferencia, efectivo al retirar) funciona, per
 | Promociones | 🟢 | 🟢 | Cálculo correcto y el mismo en todos lados. Se suman según D1. Quedan D5, D6 y dos bajos. |
 | Medios de pago (POS) | 🟢 | 🟢 | Validación completa en el servidor, también "Pagar después" (M17). Una venta repetida no repite nada y guarda el alias que usó (M30). |
 | Medios de pago (tienda / Mercado Pago) | 🔴 | 🟡 | Cobro, avisos, reintentos y aislamiento resueltos en los bloques 1-3 y A1-MP. Falta el sandbox y configurar el entorno. Un recargo que cambia antes de confirmar se rechaza (M22). |
-| Guardado de órdenes | 🟢/🟡 | 🟢 | Atómico y con montos exactos. Las carreras de devoluciones (A2) y cancelaciones (M4) y los presupuestos (M5) están resueltos, y las ventas repetidas también (M30); queda M31. |
+| Guardado de órdenes | 🟢/🟡 | 🟢 | Atómico y con montos exactos. Las carreras de devoluciones (A2) y cancelaciones (M4) y los presupuestos (M5) están resueltos, las ventas repetidas (M30) y el número de venta con varias cajas a la vez (M31) también. |
 
 ---
 
@@ -982,11 +981,26 @@ Lo bueno: el token del vendedor se usa solo en el servidor, por tienda y sin cac
 
 - *Técnico:* `create-pos-order.action.ts:96-117`.
 
-#### M31 — El número de venta es "máximo + 1" calculado fuera de la transacción — ⏳ Pendiente
+#### M31 — El número de venta es "máximo + 1" calculado fuera de la transacción — ✅ Resuelto (2026-10-31)
 
+> **Hecho (2026-10-31):**
+> - **Número dentro de la transacción:** `getNextSaleNumberData(tx, storeId)` toma un candado de la tienda (`pg_advisory_xact_lock`) y recién ahí calcula "máximo + 1". Se llama justo antes de crear la orden (paso 5), así que las ventas de una misma tienda se numeran de a una desde ese paso hasta guardarse, y las de otras tiendas no se esperan. Una venta que falla suelta el candado sin gastar el número. Todas las ventas toman los candados en el mismo orden (sucursal → tienda → variantes), así que no se traban entre ellas. `getLastSaleNumberData` queda solo para el número que muestra el POS antes de cobrar.
+> - **Sin bucle de reintentos:** `withSaleNumberRetry` pasó a ser `withOrderReplayGuard` (`features/sales/utils/with-order-replay-guard.ts`), que distingue el duplicado por sus columnas. Si es `clientReferenceId`, devuelve la venta que ganó. Si es `mpPaymentId` (dos cajas con el mismo pago a la vez), corre la venta una vez más: la verificación ya ve el pago usado y responde "Ese pago de Mercado Pago ya se usó en otra venta.", u offline la guarda con el aviso `MP_NOT_VERIFIED`. Cualquier otro duplicado sale tal cual. Mercado Pago se consulta una sola vez por venta, salvo ese caso. Se borraron `MAX_POS_ORDER_CREATE_RETRIES` y el `MAX_RETRIES` de la tienda.
+> - **Columnas del duplicado con Prisma 7:** con `@prisma/adapter-pg`, el error `P2002` no trae `meta.target`. Las columnas vienen en `meta.driverAdapterError.cause.constraint.fields`, con los nombres de la base (`store_id`, `sale_number`); se confirmó con un choque real. El helper `uniqueViolationFields` / `isUniqueViolationOn` (`features/global/utils/unique-violation.ts`) las lee y, si no están, usa `meta.target`.
+>
+> **Tests:** `__tests__/features/sales/sale-number-concurrency.integration.test.ts` corre contra la base. Tiene 2 casos: 5 ventas a la vez salen con números seguidos y una consulta a Mercado Pago cada una; y el mismo pago en dos cajas termina en una venta y "ya se usó" en la otra, pasando por el choque real de `mp_payment_id`. También hay unitarios: `with-order-replay-guard.test.ts` (8) y `__tests__/features/global/utils/unique-violation.test.ts` (5). Siguen pasando `mp-payment-verification`, `cash-simple-sale`, `offline-replay`, `order-replay-alias-snapshot`, `expired-handover-and-closed-branch`, `create-pos-order.data`, `reserved-units` y `order-replay-side-effects`.
+>
 > **Notas:**
-> - ⏳ **Verificado 2026-10-31:** sigue igual. `getLastSaleNumberData` corre antes de la transacción (`create-order-transaction.service.ts:139`) y la verificación de pagos de Mercado Pago del POS también (`:145`), así que cada reintento de `withSaleNumberRetry` vuelve a llamar a Mercado Pago.
-> - ⏳ **Hallazgo (2026-10-31):** `with-sale-number-retry.ts` trata cualquier `P2002` como choque de número, también el de `OrderPayment.mpPaymentId` (un pago de MP ya usado). Se reintenta hasta el máximo y al final sale el error de Prisma, en vez de "este pago ya se usó".
+> - ✅ **Hallazgo (2026-10-31), el error de un pago de MP ya usado:** la auditoría decía que terminaba en el error de Prisma. En realidad, el reintento volvía a verificar, veía el pago ya guardado y respondía "ya se usó", pero de casualidad y con una consulta de más a Mercado Pago. Ahora es a propósito (arriba).
+> - ✅ **Hallazgo (2026-10-31), `meta.target` vacío en otros tres lugares:** por lo mismo de Prisma 7 había tres casos rotos:
+>   - `cancel-order.service.ts`: la segunda de dos cancelaciones a la vez no se reconocía como "ya cancelada".
+>   - `create-user.service.ts`: el usuario repetido al registrarse no se detectaba.
+>   - `action-wrapper.ts`: el mensaje decía "field".
+>
+>   Los tres usan ahora el helper. El test de cancelación (`cancel-order-concurrency.test.ts`) arma el error como lo manda el adaptador; antes lo simulaba con `target` y por eso no lo detectaba.
+> - ℹ️ El mensaje genérico de `actionWrapper` ahora nombra la columna de la base (`store_id`), no el campo de Prisma.
+> - ℹ️ Los tests con `vitest` de `features/**/__tests__` no los corre ningún comando del repo: `bun test` no tiene `vi.mock` y `vitest.config.ts` solo tiene el proyecto de Storybook. El de cancelación y `shipping-computation.test.ts` se corrieron a mano con una configuración temporal y pasan.
+> - 🧪 **Falta probar:** manual, sección M31 (U).
 
 - *Técnico:* con varias cajas a la vez, se reintenta la operación entera, incluida la llamada a Mercado Pago. Además, cualquier error de duplicado se trata como choque de número.
 
@@ -1115,7 +1129,7 @@ Antes **no**: ganaba la que deja el precio más bajo (`compute-effective-price.t
 > 5. ✅ **Bloque 3, reservas y concurrencia:** C4 (vencimiento de reservas), M1, M2, M4, M23 y límite de pedidos o captcha (`sales-block3-reservations-and-abuse.md`). 🧪 Falta la prueba manual.
 > 6. ✅ **Lotes:** A7, A8, A9 y A10, y después M9-M14. 🧪 Falta la prueba manual.
 > 7. ✅ **A1-MP, devoluciones parciales por Mercado Pago** (agregado 2026-10-31): fases 1, 2 y 3. 🧪 Falta la prueba manual y en sandbox.
-> 8. ⏳ **El resto**, por impacto en el negocio. Ya hechos: M3, M5-M8, M15-M17, M20-M22, M25, M27-M30 y M32. Quedan M31, D5-D7 y los bajos (ver "Qué queda" en el Tablero).
+> 8. ⏳ **El resto**, por impacto en el negocio. Ya hechos: M3, M5-M8, M15-M17, M20-M22, M25 y M27-M32. Quedan D5-D7 y los bajos (ver "Qué queda" en el Tablero).
 
 Lista original (2026-10-28):
 
