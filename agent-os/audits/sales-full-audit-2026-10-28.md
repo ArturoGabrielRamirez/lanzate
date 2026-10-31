@@ -161,9 +161,9 @@ La tienda con medios manuales (transferencia, efectivo al retirar) funciona, per
 | Stock sin vencimiento | 🟡 | 🟢 | Venta y devolución sólidas. Fallaban la edición de producto (C5), las devoluciones parciales (A1) y las reservas que no vencen (C4): resueltas. |
 | Lotes con vencimiento | 🟡 | 🟢 | El orden de consumo es correcto y la devolución vuelve al mismo lote. Los casos de borde (reclamos, bajas y altas con varias sucursales) se resolvieron en A7-A10 y M9-M14. |
 | Promociones | 🟢 | 🟢 | Cálculo correcto y el mismo en todos lados. Se suman según D1. Quedan D5, D6 y dos bajos. |
-| Medios de pago (POS) | 🟢 | 🟢 | Validación completa en el servidor, también "Pagar después" (M17). Queda M30 (copia del alias). |
+| Medios de pago (POS) | 🟢 | 🟢 | Validación completa en el servidor, también "Pagar después" (M17). Una venta repetida no repite nada y guarda el alias que usó (M30). |
 | Medios de pago (tienda / Mercado Pago) | 🔴 | 🟡 | Cobro, avisos, reintentos y aislamiento resueltos en los bloques 1-3 y A1-MP. Falta el sandbox y configurar el entorno. Un recargo que cambia antes de confirmar se rechaza (M22). |
-| Guardado de órdenes | 🟢/🟡 | 🟢 | Atómico y con montos exactos. Las carreras de devoluciones (A2) y cancelaciones (M4) y los presupuestos (M5) están resueltos; quedan M30 y M31. |
+| Guardado de órdenes | 🟢/🟡 | 🟢 | Atómico y con montos exactos. Las carreras de devoluciones (A2) y cancelaciones (M4) y los presupuestos (M5) están resueltos, y las ventas repetidas también (M30); queda M31. |
 
 ---
 
