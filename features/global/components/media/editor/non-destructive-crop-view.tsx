@@ -1,18 +1,14 @@
 'use client'
 
-import { ArrowLeft, Check } from 'lucide-react'
+import { ArrowLeft, Check, Maximize2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useState, useRef, useCallback } from 'react'
-import ReactCrop, {
-  centerCrop,
-  makeAspectCrop,
-  type Crop,
-  type PercentCrop,
-} from 'react-image-crop'
+import ReactCrop, { type Crop, type PercentCrop } from 'react-image-crop'
 import 'react-image-crop/dist/ReactCrop.css'
 
 import { Button } from '@/features/global/components/button/button'
 import type { CropCoords, NonDestructiveCropViewProps } from '@/features/global/types/media.types'
+import { getLargestCenteredCrop } from '@/features/global/utils/media/get-largest-centered-crop'
 
 /**
  * Convert stored CropCoords → react-image-crop PercentCrop for display.
@@ -44,20 +40,16 @@ function percentCropToCoords(crop: PercentCrop): CropCoords {
 }
 
 /**
- * Build a centered, aspect-ratio-locked default crop that covers 90% of the image.
+ * The crop the dialog starts with: with a locked aspect ratio, the biggest one that fits in the
+ * image (a locked crop of a logo that is not square can never cover it all, so it starts as close
+ * as it can get); without one, 90% of the image.
  */
 function buildDefaultCrop(
   aspectRatio: number | undefined,
   imgW: number,
   imgH: number,
 ): PercentCrop {
-  if (aspectRatio) {
-    return centerCrop(
-      makeAspectCrop({ unit: '%', width: 90 }, aspectRatio, imgW, imgH),
-      imgW,
-      imgH,
-    )
-  }
+  if (aspectRatio) return getLargestCenteredCrop(aspectRatio, imgW, imgH)
   return { unit: '%', x: 5, y: 5, width: 90, height: 90 }
 }
 
@@ -101,6 +93,18 @@ export function NonDestructiveCropView({
     [aspectRatio, initialCoords],
   )
 
+  // The biggest selection the image allows (with a locked aspect ratio, the biggest that fits in it)
+  const handleMaximize = useCallback(() => {
+    const img = imgRef.current
+    if (!img) return
+
+    const maximum: PercentCrop = aspectRatio
+      ? getLargestCenteredCrop(aspectRatio, img.naturalWidth, img.naturalHeight)
+      : { unit: '%', x: 0, y: 0, width: 100, height: 100 }
+    setCrop(maximum)
+    setCompletedCrop(maximum)
+  }, [aspectRatio])
+
   const handleConfirm = useCallback(() => {
     if (!completedCrop || completedCrop.width === 0 || completedCrop.height === 0) return
     onComplete(percentCropToCoords(completedCrop))
@@ -108,8 +112,9 @@ export function NonDestructiveCropView({
 
   return (
     <div className="flex-1 min-h-0 flex flex-col gap-4">
-      {/* Crop area */}
-      <div className="flex items-center justify-center flex-1 min-h-0 overflow-auto">
+      {/* Crop area. The padding gives room to the drag handles, which stick out of the image by a few
+          pixels when the selection touches its edges (without it they made the area scroll) */}
+      <div className="flex items-center justify-center flex-1 min-h-0 overflow-auto p-2">
         <ReactCrop
           crop={crop}
           onChange={(_, pct) => setCrop(pct)}
@@ -133,6 +138,10 @@ export function NonDestructiveCropView({
 
       {/* Confirm / Cancel */}
       <div className="flex items-center justify-end gap-2 pt-2 border-t shrink-0">
+        <Button variant="outline" onClick={handleMaximize} type="button" className="mr-auto">
+          <Maximize2 className="w-4 h-4 mr-1" />
+          {t('maximize')}
+        </Button>
         <Button variant="destructive" onClick={onCancel} type="button">
           <ArrowLeft className="w-4 h-4 mr-1" />
           {t('cancel')}
