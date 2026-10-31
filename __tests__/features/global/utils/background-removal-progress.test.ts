@@ -66,6 +66,24 @@ describe('advanceBackgroundRemovalProgress – first time, with the download', (
     expect(state.percent).toBe(BG_REMOVAL_DOWNLOAD_SHARE);
   });
 
+  it('is already "processing" once every reported file is complete, before the first compute step', () => {
+    // Loading the model into memory takes a while even when it comes from the cache
+    const state = run([
+      ['fetch:/models/isnet', 100, 100],
+      ['fetch:/wasm/ort', 40, 40],
+    ]);
+
+    expect(state.stage).toBe('processing');
+  });
+
+  it('goes back to "downloading" if a new file is reported after the others were complete', () => {
+    const complete = run([['fetch:/models/isnet', 100, 100]]);
+    const next = run([['fetch:/wasm/ort', 10, 400]], complete);
+
+    expect(complete.stage).toBe('processing');
+    expect(next.stage).toBe('downloading');
+  });
+
   it('then processes in the rest of the bar and ends at 100', () => {
     const downloaded = run([['fetch:/models/isnet', 100, 100]]);
     const decoded = run([['compute:decode', 0, 4]], downloaded);

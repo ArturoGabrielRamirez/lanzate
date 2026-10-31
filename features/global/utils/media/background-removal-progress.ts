@@ -32,6 +32,10 @@ function computeFraction(current: number, total: number): number {
  * downloaded, the download takes the first BG_REMOVAL_DOWNLOAD_SHARE % of the bar and processing
  * the rest; when nothing was, processing takes the whole bar.
  *
+ * The stage is "downloading" only while bytes are still missing: once every reported file is
+ * complete, what follows (loading the model into memory, which takes seconds even when it comes from
+ * the cache) is already "processing".
+ *
  * The result never goes back (the expected size grows as new files are reported) and unknown keys
  * leave the state as it was.
  */
@@ -51,7 +55,7 @@ export function advanceBackgroundRemovalProgress(
     return {
       downloads,
       percent: Math.max(state.percent, Math.round(fraction * BG_REMOVAL_DOWNLOAD_SHARE)),
-      stage: 'downloading',
+      stage: fraction < 1 ? 'downloading' : 'processing',
     }
   }
 
