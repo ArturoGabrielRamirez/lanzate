@@ -10,6 +10,8 @@ import { MediaUploadZone } from '@/features/global/components/media/gallery/medi
 import { useMediaManager } from '@/features/global/hooks/media/use-media-manager'
 import { useStepValidation } from '@/features/global/multi-step-form/hooks'
 import type { CropCoords } from '@/features/global/types/media.types'
+import { canEditMediaItem } from '@/features/global/utils/media/can-edit-media-item'
+import { isOwnStorageUrl } from '@/features/global/utils/media/is-own-storage-url'
 import { PRODUCT_IMAGE_CONFIG, PRODUCT_MAX_IMAGES } from '@/features/products/constants'
 import { useCreateProductContext } from '@/features/products/hooks'
 import type { MediaStepProps } from '@/features/products/types/components'
@@ -58,21 +60,23 @@ export function MediaStep({ entityId, deferDeletion = false }: MediaStepProps) {
   const hasItems = manager.items.length > 0
   const isAtLimit = manager.items.length >= PRODUCT_MAX_IMAGES
 
-  // ── Re-crop state ────────────────────────────────────────────────────────────
-  // Tracks which item (by id) currently has the crop dialog open.
+  // ── Edit state for images that are already uploaded ──────────────────────────
+  // Tracks which item (by id) has the frame / background dialog open.
   const [cropTargetId, setCropTargetId] = useState<string | null>(null)
 
   const cropTargetItem = cropTargetId
     ? manager.items.find((i) => i.id === cropTargetId) ?? null
     : null
 
-  const handleOpenCrop = useCallback((itemId: string) => {
-    setCropTargetId(itemId)
-  }, [])
-
   const handleCropDialogOpenChange = useCallback((open: boolean) => {
     if (!open) setCropTargetId(null)
   }, [])
+
+  // The background can only be removed from files of our storage (others cannot be downloaded)
+  const handleBackgroundRemoved = (file: File) => {
+    if (cropTargetId) manager.replaceItem(cropTargetId, file)
+    setCropTargetId(null)
+  }
 
   const handleCropCoordsComplete = useCallback(
     (coords: CropCoords) => {
@@ -105,7 +109,13 @@ export function MediaStep({ entityId, deferDeletion = false }: MediaStepProps) {
     else manager.addFiles([editedFile])
   }
 
-  const handleOpenEditor = (itemId: string) => void manager.openEditor(itemId)
+  // One edit button per image: an uploaded one opens frame + background removal, one that still
+  // has its file opens the editor (crop + background removal)
+  const handleEdit = (itemId: string) => {
+    const item = manager.items.find((i) => i.id === itemId)
+    if (item?.status === 'uploaded') setCropTargetId(itemId)
+    else void manager.openEditor(itemId)
+  }
 
   return (
     <div className="flex flex-col gap-4 p-4">
@@ -113,8 +123,8 @@ export function MediaStep({ entityId, deferDeletion = false }: MediaStepProps) {
         <MediaGrid
           items={manager.items}
           onRemove={manager.removeItem}
-          onEdit={handleOpenEditor}
-          onCrop={handleOpenCrop}
+          onEdit={handleEdit}
+          canEdit={(item) => item.status === 'uploaded' || canEditMediaItem(item)}
           onReorder={manager.reorder}
           onSetPrimary={manager.setPrimary}
           columns={3}
@@ -159,14 +169,16 @@ export function MediaStep({ entityId, deferDeletion = false }: MediaStepProps) {
         />
       )}
 
-      {/* Non-destructive re-crop dialog (for already-uploaded images) */}
+      {/* Frame (coordinates only) + background removal (new file) for already-uploaded images */}
       {cropTargetItem && cropTargetItem.status === 'uploaded' && (
         <ImageEditorDialog
           open={!!cropTargetId}
           onOpenChange={handleCropDialogOpenChange}
           imageFile={null}
-          onEditComplete={() => {}}
+          onEditComplete={handleBackgroundRemoved}
           imageUrl={cropTargetItem.url}
+          initialCropCoords={cropTargetItem.cropCoords}
+          enableBackgroundRemoval={isOwnStorageUrl(cropTargetItem.url)}
           enableNonDestructiveCrop
           onCropCoordsComplete={handleCropCoordsComplete}
           aspectRatio={PRODUCT_IMAGE_CONFIG.aspectRatio}

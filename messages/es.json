@@ -5828,7 +5828,8 @@
       "titleCrop": "Recortar imagen",
       "titleBgRemoval": "Quitar fondo",
       "tabCrop": "Recortar",
-      "tabBgRemoval": "Quitar fondo"
+      "tabBgRemoval": "Quitar fondo",
+      "tabFrame": "Encuadre"
     },
     "gallery": {
       "removeImage": "Eliminar imagen",
@@ -5838,9 +5839,10 @@
       "uploadError": "Error al subir",
       "statusPending": "Pendiente",
       "setPrimary": "Establecer como principal",
-      "moveUp": "Mover arriba",
-      "moveDown": "Mover abajo",
-      "cropImage": "Recortar imagen"
+      "moveUp": "Mover antes",
+      "moveDown": "Mover después",
+      "moreActions": "Más acciones",
+      "close": "Cerrar"
     },
     "canvasEditor": {
       "erase": "Borrar",

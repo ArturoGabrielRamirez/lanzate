@@ -498,8 +498,6 @@ export interface MediaItemProps {
   onMoveDown?: () => void
   onSetPrimary?: () => void
   disabled?: boolean
-  /** Called when the user confirms a re-crop via the crop icon button on this item. */
-  onCrop?: () => void
 }
 
 export interface MediaUploadZoneProps {
