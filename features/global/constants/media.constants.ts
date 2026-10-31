@@ -55,11 +55,17 @@ export const CROP_MIN_WIDTH = 50;
 export const CROP_MIN_HEIGHT = 50;
 
 // ─── Background removal progress ─────────────────────────────────────────────
-/** Simulated progress target before real AI processing begins (%). */
-export const BG_REMOVAL_PROGRESS_TARGET = 90;
-export const BG_REMOVAL_PROGRESS_INCREMENT = 1;
-/** Interval between progress ticks during simulation (ms). */
-export const BG_REMOVAL_PROGRESS_TICK_MS = 100;
+/**
+ * Share of the progress bar (%) that downloading the AI model takes, when it has to be downloaded
+ * (the first time). Processing takes the rest; when the model is already cached, all of it.
+ */
+export const BG_REMOVAL_DOWNLOAD_SHARE = 70;
+/**
+ * How far along the processing part of the bar (0 to 1) each step the library reports is:
+ * decode, inference started, mask, encode and done. Inference is by far the longest and reports
+ * nothing while it runs, so the bar waits at its start until the mask step.
+ */
+export const BG_REMOVAL_COMPUTE_STEPS = [0, 0.3, 0.9, 0.95, 1] as const;
 /** Duration to show 100% progress before transitioning to editor (ms). */
 export const BG_REMOVAL_COMPLETION_DELAY_MS = 300;
 

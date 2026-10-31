@@ -1,15 +1,15 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import { useState, useCallback, useRef } from 'react'
+import { useState, useCallback } from 'react'
 
-import {
-  BG_REMOVAL_COMPLETION_DELAY_MS,
-  BG_REMOVAL_PROGRESS_INCREMENT,
-  BG_REMOVAL_PROGRESS_TARGET,
-  BG_REMOVAL_PROGRESS_TICK_MS,
-} from '@/features/global/constants/media.constants'
+import { BG_REMOVAL_COMPLETION_DELAY_MS } from '@/features/global/constants/media.constants'
+import type { BackgroundRemovalStage } from '@/features/global/types/background-removal-progress.types'
 import type { UseBackgroundRemoverReturn } from '@/features/global/types/media.types'
+import {
+  advanceBackgroundRemovalProgress,
+  INITIAL_BACKGROUND_REMOVAL_PROGRESS,
+} from '@/features/global/utils/media/background-removal-progress'
 
 /**
  * useBackgroundRemover — AI-powered background removal hook.
@@ -17,12 +17,10 @@ import type { UseBackgroundRemoverReturn } from '@/features/global/types/media.t
  * Uses @imgly/background-removal with a dynamic import so the heavy WASM
  * model is not included in the initial bundle.
  *
- * Progress strategy:
- * 1. Simulated 0→90%: 100ms ticks that animate the progress bar during model load,
- *    giving users visual feedback even before the AI starts working.
- * 2. setTimeout(0) to yield the event loop and let React paint the 90% state.
- * 3. Real AI processing from 90% → done.
- * 4. 100% shown for 300ms before transitioning to editor.
+ * Progress is the real one: the library reports `progress(key, current, total)` while it
+ * downloads its model (first time only) and while it processes, and
+ * advanceBackgroundRemovalProgress turns those reports into one percentage and a stage
+ * ("downloading" or "processing"). 100% is shown for 300ms before transitioning to the editor.
  *
  * @example
  * const { isProcessing, progress, previewUrl, removeBackground, cleanup } = useBackgroundRemover()
@@ -32,54 +30,32 @@ export function useBackgroundRemover(): UseBackgroundRemoverReturn {
   const t = useTranslations('media.backgroundRemover')
   const [isProcessing, setIsProcessing] = useState(false)
   const [progress, setProgress] = useState(0)
+  const [stage, setStage] = useState<BackgroundRemovalStage>('idle')
   const [error, setError] = useState<string | null>(null)
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
   const [processedBlob, setProcessedBlob] = useState<Blob | null>(null)
-
-  const progressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const removeBackground = useCallback(async (imageFile: File) => {
     setIsProcessing(true)
     setError(null)
     setProgress(0)
+    setStage('idle')
 
-    if (progressTimerRef.current) {
-      clearTimeout(progressTimerRef.current)
-      progressTimerRef.current = null
-    }
+    let progressState = INITIAL_BACKGROUND_REMOVAL_PROGRESS
 
     try {
-      // Phase 1: Animated 0→90% to give visual feedback during model loading
-      await new Promise<void>((resolve) => {
-        let currentProgress = 0
+      // The library is loaded on demand: its WASM runtime is not part of the initial bundle
+      const { removeBackground: removeBackgroundFn } = await import('@imgly/background-removal')
 
-        const animateProgress = () => {
-          if (currentProgress >= BG_REMOVAL_PROGRESS_TARGET) {
-            setProgress(BG_REMOVAL_PROGRESS_TARGET)
-            if (progressTimerRef.current) {
-              clearTimeout(progressTimerRef.current)
-              progressTimerRef.current = null
-            }
-            resolve()
-            return
-          }
-
-          currentProgress += BG_REMOVAL_PROGRESS_INCREMENT
-          setProgress(currentProgress)
-          progressTimerRef.current = setTimeout(animateProgress, BG_REMOVAL_PROGRESS_TICK_MS)
-        }
-
-        animateProgress()
+      const blob = await removeBackgroundFn(imageFile, {
+        progress: (key, current, total) => {
+          progressState = advanceBackgroundRemovalProgress(progressState, key, current, total)
+          setProgress(progressState.percent)
+          setStage(progressState.stage)
+        },
       })
 
-      // Phase 2: Yield event loop so React paints the 90% state + spinner
-      await new Promise((resolve) => setTimeout(resolve, 0))
-
-      // Phase 3: Run the AI model (may briefly block the thread)
-      const { removeBackground: removeBackgroundFn } = await import('@imgly/background-removal')
-      const blob = await removeBackgroundFn(imageFile)
-
-      // Phase 4: Show 100% briefly, then expose result
+      // Show 100% briefly, then expose the result
       setProgress(100)
       await new Promise((resolve) => setTimeout(resolve, BG_REMOVAL_COMPLETION_DELAY_MS))
 
@@ -88,11 +64,6 @@ export function useBackgroundRemover(): UseBackgroundRemoverReturn {
       setProcessedBlob(blob)
     } catch (err) {
       console.error('useBackgroundRemover: error removing background', err)
-
-      if (progressTimerRef.current) {
-        clearTimeout(progressTimerRef.current)
-        progressTimerRef.current = null
-      }
 
       setError(t('processingError'))
     } finally {
@@ -103,20 +74,17 @@ export function useBackgroundRemover(): UseBackgroundRemoverReturn {
   const cleanup = useCallback(() => {
     if (previewUrl) URL.revokeObjectURL(previewUrl)
 
-    if (progressTimerRef.current) {
-      clearTimeout(progressTimerRef.current)
-      progressTimerRef.current = null
-    }
-
     setPreviewUrl(null)
     setProcessedBlob(null)
     setProgress(0)
+    setStage('idle')
     setError(null)
   }, [previewUrl])
 
   return {
     isProcessing,
     progress,
+    stage,
     error,
     previewUrl,
     processedBlob,

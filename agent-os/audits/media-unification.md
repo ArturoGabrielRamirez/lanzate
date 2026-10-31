@@ -93,3 +93,6 @@ Opciones a estudiar (no se resolvió; el usuario pidió analizarlo con más calm
 
 Cualquiera de estas va en una rama aparte (`refactor/banner-crop-guide`), después de la rama 4 o entre medio si molesta mucho.
 
+## 8. Hallazgo nuevo al probar la rama 2 (2026-10-31): el pincel no pintaba
+Al probar en el navegador, ni "Borrar" ni "Restaurar" cambiaban nada. `useCanvasEditor.drawOnCanvas` calculaba la posición del mouse con `getBoundingClientRect()` del canvas de trabajo (`compareCanvasRef`), que está dentro de un contenedor `hidden` y mide 0×0: la escala daba infinito y el trazo caía fuera del canvas. Además el canvas que se ve en la pestaña "Editar detalles" es una tercera copia que solo se redibuja al re-renderizar. Se corrigió en `fix/background-remover-restore-and-progress` (el mouse se mide contra el canvas sobre el que se dibuja y se refresca ese canvas en cada trazo). Conviene tenerlo en cuenta en la rama 4: tres canvas para una sola imagen es frágil.
+

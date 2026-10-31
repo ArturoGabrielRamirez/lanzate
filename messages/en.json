@@ -5800,6 +5800,7 @@
       "cancel": "Cancel",
       "removeBackground": "Remove background with AI",
       "processing": "Processing with AI...",
+      "downloadingModel": "Downloading the AI model...",
       "progress": "Progress",
       "firstTimeHint": "First time may take longer while the AI model loads",
       "tabCompare": "Compare",
@@ -5844,7 +5845,7 @@
       "zoomOut": "Zoom out",
       "loadingEditor": "Loading editor...",
       "eraseHint": "Click and drag to erase background areas",
-      "restoreHint": "Click and drag to restore removed areas"
+      "restoreHint": "Click and drag to bring back what was removed from the original image"
     },
     "mediaField": {
       "cameraTitle": "Take photo"

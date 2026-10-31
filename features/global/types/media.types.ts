@@ -1,4 +1,5 @@
 import type { MessageValues } from '@/features/global/types'
+import type { BackgroundRemovalStage } from '@/features/global/types/background-removal-progress.types'
 
 import type { Dispatch, RefObject, SetStateAction } from 'react'
 
@@ -261,7 +262,10 @@ export interface UseCanvasEditorReturn {
 
 export interface UseBackgroundRemoverReturn {
   isProcessing: boolean
+  /** Real progress of the run, 0 to 100 (see advanceBackgroundRemovalProgress). */
   progress: number
+  /** Downloading the AI model (first time only) or processing the image. */
+  stage: BackgroundRemovalStage
   error: string | null
   processedBlob: Blob | null
   previewUrl: string | null

@@ -27,7 +27,7 @@ import { Label } from '@/features/shadcn/components/ui/label'
  *
  * Features:
  * - Erase mode: removes pixels with destination-out composite
- * - Restore mode: restores pixels from original history[0]
+ * - Restore mode: gives back pixels of the original photo (background included) under the brush
  * - Undo/Redo (up to 20 history states)
  * - Reset: reverts to history[0] (the original processed image)
  * - Brush size slider

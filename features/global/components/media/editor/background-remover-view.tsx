@@ -18,13 +18,14 @@ import type { BackgroundRemoverViewProps } from '@/features/global/types/media.t
 import { optimizeCanvas } from '@/features/global/utils/media/image-processing'
 import { Label } from '@/features/shadcn/components/ui/label'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/features/shadcn/components/ui/tabs'
+import { cn } from '@/features/shadcn/utils/cn'
 
 /**
  * BackgroundRemoverView — consolidated AI background removal + editing UI.
  *
  * State machine:
  * 1. Initial  — shows original thumbnail + "Quitar fondo" button
- * 2. Processing — animated progress bar (0→100%)
+ * 2. Processing — real progress bar (0→100%): downloading the AI model the first time, then processing
  * 3. Editor   — tabs: Compare (original vs. processed) | Edit (canvas tools)
  *
  * Uses useBackgroundRemover for the AI processing and useCanvasEditor for
@@ -41,6 +42,7 @@ export function BackgroundRemoverView({ file, onComplete, onCancel }: Background
   const editor = useCanvasEditor({
     previewUrl: remover.previewUrl,
     processedBlob: remover.processedBlob,
+    originalFile: file,
   })
 
   // Create object URL for the original image (for the compare view)
@@ -114,7 +116,9 @@ export function BackgroundRemoverView({ file, onComplete, onCancel }: Background
       {remover.isProcessing && (
         <div className="flex flex-col items-center gap-4 py-8">
           <Spinner size="xl" className="text-primary" />
-          <p className="text-sm font-medium">{t('processing')}</p>
+          <p className="text-sm font-medium">
+            {remover.stage === 'downloading' ? t('downloadingModel') : t('processing')}
+          </p>
           {/* Progress bar */}
           <div className="w-full max-w-xs">
             <div className="flex justify-between text-xs text-muted-foreground mb-1">
@@ -122,15 +126,22 @@ export function BackgroundRemoverView({ file, onComplete, onCancel }: Background
               <span>{remover.progress}%</span>
             </div>
             <div className="w-full h-2 bg-muted rounded-full overflow-hidden">
+              {/* While processing, the library reports nothing for a while (the inference itself), so
+                  the bar pulses to show it is alive instead of looking stuck */}
               <div
-                className="h-full bg-primary rounded-full transition-all duration-200"
+                className={cn(
+                  'h-full bg-primary rounded-full transition-all duration-200',
+                  remover.stage === 'processing' && 'animate-pulse',
+                )}
                 style={{ width: `${remover.progress}%` }}
               />
             </div>
           </div>
-          <p className="text-xs text-muted-foreground text-center max-w-xs">
-            {t('firstTimeHint')}
-          </p>
+          {remover.stage !== 'processing' && (
+            <p className="text-xs text-muted-foreground text-center max-w-xs">
+              {t('firstTimeHint')}
+            </p>
+          )}
         </div>
       )}
 
