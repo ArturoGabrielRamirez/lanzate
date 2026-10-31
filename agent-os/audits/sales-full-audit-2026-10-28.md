@@ -466,7 +466,7 @@ Los avisos solo quedan en el detalle de la orden.
 
 **M19 — Un reembolso hecho desde el panel de Mercado Pago se ignora** si antes hubo un intento de reembolso fallido (`process-mp-order-payment-webhook.service.ts:89-96` no filtra por estado). ✅ Resuelto en el bloque 1: la devolución sale del total devuelto que informa Mercado Pago, menos lo ya registrado como `SUCCEEDED`. También cubre las devoluciones parciales del panel, que antes nunca se registraban.
 
-**M20 — Un reembolso puede quedar asociado al pago de otra orden u otra tienda** (`create-order-refund.service.ts:53` no valida `orderPaymentId`).
+**M20 — Un reembolso puede quedar asociado al pago de otra orden u otra tienda** (`create-order-refund.service.ts:53` no valida `orderPaymentId`). ✅ Resuelto: `createOrderRefundAction` y `createOrderRefundService` ya no reciben `orderPaymentId`. Ninguna pantalla lo mandaba, así que un reembolso cargado a mano nunca queda asociado a un pago. Los de Mercado Pago siguen por `processMpRefundService`, que busca el pago por su cuenta. En la base no había ningún reembolso asociado al pago de otra orden.
 
 **M21 — Guardar la configuración de medios de pago les cambia los IDs.**
 - Borra y recrea todo (`update-branch-payment-methods.data.ts:87-88`), así que un checkout abierto falla.
