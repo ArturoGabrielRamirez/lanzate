@@ -1,3 +1,4 @@
+import { PRODUCT_EXPIRY_ERROR_MESSAGES } from '@/features/product-expiry/constants/messages';
 import { LOW_STOCK_DEFAULT_THRESHOLD } from '@/features/products/constants';
 import { PRODUCT_ERROR_MESSAGES } from '@/features/products/constants/messages';
 import { createVariantInitialBatchData } from '@/features/products/data/create-variant-initial-batch.data';
@@ -23,6 +24,13 @@ export async function createFullProductData(
     input: CreateFullProductInput
 ): Promise<ProductWithAllRelations> {
     const tracksExpiry = input.basicInfo.tracksExpiry ?? false;
+
+    // An unlimited product never deducts, so its initial lotes would freeze —
+    // the form forces tracked stock when vencimiento is on; this is the server
+    // side (sales-full-audit-2026-10-28.md, M14)
+    if (tracksExpiry && input.basicInfo.trackInventory === false && (input.variants ?? []).some((v) => v.initialBatch)) {
+        throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.UNLIMITED_STOCK_WITH_LOTS);
+    }
 
     const product = await prisma.$transaction(async (tx) => {
         // 0. Every initial lote goes to a live branch of this store

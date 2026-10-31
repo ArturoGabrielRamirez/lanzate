@@ -29,6 +29,7 @@ export const PRODUCT_EXPIRY_ERROR_MESSAGES = {
   CREDITED_QUANTITY_EXCEEDS_BATCH: 'errors.productExpiry.creditedQuantityExceedsBatch',
   PRODUCT_HAS_UNTRACKED_STOCK: 'errors.productExpiry.productHasUntrackedStock',
   PRODUCT_HAS_ACTIVE_BATCHES: 'errors.productExpiry.productHasActiveBatches',
+  UNLIMITED_STOCK_WITH_LOTS: 'errors.productExpiry.unlimitedStockWithLots',
   PRODUCT_NOT_TRACKING_EXPIRY: 'errors.productExpiry.productNotTrackingExpiry',
   CORRECTED_QUANTITY_REQUIRED: 'errors.productExpiry.correctedQuantityRequired',
   CREATE_FAILED: 'errors.productExpiry.createFailed',

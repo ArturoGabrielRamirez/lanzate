@@ -917,6 +917,7 @@
       "creditedQuantityExceedsBatch": "The credited quantity cannot exceed the batch quantity.",
       "productHasUntrackedStock": "At some branch, this product's stock doesn't match its batches. Adjust that stock to zero before enabling expiry tracking, then add it as batches.",
       "productHasActiveBatches": "Can't disable: the product has batches with active stock. Deplete them or set them to zero from Expiry before disabling expiry tracking.",
+      "unlimitedStockWithLots": "Can't switch to unlimited stock: the product tracks expiry and still has units in stock or in batches. Deplete them or set them to zero from Expiry first.",
       "productNotTrackingExpiry": "This product doesn't have expiry tracking enabled. Enable it before adding batches.",
       "createFailed": "Failed to create batch",
       "actionFailed": "Failed to perform action on batch",

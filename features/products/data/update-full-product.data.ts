@@ -1,3 +1,4 @@
+import type { PrismaTransactionClient } from '@/features/global/types';
 import { PRODUCT_EXPIRY_ERROR_MESSAGES } from '@/features/product-expiry/constants/messages';
 import { getActiveBatchQuantitySumData } from '@/features/product-expiry/data/get-active-batch-quantity-sum.data';
 import { hasUndeclaredStockData } from '@/features/product-expiry/data/has-undeclared-stock.data';
@@ -7,6 +8,35 @@ import { archiveOrDeleteVariantData } from '@/features/products/data/archive-or-
 import type { UpdateFullProductInput, ProductWithAllRelations } from '@/features/products/types/product.types';
 import { resolveAttributeDefinition } from '@/features/products/utils/resolve-attribute-definition';
 import { prisma } from '@/lib/prisma';
+
+/**
+ * Units a product (or one variant) still holds, in stock rows or in lotes.
+ *
+ * Guards "Stock ilimitado" on products that track expiry: the stock of those
+ * lives in lotes, and going unlimited would drop the stock rows and leave the
+ * lotes frozen (untracked sales never deduct). The form already locks the
+ * switch; this is the server side. A variant with nothing left can still go
+ * unlimited — the create form allows unlimited variants in expiry products.
+ */
+async function hasUnitsInStockOrLots(
+    tx: PrismaTransactionClient,
+    where: { productId: string } | { variantId: string },
+): Promise<boolean> {
+    const lots = await tx.productBatch.aggregate({
+        where: { ...where, quantity: { gt: 0 } },
+        _sum: { quantity: true },
+    });
+    if ((lots._sum.quantity ?? 0) > 0) return true;
+
+    const stock = await tx.variantInventory.aggregate({
+        where: {
+            quantity: { gt: 0 },
+            variant: 'productId' in where ? { productId: where.productId } : { id: where.variantId },
+        },
+        _sum: { quantity: true },
+    });
+    return (stock._sum.quantity ?? 0) > 0;
+}
 
 /**
  * Update Full Product Data Function
@@ -49,6 +79,18 @@ export async function updateFullProductData(
                             throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.PRODUCT_HAS_ACTIVE_BATCHES);
                         }
                     }
+                }
+            }
+
+            // "Stock ilimitado" for the whole product while it tracks expiry
+            // (sales-full-audit-2026-10-28.md, M14) — see hasUnitsInStockOrLots
+            if (input.basicInfo.trackInventory === false) {
+                const finalTracksExpiry = input.basicInfo.tracksExpiry ?? (await tx.product.findUnique({
+                    where: { id: productId },
+                    select: { tracksExpiry: true },
+                }))?.tracksExpiry ?? false;
+                if (finalTracksExpiry && await hasUnitsInStockOrLots(tx, { productId })) {
+                    throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.UNLIMITED_STOCK_WITH_LOTS);
                 }
             }
 
@@ -222,6 +264,10 @@ export async function updateFullProductData(
 
                 if (variant.trackInventory === false) {
                     if (existingMatch) {
+                        // Expiry products: same rule as the product-level check above (M14)
+                        if (stockFromLotsOnly && await hasUnitsInStockOrLots(tx, { variantId })) {
+                            throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.UNLIMITED_STOCK_WITH_LOTS);
+                        }
                         for (const inv of currentStock) {
                             if (inv.quantity === 0) continue;
                             await tx.inventoryMovement.create({

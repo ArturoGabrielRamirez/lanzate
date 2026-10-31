@@ -14,6 +14,7 @@
 import { Prisma } from '@prisma/client'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, setDefaultTimeout } from 'bun:test'
 
+import { PRODUCT_EXPIRY_ERROR_MESSAGES } from '@/features/product-expiry/constants/messages'
 import { PRODUCT_ERROR_MESSAGES } from '@/features/products/constants/messages'
 import { getVariantStockOverviewData } from '@/features/products/data/get-variant-stock-overview.data'
 import { updateFullProductData } from '@/features/products/data/update-full-product.data'
@@ -192,6 +193,58 @@ describe('updateFullProductData — never rewrites existing stock', () => {
     const movements = await prisma.inventoryMovement.findMany({ where: { variantId }, orderBy: { quantityDelta: 'asc' } })
     expect(movements.map((m) => m.quantityDelta)).toEqual([-5, -3])
     expect(movements.every((m) => m.type === 'MANUAL_ADJUSTMENT')).toBe(true)
+  })
+
+  // M14: "Stock ilimitado" on an expiry product would drop its stock rows and
+  // freeze its lotes — the form locks the switch, the server rejects it too
+  describe('unlimited stock on a product that tracks expiry', () => {
+    async function createExpiryProductWithLot(quantity: number) {
+      const product = await createProduct({ [mainBranchId]: quantity }, { tracksExpiry: true })
+      await prisma.productBatch.create({
+        data: {
+          storeId,
+          productId: product.productId,
+          variantId: product.variantId,
+          branchId: mainBranchId,
+          quantity,
+          expiryDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+          receivedAt: new Date(),
+        },
+      })
+      return product
+    }
+
+    it('rejects a variant switching to unlimited while it has units in lotes, and leaves everything as it was', async () => {
+      const { productId, variantId, sku } = await createExpiryProductWithLot(4)
+
+      const error = await rejectionOf(
+        updateFullProductData(productId, { variants: [{ id: variantId, sku, price: 1000, trackInventory: false }] }, userId)
+      )
+
+      expect(error).toBe(PRODUCT_EXPIRY_ERROR_MESSAGES.UNLIMITED_STOCK_WITH_LOTS)
+      expect(await stockByBranch(variantId)).toEqual({ [mainBranchId]: 4 })
+      const variant = await prisma.productVariant.findUniqueOrThrow({ where: { id: variantId } })
+      expect(variant.trackInventory).toBe(true)
+    })
+
+    it('rejects the whole product switching to unlimited while it has units in lotes', async () => {
+      const { productId } = await createExpiryProductWithLot(2)
+
+      const error = await rejectionOf(updateFullProductData(productId, { basicInfo: { trackInventory: false } }, userId))
+
+      expect(error).toBe(PRODUCT_EXPIRY_ERROR_MESSAGES.UNLIMITED_STOCK_WITH_LOTS)
+      const product = await prisma.product.findUniqueOrThrow({ where: { id: productId } })
+      expect(product.trackInventory).toBe(true)
+    })
+
+    it('lets a variant with nothing left go unlimited', async () => {
+      const { productId, variantId, sku } = await createProduct({}, { tracksExpiry: true })
+
+      await updateFullProductData(productId, { variants: [{ id: variantId, sku, price: 1000, trackInventory: false }] }, userId)
+
+      const variant = await prisma.productVariant.findUniqueOrThrow({ where: { id: variantId } })
+      expect(variant.trackInventory).toBe(false)
+    })
   })
 })
 
