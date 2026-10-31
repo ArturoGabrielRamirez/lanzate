@@ -11,7 +11,7 @@ Horarios en UTC. Argentina es UTC−3: `0 3 * * *` = 00:00 hora argentina.
 | Crons de Vercel (`vercel.json`) | 7 | Vercel → rutas `app/api/...` |
 | Ruta de cron sin programar | 1 | `/api/ai/evict` |
 | pg_cron en Supabase (SQL puro) | 1 activo | Postgres de Supabase |
-| pg_cron en Supabase que llaman a Vercel (cada 10 min) | 2 documentados, **no instalados** | Supabase → rutas `app/api/...` |
+| pg_cron en Supabase que llaman a Vercel (cada 10 min) | 3 documentados, **no instalados** | Supabase → rutas `app/api/...` |
 | Webhooks entrantes | 3 | Mercado Pago, Meta (WhatsApp), Meta (Facebook Login) |
 | Callbacks OAuth que hay que registrar | 1 | Mercado Pago Connect |
 | Edge Functions de Supabase | 1 (`feed-socket`), **no está en el repo** | Supabase |
@@ -67,6 +67,7 @@ Documentados en `agent-os/audits/sales-block1-mp-webhooks.md` → "Supabase pg_c
 |---|---|---|
 | `reconcile-mp-payments` | `*/10 * * * *` | `https://<dominio>/api/sales/reconcile-mp-payments` |
 | `expire-reservations` | `*/10 * * * *` | `https://<dominio>/api/sales/expire-reservations` |
+| `revalidate-campaigns` | `*/10 * * * *` | `https://<dominio>/api/storefront/revalidate-campaigns` |
 
 **Estado: no instalados** en el proyecto conectado (solo existe `process-pending-deletions`). Las extensiones ya están: `pg_cron 1.6`, `pg_net 0.14.0`, `supabase_vault 0.3.1`.
 
@@ -74,6 +75,24 @@ Documentados en `agent-os/audits/sales-block1-mp-webhooks.md` → "Supabase pg_c
 **Necesita:** el mismo valor de `MP_RECONCILE_SECRET` cargado en Vercel y guardado en Vault con `vault.create_secret('<secreto>', 'mp_reconcile_secret')`.
 
 Hasta que estén, un pago de MP cuyo aviso no llegó o una reserva vencida pueden quedar sin resolver hasta el respaldo diario de Vercel (05:00 / 05:30 UTC).
+
+`revalidate-campaigns` (M28) regenera las páginas de la tienda pública de las tiendas con una campaña que empezó o terminó en los últimos 15 minutos. No tiene cron de Vercel: sin pg_cron, las páginas se regeneran solas cada 10 minutos (`revalidate = 600`). SQL, con el mismo secreto:
+
+```sql
+select cron.schedule(
+  'revalidate-campaigns',
+  '*/10 * * * *',
+  $$
+  select net.http_get(
+    url := 'https://<dominio>/api/storefront/revalidate-campaigns',
+    headers := jsonb_build_object(
+      'x-internal-secret',
+      (select decrypted_secret from vault.decrypted_secrets where name = 'mp_reconcile_secret')
+    )
+  );
+  $$
+);
+```
 
 ## 4. Webhooks entrantes
 

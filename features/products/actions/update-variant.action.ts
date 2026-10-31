@@ -14,6 +14,7 @@ import { getVariantDiffSnapshotData } from '@/features/products/data/get-variant
 import { checkVariantOwnershipData } from '@/features/products/data/product-queries.data';
 import { updateVariantData } from '@/features/products/data/update-variant.data';
 import type { UpdateVariantInput } from '@/features/products/types/edit-variant-form.types';
+import { revalidateStorefront } from '@/features/storefront/services/revalidate-storefront.service';
 import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service';
 
 /**
@@ -54,6 +55,7 @@ export async function updateVariantAction(
     });
 
     revalidatePath('/[locale]/(private)/stores/[subdomain]/products/[productId]');
+    await revalidateStorefront({ storeId });
 
     return formatSuccess(PRODUCT_SUCCESS_MESSAGES.VARIANT_UPDATED, { updated: true });
   });

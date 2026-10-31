@@ -34,7 +34,8 @@ import { getStorePublicDataAction } from '@/features/stores/actions';
 
 import type { Metadata } from 'next';
 
-export const revalidate = 3600;
+// ISR backstop (M28): campaign and product changes regenerate the store on demand, and stock is read live (M25)
+export const revalidate = 600;
 
 export async function generateMetadata({
   params,

@@ -234,7 +234,9 @@ export default async function ProductDetailPage({
 }
 
 /**
- * Enable ISR for product pages
- * Revalidate every hour to keep prices and inventory fresh
+ * ISR backstop. Stock is read live in the browser (M25) and campaign/product
+ * changes regenerate the store's pages on demand (M28); this only bounds how
+ * stale a page can get if a campaign starts or ends by date and the scheduled
+ * revalidation isn't running.
  */
-export const revalidate = 3600; // 1 hour in seconds
+export const revalidate = 600; // 10 minutes in seconds

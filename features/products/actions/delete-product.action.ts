@@ -9,6 +9,7 @@ import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
 import { PRODUCT_ERROR_MESSAGES, PRODUCT_SUCCESS_MESSAGES } from '@/features/products/constants';
 import { deleteProductService } from '@/features/products/services';
+import { revalidateStorefront } from '@/features/storefront/services/revalidate-storefront.service';
 import { isStoreOwnerPendingDeletionData } from '@/features/stores/data/is-store-owner-pending-deletion.data';
 import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service';
 
@@ -55,6 +56,7 @@ export async function deleteProductAction(productId: string, storeId: string) {
     });
 
     revalidatePath('/[locale]/dashboard/[storeSlug]/products');
+    await revalidateStorefront({ storeId });
 
     return formatSuccess(PRODUCT_SUCCESS_MESSAGES.DELETE, { deleted: true });
   });

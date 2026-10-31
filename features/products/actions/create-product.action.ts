@@ -22,6 +22,7 @@ import type {
   CreateFullProductInput,
   ProductWithAllRelations,
 } from '@/features/products/types/product.types';
+import { revalidateStorefront } from '@/features/storefront/services/revalidate-storefront.service';
 import { isStoreOwnerPendingDeletionData } from '@/features/stores/data/is-store-owner-pending-deletion.data';
 import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service';
 
@@ -113,6 +114,7 @@ export async function createProductAction(input: CreateFullProductInput) {
     revalidatePath('/[locale]/dashboard/[storeSlug]/products');
     // Products and Vencimientos: the initial lotes are created with the product (A9)
     revalidatePath('/[locale]/(private)/stores/[subdomain]/products', 'layout');
+    await revalidateStorefront({ storeId: input.storeId });
 
     return formatSuccess(PRODUCT_SUCCESS_MESSAGES.CREATE, product);
   });

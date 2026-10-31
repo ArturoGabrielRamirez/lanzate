@@ -9,6 +9,7 @@ import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
 import { PRODUCT_ERROR_MESSAGES, PRODUCT_SUCCESS_MESSAGES } from '@/features/products/constants';
 import { deleteVariantService } from '@/features/products/services/delete-variant.service';
+import { revalidateStorefront } from '@/features/storefront/services/revalidate-storefront.service';
 import { isStoreOwnerPendingDeletionData } from '@/features/stores/data/is-store-owner-pending-deletion.data';
 import { requireStoreAccessForActionBySubdomain } from '@/features/stores/services/require-store-access.service';
 
@@ -33,6 +34,7 @@ export async function deleteVariantAction(variantId: string, subdomain: string) 
     });
 
     revalidatePath('/[locale]/(private)/stores/[subdomain]/products/[productId]');
+    await revalidateStorefront({ subdomain });
 
     if (result.convertedToSimple) {
       return formatSuccess(PRODUCT_SUCCESS_MESSAGES.CONVERTED_TO_SIMPLE, { convertedToSimple: true });
