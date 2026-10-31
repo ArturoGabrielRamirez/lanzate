@@ -1,14 +1,13 @@
 import type { StoreMembershipLookup } from '@/features/global/types/media-ownership.types'
+import { storeExistsData } from '@/features/stores/data/store-exists.data'
 import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service'
-import { prisma } from '@/lib/prisma'
 
 /**
  * What the user is to the store `storeId` for the media actions. requireStoreAccessForAction throws
  * when the store is closed or the user is not part of it, which is "not a member" here.
  */
 export const lookupStoreMembership: StoreMembershipLookup = async (storeId, userId) => {
-  const store = await prisma.store.findUnique({ where: { id: storeId }, select: { id: true } })
-  if (!store) return { exists: false }
+  if (!(await storeExistsData(storeId))) return { exists: false }
 
   try {
     const { isOwner } = await requireStoreAccessForAction(storeId, userId)

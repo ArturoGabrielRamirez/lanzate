@@ -12,6 +12,7 @@ export { countUserStoresData } from '@/features/stores/data/count-user-stores.da
 export { findStoreBySubdomainData } from '@/features/stores/data/find-store-by-subdomain.data';
 export { getOwnedStoreBySubdomainData } from '@/features/stores/data/get-owned-store-by-subdomain.data';
 export { getOwnedStoreByIdData } from '@/features/stores/data/get-owned-store-by-id.data';
+export { storeExistsData } from '@/features/stores/data/store-exists.data';
 export { deleteStoreData } from '@/features/stores/data/delete-store.data';
 export { getStoreProductsPreviewData } from '@/features/stores/data/get-store-products-preview.data';
 export { countStoreBranchesData } from '@/features/stores/data/count-store-branches.data';
