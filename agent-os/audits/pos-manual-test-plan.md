@@ -856,11 +856,11 @@ Detalle: `agent-os/audits/sales-m27-checkout-selection-reset.md`.
 
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |
 |---|---|---|---|---|
-| L.1 | Precios cambiaron | En la tienda, agregá una Remera y andá al checkout. Elegí **Norte** y **envío**, completá la dirección y elegí el medio de pago. En la otra pestaña pausá la promo. Confirmá el pedido | Sale "los precios cambiaron" y el resumen muestra el precio sin promo. Siguen elegidos Norte, envío, la dirección y el medio de pago. No aparece aviso de sucursal | |
-| L.2 | Reintento | Con L.1 hecha, volvé a confirmar | El pedido se crea en Norte, con envío y al precio nuevo | |
-| L.3 | Entrar y elegir rápido | Recargá el checkout y, apenas aparecen las sucursales, elegí Norte y envío | La elección no vuelve sola a Centro / retiro | |
-| L.4 | Sucursal sin stock | En el checkout con Norte elegido, dejá en 0 el stock de Norte desde el panel. Cambiá la cantidad de la Remera en el carrito | Queda elegida Centro y aparece el aviso "La sucursal o el tipo de entrega que elegiste ya no está disponible…". Al elegir otra sucursal o entrega, el aviso se va | |
-| L.5 | Ya no ofrece envío | Con Norte y envío elegidos, apagá el envío en Norte. Cambiá la cantidad en el carrito | Sigue Norte, pasa a retiro, desaparece el paso de dirección y aparece el aviso | |
+| N.1 | Precios cambiaron | En la tienda, agregá una Remera y andá al checkout. Elegí **Norte** y **envío**, completá la dirección y elegí el medio de pago. En la otra pestaña pausá la promo. Confirmá el pedido | Sale "los precios cambiaron" y el resumen muestra el precio sin promo. Siguen elegidos Norte, envío, la dirección y el medio de pago. No aparece aviso de sucursal | |
+| N.2 | Reintento | Con N.1 hecha, volvé a confirmar | El pedido se crea en Norte, con envío y al precio nuevo | |
+| N.3 | Entrar y elegir rápido | Recargá el checkout y, apenas aparecen las sucursales, elegí Norte y envío | La elección no vuelve sola a Centro / retiro | |
+| N.4 | Sucursal sin stock | En el checkout con Norte elegido, dejá en 0 el stock de Norte desde el panel. Cambiá la cantidad de la Remera en el carrito | Queda elegida Centro y aparece el aviso "La sucursal o el tipo de entrega que elegiste ya no está disponible…". Al elegir otra sucursal o entrega, el aviso se va | |
+| N.5 | Ya no ofrece envío | Con Norte y envío elegidos, apagá el envío en Norte. Cambiá la cantidad en el carrito | Sigue Norte, pasa a retiro, desaparece el paso de dirección y aparece el aviso | |
 
 ---
 
