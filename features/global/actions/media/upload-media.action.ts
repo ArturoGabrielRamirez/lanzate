@@ -10,7 +10,7 @@ import { fireLog } from '@/features/global/utils/fire-log'
 import { formatError, formatSuccess } from '@/features/global/utils/format-response'
 import { canManageMedia } from '@/features/global/utils/media/can-manage-media'
 import { buildStoragePath, getBucket } from '@/features/global/utils/media/storage-paths'
-import { lookupStoreMembership } from '@/features/stores/services/lookup-store-membership.service'
+import { lookupMediaFolderMembership } from '@/features/global/services/lookup-media-folder-membership.service'
 import { createClient } from '@/lib/supabase/server'
 
 /**
@@ -42,7 +42,7 @@ export async function uploadMediaAction(formData: FormData) {
       return formatError(GLOBAL_MEDIA_MESSAGES.INVALID_UPLOAD_TYPE, { uploadType })
     }
 
-    if (!(await canManageMedia(uploadType as UploadMediaInput['uploadType'], entityId, dbUser.id, lookupStoreMembership))) {
+    if (!(await canManageMedia(uploadType as UploadMediaInput['uploadType'], entityId, dbUser.id, lookupMediaFolderMembership))) {
       return formatError(GLOBAL_MEDIA_MESSAGES.PERMISSION_DENIED)
     }
 

@@ -10,7 +10,7 @@ import { formatError, formatSuccess } from '@/features/global/utils/format-respo
 import { canManageMedia } from '@/features/global/utils/media/can-manage-media'
 import { extractEntityIdFromPath, extractFilePathFromUrl } from '@/features/global/utils/media/extract-file-path'
 import { getBucket } from '@/features/global/utils/media/storage-paths'
-import { lookupStoreMembership } from '@/features/stores/services/lookup-store-membership.service'
+import { lookupMediaFolderMembership } from '@/features/global/services/lookup-media-folder-membership.service'
 import { createClient } from '@/lib/supabase/server'
 
 /**
@@ -34,7 +34,7 @@ export async function deleteMediaAction({ url, uploadType }: DeleteMediaInput) {
 
     // The first folder of the path is the id of whoever owns the file (the user or the store)
     const entityId = extractEntityIdFromPath(storagePath)
-    if (!(await canManageMedia(uploadType, entityId, dbUser.id, lookupStoreMembership))) {
+    if (!(await canManageMedia(uploadType, entityId, dbUser.id, lookupMediaFolderMembership))) {
       return formatError(GLOBAL_MEDIA_MESSAGES.PERMISSION_DENIED)
     }
 

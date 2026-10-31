@@ -93,7 +93,7 @@ export const CHECKERBOARD_BG_STYLE = {
  * How the server checks that the person owns what they upload or delete, from the entityId that
  * is the first folder of every storage path:
  * - `user`: the entityId is the user's own id.
- * - `store`: the entityId is a store id and the person is its owner or an employee.
+ * - `store`: the entityId is a store id (or the id of one of its products, which is where the edit form puts product images) and the person is its owner or an employee.
  * - `store-owner`: the entityId is a store id and the person is its owner (logo and banner). A
  *   folder that is not a store (the store creation form uploads before the store exists) is allowed.
  * - `unchecked`: the entityId is not an id that can be tied to the person (payment QR folders
