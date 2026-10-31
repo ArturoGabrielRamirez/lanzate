@@ -486,6 +486,10 @@ Los avisos solo quedan en el detalle de la orden.
 
 **M23 — Un pago de Mercado Pago sobre un pedido cancelado queda "cobrado" sin aviso a nadie.** Tampoco hay ninguna notificación cuando un pedido online se paga. ✅ Resuelto en el bloque 3: se registra con la nota `PAID_AFTER_CANCEL`, sin descontar stock. Además, la notificación `ORDER_PAID` avisa cuando se paga un pedido online.
 
+**M32 — Se podían leer los datos de cobro de una sucursal de otra tienda** (encontrado el 2026-10-31, durante M21). ✅ Resuelto el mismo día.
+- *Técnico:* `getBranchPaymentMethodsAction` y `getAllBranchPaymentMethodsAction` verificaban el permiso sobre `storeId` (`can_manage_branches`) y después leían el `branchId` recibido sin cruzarlos. Ahora `isStoreBranchData` (`features/stores/data/is-store-branch.data.ts`) exige que la sucursal sea de esa tienda; si no, "sucursal no encontrada". Es el mismo control que ya tenía el guardado (`docs/branch-create.md` #68). Test: `__tests__/features/stores/branch-payment-methods-read-ownership.test.ts`.
+- *En simple:* quien maneja las sucursales de su tienda podía ver el alias, CBU, titular, CUIT, alias MP, link y nota interna de otra tienda con solo conocer el ID de una de sus sucursales.
+
 **M24 — Los cupones de efectivo (Rapipago, Pago Fácil) no están excluidos.** ✅ Resuelto en el bloque 2: toda preferencia, de la tienda y del QR del POS, excluye `ticket` y `atm`. Si el cupón vence, el pedido queda abierto con la mercadería apartada.
 
 ### Tienda online (experiencia del comprador)
