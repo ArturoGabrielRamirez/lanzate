@@ -21,6 +21,7 @@ import { validateVariantAvailabilityData } from '@/features/sales/data/validate-
 import { pricePosCartService } from '@/features/sales/services/price-pos-cart.service'
 import type { CreateOrderTransactionInput, PosOrderResult } from '@/features/sales/types'
 import type { OfflineSaleWarning } from '@/features/sales/types/pos-order-rules.types'
+import { checkPayLaterAllowed } from '@/features/sales/utils/check-pay-later-allowed'
 import { checkPaymentMethodsAllowed } from '@/features/sales/utils/check-payment-methods-allowed'
 import { createOrderEventData } from '@/features/sales/utils/create-order-event-data'
 import { detectPriceChanges } from '@/features/sales/utils/detect-price-changes'
@@ -66,6 +67,8 @@ import { prisma } from '@/lib/prisma'
  *    apart, enabled methods, each method's surcharge on what it covers (point 14).
  *    Offline replays record warnings instead of throwing. Storefront orders take
  *    the surcharge of the method the buyer chose (snapshot in selectedPaymentMethod).
+ *    checkPayLaterAllowed (M17) — with "Envíos/retiros sin pago" off, no UNPAID
+ *    sale and no reservation without a seña; PREORDER is always rejected.
  *
  * ─── Transaction steps (always run) ───────────────────────────────────────
  *
@@ -336,6 +339,23 @@ export async function createOrderTransaction({
         throw new PosOrderError(ORDER_ERROR_MESSAGES.PAYMENT_METHOD_NOT_ENABLED, { method: offendingMethod })
       }
       warnings.push({ code: 'METHOD_NOT_ENABLED', method: offendingMethod })
+    }
+
+    // "Envíos/retiros sin pago" off (M17): no UNPAID sale and no reservation
+    // without a seña. PREORDER never comes from the POS screen, offline included.
+    const payLaterViolation = checkPayLaterAllowed({
+      checkoutMode,
+      payments: paymentResult.payments,
+      payLaterEnabled: context.settings.payLaterEnabled,
+    })
+    if (payLaterViolation === 'PREORDER') throw new PosOrderError(ORDER_ERROR_MESSAGES.PREORDER_NOT_AVAILABLE)
+    if (payLaterViolation === 'UNPAID') {
+      if (!moment.offline) throw new PosOrderError(ORDER_ERROR_MESSAGES.PAY_LATER_NOT_ENABLED)
+      warnings.push({ code: 'PAY_LATER_NOT_ENABLED' })
+    }
+    if (payLaterViolation === 'RESERVED_WITHOUT_DEPOSIT') {
+      if (!moment.offline) throw new PosOrderError(ORDER_ERROR_MESSAGES.RESERVATION_DEPOSIT_REQUIRED)
+      warnings.push({ code: 'RESERVATION_WITHOUT_DEPOSIT' })
     }
 
     // 5. Create the Order record

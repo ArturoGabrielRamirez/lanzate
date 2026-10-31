@@ -204,11 +204,22 @@ export function PosCheckoutFormContent({
     [values.payments]
   )
 
+  // DB default = true → optimistic while loading; the server checks it anyway (M17)
+  const payLaterEnabled = checkoutSettings?.payLaterEnabled !== false
+
+  // "Pagar después" turned off while it was the chosen mode (settings arrived
+  // after the cashier picked it, or were reloaded after a rejection): back to PAID
+  useEffect(() => {
+    if (!payLaterEnabled && values.checkoutMode === 'UNPAID') setValues({ checkoutMode: 'PAID' })
+  }, [payLaterEnabled, values.checkoutMode, setValues])
+
   const isBalanced = Math.abs(allocatedTotal - orderTotal) < 0.01
   const isOver = allocatedTotal > orderTotal + 0.01
+  // Without "pagar después", a reservation needs a seña (M17)
+  const needsDeposit = !payLaterEnabled && values.checkoutMode === 'RESERVED' && allocatedTotal <= 0
   const isPaymentValid =
     !modeRequiresPayment ||
-    ['RESERVED', 'PREORDER'].includes(values.checkoutMode) ||
+    (['RESERVED', 'PREORDER'].includes(values.checkoutMode) && !needsDeposit) ||
     (values.payments.length > 0 && (isBalanced || isOver))
 
   const isDelivery = effectiveFulfillmentType === 'DELIVERY'
@@ -430,8 +441,6 @@ export function PosCheckoutFormContent({
     [canSubmit, showConfirm]
   )
 
-  const payLaterEnabled = checkoutSettings?.payLaterEnabled !== false
-
   // 1-3 — switch checkout mode. 2 (UNPAID) is blocked when payLaterEnabled is false.
   useHotkeys('1', (e) => { e.preventDefault(); if (!showConfirm) setValues({ checkoutMode: CHECKOUT_MODES_ORDER[0] }) }, { enableOnFormTags: false }, [showConfirm])
   useHotkeys('2', (e) => { e.preventDefault(); if (!showConfirm && payLaterEnabled) setValues({ checkoutMode: CHECKOUT_MODES_ORDER[1] }) }, { enableOnFormTags: false }, [showConfirm, payLaterEnabled])
@@ -523,6 +532,11 @@ export function PosCheckoutFormContent({
             {belowMinimum && (
               <p className="text-xs text-amber-600 dark:text-amber-400 w-full text-center">
                 {t('store.sales.pos.minimumOrderWarning', { amount: formatCurrency(checkoutSettings!.minimumOrderAmount!) })}
+              </p>
+            )}
+            {needsDeposit && (
+              <p className="text-xs text-amber-600 dark:text-amber-400 w-full text-center">
+                {t('store.sales.pos.checkout.depositRequired')}
               </p>
             )}
             {isNotesRequired && !isNotesFilled && (

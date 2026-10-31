@@ -41,15 +41,17 @@ import { requireStoreAccessForAction } from '@/features/stores/services/require-
  *
  * 'UNPAID'
  *   Orden guardada abierta. Sin movimiento de stock. Sin pago registrado.
+ *   Requiere "Envíos/retiros sin pago" (payLaterEnabled, M17).
  *   Resultado: lifecycleStatus=OPEN, paymentStatus=UNPAID
  *
  * 'RESERVED'
  *   Crea InventoryReservations. Opcionalmente acepta `payments[]` para registrar una seña.
+ *   Sin "Envíos/retiros sin pago", la seña es obligatoria (M17).
  *   Resultado: lifecycleStatus=OPEN, paymentStatus=UNPAID | PARTIALLY_PAID
  *
  * 'PREORDER'
- *   Para productos que aún no tienen stock en el local.
- *   Resultado: lifecycleStatus=OPEN, paymentStatus=PAID | UNPAID
+ *   Se rechaza (M17): la pantalla no lo ofrece y no hay forma de resolverlo
+ *   cuando llega stock (ver ALL_CHECKOUT_MODES).
  */
 export async function createPosOrderAction(
   input: PosOrderInput

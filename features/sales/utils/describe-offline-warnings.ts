@@ -49,6 +49,10 @@ export function describeOfflineWarnings(warnings: OfflineSaleWarning[]): Offline
             orders: warning.saleNumbers.map((n) => `#${n}`).join(', '),
           },
         }
+      case 'PAY_LATER_NOT_ENABLED':
+        return { key: 'payLaterNotEnabled', values: {} }
+      case 'RESERVATION_WITHOUT_DEPOSIT':
+        return { key: 'reservationWithoutDeposit', values: {} }
     }
   })
 }

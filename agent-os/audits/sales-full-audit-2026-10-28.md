@@ -468,6 +468,7 @@ Los avisos solo quedan en el detalle de la orden.
 > - Queda como estaba: el panel borra y vuelve a crear los medios en cada guardado, así que cambian sus ids. Si el local guarda mientras un comprador está pagando, su pedido se rechaza ("medio no habilitado") y tiene que volver a elegir.
 
 **M17 — "Pagar después" se controla solo en la pantalla**; el servidor acepta ventas UNPAID aunque esté apagado.
+- ✅ Resuelto 2026-10-31 (`sales-m17-pay-later-server.md`). Con "Envíos/retiros sin pago" apagado, el servidor rechaza "Pagar después" y también una reserva sin seña: la reserva del POS no vence, así que apartar sin cobrar era lo mismo, con la mercadería trabada. El pedido anticipado (PREORDER), oculto en la pantalla, ahora también se rechaza en el servidor siempre. Una venta sin conexión no se rechaza: se registra con aviso al dueño. La pantalla vuelve a "Pagado" si el ajuste se apaga y pide la seña al reservar. QA manual pendiente.
 
 **M18 — La página de seguimiento muestra instrucciones de un medio de pago que el comprador no eligió.** ✅ Resuelto en el bloque 2: salen de `selectedPaymentMethod`.
 - *Técnico:* toma el primer medio que no es Mercado Pago (`get-storefront-order-tracking.data.ts:55-76`).

@@ -53,6 +53,10 @@ export type OfflineSaleWarning =
   | { code: 'STOCK_SHORT'; productName: string; quantity: number }
   /** Units other orders had apartadas that this sale took (M6). */
   | { code: 'RESERVATIONS_UNCOVERED'; productName: string; quantity: number; saleNumbers: string[] }
+  /** A "pagar después" sale while the store has it turned off (M17). */
+  | { code: 'PAY_LATER_NOT_ENABLED' }
+  /** A reservation with no seña while the store has "pagar después" turned off (M17). */
+  | { code: 'RESERVATION_WITHOUT_DEPOSIT' }
 
 export interface ValidatePosPaymentsInput {
   checkoutMode: PosCheckoutMode
@@ -118,6 +122,16 @@ export interface OfflineMoment {
   /** The marker the device sent when it was ahead of the server by more than the tolerance (M7), else null. */
   clockAheadAt: Date | null
 }
+
+export interface CheckPayLaterAllowedInput {
+  checkoutMode: PosCheckoutMode
+  /** Payments that stand after validatePosPayments (a cash row that covers nothing is gone). */
+  payments: Array<{ amount: number }>
+  payLaterEnabled: boolean
+}
+
+/** Which "pay later" rule a sale breaks (M17), or null. */
+export type PayLaterViolation = 'PREORDER' | 'UNPAID' | 'RESERVED_WITHOUT_DEPOSIT' | null
 
 export interface CheckPaymentMethodsAllowedInput {
   payments: Array<{ method: string }>

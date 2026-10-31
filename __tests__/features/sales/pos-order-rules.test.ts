@@ -11,6 +11,8 @@
  * - resolveOfflineMoment: validates the offline marker and decides the moment
  *   campaigns are evaluated at (72 h cap).
  * - checkPaymentMethodsAllowed: same enabled-methods rule as the POS screen.
+ * - checkPayLaterAllowed: "Envíos/retiros sin pago" off → no UNPAID sale and no
+ *   reservation without a seña; PREORDER never (M17).
  * - posOrderSchema: QUOTE (presupuesto) is no longer an accepted checkout mode.
  */
 
@@ -19,6 +21,7 @@ import { describe, expect, it } from 'bun:test'
 import { ORDER_ERROR_MESSAGES, ORDER_VALIDATION_MESSAGES } from '@/features/sales/constants/messages'
 import { ACCOUNT_PAYMENT_AVAILABLE } from '@/features/sales/constants/payment-methods'
 import { posOrderSchema } from '@/features/sales/schemas/order-creation.schema'
+import { checkPayLaterAllowed } from '@/features/sales/utils/check-pay-later-allowed'
 import { checkPaymentMethodsAllowed } from '@/features/sales/utils/check-payment-methods-allowed'
 import { detectPriceChanges } from '@/features/sales/utils/detect-price-changes'
 import { getCashChange } from '@/features/sales/utils/payment-metadata.utils'
@@ -274,6 +277,33 @@ describe('checkPaymentMethodsAllowed', () => {
 
   it('rejects everything when the branch has no methods configured', () => {
     expect(checkPaymentMethodsAllowed({ payments: [{ method: 'CASH' }], branchMethods: [], fiadoEnabled: false, multiplePaymentsEnabled: false })).toBe('CASH')
+  })
+})
+
+describe('checkPayLaterAllowed (M17)', () => {
+  it('allows every mode but PREORDER while "pagar después" is on', () => {
+    for (const checkoutMode of ['PAID', 'UNPAID', 'RESERVED'] as const) {
+      expect(checkPayLaterAllowed({ checkoutMode, payments: [], payLaterEnabled: true })).toBeNull()
+    }
+  })
+
+  it('rejects PREORDER whatever the setting says', () => {
+    expect(checkPayLaterAllowed({ checkoutMode: 'PREORDER', payments: [{ amount: 100 }], payLaterEnabled: true })).toBe('PREORDER')
+    expect(checkPayLaterAllowed({ checkoutMode: 'PREORDER', payments: [], payLaterEnabled: false })).toBe('PREORDER')
+  })
+
+  it('rejects UNPAID while "pagar después" is off', () => {
+    expect(checkPayLaterAllowed({ checkoutMode: 'UNPAID', payments: [], payLaterEnabled: false })).toBe('UNPAID')
+  })
+
+  it('a reservation needs a seña while "pagar después" is off', () => {
+    expect(checkPayLaterAllowed({ checkoutMode: 'RESERVED', payments: [], payLaterEnabled: false })).toBe('RESERVED_WITHOUT_DEPOSIT')
+    expect(checkPayLaterAllowed({ checkoutMode: 'RESERVED', payments: [{ amount: 0 }], payLaterEnabled: false })).toBe('RESERVED_WITHOUT_DEPOSIT')
+    expect(checkPayLaterAllowed({ checkoutMode: 'RESERVED', payments: [{ amount: 0.01 }], payLaterEnabled: false })).toBeNull()
+  })
+
+  it('a paid sale is never affected', () => {
+    expect(checkPayLaterAllowed({ checkoutMode: 'PAID', payments: [{ amount: 800 }], payLaterEnabled: false })).toBeNull()
   })
 })
 
