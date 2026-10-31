@@ -3,10 +3,10 @@
 import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useState } from 'react'
 
-import { CameraDialog } from '@/features/global/components/media/camera/camera-dialog'
 import { ImageEditorDialog } from '@/features/global/components/media/editor/image-editor-dialog'
 import { MediaGrid } from '@/features/global/components/media/gallery/media-grid'
 import { MediaUploadZone } from '@/features/global/components/media/gallery/media-upload-zone'
+import { MediaManagerDialogs } from '@/features/global/components/media/media-manager-dialogs'
 import { useMediaManager } from '@/features/global/hooks/media/use-media-manager'
 import { useStepValidation } from '@/features/global/multi-step-form/hooks'
 import type { CropCoords } from '@/features/global/types/media.types'
@@ -96,19 +96,6 @@ export function MediaStep({ entityId, deferDeletion = false }: MediaStepProps) {
     [cropTargetId, manager.items, setValues],
   )
 
-  // ── Standard editor handlers ──────────────────────────────────────────────
-
-  const handleCameraCapture = (file: File) => {
-    manager.setCameraOpen(false)
-    manager.addFiles([file])
-  }
-
-  const handleEditorComplete = (editedFile: File) => {
-    manager.setEditorOpen(false)
-    if (manager.editorTarget) manager.replaceItem(manager.editorTarget.id, editedFile)
-    else manager.addFiles([editedFile])
-  }
-
   // One edit button per image: an uploaded one opens frame + background removal, one that still
   // has its file opens the editor (crop + background removal)
   const handleEdit = (itemId: string) => {
@@ -146,28 +133,13 @@ export function MediaStep({ entityId, deferDeletion = false }: MediaStepProps) {
         />
       )}
 
-      <CameraDialog
-        open={manager.cameraOpen}
-        onOpenChange={manager.setCameraOpen}
-        onCapture={handleCameraCapture}
-        title={t("cameraTitle")}
-        maxWidth={PRODUCT_IMAGE_CONFIG.maxWidth}
-        maxHeight={PRODUCT_IMAGE_CONFIG.maxHeight}
-        quality={PRODUCT_IMAGE_CONFIG.quality}
+      {/* Camera, and the crop + background removal editor of images that still have their file */}
+      <MediaManagerDialogs
+        manager={manager}
+        mediaConfig={PRODUCT_IMAGE_CONFIG}
+        enableCamera
+        cameraTitle={t("cameraTitle")}
       />
-
-      {/* Destructive crop + bg removal editor (local files, and uploaded ones downloaded first) */}
-      {manager.editorTarget?.file && (
-        <ImageEditorDialog
-          open={manager.editorOpen}
-          onOpenChange={manager.setEditorOpen}
-          imageFile={manager.editorTarget.file}
-          onEditComplete={handleEditorComplete}
-          aspectRatio={PRODUCT_IMAGE_CONFIG.aspectRatio}
-          enableCrop
-          enableBackgroundRemoval
-        />
-      )}
 
       {/* Frame (coordinates only) + background removal (new file) for already-uploaded images */}
       {cropTargetItem && cropTargetItem.status === 'uploaded' && (
