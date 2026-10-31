@@ -1,4 +1,5 @@
 import { Badge } from "@/features/global/components/badge/badge";
+import { ACCOUNT_PAYMENT_AVAILABLE } from "@/features/sales/constants/payment-methods";
 import { MissingConfigBadge } from "@/features/stores/components/missing-config-badge";
 import { METHOD_META } from "@/features/stores/constants/branch-payment-methods.constants";
 import type { PaymentMethodBadgeProps } from "@/features/stores/types/branch-payment-methods.types";
@@ -9,6 +10,9 @@ export function PaymentMethodBadge({
   tMethods,
   showWarning = false,
 }: PaymentMethodBadgeProps) {
+  // A saved cuenta corriente row stays in the DB but isn't shown while paused
+  if (method.method === "ACCOUNT" && !ACCOUNT_PAYMENT_AVAILABLE) return null;
+
   const isCustom = !!method.customKey;
   const { Icon, className } = METHOD_META[method.method];
   const name =

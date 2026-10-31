@@ -9,13 +9,15 @@ import {
   BaseCardHeader,
 } from "@/features/global/components/base-card";
 import { Item } from "@/features/global/components/item/item";
+import { ACCOUNT_PAYMENT_AVAILABLE } from "@/features/sales/constants/payment-methods";
 import { Skeleton } from "@/features/shadcn/components/ui/skeleton";
 
 const items = [
   { key: "multiplePayments", Icon: Layers },
   { key: "perBranchMethods", Icon: Building2 },
   { key: "payLater", Icon: Clock },
-  { key: "fiado", Icon: Handshake },
+  // Cuenta corriente paused, same as PaymentSettingsCard
+  ...(ACCOUNT_PAYMENT_AVAILABLE ? [{ key: "fiado", Icon: Handshake } as const] : []),
 ] as const;
 
 export function PaymentsPaymentSettingsSkeleton() {

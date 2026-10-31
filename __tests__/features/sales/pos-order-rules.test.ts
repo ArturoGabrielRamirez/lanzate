@@ -16,6 +16,7 @@
 import { describe, expect, it } from 'bun:test'
 
 import { ORDER_ERROR_MESSAGES } from '@/features/sales/constants/messages'
+import { ACCOUNT_PAYMENT_AVAILABLE } from '@/features/sales/constants/payment-methods'
 import { checkPaymentMethodsAllowed } from '@/features/sales/utils/check-payment-methods-allowed'
 import { detectPriceChanges } from '@/features/sales/utils/detect-price-changes'
 import { getCashChange } from '@/features/sales/utils/payment-metadata.utils'
@@ -236,7 +237,13 @@ describe('checkPaymentMethodsAllowed', () => {
 
   it('rejects ACCOUNT when fiado is disabled', () => {
     expect(checkPaymentMethodsAllowed({ payments: [{ method: 'ACCOUNT' }], branchMethods: methods, fiadoEnabled: false, multiplePaymentsEnabled: false })).toBe('ACCOUNT')
-    expect(checkPaymentMethodsAllowed({ payments: [{ method: 'ACCOUNT' }], branchMethods: methods, fiadoEnabled: true, multiplePaymentsEnabled: false })).toBeNull()
+    expect(checkPaymentMethodsAllowed({ payments: [{ method: 'ACCOUNT' }], branchMethods: methods, fiadoEnabled: true, multiplePaymentsEnabled: false }))
+      .toBe(ACCOUNT_PAYMENT_AVAILABLE ? null : 'ACCOUNT')
+  })
+
+  it('rejects ACCOUNT even with fiado on while cuenta corriente is paused', () => {
+    if (ACCOUNT_PAYMENT_AVAILABLE) return
+    expect(checkPaymentMethodsAllowed({ payments: [{ method: 'ACCOUNT' }], branchMethods: methods, fiadoEnabled: true, multiplePaymentsEnabled: false })).toBe('ACCOUNT')
   })
 
   it('rejects several payments when multiple payments are disabled', () => {
