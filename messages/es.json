@@ -5810,6 +5810,7 @@
       "cancel": "Cancelar",
       "removeBackground": "Quitar fondo con IA",
       "processing": "Procesando con IA...",
+      "downloadingModel": "Descargando el modelo de IA...",
       "progress": "Progreso",
       "firstTimeHint": "La primera vez puede demorar mientras se carga el modelo de IA",
       "tabCompare": "Comparar",
@@ -5854,7 +5855,7 @@
       "zoomOut": "Reducir zoom",
       "loadingEditor": "Cargando editor...",
       "eraseHint": "Hacé clic y arrastrá para borrar áreas del fondo",
-      "restoreHint": "Hacé clic y arrastrá para restaurar áreas eliminadas"
+      "restoreHint": "Hacé clic y arrastrá para devolver lo que se borró desde la imagen original"
     },
     "mediaField": {
       "cameraTitle": "Tomar foto"

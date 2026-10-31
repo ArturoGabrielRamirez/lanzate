@@ -93,3 +93,17 @@ Opciones a estudiar (no se resolvió; el usuario pidió analizarlo con más calm
 
 Cualquiera de estas va en una rama aparte (`refactor/banner-crop-guide`), después de la rama 4 o entre medio si molesta mucho.
 
+## 8. Hallazgo nuevo al probar la rama 2 (2026-10-31): el pincel no pintaba
+Al probar en el navegador, ni "Borrar" ni "Restaurar" cambiaban nada. `useCanvasEditor.drawOnCanvas` calculaba la posición del mouse con `getBoundingClientRect()` del canvas de trabajo (`compareCanvasRef`), que está dentro de un contenedor `hidden` y mide 0×0: la escala daba infinito y el trazo caía fuera del canvas. Además el canvas que se ve en la pestaña "Editar detalles" es una tercera copia que solo se redibuja al re-renderizar. Se corrigió en `fix/background-remover-restore-and-progress` (el mouse se mide contra el canvas sobre el que se dibuja y se refresca ese canvas en cada trazo). Conviene tenerlo en cuenta en la rama 4: tres canvas para una sola imagen es frágil.
+
+## 9. Lo que mostró la verificación de punta a punta (2026-10-31)
+Probado en el alta de producto real (subir → recortar → quitar fondo → "Usar imagen" → quitar). Funciona, y salieron tres cosas para las próximas ramas:
+1. **Cada archivo se sube dos veces en desarrollo.** El log del servidor muestra dos `uploadMediaAction` por imagen, con ~1 s de diferencia. `useMediaManager.addFiles` dispara las subidas **dentro** del actualizador de `setItems`; con `reactStrictMode` (modo desarrollo) React ejecuta los actualizadores dos veces, se crean dos juegos de items con ids distintos y se suben ambos, pero solo uno se queda en la lista. La subida del otro termina sin ningún item que la reciba y **el archivo queda huérfano en el storage**. En producción no hay doble ejecución, pero tener efectos secundarios dentro de un actualizador de estado es un error latente. Rama 3 o 4: mover el disparo de las subidas a un efecto o a un manejador, fuera del actualizador.
+2. **Los archivos cancelados quedan huérfanos** (ya anotado): la imagen se sube al elegirla, aunque después se cancele la creación. Sin limpieza general.
+3. **El borrado se ve como "no borrado" por el caché del CDN**: la URL pública responde 200 hasta una hora después de borrar (`cache-control: public, max-age=3600`), aunque el archivo ya no exista (con un parámetro nuevo responde 400). No es un fallo, pero conviene saberlo al probar.
+4. **El pincel no respondía al toque** (solo `onMouseDown/Move/Up`): resuelto en la misma rama con eventos de puntero (`onPointerDown/Move/Up/Cancel`), captura del puntero y `touch-action: none`. Probado con eventos de toque simulados; falta probarlo en un teléfono real.
+
+En la prueba se generaron 4 archivos de prueba en `product-images/` (2 duplicados por el punto 1); los 4 se borraron al terminar (dos por la interfaz y dos con `deleteMediaAction`), verificado en `storage.objects`.
+
+## 10. Ajustes tras probar la rama 2 (2026-10-31)
+El quitafondos se sentía trabado porque la inferencia corre en el hilo de la página: ahora va en un Web Worker y la barra avanza sola durante ese tramo. "Editar detalles" ya no scrollea (el canvas se adapta al alto del diálogo) y el pincel dibuja su tamaño sobre el cursor. Pendiente de probar en el diálogo real de alta de producto (620 px de alto) y en un teléfono.

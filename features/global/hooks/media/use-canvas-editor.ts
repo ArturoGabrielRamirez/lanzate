@@ -10,10 +10,49 @@ import {
   CANVAS_ZOOM_DEFAULT,
 } from '@/features/global/constants/media.constants'
 import type { EditMode, UseCanvasEditorReturn } from '@/features/global/types/media.types'
+import { mapPointerToCanvas } from '@/features/global/utils/media/canvas-pointer'
+import { getBrushRect, restoreBrushPatch } from '@/features/global/utils/media/restore-brush'
 
 interface UseCanvasEditorProps {
   previewUrl: string | null
   processedBlob: Blob | null
+  /** The photo the background was removed from: what the restore brush gives back. */
+  originalFile: File | null
+}
+
+/**
+ * Reads the original photo into pixels at the size of the work canvas, so the restore brush can
+ * copy from it. Resolves null when it cannot be read (the brush then falls back to the processed image).
+ */
+function readOriginalPixels(file: File, width: number, height: number): Promise<ImageData | null> {
+  return new Promise((resolve) => {
+    const url = URL.createObjectURL(file)
+    const image = new Image()
+
+    image.onload = () => {
+      try {
+        const canvas = document.createElement('canvas')
+        canvas.width = width
+        canvas.height = height
+        const ctx = canvas.getContext('2d', { willReadFrequently: true })
+        if (!ctx) {
+          resolve(null)
+          return
+        }
+        ctx.drawImage(image, 0, 0, width, height)
+        resolve(ctx.getImageData(0, 0, width, height))
+      } catch {
+        resolve(null)
+      } finally {
+        URL.revokeObjectURL(url)
+      }
+    }
+    image.onerror = () => {
+      URL.revokeObjectURL(url)
+      resolve(null)
+    }
+    image.src = url
+  })
 }
 
 /**
@@ -30,11 +69,15 @@ interface UseCanvasEditorProps {
  *
  * Modes:
  * - erase: destination-out composite operation removes pixels (makes them transparent)
- * - restore: pixel-by-pixel copy from history[0] (the original processed image)
+ * - restore: copies back the pixels of the ORIGINAL photo (background included) under the brush.
+ *   That is what lets it bring back what the model removed by mistake; the processed image alone
+ *   cannot, because those pixels are already transparent in it. Undo and reset still go back to
+ *   the processed image (history[0]).
  */
 export function useCanvasEditor({
   previewUrl,
   processedBlob,
+  originalFile,
 }: UseCanvasEditorProps): UseCanvasEditorReturn {
   const [editMode, setEditMode] = useState<EditMode>('none')
   const [brushSize, setBrushSize] = useState(CANVAS_BRUSH_SIZE_DEFAULT)
@@ -48,6 +91,8 @@ export function useCanvasEditor({
 
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const compareCanvasRef = useRef<HTMLCanvasElement>(null)
+  // Pixels of the original photo at the size of the canvas, for the restore brush
+  const originalPixelsRef = useRef<ImageData | null>(null)
 
   // ─── Load processed image into canvases ─────────────────────────────────────
   const loadImageToCanvas = useCallback(() => {
@@ -81,13 +126,20 @@ export function useCanvasEditor({
         setHistoryIndex(0)
         setCanvasDimensions({ width: canvas.width, height: canvas.height })
         setCanvasInitialized(true)
+
+        originalPixelsRef.current = null
+        if (originalFile) {
+          void readOriginalPixels(originalFile, canvas.width, canvas.height).then((pixels) => {
+            originalPixelsRef.current = pixels
+          })
+        }
       } catch (err) {
         console.error('useCanvasEditor: error loading image to canvas', err)
       }
     }
 
     img.src = previewUrl
-  }, [previewUrl])
+  }, [previewUrl, originalFile])
 
   useEffect(() => {
     if (!previewUrl || !processedBlob || canvasInitialized) return
@@ -106,19 +158,37 @@ export function useCanvasEditor({
     (
       e: React.MouseEvent<HTMLCanvasElement>,
       hiddenCanvas: HTMLCanvasElement,
-      visibleCanvas: HTMLCanvasElement
+      mirrorCanvas: HTMLCanvasElement
     ) => {
       if (editMode === 'none') return
 
       const hiddenCtx = hiddenCanvas.getContext('2d', { willReadFrequently: true })
-      const visibleCtx = visibleCanvas.getContext('2d', { willReadFrequently: true })
-      if (!hiddenCtx || !visibleCtx) return
+      const mirrorCtx = mirrorCanvas.getContext('2d', { willReadFrequently: true })
+      // The canvas the user is drawing on: it is the one on screen, so its box is the one the
+      // mouse position is measured against. The work canvas and its mirror live in a hidden
+      // container and have no box (0 x 0), so measuring against them drew nothing.
+      const displayCanvas = e.currentTarget
+      const displayCtx = displayCanvas.getContext('2d')
+      if (!hiddenCtx || !mirrorCtx || !displayCtx) return
 
-      const rect = visibleCanvas.getBoundingClientRect()
-      const scaleX = hiddenCanvas.width / rect.width
-      const scaleY = hiddenCanvas.height / rect.height
-      const x = (e.clientX - rect.left) * scaleX
-      const y = (e.clientY - rect.top) * scaleY
+      const point = mapPointerToCanvas(
+        e.clientX,
+        e.clientY,
+        displayCanvas.getBoundingClientRect(),
+        hiddenCanvas.width,
+        hiddenCanvas.height
+      )
+      if (!point) return
+      const { x, y } = point
+
+      // After every stroke the work canvas goes to the mirror (the compare view) and to the
+      // canvas on screen, so the user sees the brush while dragging, not only when it ends
+      const showResult = () => {
+        mirrorCtx.clearRect(0, 0, mirrorCanvas.width, mirrorCanvas.height)
+        mirrorCtx.drawImage(hiddenCanvas, 0, 0)
+        displayCtx.clearRect(0, 0, displayCanvas.width, displayCanvas.height)
+        displayCtx.drawImage(hiddenCanvas, 0, 0)
+      }
 
       if (editMode === 'erase') {
         hiddenCtx.globalCompositeOperation = 'destination-out'
@@ -126,34 +196,21 @@ export function useCanvasEditor({
         hiddenCtx.arc(x, y, brushSize, 0, Math.PI * 2)
         hiddenCtx.fill()
 
-        visibleCtx.clearRect(0, 0, visibleCanvas.width, visibleCanvas.height)
-        visibleCtx.drawImage(hiddenCanvas, 0, 0)
+        showResult()
       } else if (editMode === 'restore') {
-        if (historyStack.length > 0) {
-          const originalData = historyStack[0]
-          const currentData = hiddenCtx.getImageData(0, 0, hiddenCanvas.width, hiddenCanvas.height)
-          const radius = brushSize
+        // The original photo; the processed image only when the original could not be read
+        const source = originalPixelsRef.current ?? historyStack[0]
+        if (!source || source.width !== hiddenCanvas.width || source.height !== hiddenCanvas.height) return
 
-          for (let dy = -radius; dy <= radius; dy++) {
-            for (let dx = -radius; dx <= radius; dx++) {
-              if (dx * dx + dy * dy <= radius * radius) {
-                const px = Math.floor(x + dx)
-                const py = Math.floor(y + dy)
-                if (px >= 0 && px < hiddenCanvas.width && py >= 0 && py < hiddenCanvas.height) {
-                  const i = (py * hiddenCanvas.width + px) * 4
-                  currentData.data[i] = originalData.data[i]
-                  currentData.data[i + 1] = originalData.data[i + 1]
-                  currentData.data[i + 2] = originalData.data[i + 2]
-                  currentData.data[i + 3] = originalData.data[i + 3]
-                }
-              }
-            }
-          }
+        // Only the square under the brush is read and written, not the whole canvas
+        const rect = getBrushRect(x, y, brushSize, hiddenCanvas.width, hiddenCanvas.height)
+        if (!rect) return
 
-          hiddenCtx.putImageData(currentData, 0, 0)
-          visibleCtx.clearRect(0, 0, visibleCanvas.width, visibleCanvas.height)
-          visibleCtx.drawImage(hiddenCanvas, 0, 0)
-        }
+        const patch = hiddenCtx.getImageData(rect.x, rect.y, rect.width, rect.height)
+        restoreBrushPatch(patch, rect, source, x, y, brushSize)
+        hiddenCtx.putImageData(patch, rect.x, rect.y)
+
+        showResult()
       }
     },
     [editMode, brushSize, historyStack]
@@ -202,12 +259,19 @@ export function useCanvasEditor({
   }, [historyStack])
 
   // ─── Draw event handlers ─────────────────────────────────────────────────────
-  const handleDrawStart = useCallback(() => {
+  // Pointer events cover mouse, touch and pen. The canvas keeps the pointer until it is released,
+  // so a stroke is not cut when the finger or the cursor leaves the canvas.
+  const handleDrawStart = useCallback((e: React.PointerEvent<HTMLCanvasElement>) => {
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId)
+    } catch {
+      // A pointer that is already gone cannot be captured; the stroke simply goes without it
+    }
     setIsDrawing(true)
   }, [])
 
   const handleDrawMove = useCallback(
-    (e: React.MouseEvent<HTMLCanvasElement>) => {
+    (e: React.PointerEvent<HTMLCanvasElement>) => {
       if (!isDrawing || !canvasRef.current || !compareCanvasRef.current) return
       drawOnCanvas(e, canvasRef.current, compareCanvasRef.current)
     },
@@ -223,6 +287,7 @@ export function useCanvasEditor({
 
   // ─── Cleanup ─────────────────────────────────────────────────────────────────
   const cleanup = useCallback(() => {
+    originalPixelsRef.current = null
     setEditMode('none')
     setCanvasInitialized(false)
     setCanvasDimensions(null)
