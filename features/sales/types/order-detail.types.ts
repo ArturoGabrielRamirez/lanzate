@@ -6,6 +6,7 @@
 
 
 import type { ItemProps } from '@/features/global/types/item.types';
+import type { RefundReturnBranchOptions } from '@/features/sales/types/order-management.types';
 import type { SerializedOrderDetail } from '@/features/sales/utils/serialize-order-detail';
 import type { BranchPaymentMethodRow } from '@/features/stores/types/branch-payment-methods.types';
 import type { CheckoutSettingsRow } from '@/features/stores/types/checkout-settings.types';
@@ -90,6 +91,24 @@ export interface OrderDetailActionsCardProps {
   refundLines: OrderRefundLine[];
   /** Any successful refund, by hand or MercadoPago — shows the refund receipt. */
   hasSucceededRefund: boolean;
+  /** Refunds made in the MercadoPago panel that still have to say which products came back (A1-MP, phase 3). */
+  panelRefunds: PanelRefundAwaitingItems[];
+}
+
+/** A refund the webhook recorded from the MercadoPago panel, with no products marked yet. */
+export interface PanelRefundAwaitingItems {
+  id: string;
+  amount: number;
+  processedAt: string | null;
+}
+
+export interface PanelRefundItemsDialogProps {
+  orderId: string;
+  refund: PanelRefundAwaitingItems;
+  currency: string;
+  lines: OrderRefundLine[];
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
 }
 
 export interface OrderDetailActionsFetcherProps {
@@ -399,4 +418,11 @@ export interface OrderDetailKeyboardShortcutsProviderProps {
   onOpenDispatch?: () => void;
   onOpenRefund?: () => void;
   onOpenPrint?: () => void;
+}
+
+/** Where returned units go when the sale's branch is closed (M12): asked, with a suggestion picked. */
+export interface ReturnBranchState {
+  options: RefundReturnBranchOptions | null
+  value: string
+  setValue: (branchId: string) => void
 }

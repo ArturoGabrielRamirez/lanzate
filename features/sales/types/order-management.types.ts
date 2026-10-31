@@ -4,6 +4,7 @@ import { type z } from 'zod'
 import { type fulfillmentUpdateSchema } from '@/features/sales/schemas/fulfillment-validation.schema'
 import {
   type addOrderPaymentSchema,
+  type assignRefundItemsSchema,
   type cancelOrderSchema,
   type changeOrderPaymentMethodSchema,
   type dispatchOrderSchema,
@@ -132,6 +133,22 @@ export interface CreateOrderRefundActionInput {
   returnBranchId?: string | null
 }
 
+/**
+ * Lines that came back for a refund made in the MercadoPago panel (A1-MP,
+ * phase 3). The money is already recorded by the webhook; this only says
+ * which units came back. No items: nothing came back, the refund stops asking.
+ */
+export interface AssignOrderRefundItemsInput {
+  orderId: string
+  orderRefundId: string
+  actorUserId: string
+  items: OrderRefundItemSelection[]
+  returnToStock?: boolean
+  returnBranchId?: string | null
+}
+
+export type AssignOrderRefundItemsActionInput = Omit<AssignOrderRefundItemsInput, 'actorUserId'>
+
 // ─── Fulfillment update ───────────────────────────────────────────────────────
 
 /**
@@ -215,6 +232,7 @@ export interface ChangeOrderPaymentMethodResult {
 export type AddOrderPaymentFormValues = yup.InferType<typeof addOrderPaymentSchema>
 export type RefundOrderFormValues = yup.InferType<typeof refundOrderSchema>
 export type MpRefundFormValues = yup.InferType<typeof mpRefundSchema>
+export type AssignRefundItemsFormValues = yup.InferType<typeof assignRefundItemsSchema>
 export type DispatchOrderFormValues = yup.InferType<typeof dispatchOrderSchema>
 export type ChangeOrderPaymentMethodFormValues = yup.InferType<typeof changeOrderPaymentMethodSchema>
 export type CancelOrderFormValues = yup.InferType<typeof cancelOrderSchema>

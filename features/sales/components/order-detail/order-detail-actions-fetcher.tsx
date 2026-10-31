@@ -5,6 +5,7 @@ import { OrderDetailActionsCard } from "@/features/sales/components/order-detail
 import type { OrderDetailActionsFetcherProps } from "@/features/sales/types/order-detail.types";
 import { getOrderRefundLines } from "@/features/sales/utils/get-order-refund-lines";
 import { getOrderRefundableEntries } from "@/features/sales/utils/get-order-refundable-entries";
+import { isPanelRefundAwaitingItems } from "@/features/sales/utils/panel-refunds";
 
 export async function OrderDetailActionsFetcher({ orderId, storeId, canProcessRefunds }: OrderDetailActionsFetcherProps) {
   const result = await getOrderDetailAction(orderId, storeId);
@@ -31,6 +32,9 @@ export async function OrderDetailActionsFetcher({ orderId, storeId, canProcessRe
       canProcessRefunds={canProcessRefunds}
       refundableEntries={entries}
       refundLines={getOrderRefundLines(order)}
+      panelRefunds={order.refunds
+        .filter((refund) => isPanelRefundAwaitingItems(refund, refund.items.length))
+        .map((refund) => ({ id: refund.id, amount: refund.amount, processedAt: refund.processedAt ? String(refund.processedAt) : null }))}
       hasSucceededRefund={order.refunds.some((refund) => refund.status === 'SUCCEEDED')}
     />
   );

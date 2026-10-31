@@ -34,8 +34,10 @@ mock.module('mercadopago', () => ({
 import { processMpRefundService } from '@/features/marketplace/services/process-mp-refund.service'
 import { encryptToken } from '@/features/marketplace/utils/token-encryption'
 import { ORDER_ERROR_MESSAGES } from '@/features/sales/constants/messages'
+import { assignOrderRefundItemsService } from '@/features/sales/services/assign-order-refund-items.service'
 import { createOrderRefundService } from '@/features/sales/services/create-order-refund.service'
 import { createPosOrderService } from '@/features/sales/services/create-pos-order.service'
+import { isPanelRefundAwaitingItems } from '@/features/sales/utils/panel-refunds'
 import { prisma } from '@/lib/prisma'
 
 const OWNER_EMAIL = 'refund-items-test@example.com'
@@ -303,5 +305,92 @@ describe('processMpRefundService — picked lines', () => {
     expect(error).toBe(ORDER_ERROR_MESSAGES.REFUND_ITEM_QUANTITY_EXCEEDED)
     expect(mpRefundCalls).toBe(0)
     expect(await prisma.orderRefund.count({ where: { orderId: sale.orderId } })).toBe(0)
+  })
+})
+
+describe('assignOrderRefundItemsService — products of a refund made in the MP panel (A1-MP, phase 3)', () => {
+  /** A sale paid by MercadoPago with a refund the webhook recorded from the panel (money only). */
+  async function saleWithPanelRefund(amount: number) {
+    const sale = await sellBasket()
+    await prisma.orderPayment.updateMany({
+      where: { orderId: sale.orderId },
+      data: { method: 'MERCADOPAGO', provider: 'MERCADOPAGO', mpPaymentId: `panel-refund-${sale.orderId}` },
+    })
+    const payment = await prisma.orderPayment.findFirstOrThrow({ where: { orderId: sale.orderId } })
+    const panelRefund = await prisma.orderRefund.create({
+      data: {
+        orderId: sale.orderId,
+        orderPaymentId: payment.id,
+        amount: new Prisma.Decimal(amount),
+        status: 'SUCCEEDED',
+        processedAt: new Date(),
+        reason: 'MercadoPago refund (reported via webhook)',
+        metadata: { source: 'mp_webhook' },
+      },
+    })
+    return { ...sale, refundId: panelRefund.id }
+  }
+
+  function assign(orderId: string, orderRefundId: string, items: { orderItemId: string; quantity: number }[], returnToStock = true) {
+    return assignOrderRefundItemsService({ orderId, orderRefundId, actorUserId: userId, items, returnToStock })
+  }
+
+  it('marks the lines that came back and restocks only them, without recording money again', async () => {
+    const sale = await saleWithPanelRefund(250)
+
+    await assign(sale.orderId, sale.refundId, [{ orderItemId: sale.pantalonLine, quantity: 1 }])
+
+    expect(await stockOf(pantalon.variantId)).toBe(10)
+    expect(await stockOf(remera.variantId)).toBe(7)
+    const refunds = await prisma.orderRefund.findMany({ where: { orderId: sale.orderId }, include: { items: true } })
+    expect(refunds).toHaveLength(1)
+    expect(refunds[0].amount.toNumber()).toBe(250)
+    expect(refunds[0].items.map((i) => [i.orderItemId, i.quantity, i.returnToStock])).toEqual([[sale.pantalonLine, 1, true]])
+    expect(isPanelRefundAwaitingItems(refunds[0], refunds[0].items.length)).toBe(false)
+  })
+
+  it('can only be done once', async () => {
+    const sale = await saleWithPanelRefund(100)
+    await assign(sale.orderId, sale.refundId, [{ orderItemId: sale.remeraLine, quantity: 1 }])
+
+    expect(await rejectionOf(assign(sale.orderId, sale.refundId, [{ orderItemId: sale.remeraLine, quantity: 1 }]))).toBe(
+      ORDER_ERROR_MESSAGES.REFUND_ITEMS_ALREADY_ASSIGNED,
+    )
+    expect(await stockOf(remera.variantId)).toBe(8)
+  })
+
+  it('"nothing came back" closes the question without touching stock', async () => {
+    const sale = await saleWithPanelRefund(100)
+    await assign(sale.orderId, sale.refundId, [])
+
+    const refund = await prisma.orderRefund.findUniqueOrThrow({ where: { id: sale.refundId } })
+    expect(isPanelRefundAwaitingItems(refund, 0)).toBe(false)
+    expect(await stockOf(remera.variantId)).toBe(7)
+    expect(await rejectionOf(assign(sale.orderId, sale.refundId, [{ orderItemId: sale.remeraLine, quantity: 1 }]))).toBe(
+      ORDER_ERROR_MESSAGES.REFUND_ITEMS_ALREADY_ASSIGNED,
+    )
+  })
+
+  it('never returns more units than are left, counting earlier refunds', async () => {
+    const sale = await saleWithPanelRefund(100)
+    await refund(sale.orderId, 300, [{ orderItemId: sale.remeraLine, quantity: 3 }])
+
+    expect(await rejectionOf(assign(sale.orderId, sale.refundId, [{ orderItemId: sale.remeraLine, quantity: 1 }]))).toBe(
+      ORDER_ERROR_MESSAGES.REFUND_ITEM_QUANTITY_EXCEEDED,
+    )
+    expect(await prisma.orderRefundItem.count({ where: { orderRefundId: sale.refundId } })).toBe(0)
+  })
+
+  it('refuses a refund recorded by hand, or one of another sale', async () => {
+    const sale = await sellBasket()
+    const manual = await refund(sale.orderId, 50, [])
+    const other = await saleWithPanelRefund(100)
+
+    expect(await rejectionOf(assign(sale.orderId, manual.refund.id, [{ orderItemId: sale.remeraLine, quantity: 1 }]))).toBe(
+      ORDER_ERROR_MESSAGES.REFUND_NOT_ASSIGNABLE,
+    )
+    expect(await rejectionOf(assign(sale.orderId, other.refundId, [{ orderItemId: sale.remeraLine, quantity: 1 }]))).toBe(
+      ORDER_ERROR_MESSAGES.REFUND_NOT_ASSIGNABLE,
+    )
   })
 })

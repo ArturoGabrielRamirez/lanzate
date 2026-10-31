@@ -51,6 +51,16 @@ export const dispatchOrderSchema = yup.object({
 });
 
 /**
+ * Assign Refund Items Schema
+ *
+ * Marks which products came back for a refund made in the MercadoPago panel
+ * (A1-MP, phase 3). The lines live outside the form, like the refund dialog.
+ */
+export const assignRefundItemsSchema = yup.object({
+  returnToStock: yup.boolean().default(true),
+})
+
+/**
  * Change Order Payment Method Schema
  *
  * Used in the change-payment-method dialog to select the new method.

@@ -19,7 +19,7 @@ import { createOrderRefundAction } from '@/features/sales/actions/create-order-r
 import { getRefundReturnBranchOptionsAction } from '@/features/sales/actions/get-refund-return-branch-options.action'
 import { RefundItemsPicker } from '@/features/sales/components/order-detail/refund-items-picker'
 import { mpRefundSchema, refundOrderSchema } from '@/features/sales/schemas/order-management.schema'
-import type { OrderRefundDialogProps, OrderRefundLine, OrderRefundableEntry, RefundSelection } from '@/features/sales/types/order-detail.types'
+import type { OrderRefundDialogProps, OrderRefundLine, OrderRefundableEntry, RefundSelection, ReturnBranchState } from '@/features/sales/types/order-detail.types'
 import type { MpRefundFormValues, RefundOrderFormValues, RefundReturnBranchOptions } from '@/features/sales/types/order-management.types'
 import { computeSuggestedRefundAmount, parseRefundSelection } from '@/features/sales/utils/refund-selection'
 import { cn } from '@/features/shadcn/utils/cn'
@@ -27,7 +27,7 @@ import { cn } from '@/features/shadcn/utils/cn'
 import type { Resolver } from 'react-hook-form'
 
 /** Picked lines, their parsed quantities and whether any of them can go back to stock. */
-function useRefundSelection(lines: OrderRefundLine[]) {
+export function useRefundSelection(lines: OrderRefundLine[]) {
   const [selection, setSelection] = useState<RefundSelection>({})
   const items = useMemo(() => parseRefundSelection(lines, selection), [lines, selection])
   const canReturnToStock = useMemo(() => {
@@ -37,15 +37,8 @@ function useRefundSelection(lines: OrderRefundLine[]) {
   return { selection, setSelection, items, canReturnToStock }
 }
 
-/** Where returned units go when the sale's branch is closed (M12): asked, with a suggestion picked. */
-interface ReturnBranchState {
-  options: RefundReturnBranchOptions | null
-  value: string
-  setValue: (branchId: string) => void
-}
-
 /** Loads, when the dialog opens, whether this refund has to ask for the return branch. */
-function useReturnBranch(orderId: string, open: boolean): ReturnBranchState {
+export function useReturnBranch(orderId: string, open: boolean): ReturnBranchState {
   const [options, setOptions] = useState<RefundReturnBranchOptions | null>(null)
   const [value, setValue] = useState('')
   useEffect(() => {
@@ -63,7 +56,7 @@ function useReturnBranch(orderId: string, open: boolean): ReturnBranchState {
   return { options, value, setValue }
 }
 
-function ReturnToStockSwitch({ returnBranch }: { returnBranch: ReturnBranchState }) {
+export function ReturnToStockSwitch({ returnBranch }: { returnBranch: ReturnBranchState }) {
   const t = useTranslations('orders.detail.refundItems')
   const returnToStock = useWatch<{ returnToStock: boolean }, 'returnToStock'>({ name: 'returnToStock' })
   return (

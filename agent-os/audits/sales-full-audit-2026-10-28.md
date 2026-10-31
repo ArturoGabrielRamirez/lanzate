@@ -204,7 +204,7 @@ Esto importa tanto como los errores: estas partes **se pueden dar por seguras**.
 
 > **Pendiente (decidido 2026-10-29): devoluciones parciales por Mercado Pago.** Hoy `process-mp-refund.service.ts` manda `body: {}` a la API, o sea que siempre devuelve el cobro completo. Se quiere poder devolver un monto parcial por MP (`body: { amount }`). Queda fuera de A1 porque cambia cómo se detectan duplicados: `findMpApiRefundData` corta con `ALREADY_REFUNDED` ante cualquier devolución exitosa, y `findRecordedMpRefundData` y el webhook asumen una sola devolución por pago (ver A2). Hacerlo como un punto propio, después de A1. Análisis y plan: **A1-MP**, abajo.
 
-### A1-MP — Devoluciones parciales por Mercado Pago — 🟢 FASES 1 Y 2 HECHAS (2026-10-31), falta la 3 y la prueba en sandbox
+### A1-MP — Devoluciones parciales por Mercado Pago — ✅ RESUELTO (2026-10-31), falta la prueba en sandbox
 
 > **Hecho (fases 1 y 2, 2026-10-31).** Una devolución por Mercado Pago puede ser por todo o por una parte de lo que queda del pago, y un pago se puede devolver en varias veces.
 > - **Base:** `OrderRefund.mpRefundId` e `idempotencyKey`, los dos únicos (migración `20261031120000_order_refund_mp_refund_id`, que copia los `metadata.mpRefundId` existentes a la columna).
@@ -218,8 +218,12 @@ Esto importa tanto como los errores: estas partes **se pueden dar por seguras**.
 >
 > Tests: `__tests__/features/sales/mp-partial-refunds.integration.test.ts` (11 casos contra la base). `refund-concurrency.integration.test.ts` actualizado: si el webhook ya anotó todo el pago, ahora se rechaza sin llamar a MP.
 >
+> **Hecho (fase 3, 2026-10-31): marcar qué productos volvieron en una devolución hecha desde el panel.** En Acciones del detalle de la venta, cada devolución que anotó el webhook sin productos muestra "Se devolvieron $X desde el panel de Mercado Pago. ¿Volvieron productos?" con el botón "Marcar productos". El diálogo usa el mismo selector de líneas y el switch "Vuelven al stock" que la devolución (y pide la sucursal si la de la venta está cerrada, M12). No registra plata.
+> - **Servidor:** `assign-order-refund-items.service.ts`, bajo el candado de la orden. Solo para una devolución `SUCCEEDED` de `source: mp_webhook`, de esa venta, sin líneas; una sola vez. Las líneas se controlan como cualquier devolución (no más de lo que queda por devolver, contando las anteriores). Deja una nota en el historial de la orden y el registro de actividad.
+> - **"No volvió ningún producto":** marca la devolución como revisada (`metadata.itemsReviewed`) y deja de preguntar, sin tocar stock.
+> - Tests: 5 casos nuevos en `refund-items.integration.test.ts`.
+>
 > **Falta:**
-> - **Fase 3** (marcar qué productos volvieron en una devolución hecha desde el panel).
 > - **Prueba en sandbox de MP:** parcial, segunda parcial, el resto, parcial desde el panel con el webhook, y qué responde MP al repetir una clave (se asume que devuelve la misma devolución; si respondiera error, el reintento de una `PENDING` caería en `FAILED` y la cerraría el webhook).
 
 **Por qué no alcanza con mandar al comerciante al panel de MP.** La devolución total ya sale por la API desde Lanzate. La parcial hecha en el panel deja la plata bien (el webhook la anota, M19), pero:
@@ -675,7 +679,7 @@ Estas no son errores de código: hay que decidir qué se quiere.
 > 4. **Bloque 2, cobro:** C1 (redirección a Checkout Pro), A5 (validación de la preferencia), M24 (cupones de efectivo) y M26 (volver a pagar). ✅ Hecho, con M18; falta la prueba manual y en sandbox (`sales-block2-storefront-mp-redirect.md`).
 > 5. **Bloque 3, reservas y concurrencia:** C4 (vencimiento de reservas), M1, M2, M4, M23 y límite de pedidos o captcha. ✅ Hecho, falta la prueba manual (`sales-block3-reservations-and-abuse.md`).
 > 6. **Lotes:** A7, A8, A9 y A10, y después M9-M14.
-> 7. **A1-MP, devoluciones parciales por Mercado Pago** (agregado 2026-10-31): fases 1 y 2 ✅ hechas, falta la prueba en sandbox; después la 3.
+> 7. **A1-MP, devoluciones parciales por Mercado Pago** (agregado 2026-10-31): ✅ hecho (fases 1, 2 y 3), falta la prueba en sandbox.
 > 8. **El resto**, por impacto en el negocio.
 
 Lista original (2026-10-28):

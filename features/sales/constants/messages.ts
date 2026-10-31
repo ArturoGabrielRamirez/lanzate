@@ -20,6 +20,7 @@ export const ORDER_SUCCESS_MESSAGES = {
   CHECKOUT_CREATED: 'success.order.checkoutCreated',
   CANCELLED: 'success.order.cancelled',
   REFUNDED: 'success.order.refunded',
+  REFUND_ITEMS_ASSIGNED: 'success.order.refundItemsAssigned',
   FETCHED: 'success.order.fetched',
   UPDATED: 'success.order.updated',
   MP_PAYMENT_VERIFIED: 'success.order.mpPaymentVerified',
@@ -70,6 +71,8 @@ export const ORDER_ERROR_MESSAGES = {
   MP_REFUND_PARTIAL_NOT_SUPPORTED: 'errors.order.mpRefundPartialNotSupported',
   MP_REFUND_EXCEEDS_BALANCE: 'errors.order.mpRefundExceedsBalance',
   MP_REFUND_AMOUNT_MUST_BE_POSITIVE: 'errors.order.mpRefundAmountMustBePositive',
+  REFUND_NOT_ASSIGNABLE: 'errors.order.refundNotAssignable',
+  REFUND_ITEMS_ALREADY_ASSIGNED: 'errors.order.refundItemsAlreadyAssigned',
 } as const
 
 export const ORDER_VALIDATION_MESSAGES = {

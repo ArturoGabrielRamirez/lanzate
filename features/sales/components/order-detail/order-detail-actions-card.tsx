@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDownCircle, FileText, Printer, Trash2, Zap } from "lucide-react";
+import { ArrowDownCircle, FileText, PackageCheck, Printer, Trash2, Zap } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
@@ -12,8 +12,10 @@ import {
 } from "@/features/global/components/base-card";
 import { Button } from "@/features/global/components/button/button";
 import { InlineShortcut } from "@/features/global/components/keyboard-shortcuts/shortcut-hint";
+import { formatCurrency } from "@/features/global/utils/format-currency";
 import { CancelOrderDialog } from "@/features/sales/components/order-detail/cancel-order-dialog";
 import { OrderRefundDialog } from "@/features/sales/components/order-detail/order-refund-dialog";
+import { PanelRefundItemsDialog } from "@/features/sales/components/order-detail/panel-refund-items-dialog";
 import type { OrderDetailActionsCardProps } from "@/features/sales/types/order-detail.types";
 
 export function OrderDetailActionsCard({
@@ -25,11 +27,14 @@ export function OrderDetailActionsCard({
   refundableEntries,
   refundLines,
   hasSucceededRefund,
+  panelRefunds,
 }: OrderDetailActionsCardProps) {
   const t = useTranslations("orders");
   const pathname = usePathname();
   const [isRefundOpen, setIsRefundOpen] = useState(false);
   const [isCancelOpen, setIsCancelOpen] = useState(false);
+  const [panelRefundId, setPanelRefundId] = useState<string | null>(null);
+  const panelRefund = panelRefunds.find((refund) => refund.id === panelRefundId) ?? null;
 
   const basePath = pathname.replace(/\/$/, "");
   const printUrl = `${basePath}/print`;
@@ -91,6 +96,25 @@ export function OrderDetailActionsCard({
             </a>
           </Button>
         )}
+        {/* Refunds made in the MercadoPago panel: the money is in, the products still have to be marked (A1-MP) */}
+        {canProcessRefunds &&
+          panelRefunds.map((refund) => (
+            <div
+              key={refund.id}
+              className="flex flex-col gap-1.5 rounded-md border border-dashed border-muted-foreground/30 bg-muted/30 px-3 py-2 text-xs text-muted-foreground"
+            >
+              <p>{t("detail.panelRefunds.description", { amount: formatCurrency(refund.amount, "es-AR", currency) })}</p>
+              <Button
+                variant="outline"
+                size="xs"
+                className="self-start"
+                startIcon={<PackageCheck className="size-3.5" />}
+                onClick={() => setPanelRefundId(refund.id)}
+              >
+                {t("detail.panelRefunds.button")}
+              </Button>
+            </div>
+          ))}
         {/* Shown while there's balance left, so a sale can be returned in several visits (audit A1) */}
         {canRefund && (
           <>
@@ -134,6 +158,16 @@ export function OrderDetailActionsCard({
         open={isRefundOpen}
         onOpenChange={setIsRefundOpen}
       />
+      {panelRefund && (
+        <PanelRefundItemsDialog
+          orderId={orderId}
+          refund={panelRefund}
+          currency={currency}
+          lines={refundLines}
+          open={!!panelRefund}
+          onOpenChange={(open) => !open && setPanelRefundId(null)}
+        />
+      )}
       <CancelOrderDialog
         orderId={orderId}
         open={isCancelOpen}
