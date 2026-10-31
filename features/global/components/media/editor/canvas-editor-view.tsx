@@ -175,15 +175,15 @@ export function CanvasEditorView({ editor }: CanvasEditorViewProps) {
                 }
               }
             }}
-            className="relative cursor-crosshair max-w-full max-h-full"
+            className="relative cursor-crosshair touch-none max-w-full max-h-full"
             style={{
               transform: `scale(${editor.zoom / 100})`,
               imageRendering: 'crisp-edges',
             }}
-            onMouseDown={editor.handleDrawStart}
-            onMouseMove={editor.handleDrawMove}
-            onMouseUp={editor.handleDrawEnd}
-            onMouseLeave={editor.handleDrawEnd}
+            onPointerDown={editor.handleDrawStart}
+            onPointerMove={editor.handleDrawMove}
+            onPointerUp={editor.handleDrawEnd}
+            onPointerCancel={editor.handleDrawEnd}
           />
         ) : (
           <div className="flex flex-col items-center gap-2 text-muted-foreground">

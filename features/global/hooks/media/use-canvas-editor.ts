@@ -259,12 +259,19 @@ export function useCanvasEditor({
   }, [historyStack])
 
   // ─── Draw event handlers ─────────────────────────────────────────────────────
-  const handleDrawStart = useCallback(() => {
+  // Pointer events cover mouse, touch and pen. The canvas keeps the pointer until it is released,
+  // so a stroke is not cut when the finger or the cursor leaves the canvas.
+  const handleDrawStart = useCallback((e: React.PointerEvent<HTMLCanvasElement>) => {
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId)
+    } catch {
+      // A pointer that is already gone cannot be captured; the stroke simply goes without it
+    }
     setIsDrawing(true)
   }, [])
 
   const handleDrawMove = useCallback(
-    (e: React.MouseEvent<HTMLCanvasElement>) => {
+    (e: React.PointerEvent<HTMLCanvasElement>) => {
       if (!isDrawing || !canvasRef.current || !compareCanvasRef.current) return
       drawOnCanvas(e, canvasRef.current, compareCanvasRef.current)
     },

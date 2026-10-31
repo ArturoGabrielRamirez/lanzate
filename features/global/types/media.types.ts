@@ -245,8 +245,8 @@ export interface UseCanvasEditorReturn {
   canvasDimensions: { width: number; height: number } | null
   previewUrl: string | null
   // Callbacks (render-safe)
-  handleDrawStart: (e: React.MouseEvent<HTMLCanvasElement>) => void
-  handleDrawMove: (e: React.MouseEvent<HTMLCanvasElement>) => void
+  handleDrawStart: (e: React.PointerEvent<HTMLCanvasElement>) => void
+  handleDrawMove: (e: React.PointerEvent<HTMLCanvasElement>) => void
   handleDrawEnd: () => void
   saveToHistory: () => void
   undo: () => void
