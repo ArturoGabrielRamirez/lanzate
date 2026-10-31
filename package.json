@@ -1,6 +1,6 @@
 {
   "name": "lanzate-test",
-  "version": "0.105.46",
+  "version": "0.105.47",
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",
