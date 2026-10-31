@@ -512,6 +512,7 @@ Los avisos solo quedan en el detalle de la orden.
 
 **M29 — Un empleado de una tienda podría modificar el envío de un pedido de otra tienda** si conoce su id (`update-order-fulfillment.service.ts:31` busca el fulfillment sin filtrar por orden). Además, no hay reglas de transición: se puede volver de "entregado" a "pendiente". ✔
 - ✅ Resuelto 2026-10-31 (`sales-m29-fulfillment-transitions.md`): el envío se busca con su pedido (uno de otra tienda da "no encontrado") y solo avanza por una tabla de pasos; el servidor calcula el estado. No se vuelve atrás desde "entregado" o "retirado", no se cancela un retiro o envío fuera de cancelar el pedido, y un pedido esperando stock no se despacha a mano. Si dos personas lo mueven a la vez, pasa una sola. QA manual pendiente.
+- ⏳ Pendiente: marcar "retirado" o "entregado" sigue sin mirar si el pedido está cobrado. Espera la decisión **D7**.
 
 **M30 — Reintentar una venta ya creada repite la notificación, el registro de actividad y la copia del alias** (`create-pos-order.action.ts:96-117`).
 
@@ -593,6 +594,15 @@ Estas no son errores de código: hay que decidir qué se quiere.
 **D5 — ¿Se permite "precio fijo" con alcance "toda la tienda"?**
 
 **D6 — ¿Zona horaria por tienda, y promos que terminan "al final del día"?**
+
+**D7 — ¿Se puede entregar un pedido sin cobrar?** (anotado 2026-10-31, durante M29)
+- Hoy un pedido sin cobrar ("Pagar después" o una reserva con seña) se puede marcar "retirado" o "entregado", y queda abierto con la mercadería ya entregada. Las reglas de M29 (`fulfillment-transitions.ts`) no miran el pago.
+- *En simple:* el cajero puede dar la mercadería y olvidarse de cobrarla, y nada se lo impide.
+- **Opciones:**
+  - (a) bloquear la entrega hasta que el pedido esté cobrado;
+  - (b) dejarla, pero pedir confirmación ("este pedido no está cobrado") y registrarlo en el historial;
+  - (c) distinguir el pago contra entrega: un envío se puede entregar sin cobrar, un retiro en el local no.
+- Cuando se decida, se implementa en `resolveFulfillmentTransition` / `updateOrderFulfillmentService`.
 
 ## Orden sugerido de arreglos
 
