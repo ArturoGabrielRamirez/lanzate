@@ -6,6 +6,7 @@ import { hasSaleDeductionData } from '@/features/sales/data/has-sale-deduction.d
 import { maybeCompleteOrderLifecycle } from '@/features/sales/data/maybe-complete-order-lifecycle.data'
 import { recalculateOrderPaymentStatus } from '@/features/sales/data/recalculate-order-payment-status.data'
 import type { AddOrderPaymentDataInput } from '@/features/sales/types/order-creation.types'
+import type { StockWarning } from '@/features/sales/types/order-stock.types'
 import { createOrderEventData } from '@/features/sales/utils/create-order-event-data'
 
 const { Decimal } = Prisma
@@ -15,12 +16,13 @@ const { Decimal } = Prisma
  *
  * Creates CAPTURED OrderPayment(s) for an OPEN order, recalculates payment status,
  * and if the order becomes fully paid, deducts stock and lots (deductOrderStockData,
- * the single deduction path) + completes lifecycle.
+ * the single deduction path) + completes lifecycle. Returns the stock notes
+ * the deduction left (none when it didn't deduct).
  *
  * Must be called inside a prisma.$transaction.
  * Sorts variantIds alphabetically before locking to prevent deadlocks.
  */
-export async function addOrderPaymentData(input: AddOrderPaymentDataInput): Promise<void> {
+export async function addOrderPaymentData(input: AddOrderPaymentDataInput): Promise<StockWarning[]> {
   const {
     tx,
     orderId,
@@ -28,6 +30,7 @@ export async function addOrderPaymentData(input: AddOrderPaymentDataInput): Prom
     createdByUserId,
     skipInventoryDeduction = false,
     forceInventoryDeduction = false,
+    offlineReplay = false,
     askBeforeExpired = false,
     confirmExpiredVariantIds = [],
     skipEvent = false,
@@ -49,6 +52,7 @@ export async function addOrderPaymentData(input: AddOrderPaymentDataInput): Prom
   }
 
   const previousPaymentStatus = order.paymentStatus
+  let stockWarnings: StockWarning[] = []
 
   // Create each payment as CAPTURED
   for (const p of payments) {
@@ -91,12 +95,13 @@ export async function addOrderPaymentData(input: AddOrderPaymentDataInput): Prom
     // already deducted stock (an offline sale charged short, now receiving the
     // missing payment) so stock is never deducted twice.
     if (!(await hasSaleDeductionData(tx, orderId))) {
-      await deductOrderStockData({
+      stockWarnings = await deductOrderStockData({
         tx,
         orderId,
         createdByUserId,
         askBeforeExpired,
         confirmExpiredVariantIds,
+        offlineReplay,
       })
     }
 
@@ -118,4 +123,6 @@ export async function addOrderPaymentData(input: AddOrderPaymentDataInput): Prom
     })
     await tx.orderEvent.create({ data: eventData })
   }
+
+  return stockWarnings
 }

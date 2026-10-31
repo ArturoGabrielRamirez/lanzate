@@ -5,6 +5,7 @@ import { Prisma } from '@prisma/client'
 import { STOCK_TRANSACTION_OPTIONS } from '@/features/global/constants/transaction.constants'
 import type { PrismaTransactionClient } from '@/features/global/types'
 import { verifyPosMpPaymentsService } from '@/features/marketplace/services/verify-pos-mp-payments.service'
+import { fireNotification } from '@/features/notifications/utils/fire-notification'
 import { ORDER_ERROR_MESSAGES, ORDER_VALIDATION_MESSAGES } from '@/features/sales/constants/messages'
 import { addOrderPaymentData } from '@/features/sales/data/add-order-payment.data'
 import { createOrderFulfillmentsData } from '@/features/sales/data/create-order-fulfillments.data'
@@ -31,6 +32,7 @@ import { reservationDeadline } from '@/features/sales/utils/reservation-deadline
 import { resolveOfflineMoment } from '@/features/sales/utils/resolve-offline-moment'
 import { validatePosPayments } from '@/features/sales/utils/validate-pos-payments'
 import { GUEST_ORDER_ERROR_MESSAGES } from '@/features/storefront/orders/constants/guest-order.messages'
+import { computeAvailableQuantity } from '@/features/storefront/orders/data/get-available-quantity.data'
 import { prisma } from '@/lib/prisma'
 
 /**
@@ -101,6 +103,8 @@ import { prisma } from '@/lib/prisma'
  *
  * A final findUnique outside the transaction fetches the committed state for
  * clean serialization (avoids returning Prisma internal transaction proxies).
+ * An offline sale that arrived with warnings notifies the store
+ * (ORDER_OFFLINE_WARNINGS, M7).
  *
  * ─── Concurrency ──────────────────────────────────────────────────────────
  *
@@ -137,7 +141,7 @@ export async function createOrderTransaction({
   // reject here: an unverifiable payment becomes a warning instead (point 5).
   const mpVerification = await verifyPosMpPaymentsService({ storeId, payments, offline: moment.offline })
 
-  const order = await prisma.$transaction(async (tx: PrismaTransactionClient) => {
+  const committed = await prisma.$transaction(async (tx: PrismaTransactionClient) => {
     await tx.$executeRaw`SET LOCAL lock_timeout = '10s'`
 
     // FOR SHARE (not a plain SELECT) so this participates in the same lock
@@ -186,6 +190,9 @@ export async function createOrderTransaction({
     if (moment.tooOld && moment.queuedAt) {
       warnings.push({ code: 'QUEUED_TOO_OLD', queuedAt: moment.queuedAt.toISOString() })
     }
+    if (moment.clockAheadAt) {
+      warnings.push({ code: 'CLOCK_AHEAD', queuedAt: moment.clockAheadAt.toISOString() })
+    }
 
     // Pickup at another branch (M3): the stock leaves from there and the sale
     // waits for the pickup. Offline, a pickup branch archived (or no longer
@@ -219,6 +226,13 @@ export async function createOrderTransaction({
       branchFreeAbove: branch.deliveryFreeAbove != null ? Number(branch.deliveryFreeAbove) : null,
       context,
       at: moment.at,
+      // Offline, inside the replay window (M7 + M8): a campaign paused or ended
+      // since only counts on the lines the till applied it to. Outside the
+      // window (too old, clock ahead) the sale is priced now, like a normal one.
+      offline:
+        moment.offline && moment.queuedAt && !moment.tooOld
+          ? { now: new Date(), honoredEventIdsByLine: items.map((item) => getExpectedSaleEventIds(item) ?? []) }
+          : undefined,
       tx,
     })
 
@@ -336,7 +350,8 @@ export async function createOrderTransaction({
       shippingTotal: new Prisma.Decimal(totals.shippingTotal),
       surchargeTotal: new Prisma.Decimal(surchargeTotal),
       total: new Prisma.Decimal(totals.total).add(surchargeTotal),
-      placedAt: moment.queuedAt ?? new Date(),
+      // The offline moment only inside the replay window (M7) — never an arbitrary old date
+      placedAt: moment.placedAt,
       selectedPaymentMethod,
     })
 
@@ -366,15 +381,20 @@ export async function createOrderTransaction({
       // addOrderPaymentData deducts stock + lots (deductOrderStockData), recalculates
       // and completes the lifecycle. Offline sales charged short still deduct
       // stock: the goods already left.
-      await addOrderPaymentData({
+      const stockWarnings = await addOrderPaymentData({
         tx,
         orderId: createdOrder.id,
         payments: paymentResult.payments,
         createdByUserId: actorUserId,
         forceInventoryDeduction: moment.offline,
+        // The goods already left (M6): missing stock is noted, never rejected
+        offlineReplay: moment.offline,
         askBeforeExpired: !moment.offline,
         confirmExpiredVariantIds: orderInput.confirmExpiredVariantIds,
       })
+      for (const warning of stockWarnings) {
+        if (warning.code === 'STOCK_SHORT' || warning.code === 'RESERVATIONS_UNCOVERED') warnings.push(warning)
+      }
     }
 
     if (checkoutMode === 'RESERVED') {
@@ -388,8 +408,21 @@ export async function createOrderTransaction({
       for (const item of items) {
         if (item.variantId) quantityByVariant.set(item.variantId, (quantityByVariant.get(item.variantId) ?? 0) + item.quantity)
       }
+      // Offline (M6): the seña was taken at the counter, so it holds what the
+      // branch has and notes the rest instead of rejecting the sale.
+      const heldByVariant = new Map<string, number>()
       for (const [variantId, quantity] of [...quantityByVariant].sort(([a], [b]) => a.localeCompare(b))) {
-        await validateVariantAvailabilityData(variantId, quantity, stockBranchId, tx)
+        if (!moment.offline) {
+          await validateVariantAvailabilityData(variantId, quantity, stockBranchId, tx)
+          continue
+        }
+        const available = await computeAvailableQuantity(variantId, stockBranchId, tx)
+        const held = Math.min(quantity, available)
+        heldByVariant.set(variantId, held)
+        if (held < quantity) {
+          const productId = items.find((item) => item.variantId === variantId)?.productId
+          warnings.push({ code: 'STOCK_SHORT', productName: (productId && productNames.get(productId)) || '', quantity: quantity - held })
+        }
       }
 
       // Fetch created item IDs for reservation linking
@@ -406,6 +439,7 @@ export async function createOrderTransaction({
         branchId: stockBranchId,
         // Online orders hold stock for a while (block 3); a POS seña never expires
         expiresAt: channel === 'STOREFRONT' ? reservationDeadline(selectedPaymentMethod?.method, context.settings) : null,
+        quantityByVariant: moment.offline ? heldByVariant : undefined,
       })
 
       // Optional seña payment (partial) — creates PARTIALLY_PAID, no stock deduction yet
@@ -457,8 +491,21 @@ export async function createOrderTransaction({
       }),
     })
 
-    return createdOrder
+    return { createdOrder, offlineWarnings: moment.offline ? warnings : [] }
   }, STOCK_TRANSACTION_OPTIONS)
+  const order = committed.createdOrder
+
+  // An offline sale that arrived with differences: the owner hears about it (M7).
+  // Only on the run that created it — a retry finds the order and never gets here.
+  if (committed.offlineWarnings.length > 0) {
+    fireNotification({
+      storeId,
+      type: 'ORDER_OFFLINE_WARNINGS',
+      payload: { orderId: order.id, orderNumber: String(order.saleNumber), count: committed.offlineWarnings.length },
+      permission: 'can_update_orders',
+      excludeUserId: actorUserId ?? undefined,
+    })
+  }
 
   // Fetch final state outside transaction for clean serialization
   const completeOrder = await prisma.order.findUnique({

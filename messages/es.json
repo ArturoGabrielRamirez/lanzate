@@ -882,7 +882,9 @@
       "refundItemQuantityExceeded": "De \"{product}\" quedan {remaining} unidades por devolver.",
       "mpNotConnected": "La tienda no tiene Mercado Pago conectado",
       "mpUnavailable": "Mercado Pago no respondió. Probá de nuevo en un rato",
-      "reservationNotExtendable": "Solo se puede extender la reserva de un pedido online abierto y sin pagar."
+      "reservationNotExtendable": "Solo se puede extender la reserva de un pedido online abierto y sin pagar.",
+      "offlineQueuedAtInvalid": "La fecha de la venta sin conexión no es válida.",
+      "offlineClientReferenceRequired": "Una venta sin conexión tiene que llegar desde la cola de la caja."
     },
     "guestOrder": {
       "failed": "No se pudo crear el pedido. Por favor intentá nuevamente.",
@@ -2667,7 +2669,10 @@
           "productUnavailable": "{product} ya no estaba a la venta al subir la venta (se archivó o se borró). Se registró igual porque la mercadería ya había salido.",
           "surchargeDifference": "El recargo del medio de pago cambió mientras la venta estaba sin conexión: en la caja se calcularon {expected} y con la configuración actual corresponden {charged}.",
           "mpNotVerified": "No se pudo verificar el pago de Mercado Pago sin conexión: {reason, select, NOT_APPROVED {no estaba aprobado} AMOUNT_MISMATCH {el monto no coincidía} WRONG_STORE {no era de esta tienda} ALREADY_USED {ya se había usado en otra venta} other {no se pudo confirmar}}. Se registró igual porque la mercadería ya había salido.",
-          "pickupBranchUnavailable": "La sucursal de retiro elegida ya no recibe retiros (se archivó o se le apagó el retiro). El stock se descontó de la sucursal que cobró y el retiro quedó en esa sucursal."
+          "pickupBranchUnavailable": "La sucursal de retiro elegida ya no recibe retiros (se archivó o se le apagó el retiro). El stock se descontó de la sucursal que cobró y el retiro quedó en esa sucursal.",
+          "clockAhead": "El reloj de la caja estaba adelantado (marcaba {queuedAt}): la venta quedó con la hora en que se subió y con los precios de ese momento.",
+          "stockShort": "{product}: {count, plural, one {faltaba # unidad} other {faltaban # unidades}} en el sistema al subir la venta. Se registró igual porque la mercadería ya había salido; revisá el stock.",
+          "reservationsUncovered": "{product}: {count, plural, one {# unidad estaba apartada} other {# unidades estaban apartadas}} por {orders}. Se usaron para esta venta, así que a esos pedidos les falta mercadería."
         },
         "listIconTooltip": "Cobrada sin conexión, con avisos. Abrí la orden para verlos."
       },
@@ -3826,6 +3831,7 @@
         "PRODUCT_CREATED": "Se creó el producto {productName} en {storeName}",
         "BATCH_ADJUSTMENT_SUBMITTED": "Hay un ajuste de lote pendiente de aprobar en {storeName}",
         "ORDER_EXPIRED_UNITS": "El pedido #{orderNumber} se pagó e incluye unidades vencidas ({products}): revisalo antes de entregar",
+        "ORDER_OFFLINE_WARNINGS": "La venta #{orderNumber} se cobró sin conexión y llegó con {count, plural, one {# diferencia} other {# diferencias}} (precios, pago o stock): revisala",
         "BATCH_ADJUSTMENT_REJECTED": "Rechazaron tu reporte de lote en {storeName}: {reason}",
         "BATCH_ADJUSTMENT_APPROVED": "Tu ajuste de lote fue aprobado en {storeName}",
         "ORDER_PAYMENT_ISSUE": "{issue, select, DUPLICATE_PAYMENT {El pedido #{orderNumber} de {storeName} se pagó dos veces por Mercado Pago: devolvé uno de los pagos} AMOUNT_MISMATCH {El pago de Mercado Pago del pedido #{orderNumber} de {storeName} no coincide con el total: revisalo} CURRENCY_MISMATCH {Un pago de Mercado Pago del pedido #{orderNumber} de {storeName} llegó en otra moneda y no se registró} PAID_AFTER_CANCEL {Se pagó por Mercado Pago el pedido #{orderNumber} de {storeName}, que ya estaba cancelado: devolvelo o reactivalo} other {Revisá el pago de Mercado Pago del pedido #{orderNumber} de {storeName}}}",

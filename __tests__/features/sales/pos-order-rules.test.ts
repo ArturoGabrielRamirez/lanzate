@@ -202,22 +202,42 @@ describe('resolveOfflineMoment', () => {
   const now = new Date('2026-10-25T12:00:00Z')
 
   it('is a normal sale without the marker', () => {
-    expect(resolveOfflineMoment(undefined, now)).toEqual({ offline: false, at: now, queuedAt: null, tooOld: false })
+    expect(resolveOfflineMoment(undefined, now)).toEqual({
+      offline: false, at: now, placedAt: now, queuedAt: null, tooOld: false, clockAheadAt: null,
+    })
   })
 
-  it('evaluates at the queued moment when it is recent', () => {
-    const queued = '2026-10-24T23:58:00Z'
-    expect(resolveOfflineMoment(queued, now)).toEqual({ offline: true, at: new Date(queued), queuedAt: new Date(queued), tooOld: false })
+  it('evaluates and dates the sale at the queued moment when it is recent', () => {
+    const queued = new Date('2026-10-24T23:58:00Z')
+    expect(resolveOfflineMoment(queued.toISOString(), now)).toEqual({
+      offline: true, at: queued, placedAt: queued, queuedAt: queued, tooOld: false, clockAheadAt: null,
+    })
   })
 
-  it('falls back to now for a marker older than 72 h', () => {
-    const result = resolveOfflineMoment('2026-10-20T12:00:00Z', now)
-    expect(result).toEqual({ offline: true, at: now, queuedAt: new Date('2026-10-20T12:00:00Z'), tooOld: true })
+  it('evaluates and dates a marker older than 72 h at now, keeping the device moment (M7)', () => {
+    const queued = new Date('2026-10-22T11:59:00Z')
+    expect(resolveOfflineMoment(queued.toISOString(), now)).toEqual({
+      offline: true, at: now, placedAt: now, queuedAt: queued, tooOld: true, clockAheadAt: null,
+    })
   })
 
-  it('falls back to now for a future or invalid marker', () => {
-    expect(resolveOfflineMoment('2026-10-26T12:00:00Z', now)).toEqual({ offline: true, at: now, queuedAt: null, tooOld: false })
-    expect(resolveOfflineMoment('not-a-date', now)).toEqual({ offline: true, at: now, queuedAt: null, tooOld: false })
+  it('takes a clock up to 5 minutes ahead as now', () => {
+    expect(resolveOfflineMoment('2026-10-25T12:03:00Z', now)).toEqual({
+      offline: true, at: now, placedAt: now, queuedAt: now, tooOld: false, clockAheadAt: null,
+    })
+  })
+
+  it('flags a clock further ahead and dates the sale now (M7)', () => {
+    const ahead = new Date('2026-10-25T12:10:00Z')
+    expect(resolveOfflineMoment(ahead.toISOString(), now)).toEqual({
+      offline: true, at: now, placedAt: now, queuedAt: null, tooOld: false, clockAheadAt: ahead,
+    })
+  })
+
+  it('falls back to now for an invalid marker (the schema rejects it first)', () => {
+    expect(resolveOfflineMoment('not-a-date', now)).toEqual({
+      offline: true, at: now, placedAt: now, queuedAt: null, tooOld: false, clockAheadAt: null,
+    })
   })
 })
 

@@ -355,6 +355,8 @@ export interface AddOrderPaymentDataInput {
    * Use for offline sales charged short at the counter (goods already left).
    */
   forceInventoryDeduction?: boolean
+  /** Offline replay (M6): missing stock never rejects the sale (DeductOrderStockInput.offlineReplay). */
+  offlineReplay?: boolean
   /** POS checkout only: selling expired units needs the cashier's confirmation (point 11). */
   askBeforeExpired?: boolean
   /** Variants whose expired units the cashier agreed to sell (POS popup, point 11). */
@@ -413,6 +415,11 @@ export interface ReserveOrderInventoryDataInput {
   branchId: string
   /** Online orders: the reservation's deadline (block 3). null/absent = never expires (POS seña). */
   expiresAt?: Date | null
+  /**
+   * Units to hold per variant instead of the summed line quantities — an
+   * offline seña holds only what the branch had (M6). A variant at 0 gets no reservation.
+   */
+  quantityByVariant?: Map<string, number>
 }
 
 /** One cart line already priced by the server (list price + campaign price). */

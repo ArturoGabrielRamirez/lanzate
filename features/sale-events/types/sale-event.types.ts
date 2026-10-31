@@ -71,6 +71,11 @@ export interface EffectivePriceInput {
   events: RunningEventForPricing[];
   /** Moment to evaluate campaigns at. Defaults to now. */
   at?: Date;
+  /**
+   * Campaigns honored even if no longer ACTIVE (M8): the ones the till applied
+   * to an offline sale. Their dates are still checked against `at`.
+   */
+  honoredEventIds?: string[];
 }
 
 /** A campaign that priced a variant, in the order it was applied. */
@@ -99,6 +104,13 @@ export interface ResolveEffectivePricesOptions {
   at?: Date;
   /** Run the reads inside an existing transaction. */
   tx?: PrismaTransactionClient;
+  /**
+   * Offline replay (M7 + M8), `at` being the moment of the sale: a campaign
+   * counts if it already existed then and its dates covered it, and either it
+   * is still running at `now` or the till applied it to that line
+   * (BatchPriceResolutionItem.honoredEventIds).
+   */
+  offline?: { now: Date; honoredEventIds: string[] };
 }
 
 /**
@@ -123,6 +135,10 @@ export interface StorefrontPromotion {
 export interface BatchPriceResolutionItem {
   variantId: string;
   productId: string;
+  /** Result key when two items of one variant may price differently (offline lines). Defaults to variantId. */
+  key?: string;
+  /** Campaigns the till applied to this line of an offline sale (options.offline). */
+  honoredEventIds?: string[];
 }
 
 /** Result of resolving one variant's effective price against running SaleEvents. */

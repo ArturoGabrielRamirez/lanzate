@@ -18,6 +18,8 @@ import type {
  *   their percentages multiply (listPrice × (1 − a/100) × (1 − b/100) …),
  *   rounded to cents once, at the end.
  *
+ * - honoredEventIds (offline replays, M8): those campaigns count even if they are
+ *   no longer ACTIVE, as long as their dates covered `at`.
  * - Products with allowPromotions=false always get the list price.
  * - SPECIFIC_PRODUCTS applies to whole products (every variant, including new
  *   ones) and to picked variants (only those).
@@ -39,13 +41,16 @@ export function computeEffectivePrice({
   allowPromotions,
   events,
   at = new Date(),
+  honoredEventIds = [],
 }: EffectivePriceInput): EffectivePriceResolution {
   const listCents = toCents(listPrice);
   const noCampaign = resolution(listCents, listCents, []);
 
   if (!allowPromotions) return noCampaign;
 
-  const applicable = events.filter((event) => isRunningAt(event, at) && appliesToVariant(event, productId, variantId));
+  const applicable = events.filter(
+    (event) => isRunningAt(event, at, honoredEventIds.includes(event.id)) && appliesToVariant(event, productId, variantId),
+  );
 
   let winner: { cents: number; event: RunningEventForPricing } | null = null;
 
@@ -91,9 +96,10 @@ function computeChainCents(chain: RunningEventForPricing[], listCents: number): 
   return Math.max(0, toCentsFromRaw(rawCents));
 }
 
-function isRunningAt(event: RunningEventForPricing, at: Date): boolean {
+/** `honored` skips the status check only — paused or ended after an offline sale (M8). */
+function isRunningAt(event: RunningEventForPricing, at: Date, honored = false): boolean {
   return (
-    event.status === SaleEventStatus.ACTIVE &&
+    (honored || event.status === SaleEventStatus.ACTIVE) &&
     event.startAt <= at &&
     (event.endAt === null || event.endAt > at)
   );

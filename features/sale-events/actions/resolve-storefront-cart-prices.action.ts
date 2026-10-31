@@ -21,7 +21,11 @@ export async function resolveStorefrontCartPricesAction(input: ResolveStorefront
     return actionWrapper(async () => {
         const { storeId, items } = input;
 
-        const resolved = await resolveEffectivePricesBatch(items, storeId);
+        // Only the pair: the resolver's offline-only fields (key, honoredEventIds) never come from a buyer
+        const resolved = await resolveEffectivePricesBatch(
+            items.map(({ variantId, productId }) => ({ variantId, productId })),
+            storeId,
+        );
 
         // Skip variants the resolver couldn't find (e.g. deleted since being added to
         // the cart) — never overwrite a known price with a fabricated one.

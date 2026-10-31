@@ -303,7 +303,7 @@ describe('POS server pricing', () => {
 describe('POS server pricing — offline replays', () => {
   it('evaluates campaigns at the moment the sale happened', async () => {
     const saleMoment = new Date(Date.now() - 2 * 3600_000)
-    await prisma.saleEvent.create({
+    const campaign = await prisma.saleEvent.create({
       data: {
         storeId,
         name: 'Hasta hace una hora',
@@ -312,12 +312,19 @@ describe('POS server pricing — offline replays', () => {
         scope: 'ALL_STORE',
         startAt: new Date(Date.now() - 5 * 3600_000),
         endAt: new Date(Date.now() - 3600_000),
+        createdAt: new Date(Date.now() - 6 * 3600_000),
       },
     })
 
+    // Ended since: it only counts because the till applied it to the line (M7 + M8)
     const result = await createPosOrderService(
       userId,
-      sale({ payments: [{ method: 'CASH', amount: 800 }], offlineQueuedAt: saleMoment.toISOString() }),
+      sale({
+        items: [{ variantId, productId, quantity: 1, price: 1000, expectedUnitPrice: 800, expectedSaleEventIds: [campaign.id] }],
+        payments: [{ method: 'CASH', amount: 800 }],
+        offlineQueuedAt: saleMoment.toISOString(),
+        clientReferenceId: crypto.randomUUID(),
+      }),
     )
     const order = await prisma.order.findUniqueOrThrow({ where: { id: result.orderId } })
 

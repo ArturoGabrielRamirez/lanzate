@@ -36,6 +36,19 @@ export function describeOfflineWarnings(warnings: OfflineSaleWarning[]): Offline
         return { key: 'mpNotVerified', values: { mpPaymentId: warning.mpPaymentId, reason: warning.reason } }
       case 'PICKUP_BRANCH_UNAVAILABLE':
         return { key: 'pickupBranchUnavailable', values: {} }
+      case 'CLOCK_AHEAD':
+        return { key: 'clockAhead', values: { queuedAt: warning.queuedAt } }
+      case 'STOCK_SHORT':
+        return { key: 'stockShort', values: { product: warning.productName, count: warning.quantity } }
+      case 'RESERVATIONS_UNCOVERED':
+        return {
+          key: 'reservationsUncovered',
+          values: {
+            product: warning.productName,
+            count: warning.quantity,
+            orders: warning.saleNumbers.map((n) => `#${n}`).join(', '),
+          },
+        }
     }
   })
 }

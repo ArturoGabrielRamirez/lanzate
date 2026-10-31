@@ -7,6 +7,7 @@ import { ORDER_ERROR_MESSAGES } from '@/features/sales/constants/messages'
 import { applyVariantInventoryDeltasData } from '@/features/sales/data/apply-variant-inventory-deltas.data'
 import { consumeReservationsByIdsData } from '@/features/sales/data/consume-reservations-by-ids.data'
 import { listOrderReservations } from '@/features/sales/data/list-order-reservations.data'
+import { listReservingSaleNumbersData } from '@/features/sales/data/list-reserving-sale-numbers.data'
 import { lockVariantInventoriesData } from '@/features/sales/data/lock-variant-inventories.data'
 import { releaseReservationsByIdsData } from '@/features/sales/data/release-reservations-by-ids.data'
 import { sumActiveReservedQuantitiesData } from '@/features/sales/data/sum-active-reserved-quantities.data'
@@ -36,7 +37,9 @@ import { variantBranchKey } from '@/features/sales/utils/variant-branch-key'
  *   POS checkout (`askBeforeExpired`) needs the cashier's confirmation
  *   (`confirmExpiredVariantIds`, else EXPIRED_CONFIRMATION_REQUIRED); later
  *   payments and offline replays take them (the goods already left) and note it.
- *   Beyond that → INSUFFICIENT_STOCK (offline too: the sale goes to review).
+ *   Beyond that → INSUFFICIENT_STOCK, except for offline replays (`offlineReplay`,
+ *   M6): the goods already left, so the sale takes what the branch has and
+ *   notes the rest.
  * - decrements stock and writes one SALE_DEDUCT movement per order item (with
  *   orderItemId, so a restock knows exactly what each item took);
  * - products that track expiry also take the same quantity from lots
@@ -65,6 +68,7 @@ export async function deductOrderStockData(input: DeductOrderStockInput): Promis
     confirmExpiredVariantIds = [],
     tolerateShortStock = false,
     reservedOnly = false,
+    offlineReplay = false,
   } = input
 
   const items = await tx.orderItem.findMany({
@@ -81,6 +85,9 @@ export async function deductOrderStockData(input: DeductOrderStockInput): Promis
   const expiredReservations = activeReservations.filter((r) => isReservationExpired(r, now))
   await releaseReservationsByIdsData(tx, expiredReservations.map((r) => r.id))
   const warnings: StockWarning[] = []
+  // Offline replay shortages (M6) — returned for the offline warnings, not noted here
+  const replayWarnings: StockWarning[] = []
+  const uncoveredByKey = new Map<string, { productName: string; quantity: number }>()
 
   const variantIds = Array.from(new Set(items.map((i) => i.variantId!))).sort()
   const variantRows = await tx.productVariant.findMany({
@@ -134,7 +141,22 @@ export async function deductOrderStockData(input: DeductOrderStockInput): Promis
     const expired = lots?.expired ?? 0
 
     let deduct = quantity
+    // Good units this sale may take: the rest cover other orders' reservations
+    let goodCap = Math.max(0, stock - held - expired - Math.max(0, reservedByOthers))
     if (reservation) {
+      // An offline seña may hold fewer units than it sells (M6): the part
+      // without a hold has to fit in what is sellable, like any sale
+      const unheld = quantity - reservation.quantity
+      if (unheld > 0 && !tolerateShortStock && !offlineReplay) {
+        const sellable = computeSellableStock({ stock: stock - reservation.quantity, reserved: Math.max(0, reservedByOthers), held, expired })
+        if (unheld > sellable.available + sellable.expired) {
+          throw new PosOrderError(ORDER_ERROR_MESSAGES.INSUFFICIENT_STOCK, {
+            product: productName,
+            available: reservation.quantity + sellable.available + sellable.expired,
+            reserved: Math.max(0, reservedByOthers),
+          })
+        }
+      }
       // Reserved units are this order's — only drifted data can leave them uncovered
       if (stock < quantity) {
         if (!tolerateShortStock) {
@@ -163,6 +185,16 @@ export async function deductOrderStockData(input: DeductOrderStockInput): Promis
         // so take what's left and note the rest, like a reservation left uncovered
         deduct = Math.max(0, sellable.available + sellable.expired)
         warnings.push({ code: 'STOCK_SHORT', productName, quantity: quantity - deduct })
+      } else if (offlineReplay && quantity > sellable.available + sellable.expired) {
+        // Charged offline, the goods already left (M6): whatever the branch
+        // physically has — apartadas included, held lots never — and the rest noted
+        deduct = Math.min(quantity, Math.max(0, stock - held))
+        const fromReserved = Math.max(0, deduct - sellable.available - sellable.expired)
+        if (fromReserved > 0) {
+          goodCap = Math.max(0, stock - held - expired)
+          uncoveredByKey.set(key, { productName, quantity: fromReserved })
+        }
+        if (quantity > deduct) replayWarnings.push({ code: 'STOCK_SHORT', productName, quantity: quantity - deduct })
       } else if (quantity > sellable.available + sellable.expired) {
         throw new PosOrderError(ORDER_ERROR_MESSAGES.INSUFFICIENT_STOCK, {
           product: productName,
@@ -170,7 +202,7 @@ export async function deductOrderStockData(input: DeductOrderStockInput): Promis
           reserved: Math.max(0, reservedByOthers),
         })
       }
-      const expiredNeeded = quantity - sellable.available
+      const expiredNeeded = Math.min(quantity, deduct) - sellable.available
       if (expiredNeeded > 0 && askBeforeExpired && !confirmExpiredVariantIds.includes(variantId)) {
         throw new PosOrderError(ORDER_ERROR_MESSAGES.EXPIRED_CONFIRMATION_REQUIRED, {
           product: productName,
@@ -180,8 +212,6 @@ export async function deductOrderStockData(input: DeductOrderStockInput): Promis
       }
     }
 
-    // Good units this sale may take: the rest cover other orders' reservations
-    const goodCap = Math.max(0, stock - held - expired - Math.max(0, reservedByOthers))
     // Stock without a lot behind it (M9) — a variant without lots has all of it so
     const untracked = Math.max(0, stock - (lots?.total ?? 0))
     return { entry, deduct, goodCap, untracked }
@@ -242,6 +272,17 @@ export async function deductOrderStockData(input: DeductOrderStockInput): Promis
 
   if (movements.length > 0) await tx.inventoryMovement.createMany({ data: movements })
 
+  // Which orders lost units to an offline replay (M6), by sale number
+  if (uncoveredByKey.size > 0) {
+    const uncoveredPairs = deductions
+      .filter(({ entry }) => uncoveredByKey.has(variantBranchKey(entry.variantId, entry.stockBranchId)))
+      .map(({ entry }) => ({ variantId: entry.variantId, branchId: entry.stockBranchId }))
+    const saleNumbersByKey = await listReservingSaleNumbersData(tx, uncoveredPairs, orderId)
+    for (const [key, { productName, quantity }] of uncoveredByKey) {
+      replayWarnings.push({ code: 'RESERVATIONS_UNCOVERED', productName, quantity, saleNumbers: saleNumbersByKey.get(key) ?? [] })
+    }
+  }
+
   // Untracked variants just release their hold; tracked ones consumed it above
   await consumeReservationsByIdsData(
     tx,
@@ -258,5 +299,5 @@ export async function deductOrderStockData(input: DeductOrderStockInput): Promis
     })
   }
 
-  return warnings
+  return [...warnings, ...replayWarnings]
 }

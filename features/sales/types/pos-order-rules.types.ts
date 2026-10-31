@@ -48,6 +48,11 @@ export type OfflineSaleWarning =
   | { code: 'SURCHARGE_DIFFERENCE'; expected: number; charged: number }
   | { code: 'MP_NOT_VERIFIED'; mpPaymentId: string; reason: string }
   | { code: 'PICKUP_BRANCH_UNAVAILABLE' }
+  | { code: 'CLOCK_AHEAD'; queuedAt: string }
+  /** Units the system didn't have when the sale synced (M6) — the goods already left. */
+  | { code: 'STOCK_SHORT'; productName: string; quantity: number }
+  /** Units other orders had apartadas that this sale took (M6). */
+  | { code: 'RESERVATIONS_UNCOVERED'; productName: string; quantity: number; saleNumbers: string[] }
 
 export interface ValidatePosPaymentsInput {
   checkoutMode: PosCheckoutMode
@@ -108,6 +113,10 @@ export interface OfflineMoment {
   queuedAt: Date | null
   /** The marker is older than the replay window — campaigns evaluated at now. */
   tooOld: boolean
+  /** The sale's date: queuedAt inside the replay window, otherwise now (M7). */
+  placedAt: Date
+  /** The marker the device sent when it was ahead of the server by more than the tolerance (M7), else null. */
+  clockAheadAt: Date | null
 }
 
 export interface CheckPaymentMethodsAllowedInput {

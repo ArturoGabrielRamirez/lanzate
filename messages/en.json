@@ -878,7 +878,9 @@
       "refundItemQuantityExceeded": "\"{product}\" has {remaining} units left to return.",
       "mpNotConnected": "The store has no Mercado Pago account connected",
       "mpUnavailable": "Mercado Pago didn't respond. Try again in a while",
-      "reservationNotExtendable": "Only an open, unpaid online order's reservation can be extended."
+      "reservationNotExtendable": "Only an open, unpaid online order's reservation can be extended.",
+      "offlineQueuedAtInvalid": "The offline sale's date is not valid.",
+      "offlineClientReferenceRequired": "An offline sale has to come from the till's queue."
     },
     "guestOrder": {
       "failed": "Couldn't create the order. Please try again.",
@@ -2658,7 +2660,10 @@
           "productUnavailable": "{product} was no longer for sale when the sale was uploaded (archived or deleted). It was recorded anyway because the goods had already left.",
           "surchargeDifference": "The payment method surcharge changed while the sale was offline: the counter computed {expected} and the current settings give {charged}.",
           "mpNotVerified": "Could not verify the Mercado Pago payment while offline: {reason, select, NOT_APPROVED {it was not approved} AMOUNT_MISMATCH {the amount did not match} WRONG_STORE {it did not belong to this store} ALREADY_USED {it was already used on another sale} other {it could not be confirmed}}. It was recorded anyway because the goods had already left.",
-          "pickupBranchUnavailable": "The chosen pickup branch no longer takes pickups (archived or pickup turned off). Stock was taken from the branch that charged, and the pickup stays at that branch."
+          "pickupBranchUnavailable": "The chosen pickup branch no longer takes pickups (archived or pickup turned off). Stock was taken from the branch that charged, and the pickup stays at that branch.",
+          "clockAhead": "The till's clock was ahead (it showed {queuedAt}): the sale was dated when it was uploaded, with the prices of that moment.",
+          "stockShort": "{product}: the system was missing {count, plural, one {# unit} other {# units}} when the sale was uploaded. It was recorded anyway because the goods had already left; check the stock.",
+          "reservationsUncovered": "{product}: {count, plural, one {# unit was} other {# units were}} set aside for {orders}. They were used for this sale, so those orders are missing goods."
         },
         "listIconTooltip": "Charged offline, with warnings. Open the order to see them."
       },
@@ -3822,6 +3827,7 @@
         "PRODUCT_CREATED": "Product {productName} was created at {storeName}",
         "BATCH_ADJUSTMENT_SUBMITTED": "A batch adjustment is pending approval at {storeName}",
         "ORDER_EXPIRED_UNITS": "Order #{orderNumber} was paid and includes expired units ({products}): check it before handing it over",
+        "ORDER_OFFLINE_WARNINGS": "Sale #{orderNumber} was charged offline and arrived with {count, plural, one {# difference} other {# differences}} (prices, payment or stock): review it",
         "BATCH_ADJUSTMENT_REJECTED": "Your batch report was rejected at {storeName}: {reason}",
         "BATCH_ADJUSTMENT_APPROVED": "Your batch adjustment was approved at {storeName}",
         "ORDER_PAYMENT_ISSUE": "{issue, select, DUPLICATE_PAYMENT {Order #{orderNumber} at {storeName} was paid twice via Mercado Pago: refund one of the payments} AMOUNT_MISMATCH {The Mercado Pago payment of order #{orderNumber} at {storeName} doesn't match the total: review it} CURRENCY_MISMATCH {A Mercado Pago payment of order #{orderNumber} at {storeName} came in another currency and wasn't recorded} PAID_AFTER_CANCEL {Order #{orderNumber} at {storeName} was paid via Mercado Pago after it was cancelled: refund it or reopen it} other {Review the Mercado Pago payment of order #{orderNumber} at {storeName}}}",

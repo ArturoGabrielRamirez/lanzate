@@ -75,6 +75,8 @@ export const ORDER_VALIDATION_MESSAGES = {
   PRICE_MIN: 'errors.order.priceMin',
   PRICE_MAX: 'errors.order.priceMax',
   CLIENT_REFERENCE_ID_INVALID: 'errors.order.clientReferenceIdInvalid',
+  OFFLINE_QUEUED_AT_INVALID: 'errors.order.offlineQueuedAtInvalid',
+  OFFLINE_CLIENT_REFERENCE_REQUIRED: 'errors.order.offlineClientReferenceRequired',
   CHECKOUT_MODE_INVALID: 'errors.order.checkoutModeInvalid',
   FULFILLMENT_TYPE_INVALID: 'errors.order.fulfillmentTypeInvalid',
   DELIVERY_ADDRESS_REQUIRED: 'errors.order.deliveryAddressRequired',

@@ -314,12 +314,18 @@ describe('expired lots', () => {
     expect(getStockWarnings(events)).toEqual([{ code: 'EXPIRED_UNITS_SOLD', productName: 'Yogur', quantity: 1, confirmed: false }])
   })
 
-  it('offline sales without enough stock go to review (decision 3)', async () => {
-    await setLots([{ quantity: 1, expiresInDays: 10 }])
-    await expectPosError(
-      createPosOrderService(userId, yogurSale(2, { offlineQueuedAt: new Date().toISOString() })),
-      ORDER_ERROR_MESSAGES.INSUFFICIENT_STOCK,
+  it('offline sales without enough stock are recorded with a note (M6, decision 3 replaced)', async () => {
+    const lots = await setLots([{ quantity: 1, expiresInDays: 10 }])
+    const sale = await createPosOrderService(
+      userId,
+      yogurSale(2, { offlineQueuedAt: new Date().toISOString(), clientReferenceId: crypto.randomUUID() }),
     )
+
+    expect(await lotQuantities(lots)).toEqual([0])
+    const created = await prisma.orderEvent.findFirstOrThrow({ where: { orderId: sale.orderId, type: 'CREATED' } })
+    const offline = (created.metadata as { offline: { warnings: Array<{ code: string; quantity?: number }> } }).offline
+    expect(offline.warnings).toContainEqual(expect.objectContaining({ code: 'STOCK_SHORT', quantity: 1 }))
+    await expectInvariant()
   })
 
   it('a POS sale never takes the good units covering an online reservation', async () => {

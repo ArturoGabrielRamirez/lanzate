@@ -33,6 +33,8 @@ export type StockWarning =
   | { code: 'EXPIRED_UNITS_SOLD'; productName: string; quantity: number; confirmed: boolean }
   | { code: 'BATCHES_SHORT'; productName: string; quantity: number }
   | { code: 'STOCK_SHORT'; productName: string; quantity: number }
+  /** Offline replay (M6): units other orders had apartadas that this sale took. */
+  | { code: 'RESERVATIONS_UNCOVERED'; productName: string; quantity: number; saleNumbers: string[] }
 
 /** A variant's stock row at one branch. */
 export interface VariantBranchKey {
@@ -64,6 +66,15 @@ export interface DeductOrderStockInput {
    * late capture must not deduct stock again).
    */
   reservedOnly?: boolean
+  /**
+   * Offline replay of a sale already charged at the counter (M6): the goods
+   * left, so missing stock never rejects the sale. Takes what the branch has —
+   * free good units, then expired ones, then units other orders had apartadas
+   * (RESERVATIONS_UNCOVERED), never units of held lots — and returns the rest
+   * as STOCK_SHORT. Those two are returned for the sale's offline warnings
+   * and not written to the stock note, so the detail shows them once.
+   */
+  offlineReplay?: boolean
 }
 
 /** A cart line that would sell units from expired lots (POS confirmation popup). */

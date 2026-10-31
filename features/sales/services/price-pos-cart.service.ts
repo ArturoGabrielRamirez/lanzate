@@ -18,7 +18,8 @@ import { computeOrderTotals } from '@/features/sales/utils/compute-order-totals'
  *
  * 1. Each line → list + campaign price (resolveEffectivePricesBatch:
  *    store-scoped, campaigns evaluated at `at`, matched against the variant's
- *    own product).
+ *    own product). Offline replays honor the campaigns the till applied to
+ *    each line, even if paused or ended since (`offline`, M8).
  * 2. computeOrderTotals with the store tax, branch → store shipping and the
  *    minimum order.
  *
@@ -32,16 +33,25 @@ export async function pricePosCartService<TItem extends PosCartPricingItem>({
   branchFreeAbove,
   context,
   at,
+  offline,
   tx,
 }: PricePosCartInput<TItem>): Promise<PosCartPricing<TItem>> {
+  // Offline lines are keyed by position: each carries the campaigns its till applied
+  const keyOf = (item: TItem, index: number) => (offline ? String(index) : item.variantId)
+  const allHonored = offline ? Array.from(new Set(offline.honoredEventIdsByLine.flat())) : []
   const resolvedPrices = await resolveEffectivePricesBatch(
-    items.map((i) => ({ variantId: i.variantId, productId: i.productId })),
+    items.map((i, index) => ({
+      variantId: i.variantId,
+      productId: i.productId,
+      key: keyOf(i, index),
+      honoredEventIds: offline?.honoredEventIdsByLine[index] ?? [],
+    })),
     storeId,
-    { tx, at },
+    { tx, at, offline: offline ? { now: offline.now, honoredEventIds: allHonored } : undefined },
   )
 
-  const lines: PricedPosCartLine<TItem>[] = items.map((item) => {
-    const resolved = resolvedPrices.get(item.variantId)
+  const lines: PricedPosCartLine<TItem>[] = items.map((item, index) => {
+    const resolved = resolvedPrices.get(keyOf(item, index))
     if (!resolved) throw new Error(ORDER_ERROR_MESSAGES.NOT_FOUND)
     return {
       item,

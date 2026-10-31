@@ -268,6 +268,8 @@ enum NotificationType {
   ORDER_PAID
   // A paid order took units from expired lots and nobody confirmed them yet (bloque 5, M10)
   ORDER_EXPIRED_UNITS
+  // A sale charged offline arrived with differences: prices, payment, stock (M7)
+  ORDER_OFFLINE_WARNINGS
 }
 
 model User {

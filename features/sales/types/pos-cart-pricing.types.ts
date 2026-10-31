@@ -28,6 +28,12 @@ export interface PricePosCartInput<TItem extends PosCartPricingItem = PosCartPri
   context: PosOrderContext
   /** Moment campaigns are evaluated at. */
   at: Date
+  /**
+   * Offline replay (M7 + M8): `at` is the sale's moment; a campaign no longer
+   * running at `now` only prices a line the till applied it to
+   * (honoredEventIdsByLine, same order as items).
+   */
+  offline?: { now: Date; honoredEventIdsByLine: string[][] }
   tx?: PrismaTransactionClient
 }
 
