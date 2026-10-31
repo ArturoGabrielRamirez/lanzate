@@ -60,25 +60,23 @@ export function StoreMediaStep() {
     }, [logoManager.items, bannerManager.items])
 
     const handleLogoEditorComplete = (editedFile: File) => {
-        if (logoManager.editorTarget) logoManager.removeItem(logoManager.editorTarget.id)
         logoManager.setEditorOpen(false)
-        logoManager.addFiles([editedFile])
+        if (logoManager.editorTarget) logoManager.replaceItem(logoManager.editorTarget.id, editedFile)
+        else logoManager.addFiles([editedFile])
     }
 
     const handleBannerEditorComplete = (editedFile: File) => {
-        if (bannerManager.editorTarget) bannerManager.removeItem(bannerManager.editorTarget.id)
         bannerManager.setEditorOpen(false)
-        bannerManager.addFiles([editedFile])
+        if (bannerManager.editorTarget) bannerManager.replaceItem(bannerManager.editorTarget.id, editedFile)
+        else bannerManager.addFiles([editedFile])
     }
 
     const handleOpenLogoEditor = (itemId: string) => {
-        const item = logoManager.items.find((i) => i.id === itemId)
-        if (item?.file) logoManager.openEditor(itemId)
+        void logoManager.openEditor(itemId)
     }
 
     const handleOpenBannerEditor = (itemId: string) => {
-        const item = bannerManager.items.find((i) => i.id === itemId)
-        if (item?.file) bannerManager.openEditor(itemId)
+        void bannerManager.openEditor(itemId)
     }
 
     return (

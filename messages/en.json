@@ -5848,7 +5848,9 @@
       "restoreHint": "Click and drag to bring back what was removed from the original image"
     },
     "mediaField": {
-      "cameraTitle": "Take photo"
+      "cameraTitle": "Take photo",
+      "replaceFailed": "The edited image could not be uploaded. The previous one was kept.",
+      "editLoadFailed": "The image could not be opened for editing. Please try again."
     }
   },
   "pagination": {

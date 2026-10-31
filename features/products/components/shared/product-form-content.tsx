@@ -77,7 +77,7 @@ export function ProductFormContent({
             <BasicInfoStep storeId={entityId} />
           </Step>
           <Step>
-            <MediaStep entityId={entityId} />
+            <MediaStep entityId={entityId} deferDeletion={isEditing} />
           </Step>
           <Step>
             <OptionsVariantsStep

@@ -65,23 +65,16 @@ function MediaFieldInner({
   }
 
   const handleEditorComplete = (editedFile: File) => {
-    if (manager.editorTarget) {
-      manager.removeItem(manager.editorTarget.id)
-    }
     manager.setEditorOpen(false)
-    manager.addFiles([editedFile])
+    if (manager.editorTarget) manager.replaceItem(manager.editorTarget.id, editedFile)
+    else manager.addFiles([editedFile])
   }
 
   const hasItems = manager.items.length > 0
   const isAtLimit = effectiveMaxItems !== undefined && manager.items.length >= effectiveMaxItems
 
-  // Only open the editor for items that still have a local File
-  const handleOpenEditor = enableEditor
-    ? (itemId: string) => {
-        const item = manager.items.find((i) => i.id === itemId)
-        if (item?.file) manager.openEditor(itemId)
-      }
-    : undefined
+  // The editor opens for items with a local File and for ones already uploaded (downloaded first)
+  const handleOpenEditor = enableEditor ? (itemId: string) => void manager.openEditor(itemId) : undefined
 
   return (
     <div className="flex flex-col gap-3">
@@ -126,7 +119,7 @@ function MediaFieldInner({
         />
       )}
 
-      {/* Image editor dialog — only for local items with a File */}
+      {/* Image editor dialog — for the item being edited, with its File */}
       {enableEditor && manager.editorTarget?.file && (
         <ImageEditorDialog
           open={manager.editorOpen}

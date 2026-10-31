@@ -164,6 +164,7 @@ export function mapProductToFormState(product: ProductForEdit): CreateProductFor
     },
     media: {
       images: mediaItems,
+      originalImageUrls: images.map((img) => img.url),
     },
     variants: {
       hasVariants,

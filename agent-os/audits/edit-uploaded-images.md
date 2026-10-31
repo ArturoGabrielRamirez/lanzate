@@ -68,3 +68,6 @@ Ninguna referencia a un archivo propio está rota (0 en logos, 0 en banners, 0 e
 - Planificador de borrados: inmediato vs diferido, descarta duplicados, no incluye URLs externas ni blobs.
 - Revertir a la imagen vieja si falla la subida.
 - Prueba en navegador: editar una imagen subida de un producto (quitar fondo), verificar posición/principal, que la vieja se borra solo tras guardar, y que cancelar deja el producto intacto.
+
+## 7. Implementación (rama 3b, 2026-10-31)
+Hecho según §3 y las decisiones de §4 (1, 2, 3 aprobadas; 4 resuelta en las ramas 3a y 3a-bis). Sorpresa que apareció al implementar: la edición de producto usa el id del **producto** como carpeta (el alta usa el de la tienda), que rompió la validación de la rama 3a y se corrigió en `fix/media-ownership-product-folders`. Pendiente de probar en el navegador: editar una imagen subida de un producto (quitar fondo), ver que conserva lugar y principal, que el archivo viejo se borra recién al guardar, y que cancelar deja el producto intacto. Hallazgo aparte: al **quitar todas las imágenes** de un producto, `mapFormStateToUpdateInput` manda `images: undefined` y la base conserva las filas anteriores, así que no se puede dejar un producto sin imágenes (no se tocó).
