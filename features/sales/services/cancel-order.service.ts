@@ -1,10 +1,9 @@
 'use server'
 
-import { Prisma } from '@prisma/client'
-
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants'
 import { STOCK_TRANSACTION_OPTIONS } from '@/features/global/constants/transaction.constants'
 import { insertActivityLog } from '@/features/global/data/insert-activity-log.data'
+import { isUniqueViolationOn } from '@/features/global/utils/unique-violation'
 import { cancelOrderFulfillmentsData } from '@/features/sales/data/cancel-order-fulfillments.data'
 import { insertOrderEventData } from '@/features/sales/data/insert-order-event.data'
 import { lockOrderForUpdateData } from '@/features/sales/data/lock-order-for-update.data'
@@ -24,17 +23,14 @@ import { prisma } from '@/lib/prisma'
  * `orders` row UPDATE, or earlier on `restockOrderInventoryData`'s own
  * `SELECT ... FOR UPDATE` when `stockReturnMode !== 'NONE'`), so the second
  * transaction's own `cancellation.create()` collides with the row the first
- * one already committed. Narrowed to `target === ['orderId']` specifically
- * so an unrelated P2002 elsewhere in this transaction (there isn't one
+ * one already committed. Narrowed to exactly the `orderId` column
+ * (isUniqueViolationOn — Prisma 7's adapter reports the columns, never
+ * `meta.target`, M31) so an unrelated P2002 elsewhere in this transaction (there isn't one
  * today, but this guards future additions) isn't misreported as "already
  * cancelled" — see docs/inventory-cancel-refund.md, hallazgo 5.
  */
 function isOrderAlreadyCancelledConflict(error: unknown): boolean {
-  if (!(error instanceof Prisma.PrismaClientKnownRequestError) || error.code !== 'P2002') {
-    return false
-  }
-  const target = error.meta?.target as string[] | undefined
-  return !!target && target.length === 1 && target[0] === 'orderId'
+  return isUniqueViolationOn(error, ['orderId'])
 }
 
 export async function cancelOrderService(input: CancelOrderInput) {

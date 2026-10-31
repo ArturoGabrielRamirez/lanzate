@@ -295,12 +295,10 @@ export interface ResolvedOrderLines<TItem> {
   unavailableProducts: string[]
 }
 
-export interface WithSaleNumberRetryOptions<T> {
+export interface OrderReplayGuardOptions<T> {
   run: () => Promise<T>
   /** Looks up the order by clientReferenceId — null when the client sent none. */
   findExisting: (() => Promise<T | null>) | null
-  maxRetries: number
-  failureMessage: string
 }
 
 /** Who an order belongs to, per channel (Order.userId / createdByUserId / customerUserId). */

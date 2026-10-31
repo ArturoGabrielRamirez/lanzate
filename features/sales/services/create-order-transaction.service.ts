@@ -13,7 +13,7 @@ import { createOrderItemsData } from '@/features/sales/data/create-order-items.d
 import { createOrderData } from '@/features/sales/data/create-order.data'
 import { findPickupBranchData } from '@/features/sales/data/find-pickup-branch.data'
 import { findStorefrontPaymentMethodData } from '@/features/sales/data/find-storefront-payment-method.data'
-import { getLastSaleNumberData } from '@/features/sales/data/get-last-sale-number.data'
+import { getNextSaleNumberData } from '@/features/sales/data/get-next-sale-number.data'
 import { getPosOrderContextData } from '@/features/sales/data/get-pos-order-context.data'
 import { reserveOrderInventoryData } from '@/features/sales/data/reserve-order-inventory.data'
 import { resolveOrderLinesData } from '@/features/sales/data/resolve-order-lines.data'
@@ -119,9 +119,13 @@ import { prisma } from '@/lib/prisma'
  *   their deletedAt write (docs/account-store-branch-lifecycle.md §3.2).
  * - variantIds are sorted alphabetically before locking in addOrderPaymentData
  *   to prevent deadlocks on concurrent transactions touching the same variants.
- * - saleNumber is generated OUTSIDE the transaction to avoid holding a gap lock
- *   on the orders table. P2002 collisions are handled by withSaleNumberRetry in
- *   both channel services.
+ * - saleNumber is taken INSIDE the transaction (M31, getNextSaleNumberData):
+ *   an advisory lock per store makes concurrent sales of a store number
+ *   themselves one at a time, from step 5 to commit. Locks are always taken
+ *   in the same order (branch FOR SHARE → store → variants). Before, the
+ *   number came from outside and a collision re-ran the whole sale,
+ *   MercadoPago call included. The duplicates that can still happen
+ *   (clientReferenceId, mpPaymentId) are told apart by withOrderReplayGuard.
  *
  * Called by: createPosOrderService, createStorefrontOrderService
  */
@@ -134,9 +138,6 @@ export async function createOrderTransaction({
 
   const moment = resolveOfflineMoment(orderInput.offlineQueuedAt)
   const context = await getPosOrderContextData(storeId, branchId)
-
-  // Generate sale number OUTSIDE transaction (avoids holding a lock)
-  const saleNumber = await getLastSaleNumberData(storeId)
 
   // Verify every MERCADOPAGO row against MP itself (audit point A) BEFORE the
   // transaction — it calls the network, and SET LOCAL lock_timeout inside the
@@ -367,7 +368,10 @@ export async function createOrderTransaction({
       warnings.push({ code: 'RESERVATION_WITHOUT_DEPOSIT' })
     }
 
-    // 5. Create the Order record
+    // 5. Create the Order record. The number is taken here, inside the
+    // transaction (M31): as late as possible, since its lock is held until
+    // commit, and before any variant lock (step 8), so sales never deadlock
+    const saleNumber = await getNextSaleNumberData(tx, storeId)
     const createdOrder = await createOrderData({
       tx,
       actor: { channel, actorUserId },

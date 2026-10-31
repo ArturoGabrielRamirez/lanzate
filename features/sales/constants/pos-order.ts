@@ -1,5 +1,3 @@
-export const MAX_POS_ORDER_CREATE_RETRIES = 3
-
 export const TERMINAL_PAYMENT_STATUSES = ['PAID', 'PARTIALLY_REFUNDED', 'REFUNDED'] as const
 
 /** Offline replays older than this are evaluated with current campaigns and dated now (72 h). */

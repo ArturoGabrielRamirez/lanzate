@@ -1,5 +1,5 @@
 import { createOrderTransaction } from '@/features/sales/services/create-order-transaction.service'
-import { withSaleNumberRetry } from '@/features/sales/utils/with-sale-number-retry'
+import { withOrderReplayGuard } from '@/features/sales/utils/with-order-replay-guard'
 import { GUEST_ORDER_ERROR_MESSAGES } from '@/features/storefront/orders/constants/guest-order.messages'
 import { getStorefrontOrderResultData } from '@/features/storefront/orders/data/get-storefront-order-result.data'
 import { checkStorefrontOrderLimitsService } from '@/features/storefront/orders/services/check-storefront-order-limits.service'
@@ -13,8 +13,6 @@ import { isStoreOwnerPendingDeletionData } from '@/features/stores/data/is-store
 import { isStorefrontEnabledData } from '@/features/stores/data/is-storefront-enabled.data'
 import { prisma } from '@/lib/prisma'
 
-const MAX_RETRIES = 5
-
 /**
  * Create Storefront Order Service
  *
@@ -26,7 +24,7 @@ const MAX_RETRIES = 5
  *
  * Around the transaction:
  * - idempotency by clientReferenceId, also when two submits race each other
- *   (withSaleNumberRetry returns the order that won);
+ *   (withOrderReplayGuard returns the order that won);
  * - new orders are refused while the online store is turned off or its owner
  *   asked to delete the account.
  *
@@ -68,7 +66,7 @@ export async function createStorefrontOrderService(
 
   const orderInput = mapStorefrontOrderInput(input)
 
-  const created = await withSaleNumberRetry({
+  const created = await withOrderReplayGuard({
     run: async () => {
       const result = await createOrderTransaction({ channel: 'STOREFRONT', actorUserId: userId, orderInput })
       return {
@@ -82,8 +80,6 @@ export async function createStorefrontOrderService(
       }
     },
     findExisting,
-    maxRetries: MAX_RETRIES,
-    failureMessage: 'Failed to create storefront order after retries',
   })
 
   // A submit that lost the race got the winner's order back: that one keeps its own IP
