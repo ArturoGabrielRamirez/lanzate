@@ -27,7 +27,8 @@ export const STOREFRONT_PAYMENT_METHOD_WHERE = {
  * per-branch, the default. Falls back to `branchId` if there's no main branch.
  *
  * Reads without upserting (unlike getCheckoutSettingsData), so it is safe
- * inside the order transaction (M16).
+ * inside the order transaction (M16). The alias snapshot of POS payments uses
+ * it too (snapshotPaymentAliasData, M30).
  */
 export async function resolveStorefrontPaymentBranchIdData(
   branchId: string,

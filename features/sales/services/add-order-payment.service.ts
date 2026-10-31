@@ -10,6 +10,7 @@ import { MANUAL_PAYMENT_METHOD_VALUES } from '@/features/sales/constants/payment
 import { addOrderPaymentData } from '@/features/sales/data/add-order-payment.data'
 import { getPosOrderContextData } from '@/features/sales/data/get-pos-order-context.data'
 import { refreshOrderSurchargeData } from '@/features/sales/data/refresh-order-surcharge.data'
+import { snapshotPaymentAliasData } from '@/features/sales/data/snapshot-payment-alias.data'
 import { updatePaymentReferenceData } from '@/features/sales/data/update-payment-reference.data'
 import { retireOrderMpPaymentLinksService } from '@/features/sales/services/retire-order-mp-payment-links.service'
 import type { AddOrderPaymentInput, AddOrderPaymentResult } from '@/features/sales/types/order-creation.types'
@@ -128,6 +129,14 @@ export async function addOrderPaymentService(
 
   if (reference?.trim() && recorded > 0) {
     await updatePaymentReferenceData(orderId, recorded, reference.trim())
+  }
+
+  // A transfer collected now keeps the alias it was paid to, like one charged
+  // at the POS — before, only the sale's own payments got it (M30)
+  try {
+    await snapshotPaymentAliasData(orderId)
+  } catch (e) {
+    console.error('[addOrderPaymentService] Alias snapshot error:', e)
   }
 
   // Paid in full here: its Mercado Pago link must not be payable too (block 2, A5)

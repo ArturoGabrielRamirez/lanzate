@@ -36,7 +36,17 @@ mock.module('@/features/auth/utils', () => ({
 // ─── Mock posOrderSchema validation ─────────────────────────────────────────
 
 mock.module('@/features/sales/schemas/order-creation.schema', () => ({
-  posOrderSchema: { validate: mock(async () => {}) },
+  posOrderSchema: { validate: mock(async (input: unknown) => input) },
+}))
+
+// ─── Mock store access checks (createPosOrderAction) ────────────────────────
+
+mock.module('@/features/stores/services/require-store-access.service', () => ({
+  requireStoreAccessForAction: mock(async () => {}),
+}))
+
+mock.module('@/features/stores/data/is-store-owner-pending-deletion.data', () => ({
+  isStoreOwnerPendingDeletionData: mock(async () => false),
 }))
 
 // ─── Mock createPosOrderService ──────────────────────────────────────────────
