@@ -538,7 +538,7 @@ Detalle: `agent-os/audits/sales-full-audit-2026-10-28.md`, punto A1. El diálogo
 | D.7 | Solo plata | Sin marcar nada, devolvé un monto chico | Dice que se registra solo la devolución de dinero; no cambia ningún stock | |
 | D.8 | Todo | Marcá "Seleccionar todo" en una venta nueva | El monto es el saldo completo (incluye envío o recargo si hubo). Al confirmar vuelve todo al stock | |
 | D.9 | Comprobante | Después de D.3, "Imprimir comprobante de devolución" | Lista solo la remera devuelta, con 1 unidad, y el total devuelto | |
-| D.10 | Mercado Pago | En la venta pagada con MP, "Reembolsar" → marcá solo el pantalón → confirmá | MP devuelve el cobro completo; solo el pantalón vuelve al stock | |
+| D.10 | Mercado Pago | En la venta pagada con MP, "Reembolsar" → marcá solo el pantalón → confirmá | MP devuelve el monto propuesto (lo que se cobró el pantalón); solo el pantalón vuelve al stock. Desde A1-MP el monto se puede cambiar: ver la sección Y | |
 
 ## Auditoría 2026-10-28 · A3 — Ventas con muchos productos
 
@@ -896,6 +896,28 @@ Detalle: `agent-os/audits/sales-m29-fulfillment-transitions.md`.
 | Q.4 | Envío completo | Cobrá una Remera pagada con envío. En el pedido, tocá "Despachar", cargá transportista y número, confirmá. Después "Marcar entregado" | Queda en camino con el transportista y el número, y después entregado. Como estaba pagado, el pedido queda completado | |
 | Q.5 | Dos pestañas | Abrí en dos pestañas el mismo pedido con un retiro "listo". En la primera, "Marcar retirado". En la segunda, sin recargar, "Todavía no está" | La segunda muestra "Ese cambio de estado no se puede hacer desde el estado actual del pedido." y, al recargar, el retiro sigue completado | |
 | Q.6 | Pedido cancelado | Cancelá un pedido con retiro pendiente | El pedido no muestra botones de entrega | |
+
+---
+
+## Auditoría 2026-10-28 · A1-MP — Devoluciones parciales por Mercado Pago
+
+Detalle: `agent-os/audits/sales-full-audit-2026-10-28.md`, punto A1-MP. Hay que probarlo con **Mercado Pago en sandbox** (cuenta de prueba conectada y webhooks llegando).
+
+**Preparación:** dos ventas del POS de **$1.000** pagadas con Mercado Pago (QR o link), cada una con **2 Remeras** y **1 Pantalón**. Anotá el stock antes de empezar.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| Y.1 | El diálogo | En la venta 1, "Reembolsar" | Título "Devolución del pago" con el logo de Mercado Pago, "Reembolsar hasta $1.000…", lista de productos y campo de monto en $1.000 | |
+| Y.2 | Primera parcial | Marcá 1 Remera, dejá el monto propuesto y confirmá | MP devuelve solo ese monto. En el pago aparece una devolución con su "N° op. MP" y 1 remera vuelve al stock. El pedido queda parcialmente devuelto | |
+| Y.3 | Lo que queda | Volvé a "Reembolsar" | Dice "De este pago de $1.000 quedan $X por devolver" y el monto propuesto es ese resto | |
+| Y.4 | Segunda parcial, solo plata | Sin marcar productos, poné $100 y confirmá | Segunda devolución con su propio N° de MP; el stock no cambia | |
+| Y.5 | El resto | "Reembolsar" sin cambiar el monto | MP devuelve el resto; el pago queda devuelto y el botón "Reembolsar" desaparece | |
+| Y.6 | Más de lo que queda | En la venta 2, poné un monto mayor a $1.000 (o, después de una parcial, mayor al resto) | Sale "El monto supera lo que queda por devolver de este pago." y MP no devuelve nada | |
+| Y.7 | Doble clic | En la venta 2, poné $100 y hacé doble clic rápido en "Reembolsar vía MercadoPago" | Una sola devolución en MP y en Lanzate; el segundo clic avisa que ya hay una en curso | |
+| Y.8 | Parcial desde el panel | En el panel de MP, devolvé $200 de la venta 2. Esperá el aviso (o "Verificar pago") | En Lanzate aparece la devolución de $200 con su N° de MP, una sola vez. En Acciones: "Se devolvieron $200 desde el panel de Mercado Pago. ¿Volvieron productos?" | |
+| Y.9 | Marcar productos | En el cartel de Y.8, "Marcar productos" → marcá el Pantalón con "Vuelven al stock" → "Guardar productos" | El pantalón vuelve al stock, el cartel desaparece y el monto devuelto sigue en $200 | |
+| Y.10 | Nada volvió | Repetí Y.8 con otro monto y elegí "No volvió ningún producto" | El cartel desaparece y el stock no cambia | |
+| Y.11 | Después del panel | En la venta 2, "Reembolsar" | El monto propuesto descuenta lo devuelto desde el panel; se puede devolver el resto por Lanzate | |
 
 ---
 

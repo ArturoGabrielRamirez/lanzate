@@ -223,6 +223,8 @@ Esto importa tanto como los errores: estas partes **se pueden dar por seguras**.
 > - **"No volvió ningún producto":** marca la devolución como revisada (`metadata.itemsReviewed`) y deja de preguntar, sin tocar stock.
 > - Tests: 5 casos nuevos en `refund-items.integration.test.ts`.
 >
+> Pruebas manuales (todas las fases): `pos-manual-test-plan.md`, sección Y.
+>
 > **Falta:**
 > - **Prueba en sandbox de MP:** parcial, segunda parcial, el resto, parcial desde el panel con el webhook, y qué responde MP al repetir una clave (se asume que devuelve la misma devolución; si respondiera error, el reintento de una `PENDING` caería en `FAILED` y la cerraría el webhook).
 
