@@ -107,3 +107,6 @@ En la prueba se generaron 4 archivos de prueba en `product-images/` (2 duplicado
 
 ## 10. Ajustes tras probar la rama 2 (2026-10-31)
 El quitafondos se sentía trabado porque la inferencia corre en el hilo de la página: ahora va en un Web Worker y la barra avanza sola durante ese tramo. "Editar detalles" ya no scrollea (el canvas se adapta al alto del diálogo) y el pincel dibuja su tamaño sobre el cursor. Pendiente de probar en el diálogo real de alta de producto (620 px de alto) y en un teléfono.
+
+## 11. Rama 4 partida en tres (2026-10-31)
+Por tamaño se divide: **4a** `fix/media-upload-side-effects` (el punto 1 de §9: efectos fuera del actualizador, hecho), **4b** `refactor/media-editor-flow` (H5: un solo flujo ítem → editar → reemplazar para `media-step`, `media-field`, `store-media-step` y `edit-store-images-button`, adelgazar `store-header-visual`, y los tres canvases de `useCanvasEditor`) y **4c** `feature/media-orphans-cleanup` (punto 2 de §9: limpieza al cancelar el alta, y un script de huérfanos con modo "solo listar" que se revisa antes de borrar nada).
