@@ -827,6 +827,27 @@ Detalle: `agent-os/audits/sales-m6-m8-offline-sales.md`. Para "cortar internet":
 
 ---
 
+## Auditoría 2026-10-28 · M21 — Guardar medios de pago sin cambiarles el ID, y Mercado Pago sin conectar
+
+Detalle: `agent-os/audits/sales-m21-payment-methods-save.md`.
+
+**Preparación:** Centro con Efectivo y Transferencia (alias `tienda.banco`), los dos con "Mostrar en la tienda online" prendido y retiro en la tienda. Para K.6 a K.10, una tienda **sin** Mercado Pago conectado (Ajustes → Pagos → Cuenta de Mercado Pago) y otra que sí lo tenga.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| K.1 | Checkout abierto mientras se guarda | En incógnito, llegá al checkout con Transferencia elegida, sin confirmar. En el panel, Centro → Medios de pago → cambiá el nombre de Efectivo y guardá. Volvé al checkout y confirmá | El pedido se crea (antes: "medio de pago no habilitado") | |
+| K.2 | Seguimiento después de guardar | Con el pedido de K.1, guardá otra vez los medios de Centro y abrí la página de seguimiento | Sigue mostrando el alias `tienda.banco` | |
+| K.3 | Apagar no borra los datos | Apagá Transferencia y guardá. Volvé a prenderla y abrí "Configurar" | El alias `tienda.banco` sigue cargado. Mientras estuvo apagada, no aparecía ni en la tienda ni en el POS | |
+| K.4 | Transferencia sin datos | Prendé Transferencia, borrá alias y CBU | "Confirmar" del diálogo queda deshabilitado con "Transferencia está habilitada sin alias ni CBU…"; el paso Pagos muestra el mismo aviso y no deja guardar. Con solo el CBU cargado, sí deja | |
+| K.5 | Alta de sucursal | Creá una sucursal con Transferencia prendida sin alias ni CBU e intentá terminar | No crea la sucursal: vuelve al paso Pagos con el aviso | |
+| K.6 | Mercado Pago sin conectar y sin datos | Tienda sin conexión: prendé Mercado Pago sin alias MP, link ni QR | El diálogo avisa que no está conectado (con link a conectarlo) y no deja confirmar | |
+| K.7 | Mercado Pago a mano con alias | Misma tienda: cargá un alias MP y guardá. En el POS, cobrá con Mercado Pago | No aparece la pestaña "QR Dinámico" ni "Transferencias recibidas". Se ve el alias con el aviso "el pago no se verifica solo". "Confirmar" queda habilitado y la venta se cobra | |
+| K.8 | Mercado Pago a mano con solo QR | Sacá el alias MP, subí una imagen de QR y guardá. En el POS, cobrá con Mercado Pago | Se ve la imagen del QR (antes no aparecía en ningún lado) | |
+| K.9 | Tienda online sin conexión | En la tienda online de esa tienda, andá al checkout | Mercado Pago no aparece como opción | |
+| K.10 | Con conexión, sin cambios | Tienda conectada, con alias MP y QR subido. En el POS, cobrá con Mercado Pago | Siguen las pestañas "QR Dinámico" y "Alias / Transferencia"; el botón espera el pago del QR. En la pestaña de alias también se ve el QR subido | |
+
+---
+
 ## Cruce POS ↔ tienda online
 
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |

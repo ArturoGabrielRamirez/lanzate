@@ -1,6 +1,6 @@
 import { OrderPaymentMethod, SurchargeType } from '@prisma/client';
 
-import { FIXED_METHODS } from '@/features/stores/constants/branch-payment-methods.constants';
+import { FIXED_METHODS, PAYMENT_METHOD_VALIDATION_KEYS } from '@/features/stores/constants/branch-payment-methods.constants';
 import type { BranchPaymentMethodConfig } from '@/features/stores/types/branch-payment-methods.types';
 
 /** Returns a stable key for a method config (customKey for custom, method name for fixed). */
@@ -69,18 +69,49 @@ export function newCustomMethod(label: string): BranchPaymentMethodConfig {
     };
 }
 
+type CollectionDataFields = Pick<BranchPaymentMethodConfig, 'method' | 'customKey' | 'alias' | 'cbu' | 'aliasMp' | 'paymentLink' | 'qrImageUrl'>;
+
+/** True when the method carries any data a buyer can pay to (alias, CBU, MP alias, link or QR). */
+export function hasCollectionData(config: CollectionDataFields): boolean {
+    return [config.alias, config.cbu, config.aliasMp, config.paymentLink, config.qrImageUrl].some((value) => !!value?.trim());
+}
+
 /**
- * Returns true when an enabled method is missing required collection data.
- * - TRANSFER requires alias
- * - MERCADOPAGO requires aliasMp OR paymentLink
- * - Other methods never show the warning
+ * What an enabled method is missing to be payable (M21), as a validation
+ * message key — or null when it can be charged. The same rule backs the
+ * server check (updateBranchPaymentMethodsAction) and the form's warning, so
+ * the two never disagree.
+ * - TRANSFER needs an alias or a CBU.
+ * - MERCADOPAGO needs the store's MP connection, or an MP alias, payment link
+ *   or uploaded QR to charge it by hand in the POS. `isMpConnected` undefined
+ *   (not known yet) gives it the benefit of the doubt.
+ * - Custom (OTHER) and the rest never need collection data.
  */
-export function isMissingRequired(config: Pick<BranchPaymentMethodConfig, 'method' | 'alias' | 'aliasMp' | 'paymentLink'>): boolean {
+export function getMissingCollectionData(
+    config: CollectionDataFields,
+    { isMpConnected }: { isMpConnected?: boolean } = {}
+): string | null {
+    if (config.customKey) return null;
     if (config.method === OrderPaymentMethod.TRANSFER) {
-        return !config.alias?.trim();
+        return config.alias?.trim() || config.cbu?.trim() ? null : PAYMENT_METHOD_VALIDATION_KEYS.TRANSFER_DATA_REQUIRED;
     }
     if (config.method === OrderPaymentMethod.MERCADOPAGO) {
-        return !config.aliasMp?.trim() && !config.paymentLink?.trim();
+        const hasManualData = !!(config.aliasMp?.trim() || config.paymentLink?.trim() || config.qrImageUrl?.trim());
+        return isMpConnected !== false || hasManualData ? null : PAYMENT_METHOD_VALIDATION_KEYS.MERCADOPAGO_DATA_REQUIRED;
     }
-    return false;
+    return null;
+}
+
+/**
+ * True when an enabled method still lacks the collection data it shows in the
+ * POS — the "falta configurar" badge. Stricter than getMissingCollectionData
+ * for Mercado Pago: a connected store without an MP alias, link or QR can still
+ * be charged (dynamic QR), but the badge keeps nudging for the manual data.
+ */
+export function isMissingRequired(config: CollectionDataFields): boolean {
+    if (config.customKey) return false;
+    if (config.method === OrderPaymentMethod.MERCADOPAGO) {
+        return getMissingCollectionData(config, { isMpConnected: false }) !== null;
+    }
+    return getMissingCollectionData(config) !== null;
 }

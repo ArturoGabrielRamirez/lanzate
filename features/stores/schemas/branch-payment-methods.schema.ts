@@ -86,7 +86,13 @@ export const updateBranchPaymentMethodsSchema = yup.object({
     storeId: yup.string().required(PAYMENT_METHOD_VALIDATION_KEYS.STORE_ID_REQUIRED),
     methods: yup
         .array(branchPaymentMethodConfigSchema)
-        .required(PAYMENT_METHOD_VALIDATION_KEYS.METHODS_REQUIRED),
+        .required(PAYMENT_METHOD_VALIDATION_KEYS.METHODS_REQUIRED)
+        // The save matches rows by this key (M21) and the DB unique can't catch
+        // repeats of a fixed method (customKey NULL), so reject them here
+        .test('unique-methods', PAYMENT_METHOD_VALIDATION_KEYS.DUPLICATE_METHOD, (methods) => {
+            const keys = (methods ?? []).map((config) => config.customKey ?? config.method);
+            return new Set(keys).size === keys.length;
+        }),
 });
 
 /**

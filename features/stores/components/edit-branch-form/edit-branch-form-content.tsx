@@ -20,7 +20,9 @@ import {
 } from "@/features/stores/components/create-branch-form/steps";
 import { EditBranchDialogHeader } from "@/features/stores/components/edit-branch-form/edit-branch-dialog-header";
 import { BRANCH_ERROR_MESSAGES, BRANCH_SUCCESS_MESSAGES } from "@/features/stores/constants";
+import { PAYMENT_METHOD_VALIDATION_KEYS } from "@/features/stores/constants/branch-payment-methods.constants";
 import type { EditBranchFormContentProps } from "@/features/stores/types/edit-branch-form.types";
+import { getMissingCollectionData } from "@/features/stores/utils/branch-payment-methods.utils";
 import { mapBranchFormStateToUpdateInput } from "@/features/stores/utils/map-branch-form-state-to-update-input";
 
 /**
@@ -53,8 +55,20 @@ export function EditBranchFormContent({ branchId, storeId }: EditBranchFormConte
             setStep(1);
             return false;
         }
+        // Payment methods (step 6): no enabled method that can't be charged (M21).
+        // isStepValid[6] knows the store's MP connection once the step was shown;
+        // the transfer rule doesn't need it, so it's checked even if it wasn't.
+        const missingPaymentData = values.paymentMethods
+            .filter((m) => m.isEnabled)
+            .map((m) => getMissingCollectionData(m))
+            .find((missing) => missing !== null);
+        if (missingPaymentData || isStepValid[6] === false) {
+            toast.error(t(missingPaymentData ?? PAYMENT_METHOD_VALIDATION_KEYS.MERCADOPAGO_DATA_REQUIRED));
+            setStep(6);
+            return false;
+        }
         return true;
-    }, [isStepValid, setStep, t]);
+    }, [isStepValid, setStep, t, values.paymentMethods]);
 
     /**
      * Handle form completion — maps form state to update input and calls updateBranchAction.
@@ -167,7 +181,7 @@ export function EditBranchFormContent({ branchId, storeId }: EditBranchFormConte
                         <OpeningHoursStep />
                     </Step>
                     <Step>
-                        <PaymentMethodsStep />
+                        <PaymentMethodsStep storeId={storeId} />
                     </Step>
                 </Stepper>
             </div>

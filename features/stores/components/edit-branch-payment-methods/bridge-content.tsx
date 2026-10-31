@@ -43,12 +43,13 @@ export function BridgeContent({ branchId, storeId, onClose }: BridgeContentProps
     return (
         <CreateBranchContext.Provider value={ctx}>
             <div className="flex flex-col gap-4">
-                <PaymentMethodsStep />
+                <PaymentMethodsStep storeId={storeId} />
                 <div className="flex items-center justify-between pt-2 border-t">
                     <Button variant="outline" onClick={onClose} disabled={ctx.isSubmitting}>
                         {t("cancel")}
                     </Button>
-                    <Button onClick={handleSave} disabled={ctx.isSubmitting}>
+                    {/* An enabled method that can't be charged leaves step 6 invalid (M21) */}
+                    <Button onClick={handleSave} disabled={ctx.isSubmitting || ctx.isStepValid[6] === false}>
                         {ctx.isSubmitting ? t("saving") : t("save")}
                     </Button>
                 </div>

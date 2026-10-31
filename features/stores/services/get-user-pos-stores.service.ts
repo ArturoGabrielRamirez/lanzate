@@ -41,6 +41,7 @@ export async function getUserPosStoresService(
     notesRequirement: (store.posSettings?.notesRequirement ?? "OPTIONAL") as PosStore["notesRequirement"],
     customerRequirement: (store.posSettings?.customerRequirement ?? "OPTIONAL") as PosStore["customerRequirement"],
     mpFeeRate: MARKETPLACE_COMMISSION_BY_PLAN[store.owner?.subscription?.accountType ?? "FREE"],
+    isMpConnected: store.mpConnection?.status === "CONNECTED",
   }));
 
   return posStores;

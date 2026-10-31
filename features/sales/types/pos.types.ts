@@ -36,6 +36,8 @@ export interface PosStore {
   notesRequirement: PosNotesRequirement
   customerRequirement: PosCustomerRequirement
   mpFeeRate: number
+  // Without it the POS has no dynamic QR and shows the manual MP data (M21)
+  isMpConnected: boolean
 }
 
 export interface PosBranch {

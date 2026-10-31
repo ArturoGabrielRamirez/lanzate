@@ -47,6 +47,7 @@ export async function findUserPosStoresData(userId: string) {
           subscription: { select: { accountType: true } },
         },
       },
+      mpConnection: { select: { status: true } },
     },
   })
 

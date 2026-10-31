@@ -1,10 +1,13 @@
 "use client";
 
 import { OrderPaymentMethod, SurchargeType } from "@prisma/client";
-import { Store } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { AlertTriangle, Store } from "lucide-react";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 
+import { BaseSurface } from "@/features/global/components/base-surface/base-surface";
 import { Button } from "@/features/global/components/button/button";
 import { CancelButton } from "@/features/global/components/button/cancel-button";
 import {
@@ -20,7 +23,9 @@ import { MediaGrid } from "@/features/global/components/media/gallery/media-grid
 import { MediaUploadZone } from "@/features/global/components/media/gallery/media-upload-zone";
 import { useMediaManager } from "@/features/global/hooks/media/use-media-manager";
 import { MEDIA_CONFIGS, type MediaItem } from "@/features/global/types/media.types";
+import { buttonVariants } from "@/features/shadcn/components/ui/button";
 import { Switch } from "@/features/shadcn/components/ui/switch";
+import { cn } from "@/features/shadcn/utils/cn";
 import { AdvancedPaymentSection } from "@/features/stores/components/create-branch-form/advanced-payment-section";
 import { CardBrandSelector } from "@/features/stores/components/create-branch-form/card-brand-selector";
 import { PaymentCollectionDataFields } from "@/features/stores/components/create-branch-form/payment-collection-data-fields";
@@ -30,15 +35,20 @@ import type {
     BranchPaymentMethodConfig,
     PaymentMethodConfigDialogProps,
 } from "@/features/stores/types/branch-payment-methods.types";
+import { getMissingCollectionData } from "@/features/stores/utils/branch-payment-methods.utils";
 
 export function PaymentMethodConfigDialog({
     open,
     config,
+    isMpConnected,
     onSave,
     onClose,
 }: PaymentMethodConfigDialogProps) {
     const t = useTranslations("store.create.branch.steps.paymentMethods");
     const tGlobal = useTranslations("global.actions");
+    const tRoot = useTranslations();
+    const locale = useLocale();
+    const { subdomain } = useParams<{ subdomain?: string }>();
 
     const [draft, setDraft] = useState<BranchPaymentMethodConfig>(config);
 
@@ -52,7 +62,11 @@ export function PaymentMethodConfigDialog({
         setDraft((prev) => ({ ...prev, ...patch }));
     };
 
+    // Can't confirm an enabled method that can't be charged (M21) — same rule as the server
+    const missing = draft.isEnabled ? getMissingCollectionData(draft, { isMpConnected }) : null;
+
     const handleSave = () => {
+        if (missing) return;
         onSave(draft);
         onClose();
     };
@@ -145,6 +159,24 @@ export function PaymentMethodConfigDialog({
                         />
                     )}
 
+                    {/* 2b. Mercado Pago without the store's connection (M21) */}
+                    {showQrUpload && isMpConnected === false && (
+                        <BaseSurface variant="warning" padding="sm" rounded="none" className="flex items-start gap-2 text-xs" data-testid="mp-not-connected-notice">
+                            <AlertTriangle className="mt-0.5 size-3.5 shrink-0 text-yellow-600 dark:text-yellow-400" />
+                            <div className="flex flex-col gap-1">
+                                <span>{t("warnings.mpNotConnected")}</span>
+                                {subdomain && (
+                                    <Link
+                                        href={`/${locale}/stores/${subdomain}/settings/payments/mp-account`}
+                                        className={cn(buttonVariants({ variant: "link", size: "xs" }), "h-auto self-start p-0")}
+                                    >
+                                        {t("warnings.connectMp")}
+                                    </Link>
+                                )}
+                            </div>
+                        </BaseSurface>
+                    )}
+
                     {/* 3a. Card brand selector — CARD method only, not custom */}
                     {!isCustom && config.method === OrderPaymentMethod.CARD && (
                         <CardBrandSelector
@@ -212,12 +244,17 @@ export function PaymentMethodConfigDialog({
                 </div>
 
                 <DialogFooter>
+                    {missing && (
+                        <p className="mr-auto self-center text-xs text-destructive" data-testid="config-dialog-missing-data">
+                            {tRoot(missing)}
+                        </p>
+                    )}
                     <CancelButton
                         onClick={handleCancel}
                         type="button"
                         label={tGlobal("cancel")}
                     />
-                    <Button variant="default" onClick={handleSave} type="button">
+                    <Button variant="default" onClick={handleSave} type="button" disabled={!!missing}>
                         {tGlobal("confirm")}
                     </Button>
                 </DialogFooter>

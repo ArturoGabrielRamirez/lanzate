@@ -64,12 +64,16 @@ import {
 import { cn } from '@/features/shadcn/utils/cn'
 
 
-export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, showDeliveryError, branchPaymentMethods, checkoutSettings, mpFeeRate, onClearCart, onMpQrPaid }: CheckoutSingleStepProps) {
+export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, showDeliveryError, branchPaymentMethods, checkoutSettings, selectedStore, mpFeeRate, onClearCart, onMpQrPaid }: CheckoutSingleStepProps) {
   const tPay = useTranslations('store.sales.pos')
   const tCheckout = useTranslations('store.sales.pos.checkout')
   const tMpQr = useTranslations('store.sales.pos.payment.mpQr')
   const { values, setValues } = usePosCheckoutContext()
   const mpPaymentMode = usePosUiStore((s) => s.mpPaymentMode)
+  // No MP connection → no dynamic QR nor transfer matching, only the data the
+  // store set by hand (M21). Unknown (store data cached before this field) keeps
+  // the connected behavior, as before.
+  const isMpConnected = selectedStore?.isMpConnected !== false
   const setMpPaymentMode = usePosUiStore((s) => s.setMpPaymentMode)
 
   // payLaterEnabled: DB default = true → optimistic while loading (show UNPAID)
@@ -388,8 +392,9 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
             if (method !== 'TRANSFER' && method !== 'MERCADOPAGO') return null
             const data = posPaymentMethods?.find(m => m.method === method)
             if (!data) return null
-            // For MERCADOPAGO: hide the inline info row when alias is set — it shows in the tab below
-            if (method === 'MERCADOPAGO' && data.aliasMp?.trim()) return null
+            // For MERCADOPAGO: hide the inline info row when alias is set — it shows in the tab below —
+            // or when MP isn't connected: the row's own card below shows the manual data
+            if (method === 'MERCADOPAGO' && (data.aliasMp?.trim() || !isMpConnected)) return null
             const primaryLabel = method === 'TRANSFER' ? data.alias : data.aliasMp
             const primaryValue = primaryLabel
             const hasDetails = method === 'TRANSFER'
@@ -608,6 +613,27 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
                   {row.method === 'MERCADOPAGO' && storeId && (() => {
                     const mpData = posPaymentMethods?.find(m => m.method === 'MERCADOPAGO')
                     const hasMpAlias = !!(mpData?.aliasMp?.trim())
+                    const mpPosConfig = {
+                      showCard: mpData?.posShowCollectionCard ?? true,
+                      showShareButtons: mpData?.posShowShareButtons ?? true,
+                      showQr: mpData?.posShowQr ?? true,
+                    }
+                    if (!isMpConnected) {
+                      // Manual Mercado Pago (M21): uploaded QR, MP alias and link, no tabs.
+                      // The payment isn't verified — the cashier confirms it arrived.
+                      return (
+                        <div className="flex flex-col gap-1.5" data-testid="mp-manual-collection">
+                          <PaymentCollectionCard
+                            method="MERCADOPAGO"
+                            data={mpData}
+                            isVisible={true}
+                            amount={parseFloat(row.amount) || undefined}
+                            posConfig={mpPosConfig}
+                          />
+                          <p className="text-xs text-muted-foreground">{tMpQr('notConnectedHint')}</p>
+                        </div>
+                      )
+                    }
                     if (!hasMpAlias || !mpData) {
                       return <MpDynamicQrBlock storeId={storeId} amount={parseFloat(row.amount) || 0} onClearCart={onClearCart} onQrPaid={onMpQrPaid} />
                     }
@@ -654,6 +680,14 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
                               >
                                 {tMpQr('paymentLinkLabel')}
                               </a>
+                            )}
+                            {mpPosConfig.showQr && mpData.qrImageUrl && (
+                              <img
+                                src={mpData.qrImageUrl}
+                                alt="QR MercadoPago"
+                                className="max-w-[160px] max-h-[160px] self-center object-contain"
+                                data-testid="mp-alias-tab-qr"
+                              />
                             )}
                             <p className="text-xs text-muted-foreground">{tMpQr('noCommissionNote')}</p>
                             {row.mpPaymentId ? (

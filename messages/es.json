@@ -789,6 +789,15 @@
       },
       "internalNote": {
         "max": "La nota interna no puede superar los 500 caracteres"
+      },
+      "transfer": {
+        "dataRequired": "Transferencia está habilitada sin alias ni CBU: cargá uno de los dos o apagala"
+      },
+      "mercadopago": {
+        "dataRequired": "Mercado Pago está habilitado pero la tienda no lo tiene conectado: conectalo, o cargá un alias MP, un link de pago o un QR para cobrar a mano en el POS"
+      },
+      "methods": {
+        "duplicate": "Hay un medio de pago repetido"
       }
     },
     "orderPayment": {
@@ -1409,7 +1418,9 @@
               "internalNoteHint": "Solo visible para vos. No se muestra al cliente ni en el POS."
             },
             "warnings": {
-              "missingRequired": "Falta configurar"
+              "missingRequired": "Falta configurar",
+              "mpNotConnected": "Mercado Pago no está conectado. Este medio no aparece en la tienda online y en el POS el pago no se verifica solo: el cajero confirma que llegó.",
+              "connectMp": "Conectar Mercado Pago"
             },
             "aliasTip": "El alias y el link de pago se mostrarán en el punto de venta para facilitar el cobro.",
             "cardBrands": {
@@ -2598,7 +2609,8 @@
             "transfersEmpty": "Todavía no vemos ninguna transferencia nueva.",
             "transfersUnknownPayer": "Sin datos de quién pagó",
             "transferMatched": "Transferencia verificada ✓",
-            "transferUnverifiedHint": "¿No la encontrás? Podés cobrar igual, va a quedar sin verificar."
+            "transferUnverifiedHint": "¿No la encontrás? Podés cobrar igual, va a quedar sin verificar.",
+            "notConnectedHint": "Mercado Pago no está conectado: el pago no se verifica solo. Confirmá que llegó antes de cerrar la venta."
           }
         },
         "noAddress": "Sin dirección",

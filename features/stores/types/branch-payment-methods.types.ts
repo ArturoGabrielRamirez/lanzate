@@ -85,6 +85,14 @@ export interface UpdateBranchPaymentMethodsInput {
  */
 export type CreateBranchPaymentMethods = BranchPaymentMethodConfig[];
 
+/**
+ * Props for the PaymentMethodsStep component.
+ * storeId lets it read the store's Mercado Pago connection (M21).
+ */
+export interface PaymentMethodsStepProps {
+    storeId?: string;
+}
+
 export interface BranchPaymentMethodsSectionProps {
     branchId: string;
     storeId: string;
@@ -165,6 +173,8 @@ export interface AliasPillProps {
 export interface PaymentMethodConfigDialogProps {
     open: boolean;
     config: BranchPaymentMethodConfig;
+    // Store's Mercado Pago connection — undefined while unknown (M21)
+    isMpConnected?: boolean;
     onSave: (updated: BranchPaymentMethodConfig) => void;
     onClose: () => void;
 }

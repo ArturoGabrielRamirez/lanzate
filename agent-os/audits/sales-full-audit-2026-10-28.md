@@ -480,6 +480,7 @@ Los avisos solo quedan en el detalle de la orden.
 **M21 — Guardar la configuración de medios de pago les cambia los IDs.**
 - Borra y recrea todo (`update-branch-payment-methods.data.ts:87-88`), así que un checkout abierto falla.
 - Además, se puede habilitar Mercado Pago sin conectarlo, o transferencia sin alias ni CBU.
+- ✅ Resuelto 2026-10-31 (`sales-m21-payment-methods-save.md`): el guardado actualiza cada fila en su lugar y los medios apagados conservan sus datos. Transferencia exige alias o CBU; Mercado Pago sin conectar se acepta solo con alias MP, link o QR, y el POS lo cobra a mano (sin QR dinámico, sin esperar su pago). QA manual pendiente.
 
 **M22 — Si el recargo cambia entre que el comprador ve el resumen y confirma, se cobra el nuevo sin avisar** (la tienda no manda el recargo esperado).
 

@@ -785,6 +785,15 @@
       },
       "internalNote": {
         "max": "Internal note cannot exceed 500 characters"
+      },
+      "transfer": {
+        "dataRequired": "Bank transfer is enabled without an alias or CBU: add one or turn it off"
+      },
+      "mercadopago": {
+        "dataRequired": "Mercado Pago is enabled but the store hasn't connected it: connect it, or add an MP alias, payment link or QR to charge by hand at the POS"
+      },
+      "methods": {
+        "duplicate": "A payment method is repeated"
       }
     },
     "orderPayment": {
@@ -1405,7 +1414,9 @@
               "internalNoteHint": "Visible to you only. Not shown to the customer or in the POS."
             },
             "warnings": {
-              "missingRequired": "Missing setup"
+              "missingRequired": "Missing setup",
+              "mpNotConnected": "Mercado Pago isn't connected. This method won't show in the online store, and at the POS payments aren't verified automatically: the cashier confirms they arrived.",
+              "connectMp": "Connect Mercado Pago"
             },
             "aliasTip": "The alias and payment link will be shown in the point of sale to make collection easier.",
             "cardBrands": {
@@ -2589,7 +2600,8 @@
             "transfersEmpty": "No new transfers yet.",
             "transfersUnknownPayer": "No payer info",
             "transferMatched": "Transfer verified ✓",
-            "transferUnverifiedHint": "Can't find it? You can still charge it — it'll stay unverified."
+            "transferUnverifiedHint": "Can't find it? You can still charge it — it'll stay unverified.",
+            "notConnectedHint": "Mercado Pago isn't connected: the payment isn't verified automatically. Confirm it arrived before closing the sale."
           }
         },
         "noAddress": "No address",

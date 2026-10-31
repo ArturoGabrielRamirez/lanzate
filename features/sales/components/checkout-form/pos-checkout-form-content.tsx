@@ -229,6 +229,9 @@ export function PosCheckoutFormContent({
   const isCustomerRequired = selectedStore?.customerRequirement === 'REQUIRED'
   const hasCustomerData = !!(values.customerName || values.customerPhone || values.customerEmail)
   const hasMercadoPago = modeRequiresPayment && values.payments.some((r) => r.method === 'MERCADOPAGO')
+  // The dynamic QR only exists with the store's MP connection; without it the
+  // cashier charges with the manual data and confirms by hand (M21)
+  const waitsForMpQr = hasMercadoPago && selectedStore?.isMpConnected !== false && !isMpQrPaid && mpPaymentMode !== 'transfer'
   const canSubmit = isPaymentValid && isDeliveryValid && !isSubmitting
     && !isPricingPending
     && !(modeRequiresPayment && hasNoPaymentMethods)
@@ -237,7 +240,7 @@ export function PosCheckoutFormContent({
     && !belowMinimum
     && (!isNotesRequired || isNotesFilled)
     && (!isCustomerRequired || hasCustomerData)
-    && (!hasMercadoPago || isMpQrPaid || mpPaymentMode === 'transfer')
+    && !waitsForMpQr
 
   const handleComplete = useCallback(async (justConfirmedIds?: string[]) => {
     if (submittingRef.current) return
@@ -551,7 +554,7 @@ export function PosCheckoutFormContent({
                 startIcon={<CheckCircle2 />}
                 className="justify-between"
               >
-                {hasMercadoPago && !isMpQrPaid && mpPaymentMode !== 'transfer'
+                {waitsForMpQr
                   ? t('store.sales.pos.checkout.waitingMpQr')
                   : t('store.sales.pos.checkout.confirm')}
                 <InlineShortcut keys={['↵']} />

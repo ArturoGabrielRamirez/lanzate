@@ -59,6 +59,10 @@ export const PAYMENT_METHOD_VALIDATION_KEYS = {
     POS_SHOW_SHARE_BUTTONS_REQUIRED: 'validation.branchPaymentMethod.posShowShareButtons.required',
     POS_SHOW_QR_REQUIRED: 'validation.branchPaymentMethod.posShowQr.required',
     POS_SHOW_BRANDS_REQUIRED: 'validation.branchPaymentMethod.posShowBrands.required',
+    // Payable configuration (M21)
+    TRANSFER_DATA_REQUIRED: 'validation.branchPaymentMethod.transfer.dataRequired',
+    MERCADOPAGO_DATA_REQUIRED: 'validation.branchPaymentMethod.mercadopago.dataRequired',
+    DUPLICATE_METHOD: 'validation.branchPaymentMethod.methods.duplicate',
 } as const;
 
 /**
