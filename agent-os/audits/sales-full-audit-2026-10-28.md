@@ -494,12 +494,13 @@ Los avisos solo quedan en el detalle de la orden.
 - La ficha mira solo la sucursal principal.
 - El checkout mira todas.
 - *En simple:* la grilla dice "hay stock", la ficha dice "sin stock" y no deja comprar, aunque otro local tiene.
+- ✅ Resuelto 2026-10-30 (`sales-m25-storefront-availability.md`): un solo dato para grilla, ficha, botón y carrito. Se muestra la suma vendible de las sucursales activas; un pedido llega hasta la sucursal más grande. Además, toda sucursal ofrece retiro o envío, y el mostrador del POS no depende del retiro.
 
 **M26 — Si el comprador cierra la ventana de Mercado Pago, no puede volver a pagar:** el carrito ya se vació y el seguimiento no ofrece "pagar". ✅ Resuelto en el bloque 2: el seguimiento muestra "Pagar con Mercado Pago" (y un QR en la computadora) mientras el pedido esté abierto y tenga saldo.
 
 **M27 — Tras un aviso de "los precios cambiaron", el checkout cambia sin avisar la sucursal y el tipo de entrega** (`checkout-form.tsx:196-220`).
 
-**M28 — La tienda puede mostrar precios de promo viejos hasta 1 hora** (las páginas se cachean con `revalidate = 3600`). No se cobra mal (el checkout recalcula), pero se anuncia un precio que después no se respeta. *Sospechado: depende de que las páginas se sirvan realmente cacheadas.*
+**M28 — La tienda puede mostrar precios de promo viejos hasta 1 hora** (las páginas se cachean con `revalidate = 3600`). No se cobra mal (el checkout recalcula), pero se anuncia un precio que después no se respeta. *Sospechado: depende de que las páginas se sirvan realmente cacheadas.* ✅ Resuelto 2026-10-30 con M25: las acciones de campañas y productos regeneran la tienda, una ruta programada cubre las campañas que empiezan o terminan solas (falta instalar el pg_cron) y el respaldo baja a 10 minutos.
 
 ### Órdenes
 
