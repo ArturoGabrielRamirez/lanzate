@@ -17,7 +17,7 @@ import { motion, useScroll, useSpring, useTransform } from "framer-motion";
 import { Crop, Store as StoreIcon } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import { Badge } from "@/features/global/components/badge/badge";
@@ -27,18 +27,17 @@ import { CameraDialog } from "@/features/global/components/media/camera/camera-d
 import { ImageEditorDialog } from "@/features/global/components/media/editor/image-editor-dialog";
 import { Text } from "@/features/global/components/typography/text/text";
 import { Title } from "@/features/global/components/typography/title/title";
-import { useMediaManager } from "@/features/global/hooks/media/use-media-manager";
 import { MEDIA_CONFIGS } from "@/features/global/types/media.types";
 import type { CropCoords } from "@/features/global/types/media.types";
 import { updateStoreMediaAction } from "@/features/stores/actions/update-store-media.action";
 import { StoreHeaderToolbar } from "@/features/stores/components/store-header-toolbar";
 import { StoreMediaPickerDialog } from "@/features/stores/components/store-media-picker-dialog";
+import { useStoreMediaSlot } from "@/features/stores/hooks/use-store-media-slot";
 import type {
   StoreHeaderVisualProps,
   StoreMediaPickerMethod,
   StoreMediaPickerType,
 } from "@/features/stores/types";
-import { deleteReplacedStoreImage } from "@/features/stores/utils/delete-replaced-store-image";
 
 const LOGO_CONFIG = MEDIA_CONFIGS["store-logo"];
 const BANNER_CONFIG = MEDIA_CONFIGS["store-banner"];
@@ -110,27 +109,26 @@ export function StoreHeaderVisual({
   const [pendingLogoCropUrl, setPendingLogoCropUrl] = useState<string | null>(null);
   const [pendingBannerCropUrl, setPendingBannerCropUrl] = useState<string | null>(null);
 
-  const logoInputRef = useRef<HTMLInputElement>(null);
-  const bannerInputRef = useRef<HTMLInputElement>(null);
-
-  // enableEditor: false — original file uploads directly so the URL is preserved.
-  // The non-destructive crop dialog opens automatically after the upload is saved.
-  const logoManager = useMediaManager({
-    mediaConfig: LOGO_CONFIG,
-    entityId: store.id,
-    maxItems: 1,
-    enableCamera: true,
-    enableEditor: false,
-    initialItems: [],
+  // Each slot is one image of the store: choosing a file or taking a photo uploads it, saves it in
+  // the store and deletes the previous one. The original file is uploaded as it is (so its URL is
+  // kept) and the non-destructive crop dialog opens right after the upload is saved.
+  const logoSlot = useStoreMediaSlot({
+    storeId: store.id,
+    mediaType: "logo",
+    currentImageUrl: store.logoUrl,
+    onSaved: (url) => {
+      setPendingLogoCropUrl(url);
+      setLogoCropDialogOpen(true);
+    },
   });
-
-  const bannerManager = useMediaManager({
-    mediaConfig: BANNER_CONFIG,
-    entityId: store.id,
-    maxItems: 1,
-    enableCamera: true,
-    enableEditor: false,
-    initialItems: [],
+  const bannerSlot = useStoreMediaSlot({
+    storeId: store.id,
+    mediaType: "cover",
+    currentImageUrl: store.coverImage,
+    onSaved: (url) => {
+      setPendingBannerCropUrl(url);
+      setBannerCropDialogOpen(true);
+    },
   });
 
   const handleOpenPicker = (type: StoreMediaPickerType) => {
@@ -139,12 +137,11 @@ export function StoreHeaderVisual({
   };
 
   const handlePickerMethod = (method: StoreMediaPickerMethod) => {
-    const manager = pickerType === "logo" ? logoManager : bannerManager;
-    const inputRef = pickerType === "logo" ? logoInputRef : bannerInputRef;
+    const slot = pickerType === "logo" ? logoSlot : bannerSlot;
     if (method === "upload") {
-      inputRef.current?.click();
+      slot.openFilePicker();
     } else if (method === "camera") {
-      manager.openCamera();
+      slot.manager.openCamera();
     } else if (method === "edit") {
       // Open non-destructive crop directly — no need to fetch the file
       if (pickerType === "logo") {
@@ -155,49 +152,6 @@ export function StoreHeaderVisual({
       setPickerOpen(false);
     }
   };
-
-  // Watch for uploaded logo and persist via action, then open non-destructive crop
-  const uploadedLogo = logoManager.items.find((i) => i.status === "uploaded");
-  useEffect(() => {
-    if (!uploadedLogo?.url) return;
-    startTransition(async () => {
-      const result = await updateStoreMediaAction(store.id, {
-        logoUrl: uploadedLogo.url,
-      });
-      if (result.hasError) {
-        toast.error(tMedia("updateError"));
-      } else {
-        // The new logo is the store's now: out of the list without deleting it, and the old one goes
-        logoManager.discardItem(uploadedLogo.id);
-        void deleteReplacedStoreImage(store.logoUrl, uploadedLogo.url, "store-logo");
-        setPendingLogoCropUrl(uploadedLogo.url);
-        setLogoCropDialogOpen(true);
-      }
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [uploadedLogo?.url]);
-
-  // Watch for uploaded banner and persist via action, then open non-destructive crop
-  const uploadedBanner = bannerManager.items.find(
-    (i) => i.status === "uploaded",
-  );
-  useEffect(() => {
-    if (!uploadedBanner?.url) return;
-    startTransition(async () => {
-      const result = await updateStoreMediaAction(store.id, {
-        coverImage: uploadedBanner.url,
-      });
-      if (result.hasError) {
-        toast.error(tMedia("updateError"));
-      } else {
-        bannerManager.discardItem(uploadedBanner.id);
-        void deleteReplacedStoreImage(store.coverImage, uploadedBanner.url, "store-banner");
-        setPendingBannerCropUrl(uploadedBanner.url);
-        setBannerCropDialogOpen(true);
-      }
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [uploadedBanner?.url]);
 
   // ── Re-crop handlers ───────────────────────────────────────────────────────
 
@@ -281,33 +235,8 @@ export function StoreHeaderVisual({
       {/* Hidden file inputs for programmatic file selection */}
       {isOwner && (
         <>
-          <input
-            ref={logoInputRef}
-            type="file"
-            accept={LOGO_CONFIG.accept.join(",")}
-            className="sr-only"
-            aria-hidden="true"
-            tabIndex={-1}
-            onChange={(e) => {
-              const files = Array.from(e.target.files ?? []);
-              if (files.length > 0) logoManager.addFiles(files);
-              // Reset value so the same file can be selected again
-              e.target.value = "";
-            }}
-          />
-          <input
-            ref={bannerInputRef}
-            type="file"
-            accept={BANNER_CONFIG.accept.join(",")}
-            className="sr-only"
-            aria-hidden="true"
-            tabIndex={-1}
-            onChange={(e) => {
-              const files = Array.from(e.target.files ?? []);
-              if (files.length > 0) bannerManager.addFiles(files);
-              e.target.value = "";
-            }}
-          />
+          <input {...logoSlot.fileInputProps} />
+          <input {...bannerSlot.fileInputProps} />
         </>
       )}
 
@@ -403,22 +332,8 @@ export function StoreHeaderVisual({
       {/* Camera dialogs */}
       {isOwner && (
         <>
-          <CameraDialog
-            open={logoManager.cameraOpen}
-            onOpenChange={logoManager.setCameraOpen}
-            onCapture={(file) => logoManager.addFiles([file])}
-            maxWidth={LOGO_CONFIG.maxWidth}
-            maxHeight={LOGO_CONFIG.maxHeight}
-            quality={LOGO_CONFIG.quality}
-          />
-          <CameraDialog
-            open={bannerManager.cameraOpen}
-            onOpenChange={bannerManager.setCameraOpen}
-            onCapture={(file) => bannerManager.addFiles([file])}
-            maxWidth={BANNER_CONFIG.maxWidth}
-            maxHeight={BANNER_CONFIG.maxHeight}
-            quality={BANNER_CONFIG.quality}
-          />
+          <CameraDialog {...logoSlot.cameraDialogProps} />
+          <CameraDialog {...bannerSlot.cameraDialogProps} />
         </>
       )}
 
