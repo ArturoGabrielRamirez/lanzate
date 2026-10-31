@@ -20,7 +20,7 @@ import { toRefundableOrderLines } from '@/features/sales/utils/to-refundable-ord
 import { prisma } from '@/lib/prisma'
 
 export async function createOrderRefundService(input: CreateOrderRefundInput) {
-  const { orderId, amount, reason, actorUserId, orderPaymentId, items = [], returnToStock = false, returnBranchId = null } = input
+  const { orderId, amount, reason, actorUserId, items = [], returnToStock = false, returnBranchId = null } = input
 
   // Server-side guard, independent of the client-only yup validation on
   // refundOrderSchema (`.positive()`) — that schema only runs in the dialog's
@@ -74,9 +74,11 @@ export async function createOrderRefundService(input: CreateOrderRefundInput) {
     const returned = await getOrderItemsReturnedQuantitiesData(tx, orderId)
     const refundItems = resolveRefundItems(toRefundableOrderLines(order.items), returned, items)
 
+    // Never tied to a payment (M20): the webhook and the order detail read
+    // refunds per payment, so one pointed at another order's MercadoPago
+    // payment would mark it as given back when it isn't
     const createdRefund = await createOrderRefundData(tx, {
       orderId,
-      orderPaymentId,
       amount,
       currency: order.currency,
       reason,
@@ -104,7 +106,6 @@ export async function createOrderRefundService(input: CreateOrderRefundInput) {
         eventType: 'REFUNDED',
         metadata: {
           amount: amount.toNumber(),
-          orderPaymentId,
           items: refundItems.map(({ orderItemId, quantity }) => ({ orderItemId, quantity })),
           returnToStock: returnToStock && refundItems.length > 0,
           paymentStatus: newPaymentStatus,

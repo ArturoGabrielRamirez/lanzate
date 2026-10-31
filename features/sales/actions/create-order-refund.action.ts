@@ -28,7 +28,6 @@ export async function createOrderRefundAction(
       amount: new Prisma.Decimal(input.amount),
       reason: input.reason,
       actorUserId: dbUser.id,
-      orderPaymentId: input.orderPaymentId,
       items: input.items ?? [],
       returnToStock: input.returnToStock ?? false,
       returnBranchId: input.returnBranchId ?? null,

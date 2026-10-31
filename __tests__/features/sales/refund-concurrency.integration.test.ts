@@ -225,3 +225,23 @@ describe('processMpRefundService — double click', () => {
     expect(await succeededRefunds(orderId)).toHaveLength(2)
   })
 })
+
+describe('createOrderRefundService — never tied to a payment (M20)', () => {
+  it('ignores a payment id sent along, even one of another order', async () => {
+    const own = await createPaidOrder('CASH')
+    const other = await createPaidOrder('MERCADOPAGO')
+
+    // The field is gone from the input type; a hand-built request can still carry it
+    const input = {
+      orderId: own.orderId,
+      amount: new Prisma.Decimal(20),
+      actorUserId: userId,
+      orderPaymentId: other.paymentId,
+    } as Parameters<typeof createOrderRefundService>[0]
+    const { refund } = await createOrderRefundService(input)
+
+    expect(refund.orderPaymentId).toBeNull()
+    // The other order's MP payment still shows as not given back
+    expect(await prisma.orderRefund.count({ where: { orderPaymentId: other.paymentId } })).toBe(0)
+  })
+})

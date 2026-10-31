@@ -106,8 +106,10 @@ export interface CreateOrderRefundInput {
   amount: Prisma.Decimal
   reason?: string
   actorUserId: string
-  /** FK to the OrderPayment being refunded. Required for MercadoPago refunds; optional for manual POS refunds. */
-  orderPaymentId?: string
+  // No orderPaymentId (M20): a refund recorded by hand never says which payment
+  // it gives back, and one taken from the caller could point at a payment of
+  // another order or store. MercadoPago refunds go through processMpRefundService,
+  // which finds the payment itself.
   /** Lines and units the customer gives back. Empty or missing: a money-only refund. */
   items?: OrderRefundItemSelection[]
   /** Send the returned units back to stock (never more than the sale deducted). Defaults to false. */
@@ -120,8 +122,6 @@ export interface CreateOrderRefundActionInput {
   orderId: string
   amount: number
   reason?: string
-  /** FK to the OrderPayment being refunded. Optional for manual POS refunds. */
-  orderPaymentId?: string
   /** Lines and units the customer gives back. Empty or missing: a money-only refund. */
   items?: OrderRefundItemSelection[]
   /** Send the returned units back to stock. Defaults to false. */
