@@ -78,6 +78,7 @@ export async function createStorefrontOrderService(
         createdAt: result.createdAt,
         lifecycleStatus: result.lifecycleStatus,
         paymentStatus: result.paymentStatus,
+        replayed: result.replayed,
       }
     },
     findExisting,
@@ -85,6 +86,7 @@ export async function createStorefrontOrderService(
     failureMessage: 'Failed to create storefront order after retries',
   })
 
-  if (clientIpHash) await prisma.order.update({ where: { id: created.orderId }, data: { clientIpHash } })
+  // A submit that lost the race got the winner's order back: that one keeps its own IP
+  if (clientIpHash && !created.replayed) await prisma.order.update({ where: { id: created.orderId }, data: { clientIpHash } })
   return created
 }

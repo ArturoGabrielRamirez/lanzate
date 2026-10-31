@@ -14,7 +14,8 @@ import { withSaleNumberRetry } from '@/features/sales/utils/with-sale-number-ret
  *
  * 1. Idempotency — if `clientReferenceId` is provided and an order with that
  *    ID already exists, the existing result is returned immediately without
- *    running the transaction. Safe to call multiple times with the same input.
+ *    running the transaction, marked `replayed` so the action doesn't repeat
+ *    what follows a new sale (M30). Safe to call multiple times with the same input.
  *
  * 2. Sale number collision retry — `saleNumber` is generated outside the
  *    transaction (to avoid holding a lock). On rare concurrent inserts, two

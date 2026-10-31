@@ -74,17 +74,21 @@ export async function createGuestStorefrontOrderAction(
       throw error
     }
 
-    fireNotification({
-      storeId: validated.storeId,
-      type: 'ORDER_RECEIVED',
-      payload: {
-        orderId: result.orderId,
-        orderNumber: String(result.saleNumber),
-        channel: 'GUEST',
-        total: result.total,
-      },
-      permission: 'can_update_orders',
-    })
+    // A retry with the same clientReferenceId got the existing order back: the
+    // store already heard about it (M30)
+    if (!result.replayed) {
+      fireNotification({
+        storeId: validated.storeId,
+        type: 'ORDER_RECEIVED',
+        payload: {
+          orderId: result.orderId,
+          orderNumber: String(result.saleNumber),
+          channel: 'GUEST',
+          total: result.total,
+        },
+        permission: 'can_update_orders',
+      })
+    }
 
     return formatSuccess(GUEST_ORDER_SUCCESS_MESSAGES.GUEST_ORDER_CREATED, { orderId: result.orderId })
   })

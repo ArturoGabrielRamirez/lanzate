@@ -545,6 +545,7 @@ export async function createOrderTransaction({
     createdAt: completeOrder.createdAt.toISOString(),
     lifecycleStatus: completeOrder.lifecycleStatus,
     paymentStatus: completeOrder.paymentStatus,
+    replayed: false,
   }
 }
 

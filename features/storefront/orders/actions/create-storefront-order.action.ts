@@ -35,18 +35,22 @@ export async function createStorefrontOrderAction(
       throw error
     }
 
-    fireNotification({
-      storeId: data.storeId,
-      type: 'ORDER_RECEIVED',
-      payload: {
-        orderId: result.orderId,
-        orderNumber: String(result.saleNumber),
-        channel: 'STOREFRONT',
-        total: result.total,
-      },
-      permission: 'can_update_orders',
-      excludeUserId: dbUser.id,
-    })
+    // A retry with the same clientReferenceId got the existing order back: the
+    // store already heard about it (M30)
+    if (!result.replayed) {
+      fireNotification({
+        storeId: data.storeId,
+        type: 'ORDER_RECEIVED',
+        payload: {
+          orderId: result.orderId,
+          orderNumber: String(result.saleNumber),
+          channel: 'STOREFRONT',
+          total: result.total,
+        },
+        permission: 'can_update_orders',
+        excludeUserId: dbUser.id,
+      })
+    }
 
     return formatSuccess(ORDER_SUCCESS_MESSAGES.CREATED, result)
   })

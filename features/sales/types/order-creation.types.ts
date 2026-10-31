@@ -235,6 +235,8 @@ export interface PosOrderResult {
   createdAt: string;
   lifecycleStatus: string;
   paymentStatus: string;
+  /** The clientReferenceId already had an order: it is returned, nothing was created now (M30). */
+  replayed: boolean;
 }
 
 // ─── Data layer input types ───────────────────────────────────────────────────
