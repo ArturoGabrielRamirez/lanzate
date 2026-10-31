@@ -1,7 +1,6 @@
-import type { ButtonProps } from "@/features/global/types/button.types";
-
 import type { MouseEvent } from "react";
 
+import type { ButtonProps } from "@/features/global/types/button.types";
 
 export interface ExpandToggleButtonProps
   extends Omit<ButtonProps, "variant" | "children" | "startIcon" | "endIcon" | "onClick" | "onToggle"> {
