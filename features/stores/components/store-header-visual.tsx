@@ -219,9 +219,11 @@ export function StoreHeaderVisual({
 
   // ── Title / Description nodes ──────────────────────────────────────────────
   const titleNode = (
-    <div className="flex flex-wrap items-end gap-2">
+    // One row that never wraps: when the toolbar leaves little room, the name is cut with an
+    // ellipsis (min-w-0) and the badges keep their size (shrink-0) instead of dropping under it
+    <div className="flex items-end gap-2">
       <motion.div
-        className="origin-left truncate"
+        className="min-w-0 origin-left truncate"
         style={{ scale: titleScale, y: titleY }}
       >
         <Title
@@ -233,7 +235,7 @@ export function StoreHeaderVisual({
       </motion.div>
       {isOwner ? (
         <motion.div
-          className="overflow-hidden"
+          className="shrink-0 overflow-hidden"
           style={{
             opacity: ownerBadgeOpacity,
             scale: ownerBadgeScale,
@@ -246,7 +248,7 @@ export function StoreHeaderVisual({
         </motion.div>
       ) : null}
       {isOwner && !store.isEnabled ? (
-        <Badge variant="destructive" size="sm" tooltip={t("disabledTooltip")}>
+        <Badge variant="destructive" size="sm" tooltip={t("disabledTooltip")} className="shrink-0">
           {t("disabledBadge")}
         </Badge>
       ) : null}
