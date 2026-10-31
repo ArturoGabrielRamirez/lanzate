@@ -105,3 +105,5 @@ Probado en el alta de producto real (subir → recortar → quitar fondo → "Us
 
 En la prueba se generaron 4 archivos de prueba en `product-images/` (2 duplicados por el punto 1); los 4 se borraron al terminar (dos por la interfaz y dos con `deleteMediaAction`), verificado en `storage.objects`.
 
+## 10. Ajustes tras probar la rama 2 (2026-10-31)
+El quitafondos se sentía trabado porque la inferencia corre en el hilo de la página: ahora va en un Web Worker y la barra avanza sola durante ese tramo. "Editar detalles" ya no scrollea (el canvas se adapta al alto del diálogo) y el pincel dibuja su tamaño sobre el cursor. Pendiente de probar en el diálogo real de alta de producto (620 px de alto) y en un teléfono.

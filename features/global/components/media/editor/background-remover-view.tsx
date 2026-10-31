@@ -18,7 +18,6 @@ import type { BackgroundRemoverViewProps } from '@/features/global/types/media.t
 import { optimizeCanvas } from '@/features/global/utils/media/image-processing'
 import { Label } from '@/features/shadcn/components/ui/label'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/features/shadcn/components/ui/tabs'
-import { cn } from '@/features/shadcn/utils/cn'
 
 /**
  * BackgroundRemoverView — consolidated AI background removal + editing UI.
@@ -126,13 +125,9 @@ export function BackgroundRemoverView({ file, onComplete, onCancel }: Background
               <span>{remover.progress}%</span>
             </div>
             <div className="w-full h-2 bg-muted rounded-full overflow-hidden">
-              {/* While processing, the library reports nothing for a while (the inference itself), so
-                  the bar pulses to show it is alive instead of looking stuck */}
+              {/* The slow transition smooths the jumps between the library's reports */}
               <div
-                className={cn(
-                  'h-full bg-primary rounded-full transition-all duration-200',
-                  remover.stage === 'processing' && 'animate-pulse',
-                )}
+                className="h-full bg-primary rounded-full transition-[width] duration-700 ease-out"
                 style={{ width: `${remover.progress}%` }}
               />
             </div>
@@ -148,8 +143,8 @@ export function BackgroundRemoverView({ file, onComplete, onCancel }: Background
       {/* ── State 3: Editor ─────────────────────────────────────────── */}
       {isProcessed && (
         <>
-          <Tabs defaultValue="compare" className="w-full">
-            <TabsList className="grid w-full grid-cols-2">
+          <Tabs defaultValue="compare" className="w-full flex-1 min-h-0 flex flex-col">
+            <TabsList className="grid w-full grid-cols-2 shrink-0">
               <TabsTrigger value="compare">{t('tabCompare')}</TabsTrigger>
               <TabsTrigger value="edit">{t('tabEdit')}</TabsTrigger>
             </TabsList>
@@ -233,13 +228,17 @@ export function BackgroundRemoverView({ file, onComplete, onCancel }: Background
 
             {/* Edit tab — always mounted (hidden while inactive): it owns the canvases that
                 "Use image" exports, which would never initialize if it only mounted on click. */}
-            <TabsContent value="edit" forceMount className="mt-4 data-[state=inactive]:hidden">
+            <TabsContent
+              value="edit"
+              forceMount
+              className="mt-4 flex-1 min-h-0 flex flex-col data-[state=inactive]:hidden"
+            >
               <CanvasEditorView editor={editor} />
             </TabsContent>
           </Tabs>
 
           {/* Actions */}
-          <div className="flex items-center justify-end gap-2 pt-2 border-t">
+          <div className="flex items-center justify-end gap-2 pt-2 border-t shrink-0">
             <Button
               variant="outline"
               onClick={onCancel}

@@ -66,6 +66,12 @@ export const BG_REMOVAL_DOWNLOAD_SHARE = 70;
  * nothing while it runs, so the bar waits at its start until the mask step.
  */
 export const BG_REMOVAL_COMPUTE_STEPS = [0, 0.3, 0.9, 0.95, 1] as const;
+/** While the inference reports nothing, the bar creeps toward this percent (without downloads / with them). */
+export const BG_REMOVAL_CREEP_CEILING = { cached: 88, downloaded: 96 } as const;
+/** Time the creeping bar takes to cover half of its remaining distance (ms). */
+export const BG_REMOVAL_CREEP_HALF_LIFE_MS = 5000;
+/** How often the creeping bar is refreshed (ms). */
+export const BG_REMOVAL_CREEP_TICK_MS = 250;
 /** Duration to show 100% progress before transitioning to editor (ms). */
 export const BG_REMOVAL_COMPLETION_DELAY_MS = 300;
 

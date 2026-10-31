@@ -4,6 +4,7 @@
 
 import { Eraser, Sparkles, Undo2, Redo2, RotateCcw, ZoomIn, ZoomOut } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import { useRef } from 'react'
 
 import { Button } from '@/features/global/components/button/button'
 import { Spinner } from '@/features/global/components/spinner/spinner';
@@ -18,6 +19,7 @@ import {
 } from '@/features/global/constants/media.constants'
 import type { CanvasEditorViewProps } from '@/features/global/types/media.types'
 import { Label } from '@/features/shadcn/components/ui/label'
+import { cn } from '@/features/shadcn/utils/cn'
 
 /**
  * CanvasEditorView — canvas editing tools for fine-tuning a background-removed image.
@@ -38,9 +40,34 @@ export function CanvasEditorView({ editor }: CanvasEditorViewProps) {
   const t = useTranslations('media.canvasEditor')
   const canUndo = editor.historyIndex > 0
   const canRedo = editor.historyIndex < editor.historyStack.length - 1
+  const areaRef = useRef<HTMLDivElement>(null)
+  const cursorRef = useRef<HTMLDivElement>(null)
+  const isPainting = editor.editMode !== 'none'
+
+  // The ring that shows the area the brush reaches. It follows the pointer through the DOM instead
+  // of state, so moving the mouse does not render the editor again.
+  const moveBrushCursor = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const area = areaRef.current
+    const cursor = cursorRef.current
+    if (!area || !cursor || !isPainting) return
+
+    const canvasBox = e.currentTarget.getBoundingClientRect()
+    const areaBox = area.getBoundingClientRect()
+    // The canvas is shown scaled (fit to the area and zoom), so the radius in canvas pixels is scaled too
+    const diameter = 2 * editor.brushSize * (canvasBox.width / e.currentTarget.width)
+
+    cursor.style.width = `${diameter}px`
+    cursor.style.height = `${diameter}px`
+    cursor.style.transform = `translate(${e.clientX - areaBox.left - diameter / 2}px, ${e.clientY - areaBox.top - diameter / 2}px)`
+    cursor.style.opacity = '1'
+  }
+
+  const hideBrushCursor = () => {
+    if (cursorRef.current) cursorRef.current.style.opacity = '0'
+  }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex-1 min-h-0 flex flex-col gap-4">
       {/* Hidden work canvases — managed by useCanvasEditor */}
       <div className="hidden" aria-hidden>
         <canvas ref={editor.refs.canvasRef} />
@@ -156,7 +183,8 @@ export function CanvasEditorView({ editor }: CanvasEditorViewProps) {
 
       {/* Canvas display area */}
       <div
-        className="relative h-80 rounded-lg overflow-hidden border-2 flex items-center justify-center"
+        ref={areaRef}
+        className="relative flex-1 min-h-[200px] rounded-lg overflow-hidden border-2 flex items-center justify-center"
         style={CHECKERBOARD_BG_STYLE}
       >
         {editor.canvasInitialized && editor.canvasDimensions ? (
@@ -175,15 +203,28 @@ export function CanvasEditorView({ editor }: CanvasEditorViewProps) {
                 }
               }
             }}
-            className="relative cursor-crosshair touch-none max-w-full max-h-full"
+            className={cn(
+              'relative touch-none max-w-full max-h-full',
+              isPainting ? 'cursor-none' : 'cursor-crosshair',
+            )}
             style={{
               transform: `scale(${editor.zoom / 100})`,
               imageRendering: 'crisp-edges',
             }}
             onPointerDown={editor.handleDrawStart}
-            onPointerMove={editor.handleDrawMove}
-            onPointerUp={editor.handleDrawEnd}
-            onPointerCancel={editor.handleDrawEnd}
+            onPointerMove={(e) => {
+              moveBrushCursor(e)
+              editor.handleDrawMove(e)
+            }}
+            onPointerLeave={hideBrushCursor}
+            onPointerUp={(e) => {
+              if (e.pointerType !== 'mouse') hideBrushCursor()
+              editor.handleDrawEnd()
+            }}
+            onPointerCancel={() => {
+              hideBrushCursor()
+              editor.handleDrawEnd()
+            }}
           />
         ) : (
           <div className="flex flex-col items-center gap-2 text-muted-foreground">
@@ -191,6 +232,13 @@ export function CanvasEditorView({ editor }: CanvasEditorViewProps) {
             <p className="text-sm">{t('loadingEditor')}</p>
           </div>
         )}
+
+        {/* Brush size: double outline (white and dark) so it reads over any background */}
+        <div
+          ref={cursorRef}
+          aria-hidden
+          className="pointer-events-none absolute left-0 top-0 rounded-full border border-white opacity-0 shadow-[0_0_0_1px_rgba(0,0,0,0.6)]"
+        />
       </div>
 
       {/* Mode hint */}
