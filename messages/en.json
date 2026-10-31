@@ -5818,7 +5818,8 @@
       "titleCrop": "Crop image",
       "titleBgRemoval": "Remove background",
       "tabCrop": "Crop",
-      "tabBgRemoval": "Remove background"
+      "tabBgRemoval": "Remove background",
+      "tabFrame": "Framing"
     },
     "gallery": {
       "removeImage": "Remove image",
@@ -5828,9 +5829,10 @@
       "uploadError": "Upload error",
       "statusPending": "Pending",
       "setPrimary": "Set as primary",
-      "moveUp": "Move up",
-      "moveDown": "Move down",
-      "cropImage": "Crop image"
+      "moveUp": "Move earlier",
+      "moveDown": "Move later",
+      "moreActions": "More actions",
+      "close": "Close"
     },
     "canvasEditor": {
       "erase": "Erase",
