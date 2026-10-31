@@ -123,8 +123,6 @@ export function useMediaManager(config: MediaManagerConfig): UseMediaManagerRetu
         prev.map((i) => (i.id === itemId ? { ...i, status: 'uploading' } : i))
       )
       setUploadProgress((prev) => ({ ...prev, [itemId]: UPLOAD_PROGRESS_START }))
-
-      console.log('[useMediaManager] Starting upload:', { itemId, uploadType, entityId, fileName: item.file.name, fileSize: item.file.size })
       const formData = new FormData()
       formData.append('file', item.file)
       formData.append('uploadType', uploadType)
@@ -134,7 +132,6 @@ export function useMediaManager(config: MediaManagerConfig): UseMediaManagerRetu
 
       try {
         const result = await uploadMediaAction(formData)
-        console.log('[useMediaManager] uploadMediaAction result:', result)
 
         if (result.hasError || !result.payload) {
           console.error('[useMediaManager] Upload failed:', { message: result.message })
@@ -206,42 +203,40 @@ export function useMediaManager(config: MediaManagerConfig): UseMediaManagerRetu
 
       if (validFiles.length === 0) return
 
-      setItems((prev) => {
-        const remaining = maxItems !== undefined ? maxItems - prev.length : Infinity
-        const filesToAdd = validFiles.slice(0, remaining)
+      // Everything with side effects (object URLs, uploads) happens here, outside of the state
+      // updater: React may run an updater twice (StrictMode in development), and each run made
+      // its own items and uploaded their files, leaving the extra uploads orphaned in the storage
+      const current = itemsRef.current
+      const remaining = maxItems !== undefined ? maxItems - current.length : Infinity
+      const filesToAdd = validFiles.slice(0, Math.max(remaining, 0))
+      if (filesToAdd.length === 0) return
 
-        const newItems: MediaItem[] = []
+      const newItems: MediaItem[] = filesToAdd.map((file, index) => {
+        const url = URL.createObjectURL(file)
+        objectUrlsRef.current.add(url)
 
-        for (const file of filesToAdd) {
-          const id = nanoidClient()
-          const url = URL.createObjectURL(file)
-          objectUrlsRef.current.add(url)
-
-          newItems.push({
-            id,
-            url,
-            file,
-            altText: '',
-            position: prev.length + newItems.length,
-            isPrimary: prev.length === 0 && newItems.length === 0,
-            status: 'local',
-          })
+        return {
+          id: nanoidClient(),
+          url,
+          file,
+          altText: '',
+          position: current.length + index,
+          isPrimary: current.length === 0 && index === 0,
+          status: 'local',
         }
-
-        const next = [...prev, ...newItems]
-
-        // Auto-upload each new item
-        if (entityId) {
-          // Defer uploads to after state update (next microtask)
-          Promise.resolve().then(() => {
-            for (const newItem of newItems) {
-              uploadItemById(newItem.id, next)
-            }
-          })
-        }
-
-        return next
       })
+
+      setItems((prev) => [...prev, ...newItems])
+      // Another call before the next render (two files added in a row) must see these items too
+      itemsRef.current = [...current, ...newItems]
+
+      // Auto-upload each new item
+      if (entityId) {
+        const next = [...current, ...newItems]
+        for (const newItem of newItems) {
+          void uploadItemById(newItem.id, next)
+        }
+      }
     },
     [config, uploadItemById]
   )
@@ -249,23 +244,17 @@ export function useMediaManager(config: MediaManagerConfig): UseMediaManagerRetu
   // ─── uploadItem (public) ────────────────────────────────────────────────────
   const uploadItem = useCallback(
     async (itemId: string) => {
-      setItems((current) => {
-        uploadItemById(itemId, current)
-        return current
-      })
+      await uploadItemById(itemId, itemsRef.current)
     },
     [uploadItemById]
   )
 
   // ─── uploadAll ──────────────────────────────────────────────────────────────
   const uploadAll = useCallback(async () => {
-    setItems((current) => {
-      const localItems = current.filter((i) => i.status === 'local')
-      for (const item of localItems) {
-        uploadItemById(item.id, current)
-      }
-      return current
-    })
+    const current = itemsRef.current
+    await Promise.all(
+      current.filter((i) => i.status === 'local').map((item) => uploadItemById(item.id, current))
+    )
   }, [uploadItemById])
 
   // ─── removeItem ─────────────────────────────────────────────────────────────
