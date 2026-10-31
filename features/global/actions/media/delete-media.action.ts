@@ -3,10 +3,12 @@
 import { requireAuth } from '@/features/auth/utils/require-auth'
 import { GLOBAL_MEDIA_MESSAGES } from '@/features/global/constants'
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
+import { lookupStoreMembership } from '@/features/global/services/lookup-store-membership.service'
 import type { DeleteMediaInput } from '@/features/global/types/media.types'
 import { actionWrapper } from '@/features/global/utils/action-wrapper'
 import { fireLog } from '@/features/global/utils/fire-log'
 import { formatError, formatSuccess } from '@/features/global/utils/format-response'
+import { canManageMedia } from '@/features/global/utils/media/can-manage-media'
 import { extractEntityIdFromPath, extractFilePathFromUrl } from '@/features/global/utils/media/extract-file-path'
 import { getBucket } from '@/features/global/utils/media/storage-paths'
 import { createClient } from '@/lib/supabase/server'
@@ -14,13 +16,10 @@ import { createClient } from '@/lib/supabase/server'
 /**
  * Deletes a file from Supabase Storage.
  *
- * Ownership is verified by checking that the entityId in the storage path
- * matches the authenticated user's ID (for user-owned media) or by
- * verifying the entity belongs to the user in the DB for other types.
+ * Ownership is verified from the entityId in the storage path.
  *
- * For store/product media, ownership validation is the responsibility of the
- * calling feature action (e.g., deleteProductMediaAction in features/products).
- * This action only handles the storage deletion.
+ * The rule of each type is in MEDIA_OWNERSHIP_RULES (canManageMedia): user files must be the
+ * user's own, product files need access to the store, and logo and banner need its owner.
  */
 export async function deleteMediaAction({ url, uploadType }: DeleteMediaInput) {
   return actionWrapper<{ deletedPath: string }>(async () => {
@@ -33,12 +32,10 @@ export async function deleteMediaAction({ url, uploadType }: DeleteMediaInput) {
       return formatError(GLOBAL_MEDIA_MESSAGES.INVALID_URL)
     }
 
-    // For user-owned types, verify ownership via the entityId in the path
-    if (uploadType === 'user-avatar' || uploadType === 'user-banner') {
-      const entityId = extractEntityIdFromPath(storagePath)
-      if (entityId !== dbUser.id) {
-        return formatError(GLOBAL_MEDIA_MESSAGES.PERMISSION_DENIED)
-      }
+    // The first folder of the path is the id of whoever owns the file (the user or the store)
+    const entityId = extractEntityIdFromPath(storagePath)
+    if (!(await canManageMedia(uploadType, entityId, dbUser.id, lookupStoreMembership))) {
+      return formatError(GLOBAL_MEDIA_MESSAGES.PERMISSION_DENIED)
     }
 
     const supabase = await createClient()
