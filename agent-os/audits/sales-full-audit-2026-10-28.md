@@ -37,7 +37,7 @@ Gravedad:
 
 ## Veredicto
 
-> **Estado al 2026-10-30.** Resuelto: C5, A1, A2, A3 (los 4 del POS), D1 (promos combinables), A6 (datos expuestos en la tienda), los bloques 1 y 2 de Mercado Pago (C1, C2, C3, A4, A5, M18, M19, M24, M26), el bloque 3 (C4, M1, M2, M4, M23) y M3 (retirar en otra sucursal). A9 (alta de productos con vencimiento) y A10 (los lotes mueven el stock por la diferencia, con M11 y parte de M13) quedaron resueltos el 2026-10-30, y también M9 (la venta toma el stock sin lote antes que los vencidos, y el desfase se ve y se corrige), A7 y A8 (lo apartado no se puede sacar) y M13 (un lote reportado no se vende mientras se revisa, y los reportes se pueden rechazar), M10 (las vencidas se preguntan al entregar) y M12 (devoluciones de una sucursal cerrada). De lotes no queda nada pendiente. Pendiente: los medios y bajos. Cada punto resuelto lleva "✅" en su título y un bloque con lo hecho; las pruebas manuales están en `pos-manual-test-plan.md`. El texto de abajo es el veredicto original del 2026-10-28.
+> **Estado al 2026-10-30.** Resuelto: C5, A1, A2, A3 (los 4 del POS), D1 (promos combinables), A6 (datos expuestos en la tienda), los bloques 1 y 2 de Mercado Pago (C1, C2, C3, A4, A5, M18, M19, M24, M26), el bloque 3 (C4, M1, M2, M4, M23) y M3 (retirar en otra sucursal). A9 (alta de productos con vencimiento) y A10 (los lotes mueven el stock por la diferencia, con M11 y parte de M13) quedaron resueltos el 2026-10-30, y también M9 (la venta toma el stock sin lote antes que los vencidos, y el desfase se ve y se corrige), A7 y A8 (lo apartado no se puede sacar) y M13 (un lote reportado no se vende mientras se revisa, y los reportes se pueden rechazar), M10 (las vencidas se preguntan al entregar) y M12 (devoluciones de una sucursal cerrada). M14 (la edición no escribe stock en productos con vencimiento) quedó resuelto con C5, y el 2026-10-30 se cerró su último hueco del lado del servidor. De lotes no queda nada pendiente. M15 y M16 (qué medios ofrece la tienda) quedaron resueltos el 2026-10-30. **Cuenta corriente (fiado) está pausada desde el 2026-10-30:** no hay lista de clientes a los que el local les fía, y no hace falta para salir a vender. Está oculta en todas las pantallas y el servidor la rechaza; el código queda, y se vuelve a prender con `ACCOUNT_PAYMENT_AVAILABLE` en `features/sales/constants/payment-methods.ts`. Esta auditoría no la toma en cuenta mientras esté pausada. Pendiente: los medios y bajos. Cada punto resuelto lleva "✅" en su título y un bloque con lo hecho; las pruebas manuales están en `pos-manual-test-plan.md`. El texto de abajo es el veredicto original del 2026-10-28.
 
 **Ventas presenciales (POS): el corazón está bien hecho.** Hay una sola forma de crear una venta, en una sola operación de base de datos: o se guarda todo o no se guarda nada. El precio lo calcula siempre el servidor. El stock se descuenta con "candado", así que dos cajas no pueden vender la última unidad a la vez. Un doble clic no duplica la venta y el vuelto se guarda bien. **Antes de vender con tranquilidad hay que arreglar 4 cosas** que no están en la venta misma sino alrededor:
 
@@ -421,7 +421,7 @@ Esto importa tanto como los errores: estas partes **se pueden dar por seguras**.
 - *Confirmado con una prueba el 2026-10-30:* tampoco le pregunta al cajero; la nota de la orden dice "vencidas vendidas, sin confirmar". El stock sin lote que lo dispara venía sobre todo de A9 (resuelto).
 - *Para hacer junto con M9 (anotado 2026-10-30, ✅ hecho):* mostrar el desfase entre stock y lotes, por variante y sucursal, en Vencimientos (y en la ficha de la variante). Por ejemplo, "Stock 10 · lotes 7". Desde A10 los lotes ajustan el stock por la diferencia, así que un desfase previo ya no se borra solo: hay que verlo para corregirlo.
 
-**M10 — Se pueden entregar unidades vencidas sin aviso:**
+**M10 — Se pueden entregar unidades vencidas sin aviso:** ✅ Resuelto (2026-10-30, bloque 5 de lotes).
 - pedidos online cuyo lote venció antes del cobro;
 - ventas "pagar después" del POS, porque `add-order-payment.service.ts` no pasa `askBeforeExpired`.
 
@@ -448,15 +448,24 @@ Los avisos solo quedan en el detalle de la orden.
 >
 > Tests: `__tests__/features/product-expiry/lot-under-review.integration.test.ts` (11 casos contra la base). Se ajustaron `reserved-units` (el control de lo apartado pasa a la hora de reportar) y `batch-stock-delta` (una renovación conserva lo que volvió al lote por una devolución). Pruebas manuales: `pos-manual-test-plan.md`, sección M13.
 
-**M14 — La edición del producto escribe stock directo en productos con vencimiento**, sin el control que sí tiene el ajuste de inventario (`update-full-product.data.ts:196-246`).
+**M14 — La edición del producto escribe stock directo en productos con vencimiento**, sin el control que sí tiene el ajuste de inventario (`update-full-product.data.ts:196-246`). ✅ Resuelto.
+> - **Con C5 (2026-10-29):** el guardado no toca el stock de un producto con vencimiento (sale solo de los lotes), y "Ajustar stock" los rechaza (`adjust-variant-stock.service.ts`).
+> - **Último hueco, cerrado el 2026-10-30:** el caso "Stock ilimitado" se evaluaba antes que el de vencimiento. Si llegaba al servidor para un producto con vencimiento (la pantalla ya tenía el botón apagado), se borraban sus filas de stock, la variante quedaba sin descontar y los lotes, congelados. Ahora el guardado se rechaza (`UNLIMITED_STOCK_WITH_LOTS`) si la variante, o el producto entero, todavía tiene unidades en stock o en lotes. No cambia nada: el rechazo deshace todo el guardado. Una variante sin unidades sí puede pasar a ilimitada, porque el alta lo permite. En el alta (`create-full-product.data.ts`), un producto ilimitado con vencimiento y lote inicial también se rechaza.
+> - Tests: 3 casos nuevos en `__tests__/features/products/product-stock-edit.integration.test.ts`. Pruebas manuales: `pos-manual-test-plan.md`, sección M14.
 
 ### Medios de pago
 
-**M15 — La tienda online ofrece "Cuenta corriente" (fiado) y cualquier medio habilitado; no hay forma de ocultarlos.**
+**M15 — La tienda online ofrece "Cuenta corriente" (fiado) y cualquier medio habilitado; no hay forma de ocultarlos.** ✅ Resuelto (2026-10-30).
 - *Técnico:* `showInStorefront` no se guarda (`update-branch-payment-methods.data.ts:89-115`) y la tienda no mira `fiadoEnabled`.
 - *En simple:* un comprador anónimo puede elegir "pagar con cuenta corriente".
+> - **Mostrar en la tienda:** cada medio de la sucursal tiene ahora el interruptor "Mostrar en la tienda online" en su diálogo de configuración. El panel lo guarda y lo vuelve a cargar al editar; antes cada guardado lo volvía a poner en "sí". Si está apagado, el medio sigue en la caja, pero la tienda no lo lista ni lo acepta.
+> - **Cuenta corriente:** la tienda nunca la ofrece ni la acepta. Además está pausada en todo el sistema (ver Veredicto): se ocultó el interruptor "Fiado" de Ajustes, la opción en los medios de la sucursal y en "cambiar medio de pago", y el servidor la rechaza en el POS, en "agregar pago" y al cambiar el medio. Si algún día vuelve, en la tienda va a necesitar además un cliente logueado y aprobado por el local.
+> - Tests: `__tests__/features/storefront/storefront-payment-methods.integration.test.ts` (7 casos contra la base, junto con M16) y el caso de cuenta corriente pausada en `pos-order-rules.test.ts`. Pruebas manuales: `pos-manual-test-plan.md`, sección M15 + M16.
 
-**M16 — La tienda ignora "mismos medios de pago para todas las sucursales"** (`perBranchPaymentMethods`), que el POS sí respeta.
+**M16 — La tienda ignora "mismos medios de pago para todas las sucursales"** (`perBranchPaymentMethods`), que el POS sí respeta. ✅ Resuelto (2026-10-30).
+> - La lista del checkout y el control del servidor usan ahora la misma regla (`resolve-storefront-payment-branch.data.ts`): si los medios no son por sucursal, son los de la sucursal principal, igual que el POS. Antes el control buscaba el medio en la sucursal del pedido, así que un medio de la principal tampoco habría pasado.
+> - La página de seguimiento ya buscaba el medio elegido por id, así que muestra bien los datos de cobro de la principal.
+> - Queda como estaba: el panel borra y vuelve a crear los medios en cada guardado, así que cambian sus ids. Si el local guarda mientras un comprador está pagando, su pedido se rechaza ("medio no habilitado") y tiene que volver a elegir.
 
 **M17 — "Pagar después" se controla solo en la pantalla**; el servidor acepta ventas UNPAID aunque esté apagado.
 
@@ -527,7 +536,7 @@ Los avisos solo quedan en el detalle de la orden.
 - No hay desempate entre lotes con el mismo vencimiento.
 - Una devolución parcial de una línea que salió de un lote bueno y de uno vencido vuelve primero al vencido (el que vence antes), aunque la unidad devuelta fuera buena. *Encontrado y confirmado con una prueba el 2026-10-30.* ✅ **Decidido (2026-10-30): queda así a propósito.** No se sabe cuál de las dos unidades devolvieron, y un producto que vence muchas veces se devuelve justamente por estar vencido: si volviera al lote bueno, una vencida se vendería como buena sin aviso. Así, en el peor caso, una buena queda como vencida y el POS pide confirmar para venderla. Solo pasa en líneas que salieron de los dos tipos de lote; una línea de lotes buenos vuelve a sus lotes buenos.
 - Borrar una variante sin ventas deja lotes huérfanos.
-- Un producto con vencimiento y variante con stock ilimitado tiene los lotes congelados.
+- Un producto con vencimiento y variante con stock ilimitado tiene los lotes congelados. ✅ Cerrado con M14 (2026-10-30): una variante con unidades ya no puede pasar a ilimitada, y una que es ilimitada no tiene lotes.
 - Puede haber un deadlock entre aprobar un lote y vender (se reintenta, no corrompe datos).
 
 **Medios de pago**
@@ -535,7 +544,7 @@ Los avisos solo quedan en el detalle de la orden.
 - Cambiar un pago a Mercado Pago no tiene vuelta atrás.
 - Los medios propios (OTHER) cobran recargo en la tienda pero no en el POS.
 - No se verifica la moneda.
-- El fiado cuenta como "pagado".
+- El fiado cuenta como "pagado". *Fuera de alcance mientras cuenta corriente esté pausada (2026-10-30).*
 - `maximumOrderAmount` y `allowGuestCheckout` existen en la configuración pero no hacen nada.
 
 **Tienda**

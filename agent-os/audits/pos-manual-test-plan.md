@@ -776,6 +776,57 @@ Detalle: `agent-os/audits/sales-full-audit-2026-10-28.md`, puntos M10 y M12.
 
 ---
 
+## Auditoría 2026-10-28 · M14 — Stock ilimitado en productos con vencimiento
+
+Detalle: `agent-os/audits/sales-full-audit-2026-10-28.md`, punto M14. La pantalla ya bloqueaba esto; lo nuevo es el control del servidor, así que acá solo se confirma que lo de siempre sigue andando.
+
+**Preparación:** Yogur (con vencimiento) con un lote de 4 en Centro, y Pan (sin vencimiento).
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| F.1 | Botón bloqueado | Editar producto → Yogur | "Stock ilimitado" está apagado y no se puede tocar | |
+| F.2 | Guardar normal | Cambiá el precio del Yogur y guardá | Se guarda; el stock sigue en 4 y el lote igual | |
+| F.3 | Producto sin vencimiento | Editá Pan y pasalo a "Stock ilimitado" | Se guarda como antes | |
+| F.4 | Alta con variante ilimitada | Creá un producto con vencimiento y dos variantes, una con "Stock ilimitado" y otra con lote | Se crea; solo la variante con lote tiene stock | |
+
+---
+
+## Auditoría 2026-10-28 · M15 + M16 — Medios de pago en la tienda, y cuenta corriente pausada
+
+Detalle: `agent-os/audits/sales-full-audit-2026-10-28.md`, puntos M15 y M16.
+
+**Preparación:** dos sucursales, Centro (principal) y Norte, las dos con retiro en la tienda. Centro tiene Efectivo y Transferencia; Norte no tiene medios propios.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| G.1 | Mismos medios para todas | Ajustes → Pagos: apagá "Medios de pago por sucursal". En la tienda, comprá retirando en Norte | El checkout ofrece Efectivo y Transferencia (los de Centro), y el pedido se crea | |
+| G.2 | Datos de cobro | Con G.1 hecho con Transferencia, abrí la página de seguimiento | Muestra el alias de Centro | |
+| G.3 | Medios por sucursal | Prendé "Medios de pago por sucursal" y volvé a comprar retirando en Norte | No ofrece medios de pago (Norte no tiene) | |
+| G.4 | Ocultar de la tienda | Centro → Medios de pago → Transferencia → apagá "Mostrar en la tienda online" y guardá | En la tienda ya no aparece Transferencia; en el POS de Centro sí | |
+| G.5 | Se guarda | Volvé a abrir el diálogo de Transferencia | El interruptor sigue apagado | |
+| G.6 | Cuenta corriente oculta | Mirá Ajustes → Pagos, los medios de una sucursal, el POS y "Cambiar medio de pago" en una venta | En ningún lado aparece "Fiado" ni "Cuenta corriente" | |
+| G.7 | Ventas viejas | Abrí una venta vieja pagada con cuenta corriente, si hay | Se ve igual que antes, con "Cuenta corriente" como medio | |
+
+---
+
+## Auditoría 2026-10-28 · M6 + M7 + M8 — Ventas sin conexión
+
+Detalle: `agent-os/audits/sales-m6-m8-offline-sales.md`. Para "cortar internet": DevTools → Network → Offline (la venta queda en "Ventas sin subir"); para reconectar, volver a "No throttling".
+
+**Preparación:** Remera con stock 1 en Centro. Una promo del 20% en toda la tienda, activa. Un segundo dispositivo o pestaña con la sesión del dueño.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| H.1 | Sin stock al subir | Cortá internet, vendé 3 Remeras en efectivo y reconectá | La venta se sube sola (no queda "Necesita revisión"). En el detalle, la alerta de venta sin conexión dice "faltaban 2 unidades en el sistema". El stock queda en 0, no en negativo | |
+| H.2 | Aviso al dueño | Con H.1 hecha por un empleado | El dueño recibe "La venta #N se cobró sin conexión y llegó con 1 diferencia" | |
+| H.3 | Unidades apartadas | Stock 3. Hacé una seña de 3 Remeras. Cortá internet, vendé 2 y reconectá | La alerta dice "2 unidades estaban apartadas por #N". Al cobrar el saldo de la seña aparece "Las unidades apartadas de Remera… ya no están en la sucursal" | |
+| H.4 | Promo pausada mientras tanto | Cortá internet, vendé una Remera con la promo ($80). Desde el otro dispositivo pausá la promo. Reconectá | La venta queda pagada a $80, sin deuda ni aviso de precio | |
+| H.5 | Promo creada después | Sin promos. Cortá internet y vendé. Creá una promo con fecha de inicio anterior. Reconectá | La venta queda a precio de lista, sin avisos | |
+| H.6 | Reloj adelantado | Adelantá la hora de la máquina 10 minutos, cortá internet, vendé y reconectá (volvé la hora a la normal) | La venta queda con la hora en que se subió; la alerta dice "El reloj de la caja estaba adelantado" | |
+| H.7 | Venta normal sin stock | Con internet, vendé más de lo que hay | Sigue saliendo "Sin stock suficiente de…" y no se cobra | |
+
+---
+
 ## Cruce POS ↔ tienda online
 
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |
