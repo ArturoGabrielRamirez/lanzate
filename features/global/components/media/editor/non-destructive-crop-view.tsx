@@ -7,6 +7,7 @@ import ReactCrop, { type Crop, type PercentCrop } from 'react-image-crop'
 import 'react-image-crop/dist/ReactCrop.css'
 
 import { Button } from '@/features/global/components/button/button'
+import { Spinner } from '@/features/global/components/spinner/spinner'
 import type { CropCoords, NonDestructiveCropViewProps } from '@/features/global/types/media.types'
 import { getLargestCenteredCrop } from '@/features/global/utils/media/get-largest-centered-crop'
 
@@ -73,6 +74,7 @@ export function NonDestructiveCropView({
   const t = useTranslations('media.cropView')
   const tGlobal = useTranslations('global.actions')
   const imgRef = useRef<HTMLImageElement>(null)
+  const [imageLoaded, setImageLoaded] = useState(false)
   const [crop, setCrop] = useState<Crop | undefined>(
     initialCoords ? coordsToPercentCrop(initialCoords) : undefined,
   )
@@ -83,6 +85,7 @@ export function NonDestructiveCropView({
   const handleImageLoad = useCallback(
     (e: React.SyntheticEvent<HTMLImageElement>) => {
       const { naturalWidth, naturalHeight } = e.currentTarget
+      setImageLoaded(true)
       // Only set a default crop if we don't already have one from initialCoords
       if (!initialCoords) {
         const defaultCrop = buildDefaultCrop(aspectRatio, naturalWidth, naturalHeight)
@@ -114,7 +117,14 @@ export function NonDestructiveCropView({
     <div className="flex-1 min-h-0 flex flex-col gap-4">
       {/* Crop area. The padding gives room to the drag handles, which stick out of the image by a few
           pixels when the selection touches its edges (without it they made the area scroll) */}
-      <div className="flex items-center justify-center flex-1 min-h-0 overflow-auto p-2">
+      <div className="relative flex items-center justify-center flex-1 min-h-[16rem] overflow-auto p-2">
+        {/* The image of a file that was just uploaded takes a moment: without this the dialog opens
+            collapsed and empty, and then jumps to its size when the image arrives */}
+        {!imageLoaded && (
+          <div className="absolute inset-0 flex items-center justify-center">
+            <Spinner size="lg" className="text-muted-foreground" />
+          </div>
+        )}
         <ReactCrop
           crop={crop}
           onChange={(_, pct) => setCrop(pct)}
