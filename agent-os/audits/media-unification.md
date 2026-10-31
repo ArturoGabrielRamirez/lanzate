@@ -67,3 +67,11 @@ Por qué este orden: la 1 es lo más visible y la usa todo el mundo; la 2 corrig
 - **CORS** al bajar la imagen del storage para editarla: los editores ya cargan con `crossOrigin = 'anonymous'`; hay que confirmar que el bucket público responde las cabeceras.
 - El modelo del quitafondos se descarga del CDN de IMG.LY la primera vez (`publicPath` por defecto): vale la pena evaluar alojarlo nosotros si el progreso real muestra que tarda mucho.
 - Calidad: el quitafondos corre en el navegador con WebAssembly; en celulares lentos puede tardar. El progreso real ayuda, no lo resuelve.
+
+## 6. Decisiones tomadas (2026-10-31)
+1. **Banner: opción A** (franja centrada sin deformar, el recorte sigue siendo 3:1 y se guarda por coordenadas). Hecha en `refactor/banner-crop-render`.
+2. **Restaurar**: desde la imagen original, que el editor conserva en memoria durante la sesión (no se guarda nada extra en el servidor).
+3. **Reemplazo**: archivo nuevo, y la vieja se borra después de guardar. Si la subida o el guardado fallan, se limpia el archivo nuevo y no se toca la vieja.
+4. **Quitar fondo**: se mantiene solo para productos y el logo de la tienda (no tiene sentido en portada, avatar, QR ni comprobantes).
+5. **Rama 4** (unificación): en este ciclo.
+

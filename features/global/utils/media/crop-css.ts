@@ -51,3 +51,47 @@ export function getCropStyle(coords: CropCoords | null | undefined): CSSProperti
     height: '100%',
   }
 }
+
+/**
+ * Proportion (width / height) of the crop window in pixels. The stored coordinates are fractions
+ * of the natural image, so the natural size is needed to turn them into the real shape.
+ *
+ * @returns undefined when the crop has no area or the image has no size yet.
+ */
+export function getCropAspect(
+  coords: CropCoords | null | undefined,
+  naturalWidth: number,
+  naturalHeight: number,
+): number | undefined {
+  if (coords == null || !coords.width || !coords.height) return undefined
+  if (!naturalWidth || !naturalHeight) return undefined
+
+  return (coords.width * naturalWidth) / (coords.height * naturalHeight)
+}
+
+/**
+ * Style of a frame that has the proportion of the crop window and covers its container without
+ * deforming it, like `object-fit: cover`: it is centered and as big as needed to fill the
+ * container on both axes, and what overflows is clipped by the container.
+ *
+ * `getCropStyle` is only right when the element it styles has the proportion of the crop window.
+ * Put the image inside this frame and that is always true, whatever shape the container has (a
+ * store banner is ~17:1 on a wide screen while the crop is 3:1).
+ *
+ * The container must be positioned, clip its overflow and have `container-type: size`
+ * (see COVER_CONTAINER_STYLE), because the frame is sized with container units.
+ */
+export function getCoverFrameStyle(aspect: number): CSSProperties {
+  return {
+    position: 'absolute',
+    left: '50%',
+    top: '50%',
+    width: `max(100cqw, calc(100cqh * ${aspect}))`,
+    height: `max(100cqh, calc(100cqw / ${aspect}))`,
+    transform: 'translate(-50%, -50%)',
+  }
+}
+
+/** Style for the container of a cover frame: it measures the frame in container units. */
+export const COVER_CONTAINER_STYLE: CSSProperties = { containerType: 'size' }
+

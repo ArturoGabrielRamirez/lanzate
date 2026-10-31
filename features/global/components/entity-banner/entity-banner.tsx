@@ -8,7 +8,6 @@ import {
   useTransform,
 } from "framer-motion";
 import { Camera, MoreHorizontal } from "lucide-react";
-import Image from "next/image";
 import { useTranslations } from "next-intl";
 import * as React from "react";
 
@@ -21,11 +20,11 @@ import {
   entityBannerShellVariants,
   entityBannerWrapperVariants,
 } from "@/features/global/components/entity-banner/entity-banner-variants";
+import { CroppedCoverImage } from "@/features/global/components/media/cropped-cover-image";
 import { Text } from "@/features/global/components/typography/text/text";
 import { Title } from "@/features/global/components/typography/title/title";
 import { type AvatarSize } from "@/features/global/types/avatar.types";
 import { type EntityBannerProps } from "@/features/global/types/entity-banner.types";
-import { getCropStyle } from "@/features/global/utils/media/crop-css";
 import {
   DrawerClose,
   Drawer,
@@ -265,12 +264,11 @@ function EntityBanner({
         )}
         {coverSrc ? (
           <div className="pointer-events-none absolute inset-0 mask-l-from-50% mask-r-from-50% overflow-hidden">
-            <Image
+            <CroppedCoverImage
               src={coverSrc}
               alt={coverAlt ?? ""}
-              fill
-              className={coverCropCoords ? "opacity-40" : "object-cover opacity-40"}
-              style={getCropStyle(coverCropCoords)}
+              cropCoords={coverCropCoords}
+              className="opacity-40"
               priority
             />
           </div>
