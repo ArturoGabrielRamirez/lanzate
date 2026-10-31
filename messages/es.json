@@ -867,6 +867,7 @@
       "itemsMin": "La orden no puede estar vacía",
       "promoEnded": "Lamentablemente la promoción de {product} ya terminó. Actualizamos los precios: revisá el total y volvé a cobrar.",
       "pricesChanged": "Los precios cambiaron desde que armaste el carrito. Actualizamos el total: revisalo y volvé a cobrar.",
+      "surchargeChanged": "El recargo del medio de pago cambió. Actualizamos el total: revisalo y confirmá de nuevo.",
       "paymentInsufficient": "El pago no cubre el total de la venta: faltan ${missing}.",
       "paymentOverpaidNonCash": "El pago supera el total por ${excess}. Solo el efectivo puede tener vuelto.",
       "belowMinimum": "La venta no llega al monto mínimo de compra (${minimum}).",

@@ -66,6 +66,7 @@ export async function createGuestStorefrontOrderAction(
         customerPhone: validated.customerPhone,
         clientReferenceId: validated.clientReferenceId,
         expectedTotal: validated.expectedTotal,
+        expectedSurchargeTotal: validated.expectedSurchargeTotal,
         paymentMethodId: validated.paymentMethodId,
       }, { clientIpHash: await getClientIpHash() })
     } catch (error) {

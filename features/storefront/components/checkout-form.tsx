@@ -161,6 +161,13 @@ export function CheckoutForm({
     minimumOrderAmount,
   })
 
+  /** The method's surcharge on the whole sale — same rule as the server (point 14). */
+  function surchargeFor(method: StorefrontPaymentMethod | null) {
+    return method
+      ? surchargeForBase(checkoutTotals.total, { type: method.surchargeType, value: method.surchargeValue })
+      : 0
+  }
+
   /** Items + what the buyer saw — the server compares it and rejects if prices changed. */
   function buildOrderItems() {
     return items.map((item) => ({
@@ -172,12 +179,18 @@ export function CheckoutForm({
     }))
   }
 
-  /** Shows the error and, when prices changed, re-syncs the cart so the summary updates. */
+  /**
+   * Shows the error and refreshes what went stale so the summary updates: the
+   * cart prices when they changed, the branch's payment methods when a method
+   * was turned off or its surcharge changed (M22).
+   */
   function handleOrderError(message: string, messageValues?: Record<string, string | number | Date>) {
     setSubmitError(
       translateMessageKey(message, tGlobal, tGlobal('global.errors.unexpected'), messageValues)
     )
-    if (resolvePosOrderErrorAction(message).refreshPricing) void syncCartPrices()
+    const action = resolvePosOrderErrorAction(message)
+    if (action.refreshPricing) void syncCartPrices()
+    if (action.reloadPaymentMethods && selectedBranchId) void loadPaymentMethods(selectedBranchId)
   }
 
   // ── Reconcile cart prices against currently-running promotions ──────────────
@@ -228,16 +241,23 @@ export function CheckoutForm({
     })
   }, [storeId, cartStockKey, setValue])
 
-  // ── Fetch payment methods when branch changes ───────────────────────────────
+  // ── Payment methods of the branch ───────────────────────────────────────────
+  // A reload keeps the buyer's choice while that method is still offered.
+  const loadPaymentMethods = useCallback(async (branchId: string) => {
+    setMethodsLoading(true)
+    const result = await getStorefrontPaymentMethodsAction({ branchId })
+    setMethodsLoading(false)
+    if (result.hasError) return
+    const loaded = result.payload ?? []
+    setPaymentMethods(loaded)
+    setSelectedPaymentMethodId((current) => (current && loaded.some((m) => m.id === current) ? current : null))
+  }, [])
+
   useEffect(() => {
     if (!selectedBranchId) return
-    setMethodsLoading(true)
     setSelectedPaymentMethodId(null)
-    getStorefrontPaymentMethodsAction({ branchId: selectedBranchId }).then((result) => {
-      setMethodsLoading(false)
-      if (!result.hasError) setPaymentMethods(result.payload ?? [])
-    })
-  }, [selectedBranchId])
+    void loadPaymentMethods(selectedBranchId)
+  }, [selectedBranchId, loadPaymentMethods])
 
   function handleBranchSelect(branchId: string) {
     if (branchId === selectedBranchId) return
@@ -272,7 +292,7 @@ export function CheckoutForm({
     if (!selectedMethod) return
 
     if (selectedMethod.type === 'MERCADOPAGO') {
-      handleMpSubmit(values)
+      handleMpSubmit(values, selectedMethod)
       return
     }
 
@@ -288,6 +308,7 @@ export function CheckoutForm({
         customerPhone: values.customerPhone,
         clientReferenceId: clientReferenceId.current,
         expectedTotal: checkoutTotals.total,
+        expectedSurchargeTotal: surchargeFor(selectedMethod),
         paymentMethodId: selectedMethod.id,
       })
       if (result.hasError) {
@@ -299,7 +320,7 @@ export function CheckoutForm({
     })
   }
 
-  function handleMpSubmit(values: CheckoutUiValues) {
+  function handleMpSubmit(values: CheckoutUiValues, selectedMethod: StorefrontPaymentMethod) {
     startTransition(async () => {
       setSubmitError(null)
       const result = await submitOrder(isAuthenticated, {
@@ -312,7 +333,8 @@ export function CheckoutForm({
         customerPhone: values.customerPhone,
         clientReferenceId: clientReferenceId.current,
         expectedTotal: checkoutTotals.total,
-        paymentMethodId: selectedPaymentMethodId ?? '',
+        expectedSurchargeTotal: surchargeFor(selectedMethod),
+        paymentMethodId: selectedMethod.id,
       })
       if (result.hasError) {
         handleOrderError(result.message, result.messageValues)
@@ -391,10 +413,7 @@ export function CheckoutForm({
         })()
     : null
 
-  // The chosen method's surcharge on the whole sale — same rule as the server (point 14)
-  const surchargeTotal = selectedMethod
-    ? surchargeForBase(checkoutTotals.total, { type: selectedMethod.surchargeType, value: selectedMethod.surchargeValue })
-    : 0
+  const surchargeTotal = surchargeFor(selectedMethod)
 
   // Step numbers shift depending on whether the delivery-address step is shown
   const showAddressStep = watchedFulfillmentType === 'DELIVERY'

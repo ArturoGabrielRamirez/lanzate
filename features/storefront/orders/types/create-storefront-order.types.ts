@@ -39,6 +39,9 @@ export interface CreateStorefrontOrderInput {
   /** Total the buyer saw in the summary — compared by the server, never charged. */
   expectedTotal?: number
 
+  /** Surcharge of the chosen method the buyer saw — compared by the server, never charged (M22). */
+  expectedSurchargeTotal?: number
+
   /** BranchPaymentMethod the buyer chose; its surcharge goes into the order total (point 14). */
   paymentMethodId?: string
 }

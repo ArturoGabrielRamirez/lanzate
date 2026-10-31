@@ -326,6 +326,15 @@ export async function createOrderTransaction({
     const surchargeTotal = selectedPaymentMethod
       ? surchargeForBase(totals.total, { type: selectedPaymentMethod.surchargeType, value: selectedPaymentMethod.surchargeValue })
       : paymentResult.surchargeTotal
+    // The buyer confirmed a total with the surcharge they saw: if the method's
+    // surcharge changed since, nothing is saved and they review it again (M22)
+    if (
+      selectedPaymentMethod &&
+      orderInput.expectedSurchargeTotal !== undefined &&
+      Math.abs(orderInput.expectedSurchargeTotal - surchargeTotal) >= 0.005
+    ) {
+      throw new PosOrderError(ORDER_ERROR_MESSAGES.SURCHARGE_CHANGED)
+    }
 
     const offendingMethod = checkPaymentMethodsAllowed({
       payments: paymentResult.payments,

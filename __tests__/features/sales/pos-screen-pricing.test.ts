@@ -83,6 +83,10 @@ describe('resolvePosOrderErrorAction', () => {
     expect(resolvePosOrderErrorAction(ORDER_ERROR_MESSAGES.MULTIPLE_PAYMENTS_NOT_ENABLED)).toEqual({ refreshPricing: false, reloadPaymentMethods: true })
   })
 
+  it('reloads payment methods when the surcharge changed (M22)', () => {
+    expect(resolvePosOrderErrorAction(ORDER_ERROR_MESSAGES.SURCHARGE_CHANGED)).toEqual({ refreshPricing: false, reloadPaymentMethods: true })
+  })
+
   it('does nothing special for other errors', () => {
     expect(resolvePosOrderErrorAction('errors.order.notFound')).toEqual({ refreshPricing: false, reloadPaymentMethods: false })
   })

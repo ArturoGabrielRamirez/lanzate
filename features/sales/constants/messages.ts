@@ -38,6 +38,7 @@ export const ORDER_ERROR_MESSAGES = {
   STORE_OWNER_PENDING_DELETION: 'errors.order.storeOwnerPendingDeletion',
   PROMO_ENDED: 'errors.order.promoEnded',
   PRICES_CHANGED: 'errors.order.pricesChanged',
+  SURCHARGE_CHANGED: 'errors.order.surchargeChanged',
   PAYMENT_INSUFFICIENT: 'errors.order.paymentInsufficient',
   PAYMENT_OVERPAID_NON_CASH: 'errors.order.paymentOverpaidNonCash',
   BELOW_MINIMUM: 'errors.order.belowMinimum',

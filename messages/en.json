@@ -863,6 +863,7 @@
       "itemsMin": "The order cannot be empty",
       "promoEnded": "Unfortunately the promotion for {product} has ended. Prices were updated: review the total and charge again.",
       "pricesChanged": "Prices changed since you built the cart. The total was updated: review it and charge again.",
+      "surchargeChanged": "The payment method surcharge changed. The total was updated: review it and confirm again.",
       "paymentInsufficient": "The payment doesn't cover the sale total: ${missing} missing.",
       "paymentOverpaidNonCash": "The payment exceeds the total by ${excess}. Only cash can give change.",
       "belowMinimum": "The sale doesn't reach the minimum order amount (${minimum}).",

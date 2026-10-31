@@ -210,7 +210,9 @@ export interface PosOrderInput {
 
   /**
    * Payment-method surcharges the screen added (point 14). Compared, never
-   * charged: an offline replay whose surcharge changed meanwhile gets a warning.
+   * charged: an offline replay whose surcharge changed meanwhile gets a warning;
+   * a storefront order whose chosen method's surcharge changed is rejected
+   * with SURCHARGE_CHANGED (M22).
    */
   expectedSurchargeTotal?: number;
 

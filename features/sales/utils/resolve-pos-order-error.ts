@@ -9,6 +9,8 @@ const RELOAD_METHODS_ERRORS: string[] = [
   // The screen had "pagar después" on from stale settings (M17)
   ORDER_ERROR_MESSAGES.PAY_LATER_NOT_ENABLED,
   ORDER_ERROR_MESSAGES.RESERVATION_DEPOSIT_REQUIRED,
+  // The storefront showed a stale surcharge for the chosen method (M22)
+  ORDER_ERROR_MESSAGES.SURCHARGE_CHANGED,
 ]
 
 /**
@@ -17,8 +19,9 @@ const RELOAD_METHODS_ERRORS: string[] = [
  * What the POS screen does after the server rejects a sale (besides showing the
  * translated message and going back from the confirm view to the form):
  * - PROMO_ENDED / PRICES_CHANGED → re-price the cart from the server.
- * - Payment method / "pagar después" not enabled → reload the branch payment
- *   methods and the checkout settings (one effect loads both).
+ * - Payment method / "pagar después" not enabled, or the surcharge changed →
+ *   reload the branch payment methods and the checkout settings (one effect
+ *   loads both).
  */
 export function resolvePosOrderErrorAction(message: string | null | undefined): PosOrderErrorAction {
   return {
