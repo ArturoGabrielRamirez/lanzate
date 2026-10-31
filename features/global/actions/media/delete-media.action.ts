@@ -3,7 +3,6 @@
 import { requireAuth } from '@/features/auth/utils/require-auth'
 import { GLOBAL_MEDIA_MESSAGES } from '@/features/global/constants'
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
-import { lookupStoreMembership } from '@/features/global/services/lookup-store-membership.service'
 import type { DeleteMediaInput } from '@/features/global/types/media.types'
 import { actionWrapper } from '@/features/global/utils/action-wrapper'
 import { fireLog } from '@/features/global/utils/fire-log'
@@ -11,6 +10,7 @@ import { formatError, formatSuccess } from '@/features/global/utils/format-respo
 import { canManageMedia } from '@/features/global/utils/media/can-manage-media'
 import { extractEntityIdFromPath, extractFilePathFromUrl } from '@/features/global/utils/media/extract-file-path'
 import { getBucket } from '@/features/global/utils/media/storage-paths'
+import { lookupStoreMembership } from '@/features/stores/services/lookup-store-membership.service'
 import { createClient } from '@/lib/supabase/server'
 
 /**
