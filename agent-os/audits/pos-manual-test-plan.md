@@ -921,6 +921,25 @@ Detalle: `agent-os/audits/sales-full-audit-2026-10-28.md`, punto A1-MP. Hay que 
 
 ---
 
+## Auditoría 2026-10-28 · M30 — Una venta repetida no repite avisos, y el alias que se usó queda guardado
+
+Detalle: `agent-os/audits/sales-full-audit-2026-10-28.md`, punto M30.
+
+**Preparación:** tienda con dos sucursales, **Centro** (principal) y **Norte**. En Centro: Transferencia con alias `centro.alias` y Mercado Pago **sin conectar** con alias MP `centro.mp` y un link de pago. En Norte: Transferencia con alias `norte.alias`. Un empleado con permiso de ver órdenes, para mirar su campana.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| Z.1 | Alias por sucursal | "Medios de pago por sucursal" prendido. En el POS de Norte, vendé algo cobrado con Transferencia. Abrí la venta | En el pago dice "Alias: norte.alias" | |
+| Z.2 | Alias compartido | Apagá "Medios de pago por sucursal" (mismos medios para todas). Repetí Z.1 en Norte | Dice "Alias: centro.alias". Antes no mostraba ningún alias | |
+| Z.3 | Mercado Pago a mano | En Centro, vendé algo cobrado con Mercado Pago (sin QR dinámico). Abrí la venta | En el pago aparecen "Alias MP: centro.mp" y "Link" | |
+| Z.4 | No se reescribe | Cambiá el alias de Transferencia de Centro a `centro.nuevo` y volvé a abrir la venta de Z.2 | Sigue diciendo `centro.alias` | |
+| Z.5 | Cobrar después | En Centro, una venta "Pagar después". En su detalle, "Agregar pago" con Transferencia y una referencia | El pago muestra el alias de Centro **y** la referencia | |
+| Z.6 | Cambiar medio | En una venta cobrada en efectivo, "Cambiar medio de pago" a Transferencia | El pago nuevo muestra el alias | |
+| Z.7 | Pedido online cobrado en el local | Un pedido de la tienda online, cobrado en el local con "Agregar pago" por Transferencia | El pago muestra el alias de la sucursal del pedido | |
+| Z.8 | Venta repetida (difícil de forzar a mano) | Vendé sin conexión, volvé a conectar y, mientras la barra de la cola sube la venta, recargá la página. La cola la vuelve a mandar | Una sola venta en Órdenes, **una** notificación "Nueva venta" en la campana del empleado y **una** entrada "Orden creada desde el POS" en Actividad. Si no se logra repetir, lo cubre `order-replay-side-effects.test.ts` | |
+
+---
+
 ## Cruce POS ↔ tienda online
 
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |
