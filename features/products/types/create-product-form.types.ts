@@ -28,6 +28,11 @@ export type CreateProductBasicInfo = InferType<typeof productBasicInfoSchema>;
  */
 export interface CreateProductMedia {
   images: MediaItem[];
+  /**
+   * Only when editing a saved product: the image URLs it had when the form opened. What the form
+   * deletes from the storage is computed against them (see getStaleProductImageUrls).
+   */
+  originalImageUrls?: string[];
 }
 
 /**

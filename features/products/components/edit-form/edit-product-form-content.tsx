@@ -16,6 +16,9 @@ import { ProductFormContent } from "@/features/products/components/shared/produc
 import { PRODUCT_SUCCESS_MESSAGES, PRODUCT_ERROR_MESSAGES } from "@/features/products/constants";
 import { useCreateProductContext } from "@/features/products/hooks";
 import type { EditProductFormContentProps } from "@/features/products/types/edit-product-form.types";
+import { deleteProductImageFiles } from "@/features/products/utils/delete-product-image-files";
+import { getStaleProductImageUrls } from "@/features/products/utils/get-stale-product-image-urls";
+import { getUnsavedProductImageUrls } from "@/features/products/utils/get-unsaved-product-image-urls";
 import { mapFormStateToUpdateInput } from "@/features/products/utils/map-form-state-to-update-input";
 import {
   Collapsible,
@@ -55,6 +58,21 @@ export function EditProductFormContent({
     values,
     setStep,
   } = useCreateProductContext();
+
+  // Images: the files the product stops pointing to are deleted after a save, and the ones uploaded
+  // in this session are deleted if the dialog closes without saving (nothing points to them)
+  const valuesRef = useRef(values);
+  const savedRef = useRef(false);
+  useEffect(() => {
+    valuesRef.current = values;
+  }, [values]);
+  useEffect(() => {
+    return () => {
+      if (savedRef.current) return;
+      const { originalImageUrls = [], images } = valuesRef.current.media;
+      void deleteProductImageFiles(getUnsavedProductImageUrls(originalImageUrls, images));
+    };
+  }, []);
 
   // Inline batch section state
   const [batchExpiryDate, setBatchExpiryDate] = useState('');
@@ -155,6 +173,18 @@ export function EditProductFormContent({
         }
 
         toast.success(t(PRODUCT_SUCCESS_MESSAGES.UPDATE));
+
+        // The product points to its new images now: the files it no longer uses can go. Without
+        // `images` in the input the saved images did not change, so nothing is stale.
+        savedRef.current = true;
+        if (updateInput.images) {
+          void deleteProductImageFiles(
+            getStaleProductImageUrls(
+              values.media.originalImageUrls ?? [],
+              updateInput.images.map((image) => image.url),
+            ),
+          );
+        }
 
         // If the batch section is populated, attempt batch creation after the product save
         if (showBatchSection && isBatchPopulated() && subdomain) {

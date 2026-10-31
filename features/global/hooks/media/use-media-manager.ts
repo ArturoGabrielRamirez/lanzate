@@ -1,6 +1,8 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import { useState, useCallback, useRef, useEffect } from 'react'
+import { toast } from 'sonner'
 
 import { deleteMediaAction } from '@/features/global/actions/media/delete-media.action'
 import { uploadMediaAction } from '@/features/global/actions/media/upload-media.action'
@@ -13,7 +15,12 @@ import type {
   MediaManagerConfig,
   UseMediaManagerReturn,
 } from '@/features/global/types/media.types'
+import { canEditMediaItem } from '@/features/global/utils/media/can-edit-media-item'
+import { fetchAsFile } from '@/features/global/utils/media/fetch-as-file'
+import { getSavedUrlsOfItem } from '@/features/global/utils/media/get-saved-urls-of-item'
 import { validateFile } from '@/features/global/utils/media/media-validators'
+import { removeMediaItem } from '@/features/global/utils/media/remove-media-item'
+import { replaceMediaItem, revertMediaReplacement } from '@/features/global/utils/media/replace-media-item'
 
 function nanoidClient(): string {
   return Math.random().toString(36).slice(2, 10) + Date.now().toString(36)
@@ -28,6 +35,10 @@ function nanoidClient(): string {
  * Files are auto-uploaded individually as soon as they are added
  * (if entityId is defined in config.mediaConfig).
  *
+ * Editing an item (replaceItem) uploads the edited file first and only then deletes the old
+ * one, so a failed upload leaves the image as it was. With `deferDeletion` the saved files are
+ * not deleted here but by the form, once it is saved (see MediaManagerConfig).
+ *
  * The caller is responsible for syncing manager.items to a form field value.
  *
  * @example
@@ -40,6 +51,7 @@ function nanoidClient(): string {
  * })
  */
 export function useMediaManager(config: MediaManagerConfig): UseMediaManagerReturn {
+  const t = useTranslations('media.mediaField')
   const [items, setItems] = useState<MediaItem[]>(config.initialItems ?? [])
   const [uploadProgress, setUploadProgress] = useState<Record<string, number>>({})
   const [cameraOpen, setCameraOpen] = useState(false)
@@ -48,6 +60,12 @@ export function useMediaManager(config: MediaManagerConfig): UseMediaManagerRetu
 
   // Track objectURLs for cleanup
   const objectUrlsRef = useRef<Set<string>>(new Set())
+
+  // The latest items, for the event handlers that must read them without waiting for a render
+  const itemsRef = useRef<MediaItem[]>(items)
+  useEffect(() => {
+    itemsRef.current = items
+  }, [items])
 
   // Derived state
   const isUploading = items.some((i) => i.status === 'uploading')
@@ -60,6 +78,36 @@ export function useMediaManager(config: MediaManagerConfig): UseMediaManagerRetu
       urlsRef.clear()
     }
   }, [])
+
+  // ─── Internal: delete a file that was already saved ─────────────────────────
+  const deleteSavedFile = useCallback(
+    (url: string) => {
+      deleteMediaAction({ url, uploadType: config.mediaConfig.uploadType }).catch((err) =>
+        console.error('useMediaManager: delete error', err)
+      )
+    },
+    [config.mediaConfig.uploadType]
+  )
+
+  // ─── Internal: the upload of an item failed ─────────────────────────────────
+  // A replacement that fails goes back to the image it replaced; any other item shows the error
+  const failUpload = useCallback(
+    (item: MediaItem, errorMessage: string, errorMessageValues?: MediaItem['errorMessageValues']) => {
+      setItems((prev) =>
+        item.replaced
+          ? revertMediaReplacement(prev, item.id)
+          : prev.map((i) =>
+              i.id === item.id ? { ...i, status: 'error', errorMessage, errorMessageValues } : i
+            )
+      )
+      if (item.replaced) toast.error(t('replaceFailed'))
+      if (item.url.startsWith('blob:') && item.replaced) {
+        URL.revokeObjectURL(item.url)
+        objectUrlsRef.current.delete(item.url)
+      }
+    },
+    [t]
+  )
 
   // ─── Internal: upload a single item by id ───────────────────────────────────
   const uploadItemById = useCallback(
@@ -90,18 +138,7 @@ export function useMediaManager(config: MediaManagerConfig): UseMediaManagerRetu
 
         if (result.hasError || !result.payload) {
           console.error('[useMediaManager] Upload failed:', { message: result.message })
-          setItems((prev) =>
-            prev.map((i) =>
-              i.id === itemId
-                ? {
-                    ...i,
-                    status: 'error',
-                    errorMessage: result.message || 'global.errors.unexpected',
-                    errorMessageValues: result.messageValues,
-                  }
-                : i
-            )
-          )
+          failUpload(item, result.message || 'global.errors.unexpected', result.messageValues)
           setUploadProgress((prev) => {
             const next = { ...prev }
             delete next[itemId]
@@ -119,10 +156,16 @@ export function useMediaManager(config: MediaManagerConfig): UseMediaManagerRetu
         setItems((prev) =>
           prev.map((i) =>
             i.id === itemId
-              ? { ...i, url: result.payload!.url, status: 'uploaded' }
+              ? { ...i, url: result.payload!.url, status: 'uploaded', replaced: undefined }
               : i
           )
         )
+
+        // The edited file is safe in the storage: now the one it replaced is no longer needed
+        if (item.replaced && !config.deferDeletion) {
+          for (const url of getSavedUrlsOfItem(item.replaced)) deleteSavedFile(url)
+        }
+
         setUploadProgress((prev) => {
           const next = { ...prev }
           delete next[itemId]
@@ -130,13 +173,7 @@ export function useMediaManager(config: MediaManagerConfig): UseMediaManagerRetu
         })
       } catch (err) {
         console.error('useMediaManager: upload error', err)
-        setItems((prev) =>
-          prev.map((i) =>
-            i.id === itemId
-              ? { ...i, status: 'error', errorMessage: 'global.errors.unexpected' }
-              : i
-          )
-        )
+        failUpload(item, 'global.errors.unexpected')
         setUploadProgress((prev) => {
           const next = { ...prev }
           delete next[itemId]
@@ -144,7 +181,7 @@ export function useMediaManager(config: MediaManagerConfig): UseMediaManagerRetu
         })
       }
     },
-    [config]
+    [config, failUpload, deleteSavedFile]
   )
 
   // ─── addFiles ────────────────────────────────────────────────────────────────
@@ -232,51 +269,49 @@ export function useMediaManager(config: MediaManagerConfig): UseMediaManagerRetu
   }, [uploadItemById])
 
   // ─── removeItem ─────────────────────────────────────────────────────────────
+  // What is removed is read from the latest items, outside of any state updater: a server action
+  // cannot be called from inside one (it triggers router updates while React is rendering)
   const removeItem = useCallback(
-    async (itemId: string) => {
-      let urlToDelete: string | null = null
+    (itemId: string) => {
+      const { removed } = removeMediaItem(itemsRef.current, itemId)
+      if (!removed) return
 
-      setItems((prev) => {
-        const item = prev.find((i) => i.id === itemId)
-        if (!item) return prev
+      setItems((prev) => removeMediaItem(prev, itemId).items)
 
-        // Revoke objectURL if local
-        if (item.url.startsWith('blob:')) {
-          URL.revokeObjectURL(item.url)
-          objectUrlsRef.current.delete(item.url)
+      for (const url of [removed.url, removed.replaced?.url]) {
+        if (url?.startsWith('blob:')) {
+          URL.revokeObjectURL(url)
+          objectUrlsRef.current.delete(url)
         }
+      }
 
-        // Capture URL for deletion — cannot call server actions inside state updaters
-        // as they trigger router state updates which causes "update during render" error
-        if (item.status === 'uploaded') {
-          urlToDelete = item.url
-        }
-
-        const remaining = prev.filter((i) => i.id !== itemId)
-        // Reassign positions and fix primary
-        const withPositions = remaining.map((item, idx) => ({ ...item, position: idx }))
-
-        // If removed item was primary, make first item primary
-        const removedWasPrimary = item.isPrimary
-        if (removedWasPrimary && withPositions.length > 0) {
-          withPositions[0] = { ...withPositions[0], isPrimary: true }
-        }
-
-        return withPositions
-      })
-
-      // Fire-and-forget delete from storage — deferred outside the state updater
-      if (urlToDelete) {
-        const url = urlToDelete
-        const { uploadType } = config.mediaConfig
-        Promise.resolve().then(() => {
-          deleteMediaAction({ url, uploadType }).catch(
-            (err) => console.error('useMediaManager: delete error', err)
-          )
-        })
+      if (!config.deferDeletion) {
+        for (const url of getSavedUrlsOfItem(removed)) deleteSavedFile(url)
       }
     },
-    [config.mediaConfig]
+    [config.deferDeletion, deleteSavedFile]
+  )
+
+  // ─── discardItem ────────────────────────────────────────────────────────────
+  // For an item whose file was saved somewhere else (a store logo): out of the list, file untouched
+  const discardItem = useCallback((itemId: string) => {
+    setItems((prev) => removeMediaItem(prev, itemId).items)
+  }, [])
+
+  // ─── replaceItem ────────────────────────────────────────────────────────────
+  const replaceItem = useCallback(
+    (itemId: string, file: File) => {
+      if (!itemsRef.current.some((i) => i.id === itemId)) return
+
+      const url = URL.createObjectURL(file)
+      objectUrlsRef.current.add(url)
+
+      const next = replaceMediaItem(itemsRef.current, itemId, file, url)
+      setItems((prev) => replaceMediaItem(prev, itemId, file, url))
+
+      if (config.entityId) void uploadItemById(itemId, next)
+    },
+    [config.entityId, uploadItemById]
   )
 
   // ─── reorder ────────────────────────────────────────────────────────────────
@@ -302,16 +337,28 @@ export function useMediaManager(config: MediaManagerConfig): UseMediaManagerRetu
   // ─── Camera / Editor dialogs ─────────────────────────────────────────────────
   const openCamera = useCallback(() => setCameraOpen(true), [])
 
-  const openEditor = useCallback((itemId: string) => {
-    setItems((prev) => {
-      const target = prev.find((i) => i.id === itemId && i.file != null) ?? null
-      if (target) {
-        setEditorTarget(target)
-        setEditorOpen(true)
+  // An item that was uploaded has no File any more: it is downloaded so it can go through the editor
+  const openEditor = useCallback(
+    async (itemId: string) => {
+      const target = itemsRef.current.find((i) => i.id === itemId)
+      if (!target || !canEditMediaItem(target)) return
+
+      let file = target.file
+      if (!file) {
+        try {
+          file = await fetchAsFile(target.url)
+        } catch (err) {
+          console.error('useMediaManager: could not download the image to edit it', err)
+          toast.error(t('editLoadFailed'))
+          return
+        }
       }
-      return prev
-    })
-  }, [])
+
+      setEditorTarget({ ...target, file })
+      setEditorOpen(true)
+    },
+    [t]
+  )
 
   const handleSetEditorOpen = useCallback((open: boolean) => {
     setEditorOpen(open)
@@ -323,9 +370,11 @@ export function useMediaManager(config: MediaManagerConfig): UseMediaManagerRetu
     addFiles,
     openCamera,
     openEditor,
+    replaceItem,
     reorder,
     setPrimary,
     removeItem,
+    discardItem,
     uploadAll,
     uploadItem,
     isUploading,

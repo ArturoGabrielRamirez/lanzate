@@ -3,6 +3,7 @@
 import { MediaItem } from '@/features/global/components/media/gallery/media-item'
 import { MediaUploadZone } from '@/features/global/components/media/gallery/media-upload-zone'
 import type { MediaGridProps } from '@/features/global/types/media.types'
+import { canEditMediaItem } from '@/features/global/utils/media/can-edit-media-item'
 
 interface MediaGridExtendedProps extends MediaGridProps {
   onFilesSelected?: (files: File[]) => void
@@ -57,7 +58,7 @@ export function MediaGrid({
           disabled={disabled}
           uploadProgress={uploadProgress[item.id]}
           onRemove={onRemove ? () => onRemove(item.id) : undefined}
-          onEdit={onEdit ? () => onEdit(item.id) : undefined}
+          onEdit={onEdit && canEditMediaItem(item) ? () => onEdit(item.id) : undefined}
           onCrop={onCrop ? () => onCrop(item.id) : undefined}
           onSetPrimary={onSetPrimary ? () => onSetPrimary(item.id) : undefined}
           onMoveUp={

@@ -26,7 +26,7 @@ import type { MediaStepProps } from '@/features/products/types/components'
  * (via cropCoords field) and carried through to the action mapper at submit time.
  * No immediate save — coordinates are persisted when the product form is submitted.
  */
-export function MediaStep({ entityId }: MediaStepProps) {
+export function MediaStep({ entityId, deferDeletion = false }: MediaStepProps) {
   const t = useTranslations("products.create.steps.media");
   const { setValues, setStepValid, values } = useCreateProductContext()
 
@@ -45,6 +45,8 @@ export function MediaStep({ entityId }: MediaStepProps) {
     enableCamera: true,
     enableEditor: true,
     initialItems: restoredItems,
+    // Editing a saved product: the files it points to are deleted once the form is saved
+    deferDeletion,
   })
 
   // Sync manager.items → form context whenever items change
@@ -98,17 +100,12 @@ export function MediaStep({ entityId }: MediaStepProps) {
   }
 
   const handleEditorComplete = (editedFile: File) => {
-    if (manager.editorTarget) {
-      manager.removeItem(manager.editorTarget.id)
-    }
     manager.setEditorOpen(false)
-    manager.addFiles([editedFile])
+    if (manager.editorTarget) manager.replaceItem(manager.editorTarget.id, editedFile)
+    else manager.addFiles([editedFile])
   }
 
-  const handleOpenEditor = (itemId: string) => {
-    const item = manager.items.find((i) => i.id === itemId)
-    if (item?.file) manager.openEditor(itemId)
-  }
+  const handleOpenEditor = (itemId: string) => void manager.openEditor(itemId)
 
   return (
     <div className="flex flex-col gap-4 p-4">
@@ -149,7 +146,7 @@ export function MediaStep({ entityId }: MediaStepProps) {
         quality={PRODUCT_IMAGE_CONFIG.quality}
       />
 
-      {/* Destructive crop + bg removal editor (for local files before upload) */}
+      {/* Destructive crop + bg removal editor (local files, and uploaded ones downloaded first) */}
       {manager.editorTarget?.file && (
         <ImageEditorDialog
           open={manager.editorOpen}

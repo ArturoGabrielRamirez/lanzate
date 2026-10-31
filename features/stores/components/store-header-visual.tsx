@@ -38,6 +38,7 @@ import type {
   StoreMediaPickerMethod,
   StoreMediaPickerType,
 } from "@/features/stores/types";
+import { deleteReplacedStoreImage } from "@/features/stores/utils/delete-replaced-store-image";
 
 const LOGO_CONFIG = MEDIA_CONFIGS["store-logo"];
 const BANNER_CONFIG = MEDIA_CONFIGS["store-banner"];
@@ -166,7 +167,9 @@ export function StoreHeaderVisual({
       if (result.hasError) {
         toast.error(tMedia("updateError"));
       } else {
-        logoManager.removeItem(uploadedLogo.id);
+        // The new logo is the store's now: out of the list without deleting it, and the old one goes
+        logoManager.discardItem(uploadedLogo.id);
+        void deleteReplacedStoreImage(store.logoUrl, uploadedLogo.url, "store-logo");
         setPendingLogoCropUrl(uploadedLogo.url);
         setLogoCropDialogOpen(true);
       }
@@ -187,7 +190,8 @@ export function StoreHeaderVisual({
       if (result.hasError) {
         toast.error(tMedia("updateError"));
       } else {
-        bannerManager.removeItem(uploadedBanner.id);
+        bannerManager.discardItem(uploadedBanner.id);
+        void deleteReplacedStoreImage(store.coverImage, uploadedBanner.url, "store-banner");
         setPendingBannerCropUrl(uploadedBanner.url);
         setBannerCropDialogOpen(true);
       }

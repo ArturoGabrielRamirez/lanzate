@@ -5809,6 +5809,7 @@
     "backgroundRemover": {
       "cancel": "Cancelar",
       "removeBackground": "Quitar fondo con IA",
+      "useWithoutRemoving": "Usar sin quitar el fondo",
       "processing": "Procesando con IA...",
       "downloadingModel": "Descargando el modelo de IA...",
       "progress": "Progreso",
@@ -5858,7 +5859,9 @@
       "restoreHint": "Hacé clic y arrastrá para devolver lo que se borró desde la imagen original"
     },
     "mediaField": {
-      "cameraTitle": "Tomar foto"
+      "cameraTitle": "Tomar foto",
+      "replaceFailed": "No se pudo subir la imagen editada. Se mantiene la anterior.",
+      "editLoadFailed": "No se pudo abrir la imagen para editarla. Intentá de nuevo."
     }
   },
   "pagination": {

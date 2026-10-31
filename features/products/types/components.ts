@@ -572,6 +572,8 @@ export interface ProductStatusTimelineProps {
 export interface MediaStepProps {
   /** Entity ID for media uploads: storeId for create, productId for edit */
   entityId: string;
+  /** Editing a saved product: files it points to are deleted by the form once it is saved, not when removed or replaced. */
+  deferDeletion?: boolean;
 }
 
 /**

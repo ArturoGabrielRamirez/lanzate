@@ -120,6 +120,12 @@ export interface MediaItem {
   errorMessageValues?: MessageValues
   /** Non-destructive crop coordinates set via the re-crop dialog in the product form. */
   cropCoords?: CropCoords | null
+  /**
+   * The item as it was before its file was replaced with an edited one, while the new file is
+   * still being uploaded. If the upload fails the item goes back to it; when it succeeds the file
+   * it points to is the one that is no longer needed.
+   */
+  replaced?: MediaItem
 }
 
 // ============================================================
@@ -350,6 +356,12 @@ export interface MediaManagerConfig {
   enableEditor?: boolean       // crop + bg removal
   enableAiGeneration?: boolean // futuro placeholder
   initialItems?: MediaItem[]   // restaurar items previos al montar (solo status='uploaded')
+  /**
+   * When true the manager never deletes a file that was already saved (the one a removed or
+   * replaced item pointed to): the form that owns the items deletes them once it is saved, because
+   * until then the database still points to them. Files that were never saved are deleted anyway.
+   */
+  deferDeletion?: boolean
   onUploadComplete?: (items: MediaItem[]) => void
 }
 
@@ -359,12 +371,17 @@ export interface UseMediaManagerReturn {
   addFiles: (files: File[]) => void
   openCamera: () => void
   // Editar
-  openEditor: (itemId: string) => void
+  /** Opens the editor on an item; an item that is already uploaded is downloaded first. */
+  openEditor: (itemId: string) => Promise<void>
+  /** Puts an edited file in the place of an item (same position, primary and alt text) and uploads it. */
+  replaceItem: (itemId: string, file: File) => void
   // Ordenar
   reorder: (fromIndex: number, toIndex: number) => void
   setPrimary: (itemId: string) => void
   // Eliminar
   removeItem: (itemId: string) => void
+  /** Takes an item out of the list without deleting its file (it was saved somewhere else). */
+  discardItem: (itemId: string) => void
   // Upload
   uploadAll: () => Promise<void>
   uploadItem: (itemId: string) => Promise<void>

@@ -8,10 +8,11 @@ import { CameraDialog } from "@/features/global/components/media/camera/camera-d
 import { ImageEditorDialog } from "@/features/global/components/media/editor/image-editor-dialog";
 import { useMediaManager } from "@/features/global/hooks/media/use-media-manager";
 import { MEDIA_CONFIGS } from "@/features/global/types/media.types";
+import { fetchAsFile } from "@/features/global/utils/media/fetch-as-file";
 import { updateStoreMediaAction } from "@/features/stores/actions/update-store-media.action";
 import { StoreMediaPickerDialog } from "@/features/stores/components/store-media-picker-dialog";
 import type { EditStoreImagesButtonProps, StoreMediaPickerMethod } from "@/features/stores/types";
-import { fetchAsFile } from "@/features/stores/utils/fetch-as-file";
+import { deleteReplacedStoreImage } from "@/features/stores/utils/delete-replaced-store-image";
 
 const LOGO_CONFIG = MEDIA_CONFIGS["store-logo"];
 const BANNER_CONFIG = MEDIA_CONFIGS["store-banner"];
@@ -40,9 +41,9 @@ export function EditStoreImagesButton({
     });
 
     const handleEditorComplete = (editedFile: File) => {
-        if (manager.editorTarget) manager.removeItem(manager.editorTarget.id);
         manager.setEditorOpen(false);
-        manager.addFiles([editedFile]);
+        if (manager.editorTarget) manager.replaceItem(manager.editorTarget.id, editedFile);
+        else manager.addFiles([editedFile]);
     };
 
     const handlePendingEditComplete = (editedFile: File) => {
@@ -80,7 +81,9 @@ export function EditStoreImagesButton({
                 toast.error(tMedia("updateError"));
             } else {
                 toast.success(mediaType === "logo" ? tMedia("logoUpdated") : tMedia("coverUpdated"));
-                manager.removeItem(uploaded.id);
+                // The new file is the store's now: out of the list without deleting it, and the old one goes
+                manager.discardItem(uploaded.id);
+                void deleteReplacedStoreImage(currentImageUrl, uploaded.url, config.uploadType as "store-logo" | "store-banner");
             }
         });
         // eslint-disable-next-line react-hooks/exhaustive-deps

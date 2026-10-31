@@ -5799,6 +5799,7 @@
     "backgroundRemover": {
       "cancel": "Cancel",
       "removeBackground": "Remove background with AI",
+      "useWithoutRemoving": "Use without removing the background",
       "processing": "Processing with AI...",
       "downloadingModel": "Downloading the AI model...",
       "progress": "Progress",
@@ -5848,7 +5849,9 @@
       "restoreHint": "Click and drag to bring back what was removed from the original image"
     },
     "mediaField": {
-      "cameraTitle": "Take photo"
+      "cameraTitle": "Take photo",
+      "replaceFailed": "The edited image could not be uploaded. The previous one was kept.",
+      "editLoadFailed": "The image could not be opened for editing. Please try again."
     }
   },
   "pagination": {
