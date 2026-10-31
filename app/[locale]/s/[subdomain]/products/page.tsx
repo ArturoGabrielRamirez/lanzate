@@ -27,6 +27,7 @@ import { PRODUCT_DEFAULT_SORT, PRODUCT_STATUS_ACTIVE } from '@/features/products
 import { StorefrontProductListContainer } from '@/features/storefront/components';
 import { STOREFRONT_PAGE_SIZE } from '@/features/storefront/constants';
 import { withEventPrices } from '@/features/storefront/services/with-event-prices.service';
+import { withSellableStock } from '@/features/storefront/services/with-sellable-stock.service';
 import { type ProductListingPageProps } from '@/features/storefront/types/storefront.types';
 import { mapProductsToStorefront, parseAttrsParam } from '@/features/storefront/utils';
 import { getStorePublicDataAction } from '@/features/stores/actions';
@@ -108,7 +109,7 @@ export default async function StorefrontProductsPage({
   const totalPages = productsResult.payload?.totalPages ?? 1;
   const totalCount = productsResult.payload?.total ?? 0;
   const facets = facetsResult.payload ?? [];
-  const storefrontProducts = await withEventPrices(mapProductsToStorefront(products), store.id);
+  const storefrontProducts = await withSellableStock(await withEventPrices(mapProductsToStorefront(products), store.id), store.id);
 
   return (
     <Container as="main" className="flex-1" innerClassName="py-10">

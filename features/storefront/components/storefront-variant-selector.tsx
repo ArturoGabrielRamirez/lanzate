@@ -13,9 +13,7 @@
  * unused) in `group-variants-by-attributes.ts` rather than duplicating it.
  */
 
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import Image from 'next/image';
-import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useState } from 'react';
 
 import { buildSelectedAttributesFromVariant, findVariantByAttributes, groupVariantsByAttributes } from '@/features/products/utils/group-variants-by-attributes';
@@ -86,9 +84,6 @@ function StorefrontVariantOption({ value, selected, disabled = false, type = 'TE
 }
 
 export function StorefrontVariantSelector({ variants, onVariantChange, initialVariantId, className }: StorefrontVariantSelectorProps) {
-    const t = useTranslations('storefront.variantSelector');
-    const prefersReducedMotion = useReducedMotion();
-
     const initialVariant = initialVariantId ? variants.find((v) => v.id === initialVariantId) ?? variants[0] : variants[0];
 
     const [selectedAttributes, setSelectedAttributes] = useState<Record<string, string>>(() =>
@@ -117,16 +112,6 @@ export function StorefrontVariantSelector({ variants, onVariantChange, initialVa
         },
         [selectedAttributes, variants, onVariantChange],
     );
-
-    const inventoryStatus = useMemo(() => {
-        if (!selectedVariant?.stock) return null;
-        const { quantity: totalQuantity, lowStockThreshold } = selectedVariant.stock;
-        return {
-            available: totalQuantity > 0,
-            quantity: totalQuantity,
-            isLowStock: totalQuantity > 0 && totalQuantity <= lowStockThreshold,
-        };
-    }, [selectedVariant]);
 
     if (!variants || variants.length === 0) return null;
 
@@ -161,31 +146,6 @@ export function StorefrontVariantSelector({ variants, onVariantChange, initialVa
                         </div>
                     );
                 })}
-
-                {inventoryStatus && (
-                    <AnimatePresence mode="wait">
-                        <motion.p
-                            key={selectedVariant?.id}
-                            initial={prefersReducedMotion ? false : { opacity: 0, y: 4 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.15 }}
-                            className="text-sm"
-                            style={{
-                                color: !inventoryStatus.available
-                                    ? '#dc2626'
-                                    : inventoryStatus.isLowStock
-                                        ? '#d97706'
-                                        : '#16a34a',
-                            }}
-                        >
-                            {!inventoryStatus.available
-                                ? t('outOfStock')
-                                : inventoryStatus.isLowStock
-                                    ? t('lowStock', { quantity: inventoryStatus.quantity })
-                                    : t('inStock', { quantity: inventoryStatus.quantity })}
-                        </motion.p>
-                    </AnimatePresence>
-                )}
             </div>
         </div>
     );

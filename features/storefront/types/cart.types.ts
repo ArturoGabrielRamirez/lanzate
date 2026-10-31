@@ -81,8 +81,10 @@ export interface AddToCartVariantProps {
 
 export interface AddToCartButtonProps {
   variant: AddToCartVariantProps | null
-  branchId: string | null
-  storeId: string
+  /** The selected variant's online availability (M25); null while none is selected. */
+  availability: import('@/features/storefront/types/storefront-availability.types').StorefrontAvailability | null
+  /** True until the live availability read lands — the cached one may be stale. */
+  isLoading: boolean
 }
 
 export interface CartHeaderButtonProps {
@@ -96,8 +98,8 @@ export interface CartDrawerProps {
 export interface ProductAddToCartSectionProps {
   variants: import('@/features/storefront/types/storefront.types').StorefrontVariant[]
   productName: string
-  storeId: string
-  branchId: string | null
+  /** Resolves the store for the live availability read (M25). */
+  subdomain: string
   /** Pre-selects this variant instead of defaulting to variants[0] — e.g. arriving via a variant card's `?variant=` link. */
   initialVariantId?: string
 }

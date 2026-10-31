@@ -1,28 +1,20 @@
+import type { StorefrontAvailability } from '@/features/storefront/types/storefront-availability.types'
 import type { StorefrontVariant } from '@/features/storefront/types/storefront.types'
 
 /** A product-page variant as loaded on the server, before it reaches the browser. */
-export type StorefrontVariantSource = Pick<StorefrontVariant, 'id' | 'productId' | 'sku' | 'price' | 'attributeValues'> & {
-  inventory: { quantity: number; lowStockThreshold: number }[]
-}
+export type StorefrontVariantSource = Pick<StorefrontVariant, 'id' | 'productId' | 'sku' | 'price' | 'attributeValues'>
 
 /**
  * Builds what the product page sends to the browser for one variant (A6):
  * only the fields the variant selector and "Add to cart" use. Cost, barcode
- * and per-branch stock never leave the server — the stock line only needs
- * the total across branches and the first row's low-stock threshold.
+ * and per-branch stock never leave the server — only the online availability
+ * (total and per-order cap, M25), from getStorefrontAvailabilityData.
  */
 export function toStorefrontVariant(
   variant: StorefrontVariantSource,
+  availability: StorefrontAvailability | undefined,
   eventPrice?: { effectivePrice: number; eventName: string | null } | null,
 ): StorefrontVariant {
-  const stock =
-    variant.inventory.length > 0
-      ? {
-          quantity: variant.inventory.reduce((sum, row) => sum + row.quantity, 0),
-          lowStockThreshold: variant.inventory[0].lowStockThreshold,
-        }
-      : null
-
   return {
     id: variant.id,
     productId: variant.productId,
@@ -31,6 +23,7 @@ export function toStorefrontVariant(
     attributeValues: variant.attributeValues,
     activeEventPrice: eventPrice?.eventName ? eventPrice.effectivePrice : null,
     activeEventName: eventPrice?.eventName ?? null,
-    stock,
+    // A variant the data didn't return (shouldn't happen) is shown as sold out, never as unlimited
+    availability: availability ?? { tracked: true, total: 0, maxPerOrder: 0, lowStockThreshold: 0 },
   }
 }

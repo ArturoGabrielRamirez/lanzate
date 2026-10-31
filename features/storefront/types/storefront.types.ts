@@ -8,6 +8,7 @@
 import type { ProductFacetGroup } from '@/features/products/types/facet.types';
 import type { VariantWithRelations } from '@/features/products/types/product-detail.types';
 import type { ProductAttributeFilter } from '@/features/products/types/product.types';
+import type { StorefrontAvailability } from '@/features/storefront/types/storefront-availability.types';
 import type { AnyPageSection, BannerSettings, FeaturedProductsSettings, HeroSettings, PromotionsSettings, TextBlockSettings } from '@/features/storefront/types/storefront-sections.types';
 import type { StorePublicData, StoreTheme } from '@/features/stores/types';
 
@@ -155,6 +156,8 @@ export interface StorefrontProductGridProps {
     emptyMessage?: string;
     /** Caps the number of rendered variant CARDS (applied after flattening products into variants) — e.g. a landing section that must never show more than N cards regardless of how many variants its products have. */
     maxCards?: number;
+    /** Refreshes the "Sin stock" badges with a live read on mount (M25). Off for mock data (editor preview). Defaults to true. */
+    liveStock?: boolean;
 }
 
 /**
@@ -283,8 +286,8 @@ export type StorefrontVariant = Pick<VariantWithRelations, 'id' | 'productId' | 
     /** Promo price from the winning sale event(s); null when none applies. */
     activeEventPrice: number | null;
     activeEventName: string | null;
-    /** Total units across branches, for the stock line; null when the variant has no stock rows. */
-    stock: { quantity: number; lowStockThreshold: number } | null;
+    /** Online availability (M25): the total shown and the per-order cap. Refreshed live in the browser. */
+    availability: StorefrontAvailability;
 };
 
 /**

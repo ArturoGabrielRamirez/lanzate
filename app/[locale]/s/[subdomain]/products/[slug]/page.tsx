@@ -27,7 +27,7 @@ import { getProductReviewsData } from '@/features/products/data/get-product-revi
 import type { ProductDetailPageProps } from '@/features/products/types/components';
 import { resolveEffectivePricesBatch } from '@/features/sale-events/services/resolve-effective-prices-batch.service';
 import { ProductAddToCartSection } from '@/features/storefront/components/product-add-to-cart-section';
-import { getStoreMainBranchData } from '@/features/storefront/orders/data/get-store-main-branch.data';
+import { getStorefrontAvailabilityData } from '@/features/storefront/orders/data/get-storefront-availability.data';
 import type { StorefrontVariant } from '@/features/storefront/types/storefront.types';
 import { toStorefrontVariant } from '@/features/storefront/utils/to-storefront-variant';
 import { ROOT_DOMAIN } from '@/features/subdomain/constants/domains';
@@ -115,10 +115,7 @@ export default async function ProductDetailPage({
   const { variant: initialVariantId } = await searchParams;
   const t = await getTranslations('storefront');
 
-  // Fetch product data and main branch in parallel
-  const [productResult] = await Promise.all([
-    getProductBySlugAction(slug, subdomain),
-  ]);
+  const productResult = await getProductBySlugAction(slug, subdomain);
 
   if (productResult.hasError || !productResult.payload) {
     notFound();
@@ -126,19 +123,21 @@ export default async function ProductDetailPage({
 
   const product = productResult.payload;
 
-  // Fetch main branch now that we have storeId
-  const branchId = await getStoreMainBranchData(product.storeId);
-
   const productVariants = product.variants ?? [];
 
-  // Resolve campaign prices for all variants in one batch (single price rule)
-  const eventPrices = await resolveEffectivePricesBatch(
-    productVariants.map((v) => ({ variantId: v.id, productId: product.id })),
-    product.storeId,
-  ).catch(() => null);
+  // Campaign prices (single price rule) and online availability (M25), each in
+  // one batch. Availability is refreshed live in the browser; this is the
+  // first paint.
+  const [eventPrices, availability] = await Promise.all([
+    resolveEffectivePricesBatch(
+      productVariants.map((v) => ({ variantId: v.id, productId: product.id })),
+      product.storeId,
+    ).catch(() => null),
+    getStorefrontAvailabilityData(productVariants.map((v) => v.id), product.storeId),
+  ]);
 
   // Only what the selector and "Add to cart" use reaches the browser (A6):
-  // no cost, barcode or per-branch stock — just the total for the stock line.
+  // no cost, barcode or per-branch stock — just the online availability.
   const serializedVariants: StorefrontVariant[] = productVariants.map((v) =>
     toStorefrontVariant(
       {
@@ -153,8 +152,8 @@ export default async function ProductDetailPage({
             type: av.attributeValue.attribute.type,
           },
         })),
-        inventory: v.inventory,
       },
+      availability[v.id],
       eventPrices?.get(v.id),
     ),
   );
@@ -188,8 +187,7 @@ export default async function ProductDetailPage({
             <ProductAddToCartSection
               variants={serializedVariants}
               productName={product.name}
-              storeId={product.storeId}
-              branchId={branchId}
+              subdomain={subdomain}
               initialVariantId={initialVariantId}
             />
           </div>

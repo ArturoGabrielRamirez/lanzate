@@ -37,7 +37,6 @@ export type ProductBySlugResult = Prisma.ProductGetPayload<{
   include: {
     variants: {
       include: {
-        inventory: { select: { quantity: true; lowStockThreshold: true } };
         attributeValues: {
           include: {
             attributeValue: {
@@ -68,8 +67,6 @@ export async function getProductBySlugData(
         where: { deletedAt: null },
         orderBy: { createdAt: 'asc' },
         include: {
-          // Public page: per-branch rows only feed the total stock line
-          inventory: { select: { quantity: true, lowStockThreshold: true } },
           attributeValues: {
             include: {
               attributeValue: {

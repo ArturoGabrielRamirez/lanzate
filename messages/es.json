@@ -5632,8 +5632,9 @@
     },
     "variantSelector": {
       "outOfStock": "Sin stock",
-      "lowStock": "Quedan {quantity} unidades",
-      "inStock": "{quantity} disponibles"
+      "lowStock": "Solo quedan {quantity} unidades",
+      "inStock": "{quantity} disponibles",
+      "perOrderLimit": "Podés llevar hasta {quantity} por pedido"
     },
     "products": {
       "heading": "Todos los productos",
@@ -5722,7 +5723,8 @@
       "quantity": "Cantidad",
       "subtotal": "Subtotal",
       "itemCount": "{count, plural, one {# artículo} other {# artículos}}",
-      "shippingNote": "El envío y el método de pago se calculan en el siguiente paso."
+      "shippingNote": "El envío y el método de pago se calculan en el siguiente paso.",
+      "perOrderLimit": "Hasta {quantity} por pedido"
     },
     "checkout": {
       "pageTitle": "Checkout",

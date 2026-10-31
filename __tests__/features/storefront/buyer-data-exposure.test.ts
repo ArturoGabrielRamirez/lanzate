@@ -5,7 +5,7 @@
  * to the browser is readable by anyone. These cover the two pure pieces that
  * decide it:
  * - toStorefrontVariant: a product-page variant without cost, barcode or
- *   per-branch stock, keeping the total for the stock line;
+ *   per-branch stock, keeping only the online availability (M25);
  * - pickBuyerEventState / getOrderEventContext: the buyer's timeline never
  *   carries or shows free text (internal notes, cancellation reasons).
  */
@@ -23,41 +23,45 @@ const VARIANT = {
   sku: 'REMERA-ROJA-M',
   price: 1000,
   attributeValues: [{ value: 'Rojo', attribute: { name: 'Color', type: 'COLOR' as const } }],
-  inventory: [
-    { quantity: 12, lowStockThreshold: 5 },
-    { quantity: 3, lowStockThreshold: 2 },
-  ],
 }
+
+const AVAILABILITY = { tracked: true, total: 15, maxPerOrder: 12, lowStockThreshold: 5 } as const
 
 describe('toStorefrontVariant', () => {
   it('keeps only what the selector and "Add to cart" use', () => {
-    const result = toStorefrontVariant({ ...VARIANT, cost: 400, barcode: '7790001', inventory: VARIANT.inventory } as typeof VARIANT)
+    const result = toStorefrontVariant({ ...VARIANT, cost: 400, barcode: '7790001' } as typeof VARIANT, AVAILABILITY)
 
     expect(Object.keys(result).sort()).toEqual(
-      ['activeEventName', 'activeEventPrice', 'attributeValues', 'id', 'price', 'productId', 'sku', 'stock'].sort(),
+      ['activeEventName', 'activeEventPrice', 'attributeValues', 'availability', 'id', 'price', 'productId', 'sku'].sort(),
     )
     expect(JSON.stringify(result)).not.toContain('400')
     expect(JSON.stringify(result)).not.toContain('7790001')
   })
 
-  it('sends the total across branches with the first row threshold, like the stock line computed before', () => {
-    expect(toStorefrontVariant(VARIANT).stock).toEqual({ quantity: 15, lowStockThreshold: 5 })
+  it('sends the online availability as is — total and per-order cap, never per-branch rows', () => {
+    expect(toStorefrontVariant(VARIANT, AVAILABILITY).availability).toEqual(AVAILABILITY)
+    expect(toStorefrontVariant(VARIANT, { tracked: false }).availability).toEqual({ tracked: false })
   })
 
-  it('has no stock line when the variant has no stock rows', () => {
-    expect(toStorefrontVariant({ ...VARIANT, inventory: [] }).stock).toBeNull()
+  it('shows a variant the availability read missed as sold out, never as unlimited', () => {
+    expect(toStorefrontVariant(VARIANT, undefined).availability).toEqual({
+      tracked: true,
+      total: 0,
+      maxPerOrder: 0,
+      lowStockThreshold: 0,
+    })
   })
 
   it('carries the promo price only when a sale event applies', () => {
-    expect(toStorefrontVariant(VARIANT, { effectivePrice: 800, eventName: 'Hot Sale' })).toMatchObject({
+    expect(toStorefrontVariant(VARIANT, AVAILABILITY, { effectivePrice: 800, eventName: 'Hot Sale' })).toMatchObject({
       activeEventPrice: 800,
       activeEventName: 'Hot Sale',
     })
-    expect(toStorefrontVariant(VARIANT, { effectivePrice: 1000, eventName: null })).toMatchObject({
+    expect(toStorefrontVariant(VARIANT, AVAILABILITY, { effectivePrice: 1000, eventName: null })).toMatchObject({
       activeEventPrice: null,
       activeEventName: null,
     })
-    expect(toStorefrontVariant(VARIANT)).toMatchObject({ activeEventPrice: null, activeEventName: null })
+    expect(toStorefrontVariant(VARIANT, AVAILABILITY)).toMatchObject({ activeEventPrice: null, activeEventName: null })
   })
 })
 

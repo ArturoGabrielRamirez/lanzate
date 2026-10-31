@@ -12,24 +12,29 @@
  *
  * When a variant has an activeEventPrice, the event price is displayed
  * in the primary color and the original price is shown with line-through.
+ *
+ * Stock (M25): the page arrives with the server's availability per variant
+ * and one live read replaces it on mount; the stock line and the button both
+ * read that, so they always agree.
  */
 
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useTranslations } from 'next-intl'
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useMemo } from 'react'
 
 import { formatNumber } from '@/features/global/utils/format-currency'
 import { AddToCartButton } from '@/features/storefront/components/add-to-cart-button'
+import { StorefrontStockLine } from '@/features/storefront/components/storefront-stock-line'
 import { StorefrontVariantSelector } from '@/features/storefront/components/storefront-variant-selector'
 import { useStorefrontTaxRate } from '@/features/storefront/context/storefront-context'
+import { useLiveStorefrontAvailability } from '@/features/storefront/hooks/use-live-storefront-availability'
 import type { AddToCartVariantProps, ProductAddToCartSectionProps } from '@/features/storefront/types/cart.types'
 import type { StorefrontVariant } from '@/features/storefront/types/storefront.types'
 
 export function ProductAddToCartSection({
   variants,
   productName,
-  storeId,
-  branchId,
+  subdomain,
   initialVariantId,
 }: ProductAddToCartSectionProps) {
   const t = useTranslations('storefront.product')
@@ -44,6 +49,18 @@ export function ProductAddToCartSection({
   const handleVariantChange = useCallback((variant: StorefrontVariant) => {
     setSelectedVariant(variant)
   }, [])
+
+  const variantIds = useMemo(() => variants.map((v) => v.id), [variants])
+  const initialAvailability = useMemo(
+    () => Object.fromEntries(variants.map((v) => [v.id, v.availability])),
+    [variants],
+  )
+  const { availability, isLoading: isAvailabilityLoading } = useLiveStorefrontAvailability(
+    subdomain,
+    variantIds,
+    initialAvailability,
+  )
+  const selectedAvailability = selectedVariant ? availability[selectedVariant.id] ?? selectedVariant.availability : null
 
   // Build the cart variant props from the selected variant.
   // Cart line-item name is "Product name" plus the variant's attribute
@@ -139,9 +156,13 @@ export function ProductAddToCartSection({
         <StorefrontVariantSelector variants={variants} onVariantChange={handleVariantChange} initialVariantId={initialVariantId} />
       </div>
 
+      {selectedVariant && selectedAvailability && (
+        <StorefrontStockLine variantId={selectedVariant.id} availability={selectedAvailability} />
+      )}
+
       {/* Add to Cart */}
       <div className="mt-4">
-        <AddToCartButton variant={cartVariant} branchId={branchId} storeId={storeId} />
+        <AddToCartButton variant={cartVariant} availability={selectedAvailability} isLoading={isAvailabilityLoading} />
       </div>
     </>
   )
