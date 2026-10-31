@@ -748,6 +748,9 @@
       },
       "address": {
         "max": "La direccion no debe exceder 200 caracteres"
+      },
+      "fulfillment": {
+        "required": "La sucursal tiene que ofrecer al menos retiro o envío"
       }
     },
     "branchStockResolution": {
@@ -1131,7 +1134,8 @@
           "deliveryFreeAbove": {
             "label": "Mínimo para envío gratis",
             "description": "Pedidos desde este monto reciben envío gratuito (vacío = sin umbral)"
-          }
+          },
+          "atLeastOne": "Tiene que quedar al menos una opción activa: retiro o envío."
         },
         "actions": {
           "submit": "Crear Tienda"
@@ -1292,7 +1296,8 @@
             "deliveryFreeAbove": {
               "label": "Mínimo para envío gratis",
               "description": "Pedidos desde este monto reciben envío gratuito (vacío = sin umbral)"
-            }
+            },
+            "atLeastOne": "Tiene que quedar al menos una opción activa: retiro o envío."
           },
           "openingHours": {
             "title": "Horarios de Atención",

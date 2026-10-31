@@ -49,6 +49,8 @@ export function StoreFulfillmentStep() {
             label: t("delivery.label"),
             description: t("delivery.description"),
             checked: supportsDelivery ?? true,
+            // The last option on can't be turned off — a branch always takes orders somehow (M25)
+            locked: (supportsDelivery ?? true) && supportsPickup === false,
             onChange: (val: boolean) => setValue("supportsDelivery", val, { shouldValidate: true }),
         },
         {
@@ -56,6 +58,7 @@ export function StoreFulfillmentStep() {
             label: t("pickup.label"),
             description: t("pickup.description"),
             checked: supportsPickup ?? true,
+            locked: (supportsPickup ?? true) && supportsDelivery === false,
             onChange: (val: boolean) => setValue("supportsPickup", val, { shouldValidate: true }),
         },
     ];
@@ -73,11 +76,16 @@ export function StoreFulfillmentStep() {
                             </div>
                             <Switch
                                 checked={toggle.checked}
+                                disabled={toggle.locked}
                                 onCheckedChange={toggle.onChange}
                             />
                         </div>
                     </div>
                 ))}
+
+                {toggles.some((toggle) => toggle.locked) && (
+                    <Text size="xs" className="text-muted-foreground">{t("atLeastOne")}</Text>
+                )}
 
                 {supportsDelivery && (
                     <>

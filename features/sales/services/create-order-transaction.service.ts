@@ -175,7 +175,10 @@ export async function createOrderTransaction({
       throw new Error(ORDER_VALIDATION_MESSAGES.FULFILLMENT_TYPE_INVALID)
     }
 
-    if (fulfillmentType === 'PICKUP' && !branch.supportsPickup) {
+    // "Retiro" is for orders picked up later. A POS PICKUP at its own branch is
+    // the counter sale, which every branch can do (M25); a POS pickup at
+    // another branch is checked by findPickupBranchData below.
+    if (fulfillmentType === 'PICKUP' && channel === 'STOREFRONT' && !branch.supportsPickup) {
       throw new Error(ORDER_VALIDATION_MESSAGES.FULFILLMENT_TYPE_INVALID)
     }
 

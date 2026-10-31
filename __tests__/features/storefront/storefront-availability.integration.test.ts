@@ -10,11 +10,16 @@
  *   ships from one;
  * - untracked variants are unlimited; other stores' variants are left out.
  *
+ * Also: "Retiro" off doesn't stop the branch's own POS counter sale, while an
+ * online pickup there is still rejected.
+ *
  * Against the real dev DB.
  */
 
 import { afterAll, beforeAll, beforeEach, describe, expect, it, setDefaultTimeout } from 'bun:test'
 
+import { ORDER_VALIDATION_MESSAGES } from '@/features/sales/constants/messages'
+import { createPosOrderService } from '@/features/sales/services/create-pos-order.service'
 import { getStorefrontAvailabilityData } from '@/features/storefront/orders/data/get-storefront-availability.data'
 import { createStorefrontOrderService } from '@/features/storefront/orders/services/create-storefront-order.service'
 import { prisma } from '@/lib/prisma'
@@ -26,6 +31,7 @@ const OTHER_OWNER_EMAIL = 'storefront-availability-other@example.com'
 
 type Line = { productId: string; variantId: string }
 
+let userId: string
 let storeId: string
 let centroId: string
 let norteId: string
@@ -81,6 +87,16 @@ async function reserveOnline(line: Line, branchId: string, quantity: number) {
   })
 }
 
+/** Awaits a call and returns its error message, or null. Never use expect().rejects here (bun + Prisma hang). */
+async function rejectionOf(promise: Promise<unknown>): Promise<string | null> {
+  try {
+    await promise
+    return null
+  } catch (error) {
+    return (error as Error).message
+  }
+}
+
 async function availabilityOf(line: Line) {
   return (await getStorefrontAvailabilityData([line.variantId], storeId))[line.variantId]
 }
@@ -109,6 +125,7 @@ beforeAll(async () => {
     return { productId: product.id, variantId: variant.id }
   }
 
+  userId = user.id
   storeId = store.id
   centroId = centro.id
   norteId = norte.id
@@ -231,5 +248,31 @@ describe('scope', () => {
     const result = await getStorefrontAvailabilityData([remera.variantId, otherStoreVariantId], storeId)
 
     expect(Object.keys(result)).toEqual([remera.variantId])
+  })
+})
+
+describe('a branch with "Retiro" off', () => {
+  beforeEach(async () => {
+    await prisma.branch.update({ where: { id: centroId }, data: { supportsPickup: false, supportsDelivery: true } })
+  })
+
+  it('still sells at its own POS counter', async () => {
+    await setStock(remera, centroId, 5)
+
+    const order = await createPosOrderService(userId, {
+      storeId,
+      branchId: centroId,
+      fulfillmentType: 'PICKUP',
+      items: [{ ...remera, quantity: 1, price: 100 }],
+      payments: [{ method: 'CASH', amount: 100 }],
+    })
+
+    expect(order.orderId).toBeTruthy()
+  })
+
+  it('rejects an online order picked up there', async () => {
+    await setStock(remera, centroId, 5)
+
+    expect(await rejectionOf(reserveOnline(remera, centroId, 1))).toBe(ORDER_VALIDATION_MESSAGES.FULFILLMENT_TYPE_INVALID)
   })
 })

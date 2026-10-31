@@ -744,6 +744,9 @@
       },
       "address": {
         "max": "Address must not exceed 200 characters"
+      },
+      "fulfillment": {
+        "required": "The branch must offer at least pickup or delivery"
       }
     },
     "branchStockResolution": {
@@ -1127,7 +1130,8 @@
           "deliveryFreeAbove": {
             "label": "Free shipping minimum",
             "description": "Orders from this amount qualify for free shipping (empty = no threshold)"
-          }
+          },
+          "atLeastOne": "At least one option must stay on: pickup or delivery."
         },
         "actions": {
           "submit": "Create Store"
@@ -1288,7 +1292,8 @@
             "deliveryFreeAbove": {
               "label": "Free shipping minimum",
               "description": "Orders from this amount qualify for free shipping (empty = no threshold)"
-            }
+            },
+            "atLeastOne": "At least one option must stay on: pickup or delivery."
           },
           "openingHours": {
             "title": "Opening Hours",
