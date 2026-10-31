@@ -19,6 +19,7 @@ const saveCalls: { storeId: string; input: Record<string, unknown> }[] = [];
 const deleteCalls: { url: string; uploadType: string }[] = [];
 const errors: string[] = [];
 let saveFails = false;
+let refreshes = 0;
 
 mock.module('@/features/global/actions/media/upload-media.action', () => ({
   uploadMediaAction: async (formData: FormData) => {
@@ -37,6 +38,9 @@ mock.module('@/features/stores/actions/update-store-media.action', () => ({
     saveCalls.push({ storeId, input });
     return saveFails ? { hasError: true, message: 'x' } : { hasError: false };
   },
+}));
+mock.module('next/navigation', () => ({
+  useRouter: () => ({ refresh: () => refreshes++, push: () => {}, replace: () => {}, back: () => {}, forward: () => {}, prefetch: () => {} }),
 }));
 mock.module('@/features/global/utils/media/media-validators', () => ({ validateFile: async () => {} }));
 mock.module('sonner', () => ({ toast: { error: (message: string) => errors.push(message), success: () => {} } }));
@@ -76,6 +80,7 @@ describe('useStoreMediaSlot', () => {
     errors.length = 0;
     saved.length = 0;
     saveFails = false;
+    refreshes = 0;
   });
 
   it('saves the uploaded logo in the store, deletes the previous one and keeps the new file', async () => {
@@ -89,6 +94,8 @@ describe('useStoreMediaSlot', () => {
     expect(Object.keys(saveCalls[0].input)).toEqual(['logoUrl']);
     // Only the previous image is deleted, never the file that was just saved
     expect(deleteCalls).toEqual([{ url: PREVIOUS, uploadType: 'store-logo' }]);
+    // The page is refreshed so it shows the new image instead of the one that was just deleted
+    expect(refreshes).toBe(1);
     // The item is out of the list, and onSaved got the new URL
     expect(screen.getByTestId('items').textContent).toBe('0');
     expect(saved[0]).toContain('new.png');
@@ -113,6 +120,7 @@ describe('useStoreMediaSlot', () => {
     await waitFor(() => expect(errors).toHaveLength(1));
     expect(saved).toEqual([]);
     expect(deleteCalls).toEqual([]);
+    expect(refreshes).toBe(0);
   });
 
   it('accepts the file types of the logo or the banner on its hidden input', () => {

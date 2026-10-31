@@ -1,5 +1,6 @@
 'use client'
 
+import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useTransition } from 'react'
 import { toast } from 'sonner'
@@ -20,8 +21,8 @@ import { deleteReplacedStoreImage } from '@/features/stores/utils/delete-replace
  * The slot owns what the header and the "edit images" button used to repeat: the media hook with a
  * single item, the hidden file input, the camera dialog props, and the step that follows an
  * upload: save the URL in the store, take the item out of the list (its file now belongs to the
- * store, so it is not deleted), delete the image the store had before and tell the caller with
- * `onSaved`. If saving fails the person sees an error and the previous image stays.
+ * store, so it is not deleted), refresh the page so it shows the new image, delete the image the
+ * store had before and tell the caller with `onSaved`. If saving fails the person sees an error and the previous image stays.
  *
  * Hooks are always called, so a caller that only shows the UI to the owner can still use it.
  */
@@ -32,6 +33,7 @@ export function useStoreMediaSlot({
   onSaved,
 }: UseStoreMediaSlotOptions): UseStoreMediaSlotReturn {
   const tMedia = useTranslations('store.media')
+  const router = useRouter()
   const [, startTransition] = useTransition()
   const inputRef = useRef<HTMLInputElement>(null)
 
@@ -62,8 +64,11 @@ export function useStoreMediaSlot({
         return
       }
 
-      // The new file is the store's now: out of the list without deleting it, and the old one goes
+      // The new file is the store's now: out of the list without deleting it, the page shows it
+      // (the store it was rendered with still has the old URL, and that file is about to go), and
+      // the old file is deleted
       manager.discardItem(uploaded.id)
+      router.refresh()
       void deleteReplacedStoreImage(currentImageUrl, uploaded.url, isLogo ? 'store-logo' : 'store-banner')
       onSaved?.(uploaded.url)
     })
