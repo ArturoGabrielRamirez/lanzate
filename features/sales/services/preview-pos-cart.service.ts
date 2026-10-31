@@ -19,7 +19,6 @@ export async function previewPosCartService({
   branchId,
   items,
   fulfillmentType,
-  checkoutMode,
 }: PreviewPosCartInput): Promise<PosCartPreview> {
   const [branch, context] = await Promise.all([
     getPosBranchDeliveryRatesData(branchId, storeId),
@@ -31,7 +30,6 @@ export async function previewPosCartService({
     storeId,
     items,
     fulfillmentType,
-    checkoutMode,
     branchFlatRate: branch.deliveryFlatRate,
     branchFreeAbove: branch.deliveryFreeAbove,
     context,
@@ -48,6 +46,6 @@ export async function previewPosCartService({
       eventName: line.eventName,
     })),
     totals,
-    minimumOrderAmount: checkoutMode === 'QUOTE' ? null : context.settings.minimumOrderAmount,
+    minimumOrderAmount: context.settings.minimumOrderAmount,
   }
 }

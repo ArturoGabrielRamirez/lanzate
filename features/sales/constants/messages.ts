@@ -80,5 +80,4 @@ export const ORDER_VALIDATION_MESSAGES = {
   DELIVERY_ADDRESS_REQUIRED: 'errors.order.deliveryAddressRequired',
   PAYMENT_METHOD_INVALID: 'errors.order.paymentMethodInvalid',
   PAYMENT_AMOUNT_MIN: 'errors.order.paymentAmountMin',
-  QUOTE_EXPIRES_AT_INVALID: 'errors.order.quoteExpiresAtInvalid',
 } as const

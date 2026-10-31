@@ -8,7 +8,6 @@ const POS_SELECT = {
     storeId: true,
     defaultCheckoutMode: true,
     depositDefaultPercent: true,
-    quoteDefaultExpirationDays: true,
     defaultFulfillmentType: true,
     customerRequirement: true,
     allowPriceOverride: true,

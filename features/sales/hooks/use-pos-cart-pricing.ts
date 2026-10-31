@@ -28,7 +28,6 @@ export function usePosCartPricing({
   cartItems,
   setCartItems,
   fulfillmentType,
-  checkoutMode,
   taxRate,
   minimumOrderAmount,
 }: UsePosCartPricingInput): PosCartPricingState {
@@ -39,19 +38,18 @@ export function usePosCartPricing({
         storeId,
         branchId,
         fulfillmentType,
-        checkoutMode,
         cartItems.map((i) => [i.variantId, i.productId, i.quantity]),
       ]),
-    [storeId, branchId, fulfillmentType, checkoutMode, cartItems],
+    [storeId, branchId, fulfillmentType, cartItems],
   )
 
   const [preview, setPreview] = useState<{ key: string; data: PosCartPreview } | null>(null)
   const [failed, setFailed] = useState(false)
 
   const requestSeq = useRef(0)
-  const latest = useRef({ key, cartItems, storeId, branchId, fulfillmentType, checkoutMode })
+  const latest = useRef({ key, cartItems, storeId, branchId, fulfillmentType })
   useEffect(() => {
-    latest.current = { key, cartItems, storeId, branchId, fulfillmentType, checkoutMode }
+    latest.current = { key, cartItems, storeId, branchId, fulfillmentType }
   })
 
   const refresh = useCallback(async (): Promise<PosCartPreview | null> => {
@@ -64,7 +62,6 @@ export function usePosCartPricing({
       branchId: current.branchId,
       items: current.cartItems.map((i) => ({ variantId: i.variantId, productId: i.productId, quantity: i.quantity })),
       fulfillmentType: current.fulfillmentType,
-      checkoutMode: current.checkoutMode,
     }).catch(() => null)
 
     // A newer request was fired meanwhile — this response is stale
@@ -97,14 +94,13 @@ export function usePosCartPricing({
 
   const isStale = !preview || preview.key !== key
   const lastShippingTotal = fulfillmentType === 'DELIVERY' ? (preview?.data.totals.shippingTotal ?? 0) : 0
-  const localMinimum = checkoutMode === 'QUOTE' ? null : minimumOrderAmount
 
   const totals = useMemo(
     () =>
       !isStale && preview
         ? preview.data.totals
-        : estimatePosCartTotals({ cartItems, taxRate, lastShippingTotal, minimumOrderAmount: localMinimum }),
-    [isStale, preview, cartItems, taxRate, lastShippingTotal, localMinimum],
+        : estimatePosCartTotals({ cartItems, taxRate, lastShippingTotal, minimumOrderAmount }),
+    [isStale, preview, cartItems, taxRate, lastShippingTotal, minimumOrderAmount],
   )
 
   return { totals, isStale, isEstimated: isStale && failed, refresh }

@@ -10,7 +10,7 @@ import * as yup from 'yup';
 import { ORDER_VALIDATION_MESSAGES } from '@/features/sales/constants';
 import type { PosCheckoutMode, PosFulfillmentType } from '@/features/sales/types/order-creation.types';
 
-const CHECKOUT_MODES: PosCheckoutMode[] = ['PAID', 'UNPAID', 'RESERVED', 'PREORDER', 'QUOTE']
+const CHECKOUT_MODES: PosCheckoutMode[] = ['PAID', 'UNPAID', 'RESERVED', 'PREORDER']
 const FULFILLMENT_TYPES: PosFulfillmentType[] = ['PICKUP', 'DELIVERY']
 const PAYMENT_METHODS = ['CASH', 'CARD', 'TRANSFER', 'OTHER', 'ACCOUNT', 'MERCADOPAGO'] as const
 
@@ -132,8 +132,6 @@ export const posOrderSchema = yup.object({
   pickupBranchId: yup.string().optional(),
 
   useMixedFulfillment: yup.boolean().optional(),
-
-  quoteExpiresAt: yup.string().nullable().optional(),
 
   notes: yup.string().max(1000).optional(),
 

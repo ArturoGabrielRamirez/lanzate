@@ -11,12 +11,14 @@
  * - resolveOfflineMoment: validates the offline marker and decides the moment
  *   campaigns are evaluated at (72 h cap).
  * - checkPaymentMethodsAllowed: same enabled-methods rule as the POS screen.
+ * - posOrderSchema: QUOTE (presupuesto) is no longer an accepted checkout mode.
  */
 
 import { describe, expect, it } from 'bun:test'
 
-import { ORDER_ERROR_MESSAGES } from '@/features/sales/constants/messages'
+import { ORDER_ERROR_MESSAGES, ORDER_VALIDATION_MESSAGES } from '@/features/sales/constants/messages'
 import { ACCOUNT_PAYMENT_AVAILABLE } from '@/features/sales/constants/payment-methods'
+import { posOrderSchema } from '@/features/sales/schemas/order-creation.schema'
 import { checkPaymentMethodsAllowed } from '@/features/sales/utils/check-payment-methods-allowed'
 import { detectPriceChanges } from '@/features/sales/utils/detect-price-changes'
 import { getCashChange } from '@/features/sales/utils/payment-metadata.utils'
@@ -131,9 +133,8 @@ describe('validatePosPayments — deposits, pre-orders and unpaid', () => {
     )
   })
 
-  it('ignores payments for unpaid sales and quotes', () => {
+  it('ignores payments for unpaid sales', () => {
     expect(validatePosPayments({ checkoutMode: 'UNPAID', total: 800, payments: [{ method: 'CASH', amount: 800 }], offline: false }).payments).toEqual([])
-    expect(validatePosPayments({ checkoutMode: 'QUOTE', total: 800, payments: [{ method: 'CASH', amount: 800 }], offline: false }).payments).toEqual([])
   })
 })
 
@@ -267,5 +268,14 @@ describe('getCashChange (receipt)', () => {
 
   it('is 0 without cash change', () => {
     expect(getCashChange([{ method: 'CARD', amount: 800 }], 800)).toBe(0)
+  })
+})
+
+describe('posOrderSchema — checkout mode', () => {
+  it('rejects QUOTE, which the POS no longer offers', async () => {
+    await expect(posOrderSchema.validateAt('checkoutMode', { checkoutMode: 'QUOTE' })).rejects.toThrow(
+      ORDER_VALIDATION_MESSAGES.CHECKOUT_MODE_INVALID,
+    )
+    await expect(posOrderSchema.validateAt('checkoutMode', { checkoutMode: 'PAID' })).resolves.toBe('PAID')
   })
 })

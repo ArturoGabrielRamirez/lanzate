@@ -75,7 +75,6 @@ export interface PosCheckoutFormState {
   customerEmail: string
   customerPhone: string
   notes: string
-  quoteExpiresAt: string // ISO date string, only relevant for QUOTE mode
 
   // Step 2 — Pago
   payments: CheckoutPaymentRow[]

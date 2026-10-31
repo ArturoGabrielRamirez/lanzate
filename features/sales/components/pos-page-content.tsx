@@ -98,9 +98,6 @@ function PosPageContentBody() {
     cartItems,
     setCartItems,
     fulfillmentType: isCheckoutOpen ? checkoutFulfillmentType : effectiveFulfillmentType,
-    checkoutMode: isCheckoutOpen
-      ? checkoutValues.checkoutMode
-      : ((selectedStore?.defaultCheckoutMode as PosCheckoutFormState['checkoutMode']) || 'PAID'),
     taxRate,
     minimumOrderAmount: checkoutSettings?.minimumOrderAmount ?? null,
   })

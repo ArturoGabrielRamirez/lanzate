@@ -22,7 +22,6 @@ describe('POS pricing actions without a session', () => {
       branchId: 'branch-1',
       items: [{ variantId: 'v1', productId: 'p1', quantity: 1 }],
       fulfillmentType: 'PICKUP',
-      checkoutMode: 'PAID',
     })
     expect(result.hasError).toBe(true)
   })

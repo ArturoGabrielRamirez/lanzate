@@ -20,7 +20,7 @@ import { computeOrderTotals } from '@/features/sales/utils/compute-order-totals'
  *    store-scoped, campaigns evaluated at `at`, matched against the variant's
  *    own product).
  * 2. computeOrderTotals with the store tax, branch → store shipping and the
- *    minimum order (not applied to quotes).
+ *    minimum order.
  *
  * @throws Error(NOT_FOUND) when a variant does not belong to the store
  */
@@ -28,7 +28,6 @@ export async function pricePosCartService<TItem extends PosCartPricingItem>({
   storeId,
   items,
   fulfillmentType,
-  checkoutMode,
   branchFlatRate,
   branchFreeAbove,
   context,
@@ -69,8 +68,7 @@ export async function pricePosCartService<TItem extends PosCartPricingItem>({
       storeFlatRate: context.settings.shippingFlatRate,
       storeFreeAbove: context.settings.shippingFreeAbove,
     },
-    // Quotes are not sales yet — the minimum does not apply to them
-    minimumOrderAmount: checkoutMode === 'QUOTE' ? null : context.settings.minimumOrderAmount,
+    minimumOrderAmount: context.settings.minimumOrderAmount,
   })
 
   return { lines, totals }

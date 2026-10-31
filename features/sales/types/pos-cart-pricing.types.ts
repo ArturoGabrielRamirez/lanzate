@@ -7,7 +7,7 @@
 
 import type { PrismaTransactionClient } from '@/features/global/types'
 import type { AppliedSaleEvent } from '@/features/sale-events/types'
-import type { OrderFulfillmentType, PosCheckoutMode, PosFulfillmentType, PosOrderContext } from '@/features/sales/types/order-creation.types'
+import type { OrderFulfillmentType, PosFulfillmentType, PosOrderContext } from '@/features/sales/types/order-creation.types'
 import type { OrderTotals } from '@/features/sales/types/order-totals.types'
 
 /** Minimal line needed to price a cart. */
@@ -22,7 +22,6 @@ export interface PricePosCartInput<TItem extends PosCartPricingItem = PosCartPri
   storeId: string
   items: TItem[]
   fulfillmentType: OrderFulfillmentType
-  checkoutMode: PosCheckoutMode
   /** Delivery rates of the sale's branch. */
   branchFlatRate: number | null
   branchFreeAbove: number | null
@@ -53,7 +52,6 @@ export interface PreviewPosCartInput {
   branchId: string
   items: PosCartPricingItem[]
   fulfillmentType: PosFulfillmentType
-  checkoutMode: PosCheckoutMode
 }
 
 /** One priced cart line as returned to the POS screen. */
@@ -106,7 +104,6 @@ export interface UsePosCartPricingInput {
   cartItems: import('@/features/sales/types/pos.types').CartItem[]
   setCartItems: (updater: (prev: import('@/features/sales/types/pos.types').CartItem[]) => import('@/features/sales/types/pos.types').CartItem[]) => void
   fulfillmentType: PosFulfillmentType
-  checkoutMode: PosCheckoutMode
   /** Store tax rate — only for the local estimate. */
   taxRate: number
   /** Store minimum order — only for the local estimate. */

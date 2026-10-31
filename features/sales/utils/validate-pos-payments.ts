@@ -13,7 +13,7 @@ const MODES_WITH_PAYMENT = ['PAID', 'RESERVED', 'PREORDER']
 /**
  * Validate POS Payments
  *
- * - UNPAID / QUOTE: payments are ignored.
+ * - UNPAID: payments are ignored.
  * - PAID: payments must cover the total (no payments → one CASH payment for the total).
  * - RESERVED / PREORDER: partial payments allowed, but never above the total.
  * - Payment-method surcharges (point 14): each row covers its amount minus its

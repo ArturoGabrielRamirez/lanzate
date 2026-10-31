@@ -22,7 +22,7 @@ import type * as yup from 'yup'
  * 4. Returns PosOrderResult (client-compatible)
  */
 
-export type PosCheckoutMode = 'PAID' | 'UNPAID' | 'RESERVED' | 'PREORDER' | 'QUOTE'
+export type PosCheckoutMode = 'PAID' | 'UNPAID' | 'RESERVED' | 'PREORDER'
 
 export type PosFulfillmentType = 'PICKUP' | 'DELIVERY'
 
@@ -139,7 +139,6 @@ export interface PosOrderInput {
    * 'UNPAID'   — order saved open, no payment, no stock touch (payment deferred, no guarantee)
    * 'RESERVED' — stock reserved via InventoryReservation, optional partial payment (seña)
    * 'PREORDER' — no stock check/deduction (product not yet in stock), optional payment captured
-   * 'QUOTE'    — estimate only, lifecycleStatus=QUOTE, no stock, no payment
    *
    * Default: 'PAID' for backward compatibility
    */
@@ -189,12 +188,6 @@ export interface PosOrderInput {
    * Use for mixed orders (some items taken now, others shipped/prepared separately).
    */
   useMixedFulfillment?: boolean;
-
-  /**
-   * Quote expiration datetime (ISO string) — only relevant when checkoutMode='QUOTE'
-   * Maps to Order.quoteExpiresAt
-   */
-  quoteExpiresAt?: string;
 
   /**
    * Total the cashier saw — compared against the server total. Never used to charge.

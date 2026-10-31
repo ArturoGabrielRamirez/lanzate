@@ -1,6 +1,6 @@
 "use client";
 
-import { Clock, Percent, ShoppingCart, Truck } from "lucide-react";
+import { Percent, ShoppingCart, Truck } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import {
@@ -15,7 +15,6 @@ const items = [
   { key: "defaultMode", Icon: ShoppingCart },
   { key: "defaultFulfillment", Icon: Truck },
   { key: "depositPercent", Icon: Percent },
-  { key: "quoteExpiration", Icon: Clock },
 ] as const;
 
 export function PosCheckoutSkeleton() {

@@ -50,10 +50,6 @@ import { requireStoreAccessForAction } from '@/features/stores/services/require-
  * 'PREORDER'
  *   Para productos que aún no tienen stock en el local.
  *   Resultado: lifecycleStatus=OPEN, paymentStatus=PAID | UNPAID
- *
- * 'QUOTE'
- *   Cotización sin efectos en inventario ni pagos.
- *   Resultado: lifecycleStatus=QUOTE, paymentStatus=UNPAID
  */
 export async function createPosOrderAction(
   input: PosOrderInput

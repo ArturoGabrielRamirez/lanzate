@@ -129,7 +129,7 @@ Tené abiertas dos pestañas: **POS** (`/new-sale`) y **panel** (productos, camp
 |---|---|---|---|---|
 | D1 | Debajo del mínimo | Mínimo $5.000. Carrito de $1.000 | El resumen avisa del mínimo y "Cobrar" queda deshabilitado | |
 | D2 | Mínimo sobre productos | Mínimo $1.100, impuesto 21%, Producto A ($1.000 + IVA = $1.210) | **No llega**: el mínimo se mide sobre los productos con descuento, sin impuesto ni envío | |
-| D3 | Presupuesto debajo del mínimo | Mínimo $5.000. Modo **Presupuesto** con un carrito de $1.000 | Se puede crear el presupuesto | |
+| D3 | ~~Presupuesto debajo del mínimo~~ | **No aplica (2026-10-30):** los presupuestos se quitaron del POS (auditoría de ventas, M5). En su lugar: el checkout muestra solo Cobrado, Sin cobrar y Seña, y la tecla `4` no cambia el modo | Sin opción "Presupuesto" en el checkout ni en Configuración → POS | |
 | D4 | Envío de la sucursal | Sucursal con tarifa propia $1.500 y entrega | El resumen muestra **Envío $1.500** (no la tarifa de la tienda) | |
 | D5 | Envío gratis por umbral | Umbral de envío gratis $5.000, carrito de $6.000 con entrega | Envío "Gratis" | |
 | D6 | Umbral después del descuento | Umbral $10.000, productos por $11.000 con $2.000 de descuento | **Paga envío** (se mide sobre $9.000) | |
@@ -349,7 +349,7 @@ El stock del Yogur es 11, la suma de los lotes. Cada prueba parte de esta prepar
 
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |
 |---|---|---|---|---|
-| 11.14 | Cancelar algo que no descontó | Cancelá un "Pagar después", un presupuesto y una seña de Remera | El stock de Remera **no cambia**. Antes subía | |
+| 11.14 | Cancelar algo que no descontó | Cancelá un "Pagar después" y una seña de Remera (los presupuestos ya no existen) | El stock de Remera **no cambia**. Antes subía | |
 | 11.15 | Devolver a los mismos lotes | Vendé 3 Yogures (salen 2 de A y 1 de B). Hacé un reembolso con devolución de productos | A vuelve a 2 y B a 3. Stock = suma de lotes | |
 | 11.16 | Sin stock fantasma | Después de 11.15, cargá un lote nuevo de 4 | El stock sube exactamente 4 | |
 | 11.17 | Dos reembolsos | Reembolsá en dos partes la misma venta, las dos con devolución | Las unidades vuelven una sola vez | |

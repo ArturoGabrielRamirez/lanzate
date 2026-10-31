@@ -815,6 +815,7 @@
       "alreadyClosed": "Esta tienda ya está cerrada.",
       "hasOpenOrders": "Esta tienda tiene pedidos en curso. Esperá a que se completen o cancelen antes de cerrarla.",
       "ownerPendingDeletion": "No podés cerrar esta tienda mientras tu cuenta tenga un borrado pendiente. Cancelá el borrado en Mi cuenta > Zona de peligro para poder cerrarla.",
+      "invalidCheckoutMode": "Ese modo de cobro no está disponible.",
       "genericError": "Ocurrio un error. Por favor intenta nuevamente."
     },
     "branch": {
@@ -2118,8 +2119,7 @@
             "PAID": "Cobrado",
             "UNPAID": "Sin cobrar",
             "RESERVED": "Señado",
-            "PREORDER": "Preorden",
-            "QUOTE": "Presupuesto"
+            "PREORDER": "Preorden"
           },
           "defaultFulfillment": {
             "label": "Entrega por defecto",
@@ -2132,11 +2132,6 @@
           "depositPercent": {
             "label": "Seña por defecto",
             "description": "Porcentaje del total que se cobra como seña en órdenes reservadas"
-          },
-          "quoteExpiration": {
-            "label": "Expiración de presupuesto",
-            "description": "Días antes de que un presupuesto expire automáticamente",
-            "unit": "días"
           }
         },
         "permissions": {
@@ -2471,10 +2466,6 @@
             "PREORDER": {
               "label": "Preventa",
               "description": "Sin stock aún, pago opcional"
-            },
-            "QUOTE": {
-              "label": "Presupuesto",
-              "description": "Solo estimación, sin stock ni pago"
             }
           },
           "order": {
@@ -2487,8 +2478,7 @@
             "notes": "Notas del pedido",
             "noNotes": "Sin notas",
             "notesPlaceholder": "Instrucciones especiales...",
-            "notesRequired": "Las notas del pedido son obligatorias",
-            "quoteExpiry": "Vencimiento del presupuesto"
+            "notesRequired": "Las notas del pedido son obligatorias"
           },
           "customer": {
             "label": "Cliente",
@@ -2503,8 +2493,7 @@
             "required": "El cliente es obligatorio para esta orden"
           },
           "noPaymentRequired": {
-            "UNPAID": "Esta orden se guarda sin cobrar. El pago se registrará más adelante.",
-            "QUOTE": "Los presupuestos no registran pago. Avanzá para configurar la entrega."
+            "UNPAID": "Esta orden se guarda sin cobrar. El pago se registrará más adelante."
           },
           "fulfillment": {
             "branchLabel": "Sucursal",

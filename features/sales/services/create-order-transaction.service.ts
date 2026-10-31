@@ -59,7 +59,7 @@ import { prisma } from '@/lib/prisma'
  *    evaluated now, or at the offline moment for queued sales) and totals from the
  *    store config. The cart preview the screen shows uses the same service.
  * 3. detectPriceChanges      — compares against what the cashier saw (PROMO_ENDED /
- *    PRICES_CHANGED); minimum order (except quotes)
+ *    PRICES_CHANGED); minimum order
  * 4. validatePosPayments + checkPaymentMethodsAllowed — coverage, cash change kept
  *    apart, enabled methods, each method's surcharge on what it covers (point 14).
  *    Offline replays record warnings instead of throwing. Storefront orders take
@@ -67,7 +67,7 @@ import { prisma } from '@/lib/prisma'
  *
  * ─── Transaction steps (always run) ───────────────────────────────────────
  *
- * 5. createOrderData         — creates the Order record (lifecycleStatus=OPEN|QUOTE)
+ * 5. createOrderData         — creates the Order record (lifecycleStatus=OPEN)
  * 6. createOrderFulfillmentsData — creates OrderFulfillment(s), returns fulfillmentMap
  * 7. createOrderItemsData    — creates OrderItems with price snapshots + fulfillmentId
  *
@@ -94,8 +94,8 @@ import { prisma } from '@/lib/prisma'
  *   addOrderPaymentData with skipInventoryDeduction=true → captures payment without
  *   touching variantInventory. Fulfillment is AWAITING_STOCK.
  *
- * UNPAID / QUOTE
- *   No stock touch, no payment. Order stays OPEN (or QUOTE for QUOTE mode).
+ * UNPAID
+ *   No stock touch, no payment. Order stays OPEN.
  *
  * ─── After transaction ────────────────────────────────────────────────────
  *
@@ -215,7 +215,6 @@ export async function createOrderTransaction({
       storeId,
       items,
       fulfillmentType,
-      checkoutMode,
       branchFlatRate: branch.deliveryFlatRate != null ? Number(branch.deliveryFlatRate) : null,
       branchFreeAbove: branch.deliveryFreeAbove != null ? Number(branch.deliveryFreeAbove) : null,
       context,
@@ -434,7 +433,6 @@ export async function createOrderTransaction({
     }
 
     // UNPAID: order stays open, no payment, no stock touch
-    // QUOTE:  order stays as QUOTE lifecycle, no payment, no stock touch
 
     // 9. Audit event
     await tx.orderEvent.create({

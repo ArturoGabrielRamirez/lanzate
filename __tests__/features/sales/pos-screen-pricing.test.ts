@@ -115,7 +115,6 @@ describe('mapCheckoutFormToOrderInput', () => {
     customerEmail: '',
     customerPhone: '',
     notes: '',
-    quoteExpiresAt: '',
     payments: [{ id: 'r1', method: 'CASH', amount: '1600' }],
     fulfillmentType: 'PICKUP',
     scheduledFor: '',

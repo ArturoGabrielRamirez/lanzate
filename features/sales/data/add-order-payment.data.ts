@@ -42,7 +42,9 @@ export async function addOrderPaymentData(input: AddOrderPaymentDataInput): Prom
   })
 
   if (!order) throw new Error(`Order not found: ${orderId}`)
-  if (order.lifecycleStatus !== 'OPEN' && order.lifecycleStatus !== 'QUOTE') {
+  // QUOTE orders (presupuestos, no longer created) are not payable: paying one
+  // deducted stock yet left it QUOTE forever, since only OPEN orders complete (M5)
+  if (order.lifecycleStatus !== 'OPEN') {
     throw new Error(`Cannot add payment to order with lifecycleStatus=${order.lifecycleStatus}`)
   }
 

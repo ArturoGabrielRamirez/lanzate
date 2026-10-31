@@ -32,7 +32,6 @@ export interface PosStore {
   defaultFulfillmentType: PosFulfillmentType
   defaultCheckoutMode: PosCheckoutMode
   depositDefaultPercent: number
-  quoteDefaultExpirationDays: number
   showProductCost: boolean
   notesRequirement: PosNotesRequirement
   customerRequirement: PosCustomerRequirement
