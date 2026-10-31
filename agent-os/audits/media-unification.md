@@ -75,3 +75,21 @@ Por qué este orden: la 1 es lo más visible y la usa todo el mundo; la 2 corrig
 4. **Quitar fondo**: se mantiene solo para productos y el logo de la tienda (no tiene sentido en portada, avatar, QR ni comprobantes).
 5. **Rama 4** (unificación): en este ciclo.
 
+## 7. Pendiente: el recorte del banner no muestra qué parte se ve (2026-10-31, a estudiar)
+Después de `refactor/banner-crop-render` el banner ya no se deforma, pero queda una desconexión: el diálogo de recorte muestra la selección 3:1 entera y la banda del encabezado muestra solo una franja central de ella, que cambia con el ancho de la pantalla (medido en la tienda de prueba: en una banda de 2117×112 se ve el ~16 % central del alto del recorte). Uno recorta los cohetes enteros y en el encabezado ve solo los ojos.
+
+| Pantalla | Proporción de la banda | Qué se ve del recorte 3:1 |
+|---|---|---|
+| Celular | ~3,5:1 | casi todo |
+| Tablet | ~7:1 | la mitad central |
+| Notebook | ~12:1 | un cuarto central |
+| Monitor ancho | ~17:1 | el 16 % central |
+
+Opciones a estudiar (no se resolvió; el usuario pidió analizarlo con más calma):
+- **C. Guía de zona visible en el diálogo de recorte** (recomendada como primer paso): mantener 3:1 y marcar sobre la selección la franja que siempre se ve ("Zona siempre visible"), como las zonas seguras de las portadas de redes. Solo una superposición para el banner; no cambia lo guardado.
+- **B. Proporción de recorte más ancha** (por ejemplo 12:1): se parece más a lo que se ve en notebooks, pero se elige una tira muy fina y en celulares se corta de los costados.
+- **Vista previa en vivo** de la banda a distintos anchos dentro del diálogo (más trabajo, más claro).
+- Decidir si la altura de la banda del encabezado (112 px) o su ancho máximo se pueden acotar para que la proporción varíe menos entre pantallas.
+
+Cualquiera de estas va en una rama aparte (`refactor/banner-crop-guide`), después de la rama 4 o entre medio si molesta mucho.
+
