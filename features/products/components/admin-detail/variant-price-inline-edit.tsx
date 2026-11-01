@@ -9,12 +9,14 @@ import { Typography } from "@/features/global/components/typography/typography/t
 import { formatCurrency } from "@/features/global/utils/format-currency";
 import { translateMessageKey } from "@/features/global/utils/translate-message-key";
 import { updateVariantPriceAction } from "@/features/products/actions/update-variant-price.action";
-import { PRODUCT_CARD_ROW_MESSAGES, PRODUCT_ERROR_MESSAGES, PRODUCT_LIST_MESSAGES } from "@/features/products/constants";
+import {
+  MAX_PRODUCT_PRICE,
+  MIN_PRODUCT_PRICE,
+  PRODUCT_CARD_ROW_MESSAGES,
+  PRODUCT_ERROR_MESSAGES,
+  PRODUCT_LIST_MESSAGES,
+} from "@/features/products/constants";
 import type { VariantPriceInlineEditProps } from "@/features/products/types/variant-price-inline-edit.types";
-
-/** Highest price a variant can have (same limit as the variant form). */
-const MAX_VARIANT_PRICE = 999999.99;
-const MIN_VARIANT_PRICE = 0.01;
 
 /**
  * The price of a variant in the variants table, editable from the table: a pencil next to the
@@ -59,8 +61,8 @@ export function VariantPriceInlineEdit({ variantId, storeId, price, canEdit, siz
       title={t(PRODUCT_LIST_MESSAGES.COLUMN_PRICE)}
       onSave={handleSave}
       canEdit={canEdit}
-      min={MIN_VARIANT_PRICE}
-      max={MAX_VARIANT_PRICE}
+      min={MIN_PRODUCT_PRICE}
+      max={MAX_PRODUCT_PRICE}
     />
   );
 }
