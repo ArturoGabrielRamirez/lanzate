@@ -1,5 +1,8 @@
 export const TERMINAL_PAYMENT_STATUSES = ['PAID', 'PARTIALLY_REFUNDED', 'REFUNDED'] as const
 
+/** The currency every POS payment is recorded in; a MercadoPago payment in another one is rejected (A4). */
+export const POS_PAYMENT_CURRENCY = 'ARS'
+
 /** Offline replays older than this are evaluated with current campaigns and dated now (72 h). */
 export const OFFLINE_REPLAY_WINDOW_MS = 72 * 60 * 60 * 1000
 

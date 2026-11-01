@@ -60,6 +60,7 @@ export const ORDER_ERROR_MESSAGES = {
   ORDER_ALREADY_PAID: 'errors.order.alreadyPaid',
   MP_PAYMENT_NOT_APPROVED: 'errors.order.mpPaymentNotApproved',
   MP_PAYMENT_AMOUNT_MISMATCH: 'errors.order.mpPaymentAmountMismatch',
+  MP_PAYMENT_CURRENCY_MISMATCH: 'errors.order.mpPaymentCurrencyMismatch',
   MP_PAYMENT_WRONG_STORE: 'errors.order.mpPaymentWrongStore',
   MP_PAYMENT_ALREADY_USED: 'errors.order.mpPaymentAlreadyUsed',
   MP_PAYMENT_VERIFICATION_UNAVAILABLE: 'errors.order.mpPaymentVerificationUnavailable',

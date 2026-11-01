@@ -1,6 +1,6 @@
 import { Prisma } from '@prisma/client'
 
-import { TERMINAL_PAYMENT_STATUSES } from '@/features/sales/constants/pos-order'
+import { POS_PAYMENT_CURRENCY, TERMINAL_PAYMENT_STATUSES } from '@/features/sales/constants/pos-order'
 import { deductOrderStockData } from '@/features/sales/data/deduct-order-stock.data'
 import { hasSaleDeductionData } from '@/features/sales/data/has-sale-deduction.data'
 import { maybeCompleteOrderLifecycle } from '@/features/sales/data/maybe-complete-order-lifecycle.data'
@@ -63,7 +63,7 @@ export async function addOrderPaymentData(input: AddOrderPaymentDataInput): Prom
         status: 'CAPTURED',
         amount: new Decimal(p.amount),
         surchargeAmount: new Decimal(p.surchargeAmount ?? 0),
-        currency: 'ARS',
+        currency: POS_PAYMENT_CURRENCY,
         paidAt: new Date(),
         // provider is set for every MERCADOPAGO row — even an alias transfer
         // confirmed without a number (decision Q1.a) — so the detail always
