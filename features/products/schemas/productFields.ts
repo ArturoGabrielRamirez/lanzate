@@ -13,6 +13,7 @@ import { AttributeType, ProductStatus } from '@prisma/client';
 import * as yup from 'yup';
 
 import { PRODUCT_VALIDATION_MESSAGES as V } from '@/features/products/constants/messages';
+import { MAX_PRODUCT_PRICE } from '@/features/products/constants/product-price.constants';
 
 /**
  * Text fields
@@ -72,7 +73,7 @@ export const priceField = yup
   .number()
   .typeError(V.PRICE_TYPE_ERROR)
   .positive(V.PRICE_POSITIVE)
-  .max(999999.99, V.PRICE_MAX);
+  .max(MAX_PRODUCT_PRICE, V.PRICE_MAX);
 
 /**
  * Variant fields

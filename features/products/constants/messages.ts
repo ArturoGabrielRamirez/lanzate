@@ -383,6 +383,8 @@ export const PRODUCT_CARD_ROW_MESSAGES = {
   EDIT_ARIA: 'products.cardRow.editAria',
   COPY_SKU_ARIA: 'products.cardRow.copySkuAria',
   EDIT: 'products.cardRow.edit',
+  EDIT_PRICE: 'products.cardRow.editPrice',
+  PRICE_UPDATED: 'products.cardRow.priceUpdated',
   VIEW_DETAILS: 'products.cardRow.viewDetails',
   DUPLICATE: 'products.cardRow.duplicate',
   ARCHIVE: 'products.cardRow.archive',
