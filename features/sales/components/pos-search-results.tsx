@@ -164,7 +164,9 @@ export function PosSearchResults({ query, onChange, onScan, results, isPending, 
                                 <span className="text-muted-foreground/60">·</span>
                               </span>
                               <span className={isOutOfStock ? 'text-destructive' : 'text-muted-foreground'}>
-                                {t('stockAvailable', { count: variant.totalStock - (variant.expiredStock ?? 0) })}
+                                {variant.trackInventory
+                                  ? t('stockAvailable', { count: variant.totalStock - (variant.expiredStock ?? 0) })
+                                  : t('stockUnlimited')}
                                 {/* Expired lots: sellable only after the checkout confirmation (point 11) */}
                                 {(variant.expiredStock ?? 0) > 0 && (
                                   <span className="text-amber-600 dark:text-amber-400">
