@@ -16,8 +16,10 @@ export interface VariantStockAdjustProps {
 }
 
 export interface StockAdjustFormProps {
-  variant: Pick<AdminProductVariant, 'id' | 'inventory'>;
+  variant: { id: string; inventory: Pick<AdminProductVariant['inventory'][number], 'branchId' | 'quantity'>[] };
   storeId: string;
+  /** Called with the new quantity of the branch once the adjustment was saved. */
+  onAdjusted?: (adjustment: { branchId: string; quantity: number }) => void;
   /** Called when the form is done, adjusted or cancelled. */
   onDone: () => void;
 }

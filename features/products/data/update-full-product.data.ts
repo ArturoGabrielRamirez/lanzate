@@ -5,6 +5,7 @@ import { LOW_STOCK_DEFAULT_THRESHOLD } from '@/features/products/constants';
 import { archiveOrDeleteVariantData } from '@/features/products/data/archive-or-delete-variant.data';
 import type { UpdateFullProductInput, ProductWithAllRelations } from '@/features/products/types/product.types';
 import { resolveAttributeDefinition } from '@/features/products/utils/resolve-attribute-definition';
+import { resolveVariantStockWrite } from '@/features/products/utils/resolve-variant-stock-write';
 import { prisma } from '@/lib/prisma';
 
 /**
@@ -201,11 +202,19 @@ export async function updateFullProductData(
                 const explicitInventory = input.inventory?.filter((inv) => inv.variantSku === variant.sku) ?? []
                 const prev = savedInventory.get(variant.sku) ?? []
 
-                if (variant.trackInventory === false) {
+                const stockWrite = resolveVariantStockWrite({
+                    trackInventory: variant.trackInventory,
+                    hasExplicitInventory: explicitInventory.length > 0,
+                    initialStock: variant.initialStock,
+                    isNewVariant: !existingMatch,
+                    existingRowCount: existingMatch?.inventory.length ?? 0,
+                });
+
+                if (stockWrite === 'clear-rows') {
                     if (existingMatch) {
                         await tx.variantInventory.deleteMany({ where: { variantId } });
                     }
-                } else if (explicitInventory.length > 0) {
+                } else if (stockWrite === 'set-explicit') {
                     if (existingMatch) {
                         await tx.variantInventory.deleteMany({ where: { variantId } });
                     }
@@ -219,11 +228,9 @@ export async function updateFullProductData(
                             },
                         });
                     }
-                } else if (variant.initialStock != null && productRecord?.storeId) {
-                    // User entered a stock value in the form — use main branch (same as create)
-                    if (existingMatch) {
-                        await tx.variantInventory.deleteMany({ where: { variantId } });
-                    }
+                } else if (stockWrite === 'create-initial' && variant.initialStock != null && productRecord?.storeId) {
+                    // First load of the stock (a new variant, or one with no rows yet): the main
+                    // branch, same as create. A variant that already has rows never gets here.
                     const mainBranch = await tx.branch.findFirst({
                         where: { storeId: productRecord.storeId, isMain: true, deletedAt: null },
                     });
@@ -237,7 +244,7 @@ export async function updateFullProductData(
                             },
                         });
                     }
-                } else if (!existingMatch) {
+                } else if (stockWrite === 'restore-previous') {
                     // Brand new variant, stock field untouched — restore from a
                     // same-sku row that existed before (e.g. sku was reused).
                     for (const inv of prev) {
@@ -251,8 +258,8 @@ export async function updateFullProductData(
                         });
                     }
                 }
-                // else: existingMatch && stock untouched — inventory rows
-                // already belong to this same variantId, nothing to do.
+                // else ('keep'): an existing variant with its stock rows — they already belong to
+                // this same variantId and only an adjustment changes them, nothing to do.
             }
 
             // Variants that existed before this save but weren't matched above

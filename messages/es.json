@@ -4928,7 +4928,8 @@
       "success": "Stock actualizado: quedó en {count}",
       "batchesTitle": "Stock por lotes",
       "batchesDescription": "Este producto controla vencimientos: su stock se maneja por lotes, cada uno con su fecha. En la pestaña «{tab}»: para sumar unidades, usá «{addBatch}»; para corregir un lote ya cargado, usá «{report}».",
-      "goToBatches": "Ir a Lotes y Vencimientos"
+      "goToBatches": "Ir a Lotes y Vencimientos",
+      "savesNow": "El ajuste se guarda al instante, no espera al botón \"Guardar cambios\" del formulario."
     },
     "inventoryCard": {
       "title": "Inventario",

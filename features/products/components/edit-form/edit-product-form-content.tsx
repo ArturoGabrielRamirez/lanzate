@@ -47,6 +47,7 @@ export function EditProductFormContent({
   subdomain,
   canManageStock = false,
   activeBatchQuantitySum,
+  existingStock,
   sectionStep,
 }: EditProductFormContentProps) {
   const t = useTranslations();
@@ -232,6 +233,7 @@ export function EditProductFormContent({
         entityId={productId}
         isEditing
         activeBatchQuantitySum={activeBatchQuantitySum}
+        stockAdjust={existingStock ? { storeId, variants: existingStock } : undefined}
         sectionStep={sectionStep}
         onComplete={handleComplete}
         isSubmitting={isSubmitting}
