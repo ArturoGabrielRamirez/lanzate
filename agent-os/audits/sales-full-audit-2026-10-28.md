@@ -1054,7 +1054,7 @@ Cada línea empieza con su estado. "Verificado 2026-10-31" quiere decir que se v
   - el segundo pago en otra moneda no se graba, solo se anota (ver A4);
   - el POS rechaza un pago de Mercado Pago que no esté en pesos (`CURRENCY_MISMATCH` en `verify-pos-mp-payments.service.ts`, mensaje "está en otra moneda"); offline queda como aviso `MP_NOT_VERIFIED`, como los demás motivos;
   - "Transferencias recibidas" ya no ofrece transferencias en otra moneda (`get-pos-mp-transfer-candidates.service.ts`);
-  - la moneda del POS es una constante (`POS_PAYMENT_CURRENCY`, ARS), la misma que graba `add-order-payment.data.ts`. Supuesto: no hay moneda por tienda; todo el POS cobra en pesos.
+  - la moneda del POS es una constante (`POS_PAYMENT_CURRENCY`, ARS), la misma que graba `add-order-payment.data.ts`. Decidido en D8: no hay moneda por tienda; todo se cobra en pesos.
   - Tests: `verify-pos-mp-payments.service.test.ts` y `get-pos-mp-transfer-candidates.service.test.ts`. Prueba manual: sección MC.
 - ⏸️ El fiado cuenta como "pagado". Fuera de alcance mientras cuenta corriente esté pausada (2026-10-30).
 - ⏳ `maximumOrderAmount` y `allowGuestCheckout` existen en la configuración pero no hacen nada. *Verificado 2026-10-31:* solo están en `prisma/schema.prisma:658-659`; ningún código los lee ni hay pantalla.
@@ -1129,6 +1129,13 @@ Antes **no**: ganaba la que deja el precio más bajo (`compute-effective-price.t
   - (b) dejarla, pero pedir confirmación ("este pedido no está cobrado") y registrarlo en el historial;
   - (c) distinguir el pago contra entrega: un envío se puede entregar sin cobrar, un retiro en el local no.
 - Cuando se decida, se implementa en `resolveFulfillmentTransition` / `updateOrderFulfillmentService`.
+
+### D8 — ¿En qué moneda se cobra? — ✅ Decidido (2026-11-01)
+
+> **Decidido (2026-11-01): solo pesos argentinos (ARS).** No hay moneda por tienda y no se crea una. Todas las ventas, líneas y pagos se graban en ARS. Un pago de Mercado Pago en otra moneda nunca se suma como si fueran pesos: el aviso lo anota (`CURRENCY_MISMATCH`) y el POS lo rechaza (ver A4 y el bajo de la moneda).
+>
+> **Notas:**
+> - ℹ️ **Si un día hay tiendas en otros países o se cobra en dólares:** hace falta un campo de moneda en la tienda y reemplazar los `'ARS'` fijos de `create-order.data.ts`, `create-order-items.data.ts` y `add-order-payment.data.ts` por ese valor. Los controles de Mercado Pago ya leen la moneda de un solo lugar (`POS_PAYMENT_CURRENCY` y la moneda de cada fila de pago). Va junto con la zona horaria de D6.
 
 ## Orden sugerido de arreglos
 
