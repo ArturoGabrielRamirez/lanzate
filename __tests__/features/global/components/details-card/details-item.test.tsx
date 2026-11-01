@@ -71,3 +71,36 @@ describe('DetailsItem actions on a touch screen', () => {
     expect(actions.className).toContain('pointer-coarse:opacity-100');
   });
 });
+
+describe('DetailsItem pencil slot', () => {
+  it('has no pencil when the row has no edit action, instead of a disabled one that does nothing', () => {
+    render(<DetailsItem icon={<span />} label="Categorías" value="Sin categorías" />);
+
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  it('has no pencil when it is hidden, even with an edit trigger', () => {
+    render(
+      <DetailsItem
+        icon={<span />}
+        label="Destacado"
+        value="No"
+        hideEditButton
+        editTrigger={<button type="button" aria-label="Editar">lápiz</button>}
+      />,
+    );
+
+    expect(screen.queryByRole('button', { name: 'Editar' })).toBeNull();
+  });
+
+  it('keeps a slot of the same width with or without a pencil, so the values line up', () => {
+    const withPencil = renderItem().container.querySelector('[data-slot="details-item-actions"]')!;
+    cleanup();
+    const without = render(<DetailsItem icon={<span />} label="Categorías" value="Sin categorías" />).container.querySelector(
+      '[data-slot="details-item-actions"]',
+    )!;
+
+    expect(without.className).toBe(withPencil.className);
+    expect(without.className).toContain('size-6');
+  });
+});

@@ -1,10 +1,8 @@
 "use client";
 
-import { Eye, Pencil } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
-import { Button } from "@/features/global/components/button/button";
 import { Item } from "@/features/global/components/item/item";
 import type { DetailsItemProps } from "@/features/global/types/details-card.types";
 import {
@@ -22,14 +20,12 @@ export function DetailsItem({
   iconVariant = "primary",
   label,
   value,
-  viewDetailTooltip,
   editTooltip,
   editTrigger,
   hideEditButton = false,
   className,
 }: DetailsItemProps) {
   const t = useTranslations('global.detailsItem');
-  const viewTip = viewDetailTooltip ?? t('viewDetailTooltip');
   const editTip = editTooltip ?? t('editTooltip');
   return (
     <Item
@@ -53,38 +49,23 @@ export function DetailsItem({
       className={cn("group/row pl-0 pr-3 bg-transparent dark:bg-transparent", className)}
       suffix={
         <div className="flex items-center gap-1">
-          {/* Shown on hover; on a touch screen there is no hover, so they are always shown */}
-          <div
-            data-slot="details-item-actions"
-            className="flex items-center gap-0.5 opacity-0 group-hover/row:opacity-100 pointer-coarse:opacity-100 transition-opacity"
-          >
-            {/* Placeholder that does nothing yet: not worth a slot on a touch screen */}
-            <Button
-              size="icon-sm"
-              variant="ghost"
-              disabled
-              tooltip={viewTip}
-              className="size-6 pointer-coarse:hidden"
-            >
-              <Eye className="size-3.5" />
-            </Button>
-            {!hideEditButton &&
-              (editTrigger ? (
-                <EditTriggerTooltip tip={editTip}>{editTrigger}</EditTriggerTooltip>
-              ) : (
-                <Button
-                  size="icon-sm"
-                  variant="ghost"
-                  disabled
-                  tooltip={editTip}
-                  className="size-6"
-                >
-                  <Pencil className="size-3.5" />
-                </Button>
-              ))}
-          </div>
           <div className="text-sm font-medium text-foreground text-right opacity-70 transition-opacity group-hover/row:opacity-100">
             {value}
+          </div>
+          {/*
+            The pencil has its own fixed-width slot at the right edge, after the value, so the pencils
+            of all the rows line up in one column whatever the width of the value (and the values
+            line up too, with or without a pencil). Shown on hover; on a touch screen there is no
+            hover, so it is always shown. A row with no edit action has no pencil: a disabled one
+            that does nothing only suggests something that is not there.
+          */}
+          <div
+            data-slot="details-item-actions"
+            className="flex size-6 shrink-0 items-center justify-center opacity-0 transition-opacity group-hover/row:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100"
+          >
+            {!hideEditButton && editTrigger ? (
+              <EditTriggerTooltip tip={editTip}>{editTrigger}</EditTriggerTooltip>
+            ) : null}
           </div>
         </div>
       }
