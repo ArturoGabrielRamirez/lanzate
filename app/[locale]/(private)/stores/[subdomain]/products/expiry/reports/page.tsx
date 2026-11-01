@@ -6,6 +6,7 @@ import { requireAuth } from '@/features/auth/utils';
 import { ContainerInner } from '@/features/global/components/container';
 import { ExpiryReportsFetcher } from '@/features/product-expiry/components/expiry-reports-fetcher';
 import { ExpiryReportsFilters } from '@/features/product-expiry/components/expiry-reports-filters';
+import { ExpiryReportsSkeleton } from '@/features/product-expiry/components/expiry-reports-skeleton';
 import type { ProductsExpiryPageProps } from '@/features/product-expiry/types';
 import { StoreAccessDenied } from '@/features/stores/components/store-access-denied';
 import { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data';
@@ -58,11 +59,7 @@ export default async function ExpiryReportsPage({
     <ContainerInner className="grow flex flex-col gap-4">
       <ExpiryReportsFilters />
 
-      <Suspense
-        fallback={
-          <div className="px-4 py-24 text-sm text-muted-foreground text-center">…</div>
-        }
-      >
+      <Suspense fallback={<ExpiryReportsSkeleton />}>
         <ExpiryReportsFetcher
           subdomain={subdomain}
           isOwnerOrAdmin={isOwnerOrAdmin}
