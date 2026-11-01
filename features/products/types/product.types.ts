@@ -215,6 +215,8 @@ export interface UpdateFullProductInput {
   basicInfo?: Partial<ProductBasicInfoInput>;
   attributes?: AttributeInput[];
   variants?: VariantInput[];
+  /** Ids of the variants that stay as they are: a variant missing from `variants` is archived, so the ones not sent are named here. */
+  keptVariantIds?: string[];
   images?: ImageInput[];
   digitalProduct?: DigitalProductInput;
   physicalProduct?: PhysicalProductInput;
