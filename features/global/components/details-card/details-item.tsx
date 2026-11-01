@@ -2,6 +2,7 @@
 
 import { Eye, Pencil } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useState } from "react";
 
 import { Button } from "@/features/global/components/button/button";
 import { Item } from "@/features/global/components/item/item";
@@ -13,6 +14,8 @@ import {
   TooltipTrigger,
 } from "@/features/shadcn/components/ui/tooltip";
 import { cn } from "@/features/shadcn/utils/cn";
+
+import type { ReactNode } from "react";
 
 export function DetailsItem({
   icon,
@@ -62,14 +65,7 @@ export function DetailsItem({
             </Button>
             {!hideEditButton &&
               (editTrigger ? (
-                <TooltipProvider>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <span className="inline-flex opacity-50 hover:opacity-100 transition-opacity">{editTrigger}</span>
-                    </TooltipTrigger>
-                    <TooltipContent><p>{editTip}</p></TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
+                <EditTriggerTooltip tip={editTip}>{editTrigger}</EditTriggerTooltip>
               ) : (
                 <Button
                   size="icon-sm"
@@ -88,5 +84,36 @@ export function DetailsItem({
         </div>
       }
     />
+  );
+}
+
+/**
+ * The tooltip of an edit pencil that opens a dialog. It is open only while a mouse is over the
+ * pencil and closes when the pencil is pressed. Left to Radix it also opened when the pencil got
+ * focus, and the focus goes back to the pencil when the dialog closes, so the tooltip stayed open
+ * on top of the dialog (and on a touch screen there is no pointer to take away to close it).
+ */
+function EditTriggerTooltip({ tip, children }: { tip: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <TooltipProvider>
+      <Tooltip open={open}>
+        <TooltipTrigger asChild>
+          <span
+            className="inline-flex opacity-50 hover:opacity-100 transition-opacity"
+            onPointerEnter={(event) => {
+              if (event.pointerType === "mouse") setOpen(true);
+            }}
+            onPointerLeave={() => setOpen(false)}
+            onPointerDown={() => setOpen(false)}
+            onClickCapture={() => setOpen(false)}
+          >
+            {children}
+          </span>
+        </TooltipTrigger>
+        <TooltipContent><p>{tip}</p></TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
   );
 }
