@@ -13,16 +13,10 @@ import { ToggleGroup } from "@/features/global/components/toggle-group/toggle-gr
 import { translateMessageKey } from "@/features/global/utils/translate-message-key";
 import { adjustInventoryAction } from "@/features/products/actions/adjust-inventory.action";
 import { INVENTORY_ADJUST_MAX_UNITS, INVENTORY_ADJUST_REASON_MAX_LENGTH, PRODUCT_ERROR_MESSAGES } from "@/features/products/constants";
-import type { StockAdjustFormProps, StockAdjustMode } from "@/features/products/types/variant-stock-adjust.types";
+import type { StockAdjustBranchOption, StockAdjustFormProps, StockAdjustMode } from "@/features/products/types/variant-stock-adjust.types";
 import { Input } from "@/features/shadcn/components/ui/input";
 import { Label } from "@/features/shadcn/components/ui/label";
 import { getBranchesAction } from "@/features/stores/actions/get-branches.action";
-
-interface BranchOption {
-  id: string;
-  name: string;
-  isMain: boolean;
-}
 
 /**
  * The form to add or take out units of a variant: how many units go in or out (not the final
@@ -39,7 +33,7 @@ export function StockAdjustForm({ variant, storeId, onDone }: StockAdjustFormPro
   // The text of the field: the number is read from it while it is typed, so the result shows live
   const [unitsText, setUnitsText] = useState("");
   const [reason, setReason] = useState("");
-  const [branches, setBranches] = useState<BranchOption[]>([]);
+  const [branches, setBranches] = useState<StockAdjustBranchOption[]>([]);
   const [branchId, setBranchId] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);

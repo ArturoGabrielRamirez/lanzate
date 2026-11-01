@@ -50,3 +50,10 @@ export interface BadgeOverflowListProps {
 export interface DetailsCardBadgesProps {
   children: React.ReactNode;
 }
+
+export interface EditTriggerTooltipProps {
+  /** Text of the tooltip. */
+  tip: string;
+  /** The pencil that opens the edit flow. */
+  children: React.ReactNode;
+}

@@ -23,3 +23,10 @@ export interface StockAdjustFormProps {
 }
 
 export type StockAdjustMode = 'add' | 'subtract';
+
+/** A branch of the store as the stock adjustment form offers it. */
+export interface StockAdjustBranchOption {
+  id: string;
+  name: string;
+  isMain: boolean;
+}
