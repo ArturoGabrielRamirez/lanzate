@@ -449,6 +449,7 @@ export const PRODUCT_LIST_MESSAGES = {
  * Translation keys for the admin product detail page.
  */
 export const PRODUCT_DETAIL_MESSAGES = {
+  IMAGES_TITLE: 'products.detail.imagesTitle',
   TAB_VARIANTS: 'products.detail.tabVariants',
   TAB_SHIPPING: 'products.detail.tabShipping',
   TAB_BRANCHES: 'products.detail.tabBranches',
