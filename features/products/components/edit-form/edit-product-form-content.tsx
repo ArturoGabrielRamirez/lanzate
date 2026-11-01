@@ -17,6 +17,7 @@ import { PRODUCT_SUCCESS_MESSAGES, PRODUCT_ERROR_MESSAGES } from "@/features/pro
 import { useCreateProductContext } from "@/features/products/hooks";
 import type { EditProductFormContentProps } from "@/features/products/types/edit-product-form.types";
 import { deleteProductImageFiles } from "@/features/products/utils/delete-product-image-files";
+import { diffUpdateInput } from "@/features/products/utils/diff-update-input";
 import { getStaleProductImageUrls } from "@/features/products/utils/get-stale-product-image-urls";
 import { getUnsavedProductImageUrls } from "@/features/products/utils/get-unsaved-product-image-urls";
 import { mapFormStateToUpdateInput } from "@/features/products/utils/map-form-state-to-update-input";
@@ -63,6 +64,10 @@ export function EditProductFormContent({
 
   // Images: the files the product stops pointing to are deleted after a save, and the ones uploaded
   // in this session are deleted if the dialog closes without saving (nothing points to them)
+  // What the form held when it opened, in the shape of the save: the baseline of the diff. The
+  // provider builds its state from the product before this first render, so it is captured once.
+  const [initialUpdateInput] = useState(() => mapFormStateToUpdateInput(values));
+
   const valuesRef = useRef(values);
   const savedRef = useRef(false);
   useEffect(() => {
@@ -167,22 +172,30 @@ export function EditProductFormContent({
 
     startTransition(async () => {
       try {
-        const updateInput = mapFormStateToUpdateInput(values);
-        const result = await updateProductAction(productId, updateInput);
+        // Only what changed since the form opened is sent, so what somebody else changed in the
+        // meantime cannot be put back (see diffUpdateInput)
+        const updateInput = diffUpdateInput(initialUpdateInput, mapFormStateToUpdateInput(values));
+        const hasProductChanges = Object.keys(updateInput).length > 0;
 
-        if (result.hasError) {
-          toast.error(
-            translateMessageKey(
-              result.message,
-              t,
-              t(PRODUCT_ERROR_MESSAGES.UPDATE_FAILED),
-              result.messageValues
-            )
-          );
-          return;
+        if (hasProductChanges) {
+          const result = await updateProductAction(productId, updateInput);
+
+          if (result.hasError) {
+            toast.error(
+              translateMessageKey(
+                result.message,
+                t,
+                t(PRODUCT_ERROR_MESSAGES.UPDATE_FAILED),
+                result.messageValues
+              )
+            );
+            return;
+          }
+
+          toast.success(t(PRODUCT_SUCCESS_MESSAGES.UPDATE));
+        } else if (!(showBatchSection && isBatchPopulated())) {
+          toast.info(t("products.edit.noChanges"));
         }
-
-        toast.success(t(PRODUCT_SUCCESS_MESSAGES.UPDATE));
 
         // The product points to its new images now: the files it no longer uses can go. Without
         // `images` in the input the saved images did not change, so nothing is stale.
@@ -225,7 +238,7 @@ export function EditProductFormContent({
       }
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [values, productId, storeId, subdomain, batchExpiryDate, batchQuantity, batchCode, batchBranchId, showBatchSection, setIsSubmitting, closeDialog, reset, validateAllSteps]);
+  }, [values, initialUpdateInput, productId, storeId, subdomain, batchExpiryDate, batchQuantity, batchCode, batchBranchId, showBatchSection, setIsSubmitting, closeDialog, reset, validateAllSteps]);
 
   return (
     <DialogContent size="xl" className="overflow-hidden">

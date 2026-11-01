@@ -131,7 +131,8 @@ export async function updateFullProductData(
             const existingById = new Map(existingVariants.map((v) => [v.id, v]));
             const existingBySku = new Map(existingVariants.map((v) => [v.sku, v]));
             const savedInventory = new Map(existingVariants.map((v) => [v.sku, v.inventory]));
-            const matchedExistingIds = new Set<string>();
+            // The variants the form left untouched are not in `input.variants` but must not be archived
+            const matchedExistingIds = new Set<string>(input.keptVariantIds);
 
             for (const variant of input.variants) {
                 // id first (stable even if the merchant edits the sku this

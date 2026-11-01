@@ -4857,6 +4857,7 @@
         "storeNotFound": "No se encontró la tienda"
       },
       "batchCreateSuccess": "Lote creado exitosamente",
+      "noChanges": "No hay cambios para guardar",
       "batchCreateFailed": "Error al crear el lote. Por favor crealo desde Vencimientos.",
       "batchSection": {
         "title": "Agregar lote",

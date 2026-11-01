@@ -4847,6 +4847,7 @@
         "storeNotFound": "Store not found"
       },
       "batchCreateSuccess": "Batch created successfully",
+      "noChanges": "There are no changes to save",
       "batchCreateFailed": "Failed to create batch. Please create it from Expiry.",
       "batchSection": {
         "title": "Add batch",
