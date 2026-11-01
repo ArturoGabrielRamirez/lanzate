@@ -65,7 +65,8 @@ export function InlineEditField({ value, display, label, title, onSave, canEdit 
     <span className="inline-flex items-center gap-1">
       {display}
       {isMobile ? (
-        <PopoverDrawer title={title} closeLabel={t("cancel")} trigger={pencil}>
+        // No `closeLabel`: the panel has its own Cancel, a second close button would repeat it
+        <PopoverDrawer title={title} trigger={pencil}>
           {(close) => (
             <InlineEditForm layout="panel" value={value} label={label} min={min} max={max} onSave={onSave} onDone={close} />
           )}

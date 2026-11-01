@@ -128,4 +128,13 @@ describe('InlineEditField on a phone', () => {
     await waitFor(() => expect(screen.getByRole('button', { name: 'Guardar' })).toBeDefined());
     expect(screen.getByRole('textbox', { name: 'Editar precio' })).toBeDefined();
   });
+
+  it('has a single Cancel: the panel does not add a second close button', async () => {
+    window.innerWidth = 500;
+    renderField(async () => null);
+    fireEvent.click(screen.getByRole('button', { name: 'Editar precio' }));
+
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Guardar' })).toBeDefined());
+    expect(screen.getAllByRole('button', { name: 'Cancelar' })).toHaveLength(1);
+  });
 });

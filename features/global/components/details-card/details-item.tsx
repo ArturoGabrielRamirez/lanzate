@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { Item } from "@/features/global/components/item/item";
-import type { DetailsItemProps } from "@/features/global/types/details-card.types";
+import type { DetailsItemProps, EditTriggerTooltipProps } from "@/features/global/types/details-card.types";
 import {
   Tooltip,
   TooltipContent,
@@ -13,7 +13,6 @@ import {
 } from "@/features/shadcn/components/ui/tooltip";
 import { cn } from "@/features/shadcn/utils/cn";
 
-import type { ReactNode } from "react";
 
 export function DetailsItem({
   icon,
@@ -79,7 +78,7 @@ export function DetailsItem({
  * focus, and the focus goes back to the pencil when the dialog closes, so the tooltip stayed open
  * on top of the dialog (and on a touch screen there is no pointer to take away to close it).
  */
-function EditTriggerTooltip({ tip, children }: { tip: string; children: ReactNode }) {
+function EditTriggerTooltip({ tip, children }: EditTriggerTooltipProps) {
   const [open, setOpen] = useState(false);
 
   return (

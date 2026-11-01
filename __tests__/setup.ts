@@ -28,6 +28,29 @@ Object.assign(global, {
   getComputedStyle: window.getComputedStyle.bind(window),
 });
 
+// More DOM classes that popovers, dialogs and react-aria fields read as globals (they only exist on
+// window in happy-dom). Without them a test that opens one of those fails on a missing global.
+const extraDomGlobals = [
+  'NodeFilter',
+  'SVGElement',
+  'HTMLInputElement',
+  'HTMLTextAreaElement',
+  'HTMLButtonElement',
+  'HTMLAnchorElement',
+  'HTMLSelectElement',
+  'HTMLFormElement',
+  'InputEvent',
+  'FocusEvent',
+  'PointerEvent',
+  'MouseEvent',
+] as const;
+for (const name of extraDomGlobals) {
+  const value = (window as unknown as Record<string, unknown>)[name];
+  if (value !== undefined && (global as Record<string, unknown>)[name] === undefined) {
+    Object.assign(global, { [name]: value });
+  }
+}
+
 // happy-dom has no layout, so these observers never fire. Components that use them (viewport
 // animations, resize hooks) only need them to exist.
 class NoopObserver {

@@ -9,3 +9,6 @@ export const BATCH_SKELETON_ROWS = 5;
 
 export const EXPIRY_TRACKED_ROW_GRID_CLASSNAME =
   'md:grid-cols-[2fr_80px_120px_220px] xl:grid-cols-[2fr_80px_120px_140px_220px]';
+
+/** Cards the batches loading state draws on a phone (at most). */
+export const BATCH_CARD_SKELETON_ROWS = 3;
