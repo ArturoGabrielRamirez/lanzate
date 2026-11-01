@@ -23,6 +23,7 @@ import {
 import { CroppedCoverImage } from "@/features/global/components/media/cropped-cover-image";
 import { Text } from "@/features/global/components/typography/text/text";
 import { Title } from "@/features/global/components/typography/title/title";
+import { useCompactScrollGuard } from "@/features/global/hooks/use-compact-scroll-guard";
 import { type AvatarSize } from "@/features/global/types/avatar.types";
 import { type EntityBannerProps } from "@/features/global/types/entity-banner.types";
 import {
@@ -68,12 +69,16 @@ function EntityBanner({
 }: EntityBannerProps) {
   const t = useTranslations("global.entityBanner");
   // Scroll-linked animation
+  const rootRef = React.useRef<HTMLDivElement>(null);
   const { scrollY } = useScroll();
-  const rawProgress = useTransform(
-    scrollY,
-    [0, compactOnScrollThreshold],
-    [0, 1],
-    { clamp: true },
+  // A page with little to scroll keeps the banner full size (see useCompactScrollGuard)
+  const canCompact = useCompactScrollGuard({
+    ref: rootRef,
+    threshold: compactOnScrollThreshold,
+    active: autoCompactOnScroll,
+  });
+  const rawProgress = useTransform([scrollY, canCompact], ([y, allowed]: number[]) =>
+    allowed ? Math.min(Math.max(y / compactOnScrollThreshold, 0), 1) : 0,
   );
   const progress = useSpring(rawProgress, {
     stiffness: 600,
@@ -232,6 +237,7 @@ function EntityBanner({
 
   return (
     <div
+      ref={rootRef}
       className={cn(
         "backdrop-blur-xs bg-card/95",
         entityBannerWrapperVariants({

@@ -22,10 +22,10 @@ function AnalyticsCardHeaderSkeleton() {
   );
 }
 
-/** A ranked row of the top products card: a rounded box with the icon, two lines and the amount. */
+/** A ranked row of the top products card: a rounded box, as tall as the loaded row, with the icon, two lines and the amount. */
 function AnalyticsRowSkeleton() {
   return (
-    <div className="flex h-10.5 items-center gap-3 rounded-lg border border-border px-3">
+    <div className="flex h-17 items-center gap-3 rounded-lg border border-border px-3">
       <Skeleton className="size-6 shrink-0 rounded-md" />
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <Skeleton className="h-3.5 w-2/5" />
@@ -91,7 +91,7 @@ export function AnalyticsSkeleton() {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <BaseCard rounded="md" size="sm" padding="none" grainy divided>
           <AnalyticsCardHeaderSkeleton />
-          <BaseCardContent className="flex flex-col gap-2 p-2.5">
+          <BaseCardContent className="flex flex-col divide-y divide-border px-3 py-2.5">
             {Array.from({ length: ANALYTICS_SKELETON_TOP_PRODUCT_ROWS }).map((_, index) => (
               <AnalyticsRowSkeleton key={index} />
             ))}

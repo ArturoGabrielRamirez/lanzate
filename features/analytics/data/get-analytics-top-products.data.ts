@@ -8,6 +8,7 @@
  * All Decimal fields are serialized to number before returning.
  */
 
+import { ANALYTICS_TOP_PRODUCTS_LIMIT } from '@/features/analytics/constants/analytics-top-products.constants';
 import type { AnalyticsTopProduct, GetAnalyticsTopProductsParams } from '@/features/analytics/types';
 import { prisma } from '@/lib/prisma';
 
@@ -45,7 +46,7 @@ export async function getAnalyticsTopProductsData(
     orderBy: {
       _sum: { lineTotal: 'desc' },
     },
-    take: 10,
+    take: ANALYTICS_TOP_PRODUCTS_LIMIT,
   });
 
   if (grouped.length === 0) return [];

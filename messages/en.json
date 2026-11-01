@@ -1912,6 +1912,10 @@
           "label": "Store enabled",
           "description": "When disabled, the store is inactive and inaccessible"
         },
+        "access": {
+          "title": "Store access",
+          "description": "Manage access to your store and storefront here."
+        },
         "storefrontEnabled": {
           "label": "Storefront enabled",
           "description": "When disabled, the public storefront is hidden from customers"

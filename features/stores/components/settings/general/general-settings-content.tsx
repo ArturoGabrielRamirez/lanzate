@@ -51,8 +51,8 @@ export function GeneralSettingsContent({
     <div className="flex flex-col gap-4">
       <BaseCard divided rounded="md" grainy>
         <BaseCardHeader
-          title="Store Access"
-          description="Here you can manage your store and storefront access."
+          title={t("access.title")}
+          description={t("access.description")}
           icon={<Store />}
         />
         <BaseCardContent className="gap-3 flex flex-col">
