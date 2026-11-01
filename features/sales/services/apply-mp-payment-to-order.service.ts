@@ -26,6 +26,9 @@ import { prisma } from '@/lib/prisma'
 const toCents = (value: Prisma.Decimal | number) => Math.round(Number(value) * 100)
 const fromCents = (cents: number) => new Prisma.Decimal(cents).div(100)
 
+/** MP sent a currency and it isn't the order's: the payment is never recorded (C2.3). */
+const isOtherCurrency = (mpCurrency: string | null | undefined, currency: string) => !!mpCurrency && mpCurrency !== currency
+
 /** A payment issue is noted (and notified) once per MP payment, however many times it is re-applied. */
 async function hasPaymentIssueNote(tx: PrismaTransactionClient, orderId: string, issue: MpPaymentIssue) {
   const notes = await tx.orderEvent.findMany({
@@ -68,7 +71,8 @@ async function notePaymentIssue(tx: PrismaTransactionClient, orderId: string, is
  *   attempt's notification, and the approved attempt's id is the one kept (A4).
  * - A second approved payment on an already-paid order is recorded too, with
  *   a note to refund one; the amount recorded is what MercadoPago actually
- *   charged; another currency is not recorded (C2.3). The owner and whoever
+ *   charged; another currency is not recorded, neither on the first payment
+ *   nor on a second one (C2.3, A4). The owner and whoever
  *   can update orders are notified.
  * - Refunds are taken from MercadoPago's refunded total, so partial refunds
  *   from the MercadoPago panel are recorded and nothing is counted twice (M19),
@@ -188,6 +192,12 @@ export async function applyMpPaymentToOrderService(input: ApplyMpPaymentInput): 
       const already = await tx.orderPayment.findUnique({ where: { mpPaymentId }, select: { id: true } })
       if (already) return finish('unchanged')
 
+      // Another currency is not added to what the order collected: noted only
+      if (isOtherCurrency(mpPayment.currency_id, row.currency)) {
+        await noteIssue({ code: 'CURRENCY_MISMATCH', mpPaymentId, received: mpPayment.transaction_amount, currency: mpPayment.currency_id })
+        return finish('unchanged')
+      }
+
       await tx.orderPayment.create({
         data: {
           orderId: order.id,
@@ -195,7 +205,7 @@ export async function applyMpPaymentToOrderService(input: ApplyMpPaymentInput): 
           provider: row.provider,
           status: 'CAPTURED',
           amount: new Prisma.Decimal(mpPayment.transaction_amount),
-          currency: mpPayment.currency_id,
+          currency: row.currency,
           paidAt: new Date(mpPayment.date_approved ?? Date.now()),
           mpPaymentId,
           mpPreferenceId: row.mpPreferenceId,
@@ -214,7 +224,7 @@ export async function applyMpPaymentToOrderService(input: ApplyMpPaymentInput): 
           to: { paymentStatus: newPaymentStatus, paidTotal: after.paidTotal.toNumber() },
         }),
       )
-      await noteIssue({ code: 'DUPLICATE_PAYMENT', mpPaymentId, received: mpPayment.transaction_amount, currency: mpPayment.currency_id })
+      await noteIssue({ code: 'DUPLICATE_PAYMENT', mpPaymentId, received: mpPayment.transaction_amount, currency: row.currency })
       return finish('applied')
     }
 
@@ -231,7 +241,7 @@ export async function applyMpPaymentToOrderService(input: ApplyMpPaymentInput): 
     }
 
     // ── Approved: capture it ────────────────────────────────────────────────
-    if (mpPayment.currency_id && mpPayment.currency_id !== row.currency) {
+    if (isOtherCurrency(mpPayment.currency_id, row.currency)) {
       await tx.orderPayment.update({
         where: { id: row.id },
         data: { mpPaymentId, mpStatus, mpStatusDetail: mpPayment.status_detail ?? null },

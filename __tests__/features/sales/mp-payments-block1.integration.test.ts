@@ -376,6 +376,25 @@ describe('applyMpPaymentToOrderService — amount, currency, duplicates (decisio
     ])
     expect(getMpPaymentIssues(order.events).map((i) => i.code)).toEqual(['DUPLICATE_PAYMENT'])
   })
+
+  // A4: a USD 100 second payment used to be added to paidTotal as if it were ARS 100
+  it('a second approved payment in another currency is not recorded, only noted once', async () => {
+    const { orderId } = await pendingOrder(storeA, 100)
+    const first = mpPayment({ external_reference: orderId })
+    const second = mpPayment({ external_reference: orderId, currency_id: 'USD' })
+
+    await applyAsStoreA(first)
+    const outcome = await applyAsStoreA(second)
+    await applyAsStoreA(second)
+
+    expect(outcome.kind).toBe('unchanged')
+    const order = await orderState(orderId)
+    expect(order.payments.map((p) => p.mpPaymentId)).toEqual([String(first.id)])
+    expect(order.paidTotal.toNumber()).toBe(100)
+    expect(getMpPaymentIssues(order.events)).toEqual([
+      { code: 'CURRENCY_MISMATCH', mpPaymentId: String(second.id), received: 100, currency: 'USD' },
+    ])
+  })
 })
 
 describe('applyMpPaymentToOrderService — refunds (M19)', () => {
