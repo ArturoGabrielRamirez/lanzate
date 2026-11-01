@@ -2,6 +2,8 @@
 
 Escrito el 2026-11-01 por Arturo y Claude. Está pensado para que lo lean Horacio y su asistente **antes de mergear o de tocar** flujos de compra, caja, stock o la tienda pública, y así evitar choques y dar el contexto que su IA quizás no encontró en el código. Si algo de acá contradice lo que ves en `dev`, manda `dev`: avisar.
 
+> **Lo que vas a notar sin buscarlo:** en la **lista de productos** de tus tiendas (`lo-de-mauri`, `lo-de-mauri-x-…`), las variantes que estaban guardadas como "controladas" pero sin filas de stock ahora dicen **"Sin stock"** donde antes la lista decía **"Ilimitado"**. No es un error nuevo: la lista *adivinaba* "ilimitado" cuando no había filas, mientras el detalle, la tabla de variantes y la caja ya decían "Sin stock" y no dejaban vender. Desde v0.105.57 las cinco pantallas dicen lo mismo. Si esos productos deberían ser ilimitados, hay que corregir el dato (§4), no la pantalla.
+
 ## 1. Lo más importante, en cinco líneas
 1. **La tienda pública no se tocó**: cero archivos en `features/storefront`, `app/[locale]/s`, `product-card`, `product-image-gallery` ni `features/marketplace`.
 2. **Hay una sola regla de "este stock se cuenta"**: se cuenta si el producto **y** la variante lo controlan (`trackInventory`). Vive en `features/products/utils/is-stock-tracked.ts` (`isStockTracked`). Si no se cuenta, el producto es **ilimitado**: no tiene cantidad, no se agota y no se descuenta al vender.
@@ -22,6 +24,8 @@ Escrito el 2026-11-01 por Arturo y Claude. Está pensado para que lo lean Horaci
 | v0.105.60 | `fix/details-item-stuck-tooltip` | Tooltip del lápiz, lápices visibles en táctil, alineados en una columna. |
 | v0.105.61 | `feature/inventory-adjust-by-quantity` | **Sumar/restar stock** desde la tabla de variantes (`adjustInventoryAction`); tabla de lotes como tarjetas en celular. |
 | v0.105.62 | `refactor/product-form-stock-by-adjustment` | **Guardar el formulario de producto ya no puede mover el stock** de una variante que ya tiene. |
+| v0.105.63 | `audit/data-integrity-sweep` | Solo documentos: este y el barrido de integridad. |
+| (próxima) | `fix/simple-product-variant-id` | **Editar el SKU de un producto simple ya no crea otra variante**: el formulario manda el `id` de la variante (antes solo el SKU, y el servidor lo tomaba por una variante nueva, archivaba la vieja y ponía todo el stock en la sucursal principal). Toca `map-product-to-form-state`, `map-form-state-to-update-input` y `update-full-product.data` (nuevo `findExistingVariant`). |
 
 Detalle de cada una en `agent-os/refactor-log.md` (la columna de versión coincide con esta tabla).
 
@@ -53,7 +57,7 @@ La corrección que hicimos en la tienda `test` (pasar esas variantes a "no contr
 - **`__tests__/setup.ts`** expone más clases del DOM (`NodeFilter`, `SVGElement`, `InputEvent`, ...) para poder probar popovers y campos de react-aria. Si agregás tests que dependan de otra, sumala ahí.
 
 ## 6. Por qué surgió el barrido de integridad (`data-integrity-sweep-2026-11.md`)
-Durante la rama del formulario descubrimos que guardar un producto simple con stock repartido en dos sucursales lo juntaba todo en la principal, sin movimiento ni historial. Una auditoría anterior (`docs/inventory-stock-write.md`) describía el servidor pero no lo que el formulario realmente manda (precargaba el total). El barrido repite la búsqueda con otro método (mirar la costura entre la interfaz y el servidor) y encontró más casos. Hay dos con impacto en cómo se arman los flujos: un formulario abierto puede pisar valores más nuevos (no hay control de versión al guardar productos) y cambiar el SKU de un producto simple duplica la variante. Las áreas que **no** se auditaron todavía (caja, creación de pedidos en la tienda online, sucursales) son justo las tuyas: cualquier hallazgo tuyo ahí encaja en ese informe.
+Durante la rama del formulario descubrimos que guardar un producto simple con stock repartido en dos sucursales lo juntaba todo en la principal, sin movimiento ni historial. Una auditoría anterior (`docs/inventory-stock-write.md`) describía el servidor pero no lo que el formulario realmente manda (precargaba el total). El barrido repite la búsqueda con otro método (mirar la costura entre la interfaz y el servidor) y encontró más casos. Hay dos con impacto en cómo se arman los flujos: un formulario abierto puede pisar valores más nuevos (no hay control de versión al guardar productos; **sigue pendiente**) y cambiar el SKU de un producto simple duplicaba la variante (**ya resuelto** en `fix/simple-product-variant-id`). Las áreas que **no** se auditaron todavía (caja, creación de pedidos en la tienda online, sucursales) son justo las tuyas: cualquier hallazgo tuyo ahí encaja en ese informe.
 
 ## 7. Para no chocar
 - `agent-os/refactor-log.md`: cada rama suma una fila en el mismo lugar; ante conflicto, conservar **ambas** filas.
