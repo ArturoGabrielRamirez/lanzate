@@ -32,6 +32,7 @@ import { EditProductForm } from '@/features/products/components/edit-form/edit-p
 import { TransferStockDialog } from '@/features/products/components/inventory/transfer-stock-dialog';
 import { INVENTORY_STATUS_MESSAGES, PRODUCT_CARD_ROW_MESSAGES, PRODUCT_ERROR_MESSAGES, PRODUCT_ROW_GRID_CLASSNAME, PRODUCT_STATUS_MESSAGES, PRODUCT_SUCCESS_MESSAGES } from '@/features/products/constants';
 import type { ProductCardRowProps } from '@/features/products/types';
+import { isStockTracked } from '@/features/products/utils/is-stock-tracked';
 import {
   DropDrawer,
   DropDrawerContent,
@@ -95,10 +96,12 @@ export function ProductCardRow({
     ? Math.min(...product.variants.map(v => Number(v.price)))
     : 0;
 
-  const totalStock = product.variants.reduce((sum, v) => sum + v.totalStock, 0);
-  const hasInventoryRows = product.variants.some(v => v.inventory.length > 0);
-  // No inventory rows + totalStock 0 means initialStock was null (unlimited)
-  const isUnlimitedStock = !product.trackInventory || (totalStock === 0 && !hasInventoryRows);
+  // Only the variants that count their stock add to the total; none of them = unlimited
+  const isVariantTracked = (variant: { trackInventory: boolean }) =>
+    isStockTracked({ productTrackInventory: product.trackInventory, variantTrackInventory: variant.trackInventory });
+  const trackedVariants = product.variants.filter(isVariantTracked);
+  const totalStock = trackedVariants.reduce((sum, v) => sum + v.totalStock, 0);
+  const isUnlimitedStock = trackedVariants.length === 0;
 
   const getInventoryStatus = (stock: number): 'OUT_OF_STOCK' | 'LOW_STOCK' | 'IN_STOCK' => {
     if (stock === 0) return 'OUT_OF_STOCK';
@@ -454,7 +457,7 @@ export function ProductCardRow({
                       Stock
                     </Typography>
                     <div className="mt-1 text-xs text-foreground">
-                      {totalStock} uds.
+                      {isUnlimitedStock ? t(INVENTORY_STATUS_MESSAGES.UNLIMITED) : `${totalStock} uds.`}
                     </div>
                   </div>
                 </div>
@@ -503,7 +506,7 @@ export function ProductCardRow({
                         </div>
 
                         <div className="flex shrink-0 items-center gap-3">
-                          {variant.totalStock === 0 && variant.inventory.length === 0 ? (
+                          {!isVariantTracked(variant) ? (
                             <span className="text-xs text-muted-foreground">{t('products.cardRow.unlimitedStock')}</span>
                           ) : variant.totalStock === 0 ? (
                             <Badge variant="danger" size="sm">{t('products.cardRow.outOfStock')}</Badge>

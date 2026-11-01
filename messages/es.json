@@ -2314,6 +2314,7 @@
         "clearSearch": "Limpiar búsqueda",
         "searchResultsCount": "{count, plural, one {# resultado} other {# resultados}}",
         "stockAvailable": "{count, plural, one {# unidad} other {# unidades}}",
+        "stockUnlimited": "Stock ilimitado",
         "searchResultsEmpty": "No se encontraron productos",
         "searchResultsIdleTitle": "Resultados de búsqueda",
         "searchResultsIdleDescription": "Acá se van a ver los resultados de tu búsqueda.",

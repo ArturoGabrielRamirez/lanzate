@@ -15,6 +15,7 @@ import { cache } from 'react';
 import { LOW_STOCK_DEFAULT_THRESHOLD } from '@/features/products/constants';
 import type { AdminProductDetail, AdminProductVariant } from '@/features/products/types/product-detail.types';
 import type { ProductWithAllRelations } from '@/features/products/types/product.types';
+import { isStockTracked } from '@/features/products/utils/is-stock-tracked';
 import { prisma } from '@/lib/prisma';
 
 export const getProductAdminDetailData = cache(async function getProductAdminDetailDataImpl(
@@ -77,6 +78,7 @@ export const getProductAdminDetailData = cache(async function getProductAdminDet
     promotionalPrice: v.promotionalPrice?.toNumber() ?? null,
     cost: v.cost?.toNumber() ?? null,
     totalStock: v.inventory.reduce((sum, inv) => sum + inv.quantity, 0),
+    isStockTracked: isStockTracked({ productTrackInventory: product.trackInventory, variantTrackInventory: v.trackInventory }),
     inventory: v.inventory.map((inv) => ({
       branchName: inv.branch.name,
       quantity: inv.quantity,
@@ -92,8 +94,10 @@ export const getProductAdminDetailData = cache(async function getProductAdminDet
   }));
 
   // Derived product-level stats
-  const totalStock = adminVariants.reduce((sum, v) => sum + v.totalStock, 0);
-  const allBranches = new Set(adminVariants.flatMap((v) => v.inventory.map((i) => i.branchName)));
+  // Unlimited variants have no stock to add up, run out of or run low on
+  const trackedVariants = adminVariants.filter((v) => v.isStockTracked);
+  const totalStock = trackedVariants.reduce((sum, v) => sum + v.totalStock, 0);
+  const allBranches = new Set(trackedVariants.flatMap((v) => v.inventory.map((i) => i.branchName)));
   const branchCount = allBranches.size;
   const prices = adminVariants.map((v) => v.price);
   const priceRange = prices.length > 0
@@ -101,7 +105,7 @@ export const getProductAdminDetailData = cache(async function getProductAdminDet
     : { min: 0, max: 0 };
   let lowStockVariantCount = 0;
   let outOfStockVariantCount = 0;
-  for (const v of adminVariants) {
+  for (const v of trackedVariants) {
     if (v.totalStock === 0) {
       outOfStockVariantCount++;
     } else {
@@ -116,6 +120,7 @@ export const getProductAdminDetailData = cache(async function getProductAdminDet
     ...(product as unknown as ProductWithAllRelations),
     variants: adminVariants,
     totalStock,
+    hasTrackedStock: trackedVariants.length > 0,
     branchCount,
     lowStockVariantCount,
     outOfStockVariantCount,

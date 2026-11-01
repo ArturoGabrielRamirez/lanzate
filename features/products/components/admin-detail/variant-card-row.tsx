@@ -191,7 +191,9 @@ export function VariantCardRow({ variant, storeId, productId, subdomain, isLastV
         {/* Column 4: Stock (desktop only) */}
         {!isMobile && (
           <BaseCardContent className="grow items-center justify-center">
-            {inventoryStatus === 'OUT_OF_STOCK' ? (
+            {!variant.isStockTracked ? (
+              <span className="text-sm text-muted-foreground">{t(INVENTORY_STATUS_MESSAGES.UNLIMITED)}</span>
+            ) : inventoryStatus === 'OUT_OF_STOCK' ? (
               <Badge variant="danger" size="sm">
                 {t(INVENTORY_STATUS_MESSAGES.OUT_OF_STOCK)}
               </Badge>

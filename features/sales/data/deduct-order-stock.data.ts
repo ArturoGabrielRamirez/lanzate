@@ -3,6 +3,7 @@ import { Prisma } from '@prisma/client'
 import { getUnsellableBatchQuantitiesData } from '@/features/product-expiry/data/get-unsellable-batch-quantities.data'
 import { deductBatchInventoryFifo } from '@/features/product-expiry/utils/deduct-batch-inventory-fifo'
 import { computeSellableStock } from '@/features/product-expiry/utils/plan-batch-movements'
+import { isStockTracked } from '@/features/products/utils/is-stock-tracked'
 import { ORDER_ERROR_MESSAGES } from '@/features/sales/constants/messages'
 import { consumeReservationById } from '@/features/sales/data/consume-reservation-by-id.data'
 import { listOrderReservations } from '@/features/sales/data/list-order-reservations.data'
@@ -73,7 +74,7 @@ export async function deductOrderStockData(input: DeductOrderStockInput): Promis
       where: { id: variantId },
       select: { trackInventory: true, product: { select: { trackInventory: true, tracksExpiry: true } } },
     })
-    const tracked = !!variant && variant.product.trackInventory && variant.trackInventory
+    const tracked = !!variant && isStockTracked({ productTrackInventory: variant.product.trackInventory, variantTrackInventory: variant.trackInventory })
     if (!tracked) {
       if (reservation) await consumeReservationById(tx, reservation.id)
       continue

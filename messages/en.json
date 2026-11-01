@@ -2305,6 +2305,7 @@
         "clearSearch": "Clear search",
         "searchResultsCount": "{count, plural, one {# result} other {# results}}",
         "stockAvailable": "{count, plural, one {# unit} other {# units}}",
+        "stockUnlimited": "Unlimited stock",
         "searchResultsEmpty": "No products found",
         "searchResultsIdleTitle": "Search results",
         "searchResultsIdleDescription": "Your search results will appear here.",

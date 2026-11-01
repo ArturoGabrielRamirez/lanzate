@@ -31,6 +31,7 @@ import { formatShortDate } from "@/features/global/utils/date-formatting";
 import { formatCurrency } from "@/features/global/utils/format-currency";
 import { EditVariantDialog } from "@/features/products/components/variant-form/edit-variant-dialog";
 import {
+  INVENTORY_STATUS_MESSAGES,
   PRODUCT_CARD_ROW_MESSAGES,
   PRODUCT_STATUS_MESSAGES,
   VARIANT_DETAIL_MESSAGES,
@@ -58,12 +59,13 @@ export async function VariantDetailsCard({ variant, subheaderSlot }: VariantDeta
   );
 
   const branchCount = variant.inventory.length;
-  const lowStockBranches = variant.inventory.filter(
-    (i) => getInventoryStatus(i.quantity) === "LOW_STOCK",
-  ).length;
-  const outOfStockBranches = variant.inventory.filter(
-    (i) => getInventoryStatus(i.quantity) === "OUT_OF_STOCK",
-  ).length;
+  // An unlimited variant never runs low or out, whatever its rows say
+  const lowStockBranches = variant.isStockTracked
+    ? variant.inventory.filter((i) => getInventoryStatus(i.quantity) === "LOW_STOCK").length
+    : 0;
+  const outOfStockBranches = variant.isStockTracked
+    ? variant.inventory.filter((i) => getInventoryStatus(i.quantity) === "OUT_OF_STOCK").length
+    : 0;
 
   return (
     <DetailsCard
@@ -81,7 +83,7 @@ export async function VariantDetailsCard({ variant, subheaderSlot }: VariantDeta
       entityTitle={variant.sku}
       entitySubtitle={variant.product.name}
       metaLabel={t(VARIANT_DETAIL_MESSAGES.TOTAL_UNITS_LABEL)}
-      metaValue={`${variant.totalStock} u.`}
+      metaValue={variant.isStockTracked ? `${variant.totalStock} u.` : t(INVENTORY_STATUS_MESSAGES.UNLIMITED)}
     >
       {/* Identificadores */}
       <DetailsSection title={t(VARIANT_DETAIL_MESSAGES.IDENTIFIERS_TITLE)} first>
