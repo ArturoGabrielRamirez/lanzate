@@ -30,7 +30,7 @@ export interface OrderPaymentIssuePayload {
   storeName: string;
   orderId: string;
   orderNumber: string;
-  issue: 'DUPLICATE_PAYMENT' | 'AMOUNT_MISMATCH' | 'CURRENCY_MISMATCH' | 'PAID_AFTER_CANCEL';
+  issue: 'DUPLICATE_PAYMENT' | 'AMOUNT_MISMATCH' | 'CURRENCY_MISMATCH' | 'PAID_AFTER_CANCEL' | 'OVERPAID';
   expected: number | null;
   received: number | null;
   currency: string | null;

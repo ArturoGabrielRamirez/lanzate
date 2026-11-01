@@ -924,7 +924,8 @@
       "mpOrderExpired": "Este pedido venció: la reserva terminó y los productos se liberaron.",
       "tooManyPendingOrders": "Ya tenés pedidos pendientes de pago en esta tienda. Pagalos o esperá a que venzan antes de hacer otro.",
       "tooManyOrders": "Hiciste demasiados pedidos seguidos. Probá de nuevo más tarde.",
-      "botDetected": "No pudimos verificar tu navegador. Recargá la página y probá de nuevo."
+      "botDetected": "No pudimos verificar tu navegador. Recargá la página y probá de nuevo.",
+      "tooManyMpRequests": "Hubo muchos intentos seguidos desde tu conexión. Esperá un rato y probá de nuevo."
     },
     "employees": {
       "limitReached": {
@@ -3865,7 +3866,7 @@
         "ORDER_OFFLINE_WARNINGS": "La venta #{orderNumber} se cobró sin conexión y llegó con {count, plural, one {# diferencia} other {# diferencias}} (precios, pago o stock): revisala",
         "BATCH_ADJUSTMENT_REJECTED": "Rechazaron tu reporte de lote en {storeName}: {reason}",
         "BATCH_ADJUSTMENT_APPROVED": "Tu ajuste de lote fue aprobado en {storeName}",
-        "ORDER_PAYMENT_ISSUE": "{issue, select, DUPLICATE_PAYMENT {El pedido #{orderNumber} de {storeName} se pagó dos veces por Mercado Pago: devolvé uno de los pagos} AMOUNT_MISMATCH {El pago de Mercado Pago del pedido #{orderNumber} de {storeName} no coincide con el total: revisalo} CURRENCY_MISMATCH {Un pago de Mercado Pago del pedido #{orderNumber} de {storeName} llegó en otra moneda y no se registró} PAID_AFTER_CANCEL {Se pagó por Mercado Pago el pedido #{orderNumber} de {storeName}, que ya estaba cancelado: devolvelo o reactivalo} other {Revisá el pago de Mercado Pago del pedido #{orderNumber} de {storeName}}}",
+        "ORDER_PAYMENT_ISSUE": "{issue, select, DUPLICATE_PAYMENT {El pedido #{orderNumber} de {storeName} se pagó dos veces por Mercado Pago: devolvé uno de los pagos} AMOUNT_MISMATCH {El pago de Mercado Pago del pedido #{orderNumber} de {storeName} no coincide con el total: revisalo} CURRENCY_MISMATCH {Un pago de Mercado Pago del pedido #{orderNumber} de {storeName} llegó en otra moneda y no se registró} PAID_AFTER_CANCEL {Se pagó por Mercado Pago el pedido #{orderNumber} de {storeName}, que ya estaba cancelado: devolvelo o reactivalo} OVERPAID {El pedido #{orderNumber} de {storeName} quedó cobrado de más por Mercado Pago: devolvé la diferencia} other {Revisá el pago de Mercado Pago del pedido #{orderNumber} de {storeName}}}",
         "ORDER_PAID": "Se pagó el pedido #{orderNumber} en {storeName}"
       }
     },
@@ -4232,7 +4233,8 @@
         "AMOUNT_MISMATCH": "Mercado Pago cobró {received} y se esperaba {expected}. Quedó registrado lo que entró.",
         "CURRENCY_MISMATCH": "Un pago llegó en {currency} y no se registró. Revisalo en tu cuenta de Mercado Pago.",
         "paymentId": "Pago de Mercado Pago {id}",
-        "PAID_AFTER_CANCEL": "Llegó un pago ({received}) después de cancelar el pedido. Quedó registrado sin descontar stock: devolvelo con \"Reembolsar\" o reactivá el pedido."
+        "PAID_AFTER_CANCEL": "Llegó un pago ({received}) después de cancelar el pedido. Quedó registrado sin descontar stock: devolvelo con \"Reembolsar\" o reactivá el pedido.",
+        "OVERPAID": "Mercado Pago cobró {received} y el pedido debía {expected}: un link viejo se pagó después de cobrar en el local. Quedó registrado lo que entró: devolvé la diferencia con \"Reembolsar\"."
       },
       "reservation": {
         "title": "Reserva hasta {time}",

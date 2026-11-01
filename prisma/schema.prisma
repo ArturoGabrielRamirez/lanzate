@@ -2130,3 +2130,19 @@ model BarcodeCache {
 
   @@map("barcode_cache")
 }
+
+/// Calls to a public action per caller and fixed time window (A5): the
+/// storefront's Mercado Pago link and return check use the store's MP token
+/// without a session, so each IP gets a few per hour. keyHash is an HMAC of
+/// the IP (getClientIpHash), never the IP itself. Old windows are pruned
+/// when a new one opens (hitPublicRateLimitData).
+model PublicRateLimit {
+  scope       String
+  keyHash     String   @map("key_hash")
+  windowStart DateTime @map("window_start")
+  hits        Int      @default(1)
+
+  @@id([scope, keyHash, windowStart])
+  @@index([windowStart])
+  @@map("public_rate_limits")
+}

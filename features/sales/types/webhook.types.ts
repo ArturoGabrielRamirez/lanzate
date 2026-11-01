@@ -12,11 +12,14 @@ export type WebhookResponse = { ok: boolean; duplicate?: boolean }
  *   amount is recorded);
  * - CURRENCY_MISMATCH: another currency (not recorded);
  * - PAID_AFTER_CANCEL: paid after the order was cancelled (recorded, no stock
- *   leaves — refund it or reopen the order, block 3).
+ *   leaves — refund it or reopen the order, block 3);
+ * - OVERPAID: the payment went over what the order still owed — an old link
+ *   paid after part or all of it was paid in the store (recorded — refund the
+ *   difference, A5).
  * Saved as NOTE_ADDED metadata.paymentIssues and sent as ORDER_PAYMENT_ISSUE.
  */
 export type MpPaymentIssue = {
-  code: 'DUPLICATE_PAYMENT' | 'AMOUNT_MISMATCH' | 'CURRENCY_MISMATCH' | 'PAID_AFTER_CANCEL'
+  code: 'DUPLICATE_PAYMENT' | 'AMOUNT_MISMATCH' | 'CURRENCY_MISMATCH' | 'PAID_AFTER_CANCEL' | 'OVERPAID'
   mpPaymentId: string
   expected?: number
   received?: number

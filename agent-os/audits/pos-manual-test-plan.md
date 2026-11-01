@@ -974,6 +974,24 @@ Detalle: `agent-os/audits/sales-full-audit-2026-10-28.md`, punto M31.
 
 ---
 
+## Auditoría 2026-10-28 · A5 (notas) — Un link viejo de Mercado Pago no cobra de más sin aviso, y las acciones públicas tienen límite
+
+Detalle: `agent-os/audits/sales-full-audit-2026-10-28.md`, punto A5 (notas del pago parcial y del límite por IP).
+
+**Preparación:** una tienda con Mercado Pago conectado (sandbox) y Efectivo en la sucursal. Un pedido online de $1.000 con Mercado Pago elegido. Dos pestañas: la página del pedido en la tienda (incógnito) y el detalle del pedido en el panel. O.6 y O.7 necesitan producción o una vista previa de Vercel con `ORDER_IP_HASH_SECRET` cargado: en `next dev` BotID siempre deja pasar y sin el secreto no se cuenta por IP (lo cubre `storefront-mp-action-guard.integration.test.ts`).
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| O.1 | Cobro parcial en el local | En la tienda tocá "Pagar con Mercado Pago" y copiá el link sin pagar. En el panel cobrá $400 en efectivo. Abrí el link copiado | Mercado Pago dice que el link venció o ya no se puede pagar | |
+| O.2 | Link nuevo por el saldo | Después de O.1, en la tienda tocá "Pagar con Mercado Pago" otra vez | El link nuevo cobra $600 | |
+| O.3 | Pagar el saldo | Pagá el link de O.2 | El pedido queda pagado ($1.000) sin ningún aviso | |
+| O.4 | Link viejo pagado igual | Otro pedido de $1.000: abrí el link de Mercado Pago y dejá la pantalla de pago abierta. En el panel cobrá $400 en efectivo. Volvé a Mercado Pago y pagá (si el sandbox ya no deja, lo cubre `storefront-mp-link.integration.test.ts`) | El pago se registra (cobrado $1.400). El detalle del pedido muestra "Mercado Pago cobró $1.000 y el pedido debía $600…" y el dueño recibe "quedó cobrado de más… devolvé la diferencia" | |
+| O.5 | Volver de Mercado Pago dos veces | Después de un pago aprobado, recargá la página del pedido (con `payment_id` en la dirección) varias veces | Siempre dice pagado; no aparecen avisos ni pagos repetidos | |
+| O.6 | Muchos links seguidos | En producción, desde la misma conexión, tocá "Pagar con Mercado Pago" más de 20 veces en una hora | Desde la 21.ª sale "Hubo muchos intentos seguidos desde tu conexión. Esperá un rato y probá de nuevo." Otra conexión (datos del celular) sigue pudiendo | |
+| O.7 | Navegador normal | En producción, pagá un pedido normal desde la tienda y desde la página del pedido | Nunca sale "No pudimos verificar tu navegador" | |
+
+---
+
 ## Cruce POS ↔ tienda online
 
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |

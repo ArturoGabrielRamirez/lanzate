@@ -26,6 +26,14 @@ export async function confirmStorefrontMpReturnService(
   })
   if (!order) throw new Error(GUEST_ORDER_ERROR_MESSAGES.MP_ORDER_NOT_PAYABLE)
 
+  // Already captured for this order (usually by the webhook): nothing to ask
+  // Mercado Pago again on each reload of the page (A5)
+  const captured = await prisma.orderPayment.findFirst({
+    where: { orderId: order.id, mpPaymentId: paymentId, status: 'CAPTURED' },
+    select: { mpStatus: true, order: { select: { paymentStatus: true } } },
+  })
+  if (captured) return { mpStatus: captured.mpStatus ?? 'approved', paid: captured.order.paymentStatus === 'PAID' }
+
   const connection = await prisma.storeMercadoPagoConnection.findFirst({
     where: { storeId: order.storeId, status: 'CONNECTED', store: { deletedAt: null } },
   })

@@ -101,7 +101,6 @@ Los bajos son una línea cada uno y empiezan con el ícono de su estado.
 | D7 | Decidir si se puede entregar un pedido sin cobrar; con eso se cierra el bajo de "retirada sin cobrar". |
 | D5 | Decidir sobre "precio fijo" en toda la tienda y el 100% de descuento; con eso se cierran dos bajos. |
 | D6 | Decidir zona horaria por tienda y fin de las promos; con eso se cierra un bajo. |
-| A5 | ⏳ Un pago parcial en el local no vence el link de Mercado Pago: si después lo pagan, el pedido queda cobrado de más sin aviso. Las acciones públicas del link y de la vuelta no tienen límite por IP. |
 | M4 | ⏳ "Anular pago" no bloquea la orden (carrera con un cobro). |
 | M29 | ⏳ Un producto digital revocado deja el pedido abierto para siempre. |
 | M25 | ⏳ El stock total del panel suma sucursales cerradas. |
@@ -461,9 +460,15 @@ Lo bueno: el token del vendedor se usa solo en el servidor, por tienda y sin cac
 > - Cobrar en el local o cancelar vence los links pendientes.
 >
 > **Notas:**
-> - ⏳ **Hallazgo (2026-10-31), pago parcial en el local:** el link se vence solo si el cobro en el local deja el pedido **pagado** (`add-order-payment.service.ts:143`). Si el comprador paga una parte en el local, el link anterior sigue vivo por el saldo viejo. Si después lo paga, el aviso lo registra sin marcar diferencia (el monto coincide con su fila, `apply-mp-payment-to-order.service.ts:244`), y el pedido queda cobrado de más sin ningún aviso. Arreglo: vencer los links pendientes con cualquier cobro en el local, no solo con el que completa el pago.
-> - ⏳ **Pendiente (del bloque 2, verificado 2026-10-31):** las dos acciones públicas, sacar el link (`get-storefront-mp-payment-link.action.ts`) y confirmar la vuelta (`confirm-storefront-mp-return.action.ts`), no tienen límite por IP ni BotID. Alguien podría llamarlas muchas veces y gastar consultas a Mercado Pago con el token de la tienda. No cambian nada que Mercado Pago no confirme. El bloque 2 lo dejó para el bloque 3, que solo limitó la creación de pedidos.
-> - 🧪 **Falta probar:** manual, sección "Bloque 2", y en el sandbox de Mercado Pago.
+> - ✅ **Hallazgo (2026-10-31), pago parcial en el local — resuelto (2026-11-01):** el link se vence solo si el cobro en el local deja el pedido **pagado** (`add-order-payment.service.ts:143`). Si el comprador paga una parte en el local, el link anterior sigue vivo por el saldo viejo. Si después lo paga, el aviso lo registra sin marcar diferencia (el monto coincide con su fila, `apply-mp-payment-to-order.service.ts:244`), y el pedido queda cobrado de más sin ningún aviso. Arreglo: vencer los links pendientes con cualquier cobro en el local, no solo con el que completa el pago.
+>   - **Hecho:** cualquier cobro en el local vence los links pendientes, no solo el que deja el pedido pagado; el siguiente link sale por el saldo nuevo.
+>   - **También (encontrado al revisar):** vencer el link no alcanzaba. Si el comprador ya estaba en la pantalla de pago, o el aviso de vencimiento no llegaba a Mercado Pago, el pago se tomaba igual sobre la fila cancelada sin ninguna nota. Lo mismo pasaba con un pedido pagado **completo** en el local, aunque el comentario del código decía que quedaba anotado. Ahora, al capturar, se compara lo cobrado con el saldo que debía el pedido: si lo pasa, se registra igual (la plata entró), pero con el aviso nuevo `OVERPAID` ("quedó cobrado de más: devolvé la diferencia") en el detalle y al dueño. En ese caso reemplaza a `AMOUNT_MISMATCH`.
+> - ✅ **Pendiente (del bloque 2, verificado 2026-10-31) — resuelto (2026-11-01):** las dos acciones públicas, sacar el link (`get-storefront-mp-payment-link.action.ts`) y confirmar la vuelta (`confirm-storefront-mp-return.action.ts`), no tienen límite por IP ni BotID. Alguien podría llamarlas muchas veces y gastar consultas a Mercado Pago con el token de la tienda. No cambian nada que Mercado Pago no confirme. El bloque 2 lo dejó para el bloque 3, que solo limitó la creación de pedidos.
+>   - **Hecho:** las dos acciones pasan primero por `guardStorefrontMpActionService`: BotID (se sumó la página del pedido a `instrumentation-client.ts`) y un límite por IP y por hora, 20 links y 30 vueltas, contado en la tabla nueva `public_rate_limits` con el hash de la IP (`getClientIpHash`, nunca la IP). La tabla es genérica para otras acciones públicas y borra sola las ventanas de más de un día. Pasado el límite, "Hubo muchos intentos seguidos desde tu conexión…".
+>   - **También:** la vuelta de un pago ya cobrado en este pedido responde desde la base, sin volver a consultar a Mercado Pago en cada recarga.
+>   - **Sin `ORDER_IP_HASH_SECRET`** (o sin IP) no se cuenta por IP, igual que los límites de pedidos; ya figura en "entorno real".
+> - **Tests:** `storefront-mp-link.integration.test.ts` (5 nuevos) y `storefront-mp-action-guard.integration.test.ts` (6).
+> - 🧪 **Falta probar:** manual, secciones "Bloque 2" y O (notas de A5), y en el sandbox de Mercado Pago.
 
 - **Técnico:** `create-mp-bricks-preference.action.ts:33-46` es pública y `find-order-for-mp-bricks.data.ts` busca solo por id. No controla:
   - canal, estado o saldo del pedido;

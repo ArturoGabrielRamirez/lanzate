@@ -241,7 +241,21 @@ export async function applyMpPaymentToOrderService(input: ApplyMpPaymentInput): 
     }
 
     const receivedCents = toCents(mpPayment.transaction_amount)
-    if (receivedCents !== toCents(row.amount)) {
+    // What the order still owed before this payment (read under the lock). A
+    // link made for an older balance — paid in the store meanwhile, or its
+    // expiry didn't reach Mercado Pago in time — matches its own row, so only
+    // the order's balance shows it was charged twice (A5). A cancelled order
+    // already gets PAID_AFTER_CANCEL.
+    const balanceCents = Math.max(0, toCents(order.total) - toCents(order.paidTotal))
+    if (order.lifecycleStatus !== 'CANCELLED' && receivedCents > balanceCents) {
+      await noteIssue({
+        code: 'OVERPAID',
+        mpPaymentId,
+        expected: balanceCents / 100,
+        received: mpPayment.transaction_amount,
+        currency: row.currency,
+      })
+    } else if (receivedCents !== toCents(row.amount)) {
       await noteIssue({
         code: 'AMOUNT_MISMATCH',
         mpPaymentId,

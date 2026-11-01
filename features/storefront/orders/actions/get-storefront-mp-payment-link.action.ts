@@ -9,18 +9,24 @@ import {
   getStorefrontMpPaymentLinkService,
   isStorefrontMpLinkError,
 } from '@/features/storefront/orders/services/get-storefront-mp-payment-link.service'
+import { guardStorefrontMpActionService } from '@/features/storefront/orders/services/guard-storefront-mp-action.service'
 import type { StorefrontMpPaymentLink } from '@/features/storefront/orders/types/storefront-mp-payment.types'
 
 /**
  * "Pagar con Mercado Pago" (checkout and order page, block 2). Public on
  * purpose — guests have no session; the order id is the key and every check
- * lives in getStorefrontMpPaymentLinkService.
+ * lives in getStorefrontMpPaymentLinkService. Bots and too many calls from one
+ * IP are turned away first: it may create a preference with the store's
+ * Mercado Pago token (A5).
  */
 export async function getStorefrontMpPaymentLinkAction(input: {
   orderId: string
   subdomain: string
 }): Promise<ServerResponse<StorefrontMpPaymentLink>> {
   return actionWrapper(async () => {
+    const blocked = await guardStorefrontMpActionService('storefront-mp-link')
+    if (blocked) return formatError(blocked)
+
     const { orderId, subdomain } = await getStorefrontMpPaymentLinkSchema.validate(input, { abortEarly: false, stripUnknown: true })
     try {
       const link = await getStorefrontMpPaymentLinkService(orderId, subdomain)

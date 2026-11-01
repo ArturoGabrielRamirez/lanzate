@@ -6,6 +6,10 @@ import { initBotId } from 'botid/client/core'
  * /checkout on a store's own host, or /s/{subdomain}/checkout (with or
  * without the locale) on any host. The server side is checkBotId() in
  * createGuestStorefrontOrderAction. Skipped under `next dev`.
+ *
+ * Also the order page, same four shapes (A5): "Pagar con Mercado Pago" and
+ * the return check post there, and guardStorefrontMpActionService checks them
+ * (the checkout asks for the link too, already covered above).
  */
 initBotId({
   protect: [
@@ -13,5 +17,9 @@ initBotId({
     { path: '/*/checkout', method: 'POST' },
     { path: '/s/*/checkout', method: 'POST' },
     { path: '/*/s/*/checkout', method: 'POST' },
+    { path: '/orders/*', method: 'POST' },
+    { path: '/*/orders/*', method: 'POST' },
+    { path: '/s/*/orders/*', method: 'POST' },
+    { path: '/*/s/*/orders/*', method: 'POST' },
   ],
 })

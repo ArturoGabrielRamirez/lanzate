@@ -2,13 +2,15 @@ import { expireMpPaymentLinkService } from '@/features/marketplace/services/expi
 import { prisma } from '@/lib/prisma'
 
 /**
- * The order no longer takes a Mercado Pago payment — it was paid in the store
- * or cancelled (block 2, A5) — so its pending links stop being payable: their
- * rows become CANCELLED and Mercado Pago expires the preferences.
+ * The order's pending links no longer match what it owes — something was paid
+ * in the store, or it was cancelled (block 2, A5) — so they stop being
+ * payable: their rows become CANCELLED and Mercado Pago expires the
+ * preferences. The storefront creates a new link for the new balance.
  *
  * Runs after the business transaction and never throws: a link that can't be
  * expired still expires on its own (30 minutes), and a payment that arrives
- * anyway is recorded by the webhook with its note (block 1).
+ * anyway is recorded by the webhook, with an OVERPAID note when it goes over
+ * the balance (A5).
  */
 export async function retireOrderMpPaymentLinksService(orderId: string): Promise<void> {
   try {

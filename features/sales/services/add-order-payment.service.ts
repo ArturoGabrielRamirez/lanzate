@@ -139,8 +139,11 @@ export async function addOrderPaymentService(
     console.error('[addOrderPaymentService] Alias snapshot error:', e)
   }
 
-  // Paid in full here: its Mercado Pago link must not be payable too (block 2, A5)
-  if (paymentStatus! === 'PAID') await retireOrderMpPaymentLinksService(orderId)
+  // Any payment here changes the balance: the Mercado Pago link for the old
+  // balance must not be payable too (block 2, A5). Before, only a payment that
+  // left the order paid expired it, so after a partial one the old link could
+  // still be paid in full. The storefront makes a new one for the new balance.
+  if (recorded > 0) await retireOrderMpPaymentLinksService(orderId)
 
   // Fire-and-forget activity log when order reaches fully-paid state
   if (paymentStatus! === 'PAID') {

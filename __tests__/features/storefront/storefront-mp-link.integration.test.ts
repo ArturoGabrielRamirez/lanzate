@@ -14,6 +14,8 @@
  *   confirms for this very order — never what the URL says.
  * - retireOrderMpPaymentLinksService: paid in the store / cancelled → the
  *   pending links are cancelled and expired.
+ * - A link for an older balance (A5): any payment in the store expires it, and
+ *   if it is paid anyway the order gets an OVERPAID note.
  * - Order tracking: "Pagar con Mercado Pago" only when it applies (M26), and
  *   the instructions of the method the buyer chose (M18).
  */
@@ -70,6 +72,7 @@ mock.module('mercadopago', () => ({
 
 import { createMpPaymentLinkService } from '@/features/marketplace/services/create-mp-payment-link.service'
 import { encryptToken } from '@/features/marketplace/utils/token-encryption'
+import { addOrderPaymentService } from '@/features/sales/services/add-order-payment.service'
 import { retireOrderMpPaymentLinksService } from '@/features/sales/services/retire-order-mp-payment-links.service'
 import { GUEST_ORDER_ERROR_MESSAGES } from '@/features/storefront/orders/constants/guest-order.messages'
 import { getStorefrontOrderTrackingData } from '@/features/storefront/orders/data/get-storefront-order-tracking.data'
@@ -299,6 +302,18 @@ describe('confirmStorefrontMpReturnService — back from Mercado Pago', () => {
 
     expect(result).toEqual({ mpStatus: 'rejected', paid: false })
   })
+
+  it('a payment already captured is answered from the order, without asking Mercado Pago again (A5)', async () => {
+    const orderId = await order()
+    await getStorefrontMpPaymentLinkService(orderId, SUBDOMAIN)
+    mpPayment(9_100_004, orderId)
+    await confirmStorefrontMpReturnService(orderId, SUBDOMAIN, '9100004')
+    mpPayments.clear()
+
+    const again = await confirmStorefrontMpReturnService(orderId, SUBDOMAIN, '9100004')
+
+    expect(again).toEqual({ mpStatus: 'approved', paid: true })
+  })
 })
 
 describe('retireOrderMpPaymentLinksService — paid in the store or cancelled', () => {
@@ -341,5 +356,84 @@ describe('order tracking — pay button (M26) and chosen-method instructions (M1
     const legacy = await order({ selectedPaymentMethod: Prisma.DbNull })
 
     expect((await getStorefrontOrderTrackingData(legacy, SUBDOMAIN))?.paymentMethod).toBeNull()
+  })
+})
+
+describe('a link for an older balance (A5)', () => {
+  function approved(id: number, orderId: string, amount: number) {
+    mpPayments.set(String(id), {
+      id,
+      status: 'approved',
+      status_detail: 'accredited',
+      transaction_amount: amount,
+      currency_id: 'ARS',
+      external_reference: orderId,
+      collector_id: SELLER,
+      date_approved: new Date().toISOString(),
+    })
+  }
+
+  async function issueCodes(orderId: string) {
+    const notes = await prisma.orderEvent.findMany({ where: { orderId, type: 'NOTE_ADDED' }, select: { metadata: true } })
+    return notes.flatMap((n) => ((n.metadata as { paymentIssues?: { code: string; expected?: number }[] } | null)?.paymentIssues ?? []))
+  }
+
+  /** What a partial payment in the store leaves: a captured row and the paid total (the link is retired apart). */
+  async function paidInStore(orderId: string, amount: number, paymentStatus: 'PARTIALLY_PAID' | 'PAID') {
+    await prisma.orderPayment.create({ data: { orderId, method: 'CASH', status: 'CAPTURED', amount, currency: 'ARS', paidAt: new Date() } })
+    await prisma.order.update({ where: { id: orderId }, data: { paidTotal: amount, paymentStatus } })
+    await retireOrderMpPaymentLinksService(orderId)
+  }
+
+  it('a partial payment in the store expires the pending link, and the next one is for the new balance', async () => {
+    const orderId = await order()
+    await getStorefrontMpPaymentLinkService(orderId, SUBDOMAIN)
+
+    const result = await addOrderPaymentService(ownerId, storeId, { orderId, payments: [{ method: 'CASH', amount: 40 }] })
+
+    expect(result.paymentStatus).toBe('PARTIALLY_PAID')
+    const link = (await prisma.orderPayment.findFirstOrThrow({ where: { orderId, method: 'MERCADOPAGO' } })).status
+    expect(link).toBe('CANCELLED')
+    expect(updated).toHaveLength(1)
+
+    await getStorefrontMpPaymentLinkService(orderId, SUBDOMAIN)
+    expect(created[1].items[0].unit_price).toBe(60)
+  })
+
+  it('the old link paid after a partial payment in the store leaves an OVERPAID note with the balance it owed', async () => {
+    const orderId = await order()
+    await getStorefrontMpPaymentLinkService(orderId, SUBDOMAIN)
+    await paidInStore(orderId, 40, 'PARTIALLY_PAID')
+    approved(9_100_101, orderId, 100)
+
+    await confirmStorefrontMpReturnService(orderId, SUBDOMAIN, '9100101')
+
+    const after = await prisma.order.findUniqueOrThrow({ where: { id: orderId } })
+    expect(after.paidTotal.toNumber()).toBe(140)
+    expect(await issueCodes(orderId)).toEqual([expect.objectContaining({ code: 'OVERPAID', expected: 60 })])
+  })
+
+  it('the old link paid after the order was paid in full in the store is noted too', async () => {
+    const orderId = await order()
+    await getStorefrontMpPaymentLinkService(orderId, SUBDOMAIN)
+    await paidInStore(orderId, 100, 'PAID')
+    approved(9_100_102, orderId, 100)
+
+    await confirmStorefrontMpReturnService(orderId, SUBDOMAIN, '9100102')
+
+    expect(await issueCodes(orderId)).toEqual([expect.objectContaining({ code: 'OVERPAID', expected: 0 })])
+  })
+
+  it('the new link for the balance, paid exactly, leaves no note', async () => {
+    const orderId = await order()
+    await getStorefrontMpPaymentLinkService(orderId, SUBDOMAIN)
+    await paidInStore(orderId, 40, 'PARTIALLY_PAID')
+    await getStorefrontMpPaymentLinkService(orderId, SUBDOMAIN)
+    approved(9_100_103, orderId, 60)
+
+    const result = await confirmStorefrontMpReturnService(orderId, SUBDOMAIN, '9100103')
+
+    expect(result.paid).toBe(true)
+    expect(await issueCodes(orderId)).toEqual([])
   })
 })
