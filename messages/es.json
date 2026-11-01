@@ -3655,7 +3655,8 @@
       "cancel": "Cancelar",
       "confirm": "Confirmar",
       "expand": "Expandir",
-      "collapse": "Contraer"
+      "collapse": "Contraer",
+      "viewDetails": "Ver detalle"
     },
     "mediaSelector": {
       "avatarTitle": "Cambiar Avatar",
@@ -4656,10 +4657,6 @@
     "detail": {
       "imagesTitle": "Imágenes",
       "tabVariants": "Variantes",
-      "tabShipping": "Envío / Digital",
-      "tabBranches": "Sucursales",
-      "tabActivity": "Actividad",
-      "comingSoon": "Próximamente",
       "detailsCardTitle": "Detalle",
       "productActivityTitle": "Actividad del producto",
       "variantActivityTitle": "Actividad de la variante",

@@ -451,10 +451,6 @@ export const PRODUCT_LIST_MESSAGES = {
 export const PRODUCT_DETAIL_MESSAGES = {
   IMAGES_TITLE: 'products.detail.imagesTitle',
   TAB_VARIANTS: 'products.detail.tabVariants',
-  TAB_SHIPPING: 'products.detail.tabShipping',
-  TAB_BRANCHES: 'products.detail.tabBranches',
-  TAB_ACTIVITY: 'products.detail.tabActivity',
-  COMING_SOON: 'products.detail.comingSoon',
   // Admin detail page — ProductDetailsCard
   DETAILS_CARD_TITLE: 'products.detail.detailsCardTitle',
   PRODUCT_ACTIVITY_TITLE: 'products.detail.productActivityTitle',

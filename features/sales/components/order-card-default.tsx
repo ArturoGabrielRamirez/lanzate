@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowUpRight, Printer, ShoppingBag } from 'lucide-react';
+import { Printer, ShoppingBag } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 
@@ -9,6 +9,7 @@ import { Badge } from '@/features/global/components/badge/badge';
 import { BaseCard, BaseCardContent, BaseCardExpandable, BaseCardFooter, BaseCardHeader } from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';
 import { ExpandToggleButton } from '@/features/global/components/button/expand-toggle-button';
+import { ViewDetailsButton } from '@/features/global/components/button/view-details-button';
 import { formatCurrency } from '@/features/global/utils/format-currency';
 import { ChannelBadge } from '@/features/sales/components/channel-badge';
 import { OfflineSaleIcon } from '@/features/sales/components/offline-sale-icon';
@@ -76,11 +77,7 @@ export function OrderCardDefault({ order, subdomain }: OrderCardDefaultProps) {
             <Printer className="h-4 w-4" />
           </a>
         </Button>
-        <Button variant="outline" size="icon-sm" aria-label={tRow('viewDetails')} tooltip={tRow('viewDetails')} asChild>
-          <Link href={detailHref}>
-            <ArrowUpRight className="h-4 w-4" />
-          </Link>
-        </Button>
+        <ViewDetailsButton href={detailHref} label={tRow('viewDetails')} />
         <ExpandToggleButton
           variant="outline"
           isExpanded={expanded}

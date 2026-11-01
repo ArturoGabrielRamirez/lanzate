@@ -1,14 +1,14 @@
 'use client';
 
-import { ArrowUpRight, Package } from 'lucide-react';
+import { Package } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { Avatar } from '@/features/global/components/avatar/avatar';
 import { Badge } from '@/features/global/components/badge/badge';
 import { BaseCard, BaseCardContent, BaseCardExpandable, BaseCardFooter, BaseCardHeader } from '@/features/global/components/base-card';
-import { Button } from '@/features/global/components/button/button';
 import { ExpandToggleButton } from '@/features/global/components/button/expand-toggle-button';
+import { ViewDetailsButton } from '@/features/global/components/button/view-details-button';
 import type { CropCoords } from '@/features/global/types/media.types';
 import { formatCurrency } from '@/features/global/utils/format-currency';
 import { PRODUCT_STATUS_MESSAGES } from '@/features/products/constants';
@@ -97,11 +97,7 @@ export function ProductCardDefault({ product, subdomain }: ProductCardDefaultPro
         </div>
       </BaseCardExpandable>
       <BaseCardFooter align="end">
-        <Button variant="outline" size="icon-sm" asChild>
-          <Link href={`/stores/${subdomain}/products/${product.id}`}>
-            <ArrowUpRight className="h-4 w-4" />
-          </Link>
-        </Button>
+        <ViewDetailsButton href={`/stores/${subdomain}/products/${product.id}`} />
         <ExpandToggleButton
           variant="outline"
           isExpanded={expanded}

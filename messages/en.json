@@ -3651,7 +3651,8 @@
       "cancel": "Cancel",
       "confirm": "Confirm",
       "expand": "Expand",
-      "collapse": "Collapse"
+      "collapse": "Collapse",
+      "viewDetails": "View details"
     },
     "mediaSelector": {
       "avatarTitle": "Change Avatar",
@@ -4646,10 +4647,6 @@
     "detail": {
       "imagesTitle": "Images",
       "tabVariants": "Variants",
-      "tabShipping": "Shipping / Digital",
-      "tabBranches": "Branches",
-      "tabActivity": "Activity",
-      "comingSoon": "Coming soon",
       "detailsCardTitle": "Details",
       "productActivityTitle": "Product's activity",
       "variantActivityTitle": "Product variant's activity",

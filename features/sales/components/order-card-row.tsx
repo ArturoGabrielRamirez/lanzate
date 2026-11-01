@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowUpRight, MoreHorizontal, Printer, ShoppingBag } from 'lucide-react';
+import { Eye, MoreHorizontal, Printer, ShoppingBag } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 
@@ -14,6 +14,7 @@ import {
 } from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';
 import { ExpandToggleButton } from '@/features/global/components/button/expand-toggle-button';
+import { ViewDetailsButton } from '@/features/global/components/button/view-details-button';
 import { IndustrialTableRow } from '@/features/global/components/industrial-table';
 import { ShortcutBadge } from '@/features/global/components/keyboard-shortcuts/shortcut-hint';
 import { Typography } from '@/features/global/components/typography/typography/typography';
@@ -127,7 +128,7 @@ export function OrderCardRow({ order, subdomain, isSelected = false }: OrderCard
             <DropDrawerSeparator />
             <DropDrawerGroup>
               <DropDrawerItem onClick={handleView}>
-                <ArrowUpRight className="h-4 w-4 mr-2" />
+                <Eye className="h-4 w-4 mr-2" />
                 {t('viewDetails')}
               </DropDrawerItem>
               <DropDrawerItem onSelect={() => window.open(printHref, '_blank')}>
@@ -158,19 +159,12 @@ export function OrderCardRow({ order, subdomain, isSelected = false }: OrderCard
 
         {/* View detail — always visible */}
         <div className="relative">
-          <Button
+          <ViewDetailsButton
+            href={detailHref}
+            label={t('viewDetails')}
             data-row-interactive="true"
-            size="icon-sm"
-            variant="outline"
-            aria-label={t('viewDetails')}
-            tooltip={t('viewDetails')}
             onClick={(event) => event.stopPropagation()}
-            asChild
-          >
-            <Link href={detailHref}>
-              <ArrowUpRight className="h-4 w-4" />
-            </Link>
-          </Button>
+          />
           {isSelected && <ShortcutBadge letter="↵" />}
         </div>
 
