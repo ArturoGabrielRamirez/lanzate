@@ -63,7 +63,11 @@ export function VariantStockAdjust({ variant, storeId, subdomain, productId, can
                 })}
               </p>
               <Button asChild onClick={close}>
-                <Link href={`/stores/${subdomain}/products/${productId}?${PRODUCT_DETAIL_TAB_PARAM}=${PRODUCT_DETAIL_TABS.BATCHES}`}>
+                {/* scroll={false}: it only changes the tab, the page stays where it is (on a phone it jumped to the top and the change was not noticed) */}
+                <Link
+                  href={`/stores/${subdomain}/products/${productId}?${PRODUCT_DETAIL_TAB_PARAM}=${PRODUCT_DETAIL_TABS.BATCHES}`}
+                  scroll={false}
+                >
                   {t("goToBatches")}
                 </Link>
               </Button>
