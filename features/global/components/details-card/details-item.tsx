@@ -53,13 +53,18 @@ export function DetailsItem({
       className={cn("group/row pl-0 pr-3 bg-transparent dark:bg-transparent", className)}
       suffix={
         <div className="flex items-center gap-1">
-          <div className="flex items-center gap-0.5 opacity-0 group-hover/row:opacity-100 transition-opacity">
+          {/* Shown on hover; on a touch screen there is no hover, so they are always shown */}
+          <div
+            data-slot="details-item-actions"
+            className="flex items-center gap-0.5 opacity-0 group-hover/row:opacity-100 pointer-coarse:opacity-100 transition-opacity"
+          >
+            {/* Placeholder that does nothing yet: not worth a slot on a touch screen */}
             <Button
               size="icon-sm"
               variant="ghost"
               disabled
               tooltip={viewTip}
-              className="size-6"
+              className="size-6 pointer-coarse:hidden"
             >
               <Eye className="size-3.5" />
             </Button>

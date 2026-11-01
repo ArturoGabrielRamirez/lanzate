@@ -61,3 +61,13 @@ describe('DetailsItem edit tooltip', () => {
     expect(screen.queryAllByText('Editar destacado')).toHaveLength(0);
   });
 });
+
+describe('DetailsItem actions on a touch screen', () => {
+  it('shows the edit pencil without needing a hover, which a touch screen does not have', () => {
+    const { container } = renderItem();
+    const actions = container.querySelector('[data-slot="details-item-actions"]')!;
+
+    expect(actions.className).toContain('opacity-0');
+    expect(actions.className).toContain('pointer-coarse:opacity-100');
+  });
+});
