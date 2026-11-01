@@ -17,11 +17,10 @@ import {
 import { Button } from '@/features/global/components/button/button';
 import { CopyButton } from '@/features/global/components/button/copy-button';
 import { ConfirmDialog } from '@/features/global/components/dialog/confirm-dialog';
-import { Typography } from '@/features/global/components/typography/typography/typography';
 import { useIsMobile } from '@/features/global/hooks/use-mobile';
-import { formatCurrency } from '@/features/global/utils/format-currency';
 import { deleteProductBySubdomainAction } from '@/features/products/actions/delete-product-by-subdomain.action';
 import { deleteVariantAction } from '@/features/products/actions/delete-variant.action';
+import { VariantPriceInlineEdit } from '@/features/products/components/admin-detail/variant-price-inline-edit';
 import { EditVariantDialog } from '@/features/products/components/variant-form/edit-variant-dialog';
 import {
   INVENTORY_STATUS_MESSAGES,
@@ -54,7 +53,7 @@ import { Link } from '@/i18n/navigation';
  * - last variant, has attributes          → "Delete variant" (deleteVariantAction), server converts the product to simple
  * - not the last variant                  → "Delete variant" (deleteVariantAction) → router.refresh()
  */
-export function VariantCardRow({ variant, storeId, productId, subdomain, isLastVariant, canDelete = true }: VariantCardRowProps) {
+export function VariantCardRow({ variant, storeId, productId, subdomain, isLastVariant, canDelete = true, canEdit = false }: VariantCardRowProps) {
   const t = useTranslations();
   const router = useRouter();
   const isMobile = useIsMobile();
@@ -149,9 +148,13 @@ export function VariantCardRow({ variant, storeId, productId, subdomain, isLastV
           }
           action={
             isMobile && (
-              <Typography variant="large" className="font-bold">
-                {formatCurrency(Number(variant.price))}
-              </Typography>
+              <VariantPriceInlineEdit
+                variantId={variant.id}
+                storeId={storeId}
+                price={Number(variant.price)}
+                canEdit={canEdit}
+                size="large"
+              />
             )
           }
           icon={
@@ -184,7 +187,12 @@ export function VariantCardRow({ variant, storeId, productId, subdomain, isLastV
         {/* Column 3: Price (desktop only) */}
         {!isMobile && (
           <BaseCardContent className="grow justify-center">
-            <span className="text-sm font-semibold">{formatCurrency(Number(variant.price))}</span>
+            <VariantPriceInlineEdit
+              variantId={variant.id}
+              storeId={storeId}
+              price={Number(variant.price)}
+              canEdit={canEdit}
+            />
           </BaseCardContent>
         )}
 
