@@ -10,6 +10,7 @@ import { describe, it, expect, mock, afterEach } from 'bun:test';
 
 import { render, screen, fireEvent, cleanup } from '@/__tests__/helpers/render-with-intl';
 import { Button } from '@/features/global/components/button/button';
+import { Link } from '@/i18n/navigation';
 
 afterEach(() => {
   cleanup();
@@ -25,13 +26,13 @@ describe('Button', () => {
   it('with asChild renders only the child, with the button classes and no <button> around it', () => {
     const { container } = render(
       <Button asChild variant="outline">
-        <a href="/destino">Ir</a>
+        <Link href="/destino">Ir</Link>
       </Button>,
     );
 
     expect(container.querySelector('button')).toBeNull();
     const link = screen.getByRole('link', { name: 'Ir' });
-    expect(link.getAttribute('href')).toBe('/destino');
+    expect(link.getAttribute('href')).toContain('/destino');
     expect(link.className).toContain('inline-flex');
     expect(link.className).toContain('cursor-pointer');
   });
@@ -40,9 +41,9 @@ describe('Button', () => {
     const onClick = mock(() => {});
     render(
       <Button asChild size="icon-sm" aria-label="Ver detalle" onClick={onClick}>
-        <a href="/destino">
+        <Link href="/destino">
           <svg />
-        </a>
+        </Link>
       </Button>,
     );
 
@@ -55,7 +56,7 @@ describe('Button', () => {
   it('with asChild draws the start icon inside the link', () => {
     render(
       <Button asChild startIcon={<svg data-testid="icon" />}>
-        <a href="/destino">Ir</a>
+        <Link href="/destino">Ir</Link>
       </Button>,
     );
 
@@ -65,7 +66,7 @@ describe('Button', () => {
   it('with asChild and disabled, announces it and cannot be clicked, since a link has no disabled', () => {
     render(
       <Button asChild disabled>
-        <a href="/destino">Ir</a>
+        <Link href="/destino">Ir</Link>
       </Button>,
     );
 
