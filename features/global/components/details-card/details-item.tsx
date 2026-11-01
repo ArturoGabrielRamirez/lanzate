@@ -1,9 +1,8 @@
 "use client";
 
-import { Eye, Pencil } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useState } from "react";
 
-import { Button } from "@/features/global/components/button/button";
 import { Item } from "@/features/global/components/item/item";
 import type { DetailsItemProps } from "@/features/global/types/details-card.types";
 import {
@@ -14,19 +13,19 @@ import {
 } from "@/features/shadcn/components/ui/tooltip";
 import { cn } from "@/features/shadcn/utils/cn";
 
+import type { ReactNode } from "react";
+
 export function DetailsItem({
   icon,
   iconVariant = "primary",
   label,
   value,
-  viewDetailTooltip,
   editTooltip,
   editTrigger,
   hideEditButton = false,
   className,
 }: DetailsItemProps) {
   const t = useTranslations('global.detailsItem');
-  const viewTip = viewDetailTooltip ?? t('viewDetailTooltip');
   const editTip = editTooltip ?? t('editTooltip');
   return (
     <Item
@@ -50,43 +49,57 @@ export function DetailsItem({
       className={cn("group/row pl-0 pr-3 bg-transparent dark:bg-transparent", className)}
       suffix={
         <div className="flex items-center gap-1">
-          <div className="flex items-center gap-0.5 opacity-0 group-hover/row:opacity-100 transition-opacity">
-            <Button
-              size="icon-sm"
-              variant="ghost"
-              disabled
-              tooltip={viewTip}
-              className="size-6"
-            >
-              <Eye className="size-3.5" />
-            </Button>
-            {!hideEditButton &&
-              (editTrigger ? (
-                <TooltipProvider>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <span className="inline-flex opacity-50 hover:opacity-100 transition-opacity">{editTrigger}</span>
-                    </TooltipTrigger>
-                    <TooltipContent><p>{editTip}</p></TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
-              ) : (
-                <Button
-                  size="icon-sm"
-                  variant="ghost"
-                  disabled
-                  tooltip={editTip}
-                  className="size-6"
-                >
-                  <Pencil className="size-3.5" />
-                </Button>
-              ))}
-          </div>
           <div className="text-sm font-medium text-foreground text-right opacity-70 transition-opacity group-hover/row:opacity-100">
             {value}
+          </div>
+          {/*
+            The pencil has its own fixed-width slot at the right edge, after the value, so the pencils
+            of all the rows line up in one column whatever the width of the value (and the values
+            line up too, with or without a pencil). Shown on hover; on a touch screen there is no
+            hover, so it is always shown. A row with no edit action has no pencil: a disabled one
+            that does nothing only suggests something that is not there.
+          */}
+          <div
+            data-slot="details-item-actions"
+            className="flex size-6 shrink-0 items-center justify-center opacity-0 transition-opacity group-hover/row:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100"
+          >
+            {!hideEditButton && editTrigger ? (
+              <EditTriggerTooltip tip={editTip}>{editTrigger}</EditTriggerTooltip>
+            ) : null}
           </div>
         </div>
       }
     />
+  );
+}
+
+/**
+ * The tooltip of an edit pencil that opens a dialog. It is open only while a mouse is over the
+ * pencil and closes when the pencil is pressed. Left to Radix it also opened when the pencil got
+ * focus, and the focus goes back to the pencil when the dialog closes, so the tooltip stayed open
+ * on top of the dialog (and on a touch screen there is no pointer to take away to close it).
+ */
+function EditTriggerTooltip({ tip, children }: { tip: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <TooltipProvider>
+      <Tooltip open={open}>
+        <TooltipTrigger asChild>
+          <span
+            className="inline-flex opacity-50 hover:opacity-100 transition-opacity"
+            onPointerEnter={(event) => {
+              if (event.pointerType === "mouse") setOpen(true);
+            }}
+            onPointerLeave={() => setOpen(false)}
+            onPointerDown={() => setOpen(false)}
+            onClickCapture={() => setOpen(false)}
+          >
+            {children}
+          </span>
+        </TooltipTrigger>
+        <TooltipContent><p>{tip}</p></TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
   );
 }
