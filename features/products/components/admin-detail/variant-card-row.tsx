@@ -145,17 +145,6 @@ export function VariantCardRow({ variant, storeId, productId, subdomain, isLastV
               ? `${t(PRODUCT_CARD_ROW_MESSAGES.BARCODE_LABEL)}: ${variant.barcode}`
               : variant.sku
           }
-          action={
-            isMobile && (
-              <VariantPriceInlineEdit
-                variantId={variant.id}
-                storeId={storeId}
-                price={Number(variant.price)}
-                canEdit={canEdit}
-                size="large"
-              />
-            )
-          }
           icon={
             <Avatar
               shape="square"
@@ -209,13 +198,16 @@ export function VariantCardRow({ variant, storeId, productId, subdomain, isLastV
           align={isMobile ? 'end' : 'center'}
           className={`gap-2 max-md:pt-0 ${isMobile ? 'w-full' : 'w-auto flex-none'}`}
         >
-          {/* Phone: the stock on the left of the row, the actions on the right */}
+          {/* Phone: the name and the SKU are above; here, in one row, the price, the stock and the actions */}
           {isMobile && (
-            <div className="mr-auto flex items-center gap-2">
-              <span className="text-xs text-muted-foreground">{t(PRODUCT_LIST_MESSAGES.COLUMN_STOCK)}</span>
-              <VariantStockAdjust variant={variant} storeId={storeId} subdomain={subdomain} productId={productId} canManageStock={canManageStock}>
-                <VariantStockDisplay variant={variant} />
-              </VariantStockAdjust>
+            <div className="mr-auto flex flex-wrap items-center gap-x-4 gap-y-1">
+              <VariantPriceInlineEdit variantId={variant.id} storeId={storeId} price={Number(variant.price)} canEdit={canEdit} />
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-muted-foreground">{t(PRODUCT_LIST_MESSAGES.COLUMN_STOCK)}</span>
+                <VariantStockAdjust variant={variant} storeId={storeId} subdomain={subdomain} productId={productId} canManageStock={canManageStock}>
+                  <VariantStockDisplay variant={variant} />
+                </VariantStockAdjust>
+              </div>
             </div>
           )}
           {/* DropDrawer — hidden on xl, shown on smaller screens */}
