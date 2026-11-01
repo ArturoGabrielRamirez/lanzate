@@ -229,9 +229,12 @@ export function ProductCardRow({
         </BaseCardContent>
 
         {/* Desktop xl: Col 4 — SKU */}
-        {/* Same height as the status and stock cells (h-11), so the column separators are inset the same */}
-        <BaseCardContent className="items-center gap-2 justify-center hidden xl:flex h-11 py-0">
+        {/* Same height as the status and stock cells (h-11), so the column separators are inset the same.
+            The SKU sits on the left and the copy button on the right edge, so both line up in every row
+            whatever the length of the SKU (centering the pair made the button shift from row to row) */}
+        <BaseCardContent className="items-center gap-2 hidden xl:flex h-11 py-0">
           <Item
+            className="w-full"
             variant="ghost"
             padding="none"
             label={firstVariantSku ?? "—"}

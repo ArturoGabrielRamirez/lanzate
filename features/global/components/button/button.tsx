@@ -1,3 +1,4 @@
+import { Slot, Slottable } from "@radix-ui/react-slot";
 import * as React from "react";
 
 import { ShortcutBadge } from "@/features/global/components/keyboard-shortcuts/shortcut-hint";
@@ -27,9 +28,10 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       canGlow,
       shortcutKey,
       hideTextOnMobile,
+      disabled,
       children,
 
-      asChild: _asChild,
+      asChild = false,
       ...props
     },
     ref,
@@ -91,9 +93,12 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     const baseClasses = buttonVariants({ variant, size, className: undefined });
     const variantClasses = getVariantClasses();
 
-    const isDisabled = isLoading || props.disabled;
+    const isDisabled = isLoading || disabled;
+    // asChild: the button's look and behaviour go onto its only child (a Link, an <a>) instead of
+    // wrapping it in a <button>, so there is a single interactive element with the right role
+    const Comp = asChild ? Slot : "button";
     const button = (
-      <button
+      <Comp
         ref={ref}
         className={cn(
           baseClasses,
@@ -102,8 +107,11 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
           className,
           variantClasses,
           rounded && "rounded-full",
+          asChild && isDisabled && "pointer-events-none opacity-50",
         )}
-        disabled={isDisabled}
+        // <a> has no `disabled`: it is announced with aria-disabled and cannot be clicked (see className)
+        disabled={asChild ? undefined : isDisabled}
+        aria-disabled={asChild && isDisabled ? true : undefined}
         style={
           isDisabled && tooltip && !noTooltip
             ? { pointerEvents: "auto" }
@@ -115,11 +123,17 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         {!isLoading && startIcon && (
           <span className={cn("mr-2", hideTextOnMobile && "max-md:mr-0")}>{startIcon}</span>
         )}
-        {hideTextOnMobile ? <span className="max-md:hidden">{children}</span> : children}
+        {asChild ? (
+          <Slottable>{children}</Slottable>
+        ) : hideTextOnMobile ? (
+          <span className="max-md:hidden">{children}</span>
+        ) : (
+          children
+        )}
         {!isLoading && endIcon && (
           <span className={cn("ml-2", hideTextOnMobile && "max-md:ml-0")}>{endIcon}</span>
         )}
-      </button>
+      </Comp>
     );
 
     const rendered =

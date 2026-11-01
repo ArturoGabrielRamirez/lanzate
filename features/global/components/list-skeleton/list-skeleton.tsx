@@ -40,7 +40,7 @@ function ListSkeleton({
                                 {Array.from({ length: Math.max(columns - 2, 0) }).map((_, cell) => (
                                     <div key={cell} className={cn("hidden items-center justify-center self-stretch border-l border-border px-3", middleCells?.[cell] ?? "md:flex")}>
                                         {middleKinds?.[cell] === "text-button" ? (
-                                            <div className="flex items-center gap-3">
+                                            <div className="flex w-full items-center justify-between gap-3">
                                                 <div className="flex flex-col gap-1.5">
                                                     <Skeleton className="h-4 w-24" />
                                                     <Skeleton className="h-3 w-12" />
