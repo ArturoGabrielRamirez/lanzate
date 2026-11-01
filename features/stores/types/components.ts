@@ -78,6 +78,11 @@ export interface StoreHeaderBarProps {
     notificationsData?: import('@/features/stores/types/notifications.types').StoreNotificationsData;
 }
 
+export interface CreateStoreFormContentProps {
+    /** Called once the store was created, before the form is reset: its logo and banner are kept. */
+    onCreated?: () => void;
+}
+
 export interface StoreHeaderVisualProps {
     store: SerializedStore;
     isOwner?: boolean;

@@ -237,6 +237,8 @@ export interface CreateProductFormContentProps {
   onGoBack: () => void;
   /** Callback to close the popup entirely */
   onCancel: () => void;
+  /** Called once the product was created, before the dialog closes: its images are kept. */
+  onCreated?: () => void;
 }
 
 /**
