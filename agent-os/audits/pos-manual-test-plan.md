@@ -992,6 +992,22 @@ Detalle: `agent-os/audits/sales-full-audit-2026-10-28.md`, punto A5 (notas del p
 
 ---
 
+## Auditoría 2026-10-28 · A4 (moneda) — Un pago de Mercado Pago en otra moneda no se suma como si fueran pesos
+
+Detalle: `agent-os/audits/sales-full-audit-2026-10-28.md`, punto A4 y el bajo de la moneda.
+
+**Preparación:** una tienda con Mercado Pago conectado (sandbox). Un pago en otra moneda es difícil de conseguir con una cuenta argentina: si el sandbox no lo deja, MC.1 a MC.3 los cubren `verify-pos-mp-payments.service.test.ts`, `get-pos-mp-transfer-candidates.service.test.ts` y `mp-payments-block1.integration.test.ts`. MC.4 y MC.5 se pueden probar siempre.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| MC.1 | Segundo pago en otra moneda | Pedido online ya pagado por Mercado Pago; que llegue un segundo pago aprobado del mismo pedido en otra moneda | El pedido sigue con lo cobrado de antes (no suma el segundo pago); la línea de tiempo tiene una sola nota y el dueño recibe "Un pago llegó en USD y no se registró…" | |
+| MC.2 | POS con pago en otra moneda | En el POS, cobrá con un número de pago de Mercado Pago que esté en otra moneda | La venta no se guarda y sale "El pago de Mercado Pago está en otra moneda. La venta solo acepta pesos." | |
+| MC.3 | Transferencias recibidas | Que llegue a la cuenta una transferencia en otra moneda y abrí "Transferencias recibidas" en el POS | No aparece en la lista; las transferencias en pesos sí | |
+| MC.4 | Pago en pesos en el POS | Cobrá con QR o con una transferencia en pesos de la lista | La venta se guarda normal | |
+| MC.5 | Segundo pago en pesos | Pedido online ya pagado; pagá el mismo link otra vez en pesos | Se registra el segundo pago con la nota "devolvé uno", como antes | |
+
+---
+
 ## Cruce POS ↔ tienda online
 
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |

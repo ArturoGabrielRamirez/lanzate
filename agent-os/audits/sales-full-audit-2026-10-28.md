@@ -110,7 +110,7 @@ Los bajos son una línea cada uno y empiezan con el ícono de su estado.
 | M23 | ⏳ El aviso dice "reactivá el pedido", pero no existe esa acción: agregarla o cambiar el texto. |
 | M29 | ⏳ Decidir un paso atrás para un "retirado/entregado" marcado por error y para un envío que vuelve al local. |
 | M5, M21, M29 | ⏳ Limpieza: sacar `QUOTE` y sus columnas del schema; garantía en la base del `@@unique` de medios de pago; `validateFulfillmentSubStatus` sin uso. |
-| Bajos | 20 pendientes y 1 parcial (la moneda en dos caminos de Mercado Pago). Ver la sección de bajos. |
+| Bajos | 20 pendientes. Ver la sección de bajos. |
 
 ### Qué queda: probar
 
@@ -438,8 +438,10 @@ Lo bueno: el token del vendedor se usa solo en el servidor, por tienda y sin cac
 > - Un segundo pago aprobado se registra con una nota "devolvé uno".
 >
 > **Notas:**
-> - ⏳ **Hallazgo (2026-10-31):** ese segundo pago se graba con la moneda que venga, sin controlarla (`apply-mp-payment-to-order.service.ts:191-198`; ver el bajo de la moneda).
-> - 🧪 **Falta probar:** en el sandbox de Mercado Pago.
+> - ✅ **Hallazgo (2026-10-31), resuelto (2026-11-01):** ese segundo pago se grababa con la moneda que viniera, sin controlarla. Ahora, si viene en otra moneda, no se graba ni se suma a lo cobrado: queda una sola nota `CURRENCY_MISMATCH` con aviso al dueño, como en el primer pago (`isOtherCurrency` en `apply-mp-payment-to-order.service.ts`). En pesos se graba con la moneda de la fila, no con la que mande MP. Ver el bajo de la moneda.
+> - 🧪 **Falta probar:** en el sandbox de Mercado Pago, y la moneda en la sección MC del plan manual.
+>
+> **Tests (moneda):** `mp-payments-block1.integration.test.ts` (segundo pago en USD: no crea fila, `paidTotal` sigue igual, una sola nota aunque el aviso se repita).
 
 - **Técnico:** `find-order-payment-by-mp-id.data.ts` usa `findFirst` con un `OR` (`mpPaymentId` o `external_reference`), sin orden ni prioridad. `process-mp-order-payment-webhook.service.ts:145` conserva el `mpPaymentId` viejo con `orderPayment.mpPaymentId ?? nuevo`.
   - El intento 1 se rechaza: la fila queda FAILED con el id 111.
@@ -1048,7 +1050,12 @@ Cada línea empieza con su estado. "Verificado 2026-10-31" quiere decir que se v
 - ✅ La devolución por la API de Mercado Pago admite una sola por orden, devuelve siempre el total y puede duplicarse con doble clic. *Resuelto con A1-MP (2026-10-31):* parciales, varias por pago, con clave de idempotencia; el segundo clic recibe "ya hay una devolución en curso".
 - ⏳ Cambiar un pago a Mercado Pago no tiene vuelta atrás. *Verificado 2026-10-31:* `change-order-payment-method.service.ts:69` rechaza cambiar un pago que ya es de Mercado Pago.
 - ⏳ Los medios propios (OTHER) cobran recargo en la tienda pero no en el POS. *Verificado 2026-10-31:* `buildSurchargeConfigs` (`payment-surcharge.ts:59`) saltea los medios con `customKey`; la tienda usa el recargo del medio elegido tal cual.
-- ◐ No se verifica la moneda. El aviso de Mercado Pago sí la controla desde C2 (`CURRENCY_MISMATCH`). **Hallazgo (2026-10-31):** quedan dos caminos sin control: la verificación de pagos de Mercado Pago del POS (`verify-pos-mp-payments.service.ts`, mira estado y monto) y el segundo pago aprobado de un pedido ya cobrado (`apply-mp-payment-to-order.service.ts:191-198`, lo graba con la moneda que venga).
+- ✅ No se verifica la moneda. El aviso de Mercado Pago sí la controla desde C2 (`CURRENCY_MISMATCH`). **Hallazgo (2026-10-31):** quedaban dos caminos sin control: la verificación de pagos de Mercado Pago del POS y el segundo pago aprobado de un pedido ya cobrado. *Resuelto (2026-11-01, con A4):*
+  - el segundo pago en otra moneda no se graba, solo se anota (ver A4);
+  - el POS rechaza un pago de Mercado Pago que no esté en pesos (`CURRENCY_MISMATCH` en `verify-pos-mp-payments.service.ts`, mensaje "está en otra moneda"); offline queda como aviso `MP_NOT_VERIFIED`, como los demás motivos;
+  - "Transferencias recibidas" ya no ofrece transferencias en otra moneda (`get-pos-mp-transfer-candidates.service.ts`);
+  - la moneda del POS es una constante (`POS_PAYMENT_CURRENCY`, ARS), la misma que graba `add-order-payment.data.ts`. Supuesto: no hay moneda por tienda; todo el POS cobra en pesos.
+  - Tests: `verify-pos-mp-payments.service.test.ts` y `get-pos-mp-transfer-candidates.service.test.ts`. Prueba manual: sección MC.
 - ⏸️ El fiado cuenta como "pagado". Fuera de alcance mientras cuenta corriente esté pausada (2026-10-30).
 - ⏳ `maximumOrderAmount` y `allowGuestCheckout` existen en la configuración pero no hacen nada. *Verificado 2026-10-31:* solo están en `prisma/schema.prisma:658-659`; ningún código los lee ni hay pantalla.
 
