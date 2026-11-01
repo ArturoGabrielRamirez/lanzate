@@ -1,4 +1,4 @@
-# Contexto para Horacio (y su IA): qué se tocó entre v0.105.53 y v0.105.62, y por qué hay un barrido de integridad
+# Contexto para Horacio (y su IA): qué se tocó entre v0.105.53 y v0.105.64, y por qué hay un barrido de integridad
 
 Escrito el 2026-11-01 por Arturo y Claude. Está pensado para que lo lean Horacio y su asistente **antes de mergear o de tocar** flujos de compra, caja, stock o la tienda pública, y así evitar choques y dar el contexto que su IA quizás no encontró en el código. Si algo de acá contradice lo que ves en `dev`, manda `dev`: avisar.
 
@@ -25,7 +25,7 @@ Escrito el 2026-11-01 por Arturo y Claude. Está pensado para que lo lean Horaci
 | v0.105.61 | `feature/inventory-adjust-by-quantity` | **Sumar/restar stock** desde la tabla de variantes (`adjustInventoryAction`); tabla de lotes como tarjetas en celular. |
 | v0.105.62 | `refactor/product-form-stock-by-adjustment` | **Guardar el formulario de producto ya no puede mover el stock** de una variante que ya tiene. |
 | v0.105.63 | `audit/data-integrity-sweep` | Solo documentos: este y el barrido de integridad. |
-| (próxima) | `fix/simple-product-variant-id` | **Editar el SKU de un producto simple ya no crea otra variante**: el formulario manda el `id` de la variante (antes solo el SKU, y el servidor lo tomaba por una variante nueva, archivaba la vieja y ponía todo el stock en la sucursal principal). Toca `map-product-to-form-state`, `map-form-state-to-update-input` y `update-full-product.data` (nuevo `findExistingVariant`). |
+| v0.105.64 | `fix/simple-product-variant-id` | **Editar el SKU de un producto simple ya no crea otra variante**: el formulario manda el `id` de la variante (antes solo el SKU, y el servidor lo tomaba por una variante nueva, archivaba la vieja y ponía todo el stock en la sucursal principal). Toca `map-product-to-form-state`, `map-form-state-to-update-input` y `update-full-product.data` (nuevo `findExistingVariant`). |
 
 Detalle de cada una en `agent-os/refactor-log.md` (la columna de versión coincide con esta tabla).
 
