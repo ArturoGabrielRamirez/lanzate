@@ -47,7 +47,8 @@ export function VariantStockAdjust({ variant, storeId, subdomain, productId, can
       {children}
       <PopoverDrawer
         title={variant.tracksExpiry ? t("batchesTitle") : t("title")}
-        closeLabel={t("close")}
+        // The adjust form has its own Cancel; only the notice, which has no button of its own, needs the close one
+        closeLabel={variant.tracksExpiry ? t("close") : undefined}
         contentClassName="w-80"
         trigger={pencil}
       >

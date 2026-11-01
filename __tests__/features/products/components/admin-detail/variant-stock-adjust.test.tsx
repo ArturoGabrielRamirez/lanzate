@@ -89,6 +89,14 @@ describe('VariantStockAdjust', () => {
     expect(screen.getByText('Pasa de 10 a 15')).toBeDefined();
   });
 
+  it('has a single Cancel in the adjust form: the panel does not add a second close button', async () => {
+    renderAdjust();
+    fireEvent.click(screen.getByRole('button', { name: 'Ajustar stock' }));
+    await screen.findByRole('button', { name: 'Guardar ajuste' });
+
+    expect(screen.getAllByRole('button', { name: 'Cancelar' })).toHaveLength(1);
+  });
+
   it('sends the difference with its sign: units out are negative', async () => {
     renderAdjust();
     fireEvent.click(screen.getByRole('button', { name: 'Ajustar stock' }));

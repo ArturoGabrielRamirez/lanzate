@@ -7,7 +7,6 @@ import { useOptimistic, useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
 import { Avatar } from '@/features/global/components/avatar/avatar';
-import { Badge } from '@/features/global/components/badge/badge';
 import {
   BaseCard,
   BaseCardContent,
@@ -22,16 +21,17 @@ import { deleteProductBySubdomainAction } from '@/features/products/actions/dele
 import { deleteVariantAction } from '@/features/products/actions/delete-variant.action';
 import { VariantPriceInlineEdit } from '@/features/products/components/admin-detail/variant-price-inline-edit';
 import { VariantStockAdjust } from '@/features/products/components/admin-detail/variant-stock-adjust';
+import { VariantStockDisplay } from '@/features/products/components/admin-detail/variant-stock-display';
 import { EditVariantDialog } from '@/features/products/components/variant-form/edit-variant-dialog';
 import {
-  INVENTORY_STATUS_MESSAGES,
   PRODUCT_CARD_ROW_MESSAGES,
   PRODUCT_ERROR_MESSAGES,
+  PRODUCT_LIST_MESSAGES,
   PRODUCT_SUCCESS_MESSAGES,
   VARIANT_DETAIL_MESSAGES,
 } from '@/features/products/constants';
 import type { VariantCardRowProps } from '@/features/products/types/components';
-import { getInventoryStatus, isSimpleProductVariant } from '@/features/products/utils';
+import { isSimpleProductVariant } from '@/features/products/utils';
 import {
   DropDrawer,
   DropDrawerContent,
@@ -40,7 +40,6 @@ import {
   DropDrawerSeparator,
   DropDrawerTrigger,
 } from '@/features/shadcn/components/ui/dropdrawer';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/features/shadcn/components/ui/tooltip';
 import { Link } from '@/i18n/navigation';
 
 /**
@@ -59,7 +58,6 @@ export function VariantCardRow({ variant, storeId, productId, subdomain, isLastV
   const router = useRouter();
   const isMobile = useIsMobile();
 
-  const inventoryStatus = getInventoryStatus(variant.totalStock);
   const isSimple = isSimpleProductVariant(isLastVariant, variant.attributeValues);
 
   const variantLabel =
@@ -197,43 +195,18 @@ export function VariantCardRow({ variant, storeId, productId, subdomain, isLastV
           </BaseCardContent>
         )}
 
-        {/* Column 4: Stock (desktop only) */}
-        {!isMobile && (
+        {/* Column 4: Stock. On a phone it is a line of its own under the name, with its label */}
+        {!isMobile ? (
           <BaseCardContent className="grow items-center justify-center">
             <VariantStockAdjust variant={variant} storeId={storeId} subdomain={subdomain} productId={productId} canManageStock={canManageStock}>
-            {!variant.isStockTracked ? (
-              <span className="text-sm text-muted-foreground">{t(INVENTORY_STATUS_MESSAGES.UNLIMITED)}</span>
-            ) : inventoryStatus === 'OUT_OF_STOCK' ? (
-              <Badge variant="danger" size="sm">
-                {t(INVENTORY_STATUS_MESSAGES.OUT_OF_STOCK)}
-              </Badge>
-            ) : inventoryStatus === 'LOW_STOCK' ? (
-              <Badge variant="outline" size="sm">
-                {t(INVENTORY_STATUS_MESSAGES.LOW_STOCK)} ({variant.totalStock})
-              </Badge>
-            ) : (
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <span className="cursor-default text-sm text-foreground underline decoration-dotted">
-                      {variant.totalStock} uds.
-                    </span>
-                  </TooltipTrigger>
-                  {variant.inventory.length > 0 && (
-                    <TooltipContent side="left">
-                      <div className="flex flex-col gap-1">
-                        {variant.inventory.map((inv) => (
-                          <div key={inv.branchName} className="flex justify-between gap-4">
-                            <span className="text-muted-foreground">{inv.branchName}</span>
-                            <span className="font-medium">{inv.quantity} uds.</span>
-                          </div>
-                        ))}
-                      </div>
-                    </TooltipContent>
-                  )}
-                </Tooltip>
-              </TooltipProvider>
-            )}
+              <VariantStockDisplay variant={variant} />
+            </VariantStockAdjust>
+          </BaseCardContent>
+        ) : (
+          <BaseCardContent className="max-md:pt-0 flex-row items-center justify-between gap-3">
+            <span className="text-xs text-muted-foreground">{t(PRODUCT_LIST_MESSAGES.COLUMN_STOCK)}</span>
+            <VariantStockAdjust variant={variant} storeId={storeId} subdomain={subdomain} productId={productId} canManageStock={canManageStock}>
+              <VariantStockDisplay variant={variant} />
             </VariantStockAdjust>
           </BaseCardContent>
         )}
