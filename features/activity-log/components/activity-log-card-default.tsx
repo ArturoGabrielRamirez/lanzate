@@ -1,6 +1,5 @@
 'use client';
 
-import { ArrowUpRight } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 
@@ -17,10 +16,9 @@ import {
   BaseCardFooter,
   BaseCardHeader,
 } from '@/features/global/components/base-card';
-import { Button } from '@/features/global/components/button/button';
 import { ExpandToggleButton } from '@/features/global/components/button/expand-toggle-button';
+import { ViewDetailsButton } from '@/features/global/components/button/view-details-button';
 import { formatTimeAgo } from '@/features/global/utils/date-formatting';
-import { Link } from '@/i18n/navigation';
 
 export function ActivityLogCardDefault({ entry, subdomain }: ActivityLogEntryCardDefaultProps) {
   const t = useTranslations('activityLog');
@@ -84,11 +82,7 @@ export function ActivityLogCardDefault({ entry, subdomain }: ActivityLogEntryCar
       </BaseCardExpandable>
       <BaseCardFooter align="end">
         {entityHref && (
-          <Button variant="outline" size="icon-sm" aria-label={t('viewDetailTooltip')} tooltip={t('viewDetailTooltip')} asChild>
-            <Link href={entityHref}>
-              <ArrowUpRight className="h-4 w-4" />
-            </Link>
-          </Button>
+          <ViewDetailsButton href={entityHref} label={t('viewDetailTooltip')} />
         )}
         <ExpandToggleButton
           variant="outline"

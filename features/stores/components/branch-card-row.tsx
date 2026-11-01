@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRightLeft, ArrowUpRight, Calendar, Edit, Mail, MapPin, MoreHorizontal, Phone, Star, Store, Trash2 } from "lucide-react";
+import { ArrowRightLeft, Calendar, Edit, Eye, Mail, MapPin, MoreHorizontal, Phone, Star, Store, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
@@ -15,6 +15,7 @@ import {
 } from "@/features/global/components/base-card";
 import { Button } from "@/features/global/components/button/button";
 import { ExpandToggleButton } from "@/features/global/components/button/expand-toggle-button";
+import { ViewDetailsButton } from "@/features/global/components/button/view-details-button";
 import { IndustrialTableRow } from "@/features/global/components/industrial-table";
 import { WithShortcut } from "@/features/global/components/keyboard-shortcuts/shortcut-hint";
 import { Typography } from "@/features/global/components/typography/typography/typography";
@@ -53,7 +54,8 @@ export function BranchCardRow({ branch, storeId, subdomain, canManageStock = tru
     const [expanded, setExpanded] = useState(false);
     const [isSettingMain, startSetMainTransition] = useTransition();
 
-    const detailHref = `/${locale}/stores/${subdomain}/operations/branches/${branch.id}`;
+    const detailPath = `/stores/${subdomain}/operations/branches/${branch.id}` as const;
+    const detailHref = `/${locale}${detailPath}`;
     const createdAt = Intl.DateTimeFormat("ES-ar", {}).format(branch.createdAt);
 
     function handleSetMain() {
@@ -169,7 +171,7 @@ export function BranchCardRow({ branch, storeId, subdomain, canManageStock = tru
                             <DropDrawerGroup>
                                 <DropDrawerItem asChild>
                                     <Link href={detailHref}>
-                                        <ArrowUpRight className="h-4 w-4 mr-2" />
+                                        <Eye className="h-4 w-4 mr-2" />
                                         {t('viewDetailAria')}
                                     </Link>
                                 </DropDrawerItem>
@@ -266,19 +268,12 @@ export function BranchCardRow({ branch, storeId, subdomain, canManageStock = tru
                     </div>
 
                     {/* View detail — always visible */}
-                    <Button
-                        variant="outline"
-                        size="icon-sm"
-                        aria-label={t('viewDetailAria')}
-                        tooltip={t('viewDetailAria')}
-                        asChild
+                    <ViewDetailsButton
+                        href={detailPath}
+                        label={t('viewDetailAria')}
                         data-row-interactive="true"
                         onClick={(e) => e.stopPropagation()}
-                    >
-                        <Link href={detailHref}>
-                            <ArrowUpRight className="h-4 w-4" />
-                        </Link>
-                    </Button>
+                    />
 
                     {/* Mobile: expand chevron — always rightmost */}
                     <ExpandToggleButton

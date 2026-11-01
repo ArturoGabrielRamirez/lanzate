@@ -2,7 +2,7 @@
 
 import { Duplicate } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { ArrowRightLeft, ArrowUpRight, Edit2, MoreHorizontal, Package, Trash2 } from 'lucide-react';
+import { ArrowRightLeft, Edit2, Eye, MoreHorizontal, Package, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useOptimistic, useState, useTransition } from 'react';
 import { toast } from 'sonner';
@@ -18,6 +18,7 @@ import {
 import { Button } from '@/features/global/components/button/button';
 import { CopyButton } from '@/features/global/components/button/copy-button';
 import { ExpandToggleButton } from '@/features/global/components/button/expand-toggle-button';
+import { ViewDetailsButton } from '@/features/global/components/button/view-details-button';
 import { ConfirmDialog } from '@/features/global/components/dialog/confirm-dialog';
 import { IndustrialTableRow } from '@/features/global/components/industrial-table';
 import { Item } from '@/features/global/components/item/item';
@@ -272,7 +273,7 @@ export function ProductCardRow({
               <DropDrawerSeparator />
               <DropDrawerGroup>
                 <DropDrawerItem onClick={handleView}>
-                  <ArrowUpRight className="h-4 w-4 mr-2" />
+                  <Eye className="h-4 w-4 mr-2" />
                   {t('products.cardRow.viewDetails')}
                 </DropDrawerItem>
                 {canEdit && (
@@ -387,21 +388,12 @@ export function ProductCardRow({
           </div>
 
           {/* Siempre visible: View Detail */}
-          <Button
-            asChild
-            size="icon-sm"
-            variant="outline"
+          <ViewDetailsButton
+            href={`/stores/${subdomain}/products/${product.id}`}
+            label={t('products.cardRow.viewDetails')}
             data-row-interactive="true"
-            tooltip={t('products.cardRow.viewDetails')}
-            aria-label={t('products.cardRow.viewDetails')}
-          >
-            <Link
-              href={`/stores/${subdomain}/products/${product.id}`}
-              onClick={(event) => event.stopPropagation()}
-            >
-              <ArrowUpRight className="h-4 w-4" />
-            </Link>
-          </Button>
+            onClick={(event) => event.stopPropagation()}
+          />
 
           {/* Siempre visible: Expand (útil en desktop también para ver variantes) */}
           <ExpandToggleButton

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRightLeft, ArrowUpRight, Calendar, Edit, Mail, MoreHorizontal, Phone, Star, Store, Trash2 } from "lucide-react";
+import { ArrowRightLeft, Calendar, Edit, Mail, MoreHorizontal, Phone, Star, Store, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
@@ -16,6 +16,7 @@ import {
 } from "@/features/global/components/base-card";
 import { Button } from "@/features/global/components/button/button";
 import { ExpandToggleButton } from "@/features/global/components/button/expand-toggle-button";
+import { ViewDetailsButton } from "@/features/global/components/button/view-details-button";
 import { Typography } from "@/features/global/components/typography/typography/typography";
 import { TransferStockDialog } from "@/features/products/components/inventory/transfer-stock-dialog";
 import {
@@ -52,7 +53,8 @@ export function BranchCardDefault({ branch, storeId, subdomain, canManageStock =
     const [expanded, setExpanded] = useState(false);
     const [isSettingMain, startSetMainTransition] = useTransition();
 
-    const detailHref = `/${locale}/stores/${subdomain}/operations/branches/${branch.id}`;
+    const detailPath = `/stores/${subdomain}/operations/branches/${branch.id}` as const;
+    const detailHref = `/${locale}${detailPath}`;
 
     function handleSetMain() {
         startSetMainTransition(async () => {
@@ -254,17 +256,7 @@ export function BranchCardDefault({ branch, storeId, subdomain, canManageStock =
                         </div>
 
                         {/* Nav button — always visible */}
-                        <Button
-                            variant="outline"
-                            size="icon-sm"
-                            aria-label={t('viewDetailAria')}
-                            tooltip={t('viewDetailAria')}
-                            asChild
-                        >
-                            <Link href={detailHref}>
-                                <ArrowUpRight className="h-4 w-4" />
-                            </Link>
-                        </Button>
+                        <ViewDetailsButton href={detailPath} label={t('viewDetailAria')} />
 
                         {/* Expand toggle — always rightmost */}
                         <ExpandToggleButton
