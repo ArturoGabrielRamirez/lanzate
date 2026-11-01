@@ -65,7 +65,7 @@ function ListSkeleton({
                     </div>
                 </IndustrialTableShell>
             </div>
-            <div className="mt-auto border-t border-border/40 pt-4">{pagination}</div>
+            <div className="mt-auto">{pagination}</div>
         </div>
     )
 }
