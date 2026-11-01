@@ -2,6 +2,7 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 
 import type { PrismaTransactionClient } from '@/features/global/types'
 import { restockBatchInventory } from '@/features/product-expiry/utils/deduct-batch-inventory-fifo'
+import { isStockTracked } from '@/features/products/utils/is-stock-tracked'
 import type { RestockOrderInventoryInput } from '@/features/sales/types'
 
 
@@ -92,7 +93,7 @@ export async function restockOrderInventoryData(
 
   for (const item of sortedItems) {
     const variant = variantById.get(item.variantId)
-    if (!variant || !(variant.product.trackInventory && variant.trackInventory)) continue
+    if (!variant || !isStockTracked({ productTrackInventory: variant.product.trackInventory, variantTrackInventory: variant.trackInventory })) continue
 
     const deducted = deductedByItem.get(item.orderItemId)
     if (!deducted) continue

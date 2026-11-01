@@ -11,6 +11,7 @@ import { Text } from "@/features/global/components/typography/text/text";
 import { formatCurrency } from "@/features/global/utils/format-currency";
 import { ProductPricingChangeBadge } from "@/features/products/components/admin-detail/product-pricing-change-badge";
 import { ProductSalesChart } from "@/features/products/components/admin-detail/product-sales-chart";
+import { INVENTORY_STATUS_MESSAGES } from "@/features/products/constants";
 import type { ProductPricingCardProps } from "@/features/products/types/components";
 import { buildPlaceholderDays } from "@/features/products/utils";
 
@@ -19,6 +20,7 @@ export async function ProductPricingCard({
   salesStats,
 }: ProductPricingCardProps) {
   const t = await getTranslations('products.pricingCard');
+  const tStatus = await getTranslations();
   const { min, max } = product.priceRange;
   const isSinglePrice = min === max;
   const variantCount = product.variants.length;
@@ -67,7 +69,7 @@ export async function ProductPricingCard({
           <StatTile
             icon={<Package className="size-5" />}
             label={t('totalStock')}
-            value={product.totalStock}
+            value={product.hasTrackedStock ? product.totalStock : tStatus(INVENTORY_STATUS_MESSAGES.UNLIMITED)}
             tooltip={t('totalStockTooltip')}
             highlight
           />

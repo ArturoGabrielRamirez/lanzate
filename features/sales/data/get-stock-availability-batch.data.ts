@@ -2,6 +2,7 @@ import { Prisma } from '@prisma/client'
 
 import { getUnsellableBatchQuantitiesData } from '@/features/product-expiry/data/get-unsellable-batch-quantities.data'
 import { computeSellableStock } from '@/features/product-expiry/utils/plan-batch-movements'
+import { isStockTracked } from '@/features/products/utils/is-stock-tracked'
 import type { PosStockAvailability } from '@/features/sales/types/order-stock.types'
 import { prisma } from '@/lib/prisma'
 
@@ -46,7 +47,7 @@ export async function getStockAvailabilityBatchData(
   for (const variant of variants) {
     const stock = stockById.get(variant.id) ?? 0
     const reserved = reservedById.get(variant.id) ?? 0
-    const tracked = variant.product.trackInventory && variant.trackInventory
+    const tracked = isStockTracked({ productTrackInventory: variant.product.trackInventory, variantTrackInventory: variant.trackInventory })
     const unsellable = lots.get(variant.id)
     const sellable = computeSellableStock({ stock, reserved, held: unsellable?.held ?? 0, expired: unsellable?.expired ?? 0 })
     result[variant.id] = { tracked, stock, reserved, ...sellable }

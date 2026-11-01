@@ -28,6 +28,7 @@ import { ProductExpiryToggle } from "@/features/products/components/admin-detail
 import { EditProductForm } from "@/features/products/components/edit-form";
 import {
   PRODUCT_CARD_ROW_MESSAGES,
+  INVENTORY_STATUS_MESSAGES,
   PRODUCT_DETAIL_MESSAGES,
   PRODUCT_FORM_STEPS,
   PRODUCT_LIST_MESSAGES,
@@ -89,7 +90,7 @@ export async function ProductDetailsCard({ product, activitySlot }: ProductDetai
       entityTitle={product.name}
       entitySubtitle={product.description}
       metaLabel={t(PRODUCT_DETAIL_MESSAGES.TOTAL_STOCK)}
-      metaValue={`${product.totalStock} u.`}
+      metaValue={product.hasTrackedStock ? `${product.totalStock} u.` : t(INVENTORY_STATUS_MESSAGES.UNLIMITED)}
     >
       {/* Identidad */}
       <DetailsSection title={t(PRODUCT_DETAIL_MESSAGES.IDENTITY_TITLE)} first>

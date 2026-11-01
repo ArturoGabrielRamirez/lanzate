@@ -6,7 +6,8 @@ export function deriveProductTimelineItems(
   product: AdminProductDetail,
 ): ProductTimelineItem[] {
   const isActive = product.status === "ACTIVE";
-  const hasStock = product.totalStock > 0;
+  // An unlimited product is always available
+  const hasStock = !product.hasTrackedStock || product.totalStock > 0;
 
   const items: ProductTimelineItem[] = [
     {
