@@ -1,6 +1,5 @@
 'use client';
 
-import { ArrowUpRight } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 
@@ -17,8 +16,8 @@ import {
   BaseCardFooter,
   BaseCardHeader,
 } from '@/features/global/components/base-card';
-import { Button } from '@/features/global/components/button/button';
 import { ExpandToggleButton } from '@/features/global/components/button/expand-toggle-button';
+import { ViewDetailsButton } from '@/features/global/components/button/view-details-button';
 import { IndustrialTableRow } from '@/features/global/components/industrial-table';
 import { formatTimeAgo } from '@/features/global/utils/date-formatting';
 import {
@@ -28,7 +27,6 @@ import {
   TooltipTrigger,
 } from '@/features/shadcn/components/ui/tooltip';
 import { cn } from '@/features/shadcn/utils/cn';
-import { Link } from '@/i18n/navigation';
 
 export function ActivityLogCardRow({ entry, subdomain }: ActivityLogEntryCardProps) {
   const t = useTranslations('activityLog');
@@ -128,19 +126,12 @@ export function ActivityLogCardRow({ entry, subdomain }: ActivityLogEntryCardPro
       {/* Actions footer — always visible */}
       <BaseCardFooter align="center" className="gap-1.5">
         {entityHref ? (
-          <Button
-            size="icon-sm"
-            variant="outline"
+          <ViewDetailsButton
+            href={entityHref}
+            label={t('viewDetailTooltip')}
             data-row-interactive="true"
-            aria-label={t('viewDetailTooltip')}
-            tooltip={t('viewDetailTooltip')}
             onClick={(e) => e.stopPropagation()}
-            asChild
-          >
-            <Link href={entityHref!}>
-              <ArrowUpRight className="h-4 w-4" />
-            </Link>
-          </Button>
+          />
         ) : (
           <span className="size-7" />
         )}
