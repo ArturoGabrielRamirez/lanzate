@@ -4661,6 +4661,7 @@
     },
     "detail": {
       "imagesTitle": "Imágenes",
+      "editImages": "Editar imágenes",
       "tabVariants": "Variantes",
       "detailsCardTitle": "Detalle",
       "productActivityTitle": "Actividad del producto",
@@ -4840,6 +4841,7 @@
       "validation": {
         "incompleteBasicInfo": "Completá la información básica del producto",
         "incompleteVariants": "Revisá las opciones y variantes del producto",
+        "incompleteSection": "Completá los datos de esta sección antes de guardar",
         "storeNotFound": "No se encontró la tienda"
       },
       "batchCreateSuccess": "Lote creado exitosamente",

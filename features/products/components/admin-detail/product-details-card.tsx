@@ -39,24 +39,32 @@ import {
 import type { ProductDetailsCardProps } from "@/features/products/types/components";
 import { productStatusBadgeVariant } from "@/features/products/utils/product-status-display";
 
-export async function ProductDetailsCard({ product, activitySlot }: ProductDetailsCardProps) {
+export async function ProductDetailsCard({ product, activitySlot, canEdit }: ProductDetailsCardProps) {
   const t = await getTranslations();
 
   const editTooltip = t(PRODUCT_CARD_ROW_MESSAGES.EDIT);
 
-  /** Opens EditProductForm directly on `step` — reused for every editable row below. */
-  const editTrigger = (step: number) => (
-    <EditProductForm
-      productId={product.id}
-      storeId={product.storeId}
-      initialStep={step}
-      trigger={
-        <Button size="icon-sm" variant="ghost" aria-label={editTooltip} className="size-6">
-          <Pencil className="size-3.5" />
-        </Button>
-      }
-    />
-  );
+  /**
+   * What each editable row gets: a pencil that opens just that section of the product (with Cancel
+   * and Save, not the whole form), or no pencil at all when the user cannot edit products.
+   */
+  const editProps = (step: number) =>
+    canEdit
+      ? {
+          editTrigger: (
+            <EditProductForm
+              productId={product.id}
+              storeId={product.storeId}
+              section={step}
+              trigger={
+                <Button size="icon-sm" variant="ghost" aria-label={editTooltip} className="size-6">
+                  <Pencil className="size-3.5" />
+                </Button>
+              }
+            />
+          ),
+        }
+      : { hideEditButton: true };
 
   const statusLabel = t(PRODUCT_STATUS_MESSAGES[product.status]);
 
@@ -105,14 +113,14 @@ export async function ProductDetailsCard({ product, activitySlot }: ProductDetai
           iconVariant="primary"
           label={t(PRODUCT_DETAIL_MESSAGES.TYPE)}
           value={product.isDigital ? t(PRODUCT_UI_MESSAGES.DIGITAL) : t(PRODUCT_DETAIL_MESSAGES.PHYSICAL)}
-          editTrigger={editTrigger(PRODUCT_FORM_STEPS.OPTIONS_VARIANTS)}
+          {...editProps(PRODUCT_FORM_STEPS.OPTIONS_VARIANTS)}
         />
         <DetailsItem
           icon={statusIcon}
           iconVariant={product.status === "ACTIVE" ? "primary" : "muted"}
           label={t(PRODUCT_LIST_MESSAGES.COLUMN_STATUS)}
           value={statusLabel}
-          editTrigger={editTrigger(PRODUCT_FORM_STEPS.BASIC_INFO)}
+          {...editProps(PRODUCT_FORM_STEPS.BASIC_INFO)}
         />
         {product.brand && (
           <DetailsItem
@@ -120,7 +128,7 @@ export async function ProductDetailsCard({ product, activitySlot }: ProductDetai
             iconVariant="primary"
             label={t(PRODUCT_CARD_ROW_MESSAGES.BRAND)}
             value={product.brand}
-            editTrigger={editTrigger(PRODUCT_FORM_STEPS.BASIC_INFO)}
+            {...editProps(PRODUCT_FORM_STEPS.BASIC_INFO)}
           />
         )}
       </DetailsSection>
@@ -133,7 +141,7 @@ export async function ProductDetailsCard({ product, activitySlot }: ProductDetai
             iconVariant="primary"
             label={t(VARIANT_DETAIL_MESSAGES.PRICE_LABEL)}
             value={priceDisplay}
-            editTrigger={editTrigger(PRODUCT_FORM_STEPS.OPTIONS_VARIANTS)}
+            {...editProps(PRODUCT_FORM_STEPS.OPTIONS_VARIANTS)}
           />
           {product.attributes.map((attr) => (
             <DetailsItem
@@ -147,7 +155,7 @@ export async function ProductDetailsCard({ product, activitySlot }: ProductDetai
                   max={3}
                 />
               }
-              editTrigger={editTrigger(PRODUCT_FORM_STEPS.OPTIONS_VARIANTS)}
+              {...editProps(PRODUCT_FORM_STEPS.OPTIONS_VARIANTS)}
             />
           ))}
         </DetailsSection>
@@ -184,28 +192,28 @@ export async function ProductDetailsCard({ product, activitySlot }: ProductDetai
           iconVariant="muted"
           label={t(PRODUCT_DETAIL_MESSAGES.TRACK_INVENTORY)}
           value={product.trackInventory ? t(PRODUCT_DETAIL_MESSAGES.TRACKED) : t(PRODUCT_DETAIL_MESSAGES.NOT_TRACKED)}
-          editTrigger={editTrigger(PRODUCT_FORM_STEPS.OPTIONS_VARIANTS)}
+          {...editProps(PRODUCT_FORM_STEPS.OPTIONS_VARIANTS)}
         />
         <DetailsItem
           icon={<Percent className="size-3.5" />}
           iconVariant="muted"
           label={t(PRODUCT_DETAIL_MESSAGES.ALLOW_PROMOTIONS)}
           value={product.allowPromotions ? t(PRODUCT_STATUS_MESSAGES.ACTIVE) : t(PRODUCT_DETAIL_MESSAGES.INACTIVE)}
-          editTrigger={editTrigger(PRODUCT_FORM_STEPS.CONFIGURATIONS)}
+          {...editProps(PRODUCT_FORM_STEPS.CONFIGURATIONS)}
         />
         <DetailsItem
           icon={<Star className="size-3.5" />}
           iconVariant="muted"
           label={t(PRODUCT_UI_MESSAGES.FEATURED)}
           value={product.isFeatured ? t(PRODUCT_DETAIL_MESSAGES.YES) : t(PRODUCT_DETAIL_MESSAGES.NO)}
-          editTrigger={editTrigger(PRODUCT_FORM_STEPS.CONFIGURATIONS)}
+          {...editProps(PRODUCT_FORM_STEPS.CONFIGURATIONS)}
         />
         <DetailsItem
           icon={<Sparkles className="size-3.5" />}
           iconVariant="muted"
           label={t(PRODUCT_UI_MESSAGES.NEW)}
           value={product.isNew ? t(PRODUCT_DETAIL_MESSAGES.YES) : t(PRODUCT_DETAIL_MESSAGES.NO)}
-          editTrigger={editTrigger(PRODUCT_FORM_STEPS.CONFIGURATIONS)}
+          {...editProps(PRODUCT_FORM_STEPS.CONFIGURATIONS)}
         />
       </DetailsSection>
 

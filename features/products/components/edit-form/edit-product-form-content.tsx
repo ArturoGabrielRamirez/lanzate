@@ -47,6 +47,7 @@ export function EditProductFormContent({
   subdomain,
   canManageStock = false,
   activeBatchQuantitySum,
+  sectionStep,
 }: EditProductFormContentProps) {
   const t = useTranslations();
   const {
@@ -137,6 +138,14 @@ export function EditProductFormContent({
   }
 
   const validateAllSteps = useCallback((): boolean => {
+    // Editing one section: only that one is checked, the rest is saved as it was loaded
+    if (sectionStep !== undefined) {
+      if (!isStepValid[sectionStep]) {
+        toast.error(t("products.edit.validation.incompleteSection"));
+        return false;
+      }
+      return true;
+    }
     if (!isStepValid[1]) {
       toast.error(t("products.edit.validation.incompleteBasicInfo"));
       setStep(1);
@@ -148,7 +157,7 @@ export function EditProductFormContent({
       return false;
     }
     return true;
-  }, [isStepValid, setStep, t]);
+  }, [isStepValid, sectionStep, setStep, t]);
 
   const handleComplete = useCallback(async () => {
     if (!validateAllSteps()) return;
@@ -223,6 +232,7 @@ export function EditProductFormContent({
         entityId={productId}
         isEditing
         activeBatchQuantitySum={activeBatchQuantitySum}
+        sectionStep={sectionStep}
         onComplete={handleComplete}
         isSubmitting={isSubmitting}
         navigationLabels={{

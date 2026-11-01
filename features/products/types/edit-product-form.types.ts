@@ -49,6 +49,12 @@ export interface EditProductFormProps {
   trigger?: React.ReactNode;
   /** Optional step to open the form on (1-5). Defaults to step 1. */
   initialStep?: number;
+  /**
+   * Edit just one section: shows only that step (a value of PRODUCT_FORM_STEPS) with Cancel and
+   * Save, and saves from there. The pencil of a single detail uses it, so the person is not taken
+   * through the other steps to the last one to save.
+   */
+  section?: number;
   /** Whether the current user can manage stock and create batches (default false) */
   canManageStock?: boolean;
 }
@@ -74,6 +80,8 @@ export interface EditProductFormContentProps {
   canManageStock?: boolean;
   /** Sum of active ProductBatch quantities — forwarded to ProductFormContent/OptionsVariantsStep. */
   activeBatchQuantitySum?: number;
+  /** Edit just one section: see EditProductFormProps.section. */
+  sectionStep?: number;
 }
 
 /**

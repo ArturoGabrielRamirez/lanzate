@@ -4651,6 +4651,7 @@
     },
     "detail": {
       "imagesTitle": "Images",
+      "editImages": "Edit images",
       "tabVariants": "Variants",
       "detailsCardTitle": "Details",
       "productActivityTitle": "Product's activity",
@@ -4830,6 +4831,7 @@
       "validation": {
         "incompleteBasicInfo": "Please complete the product basic information",
         "incompleteVariants": "Please review the product options and variants",
+        "incompleteSection": "Fill in this section before saving",
         "storeNotFound": "Store not found"
       },
       "batchCreateSuccess": "Batch created successfully",
