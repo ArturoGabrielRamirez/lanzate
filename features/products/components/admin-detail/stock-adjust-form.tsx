@@ -24,7 +24,7 @@ import { getBranchesAction } from "@/features/stores/actions/get-branches.action
  * let a person take out more than there is. The server leaves an inventory movement with the
  * difference and a line in the activity log.
  */
-export function StockAdjustForm({ variant, storeId, onDone }: StockAdjustFormProps) {
+export function StockAdjustForm({ variant, storeId, onAdjusted, onDone }: StockAdjustFormProps) {
   const t = useTranslations("products.stockAdjust");
   const tRoot = useTranslations();
   const router = useRouter();
@@ -78,6 +78,7 @@ export function StockAdjustForm({ variant, storeId, onDone }: StockAdjustFormPro
     }
 
     toast.success(t("success", { count: response.payload.quantity }));
+    onAdjusted?.({ branchId, quantity: response.payload.quantity });
     router.refresh();
     onDone();
   };

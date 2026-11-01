@@ -7,6 +7,7 @@
  */
 
 import type { CreateProductFormState } from '@/features/products/types';
+import type { VariantStockSnapshot } from '@/features/products/types/product-form-stock.types';
 import type { ProductWithAllRelations } from '@/features/products/types/product.types';
 
 import type { ProductVariant } from '@prisma/client';
@@ -23,6 +24,8 @@ export type ProductVariantForEdit = Omit<ProductVariant, 'price' | 'promotionalP
   attributeValues: { attributeValueId: string }[];
   /** Sum of stock across all branches (null = no inventory rows / unlimited) */
   totalStock: number | null;
+  /** Stock of each branch: the edit form shows it and lets it be adjusted, it never saves it. */
+  inventory: { branchId: string; quantity: number }[];
 };
 
 /**
@@ -82,6 +85,8 @@ export interface EditProductFormContentProps {
   activeBatchQuantitySum?: number;
   /** Edit just one section: see EditProductFormProps.section. */
   sectionStep?: number;
+  /** Lets the stock of the variants be adjusted from inside the form (see FormStockAdjust). */
+  existingStock?: VariantStockSnapshot[];
 }
 
 /**
@@ -93,6 +98,8 @@ export interface EditFormState {
   initialValues?: Partial<CreateProductFormState>;
   /** Sum of active (quantity > 0) ProductBatch quantities for this product — threaded through to OptionsVariantsStep to disable the tracksExpiry switch and power the stock-vs-batches warning. */
   activeBatchQuantitySum?: number;
+  /** The stock of each branch of every variant when the form was opened, so it can be adjusted from inside it. */
+  existingStock?: VariantStockSnapshot[];
 }
 
 /**

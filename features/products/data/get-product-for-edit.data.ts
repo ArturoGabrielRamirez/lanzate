@@ -19,7 +19,7 @@ export async function getProductForEditData(productId: string): Promise<ProductF
           orderBy: { createdAt: 'asc' },
           include: {
             attributeValues: true,
-            inventory: { select: { quantity: true } },
+            inventory: { select: { branchId: true, quantity: true } },
           },
         },
         images: {

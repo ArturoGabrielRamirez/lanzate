@@ -20,6 +20,7 @@ import type {
   AdminProductVariant,
   AdminVariantDetail,
 } from "@/features/products/types/product-detail.types";
+import type { FormStockAdjust } from '@/features/products/types/product-form-stock.types';
 import type {
   DaySales,
   ProductSalesStats,
@@ -617,6 +618,8 @@ export interface ProductFormContentProps {
   activeBatchQuantitySum?: number;
   /** Shows only this step (a value of PRODUCT_FORM_STEPS) with Cancel and Save, instead of the stepper. Edit mode only. */
   sectionStep?: number;
+  /** Edit mode only: lets the stock of the variants that already have some be adjusted from the form. */
+  stockAdjust?: FormStockAdjust;
 }
 
 /**

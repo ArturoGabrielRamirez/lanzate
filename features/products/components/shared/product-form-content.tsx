@@ -35,6 +35,7 @@ export function ProductFormContent({
   headerComponent,
   isEditing = false,
   activeBatchQuantitySum,
+  stockAdjust,
   sectionStep,
 }: ProductFormContentProps) {
   const { step, setStep, isStepValid, closeDialog } = useCreateProductContext();
@@ -52,6 +53,7 @@ export function ProductFormContent({
         storeId={entityId}
         isEditing={isEditing}
         activeBatchQuantitySum={activeBatchQuantitySum}
+        stockAdjust={stockAdjust}
         onPickingStageChange={setIsPickingProductKind}
         productId={isEditing ? entityId : undefined}
       />
