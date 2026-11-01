@@ -26,6 +26,20 @@ export const PRODUCT_IMAGE_CONFIG = MEDIA_CONFIGS['product-image'];
 export const CREATE_PRODUCT_TOTAL_STEPS = 4;
 
 /**
+ * Number of each step of the product form, for opening it directly on one of them
+ * (`initialStep` of EditProductForm). Where each field lives:
+ * - BASIC_INFO: name, description, status, brand, SEO
+ * - OPTIONS_VARIANTS: type (physical / digital), options, variants, price, stock, inventory tracking
+ * - CONFIGURATIONS: featured, new, promotions
+ */
+export const PRODUCT_FORM_STEPS = {
+  BASIC_INFO: 1,
+  MEDIA: 2,
+  OPTIONS_VARIANTS: 3,
+  CONFIGURATIONS: 4,
+} as const;
+
+/**
  * Initial form values for product creation
  */
 export const CREATE_PRODUCT_INITIAL_VALUES: CreateProductFormState = {

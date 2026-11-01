@@ -4654,6 +4654,7 @@
       "duplicateConfirmAction": "Duplicar"
     },
     "detail": {
+      "imagesTitle": "Imágenes",
       "tabVariants": "Variantes",
       "tabShipping": "Envío / Digital",
       "tabBranches": "Sucursales",

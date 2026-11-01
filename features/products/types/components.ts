@@ -454,12 +454,6 @@ export interface MetaItemProps {
   showCheck?: boolean;
 }
 
-export interface ProductIdentityCardProps {
-  product: AdminProductDetail;
-  productId: string;
-  subdomain: string;
-}
-
 export interface ProductPricingCardProps {
   product: Pick<AdminProductDetail, "priceRange" | "variants" | "totalStock" | "branchCount" | "lowStockVariantCount" | "outOfStockVariantCount">;
   salesStats: ProductSalesStats | null;

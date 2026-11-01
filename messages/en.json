@@ -4644,6 +4644,7 @@
       "duplicateConfirmAction": "Duplicate"
     },
     "detail": {
+      "imagesTitle": "Images",
       "tabVariants": "Variants",
       "tabShipping": "Shipping / Digital",
       "tabBranches": "Branches",
