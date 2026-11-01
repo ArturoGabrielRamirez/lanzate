@@ -30,7 +30,8 @@ export function EditStoreImagesButton({
 
     const handlePendingEditComplete = (editedFile: File) => {
         setPendingEditFile(null);
-        slot.manager.addFiles([editedFile]);
+        // Already edited (cropped, maybe without background): it has no frame of its own
+        slot.uploadFile(editedFile);
     };
 
     const handlePickerMethod = async (method: StoreMediaPickerMethod) => {
@@ -64,6 +65,9 @@ export function EditStoreImagesButton({
             />
 
             <CameraDialog {...slot.cameraDialogProps} />
+
+            {/* A file that was just chosen is framed here before anything is uploaded */}
+            {slot.previewDialogProps && <ImageEditorDialog {...slot.previewDialogProps} />}
 
             {pendingEditFile && (
                 <ImageEditorDialog

@@ -20,9 +20,11 @@ const deleteCalls: { url: string; uploadType: string }[] = [];
 const errors: string[] = [];
 let saveFails = false;
 let refreshes = 0;
+let uploadCount = 0;
 
 mock.module('@/features/global/actions/media/upload-media.action', () => ({
   uploadMediaAction: async (formData: FormData) => {
+    uploadCount += 1;
     const file = formData.get('file') as File;
     return { hasError: false, message: 'ok', payload: { url: `${SUPABASE}/storage/v1/object/public/store-logos/store-1/${file.name}`, path: file.name, bucket: 'store-logos' } };
   },
@@ -60,7 +62,10 @@ function Harness({ mediaType }: { mediaType: 'logo' | 'cover' }) {
       <input data-testid="input" {...slot.fileInputProps} />
       <span data-testid="items">{slot.manager.items.length}</span>
       <span data-testid="accept">{slot.fileInputProps.accept}</span>
-      <button onClick={() => slot.manager.addFiles([new File(['x'], 'new.png', { type: 'image/png' })])}>add</button>
+      <button onClick={() => slot.uploadFile(new File(['x'], 'new.png', { type: 'image/png' }))}>add</button>
+      <span data-testid="preview">{slot.previewDialogProps ? 'open' : 'none'}</span>
+      <button onClick={() => slot.previewDialogProps?.onCropCoordsComplete?.({ x: 0.1, y: 0.2, width: 0.5, height: 0.5, scale: 2 })}>confirm</button>
+      <button onClick={() => slot.previewDialogProps?.onOpenChange(false)}>cancel</button>
     </div>
   );
 }
@@ -81,6 +86,7 @@ describe('useStoreMediaSlot', () => {
     saved.length = 0;
     saveFails = false;
     refreshes = 0;
+    uploadCount = 0;
   });
 
   it('saves the uploaded logo in the store, deletes the previous one and keeps the new file', async () => {
@@ -91,7 +97,7 @@ describe('useStoreMediaSlot', () => {
     await waitFor(() => expect(saved).toHaveLength(1));
     expect(saveCalls).toHaveLength(1);
     expect(saveCalls[0].storeId).toBe('store-1');
-    expect(Object.keys(saveCalls[0].input)).toEqual(['logoUrl']);
+    expect(Object.keys(saveCalls[0].input)).toEqual(['logoUrl', 'logoCrop']);
     // Only the previous image is deleted, never the file that was just saved
     expect(deleteCalls).toEqual([{ url: PREVIOUS, uploadType: 'store-logo' }]);
     // The page is refreshed so it shows the new image instead of the one that was just deleted
@@ -107,7 +113,7 @@ describe('useStoreMediaSlot', () => {
     fireEvent.click(screen.getByText('add'));
 
     await waitFor(() => expect(saved).toHaveLength(1));
-    expect(Object.keys(saveCalls[0].input)).toEqual(['coverImage']);
+    expect(Object.keys(saveCalls[0].input)).toEqual(['coverImage', 'bannerCrop']);
     expect(deleteCalls[0].uploadType).toBe('store-banner');
   });
 
@@ -121,6 +127,56 @@ describe('useStoreMediaSlot', () => {
     expect(saved).toEqual([]);
     expect(deleteCalls).toEqual([]);
     expect(refreshes).toBe(0);
+  });
+
+  it('does not upload or save a chosen file until it is confirmed: it only opens the frame dialog', async () => {
+    renderSlot('logo');
+
+    fireEvent.change(screen.getByTestId('input'), { target: { files: [new File(['x'], 'chosen.png', { type: 'image/png' })] } });
+
+    await waitFor(() => expect(screen.getByTestId('preview').textContent).toBe('open'));
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(uploadCount).toBe(0);
+    expect(saveCalls).toEqual([]);
+    expect(deleteCalls).toEqual([]);
+  });
+
+  it('uploads and saves the chosen file with its frame once it is confirmed', async () => {
+    renderSlot('logo');
+
+    fireEvent.change(screen.getByTestId('input'), { target: { files: [new File(['x'], 'chosen.png', { type: 'image/png' })] } });
+    await waitFor(() => expect(screen.getByTestId('preview').textContent).toBe('open'));
+    fireEvent.click(screen.getByText('confirm'));
+
+    await waitFor(() => expect(saved).toHaveLength(1));
+    expect(screen.getByTestId('preview').textContent).toBe('none');
+    expect(uploadCount).toBe(1);
+    expect(saveCalls[0].input).toMatchObject({ logoCrop: { x: 0.1, y: 0.2, width: 0.5, height: 0.5, scale: 2 } });
+    expect(deleteCalls).toEqual([{ url: PREVIOUS, uploadType: 'store-logo' }]);
+  });
+
+  it('changes nothing when the frame dialog is cancelled', async () => {
+    renderSlot('logo');
+
+    fireEvent.change(screen.getByTestId('input'), { target: { files: [new File(['x'], 'chosen.png', { type: 'image/png' })] } });
+    await waitFor(() => expect(screen.getByTestId('preview').textContent).toBe('open'));
+    fireEvent.click(screen.getByText('cancel'));
+
+    await waitFor(() => expect(screen.getByTestId('preview').textContent).toBe('none'));
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(uploadCount).toBe(0);
+    expect(saveCalls).toEqual([]);
+    expect(deleteCalls).toEqual([]);
+    expect(saved).toEqual([]);
+  });
+
+  it('clears the old frame when a file with no frame is saved (it was edited elsewhere)', async () => {
+    renderSlot('logo');
+
+    fireEvent.click(screen.getByText('add'));
+
+    await waitFor(() => expect(saved).toHaveLength(1));
+    expect(saveCalls[0].input).toEqual({ logoUrl: expect.stringContaining('new.png'), logoCrop: null });
   });
 
   it('accepts the file types of the logo or the banner on its hidden input', () => {

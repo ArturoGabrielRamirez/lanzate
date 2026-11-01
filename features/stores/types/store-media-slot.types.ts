@@ -1,5 +1,11 @@
 
-import type { CameraDialogProps, MediaConfig, UseMediaManagerReturn } from '@/features/global/types/media.types'
+import type {
+  CameraDialogProps,
+  CropCoords,
+  ImageEditorDialogProps,
+  MediaConfig,
+  UseMediaManagerReturn,
+} from '@/features/global/types/media.types'
 import type { StoreMediaPickerType } from '@/features/stores/types/components'
 
 import type { ChangeEvent, RefObject } from 'react'
@@ -30,6 +36,21 @@ export type StoreMediaSlotCameraDialogProps = Pick<
   'open' | 'onOpenChange' | 'onCapture' | 'maxWidth' | 'maxHeight' | 'quality'
 >
 
+/** Props for the ImageEditorDialog that frames a chosen file before anything is uploaded. */
+export type StoreMediaSlotPreviewDialogProps = Required<
+  Pick<
+    ImageEditorDialogProps,
+    | 'open'
+    | 'onOpenChange'
+    | 'imageFile'
+    | 'onEditComplete'
+    | 'imageUrl'
+    | 'enableNonDestructiveCrop'
+    | 'onCropCoordsComplete'
+  >
+> &
+  Pick<ImageEditorDialogProps, 'aspectRatio'>
+
 export interface UseStoreMediaSlotReturn {
   /** The media hook of the slot: its items go from "local" to "uploaded" and are then saved to the store. */
   manager: UseMediaManagerReturn
@@ -37,4 +58,11 @@ export interface UseStoreMediaSlotReturn {
   fileInputProps: StoreMediaSlotFileInputProps
   openFilePicker: () => void
   cameraDialogProps: StoreMediaSlotCameraDialogProps
+  /**
+   * Set while a file that was chosen (or photographed) waits to be framed. Nothing is uploaded or
+   * saved until the person confirms; cancelling leaves the store as it was. Null when there is none.
+   */
+  previewDialogProps: StoreMediaSlotPreviewDialogProps | null
+  /** Uploads a file that was already edited and saves it, with no frame (a file edited elsewhere). */
+  uploadFile: (file: File, cropCoords?: CropCoords | null) => void
 }
