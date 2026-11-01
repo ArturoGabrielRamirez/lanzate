@@ -16,13 +16,25 @@ Análisis del 2026-11-01. Solo código y base de datos en lectura; no se probó 
 | Detalle de variante (`variant-details-card.tsx:64`) | cuenta sucursales sin filas como sin stock |
 | Venta (POS) | según el comentario de `options-variants-step.tsx:262`, "sin fila de inventario, pero la venta igual busca una": 0 disponible |
 
+**Verificado en el navegador (2026-11-01, producto "CocaCola" de la tienda de prueba, variante única):**
+
+| Pantalla | Qué muestra |
+|---|---|
+| Lista de productos | "Ilimitado" |
+| Ficha del detalle | "Control Inv.: **Rastreado**" y "Stock total **0 u.**" |
+| Tarjeta Resumen | "1 **Sin stock**" |
+| Tabla de variantes | etiqueta roja **SIN STOCK** |
+| Caja (Nueva venta, buscando "Coca") | etiqueta **SIN STOCK** y "**0 unidades**", con el botón "Agregar" atenuado |
+
+Cuatro pantallas de cinco dicen "sin stock / 0"; la lista es la única que dice "Ilimitado". Es decir, el dato guardado dice "se controla y hay 0" y la caja se comporta en consecuencia: lo que está mal es el **dato** (se quiso crear ilimitado y quedó como controlado), no solo la inferencia de la lista.
+
 **Los datos lo confirman.** En la tienda de prueba, los 20 productos tienen `track_inventory = true` y **cero** filas en `variant_inventory`. Es decir, el estado "ilimitado" quedó guardado como "controla inventario, pero nunca se cargó". Ese estado era el que dejaba el formulario antes de sincronizar el interruptor "Stock ilimitado" con `trackInventory` (el comentario del paso de opciones cuenta el arreglo). Los productos viejos quedaron en el estado ambiguo.
 
 **Es un solo problema con tres síntomas**: la lista dice una cosa, el detalle otra, y la venta una tercera. Y es **requisito previo** para editar stock directo: no se puede poner un lápiz sobre un número que cada pantalla interpreta distinto.
 
 **Propuesta.**
 1. Una sola función `getStockMode(variant)` → `unlimited | tracked`, en `features/products/utils/`, usada por las cuatro pantallas y por la venta. La regla: ilimitado = `!trackInventory`.
-2. Decidir qué hacer con los datos viejos (`trackInventory = true` y sin filas): (a) tratarlos como ilimitados al leer (lo que ya hace la lista) o (b) una migración que los pase a `trackInventory = false`. La (b) es más limpia pero toca datos: pide revisar la lista y que lo apruebes. Mientras no haya clientes reales es barata.
+2. Corregir los datos viejos (es el arreglo de fondo: mientras sigan como "controlado, 0", la caja no deja vender esos productos). Decidir cómo (`trackInventory = true` y sin filas): (a) tratarlos como ilimitados al leer (lo que ya hace la lista) o (b) una migración que los pase a `trackInventory = false`. La (b) es más limpia pero toca datos: pide revisar la lista y que lo apruebes. Mientras no haya clientes reales es barata.
 3. Los contadores "Sin stock" y "Poco stock" del producto ignoran las variantes ilimitadas.
 
 ## 2. Edición directa: opinión
@@ -62,6 +74,7 @@ Las tres validan el permiso en el servidor y escriben en el historial de activid
 ## 3. Lo que sigue sin resolverse en el detalle de producto
 
 - **Producto simple = una variante "fantasma".** El detalle muestra una tabla de "Variantes" con una sola fila que en realidad *es* el producto. Para un producto simple la pestaña Variantes sobra; lo que el usuario espera ahí es precio y stock del producto. Decisión abierta (ya estaba como pregunta 3 del informe anterior): ocultar la pestaña en simples y mostrar precio y stock directamente en el encabezado, o dejarla pero con un texto que lo explique.
+- **Tabla de variantes de un producto simple**, vista en el navegador: el nombre de la variante, su subtítulo y la columna SKU muestran **el mismo texto tres veces** ("SKU-7C54ED41"), porque la variante no tiene atributos y el nombre cae al SKU. Y el botón de "ver detalle" de cada fila de esa tabla sigue siendo una flecha, no el ojo que ya usan las listas.
 - **Imágenes**: no se pueden quitar todas al editar (`images: undefined` conserva las viejas). Bug conocido, sin arreglar.
 - **Textos en inglés a mano** en pantallas vecinas: "Branch's activity" (detalle de sucursal), tarjeta "Navi en WhatsApp" (en español a mano, sin i18n).
 
