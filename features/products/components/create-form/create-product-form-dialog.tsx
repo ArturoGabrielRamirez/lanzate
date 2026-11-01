@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import {
@@ -10,6 +10,7 @@ import {
 } from "@/features/global/components/dialog/dialog";
 import { BarcodeManualEntryDialog } from "@/features/global/components/media/camera/barcode-manual-entry-dialog";
 import { BarcodeScannerDialog } from "@/features/global/components/media/camera/barcode-scanner-dialog";
+import { useDiscardUnsavedMediaOnClose } from "@/features/global/hooks/media/use-discard-unsaved-media-on-close";
 import type { MediaItem } from "@/features/global/types/media.types";
 import { lookupBarcodeAction } from "@/features/products/actions/lookup-barcode.action";
 import { useCreateProductContext } from "@/features/products/components";
@@ -28,6 +29,7 @@ import type {
 } from "@/features/products/types";
 import type { ScanProductResult } from "@/features/products/types/scan-product.types";
 import { generateVariantCombinations } from "@/features/products/utils/generate-variant-combinations";
+import { getUnsavedProductImageUrls } from "@/features/products/utils/get-unsaved-product-image-urls";
 
 /**
  * CreateProductFormDialog - Dialog wrapper for the product creation form
@@ -47,11 +49,24 @@ export function CreateProductFormDialog({
   trigger,
   storeId,
 }: CreateProductFormDialogProps) {
-  const { isOpen, openDialog, closeDialog, setValues } = useCreateProductContext();
+  const { isOpen, openDialog, closeDialog, setValues, values } = useCreateProductContext();
   const [phase, setPhase] = useState<CreateProductDialogPhase>("method");
   const [barcodeScannerOpen, setBarcodeScannerOpen] = useState(false);
   const [barcodeManualOpen, setBarcodeManualOpen] = useState(false);
   const t = useTranslations("products.create.methodSelection");
+
+  // Images are uploaded as soon as they are chosen: if the dialog is closed without creating the
+  // product they are deleted, and the draft forgets them (it is kept for when the dialog reopens)
+  const imagesRef = useRef<MediaItem[]>(values.media.images);
+  useEffect(() => {
+    imagesRef.current = values.media.images;
+  }, [values.media.images]);
+  const { markSaved } = useDiscardUnsavedMediaOnClose({
+    isOpen,
+    getUnsavedFiles: () =>
+      getUnsavedProductImageUrls([], imagesRef.current).map((url) => ({ url, uploadType: "product-image" as const })),
+    onDiscarded: () => setValues({ media: { images: [] } }),
+  });
 
   const handleOpenChange = useCallback(
     (open: boolean) => {
@@ -208,6 +223,7 @@ export function CreateProductFormDialog({
           storeId={storeId}
           onGoBack={() => setPhase("method")}
           onCancel={handleCancel}
+          onCreated={markSaved}
         />
       )}
 

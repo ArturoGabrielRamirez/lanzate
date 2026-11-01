@@ -5,7 +5,6 @@ import { useLocale, useTranslations } from "next-intl";
 import { startTransition, useCallback, useState } from "react";
 import { toast } from "sonner";
 
-import { deleteMediaAction } from "@/features/global/actions/media/delete-media.action";
 import { DialogContent } from "@/features/global/components/dialog/dialog";
 import { Spinner } from "@/features/global/components/spinner/spinner";
 import { Stepper, Step } from "@/features/global/components/stepper";
@@ -23,11 +22,12 @@ import {
     StoreSettingsStep,
 } from "@/features/stores/components/create-store-form/steps";
 import { STORE_SUCCESS_MESSAGES, STORE_ERROR_MESSAGES } from "@/features/stores/constants";
+import type { CreateStoreFormContentProps } from "@/features/stores/types/components";
 
 /**
  * CreateStoreFormContent - Form content for the create store dialog
  */
-export function CreateStoreFormContent() {
+export function CreateStoreFormContent({ onCreated }: CreateStoreFormContentProps) {
     const t = useTranslations();
     const locale = useLocale();
     const router = useRouter();
@@ -112,6 +112,7 @@ export function CreateStoreFormContent() {
                 }
 
                 toast.success(t(STORE_SUCCESS_MESSAGES.CREATED));
+                onCreated?.();
                 reset();
                 setRedirecting(true);
                 router.push(`/${locale}/stores/${result.payload?.subdomain}`);
@@ -122,32 +123,7 @@ export function CreateStoreFormContent() {
                 setIsSubmitting(false);
             }
         });
-    }, [values, setIsSubmitting, closeDialog, reset, validateAllSteps, setStep, t]);
-
-    /**
-     * Handle exit flow (back on first step)
-     *
-     * Best-effort cleanup: the store doesn't exist yet, so any logo/banner
-     * already uploaded to Supabase Storage would otherwise be orphaned.
-     */
-    const handleExitFlow = useCallback(() => {
-        const uploadedLogo = values.media.logo.filter((item) => item.status === 'uploaded');
-        const uploadedBanner = values.media.banner.filter((item) => item.status === 'uploaded');
-
-        for (const item of uploadedLogo) {
-            deleteMediaAction({ url: item.url, uploadType: 'store-logo' }).catch((err) =>
-                console.error('CreateStoreFormContent: failed to clean up orphaned logo', err)
-            );
-        }
-
-        for (const item of uploadedBanner) {
-            deleteMediaAction({ url: item.url, uploadType: 'store-banner' }).catch((err) =>
-                console.error('CreateStoreFormContent: failed to clean up orphaned banner', err)
-            );
-        }
-
-        closeDialog();
-    }, [closeDialog, values.media]);
+    }, [values, setIsSubmitting, closeDialog, reset, validateAllSteps, setStep, t, onCreated]);
 
     return (
         <DialogContent size="lg" className="overflow-hidden flex flex-col p-0">
@@ -165,7 +141,7 @@ export function CreateStoreFormContent() {
                     currentStep={step}
                     onStepChange={setStep}
                     onFinalStepCompleted={handleComplete}
-                    onExitFlow={handleExitFlow}
+                    onExitFlow={closeDialog}
                     stepValidation={isStepValid}
                     isSubmitting={isSubmitting}
                     allowStepClick
