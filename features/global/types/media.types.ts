@@ -538,3 +538,21 @@ export interface BarcodeScannerButtonProps {
   disabled?: boolean
   tooltip?: string
 }
+
+// ============================================================
+// Media Manager dialogs
+// ============================================================
+
+export interface MediaManagerDialogsProps {
+  /** The media hook whose camera and editor dialogs are drawn. */
+  manager: UseMediaManagerReturn
+  /** Sizes and aspect ratio of the image: for the camera capture and the crop. */
+  mediaConfig: MediaConfig
+  /** Draws the camera dialog (opened with `manager.openCamera`). Default false. */
+  enableCamera?: boolean
+  cameraTitle?: string
+  /** Draws the editor dialog (opened with `manager.openEditor`). Default true. */
+  enableEditor?: boolean
+  /** Offers "remove background" in the editor next to the crop. Default true. */
+  enableBackgroundRemoval?: boolean
+}
