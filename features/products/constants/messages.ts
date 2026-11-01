@@ -450,6 +450,7 @@ export const PRODUCT_LIST_MESSAGES = {
  */
 export const PRODUCT_DETAIL_MESSAGES = {
   IMAGES_TITLE: 'products.detail.imagesTitle',
+  EDIT_IMAGES: 'products.detail.editImages',
   TAB_VARIANTS: 'products.detail.tabVariants',
   // Admin detail page — ProductDetailsCard
   DETAILS_CARD_TITLE: 'products.detail.detailsCardTitle',

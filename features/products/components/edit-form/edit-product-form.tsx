@@ -45,6 +45,7 @@ export function EditProductForm({
   canManageStock = false,
   trigger,
   initialStep,
+  section,
 }: EditProductFormProps) {
   const t = useTranslations();
   const [state, setState] = useState<EditFormState>({
@@ -112,7 +113,7 @@ export function EditProductForm({
         <EditProductLoadingContent />
       ) : state.initialValues ? (
         <EditProductProvider initialValues={state.initialValues}>
-          <EditFormSync onClose={handleClose} initialStep={initialStep} />
+          <EditFormSync onClose={handleClose} initialStep={section ?? initialStep} />
           <EditToCreateBridge>
             <EditProductFormContent
               productId={productId}
@@ -120,6 +121,7 @@ export function EditProductForm({
               subdomain={subdomain}
               canManageStock={canManageStock}
               activeBatchQuantitySum={state.activeBatchQuantitySum}
+              sectionStep={section}
             />
           </EditToCreateBridge>
         </EditProductProvider>

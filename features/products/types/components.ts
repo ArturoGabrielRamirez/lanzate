@@ -518,7 +518,9 @@ export interface VariantDetailActionsFetcherProps {
 }
 
 export interface ProductHeroCardProps {
-  product: Pick<AdminProductDetail, "images" | "name">;
+  product: Pick<AdminProductDetail, "id" | "storeId" | "images" | "name">;
+  /** The user can edit products: only then is the "Edit images" button drawn. */
+  canEdit?: boolean;
   /** Aspect ratio for the main image display. Defaults to "square". */
   imageAspectRatio?: "square" | "video";
 }
@@ -526,6 +528,8 @@ export interface ProductHeroCardProps {
 export interface ProductDetailsCardProps {
   product: AdminProductDetail;
   activitySlot?: ReactNode;
+  /** The user can edit products: only then are the edit pencils drawn. */
+  canEdit: boolean;
 }
 
 /**
@@ -607,6 +611,8 @@ export interface ProductFormContentProps {
   isEditing?: boolean;
   /** Sum of active ProductBatch quantities for this product — forwarded to OptionsVariantsStep to disable the tracksExpiry switch and power the stock-vs-batches warning. Always 0/undefined in create mode. */
   activeBatchQuantitySum?: number;
+  /** Shows only this step (a value of PRODUCT_FORM_STEPS) with Cancel and Save, instead of the stepper. Edit mode only. */
+  sectionStep?: number;
 }
 
 /**
