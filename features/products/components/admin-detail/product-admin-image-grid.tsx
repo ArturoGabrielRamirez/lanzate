@@ -1,14 +1,13 @@
 "use client";
 
-import { Package } from "lucide-react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { ImageLightbox } from "@/features/global/components/media/image-lightbox/image-lightbox";
-import { Typography } from "@/features/global/components/typography/typography/typography";
 import type { CropCoords } from "@/features/global/types/media.types";
 import { getCropStyle } from "@/features/global/utils/media/crop-css";
+import { ProductImagesEmptyState } from "@/features/products/components/admin-detail/product-images-empty-state";
 import type { ProductAdminImageGridProps } from "@/features/products/types/components";
 import { cn } from "@/features/shadcn/utils/cn";
 
@@ -53,12 +52,7 @@ export function ProductAdminImageGrid({
   const [isZoomed, setIsZoomed] = useState(false);
 
   if (!images || images.length === 0) {
-    return (
-      <div className="flex flex-col gap-2 h-36 w-full items-center justify-center rounded-lg bg-muted opacity-50 border border-dashed border-primary">
-        <Package className="h-6 w-6 text-muted-foreground/50" />
-        <Typography variant="muted">No image set yet</Typography>
-      </div>
-    );
+    return <ProductImagesEmptyState />;
   }
 
   const selectedImage = images[selectedIndex];

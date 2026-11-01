@@ -4,10 +4,11 @@ import { useTranslations } from "next-intl";
 import { useEffect, useCallback, useState } from "react";
 import { toast } from "sonner";
 
-import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/features/global/components/dialog/dialog";
+import { Dialog, DialogTrigger } from "@/features/global/components/dialog/dialog";
 import { useOpenAtStep } from "@/features/global/hooks/use-open-at-step";
 import { getProductForEditAction } from "@/features/products/actions/get-product-for-edit.action";
 import { EditProductFormContent } from "@/features/products/components/edit-form/edit-product-form-content";
+import { EditProductLoadingSkeleton } from "@/features/products/components/edit-form/edit-product-loading-skeleton";
 import {
   EditProductProvider,
   EditToCreateBridge,
@@ -16,7 +17,6 @@ import {
 import { CREATE_PRODUCT_TOTAL_STEPS, PRODUCT_ERROR_MESSAGES } from "@/features/products/constants";
 import type { EditFormState, EditProductFormProps, ProductForEdit } from "@/features/products/types/edit-product-form.types";
 import { mapProductToFormState } from "@/features/products/utils/map-product-to-form-state";
-import { Skeleton } from "@/features/shadcn/components/ui/skeleton";
 
 /**
  * EditProductForm
@@ -114,7 +114,7 @@ export function EditProductForm({
       )}
 
       {state.isLoading ? (
-        <EditProductLoadingContent />
+        <EditProductLoadingSkeleton section={section} />
       ) : state.initialValues ? (
         <EditProductProvider initialValues={state.initialValues}>
           <EditFormSync onClose={handleClose} initialStep={section ?? initialStep} />
@@ -137,7 +137,7 @@ export function EditProductForm({
 
 /**
  * Opens the provider dialog on mount and syncs its close back to the outer state.
- * If `initialStep` is provided and valid (1-5), navigates directly to that step
+ * If `initialStep` is provided and valid (1-4), navigates directly to that step
  * after the dialog opens. See useOpenAtStep for the shared mechanism.
  */
 function EditFormSync({ onClose, initialStep }: { onClose: () => void; initialStep?: number }) {
@@ -153,64 +153,4 @@ function EditFormSync({ onClose, initialStep }: { onClose: () => void; initialSt
   });
 
   return null;
-}
-
-/**
- * Skeleton shown immediately while product data is being fetched.
- * Mimics the structure of the edit form dialog.
- */
-function EditProductLoadingContent() {
-  const t = useTranslations();
-  return (
-    <DialogContent size="xl" className="overflow-hidden">
-      <DialogTitle className="sr-only">{t("products.edit.dialogHeader.1.title")}</DialogTitle>
-      {/* Header */}
-      <div className="flex flex-col items-center gap-2 px-3 pt-6 pb-2 sm:items-start">
-        <div className="flex items-center gap-3">
-          <Skeleton className="h-6 w-48" />
-          <Skeleton className="h-5 w-16 rounded-full" />
-        </div>
-        <Skeleton className="h-4 w-64" />
-      </div>
-
-      {/* Step indicator */}
-      <div className="flex items-center justify-center gap-2 py-2 px-3">
-        {Array.from({ length: 5 }).map((_, i) => (
-          <Skeleton key={i} className="h-2.5 w-2.5 rounded-full" />
-        ))}
-      </div>
-
-      {/* Form fields */}
-      <div className="flex-1 px-3 space-y-5 py-4">
-        <div className="space-y-2">
-          <Skeleton className="h-4 w-24" />
-          <Skeleton className="h-10 w-full" />
-        </div>
-        <div className="space-y-2">
-          <Skeleton className="h-4 w-32" />
-          <Skeleton className="h-10 w-full" />
-        </div>
-        <div className="space-y-2">
-          <Skeleton className="h-4 w-20" />
-          <Skeleton className="h-24 w-full" />
-        </div>
-        <div className="grid grid-cols-2 gap-4">
-          <div className="space-y-2">
-            <Skeleton className="h-4 w-16" />
-            <Skeleton className="h-10 w-full" />
-          </div>
-          <div className="space-y-2">
-            <Skeleton className="h-4 w-20" />
-            <Skeleton className="h-10 w-full" />
-          </div>
-        </div>
-      </div>
-
-      {/* Navigation */}
-      <div className="flex items-center justify-between px-3 pb-6 pt-2">
-        <Skeleton className="h-9 w-20" />
-        <Skeleton className="h-9 w-24" />
-      </div>
-    </DialogContent>
-  );
 }

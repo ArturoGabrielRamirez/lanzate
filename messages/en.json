@@ -4343,7 +4343,8 @@
         "thumbnailAria": "View image {index} of {name}",
         "imageAlt": "{name} - Image {index}",
         "expandedAria": "Enlarged image",
-        "closeExpandedAria": "Close enlarged image"
+        "closeExpandedAria": "Close enlarged image",
+        "noImages": "No images yet"
       }
     },
     "create": {

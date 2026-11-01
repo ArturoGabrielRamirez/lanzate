@@ -5,6 +5,7 @@ import { BaseCardContent, BaseCardHeader } from "@/features/global/components/ba
 import { Button } from "@/features/global/components/button/button";
 import { DetailHeroCard } from "@/features/global/components/detail-hero-card";
 import { ProductAdminImageGrid } from "@/features/products/components/admin-detail/product-admin-image-grid";
+import { ProductImagesEmptyState } from "@/features/products/components/admin-detail/product-images-empty-state";
 import { EditProductForm } from "@/features/products/components/edit-form/edit-product-form";
 import { ProductImageGallery } from "@/features/products/components/product-image-gallery";
 import { PRODUCT_DETAIL_MESSAGES, PRODUCT_FORM_STEPS } from "@/features/products/constants";
@@ -49,22 +50,28 @@ export async function ProductHeroCard({ product, imageAspectRatio = "square", ca
         }
       />
       <BaseCardContent>
-        {/* Desktop gallery */}
-        <div className="hidden md:block">
-          <ProductImageGallery
-            images={product.images}
-            productName={product.name}
-            aspectRatio={imageAspectRatio}
-          />
-        </div>
+        {product.images.length === 0 ? (
+          <ProductImagesEmptyState />
+        ) : (
+          <>
+            {/* Desktop gallery */}
+            <div className="hidden md:block">
+              <ProductImageGallery
+                images={product.images}
+                productName={product.name}
+                aspectRatio={imageAspectRatio}
+              />
+            </div>
 
-        {/* Mobile grid */}
-        <div className="md:hidden h-64 overflow-hidden rounded-lg">
-          <ProductAdminImageGrid
-            images={product.images}
-            productName={product.name}
-          />
-        </div>
+            {/* Mobile grid */}
+            <div className="md:hidden h-64 overflow-hidden rounded-lg">
+              <ProductAdminImageGrid
+                images={product.images}
+                productName={product.name}
+              />
+            </div>
+          </>
+        )}
       </BaseCardContent>
     </DetailHeroCard>
   );
