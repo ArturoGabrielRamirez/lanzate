@@ -4917,7 +4917,7 @@
       "save": "Save adjustment",
       "success": "Stock updated: now {count}",
       "batchesTitle": "Stock by batches",
-      "batchesDescription": "This product tracks expiry: its stock is handled by batches, each with its date. To add or take out units, add or adjust the batches in the \"Batches and expiry\" tab.",
+      "batchesDescription": "This product tracks expiry: its stock is handled by batches, each with its date. In the \"{tab}\" tab: to add units, use \"{addBatch}\"; to correct a batch that is already loaded, use \"{report}\".",
       "goToBatches": "Go to Batches and Expiry"
     },
     "inventoryCard": {

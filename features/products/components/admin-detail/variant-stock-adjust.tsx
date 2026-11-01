@@ -20,6 +20,9 @@ import { Link } from "@/i18n/navigation";
  */
 export function VariantStockAdjust({ variant, storeId, subdomain, productId, canManageStock, children }: VariantStockAdjustProps) {
   const t = useTranslations("products.stockAdjust");
+  // The names of the buttons of the batches tab come from its own messages, so the text here
+  // cannot say a button the tab no longer has
+  const tBatches = useTranslations("store.productExpiry");
 
   if (!canManageStock || !variant.isStockTracked) return <>{children}</>;
 
@@ -51,7 +54,13 @@ export function VariantStockAdjust({ variant, storeId, subdomain, productId, can
         {(close) =>
           variant.tracksExpiry ? (
             <div className="flex flex-col gap-3">
-              <p className="text-sm text-muted-foreground">{t("batchesDescription")}</p>
+              <p className="text-sm text-muted-foreground">
+                {t("batchesDescription", {
+                  tab: tBatches("batchesTab"),
+                  addBatch: tBatches("actions.addBatch"),
+                  report: tBatches("actions.report"),
+                })}
+              </p>
               <Button asChild onClick={close}>
                 <Link href={`/stores/${subdomain}/products/${productId}?${PRODUCT_DETAIL_TAB_PARAM}=${PRODUCT_DETAIL_TABS.BATCHES}`}>
                   {t("goToBatches")}
