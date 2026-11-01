@@ -102,33 +102,24 @@ export function StoreHeaderVisual({
   const [pickerType, setPickerType] = useState<StoreMediaPickerType>("logo");
 
   // ── Re-crop dialog state ───────────────────────────────────────────────────
-  // pendingCropUrl holds a freshly uploaded URL before the store prop refreshes,
-  // so the non-destructive crop dialog opens immediately after upload.
   const [logoCropDialogOpen, setLogoCropDialogOpen] = useState(false);
   const [bannerCropDialogOpen, setBannerCropDialogOpen] = useState(false);
-  const [pendingLogoCropUrl, setPendingLogoCropUrl] = useState<string | null>(null);
-  const [pendingBannerCropUrl, setPendingBannerCropUrl] = useState<string | null>(null);
 
-  // Each slot is one image of the store: choosing a file or taking a photo uploads it, saves it in
-  // the store and deletes the previous one. The original file is uploaded as it is (so its URL is
-  // kept) and the non-destructive crop dialog opens right after the upload is saved.
+  // Each slot is one image of the store. Choosing a file or taking a photo opens the frame dialog
+  // on a local preview; nothing is uploaded until the person confirms, and then the original file
+  // is uploaded as it is (so its URL is kept) with the chosen frame, saved in the store, and the
+  // previous image is deleted.
   const logoSlot = useStoreMediaSlot({
     storeId: store.id,
     mediaType: "logo",
     currentImageUrl: store.logoUrl,
-    onSaved: (url) => {
-      setPendingLogoCropUrl(url);
-      setLogoCropDialogOpen(true);
-    },
+    onSaved: () => toast.success(tMedia("logoUpdated")),
   });
   const bannerSlot = useStoreMediaSlot({
     storeId: store.id,
     mediaType: "cover",
     currentImageUrl: store.coverImage,
-    onSaved: (url) => {
-      setPendingBannerCropUrl(url);
-      setBannerCropDialogOpen(true);
-    },
+    onSaved: () => toast.success(tMedia("coverUpdated")),
   });
 
   const handleOpenPicker = (type: StoreMediaPickerType) => {
@@ -157,7 +148,6 @@ export function StoreHeaderVisual({
 
   const handleLogoCropComplete = (coords: import("@/features/global/types/media.types").CropCoords) => {
     setLogoCropDialogOpen(false);
-    setPendingLogoCropUrl(null);
     startTransition(async () => {
       const result = await updateStoreMediaAction(store.id, { logoCrop: coords });
       if (result.hasError) toast.error(tMedia("updateError"));
@@ -167,7 +157,6 @@ export function StoreHeaderVisual({
 
   const handleBannerCropComplete = (coords: import("@/features/global/types/media.types").CropCoords) => {
     setBannerCropDialogOpen(false);
-    setPendingBannerCropUrl(null);
     startTransition(async () => {
       const result = await updateStoreMediaAction(store.id, { bannerCrop: coords });
       if (result.hasError) toast.error(tMedia("updateError"));
@@ -301,16 +290,20 @@ export function StoreHeaderVisual({
         </Button>
       )}
 
-      {/* Logo crop dialog — non-destructive, used both for new uploads and re-crops */}
-      {isOwner && (pendingLogoCropUrl ?? store.logoUrl) && (
+      {/* Frame dialogs of a file that was just chosen: nothing is uploaded until it is confirmed */}
+      {isOwner && logoSlot.previewDialogProps && <ImageEditorDialog {...logoSlot.previewDialogProps} />}
+      {isOwner && bannerSlot.previewDialogProps && <ImageEditorDialog {...bannerSlot.previewDialogProps} />}
+
+      {/* Logo crop dialog — non-destructive re-crop of the image the store has now */}
+      {isOwner && store.logoUrl && (
         <ImageEditorDialog
           open={logoCropDialogOpen}
-          onOpenChange={(open) => { setLogoCropDialogOpen(open); if (!open) setPendingLogoCropUrl(null); }}
+          onOpenChange={setLogoCropDialogOpen}
           imageFile={null}
           onEditComplete={() => { }}
-          imageUrl={pendingLogoCropUrl ?? store.logoUrl ?? ""}
+          imageUrl={store.logoUrl}
           enableNonDestructiveCrop
-          initialCropCoords={pendingLogoCropUrl ? null : parseCropCoords(store.logoCrop)}
+          initialCropCoords={parseCropCoords(store.logoCrop)}
           onCropCoordsComplete={handleLogoCropComplete}
           aspectRatio={LOGO_CONFIG.aspectRatio}
         />
@@ -337,16 +330,16 @@ export function StoreHeaderVisual({
         </>
       )}
 
-      {/* Banner crop dialog — non-destructive, used both for new uploads and re-crops */}
-      {isOwner && (pendingBannerCropUrl ?? store.coverImage) && (
+      {/* Banner crop dialog — non-destructive re-crop of the image the store has now */}
+      {isOwner && store.coverImage && (
         <ImageEditorDialog
           open={bannerCropDialogOpen}
-          onOpenChange={(open) => { setBannerCropDialogOpen(open); if (!open) setPendingBannerCropUrl(null); }}
+          onOpenChange={setBannerCropDialogOpen}
           imageFile={null}
           onEditComplete={() => { }}
-          imageUrl={pendingBannerCropUrl ?? store.coverImage ?? ""}
+          imageUrl={store.coverImage}
           enableNonDestructiveCrop
-          initialCropCoords={pendingBannerCropUrl ? null : parseCropCoords(store.bannerCrop)}
+          initialCropCoords={parseCropCoords(store.bannerCrop)}
           onCropCoordsComplete={handleBannerCropComplete}
           aspectRatio={BANNER_CONFIG.aspectRatio}
         />
