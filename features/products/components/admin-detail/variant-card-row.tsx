@@ -196,12 +196,15 @@ export function VariantCardRow({ variant, storeId, productId, subdomain, isLastV
         {/* Column 5: Actions */}
         <BaseCardFooter
           align={isMobile ? 'end' : 'center'}
-          className={`gap-2 max-md:pt-0 ${isMobile ? 'w-full' : 'w-auto flex-none'}`}
+          className={isMobile ? 'w-full gap-2 border-t border-border pt-2' : 'w-auto flex-none gap-2'}
         >
-          {/* Phone: the name and the SKU are above; here, in one row, the price, the stock and the actions */}
+          {/* Phone: the name and the SKU are above, a line, and here in one row the price and the stock (each with its label) and the actions */}
           {isMobile && (
             <div className="mr-auto flex flex-wrap items-center gap-x-4 gap-y-1">
-              <VariantPriceInlineEdit variantId={variant.id} storeId={storeId} price={Number(variant.price)} canEdit={canEdit} />
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-muted-foreground">{t(PRODUCT_LIST_MESSAGES.COLUMN_PRICE)}</span>
+                <VariantPriceInlineEdit variantId={variant.id} storeId={storeId} price={Number(variant.price)} canEdit={canEdit} />
+              </div>
               <div className="flex items-center gap-2">
                 <span className="text-xs text-muted-foreground">{t(PRODUCT_LIST_MESSAGES.COLUMN_STOCK)}</span>
                 <VariantStockAdjust variant={variant} storeId={storeId} subdomain={subdomain} productId={productId} canManageStock={canManageStock}>
