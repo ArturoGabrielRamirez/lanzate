@@ -12,9 +12,10 @@ Auditoría del 2026-11-01, **solo lectura de código** (más lo que ya se probó
 
 ## 2. Hallazgos
 
-### 🔴 H1. Cambiar el SKU de un producto simple vuelve a juntar el stock en la sucursal principal
-**Confirmado en el código, no reproducido.** El mapper del formulario (`map-form-state-to-update-input.ts`) manda la variante de un producto simple **sin `id`**, solo con el SKU. El servidor busca la variante por id y, si no, por SKU (`existingById.get(id) ?? existingBySku.get(sku)`). Si el SKU cambió, no encuentra nada: la trata como una variante **nueva** (le crea una fila con todo el stock en la sucursal principal) y **archiva la vieja** (queda con sus filas y su historial de ventas y lotes). El arreglo de la última rama protege a la variante que ya existía, pero esta ya no es "la que ya existía" para el servidor.
-**Arreglo propuesto (chico):** mandar el `id` de la variante también en el producto simple (el formulario ya lo conoce desde la última rama). Más un test que cubra "editar el SKU no crea otra variante".
+### ✅ H1. (Resuelto en `fix/simple-product-variant-id`) Cambiar el SKU de un producto simple vuelve a juntar el stock en la sucursal principal
+**Resuelto.** Primero se confirmó en el código; el arreglo se probó en el navegador (ver abajo). El análisis original: El mapper del formulario (`map-form-state-to-update-input.ts`) manda la variante de un producto simple **sin `id`**, solo con el SKU. El servidor busca la variante por id y, si no, por SKU (`existingById.get(id) ?? existingBySku.get(sku)`). Si el SKU cambió, no encuentra nada: la trata como una variante **nueva** (le crea una fila con todo el stock en la sucursal principal) y **archiva la vieja** (queda con sus filas y su historial de ventas y lotes). El arreglo de la última rama protege a la variante que ya existía, pero esta ya no es "la que ya existía" para el servidor.
+**Arreglo aplicado:** el formulario de edición guarda el `id` de la única variante de un producto simple (`existingSimpleVariantId`, aparte de `simpleVariant`, porque ese objeto se reescribe desde los campos del formulario en cada tecla y el id no es un campo) y el mapper lo manda al guardar. La búsqueda de la variante existente salió a `findExistingVariant` (id primero, SKU como respaldo), con tests, incluido el caso exacto del bug (variante con el SKU editado, con y sin id).
+**Verificado en el navegador** sobre "Agua Mineral" (marcada temporalmente como controlada, con 5 en Principal y 3 en De Alla, y limpiada después): al cambiar el SKU y guardar queda **una sola variante**, la misma (`var-agua-001`), con el SKU nuevo, sin archivar, y las dos filas de stock intactas. Antes habría archivado la variante y creado otra con los 8 en la principal. Un efecto que no se probó: un producto con vencimientos y el SKU editado.
 
 ### 🔴 H2. Un formulario abierto puede pisar valores más nuevos (última escritura gana)
 **Confirmado en el código.** Guardar el formulario completo (y el modo "una sección") manda **todo** el estado: nombre, estado, precio de cada variante, banderas. No hay ninguna comprobación de versión (`updatedAt`) en el camino de actualizar productos: solo existe en el ajuste de inventario. Hoy hay tres formas de cambiar un valor (formulario, edición directa del precio, ajuste de stock), así que si alguien abre el formulario, otra persona (o vos en otra pestaña) cambia el precio con el lápiz, y el primero guarda, **el precio viejo vuelve**. El stock ya está a salvo; el resto no.
@@ -51,7 +52,7 @@ Este barrido cubrió stock y formularios de producto. Faltan, con el mismo méto
 La prueba que habría atrapado el bug original es la más simple: **abrir un producto, guardarlo sin tocar nada, y comprobar que la base quedó idéntica** (filas de stock, ids de variantes, precios). Se puede escribir como prueba de base de datos (`*.dbtest.ts`) para productos simples, con variantes, con stock en dos sucursales y con vencimientos. Es el mejor candidato para correr en cada cambio de formularios. Necesita la base de pruebas aparte (`agent-os/test-database.md`), que todavía no está armada.
 
 ## 6. Orden sugerido
-1. H1 (id de la variante en el producto simple): chico, cierra el hueco que quedó.
+1. ~~H1 (id de la variante en el producto simple)~~: hecho en `fix/simple-product-variant-id`.
 2. H2 (formularios que pisan valores nuevos): mandar solo lo que cambió.
 3. La prueba de "guardar sin cambios no cambia nada" (requiere la base de pruebas).
 4. Auditar con el mismo método caja, tienda online y sucursales.

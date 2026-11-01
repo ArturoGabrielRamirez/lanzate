@@ -4,6 +4,7 @@ import { hasUndeclaredStockData } from '@/features/product-expiry/data/has-undec
 import { LOW_STOCK_DEFAULT_THRESHOLD } from '@/features/products/constants';
 import { archiveOrDeleteVariantData } from '@/features/products/data/archive-or-delete-variant.data';
 import type { UpdateFullProductInput, ProductWithAllRelations } from '@/features/products/types/product.types';
+import { findExistingVariant } from '@/features/products/utils/find-existing-variant';
 import { resolveAttributeDefinition } from '@/features/products/utils/resolve-attribute-definition';
 import { resolveVariantStockWrite } from '@/features/products/utils/resolve-variant-stock-write';
 import { prisma } from '@/lib/prisma';
@@ -136,9 +137,7 @@ export async function updateFullProductData(
                 // id first (stable even if the merchant edits the sku this
                 // save), sku as fallback (covers variants whose id never made
                 // it into the form state, or legacy callers).
-                const existingMatch =
-                    (variant.id ? existingById.get(variant.id) : undefined) ??
-                    existingBySku.get(variant.sku);
+                const existingMatch = findExistingVariant(variant, existingById, existingBySku);
 
                 let variantId: string;
                 if (existingMatch) {

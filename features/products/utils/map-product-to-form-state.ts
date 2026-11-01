@@ -171,6 +171,7 @@ export function mapProductToFormState(product: ProductForEdit): CreateProductFor
       options,
       variants: mappedVariants,
       simpleVariant,
+      existingSimpleVariantId: !hasVariants ? variants[0]?.id : undefined,
     },
     configurations: {
       isDigital: product.isDigital,

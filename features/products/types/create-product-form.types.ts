@@ -118,6 +118,12 @@ export interface CreateProductVariants {
   options: CreateProductOption[];
   variants: CreateProductVariantForm[];
   simpleVariant: CreateProductSimpleVariant;
+  /**
+   * Edit mode, simple product: the id of its only variant. It is kept apart from `simpleVariant`
+   * because that object is rewritten from the fields of the form on every keystroke, and the id is
+   * no field. It lets the save find the variant even when its sku was edited.
+   */
+  existingSimpleVariantId?: string;
 }
 
 /**
