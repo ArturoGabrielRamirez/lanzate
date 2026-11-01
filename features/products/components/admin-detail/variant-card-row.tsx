@@ -195,16 +195,9 @@ export function VariantCardRow({ variant, storeId, productId, subdomain, isLastV
           </BaseCardContent>
         )}
 
-        {/* Column 4: Stock. On a phone it is a line of its own under the name, with its label */}
-        {!isMobile ? (
+        {/* Column 4: Stock (desktop). On a phone it goes in the footer row, next to the actions */}
+        {!isMobile && (
           <BaseCardContent className="grow items-center justify-center">
-            <VariantStockAdjust variant={variant} storeId={storeId} subdomain={subdomain} productId={productId} canManageStock={canManageStock}>
-              <VariantStockDisplay variant={variant} />
-            </VariantStockAdjust>
-          </BaseCardContent>
-        ) : (
-          <BaseCardContent className="max-md:pt-0 flex-row items-center justify-between gap-3">
-            <span className="text-xs text-muted-foreground">{t(PRODUCT_LIST_MESSAGES.COLUMN_STOCK)}</span>
             <VariantStockAdjust variant={variant} storeId={storeId} subdomain={subdomain} productId={productId} canManageStock={canManageStock}>
               <VariantStockDisplay variant={variant} />
             </VariantStockAdjust>
@@ -214,8 +207,17 @@ export function VariantCardRow({ variant, storeId, productId, subdomain, isLastV
         {/* Column 5: Actions */}
         <BaseCardFooter
           align={isMobile ? 'end' : 'center'}
-          className="w-auto flex-none gap-2 max-md:pt-0"
+          className={`gap-2 max-md:pt-0 ${isMobile ? 'w-full' : 'w-auto flex-none'}`}
         >
+          {/* Phone: the stock on the left of the row, the actions on the right */}
+          {isMobile && (
+            <div className="mr-auto flex items-center gap-2">
+              <span className="text-xs text-muted-foreground">{t(PRODUCT_LIST_MESSAGES.COLUMN_STOCK)}</span>
+              <VariantStockAdjust variant={variant} storeId={storeId} subdomain={subdomain} productId={productId} canManageStock={canManageStock}>
+                <VariantStockDisplay variant={variant} />
+              </VariantStockAdjust>
+            </div>
+          )}
           {/* DropDrawer — hidden on xl, shown on smaller screens */}
           <DropDrawer>
             <DropDrawerTrigger asChild>
