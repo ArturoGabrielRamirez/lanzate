@@ -1921,6 +1921,10 @@
           "label": "Tienda habilitada",
           "description": "Si está deshabilitada, la tienda estará inactiva e inaccesible"
         },
+        "access": {
+          "title": "Acceso a la tienda",
+          "description": "Acá administrás el acceso a tu tienda y a tu storefront."
+        },
         "storefrontEnabled": {
           "label": "Storefront habilitado",
           "description": "Si está deshabilitado, el storefront público estará oculto para los clientes"

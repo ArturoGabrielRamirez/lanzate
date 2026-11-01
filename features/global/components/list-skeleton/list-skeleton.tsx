@@ -22,7 +22,7 @@ function ListSkeleton({
     extraActionsClassName,
 }: ListSkeletonProps) {
     return (
-        <div className="flex min-h-[calc(100vh-280px)] w-full flex-col gap-6">
+        <div className="flex w-full grow flex-col gap-6">
             <div className="flex flex-1 flex-col gap-1.5">
                 <IndustrialTableShell>
                     {header}
