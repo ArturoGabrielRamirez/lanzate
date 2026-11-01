@@ -128,6 +128,8 @@ export const PRODUCT_ERROR_MESSAGES = {
   INSUFFICIENT_STOCK: 'products.errors.insufficientStock',
   BRANCHES_DIFFERENT_STORES: 'products.errors.branchesDifferentStores',
   STOCK_MANAGED_BY_EXPIRY: 'products.errors.stockManagedByExpiry',
+  ADJUST_INSUFFICIENT_STOCK: 'products.errors.adjustInsufficientStock',
+  STOCK_NOT_TRACKED: 'products.errors.stockNotTracked',
   INVENTORY_CONFLICT: 'products.errors.inventoryConflict',
 
   // Reviews
@@ -214,6 +216,8 @@ export const PRODUCT_VALIDATION_MESSAGES = {
   PRICE_TYPE_ERROR: 'products.validation.priceTypeError',
   PRICE_POSITIVE: 'products.validation.pricePositive',
   PRICE_MAX: 'products.validation.priceMax',
+  STOCK_ADJUST_INVALID: 'products.validation.stockAdjustInvalid',
+  STOCK_ADJUST_REASON_TOO_LONG: 'products.validation.stockAdjustReasonTooLong',
 
   // SKU validation
   SKU_FORMAT: 'products.validation.skuFormat',

@@ -3,12 +3,13 @@
 import { CalendarClock, Package } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { parseAsStringLiteral, useQueryState } from 'nuqs';
 import { useTransition } from 'react';
 import { toast } from 'sonner';
 
 import { Button } from '@/features/global/components/button/button';
 import { updateProductAction } from '@/features/products/actions/update-product.action';
-import { PRODUCT_DETAIL_MESSAGES } from '@/features/products/constants';
+import { PRODUCT_DETAIL_MESSAGES, PRODUCT_DETAIL_TAB_PARAM, PRODUCT_DETAIL_TABS } from '@/features/products/constants';
 import type { ProductAdminDetailTabsProps } from '@/features/products/types/components';
 import {
   Tabs,
@@ -76,26 +77,32 @@ export function ProductAdminDetailTabs({
   tracksExpiry,
 }: ProductAdminDetailTabsProps) {
   const t = useTranslations();
+  // The open tab lives in the URL (`?tab=batches`) so a link from anywhere, like the stock pencil of a
+  // product with expiry, can open the batches tab
+  const [tab, setTab] = useQueryState(
+    PRODUCT_DETAIL_TAB_PARAM,
+    parseAsStringLiteral(Object.values(PRODUCT_DETAIL_TABS)).withDefault(PRODUCT_DETAIL_TABS.VARIANTS),
+  );
 
   return (
-    <Tabs defaultValue="variants">
+    <Tabs value={tab} onValueChange={(value) => void setTab(value as typeof tab)}>
       <TabsList className="w-full justify-start overflow-x-auto rounded-none border-b bg-transparent p-0 h-auto">
-        <TabsTrigger value="variants" className={TRIGGER_CLASS}>
+        <TabsTrigger value={PRODUCT_DETAIL_TABS.VARIANTS} className={TRIGGER_CLASS}>
           <Package className="h-4 w-4 shrink-0" />
           <span>{t(PRODUCT_DETAIL_MESSAGES.TAB_VARIANTS)}</span>
         </TabsTrigger>
 
-        <TabsTrigger value="batches" className={TRIGGER_CLASS}>
+        <TabsTrigger value={PRODUCT_DETAIL_TABS.BATCHES} className={TRIGGER_CLASS}>
           <CalendarClock className="h-4 w-4 shrink-0" />
           <span>{t('store.productExpiry.batchesTab')}</span>
         </TabsTrigger>
       </TabsList>
 
-      <TabsContent value="variants" className="mt-6">
+      <TabsContent value={PRODUCT_DETAIL_TABS.VARIANTS} className="mt-6">
         {variantsContent}
       </TabsContent>
 
-      <TabsContent value="batches" className="mt-6">
+      <TabsContent value={PRODUCT_DETAIL_TABS.BATCHES} className="mt-6">
         {tracksExpiry && batchesContent
           ? batchesContent
           : <BatchTabEnableState productId={productId} />

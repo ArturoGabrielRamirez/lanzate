@@ -487,6 +487,8 @@ export interface ProductVariantsSectionProps {
   canDelete?: boolean;
   /** The user can edit products: only then are the prices editable from the table. */
   canEdit?: boolean;
+  /** The user can manage stock: only then can units be added or taken out from the table. */
+  canManageStock?: boolean;
 }
 
 export interface VariantDetailsCardProps {
@@ -655,6 +657,8 @@ export interface ProductAdminVariantsListProps {
   canDelete?: boolean;
   /** The user can edit products: only then are the prices editable from the table. */
   canEdit?: boolean;
+  /** The user can manage stock: only then can units be added or taken out from the table. */
+  canManageStock?: boolean;
 }
 
 /**
@@ -669,6 +673,8 @@ export interface VariantCardRowProps {
   canDelete?: boolean;
   /** The user can edit products: only then is the price editable from the row. */
   canEdit?: boolean;
+  /** The user can manage stock: only then can units be added or taken out from the row. */
+  canManageStock?: boolean;
 }
 
 /**

@@ -21,6 +21,7 @@ import { useIsMobile } from '@/features/global/hooks/use-mobile';
 import { deleteProductBySubdomainAction } from '@/features/products/actions/delete-product-by-subdomain.action';
 import { deleteVariantAction } from '@/features/products/actions/delete-variant.action';
 import { VariantPriceInlineEdit } from '@/features/products/components/admin-detail/variant-price-inline-edit';
+import { VariantStockAdjust } from '@/features/products/components/admin-detail/variant-stock-adjust';
 import { EditVariantDialog } from '@/features/products/components/variant-form/edit-variant-dialog';
 import {
   INVENTORY_STATUS_MESSAGES,
@@ -53,7 +54,7 @@ import { Link } from '@/i18n/navigation';
  * - last variant, has attributes          → "Delete variant" (deleteVariantAction), server converts the product to simple
  * - not the last variant                  → "Delete variant" (deleteVariantAction) → router.refresh()
  */
-export function VariantCardRow({ variant, storeId, productId, subdomain, isLastVariant, canDelete = true, canEdit = false }: VariantCardRowProps) {
+export function VariantCardRow({ variant, storeId, productId, subdomain, isLastVariant, canDelete = true, canEdit = false, canManageStock = false }: VariantCardRowProps) {
   const t = useTranslations();
   const router = useRouter();
   const isMobile = useIsMobile();
@@ -199,6 +200,7 @@ export function VariantCardRow({ variant, storeId, productId, subdomain, isLastV
         {/* Column 4: Stock (desktop only) */}
         {!isMobile && (
           <BaseCardContent className="grow items-center justify-center">
+            <VariantStockAdjust variant={variant} storeId={storeId} subdomain={subdomain} productId={productId} canManageStock={canManageStock}>
             {!variant.isStockTracked ? (
               <span className="text-sm text-muted-foreground">{t(INVENTORY_STATUS_MESSAGES.UNLIMITED)}</span>
             ) : inventoryStatus === 'OUT_OF_STOCK' ? (
@@ -232,6 +234,7 @@ export function VariantCardRow({ variant, storeId, productId, subdomain, isLastV
                 </Tooltip>
               </TooltipProvider>
             )}
+            </VariantStockAdjust>
           </BaseCardContent>
         )}
 

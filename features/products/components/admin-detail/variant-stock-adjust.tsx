@@ -1,0 +1,68 @@
+"use client";
+
+import { Pencil } from "lucide-react";
+import { useTranslations } from "next-intl";
+
+import { Button } from "@/features/global/components/button/button";
+import { PopoverDrawer } from "@/features/global/components/popover-drawer/popover-drawer";
+import { StockAdjustForm } from "@/features/products/components/admin-detail/stock-adjust-form";
+import { PRODUCT_DETAIL_TAB_PARAM, PRODUCT_DETAIL_TABS } from "@/features/products/constants";
+import type { VariantStockAdjustProps } from "@/features/products/types/variant-stock-adjust.types";
+import { Link } from "@/i18n/navigation";
+
+/**
+ * The stock of a variant in the variants table, with a pencil to add or take out units from the
+ * table (a popover on a computer, a panel on a phone).
+ *
+ * - No pencil if the user cannot manage stock, or if the variant is unlimited (no quantity).
+ * - If the product tracks expiry, its stock moves only through batches: the pencil does not
+ *   adjust, it explains it and leads to the batches tab of the product.
+ */
+export function VariantStockAdjust({ variant, storeId, subdomain, productId, canManageStock, children }: VariantStockAdjustProps) {
+  const t = useTranslations("products.stockAdjust");
+
+  if (!canManageStock || !variant.isStockTracked) return <>{children}</>;
+
+  // `title`, not `tooltip`: a Button with `tooltip` cannot be the trigger of a panel
+  const pencil = (
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon-xs"
+      aria-label={t("edit")}
+      title={t("edit")}
+      data-row-interactive="true"
+      className="opacity-50 transition-opacity hover:opacity-100 focus-visible:opacity-100"
+      onClick={(event) => event.stopPropagation()}
+    >
+      <Pencil className="size-3" />
+    </Button>
+  );
+
+  return (
+    <span className="inline-flex items-center gap-1">
+      {children}
+      <PopoverDrawer
+        title={variant.tracksExpiry ? t("batchesTitle") : t("title")}
+        closeLabel={t("close")}
+        contentClassName="w-80"
+        trigger={pencil}
+      >
+        {(close) =>
+          variant.tracksExpiry ? (
+            <div className="flex flex-col gap-3">
+              <p className="text-sm text-muted-foreground">{t("batchesDescription")}</p>
+              <Button asChild onClick={close}>
+                <Link href={`/stores/${subdomain}/products/${productId}?${PRODUCT_DETAIL_TAB_PARAM}=${PRODUCT_DETAIL_TABS.BATCHES}`}>
+                  {t("goToBatches")}
+                </Link>
+              </Button>
+            </div>
+          ) : (
+            <StockAdjustForm variant={variant} storeId={storeId} onDone={close} />
+          )
+        }
+      </PopoverDrawer>
+    </span>
+  );
+}

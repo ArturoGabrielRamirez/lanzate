@@ -45,7 +45,9 @@ export async function getProductAdminVariantsData(
     cost: v.cost?.toNumber() ?? null,
     totalStock: v.inventory.reduce((sum, inv) => sum + inv.quantity, 0),
     isStockTracked: isStockTracked({ productTrackInventory: product.trackInventory, variantTrackInventory: v.trackInventory }),
+    tracksExpiry: product.tracksExpiry,
     inventory: v.inventory.map((inv) => ({
+      branchId: inv.branchId,
       branchName: inv.branch.name,
       quantity: inv.quantity,
       lowStockThreshold: inv.lowStockThreshold,

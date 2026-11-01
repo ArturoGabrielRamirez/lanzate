@@ -117,7 +117,10 @@ export type AdminProductVariant = {
   totalStock: number;
   /** Whether its stock is counted; false = unlimited (see isStockTracked). */
   isStockTracked: boolean;
+  /** The product tracks expiry: its stock moves only through batches, not by a direct adjustment. */
+  tracksExpiry: boolean;
   inventory: {
+    branchId: string;
     branchName: string;
     quantity: number;
     lowStockThreshold: number;
