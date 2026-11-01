@@ -3713,6 +3713,11 @@
         "BATCH_ADJUSTMENT_APPROVED": "Your batch adjustment was approved at {storeName}"
       }
     },
+    "inlineEdit": {
+      "save": "Save",
+      "cancel": "Cancel",
+      "invalid": "Enter a valid value"
+    },
     "detailsItem": {
       "editTooltip": "Edit"
     },
@@ -4618,6 +4623,8 @@
       "moreActionsButton": "More actions",
       "editAria": "Edit",
       "copySkuAria": "Copy SKU",
+      "editPrice": "Edit price",
+      "priceUpdated": "Price updated",
       "edit": "Edit",
       "viewDetails": "View details",
       "duplicate": "Duplicate",

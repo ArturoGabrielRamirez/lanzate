@@ -3717,6 +3717,11 @@
         "BATCH_ADJUSTMENT_APPROVED": "Tu ajuste de lote fue aprobado en {storeName}"
       }
     },
+    "inlineEdit": {
+      "save": "Guardar",
+      "cancel": "Cancelar",
+      "invalid": "Ingresá un valor válido"
+    },
     "detailsItem": {
       "editTooltip": "Editar"
     },
@@ -4628,6 +4633,8 @@
       "moreActionsButton": "Más acciones",
       "editAria": "Editar",
       "copySkuAria": "Copiar SKU",
+      "editPrice": "Editar precio",
+      "priceUpdated": "Precio actualizado",
       "edit": "Editar",
       "viewDetails": "Ver detalles",
       "duplicate": "Duplicar",

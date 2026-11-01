@@ -75,3 +75,4 @@ export {
   FACET_MAX_GROUPS,
   FACET_MAX_VALUES_PER_GROUP,
 } from "@/features/products/constants/facet.constants";
+export { MAX_PRODUCT_PRICE, MIN_PRODUCT_PRICE } from "@/features/products/constants/product-price.constants";

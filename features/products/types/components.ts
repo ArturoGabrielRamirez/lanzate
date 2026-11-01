@@ -485,6 +485,8 @@ export interface ProductVariantsSectionProps {
   productId: string;
   subdomain: string;
   canDelete?: boolean;
+  /** The user can edit products: only then are the prices editable from the table. */
+  canEdit?: boolean;
 }
 
 export interface VariantDetailsCardProps {
@@ -651,6 +653,8 @@ export interface ProductAdminVariantsListProps {
   subdomain: string;
   excludeVariantId?: string;
   canDelete?: boolean;
+  /** The user can edit products: only then are the prices editable from the table. */
+  canEdit?: boolean;
 }
 
 /**
@@ -663,6 +667,8 @@ export interface VariantCardRowProps {
   subdomain: string;
   isLastVariant: boolean;
   canDelete?: boolean;
+  /** The user can edit products: only then is the price editable from the row. */
+  canEdit?: boolean;
 }
 
 /**
