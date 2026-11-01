@@ -17,6 +17,7 @@ afterEach(() => {
 function renderItem() {
   return render(
     <DetailsItem
+      icon={<span />}
       label="Destacado"
       value="No"
       editTooltip="Editar destacado"
