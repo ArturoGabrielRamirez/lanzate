@@ -9,6 +9,7 @@ function StoreCardSkeleton() {
         <IndustrialCard
             tag={<Skeleton className="h-2.5 w-20 rounded-xs" />}
             rev={<Skeleton className="h-2.5 w-14 rounded-xs" />}
+            grainy
             className="w-full"
         >
             <div className="flex flex-1 flex-col gap-4 p-4">
@@ -32,7 +33,7 @@ function StoreCardSkeleton() {
 /** Loading twin of the "new store" card: tag, icon, title, subtitle and the create button. */
 function NewStoreCardSkeleton() {
     return (
-        <IndustrialCard tag={<Skeleton className="h-2.5 w-24 rounded-xs" />} className="min-h-30">
+        <IndustrialCard tag={<Skeleton className="h-2.5 w-24 rounded-xs" />} grainy className="min-h-30">
             <div className="flex flex-1 flex-col items-center justify-center gap-3 p-4">
                 <Skeleton className="size-16 rounded-md" />
                 <div className="flex flex-col items-center gap-2">
@@ -50,6 +51,7 @@ function NaviCardSkeleton() {
     return (
         <IndustrialCard
             tag={<Skeleton className="h-2.5 w-12 rounded-xs" />}
+            grainy
             className="hidden lg:col-start-3 lg:flex lg:[grid-row:1]"
         >
             <div className="flex flex-1 flex-col items-center justify-center gap-3 p-4">

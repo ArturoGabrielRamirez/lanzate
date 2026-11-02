@@ -2804,7 +2804,9 @@
         "title": "Productos más vendidos",
         "revenue": "Ingresos",
         "units": "unidades",
-        "noProducts": "Sin productos para el período seleccionado"
+        "noProducts": "Sin productos para el período seleccionado",
+        "showMore": "Ver más",
+        "showLess": "Ver menos"
       },
       "filters": {
         "allBranches": "Todas las sucursales",

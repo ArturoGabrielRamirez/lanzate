@@ -2795,7 +2795,9 @@
         "title": "Top products",
         "revenue": "Revenue",
         "units": "units",
-        "noProducts": "No products for the selected period"
+        "noProducts": "No products for the selected period",
+        "showMore": "See more",
+        "showLess": "See less"
       },
       "filters": {
         "allBranches": "All branches",

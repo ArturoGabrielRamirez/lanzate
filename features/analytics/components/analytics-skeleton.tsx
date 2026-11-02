@@ -22,34 +22,36 @@ function AnalyticsCardHeaderSkeleton() {
   );
 }
 
-/** A ranked row of the top products card: a rounded box, as tall as the loaded row, with the icon, two lines and the amount. */
+/** A compact ranked row of the top products card: the thumbnail, two lines and the amount. */
 function AnalyticsRowSkeleton() {
   return (
-    <div className="flex h-17 items-center gap-3 rounded-lg border border-border px-3">
-      <Skeleton className="size-6 shrink-0 rounded-md" />
+    <div className="flex items-center gap-3 px-3 py-2">
+      <Skeleton className="size-8 shrink-0 rounded-md" />
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-        <Skeleton className="h-3.5 w-2/5" />
-        <Skeleton className="h-2.5 w-1/5" />
+        <Skeleton className="h-3.5 w-3/5" />
+        <Skeleton className="h-2.5 w-1/4" />
       </div>
       <Skeleton className="h-3.5 w-16 shrink-0" />
     </div>
   );
 }
 
-/** A channel tile: icon, amount and the orders line. */
-function AnalyticsChannelSkeleton() {
+/** A metric block (a KPI or a channel): the icon, the title and the value. */
+function AnalyticsMetricSkeleton() {
   return (
-    <div className="flex h-22 flex-col items-center justify-center gap-2 rounded-lg border border-border">
-      <Skeleton className="size-6 rounded-md" />
-      <Skeleton className="h-4 w-20" />
-      <Skeleton className="h-3 w-32" />
+    <div className="flex items-center gap-3 px-3 py-2.5">
+      <Skeleton className="size-8 shrink-0 rounded-md" />
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+        <Skeleton className="h-3 w-20" />
+        <Skeleton className="h-4 w-28" />
+      </div>
     </div>
   );
 }
 
 /**
- * Loading twin of the analytics page: the period filters, the KPI cards, the sales chart and
- * the top products and channel cards, in the same grid as the loaded page.
+ * Loading twin of the analytics page: the period filters, the KPI blocks, the sales chart with the
+ * channel strip under it and the top products card beside them, in the same grid as the loaded page.
  */
 export function AnalyticsSkeleton() {
   return (
@@ -65,47 +67,42 @@ export function AnalyticsSkeleton() {
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {Array.from({ length: ANALYTICS_SKELETON_KPI_CARDS }).map((_, index) => (
-          <BaseCard key={index} rounded="md" size="sm" padding="none" grainy divided>
-            <AnalyticsCardHeaderSkeleton />
-            <BaseCardContent className="p-2.5">
-              <div className="flex h-17 flex-col items-center justify-center gap-2 rounded-lg border border-border">
-                <Skeleton className="h-4 w-24" />
-                <Skeleton className="h-3 w-32" />
-              </div>
-            </BaseCardContent>
+          <BaseCard key={index} rounded="md" size="sm" padding="none" grainy>
+            <AnalyticsMetricSkeleton />
           </BaseCard>
         ))}
       </div>
 
-      <BaseCard rounded="md" size="sm" padding="none" grainy divided>
-        <AnalyticsCardHeaderSkeleton />
-        <BaseCardContent className="p-4">
-          <div className="flex h-32.5 items-end gap-3">
-            {Array.from({ length: ANALYTICS_SKELETON_CHART_BARS }).map((_, index) => (
-              <Skeleton key={index} className="h-20 flex-1 rounded-md" />
-            ))}
-          </div>
-        </BaseCardContent>
-      </BaseCard>
-
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-3">
+        <div className="flex flex-col gap-3 lg:col-span-2">
+          <BaseCard rounded="md" size="sm" padding="none" grainy divided>
+            <AnalyticsCardHeaderSkeleton />
+            <BaseCardContent className="p-4">
+              <div className="flex h-32.5 items-end gap-3">
+                {Array.from({ length: ANALYTICS_SKELETON_CHART_BARS }).map((_, index) => (
+                  <Skeleton key={index} className="h-20 flex-1 rounded-md" />
+                ))}
+              </div>
+            </BaseCardContent>
+          </BaseCard>
+          <BaseCard rounded="md" size="sm" padding="none" grainy>
+            <div className="grid grid-cols-2 divide-x divide-border">
+              {Array.from({ length: ANALYTICS_SKELETON_CHANNELS }).map((_, index) => (
+                <AnalyticsMetricSkeleton key={index} />
+              ))}
+            </div>
+          </BaseCard>
+        </div>
         <BaseCard rounded="md" size="sm" padding="none" grainy divided>
           <AnalyticsCardHeaderSkeleton />
-          <BaseCardContent className="flex flex-col divide-y divide-border px-3 py-2.5">
+          <BaseCardContent className="flex flex-col divide-y divide-border">
             {Array.from({ length: ANALYTICS_SKELETON_TOP_PRODUCT_ROWS }).map((_, index) => (
               <AnalyticsRowSkeleton key={index} />
             ))}
           </BaseCardContent>
         </BaseCard>
-        <BaseCard rounded="md" size="sm" padding="none" grainy divided>
-          <AnalyticsCardHeaderSkeleton />
-          <BaseCardContent className="grid grid-cols-2 gap-3 p-4">
-            {Array.from({ length: ANALYTICS_SKELETON_CHANNELS }).map((_, index) => (
-              <AnalyticsChannelSkeleton key={index} />
-            ))}
-          </BaseCardContent>
-        </BaseCard>
       </div>
+
     </div>
   );
 }
