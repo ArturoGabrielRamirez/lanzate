@@ -2,14 +2,15 @@
 
 import { useTranslations } from "next-intl";
 
-import { DialogContent, DialogDescription, DialogTitle } from "@/features/global/components/dialog/dialog";
+import { DialogDescription, DialogTitle } from "@/features/global/components/dialog/dialog";
 import { CREATE_PRODUCT_TOTAL_STEPS, PRODUCT_FORM_STEPS } from "@/features/products/constants";
 import { EDIT_PRODUCT_SKELETON_GENERIC_FIELDS } from "@/features/products/constants/create-product-form";
 import type { EditProductLoadingSkeletonProps, FieldSkeletonProps } from "@/features/products/types/edit-product-form.types";
 import { Skeleton } from "@/features/shadcn/components/ui/skeleton";
 
 /**
- * Shown while the product is being fetched, in the shape of the form that replaces it: the header
+ * Shown while the product is being fetched, inside the same DialogContent the form then uses (so
+ * the dialog does not close and open again when the form takes its place), in the shape of the form: the header
  * (the status badge only on the first step), the four steps of the indicator (a circle and dots on
  * a phone, circles with labels on a wide screen), the fields of the first step and Back / Next. When one section is edited there is no indicator, and the footer is
  * Cancel / Save, as in the real form. The images section draws its grid (a photo and the upload
@@ -22,7 +23,7 @@ export function EditProductLoadingSkeleton({ section }: EditProductLoadingSkelet
   const stepKey = String(step) as "1" | "2" | "3" | "4";
 
   return (
-    <DialogContent size="xl" className="overflow-hidden">
+    <>
       <DialogTitle className="sr-only">{t(`products.edit.dialogHeader.${stepKey}.title`)}</DialogTitle>
       <DialogDescription className="sr-only">{t(`products.edit.dialogHeader.${stepKey}.subtitle`)}</DialogDescription>
 
@@ -89,7 +90,7 @@ export function EditProductLoadingSkeleton({ section }: EditProductLoadingSkelet
           <Skeleton className="h-9 w-32" />
         </div>
       )}
-    </DialogContent>
+    </>
   );
 }
 

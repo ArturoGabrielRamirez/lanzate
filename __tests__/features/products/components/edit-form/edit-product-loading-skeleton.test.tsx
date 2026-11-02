@@ -8,7 +8,7 @@
 import { describe, it, expect } from 'bun:test';
 
 import { render, screen } from '@/__tests__/helpers/render-with-intl';
-import { Dialog } from '@/features/global/components/dialog/dialog';
+import { Dialog, DialogContent } from '@/features/global/components/dialog/dialog';
 import { EditProductLoadingSkeleton } from '@/features/products/components/edit-form/edit-product-loading-skeleton';
 import { CREATE_PRODUCT_TOTAL_STEPS, PRODUCT_FORM_STEPS } from '@/features/products/constants';
 import { EDIT_PRODUCT_SKELETON_GENERIC_FIELDS } from '@/features/products/constants/create-product-form';
@@ -17,7 +17,9 @@ import messages from '@/messages/es.json';
 function renderSkeleton(section?: number) {
   return render(
     <Dialog open>
-      <EditProductLoadingSkeleton section={section} />
+      <DialogContent size="xl">
+        <EditProductLoadingSkeleton section={section} />
+      </DialogContent>
     </Dialog>,
   );
 }

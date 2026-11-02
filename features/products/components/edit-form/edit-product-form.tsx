@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useCallback, useState } from "react";
 import { toast } from "sonner";
 
-import { Dialog, DialogTrigger } from "@/features/global/components/dialog/dialog";
+import { Dialog, DialogContent, DialogTrigger } from "@/features/global/components/dialog/dialog";
 import { useOpenAtStep } from "@/features/global/hooks/use-open-at-step";
 import { getProductForEditAction } from "@/features/products/actions/get-product-for-edit.action";
 import { EditProductFormContent } from "@/features/products/components/edit-form/edit-product-form-content";
@@ -113,24 +113,33 @@ export function EditProductForm({
         </DialogTrigger>
       )}
 
-      {state.isLoading ? (
-        <EditProductLoadingSkeleton section={section} />
-      ) : state.initialValues ? (
-        <EditProductProvider initialValues={state.initialValues}>
-          <EditFormSync onClose={handleClose} initialStep={section ?? initialStep} />
-          <EditToCreateBridge>
-            <EditProductFormContent
-              productId={productId}
-              storeId={storeId}
-              subdomain={subdomain}
-              canManageStock={canManageStock}
-              activeBatchQuantitySum={state.activeBatchQuantitySum}
-              existingStock={state.existingStock}
-              sectionStep={section}
-            />
-          </EditToCreateBridge>
-        </EditProductProvider>
-      ) : null}
+      {/*
+        * One DialogContent for the skeleton and the form: each one used to bring its own, so when the
+        * data arrived the first was unmounted and the second mounted, playing the opening animation
+        * again (it looked like the dialog closed and opened). Only what is inside changes now.
+        */}
+      {(state.isLoading || state.initialValues) && (
+        <DialogContent size="xl" className="overflow-hidden">
+          {state.isLoading ? (
+            <EditProductLoadingSkeleton section={section} />
+          ) : state.initialValues ? (
+            <EditProductProvider initialValues={state.initialValues}>
+              <EditFormSync onClose={handleClose} initialStep={section ?? initialStep} />
+              <EditToCreateBridge>
+                <EditProductFormContent
+                  productId={productId}
+                  storeId={storeId}
+                  subdomain={subdomain}
+                  canManageStock={canManageStock}
+                  activeBatchQuantitySum={state.activeBatchQuantitySum}
+                  existingStock={state.existingStock}
+                  sectionStep={section}
+                />
+              </EditToCreateBridge>
+            </EditProductProvider>
+          ) : null}
+        </DialogContent>
+      )}
     </Dialog>
   );
 }
