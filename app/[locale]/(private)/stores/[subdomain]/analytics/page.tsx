@@ -128,20 +128,24 @@ export default async function AnalyticsPage({ params, searchParams }: AnalyticsP
         <AnalyticsKpiCards kpis={kpis} />
       </Suspense>
 
-      {/* Sales trend chart — full width */}
-      <Suspense fallback={null}>
-        <AnalyticsSalesChart data={chartData} granularity={granularity} />
-      </Suspense>
-
-      {/* Bottom row: top products + channel breakdown — side by side on desktop */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <Suspense fallback={null}>
-          <AnalyticsTopProducts products={topProducts} />
-        </Suspense>
-        <Suspense fallback={null}>
-          <AnalyticsChannelBreakdown channels={channelBreakdown} />
-        </Suspense>
+      {/* Sales trend chart with the channel breakdown beside it (which folds down to its title) */}
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
+        <div className="lg:col-span-2 lg:[&>*]:h-full">
+          <Suspense fallback={null}>
+            <AnalyticsSalesChart data={chartData} granularity={granularity} />
+          </Suspense>
+        </div>
+        <div className="lg:self-start">
+          <Suspense fallback={null}>
+            <AnalyticsChannelBreakdown channels={channelBreakdown} />
+          </Suspense>
+        </div>
       </div>
+
+      {/* Top products — the first few, with a button for the rest */}
+      <Suspense fallback={null}>
+        <AnalyticsTopProducts products={topProducts} />
+      </Suspense>
     </ContainerInner>
   );
 }

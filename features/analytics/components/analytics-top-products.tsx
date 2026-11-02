@@ -1,31 +1,53 @@
-import { Package, Trophy } from 'lucide-react';
-import Image from 'next/image';
-import { getTranslations } from 'next-intl/server';
+'use client';
 
+import { ChevronDown, ChevronUp, Package, Trophy } from 'lucide-react';
+import Image from 'next/image';
+import { useTranslations } from 'next-intl';
+import { useState } from 'react';
+
+import { ANALYTICS_TOP_PRODUCTS_VISIBLE } from '@/features/analytics/constants/analytics-top-products.constants';
 import type { AnalyticsTopProductsProps } from '@/features/analytics/types';
 import {
   BaseCard,
   BaseCardContent,
   BaseCardHeader,
 } from '@/features/global/components/base-card';
+import { Button } from '@/features/global/components/button/button';
 import { Item } from '@/features/global/components/item/item';
 import { formatCurrency } from '@/features/global/utils/format-currency';
 
 /**
  * Analytics Top Products
  *
- * Server component — receives pre-fetched top products data as props.
- * Renders a ranked list of up to 10 products with thumbnail, name,
- * revenue (primary metric), and units sold (secondary).
+ * Receives the pre-fetched top products as props and ranks them with thumbnail, name, revenue
+ * (primary metric) and units sold (secondary). Shows the first few; when there are more, the
+ * header has a button to see all of them and to go back to the short list.
  */
-export async function AnalyticsTopProducts({ products }: AnalyticsTopProductsProps) {
-  const t = await getTranslations('store.analytics');
+export function AnalyticsTopProducts({ products }: AnalyticsTopProductsProps) {
+  const t = useTranslations('store.analytics');
+  const [showAll, setShowAll] = useState(false);
+
+  const hasMore = products.length > ANALYTICS_TOP_PRODUCTS_VISIBLE;
+  const visibleProducts = showAll ? products : products.slice(0, ANALYTICS_TOP_PRODUCTS_VISIBLE);
 
   return (
     <BaseCard rounded="md" size="sm" padding="none" grainy divided>
       <BaseCardHeader
         icon={<Trophy className="size-4" />}
         title={t('topProducts.title')}
+        action={
+          hasMore ? (
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => setShowAll((current) => !current)}
+              aria-expanded={showAll}
+              endIcon={showAll ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
+            >
+              {showAll ? t('topProducts.showLess') : t('topProducts.showAll', { count: products.length })}
+            </Button>
+          ) : undefined
+        }
       />
       <BaseCardContent>
         <div className="flex flex-col divide-y divide-border">
@@ -34,7 +56,7 @@ export async function AnalyticsTopProducts({ products }: AnalyticsTopProductsPro
               {t('topProducts.noProducts')}
             </p>
           ) : (
-            products.map((product, index) => (
+            visibleProducts.map((product, index) => (
               <Item
                 key={product.productId}
                 layout="horizontal"

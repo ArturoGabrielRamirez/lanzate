@@ -48,8 +48,8 @@ function AnalyticsChannelSkeleton() {
 }
 
 /**
- * Loading twin of the analytics page: the period filters, the KPI cards, the sales chart and
- * the top products and channel cards, in the same grid as the loaded page.
+ * Loading twin of the analytics page: the period filters, the KPI cards, the sales chart with the
+ * channel card beside it and the top products card, in the same grid as the loaded page.
  */
 export function AnalyticsSkeleton() {
   return (
@@ -77,35 +77,35 @@ export function AnalyticsSkeleton() {
         ))}
       </div>
 
-      <BaseCard rounded="md" size="sm" padding="none" grainy divided>
-        <AnalyticsCardHeaderSkeleton />
-        <BaseCardContent className="p-4">
-          <div className="flex h-32.5 items-end gap-3">
-            {Array.from({ length: ANALYTICS_SKELETON_CHART_BARS }).map((_, index) => (
-              <Skeleton key={index} className="h-20 flex-1 rounded-md" />
-            ))}
-          </div>
-        </BaseCardContent>
-      </BaseCard>
-
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <BaseCard rounded="md" size="sm" padding="none" grainy divided>
+      <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-3">
+        <BaseCard rounded="md" size="sm" padding="none" grainy divided className="lg:col-span-2">
           <AnalyticsCardHeaderSkeleton />
-          <BaseCardContent className="flex flex-col divide-y divide-border px-3 py-2.5">
-            {Array.from({ length: ANALYTICS_SKELETON_TOP_PRODUCT_ROWS }).map((_, index) => (
-              <AnalyticsRowSkeleton key={index} />
-            ))}
+          <BaseCardContent className="p-4">
+            <div className="flex h-32.5 items-end gap-3">
+              {Array.from({ length: ANALYTICS_SKELETON_CHART_BARS }).map((_, index) => (
+                <Skeleton key={index} className="h-20 flex-1 rounded-md" />
+              ))}
+            </div>
           </BaseCardContent>
         </BaseCard>
         <BaseCard rounded="md" size="sm" padding="none" grainy divided>
           <AnalyticsCardHeaderSkeleton />
-          <BaseCardContent className="grid grid-cols-2 gap-3 p-4">
+          <BaseCardContent className="grid grid-cols-1 gap-3 p-3">
             {Array.from({ length: ANALYTICS_SKELETON_CHANNELS }).map((_, index) => (
               <AnalyticsChannelSkeleton key={index} />
             ))}
           </BaseCardContent>
         </BaseCard>
       </div>
+
+      <BaseCard rounded="md" size="sm" padding="none" grainy divided>
+        <AnalyticsCardHeaderSkeleton />
+        <BaseCardContent className="flex flex-col divide-y divide-border px-3 py-2.5">
+          {Array.from({ length: ANALYTICS_SKELETON_TOP_PRODUCT_ROWS }).map((_, index) => (
+            <AnalyticsRowSkeleton key={index} />
+          ))}
+        </BaseCardContent>
+      </BaseCard>
     </div>
   );
 }

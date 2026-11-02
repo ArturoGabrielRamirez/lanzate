@@ -2789,13 +2789,17 @@
         "POS": "POS / Cashier",
         "STOREFRONT": "Online Store",
         "orderCount": "Orders",
-        "revenue": "Revenue"
+        "revenue": "Revenue",
+        "expand": "Show channels",
+        "collapse": "Hide channels"
       },
       "topProducts": {
         "title": "Top products",
         "revenue": "Revenue",
         "units": "units",
-        "noProducts": "No products for the selected period"
+        "noProducts": "No products for the selected period",
+        "showAll": "See all ({count})",
+        "showLess": "See less"
       },
       "filters": {
         "allBranches": "All branches",

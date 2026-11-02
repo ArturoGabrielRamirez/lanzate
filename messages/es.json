@@ -2798,13 +2798,17 @@
         "POS": "Caja / POS",
         "STOREFRONT": "Tienda Online",
         "orderCount": "Órdenes",
-        "revenue": "Ingresos"
+        "revenue": "Ingresos",
+        "expand": "Mostrar canales",
+        "collapse": "Ocultar canales"
       },
       "topProducts": {
         "title": "Productos más vendidos",
         "revenue": "Ingresos",
         "units": "unidades",
-        "noProducts": "Sin productos para el período seleccionado"
+        "noProducts": "Sin productos para el período seleccionado",
+        "showAll": "Ver todos ({count})",
+        "showLess": "Ver menos"
       },
       "filters": {
         "allBranches": "Todas las sucursales",
