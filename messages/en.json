@@ -2789,9 +2789,7 @@
         "POS": "POS / Cashier",
         "STOREFRONT": "Online Store",
         "orderCount": "Orders",
-        "revenue": "Revenue",
-        "expand": "Show channels",
-        "collapse": "Hide channels"
+        "revenue": "Revenue"
       },
       "topProducts": {
         "title": "Top products",

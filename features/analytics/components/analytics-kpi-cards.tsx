@@ -2,12 +2,8 @@ import { BarChart2, ShoppingBag, TrendingUp, Percent } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 
 import type { AnalyticsKpiCardsProps } from '@/features/analytics/types';
-import {
-  BaseCard,
-  BaseCardContent,
-  BaseCardHeader,
-} from '@/features/global/components/base-card';
-import { Item } from '@/features/global/components/item/item';
+import { BaseCard } from '@/features/global/components/base-card';
+import { Text } from '@/features/global/components/typography/text/text';
 import { formatCurrency, formatNumber } from '@/features/global/utils/format-currency';
 
 /**
@@ -27,8 +23,9 @@ function formatTrend(current: number, prior: number): { label: string; positive:
  * Analytics KPI Cards
  *
  * Server component — receives pre-fetched KPI data as props.
- * Renders four metric cards: Revenue, Completed Orders, AOV, Completion Rate.
- * Each card includes a trend badge comparing to the prior period.
+ * Renders four compact metric cards: Revenue, Completed Orders, AOV, Completion Rate.
+ * Each card is a single block (icon, title, value) with a trend line comparing to the prior
+ * period, so the row is short and the rest of the page fits next to it.
  */
 export async function AnalyticsKpiCards({ kpis }: AnalyticsKpiCardsProps) {
   const t = await getTranslations('store.analytics');
@@ -81,28 +78,20 @@ export async function AnalyticsKpiCards({ kpis }: AnalyticsKpiCardsProps) {
               : 'text-destructive';
 
         return (
-          <BaseCard key={card.key} rounded="md" size="sm" padding="none" grainy divided>
-            <BaseCardHeader
-              icon={card.icon}
-              title={card.title}
-            />
-            <BaseCardContent>
-              <Item
-                layout="vertical"
-                size="md"
-                padding="md"
-                label={card.value}
-                description={
-                  <span className={trendColor}>
-                    {card.trend.label}{' '}
-                    <span className="text-muted-foreground text-[10px]">
-                      {t('kpi.vsLastPeriod')}
-                    </span>
-                  </span>
-                }
-                className="w-full"
-              />
-            </BaseCardContent>
+          <BaseCard key={card.key} rounded="md" size="sm" padding="none" grainy>
+            <div className="flex items-center gap-3 px-3 py-2.5">
+              <span className="grid size-8 shrink-0 place-items-center rounded-md bg-primary/10 text-primary">
+                {card.icon}
+              </span>
+              <div className="flex min-w-0 flex-1 flex-col">
+                <Text size="xs" className="truncate">{card.title}</Text>
+                <Text size="base" className="truncate font-semibold tabular-nums leading-tight">{card.value}</Text>
+                <span className={`truncate text-[10px] ${trendColor}`}>
+                  {card.trend.label}{' '}
+                  <span className="text-muted-foreground">{t('kpi.vsLastPeriod')}</span>
+                </span>
+              </div>
+            </div>
           </BaseCard>
         );
       })}

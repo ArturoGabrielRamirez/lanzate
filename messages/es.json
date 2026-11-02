@@ -2798,9 +2798,7 @@
         "POS": "Caja / POS",
         "STOREFRONT": "Tienda Online",
         "orderCount": "Órdenes",
-        "revenue": "Ingresos",
-        "expand": "Mostrar canales",
-        "collapse": "Ocultar canales"
+        "revenue": "Ingresos"
       },
       "topProducts": {
         "title": "Productos más vendidos",

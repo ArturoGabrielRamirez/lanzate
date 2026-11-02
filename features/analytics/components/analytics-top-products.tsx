@@ -13,15 +13,15 @@ import {
   BaseCardHeader,
 } from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';
-import { Item } from '@/features/global/components/item/item';
+import { Text } from '@/features/global/components/typography/text/text';
 import { formatCurrency } from '@/features/global/utils/format-currency';
 
 /**
  * Analytics Top Products
  *
- * Receives the pre-fetched top products as props and ranks them with thumbnail, name, revenue
- * (primary metric) and units sold (secondary). Shows the first few; when there are more, the
- * header has a button to see all of them and to go back to the short list.
+ * Receives the pre-fetched top products as props and ranks them in compact rows (thumbnail, name
+ * and units, revenue). Shows the first few; when there are more, the header has a button to see
+ * all of them and to go back to the short list.
  */
 export function AnalyticsTopProducts({ products }: AnalyticsTopProductsProps) {
   const t = useTranslations('store.analytics');
@@ -50,42 +50,42 @@ export function AnalyticsTopProducts({ products }: AnalyticsTopProductsProps) {
         }
       />
       <BaseCardContent>
-        <div className="flex flex-col divide-y divide-border">
-          {products.length === 0 ? (
-            <p className="px-4 py-6 text-center text-xs text-muted-foreground">
-              {t('topProducts.noProducts')}
-            </p>
-          ) : (
-            visibleProducts.map((product, index) => (
-              <Item
-                key={product.productId}
-                layout="horizontal"
-                size="sm"
-                padding="md"
-                icon={
-                  product.imageUrl ? (
-                    <Image
-                      src={product.imageUrl}
-                      alt={product.productName}
-                      width={32}
-                      height={32}
-                      className="rounded-md object-cover size-8 shrink-0"
-                    />
-                  ) : (
-                    <Package className="size-5 text-muted-foreground shrink-0" />
-                  )
-                }
-                label={`${index + 1}. ${product.productName}`}
-                description={`${product.totalUnits} ${t('topProducts.units')}`}
-                suffix={
-                  <span className="text-xs font-semibold tabular-nums text-foreground">
-                    {formatCurrency(product.totalRevenue)}
+        {products.length === 0 ? (
+          <p className="px-4 py-6 text-center text-xs text-muted-foreground">
+            {t('topProducts.noProducts')}
+          </p>
+        ) : (
+          <ol className="flex flex-col divide-y divide-border">
+            {visibleProducts.map((product, index) => (
+              <li key={product.productId} className="flex items-center gap-3 px-3 py-2">
+                {product.imageUrl ? (
+                  <Image
+                    src={product.imageUrl}
+                    alt={product.productName}
+                    width={32}
+                    height={32}
+                    className="size-8 shrink-0 rounded-md object-cover"
+                  />
+                ) : (
+                  <span className="grid size-8 shrink-0 place-items-center rounded-md bg-muted">
+                    <Package className="size-4 text-muted-foreground" />
                   </span>
-                }
-              />
-            ))
-          )}
-        </div>
+                )}
+                <div className="flex min-w-0 flex-1 flex-col">
+                  <Text size="sm" className="truncate font-medium">
+                    {`${index + 1}. ${product.productName}`}
+                  </Text>
+                  <Text size="xs" className="truncate">
+                    {`${product.totalUnits} ${t('topProducts.units')}`}
+                  </Text>
+                </div>
+                <span className="shrink-0 text-xs font-semibold tabular-nums text-foreground">
+                  {formatCurrency(product.totalRevenue)}
+                </span>
+              </li>
+            ))}
+          </ol>
+        )}
       </BaseCardContent>
     </BaseCard>
   );
