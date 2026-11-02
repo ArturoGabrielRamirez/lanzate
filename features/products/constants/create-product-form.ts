@@ -94,3 +94,10 @@ export const CREATE_PRODUCT_INITIAL_VALUES: CreateProductFormState = {
     },
   },
 };
+
+/**
+ * Placeholders the loading skeleton of the edit form draws for a section that has no skeleton of
+ * its own (Options and Configurations): two rows of two fields. Short on purpose, so it does not
+ * promise more than what shows up.
+ */
+export const EDIT_PRODUCT_SKELETON_GENERIC_FIELDS = 4;
