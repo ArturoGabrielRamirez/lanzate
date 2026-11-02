@@ -50,7 +50,7 @@ export interface EditProductFormProps {
   subdomain?: string;
   /** Optional trigger element to open the dialog */
   trigger?: React.ReactNode;
-  /** Optional step to open the form on (1-5). Defaults to step 1. */
+  /** Optional step to open the form on (1-4). Defaults to step 1. */
   initialStep?: number;
   /**
    * Edit just one section: shows only that step (a value of PRODUCT_FORM_STEPS) with Cancel and
@@ -60,6 +60,23 @@ export interface EditProductFormProps {
   section?: number;
   /** Whether the current user can manage stock and create batches (default false) */
   canManageStock?: boolean;
+}
+
+/**
+ * Props for EditProductLoadingSkeleton
+ */
+export interface EditProductLoadingSkeletonProps {
+  /** The section being edited (a value of PRODUCT_FORM_STEPS); absent when the whole form opens. */
+  section?: number;
+}
+
+/**
+ * Props for one label + control placeholder of the loading skeleton. The widths and heights are
+ * whole Tailwind classes so they are generated.
+ */
+export interface FieldSkeletonProps {
+  labelWidth: string;
+  controlHeight?: string;
 }
 
 /**

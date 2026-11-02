@@ -4353,7 +4353,8 @@
         "thumbnailAria": "Ver imagen {index} de {name}",
         "imageAlt": "{name} - Imagen {index}",
         "expandedAria": "Imagen ampliada",
-        "closeExpandedAria": "Cerrar imagen ampliada"
+        "closeExpandedAria": "Cerrar imagen ampliada",
+        "noImages": "Todavía no hay imágenes"
       }
     },
     "create": {
