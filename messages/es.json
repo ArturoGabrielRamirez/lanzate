@@ -2805,7 +2805,7 @@
         "revenue": "Ingresos",
         "units": "unidades",
         "noProducts": "Sin productos para el período seleccionado",
-        "showAll": "Ver todos ({count})",
+        "showMore": "Ver más",
         "showLess": "Ver menos"
       },
       "filters": {

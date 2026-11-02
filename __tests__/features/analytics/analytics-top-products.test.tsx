@@ -21,21 +21,34 @@ const makeProducts = (count: number): AnalyticsTopProduct[] =>
   }));
 
 describe('AnalyticsTopProducts', () => {
-  it('shows only the first products, with a button to see all of them', () => {
+  it('shows only the first products, with a "Ver más" button', () => {
     render(<AnalyticsTopProducts products={makeProducts(10)} />);
 
     expect(screen.queryAllByText(/^\d+\. Producto/).length).toBe(ANALYTICS_TOP_PRODUCTS_VISIBLE);
-    expect(screen.getByRole('button', { name: /Ver todos \(10\)/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Ver más' })).toBeTruthy();
   });
 
-  it('shows all of them when the button is pressed and goes back with "Ver menos"', () => {
+  it('opens the whole ranking in a panel and closes it with "Ver menos"', () => {
     render(<AnalyticsTopProducts products={makeProducts(10)} />);
+    expect(screen.queryByText('10. Producto 10')).toBeNull();
 
-    fireEvent.click(screen.getByRole('button', { name: /Ver todos/ }));
-    expect(screen.queryAllByText(/^\d+\. Producto/).length).toBe(10);
+    fireEvent.click(screen.getByRole('button', { name: 'Ver más' }));
+    expect(screen.getByText('10. Producto 10')).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Ver menos' }));
-    expect(screen.queryAllByText(/^\d+\. Producto/).length).toBe(ANALYTICS_TOP_PRODUCTS_VISIBLE);
+    expect(screen.queryByText('10. Producto 10')).toBeNull();
+  });
+
+  it('closes the panel with Escape and when clicking outside of it', () => {
+    render(<AnalyticsTopProducts products={makeProducts(10)} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ver más' }));
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByText('10. Producto 10')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ver más' }));
+    fireEvent.pointerDown(document.body);
+    expect(screen.queryByText('10. Producto 10')).toBeNull();
   });
 
   it('has no button when everything fits', () => {
