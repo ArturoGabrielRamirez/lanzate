@@ -213,6 +213,7 @@ export function NaviChatCard({
         id={ONBOARDING_IDS.naviCardDesktop}
         tag={MASCOT_NAME.toUpperCase()}
         hover
+        grainy
         interactive={!isExpanded}
         className={cn(
           'w-full flex-1 transition-colors',

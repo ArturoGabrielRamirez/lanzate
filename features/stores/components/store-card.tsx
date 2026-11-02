@@ -153,6 +153,7 @@ export function StoreCard({
             tag={`${t("tag")} — ${String(index + 1).padStart(2, '0')}`}
             rev={formatDate(store.createdAt)}
             hover
+            grainy
             className="w-full"
           >
             <div className="relative flex flex-1 flex-col items-center gap-2 p-4 text-center">
@@ -252,6 +253,7 @@ export function StoreCard({
           rev={formatDate(store.createdAt)}
           hover
           interactive
+          grainy
           className="group grow"
         >
           <div className="relative flex flex-1 flex-col justify-between gap-3 p-3">
