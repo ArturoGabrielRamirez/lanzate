@@ -74,16 +74,16 @@ export function AnalyticsSalesChart({ data, granularity }: AnalyticsSalesChartPr
       }));
 
   return (
-    <BaseCard rounded="md" size="sm" padding="none" grainy divided>
+    <BaseCard rounded="md" size="sm" padding="none" grainy divided className="h-full">
       <BaseCardHeader
         icon={<TrendingUp className="size-4" />}
         title={t('title')}
       />
-      <BaseCardContent>
-        <div className="flex flex-col gap-1 p-4 pt-2">
+      <BaseCardContent className="min-h-0 flex-1">
+        <div className="flex h-full flex-col gap-1 p-4 pt-2">
           <ChartContainer
             config={ANALYTICS_SALES_CHART_CONFIG}
-            className="h-[130px] w-full"
+            className="aspect-auto min-h-32.5 w-full flex-1"
           >
             <BarChart data={chartData} barCategoryGap="20%">
               <XAxis

@@ -5,7 +5,10 @@ import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
-import { ANALYTICS_TOP_PRODUCTS_VISIBLE } from '@/features/analytics/constants/analytics-top-products.constants';
+import {
+  ANALYTICS_TOP_PRODUCTS_EXPANDED_LIST_CLASS,
+  ANALYTICS_TOP_PRODUCTS_VISIBLE,
+} from '@/features/analytics/constants/analytics-top-products.constants';
 import type { AnalyticsTopProductsProps } from '@/features/analytics/types';
 import {
   BaseCard,
@@ -15,6 +18,7 @@ import {
 import { Button } from '@/features/global/components/button/button';
 import { Text } from '@/features/global/components/typography/text/text';
 import { formatCurrency } from '@/features/global/utils/format-currency';
+import { cn } from '@/features/shadcn/utils/cn';
 
 /**
  * Analytics Top Products
@@ -31,7 +35,7 @@ export function AnalyticsTopProducts({ products }: AnalyticsTopProductsProps) {
   const visibleProducts = showAll ? products : products.slice(0, ANALYTICS_TOP_PRODUCTS_VISIBLE);
 
   return (
-    <BaseCard rounded="md" size="sm" padding="none" grainy divided>
+    <BaseCard rounded="md" size="sm" padding="none" grainy divided className="h-full">
       <BaseCardHeader
         icon={<Trophy className="size-4" />}
         title={t('topProducts.title')}
@@ -49,15 +53,20 @@ export function AnalyticsTopProducts({ products }: AnalyticsTopProductsProps) {
           ) : undefined
         }
       />
-      <BaseCardContent>
+      <BaseCardContent className="flex min-h-0 flex-1 flex-col">
         {products.length === 0 ? (
           <p className="px-4 py-6 text-center text-xs text-muted-foreground">
             {t('topProducts.noProducts')}
           </p>
         ) : (
-          <ol className="flex flex-col divide-y divide-border">
+          <ol
+            className={cn(
+              'flex flex-1 flex-col divide-y divide-border',
+              showAll && ANALYTICS_TOP_PRODUCTS_EXPANDED_LIST_CLASS,
+            )}
+          >
             {visibleProducts.map((product, index) => (
-              <li key={product.productId} className="flex items-center gap-3 px-3 py-2">
+              <li key={product.productId} className="flex min-h-12 flex-1 items-center gap-3 px-3 py-2">
                 {product.imageUrl ? (
                   <Image
                     src={product.imageUrl}
