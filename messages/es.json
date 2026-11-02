@@ -1647,22 +1647,22 @@
           "saveError": "Error al guardar los medios de pago"
         },
         "todayActivity": {
-          "title": "Branch's activity",
+          "title": "Actividad de la sucursal",
           "expand": "Expandir actividad",
           "collapse": "Contraer actividad",
-          "expandedTitle": "Ordenes por hora",
-          "orders": "{count} ordenes",
+          "expandedTitle": "Órdenes por hora",
+          "orders": "{count} órdenes",
           "items": "{count, plural, one {# item} other {# items}}",
           "unknownCustomer": "Cliente sin nombre",
           "hourLabel": "{hour}:00",
-          "empty": "Todavia no se recibieron ordenes en esta sucursal hoy."
+          "empty": "Todavía no se recibieron órdenes en esta sucursal hoy."
         },
         "location": {
-          "sectionTitle": "Ubicacion",
+          "sectionTitle": "Ubicación",
           "mapTitle": "Mapa de {branch}",
-          "noAddressOverlay": "No se configuro la direccion de la tienda.",
-          "copyAddress": "Copiar direccion",
-          "copyPhone": "Copiar telefono",
+          "noAddressOverlay": "No se configuró la dirección de la tienda.",
+          "copyAddress": "Copiar dirección",
+          "copyPhone": "Copiar teléfono",
           "copyEmail": "Copiar email",
           "addressLabel": "Dirección",
           "phoneLabel": "Teléfono",
@@ -1672,7 +1672,7 @@
         "employees": {
           "sectionTitle": "Empleados",
           "placeholderName": "Empleados no configurados",
-          "placeholderDescription": "La gestion de empleados todavia no esta implementada."
+          "placeholderDescription": "La gestión de empleados todavía no está implementada."
         },
         "history": {
           "sectionTitle": "Historial de la sucursal",

@@ -66,6 +66,11 @@ export default async function BillingPage({ searchParams }: BillingPageProps) {
           <PostPaymentBanner />
         </Suspense>
 
+        <BillingPageHeader
+          title={t('pageTitle')}
+          subtitle={t('pageDescription')}
+        />
+
         <BillingFilters />
 
         <div className="flex flex-1 min-h-0 flex-col gap-4">
@@ -82,11 +87,6 @@ export default async function BillingPage({ searchParams }: BillingPageProps) {
             totalItems={0}
           />
         </div>
-        {/* <BillingPageHeader
-          title={t('pageTitle')}
-          subtitle={t('pageDescription')}
-        /> */}
-
         {/* <MembershipSummaryCard subscriptionStatus={freeStatus} /> */}
 
       </div>
