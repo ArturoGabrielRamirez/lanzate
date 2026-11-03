@@ -5,7 +5,6 @@ import { useTranslations } from "next-intl";
 import { startTransition, useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
-import { DialogContent } from "@/features/global/components/dialog/dialog";
 import { NumberField } from "@/features/global/components/form/number-field";
 import { SelectField } from "@/features/global/components/form/select-field";
 import { translateMessageKey } from "@/features/global/utils/translate-message-key";
@@ -241,7 +240,7 @@ export function EditProductFormContent({
   }, [values, initialUpdateInput, productId, storeId, subdomain, batchExpiryDate, batchQuantity, batchCode, batchBranchId, showBatchSection, setIsSubmitting, closeDialog, reset, validateAllSteps]);
 
   return (
-    <DialogContent size="xl" className="overflow-hidden">
+    <>
       <ProductFormContent
         entityId={productId}
         isEditing
@@ -344,6 +343,6 @@ export function EditProductFormContent({
           </Collapsible>
         </div>
       )}
-    </DialogContent>
+    </>
   );
 }

@@ -2,7 +2,7 @@
 
 import { useCallback } from "react";
 
-import { Dialog, DialogTrigger } from "@/features/global/components/dialog/dialog";
+import { Dialog, DialogContent, DialogTrigger } from "@/features/global/components/dialog/dialog";
 import { EditProductFormContent } from "@/features/products/components/edit-form/edit-product-form-content";
 import { useEditProductContext } from "@/features/products/components/edit-form/edit-product-provider";
 import type { EditProductFormDialogProps } from "@/features/products/types/edit-product-form.types";
@@ -27,7 +27,11 @@ export function EditProductFormDialog({ trigger, productId, storeId }: EditProdu
   return (
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
       {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
-      {isOpen && <EditProductFormContent productId={productId} storeId={storeId} />}
+      {isOpen && (
+        <DialogContent size="xl" className="overflow-hidden">
+          <EditProductFormContent productId={productId} storeId={storeId} />
+        </DialogContent>
+      )}
     </Dialog>
   );
 }
