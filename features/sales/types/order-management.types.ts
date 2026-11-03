@@ -72,6 +72,12 @@ export interface CancelOrderInput {
    * before this moment — a handover at the same instant wins.
    */
   onlyIfReservationExpiredBefore?: Date
+  /**
+   * What to do with money charged in person, if any is left to decide on (the
+   * "seña al cancelar" bajo) — recomputed and required under the lock when it
+   * applies, regardless of what the caller passes here.
+   */
+  depositDecision?: { choice: 'REFUND' } | { choice: 'KEEP'; reason: string }
 }
 
 // ─── Refund order ─────────────────────────────────────────────────────────────

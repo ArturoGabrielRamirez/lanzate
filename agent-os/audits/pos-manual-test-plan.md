@@ -929,6 +929,25 @@ Detalle: `agent-os/audits/sales-d7-unpaid-handover.md`.
 
 ---
 
+## Auditoría 2026-10-28 · Bajo "seña al cancelar" — Decidir qué pasa con la plata cobrada en el local
+
+Detalle: `agent-os/audits/sales-deposit-on-cancel.md`.
+
+**Preparación:** una Remera de $1.000. Un empleado con "Editar órdenes" y "Procesar reembolsos" prendidos, y otro con solo "Editar órdenes".
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| BB.1 | Sin plata local | Cancelá una venta pagada solo con Mercado Pago (o sin cobrar nada) | No aparece ninguna pregunta sobre seña; cancela como siempre | |
+| BB.2 | Sin elegir | Vendé con una seña de $200 en efectivo. Abrí "Cancelar" y tocá confirmar sin elegir nada | El botón de confirmar queda deshabilitado | |
+| BB.3 | Devolver | En el mismo diálogo, elegí "Devolver $200" y confirmá | El pedido queda cancelado y aparece un reembolso de $200 en el detalle | |
+| BB.4 | Quedarse, sin motivo | Otra venta con seña de $200. Elegí "La tienda se queda con la seña" sin escribir motivo | El botón de confirmar sigue deshabilitado hasta escribir algo | |
+| BB.5 | Quedarse, con motivo | Escribí un motivo y confirmá | El pedido queda cancelado, sin reembolso nuevo, y el motivo queda en el historial del pedido | |
+| BB.6 | Falta el permiso | Con el empleado que solo tiene "Editar órdenes", abrí "Cancelar" en un pedido con seña | Aparece el aviso de que falta el permiso de Procesar reembolsos, y el botón de confirmar está deshabilitado | |
+| BB.7 | Ese mismo empleado, sin plata de por medio | El mismo empleado cancela una venta "Sin cobrar" (sin seña) | Cancela normal, sin ningún aviso de permisos | |
+| BB.8 | Mercado Pago y seña juntos | Una venta con una seña en efectivo y además un pago de Mercado Pago | Aparecen los dos avisos: el de Mercado Pago (ya existente) y la pregunta de la seña | |
+
+---
+
 ## Auditoría 2026-10-28 · A1-MP — Devoluciones parciales por Mercado Pago
 
 Detalle: `agent-os/audits/sales-full-audit-2026-10-28.md`, punto A1-MP. Hay que probarlo con **Mercado Pago en sandbox** (cuenta de prueba conectada y webhooks llegando).

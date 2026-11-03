@@ -253,6 +253,10 @@ export interface CancelOrderDialogProps {
   hasMercadoPagoPayment?: boolean;
   /** Some goods were already picked up or delivered: cancelling doesn't restock them (D7). */
   hasHandedOverGoods?: boolean;
+  /** Money charged in person (not MercadoPago) still owed back, if any (the "seña al cancelar" bajo). */
+  localRefundableAmount: number;
+  canProcessRefunds: boolean;
+  currency: string;
 }
 
 /** A question the server asks before the goods leave the store (M10, D7). */

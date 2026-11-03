@@ -4,15 +4,20 @@ import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/acti
 import { STOCK_TRANSACTION_OPTIONS } from '@/features/global/constants/transaction.constants'
 import { insertActivityLog } from '@/features/global/data/insert-activity-log.data'
 import { isUniqueViolationOn } from '@/features/global/utils/unique-violation'
+import { ORDER_ERROR_MESSAGES } from '@/features/sales/constants/messages'
 import { cancelOrderFulfillmentsData } from '@/features/sales/data/cancel-order-fulfillments.data'
+import { createOrderRefundData } from '@/features/sales/data/create-order-refund.data'
+import { getOrderLocalRefundableAmountData } from '@/features/sales/data/get-order-local-refundable-amount.data'
 import { insertOrderEventData } from '@/features/sales/data/insert-order-event.data'
 import { lockOrderForUpdateData } from '@/features/sales/data/lock-order-for-update.data'
+import { recalculateOrderPaymentStatus } from '@/features/sales/data/recalculate-order-payment-status.data'
 import { releaseOrderReservations } from '@/features/sales/data/release-order-reservations.data'
 import { restockOrderInventoryData } from '@/features/sales/data/restock-order-inventory.data'
 import { updateOrderCancelledData } from '@/features/sales/data/update-order-cancelled.data'
 import { retireOrderMpPaymentLinksService } from '@/features/sales/services/retire-order-mp-payment-links.service'
 import type { CancelOrderInput } from '@/features/sales/types'
 import { createOrderEventData } from '@/features/sales/utils/create-order-event-data'
+import { PosOrderError } from '@/features/sales/utils/pos-order-error'
 import { prisma } from '@/lib/prisma'
 
 /**
@@ -34,7 +39,7 @@ function isOrderAlreadyCancelledConflict(error: unknown): boolean {
 }
 
 export async function cancelOrderService(input: CancelOrderInput) {
-  const { orderId, cancelledByUserId, reasonCode, reasonText, stockReturnMode, itemIds, onlyIfReservationExpiredBefore } = input
+  const { orderId, cancelledByUserId, reasonCode, reasonText, stockReturnMode, itemIds, onlyIfReservationExpiredBefore, depositDecision } = input
 
   const txResult = await prisma
     .$transaction(async (tx) => {
@@ -53,7 +58,7 @@ export async function cancelOrderService(input: CancelOrderInput) {
       }
 
       if (order.lifecycleStatus === 'CANCELLED') {
-        return { order, alreadyCancelled: true as const }
+        return { order, alreadyCancelled: true as const, depositRefundId: null, depositAmount: 0 }
       }
 
       if (order.lifecycleStatus === 'COMPLETED') {
@@ -82,7 +87,7 @@ export async function cancelOrderService(input: CancelOrderInput) {
             where: { orderId, status: 'ACTIVE', expiresAt: { lte: onlyIfReservationExpiredBefore } },
           })) > 0
         // Nothing to cancel: the caller sees the order still OPEN
-        if (!stillExpired) return { order, alreadyCancelled: true as const }
+        if (!stillExpired) return { order, alreadyCancelled: true as const, depositRefundId: null, depositAmount: 0 }
       }
 
       await releaseOrderReservations(tx, orderId)
@@ -117,6 +122,33 @@ export async function cancelOrderService(input: CancelOrderInput) {
         stockReturnMode,
       })
 
+      // Money charged in person, if any is left to decide on (the "seña al
+      // cancelar" bajo): recomputed fresh under this same lock, never trusting
+      // what the caller passed — this is also what keeps cancelling and
+      // refunding atomic, instead of two separate steps that could leave the
+      // order cancelled with the money still unresolved.
+      const localAmount = await getOrderLocalRefundableAmountData(tx, orderId)
+      let depositRefundId: string | null = null
+      let depositMetadata: Record<string, unknown> = {}
+      if (localAmount.greaterThan(0)) {
+        if (!depositDecision) {
+          throw new PosOrderError(ORDER_ERROR_MESSAGES.DEPOSIT_DECISION_REQUIRED, { amount: localAmount.toNumber() })
+        }
+        if (depositDecision.choice === 'REFUND') {
+          const refund = await createOrderRefundData(tx, {
+            orderId,
+            amount: localAmount,
+            currency: order.currency,
+            reason: reasonText ?? undefined,
+          })
+          await recalculateOrderPaymentStatus(tx, orderId)
+          depositRefundId = refund.id
+          depositMetadata = { depositRefunded: { amount: localAmount.toNumber(), refundId: refund.id } }
+        } else {
+          depositMetadata = { depositKept: { amount: localAmount.toNumber(), reason: depositDecision.reason } }
+        }
+      }
+
       await insertOrderEventData(
         tx,
         createOrderEventData(orderId, cancelledByUserId, {
@@ -128,11 +160,12 @@ export async function cancelOrderService(input: CancelOrderInput) {
             reasonText,
             stockReturnMode,
             ...(handedOverItemIds.length > 0 ? { handedOverNotRestocked: handedOverItemIds } : {}),
+            ...depositMetadata,
           },
         })
       )
 
-      return { order: updated, storeId: order.storeId, alreadyCancelled: false as const }
+      return { order: updated, storeId: order.storeId, alreadyCancelled: false as const, depositRefundId, depositAmount: localAmount.toNumber() }
     }, STOCK_TRANSACTION_OPTIONS)
     .catch(async (error) => {
       if (!isOrderAlreadyCancelledConflict(error)) throw error
@@ -144,7 +177,7 @@ export async function cancelOrderService(input: CancelOrderInput) {
       // were persisted. Safe to just report success, same as the early
       // return above for a plain "already cancelled" read.
       const order = await prisma.order.findUniqueOrThrow({ where: { id: orderId } })
-      return { order, alreadyCancelled: true as const }
+      return { order, alreadyCancelled: true as const, depositRefundId: null, depositAmount: 0 }
     })
 
   // A cancelled order stops taking Mercado Pago payments (block 2, A5)
@@ -165,6 +198,25 @@ export async function cancelOrderService(input: CancelOrderInput) {
       })
     } catch (e) {
       console.error('[cancelOrderService] Activity log error:', e)
+    }
+  }
+
+  // Same activity log a manual refund would leave — this one bypasses
+  // createOrderRefundService (it runs inside the cancel's own lock instead),
+  // so it doesn't get that service's own log for free.
+  if (txResult.depositRefundId && cancelledByUserId) {
+    try {
+      void insertActivityLog({
+        userId: cancelledByUserId,
+        storeId: txResult.storeId,
+        action: ACTIVITY_ACTIONS.ORDER_REFUNDED,
+        entityType: ENTITY_TYPES.ORDER,
+        entityId: orderId,
+        details: `Order refunded – amount: ${txResult.depositAmount.toFixed(2)}`,
+        detail: { key: 'orderRefunded', params: { amount: txResult.depositAmount.toFixed(2), currency: String(txResult.order.currency) } },
+      })
+    } catch (e) {
+      console.error('[cancelOrderService] Refund activity log error:', e)
     }
   }
 

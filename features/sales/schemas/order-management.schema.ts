@@ -100,4 +100,10 @@ export const cancelOrderSchema = yup.object({
     .string()
     .oneOf(['RESTOCK_ALL', 'NONE'])
     .required('errors.required'),
+  // Required only when there's money charged in person to decide on (the
+  // "seña al cancelar" bajo) — enforced by disabling the confirm button
+  // (CancelOrderDialog), not here: whether it applies depends on server data
+  // the form doesn't have.
+  depositDecision: yup.string().oneOf(['REFUND', 'KEEP']).optional(),
+  depositKeptReason: yup.string().trim().optional(),
 });

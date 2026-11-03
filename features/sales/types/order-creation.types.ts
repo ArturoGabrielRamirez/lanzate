@@ -383,6 +383,10 @@ export interface CancelOrderActionInput {
   stockReturnMode: 'NONE' | 'RESTOCK_ALL' | 'RESTOCK_ITEMS'
   /** Item IDs to restock selectively. Only used when stockReturnMode === 'RESTOCK_ITEMS'. */
   itemIds?: string[]
+  /** Required when the order has money charged in person left to decide on (the "seña al cancelar" bajo). */
+  depositDecision?: 'REFUND' | 'KEEP'
+  /** Required when depositDecision === 'KEEP'. */
+  depositKeptReason?: string
 }
 
 export interface AddOrderPaymentInput {

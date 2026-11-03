@@ -47,6 +47,13 @@ export function OrderDetailActionsCard({
   const canRefund = refundableAmount > 0;
   const isTerminal = lifecycleStatus === "COMPLETED" || lifecycleStatus === "CANCELLED";
   const hasMercadoPagoPayment = refundableEntries.some((e) => e.method === "MERCADOPAGO");
+  // What's charged in person (not MercadoPago) and still owed back, capped by
+  // what the order owes overall — same rule as getOrderLocalRefundableAmountData,
+  // this copy is only for display before opening the dialog (the "seña al cancelar" bajo)
+  const localRefundableAmount = Math.min(
+    refundableEntries.filter((e) => e.method !== "MERCADOPAGO").reduce((sum, e) => sum + e.remainingAmount, 0),
+    refundableAmount,
+  );
 
   useEffect(() => {
     const handler = () => setIsRefundOpen(true);
@@ -179,6 +186,9 @@ export function OrderDetailActionsCard({
         onOpenChange={setIsCancelOpen}
         hasMercadoPagoPayment={hasMercadoPagoPayment}
         hasHandedOverGoods={hasHandedOverGoods}
+        localRefundableAmount={localRefundableAmount}
+        canProcessRefunds={canProcessRefunds}
+        currency={currency}
       />
     </BaseCard>
   );

@@ -914,6 +914,9 @@
       "notReopenable": "Este pedido no se puede reactivar: ya no está cancelado.",
       "reopenStockDeducted": "A este pedido ya se le descontó el stock: no se puede reactivar. Registrá el pago como una venta nueva.",
       "reopenHandedOver": "Algunos productos de este pedido ya se retiraron o entregaron: no se puede reactivar.",
+      "depositDecisionRequired": "Este pedido tiene ${amount} cobrados en el local: elegí si se devuelven o la tienda se los queda.",
+      "depositKeptReasonRequired": "Contá por qué la tienda se queda con la seña.",
+      "cancelNeedsRefundPermission": "Para cancelar un pedido con plata cobrada en el local hace falta también el permiso de Procesar reembolsos.",
       "offlineQueuedAtInvalid": "La fecha de la venta sin conexión no es válida.",
       "offlineClientReferenceRequired": "Una venta sin conexión tiene que llegar desde la cola de la caja."
     },
@@ -4230,7 +4233,13 @@
         "noRestock": "No devolver al stock",
         "mpRefundWarning": "Esta orden fue pagada con MercadoPago. Al cancelarla, podrás reembolsar el pago directamente desde el detalle de la orden.",
         "handedOverWarning": "La mercadería de este pedido ya se retiró o se entregó: cancelar no la devuelve al stock. Si volvió al local, cargala como ingreso de stock.",
-        "mpRefundLink": "Ir a Actividad en MercadoPago"
+        "mpRefundLink": "Ir a Actividad en MercadoPago",
+        "depositAmountNotice": "Este pedido tiene {amount} cobrados en el local.",
+        "depositChoiceLabel": "¿Qué hacemos con esa plata?",
+        "depositRefund": "Devolver {amount}",
+        "depositKeep": "La tienda se queda con la seña",
+        "depositKeptReasonLabel": "Motivo",
+        "needsRefundPermissionNotice": "Este pedido tiene {amount} cobrados en el local. Para cancelarlo hace falta también el permiso de Procesar reembolsos."
       },
       "reopen": {
         "button": "Reactivar pedido",
