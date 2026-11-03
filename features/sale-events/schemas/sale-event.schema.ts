@@ -21,6 +21,8 @@ const VALID_SCOPES = [
   SaleEventScope.SPECIFIC_PRODUCTS,
 ] as const;
 
+const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
+
 const baseSaleEventSchema = {
   name: yup
     .string()
@@ -49,25 +51,37 @@ const baseSaleEventSchema = {
   scope: yup
     .mixed<SaleEventScope>()
     .oneOf(VALID_SCOPES, 'Alcance inválido')
-    .required('El alcance es obligatorio'),
+    .required('El alcance es obligatorio')
+    .test(
+      'no-fixed-price-all-store',
+      'El precio fijo no se puede aplicar a toda la tienda',
+      function (scope) {
+        const { discountType } = this.parent as { discountType?: SaleEventDiscountType };
+        if (scope !== SaleEventScope.ALL_STORE) return true;
+        return discountType !== SaleEventDiscountType.FIXED_PRICE;
+      },
+    ),
 
+  // Calendar dates ('YYYY-MM-DD'), not datetimes (D6): the owner picks a day,
+  // the server anchors it to the start/end of that day in Argentina
+  // (start-of-day-in-time-zone.ts) — never the browser's own time zone.
   startAt: yup
-    .date()
+    .string()
     .required('La fecha de inicio es obligatoria')
-    .typeError('Ingresá una fecha válida'),
+    .matches(DATE_ONLY, 'Ingresá una fecha válida'),
 
   endAt: yup
-    .date()
+    .string()
     .nullable()
     .optional()
-    .typeError('Ingresá una fecha válida')
+    .matches(DATE_ONLY, { message: 'Ingresá una fecha válida', excludeEmptyString: true })
     .test(
       'end-after-start',
-      'La fecha de fin debe ser posterior a la de inicio',
+      'La fecha de fin debe ser posterior o igual a la de inicio',
       function (endAt) {
-        const { startAt } = this.parent as { startAt?: Date };
+        const { startAt } = this.parent as { startAt?: string };
         if (!endAt || !startAt) return true;
-        return endAt > startAt;
+        return endAt >= startAt; // 'YYYY-MM-DD' compara bien como texto
       },
     ),
 };

@@ -7,6 +7,7 @@
  */
 
 import { prisma } from '@/features/core';
+import { endOfDayInTimeZone, startOfDayInTimeZone } from '@/features/global/utils/time-zone';
 import type { CreateSaleEventInput } from '@/features/sale-events/schemas';
 import { SaleEventDiscountType, SaleEventScope } from '@/features/sale-events/types';
 
@@ -30,8 +31,8 @@ export async function createSaleEventData(
       value,
       combinable,
       scope,
-      startAt: new Date(startAt),
-      endAt: endAt ? new Date(endAt) : null,
+      startAt: startOfDayInTimeZone(startAt),
+      endAt: endAt ? endOfDayInTimeZone(endAt) : null,
       storeId,
       bundleId: null,
       ...(products.length > 0

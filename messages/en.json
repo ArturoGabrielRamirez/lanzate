@@ -2986,6 +2986,8 @@
         "value": "Value",
         "valuePctPlaceholder": "E.g.: 15 (percentage)",
         "valueFixedPlaceholder": "E.g.: 1500 (fixed price)",
+        "giveawayConfirmTitle": "Give the products away?",
+        "giveawayConfirmDescription": "This promo brings the price down to $0. Confirm that's what you want (for a giveaway, say).",
         "scope": "Scope",
         "startAt": "Start date",
         "endAt": "End date (optional)",

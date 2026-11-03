@@ -569,6 +569,26 @@ Preparación: una remera de $10.000 sin otras promos activas en la tienda.
 | P.8 | Sección de promos de la tienda | Mirá la sección "Promociones" del inicio de la tienda | Cada tarjeta dice si se suma a otras promos o no | |
 | P.9 | Tickets viejos | Abrí una venta con promo hecha antes de este cambio | Sigue mostrando su promo como antes | |
 
+---
+
+## Auditoría 2026-10-28 · D5 y D6 — Precio fijo, 100% de descuento y fechas de promo
+
+Detalle: `agent-os/audits/sales-d5-d6-promotions.md`.
+
+**Preparación:** una Remera de $1.000.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| CC.1 | Sin "toda la tienda" en precio fijo | Creá una promo, elegí "Precio fijo" | El selector de alcance no ofrece "Toda la tienda", solo "Productos específicos" | |
+| CC.2 | El tipo cambia solo si estaba en "toda la tienda" | Elegí "Porcentaje" y "Toda la tienda". Cambiá el tipo a "Precio fijo" | El alcance pasa solo a "Productos específicos" | |
+| CC.3 | 100% pide confirmación | Creá una promo "Porcentaje" del 100% y guardá | Aparece "¿Regalar los productos?" antes de guardar; si cancelás, no se guarda nada | |
+| CC.4 | 100% confirmado | Confirmá el diálogo de CC.3 | La promo se guarda; la Remera queda a $0 en el POS y en la tienda | |
+| CC.5 | Fecha de fin, un solo día | Creá una promo con la misma fecha de inicio y fin (hoy) | Se guarda sin error (antes pedía una fecha de fin posterior) | |
+| CC.6 | El fin es inclusivo hasta las 23:59 Argentina | Creá una promo que termina hoy. Mirá el precio de la Remera unos minutos antes de medianoche (hora de Argentina) | La promo sigue activa | |
+| CC.7 | No se corre por el navegador | Si tenés forma de cambiar la zona horaria del navegador o del sistema (u otro dispositivo en otra zona), editá una promo existente sin tocar las fechas | Las fechas se muestran igual, no se corren | |
+
+---
+
 ## Auditoría 2026-10-28 · A6 — Datos de compradores en la tienda online
 
 Detalle: `agent-os/audits/sales-a6-buyer-data-exposure.md`. Antes, el seguimiento del pedido mostraba notas internas en inglés y mandaba el email del comprador, "Mis pedidos" listaba las ventas del POS de quien las cobró y la ficha de producto mandaba el costo.

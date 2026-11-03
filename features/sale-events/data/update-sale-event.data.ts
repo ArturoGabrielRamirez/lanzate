@@ -12,6 +12,7 @@
  */
 
 import { prisma } from '@/features/core';
+import { endOfDayInTimeZone, startOfDayInTimeZone } from '@/features/global/utils/time-zone';
 import { SALE_EVENT_ERROR_MESSAGES } from '@/features/sale-events/constants/messages';
 import type { EditSaleEventInput } from '@/features/sale-events/schemas';
 import { SaleEventDiscountType, SaleEventScope } from '@/features/sale-events/types';
@@ -56,8 +57,8 @@ export async function updateSaleEventData(
         value,
         combinable,
         scope,
-        startAt: new Date(startAt),
-        endAt: endAt ? new Date(endAt) : null,
+        startAt: startOfDayInTimeZone(startAt),
+        endAt: endAt ? endOfDayInTimeZone(endAt) : null,
         bundleId: null,
       },
     });

@@ -90,7 +90,7 @@ Los bajos son una línea cada uno y empiezan con el ícono de su estado.
 | 🟠 Altos (A1-A10, A1-MP) | 11 | — | — | — |
 | 🟡 Medios (M1-M32) | 32 | — | — | — |
 | ⚪ Bajos | 6 | 1 | 20 | 1 📌, 2 ⏸️ |
-| Decisiones (D1-D7) | 5 | — | 2: D5, D6 | — |
+| Decisiones (D1-D7) | 7 | — | 0 | — |
 
 **Cuenta corriente (fiado) está pausada desde el 2026-10-30:** no hay lista de clientes a los que el local les fía, y no hace falta para salir a vender. Está oculta en todas las pantallas y el servidor la rechaza; el código queda, y se vuelve a prender con `ACCOUNT_PAYMENT_AVAILABLE` en `features/sales/constants/payment-methods.ts`. Esta auditoría no la toma en cuenta mientras esté pausada (⏸️).
 
@@ -98,8 +98,6 @@ Los bajos son una línea cada uno y empiezan con el ícono de su estado.
 
 | Punto | Qué falta |
 |---|---|
-| D5 | ⏳ Decidido (2026-11-01): "precio fijo" en toda la tienda no se permite; el 100% pide confirmación. Cierra dos bajos. |
-| D6 | ⏳ Decidido (2026-11-01): zona de Argentina (`DEFAULT_TIME_ZONE`) y fin de promo inclusivo, calculado en el servidor. Cierra un bajo. |
 | M4 | ⏳ "Anular pago" no bloquea la orden (carrera con un cobro). |
 | M29 | ⏳ Un producto digital revocado deja el pedido abierto para siempre. |
 | M25 | ⏳ El stock total del panel suma sucursales cerradas. |
@@ -154,7 +152,7 @@ La tienda con medios manuales (transferencia, efectivo al retirar) funciona, per
 |---|---|---|---|
 | Stock sin vencimiento | 🟡 | 🟢 | Venta y devolución sólidas. Fallaban la edición de producto (C5), las devoluciones parciales (A1) y las reservas que no vencen (C4): resueltas. |
 | Lotes con vencimiento | 🟡 | 🟢 | El orden de consumo es correcto y la devolución vuelve al mismo lote. Los casos de borde (reclamos, bajas y altas con varias sucursales) se resolvieron en A7-A10 y M9-M14. |
-| Promociones | 🟢 | 🟢 | Cálculo correcto y el mismo en todos lados. Se suman según D1. Quedan D5, D6 y dos bajos. |
+| Promociones | 🟢 | 🟢 | Cálculo correcto y el mismo en todos lados. Se suman según D1. Precio fijo no va a toda la tienda y las fechas se anclan a Argentina, según D5 y D6. |
 | Medios de pago (POS) | 🟢 | 🟢 | Validación completa en el servidor, también "Pagar después" (M17). Una venta repetida no repite nada y guarda el alias que usó (M30). |
 | Medios de pago (tienda / Mercado Pago) | 🔴 | 🟡 | Cobro, avisos, reintentos y aislamiento resueltos en los bloques 1-3 y A1-MP. Falta el sandbox y configurar el entorno. Un recargo que cambia antes de confirmar se rechaza (M22). |
 | Guardado de órdenes | 🟢/🟡 | 🟢 | Atómico y con montos exactos. Las carreras de devoluciones (A2) y cancelaciones (M4) y los presupuestos (M5) están resueltos, las ventas repetidas (M30) y el número de venta con varias cajas a la vez (M31) también. |
@@ -1039,11 +1037,11 @@ Cada línea empieza con su estado. "Verificado 2026-10-31" quiere decir que se v
 - ✅ **Hallazgo operativo (2026-10-31), resuelto (2026-11-03, `sales-deposit-on-cancel.md`):** cancelar un pedido que tiene plata cobrada en el local (una seña o un pago parcial en efectivo, transferencia o tarjeta) no avisaba nada — el diálogo solo avisaba si había un pago de Mercado Pago. Ahora el diálogo de cancelar muestra lo cobrado en el local y obliga a elegir, sin opción marcada, entre "Devolver $X" (hace el reembolso en la misma transacción que cancela, nunca en dos pasos sueltos) y "La tienda se queda con la seña" (con motivo obligatorio, registrado en el historial del pedido). Cancelar un pedido con plata local pendiente exige además el permiso de Procesar reembolsos, no solo el de Actualizar pedidos (hallazgo nuevo de esta revisión: son permisos independientes, y decidir sobre esa plata no debería quedar en manos de quien no puede reembolsar).
 
 **Promociones**
-- ⏳ "Precio fijo" en toda la tienda está permitido: con un "500" mal cargado, una TV de $800.000 se vende a $500. Espera **D5**. *Verificado 2026-10-31:* `sale-event.schema.ts` acepta `FIXED_PRICE` con alcance `ALL_STORE`.
-- ⏳ Un 100% de descuento también está permitido sin confirmación. *Verificado 2026-10-31:* `sale-event.schema.ts:42` acepta hasta 100 inclusive. Va junto con D5.
+- ✅ Resuelto con **D5** (2026-11-03): `sale-event.schema.ts` rechaza `FIXED_PRICE` con alcance `ALL_STORE`, y el formulario deja de ofrecer esa combinación.
+- ✅ Resuelto con **D5** (2026-11-03): el 100% de descuento sigue permitido (se guarda un sorteo, por ejemplo), pero ahora pide confirmación en el formulario antes de guardar.
 - ✅ La sección de promos de la tienda muestra cada promo por separado y sugiere que se suman. *Resuelto con D1 (2026-10-29):* cada tarjeta dice si se suma o no.
 - ✅ El carrito de la tienda no guarda qué promo aplicó. *Resuelto con D1 (2026-10-29), verificado 2026-10-31:* cada línea guarda `saleEventIds` (`cart.types.ts:24`) y el servidor los compara como `expectedSaleEventIds`.
-- ⏳ Las fechas de promo usan la zona horaria del navegador del dueño, y el fin es exclusivo. Espera **D6**. (Los vencimientos de lotes ya comparan con la fecha de Argentina: `plan-batch-movements.ts:39-43`.)
+- ✅ Resuelto con **D6** (2026-11-03): las fechas de promo (inicio y fin) pasaron a ser una fecha de calendario, sin hora, anclada siempre a Argentina por el servidor (`startOfDayInTimeZone`/`endOfDayInTimeZone`, `features/global/utils/time-zone.ts`) — nunca a la zona del navegador de quien edite. El fin queda inclusivo (23:59:59.999 Argentina de ese día). De paso se uniformó una inconsistencia encontrada al revisar: 3 consultas en `get-products.data.ts` comparaban con `gte` donde el resto del código usa `gt`.
 
 **Lotes**
 - ⏳ No hay desempate entre lotes con el mismo vencimiento. *Verificado 2026-10-31:* `byExpiry` (`plan-batch-movements.ts:37`) compara solo la fecha; con la misma fecha, el orden depende de cómo vengan de la base.
@@ -1114,23 +1112,30 @@ Antes **no**: ganaba la que deja el precio más bajo (`compute-effective-price.t
 
 > **Decidido e implementado con C4 (2026-10-29, bloque 3):** 30 minutos con Mercado Pago y 48 horas con el resto, configurable por tienda; las señas del POS no vencen. *Verificado 2026-10-31:* columnas `reservation_minutes_mercado_pago` y `reservation_hours_other` y la ruta `/api/sales/expire-reservations`.
 
-### D5 — ¿Se permite "precio fijo" con alcance "toda la tienda"? — ⏳ Pendiente
+### D5 — ¿Se permite "precio fijo" con alcance "toda la tienda"? — ✅ Resuelto (2026-11-03)
 
+> **Hecho (2026-11-03, `sales-d5-d6-promotions.md`):**
+> - **"Precio fijo" con alcance "toda la tienda": no se permite.** Regla cruzada nueva en `sale-event.schema.ts` (`no-fixed-price-all-store`); el formulario deja de ofrecer "toda la tienda" en el selector de alcance cuando el tipo es "precio fijo", y si ya estaba elegido, cambia solo a "productos específicos". Sigue disponible para un producto o una variante.
+> - **100% de descuento: se permite, con confirmación.** Un `ConfirmDialog` ("¿Regalar los productos?") aparece antes de guardar cuando el descuento es 100%; el esquema no cambia esa regla (sigue siendo válido a nivel servidor, regalar es legítimo — un sorteo, por ejemplo).
+> - Cierra los dos bajos de promociones.
+>
+> **Tests:** `sale-event-schema-values.test.ts` (3 casos nuevos: rechaza `FIXED_PRICE`+`ALL_STORE`, acepta `FIXED_PRICE`+`SPECIFIC_PRODUCTS`, acepta `PERCENTAGE`+`ALL_STORE`).
+>
 > **Notas:**
-> - ⏳ **Decisión (2026-11-01), falta implementar:**
->   - **"Precio fijo" con alcance "toda la tienda": no se permite.** No tiene uso real, y un "500" mal cargado vende cualquier producto a $500. Se rechaza en `sale-event.schema.ts` y el formulario deja de ofrecer esa combinación. Sigue disponible para un producto o una variante.
->   - **100% de descuento: se permite, con confirmación** en el formulario ("Esta promo regala los productos. ¿Seguro?"). Regalar es válido (un sorteo, por ejemplo).
->   - Cierra los dos bajos de promociones.
+> - 🧪 **Falta probar:** manual.
 
-### D6 — ¿Zona horaria por tienda, y promos que terminan "al final del día"? — ⏳ Pendiente
+### D6 — ¿Zona horaria por tienda, y promos que terminan "al final del día"? — ✅ Resuelto (2026-11-03)
 
+> **Hecho (2026-11-03, `sales-d5-d6-promotions.md`):**
+> - **Una sola zona horaria, la de Argentina.** El formulario de campañas pasó de datetime a fecha de calendario (sin hora) para inicio y fin — se decidió que sea igual para los dos, no solo el fin. El servidor ancla cada fecha al inicio/fin de ese día en Argentina (`startOfDayInTimeZone`/`endOfDayInTimeZone`, `features/global/utils/time-zone.ts`, usa `Intl` nativo, sin libraría nueva), nunca a la zona del navegador de quien edite.
+> - **El fin de una promo es inclusivo:** termina a las 23:59:59.999 hora de Argentina de ese día. El cálculo lo hace siempre el servidor al guardar, no el formulario.
+> - Todas las comparaciones que miran "¿la promo sigue corriendo?" ya comparaban instantes correctamente (`compute-effective-price.ts`, `get-running-events-for-store.data.ts`, etc.) — el problema entero estaba en cómo se guardaba la fecha, no en cómo se leía; arreglado el guardado, esas lecturas quedaron bien sin tocarlas.
+> - Cierra el bajo de fechas de promo.
+>
 > **Notas:**
-> - ℹ️ Hoy no hay zona horaria por tienda en el schema. Los lotes ya usan la fecha de Argentina; las promos, la del navegador del dueño.
-> - ⏳ **Decisión (2026-11-01), falta implementar:**
->   - **Una sola zona horaria, la de Argentina:** la constante `DEFAULT_TIME_ZONE` (`features/global/constants/time-zone.constants.ts`), la misma de los lotes. No se crea otra. Si un día hay tiendas en otros países, se agrega `timeZone` a `Store`.
->   - **El fin de una promo es inclusivo:** "hasta el 15" termina el 15 a las 23:59:59 hora de Argentina. El servidor hace la cuenta, no el navegador del dueño.
->   - Cierra el bajo de fechas de promo.
-> - ℹ️ **Relación con el plan 3k** (`agent-os/audits/locale-formatting.md`, solo analizado: en el código existe la constante, no `resolveDisplayTimeZone()`): 3k ya define esta "zona de negocio" fija para lo que es del negocio. Que más adelante cada persona *vea* las fechas en su zona no cambia esto: el fin de una promo es una regla del negocio y se calcula siempre con la zona de la tienda.
+> - ✅ **Hallazgo (2026-11-03), encontrado al revisar, resuelto en el mismo cambio:** `get-products.data.ts` comparaba el fin de promo con `gte` en 3 lugares, mientras el resto del código usa `gt` — inconsistencia que no estaba en la auditoría original. Uniformado a `gt`.
+> - ℹ️ **Relación con el plan 3k** (`agent-os/audits/locale-formatting.md`, solo analizado): 3k ya define esta "zona de negocio" fija para lo que es del negocio. Que más adelante cada persona *vea* las fechas en su zona no cambia esto: el fin de una promo es una regla del negocio y se calcula siempre con la zona de la tienda.
+> - 🧪 **Falta probar:** manual.
 
 ### D7 — ¿Se puede entregar un pedido sin cobrar? — ✅ Resuelto (2026-11-03)
 
@@ -1178,7 +1183,7 @@ Antes **no**: ganaba la que deja el precio más bajo (`compute-effective-price.t
 > 5. ✅ **Bloque 3, reservas y concurrencia:** C4 (vencimiento de reservas), M1, M2, M4, M23 y límite de pedidos o captcha (`sales-block3-reservations-and-abuse.md`). 🧪 Falta la prueba manual.
 > 6. ✅ **Lotes:** A7, A8, A9 y A10, y después M9-M14. 🧪 Falta la prueba manual.
 > 7. ✅ **A1-MP, devoluciones parciales por Mercado Pago** (agregado 2026-10-31): fases 1, 2 y 3. 🧪 Falta la prueba manual y en sandbox.
-> 8. ⏳ **El resto**, por impacto en el negocio. Ya hechos: M3, M5-M8, M15-M17, M20-M22, M25, M27-M32 y D7. Quedan D5, D6 y los bajos (ver "Qué queda" en el Tablero).
+> 8. ⏳ **El resto**, por impacto en el negocio. Ya hechos: M3, M5-M8, M15-M17, M20-M22, M25, M27-M32, D5, D6 y D7. Quedan M4, M29 y los bajos (ver "Qué queda" en el Tablero).
 
 Lista original (2026-10-28):
 

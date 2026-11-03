@@ -2995,6 +2995,8 @@
         "value": "Valor",
         "valuePctPlaceholder": "Ej: 15 (porcentaje)",
         "valueFixedPlaceholder": "Ej: 1500 (precio fijo)",
+        "giveawayConfirmTitle": "¿Regalar los productos?",
+        "giveawayConfirmDescription": "Esta promo deja el precio en $0. Confirmá que es lo que querés (por ejemplo, para un sorteo).",
         "scope": "Alcance",
         "startAt": "Fecha de inicio",
         "endAt": "Fecha de fin (opcional)",

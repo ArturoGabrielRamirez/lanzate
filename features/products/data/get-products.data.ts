@@ -109,7 +109,7 @@ export async function getProductsData(
                   where: {
                     saleEvent: {
                       startAt: { lte: now },
-                      OR: [{ endAt: null }, { endAt: { gte: now } }],
+                      OR: [{ endAt: null }, { endAt: { gt: now } }],
                       scope: 'SPECIFIC_PRODUCTS',
                     },
                   },
@@ -124,7 +124,7 @@ export async function getProductsData(
               where: {
                 saleEvent: {
                   startAt: { lte: now },
-                  OR: [{ endAt: null }, { endAt: { gte: now } }],
+                  OR: [{ endAt: null }, { endAt: { gt: now } }],
                   scope: 'SPECIFIC_PRODUCTS',
                 },
               },
@@ -138,7 +138,7 @@ export async function getProductsData(
         storeId: filters.storeId,
         scope: 'ALL_STORE',
         startAt: { lte: now },
-        OR: [{ endAt: null }, { endAt: { gte: now } }],
+        OR: [{ endAt: null }, { endAt: { gt: now } }],
       },
     }),
   ]);
