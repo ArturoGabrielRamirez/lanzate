@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowRight, MoreHorizontal, Package, Pencil, Trash2 } from 'lucide-react';
+import { Eye, MoreHorizontal, Package, Pencil, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useOptimistic, useState, useTransition } from 'react';
@@ -60,10 +60,20 @@ export function VariantCardRow({ variant, storeId, productId, subdomain, isLastV
 
   const isSimple = isSimpleProductVariant(isLastVariant, variant.attributeValues);
 
+  // A variant with no attributes is the only one of a simple product: its name is not its SKU, which
+  // already has its own column (and, on a phone, goes under the name)
   const variantLabel =
     variant.attributeValues.length > 0
       ? variant.attributeValues.map((av) => `${av.attribute.name}: ${av.value}`).join(' / ')
-      : variant.sku;
+      : t(PRODUCT_CARD_ROW_MESSAGES.SIMPLE_PRODUCT);
+
+  const variantDescription =
+    [
+      isMobile ? variant.sku : null,
+      variant.barcode ? `${t(PRODUCT_CARD_ROW_MESSAGES.BARCODE_LABEL)}: ${variant.barcode}` : null,
+    ]
+      .filter(Boolean)
+      .join(' · ') || undefined;
 
   const href = `/stores/${subdomain}/products/${productId}/variants/${variant.id}`;
 
@@ -140,11 +150,7 @@ export function VariantCardRow({ variant, storeId, productId, subdomain, isLastV
               {variantLabel}
             </Link>
           }
-          description={
-            variant.barcode
-              ? `${t(PRODUCT_CARD_ROW_MESSAGES.BARCODE_LABEL)}: ${variant.barcode}`
-              : variant.sku
-          }
+          description={variantDescription}
           icon={
             <Avatar
               shape="square"
@@ -229,7 +235,7 @@ export function VariantCardRow({ variant, storeId, productId, subdomain, isLastV
               <DropDrawerGroup>
                 <DropDrawerItem asChild>
                   <Link href={href} className="flex items-center gap-2">
-                    <ArrowRight className="h-3.5 w-3.5" />
+                    <Eye className="h-3.5 w-3.5" />
                     {t(PRODUCT_CARD_ROW_MESSAGES.VIEW_VARIANT)}
                   </Link>
                 </DropDrawerItem>
@@ -269,7 +275,7 @@ export function VariantCardRow({ variant, storeId, productId, subdomain, isLastV
             className="hidden xl:flex"
           >
             <Link href={href}>
-              <ArrowRight className="h-3.5 w-3.5" />
+              <Eye className="h-3.5 w-3.5" />
             </Link>
           </Button>
           <EditVariantDialog
