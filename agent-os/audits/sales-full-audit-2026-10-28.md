@@ -98,17 +98,18 @@ Los bajos son una línea cada uno y empiezan con el ícono de su estado.
 
 | Punto | Qué falta |
 |---|---|
-| D7 | Decidir si se puede entregar un pedido sin cobrar; con eso se cierra el bajo de "retirada sin cobrar". |
-| D5 | Decidir sobre "precio fijo" en toda la tienda y el 100% de descuento; con eso se cierran dos bajos. |
-| D6 | Decidir zona horaria por tienda y fin de las promos; con eso se cierra un bajo. |
+| D5 | ⏳ Decidido (2026-11-01): "precio fijo" en toda la tienda no se permite; el 100% pide confirmación. Cierra dos bajos. |
+| D6 | ⏳ Decidido (2026-11-01): zona de Argentina (`DEFAULT_TIME_ZONE`) y fin de promo inclusivo, calculado en el servidor. Cierra un bajo. |
+| D7 | ⏳ Decidido (2026-11-01): con "Envíos/retiros sin pago" prendido se entrega sin cobrar con confirmación e historial; apagado, no se entrega hasta cobrar. Cierra el bajo de "retirada sin cobrar". |
 | M4 | ⏳ "Anular pago" no bloquea la orden (carrera con un cobro). |
 | M29 | ⏳ Un producto digital revocado deja el pedido abierto para siempre. |
 | M25 | ⏳ El stock total del panel suma sucursales cerradas. |
-| C3 | ⏳ Decidir si se avisa de un pago del QR del POS sin venta. |
-| M17 | ⏳ Decidir si las señas del POS vencen y si "Reservar" tiene interruptor propio. |
-| C4 | ⏳ Decidir el tope de 3 pedidos sin pagar por IP: bloquea a compradores reales que comparten IP (datos móviles, oficina). |
+| C3 | ⏳ Decidido (2026-11-01): la conciliación avisa al dueño de un pago del QR del POS que sigue sin venta después de 15 minutos. |
+| M17 | ⏳ Decidido (2026-11-01): las señas no vencen solas (queda así); falta el interruptor "Reservas" y renombrar el de "Pagar después". |
+| C4 | ⏳ Decidido (2026-11-01): el tope por IP sube de 3 a 15 pedidos sin pagar, con un mensaje que no acusa al comprador. |
 | M23 | ⏳ El aviso dice "reactivá el pedido", pero no existe esa acción: agregarla o cambiar el texto. |
-| M29 | ⏳ Decidir un paso atrás para un "retirado/entregado" marcado por error y para un envío que vuelve al local. |
+| M29 | ⏳ Decidido (2026-11-01): "volvió al local" para quien mueve envíos; "deshacer retiro/entrega" solo dueño o administrador, con motivo y plazo de 48 h. |
+| Bajo (seña al cancelar) | ⏳ Decidido (2026-11-01): el diálogo de cancelar obliga a elegir entre devolver lo cobrado en el local o quedarse con la seña (con motivo). |
 | M5, M21, M29 | ⏳ Limpieza: sacar `QUOTE` y sus columnas del schema; garantía en la base del `@@unique` de medios de pago; `validateFulfillmentSubStatus` sin uso. |
 | Bajos | 20 pendientes. Ver la sección de bajos. |
 
@@ -245,7 +246,11 @@ Esto importa tanto como los errores: estas partes **se pueden dar por seguras**.
 >
 > **Notas:**
 > - ⏳ **Entorno:** instalar el pg_cron de `reconcile-mp-payments` (`docs/webhooks-and-crons.md` §3); sin él, la conciliación corre una vez por día con Vercel.
-> - ⏳ **Decisión (de `pos-pending-mp-verification.md`, pregunta 3):** un pago del QR del POS sin venta asociada (la caja cobró y la venta nunca se creó) solo queda anotado como error en el aviso; nadie se entera. Avisar o no, sin decidir.
+> - ⏳ **Decisión (de `pos-pending-mp-verification.md`, pregunta 3; decidido 2026-11-01, falta implementar):** un pago del QR del POS sin venta asociada (la caja cobró y la venta nunca se creó) hoy solo queda anotado como error en el aviso; nadie se entera. **Se avisa al dueño.**
+>   - **Cuándo pasa:** se cortó en el medio (pestaña cerrada, sin internet, la compu se colgó o el cajero salió de la pantalla), el servidor rechazó la venta después del pago (sin stock, precio cambiado), o el cliente pagó en el último segundo del QR mientras el cajero cerraba el cobro.
+>   - **No en el aviso de Mercado Pago:** en un cobro normal el pago llega *antes* que la venta (el POS crea la venta cuando ve el pago), así que avisar ahí daría una falsa alarma en cada QR.
+>   - **En la conciliación (`reconcile-mp-payments`):** busca pagos `pos:` aprobados hace más de 15 minutos que siguen sin venta, y por cada uno manda una notificación al dueño ("Entró un pago de Mercado Pago de $X por QR de la caja, sin venta registrada (pago #id)"), una sola vez por pago. El dueño decide si carga la venta o devuelve la plata.
+>   - ℹ️ Con Vercel en plan Hobby, sin el pg_cron de la conciliación el aviso llega al día siguiente. Sirve igual: el objetivo es que el dueño se entere antes del cierre de caja, no en el momento.
 > - 🧪 **Falta probar:** manual, sección "Bloque 1", y en el sandbox de Mercado Pago.
 
 - **Técnico:** `handle-mp-order-payment-webhook.service.ts:55-63` atrapa cualquier error, lo anota en `order_payment_webhook_events.processing_error` y responde 200, así que Mercado Pago no reintenta. Si lo reenviara igual, la deduplicación por hash del cuerpo (`payloadHash @unique`) lo descarta. No hay ningún proceso que reprocese los eventos con error ni que concilie pagos pendientes.
@@ -267,7 +272,8 @@ Esto importa tanto como los errores: estas partes **se pueden dar por seguras**.
 > - ✅ **Decisión D4:** el plazo de las reservas quedó decidido con este arreglo.
 > - ⏳ **Entorno:** instalar el pg_cron de `expire-reservations` (`docs/webhooks-and-crons.md` §3); sin él, los pedidos vencidos se cancelan una vez por día. El stock se libera igual al vencer, porque una reserva vencida deja de contar.
 > - ⏳ **Entorno:** cargar `ORDER_IP_HASH_SECRET`. Sin él, `getClientIpHash` devuelve `null` y los dos límites por IP se saltean sin ningún aviso (`client-ip-hash.ts`). Solo queda el de 3 por email.
-> - ⏳ **Hallazgo operativo (2026-10-31):** el tope de 3 pedidos sin pagar **por IP** (`check-storefront-order-limits.service.ts`) cuenta a todos los compradores que salen por la misma IP: datos móviles (las operadoras comparten IP entre muchos clientes), el wifi de una oficina o una familia. Con reservas de 48 h para transferencia o efectivo, el cuarto comprador real queda bloqueado. Además ve "Ya tenés pedidos pendientes de pago en esta tienda", que para él no es cierto. Falta decidir si el tope por IP sube bastante, si se saca (y quedan el de email y el de 10 por hora), o si se cambia el mensaje.
+> - ⏳ **Hallazgo operativo (2026-10-31):** el tope de 3 pedidos sin pagar **por IP** (`check-storefront-order-limits.service.ts`) cuenta a todos los compradores que salen por la misma IP: datos móviles (las operadoras comparten IP entre muchos clientes), el wifi de una oficina o una familia. Con reservas de 48 h para transferencia o efectivo, el cuarto comprador real queda bloqueado. Además ve "Ya tenés pedidos pendientes de pago en esta tienda", que para él no es cierto.
+> - ⏳ **Decisión (2026-11-01), falta implementar:** el tope de pedidos sin pagar **por IP sube de 3 a 15**, y su mensaje pasa a uno que no acusa al comprador: "Hay muchos pedidos sin pagar desde esta conexión. Probá en unos minutos o terminá de pagar uno pendiente". El de 3 por email y el de 10 por hora por IP quedan igual. No se saca el de IP: con emails distintos, alguien podría seguir apartando stock (10 por hora, reservas de 48 h).
 > - 🧪 **Falta probar:** manual, sección "Bloque 3".
 
 - **Técnico:** `InventoryReservation` no tiene `expiresAt` (`prisma/schema.prisma`). Lo único que libera una reserva es cancelar el pedido (`cancel-order.service.ts:64`); no hay ninguna tarea programada. La acción de compra como invitado (`create-guest-storefront-order.action.ts`) es pública, sin límite de frecuencia, sin captcha y sin tope de cantidad en el servidor. El POS descuenta las reservas activas del disponible (`sum-active-reserved-quantity`). El plan para resolverlo ya está escrito en `agent-os/audits/pos-pending-reservation-expiry.md`, pero sin implementar.
@@ -632,7 +638,7 @@ Lo bueno: el token del vendedor se usa solo en el servidor, por tienda y sin cac
 > **Hecho (2026-10-29, bloque 3):** la cancelación bloquea la orden antes de leerla.
 >
 > **Notas:**
-> - ⏳ **Hallazgo (2026-10-31), anular un pago:** `voidOrderPaymentService` no bloquea la orden (`void-order-payment.data.ts` lee el estado sin candado), a diferencia de cobrar, cancelar y cambiar el medio. Si alguien anula un pago en el mismo instante en que otro cobra el saldo, el pedido puede quedar completado con el pago anulado. Arreglo: `lockOrderForUpdateData` al empezar, como los demás.
+> - ⏳ **Hallazgo (2026-10-31), anular un pago:** `voidOrderPaymentService` no bloquea la orden (`void-order-payment.data.ts` lee el estado sin candado), a diferencia de cobrar, cancelar y cambiar el medio. Si alguien anula un pago en el mismo instante en que otro cobra el saldo, el pedido puede quedar completado con el pago anulado. Arreglo: `lockOrderForUpdateData` al empezar, como los demás. *También afecta a D7 (2026-11-01):* entregar ahora bloquea el pedido para revisar si está cobrado, pero una anulación en el mismo instante todavía puede cruzarse con esa revisión, hasta que anular bloquee también.
 > - 🧪 **Falta probar:** manual, sección "Bloque 3".
 
 - *Técnico:* `cancel-order.service.ts:43-61` lee el estado sin candado, mientras que el cobro sí bloquea la orden. Así se puede saltar la regla "no cancelar una venta completada". *Sospechado: carrera.*
@@ -818,6 +824,9 @@ Lo bueno: el token del vendedor se usa solo en el servidor, por tienda y sin cac
 >
 > **Notas:**
 > - ⏳ **Decisión (de `sales-m17-pay-later-server.md`):** las señas del POS no vencen nunca (su reserva se crea con `expiresAt: null`; el vencimiento solo mira pedidos online), y "Reservar" no tiene un interruptor propio: depende de "Envíos/retiros sin pago". *Verificado 2026-10-31.*
+>   - **Decidido (2026-11-01):** las señas **no vencen solas** (queda así: hay plata cobrada, y cancelarlas en automático obligaría a decidir sola qué pasa con la seña). Más adelante se puede sumar un aviso de "señas con más de 30 días".
+>   - **Falta implementar — un interruptor "Reservas" nuevo:** apagado, "Reservar" desaparece del POS y el servidor lo rechaza. Con los dos prendidos ("Reservas" y "Pagar después") se puede reservar sin seña; con "Pagar después" apagado, la reserva pide seña, como hoy.
+>   - **Falta implementar — renombrar el interruptor de "Pagar después":** "Pagar después" ya tiene interruptor (`payLaterEnabled`), pero se llama "Envíos/retiros sin pago" y no se entiende que es ese. Cambiarle el nombre y la descripción. "Fiado" sigue aparte, pausado.
 > - 🧪 **Falta probar:** manual, sección M17.
 
 #### M18 — La página de seguimiento muestra instrucciones de un medio de pago que el comprador no eligió — ✅ Resuelto (2026-10-29)
@@ -964,7 +973,9 @@ Lo bueno: el token del vendedor se usa solo en el servidor, por tienda y sin cac
 >   - **un "retirado" o "entregado" marcado por error** no se puede deshacer, y el pedido ya quedó completado;
 >   - **un envío que no se pudo entregar** (nadie en el domicilio, vuelve al local) no puede volver de "en camino" a "esperando envío". La única salida es cancelar el pedido entero.
 >
->   Falta decidir si se agrega un paso atrás con permiso y registro en el historial, por ejemplo "volvió al local" y "deshacer retiro".
+>   **Decidido (2026-11-01), falta implementar:**
+>   - **"Volvió al local"** (de "en camino" a "esperando envío"): para quien pueda mover envíos, con motivo opcional y registro en el historial.
+>   - **"Deshacer retiro/entrega"** (de "retirado"/"entregado" a "esperando retiro"/"esperando envío", y el pedido vuelve a abrirse): solo dueño o administrador, con motivo obligatorio, registro en el historial y un plazo de 48 h. No toca stock (se descontó al vender) ni pagos. El plazo existe porque el cliente pudo recibir el aviso de "entregado" y porque reabrir un pedido viejo desordena períodos ya cerrados.
 > - 🧪 **Falta probar:** manual, sección M29.
 
 - *Técnico:* `update-order-fulfillment.service.ts:31` busca el fulfillment sin filtrar por orden. Además, no hay reglas de transición: se puede volver de "entregado" a "pendiente".
@@ -1030,7 +1041,7 @@ Cada línea empieza con su estado. "Verificado 2026-10-31" quiere decir que se v
 - ⏳ `try { void insertActivityLog() } catch`: el catch no atrapa el error asíncrono. *Verificado 2026-10-31:* quedan 4 lugares de ventas: `add-order-payment.service.ts`, `cancel-order.service.ts`, `change-order-payment-method.service.ts` y `void-order-payment.service.ts`. `create-pos-order.action.ts` pasó a `fireLog` con M30, y `apply-mp-payment-to-order.service.ts` y `assign-order-refund-items.service.ts` ya usaban `.catch()` (una cuenta anterior los había incluido por error). El arreglo ya existe: `fireLog` (`features/global/utils/fire-log.ts`). El ejemplo del JSDoc de `insert-activity-log.data.ts` todavía muestra el patrón roto.
 - ⏳ Algunos eventos guardan montos falsos (`paidTotal: 0`). *Verificado 2026-10-31:* `add-order-payment.data.ts:121-122`, `void-order-payment.data.ts:54-55` y `change-order-payment-method.service.ts:112-113`.
 - ⏸️ `storeCustomerId` se guarda sin validar. Nada lo lee mientras cuenta corriente esté pausada; validarlo cuando vuelva.
-- ⏳ **Hallazgo operativo (2026-10-31):** cancelar un pedido que tiene plata cobrada en el local (una seña o un pago parcial en efectivo, transferencia o tarjeta) no avisa nada. El diálogo solo avisa si hay un pago de Mercado Pago (`cancel-order-dialog.tsx:66`). El pedido queda cancelado con la plata registrada, y devolverla es un paso aparte ("Reembolsar") que es fácil olvidar. Si la seña no se devuelve a propósito, tampoco queda dicho en ningún lado. Falta decidir qué pasa con la seña al cancelar y avisarlo en el diálogo.
+- ⏳ **Hallazgo operativo (2026-10-31):** cancelar un pedido que tiene plata cobrada en el local (una seña o un pago parcial en efectivo, transferencia o tarjeta) no avisa nada. El diálogo solo avisa si hay un pago de Mercado Pago (`cancel-order-dialog.tsx:66`). El pedido queda cancelado con la plata registrada, y devolverla es un paso aparte ("Reembolsar") que es fácil olvidar. Si la seña no se devuelve a propósito, tampoco queda dicho en ningún lado. **Decidido (2026-11-01), falta implementar:** el diálogo de cancelar muestra lo cobrado en el local y obliga a elegir, sin opción marcada, entre "Devolver $X" (hace el reembolso en el mismo paso) y "La tienda se queda con la seña" (con motivo, registrado en el historial).
 
 **Promociones**
 - ⏳ "Precio fijo" en toda la tienda está permitido: con un "500" mal cargado, una TV de $800.000 se vende a $500. Espera **D5**. *Verificado 2026-10-31:* `sale-event.schema.ts` acepta `FIXED_PRICE` con alcance `ALL_STORE`.
@@ -1111,14 +1122,32 @@ Antes **no**: ganaba la que deja el precio más bajo (`compute-effective-price.t
 ### D5 — ¿Se permite "precio fijo" con alcance "toda la tienda"? — ⏳ Pendiente
 
 > **Notas:**
-> - ⏳ **Decisión:** también definir si un 100% de descuento pide confirmación. Los dos bajos de promociones esperan esta decisión.
+> - ⏳ **Decisión (2026-11-01), falta implementar:**
+>   - **"Precio fijo" con alcance "toda la tienda": no se permite.** No tiene uso real, y un "500" mal cargado vende cualquier producto a $500. Se rechaza en `sale-event.schema.ts` y el formulario deja de ofrecer esa combinación. Sigue disponible para un producto o una variante.
+>   - **100% de descuento: se permite, con confirmación** en el formulario ("Esta promo regala los productos. ¿Seguro?"). Regalar es válido (un sorteo, por ejemplo).
+>   - Cierra los dos bajos de promociones.
 
 ### D6 — ¿Zona horaria por tienda, y promos que terminan "al final del día"? — ⏳ Pendiente
 
 > **Notas:**
 > - ℹ️ Hoy no hay zona horaria por tienda en el schema. Los lotes ya usan la fecha de Argentina; las promos, la del navegador del dueño.
+> - ⏳ **Decisión (2026-11-01), falta implementar:**
+>   - **Una sola zona horaria, la de Argentina:** la constante `DEFAULT_TIME_ZONE` (`features/global/constants/time-zone.constants.ts`), la misma de los lotes. No se crea otra. Si un día hay tiendas en otros países, se agrega `timeZone` a `Store`.
+>   - **El fin de una promo es inclusivo:** "hasta el 15" termina el 15 a las 23:59:59 hora de Argentina. El servidor hace la cuenta, no el navegador del dueño.
+>   - Cierra el bajo de fechas de promo.
+> - ℹ️ **Relación con el plan 3k** (`agent-os/audits/locale-formatting.md`, solo analizado: en el código existe la constante, no `resolveDisplayTimeZone()`): 3k ya define esta "zona de negocio" fija para lo que es del negocio. Que más adelante cada persona *vea* las fechas en su zona no cambia esto: el fin de una promo es una regla del negocio y se calcula siempre con la zona de la tienda.
 
 ### D7 — ¿Se puede entregar un pedido sin cobrar? — ⏳ Pendiente
+
+> **Notas:**
+> - ⏳ **Decisión (2026-11-01), falta implementar — opción (b), atada al ajuste "Envíos/retiros sin pago" (`payLaterEnabled`):**
+>   - **Ajuste prendido:** se puede marcar "retirado" o "entregado" sin cobrar, con una confirmación ("Este pedido no está cobrado: faltan $X") que queda registrada en el historial.
+>   - **Ajuste apagado:** no se puede marcar "retirado" ni "entregado" hasta que el pedido esté cobrado del todo. Incluye una seña con saldo pendiente.
+>   - Va en `resolveFulfillmentTransition` / `updateOrderFulfillmentService`, en el servidor, y la pantalla lo refleja. Cierra el bajo de "retirada sin cobrar".
+>   - Plan completo, revisado contra el código: `sales-d7-unpaid-handover.md`. Suma el descuento de stock al entregar sin cobrar, frenar los envíos al despachar (y volver a mirar al marcar "entregado"), no reponer al cancelar lo que ya se entregó, y que el vencimiento de reservas no cancele un pedido online ya entregado.
+> - ⏳ **Hallazgo (2026-11-01), fuera de D7 — pedidos con varias entregas:** `createOrderFulfillmentsData` crea más de una entrega por pedido solo con `useMixedFulfillment`, que el esquema (`order-creation.schema.ts:136`) acepta pero ninguna pantalla manda. Si un día se usa, D7 descuenta el stock de **todo** el pedido en la primera entrega sin cobrar, y cancelar deja sin reponer solo las líneas de las entregas completadas. Arreglo cuando se use: descontar por entrega (las líneas de esa entrega), o sacar `useMixedFulfillment` del esquema si no se va a usar.
+> - ⏳ **Hallazgo (2026-11-01), fuera de D7 — productos digitales:** D7 solo mira retiros y envíos. Pasar un producto digital a "disponible" (`digitalStatus: AVAILABLE`, `fulfillment-transitions.ts:42`) no mira si el pedido está cobrado. Falta decidir si se aplica la misma regla (bloquear o confirmar según el ajuste) cuando se use la venta de digitales.
+> - ⏳ **Relacionado (M4):** anular un pago todavía no bloquea el pedido, así que puede cruzarse con la revisión de cobro de D7 en el mismo instante. Se arregla con el hallazgo de M4.
 
 > Anotado el 2026-10-31, durante M29.
 
@@ -1163,6 +1192,10 @@ Lista original (2026-10-28):
 5. **El resto de los medios**, por impacto en el negocio.
 
 ## Preguntas abiertas que hay que confirmar en el entorno real
+
+> ℹ️ **Tareas programadas y plan Hobby de Vercel:** Vercel corre cada tarea **una vez por día**, a una hora no exacta (`docs/webhooks-and-crons.md`). Toda frecuencia mayor (conciliar pagos, vencer reservas, el aviso de C3) depende de los pg_cron de Supabase. Cualquier arreglo nuevo que dependa de una tarea programada tiene que funcionar bien aunque corra una sola vez por día.
+
+- ⏳ ¿Está cargado `ORDER_IP_HASH_SECRET` en producción? Sin él, `getClientIpHash` devuelve `null` y los dos límites por IP de la tienda (C4) se saltean sin aviso; solo queda el de 3 por email.
 
 - ⏳ ¿Está cargado `MP_WEBHOOK_SECRET` en producción? Desde C2, sin él el aviso responde 503 fuera de desarrollo, así que **sin esta variable no se acredita ningún pago online**. Si estaba cargado antes del arreglo, revisar los logs `[mp-webhook] Invalid signature`: confirmaría C2.
 - 🧪 ¿Mercado Pago manda `user_id` en la URL del aviso o solo en el cuerpo? Desde C2 se lee de los dos lados; queda confirmarlo en sandbox.
