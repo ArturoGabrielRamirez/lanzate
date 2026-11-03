@@ -45,6 +45,16 @@ const TRANSITIONS: Record<FulfillmentType, Partial<Record<SubStatus, Partial<Rec
   },
 }
 
+/**
+ * The status a fulfillment cancelled with its order goes back to when the order
+ * is reopened (M23): cancelling only kept CANCELLED, but its sub-status still
+ * says how far it got — at its first step it's PENDING, past it IN_PROGRESS.
+ */
+export function reopenedFulfillmentStatus(fulfillment: FulfillmentTransitionState): FulfillmentStatus {
+  const current = fulfillment[SUB_STATUS_FIELD[fulfillment.type]]
+  return current == null || current === INITIAL_SUB_STATUS[fulfillment.type] ? 'PENDING' : 'IN_PROGRESS'
+}
+
 /** Only these can be moved by hand: AWAITING_STOCK advances when it's paid. */
 const OPEN_STATUSES: FulfillmentStatus[] = ['PENDING', 'IN_PROGRESS']
 

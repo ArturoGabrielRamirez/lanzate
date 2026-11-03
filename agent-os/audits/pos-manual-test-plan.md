@@ -638,6 +638,8 @@ Detalle: `agent-os/audits/sales-block3-reservations-and-abuse.md`. Para no esper
 | V.7 | Extender sin stock | Dejá vencer un pedido, vendé esas unidades en el POS y tocá "Extender reserva" | Avisa "sin stock" y no extiende | |
 | V.8 | Cobrar vencido | Dejá vencer un pedido (sin que corra la tarea) y cobralo en el panel | Si hay stock, se cobra y descuenta; si no, avisa "sin stock" | |
 | V.9 | Pago sobre cancelado | Cancelá un pedido de Mercado Pago y pagá el link viejo antes de que venza | El pedido queda cancelado, con el pago registrado, la tarjeta "Llegó un pago después de cancelar…", la notificación y el stock sin tocar | |
+| V.9b | Reactivar pedido (M23) | Sobre el pedido de V.9, en Acciones tocá "Reactivar pedido" y confirmá | El pedido vuelve a "Abierto", queda pagado y el stock del pedido se descuenta (la reserva ya se había liberado al cancelar) | |
+| V.9c | Reactivar bloqueado | Cancelá un pedido ya entregado o retirado (D7) y, por otro lado, uno pagado en el local antes de cancelarlo (stock ya descontado) | En los dos, "Reactivar pedido" aparece deshabilitado con el motivo ("ya se le descontó el stock" / "ya se retiró o entregó") | |
 | V.10 | Pedido pagado | Pagá un pedido online por Mercado Pago | Llega la notificación "Se pagó el pedido #…" | |
 | V.11 | Tope por email | Como invitado, hacé 3 pedidos sin pagar con el mismo email y probá un 4.º | El 4.º dice "Ya tenés pedidos pendientes de pago en esta tienda…" | |
 | V.12 | Líneas repetidas | (técnico) Mandá a mano un pedido con dos líneas del mismo producto que juntas superan el stock | Se rechaza por stock | |

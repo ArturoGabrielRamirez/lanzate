@@ -906,6 +906,9 @@
       "mpNotConnected": "The store has no Mercado Pago account connected",
       "mpUnavailable": "Mercado Pago didn't respond. Try again in a while",
       "reservationNotExtendable": "Only an open, unpaid online order's reservation can be extended.",
+      "notReopenable": "This order can't be reopened: it isn't cancelled anymore.",
+      "reopenStockDeducted": "This order's stock was already deducted: it can't be reopened. Register the payment as a new sale instead.",
+      "reopenHandedOver": "Some goods from this order were already picked up or delivered: it can't be reopened.",
       "offlineQueuedAtInvalid": "The offline sale's date is not valid.",
       "offlineClientReferenceRequired": "An offline sale has to come from the till's queue."
     },
@@ -1049,7 +1052,8 @@
       "updated": "Order updated successfully",
       "mpPaymentVerified": "The payment is approved in Mercado Pago and was recorded",
       "mpPaymentStillPending": "Mercado Pago has no approved payment for this order yet",
-      "reservationExtended": "Reservation extended"
+      "reservationExtended": "Reservation extended",
+      "reopened": "Order reopened"
     },
     "storefrontMp": {
       "linkReady": "Payment link ready",
@@ -4209,6 +4213,16 @@
         "mpRefundWarning": "This order was paid with MercadoPago. Once cancelled, you can refund the payment directly from the order detail.",
         "handedOverWarning": "This order’s goods were already picked up or delivered: cancelling doesn’t put them back into stock. If they came back to the store, record them as a stock entry.",
         "mpRefundLink": "Go to MercadoPago Activity"
+      },
+      "reopen": {
+        "button": "Reopen order",
+        "confirmTitle": "Reopen this order?",
+        "confirmDescription": "A payment arrived after this order was cancelled. Reopening it holds its stock again (or deducts it if it's already paid), and the order goes back to open.",
+        "confirm": "Reopen",
+        "blocked": {
+          "STOCK_DEDUCTED": "Can't reopen: its stock was already deducted. Register the payment as a new sale.",
+          "HANDED_OVER": "Can't reopen: some of its goods were already picked up or delivered."
+        }
       },
       "datasheet": {
         "title": "Datasheet",

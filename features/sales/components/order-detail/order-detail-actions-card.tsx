@@ -16,6 +16,7 @@ import { formatCurrency } from "@/features/global/utils/format-currency";
 import { CancelOrderDialog } from "@/features/sales/components/order-detail/cancel-order-dialog";
 import { OrderRefundDialog } from "@/features/sales/components/order-detail/order-refund-dialog";
 import { PanelRefundItemsDialog } from "@/features/sales/components/order-detail/panel-refund-items-dialog";
+import { ReopenOrderButton } from "@/features/sales/components/order-detail/reopen-order-button";
 import type { OrderDetailActionsCardProps } from "@/features/sales/types/order-detail.types";
 
 export function OrderDetailActionsCard({
@@ -29,6 +30,7 @@ export function OrderDetailActionsCard({
   hasSucceededRefund,
   panelRefunds,
   hasHandedOverGoods,
+  reopen,
 }: OrderDetailActionsCardProps) {
   const t = useTranslations("orders");
   const pathname = usePathname();
@@ -147,6 +149,8 @@ export function OrderDetailActionsCard({
             {t("detail.actions.cancel")}
           </Button>
         )}
+        {/* A payment arrived after cancelling (MP webhook or a late transfer): reopen it (M23) */}
+        {reopen && <ReopenOrderButton orderId={orderId} blocker={reopen.blocker} />}
       </BaseCardContent>
 
       <OrderRefundDialog

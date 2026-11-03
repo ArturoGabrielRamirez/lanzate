@@ -7,6 +7,7 @@
 
 import type { ItemProps } from '@/features/global/types/item.types';
 import type { RefundReturnBranchOptions } from '@/features/sales/types/order-management.types';
+import type { OrderReopenBlocker } from '@/features/sales/types/order-reopen.types';
 import type { SerializedOrderDetail } from '@/features/sales/utils/serialize-order-detail';
 import type { BranchPaymentMethodRow } from '@/features/stores/types/branch-payment-methods.types';
 import type { CheckoutSettingsRow } from '@/features/stores/types/checkout-settings.types';
@@ -95,6 +96,8 @@ export interface OrderDetailActionsCardProps {
   panelRefunds: PanelRefundAwaitingItems[];
   /** Some goods were already picked up or delivered: cancelling doesn't restock them (D7). */
   hasHandedOverGoods: boolean;
+  /** Cancelled order: whether this person sees "Reactivar pedido" and why it's off, if it is (M23). */
+  reopen: { blocker: OrderReopenBlocker | null } | null;
 }
 
 /** A refund the webhook recorded from the MercadoPago panel, with no products marked yet. */
@@ -117,6 +120,7 @@ export interface OrderDetailActionsFetcherProps {
   orderId: string;
   storeId: string;
   canProcessRefunds: boolean;
+  canUpdateOrders: boolean;
 }
 
 export interface OrderDetailCustomerFetcherProps {

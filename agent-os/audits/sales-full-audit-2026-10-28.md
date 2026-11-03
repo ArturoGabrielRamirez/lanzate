@@ -106,7 +106,6 @@ Los bajos son una línea cada uno y empiezan con el ícono de su estado.
 | C3 | ⏳ Decidido (2026-11-01): la conciliación avisa al dueño de un pago del QR del POS que sigue sin venta después de 15 minutos. |
 | M17 | ⏳ Decidido (2026-11-01): las señas no vencen solas (queda así); falta el interruptor "Reservas" y renombrar el de "Pagar después". |
 | C4 | ⏳ Decidido (2026-11-01): el tope por IP sube de 3 a 15 pedidos sin pagar, con un mensaje que no acusa al comprador. |
-| M23 | ⏳ El aviso dice "reactivá el pedido", pero no existe esa acción: agregarla o cambiar el texto. |
 | M29 | ⏳ Decidido (2026-11-01): "volvió al local" para quien mueve envíos; "deshacer retiro/entrega" solo dueño o administrador, con motivo y plazo de 48 h. |
 | Bajo (seña al cancelar) | ⏳ Decidido (2026-11-01): el diálogo de cancelar obliga a elegir entre devolver lo cobrado en el local o quedarse con la seña (con motivo). |
 | M5, M21, M29 | ⏳ Limpieza: sacar `QUOTE` y sus columnas del schema; garantía en la base del `@@unique` de medios de pago; `validateFulfillmentSubStatus` sin uso. |
@@ -890,8 +889,8 @@ Lo bueno: el token del vendedor se usa solo en el servidor, por tienda y sin cac
 > **Hecho (2026-10-29, bloque 3):** se registra con la nota `PAID_AFTER_CANCEL`, sin descontar stock. Además, la notificación `ORDER_PAID` avisa cuando se paga un pedido online.
 >
 > **Notas:**
-> - ⏳ **Hallazgo operativo (2026-10-31):** la nota del pedido y la notificación dicen "devolvelo o **reactivá el pedido**" (`messages/es.json`, `PAID_AFTER_CANCEL`), pero no existe ninguna acción para reactivar un pedido cancelado. Lo único posible es reembolsar (`create-order-refund.service.ts` lo permite en un pedido cancelado) o hacer una venta nueva en el POS. Pasa lo mismo, sin aviso, con un pedido por transferencia que venció a las 48 h y el comprador pagó igual: el local no puede reabrirlo. O se agrega "Reactivar" (volver a apartar el stock, si hay) o se cambia el texto.
-> - 🧪 **Falta probar:** manual, sección "Bloque 3", y en el sandbox de Mercado Pago.
+> - ✅ **Hallazgo operativo (2026-10-31), resuelto (2026-11-03):** la nota del pedido y la notificación dicen "devolvelo o **reactivá el pedido**" (`messages/es.json`, `PAID_AFTER_CANCEL`), pero no existía ninguna acción para reactivar un pedido cancelado. Ahora existe: botón "Reactivar pedido" en el detalle de un pedido cancelado (`reopen-cancelled-order.service.ts`, `.action.ts`, `reopen-order-button.tsx`), visible para quien puede actualizar pedidos. Vuelve a apartar el stock liberado (si no se tomó todavía) o, si ya está pagado, lo descuenta como lo haría el aviso de Mercado Pago sobre un pedido abierto; un pedido online recalcula el vencimiento de su reserva. Deshabilitado con el motivo si el pedido ya descontó stock al venderse (`REOPEN_STOCK_DEDUCTED`) o si algo ya se entregó o retiró (`REOPEN_HANDED_OVER`, D7) — en esos casos reabrirlo tendría que deshacer una venta real.
+> - 🧪 **Falta probar:** manual, sección "Bloque 3" (V.9b y V.9c cubren el botón "Reactivar pedido"), y en el sandbox de Mercado Pago.
 
 - Tampoco había ninguna notificación cuando un pedido online se paga.
 
