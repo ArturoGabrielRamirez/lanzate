@@ -18,7 +18,7 @@ import type { OrderDetailFulfillmentProps } from '@/features/sales/types/order-d
 import { fulfillmentStatusVariant, fulfillmentTypeIcon } from '@/features/sales/utils/fulfillment-display';
 import { containerVariants, itemVariants } from '@/features/sales/utils/order-detail-list-animations';
 
-export function OrderDetailFulfillment({ fulfillments, subdomain }: OrderDetailFulfillmentProps) {
+export function OrderDetailFulfillment({ fulfillments, subdomain, canUndoHandover }: OrderDetailFulfillmentProps) {
   const t = useTranslations('orders');
 
   const mainFulfillment = fulfillments[0];
@@ -106,7 +106,7 @@ export function OrderDetailFulfillment({ fulfillments, subdomain }: OrderDetailF
           </motion.div>
         )}
       </BaseCardContent>
-      {mainFulfillment && mainFulfillment.status !== 'COMPLETED' && (
+      {mainFulfillment && (mainFulfillment.status !== 'COMPLETED' || canUndoHandover) && (
         <BaseCardFooter align="end">
           <FulfillmentActionButtons
             orderId={mainFulfillment.orderId}
@@ -117,7 +117,9 @@ export function OrderDetailFulfillment({ fulfillments, subdomain }: OrderDetailF
               deliveryStatus: mainFulfillment.deliveryStatus,
               pickupStatus: mainFulfillment.pickupStatus,
               digitalStatus: mainFulfillment.digitalStatus,
+              completedAt: mainFulfillment.completedAt,
             }}
+            canUndoHandover={canUndoHandover}
           />
         </BaseCardFooter>
       )}

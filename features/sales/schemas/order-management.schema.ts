@@ -107,3 +107,23 @@ export const cancelOrderSchema = yup.object({
   depositDecision: yup.string().oneOf(['REFUND', 'KEEP']).optional(),
   depositKeptReason: yup.string().trim().optional(),
 });
+
+/**
+ * Return To Store Schema ("Volvió al local", M29 resto)
+ *
+ * A delivery in transit or arriving goes back to waiting for a courier.
+ * The reason is optional — it's just a note on the move.
+ */
+export const returnToStoreSchema = yup.object({
+  reason: yup.string().trim().max(500).optional(),
+});
+
+/**
+ * Undo Order Handover Schema ("Deshacer retiro/entrega", M29 resto)
+ *
+ * The reason is required: this undoes a pickup or delivery already marked
+ * done, only for an owner or someone with a delicate-authority permission.
+ */
+export const undoOrderHandoverSchema = yup.object({
+  reason: yup.string().trim().required('errors.required'),
+});

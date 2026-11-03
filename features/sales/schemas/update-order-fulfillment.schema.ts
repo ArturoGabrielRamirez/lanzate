@@ -17,4 +17,6 @@ export const updateOrderFulfillmentSchema = yup.object({
   trackingNumber: yup.string().trim().max(120).optional(),
   confirmExpiredHandover: yup.boolean().optional(),
   confirmUnpaidHandover: yup.boolean().optional(),
+  // Optional note on this move, e.g. why a delivery "volvió al local" (M29 resto)
+  reason: yup.string().trim().max(500).optional(),
 });

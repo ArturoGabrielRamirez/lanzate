@@ -16,7 +16,7 @@ import { OrderReservationFetcher } from '@/features/sales/components/order-detai
 import { OrderStockAlertFetcher } from '@/features/sales/components/order-detail/order-stock-alert-fetcher';
 import type { OrderDetailContentProps } from '@/features/sales/types/order-detail.types';
 
-export function OrderDetailContent({ orderId, storeId, subdomain, canProcessRefunds, canUpdateOrders }: OrderDetailContentProps) {
+export function OrderDetailContent({ orderId, storeId, subdomain, canProcessRefunds, canUpdateOrders, canUndoHandoverPermission }: OrderDetailContentProps) {
   return (
     <DetailPageLayout
       leftColumn={
@@ -48,7 +48,12 @@ export function OrderDetailContent({ orderId, storeId, subdomain, canProcessRefu
             <OrderDetailPaymentsFetcher orderId={orderId} storeId={storeId} canUpdateOrders={canUpdateOrders} canProcessRefunds={canProcessRefunds} />
           </Suspense>
           <Suspense fallback={<OrderDetailSectionSkeleton />}>
-            <OrderDetailFulfillmentFetcher orderId={orderId} storeId={storeId} subdomain={subdomain} />
+            <OrderDetailFulfillmentFetcher
+              orderId={orderId}
+              storeId={storeId}
+              subdomain={subdomain}
+              canUndoHandoverPermission={canUndoHandoverPermission}
+            />
           </Suspense>
           <Suspense fallback={<OrderDetailCardSkeleton className="h-40" />}>
             <OrderDetailActionsFetcher orderId={orderId} storeId={storeId} canProcessRefunds={canProcessRefunds} canUpdateOrders={canUpdateOrders} />

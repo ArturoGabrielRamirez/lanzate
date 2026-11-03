@@ -59,6 +59,8 @@ export interface OrderDetailContentProps {
   subdomain: string;
   canProcessRefunds: boolean;
   canUpdateOrders: boolean;
+  /** Owner or can_process_refunds/can_manage_store — "Deshacer retiro/entrega" (M29 resto). */
+  canUndoHandoverPermission: boolean;
 }
 
 export interface OrderDetailInfoFetcherProps {
@@ -206,6 +208,7 @@ export interface OrderDetailFulfillmentFetcherProps {
   orderId: string;
   storeId: string;
   subdomain: string;
+  canUndoHandoverPermission: boolean;
 }
 
 export type Fulfillment = Order['fulfillments'][number];
@@ -219,6 +222,8 @@ export interface FulfillmentCardProps {
 export interface OrderDetailFulfillmentProps {
   fulfillments: Order['fulfillments'];
   subdomain: string;
+  /** Owner/admin, and within the 48h window from the main fulfillment's completedAt (M29 resto). */
+  canUndoHandover: boolean;
 }
 
 export interface OrderDetailTimelineFetcherProps {
@@ -279,7 +284,11 @@ export interface FulfillmentActionButtonsProps {
     deliveryStatus: DeliveryStatus | null;
     pickupStatus: PickupStatus | null;
     digitalStatus: DigitalStatus | null;
+    /** Set the instant it became PICKED_UP/DELIVERED — the 48h undo window runs from here (M29 resto). */
+    completedAt: Date | string | null;
   };
+  /** Owner or can_process_refunds/can_manage_store, and within the 48h window (M29 resto). */
+  canUndoHandover: boolean;
 }
 
 export interface OfflineSaleFetcherProps {

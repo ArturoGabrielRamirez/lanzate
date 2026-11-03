@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, PackageCheck, RotateCcw, ShieldOff, Unlock, Truck, UserCheck } from "lucide-react";
+import { CheckCircle2, PackageCheck, RotateCcw, ShieldOff, Undo2, Unlock, Truck, UserCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -12,6 +12,8 @@ import { formatCurrency } from "@/features/global/utils/format-currency";
 import { safeTranslate, translateMessageKey } from "@/features/global/utils/translate-message-key";
 import { updateOrderFulfillmentAction } from "@/features/sales/actions/update-order-fulfillment.action";
 import { DispatchDialog } from "@/features/sales/components/order-detail/dispatch-dialog";
+import { ReturnToStoreDialog } from "@/features/sales/components/order-detail/return-to-store-dialog";
+import { UndoHandoverDialog } from "@/features/sales/components/order-detail/undo-handover-dialog";
 import type { FulfillmentActionButtonsProps, HandoverPrompt } from "@/features/sales/types/order-detail.types";
 import type { UpdateOrderFulfillmentActionInput } from "@/features/sales/types/order-management.types";
 import { confirmHandoverPrompt, getHandoverPrompt } from "@/features/sales/utils/handover-prompt";
@@ -24,6 +26,7 @@ import { confirmHandoverPrompt, getHandoverPrompt } from "@/features/sales/utils
 export function FulfillmentActionButtons({
   orderId,
   fulfillment,
+  canUndoHandover,
 }: FulfillmentActionButtonsProps) {
   const t = useTranslations("orders");
   const tGlobal = useTranslations();
@@ -31,6 +34,8 @@ export function FulfillmentActionButtons({
   const [pendingAction, setPendingAction] = useState<string | null>(null);
   const [dispatchOpen, setDispatchOpen] = useState(false);
   const [revokeOpen, setRevokeOpen] = useState(false);
+  const [returnToStoreOpen, setReturnToStoreOpen] = useState(false);
+  const [undoHandoverOpen, setUndoHandoverOpen] = useState(false);
 
   useEffect(() => {
     const handler = () => setDispatchOpen(true)
@@ -203,10 +208,50 @@ export function FulfillmentActionButtons({
           <CheckCircle2 className="h-4 w-4" />
           {t("detail.actions.markDelivered")}
         </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          startIcon={<Undo2 className="h-4 w-4" />}
+          onClick={() => setReturnToStoreOpen(true)}
+          disabled={isPending}
+        >
+          {t("detail.returnToStore.button")}
+        </Button>
+        <ReturnToStoreDialog
+          orderId={orderId}
+          fulfillmentId={fulfillment.id}
+          open={returnToStoreOpen}
+          onOpenChange={setReturnToStoreOpen}
+        />
         {handoverDialog}
         </>
       );
     }
+  }
+
+  // 2b. Handed over (picked up/delivered), but owner/admin can undo it within
+  // 48h (M29 resto) — not for DIGITAL: its terminal states have no undo
+  if (fulfillment.status === "COMPLETED" && fulfillment.type !== "DIGITAL") {
+    if (!canUndoHandover) return null;
+    return (
+      <>
+        <Button
+          variant="outline"
+          size="sm"
+          startIcon={<RotateCcw className="h-4 w-4" />}
+          onClick={() => setUndoHandoverOpen(true)}
+          disabled={isPending}
+        >
+          {t("detail.undoHandover.button")}
+        </Button>
+        <UndoHandoverDialog
+          orderId={orderId}
+          fulfillmentId={fulfillment.id}
+          open={undoHandoverOpen}
+          onOpenChange={setUndoHandoverOpen}
+        />
+      </>
+    );
   }
 
   // 3. DIGITAL Flow

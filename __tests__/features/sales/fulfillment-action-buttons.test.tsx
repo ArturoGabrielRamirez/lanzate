@@ -32,7 +32,9 @@ describe('FulfillmentActionButtons', () => {
           deliveryStatus: null,
           pickupStatus: 'READY_FOR_PICKUP',
           digitalStatus: null,
+          completedAt: null,
         }}
+        canUndoHandover={false}
       />
     );
 

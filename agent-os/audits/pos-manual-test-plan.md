@@ -1077,6 +1077,25 @@ Detalle: `agent-os/audits/sales-full-audit-2026-10-28.md`, punto A4 y el bajo de
 
 ---
 
+## Auditoría 2026-10-28 · M29 (resto) — "Volvió al local" y "Deshacer retiro/entrega"
+
+Detalle: `agent-os/audits/sales-m29-undo-fulfillment.md`.
+
+**Preparación:** una sucursal con envío. Un empleado sin `can_process_refunds` ni `can_manage_store`, y otro con alguno de los dos.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| DD.1 | Volvió al local, con motivo | Despachá un envío. En el pedido, tocá "Volvió al local", escribí un motivo y confirmá | El envío vuelve a "Esperando courier"; el pedido sigue abierto; el motivo queda en el historial, separado del movimiento | |
+| DD.2 | Volvió al local, sin motivo | Repetí sin escribir motivo | El envío vuelve igual; no aparece ninguna nota en el historial | |
+| DD.3 | Deshacer un retiro, dueño | Marcá un pedido como "retirado". Como dueño, tocá "Deshacer retiro/entrega", escribí el motivo y confirmá | El retiro vuelve a "Esperando retiro"; el pedido vuelve a estar abierto; el motivo queda en el historial | |
+| DD.4 | Sin el permiso, no se ve el botón | Marcá otro pedido como "entregado". Entrá con el empleado sin `can_process_refunds` ni `can_manage_store` | No aparece el botón "Deshacer retiro/entrega" | |
+| DD.5 | Con uno de los dos permisos alcanza | Entrá con el empleado que tiene uno solo de los dos permisos | El botón aparece y deshace la entrega igual que el dueño | |
+| DD.6 | Motivo obligatorio | Como dueño, abrí "Deshacer retiro/entrega" y tocá confirmar sin escribir nada | El botón de confirmar queda deshabilitado hasta escribir un motivo | |
+| DD.7 | Pasadas 48 h | En un pedido entregado hace más de 48 h (ajustá la fecha en la base si hace falta) | No aparece el botón "Deshacer retiro/entrega" | |
+| DD.8 | No toca stock ni pagos | Deshacé una entrega de un pedido pagado | El stock y los pagos del pedido quedan iguales que antes | |
+
+---
+
 ## Cruce POS ↔ tienda online
 
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |

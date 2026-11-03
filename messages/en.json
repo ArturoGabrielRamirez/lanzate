@@ -880,6 +880,10 @@
       "fulfillmentTransitionNotAllowed": "That status change isn't allowed from the order's current status.",
       "fulfillmentChanged": "Someone else just updated this order. Reload the page and try again.",
       "cancelledOrderFulfillment": "The order is cancelled: its fulfillment can no longer change.",
+      "handoverUndoNotCompleted": "This fulfillment isn't marked as picked up or delivered.",
+      "handoverUndoWindowExpired": "More than 48 hours have passed: this can't be undone.",
+      "handoverUndoReasonRequired": "Say why this handover is being undone.",
+      "handoverUndoNeedsPermission": "Undoing a handover needs the \"Process refunds\" or \"General store settings\" permission.",
       "returnBranchRequired": "This sale's branch is closed: choose which branch the units go back to.",
       "returnBranchInvalid": "That branch doesn't exist or is closed. Choose another one.",
       "reservedStockGone": "The units of {product} held for this order are no longer at the branch ({available, plural, =0 {none left} one {# left} other {# left}}): they were transferred or written off. Restock or cancel the order.",
@@ -4240,6 +4244,20 @@
           "STOCK_DEDUCTED": "Can't reopen: its stock was already deducted. Register the payment as a new sale.",
           "HANDED_OVER": "Can't reopen: some of its goods were already picked up or delivered."
         }
+      },
+      "undoHandover": {
+        "button": "Undo pickup/delivery",
+        "confirmTitle": "Undo this handover?",
+        "confirmDescription": "The order goes back to open. Stock and payments aren't touched.",
+        "reasonLabel": "Reason",
+        "confirm": "Undo"
+      },
+      "returnToStore": {
+        "button": "Back at the store",
+        "confirmTitle": "Back at the store?",
+        "confirmDescription": "The delivery goes back to waiting for a courier.",
+        "reasonLabel": "Reason (optional)",
+        "confirm": "Confirm"
       },
       "datasheet": {
         "title": "Datasheet",

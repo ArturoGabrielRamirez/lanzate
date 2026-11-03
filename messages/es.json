@@ -884,6 +884,10 @@
       "fulfillmentTransitionNotAllowed": "Ese cambio de estado no se puede hacer desde el estado actual del pedido.",
       "fulfillmentChanged": "Alguien más actualizó este pedido recién. Recargá la página y volvé a intentar.",
       "cancelledOrderFulfillment": "El pedido está cancelado: su entrega ya no se puede cambiar.",
+      "handoverUndoNotCompleted": "Esta entrega no está marcada como retirada o entregada.",
+      "handoverUndoWindowExpired": "Ya pasaron más de 48 horas: no se puede deshacer.",
+      "handoverUndoReasonRequired": "Contá por qué se deshace la entrega.",
+      "handoverUndoNeedsPermission": "Deshacer una entrega o un retiro necesita el permiso de \"Procesar reembolsos\" o \"Configuración general de tienda\".",
       "returnBranchRequired": "La sucursal de esta venta está cerrada: elegí a qué sucursal vuelven las unidades.",
       "returnBranchInvalid": "Esa sucursal no existe o está cerrada. Elegí otra.",
       "reservedStockGone": "Las unidades apartadas de {product} para este pedido ya no están en la sucursal ({available, plural, =0 {no queda ninguna} one {queda #} other {quedan #}}): se transfirieron o se dieron de baja. Reponé el stock o cancelá el pedido.",
@@ -4252,6 +4256,20 @@
           "STOCK_DEDUCTED": "No se puede reactivar: ya se le descontó el stock. Registrá el pago como una venta nueva.",
           "HANDED_OVER": "No se puede reactivar: parte de la mercadería ya se retiró o se entregó."
         }
+      },
+      "undoHandover": {
+        "button": "Deshacer retiro/entrega",
+        "confirmTitle": "¿Deshacer esta entrega?",
+        "confirmDescription": "El pedido vuelve a estar abierto. El stock y los pagos no se tocan.",
+        "reasonLabel": "Motivo",
+        "confirm": "Deshacer"
+      },
+      "returnToStore": {
+        "button": "Volvió al local",
+        "confirmTitle": "¿Volvió al local?",
+        "confirmDescription": "El envío vuelve a esperar transportista.",
+        "reasonLabel": "Motivo (opcional)",
+        "confirm": "Confirmar"
       },
       "datasheet": {
         "title": "Datasheet",

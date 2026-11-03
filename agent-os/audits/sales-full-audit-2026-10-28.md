@@ -102,7 +102,6 @@ Los bajos son una línea cada uno y empiezan con el ícono de su estado.
 | M29 | ⏳ Un producto digital revocado deja el pedido abierto para siempre. |
 | M25 | ⏳ El stock total del panel suma sucursales cerradas. |
 | C3 | ⏳ Decidido (2026-11-01): la conciliación avisa al dueño de un pago del QR del POS que sigue sin venta después de 15 minutos. |
-| M29 | ⏳ Decidido (2026-11-01): "volvió al local" para quien mueve envíos; "deshacer retiro/entrega" solo dueño o administrador, con motivo y plazo de 48 h. |
 | M5, M21, M29 | ⏳ Limpieza: sacar `QUOTE` y sus columnas del schema; garantía en la base del `@@unique` de medios de pago; `validateFulfillmentSubStatus` sin uso. |
 | Bajos | 20 pendientes. Ver la sección de bajos. |
 
@@ -966,10 +965,10 @@ Lo bueno: el token del vendedor se usa solo en el servidor, por tienda y sin cac
 >   - **un "retirado" o "entregado" marcado por error** no se puede deshacer, y el pedido ya quedó completado;
 >   - **un envío que no se pudo entregar** (nadie en el domicilio, vuelve al local) no puede volver de "en camino" a "esperando envío". La única salida es cancelar el pedido entero.
 >
->   **Decidido (2026-11-01), falta implementar:**
->   - **"Volvió al local"** (de "en camino" a "esperando envío"): para quien pueda mover envíos, con motivo opcional y registro en el historial.
->   - **"Deshacer retiro/entrega"** (de "retirado"/"entregado" a "esperando retiro"/"esperando envío", y el pedido vuelve a abrirse): solo dueño o administrador, con motivo obligatorio, registro en el historial y un plazo de 48 h. No toca stock (se descontó al vender) ni pagos. El plazo existe porque el cliente pudo recibir el aviso de "entregado" y porque reabrir un pedido viejo desordena períodos ya cerrados.
-> - 🧪 **Falta probar:** manual, sección M29.
+>   **✅ Resuelto (2026-11-03, `sales-m29-undo-fulfillment.md`):**
+>   - **"Volvió al local"** (de "en camino" a "esperando envío"): quien ya puede mover envíos, con motivo opcional registrado aparte en el historial (`fulfillment-transitions.ts`, `update-order-fulfillment.service.ts`).
+>   - **"Deshacer retiro/entrega"** (de "retirado"/"entregado" a "esperando retiro"/"esperando envío", y el pedido vuelve a abrirse): servicio propio (`undo-order-handover.service.ts`), dueño o con `can_process_refunds` **o** `can_manage_store` (sin permiso nuevo, decisión del usuario), motivo obligatorio y un plazo de 48 h desde `completedAt` (`get-handover-undo-blocker.data.ts`). No toca stock ni pagos.
+> - 🧪 **Falta probar:** manual, sección M29 (`pos-manual-test-plan.md`).
 
 - *Técnico:* `update-order-fulfillment.service.ts:31` busca el fulfillment sin filtrar por orden. Además, no hay reglas de transición: se puede volver de "entregado" a "pendiente".
 
@@ -1183,7 +1182,7 @@ Antes **no**: ganaba la que deja el precio más bajo (`compute-effective-price.t
 > 5. ✅ **Bloque 3, reservas y concurrencia:** C4 (vencimiento de reservas), M1, M2, M4, M23 y límite de pedidos o captcha (`sales-block3-reservations-and-abuse.md`). 🧪 Falta la prueba manual.
 > 6. ✅ **Lotes:** A7, A8, A9 y A10, y después M9-M14. 🧪 Falta la prueba manual.
 > 7. ✅ **A1-MP, devoluciones parciales por Mercado Pago** (agregado 2026-10-31): fases 1, 2 y 3. 🧪 Falta la prueba manual y en sandbox.
-> 8. ⏳ **El resto**, por impacto en el negocio. Ya hechos: M3, M5-M8, M15-M17, M20-M22, M25, M27-M32, D5, D6 y D7. Quedan M4, M29 y los bajos (ver "Qué queda" en el Tablero).
+> 8. ⏳ **El resto**, por impacto en el negocio. Ya hechos: M3, M5-M8, M15-M17, M20-M22, M25, M27-M32, D5, D6, D7 y M29 (resto, 2026-11-03). Quedan M4 y los bajos (ver "Qué queda" en el Tablero).
 
 Lista original (2026-10-28):
 

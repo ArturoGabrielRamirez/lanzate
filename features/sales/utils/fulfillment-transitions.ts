@@ -24,9 +24,17 @@ const INITIAL_SUB_STATUS: Record<FulfillmentType, SubStatus> = {
 
 /**
  * Allowed steps (M29): type → current sub-status → next sub-status → the
- * fulfillment status it leaves. Anything missing is rejected — going back from
- * "picked up" or "delivered", and cancelling a pickup or delivery, which goes
- * through cancelling the order (it puts the stock back).
+ * fulfillment status it leaves. Anything missing is rejected — cancelling a
+ * pickup or delivery, which goes through cancelling the order (it puts the
+ * stock back). Two moves go backward on purpose:
+ * - a delivery on its way can go back to "esperando envío" ("volvió al
+ *   local", M29 resto) — back to PENDING, since AWAITING_COURIER is
+ *   DELIVERY's first sub-status (same rule reopenedFulfillmentStatus uses);
+ * - undoing a PICKED_UP/DELIVERED handover is NOT here: it needs a
+ *   different permission, a mandatory reason and a 48h window, so it has
+ *   its own service (undoOrderHandoverService) instead of going through
+ *   resolveFulfillmentTransition — OPEN_STATUSES below still rejects a
+ *   COMPLETED fulfillment for every ordinary move.
  */
 const TRANSITIONS: Record<FulfillmentType, Partial<Record<SubStatus, Partial<Record<SubStatus, FulfillmentStatus>>>>> = {
   PICKUP: {
@@ -35,8 +43,8 @@ const TRANSITIONS: Record<FulfillmentType, Partial<Record<SubStatus, Partial<Rec
   },
   DELIVERY: {
     AWAITING_COURIER: { IN_TRANSIT: 'IN_PROGRESS' },
-    IN_TRANSIT: { ARRIVING: 'IN_PROGRESS', DELIVERED: 'COMPLETED' },
-    ARRIVING: { DELIVERED: 'COMPLETED' },
+    IN_TRANSIT: { ARRIVING: 'IN_PROGRESS', DELIVERED: 'COMPLETED', AWAITING_COURIER: 'PENDING' },
+    ARRIVING: { DELIVERED: 'COMPLETED', AWAITING_COURIER: 'PENDING' },
   },
   DIGITAL: {
     PENDING: { AVAILABLE: 'IN_PROGRESS' },

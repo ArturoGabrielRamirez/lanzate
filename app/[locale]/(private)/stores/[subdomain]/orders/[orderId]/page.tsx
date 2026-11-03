@@ -91,6 +91,11 @@ export default async function OrderDetailPage({ params }: OrderDetailPageProps) 
             subdomain={subdomain}
             canProcessRefunds={accessContext.isOwner || accessContext.permissions.can_process_refunds}
             canUpdateOrders={accessContext.isOwner || accessContext.permissions.can_update_orders}
+            canUndoHandoverPermission={
+              accessContext.isOwner ||
+              accessContext.permissions.can_process_refunds ||
+              accessContext.permissions.can_manage_store
+            }
           />
         </div>
       </Suspense>

@@ -49,6 +49,7 @@ export async function updateOrderFulfillmentService(
     confirmUnpaidHandover = false,
     carrier,
     trackingNumber,
+    reason,
     ...request
   } = input;
 
@@ -164,6 +165,19 @@ export async function updateOrderFulfillmentService(
         to: { fulfillmentStatus: transition.status, subStatus: transition.to },
       }),
     });
+
+    // 5b. Optional note on this move (e.g. why a delivery "volvió al local",
+    // M29 resto) — its own NOTE_ADDED, not deduplicated in the timeline like
+    // FULFILLMENT_UPDATED is, so the reason stays visible even after later moves
+    if (reason?.trim()) {
+      await tx.orderEvent.create({
+        data: createOrderEventData(orderId, actorUserId, {
+          eventType: 'NOTE_ADDED',
+          message: reason.trim(),
+          metadata: { fulfillmentMoveReason: { fulfillmentId, toSubStatus: transition.to } },
+        }),
+      });
+    }
 
     // 6. Try to complete order if this was the last pending step
     await maybeCompleteOrderLifecycle(tx, orderId);

@@ -10,6 +10,8 @@ import {
   type dispatchOrderSchema,
   type mpRefundSchema,
   type refundOrderSchema,
+  type returnToStoreSchema,
+  type undoOrderHandoverSchema,
 } from '@/features/sales/schemas/order-management.schema'
 
 import type { DeliveryStatus, DigitalStatus, FulfillmentStatus, FulfillmentType, PickupStatus } from '@prisma/client'
@@ -200,6 +202,8 @@ export interface UpdateOrderFulfillmentActionInput extends FulfillmentTransition
   /** Only when dispatching a delivery (IN_TRANSIT). */
   carrier?: string
   trackingNumber?: string
+  /** Optional note on this move (e.g. why a delivery on its way "volvió al local", M29 resto). */
+  reason?: string
 }
 
 export interface UpdateOrderFulfillmentInput extends UpdateOrderFulfillmentActionInput {
@@ -219,6 +223,17 @@ export interface UpdateOrderFulfillmentDataInput {
 
 
 export type FulfillmentUpdateInput = z.infer<typeof fulfillmentUpdateSchema>
+
+/** "Deshacer retiro/entrega" (M29 resto): owner/admin only, reason mandatory. */
+export interface UndoOrderHandoverActionInput {
+  orderId: string
+  fulfillmentId: string
+  reason: string
+}
+
+export interface UndoOrderHandoverInput extends UndoOrderHandoverActionInput {
+  actorUserId: string
+}
 
 // ─── Payment management ───────────────────────────────────────────────────────
 
@@ -250,3 +265,5 @@ export type AssignRefundItemsFormValues = yup.InferType<typeof assignRefundItems
 export type DispatchOrderFormValues = yup.InferType<typeof dispatchOrderSchema>
 export type ChangeOrderPaymentMethodFormValues = yup.InferType<typeof changeOrderPaymentMethodSchema>
 export type CancelOrderFormValues = yup.InferType<typeof cancelOrderSchema>
+export type ReturnToStoreFormValues = yup.InferType<typeof returnToStoreSchema>
+export type UndoOrderHandoverFormValues = yup.InferType<typeof undoOrderHandoverSchema>

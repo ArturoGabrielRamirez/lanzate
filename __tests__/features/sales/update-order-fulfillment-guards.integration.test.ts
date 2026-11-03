@@ -166,6 +166,40 @@ describe('only the steps in the table', () => {
   })
 })
 
+describe('"volvió al local" (M29 resto): a delivery in transit goes back to awaiting courier', () => {
+  it('moves back to AWAITING_COURIER (PENDING) with an optional reason, noted apart from the move', async () => {
+    const sale = await orderWith(storeA, { type: 'DELIVERY', status: 'IN_PROGRESS', deliveryStatus: 'IN_TRANSIT' })
+
+    await updateOrderFulfillmentService({ ...sale, deliveryStatus: 'AWAITING_COURIER', reason: 'Volvió al local', actorUserId: userId })
+
+    const fulfillment = await fulfillmentOf(sale.fulfillmentId)
+    expect(fulfillment.status).toBe('PENDING')
+    expect(fulfillment.deliveryStatus).toBe('AWAITING_COURIER')
+    const order = await prisma.order.findUniqueOrThrow({ where: { id: sale.orderId } })
+    expect(order.lifecycleStatus).toBe('OPEN')
+    const note = await prisma.orderEvent.findFirstOrThrow({ where: { orderId: sale.orderId, type: 'NOTE_ADDED' } })
+    expect(note.message).toBe('Volvió al local')
+    expect(note.metadata).toMatchObject({ fulfillmentMoveReason: { fulfillmentId: sale.fulfillmentId, toSubStatus: 'AWAITING_COURIER' } })
+  })
+
+  it('without a reason, the move still happens — no NOTE_ADDED', async () => {
+    const sale = await orderWith(storeA, { type: 'DELIVERY', status: 'IN_PROGRESS', deliveryStatus: 'ARRIVING' })
+
+    await updateOrderFulfillmentService({ ...sale, deliveryStatus: 'AWAITING_COURIER', actorUserId: userId })
+
+    expect((await fulfillmentOf(sale.fulfillmentId)).deliveryStatus).toBe('AWAITING_COURIER')
+    expect(await prisma.orderEvent.count({ where: { orderId: sale.orderId, type: 'NOTE_ADDED' } })).toBe(0)
+  })
+
+  it('anything other than IN_TRANSIT/ARRIVING still cannot go to AWAITING_COURIER', async () => {
+    const sale = await orderWith(storeA, { type: 'DELIVERY', status: 'PENDING', deliveryStatus: 'AWAITING_COURIER' })
+
+    const error = await rejectionOf(updateOrderFulfillmentService({ ...sale, deliveryStatus: 'AWAITING_COURIER', actorUserId: userId }))
+
+    expect(error).toBe(ORDER_ERROR_MESSAGES.FULFILLMENT_TRANSITION_NOT_ALLOWED)
+  })
+})
+
 describe('two people moving the same fulfillment at once', () => {
   it('they go one after the other, each checked against what the first one left', async () => {
     const sale = await orderWith(storeA, { type: 'PICKUP', status: 'IN_PROGRESS', pickupStatus: 'READY_FOR_PICKUP' })

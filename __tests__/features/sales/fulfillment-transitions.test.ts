@@ -47,6 +47,11 @@ describe('allowed steps and the status they leave', () => {
     expect(statusOf(delivery('IN_PROGRESS', 'ARRIVING'), { deliveryStatus: 'DELIVERED' })).toBe('COMPLETED')
   })
 
+  it('delivery: "volvió al local" — in transit or arriving goes back to awaiting courier (M29)', () => {
+    expect(statusOf(delivery('IN_PROGRESS', 'IN_TRANSIT'), { deliveryStatus: 'AWAITING_COURIER' })).toBe('PENDING')
+    expect(statusOf(delivery('IN_PROGRESS', 'ARRIVING'), { deliveryStatus: 'AWAITING_COURIER' })).toBe('PENDING')
+  })
+
   it('digital: made available, and revoked', () => {
     expect(statusOf(digital('PENDING', 'PENDING'), { digitalStatus: 'AVAILABLE' })).toBe('IN_PROGRESS')
     expect(statusOf(digital('IN_PROGRESS', 'AVAILABLE'), { digitalStatus: 'REVOKED' })).toBe('CANCELLED')
@@ -94,9 +99,8 @@ describe('rejected steps', () => {
     expect(statusOf(pickup('AWAITING_STOCK', null), { pickupStatus: 'PICKED_UP' })).toBeNull()
   })
 
-  it('a delivery goes in order: no delivering before dispatching, no going back', () => {
+  it('a delivery goes in order: no delivering before dispatching, no skipping steps', () => {
     expect(statusOf(delivery('PENDING', 'AWAITING_COURIER'), { deliveryStatus: 'DELIVERED' })).toBeNull()
-    expect(statusOf(delivery('IN_PROGRESS', 'IN_TRANSIT'), { deliveryStatus: 'AWAITING_COURIER' })).toBeNull()
     expect(statusOf(delivery('IN_PROGRESS', 'ARRIVING'), { deliveryStatus: 'IN_TRANSIT' })).toBeNull()
   })
 
