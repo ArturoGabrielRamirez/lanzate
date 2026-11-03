@@ -66,6 +66,12 @@ export interface CancelOrderInput {
   stockReturnMode: 'NONE' | 'RESTOCK_ALL' | 'RESTOCK_ITEMS'
   /** Item IDs to restock selectively. Only used when stockReturnMode === 'RESTOCK_ITEMS'. */
   itemIds?: string[]
+  /**
+   * Reservation-expiry job only (D7): cancel only if, under the order lock, the
+   * order is still unpaid, nothing was handed over and a reservation expired
+   * before this moment — a handover at the same instant wins.
+   */
+  onlyIfReservationExpiredBefore?: Date
 }
 
 // ─── Refund order ─────────────────────────────────────────────────────────────
@@ -183,6 +189,8 @@ export interface UpdateOrderFulfillmentActionInput extends FulfillmentTransition
   fulfillmentId: string
   /** The person handing the order over saw its unconfirmed expired units (M10). */
   confirmExpiredHandover?: boolean
+  /** The person handing the order over knows it isn't fully charged (D7). */
+  confirmUnpaidHandover?: boolean
   /** Only when dispatching a delivery (IN_TRANSIT). */
   carrier?: string
   trackingNumber?: string

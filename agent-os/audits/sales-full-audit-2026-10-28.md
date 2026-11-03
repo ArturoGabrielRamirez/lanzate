@@ -90,7 +90,7 @@ Los bajos son una línea cada uno y empiezan con el ícono de su estado.
 | 🟠 Altos (A1-A10, A1-MP) | 11 | — | — | — |
 | 🟡 Medios (M1-M32) | 32 | — | — | — |
 | ⚪ Bajos | 6 | 1 | 20 | 1 📌, 2 ⏸️ |
-| Decisiones (D1-D7) | 4 | — | 3: D5, D6, D7 | — |
+| Decisiones (D1-D7) | 5 | — | 2: D5, D6 | — |
 
 **Cuenta corriente (fiado) está pausada desde el 2026-10-30:** no hay lista de clientes a los que el local les fía, y no hace falta para salir a vender. Está oculta en todas las pantallas y el servidor la rechaza; el código queda, y se vuelve a prender con `ACCOUNT_PAYMENT_AVAILABLE` en `features/sales/constants/payment-methods.ts`. Esta auditoría no la toma en cuenta mientras esté pausada (⏸️).
 
@@ -100,7 +100,6 @@ Los bajos son una línea cada uno y empiezan con el ícono de su estado.
 |---|---|
 | D5 | ⏳ Decidido (2026-11-01): "precio fijo" en toda la tienda no se permite; el 100% pide confirmación. Cierra dos bajos. |
 | D6 | ⏳ Decidido (2026-11-01): zona de Argentina (`DEFAULT_TIME_ZONE`) y fin de promo inclusivo, calculado en el servidor. Cierra un bajo. |
-| D7 | ⏳ Decidido (2026-11-01): con "Envíos/retiros sin pago" prendido se entrega sin cobrar con confirmación e historial; apagado, no se entrega hasta cobrar. Cierra el bajo de "retirada sin cobrar". |
 | M4 | ⏳ "Anular pago" no bloquea la orden (carrera con un cobro). |
 | M29 | ⏳ Un producto digital revocado deja el pedido abierto para siempre. |
 | M25 | ⏳ El stock total del panel suma sucursales cerradas. |
@@ -966,7 +965,7 @@ Lo bueno: el token del vendedor se usa solo en el servidor, por tienda y sin cac
 > **Hecho (2026-10-31, `sales-m29-fulfillment-transitions.md`):** el envío se busca con su pedido (uno de otra tienda da "no encontrado") y solo avanza por una tabla de pasos; el servidor calcula el estado. No se vuelve atrás desde "entregado" o "retirado", no se cancela un retiro o envío fuera de cancelar el pedido, y un pedido esperando stock no se despacha a mano. Si dos personas lo mueven a la vez, pasa una sola.
 >
 > **Notas:**
-> - ⏳ **Decisión D7:** marcar "retirado" o "entregado" sigue sin mirar si el pedido está cobrado (`fulfillment-transitions.ts`). Es el bajo "una venta sin cobrar se puede marcar retirada"; se implementa en `resolveFulfillmentTransition` / `updateOrderFulfillmentService` cuando se decida.
+> - ✅ **Decisión D7, resuelto (2026-11-03):** marcar "retirado" o "entregado" ahora mira si el pedido está cobrado, en `updateOrderFulfillmentService` (candado + chequeo, no en la tabla pura de `fulfillment-transitions.ts`). Cierra el bajo "una venta sin cobrar se puede marcar retirada". Ver D7.
 > - ⏳ **Hallazgo (de `sales-m29-fulfillment-transitions.md`, verificado 2026-10-31):** revocar un producto digital deja su entrega `CANCELLED` (`fulfillment-transitions.ts:43-44`), y el pedido no se cierra nunca porque solo se completa con todas las entregas `COMPLETED` (`maybe-complete-order-lifecycle.data.ts:37`). Ya pasaba antes.
 > - ⏳ **Limpieza:** `validateFulfillmentSubStatus` (`validate-fulfillment-substatus.service.ts`) ya no se usa en ningún camino; sigue exportado.
 > - ⏳ **Decisión operativa (2026-10-31):** la tabla de pasos (`fulfillment-transitions.ts:26-41`) solo avanza. Hay dos casos de todos los días sin camino:
@@ -1033,7 +1032,7 @@ Cada línea empieza con su estado. "Verificado 2026-10-31" quiere decir que se v
 **Órdenes y stock**
 - ⏳ La línea de la orden no guarda el costo, el nombre de la variante (solo el SKU), el id de la promo ni la tasa de impuesto. La promo queda solo en un JSON del evento de creación. *Verificado 2026-10-31:* `OrderItem` solo tiene `variantSkuSnapshot`.
 - ✅ PREORDER está oculto en la interfaz pero el servidor lo acepta, y si se paga completo nunca descuenta stock. *Resuelto con M17 (2026-10-31):* el servidor lo rechaza siempre.
-- ⏳ Una venta sin cobrar no aparta stock y se puede marcar "retirada" antes de cobrar. Espera **D7**. *Verificado 2026-10-31:* las reglas de M29 (`fulfillment-transitions.ts`) no miran el pago, y "Pagar después" sigue sin apartar stock.
+- ✅ Resuelto con **D7** (2026-11-03): con "Envíos/retiros sin pago" prendido, entregar sin cobrar descuenta el stock en ese momento, con confirmación y nota en el historial; apagado, no se entrega hasta cobrar del todo.
 - ⏳ Si se apaga el control de stock después de vender, cancelar no repone. *Verificado 2026-10-31:* `restock-order-inventory.data.ts:105` saltea la variante si hoy no controla stock, aunque la venta sí lo descontó.
 - ⏳ "Stock ilimitado" tiene un tope de 9999 en las reservas. *Verificado 2026-10-31:* `get-available-quantity.data.ts:81` devuelve 9999 para una variante sin control de stock.
 - ⏳ Sin tope de cantidad ni de cantidad de líneas en el servidor. *Verificado 2026-10-31:* `order-creation.schema.ts` y los dos esquemas de la tienda piden `min(1)` y nada más.
@@ -1137,17 +1136,23 @@ Antes **no**: ganaba la que deja el precio más bajo (`compute-effective-price.t
 >   - Cierra el bajo de fechas de promo.
 > - ℹ️ **Relación con el plan 3k** (`agent-os/audits/locale-formatting.md`, solo analizado: en el código existe la constante, no `resolveDisplayTimeZone()`): 3k ya define esta "zona de negocio" fija para lo que es del negocio. Que más adelante cada persona *vea* las fechas en su zona no cambia esto: el fin de una promo es una regla del negocio y se calcula siempre con la zona de la tienda.
 
-### D7 — ¿Se puede entregar un pedido sin cobrar? — ⏳ Pendiente
+### D7 — ¿Se puede entregar un pedido sin cobrar? — ✅ Resuelto (2026-11-03)
 
+> **Hecho (2026-11-03, `sales-d7-unpaid-handover.md`):** opción (b), atada al ajuste "Envíos/retiros sin pago" (`StoreCheckoutSettings.payLaterEnabled`), implementada en `updateOrderFulfillmentService`:
+> - **Ajuste prendido:** marcar "retirado" o "entregado" sin cobrar pide confirmar ("Este pedido no está cobrado: faltan $X"), que queda en el historial (`NOTE_ADDED`, `metadata.unpaidHandover`).
+> - **Ajuste apagado:** se rechaza con `UNPAID_HANDOVER_NOT_ALLOWED` hasta que el pedido esté cobrado del todo (incluye una seña con saldo pendiente).
+> - **Stock:** se descuenta en ese momento (`deductOrderStockData`, modo venta sin conexión), no cuando se cobra después; un cobro posterior no descuenta de nuevo.
+> - **Envíos:** se frena al despachar (`IN_TRANSIT`), y se vuelve a preguntar al marcar "entregado" si para entonces sigue sin cobrar (por ejemplo, porque se anuló el pago en el medio).
+> - **Cancelar** (`cancel-order.service.ts`): nunca repone lo que ya se entregó o retiró; un envío todavía en camino sí se repone, como antes. El diálogo avisa cuando hay mercadería ya entregada.
+> - **Vencimiento de reservas** (`expire-reservations.service.ts`): un pedido online con algo entregado o en camino ya no es candidato, y la cancelación vuelve a comprobarlo bajo el candado de la orden (`onlyIfReservationExpiredBefore`) para que una entrega en el mismo instante gane la carrera.
+>
+> **Tests:** `__tests__/features/sales/unpaid-handover.integration.test.ts` (14 casos contra la base real: ajuste apagado/prendido, seña, envío despachado y entregado, unidades vendidas a otro mientras tanto, anulación después de despachar, cancelar lo entregado vs. un envío en camino). `reservation-expiry.integration.test.ts` suma los dos casos de la carrera con el vencimiento. `expired-handover-and-closed-branch.integration.test.ts` y `update-order-fulfillment-guards.integration.test.ts` se actualizaron para el candado nuevo (dos personas moviendo el mismo envío ahora se ordenan en vez de competir).
+>
 > **Notas:**
-> - ⏳ **Decisión (2026-11-01), falta implementar — opción (b), atada al ajuste "Envíos/retiros sin pago" (`payLaterEnabled`):**
->   - **Ajuste prendido:** se puede marcar "retirado" o "entregado" sin cobrar, con una confirmación ("Este pedido no está cobrado: faltan $X") que queda registrada en el historial.
->   - **Ajuste apagado:** no se puede marcar "retirado" ni "entregado" hasta que el pedido esté cobrado del todo. Incluye una seña con saldo pendiente.
->   - Va en `resolveFulfillmentTransition` / `updateOrderFulfillmentService`, en el servidor, y la pantalla lo refleja. Cierra el bajo de "retirada sin cobrar".
->   - Plan completo, revisado contra el código: `sales-d7-unpaid-handover.md`. Suma el descuento de stock al entregar sin cobrar, frenar los envíos al despachar (y volver a mirar al marcar "entregado"), no reponer al cancelar lo que ya se entregó, y que el vencimiento de reservas no cancele un pedido online ya entregado.
+> - ⏳ **Relacionado (M4), sigue abierto:** anular un pago todavía no bloquea el pedido (ver M4), así que una anulación en el mismo instante que una entrega puede cruzarse con la revisión de cobro de D7. No es nuevo: ya estaba señalado como límite antes de implementar D7.
+> - 🧪 **Falta probar:** manual, sección D7 (`pos-manual-test-plan.md`).
 > - ⏳ **Hallazgo (2026-11-01), fuera de D7 — pedidos con varias entregas:** `createOrderFulfillmentsData` crea más de una entrega por pedido solo con `useMixedFulfillment`, que el esquema (`order-creation.schema.ts:136`) acepta pero ninguna pantalla manda. Si un día se usa, D7 descuenta el stock de **todo** el pedido en la primera entrega sin cobrar, y cancelar deja sin reponer solo las líneas de las entregas completadas. Arreglo cuando se use: descontar por entrega (las líneas de esa entrega), o sacar `useMixedFulfillment` del esquema si no se va a usar.
 > - ⏳ **Hallazgo (2026-11-01), fuera de D7 — productos digitales:** D7 solo mira retiros y envíos. Pasar un producto digital a "disponible" (`digitalStatus: AVAILABLE`, `fulfillment-transitions.ts:42`) no mira si el pedido está cobrado. Falta decidir si se aplica la misma regla (bloquear o confirmar según el ajuste) cuando se use la venta de digitales.
-> - ⏳ **Relacionado (M4):** anular un pago todavía no bloquea el pedido, así que puede cruzarse con la revisión de cobro de D7 en el mismo instante. Se arregla con el hallazgo de M4.
 
 > Anotado el 2026-10-31, durante M29.
 
@@ -1177,7 +1182,7 @@ Antes **no**: ganaba la que deja el precio más bajo (`compute-effective-price.t
 > 5. ✅ **Bloque 3, reservas y concurrencia:** C4 (vencimiento de reservas), M1, M2, M4, M23 y límite de pedidos o captcha (`sales-block3-reservations-and-abuse.md`). 🧪 Falta la prueba manual.
 > 6. ✅ **Lotes:** A7, A8, A9 y A10, y después M9-M14. 🧪 Falta la prueba manual.
 > 7. ✅ **A1-MP, devoluciones parciales por Mercado Pago** (agregado 2026-10-31): fases 1, 2 y 3. 🧪 Falta la prueba manual y en sandbox.
-> 8. ⏳ **El resto**, por impacto en el negocio. Ya hechos: M3, M5-M8, M15-M17, M20-M22, M25 y M27-M32. Quedan D5-D7 y los bajos (ver "Qué queda" en el Tablero).
+> 8. ⏳ **El resto**, por impacto en el negocio. Ya hechos: M3, M5-M8, M15-M17, M20-M22, M25, M27-M32 y D7. Quedan D5, D6 y los bajos (ver "Qué queda" en el Tablero).
 
 Lista original (2026-10-28):
 

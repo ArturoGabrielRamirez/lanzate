@@ -93,6 +93,8 @@ export interface OrderDetailActionsCardProps {
   hasSucceededRefund: boolean;
   /** Refunds made in the MercadoPago panel that still have to say which products came back (A1-MP, phase 3). */
   panelRefunds: PanelRefundAwaitingItems[];
+  /** Some goods were already picked up or delivered: cancelling doesn't restock them (D7). */
+  hasHandedOverGoods: boolean;
 }
 
 /** A refund the webhook recorded from the MercadoPago panel, with no products marked yet. */
@@ -245,6 +247,19 @@ export interface CancelOrderDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   hasMercadoPagoPayment?: boolean;
+  /** Some goods were already picked up or delivered: cancelling doesn't restock them (D7). */
+  hasHandedOverGoods?: boolean;
+}
+
+/** A question the server asks before the goods leave the store (M10, D7). */
+export type HandoverPrompt =
+  | { kind: 'expired'; products: string }
+  | { kind: 'unpaid'; amount: number; step: string };
+
+/** The handover questions already answered, sent again with the retry. */
+export interface HandoverConfirmations {
+  confirmExpiredHandover?: boolean;
+  confirmUnpaidHandover?: boolean;
 }
 
 export interface FulfillmentActionButtonsProps {

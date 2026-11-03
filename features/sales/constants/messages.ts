@@ -50,6 +50,8 @@ export const ORDER_ERROR_MESSAGES = {
   INSUFFICIENT_STOCK: 'errors.order.insufficientStock',
   RESERVED_STOCK_GONE: 'errors.order.reservedStockGone',
   EXPIRED_HANDOVER_CONFIRMATION_REQUIRED: 'errors.order.expiredHandoverConfirmationRequired',
+  UNPAID_HANDOVER_CONFIRMATION_REQUIRED: 'errors.order.unpaidHandoverConfirmationRequired',
+  UNPAID_HANDOVER_NOT_ALLOWED: 'errors.order.unpaidHandoverNotAllowed',
   FULFILLMENT_TRANSITION_NOT_ALLOWED: 'errors.order.fulfillmentTransitionNotAllowed',
   FULFILLMENT_CHANGED: 'errors.order.fulfillmentChanged',
   CANCELLED_ORDER_FULFILLMENT: 'errors.order.cancelledOrderFulfillment',

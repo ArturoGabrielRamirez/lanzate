@@ -26,6 +26,7 @@ export function CancelOrderDialog({
   open,
   onOpenChange,
   hasMercadoPagoPayment,
+  hasHandedOverGoods,
 }: CancelOrderDialogProps) {
   const t = useTranslations("orders");
   const router = useRouter();
@@ -68,6 +69,14 @@ export function CancelOrderDialog({
               <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />
               <p className="text-sm text-amber-800 dark:text-amber-300">
                 {t("detail.cancel.mpRefundWarning")}
+              </p>
+            </div>
+          )}
+          {hasHandedOverGoods && (
+            <div className="flex gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 dark:border-amber-800 dark:bg-amber-950">
+              <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />
+              <p className="text-sm text-amber-800 dark:text-amber-300">
+                {t("detail.cancel.handedOverWarning")}
               </p>
             </div>
           )}

@@ -153,6 +153,8 @@ export type ExtendedOrderEventPayload =
         | { reservationExtended: { until: string; wasExpired: boolean } }
         // Expired units seen by whoever handed the order over (bloque 5, M10)
         | { expiredUnitsAcknowledged: true; units: Array<{ productName: string; quantity: number }> }
+        // Handed over before it was fully charged (D7), with what the stock couldn't cover then
+        | { unpaidHandover: true; amountDue: number; step: string; stockWarnings?: StockWarning[] }
         // Products that came back for a refund made in the MercadoPago panel (A1-MP, phase 3)
         | { orderRefundId: string; items: Array<{ orderItemId: string; quantity: number }>; returnToStock: boolean };
     };

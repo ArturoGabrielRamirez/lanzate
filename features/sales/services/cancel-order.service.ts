@@ -34,7 +34,7 @@ function isOrderAlreadyCancelledConflict(error: unknown): boolean {
 }
 
 export async function cancelOrderService(input: CancelOrderInput) {
-  const { orderId, cancelledByUserId, reasonCode, reasonText, stockReturnMode, itemIds } = input
+  const { orderId, cancelledByUserId, reasonCode, reasonText, stockReturnMode, itemIds, onlyIfReservationExpiredBefore } = input
 
   const txResult = await prisma
     .$transaction(async (tx) => {
@@ -60,14 +60,42 @@ export async function cancelOrderService(input: CancelOrderInput) {
         throw new Error('CANNOT_CANCEL_COMPLETED_ORDER')
       }
 
+      // What was already picked up or delivered left the store (D7): handed
+      // over unpaid, the order is still open, but cancelling it never puts
+      // those goods back into stock. A delivery still on its way can come back.
+      const handedOver = await tx.orderFulfillment.findMany({
+        where: { orderId, status: 'COMPLETED' },
+        select: { id: true },
+      })
+      const handedOverIds = new Set(handedOver.map((f) => f.id))
+
+      // The reservation-expiry job read this order before the lock: re-check
+      // it now, so a handover or a payment at the same instant isn't undone
+      if (onlyIfReservationExpiredBefore) {
+        const stillExpired =
+          order.paymentStatus === 'UNPAID' &&
+          handedOverIds.size === 0 &&
+          (await tx.orderFulfillment.count({
+            where: { orderId, deliveryStatus: { in: ['IN_TRANSIT', 'ARRIVING'] } },
+          })) === 0 &&
+          (await tx.inventoryReservation.count({
+            where: { orderId, status: 'ACTIVE', expiresAt: { lte: onlyIfReservationExpiredBefore } },
+          })) > 0
+        // Nothing to cancel: the caller sees the order still OPEN
+        if (!stillExpired) return { order, alreadyCancelled: true as const }
+      }
+
       await releaseOrderReservations(tx, orderId)
       await cancelOrderFulfillmentsData(tx, orderId)
 
+      const handedOverItemIds = order.items.filter((i) => handedOverIds.has(i.fulfillmentId)).map((i) => i.id)
+
       if (stockReturnMode !== 'NONE') {
-        const itemsToRestock =
+        const itemsToRestock = (
           stockReturnMode === 'RESTOCK_ITEMS'
             ? order.items.filter((i) => itemIds?.includes(i.id))
             : order.items
+        ).filter((i) => !handedOverIds.has(i.fulfillmentId))
 
         await restockOrderInventoryData({
           tx,
@@ -95,7 +123,12 @@ export async function cancelOrderService(input: CancelOrderInput) {
           eventType: 'CANCELLED',
           from: { lifecycleStatus: order.lifecycleStatus, paymentStatus: order.paymentStatus },
           to: { lifecycleStatus: 'CANCELLED' },
-          metadata: { reasonCode, reasonText, stockReturnMode },
+          metadata: {
+            reasonCode,
+            reasonText,
+            stockReturnMode,
+            ...(handedOverItemIds.length > 0 ? { handedOverNotRestocked: handedOverItemIds } : {}),
+          },
         })
       )
 

@@ -69,6 +69,7 @@ import { applyMpPaymentToOrderService } from '@/features/sales/services/apply-mp
 import { cancelOrderService } from '@/features/sales/services/cancel-order.service'
 import { expireReservationsService } from '@/features/sales/services/expire-reservations.service'
 import { extendOrderReservationService } from '@/features/sales/services/extend-order-reservation.service'
+import { updateOrderFulfillmentService } from '@/features/sales/services/update-order-fulfillment.service'
 import { getMpPaymentIssues } from '@/features/sales/utils/mp-payment-issues'
 import { reservationDeadline } from '@/features/sales/utils/reservation-deadline'
 import { GUEST_ORDER_ERROR_MESSAGES } from '@/features/storefront/orders/constants/guest-order.messages'
@@ -374,6 +375,37 @@ describe('the expiry job', () => {
     await expireReservationsService()
 
     expect((await prisma.order.findUniqueOrThrow({ where: { id: orderId } })).lifecycleStatus).toBe('OPEN')
+  })
+
+  it('D7: never cancels an online order the buyer already took unpaid', async () => {
+    const orderId = await placeOrder()
+    const fulfillment = await prisma.orderFulfillment.findFirstOrThrow({ where: { orderId } })
+    await expireNow(orderId, 10)
+    await updateOrderFulfillmentService({ orderId, fulfillmentId: fulfillment.id, pickupStatus: 'PICKED_UP', confirmUnpaidHandover: true, actorUserId: ownerId })
+
+    await expireReservationsService()
+
+    const order = await prisma.order.findUniqueOrThrow({ where: { id: orderId } })
+    expect(order.lifecycleStatus).toBe('OPEN')
+    expect(await stock()).toBe(8)
+  })
+
+  it('D7: a handover between the job reading the order and cancelling it wins', async () => {
+    const orderId = await placeOrder()
+    await expireNow(orderId, 10)
+    // Handed over after the job listed it: the reservation is still ACTIVE, the fulfillment completed
+    await prisma.orderFulfillment.updateMany({ where: { orderId }, data: { status: 'COMPLETED', pickupStatus: 'PICKED_UP' } })
+
+    const result = await cancelOrderService({
+      orderId,
+      cancelledByUserId: null,
+      reasonCode: RESERVATION_EXPIRED_REASON,
+      stockReturnMode: 'NONE',
+      onlyIfReservationExpiredBefore: new Date(),
+    })
+
+    expect(result.lifecycleStatus).toBe('OPEN')
+    expect(await prisma.orderCancellation.count({ where: { orderId } })).toBe(0)
   })
 })
 

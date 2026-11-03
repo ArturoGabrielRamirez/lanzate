@@ -899,6 +899,28 @@ Detalle: `agent-os/audits/sales-m29-fulfillment-transitions.md`.
 
 ---
 
+## Auditoría 2026-10-28 · D7 — Entregar un pedido sin cobrar
+
+Detalle: `agent-os/audits/sales-d7-unpaid-handover.md`.
+
+**Preparación:** una Remera de $100 con stock 10. Para cada bloque, poné el ajuste Ajustes → Pagos → "Envíos/retiros sin pago" como indica la prueba.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| AA.1 | Apagado: retiro rechazado | Ajuste apagado. Vendé 2 Remeras "Pagar después" y tocá "Marcar retirado" | Sale "Cobrá los $200 que faltan antes de entregarlo." El pedido sigue pendiente y el stock no se mueve | |
+| AA.2 | Apagado: seña con saldo | Ajuste apagado. Vendé con una seña de $50 sobre $200 y tocá "Marcar retirado" | Mismo rechazo que AA.1 | |
+| AA.3 | Apagado: el envío se frena al despachar | Ajuste apagado. Vendé 1 Remera "Pagar después" con envío y tocá "Despachar" | Se rechaza antes de pedir transportista y número | |
+| AA.4 | Prendido: pide confirmación | Ajuste prendido. Vendé 2 Remeras "Pagar después" y tocá "Marcar retirado" | Aparece "Pedido no cobrado: faltan $200. ¿Lo entregás igual?". Cancelar el diálogo no mueve nada | |
+| AA.5 | Prendido: confirmado | En el diálogo de AA.4, confirmá | El retiro queda marcado, el stock baja 2 unidades y el pedido queda abierto (no completado) | |
+| AA.6 | El cobro posterior no descuenta de nuevo | Sobre el pedido de AA.5, cargá el pago de $200 desde el detalle | El pedido pasa a completado; el stock no vuelve a bajar | |
+| AA.7 | La seña se consume al entregar | Vendé con una seña y entregá confirmando | La reserva de ese pedido desaparece y el stock baja igual | |
+| AA.8 | Envío: despachar y entregar preguntan cada uno | Ajuste prendido, pedido con envío sin cobrar. Despachá confirmando (el stock baja) y después "Marcar entregado" | Vuelve a preguntar "Pedido sin cobrar" antes de marcar entregado; el stock no baja una segunda vez | |
+| AA.9 | Cancelar lo entregado sin cobrar no repone | Sobre el pedido de AA.5, cancelalo con "Devolver todos los artículos al stock" | El diálogo avisa que la mercadería ya se entregó; al cancelar, el stock no sube | |
+| AA.10 | Cancelar un envío en camino sí repone | Pedido con envío despachado (sin entregar todavía) y "reponer todo" al cancelar | El stock vuelve a subir, como antes de D7 | |
+| AA.11 | El vencimiento no cancela lo ya entregado | Pedido online "Pagar después", entregado sin cobrar (AA.5) con reserva vencida | La tarea de vencimiento no lo cancela: sigue abierto | |
+
+---
+
 ## Auditoría 2026-10-28 · A1-MP — Devoluciones parciales por Mercado Pago
 
 Detalle: `agent-os/audits/sales-full-audit-2026-10-28.md`, punto A1-MP. Hay que probarlo con **Mercado Pago en sandbox** (cuenta de prueba conectada y webhooks llegando).

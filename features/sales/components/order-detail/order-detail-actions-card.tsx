@@ -28,6 +28,7 @@ export function OrderDetailActionsCard({
   refundLines,
   hasSucceededRefund,
   panelRefunds,
+  hasHandedOverGoods,
 }: OrderDetailActionsCardProps) {
   const t = useTranslations("orders");
   const pathname = usePathname();
@@ -173,6 +174,7 @@ export function OrderDetailActionsCard({
         open={isCancelOpen}
         onOpenChange={setIsCancelOpen}
         hasMercadoPagoPayment={hasMercadoPagoPayment}
+        hasHandedOverGoods={hasHandedOverGoods}
       />
     </BaseCard>
   );

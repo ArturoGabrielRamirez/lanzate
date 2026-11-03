@@ -874,6 +874,8 @@
       "preorderNotAvailable": "Pre-orders aren't available at the till.",
       "insufficientStock": "Not enough stock of {product}: {available, plural, =0 {no units left} one {# unit left} other {# units left}} to sell{reserved, plural, =0 {} one { (# reserved by orders)} other { (# reserved by orders)}}.",
       "expiredHandoverConfirmationRequired": "This order includes units from expired batches nobody confirmed: {products}. Confirm you are handing them over anyway.",
+      "unpaidHandoverConfirmationRequired": "This order isn’t fully charged: ${amount} is still due. Confirm you are handing it over anyway.",
+      "unpaidHandoverNotAllowed": "This order isn’t fully charged: ${amount} is still due. Charge it before handing it over (the store has \"Shipping/pickup without payment\" turned off).",
       "fulfillmentTransitionNotAllowed": "That status change isn't allowed from the order's current status.",
       "fulfillmentChanged": "Someone else just updated this order. Reload the page and try again.",
       "cancelledOrderFulfillment": "The order is cancelled: its fulfillment can no longer change.",
@@ -2706,7 +2708,8 @@
           "expiredConfirmed": "{product}: {count, plural, one {# unit was} other {# units were}} sold from expired lots (confirmed by the cashier).",
           "expiredTaken": "{product}: {count, plural, one {# unit was} other {# units were}} taken from expired lots.",
           "batchesShort": "{product}: lots were short by {count, plural, one {# unit} other {# units}}. Stock was deducted anyway: review the lots.",
-          "stockShort": "{product}: {count, plural, one {# unit was} other {# units were}} missing from stock when charged. Review the inventory."
+          "stockShort": "{product}: {count, plural, one {# unit was} other {# units were}} missing from stock when charged or handed over. Review the inventory.",
+          "reservationsUncovered": "{product}: {count, plural, one {# unit set aside} other {# units set aside}} for {orders} {count, plural, one {was} other {were}} used when handing it over. Those orders are now short: review the stock."
         }
       }
     },
@@ -3993,6 +3996,11 @@
       "dateToLabel": "To"
     },
     "detail": {
+      "unpaidHandover": {
+        "title": "Order not charged",
+        "description": "{step, select, IN_TRANSIT {This order isn’t charged: {amount} is still due. Dispatch it anyway? Stock is deducted now.} DELIVERED {This order is still not charged: {amount} is due. If the courier collected it, record the payment first. Mark it delivered anyway?} other {This order isn’t charged: {amount} is still due. Hand it over anyway? Stock is deducted now.}}",
+        "confirm": "Hand over anyway"
+      },
       "expiredHandover": {
         "title": "Units from expired batches",
         "description": "This order includes units from expired batches nobody confirmed: {products}. Hand them over anyway?",
@@ -4199,6 +4207,7 @@
         "restockAll": "Return all items to stock",
         "noRestock": "Do not return to stock",
         "mpRefundWarning": "This order was paid with MercadoPago. Once cancelled, you can refund the payment directly from the order detail.",
+        "handedOverWarning": "This order’s goods were already picked up or delivered: cancelling doesn’t put them back into stock. If they came back to the store, record them as a stock entry.",
         "mpRefundLink": "Go to MercadoPago Activity"
       },
       "datasheet": {

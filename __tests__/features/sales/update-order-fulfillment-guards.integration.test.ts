@@ -167,7 +167,7 @@ describe('only the steps in the table', () => {
 })
 
 describe('two people moving the same fulfillment at once', () => {
-  it('the first one moves it, the other is told it changed', async () => {
+  it('they go one after the other, each checked against what the first one left', async () => {
     const sale = await orderWith(storeA, { type: 'PICKUP', status: 'IN_PROGRESS', pickupStatus: 'READY_FOR_PICKUP' })
 
     const results = await Promise.all([
@@ -175,12 +175,20 @@ describe('two people moving the same fulfillment at once', () => {
       rejectionOf(updateOrderFulfillmentService({ ...sale, pickupStatus: 'IN_PREPARATION', actorUserId: userId })),
     ])
 
-    // Either the second one finds it moved (FULFILLMENT_CHANGED), or it read it
-    // already moved and the step is no longer allowed from there
-    expect(results.filter((r) => r === null)).toHaveLength(1)
-    const loser = results.find((r) => r !== null)
-    expect<string[]>([ORDER_ERROR_MESSAGES.FULFILLMENT_CHANGED, ORDER_ERROR_MESSAGES.FULFILLMENT_TRANSITION_NOT_ALLOWED]).toContain(loser as string)
-    expect(await prisma.orderEvent.count({ where: { orderId: sale.orderId, type: 'FULFILLMENT_UPDATED' } })).toBe(1)
+    // The order lock (D7) lines them up: "picked up" first leaves nothing the
+    // second may do (closed); "not ready" first still allows "picked up" from
+    // there. Never a step applied over a state it wasn't checked against.
+    const events = await prisma.orderEvent.findMany({ where: { orderId: sale.orderId, type: 'FULFILLMENT_UPDATED' }, orderBy: { createdAt: 'asc' } })
+    const failures = results.filter((r) => r !== null)
+    expect(events).toHaveLength(2 - failures.length)
+    for (const failure of failures) {
+      expect<string[]>([ORDER_ERROR_MESSAGES.FULFILLMENT_CHANGED, ORDER_ERROR_MESSAGES.FULFILLMENT_TRANSITION_NOT_ALLOWED]).toContain(failure as string)
+    }
+    // Each step started where the previous one ended
+    for (let i = 1; i < events.length; i++) {
+      expect((events[i].from as { subStatus: string }).subStatus).toBe((events[i - 1].to as { subStatus: string }).subStatus)
+    }
+    expect((await fulfillmentOf(sale.fulfillmentId)).pickupStatus).toBe('PICKED_UP')
   })
 })
 

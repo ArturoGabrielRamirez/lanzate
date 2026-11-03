@@ -8,12 +8,13 @@ import { toast } from "sonner";
 import { Button } from "@/features/global/components/button/button";
 import { ConfirmDialog } from "@/features/global/components/dialog/confirm-dialog";
 import { InlineShortcut } from "@/features/global/components/keyboard-shortcuts/shortcut-hint";
+import { formatCurrency } from "@/features/global/utils/format-currency";
 import { safeTranslate, translateMessageKey } from "@/features/global/utils/translate-message-key";
 import { updateOrderFulfillmentAction } from "@/features/sales/actions/update-order-fulfillment.action";
 import { DispatchDialog } from "@/features/sales/components/order-detail/dispatch-dialog";
-import { ORDER_ERROR_MESSAGES } from "@/features/sales/constants/messages";
-import type { FulfillmentActionButtonsProps } from "@/features/sales/types/order-detail.types";
+import type { FulfillmentActionButtonsProps, HandoverPrompt } from "@/features/sales/types/order-detail.types";
 import type { UpdateOrderFulfillmentActionInput } from "@/features/sales/types/order-management.types";
+import { confirmHandoverPrompt, getHandoverPrompt } from "@/features/sales/utils/handover-prompt";
 
 /**
  * Fulfillment Action Buttons (Smart Logic)
@@ -39,12 +40,13 @@ export function FulfillmentActionButtons({
 
   const unexpectedError = safeTranslate(tGlobal, 'global.errors.unexpected', 'Ocurrió un error inesperado');
 
-  // Handing over an order with expired units nobody confirmed (M10): ask, then repeat it confirmed
+  // Handing over an order with expired units nobody confirmed (M10) or not
+  // charged yet (D7): ask, then repeat it with the answers given so far
   const [handoverPrompt, setHandoverPrompt] = useState<{
     actionId: string;
     update: Omit<UpdateOrderFulfillmentActionInput, 'fulfillmentId'>;
     successKey: string;
-    products: string;
+    prompt: HandoverPrompt;
   } | null>(null);
 
   const handleUpdate = (
@@ -60,11 +62,12 @@ export function FulfillmentActionButtons({
           fulfillmentId: fulfillment.id,
           ...update,
         });
-        if (result.hasError && result.message === ORDER_ERROR_MESSAGES.EXPIRED_HANDOVER_CONFIRMATION_REQUIRED) {
+        const prompt = getHandoverPrompt(result);
+        if (prompt) {
           toast.dismiss(toastId);
-          setHandoverPrompt({ actionId, update, successKey, products: String(result.messageValues?.products ?? '') });
+          setHandoverPrompt({ actionId, update, successKey, prompt });
         } else if (result.hasError) {
-          toast.error(translateMessageKey(result.message, tGlobal, unexpectedError), { id: toastId });
+          toast.error(translateMessageKey(result.message, tGlobal, unexpectedError, result.messageValues), { id: toastId });
         } else {
           toast.success(t(successKey as Parameters<typeof t>[0]), { id: toastId });
         }
@@ -82,13 +85,24 @@ export function FulfillmentActionButtons({
     <ConfirmDialog
       open={handoverPrompt !== null}
       onOpenChange={(open) => { if (!open) setHandoverPrompt(null); }}
-      title={t("detail.expiredHandover.title")}
-      description={t("detail.expiredHandover.description", { products: handoverPrompt?.products ?? "" })}
-      confirmLabel={t("detail.expiredHandover.confirm")}
+      title={handoverPrompt?.prompt.kind === "unpaid" ? t("detail.unpaidHandover.title") : t("detail.expiredHandover.title")}
+      description={
+        handoverPrompt?.prompt.kind === "unpaid"
+          ? t("detail.unpaidHandover.description", {
+              step: handoverPrompt.prompt.step,
+              amount: formatCurrency(handoverPrompt.prompt.amount),
+            })
+          : t("detail.expiredHandover.description", {
+              products: handoverPrompt?.prompt.kind === "expired" ? handoverPrompt.prompt.products : "",
+            })
+      }
+      confirmLabel={handoverPrompt?.prompt.kind === "unpaid" ? t("detail.unpaidHandover.confirm") : t("detail.expiredHandover.confirm")}
       onConfirm={() => {
-        const prompt = handoverPrompt;
+        const pending = handoverPrompt;
         setHandoverPrompt(null);
-        if (prompt) handleUpdate(prompt.actionId, { ...prompt.update, confirmExpiredHandover: true }, prompt.successKey);
+        if (pending) {
+          handleUpdate(pending.actionId, { ...pending.update, ...confirmHandoverPrompt(pending.prompt, pending.update) }, pending.successKey);
+        }
       }}
     />
   );

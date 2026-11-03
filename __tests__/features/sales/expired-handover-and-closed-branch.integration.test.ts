@@ -121,15 +121,15 @@ async function fulfillmentOf(orderId: string) {
   return prisma.orderFulfillment.findFirstOrThrow({ where: { orderId } })
 }
 
-async function pickUp(orderId: string, confirmExpiredHandover = false) {
+async function pickUp(orderId: string, confirmExpiredHandover = false, confirmUnpaidHandover = false) {
   const fulfillment = await fulfillmentOf(orderId)
   return updateOrderFulfillmentService({
     orderId,
     fulfillmentId: fulfillment.id,
-    status: 'COMPLETED',
     pickupStatus: 'PICKED_UP',
     actorUserId: userId,
     confirmExpiredHandover,
+    confirmUnpaidHandover,
   })
 }
 
@@ -182,7 +182,7 @@ describe('charging at the counter an order not picked up yet (M10)', () => {
     expect(await rejectionOf(pickUp(order.orderId))).toBeNull()
   })
 
-  it('a pay-later sale charged later asks too; one already picked up just takes them', async () => {
+  it('a pay-later sale charged later asks too; one already picked up took them when handed over', async () => {
     const lot = await setLot(1, -2)
     const sale = await createPosOrderService(userId, {
       storeId,
@@ -192,8 +192,13 @@ describe('charging at the counter an order not picked up yet (M10)', () => {
     })
     expect(await rejectionOf(payAtCounter(sale.orderId, 100))).toBe(ORDER_ERROR_MESSAGES.EXPIRED_CONFIRMATION_REQUIRED)
 
-    // The customer had already taken it: marked picked up, then paid
-    await pickUp(sale.orderId)
+    // The customer takes it unpaid (D7): the stock leaves then, expired units
+    // included, so whoever hands it over is asked about them too
+    expect(await rejectionOf(pickUp(sale.orderId, false, true))).toBe(ORDER_ERROR_MESSAGES.EXPIRED_HANDOVER_CONFIRMATION_REQUIRED)
+    expect(await rejectionOf(pickUp(sale.orderId, true, true))).toBeNull()
+    expect(await lotQuantity(lot.id)).toBe(0)
+
+    // Paid later: nothing left to take, nothing asked
     expect(await rejectionOf(payAtCounter(sale.orderId, 100))).toBeNull()
     expect(await lotQuantity(lot.id)).toBe(0)
   })
@@ -208,6 +213,8 @@ describe('handing over expired units nobody confirmed (M10)', () => {
     await prisma.$transaction((tx) =>
       deductOrderStockData({ tx, orderId: order.orderId, createdByUserId: null, tolerateShortStock: true, reservedOnly: true }),
     )
+    // ...and charges it, so handing it over isn't an unpaid handover (D7)
+    await prisma.order.update({ where: { id: order.orderId }, data: { paymentStatus: 'PAID', paidTotal: 200 } })
 
     expect(await rejectionOf(pickUp(order.orderId))).toBe(ORDER_ERROR_MESSAGES.EXPIRED_HANDOVER_CONFIRMATION_REQUIRED)
     expect((await fulfillmentOf(order.orderId)).pickupStatus).not.toBe('PICKED_UP')

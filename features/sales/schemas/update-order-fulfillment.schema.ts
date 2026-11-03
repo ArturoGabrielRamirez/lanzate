@@ -16,4 +16,5 @@ export const updateOrderFulfillmentSchema = yup.object({
   carrier: yup.string().trim().max(80).optional(),
   trackingNumber: yup.string().trim().max(120).optional(),
   confirmExpiredHandover: yup.boolean().optional(),
+  confirmUnpaidHandover: yup.boolean().optional(),
 });

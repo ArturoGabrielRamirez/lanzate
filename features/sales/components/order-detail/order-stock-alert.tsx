@@ -28,6 +28,12 @@ export function OrderStockAlert({ warnings }: OrderStockAlertProps) {
                     product: warning.productName,
                     count: warning.quantity,
                   })
+                : warning.code === 'RESERVATIONS_UNCOVERED'
+                ? t('warnings.reservationsUncovered', {
+                    product: warning.productName,
+                    count: warning.quantity,
+                    orders: warning.saleNumbers.map((n) => `#${n}`).join(', '),
+                  })
                 : t(warning.code === 'BATCHES_SHORT' ? 'warnings.batchesShort' : 'warnings.stockShort', {
                     product: warning.productName,
                     count: warning.quantity,

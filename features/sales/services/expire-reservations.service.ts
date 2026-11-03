@@ -20,7 +20,9 @@ import { prisma } from '@/lib/prisma'
  *
  * - Only OPEN online orders with nothing paid, whose reservation expired more
  *   than RESERVATION_EXPIRY_GRACE_MS ago (lets a payment approved right at
- *   the limit arrive).
+ *   the limit arrive), and nothing handed over (D7: picked up, delivered or on
+ *   its way unpaid — the buyer has the goods). Re-checked under the order
+ *   lock when cancelling, so a handover at the same instant wins.
  * - Mercado Pago orders are reconciled first: if the buyer paid and the
  *   notification never came, the order gets paid instead of cancelled. If
  *   Mercado Pago can't be asked right now, the order waits for the next run.
@@ -37,6 +39,9 @@ export async function expireReservationsService(now = new Date()): Promise<Expir
       lifecycleStatus: 'OPEN',
       paymentStatus: 'UNPAID',
       reservations: { some: { status: 'ACTIVE', expiresAt: { lte: cutoff } } },
+      fulfillments: {
+        none: { OR: [{ status: 'COMPLETED' }, { deliveryStatus: { in: ['IN_TRANSIT', 'ARRIVING'] } }] },
+      },
     },
     select: {
       id: true,
@@ -76,6 +81,7 @@ export async function expireReservationsService(now = new Date()): Promise<Expir
         cancelledByUserId: null,
         reasonCode: RESERVATION_EXPIRED_REASON,
         stockReturnMode: 'NONE',
+        onlyIfReservationExpiredBefore: cutoff,
       })
       if (cancelled.lifecycleStatus !== 'CANCELLED') continue
       result.cancelled += 1

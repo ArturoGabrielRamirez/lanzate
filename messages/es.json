@@ -878,6 +878,8 @@
       "preorderNotAvailable": "Los pedidos anticipados no están disponibles en la caja.",
       "insufficientStock": "Sin stock suficiente de {product}: {available, plural, =0 {no quedan unidades} one {queda # unidad} other {quedan # unidades}} para vender{reserved, plural, =0 {} one { (# reservada por pedidos)} other { (# reservadas por pedidos)}}.",
       "expiredHandoverConfirmationRequired": "Este pedido incluye unidades de lotes vencidos que nadie confirmó: {products}. Confirmá que las entregás igual.",
+      "unpaidHandoverConfirmationRequired": "Este pedido no está cobrado: faltan ${amount}. Confirmá que lo entregás igual.",
+      "unpaidHandoverNotAllowed": "Este pedido no está cobrado: faltan ${amount}. Cobralo antes de entregarlo (la tienda tiene apagado \"Envíos/retiros sin pago\").",
       "fulfillmentTransitionNotAllowed": "Ese cambio de estado no se puede hacer desde el estado actual del pedido.",
       "fulfillmentChanged": "Alguien más actualizó este pedido recién. Recargá la página y volvé a intentar.",
       "cancelledOrderFulfillment": "El pedido está cancelado: su entrega ya no se puede cambiar.",
@@ -2715,7 +2717,8 @@
           "expiredConfirmed": "{product}: se {count, plural, one {vendió # unidad} other {vendieron # unidades}} de lotes vencidos (confirmado por el cajero).",
           "expiredTaken": "{product}: se {count, plural, one {descontó # unidad} other {descontaron # unidades}} de lotes vencidos.",
           "batchesShort": "{product}: los lotes no alcanzaron por {count, plural, one {# unidad} other {# unidades}}. Se descontó igual del stock: revisá los lotes.",
-          "stockShort": "{product}: {count, plural, one {faltó # unidad} other {faltaron # unidades}} de stock al cobrar. Revisá el inventario."
+          "stockShort": "{product}: {count, plural, one {faltó # unidad} other {faltaron # unidades}} de stock al cobrar o entregar. Revisá el inventario.",
+          "reservationsUncovered": "{product}: se {count, plural, one {usó # unidad apartada} other {usaron # unidades apartadas}} por {orders} al entregar. A esos pedidos les falta mercadería: revisá el stock."
         }
       }
     },
@@ -3997,6 +4000,11 @@
       "dateToLabel": "Hasta"
     },
     "detail": {
+      "unpaidHandover": {
+        "title": "Pedido sin cobrar",
+        "description": "{step, select, IN_TRANSIT {Este pedido no está cobrado: faltan {amount}. ¿Lo despachás igual? El stock se descuenta ahora.} DELIVERED {Este pedido sigue sin cobrar: faltan {amount}. Si el repartidor cobró, cargá el pago antes. ¿Lo marcás entregado igual?} other {Este pedido no está cobrado: faltan {amount}. ¿Lo entregás igual? El stock se descuenta ahora.}}",
+        "confirm": "Entregar igual"
+      },
       "expiredHandover": {
         "title": "Unidades de lotes vencidos",
         "description": "Este pedido incluye unidades de lotes vencidos que nadie confirmó: {products}. ¿Las entregás igual?",
@@ -4211,6 +4219,7 @@
         "restockAll": "Devolver todos los artículos al stock",
         "noRestock": "No devolver al stock",
         "mpRefundWarning": "Esta orden fue pagada con MercadoPago. Al cancelarla, podrás reembolsar el pago directamente desde el detalle de la orden.",
+        "handedOverWarning": "La mercadería de este pedido ya se retiró o se entregó: cancelar no la devuelve al stock. Si volvió al local, cargala como ingreso de stock.",
         "mpRefundLink": "Ir a Actividad en MercadoPago"
       },
       "datasheet": {
