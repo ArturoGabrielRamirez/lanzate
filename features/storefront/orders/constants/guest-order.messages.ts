@@ -22,6 +22,7 @@ export const GUEST_ORDER_ERROR_MESSAGES = {
   MP_NOT_SELECTED: 'errors.guestOrder.mpNotSelected',
   MP_ORDER_EXPIRED: 'errors.guestOrder.mpOrderExpired',
   TOO_MANY_PENDING_ORDERS: 'errors.guestOrder.tooManyPendingOrders',
+  TOO_MANY_PENDING_ORDERS_FROM_IP: 'errors.guestOrder.tooManyPendingOrdersFromIp',
   TOO_MANY_ORDERS: 'errors.guestOrder.tooManyOrders',
   BOT_DETECTED: 'errors.guestOrder.botDetected',
   TOO_MANY_MP_REQUESTS: 'errors.guestOrder.tooManyMpRequests',

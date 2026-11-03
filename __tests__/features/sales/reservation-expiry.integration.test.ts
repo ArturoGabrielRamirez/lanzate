@@ -469,11 +469,17 @@ describe('limits against fake orders', () => {
     expect(message).toBe(GUEST_ORDER_ERROR_MESSAGES.TOO_MANY_PENDING_ORDERS)
   })
 
-  it('the same IP: 3 unpaid open, and 10 per hour', async () => {
+  it('the same IP: 15 unpaid open, and 10 per hour', async () => {
     await setStock(1000)
     const ipA = `ip-a-${Date.now()}`
-    for (let i = 0; i < 3; i++) await createStorefrontOrderService(null, input(), { clientIpHash: ipA })
-    expect(await rejectionOf(createStorefrontOrderService(null, input(), { clientIpHash: ipA }))).toBe(GUEST_ORDER_ERROR_MESSAGES.TOO_MANY_PENDING_ORDERS)
+    // Spread out in time (real buyers over hours, not all at once): backdate
+    // each one right after creating it, so the per-hour limit below never
+    // trips while creating these — only the pending-orders one is at play
+    for (let i = 0; i < 15; i++) {
+      const { orderId } = await createStorefrontOrderService(null, input(), { clientIpHash: ipA })
+      await prisma.order.update({ where: { id: orderId }, data: { createdAt: new Date(Date.now() - 2 * 3600_000) } })
+    }
+    expect(await rejectionOf(createStorefrontOrderService(null, input(), { clientIpHash: ipA }))).toBe(GUEST_ORDER_ERROR_MESSAGES.TOO_MANY_PENDING_ORDERS_FROM_IP)
 
     const ipB = `ip-b-${Date.now()}`
     for (let i = 0; i < 10; i++) {

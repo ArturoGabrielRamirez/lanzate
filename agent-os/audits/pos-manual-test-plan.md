@@ -642,6 +642,7 @@ Detalle: `agent-os/audits/sales-block3-reservations-and-abuse.md`. Para no esper
 | V.9c | Reactivar bloqueado | Cancelá un pedido ya entregado o retirado (D7) y, por otro lado, uno pagado en el local antes de cancelarlo (stock ya descontado) | En los dos, "Reactivar pedido" aparece deshabilitado con el motivo ("ya se le descontó el stock" / "ya se retiró o entregó") | |
 | V.10 | Pedido pagado | Pagá un pedido online por Mercado Pago | Llega la notificación "Se pagó el pedido #…" | |
 | V.11 | Tope por email | Como invitado, hacé 3 pedidos sin pagar con el mismo email y probá un 4.º | El 4.º dice "Ya tenés pedidos pendientes de pago en esta tienda…" | |
+| V.11b | Tope por IP (C4) | (técnico) Desde la misma IP, con 15 emails distintos espaciados en el tiempo (para no pisar el tope de 10 por hora), hacé 15 pedidos sin pagar y probá un 16.º | El 16.º dice "Hay muchos pedidos sin pagar desde esta conexión. Probá en unos minutos o terminá de pagar uno pendiente." — no acusa al comprador | |
 | V.12 | Líneas repetidas | (técnico) Mandá a mano un pedido con dos líneas del mismo producto que juntas superan el stock | Se rechaza por stock | |
 | V.13 | Seña del POS | Hacé una seña en el POS | Nunca vence: no aparece "Reserva hasta" y la tarea no la toca | |
 

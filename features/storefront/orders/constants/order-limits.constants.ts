@@ -1,5 +1,12 @@
-/** Unpaid online orders a buyer (same email/account, or same IP) may have open per store (block 3). */
-export const MAX_OPEN_UNPAID_ORDERS = 3
+/** Unpaid online orders the same buyer (email or account) may have open per store (block 3). */
+export const MAX_OPEN_UNPAID_ORDERS_PER_BUYER = 3
+
+/**
+ * Unpaid online orders from the same IP may have open per store (block 3, C4):
+ * higher than the buyer limit because an IP can be many real buyers at once
+ * (mobile data, a shared office or home wifi).
+ */
+export const MAX_OPEN_UNPAID_ORDERS_PER_IP = 15
 
 /** Online orders from one IP per store in the last hour (block 3). */
 export const MAX_ORDERS_PER_IP_PER_HOUR = 10

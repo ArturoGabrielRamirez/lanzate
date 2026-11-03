@@ -930,6 +930,7 @@
       "mpNotSelected": "Este pedido no se paga con Mercado Pago.",
       "mpOrderExpired": "Este pedido venció: la reserva terminó y los productos se liberaron.",
       "tooManyPendingOrders": "Ya tenés pedidos pendientes de pago en esta tienda. Pagalos o esperá a que venzan antes de hacer otro.",
+      "tooManyPendingOrdersFromIp": "Hay muchos pedidos sin pagar desde esta conexión. Probá en unos minutos o terminá de pagar uno pendiente.",
       "tooManyOrders": "Hiciste demasiados pedidos seguidos. Probá de nuevo más tarde.",
       "botDetected": "No pudimos verificar tu navegador. Recargá la página y probá de nuevo.",
       "tooManyMpRequests": "Hubo muchos intentos seguidos desde tu conexión. Esperá un rato y probá de nuevo."
