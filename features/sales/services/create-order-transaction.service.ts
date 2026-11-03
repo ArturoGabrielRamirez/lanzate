@@ -351,21 +351,29 @@ export async function createOrderTransaction({
       warnings.push({ code: 'METHOD_NOT_ENABLED', method: offendingMethod })
     }
 
-    // "Envíos/retiros sin pago" off (M17): no UNPAID sale and no reservation
-    // without a seña. PREORDER never comes from the POS screen, offline included.
-    const payLaterViolation = checkPayLaterAllowed({
-      checkoutMode,
-      payments: paymentResult.payments,
-      payLaterEnabled: context.settings.payLaterEnabled,
-    })
-    if (payLaterViolation === 'PREORDER') throw new PosOrderError(ORDER_ERROR_MESSAGES.PREORDER_NOT_AVAILABLE)
-    if (payLaterViolation === 'UNPAID') {
-      if (!moment.offline) throw new PosOrderError(ORDER_ERROR_MESSAGES.PAY_LATER_NOT_ENABLED)
-      warnings.push({ code: 'PAY_LATER_NOT_ENABLED' })
-    }
-    if (payLaterViolation === 'RESERVED_WITHOUT_DEPOSIT') {
-      if (!moment.offline) throw new PosOrderError(ORDER_ERROR_MESSAGES.RESERVATION_DEPOSIT_REQUIRED)
-      warnings.push({ code: 'RESERVATION_WITHOUT_DEPOSIT' })
+    // "Pagar después" and "Reservas" off (M17): POS-only screen rules — the
+    // storefront always creates RESERVED with no seña by design (its own
+    // expiry handles that, block 3), not a cashier choosing a mode, so it
+    // never goes through this check (bug found 2026-11-03: without this
+    // channel guard, either setting turned off broke every storefront order).
+    if (channel === 'POS') {
+      const payLaterViolation = checkPayLaterAllowed({
+        checkoutMode,
+        payments: paymentResult.payments,
+        payLaterEnabled: context.settings.payLaterEnabled,
+        reservationsEnabled: context.settings.reservationsEnabled,
+      })
+      if (payLaterViolation === 'PREORDER') throw new PosOrderError(ORDER_ERROR_MESSAGES.PREORDER_NOT_AVAILABLE)
+      // "Reservas" off rejects always, even offline: it must not have a way around it
+      if (payLaterViolation === 'RESERVED_DISABLED') throw new PosOrderError(ORDER_ERROR_MESSAGES.RESERVATIONS_NOT_ENABLED)
+      if (payLaterViolation === 'UNPAID') {
+        if (!moment.offline) throw new PosOrderError(ORDER_ERROR_MESSAGES.PAY_LATER_NOT_ENABLED)
+        warnings.push({ code: 'PAY_LATER_NOT_ENABLED' })
+      }
+      if (payLaterViolation === 'RESERVED_WITHOUT_DEPOSIT') {
+        if (!moment.offline) throw new PosOrderError(ORDER_ERROR_MESSAGES.RESERVATION_DEPOSIT_REQUIRED)
+        warnings.push({ code: 'RESERVATION_WITHOUT_DEPOSIT' })
+      }
     }
 
     // 5. Create the Order record. The number is taken here, inside the

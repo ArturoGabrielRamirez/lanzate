@@ -649,6 +649,7 @@ model StoreCheckoutSettings {
   id                      String   @id @default(cuid())
   storeId                 String   @unique @map("store_id")
   payLaterEnabled         Boolean  @default(true) @map("pay_later_enabled")
+  reservationsEnabled     Boolean  @default(true) @map("reservations_enabled")
   fiadoEnabled            Boolean  @default(false) @map("fiado_enabled")
   multiplePaymentsEnabled Boolean  @default(false) @map("multiple_payments_enabled")
   perBranchPaymentMethods Boolean  @default(true) @map("per_branch_payment_methods")

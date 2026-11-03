@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  BookmarkCheck,
   Building2,
   Clock,
   Handshake,
@@ -45,12 +46,14 @@ export function PaymentSettingsCard({
     checkoutSettings.perBranchPaymentMethods,
   );
   const [payLater, setPayLater] = useState(checkoutSettings.payLaterEnabled);
+  const [reservations, setReservations] = useState(checkoutSettings.reservationsEnabled);
   const [fiado, setFiado] = useState(checkoutSettings.fiadoEnabled);
 
   const isDirty =
     multiplePayments !== checkoutSettings.multiplePaymentsEnabled ||
     perBranchMethods !== checkoutSettings.perBranchPaymentMethods ||
     payLater !== checkoutSettings.payLaterEnabled ||
+    reservations !== checkoutSettings.reservationsEnabled ||
     fiado !== checkoutSettings.fiadoEnabled;
 
   function handleSave() {
@@ -60,6 +63,7 @@ export function PaymentSettingsCard({
         multiplePaymentsEnabled: multiplePayments,
         perBranchPaymentMethods: perBranchMethods,
         payLaterEnabled: payLater,
+        reservationsEnabled: reservations,
         fiadoEnabled: fiado,
       });
       if (result.hasError) toast.error(t("saveError"));
@@ -124,6 +128,24 @@ export function PaymentSettingsCard({
               <Switch
                 checked={payLater}
                 onCheckedChange={setPayLater}
+                disabled={isPending}
+              />
+            }
+          />
+          <Item
+            variant="ghost"
+            rounded="md"
+            padding="md"
+            size="sm"
+            grainy
+            icon={<BookmarkCheck />}
+            iconVariant="primary"
+            label={t("reservations.label")}
+            description={t("reservations.description")}
+            suffix={
+              <Switch
+                checked={reservations}
+                onCheckedChange={setReservations}
                 disabled={isPending}
               />
             }

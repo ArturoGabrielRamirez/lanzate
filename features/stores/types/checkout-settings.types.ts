@@ -4,6 +4,7 @@ export interface CheckoutSettingsRow {
     multiplePaymentsEnabled: boolean;
     perBranchPaymentMethods: boolean;
     payLaterEnabled: boolean;
+    reservationsEnabled: boolean;
     fiadoEnabled: boolean;
     minimumOrderAmount: number | null;
     shippingFlatRate: number | null;
@@ -18,6 +19,7 @@ export interface UpdateCheckoutSettingsInput {
     multiplePaymentsEnabled: boolean;
     perBranchPaymentMethods: boolean;
     payLaterEnabled: boolean;
+    reservationsEnabled: boolean;
     fiadoEnabled: boolean;
     minimumOrderAmount: number | null;
     shippingFlatRate: number | null;
@@ -29,6 +31,7 @@ export interface UpdatePaymentCheckoutSettingsInput {
     multiplePaymentsEnabled: boolean;
     perBranchPaymentMethods: boolean;
     payLaterEnabled: boolean;
+    reservationsEnabled: boolean;
     fiadoEnabled: boolean;
 }
 

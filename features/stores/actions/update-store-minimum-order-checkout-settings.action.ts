@@ -32,6 +32,7 @@ export async function updateStoreMinimumOrderCheckoutSettingsAction(input: Updat
             multiplePaymentsEnabled: currentSettings.multiplePaymentsEnabled,
             perBranchPaymentMethods: currentSettings.perBranchPaymentMethods,
             payLaterEnabled: currentSettings.payLaterEnabled,
+            reservationsEnabled: currentSettings.reservationsEnabled,
             fiadoEnabled: currentSettings.fiadoEnabled,
             minimumOrderAmount: input.minimumOrderAmount,
             shippingFlatRate: currentSettings.shippingFlatRate,

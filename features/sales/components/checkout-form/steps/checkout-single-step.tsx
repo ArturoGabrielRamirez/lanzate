@@ -76,13 +76,14 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
   const isMpConnected = selectedStore?.isMpConnected !== false
   const setMpPaymentMode = usePosUiStore((s) => s.setMpPaymentMode)
 
-  // payLaterEnabled: DB default = true → optimistic while loading (show UNPAID)
+  // payLaterEnabled/reservationsEnabled: DB default = true → optimistic while loading
   const payLaterEnabled = checkoutSettings?.payLaterEnabled !== false
+  const reservationsEnabled = checkoutSettings?.reservationsEnabled !== false
   // multiplePaymentsEnabled: DB default = false → pessimistic while loading (hide button)
   const multiplePaymentsEnabled = checkoutSettings?.multiplePaymentsEnabled === true
-  const availableModes = payLaterEnabled
-    ? ALL_CHECKOUT_MODES
-    : ALL_CHECKOUT_MODES.filter((m) => m !== 'UNPAID')
+  const availableModes = ALL_CHECKOUT_MODES.filter(
+    (m) => (payLaterEnabled || m !== 'UNPAID') && (reservationsEnabled || m !== 'RESERVED')
+  )
 
   const CurrentModeIcon = CHECKOUT_MODE_ICONS[values.checkoutMode]
 

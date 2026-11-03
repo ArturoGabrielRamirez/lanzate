@@ -871,6 +871,7 @@
       "multiplePaymentsNotEnabled": "Multiple payments are not enabled for this store.",
       "payLaterNotEnabled": "This store doesn't allow \"pay later\": charge the sale or reserve it with a deposit.",
       "reservationDepositRequired": "This store doesn't allow \"pay later\": a reservation needs a deposit.",
+      "reservationsNotEnabled": "This store doesn't allow reservations: charge the sale in full.",
       "preorderNotAvailable": "Pre-orders aren't available at the till.",
       "insufficientStock": "Not enough stock of {product}: {available, plural, =0 {no units left} one {# unit left} other {# units left}} to sell{reserved, plural, =0 {} one { (# reserved by orders)} other { (# reserved by orders)}}.",
       "expiredHandoverConfirmationRequired": "This order includes units from expired batches nobody confirmed: {products}. Confirm you are handing them over anyway.",
@@ -2030,8 +2031,12 @@
             "description": "Each branch can configure its own set of payment methods"
           },
           "payLater": {
-            "label": "Orders without payment",
-            "description": "Allow placing delivery or pickup orders without immediate payment"
+            "label": "Pay later",
+            "description": "Allow saving a sale without charging it, or reserving without a deposit, to complete the payment later."
+          },
+          "reservations": {
+            "label": "Reservations",
+            "description": "Allow setting stock aside for a customer without charging it all up front, with or without a deposit. Off, the till doesn't offer \"Reserve\" and always asks to charge in full."
           },
           "fiado": {
             "label": "Fiado / informal credit",

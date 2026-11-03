@@ -49,6 +49,7 @@ export const ORDER_ERROR_MESSAGES = {
   PAYMENT_METHOD_NOT_ENABLED: 'errors.order.paymentMethodNotEnabled',
   MULTIPLE_PAYMENTS_NOT_ENABLED: 'errors.order.multiplePaymentsNotEnabled',
   PAY_LATER_NOT_ENABLED: 'errors.order.payLaterNotEnabled',
+  RESERVATIONS_NOT_ENABLED: 'errors.order.reservationsNotEnabled',
   RESERVATION_DEPOSIT_REQUIRED: 'errors.order.reservationDepositRequired',
   PREORDER_NOT_AVAILABLE: 'errors.order.preorderNotAvailable',
   INSUFFICIENT_STOCK: 'errors.order.insufficientStock',

@@ -875,6 +875,7 @@
       "multiplePaymentsNotEnabled": "La tienda no tiene habilitados los pagos múltiples.",
       "payLaterNotEnabled": "La tienda no tiene habilitado \"pagar después\": cobrá la venta o reservala con seña.",
       "reservationDepositRequired": "La tienda no tiene habilitado \"pagar después\": para reservar hay que cobrar una seña.",
+      "reservationsNotEnabled": "La tienda no tiene habilitadas las reservas: cobrá la venta completa.",
       "preorderNotAvailable": "Los pedidos anticipados no están disponibles en la caja.",
       "insufficientStock": "Sin stock suficiente de {product}: {available, plural, =0 {no quedan unidades} one {queda # unidad} other {quedan # unidades}} para vender{reserved, plural, =0 {} one { (# reservada por pedidos)} other { (# reservadas por pedidos)}}.",
       "expiredHandoverConfirmationRequired": "Este pedido incluye unidades de lotes vencidos que nadie confirmó: {products}. Confirmá que las entregás igual.",
@@ -2039,8 +2040,12 @@
             "description": "Cada sucursal puede configurar sus propios medios de pago"
           },
           "payLater": {
-            "label": "Envíos/retiros sin pago",
-            "description": "Permite completar pedidos de entrega o retiro sin requerir pago inmediato"
+            "label": "Pagar después",
+            "description": "Permite guardar una venta sin cobrarla, o reservar sin seña, para completar el pago más tarde."
+          },
+          "reservations": {
+            "label": "Reservas",
+            "description": "Permite apartar stock para un cliente sin cobrar todo en el momento, con o sin seña. Apagado, la caja no ofrece \"Reservar\" y siempre pide cobrar entero."
           },
           "fiado": {
             "label": "Fiado / crédito informal",

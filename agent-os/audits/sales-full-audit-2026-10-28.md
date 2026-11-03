@@ -104,7 +104,6 @@ Los bajos son una línea cada uno y empiezan con el ícono de su estado.
 | M29 | ⏳ Un producto digital revocado deja el pedido abierto para siempre. |
 | M25 | ⏳ El stock total del panel suma sucursales cerradas. |
 | C3 | ⏳ Decidido (2026-11-01): la conciliación avisa al dueño de un pago del QR del POS que sigue sin venta después de 15 minutos. |
-| M17 | ⏳ Decidido (2026-11-01): las señas no vencen solas (queda así); falta el interruptor "Reservas" y renombrar el de "Pagar después". |
 | C4 | ⏳ Decidido (2026-11-01): el tope por IP sube de 3 a 15 pedidos sin pagar, con un mensaje que no acusa al comprador. |
 | M29 | ⏳ Decidido (2026-11-01): "volvió al local" para quien mueve envíos; "deshacer retiro/entrega" solo dueño o administrador, con motivo y plazo de 48 h. |
 | Bajo (seña al cancelar) | ⏳ Decidido (2026-11-01): el diálogo de cancelar obliga a elegir entre devolver lo cobrado en el local o quedarse con la seña (con motivo). |
@@ -821,11 +820,11 @@ Lo bueno: el token del vendedor se usa solo en el servidor, por tienda y sin cac
 > **Hecho (2026-10-31, `sales-m17-pay-later-server.md`):** con "Envíos/retiros sin pago" apagado, el servidor rechaza "Pagar después" y también una reserva sin seña: la reserva del POS no vence, así que apartar sin cobrar era lo mismo, con la mercadería trabada. El pedido anticipado (PREORDER), oculto en la pantalla, ahora también se rechaza en el servidor siempre (cierra ese bajo). Una venta sin conexión no se rechaza: se registra con aviso al dueño. La pantalla vuelve a "Pagado" si el ajuste se apaga y pide la seña al reservar.
 >
 > **Notas:**
-> - ⏳ **Decisión (de `sales-m17-pay-later-server.md`):** las señas del POS no vencen nunca (su reserva se crea con `expiresAt: null`; el vencimiento solo mira pedidos online), y "Reservar" no tiene un interruptor propio: depende de "Envíos/retiros sin pago". *Verificado 2026-10-31.*
->   - **Decidido (2026-11-01):** las señas **no vencen solas** (queda así: hay plata cobrada, y cancelarlas en automático obligaría a decidir sola qué pasa con la seña). Más adelante se puede sumar un aviso de "señas con más de 30 días".
->   - **Falta implementar — un interruptor "Reservas" nuevo:** apagado, "Reservar" desaparece del POS y el servidor lo rechaza. Con los dos prendidos ("Reservas" y "Pagar después") se puede reservar sin seña; con "Pagar después" apagado, la reserva pide seña, como hoy.
->   - **Falta implementar — renombrar el interruptor de "Pagar después":** "Pagar después" ya tiene interruptor (`payLaterEnabled`), pero se llama "Envíos/retiros sin pago" y no se entiende que es ese. Cambiarle el nombre y la descripción. "Fiado" sigue aparte, pausado.
-> - 🧪 **Falta probar:** manual, sección M17.
+> - ✅ **Decisión (de `sales-m17-pay-later-server.md`), resuelta (2026-11-03):** las señas del POS no vencen nunca (su reserva se crea con `expiresAt: null`; el vencimiento solo mira pedidos online) — **decidido (2026-11-01) que quede así**, a propósito: hay plata cobrada, y cancelarlas en automático obligaría a decidir sola qué pasa con la seña. Más adelante se puede sumar un aviso de "señas con más de 30 días".
+>   - **Interruptor "Reservas" nuevo, hecho (2026-11-03, `sales-m17-reservations-toggle.md`):** apagado, "Reservar" desaparece del POS (menú y atajo `3`) y el servidor lo rechaza siempre, con seña o sin ella — `checkPayLaterAllowed` gana con `RESERVED_DISABLED` antes de mirar la seña, y no hay aviso de "sin conexión" que lo esquive. Con los dos prendidos se reserva sin seña igual que antes; apagar solo "Reservas" no toca "Pagar después" y viceversa.
+>   - **Rename, hecho (2026-11-03):** "Pagar después" (`payLaterEnabled`) ya no se llama "Envíos/retiros sin pago"; el texto de Ajustes → Pagos pasa a "Pagar después" con una descripción que menciona también reservar sin seña. "Fiado" sigue aparte, pausado.
+>   - 🔴 **Hallazgo (2026-11-03), encontrado al planificar "Reservas", resuelto en el mismo cambio:** `checkPayLaterAllowed` corría para cualquier canal. La tienda online siempre crea `RESERVED` sin seña por diseño (es cómo aparta stock mientras el comprador paga, con su propio vencimiento, bloque 3) — así que con "Pagar después" apagado, **toda la tienda online rechazaba cada pedido** con "para reservar hay que cobrar una seña". Nadie lo había notado: ningún test probaba la tienda con ese ajuste apagado. Arreglo: ni esta regla ni la nueva de "Reservas" corren para `channel !== 'POS'` (`create-order-transaction.service.ts`).
+> - 🧪 **Falta probar:** manual, sección M17 (ahora X.1 a X.12).
 
 #### M18 — La página de seguimiento muestra instrucciones de un medio de pago que el comprador no eligió — ✅ Resuelto (2026-10-29)
 

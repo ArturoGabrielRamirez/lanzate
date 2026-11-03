@@ -128,10 +128,12 @@ export interface CheckPayLaterAllowedInput {
   /** Payments that stand after validatePosPayments (a cash row that covers nothing is gone). */
   payments: Array<{ amount: number }>
   payLaterEnabled: boolean
+  /** "Reservas" (M17 resto): off, RESERVED is rejected outright, with or without a seña. */
+  reservationsEnabled: boolean
 }
 
 /** Which "pay later" rule a sale breaks (M17), or null. */
-export type PayLaterViolation = 'PREORDER' | 'UNPAID' | 'RESERVED_WITHOUT_DEPOSIT' | null
+export type PayLaterViolation = 'PREORDER' | 'UNPAID' | 'RESERVED_WITHOUT_DEPOSIT' | 'RESERVED_DISABLED' | null
 
 export interface CheckPaymentMethodsAllowedInput {
   payments: Array<{ method: string }>

@@ -283,27 +283,47 @@ describe('checkPaymentMethodsAllowed', () => {
 describe('checkPayLaterAllowed (M17)', () => {
   it('allows every mode but PREORDER while "pagar después" is on', () => {
     for (const checkoutMode of ['PAID', 'UNPAID', 'RESERVED'] as const) {
-      expect(checkPayLaterAllowed({ checkoutMode, payments: [], payLaterEnabled: true })).toBeNull()
+      expect(checkPayLaterAllowed({ checkoutMode, payments: [], payLaterEnabled: true, reservationsEnabled: true })).toBeNull()
     }
   })
 
-  it('rejects PREORDER whatever the setting says', () => {
-    expect(checkPayLaterAllowed({ checkoutMode: 'PREORDER', payments: [{ amount: 100 }], payLaterEnabled: true })).toBe('PREORDER')
-    expect(checkPayLaterAllowed({ checkoutMode: 'PREORDER', payments: [], payLaterEnabled: false })).toBe('PREORDER')
+  it('rejects PREORDER whatever the settings say', () => {
+    expect(checkPayLaterAllowed({ checkoutMode: 'PREORDER', payments: [{ amount: 100 }], payLaterEnabled: true, reservationsEnabled: true })).toBe('PREORDER')
+    expect(checkPayLaterAllowed({ checkoutMode: 'PREORDER', payments: [], payLaterEnabled: false, reservationsEnabled: false })).toBe('PREORDER')
   })
 
   it('rejects UNPAID while "pagar después" is off', () => {
-    expect(checkPayLaterAllowed({ checkoutMode: 'UNPAID', payments: [], payLaterEnabled: false })).toBe('UNPAID')
+    expect(checkPayLaterAllowed({ checkoutMode: 'UNPAID', payments: [], payLaterEnabled: false, reservationsEnabled: true })).toBe('UNPAID')
   })
 
   it('a reservation needs a seña while "pagar después" is off', () => {
-    expect(checkPayLaterAllowed({ checkoutMode: 'RESERVED', payments: [], payLaterEnabled: false })).toBe('RESERVED_WITHOUT_DEPOSIT')
-    expect(checkPayLaterAllowed({ checkoutMode: 'RESERVED', payments: [{ amount: 0 }], payLaterEnabled: false })).toBe('RESERVED_WITHOUT_DEPOSIT')
-    expect(checkPayLaterAllowed({ checkoutMode: 'RESERVED', payments: [{ amount: 0.01 }], payLaterEnabled: false })).toBeNull()
+    expect(checkPayLaterAllowed({ checkoutMode: 'RESERVED', payments: [], payLaterEnabled: false, reservationsEnabled: true })).toBe('RESERVED_WITHOUT_DEPOSIT')
+    expect(checkPayLaterAllowed({ checkoutMode: 'RESERVED', payments: [{ amount: 0 }], payLaterEnabled: false, reservationsEnabled: true })).toBe('RESERVED_WITHOUT_DEPOSIT')
+    expect(checkPayLaterAllowed({ checkoutMode: 'RESERVED', payments: [{ amount: 0.01 }], payLaterEnabled: false, reservationsEnabled: true })).toBeNull()
   })
 
   it('a paid sale is never affected', () => {
-    expect(checkPayLaterAllowed({ checkoutMode: 'PAID', payments: [{ amount: 800 }], payLaterEnabled: false })).toBeNull()
+    expect(checkPayLaterAllowed({ checkoutMode: 'PAID', payments: [{ amount: 800 }], payLaterEnabled: false, reservationsEnabled: false })).toBeNull()
+  })
+})
+
+describe('checkPayLaterAllowed — "Reservas" off (M17 resto)', () => {
+  it('rejects RESERVED outright, with a seña or without one', () => {
+    expect(checkPayLaterAllowed({ checkoutMode: 'RESERVED', payments: [], payLaterEnabled: true, reservationsEnabled: false })).toBe('RESERVED_DISABLED')
+    expect(checkPayLaterAllowed({ checkoutMode: 'RESERVED', payments: [{ amount: 500 }], payLaterEnabled: true, reservationsEnabled: false })).toBe('RESERVED_DISABLED')
+  })
+
+  it('wins over "pagar después" being on: a seña does not save it', () => {
+    expect(checkPayLaterAllowed({ checkoutMode: 'RESERVED', payments: [{ amount: 500 }], payLaterEnabled: true, reservationsEnabled: false })).toBe('RESERVED_DISABLED')
+  })
+
+  it('PREORDER is still checked first', () => {
+    expect(checkPayLaterAllowed({ checkoutMode: 'PREORDER', payments: [], payLaterEnabled: true, reservationsEnabled: false })).toBe('PREORDER')
+  })
+
+  it('does not affect PAID or UNPAID', () => {
+    expect(checkPayLaterAllowed({ checkoutMode: 'PAID', payments: [{ amount: 800 }], payLaterEnabled: true, reservationsEnabled: false })).toBeNull()
+    expect(checkPayLaterAllowed({ checkoutMode: 'UNPAID', payments: [], payLaterEnabled: true, reservationsEnabled: false })).toBeNull()
   })
 })
 

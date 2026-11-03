@@ -206,12 +206,16 @@ export function PosCheckoutFormContent({
 
   // DB default = true → optimistic while loading; the server checks it anyway (M17)
   const payLaterEnabled = checkoutSettings?.payLaterEnabled !== false
+  const reservationsEnabled = checkoutSettings?.reservationsEnabled !== false
 
-  // "Pagar después" turned off while it was the chosen mode (settings arrived
-  // after the cashier picked it, or were reloaded after a rejection): back to PAID
+  // "Pagar después"/"Reservas" turned off while it was the chosen mode (settings
+  // arrived after the cashier picked it, or were reloaded after a rejection): back to PAID
   useEffect(() => {
     if (!payLaterEnabled && values.checkoutMode === 'UNPAID') setValues({ checkoutMode: 'PAID' })
   }, [payLaterEnabled, values.checkoutMode, setValues])
+  useEffect(() => {
+    if (!reservationsEnabled && values.checkoutMode === 'RESERVED') setValues({ checkoutMode: 'PAID' })
+  }, [reservationsEnabled, values.checkoutMode, setValues])
 
   const isBalanced = Math.abs(allocatedTotal - orderTotal) < 0.01
   const isOver = allocatedTotal > orderTotal + 0.01
@@ -441,10 +445,10 @@ export function PosCheckoutFormContent({
     [canSubmit, showConfirm]
   )
 
-  // 1-3 — switch checkout mode. 2 (UNPAID) is blocked when payLaterEnabled is false.
+  // 1-3 — switch checkout mode. 2 (UNPAID) needs payLaterEnabled, 3 (RESERVED) needs reservationsEnabled.
   useHotkeys('1', (e) => { e.preventDefault(); if (!showConfirm) setValues({ checkoutMode: CHECKOUT_MODES_ORDER[0] }) }, { enableOnFormTags: false }, [showConfirm])
   useHotkeys('2', (e) => { e.preventDefault(); if (!showConfirm && payLaterEnabled) setValues({ checkoutMode: CHECKOUT_MODES_ORDER[1] }) }, { enableOnFormTags: false }, [showConfirm, payLaterEnabled])
-  useHotkeys('3', (e) => { e.preventDefault(); if (!showConfirm) setValues({ checkoutMode: CHECKOUT_MODES_ORDER[2] }) }, { enableOnFormTags: false }, [showConfirm])
+  useHotkeys('3', (e) => { e.preventDefault(); if (!showConfirm && reservationsEnabled) setValues({ checkoutMode: CHECKOUT_MODES_ORDER[2] }) }, { enableOnFormTags: false }, [showConfirm, reservationsEnabled])
 
   return (
     <DialogContent

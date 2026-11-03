@@ -868,19 +868,24 @@ Detalle: `agent-os/audits/sales-m27-checkout-selection-reset.md`.
 
 ## Auditoría 2026-10-28 · M17 — "Pagar después" apagado también en el servidor
 
-Detalle: `agent-os/audits/sales-m17-pay-later-server.md`.
+Detalle: `agent-os/audits/sales-m17-pay-later-server.md` y, para el interruptor "Reservas" y el arreglo de la tienda online, `agent-os/audits/sales-m17-reservations-toggle.md`.
 
-**Preparación:** Ajustes → Pagos con "Envíos/retiros sin pago" prendido. Una Remera con stock.
+**Preparación:** Ajustes → Pagos con "Pagar después" (antes "Envíos/retiros sin pago") y "Reservas" prendidos. Una Remera con stock.
 
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |
 |---|---|---|---|---|
 | X.1 | Prendido, como antes | Cobrá una Remera con "Pagar después", y otra con "Reservar" sin seña | Las dos se crean como antes | |
-| X.2 | Apagado: sin "Pagar después" | Apagá "Envíos/retiros sin pago" y abrí el cobro del POS | El menú de modos no muestra "Pagar después" y la tecla `2` no hace nada | |
+| X.2 | Apagado: sin "Pagar después" | Apagá "Pagar después" y abrí el cobro del POS | El menú de modos no muestra "Pagar después" y la tecla `2` no hace nada | |
 | X.3 | Apagado: reserva sin seña | Elegí "Reservar" sin cargar ningún pago | Confirmar queda apagado y el pie dice "Para reservar sin \"pagar después\" habilitado, cobrá una seña" | |
 | X.4 | Apagado: reserva con seña | Cargá una seña de $100 en efectivo y confirmá | La reserva se crea, parcialmente pagada | |
-| X.5 | Ajuste cambiado con el POS abierto | Con "Envíos/retiros sin pago" prendido, abrí el cobro y elegí "Pagar después". En otra pestaña, apagalo. Volvé y confirmá | Sale "La tienda no tiene habilitado \"pagar después\"…", el cobro vuelve a "Pagado" y el menú ya no ofrece "Pagar después" | |
+| X.5 | Ajuste cambiado con el POS abierto | Con "Pagar después" prendido, abrí el cobro y elegí "Pagar después". En otra pestaña, apagalo. Volvé y confirmá | Sale "La tienda no tiene habilitado \"pagar después\"…", el cobro vuelve a "Pagado" y el menú ya no ofrece "Pagar después" | |
 | X.6 | Venta sin conexión | Con el ajuste prendido, abrí el POS, cortá internet, cobrá con "Pagar después". En otra pestaña con conexión, apagá el ajuste. Reconectá | La venta se sube igual; en el detalle, la alerta de venta sin conexión dice "Se guardó como \"pagar después\", que la tienda tiene apagado" | |
 | X.7 | Venta normal | Con el ajuste apagado, cobrá una Remera pagada | Se cobra como siempre | |
+| X.8 | "Reservas" apagado: desaparece del menú | Ajustes → Pagos → apagá "Reservas". Abrí el cobro del POS | El menú de modos no muestra "Reservar" y la tecla `3` no hace nada | |
+| X.9 | "Reservas" apagado: rechaza aunque haya seña | (técnico, o con el ajuste reactivado por un instante en otra sesión para forzar el estado) Intentá crear una reserva con seña mientras "Reservas" está apagado | Se rechaza con "La tienda no tiene habilitadas las reservas: cobrá la venta completa." — ni con seña se permite | |
+| X.10 | Ajuste cambiado con el POS en "Reservar" | Con "Reservas" prendido, elegí "Reservar". En otra pestaña, apagalo. Volvé | El cobro vuelve a "Cobrar ahora" solo | |
+| X.11 | "Pagar después" no se confunde con "Reservas" | Apagá solo "Pagar después" (deja "Reservas" prendido) | "Reservar" sigue en el menú; solo "Pagar después" desaparece | |
+| X.12 | La tienda online no se entera de ninguno de los dos | Con "Pagar después" y "Reservas" apagados, comprá algo desde la tienda pública | El pedido se crea igual, queda "sin cobrar" esperando el pago (Mercado Pago, transferencia o efectivo al retirar), sin ningún error | |
 
 ---
 
