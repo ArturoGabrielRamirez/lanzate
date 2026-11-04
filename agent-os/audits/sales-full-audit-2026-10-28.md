@@ -90,7 +90,7 @@ Los bajos son una línea cada uno y empiezan con el ícono de su estado.
 | 🟠 Altos (A1-A10, A1-MP) | 11 | — | — | — |
 | 🟡 Medios (M1-M32) | 32 | — | — | — |
 | ⚪ Bajos | 6 | 1 | 20 | 1 📌, 2 ⏸️ |
-| Decisiones (D1-D7) | 7 | — | 0 | — |
+| Decisiones (D1-D9) | 9 | — | 0 | — |
 
 **Cuenta corriente (fiado) está pausada desde el 2026-10-30:** no hay lista de clientes a los que el local les fía, y no hace falta para salir a vender. Está oculta en todas las pantallas y el servidor la rechaza; el código queda, y se vuelve a prender con `ACCOUNT_PAYMENT_AVAILABLE` en `features/sales/constants/payment-methods.ts`. Esta auditoría no la toma en cuenta mientras esté pausada (⏸️).
 
@@ -1149,7 +1149,7 @@ Antes **no**: ganaba la que deja el precio más bajo (`compute-effective-price.t
 > - ✅ **Relacionado (M4), resuelto 2026-11-04:** anular un pago también bloquea el pedido ahora (`sales-m4-void-payment-lock.md`), así que una anulación en el mismo instante que una entrega ya no se cruza con la revisión de cobro de D7.
 > - 🧪 **Falta probar:** manual, sección D7 (`pos-manual-test-plan.md`).
 > - ⏳ **Hallazgo (2026-11-01), fuera de D7 — pedidos con varias entregas:** `createOrderFulfillmentsData` crea más de una entrega por pedido solo con `useMixedFulfillment`, que el esquema (`order-creation.schema.ts:136`) acepta pero ninguna pantalla manda. Si un día se usa, D7 descuenta el stock de **todo** el pedido en la primera entrega sin cobrar, y cancelar deja sin reponer solo las líneas de las entregas completadas. Arreglo cuando se use: descontar por entrega (las líneas de esa entrega), o sacar `useMixedFulfillment` del esquema si no se va a usar.
-> - ⏳ **Hallazgo (2026-11-01), fuera de D7 — productos digitales:** D7 solo mira retiros y envíos. Pasar un producto digital a "disponible" (`digitalStatus: AVAILABLE`, `fulfillment-transitions.ts:42`) no mira si el pedido está cobrado. Falta decidir si se aplica la misma regla (bloquear o confirmar según el ajuste) cuando se use la venta de digitales.
+> - ✅ **Resuelto como D9 (2026-11-04, `sales-d9-digital-unpaid-handover.md`):** D7 solo miraba retiros y envíos; pasar un producto digital a "disponible" no miraba si el pedido estaba cobrado. Ahora sigue la misma regla, ver D9 en "Decisiones de producto".
 
 > Anotado el 2026-10-31, durante M29.
 
@@ -1168,6 +1168,24 @@ Antes **no**: ganaba la que deja el precio más bajo (`compute-effective-price.t
 > **Notas:**
 > - ℹ️ **Si un día hay tiendas en otros países o se cobra en dólares:** hace falta un campo de moneda en la tienda y reemplazar los `'ARS'` fijos de `create-order.data.ts`, `create-order-items.data.ts` y `add-order-payment.data.ts` por ese valor. Los controles de Mercado Pago ya leen la moneda de un solo lugar (`POS_PAYMENT_CURRENCY` y la moneda de cada fila de pago). Va junto con la zona horaria de D6.
 
+### D9 — ¿Se puede liberar la descarga de un producto digital sin cobrar? — ✅ Resuelto (2026-11-04)
+
+> **Decidido (2026-11-04): misma regla que D7,** atada al mismo ajuste "Envíos/retiros sin pago" (`StoreCheckoutSettings.payLaterEnabled`). También se cierra el agujero equivalente en el servicio de descarga, aunque hoy no lo use ninguna pantalla.
+>
+> **Hecho (2026-11-04, `sales-d9-digital-unpaid-handover.md`):**
+> - **`updateOrderFulfillmentService`:** `handsOver` ahora incluye `AVAILABLE` además de `IN_TRANSIT`/`PICKED_UP`/`DELIVERED` — pasar un producto digital de `PENDING` a `AVAILABLE` sigue la misma regla que D7: con el ajuste prendido pide confirmar y queda anotado (`NOTE_ADDED`, `metadata.unpaidHandover`); con el ajuste apagado se rechaza con `UNPAID_HANDOVER_NOT_ALLOWED` hasta cobrar del todo. "Revocar acceso" (`AVAILABLE`/`DELIVERED → REVOKED`) no entrega nada, así que no pide nada sobre el pago.
+> - **Pantalla** (`fulfillment-action-buttons.tsx`): el botón "Hacer disponible" ahora también renderiza el diálogo de confirmación (`handoverDialog`), que antes solo estaba en las ramas de retiro/envío.
+> - **Texto propio para digital:** `detail.unpaidHandover.description` suma un caso `AVAILABLE` ("¿Liberás la descarga igual?"), sin mencionar stock.
+> - **`getDownloadUrlService` (`features/products/services/get-download-url.service.ts`):** hallazgo nuevo de esta revisión — es la única pieza de código que devuelve un archivo real, pero **no la llama ninguna pantalla** (código sin uso) y, antes de este cambio, tampoco miraba `digitalStatus` ni el pago: cualquier comprador con cualquier orden para ese producto podía descargarlo. Ahora exige que el `OrderFulfillment` de ese `orderItem` esté en `digitalStatus: AVAILABLE` (o `DELIVERED`), con la clave ya existente y sin uso `PRODUCT_ERROR_MESSAGES.DOWNLOAD_NOT_AVAILABLE`. No hace falta mirar el pago de nuevo ahí: si `digitalStatus` ya es `AVAILABLE`, es porque el cambio anterior ya aplicó esa regla.
+>
+> **Tests:** `__tests__/features/sales/digital-unpaid-handover.integration.test.ts` (5 casos contra la base real: ajuste apagado/prendido, confirmación, pedido cobrado, revocar sin preguntar nada). `__tests__/features/products/get-download-url.integration.test.ts` (2 casos, primer test de integración de este servicio: rechaza en `PENDING`, acepta en `AVAILABLE`).
+>
+> **Notas:**
+> - ℹ️ **No es la auditoría original:** este punto no tenía letra el 2026-10-28; nace de una nota dentro de D7 ("fuera de D7 — productos digitales", anotada el 2026-11-01) y se abre como D9 porque D8 ya estaba decidido.
+> - ℹ️ **Verificado al planificar:** hoy no existe ninguna pantalla de "mis compras / descargar" para el comprador — `getDownloadUrlAction` no lo llama nadie. El agujero de pago en la transición de todas formas se cerró por consistencia con D7 y porque es la pieza que el día de mañana conecta con una descarga real.
+> - ⏳ **Hallazgo (2026-11-04), fuera de D9:** una venta de POS de un digital pagado al instante nunca puede "hacerse disponible" — `resolve-fulfillment-state.ts` no tiene un caso especial para `fulfillmentType === 'DIGITAL'`, lo trata como un retiro instantáneo y lo deja `status: 'COMPLETED'` de entrada (mientras `digitalStatus` queda en `PENDING`), así que ya no pasa el filtro `OPEN_STATUSES` de `resolveFulfillmentTransition` y el botón "Hacer disponible" no vuelve a aparecer. No es sobre pagar antes de liberar (lo que resuelve D9); es sobre si el POS necesita un flujo de digital distinto al de retiro. Relacionado con M29 (digital): ver también `sales-m29-digital-revoke-completion.md`, sin implementar, sobre que un pedido digital tampoco cierra solo.
+> - 🧪 **Falta probar:** manual, sección D9 (`pos-manual-test-plan.md`).
+
 ## Orden sugerido de arreglos
 
 > **Orden acordado el 2026-10-29** (reemplaza la lista original, que queda abajo). La tienda online **no va a tener formulario de tarjeta**: el Payment Brick se reemplaza por un botón "Pagar con Mercado Pago" que lleva al link de Checkout Pro, igual que el QR del POS (se reusa su preferencia, vencimiento y verificación). El comprador elige el medio dentro de Mercado Pago. Así, **C1 pasa a ser "sacar el Brick y redirigir"**, no crear pagos con tarjeta desde el servidor.
@@ -1179,7 +1197,7 @@ Antes **no**: ganaba la que deja el precio más bajo (`compute-effective-price.t
 > 5. ✅ **Bloque 3, reservas y concurrencia:** C4 (vencimiento de reservas), M1, M2, M4, M23 y límite de pedidos o captcha (`sales-block3-reservations-and-abuse.md`). 🧪 Falta la prueba manual.
 > 6. ✅ **Lotes:** A7, A8, A9 y A10, y después M9-M14. 🧪 Falta la prueba manual.
 > 7. ✅ **A1-MP, devoluciones parciales por Mercado Pago** (agregado 2026-10-31): fases 1, 2 y 3. 🧪 Falta la prueba manual y en sandbox.
-> 8. ⏳ **El resto**, por impacto en el negocio. Ya hechos: M3, M4 (resto, 2026-11-04), M5-M8, M15-M17, M20-M22, M25, M27-M32, D5, D6, D7 y M29 (resto, 2026-11-03). Quedan los bajos (ver "Qué queda" en el Tablero).
+> 8. ⏳ **El resto**, por impacto en el negocio. Ya hechos: M3, M4 (resto, 2026-11-04), M5-M8, M15-M17, M20-M22, M25, M27-M32, D5, D6, D7, D9 y M29 (resto, 2026-11-03). Quedan los bajos (ver "Qué queda" en el Tablero).
 
 Lista original (2026-10-28):
 

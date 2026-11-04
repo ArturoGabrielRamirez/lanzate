@@ -1114,6 +1114,23 @@ Detalle: `agent-os/audits/sales-m25-admin-stock-closed-branches.md`.
 
 ---
 
+## Auditoría 2026-10-28 · D9 — Liberar la descarga de un producto digital sin cobrar
+
+Detalle: `agent-os/audits/sales-d9-digital-unpaid-handover.md`.
+
+**Preparación:** un producto digital (`isDigital` prendido, con archivo configurado) de $100. Para cada bloque, poné el ajuste Ajustes → Pagos → "Envíos/retiros sin pago" como indica la prueba.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| EE.1 | Apagado: rechazado | Ajuste apagado. Vendé el producto digital "Pagar después" y en el pedido tocá "Hacer disponible" | Sale "Cobrá los $100 que faltan antes de entregarlo." El pedido sigue sin liberar | |
+| EE.2 | Prendido: pide confirmación | Ajuste prendido. Repetí la venta sin cobrar y tocá "Hacer disponible" | Aparece "Pedido no cobrado: faltan $100. ¿Liberás la descarga igual?". Cancelar el diálogo no mueve nada | |
+| EE.3 | Prendido: confirmado | En el diálogo de EE.2, confirmá | El producto queda "Disponible" y la acción queda anotada en el historial del pedido | |
+| EE.4 | El cobro posterior no pide nada de nuevo | Sobre el pedido de EE.3, cargá el pago de $100 desde el detalle | El pedido no vuelve a preguntar nada sobre el digital | |
+| EE.5 | Cobrado, sin preguntar | Vendé el mismo producto ya cobrado del todo y tocá "Hacer disponible" | Queda "Disponible" directo, sin ningún diálogo | |
+| EE.6 | Revocar nunca pregunta por el pago | Sobre un pedido sin cobrar con el digital ya "Disponible" (EE.3), tocá "Revocar acceso" | Revoca directo, sin ninguna pregunta sobre cobrar | |
+
+---
+
 ## Cruce POS ↔ tienda online
 
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |
