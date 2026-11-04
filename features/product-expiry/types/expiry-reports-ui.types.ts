@@ -1,3 +1,15 @@
+import type { SerializableBatchAdjustmentWithContext } from '@/features/product-expiry/types/product-expiry.types';
+
+/** A report of the list, as it reaches the client. */
+export type RecentReportRow = SerializableBatchAdjustmentWithContext;
+
+export interface ExpiryReportsContainerProps {
+  adjustments: SerializableBatchAdjustmentWithContext[];
+  total: number;
+  subdomain: string;
+  isOwnerOrAdmin: boolean;
+}
+
 export interface ExpiryPendingReportsNoticeProps {
   /** Reports of the store waiting for approval; the notice is not drawn without any. */
   count: number;

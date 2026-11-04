@@ -405,6 +405,11 @@ export interface ProductAdminDetailContentProps {
   isOwnerOrAdmin: boolean;
 }
 
+/** Props for the call to action of the batches tab of a product that does not track expiry yet. */
+export interface BatchTabEnableStateProps {
+  productId: string;
+}
+
 /**
  * Props for ProductAdminDetailTabs — client component handling tab state
  */

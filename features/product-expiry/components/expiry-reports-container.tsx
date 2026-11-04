@@ -12,16 +12,9 @@ import { ListPagination } from '@/features/global/components/pagination/list-pag
 import { ExpiryReportCardRow } from '@/features/product-expiry/components/expiry-report-card-row';
 import { ExpiryReportsColumnHeader } from '@/features/product-expiry/components/expiry-reports-column-header';
 import { BATCH_ADJUSTMENT_PAGE_SIZE } from '@/features/product-expiry/constants';
-import type { SerializableBatchAdjustmentWithContext } from '@/features/product-expiry/types';
+import type { ExpiryReportsContainerProps } from '@/features/product-expiry/types/expiry-reports-ui.types';
 import { cn } from '@/features/shadcn/utils/cn';
 import { Link } from '@/i18n/navigation';
-
-interface ExpiryReportsContainerProps {
-  adjustments: SerializableBatchAdjustmentWithContext[];
-  total: number;
-  subdomain: string;
-  isOwnerOrAdmin: boolean;
-}
 
 /**
  * ExpiryReportsContainer - same shell/row convention as

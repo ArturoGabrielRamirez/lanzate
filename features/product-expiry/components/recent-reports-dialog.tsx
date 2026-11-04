@@ -17,15 +17,12 @@ import {
 import { formatShortDate } from '@/features/global/utils/date-formatting';
 import { getBatchAdjustmentsByStoreAction } from '@/features/product-expiry/actions/get-batch-adjustments-by-store.action';
 import { ReportRowActions } from '@/features/product-expiry/components/report-row-actions';
+import { RECENT_REPORTS_COUNT } from '@/features/product-expiry/constants/defaults';
 import { PRODUCT_EXPIRY_ERROR_MESSAGES } from '@/features/product-expiry/constants/messages';
 import { BatchAdjustmentType } from '@/features/product-expiry/types';
-import type { ReportBatchPricingContext, SerializableBatchAdjustmentWithContext } from '@/features/product-expiry/types';
-import type { RecentReportsDialogProps } from '@/features/product-expiry/types/expiry-reports-ui.types';
+import type { ReportBatchPricingContext } from '@/features/product-expiry/types';
+import type { RecentReportRow, RecentReportsDialogProps } from '@/features/product-expiry/types/expiry-reports-ui.types';
 import { Link } from '@/i18n/navigation';
-
-const RECENT_REPORTS_COUNT = 5;
-
-type RecentReportRow = SerializableBatchAdjustmentWithContext;
 
 /**
  * RecentReportsDialog - self-contained trigger + dialog showing the 5 most

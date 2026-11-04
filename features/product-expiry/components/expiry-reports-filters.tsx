@@ -7,6 +7,7 @@ import { useTransition } from 'react';
 
 import { Button } from '@/features/global/components/button/button';
 import { ToggleGroup } from '@/features/global/components/toggle-group/toggle-group';
+import { EXPIRY_REPORTS_FILTER_ALL as ALL } from '@/features/product-expiry/constants/defaults';
 import { BatchAdjustmentStatus, BatchAdjustmentType } from '@/features/product-expiry/types';
 import type { ExpiryReportsFiltersProps } from '@/features/product-expiry/types/expiry-reports-ui.types';
 import {
@@ -16,8 +17,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/features/shadcn/components/ui/select';
-
-const ALL = 'ALL';
 
 /**
  * ExpiryReportsFilters - status/type filters for /products/expiry/reports,

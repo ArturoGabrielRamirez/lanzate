@@ -11,6 +11,12 @@ export interface ExpiryPermissions {
   canApprove: boolean;
 }
 
+/** What `getExpiryPermissions` reads of the access context of a store (the owner has no permission row). */
+export interface ExpiryAccessContext {
+  isOwner: boolean;
+  permissions: { can_manage_stock?: boolean | null; can_approve_batch_adjustments?: boolean | null } | null;
+}
+
 export interface ExpiryPermissionsProviderProps extends ExpiryPermissions {
   children: ReactNode;
 }
