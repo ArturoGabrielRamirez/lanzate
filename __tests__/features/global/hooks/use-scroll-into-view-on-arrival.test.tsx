@@ -64,6 +64,17 @@ describe('useScrollIntoViewOnArrival', () => {
     expect(resizeCallbacks.length).toBe(0);
   });
 
+  it('scrolls without animation, so the next change of height does not cut it short', () => {
+    const behaviors: unknown[] = [];
+    Element.prototype.scrollIntoView = ((options?: ScrollIntoViewOptions) => {
+      behaviors.push(options?.behavior);
+    }) as typeof Element.prototype.scrollIntoView;
+
+    render(<Section shouldScroll />);
+
+    expect(behaviors).toEqual(['instant']);
+  });
+
   it('scrolls again when the page changes height while it settles', () => {
     render(<Section shouldScroll />);
 
