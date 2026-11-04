@@ -28,11 +28,14 @@ import type { CropCoords } from '@/features/global/types/media.types';
 import { formatCurrency } from '@/features/global/utils/format-currency';
 import { deleteProductAction } from '@/features/products/actions/delete-product.action';
 import { duplicateProductAction } from '@/features/products/actions/duplicate-product.action';
+import { VariantPriceInlineEdit } from '@/features/products/components/admin-detail/variant-price-inline-edit';
+import { VariantStockAdjust } from '@/features/products/components/admin-detail/variant-stock-adjust';
 import { EditProductForm } from '@/features/products/components/edit-form/edit-product-form';
 import { TransferStockDialog } from '@/features/products/components/inventory/transfer-stock-dialog';
 import { INVENTORY_STATUS_MESSAGES, PRODUCT_CARD_ROW_MESSAGES, PRODUCT_ERROR_MESSAGES, PRODUCT_ROW_GRID_CLASSNAME, PRODUCT_STATUS_MESSAGES, PRODUCT_SUCCESS_MESSAGES } from '@/features/products/constants';
 import type { ProductCardRowProps } from '@/features/products/types';
 import { isStockTracked } from '@/features/products/utils/is-stock-tracked';
+import { toStockAdjustVariant } from '@/features/products/utils/to-stock-adjust-variant';
 import {
   DropDrawer,
   DropDrawerContent,
@@ -123,6 +126,10 @@ export function ProductCardRow({
     product.variants.length === 1 &&
     (!product.variants[0].attributeValues || product.variants[0].attributeValues.length === 0);
 
+  // The price and the stock of the row are those of its only variant when the product is simple; with
+  // variants they are a "from" price and a sum, so they are edited in each variant's own line
+  const simpleVariant = isSimpleProduct ? product.variants[0] : null;
+
   const handleView = () => {
     router.push(`/stores/${subdomain}/products/${product.id}`);
   };
@@ -157,6 +164,24 @@ export function ProductCardRow({
     });
   };
 
+  const stockSummary =
+    inventoryStatus === null ? (
+      <span className="text-sm text-muted-foreground">{t(INVENTORY_STATUS_MESSAGES.UNLIMITED)}</span>
+    ) : inventoryStatus === 'OUT_OF_STOCK' ? (
+      <Badge variant="danger" size="sm">
+        {t(INVENTORY_STATUS_MESSAGES.OUT_OF_STOCK)}
+      </Badge>
+    ) : (
+      <div className="flex items-center gap-2">
+        <span className="text-sm text-foreground">{totalStock} uds.</span>
+        {inventoryStatus === 'LOW_STOCK' && (
+          <Badge variant={inventoryBadgeVariants.LOW_STOCK} size="sm">
+            {t(INVENTORY_STATUS_MESSAGES.LOW_STOCK)}
+          </Badge>
+        )}
+      </div>
+    );
+
   return (
     <>
 
@@ -184,9 +209,15 @@ export function ProductCardRow({
             </span>
           }
           action={
-            <span className="shrink-0 text-sm font-semibold whitespace-nowrap">
-              {startingPrice > 0 ? formatCurrency(startingPrice) : '—'}
-            </span>
+            simpleVariant ? (
+              <span className="shrink-0 whitespace-nowrap">
+                <VariantPriceInlineEdit variantId={simpleVariant.id} storeId={storeId} price={Number(simpleVariant.price)} canEdit={canEdit} />
+              </span>
+            ) : (
+              <span className="shrink-0 text-sm font-semibold whitespace-nowrap">
+                {startingPrice > 0 ? formatCurrency(startingPrice) : '—'}
+              </span>
+            )
           }
           icon={(
             (() => {
@@ -213,21 +244,12 @@ export function ProductCardRow({
 
         {/* Desktop: Col 3 — Stock */}
         <BaseCardContent className="hidden items-center justify-center md:flex">
-          {inventoryStatus === null ? (
-            <span className="text-sm text-muted-foreground">{t(INVENTORY_STATUS_MESSAGES.UNLIMITED)}</span>
-          ) : inventoryStatus === 'OUT_OF_STOCK' ? (
-            <Badge variant="danger" size="sm">
-              {t(INVENTORY_STATUS_MESSAGES.OUT_OF_STOCK)}
-            </Badge>
+          {simpleVariant ? (
+            <VariantStockAdjust variant={toStockAdjustVariant(product, simpleVariant)} storeId={storeId} subdomain={subdomain} productId={product.id} canManageStock={canManageStock}>
+              {stockSummary}
+            </VariantStockAdjust>
           ) : (
-            <div className="flex items-center gap-2">
-              <span className="text-sm text-foreground">{totalStock} uds.</span>
-              {inventoryStatus === 'LOW_STOCK' && (
-                <Badge variant={inventoryBadgeVariants.LOW_STOCK} size="sm">
-                  {t(INVENTORY_STATUS_MESSAGES.LOW_STOCK)}
-                </Badge>
-              )}
-            </div>
+            stockSummary
           )}
         </BaseCardContent>
 
@@ -457,7 +479,13 @@ export function ProductCardRow({
                       Stock
                     </Typography>
                     <div className="mt-1 text-xs text-foreground">
-                      {isUnlimitedStock ? t(INVENTORY_STATUS_MESSAGES.UNLIMITED) : `${totalStock} uds.`}
+                      {simpleVariant ? (
+                        <VariantStockAdjust variant={toStockAdjustVariant(product, simpleVariant)} storeId={storeId} subdomain={subdomain} productId={product.id} canManageStock={canManageStock}>
+                          <span>{isUnlimitedStock ? t(INVENTORY_STATUS_MESSAGES.UNLIMITED) : `${totalStock} uds.`}</span>
+                        </VariantStockAdjust>
+                      ) : (
+                        isUnlimitedStock ? t(INVENTORY_STATUS_MESSAGES.UNLIMITED) : `${totalStock} uds.`
+                      )}
                     </div>
                   </div>
                 </div>
@@ -506,6 +534,7 @@ export function ProductCardRow({
                         </div>
 
                         <div className="flex shrink-0 items-center gap-3">
+                          <VariantStockAdjust variant={toStockAdjustVariant(product, variant)} storeId={storeId} subdomain={subdomain} productId={product.id} canManageStock={canManageStock}>
                           {!isVariantTracked(variant) ? (
                             <span className="text-xs text-muted-foreground">{t('products.cardRow.unlimitedStock')}</span>
                           ) : variant.totalStock === 0 ? (
@@ -531,7 +560,8 @@ export function ProductCardRow({
                               </Tooltip>
                             </TooltipProvider>
                           )}
-                          <span className="font-semibold">{formatCurrency(Number(variant.price))}</span>
+                          </VariantStockAdjust>
+                          <VariantPriceInlineEdit variantId={variant.id} storeId={storeId} price={Number(variant.price)} canEdit={canEdit} />
                           {canManageStock && (
                             <TransferStockDialog
                               context={{ type: "variant", variantId: variant.id, variantLabel: variant.sku }}
