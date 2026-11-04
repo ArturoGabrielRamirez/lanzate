@@ -738,15 +738,3 @@ export interface ProductExpiryToggleProps {
   initialExpiryAlertDaysOverride: number | null;
 }
 
-export interface AdjustStockDialogProps {
-  variantId: string;
-  /** Shown in the description, e.g. the product name or "Talle M / Rojo". */
-  variantLabel: string;
-  /** Custom trigger (uncontrolled mode). */
-  trigger?: ReactNode;
-  /** Controlled open state — when provided, no trigger is rendered. */
-  open?: boolean;
-  onOpenChange?: (open: boolean) => void;
-  /** Called after a successful save with the new stock summed across active branches. */
-  onAdjusted?: (totalStock: number) => void;
-}

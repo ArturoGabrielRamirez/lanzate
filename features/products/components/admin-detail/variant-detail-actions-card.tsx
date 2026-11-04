@@ -14,11 +14,12 @@ import {
 } from "@/features/global/components/base-card";
 import { Button } from "@/features/global/components/button/button";
 import { ConfirmDialog } from "@/features/global/components/dialog/confirm-dialog";
+import { PopoverDrawer } from "@/features/global/components/popover-drawer/popover-drawer";
 import { CreateBatchDialog } from "@/features/product-expiry/components/create-batch-dialog";
 import { deleteProductAction } from "@/features/products/actions/delete-product.action";
 import { deleteVariantAction } from "@/features/products/actions/delete-variant.action";
+import { StockAdjustForm } from "@/features/products/components/admin-detail/stock-adjust-form";
 import { EditProductForm } from "@/features/products/components/edit-form";
-import { AdjustStockDialog } from "@/features/products/components/inventory/adjust-stock-dialog";
 import { TransferStockDialog } from "@/features/products/components/inventory/transfer-stock-dialog";
 import { EditVariantDialog } from "@/features/products/components/variant-form/edit-variant-dialog";
 import {
@@ -131,16 +132,23 @@ export function VariantDetailActionsCard({
         )}
         {/* Lotes-tracked stock moves through "Cargar lote", never a direct adjustment */}
         {canManageStock && !product.tracksExpiry && product.trackInventory && (
-          <AdjustStockDialog
-            variantId={variant.id}
-            variantLabel={variantLabel}
-            onAdjusted={() => router.refresh()}
+          <PopoverDrawer
+            title={t("products.stockAdjust.title")}
             trigger={
               <Button variant="outline" size="sm" className="justify-start w-full" startIcon={<SlidersHorizontal className="size-3.5" />}>
-                {t("products.inventory.adjust.trigger")}
+                {t("products.stockAdjust.edit")}
               </Button>
             }
-          />
+          >
+            {(close) => (
+              <StockAdjustForm
+                variant={variant}
+                storeId={product.storeId}
+                onAdjusted={() => router.refresh()}
+                onDone={close}
+              />
+            )}
+          </PopoverDrawer>
         )}
         {canManageStock && product.tracksExpiry && (
           <Button

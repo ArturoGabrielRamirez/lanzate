@@ -15,7 +15,7 @@ import { isStockTracked } from '@/features/products/utils/is-stock-tracked';
 export async function adjustInventoryService(
   input: AdjustInventoryInput,
   storeId: string,
-  userId: string,
+  userId: string | null,
 ): Promise<AdjustInventoryResult> {
   const { branch, variant } = await getInventoryAdjustContextData(input.variantId, input.branchId);
 

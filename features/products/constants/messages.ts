@@ -222,7 +222,8 @@ export const PRODUCT_VALIDATION_MESSAGES = {
   PRICE_POSITIVE: 'products.validation.pricePositive',
   PRICE_MAX: 'products.validation.priceMax',
   STOCK_ADJUST_INVALID: 'products.validation.stockAdjustInvalid',
-  STOCK_ADJUST_REASON_TOO_LONG: 'products.validation.stockAdjustReasonTooLong',
+  STOCK_ADJUST_REASON_REQUIRED: 'products.validation.stockAdjustReasonRequired',
+  STOCK_ADJUST_NOTE_TOO_LONG: 'products.validation.stockAdjustNoteTooLong',
 
   // SKU validation
   SKU_FORMAT: 'products.validation.skuFormat',

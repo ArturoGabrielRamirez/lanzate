@@ -24,7 +24,6 @@ import {
   Package,
   Plus,
   ScanLine,
-  SlidersHorizontal,
   Tag,
   Trash2,
   Weight,
@@ -55,7 +54,6 @@ import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
 import { formatCurrency } from "@/features/global/utils/format-currency";
 import { FormStockAdjustButton } from "@/features/products/components/create-form/form-stock-adjust-button";
 import { AttributeNameCombobox } from "@/features/products/components/create-form/steps/attribute-name-combobox";
-import { AdjustStockDialog } from "@/features/products/components/inventory/adjust-stock-dialog";
 import { DIMENSION_UNIT_OPTIONS, WEIGHT_UNIT_OPTIONS } from "@/features/products/constants/physical-units.constants";
 import { useCreateProductContext } from "@/features/products/hooks";
 import { simpleVariantSchema } from "@/features/products/schemas";
@@ -185,7 +183,6 @@ export function OptionsVariantsStep({
   const tConfig = useTranslations("products.create.steps.configurations");
   const tType = useTranslations("products.create.steps.typeSpecific");
   const tForm = useTranslations("global.form");
-  const tAdjust = useTranslations("products.inventory.adjust");
   const { values, setValues, setStepValid } = useCreateProductContext();
   const { variants } = values;
   const { hasVariants, options, variants: variantsList, simpleVariant } = variants;
@@ -914,22 +911,19 @@ export function OptionsVariantsStep({
           <Boxes className="size-3.5 shrink-0" />
           {variant.totalStock}
         </span>
-        {canManageStock && (
-          <AdjustStockDialog
+        {canManageStock && stockAdjust && (
+          <FormStockAdjustButton
             variantId={variant.id}
-            variantLabel={variant.attributeCombination}
-            onAdjusted={(total) => handleUpdateVariant(variant.id, "totalStock", total)}
-            trigger={
-              <Button
-                type="button"
-                variant="outline"
-                size="icon-sm"
-                tooltip={tAdjust("trigger")}
-                aria-label={tAdjust("trigger")}
-              >
-                <SlidersHorizontal className="size-3.5" />
-              </Button>
-            }
+            storeId={stockAdjust.storeId}
+            rows={stockRowsOf(variant.id)}
+            onAdjusted={(_variantId, adjustment) => {
+              const rows = stockRowsOf(variant.id);
+              const next = rows.some((row) => row.branchId === adjustment.branchId)
+                ? rows.map((row) => (row.branchId === adjustment.branchId ? adjustment : row))
+                : [...rows, adjustment];
+              setStockOverrides((previous) => ({ ...previous, [variant.id]: next }));
+              handleUpdateVariant(variant.id, "totalStock", totalOf(next));
+            }}
           />
         )}
         <Button
@@ -1381,12 +1375,20 @@ export function OptionsVariantsStep({
                       endIcon={renderSimpleUnlimitedToggle()}
                     />
                   )}
-                  {simpleHasStock && !tracksExpiry && canManageStock && simpleVariant.id && (
+                  {simpleHasStock && !tracksExpiry && canManageStock && simpleVariant.id && stockAdjust && (
                     <div>
-                      <AdjustStockDialog
+                      <FormStockAdjustButton
                         variantId={simpleVariant.id}
-                        variantLabel={values.basicInfo.name || simpleVariant.sku || ""}
-                        onAdjusted={(total) => simpleVariantMethods.setValue("totalStock", total, { shouldDirty: true })}
+                        storeId={stockAdjust.storeId}
+                        rows={stockRowsOf(simpleVariant.id)}
+                        onAdjusted={(_variantId, adjustment) => {
+                          const rows = stockRowsOf(simpleVariant.id!);
+                          const next = rows.some((row) => row.branchId === adjustment.branchId)
+                            ? rows.map((row) => (row.branchId === adjustment.branchId ? adjustment : row))
+                            : [...rows, adjustment];
+                          setStockOverrides((previous) => ({ ...previous, [simpleVariant.id!]: next }));
+                          simpleVariantMethods.setValue("totalStock", totalOf(next), { shouldDirty: true });
+                        }}
                       />
                     </div>
                   )}

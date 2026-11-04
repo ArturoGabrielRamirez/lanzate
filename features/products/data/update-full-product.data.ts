@@ -47,7 +47,7 @@ async function hasUnitsInStockOrLots(
  * within a single database transaction.
  *
  * Never rewrites stock a variant already has: per-branch stock changes only
- * through "Ajustar stock" (adjustVariantStockService) or lotes. This save can
+ * through "Ajustar stock" (adjustInventoryService) or lotes. This save can
  * only set initial stock where there is none (see the inventory block below).
  *
  * @param actorUserId - recorded on the inventory movements this save writes

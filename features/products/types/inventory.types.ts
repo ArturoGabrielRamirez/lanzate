@@ -1,5 +1,3 @@
-import type { STOCK_ADJUSTMENT_REASONS } from "@/features/products/constants/stock-adjustment.constants";
-
 /**
  * Inventory-related type definitions
  */
@@ -88,9 +86,6 @@ export interface InventoryListContainerProps {
   storeId: string;
 }
 
-/** Why a manual stock adjustment happened (STOCK_ADJUSTMENT_REASONS). */
-export type StockAdjustmentReason = (typeof STOCK_ADJUSTMENT_REASONS)[number];
-
 /**
  * One active branch's stock of a variant, as "Ajustar stock" shows it.
  * `quantity` is null when the branch has no stock row for the variant yet.
@@ -112,36 +107,4 @@ export interface VariantStockOverview {
   /** False when the product or the variant is "Stock ilimitado". */
   trackInventory: boolean;
   branches: VariantBranchStock[];
-}
-
-/** One branch row of an adjustment: what the user saw and what they want. */
-export interface BranchStockAdjustment {
-  branchId: string;
-  /**
-   * Stock the dialog showed (null = no row). A mismatch means it changed
-   * meanwhile and nothing is applied. Undefined skips the check — only for
-   * server-side callers that never showed a number (Navi).
-   */
-  expectedQuantity?: number | null;
-  newQuantity: number;
-}
-
-export interface AdjustVariantStockInput {
-  variantId: string;
-  adjustments: BranchStockAdjustment[];
-  reason: StockAdjustmentReason;
-  note?: string | null;
-}
-
-/** Data-layer input: the already-authorized store and who's adjusting (null = Navi/system). */
-export interface AdjustVariantStockDataInput extends AdjustVariantStockInput {
-  storeId: string;
-  actorUserId: string | null;
-}
-
-/** Per-branch result of an applied adjustment. */
-export interface AppliedStockAdjustment {
-  branchId: string;
-  previousQuantity: number;
-  newQuantity: number;
 }

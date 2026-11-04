@@ -23,11 +23,6 @@ import * as yup from 'yup';
 import { PRODUCT_DEFAULT_STATUS } from '@/features/products/constants';
 import { PRODUCT_VALIDATION_MESSAGES as V } from '@/features/products/constants/messages';
 import {
-  STOCK_ADJUSTMENT_MAX_QUANTITY,
-  STOCK_ADJUSTMENT_NOTE_MAX_LENGTH,
-  STOCK_ADJUSTMENT_REASONS,
-} from '@/features/products/constants/stock-adjustment.constants';
-import {
   nameField,
   descriptionField,
   slugField,
@@ -226,25 +221,6 @@ export const inventoryTransferSchema = yup.object({
   quantity: quantityField
     .required(V.QUANTITY_REQUIRED)
     .min(1, V.QUANTITY_MIN),
-});
-
-/**
- * Adjust Variant Stock Schema — "Ajustar stock" (one row per branch that changed)
- */
-export const adjustVariantStockSchema = yup.object({
-  variantId: yup.string().required(),
-  adjustments: yup
-    .array(
-      yup.object({
-        branchId: yup.string().required(),
-        expectedQuantity: quantityField.nullable().defined(),
-        newQuantity: quantityField.required(V.QUANTITY_REQUIRED).max(STOCK_ADJUSTMENT_MAX_QUANTITY),
-      })
-    )
-    .min(1)
-    .required(),
-  reason: yup.string().oneOf([...STOCK_ADJUSTMENT_REASONS]).required(),
-  note: yup.string().trim().max(STOCK_ADJUSTMENT_NOTE_MAX_LENGTH).nullable().optional(),
 });
 
 /**

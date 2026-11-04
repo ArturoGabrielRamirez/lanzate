@@ -15,6 +15,9 @@ const adjustAction = mock(async (_input: { delta: number; branchId: string }, _s
   message: 'ok',
 }));
 mock.module('@/features/products/actions/adjust-inventory.action', () => ({ adjustInventoryAction: adjustAction }));
+mock.module('@/features/products/actions/get-variant-reserved-at-branch.action', () => ({
+  getVariantReservedAtBranchAction: async () => ({ hasError: false, payload: 0, message: 'ok' }),
+}));
 mock.module('@/features/stores/actions/get-branches.action', () => ({
   getBranchesAction: async () => ({ hasError: false, payload: { data: [{ id: 'b1', name: 'Principal', isMain: true }] } }),
 }));

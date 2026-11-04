@@ -5,8 +5,9 @@
  * Before: saving "Editar producto" deleted every branch's stock row and wrote
  * the form's number (pre-filled with the total of all branches) into the main
  * branch, and a changed SKU on a simple product created a new variant. Now
- * stock changes only through "Ajustar stock" (adjustVariantStockService), which
- * checks what the user saw, the reservation floor, and writes history.
+ * stock changes only through "Ajustar stock" (adjustInventoryService, see
+ * adjust-inventory.integration.test.ts), which checks the reservation floor
+ * and writes history.
  *
  * Against the real dev DB — the adjustment's guarantees are row locks.
  */
@@ -15,37 +16,31 @@ import { Prisma } from '@prisma/client'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, setDefaultTimeout } from 'bun:test'
 
 import { PRODUCT_EXPIRY_ERROR_MESSAGES } from '@/features/product-expiry/constants/messages'
-import { PRODUCT_ERROR_MESSAGES } from '@/features/products/constants/messages'
 import { getVariantStockOverviewData } from '@/features/products/data/get-variant-stock-overview.data'
 import { updateFullProductData } from '@/features/products/data/update-full-product.data'
-import { adjustVariantStockService } from '@/features/products/services/adjust-variant-stock.service'
 import { prisma } from '@/lib/prisma'
 
 setDefaultTimeout(60000)
 
 const OWNER_EMAIL = 'product-stock-edit-test@example.com'
-const OTHER_OWNER_EMAIL = 'product-stock-edit-other@example.com'
 
 let userId: string
 let storeId: string
 let mainBranchId: string
 let northBranchId: string
-let otherStoreBranchId: string
 let productCount = 0
 
 async function cleanup() {
-  for (const email of [OWNER_EMAIL, OTHER_OWNER_EMAIL]) {
-    const store = { owner: { email } }
-    await prisma.inventoryMovement.deleteMany({ where: { branch: { store } } })
-    await prisma.inventoryReservation.deleteMany({ where: { branch: { store } } })
-    await prisma.order.deleteMany({ where: { store } })
-    await prisma.variantInventory.deleteMany({ where: { branch: { store } } })
-    await prisma.productVariant.deleteMany({ where: { product: { store } } })
-    await prisma.product.deleteMany({ where: { store } })
-    await prisma.branch.deleteMany({ where: { store } })
-    await prisma.store.deleteMany({ where: store })
-    await prisma.user.deleteMany({ where: { email } })
-  }
+  const store = { owner: { email: OWNER_EMAIL } }
+  await prisma.inventoryMovement.deleteMany({ where: { branch: { store } } })
+  await prisma.inventoryReservation.deleteMany({ where: { branch: { store } } })
+  await prisma.order.deleteMany({ where: { store } })
+  await prisma.variantInventory.deleteMany({ where: { branch: { store } } })
+  await prisma.productVariant.deleteMany({ where: { product: { store } } })
+  await prisma.product.deleteMany({ where: { store } })
+  await prisma.branch.deleteMany({ where: { store } })
+  await prisma.store.deleteMany({ where: store })
+  await prisma.user.deleteMany({ where: { email: OWNER_EMAIL } })
 }
 
 /** A simple product whose only variant has the given stock per branch (null = no row). */
@@ -112,15 +107,10 @@ beforeAll(async () => {
   const main = await prisma.branch.create({ data: { name: 'Centro', storeId: store.id, isMain: true } })
   const north = await prisma.branch.create({ data: { name: 'Norte', storeId: store.id, isMain: false } })
 
-  const other = await prisma.user.create({ data: { email: OTHER_OWNER_EMAIL, username: 'stock-edit-other', supabaseId: 'stock-edit-other' } })
-  const otherStore = await prisma.store.create({ data: { name: 'Otra', subdomain: 'product-stock-edit-other', ownerId: other.id } })
-  const otherBranch = await prisma.branch.create({ data: { name: 'Ajena', storeId: otherStore.id, isMain: true } })
-
   userId = user.id
   storeId = store.id
   mainBranchId = main.id
   northBranchId = north.id
-  otherStoreBranchId = otherBranch.id
 })
 
 afterAll(async () => {
@@ -248,132 +238,7 @@ describe('updateFullProductData — never rewrites existing stock', () => {
   })
 })
 
-describe('adjustVariantStockService — "Ajustar stock"', () => {
-  it('applies the new stock per branch, creates missing rows and writes one movement each', async () => {
-    const { variantId } = await createProduct({ [mainBranchId]: 5 })
-
-    const applied = await adjustVariantStockService(
-      {
-        variantId,
-        adjustments: [
-          { branchId: mainBranchId, expectedQuantity: 5, newQuantity: 12 },
-          { branchId: northBranchId, expectedQuantity: null, newQuantity: 4 },
-        ],
-        reason: 'STOCK_RECEIVED',
-        note: 'Llegó el proveedor',
-      },
-      storeId,
-      userId
-    )
-
-    expect(applied).toHaveLength(2)
-    expect(await stockByBranch(variantId)).toEqual({ [mainBranchId]: 12, [northBranchId]: 4 })
-    const movements = await prisma.inventoryMovement.findMany({ where: { variantId } })
-    expect(movements.map((m) => m.quantityDelta).sort((a, b) => a - b)).toEqual([4, 7])
-    expect(movements.every((m) => m.type === 'MANUAL_ADJUSTMENT' && m.createdByUserId === userId)).toBe(true)
-    expect(movements[0].metadata).toMatchObject({ reason: 'STOCK_RECEIVED', note: 'Llegó el proveedor' })
-  })
-
-  it('applies nothing when a branch changed since the dialog opened', async () => {
-    const { variantId } = await createProduct({ [mainBranchId]: 5, [northBranchId]: 3 })
-    // A sale took one unit after the dialog showed 3 at Norte
-    await prisma.$executeRaw`UPDATE variant_inventory SET quantity = 2 WHERE variant_id = ${variantId} AND branch_id = ${northBranchId}`
-
-    expect(
-      await rejectionOf(
-        adjustVariantStockService(
-          {
-            variantId,
-            adjustments: [
-              { branchId: mainBranchId, expectedQuantity: 5, newQuantity: 10 },
-              { branchId: northBranchId, expectedQuantity: 3, newQuantity: 6 },
-            ],
-            reason: 'COUNT_CORRECTION',
-          },
-          storeId,
-          userId
-        )
-      )
-    ).toBe(PRODUCT_ERROR_MESSAGES.STOCK_ADJUSTMENT_CONFLICT)
-
-    // All or nothing: Centro wasn't touched either
-    expect(await stockByBranch(variantId)).toEqual({ [mainBranchId]: 5, [northBranchId]: 2 })
-    expect(await prisma.inventoryMovement.count({ where: { variantId } })).toBe(0)
-  })
-
-  it('lets only one of two simultaneous adjustments from the same numbers through', async () => {
-    const { variantId } = await createProduct({ [mainBranchId]: 5 })
-    const adjust = (newQuantity: number) =>
-      adjustVariantStockService(
-        { variantId, adjustments: [{ branchId: mainBranchId, expectedQuantity: 5, newQuantity }], reason: 'COUNT_CORRECTION' },
-        storeId,
-        userId
-      )
-
-    const results = await Promise.allSettled([adjust(8), adjust(9)])
-
-    expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1)
-    expect(await prisma.inventoryMovement.count({ where: { variantId } })).toBe(1)
-  })
-
-  it('blocks lowering stock under what storefront orders hold, but allows raising', async () => {
-    const { variantId } = await createProduct({ [mainBranchId]: 5 })
-    await reserve(variantId, mainBranchId, 3)
-
-    expect(
-      await rejectionOf(
-        adjustVariantStockService(
-          { variantId, adjustments: [{ branchId: mainBranchId, expectedQuantity: 5, newQuantity: 2 }], reason: 'DAMAGE_OR_LOSS' },
-          storeId,
-          userId
-        )
-      )
-    ).toBe(PRODUCT_ERROR_MESSAGES.STOCK_BELOW_RESERVED)
-
-    await adjustVariantStockService(
-      { variantId, adjustments: [{ branchId: mainBranchId, expectedQuantity: 5, newQuantity: 3 }], reason: 'DAMAGE_OR_LOSS' },
-      storeId,
-      userId
-    )
-    expect(await stockByBranch(variantId)).toEqual({ [mainBranchId]: 3 })
-  })
-
-  it('rejects products that track expiry, unlimited stock and branches of another store', async () => {
-    const expiry = await createProduct({ [mainBranchId]: 5 }, { tracksExpiry: true })
-    expect(
-      await rejectionOf(
-        adjustVariantStockService(
-          { variantId: expiry.variantId, adjustments: [{ branchId: mainBranchId, expectedQuantity: 5, newQuantity: 6 }], reason: 'OTHER' },
-          storeId,
-          userId
-        )
-      )
-    ).toBe(PRODUCT_ERROR_MESSAGES.STOCK_MANAGED_BY_EXPIRY)
-
-    const unlimited = await createProduct({}, { trackInventory: false })
-    expect(
-      await rejectionOf(
-        adjustVariantStockService(
-          { variantId: unlimited.variantId, adjustments: [{ branchId: mainBranchId, expectedQuantity: null, newQuantity: 6 }], reason: 'OTHER' },
-          storeId,
-          userId
-        )
-      )
-    ).toBe(PRODUCT_ERROR_MESSAGES.STOCK_UNLIMITED)
-
-    const regular = await createProduct({ [mainBranchId]: 5 })
-    expect(
-      await rejectionOf(
-        adjustVariantStockService(
-          { variantId: regular.variantId, adjustments: [{ branchId: otherStoreBranchId, expectedQuantity: null, newQuantity: 6 }], reason: 'OTHER' },
-          storeId,
-          userId
-        )
-      )
-    ).toBe(PRODUCT_ERROR_MESSAGES.BRANCH_NOT_FOUND)
-    expect(await stockByBranch(regular.variantId)).toEqual({ [mainBranchId]: 5 })
-  })
-
+describe('getVariantStockOverviewData — read model for the stock-adjust screens', () => {
   it('shows every active branch, main first, with what reservations hold', async () => {
     const { variantId } = await createProduct({ [northBranchId]: 4 })
     await reserve(variantId, northBranchId, 1)

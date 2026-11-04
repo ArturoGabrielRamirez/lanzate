@@ -20,7 +20,7 @@ mock.module('@/features/products/data/adjust-inventory.data', () => ({ adjustInv
 
 const { adjustInventoryService } = await import('@/features/products/services/adjust-inventory.service');
 
-const input = { variantId: 'v1', branchId: 'b1', delta: 5, reason: 'llegó mercadería' };
+const input = { variantId: 'v1', branchId: 'b1', delta: 5, reason: 'STOCK_RECEIVED' as const };
 
 beforeEach(() => {
   getContext.mockClear();
