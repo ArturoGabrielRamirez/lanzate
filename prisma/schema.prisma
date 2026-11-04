@@ -270,6 +270,8 @@ enum NotificationType {
   ORDER_EXPIRED_UNITS
   // A sale charged offline arrived with differences: prices, payment, stock (M7)
   ORDER_OFFLINE_WARNINGS
+  // A POS QR MercadoPago payment was approved but no sale was ever created from it (block 1, audit C3)
+  ORPHAN_POS_PAYMENT
 }
 
 model User {

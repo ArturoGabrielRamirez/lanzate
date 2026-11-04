@@ -3894,7 +3894,8 @@
         "BATCH_ADJUSTMENT_REJECTED": "Rechazaron tu reporte de lote en {storeName}: {reason}",
         "BATCH_ADJUSTMENT_APPROVED": "Tu ajuste de lote fue aprobado en {storeName}",
         "ORDER_PAYMENT_ISSUE": "{issue, select, DUPLICATE_PAYMENT {El pedido #{orderNumber} de {storeName} se pagó dos veces por Mercado Pago: devolvé uno de los pagos} AMOUNT_MISMATCH {El pago de Mercado Pago del pedido #{orderNumber} de {storeName} no coincide con el total: revisalo} CURRENCY_MISMATCH {Un pago de Mercado Pago del pedido #{orderNumber} de {storeName} llegó en otra moneda y no se registró} PAID_AFTER_CANCEL {Se pagó por Mercado Pago el pedido #{orderNumber} de {storeName}, que ya estaba cancelado: devolvelo o reactivalo} OVERPAID {El pedido #{orderNumber} de {storeName} quedó cobrado de más por Mercado Pago: devolvé la diferencia} other {Revisá el pago de Mercado Pago del pedido #{orderNumber} de {storeName}}}",
-        "ORDER_PAID": "Se pagó el pedido #{orderNumber} en {storeName}"
+        "ORDER_PAID": "Se pagó el pedido #{orderNumber} en {storeName}",
+        "ORPHAN_POS_PAYMENT": "Entró un pago de Mercado Pago de {amount} por QR de la caja en {storeName}, sin venta registrada (pago #{mpPaymentId})"
       }
     },
     "detailsItem": {

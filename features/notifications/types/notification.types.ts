@@ -51,6 +51,14 @@ export interface ProductCreatedPayload {
   productName: string;
 }
 
+export interface OrphanPosPaymentPayload {
+  storeId: string;
+  storeName: string;
+  mpPaymentId: string;
+  amount: number;
+  approvedAt: string;
+}
+
 export interface BatchAdjustmentSubmittedPayload {
   storeId: string;
   storeName: string;

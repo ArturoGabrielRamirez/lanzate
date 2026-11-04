@@ -3890,7 +3890,8 @@
         "BATCH_ADJUSTMENT_REJECTED": "Your batch report was rejected at {storeName}: {reason}",
         "BATCH_ADJUSTMENT_APPROVED": "Your batch adjustment was approved at {storeName}",
         "ORDER_PAYMENT_ISSUE": "{issue, select, DUPLICATE_PAYMENT {Order #{orderNumber} at {storeName} was paid twice via Mercado Pago: refund one of the payments} AMOUNT_MISMATCH {The Mercado Pago payment of order #{orderNumber} at {storeName} doesn't match the total: review it} CURRENCY_MISMATCH {A Mercado Pago payment of order #{orderNumber} at {storeName} came in another currency and wasn't recorded} PAID_AFTER_CANCEL {Order #{orderNumber} at {storeName} was paid via Mercado Pago after it was cancelled: refund it or reopen it} OVERPAID {Order #{orderNumber} at {storeName} was overcharged via Mercado Pago: refund the difference} other {Review the Mercado Pago payment of order #{orderNumber} at {storeName}}}",
-        "ORDER_PAID": "Order #{orderNumber} was paid at {storeName}"
+        "ORDER_PAID": "Order #{orderNumber} was paid at {storeName}",
+        "ORPHAN_POS_PAYMENT": "A MercadoPago payment of {amount} came in through the POS QR at {storeName} with no sale on record (payment #{mpPaymentId})"
       }
     },
     "detailsItem": {

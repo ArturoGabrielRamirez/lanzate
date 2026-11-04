@@ -45,4 +45,5 @@ export const NOTIFICATION_DISPLAY: Record<NotificationType, { icon: LucideIcon; 
   ORDER_OFFLINE_WARNINGS: { icon: WifiOff, variant: 'warning' },
   ORDER_PAYMENT_ISSUE: { icon: CreditCard, variant: 'warning' },
   ORDER_PAID: { icon: BadgeCheck, variant: 'success' },
+  ORPHAN_POS_PAYMENT: { icon: CreditCard, variant: 'warning' },
 };

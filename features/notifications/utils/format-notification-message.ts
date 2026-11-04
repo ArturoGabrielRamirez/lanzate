@@ -1,3 +1,5 @@
+import { formatCurrency } from '@/features/global/utils/format-currency';
+
 import type { NotificationType } from '@prisma/client';
 import type { useTranslations } from 'next-intl';
 
@@ -44,6 +46,12 @@ export function formatNotificationMessage(
       return t('ORDER_PAYMENT_ISSUE', {
         issue: String(payload.issue ?? 'other'),
         orderNumber: String(payload.orderNumber ?? '?'),
+        storeName: String(payload.storeName ?? '?'),
+      });
+    case 'ORPHAN_POS_PAYMENT':
+      return t('ORPHAN_POS_PAYMENT', {
+        amount: formatCurrency(Number(payload.amount ?? 0)),
+        mpPaymentId: String(payload.mpPaymentId ?? '?'),
         storeName: String(payload.storeName ?? '?'),
       });
     default:
