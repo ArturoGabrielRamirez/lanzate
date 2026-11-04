@@ -12,7 +12,7 @@ export interface DetailsCardProps {
   entityTitle: string;
   entitySubtitle?: string | null;
   metaLabel: string;
-  metaValue: string;
+  metaValue: React.ReactNode;
   children: React.ReactNode;
   className?: string;
   subheaderSlot?: React.ReactNode;
