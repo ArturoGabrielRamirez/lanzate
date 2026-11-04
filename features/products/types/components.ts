@@ -532,9 +532,13 @@ export interface ProductHeroCardProps {
 
 export interface ProductDetailsCardProps {
   product: AdminProductDetail;
+  /** Subdomain of the store: the stock pencil of a product with expiry leads to the batches tab of its detail. */
+  subdomain: string;
   activitySlot?: ReactNode;
   /** The user can edit products: only then are the edit pencils drawn. */
   canEdit: boolean;
+  /** The user can manage stock: only then is the pencil next to the total stock of a simple product drawn. */
+  canManageStock: boolean;
 }
 
 /**

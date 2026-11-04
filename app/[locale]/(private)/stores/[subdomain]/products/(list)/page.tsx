@@ -58,6 +58,9 @@ export default async function ProductListPage({
   // docs/inventory-branch-transfer.md hallazgo 2.
   const canManageStock = accessContext.isOwner || accessContext.permissions?.can_manage_stock === true;
 
+  // The same permission the variants tab asks for to change a price, and the server action checks
+  const canEdit = accessContext.isOwner || accessContext.permissions?.can_update_products === true;
+
   // The store's product limit is governed by the OWNER's plan, never the
   // acting employee's own (unrelated) subscription — same reasoning as
   // create-branch.service.ts (docs/account-store-branch-lifecycle.md §7,
@@ -81,6 +84,7 @@ export default async function ProductListPage({
           storeId={storeId}
           subdomain={subdomain}
           searchParams={resolvedSearchParams}
+          canEdit={canEdit}
           canManageStock={canManageStock}
         />
       </Suspense>
