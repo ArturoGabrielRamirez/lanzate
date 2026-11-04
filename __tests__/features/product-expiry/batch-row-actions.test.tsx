@@ -1,8 +1,8 @@
 /**
  * BatchRowActions, BatchReportChip and BatchReportHint Tests
  *
- * What the person should do with a batch is a button in its row ("Reportar" for an expired or
- * about-to-expire batch with no report, "Revisar y aprobar" for who can approve a pending one), the
+ * What the person can do with a batch is a button in its row ("Reportar" for any active batch with
+ * no pending report, "Revisar y aprobar" for who can approve a pending one), the
  * menu keeps the rest and is not drawn when it would be empty, and everything is offered only to
  * who has the permission: reporting needs `can_manage_stock`, approving needs
  * `can_approve_batch_adjustments`. The chip says a report is pending; the hint explains the next
@@ -73,11 +73,11 @@ describe('BatchRowActions', () => {
     expect(reportButton()).not.toBeNull();
   });
 
-  it('keeps "Reportar" in the menu, not as a button, for a batch that is fine', () => {
+  it('also shows "Reportar" as a button for a batch that is fine (a report covers more than the date), with no empty menu', () => {
     renderRow({ expiryStatus: 'OK' }, { canReport: true, canApprove: false });
 
-    expect(reportButton()).toBeNull();
-    expect(menuButton()).not.toBeNull();
+    expect(reportButton()).not.toBeNull();
+    expect(menuButton()).toBeNull();
   });
 
   it('offers nothing, not even an empty menu, to who cannot report or approve', () => {

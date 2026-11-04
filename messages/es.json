@@ -3211,7 +3211,8 @@
           "expiry": "Vencimiento",
           "variant": "Variante",
           "branch": "Sucursal",
-          "status": "Estado"
+          "status": "Estado",
+          "actions": "Acciones"
         }
       },
       "untrackedPanel": {

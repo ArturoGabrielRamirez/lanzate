@@ -26,10 +26,12 @@ import { Link } from '@/i18n/navigation';
  * The actions of a batch row, in every place a batch is listed (the expiry page, the batches tab
  * of a product), on a computer and on a phone.
  *
- * What the person should do next is a button in the row, not an item of the menu: "Reportar" for
- * an active batch that expired or is about to and has no report, "Revisar y aprobar" for who can
- * approve a report that is waiting. The menu (⋯) keeps the rest, and is not drawn when it would be
- * empty. Each action is offered only to who can do it (see `useExpiryPermissions`).
+ * What the person can do with the batch is a button in the row, not an item of the menu: "Reportar"
+ * on every active batch with no report pending (a loud one when it expired or is about to, a quiet
+ * one otherwise: a report also covers an entry error, a quantity correction or a supplier claim,
+ * which have nothing to do with the date), "Revisar y aprobar" for who can approve a report that is
+ * waiting. The menu (⋯) keeps the rest (history, the claim, the credit), and is not drawn when it
+ * would be empty. Each action is offered only to who can do it (see `useExpiryPermissions`).
  */
 export function BatchRowActions({
   batch,
@@ -88,17 +90,16 @@ export function BatchRowActions({
 
   // What the person does next, as a button in the row
   const showReviewButton = !isClosed && !isOnHold && isPending && isOwnerOrAdmin;
-  const showReportButton = canReport && needsAttention;
+  const showReportButton = canReport && !isClosed && !isOnHold && !pendingAdjustment;
 
   // The menu: what is left once the button took the main action
   const showClaimApproved = !isClosed && isOnHold && !!approvedAdjustment;
   const showResolveHold = !isClosed && isOnHold && isOwnerOrAdmin;
   const showEditReport = !isClosed && !isOnHold && isPending && canReport;
   const showViewApproved = !isOnHold && isApproved;
-  const showReportItem = !isClosed && !isOnHold && !pendingAdjustment && canReport && !needsAttention;
   const showHistory = !!latestAdjustment;
   const hasMenu =
-    showClaimApproved || showResolveHold || showEditReport || showViewApproved || showReportItem || showHistory;
+    showClaimApproved || showResolveHold || showEditReport || showViewApproved || showHistory;
 
   const canOpenReportDialog = !isClosed && !isOnHold && !pendingAdjustment && canReport;
 
@@ -116,7 +117,7 @@ export function BatchRowActions({
         {showReportButton && (
           <Button
             size="sm"
-            variant="outline"
+            variant={needsAttention ? 'default' : 'outline'}
             startIcon={<Flag className="size-4" />}
             onClick={() => setReportOpen(true)}
             className="max-md:flex-1"
@@ -161,14 +162,6 @@ export function BatchRowActions({
                 <DropDrawerItem onClick={openViewApproved}>
                   <ClipboardList className="size-4 mr-2" />
                   {t('actions.viewApproved')}
-                </DropDrawerItem>
-              )}
-
-              {/* Sin hold y sin reporte pendiente: alta de un reporte nuevo (el botón de la fila ya lo ofrece cuando el lote lo necesita) */}
-              {showReportItem && (
-                <DropDrawerItem onClick={() => setReportOpen(true)}>
-                  <Flag className="size-4 mr-2" />
-                  {t('actions.report')}
                 </DropDrawerItem>
               )}
 

@@ -474,7 +474,9 @@ function TrackedProductCardRow({
                       <th className="py-1.5 px-2 text-left font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
                         {t('subColumns.status')}
                       </th>
-                      <th className="py-1.5 px-2" />
+                      <th className="py-1.5 px-2 text-right font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                        {t('subColumns.actions')}
+                      </th>
                     </tr>
                   </thead>
                   <tbody>

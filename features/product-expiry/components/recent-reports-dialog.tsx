@@ -71,7 +71,7 @@ export function RecentReportsDialog({ subdomain, isOwnerOrAdmin, pendingCount = 
 
   return (
     <>
-      <Button type="button" variant="link" onClick={() => setOpen(true)}>
+      <Button type="button" variant="outline" size="sm" onClick={() => setOpen(true)}>
         <ClipboardList className="size-4 mr-2" />
         {t('recentReports.triggerLabel')}
         {pendingCount > 0 && (

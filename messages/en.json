@@ -3202,7 +3202,8 @@
           "expiry": "Expiry",
           "variant": "Variant",
           "branch": "Branch",
-          "status": "Status"
+          "status": "Status",
+          "actions": "Actions"
         }
       },
       "untrackedPanel": {

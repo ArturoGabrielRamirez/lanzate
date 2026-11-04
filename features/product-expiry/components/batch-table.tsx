@@ -100,7 +100,7 @@ export function BatchTable({
     },
     {
       id: 'actions',
-      header: '',
+      header: t('table.actions'),
       accessor: (row) => row.id,
       cell: (_value, row) => (
         <BatchRowActions
