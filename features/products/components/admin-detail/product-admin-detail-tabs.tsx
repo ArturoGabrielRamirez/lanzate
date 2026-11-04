@@ -4,10 +4,11 @@ import { CalendarClock, Package } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { parseAsStringLiteral, useQueryState } from 'nuqs';
-import { useTransition } from 'react';
+import { useRef, useTransition } from 'react';
 import { toast } from 'sonner';
 
 import { Button } from '@/features/global/components/button/button';
+import { useScrollIntoViewOnArrival } from '@/features/global/hooks/use-scroll-into-view-on-arrival';
 import { updateProductAction } from '@/features/products/actions/update-product.action';
 import { PRODUCT_DETAIL_MESSAGES, PRODUCT_DETAIL_TAB_PARAM, PRODUCT_DETAIL_TABS } from '@/features/products/constants';
 import type { ProductAdminDetailTabsProps } from '@/features/products/types/components';
@@ -84,30 +85,37 @@ export function ProductAdminDetailTabs({
     parseAsStringLiteral(Object.values(PRODUCT_DETAIL_TABS)).withDefault(PRODUCT_DETAIL_TABS.VARIANTS),
   );
 
+  // A link that arrives already pointing at a tab (the stock pencil of the products list, for a product
+  // with expiry) lands on the page at the top: bring the tabs into view so the batches do not have to be searched for
+  const tabsRef = useRef<HTMLDivElement>(null);
+  useScrollIntoViewOnArrival(tabsRef, () => new URLSearchParams(window.location.search).has(PRODUCT_DETAIL_TAB_PARAM));
+
   return (
-    <Tabs value={tab} onValueChange={(value) => void setTab(value as typeof tab)}>
-      <TabsList className="w-full justify-start overflow-x-auto rounded-none border-b bg-transparent p-0 h-auto">
-        <TabsTrigger value={PRODUCT_DETAIL_TABS.VARIANTS} className={TRIGGER_CLASS}>
-          <Package className="h-4 w-4 shrink-0" />
-          <span>{t(PRODUCT_DETAIL_MESSAGES.TAB_VARIANTS)}</span>
-        </TabsTrigger>
+    <div ref={tabsRef} className="scroll-mt-24">
+      <Tabs value={tab} onValueChange={(value) => void setTab(value as typeof tab)}>
+        <TabsList className="w-full justify-start overflow-x-auto rounded-none border-b bg-transparent p-0 h-auto">
+          <TabsTrigger value={PRODUCT_DETAIL_TABS.VARIANTS} className={TRIGGER_CLASS}>
+            <Package className="h-4 w-4 shrink-0" />
+            <span>{t(PRODUCT_DETAIL_MESSAGES.TAB_VARIANTS)}</span>
+          </TabsTrigger>
 
-        <TabsTrigger value={PRODUCT_DETAIL_TABS.BATCHES} className={TRIGGER_CLASS}>
-          <CalendarClock className="h-4 w-4 shrink-0" />
-          <span>{t('store.productExpiry.batchesTab')}</span>
-        </TabsTrigger>
-      </TabsList>
+          <TabsTrigger value={PRODUCT_DETAIL_TABS.BATCHES} className={TRIGGER_CLASS}>
+            <CalendarClock className="h-4 w-4 shrink-0" />
+            <span>{t('store.productExpiry.batchesTab')}</span>
+          </TabsTrigger>
+        </TabsList>
 
-      <TabsContent value={PRODUCT_DETAIL_TABS.VARIANTS} className="mt-6">
-        {variantsContent}
-      </TabsContent>
+        <TabsContent value={PRODUCT_DETAIL_TABS.VARIANTS} className="mt-6">
+          {variantsContent}
+        </TabsContent>
 
-      <TabsContent value={PRODUCT_DETAIL_TABS.BATCHES} className="mt-6">
-        {tracksExpiry && batchesContent
-          ? batchesContent
-          : <BatchTabEnableState productId={productId} />
-        }
-      </TabsContent>
-    </Tabs>
+        <TabsContent value={PRODUCT_DETAIL_TABS.BATCHES} className="mt-6">
+          {tracksExpiry && batchesContent
+            ? batchesContent
+            : <BatchTabEnableState productId={productId} />
+          }
+        </TabsContent>
+      </Tabs>
+    </div>
   );
 }
