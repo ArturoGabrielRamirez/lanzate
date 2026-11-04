@@ -44,6 +44,8 @@ export const getVariantAdminDetailData = cache(async function getVariantAdminDet
         },
       },
       inventory: {
+        // M25 (resto): closed branches must not inflate totalStock.
+        where: { branch: { deletedAt: null } },
         include: {
           branch: {
             select: { name: true, isMain: true },

@@ -37,6 +37,8 @@ export const getProductAdminDetailData = cache(async function getProductAdminDet
             },
           },
           inventory: {
+            // M25 (resto): closed branches must not inflate totalStock/branchCount.
+            where: { branch: { deletedAt: null } },
             include: {
               branch: {
                 select: { name: true },
