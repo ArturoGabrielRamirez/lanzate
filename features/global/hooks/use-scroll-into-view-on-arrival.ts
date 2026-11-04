@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, type RefObject } from "react";
+import { useEffect, useState, type RefObject } from "react";
 
-import { SCROLL_ON_ARRIVAL_MAX_MS, SCROLL_ON_ARRIVAL_QUIET_MS } from "@/features/global/constants/scroll-on-arrival.constants";
+import { SCROLL_ON_ARRIVAL_HIGHLIGHT_MS, SCROLL_ON_ARRIVAL_MAX_MS, SCROLL_ON_ARRIVAL_QUIET_MS } from "@/features/global/constants/scroll-on-arrival.constants";
 
 /**
  * useScrollIntoViewOnArrival
@@ -15,13 +15,19 @@ import { SCROLL_ON_ARRIVAL_MAX_MS, SCROLL_ON_ARRIVAL_QUIET_MS } from "@/features
  * section off the screen again. The scroll is instant, a smooth one is cut short by the next change.
  *
  * It stops as soon as the person scrolls, touches or presses a key (it never fights them), or
- * after `SCROLL_ON_ARRIVAL_MAX_MS` at the most. `shouldScroll` is asked once, on mount, in the browser (the
+ * after `SCROLL_ON_ARRIVAL_MAX_MS` at the most. It returns true for `SCROLL_ON_ARRIVAL_HIGHLIGHT_MS` after
+ * arriving, so the page can mark what the link was pointing at (a pulse around a button). `shouldScroll` is asked once, on mount, in the browser (the
  * URL is not known to the server render); when it says no, nothing happens.
  */
-export function useScrollIntoViewOnArrival(ref: RefObject<HTMLElement | null>, shouldScroll: () => boolean) {
+export function useScrollIntoViewOnArrival(ref: RefObject<HTMLElement | null>, shouldScroll: () => boolean): boolean {
+  const [highlighted, setHighlighted] = useState(false);
+
   useEffect(() => {
     const element = ref.current;
     if (!element || !shouldScroll()) return;
+
+    setHighlighted(true);
+    const highlightTimer = window.setTimeout(() => setHighlighted(false), SCROLL_ON_ARRIVAL_HIGHLIGHT_MS);
 
     const scroll = () => element.scrollIntoView({ block: "start", behavior: "instant" });
     scroll();
@@ -48,8 +54,13 @@ export function useScrollIntoViewOnArrival(ref: RefObject<HTMLElement | null>, s
     const maxTimer = window.setTimeout(stop, SCROLL_ON_ARRIVAL_MAX_MS);
     interactions.forEach((name) => window.addEventListener(name, stop, { passive: true }));
 
-    return stop;
+    return () => {
+      stop();
+      window.clearTimeout(highlightTimer);
+    };
     // Only on arrival, not each time the page re-renders
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  return highlighted;
 }

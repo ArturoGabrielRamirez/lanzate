@@ -7,6 +7,7 @@ export {
   BATCH_ADJUSTMENT_PAGE_SIZE,
   VALID_ADJUSTMENT_TYPES,
   STATUS_BADGE_VARIANT,
+  REPORT_TYPE_DESCRIPTION_KEYS,
   STATUS_ORDER,
   STATUS_LEFT_BORDER,
 } from '@/features/product-expiry/constants/defaults';

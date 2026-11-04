@@ -88,10 +88,11 @@ export function ProductAdminDetailTabs({
   // A link that arrives already pointing at a tab (the stock pencil of the products list, for a product
   // with expiry) lands on the page at the top: bring the tabs into view so the batches do not have to be searched for
   const tabsRef = useRef<HTMLDivElement>(null);
-  useScrollIntoViewOnArrival(tabsRef, () => new URLSearchParams(window.location.search).has(PRODUCT_DETAIL_TAB_PARAM));
+  // `arrived` is true for a few seconds after landing: the "Agregar lote" button of the batches tab pulses (see BatchTabContent)
+  const arrived = useScrollIntoViewOnArrival(tabsRef, () => new URLSearchParams(window.location.search).has(PRODUCT_DETAIL_TAB_PARAM));
 
   return (
-    <div ref={tabsRef} className="scroll-mt-24">
+    <div ref={tabsRef} data-arrived={arrived} className="group/arrival scroll-mt-24">
       <Tabs value={tab} onValueChange={(value) => void setTab(value as typeof tab)}>
         <TabsList className="w-full justify-start overflow-x-auto rounded-none border-b bg-transparent p-0 h-auto">
           <TabsTrigger value={PRODUCT_DETAIL_TABS.VARIANTS} className={TRIGGER_CLASS}>
