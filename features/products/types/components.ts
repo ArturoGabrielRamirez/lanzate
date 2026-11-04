@@ -16,7 +16,6 @@ import type {
 } from "@/features/products/types/product-detail.types";
 import type {
   AdminProductDetail,
-  AdminProductInfoData,
   AdminProductVariant,
   AdminVariantDetail,
 } from "@/features/products/types/product-detail.types";

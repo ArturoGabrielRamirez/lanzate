@@ -29,7 +29,7 @@ import { CreateBatchDialog } from '@/features/product-expiry/components/create-b
 import { ExpiryTrackedColumnHeader } from '@/features/product-expiry/components/expiry-tracked-column-header';
 import { RecentReportsDialog } from '@/features/product-expiry/components/recent-reports-dialog';
 import { DEFAULT_EXPIRY_THRESHOLD_DAYS, EXPIRY_ALERT_DAYS_MAX, EXPIRY_ALERT_DAYS_MIN, EXPIRY_TRACKED_ROW_GRID_CLASSNAME, STATUS_BADGE_VARIANT, STATUS_LEFT_BORDER } from '@/features/product-expiry/constants';
-import type { AlertDaysEditorProps, BatchSubRowProps, ExpiryStatus, ExpiryTrackedSectionProps, TrackedProductRow } from '@/features/product-expiry/types';
+import type { AlertDaysEditorProps, BatchSubRowProps, ExpiryStatusBadgeProps, ExpiryTrackedSectionProps, TrackedProductCardRowProps, TrackedProductRow } from '@/features/product-expiry/types';
 import { getVariantDisplayLabel } from '@/features/product-expiry/utils/get-variant-display-label';
 import {
   DropDrawer,
@@ -43,7 +43,7 @@ import {
 import { cn } from '@/features/shadcn/utils/cn';
 import { Link } from '@/i18n/navigation';
 
-function ExpiryStatusBadge({ status }: { status: ExpiryStatus }) {
+function ExpiryStatusBadge({ status }: ExpiryStatusBadgeProps) {
   const t = useTranslations('store.productExpiry.trackedSection.statusLabels');
   return (
     <Badge variant={STATUS_BADGE_VARIANT[status]} size="sm" className="gap-1">
@@ -242,12 +242,7 @@ function TrackedProductCardRow({
   subdomain,
   isOwnerOrAdmin,
   onAddBatch,
-}: {
-  product: TrackedProductRow;
-  subdomain: string;
-  isOwnerOrAdmin: boolean;
-  onAddBatch: (product: TrackedProductRow) => void;
-}) {
+}: TrackedProductCardRowProps) {
   const t = useTranslations('store.productExpiry.trackedSection');
   const [expanded, setExpanded] = useState(true);
 
