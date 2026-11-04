@@ -46,7 +46,8 @@ export function FulfillmentActionButtons({
   const unexpectedError = safeTranslate(tGlobal, 'global.errors.unexpected', 'Ocurrió un error inesperado');
 
   // Handing over an order with expired units nobody confirmed (M10) or not
-  // charged yet (D7): ask, then repeat it with the answers given so far
+  // charged yet (D7, also "making a digital product available" per D9): ask,
+  // then repeat it with the answers given so far
   const [handoverPrompt, setHandoverPrompt] = useState<{
     actionId: string;
     update: Omit<UpdateOrderFulfillmentActionInput, 'fulfillmentId'>;
@@ -268,21 +269,24 @@ export function FulfillmentActionButtons({
 
     if (fulfillment.digitalStatus === "PENDING") {
       return (
-        <Button
-          size="sm"
-          startIcon={<Unlock className="h-4 w-4" />}
-          onClick={() =>
-            handleUpdate(
-              'makeAvailable',
-              { digitalStatus: "AVAILABLE" },
-              'detail.actions.makeAvailableSuccess',
-            )
-          }
-          isLoading={isActionPending('makeAvailable')}
-          disabled={isPending}
-        >
-          {t("detail.actions.makeAvailable")}
-        </Button>
+        <>
+          <Button
+            size="sm"
+            startIcon={<Unlock className="h-4 w-4" />}
+            onClick={() =>
+              handleUpdate(
+                'makeAvailable',
+                { digitalStatus: "AVAILABLE" },
+                'detail.actions.makeAvailableSuccess',
+              )
+            }
+            isLoading={isActionPending('makeAvailable')}
+            disabled={isPending}
+          >
+            {t("detail.actions.makeAvailable")}
+          </Button>
+          {handoverDialog}
+        </>
       );
     }
 

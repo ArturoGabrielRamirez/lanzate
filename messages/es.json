@@ -4026,7 +4026,7 @@
     "detail": {
       "unpaidHandover": {
         "title": "Pedido sin cobrar",
-        "description": "{step, select, IN_TRANSIT {Este pedido no está cobrado: faltan {amount}. ¿Lo despachás igual? El stock se descuenta ahora.} DELIVERED {Este pedido sigue sin cobrar: faltan {amount}. Si el repartidor cobró, cargá el pago antes. ¿Lo marcás entregado igual?} other {Este pedido no está cobrado: faltan {amount}. ¿Lo entregás igual? El stock se descuenta ahora.}}",
+        "description": "{step, select, IN_TRANSIT {Este pedido no está cobrado: faltan {amount}. ¿Lo despachás igual? El stock se descuenta ahora.} DELIVERED {Este pedido sigue sin cobrar: faltan {amount}. Si el repartidor cobró, cargá el pago antes. ¿Lo marcás entregado igual?} AVAILABLE {Este pedido no está cobrado: faltan {amount}. ¿Liberás la descarga igual?} other {Este pedido no está cobrado: faltan {amount}. ¿Lo entregás igual? El stock se descuenta ahora.}}",
         "confirm": "Entregar igual"
       },
       "expiredHandover": {

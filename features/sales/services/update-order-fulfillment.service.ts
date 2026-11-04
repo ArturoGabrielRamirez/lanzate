@@ -31,12 +31,13 @@ const CHARGED_PAYMENT_STATUSES: OrderPaymentStatus[] = ['PAID', 'PARTIALLY_REFUN
  * cancelling a pickup outside cancelling the order. Carrier and tracking only
  * travel with the dispatch.
  *
- * Handing the goods over (dispatching, picked up, delivered) an order that is
- * not fully charged (D7) follows "Envíos/retiros sin pago": off, it's rejected
- * until it's charged; on, it needs confirmUnpaidHandover, is noted on the
- * order, and deducts the stock then — the goods leave now, not when it's paid
- * (a later payment doesn't deduct again). The order is locked first, like
- * charging and cancelling it, so a payment at the same instant can't slip past.
+ * Handing the goods over (dispatching, picked up, delivered, or a digital
+ * product turning available — D9, same rule as D7) an order that is not fully
+ * charged (D7) follows "Envíos/retiros sin pago": off, it's rejected until
+ * it's charged; on, it needs confirmUnpaidHandover, is noted on the order, and
+ * deducts the stock then — the goods leave now, not when it's paid (a later
+ * payment doesn't deduct again). The order is locked first, like charging and
+ * cancelling it, so a payment at the same instant can't slip past.
  */
 export async function updateOrderFulfillmentService(
   input: UpdateOrderFulfillmentInput
@@ -81,7 +82,9 @@ export async function updateOrderFulfillmentService(
       throw new PosOrderError(ORDER_ERROR_MESSAGES.FULFILLMENT_TRANSITION_NOT_ALLOWED);
     }
 
-    const handsOver = transition.to === 'IN_TRANSIT' || transition.to === 'PICKED_UP' || transition.to === 'DELIVERED';
+    // AVAILABLE (D9): a digital product is "handed over" the instant it can be
+    // downloaded, same as a pickup or a delivery leaving the store.
+    const handsOver = transition.to === 'IN_TRANSIT' || transition.to === 'PICKED_UP' || transition.to === 'DELIVERED' || transition.to === 'AVAILABLE';
 
     // 3a. Handing over an order that isn't charged (D7): the store's setting
     // decides, the person confirms, and the stock leaves with the goods

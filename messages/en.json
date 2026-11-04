@@ -4022,7 +4022,7 @@
     "detail": {
       "unpaidHandover": {
         "title": "Order not charged",
-        "description": "{step, select, IN_TRANSIT {This order isn’t charged: {amount} is still due. Dispatch it anyway? Stock is deducted now.} DELIVERED {This order is still not charged: {amount} is due. If the courier collected it, record the payment first. Mark it delivered anyway?} other {This order isn’t charged: {amount} is still due. Hand it over anyway? Stock is deducted now.}}",
+        "description": "{step, select, IN_TRANSIT {This order isn’t charged: {amount} is still due. Dispatch it anyway? Stock is deducted now.} DELIVERED {This order is still not charged: {amount} is due. If the courier collected it, record the payment first. Mark it delivered anyway?} AVAILABLE {This order isn’t charged: {amount} is still due. Unlock the download anyway?} other {This order isn’t charged: {amount} is still due. Hand it over anyway? Stock is deducted now.}}",
         "confirm": "Hand over anyway"
       },
       "expiredHandover": {
