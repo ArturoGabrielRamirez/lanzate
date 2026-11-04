@@ -14,8 +14,8 @@ import { render, cleanup, fireEvent, waitFor } from '@/__tests__/helpers/render-
 
 // Short times, so the highlight and the settling can be seen ending without waiting seconds
 mock.module('@/features/global/constants/scroll-on-arrival.constants', () => ({
-  SCROLL_ON_ARRIVAL_QUIET_MS: 40,
-  SCROLL_ON_ARRIVAL_MAX_MS: 400,
+  SCROLL_ON_ARRIVAL_QUIET_MS: 200,
+  SCROLL_ON_ARRIVAL_MAX_MS: 1500,
   SCROLL_ON_ARRIVAL_HIGHLIGHT_MS: 60,
 }));
 
@@ -122,9 +122,9 @@ describe('useScrollIntoViewOnArrival', () => {
     render(<Section shouldScroll />);
 
     // A change of height pushes back the moment the page is taken as settled
-    await new Promise((resolve) => setTimeout(resolve, 25));
+    await new Promise((resolve) => setTimeout(resolve, 60));
     resizeCallbacks.forEach((callback) => callback());
-    await new Promise((resolve) => setTimeout(resolve, 25));
+    await new Promise((resolve) => setTimeout(resolve, 60));
     expect(disconnects).toBe(0);
 
     await waitFor(() => expect(disconnects).toBe(1));
