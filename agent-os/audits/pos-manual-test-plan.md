@@ -1131,6 +1131,22 @@ Detalle: `agent-os/audits/sales-d9-digital-unpaid-handover.md`.
 
 ---
 
+## Auditoría 2026-10-28 · M29 (resto, digital) — "Hacer disponible" cierra el pedido solo, y "Revocar acceso" no lo reabre
+
+Detalle: `agent-os/audits/sales-m29-digital-revoke-completion.md`.
+
+**Preparación:** un producto digital (`isDigital` prendido, con archivo configurado) de $100, cobrado del todo.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| FF.1 | "Hacer disponible" cierra el pedido solo | Vendé el producto digital cobrado del todo. En el pedido, tocá "Hacer disponible" | El pedido pasa a "Completado" en el listado y en el detalle, sin ninguna acción más (ya no es "Pagar después", es que no queda nada por hacer) | |
+| FF.2 | El botón "Revocar acceso" sigue ahí | Sobre el pedido de FF.1, ya "Completado" | El botón "Revocar acceso" sigue visible (antes del arreglo, un pedido completado no mostraba ninguna acción) | |
+| FF.3 | Revocar acceso no reabre el pedido | Tocá "Revocar acceso" y confirmá | El acceso queda "Revocado"; el pedido **sigue** "Completado" en el listado y el detalle, no vuelve a "Abierto" | |
+| FF.4 | Ni cancelar ni anular un pago funcionan después de revocar | Sobre el pedido de FF.3, intentá cancelar el pedido o anular el pago | Los dos se rechazan: el pedido ya está completado (mismo comportamiento que cualquier venta física ya entregada) | |
+| FF.5 | "Deshacer retiro/entrega" no aparece para un digital | Sobre cualquier pedido digital ya "Disponible" (antes de revocar) | No aparece el botón "Deshacer retiro/entrega" — solo "Revocar acceso" | |
+
+---
+
 ## Cruce POS ↔ tienda online
 
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |

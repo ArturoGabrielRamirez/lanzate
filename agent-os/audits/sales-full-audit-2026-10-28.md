@@ -98,7 +98,6 @@ Los bajos son una línea cada uno y empiezan con el ícono de su estado.
 
 | Punto | Qué falta |
 |---|---|
-| M29 | ⏳ Un producto digital revocado deja el pedido abierto para siempre. |
 | M5, M21, M29 | ⏳ Limpieza: sacar `QUOTE` y sus columnas del schema; garantía en la base del `@@unique` de medios de pago; `validateFulfillmentSubStatus` sin uso. |
 | Bajos | 20 pendientes. Ver la sección de bajos. |
 
@@ -956,7 +955,7 @@ Lo bueno: el token del vendedor se usa solo en el servidor, por tienda y sin cac
 >
 > **Notas:**
 > - ✅ **Decisión D7, resuelto (2026-11-03):** marcar "retirado" o "entregado" ahora mira si el pedido está cobrado, en `updateOrderFulfillmentService` (candado + chequeo, no en la tabla pura de `fulfillment-transitions.ts`). Cierra el bajo "una venta sin cobrar se puede marcar retirada". Ver D7.
-> - ⏳ **Hallazgo (de `sales-m29-fulfillment-transitions.md`, verificado 2026-10-31):** revocar un producto digital deja su entrega `CANCELLED` (`fulfillment-transitions.ts:43-44`), y el pedido no se cierra nunca porque solo se completa con todas las entregas `COMPLETED` (`maybe-complete-order-lifecycle.data.ts:37`). Ya pasaba antes.
+> - ✅ **Hecho (2026-11-04, `sales-m29-digital-revoke-completion.md`):** el hallazgo era más amplio de lo que decía esta nota — ningún pedido digital llegaba nunca a `COMPLETED`, revocado o no. Se resolvió de raíz (opción b): "Hacer disponible" (`PENDING → AVAILABLE`) pasa a ser el paso terminal de un digital (`status: COMPLETED`, no `IN_PROGRESS`), y "Revocar acceso" se separó en su propio servicio (`revokeDigitalAccessService`, mismo molde que `undoOrderHandoverService`) que actúa sobre ese estado terminal sin reabrir el pedido — revocar es una decisión de control de acceso, no una reversión de la venta. `maybeCompleteOrderLifecycle` también aprende a no bloquearse con un digital `CANCELLED`/`REVOKED`/`EXPIRED` en un pedido mixto. De paso se corrigió, defensivamente, un hallazgo de D9 (ver su nota abajo): `resolve-fulfillment-state.ts` no tenía un caso para `DIGITAL` pagado al instante (hoy inalcanzable desde el POS, el schema solo acepta retiro/envío).
 > - ⏳ **Limpieza:** `validateFulfillmentSubStatus` (`validate-fulfillment-substatus.service.ts`) ya no se usa en ningún camino; sigue exportado.
 > - ⏳ **Decisión operativa (2026-10-31):** la tabla de pasos (`fulfillment-transitions.ts:26-41`) solo avanza. Hay dos casos de todos los días sin camino:
 >   - **un "retirado" o "entregado" marcado por error** no se puede deshacer, y el pedido ya quedó completado;
@@ -1183,7 +1182,7 @@ Antes **no**: ganaba la que deja el precio más bajo (`compute-effective-price.t
 > **Notas:**
 > - ℹ️ **No es la auditoría original:** este punto no tenía letra el 2026-10-28; nace de una nota dentro de D7 ("fuera de D7 — productos digitales", anotada el 2026-11-01) y se abre como D9 porque D8 ya estaba decidido.
 > - ℹ️ **Verificado al planificar:** hoy no existe ninguna pantalla de "mis compras / descargar" para el comprador — `getDownloadUrlAction` no lo llama nadie. El agujero de pago en la transición de todas formas se cerró por consistencia con D7 y porque es la pieza que el día de mañana conecta con una descarga real.
-> - ⏳ **Hallazgo (2026-11-04), fuera de D9:** una venta de POS de un digital pagado al instante nunca puede "hacerse disponible" — `resolve-fulfillment-state.ts` no tiene un caso especial para `fulfillmentType === 'DIGITAL'`, lo trata como un retiro instantáneo y lo deja `status: 'COMPLETED'` de entrada (mientras `digitalStatus` queda en `PENDING`), así que ya no pasa el filtro `OPEN_STATUSES` de `resolveFulfillmentTransition` y el botón "Hacer disponible" no vuelve a aparecer. No es sobre pagar antes de liberar (lo que resuelve D9); es sobre si el POS necesita un flujo de digital distinto al de retiro. Relacionado con M29 (digital): ver también `sales-m29-digital-revoke-completion.md`, sin implementar, sobre que un pedido digital tampoco cierra solo.
+> - ✅ **Hallazgo (2026-11-04), fuera de D9, resuelto (2026-11-04, `sales-m29-digital-revoke-completion.md`):** una venta de POS de un digital pagado al instante nunca podía "hacerse disponible" — `resolve-fulfillment-state.ts` no tenía un caso especial para `fulfillmentType === 'DIGITAL'` y lo trataba como un retiro instantáneo. Se corrigió defensivamente (una rama más en el `checkoutMode === 'PAID'`, igual a como ya lo trata `STOREFRONT`) — sigue sin ser alcanzable desde el POS real hoy: `posOrderSchema` solo acepta `fulfillmentType` `PICKUP`/`DELIVERY`, ninguna pantalla ofrece "Digital". No es sobre pagar antes de liberar (lo que resuelve D9), es sobre si el POS necesita un flujo de digital distinto al de retiro — habilitar esa venta sigue siendo trabajo nuevo, no parte de este arreglo.
 > - 🧪 **Falta probar:** manual, sección D9 (`pos-manual-test-plan.md`).
 
 ## Orden sugerido de arreglos
@@ -1197,7 +1196,7 @@ Antes **no**: ganaba la que deja el precio más bajo (`compute-effective-price.t
 > 5. ✅ **Bloque 3, reservas y concurrencia:** C4 (vencimiento de reservas), M1, M2, M4, M23 y límite de pedidos o captcha (`sales-block3-reservations-and-abuse.md`). 🧪 Falta la prueba manual.
 > 6. ✅ **Lotes:** A7, A8, A9 y A10, y después M9-M14. 🧪 Falta la prueba manual.
 > 7. ✅ **A1-MP, devoluciones parciales por Mercado Pago** (agregado 2026-10-31): fases 1, 2 y 3. 🧪 Falta la prueba manual y en sandbox.
-> 8. ⏳ **El resto**, por impacto en el negocio. Ya hechos: M3, M4 (resto, 2026-11-04), M5-M8, M15-M17, M20-M22, M25, M27-M32, D5, D6, D7, D9 y M29 (resto, 2026-11-03). Quedan los bajos (ver "Qué queda" en el Tablero).
+> 8. ⏳ **El resto**, por impacto en el negocio. Ya hechos: M3, M4 (resto, 2026-11-04), M5-M8, M15-M17, M20-M22, M25, M27-M32, D5, D6, D7, D9 y M29 (resto, 2026-11-03 y 2026-11-04). Quedan los bajos (ver "Qué queda" en el Tablero).
 
 Lista original (2026-10-28):
 

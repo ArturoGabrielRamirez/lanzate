@@ -79,7 +79,7 @@ Auditoría: `sales-full-audit-2026-10-28.md`, M29.
 ### Fuera de alcance
 
 - Marcar retirado o entregado antes de cobrar (punto bajo de la auditoría): hay que decidir qué pasa con el pago contra entrega.
-- Un digital revocado deja el envío `CANCELLED` y el pedido no se cierra nunca: pasaba antes también.
+- ~~Un digital revocado deja el envío `CANCELLED` y el pedido no se cierra nunca: pasaba antes también.~~ **Resuelto (2026-11-04, `sales-m29-digital-revoke-completion.md`):** de raíz — "Hacer disponible" pasa a ser el paso terminal de un digital (`status: COMPLETED`), y "Revocar acceso" se separó en su propio servicio que no reabre el pedido. `maybeCompleteOrderLifecycle` tampoco se bloquea con un digital revocado en un pedido mixto.
 - `validateFulfillmentSubStatus` ya no se usa en este camino; queda exportado.
 
 ---
