@@ -1,10 +1,11 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, Check, Loader2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/features/global/components/button/button";
 import { CancelButton } from "@/features/global/components/button/cancel-button";
+import { Spinner } from "@/features/global/components/spinner/spinner";
 import type { StepNavigationProps } from "@/features/global/types";
 import {
   Tooltip,
@@ -118,7 +119,7 @@ export function StepNavigation({
             >
               {isSubmitting ? (
                 <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  <Spinner size="sm" className="mr-2" />
                   {t('processing')}
                 </>
               ) : isLastStep ? (

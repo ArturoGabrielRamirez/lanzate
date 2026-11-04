@@ -32,8 +32,8 @@ const { sendContactMessageAction } = await import(
 const { sendSupportReplyAction } = await import(
   '@/features/landing/actions/send-support-reply.action'
 );
-const { EMAIL_SUPPORT } = await import('@/features/global/constants/email.constants');
-const { LANZATE_URL } = await import('@/features/global/components/email-templates/constants');
+const { EMAIL_SUPPORT, EMAIL_SUPPORT_RECIPIENTS } = await import('@/features/global/constants/email.constants');
+const { APP_URL } = await import('@/features/global/components/email-templates/constants');
 import { render } from '@react-email/render';
 
 import { ContactNotificationEmail } from '@/features/global/components/email-templates/ContactNotificationEmail';
@@ -79,8 +79,9 @@ describe('End-to-end: contact form → email dispatch', () => {
     expect(mockSend).toHaveBeenCalledTimes(1);
     const callArg = mockSend.mock.calls[0][0] as Record<string, unknown>;
 
-    // Recipient must be the support address
-    expect(callArg.to).toBe(EMAIL_SUPPORT);
+    // Recipients are the support address, plus SUPPORT_ADMIN_EMAIL when that env var is set
+    expect(callArg.to).toEqual(EMAIL_SUPPORT_RECIPIENTS);
+    expect(callArg.to).toContain(EMAIL_SUPPORT);
 
     // reply_to must be the user's email so agents can reply from their client
     expect(callArg.reply_to).toBe('ana@example.com');
@@ -196,7 +197,7 @@ describe('base64url encode → decode round-trip', () => {
     expect(hrefMatch).toBeTruthy();
 
     const replyUrl = hrefMatch![1];
-    const dataParam = replyUrl.replace(`${LANZATE_URL}/en/reply?data=`, '');
+    const dataParam = replyUrl.replace(`${APP_URL}/en/reply?data=`, '');
 
     // Simulate what the server does in ReplyPage
     const decoded = JSON.parse(Buffer.from(dataParam, 'base64url').toString());
@@ -221,7 +222,7 @@ describe('base64url encode → decode round-trip', () => {
     expect(hrefMatch).toBeTruthy();
 
     const replyUrl = hrefMatch![1];
-    const dataParam = replyUrl.replace(`${LANZATE_URL}/en/reply?data=`, '');
+    const dataParam = replyUrl.replace(`${APP_URL}/en/reply?data=`, '');
 
     // URL param must be safe (no + or / which could break URL parsing)
     expect(dataParam).not.toContain('+');
@@ -243,7 +244,7 @@ describe('base64url encode → decode round-trip', () => {
 
     const html = await render(ContactNotificationEmail(originalData));
     const hrefMatch = html.match(/href="([^"]*reply\?data=[^"]*)"/);
-    const dataParam = hrefMatch![1].replace(`${LANZATE_URL}/en/reply?data=`, '');
+    const dataParam = hrefMatch![1].replace(`${APP_URL}/en/reply?data=`, '');
 
     // Simulate what ReplyPage does: Buffer.from(dataParam, 'base64url')
     const decoded = JSON.parse(Buffer.from(dataParam, 'base64url').toString());

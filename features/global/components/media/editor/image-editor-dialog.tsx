@@ -2,7 +2,8 @@
 
 import { Crop } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect } from 'react'
+import { toast } from 'sonner'
 
 import {
   Dialog,
@@ -13,7 +14,9 @@ import {
 import { BackgroundRemoverView } from '@/features/global/components/media/editor/background-remover-view'
 import { CropView } from '@/features/global/components/media/editor/crop-view'
 import { NonDestructiveCropView } from '@/features/global/components/media/editor/non-destructive-crop-view'
+import { Spinner } from '@/features/global/components/spinner/spinner'
 import type { CropCoords, ImageEditorDialogProps } from '@/features/global/types/media.types'
+import { fetchAsFile } from '@/features/global/utils/media/fetch-as-file'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/features/shadcn/components/ui/tabs'
 import { cn } from '@/features/shadcn/utils/cn'
 
@@ -28,6 +31,12 @@ import { cn } from '@/features/shadcn/utils/cn'
  *   `enableNonDestructiveCrop` is true (or defaults to true when `imageUrl` is set).
  *   Renders `NonDestructiveCropView` and calls `onCropCoordsComplete(coords)` on confirm.
  *   The original URL is never modified; only coordinates are emitted.
+ *
+ * - "frame + background" (an image that is already uploaded): when `imageUrl` comes with
+ *   `enableBackgroundRemoval`, two tabs are shown. "Encuadre" is the non-destructive crop above
+ *   (coordinates only, the file is untouched); "Quitar fondo" downloads the image (or uses
+ *   `imageFile` when given) and, on confirm, calls `onEditComplete` with the new file so the
+ *   caller replaces the old one.
  *
  * Tabs (destructive path — unaffected by non-destructive mode):
  * - "Recortar" (always shown when enableCrop is true)
@@ -80,15 +89,21 @@ export function ImageEditorDialog({
   onCropCoordsComplete,
 }: ImageEditorDialogProps) {
   const t = useTranslations('media.imageEditor')
+  const tField = useTranslations('media.mediaField')
 
   // Non-destructive mode is active when imageUrl is provided and not explicitly disabled.
   const isNonDestructiveMode = Boolean(imageUrl) && (enableNonDestructiveCrop !== false)
 
-  const showBothTabs = !isNonDestructiveMode && enableCrop && enableBackgroundRemoval
+  // An image that is already uploaded: frame it (coordinates) or remove its background (new file)
+  const isFrameAndBgMode = isNonDestructiveMode && enableBackgroundRemoval
+
+  const showBothTabs = isFrameAndBgMode || (!isNonDestructiveMode && enableCrop && enableBackgroundRemoval)
 
   const [activeTab, setActiveTab] = useState<'crop' | 'bg-removal'>('crop')
   // The file that flows from crop into BG removal (starts as the original)
   const [activeFile, setActiveFile] = useState<File | null>(null)
+  // The image downloaded from imageUrl, for the background removal of an uploaded image
+  const [downloadedFile, setDownloadedFile] = useState<File | null>(null)
 
   // Reset state when dialog opens/closes
   const handleOpenChange = useCallback(
@@ -96,6 +111,7 @@ export function ImageEditorDialog({
       if (!nextOpen) {
         setActiveTab('crop')
         setActiveFile(null)
+        setDownloadedFile(null)
       }
       onOpenChange(nextOpen)
     },
@@ -139,10 +155,31 @@ export function ImageEditorDialog({
     handleOpenChange(false)
   }, [handleOpenChange])
 
-  const fileForBg = activeFile ?? imageFile
+  const fileForBg = activeFile ?? imageFile ?? downloadedFile
   const fileForCrop = imageFile
 
-  const title = isNonDestructiveMode
+  // The file to remove the background from is downloaded the first time its tab is opened
+  useEffect(() => {
+    if (!open || !isFrameAndBgMode || activeTab !== 'bg-removal' || fileForBg || !imageUrl) return
+
+    let cancelled = false
+    fetchAsFile(imageUrl)
+      .then((file) => {
+        if (!cancelled) setDownloadedFile(file)
+      })
+      .catch((err) => {
+        console.error('ImageEditorDialog: could not download the image', err)
+        if (cancelled) return
+        toast.error(tField('editLoadFailed'))
+        setActiveTab('crop')
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [open, isFrameAndBgMode, activeTab, fileForBg, imageUrl, tField])
+
+  const title = (isNonDestructiveMode && !isFrameAndBgMode)
     ? t('titleCrop')
     : showBothTabs
       ? t('titleEdit')
@@ -175,7 +212,7 @@ export function ImageEditorDialog({
           {open && (
             <>
               {/* ── Non-destructive crop mode ───────────────────────────── */}
-              {isNonDestructiveMode && imageUrl ? (
+              {isNonDestructiveMode && !isFrameAndBgMode && imageUrl ? (
                 <NonDestructiveCropView
                   src={imageUrl}
                   aspectRatio={aspectRatio}
@@ -191,30 +228,46 @@ export function ImageEditorDialog({
                   onValueChange={(v) => setActiveTab(v as 'crop' | 'bg-removal')}
                 >
                   <TabsList className="grid w-full grid-cols-2 mb-4 shrink-0">
-                    <TabsTrigger value="crop">{t('tabCrop')}</TabsTrigger>
+                    <TabsTrigger value="crop">{isFrameAndBgMode ? t('tabFrame') : t('tabCrop')}</TabsTrigger>
                     <TabsTrigger value="bg-removal" disabled={!enableBackgroundRemoval}>
                       {t('tabBgRemoval')}
                     </TabsTrigger>
                   </TabsList>
 
                   <TabsContent value="crop" className="flex-1 min-h-0 flex flex-col">
-                    {fileForCrop && (
-                      <CropView
-                        file={fileForCrop}
+                    {isFrameAndBgMode && imageUrl ? (
+                      <NonDestructiveCropView
+                        src={imageUrl}
                         aspectRatio={aspectRatio}
-                        onComplete={handleCropComplete}
+                        initialCoords={initialCropCoords ?? undefined}
+                        onComplete={handleCropCoordsComplete}
                         onCancel={handleCancel}
                       />
+                    ) : (
+                      fileForCrop && (
+                        <CropView
+                          file={fileForCrop}
+                          aspectRatio={aspectRatio}
+                          onComplete={handleCropComplete}
+                          onCancel={handleCancel}
+                        />
+                      )
                     )}
                   </TabsContent>
 
                   <TabsContent value="bg-removal" className="flex-1 min-h-0 flex flex-col">
-                    {fileForBg && (
+                    {fileForBg ? (
                       <BackgroundRemoverView
                         file={fileForBg}
                         onComplete={handleBgComplete}
                         onCancel={handleCancel}
                       />
+                    ) : (
+                      isFrameAndBgMode && (
+                        <div className="flex flex-1 items-center justify-center">
+                          <Spinner size="lg" className="text-primary" />
+                        </div>
+                      )
                     )}
                   </TabsContent>
                 </Tabs>

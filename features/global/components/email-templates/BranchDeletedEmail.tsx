@@ -1,20 +1,12 @@
 import {
-  Html,
-  Head,
-  Preview,
-  Body,
-  Container,
   Section,
-  Heading,
   Text,
-  Tailwind,
   Link,
 } from '@react-email/components';
 import * as React from 'react';
 
-import { EmailFooter } from '@/features/global/components/email-templates/EmailFooter';
-import { EmailHeader } from '@/features/global/components/email-templates/EmailHeader';
 import { BRAND_COLOR, LANZATE_URL } from '@/features/global/components/email-templates/constants';
+import { EmailLayout } from '@/features/global/components/email-templates/EmailLayout';
 import type { BranchDeletedEmailProps } from '@/features/global/types/email.types';
 
 /**
@@ -34,64 +26,52 @@ export function BranchDeletedEmail({
   stockResolutionType,
 }: BranchDeletedEmailProps) {
   return (
-    <Html lang="es">
-      <Head />
-      <Preview>Se archivó la sucursal {branchName} en {storeName}</Preview>
-      <Tailwind>
-        <Body className="bg-black text-gray-100 font-sans p-4">
-          <Container className="bg-[#1a1a1a] p-8 rounded-xl max-w-lg border border-[#2a2a2a]">
-            {/* Header */}
-            <EmailHeader subtitle="Sucursal archivada" />
+    <EmailLayout preview={`Se archivó la sucursal ${branchName} en ${storeName}`} subtitle="Sucursal archivada">
 
-            {/* Branch name highlight */}
-            <Section
-              className="bg-[#0f0f0f] p-5 rounded-lg border border-[#2a2a2a] mb-6 text-center"
-              style={{ borderLeft: `4px solid ${BRAND_COLOR}` }}
-            >
-              <Text className="text-xs text-gray-400 m-0 mb-1">Sucursal archivada</Text>
-              <Text className="text-2xl font-bold m-0" style={{ color: BRAND_COLOR }}>
-                {branchName}
-              </Text>
-            </Section>
+      {/* Branch name highlight */}
+      <Section
+        className="bg-[#141110] p-5 rounded-sm border border-[#302824] mb-6 text-center"
+        style={{ borderLeft: `4px solid ${BRAND_COLOR}` }}
+      >
+        <Text className="text-xs text-gray-400 m-0 mb-1">Sucursal archivada</Text>
+        <Text className="text-2xl font-bold m-0" style={{ color: BRAND_COLOR }}>
+          {branchName}
+        </Text>
+      </Section>
 
-            {/* Body */}
-            <Section className="mb-6">
-              <Text className="text-gray-100 leading-relaxed mb-4">
-                Se archivó la sucursal <strong style={{ color: BRAND_COLOR }}>{branchName}</strong> de tu
-                tienda <span style={{ color: BRAND_COLOR }}>{storeName}</span>.
-              </Text>
-              {deletedByEmail ? (
-                <Text className="text-gray-300 leading-relaxed mb-4">
-                  Fue archivada por un empleado de tu equipo (<span style={{ color: BRAND_COLOR }}>{deletedByEmail}</span>) con
-                  permiso para gestionar sucursales — no por vos.
-                </Text>
-              ) : null}
-              {stockResolutionType === 'transfer' ? (
-                <Text className="text-gray-300 leading-relaxed mb-4">
-                  El stock que tenía se transfirió a otra sucursal.
-                </Text>
-              ) : stockResolutionType === 'discard' ? (
-                <Text className="text-gray-300 leading-relaxed mb-4">
-                  El stock que tenía se descartó, según se eligió al archivarla.
-                </Text>
-              ) : null}
-              <Text className="text-gray-300 leading-relaxed">
-                Esta acción es permanente — no existe una forma de reabrir una sucursal archivada.
-                Sus pedidos, pagos y movimientos de inventario se conservan por motivos legales y
-                de facturación, pero deja de recibir operaciones nuevas. Entrá a tu panel de
-                control en{' '}
-                <Link href={LANZATE_URL} className="text-[#e56c43] font-medium">
-                  lanzate.app
-                </Link>{' '}
-                si no reconocés este cambio.
-              </Text>
-            </Section>
-
-            <EmailFooter />
-          </Container>
-        </Body>
-      </Tailwind>
-    </Html>
+      {/* Body */}
+      <Section className="mb-6">
+        <Text className="text-gray-100 leading-relaxed mb-4">
+          Se archivó la sucursal <strong style={{ color: BRAND_COLOR }}>{branchName}</strong> de tu
+          tienda <span style={{ color: BRAND_COLOR }}>{storeName}</span>.
+        </Text>
+        {deletedByEmail ? (
+          <Text className="text-gray-300 leading-relaxed mb-4">
+            Fue archivada por un empleado de tu equipo (<span style={{ color: BRAND_COLOR }}>{deletedByEmail}</span>) con
+            permiso para gestionar sucursales — no por vos.
+          </Text>
+        ) : null}
+        {stockResolutionType === 'transfer' ? (
+          <Text className="text-gray-300 leading-relaxed mb-4">
+            El stock que tenía se transfirió a otra sucursal.
+          </Text>
+        ) : stockResolutionType === 'discard' ? (
+          <Text className="text-gray-300 leading-relaxed mb-4">
+            El stock que tenía se descartó, según se eligió al archivarla.
+          </Text>
+        ) : null}
+        <Text className="text-gray-300 leading-relaxed">
+          Esta acción es permanente — no existe una forma de reabrir una sucursal archivada.
+          Sus pedidos, pagos y movimientos de inventario se conservan por motivos legales y
+          de facturación, pero deja de recibir operaciones nuevas. Entrá a tu panel de
+          control en{' '}
+          <Link href={LANZATE_URL} className="text-[#fa6c4b] font-medium">
+            lanzate.app
+          </Link>{' '}
+          si no reconocés este cambio.
+        </Text>
+      </Section>
+    </EmailLayout>
   );
 }
 

@@ -1,6 +1,6 @@
-import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
+import { notFoundOrThrow } from "@/features/global/utils/not-found-or-throw";
 import { getProductAdminDetailAction } from "@/features/products/actions/get-product-admin-detail.action";
 import { ProductStatusTimeline } from "@/features/products/components/admin-detail/product-status-timeline";
 import { PRODUCT_DETAIL_MESSAGES } from "@/features/products/constants";
@@ -17,7 +17,7 @@ export async function ProductAdminTimelineFetcher({
     getTranslations(),
   ]);
 
-  if (result.hasError || !result.payload) notFound();
+  if (result.hasError || !result.payload) notFoundOrThrow(result);
 
   const product = result.payload;
   const allItems = deriveProductTimelineItems(product);

@@ -48,6 +48,33 @@ export async function requireStoreAccess(
 }
 
 /**
+ * Page guard that keeps "no permission" apart from "not found".
+ * Calls notFound() when the store does not exist, is closed, or the user is not part of it
+ * (nothing is revealed to strangers). When the person does belong to the store but lacks
+ * `requiredPermission`, it returns `hasPermission: false` so the page can show the
+ * "Sin acceso" screen (StoreAccessDenied) instead of a misleading 404.
+ *
+ * @param subdomain - The store subdomain from the route params
+ * @param userId - The authenticated user's database ID
+ * @param requiredPermission - Permission key; owners always have it
+ */
+export async function checkStoreAccess(
+  subdomain: string,
+  userId: string,
+  requiredPermission: keyof StoreEmployeePermissions,
+): Promise<{ accessContext: StoreAccessContext; hasPermission: boolean }> {
+  const accessContext = await getStoreAccessContextData(subdomain.toLowerCase(), userId);
+
+  if (!accessContext) notFound();
+  if (accessContext.store.deletedAt) notFound();
+
+  return {
+    accessContext,
+    hasPermission: accessContext.isOwner || Boolean(accessContext.permissions[requiredPermission]),
+  };
+}
+
+/**
  * Server action guard — resolves by store ID.
  * Throws Error (caught by actionWrapper) instead of notFound().
  * Also rejects mutations on disabled stores (non-owners) and closed stores (everyone).

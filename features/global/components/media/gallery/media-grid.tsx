@@ -2,7 +2,8 @@
 
 import { MediaItem } from '@/features/global/components/media/gallery/media-item'
 import { MediaUploadZone } from '@/features/global/components/media/gallery/media-upload-zone'
-import type { MediaGridProps } from '@/features/global/types/media.types'
+import type { MediaGridProps, MediaItem as MediaItemData } from '@/features/global/types/media.types'
+import { canEditMediaItem } from '@/features/global/utils/media/can-edit-media-item'
 
 interface MediaGridExtendedProps extends MediaGridProps {
   onFilesSelected?: (files: File[]) => void
@@ -10,21 +11,21 @@ interface MediaGridExtendedProps extends MediaGridProps {
   accept?: string[]
   maxItems?: number
   uploadProgress?: Record<string, number>
-  /** Called when the user clicks the crop icon button on an uploaded image. */
-  onCrop?: (id: string) => void
+  /** Which items get the edit button. By default the ones the editor can open (canEditMediaItem). */
+  canEdit?: (item: MediaItemData) => boolean
 }
 
 /**
  * MediaGrid — responsive grid of MediaItem thumbnails with an upload zone appended.
  *
- * Delegates all actions (remove, edit, reorder, primary, crop) to parent via callbacks.
+ * Delegates all actions (remove, edit, reorder, primary) to parent via callbacks.
  * The upload zone is shown at the end unless maxItems is reached.
  */
 export function MediaGrid({
   items,
   onRemove,
   onEdit,
-  onCrop,
+  canEdit = canEditMediaItem,
   onReorder,
   onSetPrimary,
   columns = 3,
@@ -57,8 +58,7 @@ export function MediaGrid({
           disabled={disabled}
           uploadProgress={uploadProgress[item.id]}
           onRemove={onRemove ? () => onRemove(item.id) : undefined}
-          onEdit={onEdit ? () => onEdit(item.id) : undefined}
-          onCrop={onCrop ? () => onCrop(item.id) : undefined}
+          onEdit={onEdit && canEdit(item) ? () => onEdit(item.id) : undefined}
           onSetPrimary={onSetPrimary ? () => onSetPrimary(item.id) : undefined}
           onMoveUp={
             onReorder && index > 0 ? () => onReorder(index, index - 1) : undefined

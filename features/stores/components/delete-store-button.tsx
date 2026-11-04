@@ -1,6 +1,6 @@
 'use client';
 
-import { AlertTriangle, Loader2, Trash2 } from 'lucide-react';
+import { AlertTriangle, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
@@ -18,6 +18,7 @@ import {
   DialogTrigger,
 } from '@/features/global/components/dialog/dialog';
 import { Item } from "@/features/global/components/item/item";
+import { Spinner } from '@/features/global/components/spinner/spinner';
 import { translateMessageKey } from "@/features/global/utils/translate-message-key";
 import { Input } from '@/features/shadcn/components/ui/input';
 import { deleteStoreAction } from '@/features/stores/actions';
@@ -137,7 +138,7 @@ export function DeleteStoreButton({ store }: DeleteStoreButtonProps) {
           >
             {isPending ? (
               <>
-                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                <Spinner size="sm" className="mr-2" />
                 {t('messages.loading')}
               </>
             ) : (

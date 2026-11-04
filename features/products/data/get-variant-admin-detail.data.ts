@@ -2,6 +2,7 @@ import { cache } from "react";
 
 import { getStockLotGapsData } from "@/features/product-expiry/data/get-stock-lot-gaps.data";
 import type { AdminVariantDetail } from "@/features/products/types/product-detail.types";
+import { isStockTracked } from "@/features/products/utils/is-stock-tracked";
 import { prisma } from "@/lib/prisma";
 
 export const getVariantAdminDetailData = cache(async function getVariantAdminDetailData(
@@ -82,6 +83,7 @@ export const getVariantAdminDetailData = cache(async function getVariantAdminDet
     fileSize: variant.fileSize,
     expirationDate: variant.expirationDate,
     downloadLimit: variant.downloadLimit,
+    isStockTracked: isStockTracked({ productTrackInventory: variant.product.trackInventory, variantTrackInventory: variant.trackInventory }),
     totalStock: variant.inventory.reduce((sum, inv) => sum + inv.quantity, 0),
     inventory: variant.inventory.map((inv) => ({
       branchId: inv.branchId,

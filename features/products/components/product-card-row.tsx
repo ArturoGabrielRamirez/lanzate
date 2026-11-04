@@ -2,7 +2,7 @@
 
 import { Duplicate } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { ArrowRightLeft, ArrowUpRight, Edit2, MoreHorizontal, Package, Trash2 } from 'lucide-react';
+import { ArrowRightLeft, Edit2, Eye, MoreHorizontal, Package, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useOptimistic, useState, useTransition } from 'react';
 import { toast } from 'sonner';
@@ -18,6 +18,7 @@ import {
 import { Button } from '@/features/global/components/button/button';
 import { CopyButton } from '@/features/global/components/button/copy-button';
 import { ExpandToggleButton } from '@/features/global/components/button/expand-toggle-button';
+import { ViewDetailsButton } from '@/features/global/components/button/view-details-button';
 import { ConfirmDialog } from '@/features/global/components/dialog/confirm-dialog';
 import { IndustrialTableRow } from '@/features/global/components/industrial-table';
 import { Item } from '@/features/global/components/item/item';
@@ -31,6 +32,7 @@ import { EditProductForm } from '@/features/products/components/edit-form/edit-p
 import { TransferStockDialog } from '@/features/products/components/inventory/transfer-stock-dialog';
 import { INVENTORY_STATUS_MESSAGES, PRODUCT_CARD_ROW_MESSAGES, PRODUCT_ERROR_MESSAGES, PRODUCT_ROW_GRID_CLASSNAME, PRODUCT_STATUS_MESSAGES, PRODUCT_SUCCESS_MESSAGES } from '@/features/products/constants';
 import type { ProductCardRowProps } from '@/features/products/types';
+import { isStockTracked } from '@/features/products/utils/is-stock-tracked';
 import {
   DropDrawer,
   DropDrawerContent,
@@ -94,10 +96,12 @@ export function ProductCardRow({
     ? Math.min(...product.variants.map(v => Number(v.price)))
     : 0;
 
-  const totalStock = product.variants.reduce((sum, v) => sum + v.totalStock, 0);
-  const hasInventoryRows = product.variants.some(v => v.inventory.length > 0);
-  // No inventory rows + totalStock 0 means initialStock was null (unlimited)
-  const isUnlimitedStock = !product.trackInventory || (totalStock === 0 && !hasInventoryRows);
+  // Only the variants that count their stock add to the total; none of them = unlimited
+  const isVariantTracked = (variant: { trackInventory: boolean }) =>
+    isStockTracked({ productTrackInventory: product.trackInventory, variantTrackInventory: variant.trackInventory });
+  const trackedVariants = product.variants.filter(isVariantTracked);
+  const totalStock = trackedVariants.reduce((sum, v) => sum + v.totalStock, 0);
+  const isUnlimitedStock = trackedVariants.length === 0;
 
   const getInventoryStatus = (stock: number): 'OUT_OF_STOCK' | 'LOW_STOCK' | 'IN_STOCK' => {
     if (stock === 0) return 'OUT_OF_STOCK';
@@ -228,10 +232,14 @@ export function ProductCardRow({
         </BaseCardContent>
 
         {/* Desktop xl: Col 4 — SKU */}
-        <BaseCardContent className="items-center gap-2 justify-center hidden xl:flex">
+        {/* Same height as the status and stock cells (h-11), so the column separators are inset the same.
+            The SKU sits on the left and the copy button on the right edge, so both line up in every row
+            whatever the length of the SKU (centering the pair made the button shift from row to row) */}
+        <BaseCardContent className="items-center gap-2 hidden xl:flex h-11 py-0">
           <Item
+            className="w-full"
             variant="ghost"
-            padding="sm"
+            padding="none"
             label={firstVariantSku ?? "—"}
             description={firstVariantSku ? t('products.cardRow.moreVariants', { count: product.variants.length - 1 }) : undefined}
             suffix={firstVariantSku ? (
@@ -271,7 +279,7 @@ export function ProductCardRow({
               <DropDrawerSeparator />
               <DropDrawerGroup>
                 <DropDrawerItem onClick={handleView}>
-                  <ArrowUpRight className="h-4 w-4 mr-2" />
+                  <Eye className="h-4 w-4 mr-2" />
                   {t('products.cardRow.viewDetails')}
                 </DropDrawerItem>
                 {canEdit && (
@@ -386,21 +394,12 @@ export function ProductCardRow({
           </div>
 
           {/* Siempre visible: View Detail */}
-          <Button
-            asChild
-            size="icon-sm"
-            variant="outline"
+          <ViewDetailsButton
+            href={`/stores/${subdomain}/products/${product.id}`}
+            label={t('products.cardRow.viewDetails')}
             data-row-interactive="true"
-            tooltip={t('products.cardRow.viewDetails')}
-            aria-label={t('products.cardRow.viewDetails')}
-          >
-            <Link
-              href={`/stores/${subdomain}/products/${product.id}`}
-              onClick={(event) => event.stopPropagation()}
-            >
-              <ArrowUpRight className="h-4 w-4" />
-            </Link>
-          </Button>
+            onClick={(event) => event.stopPropagation()}
+          />
 
           {/* Siempre visible: Expand (útil en desktop también para ver variantes) */}
           <ExpandToggleButton
@@ -458,7 +457,7 @@ export function ProductCardRow({
                       Stock
                     </Typography>
                     <div className="mt-1 text-xs text-foreground">
-                      {totalStock} uds.
+                      {isUnlimitedStock ? t(INVENTORY_STATUS_MESSAGES.UNLIMITED) : `${totalStock} uds.`}
                     </div>
                   </div>
                 </div>
@@ -507,7 +506,7 @@ export function ProductCardRow({
                         </div>
 
                         <div className="flex shrink-0 items-center gap-3">
-                          {variant.totalStock === 0 && variant.inventory.length === 0 ? (
+                          {!isVariantTracked(variant) ? (
                             <span className="text-xs text-muted-foreground">{t('products.cardRow.unlimitedStock')}</span>
                           ) : variant.totalStock === 0 ? (
                             <Badge variant="danger" size="sm">{t('products.cardRow.outOfStock')}</Badge>

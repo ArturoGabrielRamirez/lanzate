@@ -1,6 +1,6 @@
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
+import { notFoundOrThrow } from "@/features/global/utils/not-found-or-throw";
 import { getVariantAdminDetailAction } from "@/features/products/actions/get-variant-admin-detail.action";
 import { ProductAdminTimelineFetcher } from "@/features/products/components/admin-detail/product-admin-timeline-fetcher";
 import { VariantDetailsCard } from "@/features/products/components/admin-detail/variant-details-card";
@@ -14,7 +14,7 @@ export async function VariantDetailInfoFetcher({
 }: VariantDetailInfoFetcherProps) {
   const result = await getVariantAdminDetailAction(variantId, subdomain);
 
-  if (result.hasError || !result.payload) notFound();
+  if (result.hasError || !result.payload) notFoundOrThrow(result);
 
   return (
     <VariantDetailsCard

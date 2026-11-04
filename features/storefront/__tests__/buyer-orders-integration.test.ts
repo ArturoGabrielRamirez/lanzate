@@ -21,13 +21,13 @@ import { describe, expect, it, vi, beforeEach } from 'vitest'
 
 import type { BuyerOrder } from '@/features/storefront/types/buyer-orders.types'
 
-// ── Hoisted mock state ────────────────────────────────────────────────────────
+// ── Mock state (bun has no vi.hoisted; the mock factories read it when the module loads) ────────────────────────────────────────────────────────
 
-const { mockRequireAuth, mockUpdateMany, mockSendEmail } = vi.hoisted(() => ({
+const { mockRequireAuth, mockUpdateMany, mockSendEmail } = {
   mockRequireAuth: vi.fn(),
   mockUpdateMany: vi.fn(),
   mockSendEmail: vi.fn(),
-}))
+}
 
 // ── Mocks ─────────────────────────────────────────────────────────────────────
 

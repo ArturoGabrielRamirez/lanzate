@@ -17,10 +17,10 @@
  */
 
 import { yupResolver } from '@hookform/resolvers/yup';
-import { render, screen } from '@testing-library/react';
 import { describe, it, expect, mock } from 'bun:test';
 import * as yup from 'yup';
 
+import { render, screen } from '@/__tests__/helpers/render-with-intl';
 import { Form } from '@/features/global/components/form/Form';
 
 

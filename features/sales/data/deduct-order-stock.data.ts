@@ -3,6 +3,7 @@ import { type Prisma } from '@prisma/client'
 import { getUnsellableBatchQuantitiesData } from '@/features/product-expiry/data/get-unsellable-batch-quantities.data'
 import { deductBatchInventoryFifo } from '@/features/product-expiry/utils/deduct-batch-inventory-fifo'
 import { computeSellableStock } from '@/features/product-expiry/utils/plan-batch-movements'
+import { isStockTracked } from '@/features/products/utils/is-stock-tracked'
 import { ORDER_ERROR_MESSAGES } from '@/features/sales/constants/messages'
 import { applyVariantInventoryDeltasData } from '@/features/sales/data/apply-variant-inventory-deltas.data'
 import { consumeReservationsByIdsData } from '@/features/sales/data/consume-reservations-by-ids.data'
@@ -112,7 +113,7 @@ export async function deductOrderStockData(input: DeductOrderStockInput): Promis
       reservationExpired: !!expiredReservation,
       // Every fulfillment of an order shares its branch (createOrderFulfillmentsData)
       stockBranchId: reservation?.branch_id ?? expiredReservation?.branch_id ?? variantItems[0].fulfillment.branchId,
-      tracked: !!variant && variant.product.trackInventory && variant.trackInventory,
+      tracked: !!variant && isStockTracked({ productTrackInventory: variant.product.trackInventory, variantTrackInventory: variant.trackInventory }),
       tracksExpiry: !!variant?.product.tracksExpiry,
     }]
   })

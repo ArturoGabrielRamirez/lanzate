@@ -1,20 +1,12 @@
 import {
-  Html,
-  Head,
-  Preview,
-  Body,
-  Container,
   Section,
-  Heading,
   Text,
-  Tailwind,
   Link,
 } from '@react-email/components';
 import * as React from 'react';
 
-import { EmailFooter } from '@/features/global/components/email-templates/EmailFooter';
-import { EmailHeader } from '@/features/global/components/email-templates/EmailHeader';
 import { BRAND_COLOR, LANZATE_URL } from '@/features/global/components/email-templates/constants';
+import { EmailLayout } from '@/features/global/components/email-templates/EmailLayout';
 import type { FirstProductEmailProps } from '@/features/global/types/email.types';
 
 
@@ -26,54 +18,42 @@ import type { FirstProductEmailProps } from '@/features/global/types/email.types
  */
 export function FirstProductEmail({ email, productName }: FirstProductEmailProps) {
   return (
-    <Html lang="es">
-      <Head />
-      <Preview>Tu primer producto ha sido creado</Preview>
-      <Tailwind>
-        <Body className="bg-black text-gray-100 font-sans p-4">
-          <Container className="bg-[#1a1a1a] p-8 rounded-xl max-w-lg border border-[#2a2a2a]">
-            {/* Header */}
-            <EmailHeader subtitle="¡Primer producto creado!" />
+    <EmailLayout preview="Tu primer producto ha sido creado" subtitle="¡Primer producto creado!">
 
-            {/* Product name highlight */}
-            <Section
-              className="bg-[#0f0f0f] p-5 rounded-lg border border-[#2a2a2a] mb-6 text-center"
-              style={{ borderLeft: `4px solid ${BRAND_COLOR}` }}
-            >
-              <Text className="text-xs text-gray-400 m-0 mb-1">Tu primer producto</Text>
-              <Text
-                className="text-2xl font-bold m-0"
-                style={{ color: BRAND_COLOR }}
-              >
-                {productName}
-              </Text>
-            </Section>
+      {/* Product name highlight */}
+      <Section
+        className="bg-[#141110] p-5 rounded-sm border border-[#302824] mb-6 text-center"
+        style={{ borderLeft: `4px solid ${BRAND_COLOR}` }}
+      >
+        <Text className="text-xs text-gray-400 m-0 mb-1">Tu primer producto</Text>
+        <Text
+          className="text-2xl font-bold m-0"
+          style={{ color: BRAND_COLOR }}
+        >
+          {productName}
+        </Text>
+      </Section>
 
-            {/* Body */}
-            <Section className="mb-6">
-              <Text className="text-gray-100 leading-relaxed mb-4">
-                ¡Felicitaciones, <span style={{ color: BRAND_COLOR }}>{email}</span>! Acabás de
-                crear tu primer producto:{' '}
-                <strong style={{ color: BRAND_COLOR }}>{productName}</strong>.
-              </Text>
-              <Text className="text-gray-300 leading-relaxed mb-4">
-                Este es un gran paso. Tu catálogo está tomando forma. Seguí agregando más
-                productos para que tus clientes tengan más opciones para elegir.
-              </Text>
-              <Text className="text-gray-300 leading-relaxed">
-                Accedé a tu panel desde{' '}
-                <Link href={LANZATE_URL} className="text-[#e56c43] font-medium">
-                  lanzate.app
-                </Link>{' '}
-                para gestionar tu inventario y publicar más productos.
-              </Text>
-            </Section>
-
-            <EmailFooter />
-          </Container>
-        </Body>
-      </Tailwind>
-    </Html>
+      {/* Body */}
+      <Section className="mb-6">
+        <Text className="text-gray-100 leading-relaxed mb-4">
+          ¡Felicitaciones, <span style={{ color: BRAND_COLOR }}>{email}</span>! Acabás de
+          crear tu primer producto:{' '}
+          <strong style={{ color: BRAND_COLOR }}>{productName}</strong>.
+        </Text>
+        <Text className="text-gray-300 leading-relaxed mb-4">
+          Este es un gran paso. Tu catálogo está tomando forma. Seguí agregando más
+          productos para que tus clientes tengan más opciones para elegir.
+        </Text>
+        <Text className="text-gray-300 leading-relaxed">
+          Accedé a tu panel desde{' '}
+          <Link href={LANZATE_URL} className="text-[#fa6c4b] font-medium">
+            lanzate.app
+          </Link>{' '}
+          para gestionar tu inventario y publicar más productos.
+        </Text>
+      </Section>
+    </EmailLayout>
   );
 }
 

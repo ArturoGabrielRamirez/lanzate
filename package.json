@@ -1,12 +1,15 @@
 {
   "name": "lanzate-test",
-  "version": "0.105.19",
+  "version": "0.105.70",
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
     "lint": "eslint . --fix",
+    "emails:supabase": "bun scripts/build-supabase-email-templates.tsx",
+    "test": "bun scripts/run-unit-tests.ts",
+    "test:db": "bun scripts/run-db-tests.ts",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"
   },

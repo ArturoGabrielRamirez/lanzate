@@ -1,7 +1,7 @@
 "use client";
 
 import { yupResolver } from "@hookform/resolvers/yup";
-import { ArrowLeft, Loader } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useTransition } from "react";
 import { FormProvider, useForm } from "react-hook-form";
@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/features/glo
 import { InputField } from "@/features/global/components/form/input-field";
 import { SelectField } from "@/features/global/components/form/select-field";
 import { SwitchField } from "@/features/global/components/form/switch-field";
+import { Spinner } from "@/features/global/components/spinner/spinner";
 import { createStoreThemeAction } from "@/features/stores/actions/create-store-theme.action";
 import { updateStoreThemeAction } from "@/features/stores/actions/update-store-theme.action";
 import { StoreThemeColorField } from "@/features/stores/components/settings/appearance/store-theme-color-field";
@@ -173,7 +174,7 @@ export function StoreThemeEditorDialog({
                         form="theme-editor-form"
                         disabled={isPending}
                     >
-                        {isPending && <Loader className="size-4 animate-spin" />}
+                        {isPending && <Spinner size="sm" />}
                         {isEditing ? t('saveButton') : t('createButton')}
                     </Button>
                 </div>

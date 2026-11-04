@@ -58,6 +58,18 @@ describe('mapProductToFormState — simple product stock', () => {
     expect(simpleVariant.totalStock).toBe(8)
     expect(simpleVariant.stock).toBeNull()
   })
+
+  it('has no simple variant id for a product that has variants', () => {
+    const product = simpleProduct(8)
+    product.attributes = [
+      { id: 'a1', name: 'Tamaño', type: 'TEXT', values: [{ id: 'av1', value: 'Chico' }] },
+    ] as unknown as ProductForEdit['attributes']
+
+    const { hasVariants, simpleVariant } = mapProductToFormState(product).variants
+
+    expect(hasVariants).toBe(true)
+    expect(simpleVariant.id).toBeUndefined()
+  })
 })
 
 describe('mapFormStateToUpdateInput — simple product stock', () => {

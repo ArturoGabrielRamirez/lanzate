@@ -1,10 +1,10 @@
 "use client";
 
-import { Loader } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useFormContext } from "react-hook-form";
 
 import { Button } from "@/features/global/components/button/button";
+import { Spinner } from "@/features/global/components/spinner/spinner";
 import { type LoadingSubmitButtonProps } from "@/features/global/types/form";
 import { cn } from "@/features/shadcn/utils/cn";
 
@@ -52,7 +52,7 @@ export function LoadingSubmitButton({
       )}
       size="lg"
     >
-      {isSubmitting && <Loader className="w-4 h-4 animate-spin" />}
+      {isSubmitting && <Spinner size="sm" />}
       {isSubmitting ? t('loading') : text}
     </Button>
   );

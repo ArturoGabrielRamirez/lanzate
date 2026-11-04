@@ -7,6 +7,7 @@
  */
 
 import type { CreateProductFormState } from '@/features/products/types';
+import type { VariantStockSnapshot } from '@/features/products/types/product-form-stock.types';
 import type { ProductWithAllRelations } from '@/features/products/types/product.types';
 
 import type { ProductVariant } from '@prisma/client';
@@ -23,6 +24,8 @@ export type ProductVariantForEdit = Omit<ProductVariant, 'price' | 'promotionalP
   attributeValues: { attributeValueId: string }[];
   /** Sum of stock across all branches (null = no inventory rows / unlimited) */
   totalStock: number | null;
+  /** Stock of each branch: the edit form shows it and lets it be adjusted, it never saves it. */
+  inventory: { branchId: string; quantity: number }[];
 };
 
 /**
@@ -47,10 +50,33 @@ export interface EditProductFormProps {
   subdomain?: string;
   /** Optional trigger element to open the dialog */
   trigger?: React.ReactNode;
-  /** Optional step to open the form on (1-5). Defaults to step 1. */
+  /** Optional step to open the form on (1-4). Defaults to step 1. */
   initialStep?: number;
+  /**
+   * Edit just one section: shows only that step (a value of PRODUCT_FORM_STEPS) with Cancel and
+   * Save, and saves from there. The pencil of a single detail uses it, so the person is not taken
+   * through the other steps to the last one to save.
+   */
+  section?: number;
   /** Whether the current user can manage stock and create batches (default false) */
   canManageStock?: boolean;
+}
+
+/**
+ * Props for EditProductLoadingSkeleton
+ */
+export interface EditProductLoadingSkeletonProps {
+  /** The section being edited (a value of PRODUCT_FORM_STEPS); absent when the whole form opens. */
+  section?: number;
+}
+
+/**
+ * Props for one label + control placeholder of the loading skeleton. The widths and heights are
+ * whole Tailwind classes so they are generated.
+ */
+export interface FieldSkeletonProps {
+  labelWidth: string;
+  controlHeight?: string;
 }
 
 /**
@@ -74,6 +100,10 @@ export interface EditProductFormContentProps {
   canManageStock?: boolean;
   /** Sum of active ProductBatch quantities — forwarded to ProductFormContent/OptionsVariantsStep. */
   activeBatchQuantitySum?: number;
+  /** Edit just one section: see EditProductFormProps.section. */
+  sectionStep?: number;
+  /** Lets the stock of the variants be adjusted from inside the form (see FormStockAdjust). */
+  existingStock?: VariantStockSnapshot[];
 }
 
 /**
@@ -85,6 +115,8 @@ export interface EditFormState {
   initialValues?: Partial<CreateProductFormState>;
   /** Sum of active (quantity > 0) ProductBatch quantities for this product — threaded through to OptionsVariantsStep to disable the tracksExpiry switch and power the stock-vs-batches warning. */
   activeBatchQuantitySum?: number;
+  /** The stock of each branch of every variant when the form was opened, so it can be adjusted from inside it. */
+  existingStock?: VariantStockSnapshot[];
 }
 
 /**

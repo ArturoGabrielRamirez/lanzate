@@ -2,20 +2,24 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { DetailPageLayout } from "@/features/global/components/detail-page-layout";
+import { DetailSideCardSkeleton } from "@/features/global/components/details-card/detail-side-card-skeleton";
+import { DetailsCardSkeleton } from "@/features/global/components/details-card/details-card-skeleton";
 import { Typography } from "@/features/global/components/typography/typography/typography";
 import { BatchListSkeleton } from "@/features/product-expiry/components/batch-list-skeleton";
 import { BatchProductListFetcher } from "@/features/product-expiry/components/batch-product-list-fetcher";
 import { getVariantAdminDetailAction } from "@/features/products/actions/get-variant-admin-detail.action";
 import { ProductAdminVariantsFetcher } from "@/features/products/components/admin-detail/product-admin-variants-fetcher";
-import { ProductAdminImagesSkeleton } from "@/features/products/components/admin-detail/skeletons/product-admin-images-skeleton";
-import { ProductAdminInfoSkeleton } from "@/features/products/components/admin-detail/skeletons/product-admin-info-skeleton";
 import { ProductAdminVariantsSkeleton } from "@/features/products/components/admin-detail/skeletons/product-admin-variants-skeleton";
 import { VariantDetailActionsFetcher } from "@/features/products/components/admin-detail/variant-detail-actions-fetcher";
 import { VariantDetailInfoFetcher } from "@/features/products/components/admin-detail/variant-detail-info-fetcher";
 import { VariantHeroFetcher } from "@/features/products/components/admin-detail/variant-hero-fetcher";
-import { VARIANT_DETAIL_MESSAGES } from "@/features/products/constants";
+import {
+  VARIANT_ACTIONS_SKELETON_CLASSNAME,
+  VARIANT_DETAIL_MESSAGES,
+  VARIANT_DETAIL_SKELETON_SECTIONS,
+  VARIANT_IMAGES_SKELETON_CLASSNAME,
+} from "@/features/products/constants";
 import type { VariantAdminDetailLayoutProps } from "@/features/products/types/components";
-import { Skeleton } from "@/features/shadcn/components/ui/skeleton";
 
 /**
  * VariantAdminDetailLayout
@@ -41,16 +45,16 @@ export async function VariantAdminDetailLayout({
   return (
     <DetailPageLayout
       leftColumn={
-        <Suspense fallback={<ProductAdminInfoSkeleton />}>
+        <Suspense fallback={<DetailsCardSkeleton sections={VARIANT_DETAIL_SKELETON_SECTIONS} />}>
           <VariantDetailInfoFetcher variantId={variantId} productId={productId} subdomain={subdomain} />
         </Suspense>
       }
       rightColumn={
         <>
-          <Suspense fallback={<ProductAdminImagesSkeleton />}>
+          <Suspense fallback={<DetailSideCardSkeleton className={VARIANT_IMAGES_SKELETON_CLASSNAME} />}>
             <VariantHeroFetcher productId={productId} subdomain={subdomain} />
           </Suspense>
-          <Suspense fallback={<Skeleton className="h-40 w-full rounded-xl" />}>
+          <Suspense fallback={<DetailSideCardSkeleton className={VARIANT_ACTIONS_SKELETON_CLASSNAME} />}>
             <VariantDetailActionsFetcher variantId={variantId} subdomain={subdomain} />
           </Suspense>
         </>

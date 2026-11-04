@@ -8,6 +8,7 @@
 import { describe, it, expect } from 'bun:test'
 
 import { KEYBOARD_SHORTCUTS, orderDetailShortcuts } from '@/features/global/constants/keyboard-shortcuts'
+import messages from '@/messages/es.json'
 
 describe('KEYBOARD_SHORTCUTS registry', () => {
   it('every entry has a non-empty descriptionKey and keyCombo', () => {
@@ -32,9 +33,18 @@ describe('KEYBOARD_SHORTCUTS registry', () => {
     expect(keys).toContain('P')
     expect(keys).toContain('E')
     expect(keys).toContain('R')
+    // Labels are i18n keys under `shortcuts`, not texts
     const labels = orderDetailShortcuts.map((e) => e.label)
-    expect(labels).toContain('Pago')
-    expect(labels).toContain('Enviar')
-    expect(labels).toContain('Reembolso')
+    expect(labels).toContain('statusBar.payment')
+    expect(labels).toContain('statusBar.dispatch')
+    expect(labels).toContain('statusBar.refund')
+  })
+
+  it('every label of orderDetailShortcuts exists in the Spanish messages', () => {
+    const statusBar = messages.shortcuts.statusBar as Record<string, string>
+    for (const entry of orderDetailShortcuts) {
+      const key = entry.label.replace('statusBar.', '')
+      expect(statusBar[key]).toBeTruthy()
+    }
   })
 })

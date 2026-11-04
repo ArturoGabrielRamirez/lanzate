@@ -25,79 +25,27 @@ export function ListPagination({
   isPending = false,
 }: ListPaginationProps) {
   const t = useTranslations("pagination");
-  const totalPages = Math.ceil(totalItems / pageSize);
+  // While loading the count is unknown: one page and dashes, in the same layout as the loaded
+  // paginator, so nothing moves when the data arrives
+  const totalPages = isLoading ? 1 : Math.ceil(totalItems / pageSize);
   const hasNextPage = currentPage < totalPages;
   const hasPrevPage = currentPage > 1;
-
-  if (isLoading) {
-    return (
-      <div className="mt-4 flex flex-col items-center justify-between gap-4 border-t pt-4 sm:flex-row">
-        <div className="flex items-center gap-4">
-          <div className="text-sm text-muted-foreground whitespace-nowrap">
-            {t("showing")} <span className="font-medium">—</span> {t("to")}{" "}
-            <span className="font-medium">—</span> {t("of")}{" "}
-            <span className="font-medium">—</span> {t("items")}
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="text-xs text-muted-foreground whitespace-nowrap hidden md:inline">
-              {t("rowsPerPage")}
-            </span>
-            <Select value={pageSize.toString()} disabled>
-              <SelectTrigger className="h-8 w-17.5">
-                <SelectValue placeholder={pageSize.toString()} />
-              </SelectTrigger>
-              <SelectContent>
-                {PAGE_SIZE_OPTIONS.map((size) => (
-                  <SelectItem key={size} value={size}>
-                    {size}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            disabled
-            className="gap-1"
-            aria-label={t("previous")}
-          >
-            <ChevronLeft className="h-4 w-4" />
-            {t("previous")}
-          </Button>
-          <div className="flex items-center gap-1">
-            <Button variant="default" size="icon-sm" disabled className="h-8 w-8">
-              {currentPage}
-            </Button>
-          </div>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled
-            className="gap-1"
-            aria-label={t("next")}
-          >
-            {t("next")}
-            <ChevronRight className="h-4 w-4" />
-          </Button>
-        </div>
-      </div>
-    );
-  }
+  const isDisabled = isLoading || isPending;
+  const dash = <span className="font-medium">—</span>;
 
   return (
     <div className="flex flex-col-reverse md:flex-col items-center justify-between gap-4 sm:flex-row">
       <div className="hidden md:flex items-center gap-4">
         <div className="text-sm text-muted-foreground whitespace-nowrap">
           {t("showing")}{" "}
-          <span className="font-medium">{(currentPage - 1) * pageSize + 1}</span>{" "}
+          {isLoading ? dash : <span className="font-medium">{(currentPage - 1) * pageSize + 1}</span>}{" "}
           {t("to")}{" "}
-          <span className="font-medium">
-            {Math.min(currentPage * pageSize, totalItems)}
-          </span>{" "}
-          {t("of")} <span className="font-medium">{totalItems}</span> {t("items")}
+          {isLoading ? dash : (
+            <span className="font-medium">
+              {Math.min(currentPage * pageSize, totalItems)}
+            </span>
+          )}{" "}
+          {t("of")} {isLoading ? dash : <span className="font-medium">{totalItems}</span>} {t("items")}
         </div>
 
         <div className="flex items-center gap-2">
@@ -107,7 +55,7 @@ export function ListPagination({
           <Select
             value={pageSize.toString()}
             onValueChange={onPageSizeChange}
-            disabled={isPending}
+            disabled={isDisabled}
           >
             <SelectTrigger className="h-8 w-17.5">
               <SelectValue placeholder={pageSize.toString()} />
@@ -129,7 +77,7 @@ export function ListPagination({
             variant="outline"
             size="icon-lg"
             onClick={() => onPageChange(currentPage - 1)}
-            disabled={!hasPrevPage || isPending}
+            disabled={!hasPrevPage || isDisabled}
             className="gap-1"
             aria-label={t("previous")}
           >
@@ -154,7 +102,7 @@ export function ListPagination({
                 variant={currentPage === pageNum ? "default" : "outline"}
                 size="icon-lg"
                 onClick={() => onPageChange(pageNum)}
-                disabled={isPending}
+                disabled={isDisabled}
               >
                 {pageNum}
               </Button>
@@ -167,7 +115,7 @@ export function ListPagination({
             variant="outline"
             size="icon-lg"
             onClick={() => onPageChange(currentPage + 1)}
-            disabled={!hasNextPage || isPending}
+            disabled={!hasNextPage || isDisabled}
             className="gap-1"
             aria-label={t("next")}
           >

@@ -20,6 +20,7 @@ import type {
   AdminProductVariant,
   AdminVariantDetail,
 } from "@/features/products/types/product-detail.types";
+import type { FormStockAdjust } from '@/features/products/types/product-form-stock.types';
 import type {
   DaySales,
   ProductSalesStats,
@@ -454,14 +455,8 @@ export interface MetaItemProps {
   showCheck?: boolean;
 }
 
-export interface ProductIdentityCardProps {
-  product: AdminProductDetail;
-  productId: string;
-  subdomain: string;
-}
-
 export interface ProductPricingCardProps {
-  product: Pick<AdminProductDetail, "priceRange" | "variants" | "totalStock" | "branchCount" | "lowStockVariantCount" | "outOfStockVariantCount">;
+  product: Pick<AdminProductDetail, "priceRange" | "variants" | "totalStock" | "hasTrackedStock" | "branchCount" | "lowStockVariantCount" | "outOfStockVariantCount">;
   salesStats: ProductSalesStats | null;
 }
 
@@ -478,6 +473,7 @@ export interface ProductInventoryCardProps {
     AdminProductDetail,
     | "trackInventory"
     | "totalStock"
+    | "hasTrackedStock"
     | "branchCount"
     | "lowStockVariantCount"
     | "outOfStockVariantCount"
@@ -490,6 +486,10 @@ export interface ProductVariantsSectionProps {
   productId: string;
   subdomain: string;
   canDelete?: boolean;
+  /** The user can edit products: only then are the prices editable from the table. */
+  canEdit?: boolean;
+  /** The user can manage stock: only then can units be added or taken out from the table. */
+  canManageStock?: boolean;
 }
 
 export interface VariantDetailsCardProps {
@@ -523,7 +523,9 @@ export interface VariantDetailActionsFetcherProps {
 }
 
 export interface ProductHeroCardProps {
-  product: Pick<AdminProductDetail, "images" | "name">;
+  product: Pick<AdminProductDetail, "id" | "storeId" | "images" | "name">;
+  /** The user can edit products: only then is the "Edit images" button drawn. */
+  canEdit?: boolean;
   /** Aspect ratio for the main image display. Defaults to "square". */
   imageAspectRatio?: "square" | "video";
 }
@@ -535,6 +537,8 @@ export interface ProductDetailsCardProps {
   subdomain?: string;
   /** Owner or employee with can_manage_stock. */
   canManageStock?: boolean;
+  /** The user can edit products: only then are the edit pencils drawn. */
+  canEdit: boolean;
 }
 
 /**
@@ -576,6 +580,8 @@ export interface ProductStatusTimelineProps {
 export interface MediaStepProps {
   /** Entity ID for media uploads: storeId for create, productId for edit */
   entityId: string;
+  /** Editing a saved product: files it points to are deleted by the form once it is saved, not when removed or replaced. */
+  deferDeletion?: boolean;
 }
 
 /**
@@ -616,6 +622,10 @@ export interface ProductFormContentProps {
   activeBatchQuantitySum?: number;
   /** Edit mode: owner or employee with can_manage_stock — shows "Ajustar stock" for existing stock. */
   canManageStock?: boolean;
+  /** Shows only this step (a value of PRODUCT_FORM_STEPS) with Cancel and Save, instead of the stepper. Edit mode only. */
+  sectionStep?: number;
+  /** Edit mode only: lets the stock of the variants that already have some be adjusted from the form. */
+  stockAdjust?: FormStockAdjust;
 }
 
 /**
@@ -654,6 +664,10 @@ export interface ProductAdminVariantsListProps {
   subdomain: string;
   excludeVariantId?: string;
   canDelete?: boolean;
+  /** The user can edit products: only then are the prices editable from the table. */
+  canEdit?: boolean;
+  /** The user can manage stock: only then can units be added or taken out from the table. */
+  canManageStock?: boolean;
 }
 
 /**
@@ -666,6 +680,10 @@ export interface VariantCardRowProps {
   subdomain: string;
   isLastVariant: boolean;
   canDelete?: boolean;
+  /** The user can edit products: only then is the price editable from the row. */
+  canEdit?: boolean;
+  /** The user can manage stock: only then can units be added or taken out from the row. */
+  canManageStock?: boolean;
 }
 
 /**

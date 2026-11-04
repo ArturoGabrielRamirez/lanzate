@@ -1,23 +1,16 @@
 import {
-  Html,
-  Head,
-  Preview,
-  Body,
-  Container,
   Section,
   Heading,
   Text,
-  Tailwind,
-  Button,
 } from '@react-email/components';
 import * as React from 'react';
 
-import { EmailFooter } from '@/features/global/components/email-templates/EmailFooter';
-import { EmailHeader } from '@/features/global/components/email-templates/EmailHeader';
 import {
   BRAND_COLOR,
   EMAIL_ROLE_LABELS,
 } from '@/features/global/components/email-templates/constants';
+import { EmailButton } from '@/features/global/components/email-templates/EmailButton';
+import { EmailLayout } from '@/features/global/components/email-templates/EmailLayout';
 import type { StoreInvitationEmailProps } from '@/features/global/types/email.types';
 
 /**
@@ -33,65 +26,36 @@ export function StoreInvitationEmail({
   inviteUrl,
 }: StoreInvitationEmailProps) {
   return (
-    <Html lang="es">
-      <Head />
-      <Preview>
-        {inviterName} te invitó a colaborar en {storeName}
-      </Preview>
-      <Tailwind>
-        <Body className="bg-black text-gray-100 font-sans p-4">
-          <Container className="bg-[#1a1a1a] p-8 rounded-xl max-w-lg border border-[#2a2a2a]">
-            <EmailHeader subtitle="La plataforma para lanzar tu tienda" />
+    <EmailLayout preview={`${inviterName} te invitó a colaborar en ${storeName}`} subtitle="La plataforma para lanzar tu tienda">
 
-            <Section className="mb-6">
-              <Heading className="text-xl font-semibold text-gray-100 mb-4">
-                Tenés una invitación
-              </Heading>
-              <Text className="text-gray-100 leading-relaxed mb-4">
-                <span style={{ color: BRAND_COLOR }}>{inviterName}</span> te ha invitado a
-                colaborar en la tienda{' '}
-                <span style={{ color: BRAND_COLOR }}>{storeName}</span>.
-              </Text>
-              <Text className="text-gray-300 leading-relaxed mb-4">
-                Serías parte del equipo como:{' '}
-                <strong className="text-gray-100">{EMAIL_ROLE_LABELS[role]}</strong>
-              </Text>
-              <Text className="text-gray-300 leading-relaxed">
-                Aceptá la invitación para acceder al panel de administración de la tienda
-                con los permisos asignados.
-              </Text>
-            </Section>
+      <Section className="mb-6">
+        <Heading className="text-xl font-semibold text-gray-100 mb-4">
+          Tenés una invitación
+        </Heading>
+        <Text className="text-gray-100 leading-relaxed mb-4">
+          <span style={{ color: BRAND_COLOR }}>{inviterName}</span> te ha invitado a
+          colaborar en la tienda{' '}
+          <span style={{ color: BRAND_COLOR }}>{storeName}</span>.
+        </Text>
+        <Text className="text-gray-300 leading-relaxed mb-4">
+          Serías parte del equipo como:{' '}
+          <strong className="text-gray-100">{EMAIL_ROLE_LABELS[role]}</strong>
+        </Text>
+        <Text className="text-gray-300 leading-relaxed">
+          Aceptá la invitación para acceder al panel de administración de la tienda
+          con los permisos asignados.
+        </Text>
+      </Section>
 
-            <Section className="text-center mb-6">
-              <Button
-                href={inviteUrl}
-                style={{
-                  backgroundColor: BRAND_COLOR,
-                  color: '#ffffff',
-                  padding: '12px 24px',
-                  borderRadius: '8px',
-                  fontWeight: 'bold',
-                  fontSize: '16px',
-                  textDecoration: 'none',
-                  display: 'inline-block',
-                }}
-              >
-                Ver invitación
-              </Button>
-            </Section>
+      <EmailButton href={inviteUrl}>Ver invitación</EmailButton>
 
-            <Section className="mb-6">
-              <Text className="text-gray-500 text-xs text-center m-0">
-                Este enlace expira en 7 días. Si no esperabas esta invitación, podés
-                ignorar este correo.
-              </Text>
-            </Section>
-
-            <EmailFooter />
-          </Container>
-        </Body>
-      </Tailwind>
-    </Html>
+      <Section className="mb-6">
+        <Text className="text-gray-500 text-xs text-center m-0">
+          Este enlace expira en 7 días. Si no esperabas esta invitación, podés
+          ignorar este correo.
+        </Text>
+      </Section>
+    </EmailLayout>
   );
 }
 

@@ -2,6 +2,7 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 
 import type { PrismaTransactionClient } from '@/features/global/types'
 import { restockBatchInventory } from '@/features/product-expiry/utils/deduct-batch-inventory-fifo'
+import { isStockTracked } from '@/features/products/utils/is-stock-tracked'
 import { ORDER_ERROR_MESSAGES } from '@/features/sales/constants/messages'
 import { applyVariantInventoryDeltasData } from '@/features/sales/data/apply-variant-inventory-deltas.data'
 import { lockVariantInventoriesData } from '@/features/sales/data/lock-variant-inventories.data'
@@ -102,7 +103,7 @@ export async function restockOrderInventoryData(
     .sort((a, b) => a.variantId.localeCompare(b.variantId))
     .flatMap((item) => {
       const variant = variantById.get(item.variantId)
-      if (!variant || !(variant.product.trackInventory && variant.trackInventory)) return []
+      if (!variant || !isStockTracked({ productTrackInventory: variant.product.trackInventory, variantTrackInventory: variant.trackInventory })) return []
 
       const deducted = deductedByItem.get(item.orderItemId)
       if (!deducted) return []

@@ -22,7 +22,7 @@
  * ```
  */
 
-import { Loader2, Sparkles } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -35,6 +35,7 @@ import {
 } from '@/features/billing/constants/messages';
 import type { SubscriptionUpgradeButtonProps } from '@/features/billing/types/components';
 import { Button } from "@/features/global/components/button/button";
+import { Spinner } from '@/features/global/components/spinner/spinner';
 import { translateMessageKey } from "@/features/global/utils/translate-message-key";
 import { cn } from '@/features/shadcn/utils/cn';
 import { getPlanDisplayName, canUpgradeTo } from '@/features/subscriptions/config';
@@ -98,7 +99,7 @@ export function SubscriptionUpgradeButton({
     >
       {isLoading ? (
         <>
-          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+          <Spinner size="sm" className="mr-2" />
           {t(BILLING_CHECKOUT_UI_MESSAGES.BUTTON_LOADING)}
         </>
       ) : (

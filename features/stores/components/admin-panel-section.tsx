@@ -36,15 +36,14 @@ export function AdminPanelSection({
     : t('expiry.allClear');
 
   return (
-    <section className="space-y-4 w-full">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-1 xl:grid-cols-2 w-full">
+    <section className="@container min-w-0 flex-1 space-y-4">
+      <div className="grid w-full grid-cols-1 gap-3 @xl:grid-cols-2">
         <AdminCard
           icon={ShoppingCart}
           iconVariant="primary"
           title={t('newSale')}
           subtitle={t('newSaleSubtitle')}
           href="/new-sale"
-          className="col-span-2 md:col-span-1"
         />
         <AdminCard
           icon={MpLogoIcon}
@@ -52,7 +51,6 @@ export function AdminPanelSection({
           title={t('mercadopago.title')}
           subtitle={t('mercadopago.subtitle')}
           href={mpHref}
-          className="col-span-2 md:col-span-1"
         />
         <AdminCard
           icon={Box}

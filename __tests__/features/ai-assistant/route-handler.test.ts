@@ -97,16 +97,13 @@ describe('POST /api/ai/chat — quota exceeded', () => {
       }),
     }));
 
-    // Mock store ownership check to pass (prisma.store.findFirst returns a store)
-    mock.module('@/lib/prisma', () => ({
-      prisma: {
-        store: {
-          findFirst: async () => ({ id: 'store-123', name: 'Test Store', ownerId: 'db-user-1' }),
-        },
-        subscription: {
-          findFirst: async () => ({ accountType: 'FREE' }),
-        },
-      },
+    // The route resolves the caller's access to the store and their plan through these two data functions
+    mock.module('@/features/ai-assistant/data/get-navi-store-access.data', () => ({
+      getNaviStoreAccessData: async () => ({ isOwner: true, permissions: null, storeName: 'Test Store' }),
+    }));
+
+    mock.module('@/features/billing/data/getSubscriptionByUserId.data', () => ({
+      getSubscriptionByUserIdData: async () => ({ accountType: 'FREE' }),
     }));
 
     // Mock quota check to return quota exceeded
@@ -146,16 +143,13 @@ describe('POST /api/ai/chat — conversation full', () => {
       }),
     }));
 
-    // Mock store ownership check to pass
-    mock.module('@/lib/prisma', () => ({
-      prisma: {
-        store: {
-          findFirst: async () => ({ id: 'store-456', name: 'Full Store', ownerId: 'db-user-2' }),
-        },
-        subscription: {
-          findFirst: async () => ({ accountType: 'FREE' }),
-        },
-      },
+    // The route resolves the caller's access to the store and their plan through these two data functions
+    mock.module('@/features/ai-assistant/data/get-navi-store-access.data', () => ({
+      getNaviStoreAccessData: async () => ({ isOwner: true, permissions: null, storeName: 'Full Store' }),
+    }));
+
+    mock.module('@/features/billing/data/getSubscriptionByUserId.data', () => ({
+      getSubscriptionByUserIdData: async () => ({ accountType: 'FREE' }),
     }));
 
     // Mock quota check to allow

@@ -14,7 +14,7 @@
  * The "← Volver" button at the top calls `onBack`.
  */
 
-import { ArrowLeft, Loader2 } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 import { listConversationsAction } from '@/features/ai-assistant/actions/list-conversations.action';
@@ -29,6 +29,7 @@ import type {
   ConversationListViewProps,
 } from '@/features/ai-assistant/types/ai-assistant.types';
 import { Button } from '@/features/global/components/button/button';
+import { Spinner } from '@/features/global/components/spinner/spinner';
 import { cn } from '@/features/shadcn/utils/cn';
 
 // ---------------------------------------------------------------------------
@@ -137,7 +138,7 @@ export function ConversationListView({
         {/* Loading state */}
         {isLoading && (
           <div className="flex items-center justify-center h-full">
-            <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+            <Spinner size="md" className="text-muted-foreground" />
           </div>
         )}
 

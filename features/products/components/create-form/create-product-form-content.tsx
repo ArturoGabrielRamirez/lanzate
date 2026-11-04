@@ -22,7 +22,7 @@ import { mapFormStateToActionInput } from "@/features/products/utils";
  * Initial lotes of a product that tracks expiry travel inside that same call
  * and are created in the product's transaction (A9) — nothing is created after it.
  */
-export function CreateProductFormContent({ storeId, onGoBack, onCancel }: CreateProductFormContentProps) {
+export function CreateProductFormContent({ storeId, onGoBack, onCancel, onCreated }: CreateProductFormContentProps) {
   const t = useTranslations();
   const {
     step,
@@ -88,6 +88,7 @@ export function CreateProductFormContent({ storeId, onGoBack, onCancel }: Create
         }
 
         toast.success(t(PRODUCT_SUCCESS_MESSAGES.CREATE));
+        onCreated?.();
         closeDialog();
         reset();
       } catch {
@@ -97,7 +98,7 @@ export function CreateProductFormContent({ storeId, onGoBack, onCancel }: Create
       }
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [values, storeId, setIsSubmitting, closeDialog, reset, validateAllSteps]);
+  }, [values, storeId, setIsSubmitting, closeDialog, reset, validateAllSteps, onCreated]);
 
   useMultiStepFormKeyboard({
     step,

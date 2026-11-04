@@ -1,20 +1,12 @@
 import {
-  Html,
-  Head,
-  Preview,
-  Body,
-  Container,
   Section,
-  Heading,
   Text,
-  Tailwind,
   Link,
 } from '@react-email/components';
 import * as React from 'react';
 
-import { EmailFooter } from '@/features/global/components/email-templates/EmailFooter';
-import { EmailHeader } from '@/features/global/components/email-templates/EmailHeader';
 import { BRAND_COLOR, LANZATE_URL } from '@/features/global/components/email-templates/constants';
+import { EmailLayout } from '@/features/global/components/email-templates/EmailLayout';
 import type { BranchCreatedEmailProps } from '@/features/global/types/email.types';
 
 /**
@@ -28,52 +20,40 @@ import type { BranchCreatedEmailProps } from '@/features/global/types/email.type
  */
 export function BranchCreatedEmail({ storeName, branchName, createdByEmail }: BranchCreatedEmailProps) {
   return (
-    <Html lang="es">
-      <Head />
-      <Preview>Se creó una nueva sucursal en {storeName}</Preview>
-      <Tailwind>
-        <Body className="bg-black text-gray-100 font-sans p-4">
-          <Container className="bg-[#1a1a1a] p-8 rounded-xl max-w-lg border border-[#2a2a2a]">
-            {/* Header */}
-            <EmailHeader subtitle="Nueva sucursal" />
+    <EmailLayout preview={`Se creó una nueva sucursal en ${storeName}`} subtitle="Nueva sucursal">
 
-            {/* Branch name highlight */}
-            <Section
-              className="bg-[#0f0f0f] p-5 rounded-lg border border-[#2a2a2a] mb-6 text-center"
-              style={{ borderLeft: `4px solid ${BRAND_COLOR}` }}
-            >
-              <Text className="text-xs text-gray-400 m-0 mb-1">Sucursal nueva</Text>
-              <Text className="text-2xl font-bold m-0" style={{ color: BRAND_COLOR }}>
-                {branchName}
-              </Text>
-            </Section>
+      {/* Branch name highlight */}
+      <Section
+        className="bg-[#141110] p-5 rounded-sm border border-[#302824] mb-6 text-center"
+        style={{ borderLeft: `4px solid ${BRAND_COLOR}` }}
+      >
+        <Text className="text-xs text-gray-400 m-0 mb-1">Sucursal nueva</Text>
+        <Text className="text-2xl font-bold m-0" style={{ color: BRAND_COLOR }}>
+          {branchName}
+        </Text>
+      </Section>
 
-            {/* Body */}
-            <Section className="mb-6">
-              <Text className="text-gray-100 leading-relaxed mb-4">
-                Se agregó la sucursal <strong style={{ color: BRAND_COLOR }}>{branchName}</strong> a tu
-                tienda <span style={{ color: BRAND_COLOR }}>{storeName}</span>.
-              </Text>
-              {createdByEmail ? (
-                <Text className="text-gray-300 leading-relaxed mb-4">
-                  Fue creada por un empleado de tu equipo (<span style={{ color: BRAND_COLOR }}>{createdByEmail}</span>) con
-                  permiso para gestionar sucursales — no por vos.
-                </Text>
-              ) : null}
-              <Text className="text-gray-300 leading-relaxed">
-                Entrá a tu panel de control en{' '}
-                <Link href={LANZATE_URL} className="text-[#e56c43] font-medium">
-                  lanzate.app
-                </Link>{' '}
-                para revisarla y completar su configuración.
-              </Text>
-            </Section>
-
-            <EmailFooter />
-          </Container>
-        </Body>
-      </Tailwind>
-    </Html>
+      {/* Body */}
+      <Section className="mb-6">
+        <Text className="text-gray-100 leading-relaxed mb-4">
+          Se agregó la sucursal <strong style={{ color: BRAND_COLOR }}>{branchName}</strong> a tu
+          tienda <span style={{ color: BRAND_COLOR }}>{storeName}</span>.
+        </Text>
+        {createdByEmail ? (
+          <Text className="text-gray-300 leading-relaxed mb-4">
+            Fue creada por un empleado de tu equipo (<span style={{ color: BRAND_COLOR }}>{createdByEmail}</span>) con
+            permiso para gestionar sucursales — no por vos.
+          </Text>
+        ) : null}
+        <Text className="text-gray-300 leading-relaxed">
+          Entrá a tu panel de control en{' '}
+          <Link href={LANZATE_URL} className="text-[#fa6c4b] font-medium">
+            lanzate.app
+          </Link>{' '}
+          para revisarla y completar su configuración.
+        </Text>
+      </Section>
+    </EmailLayout>
   );
 }
 

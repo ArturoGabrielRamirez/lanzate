@@ -1,6 +1,6 @@
-import { notFound } from "next/navigation";
 
 import { requireAuth } from "@/features/auth/utils";
+import { notFoundOrThrow } from "@/features/global/utils/not-found-or-throw";
 import { getVariantAdminDetailAction } from "@/features/products/actions/get-variant-admin-detail.action";
 import { VariantDetailActionsCard } from "@/features/products/components/admin-detail/variant-detail-actions-card";
 import type { VariantDetailActionsFetcherProps } from "@/features/products/types/components";
@@ -12,7 +12,7 @@ export async function VariantDetailActionsFetcher({ variantId, subdomain }: Vari
     requireAuth(),
   ]);
 
-  if (result.hasError || !result.payload) notFound();
+  if (result.hasError || !result.payload) notFoundOrThrow(result);
 
   const accessContext = await getStoreAccessContextData(subdomain.toLowerCase(), dbUser.id);
   const canDelete = accessContext?.isOwner || accessContext?.permissions?.can_update_products === true;

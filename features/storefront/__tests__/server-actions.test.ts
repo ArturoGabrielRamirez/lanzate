@@ -11,11 +11,11 @@
 
 import { describe, expect, it, vi, beforeEach } from 'vitest'
 
-// ── Hoisted mock state (must be hoisted so vi.mock factories can reference it) ─
+// ── Mock state (bun has no vi.hoisted; the mock factories read it when the module loads) ─
 
-const { mockPreferenceCreate } = vi.hoisted(() => ({
+const { mockPreferenceCreate } = {
   mockPreferenceCreate: vi.fn(),
-}))
+}
 
 // ── Mocks ─────────────────────────────────────────────────────────────────────
 
@@ -40,15 +40,14 @@ vi.mock('@/features/billing/utils/mercadopagoConfig', () => ({
   getMercadoPagoConfig: vi.fn().mockReturnValue({}),
 }))
 
-// Preference is used as `new Preference(config)`, so the mock must be a
-// constructor function (not an arrow). Use vi.hoisted so mockPreferenceCreate
-// is available inside the factory.
+// Preference is used as `new Preference(config)`, so the mock must be a plain constructor function
+// (not an arrow, and not a vi.fn: bun's vi.clearAllMocks also clears the implementation of a
+// vi.fn, which would leave `create` undefined). mockPreferenceCreate is declared above so the
+// factory can use it.
 vi.mock('mercadopago', () => ({
-  Preference: vi.fn().mockImplementation(function (
-    this: { create: typeof mockPreferenceCreate }
-  ) {
+  Preference: function (this: { create: typeof mockPreferenceCreate }) {
     this.create = mockPreferenceCreate
-  }),
+  },
 }))
 
 
@@ -79,6 +78,7 @@ const VALID_GUEST_ORDER_INPUT = {
   clientReferenceId: '550e8400-e29b-41d4-a716-446655440000',
   customerName: 'Juan Perez',
   customerEmail: 'juan@example.com',
+  paymentMethodId: 'payment-method-1',
   items: [{ variantId: 'var-1', productId: 'prod-1', quantity: 2 }],
   fulfillment: { type: 'PICKUP' as const },
 }
@@ -155,6 +155,12 @@ describe('getStorefrontOrderTrackingAction', () => {
       lifecycleStatus: 'OPEN',
       paymentStatus: 'UNPAID',
       currency: 'ARS',
+      // The receipt of the order is built from these totals: 400 of items plus 100 of shipping
+      subtotal: { toNumber: () => 400 },
+      discountTotal: { toNumber: () => 0 },
+      taxTotal: { toNumber: () => 0 },
+      shippingTotal: { toNumber: () => 100 },
+      surchargeTotal: { toNumber: () => 0 },
       total: { toNumber: () => 500 },
       // New fields added in the Buyer History & Identity spec
       userId: null,
@@ -167,9 +173,11 @@ describe('getStorefrontOrderTrackingAction', () => {
       },
       items: [
         {
+          id: 'item-1',
           productNameSnapshot: 'Producto A',
           quantity: 2,
           unitPrice: { toNumber: () => 200 },
+          lineDiscount: { toNumber: () => 0 },
           lineTotal: { toNumber: () => 400 },
         },
       ],

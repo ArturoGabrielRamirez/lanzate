@@ -55,11 +55,23 @@ export const CROP_MIN_WIDTH = 50;
 export const CROP_MIN_HEIGHT = 50;
 
 // ─── Background removal progress ─────────────────────────────────────────────
-/** Simulated progress target before real AI processing begins (%). */
-export const BG_REMOVAL_PROGRESS_TARGET = 90;
-export const BG_REMOVAL_PROGRESS_INCREMENT = 1;
-/** Interval between progress ticks during simulation (ms). */
-export const BG_REMOVAL_PROGRESS_TICK_MS = 100;
+/**
+ * Share of the progress bar (%) that downloading the AI model takes, when it has to be downloaded
+ * (the first time). Processing takes the rest; when the model is already cached, all of it.
+ */
+export const BG_REMOVAL_DOWNLOAD_SHARE = 70;
+/**
+ * How far along the processing part of the bar (0 to 1) each step the library reports is:
+ * decode, inference started, mask, encode and done. Inference is by far the longest and reports
+ * nothing while it runs, so the bar waits at its start until the mask step.
+ */
+export const BG_REMOVAL_COMPUTE_STEPS = [0, 0.3, 0.9, 0.95, 1] as const;
+/** While the inference reports nothing, the bar creeps toward this percent (without downloads / with them). */
+export const BG_REMOVAL_CREEP_CEILING = { cached: 88, downloaded: 96 } as const;
+/** Time the creeping bar takes to cover half of its remaining distance (ms). */
+export const BG_REMOVAL_CREEP_HALF_LIFE_MS = 5000;
+/** How often the creeping bar is refreshed (ms). */
+export const BG_REMOVAL_CREEP_TICK_MS = 250;
 /** Duration to show 100% progress before transitioning to editor (ms). */
 export const BG_REMOVAL_COMPLETION_DELAY_MS = 300;
 
@@ -74,4 +86,26 @@ export const CHECKERBOARD_BG_STYLE = {
   ].join(', '),
   backgroundSize: '20px 20px',
   backgroundPosition: '0 0, 0 10px, 10px -10px, -10px 0px',
+} as const;
+
+// ─── Who may upload or delete each kind of file ─────────────────────────────
+/**
+ * How the server checks that the person owns what they upload or delete, from the entityId that
+ * is the first folder of every storage path:
+ * - `user`: the entityId is the user's own id.
+ * - `store`: the entityId is a store id (or the id of one of its products, which is where the edit form puts product images) and the person is its owner or an employee.
+ * - `store-owner`: the entityId is a store id and the person is its owner (logo and banner). A
+ *   folder that is not a store (the store creation form uploads before the store exists) is allowed.
+ * - `unchecked`: the entityId is not an id that can be tied to the person (payment QR folders
+ *   are named after the payment method), so only the sign-in is required.
+ */
+export const MEDIA_OWNERSHIP_RULES = {
+  'user-avatar': 'user',
+  'user-banner': 'user',
+  'product-image': 'store',
+  'product-video': 'store',
+  'store-logo': 'store-owner',
+  'store-banner': 'store-owner',
+  'receipt': 'unchecked',
+  'payment-qr': 'unchecked',
 } as const;

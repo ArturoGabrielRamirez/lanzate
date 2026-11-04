@@ -6,7 +6,9 @@ import { LOW_STOCK_DEFAULT_THRESHOLD } from '@/features/products/constants';
 import { UNLIMITED_STOCK_MOVEMENT_REASON } from '@/features/products/constants/stock-adjustment.constants';
 import { archiveOrDeleteVariantData } from '@/features/products/data/archive-or-delete-variant.data';
 import type { UpdateFullProductInput, ProductWithAllRelations } from '@/features/products/types/product.types';
+import { findExistingVariant } from '@/features/products/utils/find-existing-variant';
 import { resolveAttributeDefinition } from '@/features/products/utils/resolve-attribute-definition';
+import { resolveVariantStockWrite } from '@/features/products/utils/resolve-variant-stock-write';
 import { prisma } from '@/lib/prisma';
 
 /**
@@ -189,15 +191,14 @@ export async function updateFullProductData(
             const existingById = new Map(existingVariants.map((v) => [v.id, v]));
             const existingBySku = new Map(existingVariants.map((v) => [v.sku, v]));
             const savedInventory = new Map(existingVariants.map((v) => [v.sku, v.inventory]));
-            const matchedExistingIds = new Set<string>();
+            // The variants the form left untouched are not in `input.variants` but must not be archived
+            const matchedExistingIds = new Set<string>(input.keptVariantIds);
 
             for (const variant of input.variants) {
                 // id first (stable even if the merchant edits the sku this
                 // save), sku as fallback (covers variants whose id never made
                 // it into the form state, or legacy callers).
-                const existingMatch =
-                    (variant.id ? existingById.get(variant.id) : undefined) ??
-                    existingBySku.get(variant.sku);
+                const existingMatch = findExistingVariant(variant, existingById, existingBySku);
 
                 let variantId: string;
                 if (existingMatch) {
@@ -247,22 +248,26 @@ export async function updateFullProductData(
                 // wrote the form's number (pre-filled with the total of all
                 // branches) into the main branch on every save, moving stock
                 // between branches and reviving units sold while the form was
-                // open (sales-full-audit-2026-10-28.md, C5).
-                // 0. trackInventory explicitly false ("Stock ilimitado") — the
-                //    rows go away (they'd go stale: untracked sales don't
-                //    deduct), each one leaving a MANUAL_ADJUSTMENT movement.
-                // 1. Stock from lotes only (tracksExpiry), or the variant
-                //    already has stock → untouched ("Ajustar stock" / lotes).
-                // 2. Explicit per-branch inventory from input
-                // 3. initialStock → main branch: a new variant, or an existing
-                //    one with no stock rows yet (it was "ilimitado").
-                // 4. Restore previously saved inventory — a new variant
-                //    reusing a freed-up sku.
+                // open (sales-full-audit-2026-10-28.md, C5). `resolveVariantStockWrite`
+                // decides the shape (clear-rows/set-explicit/create-initial/
+                // restore-previous/keep); two things sit around that decision:
+                // an expiry-tracked product's stock only ever comes from lotes
+                // (stockFromLotsOnly forces "untouched" regardless of what the
+                // resolver says), and going unlimited (clear-rows) is guarded by
+                // M14 and leaves a MANUAL_ADJUSTMENT movement per branch cleared.
                 const explicitInventory = input.inventory?.filter((inv) => inv.variantSku === variant.sku) ?? []
                 const prev = savedInventory.get(variant.sku) ?? []
                 const currentStock = existingMatch?.inventory ?? []
 
-                if (variant.trackInventory === false) {
+                const stockWrite = resolveVariantStockWrite({
+                    trackInventory: variant.trackInventory,
+                    hasExplicitInventory: explicitInventory.length > 0,
+                    initialStock: variant.initialStock,
+                    isNewVariant: !existingMatch,
+                    existingRowCount: existingMatch?.inventory.length ?? 0,
+                });
+
+                if (stockWrite === 'clear-rows') {
                     if (existingMatch) {
                         // Expiry products: same rule as the product-level check above (M14)
                         if (stockFromLotsOnly && await hasUnitsInStockOrLots(tx, { variantId })) {
@@ -283,9 +288,12 @@ export async function updateFullProductData(
                         }
                         await tx.variantInventory.deleteMany({ where: { variantId } });
                     }
-                } else if (stockFromLotsOnly || currentStock.length > 0) {
-                    // Untouched — see 1. above
-                } else if (explicitInventory.length > 0) {
+                } else if (stockFromLotsOnly || stockWrite === 'keep') {
+                    // Untouched: an expiry product's stock only ever comes from lotes, and an
+                    // existing variant with stock rows only changes through "Ajustar stock".
+                } else if (stockWrite === 'set-explicit') {
+                    // Per-branch upsert — a branch the caller doesn't mention keeps its stock;
+                    // a delete-then-recreate here would silently drop it.
                     for (const inv of explicitInventory) {
                         await tx.variantInventory.upsert({
                             where: { variantId_branchId: { variantId, branchId: inv.branchId } },
@@ -298,7 +306,9 @@ export async function updateFullProductData(
                             },
                         });
                     }
-                } else if (variant.initialStock != null && productRecord?.storeId) {
+                } else if (stockWrite === 'create-initial' && variant.initialStock != null && productRecord?.storeId) {
+                    // First load of the stock (a new variant, or one with no rows yet): the main
+                    // branch, same as create. A variant that already has rows never gets here.
                     const mainBranch = await tx.branch.findFirst({
                         where: { storeId: productRecord.storeId, isMain: true, deletedAt: null },
                     });
@@ -314,7 +324,7 @@ export async function updateFullProductData(
                             },
                         });
                     }
-                } else if (!existingMatch) {
+                } else if (stockWrite === 'restore-previous') {
                     // Brand new variant, stock field untouched — restore from a
                     // same-sku row that existed before (e.g. sku was reused).
                     for (const inv of prev) {
@@ -328,8 +338,6 @@ export async function updateFullProductData(
                         });
                     }
                 }
-                // else: existingMatch && stock untouched — inventory rows
-                // already belong to this same variantId, nothing to do.
             }
 
             // Variants that existed before this save but weren't matched above

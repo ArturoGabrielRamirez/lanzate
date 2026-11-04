@@ -1,0 +1,159 @@
+import { headers } from 'next/headers';
+import { redirect } from 'next/navigation';
+import { getTranslations } from 'next-intl/server';
+
+import { AccessManagerProvider } from '@/features/access/components';
+import { ROLE_PERMISSION_MAP } from '@/features/access/constants';
+import type { UserSession } from '@/features/access/types/access';
+import { AiAssistantPanel } from '@/features/ai-assistant/components/ai-assistant-panel';
+import { getFirstStoreIdData } from '@/features/ai-assistant/data';
+import { getPathnameWithoutLocale, isAllowedDuringPendingDeletion, requireAuth } from '@/features/auth/utils';
+import { BottomNavBar } from '@/features/global/components/bottom-nav';
+import { KeyboardShortcutsProvider } from '@/features/global/components/keyboard-shortcuts';
+import { MainContent } from '@/features/global/components/layout/main-content';
+import { BottomNavProvider } from '@/features/global/providers/bottom-nav-provider';
+import { DefaultBottomNavRegistrar, PrivateHeader } from '@/features/layout/components';
+import { PrivateHeaderProvider } from '@/features/layout/providers/private-header-provider';
+import type { PrivateShellProps } from '@/features/layout/types/private-shell.types';
+import { getLegalContentService } from '@/features/legal/services/get-legal-content.service';
+import { OnboardingAutoStart } from '@/features/onboarding/components/onboarding-auto-start';
+import { OnboardingProvider } from '@/features/onboarding/components/onboarding-provider';
+import { buildOnboardingSteps } from '@/features/onboarding/constants/build-onboarding-steps';
+import { buildOperationsOnboardingSteps } from '@/features/onboarding/constants/build-operations-onboarding-steps';
+import { isPendingDeletion } from '@/features/profile/utils/deletion-calculator';
+import { TooltipProvider } from '@/features/shadcn/components/ui/tooltip';
+import { DEFAULT_ACCOUNT_TYPE } from '@/features/subscriptions/config';
+import { getUserSubscriptionData } from '@/features/subscriptions/data';
+
+/**
+ * PrivateShell
+ *
+ * Everything that makes a page "inside the app": the authentication and account gates, the
+ * access, tooltip, bottom-nav, header and onboarding providers, the private header, the main
+ * area, the bottom bar, the keyboard shortcuts and the Lanzatito assistant.
+ *
+ * `(private)/layout.tsx` wraps every private route in it, and the 404 for URLs that match no
+ * route wraps itself in it when the person is signed in, so both look identical.
+ *
+ * Gates:
+ * - Redirects to login if not authenticated
+ * - Terminal gate: redirects to /account-removed (which signs the session
+ *   out) if the account was already anonymized by the deletion cron
+ * - Deletion gate: restricts a pending deletion to the allowed routes
+ * - Re-acceptance gate: redirects to /accept-terms if the accepted Terms version is outdated
+ */
+export async function PrivateShell({ locale, children }: PrivateShellProps) {
+  const { dbUser } = await requireAuth().catch(() => {
+    redirect(`/${locale}/login`);
+  });
+
+  // Terminal check: the account finished its 30-day grace period and the
+  // SQL cron already anonymized it, but the Supabase Auth user itself
+  // isn't purged until Stage 6 (can lag up to ~a day — see
+  // docs/account-store-branch-lifecycle.md §7), so a stale-but-still-valid
+  // session can land back here. isPendingDeletion() below deliberately
+  // excludes isAnonymized (nothing left to cancel at that point), so it
+  // would never catch this on its own — redirect to a page that actually
+  // signs the session out, instead of silently granting a ghost account
+  // full dashboard access for as long as Stage 6 hasn't run yet.
+  if (dbUser.isAnonymized) {
+    redirect(`/${locale}/account-removed`);
+  }
+
+  // Deletion gate: if the user has a pending deletion, restrict access to
+  // /profile/danger and the order-management routes carved out by
+  // isAllowedDuringPendingDeletion (same predicate proxy.ts uses — kept in
+  // one place so the two checks can't drift). The x-pathname header is
+  // injected by the proxy and still carries the locale prefix.
+  const headersList = await headers();
+  const currentPath = getPathnameWithoutLocale(headersList.get('x-pathname') ?? '');
+  const hasPendingDeletion = isPendingDeletion(dbUser);
+
+  if (hasPendingDeletion && currentPath && !isAllowedDuringPendingDeletion(currentPath)) {
+    redirect(`/${locale}/profile/danger`);
+  }
+
+  // Re-acceptance gate: redirect to accept-terms if user's accepted version
+  // is older than the currently published Terms version.
+  // accept-terms lives in (legal) route group, outside (private), so this
+  // redirect never triggers a loop.
+  const termsContent = await getLegalContentService('TERMS');
+  if (
+    termsContent?.version !== undefined &&
+    termsContent.version > 0 &&
+    dbUser.termsAcceptedVersion < termsContent.version
+  ) {
+    // Carry the page they were headed to through as `?redirect=` (same
+    // mechanism app/auth/callback/route.ts uses) so AcceptTermsButton can
+    // send them back there instead of always landing on /dashboard.
+    const redirectQuery = currentPath ? `?redirect=${encodeURIComponent(currentPath)}` : '';
+    redirect(`/${locale}/accept-terms${redirectQuery}`);
+  }
+
+  // Get user's subscription to determine account type
+  const subscription = await getUserSubscriptionData(dbUser.id);
+  const accountType = subscription?.accountType ?? DEFAULT_ACCOUNT_TYPE;
+
+  // Fetch the user's first owned store to provide a default store context
+  // for the Lanzatito AI assistant panel on all admin pages. Also doubles
+  // as the "does this account have a store yet" signal for the onboarding
+  // tour (gates the auto-start and the "create your first store" step).
+  const defaultStoreId = await getFirstStoreIdData(dbUser.id);
+  const hasAnyStore = !!defaultStoreId;
+
+  // Build user session for AccessManagerProvider
+  const userSession: UserSession = {
+    id: dbUser.id,
+    email: dbUser.email,
+    roles: [accountType],
+    permissions: [],
+  };
+
+  const onboardingT = await getTranslations('onboarding');
+  const dashboardOnboardingSteps = buildOnboardingSteps({
+    copy: {
+      intro: { title: onboardingT('intro.title'), content: onboardingT('intro.content') },
+      firstStore: { title: onboardingT('firstStore.title'), content: onboardingT('firstStore.content') },
+      naviCard: { title: onboardingT('naviCard.title'), content: onboardingT('naviCard.content') },
+      newSaleLink: { title: onboardingT('newSaleLink.title'), content: onboardingT('newSaleLink.content') },
+      shortcuts: { title: onboardingT('shortcuts.title'), content: onboardingT('shortcuts.content') },
+    },
+    hasAnyStore,
+  });
+  const operationsOnboardingSteps = buildOperationsOnboardingSteps({
+    branches: { title: onboardingT('operations.branches.title'), content: onboardingT('operations.branches.content') },
+    employees: { title: onboardingT('operations.employees.title'), content: onboardingT('operations.employees.content') },
+    products: { title: onboardingT('operations.products.title'), content: onboardingT('operations.products.content') },
+    orders: { title: onboardingT('operations.orders.title'), content: onboardingT('operations.orders.content') },
+    settings: { title: onboardingT('operations.settings.title'), content: onboardingT('operations.settings.content') },
+  });
+  const onboardingSteps = [...dashboardOnboardingSteps, ...operationsOnboardingSteps];
+
+  return (
+    <AccessManagerProvider user={userSession} rolePermissionMap={ROLE_PERMISSION_MAP}>
+      <TooltipProvider>
+        <BottomNavProvider>
+          <PrivateHeaderProvider>
+            <OnboardingProvider steps={onboardingSteps} userId={dbUser.id}>
+              <OnboardingAutoStart hasAnyStore={hasAnyStore} />
+              <DefaultBottomNavRegistrar />
+              <PrivateHeader />
+              <MainContent>
+                <div className="absolute inset-0 bg-grid-pattern mask-radial-from-20% mask-radial-to-80% pointer-events-none" />
+                {children}
+              </MainContent>
+              <BottomNavBar />
+              <KeyboardShortcutsProvider />
+              {/* Lanzatito AI assistant — fixed floating panel on all admin pages */}
+              <AiAssistantPanel
+                initialStoreId={defaultStoreId}
+                userId={dbUser.id}
+                planType={accountType}
+              />
+            </OnboardingProvider>
+          </PrivateHeaderProvider>
+        </BottomNavProvider>
+      </TooltipProvider>
+    </AccessManagerProvider>
+  );
+}

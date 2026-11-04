@@ -6,6 +6,8 @@
  * 2. Includes an event ID when its products have expired batches
  * 3. Excludes an event ID when its products have no expired batches
  * 4. Excludes ALL_STORE events (no linked products) when there are no expired batches
+ * 5. Includes an event whose picked variant has an expired batch
+ * 6. Excludes it when only a sibling variant of the same product has one
  *
  * Prisma is mocked via vi.mock so no real DB connection is required.
  */
@@ -36,13 +38,29 @@ function makeProduct(id: string) {
   return { id, name: `Product ${id}`, storeId: STORE_ID, variants: [] };
 }
 
-function makeEvent(id: string, productIds: string[] = []) {
+/** A picked variant of a campaign (point 10), with the product it belongs to. */
+function makeEventVariant(variantId: string, productId: string) {
+  return {
+    id: `sev-${variantId}`,
+    variantId,
+    variant: {
+      id: variantId,
+      sku: `SKU-${variantId}`,
+      price: { toNumber: () => 10 },
+      attributeValues: [],
+      productId,
+      product: { id: productId, name: `Product ${productId}`, variants: [] },
+    },
+  };
+}
+
+function makeEvent(id: string, productIds: string[] = [], variants: Array<{ variantId: string; productId: string }> = []) {
   return {
     id,
     name: `Event ${id}`,
     storeId: STORE_ID,
     status: 'ACTIVE',
-    scope: productIds.length > 0 ? 'SPECIFIC_PRODUCTS' : 'ALL_STORE',
+    scope: productIds.length > 0 || variants.length > 0 ? 'SPECIFIC_PRODUCTS' : 'ALL_STORE',
     discountType: 'PERCENTAGE',
     value: { toNumber: () => 10 },
     startAt: new Date(),
@@ -57,11 +75,12 @@ function makeEvent(id: string, productIds: string[] = []) {
       productId: pid,
       product: makeProduct(pid),
     })),
+    saleEventVariants: variants.map((v) => makeEventVariant(v.variantId, v.productId)),
   };
 }
 
-function makeExpiredBatch(productId: string) {
-  return { productId };
+function makeExpiredBatch(productId: string, variantId: string | null = null) {
+  return { productId, variantId };
 }
 
 // ─── Tests ────────────────────────────────────────────────────────────────────
@@ -113,5 +132,26 @@ describe('getSaleEventsData — expiredEventIds', () => {
     const result = await getSaleEventsData(STORE_ID);
 
     expect(result.expiredEventIds.has('event-004')).toBe(false);
+  });
+
+  // Picked variants (point 10) only look at their own batches, not at the rest of their product
+  it('5 — event with a picked variant that has an expired batch appears in expiredEventIds', async () => {
+    const event = makeEvent('event-005', [], [{ variantId: 'variant-1', productId: 'product-E' }]);
+    mockSaleEventFindMany.mockResolvedValue([event]);
+    mockProductBatchFindMany.mockResolvedValue([makeExpiredBatch('product-E', 'variant-1')]);
+
+    const result = await getSaleEventsData(STORE_ID);
+
+    expect(result.expiredEventIds.has('event-005')).toBe(true);
+  });
+
+  it('6 — event with a picked variant does NOT appear when only a sibling variant has the expired batch', async () => {
+    const event = makeEvent('event-006', [], [{ variantId: 'variant-1', productId: 'product-F' }]);
+    mockSaleEventFindMany.mockResolvedValue([event]);
+    mockProductBatchFindMany.mockResolvedValue([makeExpiredBatch('product-F', 'variant-2')]);
+
+    const result = await getSaleEventsData(STORE_ID);
+
+    expect(result.expiredEventIds.has('event-006')).toBe(false);
   });
 });

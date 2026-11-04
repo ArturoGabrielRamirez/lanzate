@@ -23,17 +23,16 @@ export interface DetailsItemProps {
   iconVariant?: IconVariant;
   label: string;
   value: React.ReactNode;
-  viewDetailTooltip?: string;
   editTooltip?: string;
   className?: string;
   /**
    * Optional pre-wired edit trigger (e.g. an EditProductForm/EditBranchForm
-   * with a styled Button trigger) rendered in place of the disabled edit
-   * button. Lets callers open the relevant edit flow — at a specific step
-   * when the underlying form is multi-step — directly from this row.
+   * with a styled Button trigger). Lets callers open the relevant edit flow — at a specific step
+   * when the underlying form is multi-step — directly from this row. Without it the row has no
+   * pencil.
    */
   editTrigger?: React.ReactNode;
-  /** Hides the edit button (and its disabled placeholder) entirely for rows with no edit action. */
+  /** Hides the pencil even when there is an `editTrigger` (for example, when the user cannot edit). */
   hideEditButton?: boolean;
 }
 
@@ -49,5 +48,12 @@ export interface BadgeOverflowListProps {
 }
 
 export interface DetailsCardBadgesProps {
+  children: React.ReactNode;
+}
+
+export interface EditTriggerTooltipProps {
+  /** Text of the tooltip. */
+  tip: string;
+  /** The pencil that opens the edit flow. */
   children: React.ReactNode;
 }

@@ -16,6 +16,7 @@ import { useReducedMotion } from '@/features/global/hooks/use-reduced-motion'
 import { formatCurrency } from '@/features/global/utils/format-currency'
 import { PosSearchBar } from '@/features/sales/components/pos-search-bar'
 import { PosSearchResultSkeleton } from '@/features/sales/components/pos-search-result-skeleton'
+import { POS_SEARCH_SKELETON_TILES } from '@/features/sales/constants'
 import type { PosSearchResultsProps } from '@/features/sales/types'
 import { cn } from '@/features/shadcn/utils/cn'
 
@@ -87,8 +88,8 @@ export function PosSearchResults({ query, onChange, onScan, results, isPending, 
           className={cn('w-full', isCentered ? 'flex justify-center' : 'grow')}
         >
           {view === 'loading' ? (
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {Array.from({ length: 4 }).map((_, i) => (
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+              {Array.from({ length: POS_SEARCH_SKELETON_TILES }).map((_, i) => (
                 <PosSearchResultSkeleton key={i} />
               ))}
             </div>
@@ -163,7 +164,9 @@ export function PosSearchResults({ query, onChange, onScan, results, isPending, 
                                 <span className="text-muted-foreground/60">·</span>
                               </span>
                               <span className={isOutOfStock ? 'text-destructive' : 'text-muted-foreground'}>
-                                {t('stockAvailable', { count: variant.totalStock - (variant.expiredStock ?? 0) })}
+                                {variant.trackInventory
+                                  ? t('stockAvailable', { count: variant.totalStock - (variant.expiredStock ?? 0) })
+                                  : t('stockUnlimited')}
                                 {/* Expired lots: sellable only after the checkout confirmation (point 11) */}
                                 {(variant.expiredStock ?? 0) > 0 && (
                                   <span className="text-amber-600 dark:text-amber-400">

@@ -9,7 +9,6 @@
  * the "Publicar" button renders as "publish" in the test environment.
  * The regex /publish/i covers both environments (key in test, translated in prod).
  */
-import { render, waitFor, cleanup } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, mock } from 'bun:test';
 
@@ -41,6 +40,7 @@ mock.module(
 // ── Import after mocks ────────────────────────────────────────────────────────
 import { toast } from 'sonner';
 
+import { render, waitFor, cleanup } from '@/__tests__/helpers/render-with-intl';
 import { StoreLegalEditForm } from '@/features/stores/components/settings/legal/store-legal-edit-form';
 
 // ── Teardown ──────────────────────────────────────────────────────────────────
@@ -57,8 +57,8 @@ describe('StoreLegalEditForm', () => {
             <StoreLegalEditForm storeId="store-1" initialContent={null} />,
         );
 
-        // Textarea is identified by the "markdown" keyword in its placeholder text
-        const textarea = getByPlaceholderText(/markdown/i);
+        // Textarea is identified by its placeholder: the translations mock returns the i18n key
+        const textarea = getByPlaceholderText(/textareaPlaceholder/);
         expect(textarea).toBeDefined();
 
         // The publish button: translations mock returns the i18n key "publish",

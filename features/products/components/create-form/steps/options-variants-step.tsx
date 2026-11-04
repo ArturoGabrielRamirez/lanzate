@@ -53,6 +53,7 @@ import { BarcodeScannerButton } from "@/features/global/components/media/camera/
 import { useReducedMotion } from "@/features/global/hooks/use-reduced-motion";
 import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
 import { formatCurrency } from "@/features/global/utils/format-currency";
+import { FormStockAdjustButton } from "@/features/products/components/create-form/form-stock-adjust-button";
 import { AttributeNameCombobox } from "@/features/products/components/create-form/steps/attribute-name-combobox";
 import { AdjustStockDialog } from "@/features/products/components/inventory/adjust-stock-dialog";
 import { DIMENSION_UNIT_OPTIONS, WEIGHT_UNIT_OPTIONS } from "@/features/products/constants/physical-units.constants";
@@ -65,6 +66,7 @@ import type {
   CreateProductSimpleVariant,
   CreateProductVariantForm,
 } from "@/features/products/types";
+import type { FormStockAdjust, StockBranchRow } from "@/features/products/types/product-form-stock.types";
 import { mergeVariantCombinations } from "@/features/products/utils";
 import { Badge } from "@/features/shadcn/components/ui/badge";
 import { Input } from "@/features/shadcn/components/ui/input";
@@ -152,6 +154,7 @@ export function OptionsVariantsStep({
   onPickingStageChange,
   productId,
   canManageStock = false,
+  stockAdjust,
 }: {
   storeId?: string;
   /** True when editing an existing product — hasVariants/isDigital are then
@@ -173,6 +176,10 @@ export function OptionsVariantsStep({
   /** Owner or employee with can_manage_stock — shows "Ajustar stock" next to
    *  the stock an existing variant already has (edit mode only). */
   canManageStock?: boolean;
+  /** Edit mode: the stock each variant has, so the stock of a variant that already has some is
+   *  adjusted (add or take out units) and not typed again — typing it replaced the stock of every
+   *  branch with one number in the main branch. See FormStockAdjustButton. */
+  stockAdjust?: FormStockAdjust;
 }) {
   const t = useTranslations("products.create.steps.optionsVariants");
   const tConfig = useTranslations("products.create.steps.configurations");
@@ -504,6 +511,23 @@ export function OptionsVariantsStep({
     mode: "onChange",
   });
   const { control, formState: { isValid: simpleVariantIsValid } } = simpleVariantMethods;
+
+  // Stock of the variants that already had some when the form was opened, kept up to date when it is
+  // adjusted from here. Those fields are read-only: the stock moves by adjustment, never by typing it.
+  const [stockOverrides, setStockOverrides] = useState<Record<string, StockBranchRow[]>>({});
+  const stockRowsOf = (variantId: string | undefined): StockBranchRow[] => {
+    if (!stockAdjust || !variantId || tracksExpiry) return [];
+    return stockOverrides[variantId] ?? stockAdjust.variants.find((entry) => entry.variantId === variantId)?.inventory ?? [];
+  };
+  const totalOf = (rows: StockBranchRow[]) => rows.reduce((sum, row) => sum + row.quantity, 0);
+  const handleStockAdjusted = (variantId: string, adjustment: StockBranchRow) => {
+    const current = stockRowsOf(variantId);
+    const next = current.some((row) => row.branchId === adjustment.branchId)
+      ? current.map((row) => (row.branchId === adjustment.branchId ? adjustment : row))
+      : [...current, adjustment];
+    setStockOverrides((previous) => ({ ...previous, [variantId]: next }));
+    if (!hasVariants) simpleVariantMethods.setValue("stock", totalOf(next));
+  };
 
   // Local RHF forms for the físico/digital detail fields (simple product only —
   // for variant products these are deferred to the variant detail page).
@@ -924,9 +948,14 @@ export function OptionsVariantsStep({
   };
 
   /** Stock field + "unlimited" switch for a variant row — same sharing as above. */
-  const renderVariantStockField = (variant: CreateProductVariantForm, fullWidth: boolean) => (
+  const renderVariantStockField = (variant: CreateProductVariantForm, fullWidth: boolean) => {
+    // A variant that already has stock: it shows its total and the pencil to adjust it, it is not typed again
+    const stockRows = isEditing && variant.trackInventory ? stockRowsOf(variant.id) : [];
+    const stockLocked = stockRows.length > 0;
+
+    return (
     <InputField
-      value={variant.stock == null ? "" : String(variant.stock)}
+      value={stockLocked ? String(totalOf(stockRows)) : variant.stock == null ? "" : String(variant.stock)}
       onChange={(e) => {
         const raw = e.target.value;
         handleUpdateVariant(variant.id, "stock", raw.trim() === "" ? null : Number(raw));
@@ -937,9 +966,18 @@ export function OptionsVariantsStep({
       startIcon={<Boxes />}
       //tooltip={t("variantStockTooltip")}
       inputMode="numeric"
-      disabled={!variant.trackInventory}
+      disabled={!variant.trackInventory || stockLocked}
       className={`${fullWidth ? "w-full" : "w-40"} h-8`}
       endIcon={
+        <>
+        {stockLocked && stockAdjust && (
+          <FormStockAdjustButton
+            variantId={variant.id}
+            storeId={stockAdjust.storeId}
+            rows={stockRows}
+            onAdjusted={handleStockAdjusted}
+          />
+        )}
         <Tooltip>
           <TooltipTrigger asChild>
             <InputGroupButton
@@ -960,9 +998,11 @@ export function OptionsVariantsStep({
             <p>{t("unlimitedStockLabel")}</p>
           </TooltipContent>
         </Tooltip>
+        </>
       }
     />
-  );
+    );
+  };
 
   /**
    * Link + tooltip shown instead of the price/stock inputs once a variant's

@@ -3,13 +3,15 @@
 import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useState } from 'react'
 
-import { CameraDialog } from '@/features/global/components/media/camera/camera-dialog'
 import { ImageEditorDialog } from '@/features/global/components/media/editor/image-editor-dialog'
 import { MediaGrid } from '@/features/global/components/media/gallery/media-grid'
 import { MediaUploadZone } from '@/features/global/components/media/gallery/media-upload-zone'
+import { MediaManagerDialogs } from '@/features/global/components/media/media-manager-dialogs'
 import { useMediaManager } from '@/features/global/hooks/media/use-media-manager'
 import { useStepValidation } from '@/features/global/multi-step-form/hooks'
 import type { CropCoords } from '@/features/global/types/media.types'
+import { canEditMediaItem } from '@/features/global/utils/media/can-edit-media-item'
+import { isOwnStorageUrl } from '@/features/global/utils/media/is-own-storage-url'
 import { PRODUCT_IMAGE_CONFIG, PRODUCT_MAX_IMAGES } from '@/features/products/constants'
 import { useCreateProductContext } from '@/features/products/hooks'
 import type { MediaStepProps } from '@/features/products/types/components'
@@ -26,7 +28,7 @@ import type { MediaStepProps } from '@/features/products/types/components'
  * (via cropCoords field) and carried through to the action mapper at submit time.
  * No immediate save — coordinates are persisted when the product form is submitted.
  */
-export function MediaStep({ entityId }: MediaStepProps) {
+export function MediaStep({ entityId, deferDeletion = false }: MediaStepProps) {
   const t = useTranslations("products.create.steps.media");
   const { setValues, setStepValid, values } = useCreateProductContext()
 
@@ -45,6 +47,8 @@ export function MediaStep({ entityId }: MediaStepProps) {
     enableCamera: true,
     enableEditor: true,
     initialItems: restoredItems,
+    // Editing a saved product: the files it points to are deleted once the form is saved
+    deferDeletion,
   })
 
   // Sync manager.items → form context whenever items change
@@ -56,21 +60,23 @@ export function MediaStep({ entityId }: MediaStepProps) {
   const hasItems = manager.items.length > 0
   const isAtLimit = manager.items.length >= PRODUCT_MAX_IMAGES
 
-  // ── Re-crop state ────────────────────────────────────────────────────────────
-  // Tracks which item (by id) currently has the crop dialog open.
+  // ── Edit state for images that are already uploaded ──────────────────────────
+  // Tracks which item (by id) has the frame / background dialog open.
   const [cropTargetId, setCropTargetId] = useState<string | null>(null)
 
   const cropTargetItem = cropTargetId
     ? manager.items.find((i) => i.id === cropTargetId) ?? null
     : null
 
-  const handleOpenCrop = useCallback((itemId: string) => {
-    setCropTargetId(itemId)
-  }, [])
-
   const handleCropDialogOpenChange = useCallback((open: boolean) => {
     if (!open) setCropTargetId(null)
   }, [])
+
+  // The background can only be removed from files of our storage (others cannot be downloaded)
+  const handleBackgroundRemoved = (file: File) => {
+    if (cropTargetId) manager.replaceItem(cropTargetId, file)
+    setCropTargetId(null)
+  }
 
   const handleCropCoordsComplete = useCallback(
     (coords: CropCoords) => {
@@ -90,24 +96,12 @@ export function MediaStep({ entityId }: MediaStepProps) {
     [cropTargetId, manager.items, setValues],
   )
 
-  // ── Standard editor handlers ──────────────────────────────────────────────
-
-  const handleCameraCapture = (file: File) => {
-    manager.setCameraOpen(false)
-    manager.addFiles([file])
-  }
-
-  const handleEditorComplete = (editedFile: File) => {
-    if (manager.editorTarget) {
-      manager.removeItem(manager.editorTarget.id)
-    }
-    manager.setEditorOpen(false)
-    manager.addFiles([editedFile])
-  }
-
-  const handleOpenEditor = (itemId: string) => {
+  // One edit button per image: an uploaded one opens frame + background removal, one that still
+  // has its file opens the editor (crop + background removal)
+  const handleEdit = (itemId: string) => {
     const item = manager.items.find((i) => i.id === itemId)
-    if (item?.file) manager.openEditor(itemId)
+    if (item?.status === 'uploaded') setCropTargetId(itemId)
+    else void manager.openEditor(itemId)
   }
 
   return (
@@ -116,8 +110,8 @@ export function MediaStep({ entityId }: MediaStepProps) {
         <MediaGrid
           items={manager.items}
           onRemove={manager.removeItem}
-          onEdit={handleOpenEditor}
-          onCrop={handleOpenCrop}
+          onEdit={handleEdit}
+          canEdit={(item) => item.status === 'uploaded' || canEditMediaItem(item)}
           onReorder={manager.reorder}
           onSetPrimary={manager.setPrimary}
           columns={3}
@@ -139,37 +133,24 @@ export function MediaStep({ entityId }: MediaStepProps) {
         />
       )}
 
-      <CameraDialog
-        open={manager.cameraOpen}
-        onOpenChange={manager.setCameraOpen}
-        onCapture={handleCameraCapture}
-        title={t("cameraTitle")}
-        maxWidth={PRODUCT_IMAGE_CONFIG.maxWidth}
-        maxHeight={PRODUCT_IMAGE_CONFIG.maxHeight}
-        quality={PRODUCT_IMAGE_CONFIG.quality}
+      {/* Camera, and the crop + background removal editor of images that still have their file */}
+      <MediaManagerDialogs
+        manager={manager}
+        mediaConfig={PRODUCT_IMAGE_CONFIG}
+        enableCamera
+        cameraTitle={t("cameraTitle")}
       />
 
-      {/* Destructive crop + bg removal editor (for local files before upload) */}
-      {manager.editorTarget?.file && (
-        <ImageEditorDialog
-          open={manager.editorOpen}
-          onOpenChange={manager.setEditorOpen}
-          imageFile={manager.editorTarget.file}
-          onEditComplete={handleEditorComplete}
-          aspectRatio={PRODUCT_IMAGE_CONFIG.aspectRatio}
-          enableCrop
-          enableBackgroundRemoval
-        />
-      )}
-
-      {/* Non-destructive re-crop dialog (for already-uploaded images) */}
+      {/* Frame (coordinates only) + background removal (new file) for already-uploaded images */}
       {cropTargetItem && cropTargetItem.status === 'uploaded' && (
         <ImageEditorDialog
           open={!!cropTargetId}
           onOpenChange={handleCropDialogOpenChange}
           imageFile={null}
-          onEditComplete={() => {}}
+          onEditComplete={handleBackgroundRemoved}
           imageUrl={cropTargetItem.url}
+          initialCropCoords={cropTargetItem.cropCoords}
+          enableBackgroundRemoval={isOwnStorageUrl(cropTargetItem.url)}
           enableNonDestructiveCrop
           onCropCoordsComplete={handleCropCoordsComplete}
           aspectRatio={PRODUCT_IMAGE_CONFIG.aspectRatio}

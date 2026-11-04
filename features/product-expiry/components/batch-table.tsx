@@ -9,9 +9,11 @@ import { Badge } from '@/features/global/components/badge/badge';
 import { Button } from '@/features/global/components/button/button';
 import { DataTable } from '@/features/global/components/table';
 import { Typography } from '@/features/global/components/typography/typography/typography';
+import { useIsMobile } from '@/features/global/hooks/use-mobile';
 import type { ColumnDef } from '@/features/global/types/data-table';
 import { formatShortDate } from '@/features/global/utils/date-formatting';
 import { formatNumber } from '@/features/global/utils/format-currency';
+import { BatchCardList } from '@/features/product-expiry/components/batch-card';
 import { BatchRowActions } from '@/features/product-expiry/components/batch-row-actions';
 import { LotUnderReviewBadge } from '@/features/product-expiry/components/lot-under-review-badge';
 import { STATUS_BADGE_VARIANT } from '@/features/product-expiry/constants';
@@ -24,6 +26,7 @@ export function BatchTable({
   isOwnerOrAdmin,
 }: BatchTableProps) {
   const t = useTranslations('store.productExpiry');
+  const isMobile = useIsMobile();
   const [showHistory, setShowHistory] = useState(false);
 
   const activeBatches = batches.filter((b) => b.quantity > 0);
@@ -112,11 +115,16 @@ export function BatchTable({
 
   return (
     <div className="flex flex-col gap-4">
-      <DataTable<ProductBatchRow>
-        data={activeBatches}
-        columns={columns}
-        emptyMessage={t('emptyState.noResults')}
-      />
+      {isMobile ? (
+        // Nine columns do not fit on a phone: the same data as cards
+        <BatchCardList batches={activeBatches} storeId={storeId} subdomain={subdomain} isOwnerOrAdmin={isOwnerOrAdmin} />
+      ) : (
+        <DataTable<ProductBatchRow>
+          data={activeBatches}
+          columns={columns}
+          emptyMessage={t('emptyState.noResults')}
+        />
+      )}
 
       {closedBatches.length > 0 && (
         <div className="flex flex-col gap-2">
@@ -144,11 +152,15 @@ export function BatchTable({
               <Typography as="p" variant="eyebrow" weight="medium" className="text-xs mb-2">
                 {t('table.closedSection')}
               </Typography>
-              <DataTable<ProductBatchRow>
-                data={closedBatches}
-                columns={columns}
-                emptyMessage=""
-              />
+              {isMobile ? (
+                <BatchCardList batches={closedBatches} storeId={storeId} subdomain={subdomain} isOwnerOrAdmin={isOwnerOrAdmin} />
+              ) : (
+                <DataTable<ProductBatchRow>
+                  data={closedBatches}
+                  columns={columns}
+                  emptyMessage=""
+                />
+              )}
             </div>
           )}
         </div>

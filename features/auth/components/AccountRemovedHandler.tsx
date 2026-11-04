@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 
+import { Spinner } from '@/features/global/components/spinner/spinner';
 import { Text } from '@/features/global/components/typography/text/text';
 import { useRouter } from '@/i18n/navigation';
 import { createClient } from '@/lib/supabase/client';
@@ -48,11 +49,7 @@ export function AccountRemovedHandler() {
       role="status"
       aria-label={t('loading')}
     >
-      {/* Spinner */}
-      <div
-        className="h-8 w-8 animate-spin rounded-full border-4 border-muted border-t-primary"
-        aria-hidden="true"
-      />
+      <Spinner size="lg" className="text-primary" />
       <Text size="sm" className="text-muted-foreground">
         {t('loading')}
       </Text>

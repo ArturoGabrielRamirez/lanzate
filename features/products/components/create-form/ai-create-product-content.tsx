@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertCircle, ArrowLeft, Loader2, Sparkles } from "lucide-react";
+import { AlertCircle, ArrowLeft, Sparkles } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useState } from "react";
 
@@ -13,6 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/features/global/components/dialog/dialog";
+import { Spinner } from "@/features/global/components/spinner/spinner";
 import { aiCreateProductAction } from "@/features/products/actions/ai-create-product.action";
 import { MAX_DESCRIPTION_LENGTH, MIN_DESCRIPTION_LENGTH } from "@/features/products/constants/ai-create-product";
 import type { AiCreateProductContentProps, AiCreateProductPhase } from "@/features/products/types/ai-create-product.types";
@@ -112,7 +113,7 @@ export function AiCreateProductContent({ onComplete, onGoBack, onCancel }: AiCre
 
       <div className="flex flex-col items-center gap-6 py-8">
         <div className="flex flex-col items-center gap-3 text-center">
-          <Loader2 className="size-8 animate-spin text-primary" />
+          <Spinner size="lg" className="text-primary" />
           <p className="text-sm text-muted-foreground">
             {t("processingWait")}
           </p>

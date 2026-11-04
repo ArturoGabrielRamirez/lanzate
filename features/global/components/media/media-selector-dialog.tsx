@@ -1,6 +1,6 @@
 'use client';
 
-import { Loader2, TriangleAlert } from 'lucide-react';
+import { TriangleAlert } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState, useTransition } from 'react';
 import { toast } from 'sonner';
@@ -20,6 +20,7 @@ import {
 } from '@/features/global/components/dialog/dialog';
 import { MediaUploadZone } from '@/features/global/components/media/gallery/media-upload-zone';
 import { SelectableTile } from '@/features/global/components/media/gallery/selectable-tile';
+import { Spinner } from '@/features/global/components/spinner/spinner';
 import { Typography } from '@/features/global/components/typography/typography/typography';
 import { AVATAR_UPLOAD_LIMIT, DICEBEAR_STYLES } from '@/features/global/constants/dicebear.constants';
 import { buildDicebearUrl } from '@/features/global/utils/dicebear';
@@ -164,7 +165,7 @@ export function MediaSelectorDialog({
               <div className="mb-4">
                 {isUploading ? (
                   <div className="flex items-center justify-center gap-2 rounded-lg border border-dashed border-muted-foreground/25 p-6 text-sm text-muted-foreground">
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <Spinner size="sm" />
                     {t('uploading')}
                   </div>
                 ) : (
@@ -181,7 +182,7 @@ export function MediaSelectorDialog({
 
             {loadingFiles ? (
               <div className="flex items-center justify-center gap-2 py-8 text-sm text-muted-foreground">
-                <Loader2 className="h-4 w-4 animate-spin" />
+                <Spinner size="sm" />
                 {t('loadingFiles')}
               </div>
             ) : uploadedUrls.length === 0 ? (
@@ -313,7 +314,7 @@ export function MediaSelectorDialog({
               className="shrink-0"
             >
               {isPending ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                <Spinner size="sm" className="mr-2" />
               ) : null}
               {t('confirm')}
             </Button>

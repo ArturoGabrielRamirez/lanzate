@@ -14,6 +14,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/features/shadcn/components/ui/card';
+import { Skeleton } from '@/features/shadcn/components/ui/skeleton';
 import {
   Tabs,
   TabsContent,
@@ -68,11 +69,7 @@ function ProfileActivityTab({ userId, isOwner, showActivity }: ProfileActivityTa
     return (
       <div className="flex flex-col gap-2">
         {Array.from({ length: 3 }).map((_, i) => (
-          <div
-            key={i}
-            className="h-20 rounded-lg bg-muted/40 animate-pulse"
-            aria-hidden
-          />
+          <Skeleton key={i} className="h-20 rounded-lg" aria-hidden />
         ))}
       </div>
     );
@@ -142,11 +139,7 @@ function ProfileLikesTab({ userId, isOwner, showLikedProducts }: ProfileLikesTab
     return (
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {Array.from({ length: 4 }).map((_, i) => (
-          <div
-            key={i}
-            className="h-28 rounded-lg bg-muted/40 animate-pulse"
-            aria-hidden
-          />
+          <Skeleton key={i} className="h-28 rounded-lg" aria-hidden />
         ))}
       </div>
     );

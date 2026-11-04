@@ -1,22 +1,29 @@
 /**
  * BillingHistoryPage Component Tests
  *
- * Tests the BillingHistoryPage for:
- * - Page renders with payment data in table
- * - Status filter updates displayed payments
- * - Pagination navigates between pages
- * - Download button triggers invoice download
+ * Tests the pieces of the billing history page for:
+ * - The payments table: column headers, one row per payment, status badges, empty state
+ * - The status filter: its options, and the URL update when one is clicked
+ * - Pagination: previous and next, disabled at the ends
+ * - Invoice download: the button opens the invoice of its own row
+ *
+ * It renders with the real Spanish messages and nuqs' testing adapter (see the render helper), so
+ * nothing here mocks next-intl or nuqs: those mocks are global in bun and leak into every test
+ * file that runs after this one.
  *
  * Priority: HIGH - Core billing feature page
  */
 
-import { render, fireEvent, cleanup, waitFor } from '@testing-library/react';
 import { describe, it, expect, afterEach, mock, beforeEach } from 'bun:test';
 
+import { render, fireEvent, cleanup, waitFor } from '@/__tests__/helpers/render-with-intl';
 import { BillingFilters } from '@/features/billing/components/billing-filters';
 import { BillingHistoryTable } from '@/features/billing/components/billing-history-table';
-// eslint-disable-next-line import/order
 import type { Payment, PaymentStatus } from '@/features/billing/types/billing';
+import { ListPagination } from '@/features/global/components/pagination/list-pagination';
+import messages from '@/messages/es.json';
+
+const billing = messages.billing;
 
 // Mock window.open for invoice download tests
 const mockWindowOpen = mock(() => {});
@@ -35,28 +42,7 @@ afterEach(() => {
   window.open = originalWindowOpen;
 });
 
-// Mock next-intl translations
-mock.module('next-intl', () => ({
-  useTranslations: () => (key: string) => key,
-}));
-
-// Mock nuqs for URL state
-const mockSetStatus = mock(() => {});
-mock.module('nuqs', () => ({
-  useQueryState: (_key: string, _options?: unknown) => ['', mockSetStatus],
-}));
-
-// Mock next-intl navigation Link
-mock.module('@/i18n/navigation', () => ({
-  Link: ({ href, children, className }: { href: string; children: React.ReactNode; className?: string }) => (
-    <a href={href} className={className}>{children}</a>
-  ),
-}));
-
-// Import components after mocking
-import { ListPagination } from '@/features/global/components/pagination/list-pagination';
-
-// Sample payment data for testing
+// Midday UTC so the date shows the same day in every time zone
 const createMockPayment = (overrides: Partial<Omit<Payment, 'amount'>> & { amount?: number } = {}): Payment => ({
   id: `payment-${Math.random().toString(36).substr(2, 9)}`,
   subscriptionId: 'sub-123',
@@ -64,9 +50,9 @@ const createMockPayment = (overrides: Partial<Omit<Payment, 'amount'>> & { amoun
   amount: 10000,
   currency: 'ARS',
   status: 'APPROVED' as PaymentStatus,
-  paidAt: new Date('2026-01-15'),
-  createdAt: new Date('2026-01-15'),
-  updatedAt: new Date('2026-01-15'),
+  paidAt: new Date('2026-01-15T12:00:00Z'),
+  createdAt: new Date('2026-01-15T12:00:00Z'),
+  updatedAt: new Date('2026-01-15T12:00:00Z'),
   cuit: null,
   ivaAmount: null,
   netAmount: null,
@@ -80,57 +66,58 @@ const mockPayments: Payment[] = [
     mercadopagoPaymentId: 'mp-001',
     amount: 10000,
     status: 'APPROVED',
-    paidAt: new Date('2026-01-15'),
+    paidAt: new Date('2026-01-15T12:00:00Z'),
   }),
   createMockPayment({
     id: 'payment-2',
     mercadopagoPaymentId: 'mp-002',
     amount: 10000,
     status: 'PENDING',
-    paidAt: new Date('2026-01-10'),
+    paidAt: new Date('2026-01-10T12:00:00Z'),
   }),
   createMockPayment({
     id: 'payment-3',
     mercadopagoPaymentId: 'mp-003',
     amount: 10000,
     status: 'REFUNDED',
-    paidAt: new Date('2026-01-05'),
+    paidAt: new Date('2026-01-05T12:00:00Z'),
   }),
 ];
 
 describe('BillingHistoryPage', () => {
   describe('Payment Data Table Rendering', () => {
-    it('should render payment data in the table', () => {
-      const { getByText, getAllByRole } = render(
-        <BillingHistoryTable
-          payments={mockPayments}
-          emptyMessage="No hay pagos registrados"
-        />
+    it('should render the column headers, the dates and the payment ids', () => {
+      const { getByText } = render(
+        <BillingHistoryTable payments={mockPayments} emptyMessage="No hay pagos registrados" />
       );
 
-      // Verify table headers are rendered
-      expect(getByText('Fecha')).toBeDefined();
-      expect(getByText('ID Pago')).toBeDefined();
-      expect(getByText('Monto')).toBeDefined();
-      expect(getByText('Estado')).toBeDefined();
-      expect(getByText('Acciones')).toBeDefined();
+      // The table has three columns: date (with the payment id and the amount), status and actions
+      expect(getByText(billing.table.dateHeader)).toBeDefined();
+      expect(getByText(billing.table.statusHeader)).toBeDefined();
+      expect(getByText(billing.table.actionsHeader)).toBeDefined();
 
-      // Verify payment status badges are rendered
-      expect(getByText('Aprobado')).toBeDefined();
-      expect(getByText('Pendiente')).toBeDefined();
-      expect(getByText('Reembolsado')).toBeDefined();
+      expect(getByText('15/01/2026')).toBeDefined();
+      expect(getByText('10/01/2026')).toBeDefined();
+      expect(getByText('05/01/2026')).toBeDefined();
 
-      // Verify table rows are present (header + 3 data rows)
-      const rows = getAllByRole('row');
-      expect(rows.length).toBe(4); // 1 header + 3 data rows
+      expect(getByText('#mp-001')).toBeDefined();
+      expect(getByText('#mp-002')).toBeDefined();
+      expect(getByText('#mp-003')).toBeDefined();
+    });
+
+    it('should render a status badge for each payment', () => {
+      const { getAllByText } = render(
+        <BillingHistoryTable payments={mockPayments} emptyMessage="No hay pagos registrados" />
+      );
+
+      expect(getAllByText(billing.paymentStatus.approved).length).toBeGreaterThan(0);
+      expect(getAllByText(billing.paymentStatus.pending).length).toBeGreaterThan(0);
+      expect(getAllByText(billing.paymentStatus.refunded).length).toBeGreaterThan(0);
     });
 
     it('should display empty message when no payments', () => {
       const { getByText } = render(
-        <BillingHistoryTable
-          payments={[]}
-          emptyMessage="No hay pagos registrados"
-        />
+        <BillingHistoryTable payments={[]} emptyMessage="No hay pagos registrados" />
       );
 
       expect(getByText('No hay pagos registrados')).toBeDefined();
@@ -141,24 +128,21 @@ describe('BillingHistoryPage', () => {
     it('should render all filter options', () => {
       const { getByRole } = render(<BillingFilters />);
 
-      // Verify all status filter buttons are rendered
-      expect(getByRole('button', { name: 'Todos' })).toBeDefined();
-      expect(getByRole('button', { name: 'Aprobados' })).toBeDefined();
-      expect(getByRole('button', { name: 'Pendientes' })).toBeDefined();
-      expect(getByRole('button', { name: 'Reembolsados' })).toBeDefined();
+      expect(getByRole('button', { name: billing.filters.all })).toBeDefined();
+      expect(getByRole('button', { name: billing.filters.approved })).toBeDefined();
+      expect(getByRole('button', { name: billing.filters.pending })).toBeDefined();
+      expect(getByRole('button', { name: billing.filters.refunded })).toBeDefined();
     });
 
-    it('should call setStatus when filter option is clicked', () => {
-      mockSetStatus.mockClear();
+    it('should put the status in the URL when a filter option is clicked', async () => {
+      const onUrlUpdate = mock((_event: { queryString: string }) => {});
 
-      const { getByRole } = render(<BillingFilters />);
+      const { getByRole } = render(<BillingFilters />, { nuqs: { onUrlUpdate } });
 
-      // Click on "Aprobados" filter
-      const approvedButton = getByRole('button', { name: 'Aprobados' });
-      fireEvent.click(approvedButton);
+      fireEvent.click(getByRole('button', { name: billing.filters.approved }));
 
-      // Verify setStatus was called with 'APPROVED'
-      expect(mockSetStatus).toHaveBeenCalledWith('APPROVED');
+      await waitFor(() => expect(onUrlUpdate).toHaveBeenCalled());
+      expect(onUrlUpdate.mock.calls.at(-1)?.[0].queryString).toContain('status=APPROVED');
     });
   });
 
@@ -166,7 +150,7 @@ describe('BillingHistoryPage', () => {
     it('should navigate to next page when Next button is clicked', () => {
       const mockOnPageChange = mock(() => {});
 
-      const { getByLabelText } = render(
+      const { getAllByLabelText } = render(
         <ListPagination
           currentPage={1}
           pageSize={10}
@@ -176,8 +160,7 @@ describe('BillingHistoryPage', () => {
         />
       );
 
-      const nextButton = getByLabelText('Next page');
-      fireEvent.click(nextButton);
+      fireEvent.click(getAllByLabelText(messages.pagination.next)[0]);
 
       expect(mockOnPageChange).toHaveBeenCalledWith(2);
     });
@@ -185,7 +168,7 @@ describe('BillingHistoryPage', () => {
     it('should navigate to previous page when Previous button is clicked', () => {
       const mockOnPageChange = mock(() => {});
 
-      const { getByLabelText } = render(
+      const { getAllByLabelText } = render(
         <ListPagination
           currentPage={2}
           pageSize={10}
@@ -195,14 +178,13 @@ describe('BillingHistoryPage', () => {
         />
       );
 
-      const prevButton = getByLabelText('Previous page');
-      fireEvent.click(prevButton);
+      fireEvent.click(getAllByLabelText(messages.pagination.previous)[0]);
 
       expect(mockOnPageChange).toHaveBeenCalledWith(1);
     });
 
     it('should disable Previous button on first page', () => {
-      const { getByLabelText } = render(
+      const { getAllByLabelText } = render(
         <ListPagination
           currentPage={1}
           pageSize={10}
@@ -212,12 +194,12 @@ describe('BillingHistoryPage', () => {
         />
       );
 
-      const prevButton = getByLabelText('Previous page') as HTMLButtonElement;
+      const prevButton = getAllByLabelText(messages.pagination.previous)[0] as HTMLButtonElement;
       expect(prevButton.disabled).toBe(true);
     });
 
     it('should disable Next button on last page', () => {
-      const { getByLabelText } = render(
+      const { getAllByLabelText } = render(
         <ListPagination
           currentPage={3}
           pageSize={10}
@@ -227,30 +209,23 @@ describe('BillingHistoryPage', () => {
         />
       );
 
-      const nextButton = getByLabelText('Next page') as HTMLButtonElement;
+      const nextButton = getAllByLabelText(messages.pagination.next)[0] as HTMLButtonElement;
       expect(nextButton.disabled).toBe(true);
     });
   });
 
   describe('Invoice Download', () => {
     it('should trigger invoice download when download button is clicked', async () => {
-      mockWindowOpen.mockClear();
-
-      const { getAllByTitle } = render(
-        <BillingHistoryTable
-          payments={mockPayments}
-          emptyMessage="No hay pagos registrados"
-        />
+      const { getAllByLabelText } = render(
+        <BillingHistoryTable payments={mockPayments} emptyMessage="No hay pagos registrados" />
       );
 
-      // Find download buttons (one per row)
-      const downloadButtons = getAllByTitle('Descargar factura');
+      // One download button per row
+      const downloadButtons = getAllByLabelText(billing.table.downloadInvoice);
       expect(downloadButtons.length).toBe(3);
 
-      // Click first download button
       fireEvent.click(downloadButtons[0]);
 
-      // Verify window.open was called with correct URL
       await waitFor(() => {
         expect(mockWindowOpen).toHaveBeenCalledWith(
           `/api/billing/invoice/${mockPayments[0].id}`,

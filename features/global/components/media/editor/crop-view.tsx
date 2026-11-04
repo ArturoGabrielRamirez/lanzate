@@ -1,12 +1,13 @@
 'use client'
 
-import { ArrowLeft, Check, Loader2, ZoomIn, ZoomOut, Minimize2, Maximize2, Lock, Unlock } from 'lucide-react'
+import { ArrowLeft, Check, ZoomIn, ZoomOut, Minimize2, Maximize2, Lock, Unlock } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useState, useRef, useCallback, useEffect } from 'react'
 import ReactCrop, { type Crop, type PixelCrop } from 'react-image-crop'
 import 'react-image-crop/dist/ReactCrop.css'
 
 import { Button } from '@/features/global/components/button/button'
+import { Spinner } from '@/features/global/components/spinner/spinner';
 import { GLOBAL_MEDIA_PROCESSING_MESSAGES } from '@/features/global/constants'
 import {
   CANVAS_ZOOM_DEFAULT,
@@ -295,7 +296,7 @@ export function CropView({
           </div>
         ) : (
           <div className="flex items-center justify-center p-8">
-            <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+            <Spinner size="lg" className="text-muted-foreground" />
           </div>
         )}
       </div>
@@ -312,7 +313,7 @@ export function CropView({
         <Button onClick={cropImage} disabled={isProcessing || !completedCrop}>
           {isProcessing ? (
             <>
-              <Loader2 className="w-4 h-4 mr-1 animate-spin" />
+              <Spinner size="sm" className="mr-1" />
               {t('processing')}
             </>
           ) : (

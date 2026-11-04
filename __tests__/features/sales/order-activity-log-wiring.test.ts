@@ -7,6 +7,7 @@
  * All external dependencies are mocked — no real DB connections required.
  */
 
+import { Prisma } from '@prisma/client'
 import { describe, it, expect, mock, beforeEach } from 'bun:test'
 
 import type { InsertActivityLogParams } from '@/features/global/types/activity-log.types'
@@ -35,18 +36,23 @@ mock.module('@/features/auth/utils', () => ({
 
 // ─── Mock posOrderSchema validation ─────────────────────────────────────────
 
+// The action uses what the schema returns, so the validation hands back its input
 mock.module('@/features/sales/schemas/order-creation.schema', () => ({
   posOrderSchema: { validate: mock(async (input: unknown) => input) },
 }))
 
-// ─── Mock store access checks (createPosOrderAction) ────────────────────────
+// ─── Mock the guards of createPosOrderAction and the notification it fires ───
 
 mock.module('@/features/stores/services/require-store-access.service', () => ({
-  requireStoreAccessForAction: mock(async () => {}),
+  requireStoreAccessForAction: mock(async () => ({ isOwner: true, store: { id: 'store-id-456' }, permissions: {} })),
 }))
 
 mock.module('@/features/stores/data/is-store-owner-pending-deletion.data', () => ({
   isStoreOwnerPendingDeletionData: mock(async () => false),
+}))
+
+mock.module('@/features/notifications/utils/fire-notification', () => ({
+  fireNotification: mock(() => {}),
 }))
 
 // ─── Mock createPosOrderService ──────────────────────────────────────────────
@@ -77,7 +83,13 @@ mock.module('@/lib/prisma', () => ({
       fn({
         // cancelOrderService locks the order first (block 3, M4)
         $executeRaw: mock(async () => 1),
-        order: { findUnique: mockFindUnique },
+        order: {
+          findUnique: mockFindUnique,
+          findUniqueOrThrow: mock(async () => ({ paidTotal: new Prisma.Decimal(0) })),
+        },
+        orderPayment: { aggregate: mock(async () => ({ _sum: { amount: null } })) },
+        orderRefund: { aggregate: mock(async () => ({ _sum: { amount: null } })) },
+        orderFulfillment: { findMany: mock(async () => []) },
       })
     ),
     order: {
@@ -86,10 +98,12 @@ mock.module('@/lib/prisma', () => ({
         branchId: 'branch-id-789',
         storeId: 'store-id-456',
       })),
+      findUnique: mock(async () => null),
       findUniqueOrThrow: mock(async () => ({ paymentStatus: 'PAID' })),
     },
     orderFulfillment: {
       findUnique: mock(async () => null),
+      findMany: mock(async () => []),
     },
     // retireOrderMpPaymentLinksService (block 2): no Mercado Pago links here
     orderPayment: { findMany: mock(async () => []) },

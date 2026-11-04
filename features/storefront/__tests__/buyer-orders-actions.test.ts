@@ -12,12 +12,12 @@
 
 import { describe, expect, it, vi, beforeEach } from 'vitest'
 
-// ── Hoisted mock state ────────────────────────────────────────────────────────
+// ── Mock state (bun has no vi.hoisted; the mock factories read it when the module loads) ────────────────────────────────────────────────────────
 
-const { mockRequireAuth, mockUpdateMany } = vi.hoisted(() => ({
+const { mockRequireAuth, mockUpdateMany } = {
   mockRequireAuth: vi.fn(),
   mockUpdateMany: vi.fn(),
-}))
+}
 
 // ── Mocks ─────────────────────────────────────────────────────────────────────
 

@@ -4,19 +4,26 @@ import {
   Star,
   X,
   Pencil,
-  Loader2,
   CloudUpload,
   AlertCircle,
-  ChevronUp,
-  ChevronDown,
+  ArrowLeft,
+  ArrowRight,
   Check,
-  Crop,
+  MoreHorizontal,
 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
 import { Button } from '@/features/global/components/button/button'
+import { PopoverDrawer } from '@/features/global/components/popover-drawer/popover-drawer'
+import { Spinner } from '@/features/global/components/spinner/spinner';
 import type { MediaItemProps } from '@/features/global/types/media.types'
 import { translateMessageKey } from '@/features/global/utils/translate-message-key'
+import { cn } from '@/features/shadcn/utils/cn'
+
+import type { ReactNode } from 'react'
+
+/** Buttons over the photo: solid dark so they read on any image, 36px so a finger can hit them. */
+const ACTION_BUTTON_CLASSNAME = 'h-9 w-9 bg-black/70 text-white hover:bg-primary hover:text-primary-foreground'
 
 interface MediaItemExtendedProps extends MediaItemProps {
   uploadProgress?: number
@@ -31,7 +38,8 @@ interface MediaItemExtendedProps extends MediaItemProps {
  * - uploaded  → subtle checkmark badge
  * - error     → red overlay with error message + retry option
  *
- * Hover overlay: remove, edit (if onEdit), crop (if onCrop), setPrimary (star), reorder arrows.
+ * Actions (always visible, also on touch): edit, remove and a "more" menu with set primary and
+ * reorder. The menu is a popover on desktop and a bottom sheet on phones (PopoverDrawer).
  */
 export function MediaItem({
   item,
@@ -39,7 +47,6 @@ export function MediaItem({
   total,
   onRemove,
   onEdit,
-  onCrop,
   onMoveUp,
   onMoveDown,
   onSetPrimary,
@@ -50,8 +57,8 @@ export function MediaItem({
   const tCommon = useTranslations()
   const isUploading = item.status === 'uploading'
 
-  // Re-crop is only available for successfully uploaded images that have a stable URL
-  const canCrop = onCrop && item.status === 'uploaded'
+  const hasMenu =
+    (onSetPrimary && !item.isPrimary) || (onMoveUp && index > 0) || (onMoveDown && index < total - 1)
 
   return (
     <div className="group relative aspect-square rounded-lg overflow-hidden bg-muted border">
@@ -86,7 +93,7 @@ export function MediaItem({
       {/* Uploading overlay */}
       {isUploading && (
         <div className="absolute inset-0 bg-black/40 flex flex-col items-center justify-center gap-2 z-20">
-          <Loader2 className="w-6 h-6 animate-spin text-white" />
+          <Spinner size="md" className="text-white" />
           {uploadProgress !== undefined && (
             <div className="w-3/4">
               <div className="h-1.5 bg-white/30 rounded-full overflow-hidden">
@@ -117,119 +124,117 @@ export function MediaItem({
 
       {/* Local (not yet uploaded) hint */}
       {item.status === 'local' && (
-        <div className="absolute bottom-0 inset-x-0 bg-black/50 py-1 flex items-center justify-center gap-1 z-10">
+        <div className="absolute bottom-12 inset-x-0 bg-black/50 py-1 flex items-center justify-center gap-1 z-10">
           <CloudUpload className="w-3 h-3 text-white/80" />
           <span className="text-[10px] text-white/80">{t('statusPending')}</span>
         </div>
       )}
 
-      {/* Hover action overlay */}
-      {!isUploading && !disabled && (
-        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors z-30 flex items-center justify-center">
-          <div className="opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center gap-1">
-            {/* Top row: remove + edit + crop */}
-            <div className="flex gap-1">
-              {onRemove && (
+      {/* Actions: always visible (no hover needed, so they also work on touch) */}
+      {!isUploading && !disabled && (onEdit || onRemove || hasMenu) && (
+        <div className="absolute inset-x-0 bottom-0 z-30 flex justify-end gap-1 bg-gradient-to-t from-black/70 to-transparent p-1.5 pt-6">
+          {onEdit && (
+            <Button
+              type="button"
+              size="icon"
+              className={ACTION_BUTTON_CLASSNAME}
+              onClick={(e) => {
+                e.stopPropagation()
+                onEdit()
+              }}
+              aria-label={t('editImage')}
+              tooltip={t('editImage')}
+            >
+              <Pencil className="w-4 h-4" />
+            </Button>
+          )}
+          {onRemove && (
+            <Button
+              type="button"
+              size="icon"
+              className={cn(ACTION_BUTTON_CLASSNAME, 'hover:bg-destructive hover:text-destructive-foreground')}
+              onClick={(e) => {
+                e.stopPropagation()
+                onRemove()
+              }}
+              aria-label={t('removeImage')}
+              tooltip={t('removeImage')}
+            >
+              <X className="w-4 h-4" />
+            </Button>
+          )}
+          {hasMenu && (
+            <PopoverDrawer
+              title={t('moreActions')}
+              closeLabel={t('close')}
+              contentClassName="w-56"
+              trigger={
                 <Button
                   type="button"
                   size="icon"
-                  variant="secondary"
-                  className="h-7 w-7"
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    onRemove()
-                  }}
-                  aria-label={t('removeImage')}
+                  className={ACTION_BUTTON_CLASSNAME}
+                  onClick={(e) => e.stopPropagation()}
+                  aria-label={t('moreActions')}
+                  tooltip={t('moreActions')}
                 >
-                  <X className="w-3.5 h-3.5" />
+                  <MoreHorizontal className="w-4 h-4" />
                 </Button>
+              }
+            >
+              {(close) => (
+                <div className="flex flex-col">
+                  {onSetPrimary && !item.isPrimary && (
+                    <MenuAction
+                      icon={<Star className="w-4 h-4" />}
+                      label={t('setPrimary')}
+                      onSelect={() => {
+                        onSetPrimary()
+                        close()
+                      }}
+                    />
+                  )}
+                  {onMoveUp && index > 0 && (
+                    <MenuAction
+                      icon={<ArrowLeft className="w-4 h-4" />}
+                      label={t('moveUp')}
+                      onSelect={() => {
+                        onMoveUp()
+                        close()
+                      }}
+                    />
+                  )}
+                  {onMoveDown && index < total - 1 && (
+                    <MenuAction
+                      icon={<ArrowRight className="w-4 h-4" />}
+                      label={t('moveDown')}
+                      onSelect={() => {
+                        onMoveDown()
+                        close()
+                      }}
+                    />
+                  )}
+                </div>
               )}
-              {onEdit && (
-                <Button
-                  type="button"
-                  size="icon"
-                  variant="secondary"
-                  className="h-7 w-7"
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    onEdit()
-                  }}
-                  aria-label={t('editImage')}
-                >
-                  <Pencil className="w-3.5 h-3.5" />
-                </Button>
-              )}
-              {canCrop && (
-                <Button
-                  type="button"
-                  size="icon"
-                  variant="secondary"
-                  className="h-7 w-7"
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    onCrop()
-                  }}
-                  aria-label={t('cropImage')}
-                  tooltip={t('cropImage')}
-                >
-                  <Crop className="w-3.5 h-3.5" />
-                </Button>
-              )}
-              {onSetPrimary && !item.isPrimary && (
-                <Button
-                  type="button"
-                  size="icon"
-                  variant="secondary"
-                  className="h-7 w-7"
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    onSetPrimary()
-                  }}
-                  aria-label={t('setPrimary')}
-                >
-                  <Star className="w-3.5 h-3.5" />
-                </Button>
-              )}
-            </div>
-
-            {/* Reorder buttons */}
-            {(onMoveUp || onMoveDown) && (
-              <div className="flex gap-1">
-                {onMoveUp && index > 0 && (
-                  <Button
-                    type="button"
-                    size="icon"
-                    variant="secondary"
-                    className="h-6 w-6"
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      onMoveUp()
-                    }}
-                    aria-label={t('moveUp')}
-                  >
-                    <ChevronUp className="w-3 h-3" />
-                  </Button>
-                )}
-                {onMoveDown && index < total - 1 && (
-                  <Button
-                    type="button"
-                    size="icon"
-                    variant="secondary"
-                    className="h-6 w-6"
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      onMoveDown()
-                    }}
-                    aria-label={t('moveDown')}
-                  >
-                    <ChevronDown className="w-3 h-3" />
-                  </Button>
-                )}
-              </div>
-            )}
-          </div>
+            </PopoverDrawer>
+          )}
         </div>
       )}
     </div>
+  )
+}
+
+interface MenuActionProps {
+  icon: ReactNode
+  label: string
+  onSelect: () => void
+}
+
+/** One row of the "more actions" panel: a big, labelled touch target. */
+function MenuAction({ icon, label, onSelect }: MenuActionProps) {
+  return (
+    <Button type="button" variant="ghost" className="h-11 justify-start gap-3 px-3" onClick={onSelect}>
+      {icon}
+      {label}
+    </Button>
   )
 }

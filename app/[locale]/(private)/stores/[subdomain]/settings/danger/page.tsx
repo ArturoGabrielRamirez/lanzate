@@ -9,6 +9,7 @@ import {
   BaseCardHeader,
 } from "@/features/global/components/base-card";
 import { Item } from "@/features/global/components/item/item";
+import { notFoundOrThrow } from "@/features/global/utils/not-found-or-throw";
 import { getStoreBySubdomainAction } from "@/features/stores/actions/get-store-by-subdomain.action";
 import { DeleteStoreButton } from "@/features/stores/components/delete-store-button";
 import { StoreAccessDenied } from "@/features/stores/components/store-access-denied";
@@ -41,7 +42,7 @@ export default async function StoreDangerPage({ params }: StorefrontPageProps) {
   }
 
   const result = await getStoreBySubdomainAction(subdomain);
-  if (result.hasError || !result.payload) notFound();
+  if (result.hasError || !result.payload) notFoundOrThrow(result);
 
   const store = result.payload;
 

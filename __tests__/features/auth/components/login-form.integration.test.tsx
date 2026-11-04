@@ -14,32 +14,14 @@
  * Priority: HIGH - Primary user access interface
  */
 
-import { render, screen } from '@testing-library/react';
 import { describe, it, expect, mock } from 'bun:test';
 
+import { render, screen } from '@/__tests__/helpers/render-with-intl';
 import { LoginForm } from '@/features/auth/components/LoginForm';
 import type { LoginInput } from '@/features/auth/schemas/auth.schema';
+import messages from '@/messages/es.json';
 
-// Mock next-intl translations
-mock.module('next-intl', () => ({
-  useTranslations: () => (key: string) => {
-    const translations: Record<string, string> = {
-      'auth.login.form.fields.email.label': 'Email',
-      'auth.login.form.fields.email.placeholder': 'Enter your email',
-      'auth.login.form.fields.email.tooltip': 'Your registered email',
-      'auth.login.form.fields.password.label': 'Password',
-      'auth.login.form.fields.password.placeholder': 'Enter your password',
-      'auth.login.form.fields.password.tooltip': 'Your account password',
-      'auth.login.form.actions.submit': 'Log In',
-      'auth.login.form.messages.success': 'Login successful!',
-      'auth.login.form.messages.loading': 'Logging in...',
-      'auth.validation.email.required': 'Email is required',
-      'auth.validation.email.invalid': 'Invalid email format',
-      'auth.validation.password.required': 'Password is required',
-    };
-    return translations[key] || key;
-  },
-}));
+const form = messages.auth.login.form;
 
 // Mock the login action
 mock.module('@/features/auth/actions/handleLogin.action', () => ({
@@ -55,13 +37,13 @@ describe('LoginForm UI Integration', () => {
     render(<LoginForm />);
 
     // Check for email field
-    expect(screen.getByText('Email')).toBeDefined();
+    expect(screen.getByText(form.fields.email.label)).toBeDefined();
 
     // Check for password field
-    expect(screen.getByText('Password')).toBeDefined();
+    expect(screen.getByText(form.fields.password.label)).toBeDefined();
 
     // Check for submit button
-    expect(screen.getByText('Log In')).toBeDefined();
+    expect(screen.getByText(form.actions.submit)).toBeDefined();
   });
 
   it('should render form with correct structure', () => {
@@ -80,8 +62,8 @@ describe('LoginForm UI Integration', () => {
     render(<LoginForm />);
 
     // Both fields should be marked as required
-    expect(screen.getByText('Email')).toBeDefined();
-    expect(screen.getByText('Password')).toBeDefined();
+    expect(screen.getByText(form.fields.email.label)).toBeDefined();
+    expect(screen.getByText(form.fields.password.label)).toBeDefined();
   });
 
   it('should have email field with correct input type', () => {

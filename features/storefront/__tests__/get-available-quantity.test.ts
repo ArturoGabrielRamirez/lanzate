@@ -69,6 +69,7 @@ describe('getAvailableQuantityData', () => {
   it('returns correct available count when inventory exists and no reservations', async () => {
     mockPrisma.productVariant.findUnique.mockResolvedValue({
       id: 'v1',
+      trackInventory: true,
       product: { trackInventory: true },
     })
     mockPrisma.variantInventory.findUnique.mockResolvedValue({ quantity: 10 })
@@ -82,6 +83,7 @@ describe('getAvailableQuantityData', () => {
   it('returns 0 when all inventory is reserved', async () => {
     mockPrisma.productVariant.findUnique.mockResolvedValue({
       id: 'v1',
+      trackInventory: true,
       product: { trackInventory: true },
     })
     mockPrisma.variantInventory.findUnique.mockResolvedValue({ quantity: 5 })
@@ -95,6 +97,7 @@ describe('getAvailableQuantityData', () => {
   it('returns 9999 when product does not track inventory', async () => {
     mockPrisma.productVariant.findUnique.mockResolvedValue({
       id: 'v1',
+      trackInventory: true,
       product: { trackInventory: false },
     })
 
@@ -104,12 +107,27 @@ describe('getAvailableQuantityData', () => {
     expect(available).toBe(9999)
   })
 
+  it('returns 9999 when the variant opted out of inventory tracking ("Stock ilimitado")', async () => {
+    mockPrisma.productVariant.findUnique.mockResolvedValue({
+      id: 'v1',
+      trackInventory: false,
+      product: { trackInventory: true },
+    })
+
+    const available = await getAvailableQuantityData('v1', 'b1')
+
+    expect(available).toBe(9999)
+    // Nothing else is read: an unlimited variant has no stock to count
+    expect(mockPrisma.variantInventory.findUnique).not.toHaveBeenCalled()
+  })
+
   // Hallazgo 6 (docs/inventory-availability.md): the read-only UI path must
   // not take the FOR UPDATE row-lock — only the write path that goes on to
   // create an InventoryReservation needs it.
   it('does not take the FOR UPDATE row-lock on the read-only path', async () => {
     mockPrisma.productVariant.findUnique.mockResolvedValue({
       id: 'v1',
+      trackInventory: true,
       product: { trackInventory: true },
     })
     mockPrisma.variantInventory.findUnique.mockResolvedValue({ quantity: 10 })
@@ -130,6 +148,7 @@ describe('computeAvailableQuantity — lock option', () => {
   it('takes the FOR UPDATE row-lock by default', async () => {
     mockPrisma.productVariant.findUnique.mockResolvedValue({
       id: 'v1',
+      trackInventory: true,
       product: { trackInventory: true },
     })
     mockPrisma.variantInventory.findUnique.mockResolvedValue({ quantity: 10 })
@@ -143,6 +162,7 @@ describe('computeAvailableQuantity — lock option', () => {
   it('skips the row-lock when { lock: false } is passed', async () => {
     mockPrisma.productVariant.findUnique.mockResolvedValue({
       id: 'v1',
+      trackInventory: true,
       product: { trackInventory: true },
     })
     mockPrisma.variantInventory.findUnique.mockResolvedValue({ quantity: 10 })

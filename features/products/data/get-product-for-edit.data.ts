@@ -21,8 +21,9 @@ export async function getProductForEditData(productId: string): Promise<ProductF
             attributeValues: true,
             // Active branches only — same rows "Ajustar stock" lists and
             // updateFullProductData counts to decide whether a variant
-            // already has stock
-            inventory: { where: { branch: { deletedAt: null } }, select: { quantity: true } },
+            // already has stock; branchId travels too since the edit form
+            // shows the per-branch breakdown (read-only).
+            inventory: { where: { branch: { deletedAt: null } }, select: { branchId: true, quantity: true } },
           },
         },
         images: {

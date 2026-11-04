@@ -1,124 +1,213 @@
 /**
- * Delete Store Service Tests — Storage Cleanup
+ * Delete Store Service Tests — closing a store
  *
- * Unit tests for deleteStoreService with all external dependencies mocked.
+ * Unit tests for deleteStoreService with all external dependencies mocked. The service no longer
+ * deletes anything: it soft-closes the store inside a transaction, behind a row lock and a few
+ * guards, and then archives its branches, deactivates its employees and cancels its invitations.
+ * Store media is left untouched.
  *
  * Tests cover:
- * - Service calls deleteStoreData and completes when store has no images
- * - Service completes when store has both coverImage and logoUrl (storage mocked)
- * - Service throws when store is not found (ownership check returns null)
- * - Service completes even when storage cleanup throws (non-blocking behavior)
+ * - The guards: store not found or not owned, already closed, open orders, owner with a pending account deletion
+ * - A successful close runs every step inside the same transaction, in order, and nothing before the guards pass
+ * - What the caller gets back (subdomain, name and the batch items left unresolved)
+ * - MercadoPago is disconnected after the close, and a failure there does not fail the close
  */
 
 import { describe, it, expect, mock, beforeEach } from 'bun:test';
 
-// Mock next/headers — required when any module imports from @/lib/supabase/server
-mock.module('next/headers', () => ({
-  cookies: async () => ({
-    getAll: () => [],
-    set: () => {},
-  }),
+// ── The transaction: every step receives the same `tx` ───────────────────────
+
+const tx = {
+  $executeRaw: mock(async () => 0),
+  store: { findUnique: mock(async () => ({ deletedAt: null as Date | null })) },
+};
+
+mock.module('@/lib/prisma', () => ({
+  prisma: {
+    $transaction: async (fn: (client: typeof tx) => Promise<unknown>) => fn(tx),
+  },
 }));
 
-// Mock createClient so storage cleanup does not make real Supabase network calls
-const mockStorageRemove = mock(async () => ({ error: null }));
-mock.module('@/lib/supabase/server', () => ({
-  createClient: async () => ({
-    storage: {
-      from: () => ({
-        remove: mockStorageRemove,
-      }),
-    },
-  }),
-}));
+// ── Data and service layer: nothing here should hit a database ───────────────
 
-// Mock data layer functions — service tests should not hit the DB
-const mockGetOwnedStore = mock(async () => ({
+const calls: string[] = [];
+const track = <T>(name: string, value: T) =>
+  mock(async (..._args: unknown[]) => {
+    calls.push(name);
+    return value;
+  });
+
+const UNRESOLVED = { pendingHoldBatchIds: ['batch-1'], pendingAdjustmentIds: ['adjustment-1'] };
+
+const mockGetOwnedStore = mock(async (..._args: unknown[]): Promise<unknown> => ({
   id: 'store-id-123',
   name: 'Test Store',
   subdomain: 'test-store',
-  coverImage: null,
-  logoUrl: null,
   ownerId: 'user-id-456',
 }));
-const mockDeleteStoreData = mock(async () => {});
+const mockHasOpenOrders = track('hasOpenOrders', false);
+const mockOwnerPendingDeletion = track('ownerPendingDeletion', false);
+const mockGetUnresolved = track('getUnresolved', UNRESOLVED);
+const mockDeleteStoreData = track('deleteStoreData', undefined);
+const mockArchiveBranches = track('archiveBranches', undefined);
+const mockDeactivateEmployees = track('deactivateEmployees', undefined);
+const mockCancelInvitations = track('cancelInvitations', undefined);
+const mockDisconnectMp = mock(async (..._args: unknown[]) => {
+  calls.push('disconnectMp');
+});
 
-mock.module('@/features/stores/data/get-owned-store-by-id.data', () => ({
-  getOwnedStoreByIdData: mockGetOwnedStore,
+mock.module('@/features/stores/data/get-owned-store-by-id.data', () => ({ getOwnedStoreByIdData: mockGetOwnedStore }));
+mock.module('@/features/stores/data/has-open-orders-at-store.data', () => ({ hasOpenOrdersAtStoreData: mockHasOpenOrders }));
+mock.module('@/features/stores/data/is-store-owner-pending-deletion.data', () => ({
+  isStoreOwnerPendingDeletionData: mockOwnerPendingDeletion,
+}));
+mock.module('@/features/product-expiry/data/get-unresolved-batch-items-by-store.data', () => ({
+  getUnresolvedBatchItemsByStoreData: mockGetUnresolved,
+}));
+mock.module('@/features/stores/data/delete-store.data', () => ({ deleteStoreData: mockDeleteStoreData }));
+mock.module('@/features/stores/data/archive-store-branches.data', () => ({ archiveStoreBranchesData: mockArchiveBranches }));
+mock.module('@/features/employees/data/deactivate-store-employees.data', () => ({
+  deactivateStoreEmployeesByStoreData: mockDeactivateEmployees,
+}));
+mock.module('@/features/employees/data/cancel-store-invitations.data', () => ({
+  cancelPendingStoreInvitationsByStoreData: mockCancelInvitations,
+}));
+mock.module('@/features/marketplace/services/disconnect-mercadopago.service', () => ({
+  disconnectMercadoPagoService: mockDisconnectMp,
 }));
 
-mock.module('@/features/stores/data/delete-store.data', () => ({
-  deleteStoreData: mockDeleteStoreData,
-}));
-
+import { STORE_ERROR_MESSAGES } from '@/features/stores/constants/messages';
 import { deleteStoreService } from '@/features/stores/services/delete-store.service';
 
 beforeEach(() => {
-  mockGetOwnedStore.mockClear();
-  mockDeleteStoreData.mockClear();
-  mockStorageRemove.mockClear();
+  calls.length = 0;
+  for (const fn of [
+    mockHasOpenOrders,
+    mockOwnerPendingDeletion,
+    mockGetUnresolved,
+    mockDeleteStoreData,
+    mockArchiveBranches,
+    mockDeactivateEmployees,
+    mockCancelInvitations,
+    mockDisconnectMp,
+    tx.$executeRaw,
+    tx.store.findUnique,
+  ]) {
+    fn.mockClear();
+  }
 
-  // Default: store exists with no images
   mockGetOwnedStore.mockImplementation(async () => ({
     id: 'store-id-123',
     name: 'Test Store',
     subdomain: 'test-store',
-    coverImage: null,
-    logoUrl: null,
     ownerId: 'user-id-456',
   }));
-  mockDeleteStoreData.mockImplementation(async () => {});
-  mockStorageRemove.mockImplementation(async () => ({ error: null }));
-});
-
-describe('deleteStoreService - Core Flow', () => {
-  it('should delete store successfully when store has no images', async () => {
-    await expect(deleteStoreService('store-id-123', 'user-id-456')).resolves.toMatchObject({ subdomain: 'test-store', name: 'Test Store' });
-
-    expect(mockDeleteStoreData).toHaveBeenCalledTimes(1);
-    expect(mockDeleteStoreData).toHaveBeenCalledWith('store-id-123');
+  mockHasOpenOrders.mockImplementation(async () => {
+    calls.push('hasOpenOrders');
+    return false;
   });
-
-  it('should throw when store is not found or user does not own it', async () => {
-    mockGetOwnedStore.mockImplementation(async () => null as unknown as { id: string; name: string; subdomain: string; coverImage: null; logoUrl: null; ownerId: string });
-
-    await expect(deleteStoreService('store-id-123', 'wrong-user-id')).rejects.toThrow();
-
-    // deleteStoreData must NOT be called when ownership check fails
-    expect(mockDeleteStoreData).toHaveBeenCalledTimes(0);
+  mockOwnerPendingDeletion.mockImplementation(async () => {
+    calls.push('ownerPendingDeletion');
+    return false;
+  });
+  tx.store.findUnique.mockImplementation(async () => ({ deletedAt: null }));
+  mockDisconnectMp.mockImplementation(async () => {
+    calls.push('disconnectMp');
   });
 });
 
-describe('deleteStoreService - Storage Cleanup', () => {
-  it('should complete successfully when store has both coverImage and logoUrl', async () => {
-    mockGetOwnedStore.mockImplementation(async () => ({
-      id: 'store-id-123',
-      name: 'Test Store',
-      subdomain: 'test-store',
-      coverImage: 'https://example.supabase.co/storage/v1/object/public/store-banners/store-abc/banner.webp',
-      logoUrl: 'https://example.supabase.co/storage/v1/object/public/store-logos/store-abc/logo.webp',
-      ownerId: 'user-id-456',
-    } as any));
+/** Nothing that changes data may have run. */
+function expectNothingClosed() {
+  expect(mockDeleteStoreData).not.toHaveBeenCalled();
+  expect(mockArchiveBranches).not.toHaveBeenCalled();
+  expect(mockDeactivateEmployees).not.toHaveBeenCalled();
+  expect(mockCancelInvitations).not.toHaveBeenCalled();
+  expect(mockDisconnectMp).not.toHaveBeenCalled();
+}
 
-    await expect(deleteStoreService('store-id-123', 'user-id-456')).resolves.toMatchObject({ subdomain: 'test-store', name: 'Test Store' });
+describe('deleteStoreService - guards', () => {
+  it('throws when the store is not found or the user does not own it', async () => {
+    mockGetOwnedStore.mockImplementation(async () => null);
 
-    expect(mockDeleteStoreData).toHaveBeenCalledTimes(1);
+    await expect(deleteStoreService('store-id-123', 'wrong-user-id')).rejects.toThrow(STORE_ERROR_MESSAGES.NOT_FOUND);
+
+    // Not even the transaction starts
+    expect(tx.$executeRaw).not.toHaveBeenCalled();
+    expectNothingClosed();
   });
 
-  it('should still complete store deletion when storage cleanup returns an error', async () => {
-    mockGetOwnedStore.mockImplementation(async () => ({
-      id: 'store-id-123',
-      name: 'Test Store',
-      subdomain: 'test-store',
-      coverImage: 'https://example.supabase.co/storage/v1/object/public/store-banners/store-abc/banner.webp',
-      logoUrl: null,
-      ownerId: 'user-id-456',
-    } as any));
-    // Simulate storage failure
-    mockStorageRemove.mockImplementation(async () => ({ error: { message: 'Storage unavailable' } } as unknown as { error: null }));
+  it('throws when the store is already closed', async () => {
+    tx.store.findUnique.mockImplementation(async () => ({ deletedAt: new Date() }));
 
-    // Deletion must succeed even when storage cleanup reports an error
-    await expect(deleteStoreService('store-id-123', 'user-id-456')).resolves.toMatchObject({ subdomain: 'test-store', name: 'Test Store' });
+    await expect(deleteStoreService('store-id-123', 'user-id-456')).rejects.toThrow(STORE_ERROR_MESSAGES.ALREADY_CLOSED);
+
+    expectNothingClosed();
+  });
+
+  it('throws when the store has open orders', async () => {
+    mockHasOpenOrders.mockImplementation(async () => true);
+
+    await expect(deleteStoreService('store-id-123', 'user-id-456')).rejects.toThrow(STORE_ERROR_MESSAGES.HAS_OPEN_ORDERS);
+
+    expectNothingClosed();
+  });
+
+  it('throws when the owner has an account deletion pending', async () => {
+    mockOwnerPendingDeletion.mockImplementation(async () => true);
+
+    await expect(deleteStoreService('store-id-123', 'user-id-456')).rejects.toThrow(
+      STORE_ERROR_MESSAGES.OWNER_PENDING_DELETION,
+    );
+
+    expectNothingClosed();
+  });
+});
+
+describe('deleteStoreService - closing', () => {
+  it('locks the store row, checks the guards and then closes everything in the same transaction', async () => {
+    await deleteStoreService('store-id-123', 'user-id-456');
+
+    expect(tx.$executeRaw).toHaveBeenCalledTimes(1);
+    expect(calls.slice(0, 7)).toEqual([
+      'hasOpenOrders',
+      'ownerPendingDeletion',
+      'getUnresolved',
+      'deleteStoreData',
+      'archiveBranches',
+      'deactivateEmployees',
+      'cancelInvitations',
+    ]);
+
+    // Every step runs on the transaction client, so they commit or roll back together
+    expect(mockDeleteStoreData).toHaveBeenCalledWith('store-id-123', tx);
+    expect(mockArchiveBranches).toHaveBeenCalledWith('store-id-123', tx);
+    expect(mockDeactivateEmployees).toHaveBeenCalledWith('store-id-123', tx);
+    expect(mockCancelInvitations).toHaveBeenCalledWith('store-id-123', tx);
+  });
+
+  it('returns the subdomain, the name and the batch items left unresolved', async () => {
+    await expect(deleteStoreService('store-id-123', 'user-id-456')).resolves.toEqual({
+      subdomain: 'test-store',
+      name: 'Test Store',
+      unresolvedBatchItems: UNRESOLVED,
+    });
+  });
+
+  it('disconnects MercadoPago after the close', async () => {
+    await deleteStoreService('store-id-123', 'user-id-456');
+
+    expect(mockDisconnectMp).toHaveBeenCalledWith('store-id-123');
+    expect(calls.indexOf('disconnectMp')).toBeGreaterThan(calls.indexOf('cancelInvitations'));
+  });
+
+  it('still closes the store when the MercadoPago disconnect fails', async () => {
+    mockDisconnectMp.mockImplementation(async () => {
+      throw new Error('MercadoPago unavailable');
+    });
+
+    await expect(deleteStoreService('store-id-123', 'user-id-456')).resolves.toMatchObject({
+      subdomain: 'test-store',
+    });
 
     expect(mockDeleteStoreData).toHaveBeenCalledTimes(1);
   });

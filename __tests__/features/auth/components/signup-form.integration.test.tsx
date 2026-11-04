@@ -14,40 +14,14 @@
  * Priority: HIGH - Primary user onboarding interface
  */
 
-import { render, screen } from '@testing-library/react';
 import { describe, it, expect, mock } from 'bun:test';
 
+import { render, screen } from '@/__tests__/helpers/render-with-intl';
 import { SignupForm } from '@/features/auth/components/SignupForm';
 import type { SignupInput } from '@/features/auth/schemas/auth.schema';
+import messages from '@/messages/es.json';
 
-// Mock next-intl translations
-mock.module('next-intl', () => ({
-  useTranslations: () => (key: string) => {
-    const translations: Record<string, string> = {
-      'auth.signup.form.fields.email.label': 'Email',
-      'auth.signup.form.fields.email.placeholder': 'Enter your email',
-      'auth.signup.form.fields.email.tooltip': 'Your email address',
-      'auth.signup.form.fields.password.label': 'Password',
-      'auth.signup.form.fields.password.placeholder': 'Enter your password',
-      'auth.signup.form.fields.password.tooltip': 'At least 8 characters with uppercase and number',
-      'auth.signup.form.fields.confirmPassword.label': 'Confirm Password',
-      'auth.signup.form.fields.confirmPassword.placeholder': 'Confirm your password',
-      'auth.signup.form.fields.confirmPassword.tooltip': 'Re-enter your password',
-      'auth.signup.form.actions.submit': 'Sign Up',
-      'auth.signup.form.messages.success': 'Account created successfully!',
-      'auth.signup.form.messages.loading': 'Creating account...',
-      'auth.validation.email.required': 'Email is required',
-      'auth.validation.email.invalid': 'Invalid email format',
-      'auth.validation.password.required': 'Password is required',
-      'auth.validation.password.minLength': 'Password must be at least 8 characters',
-      'auth.validation.password.uppercase': 'Must contain at least one uppercase letter',
-      'auth.validation.password.number': 'Must contain at least one number',
-      'auth.validation.password.mustMatch': 'Passwords must match',
-      'auth.validation.password.confirmRequired': 'Please confirm your password',
-    };
-    return translations[key] || key;
-  },
-}));
+const form = messages.auth.signup.form;
 
 // Mock the signup action
 mock.module('@/features/auth/actions/handleSignup.action', () => ({
@@ -63,16 +37,16 @@ describe('SignupForm UI Integration', () => {
     render(<SignupForm />);
 
     // Check for email field
-    expect(screen.getByText('Email')).toBeDefined();
+    expect(screen.getByText(form.fields.email.label)).toBeDefined();
 
     // Check for password field
-    expect(screen.getByText('Password')).toBeDefined();
+    expect(screen.getByText(form.fields.password.label)).toBeDefined();
 
     // Check for confirm password field
-    expect(screen.getByText('Confirm Password')).toBeDefined();
+    expect(screen.getByText(form.fields.confirmPassword.label)).toBeDefined();
 
     // Check for submit button
-    expect(screen.getByText('Sign Up')).toBeDefined();
+    expect(screen.getByText(form.actions.submit)).toBeDefined();
   });
 
   it('should render form with correct structure', () => {
@@ -93,9 +67,9 @@ describe('SignupForm UI Integration', () => {
     // All fields should be marked as required
     // This is indicated by the isRequired prop in InputField components
     // The actual rendering depends on InputField implementation
-    expect(screen.getByText('Email')).toBeDefined();
-    expect(screen.getByText('Password')).toBeDefined();
-    expect(screen.getByText('Confirm Password')).toBeDefined();
+    expect(screen.getByText(form.fields.email.label)).toBeDefined();
+    expect(screen.getByText(form.fields.password.label)).toBeDefined();
+    expect(screen.getByText(form.fields.confirmPassword.label)).toBeDefined();
   });
 
   it('should have email field with correct input type', () => {

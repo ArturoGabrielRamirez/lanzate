@@ -1,5 +1,5 @@
-import { notFound } from 'next/navigation';
 
+import { notFoundOrThrow } from '@/features/global/utils/not-found-or-throw';
 import { getOrderDetailAction } from '@/features/sales/actions/get-order-detail.action';
 import { OrderStatusTimeline } from '@/features/sales/components/order-detail/order-status-timeline';
 import type { OrderDetailTimelineFetcherProps } from '@/features/sales/types/order-detail.types';
@@ -8,7 +8,7 @@ import { toIso } from '@/features/sales/utils';
 export async function OrderDetailTimelineFetcher({ orderId, storeId }: OrderDetailTimelineFetcherProps) {
   const result = await getOrderDetailAction(orderId, storeId);
 
-  if (result.hasError || !result.payload) notFound();
+  if (result.hasError || !result.payload) notFoundOrThrow(result);
 
   const { events, lifecycleStatus, paymentStatus, channel, createdAt, completedAt, fulfillments } = result.payload;
 

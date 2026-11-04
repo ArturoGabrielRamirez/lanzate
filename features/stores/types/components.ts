@@ -66,7 +66,7 @@ export interface StoresListProps {
 }
 
 export interface StoresListSkeletonProps {
-    cardCount?: number;
+    storeCards?: number;
 }
 
 export interface DeleteStoreButtonProps {
@@ -76,6 +76,11 @@ export interface DeleteStoreButtonProps {
 export interface StoreHeaderBarProps {
     subdomain: string;
     notificationsData?: import('@/features/stores/types/notifications.types').StoreNotificationsData;
+}
+
+export interface CreateStoreFormContentProps {
+    /** Called once the store was created, before the form is reset: its logo and banner are kept. */
+    onCreated?: () => void;
 }
 
 export interface StoreHeaderVisualProps {

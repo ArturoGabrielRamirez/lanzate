@@ -1,19 +1,12 @@
 import {
-  Html,
-  Head,
-  Preview,
-  Body,
-  Container,
   Section,
   Heading,
   Text,
-  Tailwind,
 } from '@react-email/components';
 import * as React from 'react';
 
-import { EmailFooter } from '@/features/global/components/email-templates/EmailFooter';
-import { EmailHeader } from '@/features/global/components/email-templates/EmailHeader';
 import { BRAND_COLOR } from '@/features/global/components/email-templates/constants';
+import { EmailLayout } from '@/features/global/components/email-templates/EmailLayout';
 import type { PasswordResetEmailProps } from '@/features/global/types/email.types';
 
 
@@ -25,38 +18,27 @@ import type { PasswordResetEmailProps } from '@/features/global/types/email.type
  */
 export function PasswordResetEmail({ email }: PasswordResetEmailProps) {
   return (
-    <Html lang="es">
-      <Head />
-      <Preview>Solicitud de cambio de contraseña</Preview>
-      <Tailwind>
-        <Body className="bg-black text-gray-100 font-sans p-4">
-          <Container className="bg-[#1a1a1a] p-8 rounded-xl max-w-lg border border-[#2a2a2a]">
-            <EmailHeader subtitle="Restablecimiento de contraseña" />
+    <EmailLayout preview="Solicitud de cambio de contraseña" subtitle="Restablecimiento de contraseña">
 
-            {/* Body */}
-            <Section className="mb-6">
-              <Heading className="text-xl font-semibold text-gray-100 mb-4">
-                Solicitud de cambio de contraseña
-              </Heading>
-              <Text className="text-gray-100 leading-relaxed mb-4">
-                Recibimos una solicitud para restablecer la contraseña de la cuenta asociada a{' '}
-                <span style={{ color: BRAND_COLOR }}>{email}</span>.
-              </Text>
-              <Text className="text-gray-300 leading-relaxed mb-4">
-                Te enviamos un correo separado con el enlace para crear tu nueva contraseña.
-                Por favor revisá tu bandeja de entrada (y la carpeta de spam, por las dudas).
-              </Text>
-              <Text className="text-gray-400 text-sm leading-relaxed">
-                Si no solicitaste este cambio, podés ignorar este correo. Tu contraseña actual
-                permanece segura y sin modificaciones.
-              </Text>
-            </Section>
-
-            <EmailFooter />
-          </Container>
-        </Body>
-      </Tailwind>
-    </Html>
+      {/* Body */}
+      <Section className="mb-6">
+        <Heading className="text-xl font-semibold text-gray-100 mb-4">
+          Solicitud de cambio de contraseña
+        </Heading>
+        <Text className="text-gray-100 leading-relaxed mb-4">
+          Recibimos una solicitud para restablecer la contraseña de la cuenta asociada a{' '}
+          <span style={{ color: BRAND_COLOR }}>{email}</span>.
+        </Text>
+        <Text className="text-gray-300 leading-relaxed mb-4">
+          Te enviamos un correo separado con el enlace para crear tu nueva contraseña.
+          Por favor revisá tu bandeja de entrada (y la carpeta de spam, por las dudas).
+        </Text>
+        <Text className="text-gray-400 text-sm leading-relaxed">
+          Si no solicitaste este cambio, podés ignorar este correo. Tu contraseña actual
+          permanece segura y sin modificaciones.
+        </Text>
+      </Section>
+    </EmailLayout>
   );
 }
 

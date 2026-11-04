@@ -28,6 +28,11 @@ export type CreateProductBasicInfo = InferType<typeof productBasicInfoSchema>;
  */
 export interface CreateProductMedia {
   images: MediaItem[];
+  /**
+   * Only when editing a saved product: the image URLs it had when the form opened. What the form
+   * deletes from the storage is computed against them (see getStaleProductImageUrls).
+   */
+  originalImageUrls?: string[];
 }
 
 /**
@@ -230,6 +235,8 @@ export interface CreateProductFormContentProps {
   onGoBack: () => void;
   /** Callback to close the popup entirely */
   onCancel: () => void;
+  /** Called once the product was created, before the dialog closes: its images are kept. */
+  onCreated?: () => void;
 }
 
 /**

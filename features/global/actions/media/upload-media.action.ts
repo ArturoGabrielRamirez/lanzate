@@ -8,7 +8,9 @@ import type { UploadMediaInput, UploadMediaResult } from '@/features/global/type
 import { actionWrapper } from '@/features/global/utils/action-wrapper'
 import { fireLog } from '@/features/global/utils/fire-log'
 import { formatError, formatSuccess } from '@/features/global/utils/format-response'
+import { canManageMedia } from '@/features/global/utils/media/can-manage-media'
 import { buildStoragePath, getBucket } from '@/features/global/utils/media/storage-paths'
+import { lookupMediaFolderMembership } from '@/features/global/services/lookup-media-folder-membership.service'
 import { createClient } from '@/lib/supabase/server'
 
 /**
@@ -38,6 +40,10 @@ export async function uploadMediaAction(formData: FormData) {
     if (!bucket) {
       console.error('[uploadMediaAction] Invalid uploadType:', uploadType)
       return formatError(GLOBAL_MEDIA_MESSAGES.INVALID_UPLOAD_TYPE, { uploadType })
+    }
+
+    if (!(await canManageMedia(uploadType as UploadMediaInput['uploadType'], entityId, dbUser.id, lookupMediaFolderMembership))) {
+      return formatError(GLOBAL_MEDIA_MESSAGES.PERMISSION_DENIED)
     }
 
     const storagePath = buildStoragePath(entityId, file)

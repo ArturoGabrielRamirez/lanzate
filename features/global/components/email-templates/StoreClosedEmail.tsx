@@ -1,19 +1,11 @@
 import {
-  Html,
-  Head,
-  Preview,
-  Body,
-  Container,
   Section,
-  Heading,
   Text,
-  Tailwind,
 } from '@react-email/components';
 import * as React from 'react';
 
-import { EmailFooter } from '@/features/global/components/email-templates/EmailFooter';
-import { EmailHeader } from '@/features/global/components/email-templates/EmailHeader';
 import { BRAND_COLOR } from '@/features/global/components/email-templates/constants';
+import { EmailLayout } from '@/features/global/components/email-templates/EmailLayout';
 import type { StoreClosedEmailProps } from '@/features/global/types/email.types';
 
 /**
@@ -28,55 +20,43 @@ import type { StoreClosedEmailProps } from '@/features/global/types/email.types'
  */
 export function StoreClosedEmail({ email, storeName }: StoreClosedEmailProps) {
   return (
-    <Html lang="es">
-      <Head />
-      <Preview>Tu tienda {storeName} fue cerrada</Preview>
-      <Tailwind>
-        <Body className="bg-black text-gray-100 font-sans p-4">
-          <Container className="bg-[#1a1a1a] p-8 rounded-xl max-w-lg border border-[#2a2a2a]">
-            {/* Header */}
-            <EmailHeader subtitle="Tienda cerrada" />
+    <EmailLayout preview={`Tu tienda ${storeName} fue cerrada`} subtitle="Tienda cerrada">
 
-            {/* Store name highlight */}
-            <Section
-              className="bg-[#0f0f0f] p-5 rounded-lg border border-[#2a2a2a] mb-6 text-center"
-              style={{ borderLeft: `4px solid ${BRAND_COLOR}` }}
-            >
-              <Text className="text-xs text-gray-400 m-0 mb-1">Tienda cerrada</Text>
-              <Text className="text-2xl font-bold m-0" style={{ color: BRAND_COLOR }}>
-                {storeName}
-              </Text>
-            </Section>
+      {/* Store name highlight */}
+      <Section
+        className="bg-[#141110] p-5 rounded-sm border border-[#302824] mb-6 text-center"
+        style={{ borderLeft: `4px solid ${BRAND_COLOR}` }}
+      >
+        <Text className="text-xs text-gray-400 m-0 mb-1">Tienda cerrada</Text>
+        <Text className="text-2xl font-bold m-0" style={{ color: BRAND_COLOR }}>
+          {storeName}
+        </Text>
+      </Section>
 
-            {/* Body */}
-            <Section className="mb-6">
-              <Text className="text-gray-100 leading-relaxed mb-4">
-                Confirmamos que <span style={{ color: BRAND_COLOR }}>{email}</span> cerró la
-                tienda <strong style={{ color: BRAND_COLOR }}>{storeName}</strong> desde el
-                panel de Lanzate.
-              </Text>
-              <Text className="text-gray-300 leading-relaxed mb-4">
-                Esto detuvo de inmediato la toma de nuevos pedidos, ocultó la tienda de tus
-                clientes, despidió a todos los empleados activos y canceló las invitaciones
-                pendientes. Es una acción permanente — no existe una forma de reabrir la
-                tienda después.
-              </Text>
-              <Text className="text-gray-300 leading-relaxed mb-4">
-                Tus productos, pedidos, pagos e inventario se conservan por motivos legales y
-                de facturación — no se eliminan.
-              </Text>
-              <Text className="text-gray-300 leading-relaxed">
-                Si tenías reclamos a proveedores o ajustes de stock pendientes de aprobar, ya
-                no vas a poder resolverlos — la tienda cerrada deja de ser accesible para
-                cualquier gestión, incluida esa.
-              </Text>
-            </Section>
-
-            <EmailFooter />
-          </Container>
-        </Body>
-      </Tailwind>
-    </Html>
+      {/* Body */}
+      <Section className="mb-6">
+        <Text className="text-gray-100 leading-relaxed mb-4">
+          Confirmamos que <span style={{ color: BRAND_COLOR }}>{email}</span> cerró la
+          tienda <strong style={{ color: BRAND_COLOR }}>{storeName}</strong> desde el
+          panel de Lanzate.
+        </Text>
+        <Text className="text-gray-300 leading-relaxed mb-4">
+          Esto detuvo de inmediato la toma de nuevos pedidos, ocultó la tienda de tus
+          clientes, despidió a todos los empleados activos y canceló las invitaciones
+          pendientes. Es una acción permanente — no existe una forma de reabrir la
+          tienda después.
+        </Text>
+        <Text className="text-gray-300 leading-relaxed mb-4">
+          Tus productos, pedidos, pagos e inventario se conservan por motivos legales y
+          de facturación — no se eliminan.
+        </Text>
+        <Text className="text-gray-300 leading-relaxed">
+          Si tenías reclamos a proveedores o ajustes de stock pendientes de aprobar, ya
+          no vas a poder resolverlos — la tienda cerrada deja de ser accesible para
+          cualquier gestión, incluida esa.
+        </Text>
+      </Section>
+    </EmailLayout>
   );
 }
 

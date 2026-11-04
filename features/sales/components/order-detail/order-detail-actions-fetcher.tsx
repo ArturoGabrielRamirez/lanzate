@@ -1,5 +1,5 @@
-import { notFound } from "next/navigation";
 
+import { notFoundOrThrow } from "@/features/global/utils/not-found-or-throw";
 import { getOrderDetailAction } from "@/features/sales/actions/get-order-detail.action";
 import { OrderDetailActionsCard } from "@/features/sales/components/order-detail/order-detail-actions-card";
 import { getOrderReopenBlockerData } from "@/features/sales/data/get-order-reopen-blocker.data";
@@ -11,7 +11,7 @@ import { isPanelRefundAwaitingItems } from "@/features/sales/utils/panel-refunds
 export async function OrderDetailActionsFetcher({ orderId, storeId, canProcessRefunds, canUpdateOrders }: OrderDetailActionsFetcherProps) {
   const result = await getOrderDetailAction(orderId, storeId);
 
-  if (result.hasError || !result.payload) notFound();
+  if (result.hasError || !result.payload) notFoundOrThrow(result);
 
   const order = result.payload;
   // "Reactivar pedido" (M23): only on a cancelled order, for whoever can update orders

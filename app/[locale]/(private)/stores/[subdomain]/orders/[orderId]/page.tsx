@@ -5,9 +5,11 @@ import { Suspense } from 'react';
 
 import { requireAuth } from '@/features/auth/utils';
 import { ContainerInner } from '@/features/global/components/container';
+import { notFoundOrThrow } from '@/features/global/utils/not-found-or-throw';
 import { getOrderDetailAction } from '@/features/sales/actions/get-order-detail.action';
 import { OrderDetailContent } from '@/features/sales/components/order-detail/order-detail-content';
 import { OrderDetailKeyboardShortcutsProvider } from '@/features/sales/components/order-detail/order-detail-keyboard-shortcuts-provider';
+import { OrderDetailSkeleton } from '@/features/sales/components/order-detail/order-detail-skeleton';
 import type { OrderDetailPageProps } from '@/features/sales/types/order-detail.types';
 import { StoreAccessDenied } from '@/features/stores/components/store-access-denied';
 import { StoreDetailPageHeader } from '@/features/stores/components/store-detail-page-header';
@@ -55,7 +57,7 @@ export default async function OrderDetailPage({ params }: OrderDetailPageProps) 
   }
 
   const result = await getOrderDetailAction(orderId, accessContext.store.id);
-  if (result.hasError || !result.payload) notFound();
+  if (result.hasError || !result.payload) notFoundOrThrow(result);
 
   const order = result.payload;
 
@@ -73,7 +75,7 @@ export default async function OrderDetailPage({ params }: OrderDetailPageProps) 
         ordersHref={ordersHref}
         orderReference={String(order.saleNumber)}
       />
-      <Suspense fallback={<div className="h-96 animate-pulse rounded-xl bg-muted" />}>
+      <Suspense fallback={<OrderDetailSkeleton />}>
         <div className="flex flex-col">
           <StoreDetailPageHeader
             locale={locale}

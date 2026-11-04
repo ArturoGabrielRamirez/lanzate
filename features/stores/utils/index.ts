@@ -2,7 +2,6 @@
  * Store Utilities Exports
  */
 
-export { fetchAsFile } from '@/features/stores/utils/fetch-as-file';
 export { formatDate, truncateText } from '@/features/stores/utils/format.utils';
 export { buildBranchActivityHours, getBranchActivityHourRange } from '@/features/stores/utils/branch-today-activity.utils';
 export { mapBranchToFormState } from '@/features/stores/utils/map-branch-to-form-state';

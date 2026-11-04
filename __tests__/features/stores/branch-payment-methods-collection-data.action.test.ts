@@ -22,13 +22,18 @@ mock.module('@/features/auth/utils', () => ({
     })),
 }));
 
-// ---- Mock getOwnedStoreByIdData ----
-mock.module('@/features/stores/data', () => ({
-    getOwnedStoreByIdData: mock(async () => ({
-        id: 'store-id',
-        name: 'Test Store',
-    })),
-}));
+// ---- Mock the store access lookup: the real guard runs on top of it (owner of an open store) ----
+mock.module('@/features/stores/data/get-store-access-context.data', () => {
+    const ownerContext = {
+        isOwner: true,
+        store: { id: 'store-id', isEnabled: true, deletedAt: null },
+        permissions: {},
+    };
+    return {
+        getStoreAccessContextByIdData: mock(async () => ownerContext),
+        getStoreAccessContextData: mock(async () => ownerContext),
+    };
+});
 
 // ---- Mock getBranchPaymentMethodsData ----
 mock.module('@/features/stores/data/get-branch-payment-methods.data', () => ({

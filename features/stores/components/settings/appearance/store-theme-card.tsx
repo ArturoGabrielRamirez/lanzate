@@ -1,10 +1,11 @@
 "use client";
 
-import { Check, Copy, Loader, Palette, Pencil, Trash2 } from "lucide-react";
+import { Check, Copy, Palette, Pencil, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { BaseCard, BaseCardContent, BaseCardHeader } from "@/features/global/components/base-card";
 import { Button } from "@/features/global/components/button/button";
+import { Spinner } from "@/features/global/components/spinner/spinner";
 import { cn } from "@/features/shadcn/utils/cn";
 import type { ThemeCardProps } from "@/features/stores/types/store-theme.types";
 
@@ -68,7 +69,7 @@ export function StoreThemeCard({
                         onClick={() => onActivate(theme)}
                     >
                         {isActivating ? (
-                            <Loader className="size-3 animate-spin" />
+                            <Spinner size="xs" />
                         ) : (
                             <Palette className="size-3" />
                         )}
@@ -101,7 +102,7 @@ export function StoreThemeCard({
                     onClick={() => onDelete(theme)}
                 >
                     {isDeleting ? (
-                        <Loader className="size-3 animate-spin" />
+                        <Spinner size="xs" />
                     ) : (
                         <Trash2 className="size-3" />
                     )}

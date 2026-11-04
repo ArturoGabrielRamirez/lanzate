@@ -2012,6 +2012,10 @@
           "label": "Store enabled",
           "description": "When disabled, the store is inactive and inaccessible"
         },
+        "access": {
+          "title": "Store access",
+          "description": "Manage access to your store and storefront here."
+        },
         "storefrontEnabled": {
           "label": "Storefront enabled",
           "description": "When disabled, the public storefront is hidden from customers"
@@ -2416,6 +2420,7 @@
         "clearSearch": "Clear search",
         "searchResultsCount": "{count, plural, one {# result} other {# results}}",
         "stockAvailable": "{count, plural, one {# unit} other {# units}}",
+        "stockUnlimited": "Unlimited stock",
         "searchResultsEmpty": "No products found",
         "searchResultsIdleTitle": "Search results",
         "searchResultsIdleDescription": "Your search results will appear here.",
@@ -2911,7 +2916,9 @@
         "title": "Top products",
         "revenue": "Revenue",
         "units": "units",
-        "noProducts": "No products for the selected period"
+        "noProducts": "No products for the selected period",
+        "showMore": "See more",
+        "showLess": "See less"
       },
       "filters": {
         "allBranches": "All branches",
@@ -3726,6 +3733,18 @@
     }
   },
   "global": {
+    "routeError": {
+      "title": "Something went wrong",
+      "description": "We could not show this screen. Try again in a few seconds.",
+      "digest": "We could not show this screen. Error code: {digest}"
+    },
+    "notFoundState": {
+      "title": "We could not find this page",
+      "description": "The link may be mistyped or the page may no longer exist.",
+      "backToStore": "Back to the store",
+      "backToDashboard": "Back to dashboard",
+      "backHome": "Back to home"
+    },
     "errorState": {
       "title": "We could not load this section",
       "retry": "Retry"
@@ -3832,7 +3851,8 @@
       "cancel": "Cancel",
       "confirm": "Confirm",
       "expand": "Expand",
-      "collapse": "Collapse"
+      "collapse": "Collapse",
+      "viewDetails": "View details"
     },
     "mediaSelector": {
       "avatarTitle": "Change Avatar",
@@ -3894,8 +3914,12 @@
         "ORPHAN_POS_PAYMENT": "A MercadoPago payment of {amount} came in through the POS QR at {storeName} with no sale on record (payment #{mpPaymentId})"
       }
     },
+    "inlineEdit": {
+      "save": "Save",
+      "cancel": "Cancel",
+      "invalid": "Enter a valid value"
+    },
     "detailsItem": {
-      "viewDetailTooltip": "View detail",
       "editTooltip": "Edit"
     },
     "detailsCard": {
@@ -4351,6 +4375,8 @@
       "statusDrafted": "Product moved to draft successfully",
       "inventoryUpdated": "Inventory updated successfully",
       "inventoryTransferred": "Inventory transferred successfully",
+      "inventoryAdjusted": "Stock adjustment: {delta} (now {quantity})",
+      "inventoryAdjustedWithReason": "Stock adjustment: {delta} (now {quantity}). Reason: {reason}",
       "stockAdded": "Stock added successfully",
       "stockAdjusted": "Stock adjusted successfully",
       "reviewCreated": "Review submitted successfully",
@@ -4407,6 +4433,8 @@
       "insufficientStock": "Insufficient stock at source branch",
       "branchesDifferentStores": "Branches must belong to the same store",
       "stockManagedByExpiry": "This product's stock is managed through expiry batches. Manage it from Operations → Expiry.",
+      "adjustInsufficientStock": "There are not that many units in that branch",
+      "stockNotTracked": "This product does not track its stock, there is no quantity to adjust",
       "inventoryConflict": "The stock changed since you opened this form. Refresh the value and try again.",
       "stockAdjustmentConflict": "The stock at {branch} changed while the dialog was open (now {current}). Check the numbers and save again.",
       "stockBelowReserved": "{branch} has {reserved} units reserved by unpaid online orders: stock can't go below that.",
@@ -4462,6 +4490,8 @@
       "priceTypeError": "Price must be a number",
       "pricePositive": "Price must be greater than zero",
       "priceMax": "Price exceeds the maximum allowed value",
+      "stockAdjustInvalid": "Enter a whole number of units greater than zero",
+      "stockAdjustReasonTooLong": "The note is too long",
       "skuFormat": "SKU must contain only letters, numbers, and hyphens",
       "skuMaxLength": "SKU must not exceed 100 characters",
       "quantityTypeError": "Quantity must be a number",
@@ -4646,7 +4676,8 @@
         "thumbnailAria": "View image {index} of {name}",
         "imageAlt": "{name} - Image {index}",
         "expandedAria": "Enlarged image",
-        "closeExpandedAria": "Close enlarged image"
+        "closeExpandedAria": "Close enlarged image",
+        "noImages": "No images yet"
       }
     },
     "create": {
@@ -4933,6 +4964,8 @@
       "moreActionsButton": "More actions",
       "editAria": "Edit",
       "copySkuAria": "Copy SKU",
+      "editPrice": "Edit price",
+      "priceUpdated": "Price updated",
       "edit": "Edit",
       "viewDetails": "View details",
       "duplicate": "Duplicate",
@@ -4964,11 +4997,9 @@
       "duplicateConfirmAction": "Duplicate"
     },
     "detail": {
+      "imagesTitle": "Images",
+      "editImages": "Edit images",
       "tabVariants": "Variants",
-      "tabShipping": "Shipping / Digital",
-      "tabBranches": "Branches",
-      "tabActivity": "Activity",
-      "comingSoon": "Coming soon",
       "detailsCardTitle": "Details",
       "productActivityTitle": "Product's activity",
       "variantActivityTitle": "Product variant's activity",
@@ -5149,9 +5180,11 @@
       "validation": {
         "incompleteBasicInfo": "Please complete the product basic information",
         "incompleteVariants": "Please review the product options and variants",
+        "incompleteSection": "Fill in this section before saving",
         "storeNotFound": "Store not found"
       },
       "batchCreateSuccess": "Batch created successfully",
+      "noChanges": "There are no changes to save",
       "batchCreateFailed": "Failed to create batch. Please create it from Expiry.",
       "batchSection": {
         "title": "Add batch",
@@ -5204,6 +5237,27 @@
       "emptyLabel": "No categories or tags",
       "addTagButton": "Add tag",
       "addCategoryButton": "Add category"
+    },
+    "stockAdjust": {
+      "edit": "Adjust stock",
+      "title": "Adjust stock",
+      "close": "Close",
+      "modeLabel": "Type of adjustment",
+      "add": "Add",
+      "subtract": "Take out",
+      "branchLabel": "Branch",
+      "unitsLabel": "Units",
+      "reasonLabel": "Reason (optional)",
+      "reasonPlaceholder": "E.g.: a delivery arrived, it broke",
+      "current": "Current stock: {count, plural, one {# unit} other {# units}}",
+      "result": "Goes from {current} to {result}",
+      "notEnough": "There are not that many units: there are {count}",
+      "save": "Save adjustment",
+      "success": "Stock updated: now {count}",
+      "batchesTitle": "Stock by batches",
+      "batchesDescription": "This product tracks expiry: its stock is handled by batches, each with its date. In the \"{tab}\" tab: to add units, use \"{addBatch}\"; to correct a batch that is already loaded, use \"{report}\".",
+      "goToBatches": "Go to Batches and Expiry",
+      "savesNow": "The adjustment is saved right away, it does not wait for the \"Save changes\" button of the form."
     },
     "inventoryCard": {
       "title": "Inventory",
@@ -6148,7 +6202,9 @@
     "backgroundRemover": {
       "cancel": "Cancel",
       "removeBackground": "Remove background with AI",
+      "useWithoutRemoving": "Use without removing the background",
       "processing": "Processing with AI...",
+      "downloadingModel": "Downloading the AI model...",
       "progress": "Progress",
       "firstTimeHint": "First time may take longer while the AI model loads",
       "tabCompare": "Compare",
@@ -6165,7 +6221,8 @@
       "titleCrop": "Crop image",
       "titleBgRemoval": "Remove background",
       "tabCrop": "Crop",
-      "tabBgRemoval": "Remove background"
+      "tabBgRemoval": "Remove background",
+      "tabFrame": "Framing"
     },
     "gallery": {
       "removeImage": "Remove image",
@@ -6175,9 +6232,10 @@
       "uploadError": "Upload error",
       "statusPending": "Pending",
       "setPrimary": "Set as primary",
-      "moveUp": "Move up",
-      "moveDown": "Move down",
-      "cropImage": "Crop image"
+      "moveUp": "Move earlier",
+      "moveDown": "Move later",
+      "moreActions": "More actions",
+      "close": "Close"
     },
     "canvasEditor": {
       "erase": "Erase",
@@ -6193,10 +6251,12 @@
       "zoomOut": "Zoom out",
       "loadingEditor": "Loading editor...",
       "eraseHint": "Click and drag to erase background areas",
-      "restoreHint": "Click and drag to restore removed areas"
+      "restoreHint": "Click and drag to bring back what was removed from the original image"
     },
     "mediaField": {
-      "cameraTitle": "Take photo"
+      "cameraTitle": "Take photo",
+      "replaceFailed": "The edited image could not be uploaded. The previous one was kept.",
+      "editLoadFailed": "The image could not be opened for editing. Please try again."
     }
   },
   "pagination": {

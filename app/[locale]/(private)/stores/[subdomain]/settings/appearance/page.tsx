@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 
 import { requireAuth } from '@/features/auth/utils';
+import { notFoundOrThrow } from '@/features/global/utils/not-found-or-throw';
 import { getStoreThemesAction } from '@/features/stores/actions/get-store-themes.action';
 import { AppearancePageContent } from '@/features/stores/components/settings/appearance/appearance-page-content';
 import { StoreAccessDenied } from '@/features/stores/components/store-access-denied';
@@ -31,7 +32,7 @@ export default async function StoreAppearancePage({ params }: StorefrontPageProp
         return <StoreAccessDenied storeName={accessContext.store.name} backHref={`/${locale}/stores/${subdomain}`} />;
     }
 
-    if (themesResult.hasError || !themesResult.payload) notFound();
+    if (themesResult.hasError || !themesResult.payload) notFoundOrThrow(themesResult);
 
     const themes = themesResult.payload;
     const store = accessContext.store;

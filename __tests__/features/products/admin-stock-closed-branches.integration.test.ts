@@ -96,7 +96,7 @@ describe('getProductAdminDetailData', () => {
     expect(detail?.branchCount).toBe(1)
     const variant = detail?.variants.find((v) => v.id === variantId)
     expect(variant?.totalStock).toBe(3)
-    expect(variant?.inventory).toEqual([{ branchName: 'Centro', quantity: 3, lowStockThreshold: expect.any(Number) }])
+    expect(variant?.inventory).toEqual([{ branchId: activeBranchId, branchName: 'Centro', quantity: 3, lowStockThreshold: expect.any(Number) }])
   })
 
   it('gives 0, not the closed branch total, when the only stock is at a closed branch', async () => {

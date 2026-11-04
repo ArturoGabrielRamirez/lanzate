@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, BellOff, Package, ShoppingCart, TrendingDown, X } from "lucide-react";
+import { Bell, CalendarClock } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import {
@@ -10,14 +10,7 @@ import {
 } from "@/features/global/components/base-card";
 import { Item } from "@/features/global/components/item/item";
 import { Skeleton } from "@/features/shadcn/components/ui/skeleton";
-
-const alertItems = [
-    { key: "newOrder", Icon: ShoppingCart },
-    { key: "orderCancelled", Icon: X },
-    { key: "lowStock", Icon: TrendingDown },
-    { key: "dailySummary", Icon: Package },
-    { key: "weeklyReport", Icon: Bell },
-] as const;
+import { ALERT_SKELETON_ITEMS } from "@/features/stores/constants/alert-settings.constants";
 
 export function AlertSettingsSkeleton() {
     const t = useTranslations("store.settings.alerts");
@@ -38,16 +31,30 @@ export function AlertSettingsSkeleton() {
                     description={<Skeleton className="h-3 w-48 mt-0.5" />}
                     suffix={<Skeleton className="h-6 w-11 rounded-full" />}
                 />
-                {alertItems.map(({ key, Icon }) => (
-                    <Item
-                        key={key}
-                        variant="ghost" rounded="md" padding="md" size="sm" grainy
-                        icon={<Icon />} iconVariant="primary"
-                        label={t(`${key}.title`)}
-                        description={<Skeleton className="h-3 w-48 mt-0.5" />}
-                        suffix={<Skeleton className="h-6 w-11 rounded-full" />}
-                    />
+                {ALERT_SKELETON_ITEMS.map(({ key, icon: Icon, showsEmailField }) => (
+                    <div key={key} className="flex flex-col gap-2">
+                        <Item
+                            variant="ghost" rounded="md" padding="md" size="sm" grainy className="opacity-50"
+                            icon={<Icon />} iconVariant="primary"
+                            label={t(`${key}.title`)}
+                            description={<Skeleton className="h-3 w-48 mt-0.5" />}
+                            suffix={<Skeleton className="h-6 w-11 rounded-full" />}
+                        />
+                        {showsEmailField && (
+                            <div className="flex items-center justify-between gap-4 px-3 pb-1">
+                                <Skeleton className="h-4 w-24" />
+                                <Skeleton className="h-9 w-52" />
+                            </div>
+                        )}
+                    </div>
                 ))}
+                <Item
+                    variant="ghost" rounded="md" padding="md" size="sm" grainy
+                    icon={<CalendarClock />} iconVariant="primary"
+                    label={t("expiryThreshold.label")}
+                    description={t("expiryThreshold.description")}
+                    suffix={<Skeleton className="h-9 w-24" />}
+                />
             </BaseCardContent>
         </BaseCard>
     );
