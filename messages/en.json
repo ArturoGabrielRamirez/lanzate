@@ -2989,18 +2989,26 @@
         "reportedBy": "Reported by {name}"
       },
       "actions": {
-        "report": "Report for Review",
+        "report": "Report",
         "editReport": "Edit report",
         "registerWriteOff": "Register Write-off",
         "addBatch": "Add Batch",
         "approve": "Approve adjustment",
-        "viewReport": "View pending report",
-        "viewApproved": "View approved adjustment",
+        "viewReport": "Review and approve",
+        "viewApproved": "View approved report",
         "viewClaimApproved": "View supplier claim",
         "viewCorrection": "View correction",
         "resolveHold": "Credit received",
-        "noPendingReport": "No report on record",
-        "viewBatchHistory": "View this batch's history"
+                "viewBatchHistory": "View this batch's history"
+      },
+      "reportState": {
+        "pending": "Report pending"
+      },
+      "reportHint": {
+        "expired": "This batch has expired. Report it so whoever approves can review it and the stock gets adjusted.",
+        "nearExpiry": "This batch expires soon. If it will not sell, you can report it.",
+        "pendingCanApprove": "A report of this batch is waiting for your approval.",
+        "pendingWaiting": "Report sent. The owner, or whoever has permission to approve, has to approve it."
       },
       "form": {
         "createTitle": "Add Batch",

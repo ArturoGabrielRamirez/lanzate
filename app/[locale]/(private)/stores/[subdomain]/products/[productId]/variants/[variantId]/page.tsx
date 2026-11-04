@@ -4,6 +4,8 @@ import { Suspense } from 'react';
 
 import { requireAuth } from '@/features/auth/utils';
 import { ContainerInner } from '@/features/global/components/container';
+import { ExpiryPermissionsProvider } from '@/features/product-expiry/components/expiry-permissions-provider';
+import { getExpiryPermissions } from '@/features/product-expiry/utils/get-expiry-permissions';
 import { getVariantAdminDetailAction } from '@/features/products/actions/get-variant-admin-detail.action';
 import { VariantAdminDetailSkeleton } from '@/features/products/components/admin-detail/skeletons/variant-admin-detail-skeleton';
 import { VariantAdminDetailLayout } from '@/features/products/components/admin-detail/variant-admin-detail-layout';
@@ -55,27 +57,29 @@ export default async function ProductVariantAdminDetailPage({ params }: ProductV
 
   return (
     <ContainerInner className="grow pb-16">
-      <Suspense fallback={<VariantAdminDetailSkeleton />}>
-        <div className="flex flex-col">
-          <StoreDetailPageHeader
-            locale={locale}
-            subdomain={subdomain}
-            title={title}
-            icon={<Tag className="size-4" />}
-            additionalCrumbs={[
-              { label: tStore('products'), href: `${storeBase}/products` },
-              { label: tStore('productDetail'), href: `${storeBase}/products/${productId}` },
-              { label: tStore('variantDetail') },
-            ]}
-          />
-          <VariantAdminDetailLayout
-            variantId={variantId}
-            productId={productId}
-            subdomain={subdomain}
-            isOwnerOrAdmin={isOwnerOrAdmin}
-          />
-        </div>
-      </Suspense>
+      <ExpiryPermissionsProvider {...getExpiryPermissions(accessContext)}>
+        <Suspense fallback={<VariantAdminDetailSkeleton />}>
+          <div className="flex flex-col">
+            <StoreDetailPageHeader
+              locale={locale}
+              subdomain={subdomain}
+              title={title}
+              icon={<Tag className="size-4" />}
+              additionalCrumbs={[
+                { label: tStore('products'), href: `${storeBase}/products` },
+                { label: tStore('productDetail'), href: `${storeBase}/products/${productId}` },
+                { label: tStore('variantDetail') },
+              ]}
+            />
+            <VariantAdminDetailLayout
+              variantId={variantId}
+              productId={productId}
+              subdomain={subdomain}
+              isOwnerOrAdmin={isOwnerOrAdmin}
+            />
+          </div>
+        </Suspense>
+      </ExpiryPermissionsProvider>
     </ContainerInner>
   );
 }

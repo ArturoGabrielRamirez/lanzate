@@ -22,6 +22,8 @@ import { Item } from '@/features/global/components/item/item';
 import { NumberStepper } from '@/features/global/components/number-stepper/number-stepper';
 import { handleDisableExpiryTrackingAction } from '@/features/product-expiry/actions/handle-disable-expiry-tracking.action';
 import { handleUpdateExpiryAlertDaysAction } from '@/features/product-expiry/actions/handle-update-expiry-alert-days.action';
+import { BatchReportChip } from '@/features/product-expiry/components/batch-report-chip';
+import { BatchReportHint } from '@/features/product-expiry/components/batch-report-hint';
 import { BatchRowActions } from '@/features/product-expiry/components/batch-row-actions';
 import { CreateBatchDialog } from '@/features/product-expiry/components/create-batch-dialog';
 import { ExpiryTrackedColumnHeader } from '@/features/product-expiry/components/expiry-tracked-column-header';
@@ -98,7 +100,10 @@ function BatchSubRow({ batch, storeId, subdomain, isOwnerOrAdmin }: BatchSubRowP
         {batch.branchName}
       </td>
       <td className="py-2 px-2">
-        <ExpiryStatusBadge status={batch.expiryStatus} />
+        <div className="flex flex-wrap items-center gap-1">
+          <ExpiryStatusBadge status={batch.expiryStatus} />
+          <BatchReportChip batch={batch} />
+        </div>
       </td>
       <td className="py-2 px-2 text-right">
         <BatchRowActions
@@ -130,26 +135,34 @@ function BatchItemRow({ batch, storeId, subdomain, isOwnerOrAdmin }: BatchSubRow
     </>
   );
 
+  // On a phone the actions have their own line under the batch (a button needs the width), with the
+  // sentence that says what to do
   return (
-    <Item
-      layout="horizontal"
-      size="sm"
-      padding="md"
-      rounded="none"
-      label={title}
-      description={`${batch.branchName} · ${batch.quantity} u. · ${dateLabel}`}
-      suffix={
-        <div className="flex items-center gap-1.5">
-          <ExpiryStatusBadge status={batch.expiryStatus} />
-          <BatchRowActions
-            batch={batch}
-            storeId={storeId}
-            subdomain={subdomain}
-            isOwnerOrAdmin={isOwnerOrAdmin}
-          />
-        </div>
-      }
-    />
+    <div>
+      <Item
+        layout="horizontal"
+        size="sm"
+        padding="md"
+        rounded="none"
+        label={title}
+        description={`${batch.branchName} · ${batch.quantity} u. · ${dateLabel}`}
+        suffix={
+          <div className="flex flex-wrap items-center justify-end gap-1.5">
+            <ExpiryStatusBadge status={batch.expiryStatus} />
+            <BatchReportChip batch={batch} />
+          </div>
+        }
+      />
+      <div className="flex flex-col gap-2 px-3 pb-3 empty:hidden">
+        <BatchReportHint batch={batch} />
+        <BatchRowActions
+          batch={batch}
+          storeId={storeId}
+          subdomain={subdomain}
+          isOwnerOrAdmin={isOwnerOrAdmin}
+        />
+      </div>
+    </div>
   );
 }
 

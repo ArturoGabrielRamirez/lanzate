@@ -2998,18 +2998,26 @@
         "reportedBy": "Reportado por {name}"
       },
       "actions": {
-        "report": "Reportar para revisión",
+        "report": "Reportar",
         "editReport": "Editar reporte",
         "registerWriteOff": "Registrar baja",
         "addBatch": "Agregar lote",
         "approve": "Aprobar ajuste",
-        "viewReport": "Ver reporte pendiente",
-        "viewApproved": "Ver ajuste aprobado",
+        "viewReport": "Revisar y aprobar",
+        "viewApproved": "Ver reporte aprobado",
         "viewClaimApproved": "Ver reclamo al proveedor",
         "viewCorrection": "Ver corrección",
         "resolveHold": "Crédito recibido",
-        "noPendingReport": "Sin reporte asociado",
-        "viewBatchHistory": "Ver historial de este lote"
+                "viewBatchHistory": "Ver historial de este lote"
+      },
+      "reportState": {
+        "pending": "Reporte pendiente"
+      },
+      "reportHint": {
+        "expired": "Este lote venció. Reportalo para que lo revise quien aprueba y se ajuste el stock.",
+        "nearExpiry": "Este lote vence pronto. Si no se va a vender, podés reportarlo.",
+        "pendingCanApprove": "Hay un reporte de este lote esperando tu aprobación.",
+        "pendingWaiting": "Reporte enviado. Lo tiene que aprobar el dueño o quien tenga permiso para aprobar."
       },
       "form": {
         "createTitle": "Agregar lote",
