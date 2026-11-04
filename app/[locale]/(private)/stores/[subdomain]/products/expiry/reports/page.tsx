@@ -4,12 +4,12 @@ import { Suspense } from 'react';
 
 import { requireAuth } from '@/features/auth/utils';
 import { ContainerInner } from '@/features/global/components/container';
+import { getPendingBatchAdjustmentsCountAction } from '@/features/product-expiry/actions/get-pending-batch-adjustments-count.action';
 import { ExpiryPermissionsProvider } from '@/features/product-expiry/components/expiry-permissions-provider';
 import { ExpiryReportsFetcher } from '@/features/product-expiry/components/expiry-reports-fetcher';
 import { ExpiryReportsFilters } from '@/features/product-expiry/components/expiry-reports-filters';
 import { ExpiryReportsIntro } from '@/features/product-expiry/components/expiry-reports-intro';
 import { ExpiryReportsSkeleton } from '@/features/product-expiry/components/expiry-reports-skeleton';
-import { countPendingBatchAdjustmentsData } from '@/features/product-expiry/data/count-pending-batch-adjustments.data';
 import type { ProductsExpiryPageProps } from '@/features/product-expiry/types';
 import { getExpiryPermissions } from '@/features/product-expiry/utils/get-expiry-permissions';
 import { StoreAccessDenied } from '@/features/stores/components/store-access-denied';
@@ -58,7 +58,8 @@ export default async function ExpiryReportsPage({
   }
 
   const isOwnerOrAdmin = accessContext.isOwner || accessContext.permissions.can_approve_batch_adjustments;
-  const pendingReportsCount = await countPendingBatchAdjustmentsData(accessContext.store.id);
+  const pendingReportsResult = await getPendingBatchAdjustmentsCountAction(subdomain);
+  const pendingReportsCount = pendingReportsResult.payload ?? 0;
 
   return (
     <ContainerInner className="grow flex flex-col gap-4">
