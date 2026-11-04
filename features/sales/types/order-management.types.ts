@@ -235,6 +235,23 @@ export interface UndoOrderHandoverInput extends UndoOrderHandoverActionInput {
   actorUserId: string
 }
 
+/**
+ * "Revocar acceso" on an AVAILABLE/DELIVERED digital fulfillment (M29 resto,
+ * opción b) — doesn't go through resolveFulfillmentTransition, same reason
+ * undoOrderHandoverService doesn't: making it available is itself the
+ * terminal step (status COMPLETED), so OPEN_STATUSES would reject it there.
+ * Same permission as any other fulfillment move (can_update_orders) — no
+ * reason captured, doesn't reopen the order.
+ */
+export interface RevokeDigitalAccessActionInput {
+  fulfillmentId: string
+}
+
+export interface RevokeDigitalAccessInput extends RevokeDigitalAccessActionInput {
+  orderId: string
+  actorUserId: string
+}
+
 // ─── Payment management ───────────────────────────────────────────────────────
 
 export type ManualPaymentMethod = 'CASH' | 'CARD' | 'TRANSFER' | 'OTHER'

@@ -29,6 +29,14 @@ export function OrderDetailFulfillment({ fulfillments, subdomain, canUndoHandove
     mainFulfillment.status !== 'COMPLETED' &&
     mainFulfillment.status !== 'CANCELLED';
 
+  // DIGITAL's COMPLETED is "available", not "nothing left to do" — "Revocar
+  // acceso" acts on exactly that state (M29 resto, opción b). canUndoHandover
+  // alone isn't enough to keep the footer visible here: DIGITAL never
+  // qualifies for "deshacer entrega" (getHandoverUndoBlockerData excludes it).
+  const digitalRevocable =
+    mainFulfillment?.type === 'DIGITAL' &&
+    (mainFulfillment.digitalStatus === 'AVAILABLE' || mainFulfillment.digitalStatus === 'DELIVERED');
+
   // If all fulfillments share the same type, we use that type for the card title
   const firstType = mainFulfillment?.type;
   const isUniformType = fulfillments.every((f) => f.type === firstType);
@@ -106,7 +114,7 @@ export function OrderDetailFulfillment({ fulfillments, subdomain, canUndoHandove
           </motion.div>
         )}
       </BaseCardContent>
-      {mainFulfillment && (mainFulfillment.status !== 'COMPLETED' || canUndoHandover) && (
+      {mainFulfillment && (mainFulfillment.status !== 'COMPLETED' || canUndoHandover || digitalRevocable) && (
         <BaseCardFooter align="end">
           <FulfillmentActionButtons
             orderId={mainFulfillment.orderId}

@@ -35,6 +35,17 @@ const INITIAL_SUB_STATUS: Record<FulfillmentType, SubStatus> = {
  *   its own service (undoOrderHandoverService) instead of going through
  *   resolveFulfillmentTransition — OPEN_STATUSES below still rejects a
  *   COMPLETED fulfillment for every ordinary move.
+ *
+ * DIGITAL has no "handed over" step beyond making it available — there's
+ * nothing else to deliver — so PENDING → AVAILABLE leaves COMPLETED directly
+ * (M29 resto, opción b): making it available is itself the terminal step.
+ * OPEN_STATUSES below then rejects any further move on it, same as a
+ * PICKED_UP pickup. "Revocar acceso" (AVAILABLE/DELIVERED → REVOKED) can't be
+ * a row in this table once AVAILABLE is terminal — it needs its own service
+ * (revokeDigitalAccessService) that acts on that COMPLETED state on purpose,
+ * the same way undoOrderHandoverService does for PICKUP/DELIVERY, except
+ * revoking does NOT reopen the order (a business decision, not an undo of a
+ * mistake — see revoke-digital-access.service.ts).
  */
 const TRANSITIONS: Record<FulfillmentType, Partial<Record<SubStatus, Partial<Record<SubStatus, FulfillmentStatus>>>>> = {
   PICKUP: {
@@ -47,9 +58,7 @@ const TRANSITIONS: Record<FulfillmentType, Partial<Record<SubStatus, Partial<Rec
     ARRIVING: { DELIVERED: 'COMPLETED', AWAITING_COURIER: 'PENDING' },
   },
   DIGITAL: {
-    PENDING: { AVAILABLE: 'IN_PROGRESS' },
-    AVAILABLE: { REVOKED: 'CANCELLED' },
-    DELIVERED: { REVOKED: 'CANCELLED' },
+    PENDING: { AVAILABLE: 'COMPLETED' },
   },
 }
 

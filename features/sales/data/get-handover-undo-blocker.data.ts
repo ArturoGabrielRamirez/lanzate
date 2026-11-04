@@ -13,6 +13,13 @@ export type HandoverUndoBlocker = 'NOT_COMPLETED' | 'WINDOW_EXPIRED'
  * update-order-fulfillment.data.ts): the window exists because the buyer may
  * already have gotten the "entregado" notice, and reopening an old order
  * disturbs periods already closed.
+ *
+ * DIGITAL never qualifies, even once it's COMPLETED (M29 resto, opción b:
+ * making a digital product available is its own terminal step, not a
+ * handover). It has its own "undo" — revokeDigitalAccessService — which
+ * doesn't reopen the order. Without this check, undoOrderHandoverService's
+ * `isPickup ? ... : delivery` fallback would treat any non-PICKUP fulfillment
+ * as a delivery and write deliveryStatus on a digital one.
  */
 export async function getHandoverUndoBlockerData(
   tx: PrismaTransactionClient,
@@ -22,9 +29,16 @@ export async function getHandoverUndoBlockerData(
 ): Promise<HandoverUndoBlocker | null> {
   const fulfillment = await tx.orderFulfillment.findFirst({
     where: { id: fulfillmentId, orderId },
-    select: { status: true, completedAt: true },
+    select: { type: true, status: true, completedAt: true },
   })
-  if (!fulfillment || fulfillment.status !== 'COMPLETED' || !fulfillment.completedAt) return 'NOT_COMPLETED'
+  if (
+    !fulfillment ||
+    fulfillment.type === 'DIGITAL' ||
+    fulfillment.status !== 'COMPLETED' ||
+    !fulfillment.completedAt
+  ) {
+    return 'NOT_COMPLETED'
+  }
   if (now.getTime() - fulfillment.completedAt.getTime() > UNDO_WINDOW_MS) return 'WINDOW_EXPIRED'
   return null
 }

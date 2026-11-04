@@ -10,6 +10,7 @@ import { ConfirmDialog } from "@/features/global/components/dialog/confirm-dialo
 import { InlineShortcut } from "@/features/global/components/keyboard-shortcuts/shortcut-hint";
 import { formatCurrency } from "@/features/global/utils/format-currency";
 import { safeTranslate, translateMessageKey } from "@/features/global/utils/translate-message-key";
+import { revokeDigitalAccessAction } from "@/features/sales/actions/revoke-digital-access.action";
 import { updateOrderFulfillmentAction } from "@/features/sales/actions/update-order-fulfillment.action";
 import { DispatchDialog } from "@/features/sales/components/order-detail/dispatch-dialog";
 import { ReturnToStoreDialog } from "@/features/sales/components/order-detail/return-to-store-dialog";
@@ -76,6 +77,29 @@ export function FulfillmentActionButtons({
           toast.error(translateMessageKey(result.message, tGlobal, unexpectedError, result.messageValues), { id: toastId });
         } else {
           toast.success(t(successKey as Parameters<typeof t>[0]), { id: toastId });
+        }
+      } catch {
+        toast.error(unexpectedError, { id: toastId });
+      } finally {
+        setPendingAction(null);
+      }
+    });
+  };
+
+  // "Revocar acceso" (M29 resto, opción b): doesn't go through
+  // updateOrderFulfillmentAction — making a digital fulfillment available is
+  // its terminal step, so it has its own action/service, same reason
+  // undoHandoverDialog doesn't use handleUpdate either.
+  const handleRevoke = () => {
+    setPendingAction('revokeAccess');
+    const toastId = toast.loading(safeTranslate(tGlobal, 'global.loading', 'Cargando...'));
+    startTransition(async () => {
+      try {
+        const result = await revokeDigitalAccessAction(orderId, { fulfillmentId: fulfillment.id });
+        if (result.hasError) {
+          toast.error(translateMessageKey(result.message, tGlobal, unexpectedError, result.messageValues), { id: toastId });
+        } else {
+          toast.success(t('detail.actions.revokeAccessSuccess'), { id: toastId });
         }
       } catch {
         toast.error(unexpectedError, { id: toastId });
@@ -257,11 +281,12 @@ export function FulfillmentActionButtons({
 
   // 3. DIGITAL Flow
   if (fulfillment.type === "DIGITAL") {
-    // Terminal states — no actions
+    // Terminal states — no actions. Unlike every other type, DIGITAL's
+    // COMPLETED is NOT terminal-without-actions: it's "available", and
+    // "Revocar acceso" acts on exactly that state (M29 resto, opción b).
     if (
       fulfillment.digitalStatus === "EXPIRED" ||
       fulfillment.digitalStatus === "REVOKED" ||
-      fulfillment.status === "COMPLETED" ||
       fulfillment.status === "CANCELLED"
     ) {
       return null;
@@ -310,13 +335,7 @@ export function FulfillmentActionButtons({
             confirmLabel={t("detail.actions.revokeAccess")}
             variant="destructive"
             isPending={isPending}
-            onConfirm={() =>
-              handleUpdate(
-                'revokeAccess',
-                { digitalStatus: "REVOKED" },
-                'detail.actions.revokeAccessSuccess',
-              )
-            }
+            onConfirm={handleRevoke}
           />
         </>
       );
