@@ -1100,6 +1100,20 @@ Detalle: `agent-os/audits/sales-m29-undo-fulfillment.md`.
 
 ---
 
+## Auditoría 2026-10-28 · M25 (resto) — El stock total del panel suma sucursales cerradas
+
+Detalle: `agent-os/audits/sales-m25-admin-stock-closed-branches.md`.
+
+**Preparación:** un producto con stock en dos sucursales: la principal (3 unidades) y otra que después vas a archivar/cerrar (5 unidades).
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| ST.1 | Detalle de producto y listado | Archivá la segunda sucursal. Abrí "Editar producto" (ya andaba bien), el detalle del producto en el panel y el listado de productos | Los tres muestran "Stock total: 3", no 8 |
+| ST.2 | Detalle de una variante | Abrí la ficha de esa variante en particular | También muestra 3, y la sucursal cerrada no aparece en el desglose por sucursal |
+| ST.3 | Todo el stock en la sucursal cerrada | Con otro producto que tenga stock únicamente en la sucursal cerrada | Las tres pantallas muestran "Sin stock" / 0, no el número de la sucursal cerrada |
+
+---
+
 ## Cruce POS ↔ tienda online
 
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |

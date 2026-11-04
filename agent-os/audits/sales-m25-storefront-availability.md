@@ -146,4 +146,4 @@ Reutiliza `computeSellableStock` y `LIVE_RESERVATION_SQL`. No toca `computeAvail
 
 ## Fuera de este punto
 - Pedidos repartidos entre sucursales (lo que permitiría usar la suma también como tope).
-- El "disponible" del panel del comerciante (`totalStock` sigue sumando sucursales archivadas).
+- ✅ El "disponible" del panel del comerciante (`totalStock` sumaba sucursales archivadas): resuelto el 2026-11-04 en `sales-m25-admin-stock-closed-branches.md`.

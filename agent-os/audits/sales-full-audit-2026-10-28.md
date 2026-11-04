@@ -99,7 +99,6 @@ Los bajos son una línea cada uno y empiezan con el ícono de su estado.
 | Punto | Qué falta |
 |---|---|
 | M29 | ⏳ Un producto digital revocado deja el pedido abierto para siempre. |
-| M25 | ⏳ El stock total del panel suma sucursales cerradas. |
 | M5, M21, M29 | ⏳ Limpieza: sacar `QUOTE` y sus columnas del schema; garantía en la base del `@@unique` de medios de pago; `validateFulfillmentSubStatus` sin uso. |
 | Bajos | 20 pendientes. Ver la sección de bajos. |
 
@@ -912,8 +911,8 @@ Lo bueno: el token del vendedor se usa solo en el servidor, por tienda y sin cac
 >
 > **Notas:**
 > - 📌 **Límite:** un pedido sale de una sola sucursal, así que puede llevar hasta lo que tenga la sucursal más grande, aunque la grilla muestre la suma. Repartir un pedido entre sucursales quedó fuera.
-> - ⏳ **Hallazgo (de `sales-m25-storefront-availability.md`, verificado 2026-10-31):** en el panel, el stock total del producto y de la variante suma también las sucursales cerradas (`get-product-admin-detail.data.ts:79`, `get-product-admin-variants.data.ts:45`, `get-products.data.ts:158`). "Editar producto" sí las filtra. Pesa poco si al cerrar la sucursal su stock se movió o se descartó.
-> - 🧪 **Falta probar:** manual (el plan está en `sales-m25-storefront-availability.md`; no tiene sección en `pos-manual-test-plan.md`).
+> - ✅ **Hecho (2026-11-04, `sales-m25-admin-stock-closed-branches.md`):** el stock total del panel (detalle de producto, detalle de variante y listado) ya no suma sucursales cerradas: `getProductAdminDetailData`, `getProductAdminVariantsData`, `getVariantAdminDetailData` y `getProductsData` filtran `inventory` por `branch: { deletedAt: null }`, igual que ya hacía "Editar producto". `getVariantAdminDetailData` no estaba citado en el hallazgo original; se incluyó en el mismo arreglo por ser el mismo bug.
+> - 🧪 **Falta probar:** manual (el plan de M25/M28 está en `sales-m25-storefront-availability.md`; el hallazgo de stock cerrado en sección "ST" de `pos-manual-test-plan.md`).
 
 - La grilla suma todas las sucursales y no resta reservas ni vencidos.
 - La ficha mira solo la sucursal principal.
