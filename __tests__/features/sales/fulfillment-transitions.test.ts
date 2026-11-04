@@ -52,10 +52,8 @@ describe('allowed steps and the status they leave', () => {
     expect(statusOf(delivery('IN_PROGRESS', 'ARRIVING'), { deliveryStatus: 'AWAITING_COURIER' })).toBe('PENDING')
   })
 
-  it('digital: made available, and revoked', () => {
-    expect(statusOf(digital('PENDING', 'PENDING'), { digitalStatus: 'AVAILABLE' })).toBe('IN_PROGRESS')
-    expect(statusOf(digital('IN_PROGRESS', 'AVAILABLE'), { digitalStatus: 'REVOKED' })).toBe('CANCELLED')
-    expect(statusOf(digital('IN_PROGRESS', 'DELIVERED'), { digitalStatus: 'REVOKED' })).toBe('CANCELLED')
+  it('digital: made available is itself the terminal step (M29 resto, opción b)', () => {
+    expect(statusOf(digital('PENDING', 'PENDING'), { digitalStatus: 'AVAILABLE' })).toBe('COMPLETED')
   })
 
   it('reports the field and the sub-status as stored', () => {
@@ -92,6 +90,11 @@ describe('rejected steps', () => {
     expect(statusOf(pickup('CANCELLED', 'IN_PREPARATION'), { pickupStatus: 'PICKED_UP' })).toBeNull()
     expect(statusOf(delivery('FAILED', 'IN_TRANSIT'), { deliveryStatus: 'DELIVERED' })).toBeNull()
     expect(statusOf(digital('CANCELLED', 'REVOKED'), { digitalStatus: 'AVAILABLE' })).toBeNull()
+  })
+
+  it('digital: "revocar acceso" is no longer a step of this table (M29 resto, opción b) — rejected even from the COMPLETED it itself just left, OPEN_STATUSES catches it before the table would', () => {
+    expect(statusOf(digital('COMPLETED', 'AVAILABLE'), { digitalStatus: 'REVOKED' })).toBeNull()
+    expect(statusOf(digital('COMPLETED', 'DELIVERED'), { digitalStatus: 'REVOKED' })).toBeNull()
   })
 
   it('an order waiting for stock is not dispatched or handed over by hand', () => {

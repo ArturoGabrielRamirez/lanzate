@@ -177,6 +177,35 @@ describe('guards', () => {
     expect(error).toBe(ORDER_ERROR_MESSAGES.HANDOVER_UNDO_NOT_COMPLETED)
   })
 
+  it('a DIGITAL fulfillment, even COMPLETED/AVAILABLE, can never be "undone" here (M29 resto, opción b) — it has its own path (revokeDigitalAccessService), and nothing gets wrongly written as a delivery', async () => {
+    // Created directly with Prisma: fulfillmentType DIGITAL is not reachable
+    // from the real POS checkout (posOrderSchema only accepts PICKUP/DELIVERY,
+    // sales-m29-digital-revoke-completion.md, Hallazgo B) — this exercises the
+    // service's own defense, not the screen's.
+    const order = await prisma.order.create({
+      data: {
+        storeId,
+        branchId,
+        channel: 'POS',
+        saleNumber: 999001,
+        subtotal: 100,
+        total: 100,
+        paymentStatus: 'PAID',
+        fulfillments: { create: { branchId, type: 'DIGITAL', status: 'COMPLETED', digitalStatus: 'AVAILABLE' } },
+      },
+      include: { fulfillments: true },
+    })
+    const digitalFulfillment = order.fulfillments[0]
+
+    const error = await rejectionOf(undoOrderHandoverService({ orderId: order.id, fulfillmentId: digitalFulfillment.id, actorUserId: ownerId, reason: 'motivo' }))
+
+    expect(error).toBe(ORDER_ERROR_MESSAGES.HANDOVER_UNDO_NOT_COMPLETED)
+    const untouched = await fulfillmentOf(digitalFulfillment.id)
+    expect(untouched.status).toBe('COMPLETED')
+    expect(untouched.digitalStatus).toBe('AVAILABLE')
+    expect(untouched.deliveryStatus).toBeNull()
+  })
+
   it('past the 48h window, it cannot be undone', async () => {
     const handover = await sellAndHandOver()
     await prisma.orderFulfillment.update({ where: { id: handover.fulfillmentId }, data: { completedAt: new Date(Date.now() - 49 * 3600_000) } })

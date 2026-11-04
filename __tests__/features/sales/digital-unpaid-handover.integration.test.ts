@@ -6,8 +6,12 @@
  * leave uncharged — but "Hacer disponible" (PENDING → AVAILABLE) on a digital
  * fulfillment never went through that check at all: `handsOver` only covered
  * IN_TRANSIT, PICKED_UP and DELIVERED. Now AVAILABLE is handed over too, same
- * rule, same `payLaterEnabled` setting. Revoking access (AVAILABLE/DELIVERED
- * → REVOKED) is not a handover — it never asks about payment.
+ * rule, same `payLaterEnabled` setting — and, since M29 resto (opción b),
+ * AVAILABLE is itself the fulfillment's terminal step (status COMPLETED).
+ * "Revocar acceso" (AVAILABLE/DELIVERED → REVOKED) is not a handover and
+ * doesn't go through this service at all anymore — it never asks about
+ * payment, and lives in revokeDigitalAccessService
+ * (sales-m29-digital-revoke-completion.md).
  *
  * Against the real dev DB, with orders and fulfillments created directly
  * (digital fulfillments carry no stock, so none of the product/variant setup
@@ -19,6 +23,7 @@ import { afterAll, beforeAll, describe, expect, it, setDefaultTimeout } from 'bu
 setDefaultTimeout(60000)
 
 import { ORDER_ERROR_MESSAGES } from '@/features/sales/constants/messages'
+import { revokeDigitalAccessService } from '@/features/sales/services/revoke-digital-access.service'
 import { updateOrderFulfillmentService } from '@/features/sales/services/update-order-fulfillment.service'
 import type { UpdateOrderFulfillmentActionInput } from '@/features/sales/types/order-management.types'
 import { prisma } from '@/lib/prisma'
@@ -140,7 +145,8 @@ describe('payLaterEnabled on', () => {
     await move(sale, { digitalStatus: 'AVAILABLE', confirmUnpaidHandover: true })
 
     const fulfillment = await fulfillmentOf(sale.fulfillmentId)
-    expect(fulfillment.status).toBe('IN_PROGRESS')
+    // AVAILABLE is itself the terminal step now (M29 resto, opción b) — not IN_PROGRESS
+    expect(fulfillment.status).toBe('COMPLETED')
     expect(fulfillment.digitalStatus).toBe('AVAILABLE')
     const notes = await unpaidHandoverNotes(sale.orderId)
     expect(notes).toHaveLength(1)
@@ -157,18 +163,23 @@ describe('a charged order', () => {
     await move(sale, { digitalStatus: 'AVAILABLE' })
 
     const fulfillment = await fulfillmentOf(sale.fulfillmentId)
-    expect(fulfillment.status).toBe('IN_PROGRESS')
+    // AVAILABLE is itself the terminal step now (M29 resto, opción b) — not IN_PROGRESS
+    expect(fulfillment.status).toBe('COMPLETED')
     expect(fulfillment.digitalStatus).toBe('AVAILABLE')
     expect(await unpaidHandoverNotes(sale.orderId)).toHaveLength(0)
   })
 })
 
 describe('revoking access', () => {
+  // M29 resto (opción b): revoking is no longer a step of updateOrderFulfillmentService
+  // — making it available is itself the terminal step, so the fulfillment here
+  // is already COMPLETED (not IN_PROGRESS), and revoking goes through
+  // revokeDigitalAccessService instead (sales-m29-digital-revoke-completion.md).
   it('never asks about payment, even on an unpaid order with the setting off', async () => {
     await setPayLater(false)
-    const sale = await orderWith({ status: 'IN_PROGRESS', digitalStatus: 'AVAILABLE' }, { total: 100, paidTotal: 0 })
+    const sale = await orderWith({ status: 'COMPLETED', digitalStatus: 'AVAILABLE' }, { total: 100, paidTotal: 0 })
 
-    await move(sale, { digitalStatus: 'REVOKED' })
+    await revokeDigitalAccessService({ ...sale, actorUserId: userId })
 
     const fulfillment = await fulfillmentOf(sale.fulfillmentId)
     expect(fulfillment.status).toBe('CANCELLED')

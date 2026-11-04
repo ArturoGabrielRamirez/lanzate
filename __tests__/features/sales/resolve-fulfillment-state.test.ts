@@ -30,4 +30,24 @@ describe('resolveFulfillmentState', () => {
     expect(resolveFulfillmentState('PAID', 'DELIVERY', undefined, 'POS', true).deliveryStatus).toBe('AWAITING_COURIER')
     expect(resolveFulfillmentState('UNPAID', 'PICKUP', undefined, 'POS', true).status).toBe('PENDING')
   })
+
+  it('a paid digital sale is not handed over at checkout, unlike an instant pickup (M29 resto, Hallazgo B — unreachable from POS today, posOrderSchema only accepts PICKUP/DELIVERY, fixed defensively)', () => {
+    expect(resolveFulfillmentState('PAID', 'DIGITAL', undefined, 'POS')).toEqual({
+      status: 'PENDING',
+      pickupStatus: null,
+      deliveryStatus: null,
+    })
+  })
+
+  it('a paid digital sale from the storefront was already PENDING, and still is', () => {
+    expect(resolveFulfillmentState('PAID', 'DIGITAL', undefined, 'STOREFRONT')).toEqual({
+      status: 'PENDING',
+      pickupStatus: null,
+      deliveryStatus: null,
+    })
+  })
+
+  it('an unpaid digital sale was already PENDING via the catch-all, and still is', () => {
+    expect(resolveFulfillmentState('UNPAID', 'DIGITAL', undefined, 'POS').status).toBe('PENDING')
+  })
 })
