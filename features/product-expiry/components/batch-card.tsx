@@ -11,6 +11,8 @@ import {
 } from "@/features/global/components/base-card";
 import { formatShortDate } from "@/features/global/utils/date-formatting";
 import { formatNumber } from "@/features/global/utils/format-currency";
+import { BatchReportChip } from "@/features/product-expiry/components/batch-report-chip";
+import { BatchReportHint } from "@/features/product-expiry/components/batch-report-hint";
 import { BatchRowActions } from "@/features/product-expiry/components/batch-row-actions";
 import { STATUS_BADGE_VARIANT } from "@/features/product-expiry/constants";
 import type { BatchCardListProps, BatchCardProps } from "@/features/product-expiry/types/batch-card.types";
@@ -46,6 +48,7 @@ export function BatchCard({ batch, storeId, subdomain, isOwnerOrAdmin }: BatchCa
                 {t("status.PENDING_CREDIT")}
               </Badge>
             )}
+            <BatchReportChip batch={batch} />
           </div>
         }
       />
@@ -59,7 +62,10 @@ export function BatchCard({ batch, storeId, subdomain, isOwnerOrAdmin }: BatchCa
           ))}
         </dl>
       </BaseCardContent>
-      <BaseCardFooter align="end" className="border-t border-border pt-2">
+      <BaseCardContent className="empty:hidden">
+        <BatchReportHint batch={batch} />
+      </BaseCardContent>
+      <BaseCardFooter align="end" className="border-t border-border pt-2 empty:hidden">
         <BatchRowActions batch={batch} storeId={storeId} subdomain={subdomain} isOwnerOrAdmin={isOwnerOrAdmin} />
       </BaseCardFooter>
     </BaseCard>

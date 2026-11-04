@@ -656,6 +656,17 @@ export interface UntrackedProductRow {
   name: string;
 }
 
+export interface ExpiryStatusBadgeProps {
+  status: ExpiryStatus;
+}
+
+export interface TrackedProductCardRowProps {
+  product: TrackedProductRow;
+  subdomain: string;
+  isOwnerOrAdmin: boolean;
+  onAddBatch: (product: TrackedProductRow) => void;
+}
+
 export interface BatchSubRowProps {
   batch: TrackedBatchSubRow;
   storeId: string;
@@ -674,6 +685,8 @@ export interface ExpiryTrackedSectionProps {
   storeId: string;
   subdomain: string;
   isOwnerOrAdmin: boolean;
+  /** Reports waiting for approval, shown on the "Reportes" button. */
+  pendingCount?: number;
 }
 
 export interface ExpiryUntrackedPanelProps {

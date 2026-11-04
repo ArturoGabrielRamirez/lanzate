@@ -16,7 +16,6 @@ import type {
 } from "@/features/products/types/product-detail.types";
 import type {
   AdminProductDetail,
-  AdminProductInfoData,
   AdminProductVariant,
   AdminVariantDetail,
 } from "@/features/products/types/product-detail.types";
@@ -403,6 +402,11 @@ export interface ProductAdminDetailContentProps {
   tracksExpiry: boolean;
   /** Whether the current user is the store owner or holds `can_approve_batch_adjustments` — gates Approve/Resolve-hold buttons in the batches tab */
   isOwnerOrAdmin: boolean;
+}
+
+/** Props for the call to action of the batches tab of a product that does not track expiry yet. */
+export interface BatchTabEnableStateProps {
+  productId: string;
 }
 
 /**

@@ -17,19 +17,12 @@ import {
 import { formatShortDate } from '@/features/global/utils/date-formatting';
 import { getBatchAdjustmentsByStoreAction } from '@/features/product-expiry/actions/get-batch-adjustments-by-store.action';
 import { ReportRowActions } from '@/features/product-expiry/components/report-row-actions';
+import { RECENT_REPORTS_COUNT } from '@/features/product-expiry/constants/defaults';
 import { PRODUCT_EXPIRY_ERROR_MESSAGES } from '@/features/product-expiry/constants/messages';
 import { BatchAdjustmentType } from '@/features/product-expiry/types';
-import type { ReportBatchPricingContext, SerializableBatchAdjustmentWithContext } from '@/features/product-expiry/types';
+import type { ReportBatchPricingContext } from '@/features/product-expiry/types';
+import type { RecentReportRow, RecentReportsDialogProps } from '@/features/product-expiry/types/expiry-reports-ui.types';
 import { Link } from '@/i18n/navigation';
-
-const RECENT_REPORTS_COUNT = 5;
-
-interface RecentReportsDialogProps {
-  subdomain: string;
-  isOwnerOrAdmin: boolean;
-}
-
-type RecentReportRow = SerializableBatchAdjustmentWithContext;
 
 /**
  * RecentReportsDialog - self-contained trigger + dialog showing the 5 most
@@ -41,7 +34,7 @@ type RecentReportRow = SerializableBatchAdjustmentWithContext;
  * useReportRowActions to exist in the first place — they can stack normally
  * on top of this dialog.
  */
-export function RecentReportsDialog({ subdomain, isOwnerOrAdmin }: RecentReportsDialogProps) {
+export function RecentReportsDialog({ subdomain, isOwnerOrAdmin, pendingCount = 0 }: RecentReportsDialogProps) {
   const t = useTranslations('store.productExpiry');
   const tGlobal = useTranslations();
   const [open, setOpen] = useState(false);
@@ -75,9 +68,14 @@ export function RecentReportsDialog({ subdomain, isOwnerOrAdmin }: RecentReports
 
   return (
     <>
-      <Button type="button" variant="link" onClick={() => setOpen(true)}>
+      <Button type="button" variant="outline" size="sm" onClick={() => setOpen(true)}>
         <ClipboardList className="size-4 mr-2" />
         {t('recentReports.triggerLabel')}
+        {pendingCount > 0 && (
+          <Badge size="sm" variant="info" className="ml-2">
+            {pendingCount}
+          </Badge>
+        )}
       </Button>
 
       <Dialog open={open} onOpenChange={setOpen}>

@@ -87,4 +87,6 @@ export type {
   ExpiryUntrackedRowProps,
   BatchSubRowProps,
   AlertDaysEditorProps,
+  ExpiryStatusBadgeProps,
+  TrackedProductCardRowProps,
 } from '@/features/product-expiry/types/product-expiry.types';

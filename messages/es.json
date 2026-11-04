@@ -2975,11 +2975,17 @@
         "colReportedBy": "Reportado por",
         "colActions": "Acciones",
         "filterStatusLabel": "Estado",
+        "filterStatusPending": "Pendientes ({count})",
+        "filterStatusApproved": "Aprobados",
         "filterStatusAll": "Todos",
         "filterTypeLabel": "Tipo",
         "filterTypeAll": "Todos",
-        "emptyTitle": "No hay reportes",
-        "emptyDefault": "Todavía no se generó ningún reporte de lote.",
+        "emptyTitle": "Todavía no hay reportes",
+        "emptyDefault": "Cuando un lote venza o esté por vencer, reportalo desde Vencimientos para que se revise y se ajuste el stock.",
+        "goToExpiry": "Ir a Vencimientos",
+        "introHowItWorks": "Un reporte se crea desde un lote vencido o por vencer, con el botón «Reportar». Queda pendiente hasta que se aprueba y, al aprobarlo, se ajusta el stock.",
+        "introCanApprove": "Los pendientes están esperando tu aprobación.",
+        "introWaiting": "Los aprueba el dueño o quien tenga permiso para aprobar.",
         "emptyFiltered": "No hay reportes que coincidan con los filtros.",
         "loadError": "No se pudieron cargar los reportes.",
         "batchFilterNotice": "Mostrando el historial de un lote específico.",
@@ -2998,18 +3004,32 @@
         "reportedBy": "Reportado por {name}"
       },
       "actions": {
-        "report": "Reportar para revisión",
+        "report": "Reportar",
         "editReport": "Editar reporte",
         "registerWriteOff": "Registrar baja",
         "addBatch": "Agregar lote",
         "approve": "Aprobar ajuste",
-        "viewReport": "Ver reporte pendiente",
-        "viewApproved": "Ver ajuste aprobado",
+        "viewReport": "Revisar y aprobar",
+        "viewApproved": "Ver reporte aprobado",
         "viewClaimApproved": "Ver reclamo al proveedor",
         "viewCorrection": "Ver corrección",
         "resolveHold": "Crédito recibido",
-        "noPendingReport": "Sin reporte asociado",
-        "viewBatchHistory": "Ver historial de este lote"
+                "viewBatchHistory": "Ver historial de este lote"
+      },
+      "pendingNotice": {
+        "canApprove": "{count, plural, one {Hay # reporte esperando tu aprobación.} other {Hay # reportes esperando tu aprobación.}}",
+        "waiting": "{count, plural, one {Hay # reporte esperando la aprobación del dueño.} other {Hay # reportes esperando la aprobación del dueño.}}",
+        "review": "Revisar",
+        "view": "Ver reportes"
+      },
+      "reportState": {
+        "pending": "Reporte pendiente"
+      },
+      "reportHint": {
+        "expired": "Este lote venció. Reportalo para que lo revise quien aprueba y se ajuste el stock.",
+        "nearExpiry": "Este lote vence pronto. Si no se va a vender, podés reportarlo.",
+        "pendingCanApprove": "Hay un reporte de este lote esperando tu aprobación.",
+        "pendingWaiting": "Reporte enviado. Lo tiene que aprobar el dueño o quien tenga permiso para aprobar."
       },
       "form": {
         "createTitle": "Agregar lote",
@@ -3077,7 +3097,7 @@
       },
       "report": {
         "dialogTitle": "Reportar lote para revisión",
-        "dialogDescription": "Reportá este lote para que un administrador lo revise. Seleccioná el tipo de ajuste y describí el motivo.",
+        "dialogDescription": "Reportá este lote para que el dueño o quien apruebe lo revise. Hasta que se apruebe, el stock no cambia.",
         "dialogTitleEdit": "Editar reporte pendiente",
         "dialogDescriptionEdit": "Modificá los detalles del reporte antes de que sea aprobado.",
         "typeLabel": "Tipo de ajuste",
@@ -3085,15 +3105,19 @@
         "typeReclamoProveedor": "Reclamo al proveedor",
         "typeRenovado": "Renovado por proveedor",
         "typeCargaErronea": "Error de carga",
-        "typeCargaErroneaDescription": "El lote fue ingresado por error. No genera impacto económico.",
+        "typePerdidaTotalDescription": "Al aprobarse, el lote queda en 0 y se descuenta del stock.",
+        "typeReclamoProveedorDescription": "Al aprobarse, el lote queda como «Crédito pendiente» hasta que el proveedor lo acredite.",
+        "typeRenovadoDescription": "Al aprobarse, se cierra este lote y se crea uno nuevo con la cantidad y el vencimiento que ingrese quien aprueba.",
+        "typeCargaErroneaDescription": "El lote se cargó por error. Al aprobarse, queda en 0 y se descuenta del stock, sin impacto económico.",
         "typeCorreccionCantidad": "Corrección de cantidad",
-        "typeCorreccionCantidadDescription": "La cantidad corregida se ingresa al aprobar el reporte.",
+        "typeCorreccionCantidadDescription": "Al aprobarse, la cantidad del lote pasa a la que ingrese quien aprueba.",
         "reasonLabel": "Motivo",
         "reasonPlaceholder": "Describí el motivo del reporte (mínimo 5 caracteres)...",
         "costAmountLabel": "Monto de la pérdida (ARS)",
         "costAmountHint": "Calculado: {qty} u. × {price} = {total}",
         "cancel": "Cancelar",
         "submit": "Reportar lote",
+        "viewReports": "Ver reportes",
         "reasonTooShort": "El motivo debe tener al menos 5 caracteres.",
         "costAmountRequired": "El monto es obligatorio para pérdida total."
       },
@@ -3187,7 +3211,8 @@
           "expiry": "Vencimiento",
           "variant": "Variante",
           "branch": "Sucursal",
-          "status": "Estado"
+          "status": "Estado",
+          "actions": "Acciones"
         }
       },
       "untrackedPanel": {
