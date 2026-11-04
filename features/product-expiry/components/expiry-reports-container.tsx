@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { parseAsInteger, parseAsString, useQueryStates } from 'nuqs';
 import { useTransition } from 'react';
 
+import { Button } from '@/features/global/components/button/button';
 import { EmptyState } from '@/features/global/components/empty-state/empty-state';
 import { IndustrialTableShell } from '@/features/global/components/industrial-table';
 import { ListPagination } from '@/features/global/components/pagination/list-pagination';
@@ -13,6 +14,7 @@ import { ExpiryReportsColumnHeader } from '@/features/product-expiry/components/
 import { BATCH_ADJUSTMENT_PAGE_SIZE } from '@/features/product-expiry/constants';
 import type { SerializableBatchAdjustmentWithContext } from '@/features/product-expiry/types';
 import { cn } from '@/features/shadcn/utils/cn';
+import { Link } from '@/i18n/navigation';
 
 interface ExpiryReportsContainerProps {
   adjustments: SerializableBatchAdjustmentWithContext[];
@@ -72,6 +74,13 @@ export function ExpiryReportsContainer({ adjustments, total, subdomain, isOwnerO
           icon={<FileX className="h-4 w-4" />}
           title={t('emptyTitle')}
           description={hasActiveFilters ? t('emptyFiltered') : t('emptyDefault')}
+          action={
+            hasActiveFilters ? undefined : (
+              <Button asChild size="sm" className="max-md:w-full">
+                <Link href={`/stores/${subdomain}/products/expiry`}>{t('goToExpiry')}</Link>
+              </Button>
+            )
+          }
         />
       ) : (
         <IndustrialTableShell>

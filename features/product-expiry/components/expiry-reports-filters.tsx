@@ -6,7 +6,9 @@ import { parseAsInteger, parseAsString, useQueryStates } from 'nuqs';
 import { useTransition } from 'react';
 
 import { Button } from '@/features/global/components/button/button';
+import { ToggleGroup } from '@/features/global/components/toggle-group/toggle-group';
 import { BatchAdjustmentStatus, BatchAdjustmentType } from '@/features/product-expiry/types';
+import type { ExpiryReportsFiltersProps } from '@/features/product-expiry/types/expiry-reports-ui.types';
 import {
   Select,
   SelectContent,
@@ -15,13 +17,19 @@ import {
   SelectValue,
 } from '@/features/shadcn/components/ui/select';
 
+const ALL = 'ALL';
+
 /**
  * ExpiryReportsFilters - status/type filters for /products/expiry/reports,
  * nuqs-driven (shallow: false → server refetch), plus a notice + clear link
  * when the list is scoped to a single batch via `batchId` ("Ver historial de
  * este lote" from batch-row-actions.tsx).
+ *
+ * Both filters have a visible label (before, two selects both said "Todos" and nothing told them
+ * apart), and the status is a toggle with the pending count: the pending ones are what someone
+ * comes here for, so they are one tap away, also on a phone.
  */
-export function ExpiryReportsFilters() {
+export function ExpiryReportsFilters({ pendingCount }: ExpiryReportsFiltersProps) {
   const t = useTranslations('store.productExpiry');
   const [isPending, startTransition] = useTransition();
 
@@ -37,13 +45,13 @@ export function ExpiryReportsFilters() {
 
   const handleStatusChange = (value: string) => {
     startTransition(() => {
-      void setParams({ status: value === 'ALL' ? '' : value, page: 1 });
+      void setParams({ status: value === ALL ? '' : value, page: 1 });
     });
   };
 
   const handleTypeChange = (value: string) => {
     startTransition(() => {
-      void setParams({ type: value === 'ALL' ? '' : value, page: 1 });
+      void setParams({ type: value === ALL ? '' : value, page: 1 });
     });
   };
 
@@ -65,31 +73,43 @@ export function ExpiryReportsFilters() {
         </div>
       )}
 
-      <div className="flex items-center gap-2 flex-wrap">
-        <Select value={params.status || 'ALL'} onValueChange={handleStatusChange} disabled={isPending}>
-          <SelectTrigger className="w-40">
-            <SelectValue placeholder={t('reportsPage.filterStatusLabel')} />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="ALL">{t('reportsPage.filterStatusAll')}</SelectItem>
-            <SelectItem value={BatchAdjustmentStatus.PENDING}>{t('recentReports.statusPending')}</SelectItem>
-            <SelectItem value={BatchAdjustmentStatus.APPROVED}>{t('recentReports.statusApproved')}</SelectItem>
-          </SelectContent>
-        </Select>
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
+        <div className="flex flex-col gap-1.5">
+          <span className="text-xs font-medium text-muted-foreground">{t('reportsPage.filterStatusLabel')}</span>
+          <ToggleGroup
+            aria-label={t('reportsPage.filterStatusLabel')}
+            value={params.status || ALL}
+            onValueChange={handleStatusChange}
+            options={[
+              {
+                value: BatchAdjustmentStatus.PENDING,
+                label: t('reportsPage.filterStatusPending', { count: pendingCount }),
+                disabled: isPending,
+              },
+              { value: BatchAdjustmentStatus.APPROVED, label: t('reportsPage.filterStatusApproved'), disabled: isPending },
+              { value: ALL, label: t('reportsPage.filterStatusAll'), disabled: isPending },
+            ]}
+          />
+        </div>
 
-        <Select value={params.type || 'ALL'} onValueChange={handleTypeChange} disabled={isPending}>
-          <SelectTrigger className="w-52">
-            <SelectValue placeholder={t('reportsPage.filterTypeLabel')} />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="ALL">{t('reportsPage.filterTypeAll')}</SelectItem>
-            <SelectItem value={BatchAdjustmentType.PERDIDA_TOTAL}>{t('report.typePerdidaTotal')}</SelectItem>
-            <SelectItem value={BatchAdjustmentType.RECLAMO_PROVEEDOR}>{t('report.typeReclamoProveedor')}</SelectItem>
-            <SelectItem value={BatchAdjustmentType.RENOVADO}>{t('report.typeRenovado')}</SelectItem>
-            <SelectItem value={BatchAdjustmentType.CARGA_ERRONEA}>{t('report.typeCargaErronea')}</SelectItem>
-            <SelectItem value={BatchAdjustmentType.CORRECCION_CANTIDAD}>{t('report.typeCorreccionCantidad')}</SelectItem>
-          </SelectContent>
-        </Select>
+        <div className="flex flex-col gap-1.5">
+          <span id="expiry-reports-type-label" className="text-xs font-medium text-muted-foreground">
+            {t('reportsPage.filterTypeLabel')}
+          </span>
+          <Select value={params.type || ALL} onValueChange={handleTypeChange} disabled={isPending}>
+            <SelectTrigger className="w-full sm:w-56" aria-labelledby="expiry-reports-type-label">
+              <SelectValue placeholder={t('reportsPage.filterTypeLabel')} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL}>{t('reportsPage.filterTypeAll')}</SelectItem>
+              <SelectItem value={BatchAdjustmentType.PERDIDA_TOTAL}>{t('report.typePerdidaTotal')}</SelectItem>
+              <SelectItem value={BatchAdjustmentType.RECLAMO_PROVEEDOR}>{t('report.typeReclamoProveedor')}</SelectItem>
+              <SelectItem value={BatchAdjustmentType.RENOVADO}>{t('report.typeRenovado')}</SelectItem>
+              <SelectItem value={BatchAdjustmentType.CARGA_ERRONEA}>{t('report.typeCargaErronea')}</SelectItem>
+              <SelectItem value={BatchAdjustmentType.CORRECCION_CANTIDAD}>{t('report.typeCorreccionCantidad')}</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
       </div>
     </div>
   );

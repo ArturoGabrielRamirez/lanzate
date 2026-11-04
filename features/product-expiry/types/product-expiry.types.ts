@@ -674,6 +674,8 @@ export interface ExpiryTrackedSectionProps {
   storeId: string;
   subdomain: string;
   isOwnerOrAdmin: boolean;
+  /** Reports waiting for approval, shown on the "Reportes" button. */
+  pendingCount?: number;
 }
 
 export interface ExpiryUntrackedPanelProps {

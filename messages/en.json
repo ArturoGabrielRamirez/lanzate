@@ -2966,11 +2966,17 @@
         "colReportedBy": "Reported by",
         "colActions": "Actions",
         "filterStatusLabel": "Status",
+        "filterStatusPending": "Pending ({count})",
+        "filterStatusApproved": "Approved",
         "filterStatusAll": "All",
         "filterTypeLabel": "Type",
         "filterTypeAll": "All",
-        "emptyTitle": "No reports",
-        "emptyDefault": "No batch report has been filed yet.",
+        "emptyTitle": "No reports yet",
+        "emptyDefault": "When a batch expires or is about to, report it from Expiry so it gets reviewed and the stock adjusted.",
+        "goToExpiry": "Go to Expiry",
+        "introHowItWorks": "A report is made from a batch that expired or is about to, with the \"Report\" button. It stays pending until it is approved and, once approved, the stock is adjusted.",
+        "introCanApprove": "The pending ones are waiting for your approval.",
+        "introWaiting": "The owner, or whoever has permission to approve, approves them.",
         "emptyFiltered": "No reports match the selected filters.",
         "loadError": "Couldn't load the reports.",
         "batchFilterNotice": "Showing the history for a specific batch.",
@@ -3000,6 +3006,12 @@
         "viewCorrection": "View correction",
         "resolveHold": "Credit received",
                 "viewBatchHistory": "View this batch's history"
+      },
+      "pendingNotice": {
+        "canApprove": "{count, plural, one {# report is waiting for your approval.} other {# reports are waiting for your approval.}}",
+        "waiting": "{count, plural, one {# report is waiting for the owner's approval.} other {# reports are waiting for the owner's approval.}}",
+        "review": "Review",
+        "view": "View reports"
       },
       "reportState": {
         "pending": "Report pending"

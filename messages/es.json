@@ -2975,11 +2975,17 @@
         "colReportedBy": "Reportado por",
         "colActions": "Acciones",
         "filterStatusLabel": "Estado",
+        "filterStatusPending": "Pendientes ({count})",
+        "filterStatusApproved": "Aprobados",
         "filterStatusAll": "Todos",
         "filterTypeLabel": "Tipo",
         "filterTypeAll": "Todos",
-        "emptyTitle": "No hay reportes",
-        "emptyDefault": "Todavía no se generó ningún reporte de lote.",
+        "emptyTitle": "Todavía no hay reportes",
+        "emptyDefault": "Cuando un lote venza o esté por vencer, reportalo desde Vencimientos para que se revise y se ajuste el stock.",
+        "goToExpiry": "Ir a Vencimientos",
+        "introHowItWorks": "Un reporte se crea desde un lote vencido o por vencer, con el botón «Reportar». Queda pendiente hasta que se aprueba y, al aprobarlo, se ajusta el stock.",
+        "introCanApprove": "Los pendientes están esperando tu aprobación.",
+        "introWaiting": "Los aprueba el dueño o quien tenga permiso para aprobar.",
         "emptyFiltered": "No hay reportes que coincidan con los filtros.",
         "loadError": "No se pudieron cargar los reportes.",
         "batchFilterNotice": "Mostrando el historial de un lote específico.",
@@ -3009,6 +3015,12 @@
         "viewCorrection": "Ver corrección",
         "resolveHold": "Crédito recibido",
                 "viewBatchHistory": "Ver historial de este lote"
+      },
+      "pendingNotice": {
+        "canApprove": "{count, plural, one {Hay # reporte esperando tu aprobación.} other {Hay # reportes esperando tu aprobación.}}",
+        "waiting": "{count, plural, one {Hay # reporte esperando la aprobación del dueño.} other {Hay # reportes esperando la aprobación del dueño.}}",
+        "review": "Revisar",
+        "view": "Ver reportes"
       },
       "reportState": {
         "pending": "Reporte pendiente"

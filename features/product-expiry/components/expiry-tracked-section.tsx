@@ -503,6 +503,7 @@ export function ExpiryTrackedSection({
   storeId,
   subdomain,
   isOwnerOrAdmin,
+  pendingCount = 0,
 }: ExpiryTrackedSectionProps) {
   const t = useTranslations('store.productExpiry.trackedSection');
   const [search, setSearch] = useState('');
@@ -550,7 +551,7 @@ export function ExpiryTrackedSection({
           />
         </div>
 
-        <RecentReportsDialog subdomain={subdomain} isOwnerOrAdmin={isOwnerOrAdmin} />
+        <RecentReportsDialog subdomain={subdomain} isOwnerOrAdmin={isOwnerOrAdmin} pendingCount={pendingCount} />
       </div>
 
       {filtered.length === 0 ? (

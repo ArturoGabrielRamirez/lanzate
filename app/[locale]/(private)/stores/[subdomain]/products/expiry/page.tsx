@@ -5,10 +5,12 @@ import { Suspense } from 'react';
 
 import { requireAuth } from '@/features/auth/utils';
 import { ContainerInner } from '@/features/global/components/container';
+import { ExpiryPendingReportsNotice } from '@/features/product-expiry/components/expiry-pending-reports-notice';
 import { ExpiryPermissionsProvider } from '@/features/product-expiry/components/expiry-permissions-provider';
 import { ExpiryTrackedSection } from '@/features/product-expiry/components/expiry-tracked-section';
 import { ExpiryUntrackedFetcher } from '@/features/product-expiry/components/expiry-untracked-fetcher';
 import { ExpiryUntrackedPanel } from '@/features/product-expiry/components/expiry-untracked-panel';
+import { countPendingBatchAdjustmentsData } from '@/features/product-expiry/data/count-pending-batch-adjustments.data';
 import { countProductsWithoutExpiryTrackingData } from '@/features/product-expiry/data/count-products-without-expiry-tracking.data';
 import { getProductsWithExpiryTrackingData } from '@/features/product-expiry/data/get-products-with-expiry-tracking.data';
 import type { ProductsExpiryPageProps } from '@/features/product-expiry/types';
@@ -57,9 +59,10 @@ export default async function ProductsExpiryPage({
   const storeId = accessContext.store.id;
   const isOwnerOrAdmin = accessContext.isOwner || accessContext.permissions.can_approve_batch_adjustments;
 
-  const [trackedProducts, untrackedCount, t] = await Promise.all([
+  const [trackedProducts, untrackedCount, pendingReportsCount, t] = await Promise.all([
     getProductsWithExpiryTrackingData(storeId),
     countProductsWithoutExpiryTrackingData(storeId),
+    countPendingBatchAdjustmentsData(storeId),
     getTranslations('store.productExpiry.operationsPage'),
   ]);
 
@@ -67,11 +70,17 @@ export default async function ProductsExpiryPage({
     <ContainerInner className="grow flex flex-col gap-6">
       <section className="flex flex-col gap-3">
         <ExpiryPermissionsProvider {...getExpiryPermissions(accessContext)}>
+          <ExpiryPendingReportsNotice
+            count={pendingReportsCount}
+            subdomain={subdomain}
+            canApprove={isOwnerOrAdmin}
+          />
           <ExpiryTrackedSection
             products={trackedProducts}
             storeId={storeId}
             subdomain={subdomain}
             isOwnerOrAdmin={isOwnerOrAdmin}
+            pendingCount={pendingReportsCount}
           />
         </ExpiryPermissionsProvider>
       </section>
