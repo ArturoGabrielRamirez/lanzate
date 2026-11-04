@@ -219,7 +219,7 @@ Se separa la lógica en **`applyMpPaymentToOrderService(storeConnection, mpPayme
    - el pedido encontrado tiene que ser de `storeConnection.storeId`.
 
    Si no, se ignora y queda anotado, sin tocar nada.
-2. **Pagos del POS:** con `external_reference` que empieza con `pos:`, se marca "procesado: lo verifica la caja" y termina. El aviso de un pago huérfano del POS sigue siendo la pregunta 3, sin decidir, de `pos-pending-mp-verification.md`.
+2. **Pagos del POS:** con `external_reference` que empieza con `pos:`, se marca "procesado: lo verifica la caja" y termina. El aviso de un pago huérfano del POS es la pregunta 3 de `pos-pending-mp-verification.md`, decidida e implementada (2026-11-04) por fuera de este webhook, en la conciliación — ver `sales-c3-orphan-pos-payment-notice.md`.
 3. **Búsqueda del pago** (`findOrderPaymentForMpPaymentData`, reemplaza a la de hoy):
    - primero, por `mpPaymentId` exacto;
    - si no, por `mpExternalReference` **dentro de la tienda**, prefiriendo la fila sin `mpPaymentId` o no cobrada.
@@ -334,4 +334,4 @@ Diferencia con la guía de `mp-webhooks`: la guía recomienda responder 200 al i
 ## Fuera de alcance
 - **Bloque 2:** sacar el Payment Brick y redirigir; validar la preferencia (A5); excluir efectivo (M24); volver a pagar (M26).
 - **Bloque 3:** vencimiento de reservas (C4); pago sobre un pedido cancelado (M23 / C4-F); doble descuento entre el local y Mercado Pago (M2).
-- **Pregunta 3 de `pos-pending-mp-verification.md`:** avisar de un pago huérfano del POS.
+- **Pregunta 3 de `pos-pending-mp-verification.md`:** avisar de un pago huérfano del POS. Implementada (2026-11-04, `sales-c3-orphan-pos-payment-notice.md`).

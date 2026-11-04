@@ -626,6 +626,7 @@ Preparación:
 | W.7 | Pago duplicado | Abrí el link de pago de un pedido en dos pestañas y pagá en las dos | El pedido muestra los dos pagos, la tarjeta "Revisá los pagos de Mercado Pago…" y una notificación en la campanita | |
 | W.8 | Firma | Con `curl`, mandá un aviso inventado a `/api/mercadopago` | 401, y nada cambia | |
 | W.9 | Sin secreto | En un despliegue de prueba sin el secreto del webhook, mandá un aviso | 503 | |
+| W.10 | Pago huérfano del POS (C3) | Cobrá con el QR del POS, pagalo desde el celular, pero cerrá la pantalla de cobro (o cambiá de medio) antes de que la caja registre la venta. Esperá más de 15 minutos y llamá a `/api/sales/reconcile-mp-payments` (o esperá al pg_cron) | Llega la notificación al dueño: "Entró un pago de Mercado Pago de $X por QR de la caja…", con el monto y el id del pago. Si la conciliación vuelve a correr, no llega de nuevo | |
 
 ## Auditoría 2026-10-28 · Bloque 2 — La tienda cobra en Mercado Pago, sin formulario de tarjeta
 

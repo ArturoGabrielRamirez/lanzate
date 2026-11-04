@@ -100,7 +100,6 @@ Los bajos son una línea cada uno y empiezan con el ícono de su estado.
 |---|---|
 | M29 | ⏳ Un producto digital revocado deja el pedido abierto para siempre. |
 | M25 | ⏳ El stock total del panel suma sucursales cerradas. |
-| C3 | ⏳ Decidido (2026-11-01): la conciliación avisa al dueño de un pago del QR del POS que sigue sin venta después de 15 minutos. |
 | M5, M21, M29 | ⏳ Limpieza: sacar `QUOTE` y sus columnas del schema; garantía en la base del `@@unique` de medios de pago; `validateFulfillmentSubStatus` sin uso. |
 | Bajos | 20 pendientes. Ver la sección de bajos. |
 
@@ -237,7 +236,7 @@ Esto importa tanto como los errores: estas partes **se pueden dar por seguras**.
 >
 > **Notas:**
 > - ⏳ **Entorno:** instalar el pg_cron de `reconcile-mp-payments` (`docs/webhooks-and-crons.md` §3); sin él, la conciliación corre una vez por día con Vercel.
-> - ⏳ **Decisión (de `pos-pending-mp-verification.md`, pregunta 3; decidido 2026-11-01, falta implementar):** un pago del QR del POS sin venta asociada (la caja cobró y la venta nunca se creó) hoy solo queda anotado como error en el aviso; nadie se entera. **Se avisa al dueño.**
+> - ✅ **Decisión (de `pos-pending-mp-verification.md`, pregunta 3; decidido 2026-11-01), resuelta (2026-11-04, `sales-c3-orphan-pos-payment-notice.md`):** un pago del QR del POS sin venta asociada (la caja cobró y la venta nunca se creó) hoy solo queda anotado como error en el aviso; nadie se entera. **Se avisa al dueño.**
 >   - **Cuándo pasa:** se cortó en el medio (pestaña cerrada, sin internet, la compu se colgó o el cajero salió de la pantalla), el servidor rechazó la venta después del pago (sin stock, precio cambiado), o el cliente pagó en el último segundo del QR mientras el cajero cerraba el cobro.
 >   - **No en el aviso de Mercado Pago:** en un cobro normal el pago llega *antes* que la venta (el POS crea la venta cuando ve el pago), así que avisar ahí daría una falsa alarma en cada QR.
 >   - **En la conciliación (`reconcile-mp-payments`):** busca pagos `pos:` aprobados hace más de 15 minutos que siguen sin venta, y por cada uno manda una notificación al dueño ("Entró un pago de Mercado Pago de $X por QR de la caja, sin venta registrada (pago #id)"), una sola vez por pago. El dueño decide si carga la venta o devuelve la plata.

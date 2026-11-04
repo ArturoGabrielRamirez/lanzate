@@ -268,4 +268,4 @@ No hubo commits nuevos desde `b0d3865c8`. Se revisó cada referencia del plan:
 - **M25** (la grilla muestra stock que está reservado o vencido): decisión 7.
 - **M3** ("retirar en otra sucursal" descuenta de la sucursal que vende).
 - **M22** (el recargo cambia entre el resumen y la confirmación).
-- **Pregunta 3 de `pos-pending-mp-verification.md`:** avisar de un pago huérfano del POS.
+- **Pregunta 3 de `pos-pending-mp-verification.md`:** avisar de un pago huérfano del POS. Implementada (2026-11-04, `sales-c3-orphan-pos-payment-notice.md`).
