@@ -272,8 +272,7 @@ describe('addOrderPaymentService – does NOT log when payment status is not yet
     mockTxOrderFindUnique.mockResolvedValueOnce({
       paymentStatus: 'PARTIALLY_PAID',
       lifecycleStatus: 'OPEN',
-      fulfillments: [],
-    });
+    } as Awaited<ReturnType<typeof mockTxOrderFindUnique>>);
 
     const { addOrderPaymentService } = await import(
       '@/features/sales/services/add-order-payment.service'

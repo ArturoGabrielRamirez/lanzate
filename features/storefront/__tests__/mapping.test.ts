@@ -131,24 +131,23 @@ describe('computeIsVariantOutOfStock', () => {
 
 describe('variants that opted out of inventory tracking ("Stock ilimitado")', () => {
   it('keeps the product available when any of its variants does not track inventory', () => {
-    const product = makeProduct({
-      trackInventory: true,
-      variants: [
-        makeVariant({ id: 'tracked', inventory: [{ branchName: 'Main', quantity: 0, branchDeletedAt: null }] }),
-        makeVariant({ id: 'unlimited', trackInventory: false, inventory: [] }),
-      ],
-    })
+    const product = { variants: [{ id: 'tracked' }, { id: 'unlimited' }] }
+    const availability: StorefrontAvailabilityMap = {
+      tracked: { tracked: true, total: 0, maxPerOrder: 0, lowStockThreshold: 0 },
+      unlimited: { tracked: false },
+    }
 
-    expect(computeIsOutOfStock(product)).toBe(false)
+    expect(computeIsOutOfStock(product, availability)).toBe(false)
   })
 
   it('never marks an unlimited variant as out of stock, while its tracked sibling can be', () => {
-    const tracked = makeVariant({ id: 'tracked', inventory: [{ branchName: 'Main', quantity: 0, branchDeletedAt: null }] })
-    const unlimited = makeVariant({ id: 'unlimited', trackInventory: false, inventory: [] })
-    const product = makeProduct({ trackInventory: true, variants: [tracked, unlimited] })
+    const availability: StorefrontAvailabilityMap = {
+      tracked: { tracked: true, total: 0, maxPerOrder: 0, lowStockThreshold: 0 },
+      unlimited: { tracked: false },
+    }
 
-    expect(computeIsVariantOutOfStock(product, tracked)).toBe(true)
-    expect(computeIsVariantOutOfStock(product, unlimited)).toBe(false)
+    expect(computeIsVariantOutOfStock('tracked', availability)).toBe(true)
+    expect(computeIsVariantOutOfStock('unlimited', availability)).toBe(false)
   })
 })
 
