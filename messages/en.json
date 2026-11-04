@@ -962,7 +962,12 @@
       "batchAdjustmentUpdated": "Report updated",
       "batchAdjustmentApproved": "Batch adjustment approved",
       "batchHoldResolved": "Supplier credit registered. Batch returned to normal status.",
-      "variantsFetched": "Variants fetched successfully"
+      "variantsFetched": "Variants fetched successfully",
+      "batchAdjustmentsFetched": "Reports fetched successfully",
+      "pendingAdjustmentsCountFetched": "Pending reports counted successfully",
+      "trackedProductsFetched": "Tracked products fetched successfully",
+      "untrackedProductsFetched": "Untracked products fetched successfully",
+      "untrackedCountFetched": "Untracked products counted successfully"
     },
     "employees": {
       "invitationAccepted": "Invitation accepted. You are now part of the team.",
