@@ -69,7 +69,7 @@ export function PaymentCardRow({
       try {
         const result = await voidOrderPaymentAction({ orderId, paymentId: payment.id });
         if (result.hasError) {
-          toast.error(translateMessageKey(result.message, tGlobal, unexpectedError), { id: toastId });
+          toast.error(translateMessageKey(result.message, tGlobal, unexpectedError, result.messageValues), { id: toastId });
         } else {
           toast.success(t('detail.actions.voidPaymentSuccess'), { id: toastId });
           setVoidOpen(false);

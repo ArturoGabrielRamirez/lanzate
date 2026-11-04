@@ -98,7 +98,6 @@ Los bajos son una línea cada uno y empiezan con el ícono de su estado.
 
 | Punto | Qué falta |
 |---|---|
-| M4 | ⏳ "Anular pago" no bloquea la orden (carrera con un cobro). |
 | M29 | ⏳ Un producto digital revocado deja el pedido abierto para siempre. |
 | M25 | ⏳ El stock total del panel suma sucursales cerradas. |
 | C3 | ⏳ Decidido (2026-11-01): la conciliación avisa al dueño de un pago del QR del POS que sigue sin venta después de 15 minutos. |
@@ -630,8 +629,8 @@ Lo bueno: el token del vendedor se usa solo en el servidor, por tienda y sin cac
 > **Hecho (2026-10-29, bloque 3):** la cancelación bloquea la orden antes de leerla.
 >
 > **Notas:**
-> - ⏳ **Hallazgo (2026-10-31), anular un pago:** `voidOrderPaymentService` no bloquea la orden (`void-order-payment.data.ts` lee el estado sin candado), a diferencia de cobrar, cancelar y cambiar el medio. Si alguien anula un pago en el mismo instante en que otro cobra el saldo, el pedido puede quedar completado con el pago anulado. Arreglo: `lockOrderForUpdateData` al empezar, como los demás. *También afecta a D7 (2026-11-01):* entregar ahora bloquea el pedido para revisar si está cobrado, pero una anulación en el mismo instante todavía puede cruzarse con esa revisión, hasta que anular bloquee también.
-> - 🧪 **Falta probar:** manual, sección "Bloque 3".
+> - ✅ **Hecho (2026-11-04), anular un pago** (`sales-m4-void-payment-lock.md`): `voidOrderPaymentData` ahora toma `lockOrderForUpdateData` al empezar, como cobrar, cancelar y cambiar el medio — una anulación y un cobro (o una entrega, D7) al mismo tiempo se ordenan en vez de competir. También se agregó la regla que faltaba: anular un pago está rechazado si lo que queda cobrado sin él no cubre lo ya devuelto (las devoluciones son del pedido, no del pago, M20), para que la plata no se devuelva dos veces. Los mensajes de error pasaron de texto en inglés a claves traducibles.
+> - 🧪 **Falta probar:** manual, sección "Bloque 3" (agrega V.14-V.16 en `pos-manual-test-plan.md`).
 
 - *Técnico:* `cancel-order.service.ts:43-61` lee el estado sin candado, mientras que el cobro sí bloquea la orden. Así se puede saltar la regla "no cancelar una venta completada". *Sospechado: carrera.*
 - *En simple:* si alguien cancela en el mismo instante en que otro cobra, puede quedar una venta cancelada pero con la plata cobrada y el stock descontado.
@@ -1149,7 +1148,7 @@ Antes **no**: ganaba la que deja el precio más bajo (`compute-effective-price.t
 > **Tests:** `__tests__/features/sales/unpaid-handover.integration.test.ts` (14 casos contra la base real: ajuste apagado/prendido, seña, envío despachado y entregado, unidades vendidas a otro mientras tanto, anulación después de despachar, cancelar lo entregado vs. un envío en camino). `reservation-expiry.integration.test.ts` suma los dos casos de la carrera con el vencimiento. `expired-handover-and-closed-branch.integration.test.ts` y `update-order-fulfillment-guards.integration.test.ts` se actualizaron para el candado nuevo (dos personas moviendo el mismo envío ahora se ordenan en vez de competir).
 >
 > **Notas:**
-> - ⏳ **Relacionado (M4), sigue abierto:** anular un pago todavía no bloquea el pedido (ver M4), así que una anulación en el mismo instante que una entrega puede cruzarse con la revisión de cobro de D7. No es nuevo: ya estaba señalado como límite antes de implementar D7.
+> - ✅ **Relacionado (M4), resuelto 2026-11-04:** anular un pago también bloquea el pedido ahora (`sales-m4-void-payment-lock.md`), así que una anulación en el mismo instante que una entrega ya no se cruza con la revisión de cobro de D7.
 > - 🧪 **Falta probar:** manual, sección D7 (`pos-manual-test-plan.md`).
 > - ⏳ **Hallazgo (2026-11-01), fuera de D7 — pedidos con varias entregas:** `createOrderFulfillmentsData` crea más de una entrega por pedido solo con `useMixedFulfillment`, que el esquema (`order-creation.schema.ts:136`) acepta pero ninguna pantalla manda. Si un día se usa, D7 descuenta el stock de **todo** el pedido en la primera entrega sin cobrar, y cancelar deja sin reponer solo las líneas de las entregas completadas. Arreglo cuando se use: descontar por entrega (las líneas de esa entrega), o sacar `useMixedFulfillment` del esquema si no se va a usar.
 > - ⏳ **Hallazgo (2026-11-01), fuera de D7 — productos digitales:** D7 solo mira retiros y envíos. Pasar un producto digital a "disponible" (`digitalStatus: AVAILABLE`, `fulfillment-transitions.ts:42`) no mira si el pedido está cobrado. Falta decidir si se aplica la misma regla (bloquear o confirmar según el ajuste) cuando se use la venta de digitales.
@@ -1182,7 +1181,7 @@ Antes **no**: ganaba la que deja el precio más bajo (`compute-effective-price.t
 > 5. ✅ **Bloque 3, reservas y concurrencia:** C4 (vencimiento de reservas), M1, M2, M4, M23 y límite de pedidos o captcha (`sales-block3-reservations-and-abuse.md`). 🧪 Falta la prueba manual.
 > 6. ✅ **Lotes:** A7, A8, A9 y A10, y después M9-M14. 🧪 Falta la prueba manual.
 > 7. ✅ **A1-MP, devoluciones parciales por Mercado Pago** (agregado 2026-10-31): fases 1, 2 y 3. 🧪 Falta la prueba manual y en sandbox.
-> 8. ⏳ **El resto**, por impacto en el negocio. Ya hechos: M3, M5-M8, M15-M17, M20-M22, M25, M27-M32, D5, D6, D7 y M29 (resto, 2026-11-03). Quedan M4 y los bajos (ver "Qué queda" en el Tablero).
+> 8. ⏳ **El resto**, por impacto en el negocio. Ya hechos: M3, M4 (resto, 2026-11-04), M5-M8, M15-M17, M20-M22, M25, M27-M32, D5, D6, D7 y M29 (resto, 2026-11-03). Quedan los bajos (ver "Qué queda" en el Tablero).
 
 Lista original (2026-10-28):
 

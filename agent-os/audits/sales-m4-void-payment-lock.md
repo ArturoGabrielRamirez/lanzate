@@ -1,6 +1,6 @@
 # M4 (resto) — Anular un pago bloquea el pedido
 
-**Estado: plan (2026-11-01, revisado contra el código), sin implementar.**
+**Estado: implementado (2026-11-04).** Se siguió el plan tal cual, salvo lo anotado al final ("Lo que cambió al implementar").
 
 Auditoría: `sales-full-audit-2026-10-28.md`, M4 (nota "Hallazgo (2026-10-31), anular un pago"), la fila M4 de "Qué queda: código" y la nota "Relacionado (M4)" de D7. Relacionado: `sales-d7-unpaid-handover.md` (línea 34 y la nota ℹ️ del paso 1).
 
@@ -183,3 +183,13 @@ Uso: `await hold.isLocked` → arrancar la anulación (sin `await`) → esperar 
 ## Fuera de alcance
 
 - La pantalla no cambia qué botones muestra: "Anular" sigue apareciendo en pedidos abiertos aunque tengan devoluciones; el servidor decide y el mensaje explica. Si se quiere ocultarlo de antemano, es un cambio aparte en `payment-card-row.tsx` (la tarjeta tendría que recibir el total devuelto del pedido).
+
+---
+
+## Lo que cambió al implementar (2026-11-04)
+
+- **`payment-card-row.tsx`:** sí hubo que tocarlo, un poco más de lo previsto en "No hace falta tocar": `translateMessageKey(result.message, tGlobal, unexpectedError)` no pasaba el 4.º argumento (`values`), así que `{amount}` de `paymentVoidRefunded` no interpolaba. Se agregó `result.messageValues`, siguiendo el mismo patrón que `fulfillment-action-buttons.tsx`.
+- **Tests — no se usó el helper `holdOrderLock`/`whileHeld` de este plan.** Replicar `addOrderPaymentData` o `updateOrderFulfillmentData` a mano dentro de `whileHeld` (con su cálculo de balance, `validatePosPayments`, `refreshOrderSurchargeData`, etc.) duplicaba de forma riesgosa la lógica real de los services. En cambio, `void-payment-concurrency.integration.test.ts` prueba cada carrera con **tres** casos: dos secuenciales y deterministas (que ganó cada uno, ida y vuelta) más uno con `Promise.allSettled` de los services reales que solo verifica el invariante ("nunca completado con el pago anulado" / "nunca entregado sin la nota de D7") sin importar quién ganó el candado — el mismo patrón que ya usan `refund-concurrency.integration.test.ts` y `later-payments.test.ts` ("dos pagos con tarjeta a la vez").
+- **El caso 1 del plan (pedido $1000, seña $600, RESERVED) no completa solo con pagar el saldo:** `resolveFulfillmentState` crea una entrega `PENDING` para cualquier `checkoutMode` que no sea `PAID` (ver `features/sales/utils/resolve-fulfillment-state.ts`), y `maybeCompleteOrderLifecycle` exige que *todas* las entregas estén `COMPLETED` además de cobrado. El test de ese caso primero entrega temprano sin cobrar del todo (D7, `confirmUnpaidHandover: true`) para dejar solo el pago pendiente, y ahí sí corre la carrera del plan.
+- **El caso 2 (D7) con `sale()` por defecto (`checkoutMode: 'PAID'`, `fulfillmentType: 'PICKUP'`) completa la entrega en el momento de crear el pedido** (`resolveFulfillmentState`: "PAID + PICKUP + sin `scheduledFor` → COMPLETED / PICKED_UP", venta instantánea). El test usa `checkoutMode: 'UNPAID'` al crear y cobra después con `addOrderPaymentService`, como hace `unpaid-handover.integration.test.ts`.
+- Todo lo demás (candado en `voidOrderPaymentData`, los 4 mensajes nuevos, la regla de devoluciones, el JSDoc) se implementó igual que en el plan.

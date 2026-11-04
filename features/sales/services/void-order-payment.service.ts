@@ -17,6 +17,9 @@ import { prisma } from '@/lib/prisma'
  * The order is looked up in the store the action already checked access to
  * (with "can_process_refunds") — employees with that permission can void too,
  * not only the owner (point 13).
+ *
+ * The order is locked first (in voidOrderPaymentData), like charging,
+ * cancelling, refunding and handing over (M4).
  */
 export async function voidOrderPaymentService(
   userId: string,

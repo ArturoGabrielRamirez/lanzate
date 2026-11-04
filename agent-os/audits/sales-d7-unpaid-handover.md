@@ -47,7 +47,7 @@ Opción (b), atada al ajuste "Envíos/retiros sin pago" (`StoreCheckoutSettings.
 ### 1. Servidor (`update-order-fulfillment.service.ts`)
 
 - **Al empezar, `lockOrderForUpdateData(tx, orderId)`.** Lo mismo que cobrar y cancelar: un cobro o una cancelación al mismo tiempo se ordenan. El pedido se lee después del candado, con `paymentStatus`, `total`, `paidTotal` y `storeId`, además de `lifecycleStatus`.
-  - ℹ️ Anular un pago todavía no bloquea el pedido (hallazgo de M4). Mientras eso no se arregle, una anulación en el mismo instante puede cruzarse con esta revisión.
+  - ✅ Anular un pago también bloquea el pedido desde 2026-11-04 (M4 resto, `sales-m4-void-payment-lock.md`): una anulación en el mismo instante ya no se cruza con esta revisión.
 - **Pasos que entregan:** IN_TRANSIT y DELIVERED en envíos, PICKED_UP en retiros. Es el mismo `handsOver` de M10 (`:59`).
 - **"Cobrado"** = `paymentStatus` en PAID, PARTIALLY_REFUNDED o REFUNDED, el mismo criterio que `maybeCompleteOrderLifecycle`. **Lo que falta** = `total − paidTotal`.
 - **Si un paso que entrega encuentra el pedido sin cobrar:**

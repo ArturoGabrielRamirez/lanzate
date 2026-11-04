@@ -665,6 +665,9 @@ Detalle: `agent-os/audits/sales-block3-reservations-and-abuse.md`. Para no esper
 | V.11b | Tope por IP (C4) | (técnico) Desde la misma IP, con 15 emails distintos espaciados en el tiempo (para no pisar el tope de 10 por hora), hacé 15 pedidos sin pagar y probá un 16.º | El 16.º dice "Hay muchos pedidos sin pagar desde esta conexión. Probá en unos minutos o terminá de pagar uno pendiente." — no acusa al comprador | |
 | V.12 | Líneas repetidas | (técnico) Mandá a mano un pedido con dos líneas del mismo producto que juntas superan el stock | Se rechaza por stock | |
 | V.13 | Seña del POS | Hacé una seña en el POS | Nunca vence: no aparece "Reserva hasta" y la tarea no la toca | |
+| V.14 | Anular mientras se cobra (M4) | En dos pestañas abrí la misma seña; en una tocá "Anular pago" y en la otra cobrá el saldo, lo más juntos posible | Una de las dos avisa ("el pedido ya está completado o cancelado" o se cobra el total); nunca queda completado con el pago anulado | |
+| V.15 | Doble anulación (M4) | En dos pestañas anulá el mismo pago, lo más juntos posible | La segunda dice "Este pago ya fue anulado o reemplazado" | |
+| V.16 | Anular con devolución (M4) | En una seña de $600, devolvé $600 y después tocá "Anular pago" | Avisa que la plata se devolvería dos veces y no anula | |
 
 ---
 
