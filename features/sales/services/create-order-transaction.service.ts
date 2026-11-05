@@ -414,6 +414,7 @@ export async function createOrderTransaction({
       storeId,
       lines: pricedLines,
       fulfillmentMap,
+      taxRate: context.taxRate,
     })
 
     // 8. Mode-specific logic ─────────────────────────────────────────────────

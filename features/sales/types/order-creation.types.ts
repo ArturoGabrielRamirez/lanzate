@@ -433,6 +433,8 @@ export interface PricedPosOrderLine {
   item: PosOrderItemInput
   listPrice: number
   effectivePrice: number
+  /** Combinable sale events (D1) already resolved and validated server-side for this line. */
+  saleEventIds: string[]
 }
 
 export interface CreateOrderItemsDataInput {
@@ -444,6 +446,8 @@ export interface CreateOrderItemsDataInput {
   lines: PricedPosOrderLine[]
   /** Map of fulfillmentGroup → fulfillmentId. Built from createOrderFulfillmentsData. */
   fulfillmentMap: Map<string, string>
+  /** Store.taxRate at the moment of the sale — only for taxRateSnapshot, does not change how tax is computed. */
+  taxRate: number
 }
 
 export interface CreateOrderFulfillmentsDataInput {

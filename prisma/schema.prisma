@@ -1286,7 +1286,27 @@ model OrderItem {
   // Snapshots (inmutables)
   productNameSnapshot String  @map("product_name_snapshot")
   variantSkuSnapshot  String? @map("variant_sku_snapshot")
+  // Attribute-value combination of the variant at sale time (e.g. "Talla M / Color Rojo"),
+  // not the product name (already in productNameSnapshot). Null for a simple product's
+  // sole variant, which has no attributes to add.
+  variantNameSnapshot String? @map("variant_name_snapshot")
   isDigitalSnapshot   Boolean @default(false) @map("is_digital_snapshot")
+
+  // Cost at sale time, from ProductVariant.cost. When that was null or 0 (no real cost
+  // ever loaded), costSnapshot falls back to unitPrice (list price, not the post-promo
+  // price) just so there's a number to look at — costSnapshotIsEstimate marks that case,
+  // so a future margin report never reads a list-price fallback as a real cost.
+  costSnapshot           Decimal? @map("cost_snapshot") @db.Decimal(10, 2)
+  costSnapshotIsEstimate Boolean  @default(false) @map("cost_snapshot_is_estimate")
+
+  // Combinable sale-event ids (D1) that applied to this line, already resolved and
+  // validated server-side — loose ids, no FK, so a later deletion of the SaleEvent
+  // doesn't affect this row.
+  saleEventIdsSnapshot String[] @default([]) @map("sale_event_ids_snapshot")
+
+  // Store.taxRate (%) in effect at sale time. Record-only: tax is still computed at the
+  // order level (lineTax stays 0 on every line) — this does not change that calculation.
+  taxRateSnapshot Decimal? @map("tax_rate_snapshot") @db.Decimal(5, 2)
 
   // Totales
   lineSubtotal Decimal @map("line_subtotal") @db.Decimal(10, 2)
