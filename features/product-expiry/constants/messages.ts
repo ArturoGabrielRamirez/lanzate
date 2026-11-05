@@ -12,6 +12,11 @@ export const PRODUCT_EXPIRY_SUCCESS_MESSAGES = {
   BATCH_ADJUSTMENT_APPROVED: 'success.productExpiry.batchAdjustmentApproved',
   BATCH_HOLD_RESOLVED: 'success.productExpiry.batchHoldResolved',
   VARIANTS_FETCHED: 'success.productExpiry.variantsFetched',
+  ADJUSTMENTS_FETCHED: 'success.productExpiry.batchAdjustmentsFetched',
+  PENDING_COUNT_FETCHED: 'success.productExpiry.pendingAdjustmentsCountFetched',
+  TRACKED_PRODUCTS_FETCHED: 'success.productExpiry.trackedProductsFetched',
+  UNTRACKED_PRODUCTS_FETCHED: 'success.productExpiry.untrackedProductsFetched',
+  UNTRACKED_COUNT_FETCHED: 'success.productExpiry.untrackedCountFetched',
 } as const;
 
 export const PRODUCT_EXPIRY_ERROR_MESSAGES = {

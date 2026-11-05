@@ -695,7 +695,6 @@ export interface ExpiryUntrackedPanelProps {
 }
 
 export interface ExpiryUntrackedFetcherProps {
-  storeId: string;
   subdomain: string;
   search?: string;
 }
