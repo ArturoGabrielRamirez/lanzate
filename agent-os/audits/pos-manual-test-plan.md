@@ -1147,6 +1147,27 @@ Detalle: `agent-os/audits/sales-m29-digital-revoke-completion.md`.
 
 ---
 
+## Auditoría 2026-10-28 · Bajo "costo/variante/promo/impuesto de la línea" — La venta guarda estos cuatro datos al momento de vender
+
+Detalle: `agent-os/audits/sales-bajo-order-item-snapshots.md`.
+
+**No hay pantalla que muestre estos datos todavía** — son solo para la base, pensados para un futuro reporte de rentabilidad o para auditar una venta vieja. Las pruebas de acá son "revisar en la base" (consola de Supabase o `psql`), no de pantalla.
+
+**Preparación:** un producto con costo cargado en la variante, uno sin costo cargado, uno con variantes por Talla/Color, impuesto de la tienda en 21%, y una campaña (puede ser la misma de otros puntos).
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| GG.1 | Costo real | Vendé una variante con costo cargado (ej. $40 de costo, $100 de precio) | La fila de `order_items` tiene `cost_snapshot = 40` y `cost_snapshot_is_estimate = false` | |
+| GG.2 | Sin costo cargado | Vendé una variante sin costo cargado | `cost_snapshot` queda igual al precio de lista (no al precio con descuento si había promo) y `cost_snapshot_is_estimate = true` | |
+| GG.3 | Nombre de variante | Vendé una variante con Talla M y Color Rojo | `variant_name_snapshot` dice "M / Rojo" (o el orden que tenga la ficha) | |
+| GG.4 | Variante simple | Vendé un producto de una sola variante sin atributos | `variant_name_snapshot` queda vacío (`null`) | |
+| GG.5 | Id de promo | Vendé con una campaña activa | `sale_event_ids_snapshot` tiene el id de esa campaña | |
+| GG.6 | Dos promos combinables | Vendé con dos campañas combinables a la vez (D1) | `sale_event_ids_snapshot` tiene los dos ids | |
+| GG.7 | Tasa de impuesto | Con la tienda al 21%, vendé. Cambiá el impuesto a otro valor y vendé de nuevo | La primera venta quedó con `tax_rate_snapshot = 21`; la segunda, con el valor nuevo. La primera no cambia al mirar la tienda cambiar su impuesto | |
+| GG.8 | Venta vieja | Mirá una venta hecha antes de este cambio | Las cinco columnas nuevas están vacías (`null`/`[]`/`false`) — no se completaron para atrás | |
+
+---
+
 ## Cruce POS ↔ tienda online
 
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |

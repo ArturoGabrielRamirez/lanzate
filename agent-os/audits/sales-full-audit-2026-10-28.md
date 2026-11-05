@@ -89,7 +89,7 @@ Los bajos son una línea cada uno y empiezan con el ícono de su estado.
 | 🔴 Críticos (C1-C5) | 5 | — | — | — |
 | 🟠 Altos (A1-A10, A1-MP) | 11 | — | — | — |
 | 🟡 Medios (M1-M32) | 32 | — | — | — |
-| ⚪ Bajos | 6 | 1 | 20 | 1 📌, 2 ⏸️ |
+| ⚪ Bajos | 7 | 1 | 19 | 1 📌, 2 ⏸️ |
 | Decisiones (D1-D9) | 9 | — | 0 | — |
 
 **Cuenta corriente (fiado) está pausada desde el 2026-10-30:** no hay lista de clientes a los que el local les fía, y no hace falta para salir a vender. Está oculta en todas las pantallas y el servidor la rechaza; el código queda, y se vuelve a prender con `ACCOUNT_PAYMENT_AVAILABLE` en `features/sales/constants/payment-methods.ts`. Esta auditoría no la toma en cuenta mientras esté pausada (⏸️).
@@ -99,7 +99,7 @@ Los bajos son una línea cada uno y empiezan con el ícono de su estado.
 | Punto | Qué falta |
 |---|---|
 | M5, M21, M29 | ⏳ Limpieza: sacar `QUOTE` y sus columnas del schema; garantía en la base del `@@unique` de medios de pago; `validateFulfillmentSubStatus` sin uso. |
-| Bajos | 20 pendientes. Ver la sección de bajos. |
+| Bajos | 19 pendientes. Ver la sección de bajos. |
 
 ### Qué queda: probar
 
@@ -1019,7 +1019,7 @@ Lo bueno: el token del vendedor se usa solo en el servidor, por tienda y sin cac
 Cada línea empieza con su estado. "Verificado 2026-10-31" quiere decir que se volvió a mirar en el código ese día.
 
 **Órdenes y stock**
-- ⏳ La línea de la orden no guarda el costo, el nombre de la variante (solo el SKU), el id de la promo ni la tasa de impuesto. La promo queda solo en un JSON del evento de creación. *Verificado 2026-10-31:* `OrderItem` solo tiene `variantSkuSnapshot`.
+- ✅ **Hecho (2026-11-05):** la línea de la orden no guardaba el costo, el nombre de la variante (solo el SKU), el id de la promo ni la tasa de impuesto; la promo quedaba solo en un JSON del evento de creación. *Verificado 2026-10-31:* `OrderItem` solo tenía `variantSkuSnapshot`. Ahora `OrderItem` guarda las cuatro cosas (`sales-bajo-order-item-snapshots.md`): `costSnapshot` (con `costSnapshotIsEstimate` cuando no hay costo cargado y se usa el precio de lista como referencia), `variantNameSnapshot` (la combinación de atributos), `saleEventIdsSnapshot` (los ids de las promos combinables que tocaron la línea) y `taxRateSnapshot` (la tasa de la tienda al momento de vender, solo a modo de registro — el impuesto sigue calculándose a nivel de pedido). Sin backfill para ventas de antes de este cambio.
 - ✅ PREORDER está oculto en la interfaz pero el servidor lo acepta, y si se paga completo nunca descuenta stock. *Resuelto con M17 (2026-10-31):* el servidor lo rechaza siempre.
 - ✅ Resuelto con **D7** (2026-11-03): con "Envíos/retiros sin pago" prendido, entregar sin cobrar descuenta el stock en ese momento, con confirmación y nota en el historial; apagado, no se entrega hasta cobrar del todo.
 - ⏳ Si se apaga el control de stock después de vender, cancelar no repone. *Verificado 2026-10-31:* `restock-order-inventory.data.ts:105` saltea la variante si hoy no controla stock, aunque la venta sí lo descontó.
