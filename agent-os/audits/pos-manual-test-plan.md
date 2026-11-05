@@ -5,6 +5,10 @@ Cubre los puntos **1 a 7**. Cada punto que se termine suma su sección acá.
 
 Cada prueba tiene: **preparación**, **pasos** y **resultado esperado**. Marcá ✅ / ❌ en la columna y, si algo falla, anotá qué viste.
 
+Cada ID es único en todo el documento (la sección lo deja ver: por ejemplo `A2-R.1` es la prueba R.1 del punto A2, no la de Bloque 2, M3 ni M13, que usan la misma letra con otro prefijo).
+
+**Este archivo prueba arreglos puntuales** (el bug que describe cada punto de `sales-full-audit-2026-10-28.md`, ya solucionado). Para probar **todas las combinaciones posibles de armar una venta** (medio de pago × tipo de producto × modo de pago × entrega × conexión × promoción × estado del lote), ver la carpeta `agent-os/audits/pos-test-matrix/`.
+
 ---
 
 ## 0. Preparación general (una sola vez)
@@ -191,7 +195,7 @@ Tené abiertas dos pestañas: **POS** (`/new-sale`) y **panel** (productos, camp
 | 7.7 | Renombrar la campaña | Renombrá "Finde 20%" a "Otro nombre" y volvé a imprimir el ticket de 7.1 | Sigue diciendo "**Finde 20%**" (el nombre que tenía cuando se vendió) | |
 | 7.8 | Seguimiento del comprador | Comprá en la tienda online el Producto A con campaña, IVA y envío. Abrí el seguimiento | Renglón $1.000 con "Descuento · Finde 20% −$200" debajo. Después Subtotal, Descuento, IVA, Envío y Total, y la cuenta cierra | |
 | 7.9 | Seguimiento sin extras | Compra sin campaña, sin IVA y con retiro | Solo el renglón, Subtotal y Total: no aparecen líneas en $0 | |
-| 7.10 | Orden vieja | Imprimí el ticket de una venta hecha **antes** de estos cambios que haya tenido descuento | Se imprime sin romperse. "Descuento" aparece sin nombre de campaña. *Si tenía el subtotal mal grabado, la cuenta puede no cerrar hasta el punto 9 (corrección de ventas viejas)* | |
+| 7.10 | Orden vieja | Imprimí el ticket de una venta hecha **antes** de estos cambios que haya tenido descuento | Se imprime sin romperse. "Descuento" aparece sin nombre de campaña. *Si tenía el subtotal mal grabado, la cuenta puede no cerrar: ver `pos-point-9-legacy-subtotal.md` — descartado desde el 2026-10-26, solo se retoma si aparece data real con el formato viejo* | |
 | 7.11 | Venta de la tienda online en el panel | Abrí en el panel la compra de 7.8 e imprimí el ticket | Mismo formato que una venta del POS, con "Descuento · Finde 20%" | |
 
 ---
@@ -470,12 +474,12 @@ Casi todo debería verse **igual que antes**: el punto cambia cómo se crea la v
 
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |
 |---|---|---|---|---|
-| F.1 | Editar muestra la hora real | Creá una campaña del 05/11 12:00 al 05/11 18:00 → Editar | Los campos dicen 12:00 y 18:00. Antes decían 15:00 y 21:00 | |
-| F.2 | Editar no corre las fechas | Cambiá solo el nombre y guardá. Repetilo tres veces | La tabla y el detalle siguen diciendo 12:00 a 18:00 | |
-| F.3 | La promo arranca a su hora | Campaña que empieza en 5 minutos. Editala sin tocar las fechas. Mirá el precio en el POS | El precio de campaña aparece a la hora indicada, no 3 horas después | |
-| F.4 | Fechas del flyer | Generá el flyer de una campaña que termina a las 23:00 de un día | El flyer dice ese día, no el siguiente | |
-| F.5 | Lote que vence hoy, de noche | Un lote que vence hoy. Después de las 21:00, mirá el producto en la tienda y en el POS | Se sigue vendiendo como bueno: en la tienda está disponible y el POS no muestra "+ vencidas". Al día siguiente sí pasa a vencido | |
-| F.6 | Fecha de recepción propuesta | Cargá un lote después de las 21:00 | La fecha de recepción propuesta es hoy, no mañana | |
+| FECHAS.1 | Editar muestra la hora real | Creá una campaña del 05/11 12:00 al 05/11 18:00 → Editar | Los campos dicen 12:00 y 18:00. Antes decían 15:00 y 21:00 | |
+| FECHAS.2 | Editar no corre las fechas | Cambiá solo el nombre y guardá. Repetilo tres veces | La tabla y el detalle siguen diciendo 12:00 a 18:00 | |
+| FECHAS.3 | La promo arranca a su hora | Campaña que empieza en 5 minutos. Editala sin tocar las fechas. Mirá el precio en el POS | El precio de campaña aparece a la hora indicada, no 3 horas después | |
+| FECHAS.4 | Fechas del flyer | Generá el flyer de una campaña que termina a las 23:00 de un día | El flyer dice ese día, no el siguiente | |
+| FECHAS.5 | Lote que vence hoy, de noche | Un lote que vence hoy. Después de las 21:00, mirá el producto en la tienda y en el POS | Se sigue vendiendo como bueno: en la tienda está disponible y el POS no muestra "+ vencidas". Al día siguiente sí pasa a vencido | |
+| FECHAS.6 | Fecha de recepción propuesta | Cargá un lote después de las 21:00 | La fecha de recepción propuesta es hoy, no mañana | |
 
 ---
 
@@ -483,14 +487,14 @@ Casi todo debería verse **igual que antes**: el punto cambia cómo se crea la v
 
 Detalle: `agent-os/audits/sales-full-audit-2026-10-28.md`, punto A2.
 
-**Preparación:** una venta del POS cobrada en efectivo por $1.000. Para R.3 y R.4, una venta cobrada con Mercado Pago en sandbox.
+**Preparación:** una venta del POS cobrada en efectivo por $1.000. Para A2-R.3 y A2-R.4, una venta cobrada con Mercado Pago en sandbox.
 
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |
 |---|---|---|---|---|
-| R.1 | Dos devoluciones totales a la vez | Abrí la misma venta en dos pestañas. En las dos abrí "Reembolsar" y cargá $1.000. Confirmá las dos lo más juntas posible | Una pasa. La otra muestra que el monto supera lo que queda por devolver. En el detalle hay una sola devolución de $1.000 y la venta dice "Reembolsada" | |
-| R.2 | Dos parciales que no entran | Misma preparación, en dos pestañas: $600 en cada una, confirmadas juntas | Pasa una sola. El total devuelto nunca supera $1.000 | |
-| R.3 | Doble clic en "Reembolsar por Mercado Pago" | Venta con MP. Doble clic rápido en el reembolso por Mercado Pago | En el detalle hay **una sola** devolución por el total. Antes quedaban dos y la venta figuraba con el doble devuelto | |
-| R.4 | Devolución en efectivo + Mercado Pago | Venta con MP. Primero cargá una devolución manual de $300. Después usá "Reembolsar por Mercado Pago" | Quedan las dos devoluciones registradas (la manual y la de MP) | |
+| A2-R.1 | Dos devoluciones totales a la vez | Abrí la misma venta en dos pestañas. En las dos abrí "Reembolsar" y cargá $1.000. Confirmá las dos lo más juntas posible | Una pasa. La otra muestra que el monto supera lo que queda por devolver. En el detalle hay una sola devolución de $1.000 y la venta dice "Reembolsada" | |
+| A2-R.2 | Dos parciales que no entran | Misma preparación, en dos pestañas: $600 en cada una, confirmadas juntas | Pasa una sola. El total devuelto nunca supera $1.000 | |
+| A2-R.3 | Doble clic en "Reembolsar por Mercado Pago" | Venta con MP. Doble clic rápido en el reembolso por Mercado Pago | En el detalle hay **una sola** devolución por el total. Antes quedaban dos y la venta figuraba con el doble devuelto | |
+| A2-R.4 | Devolución en efectivo + Mercado Pago | Venta con MP. Primero cargá una devolución manual de $300. Después usá "Reembolsar por Mercado Pago" | Quedan las dos devoluciones registradas (la manual y la de MP) | |
 
 ---
 
@@ -559,15 +563,15 @@ Preparación: una remera de $10.000 sin otras promos activas en la tienda.
 
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |
 |---|---|---|---|---|
-| P.1 | Las de antes no cambian | Abrí cualquier promo que ya existía | La casilla "Se combina con otras promos" está apagada; los precios del POS y de la tienda son los de siempre | |
-| P.2 | Casilla y precio fijo | Creá una promo, elegí "Precio fijo" | La casilla queda deshabilitada y dice que un precio fijo no se combina. Volvé a "Porcentaje": se puede marcar | |
-| P.3 | Dos combinables | Creá "Tienda 10%" (toda la tienda) y "Remera 20%" (solo la remera), las dos con la casilla marcada | En la tabla de promos las dos muestran el chip "Combinable" | |
-| P.4 | POS | Cargá la remera en el POS | Sale $7.200, con "Tienda 10% + Remera 20%" en el carrito. Cobrá: el ticket y el detalle de la venta muestran los dos nombres y un descuento de $2.800 | |
-| P.5 | Solo una combinable | Editá "Tienda 10%" y desmarcá la casilla | La remera vuelve a $8.000 con "Remera 20%" solamente (gana la mejor, como antes) | |
-| P.6 | Tienda online | Volvé a marcar "Tienda 10%". En la tienda: ficha, carrito y checkout de la remera | Todos muestran $7.200 y los dos nombres; el pedido se guarda a $7.200 | |
-| P.7 | Promo pausada a mitad de camino | Con la remera en el carrito del POS a $7.200, pausá "Tienda 10%" desde otra pestaña y cobrá | Aviso de "la promo terminó"; al aceptarlo el precio pasa a $8.000 | |
-| P.8 | Sección de promos de la tienda | Mirá la sección "Promociones" del inicio de la tienda | Cada tarjeta dice si se suma a otras promos o no | |
-| P.9 | Tickets viejos | Abrí una venta con promo hecha antes de este cambio | Sigue mostrando su promo como antes | |
+| D1-P.1 | Las de antes no cambian | Abrí cualquier promo que ya existía | La casilla "Se combina con otras promos" está apagada; los precios del POS y de la tienda son los de siempre | |
+| D1-P.2 | Casilla y precio fijo | Creá una promo, elegí "Precio fijo" | La casilla queda deshabilitada y dice que un precio fijo no se combina. Volvé a "Porcentaje": se puede marcar | |
+| D1-P.3 | Dos combinables | Creá "Tienda 10%" (toda la tienda) y "Remera 20%" (solo la remera), las dos con la casilla marcada | En la tabla de promos las dos muestran el chip "Combinable" | |
+| D1-P.4 | POS | Cargá la remera en el POS | Sale $7.200, con "Tienda 10% + Remera 20%" en el carrito. Cobrá: el ticket y el detalle de la venta muestran los dos nombres y un descuento de $2.800 | |
+| D1-P.5 | Solo una combinable | Editá "Tienda 10%" y desmarcá la casilla | La remera vuelve a $8.000 con "Remera 20%" solamente (gana la mejor, como antes) | |
+| D1-P.6 | Tienda online | Volvé a marcar "Tienda 10%". En la tienda: ficha, carrito y checkout de la remera | Todos muestran $7.200 y los dos nombres; el pedido se guarda a $7.200 | |
+| D1-P.7 | Promo pausada a mitad de camino | Con la remera en el carrito del POS a $7.200, pausá "Tienda 10%" desde otra pestaña y cobrá | Aviso de "la promo terminó"; al aceptarlo el precio pasa a $8.000 | |
+| D1-P.8 | Sección de promos de la tienda | Mirá la sección "Promociones" del inicio de la tienda | Cada tarjeta dice si se suma a otras promos o no | |
+| D1-P.9 | Tickets viejos | Abrí una venta con promo hecha antes de este cambio | Sigue mostrando su promo como antes | |
 
 ---
 
@@ -597,14 +601,14 @@ Preparación: un producto con dos variantes, con costo cargado (por ejemplo **$1
 
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |
 |---|---|---|---|---|
-| E.1 | Ficha sin costo | Abrí la ficha del producto en la tienda. Click derecho → "Ver código fuente" y buscá `1234` | No aparece. La línea de stock dice lo mismo que antes ("N disponibles" o "Quedan N unidades", con el total de las dos sucursales) | |
-| E.2 | Banner sin email | Comprá como invitado con tu email y abrí el seguimiento | Aparece el banner "Creá una cuenta con el mismo email…". Al tocar "Crear cuenta", la dirección no tiene tu email y el campo está vacío | |
-| E.3 | Reclamar el pedido | Registrate con el mismo email y entrá a "Mis pedidos" | Te ofrece sumar el pedido de E.2 | |
-| E.4 | Sin nota de recargo | Hacé un pedido online eligiendo transferencia. En el panel, cobralo con un medio que tenga recargo (por ejemplo, tarjeta con 10%) | El detalle de la venta en el panel muestra la nota de recargo recalculado. En el seguimiento del comprador se ve el pago, sin ningún texto en inglés | |
-| E.5 | Sin motivo de cancelación | Hacé otro pedido online y cancelalo desde el panel escribiendo un motivo | El panel muestra tu motivo. El seguimiento del comprador dice "Cancelado", sin tu motivo | |
-| E.6 | Otra tienda | Copiá la dirección del seguimiento y cambiá el subdominio por el de otra tienda tuya | "Pedido no encontrado" | |
-| E.7 | Mis pedidos sin POS | Con tu cuenta de dueño, cobrá una venta en el POS. Después entrá a "Mis pedidos" y al perfil de la tienda | La venta del POS no aparece en ninguno de los dos. Si compraste online en tu tienda, eso sí aparece | |
-| E.8 | Cargar más | Con más pedidos online que los que entran en una página, tocá "Cargar más" | Trae los siguientes, sin errores | |
+| A6-E.1 | Ficha sin costo | Abrí la ficha del producto en la tienda. Click derecho → "Ver código fuente" y buscá `1234` | No aparece. La línea de stock dice lo mismo que antes ("N disponibles" o "Quedan N unidades", con el total de las dos sucursales) | |
+| A6-E.2 | Banner sin email | Comprá como invitado con tu email y abrí el seguimiento | Aparece el banner "Creá una cuenta con el mismo email…". Al tocar "Crear cuenta", la dirección no tiene tu email y el campo está vacío | |
+| A6-E.3 | Reclamar el pedido | Registrate con el mismo email y entrá a "Mis pedidos" | Te ofrece sumar el pedido de A6-E.2 | |
+| A6-E.4 | Sin nota de recargo | Hacé un pedido online eligiendo transferencia. En el panel, cobralo con un medio que tenga recargo (por ejemplo, tarjeta con 10%) | El detalle de la venta en el panel muestra la nota de recargo recalculado. En el seguimiento del comprador se ve el pago, sin ningún texto en inglés | |
+| A6-E.5 | Sin motivo de cancelación | Hacé otro pedido online y cancelalo desde el panel escribiendo un motivo | El panel muestra tu motivo. El seguimiento del comprador dice "Cancelado", sin tu motivo | |
+| A6-E.6 | Otra tienda | Copiá la dirección del seguimiento y cambiá el subdominio por el de otra tienda tuya | "Pedido no encontrado" | |
+| A6-E.7 | Mis pedidos sin POS | Con tu cuenta de dueño, cobrá una venta en el POS. Después entrá a "Mis pedidos" y al perfil de la tienda | La venta del POS no aparece en ninguno de los dos. Si compraste online en tu tienda, eso sí aparece | |
+| A6-E.8 | Cargar más | Con más pedidos online que los que entran en una página, tocá "Cargar más" | Trae los siguientes, sin errores | |
 
 ## Auditoría 2026-10-28 · Bloque 1 — Avisos de Mercado Pago
 
@@ -634,15 +638,15 @@ Detalle: `agent-os/audits/sales-block2-storefront-mp-redirect.md`. Necesita lo m
 
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |
 |---|---|---|---|---|
-| R.1 | Sin tarjeta en Lanzate | En la tienda, armá un carrito y elegí Mercado Pago | Sobre el botón aparece el aviso de los 30 minutos. Al confirmar, vas a la página de Mercado Pago, sin formulario de tarjeta en la tienda | |
-| R.2 | Sin efectivo | En la página de Mercado Pago, mirá los medios | No aparecen Rapipago, Pago Fácil ni otros pagos en efectivo | |
-| R.3 | Pago y vuelta | Pagá con una tarjeta de prueba aprobada | Volvés al pedido con "¡Listo! Recibimos tu pago" y el pedido figura pagado | |
-| R.4 | Cerrar y volver a pagar | Hacé otro pedido, cerrá Mercado Pago sin pagar y abrí el pedido (desde "Mis pedidos" o el link) | Aparece "Pagá con Mercado Pago" con el saldo. El botón te lleva a pagar y, al terminar, queda pagado | |
-| R.5 | Pago rechazado | Pagá con una tarjeta de prueba rechazada | Volvés con "El pago no se completó…" y el botón para intentar de nuevo | |
-| R.6 | QR en la computadora | En un pedido sin pagar, en la computadora, tocá "Pagar con el celular (QR)" y escanealo con la app | Se paga desde el celular; el pedido figura pagado | |
-| R.7 | Otro medio elegido | Hacé un pedido con transferencia | El pedido muestra las instrucciones **de transferencia** (con tu alias), sin el botón de Mercado Pago | |
-| R.8 | Cobrar en el local con el link abierto | Generá el link de un pedido y, sin pagarlo, cobralo completo en el panel | Si después intentás pagar con ese link, Mercado Pago dice que venció | |
-| R.9 | QR del POS | Cobrá una venta con el QR del POS | Funciona como antes, y la página de Mercado Pago no ofrece efectivo | |
+| BLOQUE2-R.1 | Sin tarjeta en Lanzate | En la tienda, armá un carrito y elegí Mercado Pago | Sobre el botón aparece el aviso de los 30 minutos. Al confirmar, vas a la página de Mercado Pago, sin formulario de tarjeta en la tienda | |
+| BLOQUE2-R.2 | Sin efectivo | En la página de Mercado Pago, mirá los medios | No aparecen Rapipago, Pago Fácil ni otros pagos en efectivo | |
+| BLOQUE2-R.3 | Pago y vuelta | Pagá con una tarjeta de prueba aprobada | Volvés al pedido con "¡Listo! Recibimos tu pago" y el pedido figura pagado | |
+| BLOQUE2-R.4 | Cerrar y volver a pagar | Hacé otro pedido, cerrá Mercado Pago sin pagar y abrí el pedido (desde "Mis pedidos" o el link) | Aparece "Pagá con Mercado Pago" con el saldo. El botón te lleva a pagar y, al terminar, queda pagado | |
+| BLOQUE2-R.5 | Pago rechazado | Pagá con una tarjeta de prueba rechazada | Volvés con "El pago no se completó…" y el botón para intentar de nuevo | |
+| BLOQUE2-R.6 | QR en la computadora | En un pedido sin pagar, en la computadora, tocá "Pagar con el celular (QR)" y escanealo con la app | Se paga desde el celular; el pedido figura pagado | |
+| BLOQUE2-R.7 | Otro medio elegido | Hacé un pedido con transferencia | El pedido muestra las instrucciones **de transferencia** (con tu alias), sin el botón de Mercado Pago | |
+| BLOQUE2-R.8 | Cobrar en el local con el link abierto | Generá el link de un pedido y, sin pagarlo, cobralo completo en el panel | Si después intentás pagar con ese link, Mercado Pago dice que venció | |
+| BLOQUE2-R.9 | QR del POS | Cobrá una venta con el QR del POS | Funciona como antes, y la página de Mercado Pago no ofrece efectivo | |
 
 ## Auditoría 2026-10-28 · Bloque 3 — Reservas que vencen y pedidos falsos
 
@@ -650,25 +654,25 @@ Detalle: `agent-os/audits/sales-block3-reservations-and-abuse.md`. Para no esper
 
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |
 |---|---|---|---|---|
-| V.1 | Aviso del checkout | En la tienda, elegí Mercado Pago y después efectivo | El aviso dice "Tenés 10 minutos…" y "Te guardamos los productos 1 hora…" | |
-| V.2 | Reservado hasta | Hacé un pedido con efectivo y abrí su seguimiento | "Te guardamos los productos hasta …" con la hora. En el panel, la tarjeta "Reserva hasta …" | |
-| V.3 | Vence y libera | Con un producto de 2 unidades, hacé un pedido de 2 y esperá a que venza | Apenas vence, el POS ya deja vender esas 2. Cuando corre la tarea, el pedido queda cancelado ("Venció sin pago" en el panel, el seguimiento y "Mis pedidos"), llega la notificación y el email al comprador | |
-| V.4 | Mercado Pago vencido | Hacé un pedido con Mercado Pago, no lo pagues y esperá a que venza | El seguimiento ya no muestra "Pagar con Mercado Pago". El link viejo no deja pagar | |
-| V.5 | Pagó justo al límite | Hacé un pedido con Mercado Pago, pagalo y apagá el webhook en Mercado Pago antes de que llegue el aviso | Cuando corre la tarea, el pedido queda **pagado**, no cancelado | |
-| V.6 | Extender | En un pedido abierto, tocá "Extender reserva" | La hora avanza el plazo del medio y el historial dice "Reserva extendida" | |
-| V.7 | Extender sin stock | Dejá vencer un pedido, vendé esas unidades en el POS y tocá "Extender reserva" | Avisa "sin stock" y no extiende | |
-| V.8 | Cobrar vencido | Dejá vencer un pedido (sin que corra la tarea) y cobralo en el panel | Si hay stock, se cobra y descuenta; si no, avisa "sin stock" | |
-| V.9 | Pago sobre cancelado | Cancelá un pedido de Mercado Pago y pagá el link viejo antes de que venza | El pedido queda cancelado, con el pago registrado, la tarjeta "Llegó un pago después de cancelar…", la notificación y el stock sin tocar | |
-| V.9b | Reactivar pedido (M23) | Sobre el pedido de V.9, en Acciones tocá "Reactivar pedido" y confirmá | El pedido vuelve a "Abierto", queda pagado y el stock del pedido se descuenta (la reserva ya se había liberado al cancelar) | |
-| V.9c | Reactivar bloqueado | Cancelá un pedido ya entregado o retirado (D7) y, por otro lado, uno pagado en el local antes de cancelarlo (stock ya descontado) | En los dos, "Reactivar pedido" aparece deshabilitado con el motivo ("ya se le descontó el stock" / "ya se retiró o entregó") | |
-| V.10 | Pedido pagado | Pagá un pedido online por Mercado Pago | Llega la notificación "Se pagó el pedido #…" | |
-| V.11 | Tope por email | Como invitado, hacé 3 pedidos sin pagar con el mismo email y probá un 4.º | El 4.º dice "Ya tenés pedidos pendientes de pago en esta tienda…" | |
-| V.11b | Tope por IP (C4) | (técnico) Desde la misma IP, con 15 emails distintos espaciados en el tiempo (para no pisar el tope de 10 por hora), hacé 15 pedidos sin pagar y probá un 16.º | El 16.º dice "Hay muchos pedidos sin pagar desde esta conexión. Probá en unos minutos o terminá de pagar uno pendiente." — no acusa al comprador | |
-| V.12 | Líneas repetidas | (técnico) Mandá a mano un pedido con dos líneas del mismo producto que juntas superan el stock | Se rechaza por stock | |
-| V.13 | Seña del POS | Hacé una seña en el POS | Nunca vence: no aparece "Reserva hasta" y la tarea no la toca | |
-| V.14 | Anular mientras se cobra (M4) | En dos pestañas abrí la misma seña; en una tocá "Anular pago" y en la otra cobrá el saldo, lo más juntos posible | Una de las dos avisa ("el pedido ya está completado o cancelado" o se cobra el total); nunca queda completado con el pago anulado | |
-| V.15 | Doble anulación (M4) | En dos pestañas anulá el mismo pago, lo más juntos posible | La segunda dice "Este pago ya fue anulado o reemplazado" | |
-| V.16 | Anular con devolución (M4) | En una seña de $600, devolvé $600 y después tocá "Anular pago" | Avisa que la plata se devolvería dos veces y no anula | |
+| BLOQUE3-V.1 | Aviso del checkout | En la tienda, elegí Mercado Pago y después efectivo | El aviso dice "Tenés 10 minutos…" y "Te guardamos los productos 1 hora…" | |
+| BLOQUE3-V.2 | Reservado hasta | Hacé un pedido con efectivo y abrí su seguimiento | "Te guardamos los productos hasta …" con la hora. En el panel, la tarjeta "Reserva hasta …" | |
+| BLOQUE3-V.3 | Vence y libera | Con un producto de 2 unidades, hacé un pedido de 2 y esperá a que venza | Apenas vence, el POS ya deja vender esas 2. Cuando corre la tarea, el pedido queda cancelado ("Venció sin pago" en el panel, el seguimiento y "Mis pedidos"), llega la notificación y el email al comprador | |
+| BLOQUE3-V.4 | Mercado Pago vencido | Hacé un pedido con Mercado Pago, no lo pagues y esperá a que venza | El seguimiento ya no muestra "Pagar con Mercado Pago". El link viejo no deja pagar | |
+| BLOQUE3-V.5 | Pagó justo al límite | Hacé un pedido con Mercado Pago, pagalo y apagá el webhook en Mercado Pago antes de que llegue el aviso | Cuando corre la tarea, el pedido queda **pagado**, no cancelado | |
+| BLOQUE3-V.6 | Extender | En un pedido abierto, tocá "Extender reserva" | La hora avanza el plazo del medio y el historial dice "Reserva extendida" | |
+| BLOQUE3-V.7 | Extender sin stock | Dejá vencer un pedido, vendé esas unidades en el POS y tocá "Extender reserva" | Avisa "sin stock" y no extiende | |
+| BLOQUE3-V.8 | Cobrar vencido | Dejá vencer un pedido (sin que corra la tarea) y cobralo en el panel | Si hay stock, se cobra y descuenta; si no, avisa "sin stock" | |
+| BLOQUE3-V.9 | Pago sobre cancelado | Cancelá un pedido de Mercado Pago y pagá el link viejo antes de que venza | El pedido queda cancelado, con el pago registrado, la tarjeta "Llegó un pago después de cancelar…", la notificación y el stock sin tocar | |
+| BLOQUE3-V.9b | Reactivar pedido (M23) | Sobre el pedido de BLOQUE3-V.9, en Acciones tocá "Reactivar pedido" y confirmá | El pedido vuelve a "Abierto", queda pagado y el stock del pedido se descuenta (la reserva ya se había liberado al cancelar) | |
+| BLOQUE3-V.9c | Reactivar bloqueado | Cancelá un pedido ya entregado o retirado (D7) y, por otro lado, uno pagado en el local antes de cancelarlo (stock ya descontado) | En los dos, "Reactivar pedido" aparece deshabilitado con el motivo ("ya se le descontó el stock" / "ya se retiró o entregó") | |
+| BLOQUE3-V.10 | Pedido pagado | Pagá un pedido online por Mercado Pago | Llega la notificación "Se pagó el pedido #…" | |
+| BLOQUE3-V.11 | Tope por email | Como invitado, hacé 3 pedidos sin pagar con el mismo email y probá un 4.º | El 4.º dice "Ya tenés pedidos pendientes de pago en esta tienda…" | |
+| BLOQUE3-V.11b | Tope por IP (C4) | (técnico) Desde la misma IP, con 15 emails distintos espaciados en el tiempo (para no pisar el tope de 10 por hora), hacé 15 pedidos sin pagar y probá un 16.º | El 16.º dice "Hay muchos pedidos sin pagar desde esta conexión. Probá en unos minutos o terminá de pagar uno pendiente." — no acusa al comprador | |
+| BLOQUE3-V.12 | Líneas repetidas (M1) | (técnico) Mandá a mano un pedido con dos líneas del mismo producto que juntas superan el stock | Se rechaza por stock | |
+| BLOQUE3-V.13 | Seña del POS | Hacé una seña en el POS | Nunca vence: no aparece "Reserva hasta" y la tarea no la toca | |
+| BLOQUE3-V.14 | Anular mientras se cobra (M4) | En dos pestañas abrí la misma seña; en una tocá "Anular pago" y en la otra cobrá el saldo, lo más juntos posible | Una de las dos avisa ("el pedido ya está completado o cancelado" o se cobra el total); nunca queda completado con el pago anulado | |
+| BLOQUE3-V.15 | Doble anulación (M4) | En dos pestañas anulá el mismo pago, lo más juntos posible | La segunda dice "Este pago ya fue anulado o reemplazado" | |
+| BLOQUE3-V.16 | Anular con devolución (M4) | En una seña de $600, devolvé $600 y después tocá "Anular pago" | Avisa que la plata se devolvería dos veces y no anula | |
 
 ---
 
@@ -678,18 +682,18 @@ Detalle: `agent-os/audits/sales-m3-pickup-branch.md`. Hacen falta dos sucursales
 
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |
 |---|---|---|---|---|
-| R.1 | Selector | Abrí el cobro con retiro | "Sucursal de retiro" muestra Centro (la caja, no la principal). La lista no ofrece Sur. Con envío, el selector no aparece | |
-| R.2 | Stock de Norte | Elegí Norte y cobrá 2 en efectivo | Norte queda con 3, Centro con 5 | |
-| R.3 | Pendiente de retiro | Abrí esa venta | Está pagada y abierta; la entrega dice "Retiro · Norte" y está en preparación. El ticket dice "Retira en: Norte" | |
-| R.4 | Norte la ve | Abrí la ficha de Norte → actividad de hoy | Aparece la venta con "Retira acá · cobrada en Centro" | |
-| R.5 | Retirado | En la venta, marcá la entrega como retirada | La venta pasa a completada | |
-| R.6 | Sin stock en Norte | Dejá Norte en 0 (Centro con stock), elegí Norte | El cobro avisa "Sin stock suficiente en Norte para retirar…" y no deja confirmar. Volviendo a Centro, deja | |
-| R.7 | Confirmación | Elegí Norte y llegá a la confirmación | La fila de retiro dice "Retira en Norte · Inmediato" | |
-| R.8 | Pagar después | Guardá sin cobrar con retiro en Norte y cobrala después desde el detalle | Al cobrar, baja el stock de Norte | |
-| R.9 | Seña | Hacé una seña con retiro en Norte y completala | El stock de Norte queda apartado y se descuenta al completar | |
-| R.10 | Cancelar y devolver | Cancelá una venta de R.2 (repone todo) y devolvé 1 unidad de otra | Las unidades vuelven a Norte | |
-| R.11 | Misma caja | Cobrá con retiro en Centro | Como antes: baja Centro y la venta queda completada al instante | |
-| R.12 | Vencidos en Norte | Con un producto con vencimiento cuyo lote vencido está en Norte, elegí Norte | Te pregunta por las unidades vencidas de Norte | |
+| M3-R.1 | Selector | Abrí el cobro con retiro | "Sucursal de retiro" muestra Centro (la caja, no la principal). La lista no ofrece Sur. Con envío, el selector no aparece | |
+| M3-R.2 | Stock de Norte | Elegí Norte y cobrá 2 en efectivo | Norte queda con 3, Centro con 5 | |
+| M3-R.3 | Pendiente de retiro | Abrí esa venta | Está pagada y abierta; la entrega dice "Retiro · Norte" y está en preparación. El ticket dice "Retira en: Norte" | |
+| M3-R.4 | Norte la ve | Abrí la ficha de Norte → actividad de hoy | Aparece la venta con "Retira acá · cobrada en Centro" | |
+| M3-R.5 | Retirado | En la venta, marcá la entrega como retirada | La venta pasa a completada | |
+| M3-R.6 | Sin stock en Norte | Dejá Norte en 0 (Centro con stock), elegí Norte | El cobro avisa "Sin stock suficiente en Norte para retirar…" y no deja confirmar. Volviendo a Centro, deja | |
+| M3-R.7 | Confirmación | Elegí Norte y llegá a la confirmación | La fila de retiro dice "Retira en Norte · Inmediato" | |
+| M3-R.8 | Pagar después | Guardá sin cobrar con retiro en Norte y cobrala después desde el detalle | Al cobrar, baja el stock de Norte | |
+| M3-R.9 | Seña | Hacé una seña con retiro en Norte y completala | El stock de Norte queda apartado y se descuenta al completar | |
+| M3-R.10 | Cancelar y devolver | Cancelá una venta de M3-R.2 (repone todo) y devolvé 1 unidad de otra | Las unidades vuelven a Norte | |
+| M3-R.11 | Misma caja | Cobrá con retiro en Centro | Como antes: baja Centro y la venta queda completada al instante | |
+| M3-R.12 | Vencidos en Norte | Con un producto con vencimiento cuyo lote vencido está en Norte, elegí Norte | Te pregunta por las unidades vencidas de Norte | |
 
 ## Auditoría 2026-10-28 · A9 — Alta de productos con vencimiento
 
@@ -699,15 +703,15 @@ Detalle: `agent-os/audits/sales-full-audit-2026-10-28.md`, punto A9. El lote ini
 
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |
 |---|---|---|---|---|
-| V.1 | Simple, lote en Norte | Nuevo producto simple → prendé "Vencimiento" → lote inicial: Norte, 20, una fecha → Crear | En Vencimientos hay un lote de 20 en Norte. El stock es 20 en Norte y nada en Centro (antes: 20 + 20 = 40) | |
-| V.2 | Con variantes | Nuevo producto con variantes Entera y Descremada → "Vencimiento" → Entera: 5 con lote en Norte; Descremada: 3 con lote en Centro → Crear | Entera: 5 en Norte, con su lote. Descremada: 3 en Centro, con su lote. Nada más | |
-| V.3 | De simple a variantes | Simple → "Vencimiento" → completá el lote inicial (Centro, 10) → pasá a "Con variantes" → armá Entera y Descremada con sus lotes → Crear | Cada variante tiene solo su lote. No aparece un lote de 10 en la primera variante | |
-| V.4 | De variantes a simple | Después de V.3 sin crear, volvé a "Simple" | El lote inicial aparece vacío (la cantidad, con el stock cargado) y hay que completarlo de nuevo | |
-| V.5 | Apagar y prender el vencimiento | Con variantes y sus lotes completos, apagá "Vencimiento" y prendelo de nuevo | Los lotes de las variantes quedaron vacíos y el paso pide completarlos | |
-| V.6 | Stock ilimitado | Simple con "Stock ilimitado" prendido → prendé "Vencimiento" | "Stock ilimitado" se apaga solo y el paso pide el lote inicial | |
-| V.7 | Sin vencimiento, como antes | Producto simple sin vencimiento, stock 6 → Crear | 6 en Centro (la principal) | |
-| V.8 | Se vende de donde está | Con el producto de V.1, vendé 1 en el POS desde Centro, y después desde Norte (o con retiro en Norte) | Desde Centro: "sin stock". Desde Norte: se vende y el lote baja a 19 | |
-| V.9 | Empleado sin permiso de stock | Con ese empleado, creá un producto con vencimiento y lote inicial | El producto se crea con su lote (antes el lote fallaba con un aviso y quedaba stock sin lote) | |
+| A9-V.1 | Simple, lote en Norte | Nuevo producto simple → prendé "Vencimiento" → lote inicial: Norte, 20, una fecha → Crear | En Vencimientos hay un lote de 20 en Norte. El stock es 20 en Norte y nada en Centro (antes: 20 + 20 = 40) | |
+| A9-V.2 | Con variantes | Nuevo producto con variantes Entera y Descremada → "Vencimiento" → Entera: 5 con lote en Norte; Descremada: 3 con lote en Centro → Crear | Entera: 5 en Norte, con su lote. Descremada: 3 en Centro, con su lote. Nada más | |
+| A9-V.3 | De simple a variantes | Simple → "Vencimiento" → completá el lote inicial (Centro, 10) → pasá a "Con variantes" → armá Entera y Descremada con sus lotes → Crear | Cada variante tiene solo su lote. No aparece un lote de 10 en la primera variante | |
+| A9-V.4 | De variantes a simple | Después de A9-V.3 sin crear, volvé a "Simple" | El lote inicial aparece vacío (la cantidad, con el stock cargado) y hay que completarlo de nuevo | |
+| A9-V.5 | Apagar y prender el vencimiento | Con variantes y sus lotes completos, apagá "Vencimiento" y prendelo de nuevo | Los lotes de las variantes quedaron vacíos y el paso pide completarlos | |
+| A9-V.6 | Stock ilimitado | Simple con "Stock ilimitado" prendido → prendé "Vencimiento" | "Stock ilimitado" se apaga solo y el paso pide el lote inicial | |
+| A9-V.7 | Sin vencimiento, como antes | Producto simple sin vencimiento, stock 6 → Crear | 6 en Centro (la principal) | |
+| A9-V.8 | Se vende de donde está | Con el producto de A9-V.1, vendé 1 en el POS desde Centro, y después desde Norte (o con retiro en Norte) | Desde Centro: "sin stock". Desde Norte: se vende y el lote baja a 19 | |
+| A9-V.9 | Empleado sin permiso de stock | Con ese empleado, creá un producto con vencimiento y lote inicial | El producto se crea con su lote (antes el lote fallaba con un aviso y quedaba stock sin lote) | |
 
 ## Auditoría 2026-10-28 · A10 — Los lotes mueven el stock por la diferencia
 
@@ -734,16 +738,16 @@ Detalle: `agent-os/audits/sales-full-audit-2026-10-28.md`, punto M9. Para armar 
 
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |
 |---|---|---|---|---|
-| G.1 | Vender sin tocar vencidos | En el POS, vendé 2 Yogures | No pregunta por vencidos. El lote vencido sigue con 1. El detalle de la venta dice que los lotes no alcanzaron por 1 unidad, no que vendiste vencidos | |
-| G.2 | Vencidos solo si hacen falta | Con la preparación, vendé 3 | Pide confirmar 1 vencido. Al confirmar, el lote vencido queda en 0 | |
-| G.3 | Ver el desfase | Vencimientos → Yogur | El producto tiene la etiqueta "Desfase". Al abrirlo: "Centro — Stock 3 · lotes 2 · 1 unidad sin lote" con dos botones | |
-| G.4 | En la ficha de la variante | Ficha del Yogur → Inventario | Centro dice "3 u. · lotes 2" con la etiqueta "Desfase" | |
-| G.5 | Cargar como lote | En G.3, "Cargar como lote" → fecha → Cargar lote | Aparece un lote de 1. El stock sigue en 3 y la etiqueta "Desfase" desaparece | |
-| G.6 | No más de las que hay | Con 1 sin lote, intentá cargar 2 | El campo no deja pasar de 1 | |
-| G.7 | Igualar a los lotes (sobra stock) | Rearmá el desfase → "Igualar a los lotes" → Igualar | El stock pasa de 3 a 2. En los movimientos hay un ajuste de −1 | |
-| G.8 | Igualar a los lotes (faltan) | Con stock 1 y lotes que suman 3 → "Igualar a los lotes" | El stock pasa a 3 | |
-| G.9 | Cambió mientras tanto | Abrí "Igualar", en otra pestaña vendé 1, volvé y confirmá | Avisa que el stock o los lotes cambiaron y la pantalla se recarga | |
-| G.10 | Sin permiso | Entrá con el empleado sin permiso de stock | Ve el desfase, pero sin los botones | |
+| M9-G.1 | Vender sin tocar vencidos | En el POS, vendé 2 Yogures | No pregunta por vencidos. El lote vencido sigue con 1. El detalle de la venta dice que los lotes no alcanzaron por 1 unidad, no que vendiste vencidos | |
+| M9-G.2 | Vencidos solo si hacen falta | Con la preparación, vendé 3 | Pide confirmar 1 vencido. Al confirmar, el lote vencido queda en 0 | |
+| M9-G.3 | Ver el desfase | Vencimientos → Yogur | El producto tiene la etiqueta "Desfase". Al abrirlo: "Centro — Stock 3 · lotes 2 · 1 unidad sin lote" con dos botones | |
+| M9-G.4 | En la ficha de la variante | Ficha del Yogur → Inventario | Centro dice "3 u. · lotes 2" con la etiqueta "Desfase" | |
+| M9-G.5 | Cargar como lote | En M9-G.3, "Cargar como lote" → fecha → Cargar lote | Aparece un lote de 1. El stock sigue en 3 y la etiqueta "Desfase" desaparece | |
+| M9-G.6 | No más de las que hay | Con 1 sin lote, intentá cargar 2 | El campo no deja pasar de 1 | |
+| M9-G.7 | Igualar a los lotes (sobra stock) | Rearmá el desfase → "Igualar a los lotes" → Igualar | El stock pasa de 3 a 2. En los movimientos hay un ajuste de −1 | |
+| M9-G.8 | Igualar a los lotes (faltan) | Con stock 1 y lotes que suman 3 → "Igualar a los lotes" | El stock pasa a 3 | |
+| M9-G.9 | Cambió mientras tanto | Abrí "Igualar", en otra pestaña vendé 1, volvé y confirmá | Avisa que el stock o los lotes cambiaron y la pantalla se recarga | |
+| M9-G.10 | Sin permiso | Entrá con el empleado sin permiso de stock | Ve el desfase, pero sin los botones | |
 
 ## Auditoría 2026-10-28 · A7 + A8 — Lo apartado no se puede sacar
 
@@ -753,15 +757,15 @@ Detalle: `agent-os/audits/sales-full-audit-2026-10-28.md`, puntos A7 y A8.
 
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |
 |---|---|---|---|---|
-| P.1 | Pérdida total bloqueada | Reportá el lote A como pérdida total y aprobalo | No deja: "hay 3 unidades apartadas por pedidos que todavía no se retiraron (#N)… Se pueden sacar hasta 2". El lote sigue en 3 | |
-| P.2 | Pérdida total que sí se puede | Reportá el lote B (2) como pérdida total y aprobalo | Se aprueba: quedan 3, justo lo apartado | |
-| P.3 | Reclamo bloqueado (A7) | Con los dos lotes, reportá el lote A como reclamo al proveedor y aprobalo | No deja, con el mismo mensaje | |
-| P.4 | Corrección | Reportá una corrección del lote A a 1 y aprobala | No deja. Una corrección a 3 o más se aprueba | |
-| P.5 | Transferir sin lotes | Transferí 3 Remeras a Norte | No deja: "Se pueden sacar hasta 2". Con 2, se transfiere | |
-| P.6 | Transferir con lotes | Transferí 3 Yogures a Norte | No deja; con 2 sí | |
-| P.7 | Seña del POS | Hacé una seña de 2 Remeras en el POS y transferí 4 | No deja: la seña cuenta como apartado | |
-| P.8 | Pedido cancelado | Cancelá el pedido online de Yogures y repetí P.1 | Se aprueba | |
-| P.9 | Mensaje del POS | (Requiere datos de antes del arreglo) Cobrá en el POS un pedido online cuyas unidades ya no están | Mensaje claro en castellano en vez del error en inglés | |
+| A7A8-P.1 | Pérdida total bloqueada | Reportá el lote A como pérdida total y aprobalo | No deja: "hay 3 unidades apartadas por pedidos que todavía no se retiraron (#N)… Se pueden sacar hasta 2". El lote sigue en 3 | |
+| A7A8-P.2 | Pérdida total que sí se puede | Reportá el lote B (2) como pérdida total y aprobalo | Se aprueba: quedan 3, justo lo apartado | |
+| A7A8-P.3 | Reclamo bloqueado (A7) | Con los dos lotes, reportá el lote A como reclamo al proveedor y aprobalo | No deja, con el mismo mensaje | |
+| A7A8-P.4 | Corrección | Reportá una corrección del lote A a 1 y aprobala | No deja. Una corrección a 3 o más se aprueba | |
+| A7A8-P.5 | Transferir sin lotes | Transferí 3 Remeras a Norte | No deja: "Se pueden sacar hasta 2". Con 2, se transfiere | |
+| A7A8-P.6 | Transferir con lotes | Transferí 3 Yogures a Norte | No deja; con 2 sí | |
+| A7A8-P.7 | Seña del POS | Hacé una seña de 2 Remeras en el POS y transferí 4 | No deja: la seña cuenta como apartado | |
+| A7A8-P.8 | Pedido cancelado | Cancelá el pedido online de Yogures y repetí A7A8-P.1 | Se aprueba | |
+| A7A8-P.9 | Mensaje del POS | (Requiere datos de antes del arreglo) Cobrá en el POS un pedido online cuyas unidades ya no están | Mensaje claro en castellano en vez del error en inglés | |
 
 ## Auditoría 2026-10-28 · M13 — Lotes en revisión y reportes rechazados
 
@@ -771,17 +775,17 @@ Detalle: `agent-os/audits/sales-full-audit-2026-10-28.md`, punto M13.
 
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |
 |---|---|---|---|---|
-| R.1 | En revisión | Con el empleado, reportá el lote A como pérdida total | El lote A muestra "En revisión" en Vencimientos | |
-| R.2 | No se vende | En el POS, vendé 3 Yogures | Avisa que no hay stock suficiente: solo quedan las 2 del lote B. Vendé 2 y el lote A sigue con 3 | |
-| R.3 | Corrección no frena | Reportá el lote B como corrección de cantidad | No aparece "En revisión" y se sigue vendiendo | |
-| R.4 | Con unidades apartadas | Hacé un pedido online de 3 sin pagar y después reportá el lote A como pérdida total | No deja reportar: avisa que hay 3 apartadas por el pedido #N | |
-| R.5 | Rechazar | Con el dueño, abrí el reporte de R.1 → Rechazar → sin motivo | No deja confirmar hasta escribir el motivo | |
-| R.6 | Rechazado | Escribí un motivo y confirmá | El reporte dice "Rechazado". El lote A deja de estar "En revisión" y se puede vender. El empleado recibe la notificación con el motivo | |
-| R.7 | Ver el rechazado | En la lista de reportes, abrí el rechazado | Se ve en modo lectura con quién, cuándo y el motivo. No hay botón de aprobar | |
-| R.8 | Filtro | Filtrá la lista por "Rechazados" | Aparece solo ese | |
-| R.9 | Retirar | Con el empleado, reportá de nuevo el lote A → editá el reporte → Retirar reporte → confirmá | El reporte dice "Retirado" y el lote se puede vender | |
-| R.10 | Retirar uno ajeno | Con el dueño, editá un reporte del empleado → Retirar reporte | Avisa que solo quien lo hizo lo puede retirar (el dueño usa Rechazar) | |
-| R.11 | Aprobar sigue igual | Reportá el lote A como pérdida total y aprobalo | El lote queda en 0 y el stock baja 3 | |
+| M13-R.1 | En revisión | Con el empleado, reportá el lote A como pérdida total | El lote A muestra "En revisión" en Vencimientos | |
+| M13-R.2 | No se vende | En el POS, vendé 3 Yogures | Avisa que no hay stock suficiente: solo quedan las 2 del lote B. Vendé 2 y el lote A sigue con 3 | |
+| M13-R.3 | Corrección no frena | Reportá el lote B como corrección de cantidad | No aparece "En revisión" y se sigue vendiendo | |
+| M13-R.4 | Con unidades apartadas | Hacé un pedido online de 3 sin pagar y después reportá el lote A como pérdida total | No deja reportar: avisa que hay 3 apartadas por el pedido #N | |
+| M13-R.5 | Rechazar | Con el dueño, abrí el reporte de M13-R.1 → Rechazar → sin motivo | No deja confirmar hasta escribir el motivo | |
+| M13-R.6 | Rechazado | Escribí un motivo y confirmá | El reporte dice "Rechazado". El lote A deja de estar "En revisión" y se puede vender. El empleado recibe la notificación con el motivo | |
+| M13-R.7 | Ver el rechazado | En la lista de reportes, abrí el rechazado | Se ve en modo lectura con quién, cuándo y el motivo. No hay botón de aprobar | |
+| M13-R.8 | Filtro | Filtrá la lista por "Rechazados" | Aparece solo ese | |
+| M13-R.9 | Retirar | Con el empleado, reportá de nuevo el lote A → editá el reporte → Retirar reporte → confirmá | El reporte dice "Retirado" y el lote se puede vender | |
+| M13-R.10 | Retirar uno ajeno | Con el dueño, editá un reporte del empleado → Retirar reporte | Avisa que solo quien lo hizo lo puede retirar (el dueño usa Rechazar) | |
+| M13-R.11 | Aprobar sigue igual | Reportá el lote A como pérdida total y aprobalo | El lote queda en 0 y el stock baja 3 | |
 
 ## Auditoría 2026-10-28 · M10 + M12 — Vencidas al entregar y devoluciones de sucursales cerradas
 
@@ -791,15 +795,15 @@ Detalle: `agent-os/audits/sales-full-audit-2026-10-28.md`, puntos M10 y M12.
 
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |
 |---|---|---|---|---|
-| E.1 | Pedido online que vence esperando | Hacé un pedido online de 2 sin pagar. Cambiá en la base la fecha del lote a ayer. En el detalle, "Agregar pago" en efectivo | Pregunta "2 unidades de Yogur salen de lotes vencidos… ¿Vender igual?". Al confirmar, se cobra | |
-| E.2 | No vuelve a preguntar | Con E.1, marcá el pedido como retirado | No pregunta | |
-| E.3 | Pagar después sin retirar | Venta "pagar después" con un lote vencido y cobrala desde el detalle | Pregunta antes de cobrar | |
-| E.4 | Pagar después ya retirado | Igual que E.3, pero marcala como retirada antes de cobrar | No pregunta; el detalle anota las vencidas | |
-| E.5 | Mercado Pago (sandbox) | Pedido online pagado por Mercado Pago cuyo lote venció | Llega la notificación "El pedido #N se pagó e incluye unidades vencidas". Al marcarlo retirado, pregunta "¿Las entregás igual?" | |
-| E.6 | Envío | Mismo caso que E.5 con envío → Despachar | Pregunta antes de despachar | |
-| E.7 | Devolución de una sucursal cerrada | Vendé 2 en Norte, cerrá Norte pasando el stock a Centro y devolvé la venta con "Vuelven al stock" | Aparece "¿A qué sucursal vuelven?" con Centro elegida. Las 2 vuelven a Centro, al lote | |
-| E.8 | Cerrada con stock descartado | Igual que E.7, pero al cerrar Norte descartá el stock | Sugiere la principal. Vuelven como stock sin lote: en Vencimientos aparece "Desfase" | |
-| E.9 | Sucursal abierta | Devolvé una venta de una sucursal abierta | No aparece la pregunta; vuelve a esa sucursal como antes | |
+| M10M12-E.1 | Pedido online que vence esperando | Hacé un pedido online de 2 sin pagar. Cambiá en la base la fecha del lote a ayer. En el detalle, "Agregar pago" en efectivo | Pregunta "2 unidades de Yogur salen de lotes vencidos… ¿Vender igual?". Al confirmar, se cobra | |
+| M10M12-E.2 | No vuelve a preguntar | Con M10M12-E.1, marcá el pedido como retirado | No pregunta | |
+| M10M12-E.3 | Pagar después sin retirar | Venta "pagar después" con un lote vencido y cobrala desde el detalle | Pregunta antes de cobrar | |
+| M10M12-E.4 | Pagar después ya retirado | Igual que M10M12-E.3, pero marcala como retirada antes de cobrar | No pregunta; el detalle anota las vencidas | |
+| M10M12-E.5 | Mercado Pago (sandbox) | Pedido online pagado por Mercado Pago cuyo lote venció | Llega la notificación "El pedido #N se pagó e incluye unidades vencidas". Al marcarlo retirado, pregunta "¿Las entregás igual?" | |
+| M10M12-E.6 | Envío | Mismo caso que M10M12-E.5 con envío → Despachar | Pregunta antes de despachar | |
+| M10M12-E.7 | Devolución de una sucursal cerrada | Vendé 2 en Norte, cerrá Norte pasando el stock a Centro y devolvé la venta con "Vuelven al stock" | Aparece "¿A qué sucursal vuelven?" con Centro elegida. Las 2 vuelven a Centro, al lote | |
+| M10M12-E.8 | Cerrada con stock descartado | Igual que M10M12-E.7, pero al cerrar Norte descartá el stock | Sugiere la principal. Vuelven como stock sin lote: en Vencimientos aparece "Desfase" | |
+| M10M12-E.9 | Sucursal abierta | Devolvé una venta de una sucursal abierta | No aparece la pregunta; vuelve a esa sucursal como antes | |
 
 ---
 
@@ -811,10 +815,10 @@ Detalle: `agent-os/audits/sales-full-audit-2026-10-28.md`, punto M14. La pantall
 
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |
 |---|---|---|---|---|
-| F.1 | Botón bloqueado | Editar producto → Yogur | "Stock ilimitado" está apagado y no se puede tocar | |
-| F.2 | Guardar normal | Cambiá el precio del Yogur y guardá | Se guarda; el stock sigue en 4 y el lote igual | |
-| F.3 | Producto sin vencimiento | Editá Pan y pasalo a "Stock ilimitado" | Se guarda como antes | |
-| F.4 | Alta con variante ilimitada | Creá un producto con vencimiento y dos variantes, una con "Stock ilimitado" y otra con lote | Se crea; solo la variante con lote tiene stock | |
+| M14-F.1 | Botón bloqueado | Editar producto → Yogur | "Stock ilimitado" está apagado y no se puede tocar | |
+| M14-F.2 | Guardar normal | Cambiá el precio del Yogur y guardá | Se guarda; el stock sigue en 4 y el lote igual | |
+| M14-F.3 | Producto sin vencimiento | Editá Pan y pasalo a "Stock ilimitado" | Se guarda como antes | |
+| M14-F.4 | Alta con variante ilimitada | Creá un producto con vencimiento y dos variantes, una con "Stock ilimitado" y otra con lote | Se crea; solo la variante con lote tiene stock | |
 
 ---
 
@@ -826,13 +830,13 @@ Detalle: `agent-os/audits/sales-full-audit-2026-10-28.md`, puntos M15 y M16.
 
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |
 |---|---|---|---|---|
-| G.1 | Mismos medios para todas | Ajustes → Pagos: apagá "Medios de pago por sucursal". En la tienda, comprá retirando en Norte | El checkout ofrece Efectivo y Transferencia (los de Centro), y el pedido se crea | |
-| G.2 | Datos de cobro | Con G.1 hecho con Transferencia, abrí la página de seguimiento | Muestra el alias de Centro | |
-| G.3 | Medios por sucursal | Prendé "Medios de pago por sucursal" y volvé a comprar retirando en Norte | No ofrece medios de pago (Norte no tiene) | |
-| G.4 | Ocultar de la tienda | Centro → Medios de pago → Transferencia → apagá "Mostrar en la tienda online" y guardá | En la tienda ya no aparece Transferencia; en el POS de Centro sí | |
-| G.5 | Se guarda | Volvé a abrir el diálogo de Transferencia | El interruptor sigue apagado | |
-| G.6 | Cuenta corriente oculta | Mirá Ajustes → Pagos, los medios de una sucursal, el POS y "Cambiar medio de pago" en una venta | En ningún lado aparece "Fiado" ni "Cuenta corriente" | |
-| G.7 | Ventas viejas | Abrí una venta vieja pagada con cuenta corriente, si hay | Se ve igual que antes, con "Cuenta corriente" como medio | |
+| M15M16-G.1 | Mismos medios para todas | Ajustes → Pagos: apagá "Medios de pago por sucursal". En la tienda, comprá retirando en Norte | El checkout ofrece Efectivo y Transferencia (los de Centro), y el pedido se crea | |
+| M15M16-G.2 | Datos de cobro | Con M15M16-G.1 hecho con Transferencia, abrí la página de seguimiento | Muestra el alias de Centro | |
+| M15M16-G.3 | Medios por sucursal | Prendé "Medios de pago por sucursal" y volvé a comprar retirando en Norte | No ofrece medios de pago (Norte no tiene) | |
+| M15M16-G.4 | Ocultar de la tienda | Centro → Medios de pago → Transferencia → apagá "Mostrar en la tienda online" y guardá | En la tienda ya no aparece Transferencia; en el POS de Centro sí | |
+| M15M16-G.5 | Se guarda | Volvé a abrir el diálogo de Transferencia | El interruptor sigue apagado | |
+| M15M16-G.6 | Cuenta corriente oculta | Mirá Ajustes → Pagos, los medios de una sucursal, el POS y "Cambiar medio de pago" en una venta | En ningún lado aparece "Fiado" ni "Cuenta corriente" | |
+| M15M16-G.7 | Ventas viejas | Abrí una venta vieja pagada con cuenta corriente, si hay | Se ve igual que antes, con "Cuenta corriente" como medio | |
 
 ---
 
@@ -1108,9 +1112,9 @@ Detalle: `agent-os/audits/sales-m25-admin-stock-closed-branches.md`.
 
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |
 |---|---|---|---|---|
-| ST.1 | Detalle de producto y listado | Archivá la segunda sucursal. Abrí "Editar producto" (ya andaba bien), el detalle del producto en el panel y el listado de productos | Los tres muestran "Stock total: 3", no 8 |
-| ST.2 | Detalle de una variante | Abrí la ficha de esa variante en particular | También muestra 3, y la sucursal cerrada no aparece en el desglose por sucursal |
-| ST.3 | Todo el stock en la sucursal cerrada | Con otro producto que tenga stock únicamente en la sucursal cerrada | Las tres pantallas muestran "Sin stock" / 0, no el número de la sucursal cerrada |
+| ST.1 | Detalle de producto y listado | Archivá la segunda sucursal. Abrí "Editar producto" (ya andaba bien), el detalle del producto en el panel y el listado de productos | Los tres muestran "Stock total: 3", no 8 | |
+| ST.2 | Detalle de una variante | Abrí la ficha de esa variante en particular | También muestra 3, y la sucursal cerrada no aparece en el desglose por sucursal | |
+| ST.3 | Todo el stock en la sucursal cerrada | Con otro producto que tenga stock únicamente en la sucursal cerrada | Las tres pantallas muestran "Sin stock" / 0, no el número de la sucursal cerrada | |
 
 ---
 
@@ -1147,13 +1151,34 @@ Detalle: `agent-os/audits/sales-m29-digital-revoke-completion.md`.
 
 ---
 
+## Auditoría 2026-10-28 · Bajo "costo/variante/promo/impuesto de la línea" — La venta guarda estos cuatro datos al momento de vender
+
+Detalle: `agent-os/audits/sales-bajo-order-item-snapshots.md`.
+
+**No hay pantalla que muestre estos datos todavía** — son solo para la base, pensados para un futuro reporte de rentabilidad o para auditar una venta vieja. Las pruebas de acá son "revisar en la base" (consola de Supabase o `psql`), no de pantalla.
+
+**Preparación:** un producto con costo cargado en la variante, uno sin costo cargado, uno con variantes por Talla/Color, impuesto de la tienda en 21%, y una campaña (puede ser la misma de otros puntos).
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| GG.1 | Costo real | Vendé una variante con costo cargado (ej. $40 de costo, $100 de precio) | La fila de `order_items` tiene `cost_snapshot = 40` y `cost_snapshot_is_estimate = false` | |
+| GG.2 | Sin costo cargado | Vendé una variante sin costo cargado | `cost_snapshot` queda igual al precio de lista (no al precio con descuento si había promo) y `cost_snapshot_is_estimate = true` | |
+| GG.3 | Nombre de variante | Vendé una variante con Talla M y Color Rojo | `variant_name_snapshot` dice "M / Rojo" (o el orden que tenga la ficha) | |
+| GG.4 | Variante simple | Vendé un producto de una sola variante sin atributos | `variant_name_snapshot` queda vacío (`null`) | |
+| GG.5 | Id de promo | Vendé con una campaña activa | `sale_event_ids_snapshot` tiene el id de esa campaña | |
+| GG.6 | Dos promos combinables | Vendé con dos campañas combinables a la vez (D1) | `sale_event_ids_snapshot` tiene los dos ids | |
+| GG.7 | Tasa de impuesto | Con la tienda al 21%, vendé. Cambiá el impuesto a otro valor y vendé de nuevo | La primera venta quedó con `tax_rate_snapshot = 21`; la segunda, con el valor nuevo. La primera no cambia al mirar la tienda cambiar su impuesto | |
+| GG.8 | Venta vieja | Mirá una venta hecha antes de este cambio | Las cinco columnas nuevas están vacías (`null`/`[]`/`false`) — no se completaron para atrás | |
+
+---
+
 ## Cruce POS ↔ tienda online
 
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |
 |---|---|---|---|---|
-| X1 | Mismo precio en los dos canales | Impuesto 21% y "Finde 20%". Vendé el Producto A en el POS y comprálo en la tienda | **Los dos** totales dan $968, y los dos tickets muestran las mismas líneas | |
-| X2 | Mismo envío | Entrega desde la segunda sucursal en los dos canales | El mismo envío en los dos ($1.500) | |
-| X3 | Mismo mínimo | Mínimo $5.000 | Los dos canales bloquean igual con un carrito de $3.000 | |
+| CRUCE.1 | Mismo precio en los dos canales | Impuesto 21% y "Finde 20%". Vendé el Producto A en el POS y comprálo en la tienda | **Los dos** totales dan $968, y los dos tickets muestran las mismas líneas | |
+| CRUCE.2 | Mismo envío | Entrega desde la segunda sucursal en los dos canales | El mismo envío en los dos ($1.500) | |
+| CRUCE.3 | Mismo mínimo | Mínimo $5.000 | Los dos canales bloquean igual con un carrito de $3.000 | |
 
 ---
 
