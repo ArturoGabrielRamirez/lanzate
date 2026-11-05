@@ -1172,6 +1172,24 @@ Detalle: `agent-os/audits/sales-bajo-order-item-snapshots.md`.
 
 ---
 
+## Auditoría 2026-10-28 · Bajo "registro de actividad con `fireLog`" — Las ventas siguen anotando su actividad
+
+Detalle: `agent-os/audits/sales-bajo-activity-log-firelog.md`.
+
+**Qué se arregló:** si fallaba anotar en el registro de actividad después de agregar un pago, cancelar, cambiar el medio de pago o anular un pago, el error quedaba suelto en el servidor. Ahora queda en la consola del servidor y nada más. La falla no se puede provocar a mano, así que estas pruebas son de **no-regresión**: que el registro se siga escribiendo como antes.
+
+**Preparación:** Producto A con stock y un usuario con permiso para ver el registro de actividad (el dueño alcanza).
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| HH.1 | Pago que completa la venta | En el POS, vendé el Producto A con "Pagar después". Desde el detalle de la venta, "Agregar pago" por el total | En el registro de actividad aparece la entrada de "venta pagada por completo" de esa venta | |
+| HH.2 | Cancelar | Cancelá una venta abierta | Aparece la entrada de "pedido cancelado" con el motivo | |
+| HH.3 | Cancelar devolviendo la seña | Hacé una reserva con seña en efectivo y cancelala eligiendo "Devolver $X" | Aparecen dos entradas: la cancelación y la devolución con el monto | |
+| HH.4 | Cambiar medio de pago | En una venta con un pago en efectivo, cambiá el medio a tarjeta | Aparece la entrada de "medio de pago cambiado" | |
+| HH.5 | Anular un pago | Anulá un pago de una venta | Aparece la entrada de "pago anulado" | |
+
+---
+
 ## Cruce POS ↔ tienda online
 
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |
