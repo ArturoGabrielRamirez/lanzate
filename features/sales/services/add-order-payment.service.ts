@@ -4,7 +4,7 @@ import { Prisma } from '@prisma/client'
 
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants'
 import { STOCK_TRANSACTION_OPTIONS } from '@/features/global/constants/transaction.constants'
-import { insertActivityLog } from '@/features/global/data/insert-activity-log.data'
+import { fireLog } from '@/features/global/utils/fire-log'
 import { ORDER_ERROR_MESSAGES } from '@/features/sales/constants/messages'
 import { MANUAL_PAYMENT_METHOD_VALUES } from '@/features/sales/constants/payment-methods'
 import { addOrderPaymentData } from '@/features/sales/data/add-order-payment.data'
@@ -147,19 +147,15 @@ export async function addOrderPaymentService(
 
   // Fire-and-forget activity log when order reaches fully-paid state
   if (paymentStatus! === 'PAID') {
-    try {
-      void insertActivityLog({
-        userId,
-        storeId: order.storeId,
-        action: ACTIVITY_ACTIONS.ORDER_COMPLETED,
-        entityType: ENTITY_TYPES.ORDER,
-        entityId: orderId,
-        details: 'Order marked as fully paid',
-        detail: { key: 'orderMarkedPaid' },
-      })
-    } catch (e) {
-      console.error('[addOrderPaymentService] Activity log error:', e)
-    }
+    fireLog({
+      userId,
+      storeId: order.storeId,
+      action: ACTIVITY_ACTIONS.ORDER_COMPLETED,
+      entityType: ENTITY_TYPES.ORDER,
+      entityId: orderId,
+      details: 'Order marked as fully paid',
+      detail: { key: 'orderMarkedPaid' },
+    })
   }
 
   return { orderId, paymentStatus: paymentStatus! }

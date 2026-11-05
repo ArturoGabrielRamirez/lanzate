@@ -12,7 +12,10 @@ import { prisma } from '@/lib/prisma';
  *
  * Pure data-layer function that creates a new activity log entry in the database.
  * Does NOT use actionWrapper — this is called from within actions that already have it.
- * Errors propagate to the caller's try/catch.
+ * Errors propagate to the caller — but only to a caller that `await`s it. A
+ * `try { void insertActivityLog(...) } catch` never catches anything: the
+ * rejection arrives after the `try` block has already finished, and is left
+ * unhandled. To log without waiting, use `fireLog` instead.
  *
  * Besides the given fields it stores, inside `metadata`:
  * - `entityLabel`: the entity's readable name at the time (e.g. "#0023"), so the history
@@ -23,8 +26,12 @@ import { prisma } from '@/lib/prisma';
  * @returns The created ActivityLog record
  *
  * @example
+ * // Without waiting (the usual case, after the business operation is done):
+ * fireLog({ userId, action: ACTIVITY_ACTIONS.USER_SIGNUP, entityType: ENTITY_TYPES.USER, entityId: userId });
+ *
+ * // Waiting for it, when the caller needs to know it was written:
  * try {
- *   void insertActivityLog({ userId, action: ACTIVITY_ACTIONS.USER_SIGNUP, entityType: ENTITY_TYPES.USER, entityId: userId });
+ *   await insertActivityLog({ userId, action: ACTIVITY_ACTIONS.USER_SIGNUP, entityType: ENTITY_TYPES.USER, entityId: userId });
  * } catch (e) {
  *   console.error('[handleSignupAction] Log error:', e);
  * }

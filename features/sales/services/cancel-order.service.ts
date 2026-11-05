@@ -2,7 +2,7 @@
 
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants'
 import { STOCK_TRANSACTION_OPTIONS } from '@/features/global/constants/transaction.constants'
-import { insertActivityLog } from '@/features/global/data/insert-activity-log.data'
+import { fireLog } from '@/features/global/utils/fire-log'
 import { isUniqueViolationOn } from '@/features/global/utils/unique-violation'
 import { ORDER_ERROR_MESSAGES } from '@/features/sales/constants/messages'
 import { cancelOrderFulfillmentsData } from '@/features/sales/data/cancel-order-fulfillments.data'
@@ -186,38 +186,30 @@ export async function cancelOrderService(input: CancelOrderInput) {
   // Fire-and-forget activity log — only when the order was actually cancelled
   // now, by someone (its userId is a required FK; the system has no user)
   if (!txResult.alreadyCancelled && cancelledByUserId) {
-    try {
-      void insertActivityLog({
-        userId: cancelledByUserId,
-        storeId: txResult.storeId,
-        action: ACTIVITY_ACTIONS.ORDER_CANCELLED,
-        entityType: ENTITY_TYPES.ORDER,
-        entityId: orderId,
-        details: `Order cancelled – reason: ${reasonCode ?? reasonText ?? 'unspecified'}`,
-        detail: { key: 'orderCancelled', params: { reason: String(reasonCode ?? reasonText ?? '') } },
-      })
-    } catch (e) {
-      console.error('[cancelOrderService] Activity log error:', e)
-    }
+    fireLog({
+      userId: cancelledByUserId,
+      storeId: txResult.storeId,
+      action: ACTIVITY_ACTIONS.ORDER_CANCELLED,
+      entityType: ENTITY_TYPES.ORDER,
+      entityId: orderId,
+      details: `Order cancelled – reason: ${reasonCode ?? reasonText ?? 'unspecified'}`,
+      detail: { key: 'orderCancelled', params: { reason: String(reasonCode ?? reasonText ?? '') } },
+    })
   }
 
   // Same activity log a manual refund would leave — this one bypasses
   // createOrderRefundService (it runs inside the cancel's own lock instead),
   // so it doesn't get that service's own log for free.
   if (txResult.depositRefundId && cancelledByUserId) {
-    try {
-      void insertActivityLog({
-        userId: cancelledByUserId,
-        storeId: txResult.storeId,
-        action: ACTIVITY_ACTIONS.ORDER_REFUNDED,
-        entityType: ENTITY_TYPES.ORDER,
-        entityId: orderId,
-        details: `Order refunded – amount: ${txResult.depositAmount.toFixed(2)}`,
-        detail: { key: 'orderRefunded', params: { amount: txResult.depositAmount.toFixed(2), currency: String(txResult.order.currency) } },
-      })
-    } catch (e) {
-      console.error('[cancelOrderService] Refund activity log error:', e)
-    }
+    fireLog({
+      userId: cancelledByUserId,
+      storeId: txResult.storeId,
+      action: ACTIVITY_ACTIONS.ORDER_REFUNDED,
+      entityType: ENTITY_TYPES.ORDER,
+      entityId: orderId,
+      details: `Order refunded – amount: ${txResult.depositAmount.toFixed(2)}`,
+      detail: { key: 'orderRefunded', params: { amount: txResult.depositAmount.toFixed(2), currency: String(txResult.order.currency) } },
+    })
   }
 
   return txResult.order

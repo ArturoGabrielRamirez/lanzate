@@ -2,7 +2,7 @@
 
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants'
 import { STOCK_TRANSACTION_OPTIONS } from '@/features/global/constants/transaction.constants'
-import { insertActivityLog } from '@/features/global/data/insert-activity-log.data'
+import { fireLog } from '@/features/global/utils/fire-log'
 import { ORDER_ERROR_MESSAGES } from '@/features/sales/constants/messages'
 import { voidOrderPaymentData } from '@/features/sales/data/void-order-payment.data'
 import type { VoidOrderPaymentInput } from '@/features/sales/types/order-management.types'
@@ -42,19 +42,15 @@ export async function voidOrderPaymentService(
     newPaymentStatus = result.newPaymentStatus
   }, STOCK_TRANSACTION_OPTIONS)
 
-  try {
-    void insertActivityLog({
-      userId,
-      storeId: order.storeId,
-      action: ACTIVITY_ACTIONS.ORDER_UPDATED,
-      entityType: ENTITY_TYPES.ORDER,
-      entityId: orderId,
-      details: 'Payment voided',
-      detail: { key: 'paymentVoided' },
-    })
-  } catch (e) {
-    console.error('[voidOrderPaymentService] Activity log error:', e)
-  }
+  fireLog({
+    userId,
+    storeId: order.storeId,
+    action: ACTIVITY_ACTIONS.ORDER_UPDATED,
+    entityType: ENTITY_TYPES.ORDER,
+    entityId: orderId,
+    details: 'Payment voided',
+    detail: { key: 'paymentVoided' },
+  })
 
   return { orderId, paymentStatus: newPaymentStatus! }
 }
