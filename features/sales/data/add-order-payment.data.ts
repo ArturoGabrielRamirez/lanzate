@@ -41,6 +41,7 @@ export async function addOrderPaymentData(input: AddOrderPaymentDataInput): Prom
     select: {
       lifecycleStatus: true,
       paymentStatus: true,
+      paidTotal: true,
     },
   })
 
@@ -116,10 +117,12 @@ export async function addOrderPaymentData(input: AddOrderPaymentDataInput): Prom
   await maybeCompleteOrderLifecycle(tx, orderId)
 
   if (!skipEvent) {
+    // What the order had charged before and after, as recalculateOrderPaymentStatus left it
+    const after = await tx.order.findUniqueOrThrow({ where: { id: orderId }, select: { paidTotal: true } })
     const eventData = createOrderEventData(orderId, createdByUserId, {
       eventType: 'PAYMENT_UPDATED',
-      from: { paymentStatus: previousPaymentStatus, paidTotal: 0 },
-      to: { paymentStatus: newPaymentStatus, paidTotal: 0 },
+      from: { paymentStatus: previousPaymentStatus, paidTotal: order.paidTotal.toNumber() },
+      to: { paymentStatus: newPaymentStatus, paidTotal: after.paidTotal.toNumber() },
     })
     await tx.orderEvent.create({ data: eventData })
   }

@@ -71,7 +71,7 @@ export async function changeOrderPaymentMethodService(
 
     const orderRecord = await tx.order.findUniqueOrThrow({
       where: { id: orderId },
-      select: { lifecycleStatus: true, paymentStatus: true },
+      select: { lifecycleStatus: true, paymentStatus: true, paidTotal: true },
     })
 
     if (orderRecord.lifecycleStatus === 'CANCELLED') {
@@ -107,11 +107,13 @@ export async function changeOrderPaymentMethodService(
 
     const newPaymentStatus = await recalculateOrderPaymentStatus(tx, orderId)
     finalPaymentStatus = newPaymentStatus
+    // Same amount moved to another method: before and after normally match
+    const after = await tx.order.findUniqueOrThrow({ where: { id: orderId }, select: { paidTotal: true } })
 
     const eventData = createOrderEventData(orderId, userId, {
       eventType: 'PAYMENT_METHOD_CHANGED',
-      from: { method: payment.method, paymentStatus: orderRecord.paymentStatus, paidTotal: 0 },
-      to: { method: newMethod, paymentStatus: newPaymentStatus, paidTotal: 0 },
+      from: { method: payment.method, paymentStatus: orderRecord.paymentStatus, paidTotal: orderRecord.paidTotal.toNumber() },
+      to: { method: newMethod, paymentStatus: newPaymentStatus, paidTotal: after.paidTotal.toNumber() },
     })
     await tx.orderEvent.create({ data: eventData })
   }, STOCK_TRANSACTION_OPTIONS)
