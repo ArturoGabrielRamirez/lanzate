@@ -221,4 +221,42 @@ describe('cancelOrderService – activity log wiring', () => {
 
     expect(mockInsertActivityLog).not.toHaveBeenCalled()
   })
+
+  it('still cancels, and leaves no unhandled rejection, when writing the activity log fails', async () => {
+    // Before, the service wrapped `void insertActivityLog()` in try/catch: the
+    // async rejection arrived after the try had finished and went unhandled.
+    // fireLog attaches the .catch, so the failure is only logged.
+    mockInsertActivityLog.mockImplementationOnce(async () => {
+      throw new Error('db down')
+    })
+    const unhandled: unknown[] = []
+    const onUnhandled = (reason: unknown) => unhandled.push(reason)
+    process.on('unhandledRejection', onUnhandled)
+    const originalConsoleError = console.error
+    const consoleError = mock((..._args: unknown[]) => {})
+    console.error = consoleError
+
+    try {
+      const { cancelOrderService } = await import(
+        '@/features/sales/services/cancel-order.service'
+      )
+
+      const result = await cancelOrderService({
+        orderId: 'order-id-xyz',
+        cancelledByUserId: 'user-id-123',
+        stockReturnMode: 'NONE',
+        reasonCode: 'customer_changed_mind',
+      })
+
+      await new Promise((resolve) => setTimeout(resolve, 10))
+
+      expect(result).toBeDefined()
+      expect(mockInsertActivityLog).toHaveBeenCalledTimes(1)
+      expect(unhandled).toEqual([])
+      expect(consoleError).toHaveBeenCalledWith('[Activity Log] Failed to insert log:', expect.any(Error))
+    } finally {
+      process.off('unhandledRejection', onUnhandled)
+      console.error = originalConsoleError
+    }
+  })
 })
