@@ -20,6 +20,7 @@ setDefaultTimeout(60000)
 
 import { ORDER_ERROR_MESSAGES } from '@/features/sales/constants/messages'
 import { addOrderPaymentService } from '@/features/sales/services/add-order-payment.service'
+import { changeOrderPaymentMethodService } from '@/features/sales/services/change-order-payment-method.service'
 import { createOrderRefundService } from '@/features/sales/services/create-order-refund.service'
 import { createPosOrderService } from '@/features/sales/services/create-pos-order.service'
 import { updateOrderFulfillmentService } from '@/features/sales/services/update-order-fulfillment.service'
@@ -285,6 +286,47 @@ describe('a refund already given back blocks voiding the payment it came out of'
     const result = await voidOrderPaymentService(userId, storeId, { orderId: order.orderId, paymentId: seña.id })
 
     expect(result.paymentStatus).toBe('UNPAID')
+  })
+})
+
+describe('payment events keep the real amount charged (bajo "montos falsos")', () => {
+  /**
+   * PAYMENT_UPDATED and PAYMENT_METHOD_CHANGED used to save `paidTotal: 0`
+   * before and after, whatever was charged. Plan:
+   * agent-os/audits/sales-bajo-event-paid-total.md
+   */
+  async function paidTotals(orderId: string, type: 'PAYMENT_UPDATED' | 'PAYMENT_METHOD_CHANGED') {
+    const events = await prisma.orderEvent.findMany({ where: { orderId, type }, orderBy: { createdAt: 'asc' } })
+    return events.map((e) => [
+      (e.from as { paidTotal: number } | null)?.paidTotal,
+      (e.to as { paidTotal: number } | null)?.paidTotal,
+    ])
+  }
+
+  it('the seña, then the rest: 0 → 600, then 600 → 1000', async () => {
+    const order = await createPosOrderService(userId, sale({ checkoutMode: 'RESERVED', payments: [{ method: 'CASH', amount: 600 }] }))
+
+    await addOrderPaymentService(userId, storeId, { orderId: order.orderId, payments: [{ method: 'CASH', amount: 400 }] })
+
+    expect(await paidTotals(order.orderId, 'PAYMENT_UPDATED')).toEqual([[0, 600], [600, 1000]])
+  })
+
+  it('changing the seña\'s method moves no money: 600 → 600', async () => {
+    const order = await createPosOrderService(userId, sale({ checkoutMode: 'RESERVED', payments: [{ method: 'CASH', amount: 600 }] }))
+    const [seña] = await capturedPayments(order.orderId)
+
+    await changeOrderPaymentMethodService(userId, storeId, { orderId: order.orderId, paymentId: seña.id, newMethod: 'CARD' })
+
+    expect(await paidTotals(order.orderId, 'PAYMENT_METHOD_CHANGED')).toEqual([[600, 600]])
+  })
+
+  it('voiding the seña: 600 → 0', async () => {
+    const order = await createPosOrderService(userId, sale({ checkoutMode: 'RESERVED', payments: [{ method: 'CASH', amount: 600 }] }))
+    const [seña] = await capturedPayments(order.orderId)
+
+    await voidOrderPaymentService(userId, storeId, { orderId: order.orderId, paymentId: seña.id })
+
+    expect((await paidTotals(order.orderId, 'PAYMENT_UPDATED')).at(-1)).toEqual([600, 0])
   })
 })
 
