@@ -151,7 +151,6 @@ describe('paid sale for pickup at another branch', () => {
     await updateOrderFulfillmentService({
       orderId: sale.orderId,
       fulfillmentId: fulfillment.id,
-      status: 'COMPLETED',
       pickupStatus: 'PICKED_UP',
       actorUserId: userId,
     })

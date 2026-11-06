@@ -52,7 +52,7 @@ function find(branchPaymentMethodId: string, branchId: string) {
 }
 
 async function listedTypes(branchId: string): Promise<OrderPaymentMethod[]> {
-  return (await getStorefrontPaymentMethodsData(branchId)).map((m) => m.type)
+  return (await getStorefrontPaymentMethodsData(branchId)).map((m) => m.type as OrderPaymentMethod)
 }
 
 beforeAll(async () => {

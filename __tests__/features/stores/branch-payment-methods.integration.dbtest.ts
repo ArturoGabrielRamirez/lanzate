@@ -181,9 +181,9 @@ describe('getBranchesSetupStatusData — hasPaymentMethods DB integration', () =
 describe('POS composite — resolvePaymentMethods and resolveMethodLabels work together', () => {
     it('should produce a label map covering only enabled methods with custom labels applied', () => {
         const branchConfig: BranchPaymentMethodRow[] = [
-            { id: 'pm-1', method: 'CASH', label: 'Pesos', isEnabled: true, customKey: null, surchargeType: SurchargeType.PERCENTAGE, surchargeValue: 0, alias: null, cbu: null, bank: null, accountHolder: null, cuit: null, aliasMp: null, paymentLink: null, internalNote: null, cardBrands: null, qrImageUrl: null, posShowCollectionCard: true, posShowShareButtons: true, posShowQr: true, posShowBrands: true },
-            { id: 'pm-2', method: 'CARD', label: null, isEnabled: false, customKey: null, surchargeType: SurchargeType.PERCENTAGE, surchargeValue: 0, alias: null, cbu: null, bank: null, accountHolder: null, cuit: null, aliasMp: null, paymentLink: null, internalNote: null, cardBrands: null, qrImageUrl: null, posShowCollectionCard: true, posShowShareButtons: true, posShowQr: true, posShowBrands: true },
-            { id: 'pm-3', method: 'TRANSFER', label: 'CBU/CVU', isEnabled: true, customKey: null, surchargeType: SurchargeType.PERCENTAGE, surchargeValue: 0, alias: null, cbu: null, bank: null, accountHolder: null, cuit: null, aliasMp: null, paymentLink: null, internalNote: null, cardBrands: null, qrImageUrl: null, posShowCollectionCard: true, posShowShareButtons: true, posShowQr: true, posShowBrands: true },
+            { id: 'pm-1', method: 'CASH', label: 'Pesos', isEnabled: true, customKey: null, surchargeType: SurchargeType.PERCENTAGE, surchargeValue: 0, alias: null, cbu: null, bank: null, accountHolder: null, cuit: null, aliasMp: null, paymentLink: null, internalNote: null, cardBrands: null, qrImageUrl: null, posShowCollectionCard: true, posShowShareButtons: true, posShowQr: true, posShowBrands: true, showInStorefront: true },
+            { id: 'pm-2', method: 'CARD', label: null, isEnabled: false, customKey: null, surchargeType: SurchargeType.PERCENTAGE, surchargeValue: 0, alias: null, cbu: null, bank: null, accountHolder: null, cuit: null, aliasMp: null, paymentLink: null, internalNote: null, cardBrands: null, qrImageUrl: null, posShowCollectionCard: true, posShowShareButtons: true, posShowQr: true, posShowBrands: true, showInStorefront: true },
+            { id: 'pm-3', method: 'TRANSFER', label: 'CBU/CVU', isEnabled: true, customKey: null, surchargeType: SurchargeType.PERCENTAGE, surchargeValue: 0, alias: null, cbu: null, bank: null, accountHolder: null, cuit: null, aliasMp: null, paymentLink: null, internalNote: null, cardBrands: null, qrImageUrl: null, posShowCollectionCard: true, posShowShareButtons: true, posShowQr: true, posShowBrands: true, showInStorefront: true },
         ];
 
         const defaultLabels: Record<string, string> = {
@@ -231,7 +231,7 @@ describe('POS composite — resolvePaymentMethods and resolveMethodLabels work t
 
     it('should fall back to the default label when a custom label is an empty string or null', () => {
         const branchConfig: BranchPaymentMethodRow[] = [
-            { id: 'pm-1', method: 'CASH', label: null, isEnabled: true, customKey: null, surchargeType: SurchargeType.PERCENTAGE, surchargeValue: 0, alias: null, cbu: null, bank: null, accountHolder: null, cuit: null, aliasMp: null, paymentLink: null, internalNote: null, cardBrands: null, qrImageUrl: null, posShowCollectionCard: true, posShowShareButtons: true, posShowQr: true, posShowBrands: true },
+            { id: 'pm-1', method: 'CASH', label: null, isEnabled: true, customKey: null, surchargeType: SurchargeType.PERCENTAGE, surchargeValue: 0, alias: null, cbu: null, bank: null, accountHolder: null, cuit: null, aliasMp: null, paymentLink: null, internalNote: null, cardBrands: null, qrImageUrl: null, posShowCollectionCard: true, posShowShareButtons: true, posShowQr: true, posShowBrands: true, showInStorefront: true },
         ];
 
         const defaultLabels: Record<string, string> = {
