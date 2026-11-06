@@ -16,12 +16,12 @@ export interface CartItem {
   productName: string
   sku: string
   imageUrl: string | null
-  /** Name of the active SaleEvent applied to unitPrice, when one qualifies. */
+  /** Name(s) of the SaleEvent(s) applied to unitPrice, joined with " + " when chained (D1). */
   eventName?: string | null
   /** Catalog price before any promo — shown struck through when it differs from unitPrice. */
   listPrice?: number
-  /** Id of the SaleEvent applied to unitPrice — sent to the server as expectedSaleEventId. */
-  saleEventId?: string | null
+  /** Ids of the SaleEvents applied to unitPrice — sent to the server as expectedSaleEventIds. */
+  saleEventIds?: string[]
 }
 
 /** One reconciled price, from a server-side revalidation against running SaleEvents. */
@@ -30,7 +30,7 @@ export interface CartPriceSync {
   unitPrice: number
   listPrice: number
   eventName: string | null
-  saleEventId: string | null
+  saleEventIds: string[]
 }
 
 // ── Cart state ────────────────────────────────────────────────────────────────
@@ -81,8 +81,10 @@ export interface AddToCartVariantProps {
 
 export interface AddToCartButtonProps {
   variant: AddToCartVariantProps | null
-  branchId: string | null
-  storeId: string
+  /** The selected variant's online availability (M25); null while none is selected. */
+  availability: import('@/features/storefront/types/storefront-availability.types').StorefrontAvailability | null
+  /** True until the live availability read lands — the cached one may be stale. */
+  isLoading: boolean
 }
 
 export interface CartHeaderButtonProps {
@@ -94,10 +96,10 @@ export interface CartDrawerProps {
 }
 
 export interface ProductAddToCartSectionProps {
-  variants: import('@/features/products/types/product-detail.types').VariantWithRelations[]
+  variants: import('@/features/storefront/types/storefront.types').StorefrontVariant[]
   productName: string
-  storeId: string
-  branchId: string | null
+  /** Resolves the store for the live availability read (M25). */
+  subdomain: string
   /** Pre-selects this variant instead of defaulting to variants[0] — e.g. arriving via a variant card's `?variant=` link. */
   initialVariantId?: string
 }

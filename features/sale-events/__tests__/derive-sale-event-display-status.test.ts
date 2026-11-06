@@ -7,6 +7,7 @@
 
 import { describe, expect, it } from 'vitest';
 
+import { endOfDayInTimeZone, formatDateInTimeZone } from '@/features/global/utils/time-zone';
 import { SaleEventStatus } from '@/features/sale-events/types';
 import { deriveSaleEventDisplayStatus } from '@/features/sale-events/utils/derive-sale-event-display-status';
 
@@ -67,5 +68,15 @@ describe('deriveSaleEventDisplayStatus', () => {
       endAt: null,
     });
     expect(result).toBe('ARCHIVED');
+  });
+
+  it('6 — ending "today" (D6): stays RUNNING through Argentina\'s end of day, not UTC midnight', () => {
+    const today = formatDateInTimeZone(new Date());
+    const result = deriveSaleEventDisplayStatus({
+      status: SaleEventStatus.ACTIVE,
+      startAt: daysFromNow(-5),
+      endAt: endOfDayInTimeZone(today), // 23:59:59.999 Argentina, today
+    });
+    expect(result).toBe('RUNNING');
   });
 });

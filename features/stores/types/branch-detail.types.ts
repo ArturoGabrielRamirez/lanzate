@@ -108,6 +108,8 @@ export interface BranchTodayOrder {
     paymentStatus: string;
     createdAt: string;
     itemCount: number;
+    /** Branch that charged it, when it is picked up at this one (M3); null otherwise. */
+    pickupFromBranchName: string | null;
 }
 
 export interface BranchActivityHour {

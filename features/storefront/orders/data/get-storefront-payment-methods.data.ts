@@ -1,12 +1,19 @@
+import { resolveStorefrontPaymentBranchIdData, STOREFRONT_PAYMENT_METHOD_WHERE } from '@/features/storefront/orders/data/resolve-storefront-payment-branch.data'
 import type { StorefrontPaymentMethod } from '@/features/storefront/types/storefront-branches.types'
 import { prisma } from '@/lib/prisma'
 
+/**
+ * The payment methods an online buyer can pick at `branchId` — the branch's
+ * own, or the main branch's when the store uses the same methods everywhere
+ * (see resolveStorefrontPaymentBranchIdData).
+ */
 export async function getStorefrontPaymentMethodsData(
   branchId: string
 ): Promise<StorefrontPaymentMethod[]> {
+  const sourceBranchId = await resolveStorefrontPaymentBranchIdData(branchId)
   const [methods, branch] = await Promise.all([
     prisma.branchPaymentMethod.findMany({
-      where: { branchId, showInStorefront: true, isEnabled: true },
+      where: { branchId: sourceBranchId, ...STOREFRONT_PAYMENT_METHOD_WHERE },
       orderBy: { createdAt: 'asc' },
       select: {
         id: true,

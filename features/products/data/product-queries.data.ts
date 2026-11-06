@@ -2,8 +2,10 @@ import { prisma } from '@/lib/prisma';
 
 /**
  * Get Order Item with Order Data
- * 
- * Used for validating that a user has purchased a product before allowing a review.
+ *
+ * Used for validating that a user has purchased a product before allowing a
+ * review, and (via `fulfillment`, D9) before handing out a digital download:
+ * `digitalStatus` says whether the store already made this item available.
  */
 export async function getOrderItemWithOrderData(orderItemId: string) {
     return await prisma.orderItem.findUnique({
@@ -12,6 +14,7 @@ export async function getOrderItemWithOrderData(orderItemId: string) {
             order: true,
             product: true,
             variant: true,
+            fulfillment: true,
         },
     });
 }

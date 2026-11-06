@@ -1,3 +1,5 @@
+import type { OrderRefundItemSelection } from '@/features/sales/types/order-management.types';
+
 import type { AccountType, MpConnectionStatus, Prisma } from '@prisma/client';
 
 export interface StoreMpConnectionSummary {
@@ -32,6 +34,28 @@ export interface MpNeedsReauthDetails {
 export interface MpConnectSectionData {
   status: StoreMpConnectionSummary;
   accountType: AccountType;
+}
+
+export interface CreateMpPaymentLinkInput {
+  storeId: string;
+  storeOwnerId: string;
+  /** What the buyer pays — always computed on the server. */
+  amount: number;
+  currency?: string;
+  title: string;
+  itemId: string;
+  /** Lets the webhook and the reconciliation find what this payment is for. */
+  externalReference: string;
+  expiresAt: Date;
+  /** Where Mercado Pago sends the buyer back (storefront only). */
+  backUrls?: { success: string; pending: string; failure: string };
+}
+
+export interface MpPaymentLink {
+  preferenceId: string;
+  /** The Checkout Pro link — never sandbox_init_point (Mercado Pago removed the sandbox). */
+  initPoint: string;
+  expiresAt: Date;
 }
 
 export interface MpPosQrData {
@@ -74,25 +98,63 @@ export interface MpPaymentPayer {
   email: string | null
 }
 
-export interface CreateMpApiRefundInput {
+/**
+ * What a MercadoPago refund still PENDING remembers about the request (A1-MP),
+ * so a retry after a timeout finishes it with the same lines and stock choice.
+ */
+export interface PendingMpRefundMetadata {
+  /** Asked MP for the whole payment (empty body) rather than an amount. */
+  total: boolean
+  items: OrderRefundItemSelection[]
+  returnToStock: boolean
+  returnBranchId: string | null
+  actorUserId: string | null
+}
+
+export interface CreatePendingMpApiRefundInput {
   orderId: string
   orderPaymentId: string
   amount: Prisma.Decimal
   currency: string
-  mpRefundId: string
   reason?: string
+  metadata: PendingMpRefundMetadata
 }
 
 export interface ProcessMpRefundOptions {
   reason?: string
-  stockReturnMode?: 'RESTOCK_ALL' | 'NONE'
+  /** The MercadoPago payment to refund; the order's first one when omitted. */
+  orderPaymentId?: string | null
+  /** Amount to give back; what's left of the payment when omitted. Less than that is a partial refund (A1-MP). */
+  amount?: Prisma.Decimal
+  /** Lines and units the customer gives back. */
+  items?: OrderRefundItemSelection[]
+  /** Send the returned units back to stock. */
+  returnToStock?: boolean
   actorUserId?: string
+  /** Branch the returned units go back to when the sale's branch is archived (M12). */
+  returnBranchId?: string | null
+}
+
+export interface ProcessMpRefundResult {
+  mpRefundId: string
+  amount: number
+  /**
+   * A refund left unconfirmed by an earlier attempt was finished instead of
+   * the one just asked for: its own amount and lines were used.
+   */
+  resumed: boolean
 }
 
 export interface ProcessMpRefundActionInput {
   orderId: string
+  orderPaymentId?: string | null
+  /** Amount to give back; the whole of what's left of the payment when omitted. */
+  amount?: number
   reason?: string
-  stockReturnMode?: 'RESTOCK_ALL' | 'NONE'
+  items?: OrderRefundItemSelection[]
+  returnToStock?: boolean
+  /** Branch the returned units go back to when the sale's branch is archived (M12). */
+  returnBranchId?: string | null
 }
 
 /** Raw shape returned by MercadoPago's `POST /oauth/token` (create + refresh). */

@@ -21,9 +21,9 @@ export function applyPreviewToCart(cartItems: CartItem[], preview: PosCartPrevie
     return {
       ...item,
       price: line.listPrice,
-      eventPrice: line.saleEventId ? line.effectivePrice : undefined,
-      activeEventName: line.saleEventId ? (line.eventName ?? undefined) : undefined,
-      saleEventId: line.saleEventId ?? undefined,
+      eventPrice: line.eventName ? line.effectivePrice : undefined,
+      activeEventName: line.eventName ?? undefined,
+      saleEventIds: line.saleEventIds.length > 0 ? line.saleEventIds : undefined,
     }
   })
 }

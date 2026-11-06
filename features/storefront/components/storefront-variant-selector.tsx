@@ -13,12 +13,9 @@
  * unused) in `group-variants-by-attributes.ts` rather than duplicating it.
  */
 
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import Image from 'next/image';
-import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useState } from 'react';
 
-import { LOW_STOCK_DEFAULT_THRESHOLD } from '@/features/products/constants';
 import { buildSelectedAttributesFromVariant, findVariantByAttributes, groupVariantsByAttributes } from '@/features/products/utils/group-variants-by-attributes';
 import type { StorefrontVariantOptionProps, StorefrontVariantSelectorProps } from '@/features/storefront/types/storefront.types';
 
@@ -87,9 +84,6 @@ function StorefrontVariantOption({ value, selected, disabled = false, type = 'TE
 }
 
 export function StorefrontVariantSelector({ variants, onVariantChange, initialVariantId, className }: StorefrontVariantSelectorProps) {
-    const t = useTranslations('storefront.variantSelector');
-    const prefersReducedMotion = useReducedMotion();
-
     const initialVariant = initialVariantId ? variants.find((v) => v.id === initialVariantId) ?? variants[0] : variants[0];
 
     const [selectedAttributes, setSelectedAttributes] = useState<Record<string, string>>(() =>
@@ -118,17 +112,6 @@ export function StorefrontVariantSelector({ variants, onVariantChange, initialVa
         },
         [selectedAttributes, variants, onVariantChange],
     );
-
-    const inventoryStatus = useMemo(() => {
-        if (!selectedVariant?.inventory || selectedVariant.inventory.length === 0) return null;
-        const totalQuantity = selectedVariant.inventory.reduce((sum, inv) => sum + inv.quantity, 0);
-        const lowStockThreshold = selectedVariant.inventory[0]?.lowStockThreshold ?? LOW_STOCK_DEFAULT_THRESHOLD;
-        return {
-            available: totalQuantity > 0,
-            quantity: totalQuantity,
-            isLowStock: totalQuantity > 0 && totalQuantity <= lowStockThreshold,
-        };
-    }, [selectedVariant]);
 
     if (!variants || variants.length === 0) return null;
 
@@ -163,31 +146,6 @@ export function StorefrontVariantSelector({ variants, onVariantChange, initialVa
                         </div>
                     );
                 })}
-
-                {inventoryStatus && (
-                    <AnimatePresence mode="wait">
-                        <motion.p
-                            key={selectedVariant?.id}
-                            initial={prefersReducedMotion ? false : { opacity: 0, y: 4 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.15 }}
-                            className="text-sm"
-                            style={{
-                                color: !inventoryStatus.available
-                                    ? '#dc2626'
-                                    : inventoryStatus.isLowStock
-                                        ? '#d97706'
-                                        : '#16a34a',
-                            }}
-                        >
-                            {!inventoryStatus.available
-                                ? t('outOfStock')
-                                : inventoryStatus.isLowStock
-                                    ? t('lowStock', { quantity: inventoryStatus.quantity })
-                                    : t('inStock', { quantity: inventoryStatus.quantity })}
-                        </motion.p>
-                    </AnimatePresence>
-                )}
             </div>
         </div>
     );

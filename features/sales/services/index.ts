@@ -4,6 +4,6 @@ export { cancelOrderService } from '@/features/sales/services/cancel-order.servi
 export { createOrderRefundService } from '@/features/sales/services/create-order-refund.service'
 export { addOrderPaymentService } from '@/features/sales/services/add-order-payment.service'
 export { updateOrderFulfillmentService } from '@/features/sales/services/update-order-fulfillment.service'
-export { processMpOrderPaymentWebhookService } from '@/features/sales/services/process-mp-order-payment-webhook.service'
+export { applyMpPaymentToOrderService } from '@/features/sales/services/apply-mp-payment-to-order.service'
 export { handleMpOrderPaymentWebhookService } from '@/features/sales/services/handle-mp-order-payment-webhook.service'
 

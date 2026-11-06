@@ -22,7 +22,9 @@ import {
     PaymentMethodsStep,
 } from "@/features/stores/components/create-branch-form/steps";
 import { BRANCH_ERROR_MESSAGES, BRANCH_SUCCESS_MESSAGES } from "@/features/stores/constants";
+import { PAYMENT_METHOD_VALIDATION_KEYS } from "@/features/stores/constants/branch-payment-methods.constants";
 import type { CreateBranchFormContentProps } from "@/features/stores/types/create-branch-form.types";
+import { getMissingCollectionData } from "@/features/stores/utils/branch-payment-methods.utils";
 
 /**
  * CreateBranchFormContent - Form content for the create branch dialog
@@ -53,9 +55,21 @@ export function CreateBranchFormContent({ storeId }: CreateBranchFormContentProp
             setStep(1);
             return false;
         }
+        // Payment methods (step 6): no enabled method that can't be charged (M21).
+        // isStepValid[6] knows the store's MP connection once the step was shown;
+        // the transfer rule doesn't need it, so it's checked even if it wasn't.
+        const missingPaymentData = values.paymentMethods
+            .filter((m) => m.isEnabled)
+            .map((m) => getMissingCollectionData(m))
+            .find((missing) => missing !== null);
+        if (missingPaymentData || isStepValid[6] === false) {
+            toast.error(t(missingPaymentData ?? PAYMENT_METHOD_VALIDATION_KEYS.MERCADOPAGO_DATA_REQUIRED));
+            setStep(6);
+            return false;
+        }
         // Other steps are technically optional or placeholders for now
         return true;
-    }, [isStepValid, setStep, t]);
+    }, [isStepValid, setStep, t, values.paymentMethods]);
 
     /**
      * Handle form completion - calls createBranchAction
@@ -196,7 +210,7 @@ export function CreateBranchFormContent({ storeId }: CreateBranchFormContentProp
                         <OpeningHoursStep />
                     </Step>
                     <Step>
-                        <PaymentMethodsStep />
+                        <PaymentMethodsStep storeId={storeId} />
                     </Step>
                 </Stepper>
             </div>

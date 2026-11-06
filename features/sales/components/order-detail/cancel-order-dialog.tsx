@@ -3,6 +3,7 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import { AlertTriangle, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useForm, useWatch } from "react-hook-form";
 
 
 import {
@@ -13,6 +14,7 @@ import {
   DialogTitle,
 } from "@/features/global/components/dialog/dialog";
 import { Form, InputField, SelectField } from "@/features/global/components/form";
+import { formatCurrency } from "@/features/global/utils/format-currency";
 import { cancelOrderAction } from "@/features/sales/actions/cancel-order.action";
 import { cancelOrderSchema } from "@/features/sales/schemas/order-management.schema";
 import type { CancelOrderDialogProps } from "@/features/sales/types/order-detail.types";
@@ -26,9 +28,35 @@ export function CancelOrderDialog({
   open,
   onOpenChange,
   hasMercadoPagoPayment,
+  hasHandedOverGoods,
+  localRefundableAmount,
+  canProcessRefunds,
+  currency,
 }: CancelOrderDialogProps) {
   const t = useTranslations("orders");
   const router = useRouter();
+  const hasDeposit = localRefundableAmount > 0;
+  const depositAmountText = formatCurrency(localRefundableAmount, "es-AR", currency);
+
+  const methods = useForm<CancelOrderFormValues>({
+    resolver: yupResolver(cancelOrderSchema) as Resolver<CancelOrderFormValues>,
+    mode: "onChange",
+    defaultValues: {
+      stockReturnMode: "RESTOCK_ALL",
+      reasonText: "",
+      depositDecision: undefined,
+      depositKeptReason: "",
+    },
+  });
+  const depositDecision = useWatch<CancelOrderFormValues, "depositDecision">({ control: methods.control, name: "depositDecision" });
+  const depositKeptReason = useWatch<CancelOrderFormValues, "depositKeptReason">({ control: methods.control, name: "depositKeptReason" });
+  // Blocked without the money permission (can't finish the decision at all),
+  // or with the decision unmade — "devolver" needs no extra field, "quedarse" needs its reason
+  const depositBlocked =
+    hasDeposit &&
+    (!canProcessRefunds ||
+      !depositDecision ||
+      (depositDecision === "KEEP" && !depositKeptReason?.trim()));
 
   return (
     <Dialog responsive="drawer-mobile" open={open} onOpenChange={onOpenChange}>
@@ -44,12 +72,15 @@ export function CancelOrderDialog({
         </DialogHeader>
 
         <Form<CancelOrderFormValues>
-          resolver={yupResolver(cancelOrderSchema) as Resolver<CancelOrderFormValues>}
+          methods={methods}
+          disabled={depositBlocked}
           formAction={async (data) => {
             return await cancelOrderAction({
               orderId,
               reasonText: data.reasonText ?? undefined,
               stockReturnMode: data.stockReturnMode as "RESTOCK_ALL" | "NONE",
+              depositDecision: hasDeposit ? data.depositDecision : undefined,
+              depositKeptReason: hasDeposit ? data.depositKeptReason ?? undefined : undefined,
             });
           }}
           onSuccess={() => {
@@ -58,10 +89,6 @@ export function CancelOrderDialog({
           }}
           contentButton={t("detail.actions.cancelConfirm")}
           submitButtonVariant="destructive"
-          defaultValues={{
-            stockReturnMode: "RESTOCK_ALL",
-            reasonText: "",
-          }}
         >
           {hasMercadoPagoPayment && (
             <div className="flex gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 dark:border-amber-800 dark:bg-amber-950">
@@ -71,7 +98,49 @@ export function CancelOrderDialog({
               </p>
             </div>
           )}
+          {hasHandedOverGoods && (
+            <div className="flex gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 dark:border-amber-800 dark:bg-amber-950">
+              <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />
+              <p className="text-sm text-amber-800 dark:text-amber-300">
+                {t("detail.cancel.handedOverWarning")}
+              </p>
+            </div>
+          )}
+          {hasDeposit && !canProcessRefunds && (
+            <div className="flex gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 dark:border-amber-800 dark:bg-amber-950">
+              <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />
+              <p className="text-sm text-amber-800 dark:text-amber-300">
+                {t("detail.cancel.needsRefundPermissionNotice", { amount: depositAmountText })}
+              </p>
+            </div>
+          )}
           <div className="space-y-4 py-4">
+            {hasDeposit && canProcessRefunds && (
+              <>
+                <p className="text-sm text-muted-foreground">
+                  {t("detail.cancel.depositAmountNotice", { amount: depositAmountText })}
+                </p>
+                <SelectField
+                  name="depositDecision"
+                  label={t("detail.cancel.depositChoiceLabel")}
+                  isRequired
+                  options={[
+                    { value: "REFUND", label: t("detail.cancel.depositRefund", { amount: depositAmountText }) },
+                    { value: "KEEP", label: t("detail.cancel.depositKeep") },
+                  ]}
+                />
+                {depositDecision === "KEEP" && (
+                  <InputField
+                    name="depositKeptReason"
+                    label={t("detail.cancel.depositKeptReasonLabel")}
+                    placeholder=""
+                    as="textarea"
+                    rows={3}
+                    isRequired
+                  />
+                )}
+              </>
+            )}
             <SelectField
               name="stockReturnMode"
               label={t("detail.cancel.stockReturnModeLabel")}

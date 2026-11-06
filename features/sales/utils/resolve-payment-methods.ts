@@ -1,4 +1,4 @@
-import { ALL_PAYMENT_METHODS } from '@/features/sales/constants/payment-methods'
+import { ACCOUNT_PAYMENT_AVAILABLE, ALL_PAYMENT_METHODS } from '@/features/sales/constants/payment-methods'
 import type { CheckoutPaymentMethod } from '@/features/sales/types/checkout-form.types'
 import type { BranchPaymentMethodRow } from '@/features/stores/types/branch-payment-methods.types'
 
@@ -25,7 +25,7 @@ export function resolvePaymentMethods(
       .filter((m) => m.isEnabled)
       .map((m) => m.method as CheckoutPaymentMethod)
   }
-  if (!fiadoEnabled) {
+  if (!fiadoEnabled || !ACCOUNT_PAYMENT_AVAILABLE) {
     methods = methods.filter((m) => m !== 'ACCOUNT')
   }
   return methods

@@ -152,4 +152,15 @@ describe('createOrderRefundAction — permission gating (can_process_refunds)', 
     expect(response.hasError).toBe(false)
     expect(mockCreateOrderRefundService).toHaveBeenCalledTimes(1)
   })
+
+  // sales-full-audit-2026-10-28.md, M20: a hand-built request could tie the
+  // refund to a payment of another order or store
+  it('does not pass a payment id on to the service', async () => {
+    mockGetStoreAccessContextByIdData.mockResolvedValue(OWNER_CONTEXT)
+
+    const input = { orderId: ORDER_ID, amount: 10, orderPaymentId: 'payment-of-another-store' }
+    await createOrderRefundAction(input as Parameters<typeof createOrderRefundAction>[0])
+
+    expect(mockCreateOrderRefundService.mock.calls[0][0]).not.toHaveProperty('orderPaymentId')
+  })
 })

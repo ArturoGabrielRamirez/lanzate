@@ -20,7 +20,12 @@ import {
 import { cn } from '@/features/shadcn/utils/cn'
 
 
-export function BranchItem({ branches }: BranchItemProps) {
+/**
+ * Pickup branch of the sale (M3): the customer may pick it up at another
+ * branch, and the stock then leaves from there. Only branches that take
+ * pickups are offered; empty means the till's own branch.
+ */
+export function BranchItem({ branches, currentBranchId }: BranchItemProps) {
   const tCheckout = useTranslations('store.sales.pos.checkout')
   const { values, setValues } = usePosCheckoutContext()
   const isMobile = useIsMobile()
@@ -29,9 +34,9 @@ export function BranchItem({ branches }: BranchItemProps) {
 
   useHotkeys('b', (e) => { e.preventDefault(); setOpen(true) }, { enableOnFormTags: false })
 
-  const selectedBranch =
-    branches.find((b) => b.id === values.pickupBranchId) ??
-    branches.find((b) => b.isMain)
+  const pickupBranchId = values.pickupBranchId || currentBranchId
+  const pickupBranches = branches.filter((b) => b.supportsPickup)
+  const selectedBranch = branches.find((b) => b.id === pickupBranchId)
 
   return (
     <Item
@@ -66,10 +71,8 @@ export function BranchItem({ branches }: BranchItemProps) {
               }}
               onCloseAutoFocus={(e) => e.preventDefault()}
             >
-              {branches.map((branch) => {
-                const isActive =
-                  values.pickupBranchId === branch.id ||
-                  (!values.pickupBranchId && branch.isMain)
+              {pickupBranches.map((branch) => {
+                const isActive = pickupBranchId === branch.id
                 return (
                   <DropDrawerItem
                     key={branch.id}

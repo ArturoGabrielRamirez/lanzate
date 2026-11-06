@@ -3,9 +3,9 @@
 import { useTranslations } from 'next-intl'
 import { useEffect, useState } from 'react'
 
-import { ImageEditorDialog } from '@/features/global/components/media/editor/image-editor-dialog'
 import { MediaGrid } from '@/features/global/components/media/gallery/media-grid'
 import { MediaUploadZone } from '@/features/global/components/media/gallery/media-upload-zone'
+import { MediaManagerDialogs } from '@/features/global/components/media/media-manager-dialogs'
 import { useMediaManager } from '@/features/global/hooks/media/use-media-manager'
 import { useStepValidation } from '@/features/global/multi-step-form/hooks'
 import { MEDIA_CONFIGS } from '@/features/global/types/media.types'
@@ -59,28 +59,6 @@ export function StoreMediaStep() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [logoManager.items, bannerManager.items])
 
-    const handleLogoEditorComplete = (editedFile: File) => {
-        if (logoManager.editorTarget) logoManager.removeItem(logoManager.editorTarget.id)
-        logoManager.setEditorOpen(false)
-        logoManager.addFiles([editedFile])
-    }
-
-    const handleBannerEditorComplete = (editedFile: File) => {
-        if (bannerManager.editorTarget) bannerManager.removeItem(bannerManager.editorTarget.id)
-        bannerManager.setEditorOpen(false)
-        bannerManager.addFiles([editedFile])
-    }
-
-    const handleOpenLogoEditor = (itemId: string) => {
-        const item = logoManager.items.find((i) => i.id === itemId)
-        if (item?.file) logoManager.openEditor(itemId)
-    }
-
-    const handleOpenBannerEditor = (itemId: string) => {
-        const item = bannerManager.items.find((i) => i.id === itemId)
-        if (item?.file) bannerManager.openEditor(itemId)
-    }
-
     return (
         <div className="flex flex-col gap-4 p-4">
             <div className="grid grid-cols-2 gap-3">
@@ -94,7 +72,7 @@ export function StoreMediaStep() {
                         <MediaGrid
                             items={logoManager.items}
                             onRemove={logoManager.removeItem}
-                            onEdit={handleOpenLogoEditor}
+                            onEdit={(itemId) => void logoManager.openEditor(itemId)}
                             onReorder={logoManager.reorder}
                             onSetPrimary={logoManager.setPrimary}
                             columns={1}
@@ -124,7 +102,7 @@ export function StoreMediaStep() {
                         <MediaGrid
                             items={bannerManager.items}
                             onRemove={bannerManager.removeItem}
-                            onEdit={handleOpenBannerEditor}
+                            onEdit={(itemId) => void bannerManager.openEditor(itemId)}
                             onReorder={bannerManager.reorder}
                             onSetPrimary={bannerManager.setPrimary}
                             columns={1}
@@ -145,31 +123,9 @@ export function StoreMediaStep() {
                 </div>
             </div>
 
-            {/* Logo editor */}
-            {logoManager.editorTarget?.file && (
-                <ImageEditorDialog
-                    open={logoManager.editorOpen}
-                    onOpenChange={logoManager.setEditorOpen}
-                    imageFile={logoManager.editorTarget.file}
-                    onEditComplete={handleLogoEditorComplete}
-                    aspectRatio={LOGO_CONFIG.aspectRatio}
-                    enableCrop
-                    enableBackgroundRemoval
-                />
-            )}
-
-            {/* Banner editor */}
-            {bannerManager.editorTarget?.file && (
-                <ImageEditorDialog
-                    open={bannerManager.editorOpen}
-                    onOpenChange={bannerManager.setEditorOpen}
-                    imageFile={bannerManager.editorTarget.file}
-                    onEditComplete={handleBannerEditorComplete}
-                    aspectRatio={BANNER_CONFIG.aspectRatio}
-                    enableCrop
-                    enableBackgroundRemoval={false}
-                />
-            )}
+            {/* Editors: the logo can have its background removed, the banner cannot */}
+            <MediaManagerDialogs manager={logoManager} mediaConfig={LOGO_CONFIG} />
+            <MediaManagerDialogs manager={bannerManager} mediaConfig={BANNER_CONFIG} enableBackgroundRemoval={false} />
         </div>
     )
 }

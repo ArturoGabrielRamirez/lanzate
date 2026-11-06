@@ -25,6 +25,7 @@ export function CheckoutBranchSection({
   selectedFulfillmentType,
   onBranchSelect,
   onFulfillmentSelect,
+  selectionChanged,
   branchIdError,
   fulfillmentTypeError,
 }: CheckoutBranchSectionProps) {
@@ -47,6 +48,11 @@ export function CheckoutBranchSection({
           {allBranchesDisabled && (
             <p className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm font-medium text-destructive">
               {t('branch.allDisabled')}
+            </p>
+          )}
+          {selectionChanged && !allBranchesDisabled && (
+            <p role="status" className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm" style={{ color: 'var(--sf-text)' }}>
+              {t('branch.selectionChanged')}
             </p>
           )}
           <TooltipProvider>

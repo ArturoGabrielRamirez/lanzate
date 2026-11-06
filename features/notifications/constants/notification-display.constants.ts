@@ -1,7 +1,9 @@
 import {
+  BadgeCheck,
   Ban,
   CheckCircle2,
   ClipboardList,
+  CreditCard,
   Package,
   RefreshCw,
   ShoppingCart,
@@ -10,6 +12,7 @@ import {
   Undo2,
   UserCheck,
   UserX,
+  WifiOff,
   XCircle,
   type LucideIcon,
 } from 'lucide-react';
@@ -37,4 +40,10 @@ export const NOTIFICATION_DISPLAY: Record<NotificationType, { icon: LucideIcon; 
   PRODUCT_CREATED: { icon: Package, variant: 'info' },
   BATCH_ADJUSTMENT_SUBMITTED: { icon: ClipboardList, variant: 'warning' },
   BATCH_ADJUSTMENT_APPROVED: { icon: CheckCircle2, variant: 'success' },
+  BATCH_ADJUSTMENT_REJECTED: { icon: XCircle, variant: 'destructive' },
+  ORDER_EXPIRED_UNITS: { icon: Package, variant: 'warning' },
+  ORDER_OFFLINE_WARNINGS: { icon: WifiOff, variant: 'warning' },
+  ORDER_PAYMENT_ISSUE: { icon: CreditCard, variant: 'warning' },
+  ORDER_PAID: { icon: BadgeCheck, variant: 'success' },
+  ORPHAN_POS_PAYMENT: { icon: CreditCard, variant: 'warning' },
 };

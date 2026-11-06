@@ -10,6 +10,7 @@ import { createSaleEventData } from '@/features/sale-events/data';
 import { createSaleEventSchema } from '@/features/sale-events/schemas';
 import type { CreateSaleEventInput } from '@/features/sale-events/schemas';
 import { validateSaleEventTargetsService } from '@/features/sale-events/services/validate-sale-event-targets.service';
+import { revalidateStorefront } from '@/features/storefront/services/revalidate-storefront.service';
 import { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data';
 import { isStoreOwnerPendingDeletionData } from '@/features/stores/data/is-store-owner-pending-deletion.data';
 
@@ -47,6 +48,7 @@ export async function createSaleEventAction(
     const event = await createSaleEventData(accessContext.store.id, { ...validatedData, ...targets });
 
     revalidatePath(`/stores/${subdomain}/products/promotions`);
+    await revalidateStorefront({ subdomain });
 
     return formatSuccess(SALE_EVENT_SUCCESS_MESSAGES.CREATED, {
       ...event,

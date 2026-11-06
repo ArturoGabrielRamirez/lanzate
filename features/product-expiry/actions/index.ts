@@ -2,6 +2,10 @@ export { createBatchAction } from '@/features/product-expiry/actions/create-batc
 export { getBatchesByProductAction } from '@/features/product-expiry/actions/get-batches-by-product.action';
 export { getBatchesByStoreAction } from '@/features/product-expiry/actions/get-batches-by-store.action';
 export { getBatchAdjustmentsByStoreAction } from '@/features/product-expiry/actions/get-batch-adjustments-by-store.action';
+export { getTrackedExpiryProductsAction } from '@/features/product-expiry/actions/get-tracked-expiry-products.action';
+export { getUntrackedExpiryProductsAction } from '@/features/product-expiry/actions/get-untracked-expiry-products.action';
+export { countUntrackedExpiryProductsAction } from '@/features/product-expiry/actions/count-untracked-expiry-products.action';
+export { getPendingBatchAdjustmentsCountAction } from '@/features/product-expiry/actions/get-pending-batch-adjustments-count.action';
 export { getNearestExpiryBatchAction } from '@/features/product-expiry/actions/get-nearest-expiry-batch.action';
 export { reportBatchForReviewAction } from '@/features/product-expiry/actions/report-batch-for-review.action';
 export { updateBatchAdjustmentReportAction } from '@/features/product-expiry/actions/update-batch-adjustment-report.action';
@@ -9,3 +13,7 @@ export { approveBatchAdjustmentAction } from '@/features/product-expiry/actions/
 export { handleEnableExpiryTrackingAction } from '@/features/product-expiry/actions/handle-enable-expiry-tracking.action';
 export { handleDisableExpiryTrackingAction } from '@/features/product-expiry/actions/handle-disable-expiry-tracking.action';
 export { handleUpdateExpiryAlertDaysAction } from '@/features/product-expiry/actions/handle-update-expiry-alert-days.action';
+export { declareUntrackedStockAction } from '@/features/product-expiry/actions/declare-untracked-stock.action';
+export { reconcileStockToLotsAction } from '@/features/product-expiry/actions/reconcile-stock-to-lots.action';
+export { rejectBatchAdjustmentAction } from '@/features/product-expiry/actions/reject-batch-adjustment.action';
+export { withdrawBatchReportAction } from '@/features/product-expiry/actions/withdraw-batch-report.action';

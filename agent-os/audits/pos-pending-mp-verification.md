@@ -1,6 +1,6 @@
 # Pendiente — Verificar los pagos de Mercado Pago del POS
 
-Guía general: `agent-os/audits/pos-money-integrity-plan.md` (pendientes sueltos, "Mercado Pago") · Estado: **implementado (2026-10-28), A–D hechos. Pregunta 3 (aviso del webhook por pago huérfano) sigue sin decidirse — no implementada.**
+Guía general: `agent-os/audits/pos-money-integrity-plan.md` (pendientes sueltos, "Mercado Pago") · Estado: **implementado (2026-10-28), A–D hechos. Pregunta 3 (aviso del webhook por pago huérfano) decidida (2026-11-01) e implementada (2026-11-04, `agent-os/audits/sales-c3-orphan-pos-payment-notice.md`).**
 
 ## Objetivo
 
@@ -160,7 +160,7 @@ Con el vencimiento esto casi no pasa, pero puede pasar justo en el límite: el c
 - **(a) El webhook lo detecta y avisa al dueño.** Un pago con el prefijo `pos:` que no corresponde a ninguna venta genera una notificación: "Entró un pago de Mercado Pago de $X sin venta asociada". Usa el sistema de notificaciones que ya existe.
 - **(b) No se hace nada.** El dueño lo ve en su cuenta de MP.
 - **Recomiendo (a).** Es chico, y es la única forma de que no quede plata sin explicar.
-- **Sin decidir — no implementada.**
+- **Decidido (2026-11-01) e implementado (2026-11-04):** opción (a), hecha en la conciliación programada (`reconcile-mp-payments`), no en el webhook. Ver `agent-os/audits/sales-c3-orphan-pos-payment-notice.md`.
 
 ---
 
@@ -211,6 +211,6 @@ Ya estaba (sesión anterior): la preferencia se crea con `expires` + `expiration
 | `features/sales/constants/messages.ts`, `messages/es.json`, `messages/en.json` | mensajes nuevos |
 
 ### Pendiente real
-- **Pregunta 3** (aviso del webhook por un pago `pos:` sin venta asociada): sin decidir, no implementada.
+- **Pregunta 3** (aviso del webhook por un pago `pos:` sin venta asociada): decidida e implementada (2026-11-04) en la conciliación, no en el webhook — ver `agent-os/audits/sales-c3-orphan-pos-payment-notice.md`.
 - **Punto 1(b)** (cajero escribe el número de operación a mano): no hace falta, (a) + "Transferencias recibidas" ya cubre el caso con más contexto que un número tipeado.
 - El bug de Bun + Prisma 7 en `afterAll` después de una transacción revertida (ver "Tests" arriba) no es de esta feature — vale la pena investigarlo aparte si se repite en otros tests nuevos.

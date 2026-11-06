@@ -1,9 +1,9 @@
 "use client";
 
 import { OrderPaymentMethod } from "@prisma/client";
-import { HelpCircle, Info, Plus, Settings2, Trash2 } from "lucide-react";
+import { AlertTriangle, HelpCircle, Info, Plus, Settings2, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { BaseSurface } from "@/features/global/components/base-surface/base-surface";
@@ -12,21 +12,24 @@ import { CancelButton } from "@/features/global/components/button/cancel-button"
 import { InputField } from "@/features/global/components/form";
 import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
 import { Switch } from "@/features/shadcn/components/ui/switch";
+import { getStoreMpConnectedAction } from "@/features/stores/actions/get-store-mp-connected.action";
 import { AliasPill } from "@/features/stores/components/alias-pill";
 import { useCreateBranchContext } from "@/features/stores/components/create-branch-form/create-branch-provider";
 import { PaymentMethodConfigDialog } from "@/features/stores/components/create-branch-form/payment-method-config-dialog";
 import { MissingConfigBadge } from "@/features/stores/components/missing-config-badge";
 import { METHOD_META } from "@/features/stores/constants/branch-payment-methods.constants";
-import type { BranchPaymentMethodConfig } from "@/features/stores/types/branch-payment-methods.types";
+import type { BranchPaymentMethodConfig, PaymentMethodsStepProps } from "@/features/stores/types/branch-payment-methods.types";
 import {
     buildInitialState,
     getKey,
+    getMissingCollectionData,
     isMissingRequired,
     newCustomMethod,
 } from "@/features/stores/utils/branch-payment-methods.utils";
 
-export function PaymentMethodsStep() {
+export function PaymentMethodsStep({ storeId }: PaymentMethodsStepProps) {
     const t = useTranslations("store.create.branch.steps.paymentMethods");
+    const tRoot = useTranslations();
     const { values, setValues, setStepValid } = useCreateBranchContext();
 
     const [methods, setMethods] = useState<BranchPaymentMethodConfig[]>(
@@ -35,8 +38,27 @@ export function PaymentMethodsStep() {
     const [configOpen, setConfigOpen] = useState<string | null>(null);
     const [addingName, setAddingName] = useState<string | null>(null);
 
+    // undefined until known — getMissingCollectionData gives MP the benefit of the doubt
+    const [isMpConnected, setIsMpConnected] = useState<boolean | undefined>(undefined);
+    useEffect(() => {
+        if (!storeId) return;
+        let cancelled = false;
+        getStoreMpConnectedAction(storeId).then((result) => {
+            if (!cancelled && !result.hasError) setIsMpConnected(result.payload ?? undefined);
+        }).catch(() => { });
+        return () => { cancelled = true; };
+    }, [storeId]);
+
+    // An enabled method that can't be charged makes the step invalid (M21),
+    // the same rule updateBranchPaymentMethodsAction enforces
+    const firstMissing = methods
+        .filter((m) => m.isEnabled)
+        .map((m) => getMissingCollectionData(m, { isMpConnected }))
+        .find((missing) => missing !== null) ?? null;
+    const isValid = firstMissing === null;
+
     const { control } = useForm({ defaultValues: {} });
-    useFormStepSync(control, true, 6, () => { }, setStepValid);
+    useFormStepSync(control, isValid, 6, () => { }, setStepValid);
 
     const sync = useCallback((next: BranchPaymentMethodConfig[]) => {
         setMethods(next);
@@ -191,6 +213,13 @@ export function PaymentMethodsStep() {
                 </div>
             )}
 
+            {firstMissing && (
+                <BaseSurface variant="warning" padding="sm" rounded="none" className="flex items-start gap-2 text-xs" data-testid="payment-methods-missing-data">
+                    <AlertTriangle className="mt-0.5 size-3.5 shrink-0 text-yellow-600 dark:text-yellow-400" />
+                    <span>{tRoot(firstMissing)}</span>
+                </BaseSurface>
+            )}
+
             <BaseSurface variant="muted" padding="sm" rounded="none" className="flex items-start gap-2 text-xs text-muted-foreground">
                 <Info className="mt-0.5 size-3.5 shrink-0" />
                 <span>{t("aliasTip")}</span>
@@ -200,6 +229,7 @@ export function PaymentMethodsStep() {
                 <PaymentMethodConfigDialog
                     open={true}
                     config={openConfig}
+                    isMpConnected={isMpConnected}
                     onSave={(updated) => {
                         updateMethod(configOpen!, updated);
                         setConfigOpen(null);

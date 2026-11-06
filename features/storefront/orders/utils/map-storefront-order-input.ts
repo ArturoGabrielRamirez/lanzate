@@ -7,8 +7,9 @@ import type { CreateStorefrontOrderInput } from '@/features/storefront/orders/ty
  * Turns the checkout input into the input of the single sale transaction
  * (createOrderTransaction, point 12): an online order is a RESERVED sale with
  * no payments. Prices are never taken from the buyer — `price` is a reference
- * field the server ignores; expectedUnitPrice / expectedTotal only let it
- * detect that a campaign ended or a price changed.
+ * field the server ignores; expectedUnitPrice / expectedTotal /
+ * expectedSurchargeTotal only let it detect that a campaign ended, a price
+ * changed or the chosen method's surcharge changed (M22).
  */
 export function mapStorefrontOrderInput(input: CreateStorefrontOrderInput): OrderCreationInput {
   const { fulfillment } = input
@@ -22,6 +23,7 @@ export function mapStorefrontOrderInput(input: CreateStorefrontOrderInput): Orde
       quantity: item.quantity,
       price: 0,
       expectedUnitPrice: item.expectedUnitPrice,
+      expectedSaleEventIds: item.expectedSaleEventIds,
       expectedSaleEventId: item.expectedSaleEventId,
     })),
     clientReferenceId: input.clientReferenceId,
@@ -29,6 +31,7 @@ export function mapStorefrontOrderInput(input: CreateStorefrontOrderInput): Orde
     customerEmail: input.customerEmail,
     customerPhone: input.customerPhone,
     expectedTotal: input.expectedTotal,
+    expectedSurchargeTotal: input.expectedSurchargeTotal,
     storefrontPaymentMethodId: input.paymentMethodId,
     checkoutMode: 'RESERVED',
     payments: [],

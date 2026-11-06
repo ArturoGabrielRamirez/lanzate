@@ -1,3 +1,4 @@
+import { GrainOverlay } from "@/features/global/components/grain-overlay"
 import { cn } from "@/features/shadcn/utils/cn"
 
 import type { ComponentPropsWithoutRef, ReactNode } from "react"
@@ -12,6 +13,8 @@ interface IndustrialCardProps extends Omit<ComponentPropsWithoutRef<"div">, "cla
   hover?: boolean
   /** Adds cursor-pointer + press feedback, for cards that are themselves a single click target. */
   interactive?: boolean
+  /** Lays the film-grain texture over the card, as on the BaseCard surfaces (see GrainOverlay). */
+  grainy?: boolean
   className?: string
   contentClassName?: string
 }
@@ -28,6 +31,7 @@ export function IndustrialCard({
   rev,
   hover,
   interactive,
+  grainy,
   className,
   contentClassName,
   ...props
@@ -42,6 +46,7 @@ export function IndustrialCard({
       )}
       {...props}
     >
+      {grainy && <GrainOverlay />}
       <span aria-hidden="true" className="absolute -top-px -left-px z-10 h-2 w-2 border-t border-l border-primary/60" />
       <span aria-hidden="true" className="absolute -top-px -right-px z-10 h-2 w-2 border-t border-r border-primary/60" />
       <span aria-hidden="true" className="absolute -bottom-px -left-px z-10 h-2 w-2 border-b border-l border-primary/60" />

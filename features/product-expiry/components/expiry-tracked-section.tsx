@@ -22,12 +22,15 @@ import { Item } from '@/features/global/components/item/item';
 import { NumberStepper } from '@/features/global/components/number-stepper/number-stepper';
 import { handleDisableExpiryTrackingAction } from '@/features/product-expiry/actions/handle-disable-expiry-tracking.action';
 import { handleUpdateExpiryAlertDaysAction } from '@/features/product-expiry/actions/handle-update-expiry-alert-days.action';
+import { BatchReportChip } from '@/features/product-expiry/components/batch-report-chip';
+import { BatchReportHint } from '@/features/product-expiry/components/batch-report-hint';
 import { BatchRowActions } from '@/features/product-expiry/components/batch-row-actions';
 import { CreateBatchDialog } from '@/features/product-expiry/components/create-batch-dialog';
 import { ExpiryTrackedColumnHeader } from '@/features/product-expiry/components/expiry-tracked-column-header';
 import { RecentReportsDialog } from '@/features/product-expiry/components/recent-reports-dialog';
+import { StockLotGapsPanel } from '@/features/product-expiry/components/stock-lot-gaps-panel';
 import { DEFAULT_EXPIRY_THRESHOLD_DAYS, EXPIRY_ALERT_DAYS_MAX, EXPIRY_ALERT_DAYS_MIN, EXPIRY_TRACKED_ROW_GRID_CLASSNAME, STATUS_BADGE_VARIANT, STATUS_LEFT_BORDER } from '@/features/product-expiry/constants';
-import type { AlertDaysEditorProps, BatchSubRowProps, ExpiryStatus, ExpiryTrackedSectionProps, TrackedProductRow } from '@/features/product-expiry/types';
+import type { AlertDaysEditorProps, BatchSubRowProps, ExpiryStatusBadgeProps, ExpiryTrackedSectionProps, TrackedProductCardRowProps, TrackedProductRow } from '@/features/product-expiry/types';
 import { getVariantDisplayLabel } from '@/features/product-expiry/utils/get-variant-display-label';
 import {
   DropDrawer,
@@ -41,7 +44,7 @@ import {
 import { cn } from '@/features/shadcn/utils/cn';
 import { Link } from '@/i18n/navigation';
 
-function ExpiryStatusBadge({ status }: { status: ExpiryStatus }) {
+function ExpiryStatusBadge({ status }: ExpiryStatusBadgeProps) {
   const t = useTranslations('store.productExpiry.trackedSection.statusLabels');
   return (
     <Badge variant={STATUS_BADGE_VARIANT[status]} size="sm" className="gap-1">
@@ -98,7 +101,10 @@ function BatchSubRow({ batch, storeId, subdomain, isOwnerOrAdmin }: BatchSubRowP
         {batch.branchName}
       </td>
       <td className="py-2 px-2">
-        <ExpiryStatusBadge status={batch.expiryStatus} />
+        <div className="flex flex-wrap items-center gap-1">
+          <ExpiryStatusBadge status={batch.expiryStatus} />
+          <BatchReportChip batch={batch} />
+        </div>
       </td>
       <td className="py-2 px-2 text-right">
         <BatchRowActions
@@ -130,26 +136,34 @@ function BatchItemRow({ batch, storeId, subdomain, isOwnerOrAdmin }: BatchSubRow
     </>
   );
 
+  // On a phone the actions have their own line under the batch (a button needs the width), with the
+  // sentence that says what to do
   return (
-    <Item
-      layout="horizontal"
-      size="sm"
-      padding="md"
-      rounded="none"
-      label={title}
-      description={`${batch.branchName} · ${batch.quantity} u. · ${dateLabel}`}
-      suffix={
-        <div className="flex items-center gap-1.5">
-          <ExpiryStatusBadge status={batch.expiryStatus} />
-          <BatchRowActions
-            batch={batch}
-            storeId={storeId}
-            subdomain={subdomain}
-            isOwnerOrAdmin={isOwnerOrAdmin}
-          />
-        </div>
-      }
-    />
+    <div>
+      <Item
+        layout="horizontal"
+        size="sm"
+        padding="md"
+        rounded="none"
+        label={title}
+        description={`${batch.branchName} · ${batch.quantity} u. · ${dateLabel}`}
+        suffix={
+          <div className="flex flex-wrap items-center justify-end gap-1.5">
+            <ExpiryStatusBadge status={batch.expiryStatus} />
+            <BatchReportChip batch={batch} />
+          </div>
+        }
+      />
+      <div className="flex flex-col gap-2 px-3 pb-3 empty:hidden">
+        <BatchReportHint batch={batch} />
+        <BatchRowActions
+          batch={batch}
+          storeId={storeId}
+          subdomain={subdomain}
+          isOwnerOrAdmin={isOwnerOrAdmin}
+        />
+      </div>
+    </div>
   );
 }
 
@@ -224,17 +238,24 @@ function AlertDaysEditor({ productId, subdomain, currentDays }: AlertDaysEditorP
   );
 }
 
+/** "Desfase": stock and lots of this product don't match somewhere (bloque 2). */
+function StockGapBadge({ product }: { product: TrackedProductRow }) {
+  const t = useTranslations('store.productExpiry.stockGaps');
+  if (product.stockGaps.length === 0) return null;
+  return (
+    <Badge variant="warning" size="sm" tooltip={t('badgeTooltip')}>
+      {t('badge')}
+    </Badge>
+  );
+}
+
 function TrackedProductCardRow({
   product,
   subdomain,
   isOwnerOrAdmin,
+  canManageStock,
   onAddBatch,
-}: {
-  product: TrackedProductRow;
-  subdomain: string;
-  isOwnerOrAdmin: boolean;
-  onAddBatch: (product: TrackedProductRow) => void;
-}) {
+}: TrackedProductCardRowProps) {
   const t = useTranslations('store.productExpiry.trackedSection');
   const [expanded, setExpanded] = useState(true);
 
@@ -308,6 +329,7 @@ function TrackedProductCardRow({
               currentDays={product.expiryAlertDaysOverride}
             />
             <ExpiryStatusBadge status={product.worstStatus} />
+            <StockGapBadge product={product} />
           </div>
         }
       />
@@ -316,8 +338,9 @@ function TrackedProductCardRow({
         <span className="text-sm text-muted-foreground tabular-nums">{product.activeBatchCount}</span>
       </BaseCardContent>
 
-      <BaseCardContent className="hidden items-center justify-center md:flex">
+      <BaseCardContent className="hidden flex-col items-center justify-center gap-1 md:flex">
         <ExpiryStatusBadge status={product.worstStatus} />
+        <StockGapBadge product={product} />
       </BaseCardContent>
 
       <BaseCardContent className="hidden items-center justify-center xl:flex">
@@ -421,6 +444,8 @@ function TrackedProductCardRow({
             />
           </div>
 
+          <StockLotGapsPanel gaps={product.stockGaps} subdomain={subdomain} canManageStock={canManageStock} />
+
           {product.batches.length === 0 ? (
             <p className="py-3 text-xs text-muted-foreground italic">{t('noBatches')}</p>
           ) : (
@@ -461,7 +486,9 @@ function TrackedProductCardRow({
                       <th className="py-1.5 px-2 text-left font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
                         {t('subColumns.status')}
                       </th>
-                      <th className="py-1.5 px-2" />
+                      <th className="py-1.5 px-2 text-right font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                        {t('subColumns.actions')}
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
@@ -490,6 +517,8 @@ export function ExpiryTrackedSection({
   storeId,
   subdomain,
   isOwnerOrAdmin,
+  canManageStock,
+  pendingCount = 0,
 }: ExpiryTrackedSectionProps) {
   const t = useTranslations('store.productExpiry.trackedSection');
   const [search, setSearch] = useState('');
@@ -537,7 +566,7 @@ export function ExpiryTrackedSection({
           />
         </div>
 
-        <RecentReportsDialog subdomain={subdomain} isOwnerOrAdmin={isOwnerOrAdmin} />
+        <RecentReportsDialog subdomain={subdomain} isOwnerOrAdmin={isOwnerOrAdmin} pendingCount={pendingCount} />
       </div>
 
       {filtered.length === 0 ? (
@@ -559,6 +588,7 @@ export function ExpiryTrackedSection({
                   product={product}
                   subdomain={subdomain}
                   isOwnerOrAdmin={isOwnerOrAdmin}
+                  canManageStock={canManageStock}
                   onAddBatch={handleAddBatch}
                 />
               ))}

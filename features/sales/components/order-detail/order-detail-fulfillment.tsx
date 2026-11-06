@@ -18,7 +18,7 @@ import type { OrderDetailFulfillmentProps } from '@/features/sales/types/order-d
 import { fulfillmentStatusVariant, fulfillmentTypeIcon } from '@/features/sales/utils/fulfillment-display';
 import { containerVariants, itemVariants } from '@/features/sales/utils/order-detail-list-animations';
 
-export function OrderDetailFulfillment({ fulfillments, subdomain }: OrderDetailFulfillmentProps) {
+export function OrderDetailFulfillment({ fulfillments, subdomain, canUndoHandover }: OrderDetailFulfillmentProps) {
   const t = useTranslations('orders');
 
   const mainFulfillment = fulfillments[0];
@@ -28,6 +28,14 @@ export function OrderDetailFulfillment({ fulfillments, subdomain }: OrderDetailF
     !!mainFulfillment &&
     mainFulfillment.status !== 'COMPLETED' &&
     mainFulfillment.status !== 'CANCELLED';
+
+  // DIGITAL's COMPLETED is "available", not "nothing left to do" — "Revocar
+  // acceso" acts on exactly that state (M29 resto, opción b). canUndoHandover
+  // alone isn't enough to keep the footer visible here: DIGITAL never
+  // qualifies for "deshacer entrega" (getHandoverUndoBlockerData excludes it).
+  const digitalRevocable =
+    mainFulfillment?.type === 'DIGITAL' &&
+    (mainFulfillment.digitalStatus === 'AVAILABLE' || mainFulfillment.digitalStatus === 'DELIVERED');
 
   // If all fulfillments share the same type, we use that type for the card title
   const firstType = mainFulfillment?.type;
@@ -106,7 +114,7 @@ export function OrderDetailFulfillment({ fulfillments, subdomain }: OrderDetailF
           </motion.div>
         )}
       </BaseCardContent>
-      {mainFulfillment && mainFulfillment.status !== 'COMPLETED' && (
+      {mainFulfillment && (mainFulfillment.status !== 'COMPLETED' || canUndoHandover || digitalRevocable) && (
         <BaseCardFooter align="end">
           <FulfillmentActionButtons
             orderId={mainFulfillment.orderId}
@@ -117,7 +125,9 @@ export function OrderDetailFulfillment({ fulfillments, subdomain }: OrderDetailF
               deliveryStatus: mainFulfillment.deliveryStatus,
               pickupStatus: mainFulfillment.pickupStatus,
               digitalStatus: mainFulfillment.digitalStatus,
+              completedAt: mainFulfillment.completedAt,
             }}
+            canUndoHandover={canUndoHandover}
           />
         </BaseCardFooter>
       )}

@@ -14,6 +14,7 @@ import { useState, useCallback, useEffect } from 'react'
 
 import { CART_MAX_QUANTITY, CART_STORAGE_KEY_PREFIX } from '@/features/storefront/constants'
 import type { CartItem, CartMutations, CartPriceSync, CartState } from '@/features/storefront/types/cart.types'
+import { applyCartPriceSync } from '@/features/storefront/utils/apply-cart-price-sync'
 
 const INITIAL_CART_STATE: CartState = {
   items: [],
@@ -60,6 +61,7 @@ export function useCartStorage(storeId: string): CartState & CartMutations {
     (updater: (prev: CartState) => CartState) => {
       setCartState((prev) => {
         const next = updater(prev)
+        if (next === prev) return prev
         writeToStorage(storageKey, next)
         return next
       })
@@ -152,23 +154,10 @@ export function useCartStorage(storeId: string): CartState & CartMutations {
 
   const syncItemPrices = useCallback(
     (updates: CartPriceSync[]) => {
-      if (updates.length === 0) return
-      const updatesByVariant = new Map(updates.map((u) => [u.variantId, u]))
-
-      updateState((prev) => ({
-        ...prev,
-        items: prev.items.map((item) => {
-          const update = updatesByVariant.get(item.variantId)
-          if (!update) return item
-          return {
-            ...item,
-            unitPrice: update.unitPrice,
-            listPrice: update.listPrice,
-            eventName: update.eventName,
-            saleEventId: update.saleEventId,
-          }
-        }),
-      }))
+      updateState((prev) => {
+        const items = applyCartPriceSync(prev.items, updates)
+        return items === prev.items ? prev : { ...prev, items }
+      })
     },
     [updateState]
   )

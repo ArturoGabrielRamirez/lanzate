@@ -1,7 +1,13 @@
+import { Prisma } from '@prisma/client'
+
+import { ORDER_ERROR_MESSAGES } from '@/features/sales/constants/messages'
+import { lockOrderForUpdateData } from '@/features/sales/data/lock-order-for-update.data'
 import { recalculateOrderPaymentStatus } from '@/features/sales/data/recalculate-order-payment-status.data'
 import { refreshOrderSurchargeData } from '@/features/sales/data/refresh-order-surcharge.data'
+import { sumSucceededOrderRefundsData } from '@/features/sales/data/sum-succeeded-order-refunds.data'
 import type { VoidOrderPaymentDataInput, VoidOrderPaymentDataResult } from '@/features/sales/types/order-creation.types'
 import { createOrderEventData } from '@/features/sales/utils/create-order-event-data'
+import { PosOrderError } from '@/features/sales/utils/pos-order-error'
 
 /**
  * Void Order Payment (data layer)
@@ -11,30 +17,52 @@ import { createOrderEventData } from '@/features/sales/utils/create-order-event-
  *
  * Does NOT reverse inventory — assumes items were already prepared or delivered.
  * Must be called inside a prisma.$transaction.
+ *
+ * The order is locked first (M4), like charging, cancelling, refunding and
+ * handing over: a void racing a payment or a handover is serialized instead of
+ * both reading a stale snapshot. A refund already given back must stay covered
+ * by what's still charged (refunds belong to the order, not to a payment, M20),
+ * so voiding the payment it came out of is rejected if that would give the
+ * money back twice.
  */
 export async function voidOrderPaymentData(
   input: VoidOrderPaymentDataInput
 ): Promise<VoidOrderPaymentDataResult> {
   const { tx, orderId, paymentId, actorUserId } = input
 
+  await lockOrderForUpdateData(tx, orderId)
+
   const payment = await tx.orderPayment.findUnique({
     where: { id: paymentId },
     select: { id: true, status: true, method: true, amount: true, orderId: true },
   })
 
-  if (!payment) throw new Error(`Payment not found: ${paymentId}`)
-  if (payment.orderId !== orderId) throw new Error(`Payment ${paymentId} does not belong to order ${orderId}`)
-  if (payment.status !== 'CAPTURED') throw new Error(`Only CAPTURED payments can be voided. Current status: ${payment.status}`)
-  if (payment.method === 'MERCADOPAGO') throw new Error('MercadoPago payments cannot be voided manually')
+  if (!payment) throw new Error(ORDER_ERROR_MESSAGES.NOT_FOUND)
+  if (payment.orderId !== orderId) throw new Error(ORDER_ERROR_MESSAGES.NOT_FOUND)
+  if (payment.status !== 'CAPTURED') throw new PosOrderError(ORDER_ERROR_MESSAGES.PAYMENT_ALREADY_VOIDED)
+  if (payment.method === 'MERCADOPAGO') throw new PosOrderError(ORDER_ERROR_MESSAGES.PAYMENT_NOT_VOIDABLE)
 
   const order = await tx.order.findUnique({
     where: { id: orderId },
-    select: { lifecycleStatus: true, paymentStatus: true },
+    select: { lifecycleStatus: true, paymentStatus: true, paidTotal: true },
   })
 
-  if (!order) throw new Error(`Order not found: ${orderId}`)
+  if (!order) throw new Error(ORDER_ERROR_MESSAGES.NOT_FOUND)
   if (order.lifecycleStatus === 'CANCELLED' || order.lifecycleStatus === 'COMPLETED') {
-    throw new Error(`Cannot void payment on a ${order.lifecycleStatus} order`)
+    throw new PosOrderError(ORDER_ERROR_MESSAGES.PAYMENT_VOID_ORDER_CLOSED)
+  }
+
+  // What's left captured without this payment must still cover what was
+  // already refunded — refunds are checked against payments, not paidTotal,
+  // so this doesn't depend on paidTotal being up to date
+  const otherCaptured = await tx.orderPayment.aggregate({
+    where: { orderId, status: 'CAPTURED', id: { not: paymentId } },
+    _sum: { amount: true },
+  })
+  const remainingPaid = otherCaptured._sum.amount ?? new Prisma.Decimal(0)
+  const refunded = await sumSucceededOrderRefundsData(tx, orderId, { includePending: true })
+  if (remainingPaid.lessThan(refunded)) {
+    throw new PosOrderError(ORDER_ERROR_MESSAGES.PAYMENT_VOID_REFUNDED, { amount: refunded.toNumber() })
   }
 
   const previousPaymentStatus = order.paymentStatus
@@ -48,11 +76,12 @@ export async function voidOrderPaymentData(
   await refreshOrderSurchargeData({ tx, orderId, actorUserId })
 
   const newPaymentStatus = await recalculateOrderPaymentStatus(tx, orderId)
+  const after = await tx.order.findUniqueOrThrow({ where: { id: orderId }, select: { paidTotal: true } })
 
   const eventData = createOrderEventData(orderId, actorUserId, {
     eventType: 'PAYMENT_UPDATED',
-    from: { paymentStatus: previousPaymentStatus, paidTotal: 0 },
-    to: { paymentStatus: newPaymentStatus, paidTotal: 0 },
+    from: { paymentStatus: previousPaymentStatus, paidTotal: order.paidTotal.toNumber() },
+    to: { paymentStatus: newPaymentStatus, paidTotal: after.paidTotal.toNumber() },
   })
   await tx.orderEvent.create({ data: eventData })
 

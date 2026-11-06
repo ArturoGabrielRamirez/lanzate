@@ -23,6 +23,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
+import { formatDateInTimeZone } from '@/features/global/utils/time-zone';
 import { updateSaleEventAction } from '@/features/sale-events/actions/update-sale-event.action';
 import { SaleEventForm } from '@/features/sale-events/components/sale-event-form';
 import { SALE_EVENT_ERROR_MESSAGES, SALE_EVENT_SUCCESS_MESSAGES } from '@/features/sale-events/constants';
@@ -91,7 +92,9 @@ export function EditSaleEventDialog({
 
   /**
    * Build default values from the existing event.
-   * Decimal fields are serialized to numbers, Date fields to Date objects.
+   * Decimal fields are serialized to numbers; startAt/endAt to the calendar
+   * date they fall on in Argentina (D6) — the form's date inputs show that,
+   * not the instant's UTC or browser-local date.
    */
   const defaultValues: Partial<CreateSaleEventInput> = {
     name: event.name,
@@ -99,9 +102,10 @@ export function EditSaleEventDialog({
     value: typeof event.value === 'object' && 'toNumber' in event.value
       ? (event.value as { toNumber: () => number }).toNumber()
       : (event.value as unknown as number),
+    combinable: event.combinable,
     scope: event.scope,
-    startAt: new Date(event.startAt),
-    endAt: event.endAt ? new Date(event.endAt) : undefined,
+    startAt: formatDateInTimeZone(new Date(event.startAt)),
+    endAt: event.endAt ? formatDateInTimeZone(new Date(event.endAt)) : undefined,
     productIds: event.saleEventProducts.map((sep) => sep.productId),
     variantIds: event.saleEventVariants.map((sev) => sev.variantId),
   };

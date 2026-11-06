@@ -4,7 +4,7 @@
  * 'refunded'/'charged_back' are deliberately NOT handled here — they're not a
  * transaction-attempt outcome, they're a reversal that happens *after* a
  * payment already reached CAPTURED, and must be recorded as an OrderRefund
- * (see processMpOrderPaymentWebhookService) instead of overwriting
+ * (see applyMpPaymentToOrderService) instead of overwriting
  * OrderPayment.status — recalculateOrderPaymentStatus sums payments that are
  * still `status: CAPTURED`, so flipping it away from CAPTURED here would
  * silently drop that payment out of "total ever paid" instead of reflecting
@@ -28,7 +28,7 @@ export function mapMpStatusToOrderPaymentStatus(
     case 'refunded':
     case 'charged_back':
       throw new Error(
-        `mapMpStatusToOrderPaymentStatus: '${mpStatus}' must be handled by the caller before reaching this mapper — see processMpOrderPaymentWebhookService`
+        `mapMpStatusToOrderPaymentStatus: '${mpStatus}' must be handled by the caller before reaching this mapper — see applyMpPaymentToOrderService`
       )
     case 'rejected':
     default:

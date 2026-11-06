@@ -1,6 +1,6 @@
-import { render, cleanup, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
 
+import { render, cleanup, waitFor } from '@/__tests__/helpers/render-with-intl';
 import { PrivateHeaderNavScrollContainer } from '@/features/layout/components/private-header-nav-scroll-container';
 
 afterEach(() => {
@@ -44,7 +44,7 @@ describe('PrivateHeaderNavScrollContainer', () => {
     expect(inner?.className.includes('backdrop-blur-sm')).toBe(false);
   });
 
-  it('applies background/blur once scrolled past 64px', async () => {
+  it('keeps no background or blur once scrolled: the solid fill lives on PrivateHeaderShell', async () => {
     const { container } = render(
       <PrivateHeaderNavScrollContainer>
         <div>Child</div>
@@ -54,12 +54,12 @@ describe('PrivateHeaderNavScrollContainer', () => {
     setScrollY(100);
     window.dispatchEvent(new Event('scroll'));
 
-    const nav = container.querySelector('nav');
-    const inner = nav?.firstElementChild as HTMLElement | null;
-
+    // Give a scroll listener, if there were one, time to run
     await waitFor(() => {
-      expect(inner?.className.includes('bg-background/20')).toBe(true);
-      expect(inner?.className.includes('backdrop-blur-sm')).toBe(true);
+      const inner = container.querySelector('nav')?.firstElementChild as HTMLElement | null;
+      expect(inner).toBeTruthy();
+      expect(inner?.className.includes('bg-background/20')).toBe(false);
+      expect(inner?.className.includes('backdrop-blur-sm')).toBe(false);
     });
   });
 });

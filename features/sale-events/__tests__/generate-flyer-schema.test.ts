@@ -91,6 +91,7 @@ describe('getSaleEventForFlyerData', () => {
       name: 'Test Event',
       storeId: 'store-001',
       saleEventProducts: [],
+      saleEventVariants: [],
       bundle: null,
       store: {
         id: 'store-001',

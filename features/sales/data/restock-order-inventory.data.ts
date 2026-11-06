@@ -2,7 +2,13 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 
 import type { PrismaTransactionClient } from '@/features/global/types'
 import { restockBatchInventory } from '@/features/product-expiry/utils/deduct-batch-inventory-fifo'
+import { isStockTracked } from '@/features/products/utils/is-stock-tracked'
+import { ORDER_ERROR_MESSAGES } from '@/features/sales/constants/messages'
+import { applyVariantInventoryDeltasData } from '@/features/sales/data/apply-variant-inventory-deltas.data'
+import { lockVariantInventoriesData } from '@/features/sales/data/lock-variant-inventories.data'
 import type { RestockOrderInventoryInput } from '@/features/sales/types'
+import { PosOrderError } from '@/features/sales/utils/pos-order-error'
+import { variantBranchKey } from '@/features/sales/utils/variant-branch-key'
 
 
 type Tx = PrismaTransactionClient | PrismaClient
@@ -17,18 +23,23 @@ type Tx = PrismaTransactionClient | PrismaClient
  *   when cancelled. "Already restocked" sums any prior CANCEL_RESTOCK or
  *   RETURN_RESTOCK of the item, so repeated refunds or refund + cancel never
  *   restock twice (docs/inventory-cancel-refund.md, hallazgos 1 y 2).
- * - Back to the branch the units were deducted at (read from the movement).
+ * - Back to the branch the units were deducted at (read from the movement) —
+ *   unless it was archived since (M12): then to `returnBranchId`, required.
  * - Products that track expiry: units go back to the lots they came from
  *   (restockBatchInventory, negative BatchConsumption rows), so stock keeps
  *   matching SUM(lots).
  *
  * Orders from before point 11 have SALE_DEDUCT movements without orderItemId;
  * their per-variant total is spread over the order's items of that variant.
+ *
+ * Round trips (audit A3): stock rows are created if missing, locked, updated
+ * and their movements written for all items at once; only expiry-tracked lots
+ * are restocked item by item.
  */
 export async function restockOrderInventoryData(
   input: RestockOrderInventoryInput & { tx: Tx }
 ): Promise<void> {
-  const { tx, orderId, items, createdByUserId, orderRefundId } = input
+  const { tx, orderId, items, createdByUserId, orderRefundId, returnBranchId } = input
   const movementType = orderRefundId ? 'RETURN_RESTOCK' : 'CANCEL_RESTOCK'
 
   const candidateItems = items.filter(
@@ -87,46 +98,76 @@ export async function restockOrderInventoryData(
   })
   const variantById = new Map(variants.map((v) => [v.id, v]))
 
-  // Sorted by variant to lock rows in the same order as deductOrderStockData
-  const sortedItems = [...candidateItems].sort((a, b) => a.variantId.localeCompare(b.variantId))
+  // What each item puts back, in variant order (the lock order every stock writer uses)
+  const restocks = [...candidateItems]
+    .sort((a, b) => a.variantId.localeCompare(b.variantId))
+    .flatMap((item) => {
+      const variant = variantById.get(item.variantId)
+      if (!variant || !isStockTracked({ productTrackInventory: variant.product.trackInventory, variantTrackInventory: variant.trackInventory })) return []
 
-  for (const item of sortedItems) {
-    const variant = variantById.get(item.variantId)
-    if (!variant || !(variant.product.trackInventory && variant.trackInventory)) continue
+      const deducted = deductedByItem.get(item.orderItemId)
+      if (!deducted) return []
 
-    const deducted = deductedByItem.get(item.orderItemId)
-    if (!deducted) continue
+      // `item.quantity` is what THIS call restocks (a refund may return part of a line),
+      // capped by what the sale deducted minus what earlier refunds/cancellations put back
+      const remaining = Math.min(item.quantity, deducted.quantity - (restockedByItem.get(item.orderItemId) ?? 0))
+      if (remaining <= 0) return []
 
-    const remaining = Math.min(item.quantity, deducted.quantity) - (restockedByItem.get(item.orderItemId) ?? 0)
-    if (remaining <= 0) continue
-
-    const branchId = deducted.branchId
-
-    await tx.$executeRaw(
-      Prisma.sql`SELECT 1 FROM variant_inventory WHERE variant_id = ${item.variantId} AND branch_id = ${branchId} FOR UPDATE`
-    )
-
-    await tx.variantInventory.upsert({
-      where: { variantId_branchId: { variantId: item.variantId, branchId } },
-      create: { variantId: item.variantId, branchId, quantity: remaining },
-      update: { quantity: { increment: remaining } },
+      return [{ item, branchId: deducted.branchId, archivedBranchId: null as string | null, remaining, tracksExpiry: variant.product.tracksExpiry }]
     })
 
-    if (variant.product.tracksExpiry) {
-      await restockBatchInventory({ orderItemId: item.orderItemId, quantity: remaining, tx: tx as PrismaTransactionClient })
+  if (restocks.length === 0) return
+
+  // Units deducted at a branch archived since (M12) don't go back there, where
+  // nobody can see or sell them: they go to the branch chosen in the refund
+  // dialog, and the movement remembers where the sale was
+  const archivedBranches = await tx.branch.findMany({
+    where: { id: { in: [...new Set(restocks.map((r) => r.branchId))] }, deletedAt: { not: null } },
+    select: { id: true },
+  })
+  if (archivedBranches.length > 0) {
+    if (!returnBranchId) throw new PosOrderError(ORDER_ERROR_MESSAGES.RETURN_BRANCH_REQUIRED)
+    const archivedIds = new Set(archivedBranches.map((b) => b.id))
+    for (const restock of restocks) {
+      if (!archivedIds.has(restock.branchId)) continue
+      restock.archivedBranchId = restock.branchId
+      restock.branchId = returnBranchId
     }
-
-    await tx.inventoryMovement.create({
-      data: {
-        variantId: item.variantId,
-        branchId,
-        type: movementType,
-        quantityDelta: remaining,
-        orderId,
-        orderItemId: item.orderItemId,
-        orderRefundId,
-        createdByUserId,
-      },
-    })
   }
+
+  const pairKeys = new Map<string, { variantId: string; branchId: string }>()
+  for (const { item, branchId } of restocks) pairKeys.set(variantBranchKey(item.variantId, branchId), { variantId: item.variantId, branchId })
+  const pairs = Array.from(pairKeys.values())
+
+  // A row deleted since the sale is recreated at 0 before locking, so the update below finds it
+  await tx.variantInventory.createMany({
+    data: pairs.map((pair) => ({ ...pair, quantity: 0 })),
+    skipDuplicates: true,
+  })
+  await lockVariantInventoriesData(tx, pairs)
+  await applyVariantInventoryDeltasData(
+    tx,
+    restocks.map(({ item, branchId, remaining }) => ({ variantId: item.variantId, branchId, delta: remaining })),
+  )
+
+  for (const { item, branchId, remaining, tracksExpiry } of restocks) {
+    if (tracksExpiry) {
+      // Only into lots that are at that branch now — units with no lot there stay as stock without a lot
+      await restockBatchInventory({ orderItemId: item.orderItemId, quantity: remaining, branchId, tx: tx as PrismaTransactionClient })
+    }
+  }
+
+  await tx.inventoryMovement.createMany({
+    data: restocks.map(({ item, branchId, archivedBranchId, remaining }) => ({
+      variantId: item.variantId,
+      branchId,
+      ...(archivedBranchId ? { metadata: { archivedBranchId } } : {}),
+      type: movementType,
+      quantityDelta: remaining,
+      orderId,
+      orderItemId: item.orderItemId,
+      orderRefundId,
+      createdByUserId,
+    })),
+  })
 }

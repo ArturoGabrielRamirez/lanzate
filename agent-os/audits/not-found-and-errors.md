@@ -42,3 +42,7 @@ La decisión de producto: ¿un empleado de la tienda debe ver un 403 claro o seg
 ## 5. Decisiones
 1. ¿403 para empleados sin permiso (recomendado) o se mantiene el 404?
 2. ¿Activamos `global-not-found` aun siendo experimental? Es la única forma de cubrir las URLs sin ruta con la interfaz de Lanzate.
+
+## 6. Decisiones tomadas (2026-10-30)
+1. **403 para empleados sin permiso: sí.** Como ya existía la pantalla `StoreAccessDenied` ("Sin acceso") en la mayoría de las secciones, no hace falta el `forbidden()` experimental de Next (`authInterrupts`). La rama `feature/permission-denied-coverage` la lleva a las cuatro pantallas que faltaban (lista de productos, detalle de sucursal, ajustes legales y cuenta de MercadoPago).
+2. **URLs sin ruta: `app/not-found.tsx` estable** (no `global-not-found`, que es experimental), envuelto con `NextIntlClientProvider`. Va en `feature/not-found-unmatched-urls`, junto con `(print)`.

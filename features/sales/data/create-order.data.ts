@@ -31,21 +31,12 @@ export async function createOrderData(input: CreateOrderDataInput): Promise<Orde
     customerName,
     customerEmail,
     customerPhone,
-    checkoutMode,
-    quoteExpiresAt,
     notes,
   } = orderInput
 
-  // QUOTE gets its own lifecycle status. All other modes start as OPEN —
-  // PAID transitions to COMPLETED later via maybeCompleteOrderLifecycle (inside addOrderPaymentData).
-  const lifecycleStatusMap: Record<string, OrderLifecycleStatus> = {
-    PAID: 'OPEN',
-    UNPAID: 'OPEN',
-    RESERVED: 'OPEN',
-    PREORDER: 'OPEN',
-    QUOTE: 'QUOTE',
-  }
-  const lifecycleStatus = lifecycleStatusMap[checkoutMode ?? 'PAID'] ?? 'OPEN'
+  // Every mode starts as OPEN — PAID transitions to COMPLETED later via
+  // maybeCompleteOrderLifecycle (inside addOrderPaymentData).
+  const lifecycleStatus: OrderLifecycleStatus = 'OPEN'
 
   return tx.order.create({
     data: {
@@ -74,7 +65,6 @@ export async function createOrderData(input: CreateOrderDataInput): Promise<Orde
       paymentStatus: 'UNPAID',
       placedAt,
       createdAt: placedAt,
-      quoteExpiresAt: quoteExpiresAt ? new Date(quoteExpiresAt) : null,
       notes: notes ?? null,
     },
   })

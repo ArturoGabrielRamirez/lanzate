@@ -9,10 +9,13 @@ const SELECT = {
     multiplePaymentsEnabled: true,
     perBranchPaymentMethods: true,
     payLaterEnabled: true,
+    reservationsEnabled: true,
     fiadoEnabled: true,
     minimumOrderAmount: true,
     shippingFlatRate: true,
     shippingFreeAbove: true,
+    reservationMinutesMercadoPago: true,
+    reservationHoursOther: true,
 } as const;
 
 type RawRow = Prisma.StoreCheckoutSettingsGetPayload<{ select: typeof SELECT }>;
@@ -35,6 +38,7 @@ export async function getCheckoutSettingsData(storeId: string): Promise<Checkout
                 multiplePaymentsEnabled: false,
                 perBranchPaymentMethods: true,
                 payLaterEnabled: true,
+                reservationsEnabled: true,
                 fiadoEnabled: false,
                 minimumOrderAmount: null,
                 shippingFlatRate: null,

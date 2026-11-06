@@ -23,8 +23,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/features/shadcn/comp
  * BackgroundRemoverView — consolidated AI background removal + editing UI.
  *
  * State machine:
- * 1. Initial  — shows original thumbnail + "Quitar fondo" button
- * 2. Processing — animated progress bar (0→100%)
+ * 1. Initial  — shows original thumbnail + "Quitar fondo" button, or "Usar sin quitar el fondo" to take the image as it is
+ * 2. Processing — real progress bar (0→100%): downloading the AI model the first time, then processing
  * 3. Editor   — tabs: Compare (original vs. processed) | Edit (canvas tools)
  *
  * Uses useBackgroundRemover for the AI processing and useCanvasEditor for
@@ -41,6 +41,7 @@ export function BackgroundRemoverView({ file, onComplete, onCancel }: Background
   const editor = useCanvasEditor({
     previewUrl: remover.previewUrl,
     processedBlob: remover.processedBlob,
+    originalFile: file,
   })
 
   // Create object URL for the original image (for the compare view)
@@ -102,6 +103,10 @@ export function BackgroundRemoverView({ file, onComplete, onCancel }: Background
             <Button variant="destructive" onClick={onCancel} startIcon={<ArrowLeft className="w-4 h-4" />}>
               {t('cancel')}
             </Button>
+            {/* The image may already have no background (removed before, or a PNG that never had one) */}
+            <Button variant="outline" onClick={() => onComplete(file)}>
+              {t('useWithoutRemoving')}
+            </Button>
             <Button onClick={handleRemoveBackground}>
               <Sparkles className="w-4 h-4 mr-1.5" />
               {t('removeBackground')}
@@ -114,7 +119,9 @@ export function BackgroundRemoverView({ file, onComplete, onCancel }: Background
       {remover.isProcessing && (
         <div className="flex flex-col items-center gap-4 py-8">
           <Spinner size="xl" className="text-primary" />
-          <p className="text-sm font-medium">{t('processing')}</p>
+          <p className="text-sm font-medium">
+            {remover.stage === 'downloading' ? t('downloadingModel') : t('processing')}
+          </p>
           {/* Progress bar */}
           <div className="w-full max-w-xs">
             <div className="flex justify-between text-xs text-muted-foreground mb-1">
@@ -122,23 +129,26 @@ export function BackgroundRemoverView({ file, onComplete, onCancel }: Background
               <span>{remover.progress}%</span>
             </div>
             <div className="w-full h-2 bg-muted rounded-full overflow-hidden">
+              {/* The slow transition smooths the jumps between the library's reports */}
               <div
-                className="h-full bg-primary rounded-full transition-all duration-200"
+                className="h-full bg-primary rounded-full transition-[width] duration-700 ease-out"
                 style={{ width: `${remover.progress}%` }}
               />
             </div>
           </div>
-          <p className="text-xs text-muted-foreground text-center max-w-xs">
-            {t('firstTimeHint')}
-          </p>
+          {remover.stage !== 'processing' && (
+            <p className="text-xs text-muted-foreground text-center max-w-xs">
+              {t('firstTimeHint')}
+            </p>
+          )}
         </div>
       )}
 
       {/* ── State 3: Editor ─────────────────────────────────────────── */}
       {isProcessed && (
         <>
-          <Tabs defaultValue="compare" className="w-full">
-            <TabsList className="grid w-full grid-cols-2">
+          <Tabs defaultValue="compare" className="w-full flex-1 min-h-0 flex flex-col">
+            <TabsList className="grid w-full grid-cols-2 shrink-0">
               <TabsTrigger value="compare">{t('tabCompare')}</TabsTrigger>
               <TabsTrigger value="edit">{t('tabEdit')}</TabsTrigger>
             </TabsList>
@@ -222,13 +232,17 @@ export function BackgroundRemoverView({ file, onComplete, onCancel }: Background
 
             {/* Edit tab — always mounted (hidden while inactive): it owns the canvases that
                 "Use image" exports, which would never initialize if it only mounted on click. */}
-            <TabsContent value="edit" forceMount className="mt-4 data-[state=inactive]:hidden">
+            <TabsContent
+              value="edit"
+              forceMount
+              className="mt-4 flex-1 min-h-0 flex flex-col data-[state=inactive]:hidden"
+            >
               <CanvasEditorView editor={editor} />
             </TabsContent>
           </Tabs>
 
           {/* Actions */}
-          <div className="flex items-center justify-end gap-2 pt-2 border-t">
+          <div className="flex items-center justify-end gap-2 pt-2 border-t shrink-0">
             <Button
               variant="outline"
               onClick={onCancel}

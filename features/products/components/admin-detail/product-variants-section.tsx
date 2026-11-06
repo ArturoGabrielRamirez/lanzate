@@ -9,6 +9,8 @@ export function ProductVariantsSection({
   productId,
   subdomain,
   canDelete,
+  canEdit,
+  canManageStock,
 }: ProductVariantsSectionProps) {
   return (
     <div className="flex flex-col gap-3">
@@ -18,6 +20,8 @@ export function ProductVariantsSection({
         productId={productId}
         subdomain={subdomain}
         canDelete={canDelete}
+        canEdit={canEdit}
+        canManageStock={canManageStock}
       />
     </div>
   );

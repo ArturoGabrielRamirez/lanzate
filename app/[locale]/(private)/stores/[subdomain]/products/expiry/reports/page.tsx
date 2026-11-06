@@ -4,9 +4,14 @@ import { Suspense } from 'react';
 
 import { requireAuth } from '@/features/auth/utils';
 import { ContainerInner } from '@/features/global/components/container';
+import { getPendingBatchAdjustmentsCountAction } from '@/features/product-expiry/actions/get-pending-batch-adjustments-count.action';
+import { ExpiryPermissionsProvider } from '@/features/product-expiry/components/expiry-permissions-provider';
 import { ExpiryReportsFetcher } from '@/features/product-expiry/components/expiry-reports-fetcher';
 import { ExpiryReportsFilters } from '@/features/product-expiry/components/expiry-reports-filters';
+import { ExpiryReportsIntro } from '@/features/product-expiry/components/expiry-reports-intro';
+import { ExpiryReportsSkeleton } from '@/features/product-expiry/components/expiry-reports-skeleton';
 import type { ProductsExpiryPageProps } from '@/features/product-expiry/types';
+import { getExpiryPermissions } from '@/features/product-expiry/utils/get-expiry-permissions';
 import { StoreAccessDenied } from '@/features/stores/components/store-access-denied';
 import { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data';
 
@@ -53,22 +58,24 @@ export default async function ExpiryReportsPage({
   }
 
   const isOwnerOrAdmin = accessContext.isOwner || accessContext.permissions.can_approve_batch_adjustments;
+  const pendingReportsResult = await getPendingBatchAdjustmentsCountAction(subdomain);
+  const pendingReportsCount = pendingReportsResult.payload ?? 0;
 
   return (
     <ContainerInner className="grow flex flex-col gap-4">
-      <ExpiryReportsFilters />
+      <ExpiryPermissionsProvider {...getExpiryPermissions(accessContext)} currentUserId={dbUser.id}>
+        <ExpiryReportsIntro subdomain={subdomain} canApprove={isOwnerOrAdmin} />
 
-      <Suspense
-        fallback={
-          <div className="px-4 py-24 text-sm text-muted-foreground text-center">…</div>
-        }
-      >
-        <ExpiryReportsFetcher
-          subdomain={subdomain}
-          isOwnerOrAdmin={isOwnerOrAdmin}
-          searchParams={resolvedSearchParams}
-        />
-      </Suspense>
+        <ExpiryReportsFilters pendingCount={pendingReportsCount} />
+
+        <Suspense fallback={<ExpiryReportsSkeleton />}>
+          <ExpiryReportsFetcher
+            subdomain={subdomain}
+            isOwnerOrAdmin={isOwnerOrAdmin}
+            searchParams={resolvedSearchParams}
+          />
+        </Suspense>
+      </ExpiryPermissionsProvider>
     </ContainerInner>
   );
 }

@@ -19,6 +19,7 @@ import { Item } from '@/features/global/components/item/item'
 import { InlineShortcut } from '@/features/global/components/keyboard-shortcuts/shortcut-hint'
 import { Text } from '@/features/global/components/typography/text/text'
 import { formatCurrency } from '@/features/global/utils/format-currency'
+import { randomUuid } from '@/features/global/utils/random-uuid'
 import { translateMessageKey } from '@/features/global/utils/translate-message-key'
 import { createPosOrderAction, getLastSaleNumberAction } from '@/features/sales/actions'
 import { CheckoutConfirmView } from '@/features/sales/components/checkout-form/checkout-confirm-view'
@@ -28,6 +29,8 @@ import { ORDER_ERROR_MESSAGES } from '@/features/sales/constants/messages'
 import { OFFLINE_QUEUE_CHANGED_EVENT } from '@/features/sales/constants/offline-queue'
 import { MODES_WITHOUT_PAYMENT } from '@/features/sales/constants/pos'
 import { enqueuePendingOrder } from '@/features/sales/data/pending-orders-queue.data'
+import { usePickupBranchStock } from '@/features/sales/hooks/use-pickup-branch-stock'
+import { usePosBranches } from '@/features/sales/hooks/use-pos-branches'
 import { useSelectedBranch } from '@/features/sales/hooks/use-selected-branch'
 import { useSelectedStore } from '@/features/sales/hooks/use-selected-store'
 import { paymentCellFocus } from '@/features/sales/stores/payment-cell-focus'
@@ -80,11 +83,8 @@ export function PosCheckoutFormContent({
   // One sale = one clientReferenceId: generated when the checkout opens (this
   // component mounts with the dialog) and reused on every confirm attempt, so a
   // retry or a double Enter can never create two orders (server idempotency).
-  const [clientReferenceId] = useState(() =>
-    typeof crypto !== 'undefined' && 'randomUUID' in crypto
-      ? crypto.randomUUID()
-      : `${Date.now()}-${Math.random().toString(16).slice(2)}`
-  )
+  // Always a UUID, also over HTTP on the local network (randomUuid).
+  const [clientReferenceId] = useState(randomUuid)
   // Synchronous guard — isSubmitting state lags one render behind a fast double Enter/click
   const submittingRef = useRef(false)
   const isMpQrPaid = usePosUiStore((s) => s.isMpQrPaid)
@@ -102,6 +102,16 @@ export function PosCheckoutFormContent({
     values.fulfillmentType
   )
   const effectiveFulfillmentType = fulfillmentOptions.resolvedFulfillmentType
+
+  // Pickup at another branch (M3): the stock leaves from there, so the checkout
+  // checks the cart against that branch's stock instead of the till's
+  const branches = usePosBranches(storeId)
+  const pickupBranchId = effectiveFulfillmentType === 'PICKUP' ? values.pickupBranchId : ''
+  const pickupStock = usePickupBranchStock({ storeId, branchId, pickupBranchId, cartItems })
+  const stockCartItems = pickupStock.items
+  const pickupBranchName = pickupBranchId && pickupBranchId !== branchId
+    ? branches.find((b) => b.id === pickupBranchId)?.name ?? null
+    : null
 
   useEffect(() => {
     if (!storeId) return
@@ -192,11 +202,26 @@ export function PosCheckoutFormContent({
     [values.payments]
   )
 
+  // DB default = true → optimistic while loading; the server checks it anyway (M17)
+  const payLaterEnabled = checkoutSettings?.payLaterEnabled !== false
+  const reservationsEnabled = checkoutSettings?.reservationsEnabled !== false
+
+  // "Pagar después"/"Reservas" turned off while it was the chosen mode (settings
+  // arrived after the cashier picked it, or were reloaded after a rejection): back to PAID
+  useEffect(() => {
+    if (!payLaterEnabled && values.checkoutMode === 'UNPAID') setValues({ checkoutMode: 'PAID' })
+  }, [payLaterEnabled, values.checkoutMode, setValues])
+  useEffect(() => {
+    if (!reservationsEnabled && values.checkoutMode === 'RESERVED') setValues({ checkoutMode: 'PAID' })
+  }, [reservationsEnabled, values.checkoutMode, setValues])
+
   const isBalanced = Math.abs(allocatedTotal - orderTotal) < 0.01
   const isOver = allocatedTotal > orderTotal + 0.01
+  // Without "pagar después", a reservation needs a seña (M17)
+  const needsDeposit = !payLaterEnabled && values.checkoutMode === 'RESERVED' && allocatedTotal <= 0
   const isPaymentValid =
     !modeRequiresPayment ||
-    ['RESERVED', 'PREORDER'].includes(values.checkoutMode) ||
+    (['RESERVED', 'PREORDER'].includes(values.checkoutMode) && !needsDeposit) ||
     (values.payments.length > 0 && (isBalanced || isOver))
 
   const isDelivery = effectiveFulfillmentType === 'DELIVERY'
@@ -205,8 +230,9 @@ export function PosCheckoutFormContent({
 
   const hasNoPaymentMethods = branchPaymentMethods !== null && branchPaymentMethods.length === 0
   const hasNoFulfillmentSupport = fulfillmentOptions.isBlocked
-  const hasOutOfStockItems = cartItems.some((i) => i.outOfStock === true)
-  const stockBlocksSubmit = hasOutOfStockItems && ['PAID', 'RESERVED'].includes(values.checkoutMode)
+  const hasOutOfStockItems = stockCartItems.some((i) => i.outOfStock === true) || pickupStock.shortLines.length > 0
+  const modeTakesStock = ['PAID', 'RESERVED'].includes(values.checkoutMode)
+  const stockBlocksSubmit = modeTakesStock && (hasOutOfStockItems || pickupStock.isPending)
   const belowMinimum = pricing.totals.belowMinimum
   // Wait for the server preview of the current cart before confirming — unless it
   // failed (offline), then the local estimate is used and the server compares later.
@@ -216,6 +242,9 @@ export function PosCheckoutFormContent({
   const isCustomerRequired = selectedStore?.customerRequirement === 'REQUIRED'
   const hasCustomerData = !!(values.customerName || values.customerPhone || values.customerEmail)
   const hasMercadoPago = modeRequiresPayment && values.payments.some((r) => r.method === 'MERCADOPAGO')
+  // The dynamic QR only exists with the store's MP connection; without it the
+  // cashier charges with the manual data and confirms by hand (M21)
+  const waitsForMpQr = hasMercadoPago && selectedStore?.isMpConnected !== false && !isMpQrPaid && mpPaymentMode !== 'transfer'
   const canSubmit = isPaymentValid && isDeliveryValid && !isSubmitting
     && !isPricingPending
     && !(modeRequiresPayment && hasNoPaymentMethods)
@@ -224,7 +253,7 @@ export function PosCheckoutFormContent({
     && !belowMinimum
     && (!isNotesRequired || isNotesFilled)
     && (!isCustomerRequired || hasCustomerData)
-    && (!hasMercadoPago || isMpQrPaid || mpPaymentMode === 'transfer')
+    && !waitsForMpQr
 
   const handleComplete = useCallback(async (justConfirmedIds?: string[]) => {
     if (submittingRef.current) return
@@ -237,7 +266,7 @@ export function PosCheckoutFormContent({
     // paid sale takes stock now; the server asks again if the cart was stale.
     const confirmedIds = [...confirmedExpiredIds, ...(Array.isArray(justConfirmedIds) ? justConfirmedIds : [])]
     const unconfirmed = values.checkoutMode === 'PAID'
-      ? getExpiredCartLines(cartItems).filter((line) => !confirmedIds.includes(line.variantId))
+      ? getExpiredCartLines(stockCartItems).filter((line) => !confirmedIds.includes(line.variantId))
       : []
     if (unconfirmed.length > 0) {
       setExpiredPrompt(unconfirmed)
@@ -248,10 +277,7 @@ export function PosCheckoutFormContent({
       const key = 'lanzate.pos.deviceId'
       const existing = typeof window !== 'undefined' ? window.localStorage.getItem(key) : null
       if (existing) return existing
-      const created =
-        typeof crypto !== 'undefined' && 'randomUUID' in crypto
-          ? crypto.randomUUID()
-          : `${Date.now()}-${Math.random().toString(16).slice(2)}`
+      const created = randomUuid()
       window.localStorage.setItem(key, created)
       return created
     }
@@ -386,14 +412,14 @@ export function PosCheckoutFormContent({
       }
     })
   }, [
-    values, cartItems, storeId, branchId, clientReferenceId, orderTotal, surchargeTotal, branchPaymentMethods, pricing, confirmedExpiredIds,
+    values, cartItems, stockCartItems, storeId, branchId, clientReferenceId, orderTotal, surchargeTotal, branchPaymentMethods, pricing, confirmedExpiredIds,
     isDeliveryValid, setIsSubmitting, setValues, closeDialog, reset, onSuccess, t, effectiveFulfillmentType,
   ])
 
   // Enter — open confirm view, but not when an interactive element or dropdown has focus.
   // Block if any dropdown (DropDrawer or Radix Select) is open or focused.
   // PREORDER deliberately excluded — see ALL_CHECKOUT_MODES in constants/checkout-form.ts
-  const CHECKOUT_MODES_ORDER = ['PAID', 'UNPAID', 'RESERVED', 'QUOTE'] as const
+  const CHECKOUT_MODES_ORDER = ['PAID', 'UNPAID', 'RESERVED'] as const
   const isAnyDropdownOpen = () =>
     !!document.querySelector('[data-slot="drop-drawer-content"], [data-slot="select-content"], [data-slot="popover-content"]')
   useHotkeys(
@@ -414,13 +440,10 @@ export function PosCheckoutFormContent({
     [canSubmit, showConfirm]
   )
 
-  const payLaterEnabled = checkoutSettings?.payLaterEnabled !== false
-
-  // 1-4 — switch checkout mode. 2 (UNPAID) is blocked when payLaterEnabled is false.
+  // 1-3 — switch checkout mode. 2 (UNPAID) needs payLaterEnabled, 3 (RESERVED) needs reservationsEnabled.
   useHotkeys('1', (e) => { e.preventDefault(); if (!showConfirm) setValues({ checkoutMode: CHECKOUT_MODES_ORDER[0] }) }, { enableOnFormTags: false }, [showConfirm])
   useHotkeys('2', (e) => { e.preventDefault(); if (!showConfirm && payLaterEnabled) setValues({ checkoutMode: CHECKOUT_MODES_ORDER[1] }) }, { enableOnFormTags: false }, [showConfirm, payLaterEnabled])
-  useHotkeys('3', (e) => { e.preventDefault(); if (!showConfirm) setValues({ checkoutMode: CHECKOUT_MODES_ORDER[2] }) }, { enableOnFormTags: false }, [showConfirm])
-  useHotkeys('4', (e) => { e.preventDefault(); if (!showConfirm) setValues({ checkoutMode: CHECKOUT_MODES_ORDER[3] }) }, { enableOnFormTags: false }, [showConfirm])
+  useHotkeys('3', (e) => { e.preventDefault(); if (!showConfirm && reservationsEnabled) setValues({ checkoutMode: CHECKOUT_MODES_ORDER[2] }) }, { enableOnFormTags: false }, [showConfirm, reservationsEnabled])
 
   return (
     <DialogContent
@@ -449,6 +472,7 @@ export function PosCheckoutFormContent({
           orderTotal={orderTotal}
           surchargeTotal={surchargeTotal}
           cartItems={cartItems}
+          pickupBranchName={pickupBranchName}
           isSubmitting={isSubmitting}
           onConfirm={handleComplete}
           onBack={() => setShowConfirm(false)}
@@ -472,6 +496,8 @@ export function PosCheckoutFormContent({
           <CheckoutSingleStep
             orderTotal={orderTotal}
             storeId={storeId}
+            branches={branches}
+            branchId={branchId}
             showDeliveryError={showDeliveryError}
             branchPaymentMethods={branchPaymentMethods}
             checkoutSettings={checkoutSettings}
@@ -492,9 +518,24 @@ export function PosCheckoutFormContent({
 
           {/* Footer */}
           <DialogFooter className="p-3 pt-0 lg:pb-4 lg:px-6 flex-col gap-2">
+            {modeTakesStock && pickupBranchName && pickupStock.shortLines.length > 0 && (
+              <p className="text-xs text-destructive w-full text-center">
+                {t('store.sales.pos.checkout.pickupBranchShort', {
+                  branch: pickupBranchName,
+                  products: pickupStock.shortLines
+                    .map((line) => t('store.sales.pos.checkout.pickupBranchShortLine', { product: line.name, count: line.available }))
+                    .join(', '),
+                })}
+              </p>
+            )}
             {belowMinimum && (
               <p className="text-xs text-amber-600 dark:text-amber-400 w-full text-center">
                 {t('store.sales.pos.minimumOrderWarning', { amount: formatCurrency(checkoutSettings!.minimumOrderAmount!) })}
+              </p>
+            )}
+            {needsDeposit && (
+              <p className="text-xs text-amber-600 dark:text-amber-400 w-full text-center">
+                {t('store.sales.pos.checkout.depositRequired')}
               </p>
             )}
             {isNotesRequired && !isNotesFilled && (
@@ -526,7 +567,7 @@ export function PosCheckoutFormContent({
                 startIcon={<CheckCircle2 />}
                 className="justify-between"
               >
-                {hasMercadoPago && !isMpQrPaid && mpPaymentMode !== 'transfer'
+                {waitsForMpQr
                   ? t('store.sales.pos.checkout.waitingMpQr')
                   : t('store.sales.pos.checkout.confirm')}
                 <InlineShortcut keys={['↵']} />

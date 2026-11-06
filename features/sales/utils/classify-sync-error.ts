@@ -12,7 +12,9 @@ import type { SyncAttemptOutcome, SyncErrorDecision } from '@/features/sales/typ
  * - anything else (unexpected) → retry.
  *
  * Offline replays never get price/payment/minimum rejections — the server records
- * those as warnings instead (point 4).
+ * those as warnings instead (point 4). Since M6 missing stock is a warning too
+ * (the goods already left); the insufficient-stock rule stays for sales a
+ * server from before M6 sent to review, which "Reintentar ahora" uploads.
  */
 export function classifySyncError(outcome: SyncAttemptOutcome): SyncErrorDecision {
   if (outcome.kind === 'no-response') return 'retry'

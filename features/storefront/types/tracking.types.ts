@@ -24,7 +24,6 @@ export type OrderTrackingEvent = {
   id: string
   eventType: string
   createdAt: string
-  note?: string
   from: Record<string, unknown> | null
   to: Record<string, unknown> | null
 }
@@ -73,21 +72,42 @@ export type OrderTrackingData = {
    */
   paymentMethod: OrderTrackingPaymentMethod | null
   /**
-   * The database user ID of the buyer who placed this order.
-   * null when the order was placed as a guest (anonymous checkout).
+   * Guest order with an email: show the "create your account" banner.
+   * The page is public, so neither the user id nor the email are sent.
    */
-  userId: string | null
-  /**
-   * The email address provided by the buyer at checkout.
-   * Populated for both guest and authenticated orders.
-   */
-  customerEmail: string | null
+  canClaimAccount: boolean
+  /** What's still to pay. */
+  balanceDue: number
+  /** Open order, balance due and Mercado Pago chosen: offer "Pagar con Mercado Pago" (block 2, M26). */
+  canPayWithMercadoPago: boolean
+  /** ISO date — the order holds its stock until then (block 3); null when nothing expires. */
+  reservationExpiresAt: string | null
+  /** Cancelled because its reservation expired without payment. */
+  expiredUnpaid: boolean
+}
+
+export type MpPayCardProps = {
+  orderId: string
+  subdomain: string
+  balanceDue: number
+  currency: string
+}
+
+/** Query params Mercado Pago adds when it sends the buyer back (back_urls, block 2). */
+export type MpReturnParams = {
+  /** Which back_url: success / pending / failure. */
+  status: string | null
+  paymentId: string | null
 }
 
 export type OrderTrackingClientProps = {
   initialData: OrderTrackingData
   subdomain: string
+  mpReturn?: MpReturnParams
 }
+
+/** What the order page tells the buyer after coming back from Mercado Pago. */
+export type MpReturnNotice = 'approved' | 'processing' | 'failed'
 
 export type PaymentInstructionsCardProps = {
   paymentMethod: NonNullable<OrderTrackingData['paymentMethod']>
@@ -97,6 +117,12 @@ export type OrderTrackingPageParams = {
   locale: string
   subdomain: string
   orderId: string
+}
+
+export type OrderTrackingPageSearchParams = {
+  mp?: string
+  payment_id?: string
+  collection_id?: string
 }
 
 export type OrderStatusTimelineProps = {

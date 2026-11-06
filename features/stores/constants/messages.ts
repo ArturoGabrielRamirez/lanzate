@@ -55,6 +55,7 @@ export const STORE_ERROR_MESSAGES = {
   LIMIT_REACHED_EXCEEDED: 'errors.store.limitReached.exceeded',
   GENERIC_ERROR: 'errors.store.genericError',
   GENERAL_SETTINGS_UPDATE_FAILED: 'errors.store.generalSettingsUpdateFailed',
+  INVALID_CHECKOUT_MODE: 'errors.store.invalidCheckoutMode',
   ALREADY_CLOSED: 'errors.store.alreadyClosed',
   HAS_OPEN_ORDERS: 'errors.store.hasOpenOrders',
   OWNER_PENDING_DELETION: 'errors.store.ownerPendingDeletion',

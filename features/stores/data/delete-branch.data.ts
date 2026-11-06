@@ -12,10 +12,15 @@ import type { Prisma } from '@prisma/client';
  *
  * Ownership and business-rule validation must happen at the service layer.
  */
-export async function deleteBranchData(branchId: string, tx?: Prisma.TransactionClient): Promise<void> {
+export async function deleteBranchData(
+    branchId: string,
+    tx?: Prisma.TransactionClient,
+    stockMovedToBranchId: string | null = null,
+): Promise<void> {
     const client = tx ?? prisma;
     await client.branch.update({
         where: { id: branchId },
-        data: { deletedAt: new Date() },
+        // Remembers where its stock went, for refunds of its sales later (M12)
+        data: { deletedAt: new Date(), stockMovedToBranchId },
     });
 }

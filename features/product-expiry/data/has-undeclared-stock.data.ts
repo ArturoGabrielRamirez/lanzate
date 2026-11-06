@@ -1,13 +1,14 @@
 /**
  * Has Undeclared Stock Data Function
  *
- * Detects the data-loss scenario documented in docs/inventory-batches-expiry.md
- * hallazgo 6 (and docs/branch-delete.md hallazgo #99): a variant+branch that
- * already carries VariantInventory stock with zero ProductBatch rows behind it
- * would have that stock silently overwritten the moment the first batch gets
- * created, because createBatchService resyncs VariantInventory to
- * SUM(ProductBatch) (an absolute set, not an increment) — see
- * create-batch.service.ts.
+ * True when, for some variant × branch of the product, stock and its lots
+ * don't match (getStockLotGapsData). Stock without lots behind it would be
+ * "undeclared" once expiry tracking is on — sales take it as good units and
+ * lots drift (M9) — and lots without stock are units the system no longer has.
+ *
+ * Before A10 (sales-full-audit-2026-10-28.md) a combination counted as
+ * declared if it had ANY lot, even one at 0, and only checked whether lots
+ * existed, not whether they added up: stock 10 with a lot of 3 passed.
  *
  * Shared by enableExpiryTrackingService (standalone "activar" action) and
  * updateFullProductData's defense-in-depth guard (wizard, admin detail toggle,
@@ -15,38 +16,12 @@
  * same generic update path without going through that service).
  */
 
-import { prisma } from '@/features/core';
-
 import type { PrismaTransactionClient } from '@/features/global/types';
+import { getStockLotGapsData } from '@/features/product-expiry/data/get-stock-lot-gaps.data';
 
 export async function hasUndeclaredStockData(
     productId: string,
     tx?: PrismaTransactionClient,
 ): Promise<boolean> {
-    const client = tx ?? prisma;
-
-    const variantsWithStock = await client.variantInventory.findMany({
-        where: {
-            quantity: { gt: 0 },
-            variant: { productId },
-        },
-        select: { variantId: true, branchId: true },
-    });
-
-    if (variantsWithStock.length === 0) {
-        return false;
-    }
-
-    const existingBatches = await client.productBatch.findMany({
-        where: { productId },
-        select: { variantId: true, branchId: true },
-    });
-
-    const combosWithBatches = new Set(
-        existingBatches.map((batch) => `${batch.variantId}:${batch.branchId}`),
-    );
-
-    return variantsWithStock.some(
-        (entry) => !combosWithBatches.has(`${entry.variantId}:${entry.branchId}`),
-    );
+    return (await getStockLotGapsData({ productIds: [productId] }, tx)).length > 0;
 }

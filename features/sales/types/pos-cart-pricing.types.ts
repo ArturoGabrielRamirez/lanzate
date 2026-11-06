@@ -6,7 +6,8 @@
  */
 
 import type { PrismaTransactionClient } from '@/features/global/types'
-import type { OrderFulfillmentType, PosCheckoutMode, PosFulfillmentType, PosOrderContext } from '@/features/sales/types/order-creation.types'
+import type { AppliedSaleEvent } from '@/features/sale-events/types'
+import type { OrderFulfillmentType, PosFulfillmentType, PosOrderContext } from '@/features/sales/types/order-creation.types'
 import type { OrderTotals } from '@/features/sales/types/order-totals.types'
 
 /** Minimal line needed to price a cart. */
@@ -21,13 +22,18 @@ export interface PricePosCartInput<TItem extends PosCartPricingItem = PosCartPri
   storeId: string
   items: TItem[]
   fulfillmentType: OrderFulfillmentType
-  checkoutMode: PosCheckoutMode
   /** Delivery rates of the sale's branch. */
   branchFlatRate: number | null
   branchFreeAbove: number | null
   context: PosOrderContext
   /** Moment campaigns are evaluated at. */
   at: Date
+  /**
+   * Offline replay (M7 + M8): `at` is the sale's moment; a campaign no longer
+   * running at `now` only prices a line the till applied it to
+   * (honoredEventIdsByLine, same order as items).
+   */
+  offline?: { now: Date; honoredEventIdsByLine: string[][] }
   tx?: PrismaTransactionClient
 }
 
@@ -35,7 +41,10 @@ export interface PricedPosCartLine<TItem extends PosCartPricingItem = PosCartPri
   item: TItem
   listPrice: number
   effectivePrice: number
-  saleEventId: string | null
+  /** Campaigns that priced the line, in order — two or more when chained (D1). */
+  appliedEvents: AppliedSaleEvent[]
+  saleEventIds: string[]
+  /** Names joined with " + ". */
   eventName: string | null
 }
 
@@ -49,7 +58,6 @@ export interface PreviewPosCartInput {
   branchId: string
   items: PosCartPricingItem[]
   fulfillmentType: PosFulfillmentType
-  checkoutMode: PosCheckoutMode
 }
 
 /** One priced cart line as returned to the POS screen. */
@@ -58,7 +66,7 @@ export interface PosCartPreviewLine {
   productId: string
   listPrice: number
   effectivePrice: number
-  saleEventId: string | null
+  saleEventIds: string[]
   eventName: string | null
 }
 
@@ -77,7 +85,7 @@ export interface GetPosVariantPricesInput {
 export interface PosVariantPrice {
   listPrice: number
   effectivePrice: number
-  saleEventId: string | null
+  saleEventIds: string[]
   eventName: string | null
 }
 
@@ -102,7 +110,6 @@ export interface UsePosCartPricingInput {
   cartItems: import('@/features/sales/types/pos.types').CartItem[]
   setCartItems: (updater: (prev: import('@/features/sales/types/pos.types').CartItem[]) => import('@/features/sales/types/pos.types').CartItem[]) => void
   fulfillmentType: PosFulfillmentType
-  checkoutMode: PosCheckoutMode
   /** Store tax rate — only for the local estimate. */
   taxRate: number
   /** Store minimum order — only for the local estimate. */

@@ -124,14 +124,36 @@ export const productVariantSchema = yup.object({
   fileSize: fileSizeField,
   expirationDate: expirationDateField,
   downloadLimit: downloadLimitField,
+
+  // First lote of a product that tracks expiry (A9) — create only
+  initialBatch: yup
+    .object({
+      branchId: yup.string().required(V.INITIAL_BATCH_INVALID),
+      quantity: yup
+        .number()
+        .typeError(V.INITIAL_BATCH_INVALID)
+        .required(V.INITIAL_BATCH_INVALID)
+        .integer(V.INITIAL_BATCH_INVALID)
+        .min(1, V.INITIAL_BATCH_INVALID),
+      expiryDate: yup.date().typeError(V.INITIAL_BATCH_INVALID).required(V.INITIAL_BATCH_INVALID),
+      batchCode: yup.string().trim().nullable().optional(),
+    })
+    .default(undefined)
+    .optional(),
 });
 
 /**
  * Simple Variant Schema (product without attribute variants)
  */
 export const simpleVariantSchema = yup.object({
+  // Edit only: the variant's real id, so a changed SKU updates the same row
+  // instead of being read as a new variant (sales-full-audit-2026-10-28.md, C5)
+  id: yup.string().optional(),
   price: priceField.nullable().required(V.PRICE_REQUIRED),
   stock: quantityField.nullable().optional(),
+  // Edit only, display-only: stock summed across active branches (null = no
+  // stock rows yet). Never sent on save — stock changes go through "Ajustar stock".
+  totalStock: yup.number().nullable().optional(),
   sku: yup.string().optional(),
   barcode: yup.string().optional(),
 });

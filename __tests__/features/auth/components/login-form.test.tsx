@@ -8,7 +8,6 @@
  * All external dependencies are mocked for isolation.
  */
 
-import { render, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, mock, beforeEach } from 'bun:test';
 
@@ -55,6 +54,7 @@ mock.module('@/features/auth/actions/handle-resend-signup-confirmation.action', 
 
 // --- Tests ---
 
+import { render, waitFor } from '@/__tests__/helpers/render-with-intl';
 import { LoginForm } from '@/features/auth/components/LoginForm';
 
 describe('LoginForm', () => {

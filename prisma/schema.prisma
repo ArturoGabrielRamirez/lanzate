@@ -229,6 +229,8 @@ enum BatchAdjustmentType {
 enum BatchAdjustmentStatus {
   PENDING
   APPROVED
+  // Rejected by an approver, or withdrawn by whoever reported it (bloque 4, M13)
+  REJECTED
 }
 
 enum BatchHoldStatus {
@@ -258,6 +260,18 @@ enum NotificationType {
   PRODUCT_CREATED
   BATCH_ADJUSTMENT_SUBMITTED
   BATCH_ADJUSTMENT_APPROVED
+  // A lot report was rejected by an approver (bloque 4, M13)
+  BATCH_ADJUSTMENT_REJECTED
+  // A MercadoPago payment needs the owner's attention: paid twice, wrong amount or currency (block 1)
+  ORDER_PAYMENT_ISSUE
+  // An online order was paid via Mercado Pago (block 3, M23)
+  ORDER_PAID
+  // A paid order took units from expired lots and nobody confirmed them yet (bloque 5, M10)
+  ORDER_EXPIRED_UNITS
+  // A sale charged offline arrived with differences: prices, payment, stock (M7)
+  ORDER_OFFLINE_WARNINGS
+  // A POS QR MercadoPago payment was approved but no sale was ever created from it (block 1, audit C3)
+  ORPHAN_POS_PAYMENT
 }
 
 model User {
@@ -326,6 +340,7 @@ model User {
   sentInvitations     StoreInvitation[]    @relation("invitation_sender")
   reportedAdjustments  BatchAdjustment[]       @relation("adjustment_reporter")
   approvedAdjustments  BatchAdjustment[]       @relation("adjustment_approver")
+  rejectedAdjustments  BatchAdjustment[]       @relation("adjustment_rejecter")
   aiConversations      AiConversation[]
   notifications        Notification[]
   alertDismissals      StoreAlertDismissal[]
@@ -545,6 +560,10 @@ model Branch {
   // Orders/Payments/Fulfillments/InventoryMovements keep a valid branchId
   // for billing and reporting purposes. Null = active branch.
   deletedAt DateTime? @map("deleted_at")
+  // Where its stock went when it was archived with stockResolution 'transfer'
+  // (null: discarded, or archived before this existed). A refund of a sale of
+  // this branch suggests it as the branch the units go back to (bloque 5, M12).
+  stockMovedToBranchId String? @map("stock_moved_to_branch_id")
 
   // Timestamps
   createdAt DateTime  @default(now()) @map("created_at")
@@ -632,6 +651,7 @@ model StoreCheckoutSettings {
   id                      String   @id @default(cuid())
   storeId                 String   @unique @map("store_id")
   payLaterEnabled         Boolean  @default(true) @map("pay_later_enabled")
+  reservationsEnabled     Boolean  @default(true) @map("reservations_enabled")
   fiadoEnabled            Boolean  @default(false) @map("fiado_enabled")
   multiplePaymentsEnabled Boolean  @default(false) @map("multiple_payments_enabled")
   perBranchPaymentMethods Boolean  @default(true) @map("per_branch_payment_methods")
@@ -640,6 +660,9 @@ model StoreCheckoutSettings {
   minimumOrderAmount      Decimal? @map("minimum_order_amount") @db.Decimal(10, 2)
   maximumOrderAmount      Decimal? @map("maximum_order_amount") @db.Decimal(10, 2)
   allowGuestCheckout      Boolean  @default(true) @map("allow_guest_checkout")
+  // How long an unpaid online order holds its stock (block 3)
+  reservationMinutesMercadoPago Int @default(30) @map("reservation_minutes_mercado_pago")
+  reservationHoursOther         Int @default(48) @map("reservation_hours_other")
   // PICKUP | DELIVERY
   defaultFulfillmentType  String   @default("PICKUP") @map("default_fulfillment_type")
   createdAt               DateTime @default(now()) @map("created_at")
@@ -1182,6 +1205,8 @@ model Order {
   storeCustomerId String? @map("store_customer_id") // FK futura a StoreCustomer (cuenta corriente)
   customerName    String? @map("customer_name")
   customerEmail   String? @map("customer_email")
+  // HMAC of the buyer's IP (online orders) — only to limit fake orders, never the IP itself (block 3)
+  clientIpHash    String? @map("client_ip_hash")
   customerPhone   String? @map("customer_phone")
 
   // Estados separados
@@ -1242,6 +1267,7 @@ model Order {
   @@index([clientReferenceId])
   @@index([userId])
   @@index([storeCustomerId])
+  @@index([storeId, clientIpHash, createdAt])
   @@map("orders")
 }
 
@@ -1260,7 +1286,27 @@ model OrderItem {
   // Snapshots (inmutables)
   productNameSnapshot String  @map("product_name_snapshot")
   variantSkuSnapshot  String? @map("variant_sku_snapshot")
+  // Attribute-value combination of the variant at sale time (e.g. "Talla M / Color Rojo"),
+  // not the product name (already in productNameSnapshot). Null for a simple product's
+  // sole variant, which has no attributes to add.
+  variantNameSnapshot String? @map("variant_name_snapshot")
   isDigitalSnapshot   Boolean @default(false) @map("is_digital_snapshot")
+
+  // Cost at sale time, from ProductVariant.cost. When that was null or 0 (no real cost
+  // ever loaded), costSnapshot falls back to unitPrice (list price, not the post-promo
+  // price) just so there's a number to look at — costSnapshotIsEstimate marks that case,
+  // so a future margin report never reads a list-price fallback as a real cost.
+  costSnapshot           Decimal? @map("cost_snapshot") @db.Decimal(10, 2)
+  costSnapshotIsEstimate Boolean  @default(false) @map("cost_snapshot_is_estimate")
+
+  // Combinable sale-event ids (D1) that applied to this line, already resolved and
+  // validated server-side — loose ids, no FK, so a later deletion of the SaleEvent
+  // doesn't affect this row.
+  saleEventIdsSnapshot String[] @default([]) @map("sale_event_ids_snapshot")
+
+  // Store.taxRate (%) in effect at sale time. Record-only: tax is still computed at the
+  // order level (lineTax stays 0 on every line) — this does not change that calculation.
+  taxRateSnapshot Decimal? @map("tax_rate_snapshot") @db.Decimal(5, 2)
 
   // Totales
   lineSubtotal Decimal @map("line_subtotal") @db.Decimal(10, 2)
@@ -1284,6 +1330,7 @@ model OrderItem {
   inventoryMovements InventoryMovement[]    @relation("inventory_movement_order_item")
   reviews            ProductReview[]
   batchConsumptions  BatchConsumption[]
+  refundItems        OrderRefundItem[]
 
   @@index([orderId])
   @@index([fulfillmentId])
@@ -1424,6 +1471,13 @@ model OrderRefund {
   processedAt DateTime?         @map("processed_at")
   metadata    Json?
 
+  // MercadoPago refunds (A1-MP): one row per refund at MP, so a payment can
+  // be refunded in parts. `mpRefundId` is MP's refund id; `idempotencyKey` is
+  // the X-Idempotency-Key sent when Lanzate asked MP for it, so a retry after
+  // a timeout never refunds twice.
+  mpRefundId     String? @unique @map("mp_refund_id")
+  idempotencyKey String? @unique @map("idempotency_key")
+
   // Timestamps
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -1432,10 +1486,36 @@ model OrderRefund {
   order              Order               @relation(fields: [orderId], references: [id], onDelete: Cascade)
   payment            OrderPayment?       @relation(fields: [orderPaymentId], references: [id], onDelete: SetNull)
   inventoryMovements InventoryMovement[] @relation("inventory_movement_order_refund")
+  items              OrderRefundItem[]
 
   @@index([orderId])
   @@index([orderPaymentId])
   @@map("order_refunds")
+}
+
+// What a refund gave back, per order line: how many units the customer
+// returned and what they were worth at the price charged. Recorded whether or
+// not the units went back to stock (damaged goods, digital, untracked), so a
+// line can never be returned twice (sales-full-audit-2026-10-28.md, A1).
+model OrderRefundItem {
+  id            String @id @default(cuid())
+  orderRefundId String @map("order_refund_id")
+  orderItemId   String @map("order_item_id")
+
+  quantity      Int
+  amount        Decimal @db.Decimal(10, 2)
+  // Whether the units were sent back to stock. What actually went back is in
+  // the RETURN_RESTOCK movements (capped by what the sale deducted).
+  returnToStock Boolean @default(false) @map("return_to_stock")
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  refund    OrderRefund @relation(fields: [orderRefundId], references: [id], onDelete: Cascade)
+  orderItem OrderItem   @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+
+  @@unique([orderRefundId, orderItemId])
+  @@index([orderItemId])
+  @@map("order_refund_items")
 }
 
 model OrderPaymentWebhookEvent {
@@ -1541,6 +1621,9 @@ model InventoryReservation {
   createdAt  DateTime  @default(now()) @map("created_at")
   releasedAt DateTime? @map("released_at")
   consumedAt DateTime? @map("consumed_at")
+  // Online orders only: after this the reservation stops holding stock and the
+  // order is cancelled. null = never expires (POS seña) — block 3
+  expiresAt  DateTime? @map("expires_at")
 
   // Relations
   order   Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
@@ -1552,6 +1635,7 @@ model InventoryReservation {
   @@index([orderId])
   @@index([branchId, variantId, createdAt])
   @@index([status])
+  @@index([status, expiresAt])
   @@map("inventory_reservations")
 }
 
@@ -1716,6 +1800,8 @@ model SaleEvent {
   endAt        DateTime?             @map("end_at")
   storeId      String                @map("store_id")
   bundleId     String?               @map("bundle_id")
+  /// Chains with other combinable campaigns on the same variant (D1). Never true for FIXED_PRICE.
+  combinable   Boolean               @default(false) @map("is_combinable")
 
   // Timestamps
   createdAt DateTime @default(now()) @map("created_at")
@@ -1837,6 +1923,8 @@ model BatchAdjustment {
   status       BatchAdjustmentStatus @default(PENDING)
   reportedById String                @map("reported_by_id")
   approvedById String?               @map("approved_by_id")
+  // Who rejected or withdrew it (REJECTED); equal to reportedById for a withdrawal
+  rejectedById String?               @map("rejected_by_id")
 
   // Reason for the adjustment (required)
   reason String
@@ -1850,12 +1938,16 @@ model BatchAdjustment {
   // Timestamps
   createdAt  DateTime  @default(now()) @map("created_at")
   approvedAt DateTime? @map("approved_at")
+  rejectedAt DateTime? @map("rejected_at")
+  // Required when an approver rejects; optional when the reporter withdraws
+  rejectionReason String? @map("rejection_reason")
 
   // Relations
   batch      ProductBatch  @relation("adjustment_batch", fields: [batchId], references: [id], onDelete: Cascade)
   newBatch   ProductBatch? @relation("adjustment_new_batch", fields: [newBatchId], references: [id], onDelete: SetNull)
   reportedBy User          @relation("adjustment_reporter", fields: [reportedById], references: [id])
   approvedBy User?         @relation("adjustment_approver", fields: [approvedById], references: [id])
+  rejectedBy User?         @relation("adjustment_rejecter", fields: [rejectedById], references: [id])
 
   @@index([batchId])
   @@index([reportedById])
@@ -2060,4 +2152,20 @@ model BarcodeCache {
   updatedAt   DateTime @updatedAt @map("updated_at")
 
   @@map("barcode_cache")
+}
+
+/// Calls to a public action per caller and fixed time window (A5): the
+/// storefront's Mercado Pago link and return check use the store's MP token
+/// without a session, so each IP gets a few per hour. keyHash is an HMAC of
+/// the IP (getClientIpHash), never the IP itself. Old windows are pruned
+/// when a new one opens (hitPublicRateLimitData).
+model PublicRateLimit {
+  scope       String
+  keyHash     String   @map("key_hash")
+  windowStart DateTime @map("window_start")
+  hits        Int      @default(1)
+
+  @@id([scope, keyHash, windowStart])
+  @@index([windowStart])
+  @@map("public_rate_limits")
 }

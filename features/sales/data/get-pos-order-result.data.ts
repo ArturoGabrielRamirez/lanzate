@@ -3,7 +3,8 @@ import { prisma } from '@/lib/prisma'
 
 /**
  * Fetch an existing POS order by clientReferenceId and return it as PosOrderResult.
- * Returns null if not found.
+ * Returns null if not found. Marked `replayed`: the caller must not repeat what
+ * follows a new sale (notification, activity log, alias snapshot — M30).
  */
 export async function getPosOrderResultData(
   storeId: string,
@@ -26,5 +27,6 @@ export async function getPosOrderResultData(
     createdAt: order.createdAt.toISOString(),
     lifecycleStatus: order.lifecycleStatus,
     paymentStatus: order.paymentStatus,
+    replayed: true,
   }
 }

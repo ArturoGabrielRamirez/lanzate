@@ -1,18 +1,19 @@
 'use client';
 
-import { ArrowUpRight, Package } from 'lucide-react';
+import { Package } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { Avatar } from '@/features/global/components/avatar/avatar';
 import { Badge } from '@/features/global/components/badge/badge';
 import { BaseCard, BaseCardContent, BaseCardExpandable, BaseCardFooter, BaseCardHeader } from '@/features/global/components/base-card';
-import { Button } from '@/features/global/components/button/button';
 import { ExpandToggleButton } from '@/features/global/components/button/expand-toggle-button';
+import { ViewDetailsButton } from '@/features/global/components/button/view-details-button';
 import type { CropCoords } from '@/features/global/types/media.types';
 import { formatCurrency } from '@/features/global/utils/format-currency';
-import { PRODUCT_STATUS_MESSAGES } from '@/features/products/constants';
+import { INVENTORY_STATUS_MESSAGES, PRODUCT_STATUS_MESSAGES } from '@/features/products/constants';
 import type { ProductCardDefaultProps } from '@/features/products/types/components';
+import { isStockTracked } from '@/features/products/utils/is-stock-tracked';
 import { Link } from '@/i18n/navigation';
 
 import type { ProductImage } from '@prisma/client';
@@ -42,7 +43,11 @@ export function ProductCardDefault({ product, subdomain }: ProductCardDefaultPro
   const startingPrice = product.variants.length > 0
     ? Math.min(...product.variants.map((variant) => Number(variant.price)))
     : null;
-  const totalStock = product.variants.reduce((sum, variant) => sum + variant.totalStock, 0);
+  // Only the variants that count their stock add to the total; none of them = unlimited
+  const trackedVariants = product.variants.filter((variant) =>
+    isStockTracked({ productTrackInventory: product.trackInventory, variantTrackInventory: variant.trackInventory }),
+  );
+  const totalStock = trackedVariants.reduce((sum, variant) => sum + variant.totalStock, 0);
 
   const primaryImage = product.images?.find((img) => img.isPrimary) ?? product.images?.[0];
 
@@ -93,15 +98,15 @@ export function ProductCardDefault({ product, subdomain }: ProductCardDefaultPro
       <BaseCardExpandable>
         <div className="flex items-center justify-between px-4 py-3 border-t border-border/50 text-xs text-muted-foreground">
           <span>{t('products.cardRow.variantsCount', { count: product.variants.length })}</span>
-          <span>{t('products.detail.unitCount', { count: totalStock })}</span>
+          <span>
+            {trackedVariants.length === 0
+              ? t(INVENTORY_STATUS_MESSAGES.UNLIMITED)
+              : t('products.detail.unitCount', { count: totalStock })}
+          </span>
         </div>
       </BaseCardExpandable>
       <BaseCardFooter align="end">
-        <Button variant="outline" size="icon-sm" asChild>
-          <Link href={`/stores/${subdomain}/products/${product.id}`}>
-            <ArrowUpRight className="h-4 w-4" />
-          </Link>
-        </Button>
+        <ViewDetailsButton href={`/stores/${subdomain}/products/${product.id}`} />
         <ExpandToggleButton
           variant="outline"
           isExpanded={expanded}

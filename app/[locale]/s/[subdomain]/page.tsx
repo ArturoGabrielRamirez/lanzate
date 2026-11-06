@@ -87,4 +87,5 @@ export default async function StorefrontPage({ params }: StorefrontPageProps) {
   );
 }
 
-export const revalidate = 3600; // ISR: revalidate every hour
+// ISR backstop (M28): campaign and product changes regenerate the store on demand, and stock is read live (M25)
+export const revalidate = 600;

@@ -30,7 +30,7 @@ mock.module('@/features/marketplace/utils/get-mercadopago-config-for-token', () 
 // --- MP Payment.get mock ---
 let mockPaymentById: Record<
   string,
-  { status: string; status_detail?: string; transaction_amount: number; external_reference?: string | null }
+  { status: string; status_detail?: string; transaction_amount: number; currency_id?: string; external_reference?: string | null }
 > = {}
 let mockGetShouldThrow = false
 
@@ -59,6 +59,7 @@ mock.module('@/lib/prisma', () => ({
 }))
 
 import { verifyPosMpPaymentsService } from '@/features/marketplace/services/verify-pos-mp-payments.service'
+import { ORDER_ERROR_MESSAGES } from '@/features/sales/constants/messages'
 
 beforeEach(() => {
   mockConnection = { status: 'CONNECTED', accessTokenEncrypted: 'encrypted-token' }
@@ -136,6 +137,48 @@ describe('verifyPosMpPaymentsService', () => {
         offline: false,
       }),
     ).rejects.toThrow()
+  })
+
+  // A4: the sale records the payment in pesos, so USD 1.500 must not pass as ARS 1.500
+  it('rejects a payment in another currency, with its own message', async () => {
+    mockPaymentById['mp-usd'] = { status: 'approved', transaction_amount: 1500, currency_id: 'USD', external_reference: QR_REF }
+
+    await expect(
+      verifyPosMpPaymentsService({
+        storeId: STORE_ID,
+        payments: [{ method: 'MERCADOPAGO', amount: 1500, mpPaymentId: 'mp-usd' }],
+        offline: false,
+      }),
+    ).rejects.toThrow(ORDER_ERROR_MESSAGES.MP_PAYMENT_CURRENCY_MISMATCH)
+  })
+
+  it('accepts a payment in pesos, and one where MP sends no currency', async () => {
+    mockPaymentById['mp-ars'] = { status: 'approved', transaction_amount: 1500, currency_id: 'ARS', external_reference: QR_REF }
+    mockPaymentById['mp-nocur'] = { status: 'approved', transaction_amount: 700, external_reference: null }
+
+    const result = await verifyPosMpPaymentsService({
+      storeId: STORE_ID,
+      payments: [
+        { method: 'MERCADOPAGO', amount: 1500, mpPaymentId: 'mp-ars' },
+        { method: 'MERCADOPAGO', amount: 700, mpPaymentId: 'mp-nocur' },
+      ],
+      offline: false,
+    })
+
+    expect([...result.verifiedById.keys()]).toEqual(['mp-ars', 'mp-nocur'])
+  })
+
+  it('offline: a payment in another currency becomes a warning and stays unverified', async () => {
+    mockPaymentById['mp-usd-off'] = { status: 'approved', transaction_amount: 1500, currency_id: 'USD', external_reference: QR_REF }
+
+    const result = await verifyPosMpPaymentsService({
+      storeId: STORE_ID,
+      payments: [{ method: 'MERCADOPAGO', amount: 1500, mpPaymentId: 'mp-usd-off' }],
+      offline: true,
+    })
+
+    expect(result.verifiedById.size).toBe(0)
+    expect(result.warnings).toEqual([{ code: 'MP_NOT_VERIFIED', mpPaymentId: 'mp-usd-off', reason: 'CURRENCY_MISMATCH' }])
   })
 
   it("rejects a payment whose external_reference is not this store's POS prefix", async () => {

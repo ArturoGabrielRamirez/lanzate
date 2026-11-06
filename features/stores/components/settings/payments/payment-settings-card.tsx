@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  BookmarkCheck,
   Building2,
   Clock,
   Handshake,
@@ -20,6 +21,7 @@ import {
 import { Button } from "@/features/global/components/button/button";
 import { ExpandToggleButton } from "@/features/global/components/button/expand-toggle-button";
 import { Item } from "@/features/global/components/item/item";
+import { ACCOUNT_PAYMENT_AVAILABLE } from "@/features/sales/constants/payment-methods";
 import { Switch } from "@/features/shadcn/components/ui/switch";
 import { updateStorePaymentCheckoutSettingsAction } from "@/features/stores/actions/update-store-payment-checkout-settings.action";
 import { BranchPaymentCard } from "@/features/stores/components/settings/payments/branch-payment-card";
@@ -44,12 +46,14 @@ export function PaymentSettingsCard({
     checkoutSettings.perBranchPaymentMethods,
   );
   const [payLater, setPayLater] = useState(checkoutSettings.payLaterEnabled);
+  const [reservations, setReservations] = useState(checkoutSettings.reservationsEnabled);
   const [fiado, setFiado] = useState(checkoutSettings.fiadoEnabled);
 
   const isDirty =
     multiplePayments !== checkoutSettings.multiplePaymentsEnabled ||
     perBranchMethods !== checkoutSettings.perBranchPaymentMethods ||
     payLater !== checkoutSettings.payLaterEnabled ||
+    reservations !== checkoutSettings.reservationsEnabled ||
     fiado !== checkoutSettings.fiadoEnabled;
 
   function handleSave() {
@@ -59,6 +63,7 @@ export function PaymentSettingsCard({
         multiplePaymentsEnabled: multiplePayments,
         perBranchPaymentMethods: perBranchMethods,
         payLaterEnabled: payLater,
+        reservationsEnabled: reservations,
         fiadoEnabled: fiado,
       });
       if (result.hasError) toast.error(t("saveError"));
@@ -133,18 +138,40 @@ export function PaymentSettingsCard({
             padding="md"
             size="sm"
             grainy
-            icon={<Handshake />}
+            icon={<BookmarkCheck />}
             iconVariant="primary"
-            label={t("fiado.label")}
-            description={t("fiado.description")}
+            label={t("reservations.label")}
+            description={t("reservations.description")}
             suffix={
               <Switch
-                checked={fiado}
-                onCheckedChange={setFiado}
+                checked={reservations}
+                onCheckedChange={setReservations}
                 disabled={isPending}
               />
             }
           />
+          {/* Hidden while cuenta corriente is paused — the saved value is kept
+              and sent back untouched (see ACCOUNT_PAYMENT_AVAILABLE) */}
+          {ACCOUNT_PAYMENT_AVAILABLE && (
+            <Item
+              variant="ghost"
+              rounded="md"
+              padding="md"
+              size="sm"
+              grainy
+              icon={<Handshake />}
+              iconVariant="primary"
+              label={t("fiado.label")}
+              description={t("fiado.description")}
+              suffix={
+                <Switch
+                  checked={fiado}
+                  onCheckedChange={setFiado}
+                  disabled={isPending}
+                />
+              }
+            />
+          )}
           <Item
             variant="ghost"
             rounded="md"

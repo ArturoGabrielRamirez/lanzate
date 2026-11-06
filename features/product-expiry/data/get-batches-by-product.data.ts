@@ -34,6 +34,8 @@ export async function getBatchesByProductData({
       branch: true,
       adjustments: {
         orderBy: { createdAt: 'desc' as const },
+        // Who rejected or withdrew it, for the read-only view (bloque 4)
+        include: { rejectedBy: { select: { displayName: true, username: true } } },
         take: 1,
       },
     },

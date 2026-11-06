@@ -4,10 +4,9 @@ import { useTranslations } from 'next-intl'
 import { useEffect } from 'react'
 import { Controller } from 'react-hook-form'
 
-import { CameraDialog } from '@/features/global/components/media/camera/camera-dialog'
-import { ImageEditorDialog } from '@/features/global/components/media/editor/image-editor-dialog'
 import { MediaGrid } from '@/features/global/components/media/gallery/media-grid'
 import { MediaUploadZone } from '@/features/global/components/media/gallery/media-upload-zone'
+import { MediaManagerDialogs } from '@/features/global/components/media/media-manager-dialogs'
 import { useMediaManager } from '@/features/global/hooks/media/use-media-manager'
 import type {
   MediaFieldProps,
@@ -59,29 +58,11 @@ function MediaFieldInner({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [manager.items])
 
-  const handleCameraCapture = (file: File) => {
-    manager.setCameraOpen(false)
-    manager.addFiles([file])
-  }
-
-  const handleEditorComplete = (editedFile: File) => {
-    if (manager.editorTarget) {
-      manager.removeItem(manager.editorTarget.id)
-    }
-    manager.setEditorOpen(false)
-    manager.addFiles([editedFile])
-  }
-
   const hasItems = manager.items.length > 0
   const isAtLimit = effectiveMaxItems !== undefined && manager.items.length >= effectiveMaxItems
 
-  // Only open the editor for items that still have a local File
-  const handleOpenEditor = enableEditor
-    ? (itemId: string) => {
-        const item = manager.items.find((i) => i.id === itemId)
-        if (item?.file) manager.openEditor(itemId)
-      }
-    : undefined
+  // The editor opens for items with a local File and for ones already uploaded (downloaded first)
+  const handleOpenEditor = enableEditor ? (itemId: string) => void manager.openEditor(itemId) : undefined
 
   return (
     <div className="flex flex-col gap-3">
@@ -113,31 +94,13 @@ function MediaFieldInner({
         />
       )}
 
-      {/* Camera dialog */}
-      {enableCamera && (
-        <CameraDialog
-          open={manager.cameraOpen}
-          onOpenChange={manager.setCameraOpen}
-          onCapture={handleCameraCapture}
-          title={t('cameraTitle')}
-          maxWidth={config.maxWidth}
-          maxHeight={config.maxHeight}
-          quality={config.quality}
-        />
-      )}
-
-      {/* Image editor dialog — only for local items with a File */}
-      {enableEditor && manager.editorTarget?.file && (
-        <ImageEditorDialog
-          open={manager.editorOpen}
-          onOpenChange={manager.setEditorOpen}
-          imageFile={manager.editorTarget.file}
-          onEditComplete={handleEditorComplete}
-          aspectRatio={config.aspectRatio}
-          enableCrop
-          enableBackgroundRemoval
-        />
-      )}
+      <MediaManagerDialogs
+        manager={manager}
+        mediaConfig={config}
+        enableCamera={enableCamera}
+        cameraTitle={t('cameraTitle')}
+        enableEditor={enableEditor}
+      />
     </div>
   )
 }

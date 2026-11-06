@@ -13,6 +13,10 @@ export function OrderReceipt({ order, store }: OrderReceiptProps) {
   const placedDate = fmtReceiptDate(order.placedAt ?? order.createdAt);
 
   const totalQty = order.items.reduce((sum, item) => sum + item.quantity, 0);
+  // Picked up at another branch than the one that charged (M3)
+  const pickupFulfillment = order.fulfillments.find((f) => f.type === 'PICKUP');
+  const pickupBranch =
+    pickupFulfillment?.branch && pickupFulfillment.branch.id !== order.branch?.id ? pickupFulfillment.branch : null;
 
   // Each line at list price with its discount (and campaign) below, so the lines
   // add up to the subtotal and the totals block closes the account.
@@ -59,6 +63,9 @@ export function OrderReceipt({ order, store }: OrderReceiptProps) {
             )}
             {order.branch && (
               <p className="text-[11px] text-black/50">{order.branch.name}</p>
+            )}
+            {pickupBranch && (
+              <p className="text-[11px] font-semibold mt-0.5">Retira en: {pickupBranch.name}</p>
             )}
           </div>
         </div>

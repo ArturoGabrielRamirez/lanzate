@@ -7,6 +7,7 @@
  * All external dependencies are mocked — no real DB connections required.
  */
 
+import { Prisma } from '@prisma/client'
 import { describe, it, expect, mock, beforeEach } from 'bun:test'
 
 import type { InsertActivityLogParams } from '@/features/global/types/activity-log.types'
@@ -35,8 +36,23 @@ mock.module('@/features/auth/utils', () => ({
 
 // ─── Mock posOrderSchema validation ─────────────────────────────────────────
 
+// The action uses what the schema returns, so the validation hands back its input
 mock.module('@/features/sales/schemas/order-creation.schema', () => ({
-  posOrderSchema: { validate: mock(async () => {}) },
+  posOrderSchema: { validate: mock(async (input: unknown) => input) },
+}))
+
+// ─── Mock the guards of createPosOrderAction and the notification it fires ───
+
+mock.module('@/features/stores/services/require-store-access.service', () => ({
+  requireStoreAccessForAction: mock(async () => ({ isOwner: true, store: { id: 'store-id-456' }, permissions: {} })),
+}))
+
+mock.module('@/features/stores/data/is-store-owner-pending-deletion.data', () => ({
+  isStoreOwnerPendingDeletionData: mock(async () => false),
+}))
+
+mock.module('@/features/notifications/utils/fire-notification', () => ({
+  fireNotification: mock(() => {}),
 }))
 
 // ─── Mock createPosOrderService ──────────────────────────────────────────────
@@ -65,7 +81,15 @@ mock.module('@/lib/prisma', () => ({
   prisma: {
     $transaction: mock(async (fn: (tx: unknown) => Promise<unknown>) =>
       fn({
-        order: { findUnique: mockFindUnique },
+        // cancelOrderService locks the order first (block 3, M4)
+        $executeRaw: mock(async () => 1),
+        order: {
+          findUnique: mockFindUnique,
+          findUniqueOrThrow: mock(async () => ({ paidTotal: new Prisma.Decimal(0) })),
+        },
+        orderPayment: { aggregate: mock(async () => ({ _sum: { amount: null } })) },
+        orderRefund: { aggregate: mock(async () => ({ _sum: { amount: null } })) },
+        orderFulfillment: { findMany: mock(async () => []) },
       })
     ),
     order: {
@@ -74,11 +98,15 @@ mock.module('@/lib/prisma', () => ({
         branchId: 'branch-id-789',
         storeId: 'store-id-456',
       })),
+      findUnique: mock(async () => null),
       findUniqueOrThrow: mock(async () => ({ paymentStatus: 'PAID' })),
     },
     orderFulfillment: {
       findUnique: mock(async () => null),
+      findMany: mock(async () => []),
     },
+    // retireOrderMpPaymentLinksService (block 2): no Mercado Pago links here
+    orderPayment: { findMany: mock(async () => []) },
   },
 }))
 
@@ -192,5 +220,43 @@ describe('cancelOrderService – activity log wiring', () => {
     await new Promise((resolve) => setTimeout(resolve, 0))
 
     expect(mockInsertActivityLog).not.toHaveBeenCalled()
+  })
+
+  it('still cancels, and leaves no unhandled rejection, when writing the activity log fails', async () => {
+    // Before, the service wrapped `void insertActivityLog()` in try/catch: the
+    // async rejection arrived after the try had finished and went unhandled.
+    // fireLog attaches the .catch, so the failure is only logged.
+    mockInsertActivityLog.mockImplementationOnce(async () => {
+      throw new Error('db down')
+    })
+    const unhandled: unknown[] = []
+    const onUnhandled = (reason: unknown) => unhandled.push(reason)
+    process.on('unhandledRejection', onUnhandled)
+    const originalConsoleError = console.error
+    const consoleError = mock((..._args: unknown[]) => {})
+    console.error = consoleError
+
+    try {
+      const { cancelOrderService } = await import(
+        '@/features/sales/services/cancel-order.service'
+      )
+
+      const result = await cancelOrderService({
+        orderId: 'order-id-xyz',
+        cancelledByUserId: 'user-id-123',
+        stockReturnMode: 'NONE',
+        reasonCode: 'customer_changed_mind',
+      })
+
+      await new Promise((resolve) => setTimeout(resolve, 10))
+
+      expect(result).toBeDefined()
+      expect(mockInsertActivityLog).toHaveBeenCalledTimes(1)
+      expect(unhandled).toEqual([])
+      expect(consoleError).toHaveBeenCalledWith('[Activity Log] Failed to insert log:', expect.any(Error))
+    } finally {
+      process.off('unhandledRejection', onUnhandled)
+      console.error = originalConsoleError
+    }
   })
 })

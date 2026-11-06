@@ -9,6 +9,8 @@ export type InventoryReservationRow = {
   created_at: Date
   released_at: Date | null
   consumed_at: Date | null
+  /** null = never expires (POS seña) — block 3 */
+  expires_at: Date | null
 }
 
 export type CreateInventoryReservationInput = {
@@ -17,4 +19,6 @@ export type CreateInventoryReservationInput = {
   branchId: string
   variantId: string
   quantity: number
+  /** Online orders: when the reservation stops holding stock (block 3). */
+  expiresAt?: Date | null
 }

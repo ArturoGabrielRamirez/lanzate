@@ -5,7 +5,6 @@ export const ORDER_LIFECYCLE_STATUS_FILTER_OPTIONS: OrderFilterOptionDefinition[
   { value: 'OPEN', labelKey: 'orders.lifecycleStatus.OPEN' },
   { value: 'COMPLETED', labelKey: 'orders.lifecycleStatus.COMPLETED' },
   { value: 'CANCELLED', labelKey: 'orders.lifecycleStatus.CANCELLED' },
-  { value: 'QUOTE', labelKey: 'orders.lifecycleStatus.QUOTE' },
 ];
 
 export const ORDER_PAYMENT_STATUS_FILTER_OPTIONS: OrderFilterOptionDefinition[] = [

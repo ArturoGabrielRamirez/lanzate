@@ -30,6 +30,21 @@ export const VALID_ADJUSTMENT_TYPES = [
   BatchAdjustmentType.CORRECCION_CANTIDAD,
 ] as const;
 
+/** Value of the "all" option of the filters of the reports page (it is not sent to the server: it means no filter). */
+export const EXPIRY_REPORTS_FILTER_ALL = 'ALL';
+
+/** How many of the latest reports the "Reportes" dialog of the expiry page lists. */
+export const RECENT_REPORTS_COUNT = 5;
+
+/** Message key (under `store.productExpiry.report`) of the sentence that says what approving each type of report does. */
+export const REPORT_TYPE_DESCRIPTION_KEYS: Record<BatchAdjustmentType, string> = {
+  [BatchAdjustmentType.PERDIDA_TOTAL]: 'report.typePerdidaTotalDescription',
+  [BatchAdjustmentType.RECLAMO_PROVEEDOR]: 'report.typeReclamoProveedorDescription',
+  [BatchAdjustmentType.RENOVADO]: 'report.typeRenovadoDescription',
+  [BatchAdjustmentType.CARGA_ERRONEA]: 'report.typeCargaErroneaDescription',
+  [BatchAdjustmentType.CORRECCION_CANTIDAD]: 'report.typeCorreccionCantidadDescription',
+};
+
 /** Badge variant map for ExpiryStatus display in the batch table. */
 export const STATUS_BADGE_VARIANT: Record<ExpiryStatus, 'danger' | 'warning' | 'success'> = {
   EXPIRED: 'danger',

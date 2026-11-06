@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftRight, ExternalLink, Pencil, PackagePlus, Trash2, Zap } from "lucide-react";
+import { ArrowLeftRight, ExternalLink, Pencil, PackagePlus, SlidersHorizontal, Trash2, Zap } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -14,9 +14,11 @@ import {
 } from "@/features/global/components/base-card";
 import { Button } from "@/features/global/components/button/button";
 import { ConfirmDialog } from "@/features/global/components/dialog/confirm-dialog";
+import { PopoverDrawer } from "@/features/global/components/popover-drawer/popover-drawer";
 import { CreateBatchDialog } from "@/features/product-expiry/components/create-batch-dialog";
 import { deleteProductAction } from "@/features/products/actions/delete-product.action";
 import { deleteVariantAction } from "@/features/products/actions/delete-variant.action";
+import { StockAdjustForm } from "@/features/products/components/admin-detail/stock-adjust-form";
 import { EditProductForm } from "@/features/products/components/edit-form";
 import { TransferStockDialog } from "@/features/products/components/inventory/transfer-stock-dialog";
 import { EditVariantDialog } from "@/features/products/components/variant-form/edit-variant-dialog";
@@ -50,6 +52,9 @@ export function VariantDetailActionsCard({
   const productsHref = `/stores/${subdomain}/products`;
 
   const isSimple = isSimpleProductVariant(variant.isLastVariant, variant.attributeValues);
+  const variantLabel = variant.attributeValues.length > 0
+    ? `${product.name} — ${variant.attributeValues.map((av) => av.value).join(" / ")}`
+    : product.name;
   const deleteLabel = isSimple
     ? t(VARIANT_DETAIL_MESSAGES.DELETE_PRODUCT_BUTTON)
     : t(VARIANT_DETAIL_MESSAGES.DELETE_BUTTON);
@@ -125,6 +130,26 @@ export function VariantDetailActionsCard({
             }
           />
         )}
+        {/* Lotes-tracked stock moves through "Cargar lote", never a direct adjustment */}
+        {canManageStock && !product.tracksExpiry && product.trackInventory && (
+          <PopoverDrawer
+            title={t("products.stockAdjust.title")}
+            trigger={
+              <Button variant="outline" size="sm" className="justify-start w-full" startIcon={<SlidersHorizontal className="size-3.5" />}>
+                {t("products.stockAdjust.edit")}
+              </Button>
+            }
+          >
+            {(close) => (
+              <StockAdjustForm
+                variant={variant}
+                storeId={product.storeId}
+                onAdjusted={() => router.refresh()}
+                onDone={close}
+              />
+            )}
+          </PopoverDrawer>
+        )}
         {canManageStock && product.tracksExpiry && (
           <Button
             variant="outline"
@@ -144,6 +169,7 @@ export function VariantDetailActionsCard({
             productId={product.id}
             storeId={product.storeId}
             subdomain={subdomain}
+            canManageStock={canManageStock}
             trigger={
               <Button variant="outline" size="sm" className="justify-start w-full" startIcon={<Pencil className="size-3.5" />}>
                 {t(VARIANT_DETAIL_MESSAGES.EDIT_PRODUCT_BUTTON)}

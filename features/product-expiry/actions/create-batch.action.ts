@@ -43,6 +43,7 @@ export async function createBatchAction(
       quantity: validatedData.quantity,
       expiryDate: new Date(validatedData.expiryDate),
       receivedAt: new Date(validatedData.receivedAt),
+      createdByUserId: dbUser.id,
     });
 
     revalidatePath(`/stores/${subdomain}/products/expiry`);

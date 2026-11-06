@@ -10,9 +10,7 @@ type Translator = ReturnType<typeof useTranslations<'storefront.orderTracking'>>
  * Uses from/to JSON to describe what actually changed, not just the event type.
  */
 export function getOrderEventContext(event: OrderTrackingEvent, t: Translator): string | null {
-  const { eventType, from, to, note } = event
-
-  if (note) return note
+  const { eventType, from, to } = event
 
   if (eventType === 'FULFILLMENT_UPDATED' && to) {
     const subStatus = to.subStatus as string | null

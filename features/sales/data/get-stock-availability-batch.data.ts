@@ -2,7 +2,9 @@ import { Prisma } from '@prisma/client'
 
 import { getUnsellableBatchQuantitiesData } from '@/features/product-expiry/data/get-unsellable-batch-quantities.data'
 import { computeSellableStock } from '@/features/product-expiry/utils/plan-batch-movements'
+import { isStockTracked } from '@/features/products/utils/is-stock-tracked'
 import type { PosStockAvailability } from '@/features/sales/types/order-stock.types'
+import { LIVE_RESERVATION_SQL } from '@/features/sales/utils/active-reservation'
 import { prisma } from '@/lib/prisma'
 
 /**
@@ -32,7 +34,7 @@ export async function getStockAvailabilityBatchData(
     }),
     prisma.$queryRaw<{ variant_id: string; reserved: bigint | number }[]>(
       Prisma.sql`SELECT variant_id, COALESCE(SUM(quantity), 0) AS reserved FROM inventory_reservations
-                 WHERE variant_id IN (${Prisma.join(ids)}) AND branch_id = ${branchId} AND status = 'ACTIVE'
+                 WHERE variant_id IN (${Prisma.join(ids)}) AND branch_id = ${branchId} AND ${LIVE_RESERVATION_SQL}
                  GROUP BY variant_id`
     ),
   ])
@@ -46,7 +48,7 @@ export async function getStockAvailabilityBatchData(
   for (const variant of variants) {
     const stock = stockById.get(variant.id) ?? 0
     const reserved = reservedById.get(variant.id) ?? 0
-    const tracked = variant.product.trackInventory && variant.trackInventory
+    const tracked = isStockTracked({ productTrackInventory: variant.product.trackInventory, variantTrackInventory: variant.trackInventory })
     const unsellable = lots.get(variant.id)
     const sellable = computeSellableStock({ stock, reserved, held: unsellable?.held ?? 0, expired: unsellable?.expired ?? 0 })
     result[variant.id] = { tracked, stock, reserved, ...sellable }

@@ -116,14 +116,28 @@ export interface MercadopagoSubscriptionData {
 /**
  * MercadoPago Payment data structure (subset of fields we use)
  */
+/** One refund of a MercadoPago payment, as listed on the payment. */
+export interface MPPaymentRefund {
+  id?: number | string;
+  amount?: number;
+  /** 'approved' once the money went back. */
+  status?: string;
+}
+
 export interface MPPaymentData {
   id: string | number;
   status: string;
   status_detail?: string;
   transaction_amount: number;
+  /** Total refunded so far, from the MP panel or the API (partial refunds keep status 'approved'). */
+  transaction_amount_refunded?: number;
+  /** Each refund at MP, so they can be recorded one by one (A1-MP). */
+  refunds?: MPPaymentRefund[];
   currency_id: string;
   date_approved?: string;
   external_reference?: string;
+  /** MercadoPago account that collected the payment — must be the store's connected account. */
+  collector_id?: string | number;
   payer?: {
     email?: string;
   };

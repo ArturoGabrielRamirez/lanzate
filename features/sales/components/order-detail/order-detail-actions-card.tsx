@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDownCircle, FileText, Printer, Trash2, Zap } from "lucide-react";
+import { ArrowDownCircle, FileText, PackageCheck, Printer, Trash2, Zap } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
@@ -12,8 +12,11 @@ import {
 } from "@/features/global/components/base-card";
 import { Button } from "@/features/global/components/button/button";
 import { InlineShortcut } from "@/features/global/components/keyboard-shortcuts/shortcut-hint";
+import { formatCurrency } from "@/features/global/utils/format-currency";
 import { CancelOrderDialog } from "@/features/sales/components/order-detail/cancel-order-dialog";
 import { OrderRefundDialog } from "@/features/sales/components/order-detail/order-refund-dialog";
+import { PanelRefundItemsDialog } from "@/features/sales/components/order-detail/panel-refund-items-dialog";
+import { ReopenOrderButton } from "@/features/sales/components/order-detail/reopen-order-button";
 import type { OrderDetailActionsCardProps } from "@/features/sales/types/order-detail.types";
 
 export function OrderDetailActionsCard({
@@ -23,11 +26,18 @@ export function OrderDetailActionsCard({
   currency,
   canProcessRefunds,
   refundableEntries,
+  refundLines,
+  hasSucceededRefund,
+  panelRefunds,
+  hasHandedOverGoods,
+  reopen,
 }: OrderDetailActionsCardProps) {
   const t = useTranslations("orders");
   const pathname = usePathname();
   const [isRefundOpen, setIsRefundOpen] = useState(false);
   const [isCancelOpen, setIsCancelOpen] = useState(false);
+  const [panelRefundId, setPanelRefundId] = useState<string | null>(null);
+  const panelRefund = panelRefunds.find((refund) => refund.id === panelRefundId) ?? null;
 
   const basePath = pathname.replace(/\/$/, "");
   const printUrl = `${basePath}/print`;
@@ -35,9 +45,15 @@ export function OrderDetailActionsCard({
   // Refunding money is independent from restocking inventory (docs/inventory-cancel-refund.md,
   // hallazgo 6) — a cancelled order can still be refunded as long as there's a balance left.
   const canRefund = refundableAmount > 0;
-  const hasSucceededRefund = refundableEntries.some((e) => e.alreadyRefunded);
   const isTerminal = lifecycleStatus === "COMPLETED" || lifecycleStatus === "CANCELLED";
   const hasMercadoPagoPayment = refundableEntries.some((e) => e.method === "MERCADOPAGO");
+  // What's charged in person (not MercadoPago) and still owed back, capped by
+  // what the order owes overall — same rule as getOrderLocalRefundableAmountData,
+  // this copy is only for display before opening the dialog (the "seña al cancelar" bajo)
+  const localRefundableAmount = Math.min(
+    refundableEntries.filter((e) => e.method !== "MERCADOPAGO").reduce((sum, e) => sum + e.remainingAmount, 0),
+    refundableAmount,
+  );
 
   useEffect(() => {
     const handler = () => setIsRefundOpen(true);
@@ -90,7 +106,27 @@ export function OrderDetailActionsCard({
             </a>
           </Button>
         )}
-        {canRefund && !hasSucceededRefund && (
+        {/* Refunds made in the MercadoPago panel: the money is in, the products still have to be marked (A1-MP) */}
+        {canProcessRefunds &&
+          panelRefunds.map((refund) => (
+            <div
+              key={refund.id}
+              className="flex flex-col gap-1.5 rounded-md border border-dashed border-muted-foreground/30 bg-muted/30 px-3 py-2 text-xs text-muted-foreground"
+            >
+              <p>{t("detail.panelRefunds.description", { amount: formatCurrency(refund.amount, "es-AR", currency) })}</p>
+              <Button
+                variant="outline"
+                size="xs"
+                className="self-start"
+                startIcon={<PackageCheck className="size-3.5" />}
+                onClick={() => setPanelRefundId(refund.id)}
+              >
+                {t("detail.panelRefunds.button")}
+              </Button>
+            </div>
+          ))}
+        {/* Shown while there's balance left, so a sale can be returned in several visits (audit A1) */}
+        {canRefund && (
           <>
             <Button
               variant="secondary"
@@ -120,6 +156,8 @@ export function OrderDetailActionsCard({
             {t("detail.actions.cancel")}
           </Button>
         )}
+        {/* A payment arrived after cancelling (MP webhook or a late transfer): reopen it (M23) */}
+        {reopen && <ReopenOrderButton orderId={orderId} blocker={reopen.blocker} />}
       </BaseCardContent>
 
       <OrderRefundDialog
@@ -127,15 +165,30 @@ export function OrderDetailActionsCard({
         currency={currency}
         refundableAmount={refundableAmount}
         entries={refundableEntries}
+        refundLines={refundLines}
         canProcessRefunds={canProcessRefunds}
         open={isRefundOpen}
         onOpenChange={setIsRefundOpen}
       />
+      {panelRefund && (
+        <PanelRefundItemsDialog
+          orderId={orderId}
+          refund={panelRefund}
+          currency={currency}
+          lines={refundLines}
+          open={!!panelRefund}
+          onOpenChange={(open) => !open && setPanelRefundId(null)}
+        />
+      )}
       <CancelOrderDialog
         orderId={orderId}
         open={isCancelOpen}
         onOpenChange={setIsCancelOpen}
         hasMercadoPagoPayment={hasMercadoPagoPayment}
+        hasHandedOverGoods={hasHandedOverGoods}
+        localRefundableAmount={localRefundableAmount}
+        canProcessRefunds={canProcessRefunds}
+        currency={currency}
       />
     </BaseCard>
   );

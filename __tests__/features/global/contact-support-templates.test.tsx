@@ -10,7 +10,7 @@
 import { render } from '@react-email/render';
 import { describe, it, expect } from 'bun:test';
 
-import { LANZATE_URL } from '@/features/global/components/email-templates/constants';
+import { APP_URL } from '@/features/global/components/email-templates/constants';
 import { ContactNotificationEmail } from '@/features/global/components/email-templates/ContactNotificationEmail';
 import { ReplyEmail } from '@/features/global/components/email-templates/ReplyEmail';
 
@@ -41,15 +41,16 @@ describe('ContactNotificationEmail template', () => {
   it('builds a valid base64url reply URL in the reply button href', async () => {
     const html = await render(ContactNotificationEmail(defaultProps));
 
-    // Extract the href from the rendered HTML — reply URL contains ?data=
+    // Extract the href from the rendered HTML — reply URL contains ?data= and starts with APP_URL,
+    // which is NEXT_PUBLIC_APP_URL when set (so it changes by environment)
     const hrefMatch = html.match(/href="([^"]*reply\?data=[^"]*)"/);
     expect(hrefMatch).toBeTruthy();
 
     const replyUrl = hrefMatch![1];
-    expect(replyUrl.startsWith(`${LANZATE_URL}/en/reply?data=`)).toBe(true);
+    expect(replyUrl.startsWith(`${APP_URL}/en/reply?data=`)).toBe(true);
 
     // Extract and verify the base64url data param
-    const dataParam = replyUrl.replace(`${LANZATE_URL}/en/reply?data=`, '');
+    const dataParam = replyUrl.replace(`${APP_URL}/en/reply?data=`, '');
 
     // Must use URL-safe chars — no +, /, or = padding
     expect(dataParam).not.toContain('+');
@@ -82,7 +83,8 @@ describe('ReplyEmail template', () => {
 
   it('renders the agent name in the signature', async () => {
     const html = await render(ReplyEmail(defaultProps));
-    expect(html).toContain('Carlos - Soporte Lanzate');
+    // The signature is shown in uppercase
+    expect(html).toContain('CARLOS - SOPORTE LANZATE');
   });
 
   it('renders the original message in the quoted block', async () => {
@@ -96,6 +98,6 @@ describe('ReplyEmail template', () => {
       originalMessage: 'Mensaje original.',
       replyMessage: 'Respuesta del equipo.',
     }));
-    expect(html).toContain('El equipo de Lanzate');
+    expect(html).toContain('EL EQUIPO DE LANZATE');
   });
 });

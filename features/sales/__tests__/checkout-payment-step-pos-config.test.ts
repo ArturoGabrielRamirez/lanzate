@@ -39,6 +39,7 @@ function makePosRow(overrides: Partial<PosPaymentMethodRow> = {}): PosPaymentMet
         posShowShareButtons: true,
         posShowQr: true,
         posShowBrands: true,
+        showInStorefront: true,
         ...overrides,
     };
 }

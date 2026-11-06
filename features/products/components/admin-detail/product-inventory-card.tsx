@@ -7,10 +7,12 @@ import {
   BaseCardHeader,
 } from "@/features/global/components/base-card";
 import { StatTile } from "@/features/global/components/stat-tile/stat-tile";
+import { INVENTORY_STATUS_MESSAGES } from "@/features/products/constants";
 import type { ProductInventoryCardProps } from "@/features/products/types/components";
 
 export async function ProductInventoryCard({ product }: ProductInventoryCardProps) {
   const t = await getTranslations('products.inventoryCard');
+  const tStatus = await getTranslations();
   return (
     <BaseCard rounded="md" size="sm" padding="none" grainy divided>
       <BaseCardHeader
@@ -21,7 +23,7 @@ export async function ProductInventoryCard({ product }: ProductInventoryCardProp
         <StatTile
           icon={<Package className="size-7" />}
           label={t('totalStock')}
-          value={product.totalStock}
+          value={product.hasTrackedStock ? product.totalStock : tStatus(INVENTORY_STATUS_MESSAGES.UNLIMITED)}
           tooltip={t('totalStockTooltip')}
           highlight
         />

@@ -1,3 +1,5 @@
+import { formatCurrency } from '@/features/global/utils/format-currency';
+
 import type { NotificationType } from '@prisma/client';
 import type { useTranslations } from 'next-intl';
 
@@ -32,6 +34,26 @@ export function formatNotificationMessage(
       return t('BATCH_ADJUSTMENT_SUBMITTED', { storeName: String(payload.storeName ?? '?') });
     case 'BATCH_ADJUSTMENT_APPROVED':
       return t('BATCH_ADJUSTMENT_APPROVED', { storeName: String(payload.storeName ?? '?') });
+    case 'BATCH_ADJUSTMENT_REJECTED':
+      return t('BATCH_ADJUSTMENT_REJECTED', { storeName: String(payload.storeName ?? '?'), reason: String(payload.reason ?? '') });
+    case 'ORDER_EXPIRED_UNITS':
+      return t('ORDER_EXPIRED_UNITS', { orderNumber: String(payload.orderNumber ?? '?'), products: String(payload.products ?? '') });
+    case 'ORDER_OFFLINE_WARNINGS':
+      return t('ORDER_OFFLINE_WARNINGS', { orderNumber: String(payload.orderNumber ?? '?'), count: Number(payload.count ?? 0) });
+    case 'ORDER_PAID':
+      return t('ORDER_PAID', { orderNumber: String(payload.orderNumber ?? '?'), storeName: String(payload.storeName ?? '?') });
+    case 'ORDER_PAYMENT_ISSUE':
+      return t('ORDER_PAYMENT_ISSUE', {
+        issue: String(payload.issue ?? 'other'),
+        orderNumber: String(payload.orderNumber ?? '?'),
+        storeName: String(payload.storeName ?? '?'),
+      });
+    case 'ORPHAN_POS_PAYMENT':
+      return t('ORPHAN_POS_PAYMENT', {
+        amount: formatCurrency(Number(payload.amount ?? 0)),
+        mpPaymentId: String(payload.mpPaymentId ?? '?'),
+        storeName: String(payload.storeName ?? '?'),
+      });
     default:
       return type;
   }

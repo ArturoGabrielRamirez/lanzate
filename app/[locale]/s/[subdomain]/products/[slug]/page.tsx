@@ -25,10 +25,11 @@ import { ProductImageGallery } from '@/features/products/components/product-imag
 import { ProductReviews } from '@/features/products/components/product-reviews';
 import { getProductReviewsData } from '@/features/products/data/get-product-reviews.data';
 import type { ProductDetailPageProps } from '@/features/products/types/components';
-import type { VariantWithRelations } from '@/features/products/types/product-detail.types';
 import { resolveEffectivePricesBatch } from '@/features/sale-events/services/resolve-effective-prices-batch.service';
 import { ProductAddToCartSection } from '@/features/storefront/components/product-add-to-cart-section';
-import { getStoreMainBranchData } from '@/features/storefront/orders/data/get-store-main-branch.data';
+import { getStorefrontAvailabilityData } from '@/features/storefront/orders/data/get-storefront-availability.data';
+import type { StorefrontVariant } from '@/features/storefront/types/storefront.types';
+import { toStorefrontVariant } from '@/features/storefront/utils/to-storefront-variant';
 import { ROOT_DOMAIN } from '@/features/subdomain/constants/domains';
 
 import type { Metadata } from 'next';
@@ -114,10 +115,7 @@ export default async function ProductDetailPage({
   const { variant: initialVariantId } = await searchParams;
   const t = await getTranslations('storefront');
 
-  // Fetch product data and main branch in parallel
-  const [productResult] = await Promise.all([
-    getProductBySlugAction(slug, subdomain),
-  ]);
+  const productResult = await getProductBySlugAction(slug, subdomain);
 
   if (productResult.hasError || !productResult.payload) {
     notFound();
@@ -125,39 +123,40 @@ export default async function ProductDetailPage({
 
   const product = productResult.payload;
 
-  // Fetch main branch now that we have storeId
-  const branchId = await getStoreMainBranchData(product.storeId);
+  const productVariants = product.variants ?? [];
 
-  // Serialize Prisma Decimals and flatten attributeValues before passing
-  // variants to client components. Also resolve event prices in parallel.
-  const baseVariants: VariantWithRelations[] = (product.variants ?? []).map((v) => ({
-    ...v,
-    price: Number(v.price),
-    promotionalPrice: v.promotionalPrice != null ? Number(v.promotionalPrice) : null,
-    cost: v.cost != null ? Number(v.cost) : null,
-    attributeValues: v.attributeValues.map((av) => ({
-      value: av.attributeValue.value,
-      attribute: {
-        name: av.attributeValue.attribute.name,
-        type: av.attributeValue.attribute.type,
+  // Campaign prices (single price rule) and online availability (M25), each in
+  // one batch. Availability is refreshed live in the browser; this is the
+  // first paint.
+  const [eventPrices, availability] = await Promise.all([
+    resolveEffectivePricesBatch(
+      productVariants.map((v) => ({ variantId: v.id, productId: product.id })),
+      product.storeId,
+    ).catch(() => null),
+    getStorefrontAvailabilityData(productVariants.map((v) => v.id), product.storeId),
+  ]);
+
+  // Only what the selector and "Add to cart" use reaches the browser (A6):
+  // no cost, barcode or per-branch stock — just the online availability.
+  const serializedVariants: StorefrontVariant[] = productVariants.map((v) =>
+    toStorefrontVariant(
+      {
+        id: v.id,
+        productId: v.productId,
+        sku: v.sku,
+        price: Number(v.price),
+        attributeValues: v.attributeValues.map((av) => ({
+          value: av.attributeValue.value,
+          attribute: {
+            name: av.attributeValue.attribute.name,
+            type: av.attributeValue.attribute.type,
+          },
+        })),
       },
-    })),
-  }));
-
-  // Resolve campaign prices for all variants in one batch (single price rule)
-  const eventPrices = await resolveEffectivePricesBatch(
-    baseVariants.map((v) => ({ variantId: v.id, productId: product.id })),
-    product.storeId,
-  ).catch(() => null);
-
-  const serializedVariants: VariantWithRelations[] = baseVariants.map((v) => {
-    const resolved = eventPrices?.get(v.id);
-    return {
-      ...v,
-      activeEventPrice: resolved?.saleEventId ? resolved.effectivePrice : null,
-      activeEventName: resolved?.saleEventId ? resolved.eventName : null,
-    };
-  });
+      availability[v.id],
+      eventPrices?.get(v.id),
+    ),
+  );
 
   const reviewsPage = await getProductReviewsData(product.id);
 
@@ -188,8 +187,7 @@ export default async function ProductDetailPage({
             <ProductAddToCartSection
               variants={serializedVariants}
               productName={product.name}
-              storeId={product.storeId}
-              branchId={branchId}
+              subdomain={subdomain}
               initialVariantId={initialVariantId}
             />
           </div>
@@ -236,7 +234,9 @@ export default async function ProductDetailPage({
 }
 
 /**
- * Enable ISR for product pages
- * Revalidate every hour to keep prices and inventory fresh
+ * ISR backstop. Stock is read live in the browser (M25) and campaign/product
+ * changes regenerate the store's pages on demand (M28); this only bounds how
+ * stale a page can get if a campaign starts or ends by date and the scheduled
+ * revalidation isn't running.
  */
-export const revalidate = 3600; // 1 hour in seconds
+export const revalidate = 600; // 10 minutes in seconds

@@ -15,6 +15,7 @@ import {
 } from "@/features/global/constants";
 import { type ActionFunction, type ServerResponse } from "@/features/global/types";
 import { formatError } from "@/features/global/utils/format-response";
+import { uniqueViolationFields } from "@/features/global/utils/unique-violation";
 
 /**
  * Wraps a Server Action with error handling
@@ -117,8 +118,7 @@ function normalizePrismaError(error: Prisma.PrismaClientKnownRequestError): {
   switch (error.code) {
     case "P2002": {
       // Unique constraint violation
-      const target = error.meta?.target as string[] | undefined;
-      const field = target?.[0] || "field";
+      const field = uniqueViolationFields(error)?.[0] || "field";
       return {
         key: GLOBAL_PRISMA_MESSAGES.UNIQUE_CONSTRAINT,
         values: { field },

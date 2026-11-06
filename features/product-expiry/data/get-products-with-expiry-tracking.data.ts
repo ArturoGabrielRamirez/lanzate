@@ -1,7 +1,9 @@
 import { prisma } from '@/features/core';
 import { DEFAULT_EXPIRY_THRESHOLD_DAYS } from '@/features/product-expiry/constants';
+import { getStockLotGapsData } from '@/features/product-expiry/data/get-stock-lot-gaps.data';
 import type { ExpiryStatus, TrackedBatchSubRow, TrackedProductRow } from '@/features/product-expiry/types';
 import { deriveExpiryStatus, worstOf } from '@/features/product-expiry/utils';
+import { getVariantDisplayLabel } from '@/features/product-expiry/utils/get-variant-display-label';
 
 export async function getProductsWithExpiryTrackingData(
   storeId: string,
@@ -39,6 +41,8 @@ export async function getProductsWithExpiryTrackingData(
           branch: true,
           adjustments: {
             orderBy: { createdAt: 'desc' },
+            // Who rejected or withdrew it, for the read-only view (bloque 4)
+            include: { rejectedBy: { select: { displayName: true, username: true } } },
           },
         },
         orderBy: { expiryDate: 'asc' },
@@ -46,6 +50,9 @@ export async function getProductsWithExpiryTrackingData(
     },
     orderBy: { name: 'asc' },
   });
+
+  // Where stock and lots don't match (bloque 2), for every tracked product at once
+  const gaps = await getStockLotGapsData({ productIds: products.map((product) => product.id) });
 
   return products.map((product) => {
     const thresholdDays =
@@ -105,6 +112,22 @@ export async function getProductsWithExpiryTrackingData(
       worstStatus,
       batches,
       expiryAlertDaysOverride: product.expiryAlertDaysOverride,
+      stockGaps: gaps
+        .filter((gap) => gap.productId === product.id)
+        .map((gap) => {
+          const variant = product.variants.find((v) => v.id === gap.variantId);
+          const variantLabel =
+            product.variants.length > 1 && variant
+              ? getVariantDisplayLabel({
+                  sku: variant.sku,
+                  attributeValues: variant.attributeValues.map((av) => ({
+                    value: av.attributeValue.value,
+                    attribute: { name: av.attributeValue.attribute.name },
+                  })),
+                })
+              : null;
+          return { ...gap, variantLabel };
+        }),
     };
   });
 }

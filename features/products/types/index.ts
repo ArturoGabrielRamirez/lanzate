@@ -13,6 +13,7 @@ export type {
   AttributeValueInput,
   AttributeInput,
   VariantInput,
+  InitialBatchInput,
   ImageInput,
   DigitalProductInput,
   PhysicalProductInput,
@@ -164,6 +165,8 @@ export type {
   TransferInventoryDataInput,
   VariantWithInventory,
   BranchInfo,
+  VariantBranchStock,
+  VariantStockOverview,
 } from '@/features/products/types/inventory.types';
 
 // Edit Variant Form types

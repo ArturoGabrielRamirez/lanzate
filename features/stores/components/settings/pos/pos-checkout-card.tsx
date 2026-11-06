@@ -1,6 +1,6 @@
 "use client";
 
-import { Clock, Percent, ShoppingCart, Truck } from "lucide-react";
+import { Percent, ShoppingCart, Truck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -36,14 +36,12 @@ export function PosCheckoutCard({ storeId, settings }: PosCheckoutCardProps) {
   const [form, setForm] = useState<PosCheckoutFormState>({
     defaultCheckoutMode: settings.defaultCheckoutMode,
     depositDefaultPercent: settings.depositDefaultPercent,
-    quoteDefaultExpirationDays: settings.quoteDefaultExpirationDays,
     defaultFulfillmentType: settings.defaultFulfillmentType,
   });
 
   const isDirty =
     form.defaultCheckoutMode !== settings.defaultCheckoutMode ||
     form.depositDefaultPercent !== settings.depositDefaultPercent ||
-    form.quoteDefaultExpirationDays !== settings.quoteDefaultExpirationDays ||
     form.defaultFulfillmentType !== settings.defaultFulfillmentType;
 
   function set<K extends keyof PosCheckoutFormState>(key: K, value: PosCheckoutFormState[K]) {
@@ -134,24 +132,6 @@ export function PosCheckoutCard({ storeId, settings }: PosCheckoutCardProps) {
                   controlledOnChange={(v) => set("depositDefaultPercent", v ?? 0)}
                   suffix="%"
                   min={0} max={100} step={1}
-                  disabled={isPending}
-                />
-              </div>
-            }
-          />
-          <Item
-            variant="ghost" rounded="md" padding="md" size="sm" grainy
-            icon={<Clock />} iconVariant="primary"
-            label={t("checkout.quoteExpiration.label")}
-            description={t("checkout.quoteExpiration.description")}
-            suffix={
-              <div className="w-44">
-                <NumberField
-                  label={t("checkout.quoteExpiration.label")} hideLabel
-                  value={form.quoteDefaultExpirationDays}
-                  controlledOnChange={(v) => set("quoteDefaultExpirationDays", v ?? 7)}
-                  suffix={t("checkout.quoteExpiration.unit")}
-                  min={1} step={1} showStepper
                   disabled={isPending}
                 />
               </div>

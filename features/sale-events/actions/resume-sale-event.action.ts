@@ -8,6 +8,7 @@ import { formatSuccess } from '@/features/global/utils/format-response';
 import { SALE_EVENT_ERROR_MESSAGES, SALE_EVENT_SUCCESS_MESSAGES } from '@/features/sale-events/constants/messages';
 import { updateSaleEventStatusData } from '@/features/sale-events/data';
 import { SaleEventStatus } from '@/features/sale-events/types';
+import { revalidateStorefront } from '@/features/storefront/services/revalidate-storefront.service';
 import { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data';
 
 export async function resumeSaleEventAction(id: string, subdomain: string) {
@@ -23,6 +24,7 @@ export async function resumeSaleEventAction(id: string, subdomain: string) {
     const event = await updateSaleEventStatusData(id, accessContext.store.id, SaleEventStatus.ACTIVE);
 
     revalidatePath(`/stores/${subdomain}/products/promotions`);
+    await revalidateStorefront({ subdomain });
 
     return formatSuccess(SALE_EVENT_SUCCESS_MESSAGES.RESUMED, {
       ...event,

@@ -28,6 +28,11 @@ export type CreateProductBasicInfo = InferType<typeof productBasicInfoSchema>;
  */
 export interface CreateProductMedia {
   images: MediaItem[];
+  /**
+   * Only when editing a saved product: the image URLs it had when the form opened. What the form
+   * deletes from the storage is computed against them (see getStaleProductImageUrls).
+   */
+  originalImageUrls?: string[];
 }
 
 /**
@@ -57,19 +62,17 @@ export interface CreateProductVariantForm {
   sku: string;
   price: number;
   /**
-   * Always null when loading an existing variant for edit — real stock is
-   * per-branch, not a single number on the variant record (see
-   * map-product-to-form-state.ts). This is what makes it into
-   * UpdateFullProductInput.initialStock on save (map-form-state-to-update-input.ts);
-   * leaving it null there means "untouched", so per-branch inventory survives
-   * the edit. For display-only reads, use `totalStock` instead — never repurpose
-   * this field for that, it would silently collapse branch-distributed stock
-   * into a single main-branch row on save.
+   * Initial stock only — for a new variant, or an existing one with no stock
+   * rows yet (e.g. it was "ilimitado"). Always null when loading an existing
+   * variant for edit: real stock is per-branch and changes only through
+   * "Ajustar stock". The server ignores it for a variant that already has
+   * stock (sales-full-audit-2026-10-28.md, C5).
    */
   stock: number | null;
   /**
-   * Current stock summed across branches — display-only, populated from
-   * ProductVariantForEdit.totalStock when editing. Never read by
+   * Current stock summed across active branches — display-only, populated from
+   * ProductVariantForEdit.totalStock when editing (null = no stock rows yet,
+   * undefined = variant created in this form). Never read by
    * map-form-state-to-update-input.ts; has no effect on save.
    */
   totalStock?: number | null;
@@ -232,6 +235,8 @@ export interface CreateProductFormContentProps {
   onGoBack: () => void;
   /** Callback to close the popup entirely */
   onCancel: () => void;
+  /** Called once the product was created, before the dialog closes: its images are kept. */
+  onCreated?: () => void;
 }
 
 /**

@@ -748,6 +748,9 @@
       },
       "address": {
         "max": "La direccion no debe exceder 200 caracteres"
+      },
+      "fulfillment": {
+        "required": "La sucursal tiene que ofrecer al menos retiro o envío"
       }
     },
     "branchStockResolution": {
@@ -786,6 +789,15 @@
       },
       "internalNote": {
         "max": "La nota interna no puede superar los 500 caracteres"
+      },
+      "transfer": {
+        "dataRequired": "Transferencia está habilitada sin alias ni CBU: cargá uno de los dos o apagala"
+      },
+      "mercadopago": {
+        "dataRequired": "Mercado Pago está habilitado pero la tienda no lo tiene conectado: conectalo, o cargá un alias MP, un link de pago o un QR para cobrar a mano en el POS"
+      },
+      "methods": {
+        "duplicate": "Hay un medio de pago repetido"
       }
     },
     "orderPayment": {
@@ -812,6 +824,7 @@
       "alreadyClosed": "Esta tienda ya está cerrada.",
       "hasOpenOrders": "Esta tienda tiene pedidos en curso. Esperá a que se completen o cancelen antes de cerrarla.",
       "ownerPendingDeletion": "No podés cerrar esta tienda mientras tu cuenta tenga un borrado pendiente. Cancelá el borrado en Mi cuenta > Zona de peligro para poder cerrarla.",
+      "invalidCheckoutMode": "Ese modo de cobro no está disponible.",
       "genericError": "Ocurrio un error. Por favor intenta nuevamente."
     },
     "branch": {
@@ -848,26 +861,73 @@
       "storeRequired": "Es necesario seleccionar una tienda para continuar"
     },
     "order": {
+      "pickupBranchInvalid": "La sucursal de retiro elegida no existe o no recibe retiros. Elegí otra.",
       "storeOwnerPendingDeletion": "Esta tienda no puede registrar ventas nuevas: hay un borrado de cuenta pendiente (tuyo o del dueño de la tienda). Las órdenes existentes se pueden seguir gestionando con normalidad.",
       "paymentMethodInvalid": "Medio de pago no válido",
       "itemsMin": "La orden no puede estar vacía",
       "promoEnded": "Lamentablemente la promoción de {product} ya terminó. Actualizamos los precios: revisá el total y volvé a cobrar.",
       "pricesChanged": "Los precios cambiaron desde que armaste el carrito. Actualizamos el total: revisalo y volvé a cobrar.",
+      "surchargeChanged": "El recargo del medio de pago cambió. Actualizamos el total: revisalo y confirmá de nuevo.",
       "paymentInsufficient": "El pago no cubre el total de la venta: faltan ${missing}.",
       "paymentOverpaidNonCash": "El pago supera el total por ${excess}. Solo el efectivo puede tener vuelto.",
       "belowMinimum": "La venta no llega al monto mínimo de compra (${minimum}).",
       "paymentMethodNotEnabled": "El medio de pago no está habilitado en esta sucursal.",
       "multiplePaymentsNotEnabled": "La tienda no tiene habilitados los pagos múltiples.",
+      "payLaterNotEnabled": "La tienda no tiene habilitado \"pagar después\": cobrá la venta o reservala con seña.",
+      "reservationDepositRequired": "La tienda no tiene habilitado \"pagar después\": para reservar hay que cobrar una seña.",
+      "reservationsNotEnabled": "La tienda no tiene habilitadas las reservas: cobrá la venta completa.",
+      "preorderNotAvailable": "Los pedidos anticipados no están disponibles en la caja.",
       "insufficientStock": "Sin stock suficiente de {product}: {available, plural, =0 {no quedan unidades} one {queda # unidad} other {quedan # unidades}} para vender{reserved, plural, =0 {} one { (# reservada por pedidos)} other { (# reservadas por pedidos)}}.",
+      "expiredHandoverConfirmationRequired": "Este pedido incluye unidades de lotes vencidos que nadie confirmó: {products}. Confirmá que las entregás igual.",
+      "unpaidHandoverConfirmationRequired": "Este pedido no está cobrado: faltan ${amount}. Confirmá que lo entregás igual.",
+      "unpaidHandoverNotAllowed": "Este pedido no está cobrado: faltan ${amount}. Cobralo antes de entregarlo (la tienda tiene apagado \"Envíos/retiros sin pago\").",
+      "fulfillmentTransitionNotAllowed": "Ese cambio de estado no se puede hacer desde el estado actual del pedido.",
+      "fulfillmentChanged": "Alguien más actualizó este pedido recién. Recargá la página y volvé a intentar.",
+      "cancelledOrderFulfillment": "El pedido está cancelado: su entrega ya no se puede cambiar.",
+      "handoverUndoNotCompleted": "Esta entrega no está marcada como retirada o entregada.",
+      "handoverUndoWindowExpired": "Ya pasaron más de 48 horas: no se puede deshacer.",
+      "handoverUndoReasonRequired": "Contá por qué se deshace la entrega.",
+      "handoverUndoNeedsPermission": "Deshacer una entrega o un retiro necesita el permiso de \"Procesar reembolsos\" o \"Configuración general de tienda\".",
+      "returnBranchRequired": "La sucursal de esta venta está cerrada: elegí a qué sucursal vuelven las unidades.",
+      "returnBranchInvalid": "Esa sucursal no existe o está cerrada. Elegí otra.",
+      "reservedStockGone": "Las unidades apartadas de {product} para este pedido ya no están en la sucursal ({available, plural, =0 {no queda ninguna} one {queda #} other {quedan #}}): se transfirieron o se dieron de baja. Reponé el stock o cancelá el pedido.",
       "expiredConfirmationRequired": "{product}: {count, plural, one {# unidad sale} other {# unidades salen}} de lotes vencidos. Confirmá para venderlas.",
       "productUnavailable": "{product} ya no está a la venta (se archivó o se borró). Sacalo del carrito y volvé a cobrar.",
       "fulfillmentTypeInvalid": "La sucursal elegida no admite esta forma de entrega.",
       "alreadyPaid": "El pedido ya está pagado: no queda saldo para cobrar.",
+      "paymentAlreadyVoided": "Este pago ya fue anulado o reemplazado. Actualizá la página.",
+      "paymentNotVoidable": "Los pagos de Mercado Pago no se anulan desde acá: hacé una devolución.",
+      "paymentVoidOrderClosed": "El pedido ya está completado o cancelado: no se puede anular el pago.",
+      "paymentVoidRefunded": "Este pedido tiene devoluciones por ${amount}: si anulás el pago, la plata se devolvería dos veces.",
       "mpPaymentNotApproved": "El pago de Mercado Pago no está aprobado. Revisá con el cliente y volvé a intentar.",
       "mpPaymentAmountMismatch": "El pago de Mercado Pago es por un monto distinto al de la venta.",
+      "mpPaymentCurrencyMismatch": "El pago de Mercado Pago está en otra moneda. La venta solo acepta pesos.",
       "mpPaymentWrongStore": "Ese pago de Mercado Pago no es de esta tienda.",
       "mpPaymentAlreadyUsed": "Ese pago de Mercado Pago ya se usó en otra venta.",
-      "mpPaymentVerificationUnavailable": "No se pudo verificar el pago de Mercado Pago, reintentá."
+      "mpPaymentVerificationUnavailable": "No se pudo verificar el pago de Mercado Pago, reintentá.",
+      "refundItemsInvalid": "Revisá los productos a devolver: cada uno va una sola vez y con al menos una unidad.",
+      "refundItemNotInOrder": "Uno de los productos a devolver no es de esta venta.",
+      "refundItemQuantityExceeded": "De \"{product}\" quedan {remaining} unidades por devolver.",
+      "mpRefundAlreadyRefunded": "Este pago ya está devuelto por completo en Mercado Pago.",
+      "mpRefundInProgress": "Ya hay una devolución de este pago en curso. Esperá un momento y revisá la venta.",
+      "mpRefundUnconfirmed": "Mercado Pago no confirmó la devolución. No la repitas: en unos minutos se actualiza sola o podés reintentarla sin riesgo de devolver dos veces.",
+      "mpRefundPartialNotSupported": "Este cobro no admite devolución parcial. Devolvé el total o hacelo desde el panel de Mercado Pago.",
+      "mpRefundExceedsBalance": "El monto supera lo que queda por devolver de este pago.",
+      "mpRefundAmountMustBePositive": "El monto a devolver tiene que ser mayor a cero.",
+      "refundNotAssignable": "Esta devolución no es una hecha desde el panel de Mercado Pago.",
+      "refundItemsAlreadyAssigned": "A esta devolución ya se le marcaron los productos.",
+      "mpNotConnected": "La tienda no tiene Mercado Pago conectado",
+      "mpUnavailable": "Mercado Pago no respondió. Probá de nuevo en un rato",
+      "reservationNotExtendable": "Solo se puede extender la reserva de un pedido online abierto y sin pagar.",
+      "notReopenable": "Este pedido no se puede reactivar: ya no está cancelado.",
+      "reopenStockDeducted": "A este pedido ya se le descontó el stock: no se puede reactivar. Registrá el pago como una venta nueva.",
+      "reopenHandedOver": "Algunos productos de este pedido ya se retiraron o entregaron: no se puede reactivar.",
+      "depositDecisionRequired": "Este pedido tiene ${amount} cobrados en el local: elegí si se devuelven o la tienda se los queda.",
+      "depositKeptReasonRequired": "Contá por qué la tienda se queda con la seña.",
+      "cancelNeedsRefundPermission": "Para cancelar un pedido con plata cobrada en el local hace falta también el permiso de Procesar reembolsos.",
+      "offlineQueuedAtInvalid": "La fecha de la venta sin conexión no es válida.",
+      "offlineClientReferenceRequired": "Una venta sin conexión tiene que llegar desde la cola de la caja.",
+      "clientReferenceIdInvalid": "No se pudo identificar la venta. Cerrá el cobro y volvé a abrirlo."
     },
     "guestOrder": {
       "failed": "No se pudo crear el pedido. Por favor intentá nuevamente.",
@@ -876,7 +936,16 @@
       "mpPreferenceFailed": "No se pudo generar el link de pago. Por favor intentá nuevamente.",
       "branchNotFound": "Sucursal no encontrada.",
       "storePendingDeletion": "Esta tienda no puede recibir pedidos nuevos en este momento.",
-      "storefrontClosed": "La tienda online está cerrada por el momento."
+      "storefrontClosed": "La tienda online está cerrada por el momento.",
+      "mpOrderNotPayable": "Este pedido ya no se puede pagar con Mercado Pago.",
+      "mpOrderAlreadyPaid": "Este pedido ya está pagado.",
+      "mpNotSelected": "Este pedido no se paga con Mercado Pago.",
+      "mpOrderExpired": "Este pedido venció: la reserva terminó y los productos se liberaron.",
+      "tooManyPendingOrders": "Ya tenés pedidos pendientes de pago en esta tienda. Pagalos o esperá a que venzan antes de hacer otro.",
+      "tooManyPendingOrdersFromIp": "Hay muchos pedidos sin pagar desde esta conexión. Probá en unos minutos o terminá de pagar uno pendiente.",
+      "tooManyOrders": "Hiciste demasiados pedidos seguidos. Probá de nuevo más tarde.",
+      "botDetected": "No pudimos verificar tu navegador. Recargá la página y probá de nuevo.",
+      "tooManyMpRequests": "Hubo muchos intentos seguidos desde tu conexión. Esperá un rato y probá de nuevo."
     },
     "employees": {
       "limitReached": {
@@ -918,13 +987,21 @@
       "batchBranchArchived": "No se puede aprobar este ajuste: la sucursal del lote fue archivada",
       "batchNotOnHold": "Este lote no tiene un hold de crédito a proveedor pendiente",
       "creditedQuantityExceedsBatch": "La cantidad acreditada no puede superar la cantidad del lote.",
-      "productHasUntrackedStock": "Este producto ya tiene stock que no está declarado en ningún lote. Ajustá ese stock a cero, o declaralo como un lote primero, antes de activar el seguimiento de vencimiento.",
+      "productHasUntrackedStock": "En alguna sucursal, el stock de este producto no coincide con sus lotes. Ajustá ese stock a cero antes de activar el seguimiento de vencimiento, y después cargalo como lotes.",
       "productHasActiveBatches": "No se puede desactivar: el producto tiene lotes con stock activo. Agotalos o ajustalos a cero desde Vencimientos antes de desactivar el control de vencimientos.",
+      "unlimitedStockWithLots": "No se puede pasar a stock ilimitado: el producto controla vencimientos y todavía tiene unidades en stock o en lotes. Agotalas o ajustalas a cero desde Vencimientos primero.",
       "productNotTrackingExpiry": "Este producto no tiene el control de vencimientos activado. Activalo antes de cargar lotes.",
       "createFailed": "No se pudo crear el lote",
       "actionFailed": "No se pudo realizar la accion sobre el lote",
       "ownerPendingDeletion": "No se pueden crear lotes mientras haya un borrado de cuenta pendiente — tuyo o del dueño de la tienda.",
-      "correctedQuantityRequired": "La cantidad corregida es obligatoria."
+      "correctedQuantityRequired": "La cantidad corregida es obligatoria.",
+      "reportAlreadyRejected": "Este reporte ya fue rechazado o retirado.",
+      "rejectionReasonRequired": "Escribí el motivo del rechazo.",
+      "reportNotYours": "Solo quien hizo el reporte lo puede retirar.",
+      "reservedUnitsInUse": "No se puede: {reserved, plural, one {hay # unidad apartada} other {hay # unidades apartadas}} por pedidos que todavía no se retiraron ({orders}). Se pueden sacar hasta {max}. Cancelá esos pedidos o esperá a que los retiren.",
+      "stockLotGapChanged": "El stock o los lotes cambiaron mientras tanto (por ejemplo, por una venta). Revisá los números de nuevo.",
+      "untrackedQuantityExceeded": "No hay tantas unidades sin lote: quedan {available}.",
+      "reconcileBelowReserved": "No se puede dejar el stock en {lots}: hay {reserved} apartadas por pedidos online."
     }
   },
   "success": {
@@ -958,8 +1035,13 @@
       "checkoutCreated": "Checkout creado exitosamente",
       "cancelled": "Orden cancelada exitosamente",
       "refunded": "Reembolso realizado exitosamente",
+      "refundItemsAssigned": "Listo, quedó registrado qué productos volvieron.",
       "fetched": "Orden obtenida exitosamente",
-      "updated": "Orden actualizada exitosamente"
+      "updated": "Orden actualizada exitosamente",
+      "mpPaymentVerified": "El pago está aprobado en Mercado Pago y quedó registrado",
+      "mpPaymentStillPending": "Mercado Pago todavía no tiene un pago aprobado para este pedido",
+      "reservationExtended": "Reserva extendida",
+      "reopened": "Pedido reactivado"
     },
     "employees": {
       "invitationCancelled": "Invitación cancelada.",
@@ -985,7 +1067,20 @@
       "batchAdjustmentUpdated": "Reporte actualizado",
       "batchAdjustmentApproved": "Ajuste de lote aprobado",
       "batchHoldResolved": "Crédito del proveedor registrado. El lote volvió al estado normal.",
-      "variantsFetched": "Variantes obtenidas correctamente"
+      "variantsFetched": "Variantes obtenidas correctamente",
+      "batchAdjustmentsFetched": "Reportes obtenidos correctamente",
+      "pendingAdjustmentsCountFetched": "Reportes pendientes contados correctamente",
+      "trackedProductsFetched": "Productos con seguimiento obtenidos correctamente",
+      "untrackedProductsFetched": "Productos sin seguimiento obtenidos correctamente",
+      "untrackedCountFetched": "Productos sin seguimiento contados correctamente",
+      "untrackedStockDeclared": "Lote cargado con las unidades que no tenían lote.",
+      "batchAdjustmentRejected": "Reporte rechazado. El lote se puede volver a vender.",
+      "batchReportWithdrawn": "Reporte retirado. El lote se puede volver a vender.",
+      "stockReconciled": "El stock quedó igual a los lotes."
+    },
+    "storefrontMp": {
+      "linkReady": "Link de pago listo",
+      "returnChecked": "Pago verificado"
     }
   },
   "subscriptions": {
@@ -1094,7 +1189,8 @@
           "deliveryFreeAbove": {
             "label": "Mínimo para envío gratis",
             "description": "Pedidos desde este monto reciben envío gratuito (vacío = sin umbral)"
-          }
+          },
+          "atLeastOne": "Tiene que quedar al menos una opción activa: retiro o envío."
         },
         "actions": {
           "submit": "Crear Tienda"
@@ -1255,7 +1351,8 @@
             "deliveryFreeAbove": {
               "label": "Mínimo para envío gratis",
               "description": "Pedidos desde este monto reciben envío gratuito (vacío = sin umbral)"
-            }
+            },
+            "atLeastOne": "Tiene que quedar al menos una opción activa: retiro o envío."
           },
           "openingHours": {
             "title": "Horarios de Atención",
@@ -1364,7 +1461,9 @@
               "internalNoteHint": "Solo visible para vos. No se muestra al cliente ni en el POS."
             },
             "warnings": {
-              "missingRequired": "Falta configurar"
+              "missingRequired": "Falta configurar",
+              "mpNotConnected": "Mercado Pago no está conectado. Este medio no aparece en la tienda online y en el POS el pago no se verifica solo: el cajero confirma que llegó.",
+              "connectMp": "Conectar Mercado Pago"
             },
             "aliasTip": "El alias y el link de pago se mostrarán en el punto de venta para facilitar el cobro.",
             "cardBrands": {
@@ -1386,6 +1485,10 @@
               "showShareButtons": "Mostrar botones de compartir",
               "showQr": "Mostrar QR",
               "showBrands": "Mostrar marcas de tarjeta"
+            },
+            "storefrontVisibility": {
+              "label": "Mostrar en la tienda online",
+              "description": "Si lo apagás, se sigue usando en la caja pero los compradores online no lo ven."
             }
           }
         },
@@ -1647,22 +1750,23 @@
           "saveError": "Error al guardar los medios de pago"
         },
         "todayActivity": {
-          "title": "Branch's activity",
+          "title": "Actividad de la sucursal",
           "expand": "Expandir actividad",
           "collapse": "Contraer actividad",
-          "expandedTitle": "Ordenes por hora",
-          "orders": "{count} ordenes",
+          "expandedTitle": "Órdenes por hora",
+          "orders": "{count} órdenes",
           "items": "{count, plural, one {# item} other {# items}}",
           "unknownCustomer": "Cliente sin nombre",
           "hourLabel": "{hour}:00",
-          "empty": "Todavia no se recibieron ordenes en esta sucursal hoy."
+          "empty": "Todavía no se recibieron órdenes en esta sucursal hoy.",
+          "pickupFrom": "Retira acá · cobrada en {branch}"
         },
         "location": {
-          "sectionTitle": "Ubicacion",
+          "sectionTitle": "Ubicación",
           "mapTitle": "Mapa de {branch}",
-          "noAddressOverlay": "No se configuro la direccion de la tienda.",
-          "copyAddress": "Copiar direccion",
-          "copyPhone": "Copiar telefono",
+          "noAddressOverlay": "No se configuró la dirección de la tienda.",
+          "copyAddress": "Copiar dirección",
+          "copyPhone": "Copiar teléfono",
           "copyEmail": "Copiar email",
           "addressLabel": "Dirección",
           "phoneLabel": "Teléfono",
@@ -1672,7 +1776,7 @@
         "employees": {
           "sectionTitle": "Empleados",
           "placeholderName": "Empleados no configurados",
-          "placeholderDescription": "La gestion de empleados todavia no esta implementada."
+          "placeholderDescription": "La gestión de empleados todavía no está implementada."
         },
         "history": {
           "sectionTitle": "Historial de la sucursal",
@@ -1765,7 +1869,9 @@
       "analytics": "Analíticas",
       "promotions": "Campañas",
       "expiry": "Vencimientos",
-      "guide": "Guía"
+      "guide": "Guía",
+      "collapse": "Contraer menú",
+      "expand": "Expandir menú"
     },
     "notifications": {
       "title": "Notificaciones",
@@ -1921,6 +2027,10 @@
           "label": "Tienda habilitada",
           "description": "Si está deshabilitada, la tienda estará inactiva e inaccesible"
         },
+        "access": {
+          "title": "Acceso a la tienda",
+          "description": "Acá administrás el acceso a tu tienda y a tu storefront."
+        },
         "storefrontEnabled": {
           "label": "Storefront habilitado",
           "description": "Si está deshabilitado, el storefront público estará oculto para los clientes"
@@ -1952,8 +2062,12 @@
             "description": "Cada sucursal puede configurar sus propios medios de pago"
           },
           "payLater": {
-            "label": "Envíos/retiros sin pago",
-            "description": "Permite completar pedidos de entrega o retiro sin requerir pago inmediato"
+            "label": "Pagar después",
+            "description": "Permite guardar una venta sin cobrarla, o reservar sin seña, para completar el pago más tarde."
+          },
+          "reservations": {
+            "label": "Reservas",
+            "description": "Permite apartar stock para un cliente sin cobrar todo en el momento, con o sin seña. Apagado, la caja no ofrece \"Reservar\" y siempre pide cobrar entero."
           },
           "fiado": {
             "label": "Fiado / crédito informal",
@@ -2033,6 +2147,23 @@
           "commissionNoFee": "Sin comisión (plan PRO)",
           "viewAccountButton": "Ver cuenta",
           "commissionTooltip": "Solo aplica al QR generado en caja. Efectivo, transferencia y alias no tienen comisión. Con plan PRO o ENTERPRISE esta comisión no aplica."
+        },
+        "reservationDeadlines": {
+          "title": "Plazo de reserva",
+          "description": "Cuánto tiempo un pedido online sin pagar aparta el stock. Al vencer, se cancela solo y los productos se liberan. Vale para los pedidos nuevos.",
+          "mercadoPago": {
+            "label": "Mercado Pago (minutos)",
+            "description": "Lo mismo que dura el link de pago."
+          },
+          "other": {
+            "label": "Otros medios (horas)",
+            "description": "Pago al retirar, transferencia o efectivo."
+          },
+          "decrease": "Restar",
+          "increase": "Sumar",
+          "save": "Guardar",
+          "saveSuccess": "Plazos guardados",
+          "saveError": "No se pudieron guardar los plazos"
         }
       },
       "pos": {
@@ -2052,8 +2183,7 @@
             "PAID": "Cobrado",
             "UNPAID": "Sin cobrar",
             "RESERVED": "Señado",
-            "PREORDER": "Preorden",
-            "QUOTE": "Presupuesto"
+            "PREORDER": "Preorden"
           },
           "defaultFulfillment": {
             "label": "Entrega por defecto",
@@ -2066,11 +2196,6 @@
           "depositPercent": {
             "label": "Seña por defecto",
             "description": "Porcentaje del total que se cobra como seña en órdenes reservadas"
-          },
-          "quoteExpiration": {
-            "label": "Expiración de presupuesto",
-            "description": "Días antes de que un presupuesto expire automáticamente",
-            "unit": "días"
           }
         },
         "permissions": {
@@ -2310,6 +2435,7 @@
         "clearSearch": "Limpiar búsqueda",
         "searchResultsCount": "{count, plural, one {# resultado} other {# resultados}}",
         "stockAvailable": "{count, plural, one {# unidad} other {# unidades}}",
+        "stockUnlimited": "Stock ilimitado",
         "searchResultsEmpty": "No se encontraron productos",
         "searchResultsIdleTitle": "Resultados de búsqueda",
         "searchResultsIdleDescription": "Acá se van a ver los resultados de tu búsqueda.",
@@ -2362,6 +2488,9 @@
           "confirmSave": "Guardar orden",
           "confirm": "Confirmar venta",
           "waitingMpQr": "Esperando confirmación del pago por QR",
+          "depositRequired": "Para reservar sin \"pagar después\" habilitado, cobrá una seña.",
+          "pickupBranchShort": "Sin stock suficiente en {branch} para retirar: {products}. Elegí otra sucursal o ajustá las cantidades.",
+          "pickupBranchShortLine": "{product} ({count, plural, =0 {no quedan} one {queda #} other {quedan #}})",
           "addPayment": "Agregar pago",
           "paymentAmount": "Monto",
           "paymentSectionTitle": "Medio de pago",
@@ -2403,10 +2532,6 @@
             "PREORDER": {
               "label": "Preventa",
               "description": "Sin stock aún, pago opcional"
-            },
-            "QUOTE": {
-              "label": "Presupuesto",
-              "description": "Solo estimación, sin stock ni pago"
             }
           },
           "order": {
@@ -2419,8 +2544,7 @@
             "notes": "Notas del pedido",
             "noNotes": "Sin notas",
             "notesPlaceholder": "Instrucciones especiales...",
-            "notesRequired": "Las notas del pedido son obligatorias",
-            "quoteExpiry": "Vencimiento del presupuesto"
+            "notesRequired": "Las notas del pedido son obligatorias"
           },
           "customer": {
             "label": "Cliente",
@@ -2435,8 +2559,7 @@
             "required": "El cliente es obligatorio para esta orden"
           },
           "noPaymentRequired": {
-            "UNPAID": "Esta orden se guarda sin cobrar. El pago se registrará más adelante.",
-            "QUOTE": "Los presupuestos no registran pago. Avanzá para configurar la entrega."
+            "UNPAID": "Esta orden se guarda sin cobrar. El pago se registrará más adelante."
           },
           "fulfillment": {
             "branchLabel": "Sucursal",
@@ -2469,6 +2592,7 @@
           "paymentItemLabel": "Pago",
           "loading": "Cargando...",
           "confirmView": {
+            "pickupAt": "Retira en {branch}",
             "summary": "Resumen",
             "immediate": "Inmediato",
             "delivery": "Envío",
@@ -2538,7 +2662,8 @@
             "transfersEmpty": "Todavía no vemos ninguna transferencia nueva.",
             "transfersUnknownPayer": "Sin datos de quién pagó",
             "transferMatched": "Transferencia verificada ✓",
-            "transferUnverifiedHint": "¿No la encontrás? Podés cobrar igual, va a quedar sin verificar."
+            "transferUnverifiedHint": "¿No la encontrás? Podés cobrar igual, va a quedar sin verificar.",
+            "notConnectedHint": "Mercado Pago no está conectado: el pago no se verifica solo. Confirmá que llegó antes de cerrar la venta."
           }
         },
         "noAddress": "Sin dirección",
@@ -2608,7 +2733,13 @@
           "queuedTooOld": "Se subió más de 72 horas después de cobrarse ({queuedAt}).",
           "productUnavailable": "{product} ya no estaba a la venta al subir la venta (se archivó o se borró). Se registró igual porque la mercadería ya había salido.",
           "surchargeDifference": "El recargo del medio de pago cambió mientras la venta estaba sin conexión: en la caja se calcularon {expected} y con la configuración actual corresponden {charged}.",
-          "mpNotVerified": "No se pudo verificar el pago de Mercado Pago sin conexión: {reason, select, NOT_APPROVED {no estaba aprobado} AMOUNT_MISMATCH {el monto no coincidía} WRONG_STORE {no era de esta tienda} ALREADY_USED {ya se había usado en otra venta} other {no se pudo confirmar}}. Se registró igual porque la mercadería ya había salido."
+          "mpNotVerified": "No se pudo verificar el pago de Mercado Pago sin conexión: {reason, select, NOT_APPROVED {no estaba aprobado} AMOUNT_MISMATCH {el monto no coincidía} CURRENCY_MISMATCH {estaba en otra moneda} WRONG_STORE {no era de esta tienda} ALREADY_USED {ya se había usado en otra venta} other {no se pudo confirmar}}. Se registró igual porque la mercadería ya había salido.",
+          "pickupBranchUnavailable": "La sucursal de retiro elegida ya no recibe retiros (se archivó o se le apagó el retiro). El stock se descontó de la sucursal que cobró y el retiro quedó en esa sucursal.",
+          "clockAhead": "El reloj de la caja estaba adelantado (marcaba {queuedAt}): la venta quedó con la hora en que se subió y con los precios de ese momento.",
+          "payLaterNotEnabled": "Se guardó como \"pagar después\", que la tienda tiene apagado.",
+          "reservationWithoutDeposit": "Se reservó sin seña aunque la tienda tiene apagado \"pagar después\".",
+          "stockShort": "{product}: {count, plural, one {faltaba # unidad} other {faltaban # unidades}} en el sistema al subir la venta. Se registró igual porque la mercadería ya había salido; revisá el stock.",
+          "reservationsUncovered": "{product}: {count, plural, one {# unidad estaba apartada} other {# unidades estaban apartadas}} por {orders}. Se usaron para esta venta, así que a esos pedidos les falta mercadería."
         },
         "listIconTooltip": "Cobrada sin conexión, con avisos. Abrí la orden para verlos."
       },
@@ -2618,7 +2749,8 @@
           "expiredConfirmed": "{product}: se {count, plural, one {vendió # unidad} other {vendieron # unidades}} de lotes vencidos (confirmado por el cajero).",
           "expiredTaken": "{product}: se {count, plural, one {descontó # unidad} other {descontaron # unidades}} de lotes vencidos.",
           "batchesShort": "{product}: los lotes no alcanzaron por {count, plural, one {# unidad} other {# unidades}}. Se descontó igual del stock: revisá los lotes.",
-          "stockShort": "{product}: {count, plural, one {faltó # unidad} other {faltaron # unidades}} de stock al cobrar. Revisá el inventario."
+          "stockShort": "{product}: {count, plural, one {faltó # unidad} other {faltaron # unidades}} de stock al cobrar o entregar. Revisá el inventario.",
+          "reservationsUncovered": "{product}: se {count, plural, one {usó # unidad apartada} other {usaron # unidades apartadas}} por {orders} al entregar. A esos pedidos les falta mercadería: revisá el stock."
         }
       }
     },
@@ -2799,7 +2931,9 @@
         "title": "Productos más vendidos",
         "revenue": "Ingresos",
         "units": "unidades",
-        "noProducts": "Sin productos para el período seleccionado"
+        "noProducts": "Sin productos para el período seleccionado",
+        "showMore": "Ver más",
+        "showLess": "Ver menos"
       },
       "filters": {
         "allBranches": "Todas las sucursales",
@@ -2835,7 +2969,8 @@
         "noEndDate": "Sin fecha de fin",
         "expiredProductsWarning": "Esta campaña incluye productos con stock vencido",
         "expiredProductsLink": "Ver vencimientos",
-        "targetsMore": "y {count} más"
+        "targetsMore": "y {count} más",
+        "combinable": "Combinable"
       },
       "actions": {
         "edit": "Editar",
@@ -2881,6 +3016,8 @@
         "value": "Valor",
         "valuePctPlaceholder": "Ej: 15 (porcentaje)",
         "valueFixedPlaceholder": "Ej: 1500 (precio fijo)",
+        "giveawayConfirmTitle": "¿Regalar los productos?",
+        "giveawayConfirmDescription": "Esta promo deja el precio en $0. Confirmá que es lo que querés (por ejemplo, para un sorteo).",
         "scope": "Alcance",
         "startAt": "Fecha de inicio",
         "endAt": "Fecha de fin (opcional)",
@@ -2910,7 +3047,10 @@
         "variantsAll": "Todas las variantes",
         "variantsSome": "Elegir variantes",
         "variantsFilterPlaceholder": "Filtrar variantes…",
-        "variantsRequired": "Elegí al menos una variante"
+        "variantsRequired": "Elegí al menos una variante",
+        "combinable": "Se combina con otras promos",
+        "combinableHelp": "Si otra promo marcada aplica al mismo producto, los descuentos se encadenan. Si no, se aplica la de mejor precio.",
+        "combinableFixedPrice": "Un precio fijo no se combina con otras promos."
       },
       "flyer": {
         "title": "Generar flyer",
@@ -2923,10 +3063,64 @@
         "generateMenuItem": "Generar flyer"
       },
       "detail": {
-        "targets": "Productos"
+        "targets": "Productos",
+        "combinable": "Combinación",
+        "combinableYes": "Se combina con otras promos combinables",
+        "combinableNo": "No se combina: si hay otra promo, se aplica la de mejor precio"
       }
     },
     "productExpiry": {
+      "reject": {
+        "button": "Rechazar",
+        "title": "Rechazar reporte",
+        "description": "El reporte se cierra sin aplicarse: el lote y el stock no cambian, y el lote se puede volver a vender. Le avisamos a quien lo reportó.",
+        "reasonLabel": "Motivo",
+        "reasonPlaceholder": "Por ejemplo: el lote está bien, era otro",
+        "submit": "Rechazar reporte",
+        "cancel": "Cancelar"
+      },
+      "withdraw": {
+        "button": "Retirar reporte",
+        "title": "Retirar reporte",
+        "description": "El reporte se cierra sin aplicarse y el lote se puede volver a vender. Solo quien hizo el reporte lo puede retirar.",
+        "reasonLabel": "Motivo (opcional)",
+        "reasonPlaceholder": "Por ejemplo: me equivoqué de lote",
+        "submit": "Retirar",
+        "cancel": "Cancelar"
+      },
+      "underReview": {
+        "badge": "En revisión",
+        "tooltip": "Tiene un reporte pendiente: no se vende hasta que se apruebe o se rechace."
+      },
+      "stockGaps": {
+        "badge": "Desfase",
+        "badgeTooltip": "En alguna sucursal, el stock no coincide con los lotes",
+        "title": "El stock no coincide con los lotes",
+        "description": "Las ventas toman las unidades sin lote como buenas, antes que las vencidas. Corregilo para que el control de vencimientos sea exacto.",
+        "rowUntracked": "Stock {stock} · lotes {lots} · {count, plural, one {# unidad sin lote} other {# unidades sin lote}}",
+        "rowMissing": "Stock {stock} · lotes {lots} · {count, plural, one {a los lotes les sobra # unidad} other {a los lotes les sobran # unidades}}",
+        "declare": "Cargar como lote",
+        "reconcile": "Igualar a los lotes",
+        "declareDialog": {
+          "title": "Cargar como lote",
+          "description": "Las unidades sin lote de {target} ya están en el stock: este lote les pone fecha de vencimiento sin sumar stock. Hay {count, plural, one {# unidad} other {# unidades}} sin lote.",
+          "quantityLabel": "Unidades",
+          "expiryDateLabel": "Fecha de vencimiento",
+          "batchCodeLabel": "Código de lote",
+          "batchCodePlaceholder": "Opcional",
+          "expiryDateRequired": "Ingresá la fecha de vencimiento",
+          "submit": "Cargar lote",
+          "cancel": "Cancelar"
+        },
+        "reconcileDialog": {
+          "title": "Igualar el stock a los lotes",
+          "descriptionDown": "El stock de {target} pasa de {stock} a {lots}: se sacan del stock las {count, plural, one {# unidad} other {# unidades}} sin lote. Usalo si esas unidades no están.",
+          "descriptionUp": "El stock de {target} pasa de {stock} a {lots}, lo que suman sus lotes. Usalo si los lotes están bien contados.",
+          "note": "Queda registrado en los movimientos de stock.",
+          "submit": "Igualar",
+          "cancel": "Cancelar"
+        }
+      },
       "pageTitle": "Control de Vencimientos",
       "pageDescription": "Monitoreá lotes de inventario con fecha de vencimiento en todos los productos.",
       "table": {
@@ -2968,17 +3162,26 @@
         "colReportedBy": "Reportado por",
         "colActions": "Acciones",
         "filterStatusLabel": "Estado",
+        "filterStatusPending": "Pendientes ({count})",
+        "filterStatusApproved": "Aprobados",
+        "filterStatusRejected": "Rechazados",
         "filterStatusAll": "Todos",
         "filterTypeLabel": "Tipo",
         "filterTypeAll": "Todos",
-        "emptyTitle": "No hay reportes",
-        "emptyDefault": "Todavía no se generó ningún reporte de lote.",
+        "emptyTitle": "Todavía no hay reportes",
+        "emptyDefault": "Cuando un lote venza o esté por vencer, reportalo desde Vencimientos para que se revise y se ajuste el stock.",
+        "goToExpiry": "Ir a Vencimientos",
+        "introHowItWorks": "Un reporte se crea desde un lote vencido o por vencer, con el botón «Reportar». Queda pendiente hasta que se aprueba y, al aprobarlo, se ajusta el stock.",
+        "introCanApprove": "Los pendientes están esperando tu aprobación.",
+        "introWaiting": "Los aprueba el dueño o quien tenga permiso para aprobar.",
         "emptyFiltered": "No hay reportes que coincidan con los filtros.",
         "loadError": "No se pudieron cargar los reportes.",
         "batchFilterNotice": "Mostrando el historial de un lote específico.",
         "clearBatchFilter": "Ver todos los reportes"
       },
       "recentReports": {
+        "statusRejected": "Rechazado",
+        "statusWithdrawn": "Retirado",
         "triggerLabel": "Reportes",
         "dialogTitle": "Reportes recientes",
         "dialogDescription": "Los últimos reportes de lotes en toda la tienda.",
@@ -2991,18 +3194,35 @@
         "reportedBy": "Reportado por {name}"
       },
       "actions": {
-        "report": "Reportar para revisión",
+        "viewRejected": "Ver reporte cerrado",
+        "report": "Reportar",
         "editReport": "Editar reporte",
         "registerWriteOff": "Registrar baja",
         "addBatch": "Agregar lote",
         "approve": "Aprobar ajuste",
-        "viewReport": "Ver reporte pendiente",
-        "viewApproved": "Ver ajuste aprobado",
+        "viewReport": "Revisar y aprobar",
+        "viewApproved": "Ver reporte aprobado",
         "viewClaimApproved": "Ver reclamo al proveedor",
         "viewCorrection": "Ver corrección",
         "resolveHold": "Crédito recibido",
-        "noPendingReport": "Sin reporte asociado",
-        "viewBatchHistory": "Ver historial de este lote"
+                "viewBatchHistory": "Ver historial de este lote"
+      },
+      "pendingNotice": {
+        "canApprove": "{count, plural, one {Hay # reporte esperando tu aprobación.} other {Hay # reportes esperando tu aprobación.}}",
+        "waiting": "{count, plural, one {Hay # reporte esperando la aprobación del dueño.} other {Hay # reportes esperando la aprobación del dueño.}}",
+        "review": "Revisar",
+        "view": "Ver reportes"
+      },
+      "reportState": {
+        "pending": "Reporte pendiente"
+      },
+      "reportHint": {
+        "expired": "Este lote venció. Reportalo para que lo revise quien aprueba y se ajuste el stock.",
+        "nearExpiry": "Este lote vence pronto. Si no se va a vender, podés reportarlo.",
+        "pendingBlockingCanApprove": "Hay un reporte de este lote esperando tu aprobación. Mientras tanto, el lote no se vende.",
+        "pendingBlockingWaiting": "Reporte enviado. Mientras el dueño o quien apruebe lo revisa, el lote no se vende.",
+        "pendingCanApprove": "Hay un reporte de este lote esperando tu aprobación.",
+        "pendingWaiting": "Reporte enviado. Lo tiene que aprobar el dueño o quien tenga permiso para aprobar."
       },
       "form": {
         "createTitle": "Agregar lote",
@@ -3054,6 +3274,14 @@
       },
       "loadError": "No se pudieron cargar los lotes. Intentá de nuevo.",
       "viewAdjustment": {
+        "dialogTitleRejected": "Reporte rechazado",
+        "dialogTitleWithdrawn": "Reporte retirado",
+        "dialogDescriptionRejected": "Este reporte no se aplicó: el lote y el stock no cambiaron.",
+        "dialogDescriptionWithdrawn": "Quien lo reportó lo retiró: el lote y el stock no cambiaron.",
+        "rejectedAtLabel": "Cerrado el",
+        "rejectedByLabel": "Rechazado por",
+        "withdrawnByLabel": "Retirado por",
+        "rejectionReasonLabel": "Motivo",
         "dialogTitle": "Reporte pendiente de aprobación",
         "dialogDescription": "Revisá los detalles del reporte antes de aprobar el ajuste.",
         "dialogTitleApproved": "Detalle del ajuste aprobado",
@@ -3070,23 +3298,29 @@
       },
       "report": {
         "dialogTitle": "Reportar lote para revisión",
-        "dialogDescription": "Reportá este lote para que un administrador lo revise. Seleccioná el tipo de ajuste y describí el motivo.",
+        "dialogDescription": "Reportá este lote para que el dueño o quien apruebe lo revise. El stock no cambia hasta que se apruebe, pero según el tipo el lote deja de venderse mientras esté pendiente.",
         "dialogTitleEdit": "Editar reporte pendiente",
         "dialogDescriptionEdit": "Modificá los detalles del reporte antes de que sea aprobado.",
         "typeLabel": "Tipo de ajuste",
+        "typePlaceholder": "Elegí qué le pasó al lote",
+        "typeRequired": "Elegí el tipo de reporte",
         "typePerdidaTotal": "Pérdida total",
         "typeReclamoProveedor": "Reclamo al proveedor",
         "typeRenovado": "Renovado por proveedor",
         "typeCargaErronea": "Error de carga",
-        "typeCargaErroneaDescription": "El lote fue ingresado por error. No genera impacto económico.",
+        "typePerdidaTotalDescription": "Mientras esté pendiente, el lote no se vende. Al aprobarse, queda en 0 y se descuenta del stock.",
+        "typeReclamoProveedorDescription": "Mientras esté pendiente, el lote no se vende. Al aprobarse, queda como «Crédito pendiente» hasta que el proveedor lo acredite.",
+        "typeRenovadoDescription": "Mientras esté pendiente, el lote no se vende. Al aprobarse, se cierra este lote y se crea uno nuevo con la cantidad y el vencimiento que ingrese quien aprueba.",
+        "typeCargaErroneaDescription": "El lote se cargó por error. Mientras esté pendiente, no se vende. Al aprobarse, queda en 0 y se descuenta del stock, sin impacto económico.",
         "typeCorreccionCantidad": "Corrección de cantidad",
-        "typeCorreccionCantidadDescription": "La cantidad corregida se ingresa al aprobar el reporte.",
+        "typeCorreccionCantidadDescription": "Mientras esté pendiente, el lote se sigue vendiendo. Al aprobarse, la cantidad del lote pasa a la que ingrese quien aprueba.",
         "reasonLabel": "Motivo",
         "reasonPlaceholder": "Describí el motivo del reporte (mínimo 5 caracteres)...",
         "costAmountLabel": "Monto de la pérdida (ARS)",
         "costAmountHint": "Calculado: {qty} u. × {price} = {total}",
         "cancel": "Cancelar",
         "submit": "Reportar lote",
+        "viewReports": "Ver reportes",
         "reasonTooShort": "El motivo debe tener al menos 5 caracteres.",
         "costAmountRequired": "El monto es obligatorio para pérdida total."
       },
@@ -3180,7 +3414,8 @@
           "expiry": "Vencimiento",
           "variant": "Variante",
           "branch": "Sucursal",
-          "status": "Estado"
+          "status": "Estado",
+          "actions": "Acciones"
         }
       },
       "untrackedPanel": {
@@ -3550,9 +3785,6 @@
       "backToDashboard": "Volver al panel",
       "backHome": "Volver al inicio"
     },
-    "pageLoading": {
-      "label": "Cargando"
-    },
     "errorState": {
       "title": "No pudimos cargar esta sección",
       "retry": "Reintentar"
@@ -3590,7 +3822,8 @@
       "stepNotValid": "El paso no es válido",
       "hookMisuseBottomNav": "useBottomNav debe usarse dentro de un BottomNavProvider",
       "hookMisusePrivateHeader": "usePrivateHeader debe usarse dentro de un PrivateHeaderProvider",
-      "hookMisuseStorePageHeader": "useStorePageHeaderOverride debe usarse dentro de un StorePageBlueprintFrame"
+      "hookMisuseStorePageHeader": "useStorePageHeaderOverride debe usarse dentro de un StorePageBlueprintFrame",
+      "hookMisuseStoreSidebar": "useStoreSidebar debe usarse dentro de un StoreSidebarLayout"
     },
     "prisma": {
       "uniqueConstraint": "Ya existe un registro con este {field}",
@@ -3658,7 +3891,8 @@
       "cancel": "Cancelar",
       "confirm": "Confirmar",
       "expand": "Expandir",
-      "collapse": "Contraer"
+      "collapse": "Contraer",
+      "viewDetails": "Ver detalle"
     },
     "mediaSelector": {
       "avatarTitle": "Cambiar Avatar",
@@ -3711,11 +3945,21 @@
         "REFUND_PROCESSED": "Se procesó un reembolso del pedido #{orderNumber} en {storeName}",
         "PRODUCT_CREATED": "Se creó el producto {productName} en {storeName}",
         "BATCH_ADJUSTMENT_SUBMITTED": "Hay un ajuste de lote pendiente de aprobar en {storeName}",
-        "BATCH_ADJUSTMENT_APPROVED": "Tu ajuste de lote fue aprobado en {storeName}"
+        "ORDER_EXPIRED_UNITS": "El pedido #{orderNumber} se pagó e incluye unidades vencidas ({products}): revisalo antes de entregar",
+        "ORDER_OFFLINE_WARNINGS": "La venta #{orderNumber} se cobró sin conexión y llegó con {count, plural, one {# diferencia} other {# diferencias}} (precios, pago o stock): revisala",
+        "BATCH_ADJUSTMENT_REJECTED": "Rechazaron tu reporte de lote en {storeName}: {reason}",
+        "BATCH_ADJUSTMENT_APPROVED": "Tu ajuste de lote fue aprobado en {storeName}",
+        "ORDER_PAYMENT_ISSUE": "{issue, select, DUPLICATE_PAYMENT {El pedido #{orderNumber} de {storeName} se pagó dos veces por Mercado Pago: devolvé uno de los pagos} AMOUNT_MISMATCH {El pago de Mercado Pago del pedido #{orderNumber} de {storeName} no coincide con el total: revisalo} CURRENCY_MISMATCH {Un pago de Mercado Pago del pedido #{orderNumber} de {storeName} llegó en otra moneda y no se registró} PAID_AFTER_CANCEL {Se pagó por Mercado Pago el pedido #{orderNumber} de {storeName}, que ya estaba cancelado: devolvelo o reactivalo} OVERPAID {El pedido #{orderNumber} de {storeName} quedó cobrado de más por Mercado Pago: devolvé la diferencia} other {Revisá el pago de Mercado Pago del pedido #{orderNumber} de {storeName}}}",
+        "ORDER_PAID": "Se pagó el pedido #{orderNumber} en {storeName}",
+        "ORPHAN_POS_PAYMENT": "Entró un pago de Mercado Pago de {amount} por QR de la caja en {storeName}, sin venta registrada (pago #{mpPaymentId})"
       }
     },
+    "inlineEdit": {
+      "save": "Guardar",
+      "cancel": "Cancelar",
+      "invalid": "Ingresá un valor válido"
+    },
     "detailsItem": {
-      "viewDetailTooltip": "Ver detalle",
       "editTooltip": "Editar"
     },
     "detailsCard": {
@@ -3797,7 +4041,8 @@
       "OPEN": "En curso",
       "COMPLETED": "Completado",
       "CANCELLED": "Cancelado",
-      "QUOTE": "Presupuesto"
+      "QUOTE": "Presupuesto",
+      "EXPIRED_UNPAID": "Venció sin pago"
     },
     "paymentStatus": {
       "PAID": "Pagada",
@@ -3839,6 +4084,16 @@
       "dateToLabel": "Hasta"
     },
     "detail": {
+      "unpaidHandover": {
+        "title": "Pedido sin cobrar",
+        "description": "{step, select, IN_TRANSIT {Este pedido no está cobrado: faltan {amount}. ¿Lo despachás igual? El stock se descuenta ahora.} DELIVERED {Este pedido sigue sin cobrar: faltan {amount}. Si el repartidor cobró, cargá el pago antes. ¿Lo marcás entregado igual?} AVAILABLE {Este pedido no está cobrado: faltan {amount}. ¿Liberás la descarga igual?} other {Este pedido no está cobrado: faltan {amount}. ¿Lo entregás igual? El stock se descuenta ahora.}}",
+        "confirm": "Entregar igual"
+      },
+      "expiredHandover": {
+        "title": "Unidades de lotes vencidos",
+        "description": "Este pedido incluye unidades de lotes vencidos que nadie confirmó: {products}. ¿Las entregás igual?",
+        "confirm": "Entregar igual"
+      },
       "title": "Venta #{number}",
       "titleFallback": "Detalle de venta",
       "detailsCardTitle": "Detalle",
@@ -3908,7 +4163,10 @@
           "CANCELLED": "Orden cancelada",
           "REFUNDED": "Reembolso procesado",
           "NOTE_ADDED": "Nota agregada",
-          "NOTE_STOCK": "Aviso de stock"
+          "NOTE_STOCK": "Aviso de stock",
+          "NOTE_PAYMENT_ISSUE": "Aviso de pago",
+          "NOTE_RESERVATION_EXTENDED": "Reserva extendida",
+          "CANCELLED_EXPIRED": "Venció sin pago"
         },
         "steps": {
           "PAYMENT_UPDATED": "Cobro pendiente",
@@ -3958,7 +4216,8 @@
         "revokeAccess": "Revocar acceso",
         "revokeAccessSuccess": "Acceso revocado",
         "revokeAccessTitle": "Revocar acceso digital",
-        "revokeAccessDescription": "Se revocará el acceso digital del cliente. Ya no podrá descargar el producto."
+        "revokeAccessDescription": "Se revocará el acceso digital del cliente. Ya no podrá descargar el producto.",
+        "verifyMpPayment": "Verificar pago"
       },
       "chargeback": {
         "title": "Contracargo en disputa",
@@ -3967,12 +4226,14 @@
         "cta": "Gestionar en MercadoPago"
       },
       "mpRefund": {
+        "descriptionRemaining": "De este pago de {total} quedan {amount} por devolver. Se devuelven por Mercado Pago.",
+        "pending": "Hay una devolución de {amount} que Mercado Pago no confirmó todavía. Se actualiza sola en unos minutos; si la reintentás, no se devuelve dos veces.",
         "title": "Devolución del pago",
-        "description": "Reembolsar {amount} al comprador directamente desde MercadoPago.",
+        "description": "Reembolsar hasta {amount} al comprador desde Mercado Pago. Podés devolver menos: lo que quede se puede devolver después.",
         "button": "Reembolsar vía MercadoPago",
         "processing": "Procesando reembolso...",
         "succeeded": "Reembolso procesado",
-        "failed": "No se pudo procesar el reembolso automáticamente.",
+        "failed": "No se pudo hacer la devolución desde acá. Si sigue fallando, hacela desde Mercado Pago, después de revisar que no figure ya en la venta.",
         "failedLink": "Hacerlo desde MercadoPago",
         "noPermission": "No tenés permiso para procesar reembolsos.",
         "loadingEmail": "Buscando datos del comprador...",
@@ -3988,8 +4249,25 @@
       "cancelledRefundNotice": "Esta orden está cancelada. Podés reembolsar el dinero igual — es independiente de la reposición de stock.",
       "refundReason": "Motivo del reembolso",
       "refundReasonPlaceholder": "Nota opcional para el reembolso",
-      "itemsReturned": "Los artículos fueron devueltos al inventario",
-      "itemsReturnedDescription": "Restaurar el stock completo cuando los artículos son devueltos",
+      "refundItems": {
+        "returnBranchLabel": "¿A qué sucursal vuelven?",
+        "returnBranchDescription": "La sucursal de esta venta está cerrada. Elegí dónde está el cliente devolviendo la mercadería.",
+        "title": "Productos que devuelve",
+        "selectAll": "Seleccionar todo",
+        "clearAll": "Quitar todo",
+        "bought": "Compró {quantity}",
+        "boughtReturned": "Compró {quantity} · devolvió {returned}",
+        "fullyReturned": "Ya devuelto",
+        "quantityLabel": "Unidades a devolver de {name}",
+        "decrease": "Una unidad menos",
+        "increase": "Una unidad más",
+        "moneyOnlyHint": "Sin productos marcados se registra solo la devolución de dinero.",
+        "suggestedAmount": "Según lo seleccionado: {amount}",
+        "recalculate": "Usar ese monto",
+        "returnToStock": "Vuelven al stock",
+        "returnToStockDescription": "Las unidades marcadas se suman de nuevo al stock de la sucursal de donde salieron. Apagalo si vuelven rotas o no se pueden vender.",
+        "returnedBadge": "Devueltas {quantity}"
+      },
       "changeMethodDescription": "Cambiando método para {amount}",
       "dispatchDescription": "Ingresá el transportista y el número de seguimiento para este envío",
       "paymentAmount": "Monto",
@@ -4003,6 +4281,16 @@
       "aliasMpUsed": "Alias MP",
       "linkUsed": "Link",
       "referenceUsed": "Ref.",
+      "panelRefunds": {
+        "description": "Se devolvieron {amount} desde el panel de Mercado Pago. ¿Volvieron productos?",
+        "button": "Marcar productos",
+        "dialogTitle": "Productos de la devolución",
+        "dialogDescription": "La devolución de {amount} ya está registrada. Marcá qué productos volvieron; no se vuelve a registrar plata.",
+        "confirm": "Guardar productos",
+        "pickAtLeastOne": "Marcá al menos un producto, o indicá que no volvió nada.",
+        "nothingReturned": "No volvió ningún producto",
+        "nothingReturnedDone": "Listo, la devolución queda sin productos."
+      },
       "refundRow": {
         "label": "Devolución",
         "mpId": "N° op. MP",
@@ -4015,7 +4303,38 @@
         "restockAll": "Devolver todos los artículos al stock",
         "noRestock": "No devolver al stock",
         "mpRefundWarning": "Esta orden fue pagada con MercadoPago. Al cancelarla, podrás reembolsar el pago directamente desde el detalle de la orden.",
-        "mpRefundLink": "Ir a Actividad en MercadoPago"
+        "handedOverWarning": "La mercadería de este pedido ya se retiró o se entregó: cancelar no la devuelve al stock. Si volvió al local, cargala como ingreso de stock.",
+        "mpRefundLink": "Ir a Actividad en MercadoPago",
+        "depositAmountNotice": "Este pedido tiene {amount} cobrados en el local.",
+        "depositChoiceLabel": "¿Qué hacemos con esa plata?",
+        "depositRefund": "Devolver {amount}",
+        "depositKeep": "La tienda se queda con la seña",
+        "depositKeptReasonLabel": "Motivo",
+        "needsRefundPermissionNotice": "Este pedido tiene {amount} cobrados en el local. Para cancelarlo hace falta también el permiso de Procesar reembolsos."
+      },
+      "reopen": {
+        "button": "Reactivar pedido",
+        "confirmTitle": "¿Reactivar este pedido?",
+        "confirmDescription": "Llegó un pago después de cancelar este pedido. Reactivarlo vuelve a apartar su stock (o lo descuenta si ya está cobrado), y el pedido vuelve a estar abierto.",
+        "confirm": "Reactivar",
+        "blocked": {
+          "STOCK_DEDUCTED": "No se puede reactivar: ya se le descontó el stock. Registrá el pago como una venta nueva.",
+          "HANDED_OVER": "No se puede reactivar: parte de la mercadería ya se retiró o se entregó."
+        }
+      },
+      "undoHandover": {
+        "button": "Deshacer retiro/entrega",
+        "confirmTitle": "¿Deshacer esta entrega?",
+        "confirmDescription": "El pedido vuelve a estar abierto. El stock y los pagos no se tocan.",
+        "reasonLabel": "Motivo",
+        "confirm": "Deshacer"
+      },
+      "returnToStore": {
+        "button": "Volvió al local",
+        "confirmTitle": "¿Volvió al local?",
+        "confirmDescription": "El envío vuelve a esperar transportista.",
+        "reasonLabel": "Motivo (opcional)",
+        "confirm": "Confirmar"
       },
       "datasheet": {
         "title": "Datasheet",
@@ -4031,7 +4350,23 @@
       },
       "digitalStatus": "Estado digital",
       "surcharge": "Recargo",
-      "paymentSurcharge": "Incluye {amount} de recargo"
+      "paymentSurcharge": "Incluye {amount} de recargo",
+      "mpPaymentIssues": {
+        "alertTitle": "Revisá los pagos de Mercado Pago de este pedido",
+        "DUPLICATE_PAYMENT": "Llegó un segundo pago aprobado ({received}). Los dos quedaron registrados: devolvé uno con \"Reembolsar\".",
+        "AMOUNT_MISMATCH": "Mercado Pago cobró {received} y se esperaba {expected}. Quedó registrado lo que entró.",
+        "CURRENCY_MISMATCH": "Un pago llegó en {currency} y no se registró. Revisalo en tu cuenta de Mercado Pago.",
+        "paymentId": "Pago de Mercado Pago {id}",
+        "PAID_AFTER_CANCEL": "Llegó un pago ({received}) después de cancelar el pedido. Quedó registrado sin descontar stock: devolvelo con \"Reembolsar\" o reactivá el pedido.",
+        "OVERPAID": "Mercado Pago cobró {received} y el pedido debía {expected}: un link viejo se pagó después de cobrar en el local. Quedó registrado lo que entró: devolvé la diferencia con \"Reembolsar\"."
+      },
+      "reservation": {
+        "title": "Reserva hasta {time}",
+        "hint": "Si no se paga antes, el pedido se cancela y el stock se libera.",
+        "expiredTitle": "La reserva venció",
+        "expiredHint": "El stock ya está liberado y el pedido se va a cancelar en unos minutos. Si el cliente todavía lo quiere, extendé la reserva.",
+        "extend": "Extender reserva"
+      }
     },
     "paymentMethod": {
       "CASH": "Efectivo",
@@ -4086,6 +4421,8 @@
       "statusDrafted": "Producto movido a borrador exitosamente",
       "inventoryUpdated": "Inventario actualizado exitosamente",
       "inventoryTransferred": "Inventario transferido exitosamente",
+      "inventoryAdjusted": "Ajuste de stock: {delta} (quedó en {quantity})",
+      "inventoryAdjustedWithReason": "Ajuste de stock: {delta} (quedó en {quantity}). Motivo: {reason}",
       "stockAdded": "Stock agregado exitosamente",
       "stockAdjusted": "Stock ajustado exitosamente",
       "reviewCreated": "Reseña enviada exitosamente",
@@ -4112,7 +4449,8 @@
       "inventoryFetched": "Inventario cargado exitosamente",
       "downloadUrlFetched": "Enlace de descarga cargado exitosamente",
       "scanIdentified": "Producto identificado exitosamente",
-      "aiGenerated": "Producto generado exitosamente"
+      "aiGenerated": "Producto generado exitosamente",
+      "branchStockFetched": "Stock por sucursal obtenido"
     },
     "errors": {
       "genericError": "Ocurrio un error. Por favor intenta nuevamente.",
@@ -4141,7 +4479,13 @@
       "insufficientStock": "Stock insuficiente en la sucursal de origen",
       "branchesDifferentStores": "Las sucursales deben pertenecer a la misma tienda",
       "stockManagedByExpiry": "El stock de este producto se gestiona mediante lotes de vencimiento. Administralo desde Operaciones → Vencimientos.",
+      "adjustInsufficientStock": "No hay tantas unidades en esa sucursal",
+      "stockNotTracked": "Este producto no controla su stock, no hay cantidad que ajustar",
       "inventoryConflict": "El stock cambió desde que abriste este formulario. Actualizá el valor y volvé a intentar.",
+      "stockAdjustmentConflict": "El stock de {branch} cambió mientras tenías el diálogo abierto (ahora hay {current}). Revisá los números y volvé a guardar.",
+      "stockBelowReserved": "Hay {reserved} unidades apartadas por pedidos online sin cobrar: el stock no puede quedar por debajo.",
+      "stockUnlimited": "Esta variante tiene stock ilimitado: no hay cantidad para ajustar.",
+      "stockAdjustmentEmpty": "No hay cambios de stock para guardar.",
       "reviewCreateFailed": "Error al enviar la reseña",
       "reviewNotFound": "Reseña no encontrada",
       "reviewAlreadyExists": "Ya has dejado una reseña para este producto",
@@ -4192,11 +4536,15 @@
       "priceTypeError": "El precio debe ser un numero",
       "pricePositive": "El precio debe ser mayor a cero",
       "priceMax": "El precio supera el valor maximo permitido",
+      "stockAdjustInvalid": "Ingresá una cantidad entera mayor a cero",
+      "stockAdjustReasonRequired": "Elegí un motivo",
+      "stockAdjustNoteTooLong": "La nota es demasiado larga",
       "skuFormat": "El SKU solo puede contener letras, numeros y guiones",
       "skuMaxLength": "El SKU no debe exceder 100 caracteres",
       "quantityTypeError": "La cantidad debe ser un numero",
       "quantityInteger": "La cantidad debe ser un numero entero",
       "quantityMin": "La cantidad no puede ser negativa",
+      "initialBatchInvalid": "Al lote inicial le falta la sucursal, la cantidad o la fecha de vencimiento",
       "thresholdTypeError": "El umbral debe ser un numero",
       "thresholdInteger": "El umbral debe ser un numero entero",
       "thresholdMin": "El umbral no puede ser negativo",
@@ -4340,7 +4688,8 @@
         "thumbnailAria": "Ver imagen {index} de {name}",
         "imageAlt": "{name} - Imagen {index}",
         "expandedAria": "Imagen ampliada",
-        "closeExpandedAria": "Cerrar imagen ampliada"
+        "closeExpandedAria": "Cerrar imagen ampliada",
+        "noImages": "Todavía no hay imágenes"
       }
     },
     "create": {
@@ -4438,6 +4787,8 @@
           "stockLabel": "Stock",
           "stockPlaceholder": "0",
           "stockExpiryManagedTooltip": "El stock de este producto se gestiona mediante lotes de vencimiento. Administralo desde Operaciones → Vencimientos.",
+          "stockAdjustTooltip": "Es el stock de todas las sucursales. Se cambia por sucursal con \"Ajustar stock\", así queda en el historial.",
+          "stockAdjustNoPermission": "Para cambiarlo hace falta el permiso de gestión de stock.",
           "expiryManageLink": "Ir a Vencimientos",
           "expiryStockWarning": "El stock cargado ({stock} u.) no coincide con la suma de lotes activos ({batches} u.). Revisá los lotes en Vencimientos.",
           "expiryVariantsNotice": "El control de vencimientos se aplica a todas las variantes. Cargá los lotes por variante desde Vencimientos una vez creado el producto.",
@@ -4589,8 +4940,7 @@
           "title": "Configuraciones",
           "subtitle": "Configurá opciones adicionales del producto."
         }
-      },
-      "initialBatchWarning": "Producto creado, pero el lote inicial no pudo registrarse. Crealo desde Vencimientos."
+      }
     },
     "list": {
       "limitTooltip": "Alcanzaste el límite de {limit} productos para tu plan. Mejorá tu suscripción para seguir creando.",
@@ -4626,6 +4976,8 @@
       "moreActionsButton": "Más acciones",
       "editAria": "Editar",
       "copySkuAria": "Copiar SKU",
+      "editPrice": "Editar precio",
+      "priceUpdated": "Precio actualizado",
       "edit": "Editar",
       "viewDetails": "Ver detalles",
       "duplicate": "Duplicar",
@@ -4657,11 +5009,9 @@
       "duplicateConfirmAction": "Duplicar"
     },
     "detail": {
+      "imagesTitle": "Imágenes",
+      "editImages": "Editar imágenes",
       "tabVariants": "Variantes",
-      "tabShipping": "Envío / Digital",
-      "tabBranches": "Sucursales",
-      "tabActivity": "Actividad",
-      "comingSoon": "Próximamente",
       "detailsCardTitle": "Detalle",
       "productActivityTitle": "Actividad del producto",
       "variantActivityTitle": "Actividad de la variante",
@@ -4724,6 +5074,8 @@
       "outOfStockTooltip": "Sucursales sin unidades disponibles",
       "stockByBranchTitle": "Stock por sucursal",
       "mainBranchBadge": "Principal",
+      "branchLotsGap": "{stock} u. · lotes {lots}",
+      "branchLotsGapTooltip": "El stock no coincide con los lotes en esta sucursal. Corregilo desde Vencimientos.",
       "lowStockThreshold": "Umbral mínimo: {threshold} u.",
       "parentProductTitle": "Producto",
       "viewProductButton": "Ver producto",
@@ -4840,9 +5192,11 @@
       "validation": {
         "incompleteBasicInfo": "Completá la información básica del producto",
         "incompleteVariants": "Revisá las opciones y variantes del producto",
+        "incompleteSection": "Completá los datos de esta sección antes de guardar",
         "storeNotFound": "No se encontró la tienda"
       },
       "batchCreateSuccess": "Lote creado exitosamente",
+      "noChanges": "No hay cambios para guardar",
       "batchCreateFailed": "Error al crear el lote. Por favor crealo desde Vencimientos.",
       "batchSection": {
         "title": "Agregar lote",
@@ -4895,6 +5249,36 @@
       "emptyLabel": "Sin categorías ni etiquetas",
       "addTagButton": "Agregar etiqueta",
       "addCategoryButton": "Agregar categoría"
+    },
+    "stockAdjust": {
+      "edit": "Ajustar stock",
+      "title": "Ajustar stock",
+      "close": "Cerrar",
+      "modeLabel": "Tipo de ajuste",
+      "add": "Sumar",
+      "subtract": "Restar",
+      "branchLabel": "Sucursal",
+      "unitsLabel": "Unidades",
+      "reasonLabel": "Motivo",
+      "reasons": {
+        "stockReceived": "Ingreso de mercadería",
+        "countCorrection": "Corrección de conteo",
+        "damageOrLoss": "Rotura o pérdida",
+        "other": "Otro"
+      },
+      "noteLabel": "Nota (opcional)",
+      "notePlaceholder": "Ej.: llegó el pedido del proveedor",
+      "reserved": "Apartado por pedidos online: {count, plural, one {# unidad} other {# unidades}}",
+      "current": "Stock actual: {count, plural, one {# unidad} other {# unidades}}",
+      "result": "Pasa de {current} a {result}",
+      "notEnough": "No hay tantas unidades: hay {count}",
+      "belowReserved": "No puede quedar por debajo de lo apartado ({count, plural, one {# unidad} other {# unidades}})",
+      "save": "Guardar ajuste",
+      "success": "Stock actualizado: quedó en {count}",
+      "batchesTitle": "Stock por lotes",
+      "batchesDescription": "Este producto controla vencimientos: su stock se maneja por lotes, cada uno con su fecha. En la pestaña «{tab}»: para sumar unidades, usá «{addBatch}»; para corregir un lote ya cargado, usá «{report}».",
+      "goToBatches": "Ir a Lotes y Vencimientos",
+      "savesNow": "El ajuste se guarda al instante, no espera al botón \"Guardar cambios\" del formulario."
     },
     "inventoryCard": {
       "title": "Inventario",
@@ -5422,8 +5806,9 @@
     },
     "variantSelector": {
       "outOfStock": "Sin stock",
-      "lowStock": "Quedan {quantity} unidades",
-      "inStock": "{quantity} disponibles"
+      "lowStock": "Solo quedan {quantity} unidades",
+      "inStock": "{quantity} disponibles",
+      "perOrderLimit": "Podés llevar hasta {quantity} por pedido"
     },
     "products": {
       "heading": "Todos los productos",
@@ -5454,7 +5839,9 @@
       "fixedPrice": "Precio especial ${value}",
       "comboPrice": "Combo por ${value}",
       "validUntil": "Válido hasta {date}",
-      "ongoing": "Promoción activa"
+      "ongoing": "Promoción activa",
+      "combinable": "Se suma a otras promos combinables",
+      "notCombinable": "No se suma a otras promos"
     },
     "hero": {
       "defaultTitle": "Bienvenido a {name}",
@@ -5510,7 +5897,8 @@
       "quantity": "Cantidad",
       "subtotal": "Subtotal",
       "itemCount": "{count, plural, one {# artículo} other {# artículos}}",
-      "shippingNote": "El envío y el método de pago se calculan en el siguiente paso."
+      "shippingNote": "El envío y el método de pago se calculan en el siguiente paso.",
+      "perOrderLimit": "Hasta {quantity} por pedido"
     },
     "checkout": {
       "pageTitle": "Checkout",
@@ -5543,7 +5931,8 @@
         "title": "Sucursal",
         "emptyCart": "Agregá productos al carrito para ver las sucursales disponibles.",
         "disabledTooltip": "Stock insuficiente en esta sucursal para uno o más artículos del carrito.",
-        "allDisabled": "No hay stock suficiente en ninguna sucursal para los productos de tu carrito."
+        "allDisabled": "No hay stock suficiente en ninguna sucursal para los productos de tu carrito.",
+        "selectionChanged": "La sucursal o el tipo de entrega que elegiste ya no está disponible para tu carrito. Revisá tu elección."
       },
       "fulfillment": {
         "title": "Tipo de entrega",
@@ -5580,7 +5969,9 @@
         "surcharge": "Recargo:",
         "loading": "Procesando...",
         "placeOrder": "Confirmar pedido",
-        "proceedToPayment": "Ir al pago"
+        "proceedToPayment": "Ir al pago",
+        "mpRedirectNotice": "Vas a pagar en Mercado Pago, con el medio que elijas ahí. Tenés {minutes} minutos para completar el pago; si no, el pedido se cancela y los productos se liberan.",
+        "reservationNotice": "Te guardamos los productos {hours, plural, one {# hora} other {# horas}}. Si no pagás o retirás antes, el pedido se cancela."
       },
       "confirmationDialog": {
         "title": "Confirmar pedido",
@@ -5690,11 +6081,31 @@
         "cancelledAgo": "Pedido cancelado hace {time}",
         "refundedAgo": "Reembolso procesado hace {time}",
         "refresh": "Actualizar",
-        "refreshing": "Actualizando..."
+        "refreshing": "Actualizando...",
+        "expiredUnpaidAgo": "Pedido vencido sin pago hace {time}"
       },
       "pageHeader": {
         "title": "Pedido #{num}",
         "subtitle": "Seguí el estado de tu pedido en {name}"
+      },
+      "mercadoPago": {
+        "title": "Pagá con Mercado Pago",
+        "description": "Falta pagar {amount}. Elegís el medio en Mercado Pago: dinero en cuenta, débito o crédito.",
+        "payButton": "Pagar con Mercado Pago",
+        "loading": "Abriendo Mercado Pago...",
+        "qrButton": "Pagar con el celular (QR)",
+        "qrAlt": "QR para pagar con Mercado Pago",
+        "qrHint": "Escaneá el código con la app de Mercado Pago.",
+        "linkError": "No se pudo abrir Mercado Pago. Probá de nuevo en un rato.",
+        "return": {
+          "approved": "¡Listo! Recibimos tu pago.",
+          "processing": "Tu pago se está procesando. Te avisamos acá apenas se acredite.",
+          "failed": "El pago no se completó. Podés intentar de nuevo."
+        }
+      },
+      "reservation": {
+        "until": "Te guardamos los productos hasta el {time}.",
+        "expired": "Este pedido venció sin pago: los productos volvieron a estar a la venta. Si todavía los querés, hacé un pedido nuevo."
       }
     },
     "myOrders": {
@@ -5752,7 +6163,7 @@
     "postCheckout": {
       "closeAria": "Cerrar",
       "heading": "Guardá tu historial de compras",
-      "body": "Creá una cuenta para ver todos tus pedidos en un solo lugar.",
+      "body": "Creá una cuenta con el mismo email de esta compra y vas a ver todos tus pedidos en un solo lugar.",
       "ctaButton": "Crear cuenta gratis"
     }
   },
@@ -5812,7 +6223,9 @@
     "backgroundRemover": {
       "cancel": "Cancelar",
       "removeBackground": "Quitar fondo con IA",
+      "useWithoutRemoving": "Usar sin quitar el fondo",
       "processing": "Procesando con IA...",
+      "downloadingModel": "Descargando el modelo de IA...",
       "progress": "Progreso",
       "firstTimeHint": "La primera vez puede demorar mientras se carga el modelo de IA",
       "tabCompare": "Comparar",
@@ -5829,7 +6242,8 @@
       "titleCrop": "Recortar imagen",
       "titleBgRemoval": "Quitar fondo",
       "tabCrop": "Recortar",
-      "tabBgRemoval": "Quitar fondo"
+      "tabBgRemoval": "Quitar fondo",
+      "tabFrame": "Encuadre"
     },
     "gallery": {
       "removeImage": "Eliminar imagen",
@@ -5839,9 +6253,10 @@
       "uploadError": "Error al subir",
       "statusPending": "Pendiente",
       "setPrimary": "Establecer como principal",
-      "moveUp": "Mover arriba",
-      "moveDown": "Mover abajo",
-      "cropImage": "Recortar imagen"
+      "moveUp": "Mover antes",
+      "moveDown": "Mover después",
+      "moreActions": "Más acciones",
+      "close": "Cerrar"
     },
     "canvasEditor": {
       "erase": "Borrar",
@@ -5857,10 +6272,12 @@
       "zoomOut": "Reducir zoom",
       "loadingEditor": "Cargando editor...",
       "eraseHint": "Hacé clic y arrastrá para borrar áreas del fondo",
-      "restoreHint": "Hacé clic y arrastrá para restaurar áreas eliminadas"
+      "restoreHint": "Hacé clic y arrastrá para devolver lo que se borró desde la imagen original"
     },
     "mediaField": {
-      "cameraTitle": "Tomar foto"
+      "cameraTitle": "Tomar foto",
+      "replaceFailed": "No se pudo subir la imagen editada. Se mantiene la anterior.",
+      "editLoadFailed": "No se pudo abrir la imagen para editarla. Intentá de nuevo."
     }
   },
   "pagination": {
@@ -5946,6 +6363,7 @@
     },
     "store": {
       "back": "Volver a tiendas",
+      "toggleSidebar": "Contraer o expandir el menú lateral",
       "dashboard": "Dashboard",
       "myStore": "Mi Tienda",
       "operationsHome": "Inicio",
@@ -6021,6 +6439,7 @@
     },
     "statusBar": {
       "help": "Ayuda",
+      "sidebar": "Menú",
       "confirm": "Confirmar",
       "mode": "Modo",
       "orderType": "Tipo orden",
@@ -6418,11 +6837,14 @@
       "paymentVoided": "Pago anulado",
       "paymentMethodChanged": "Medio de pago cambiado a {method}",
       "orderRefunded": "Reembolso de {amount} {currency}",
+      "orderRefundItemsAssigned": "Productos devueltos de una devolución hecha en Mercado Pago",
       "orderCancelled": "Motivo: {reason}",
       "offlineSaleDiscarded": "Venta sin conexión descartada (en cola desde {queuedAt}, total {total})",
       "storeClosedAccountDeletion": "Tienda cerrada automáticamente: venció el plazo de eliminación de la cuenta del dueño",
       "inventorySet": "Stock fijado en {quantity}",
       "inventoryTransferred": "Transferencia de {quantity} unidades",
+      "inventoryAdjusted": "Ajuste de stock ({delta} unidades). Motivo: {reason, select, STOCK_RECEIVED {Ingreso de mercadería} COUNT_CORRECTION {Corrección de conteo} DAMAGE_OR_LOSS {Rotura o pérdida} other {Otro}}",
+      "inventoryAdjustedWithNote": "Ajuste de stock ({delta} unidades). Motivo: {reason, select, STOCK_RECEIVED {Ingreso de mercadería} COUNT_CORRECTION {Corrección de conteo} DAMAGE_OR_LOSS {Rotura o pérdida} other {Otro}}. Nota: {note}",
       "bulk_delete": "{count, plural, one {# producto eliminado} other {# productos eliminados}}",
       "bulk_archive": "{count, plural, one {# producto archivado} other {# productos archivados}}",
       "bulk_activate": "{count, plural, one {# producto activado} other {# productos activados}}",

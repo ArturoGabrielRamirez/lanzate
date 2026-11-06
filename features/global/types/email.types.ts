@@ -187,6 +187,14 @@ export interface StoreEmployeeLeftEmailProps {
   storeUrl: string;
 }
 
+export interface OrderExpiredEmailProps {
+  customerName: string | null;
+  storeName: string;
+  orderNumber: string;
+  /** The order's tracking page on the store. */
+  orderUrl: string;
+}
+
 /** Props of the shared email frame (document, header, footer). */
 export interface EmailLayoutProps {
   /** Preview text shown next to the subject in the inbox. */

@@ -1,10 +1,12 @@
 /**
  * AI Conversation Eviction Endpoint
  *
- * Call POST /api/ai/evict with the header `x-internal-secret: <secret>` from a
- * Vercel Cron Job or an external scheduler (e.g., daily at 03:00 UTC).
+ * Call GET /api/ai/evict with `Authorization: Bearer $CRON_SECRET` (Vercel
+ * Cron), or GET/POST with the header `x-internal-secret: <secret>` from an
+ * external scheduler (e.g., daily at 03:00 UTC). Not scheduled in vercel.json yet.
  *
- * The secret must match the AI_EVICTION_SECRET environment variable.
+ * The Bearer token must match CRON_SECRET, or x-internal-secret must match
+ * the AI_EVICTION_SECRET environment variable.
  * Unauthenticated or incorrectly authenticated requests receive a 401 response.
  *
  * On success the endpoint returns the total number of conversations evicted
@@ -16,14 +18,20 @@
  * }
  */
 import { evictConversationsService } from '@/features/ai-assistant/services/evict-conversations.service';
+import { isAuthorizedCronRequest } from '@/features/global/utils/verify-cron-request';
+
+/** Vercel Cron calls with GET; POST stays for manual or external triggers. */
+export async function GET(request: Request): Promise<Response> {
+  return handle(request);
+}
 
 export async function POST(request: Request): Promise<Response> {
-  try {
-    const incomingSecret = request.headers.get('x-internal-secret');
-    const expectedSecret = process.env.AI_EVICTION_SECRET;
+  return handle(request);
+}
 
-    // Reject requests that are missing the secret or do not match
-    if (!incomingSecret || !expectedSecret || incomingSecret !== expectedSecret) {
+async function handle(request: Request): Promise<Response> {
+  try {
+    if (!isAuthorizedCronRequest(request, process.env.AI_EVICTION_SECRET)) {
       return Response.json({ error: 'Unauthorized' }, { status: 401 });
     }
 

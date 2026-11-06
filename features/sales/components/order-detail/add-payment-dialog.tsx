@@ -3,7 +3,10 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import { Wallet } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useState, useTransition } from "react";
+import { toast } from "sonner";
 
+import { ConfirmDialog } from "@/features/global/components/dialog/confirm-dialog";
 import {
   Dialog,
   DialogContent,
@@ -12,7 +15,9 @@ import {
   DialogTitle,
 } from "@/features/global/components/dialog/dialog";
 import { Form, InputField, NumberField, SelectField } from "@/features/global/components/form";
+import { translateMessageKey } from "@/features/global/utils/translate-message-key";
 import { addOrderPaymentAction } from "@/features/sales/actions/add-order-payment.action";
+import { ORDER_ERROR_MESSAGES } from "@/features/sales/constants/messages";
 import { MANUAL_PAYMENT_METHOD_VALUES } from "@/features/sales/constants/payment-methods";
 import { addOrderPaymentSchema } from "@/features/sales/schemas/order-management.schema";
 import type { AddPaymentDialogProps } from "@/features/sales/types/order-detail.types";
@@ -32,7 +37,46 @@ export function AddPaymentDialog({
   lockAmount = false,
 }: AddPaymentDialogProps) {
   const t = useTranslations("orders");
+  const tGlobal = useTranslations();
   const pendingAmount = total - paidTotal;
+  // Charging an order not picked up yet that takes expired units (M10): the
+  // same question as the POS checkout, then the same payment again, confirmed
+  const [expiredPrompt, setExpiredPrompt] = useState<{
+    data: AddOrderPaymentFormValues;
+    variantId: string;
+    product: string;
+    count: number;
+    confirmedIds: string[];
+  } | null>(null);
+  const [isConfirming, startConfirm] = useTransition();
+
+  function chargeConfirmed() {
+    const prompt = expiredPrompt;
+    if (!prompt) return;
+    const confirmedIds = [...prompt.confirmedIds, prompt.variantId];
+    startConfirm(async () => {
+      const result = await addOrderPaymentAction({
+        orderId,
+        payments: [{ method: prompt.data.method, amount: prompt.data.amount }],
+        reference: prompt.data.reference ?? undefined,
+        confirmExpiredVariantIds: confirmedIds,
+      });
+      if (result.hasError && result.message === ORDER_ERROR_MESSAGES.EXPIRED_CONFIRMATION_REQUIRED) {
+        // Another variant of the same order also has expired units: ask for that one too
+        const values = result.messageValues ?? {};
+        setExpiredPrompt({ ...prompt, variantId: String(values.variantId ?? ''), product: String(values.product ?? ''), count: Number(values.count ?? 0), confirmedIds });
+        return;
+      }
+      setExpiredPrompt(null);
+      if (result.hasError) {
+        toast.error(translateMessageKey(result.message, tGlobal, tGlobal("global.errors.unexpected"), result.messageValues));
+        return;
+      }
+      toast.success(translateMessageKey(result.message, tGlobal, t("detail.actions.confirmPayment"), result.messageValues));
+      onOpenChange(false);
+      if (onSuccess) onSuccess();
+    });
+  }
 
   const paymentMethods =
     branchPaymentMethods && branchPaymentMethods.length > 0
@@ -65,11 +109,16 @@ export function AddPaymentDialog({
         <Form<AddOrderPaymentFormValues>
           resolver={yupResolver(addOrderPaymentSchema) as Resolver<AddOrderPaymentFormValues>}
           formAction={async (data) => {
-            return await addOrderPaymentAction({
+            const result = await addOrderPaymentAction({
               orderId,
               payments: [{ method: data.method, amount: data.amount }],
               reference: data.reference ?? undefined,
             });
+            if (result.hasError && result.message === ORDER_ERROR_MESSAGES.EXPIRED_CONFIRMATION_REQUIRED) {
+              const values = result.messageValues ?? {};
+              setExpiredPrompt({ data, variantId: String(values.variantId ?? ''), product: String(values.product ?? ''), count: Number(values.count ?? 0), confirmedIds: [] });
+            }
+            return result;
           }}
           onSuccess={() => {
             onOpenChange(false);
@@ -107,6 +156,16 @@ export function AddPaymentDialog({
           </div>
         </Form>
       </DialogContent>
+
+      <ConfirmDialog
+        open={expiredPrompt !== null}
+        onOpenChange={(isOpen) => { if (!isOpen && !isConfirming) setExpiredPrompt(null) }}
+        title={tGlobal("store.sales.pos.expiredConfirm.title")}
+        description={`${tGlobal("store.sales.pos.expiredConfirm.line", { product: expiredPrompt?.product ?? "", count: expiredPrompt?.count ?? 0 })} ${tGlobal("store.sales.pos.expiredConfirm.question")}`}
+        confirmLabel={tGlobal("store.sales.pos.expiredConfirm.confirm")}
+        isPending={isConfirming}
+        onConfirm={chargeConfirmed}
+      />
     </Dialog>
   );
 }

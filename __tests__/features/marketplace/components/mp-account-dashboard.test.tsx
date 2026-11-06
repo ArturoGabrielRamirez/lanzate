@@ -1,35 +1,21 @@
 /**
  * MP Account Dashboard Component Tests
  *
- * Verifies MpAccountBalanceCard and MpRecentPaymentsTable rendering.
- * next-intl and BaseCard are mocked — no real translations or styles.
+ * Verifies MpAccountBalanceCard and MpRecentPaymentsTable rendering, with the real Spanish
+ * messages and the real BaseCard and Badge (see the render helper). Nothing here mocks next-intl
+ * or the UI components: those mocks are global in bun and leak into every test file that runs
+ * after this one.
  */
 
-import { render } from '@testing-library/react';
-import { describe, it, expect, mock } from 'bun:test';
+import { describe, it, expect } from 'bun:test';
 
-mock.module('next-intl', () => ({
-  useTranslations: () => (key: string, args?: Record<string, unknown>) => {
-    if (args?.time) return `Updated at ${args.time}`;
-    return key;
-  },
-}));
-
-mock.module('@/features/global/components/base-card', () => ({
-  BaseCard: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-  BaseCardHeader: ({ title }: { title: React.ReactNode }) => <div data-testid="card-header">{title}</div>,
-  BaseCardContent: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-}));
-
-mock.module('@/features/shadcn/components/ui/badge', () => ({
-  Badge: ({ children, variant }: { children: React.ReactNode; variant?: string }) => (
-    <span data-testid="badge" data-variant={variant}>{children}</span>
-  ),
-}));
-
+import { render } from '@/__tests__/helpers/render-with-intl';
 import { MpAccountBalanceCard } from '@/features/marketplace/components/mp-account-balance-card';
 import { MpRecentPaymentsTable } from '@/features/marketplace/components/mp-recent-payments-table';
 import type { MpAccountBalance, MpPaymentSummary } from '@/features/marketplace/types/marketplace.types';
+import messages from '@/messages/es.json';
+
+const paymentsTable = messages.store.marketplace.accountDashboard.paymentsTable;
 
 const MOCK_BALANCE: MpAccountBalance = {
   available_balance: 1500.5,
@@ -46,9 +32,11 @@ const MOCK_PAYMENTS: MpPaymentSummary[] = [
 
 describe('MpAccountBalanceCard', () => {
   it('renders the available, pending, and total balance values formatted as currency', () => {
-    render(<MpAccountBalanceCard balance={MOCK_BALANCE} lastUpdated={new Date('2026-10-11T09:00:00Z')} />);
+    const { container } = render(
+      <MpAccountBalanceCard balance={MOCK_BALANCE} lastUpdated={new Date('2026-10-11T09:00:00Z')} />,
+    );
 
-    const content = document.body.textContent ?? '';
+    const content = container.textContent ?? '';
     expect(content).toContain('1.500,50');
     expect(content).toContain('200,00');
     expect(content).toContain('1.700,50');
@@ -56,10 +44,11 @@ describe('MpAccountBalanceCard', () => {
 
   it('renders without crashing when all balances are zero', () => {
     const zeroBalance = { available_balance: 0, unavailable_balance: 0, total_amount: 0, currency_id: 'ARS' };
-    render(<MpAccountBalanceCard balance={zeroBalance} lastUpdated={new Date('2026-10-11T09:00:00Z')} />);
+    const { container } = render(
+      <MpAccountBalanceCard balance={zeroBalance} lastUpdated={new Date('2026-10-11T09:00:00Z')} />,
+    );
 
-    const content = document.body.textContent ?? '';
-    expect(content).toContain('0');
+    expect(container.textContent).toContain('0');
   });
 });
 
@@ -67,25 +56,22 @@ describe('MpRecentPaymentsTable', () => {
   it('renders one row per payment', () => {
     const { container } = render(<MpRecentPaymentsTable payments={MOCK_PAYMENTS} />);
 
-    const badges = container.querySelectorAll('[data-testid="badge"]');
-    expect(badges.length).toBeGreaterThanOrEqual(3);
+    expect(container.querySelectorAll('tbody tr').length).toBe(MOCK_PAYMENTS.length);
   });
 
   it('shows empty state message when payments is empty', () => {
     const { container } = render(<MpRecentPaymentsTable payments={[]} />);
 
-    expect(container.textContent).toContain('empty');
+    expect(container.textContent).toContain(paymentsTable.empty);
+    expect(container.querySelector('table')).toBeNull();
   });
 
-  it('renders correct Badge variant for each status', () => {
+  it('shows the status label of each payment', () => {
     const { container } = render(<MpRecentPaymentsTable payments={MOCK_PAYMENTS} />);
 
-    const badges = Array.from(container.querySelectorAll('[data-testid="badge"]'));
-    const variants = badges.map((b) => b.getAttribute('data-variant'));
+    const statuses = Array.from(container.querySelectorAll('tbody tr')).map((row) => row.querySelectorAll('td')[2]?.textContent);
 
-    expect(variants).toContain('default');
-    expect(variants).toContain('secondary');
-    expect(variants).toContain('destructive');
+    expect(statuses).toEqual([paymentsTable.status.approved, paymentsTable.status.pending, paymentsTable.status.rejected]);
   });
 
   it('shows dash when payer is null', () => {

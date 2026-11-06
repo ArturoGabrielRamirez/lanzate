@@ -28,14 +28,19 @@ import {
 } from '@/features/global/components/dialog/dialog';
 import { SelectField } from '@/features/global/components/form/select-field';
 import { formatCurrency, formatNumber } from '@/features/global/utils/format-currency';
+import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 import { reportBatchForReviewAction } from '@/features/product-expiry/actions/report-batch-for-review.action';
 import { updateBatchAdjustmentReportAction } from '@/features/product-expiry/actions/update-batch-adjustment-report.action';
+import { CloseReportButton } from '@/features/product-expiry/components/close-report-button';
+import { REPORT_TYPE_DESCRIPTION_KEYS } from '@/features/product-expiry/constants/defaults';
 import { PRODUCT_EXPIRY_ERROR_MESSAGES, PRODUCT_EXPIRY_SUCCESS_MESSAGES } from '@/features/product-expiry/constants/messages';
+import { useExpiryPermissions } from '@/features/product-expiry/hooks/use-expiry-permissions';
 import { BatchAdjustmentType } from '@/features/product-expiry/types';
 import type { ReportBatchDialogProps } from '@/features/product-expiry/types';
 import { Input } from '@/features/shadcn/components/ui/input';
 import { Label } from '@/features/shadcn/components/ui/label';
 import { Textarea } from '@/features/shadcn/components/ui/textarea';
+import { useRouter } from '@/i18n/navigation';
 
 export function ReportBatchDialog({
   batch,
@@ -46,7 +51,13 @@ export function ReportBatchDialog({
 }: ReportBatchDialogProps) {
   const t = useTranslations('store.productExpiry');
   const tGlobal = useTranslations();
+  const router = useRouter();
   const [isPending, startTransition] = useTransition();
+  const { currentUserId } = useExpiryPermissions();
+
+  // Only who filed the report can take it back (the server says so too: REPORT_NOT_YOURS). Anyone
+  // else who wants it closed asks an approver to reject it.
+  const canWithdraw = !!existingAdjustment && !!currentUserId && existingAdjustment.reportedById === currentUserId;
 
   // Pre-compute suggested loss amount: quantity × cost (falls back to sale price,
   // then to the product's first variant if no specific variant is linked to this batch)
@@ -57,7 +68,9 @@ export function ReportBatchDialog({
     n.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const suggestedAmountStr = suggestedAmount > 0 ? formatAmount(suggestedAmount) : '';
 
-  const [type, setType] = useState<BatchAdjustmentType>(BatchAdjustmentType.PERDIDA_TOTAL);
+  // A new report starts with no type: a pending report of most types takes the lot out of sale at
+  // once (lot-under-review.ts), so the person has to pick one on purpose, not send the first option
+  const [type, setType] = useState<BatchAdjustmentType | null>(null);
   const [reason, setReason] = useState('');
   const [costAmount, setCostAmount] = useState(suggestedAmountStr);
 
@@ -72,7 +85,7 @@ export function ReportBatchDialog({
         : suggestedAmountStr;
       setCostAmount(existing);
     } else {
-      setType(BatchAdjustmentType.PERDIDA_TOTAL);
+      setType(null);
       setReason('');
       setCostAmount(suggestedAmountStr);
     }
@@ -95,6 +108,11 @@ export function ReportBatchDialog({
   }
 
   function handleSubmit() {
+    if (!type) {
+      toast.error(t('report.typeRequired'));
+      return;
+    }
+
     if (reason.trim().length < 5) {
       toast.error(t('report.reasonTooShort'));
       return;
@@ -122,18 +140,27 @@ export function ReportBatchDialog({
           });
 
       if (result.hasError) {
-        toast.error(tGlobal(result.message ?? PRODUCT_EXPIRY_ERROR_MESSAGES.ACTION_FAILED));
+        // With its values: "hay N unidades apartadas por los pedidos …" needs them (A8)
+        toast.error(
+          translateMessageKey(result.message, tGlobal, tGlobal(PRODUCT_EXPIRY_ERROR_MESSAGES.ACTION_FAILED), result.messageValues),
+        );
         return;
       }
 
-      toast.success(tGlobal(
-        existingAdjustment
-          ? PRODUCT_EXPIRY_SUCCESS_MESSAGES.BATCH_ADJUSTMENT_UPDATED
-          : PRODUCT_EXPIRY_SUCCESS_MESSAGES.BATCH_REPORTED
-      ));
+      if (existingAdjustment) {
+        toast.success(tGlobal(PRODUCT_EXPIRY_SUCCESS_MESSAGES.BATCH_ADJUSTMENT_UPDATED));
+      } else {
+        // A new report: say where it went, and one tap to it
+        toast.success(tGlobal(PRODUCT_EXPIRY_SUCCESS_MESSAGES.BATCH_REPORTED), {
+          action: {
+            label: t('report.viewReports'),
+            onClick: () => router.push(`/stores/${subdomain}/products/expiry/reports?status=PENDING`),
+          },
+        });
+      }
       setReason('');
       setCostAmount('');
-      setType(BatchAdjustmentType.PERDIDA_TOTAL);
+      setType(null);
       onOpenChange(false);
     });
   }
@@ -156,7 +183,8 @@ export function ReportBatchDialog({
           <div className="flex flex-col gap-1.5">
             <SelectField
               label={t('report.typeLabel')}
-              value={type}
+              value={type ?? ''}
+              placeholder={t('report.typePlaceholder')}
               onChange={(value) => handleTypeChange(value as BatchAdjustmentType)}
               options={[
                 { value: BatchAdjustmentType.PERDIDA_TOTAL, label: t('report.typePerdidaTotal') },
@@ -167,14 +195,10 @@ export function ReportBatchDialog({
               ]}
               disabled={isPending}
             />
-            {type === BatchAdjustmentType.CARGA_ERRONEA && (
+            {/* What approving this type does, so nobody has to guess the consequence of the one they pick */}
+            {type && (
               <p className="text-xs text-muted-foreground">
-                {t('report.typeCargaErroneaDescription')}
-              </p>
-            )}
-            {type === BatchAdjustmentType.CORRECCION_CANTIDAD && (
-              <p className="text-xs text-muted-foreground">
-                {t('report.typeCorreccionCantidadDescription')}
+                {t(REPORT_TYPE_DESCRIPTION_KEYS[type] as Parameters<typeof t>[0])}
               </p>
             )}
           </div>
@@ -225,10 +249,20 @@ export function ReportBatchDialog({
             disabled={isPending}
             label={t('report.cancel')}
           />
+          {existingAdjustment && canWithdraw && (
+            <CloseReportButton
+              adjustmentId={existingAdjustment.id}
+              subdomain={subdomain}
+              mode="withdraw"
+              disabled={isPending}
+              onClosed={() => onOpenChange(false)}
+            />
+          )}
           <Button
             type="button"
             onClick={handleSubmit}
             isLoading={isPending}
+            disabled={!type}
           >
             {t('report.submit')}
           </Button>

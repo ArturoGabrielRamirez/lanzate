@@ -115,7 +115,12 @@ export type AdminProductVariant = {
   promotionalPrice: number | null;
   cost: number | null;
   totalStock: number;
+  /** Whether its stock is counted; false = unlimited (see isStockTracked). */
+  isStockTracked: boolean;
+  /** The product tracks expiry: its stock moves only through batches, not by a direct adjustment. */
+  tracksExpiry: boolean;
   inventory: {
+    branchId: string;
     branchName: string;
     quantity: number;
     lowStockThreshold: number;
@@ -132,7 +137,10 @@ export type AdminProductVariant = {
  */
 export type AdminProductDetail = Omit<ProductWithAllRelations, "variants"> & {
   variants: AdminProductVariant[];
+  /** Sum of the stock of the variants that count it. */
   totalStock: number;
+  /** False when no variant counts its stock: the product is unlimited, so there is no total to show. */
+  hasTrackedStock: boolean;
   branchCount: number;
   lowStockVariantCount: number;
   outOfStockVariantCount: number;
@@ -151,6 +159,8 @@ export type AdminVariantDetail = {
   promotionalPrice: number | null;
   cost: number | null;
   totalStock: number;
+  /** Whether its stock is counted; false = unlimited (see isStockTracked). */
+  isStockTracked: boolean;
   isLastVariant: boolean;
 
   // Physical
@@ -178,6 +188,8 @@ export type AdminVariantDetail = {
     lowStockThreshold: number;
     isMain: boolean;
   }[];
+  /** Branches where stock and lots don't match — only for products that track expiry (bloque 2). */
+  stockGaps: { branchId: string; branchName: string; stock: number; lots: number }[];
   attributeValues: {
     attribute: { name: string; type: AttributeType };
     value: string;

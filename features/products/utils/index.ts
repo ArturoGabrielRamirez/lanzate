@@ -6,6 +6,7 @@
 
 export { generateVariantCombinations, mergeVariantCombinations, combinationKey } from '@/features/products/utils/generate-variant-combinations';
 export { getInventoryStatus } from '@/features/products/utils/get-inventory-status';
+export { isStockTracked } from '@/features/products/utils/is-stock-tracked';
 export { isSimpleProductVariant } from '@/features/products/utils/is-simple-product-variant';
 export { buildPlaceholderDays } from '@/features/products/utils/build-placeholder-days';
 export { buildProductSalesChartData } from '@/features/products/utils/build-product-sales-chart-data';

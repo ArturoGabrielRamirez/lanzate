@@ -19,13 +19,13 @@
  * // user.username will be 'john' (auto-generated), or 'john7k2p' if 'john'
  * // was already taken by a different email's local part.
  */
-import { Prisma } from '@prisma/client';
 import { customAlphabet } from 'nanoid';
 
 import { AUTH_ERROR_MESSAGES } from '@/features/auth/constants';
 import { createUserData, findUserByEmailData } from '@/features/auth/data';
 import type { CreateUserServiceParams } from '@/features/auth/types';
 import { generateUsername } from '@/features/auth/utils';
+import { uniqueViolationFields } from '@/features/global/utils/unique-violation';
 import { RESERVED_USERNAMES } from '@/features/user-profile/constants/reserved-usernames';
 
 // Lowercase alphanumeric only — matches usernameSchema's [a-zA-Z0-9_] rule
@@ -35,11 +35,7 @@ const generateUsernameSuffix = customAlphabet('0123456789abcdefghijklmnopqrstuvw
 const MAX_USERNAME_ATTEMPTS = 5;
 
 function isUsernameUniqueConflict(error: unknown): boolean {
-  return (
-    error instanceof Prisma.PrismaClientKnownRequestError &&
-    error.code === 'P2002' &&
-    ((error.meta?.target as string[] | undefined)?.includes('username') ?? false)
-  );
+  return uniqueViolationFields(error)?.includes('username') ?? false;
 }
 
 export async function createUserService(params: CreateUserServiceParams) {

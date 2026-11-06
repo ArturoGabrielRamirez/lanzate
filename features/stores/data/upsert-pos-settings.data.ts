@@ -8,7 +8,6 @@ export async function upsertPosSettingsData(input: UpdatePosSettingsInput): Prom
             storeId: input.storeId,
             defaultCheckoutMode: input.defaultCheckoutMode,
             depositDefaultPercent: input.depositDefaultPercent,
-            quoteDefaultExpirationDays: input.quoteDefaultExpirationDays,
             defaultFulfillmentType: input.defaultFulfillmentType,
             customerRequirement: input.customerRequirement,
             allowPriceOverride: input.allowPriceOverride,
@@ -21,7 +20,6 @@ export async function upsertPosSettingsData(input: UpdatePosSettingsInput): Prom
         update: {
             defaultCheckoutMode: input.defaultCheckoutMode,
             depositDefaultPercent: input.depositDefaultPercent,
-            quoteDefaultExpirationDays: input.quoteDefaultExpirationDays,
             defaultFulfillmentType: input.defaultFulfillmentType,
             customerRequirement: input.customerRequirement,
             allowPriceOverride: input.allowPriceOverride,
@@ -36,7 +34,6 @@ export async function upsertPosSettingsData(input: UpdatePosSettingsInput): Prom
             storeId: true,
             defaultCheckoutMode: true,
             depositDefaultPercent: true,
-            quoteDefaultExpirationDays: true,
             defaultFulfillmentType: true,
             customerRequirement: true,
             allowPriceOverride: true,

@@ -9,11 +9,15 @@ export const CHECKOUT_TOTAL_STEPS = 1;
 // El tipo `PosCheckoutMode`, `order-creation.schema.ts` y la lógica de `pos-order-transaction.service.ts`
 // siguen aceptando 'PREORDER' — esto solo oculta la opción en la UI del POS, no la bloquea server-side.
 // Ver docs/inventory-sale-deduction.md, hallazgo 3, antes de reactivarlo o de construir el camino de resolución.
+//
+// QUOTE (presupuesto) se quitó del todo: no había forma de convertirlo en venta ni de vencerlo,
+// y cobrarlo descontaba stock dejando la orden como presupuesto para siempre (auditoría de ventas, M5).
+// Ya no es un `PosCheckoutMode` y el servidor no lo acepta. El enum `OrderLifecycleStatus.QUOTE` y las
+// columnas `quote_*` siguen en la DB hasta la limpieza de schema.
 export const ALL_CHECKOUT_MODES: PosCheckoutMode[] = [
   "PAID",
   "UNPAID",
   "RESERVED",
-  "QUOTE",
 ];
 
 export const MODES_ALLOW_PARTIAL = ["RESERVED", "PREORDER"] as const;
@@ -26,7 +30,6 @@ export const CHECKOUT_INITIAL_VALUES: PosCheckoutFormState = {
   customerEmail: "",
   customerPhone: "",
   notes: "",
-  quoteExpiresAt: "",
 
   // Step 2 — Pago
   // Initialized dynamically from the cart total

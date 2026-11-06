@@ -7,7 +7,12 @@ export {
   BATCH_ADJUSTMENT_PAGE_SIZE,
   VALID_ADJUSTMENT_TYPES,
   STATUS_BADGE_VARIANT,
+  REPORT_TYPE_DESCRIPTION_KEYS,
+  EXPIRY_REPORTS_FILTER_ALL,
+  RECENT_REPORTS_COUNT,
   STATUS_ORDER,
   STATUS_LEFT_BORDER,
 } from '@/features/product-expiry/constants/defaults';
-export { EXPIRY_REPORT_ROW_GRID_CLASSNAME, EXPIRY_TRACKED_ROW_GRID_CLASSNAME } from '@/features/product-expiry/constants/table';
+export { BATCH_CARD_SKELETON_ROWS, BATCH_SKELETON_ROWS, BATCH_TABLE_COLUMNS, EXPIRY_REPORT_ROW_GRID_CLASSNAME, EXPIRY_TRACKED_ROW_GRID_CLASSNAME } from '@/features/product-expiry/constants/table';
+export { BATCH_STOCK_MOVEMENT_REASONS } from '@/features/product-expiry/constants/batch-stock';
+export type { BatchStockMovementReason } from '@/features/product-expiry/constants/batch-stock';

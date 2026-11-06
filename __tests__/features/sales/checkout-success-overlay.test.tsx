@@ -4,9 +4,9 @@
  * Verifies modalDepth, keyboard dismissal, and ARIA attributes.
  */
 
-import { render, act } from '@testing-library/react'
 import { describe, it, expect, mock, beforeEach } from 'bun:test'
 
+import { render, act } from '@/__tests__/helpers/render-with-intl'
 import { modalDepth } from '@/features/global/stores/modal-depth'
 import { CheckoutSuccessOverlay } from '@/features/sales/components/checkout-success-overlay'
 
@@ -18,7 +18,7 @@ mock.module('react-hotkeys-hook', () => ({
   },
 }))
 
-const result = { orderId: 'order-test-1', saleNumber: 1, total: 100, itemCount: 2, createdAt: new Date().toISOString(), lifecycleStatus: 'OPEN', paymentStatus: 'PENDING' }
+const result = { orderId: 'order-test-1', saleNumber: 1, total: 100, itemCount: 2, createdAt: new Date().toISOString(), lifecycleStatus: 'OPEN', paymentStatus: 'PENDING', replayed: false }
 
 beforeEach(() => {
   while (modalDepth.get() > 0) modalDepth.pop()

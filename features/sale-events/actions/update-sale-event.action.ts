@@ -10,6 +10,7 @@ import { updateSaleEventData } from '@/features/sale-events/data';
 import { editSaleEventSchema } from '@/features/sale-events/schemas';
 import type { EditSaleEventInput } from '@/features/sale-events/schemas';
 import { validateSaleEventTargetsService } from '@/features/sale-events/services/validate-sale-event-targets.service';
+import { revalidateStorefront } from '@/features/storefront/services/revalidate-storefront.service';
 import { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data';
 
 export async function updateSaleEventAction(
@@ -37,6 +38,7 @@ export async function updateSaleEventAction(
     const event = await updateSaleEventData(id, accessContext.store.id, { ...validatedData, ...targets });
 
     revalidatePath(`/stores/${subdomain}/products/promotions`);
+    await revalidateStorefront({ subdomain });
 
     return formatSuccess(SALE_EVENT_SUCCESS_MESSAGES.UPDATED, {
       ...event,

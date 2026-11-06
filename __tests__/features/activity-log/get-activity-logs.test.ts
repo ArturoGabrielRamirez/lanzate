@@ -21,13 +21,20 @@ import { describe, it, expect, mock, beforeEach } from 'bun:test';
 // ─── Mock prisma before any imports that use it ──────────────────────────────
 
 const mockFindMany = mock(async () => [] as unknown[]);
+const mockCount = mock(async () => 0);
 
 mock.module('@/lib/prisma', () => ({
   prisma: {
     activityLog: {
       findMany: mockFindMany,
+      count: mockCount,
     },
   },
+}));
+
+// ─── Entity names are looked up in other tables; these tests are about the query, not the names ───
+mock.module('@/features/activity-log/data/attach-entity-names.data', () => ({
+  attachEntityNamesData: async (items: unknown[]) => items,
 }));
 
 // ─── Mock requireAuth to throw — simulates unauthenticated session ────────────

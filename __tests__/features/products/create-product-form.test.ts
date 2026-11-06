@@ -18,6 +18,7 @@
 import { describe, it, expect } from 'bun:test';
 
 import { CREATE_PRODUCT_INITIAL_VALUES } from '@/features/products/constants/create-product-form';
+import { PRODUCT_DEFAULT_STATUS } from '@/features/products/constants/product-status.constants';
 import type { CreateProductOption, CreateProductFormState } from '@/features/products/types';
 import { generateVariantCombinations } from '@/features/products/utils/generate-variant-combinations';
 import { mapFormStateToActionInput } from '@/features/products/utils/map-form-state-to-action-input';
@@ -144,11 +145,14 @@ describe('mapFormStateToActionInput', () => {
     expect(result.basicInfo.seoTitle).toBeUndefined();
     expect(result.basicInfo.seoDescription).toBeUndefined();
 
-    // No variants, images, or digital product
+    // A simple product has no attributes, images or digital product, but always carries its one
+    // variant (priced at 0 and with a generated SKU until the form fills them in)
     expect(result.attributes).toBeUndefined();
-    expect(result.variants).toBeUndefined();
     expect(result.images).toBeUndefined();
     expect(result.digitalProduct).toBeUndefined();
+    expect(result.variants).toHaveLength(1);
+    expect(result.variants?.[0].price).toBe(0);
+    expect(result.variants?.[0].sku).toMatch(/^SKU-/);
   });
 
   it('should map form state with variants and attributes correctly', () => {
@@ -405,7 +409,7 @@ describe('CREATE_PRODUCT_INITIAL_VALUES', () => {
 
     // Basic info defaults
     expect(initial.basicInfo.name).toBe('');
-    expect(initial.basicInfo.status).toBe('DRAFT');
+    expect(initial.basicInfo.status).toBe(PRODUCT_DEFAULT_STATUS);
 
     // Media defaults
     expect(initial.media.images).toHaveLength(0);
@@ -423,5 +427,85 @@ describe('CREATE_PRODUCT_INITIAL_VALUES', () => {
     expect(initial.configurations.allowPromotions).toBe(true);
     expect(initial.configurations.digital).toBeNull();
     expect(initial.configurations.physical).not.toBeNull();
+  });
+});
+
+/**
+ * Products that track expiry (sales-full-audit-2026-10-28.md, A9): their
+ * opening stock travels as each variant's initial lote, never as initialStock,
+ * and a lote left over from the other mode (simple ↔ variants) never travels.
+ */
+describe('mapFormStateToActionInput — initial lotes (A9)', () => {
+  const storeId = 'store-123';
+  const lote = { quantity: 20, expiryDate: '2026-12-31', batchCode: ' LOT-1 ', branchId: 'norte' };
+  const variantRow = (id: string, stock: number | null, initialBatch: typeof lote | null, trackInventory = true) => ({
+    id,
+    sku: id,
+    price: 100,
+    stock,
+    attributeValueIds: [`val-${id}`],
+    attributeCombination: id,
+    trackInventory,
+    physical: null,
+    digital: null,
+    initialBatch,
+  });
+
+  it('a simple product sends the configuration lote and no initialStock', () => {
+    const result = mapFormStateToActionInput(
+      {
+        ...CREATE_PRODUCT_INITIAL_VALUES,
+        variants: { ...CREATE_PRODUCT_INITIAL_VALUES.variants, simpleVariant: { price: 100, stock: 7, barcode: '', sku: 'YOG' } },
+        configurations: { ...CREATE_PRODUCT_INITIAL_VALUES.configurations, tracksExpiry: true, initialBatch: lote },
+      },
+      storeId
+    );
+
+    expect(result.variants![0].initialStock).toBeUndefined();
+    expect(result.variants![0].initialBatch).toEqual({
+      branchId: 'norte',
+      quantity: 20,
+      expiryDate: new Date('2026-12-31'),
+      batchCode: 'LOT-1',
+    });
+  });
+
+  it('variants send their own lote with their own stock; the leftover simple lote never travels', () => {
+    const result = mapFormStateToActionInput(
+      {
+        ...CREATE_PRODUCT_INITIAL_VALUES,
+        variants: {
+          ...CREATE_PRODUCT_INITIAL_VALUES.variants,
+          hasVariants: true,
+          variants: [
+            variantRow('entera', 5, { ...lote, quantity: null as unknown as number }),
+            variantRow('descremada', 0, null),
+            variantRow('sin-lote', 3, null),
+            variantRow('ilimitada', 4, lote, false),
+          ],
+        },
+        // Left over from simple mode — would land on the first variant
+        configurations: { ...CREATE_PRODUCT_INITIAL_VALUES.configurations, tracksExpiry: true, initialBatch: lote },
+      },
+      storeId
+    );
+
+    expect(result.variants!.map((v) => v.initialStock)).toEqual([undefined, undefined, undefined, undefined]);
+    expect(result.variants!.map((v) => v.initialBatch?.quantity)).toEqual([5, undefined, undefined, undefined]);
+    expect(result.variants![0].initialBatch?.branchId).toBe('norte');
+  });
+
+  it('without expiry, stock is initialStock as before and no lote travels', () => {
+    const result = mapFormStateToActionInput(
+      {
+        ...CREATE_PRODUCT_INITIAL_VALUES,
+        variants: { ...CREATE_PRODUCT_INITIAL_VALUES.variants, hasVariants: true, variants: [variantRow('remera', 5, lote)] },
+        configurations: { ...CREATE_PRODUCT_INITIAL_VALUES.configurations, tracksExpiry: false, initialBatch: lote },
+      },
+      storeId
+    );
+
+    expect(result.variants![0].initialStock).toBe(5);
+    expect(result.variants![0].initialBatch).toBeUndefined();
   });
 });

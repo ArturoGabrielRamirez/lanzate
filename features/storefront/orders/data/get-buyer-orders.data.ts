@@ -1,9 +1,11 @@
+import { RESERVATION_EXPIRED_REASON } from '@/features/sales/constants/reservation-expiry.constants'
 import { STOREFRONT_PAGE_SIZE } from '@/features/storefront/constants/pagination.constants'
 import type { BuyerOrdersResult } from '@/features/storefront/types/buyer-orders.types'
 import { prisma } from '@/lib/prisma'
 
 /**
- * Fetch paginated orders for an authenticated buyer scoped to a single store.
+ * Fetch paginated online orders for an authenticated buyer scoped to a single store.
+ * POS sales are left out: their userId is the cashier, not a buyer.
  *
  * @param userId  - Internal database user ID (not Supabase ID)
  * @param storeId - Store to scope the results to
@@ -15,7 +17,7 @@ export async function getBuyerOrdersData(
   storeId: string,
   page: number
 ): Promise<BuyerOrdersResult> {
-  const where = { userId, storeId }
+  const where = { userId, storeId, channel: 'STOREFRONT' as const }
   const skip = (page - 1) * STOREFRONT_PAGE_SIZE
 
   const [orders, total] = await Promise.all([
@@ -31,6 +33,7 @@ export async function getBuyerOrdersData(
         total: true,
         currency: true,
         lifecycleStatus: true,
+        cancellation: { select: { reasonCode: true } },
         branch: {
           select: { phone: true, name: true },
         },
@@ -47,6 +50,7 @@ export async function getBuyerOrdersData(
       total: o.total.toNumber(),
       currency: o.currency,
       lifecycleStatus: o.lifecycleStatus,
+      expiredUnpaid: o.lifecycleStatus === 'CANCELLED' && o.cancellation?.reasonCode === RESERVATION_EXPIRED_REASON,
       branch: {
         phone: o.branch.phone ?? null,
         name: o.branch.name,

@@ -35,6 +35,8 @@ export interface BranchPaymentMethodConfig {
     posShowShareButtons: boolean;
     posShowQr: boolean;
     posShowBrands: boolean;
+    // Offered in the online store checkout — missing means true (the DB default)
+    showInStorefront?: boolean;
 }
 
 /**
@@ -65,6 +67,7 @@ export interface BranchPaymentMethodRow {
     posShowShareButtons: boolean;
     posShowQr: boolean;
     posShowBrands: boolean;
+    showInStorefront: boolean;
 }
 
 /**
@@ -81,6 +84,14 @@ export interface UpdateBranchPaymentMethodsInput {
  * Array of method configs representing the current configuration.
  */
 export type CreateBranchPaymentMethods = BranchPaymentMethodConfig[];
+
+/**
+ * Props for the PaymentMethodsStep component.
+ * storeId lets it read the store's Mercado Pago connection (M21).
+ */
+export interface PaymentMethodsStepProps {
+    storeId?: string;
+}
 
 export interface BranchPaymentMethodsSectionProps {
     branchId: string;
@@ -162,6 +173,8 @@ export interface AliasPillProps {
 export interface PaymentMethodConfigDialogProps {
     open: boolean;
     config: BranchPaymentMethodConfig;
+    // Store's Mercado Pago connection — undefined while unknown (M21)
+    isMpConnected?: boolean;
     onSave: (updated: BranchPaymentMethodConfig) => void;
     onClose: () => void;
 }

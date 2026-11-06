@@ -9,8 +9,24 @@ export const getOrderDetailData = cache(async (orderId: string, storeId: string)
       branch: { select: { id: true, name: true } },
       items: {
         include: {
-          product: { select: { id: true, images: { where: { isPrimary: true }, select: { url: true }, take: 1 } } },
-          variant: { select: { id: true, sku: true } },
+          product: {
+            select: {
+              id: true,
+              trackInventory: true,
+              images: { where: { isPrimary: true }, select: { url: true }, take: 1 },
+            },
+          },
+          variant: {
+            select: {
+              id: true,
+              sku: true,
+              trackInventory: true,
+              attributeValues: { select: { attributeValue: { select: { value: true } } } },
+            },
+          },
+          // Units already given back — see computeReturnedQuantities (audit A1)
+          refundItems: { where: { refund: { status: 'SUCCEEDED' } }, select: { quantity: true } },
+          inventoryMovements: { where: { type: 'RETURN_RESTOCK' }, select: { quantityDelta: true } },
         },
         orderBy: { createdAt: 'asc' },
       },
@@ -22,7 +38,10 @@ export const getOrderDetailData = cache(async (orderId: string, storeId: string)
         include: { refunds: { orderBy: { processedAt: 'asc' } } },
         orderBy: { paidAt: 'asc' },
       },
-      refunds: { orderBy: { processedAt: 'asc' } },
+      refunds: {
+        include: { items: { select: { orderItemId: true, quantity: true, amount: true, returnToStock: true } } },
+        orderBy: { processedAt: 'asc' },
+      },
       user: { select: { id: true, email: true, username: true, isAnonymized: true } },
       events: { orderBy: { createdAt: 'asc' } },
     },

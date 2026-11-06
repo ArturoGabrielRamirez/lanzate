@@ -1,4 +1,5 @@
 import type { AdminProductVariant } from '@/features/products/types/product-detail.types';
+import { isStockTracked } from '@/features/products/utils/is-stock-tracked';
 import { prisma } from '@/lib/prisma';
 
 export async function getProductAdminVariantsData(
@@ -21,6 +22,8 @@ export async function getProductAdminVariantsData(
             },
           },
           inventory: {
+            // M25 (resto): closed branches must not inflate totalStock.
+            where: { branch: { deletedAt: null } },
             include: {
               branch: {
                 select: { name: true },
@@ -43,7 +46,10 @@ export async function getProductAdminVariantsData(
     promotionalPrice: v.promotionalPrice?.toNumber() ?? null,
     cost: v.cost?.toNumber() ?? null,
     totalStock: v.inventory.reduce((sum, inv) => sum + inv.quantity, 0),
+    isStockTracked: isStockTracked({ productTrackInventory: product.trackInventory, variantTrackInventory: v.trackInventory }),
+    tracksExpiry: product.tracksExpiry,
     inventory: v.inventory.map((inv) => ({
+      branchId: inv.branchId,
       branchName: inv.branch.name,
       quantity: inv.quantity,
       lowStockThreshold: inv.lowStockThreshold,

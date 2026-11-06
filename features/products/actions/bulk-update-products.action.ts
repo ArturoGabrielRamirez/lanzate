@@ -13,6 +13,7 @@ import {
   bulkUpdateProductStatusService,
 } from '@/features/products/services';
 import type { BulkProductOperation } from '@/features/products/types/product.types';
+import { revalidateStorefront } from '@/features/storefront/services/revalidate-storefront.service';
 import { isStoreOwnerPendingDeletionData } from '@/features/stores/data/is-store-owner-pending-deletion.data';
 import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service';
 
@@ -113,6 +114,7 @@ export async function bulkUpdateProductsAction(
     });
 
     revalidatePath('/[locale]/dashboard/[storeSlug]/products');
+    await revalidateStorefront({ storeId });
 
     return formatSuccess(message, { count });
   });

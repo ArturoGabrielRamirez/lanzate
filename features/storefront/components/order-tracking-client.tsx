@@ -8,31 +8,51 @@
  * - Stops polling when lifecycleStatus is COMPLETED or CANCELLED
  * - Shows "Updated X seconds ago" counter with a "Refresh" button
  * - Renders PaymentInstructionsCard, OrderSummarySection, OrderStatusTimeline
- * - Renders PostCheckoutBanner for anonymous orders (userId === null) that
- *   have a customerEmail, inviting the buyer to create an account
+ * - Renders PostCheckoutBanner for guest orders with an email (canClaimAccount),
+ *   inviting the buyer to create an account
  */
 
 import { RefreshCw, CheckCircle2 } from 'lucide-react'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { useCallback, useEffect, useRef, useState, useTransition } from 'react'
 
 import { formatNumber } from '@/features/global/utils/format-currency'
 import { Button } from '@/features/shadcn/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/features/shadcn/components/ui/card'
 import { Skeleton } from '@/features/shadcn/components/ui/skeleton'
+import { MpPayCard } from '@/features/storefront/components/mp-pay-card'
 import { OrderStatusTimeline } from '@/features/storefront/components/order-status-timeline'
 import { PaymentInstructionsCard } from '@/features/storefront/components/payment-instructions-card'
 import { PostCheckoutBanner } from '@/features/storefront/components/post-checkout-banner'
 import { WhatsAppIcon } from '@/features/storefront/components/whatsapp-icon'
+import { confirmStorefrontMpReturnAction } from '@/features/storefront/orders/actions/confirm-storefront-mp-return.action'
 import { getStorefrontOrderTrackingAction } from '@/features/storefront/orders/actions/get-storefront-order-tracking.action'
-import type { OrderTrackingClientProps, OrderTrackingData } from '@/features/storefront/types/tracking.types'
+import type { MpReturnNotice, OrderTrackingClientProps, OrderTrackingData } from '@/features/storefront/types/tracking.types'
 
 const TERMINAL_STATUSES = new Set(['COMPLETED', 'CANCELLED'])
 const POLL_INTERVAL_MS = 30_000
 
-export function OrderTrackingClient({ initialData, subdomain }: OrderTrackingClientProps) {
+const MP_PROCESSING_STATUSES = new Set(['pending', 'in_process', 'authorized'])
+
+function noticeForStatus(mpStatus: string | null, backUrl: string | null): MpReturnNotice | null {
+  if (mpStatus === 'approved') return 'approved'
+  if (mpStatus && MP_PROCESSING_STATUSES.has(mpStatus)) return 'processing'
+  if (mpStatus) return 'failed'
+  if (backUrl === 'pending') return 'processing'
+  if (backUrl === 'failure') return 'failed'
+  return null
+}
+
+export function OrderTrackingClient({ initialData, subdomain, mpReturn }: OrderTrackingClientProps) {
   const t = useTranslations('storefront.orderTracking')
+  const locale = useLocale()
   const [data, setData] = useState<OrderTrackingData>(initialData)
+  // Back from Mercado Pago: until the server checked the payment, only the
+  // back_url (never its `status` param) says what to tell the buyer
+  const [mpNotice, setMpNotice] = useState<MpReturnNotice | null>(() =>
+    mpReturn?.paymentId ? null : noticeForStatus(null, mpReturn?.status ?? null),
+  )
+  const mpReturnCheckedRef = useRef(false)
   const [secondsAgo, setSecondsAgo] = useState(0)
   const [isPolling, startPollingTransition] = useTransition()
 
@@ -53,13 +73,25 @@ export function OrderTrackingClient({ initialData, subdomain }: OrderTrackingCli
   // ── Poll function ───────────────────────────────────────────────────────
   const poll = useCallback(() => {
     startPollingTransition(async () => {
-      const result = await getStorefrontOrderTrackingAction({ orderId: data.orderId })
+      const result = await getStorefrontOrderTrackingAction({ orderId: data.orderId, subdomain })
       if (!result.hasError && result.payload) {
         setData(result.payload)
         setSecondsAgo(0)
       }
     })
-  }, [data.orderId])
+  }, [data.orderId, subdomain])
+
+  // ── Back from Mercado Pago: check that payment on the server, once ───────
+  useEffect(() => {
+    const paymentId = mpReturn?.paymentId
+    if (!paymentId || mpReturnCheckedRef.current) return
+    mpReturnCheckedRef.current = true
+    void (async () => {
+      const result = await confirmStorefrontMpReturnAction({ orderId: initialData.orderId, subdomain, paymentId })
+      setMpNotice(result.hasError || !result.payload ? noticeForStatus(null, mpReturn?.status ?? null) : noticeForStatus(result.payload.mpStatus, null))
+      poll()
+    })()
+  }, [mpReturn, initialData.orderId, subdomain, poll])
 
   // ── 30-second poll interval ─────────────────────────────────────────────
   useEffect(() => {
@@ -130,6 +162,7 @@ export function OrderTrackingClient({ initialData, subdomain }: OrderTrackingCli
   function getStatusLabel(): string {
     const time = formatElapsed(secondsAgo)
     if (data.lifecycleStatus === 'COMPLETED') return t('status.completedAgo', { time })
+    if (data.expiredUnpaid) return t('status.expiredUnpaidAgo', { time })
     if (data.lifecycleStatus === 'CANCELLED') return t('status.cancelledAgo', { time })
     if (data.lifecycleStatus === 'REFUNDED') return t('status.refundedAgo', { time })
     return t('status.updatedAgo', { time })
@@ -138,8 +171,8 @@ export function OrderTrackingClient({ initialData, subdomain }: OrderTrackingCli
   return (
     <div className="space-y-6">
       {/* ── Post-checkout banner — shown only for anonymous orders with an email ── */}
-      {data.userId === null && data.customerEmail !== null && (
-        <PostCheckoutBanner orderId={data.orderId} customerEmail={data.customerEmail} subdomain={subdomain} />
+      {data.canClaimAccount && (
+        <PostCheckoutBanner orderId={data.orderId} subdomain={subdomain} />
       )}
 
       {/* ── Status bar ──────────────────────────────────────────────── */}
@@ -172,6 +205,40 @@ export function OrderTrackingClient({ initialData, subdomain }: OrderTrackingCli
           scrolls past. ── */}
       <div className="grid gap-6 lg:grid-cols-[1fr_400px]">
         <div className="space-y-6">
+          {/* ── Back from Mercado Pago ─────────────────────────── */}
+          {mpNotice && (
+            <div
+              role="status"
+              className={`rounded-lg border p-3 text-sm ${
+                mpNotice === 'approved'
+                  ? 'border-green-500/40 bg-green-500/5 text-green-700 dark:text-green-400'
+                  : mpNotice === 'processing'
+                  ? 'border-amber-500/40 bg-amber-500/5 text-amber-700 dark:text-amber-400'
+                  : 'border-destructive/40 bg-destructive/5 text-destructive'
+              }`}
+            >
+              {t(`mercadoPago.return.${mpNotice}`)}
+            </div>
+          )}
+
+          {/* ── Reservation deadline / expired without payment (block 3) ── */}
+          {data.expiredUnpaid ? (
+            <div role="status" className="rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">
+              {t('reservation.expired')}
+            </div>
+          ) : data.reservationExpiresAt ? (
+            <p className="text-sm" style={{ color: 'color-mix(in srgb, var(--sf-text) 70%, transparent)' }}>
+              {t('reservation.until', {
+                time: new Date(data.reservationExpiresAt).toLocaleString(locale, { dateStyle: 'short', timeStyle: 'short' }),
+              })}
+            </p>
+          ) : null}
+
+          {/* ── Pay (or pay again) with Mercado Pago ───────────── */}
+          {data.canPayWithMercadoPago && (
+            <MpPayCard orderId={data.orderId} subdomain={subdomain} balanceDue={data.balanceDue} currency={data.currency} />
+          )}
+
           {/* ── Order summary ──────────────────────────────────── */}
           {isPolling ? (
             <Skeleton className="h-48 w-full" />

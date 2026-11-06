@@ -95,6 +95,7 @@ function makeTrackedProduct(overrides: Partial<TrackedProductRow> = {}): Tracked
     activeBatchCount: 1,
     worstStatus: 'OK',
     expiryAlertDaysOverride: null,
+    stockGaps: [],
     variants: [],
     batches: [
       {
@@ -127,7 +128,7 @@ function makeTrackedProduct(overrides: Partial<TrackedProductRow> = {}): Tracked
 describe('ExpiryTrackedSection', () => {
   it('renders empty state message when products array is empty', () => {
     const { container } = render(
-      <ExpiryTrackedSection products={[]} storeId="store-1" subdomain="mystore" isOwnerOrAdmin={false} />,
+      <ExpiryTrackedSection products={[]} storeId="store-1" subdomain="mystore" isOwnerOrAdmin={false} canManageStock={false} />,
     );
 
     const emptyEl = container.querySelector('[data-testid="expiry-tracked-empty"]');
@@ -141,7 +142,7 @@ describe('ExpiryTrackedSection', () => {
     ];
 
     const { container } = render(
-      <ExpiryTrackedSection products={products} storeId="store-1" subdomain="mystore" isOwnerOrAdmin={false} />,
+      <ExpiryTrackedSection products={products} storeId="store-1" subdomain="mystore" isOwnerOrAdmin={false} canManageStock={false} />,
     );
 
     expect(container.textContent).toContain('Leche');
@@ -152,7 +153,7 @@ describe('ExpiryTrackedSection', () => {
     const product = makeTrackedProduct({ id: 'prod-99', name: 'Queso' });
 
     const { container } = render(
-      <ExpiryTrackedSection products={[product]} storeId="store-1" subdomain="mystore" isOwnerOrAdmin={false} />,
+      <ExpiryTrackedSection products={[product]} storeId="store-1" subdomain="mystore" isOwnerOrAdmin={false} canManageStock={false} />,
     );
 
     expect(container.querySelector('[data-testid="create-batch-dialog"]')).toBeNull();

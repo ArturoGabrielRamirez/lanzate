@@ -36,6 +36,7 @@ export async function getBranchesWithPaymentMethodsData(
                     posShowShareButtons: true,
                     posShowQr: true,
                     posShowBrands: true,
+                    showInStorefront: true,
                 },
             },
         },
@@ -68,6 +69,7 @@ export async function getBranchesWithPaymentMethodsData(
             posShowShareButtons: pm.posShowShareButtons,
             posShowQr: pm.posShowQr,
             posShowBrands: pm.posShowBrands,
+            showInStorefront: pm.showInStorefront,
         })),
     }));
 }

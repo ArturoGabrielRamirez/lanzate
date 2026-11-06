@@ -1,0 +1,106 @@
+/**
+ * DetailsItem Tests
+ *
+ * The tooltip of the edit pencil must not stay open once the pencil is pressed: the pencil opens a
+ * dialog, and a tooltip left open on top of it (or reopened when the focus comes back) was a bug.
+ */
+
+import { describe, it, expect, afterEach } from 'bun:test';
+
+import { render, screen, fireEvent, cleanup } from '@/__tests__/helpers/render-with-intl';
+import { DetailsItem } from '@/features/global/components/details-card/details-item';
+
+afterEach(() => {
+  cleanup();
+});
+
+function renderItem() {
+  return render(
+    <DetailsItem
+      icon={<span />}
+      label="Destacado"
+      value="No"
+      editTooltip="Editar destacado"
+      editTrigger={<button type="button" aria-label="Editar">lápiz</button>}
+    />,
+  );
+}
+
+describe('DetailsItem edit tooltip', () => {
+  it('shows the tooltip while a mouse is over the pencil', async () => {
+    renderItem();
+    const wrapper = screen.getByRole('button', { name: 'Editar' }).parentElement!;
+    fireEvent.pointerEnter(wrapper, { pointerType: 'mouse' });
+
+    expect((await screen.findAllByText('Editar destacado')).length).toBeGreaterThan(0);
+  });
+
+  it('closes the tooltip when the pencil is pressed', async () => {
+    renderItem();
+    const button = screen.getByRole('button', { name: 'Editar' });
+    fireEvent.pointerEnter(button.parentElement!, { pointerType: 'mouse' });
+    await screen.findAllByText('Editar destacado');
+
+    fireEvent.click(button);
+
+    expect(screen.queryAllByText('Editar destacado')).toHaveLength(0);
+  });
+
+  it('does not open the tooltip with a touch, which has no pointer to take away', () => {
+    renderItem();
+    const wrapper = screen.getByRole('button', { name: 'Editar' }).parentElement!;
+    fireEvent.pointerEnter(wrapper, { pointerType: 'touch' });
+
+    expect(screen.queryAllByText('Editar destacado')).toHaveLength(0);
+  });
+
+  it('does not open the tooltip when the pencil gets focus', () => {
+    renderItem();
+    screen.getByRole('button', { name: 'Editar' }).focus();
+
+    expect(screen.queryAllByText('Editar destacado')).toHaveLength(0);
+  });
+});
+
+describe('DetailsItem actions on a touch screen', () => {
+  it('shows the edit pencil without needing a hover, which a touch screen does not have', () => {
+    const { container } = renderItem();
+    const actions = container.querySelector('[data-slot="details-item-actions"]')!;
+
+    expect(actions.className).toContain('opacity-0');
+    expect(actions.className).toContain('pointer-coarse:opacity-100');
+  });
+});
+
+describe('DetailsItem pencil slot', () => {
+  it('has no pencil when the row has no edit action, instead of a disabled one that does nothing', () => {
+    render(<DetailsItem icon={<span />} label="Categorías" value="Sin categorías" />);
+
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  it('has no pencil when it is hidden, even with an edit trigger', () => {
+    render(
+      <DetailsItem
+        icon={<span />}
+        label="Destacado"
+        value="No"
+        hideEditButton
+        editTrigger={<button type="button" aria-label="Editar">lápiz</button>}
+      />,
+    );
+
+    expect(screen.queryByRole('button', { name: 'Editar' })).toBeNull();
+  });
+
+  it('keeps a slot of the same width with or without a pencil, so the values line up', () => {
+    const withPencil = renderItem().container.querySelector('[data-slot="details-item-actions"]')!;
+    cleanup();
+    const without = render(<DetailsItem icon={<span />} label="Categorías" value="Sin categorías" />).container.querySelector(
+      '[data-slot="details-item-actions"]',
+    )!;
+
+    expect(without.className).toBe(withPencil.className);
+    expect(without.className).toContain('size-6');
+  });
+});

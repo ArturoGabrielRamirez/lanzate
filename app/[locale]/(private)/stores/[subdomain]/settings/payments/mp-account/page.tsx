@@ -10,6 +10,7 @@ import { MpRecentPaymentsFetcher } from '@/features/marketplace/components/mp-re
 import { MpRecentPaymentsSkeleton } from '@/features/marketplace/components/mp-recent-payments-skeleton';
 import { PaymentsMercadoPagoConnectSection } from '@/features/marketplace/components/payments-mercadopago-connect-section';
 import { getStoreMpConnectionData } from '@/features/marketplace/data/get-store-mp-connection.data';
+import { StoreAccessDenied } from '@/features/stores/components/store-access-denied';
 import { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data';
 import type { StorefrontPageProps } from '@/features/stores/types';
 
@@ -27,7 +28,9 @@ export default async function MpAccountPage({ params }: StorefrontPageProps) {
   const accessContext = await getStoreAccessContextData(subdomain, dbUser.id);
   if (!accessContext) notFound();
   if (accessContext.store.deletedAt) notFound();
-  if (!accessContext.isOwner) notFound();
+  if (!accessContext.isOwner) {
+    return <StoreAccessDenied storeName={accessContext.store.name} backHref={`/${locale}/stores/${subdomain}`} />;
+  }
 
   const storeId = accessContext.store.id;
 

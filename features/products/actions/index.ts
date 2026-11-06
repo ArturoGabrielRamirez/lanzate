@@ -23,6 +23,7 @@ export type { BulkProductOperation } from '@/features/products/types/product.typ
 // Inventory actions
 export { updateInventoryAction } from '@/features/products/actions/update-inventory.action';
 export { getInventoryStatusAction } from '@/features/products/actions/get-inventory-status.action';
+export { getVariantStockOverviewAction } from '@/features/products/actions/get-variant-stock-overview.action';
 
 // Review actions
 export { createReviewAction } from '@/features/products/actions/create-review.action';

@@ -3,7 +3,6 @@ export interface PosSettingsRow {
   storeId: string;
   defaultCheckoutMode: string;
   depositDefaultPercent: number;
-  quoteDefaultExpirationDays: number;
   defaultFulfillmentType: string;
   customerRequirement: string;
   allowPriceOverride: boolean;
@@ -18,7 +17,6 @@ export interface UpdatePosSettingsInput {
   storeId: string;
   defaultCheckoutMode: string;
   depositDefaultPercent: number;
-  quoteDefaultExpirationDays: number;
   defaultFulfillmentType: string;
   customerRequirement: string;
   allowPriceOverride: boolean;
@@ -36,7 +34,6 @@ export interface PosCheckoutSettingsRow {
   storeId: string;
   defaultCheckoutMode: string;
   depositDefaultPercent: number;
-  quoteDefaultExpirationDays: number;
   defaultFulfillmentType: string;
 }
 

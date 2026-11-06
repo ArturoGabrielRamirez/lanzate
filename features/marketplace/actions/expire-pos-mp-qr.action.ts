@@ -1,18 +1,12 @@
 'use server'
 
-import { Preference } from 'mercadopago'
-
-
 import { requireAuth } from '@/features/auth/utils'
 import type { ServerResponse } from '@/features/global/types'
 import { actionWrapper } from '@/features/global/utils/action-wrapper'
 import { formatSuccess } from '@/features/global/utils/format-response'
 import { MARKETPLACE_ERROR_MESSAGES } from '@/features/marketplace/constants/messages'
-import { resolveSellerCheckoutCredentialsService } from '@/features/marketplace/services/resolve-seller-checkout-credentials.service'
-import { getMercadoPagoConfigForToken } from '@/features/marketplace/utils/get-mercadopago-config-for-token'
+import { expireMpPaymentLinkService } from '@/features/marketplace/services/expire-mp-payment-link.service'
 import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service'
-
-import type { PreferenceRequest } from 'mercadopago/dist/clients/preference/commonTypes'
 
 /**
  * Expires a POS QR preference right away (audit point C): called when the
@@ -33,20 +27,7 @@ export async function expirePosMpQrAction(storeId: string, preferenceId: string)
     const accessContext = await requireStoreAccessForAction(storeId, dbUser.id)
     const ownerId = accessContext.store.ownerId
 
-    try {
-      const { accessToken } = await resolveSellerCheckoutCredentialsService(storeId, ownerId, 0)
-      const now = new Date().toISOString()
-      // MP's real PATCH endpoint accepts a partial body, but the SDK's type
-      // reuses the (fully-required) create body — this cast documents that
-      // mismatch rather than fetching the preference just to satisfy it.
-      const partialUpdate = { expires: true, expiration_date_to: now } as unknown as PreferenceRequest
-      await new Preference(getMercadoPagoConfigForToken(accessToken)).update({
-        id: preferenceId,
-        updatePreferenceRequest: partialUpdate,
-      })
-    } catch {
-      // Best-effort — see function doc.
-    }
+    await expireMpPaymentLinkService(storeId, ownerId, preferenceId)
 
     return formatSuccess('', null)
   })

@@ -21,13 +21,13 @@ import { describe, expect, it, vi, beforeEach } from 'vitest'
 
 import type { BuyerOrder } from '@/features/storefront/types/buyer-orders.types'
 
-// ── Hoisted mock state ────────────────────────────────────────────────────────
+// ── Mock state (bun has no vi.hoisted; the mock factories read it when the module loads) ────────────────────────────────────────────────────────
 
-const { mockRequireAuth, mockUpdateMany, mockSendEmail } = vi.hoisted(() => ({
+const { mockRequireAuth, mockUpdateMany, mockSendEmail } = {
   mockRequireAuth: vi.fn(),
   mockUpdateMany: vi.fn(),
   mockSendEmail: vi.fn(),
-}))
+}
 
 // ── Mocks ─────────────────────────────────────────────────────────────────────
 
@@ -85,7 +85,7 @@ function makeOrderRow(overrides: Partial<{ id: string; saleNumber: number }> = {
     createdAt: new Date('2026-01-01T10:00:00Z'),
     total: { toNumber: () => 250 },
     currency: 'ARS',
-    lifecycleStatus: 'OPEN',
+    lifecycleStatus: 'OPEN', expiredUnpaid: false,
     branch: { phone: null, name: 'Sucursal Norte' },
   }
 }
@@ -144,7 +144,7 @@ describe('getBuyerOrdersAction — pagination', () => {
     mockPrisma.order.findMany.mockResolvedValue([])
     mockPrisma.order.count.mockResolvedValue(25)
 
-    const result = await getBuyerOrdersAction({ userId: 'u', storeId: 's', page: 2 })
+    const result = await getBuyerOrdersAction({ storeId: 's', page: 2 })
 
     expect(result.hasError).toBe(false)
   })
@@ -216,7 +216,7 @@ describe('BuyerOrdersContainer — state resolution', () => {
         createdAt: '2026-01-01T00:00:00.000Z',
         total: 100,
         currency: 'ARS',
-        lifecycleStatus: 'OPEN',
+        lifecycleStatus: 'OPEN', expiredUnpaid: false,
         branch: { phone: null, name: 'Branch' },
       },
     ])).toBe('list')

@@ -81,7 +81,12 @@ export type SerializedProductVariant = Omit<ProductVariant, 'price' | 'promotion
    * out-of-stock indicator) can exclude archived branches without changing
    * totalStock's existing all-branches semantics here.
    */
-  inventory: { branchName: string; quantity: number; branchDeletedAt: Date | null }[];
+  /**
+   * `branchId` and `lowStockThreshold` are what the admin list needs to adjust the stock from its
+   * row; they are optional so the storefront, which builds these rows by hand, does not have to
+   * carry them.
+   */
+  inventory: { branchId?: string; branchName: string; quantity: number; lowStockThreshold?: number; branchDeletedAt: Date | null }[];
   attributeValues?: {
     value: string;
     attribute: {
@@ -134,8 +139,14 @@ export interface VariantInput {
   cost?: number;
   attributeValueIds?: string[];
   barcode?: string;
+  /** Ignored when the product tracks expiry: its stock comes only from `initialBatch` (A9). */
   initialStock?: number;
   trackInventory?: boolean;
+  /**
+   * First lote of a product that tracks expiry, created with the product in
+   * the same transaction (A9): the variant's stock is this lote, at its branch.
+   */
+  initialBatch?: InitialBatchInput;
 
   // Physical (per-variant; omitted for digital products or variants without data yet)
   weight?: number;
@@ -154,6 +165,13 @@ export interface VariantInput {
   fileSize?: number;
   expirationDate?: Date;
   downloadLimit?: number;
+}
+
+export interface InitialBatchInput {
+  branchId: string;
+  quantity: number;
+  expiryDate: Date;
+  batchCode?: string | null;
 }
 
 export interface ImageInput {
@@ -215,6 +233,8 @@ export interface UpdateFullProductInput {
   basicInfo?: Partial<ProductBasicInfoInput>;
   attributes?: AttributeInput[];
   variants?: VariantInput[];
+  /** Ids of the variants that stay as they are: a variant missing from `variants` is archived, so the ones not sent are named here. */
+  keptVariantIds?: string[];
   images?: ImageInput[];
   digitalProduct?: DigitalProductInput;
   physicalProduct?: PhysicalProductInput;

@@ -81,7 +81,7 @@ describe('createSaleEventSchema — Yup validation (simulates action validation)
       discountType: 'PERCENTAGE',
       value: 15,
       scope: 'ALL_STORE',
-      startAt: new Date(),
+      startAt: '2026-10-01',
       endAt: null,
     };
 
@@ -102,7 +102,7 @@ describe('createSaleEventSchema — Yup validation (simulates action validation)
       discountType: 'PERCENTAGE',
       value: 10,
       scope: 'SPECIFIC_PRODUCTS',
-      startAt: new Date(),
+      startAt: '2026-10-01',
       endAt: null,
       productIds: [], // empty — should fail
     };
@@ -143,7 +143,7 @@ describe('sale event schema edge cases', () => {
       discountType: 'PERCENTAGE',
       value: 110, // over 100%
       scope: 'ALL_STORE',
-      startAt: new Date(),
+      startAt: '2026-10-01',
     };
 
     await expect(
@@ -152,35 +152,62 @@ describe('sale event schema edge cases', () => {
   });
 
   it('5 — endAt before startAt → validation error', async () => {
-    const start = new Date('2026-10-01');
-    const end = new Date('2026-09-01'); // before start
-
     const input = {
       name: 'Test',
       discountType: 'PERCENTAGE',
       value: 10,
       scope: 'ALL_STORE',
-      startAt: start,
-      endAt: end,
+      startAt: '2026-10-01',
+      endAt: '2026-09-01', // before start
     };
 
     await expect(
       createSaleEventSchema.validate(input, { abortEarly: false })
-    ).rejects.toThrow('La fecha de fin debe ser posterior a la de inicio');
+    ).rejects.toThrow('La fecha de fin debe ser posterior o igual a la de inicio');
   });
 
-  it('6 — scope=BUNDLE with no bundleId → validation error', async () => {
+  it('5b — endAt the same calendar day as startAt → valid (D6, a one-day promo)', async () => {
+    const input = {
+      name: 'Test',
+      discountType: 'PERCENTAGE',
+      value: 10,
+      scope: 'ALL_STORE',
+      startAt: '2026-10-01',
+      endAt: '2026-10-01',
+    };
+
+    const result = await createSaleEventSchema.validate(input, { abortEarly: false });
+    expect(result.startAt).toBe('2026-10-01');
+    expect(result.endAt).toBe('2026-10-01');
+  });
+
+  // Combos are disabled until bundle proration exists (see the comment in sale-event.schema.ts):
+  // neither the BUNDLE scope nor the COMBO_PRICE discount type is accepted any more
+  it('6 — scope=BUNDLE is rejected as an invalid scope', async () => {
     const input = {
       name: 'Bundle Sale',
-      discountType: 'COMBO_PRICE',
+      discountType: 'PERCENTAGE',
       value: 50,
       scope: 'BUNDLE',
       startAt: new Date(),
-      bundleId: undefined,
     };
 
     await expect(
       createSaleEventSchema.validate(input, { abortEarly: false, stripUnknown: true })
-    ).rejects.toThrow('Seleccioná un combo');
+    ).rejects.toThrow('Alcance inválido');
+  });
+
+  it('7 — discountType=COMBO_PRICE is rejected as an invalid discount type', async () => {
+    const input = {
+      name: 'Combo Sale',
+      discountType: 'COMBO_PRICE',
+      value: 50,
+      scope: 'ALL_STORE',
+      startAt: new Date(),
+    };
+
+    await expect(
+      createSaleEventSchema.validate(input, { abortEarly: false, stripUnknown: true })
+    ).rejects.toThrow('Tipo de descuento inválido');
   });
 });

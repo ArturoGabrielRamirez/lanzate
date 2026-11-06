@@ -631,7 +631,8 @@ Fuente: `agent-os/audits/pending-review-2026-10-19.md`. Orden de ejecución:
 - Strings fijos en los diálogos de empleados ("Quitar todos" / "Seleccionar todos", `PERMISSION_LABELS`, placeholder de email): van a la rama de i18n.
 - 3c por tandas ✅ cerrada en v0.104.1: (1) empleados v0.103.7, (2) sale-events v0.103.8, (3) legal + vencimientos v0.103.9, (4) checkout/POS/alertas/filtros v0.104.1. `CheckboxField` global agregado en la tanda 1.
 
-- Tests desactualizados: `bun test features/sales __tests__/features/sales __tests__/features/analytics __tests__/features/activity-log` da 42 fallos que ya existían en `dev` (activity-log data/params/container, servicios de órdenes que loguean, etc.). Rama sugerida: `fix/stale-tests`.
+- Tests de unidad (v0.105.38): al día. `bun run test` corre cada archivo en su propio proceso (237 archivos, 1521 tests, 0 fallos, ~1 min). `bun test` junto da ~75 fallos por filtraciones de `mock.module` entre archivos: no usarlo. Regla para tests nuevos: no mockear `next-intl`, `nuqs` ni `@/i18n/navigation`; usar `__tests__/helpers/render-with-intl.tsx` y `mock-barrel-exports.ts`.
+- **Base de pruebas (deuda, antes de lanzar):** 49 tests de integración (`*.dbtest.ts`: pagos, stock, órdenes, reembolsos, límites por plan, MercadoPago) quedaron fuera de `bun test` en v0.105.31 porque escribían en la base oficial. No se ejecutan hoy. Armar una base de pruebas aparte (por ejemplo un proyecto de Supabase gratuito) y correrlos con `TEST_DATABASE_URL=... bun run test:db`. Pasos, opciones y qué esperar de la primera corrida: `agent-os/test-database.md`.
 
 Aparte: tests manuales de `navi-reliability` (ver memoria `project_navi_reliability_pending_tests`).
 

@@ -85,3 +85,26 @@ export interface InventoryListContainerProps {
   branches: BranchInfo[];
   storeId: string;
 }
+
+/**
+ * One active branch's stock of a variant, as "Ajustar stock" shows it.
+ * `quantity` is null when the branch has no stock row for the variant yet.
+ */
+export interface VariantBranchStock {
+  branchId: string;
+  branchName: string;
+  isMain: boolean;
+  quantity: number | null;
+  /** Units held by active storefront reservations — the floor for the new stock. */
+  reserved: number;
+}
+
+/** What "Ajustar stock" needs to render: the variant's state plus every active branch. */
+export interface VariantStockOverview {
+  variantId: string;
+  /** Stock comes from lotes only — the dialog can't adjust it. */
+  tracksExpiry: boolean;
+  /** False when the product or the variant is "Stock ilimitado". */
+  trackInventory: boolean;
+  branches: VariantBranchStock[];
+}

@@ -7,25 +7,40 @@ import { getMetaString } from '@/features/sales/utils/payment-metadata.utils';
 import { fmtReceiptAmount as fmt, fmtReceiptDate } from '@/features/sales/utils/receipt-format';
 
 export function OrderRefundReceipt({ order, store }: OrderRefundReceiptProps) {
-  const succeededRefunds = order.payments
-    .flatMap((p) => p.refunds)
-    .filter((r) => r.status === 'SUCCEEDED');
+  // order.refunds, not payments' refunds: a refund recorded by hand has no
+  // payment attached and would otherwise be missing from the total
+  const succeededRefunds = order.refunds.filter((r) => r.status === 'SUCCEEDED');
 
-  const refundedAt = succeededRefunds[0]?.processedAt
-    ? fmtReceiptDate(succeededRefunds[0].processedAt)
-    : null;
+  const lastRefund = succeededRefunds[succeededRefunds.length - 1];
+  const refundedAt = lastRefund?.processedAt ? fmtReceiptDate(lastRefund.processedAt) : null;
 
   const totalRefunded = succeededRefunds.reduce((sum, r) => sum + r.amount, 0);
 
-  const itemsRestocked = order.refunds.some((r) =>
-    r.status === 'SUCCEEDED' && getMetaString(r.metadata, 'source') !== undefined,
+  // What the customer gave back, per line, across every refund (audit A1).
+  // Refunds from before that was recorded fall back to the sale's lines.
+  const returnedByItem = new Map<string, { quantity: number; amount: number }>();
+  for (const refundItem of succeededRefunds.flatMap((r) => r.items)) {
+    const entry = returnedByItem.get(refundItem.orderItemId) ?? { quantity: 0, amount: 0 };
+    entry.quantity += refundItem.quantity;
+    entry.amount += refundItem.amount;
+    returnedByItem.set(refundItem.orderItemId, entry);
+  }
+  const returnedLines =
+    returnedByItem.size > 0
+      ? order.items
+          .filter((item) => returnedByItem.has(item.id))
+          .map((item) => ({ item, ...returnedByItem.get(item.id)! }))
+      : order.items.map((item) => ({ item, quantity: item.quantity, amount: item.lineTotal }));
+
+  const itemsRestocked = succeededRefunds.some(
+    (r) => r.items.some((i) => i.returnToStock) || getMetaString(r.metadata, 'source') !== undefined,
   );
 
   const mpRefundId = succeededRefunds
     .map((r) => getMetaString(r.metadata, 'mpRefundId'))
     .find(Boolean);
 
-  const reason = succeededRefunds.map((r) => r.reason).find(Boolean);
+  const reason = [...succeededRefunds].reverse().map((r) => r.reason).find(Boolean);
 
   const refundedPayments = order.payments.filter((p) =>
     p.refunds.some((r) => r.status === 'SUCCEEDED'),
@@ -134,7 +149,7 @@ export function OrderRefundReceipt({ order, store }: OrderRefundReceiptProps) {
             </tr>
           </thead>
           <tbody>
-            {order.items.map((item) => (
+            {returnedLines.map(({ item, quantity, amount }) => (
               <tr key={item.id} className="border-b border-black/5">
                 <td className="py-2.5 pr-2">
                   <span className="font-medium">{item.productNameSnapshot}</span>
@@ -144,9 +159,9 @@ export function OrderRefundReceipt({ order, store }: OrderRefundReceiptProps) {
                     </span>
                   )}
                 </td>
-                <td className="py-2.5 text-right font-mono">{item.quantity}</td>
+                <td className="py-2.5 text-right font-mono">{quantity}</td>
                 <td className="py-2.5 text-right font-mono font-medium">
-                  {fmt(item.lineTotal, order.currency)}
+                  {fmt(amount, order.currency)}
                 </td>
               </tr>
             ))}

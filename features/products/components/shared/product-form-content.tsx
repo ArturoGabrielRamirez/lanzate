@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+
 import { Stepper, Step } from "@/features/global/components/stepper";
 import { CustomStepIndicator } from "@/features/products/components/create-form/custom-step-indicator";
 import {
@@ -10,8 +11,12 @@ import {
   ConfigurationsStep,
 } from "@/features/products/components/create-form/steps/index";
 import { MediaStep } from "@/features/products/components/create-form/steps/media-step";
+import { ProductSectionFooter } from "@/features/products/components/shared/product-section-footer";
+import { PRODUCT_FORM_STEPS } from "@/features/products/constants";
 import { useCreateProductContext } from "@/features/products/hooks";
 import type { ProductFormContentProps } from "@/features/products/types/components";
+
+import type { ReactNode } from "react";
 
 /**
  * ProductFormContent - Shared stepper shell for create and edit product forms.
@@ -30,6 +35,9 @@ export function ProductFormContent({
   headerComponent,
   isEditing = false,
   activeBatchQuantitySum,
+  canManageStock = false,
+  stockAdjust,
+  sectionStep,
 }: ProductFormContentProps) {
   const { step, setStep, isStepValid, closeDialog } = useCreateProductContext();
   // Opciones step (3) has its own inline instruction while picking kind/type —
@@ -37,6 +45,40 @@ export function ProductFormContent({
   const [isPickingProductKind, setIsPickingProductKind] = useState(false);
 
   const handleExitFlow = onExitFlow ?? closeDialog;
+
+  const stepElements: Record<number, ReactNode> = {
+    [PRODUCT_FORM_STEPS.BASIC_INFO]: <BasicInfoStep storeId={entityId} />,
+    [PRODUCT_FORM_STEPS.MEDIA]: <MediaStep entityId={entityId} deferDeletion={isEditing} />,
+    [PRODUCT_FORM_STEPS.OPTIONS_VARIANTS]: (
+      <OptionsVariantsStep
+        storeId={entityId}
+        isEditing={isEditing}
+        activeBatchQuantitySum={activeBatchQuantitySum}
+        canManageStock={canManageStock}
+        stockAdjust={stockAdjust}
+        onPickingStageChange={setIsPickingProductKind}
+        productId={isEditing ? entityId : undefined}
+      />
+    ),
+    [PRODUCT_FORM_STEPS.CONFIGURATIONS]: <ConfigurationsStep isEditing={isEditing} />,
+  };
+
+  // One section only: the step and Cancel / Save, with no stepper to walk through
+  if (sectionStep !== undefined) {
+    return (
+      <>
+        {headerComponent}
+        <div className="flex-1 min-h-0 overflow-y-auto px-3 pb-3">{stepElements[sectionStep]}</div>
+        <ProductSectionFooter
+          onCancel={handleExitFlow}
+          onSave={() => void onComplete()}
+          saveDisabled={isSubmitting || !isStepValid[sectionStep]}
+          isSubmitting={isSubmitting}
+          labels={{ cancel: navigationLabels.cancel, save: navigationLabels.submit, saving: navigationLabels.submitting }}
+        />
+      </>
+    );
+  }
   // No fallback here (unlike handleExitFlow) — this powers a second, separate
   // "cancel" button shown from step 2 onward. Only render it when a caller
   // explicitly opts in by passing onCancelFlow; otherwise Stepper gets
@@ -73,24 +115,10 @@ export function ProductFormContent({
             content: "flex-1 min-h-0",
           }}
         >
-          <Step>
-            <BasicInfoStep storeId={entityId} />
-          </Step>
-          <Step>
-            <MediaStep entityId={entityId} />
-          </Step>
-          <Step>
-            <OptionsVariantsStep
-              storeId={entityId}
-              isEditing={isEditing}
-              activeBatchQuantitySum={activeBatchQuantitySum}
-              onPickingStageChange={setIsPickingProductKind}
-              productId={isEditing ? entityId : undefined}
-            />
-          </Step>
-          <Step>
-            <ConfigurationsStep isEditing={isEditing} />
-          </Step>
+          <Step>{stepElements[PRODUCT_FORM_STEPS.BASIC_INFO]}</Step>
+          <Step>{stepElements[PRODUCT_FORM_STEPS.MEDIA]}</Step>
+          <Step>{stepElements[PRODUCT_FORM_STEPS.OPTIONS_VARIANTS]}</Step>
+          <Step>{stepElements[PRODUCT_FORM_STEPS.CONFIGURATIONS]}</Step>
         </Stepper>
       </div>
     </>

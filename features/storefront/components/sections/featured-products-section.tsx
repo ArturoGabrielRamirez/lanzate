@@ -15,6 +15,7 @@ import { SectionReveal } from '@/features/storefront/components/sections/section
 import { StorefrontProductGrid } from '@/features/storefront/components/storefront-product-grid';
 import { FEATURED_PRODUCTS_MAX_CARDS } from '@/features/storefront/constants/sections.constants';
 import { withEventPrices } from '@/features/storefront/services/with-event-prices.service';
+import { withSellableStock } from '@/features/storefront/services/with-sellable-stock.service';
 import type { FeaturedProductsSectionProps } from '@/features/storefront/types/storefront.types';
 import { mapProductsToStorefront } from '@/features/storefront/utils/mapping';
 import { Link } from '@/i18n/navigation';
@@ -54,7 +55,7 @@ export async function FeaturedProductsSection({
     }
 
     const products = productsResult.payload?.data ?? [];
-    const storefrontProducts = await withEventPrices(mapProductsToStorefront(products), storeId);
+    const storefrontProducts = await withSellableStock(await withEventPrices(mapProductsToStorefront(products), storeId), storeId);
     const heading =
         title ?? (usedFeaturedFilter && products.length > 0 ? t('headingFeatured') : t('headingLatest'));
 

@@ -1,6 +1,8 @@
 import { cache } from "react";
 
+import { getStockLotGapsData } from "@/features/product-expiry/data/get-stock-lot-gaps.data";
 import type { AdminVariantDetail } from "@/features/products/types/product-detail.types";
+import { isStockTracked } from "@/features/products/utils/is-stock-tracked";
 import { prisma } from "@/lib/prisma";
 
 export const getVariantAdminDetailData = cache(async function getVariantAdminDetailData(
@@ -43,6 +45,8 @@ export const getVariantAdminDetailData = cache(async function getVariantAdminDet
         },
       },
       inventory: {
+        // M25 (resto): closed branches must not inflate totalStock.
+        where: { branch: { deletedAt: null } },
         include: {
           branch: {
             select: { name: true, isMain: true },
@@ -54,6 +58,9 @@ export const getVariantAdminDetailData = cache(async function getVariantAdminDet
   });
 
   if (!variant) return null;
+
+  // Stock vs lots per branch, for products that track expiry (bloque 2)
+  const stockGaps = variant.product.tracksExpiry ? await getStockLotGapsData({ variantId: variant.id }) : [];
 
   return {
     id: variant.id,
@@ -76,6 +83,7 @@ export const getVariantAdminDetailData = cache(async function getVariantAdminDet
     fileSize: variant.fileSize,
     expirationDate: variant.expirationDate,
     downloadLimit: variant.downloadLimit,
+    isStockTracked: isStockTracked({ productTrackInventory: variant.product.trackInventory, variantTrackInventory: variant.trackInventory }),
     totalStock: variant.inventory.reduce((sum, inv) => sum + inv.quantity, 0),
     inventory: variant.inventory.map((inv) => ({
       branchId: inv.branchId,
@@ -84,6 +92,7 @@ export const getVariantAdminDetailData = cache(async function getVariantAdminDet
       lowStockThreshold: inv.lowStockThreshold,
       isMain: inv.branch.isMain,
     })),
+    stockGaps: stockGaps.map(({ branchId, branchName, stock, lots }) => ({ branchId, branchName, stock, lots })),
     attributeValues: variant.attributeValues.map((av) => ({
       attribute: {
         name: av.attributeValue.attribute.name,

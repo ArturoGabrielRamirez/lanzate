@@ -31,6 +31,7 @@ import { formatShortDate } from "@/features/global/utils/date-formatting";
 import { formatCurrency } from "@/features/global/utils/format-currency";
 import { EditVariantDialog } from "@/features/products/components/variant-form/edit-variant-dialog";
 import {
+  INVENTORY_STATUS_MESSAGES,
   PRODUCT_CARD_ROW_MESSAGES,
   PRODUCT_STATUS_MESSAGES,
   VARIANT_DETAIL_MESSAGES,
@@ -58,12 +59,23 @@ export async function VariantDetailsCard({ variant, subheaderSlot }: VariantDeta
   );
 
   const branchCount = variant.inventory.length;
-  const lowStockBranches = variant.inventory.filter(
-    (i) => getInventoryStatus(i.quantity) === "LOW_STOCK",
-  ).length;
-  const outOfStockBranches = variant.inventory.filter(
-    (i) => getInventoryStatus(i.quantity) === "OUT_OF_STOCK",
-  ).length;
+  // An unlimited variant never runs low or out, whatever its rows say
+  const lowStockBranches = variant.isStockTracked
+    ? variant.inventory.filter((i) => getInventoryStatus(i.quantity) === "LOW_STOCK").length
+    : 0;
+  const outOfStockBranches = variant.isStockTracked
+    ? variant.inventory.filter((i) => getInventoryStatus(i.quantity) === "OUT_OF_STOCK").length
+    : 0;
+  const gapByBranch = new Map(variant.stockGaps.map((gap) => [gap.branchId, gap]));
+  /** "10 u. · lotes 7" with a warning badge pointing to Vencimientos (bloque 2). */
+  const renderGap = (gap: { stock: number; lots: number }) => (
+    <span className="inline-flex items-center gap-1.5">
+      {t(VARIANT_DETAIL_MESSAGES.BRANCH_LOTS_GAP, { stock: gap.stock, lots: gap.lots })}
+      <Badge variant="warning" size="sm" tooltip={t(VARIANT_DETAIL_MESSAGES.BRANCH_LOTS_GAP_TOOLTIP)}>
+        {t("store.productExpiry.stockGaps.badge")}
+      </Badge>
+    </span>
+  );
 
   return (
     <DetailsCard
@@ -81,7 +93,7 @@ export async function VariantDetailsCard({ variant, subheaderSlot }: VariantDeta
       entityTitle={variant.sku}
       entitySubtitle={variant.product.name}
       metaLabel={t(VARIANT_DETAIL_MESSAGES.TOTAL_UNITS_LABEL)}
-      metaValue={`${variant.totalStock} u.`}
+      metaValue={variant.isStockTracked ? `${variant.totalStock} u.` : t(INVENTORY_STATUS_MESSAGES.UNLIMITED)}
     >
       {/* Identificadores */}
       <DetailsSection title={t(VARIANT_DETAIL_MESSAGES.IDENTIFIERS_TITLE)} first>
@@ -267,20 +279,36 @@ export async function VariantDetailsCard({ variant, subheaderSlot }: VariantDeta
           value={`${outOfStockBranches}`}
           hideEditButton
         />
-        {variant.inventory.map((inv) => (
-          <DetailsItem
-            key={inv.branchId}
-            icon={<Package className="size-3.5" />}
-            iconVariant="muted"
-            label={
-              inv.isMain
-                ? `${inv.branchName} · ${t(VARIANT_DETAIL_MESSAGES.MAIN_BRANCH_BADGE)}`
-                : inv.branchName
-            }
-            value={`${inv.quantity} u.`}
-            hideEditButton
-          />
-        ))}
+        {variant.inventory.map((inv) => {
+          const gap = gapByBranch.get(inv.branchId);
+          return (
+            <DetailsItem
+              key={inv.branchId}
+              icon={gap ? <AlertTriangle className="size-3.5" /> : <Package className="size-3.5" />}
+              iconVariant={gap ? "primary" : "muted"}
+              label={
+                inv.isMain
+                  ? `${inv.branchName} · ${t(VARIANT_DETAIL_MESSAGES.MAIN_BRANCH_BADGE)}`
+                  : inv.branchName
+              }
+              value={gap ? renderGap(gap) : `${inv.quantity} u.`}
+              hideEditButton
+            />
+          );
+        })}
+        {/* Lots at a branch with no stock row (stock 0): the gap still shows */}
+        {variant.stockGaps
+          .filter((gap) => !variant.inventory.some((inv) => inv.branchId === gap.branchId))
+          .map((gap) => (
+            <DetailsItem
+              key={gap.branchId}
+              icon={<AlertTriangle className="size-3.5" />}
+              iconVariant="primary"
+              label={gap.branchName}
+              value={renderGap(gap)}
+              hideEditButton
+            />
+          ))}
       </DetailsSection>
     </DetailsCard>
   );

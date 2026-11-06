@@ -103,6 +103,9 @@ export async function PromotionsSection({ storeId, settings }: PromotionsSection
                                                             ? t('validUntil', { date: dateFormatter.format(new Date(promo.endAt)) })
                                                             : t('ongoing')}
                                                     </span>
+                                                    <span className="text-xs" style={{ color: MUTED_TEXT }}>
+                                                        {promo.combinable ? t('combinable') : t('notCombinable')}
+                                                    </span>
                                                 </div>
                                             }
                                         />

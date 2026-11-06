@@ -5,45 +5,21 @@
  * - Error state when no message query param is present
  * - First state when message contains "other email"
  * - Complete state renders link to /profile/email
+ *
+ * It renders with the real Spanish messages and the `message` query param passed through the
+ * render helper, so nothing here mocks next/navigation, next-intl or the navigation Link.
  */
 
-import { render } from '@testing-library/react';
-import { describe, it, expect, mock } from 'bun:test';
-import React from 'react';
+import { describe, it, expect } from 'bun:test';
 
-// ---------------------------------------------------------------------------
-// Mock dependencies
-// ---------------------------------------------------------------------------
-
-// useSearchParams.get returns null by default (triggers error state)
-const mockSearchParamsGet = mock((_key: string): string | null => null);
-
-mock.module('next/navigation', () => ({
-  useSearchParams: () => ({
-    get: mockSearchParamsGet,
-  }),
-  useRouter: () => ({ push: mock(() => {}), refresh: mock(() => {}) }),
-  usePathname: () => '/auth/email-confirmed',
-}));
-
-mock.module('next-intl', () => ({
-  useTranslations: (_namespace: string) => (key: string) => key,
-}));
-
-mock.module('@/i18n/navigation', () => ({
-  Link: ({ href, children, className }: { href: string; children: React.ReactNode; className?: string }) =>
-    React.createElement('a', { href, className }, children),
-}));
-
-// ---------------------------------------------------------------------------
-// Tests
-// ---------------------------------------------------------------------------
-
+import { render } from '@/__tests__/helpers/render-with-intl';
 import { EmailConfirmedHandler } from '@/features/auth/components/EmailConfirmedHandler';
+import messages from '@/messages/es.json';
+
+const emailConfirmed = messages.auth.emailConfirmed;
 
 describe('EmailConfirmedHandler', () => {
   it('renders error state when no message query param is present', () => {
-    // mockSearchParamsGet returns null by default → message = "" → state = "error"
     const { container } = render(<EmailConfirmedHandler />);
 
     // Error state must expose role="alert" for screen readers
@@ -53,36 +29,36 @@ describe('EmailConfirmedHandler', () => {
     // Destructive icon container uses bg-destructive/20 theme token
     const iconWrapper = container.querySelector('[class*="bg-destructive"]');
     expect(iconWrapper).not.toBeNull();
+
+    expect(container.textContent).toContain(emailConfirmed.error.title);
   });
 
   it('renders first state when message contains "other email"', () => {
-    // Queue a one-time implementation: first call (message) returns the trigger string
-    mockSearchParamsGet.mockImplementationOnce(() => 'other email confirmed');
-
-    const { container } = render(<EmailConfirmedHandler />);
+    const { container } = render(<EmailConfirmedHandler />, {
+      searchParams: new URLSearchParams({ message: 'other email confirmed' }),
+    });
 
     // Primary icon container uses bg-primary/20 theme token
     const iconWrapper = container.querySelector('[class*="bg-primary"]');
     expect(iconWrapper).not.toBeNull();
 
-    // Heading text matches the translation key returned by the mock
-    const heading = container.querySelector('h2');
-    expect(heading?.textContent).toBe('first.title');
+    expect(container.textContent).toContain(emailConfirmed.first.title);
   });
 
   it('renders complete state with a link to /profile/email', () => {
-    // First call (message) returns a non-null string that is NOT "other email"
-    // so the component enters the "complete" state
-    mockSearchParamsGet.mockImplementationOnce(() => 'email change complete');
-
-    const { container } = render(<EmailConfirmedHandler />);
+    // A message that is NOT "other email" puts the component in the "complete" state
+    const { container } = render(<EmailConfirmedHandler />, {
+      searchParams: new URLSearchParams({ message: 'email change complete' }),
+    });
 
     // Complete state icon wrapper uses bg-green-500/20
     const iconWrapper = container.querySelector('[class*="bg-green-500"]');
     expect(iconWrapper).not.toBeNull();
 
-    // Complete state renders a link back to the email page
-    const profileLink = container.querySelector('a[href="/profile/email"]');
+    // Complete state renders a link back to the email page (the navigation Link adds the locale)
+    const profileLink = container.querySelector('a[href$="/profile/email"]');
     expect(profileLink).not.toBeNull();
+
+    expect(container.textContent).toContain(emailConfirmed.complete.title);
   });
 });

@@ -5,6 +5,7 @@ import { actionWrapper } from '@/features/global/utils/action-wrapper'
 import { formatSuccess } from '@/features/global/utils/format-response'
 import { PRODUCT_ERROR_MESSAGES, PRODUCT_SUCCESS_MESSAGES } from '@/features/products/constants'
 import { getVariantByBarcodeData } from '@/features/products/data/get-variant-by-barcode.data'
+import { isStockTracked } from '@/features/products/utils/is-stock-tracked'
 import type { PosVariantResult } from '@/features/sales/types'
 import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service'
 
@@ -40,7 +41,7 @@ export async function getVariantByBarcodeAction(barcode: string, storeId: string
       price: variant.price.toNumber(),
       cost: variant.cost?.toNumber() ?? 0,
       totalStock,
-      trackInventory: variant.product.trackInventory && variant.trackInventory,
+      trackInventory: isStockTracked({ productTrackInventory: variant.product.trackInventory, variantTrackInventory: variant.trackInventory }),
       imageUrl: variant.product.images[0]?.url ?? null,
       variantLabel,
     }

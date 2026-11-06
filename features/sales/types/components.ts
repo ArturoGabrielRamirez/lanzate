@@ -137,6 +137,8 @@ export interface PaymentItemProps {
 
 export interface BranchItemProps {
   branches: PosBranch[]
+  /** The till's branch — what an empty pickup branch means. */
+  currentBranchId: string
 }
 
 export interface AddressItemProps {

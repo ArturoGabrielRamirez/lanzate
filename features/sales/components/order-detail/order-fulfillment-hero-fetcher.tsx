@@ -15,7 +15,8 @@ export async function OrderFulfillmentHeroFetcher({ orderId, storeId }: OrderFul
     <OrderFulfillmentHeroCard
       fulfillments={fulfillments}
       channel={channel}
-      branchName={branch?.name ?? null}
+      // The fulfillment's branch: a POS sale may be picked up at another branch (M3)
+      branchName={fulfillments[0]?.branch?.name ?? branch?.name ?? null}
     />
   );
 }

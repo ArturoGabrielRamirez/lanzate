@@ -27,11 +27,9 @@ export type CheckoutFormProps = {
   taxRate: number
   /** Minimum products amount after discounts, null = none. */
   minimumOrderAmount: number | null
-}
-
-export type MpBricksWidgetProps = {
-  orderId: string
-  subdomain: string
+  /** How long an unpaid order holds its stock, shown before confirming (block 3). */
+  reservationMinutesMercadoPago: number
+  reservationHoursOther: number
 }
 
 export type CheckoutOrderSummaryProps = {
@@ -56,6 +54,8 @@ export type CheckoutBranchSectionProps = {
   selectedFulfillmentType: 'PICKUP' | 'DELIVERY' | null
   onBranchSelect: (branchId: string) => void
   onFulfillmentSelect: (type: 'PICKUP' | 'DELIVERY') => void
+  /** The buyer's branch or fulfillment type was replaced after the cart changed. */
+  selectionChanged?: boolean
   branchIdError?: string
   fulfillmentTypeError?: string
 }

@@ -23,6 +23,7 @@ import type {
   UpdateFullProductInput,
   ProductWithAllRelations,
 } from '@/features/products/types/product.types';
+import { revalidateStorefront } from '@/features/storefront/services/revalidate-storefront.service';
 import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service';
 
 /**
@@ -99,6 +100,7 @@ export async function updateProductAction(
 
     revalidatePath('/[locale]/(private)/stores/[subdomain]/products', 'page');
     revalidatePath(`/[locale]/(private)/stores/[subdomain]/products/${productId}`, 'page');
+    await revalidateStorefront({ storeId });
 
     return formatSuccess(PRODUCT_SUCCESS_MESSAGES.UPDATE, product);
   });
