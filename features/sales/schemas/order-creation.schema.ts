@@ -15,6 +15,10 @@ const FULFILLMENT_TYPES: PosFulfillmentType[] = ['PICKUP', 'DELIVERY']
 const PAYMENT_METHODS = ['CASH', 'CARD', 'TRANSFER', 'OTHER', 'ACCOUNT', 'MERCADOPAGO'] as const
 // What Date.prototype.toISOString() produces (the offline queue's marker)
 const ISO_DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?(Z|[+-]\d{2}:\d{2})$/
+// Same UUIDs yup's .uuid() accepts (versions 1-5, RFC variant)
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
+// The old POS fallback over HTTP: `${Date.now()}-${Math.random().toString(16).slice(2)}`
+const LEGACY_CLIENT_REFERENCE_PATTERN = /^\d{13}-[0-9a-f]+$/
 
 export const posOrderItemSchema = yup.object({
   // Every line sells a catalog variant (point 12: no "precio libre" lines)
@@ -74,9 +78,15 @@ export const posOrderSchema = yup.object({
     .min(1, ORDER_VALIDATION_MESSAGES.ITEMS_MIN),
 
   // Offline idempotency
+  // A UUID. Until 2026-11-05 a POS opened over HTTP fell back to
+  // `Date.now()-hex` (crypto.randomUUID needs HTTPS); those sales were rejected
+  // and stayed stuck in the offline queue, so that exact format is still
+  // accepted for them to upload. New sales always get a UUID (randomUuid).
   clientReferenceId: yup
     .string()
-    .uuid(ORDER_VALIDATION_MESSAGES.CLIENT_REFERENCE_ID_INVALID)
+    .test('client-reference-id', ORDER_VALIDATION_MESSAGES.CLIENT_REFERENCE_ID_INVALID, (value) =>
+      value === undefined || UUID_PATTERN.test(value) || LEGACY_CLIENT_REFERENCE_PATTERN.test(value)
+    )
     .optional(),
 
   posDeviceId: yup.string().optional(),

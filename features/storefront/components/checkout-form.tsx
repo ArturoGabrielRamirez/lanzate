@@ -16,6 +16,7 @@ import {
   DialogTitle,
 } from '@/features/global/components/dialog/dialog'
 import { Title } from '@/features/global/components/typography/title/title'
+import { randomUuid } from '@/features/global/utils/random-uuid'
 import { translateMessageKey } from '@/features/global/utils/translate-message-key'
 import { MarkdownRenderer } from '@/features/legal/components/markdown-renderer'
 import { resolveStorefrontCartPricesAction } from '@/features/sale-events/actions'
@@ -118,7 +119,9 @@ export function CheckoutForm({
 
   const [isPending, startTransition] = useTransition()
 
-  const clientReferenceId = useRef<string>(crypto.randomUUID())
+  // One UUID per checkout, also over HTTP (randomUuid): crypto.randomUUID()
+  // alone threw there and the page didn't open
+  const [clientReferenceId] = useState(randomUuid)
 
   // Cart items can be a days-old localStorage snapshot — kept in a ref so the
   // price-reconciliation effect below can read the latest items without
@@ -306,7 +309,7 @@ export function CheckoutForm({
         customerName: values.customerName,
         customerEmail: values.customerEmail,
         customerPhone: values.customerPhone,
-        clientReferenceId: clientReferenceId.current,
+        clientReferenceId,
         expectedTotal: checkoutTotals.total,
         expectedSurchargeTotal: surchargeFor(selectedMethod),
         paymentMethodId: selectedMethod.id,
@@ -331,7 +334,7 @@ export function CheckoutForm({
         customerName: values.customerName,
         customerEmail: values.customerEmail,
         customerPhone: values.customerPhone,
-        clientReferenceId: clientReferenceId.current,
+        clientReferenceId,
         expectedTotal: checkoutTotals.total,
         expectedSurchargeTotal: surchargeFor(selectedMethod),
         paymentMethodId: selectedMethod.id,

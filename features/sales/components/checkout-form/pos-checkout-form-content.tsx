@@ -19,6 +19,7 @@ import { Item } from '@/features/global/components/item/item'
 import { InlineShortcut } from '@/features/global/components/keyboard-shortcuts/shortcut-hint'
 import { Text } from '@/features/global/components/typography/text/text'
 import { formatCurrency } from '@/features/global/utils/format-currency'
+import { randomUuid } from '@/features/global/utils/random-uuid'
 import { translateMessageKey } from '@/features/global/utils/translate-message-key'
 import { createPosOrderAction, getLastSaleNumberAction } from '@/features/sales/actions'
 import { CheckoutConfirmView } from '@/features/sales/components/checkout-form/checkout-confirm-view'
@@ -82,11 +83,8 @@ export function PosCheckoutFormContent({
   // One sale = one clientReferenceId: generated when the checkout opens (this
   // component mounts with the dialog) and reused on every confirm attempt, so a
   // retry or a double Enter can never create two orders (server idempotency).
-  const [clientReferenceId] = useState(() =>
-    typeof crypto !== 'undefined' && 'randomUUID' in crypto
-      ? crypto.randomUUID()
-      : `${Date.now()}-${Math.random().toString(16).slice(2)}`
-  )
+  // Always a UUID, also over HTTP on the local network (randomUuid).
+  const [clientReferenceId] = useState(randomUuid)
   // Synchronous guard — isSubmitting state lags one render behind a fast double Enter/click
   const submittingRef = useRef(false)
   const isMpQrPaid = usePosUiStore((s) => s.isMpQrPaid)
@@ -279,10 +277,7 @@ export function PosCheckoutFormContent({
       const key = 'lanzate.pos.deviceId'
       const existing = typeof window !== 'undefined' ? window.localStorage.getItem(key) : null
       if (existing) return existing
-      const created =
-        typeof crypto !== 'undefined' && 'randomUUID' in crypto
-          ? crypto.randomUUID()
-          : `${Date.now()}-${Math.random().toString(16).slice(2)}`
+      const created = randomUuid()
       window.localStorage.setItem(key, created)
       return created
     }

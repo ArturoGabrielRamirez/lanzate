@@ -922,7 +922,8 @@
       "depositKeptReasonRequired": "Say why the store is keeping the deposit.",
       "cancelNeedsRefundPermission": "Cancelling an order with money charged in person also needs the Process refunds permission.",
       "offlineQueuedAtInvalid": "The offline sale's date is not valid.",
-      "offlineClientReferenceRequired": "An offline sale has to come from the till's queue."
+      "offlineClientReferenceRequired": "An offline sale has to come from the till's queue.",
+      "clientReferenceIdInvalid": "The sale could not be identified. Close the checkout and open it again."
     },
     "guestOrder": {
       "failed": "Couldn't create the order. Please try again.",

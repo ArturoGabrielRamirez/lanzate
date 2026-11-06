@@ -926,7 +926,8 @@
       "depositKeptReasonRequired": "Contá por qué la tienda se queda con la seña.",
       "cancelNeedsRefundPermission": "Para cancelar un pedido con plata cobrada en el local hace falta también el permiso de Procesar reembolsos.",
       "offlineQueuedAtInvalid": "La fecha de la venta sin conexión no es válida.",
-      "offlineClientReferenceRequired": "Una venta sin conexión tiene que llegar desde la cola de la caja."
+      "offlineClientReferenceRequired": "Una venta sin conexión tiene que llegar desde la cola de la caja.",
+      "clientReferenceIdInvalid": "No se pudo identificar la venta. Cerrá el cobro y volvé a abrirlo."
     },
     "guestOrder": {
       "failed": "No se pudo crear el pedido. Por favor intentá nuevamente.",
