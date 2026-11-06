@@ -41,7 +41,7 @@ export default async function ProductAdminDetailPage({
 
   return (
     <ContainerInner className="grow">
-      <ExpiryPermissionsProvider {...getExpiryPermissions(accessContext)}>
+      <ExpiryPermissionsProvider {...getExpiryPermissions(accessContext)} currentUserId={dbUser.id}>
         <Suspense fallback={<ProductAdminDetailSkeleton />}>
           <ProductAdminDetailPageFetcher
             productId={productId}

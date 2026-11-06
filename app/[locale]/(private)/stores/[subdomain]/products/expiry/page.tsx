@@ -76,7 +76,7 @@ export default async function ProductsExpiryPage({
   return (
     <ContainerInner className="grow flex flex-col gap-6">
       <section className="flex flex-col gap-3">
-        <ExpiryPermissionsProvider {...expiryPermissions}>
+        <ExpiryPermissionsProvider {...expiryPermissions} currentUserId={dbUser.id}>
           <ExpiryPendingReportsNotice
             count={pendingReportsCount}
             subdomain={subdomain}

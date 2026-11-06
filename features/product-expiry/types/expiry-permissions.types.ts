@@ -17,6 +17,17 @@ export interface ExpiryAccessContext {
   permissions: { can_manage_stock?: boolean | null; can_approve_batch_adjustments?: boolean | null } | null;
 }
 
+/**
+ * What the batch rows read from `ExpiryPermissionsProvider`: the permissions, and who is signed in,
+ * because some actions belong to a person and not to a permission (only who filed a report can
+ * withdraw it).
+ */
+export interface ExpiryPermissionsContextValue extends ExpiryPermissions {
+  currentUserId: string | null;
+}
+
 export interface ExpiryPermissionsProviderProps extends ExpiryPermissions {
+  /** The signed-in user (`dbUser.id`); without it nobody is offered "Retirar reporte". */
+  currentUserId?: string | null;
   children: ReactNode;
 }

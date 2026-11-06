@@ -3289,10 +3289,12 @@
       },
       "report": {
         "dialogTitle": "Report Batch for Review",
-        "dialogDescription": "Report this batch so the owner, or whoever approves, can review it. Until it is approved, the stock does not change.",
+        "dialogDescription": "Report this batch so the owner, or whoever approves, can review it. The stock does not change until it is approved, but depending on the type the batch is not sold while it is pending.",
         "dialogTitleEdit": "Edit Pending Report",
         "dialogDescriptionEdit": "Update the report details before it gets approved.",
         "typeLabel": "Adjustment type",
+        "typePlaceholder": "Choose what happened to the batch",
+        "typeRequired": "Choose the type of report",
         "typePerdidaTotal": "Total Loss",
         "typeReclamoProveedor": "Supplier Claim",
         "typeRenovado": "Renewed by Supplier",

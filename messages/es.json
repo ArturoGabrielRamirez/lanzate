@@ -3298,10 +3298,12 @@
       },
       "report": {
         "dialogTitle": "Reportar lote para revisión",
-        "dialogDescription": "Reportá este lote para que el dueño o quien apruebe lo revise. Hasta que se apruebe, el stock no cambia.",
+        "dialogDescription": "Reportá este lote para que el dueño o quien apruebe lo revise. El stock no cambia hasta que se apruebe, pero según el tipo el lote deja de venderse mientras esté pendiente.",
         "dialogTitleEdit": "Editar reporte pendiente",
         "dialogDescriptionEdit": "Modificá los detalles del reporte antes de que sea aprobado.",
         "typeLabel": "Tipo de ajuste",
+        "typePlaceholder": "Elegí qué le pasó al lote",
+        "typeRequired": "Elegí el tipo de reporte",
         "typePerdidaTotal": "Pérdida total",
         "typeReclamoProveedor": "Reclamo al proveedor",
         "typeRenovado": "Renovado por proveedor",
