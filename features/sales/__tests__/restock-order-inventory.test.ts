@@ -97,7 +97,7 @@ function createFakeTx(tracksExpiryByVariant = new Map<string, boolean>()) {
   return { tx: tx as unknown as PrismaTransactionClient, movements, inventory, batches, consumptions, orderItems, sell };
 }
 
-const baseItem = { orderItemId: 'item-1', variantId: 'variant-1', branchId: 'branch-1', quantity: 10 };
+const baseItem = { orderItemId: 'item-1', variantId: 'variant-1', quantity: 10 };
 
 describe('restockOrderInventoryData — cumulative per-item restock cap', () => {
   let fake: ReturnType<typeof createFakeTx>;
@@ -155,19 +155,18 @@ describe('restockOrderInventoryData — only what was deducted (point 11)', () =
     expect(fake.movements).toHaveLength(0);
   });
 
-  it('restocks at the branch the units were deducted at, not the fulfillment branch', async () => {
+  it('restocks at the branch the units were deducted at', async () => {
     const fake = createFakeTx();
     fake.sell('item-1', 'variant-1', 2, 'branch-sale');
 
     await restockOrderInventoryData({
       tx: fake.tx,
       orderId: 'order-1',
-      items: [{ ...baseItem, branchId: 'branch-pickup', quantity: 2 }],
+      items: [{ ...baseItem, quantity: 2 }],
       createdByUserId: 'user-1',
     });
 
     expect(fake.inventory.get('variant-1_branch-sale')).toBe(2);
-    expect(fake.inventory.has('variant-1_branch-pickup')).toBe(false);
   });
 
   it('old orders (SALE_DEDUCT without orderItemId) still restock what their variant deducted', async () => {
@@ -195,7 +194,7 @@ describe('restockOrderInventoryData — lots (hallazgo 4, resolved in point 11)'
     await restockOrderInventoryData({
       tx: fake.tx,
       orderId: 'order-1',
-      items: [{ orderItemId: 'item-1', variantId: 'variant-expiry', branchId: 'branch-1', quantity: 3 }],
+      items: [{ orderItemId: 'item-1', variantId: 'variant-expiry', quantity: 3 }],
       createdByUserId: 'user-1',
     });
 

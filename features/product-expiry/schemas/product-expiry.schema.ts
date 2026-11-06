@@ -37,6 +37,30 @@ export const createBatchSchema = yup.object({
     .typeError('Ingresá una fecha válida'),
 });
 
+// ─── Stock ↔ lots corrections (bloque 2) ─────────────────────────────────────
+
+export const declareUntrackedStockSchema = yup.object({
+  variantId: yup.string().required('La variante es obligatoria'),
+  branchId: yup.string().required('La sucursal es obligatoria'),
+  quantity: yup
+    .number()
+    .required('La cantidad es obligatoria')
+    .integer('La cantidad debe ser un número entero')
+    .min(1, 'La cantidad debe ser mayor a 0'),
+  expiryDate: yup
+    .date()
+    .required('La fecha de vencimiento es obligatoria')
+    .typeError('Ingresá una fecha válida'),
+  batchCode: yup.string().trim().optional().nullable(),
+});
+
+export const reconcileStockToLotsSchema = yup.object({
+  variantId: yup.string().required('La variante es obligatoria'),
+  branchId: yup.string().required('La sucursal es obligatoria'),
+  expectedStock: yup.number().required().integer(),
+  expectedLots: yup.number().required().integer().min(0),
+});
+
 // ─── Report Batch Schema ──────────────────────────────────────────────────────
 
 export const reportBatchSchema = yup.object({
@@ -100,6 +124,13 @@ export const updateBatchAdjustmentReportSchema = yup.object({
 
 // ─── Approve Batch Adjustment Schema ─────────────────────────────────────────
 
+// ─── Reject / withdraw a report (bloque 4) ───────────────────────────────────
+
+export const rejectBatchAdjustmentSchema = yup.object({
+  adjustmentId: yup.string().required('El reporte es obligatorio'),
+  reason: yup.string().trim().max(500, 'El motivo puede tener hasta 500 caracteres').optional().nullable(),
+});
+
 export const approveBatchAdjustmentSchema = yup.object({
   adjustmentId: yup.string().required('El ajuste es obligatorio'),
   // RENOVADO: override the auto-derived values. CORRECCION_CANTIDAD: required
@@ -123,3 +154,7 @@ export type ReportBatchInput = yup.InferType<typeof reportBatchSchema>;
 export type UpdateBatchAdjustmentReportInput = yup.InferType<typeof updateBatchAdjustmentReportSchema>;
 export type ApproveBatchAdjustmentInput = yup.InferType<typeof approveBatchAdjustmentSchema>;
 export type ResolveBatchHoldInput = yup.InferType<typeof resolveBatchHoldSchema>;
+
+export type DeclareUntrackedStockInput = yup.InferType<typeof declareUntrackedStockSchema>;
+export type ReconcileStockToLotsInput = yup.InferType<typeof reconcileStockToLotsSchema>;
+export type RejectBatchAdjustmentInput = yup.InferType<typeof rejectBatchAdjustmentSchema>;

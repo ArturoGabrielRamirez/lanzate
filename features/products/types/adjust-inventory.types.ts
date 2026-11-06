@@ -1,15 +1,22 @@
+import type { STOCK_ADJUSTMENT_REASONS } from "@/features/products/constants/product-inventory-adjust.constants";
+
+/** Why a manual stock adjustment happened (STOCK_ADJUSTMENT_REASONS). */
+export type StockAdjustmentReason = (typeof STOCK_ADJUSTMENT_REASONS)[number];
+
 export interface AdjustInventoryInput {
   variantId: string;
   branchId: string;
   /** Units to add (positive) or take out (negative). Never zero. */
   delta: number;
-  /** Why the stock changed (optional, shown in the activity log). */
-  reason?: string;
+  /** Why the stock changed — required, shown in the activity log. */
+  reason: StockAdjustmentReason;
+  /** Free-text detail, shown alongside the reason. */
+  note?: string;
 }
 
-/** What the data function needs to write the adjustment: the input plus who makes it. */
+/** What the data function needs to write the adjustment: the input plus who makes it (null for Navi, the AI assistant). */
 export interface AdjustInventoryDataInput extends AdjustInventoryInput {
-  userId: string;
+  userId: string | null;
 }
 
 export interface AdjustInventoryResult {

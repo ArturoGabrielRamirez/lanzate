@@ -245,6 +245,7 @@ export function EditProductFormContent({
         entityId={productId}
         isEditing
         activeBatchQuantitySum={activeBatchQuantitySum}
+        canManageStock={canManageStock}
         stockAdjust={existingStock ? { storeId, variants: existingStock } : undefined}
         sectionStep={sectionStep}
         onComplete={handleComplete}

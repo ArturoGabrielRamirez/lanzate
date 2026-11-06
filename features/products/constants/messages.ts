@@ -36,6 +36,7 @@ export const PRODUCT_SUCCESS_MESSAGES = {
   // Inventory
   INVENTORY_UPDATED: 'products.success.inventoryUpdated',
   INVENTORY_TRANSFERRED: 'products.success.inventoryTransferred',
+  BRANCH_STOCK_FETCHED: 'products.success.branchStockFetched',
   STOCK_ADDED: 'products.success.stockAdded',
   STOCK_ADJUSTED: 'products.success.stockAdjusted',
 
@@ -131,6 +132,10 @@ export const PRODUCT_ERROR_MESSAGES = {
   ADJUST_INSUFFICIENT_STOCK: 'products.errors.adjustInsufficientStock',
   STOCK_NOT_TRACKED: 'products.errors.stockNotTracked',
   INVENTORY_CONFLICT: 'products.errors.inventoryConflict',
+  STOCK_ADJUSTMENT_CONFLICT: 'products.errors.stockAdjustmentConflict',
+  STOCK_BELOW_RESERVED: 'products.errors.stockBelowReserved',
+  STOCK_UNLIMITED: 'products.errors.stockUnlimited',
+  STOCK_ADJUSTMENT_EMPTY: 'products.errors.stockAdjustmentEmpty',
 
   // Reviews
   REVIEW_CREATE_FAILED: 'products.errors.reviewCreateFailed',
@@ -217,7 +222,8 @@ export const PRODUCT_VALIDATION_MESSAGES = {
   PRICE_POSITIVE: 'products.validation.pricePositive',
   PRICE_MAX: 'products.validation.priceMax',
   STOCK_ADJUST_INVALID: 'products.validation.stockAdjustInvalid',
-  STOCK_ADJUST_REASON_TOO_LONG: 'products.validation.stockAdjustReasonTooLong',
+  STOCK_ADJUST_REASON_REQUIRED: 'products.validation.stockAdjustReasonRequired',
+  STOCK_ADJUST_NOTE_TOO_LONG: 'products.validation.stockAdjustNoteTooLong',
 
   // SKU validation
   SKU_FORMAT: 'products.validation.skuFormat',
@@ -227,6 +233,9 @@ export const PRODUCT_VALIDATION_MESSAGES = {
   QUANTITY_TYPE_ERROR: 'products.validation.quantityTypeError',
   QUANTITY_INTEGER: 'products.validation.quantityInteger',
   QUANTITY_MIN: 'products.validation.quantityMin',
+
+  // Initial lot of a product that tracks expiry (A9)
+  INITIAL_BATCH_INVALID: 'products.validation.initialBatchInvalid',
 
   // Threshold validation
   THRESHOLD_TYPE_ERROR: 'products.validation.thresholdTypeError',
@@ -520,6 +529,8 @@ export const VARIANT_DETAIL_MESSAGES = {
   OUT_OF_STOCK_TOOLTIP: 'products.variantDetail.outOfStockTooltip',
   STOCK_BY_BRANCH_TITLE: 'products.variantDetail.stockByBranchTitle',
   MAIN_BRANCH_BADGE: 'products.variantDetail.mainBranchBadge',
+  BRANCH_LOTS_GAP: 'products.variantDetail.branchLotsGap',
+  BRANCH_LOTS_GAP_TOOLTIP: 'products.variantDetail.branchLotsGapTooltip',
   LOW_STOCK_THRESHOLD: 'products.variantDetail.lowStockThreshold',
   PARENT_PRODUCT_TITLE: 'products.variantDetail.parentProductTitle',
   VIEW_PRODUCT_BUTTON: 'products.variantDetail.viewProductButton',

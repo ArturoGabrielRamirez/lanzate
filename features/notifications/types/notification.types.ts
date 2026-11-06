@@ -25,11 +25,38 @@ export interface RefundProcessedPayload {
   amount: number;
 }
 
+export interface OrderPaymentIssuePayload {
+  storeId: string;
+  storeName: string;
+  orderId: string;
+  orderNumber: string;
+  issue: 'DUPLICATE_PAYMENT' | 'AMOUNT_MISMATCH' | 'CURRENCY_MISMATCH' | 'PAID_AFTER_CANCEL' | 'OVERPAID';
+  expected: number | null;
+  received: number | null;
+  currency: string | null;
+}
+
+export interface OrderPaidPayload {
+  storeId: string;
+  storeName: string;
+  orderId: string;
+  orderNumber: string;
+  total: number;
+}
+
 export interface ProductCreatedPayload {
   storeId: string;
   storeName: string;
   productId: string;
   productName: string;
+}
+
+export interface OrphanPosPaymentPayload {
+  storeId: string;
+  storeName: string;
+  mpPaymentId: string;
+  amount: number;
+  approvedAt: string;
 }
 
 export interface BatchAdjustmentSubmittedPayload {

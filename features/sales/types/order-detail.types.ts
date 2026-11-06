@@ -6,6 +6,8 @@
 
 
 import type { ItemProps } from '@/features/global/types/item.types';
+import type { RefundReturnBranchOptions } from '@/features/sales/types/order-management.types';
+import type { OrderReopenBlocker } from '@/features/sales/types/order-reopen.types';
 import type { SerializedOrderDetail } from '@/features/sales/utils/serialize-order-detail';
 import type { BranchPaymentMethodRow } from '@/features/stores/types/branch-payment-methods.types';
 import type { CheckoutSettingsRow } from '@/features/stores/types/checkout-settings.types';
@@ -53,6 +55,8 @@ export interface OrderDetailContentProps {
   subdomain: string;
   canProcessRefunds: boolean;
   canUpdateOrders: boolean;
+  /** Owner or can_process_refunds/can_manage_store — "Deshacer retiro/entrega" (M29 resto). */
+  canUndoHandoverPermission: boolean;
 }
 
 export interface OrderDetailInfoFetcherProps {
@@ -83,12 +87,38 @@ export interface OrderDetailActionsCardProps {
   currency: string;
   canProcessRefunds: boolean;
   refundableEntries: OrderRefundableEntry[];
+  refundLines: OrderRefundLine[];
+  /** Any successful refund, by hand or MercadoPago — shows the refund receipt. */
+  hasSucceededRefund: boolean;
+  /** Refunds made in the MercadoPago panel that still have to say which products came back (A1-MP, phase 3). */
+  panelRefunds: PanelRefundAwaitingItems[];
+  /** Some goods were already picked up or delivered: cancelling doesn't restock them (D7). */
+  hasHandedOverGoods: boolean;
+  /** Cancelled order: whether this person sees "Reactivar pedido" and why it's off, if it is (M23). */
+  reopen: { blocker: OrderReopenBlocker | null } | null;
+}
+
+/** A refund the webhook recorded from the MercadoPago panel, with no products marked yet. */
+export interface PanelRefundAwaitingItems {
+  id: string;
+  amount: number;
+  processedAt: string | null;
+}
+
+export interface PanelRefundItemsDialogProps {
+  orderId: string;
+  refund: PanelRefundAwaitingItems;
+  currency: string;
+  lines: OrderRefundLine[];
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
 }
 
 export interface OrderDetailActionsFetcherProps {
   orderId: string;
   storeId: string;
   canProcessRefunds: boolean;
+  canUpdateOrders: boolean;
 }
 
 export interface OrderDetailCustomerFetcherProps {
@@ -170,19 +200,11 @@ export interface ChangePaymentMethodDialogProps {
   branchPaymentMethods?: BranchPaymentMethodRow[];
 }
 
-export interface RefundOrderDialogProps {
-  orderId: string;
-  currency: string;
-  refundableAmount: number;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  onSuccess?: () => void;
-}
-
 export interface OrderDetailFulfillmentFetcherProps {
   orderId: string;
   storeId: string;
   subdomain: string;
+  canUndoHandoverPermission: boolean;
 }
 
 export type Fulfillment = Order['fulfillments'][number];
@@ -196,6 +218,8 @@ export interface FulfillmentCardProps {
 export interface OrderDetailFulfillmentProps {
   fulfillments: Order['fulfillments'];
   subdomain: string;
+  /** Owner/admin, and within the 48h window from the main fulfillment's completedAt (M29 resto). */
+  canUndoHandover: boolean;
 }
 
 export interface OrderDetailTimelineFetcherProps {
@@ -228,6 +252,23 @@ export interface CancelOrderDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   hasMercadoPagoPayment?: boolean;
+  /** Some goods were already picked up or delivered: cancelling doesn't restock them (D7). */
+  hasHandedOverGoods?: boolean;
+  /** Money charged in person (not MercadoPago) still owed back, if any (the "seña al cancelar" bajo). */
+  localRefundableAmount: number;
+  canProcessRefunds: boolean;
+  currency: string;
+}
+
+/** A question the server asks before the goods leave the store (M10, D7). */
+export type HandoverPrompt =
+  | { kind: 'expired'; products: string }
+  | { kind: 'unpaid'; amount: number; step: string };
+
+/** The handover questions already answered, sent again with the retry. */
+export interface HandoverConfirmations {
+  confirmExpiredHandover?: boolean;
+  confirmUnpaidHandover?: boolean;
 }
 
 export interface FulfillmentActionButtonsProps {
@@ -239,7 +280,11 @@ export interface FulfillmentActionButtonsProps {
     deliveryStatus: DeliveryStatus | null;
     pickupStatus: PickupStatus | null;
     digitalStatus: DigitalStatus | null;
+    /** Set the instant it became PICKED_UP/DELIVERED — the 48h undo window runs from here (M29 resto). */
+    completedAt: Date | string | null;
   };
+  /** Owner or can_process_refunds/can_manage_store, and within the 48h window (M29 resto). */
+  canUndoHandover: boolean;
 }
 
 export interface OfflineSaleFetcherProps {
@@ -259,6 +304,29 @@ export interface OrderStockAlertFetcherProps {
 
 export interface OrderStockAlertProps {
   warnings: import('@/features/sales/types/order-stock.types').StockWarning[];
+}
+
+export interface OrderMpPaymentIssuesAlertProps {
+  issues: import('@/features/sales/types/webhook.types').MpPaymentIssue[];
+  currency: string;
+}
+
+export interface VerifyMpPaymentButtonProps {
+  orderId: string;
+}
+
+export interface OrderReservationFetcherProps {
+  orderId: string;
+  storeId: string;
+  canUpdateOrders: boolean;
+}
+
+export interface OrderReservationCardProps {
+  orderId: string;
+  /** ISO date the reservation holds stock until. */
+  expiresAt: string;
+  expired: boolean;
+  canUpdateOrders: boolean;
 }
 
 export interface OrderStatusTimelineProps {
@@ -325,12 +393,38 @@ export interface OrderRefundableEntry {
   method: string
   amount: number
   mpPaymentId: string | null
-  /** Whether this payment already has a SUCCEEDED refund */
+  /** What's left to refund of this payment: its amount minus SUCCEEDED and PENDING refunds (A1-MP). */
+  remainingAmount: number
+  /** Nothing left to refund of this payment. */
   alreadyRefunded: boolean
-  existingRefundStatus: 'SUCCEEDED' | 'FAILED' | null
-  existingRefundAt: string | null
-  /** MP refund ID from metadata (available when existingRefundStatus === 'SUCCEEDED') */
-  existingMpRefundId: string | null
+  /** A MercadoPago refund asked for and not confirmed yet (timeout): its amount. */
+  pendingRefundAmount: number | null
+}
+
+/** An order line as the refund dialog lists it (audit A1). */
+export interface OrderRefundLine {
+  orderItemId: string
+  productId: string
+  productName: string
+  /** Variant attribute values ("Negra / M"), or null for a product without options. */
+  variantLabel: string | null
+  sku: string | null
+  quantity: number
+  returnedQuantity: number
+  lineTotal: number
+  /** Its units can go back to stock: tracked inventory and not digital. */
+  canReturnToStock: boolean
+}
+
+/** Picked lines → raw quantity text of their stepper (empty or half-typed while editing). */
+export type RefundSelection = Record<string, string>
+
+export interface RefundItemsPickerProps {
+  lines: OrderRefundLine[]
+  selection: RefundSelection
+  onSelectionChange: (selection: RefundSelection) => void
+  currency: string
+  disabled?: boolean
 }
 
 export interface OrderRefundDialogProps {
@@ -338,6 +432,7 @@ export interface OrderRefundDialogProps {
   currency: string
   refundableAmount: number
   entries: OrderRefundableEntry[]
+  refundLines: OrderRefundLine[]
   canProcessRefunds: boolean
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -351,4 +446,11 @@ export interface OrderDetailKeyboardShortcutsProviderProps {
   onOpenDispatch?: () => void;
   onOpenRefund?: () => void;
   onOpenPrint?: () => void;
+}
+
+/** Where returned units go when the sale's branch is closed (M12): asked, with a suggestion picked. */
+export interface ReturnBranchState {
+  options: RefundReturnBranchOptions | null
+  value: string
+  setValue: (branchId: string) => void
 }

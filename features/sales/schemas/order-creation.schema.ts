@@ -10,9 +10,15 @@ import * as yup from 'yup';
 import { ORDER_VALIDATION_MESSAGES } from '@/features/sales/constants';
 import type { PosCheckoutMode, PosFulfillmentType } from '@/features/sales/types/order-creation.types';
 
-const CHECKOUT_MODES: PosCheckoutMode[] = ['PAID', 'UNPAID', 'RESERVED', 'PREORDER', 'QUOTE']
+const CHECKOUT_MODES: PosCheckoutMode[] = ['PAID', 'UNPAID', 'RESERVED', 'PREORDER']
 const FULFILLMENT_TYPES: PosFulfillmentType[] = ['PICKUP', 'DELIVERY']
 const PAYMENT_METHODS = ['CASH', 'CARD', 'TRANSFER', 'OTHER', 'ACCOUNT', 'MERCADOPAGO'] as const
+// What Date.prototype.toISOString() produces (the offline queue's marker)
+const ISO_DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?(Z|[+-]\d{2}:\d{2})$/
+// Same UUIDs yup's .uuid() accepts (versions 1-5, RFC variant)
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
+// The old POS fallback over HTTP: `${Date.now()}-${Math.random().toString(16).slice(2)}`
+const LEGACY_CLIENT_REFERENCE_PATTERN = /^\d{13}-[0-9a-f]+$/
 
 export const posOrderItemSchema = yup.object({
   // Every line sells a catalog variant (point 12: no "precio libre" lines)
@@ -42,6 +48,8 @@ export const posOrderItemSchema = yup.object({
 
   // What the cashier saw — compared against the server price, never charged.
   expectedUnitPrice: yup.number().min(0).optional(),
+  expectedSaleEventIds: yup.array().of(yup.string().required()).optional(),
+  // Legacy single-campaign form — offline sales queued before D1
   expectedSaleEventId: yup.string().nullable().optional(),
 });
 
@@ -70,9 +78,15 @@ export const posOrderSchema = yup.object({
     .min(1, ORDER_VALIDATION_MESSAGES.ITEMS_MIN),
 
   // Offline idempotency
+  // A UUID. Until 2026-11-05 a POS opened over HTTP fell back to
+  // `Date.now()-hex` (crypto.randomUUID needs HTTPS); those sales were rejected
+  // and stayed stuck in the offline queue, so that exact format is still
+  // accepted for them to upload. New sales always get a UUID (randomUuid).
   clientReferenceId: yup
     .string()
-    .uuid(ORDER_VALIDATION_MESSAGES.CLIENT_REFERENCE_ID_INVALID)
+    .test('client-reference-id', ORDER_VALIDATION_MESSAGES.CLIENT_REFERENCE_ID_INVALID, (value) =>
+      value === undefined || UUID_PATTERN.test(value) || LEGACY_CLIENT_REFERENCE_PATTERN.test(value)
+    )
     .optional(),
 
   posDeviceId: yup.string().optional(),
@@ -131,15 +145,24 @@ export const posOrderSchema = yup.object({
 
   useMixedFulfillment: yup.boolean().optional(),
 
-  quoteExpiresAt: yup.string().nullable().optional(),
-
   notes: yup.string().max(1000).optional(),
 
   // Total the cashier saw — compared against the server total, never charged.
   expectedTotal: yup.number().min(0).optional(),
 
   // Set by the offline queue when replaying a sale charged without connection.
-  offlineQueuedAt: yup.string().optional(),
+  // A valid ISO date, and only with the queue's clientReferenceId (M7): the
+  // queue always sends both, so anything else was built by hand.
+  offlineQueuedAt: yup
+    .string()
+    .optional()
+    .test('iso-date', ORDER_VALIDATION_MESSAGES.OFFLINE_QUEUED_AT_INVALID, (value) => {
+      if (value === undefined) return true
+      return ISO_DATE_TIME.test(value) && !Number.isNaN(new Date(value).getTime())
+    })
+    .test('with-client-reference', ORDER_VALIDATION_MESSAGES.OFFLINE_CLIENT_REFERENCE_REQUIRED, function (value) {
+      return value === undefined || !!this.parent.clientReferenceId
+    }),
 
   // Variants whose expired units the cashier agreed to sell (point 11).
   confirmExpiredVariantIds: yup.array().of(yup.string().required()).optional(),

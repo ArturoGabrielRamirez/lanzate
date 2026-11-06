@@ -24,6 +24,7 @@ const result = {
   createdAt: '',
   lifecycleStatus: 'OPEN',
   paymentStatus: 'PENDING',
+  replayed: false,
 }
 
 beforeEach(() => {

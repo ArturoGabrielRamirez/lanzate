@@ -7,7 +7,8 @@
  * - campaigns and store tax are applied server-side and persisted so totals add up;
  * - a promo that ended since the cart was built blocks the sale (PROMO_ENDED);
  * - payments must cover the total; cash change is stored apart (paidTotal === total);
- * - minimum order (not for quotes), enabled payment methods, store ownership;
+ * - minimum order, enabled payment methods, store ownership;
+ * - a QUOTE (presupuesto) order left from before quotes were removed can't be paid (M5);
  * - offline replays evaluate campaigns at the sale moment and never block.
  */
 
@@ -165,21 +166,83 @@ describe('POS server pricing', () => {
 
     // The campaign name is saved per order line at sale time (receipt shows it)
     const created = await prisma.orderEvent.findFirstOrThrow({ where: { orderId: result.orderId, type: 'CREATED' } })
-    const lineCampaigns = (created.metadata as { lineCampaigns: Record<string, { saleEventId: string; name: string }> }).lineCampaigns
-    expect(lineCampaigns[order.items[0].id]).toEqual({ saleEventId: campaign.id, name: 'Finde 20%' })
+    const lineCampaigns = (created.metadata as { lineCampaigns: Record<string, Array<{ saleEventId: string; name: string }>> }).lineCampaigns
+    expect(lineCampaigns[order.items[0].id]).toEqual([{ saleEventId: campaign.id, name: 'Finde 20%' }])
 
     // Renaming the campaign later does not change what was saved
     await prisma.saleEvent.update({ where: { id: campaign.id }, data: { name: 'Otro nombre' } })
     const after = await prisma.orderEvent.findFirstOrThrow({ where: { orderId: result.orderId, type: 'CREATED' } })
-    expect((after.metadata as { lineCampaigns: Record<string, { name: string }> }).lineCampaigns[order.items[0].id].name).toBe('Finde 20%')
+    expect((after.metadata as { lineCampaigns: Record<string, Array<{ name: string }>> }).lineCampaigns[order.items[0].id][0].name).toBe('Finde 20%')
   })
 
   it('blocks with PROMO_ENDED when the campaign the cashier saw is gone', async () => {
+    // Legacy single-campaign field — what an offline sale queued before D1 sends
     await expectRejected(
       sale({
         items: [{ variantId, productId, quantity: 1, price: 1000, expectedUnitPrice: 800, expectedSaleEventId: 'ended-campaign' }],
         payments: [{ method: 'CASH', amount: 800 }],
         expectedTotal: 800,
+      }),
+      ORDER_ERROR_MESSAGES.PROMO_ENDED,
+    )
+  })
+
+  it('chains two combinable campaigns and saves both names on the line (D1)', async () => {
+    const startAt = new Date(Date.now() - 3600_000)
+    const store10 = await prisma.saleEvent.create({
+      data: { storeId, name: 'Tienda 10%', discountType: 'PERCENTAGE', value: new Prisma.Decimal(10), scope: 'ALL_STORE', combinable: true, startAt, createdAt: new Date(Date.now() - 7200_000) },
+    })
+    const product20 = await prisma.saleEvent.create({
+      data: {
+        storeId,
+        name: 'Remera 20%',
+        discountType: 'PERCENTAGE',
+        value: new Prisma.Decimal(20),
+        scope: 'SPECIFIC_PRODUCTS',
+        combinable: true,
+        startAt,
+        saleEventProducts: { create: { productId } },
+      },
+    })
+
+    const preview = await previewPosCartService({ storeId, branchId, items: [{ variantId, productId, quantity: 1 }], fulfillmentType: 'PICKUP' })
+    expect(preview.lines[0].effectivePrice).toBe(720)
+    expect(preview.lines[0].saleEventIds).toEqual([store10.id, product20.id])
+    expect(preview.lines[0].eventName).toBe('Tienda 10% + Remera 20%')
+
+    const result = await createPosOrderService(userId, sale({
+      items: [{ variantId, productId, quantity: 1, price: 1000, expectedUnitPrice: 720, expectedSaleEventIds: preview.lines[0].saleEventIds }],
+      payments: [{ method: 'CASH', amount: 720 }],
+      expectedTotal: 720,
+    }))
+    const order = await prisma.order.findUniqueOrThrow({ where: { id: result.orderId }, include: { items: true } })
+
+    expect(order.total.toNumber()).toBe(720)
+    expect(order.discountTotal.toNumber()).toBe(280)
+    expect(order.items[0].price.toNumber()).toBe(720)
+
+    const created = await prisma.orderEvent.findFirstOrThrow({ where: { orderId: result.orderId, type: 'CREATED' } })
+    const lineCampaigns = (created.metadata as { lineCampaigns: Record<string, Array<{ saleEventId: string; name: string }>> }).lineCampaigns
+    expect(lineCampaigns[order.items[0].id]).toEqual([
+      { saleEventId: store10.id, name: 'Tienda 10%' },
+      { saleEventId: product20.id, name: 'Remera 20%' },
+    ])
+  })
+
+  it('blocks with PROMO_ENDED when one of two chained campaigns was paused (D1)', async () => {
+    const startAt = new Date(Date.now() - 3600_000)
+    const store10 = await prisma.saleEvent.create({
+      data: { storeId, name: 'Tienda 10%', discountType: 'PERCENTAGE', value: new Prisma.Decimal(10), scope: 'ALL_STORE', combinable: true, startAt, status: 'PAUSED' },
+    })
+    const all20 = await prisma.saleEvent.create({
+      data: { storeId, name: 'Finde 20%', discountType: 'PERCENTAGE', value: new Prisma.Decimal(20), scope: 'ALL_STORE', combinable: true, startAt },
+    })
+
+    await expectRejected(
+      sale({
+        items: [{ variantId, productId, quantity: 1, price: 1000, expectedUnitPrice: 720, expectedSaleEventIds: [store10.id, all20.id] }],
+        payments: [{ method: 'CASH', amount: 720 }],
+        expectedTotal: 720,
       }),
       ORDER_ERROR_MESSAGES.PROMO_ENDED,
     )
@@ -202,13 +265,28 @@ describe('POS server pricing', () => {
     expect(order.payments[0].metadata).toEqual({ tendered: 1500, change: 500 })
   })
 
-  it('rejects a sale below the minimum, but not a quote', async () => {
+  it('rejects a sale below the minimum', async () => {
     await prisma.storeCheckoutSettings.update({ where: { storeId }, data: { minimumOrderAmount: 5000 } })
 
     await expectRejected(sale(), ORDER_ERROR_MESSAGES.BELOW_MINIMUM)
+  })
 
-    const quote = await createPosOrderService(userId, sale({ checkoutMode: 'QUOTE', payments: [] }))
-    expect(quote.lifecycleStatus).toBe('QUOTE')
+  it('refuses a payment on a leftover QUOTE order', async () => {
+    const result = await createPosOrderService(userId, sale({ checkoutMode: 'UNPAID', payments: [] }))
+    await prisma.order.update({ where: { id: result.orderId }, data: { lifecycleStatus: 'QUOTE' } })
+
+    // try/catch, not expect().rejects — an awaited DB call inside rejects hangs bun's afterAll
+    let error: unknown = null
+    try {
+      await prisma.$transaction((tx) =>
+        addOrderPaymentData({ tx, orderId: result.orderId, payments: [{ method: 'CASH', amount: 1000 }], createdByUserId: userId }),
+      )
+    } catch (e) {
+      error = e
+    }
+
+    expect((error as Error | null)?.message).toContain('lifecycleStatus=QUOTE')
+    expect(await prisma.orderPayment.count({ where: { orderId: result.orderId } })).toBe(0)
   })
 
   it('rejects a payment method not enabled at the branch', async () => {
@@ -225,7 +303,7 @@ describe('POS server pricing', () => {
 describe('POS server pricing — offline replays', () => {
   it('evaluates campaigns at the moment the sale happened', async () => {
     const saleMoment = new Date(Date.now() - 2 * 3600_000)
-    await prisma.saleEvent.create({
+    const campaign = await prisma.saleEvent.create({
       data: {
         storeId,
         name: 'Hasta hace una hora',
@@ -234,12 +312,19 @@ describe('POS server pricing — offline replays', () => {
         scope: 'ALL_STORE',
         startAt: new Date(Date.now() - 5 * 3600_000),
         endAt: new Date(Date.now() - 3600_000),
+        createdAt: new Date(Date.now() - 6 * 3600_000),
       },
     })
 
+    // Ended since: it only counts because the till applied it to the line (M7 + M8)
     const result = await createPosOrderService(
       userId,
-      sale({ payments: [{ method: 'CASH', amount: 800 }], offlineQueuedAt: saleMoment.toISOString() }),
+      sale({
+        items: [{ variantId, productId, quantity: 1, price: 1000, expectedUnitPrice: 800, expectedSaleEventIds: [campaign.id] }],
+        payments: [{ method: 'CASH', amount: 800 }],
+        offlineQueuedAt: saleMoment.toISOString(),
+        clientReferenceId: crypto.randomUUID(),
+      }),
     )
     const order = await prisma.order.findUniqueOrThrow({ where: { id: result.orderId } })
 
@@ -288,7 +373,7 @@ describe('POS server pricing — offline replays', () => {
     expect(stockAfterSale.quantity).toBe(8)
 
     await prisma.$transaction((tx) =>
-      addOrderPaymentData({ tx, orderId: result.orderId, branchId, payments: [{ method: 'CASH', amount: 500 }], createdByUserId: userId }),
+      addOrderPaymentData({ tx, orderId: result.orderId, payments: [{ method: 'CASH', amount: 500 }], createdByUserId: userId }),
     )
 
     const order = await prisma.order.findUniqueOrThrow({ where: { id: result.orderId } })
@@ -325,7 +410,6 @@ describe('POS cart preview', () => {
       branchId,
       items: [{ variantId, productId, quantity: 2 }],
       fulfillmentType: 'PICKUP',
-      checkoutMode: 'PAID',
     })
 
     expect(preview.lines[0]).toMatchObject({ variantId, listPrice: 1000, effectivePrice: 800, eventName: 'Finde 20%' })
@@ -340,7 +424,7 @@ describe('POS cart preview', () => {
           quantity: 2,
           price: 1000,
           expectedUnitPrice: preview.lines[0].effectivePrice,
-          expectedSaleEventId: preview.lines[0].saleEventId,
+          expectedSaleEventIds: preview.lines[0].saleEventIds,
         }],
         payments: [{ method: 'CASH', amount: preview.totals.total }],
         expectedTotal: preview.totals.total,
@@ -352,13 +436,13 @@ describe('POS cart preview', () => {
 
   it('does not create any order', async () => {
     const before = await prisma.order.count({ where: { storeId } })
-    await previewPosCartService({ storeId, branchId, items: [{ variantId, productId, quantity: 1 }], fulfillmentType: 'PICKUP', checkoutMode: 'PAID' })
+    await previewPosCartService({ storeId, branchId, items: [{ variantId, productId, quantity: 1 }], fulfillmentType: 'PICKUP' })
     expect(await prisma.order.count({ where: { storeId } })).toBe(before)
   })
 
   it('rejects a variant of another store', async () => {
     await expect(
-      previewPosCartService({ storeId, branchId, items: [{ variantId: foreignVariantId, productId: foreignProductId, quantity: 1 }], fulfillmentType: 'PICKUP', checkoutMode: 'PAID' }),
+      previewPosCartService({ storeId, branchId, items: [{ variantId: foreignVariantId, productId: foreignProductId, quantity: 1 }], fulfillmentType: 'PICKUP' }),
     ).rejects.toThrow(ORDER_ERROR_MESSAGES.NOT_FOUND)
   })
 })

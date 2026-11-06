@@ -16,6 +16,7 @@ export type {
   FlyerStoreTheme,
   FlyerStoreInfo,
   EffectivePriceResult,
+  AppliedSaleEvent,
   EffectivePriceInput,
   EffectivePriceResolution,
   ResolveEffectivePricesOptions,

@@ -43,7 +43,8 @@ export async function createOrderFulfillmentsData(
     checkoutMode,
     fulfillmentType,
     scheduledFor,
-    channel
+    channel,
+    fulfillmentBranchId !== branchId
   )
 
   const completedAt = status === 'COMPLETED' ? new Date() : null

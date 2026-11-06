@@ -80,6 +80,8 @@ export default async function CheckoutPage({
         isAuthenticated={isAuthenticated}
         taxRate={taxRate}
         minimumOrderAmount={checkoutSettings.minimumOrderAmount}
+        reservationMinutesMercadoPago={checkoutSettings.reservationMinutesMercadoPago}
+        reservationHoursOther={checkoutSettings.reservationHoursOther}
       />
     </Container>
   )

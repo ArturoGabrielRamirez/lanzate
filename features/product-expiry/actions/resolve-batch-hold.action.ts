@@ -43,6 +43,7 @@ export async function resolveBatchHoldAction(
       storeId: accessContext.store.id,
       isOwnerOrAdmin,
       creditedQuantity: validatedData.creditedQuantity ?? null,
+      resolvedByUserId: dbUser.id,
     });
 
     revalidatePath(`/stores/${subdomain}/products/expiry`);

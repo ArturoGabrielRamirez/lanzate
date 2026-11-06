@@ -82,6 +82,7 @@ export function mapBranchToFormState(branch: BranchForEdit): CreateBranchFormSta
                 posShowShareButtons: pm.posShowShareButtons,
                 posShowQr: pm.posShowQr,
                 posShowBrands: pm.posShowBrands,
+                showInStorefront: pm.showInStorefront,
             }))
         ),
     };

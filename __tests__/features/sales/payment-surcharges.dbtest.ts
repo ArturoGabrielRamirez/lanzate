@@ -7,7 +7,8 @@
  *   payment record it; a card amount without its surcharge does not cover;
  * - storefront: the chosen method's surcharge goes into the order total (and
  *   the snapshot of the choice is kept); paying in person with another method
- *   recalculates it (decision 3);
+ *   recalculates it (decision 3); a surcharge that changed since the buyer saw
+ *   it rejects the order (M22);
  * - later payments add their surcharge; voiding removes it; changing the method
  *   never changes amounts (decision 4);
  * - offline sales whose surcharge changed meanwhile leave a warning.
@@ -57,7 +58,7 @@ function sale(payments: PosOrderInput['payments'], overrides: Partial<PosOrderIn
   return { storeId, branchId, items: [{ variantId, productId, quantity: 1, price: 1000 }], payments, ...overrides }
 }
 
-function onlineOrder(paymentMethodId: string): CreateStorefrontOrderInput {
+function onlineOrder(paymentMethodId: string, overrides: Partial<CreateStorefrontOrderInput> = {}): CreateStorefrontOrderInput {
   return {
     storeId,
     branchId,
@@ -66,6 +67,7 @@ function onlineOrder(paymentMethodId: string): CreateStorefrontOrderInput {
     customerName: 'Comprador',
     customerEmail: 'comprador@example.com',
     paymentMethodId,
+    ...overrides,
   }
 }
 
@@ -155,6 +157,35 @@ describe('storefront', () => {
     const order = await prisma.order.findUniqueOrThrow({ where: { id: result.orderId } })
     expect(order.surchargeTotal.toNumber()).toBe(100)
     expect(order.selectedPaymentMethod).toMatchObject({ branchPaymentMethodId: cardMethodId, method: 'CARD', surchargeType: 'PERCENTAGE', surchargeValue: 10 })
+  })
+
+  it('the surcharge the buyer saw matches: the order is created with it (M22)', async () => {
+    // Another buyer: the store allows 3 unpaid orders per buyer, and this block already creates them
+    const result = await createStorefrontOrderService(
+      null,
+      onlineOrder(cardMethodId, { customerEmail: 'surcharge-match@example.com', expectedTotal: 1000, expectedSurchargeTotal: 100 }),
+    )
+    expect(result.total).toBe(1100)
+  })
+
+  it('the surcharge changed since the buyer saw it: SURCHARGE_CHANGED and no order (M22)', async () => {
+    const before = await prisma.order.count({ where: { storeId } })
+    // The buyer saw the card at 0% (or the config went from 0% to 10% meanwhile)
+    const error = await createStorefrontOrderService(null, onlineOrder(cardMethodId, { expectedSurchargeTotal: 0 })).then(
+      () => null,
+      (e: unknown) => e,
+    )
+
+    expect((error as Error | null)?.message).toBe(ORDER_ERROR_MESSAGES.SURCHARGE_CHANGED)
+    expect(await prisma.order.count({ where: { storeId } })).toBe(before)
+  })
+
+  it('a buyer that saw a surcharge on a method that no longer has one is rejected too (M22)', async () => {
+    const error = await createStorefrontOrderService(null, onlineOrder(transferMethodId, { expectedSurchargeTotal: 100 })).then(
+      () => null,
+      (e: unknown) => e,
+    )
+    expect((error as Error | null)?.message).toBe(ORDER_ERROR_MESSAGES.SURCHARGE_CHANGED)
   })
 
   it('a transfer has no surcharge', async () => {

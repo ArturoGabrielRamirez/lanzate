@@ -26,7 +26,7 @@ export const addOrderPaymentSchema = yup.object({
  * Refund Order Schema
  *
  * Used to record a partial or full refund for an order.
- * If itemsReturned is true, the items will be restocked.
+ * The picked lines travel apart from the form; returnToStock sends their units back to stock.
  */
 export const refundOrderSchema = yup.object({
   amount: yup
@@ -35,7 +35,8 @@ export const refundOrderSchema = yup.object({
     .positive('errors.positiveAmount')
     .required('errors.required'),
   reason: yup.string().optional(),
-  itemsReturned: yup.boolean().default(false),
+  // Picked units go back to stock (audit A1); the lines themselves live outside the form
+  returnToStock: yup.boolean().default(true),
 });
 
 /**
@@ -48,6 +49,16 @@ export const dispatchOrderSchema = yup.object({
   trackingNumber: yup.string().required('errors.required'),
   notes: yup.string().optional(),
 });
+
+/**
+ * Assign Refund Items Schema
+ *
+ * Marks which products came back for a refund made in the MercadoPago panel
+ * (A1-MP, phase 3). The lines live outside the form, like the refund dialog.
+ */
+export const assignRefundItemsSchema = yup.object({
+  returnToStock: yup.boolean().default(true),
+})
 
 /**
  * Change Order Payment Method Schema
@@ -64,11 +75,17 @@ export const changeOrderPaymentMethodSchema = yup.object({
 /**
  * MP Refund Schema
  *
- * Used when processing an API refund via MercadoPago. Amount is fixed (full payment).
+ * Used when processing an API refund via MercadoPago. Less than what's left of
+ * the payment is a partial refund (A1-MP); the server checks the ceiling.
  */
 export const mpRefundSchema = yup.object({
+  amount: yup
+    .number()
+    .transform((value) => (isNaN(value) ? undefined : value))
+    .positive('errors.positiveAmount')
+    .required('errors.required'),
   reason: yup.string().optional(),
-  itemsReturned: yup.boolean().default(true),
+  returnToStock: yup.boolean().default(true),
 })
 
 /**
@@ -83,4 +100,30 @@ export const cancelOrderSchema = yup.object({
     .string()
     .oneOf(['RESTOCK_ALL', 'NONE'])
     .required('errors.required'),
+  // Required only when there's money charged in person to decide on (the
+  // "seña al cancelar" bajo) — enforced by disabling the confirm button
+  // (CancelOrderDialog), not here: whether it applies depends on server data
+  // the form doesn't have.
+  depositDecision: yup.string().oneOf(['REFUND', 'KEEP']).optional(),
+  depositKeptReason: yup.string().trim().optional(),
+});
+
+/**
+ * Return To Store Schema ("Volvió al local", M29 resto)
+ *
+ * A delivery in transit or arriving goes back to waiting for a courier.
+ * The reason is optional — it's just a note on the move.
+ */
+export const returnToStoreSchema = yup.object({
+  reason: yup.string().trim().max(500).optional(),
+});
+
+/**
+ * Undo Order Handover Schema ("Deshacer retiro/entrega", M29 resto)
+ *
+ * The reason is required: this undoes a pickup or delivery already marked
+ * done, only for an owner or someone with a delicate-authority permission.
+ */
+export const undoOrderHandoverSchema = yup.object({
+  reason: yup.string().trim().required('errors.required'),
 });

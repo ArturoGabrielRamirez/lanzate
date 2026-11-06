@@ -20,6 +20,8 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { FormProvider, type Resolver, useForm, useWatch } from 'react-hook-form';
 
+import { ConfirmDialog } from '@/features/global/components/dialog/confirm-dialog';
+import { CheckboxField } from '@/features/global/components/form/checkbox-field';
 import { InputField } from '@/features/global/components/form/input-field';
 import { NumberField } from '@/features/global/components/form/number-field';
 import { SelectField } from '@/features/global/components/form/select-field';
@@ -36,7 +38,6 @@ import type { CreateSaleEventInput } from '@/features/sale-events/schemas/sale-e
 import type { SaleEventFormProps, SelectedProductDetail } from '@/features/sale-events/types';
 import { SaleEventDiscountType, SaleEventScope } from '@/features/sale-events/types';
 import { buildSaleEventTargets } from '@/features/sale-events/utils/build-sale-event-targets';
-import { fromDatetimeLocalValue, toDatetimeLocalValue } from '@/features/sale-events/utils/datetime-local';
 import { Checkbox } from '@/features/shadcn/components/ui/checkbox';
 import { Field, FieldError, FieldLabel } from '@/features/shadcn/components/ui/field';
 import { Input } from '@/features/shadcn/components/ui/input';
@@ -102,6 +103,7 @@ export function SaleEventForm({
       name: '',
       discountType: SaleEventDiscountType.PERCENTAGE,
       value: 0,
+      combinable: false,
       scope: SaleEventScope.ALL_STORE,
       startAt: undefined,
       endAt: undefined,
@@ -123,11 +125,30 @@ export function SaleEventForm({
 
   const discountType = useWatch({ control, name: 'discountType' });
   const scope = useWatch({ control, name: 'scope' });
+  const value = useWatch({ control, name: 'value' });
   const selectedProductIds = selectedProductDetails.map((p) => p.id);
 
   const isPercentage = discountType === SaleEventDiscountType.PERCENTAGE;
+  const isFixedPrice = discountType === SaleEventDiscountType.FIXED_PRICE;
 
   const valueLabel = isPercentage ? t('form.valueLabelPct') : t('form.valueLabelFixed');
+
+  // Only percentages chain (D1): switching to a fixed price unticks "combinable"
+  useEffect(() => {
+    if (!isPercentage) setValue('combinable', false);
+  }, [isPercentage, setValue]);
+
+  // "Precio fijo" can't apply to the whole store (D5): if the type changes to
+  // fixed price while "toda la tienda" is picked, fall back to specific products
+  useEffect(() => {
+    if (isFixedPrice && scope === SaleEventScope.ALL_STORE) {
+      setValue('scope', SaleEventScope.SPECIFIC_PRODUCTS, { shouldValidate: true });
+    }
+  }, [isFixedPrice, scope, setValue]);
+
+  // 100% off gives the products away for free — confirmed before submitting (D5)
+  const [pendingSubmit, setPendingSubmit] = useState<CreateSaleEventInput | null>(null);
+  const isGiveaway = isPercentage && Number(value) === 100;
 
   // Save draft to localStorage whenever form values change
   const watchedValues = useWatch({ control });
@@ -158,6 +179,15 @@ export function SaleEventForm({
       setError('productIds', { message: t('form.variantsRequired') });
       return;
     }
+    // Giving products away for free is valid (a giveaway, say) but confirmed first (D5)
+    if (isGiveaway) {
+      setPendingSubmit(data);
+      return;
+    }
+    submitNow(data);
+  }
+
+  function submitNow(data: CreateSaleEventInput) {
     if (draftKey) clearDraft(draftKey);
     onSubmit(data);
   }
@@ -216,12 +246,21 @@ export function SaleEventForm({
         />
       </div>
 
-      {/* Scope */}
+      {/* Combinable (D1) */}
+      <div className="space-y-1">
+        <CheckboxField name="combinable" label={t('form.combinable')} disabled={!isPercentage} />
+        <p className="text-xs text-muted-foreground pl-6">
+          {isPercentage ? t('form.combinableHelp') : t('form.combinableFixedPrice')}
+        </p>
+      </div>
+
+      {/* Scope — "toda la tienda" is never offered for a fixed price (D5) */}
       <SelectField
         name="scope"
         label={t('form.scope')}
         options={Object.entries(SCOPE_LABELS)
           .filter(([value]) => value !== SaleEventScope.BUNDLE)
+          .filter(([value]) => !(isFixedPrice && value === SaleEventScope.ALL_STORE))
           .map(([value, label]) => ({ value, label }))}
         isRequired
       />
@@ -317,7 +356,9 @@ export function SaleEventForm({
         </div>
       )}
 
-      {/* Dates row */}
+      {/* Dates row — calendar dates, not datetimes (D6): the server anchors
+          each one to the start/end of that day in Argentina, never the
+          browser's own time zone. */}
       <div className="grid grid-cols-2 gap-3">
         <Field data-invalid={!!errors.startAt}>
           <FieldLabel htmlFor="se-startAt">
@@ -325,10 +366,10 @@ export function SaleEventForm({
           </FieldLabel>
           <Input
             id="se-startAt"
-            type="datetime-local"
+            type="date"
             aria-invalid={!!errors.startAt}
-            {...register('startAt', { setValueAs: (v: string) => fromDatetimeLocalValue(v) })}
-            defaultValue={toDatetimeLocalValue(defaultValues?.startAt as Date | undefined)}
+            {...register('startAt')}
+            defaultValue={defaultValues?.startAt ?? ''}
           />
           <FieldError errors={[errors.startAt]} />
         </Field>
@@ -337,15 +378,26 @@ export function SaleEventForm({
           <FieldLabel htmlFor="se-endAt">{t('form.endAt')}</FieldLabel>
           <Input
             id="se-endAt"
-            type="datetime-local"
+            type="date"
             aria-invalid={!!errors.endAt}
-            {...register('endAt', { setValueAs: (v: string) => fromDatetimeLocalValue(v) })}
-            defaultValue={toDatetimeLocalValue(defaultValues?.endAt as Date | undefined)}
+            {...register('endAt')}
+            defaultValue={defaultValues?.endAt ?? ''}
           />
           <FieldError errors={[errors.endAt]} />
         </Field>
       </div>
     </form>
+
+    <ConfirmDialog
+      open={pendingSubmit !== null}
+      onOpenChange={(open) => { if (!open) setPendingSubmit(null); }}
+      title={t('form.giveawayConfirmTitle')}
+      description={t('form.giveawayConfirmDescription')}
+      onConfirm={() => {
+        if (pendingSubmit) submitNow(pendingSubmit);
+        setPendingSubmit(null);
+      }}
+    />
     </FormProvider>
   );
 }

@@ -3,10 +3,12 @@
 import { Prisma } from '@prisma/client'
 
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants'
-import { insertActivityLog } from '@/features/global/data/insert-activity-log.data'
+import { STOCK_TRANSACTION_OPTIONS } from '@/features/global/constants/transaction.constants'
+import { fireLog } from '@/features/global/utils/fire-log'
 import { ORDER_ERROR_MESSAGES } from '@/features/sales/constants/messages'
 import { getPosOrderContextData } from '@/features/sales/data/get-pos-order-context.data'
 import { recalculateOrderPaymentStatus } from '@/features/sales/data/recalculate-order-payment-status.data'
+import { snapshotPaymentAliasData } from '@/features/sales/data/snapshot-payment-alias.data'
 import type { ChangeOrderPaymentMethodInput, ChangeOrderPaymentMethodResult } from '@/features/sales/types/order-management.types'
 import { checkPaymentMethodsAllowed } from '@/features/sales/utils/check-payment-methods-allowed'
 import { createOrderEventData } from '@/features/sales/utils/create-order-event-data'
@@ -69,7 +71,7 @@ export async function changeOrderPaymentMethodService(
 
     const orderRecord = await tx.order.findUniqueOrThrow({
       where: { id: orderId },
-      select: { lifecycleStatus: true, paymentStatus: true },
+      select: { lifecycleStatus: true, paymentStatus: true, paidTotal: true },
     })
 
     if (orderRecord.lifecycleStatus === 'CANCELLED') {
@@ -105,28 +107,33 @@ export async function changeOrderPaymentMethodService(
 
     const newPaymentStatus = await recalculateOrderPaymentStatus(tx, orderId)
     finalPaymentStatus = newPaymentStatus
+    // Same amount moved to another method: before and after normally match
+    const after = await tx.order.findUniqueOrThrow({ where: { id: orderId }, select: { paidTotal: true } })
 
     const eventData = createOrderEventData(orderId, userId, {
       eventType: 'PAYMENT_METHOD_CHANGED',
-      from: { method: payment.method, paymentStatus: orderRecord.paymentStatus, paidTotal: 0 },
-      to: { method: newMethod, paymentStatus: newPaymentStatus, paidTotal: 0 },
+      from: { method: payment.method, paymentStatus: orderRecord.paymentStatus, paidTotal: orderRecord.paidTotal.toNumber() },
+      to: { method: newMethod, paymentStatus: newPaymentStatus, paidTotal: after.paidTotal.toNumber() },
     })
     await tx.orderEvent.create({ data: eventData })
-  })
+  }, STOCK_TRANSACTION_OPTIONS)
 
+  // The new row is a transfer or a Mercado Pago charged by hand: keep where it was paid (M30)
   try {
-    void insertActivityLog({
-      userId,
-      storeId: order.storeId,
-      action: ACTIVITY_ACTIONS.ORDER_UPDATED,
-      entityType: ENTITY_TYPES.ORDER,
-      entityId: orderId,
-      details: `Payment method changed to ${newMethod}`,
-      detail: { key: 'paymentMethodChanged', params: { method: String(newMethod) } },
-    })
+    await snapshotPaymentAliasData(orderId)
   } catch (e) {
-    console.error('[changeOrderPaymentMethodService] Activity log error:', e)
+    console.error('[changeOrderPaymentMethodService] Alias snapshot error:', e)
   }
+
+  fireLog({
+    userId,
+    storeId: order.storeId,
+    action: ACTIVITY_ACTIONS.ORDER_UPDATED,
+    entityType: ENTITY_TYPES.ORDER,
+    entityId: orderId,
+    details: `Payment method changed to ${newMethod}`,
+    detail: { key: 'paymentMethodChanged', params: { method: String(newMethod) } },
+  })
 
   return { orderId, paymentStatus: finalPaymentStatus! }
 }

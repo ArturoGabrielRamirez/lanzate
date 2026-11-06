@@ -1,63 +1,38 @@
-import type { ProductListItem, SerializedProductVariant } from "@/features/products/types";
+import type { ProductListItem } from "@/features/products/types";
+import type { StorefrontAvailabilityMap } from "@/features/storefront/types/storefront-availability.types";
 import type { StorefrontProduct, StorefrontVariantCardData } from "@/features/storefront/types/storefront.types";
+import { isStorefrontOutOfStock } from "@/features/storefront/utils/aggregate-storefront-availability";
 
 /**
- * Determines whether a product has zero availability across all its
- * active (non-archived) branches.
- *
- * Business rule:
- * - `product.trackInventory === false` → never out of stock (unlimited offer).
- * - A variant with its own `trackInventory === false` ("Stock ilimitado")
- *   is always available — its absence of inventory rows never counts
- *   against the product, and its presence alone keeps the product in stock.
- * - Otherwise, out of stock only when the sum of `quantity` across all
- *   *tracked* variants' inventory rows, considering only branches where
- *   `branchDeletedAt === null`, is exactly 0.
- *
- * Archived branches are deliberately excluded here so this indicator stays
- * correct even though the pre-existing `totalStock` field (used elsewhere,
- * e.g. the merchant dashboard) still sums archived branches too — that is a
- * separate, pre-existing issue intentionally left untouched by this fix.
+ * Whether a product shows "Sin stock" in the grid (M25): it has variants and
+ * the buyer can't take a single unit of any of them online. Availability comes
+ * from getStorefrontAvailabilityData (sellable units across the store's active
+ * branches — reservations, held and expired lots already subtracted; untracked
+ * products and variants are unlimited). A variant missing from the map is
+ * treated as available: this is display-only and the checkout re-checks.
  */
-export function computeIsOutOfStock(product: ProductListItem): boolean {
-    if (!product.trackInventory) return false;
-    // No variants to evaluate — not enough information to call it "out of stock".
+export function computeIsOutOfStock(
+    product: { variants: Array<{ id: string }> },
+    availability: StorefrontAvailabilityMap,
+): boolean {
     if (product.variants.length === 0) return false;
-
-    if (product.variants.some((v) => !v.trackInventory)) return false;
-
-    const activeStock = product.variants.reduce((sum, variant) => {
-        const variantActiveStock = variant.inventory.reduce((variantSum, inv) => {
-            if (inv.branchDeletedAt !== null) return variantSum;
-            return variantSum + inv.quantity;
-        }, 0);
-        return sum + variantActiveStock;
-    }, 0);
-
-    return activeStock === 0;
+    return product.variants.every((variant) => isStorefrontOutOfStock(availability[variant.id]));
 }
 
 /**
- * Same rule as computeIsOutOfStock, scoped to a single variant instead of
- * aggregating across siblings — used when a variant gets its own card (see
- * flattenToVariantCards) and needs its own stock badge, independent of
- * whether other variants of the same product are in stock.
+ * Same rule as computeIsOutOfStock, scoped to a single variant — used when a
+ * variant gets its own card (see flattenToVariantCards) and needs its own
+ * stock badge, independent of whether other variants of the same product are
+ * in stock.
  */
-export function computeIsVariantOutOfStock(product: ProductListItem, variant: SerializedProductVariant): boolean {
-    if (!product.trackInventory) return false;
-    if (!variant.trackInventory) return false;
-
-    const activeStock = variant.inventory.reduce((sum, inv) => {
-        if (inv.branchDeletedAt !== null) return sum;
-        return sum + inv.quantity;
-    }, 0);
-
-    return activeStock === 0;
+export function computeIsVariantOutOfStock(variantId: string, availability: StorefrontAvailabilityMap): boolean {
+    return isStorefrontOutOfStock(availability[variantId]);
 }
 
 /**
  * Maps a full product object (as returned by the data layer/Prisma)
  * to the minimal StorefrontProduct interface used by storefront components.
+ * Stock badges start empty — withSellableStock fills them (M25).
  */
 export function mapProductToStorefront(product: ProductListItem): StorefrontProduct {
     return {
@@ -66,7 +41,7 @@ export function mapProductToStorefront(product: ProductListItem): StorefrontProd
         slug: product.slug,
         isNew: product.isNew,
         isFeatured: product.isFeatured,
-        isOutOfStock: computeIsOutOfStock(product),
+        isOutOfStock: false,
         images: product.images.map((img) => ({
             url: img.url,
             altText: img.altText,
@@ -78,7 +53,7 @@ export function mapProductToStorefront(product: ProductListItem): StorefrontProd
             activeEventPrice: null,
             activeEventName: null,
             attributeValues: v.attributeValues ?? [],
-            isOutOfStock: computeIsVariantOutOfStock(product, v),
+            isOutOfStock: false,
         })),
         lowestEventPrice: null,
         lowestEventName: null,

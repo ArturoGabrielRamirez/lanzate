@@ -4,6 +4,7 @@ import { getStoreMpConnectionData } from '@/features/marketplace/data/get-store-
 import type { PosMpTransferCandidate } from '@/features/marketplace/types/marketplace.types'
 import { getMercadoPagoConfigForToken } from '@/features/marketplace/utils/get-mercadopago-config-for-token'
 import { decryptToken } from '@/features/marketplace/utils/token-encryption'
+import { POS_PAYMENT_CURRENCY } from '@/features/sales/constants/pos-order'
 import { prisma } from '@/lib/prisma'
 
 /**
@@ -16,6 +17,7 @@ import { prisma } from '@/lib/prisma'
  *
  * A row qualifies when it:
  * - is `approved` (money actually moved);
+ * - is in the POS currency — the sale would reject any other one (A4);
  * - has NO `external_reference` — a QR or a storefront checkout always
  *   carries one (point C), so this leaves exactly the payments nothing else
  *   already claims;
@@ -67,6 +69,7 @@ export async function getPosMpTransferCandidatesService(
 
   const candidates = (results ?? []).filter((p): p is typeof p & { id: string | number } => {
     if (p.id == null || p.status !== 'approved' || p.external_reference) return false
+    if (p.currency_id && p.currency_id !== POS_PAYMENT_CURRENCY) return false
     const approvedAt = p.date_approved ?? p.date_created
     return approvedAt != null && new Date(approvedAt).getTime() >= since
   })

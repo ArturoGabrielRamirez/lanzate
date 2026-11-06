@@ -57,7 +57,7 @@ export default async function ProductVariantAdminDetailPage({ params }: ProductV
 
   return (
     <ContainerInner className="grow pb-16">
-      <ExpiryPermissionsProvider {...getExpiryPermissions(accessContext)}>
+      <ExpiryPermissionsProvider {...getExpiryPermissions(accessContext)} currentUserId={dbUser.id}>
         <Suspense fallback={<VariantAdminDetailSkeleton />}>
           <div className="flex flex-col">
             <StoreDetailPageHeader

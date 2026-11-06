@@ -3,13 +3,16 @@
 import { Prisma } from '@prisma/client'
 
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants'
-import { insertActivityLog } from '@/features/global/data/insert-activity-log.data'
+import { STOCK_TRANSACTION_OPTIONS } from '@/features/global/constants/transaction.constants'
+import { fireLog } from '@/features/global/utils/fire-log'
 import { ORDER_ERROR_MESSAGES } from '@/features/sales/constants/messages'
 import { MANUAL_PAYMENT_METHOD_VALUES } from '@/features/sales/constants/payment-methods'
 import { addOrderPaymentData } from '@/features/sales/data/add-order-payment.data'
 import { getPosOrderContextData } from '@/features/sales/data/get-pos-order-context.data'
 import { refreshOrderSurchargeData } from '@/features/sales/data/refresh-order-surcharge.data'
+import { snapshotPaymentAliasData } from '@/features/sales/data/snapshot-payment-alias.data'
 import { updatePaymentReferenceData } from '@/features/sales/data/update-payment-reference.data'
+import { retireOrderMpPaymentLinksService } from '@/features/sales/services/retire-order-mp-payment-links.service'
 import type { AddOrderPaymentInput, AddOrderPaymentResult } from '@/features/sales/types/order-creation.types'
 import { checkPaymentMethodsAllowed } from '@/features/sales/utils/check-payment-methods-allowed'
 import { PosOrderError } from '@/features/sales/utils/pos-order-error'
@@ -104,39 +107,55 @@ export async function addOrderPaymentService(
     // updated before the payments so their status is computed on the new total
     await refreshOrderSurchargeData({ tx, orderId, actorUserId: userId, newPayments: validated })
 
+    // Expired units are asked about when the goods change hands (M10): the
+    // cashier charging an order not picked up yet is about to hand it over.
+    // An order already picked up just takes them and notes it — they left.
+    const notHandedOver = await tx.orderFulfillment.count({ where: { orderId, status: { notIn: ['COMPLETED', 'CANCELLED'] } } })
+
     await addOrderPaymentData({
       tx,
       orderId,
-      branchId: order.branchId,
       payments: validated,
       createdByUserId: userId,
+      askBeforeExpired: notHandedOver > 0,
+      confirmExpiredVariantIds: input.confirmExpiredVariantIds,
     })
     const updated = await tx.order.findUnique({
       where: { id: orderId },
       select: { paymentStatus: true },
     })
     paymentStatus = updated?.paymentStatus ?? 'UNPAID'
-  })
+  }, STOCK_TRANSACTION_OPTIONS)
 
   if (reference?.trim() && recorded > 0) {
     await updatePaymentReferenceData(orderId, recorded, reference.trim())
   }
 
+  // A transfer collected now keeps the alias it was paid to, like one charged
+  // at the POS — before, only the sale's own payments got it (M30)
+  try {
+    await snapshotPaymentAliasData(orderId)
+  } catch (e) {
+    console.error('[addOrderPaymentService] Alias snapshot error:', e)
+  }
+
+  // Any payment here changes the balance: the Mercado Pago link for the old
+  // balance must not be payable too (block 2, A5). Before, only a payment that
+  // left the order paid expired it, so after a partial one the old link could
+  // still be paid in full. The storefront makes a new one for the new balance.
+  if (recorded > 0) await retireOrderMpPaymentLinksService(orderId)
+
   // Fire-and-forget activity log when order reaches fully-paid state
   if (paymentStatus! === 'PAID') {
-    try {
-      void insertActivityLog({
-        userId,
-        storeId: order.storeId,
-        action: ACTIVITY_ACTIONS.ORDER_COMPLETED,
-        entityType: ENTITY_TYPES.ORDER,
-        entityId: orderId,
-        details: 'Order marked as fully paid',
-        detail: { key: 'orderMarkedPaid' },
-      })
-    } catch (e) {
-      console.error('[addOrderPaymentService] Activity log error:', e)
-    }
+    fireLog({
+      userId,
+      storeId: order.storeId,
+      action: ACTIVITY_ACTIONS.ORDER_COMPLETED,
+      entityType: ENTITY_TYPES.ORDER,
+      entityId: orderId,
+      details: 'Order marked as fully paid',
+      detail: { key: 'orderMarkedPaid' },
+    })
   }
 
   return { orderId, paymentStatus: paymentStatus! }

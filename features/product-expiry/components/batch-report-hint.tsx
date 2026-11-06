@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { useExpiryPermissions } from '@/features/product-expiry/hooks/use-expiry-permissions';
 import type { BatchReportHintProps } from '@/features/product-expiry/types/batch-report-state.types';
 import { getBatchReportState } from '@/features/product-expiry/utils/get-batch-report-state';
+import { blocksSales } from '@/features/product-expiry/utils/lot-under-review';
 
 /**
  * What to do with a batch, in a sentence, for the phone (where a table has no room to explain):
@@ -17,10 +18,17 @@ export function BatchReportHint({ batch }: BatchReportHintProps) {
   const { canReport, canApprove } = useExpiryPermissions();
   const { pending, needsAttention } = getBatchReportState(batch);
 
+  // A pending report of a type that stops the sales of the lot says so; a correction does not
+  const blocking = pending ? blocksSales(pending.type) : false;
+
   const key = pending
     ? canApprove
-      ? 'pendingCanApprove'
-      : 'pendingWaiting'
+      ? blocking
+        ? 'pendingBlockingCanApprove'
+        : 'pendingCanApprove'
+      : blocking
+        ? 'pendingBlockingWaiting'
+        : 'pendingWaiting'
     : needsAttention && canReport
       ? batch.expiryStatus === 'EXPIRED'
         ? 'expired'

@@ -1,11 +1,12 @@
 import { Prisma } from '@prisma/client'
 
-import { TERMINAL_PAYMENT_STATUSES } from '@/features/sales/constants/pos-order'
+import { POS_PAYMENT_CURRENCY, TERMINAL_PAYMENT_STATUSES } from '@/features/sales/constants/pos-order'
 import { deductOrderStockData } from '@/features/sales/data/deduct-order-stock.data'
 import { hasSaleDeductionData } from '@/features/sales/data/has-sale-deduction.data'
 import { maybeCompleteOrderLifecycle } from '@/features/sales/data/maybe-complete-order-lifecycle.data'
 import { recalculateOrderPaymentStatus } from '@/features/sales/data/recalculate-order-payment-status.data'
 import type { AddOrderPaymentDataInput } from '@/features/sales/types/order-creation.types'
+import type { StockWarning } from '@/features/sales/types/order-stock.types'
 import { createOrderEventData } from '@/features/sales/utils/create-order-event-data'
 
 const { Decimal } = Prisma
@@ -15,20 +16,21 @@ const { Decimal } = Prisma
  *
  * Creates CAPTURED OrderPayment(s) for an OPEN order, recalculates payment status,
  * and if the order becomes fully paid, deducts stock and lots (deductOrderStockData,
- * the single deduction path) + completes lifecycle.
+ * the single deduction path) + completes lifecycle. Returns the stock notes
+ * the deduction left (none when it didn't deduct).
  *
  * Must be called inside a prisma.$transaction.
  * Sorts variantIds alphabetically before locking to prevent deadlocks.
  */
-export async function addOrderPaymentData(input: AddOrderPaymentDataInput): Promise<void> {
+export async function addOrderPaymentData(input: AddOrderPaymentDataInput): Promise<StockWarning[]> {
   const {
     tx,
     orderId,
-    branchId,
     payments,
     createdByUserId,
     skipInventoryDeduction = false,
     forceInventoryDeduction = false,
+    offlineReplay = false,
     askBeforeExpired = false,
     confirmExpiredVariantIds = [],
     skipEvent = false,
@@ -39,15 +41,19 @@ export async function addOrderPaymentData(input: AddOrderPaymentDataInput): Prom
     select: {
       lifecycleStatus: true,
       paymentStatus: true,
+      paidTotal: true,
     },
   })
 
   if (!order) throw new Error(`Order not found: ${orderId}`)
-  if (order.lifecycleStatus !== 'OPEN' && order.lifecycleStatus !== 'QUOTE') {
+  // QUOTE orders (presupuestos, no longer created) are not payable: paying one
+  // deducted stock yet left it QUOTE forever, since only OPEN orders complete (M5)
+  if (order.lifecycleStatus !== 'OPEN') {
     throw new Error(`Cannot add payment to order with lifecycleStatus=${order.lifecycleStatus}`)
   }
 
   const previousPaymentStatus = order.paymentStatus
+  let stockWarnings: StockWarning[] = []
 
   // Create each payment as CAPTURED
   for (const p of payments) {
@@ -58,7 +64,7 @@ export async function addOrderPaymentData(input: AddOrderPaymentDataInput): Prom
         status: 'CAPTURED',
         amount: new Decimal(p.amount),
         surchargeAmount: new Decimal(p.surchargeAmount ?? 0),
-        currency: 'ARS',
+        currency: POS_PAYMENT_CURRENCY,
         paidAt: new Date(),
         // provider is set for every MERCADOPAGO row — even an alias transfer
         // confirmed without a number (decision Q1.a) — so the detail always
@@ -90,13 +96,13 @@ export async function addOrderPaymentData(input: AddOrderPaymentDataInput): Prom
     // already deducted stock (an offline sale charged short, now receiving the
     // missing payment) so stock is never deducted twice.
     if (!(await hasSaleDeductionData(tx, orderId))) {
-      await deductOrderStockData({
+      stockWarnings = await deductOrderStockData({
         tx,
         orderId,
-        branchId,
         createdByUserId,
         askBeforeExpired,
         confirmExpiredVariantIds,
+        offlineReplay,
       })
     }
 
@@ -111,11 +117,15 @@ export async function addOrderPaymentData(input: AddOrderPaymentDataInput): Prom
   await maybeCompleteOrderLifecycle(tx, orderId)
 
   if (!skipEvent) {
+    // What the order had charged before and after, as recalculateOrderPaymentStatus left it
+    const after = await tx.order.findUniqueOrThrow({ where: { id: orderId }, select: { paidTotal: true } })
     const eventData = createOrderEventData(orderId, createdByUserId, {
       eventType: 'PAYMENT_UPDATED',
-      from: { paymentStatus: previousPaymentStatus, paidTotal: 0 },
-      to: { paymentStatus: newPaymentStatus, paidTotal: 0 },
+      from: { paymentStatus: previousPaymentStatus, paidTotal: order.paidTotal.toNumber() },
+      to: { paymentStatus: newPaymentStatus, paidTotal: after.paidTotal.toNumber() },
     })
     await tx.orderEvent.create({ data: eventData })
   }
+
+  return stockWarnings
 }

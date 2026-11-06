@@ -58,6 +58,7 @@ export async function getBatchAdjustmentsByStoreData({
         },
         reportedBy: { select: { id: true, username: true, displayName: true } },
         approvedBy: { select: { id: true, username: true, displayName: true } },
+        rejectedBy: { select: { id: true, username: true, displayName: true } },
       },
       orderBy: { createdAt: 'desc' as const },
       take: pageSize,

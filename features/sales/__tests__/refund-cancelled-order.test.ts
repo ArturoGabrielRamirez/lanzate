@@ -49,6 +49,18 @@ vi.mock('@/features/sales/data/restock-order-inventory.data', () => ({
   restockOrderInventoryData: (...args: unknown[]) => mockRestockOrderInventoryData(...args),
 }));
 
+vi.mock('@/features/sales/data/lock-order-for-update.data', () => ({
+  lockOrderForUpdateData: vi.fn().mockResolvedValue(undefined),
+}));
+
+vi.mock('@/features/sales/data/get-order-items-returned-quantities.data', () => ({
+  getOrderItemsReturnedQuantitiesData: vi.fn().mockResolvedValue(new Map()),
+}));
+
+vi.mock('@/features/sales/data/create-order-refund-items.data', () => ({
+  createOrderRefundItemsData: vi.fn().mockResolvedValue(undefined),
+}));
+
 vi.mock('@/features/sales/data/insert-order-event.data', () => ({
   insertOrderEventData: vi.fn().mockResolvedValue(undefined),
 }));
@@ -71,8 +83,10 @@ function buildCancelledOrder() {
     items: [
       {
         id: 'item-1',
+        productNameSnapshot: 'Producto',
         variantId: 'variant-1',
         quantity: 2,
+        lineTotal: new Prisma.Decimal(100),
         fulfillment: { branchId: 'branch-1' },
       },
     ],
@@ -95,12 +109,12 @@ describe('createOrderRefundService — refunding a cancelled order (hallazgo 6)'
       orderId: ORDER_ID,
       amount: new Prisma.Decimal(50),
       actorUserId: 'user-1',
-      stockReturnMode: 'NONE',
+      returnToStock: false,
     });
 
     expect(result.refund.id).toBe('refund-1');
     expect(mockCreateOrderRefundData).toHaveBeenCalled();
-    // Stock restocking stays opt-in via stockReturnMode — refunding money alone
+    // Stock restocking stays opt-in via returnToStock — refunding money alone
     // (the default) must not trigger a restock as a side effect.
     expect(mockRestockOrderInventoryData).not.toHaveBeenCalled();
   });
@@ -127,7 +141,8 @@ describe('createOrderRefundService — refunding a cancelled order (hallazgo 6)'
       orderId: ORDER_ID,
       amount: new Prisma.Decimal(50),
       actorUserId: 'user-1',
-      stockReturnMode: 'RESTOCK_ALL',
+      items: [{ orderItemId: 'item-1', quantity: 2 }],
+      returnToStock: true,
     });
 
     expect(mockRestockOrderInventoryData).toHaveBeenCalledTimes(1);

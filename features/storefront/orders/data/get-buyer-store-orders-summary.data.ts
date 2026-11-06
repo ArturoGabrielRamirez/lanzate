@@ -17,7 +17,8 @@ export async function getBuyerStoreOrdersSummaryData(
   userId: string,
   storeId: string
 ): Promise<BuyerStoreOrdersSummary> {
-  const where = { userId, storeId, lifecycleStatus: { not: 'CANCELLED' as const } }
+  // Online orders only — on a POS sale userId is the cashier, not a buyer
+  const where = { userId, storeId, channel: 'STOREFRONT' as const, lifecycleStatus: { not: 'CANCELLED' as const } }
 
   const [aggregate, recentOrders] = await Promise.all([
     prisma.order.aggregate({
@@ -53,6 +54,8 @@ export async function getBuyerStoreOrdersSummaryData(
       total: o.total.toNumber(),
       currency: o.currency,
       lifecycleStatus: o.lifecycleStatus,
+      // The summary leaves cancelled orders out, so none of these expired unpaid
+      expiredUnpaid: false,
       branch: {
         phone: o.branch.phone ?? null,
         name: o.branch.name,

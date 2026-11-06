@@ -5,7 +5,6 @@ export async function updatePosCheckoutSettingsData(input: UpdatePosCheckoutSett
     const data = {
         defaultCheckoutMode: input.defaultCheckoutMode,
         depositDefaultPercent: input.depositDefaultPercent,
-        quoteDefaultExpirationDays: input.quoteDefaultExpirationDays,
         defaultFulfillmentType: input.defaultFulfillmentType,
     };
 
@@ -18,7 +17,6 @@ export async function updatePosCheckoutSettingsData(input: UpdatePosCheckoutSett
             storeId: true,
             defaultCheckoutMode: true,
             depositDefaultPercent: true,
-            quoteDefaultExpirationDays: true,
             defaultFulfillmentType: true,
         },
     });

@@ -13,5 +13,6 @@ export { formatTime } from "@/features/global/utils/format-time";
 export { slugify } from "@/features/global/utils/slugify";
 export { fireLog } from "@/features/global/utils/fire-log";
 export { sleep } from "@/features/global/utils/sleep";
+export { randomUuid } from "@/features/global/utils/random-uuid";
 export { sha256 } from "@/features/global/utils/hash";
 export { getNextVisibleStep } from "@/features/global/utils/step-navigation";

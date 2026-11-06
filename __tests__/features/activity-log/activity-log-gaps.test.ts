@@ -34,24 +34,27 @@ const mockOrderFindFirst = mock(async () => ({
   branchId: 'branch-id-pay',
   storeId: 'store-id-pay',
 }));
-// The payment service reads the order balance (total minus what is covered) inside its transaction
+// addOrderPaymentService reads the order balance (total minus what is covered) inside its transaction
 const mockOrderFindUniqueOrThrow = mock(async () => ({
   total: new Prisma.Decimal(100),
   surchargeTotal: new Prisma.Decimal(0),
   payments: [] as unknown[],
 }));
-// What tx.order.findUnique returns inside the transactions of both services
+// updateOrderFulfillmentService's tx.order.findUnique (step 1)
 const mockTxOrderFindUnique = mock(async () => ({
-  paymentStatus: 'PAID',
+  storeId: 'store-id-fulfill',
   lifecycleStatus: 'OPEN',
-  fulfillments: [{ status: 'COMPLETED' }],
+  paymentStatus: 'PAID',
+  total: new Prisma.Decimal(100),
+  paidTotal: new Prisma.Decimal(100),
 }));
-const mockOrderFulfillmentFindUnique = mock(async () => null);
+const mockOrderFulfillmentFindFirst = mock(async () => null);
 const mockTransactionFn = mock(async (fn: (tx: unknown) => Promise<unknown>) => {
   const fakeTx = {
     orderFulfillment: {
-      findUnique: mockOrderFulfillmentFindUnique,
-      update: mock(async () => ({})),
+      findFirst: mockOrderFulfillmentFindFirst,
+      updateMany: mock(async () => ({ count: 1 })),
+      count: mock(async () => 0),
     },
     orderEvent: {
       create: mock(async () => ({})),
@@ -75,9 +78,6 @@ mock.module('@/lib/prisma', () => ({
     order: {
       findFirst: mockOrderFindFirst,
       findUniqueOrThrow: mockOrderFindUniqueOrThrow,
-    },
-    orderFulfillment: {
-      findUnique: mockOrderFulfillmentFindUnique,
     },
     $transaction: mockTransactionFn,
   },
@@ -113,8 +113,9 @@ mock.module('@/features/sales/data/add-order-payment.data', () => ({
 
 // ─── Mock dependencies used by updateOrderFulfillmentService ─────────────────
 
-mock.module('@/features/sales/services/validate-fulfillment-substatus.service', () => ({
-  validateFulfillmentSubStatus: mock(() => {}),
+mock.module('@/features/sales/data/get-unacknowledged-expired-units.data', () => ({
+  getUnacknowledgedExpiredUnitsData: mock(async () => []),
+  describeExpiredUnits: mock(() => ''),
 }));
 
 mock.module('@/features/sales/data/maybe-complete-order-lifecycle.data', () => ({
@@ -271,8 +272,7 @@ describe('addOrderPaymentService – does NOT log when payment status is not yet
     mockTxOrderFindUnique.mockResolvedValueOnce({
       paymentStatus: 'PARTIALLY_PAID',
       lifecycleStatus: 'OPEN',
-      fulfillments: [],
-    });
+    } as Awaited<ReturnType<typeof mockTxOrderFindUnique>>);
 
     const { addOrderPaymentService } = await import(
       '@/features/sales/services/add-order-payment.service'
@@ -300,7 +300,7 @@ describe('updateOrderFulfillmentService – does NOT log when fulfillment is not
 
   it('should NOT call insertActivityLog when transitioning to IN_TRANSIT (non-terminal DELIVERY status)', async () => {
     // Fulfillment is DELIVERY type, currently AWAITING_COURIER → transitioning to IN_TRANSIT
-    mockOrderFulfillmentFindUnique.mockResolvedValueOnce({
+    mockOrderFulfillmentFindFirst.mockResolvedValueOnce({
       id: 'fulfill-id-1',
       type: 'DELIVERY',
       status: 'PENDING',

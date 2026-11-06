@@ -47,8 +47,9 @@ export interface BundleSelectItem {
 
 export interface EffectivePriceResult {
   effectivePrice: number;
+  /** Names joined with " + " when combinable campaigns were chained (D1). */
   eventName: string;
-  saleEventId: string;
+  saleEventIds: string[];
 }
 
 export type RunningEventForPricing = Prisma.SaleEventGetPayload<{
@@ -70,14 +71,31 @@ export interface EffectivePriceInput {
   events: RunningEventForPricing[];
   /** Moment to evaluate campaigns at. Defaults to now. */
   at?: Date;
+  /**
+   * Campaigns honored even if no longer ACTIVE (M8): the ones the till applied
+   * to an offline sale. Their dates are still checked against `at`.
+   */
+  honoredEventIds?: string[];
 }
 
-/** Output of computeEffectivePrice. effectivePrice === listPrice when no campaign applies. */
+/** A campaign that priced a variant, in the order it was applied. */
+export interface AppliedSaleEvent {
+  id: string;
+  name: string;
+}
+
+/**
+ * Output of computeEffectivePrice. effectivePrice === listPrice when no campaign
+ * applies (then eventName is null and both lists are empty). Two or more
+ * applied events mean combinable campaigns were chained (D1).
+ */
 export interface EffectivePriceResolution {
   listPrice: number;
   effectivePrice: number;
+  /** Names joined with " + ", for display. */
   eventName: string | null;
-  saleEventId: string | null;
+  saleEventIds: string[];
+  appliedEvents: AppliedSaleEvent[];
 }
 
 /** Options for resolveEffectivePricesBatch / getRunningEventsForStoreData. */
@@ -86,6 +104,13 @@ export interface ResolveEffectivePricesOptions {
   at?: Date;
   /** Run the reads inside an existing transaction. */
   tx?: PrismaTransactionClient;
+  /**
+   * Offline replay (M7 + M8), `at` being the moment of the sale: a campaign
+   * counts if it already existed then and its dates covered it, and either it
+   * is still running at `now` or the till applied it to that line
+   * (BatchPriceResolutionItem.honoredEventIds).
+   */
+  offline?: { now: Date; honoredEventIds: string[] };
 }
 
 /**
@@ -98,6 +123,8 @@ export interface StorefrontPromotion {
   discountType: SaleEventDiscountType;
   scope: SaleEventScope;
   value: number;
+  /** Chains with other combinable promotions (D1) — told to the buyer on the card. */
+  combinable: boolean;
   endAt: string | null;
 }
 
@@ -108,6 +135,10 @@ export interface StorefrontPromotion {
 export interface BatchPriceResolutionItem {
   variantId: string;
   productId: string;
+  /** Result key when two items of one variant may price differently (offline lines). Defaults to variantId. */
+  key?: string;
+  /** Campaigns the till applied to this line of an offline sale (options.offline). */
+  honoredEventIds?: string[];
 }
 
 /** Result of resolving one variant's effective price against running SaleEvents. */

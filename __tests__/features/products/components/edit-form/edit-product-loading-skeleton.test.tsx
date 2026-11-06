@@ -5,9 +5,9 @@
  * (it once drew the steps of an older form), and of the single-section form when one pencil opens it.
  */
 
-import { describe, it, expect } from 'bun:test';
+import { afterEach, describe, it, expect } from 'bun:test';
 
-import { render, screen } from '@/__tests__/helpers/render-with-intl';
+import { cleanup, render, screen } from '@/__tests__/helpers/render-with-intl';
 import { Dialog, DialogContent } from '@/features/global/components/dialog/dialog';
 import { EditProductLoadingSkeleton } from '@/features/products/components/edit-form/edit-product-loading-skeleton';
 import { CREATE_PRODUCT_TOTAL_STEPS, PRODUCT_FORM_STEPS } from '@/features/products/constants';
@@ -25,6 +25,10 @@ function renderSkeleton(section?: number) {
 }
 
 const stepCircles = () => document.querySelectorAll('[role="dialog"] [data-slot="step-circle"]');
+
+afterEach(() => {
+  cleanup();
+});
 
 describe('EditProductLoadingSkeleton', () => {
   it('draws one circle per step of the form', () => {

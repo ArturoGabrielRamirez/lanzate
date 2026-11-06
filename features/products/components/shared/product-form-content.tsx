@@ -35,6 +35,7 @@ export function ProductFormContent({
   headerComponent,
   isEditing = false,
   activeBatchQuantitySum,
+  canManageStock = false,
   stockAdjust,
   sectionStep,
 }: ProductFormContentProps) {
@@ -53,6 +54,7 @@ export function ProductFormContent({
         storeId={entityId}
         isEditing={isEditing}
         activeBatchQuantitySum={activeBatchQuantitySum}
+        canManageStock={canManageStock}
         stockAdjust={stockAdjust}
         onPickingStageChange={setIsPickingProductKind}
         productId={isEditing ? entityId : undefined}

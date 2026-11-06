@@ -10,7 +10,10 @@
  *   order's lifecycle;
  * - registering or changing to a method follows the POS rules: enabled at the
  *   branch, fiado only when on, no overpaying except cash (kept as change);
- * - the "Últimas ventas" drawer shows the payments that stand.
+ * - the "Últimas ventas" drawer shows the payments that stand;
+ * - "Envíos/retiros sin pago" off is enforced by the server, not only the screen
+ *   (M17): no "Pagar después" sale, no reservation without a seña, never a
+ *   pre-order; an offline replay is recorded with a warning instead.
  */
 
 import { afterAll, beforeAll, beforeEach, describe, expect, it, setDefaultTimeout } from 'bun:test'
@@ -22,6 +25,7 @@ import { changeOrderPaymentMethodService } from '@/features/sales/services/chang
 import { createPosOrderService } from '@/features/sales/services/create-pos-order.service'
 import { voidOrderPaymentService } from '@/features/sales/services/void-order-payment.service'
 import type { PosOrderInput } from '@/features/sales/types'
+import { createStorefrontOrderService } from '@/features/storefront/orders/services/create-storefront-order.service'
 import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service'
 import { prisma } from '@/lib/prisma'
 
@@ -117,7 +121,7 @@ beforeEach(async () => {
   await prisma.storeCheckoutSettings.upsert({
     where: { storeId },
     create: { storeId, multiplePaymentsEnabled: true },
-    update: { multiplePaymentsEnabled: true, fiadoEnabled: false },
+    update: { multiplePaymentsEnabled: true, fiadoEnabled: false, payLaterEnabled: true, reservationsEnabled: true },
   })
 })
 
@@ -232,5 +236,129 @@ describe('"Últimas ventas" drawer', () => {
 
     expect(rows.find((r) => r.id === changed.orderId)?.paymentMethods).toEqual(['CARD'])
     expect(rows.find((r) => r.id === mixed.orderId)?.paymentMethods).toEqual(['CASH', 'CARD'])
+  })
+})
+
+describe('"Envíos/retiros sin pago" off (M17)', () => {
+  async function turnPayLaterOff() {
+    await prisma.storeCheckoutSettings.update({ where: { storeId }, data: { payLaterEnabled: false } })
+  }
+
+  function offline(overrides: Partial<PosOrderInput>): PosOrderInput {
+    return sale({ ...overrides, offlineQueuedAt: new Date(Date.now() - 60_000).toISOString(), clientReferenceId: crypto.randomUUID() })
+  }
+
+  async function offlineWarnings(orderId: string) {
+    const created = await prisma.orderEvent.findFirst({ where: { orderId, type: 'CREATED' } })
+    const metadata = created?.metadata as { offline?: { warnings?: Array<{ code: string }> } } | null
+    return (metadata?.offline?.warnings ?? []).map((w) => w.code)
+  }
+
+  it('rejects a "Pagar después" sale', async () => {
+    await turnPayLaterOff()
+    await expectError(createPosOrderService(ownerId, sale({ checkoutMode: 'UNPAID', payments: [] })), ORDER_ERROR_MESSAGES.PAY_LATER_NOT_ENABLED)
+  })
+
+  it('rejects a reservation without a seña, and takes one with a seña', async () => {
+    await turnPayLaterOff()
+    await expectError(
+      createPosOrderService(ownerId, sale({ checkoutMode: 'RESERVED', payments: [] })),
+      ORDER_ERROR_MESSAGES.RESERVATION_DEPOSIT_REQUIRED,
+    )
+
+    const order = await createPosOrderService(ownerId, sale({ checkoutMode: 'RESERVED', payments: [{ method: 'CASH', amount: 200 }] }))
+    expect(order.paymentStatus).toBe('PARTIALLY_PAID')
+  })
+
+  it('a paid sale still goes through', async () => {
+    await turnPayLaterOff()
+    const order = await createPosOrderService(ownerId, sale())
+    expect(order.paymentStatus).toBe('PAID')
+  })
+
+  it('rejects a pre-order even with "pagar después" on', async () => {
+    await expectError(
+      createPosOrderService(ownerId, sale({ checkoutMode: 'PREORDER', payments: [{ method: 'CASH', amount: 1000 }] })),
+      ORDER_ERROR_MESSAGES.PREORDER_NOT_AVAILABLE,
+    )
+  })
+
+  it('an offline replay is recorded with a warning instead of rejected', async () => {
+    await turnPayLaterOff()
+    const unpaid = await createPosOrderService(ownerId, offline({ checkoutMode: 'UNPAID', payments: [] }))
+    const reserved = await createPosOrderService(ownerId, offline({ checkoutMode: 'RESERVED', payments: [] }))
+
+    expect(await offlineWarnings(unpaid.orderId)).toContain('PAY_LATER_NOT_ENABLED')
+    expect(await offlineWarnings(reserved.orderId)).toContain('RESERVATION_WITHOUT_DEPOSIT')
+  })
+})
+
+describe('"Reservas" off (M17 resto)', () => {
+  function offline(overrides: Partial<PosOrderInput>): PosOrderInput {
+    return sale({ ...overrides, offlineQueuedAt: new Date(Date.now() - 60_000).toISOString(), clientReferenceId: crypto.randomUUID() })
+  }
+
+  it('rejects a reservation even with a seña', async () => {
+    await prisma.storeCheckoutSettings.update({ where: { storeId }, data: { reservationsEnabled: false } })
+    await expectError(
+      createPosOrderService(ownerId, sale({ checkoutMode: 'RESERVED', payments: [{ method: 'CASH', amount: 200 }] })),
+      ORDER_ERROR_MESSAGES.RESERVATIONS_NOT_ENABLED,
+    )
+  })
+
+  it('rejects it without a seña too', async () => {
+    await prisma.storeCheckoutSettings.update({ where: { storeId }, data: { reservationsEnabled: false } })
+    await expectError(
+      createPosOrderService(ownerId, sale({ checkoutMode: 'RESERVED', payments: [] })),
+      ORDER_ERROR_MESSAGES.RESERVATIONS_NOT_ENABLED,
+    )
+  })
+
+  it('does not affect "Pagar después" or a paid sale', async () => {
+    await prisma.storeCheckoutSettings.update({ where: { storeId }, data: { reservationsEnabled: false } })
+    const unpaid = await createPosOrderService(ownerId, sale({ checkoutMode: 'UNPAID', payments: [] }))
+    expect(unpaid.paymentStatus).toBe('UNPAID')
+    const paid = await createPosOrderService(ownerId, sale())
+    expect(paid.paymentStatus).toBe('PAID')
+  })
+
+  it('rejects it even on an offline replay: no way around it', async () => {
+    await prisma.storeCheckoutSettings.update({ where: { storeId }, data: { reservationsEnabled: false } })
+    await expectError(
+      createPosOrderService(ownerId, offline({ checkoutMode: 'RESERVED', payments: [{ method: 'CASH', amount: 200 }] })),
+      ORDER_ERROR_MESSAGES.RESERVATIONS_NOT_ENABLED,
+    )
+  })
+})
+
+describe('bug found while planning "Reservas": the storefront must never be gated by either setting', () => {
+  function storefrontOrder(overrides: Partial<Parameters<typeof createStorefrontOrderService>[1]> = {}) {
+    return createStorefrontOrderService(null, {
+      storeId,
+      branchId,
+      items: [{ productId, variantId, quantity: 1 }],
+      fulfillment: { type: 'PICKUP' },
+      customerName: 'Comprador',
+      customerEmail: `comprador-${crypto.randomUUID()}@example.com`,
+      ...overrides,
+    })
+  }
+
+  it('"Pagar después" off: a storefront order (RESERVED, no seña) still gets created', async () => {
+    await prisma.storeCheckoutSettings.update({ where: { storeId }, data: { payLaterEnabled: false } })
+    const order = await storefrontOrder()
+    expect(order.paymentStatus).toBe('UNPAID')
+  })
+
+  it('"Reservas" off: a storefront order still gets created — it is not a cashier choosing to reserve', async () => {
+    await prisma.storeCheckoutSettings.update({ where: { storeId }, data: { reservationsEnabled: false } })
+    const order = await storefrontOrder()
+    expect(order.paymentStatus).toBe('UNPAID')
+  })
+
+  it('both off at once: still works', async () => {
+    await prisma.storeCheckoutSettings.update({ where: { storeId }, data: { payLaterEnabled: false, reservationsEnabled: false } })
+    const order = await storefrontOrder()
+    expect(order.paymentStatus).toBe('UNPAID')
   })
 })

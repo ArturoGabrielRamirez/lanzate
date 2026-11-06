@@ -54,7 +54,7 @@ export function mapFormStateToUpdateInput(values: CreateProductFormState): Updat
     : [
         {
           // The id lets the save find this variant when its sku was edited (see findExistingVariant)
-          id: variants.existingSimpleVariantId,
+          id: variants.simpleVariant.id,
           sku: variants.simpleVariant.sku || `SKU-${Date.now()}`,
           price: variants.simpleVariant.price ?? 0,
           barcode: variants.simpleVariant.barcode || undefined,

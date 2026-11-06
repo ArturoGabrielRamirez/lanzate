@@ -86,6 +86,7 @@ export function ExpiryReportsFilters({ pendingCount }: ExpiryReportsFiltersProps
                 disabled: isPending,
               },
               { value: BatchAdjustmentStatus.APPROVED, label: t('reportsPage.filterStatusApproved'), disabled: isPending },
+              { value: BatchAdjustmentStatus.REJECTED, label: t('reportsPage.filterStatusRejected'), disabled: isPending },
               { value: ALL, label: t('reportsPage.filterStatusAll'), disabled: isPending },
             ]}
           />

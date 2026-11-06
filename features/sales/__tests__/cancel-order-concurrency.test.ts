@@ -35,11 +35,12 @@ import { cancelOrderService } from '@/features/sales/services/cancel-order.servi
 
 const ORDER_ID = 'order-001'
 
-function p2002(target: string[]) {
+/** Shaped like Prisma 7's adapter reports it: database column names, no meta.target (M31). */
+function p2002(fields: string[]) {
   return new Prisma.PrismaClientKnownRequestError('Unique constraint failed', {
     code: 'P2002',
     clientVersion: '7.2.0',
-    meta: { target },
+    meta: { driverAdapterError: { cause: { kind: 'UniqueConstraintViolation', constraint: { fields } } } },
   })
 }
 
@@ -49,7 +50,7 @@ beforeEach(() => {
 
 describe('cancelOrderService — concurrent cancellation race (hallazgo 5)', () => {
   it('treats a lost race (OrderCancellation.orderId unique conflict) as already-cancelled instead of throwing', async () => {
-    mockTransaction.mockRejectedValue(p2002(['orderId']))
+    mockTransaction.mockRejectedValue(p2002(['order_id']))
     const cancelledOrder = { id: ORDER_ID, lifecycleStatus: 'CANCELLED' }
     mockFindUniqueOrThrow.mockResolvedValue(cancelledOrder)
 
@@ -64,7 +65,7 @@ describe('cancelOrderService — concurrent cancellation race (hallazgo 5)', () 
   })
 
   it('does not swallow a P2002 on an unrelated constraint', async () => {
-    const unrelatedError = p2002(['orderId', 'branchId', 'variantId'])
+    const unrelatedError = p2002(['order_id', 'branch_id', 'variant_id'])
     mockTransaction.mockRejectedValue(unrelatedError)
 
     await expect(

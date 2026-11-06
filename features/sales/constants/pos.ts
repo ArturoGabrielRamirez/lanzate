@@ -20,7 +20,7 @@ export const KEYBOARD_LOCK_KEYS = [
   'F11',
 ]
 
-export const MODES_WITHOUT_PAYMENT = ['UNPAID', 'QUOTE'] as const
+export const MODES_WITHOUT_PAYMENT = ['UNPAID'] as const
 
 export const CHECKOUT_SUCCESS_DISMISS_MS = 2000
 

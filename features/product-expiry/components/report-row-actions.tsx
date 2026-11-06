@@ -30,7 +30,7 @@ export function ReportRowActions({
   const t = useTranslations('store.productExpiry');
   const isMobile = useIsMobile();
   const { canReport } = useExpiryPermissions();
-  const { isPending, isApproved, openEdit, openReview, openViewApproved, dialogs } = useReportRowActions({
+  const { isPending, isApproved, isRejected, openEdit, openReview, openViewApproved, dialogs } = useReportRowActions({
     adjustment,
     batch,
     subdomain,
@@ -66,18 +66,18 @@ export function ReportRowActions({
             {isMobile && t('actions.viewReport')}
           </Button>
         )}
-        {isApproved && (
+        {(isApproved || isRejected) && (
           <Button
             type="button"
             variant="outline"
             size={isMobile ? 'sm' : 'icon-sm'}
-            aria-label={t('actions.viewApproved')}
-            tooltip={isMobile ? undefined : t('actions.viewApproved')}
+            aria-label={t(isRejected ? 'actions.viewRejected' : 'actions.viewApproved')}
+            tooltip={isMobile ? undefined : t(isRejected ? 'actions.viewRejected' : 'actions.viewApproved')}
             onClick={openViewApproved}
             className="max-md:flex-1"
           >
             <ClipboardList className="size-3.5" />
-            {isMobile && t('actions.viewApproved')}
+            {isMobile && t(isRejected ? 'actions.viewRejected' : 'actions.viewApproved')}
           </Button>
         )}
       </div>

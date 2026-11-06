@@ -1,4 +1,5 @@
 import type { OrderDetail } from '@/features/sales/data/get-order-detail.data';
+import { computeReturnedQuantities } from '@/features/sales/utils/compute-returned-quantities';
 
 type RawOrder = NonNullable<OrderDetail>;
 
@@ -19,8 +20,14 @@ export function serializeOrderDetail(order: RawOrder) {
     surchargeTotal: toNum(order.surchargeTotal),
     total: toNum(order.total),
     paidTotal: toNum(order.paidTotal),
-    items: order.items.map((item) => ({
+    items: order.items.map(({ refundItems, inventoryMovements, ...item }) => ({
       ...item,
+      /** Units already given back by refunds (audit A1). */
+      returnedQuantity:
+        computeReturnedQuantities(
+          refundItems.map((r) => ({ orderItemId: item.id, quantity: r.quantity })),
+          inventoryMovements.map((m) => ({ orderItemId: item.id, quantityDelta: m.quantityDelta })),
+        ).get(item.id) ?? 0,
       unitPrice: toNum(item.unitPrice),
       price: toNum(item.price),
       lineSubtotal: toNum(item.lineSubtotal),
@@ -40,6 +47,7 @@ export function serializeOrderDetail(order: RawOrder) {
     refunds: order.refunds.map((refund) => ({
       ...refund,
       amount: toNum(refund.amount),
+      items: refund.items.map((item) => ({ ...item, amount: toNum(item.amount) })),
     })),
     events: order.events.map((event) => ({
       ...event,

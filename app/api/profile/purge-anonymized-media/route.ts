@@ -1,8 +1,9 @@
 /**
  * Purge Anonymized Profile Media Endpoint
  *
- * Call POST /api/profile/purge-anonymized-media with the header
- * `x-internal-secret: <secret>` from a Vercel Cron Job or an external
+ * Vercel Cron calls GET /api/profile/purge-anonymized-media with the header
+ * `Authorization: Bearer $CRON_SECRET`; POST (or GET) with the header
+ * `x-internal-secret: <secret>` still works from an external
  * scheduler (e.g., daily at 03:30 UTC — 30 minutes after the account-
  * deletion anonymization cron runs at 03:00 UTC, so anonymization has had
  * time to finish before this runs).
@@ -19,8 +20,8 @@
  * /api/stores/close-abandoned and /api/billing/cancel-anonymized-subscriptions
  * so each cleanup concern can be deployed, secured, and observed independently.
  *
- * The secret must match the PROFILE_MEDIA_PURGE_SECRET environment
- * variable. Unauthenticated or incorrectly authenticated requests receive a
+ * The Bearer token must match CRON_SECRET, or x-internal-secret must match
+ * the PROFILE_MEDIA_PURGE_SECRET environment variable. Unauthenticated or incorrectly authenticated requests receive a
  * 401.
  *
  * Example Vercel Cron configuration (vercel.json):
@@ -28,15 +29,21 @@
  *   "crons": [{ "path": "/api/profile/purge-anonymized-media", "schedule": "30 3 * * *" }]
  * }
  */
+import { isAuthorizedCronRequest } from '@/features/global/utils/verify-cron-request';
 import { purgeAnonymizedProfileMediaService } from '@/features/profile/services/purge-anonymized-profile-media.service';
 
-export async function POST(request: Request): Promise<Response> {
-  try {
-    const incomingSecret = request.headers.get('x-internal-secret');
-    const expectedSecret = process.env.PROFILE_MEDIA_PURGE_SECRET;
+/** Vercel Cron calls with GET; POST stays for manual or external triggers. */
+export async function GET(request: Request): Promise<Response> {
+  return handle(request);
+}
 
-    // Reject requests that are missing the secret or do not match
-    if (!incomingSecret || !expectedSecret || incomingSecret !== expectedSecret) {
+export async function POST(request: Request): Promise<Response> {
+  return handle(request);
+}
+
+async function handle(request: Request): Promise<Response> {
+  try {
+    if (!isAuthorizedCronRequest(request, process.env.PROFILE_MEDIA_PURGE_SECRET)) {
       return Response.json({ error: 'Unauthorized' }, { status: 401 });
     }
 

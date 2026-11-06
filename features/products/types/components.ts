@@ -536,13 +536,19 @@ export interface ProductHeroCardProps {
 
 export interface ProductDetailsCardProps {
   product: AdminProductDetail;
-  /** Subdomain of the store: the stock pencil of a product with expiry leads to the batches tab of its detail. */
-  subdomain: string;
   activitySlot?: ReactNode;
+  /**
+   * Subdomain of the store. The stock pencil of a product with expiry leads to the batches tab of
+   * its detail, and it is forwarded to EditProductForm (inline batch section, "Ajustar stock").
+   */
+  subdomain: string;
+  /**
+   * Owner or employee with can_manage_stock: only then are the stock pencils (the total stock of a
+   * simple product, the inline batch section of the edit form) drawn.
+   */
+  canManageStock?: boolean;
   /** The user can edit products: only then are the edit pencils drawn. */
   canEdit: boolean;
-  /** The user can manage stock: only then is the pencil next to the total stock of a simple product drawn. */
-  canManageStock: boolean;
 }
 
 /**
@@ -624,6 +630,8 @@ export interface ProductFormContentProps {
   isEditing?: boolean;
   /** Sum of active ProductBatch quantities for this product — forwarded to OptionsVariantsStep to disable the tracksExpiry switch and power the stock-vs-batches warning. Always 0/undefined in create mode. */
   activeBatchQuantitySum?: number;
+  /** Edit mode: owner or employee with can_manage_stock — shows "Ajustar stock" for existing stock. */
+  canManageStock?: boolean;
   /** Shows only this step (a value of PRODUCT_FORM_STEPS) with Cancel and Save, instead of the stepper. Edit mode only. */
   sectionStep?: number;
   /** Edit mode only: lets the stock of the variants that already have some be adjusted from the form. */
@@ -739,3 +747,4 @@ export interface ProductExpiryToggleProps {
   initialTracksExpiry: boolean;
   initialExpiryAlertDaysOverride: number | null;
 }
+

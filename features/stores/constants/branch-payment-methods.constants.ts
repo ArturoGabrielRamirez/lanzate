@@ -2,6 +2,8 @@ import { OrderPaymentMethod } from '@prisma/client';
 import { Banknote, Building2, Coins, CreditCard, UserCheck } from 'lucide-react';
 import { SiMercadopago } from 'react-icons/si';
 
+import { ACCOUNT_PAYMENT_AVAILABLE } from '@/features/sales/constants/payment-methods';
+
 import type { LucideIcon } from 'lucide-react';
 import type { IconType } from 'react-icons';
 
@@ -16,13 +18,14 @@ export const METHOD_META: Record<OrderPaymentMethod, MethodMeta> = {
     [OrderPaymentMethod.OTHER]: { Icon: Coins, className: 'text-yellow-500' },
 };
 
-// Fixed methods shown in order (OTHER excluded — handled separately as custom)
+// Fixed methods shown in order (OTHER excluded — handled separately as custom;
+// ACCOUNT only while cuenta corriente isn't paused, see ACCOUNT_PAYMENT_AVAILABLE)
 export const FIXED_METHODS: OrderPaymentMethod[] = [
     OrderPaymentMethod.CASH,
     OrderPaymentMethod.CARD,
     OrderPaymentMethod.TRANSFER,
     OrderPaymentMethod.MERCADOPAGO,
-    OrderPaymentMethod.ACCOUNT,
+    ...(ACCOUNT_PAYMENT_AVAILABLE ? [OrderPaymentMethod.ACCOUNT] : []),
 ];
 
 /** A percentage surcharge cannot go above 100 %. */
@@ -56,6 +59,10 @@ export const PAYMENT_METHOD_VALIDATION_KEYS = {
     POS_SHOW_SHARE_BUTTONS_REQUIRED: 'validation.branchPaymentMethod.posShowShareButtons.required',
     POS_SHOW_QR_REQUIRED: 'validation.branchPaymentMethod.posShowQr.required',
     POS_SHOW_BRANDS_REQUIRED: 'validation.branchPaymentMethod.posShowBrands.required',
+    // Payable configuration (M21)
+    TRANSFER_DATA_REQUIRED: 'validation.branchPaymentMethod.transfer.dataRequired',
+    MERCADOPAGO_DATA_REQUIRED: 'validation.branchPaymentMethod.mercadopago.dataRequired',
+    DUPLICATE_METHOD: 'validation.branchPaymentMethod.methods.duplicate',
 } as const;
 
 /**

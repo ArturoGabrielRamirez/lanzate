@@ -47,6 +47,16 @@ export type OfflineSaleWarning =
   | { code: 'PRODUCT_UNAVAILABLE'; productName: string }
   | { code: 'SURCHARGE_DIFFERENCE'; expected: number; charged: number }
   | { code: 'MP_NOT_VERIFIED'; mpPaymentId: string; reason: string }
+  | { code: 'PICKUP_BRANCH_UNAVAILABLE' }
+  | { code: 'CLOCK_AHEAD'; queuedAt: string }
+  /** Units the system didn't have when the sale synced (M6) — the goods already left. */
+  | { code: 'STOCK_SHORT'; productName: string; quantity: number }
+  /** Units other orders had apartadas that this sale took (M6). */
+  | { code: 'RESERVATIONS_UNCOVERED'; productName: string; quantity: number; saleNumbers: string[] }
+  /** A "pagar después" sale while the store has it turned off (M17). */
+  | { code: 'PAY_LATER_NOT_ENABLED' }
+  /** A reservation with no seña while the store has "pagar después" turned off (M17). */
+  | { code: 'RESERVATION_WITHOUT_DEPOSIT' }
 
 export interface ValidatePosPaymentsInput {
   checkoutMode: PosCheckoutMode
@@ -71,12 +81,12 @@ export interface PriceCheckLine {
   listPrice: number
   effectivePrice: number
   quantity: number
-  /** Campaign applied by the server now, or null. */
-  saleEventId: string | null
+  /** Campaigns applied by the server now (empty when none). */
+  saleEventIds: string[]
   /** Unit price the cashier saw — comparison only, never charged. */
   expectedUnitPrice?: number
-  /** Campaign the cashier saw applied to this line, or null/undefined. */
-  expectedSaleEventId?: string | null
+  /** Campaigns the cashier saw applied to this line, if known. */
+  expectedSaleEventIds?: string[]
 }
 
 export interface DetectPriceChangesInput {
@@ -107,7 +117,23 @@ export interface OfflineMoment {
   queuedAt: Date | null
   /** The marker is older than the replay window — campaigns evaluated at now. */
   tooOld: boolean
+  /** The sale's date: queuedAt inside the replay window, otherwise now (M7). */
+  placedAt: Date
+  /** The marker the device sent when it was ahead of the server by more than the tolerance (M7), else null. */
+  clockAheadAt: Date | null
 }
+
+export interface CheckPayLaterAllowedInput {
+  checkoutMode: PosCheckoutMode
+  /** Payments that stand after validatePosPayments (a cash row that covers nothing is gone). */
+  payments: Array<{ amount: number }>
+  payLaterEnabled: boolean
+  /** "Reservas" (M17 resto): off, RESERVED is rejected outright, with or without a seña. */
+  reservationsEnabled: boolean
+}
+
+/** Which "pay later" rule a sale breaks (M17), or null. */
+export type PayLaterViolation = 'PREORDER' | 'UNPAID' | 'RESERVED_WITHOUT_DEPOSIT' | 'RESERVED_DISABLED' | null
 
 export interface CheckPaymentMethodsAllowedInput {
   payments: Array<{ method: string }>

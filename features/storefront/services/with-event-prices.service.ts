@@ -27,8 +27,8 @@ export async function withEventPrices(
             const resolved = prices.get(variant.id);
             return {
                 ...variant,
-                activeEventPrice: resolved?.saleEventId ? resolved.effectivePrice : null,
-                activeEventName: resolved?.saleEventId ? resolved.eventName : null,
+                activeEventPrice: resolved?.eventName ? resolved.effectivePrice : null,
+                activeEventName: resolved?.eventName ?? null,
             };
         }),
     }));

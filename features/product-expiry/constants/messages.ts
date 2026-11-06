@@ -17,6 +17,10 @@ export const PRODUCT_EXPIRY_SUCCESS_MESSAGES = {
   TRACKED_PRODUCTS_FETCHED: 'success.productExpiry.trackedProductsFetched',
   UNTRACKED_PRODUCTS_FETCHED: 'success.productExpiry.untrackedProductsFetched',
   UNTRACKED_COUNT_FETCHED: 'success.productExpiry.untrackedCountFetched',
+  UNTRACKED_STOCK_DECLARED: 'success.productExpiry.untrackedStockDeclared',
+  STOCK_RECONCILED: 'success.productExpiry.stockReconciled',
+  BATCH_ADJUSTMENT_REJECTED: 'success.productExpiry.batchAdjustmentRejected',
+  BATCH_REPORT_WITHDRAWN: 'success.productExpiry.batchReportWithdrawn',
 } as const;
 
 export const PRODUCT_EXPIRY_ERROR_MESSAGES = {
@@ -30,9 +34,17 @@ export const PRODUCT_EXPIRY_ERROR_MESSAGES = {
   CREDITED_QUANTITY_EXCEEDS_BATCH: 'errors.productExpiry.creditedQuantityExceedsBatch',
   PRODUCT_HAS_UNTRACKED_STOCK: 'errors.productExpiry.productHasUntrackedStock',
   PRODUCT_HAS_ACTIVE_BATCHES: 'errors.productExpiry.productHasActiveBatches',
+  UNLIMITED_STOCK_WITH_LOTS: 'errors.productExpiry.unlimitedStockWithLots',
   PRODUCT_NOT_TRACKING_EXPIRY: 'errors.productExpiry.productNotTrackingExpiry',
   CORRECTED_QUANTITY_REQUIRED: 'errors.productExpiry.correctedQuantityRequired',
   CREATE_FAILED: 'errors.productExpiry.createFailed',
   ACTION_FAILED: 'errors.productExpiry.actionFailed',
   OWNER_PENDING_DELETION: 'errors.productExpiry.ownerPendingDeletion',
+  STOCK_LOT_GAP_CHANGED: 'errors.productExpiry.stockLotGapChanged',
+  RESERVED_UNITS_IN_USE: 'errors.productExpiry.reservedUnitsInUse',
+  REPORT_ALREADY_REJECTED: 'errors.productExpiry.reportAlreadyRejected',
+  REJECTION_REASON_REQUIRED: 'errors.productExpiry.rejectionReasonRequired',
+  REPORT_NOT_YOURS: 'errors.productExpiry.reportNotYours',
+  UNTRACKED_QUANTITY_EXCEEDED: 'errors.productExpiry.untrackedQuantityExceeded',
+  RECONCILE_BELOW_RESERVED: 'errors.productExpiry.reconcileBelowReserved',
 } as const;

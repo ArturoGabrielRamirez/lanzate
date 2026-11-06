@@ -125,8 +125,8 @@ describe('Storefront order pricing', () => {
     // The campaign name is saved per order line at sale time (receipt + tracking show it)
     const items = await prisma.orderItem.findMany({ where: { orderId: result.orderId } })
     const created = await prisma.orderEvent.findFirstOrThrow({ where: { orderId: result.orderId, type: 'CREATED' } })
-    const lineCampaigns = (created.metadata as { lineCampaigns: Record<string, { saleEventId: string; name: string }> }).lineCampaigns
-    expect(lineCampaigns[items[0].id]).toEqual({ saleEventId: campaign.id, name: 'Promo 10%' })
+    const lineCampaigns = (created.metadata as { lineCampaigns: Record<string, Array<{ saleEventId: string; name: string }>> }).lineCampaigns
+    expect(lineCampaigns[items[0].id]).toEqual([{ saleEventId: campaign.id, name: 'Promo 10%' }])
   })
 
   it('rejects an order below the minimum without creating it', async () => {

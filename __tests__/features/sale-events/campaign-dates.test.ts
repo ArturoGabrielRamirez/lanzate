@@ -1,18 +1,19 @@
 /**
- * Campaign & Lot Dates Tests (pending item: "la fecha se corre +3h al editar")
+ * Campaign & Lot Dates Tests
  *
- * - The campaign form's datetime-local field shows and reads LOCAL time: an
- *   edit that doesn't touch the dates keeps the same instant (it used to add
- *   the UTC offset on every save — +3h in Argentina).
  * - The flyer (built on the UTC server) shows Argentina's calendar day.
  * - A lot's expiry (a UTC calendar date) is compared with today in Argentina,
  *   not with the server's UTC day (lots used to expire at 21:00 the day before).
+ *
+ * The campaign form's own date fields (start/end, D6) moved to calendar dates
+ * anchored to Argentina server-side — see __tests__/features/global/time-zone.test.ts
+ * and features/sale-events/__tests__/sale-event-schema-values.test.ts. The
+ * datetime-local field this file used to test here doesn't exist anymore.
  */
 
 import { afterAll, beforeAll, describe, expect, it } from 'bun:test'
 
 import { isBatchExpired } from '@/features/product-expiry/utils/plan-batch-movements'
-import { fromDatetimeLocalValue, toDatetimeLocalValue } from '@/features/sale-events/utils/datetime-local'
 import { formatFlyerDateRange } from '@/features/sale-events/utils/format-flyer-date-range'
 
 const originalTz = process.env.TZ
@@ -28,29 +29,6 @@ function inTimeZone(tz: string, fn: () => void) {
 
 afterAll(() => {
   process.env.TZ = originalTz
-})
-
-describe('datetime-local field (campaign form)', () => {
-  it('shows local time: 15:00 UTC is "12:00" in Argentina', () => {
-    inTimeZone('America/Argentina/Buenos_Aires', () => {
-      expect(toDatetimeLocalValue(new Date('2026-11-05T15:00:00Z'))).toBe('2026-11-05T12:00')
-    })
-  })
-
-  it('an untouched edit keeps the same instant (round trip), in Argentina and in UTC', () => {
-    const saved = new Date('2026-11-05T15:00:00Z')
-    for (const tz of ['America/Argentina/Buenos_Aires', 'UTC']) {
-      inTimeZone(tz, () => {
-        expect(fromDatetimeLocalValue(toDatetimeLocalValue(saved))?.toISOString()).toBe(saved.toISOString())
-      })
-    }
-  })
-
-  it('empty values stay empty', () => {
-    expect(toDatetimeLocalValue(undefined)).toBe('')
-    expect(toDatetimeLocalValue('not a date')).toBe('')
-    expect(fromDatetimeLocalValue('')).toBeUndefined()
-  })
 })
 
 describe('flyer date range', () => {

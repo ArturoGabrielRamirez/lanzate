@@ -85,7 +85,7 @@ function makeOrderRow(overrides: Partial<{ id: string; saleNumber: number }> = {
     createdAt: new Date('2026-01-01T10:00:00Z'),
     total: { toNumber: () => 250 },
     currency: 'ARS',
-    lifecycleStatus: 'OPEN',
+    lifecycleStatus: 'OPEN', expiredUnpaid: false,
     branch: { phone: null, name: 'Sucursal Norte' },
   }
 }
@@ -144,7 +144,7 @@ describe('getBuyerOrdersAction — pagination', () => {
     mockPrisma.order.findMany.mockResolvedValue([])
     mockPrisma.order.count.mockResolvedValue(25)
 
-    const result = await getBuyerOrdersAction({ userId: 'u', storeId: 's', page: 2 })
+    const result = await getBuyerOrdersAction({ storeId: 's', page: 2 })
 
     expect(result.hasError).toBe(false)
   })
@@ -216,7 +216,7 @@ describe('BuyerOrdersContainer — state resolution', () => {
         createdAt: '2026-01-01T00:00:00.000Z',
         total: 100,
         currency: 'ARS',
-        lifecycleStatus: 'OPEN',
+        lifecycleStatus: 'OPEN', expiredUnpaid: false,
         branch: { phone: null, name: 'Branch' },
       },
     ])).toBe('list')

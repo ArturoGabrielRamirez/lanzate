@@ -34,10 +34,13 @@ export { BatchAdjustmentType, BatchAdjustmentStatus, BatchHoldStatus } from '@pr
  * (`Number(...)`, `formatShortDate` which accepts `Date | string`), so this
  * is a type-only accommodation, not a behavior change.
  */
-export type SerializableBatchAdjustment = Omit<BatchAdjustment, 'costAmount' | 'createdAt' | 'approvedAt'> & {
+export type SerializableBatchAdjustment = Omit<BatchAdjustment, 'costAmount' | 'createdAt' | 'approvedAt' | 'rejectedAt'> & {
   costAmount: number | BatchAdjustment['costAmount'];
   createdAt: string | BatchAdjustment['createdAt'];
   approvedAt: string | BatchAdjustment['approvedAt'];
+  rejectedAt?: string | BatchAdjustment['rejectedAt'];
+  /** Who rejected or withdrew it, when the caller loaded it (bloque 4). */
+  rejectedBy?: { displayName: string | null; username: string } | null;
 };
 
 // ─── Expiry Status ────────────────────────────────────────────────────────────
@@ -149,6 +152,8 @@ export interface UseReportRowActionsParams {
 export interface UseReportRowActionsResult {
   isPending: boolean;
   isApproved: boolean;
+  /** Rejected or withdrawn — `openViewApproved` opens it read-only too. */
+  isRejected: boolean;
   openEdit: () => void;
   openReview: () => void;
   openViewApproved: () => void;
@@ -280,6 +285,20 @@ export interface ResolveBatchHoldDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
+export interface LotUnderReviewBadgeProps {
+  adjustments?: Array<{ status: string; type: string }> | null;
+}
+
+export interface CloseReportButtonProps {
+  adjustmentId: string;
+  subdomain: string;
+  /** "reject" (approver, reason required) or "withdraw" (the reporter, reason optional). */
+  mode: 'reject' | 'withdraw';
+  disabled?: boolean;
+  /** Called after the report closed — e.g. to close the dialog the button lives in. */
+  onClosed?: () => void;
+}
+
 export interface ViewAdjustmentDialogProps {
   adjustment: SerializableBatchAdjustment;
   subdomain: string;
@@ -393,10 +412,11 @@ export type BatchAdjustmentWithContext = Prisma.BatchAdjustmentGetPayload<{
  * plain number/string. This is the shape components actually receive
  * (recent-reports-dialog.tsx, the /products/expiry/reports table).
  */
-export type SerializableBatchAdjustmentWithContext = Omit<BatchAdjustmentWithContext, 'costAmount' | 'createdAt' | 'approvedAt' | 'batch'> & {
+export type SerializableBatchAdjustmentWithContext = Omit<BatchAdjustmentWithContext, 'costAmount' | 'createdAt' | 'approvedAt' | 'rejectedAt' | 'batch'> & {
   costAmount: number | null;
   createdAt: string;
   approvedAt: string | null;
+  rejectedAt: string | null;
   batch: Omit<BatchAdjustmentWithContext['batch'], 'variant' | 'product'> & {
     variant: (Omit<NonNullable<BatchAdjustmentWithContext['batch']['variant']>, 'price' | 'cost' | 'promotionalPrice'> & {
       price: number;
@@ -462,6 +482,50 @@ export interface ApproveBatchAdjustmentServiceInput {
   newQuantity?: number | null;
 }
 
+/** Closes a pending lot report without applying it (bloque 4): REJECT by an approver, WITHDRAW by its reporter. */
+export interface RejectBatchAdjustmentServiceInput {
+  adjustmentId: string;
+  storeId: string;
+  userId: string;
+  mode: 'REJECT' | 'WITHDRAW';
+  isOwnerOrAdmin: boolean;
+  reason?: string | null;
+}
+
+/** A variant × branch whose stock doesn't match its lots (getStockLotGapsData). */
+export interface StockLotGap {
+  productId: string;
+  variantId: string;
+  branchId: string;
+  branchName: string;
+  /** VariantInventory.quantity */
+  stock: number;
+  /** SUM of its lots with quantity > 0 */
+  lots: number;
+}
+
+/** "Cargar como lote": declares stock without a lot as a lot, without moving stock. */
+export interface DeclareUntrackedStockServiceInput {
+  storeId: string;
+  variantId: string;
+  branchId: string;
+  quantity: number;
+  expiryDate: Date;
+  batchCode?: string | null;
+  createdByUserId: string;
+}
+
+/** "Igualar el stock a los lotes": sets stock to SUM(lots), with a movement. */
+export interface ReconcileStockToLotsServiceInput {
+  storeId: string;
+  variantId: string;
+  branchId: string;
+  /** The stock and lots the user saw — rejected if they changed meanwhile. */
+  expectedStock: number;
+  expectedLots: number;
+  createdByUserId: string;
+}
+
 export interface CreateBatchServiceInput {
   storeId: string;
   productId: string;
@@ -471,6 +535,8 @@ export interface CreateBatchServiceInput {
   quantity: number;
   expiryDate: Date;
   receivedAt: Date;
+  /** Who created it — recorded on the stock movement (A10). */
+  createdByUserId?: string | null;
 }
 
 export interface GetBatchesByProductServiceInput {
@@ -518,6 +584,8 @@ export interface ResolveBatchHoldServiceInput {
   storeId: string;
   isOwnerOrAdmin: boolean;
   creditedQuantity?: number | null;
+  /** Who resolved it — recorded on the stock movement (A10). */
+  resolvedByUserId?: string | null;
 }
 
 export interface EnableExpiryTrackingServiceInput {
@@ -557,10 +625,14 @@ export interface DeductBatchInventoryFifoParams {
   orderItemId: string | null;
   /** Good (not expired) units this sale may take — the rest cover other orders' reservations. */
   goodCap?: number;
+  /** Units of stock without a lot at this variant × branch, taken before expired lots (M9). */
+  untracked?: number;
   tx: PrismaTransactionClient;
 }
 
 export interface DeductBatchInventoryFifoResult {
+  /** Units taken from stock without a lot (after the good lots, before expired ones — M9). */
+  fromUntracked: number;
   /** Units taken from expired lots (only after the good ones ran out). */
   fromExpired: number;
   /** Units the lots couldn't cover (data already out of sync) — stock was still deducted. */
@@ -570,6 +642,8 @@ export interface DeductBatchInventoryFifoResult {
 export interface RestockBatchInventoryParams {
   orderItemId: string;
   quantity: number;
+  /** Only refill lots currently at this branch (the branch the stock goes back to). */
+  branchId?: string;
   tx: PrismaTransactionClient;
 }
 
@@ -584,6 +658,8 @@ export interface PlanBatchDeductionInput {
   batches: BatchForDeduction[];
   quantity: number;
   goodCap?: number;
+  /** Units of stock without a lot, taken after the good lots and before expired ones (M9). */
+  untracked?: number;
   today?: Date;
 }
 
@@ -595,6 +671,7 @@ export interface BatchDeductionAllocation {
 
 export interface BatchDeductionPlan {
   allocations: BatchDeductionAllocation[];
+  fromUntracked: number;
   fromExpired: number;
   missing: number;
 }
@@ -648,6 +725,26 @@ export interface TrackedProductRow {
   worstStatus: ExpiryStatus;
   batches: TrackedBatchSubRow[];
   expiryAlertDaysOverride: number | null;
+  /** Variant × branch where stock and lots don't match (bloque 2). */
+  stockGaps: StockLotGapRow[];
+}
+
+/** A stock ↔ lots gap ready to show: `variantLabel` is null for a product with one variant. */
+export interface StockLotGapRow extends StockLotGap {
+  variantLabel: string | null;
+}
+
+export interface StockLotGapsPanelProps {
+  gaps: StockLotGapRow[];
+  subdomain: string;
+  canManageStock: boolean;
+}
+
+export interface StockLotGapDialogProps {
+  gap: StockLotGapRow;
+  subdomain: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
 }
 
 /** One row per product in the untracked products panel */
@@ -664,6 +761,7 @@ export interface TrackedProductCardRowProps {
   product: TrackedProductRow;
   subdomain: string;
   isOwnerOrAdmin: boolean;
+  canManageStock: boolean;
   onAddBatch: (product: TrackedProductRow) => void;
 }
 
@@ -685,6 +783,8 @@ export interface ExpiryTrackedSectionProps {
   storeId: string;
   subdomain: string;
   isOwnerOrAdmin: boolean;
+  /** Can fix stock ↔ lots gaps (can_manage_stock or owner). */
+  canManageStock: boolean;
   /** Reports waiting for approval, shown on the "Reportes" button. */
   pendingCount?: number;
 }

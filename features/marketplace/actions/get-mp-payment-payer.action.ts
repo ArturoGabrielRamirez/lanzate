@@ -6,8 +6,8 @@ import { actionWrapper } from '@/features/global/utils/action-wrapper'
 import { formatSuccess } from '@/features/global/utils/format-response'
 import { MARKETPLACE_ERROR_MESSAGES } from '@/features/marketplace/constants/messages'
 import { getMpPaymentPayerService, type MpPaymentPayer } from '@/features/marketplace/services/get-mp-payment-payer.service'
-import { getOrderStoreIdData } from '@/features/sales/data'
 import { ORDER_ERROR_MESSAGES } from '@/features/sales/constants/messages'
+import { getOrderStoreIdData } from '@/features/sales/data'
 import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service'
 
 export async function getMpPaymentPayerAction(

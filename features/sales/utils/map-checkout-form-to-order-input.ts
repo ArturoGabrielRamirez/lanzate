@@ -21,7 +21,6 @@ export function mapCheckoutFormToOrderInput({
     customerEmail,
     customerPhone,
     notes,
-    quoteExpiresAt,
   } = formState
 
   const orderInput: PosOrderInput = {
@@ -37,7 +36,7 @@ export function mapCheckoutFormToOrderInput({
       price: item.price,
       // What the cashier saw — the server compares it, never charges it
       expectedUnitPrice: item.eventPrice ?? item.price,
-      expectedSaleEventId: item.saleEventId ?? null,
+      expectedSaleEventIds: item.saleEventIds ?? [],
     })),
     expectedTotal,
   }
@@ -83,11 +82,6 @@ export function mapCheckoutFormToOrderInput({
       ...(deliveryAddress.zipCode.trim() && { zipCode: deliveryAddress.zipCode.trim() }),
       ...(deliveryAddress.notes.trim() && { notes: deliveryAddress.notes.trim() }),
     }
-  }
-
-  // Quote expiry
-  if (checkoutMode === 'QUOTE' && quoteExpiresAt) {
-    orderInput.quoteExpiresAt = new Date(quoteExpiresAt).toISOString()
   }
 
   return orderInput

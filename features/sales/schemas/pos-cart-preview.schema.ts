@@ -7,7 +7,6 @@
 
 import * as yup from 'yup'
 
-const CHECKOUT_MODES = ['PAID', 'UNPAID', 'RESERVED', 'PREORDER', 'QUOTE'] as const
 const FULFILLMENT_TYPES = ['PICKUP', 'DELIVERY'] as const
 
 export const previewPosCartSchema = yup.object({
@@ -24,7 +23,6 @@ export const previewPosCartSchema = yup.object({
     )
     .required(),
   fulfillmentType: yup.mixed<(typeof FULFILLMENT_TYPES)[number]>().oneOf(FULFILLMENT_TYPES).required(),
-  checkoutMode: yup.mixed<(typeof CHECKOUT_MODES)[number]>().oneOf(CHECKOUT_MODES).required(),
 })
 
 export const getPosVariantPricesSchema = yup.object({

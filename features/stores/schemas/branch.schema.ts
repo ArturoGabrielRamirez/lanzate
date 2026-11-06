@@ -7,6 +7,7 @@ export const BRANCH_VALIDATION_KEYS = {
     PHONE_MAX: 'validation.branch.phone.max',
     EMAIL_FORMAT: 'validation.branch.email.format',
     ADDRESS_MAX: 'validation.branch.address.max',
+    FULFILLMENT_REQUIRED: 'validation.branch.fulfillment.required',
 } as const;
 
 export const branchBasicInfoSchema = yup.object({
@@ -43,6 +44,8 @@ export const branchAddressSchema = yup.object({
         .default(null),
 });
 
+// Every branch takes orders somehow (M25): pickup, delivery or both. Selling
+// at the branch's own POS counter doesn't depend on either.
 export const branchFulfillmentSchema = yup.object({
     supportsDelivery: yup.boolean().default(true),
     supportsPickup: yup.boolean().default(true),
@@ -58,6 +61,9 @@ export const branchFulfillmentSchema = yup.object({
         .nullable()
         .transform((value, original) => (original === '' || original === null ? null : value))
         .default(null),
+}).test('branch-fulfillment-required', BRANCH_VALIDATION_KEYS.FULFILLMENT_REQUIRED, function (value) {
+    if (!value || value.supportsPickup !== false || value.supportsDelivery !== false) return true;
+    return this.createError({ path: 'supportsPickup' });
 });
 
 /**

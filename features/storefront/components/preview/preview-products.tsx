@@ -24,6 +24,7 @@ export function PreviewProducts() {
                 <StorefrontProductGrid
                     products={PREVIEW_MOCK_PRODUCTS}
                     storeSubdomain="preview"
+                    liveStock={false}
                 />
             </div>
         </section>

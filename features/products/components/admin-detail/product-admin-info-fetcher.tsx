@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 
+import { requireAuth } from "@/features/auth/utils";
 import { notFoundOrThrow } from "@/features/global/utils/not-found-or-throw";
 import { getProductAdminDetailAction } from "@/features/products/actions/get-product-admin-detail.action";
 import { ProductAdminTimelineFetcher } from "@/features/products/components/admin-detail/product-admin-timeline-fetcher";

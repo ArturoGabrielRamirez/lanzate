@@ -11,11 +11,17 @@
  * - resolveOfflineMoment: validates the offline marker and decides the moment
  *   campaigns are evaluated at (72 h cap).
  * - checkPaymentMethodsAllowed: same enabled-methods rule as the POS screen.
+ * - checkPayLaterAllowed: "Envíos/retiros sin pago" off → no UNPAID sale and no
+ *   reservation without a seña; PREORDER never (M17).
+ * - posOrderSchema: QUOTE (presupuesto) is no longer an accepted checkout mode.
  */
 
 import { describe, expect, it } from 'bun:test'
 
-import { ORDER_ERROR_MESSAGES } from '@/features/sales/constants/messages'
+import { ORDER_ERROR_MESSAGES, ORDER_VALIDATION_MESSAGES } from '@/features/sales/constants/messages'
+import { ACCOUNT_PAYMENT_AVAILABLE } from '@/features/sales/constants/payment-methods'
+import { posOrderSchema } from '@/features/sales/schemas/order-creation.schema'
+import { checkPayLaterAllowed } from '@/features/sales/utils/check-pay-later-allowed'
 import { checkPaymentMethodsAllowed } from '@/features/sales/utils/check-payment-methods-allowed'
 import { detectPriceChanges } from '@/features/sales/utils/detect-price-changes'
 import { getCashChange } from '@/features/sales/utils/payment-metadata.utils'
@@ -130,9 +136,8 @@ describe('validatePosPayments — deposits, pre-orders and unpaid', () => {
     )
   })
 
-  it('ignores payments for unpaid sales and quotes', () => {
+  it('ignores payments for unpaid sales', () => {
     expect(validatePosPayments({ checkoutMode: 'UNPAID', total: 800, payments: [{ method: 'CASH', amount: 800 }], offline: false }).payments).toEqual([])
-    expect(validatePosPayments({ checkoutMode: 'QUOTE', total: 800, payments: [{ method: 'CASH', amount: 800 }], offline: false }).payments).toEqual([])
   })
 })
 
@@ -151,7 +156,7 @@ describe('validatePosPayments — offline replay', () => {
 })
 
 describe('detectPriceChanges', () => {
-  const line = { key: 'v1', productName: 'Remera básica', listPrice: 1000, effectivePrice: 1000, quantity: 1, saleEventId: null }
+  const line = { key: 'v1', productName: 'Remera básica', listPrice: 1000, effectivePrice: 1000, quantity: 1, saleEventIds: [] as string[] }
 
   it('reports nothing when the cashier sent no expectations', () => {
     expect(detectPriceChanges({ lines: [line], total: 1000 })).toEqual({ kind: null, differences: [] })
@@ -162,9 +167,27 @@ describe('detectPriceChanges', () => {
   })
 
   it('reports PROMO_ENDED when a line lost the campaign the cashier saw', () => {
-    const result = detectPriceChanges({ lines: [{ ...line, expectedUnitPrice: 800, expectedSaleEventId: 'e-20' }], expectedTotal: 800, total: 1000 })
+    const result = detectPriceChanges({ lines: [{ ...line, expectedUnitPrice: 800, expectedSaleEventIds: ['e-20'] }], expectedTotal: 800, total: 1000 })
     expect(result.kind).toBe('PROMO_ENDED')
     expect(result.differences).toEqual([{ key: 'v1', productName: 'Remera básica', expected: 800, charged: 1000 }])
+  })
+
+  it('reports PROMO_ENDED when one of two chained campaigns ended (D1)', () => {
+    const result = detectPriceChanges({
+      lines: [{ ...line, effectivePrice: 800, saleEventIds: ['e-20'], expectedUnitPrice: 720, expectedSaleEventIds: ['e-10', 'e-20'] }],
+      expectedTotal: 720,
+      total: 800,
+    })
+    expect(result.kind).toBe('PROMO_ENDED')
+  })
+
+  it('reports PRICES_CHANGED, not PROMO_ENDED, when a new campaign lowered the price', () => {
+    const result = detectPriceChanges({
+      lines: [{ ...line, effectivePrice: 720, saleEventIds: ['e-10', 'e-20'], expectedUnitPrice: 800, expectedSaleEventIds: ['e-20'] }],
+      expectedTotal: 800,
+      total: 720,
+    })
+    expect(result.kind).toBe('PRICES_CHANGED')
   })
 
   it('reports PRICES_CHANGED when the list price changed', () => {
@@ -182,22 +205,42 @@ describe('resolveOfflineMoment', () => {
   const now = new Date('2026-10-25T12:00:00Z')
 
   it('is a normal sale without the marker', () => {
-    expect(resolveOfflineMoment(undefined, now)).toEqual({ offline: false, at: now, queuedAt: null, tooOld: false })
+    expect(resolveOfflineMoment(undefined, now)).toEqual({
+      offline: false, at: now, placedAt: now, queuedAt: null, tooOld: false, clockAheadAt: null,
+    })
   })
 
-  it('evaluates at the queued moment when it is recent', () => {
-    const queued = '2026-10-24T23:58:00Z'
-    expect(resolveOfflineMoment(queued, now)).toEqual({ offline: true, at: new Date(queued), queuedAt: new Date(queued), tooOld: false })
+  it('evaluates and dates the sale at the queued moment when it is recent', () => {
+    const queued = new Date('2026-10-24T23:58:00Z')
+    expect(resolveOfflineMoment(queued.toISOString(), now)).toEqual({
+      offline: true, at: queued, placedAt: queued, queuedAt: queued, tooOld: false, clockAheadAt: null,
+    })
   })
 
-  it('falls back to now for a marker older than 72 h', () => {
-    const result = resolveOfflineMoment('2026-10-20T12:00:00Z', now)
-    expect(result).toEqual({ offline: true, at: now, queuedAt: new Date('2026-10-20T12:00:00Z'), tooOld: true })
+  it('evaluates and dates a marker older than 72 h at now, keeping the device moment (M7)', () => {
+    const queued = new Date('2026-10-22T11:59:00Z')
+    expect(resolveOfflineMoment(queued.toISOString(), now)).toEqual({
+      offline: true, at: now, placedAt: now, queuedAt: queued, tooOld: true, clockAheadAt: null,
+    })
   })
 
-  it('falls back to now for a future or invalid marker', () => {
-    expect(resolveOfflineMoment('2026-10-26T12:00:00Z', now)).toEqual({ offline: true, at: now, queuedAt: null, tooOld: false })
-    expect(resolveOfflineMoment('not-a-date', now)).toEqual({ offline: true, at: now, queuedAt: null, tooOld: false })
+  it('takes a clock up to 5 minutes ahead as now', () => {
+    expect(resolveOfflineMoment('2026-10-25T12:03:00Z', now)).toEqual({
+      offline: true, at: now, placedAt: now, queuedAt: now, tooOld: false, clockAheadAt: null,
+    })
+  })
+
+  it('flags a clock further ahead and dates the sale now (M7)', () => {
+    const ahead = new Date('2026-10-25T12:10:00Z')
+    expect(resolveOfflineMoment(ahead.toISOString(), now)).toEqual({
+      offline: true, at: now, placedAt: now, queuedAt: null, tooOld: false, clockAheadAt: ahead,
+    })
+  })
+
+  it('falls back to now for an invalid marker (the schema rejects it first)', () => {
+    expect(resolveOfflineMoment('not-a-date', now)).toEqual({
+      offline: true, at: now, placedAt: now, queuedAt: null, tooOld: false, clockAheadAt: null,
+    })
   })
 })
 
@@ -218,7 +261,13 @@ describe('checkPaymentMethodsAllowed', () => {
 
   it('rejects ACCOUNT when fiado is disabled', () => {
     expect(checkPaymentMethodsAllowed({ payments: [{ method: 'ACCOUNT' }], branchMethods: methods, fiadoEnabled: false, multiplePaymentsEnabled: false })).toBe('ACCOUNT')
-    expect(checkPaymentMethodsAllowed({ payments: [{ method: 'ACCOUNT' }], branchMethods: methods, fiadoEnabled: true, multiplePaymentsEnabled: false })).toBeNull()
+    expect(checkPaymentMethodsAllowed({ payments: [{ method: 'ACCOUNT' }], branchMethods: methods, fiadoEnabled: true, multiplePaymentsEnabled: false }))
+      .toBe(ACCOUNT_PAYMENT_AVAILABLE ? null : 'ACCOUNT')
+  })
+
+  it('rejects ACCOUNT even with fiado on while cuenta corriente is paused', () => {
+    if (ACCOUNT_PAYMENT_AVAILABLE) return
+    expect(checkPaymentMethodsAllowed({ payments: [{ method: 'ACCOUNT' }], branchMethods: methods, fiadoEnabled: true, multiplePaymentsEnabled: false })).toBe('ACCOUNT')
   })
 
   it('rejects several payments when multiple payments are disabled', () => {
@@ -228,6 +277,53 @@ describe('checkPaymentMethodsAllowed', () => {
 
   it('rejects everything when the branch has no methods configured', () => {
     expect(checkPaymentMethodsAllowed({ payments: [{ method: 'CASH' }], branchMethods: [], fiadoEnabled: false, multiplePaymentsEnabled: false })).toBe('CASH')
+  })
+})
+
+describe('checkPayLaterAllowed (M17)', () => {
+  it('allows every mode but PREORDER while "pagar después" is on', () => {
+    for (const checkoutMode of ['PAID', 'UNPAID', 'RESERVED'] as const) {
+      expect(checkPayLaterAllowed({ checkoutMode, payments: [], payLaterEnabled: true, reservationsEnabled: true })).toBeNull()
+    }
+  })
+
+  it('rejects PREORDER whatever the settings say', () => {
+    expect(checkPayLaterAllowed({ checkoutMode: 'PREORDER', payments: [{ amount: 100 }], payLaterEnabled: true, reservationsEnabled: true })).toBe('PREORDER')
+    expect(checkPayLaterAllowed({ checkoutMode: 'PREORDER', payments: [], payLaterEnabled: false, reservationsEnabled: false })).toBe('PREORDER')
+  })
+
+  it('rejects UNPAID while "pagar después" is off', () => {
+    expect(checkPayLaterAllowed({ checkoutMode: 'UNPAID', payments: [], payLaterEnabled: false, reservationsEnabled: true })).toBe('UNPAID')
+  })
+
+  it('a reservation needs a seña while "pagar después" is off', () => {
+    expect(checkPayLaterAllowed({ checkoutMode: 'RESERVED', payments: [], payLaterEnabled: false, reservationsEnabled: true })).toBe('RESERVED_WITHOUT_DEPOSIT')
+    expect(checkPayLaterAllowed({ checkoutMode: 'RESERVED', payments: [{ amount: 0 }], payLaterEnabled: false, reservationsEnabled: true })).toBe('RESERVED_WITHOUT_DEPOSIT')
+    expect(checkPayLaterAllowed({ checkoutMode: 'RESERVED', payments: [{ amount: 0.01 }], payLaterEnabled: false, reservationsEnabled: true })).toBeNull()
+  })
+
+  it('a paid sale is never affected', () => {
+    expect(checkPayLaterAllowed({ checkoutMode: 'PAID', payments: [{ amount: 800 }], payLaterEnabled: false, reservationsEnabled: false })).toBeNull()
+  })
+})
+
+describe('checkPayLaterAllowed — "Reservas" off (M17 resto)', () => {
+  it('rejects RESERVED outright, with a seña or without one', () => {
+    expect(checkPayLaterAllowed({ checkoutMode: 'RESERVED', payments: [], payLaterEnabled: true, reservationsEnabled: false })).toBe('RESERVED_DISABLED')
+    expect(checkPayLaterAllowed({ checkoutMode: 'RESERVED', payments: [{ amount: 500 }], payLaterEnabled: true, reservationsEnabled: false })).toBe('RESERVED_DISABLED')
+  })
+
+  it('wins over "pagar después" being on: a seña does not save it', () => {
+    expect(checkPayLaterAllowed({ checkoutMode: 'RESERVED', payments: [{ amount: 500 }], payLaterEnabled: true, reservationsEnabled: false })).toBe('RESERVED_DISABLED')
+  })
+
+  it('PREORDER is still checked first', () => {
+    expect(checkPayLaterAllowed({ checkoutMode: 'PREORDER', payments: [], payLaterEnabled: true, reservationsEnabled: false })).toBe('PREORDER')
+  })
+
+  it('does not affect PAID or UNPAID', () => {
+    expect(checkPayLaterAllowed({ checkoutMode: 'PAID', payments: [{ amount: 800 }], payLaterEnabled: true, reservationsEnabled: false })).toBeNull()
+    expect(checkPayLaterAllowed({ checkoutMode: 'UNPAID', payments: [], payLaterEnabled: true, reservationsEnabled: false })).toBeNull()
   })
 })
 
@@ -242,5 +338,14 @@ describe('getCashChange (receipt)', () => {
 
   it('is 0 without cash change', () => {
     expect(getCashChange([{ method: 'CARD', amount: 800 }], 800)).toBe(0)
+  })
+})
+
+describe('posOrderSchema — checkout mode', () => {
+  it('rejects QUOTE, which the POS no longer offers', async () => {
+    await expect(posOrderSchema.validateAt('checkoutMode', { checkoutMode: 'QUOTE' })).rejects.toThrow(
+      ORDER_VALIDATION_MESSAGES.CHECKOUT_MODE_INVALID,
+    )
+    await expect(posOrderSchema.validateAt('checkoutMode', { checkoutMode: 'PAID' })).resolves.toBe('PAID')
   })
 })

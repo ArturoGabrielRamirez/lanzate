@@ -59,6 +59,7 @@ export default async function ProductsExpiryPage({
 
   const storeId = accessContext.store.id;
   const isOwnerOrAdmin = accessContext.isOwner || accessContext.permissions.can_approve_batch_adjustments;
+  const expiryPermissions = getExpiryPermissions(accessContext);
 
   const [trackedResult, untrackedCountResult, pendingReportsResult, t] = await Promise.all([
     getTrackedExpiryProductsAction(subdomain),
@@ -75,7 +76,7 @@ export default async function ProductsExpiryPage({
   return (
     <ContainerInner className="grow flex flex-col gap-6">
       <section className="flex flex-col gap-3">
-        <ExpiryPermissionsProvider {...getExpiryPermissions(accessContext)}>
+        <ExpiryPermissionsProvider {...expiryPermissions} currentUserId={dbUser.id}>
           <ExpiryPendingReportsNotice
             count={pendingReportsCount}
             subdomain={subdomain}
@@ -86,6 +87,7 @@ export default async function ProductsExpiryPage({
             storeId={storeId}
             subdomain={subdomain}
             isOwnerOrAdmin={isOwnerOrAdmin}
+            canManageStock={expiryPermissions.canReport}
             pendingCount={pendingReportsCount}
           />
         </ExpiryPermissionsProvider>

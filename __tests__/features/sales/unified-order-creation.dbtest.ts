@@ -72,7 +72,8 @@ function onlineOrder(items: CreateStorefrontOrderInput['items'], overrides: Part
     items,
     fulfillment: { type: 'PICKUP' },
     customerName: 'Comprador',
-    customerEmail: 'comprador@example.com',
+    // A new buyer each time: block 3 allows 3 unpaid online orders per email
+    customerEmail: `comprador-${crypto.randomUUID()}@example.com`,
     ...overrides,
   }
 }

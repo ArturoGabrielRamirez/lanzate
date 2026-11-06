@@ -7,7 +7,8 @@ export async function getStorefrontBranchesData(
   cartItems: BranchCartItem[]
 ): Promise<StorefrontBranch[]> {
   const branches = await prisma.branch.findMany({
-    where: { storeId, deletedAt: null },
+    // A branch takes orders by pickup or delivery; one with neither (blocked by the branch form since M25) isn't offered
+    where: { storeId, deletedAt: null, OR: [{ supportsPickup: true }, { supportsDelivery: true }] },
     orderBy: [{ isMain: 'desc' }, { createdAt: 'asc' }],
     select: {
       id: true,

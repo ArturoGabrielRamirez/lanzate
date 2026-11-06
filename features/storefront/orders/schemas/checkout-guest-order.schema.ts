@@ -19,6 +19,8 @@ const checkoutOrderItemSchema = yup.object({
   quantity: yup.number().required().integer().min(1),
   // What the buyer saw in the summary — compared by the server, never charged
   expectedUnitPrice: yup.number().min(0).optional(),
+  expectedSaleEventIds: yup.array().of(yup.string().required()).optional(),
+  // Legacy single-campaign form — carts built before D1
   expectedSaleEventId: yup.string().nullable().optional(),
 })
 
@@ -76,6 +78,8 @@ export const checkoutGuestOrderSchema = yup.object({
   fulfillment: checkoutGuestFulfillmentSchema.required(),
   // Total the buyer saw in the summary — compared by the server, never charged
   expectedTotal: yup.number().min(0).optional(),
+  // Surcharge of the chosen method the buyer saw — compared by the server, never charged (M22)
+  expectedSurchargeTotal: yup.number().min(0).optional(),
 
   // Payment method the buyer chose — its surcharge goes into the total (point 14)
   paymentMethodId: yup.string().required(),

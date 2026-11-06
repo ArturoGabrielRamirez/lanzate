@@ -40,6 +40,7 @@ function createBranch(overrides: Partial<Branch> = {}): Branch {
   return {
     id: 'branch-1',
     name: 'Downtown',
+    stockMovedToBranchId: null,
     phone: null,
     email: null,
     address: null,
@@ -71,6 +72,7 @@ describe('branch detail timeline utilities', () => {
           paymentStatus: 'UNPAID',
           createdAt: '2026-04-30T09:15:00.000Z',
           itemCount: 1,
+          pickupFromBranchName: null,
         },
         {
           id: 'order-2',
@@ -82,6 +84,7 @@ describe('branch detail timeline utilities', () => {
           paymentStatus: 'PAID',
           createdAt: '2026-04-30T09:45:00.000Z',
           itemCount: 2,
+          pickupFromBranchName: null,
         },
       ],
       {

@@ -20,9 +20,9 @@ import type { BuyerOrdersContainerProps } from '@/features/storefront/types/buye
 
 const sfMutedText = { color: 'color-mix(in srgb, var(--sf-text) 60%, transparent)' }
 
-export async function BuyerOrdersContainer({ storeId, subdomain, userId }: BuyerOrdersContainerProps) {
+export async function BuyerOrdersContainer({ storeId, subdomain }: BuyerOrdersContainerProps) {
   const t = await getTranslations('storefront.myOrders')
-  const result = await getBuyerOrdersAction({ userId, storeId, page: 1 })
+  const result = await getBuyerOrdersAction({ storeId, page: 1 })
 
   if (result.hasError) {
     return (
@@ -54,7 +54,6 @@ export async function BuyerOrdersContainer({ storeId, subdomain, userId }: Buyer
     <BuyerOrdersList
       initialOrders={orders}
       total={total}
-      userId={userId}
       storeId={storeId}
       subdomain={subdomain}
     />

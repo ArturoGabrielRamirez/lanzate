@@ -85,6 +85,7 @@ describe('ExpiryReportsFilters', () => {
     expect(screen.getByText('Tipo')).toBeDefined();
     expect(screen.getByRole('button', { name: 'Pendientes (4)' })).toBeDefined();
     expect(screen.getByRole('button', { name: 'Aprobados' })).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Rechazados' })).toBeDefined();
     expect(screen.getByRole('button', { name: 'Todos' }).getAttribute('aria-pressed')).toBe('true');
   });
 
@@ -106,6 +107,7 @@ describe('ExpiryReportsFilters', () => {
 
 const pending = { id: 'a1', status: 'PENDING', type: 'PERDIDA_TOTAL' } as never;
 const approved = { id: 'a1', status: 'APPROVED', type: 'PERDIDA_TOTAL' } as never;
+const rejected = { id: 'a1', status: 'REJECTED', type: 'PERDIDA_TOTAL' } as never;
 const batch = { id: 'b1', quantity: 5, variant: null, product: { variants: [] } } as never;
 
 function renderActions(adjustment: never, permissions: { canReport: boolean; canApprove: boolean }) {
@@ -140,6 +142,12 @@ describe('ReportRowActions', () => {
     renderActions(pending, { canReport: true, canApprove: true });
 
     expect(screen.getByRole('button', { name: 'Revisar y aprobar' }).textContent).toBe('');
+  });
+
+  it('lets anyone open a rejected or withdrawn report, as "Ver reporte cerrado"', () => {
+    renderActions(rejected, { canReport: false, canApprove: false });
+
+    expect(screen.getByRole('button', { name: 'Ver reporte cerrado' })).toBeDefined();
   });
 
   it('lets anyone see an approved report', () => {

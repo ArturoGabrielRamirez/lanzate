@@ -245,7 +245,7 @@ describe('pricing campaigns by variant', () => {
     expect(prices.get(rojoM)?.effectivePrice).toBe(800)
     expect(prices.get(rojoM)?.eventName).toBe('Rojo 20%')
     expect(prices.get(azulM)?.effectivePrice).toBe(1000)
-    expect(prices.get(azulM)?.saleEventId).toBeNull()
+    expect(prices.get(azulM)?.saleEventIds).toEqual([])
   })
 
   it('charges the POS sale per variant and records the campaign only on that line', async () => {
@@ -269,8 +269,8 @@ describe('pricing campaigns by variant', () => {
     expect(azulLine.price.toNumber()).toBe(1000)
 
     const created = await prisma.orderEvent.findFirstOrThrow({ where: { orderId: result.orderId, type: 'CREATED' } })
-    const lineCampaigns = (created.metadata as { lineCampaigns: Record<string, { saleEventId: string; name: string }> }).lineCampaigns
-    expect(lineCampaigns[rojoLine.id]).toEqual({ saleEventId: event.id, name: 'Rojo 20%' })
+    const lineCampaigns = (created.metadata as { lineCampaigns: Record<string, Array<{ saleEventId: string; name: string }>> }).lineCampaigns
+    expect(lineCampaigns[rojoLine.id]).toEqual([{ saleEventId: event.id, name: 'Rojo 20%' }])
     expect(lineCampaigns[azulLine.id]).toBeUndefined()
   })
 

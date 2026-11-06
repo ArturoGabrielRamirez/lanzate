@@ -1,7 +1,9 @@
+import type { PrismaTransactionClient } from '@/features/global/types';
 import { PRODUCT_EXPIRY_ERROR_MESSAGES } from '@/features/product-expiry/constants/messages';
 import { getActiveBatchQuantitySumData } from '@/features/product-expiry/data/get-active-batch-quantity-sum.data';
 import { hasUndeclaredStockData } from '@/features/product-expiry/data/has-undeclared-stock.data';
 import { LOW_STOCK_DEFAULT_THRESHOLD } from '@/features/products/constants';
+import { UNLIMITED_STOCK_MOVEMENT_REASON } from '@/features/products/constants/stock-adjustment.constants';
 import { archiveOrDeleteVariantData } from '@/features/products/data/archive-or-delete-variant.data';
 import type { UpdateFullProductInput, ProductWithAllRelations } from '@/features/products/types/product.types';
 import { findExistingVariant } from '@/features/products/utils/find-existing-variant';
@@ -10,14 +12,50 @@ import { resolveVariantStockWrite } from '@/features/products/utils/resolve-vari
 import { prisma } from '@/lib/prisma';
 
 /**
+ * Units a product (or one variant) still holds, in stock rows or in lotes.
+ *
+ * Guards "Stock ilimitado" on products that track expiry: the stock of those
+ * lives in lotes, and going unlimited would drop the stock rows and leave the
+ * lotes frozen (untracked sales never deduct). The form already locks the
+ * switch; this is the server side. A variant with nothing left can still go
+ * unlimited — the create form allows unlimited variants in expiry products.
+ */
+async function hasUnitsInStockOrLots(
+    tx: PrismaTransactionClient,
+    where: { productId: string } | { variantId: string },
+): Promise<boolean> {
+    const lots = await tx.productBatch.aggregate({
+        where: { ...where, quantity: { gt: 0 } },
+        _sum: { quantity: true },
+    });
+    if ((lots._sum.quantity ?? 0) > 0) return true;
+
+    const stock = await tx.variantInventory.aggregate({
+        where: {
+            quantity: { gt: 0 },
+            variant: 'productId' in where ? { productId: where.productId } : { id: where.variantId },
+        },
+        _sum: { quantity: true },
+    });
+    return (stock._sum.quantity ?? 0) > 0;
+}
+
+/**
  * Update Full Product Data Function
  *
  * Updates a product and all its related data (variants, attributes, images, digital info)
  * within a single database transaction.
+ *
+ * Never rewrites stock a variant already has: per-branch stock changes only
+ * through "Ajustar stock" (adjustInventoryService) or lotes. This save can
+ * only set initial stock where there is none (see the inventory block below).
+ *
+ * @param actorUserId - recorded on the inventory movements this save writes
  */
 export async function updateFullProductData(
     productId: string,
-    input: UpdateFullProductInput
+    input: UpdateFullProductInput,
+    actorUserId: string | null = null
 ): Promise<ProductWithAllRelations> {
     await prisma.$transaction(async (tx) => {
         // 1. Update basic info if provided
@@ -43,6 +81,18 @@ export async function updateFullProductData(
                             throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.PRODUCT_HAS_ACTIVE_BATCHES);
                         }
                     }
+                }
+            }
+
+            // "Stock ilimitado" for the whole product while it tracks expiry
+            // (sales-full-audit-2026-10-28.md, M14) — see hasUnitsInStockOrLots
+            if (input.basicInfo.trackInventory === false) {
+                const finalTracksExpiry = input.basicInfo.tracksExpiry ?? (await tx.product.findUnique({
+                    where: { id: productId },
+                    select: { tracksExpiry: true },
+                }))?.tracksExpiry ?? false;
+                if (finalTracksExpiry && await hasUnitsInStockOrLots(tx, { productId })) {
+                    throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.UNLIMITED_STOCK_WITH_LOTS);
                 }
             }
 
@@ -114,11 +164,14 @@ export async function updateFullProductData(
         // orphaned them (variantId → null, invisible to FEFO deduction from
         // then on). See docs/product-edit-variants.md (hallazgos 1-2).
         if (input.variants) {
-            // Get storeId to find main branch for initialStock (mirrors create flow)
+            // storeId to find the main branch for initialStock (mirrors create
+            // flow); tracksExpiry — final value of this save — because stock of
+            // those products only ever comes from lotes
             const productRecord = await tx.product.findUnique({
                 where: { id: productId },
-                select: { storeId: true },
+                select: { storeId: true, tracksExpiry: true },
             });
+            const stockFromLotsOnly = productRecord?.tracksExpiry ?? false;
 
             // Snapshot of the product's currently-active variants, before any
             // change in this save — used both to match incoming variants to
@@ -126,7 +179,14 @@ export async function updateFullProductData(
             // variants the merchant removed from the form.
             const existingVariants = await tx.productVariant.findMany({
                 where: { productId, deletedAt: null },
-                select: { id: true, sku: true, inventory: { select: { branchId: true, quantity: true, lowStockThreshold: true } } },
+                select: {
+                    id: true,
+                    sku: true,
+                    inventory: {
+                        where: { branch: { deletedAt: null } },
+                        select: { branchId: true, quantity: true, lowStockThreshold: true },
+                    },
+                },
             });
             const existingById = new Map(existingVariants.map((v) => [v.id, v]));
             const existingBySku = new Map(existingVariants.map((v) => [v.sku, v]));
@@ -183,24 +243,21 @@ export async function updateFullProductData(
                     });
                 }
 
-                // Inventory priority (mirrors create flow):
-                // 0. trackInventory explicitly false ("Stock ilimitado") — no
-                //    inventory rows at all, and skip restoring old ones. This
-                //    is what makes the toggle actually take effect — without
-                //    this branch, initialStock is undefined either way
-                //    ("ilimitado" or "untouched"), so the code fell through to
-                //    branch 3 and silently restored the merchant's old stock.
-                // 1. Explicit per-branch inventory from input
-                // 2. User-provided initialStock → main branch (user explicitly changed stock field)
-                // 3. Restore previously saved inventory (user did not touch
-                //    stock field) — only applies to a variant that didn't keep
-                //    its own row (new variant reusing a freed-up sku); an
-                //    updated variant's own inventory rows are already correct
-                //    and untouched, so branches 0-2 clear them first via
-                //    deleteMany (same variantId now reused for a fresh write,
-                //    VariantInventory is unique on variantId+branchId).
+                // Inventory priority. Stock a variant already has is NEVER
+                // rewritten here — the old code deleted every branch's row and
+                // wrote the form's number (pre-filled with the total of all
+                // branches) into the main branch on every save, moving stock
+                // between branches and reviving units sold while the form was
+                // open (sales-full-audit-2026-10-28.md, C5). `resolveVariantStockWrite`
+                // decides the shape (clear-rows/set-explicit/create-initial/
+                // restore-previous/keep); two things sit around that decision:
+                // an expiry-tracked product's stock only ever comes from lotes
+                // (stockFromLotsOnly forces "untouched" regardless of what the
+                // resolver says), and going unlimited (clear-rows) is guarded by
+                // M14 and leaves a MANUAL_ADJUSTMENT movement per branch cleared.
                 const explicitInventory = input.inventory?.filter((inv) => inv.variantSku === variant.sku) ?? []
                 const prev = savedInventory.get(variant.sku) ?? []
+                const currentStock = existingMatch?.inventory ?? []
 
                 const stockWrite = resolveVariantStockWrite({
                     trackInventory: variant.trackInventory,
@@ -212,15 +269,36 @@ export async function updateFullProductData(
 
                 if (stockWrite === 'clear-rows') {
                     if (existingMatch) {
+                        // Expiry products: same rule as the product-level check above (M14)
+                        if (stockFromLotsOnly && await hasUnitsInStockOrLots(tx, { variantId })) {
+                            throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.UNLIMITED_STOCK_WITH_LOTS);
+                        }
+                        for (const inv of currentStock) {
+                            if (inv.quantity === 0) continue;
+                            await tx.inventoryMovement.create({
+                                data: {
+                                    variantId,
+                                    branchId: inv.branchId,
+                                    type: 'MANUAL_ADJUSTMENT',
+                                    quantityDelta: -inv.quantity,
+                                    createdByUserId: actorUserId,
+                                    metadata: { reason: UNLIMITED_STOCK_MOVEMENT_REASON, previousQuantity: inv.quantity, newQuantity: 0 },
+                                },
+                            });
+                        }
                         await tx.variantInventory.deleteMany({ where: { variantId } });
                     }
+                } else if (stockFromLotsOnly || stockWrite === 'keep') {
+                    // Untouched: an expiry product's stock only ever comes from lotes, and an
+                    // existing variant with stock rows only changes through "Ajustar stock".
                 } else if (stockWrite === 'set-explicit') {
-                    if (existingMatch) {
-                        await tx.variantInventory.deleteMany({ where: { variantId } });
-                    }
+                    // Per-branch upsert — a branch the caller doesn't mention keeps its stock;
+                    // a delete-then-recreate here would silently drop it.
                     for (const inv of explicitInventory) {
-                        await tx.variantInventory.create({
-                            data: {
+                        await tx.variantInventory.upsert({
+                            where: { variantId_branchId: { variantId, branchId: inv.branchId } },
+                            update: { quantity: inv.quantity },
+                            create: {
                                 variantId,
                                 branchId: inv.branchId,
                                 quantity: inv.quantity,
@@ -235,8 +313,10 @@ export async function updateFullProductData(
                         where: { storeId: productRecord.storeId, isMain: true, deletedAt: null },
                     });
                     if (mainBranch) {
-                        await tx.variantInventory.create({
-                            data: {
+                        await tx.variantInventory.upsert({
+                            where: { variantId_branchId: { variantId, branchId: mainBranch.id } },
+                            update: { quantity: variant.initialStock },
+                            create: {
                                 variantId,
                                 branchId: mainBranch.id,
                                 quantity: variant.initialStock,
@@ -258,8 +338,6 @@ export async function updateFullProductData(
                         });
                     }
                 }
-                // else ('keep'): an existing variant with its stock rows — they already belong to
-                // this same variantId and only an adjustment changes them, nothing to do.
             }
 
             // Variants that existed before this save but weren't matched above

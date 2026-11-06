@@ -4,9 +4,9 @@ import { revalidatePath } from 'next/cache'
 
 import { requireAuth } from '@/features/auth/utils'
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants'
-import { insertActivityLog } from '@/features/global/data/insert-activity-log.data'
 import type { ServerResponse } from '@/features/global/types'
 import { actionWrapper } from '@/features/global/utils/action-wrapper'
+import { fireLog } from '@/features/global/utils/fire-log'
 import { formatError, formatSuccess } from '@/features/global/utils/format-response'
 import { fireNotification } from '@/features/notifications/utils/fire-notification'
 import {
@@ -18,7 +18,6 @@ import { posOrderSchema } from '@/features/sales/schemas/order-creation.schema'
 import { createPosOrderService } from '@/features/sales/services/create-pos-order.service'
 import type { PosOrderInput, PosOrderResult } from '@/features/sales/types'
 import { PosOrderError } from '@/features/sales/utils/pos-order-error'
-import { getBranchPaymentMethodsData } from '@/features/stores/data/get-branch-payment-methods.data'
 import { isStoreOwnerPendingDeletionData } from '@/features/stores/data/is-store-owner-pending-deletion.data'
 import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service'
 
@@ -28,9 +27,11 @@ import { requireStoreAccessForAction } from '@/features/stores/services/require-
  * Entry point para crear una orden de POS. Valida autenticación + schema Yup,
  * luego delega al service que ejecuta la transacción completa.
  *
- * After order creation, snapshots the alias/aliasMp/paymentLink from the branch's
- * configured payment methods into OrderPayment.metadata for each TRANSFER and
+ * After order creation, snapshots the alias/aliasMp/paymentLink from the
+ * payment methods in use into OrderPayment.metadata for each TRANSFER and
  * MERCADOPAGO payment. This preserves the collection data at the time of sale.
+ * A replay of an existing sale skips that, the activity log and the
+ * notification: they already happened when it was created (M30).
  *
  * ─── checkoutMode ──────────────────────────────────────────────────────────
  *
@@ -41,19 +42,17 @@ import { requireStoreAccessForAction } from '@/features/stores/services/require-
  *
  * 'UNPAID'
  *   Orden guardada abierta. Sin movimiento de stock. Sin pago registrado.
+ *   Requiere "Envíos/retiros sin pago" (payLaterEnabled, M17).
  *   Resultado: lifecycleStatus=OPEN, paymentStatus=UNPAID
  *
  * 'RESERVED'
  *   Crea InventoryReservations. Opcionalmente acepta `payments[]` para registrar una seña.
+ *   Sin "Envíos/retiros sin pago", la seña es obligatoria (M17).
  *   Resultado: lifecycleStatus=OPEN, paymentStatus=UNPAID | PARTIALLY_PAID
  *
  * 'PREORDER'
- *   Para productos que aún no tienen stock en el local.
- *   Resultado: lifecycleStatus=OPEN, paymentStatus=PAID | UNPAID
- *
- * 'QUOTE'
- *   Cotización sin efectos en inventario ni pagos.
- *   Resultado: lifecycleStatus=QUOTE, paymentStatus=UNPAID
+ *   Se rechaza (M17): la pantalla no lo ofrece y no hay forma de resolverlo
+ *   cuando llega stock (ver ALL_CHECKOUT_MODES).
  */
 export async function createPosOrderAction(
   input: PosOrderInput
@@ -85,23 +84,18 @@ export async function createPosOrderAction(
       throw error
     }
 
-    // Snapshot alias/aliasMp/paymentLink into OrderPayment.metadata for TRANSFER/MERCADOPAGO
-    try {
-      const hasTransfer = data.payments?.some((p) => p.method === 'TRANSFER') ?? false
-
-      if (hasTransfer) {
-        const branchMethods = await getBranchPaymentMethodsData(data.branchId)
-        const transferConfig = branchMethods.find((m) => m.method === 'TRANSFER')
-
-        await snapshotPaymentAliasData(result.orderId, transferConfig, undefined)
+    // A retry of a sale that already exists (double submit, offline replay) gets
+    // the saved sale back: its snapshot, log and notification already happened (M30)
+    if (!result.replayed) {
+      // Snapshot alias/aliasMp/paymentLink into OrderPayment.metadata for TRANSFER/MERCADOPAGO
+      try {
+        await snapshotPaymentAliasData(result.orderId)
+      } catch (e) {
+        // Non-critical: snapshot failure should not fail the order creation
+        console.error('[createPosOrderAction] Alias snapshot error:', e)
       }
-    } catch (e) {
-      // Non-critical: snapshot failure should not fail the order creation
-      console.error('[createPosOrderAction] Alias snapshot error:', e)
-    }
 
-    try {
-      void insertActivityLog({
+      fireLog({
         userId: dbUser.id,
         storeId: data.storeId,
         action: ACTIVITY_ACTIONS.ORDER_CREATED,
@@ -110,22 +104,20 @@ export async function createPosOrderAction(
         details: 'Order created via POS',
         detail: { key: 'orderCreatedViaPos' },
       })
-    } catch (e) {
-      console.error('[createPosOrderAction] Activity log error:', e)
-    }
 
-    fireNotification({
-      storeId: data.storeId,
-      type: 'ORDER_RECEIVED',
-      payload: {
-        orderId: result.orderId,
-        orderNumber: String(result.saleNumber),
-        channel: 'POS',
-        total: result.total,
-      },
-      permission: 'can_update_orders',
-      excludeUserId: dbUser.id,
-    })
+      fireNotification({
+        storeId: data.storeId,
+        type: 'ORDER_RECEIVED',
+        payload: {
+          orderId: result.orderId,
+          orderNumber: String(result.saleNumber),
+          channel: 'POS',
+          total: result.total,
+        },
+        permission: 'can_update_orders',
+        excludeUserId: dbUser.id,
+      })
+    }
 
     revalidatePath('/[locale]/new-sale', 'page')
 

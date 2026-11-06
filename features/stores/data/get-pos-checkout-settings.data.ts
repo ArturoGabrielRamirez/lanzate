@@ -8,7 +8,6 @@ const SELECT = {
   storeId: true,
   defaultCheckoutMode: true,
   depositDefaultPercent: true,
-  quoteDefaultExpirationDays: true,
   defaultFulfillmentType: true,
 } as const
 

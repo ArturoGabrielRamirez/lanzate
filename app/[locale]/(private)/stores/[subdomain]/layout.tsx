@@ -1,8 +1,8 @@
+import { cookies } from 'next/headers'
 import { getTranslations } from 'next-intl/server'
 import { Suspense } from 'react'
 
 import { requireAuth } from '@/features/auth/utils'
-import { Container } from '@/features/global/components/container'
 import { notFoundOrThrow } from '@/features/global/utils/not-found-or-throw'
 import { StoreHeaderWrapper } from '@/features/layout/components'
 import type { AppLayoutPropsWithParams, LocaleSubdomainParams } from '@/features/layout/types'
@@ -14,7 +14,9 @@ import { StoreHeaderBar } from '@/features/stores/components/store-header-bar'
 import { StoreKeyboardShortcutsProvider } from '@/features/stores/components/store-keyboard-shortcuts-provider'
 import { StorePageBlueprintFrame } from '@/features/stores/components/store-page-blueprint-frame'
 import { StoreSideNav } from '@/features/stores/components/store-side-nav'
+import { StoreSidebarLayout } from '@/features/stores/components/store-sidebar-layout'
 import { StoreTopNav } from '@/features/stores/components/store-top-nav'
+import { STORE_SIDEBAR_COOKIE_NAME } from '@/features/stores/constants/store-sidebar.constants'
 import { getStoreAccessContextData } from '@/features/stores/data'
 
 import type { Metadata } from 'next'
@@ -49,8 +51,10 @@ export async function generateMetadata({
 /**
  * Store Subdomain Layout
  *
- * Wraps all store sub-routes with a persistent two-column layout:
- * - Left: StoreAdminSidebar (GooeySidebar, always visible)
+ * Wraps all store sub-routes with a persistent two-column layout
+ * (StoreSidebarLayout):
+ * - Left: StoreSideNav, collapsible to an icon rail (state read from a cookie
+ *   here so the first paint already has the right width)
  * - Right: page content (children)
  *
  * Allows both store owners and active employees to access this layout.
@@ -69,6 +73,9 @@ export default async function StoreSubdomainLayout({
   }
 
   const { storeId, sidebarAccessContext, notificationsData } = result.payload
+
+  const cookieStore = await cookies()
+  const sidebarCollapsed = cookieStore.get(STORE_SIDEBAR_COOKIE_NAME)?.value === 'true'
 
   const { isOwner, permissions } = sidebarAccessContext
   const canSeeExpiry = isOwner || permissions.can_manage_stock || permissions.can_approve_batch_adjustments
@@ -92,22 +99,26 @@ export default async function StoreSubdomainLayout({
     <>
       <StoreKeyboardShortcutsProvider subdomain={subdomain} />
       <StoreBottomNavRegistrar subdomain={subdomain} storeId={storeId} />
-      <div className="sticky top-0 z-30 bg-background/20 backdrop-blur-sm">
-        <StoreHeaderWrapper>
-          <Suspense fallback={<StoreHeaderSkeleton />}>
-            {subdomain && <StoreHeaderBar subdomain={subdomain} notificationsData={filteredNotifications} />}
-          </Suspense>
-        </StoreHeaderWrapper>
+      <StoreSidebarLayout
+        initialCollapsed={sidebarCollapsed}
+        header={
+          <div className="sticky top-0 z-30 bg-background/20 backdrop-blur-sm">
+            <StoreHeaderWrapper>
+              <Suspense fallback={<StoreHeaderSkeleton />}>
+                {subdomain && <StoreHeaderBar subdomain={subdomain} notificationsData={filteredNotifications} />}
+              </Suspense>
+            </StoreHeaderWrapper>
 
-        <StoreTopNav subdomain={subdomain} notificationsData={filteredNotifications} accessContext={sidebarAccessContext} />
-      </div>
-      <Container as="section" innerClassName="min-h-0 grid grid-cols-1 lg:grid-cols-[3fr_8fr] xl:grid-cols-[2fr_8fr] 2xl:grid-cols-[250px_1fr] grow" className='grow flex px-0'>
+            <StoreTopNav subdomain={subdomain} notificationsData={filteredNotifications} accessContext={sidebarAccessContext} />
+          </div>
+        }
+      >
         {/* <StoreAdminSidebar subdomain={subdomain} storeId={storeId} accessContext={sidebarAccessContext} expiryAlertCount={expiryAlertCount} /> */}
         <StoreSideNav subdomain={subdomain} accessContext={sidebarAccessContext} />
         <StorePageBlueprintFrame subdomain={subdomain}>
           {children}
         </StorePageBlueprintFrame>
-      </Container>
+      </StoreSidebarLayout>
     </>
   )
 }

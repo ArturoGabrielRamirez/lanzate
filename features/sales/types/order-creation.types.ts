@@ -22,7 +22,7 @@ import type * as yup from 'yup'
  * 4. Returns PosOrderResult (client-compatible)
  */
 
-export type PosCheckoutMode = 'PAID' | 'UNPAID' | 'RESERVED' | 'PREORDER' | 'QUOTE'
+export type PosCheckoutMode = 'PAID' | 'UNPAID' | 'RESERVED' | 'PREORDER'
 
 export type PosFulfillmentType = 'PICKUP' | 'DELIVERY'
 
@@ -79,7 +79,13 @@ export interface PosOrderItemInput {
    */
   expectedUnitPrice?: number;
 
-  /** Campaign the cashier saw applied to this line — lets the server report PROMO_ENDED. */
+  /** Campaigns the cashier saw applied to this line — lets the server report PROMO_ENDED. */
+  expectedSaleEventIds?: string[];
+
+  /**
+   * Single-campaign form, from before combinable campaigns (D1). Still accepted
+   * for offline sales queued with an older build; read via getExpectedSaleEventIds.
+   */
   expectedSaleEventId?: string | null;
 }
 
@@ -133,7 +139,6 @@ export interface PosOrderInput {
    * 'UNPAID'   — order saved open, no payment, no stock touch (payment deferred, no guarantee)
    * 'RESERVED' — stock reserved via InventoryReservation, optional partial payment (seña)
    * 'PREORDER' — no stock check/deduction (product not yet in stock), optional payment captured
-   * 'QUOTE'    — estimate only, lifecycleStatus=QUOTE, no stock, no payment
    *
    * Default: 'PAID' for backward compatibility
    */
@@ -185,12 +190,6 @@ export interface PosOrderInput {
   useMixedFulfillment?: boolean;
 
   /**
-   * Quote expiration datetime (ISO string) — only relevant when checkoutMode='QUOTE'
-   * Maps to Order.quoteExpiresAt
-   */
-  quoteExpiresAt?: string;
-
-  /**
    * Total the cashier saw — compared against the server total. Never used to charge.
    * Tax, shipping and campaign prices are always computed server-side.
    */
@@ -211,7 +210,9 @@ export interface PosOrderInput {
 
   /**
    * Payment-method surcharges the screen added (point 14). Compared, never
-   * charged: an offline replay whose surcharge changed meanwhile gets a warning.
+   * charged: an offline replay whose surcharge changed meanwhile gets a warning;
+   * a storefront order whose chosen method's surcharge changed is rejected
+   * with SURCHARGE_CHANGED (M22).
    */
   expectedSurchargeTotal?: number;
 
@@ -236,6 +237,8 @@ export interface PosOrderResult {
   createdAt: string;
   lifecycleStatus: string;
   paymentStatus: string;
+  /** The clientReferenceId already had an order: it is returned, nothing was created now (M30). */
+  replayed: boolean;
 }
 
 // ─── Data layer input types ───────────────────────────────────────────────────
@@ -292,12 +295,10 @@ export interface ResolvedOrderLines<TItem> {
   unavailableProducts: string[]
 }
 
-export interface WithSaleNumberRetryOptions<T> {
+export interface OrderReplayGuardOptions<T> {
   run: () => Promise<T>
   /** Looks up the order by clientReferenceId — null when the client sent none. */
   findExisting: (() => Promise<T | null>) | null
-  maxRetries: number
-  failureMessage: string
 }
 
 /** Who an order belongs to, per channel (Order.userId / createdByUserId / customerUserId). */
@@ -329,7 +330,6 @@ export interface CreateOrderDataInput {
 export interface AddOrderPaymentDataInput {
   tx: PrismaTransactionClient
   orderId: string
-  branchId: string
   payments: Array<{
     method: 'CASH' | 'CARD' | 'TRANSFER' | 'OTHER' | 'ACCOUNT' | 'MERCADOPAGO'
     amount: number
@@ -357,6 +357,8 @@ export interface AddOrderPaymentDataInput {
    * Use for offline sales charged short at the counter (goods already left).
    */
   forceInventoryDeduction?: boolean
+  /** Offline replay (M6): missing stock never rejects the sale (DeductOrderStockInput.offlineReplay). */
+  offlineReplay?: boolean
   /** POS checkout only: selling expired units needs the cashier's confirmation (point 11). */
   askBeforeExpired?: boolean
   /** Variants whose expired units the cashier agreed to sell (POS popup, point 11). */
@@ -381,6 +383,10 @@ export interface CancelOrderActionInput {
   stockReturnMode: 'NONE' | 'RESTOCK_ALL' | 'RESTOCK_ITEMS'
   /** Item IDs to restock selectively. Only used when stockReturnMode === 'RESTOCK_ITEMS'. */
   itemIds?: string[]
+  /** Required when the order has money charged in person left to decide on (the "seña al cancelar" bajo). */
+  depositDecision?: 'REFUND' | 'KEEP'
+  /** Required when depositDecision === 'KEEP'. */
+  depositKeptReason?: string
 }
 
 export interface AddOrderPaymentInput {
@@ -388,6 +394,8 @@ export interface AddOrderPaymentInput {
   payments: Array<{ method: 'CASH' | 'CARD' | 'TRANSFER' | 'OTHER'; amount: number }>
   /** Optional transaction reference (e.g. MP payment ID) stored in OrderPayment.metadata */
   reference?: string
+  /** Variants whose expired units the cashier agreed to hand over (M10), when the order wasn't picked up yet. */
+  confirmExpiredVariantIds?: string[]
 }
 
 export interface AddOrderPaymentResult {
@@ -400,6 +408,8 @@ export interface AddOrderPaymentActionInput {
   payments: Array<{ method: 'CASH' | 'CARD' | 'TRANSFER' | 'OTHER'; amount: number }>
   /** Optional transaction reference (e.g. MP payment ID) stored in OrderPayment.metadata */
   reference?: string
+  /** Variants whose expired units the cashier agreed to hand over (M10). */
+  confirmExpiredVariantIds?: string[]
 }
 
 export interface ReserveOrderInventoryDataInput {
@@ -409,6 +419,13 @@ export interface ReserveOrderInventoryDataInput {
   orderItems: Array<{ id: string; variantId: string | null }>
   items: Array<{ variantId: string; quantity: number }>
   branchId: string
+  /** Online orders: the reservation's deadline (block 3). null/absent = never expires (POS seña). */
+  expiresAt?: Date | null
+  /**
+   * Units to hold per variant instead of the summed line quantities — an
+   * offline seña holds only what the branch had (M6). A variant at 0 gets no reservation.
+   */
+  quantityByVariant?: Map<string, number>
 }
 
 /** One cart line already priced by the server (list price + campaign price). */
@@ -416,6 +433,8 @@ export interface PricedPosOrderLine {
   item: PosOrderItemInput
   listPrice: number
   effectivePrice: number
+  /** Combinable sale events (D1) already resolved and validated server-side for this line. */
+  saleEventIds: string[]
 }
 
 export interface CreateOrderItemsDataInput {
@@ -427,6 +446,8 @@ export interface CreateOrderItemsDataInput {
   lines: PricedPosOrderLine[]
   /** Map of fulfillmentGroup → fulfillmentId. Built from createOrderFulfillmentsData. */
   fulfillmentMap: Map<string, string>
+  /** Store.taxRate at the moment of the sale — only for taxRateSnapshot, does not change how tax is computed. */
+  taxRate: number
 }
 
 export interface CreateOrderFulfillmentsDataInput {

@@ -16,6 +16,7 @@ import {
   DialogTitle,
 } from '@/features/global/components/dialog/dialog'
 import { Title } from '@/features/global/components/typography/title/title'
+import { randomUuid } from '@/features/global/utils/random-uuid'
 import { translateMessageKey } from '@/features/global/utils/translate-message-key'
 import { MarkdownRenderer } from '@/features/legal/components/markdown-renderer'
 import { resolveStorefrontCartPricesAction } from '@/features/sale-events/actions'
@@ -29,12 +30,12 @@ import { CheckoutDeliveryAddressSection } from '@/features/storefront/components
 import { CheckoutOrderSummary } from '@/features/storefront/components/checkout-order-summary'
 import { CheckoutPaymentSection } from '@/features/storefront/components/checkout-payment-section'
 import { CheckoutStepCard } from '@/features/storefront/components/checkout-step-card'
-import { MpBricksWidget } from '@/features/storefront/components/mp-bricks-widget'
 import { STOREFRONT_PRODUCTS_ROUTE } from '@/features/storefront/constants'
 import { useCart } from '@/features/storefront/context/cart-context'
 import { createGuestStorefrontOrderAction } from '@/features/storefront/orders/actions/create-guest-storefront-order.action'
 import { createStorefrontOrderAction } from '@/features/storefront/orders/actions/create-storefront-order.action'
 import { getStorefrontBranchesAction } from '@/features/storefront/orders/actions/get-storefront-branches.action'
+import { getStorefrontMpPaymentLinkAction } from '@/features/storefront/orders/actions/get-storefront-mp-payment-link.action'
 import { getStorefrontPaymentMethodsAction } from '@/features/storefront/orders/actions/get-storefront-payment-methods.action'
 import { checkoutUiSchema } from '@/features/storefront/orders/schemas/checkout-ui.schema'
 import type { CheckoutUiValues } from '@/features/storefront/orders/schemas/checkout-ui.schema'
@@ -42,6 +43,7 @@ import type { CreateStorefrontOrderInput } from '@/features/storefront/orders/ty
 import type { CheckoutFormProps } from '@/features/storefront/types/checkout.types'
 import type { StorefrontBranch, StorefrontPaymentMethod } from '@/features/storefront/types/storefront-branches.types'
 import { buildStorefrontCheckoutTotals } from '@/features/storefront/utils/checkout-totals'
+import { resolveCheckoutBranchSelection } from '@/features/storefront/utils/resolve-checkout-branch-selection'
 import { Link } from '@/i18n/navigation'
 
 function buildFulfillmentInput(values: CheckoutUiValues) {
@@ -86,6 +88,8 @@ export function CheckoutForm({
   isAuthenticated,
   taxRate,
   minimumOrderAmount,
+  reservationMinutesMercadoPago,
+  reservationHoursOther,
 }: CheckoutFormProps) {
   const t = useTranslations('storefront.checkout')
   const tGlobal = useTranslations()
@@ -102,7 +106,11 @@ export function CheckoutForm({
   const [branchesLoading, setBranchesLoading] = useState(true)
   const [methodsLoading, setMethodsLoading] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
-  const [mpOrderId, setMpOrderId] = useState<string | null>(null)
+  const [branchSelectionChanged, setBranchSelectionChanged] = useState(false)
+
+  // Read by the branch-loading effect without re-running it on every choice
+  const selectionRef = useRef({ branchId: selectedBranchId, fulfillmentType: selectedFulfillmentType })
+  selectionRef.current = { branchId: selectedBranchId, fulfillmentType: selectedFulfillmentType }
 
   // Confirmation dialog state
   const [confirmOpen, setConfirmOpen] = useState(false)
@@ -111,7 +119,9 @@ export function CheckoutForm({
 
   const [isPending, startTransition] = useTransition()
 
-  const clientReferenceId = useRef<string>(crypto.randomUUID())
+  // One UUID per checkout, also over HTTP (randomUuid): crypto.randomUUID()
+  // alone threw there and the page didn't open
+  const [clientReferenceId] = useState(randomUuid)
 
   // Cart items can be a days-old localStorage snapshot — kept in a ref so the
   // price-reconciliation effect below can read the latest items without
@@ -119,6 +129,7 @@ export function CheckoutForm({
   const itemsRef = useRef(items)
   itemsRef.current = items
   const cartVariantIdsKey = items.map((item) => item.variantId).sort().join(',')
+  const cartStockKey = items.map((item) => `${item.variantId}:${item.quantity}`).sort().join(',')
 
   const formMethods = useForm<CheckoutUiValues>({
     resolver: yupResolver(checkoutUiSchema) as unknown as Resolver<CheckoutUiValues>,
@@ -153,6 +164,13 @@ export function CheckoutForm({
     minimumOrderAmount,
   })
 
+  /** The method's surcharge on the whole sale — same rule as the server (point 14). */
+  function surchargeFor(method: StorefrontPaymentMethod | null) {
+    return method
+      ? surchargeForBase(checkoutTotals.total, { type: method.surchargeType, value: method.surchargeValue })
+      : 0
+  }
+
   /** Items + what the buyer saw — the server compares it and rejects if prices changed. */
   function buildOrderItems() {
     return items.map((item) => ({
@@ -160,16 +178,22 @@ export function CheckoutForm({
       productId: item.productId,
       quantity: item.quantity,
       expectedUnitPrice: item.unitPrice,
-      expectedSaleEventId: item.saleEventId ?? null,
+      expectedSaleEventIds: item.saleEventIds ?? [],
     }))
   }
 
-  /** Shows the error and, when prices changed, re-syncs the cart so the summary updates. */
+  /**
+   * Shows the error and refreshes what went stale so the summary updates: the
+   * cart prices when they changed, the branch's payment methods when a method
+   * was turned off or its surcharge changed (M22).
+   */
   function handleOrderError(message: string, messageValues?: Record<string, string | number | Date>) {
     setSubmitError(
       translateMessageKey(message, tGlobal, tGlobal('global.errors.unexpected'), messageValues)
     )
-    if (resolvePosOrderErrorAction(message).refreshPricing) void syncCartPrices()
+    const action = resolvePosOrderErrorAction(message)
+    if (action.refreshPricing) void syncCartPrices()
+    if (action.reloadPaymentMethods && selectedBranchId) void loadPaymentMethods(selectedBranchId)
   }
 
   // ── Reconcile cart prices against currently-running promotions ──────────────
@@ -192,46 +216,55 @@ export function CheckoutForm({
     void syncCartPrices()
   }, [cartVariantIdsKey, syncCartPrices])
 
-  // ── Fetch branches on mount ─────────────────────────────────────────────────
+  // ── Fetch branches when what's in the cart changes ──────────────────────────
+  // Keyed on variants + quantities (what stock depends on), not on prices, so a
+  // price re-sync doesn't reload them. A reload keeps the buyer's choice while
+  // it's still offered, and says so when it had to change (M27).
   useEffect(() => {
-    if (items.length === 0) {
+    const currentItems = itemsRef.current
+    if (currentItems.length === 0) {
       setBranchesLoading(false)
       return
     }
     setBranchesLoading(true)
-    const cartItems = items.map((item) => ({ variantId: item.variantId, quantity: item.quantity }))
+    const cartItems = currentItems.map((item) => ({ variantId: item.variantId, quantity: item.quantity }))
     getStorefrontBranchesAction({ storeId, cartItems }).then((result) => {
       setBranchesLoading(false)
-      if (!result.hasError) {
-        setBranches(result.payload ?? [])
-        const firstEnabled = (result.payload ?? []).find((b) => !b.disabled)
-        if (firstEnabled) {
-          setSelectedBranchId(firstEnabled.branchId)
-          setValue('branchId', firstEnabled.branchId)
-          setSelectedBranchRates({ flatRate: firstEnabled.deliveryFlatRate, freeAbove: firstEnabled.deliveryFreeAbove })
-          const defaultFulfillment = firstEnabled.fulfillmentTypes[0] ?? null
-          if (defaultFulfillment) {
-            setSelectedFulfillmentType(defaultFulfillment)
-            setValue('fulfillmentType', defaultFulfillment)
-          }
-        }
-      }
+      if (result.hasError) return
+      const loaded = result.payload ?? []
+      setBranches(loaded)
+      const selection = resolveCheckoutBranchSelection(loaded, selectionRef.current)
+      setBranchSelectionChanged(selection.changed)
+      setSelectedBranchId(selection.branchId)
+      setValue('branchId', selection.branchId ?? (undefined as unknown as string))
+      const branch = loaded.find((b) => b.branchId === selection.branchId)
+      setSelectedBranchRates({ flatRate: branch?.deliveryFlatRate ?? null, freeAbove: branch?.deliveryFreeAbove ?? null })
+      setSelectedFulfillmentType(selection.fulfillmentType)
+      setValue('fulfillmentType', selection.fulfillmentType ?? (undefined as unknown as 'PICKUP' | 'DELIVERY'))
     })
-  }, [storeId, items, setValue])
+  }, [storeId, cartStockKey, setValue])
 
-  // ── Fetch payment methods when branch changes ───────────────────────────────
+  // ── Payment methods of the branch ───────────────────────────────────────────
+  // A reload keeps the buyer's choice while that method is still offered.
+  const loadPaymentMethods = useCallback(async (branchId: string) => {
+    setMethodsLoading(true)
+    const result = await getStorefrontPaymentMethodsAction({ branchId })
+    setMethodsLoading(false)
+    if (result.hasError) return
+    const loaded = result.payload ?? []
+    setPaymentMethods(loaded)
+    setSelectedPaymentMethodId((current) => (current && loaded.some((m) => m.id === current) ? current : null))
+  }, [])
+
   useEffect(() => {
     if (!selectedBranchId) return
-    setMethodsLoading(true)
     setSelectedPaymentMethodId(null)
-    getStorefrontPaymentMethodsAction({ branchId: selectedBranchId }).then((result) => {
-      setMethodsLoading(false)
-      if (!result.hasError) setPaymentMethods(result.payload ?? [])
-    })
-  }, [selectedBranchId])
+    void loadPaymentMethods(selectedBranchId)
+  }, [selectedBranchId, loadPaymentMethods])
 
   function handleBranchSelect(branchId: string) {
     if (branchId === selectedBranchId) return
+    setBranchSelectionChanged(false)
     setSelectedBranchId(branchId)
     setValue('branchId', branchId)
     setSelectedFulfillmentType(null)
@@ -241,6 +274,7 @@ export function CheckoutForm({
   }
 
   function handleFulfillmentSelect(type: 'PICKUP' | 'DELIVERY') {
+    setBranchSelectionChanged(false)
     setSelectedFulfillmentType(type)
     setValue('fulfillmentType', type)
   }
@@ -261,7 +295,7 @@ export function CheckoutForm({
     if (!selectedMethod) return
 
     if (selectedMethod.type === 'MERCADOPAGO') {
-      handleMpSubmit(values)
+      handleMpSubmit(values, selectedMethod)
       return
     }
 
@@ -275,8 +309,9 @@ export function CheckoutForm({
         customerName: values.customerName,
         customerEmail: values.customerEmail,
         customerPhone: values.customerPhone,
-        clientReferenceId: clientReferenceId.current,
+        clientReferenceId,
         expectedTotal: checkoutTotals.total,
+        expectedSurchargeTotal: surchargeFor(selectedMethod),
         paymentMethodId: selectedMethod.id,
       })
       if (result.hasError) {
@@ -288,7 +323,7 @@ export function CheckoutForm({
     })
   }
 
-  function handleMpSubmit(values: CheckoutUiValues) {
+  function handleMpSubmit(values: CheckoutUiValues, selectedMethod: StorefrontPaymentMethod) {
     startTransition(async () => {
       setSubmitError(null)
       const result = await submitOrder(isAuthenticated, {
@@ -299,16 +334,25 @@ export function CheckoutForm({
         customerName: values.customerName,
         customerEmail: values.customerEmail,
         customerPhone: values.customerPhone,
-        clientReferenceId: clientReferenceId.current,
+        clientReferenceId,
         expectedTotal: checkoutTotals.total,
-        paymentMethodId: selectedPaymentMethodId ?? '',
+        expectedSurchargeTotal: surchargeFor(selectedMethod),
+        paymentMethodId: selectedMethod.id,
       })
       if (result.hasError) {
         handleOrderError(result.message, result.messageValues)
         return
       }
       clearCart()
-      setMpOrderId(result.payload!.orderId)
+      const orderId = result.payload!.orderId
+      // Pay on Mercado Pago (block 2): no card form here. If the link can't be
+      // created right now, the order page offers "Pagar con Mercado Pago".
+      const link = await getStorefrontMpPaymentLinkAction({ orderId, subdomain })
+      if (!link.hasError && link.payload) {
+        window.location.assign(link.payload.initPoint)
+        return
+      }
+      router.push(`/s/${subdomain}/orders/${orderId}`)
     })
   }
 
@@ -318,18 +362,6 @@ export function CheckoutForm({
     if (!values) return
     setConfirmOpen(false)
     executeOrderCreation(values)
-  }
-
-  // ── MP Bricks view ──────────────────────────────────────────────────────────
-  if (mpOrderId) {
-    return (
-      <div className="mx-auto max-w-lg">
-        <Title as="h1" size="lg" className="border-none pb-0 mb-6" style={{ color: 'var(--sf-text)' }}>
-          {t('payment.title')}
-        </Title>
-        <MpBricksWidget orderId={mpOrderId} subdomain={subdomain} />
-      </div>
-    )
   }
 
   // ── Empty cart — nothing to check out, send the buyer back to the catalog ──
@@ -384,10 +416,7 @@ export function CheckoutForm({
         })()
     : null
 
-  // The chosen method's surcharge on the whole sale — same rule as the server (point 14)
-  const surchargeTotal = selectedMethod
-    ? surchargeForBase(checkoutTotals.total, { type: selectedMethod.surchargeType, value: selectedMethod.surchargeValue })
-    : 0
+  const surchargeTotal = surchargeFor(selectedMethod)
 
   // Step numbers shift depending on whether the delivery-address step is shown
   const showAddressStep = watchedFulfillmentType === 'DELIVERY'
@@ -441,6 +470,7 @@ export function CheckoutForm({
               selectedFulfillmentType={selectedFulfillmentType}
               onBranchSelect={handleBranchSelect}
               onFulfillmentSelect={handleFulfillmentSelect}
+              selectionChanged={branchSelectionChanged}
               branchIdError={errors.branchId?.message}
               fulfillmentTypeError={errors.fulfillmentType?.message}
             />
@@ -466,6 +496,14 @@ export function CheckoutForm({
             <div className="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">
               {submitError}
             </div>
+          )}
+
+          {selectedMethod && (
+            <p className="text-xs" style={{ color: 'color-mix(in srgb, var(--sf-text) 60%, transparent)' }}>
+              {selectedMethod.type === 'MERCADOPAGO'
+                ? t('payment.mpRedirectNotice', { minutes: reservationMinutesMercadoPago })
+                : t('payment.reservationNotice', { hours: reservationHoursOther })}
+            </p>
           )}
 
           {selectedPaymentMethodId && (

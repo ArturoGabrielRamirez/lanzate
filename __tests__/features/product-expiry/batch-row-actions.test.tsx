@@ -38,6 +38,7 @@ const baseBatch = {
 };
 
 const pendingReport = { id: 'a1', status: 'PENDING', type: 'PERDIDA_TOTAL' };
+const pendingCorrection = { id: 'a1', status: 'PENDING', type: 'CORRECCION_CANTIDAD' };
 const approvedReport = { id: 'a1', status: 'APPROVED', type: 'PERDIDA_TOTAL' };
 
 function renderRow(
@@ -134,16 +135,25 @@ describe('BatchRowActions', () => {
 });
 
 describe('BatchReportChip', () => {
-  it('says "Reporte pendiente" while a report waits for approval', () => {
+  it('says "En revisión" while a report that stops the sales of the lot waits for approval', () => {
     renderRow({ adjustments: [pendingReport] }, { canReport: true, canApprove: true }, 'chip');
 
+    expect(screen.getByText('En revisión')).toBeDefined();
+    expect(screen.queryByText('Reporte pendiente')).toBeNull();
+  });
+
+  it('says "Reporte pendiente" for a pending report that does not stop the sales (a quantity correction)', () => {
+    renderRow({ adjustments: [pendingCorrection] }, { canReport: true, canApprove: true }, 'chip');
+
     expect(screen.getByText('Reporte pendiente')).toBeDefined();
+    expect(screen.queryByText('En revisión')).toBeNull();
   });
 
   it('says nothing without a pending report', () => {
     renderRow({ adjustments: [approvedReport] }, { canReport: true, canApprove: true }, 'chip');
 
     expect(screen.queryByText('Reporte pendiente')).toBeNull();
+    expect(screen.queryByText('En revisión')).toBeNull();
   });
 });
 
@@ -164,12 +174,21 @@ describe('BatchReportHint', () => {
     renderRow({ adjustments: [pendingReport] }, { canReport: false, canApprove: true }, 'hint');
 
     expect(screen.getByRole('note').textContent).toContain('esperando tu aprobación');
+    expect(screen.getByRole('note').textContent).toContain('el lote no se vende');
+  });
+
+  it('does not say the lot is not sold for a pending quantity correction', () => {
+    renderRow({ adjustments: [pendingCorrection] }, { canReport: false, canApprove: true }, 'hint');
+
+    expect(screen.getByRole('note').textContent).toContain('esperando tu aprobación');
+    expect(screen.getByRole('note').textContent).not.toContain('no se vende');
   });
 
   it('tells who cannot approve that the owner has to', () => {
     renderRow({ adjustments: [pendingReport] }, { canReport: true, canApprove: false }, 'hint');
 
-    expect(screen.getByRole('note').textContent).toContain('Lo tiene que aprobar el dueño');
+    expect(screen.getByRole('note').textContent).toContain('el dueño o quien apruebe');
+    expect(screen.getByRole('note').textContent).toContain('el lote no se vende');
   });
 
   it('does not tell to report to who cannot report', () => {

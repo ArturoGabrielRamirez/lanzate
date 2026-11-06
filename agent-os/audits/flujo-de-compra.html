@@ -1,0 +1,1262 @@
+<title>Flujo de compra Lanzate</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: cabecera con pestañas por vista → barra de herramientas → lienzo con cuadrícula (estilo Lanzate) + panel de detalle a la derecha (abajo en el teléfono) */
+:root{
+  --bg: oklch(95.2% 0.024 83.4);
+  --surface: oklch(98.6% 0.010 83);
+  --surface-2: oklch(93% 0.022 80);
+  --fg: oklch(0.22 0.012 50);
+  --muted: oklch(0.47 0.018 55);
+  --line: oklch(0.80 0.025 70);
+  --line-strong: oklch(0.62 0.03 60);
+  --accent: oklch(0.64 0.18 35);
+  --accent-soft: oklch(0.92 0.05 40);
+  --pos: oklch(0.64 0.18 35);
+  --sf: oklch(0.55 0.12 245);
+  --sf-soft: oklch(0.93 0.035 245);
+  --dec: oklch(0.70 0.13 75);
+  --dec-soft: oklch(0.95 0.045 85);
+  --ok: oklch(0.55 0.12 150);
+  --ok-soft: oklch(0.93 0.05 150);
+  --err: oklch(0.56 0.17 25);
+  --err-soft: oklch(0.94 0.035 25);
+  --ext: oklch(0.52 0.10 300);
+  --ext-soft: oklch(0.94 0.03 300);
+  --grid: oklch(0.64 0.18 35 / 0.08);
+  --font-display: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-body: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg: oklch(0.16 0.006 49);
+    --surface: oklch(0.21 0.008 49);
+    --surface-2: oklch(0.25 0.01 49);
+    --fg: oklch(0.95 0.008 80);
+    --muted: oklch(0.72 0.015 70);
+    --line: oklch(0.36 0.012 55);
+    --line-strong: oklch(0.55 0.015 60);
+    --accent: oklch(0.72 0.17 38);
+    --accent-soft: oklch(0.32 0.07 38);
+    --pos: oklch(0.72 0.17 38);
+    --sf: oklch(0.72 0.11 245);
+    --sf-soft: oklch(0.30 0.05 245);
+    --dec: oklch(0.80 0.12 80);
+    --dec-soft: oklch(0.30 0.045 80);
+    --ok: oklch(0.74 0.13 150);
+    --ok-soft: oklch(0.29 0.05 150);
+    --err: oklch(0.72 0.15 25);
+    --err-soft: oklch(0.30 0.06 25);
+    --ext: oklch(0.74 0.10 300);
+    --ext-soft: oklch(0.29 0.045 300);
+    --grid: oklch(0.72 0.17 38 / 0.06);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg: oklch(0.16 0.006 49);
+  --surface: oklch(0.21 0.008 49);
+  --surface-2: oklch(0.25 0.01 49);
+  --fg: oklch(0.95 0.008 80);
+  --muted: oklch(0.72 0.015 70);
+  --line: oklch(0.36 0.012 55);
+  --line-strong: oklch(0.55 0.015 60);
+  --accent: oklch(0.72 0.17 38);
+  --accent-soft: oklch(0.32 0.07 38);
+  --pos: oklch(0.72 0.17 38);
+  --sf: oklch(0.72 0.11 245);
+  --sf-soft: oklch(0.30 0.05 245);
+  --dec: oklch(0.80 0.12 80);
+  --dec-soft: oklch(0.30 0.045 80);
+  --ok: oklch(0.74 0.13 150);
+  --ok-soft: oklch(0.29 0.05 150);
+  --err: oklch(0.72 0.15 25);
+  --err-soft: oklch(0.30 0.06 25);
+  --ext: oklch(0.74 0.10 300);
+  --ext-soft: oklch(0.29 0.045 300);
+  --grid: oklch(0.72 0.17 38 / 0.06);
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+html,body{height:auto}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:14px;line-height:1.5;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:20px 40px}
+.wrap{max-width:1480px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+header.top{display:flex;flex-direction:column;gap:6px}
+.eyebrow{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font-family:var(--font-display);font-weight:700;font-size:clamp(22px,3vw,30px);letter-spacing:-0.02em;margin:0;text-wrap:balance}
+.lede{margin:0;color:var(--muted);max-width:78ch}
+.lede code,.det code{font-family:var(--font-mono);font-size:.92em;background:var(--surface-2);padding:0 4px;border-radius:4px}
+
+nav.tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:0}
+.tab{appearance:none;border:1px solid transparent;border-bottom:none;background:none;color:var(--muted);font:500 13.5px var(--font-body);
+  padding:8px 12px;border-radius:8px 8px 0 0;cursor:pointer;display:flex;gap:6px;align-items:center;margin-bottom:-1px}
+.tab:hover{color:var(--fg)}
+.tab[aria-selected="true"]{color:var(--fg);background:var(--surface);border-color:var(--line)}
+.tab .cnt{font-family:var(--font-mono);font-size:11px;color:var(--muted)}
+.tab:focus-visible,.btn:focus-visible,.chip:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.viewdesc{margin:0;color:var(--muted);max-width:90ch}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.group{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.group > label{font-size:12px;color:var(--muted)}
+select,input[type="search"]{font:13px var(--font-body);color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 9px;min-width:0}
+input[type="search"]{width:210px;max-width:100%}
+.chip{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:500 12px var(--font-body);padding:4px 9px;border-radius:999px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.chip.pend[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:500 13px var(--font-body);padding:5px 10px;border-radius:8px;cursor:pointer;min-width:32px}
+.btn:hover,.chip:hover{border-color:var(--line-strong)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--muted);align-items:center}
+.lg{display:flex;align-items:center;gap:6px}
+.sw{width:22px;height:13px;border-radius:4px;border:1.5px solid var(--line-strong);background:var(--surface)}
+.sw.dec{border-color:var(--dec);background:var(--dec-soft);clip-path:polygon(18% 0,82% 0,100% 50%,82% 100%,18% 100%,0 50%);border-radius:0}
+.sw.start{border-radius:999px;border-color:var(--fg)}
+.sw.ok{border-radius:999px;border-color:var(--ok);background:var(--ok-soft)}
+.sw.err{border-radius:999px;border-color:var(--err);background:var(--err-soft)}
+.sw.ext{border-style:dashed;border-color:var(--ext);background:var(--ext-soft)}
+.sw.sub{border-width:3px;border-style:double;border-color:var(--fg)}
+.dot{width:9px;height:9px;border-radius:50%}
+
+.main{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:14px;align-items:start}
+@media (max-width: 980px){.main{grid-template-columns:minmax(0,1fr)}}
+.canvas{position:relative;border:1px solid var(--line);border-radius:var(--radius);background-color:var(--surface);
+  background-image:linear-gradient(to right,var(--grid) 1px,transparent 1px),linear-gradient(to bottom,var(--grid) 1px,transparent 1px);background-size:24px 24px;
+  overflow:auto;height:min(78vh,1100px);min-height:420px;cursor:grab;touch-action:pan-x pan-y}
+.canvas.dragging{cursor:grabbing}
+.canvas svg{display:block}
+.loading{padding:30px;color:var(--muted)}
+
+aside.det{position:sticky;top:12px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);padding:16px;
+  max-height:min(78vh,1100px);overflow:auto;display:flex;flex-direction:column;gap:12px;min-width:0}
+@media (max-width: 980px){aside.det{position:static;max-height:none}}
+.det h2{font-family:var(--font-display);font-size:17px;line-height:1.3;margin:0;text-wrap:balance}
+.det h3{font-size:11.5px;font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:0 0 4px}
+.det p{margin:0}
+.det ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.det ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:3px}
+.det li{overflow-wrap:anywhere}
+.det .files li{font-family:var(--font-mono);font-size:12px;list-style:none;margin-left:-18px}
+.det .sec{display:flex;flex-direction:column;gap:2px}
+.det .meta{display:flex;flex-wrap:wrap;gap:6px}
+.pill{font:500 11px var(--font-mono);padding:2px 7px;border-radius:999px;border:1px solid var(--line);color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.pill.pos{border-color:var(--pos);color:var(--pos)}
+.pill.sf{border-color:var(--sf);color:var(--sf)}
+.pill.kind{color:var(--fg)}
+.det .goto{align-self:flex-start}
+.det .empty{color:var(--muted)}
+.det .scen li{cursor:pointer}
+.det .scen li:hover{color:var(--accent)}
+.note{font-size:12px;color:var(--muted)}
+
+/* SVG */
+.node{cursor:pointer}
+.node:focus{outline:none}
+.node .shape{stroke-width:1.5;transition:stroke-width .12s}
+.node:hover .shape{stroke-width:2.4}
+.node.sel .shape{stroke:var(--accent)!important;stroke-width:3}
+.node:focus-visible .shape{stroke:var(--accent)!important;stroke-width:3}
+.node text{font-family:var(--font-body);font-size:12.5px;fill:var(--fg);font-weight:500}
+.node .tag{font-family:var(--font-mono);font-size:9.5px;font-weight:500;letter-spacing:.05em}
+.edge path{fill:none;stroke:var(--line-strong);stroke-width:1.4}
+.edge .lbl rect{fill:var(--surface);stroke:var(--line);stroke-width:1}
+.edge .lbl text{font-family:var(--font-body);font-size:11px;fill:var(--muted)}
+.dim{opacity:.18}
+.hi path{stroke:var(--accent);stroke-width:2.6}
+.hi .lbl text{fill:var(--fg)}
+.node.hit .shape{stroke:var(--accent);stroke-width:2.6}
+@media (prefers-reduced-motion: reduce){.node .shape{transition:none}}
+
+/* Referencia */
+.ref{display:flex;flex-direction:column;gap:22px}
+.ref h2{font-family:var(--font-display);font-size:19px;margin:0 0 4px}
+.ref p.sub{margin:0 0 10px;color:var(--muted);max-width:80ch}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:13px}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:500 11.5px var(--font-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);background:var(--surface-2)}
+tr:last-child td{border-bottom:none}
+td code{font-family:var(--font-mono);font-size:12px}
+.pendlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px}
+.pcard{border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);padding:12px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.pcard button{all:unset;cursor:pointer;font-weight:600;color:var(--fg)}
+.pcard button:hover{color:var(--accent)}
+.pcard button:focus-visible{outline:2px solid var(--accent)}
+.pcard ul{margin:0;padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:3px}
+.pcard .v{font:11px var(--font-mono);color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="eyebrow">Lanzate · ventas · rama refactor/pos-storefront-sales · al 2026-10-31</div>
+    <h1>Flujo de compra: caja (POS) y tienda online</h1>
+    <p class="lede">Cada caja del diagrama es un paso o una decisión real del código. Tocala para ver qué pasa, qué reglas se aplican, quién puede hacerlo, qué ajuste lo cambia, en qué archivo vive y qué dice la auditoría <code>sales-full-audit-2026-10-28.md</code>. Las dos entradas (caja y tienda) terminan en la misma transacción del servidor.</p>
+  </header>
+
+  <nav class="tabs" role="tablist" id="tabs"></nav>
+  <p class="viewdesc" id="viewdesc"></p>
+
+  <div class="toolbar" id="toolbar">
+    <div class="group">
+      <label for="scenario">Recorrido</label>
+      <select id="scenario"></select>
+    </div>
+    <div class="group" id="topics" role="group" aria-label="Resaltar por tema"></div>
+    <div class="group">
+      <button class="chip pend" id="pendBtn" aria-pressed="false" type="button">⏳ Con pendientes</button>
+    </div>
+    <div class="group">
+      <input type="search" id="search" placeholder="Buscar (ej. lote, recargo, M17)" aria-label="Buscar en el diagrama">
+    </div>
+    <div class="group" aria-label="Zoom">
+      <button class="btn" id="zoomOut" type="button" aria-label="Alejar">−</button>
+      <button class="btn" id="zoomFit" type="button">Ajustar</button>
+      <button class="btn" id="zoomIn" type="button" aria-label="Acercar">+</button>
+    </div>
+  </div>
+
+  <div class="legend" id="legend">
+    <span class="lg"><span class="sw start"></span>Inicio</span>
+    <span class="lg"><span class="sw"></span>Paso</span>
+    <span class="lg"><span class="sw dec"></span>Decisión</span>
+    <span class="lg"><span class="sw ext"></span>Mercado Pago o tarea programada</span>
+    <span class="lg"><span class="sw sub"></span>Abre otra vista</span>
+    <span class="lg"><span class="sw ok"></span>Termina bien</span>
+    <span class="lg"><span class="sw err"></span>Rechazo</span>
+    <span class="lg"><span class="dot" style="background:var(--pos)"></span>POS</span>
+    <span class="lg"><span class="dot" style="background:var(--sf)"></span>Tienda</span>
+    <span class="lg"><span class="dot" style="background:var(--accent);outline:2px solid var(--surface)"></span>Tiene algo pendiente</span>
+  </div>
+
+  <div class="main" id="main">
+    <div class="canvas" id="canvas"><div class="loading">Armando el diagrama…</div></div>
+    <aside class="det" id="det" aria-live="polite"></aside>
+  </div>
+  <div class="ref" id="ref" hidden></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dagre/0.8.5/dagre.min.js"></script>
+<script>
+"use strict";
+/* ───────────────────────── Contenido ─────────────────────────
+   k: start | step | dec | ext | sub | ok | err | end
+   ch: pos | sf | both
+   d: s (qué pasa) · r (reglas/decisiones) · w (quién / permisos) · c (ajustes) · f (código) · a (auditoría) · p (pendiente / falta probar)
+*/
+const TOPICS = {
+  precios:"Precios y campañas", stock:"Stock", lotes:"Lotes y vencimiento", variantes:"Simple / variantes",
+  sucursales:"Sucursales", pagos:"Medios de pago", mp:"Mercado Pago", permisos:"Dueño / empleado",
+  entrega:"Entrega", offline:"Sin conexión", seguridad:"Seguridad"
+};
+const KIND = {start:"Inicio", step:"Paso", dec:"Decisión", ext:"Externo", sub:"Abre otra vista", ok:"Fin", err:"Rechazo", end:"Fin"};
+
+function N(id,k,t,ch,tags,d){ return {id,k,t,ch,tags:tags||[],d:d||{}}; }
+
+const VIEWS = {};
+
+/* ═══════════════ MAPA GENERAL ═══════════════ */
+VIEWS.mapa = {
+  label:"Mapa general",
+  desc:"Las dos puertas de entrada y adónde llegan. Las cajas con borde doble abren la vista detallada de ese tramo.",
+  nodes:[
+    N("m_pos","start","Cajero abre Nueva venta (POS)","pos",["permisos","sucursales"],{
+      s:"Un usuario con sesión entra a la caja. Puede ser el dueño de la tienda o un empleado.",
+      r:["Dueño: pasa todos los controles de permisos.","Empleado: necesita can_create_orders para buscar precios, ver stock y vender.","Los empleados no están atados a una sucursal: con el permiso venden en cualquier sucursal activa de la tienda (StoreEmployee no tiene sucursal).","Si el dueño pidió borrar la cuenta, no se crean ventas nuevas; las abiertas se pueden terminar."],
+      w:"Dueño o empleado con can_create_orders.", go:"pos",
+      f:["features/sales/actions/create-pos-order.action.ts","features/stores/services/require-store-access.service.ts"]}),
+    N("m_pos_cart","step","Elige sucursal y arma el carrito","pos",["sucursales","variantes","precios","stock"],{
+      s:"La sucursal de la caja decide medios de pago, recargos, costo de envío y de qué stock se vende. Cada línea es una variante (un producto simple tiene una sola).",
+      r:["El precio que ve el cajero lo calcula el servidor con el mismo servicio que cobra (pricePosCartService).","No deja agregar una variante que controla stock y no tiene unidades."], go:"pos"}),
+    N("m_pos_mode","dec","¿Cómo se cobra?","pos",["pagos"],{
+      s:"El cajero elige el modo: Cobrado (se paga ahora), Pagar después (orden abierta sin pago) o Reservar (aparta stock, con o sin seña).",
+      r:["Pagar después y Reservar sin seña necesitan “Envíos/retiros sin pago” (payLaterEnabled).","Preventa (PREORDER) está oculta y el servidor la rechaza siempre.","Los presupuestos se quitaron (M5)."],
+      c:"Ajustes de cobro → Envíos/retiros sin pago.", a:["✅ M17 el servidor controla Pagar después","✅ M5 presupuestos quitados"], go:"pos"}),
+    N("m_pos_pay","step","Carga pagos: efectivo, tarjeta, transferencia, Mercado Pago u otro","pos",["pagos","mp"],{
+      s:"Uno o varios pagos (si la tienda permite varios). Cada medio suma su recargo sobre lo que cubre. Solo el efectivo puede pasarse del total: el resto es vuelto.",
+      r:["Cuenta corriente (fiado) está pausada en todo el sistema.","Mercado Pago con la cuenta conectada: QR dinámico o transferencia recibida, verificados contra Mercado Pago."], go:"pos"}),
+    N("m_sf","start","Comprador entra a la tienda online","sf",["seguridad"],{
+      s:"Cualquier persona, con o sin cuenta, entra al subdominio de la tienda.",
+      r:["Si la tienda online está apagada o el dueño pidió borrar la cuenta, no se aceptan pedidos nuevos."], go:"tienda"}),
+    N("m_sf_cart","step","Grilla, ficha y carrito con precio de promo","sf",["precios","variantes","stock"],{
+      s:"La grilla, la ficha, el carrito y el checkout usan la misma regla de precio que la caja. El disponible es lo vendible de las sucursales activas.",
+      a:["✅ M25 un solo disponible para grilla, ficha y carrito","✅ M28 la tienda se regenera al cambiar campañas"], go:"tienda"}),
+    N("m_sf_checkout","step","Checkout: sucursal, retiro o envío, medio de pago","sf",["sucursales","pagos","entrega"],{
+      s:"El pedido sale de una sola sucursal. El comprador elige retiro o envío según lo que haga esa sucursal, y un medio de pago de los que la tienda muestra online.", go:"tienda"}),
+    N("m_core","sub","Transacción única: las mismas reglas para los dos canales","both",["precios","stock","lotes","pagos","seguridad"],{
+      s:"createOrderTransaction: una sola operación de base de datos. Recalcula precios, valida todo y guarda orden, líneas, pagos, stock, lotes y reservas juntos, o no guarda nada.",
+      r:["El servidor nunca usa precios de la pantalla: solo los compara para avisar que algo cambió.","Pedidos de la tienda entran siempre como Reservar sin pagos."],
+      f:["features/sales/services/create-order-transaction.service.ts"], go:"nucleo"}),
+    N("m_rules","dec","¿Pasa todas las reglas?","both",[],{
+      s:"Sucursal, productos, precios, mínimo, pagos, medios habilitados, stock y vencidas. Ver la vista “Transacción única”.", go:"nucleo"}),
+    N("m_reject","err","Rechazo con mensaje: no se guarda nada","both",[],{
+      s:"El cajero o el comprador ve el motivo (la promo terminó, los precios cambiaron, sin stock, pago insuficiente…) y puede corregir y volver a intentar."}),
+    N("m_paid","step","Venta cobrada: stock y lotes descontados","pos",["stock","lotes"],{
+      s:"En modo Cobrado se registran los pagos y se descuenta el stock con candado, en la misma operación."}),
+    N("m_open","step","Orden abierta: stock apartado o sin tocar","both",["stock"],{
+      s:"Reservar (incluidos todos los pedidos online) aparta stock. Pagar después no toca el stock.",
+      r:["Reserva online: vence (30 min con Mercado Pago, 48 h con el resto, por tienda).","Seña del POS: no vence nunca."],
+      a:["✅ C4 / D4 reservas con vencimiento"], p:["⏳ M17 decidir si las señas del POS vencen y si “Reservar” tiene interruptor propio"]}),
+    N("m_handover","dec","¿Se lleva la mercadería ahora?","pos",["entrega","sucursales"],{
+      s:"Retiro en mostrador sin fecha: la venta queda completada al instante. Envío, retiro programado o retiro en otra sucursal: queda pendiente de entrega."}),
+    N("m_mp","ext","Mercado Pago: link de pago, QR o aviso","both",["mp"],{
+      s:"Tienda: link de Checkout Pro por el saldo. POS: QR dinámico. Los pagos se confirman por el aviso (webhook), la conciliación programada o al volver del pago.",
+      p:["🧪 Falta probar todo el camino de Mercado Pago en sandbox (C1, C2, C3, A4, A5, A1-MP, M19, M23, M24, M26)"]}),
+    N("m_after","sub","Después de la venta: cobrar, entregar, cancelar, devolver","both",["pagos","entrega","stock"],{
+      s:"Agregar pago, aplicar pagos de Mercado Pago, vencer reservas, mover la entrega, cancelar y devolver.", go:"despues"}),
+    N("m_done","ok","Venta completada","both",[],{
+      s:"La orden pasa a COMPLETED cuando está pagada y todas sus entregas están completas."}),
+    N("m_cancel","end","Cancelada o vencida: el stock vuelve","both",["stock"],{
+      s:"Cancelar repone en la sucursal de la que salió la mercadería; una reserva vencida deja de contar al instante y la tarea programada cancela el pedido."})
+  ],
+  edges:[
+    ["m_pos","m_pos_cart"],["m_pos_cart","m_pos_mode"],["m_pos_mode","m_pos_pay","Cobrado o seña"],["m_pos_mode","m_core","Pagar después"],
+    ["m_pos_pay","m_mp","QR de MP"],["m_pos_pay","m_core"],["m_mp","m_core","pago verificado"],
+    ["m_sf","m_sf_cart"],["m_sf_cart","m_sf_checkout"],["m_sf_checkout","m_core","siempre como reserva"],
+    ["m_core","m_rules"],["m_rules","m_reject","No"],["m_rules","m_paid","Sí · Cobrado"],["m_rules","m_open","Sí · abierta"],
+    ["m_paid","m_handover"],["m_handover","m_done","Sí"],["m_handover","m_after","No"],
+    ["m_open","m_mp","online con MP"],["m_open","m_after","otros medios"],["m_mp","m_after","aviso del pago"],
+    ["m_after","m_done","cobrada y entregada"],["m_after","m_cancel","cancelada o vencida"]
+  ],
+  scenarios:[
+    {name:"Venta de mostrador cobrada", path:["m_pos","m_pos_cart","m_pos_mode","m_pos_pay","m_core","m_rules","m_paid","m_handover","m_done"]},
+    {name:"POS con QR de Mercado Pago", path:["m_pos","m_pos_cart","m_pos_mode","m_pos_pay","m_mp","m_core","m_rules","m_paid","m_handover","m_done"]},
+    {name:"Pagar después en el POS", path:["m_pos","m_pos_cart","m_pos_mode","m_core","m_rules","m_open","m_after","m_done"]},
+    {name:"Pedido online pagado con Mercado Pago", path:["m_sf","m_sf_cart","m_sf_checkout","m_core","m_rules","m_open","m_mp","m_after","m_done"]},
+    {name:"Pedido online que nadie paga", path:["m_sf","m_sf_cart","m_sf_checkout","m_core","m_rules","m_open","m_after","m_cancel"]}
+  ]
+};
+
+/* ═══════════════ CAJA (POS) ═══════════════ */
+VIEWS.pos = {
+  label:"Caja (POS)",
+  desc:"Lo que hace el cajero en Nueva venta, desde que entra hasta que la venta queda guardada o en la cola sin conexión.",
+  nodes:[
+    N("p_login","start","Usuario con sesión abre Nueva venta","pos",["permisos"],{
+      s:"La página /new-sale exige sesión (Supabase Auth). Cada acción del POS vuelve a pedir la sesión en el servidor.",
+      f:["app/[locale]/(private)/new-sale/page.tsx","features/sales/components/pos-page.tsx"]}),
+    N("p_perm","dec","¿Dueño o empleado con can_create_orders?","pos",["permisos"],{
+      s:"requireStoreAccessForAction(storeId, userId, 'can_create_orders'). El dueño (isOwner) pasa siempre; el empleado necesita el permiso marcado.",
+      r:["El rol (Encargado / Empleado) no se mira en estos controles: deciden los permisos.","Lo usan: crear la venta, ver precios (getPosVariantPrices), stock (getPosStockAvailability), la vista previa del carrito y “Transferencias recibidas” de MP.","Generar el QR de Mercado Pago solo exige acceso a la tienda, sin permiso específico."],
+      w:"Dueño, o empleado activo con can_create_orders.",
+      f:["features/stores/services/require-store-access.service.ts","features/sales/actions/create-pos-order.action.ts","features/marketplace/actions/generate-pos-mp-qr.action.ts"]}),
+    N("p_noperm","err","Sin acceso: no ve precios ni stock, no puede vender","pos",["permisos"],{
+      s:"El servidor rechaza cada acción del POS para ese usuario en esa tienda."}),
+    N("p_frozen","dec","¿El dueño pidió borrar la cuenta, o la tienda está cerrada o desactivada?","pos",["permisos","seguridad"],{
+      s:"Con el borrado de cuenta pedido, no se crean ventas nuevas (ni del dueño ni de empleados). Una tienda cerrada rechaza todo; una desactivada rechaza cambios de quien no es dueño.",
+      r:["Las acciones sobre órdenes existentes (cobrar, entregar, cancelar, devolver) siguen andando, para cerrar lo pendiente."],
+      f:["features/stores/data/is-store-owner-pending-deletion.data.ts","features/stores/services/require-store-access.service.ts"]}),
+    N("p_frozen_err","err","Ventas nuevas congeladas","pos",[],{s:"Mensaje STORE_OWNER_PENDING_DELETION o tienda no disponible."}),
+    N("p_store","step","Elige tienda","pos",["permisos"],{
+      s:"Selector de tiendas del POS: las tiendas a las que el usuario tiene acceso.", f:["features/sales/components/pos-store-selector.tsx","features/sales/actions/get-pos-stores.action.ts"]}),
+    N("p_branch","step","Elige la sucursal de la caja","pos",["sucursales","pagos"],{
+      s:"La sucursal de la caja (branchId) define: medios de pago y recargos (o los de la principal si son compartidos), costo de envío, y desde dónde sale el stock salvo retiro en otra sucursal.",
+      r:["Solo sucursales activas. Durante la venta la fila de la sucursal se lee con FOR SHARE: no se puede archivar justo mientras se vende.","Todas las sucursales pueden vender en mostrador, aunque no tengan “retiro” activado (M25)."],
+      c:"Ajustes de cobro → Mismos medios de pago para todas las sucursales (perBranchPaymentMethods).",
+      f:["features/sales/components/pos-branch-selector.tsx","features/sales/data/get-pos-order-context.data.ts"]}),
+    N("p_search","step","Busca, escanea un código de barras o usa la cámara","pos",["variantes"],{
+      s:"Búsqueda por nombre o SKU, lector físico de códigos, o la cámara (BarcodeDetector con respaldo @zxing). También “más vendidos”.",
+      f:["features/sales/hooks/use-pos-product-search.ts","features/sales/hooks/use-physical-barcode-scanner.ts","features/sales/hooks/use-pos-barcode-handler.ts"]}),
+    N("p_variant","dec","¿Producto simple o con variantes?","pos",["variantes"],{
+      s:"Todo producto vende variantes. Un producto simple tiene una sola variante; uno con variantes muestra cada variante como resultado propio (“Remera · M / Rojo”).",
+      r:["El stock, los lotes y las reservas son por variante y por sucursal.","Una campaña de “productos específicos” puede aplicar al producto entero (todas sus variantes, también las nuevas) o solo a variantes elegidas.","Los combos (ProductBundle) no se pueden vender en ningún canal: no hay forma de representarlos en una orden."],
+      a:["ℹ️ docs/inventory-bundles.md: los combos solo existen como catálogo"]}),
+    N("p_simple","step","Agrega su única variante","pos",["variantes"],{s:"Un toque agrega la variante al carrito; si ya está, suma una unidad."}),
+    N("p_pickvar","step","Elige la variante (cada una es un resultado)","pos",["variantes"],{s:"El cajero toca la variante exacta. En el carrito se ve “Producto · Variante”."}),
+    N("p_stock","dec","¿La variante controla stock? ¿Tiene unidades?","pos",["stock","lotes"],{
+      s:"Si la variante controla stock (producto y variante con trackInventory) y su stock total es 0, no se agrega. Las de “stock ilimitado” se agregan siempre.",
+      r:["Este control de pantalla es orientativo: el que vale es el del servidor, con candado, al cobrar.","En el carrito, el POS muestra lo vendible de la sucursal: stock menos reservas de otros pedidos, menos lotes en reclamo o en revisión; las unidades vencidas se ven aparte."],
+      f:["features/sales/hooks/use-pos-cart.ts","features/sales/actions/get-pos-stock-availability.action.ts"],
+      p:["⏳ Bajo: “stock ilimitado” tiene un tope de 9999 en las reservas"]}),
+    N("p_nostock","err","No se agrega: sin stock","pos",["stock"],{s:"El botón queda inactivo para esa variante."}),
+    N("p_cart","step","Carrito con precio vivo (el mismo cálculo que cobra el servidor)","pos",["precios"],{
+      s:"previewPosCartAction usa pricePosCartService, el mismo servicio de la transacción: lo que ve el cajero y lo que se cobra no pueden diferir.",
+      r:["Totales en centavos enteros: subtotal (lista) − descuento + impuesto + envío; el recargo del medio va aparte.","El impuesto de la tienda se aplica sobre lo que cuestan los productos, nunca sobre el envío ni el recargo."],
+      f:["features/sales/services/preview-pos-cart.service.ts","features/sales/services/price-pos-cart.service.ts","features/sales/utils/compute-order-totals.ts"]}),
+    N("p_promo","dec","¿Hay campañas vigentes para la línea?","pos",["precios"],{
+      s:"Una campaña aplica si está ACTIVA, ya empezó, no terminó (fin exclusivo) y alcanza a la variante (toda la tienda, o el producto/variante elegidos).",
+      r:["Producto con “permite promociones” apagado → precio de lista siempre.","Tipos: porcentaje o precio fijo. El precio de combo está desactivado."],
+      f:["features/sale-events/utils/compute-effective-price.ts"],
+      p:["⏳ D6 las fechas usan la zona horaria del navegador del dueño"]}),
+    N("p_list","step","Precio de lista","pos",["precios"],{s:"El precio de la variante, sin descuento."}),
+    N("p_campaign","step","Precio de campaña: gana la más barata; las combinables se encadenan","pos",["precios"],{
+      s:"Candidatos: cada campaña sola, y la cadena de todas las combinables de porcentaje (10% y 20% → 0,9 × 0,8). Gana el precio más bajo.",
+      r:["Una campaña nunca sube el precio ni lo deja negativo; redondeo al centavo por unidad.","Precio fijo nunca se encadena.","Empate: gana la que termina antes y, si no, la creada primero. Entre una sola y la cadena, la sola (menos nombres en el ticket)."],
+      a:["✅ D1 promos combinables (2026-10-29)"],
+      p:["⏳ D5 “precio fijo” con alcance toda la tienda y el 100% de descuento se permiten sin confirmación","ℹ️ Crear campañas exige ser dueño (create-sale-event.action.ts mira isOwner), aunque existe el permiso can_manage_promotions"]}),
+    N("p_checkout","step","Abre el cobro: cliente, notas y modo","pos",[],{
+      s:"Diálogo de cobro de un solo paso: datos opcionales del cliente, notas, modo, entrega y pagos.",
+      f:["features/sales/components/checkout-form/pos-checkout-form-content.tsx","features/sales/constants/checkout-form.ts"]}),
+    N("p_mode","dec","Modo de cobro","pos",["pagos","stock"],{
+      s:"Cobrado (PAID, por defecto), Pagar después (UNPAID) o Reservar (RESERVED).",
+      r:["Cobrado: se paga ya y se descuenta stock.","Pagar después: orden abierta, sin pago y sin tocar stock (no aparta).","Reservar: aparta stock; acepta una seña (pago parcial) y no puede pasarse del total.","PREORDER y QUOTE no están en la pantalla y el servidor los rechaza."],
+      a:["✅ M5 presupuestos quitados","✅ Bajo: PREORDER rechazado por el servidor (con M17)"],
+      p:["⏳ Bajo / D7: “Pagar después” no aparta stock y se puede marcar retirado sin cobrar"]}),
+    N("p_paylater","dec","¿Está activo “Envíos/retiros sin pago”?","pos",["pagos"],{
+      s:"Con el ajuste apagado, el servidor rechaza Pagar después y también Reservar sin seña (apartar sin cobrar sería lo mismo, con la mercadería trabada).",
+      c:"Ajustes de cobro → Envíos/retiros sin pago (payLaterEnabled). Solo el dueño cambia estos ajustes.",
+      f:["features/sales/utils/check-pay-later-allowed.ts"], a:["✅ M17 (2026-10-31)"], p:["🧪 Manual, sección M17"]}),
+    N("p_need_pay","step","La pantalla vuelve a Cobrado o pide la seña","pos",[],{s:"Si el ajuste se apaga con la caja abierta, la pantalla vuelve a “Cobrado” y al reservar exige seña."}),
+    N("p_fulfill","dec","Entrega","pos",["entrega","sucursales"],{
+      s:"Mostrador (se lo lleva ya), retiro programado, retiro en otra sucursal o envío a domicilio.",
+      r:["Cobrado + retiro sin fecha en la misma sucursal → la entrega nace completada (retirado).","Cobrado + retiro programado o en otra sucursal → en preparación.","Envío → esperando envío."],
+      f:["features/sales/utils/resolve-fulfillment-state.ts","features/sales/data/create-order-fulfillments.data.ts"]}),
+    N("p_counter","step","Mostrador: se lo lleva ahora","pos",["entrega"],{s:"La venta cobrada queda COMPLETED en el mismo paso."}),
+    N("p_other_branch","step","Retiro en otra sucursal: el stock sale de allá","pos",["sucursales","stock"],{
+      s:"La sucursal de retiro tiene que estar activa y hacer retiros. El stock se valida, aparta y descuenta en esa sucursal; la caja que cobra sigue siendo la de la venta (medios, recargos, reportes).",
+      r:["La venta queda pendiente de retiro y esa sucursal la ve en su ficha.","Sin conexión, si esa sucursal se archivó mientras tanto, usa la de la caja y deja aviso."],
+      f:["features/sales/data/find-pickup-branch.data.ts","features/sales/hooks/use-pickup-branch-stock.ts"],
+      a:["✅ M3 (2026-10-30)"], p:["ℹ️ No hay lista de “pedidos a retirar” por sucursal","🧪 Manual, sección M3"]}),
+    N("p_delivery","step","Envío: costo de la sucursal o de la tienda","pos",["entrega","sucursales","precios"],{
+      s:"La sucursal tiene que tener envío activo. Costo: tarifa de la sucursal → de la tienda → 0. Gratis si lo que cuestan los productos supera el umbral (de la sucursal o de la tienda).",
+      c:"Sucursal → envíos (tarifa y gratis desde). Ajustes de cobro → envío.",
+      f:["features/sales/utils/compute-order-totals.ts"]}),
+    N("p_pay","dec","Medio de cada pago","pos",["pagos"],{
+      s:"Los medios habilitados en la sucursal (o en la principal, si son compartidos). Pagar después no lleva pagos.",
+      r:["Cuenta corriente (fiado) está pausada: oculta y rechazada siempre (ACCOUNT_PAYMENT_AVAILABLE = false).","Los medios propios (“Otro” con nombre) no cobran recargo en la caja."],
+      f:["features/sales/constants/payment-methods.ts","features/sales/utils/check-payment-methods-allowed.ts"],
+      p:["⏳ Bajo: los medios propios cobran recargo en la tienda pero no en el POS"]}),
+    N("p_cash","step","Efectivo: lo que sobra es vuelto","pos",["pagos"],{
+      s:"Las filas de efectivo cubren lo que dejan los demás medios. El sobrante se guarda aparte como vuelto ({tendered, change}); el total cobrado nunca supera el total."}),
+    N("p_card","step","Tarjeta u Otro: no puede pasarse del total","pos",["pagos"],{
+      s:"Un medio que no es efectivo no puede cubrir más que el total: el servidor rechaza con PAYMENT_OVERPAID_NON_CASH."}),
+    N("p_transfer","step","Transferencia: se guarda el alias usado","pos",["pagos"],{
+      s:"Al guardar la venta se copia en el pago el alias/CBU del medio (de la sucursal o de la principal), para que el comprobante no cambie si después se edita el medio.",
+      r:["Transferencia necesita alias o CBU para poder habilitarse (M21)."],
+      f:["features/sales/data/snapshot-payment-alias.data.ts"], a:["✅ M30 la copia del alias respeta los medios compartidos"]}),
+    N("p_mp","dec","Mercado Pago: ¿la tienda tiene la cuenta conectada?","pos",["mp","pagos"],{
+      s:"Con la cuenta conectada (OAuth), la caja genera un QR dinámico o elige una transferencia recibida. Sin conectar, Mercado Pago se cobra a mano.",
+      f:["features/marketplace/components/mp-dynamic-qr-block.tsx"], a:["✅ M21 MP sin conectar se acepta con alias MP, link o QR"]}),
+    N("p_mp_qr","ext","QR dinámico o “Transferencias recibidas”","pos",["mp"],{
+      s:"El QR es un link de pago con referencia pos:{tienda}:… y vence cuando la pantalla deja de esperarlo. “Transferencias recibidas” lista pagos al alias de la tienda.",
+      r:["Antes de crear la venta, el servidor verifica cada pago contra Mercado Pago: aprobado, mismo monto al centavo, referencia de esta tienda (o sin referencia) y que no se haya usado en otra venta.","Los cupones de efectivo (Rapipago, Pago Fácil) están excluidos."],
+      f:["features/marketplace/actions/generate-pos-mp-qr.action.ts","features/marketplace/services/verify-pos-mp-payments.service.ts"],
+      a:["✅ M24 cupones excluidos","✅ M31 el mismo pago en dos cajas: una venta y “ya se usó” en la otra"],
+      p:["⏳ C3 decidir si se avisa de un pago del QR sin venta (la caja cobró y la venta nunca se creó)","◐ Bajo: esta verificación no controla la moneda"]}),
+    N("p_mp_manual","step","Cobro manual (alias MP, link o QR estático)","pos",["mp"],{s:"Se registra como cualquier medio manual; no se verifica contra Mercado Pago."}),
+    N("p_multi","dec","¿Más de un pago?","pos",["pagos"],{
+      s:"Varias filas de pago solo si la tienda lo permite; si no, el servidor rechaza con MULTIPLE_PAYMENTS_NOT_ENABLED.",
+      c:"Ajustes de cobro → Varios medios de pago (multiplePaymentsEnabled)."}),
+    N("p_surch","step","Recargo de cada medio sobre lo que cubre","pos",["pagos","precios"],{
+      s:"Cada medio suma su recargo (porcentaje o fijo) solo sobre la parte que cubre. Ej.: $1.000 con tarjeta 10% → $1.100. El recargo no paga impuesto.",
+      f:["features/sales/utils/payment-surcharge.ts","features/sales/utils/validate-pos-payments.ts"]}),
+    N("p_online","dec","¿Hay conexión al confirmar?","pos",["offline"],{
+      s:"Si el navegador está sin conexión, la venta no se pierde: va a la cola local con su clientReferenceId.",
+      f:["features/sales/hooks/use-offline-order-sync.ts"],
+      p:["⏳ Bajo: el clientReferenceId de respaldo no es UUID; abierto por HTTP en la red local, todas las ventas fallan"]}),
+    N("p_queue","step","Se guarda en la cola sin conexión","pos",["offline"],{
+      s:"La venta queda en el dispositivo con la hora de la caja (offlineQueuedAt). El banner y el cajón de la cola muestran lo pendiente.",
+      f:["features/sales/components/pos-offline-queue-banner.tsx","features/sales/components/pos-offline-queue-drawer.tsx"]}),
+    N("p_sync","step","Al volver la red, sube la venta (con reintentos)","pos",["offline"],{
+      s:"Sin respuesta, 5xx o sesión vencida → reintenta con espera creciente. Un error que reintentar no arregla → a revisión.",
+      r:["En el servidor, una venta sin conexión no se rechaza por precio, promo, pago, mínimo o stock: queda con avisos y el dueño recibe ORDER_OFFLINE_WARNINGS.","Dentro de 72 h y con el reloj bien, se cobra con los precios de la hora de la venta; las campañas que la caja aplicó valen aunque se hayan pausado."],
+      f:["features/sales/utils/classify-sync-error.ts","features/sales/utils/resolve-offline-moment.ts"],
+      a:["✅ M6 sin stock se registra igual","✅ M7 la marca offline ya casi no da ventaja","✅ M8 respeta la promo que vio la caja"],
+      p:["📌 M8 si se cambió el valor de la promo, sale la diferencia","🧪 Manual, sección M6 + M7 + M8"]}),
+    N("p_submit","sub","Envía la venta a la transacción única","pos",["seguridad"],{
+      s:"createPosOrderAction: valida el esquema (descarta campos desconocidos: precios, impuestos o envío que mande la pantalla), controla permiso y congelamiento, y llama a la transacción.", go:"nucleo",
+      f:["features/sales/actions/create-pos-order.action.ts","features/sales/schemas/order-creation.schema.ts"],
+      p:["⏳ Bajo: sin tope de cantidad ni de líneas en el servidor"]}),
+    N("p_result","dec","Respuesta del servidor","pos",[],{s:"Guardada, repetida, rechazo con motivo, o pedido de confirmar unidades vencidas."}),
+    N("p_expired","dec","¿El cajero confirma vender unidades vencidas?","pos",["lotes"],{
+      s:"Si para cubrir la venta hacen falta unidades de lotes vencidos, el servidor responde EXPIRED_CONFIRMATION_REQUIRED con producto y cantidad. El cajero confirma (se reenvía con confirmExpiredVariantIds) o saca el producto.",
+      a:["✅ M9 primero lotes buenos, después stock sin lote, al final vencidos"]}),
+    N("p_fix","step","El cajero corrige y reintenta","pos",[],{
+      s:"Mensajes posibles: la promo terminó, los precios cambiaron, no llega al mínimo, pago insuficiente, excedente que no es efectivo, medio no habilitado, varios pagos no permitidos, pagar después no habilitado, falta seña, sin stock, unidades apartadas que ya no están, sucursal de retiro no válida, pago de MP no válido o ya usado.",
+      f:["features/sales/utils/resolve-pos-order-error.ts","features/sales/constants/messages.ts"],
+      p:["ℹ️ M22: “los precios cambiaron” termina con “volvé a cobrar”, texto de caja que en la tienda lee el comprador"]}),
+    N("p_review","err","Venta sin conexión a revisión","pos",["offline"],{
+      s:"Producto, sucursal o tienda no encontrados, sin acceso o datos inválidos. Quien tiene can_update_orders puede reintentarla o descartarla.",
+      w:"Descartar una venta offline: can_update_orders.", f:["features/sales/actions/discard-offline-sale.action.ts"]}),
+    N("p_replay","step","Repetida (doble clic o reintento): devuelve la misma venta","pos",["seguridad"],{
+      s:"Índice único [tienda, canal, clientReferenceId]. La respuesta viene marcada replayed y no repite la copia del alias, el registro de actividad ni el aviso.",
+      a:["✅ M30 (2026-10-31)"]}),
+    N("p_ok","ok","Venta guardada: ticket y número de venta","pos",[],{
+      s:"Después de guardar: copia del alias, registro de actividad (fireLog) y aviso ORDER_RECEIVED a quien tiene can_update_orders (menos al cajero).",
+      a:["✅ M31 número de venta dentro de la transacción, sin choques entre cajas"]})
+  ],
+  edges:[
+    ["p_login","p_perm"],["p_perm","p_noperm","No"],["p_perm","p_frozen","Sí"],["p_frozen","p_frozen_err","Sí"],["p_frozen","p_store","No"],
+    ["p_store","p_branch"],["p_branch","p_search"],["p_search","p_variant"],["p_variant","p_simple","Simple"],["p_variant","p_pickvar","Con variantes"],
+    ["p_simple","p_stock"],["p_pickvar","p_stock"],["p_stock","p_nostock","Controla y no hay"],["p_stock","p_cart","Hay o es ilimitado"],
+    ["p_cart","p_promo"],["p_promo","p_list","No"],["p_promo","p_campaign","Sí"],["p_list","p_checkout"],["p_campaign","p_checkout"],
+    ["p_checkout","p_mode"],["p_mode","p_fulfill","Cobrado"],["p_mode","p_paylater","Pagar después / Reservar"],
+    ["p_paylater","p_need_pay","No (y sin seña)"],["p_need_pay","p_mode"],["p_paylater","p_fulfill","Sí, o reserva con seña"],
+    ["p_fulfill","p_counter","Mostrador"],["p_fulfill","p_other_branch","Otra sucursal"],["p_fulfill","p_delivery","Envío"],
+    ["p_counter","p_pay"],["p_other_branch","p_pay"],["p_delivery","p_pay"],
+    ["p_pay","p_cash","Efectivo"],["p_pay","p_card","Tarjeta / Otro"],["p_pay","p_transfer","Transferencia"],["p_pay","p_mp","Mercado Pago"],["p_pay","p_online","Pagar después: sin pagos"],
+    ["p_mp","p_mp_qr","Sí"],["p_mp","p_mp_manual","No"],
+    ["p_cash","p_multi"],["p_card","p_multi"],["p_transfer","p_multi"],["p_mp_qr","p_multi"],["p_mp_manual","p_multi"],
+    ["p_multi","p_surch","Uno, o varios permitidos"],["p_surch","p_online"],
+    ["p_online","p_submit","Sí"],["p_online","p_queue","No"],["p_queue","p_sync"],["p_sync","p_submit","con marca offline"],
+    ["p_submit","p_result"],["p_result","p_ok","Guardada"],["p_result","p_replay","Ya existía"],["p_replay","p_ok"],
+    ["p_result","p_expired","Confirmar vencidas"],["p_expired","p_submit","Sí: reenvía"],["p_expired","p_cart","No: la saca"],
+    ["p_result","p_fix","Rechazo"],["p_fix","p_cart"],["p_result","p_review","Offline: rechazo"]
+  ],
+  scenarios:[
+    {name:"Efectivo en mostrador, con promo", path:["p_login","p_perm","p_frozen","p_store","p_branch","p_search","p_variant","p_simple","p_stock","p_cart","p_promo","p_campaign","p_checkout","p_mode","p_fulfill","p_counter","p_pay","p_cash","p_multi","p_surch","p_online","p_submit","p_result","p_ok"]},
+    {name:"Variante pagada con QR de Mercado Pago", path:["p_login","p_perm","p_frozen","p_store","p_branch","p_search","p_variant","p_pickvar","p_stock","p_cart","p_promo","p_list","p_checkout","p_mode","p_fulfill","p_counter","p_pay","p_mp","p_mp_qr","p_multi","p_surch","p_online","p_submit","p_result","p_ok"]},
+    {name:"Seña para retirar en otra sucursal", path:["p_login","p_perm","p_frozen","p_store","p_branch","p_search","p_variant","p_simple","p_stock","p_cart","p_promo","p_list","p_checkout","p_mode","p_paylater","p_fulfill","p_other_branch","p_pay","p_cash","p_multi","p_surch","p_online","p_submit","p_result","p_ok"]},
+    {name:"Pagar después con envío", path:["p_login","p_perm","p_frozen","p_store","p_branch","p_search","p_variant","p_simple","p_stock","p_cart","p_promo","p_list","p_checkout","p_mode","p_paylater","p_fulfill","p_delivery","p_pay","p_online","p_submit","p_result","p_ok"]},
+    {name:"Venta sin conexión", path:["p_cart","p_promo","p_list","p_checkout","p_mode","p_fulfill","p_counter","p_pay","p_cash","p_multi","p_surch","p_online","p_queue","p_sync","p_submit","p_result","p_ok"]},
+    {name:"Lote vencido: el cajero confirma", path:["p_cart","p_promo","p_list","p_checkout","p_mode","p_fulfill","p_counter","p_pay","p_card","p_multi","p_surch","p_online","p_submit","p_result","p_expired","p_submit"]},
+    {name:"Empleado sin permiso", path:["p_login","p_perm","p_noperm"]}
+  ]
+};
+
+/* ═══════════════ TIENDA ONLINE ═══════════════ */
+VIEWS.tienda = {
+  label:"Tienda online",
+  desc:"El recorrido del comprador en el subdominio de la tienda, del catálogo al pago. Un pedido online siempre aparta stock y nunca lo descuenta hasta que se paga.",
+  nodes:[
+    N("s_enter","start","Comprador entra a la tienda","sf",[],{s:"Con o sin cuenta. Las páginas públicas viven en app/[locale]/s/[subdomain].", f:["app/[locale]/s/[subdomain]"]}),
+    N("s_enabled","dec","¿Tienda online activa y no cerrada?","sf",["seguridad"],{
+      s:"storefrontEnabled apagado oculta la tienda; además, el servicio de pedidos lo controla otra vez (la página no basta). Con el borrado de cuenta pedido por el dueño, no se aceptan pedidos nuevos.",
+      f:["features/storefront/orders/services/create-storefront-order.service.ts"]}),
+    N("s_closed","err","No se muestra; los pedidos nuevos se rechazan","sf",[],{s:"STOREFRONT_CLOSED o STORE_PENDING_DELETION."}),
+    N("s_grid","step","Grilla y promos: precio de campaña y disponible","sf",["precios","stock"],{
+      s:"Precio con la misma regla de campañas que la caja. Disponible: suma de lo vendible en las sucursales activas (stock − reservas vigentes − lotes en reclamo o revisión − vencidos).",
+      r:["Las páginas se regeneran al cambiar campañas o productos, y como respaldo cada 10 minutos.","Cada tarjeta de promo dice si se suma con otras."],
+      f:["features/storefront/services/with-event-prices.service.ts","features/storefront/services/with-sellable-stock.service.ts","features/storefront/services/revalidate-campaign-storefronts.service.ts"],
+      a:["✅ M25 disponible único","✅ M28 precios de promo al día"],
+      p:["⏳ Entorno: instalar el pg_cron revalidate-campaigns; sin él, una promo que empieza o termina sola tarda hasta 10 min en verse","🧪 Plan en sales-m25-storefront-availability.md"]}),
+    N("s_pdp","step","Ficha del producto","sf",["seguridad"],{
+      s:"Manda al navegador solo lo que la pantalla usa: sin costo, sin código de barras, sin stock por sucursal.",
+      a:["✅ A6 datos expuestos"]}),
+    N("s_variant","dec","¿Con variantes?","sf",["variantes"],{s:"Un producto con variantes pide elegir las opciones (atributos) hasta llegar a una variante; uno simple usa su única variante."}),
+    N("s_options","step","Elige opciones (talle, color…) → variante","sf",["variantes"],{s:"Precio y disponible cambian según la variante elegida."}),
+    N("s_single","step","Variante única","sf",["variantes"],{s:"El botón agrega la única variante."}),
+    N("s_avail","dec","¿Hay unidades vendibles?","sf",["stock","lotes"],{
+      s:"El mismo dato para grilla, ficha, botón y carrito. Un pedido puede llevar hasta lo que tenga la sucursal más grande, aunque la grilla muestre la suma.",
+      a:["📌 M25 un pedido sale de una sola sucursal"]}),
+    N("s_out","err","Sin stock: no deja agregar","sf",["stock"],{s:"El botón de compra queda inactivo."}),
+    N("s_cart","step","Carrito: guarda precio y promos que vio","sf",["precios"],{
+      s:"Cada línea guarda el precio visto y las campañas aplicadas (saleEventIds); el servidor los compara al confirmar.",
+      f:["features/storefront/hooks/use-cart-storage.ts","features/storefront/types/cart.types.ts"]}),
+    N("s_sync","step","Sincroniza precios del carrito","sf",["precios"],{
+      s:"Antes del checkout, resolveStorefrontCartPrices actualiza precio y campañas por línea.",
+      f:["features/sale-events/actions/resolve-storefront-cart-prices.action.ts","features/storefront/utils/apply-cart-price-sync.ts"]}),
+    N("s_session","dec","¿Tiene sesión?","sf",["seguridad"],{
+      s:"Con sesión → createStorefrontOrderAction (usa el usuario de la sesión). Sin sesión → createGuestStorefrontOrderAction (pública).",
+      p:["⏳ Bajo: el esquema con sesión es más flojo (acepta “digital” para físicos y la dirección como objeto libre)","⏳ Bajo: una sesión vencida en el checkout no pasa a modo invitado","⏳ Bajo: allowGuestCheckout existe en la base pero no hace nada"]}),
+    N("s_guest","step","Compra como invitado","sf",[],{s:"Nombre, email y teléfono. Exige retiro o envío, con la dirección validada."}),
+    N("s_buyer","step","Compra con su cuenta","sf",[],{s:"Datos del perfil; “Mis pedidos” pide sesión y lista solo pedidos online.", a:["✅ A6"]}),
+    N("s_branches","step","Sucursales: se apagan las que no cubren el carrito","sf",["sucursales","stock"],{
+      s:"Lista de sucursales activas que hacen retiro o envío (la principal primero). Cada una se deshabilita si no tiene lo vendible para alguna línea.",
+      f:["features/storefront/orders/data/get-storefront-branches.data.ts","features/storefront/utils/resolve-checkout-branch-selection.ts"],
+      a:["✅ M27 al refrescar precios se mantiene la sucursal elegida y se avisa si hay que cambiarla"],
+      p:["ℹ️ Si el pedido se rechaza por falta de stock, el checkout no vuelve a buscar sucursales"]}),
+    N("s_branch_ok","dec","¿Alguna sucursal cubre todo el carrito?","sf",["sucursales"],{s:"Un pedido sale de una sola sucursal; no se reparte entre varias."}),
+    N("s_reduce","step","Bajar cantidades o sacar productos","sf",["stock"],{s:"El tope real es la sucursal con más stock para esas variantes."}),
+    N("s_fulfill","dec","¿Retiro o envío?","sf",["entrega","sucursales"],{
+      s:"Según lo que hace la sucursal (supportsPickup / supportsDelivery). El servidor lo vuelve a controlar.",
+      c:"Ajustes de cobro → tipo de entrega por defecto. Sucursal → retiro / envío."}),
+    N("s_pickup","step","Retiro en la sucursal","sf",["entrega"],{s:"Sin costo de envío. El pedido nace “en preparación”."}),
+    N("s_delivery","step","Envío a domicilio (+ costo)","sf",["entrega","precios"],{s:"Tarifa de la sucursal → de la tienda → 0; gratis desde el umbral. Nace “esperando envío”."}),
+    N("s_methods","step","Medios de pago que muestra la tienda","sf",["pagos","sucursales"],{
+      s:"Habilitados y con “Mostrar en la tienda online” encendido, de la sucursal del pedido o de la principal si los medios son compartidos. Nunca cuenta corriente.",
+      w:"Configurar medios: dueño o can_manage_branches.",
+      f:["features/storefront/orders/data/resolve-storefront-payment-branch.data.ts","features/storefront/orders/data/get-storefront-payment-methods.data.ts"],
+      a:["✅ M15 interruptor “Mostrar en la tienda”","✅ M16 medios compartidos","✅ M21 guardar ya no cambia los ids","✅ M32 no se leen datos de cobro de otra tienda"],
+      p:["⏳ Limpieza M21: el @@unique de medios no protege los fijos en la base"]}),
+    N("s_method","dec","Medio elegido","sf",["pagos","mp"],{
+      s:"El medio queda guardado en el pedido como foto (selectedPaymentMethod). De él salen el recargo del pedido, el plazo de la reserva y las instrucciones del seguimiento."}),
+    N("s_m_mp","step","Mercado Pago: reserva de 30 minutos","sf",["mp"],{
+      s:"La reserva dura lo mismo que el link de pago. El comprador elige tarjeta, dinero en cuenta, etc. dentro de Mercado Pago (no hay formulario de tarjeta en la tienda).",
+      c:"Tiempo de reserva con Mercado Pago (reservationMinutesMercadoPago, por tienda).",
+      a:["✅ C1 Checkout Pro en vez del Payment Brick"]}),
+    N("s_m_other","step","Transferencia, efectivo al retirar, tarjeta u otro: reserva de 48 h","sf",["pagos"],{
+      s:"El comprador paga por fuera (transferencia) o en el local. La reserva dura las horas configuradas.",
+      c:"Tiempo de reserva con otros medios (reservationHoursOther)."}),
+    N("s_summary","step","Resumen con el recargo del medio elegido","sf",["pagos","precios"],{
+      s:"El recargo del medio se aplica sobre toda la venta mientras no se pague. El checkout manda el recargo que mostró (expectedSurchargeTotal) y el total esperado.",
+      f:["features/storefront/components/checkout-form.tsx","features/storefront/utils/checkout-totals.ts"],
+      a:["✅ M22 si el recargo cambió antes de confirmar, se rechaza"],
+      p:["⏳ Bajo: el checkout llama a crypto.randomUUID() sin respaldo; por HTTP la página falla al abrirse","⏳ Bajo: maximumOrderAmount existe pero no hace nada"]}),
+    N("s_confirm","step","Confirma el pedido","sf",[],{s:"Se manda con un clientReferenceId (UUID del navegador) para que un reintento no duplique el pedido."}),
+    N("s_bot","dec","Invitado: ¿BotID lo marca como bot?","sf",["seguridad"],{
+      s:"Verificación invisible de Vercel BotID en la compra de invitado. Bajo next dev siempre es humano.",
+      f:["features/storefront/orders/actions/create-guest-storefront-order.action.ts"], a:["✅ C4 bloque 3"]}),
+    N("s_bot_err","err","Compra bloqueada","sf",[],{s:"BOT_DETECTED."}),
+    N("s_limits","dec","¿Supera los límites contra pedidos falsos?","sf",["seguridad","stock"],{
+      s:"Por tienda: hasta 3 pedidos online abiertos sin pagar por email o cuenta, y por IP; hasta 10 pedidos por hora por IP. La IP solo se guarda como HMAC.",
+      f:["features/storefront/orders/services/check-storefront-order-limits.service.ts","features/storefront/orders/utils/client-ip-hash.ts"],
+      a:["✅ C4 límites"],
+      p:["⏳ C4 decidir el tope de 3 por IP: bloquea compradores reales que comparten IP (datos móviles, oficina) con un mensaje que no es cierto para ellos","⏳ Entorno: sin ORDER_IP_HASH_SECRET, los dos límites por IP se saltean sin aviso"]}),
+    N("s_limit_err","err","“Ya tenés pedidos pendientes” o “Demasiados pedidos”","sf",[],{s:"TOO_MANY_PENDING_ORDERS / TOO_MANY_ORDERS."}),
+    N("s_core","sub","Transacción única como reserva, sin pagos","sf",["stock","precios"],{
+      s:"mapStorefrontOrderInput arma una venta RESERVED sin pagos. Precios, sucursal, productos y reserva pasan por el mismo código que el POS.", go:"nucleo",
+      f:["features/storefront/orders/utils/map-storefront-order-input.ts"]}),
+    N("s_result","dec","Respuesta del servidor","sf",[],{s:"Pedido creado (o el mismo si era un reintento), o un rechazo con motivo."}),
+    N("s_changed","step","Cambió el precio, la promo o el recargo: se actualiza y vuelve a confirmar","sf",["precios","pagos"],{
+      s:"PROMO_ENDED / PRICES_CHANGED refrescan precios. SURCHARGE_CHANGED y “medio no habilitado” recargan los medios de pago y conservan el elegido si sigue ofrecido.",
+      a:["✅ M22","✅ M27"]}),
+    N("s_reserved","step","Pedido creado: stock apartado hasta el vencimiento","sf",["stock"],{
+      s:"La reserva vence (expiresAt). Vencida, deja de contar al instante para el disponible y para la caja, aunque la tarea todavía no haya cancelado el pedido.",
+      r:["Aviso ORDER_RECEIVED al local (salvo si era un reintento)."],
+      a:["✅ C4","✅ M1 líneas repetidas no apartan de más"], p:["🧪 Manual, sección Bloque 3"]}),
+    N("s_is_mp","dec","¿Eligió Mercado Pago?","sf",["mp"],{s:"Con Mercado Pago, el checkout redirige al link. Con otro medio, va al seguimiento con las instrucciones."}),
+    N("s_link","ext","Link de Checkout Pro por el saldo","sf",["mp","seguridad"],{
+      s:"Solo para un pedido online abierto de la tienda de la URL, con Mercado Pago como medio elegido y saldo pendiente. Cobra el saldo (no el total) con el recargo incluido. Se reusa si le queda vigencia y el monto no cambió; si no, vence los anteriores y crea otro que dura lo que la reserva.",
+      f:["features/storefront/orders/services/get-storefront-mp-payment-link.service.ts","features/marketplace/services/create-mp-payment-link.service.ts"],
+      a:["✅ A5 validación del link"],
+      p:["⏳ A5 las acciones públicas del link y de la vuelta no tienen límite por IP ni BotID","🧪 Sandbox de Mercado Pago"]}),
+    N("s_mp_pay","ext","Paga en Mercado Pago","sf",["mp"],{s:"El comprador paga, o cierra la ventana sin pagar."}),
+    N("s_return","step","Vuelve con payment_id: el servidor lo verifica","sf",["mp","seguridad"],{
+      s:"Nunca confía en la URL: busca el pago en Mercado Pago con el token de la tienda, exige que su referencia sea este pedido y lo aplica con las mismas reglas que el aviso.",
+      f:["features/storefront/orders/services/confirm-storefront-mp-return.service.ts"]}),
+    N("s_tracking","step","Seguimiento: estado, instrucciones y “Pagar con Mercado Pago”","sf",["pagos","seguridad"],{
+      s:"Solo encuentra pedidos online de la tienda de la URL. Muestra las instrucciones del medio elegido (alias, CBU…) y, si eligió MP y queda saldo, el botón de pago (y un QR en la computadora). La línea de tiempo muestra solo cambios de estado.",
+      f:["features/storefront/orders/data/get-storefront-order-tracking.data.ts"],
+      a:["✅ M18 instrucciones del medio elegido","✅ M26 volver a pagar","✅ A6 sin notas internas"]}),
+    N("s_local","step","Paga en el local o por transferencia; el local lo registra","sf",["pagos"],{
+      s:"Alguien con can_update_orders carga el cobro en el detalle del pedido (Agregar pago). Ahí se descuenta el stock.", go:"despues", w:"can_update_orders"}),
+    N("s_webhook","ext","Aviso de Mercado Pago (webhook)","sf",["mp"],{s:"Confirma el pago aunque el comprador no vuelva a la tienda. Ver “Después de la venta”.", go:"despues"}),
+    N("s_paid","ok","Pagado: stock descontado y aviso al local","sf",["stock"],{s:"La reserva se consume y se descuenta stock y lotes. Aviso ORDER_PAID.", a:["✅ M23 aviso al pagarse un pedido online"]}),
+    N("s_expired","end","Vence sin pago: se cancela y el stock vuelve","sf",["stock"],{
+      s:"La tarea programada cancela con RESERVATION_EXPIRED (antes consulta Mercado Pago) y avisa por mail al comprador.",
+      p:["⏳ M23 si el comprador paga igual después, el aviso dice “reactivá el pedido”, pero esa acción no existe"]})
+  ],
+  edges:[
+    ["s_enter","s_enabled"],["s_enabled","s_closed","No"],["s_enabled","s_grid","Sí"],["s_grid","s_pdp"],["s_pdp","s_variant"],
+    ["s_variant","s_options","Sí"],["s_variant","s_single","No"],["s_options","s_avail"],["s_single","s_avail"],
+    ["s_avail","s_out","No"],["s_avail","s_cart","Sí"],["s_cart","s_sync"],["s_sync","s_session"],
+    ["s_session","s_guest","No"],["s_session","s_buyer","Sí"],["s_guest","s_branches"],["s_buyer","s_branches"],
+    ["s_branches","s_branch_ok"],["s_branch_ok","s_reduce","No"],["s_reduce","s_cart"],["s_branch_ok","s_fulfill","Sí"],
+    ["s_fulfill","s_pickup","Retiro"],["s_fulfill","s_delivery","Envío"],["s_pickup","s_methods"],["s_delivery","s_methods"],
+    ["s_methods","s_method"],["s_method","s_m_mp","Mercado Pago"],["s_method","s_m_other","Otro medio"],["s_m_mp","s_summary"],["s_m_other","s_summary"],
+    ["s_summary","s_confirm"],["s_confirm","s_bot"],["s_bot","s_bot_err","Sí"],["s_bot","s_limits","No · o con sesión"],
+    ["s_limits","s_limit_err","Sí"],["s_limits","s_core","No"],["s_core","s_result"],
+    ["s_result","s_changed","Cambió algo"],["s_changed","s_summary"],["s_result","s_reduce","Sin stock"],["s_result","s_reserved","Creado"],
+    ["s_reserved","s_is_mp"],["s_is_mp","s_link","Sí"],["s_is_mp","s_tracking","No"],
+    ["s_link","s_mp_pay"],["s_mp_pay","s_return","aprobado"],["s_mp_pay","s_webhook"],["s_mp_pay","s_tracking","cierra sin pagar"],
+    ["s_tracking","s_link","Pagar con MP"],["s_return","s_paid"],["s_webhook","s_paid"],
+    ["s_tracking","s_local","paga en el local"],["s_local","s_paid"],["s_tracking","s_expired","no paga a tiempo"]
+  ],
+  scenarios:[
+    {name:"Invitado elige variante y paga con Mercado Pago", path:["s_enter","s_enabled","s_grid","s_pdp","s_variant","s_options","s_avail","s_cart","s_sync","s_session","s_guest","s_branches","s_branch_ok","s_fulfill","s_pickup","s_methods","s_method","s_m_mp","s_summary","s_confirm","s_bot","s_limits","s_core","s_result","s_reserved","s_is_mp","s_link","s_mp_pay","s_return","s_paid"]},
+    {name:"Transferencia y retiro en el local", path:["s_enter","s_enabled","s_grid","s_pdp","s_variant","s_single","s_avail","s_cart","s_sync","s_session","s_buyer","s_branches","s_branch_ok","s_fulfill","s_pickup","s_methods","s_method","s_m_other","s_summary","s_confirm","s_bot","s_limits","s_core","s_result","s_reserved","s_is_mp","s_tracking","s_local","s_paid"]},
+    {name:"Envío y nadie paga", path:["s_cart","s_sync","s_session","s_guest","s_branches","s_branch_ok","s_fulfill","s_delivery","s_methods","s_method","s_m_other","s_summary","s_confirm","s_bot","s_limits","s_core","s_result","s_reserved","s_is_mp","s_tracking","s_expired"]},
+    {name:"Cierra Mercado Pago y vuelve a pagar", path:["s_core","s_result","s_reserved","s_is_mp","s_link","s_mp_pay","s_tracking","s_link","s_mp_pay","s_webhook","s_paid"]},
+    {name:"La promo terminó antes de confirmar", path:["s_summary","s_confirm","s_bot","s_limits","s_core","s_result","s_changed","s_summary","s_confirm"]},
+    {name:"Ninguna sucursal cubre el carrito", path:["s_cart","s_sync","s_session","s_guest","s_branches","s_branch_ok","s_reduce","s_cart"]}
+  ]
+};
+
+/* ═══════════════ TRANSACCIÓN ÚNICA ═══════════════ */
+const R = (id,t,s,extra)=>N(id,"err",t,"both",[],Object.assign({s:s+" No queda nada guardado."},extra||{}));
+VIEWS.nucleo = {
+  label:"Transacción única",
+  desc:"createOrderTransaction, el único camino para crear una venta en los dos canales. Todo va en una transacción: si un paso falla, no queda nada a medias. Las flechas punteadas llevan al rechazo de cada control.",
+  nodes:[
+    N("c_in","start","Llega la venta (POS o tienda)","both",[],{s:"Desde createPosOrderService (canal POS) o createStorefrontOrderService (canal STOREFRONT)."}),
+    N("c_auth","step","Control del canal antes de empezar","both",["permisos","seguridad"],{
+      s:"POS: sesión, esquema, can_create_orders, dueño sin borrado pedido. Tienda: tienda online activa, dueño sin borrado pedido, BotID (invitado) y límites contra pedidos falsos.",
+      f:["features/sales/actions/create-pos-order.action.ts","features/storefront/orders/services/create-storefront-order.service.ts"]}),
+    N("c_replay","dec","¿Ya existe una venta con ese clientReferenceId?","both",["seguridad"],{
+      s:"Busca antes de empezar y, si dos envíos corren a la vez, withOrderReplayGuard detecta el choque del índice único y devuelve la que ganó.",
+      f:["features/sales/utils/with-order-replay-guard.ts","features/global/utils/unique-violation.ts"], a:["✅ M30","✅ M31"]}),
+    N("c_replayed","ok","Devuelve la venta existente, sin avisos nuevos","both",[],{s:"replayed: true. No se repite la copia del alias, el registro ni ORDER_RECEIVED."}),
+    N("c_offline","dec","¿Llega marcada como venta sin conexión?","pos",["offline"],{s:"offlineQueuedAt viene solo de la cola del POS y tiene que ser una fecha válida."}),
+    N("c_moment","step","Hora de la venta: la de la caja, o ahora con aviso","pos",["offline","precios"],{
+      s:"Dentro de 72 h y con el reloj de la caja como mucho 5 min adelantado → precios y fecha de ese momento. Más vieja o reloj adelantado → se cobra con los precios de ahora y queda aviso (QUEUED_TOO_OLD / CLOCK_AHEAD).",
+      f:["features/sales/utils/resolve-offline-moment.ts"], a:["✅ M7"], p:["📌 M7 no se puede probar que una venta fue realmente sin conexión"]}),
+    N("c_mpv","step","Verifica los pagos de Mercado Pago del POS contra Mercado Pago","pos",["mp","seguridad"],{
+      s:"Antes de abrir la transacción (es una llamada de red): con las credenciales de la tienda, cada fila de Mercado Pago tiene que estar aprobada, por el mismo monto al centavo, con referencia de esta tienda o sin referencia, y no usada en otra venta.",
+      f:["features/marketplace/services/verify-pos-mp-payments.service.ts"], p:["◐ Bajo: no controla la moneda"]}),
+    N("c_mpv_ok","dec","¿Pagos de MP verificados?","pos",["mp"],{s:"Sin conexión no se rechaza: el pago queda como aviso MP_NOT_VERIFIED y su id no se guarda."}),
+    N("c_tx","step","Abre la transacción (todo o nada)","both",[],{
+      s:"lock_timeout de 10 s; la transacción tiene 20 s y espera hasta 5 s para empezar (STOCK_TRANSACTION_OPTIONS).",
+      f:["features/global/constants/transaction.constants.ts"], a:["✅ A3 una venta de 40 productos pasó de ~350 a ~43 consultas"],
+      p:["⏳ Entorno: vercel.json no fija región; si las funciones corren lejos de la base (sa-east-1), cada consulta cuesta más"]}),
+    N("c_branch","dec","¿La sucursal existe, es de la tienda y no está archivada?","both",["sucursales","seguridad"],{
+      s:"Se lee con FOR SHARE: compite con el borrado de sucursal, así no se vende en una que se está archivando.",
+      r:["No se puede vender un producto, una sucursal o un medio de otra tienda."]}),
+    N("c_ftype","dec","¿La sucursal hace ese tipo de entrega?","both",["entrega","sucursales"],{
+      s:"Envío → la sucursal tiene que tener envío. Retiro en la tienda online → tiene que tener retiro. El retiro de mostrador del POS lo puede hacer cualquier sucursal."}),
+    N("c_pickup","dec","¿Retiro en otra sucursal? (solo POS)","pos",["sucursales"],{s:"Si pickupBranchId es otra sucursal, el stock se valida, aparta y descuenta allá (stockBranchId)."}),
+    N("c_pickup_ok","dec","¿Esa sucursal está activa y hace retiros?","pos",["sucursales"],{s:"Sin conexión, si no lo está, la venta usa la sucursal de la caja con aviso PICKUP_BRANCH_UNAVAILABLE.", a:["✅ M3"]}),
+    N("c_lines","dec","¿Cada línea es una variante viva de un producto ACTIVO de la tienda?","both",["variantes","seguridad"],{
+      s:"Cada línea toma el producto real de su variante (nunca el que manda la pantalla). Variantes borradas o productos en borrador/archivados se rechazan.",
+      f:["features/sales/data/resolve-order-lines.data.ts"]}),
+    N("c_price","step","Precio de cada línea: lista y campañas a la hora de la venta","both",["precios"],{
+      s:"pricePosCartService → resolveEffectivePricesBatch (campañas de la tienda vigentes en ese momento) → computeEffectivePrice por línea. Sin conexión, valen las campañas que la caja aplicó en cada línea si sus fechas cubrían la hora de la venta.",
+      f:["features/sales/services/price-pos-cart.service.ts","features/sale-events/services/resolve-effective-prices-batch.service.ts"]}),
+    N("c_promo","dec","¿Qué campaña aplica?","both",["precios"],{
+      s:"Ninguna → lista. Una o varias → la más barata entre cada campaña sola y la cadena de las combinables de porcentaje.",
+      r:["allowPromotions apagado → lista.","Alcance: toda la tienda, o productos/variantes elegidos (el alcance “combo” está oculto).","Porcentaje: lista × (1 − %); precio fijo: el valor. Nunca sube el precio ni baja de 0."],
+      f:["features/sale-events/utils/compute-effective-price.ts"], a:["✅ D1"], p:["⏳ D5","⏳ D6","⏳ Bajo: la línea de la orden no guarda el id de la promo ni el costo (solo en el evento de creación)"]}),
+    N("c_totals","step","Totales en centavos: subtotal − descuento + impuesto + envío","both",["precios"],{
+      s:"Impuesto de la tienda sobre el neto de productos; envío según sucursal → tienda con umbral de gratis. El recargo se suma después, por medio de pago.",
+      f:["features/sales/utils/compute-order-totals.ts"]}),
+    N("c_changed","dec","¿Cambió algo desde lo que vio el cliente?","both",["precios"],{
+      s:"Compara precio por línea, campañas y total esperados. Perder una campaña que se vio y cobrar más → PROMO_ENDED; cualquier otra diferencia → PRICES_CHANGED. Lo esperado nunca se usa para cobrar.",
+      f:["features/sales/utils/detect-price-changes.ts"]}),
+    N("c_min","dec","¿Llega al mínimo de compra?","both",["precios"],{s:"Mínimo de la tienda sobre el neto de productos.", c:"Ajustes de cobro → mínimo de compra (minimumOrderAmount)."}),
+    N("c_pay","step","Valida pagos: cobertura, vuelto y recargo de cada medio","both",["pagos"],{
+      s:"validatePosPayments: Cobrado sin pagos → un pago en efectivo por el total. Primero cubren los medios que no son efectivo (no pueden pasarse); después el efectivo, cuyo sobrante es vuelto. Reservar acepta pagos parciales, nunca más que el total.",
+      f:["features/sales/utils/validate-pos-payments.ts"]}),
+    N("c_pay_ok","dec","¿Los pagos cierran?","both",["pagos"],{s:"Cobrado: tienen que cubrir el total. Ningún medio que no sea efectivo puede pasarse."}),
+    N("c_sf_method","dec","Tienda: ¿el medio elegido se ofrece y su recargo es el que vio?","sf",["pagos"],{
+      s:"Busca el medio con la regla de la tienda (habilitado, mostrar en la tienda, no cuenta corriente, sucursal o principal). Recargo del medio sobre toda la venta; si difiere del visto en 1 centavo o más → SURCHARGE_CHANGED.",
+      f:["features/sales/data/find-storefront-payment-method.data.ts"], a:["✅ M22","✅ M16"]}),
+    N("c_methods","dec","¿Medios habilitados? ¿Varios pagos permitidos?","both",["pagos"],{
+      s:"checkPaymentMethodsAllowed: cada medio habilitado en la sucursal (o la principal); cuenta corriente siempre rechazada mientras esté pausada; más de un pago solo con multiplePaymentsEnabled.",
+      f:["features/sales/utils/check-payment-methods-allowed.ts"], a:["⏸️ Cuenta corriente pausada desde 2026-10-30"]}),
+    N("c_paylater","dec","¿Se permite dejarlo sin cobrar?","both",["pagos"],{
+      s:"checkPayLaterAllowed: PREORDER siempre no; con payLaterEnabled apagado, no Pagar después ni Reservar sin seña.",
+      r:["Los pedidos de la tienda son Reservar sin seña: este control mira el ajuste del POS (“Envíos/retiros sin pago”)."],
+      f:["features/sales/utils/check-pay-later-allowed.ts"]}),
+    N("c_number","step","Toma el número de venta (de a una por tienda)","both",["seguridad"],{
+      s:"getNextSaleNumberData toma un candado de la tienda (pg_advisory_xact_lock) y calcula máximo + 1. Los candados van siempre en el mismo orden: sucursal → tienda → variantes, así las ventas no se traban.",
+      f:["features/sales/data/get-next-sale-number.data.ts"], a:["✅ M31"]}),
+    N("c_create","step","Crea la orden, sus entregas y sus líneas con foto de precios","both",["entrega"],{
+      s:"Orden OPEN con subtotal, descuento, impuesto, envío, recargo y total en Decimal. La entrega va a la sucursal de retiro si es otra. Las líneas guardan nombre, SKU, precio de lista y final.",
+      f:["features/sales/data/create-order.data.ts","features/sales/data/create-order-fulfillments.data.ts","features/sales/data/create-order-items.data.ts"],
+      p:["⏳ Bajo: OrderItem no guarda costo, nombre de la variante (solo SKU), id de promo ni tasa de impuesto"]}),
+    N("c_mode","dec","Modo","both",["stock"],{s:"Cobrado, Reservar (incluye todos los pedidos de la tienda) o Pagar después."}),
+    N("c_paid","step","Cobrado: registra los pagos","pos",["pagos"],{s:"addOrderPaymentData guarda cada pago (con su recargo y, en efectivo, el vuelto) y llama al descuento de stock.", f:["features/sales/data/add-order-payment.data.ts"]}),
+    N("c_deduct","step","Bloquea y lee el stock de todas las variantes","both",["stock"],{
+      s:"deductOrderStockData: el único lugar que descuenta una venta. Bloquea las filas de stock de todas las variantes en una consulta (ordenadas, para no trabarse), suma las reservas activas y lee lotes.",
+      r:["Una reserva propia vencida se libera y esa línea pasa por el control normal."],
+      f:["features/sales/data/deduct-order-stock.data.ts","features/sales/data/lock-variant-inventories.data.ts"], a:["✅ A3","✅ M2"]}),
+    N("c_tracked","dec","¿La variante controla stock?","both",["stock"],{
+      s:"Producto y variante con trackInventory. Las de stock ilimitado no se descuentan.",
+      p:["⏳ Bajo: si se apaga el control de stock después de vender, cancelar no repone"]}),
+    N("c_sellable","dec","¿Alcanza lo vendible?","both",["stock","lotes"],{
+      s:"Vendible = stock − reservas de otros pedidos − lotes en reclamo − lotes en revisión − vencidos (los vencidos se pueden vender, con confirmación). Con reserva propia, consume esa reserva.",
+      r:["Sin conexión: toma lo que la sucursal tiene (también lo apartado por otros, nunca lotes en reclamo) y anota el faltante, nombrando los pedidos afectados.","Unidades apartadas que ya no están → RESERVED_STOCK_GONE, con un mensaje para el cajero."],
+      a:["✅ M6","✅ A8","✅ M13 lotes en revisión no se venden"]}),
+    N("c_expired","dec","¿Hacen falta unidades vencidas?","both",["lotes"],{
+      s:"En el cobro del POS (askBeforeExpired) hace falta que el cajero confirme. Pagos posteriores y ventas sin conexión las toman y lo anotan; Mercado Pago avisa con ORDER_EXPIRED_UNITS.",
+      a:["✅ M10"]}),
+    N("c_lots","step","Descuenta stock y lotes","both",["lotes","stock"],{
+      s:"Un UPDATE para todo el stock y un movimiento SALE_DEDUCT por línea. Si el producto controla vencimiento: primero los lotes buenos que vencen antes, después el stock sin lote, al final los vencidos; nunca lotes en reclamo o en revisión, ni las unidades buenas que cubren reservas de otros. Se anota qué lote salió para cada línea.",
+      f:["features/product-expiry/utils/plan-batch-movements.ts"],
+      a:["✅ M9","✅ A10"], p:["⏳ Bajo: sin desempate entre lotes con la misma fecha","⏳ Bajo: puede haber un deadlock entre aprobar un lote y vender (se reintenta)"]}),
+    N("c_complete","dec","¿Pagado y retiro de mostrador?","both",["entrega"],{s:"maybeCompleteOrderLifecycle: si está pagada y todas las entregas completas → COMPLETED; si no, sigue OPEN.", f:["features/sales/data/maybe-complete-order-lifecycle.data.ts"]}),
+    N("c_reserve","step","Reservar: valida lo disponible por variante y aparta","both",["stock"],{
+      s:"Suma por variante antes de validar (M1), bloquea en orden y crea InventoryReservation. Online: vence según el medio elegido. Seña del POS: sin vencimiento. Sin conexión: aparta lo que hay y avisa.",
+      f:["features/sales/data/validate-variant-availability.data.ts","features/sales/data/reserve-order-inventory.data.ts","features/sales/utils/reservation-deadline.ts"],
+      a:["✅ M1","✅ C4"]}),
+    N("c_sena","dec","¿Trae seña?","pos",["pagos"],{s:"Solo el POS manda pagos en Reservar. La tienda nunca."}),
+    N("c_sena_pay","step","Registra la seña sin descontar stock","pos",["pagos"],{s:"La orden queda PARTIALLY_PAID; el stock se descuenta cuando se complete el pago."}),
+    N("c_unpaid","step","Pagar después: sin pago y sin tocar stock","pos",[],{s:"Orden OPEN / UNPAID."}),
+    N("c_event","step","Evento CREATED con las campañas por línea","both",["precios"],{s:"Guarda canal, total, sucursal, campañas aplicadas por línea y, si fue sin conexión, la hora de la caja y los avisos."}),
+    N("c_commit","ok","Se guarda todo","both",[],{s:"Commit de la transacción."}),
+    N("c_after","step","Después: alias, registro y avisos","both",[],{
+      s:"Fuera de la transacción: aviso ORDER_OFFLINE_WARNINGS si llegó sin conexión con diferencias; en el POS, copia del alias, registro de actividad y ORDER_RECEIVED; en la tienda, ORDER_RECEIVED y el hash de IP.",
+      p:["⏳ Bajo: quedan 4 servicios de ventas con try { void insertActivityLog() } que no atrapa el error"]}),
+    R("c_r_mp","Pago de Mercado Pago no válido","No aprobado, monto distinto, de otra tienda o ya usado."),
+    R("c_r_branch","Sucursal no encontrada","La sucursal no existe, es de otra tienda o está archivada."),
+    R("c_r_ftype","Tipo de entrega no válido","La sucursal no hace envío (o retiro, en la tienda)."),
+    R("c_r_pickup","Sucursal de retiro no válida","La sucursal elegida para retirar está archivada o no hace retiros."),
+    R("c_r_lines","Producto no disponible","Variante borrada o producto que ya no está activo."),
+    R("c_r_changed","La promo terminó / Los precios cambiaron","El POS recarga los precios; la tienda refresca el carrito."),
+    R("c_r_min","No llega al mínimo de compra","Muestra el mínimo configurado."),
+    R("c_r_pay","Pago insuficiente o excedente que no es efectivo","Dice cuánto falta o cuánto sobra."),
+    R("c_r_sf","El recargo cambió / Medio no habilitado","El checkout recarga los medios y pide revisar el total."),
+    R("c_r_methods","Medio no habilitado / Varios pagos no permitidos","Incluye cuenta corriente, pausada."),
+    R("c_r_paylater","Pagar después no habilitado, falta la seña o preventa","Según el ajuste “Envíos/retiros sin pago”."),
+    R("c_r_stock","Sin stock suficiente","Dice cuánto hay y cuánto está apartado por otros pedidos."),
+    R("c_r_expired","Hay que confirmar unidades vencidas","El POS pregunta y reenvía con la confirmación."),
+    R("c_r_reserve","Sin stock para apartar","La reserva valida lo vendible con candado por variante.")
+  ],
+  edges:[
+    ["c_in","c_auth"],["c_auth","c_replay"],["c_replay","c_replayed","Sí"],["c_replay","c_offline","No"],["c_offline","c_moment","Sí"],["c_offline","c_mpv","No"],["c_moment","c_mpv"],
+    ["c_mpv","c_mpv_ok"],["c_mpv_ok","c_r_mp","No"],["c_mpv_ok","c_tx","Sí · offline: aviso"],
+    ["c_tx","c_branch"],["c_branch","c_r_branch","No"],["c_branch","c_ftype","Sí"],["c_ftype","c_r_ftype","No"],["c_ftype","c_pickup","Sí"],
+    ["c_pickup","c_pickup_ok","Sí"],["c_pickup","c_lines","No"],["c_pickup_ok","c_r_pickup","No"],["c_pickup_ok","c_lines","Sí · offline: la de la caja"],
+    ["c_lines","c_r_lines","No"],["c_lines","c_price","Sí · offline: aviso"],["c_price","c_promo"],["c_promo","c_totals"],
+    ["c_totals","c_changed"],["c_changed","c_r_changed","Sí"],["c_changed","c_min","No · offline: aviso"],
+    ["c_min","c_r_min","No"],["c_min","c_pay","Sí · offline: aviso"],["c_pay","c_pay_ok"],["c_pay_ok","c_r_pay","No"],["c_pay_ok","c_sf_method","Sí · offline: aviso"],
+    ["c_sf_method","c_r_sf","No"],["c_sf_method","c_methods","Sí · o es POS"],["c_methods","c_r_methods","No"],["c_methods","c_paylater","Sí · offline: aviso"],
+    ["c_paylater","c_r_paylater","No"],["c_paylater","c_number","Sí"],["c_number","c_create"],["c_create","c_mode"],
+    ["c_mode","c_paid","Cobrado"],["c_mode","c_reserve","Reservar"],["c_mode","c_unpaid","Pagar después"],
+    ["c_paid","c_deduct"],["c_deduct","c_tracked"],["c_tracked","c_complete","No"],["c_tracked","c_sellable","Sí"],
+    ["c_sellable","c_r_stock","No"],["c_sellable","c_expired","Sí · offline: lo que hay"],["c_expired","c_r_expired","Sí, sin confirmar"],["c_expired","c_lots","No, o confirmadas"],
+    ["c_lots","c_complete"],["c_complete","c_event","COMPLETED o sigue abierta"],
+    ["c_reserve","c_r_reserve","No alcanza"],["c_reserve","c_sena","Alcanza"],["c_sena","c_sena_pay","Sí"],["c_sena","c_event","No"],["c_sena_pay","c_event"],["c_unpaid","c_event"],
+    ["c_event","c_commit"],["c_commit","c_after"]
+  ],
+  scenarios:[
+    {name:"Venta cobrada de un producto con lotes", path:["c_in","c_auth","c_replay","c_offline","c_mpv","c_mpv_ok","c_tx","c_branch","c_ftype","c_pickup","c_lines","c_price","c_promo","c_totals","c_changed","c_min","c_pay","c_pay_ok","c_sf_method","c_methods","c_paylater","c_number","c_create","c_mode","c_paid","c_deduct","c_tracked","c_sellable","c_expired","c_lots","c_complete","c_event","c_commit","c_after"]},
+    {name:"Pedido de la tienda online", path:["c_in","c_auth","c_replay","c_offline","c_mpv","c_mpv_ok","c_tx","c_branch","c_ftype","c_pickup","c_lines","c_price","c_promo","c_totals","c_changed","c_min","c_pay","c_pay_ok","c_sf_method","c_methods","c_paylater","c_number","c_create","c_mode","c_reserve","c_sena","c_event","c_commit","c_after"]},
+    {name:"Seña del POS para retirar en otra sucursal", path:["c_in","c_auth","c_replay","c_offline","c_mpv","c_mpv_ok","c_tx","c_branch","c_ftype","c_pickup","c_pickup_ok","c_lines","c_price","c_promo","c_totals","c_changed","c_min","c_pay","c_pay_ok","c_sf_method","c_methods","c_paylater","c_number","c_create","c_mode","c_reserve","c_sena","c_sena_pay","c_event","c_commit","c_after"]},
+    {name:"Venta sin conexión", path:["c_in","c_auth","c_replay","c_offline","c_moment","c_mpv","c_mpv_ok","c_tx","c_branch","c_ftype","c_pickup","c_lines","c_price","c_promo","c_totals","c_changed","c_min","c_pay","c_pay_ok","c_sf_method","c_methods","c_paylater","c_number","c_create","c_mode","c_paid","c_deduct","c_tracked","c_sellable","c_expired","c_lots","c_complete","c_event","c_commit","c_after"]},
+    {name:"Doble clic", path:["c_in","c_auth","c_replay","c_replayed"]},
+    {name:"La promo terminó mientras se cobraba", path:["c_in","c_auth","c_replay","c_offline","c_mpv","c_mpv_ok","c_tx","c_branch","c_ftype","c_pickup","c_lines","c_price","c_promo","c_totals","c_changed","c_r_changed"]}
+  ]
+};
+
+/* ═══════════════ DESPUÉS DE LA VENTA ═══════════════ */
+VIEWS.despues = {
+  label:"Después de la venta",
+  desc:"Lo que le pasa a una orden abierta o ya cobrada: cobros en el local, pagos de Mercado Pago, reservas que vencen, entrega, cancelación y devoluciones.",
+  nodes:[
+    N("a_start","start","Orden abierta: pagar después, seña o pedido online","both",[],{s:"lifecycleStatus OPEN. Puede estar sin pagar o con pago parcial, con o sin stock apartado."}),
+    N("a_what","dec","¿Qué pasa con la orden?","both",[],{s:"Cada camino es una acción del detalle de la orden, una tarea programada o un aviso de Mercado Pago."}),
+    N("a_addpay","step","Agregar pago en el local","both",["pagos","permisos"],{
+      s:"Para “Pagar después”, señas y pedidos online pagados en persona. La orden se bloquea: dos cobros a la vez nunca ven el mismo saldo.",
+      w:"can_update_orders (no solo el dueño).", f:["features/sales/services/add-order-payment.service.ts"],
+      a:["✅ M30 copia el alias del pago nuevo"], p:["⏳ Bajo: algunos eventos guardan paidTotal: 0"]}),
+    N("a_addpay_rules","dec","¿Medio presencial habilitado y no se pasa del saldo (salvo efectivo)?","both",["pagos"],{
+      s:"Solo efectivo, tarjeta, transferencia u otro (Mercado Pago va por QR o link). Habilitado en la sucursal; varias filas solo si se permite. El recargo de la orden se recalcula con los medios que de verdad se usaron.",
+      r:["Solo se acepta sobre órdenes OPEN (un presupuesto viejo ya no se puede cobrar)."]}),
+    N("a_addpay_err","err","Rechazo del cobro","both",[],{s:"Medio no habilitado, excedente que no es efectivo o la orden no está abierta."}),
+    N("a_handed","dec","¿La mercadería ya se retiró?","both",["entrega","lotes"],{s:"Si el pedido figura retirado o entregado, no se pregunta por vencidas: ya salió."}),
+    N("a_exp_ask","dec","¿Toma unidades vencidas? Se le pregunta al cajero","both",["lotes"],{
+      s:"Como en el cobro del POS. También si el lote que cubría la reserva venció mientras el pedido esperaba.", a:["✅ M10"], p:["🧪 Manual, sección M10 + M12"]}),
+    N("a_full","dec","¿Queda pagado completo?","both",["pagos"],{s:"recalculateOrderPaymentStatus compara lo cobrado con el total."}),
+    N("a_deduct","step","Descuenta stock (consume la reserva) y vence los links de MP","both",["stock","mp"],{
+      s:"El mismo deductOrderStockData, con el candado de la orden. Los links de Mercado Pago pendientes se vencen.",
+      p:["⏳ A5 un pago parcial en el local no vence el link de MP: si después lo pagan, el pedido queda cobrado de más sin aviso"]}),
+    N("a_partial","step","Sigue abierta (pago parcial o pendiente)","both",[],{s:"PARTIALLY_PAID o UNPAID; vuelve a esperar."}),
+    N("a_wh","ext","Aviso de Mercado Pago (webhook)","sf",["mp","seguridad"],{
+      s:"Una sola URL para todo Mercado Pago: app/api/mercadopago/route.ts. Se procesa antes de responder, para que una falla pasajera responda 5xx y Mercado Pago reintente.",
+      f:["app/api/mercadopago/route.ts","features/sales/services/handle-mp-order-payment-webhook.service.ts"], a:["✅ C2","✅ C3"],
+      p:["⏳ Entorno: cargar MP_WEBHOOK_SECRET en producción; sin él responde 503 y no se acredita ningún pago online","🧪 Sandbox: confirmar que user_id llega en el cuerpo"]}),
+    N("a_sig","dec","¿Firma válida y secreto cargado?","sf",["seguridad"],{
+      s:"Firma de Mercado Pago: id + x-request-id + ts con MP_WEBHOOK_SECRET. Sin secreto, fuera de desarrollo, 503.",
+      f:["features/sales/services/verify-mp-webhook-signature.service.ts"], p:["📌 C2 un aviso firmado hace más de 5 min solo queda en el log (los reintentos llegan tarde); el pago igual se relee de MP"]}),
+    N("a_sig_err","err","400 / 503: Mercado Pago reintenta","sf",[],{s:"No se toca ninguna orden."}),
+    N("a_route","dec","¿Es de una tienda conectada y de un pedido de esa tienda?","sf",["mp","seguridad"],{
+      s:"Por user_id (en la URL o en el cuerpo) se encuentra la tienda. El pago tiene que cobrarlo la cuenta de la tienda (collector_id) y ser de un pedido de esa tienda; si no, se ignora.",
+      r:["Pagos del QR del POS (referencia pos:) los resuelve el POS al crear la venta."]}),
+    N("a_billing","step","Va a suscripciones de Lanzate o se ignora","sf",[],{s:"El dueño puede usar la misma cuenta de MP que Lanzate."}),
+    N("a_rec","ext","Conciliación programada y botón “Verificar pago”","sf",["mp"],{
+      s:"api/sales/reconcile-mp-payments consulta los pagos pendientes. El botón “Verificar pago” del detalle hace lo mismo para una orden.",
+      w:"Verificar pago: can_update_orders.", f:["features/sales/services/reconcile-order-mp-payments.service.ts","features/sales/actions/verify-order-mp-payment.action.ts","vercel.json"],
+      p:["⏳ Entorno: instalar el pg_cron de reconcile-mp-payments (cada 10 min); sin él corre una vez por día con Vercel (05:00)","⏳ Entorno: cargar CRON_SECRET y MP_RECONCILE_SECRET"]}),
+    N("a_apply","step","Aplica el pago con el candado de la orden","sf",["mp"],{
+      s:"applyMpPaymentToOrderService: el aviso, la conciliación, la vuelta del comprador y “Verificar pago” usan exactamente estas reglas. Busca primero por id exacto y después por referencia; un pago cobrado nunca baja a fallido por el aviso de otro intento.",
+      f:["features/sales/services/apply-mp-payment-to-order.service.ts"], a:["✅ A4"]}),
+    N("a_status","dec","Estado del pago en Mercado Pago","sf",["mp"],{s:"Aprobado, devuelto o contracargo, o pendiente / rechazado."}),
+    N("a_was_cancel","dec","¿El pedido estaba cancelado?","sf",["mp"],{s:"Pasa, por ejemplo, si la reserva venció y el comprador pagó igual."}),
+    N("a_paid_cancel","step","Se anota PAID_AFTER_CANCEL, sin descontar stock","sf",["mp"],{
+      s:"Nota en el pedido y aviso al local para que lo devuelva.", a:["✅ M23"],
+      p:["⏳ M23 el texto dice “reactivá el pedido”, pero esa acción no existe: agregarla o cambiar el texto"]}),
+    N("a_already","dec","¿Ya estaba pagado?","sf",["mp"],{s:"Un segundo pago aprobado también se registra."}),
+    N("a_double","step","Segundo pago: nota “devolvé uno” y aviso","sf",["mp"],{
+      s:"Se registra lo que Mercado Pago cobró de verdad.", p:["⏳ Bajo: ese segundo pago se graba con la moneda que venga, sin controlarla"]}),
+    N("a_mp_deduct","step","Descuenta stock; si la reserva venció, toma lo que hay","sf",["stock","lotes"],{
+      s:"Monto y moneda controlados (otra moneda no se registra). Si la reserva venció y no alcanza, toma lo que queda y anota el faltante. Vencidas → aviso ORDER_EXPIRED_UNITS. Aviso ORDER_PAID.",
+      a:["✅ C2.3","✅ M2 dos avisos a la vez descuentan una sola vez"]}),
+    N("a_mp_refund","step","Devolución o contracargo: una fila por devolución de MP","sf",["mp","pagos"],{
+      s:"Se toma del total devuelto que informa Mercado Pago menos lo ya anotado, así nada se cuenta dos veces. Las devoluciones del panel también quedan, cada una con su id.",
+      f:["features/sales/data/record-mp-refunds.data.ts"], a:["✅ M19","✅ A1-MP"]}),
+    N("a_cron","ext","Tarea de vencimiento de reservas","sf",["stock"],{
+      s:"api/sales/expire-reservations: pedidos online abiertos, sin nada pagado, con la reserva vencida hace un rato (margen para un pago aprobado justo al límite). De a uno: una falla no frena el resto.",
+      f:["features/sales/services/expire-reservations.service.ts"],
+      p:["⏳ Entorno: instalar el pg_cron de expire-reservations (cada 10 min); sin él, una vez por día con Vercel (05:30). El stock se libera igual al vencer"]}),
+    N("a_cron_mp","dec","¿Pagó en Mercado Pago y el aviso no llegó?","sf",["mp"],{s:"Antes de cancelar, concilia con Mercado Pago. Si MP no responde, el pedido espera la próxima corrida."}),
+    N("a_expire","step","Cancela por RESERVATION_EXPIRED y avisa","sf",["stock"],{s:"Cancelación del sistema (sin usuario): libera la reserva, vence el link de MP, avisa al dueño y a can_update_orders, y manda un mail al comprador."}),
+    N("a_extend","step","Extender la reserva","sf",["stock","permisos"],{s:"Da más tiempo a un pedido online antes de que venza.", w:"can_update_orders", f:["features/sales/services/extend-order-reservation.service.ts"]}),
+    N("a_ful","step","Mover la entrega (tabla de pasos)","both",["entrega","permisos"],{
+      s:"El envío se busca junto con su pedido (uno de otra tienda da “no encontrado”). El servidor calcula el estado; si dos personas lo mueven a la vez, pasa uno solo.",
+      w:"can_update_orders", f:["features/sales/utils/fulfillment-transitions.ts","features/sales/services/update-order-fulfillment.service.ts"],
+      a:["✅ M29"], p:["⏳ M29 decidir un paso atrás: “retirado/entregado” marcado por error, o un envío que vuelve al local","⏳ Limpieza: validateFulfillmentSubStatus sin uso"]}),
+    N("a_ful_type","dec","Tipo de entrega","both",["entrega"],{s:"Retiro, envío o digital. Una entrega esperando stock (preventa) no se mueve a mano."}),
+    N("a_pickup","step","Retiro: preparación → listo → retirado","both",["entrega"],{s:"Se puede ir y volver entre preparación y listo. Desde retirado no hay vuelta."}),
+    N("a_delivery","step","Envío: esperando → en camino → llegando → entregado","both",["entrega"],{s:"Solo avanza. Un retiro o envío no se cancela solo: se cancela el pedido entero (que repone el stock)."}),
+    N("a_digital","step","Digital: pendiente → disponible (→ revocado)","both",["entrega"],{
+      s:"Producto digital: entrega DIGITAL.", p:["⏳ M29 revocar un digital deja el pedido abierto para siempre (solo se completa con todas las entregas COMPLETED)"]}),
+    N("a_unpaid_q","dec","¿Está cobrado?","both",["pagos","entrega"],{
+      s:"Hoy no se mira: un pedido sin cobrar se puede marcar retirado o entregado.",
+      p:["⏳ D7 decidir: bloquear la entrega hasta cobrar, pedir confirmación, o distinguir envío contra entrega de retiro en el local"]}),
+    N("a_exp_handover","dec","¿Hay unidades vencidas que nadie confirmó?","both",["lotes"],{s:"Retirado, retiro directo, despachar y entregado preguntan antes de confirmar y dejan anotado que se vieron (expiredUnitsAcknowledged).", a:["✅ M10"], p:["📌 Si se entrega sin marcarlo en el sistema, no hay a quién preguntar"]}),
+    N("a_completed","ok","Pagada y todas las entregas listas: COMPLETED","both",[],{s:"maybeCompleteOrderLifecycle cierra la orden."}),
+    N("a_cancel","step","Cancelar el pedido","both",["stock","permisos"],{
+      s:"Bloquea la orden antes de leerla (una cancelación y un cobro a la vez se ordenan). Repone en la sucursal de la que salió, con tope por línea (nunca dos veces). Libera reservas y vence los links de MP.",
+      w:"can_update_orders", f:["features/sales/services/cancel-order.service.ts"], a:["✅ M4"],
+      p:["⏳ M4 “Anular pago” no bloquea la orden (carrera con un cobro)"]}),
+    N("a_cancel_mp","dec","¿Tiene plata cobrada?","both",["pagos","mp"],{
+      s:"El diálogo avisa si hay un pago de Mercado Pago, para devolverlo.",
+      p:["⏳ Bajo: con una seña o pago parcial en el local no avisa nada; falta decidir qué pasa con la seña al cancelar"]}),
+    N("a_cancel_done","end","Cancelado: el stock vuelve a su sucursal","both",["stock"],{s:"El pedido queda CANCELLED."}),
+    N("a_refund","step","Devolución: qué líneas y cuántas unidades","both",["pagos","stock","permisos"],{
+      s:"El diálogo lista las líneas con lo que queda por devolver; propone el monto (lo marcado al precio cobrado) y se puede editar. Se puede devolver en varias veces mientras quede saldo.",
+      w:"can_process_refunds", f:["features/sales/components/order-detail/order-refund-dialog.tsx","features/sales/services/create-order-refund.service.ts"],
+      a:["✅ A1","✅ A2 dos devoluciones a la vez no devuelven de más","✅ M20"], p:["🧪 Manual, secciones A1, A2"]}),
+    N("a_refund_how","dec","¿Por dónde vuelve la plata?","both",["pagos","mp"],{s:"Manual (efectivo, transferencia…) o por la API de Mercado Pago si el pago fue por MP."}),
+    N("a_refund_manual","step","Devolución manual","both",["pagos"],{s:"Se anota sin pago asociado. Resta del saldo devolvible de la orden."}),
+    N("a_refund_mp","step","Por la API de Mercado Pago, total o parcial","both",["mp"],{
+      s:"Bajo el candado de la orden reserva una devolución PENDING con su clave de idempotencia y recién ahí llama a MP. Doble clic → “ya hay una devolución en curso”. Sin respuesta de MP queda PENDING y se reintenta con la misma clave.",
+      f:["features/marketplace/services/process-mp-refund.service.ts"], a:["✅ A1-MP"],
+      p:["📌 Una PENDING sin respuesta reserva el monto hasta que el aviso la cierre o alguien la reintente","🧪 Sandbox: parcial, segunda parcial, el resto, y qué responde MP al repetir una clave"]}),
+    N("a_panel","step","Devolución hecha en el panel de MP: “Marcar productos”","both",["mp","stock"],{
+      s:"El aviso anota la plata; en el detalle aparece “¿Volvieron productos?” para elegir las líneas, sin registrar plata otra vez.", w:"can_process_refunds",
+      f:["features/sales/services/assign-order-refund-items.service.ts"], a:["✅ A1-MP fase 3"]}),
+    N("a_restock","dec","¿Vuelven al stock?","both",["stock","lotes"],{
+      s:"El interruptor “Vuelven al stock” aparece si lo marcado controla stock. Vuelve al mismo lote del que salió.",
+      p:["📌 Una línea que salió de un lote bueno y uno vencido vuelve primero al vencido","⏳ Bajo: borrar una variante sin ventas deja lotes huérfanos"]}),
+    N("a_restock_branch","dec","¿La sucursal de la venta está cerrada?","both",["sucursales"],{
+      s:"Pregunta a qué sucursal vuelven, con la sugerida elegida (la que recibió su stock al cerrarla, o la principal). Al lote solo si el lote está en esa sucursal.", a:["✅ M12"]}),
+    N("a_refunded","end","Devuelta, parcial o total","both",[],{s:"PARTIALLY_REFUNDED o REFUNDED. El comprobante lista solo lo devuelto."}),
+    N("a_void","step","Anular un pago","both",["pagos","permisos"],{s:"Saca un pago cargado por error.", w:"can_process_refunds", f:["features/sales/services/void-order-payment.service.ts"], p:["⏳ M4 no bloquea la orden: con un cobro al mismo tiempo puede quedar completada con el pago anulado"]}),
+    N("a_change","step","Cambiar el medio de un pago","both",["pagos","permisos"],{s:"Con candado de la orden; recalcula el recargo y copia el alias.", w:"can_update_orders", f:["features/sales/services/change-order-payment-method.service.ts"], p:["⏳ Bajo: un pago cambiado a Mercado Pago no tiene vuelta atrás"]})
+  ],
+  edges:[
+    ["a_start","a_what"],
+    ["a_what","a_addpay","Paga en el local"],["a_what","a_wh","Paga en Mercado Pago"],["a_what","a_cron","Nadie paga (online)"],["a_what","a_extend","Dar más tiempo"],
+    ["a_what","a_ful","Se entrega"],["a_what","a_cancel","Se cancela"],["a_what","a_void","Anular pago"],["a_what","a_change","Cambiar medio"],
+    ["a_addpay","a_addpay_rules"],["a_addpay_rules","a_addpay_err","No"],["a_addpay_rules","a_handed","Sí"],
+    ["a_handed","a_full","Sí"],["a_handed","a_exp_ask","No"],["a_exp_ask","a_full","confirmó o no hay"],
+    ["a_full","a_deduct","Sí"],["a_full","a_partial","No"],["a_deduct","a_ful","falta entregar"],["a_deduct","a_completed","ya entregado"],
+    ["a_wh","a_sig"],["a_sig","a_sig_err","No"],["a_sig","a_route","Sí"],["a_route","a_billing","No"],["a_route","a_apply","Sí"],["a_rec","a_apply"],
+    ["a_apply","a_status"],["a_status","a_was_cancel","Aprobado"],["a_status","a_mp_refund","Devuelto / contracargo"],["a_status","a_partial","Pendiente / rechazado"],
+    ["a_was_cancel","a_paid_cancel","Sí"],["a_was_cancel","a_already","No"],["a_already","a_double","Sí"],["a_already","a_mp_deduct","No"],["a_mp_deduct","a_ful"],
+    ["a_mp_refund","a_panel","si fue desde el panel"],["a_mp_refund","a_refunded"],
+    ["a_cron","a_cron_mp"],["a_cron_mp","a_apply","Sí"],["a_cron_mp","a_expire","No"],["a_expire","a_cancel_done"],
+    ["a_ful","a_ful_type"],["a_ful_type","a_pickup","Retiro"],["a_ful_type","a_delivery","Envío"],["a_ful_type","a_digital","Digital"],
+    ["a_pickup","a_unpaid_q"],["a_delivery","a_unpaid_q"],["a_unpaid_q","a_exp_handover","Sí · o No (hoy se permite)"],["a_exp_handover","a_completed","confirmadas o no hay"],["a_digital","a_completed"],
+    ["a_cancel","a_cancel_mp"],["a_cancel_mp","a_refund","Sí: hay que devolver"],["a_cancel_mp","a_cancel_done","No"],
+    ["a_completed","a_refund","El cliente devuelve"],["a_refund","a_refund_how"],["a_refund_how","a_refund_manual","Manual"],["a_refund_how","a_refund_mp","Mercado Pago"],
+    ["a_refund_manual","a_restock"],["a_refund_mp","a_restock"],["a_panel","a_restock"],
+    ["a_restock","a_restock_branch","Sí"],["a_restock","a_refunded","No"],["a_restock_branch","a_refunded","elige sucursal o vuelve a la de origen"]
+  ],
+  scenarios:[
+    {name:"Seña que se completa al retirar", path:["a_start","a_what","a_addpay","a_addpay_rules","a_handed","a_exp_ask","a_full","a_deduct","a_ful","a_ful_type","a_pickup","a_unpaid_q","a_exp_handover","a_completed"]},
+    {name:"Pedido online pagado por Mercado Pago y enviado", path:["a_start","a_what","a_wh","a_sig","a_route","a_apply","a_status","a_was_cancel","a_already","a_mp_deduct","a_ful","a_ful_type","a_delivery","a_unpaid_q","a_exp_handover","a_completed"]},
+    {name:"Reserva online que vence", path:["a_start","a_what","a_cron","a_cron_mp","a_expire","a_cancel_done"]},
+    {name:"Pagó después de que venciera", path:["a_wh","a_sig","a_route","a_apply","a_status","a_was_cancel","a_paid_cancel"]},
+    {name:"Devolución parcial por Mercado Pago", path:["a_completed","a_refund","a_refund_how","a_refund_mp","a_restock","a_restock_branch","a_refunded"]},
+    {name:"Cancelar un pedido cobrado por MP", path:["a_start","a_what","a_cancel","a_cancel_mp","a_refund","a_refund_how","a_refund_mp","a_restock","a_refunded"]}
+  ]
+};
+
+/* ═══════════════ REFERENCIA ═══════════════ */
+const PERMS = [
+  ["Vender en la caja, ver precios y stock del POS, vista previa del carrito","can_create_orders","create-pos-order, get-pos-variant-prices, get-pos-stock-availability, preview-pos-cart"],
+  ["Ver “Transferencias recibidas” de Mercado Pago en la caja","can_create_orders","get-pos-mp-transfer-candidates"],
+  ["Generar el QR dinámico de Mercado Pago","Acceso a la tienda (sin permiso específico)","generate-pos-mp-qr"],
+  ["Agregar pago, cancelar, cambiar medio, mover la entrega, extender reserva, verificar pago de MP","can_update_orders","add-order-payment, cancel-order, change-order-payment-method, update-order-fulfillment, extend-order-reservation, verify-order-mp-payment"],
+  ["Descartar una venta sin conexión trabada","can_update_orders","discard-offline-sale"],
+  ["Recibir avisos de pedidos (ORDER_RECEIVED, ORDER_PAID, ORDER_OFFLINE_WARNINGS…)","can_update_orders","fireNotification(permission: 'can_update_orders')"],
+  ["Devolver (manual o por Mercado Pago), marcar productos devueltos, anular un pago, elegir sucursal de devolución","can_process_refunds","create-order-refund, process-mp-refund, assign-order-refund-items, void-order-payment, get-refund-return-branch-options"],
+  ["Configurar sucursales y sus medios de pago (incluido “Mostrar en la tienda”)","can_manage_branches","update-branch-payment-methods, get-branch-payment-methods, create/update/delete-branch"],
+  ["Ajustes de cobro: pagar después, varios pagos, medios compartidos, mínimo, envío, plazos de reserva","Solo el dueño","update-store-*-checkout-settings, update-store-reservation-deadlines"],
+  ["Crear y editar campañas","Solo el dueño (hoy)","create-sale-event mira isOwner; el permiso can_manage_promotions existe pero esta acción no lo usa"],
+  ["Ajustar stock, transferir entre sucursales","can_manage_stock","adjust-variant-stock, transfer-inventory"],
+  ["Aprobar o rechazar reportes de lotes","can_approve_batch_adjustments","approve-batch-adjustment"],
+  ["Comprar en la tienda online","Nadie (público); con o sin cuenta","create-storefront-order / create-guest-storefront-order"]
+];
+const SETTINGS = [
+  ["Envíos/retiros sin pago","payLaterEnabled","POS: habilita Pagar después y Reservar sin seña. Apagado, el servidor los rechaza (M17)."],
+  ["Varios medios de pago","multiplePaymentsEnabled","POS y Agregar pago: más de una fila de pago."],
+  ["Mismos medios para todas las sucursales","perBranchPaymentMethods (apagado = compartidos)","POS, tienda, copia del alias: usan los medios de la sucursal principal."],
+  ["Fiado / cuenta corriente","fiadoEnabled + ACCOUNT_PAYMENT_AVAILABLE","Pausada desde 2026-10-30: oculta y rechazada siempre."],
+  ["Mínimo de compra","minimumOrderAmount","Rechaza ventas por debajo (offline: aviso)."],
+  ["Envío: tarifa y gratis desde","shippingFlatRate / shippingFreeAbove (tienda) y deliveryFlatRate / deliveryFreeAbove (sucursal)","Costo de envío: primero la sucursal, después la tienda."],
+  ["Plazo de reserva online","reservationMinutesMercadoPago (30) / reservationHoursOther (48)","Cuánto aparta stock un pedido online sin pagar; el link de MP dura lo mismo."],
+  ["Tipo de entrega por defecto","defaultFulfillmentType","Preselección del checkout."],
+  ["Tienda online activa","storefrontEnabled","Oculta la tienda y rechaza pedidos nuevos."],
+  ["Sucursal: retiro / envío","supportsPickup / supportsDelivery","Qué ofrece cada sucursal en la tienda y si el POS puede enviar desde ella."],
+  ["Medio: habilitado, recargo, mostrar en la tienda","isEnabled, surchargeType/Value, showInStorefront","Qué medios se aceptan, cuánto suman y cuáles ve el comprador."],
+  ["Producto: permite promociones","allowPromotions","Apagado, siempre precio de lista."],
+  ["Producto / variante: controla stock","trackInventory","Apagado = stock ilimitado (sin descuento)."],
+  ["Producto: controla vencimiento","tracksExpiry","El stock sale de lotes; pide confirmar vencidas."],
+  ["Campaña: se combina con otras","combinable","Las combinables de porcentaje se encadenan (D1)."],
+  ["Sin efecto hoy","maximumOrderAmount, allowGuestCheckout","Existen en la base pero ningún código los lee."]
+];
+
+/* ───────────────────────── Motor ───────────────────────── */
+const ORDER = ["mapa","pos","tienda","nucleo","despues","referencia"];
+const state = {view:"mapa", sel:null, scenario:-1, topics:new Set(), pend:false, q:"", scale:1, layout:{}};
+const $ = s=>document.querySelector(s);
+const esc = s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ctx = document.createElement("canvas").getContext("2d");
+const FONT = '500 12.5px Geist, ui-sans-serif, system-ui, sans-serif';
+const LFONT = '400 11px Geist, ui-sans-serif, system-ui, sans-serif';
+function tw(t,f){ctx.font=f;return ctx.measureText(t).width;}
+function wrap(text,maxW){
+  const words=text.split(/\s+/);const lines=[];let cur="";
+  for(const w of words){const t=cur?cur+" "+w:w; if(tw(t,FONT)>maxW&&cur){lines.push(cur);cur=w;}else cur=t;}
+  if(cur)lines.push(cur);return lines;
+}
+const hasPend = n => (n.d.p||[]).some(x=>x.startsWith("⏳"));
+const viewOf = id => ORDER.find(v=>VIEWS[v]&&VIEWS[v].nodes.some(n=>n.id===id));
+function findNode(id){for(const v of ORDER){if(!VIEWS[v])continue;const n=VIEWS[v].nodes.find(n=>n.id===id);if(n)return n;}return null;}
+
+function nodeSize(n){
+  const isDec=n.k==="dec", pill=["start","ok","err","end"].includes(n.k);
+  const maxW = isDec?170:(n.k==="err"&&state.view==="nucleo"?150:180);
+  const lines=wrap(n.t,maxW);
+  const textW=Math.max(...lines.map(l=>tw(l,FONT)));
+  const tagH = (n.ch!=="both" && (state.view==="mapa"||state.view==="nucleo"||state.view==="despues"))?12:0;
+  let w=Math.ceil(textW)+(isDec?64:pill?36:28), h=lines.length*16+(isDec?26:20)+tagH;
+  w=Math.max(w,isDec?150:110);
+  return {w,h,lines,tagH};
+}
+
+function layoutView(key){
+  const V=VIEWS[key];
+  const g=new dagre.graphlib.Graph({multigraph:true});
+  g.setGraph({rankdir:"TB",nodesep:26,ranksep:46,edgesep:14,marginx:24,marginy:24,ranker:"network-simplex"});
+  g.setDefaultEdgeLabel(()=>({}));
+  const sizes={};
+  V.nodes.forEach(n=>{const s=nodeSize(n);sizes[n.id]=s;g.setNode(n.id,{width:s.w,height:s.h});});
+  V.edges.forEach((e,i)=>{
+    const lbl=e[2]||"";const lw=lbl?Math.ceil(tw(lbl,LFONT))+12:0;
+    g.setEdge(e[0],e[1],{label:lbl,width:lw,height:lbl?18:0,labelpos:"c",minlen:1},"e"+i);
+  });
+  dagre.layout(g);
+  const gr=g.graph();
+  const edges=g.edges().map(o=>{const ed=g.edge(o);const i=+o.name.slice(1);return {i,from:o.v,to:o.w,points:ed.points,label:ed.label,x:ed.x,y:ed.y,lw:ed.width};});
+  return {w:gr.width,h:gr.height,nodes:Object.fromEntries(V.nodes.map(n=>[n.id,Object.assign({},g.node(n.id),sizes[n.id])])),edges};
+}
+
+function curve(pts){
+  if(pts.length<3)return "M"+pts.map(p=>p.x+","+p.y).join("L");
+  let d="M"+pts[0].x+","+pts[0].y;
+  for(let i=1;i<pts.length-1;i++){
+    const p=pts[i],n=pts[i+1];const mx=(p.x+n.x)/2,my=(p.y+n.y)/2;
+    d+=" Q"+p.x+","+p.y+" "+(i===pts.length-2?n.x+","+n.y:mx+","+my);
+  }
+  return d;
+}
+
+const COLORS = {
+  start:["var(--surface)","var(--fg)"], step:["var(--surface)","var(--line-strong)"], dec:["var(--dec-soft)","var(--dec)"],
+  ext:["var(--ext-soft)","var(--ext)"], sub:["var(--surface)","var(--fg)"], ok:["var(--ok-soft)","var(--ok)"],
+  err:["var(--err-soft)","var(--err)"], end:["var(--surface-2)","var(--line-strong)"]
+};
+
+function shapeSvg(n,L){
+  const {w,h}=L, x=-w/2, y=-h/2; const [fill,stroke]=COLORS[n.k];
+  if(n.k==="dec"){const c=18;return `<polygon class="shape" points="${x+c},${y} ${x+w-c},${y} ${x+w},0 ${x+w-c},${y+h} ${x+c},${y+h} ${x},0" fill="${fill}" stroke="${stroke}"/>`;}
+  if(["start","ok","err","end"].includes(n.k))return `<rect class="shape" x="${x}" y="${y}" width="${w}" height="${h}" rx="${Math.min(h/2,22)}" fill="${fill}" stroke="${stroke}"/>`;
+  if(n.k==="ext")return `<rect class="shape" x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${fill}" stroke="${stroke}" stroke-dasharray="5 4"/>`;
+  if(n.k==="sub")return `<rect x="${x-3}" y="${y-3}" width="${w+6}" height="${h+6}" rx="11" fill="none" stroke="${stroke}" stroke-width="1"/><rect class="shape" x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${fill}" stroke="${stroke}"/>`;
+  return `<rect class="shape" x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${fill}" stroke="${stroke}"/>`;
+}
+
+function render(){
+  const key=state.view; const V=VIEWS[key];
+  const L=state.layout[key]||(state.layout[key]=layoutView(key));
+  const s=state.scale;
+  let out=`<svg xmlns="http://www.w3.org/2000/svg" width="${Math.ceil(L.w*s)}" height="${Math.ceil(L.h*s)}" viewBox="0 0 ${Math.ceil(L.w)} ${Math.ceil(L.h)}" role="img" aria-label="${esc(V.label)}">
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--line-strong)"/></marker>
+  <marker id="arh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker></defs><g id="edges">`;
+  L.edges.forEach(e=>{
+    const toErr = key==="nucleo" && V.nodes.find(n=>n.id===e.to).k==="err";
+    out+=`<g class="edge" data-i="${e.i}" data-from="${e.from}" data-to="${e.to}"><path d="${curve(e.points)}" marker-end="url(#ar)"${toErr?' stroke-dasharray="4 4"':''}/>`;
+    if(e.label){out+=`<g class="lbl" transform="translate(${e.x},${e.y})"><rect x="${-e.lw/2}" y="-9" width="${e.lw}" height="18" rx="9"/><text text-anchor="middle" dy="3.8">${esc(e.label)}</text></g>`;}
+    out+=`</g>`;
+  });
+  out+=`</g><g id="nodes">`;
+  V.nodes.forEach(n=>{
+    const P=L.nodes[n.id]; const lines=P.lines; const top=-P.h/2+(P.tagH?P.tagH+4:0);
+    const blockH=lines.length*16; const startY = (P.tagH? top + ( (P.h/2 - top) - blockH)/2 : -blockH/2) + 12;
+    out+=`<g class="node" tabindex="0" role="button" aria-label="${esc(KIND[n.k]+": "+n.t)}" data-id="${n.id}" transform="translate(${P.x},${P.y})">${shapeSvg(n,P)}`;
+    if(P.tagH){const col=n.ch==="pos"?"var(--pos)":"var(--sf)";out+=`<text class="tag" x="0" y="${-P.h/2+13}" text-anchor="middle" fill="${col}" style="fill:${col}">${n.ch==="pos"?"POS":"TIENDA"}</text>`;}
+    lines.forEach((l,i)=>{out+=`<text x="0" y="${startY+i*16}" text-anchor="middle">${esc(l)}</text>`;});
+    if(n.k==="sub")out+=`<text x="${P.w/2-12}" y="${-P.h/2+15}" text-anchor="middle" style="fill:var(--muted)">↗</text>`;
+    if(hasPend(n))out+=`<circle cx="${P.w/2-(n.k==="dec"?20:4)}" cy="${-P.h/2+4}" r="5.5" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/>`;
+    out+=`</g>`;
+  });
+  out+=`</g></svg>`;
+  $("#canvas").innerHTML=out;
+  $("#canvas").querySelectorAll(".node").forEach(el=>{
+    el.addEventListener("click",ev=>{if(dragMoved)return;select(el.dataset.id,false);});
+    el.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();select(el.dataset.id,false);}});
+  });
+  applyHighlight();
+}
+
+function matchesQuery(n,q){
+  if(!q)return false;
+  const hay=(n.t+" "+[n.d.s,(n.d.r||[]).join(" "),n.d.w,n.d.c,(n.d.f||[]).join(" "),(n.d.a||[]).join(" "),(n.d.p||[]).join(" ")].join(" ")).toLowerCase();
+  return hay.includes(q);
+}
+
+function applyHighlight(){
+  const V=VIEWS[state.view]; if(!V)return;
+  const sc = state.scenario>=0 ? V.scenarios[state.scenario] : null;
+  const q=state.q.trim().toLowerCase();
+  let set=null;
+  if(sc) set=new Set(sc.path);
+  else if(state.topics.size||state.pend||q){
+    set=new Set(V.nodes.filter(n=>{
+      const t=state.topics.size?n.tags.some(x=>state.topics.has(x)):true;
+      const p=state.pend?hasPend(n):true;
+      const s=q?matchesQuery(n,q):true;
+      return t&&p&&s;
+    }).map(n=>n.id));
+  }
+  const pathEdges=new Set();
+  if(sc){for(let i=0;i<sc.path.length-1;i++)pathEdges.add(sc.path[i]+">"+sc.path[i+1]);}
+  document.querySelectorAll("#canvas .node").forEach(el=>{
+    const id=el.dataset.id;
+    el.classList.toggle("dim",!!set&&!set.has(id));
+    el.classList.toggle("hit",!!set&&set.has(id)&&!sc);
+    el.classList.toggle("sel",state.sel===id);
+  });
+  document.querySelectorAll("#canvas .edge").forEach(el=>{
+    const k=el.dataset.from+">"+el.dataset.to;
+    const hi=sc?pathEdges.has(k):false;
+    el.classList.toggle("hi",hi);
+    el.querySelector("path").setAttribute("marker-end",hi?"url(#arh)":"url(#ar)");
+    el.classList.toggle("dim",!!set&&(sc?!hi:!(set.has(el.dataset.from)&&set.has(el.dataset.to))));
+  });
+}
+
+function list(arr,cls){return `<ul${cls?` class="${cls}"`:""}>${arr.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;}
+function sec(title,html){return `<div class="sec"><h3>${title}</h3>${html}</div>`;}
+
+function showDetail(){
+  const det=$("#det"); const V=VIEWS[state.view];
+  if(!state.sel){
+    const sc=V.scenarios;
+    det.innerHTML=`<h2>${esc(V.label)}</h2><p>${esc(V.desc)}</p>
+      ${sec("Recorridos de ejemplo",`<ol class="scen">${sc.map((s,i)=>`<li data-i="${i}" tabindex="0">${esc(s.name)}</li>`).join("")}</ol>`)}
+      <p class="note">Tocá una caja del diagrama para ver su detalle. Arrastrá el lienzo para moverte.</p>`;
+    det.querySelectorAll(".scen li").forEach(li=>{
+      const go=()=>{state.scenario=+li.dataset.i;$("#scenario").value=li.dataset.i;applyHighlight();showScenario();};
+      li.addEventListener("click",go);li.addEventListener("keydown",e=>{if(e.key==="Enter")go();});
+    });
+    return;
+  }
+  const n=V.nodes.find(x=>x.id===state.sel); if(!n)return;
+  const d=n.d;
+  const chPill = n.ch==="pos"?`<span class="pill pos">POS</span>`:n.ch==="sf"?`<span class="pill sf">Tienda</span>`:`<span class="pill">POS y tienda</span>`;
+  const V2=V; const ins=V2.edges.filter(e=>e[1]===n.id), outs=V2.edges.filter(e=>e[0]===n.id);
+  const nm=id=>V2.nodes.find(x=>x.id===id).t;
+  let h=`<div class="meta"><span class="pill kind">${KIND[n.k]}</span>${chPill}${n.tags.map(t=>`<span class="pill">${esc(TOPICS[t])}</span>`).join("")}</div>
+    <h2>${esc(n.t)}</h2>`;
+  if(d.s)h+=`<p>${esc(d.s)}</p>`;
+  if(d.r&&d.r.length)h+=sec("Reglas y decisiones",list(d.r));
+  if(outs.length)h+=sec(n.k==="dec"?"Salidas":"Sigue con",`<ul>${outs.map(e=>`<li><button class="btn" style="all:unset;cursor:pointer;color:var(--fg);text-decoration:underline;text-decoration-color:var(--line-strong)" data-goto="${e[1]}">${e[2]?esc(e[2])+" → ":""}${esc(nm(e[1]))}</button></li>`).join("")}</ul>`);
+  if(ins.length)h+=sec("Viene de",`<ul>${ins.map(e=>`<li><button style="all:unset;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line-strong)" data-goto="${e[0]}">${esc(nm(e[0]))}</button></li>`).join("")}</ul>`);
+  if(d.w)h+=sec("Quién puede",`<p>${esc(d.w)}</p>`);
+  if(d.c)h+=sec("Ajuste que lo cambia",`<p>${esc(d.c)}</p>`);
+  if(d.a&&d.a.length)h+=sec("Auditoría",list(d.a));
+  if(d.p&&d.p.length)h+=sec("Pendiente o por probar",list(d.p));
+  if(d.f&&d.f.length)h+=sec("Código",list(d.f,"files"));
+  if(n.d.go)h+=`<button class="btn goto" data-view="${n.d.go}" type="button">Abrir la vista “${esc(VIEWS[n.d.go].label)}” ↗</button>`;
+  det.innerHTML=h;
+  det.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>select(b.dataset.goto,true)));
+  const gb=det.querySelector("[data-view]"); if(gb)gb.addEventListener("click",()=>switchView(gb.dataset.view));
+}
+
+function showScenario(){
+  const V=VIEWS[state.view]; const sc=V.scenarios[state.scenario]; if(!sc){state.sel=null;showDetail();return;}
+  state.sel=null;
+  const nm=id=>V.nodes.find(x=>x.id===id).t;
+  $("#det").innerHTML=`<div class="meta"><span class="pill kind">Recorrido</span></div><h2>${esc(sc.name)}</h2>
+    <ol class="scen">${sc.path.map(id=>`<li data-id="${id}" tabindex="0">${esc(nm(id))}</li>`).join("")}</ol>
+    <p class="note">El camino queda resaltado en el diagrama. Tocá un paso para ver su detalle.</p>`;
+  $("#det").querySelectorAll("li").forEach(li=>{const go=()=>select(li.dataset.id,true,true);li.addEventListener("click",go);li.addEventListener("keydown",e=>{if(e.key==="Enter")go();});});
+  applyHighlight();
+}
+
+function select(id,scroll,keepScenario){
+  state.sel=id; if(!keepScenario){/* mantiene el recorrido si estaba */}
+  applyHighlight(); showDetail();
+  if(scroll)scrollToNode(id);
+  if(window.matchMedia("(max-width: 980px)").matches && !scroll)$("#det").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function scrollToNode(id){
+  const L=state.layout[state.view]; const P=L&&L.nodes[id]; if(!P)return;
+  const c=$("#canvas"); c.scrollTo({left:P.x*state.scale-c.clientWidth/2,top:P.y*state.scale-c.clientHeight/2,behavior:"smooth"});
+}
+
+function fit(){
+  const L=state.layout[state.view]; if(!L)return;
+  const c=$("#canvas"); const sw=(c.clientWidth-8)/L.w;
+  state.scale=Math.max(0.75,Math.min(1,sw));
+}
+
+function buildTabs(){
+  $("#tabs").innerHTML=ORDER.map(k=>{
+    const label=k==="referencia"?"Permisos, ajustes y pendientes":VIEWS[k].label;
+    const cnt=k==="referencia"?"":`<span class="cnt">${VIEWS[k].nodes.length}</span>`;
+    return `<button class="tab" role="tab" id="tab-${k}" aria-selected="${k===state.view}" data-k="${k}" type="button">${esc(label)}${cnt}</button>`;
+  }).join("");
+  $("#tabs").querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>switchView(b.dataset.k)));
+}
+
+function buildToolbar(){
+  $("#topics").innerHTML=Object.entries(TOPICS).map(([k,v])=>`<button class="chip" type="button" aria-pressed="${state.topics.has(k)}" data-t="${k}">${esc(v)}</button>`).join("");
+  $("#topics").querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>{
+    const t=b.dataset.t; state.topics.has(t)?state.topics.delete(t):state.topics.add(t);
+    b.setAttribute("aria-pressed",state.topics.has(t)); state.scenario=-1; $("#scenario").value="-1"; applyHighlight();
+  }));
+}
+function fillScenarios(){
+  const V=VIEWS[state.view]; if(!V)return;
+  $("#scenario").innerHTML=`<option value="-1">Ninguno (ver todo)</option>`+V.scenarios.map((s,i)=>`<option value="${i}">${esc(s.name)}</option>`).join("");
+  $("#scenario").value=String(state.scenario);
+}
+
+function switchView(k){
+  state.view=k; state.sel=null; state.scenario=-1;
+  try{ if(location.hash.slice(1)!==k) history.replaceState(null,"","#"+k); }catch(e){}
+  document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.k===k));
+  const isRef=k==="referencia";
+  $("#main").hidden=isRef; $("#toolbar").hidden=isRef; $("#legend").hidden=isRef; $("#ref").hidden=!isRef;
+  if(isRef){$("#viewdesc").textContent="Quién puede hacer cada cosa, qué ajuste cambia cada regla, y todo lo que el diagrama marca como pendiente.";renderRef();return;}
+  $("#viewdesc").textContent=VIEWS[k].desc;
+  fillScenarios();
+  if(!state.layout[k])state.layout[k]=layoutView(k);
+  fit(); render(); showDetail();
+  $("#canvas").scrollTo({left:0,top:0});
+}
+
+function renderRef(){
+  const pend=[];
+  ORDER.forEach(v=>{if(!VIEWS[v])return;VIEWS[v].nodes.forEach(n=>{const items=(n.d.p||[]).filter(x=>x.startsWith("⏳"));if(items.length)pend.push({v,n,items});});});
+  const seen=new Set();
+  const cards=pend.map(({v,n,items})=>{
+    const fresh=items.filter(x=>{const k=x;if(seen.has(k))return false;seen.add(k);return true;});
+    if(!fresh.length)return "";
+    return `<div class="pcard"><span class="v">${esc(VIEWS[v].label)}</span><button type="button" data-v="${v}" data-id="${n.id}">${esc(n.t)}</button>${list(fresh)}</div>`;
+  }).join("");
+  $("#ref").innerHTML=`
+  <section><h2>Quién puede hacer qué</h2><p class="sub">El dueño de la tienda pasa todos los controles. Un empleado necesita el permiso marcado en su ficha; el rol (Encargado / Empleado) no se mira en estas comprobaciones. Los empleados no están atados a una sucursal.</p>
+  <div class="tbl"><table><thead><tr><th>Acción</th><th>Permiso</th><th>Dónde se controla</th></tr></thead><tbody>
+  ${PERMS.map(r=>`<tr><td>${esc(r[0])}</td><td><code>${esc(r[1])}</code></td><td>${esc(r[2])}</td></tr>`).join("")}</tbody></table></div></section>
+  <section><h2>Ajustes que cambian el flujo</h2><p class="sub">Dónde se configura cada regla que aparece en los diagramas.</p>
+  <div class="tbl"><table><thead><tr><th>Ajuste</th><th>Campo</th><th>Qué decide</th></tr></thead><tbody>
+  ${SETTINGS.map(r=>`<tr><td>${esc(r[0])}</td><td><code>${esc(r[1])}</code></td><td>${esc(r[2])}</td></tr>`).join("")}</tbody></table></div></section>
+  <section><h2>Lo que queda pendiente en el flujo</h2><p class="sub">Todo lo marcado ⏳ en las cajas del diagrama, agrupado por paso. Tocá el título para ir a la caja. Además, ninguna sección de <code>pos-manual-test-plan.md</code> tiene resultados cargados: todos los puntos resueltos llevan su 🧪.</p>
+  <div class="pendlist">${cards}</div></section>`;
+  $("#ref").querySelectorAll(".pcard button").forEach(b=>b.addEventListener("click",()=>{switchView(b.dataset.v);select(b.dataset.id,true);}));
+}
+
+/* arrastrar para moverse */
+let dragMoved=false;
+(function(){
+  const c=$("#canvas"); let down=null;
+  c.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse")return;down={x:e.clientX,y:e.clientY,l:c.scrollLeft,t:c.scrollTop};dragMoved=false;});
+  window.addEventListener("pointermove",e=>{if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;if(Math.abs(dx)+Math.abs(dy)>4){dragMoved=true;c.classList.add("dragging");}c.scrollLeft=down.l-dx;c.scrollTop=down.t-dy;});
+  window.addEventListener("pointerup",()=>{down=null;c.classList.remove("dragging");setTimeout(()=>dragMoved=false,0);});
+})();
+
+function zoom(f){
+  const c=$("#canvas"); const cx=(c.scrollLeft+c.clientWidth/2)/state.scale, cy=(c.scrollTop+c.clientHeight/2)/state.scale;
+  state.scale=Math.max(0.35,Math.min(1.8,state.scale*f)); render();
+  c.scrollLeft=cx*state.scale-c.clientWidth/2; c.scrollTop=cy*state.scale-c.clientHeight/2;
+}
+$("#zoomIn").addEventListener("click",()=>zoom(1.2));
+$("#zoomOut").addEventListener("click",()=>zoom(1/1.2));
+$("#zoomFit").addEventListener("click",()=>{fit();render();});
+$("#scenario").addEventListener("change",e=>{state.scenario=+e.target.value;if(state.scenario>=0){state.topics.clear();document.querySelectorAll("#topics .chip").forEach(b=>b.setAttribute("aria-pressed","false"));showScenario();const sc=VIEWS[state.view].scenarios[state.scenario];scrollToNode(sc.path[0]);}else{applyHighlight();showDetail();}});
+$("#pendBtn").addEventListener("click",e=>{state.pend=!state.pend;e.currentTarget.setAttribute("aria-pressed",state.pend);state.scenario=-1;$("#scenario").value="-1";applyHighlight();});
+$("#search").addEventListener("input",e=>{state.q=e.target.value;state.scenario=-1;$("#scenario").value="-1";applyHighlight();});
+$("#search").addEventListener("keydown",e=>{if(e.key!=="Enter")return;const q=state.q.trim().toLowerCase();const n=VIEWS[state.view].nodes.find(n=>matchesQuery(n,q));if(n)select(n.id,true);});
+let rt; window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(state.view!=="referencia"){fit();render();}},200);});
+
+function start(){
+  if(!window.dagre){$("#canvas").innerHTML=`<div class="loading">No se pudo cargar el motor del diagrama (dagre). La pestaña “Permisos, ajustes y pendientes” funciona igual.</div>`;}
+  buildTabs(); buildToolbar();
+  const h=(location.hash||"").slice(1);
+  const k=ORDER.includes(h)?h:"mapa";
+  if(!window.dagre && k!=="referencia"){switchView("referencia");return;}
+  switchView(k);
+}
+(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(start,start);
+</script>

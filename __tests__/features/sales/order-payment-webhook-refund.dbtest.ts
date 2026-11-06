@@ -12,19 +12,21 @@
  */
 
 import { Prisma } from '@prisma/client'
-import { describe, it, expect, beforeAll, afterAll, mock } from 'bun:test'
+import { describe, it, expect, beforeAll, afterAll } from 'bun:test'
 
 import type { MPPaymentData } from '@/features/billing/types/billing'
+import { mapMpStatusToOrderPaymentStatus } from '@/features/billing/utils/mapMpStatusToOrderPaymentStatus'
+import { applyMpPaymentToOrderService } from '@/features/sales/services/apply-mp-payment-to-order.service'
+import { prisma } from '@/lib/prisma'
 
 let currentMockPayment: MPPaymentData
 
-mock.module('@/features/billing/utils/getMercadoPagoPayment', () => ({
-  getMercadoPagoPayment: mock(async () => currentMockPayment),
-}))
+const SELLER_ID = 'seller-webhook-refund'
 
-import { mapMpStatusToOrderPaymentStatus } from '@/features/billing/utils/mapMpStatusToOrderPaymentStatus'
-import { processMpOrderPaymentWebhookService } from '@/features/sales/services/process-mp-order-payment-webhook.service'
-import { prisma } from '@/lib/prisma'
+/** What the webhook does once it has fetched the payment from MercadoPago (block 1). */
+function applyCurrentPayment(eventId?: string) {
+  return applyMpPaymentToOrderService({ storeId: testStoreId, mpSellerUserId: SELLER_ID, mpPayment: currentMockPayment, eventId })
+}
 
 const testUserEmail = 'order-payment-webhook-refund-test@example.com'
 const testStoreSubdomain = 'order-payment-webhook-refund-test-store'
@@ -121,7 +123,7 @@ describe('mapMpStatusToOrderPaymentStatus — refund/chargeback', () => {
   })
 })
 
-describe('processMpOrderPaymentWebhookService — refund/chargeback', () => {
+describe('applyMpPaymentToOrderService — refund/chargeback', () => {
   it('records a full refund as an OrderRefund and recalculates Order.paymentStatus, without touching OrderPayment.status', async () => {
     const mpPaymentId = 'wh-refund-test-001'
     const { order, payment } = await createPaidOrderWithPayment(9001, mpPaymentId)
@@ -135,7 +137,7 @@ describe('processMpOrderPaymentWebhookService — refund/chargeback', () => {
       currency_id: 'ARS',
     }
 
-    await processMpOrderPaymentWebhookService(event.id, mpPaymentId)
+    await applyCurrentPayment(event.id)
 
     const updatedPayment = await prisma.orderPayment.findUniqueOrThrow({ where: { id: payment.id } })
     expect(updatedPayment.status).toBe('CAPTURED')
@@ -169,10 +171,10 @@ describe('processMpOrderPaymentWebhookService — refund/chargeback', () => {
     }
 
     const firstEvent = await createWebhookEvent('hash-refund-002-a')
-    await processMpOrderPaymentWebhookService(firstEvent.id, mpPaymentId)
+    await applyCurrentPayment(firstEvent.id)
 
     const secondEvent = await createWebhookEvent('hash-refund-002-b')
-    await processMpOrderPaymentWebhookService(secondEvent.id, mpPaymentId)
+    await applyCurrentPayment(secondEvent.id)
 
     const refunds = await prisma.orderRefund.findMany({ where: { orderPaymentId: payment.id } })
     expect(refunds).toHaveLength(1)
@@ -194,7 +196,7 @@ describe('processMpOrderPaymentWebhookService — refund/chargeback', () => {
       currency_id: 'ARS',
     }
 
-    await processMpOrderPaymentWebhookService(event.id, mpPaymentId)
+    await applyCurrentPayment(event.id)
 
     const refunds = await prisma.orderRefund.findMany({ where: { orderPaymentId: payment.id } })
     expect(refunds).toHaveLength(1)
@@ -217,7 +219,7 @@ describe('processMpOrderPaymentWebhookService — refund/chargeback', () => {
       currency_id: 'ARS',
     }
 
-    await processMpOrderPaymentWebhookService(event.id, mpPaymentId)
+    await applyCurrentPayment(event.id)
 
     const refunds = await prisma.orderRefund.findMany({ where: { orderPaymentId: payment.id } })
     expect(refunds).toHaveLength(0)

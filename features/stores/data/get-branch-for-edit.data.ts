@@ -54,6 +54,7 @@ export async function getBranchForEditData(branchId: string): Promise<BranchForE
                     posShowShareButtons: true,
                     posShowQr: true,
                     posShowBrands: true,
+                    showInStorefront: true,
                 },
             },
         },
@@ -89,6 +90,7 @@ export async function getBranchForEditData(branchId: string): Promise<BranchForE
             posShowShareButtons: pm.posShowShareButtons,
             posShowQr: pm.posShowQr,
             posShowBrands: pm.posShowBrands,
+            showInStorefront: pm.showInStorefront,
         })),
     } as BranchForEdit;
 }

@@ -2,16 +2,18 @@
 
 import { Prisma } from '@prisma/client'
 
+import { STOCK_TRANSACTION_OPTIONS } from '@/features/global/constants/transaction.constants'
 import type { PrismaTransactionClient } from '@/features/global/types'
 import { verifyPosMpPaymentsService } from '@/features/marketplace/services/verify-pos-mp-payments.service'
+import { fireNotification } from '@/features/notifications/utils/fire-notification'
 import { ORDER_ERROR_MESSAGES, ORDER_VALIDATION_MESSAGES } from '@/features/sales/constants/messages'
 import { addOrderPaymentData } from '@/features/sales/data/add-order-payment.data'
 import { createOrderFulfillmentsData } from '@/features/sales/data/create-order-fulfillments.data'
 import { createOrderItemsData } from '@/features/sales/data/create-order-items.data'
 import { createOrderData } from '@/features/sales/data/create-order.data'
-import { findActiveStoreBranchData } from '@/features/sales/data/find-active-store-branch.data'
+import { findPickupBranchData } from '@/features/sales/data/find-pickup-branch.data'
 import { findStorefrontPaymentMethodData } from '@/features/sales/data/find-storefront-payment-method.data'
-import { getLastSaleNumberData } from '@/features/sales/data/get-last-sale-number.data'
+import { getNextSaleNumberData } from '@/features/sales/data/get-next-sale-number.data'
 import { getPosOrderContextData } from '@/features/sales/data/get-pos-order-context.data'
 import { reserveOrderInventoryData } from '@/features/sales/data/reserve-order-inventory.data'
 import { resolveOrderLinesData } from '@/features/sales/data/resolve-order-lines.data'
@@ -19,15 +21,19 @@ import { validateVariantAvailabilityData } from '@/features/sales/data/validate-
 import { pricePosCartService } from '@/features/sales/services/price-pos-cart.service'
 import type { CreateOrderTransactionInput, PosOrderResult } from '@/features/sales/types'
 import type { OfflineSaleWarning } from '@/features/sales/types/pos-order-rules.types'
+import { checkPayLaterAllowed } from '@/features/sales/utils/check-pay-later-allowed'
 import { checkPaymentMethodsAllowed } from '@/features/sales/utils/check-payment-methods-allowed'
 import { createOrderEventData } from '@/features/sales/utils/create-order-event-data'
 import { detectPriceChanges } from '@/features/sales/utils/detect-price-changes'
+import { getExpectedSaleEventIds } from '@/features/sales/utils/get-expected-sale-event-ids'
 import { buildLineCampaigns } from '@/features/sales/utils/line-campaigns'
 import { surchargeForBase } from '@/features/sales/utils/payment-surcharge'
 import { PosOrderError } from '@/features/sales/utils/pos-order-error'
+import { reservationDeadline } from '@/features/sales/utils/reservation-deadline'
 import { resolveOfflineMoment } from '@/features/sales/utils/resolve-offline-moment'
 import { validatePosPayments } from '@/features/sales/utils/validate-pos-payments'
 import { GUEST_ORDER_ERROR_MESSAGES } from '@/features/storefront/orders/constants/guest-order.messages'
+import { computeAvailableQuantity } from '@/features/storefront/orders/data/get-available-quantity.data'
 import { prisma } from '@/lib/prisma'
 
 /**
@@ -56,19 +62,25 @@ import { prisma } from '@/lib/prisma'
  *    evaluated now, or at the offline moment for queued sales) and totals from the
  *    store config. The cart preview the screen shows uses the same service.
  * 3. detectPriceChanges      — compares against what the cashier saw (PROMO_ENDED /
- *    PRICES_CHANGED); minimum order (except quotes)
+ *    PRICES_CHANGED); minimum order
  * 4. validatePosPayments + checkPaymentMethodsAllowed — coverage, cash change kept
  *    apart, enabled methods, each method's surcharge on what it covers (point 14).
  *    Offline replays record warnings instead of throwing. Storefront orders take
  *    the surcharge of the method the buyer chose (snapshot in selectedPaymentMethod).
+ *    checkPayLaterAllowed (M17) — with "Envíos/retiros sin pago" off, no UNPAID
+ *    sale and no reservation without a seña; PREORDER is always rejected.
  *
  * ─── Transaction steps (always run) ───────────────────────────────────────
  *
- * 5. createOrderData         — creates the Order record (lifecycleStatus=OPEN|QUOTE)
+ * 5. createOrderData         — creates the Order record (lifecycleStatus=OPEN)
  * 6. createOrderFulfillmentsData — creates OrderFulfillment(s), returns fulfillmentMap
  * 7. createOrderItemsData    — creates OrderItems with price snapshots + fulfillmentId
  *
  * ─── Mode-specific steps ──────────────────────────────────────────────────
+ *
+ * Stock leaves from the fulfillment's branch (M3): a POS pickup at another
+ * branch validates, reserves and deducts there; everything else uses branchId,
+ * which stays the till that charged (payment methods, surcharges, shipping, reports).
  *
  * PAID
  *   addOrderPaymentData → deductOrderStockData (the single deduction path: what is
@@ -87,13 +99,15 @@ import { prisma } from '@/lib/prisma'
  *   addOrderPaymentData with skipInventoryDeduction=true → captures payment without
  *   touching variantInventory. Fulfillment is AWAITING_STOCK.
  *
- * UNPAID / QUOTE
- *   No stock touch, no payment. Order stays OPEN (or QUOTE for QUOTE mode).
+ * UNPAID
+ *   No stock touch, no payment. Order stays OPEN.
  *
  * ─── After transaction ────────────────────────────────────────────────────
  *
  * A final findUnique outside the transaction fetches the committed state for
  * clean serialization (avoids returning Prisma internal transaction proxies).
+ * An offline sale that arrived with warnings notifies the store
+ * (ORDER_OFFLINE_WARNINGS, M7).
  *
  * ─── Concurrency ──────────────────────────────────────────────────────────
  *
@@ -105,9 +119,13 @@ import { prisma } from '@/lib/prisma'
  *   their deletedAt write (docs/account-store-branch-lifecycle.md §3.2).
  * - variantIds are sorted alphabetically before locking in addOrderPaymentData
  *   to prevent deadlocks on concurrent transactions touching the same variants.
- * - saleNumber is generated OUTSIDE the transaction to avoid holding a gap lock
- *   on the orders table. P2002 collisions are handled by withSaleNumberRetry in
- *   both channel services.
+ * - saleNumber is taken INSIDE the transaction (M31, getNextSaleNumberData):
+ *   an advisory lock per store makes concurrent sales of a store number
+ *   themselves one at a time, from step 5 to commit. Locks are always taken
+ *   in the same order (branch FOR SHARE → store → variants). Before, the
+ *   number came from outside and a collision re-ran the whole sale,
+ *   MercadoPago call included. The duplicates that can still happen
+ *   (clientReferenceId, mpPaymentId) are told apart by withOrderReplayGuard.
  *
  * Called by: createPosOrderService, createStorefrontOrderService
  */
@@ -121,16 +139,13 @@ export async function createOrderTransaction({
   const moment = resolveOfflineMoment(orderInput.offlineQueuedAt)
   const context = await getPosOrderContextData(storeId, branchId)
 
-  // Generate sale number OUTSIDE transaction (avoids holding a lock)
-  const saleNumber = await getLastSaleNumberData(storeId)
-
   // Verify every MERCADOPAGO row against MP itself (audit point A) BEFORE the
   // transaction — it calls the network, and SET LOCAL lock_timeout inside the
   // transaction would otherwise race a slow MP response. Offline replays never
   // reject here: an unverifiable payment becomes a warning instead (point 5).
   const mpVerification = await verifyPosMpPaymentsService({ storeId, payments, offline: moment.offline })
 
-  const order = await prisma.$transaction(async (tx: PrismaTransactionClient) => {
+  const committed = await prisma.$transaction(async (tx: PrismaTransactionClient) => {
     await tx.$executeRaw`SET LOCAL lock_timeout = '10s'`
 
     // FOR SHARE (not a plain SELECT) so this participates in the same lock
@@ -168,18 +183,33 @@ export async function createOrderTransaction({
       throw new Error(ORDER_VALIDATION_MESSAGES.FULFILLMENT_TYPE_INVALID)
     }
 
-    if (fulfillmentType === 'PICKUP' && !branch.supportsPickup) {
+    // "Retiro" is for orders picked up later. A POS PICKUP at its own branch is
+    // the counter sale, which every branch can do (M25); a POS pickup at
+    // another branch is checked by findPickupBranchData below.
+    if (fulfillmentType === 'PICKUP' && channel === 'STOREFRONT' && !branch.supportsPickup) {
       throw new Error(ORDER_VALIDATION_MESSAGES.FULFILLMENT_TYPE_INVALID)
-    }
-
-    if (orderInput.pickupBranchId && !(await findActiveStoreBranchData(tx, orderInput.pickupBranchId, storeId))) {
-      throw new Error(ORDER_ERROR_MESSAGES.NOT_FOUND)
     }
 
     const warnings: OfflineSaleWarning[] = [...mpVerification.warnings]
     if (moment.tooOld && moment.queuedAt) {
       warnings.push({ code: 'QUEUED_TOO_OLD', queuedAt: moment.queuedAt.toISOString() })
     }
+    if (moment.clockAheadAt) {
+      warnings.push({ code: 'CLOCK_AHEAD', queuedAt: moment.clockAheadAt.toISOString() })
+    }
+
+    // Pickup at another branch (M3): the stock leaves from there and the sale
+    // waits for the pickup. Offline, a pickup branch archived (or no longer
+    // taking pickups) meanwhile falls back to this branch: it was charged.
+    let pickupBranchId: string | undefined
+    if (fulfillmentType === 'PICKUP' && orderInput.pickupBranchId && orderInput.pickupBranchId !== branchId) {
+      pickupBranchId = (await findPickupBranchData(tx, orderInput.pickupBranchId, storeId)) ?? undefined
+      if (!pickupBranchId) {
+        if (!moment.offline) throw new PosOrderError(ORDER_ERROR_MESSAGES.PICKUP_BRANCH_INVALID)
+        warnings.push({ code: 'PICKUP_BRANCH_UNAVAILABLE' })
+      }
+    }
+    const stockBranchId = pickupBranchId ?? branchId
 
     // 0. Real product per line; only ACTIVE products and live variants are sold
     const { items, unavailableProducts } = await resolveOrderLinesData(tx, storeId, orderInput.items)
@@ -189,18 +219,24 @@ export async function createOrderTransaction({
       }
       for (const productName of unavailableProducts) warnings.push({ code: 'PRODUCT_UNAVAILABLE', productName })
     }
-    const resolvedInput = { ...orderInput, items }
+    const resolvedInput = { ...orderInput, items, pickupBranchId }
 
     // 1–2. Price every line and compute totals — same service the cart preview uses
     const { lines: pricedLines, totals } = await pricePosCartService({
       storeId,
       items,
       fulfillmentType,
-      checkoutMode,
       branchFlatRate: branch.deliveryFlatRate != null ? Number(branch.deliveryFlatRate) : null,
       branchFreeAbove: branch.deliveryFreeAbove != null ? Number(branch.deliveryFreeAbove) : null,
       context,
       at: moment.at,
+      // Offline, inside the replay window (M7 + M8): a campaign paused or ended
+      // since only counts on the lines the till applied it to. Outside the
+      // window (too old, clock ahead) the sale is priced now, like a normal one.
+      offline:
+        moment.offline && moment.queuedAt && !moment.tooOld
+          ? { now: new Date(), honoredEventIdsByLine: items.map((item) => getExpectedSaleEventIds(item) ?? []) }
+          : undefined,
       tx,
     })
 
@@ -213,9 +249,9 @@ export async function createOrderTransaction({
         listPrice: line.listPrice,
         effectivePrice: line.effectivePrice,
         quantity: line.item.quantity,
-        saleEventId: line.saleEventId,
+        saleEventIds: line.saleEventIds,
         expectedUnitPrice: line.item.expectedUnitPrice,
-        expectedSaleEventId: line.item.expectedSaleEventId,
+        expectedSaleEventIds: getExpectedSaleEventIds(line.item),
       })),
       expectedTotal: orderInput.expectedTotal,
       total: totals.total,
@@ -291,6 +327,15 @@ export async function createOrderTransaction({
     const surchargeTotal = selectedPaymentMethod
       ? surchargeForBase(totals.total, { type: selectedPaymentMethod.surchargeType, value: selectedPaymentMethod.surchargeValue })
       : paymentResult.surchargeTotal
+    // The buyer confirmed a total with the surcharge they saw: if the method's
+    // surcharge changed since, nothing is saved and they review it again (M22)
+    if (
+      selectedPaymentMethod &&
+      orderInput.expectedSurchargeTotal !== undefined &&
+      Math.abs(orderInput.expectedSurchargeTotal - surchargeTotal) >= 0.005
+    ) {
+      throw new PosOrderError(ORDER_ERROR_MESSAGES.SURCHARGE_CHANGED)
+    }
 
     const offendingMethod = checkPaymentMethodsAllowed({
       payments: paymentResult.payments,
@@ -306,7 +351,35 @@ export async function createOrderTransaction({
       warnings.push({ code: 'METHOD_NOT_ENABLED', method: offendingMethod })
     }
 
-    // 5. Create the Order record
+    // "Pagar después" and "Reservas" off (M17): POS-only screen rules — the
+    // storefront always creates RESERVED with no seña by design (its own
+    // expiry handles that, block 3), not a cashier choosing a mode, so it
+    // never goes through this check (bug found 2026-11-03: without this
+    // channel guard, either setting turned off broke every storefront order).
+    if (channel === 'POS') {
+      const payLaterViolation = checkPayLaterAllowed({
+        checkoutMode,
+        payments: paymentResult.payments,
+        payLaterEnabled: context.settings.payLaterEnabled,
+        reservationsEnabled: context.settings.reservationsEnabled,
+      })
+      if (payLaterViolation === 'PREORDER') throw new PosOrderError(ORDER_ERROR_MESSAGES.PREORDER_NOT_AVAILABLE)
+      // "Reservas" off rejects always, even offline: it must not have a way around it
+      if (payLaterViolation === 'RESERVED_DISABLED') throw new PosOrderError(ORDER_ERROR_MESSAGES.RESERVATIONS_NOT_ENABLED)
+      if (payLaterViolation === 'UNPAID') {
+        if (!moment.offline) throw new PosOrderError(ORDER_ERROR_MESSAGES.PAY_LATER_NOT_ENABLED)
+        warnings.push({ code: 'PAY_LATER_NOT_ENABLED' })
+      }
+      if (payLaterViolation === 'RESERVED_WITHOUT_DEPOSIT') {
+        if (!moment.offline) throw new PosOrderError(ORDER_ERROR_MESSAGES.RESERVATION_DEPOSIT_REQUIRED)
+        warnings.push({ code: 'RESERVATION_WITHOUT_DEPOSIT' })
+      }
+    }
+
+    // 5. Create the Order record. The number is taken here, inside the
+    // transaction (M31): as late as possible, since its lock is held until
+    // commit, and before any variant lock (step 8), so sales never deadlock
+    const saleNumber = await getNextSaleNumberData(tx, storeId)
     const createdOrder = await createOrderData({
       tx,
       actor: { channel, actorUserId },
@@ -318,7 +391,8 @@ export async function createOrderTransaction({
       shippingTotal: new Prisma.Decimal(totals.shippingTotal),
       surchargeTotal: new Prisma.Decimal(surchargeTotal),
       total: new Prisma.Decimal(totals.total).add(surchargeTotal),
-      placedAt: moment.queuedAt ?? new Date(),
+      // The offline moment only inside the replay window (M7) — never an arbitrary old date
+      placedAt: moment.placedAt,
       selectedPaymentMethod,
     })
 
@@ -340,6 +414,7 @@ export async function createOrderTransaction({
       storeId,
       lines: pricedLines,
       fulfillmentMap,
+      taxRate: context.taxRate,
     })
 
     // 8. Mode-specific logic ─────────────────────────────────────────────────
@@ -348,16 +423,20 @@ export async function createOrderTransaction({
       // addOrderPaymentData deducts stock + lots (deductOrderStockData), recalculates
       // and completes the lifecycle. Offline sales charged short still deduct
       // stock: the goods already left.
-      await addOrderPaymentData({
+      const stockWarnings = await addOrderPaymentData({
         tx,
         orderId: createdOrder.id,
-        branchId,
         payments: paymentResult.payments,
         createdByUserId: actorUserId,
         forceInventoryDeduction: moment.offline,
+        // The goods already left (M6): missing stock is noted, never rejected
+        offlineReplay: moment.offline,
         askBeforeExpired: !moment.offline,
         confirmExpiredVariantIds: orderInput.confirmExpiredVariantIds,
       })
+      for (const warning of stockWarnings) {
+        if (warning.code === 'STOCK_SHORT' || warning.code === 'RESERVATIONS_UNCOVERED') warnings.push(warning)
+      }
     }
 
     if (checkoutMode === 'RESERVED') {
@@ -365,12 +444,26 @@ export async function createOrderTransaction({
       // Sorted by variantId before locking (validateVariantAvailabilityData
       // takes a FOR UPDATE row lock) to avoid deadlocking against another
       // transaction that locks the same two variants in the opposite order.
-      const sortedItems = [...items].sort((a, b) =>
-        (a.variantId ?? '').localeCompare(b.variantId ?? '')
-      )
-      for (const item of sortedItems) {
-        if (item.variantId) {
-          await validateVariantAvailabilityData(item.variantId, item.quantity, branchId, tx)
+      // Summed per variant first (M1): the reservation below holds the sum,
+      // so validating line by line let [{v,3},{v,3}] reserve 6 of 5.
+      const quantityByVariant = new Map<string, number>()
+      for (const item of items) {
+        if (item.variantId) quantityByVariant.set(item.variantId, (quantityByVariant.get(item.variantId) ?? 0) + item.quantity)
+      }
+      // Offline (M6): the seña was taken at the counter, so it holds what the
+      // branch has and notes the rest instead of rejecting the sale.
+      const heldByVariant = new Map<string, number>()
+      for (const [variantId, quantity] of [...quantityByVariant].sort(([a], [b]) => a.localeCompare(b))) {
+        if (!moment.offline) {
+          await validateVariantAvailabilityData(variantId, quantity, stockBranchId, tx)
+          continue
+        }
+        const available = await computeAvailableQuantity(variantId, stockBranchId, tx)
+        const held = Math.min(quantity, available)
+        heldByVariant.set(variantId, held)
+        if (held < quantity) {
+          const productId = items.find((item) => item.variantId === variantId)?.productId
+          warnings.push({ code: 'STOCK_SHORT', productName: (productId && productNames.get(productId)) || '', quantity: quantity - held })
         }
       }
 
@@ -385,7 +478,10 @@ export async function createOrderTransaction({
         orderId: createdOrder.id,
         orderItems: createdItems,
         items,
-        branchId,
+        branchId: stockBranchId,
+        // Online orders hold stock for a while (block 3); a POS seña never expires
+        expiresAt: channel === 'STOREFRONT' ? reservationDeadline(selectedPaymentMethod?.method, context.settings) : null,
+        quantityByVariant: moment.offline ? heldByVariant : undefined,
       })
 
       // Optional seña payment (partial) — creates PARTIALLY_PAID, no stock deduction yet
@@ -393,7 +489,6 @@ export async function createOrderTransaction({
         await addOrderPaymentData({
           tx,
           orderId: createdOrder.id,
-          branchId,
           payments: paymentResult.payments,
           createdByUserId: actorUserId,
         })
@@ -406,7 +501,6 @@ export async function createOrderTransaction({
         await addOrderPaymentData({
           tx,
           orderId: createdOrder.id,
-          branchId,
           payments: paymentResult.payments,
           createdByUserId: actorUserId,
           skipInventoryDeduction: true,
@@ -415,7 +509,6 @@ export async function createOrderTransaction({
     }
 
     // UNPAID: order stays open, no payment, no stock touch
-    // QUOTE:  order stays as QUOTE lifecycle, no payment, no stock touch
 
     // 9. Audit event
     await tx.orderEvent.create({
@@ -440,8 +533,21 @@ export async function createOrderTransaction({
       }),
     })
 
-    return createdOrder
-  })
+    return { createdOrder, offlineWarnings: moment.offline ? warnings : [] }
+  }, STOCK_TRANSACTION_OPTIONS)
+  const order = committed.createdOrder
+
+  // An offline sale that arrived with differences: the owner hears about it (M7).
+  // Only on the run that created it — a retry finds the order and never gets here.
+  if (committed.offlineWarnings.length > 0) {
+    fireNotification({
+      storeId,
+      type: 'ORDER_OFFLINE_WARNINGS',
+      payload: { orderId: order.id, orderNumber: String(order.saleNumber), count: committed.offlineWarnings.length },
+      permission: 'can_update_orders',
+      excludeUserId: actorUserId ?? undefined,
+    })
+  }
 
   // Fetch final state outside transaction for clean serialization
   const completeOrder = await prisma.order.findUnique({
@@ -461,6 +567,7 @@ export async function createOrderTransaction({
     createdAt: completeOrder.createdAt.toISOString(),
     lifecycleStatus: completeOrder.lifecycleStatus,
     paymentStatus: completeOrder.paymentStatus,
+    replayed: false,
   }
 }
 

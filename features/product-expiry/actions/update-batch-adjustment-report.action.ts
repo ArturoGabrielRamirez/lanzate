@@ -36,7 +36,9 @@ export async function updateBatchAdjustmentReportAction(
       isOwnerOrHasManageStock,
     });
 
-    revalidatePath(`/stores/${subdomain}/products/expiry`);
+    // The whole products area, like reject/withdraw: a pending report can take the lot out of sale
+    // (lot-under-review.ts), which changes what the product pages show, not only the expiry page
+    revalidatePath('/[locale]/(private)/stores/[subdomain]/products', 'layout');
 
     return formatSuccess(PRODUCT_EXPIRY_SUCCESS_MESSAGES.BATCH_ADJUSTMENT_UPDATED, {
       ...adjustment,

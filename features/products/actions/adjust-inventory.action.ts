@@ -32,7 +32,7 @@ export async function adjustInventoryAction(input: AdjustInventoryInput, storeId
     const result = await adjustInventoryService(input, storeId, dbUser.id);
 
     const delta = input.delta > 0 ? `+${input.delta}` : String(input.delta);
-    const reason = input.reason?.trim();
+    const note = input.note?.trim();
 
     fireLog({
       userId: dbUser.id,
@@ -40,10 +40,10 @@ export async function adjustInventoryAction(input: AdjustInventoryInput, storeId
       action: ACTIVITY_ACTIONS.INVENTORY_UPDATED,
       entityType: ENTITY_TYPES.VARIANT,
       entityId: input.variantId,
-      detail: reason
-        ? { key: 'inventoryAdjustedWithReason', params: { delta, quantity: result.quantity, reason } }
-        : { key: 'inventoryAdjusted', params: { delta, quantity: result.quantity } },
-      metadata: { branchId: input.branchId, delta: input.delta, quantity: result.quantity },
+      detail: note
+        ? { key: 'inventoryAdjustedWithNote', params: { delta, reason: input.reason, note } }
+        : { key: 'inventoryAdjusted', params: { delta, reason: input.reason } },
+      metadata: { branchId: input.branchId, delta: input.delta, quantity: result.quantity, reason: input.reason, note: note || null },
     });
 
     revalidatePath('/[locale]/(private)/stores/[subdomain]/products/[productId]');

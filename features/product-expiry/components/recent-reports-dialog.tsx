@@ -22,6 +22,7 @@ import { PRODUCT_EXPIRY_ERROR_MESSAGES } from '@/features/product-expiry/constan
 import { BatchAdjustmentType } from '@/features/product-expiry/types';
 import type { ReportBatchPricingContext } from '@/features/product-expiry/types';
 import type { RecentReportRow, RecentReportsDialogProps } from '@/features/product-expiry/types/expiry-reports-ui.types';
+import { reportStatusDisplay } from '@/features/product-expiry/utils/report-status';
 import { Link } from '@/i18n/navigation';
 
 /**
@@ -118,10 +119,8 @@ export function RecentReportsDialog({ subdomain, isOwnerOrAdmin, pendingCount = 
                   <div className="flex flex-col gap-0.5 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="font-medium text-sm">{adjustment.batch.product.name}</span>
-                      <Badge variant={adjustment.status === 'PENDING' ? 'warning' : 'success'} size="sm">
-                        {adjustment.status === 'PENDING'
-                          ? t('recentReports.statusPending')
-                          : t('recentReports.statusApproved')}
+                      <Badge variant={reportStatusDisplay(adjustment).variant} size="sm">
+                        {t(reportStatusDisplay(adjustment).labelKey)}
                       </Badge>
                     </div>
                     <span className="text-xs text-muted-foreground">

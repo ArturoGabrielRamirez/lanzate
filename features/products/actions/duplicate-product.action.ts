@@ -1,7 +1,5 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
-
 import { requireAuth } from '@/features/auth/utils';
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
 import { fireLog } from '@/features/global/utils';
@@ -10,6 +8,7 @@ import { formatSuccess } from '@/features/global/utils/format-response';
 import { fireNotification } from '@/features/notifications/utils/fire-notification';
 import { PRODUCT_ERROR_MESSAGES, PRODUCT_SUCCESS_MESSAGES } from '@/features/products/constants';
 import { duplicateProductService } from '@/features/products/services/duplicate-product.service';
+import { revalidateStorefront } from '@/features/storefront/services/revalidate-storefront.service';
 import { isStoreOwnerPendingDeletionData } from '@/features/stores/data/is-store-owner-pending-deletion.data';
 import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service';
 
@@ -49,7 +48,7 @@ export async function duplicateProductAction(productId: string, storeId: string)
             excludeUserId: dbUser.id,
         });
 
-        revalidatePath('/[locale]/s/[subdomain]/products');
+        await revalidateStorefront({ storeId });
 
         return formatSuccess(PRODUCT_SUCCESS_MESSAGES.DUPLICATE, newProduct);
     });

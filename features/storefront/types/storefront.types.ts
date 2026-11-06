@@ -8,6 +8,7 @@
 import type { ProductFacetGroup } from '@/features/products/types/facet.types';
 import type { VariantWithRelations } from '@/features/products/types/product-detail.types';
 import type { ProductAttributeFilter } from '@/features/products/types/product.types';
+import type { StorefrontAvailability } from '@/features/storefront/types/storefront-availability.types';
 import type { AnyPageSection, BannerSettings, FeaturedProductsSettings, HeroSettings, PromotionsSettings, TextBlockSettings } from '@/features/storefront/types/storefront-sections.types';
 import type { StorePublicData, StoreTheme } from '@/features/stores/types';
 
@@ -155,6 +156,8 @@ export interface StorefrontProductGridProps {
     emptyMessage?: string;
     /** Caps the number of rendered variant CARDS (applied after flattening products into variants) — e.g. a landing section that must never show more than N cards regardless of how many variants its products have. */
     maxCards?: number;
+    /** Refreshes the "Sin stock" badges with a live read on mount (M25). Off for mock data (editor preview). Defaults to true. */
+    liveStock?: boolean;
 }
 
 /**
@@ -275,11 +278,24 @@ export interface HeroContentProps {
 }
 
 /**
+ * A variant as the public product page sends it to the browser (A6): only
+ * what the selector and "Add to cart" use — no cost, barcode or per-branch
+ * stock. Built on the server by `toStorefrontVariant`.
+ */
+export type StorefrontVariant = Pick<VariantWithRelations, 'id' | 'productId' | 'sku' | 'price' | 'attributeValues'> & {
+    /** Promo price from the winning sale event(s); null when none applies. */
+    activeEventPrice: number | null;
+    activeEventName: string | null;
+    /** Online availability (M25): the total shown and the per-order cap. Refreshed live in the browser. */
+    availability: StorefrontAvailability;
+};
+
+/**
  * Props for StorefrontVariantSelector component
  */
 export interface StorefrontVariantSelectorProps {
-    variants: VariantWithRelations[];
-    onVariantChange: (variant: VariantWithRelations) => void;
+    variants: StorefrontVariant[];
+    onVariantChange: (variant: StorefrontVariant) => void;
     /** Pre-selects this variant (and its matching attribute swatches) instead of defaulting to variants[0] — e.g. arriving via a variant card's `?variant=` link. */
     initialVariantId?: string;
     className?: string;

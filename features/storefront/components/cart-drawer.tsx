@@ -8,6 +8,8 @@
  *
  * Displays:
  * - Line items (image, name, unit price, quantity stepper, remove, line total)
+ *   — the stepper stops at what one order can take (M25), read live when the
+ *   drawer opens
  * - Order subtotal
  * - "Go to Checkout" link when cart has items
  * - Empty state when cart is empty
@@ -31,11 +33,13 @@ import {
 } from '@/features/shadcn/components/ui/sheet'
 import { CART_MAX_QUANTITY } from '@/features/storefront/constants'
 import { useCart } from '@/features/storefront/context/cart-context'
+import { useLiveStorefrontAvailability } from '@/features/storefront/hooks/use-live-storefront-availability'
 import type { CartDrawerProps } from '@/features/storefront/types/cart.types'
 import { Link } from '@/i18n/navigation'
 
 const sfBorder = { borderColor: 'color-mix(in srgb, var(--sf-text) 12%, transparent)' }
 const sfMutedText = { color: 'color-mix(in srgb, var(--sf-text) 60%, transparent)' }
+const NO_AVAILABILITY = {}
 
 export function CartDrawer({ subdomain }: CartDrawerProps) {
   const { items, isOpen, closeCart, updateQuantity, removeItem } = useCart()
@@ -43,6 +47,12 @@ export function CartDrawer({ subdomain }: CartDrawerProps) {
 
   const itemCount = items.reduce((sum, item) => sum + item.quantity, 0)
   const subtotal = items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0)
+
+  const { availability } = useLiveStorefrontAvailability(
+    subdomain,
+    isOpen ? items.map((item) => item.variantId) : [],
+    NO_AVAILABILITY,
+  )
 
   return (
     <Sheet open={isOpen} onOpenChange={(open) => !open && closeCart()}>
@@ -79,6 +89,9 @@ export function CartDrawer({ subdomain }: CartDrawerProps) {
               <ul className="space-y-4">
                 {items.map((item) => {
                   const lineTotal = item.unitPrice * item.quantity
+                  const itemAvailability = availability[item.variantId]
+                  const maxPerOrder = itemAvailability?.tracked ? itemAvailability.maxPerOrder : null
+                  const isAtMax = maxPerOrder !== null && item.quantity >= maxPerOrder
                   return (
                     <li key={item.variantId} className="flex gap-3">
                       {/* Product image */}
@@ -147,11 +160,16 @@ export function CartDrawer({ subdomain }: CartDrawerProps) {
                             className="h-7 w-7"
                             style={{ color: 'var(--sf-text)', ...sfBorder }}
                             onClick={() => updateQuantity(item.variantId, item.quantity + 1)}
-                            disabled={item.quantity >= CART_MAX_QUANTITY}
+                            disabled={item.quantity >= CART_MAX_QUANTITY || isAtMax}
                             aria-label={t('quantity')}
                           >
                             <Plus className="h-3 w-3" />
                           </Button>
+                          {isAtMax && (
+                            <span className="text-xs" style={sfMutedText}>
+                              {t('perOrderLimit', { quantity: maxPerOrder })}
+                            </span>
+                          )}
 
                           <span className="ml-auto text-sm font-medium" style={{ color: 'var(--sf-text)' }}>
                             ${formatNumber(lineTotal, { minimumFractionDigits: 2 })}

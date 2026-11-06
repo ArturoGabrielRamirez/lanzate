@@ -83,12 +83,16 @@ export async function getProductsData(
           where: { deletedAt: null, ...matchingVariantWhere },
           include: {
             inventory: {
-              where: filters.branchId ? { branchId: filters.branchId } : undefined,
+              // M25 (resto): closed branches must not inflate totalStock.
+              // branch.deletedAt is still selected below so branchDeletedAt
+              // keeps coming through as null, not removed for callers that
+              // read it — it just can no longer be non-null in practice.
+              where: {
+                branch: { deletedAt: null },
+                ...(filters.branchId ? { branchId: filters.branchId } : {}),
+              },
               include: {
                 branch: {
-                  // deletedAt is selected (not filtered) so downstream callers can
-                  // exclude archived branches from stock-availability calculations
-                  // without changing the existing totalStock/inventory semantics here.
                   select: { name: true, deletedAt: true },
                 },
               },
@@ -109,7 +113,7 @@ export async function getProductsData(
                   where: {
                     saleEvent: {
                       startAt: { lte: now },
-                      OR: [{ endAt: null }, { endAt: { gte: now } }],
+                      OR: [{ endAt: null }, { endAt: { gt: now } }],
                       scope: 'SPECIFIC_PRODUCTS',
                     },
                   },
@@ -124,7 +128,7 @@ export async function getProductsData(
               where: {
                 saleEvent: {
                   startAt: { lte: now },
-                  OR: [{ endAt: null }, { endAt: { gte: now } }],
+                  OR: [{ endAt: null }, { endAt: { gt: now } }],
                   scope: 'SPECIFIC_PRODUCTS',
                 },
               },
@@ -138,7 +142,7 @@ export async function getProductsData(
         storeId: filters.storeId,
         scope: 'ALL_STORE',
         startAt: { lte: now },
-        OR: [{ endAt: null }, { endAt: { gte: now } }],
+        OR: [{ endAt: null }, { endAt: { gt: now } }],
       },
     }),
   ]);

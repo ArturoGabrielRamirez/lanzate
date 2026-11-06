@@ -12,9 +12,10 @@
  */
 
 import { prisma } from '@/features/core';
+import { endOfDayInTimeZone, startOfDayInTimeZone } from '@/features/global/utils/time-zone';
 import { SALE_EVENT_ERROR_MESSAGES } from '@/features/sale-events/constants/messages';
 import type { EditSaleEventInput } from '@/features/sale-events/schemas';
-import { SaleEventScope } from '@/features/sale-events/types';
+import { SaleEventDiscountType, SaleEventScope } from '@/features/sale-events/types';
 
 import type { SaleEvent } from '@prisma/client';
 
@@ -24,6 +25,8 @@ export async function updateSaleEventData(
   input: EditSaleEventInput,
 ): Promise<SaleEvent> {
   const { name, discountType, value, scope, startAt, endAt, productIds, variantIds } = input;
+  // Only percentages chain (D1) — a fixed price is never combinable
+  const combinable = discountType === SaleEventDiscountType.PERCENTAGE && input.combinable === true;
   const isSpecific = scope === SaleEventScope.SPECIFIC_PRODUCTS;
   const products = isSpecific ? productIds ?? [] : [];
   const variants = isSpecific ? variantIds ?? [] : [];
@@ -52,9 +55,10 @@ export async function updateSaleEventData(
         name,
         discountType,
         value,
+        combinable,
         scope,
-        startAt: new Date(startAt),
-        endAt: endAt ? new Date(endAt) : null,
+        startAt: startOfDayInTimeZone(startAt),
+        endAt: endAt ? endOfDayInTimeZone(endAt) : null,
         bundleId: null,
       },
     });

@@ -19,9 +19,10 @@ import {
 import { NumberField } from '@/features/global/components/form/number-field';
 import { formatCurrency } from '@/features/global/utils/format-currency';
 import { formatNumber } from '@/features/global/utils/format-currency';
+import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 import { resolveBatchHoldAction } from '@/features/product-expiry/actions/resolve-batch-hold.action';
-import { PRODUCT_EXPIRY_SUCCESS_MESSAGES } from '@/features/product-expiry/constants/messages';
-import type { ProductBatchRow, ResolveBatchHoldDialogProps } from '@/features/product-expiry/types';
+import { PRODUCT_EXPIRY_ERROR_MESSAGES, PRODUCT_EXPIRY_SUCCESS_MESSAGES } from '@/features/product-expiry/constants/messages';
+import type { ResolveBatchHoldDialogProps } from '@/features/product-expiry/types';
 
 export function ResolveBatchHoldDialog({
   batch,
@@ -54,7 +55,7 @@ export function ResolveBatchHoldDialog({
         creditedQuantity: creditedQty ?? batch.quantity,
       });
       if (result.hasError) {
-        toast.error(tGlobal(result.message as string));
+        toast.error(translateMessageKey(result.message, tGlobal, tGlobal(PRODUCT_EXPIRY_ERROR_MESSAGES.ACTION_FAILED), result.messageValues));
         return;
       }
       toast.success(tGlobal(PRODUCT_EXPIRY_SUCCESS_MESSAGES.BATCH_HOLD_RESOLVED));

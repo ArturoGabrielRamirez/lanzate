@@ -11,12 +11,17 @@
  *   `productId` the caller sent (point 12: a variant sent with the id of a
  *   product on sale must not get that product's discount).
  * - Campaigns are those running at `at` (default: now).
+ * - Offline replays (`options.offline`, M7 + M8): a campaign no longer running
+ *   now only prices the lines whose till applied it (item.honoredEventIds) —
+ *   citing it on one line never discounts another. Results are keyed by
+ *   item.key so two lines of one variant can price differently.
  * - Each variant is priced with computeEffectivePrice, the single price rule.
  * - Pass `tx` to read inside an existing transaction.
  */
 
 import { prisma } from '@/features/core';
 import { getRunningEventsForStoreData } from '@/features/sale-events/data/get-running-events-for-store.data';
+import { SaleEventStatus } from '@/features/sale-events/types';
 import type {
   BatchPriceResolutionItem,
   BatchPriceResolutionResult,
@@ -46,24 +51,37 @@ export async function resolveEffectivePricesBatch(
         product: { select: { allowPromotions: true } },
       },
     }),
-    getRunningEventsForStoreData(storeId, { at, tx: options.tx }),
+    getRunningEventsForStoreData(storeId, { at, tx: options.tx, offline: options.offline }),
   ]);
 
   const variantMap = new Map(variants.map((v) => [v.id, v]));
+
+  const offline = options.offline;
+  const runningNow = (event: (typeof runningEvents)[number]) =>
+    !!offline &&
+    event.status === SaleEventStatus.ACTIVE &&
+    event.startAt <= offline.now &&
+    (event.endAt === null || event.endAt > offline.now);
 
   for (const item of items) {
     const variant = variantMap.get(item.variantId);
     if (!variant) continue;
 
+    const honoredEventIds = offline ? (item.honoredEventIds ?? []) : [];
+    const events = offline
+      ? runningEvents.filter((event) => runningNow(event) || honoredEventIds.includes(event.id))
+      : runningEvents;
+
     result.set(
-      item.variantId,
+      item.key ?? item.variantId,
       computeEffectivePrice({
         listPrice: variant.price.toNumber(),
         productId: variant.productId,
         variantId: item.variantId,
         allowPromotions: variant.product.allowPromotions,
-        events: runningEvents,
+        events,
         at,
+        honoredEventIds,
       }),
     );
   }

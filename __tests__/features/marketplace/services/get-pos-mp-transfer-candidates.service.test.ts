@@ -36,6 +36,7 @@ let mockSearchResults: Array<{
   id: number
   status: string
   transaction_amount: number
+  currency_id?: string
   external_reference?: string | null
   date_created?: string
   date_approved?: string | null
@@ -133,6 +134,18 @@ describe('getPosMpTransferCandidatesService', () => {
     const result = await getPosMpTransferCandidatesService(STORE_ID, NOW.toISOString())
 
     expect(result).toHaveLength(0)
+  })
+
+  // A4: the sale would reject it anyway — the cashier shouldn't be offered it
+  it('excludes a transfer in another currency, keeps one in pesos', async () => {
+    mockSearchResults = [
+      { id: 7, status: 'approved', transaction_amount: 500, currency_id: 'USD', external_reference: null, date_approved: AFTER },
+      { id: 8, status: 'approved', transaction_amount: 500, currency_id: 'ARS', external_reference: null, date_approved: AFTER },
+    ]
+
+    const result = await getPosMpTransferCandidatesService(STORE_ID, NOW.toISOString())
+
+    expect(result.map((c) => c.mpPaymentId)).toEqual(['8'])
   })
 
   it('excludes a payment already captured on another sale', async () => {

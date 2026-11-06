@@ -7,10 +7,6 @@ type Tx = PrismaTransactionClient | PrismaClient
 export async function getOrderForRefundData(tx: Tx, orderId: string) {
   return tx.order.findUnique({
     where: { id: orderId },
-    include: {
-      items: {
-        include: { fulfillment: { select: { branchId: true } } },
-      },
-    },
+    include: { items: true },
   })
 }

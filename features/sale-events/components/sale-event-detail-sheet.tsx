@@ -93,6 +93,16 @@ export function SaleEventDetailSheet({
               </span>
             </div>
 
+            {/* Combinable (D1) */}
+            <div className="flex flex-col gap-1">
+              <Typography as="span" variant="eyebrow" weight="medium" className="text-xs">
+                {t('detail.combinable')}
+              </Typography>
+              <span className="text-sm">
+                {event.combinable ? t('detail.combinableYes') : t('detail.combinableNo')}
+              </span>
+            </div>
+
             {/* Scope */}
             <div className="flex flex-col gap-1">
               <Typography as="span" variant="eyebrow" weight="medium" className="text-xs">

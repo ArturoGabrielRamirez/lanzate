@@ -95,6 +95,16 @@ beforeEach(() => {
   mockPaymentById = {}
 })
 
+/** Awaits a call and returns its error message, or null. Not expect().rejects: it hangs bun with Prisma (see memory note). */
+async function rejectionOf(promise: Promise<unknown>): Promise<string | null> {
+  try {
+    await promise
+    return null
+  } catch (error) {
+    return (error as Error).message
+  }
+}
+
 describe('POS MercadoPago payment verification', () => {
   it('a verified payment creates the sale with its MP data stored', async () => {
     mockPaymentById['mp-ok-1'] = { status: 'approved', transaction_amount: 1000, external_reference: `${QR_REF_PREFIX}:${storeId}:abc` }
@@ -111,9 +121,9 @@ describe('POS MercadoPago payment verification', () => {
   it('an invented mpPaymentId never creates the sale', async () => {
     const before = await prisma.order.count({ where: { storeId } })
 
-    await expect(
+    expect(await rejectionOf(
       createPosOrderService(userId, sale([{ method: 'MERCADOPAGO', amount: 1000, mpPaymentId: 'made-up-id' }])),
-    ).rejects.toThrow(ORDER_ERROR_MESSAGES.MP_PAYMENT_VERIFICATION_UNAVAILABLE)
+    )).toBe(ORDER_ERROR_MESSAGES.MP_PAYMENT_VERIFICATION_UNAVAILABLE)
 
     const after = await prisma.order.count({ where: { storeId } })
     expect(after).toBe(before)
@@ -122,25 +132,25 @@ describe('POS MercadoPago payment verification', () => {
   it('a pending (not approved) MP payment is rejected online', async () => {
     mockPaymentById['mp-pending'] = { status: 'pending', transaction_amount: 1000, external_reference: `${QR_REF_PREFIX}:${storeId}:x` }
 
-    await expect(
+    expect(await rejectionOf(
       createPosOrderService(userId, sale([{ method: 'MERCADOPAGO', amount: 1000, mpPaymentId: 'mp-pending' }])),
-    ).rejects.toThrow(ORDER_ERROR_MESSAGES.MP_PAYMENT_NOT_APPROVED)
+    )).toBe(ORDER_ERROR_MESSAGES.MP_PAYMENT_NOT_APPROVED)
   })
 
   it('a wrong-amount MP payment is rejected online', async () => {
     mockPaymentById['mp-wrong-amount'] = { status: 'approved', transaction_amount: 1, external_reference: `${QR_REF_PREFIX}:${storeId}:y` }
 
-    await expect(
+    expect(await rejectionOf(
       createPosOrderService(userId, sale([{ method: 'MERCADOPAGO', amount: 1000, mpPaymentId: 'mp-wrong-amount' }])),
-    ).rejects.toThrow(ORDER_ERROR_MESSAGES.MP_PAYMENT_AMOUNT_MISMATCH)
+    )).toBe(ORDER_ERROR_MESSAGES.MP_PAYMENT_AMOUNT_MISMATCH)
   })
 
   it("another store's QR reference is rejected online", async () => {
     mockPaymentById['mp-other-store'] = { status: 'approved', transaction_amount: 1000, external_reference: `${QR_REF_PREFIX}:some-other-store:z` }
 
-    await expect(
+    expect(await rejectionOf(
       createPosOrderService(userId, sale([{ method: 'MERCADOPAGO', amount: 1000, mpPaymentId: 'mp-other-store' }])),
-    ).rejects.toThrow(ORDER_ERROR_MESSAGES.MP_PAYMENT_WRONG_STORE)
+    )).toBe(ORDER_ERROR_MESSAGES.MP_PAYMENT_WRONG_STORE)
   })
 
   // "Reusing an already-captured mpPaymentId" is covered by the fully mocked

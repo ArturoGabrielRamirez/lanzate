@@ -63,7 +63,7 @@ export default async function ExpiryReportsPage({
 
   return (
     <ContainerInner className="grow flex flex-col gap-4">
-      <ExpiryPermissionsProvider {...getExpiryPermissions(accessContext)}>
+      <ExpiryPermissionsProvider {...getExpiryPermissions(accessContext)} currentUserId={dbUser.id}>
         <ExpiryReportsIntro subdomain={subdomain} canApprove={isOwnerOrAdmin} />
 
         <ExpiryReportsFilters pendingCount={pendingReportsCount} />

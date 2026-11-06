@@ -6,17 +6,19 @@ import type { VerifiedMpPaymentData, VerifyPosMpPaymentsInput, VerifyPosMpPaymen
 import { getMercadoPagoConfigForToken } from '@/features/marketplace/utils/get-mercadopago-config-for-token'
 import { decryptToken } from '@/features/marketplace/utils/token-encryption'
 import { ORDER_ERROR_MESSAGES } from '@/features/sales/constants/messages'
+import { POS_PAYMENT_CURRENCY } from '@/features/sales/constants/pos-order'
 import type { OfflineSaleWarning } from '@/features/sales/types/pos-order-rules.types'
 import { PosOrderError } from '@/features/sales/utils/pos-order-error'
 import { prisma } from '@/lib/prisma'
 
 const AMOUNT_EPSILON = 0.005
 
-type VerifyFailureReason = 'NOT_APPROVED' | 'AMOUNT_MISMATCH' | 'WRONG_STORE' | 'ALREADY_USED' | 'UNAVAILABLE'
+type VerifyFailureReason = 'NOT_APPROVED' | 'AMOUNT_MISMATCH' | 'CURRENCY_MISMATCH' | 'WRONG_STORE' | 'ALREADY_USED' | 'UNAVAILABLE'
 
 const FAILURE_MESSAGE: Record<VerifyFailureReason, string> = {
   NOT_APPROVED: ORDER_ERROR_MESSAGES.MP_PAYMENT_NOT_APPROVED,
   AMOUNT_MISMATCH: ORDER_ERROR_MESSAGES.MP_PAYMENT_AMOUNT_MISMATCH,
+  CURRENCY_MISMATCH: ORDER_ERROR_MESSAGES.MP_PAYMENT_CURRENCY_MISMATCH,
   WRONG_STORE: ORDER_ERROR_MESSAGES.MP_PAYMENT_WRONG_STORE,
   ALREADY_USED: ORDER_ERROR_MESSAGES.MP_PAYMENT_ALREADY_USED,
   UNAVAILABLE: ORDER_ERROR_MESSAGES.MP_PAYMENT_VERIFICATION_UNAVAILABLE,
@@ -33,7 +35,8 @@ const FAILURE_MESSAGE: Record<VerifyFailureReason, string> = {
  * network.
  *
  * A row is accepted when the MP payment is `approved`, its amount matches
- * the row to the cent, and its `external_reference` is either absent (an
+ * the row to the cent, it is in the POS currency (A4), and its
+ * `external_reference` is either absent (an
  * alias transfer picked from "Transferencias recibidas") or carries this
  * store's POS prefix (`pos:{storeId}:`, set by generatePosMpQrAction) — a
  * storefront order's or another store's reference is rejected. A payment id
@@ -107,6 +110,9 @@ async function verifyOnePayment(
 
   const amount = payment.transaction_amount ?? 0
   if (Math.abs(amount - expectedAmount) > AMOUNT_EPSILON) return { ok: false, reason: 'AMOUNT_MISMATCH' }
+
+  // The sale records it in pesos: a USD 1.000 payment is not ARS 1.000 (A4)
+  if (payment.currency_id && payment.currency_id !== POS_PAYMENT_CURRENCY) return { ok: false, reason: 'CURRENCY_MISMATCH' }
 
   const externalReference = payment.external_reference ?? null
   if (externalReference && !externalReference.startsWith(prefix)) return { ok: false, reason: 'WRONG_STORE' }

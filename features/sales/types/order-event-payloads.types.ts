@@ -9,6 +9,7 @@
  */
 
 import type { StockWarning } from '@/features/sales/types/order-stock.types';
+import type { MpPaymentIssue } from '@/features/sales/types/webhook.types';
 
 import type {
   FulfillmentStatus,
@@ -93,7 +94,11 @@ export interface OrderRefundedMetadata {
   totalRefunded?: number;
   paymentStatus: string;
   orderPaymentId?: string;
+  /** Older refunds: whether everything went back to stock. */
   stockReturnMode?: 'NONE' | 'RESTOCK_ALL' | 'RESTOCK_ITEMS';
+  /** Lines and units given back (refunds since audit A1). */
+  items?: { orderItemId: string; quantity: number }[];
+  returnToStock?: boolean;
 }
 
 export interface FulfillmentUpdatedState {
@@ -139,5 +144,23 @@ export type ExtendedOrderEventPayload =
        * Stock notes of a sale (point 11): expired units sold, lots short.
        * Surcharge recalculated with the method actually used (point 14).
        */
-      metadata?: { stockWarnings: StockWarning[] } | { surchargeChange: { from: number; to: number } };
+      metadata?:
+        | { stockWarnings: StockWarning[] }
+        | { surchargeChange: { from: number; to: number } }
+        /** A MercadoPago payment the owner has to look at (block 1). */
+        | { paymentIssues: MpPaymentIssue[] }
+        /** Reservation deadline moved by "Extender reserva" (block 3). */
+        | { reservationExtended: { until: string; wasExpired: boolean } }
+        /** A cancelled order went back to open with "Reactivar pedido" (M23). */
+        | { orderReopened: { paid: boolean; reservedUntil: string | null } }
+        // Expired units seen by whoever handed the order over (bloque 5, M10)
+        | { expiredUnitsAcknowledged: true; units: Array<{ productName: string; quantity: number }> }
+        // Handed over before it was fully charged (D7), with what the stock couldn't cover then
+        | { unpaidHandover: true; amountDue: number; step: string; stockWarnings?: StockWarning[] }
+        // Products that came back for a refund made in the MercadoPago panel (A1-MP, phase 3)
+        | { orderRefundId: string; items: Array<{ orderItemId: string; quantity: number }>; returnToStock: boolean }
+        // An optional note on a fulfillment move, e.g. "volvió al local" (M29 resto)
+        | { fulfillmentMoveReason: { fulfillmentId: string; toSubStatus: string } }
+        // A PICKED_UP/DELIVERED handover undone within 48h, owner/admin only (M29 resto)
+        | { handoverUndone: { fulfillmentId: string; fromSubStatus: string; toSubStatus: string } };
     };
