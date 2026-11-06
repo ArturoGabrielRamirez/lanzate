@@ -1188,6 +1188,21 @@ Detalle: `agent-os/audits/sales-bajo-activity-log-firelog.md`.
 | HH.4 | Cambiar medio de pago | En una venta con un pago en efectivo, cambiá el medio a tarjeta | Aparece la entrada de "medio de pago cambiado" | |
 | HH.5 | Anular un pago | Anulá un pago de una venta | Aparece la entrada de "pago anulado" | |
 
+## Auditoría 2026-10-28 · Bajo "`clientReferenceId` por HTTP" — El POS y la tienda andan abiertos por HTTP en la red local
+
+Detalle: `agent-os/audits/sales-bajo-client-reference-uuid.md`.
+
+**Qué se arregló:** abierto por HTTP desde otra máquina (no `localhost`), el POS rechazaba todas las ventas porque el identificador de la venta no era un UUID, y el checkout de la tienda no abría. Ahora los dos arman un UUID válido también por HTTP. Las ventas que hayan quedado trabadas en la cola con el identificador viejo suben con "Reintentar ahora".
+
+**Preparación:** el servidor de desarrollo corriendo y escuchando en la red (por ejemplo `bun dev -H 0.0.0.0`), y otra máquina o el celular en la misma red. Usá la IP de la máquina del servidor, no `localhost`: en `localhost` el navegador ya tenía `crypto.randomUUID()` y no se veía el problema.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| II.1 | Venta en el POS por HTTP | Desde la otra máquina, abrí `http://<ip>:3000`, entrá al POS y cobrá una venta en efectivo | La venta se crea. No aparece "No se pudo identificar la venta" | |
+| II.2 | Doble Enter por HTTP | Mismo POS: al confirmar, apretá Enter dos veces seguidas | Se crea una sola venta | |
+| II.3 | Checkout de la tienda por HTTP | Desde la otra máquina, abrí la tienda por HTTP, agregá un producto y andá al checkout | La página abre y el pedido se crea al confirmar | |
+| II.4 | Por HTTPS / localhost no cambia | Repetí II.1 desde `localhost` | La venta se crea como antes | |
+
 ---
 
 ## Cruce POS ↔ tienda online
