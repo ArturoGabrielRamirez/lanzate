@@ -153,6 +153,7 @@ describe('toPosPaymentMethods — POS privacy guarantee', () => {
                 posShowShareButtons: true,
                 posShowQr: true,
                 posShowBrands: true,
+                showInStorefront: true,
             },
         ];
 

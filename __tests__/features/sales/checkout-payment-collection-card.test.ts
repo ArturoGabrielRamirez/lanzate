@@ -61,6 +61,7 @@ describe('PaymentCollectionCard — TRANSFER method', () => {
             posShowShareButtons: true,
             posShowQr: true,
             posShowBrands: true,
+            showInStorefront: true,
         };
 
         expect(shouldRenderTransferCard(data, true)).toBe(true);
@@ -106,6 +107,7 @@ describe('PaymentCollectionCard — MERCADOPAGO method', () => {
             posShowShareButtons: true,
             posShowQr: true,
             posShowBrands: true,
+            showInStorefront: true,
         };
 
         expect(shouldRenderMercadoPagoCard(dataWithAlias, true)).toBe(true);
@@ -143,6 +145,7 @@ describe('PaymentCollectionCard — visibility toggle', () => {
             posShowShareButtons: true,
             posShowQr: true,
             posShowBrands: true,
+            showInStorefront: true,
         };
 
         // Default visible
