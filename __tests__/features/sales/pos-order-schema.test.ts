@@ -90,3 +90,29 @@ describe('posOrderSchema with stripUnknown', () => {
     expect(out.offlineQueuedAt).toBeDefined()
   })
 })
+
+// Bajo "clientReferenceId por HTTP" (agent-os/audits/sales-bajo-client-reference-uuid.md)
+describe('posOrderSchema — clientReferenceId', () => {
+  async function errorOf(clientReferenceId: string): Promise<string | null> {
+    try {
+      await posOrderSchema.validate({ ...base, clientReferenceId })
+      return null
+    } catch (error) {
+      return (error as Error).message
+    }
+  }
+
+  it('accepts a UUID', async () => {
+    expect(await errorOf(CLIENT_REFERENCE_ID)).toBeNull()
+  })
+
+  it('accepts the old HTTP fallback, so sales stuck in the offline queue can upload', async () => {
+    expect(await errorOf('1730812345678-a3f9c2e17b4d8')).toBeNull()
+  })
+
+  it('rejects anything else, with a translated key', async () => {
+    for (const value of ['123-abc', 'not-a-uuid', '1730812345678-XYZ', '1730812345678-']) {
+      expect(await errorOf(value)).toBe('errors.order.clientReferenceIdInvalid')
+    }
+  })
+})
