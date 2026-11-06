@@ -1040,6 +1040,11 @@
       "batchAdjustmentApproved": "Batch adjustment approved",
       "batchHoldResolved": "Supplier credit registered. Batch returned to normal status.",
       "variantsFetched": "Variants fetched successfully",
+      "batchAdjustmentsFetched": "Reports fetched successfully",
+      "pendingAdjustmentsCountFetched": "Pending reports counted successfully",
+      "trackedProductsFetched": "Tracked products fetched successfully",
+      "untrackedProductsFetched": "Untracked products fetched successfully",
+      "untrackedCountFetched": "Untracked products counted successfully",
       "untrackedStockDeclared": "Batch created with the units that had none.",
       "batchAdjustmentRejected": "Report rejected. The batch can be sold again.",
       "batchReportWithdrawn": "Report withdrawn. The batch can be sold again.",
@@ -3148,11 +3153,18 @@
         "colReportedBy": "Reported by",
         "colActions": "Actions",
         "filterStatusLabel": "Status",
+        "filterStatusPending": "Pending ({count})",
+        "filterStatusApproved": "Approved",
+        "filterStatusRejected": "Rejected",
         "filterStatusAll": "All",
         "filterTypeLabel": "Type",
         "filterTypeAll": "All",
-        "emptyTitle": "No reports",
-        "emptyDefault": "No batch report has been filed yet.",
+        "emptyTitle": "No reports yet",
+        "emptyDefault": "When a batch expires or is about to, report it from Expiry so it gets reviewed and the stock adjusted.",
+        "goToExpiry": "Go to Expiry",
+        "introHowItWorks": "A report is made from a batch that expired or is about to, with the \"Report\" button. It stays pending until it is approved and, once approved, the stock is adjusted.",
+        "introCanApprove": "The pending ones are waiting for your approval.",
+        "introWaiting": "The owner, or whoever has permission to approve, approves them.",
         "emptyFiltered": "No reports match the selected filters.",
         "loadError": "Couldn't load the reports.",
         "batchFilterNotice": "Showing the history for a specific batch.",
@@ -3174,18 +3186,34 @@
       },
       "actions": {
         "viewRejected": "View closed report",
-        "report": "Report for Review",
+        "report": "Report",
         "editReport": "Edit report",
         "registerWriteOff": "Register Write-off",
         "addBatch": "Add Batch",
         "approve": "Approve adjustment",
-        "viewReport": "View pending report",
-        "viewApproved": "View approved adjustment",
+        "viewReport": "Review and approve",
+        "viewApproved": "View approved report",
         "viewClaimApproved": "View supplier claim",
         "viewCorrection": "View correction",
         "resolveHold": "Credit received",
-        "noPendingReport": "No report on record",
-        "viewBatchHistory": "View this batch's history"
+                "viewBatchHistory": "View this batch's history"
+      },
+      "pendingNotice": {
+        "canApprove": "{count, plural, one {# report is waiting for your approval.} other {# reports are waiting for your approval.}}",
+        "waiting": "{count, plural, one {# report is waiting for the owner's approval.} other {# reports are waiting for the owner's approval.}}",
+        "review": "Review",
+        "view": "View reports"
+      },
+      "reportState": {
+        "pending": "Report pending"
+      },
+      "reportHint": {
+        "expired": "This batch has expired. Report it so whoever approves can review it and the stock gets adjusted.",
+        "nearExpiry": "This batch expires soon. If it will not sell, you can report it.",
+        "pendingBlockingCanApprove": "A report of this batch is waiting for your approval. Meanwhile, the batch is not sold.",
+        "pendingBlockingWaiting": "Report sent. While the owner, or whoever approves, reviews it, the batch is not sold.",
+        "pendingCanApprove": "A report of this batch is waiting for your approval.",
+        "pendingWaiting": "Report sent. The owner, or whoever has permission to approve, has to approve it."
       },
       "form": {
         "createTitle": "Add Batch",
@@ -3261,7 +3289,7 @@
       },
       "report": {
         "dialogTitle": "Report Batch for Review",
-        "dialogDescription": "Report this batch for admin review. Select the adjustment type and provide a reason.",
+        "dialogDescription": "Report this batch so the owner, or whoever approves, can review it. Until it is approved, the stock does not change.",
         "dialogTitleEdit": "Edit Pending Report",
         "dialogDescriptionEdit": "Update the report details before it gets approved.",
         "typeLabel": "Adjustment type",
@@ -3269,15 +3297,19 @@
         "typeReclamoProveedor": "Supplier Claim",
         "typeRenovado": "Renewed by Supplier",
         "typeCargaErronea": "Entry Error",
-        "typeCargaErroneaDescription": "The batch was entered by mistake. No financial impact.",
+        "typePerdidaTotalDescription": "While pending, the batch is not sold. Once approved, it goes to 0 and is deducted from the stock.",
+        "typeReclamoProveedorDescription": "While pending, the batch is not sold. Once approved, it is marked as pending credit until the supplier credits it.",
+        "typeRenovadoDescription": "While pending, the batch is not sold. Once approved, this batch is closed and a new one is created with the quantity and expiry date entered by whoever approves.",
+        "typeCargaErroneaDescription": "The batch was entered by mistake. While pending, it is not sold. Once approved, it goes to 0 and is deducted from the stock, with no financial impact.",
         "typeCorreccionCantidad": "Quantity Correction",
-        "typeCorreccionCantidadDescription": "The corrected quantity is entered when the report is approved.",
+        "typeCorreccionCantidadDescription": "While pending, the batch keeps selling. Once approved, the quantity of the batch becomes the one entered by whoever approves.",
         "reasonLabel": "Reason",
         "reasonPlaceholder": "Describe the reason for this report (min 5 characters)...",
         "costAmountLabel": "Cost amount (ARS)",
         "costAmountHint": "Calculated: {qty} u. × {price} = {total}",
         "cancel": "Cancel",
         "submit": "Report batch",
+        "viewReports": "View reports",
         "reasonTooShort": "Reason must be at least 5 characters.",
         "costAmountRequired": "Cost amount is required for Total Loss."
       },
@@ -3371,7 +3403,8 @@
           "expiry": "Expiry",
           "variant": "Variant",
           "branch": "Branch",
-          "status": "Status"
+          "status": "Status",
+          "actions": "Actions"
         }
       },
       "untrackedPanel": {

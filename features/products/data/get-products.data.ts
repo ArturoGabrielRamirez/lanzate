@@ -161,8 +161,10 @@ export async function getProductsData(
         cost: variant.cost?.toNumber() ?? null,
         totalStock: _inventory.reduce((sum, inv) => sum + inv.quantity, 0),
         inventory: _inventory.map((inv) => ({
+          branchId: inv.branchId,
           branchName: inv.branch.name,
           quantity: inv.quantity,
+          lowStockThreshold: inv.lowStockThreshold,
           branchDeletedAt: inv.branch.deletedAt,
         })),
         attributeValues: _prismaAttributeValues ? _prismaAttributeValues.map(av => ({

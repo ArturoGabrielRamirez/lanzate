@@ -753,6 +753,18 @@ export interface UntrackedProductRow {
   name: string;
 }
 
+export interface ExpiryStatusBadgeProps {
+  status: ExpiryStatus;
+}
+
+export interface TrackedProductCardRowProps {
+  product: TrackedProductRow;
+  subdomain: string;
+  isOwnerOrAdmin: boolean;
+  canManageStock: boolean;
+  onAddBatch: (product: TrackedProductRow) => void;
+}
+
 export interface BatchSubRowProps {
   batch: TrackedBatchSubRow;
   storeId: string;
@@ -773,6 +785,8 @@ export interface ExpiryTrackedSectionProps {
   isOwnerOrAdmin: boolean;
   /** Can fix stock ↔ lots gaps (can_manage_stock or owner). */
   canManageStock: boolean;
+  /** Reports waiting for approval, shown on the "Reportes" button. */
+  pendingCount?: number;
 }
 
 export interface ExpiryUntrackedPanelProps {
@@ -781,7 +795,6 @@ export interface ExpiryUntrackedPanelProps {
 }
 
 export interface ExpiryUntrackedFetcherProps {
-  storeId: string;
   subdomain: string;
   search?: string;
 }

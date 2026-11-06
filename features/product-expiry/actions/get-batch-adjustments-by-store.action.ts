@@ -3,7 +3,7 @@
 import { requireAuth } from '@/features/auth/utils';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
-import { PRODUCT_EXPIRY_ERROR_MESSAGES } from '@/features/product-expiry/constants/messages';
+import { PRODUCT_EXPIRY_ERROR_MESSAGES, PRODUCT_EXPIRY_SUCCESS_MESSAGES } from '@/features/product-expiry/constants/messages';
 import { getBatchAdjustmentsByStoreService } from '@/features/product-expiry/services/get-batch-adjustments-by-store.service';
 import type { BatchAdjustmentStatus, BatchAdjustmentType } from '@/features/product-expiry/types';
 import { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data';
@@ -52,7 +52,7 @@ export async function getBatchAdjustmentsByStoreAction(
       },
     });
 
-    return formatSuccess('success.productExpiry.batchAdjustmentsFetched', {
+    return formatSuccess(PRODUCT_EXPIRY_SUCCESS_MESSAGES.ADJUSTMENTS_FETCHED, {
       ...result,
       // Called directly from a client component (recent-reports-dialog.tsx) —
       // Decimal fields (price/cost) must be converted to plain numbers before

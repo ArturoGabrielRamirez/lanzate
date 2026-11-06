@@ -3,6 +3,8 @@ import { Suspense } from "react";
 
 import { requireAuth } from "@/features/auth/utils";
 import { ContainerInner } from "@/features/global/components/container";
+import { ExpiryPermissionsProvider } from "@/features/product-expiry/components/expiry-permissions-provider";
+import { getExpiryPermissions } from "@/features/product-expiry/utils/get-expiry-permissions";
 import { getProductAdminInfoAction } from "@/features/products/actions/get-product-admin-info.action";
 import { ProductAdminDetailPageFetcher } from "@/features/products/components/admin-detail/product-admin-detail-page-fetcher";
 import { ProductAdminDetailSkeleton } from "@/features/products/components/admin-detail/skeletons/product-admin-detail-skeleton";
@@ -39,14 +41,16 @@ export default async function ProductAdminDetailPage({
 
   return (
     <ContainerInner className="grow">
-      <Suspense fallback={<ProductAdminDetailSkeleton />}>
-        <ProductAdminDetailPageFetcher
-          productId={productId}
-          subdomain={subdomain}
-          locale={locale}
-          isOwnerOrAdmin={isOwnerOrAdmin}
-        />
-      </Suspense>
+      <ExpiryPermissionsProvider {...getExpiryPermissions(accessContext)}>
+        <Suspense fallback={<ProductAdminDetailSkeleton />}>
+          <ProductAdminDetailPageFetcher
+            productId={productId}
+            subdomain={subdomain}
+            locale={locale}
+            isOwnerOrAdmin={isOwnerOrAdmin}
+          />
+        </Suspense>
+      </ExpiryPermissionsProvider>
     </ContainerInner>
   );
 }

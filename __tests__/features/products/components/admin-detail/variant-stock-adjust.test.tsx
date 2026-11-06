@@ -75,7 +75,7 @@ describe('VariantStockAdjust', () => {
     expect(link.getAttribute('href')).toContain('/stores/shop/products/p1?tab=batches');
     // It names the two ways the batches tab has to change the stock, with the names its buttons have
     expect(screen.getByText(/usá «Agregar lote»/)).toBeDefined();
-    expect(screen.getByText(/usá «Reportar para revisión»/)).toBeDefined();
+    expect(screen.getByText(/usá «Reportar»/)).toBeDefined();
     expect(screen.queryByRole('button', { name: 'Guardar ajuste' })).toBeNull();
   });
 

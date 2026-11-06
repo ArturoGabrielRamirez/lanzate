@@ -31,12 +31,14 @@ import { formatCurrency, formatNumber } from '@/features/global/utils/format-cur
 import { reportBatchForReviewAction } from '@/features/product-expiry/actions/report-batch-for-review.action';
 import { updateBatchAdjustmentReportAction } from '@/features/product-expiry/actions/update-batch-adjustment-report.action';
 import { CloseReportButton } from '@/features/product-expiry/components/close-report-button';
+import { REPORT_TYPE_DESCRIPTION_KEYS } from '@/features/product-expiry/constants/defaults';
 import { PRODUCT_EXPIRY_ERROR_MESSAGES, PRODUCT_EXPIRY_SUCCESS_MESSAGES } from '@/features/product-expiry/constants/messages';
 import { BatchAdjustmentType } from '@/features/product-expiry/types';
 import type { ReportBatchDialogProps } from '@/features/product-expiry/types';
 import { Input } from '@/features/shadcn/components/ui/input';
 import { Label } from '@/features/shadcn/components/ui/label';
 import { Textarea } from '@/features/shadcn/components/ui/textarea';
+import { useRouter } from '@/i18n/navigation';
 
 export function ReportBatchDialog({
   batch,
@@ -47,6 +49,7 @@ export function ReportBatchDialog({
 }: ReportBatchDialogProps) {
   const t = useTranslations('store.productExpiry');
   const tGlobal = useTranslations();
+  const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
   // Pre-compute suggested loss amount: quantity × cost (falls back to sale price,
@@ -127,11 +130,17 @@ export function ReportBatchDialog({
         return;
       }
 
-      toast.success(tGlobal(
-        existingAdjustment
-          ? PRODUCT_EXPIRY_SUCCESS_MESSAGES.BATCH_ADJUSTMENT_UPDATED
-          : PRODUCT_EXPIRY_SUCCESS_MESSAGES.BATCH_REPORTED
-      ));
+      if (existingAdjustment) {
+        toast.success(tGlobal(PRODUCT_EXPIRY_SUCCESS_MESSAGES.BATCH_ADJUSTMENT_UPDATED));
+      } else {
+        // A new report: say where it went, and one tap to it
+        toast.success(tGlobal(PRODUCT_EXPIRY_SUCCESS_MESSAGES.BATCH_REPORTED), {
+          action: {
+            label: t('report.viewReports'),
+            onClick: () => router.push(`/stores/${subdomain}/products/expiry/reports?status=PENDING`),
+          },
+        });
+      }
       setReason('');
       setCostAmount('');
       setType(BatchAdjustmentType.PERDIDA_TOTAL);
@@ -168,16 +177,10 @@ export function ReportBatchDialog({
               ]}
               disabled={isPending}
             />
-            {type === BatchAdjustmentType.CARGA_ERRONEA && (
-              <p className="text-xs text-muted-foreground">
-                {t('report.typeCargaErroneaDescription')}
-              </p>
-            )}
-            {type === BatchAdjustmentType.CORRECCION_CANTIDAD && (
-              <p className="text-xs text-muted-foreground">
-                {t('report.typeCorreccionCantidadDescription')}
-              </p>
-            )}
+            {/* What approving this type does, so nobody has to guess the consequence of the one they pick */}
+            <p className="text-xs text-muted-foreground">
+              {t(REPORT_TYPE_DESCRIPTION_KEYS[type] as Parameters<typeof t>[0])}
+            </p>
           </div>
 
           {/* Reason */}

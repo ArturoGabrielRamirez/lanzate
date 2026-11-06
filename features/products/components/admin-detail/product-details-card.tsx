@@ -25,6 +25,7 @@ import { DetailsItem } from "@/features/global/components/details-card/details-i
 import { DetailsSection } from "@/features/global/components/details-card/details-section";
 import { formatCurrency } from "@/features/global/utils/format-currency";
 import { ProductExpiryToggle } from "@/features/products/components/admin-detail/product-expiry-toggle";
+import { VariantStockAdjust } from "@/features/products/components/admin-detail/variant-stock-adjust";
 import { EditProductForm } from "@/features/products/components/edit-form";
 import {
   PRODUCT_CARD_ROW_MESSAGES,
@@ -37,6 +38,7 @@ import {
   VARIANT_DETAIL_MESSAGES,
 } from "@/features/products/constants";
 import type { ProductDetailsCardProps } from "@/features/products/types/components";
+import { isSimpleProductVariant } from "@/features/products/utils/is-simple-product-variant";
 import { productStatusBadgeVariant } from "@/features/products/utils/product-status-display";
 
 export async function ProductDetailsCard({
@@ -90,6 +92,14 @@ export async function ProductDetailsCard({
     ? formatCurrency(product.priceRange.min)
     : `${formatCurrency(product.priceRange.min)} – ${formatCurrency(product.priceRange.max)}`;
 
+  const totalStockText = product.hasTrackedStock ? `${product.totalStock} u.` : t(INVENTORY_STATUS_MESSAGES.UNLIMITED);
+
+  // The total is the stock of its only variant when the product is simple, so it can be changed from
+  // here; with variants it is a sum, and each variant is adjusted in its own line of the variants tab
+  const simpleVariant = product.variants.length === 1 && isSimpleProductVariant(true, product.variants[0].attributeValues)
+    ? product.variants[0]
+    : null;
+
   return (
     <DetailsCard
       className="h-full"
@@ -106,7 +116,15 @@ export async function ProductDetailsCard({
       entityTitle={product.name}
       entitySubtitle={product.description}
       metaLabel={t(PRODUCT_DETAIL_MESSAGES.TOTAL_STOCK)}
-      metaValue={product.hasTrackedStock ? `${product.totalStock} u.` : t(INVENTORY_STATUS_MESSAGES.UNLIMITED)}
+      metaValue={
+        simpleVariant ? (
+          <VariantStockAdjust variant={simpleVariant} storeId={product.storeId} subdomain={subdomain} productId={product.id} canManageStock={canManageStock}>
+            <span>{totalStockText}</span>
+          </VariantStockAdjust>
+        ) : (
+          totalStockText
+        )
+      }
     >
       {/* Identidad */}
       <DetailsSection title={t(PRODUCT_DETAIL_MESSAGES.IDENTITY_TITLE)} first>

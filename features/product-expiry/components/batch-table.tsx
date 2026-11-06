@@ -14,8 +14,8 @@ import type { ColumnDef } from '@/features/global/types/data-table';
 import { formatShortDate } from '@/features/global/utils/date-formatting';
 import { formatNumber } from '@/features/global/utils/format-currency';
 import { BatchCardList } from '@/features/product-expiry/components/batch-card';
+import { BatchReportChip } from '@/features/product-expiry/components/batch-report-chip';
 import { BatchRowActions } from '@/features/product-expiry/components/batch-row-actions';
-import { LotUnderReviewBadge } from '@/features/product-expiry/components/lot-under-review-badge';
 import { STATUS_BADGE_VARIANT } from '@/features/product-expiry/constants';
 import type { BatchTableProps, ProductBatchRow } from '@/features/product-expiry/types';
 
@@ -73,7 +73,7 @@ export function BatchTable({
               {t('status.PENDING_CREDIT')}
             </Badge>
           )}
-          <LotUnderReviewBadge adjustments={row.adjustments} />
+          <BatchReportChip batch={row} />
         </div>
       ),
     },
@@ -100,7 +100,7 @@ export function BatchTable({
     },
     {
       id: 'actions',
-      header: '',
+      header: t('table.actions'),
       accessor: (row) => row.id,
       cell: (_value, row) => (
         <BatchRowActions

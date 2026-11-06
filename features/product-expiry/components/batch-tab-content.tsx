@@ -26,6 +26,9 @@ export function BatchTabContent({
           size="sm"
           startIcon={<Plus className="size-4" />}
           onClick={() => setCreateOpen(true)}
+          // Pulses for a few seconds when the person arrives from a link that points here (the stock pencil of a
+          // product with expiry); the tabs wrapper says so with `data-arrived`. Without motion it is a still ring.
+          className="group-data-[arrived=true]/arrival:animate-pulse group-data-[arrived=true]/arrival:ring-2 group-data-[arrived=true]/arrival:ring-primary group-data-[arrived=true]/arrival:ring-offset-2 group-data-[arrived=true]/arrival:ring-offset-background motion-reduce:animate-none"
         >
           {t('actions.addBatch')}
         </Button>

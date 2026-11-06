@@ -81,7 +81,12 @@ export type SerializedProductVariant = Omit<ProductVariant, 'price' | 'promotion
    * out-of-stock indicator) can exclude archived branches without changing
    * totalStock's existing all-branches semantics here.
    */
-  inventory: { branchName: string; quantity: number; branchDeletedAt: Date | null }[];
+  /**
+   * `branchId` and `lowStockThreshold` are what the admin list needs to adjust the stock from its
+   * row; they are optional so the storefront, which builds these rows by hand, does not have to
+   * carry them.
+   */
+  inventory: { branchId?: string; branchName: string; quantity: number; lowStockThreshold?: number; branchDeletedAt: Date | null }[];
   attributeValues?: {
     value: string;
     attribute: {

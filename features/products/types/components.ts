@@ -16,7 +16,6 @@ import type {
 } from "@/features/products/types/product-detail.types";
 import type {
   AdminProductDetail,
-  AdminProductInfoData,
   AdminProductVariant,
   AdminVariantDetail,
 } from "@/features/products/types/product-detail.types";
@@ -405,6 +404,11 @@ export interface ProductAdminDetailContentProps {
   isOwnerOrAdmin: boolean;
 }
 
+/** Props for the call to action of the batches tab of a product that does not track expiry yet. */
+export interface BatchTabEnableStateProps {
+  productId: string;
+}
+
 /**
  * Props for ProductAdminDetailTabs — client component handling tab state
  */
@@ -533,9 +537,15 @@ export interface ProductHeroCardProps {
 export interface ProductDetailsCardProps {
   product: AdminProductDetail;
   activitySlot?: ReactNode;
-  /** Forwarded to EditProductForm (inline batch section, "Ajustar stock"). */
-  subdomain?: string;
-  /** Owner or employee with can_manage_stock. */
+  /**
+   * Subdomain of the store. The stock pencil of a product with expiry leads to the batches tab of
+   * its detail, and it is forwarded to EditProductForm (inline batch section, "Ajustar stock").
+   */
+  subdomain: string;
+  /**
+   * Owner or employee with can_manage_stock: only then are the stock pencils (the total stock of a
+   * simple product, the inline batch section of the edit form) drawn.
+   */
   canManageStock?: boolean;
   /** The user can edit products: only then are the edit pencils drawn. */
   canEdit: boolean;
