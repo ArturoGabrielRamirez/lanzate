@@ -1241,6 +1241,25 @@ Detalle: `agent-os/audits/sales-bajo-restock-untracked.md`.
 
 ---
 
+## Auditoría 2026-10-28 · Bajo "cambiar a Mercado Pago" — Un pago cambiado a Mercado Pago tiene vuelta atrás
+
+Detalle: `agent-os/audits/sales-bajo-mp-payment-change.md`.
+
+**Qué se arregló:** en el detalle de una venta se podía cambiar un pago **a** Mercado Pago, pero después el botón "Cambiar método" (y "Anular") desaparecía: si el cajero se equivocaba, no había forma de corregirlo. Ahora un pago de Mercado Pago **cargado a mano** (sin número de pago) se puede cambiar y anular como una transferencia. El de Mercado Pago **real** (entró por un link o QR, o se verificó con su número en el POS) sigue sin "Cambiar" ni "Anular": se devuelve con "Devolver". Además, al cancelar una venta con un Mercado Pago cargado a mano, el diálogo lo trata como plata cobrada en el local (pide devolverla o quedársela) y ya no dice que se reembolsa por Mercado Pago.
+
+**Preparación:** una sucursal con Efectivo, Tarjeta y Mercado Pago habilitados. Un usuario con "Editar órdenes" y "Procesar reembolsos" (o el dueño). Para MPC.6, una venta de la tienda pagada con Mercado Pago en sandbox, o una venta del POS cobrada con el QR y verificada.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| MPC.1 | Cambiar a Mercado Pago | En el POS, hacé una venta de $1000 en efectivo. Abrila en Ventas, tocá "Cambiar método" en el pago y elegí Mercado Pago | El pago pasa a Mercado Pago, dice "Vía Mercado Pago · sin verificar" y **sigue mostrando "Cambiar método"** | |
+| MPC.2 | Volver atrás | En esa misma venta, tocá "Cambiar método" y elegí Efectivo | El pago vuelve a Efectivo por $1000. En el historial hay dos "cambio de medio de pago" (efectivo → Mercado Pago → efectivo) | |
+| MPC.3 | Anular un Mercado Pago a mano | En el POS hacé una venta **reservada** de $1000 con una seña de $300 en efectivo. En el detalle, cambiá la seña a Mercado Pago y después tocá "Anular" en ese pago y confirmá | Se anula: el pago queda tachado y la venta pasa a "Sin pagar" | |
+| MPC.4 | Cancelar con un Mercado Pago a mano | Repetí la venta reservada con seña de $300 y cambiala a Mercado Pago. Tocá "Cancelar venta" | El diálogo **no** dice "fue pagada con MercadoPago… podrás reembolsar"; muestra los $300 cobrados en el local y pide elegir entre "Devolver $300" y "La tienda se queda con la seña" | |
+| MPC.5 | Devolver un Mercado Pago a mano | En la venta de MPC.1 dejada en Mercado Pago (o una nueva), tocá "Devolver" | El diálogo es la devolución manual de siempre (no el panel azul de Mercado Pago) | |
+| MPC.6 | Un Mercado Pago real sigue bloqueado | Abrí la venta con el pago real de Mercado Pago (ver Preparación) | El pago **no** muestra "Cambiar método" ni "Anular". "Devolver" abre el panel de Mercado Pago. Al cancelar, sale el aviso de que se reembolsa por Mercado Pago | |
+
+---
+
 ## Cruce POS ↔ tienda online
 
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |

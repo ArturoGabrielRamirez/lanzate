@@ -89,7 +89,7 @@ Los bajos son una línea cada uno y empiezan con el ícono de su estado.
 | 🔴 Críticos (C1-C5) | 5 | — | — | — |
 | 🟠 Altos (A1-A10, A1-MP) | 11 | — | — | — |
 | 🟡 Medios (M1-M32) | 32 | — | — | — |
-| ⚪ Bajos | 12 | 1 | 14 | 1 📌, 2 ⏸️ |
+| ⚪ Bajos | 13 | 1 | 13 | 1 📌, 2 ⏸️ |
 | Decisiones (D1-D9) | 9 | — | 0 | — |
 
 **Cuenta corriente (fiado) está pausada desde el 2026-10-30:** no hay lista de clientes a los que el local les fía, y no hace falta para salir a vender. Está oculta en todas las pantallas y el servidor la rechaza; el código queda, y se vuelve a prender con `ACCOUNT_PAYMENT_AVAILABLE` en `features/sales/constants/payment-methods.ts`. Esta auditoría no la toma en cuenta mientras esté pausada (⏸️).
@@ -99,7 +99,7 @@ Los bajos son una línea cada uno y empiezan con el ícono de su estado.
 | Punto | Qué falta |
 |---|---|
 | M5, M21, M29 | ⏳ Limpieza: sacar `QUOTE` y sus columnas del schema; garantía en la base del `@@unique` de medios de pago; `validateFulfillmentSubStatus` sin uso. |
-| Bajos | 14 pendientes. Ver la sección de bajos. |
+| Bajos | 13 pendientes. Ver la sección de bajos. |
 
 ### Qué queda: probar
 
@@ -1029,7 +1029,7 @@ Cada línea empieza con su estado. "Verificado 2026-10-31" quiere decir que se v
 - ✅ **Hecho (2026-11-05, `sales-bajo-activity-log-firelog.md`):** `try { void insertActivityLog() } catch`: el catch no atrapaba el error asíncrono. Eran **5 llamadas en 4 archivos**, no 4: `cancel-order.service.ts` tenía dos (cancelar y la devolución de la seña al cancelar). Las cinco (`add-order-payment.service.ts`, `cancel-order.service.ts` ×2, `change-order-payment-method.service.ts`, `void-order-payment.service.ts`) pasaron a `fireLog`, y el JSDoc de `insert-activity-log.data.ts` ya no muestra el patrón roto. Quedan fuera los dos services de Mercado Pago (`apply-mp-payment-to-order.service.ts`, `assign-order-refund-items.service.ts`), que atrapan con `.catch(() => {})` sin loguear: funcionan, no son este bajo.
 - ✅ **Hecho (2026-11-05)** — Algunos eventos guardaban montos falsos (`paidTotal: 0`): `add-order-payment.data.ts`, `void-order-payment.data.ts` (ya en `:82-83`) y `change-order-payment-method.service.ts`. Ahora guardan el monto cobrado antes y después, como los eventos de Mercado Pago. Ninguna pantalla mostraba ese número, así que no cambia nada a la vista. Plan: [`sales-bajo-event-paid-total.md`](sales-bajo-event-paid-total.md).
 - ⏸️ `storeCustomerId` se guarda sin validar. Nada lo lee mientras cuenta corriente esté pausada; validarlo cuando vuelva.
-- ✅ **Hallazgo operativo (2026-10-31), resuelto (2026-11-03, `sales-deposit-on-cancel.md`):** cancelar un pedido que tiene plata cobrada en el local (una seña o un pago parcial en efectivo, transferencia o tarjeta) no avisaba nada — el diálogo solo avisaba si había un pago de Mercado Pago. Ahora el diálogo de cancelar muestra lo cobrado en el local y obliga a elegir, sin opción marcada, entre "Devolver $X" (hace el reembolso en la misma transacción que cancela, nunca en dos pasos sueltos) y "La tienda se queda con la seña" (con motivo obligatorio, registrado en el historial del pedido). Cancelar un pedido con plata local pendiente exige además el permiso de Procesar reembolsos, no solo el de Actualizar pedidos (hallazgo nuevo de esta revisión: son permisos independientes, y decidir sobre esa plata no debería quedar en manos de quien no puede reembolsar).
+- ✅ **Hallazgo operativo (2026-10-31), resuelto (2026-11-03, `sales-deposit-on-cancel.md`):** cancelar un pedido que tiene plata cobrada en el local (una seña o un pago parcial en efectivo, transferencia o tarjeta) no avisaba nada — el diálogo solo avisaba si había un pago de Mercado Pago. Ahora el diálogo de cancelar muestra lo cobrado en el local y obliga a elegir, sin opción marcada, entre "Devolver $X" (hace el reembolso en la misma transacción que cancela, nunca en dos pasos sueltos) y "La tienda se queda con la seña" (con motivo obligatorio, registrado en el historial del pedido). Cancelar un pedido con plata local pendiente exige además el permiso de Procesar reembolsos, no solo el de Actualizar pedidos (hallazgo nuevo de esta revisión: son permisos independientes, y decidir sobre esa plata no debería quedar en manos de quien no puede reembolsar). *Ajuste (2026-11-07, `sales-bajo-mp-payment-change.md`):* un pago de Mercado Pago cargado a mano (sin número de pago) ahora cuenta como plata cobrada en el local, y el aviso "se reembolsa por Mercado Pago" sale solo para el que tiene número; antes los dos se trataban como Mercado Pago real y esa plata quedaba sin decisión.
 
 **Promociones**
 - ✅ Resuelto con **D5** (2026-11-03): `sale-event.schema.ts` rechaza `FIXED_PRICE` con alcance `ALL_STORE`, y el formulario deja de ofrecer esa combinación.
@@ -1047,7 +1047,7 @@ Cada línea empieza con su estado. "Verificado 2026-10-31" quiere decir que se v
 
 **Medios de pago**
 - ✅ La devolución por la API de Mercado Pago admite una sola por orden, devuelve siempre el total y puede duplicarse con doble clic. *Resuelto con A1-MP (2026-10-31):* parciales, varias por pago, con clave de idempotencia; el segundo clic recibe "ya hay una devolución en curso".
-- ⏳ Cambiar un pago a Mercado Pago no tiene vuelta atrás. *Verificado 2026-10-31:* `change-order-payment-method.service.ts:69` rechaza cambiar un pago que ya es de Mercado Pago.
+- ✅ **Hecho (2026-11-07):** cambiar un pago a Mercado Pago no tenía vuelta atrás (`change-order-payment-method.service.ts` y `void-order-payment.data.ts` rechazaban todo pago de Mercado Pago). Ahora un Mercado Pago cargado a mano (cambiado desde el detalle, transferencia al alias sin número, venta sin conexión sin verificar) se puede cambiar y anular como una transferencia. El real (con número de pago, o atado a un link o QR de MP) sigue bloqueado, con el mensaje nuevo `PAYMENT_NOT_CHANGEABLE`. Servidor y pantalla usan la misma regla (`isProviderBackedMpPayment`, `features/sales/utils/mp-payment-kind.ts`). De paso: cambiar a Mercado Pago marca el pago "vía Mercado Pago", y al cancelar un MP a mano cuenta como plata a devolver a mano (ver "seña al cancelar"). Plan: [`sales-bajo-mp-payment-change.md`](sales-bajo-mp-payment-change.md). Prueba manual: sección MPC.
 - ⏳ Los medios propios (OTHER) cobran recargo en la tienda pero no en el POS. *Verificado 2026-10-31:* `buildSurchargeConfigs` (`payment-surcharge.ts:59`) saltea los medios con `customKey`; la tienda usa el recargo del medio elegido tal cual.
 - ✅ No se verifica la moneda. El aviso de Mercado Pago sí la controla desde C2 (`CURRENCY_MISMATCH`). **Hallazgo (2026-10-31):** quedaban dos caminos sin control: la verificación de pagos de Mercado Pago del POS y el segundo pago aprobado de un pedido ya cobrado. *Resuelto (2026-11-01, con A4):*
   - el segundo pago en otra moneda no se graba, solo se anota (ver A4);
@@ -1196,7 +1196,7 @@ Antes **no**: ganaba la que deja el precio más bajo (`compute-effective-price.t
 > 5. ✅ **Bloque 3, reservas y concurrencia:** C4 (vencimiento de reservas), M1, M2, M4, M23 y límite de pedidos o captcha (`sales-block3-reservations-and-abuse.md`). 🧪 Falta la prueba manual.
 > 6. ✅ **Lotes:** A7, A8, A9 y A10, y después M9-M14. 🧪 Falta la prueba manual.
 > 7. ✅ **A1-MP, devoluciones parciales por Mercado Pago** (agregado 2026-10-31): fases 1, 2 y 3. 🧪 Falta la prueba manual y en sandbox.
-> 8. ⏳ **El resto**, por impacto en el negocio. Ya hechos: M3, M4 (resto, 2026-11-04), M5-M8, M15-M17, M20-M22, M25, M27-M32, D5, D6, D7, D9, M29 (resto, 2026-11-03 y 2026-11-04) y, de los bajos, los snapshots de la línea de la orden, el registro de actividad con `fireLog`, los montos reales en los eventos de pago y el `clientReferenceId` por HTTP (2026-11-05), el desempate entre lotes con el mismo vencimiento y el stock ilimitado por variante (2026-11-07). Quedan los bajos (ver "Qué queda" en el Tablero).
+> 8. ⏳ **El resto**, por impacto en el negocio. Ya hechos: M3, M4 (resto, 2026-11-04), M5-M8, M15-M17, M20-M22, M25, M27-M32, D5, D6, D7, D9, M29 (resto, 2026-11-03 y 2026-11-04) y, de los bajos, los snapshots de la línea de la orden, el registro de actividad con `fireLog`, los montos reales en los eventos de pago y el `clientReferenceId` por HTTP (2026-11-05), el desempate entre lotes con el mismo vencimiento, el stock ilimitado por variante y la vuelta atrás de un pago cambiado a Mercado Pago (2026-11-07). Quedan los bajos (ver "Qué queda" en el Tablero).
 
 Lista original (2026-10-28):
 

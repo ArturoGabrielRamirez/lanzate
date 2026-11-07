@@ -897,7 +897,7 @@ VIEWS.despues = {
       s:"Pregunta a qué sucursal vuelven, con la sugerida elegida (la que recibió su stock al cerrarla, o la principal). Al lote solo si el lote está en esa sucursal.", a:["✅ M12"]}),
     N("a_refunded","end","Devuelta, parcial o total","both",[],{s:"PARTIALLY_REFUNDED o REFUNDED. El comprobante lista solo lo devuelto."}),
     N("a_void","step","Anular un pago","both",["pagos","permisos"],{s:"Saca un pago cargado por error.", w:"can_process_refunds", f:["features/sales/services/void-order-payment.service.ts"], p:["⏳ M4 no bloquea la orden: con un cobro al mismo tiempo puede quedar completada con el pago anulado"]}),
-    N("a_change","step","Cambiar el medio de un pago","both",["pagos","permisos"],{s:"Con candado de la orden; recalcula el recargo y copia el alias.", w:"can_update_orders", f:["features/sales/services/change-order-payment-method.service.ts"], p:["⏳ Bajo: un pago cambiado a Mercado Pago no tiene vuelta atrás"]})
+    N("a_change","step","Cambiar el medio de un pago","both",["pagos","permisos"],{s:"Con candado de la orden; recalcula el recargo y copia el alias. Un Mercado Pago cargado a mano se puede volver a cambiar; el real (con número o atado a un link/QR) no.", w:"can_update_orders", f:["features/sales/services/change-order-payment-method.service.ts","features/sales/utils/mp-payment-kind.ts"], p:["🧪 Manual, sección MPC"]})
   ],
   edges:[
     ["a_start","a_what"],
