@@ -121,6 +121,7 @@ export const PRODUCT_ERROR_MESSAGES = {
 
   // Variant lifecycle (edit)
   VARIANT_HAS_PENDING_ORDERS: 'products.errors.variantHasPendingOrders',
+  VARIANT_HAS_ACTIVE_BATCHES: 'products.errors.variantHasActiveBatches',
 
   // Inventory
   INVENTORY_UPDATE_FAILED: 'products.errors.inventoryUpdateFailed',

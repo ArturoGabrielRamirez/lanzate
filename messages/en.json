@@ -4464,6 +4464,7 @@
       "attributeLimitPro": "You have reached the attribute limit for your PRO plan. Upgrade to ENTERPRISE for more.",
       "attributeLimitExceeded": "Attribute limit exceeded",
       "variantHasPendingOrders": "Can't delete this variant: it still has an order in progress. Wait for that order to complete or cancel before removing it.",
+      "variantHasActiveBatches": "Can't delete this variant: it has batches with units or under review. Write them off from Expiry (\"Report Batch\" → \"Entry Error\" or \"Total Loss\") or sell those units first, then delete it.",
       "inventoryUpdateFailed": "Failed to update inventory",
       "inventoryNotFound": "Inventory record not found",
       "negativeQuantity": "Quantity cannot be negative",

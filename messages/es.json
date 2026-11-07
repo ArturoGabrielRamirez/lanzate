@@ -4474,6 +4474,7 @@
       "attributeLimitPro": "Has alcanzado el limite de atributos para tu plan PRO. Actualiza a ENTERPRISE para mas.",
       "attributeLimitExceeded": "Limite de atributos excedido",
       "variantHasPendingOrders": "No se puede eliminar esta variante: todavía tiene una orden en curso. Esperá a que se complete o cancele antes de eliminarla.",
+      "variantHasActiveBatches": "No se puede eliminar esta variante: tiene lotes con unidades o en revisión. Dalos de baja desde Vencimientos (\"Reportar lote\" → \"Error de carga\" o \"Pérdida total\") o vendé esas unidades, y después eliminala.",
       "inventoryUpdateFailed": "Error al actualizar el inventario",
       "inventoryNotFound": "Registro de inventario no encontrado",
       "negativeQuantity": "La cantidad no puede ser negativa",
