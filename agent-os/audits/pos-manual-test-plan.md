@@ -1205,6 +1205,24 @@ Detalle: `agent-os/audits/sales-bajo-client-reference-uuid.md`.
 
 ---
 
+## Auditoría 2026-10-28 · Bajo "desempate entre lotes" — Dos lotes con el mismo vencimiento salen en orden de llegada
+
+Detalle: `agent-os/audits/sales-bajo-batch-tiebreak.md`.
+
+**Qué se arregló:** con dos lotes de la misma variante y sucursal que vencen el mismo día, el sistema no tenía regla para elegir de cuál sacar, y el orden dependía de cómo devolviera las filas la base. Ahora, a igual vencimiento, sale primero el lote **recibido antes**; si se recibieron el mismo día, el cargado antes. La misma regla vale para la devolución parcial y para transferir a otra sucursal.
+
+**Preparación:** un producto con control de vencimiento y una variante en la Sucursal 1. Cargá dos lotes con **el mismo vencimiento** (por ejemplo, dentro de un mes): lote **A** con código `A`, 2 unidades, recibido hace 10 días; lote **B** con código `B`, 2 unidades, recibido hoy. Cargá primero **B** y después **A**, así el orden de carga no coincide con el de recepción. Los lotes se ven en Vencimientos o en el detalle del producto.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| LD.1 | La venta toma el recibido antes | En el POS, vendé 1 unidad de la variante en la Sucursal 1 | El lote **A** baja a 1; **B** sigue en 2 | |
+| LD.2 | Una venta que toma de los dos | Vendé 2 unidades más | **A** queda en 0 y **B** baja a 1 | |
+| LD.3 | Devolución parcial vuelve al recibido antes | De la venta de LD.2 (salió 1 de **A** y 1 de **B**), devolvé 1 unidad | La unidad vuelve a **A** (queda en 1); **B** sigue en 1 | |
+| LD.4 | La transferencia sigue la misma regla | Con **A** en 1 y **B** en 1, transferí 1 unidad a la Sucursal 2 | Sale de **A**; en la Sucursal 2 aparece un lote con código `A`, mismo vencimiento | |
+| LD.5 | El vencimiento sigue mandando | Cargá un lote **C** recibido hace un mes pero que vence una semana **después** que A y B, y vendé 1 unidad | Sale del lote con vencimiento más cercano (A o B), no de **C** | |
+
+---
+
 ## Cruce POS ↔ tienda online
 
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |

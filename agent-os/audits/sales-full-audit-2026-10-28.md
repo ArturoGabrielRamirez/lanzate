@@ -89,7 +89,7 @@ Los bajos son una línea cada uno y empiezan con el ícono de su estado.
 | 🔴 Críticos (C1-C5) | 5 | — | — | — |
 | 🟠 Altos (A1-A10, A1-MP) | 11 | — | — | — |
 | 🟡 Medios (M1-M32) | 32 | — | — | — |
-| ⚪ Bajos | 10 | 1 | 16 | 1 📌, 2 ⏸️ |
+| ⚪ Bajos | 11 | 1 | 15 | 1 📌, 2 ⏸️ |
 | Decisiones (D1-D9) | 9 | — | 0 | — |
 
 **Cuenta corriente (fiado) está pausada desde el 2026-10-30:** no hay lista de clientes a los que el local les fía, y no hace falta para salir a vender. Está oculta en todas las pantallas y el servidor la rechaza; el código queda, y se vuelve a prender con `ACCOUNT_PAYMENT_AVAILABLE` en `features/sales/constants/payment-methods.ts`. Esta auditoría no la toma en cuenta mientras esté pausada (⏸️).
@@ -99,7 +99,7 @@ Los bajos son una línea cada uno y empiezan con el ícono de su estado.
 | Punto | Qué falta |
 |---|---|
 | M5, M21, M29 | ⏳ Limpieza: sacar `QUOTE` y sus columnas del schema; garantía en la base del `@@unique` de medios de pago; `validateFulfillmentSubStatus` sin uso. |
-| Bajos | 16 pendientes. Ver la sección de bajos. |
+| Bajos | 15 pendientes. Ver la sección de bajos. |
 
 ### Qué queda: probar
 
@@ -1039,7 +1039,7 @@ Cada línea empieza con su estado. "Verificado 2026-10-31" quiere decir que se v
 - ✅ Resuelto con **D6** (2026-11-03): las fechas de promo (inicio y fin) pasaron a ser una fecha de calendario, sin hora, anclada siempre a Argentina por el servidor (`startOfDayInTimeZone`/`endOfDayInTimeZone`, `features/global/utils/time-zone.ts`) — nunca a la zona del navegador de quien edite. El fin queda inclusivo (23:59:59.999 Argentina de ese día). De paso se uniformó una inconsistencia encontrada al revisar: 3 consultas en `get-products.data.ts` comparaban con `gte` donde el resto del código usa `gt`.
 
 **Lotes**
-- ⏳ No hay desempate entre lotes con el mismo vencimiento. *Verificado 2026-10-31:* `byExpiry` (`plan-batch-movements.ts:37`) compara solo la fecha; con la misma fecha, el orden depende de cómo vengan de la base.
+- ✅ **Hecho (2026-11-07):** no había desempate entre lotes con el mismo vencimiento (`byExpiry` comparaba solo la fecha y el orden dependía de cómo vinieran las filas de la base). Ahora `compareBatchesForConsumption` (`plan-batch-movements.ts`) ordena por vencimiento → recepción (`receivedAt`) → carga (`createdAt`) → `id`, y lo usan la venta, la devolución parcial y la transferencia entre sucursales con lotes: a igual vencimiento sale (y vuelve) primero el lote recibido antes. Plan: [`sales-bajo-batch-tiebreak.md`](sales-bajo-batch-tiebreak.md). Prueba manual: sección LD.
 - 📌 Una devolución parcial de una línea que salió de un lote bueno y de uno vencido vuelve primero al vencido (el que vence antes), aunque la unidad devuelta fuera buena. *Encontrado y confirmado con una prueba el 2026-10-30.* **Decidido (2026-10-30): queda así a propósito.** No se sabe cuál de las dos unidades devolvieron, y un producto que vence muchas veces se devuelve justamente por estar vencido: si volviera al lote bueno, una vencida se vendería como buena sin aviso. Así, en el peor caso, una buena queda como vencida y el POS pide confirmar para venderla. Solo pasa en líneas que salieron de los dos tipos de lote; una línea de lotes buenos vuelve a sus lotes buenos.
 - ⏳ Borrar una variante sin ventas deja lotes huérfanos. *Verificado 2026-10-31:* `archive-or-delete-variant.data.ts:41` la borra sin mirar sus lotes, y `ProductBatch.variant` es `onDelete: SetNull`: el lote queda con sus unidades y sin variante.
 - ✅ Un producto con vencimiento y variante con stock ilimitado tiene los lotes congelados. *Resuelto con M14 (2026-10-30):* una variante con unidades ya no puede pasar a ilimitada, y una que es ilimitada no tiene lotes.
@@ -1196,7 +1196,7 @@ Antes **no**: ganaba la que deja el precio más bajo (`compute-effective-price.t
 > 5. ✅ **Bloque 3, reservas y concurrencia:** C4 (vencimiento de reservas), M1, M2, M4, M23 y límite de pedidos o captcha (`sales-block3-reservations-and-abuse.md`). 🧪 Falta la prueba manual.
 > 6. ✅ **Lotes:** A7, A8, A9 y A10, y después M9-M14. 🧪 Falta la prueba manual.
 > 7. ✅ **A1-MP, devoluciones parciales por Mercado Pago** (agregado 2026-10-31): fases 1, 2 y 3. 🧪 Falta la prueba manual y en sandbox.
-> 8. ⏳ **El resto**, por impacto en el negocio. Ya hechos: M3, M4 (resto, 2026-11-04), M5-M8, M15-M17, M20-M22, M25, M27-M32, D5, D6, D7, D9, M29 (resto, 2026-11-03 y 2026-11-04) y, de los bajos, los snapshots de la línea de la orden, el registro de actividad con `fireLog` los montos reales en los eventos de pago y el `clientReferenceId` por HTTP (2026-11-05). Quedan los bajos (ver "Qué queda" en el Tablero).
+> 8. ⏳ **El resto**, por impacto en el negocio. Ya hechos: M3, M4 (resto, 2026-11-04), M5-M8, M15-M17, M20-M22, M25, M27-M32, D5, D6, D7, D9, M29 (resto, 2026-11-03 y 2026-11-04) y, de los bajos, los snapshots de la línea de la orden, el registro de actividad con `fireLog` los montos reales en los eventos de pago y el `clientReferenceId` por HTTP (2026-11-05) y el desempate entre lotes con el mismo vencimiento (2026-11-07). Quedan los bajos (ver "Qué queda" en el Tablero).
 
 Lista original (2026-10-28):
 
