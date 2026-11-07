@@ -1221,6 +1221,24 @@ Detalle: `agent-os/audits/sales-bajo-batch-tiebreak.md`.
 | LD.4 | La transferencia sigue la misma regla | Con **A** en 1 y **B** en 1, transferí 1 unidad a la Sucursal 2 | Sale de **A**; en la Sucursal 2 aparece un lote con código `A`, mismo vencimiento | |
 | LD.5 | El vencimiento sigue mandando | Cargá un lote **C** recibido hace un mes pero que vence una semana **después** que A y B, y vendé 1 unidad | Sale del lote con vencimiento más cercano (A o B), no de **C** | |
 
+## Auditoría 2026-10-28 · Bajo "cancelar sin control de stock" — "Stock ilimitado" funciona igual en el producto simple y en cada variante
+
+Detalle: `agent-os/audits/sales-bajo-restock-untracked.md`.
+
+**Qué se arregló:** el ∞ ("Stock ilimitado") de un producto simple dejaba guardados los números de stock viejos. Si después se cancelaba una venta, esos números quedaban cortos, y al volver a controlar el stock aparecían unidades de menos. Ahora el ∞ del producto simple funciona igual que el de una variante: borra el stock y deja un ajuste "stock ilimitado" en el historial. Al volver a controlar, el stock arranca del número que cargues. También se arregló que un producto simple en ∞ al que le agregás variantes mostraba las variantes como controladas cuando en realidad eran ilimitadas.
+
+**Preparación:** dos sucursales (Sucursal 1 principal, Sucursal 2). Un producto **simple** "Producto U" con 7 unidades en la Sucursal 1 y 3 en la Sucursal 2 (cargalas con "Ajustar stock").
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| UV.1 | Pasar a ∞ borra el stock con su ajuste | Editá "Producto U", tocá ∞ al lado del stock y guardá | El detalle dice stock "Ilimitado" e Inventario "No controlado". En el historial de stock hay dos ajustes "stock ilimitado" (−7 y −3). El resumen de stock de cada sucursal ya no lo cuenta | |
+| UV.2 | Volver a controlar arranca del número cargado | Editá de nuevo, sacá el ∞, cargá 10 y guardá | Stock 10 en la sucursal principal, sin los 7 y 3 de antes | |
+| UV.3 | Sin ajustar ni transferir en ∞ | Con "Producto U" en ∞, abrí el detalle de su variante | No aparecen "Ajustar stock" ni "Transferir stock" | |
+| UV.4 | El caso del bajo | Con "Producto U" controlado en 10, vendé 3 con retiro en la Sucursal 2 (que quede abierta). Pasalo a ∞, cancelá la venta reponiendo stock, y volvé a controlarlo cargando 10 | La cancelación no da error. Al volver a controlar, el stock es 10 | |
+| UV.5 | Simple en ∞ → agregar variantes | Creá un producto simple con ∞, pasalo a "con variantes" y agregá talles S y M | Los talles aparecen con el ∞ marcado. Sacale el ∞ solo a M y cargale 5 → al guardar, S es ilimitado y M tiene 5 | |
+| UV.6 | Digital y Físico con variantes | En un producto con variantes, elegí "Digital" | Todas las variantes quedan con ∞. Volvé a "Físico" → todas vuelven a controlar stock | |
+| UV.7 | Productos que ya estaban en ∞ | Abrí un producto que estaba en ∞ antes de esta versión | Se abre con el ∞ marcado; en el POS y en la tienda sigue sin agotarse | |
+
 ---
 
 ## Cruce POS ↔ tienda online

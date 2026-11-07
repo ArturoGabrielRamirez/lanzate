@@ -89,7 +89,7 @@ Los bajos son una línea cada uno y empiezan con el ícono de su estado.
 | 🔴 Críticos (C1-C5) | 5 | — | — | — |
 | 🟠 Altos (A1-A10, A1-MP) | 11 | — | — | — |
 | 🟡 Medios (M1-M32) | 32 | — | — | — |
-| ⚪ Bajos | 11 | 1 | 15 | 1 📌, 2 ⏸️ |
+| ⚪ Bajos | 12 | 1 | 14 | 1 📌, 2 ⏸️ |
 | Decisiones (D1-D9) | 9 | — | 0 | — |
 
 **Cuenta corriente (fiado) está pausada desde el 2026-10-30:** no hay lista de clientes a los que el local les fía, y no hace falta para salir a vender. Está oculta en todas las pantallas y el servidor la rechaza; el código queda, y se vuelve a prender con `ACCOUNT_PAYMENT_AVAILABLE` en `features/sales/constants/payment-methods.ts`. Esta auditoría no la toma en cuenta mientras esté pausada (⏸️).
@@ -99,7 +99,7 @@ Los bajos son una línea cada uno y empiezan con el ícono de su estado.
 | Punto | Qué falta |
 |---|---|
 | M5, M21, M29 | ⏳ Limpieza: sacar `QUOTE` y sus columnas del schema; garantía en la base del `@@unique` de medios de pago; `validateFulfillmentSubStatus` sin uso. |
-| Bajos | 15 pendientes. Ver la sección de bajos. |
+| Bajos | 14 pendientes. Ver la sección de bajos. |
 
 ### Qué queda: probar
 
@@ -1022,7 +1022,7 @@ Cada línea empieza con su estado. "Verificado 2026-10-31" quiere decir que se v
 - ✅ **Hecho (2026-11-05):** la línea de la orden no guardaba el costo, el nombre de la variante (solo el SKU), el id de la promo ni la tasa de impuesto; la promo quedaba solo en un JSON del evento de creación. *Verificado 2026-10-31:* `OrderItem` solo tenía `variantSkuSnapshot`. Ahora `OrderItem` guarda las cuatro cosas (`sales-bajo-order-item-snapshots.md`): `costSnapshot` (con `costSnapshotIsEstimate` cuando no hay costo cargado y se usa el precio de lista como referencia), `variantNameSnapshot` (la combinación de atributos), `saleEventIdsSnapshot` (los ids de las promos combinables que tocaron la línea) y `taxRateSnapshot` (la tasa de la tienda al momento de vender, solo a modo de registro — el impuesto sigue calculándose a nivel de pedido). Sin backfill para ventas de antes de este cambio.
 - ✅ PREORDER está oculto en la interfaz pero el servidor lo acepta, y si se paga completo nunca descuenta stock. *Resuelto con M17 (2026-10-31):* el servidor lo rechaza siempre.
 - ✅ Resuelto con **D7** (2026-11-03): con "Envíos/retiros sin pago" prendido, entregar sin cobrar descuenta el stock en ese momento, con confirmación y nota en el historial; apagado, no se entrega hasta cobrar del todo.
-- ⏳ Si se apaga el control de stock después de vender, cancelar no repone. *Verificado 2026-10-31:* `restock-order-inventory.data.ts:105` saltea la variante si hoy no controla stock, aunque la venta sí lo descontó.
+- ✅ **Hecho (2026-11-07)** — Si se apagaba el control de stock después de vender, cancelar no reponía. La causa de fondo: el ∞ del producto simple (y "Digital") apagaba el campo del producto y dejaba las filas de stock guardadas, que quedaban cortas; el ∞ de una variante, en cambio, las borraba. Ahora "Stock ilimitado" se guarda siempre en la variante (también la oculta del simple), pasar a ∞ borra las filas con su ajuste `UNLIMITED_STOCK`, y el producto queda siempre controlado. Una migración de datos pasó los productos viejos a la regla. Arregla también el caso de un producto simple en ∞ al que se le agregan variantes (quedaban ilimitadas aunque el formulario las mostrara controladas). `restock-order-inventory.data.ts` no cambió. Plan: [`sales-bajo-restock-untracked.md`](sales-bajo-restock-untracked.md).
 - ⏳ "Stock ilimitado" tiene un tope de 9999 en las reservas. *Verificado 2026-10-31:* `get-available-quantity.data.ts:81` devuelve 9999 para una variante sin control de stock.
 - ⏳ Sin tope de cantidad ni de cantidad de líneas en el servidor. *Verificado 2026-10-31:* `order-creation.schema.ts` y los dos esquemas de la tienda piden `min(1)` y nada más.
 - ✅ **Hecho (2026-11-05)** — `clientReferenceId` de respaldo no era UUID: si el POS se abría por HTTP en la red local, todas las ventas fallaban, y el checkout de la tienda (`crypto.randomUUID()` sin respaldo) no abría. Ahora los dos usan `randomUuid()` (`features/global/utils/random-uuid.ts`), que por HTTP arma un UUID v4 con `crypto.getRandomValues`. El esquema del POS sigue aceptando el formato viejo exacto, para que suban las ventas que hayan quedado trabadas en la cola offline, y `errors.order.clientReferenceIdInvalid` tiene traducción. Plan: [`sales-bajo-client-reference-uuid.md`](sales-bajo-client-reference-uuid.md).
@@ -1196,7 +1196,7 @@ Antes **no**: ganaba la que deja el precio más bajo (`compute-effective-price.t
 > 5. ✅ **Bloque 3, reservas y concurrencia:** C4 (vencimiento de reservas), M1, M2, M4, M23 y límite de pedidos o captcha (`sales-block3-reservations-and-abuse.md`). 🧪 Falta la prueba manual.
 > 6. ✅ **Lotes:** A7, A8, A9 y A10, y después M9-M14. 🧪 Falta la prueba manual.
 > 7. ✅ **A1-MP, devoluciones parciales por Mercado Pago** (agregado 2026-10-31): fases 1, 2 y 3. 🧪 Falta la prueba manual y en sandbox.
-> 8. ⏳ **El resto**, por impacto en el negocio. Ya hechos: M3, M4 (resto, 2026-11-04), M5-M8, M15-M17, M20-M22, M25, M27-M32, D5, D6, D7, D9, M29 (resto, 2026-11-03 y 2026-11-04) y, de los bajos, los snapshots de la línea de la orden, el registro de actividad con `fireLog` los montos reales en los eventos de pago y el `clientReferenceId` por HTTP (2026-11-05) y el desempate entre lotes con el mismo vencimiento (2026-11-07). Quedan los bajos (ver "Qué queda" en el Tablero).
+> 8. ⏳ **El resto**, por impacto en el negocio. Ya hechos: M3, M4 (resto, 2026-11-04), M5-M8, M15-M17, M20-M22, M25, M27-M32, D5, D6, D7, D9, M29 (resto, 2026-11-03 y 2026-11-04) y, de los bajos, los snapshots de la línea de la orden, el registro de actividad con `fireLog`, los montos reales en los eventos de pago y el `clientReferenceId` por HTTP (2026-11-05), el desempate entre lotes con el mismo vencimiento y el stock ilimitado por variante (2026-11-07). Quedan los bajos (ver "Qué queda" en el Tablero).
 
 Lista original (2026-10-28):
 
