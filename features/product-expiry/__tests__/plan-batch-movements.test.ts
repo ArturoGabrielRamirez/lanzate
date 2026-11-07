@@ -8,22 +8,46 @@
  *   else's reservation;
  * - never all-or-nothing: what is missing is reported, not thrown;
  * - restock returns units to the lots they came from, nearest expiry first;
+ * - with the same expiry, lots go by receivedAt, then createdAt, then id, for
+ *   sale and return alike (bajo de lotes: desempate);
  * - sellable stock = stock − reserved − held − expired (expired only with
  *   confirmation, at the POS).
  */
 
 import { describe, expect, it } from 'bun:test'
 
-import { computeSellableStock, isBatchExpired, planBatchDeduction, planBatchRestock } from '@/features/product-expiry/utils/plan-batch-movements'
+import {
+  compareBatchesForConsumption,
+  computeSellableStock,
+  isBatchExpired,
+  planBatchDeduction,
+  planBatchRestock,
+} from '@/features/product-expiry/utils/plan-batch-movements'
 
 const TODAY = new Date('2026-10-26T15:00:00')
 const day = (iso: string) => new Date(`${iso}T00:00:00`)
+const RECEIVED = day('2026-10-01')
 
-const good1 = { id: 'nov05', quantity: 2, expiryDate: day('2026-11-05'), holdStatus: null }
-const good2 = { id: 'nov20', quantity: 3, expiryDate: day('2026-11-20'), holdStatus: null }
-const expiredOld = { id: 'oct20', quantity: 1, expiryDate: day('2026-10-20'), holdStatus: null }
-const expiredNew = { id: 'oct25', quantity: 2, expiryDate: day('2026-10-25'), holdStatus: null }
-const held = { id: 'held', quantity: 4, expiryDate: day('2026-11-01'), holdStatus: 'PENDING_CREDIT' }
+// Lots received and loaded on the same day unless a test says otherwise
+const lot = (
+  id: string,
+  quantity: number,
+  expiry: string,
+  { holdStatus = null, receivedAt = RECEIVED, createdAt = RECEIVED }: { holdStatus?: string | null; receivedAt?: Date; createdAt?: Date } = {}
+) => ({ id, quantity, expiryDate: day(expiry), receivedAt, createdAt, holdStatus })
+const consumedFrom = (batchId: string, quantity: number, expiry: string, { receivedAt = RECEIVED, createdAt = RECEIVED } = {}) => ({
+  batchId,
+  quantity,
+  expiryDate: day(expiry),
+  receivedAt,
+  createdAt,
+})
+
+const good1 = lot('nov05', 2, '2026-11-05')
+const good2 = lot('nov20', 3, '2026-11-20')
+const expiredOld = lot('oct20', 1, '2026-10-20')
+const expiredNew = lot('oct25', 2, '2026-10-25')
+const held = lot('held', 4, '2026-11-01', { holdStatus: 'PENDING_CREDIT' })
 
 describe('isBatchExpired', () => {
   it('a lot expiring today is still good; yesterday is expired', () => {
@@ -108,10 +132,7 @@ describe('planBatchDeduction', () => {
 describe('planBatchRestock', () => {
   it('a full return goes back exactly to each lot it came from', () => {
     const plan = planBatchRestock({
-      consumed: [
-        { batchId: 'nov20', quantity: 1, expiryDate: day('2026-11-20') },
-        { batchId: 'nov05', quantity: 2, expiryDate: day('2026-11-05') },
-      ],
+      consumed: [consumedFrom('nov20', 1, '2026-11-20'), consumedFrom('nov05', 2, '2026-11-05')],
       quantity: 3,
     })
     expect(plan.allocations).toEqual([
@@ -123,19 +144,75 @@ describe('planBatchRestock', () => {
 
   it('a partial return from several lots goes to the nearest expiry first', () => {
     const plan = planBatchRestock({
-      consumed: [
-        { batchId: 'nov20', quantity: 1, expiryDate: day('2026-11-20') },
-        { batchId: 'nov05', quantity: 2, expiryDate: day('2026-11-05') },
-      ],
+      consumed: [consumedFrom('nov20', 1, '2026-11-20'), consumedFrom('nov05', 2, '2026-11-05')],
       quantity: 1,
     })
     expect(plan.allocations).toEqual([{ batchId: 'nov05', quantity: 1 }])
   })
 
   it('never returns more to a lot than it gave; the rest is reported', () => {
-    const plan = planBatchRestock({ consumed: [{ batchId: 'nov05', quantity: 1, expiryDate: day('2026-11-05') }], quantity: 3 })
+    const plan = planBatchRestock({ consumed: [consumedFrom('nov05', 1, '2026-11-05')], quantity: 3 })
     expect(plan.allocations).toEqual([{ batchId: 'nov05', quantity: 1 }])
     expect(plan.unassigned).toBe(2)
+  })
+})
+
+describe('same expiry: tie-break (bajo de lotes)', () => {
+  // Two deliveries with the same printed expiry; "late" was received a week later
+  const early = lot('zz-early', 2, '2026-11-10', { receivedAt: day('2026-10-01'), createdAt: day('2026-10-09') })
+  const late = lot('aa-late', 3, '2026-11-10', { receivedAt: day('2026-10-08'), createdAt: day('2026-10-08') })
+
+  it('expiry still comes first: a lot received earlier but expiring later goes second', () => {
+    const receivedFirstExpiresLater = lot('a', 1, '2026-11-20', { receivedAt: day('2026-09-01') })
+    const receivedLaterExpiresFirst = lot('b', 1, '2026-11-05', { receivedAt: day('2026-10-15') })
+    expect(compareBatchesForConsumption(receivedLaterExpiresFirst, receivedFirstExpiresLater)).toBeLessThan(0)
+    expect(compareBatchesForConsumption(receivedFirstExpiresLater, receivedLaterExpiresFirst)).toBeGreaterThan(0)
+  })
+
+  it('a sale takes the lot received first, whatever order the rows come in (even if it was loaded later)', () => {
+    for (const batches of [[late, early], [early, late]]) {
+      const plan = planBatchDeduction({ batches, quantity: 3, today: TODAY })
+      expect(plan.allocations).toEqual([
+        { batchId: 'zz-early', quantity: 2, expired: false },
+        { batchId: 'aa-late', quantity: 1, expired: false },
+      ])
+    }
+  })
+
+  it('same expiry and same reception: the lot loaded first goes first', () => {
+    const loadedFirst = lot('zz-loaded-first', 1, '2026-11-10', { createdAt: day('2026-10-02') })
+    const loadedLater = lot('aa-loaded-later', 1, '2026-11-10', { createdAt: day('2026-10-03') })
+    for (const batches of [[loadedLater, loadedFirst], [loadedFirst, loadedLater]]) {
+      const plan = planBatchDeduction({ batches, quantity: 1, today: TODAY })
+      expect(plan.allocations).toEqual([{ batchId: 'zz-loaded-first', quantity: 1, expired: false }])
+    }
+  })
+
+  it('everything equal: the id decides, so the result never depends on row order', () => {
+    const a = lot('lot-a', 1, '2026-11-10')
+    const b = lot('lot-b', 1, '2026-11-10')
+    for (const batches of [[b, a], [a, b]]) {
+      const plan = planBatchDeduction({ batches, quantity: 1, today: TODAY })
+      expect(plan.allocations).toEqual([{ batchId: 'lot-a', quantity: 1, expired: false }])
+    }
+  })
+
+  it('two expired lots with the same date follow the same rule', () => {
+    const expiredEarly = lot('zz-exp-early', 1, '2026-10-20', { receivedAt: day('2026-09-01') })
+    const expiredLate = lot('aa-exp-late', 1, '2026-10-20', { receivedAt: day('2026-09-10') })
+    for (const batches of [[expiredLate, expiredEarly], [expiredEarly, expiredLate]]) {
+      const plan = planBatchDeduction({ batches, quantity: 1, today: TODAY })
+      expect(plan.allocations).toEqual([{ batchId: 'zz-exp-early', quantity: 1, expired: true }])
+    }
+  })
+
+  it('a partial return of a line that took from both goes back to the lot received first', () => {
+    const fromEarly = consumedFrom('zz-early', 2, '2026-11-10', { receivedAt: day('2026-10-01'), createdAt: day('2026-10-09') })
+    const fromLate = consumedFrom('aa-late', 1, '2026-11-10', { receivedAt: day('2026-10-08'), createdAt: day('2026-10-08') })
+    for (const consumed of [[fromLate, fromEarly], [fromEarly, fromLate]]) {
+      const plan = planBatchRestock({ consumed, quantity: 1 })
+      expect(plan.allocations).toEqual([{ batchId: 'zz-early', quantity: 1 }])
+    }
   })
 })
 
