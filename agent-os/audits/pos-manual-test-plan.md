@@ -1239,6 +1239,19 @@ Detalle: `agent-os/audits/sales-bajo-restock-untracked.md`.
 | UV.6 | Digital y Físico con variantes | En un producto con variantes, elegí "Digital" | Todas las variantes quedan con ∞. Volvé a "Físico" → todas vuelven a controlar stock | |
 | UV.7 | Productos que ya estaban en ∞ | Abrí un producto que estaba en ∞ antes de esta versión | Se abre con el ∞ marcado; en el POS y en la tienda sigue sin agotarse | |
 
+## Auditoría 2026-10-28 · Bajo "tope de 9999 del stock ilimitado" — Lo ilimitado no tiene techo
+
+Detalle: `agent-os/audits/sales-bajo-unlimited-9999.md`.
+
+**Qué se arregló:** para algo en "Stock ilimitado", el sistema calculaba la disponibilidad como 9999. Una seña de más de 9999 unidades se rechazaba como "sin stock", y una seña sin conexión avisaba que faltaban unidades. Ahora lo ilimitado no tiene techo.
+
+**Preparación:** un producto en ∞ ("Producto I", precio bajo, por ejemplo $1) y otro controlado con 5 unidades.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| NC.1 | Seña grande de algo ilimitado | En el POS, hacé una seña de 10000 unidades de "Producto I" | La venta se crea, sin error de stock | |
+| NC.2 | Lo controlado sigue con su techo | Hacé una seña de 6 del producto con 5 | Sale el error de stock, como antes | |
+
 ---
 
 ## Auditoría 2026-10-28 · Bajo "cambiar a Mercado Pago" — Un pago cambiado a Mercado Pago tiene vuelta atrás
