@@ -897,6 +897,7 @@
       "alreadyPaid": "El pedido ya está pagado: no queda saldo para cobrar.",
       "paymentAlreadyVoided": "Este pago ya fue anulado o reemplazado. Actualizá la página.",
       "paymentNotVoidable": "Los pagos de Mercado Pago no se anulan desde acá: hacé una devolución.",
+      "paymentNotChangeable": "Este pago entró por Mercado Pago: no se le puede cambiar el medio. Si hay que devolverlo, hacé una devolución.",
       "paymentVoidOrderClosed": "El pedido ya está completado o cancelado: no se puede anular el pago.",
       "paymentVoidRefunded": "Este pedido tiene devoluciones por ${amount}: si anulás el pago, la plata se devolvería dos veces.",
       "mpPaymentNotApproved": "El pago de Mercado Pago no está aprobado. Revisá con el cliente y volvé a intentar.",

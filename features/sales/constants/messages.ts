@@ -74,6 +74,7 @@ export const ORDER_ERROR_MESSAGES = {
   ORDER_ALREADY_PAID: 'errors.order.alreadyPaid',
   PAYMENT_ALREADY_VOIDED: 'errors.order.paymentAlreadyVoided',
   PAYMENT_NOT_VOIDABLE: 'errors.order.paymentNotVoidable',
+  PAYMENT_NOT_CHANGEABLE: 'errors.order.paymentNotChangeable',
   PAYMENT_VOID_ORDER_CLOSED: 'errors.order.paymentVoidOrderClosed',
   PAYMENT_VOID_REFUNDED: 'errors.order.paymentVoidRefunded',
   MP_PAYMENT_NOT_APPROVED: 'errors.order.mpPaymentNotApproved',

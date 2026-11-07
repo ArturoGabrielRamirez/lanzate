@@ -12,6 +12,7 @@ import { snapshotPaymentAliasData } from '@/features/sales/data/snapshot-payment
 import type { ChangeOrderPaymentMethodInput, ChangeOrderPaymentMethodResult } from '@/features/sales/types/order-management.types'
 import { checkPaymentMethodsAllowed } from '@/features/sales/utils/check-payment-methods-allowed'
 import { createOrderEventData } from '@/features/sales/utils/create-order-event-data'
+import { isProviderBackedMpPayment } from '@/features/sales/utils/mp-payment-kind'
 import { PosOrderError } from '@/features/sales/utils/pos-order-error'
 import { prisma } from '@/lib/prisma'
 
@@ -61,13 +62,18 @@ export async function changeOrderPaymentMethodService(
 
     const payment = await tx.orderPayment.findUnique({
       where: { id: paymentId },
-      select: { id: true, status: true, method: true, amount: true, surchargeAmount: true, currency: true, paidAt: true, metadata: true, orderId: true },
+      select: {
+        id: true, status: true, method: true, amount: true, surchargeAmount: true, currency: true, paidAt: true, metadata: true, orderId: true,
+        mpPaymentId: true, mpExternalReference: true, mpPreferenceId: true,
+      },
     })
 
     if (!payment) throw new Error(`Payment not found: ${paymentId}`)
     if (payment.orderId !== orderId) throw new Error(`Payment ${paymentId} does not belong to order ${orderId}`)
     if (payment.status !== 'CAPTURED') throw new Error(`Only CAPTURED payments can have their method changed. Current status: ${payment.status}`)
-    if (payment.method === 'MERCADOPAGO') throw new Error('MercadoPago payment methods cannot be changed manually')
+    // A real Mercado Pago payment goes back through a refund; one typed in by
+    // hand can be fixed like any other (sales-bajo-mp-payment-change.md)
+    if (isProviderBackedMpPayment(payment)) throw new PosOrderError(ORDER_ERROR_MESSAGES.PAYMENT_NOT_CHANGEABLE)
 
     const orderRecord = await tx.order.findUniqueOrThrow({
       where: { id: orderId },
@@ -95,6 +101,8 @@ export async function changeOrderPaymentMethodService(
       data: {
         orderId,
         method: newMethod,
+        // Every Mercado Pago row shows "via Mercado Pago", like addOrderPaymentData
+        ...(newMethod === 'MERCADOPAGO' ? { provider: 'MERCADOPAGO' as const } : {}),
         status: 'CAPTURED',
         amount: payment.amount,
         // What was really charged doesn't change, surcharge included (point 14, decision 4)

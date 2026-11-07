@@ -7,6 +7,7 @@ import { refreshOrderSurchargeData } from '@/features/sales/data/refresh-order-s
 import { sumSucceededOrderRefundsData } from '@/features/sales/data/sum-succeeded-order-refunds.data'
 import type { VoidOrderPaymentDataInput, VoidOrderPaymentDataResult } from '@/features/sales/types/order-creation.types'
 import { createOrderEventData } from '@/features/sales/utils/create-order-event-data'
+import { isProviderBackedMpPayment } from '@/features/sales/utils/mp-payment-kind'
 import { PosOrderError } from '@/features/sales/utils/pos-order-error'
 
 /**
@@ -34,13 +35,14 @@ export async function voidOrderPaymentData(
 
   const payment = await tx.orderPayment.findUnique({
     where: { id: paymentId },
-    select: { id: true, status: true, method: true, amount: true, orderId: true },
+    select: { id: true, status: true, method: true, amount: true, orderId: true, mpPaymentId: true, mpExternalReference: true, mpPreferenceId: true },
   })
 
   if (!payment) throw new Error(ORDER_ERROR_MESSAGES.NOT_FOUND)
   if (payment.orderId !== orderId) throw new Error(ORDER_ERROR_MESSAGES.NOT_FOUND)
   if (payment.status !== 'CAPTURED') throw new PosOrderError(ORDER_ERROR_MESSAGES.PAYMENT_ALREADY_VOIDED)
-  if (payment.method === 'MERCADOPAGO') throw new PosOrderError(ORDER_ERROR_MESSAGES.PAYMENT_NOT_VOIDABLE)
+  // Only a real Mercado Pago payment: one typed in by hand voids like a transfer
+  if (isProviderBackedMpPayment(payment)) throw new PosOrderError(ORDER_ERROR_MESSAGES.PAYMENT_NOT_VOIDABLE)
 
   const order = await tx.order.findUnique({
     where: { id: orderId },

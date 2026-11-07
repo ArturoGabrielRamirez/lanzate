@@ -893,6 +893,7 @@
       "alreadyPaid": "The order is already paid: there is no balance left to collect.",
       "paymentAlreadyVoided": "This payment was already voided or replaced. Refresh the page.",
       "paymentNotVoidable": "Mercado Pago payments can't be voided here: make a refund instead.",
+      "paymentNotChangeable": "This payment came in through Mercado Pago: its method can't be changed. To give it back, make a refund.",
       "paymentVoidOrderClosed": "The order is already completed or cancelled: the payment can't be voided.",
       "paymentVoidRefunded": "This order has ${amount} in refunds: voiding the payment would give the money back twice.",
       "mpPaymentNotApproved": "The Mercado Pago payment is not approved. Check with the customer and try again.",
