@@ -271,7 +271,9 @@ describe('mapFormStateToActionInput', () => {
     const result = mapFormStateToActionInput(formState, storeId);
 
     expect(result.basicInfo.isDigital).toBe(true);
-    expect(result.basicInfo.trackInventory).toBe(false);
+    // "Stock ilimitado" lives on the variant, never on the product (sales-bajo-restock-untracked.md)
+    expect(result.basicInfo.trackInventory).toBe(true);
+    expect(result.variants?.[0].trackInventory).toBe(false);
     expect(result.basicInfo.isNew).toBe(true);
 
     // No product-level digitalProduct/physicalProduct — data lives on the variant now
