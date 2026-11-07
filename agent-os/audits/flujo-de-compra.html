@@ -892,7 +892,7 @@ VIEWS.despues = {
       f:["features/sales/services/assign-order-refund-items.service.ts"], a:["✅ A1-MP fase 3"]}),
     N("a_restock","dec","¿Vuelven al stock?","both",["stock","lotes"],{
       s:"El interruptor “Vuelven al stock” aparece si lo marcado controla stock. Vuelve al mismo lote del que salió.",
-      p:["📌 Una línea que salió de un lote bueno y uno vencido vuelve primero al vencido","⏳ Bajo: borrar una variante sin ventas deja lotes huérfanos"]}),
+      p:["📌 Una línea que salió de un lote bueno y uno vencido vuelve primero al vencido","✅ Bajo: eliminar una variante con lotes con unidades o en revisión se bloquea; los lotes en 0 se borran con ella (2026-11-07)"]}),
     N("a_restock_branch","dec","¿La sucursal de la venta está cerrada?","both",["sucursales"],{
       s:"Pregunta a qué sucursal vuelven, con la sugerida elegida (la que recibió su stock al cerrarla, o la principal). Al lote solo si el lote está en esa sucursal.", a:["✅ M12"]}),
     N("a_refunded","end","Devuelta, parcial o total","both",[],{s:"PARTIALLY_REFUNDED o REFUNDED. El comprobante lista solo lo devuelto."}),

@@ -1260,6 +1260,25 @@ Detalle: `agent-os/audits/sales-bajo-mp-payment-change.md`.
 
 ---
 
+## Auditoría 2026-10-28 · Bajo "lotes huérfanos" — Eliminar una variante con lotes
+
+Detalle: `agent-os/audits/sales-bajo-variant-delete-orphan-lots.md`.
+
+**Qué se arregló:** eliminar una variante que nunca se vendió dejaba sus lotes con unidades y sin variante: seguían en Vencimientos y en las alertas, no se podían vender y no dejaban apagar el control de vencimientos. Ahora no se puede eliminar (ni archivar, si tuvo ventas) una variante mientras alguno de sus lotes tenga unidades, un reclamo al proveedor esperando crédito o un reporte pendiente. Sale un mensaje que dice qué hacer. Si los lotes ya están en 0, se borran con la variante.
+
+**Preparación:** un producto con control de vencimientos y dos variantes (A y B), cada una con stock en la sucursal. En B, un lote de 5 unidades. Para VL.4, otro producto igual en el que B tenga una venta completada en el POS.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| VL.1 | Con unidades no se elimina | En el detalle de la variante B, tocá "Eliminar variante" y confirmá | Sale "No se puede eliminar esta variante: tiene lotes con unidades o en revisión…". B sigue ahí, y en Vencimientos el lote de 5 sigue igual, con su variante | |
+| VL.2 | Con el lote dado de baja, se elimina | En Vencimientos, "Reportar lote" sobre el lote de B → "Error de carga" → aprobalo. Volvé a "Eliminar variante" en B | Se elimina. El lote ya no aparece en Vencimientos (ni como lote sin variante) ni en la campanita de alertas | |
+| VL.3 | Lo mismo desde "Editar producto" | Con otro lote con unidades en B, abrí "Editar producto", sacá la variante B y guardá | El guardado falla con el mismo mensaje y no cambia nada del producto (ni otros campos que hayas tocado) | |
+| VL.4 | Con ventas, tampoco se archiva | En el producto donde B tiene una venta y un lote con unidades, tocá "Eliminar variante" | Sale el mismo mensaje. Dalo de baja (como en VL.2) y repetí: la variante se archiva (desaparece del producto y del POS) | |
+| VL.5 | Reclamo al proveedor pendiente | En un lote de B, "Reportar lote" → "Reclamo al proveedor" y aprobalo (queda esperando crédito). Tocá "Eliminar variante" | No deja eliminarla, con el mismo mensaje | |
+| VL.6 | Reporte sin aprobar | Reportá un lote de B y **no** lo apruebes. Tocá "Eliminar variante" | No deja eliminarla, con el mismo mensaje | |
+
+---
+
 ## Cruce POS ↔ tienda online
 
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |
