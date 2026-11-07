@@ -94,7 +94,7 @@ describe('getAvailableQuantityData', () => {
     expect(available).toBe(0)
   })
 
-  it('returns 9999 when product does not track inventory', async () => {
+  it('returns Infinity when product does not track inventory', async () => {
     mockPrisma.productVariant.findUnique.mockResolvedValue({
       id: 'v1',
       trackInventory: true,
@@ -103,11 +103,11 @@ describe('getAvailableQuantityData', () => {
 
     const available = await getAvailableQuantityData('v1', 'b1')
 
-    // 9999 signals "unlimited" — no inventory ceiling applies
-    expect(available).toBe(9999)
+    // Infinity signals "unlimited" — no inventory ceiling applies (it was 9999)
+    expect(available).toBe(Number.POSITIVE_INFINITY)
   })
 
-  it('returns 9999 when the variant opted out of inventory tracking ("Stock ilimitado")', async () => {
+  it('returns Infinity when the variant opted out of inventory tracking ("Stock ilimitado")', async () => {
     mockPrisma.productVariant.findUnique.mockResolvedValue({
       id: 'v1',
       trackInventory: false,
@@ -116,7 +116,7 @@ describe('getAvailableQuantityData', () => {
 
     const available = await getAvailableQuantityData('v1', 'b1')
 
-    expect(available).toBe(9999)
+    expect(available).toBe(Number.POSITIVE_INFINITY)
     // Nothing else is read: an unlimited variant has no stock to count
     expect(mockPrisma.variantInventory.findUnique).not.toHaveBeenCalled()
   })
