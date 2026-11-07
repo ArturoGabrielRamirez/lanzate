@@ -4,19 +4,23 @@
  * Pure rules for moving units in and out of lots (ProductBatch), shared by
  * every sale and every restock (point 11), so stock and SUM(lots) never drift:
  *
- * - Deduction: good lots (no hold, not expired) nearest expiry first; then
+ * - Lot order (compareBatchesForConsumption): nearest expiry first; with the
+ *   same expiry, the lot received first, then the one loaded first, then id —
+ *   so two lots with the same date always come out in the same order.
+ * - Deduction: good lots (no hold, not expired) in that order; then
  *   stock without a lot (M9: units the sellable count already took as good);
  *   then expired lots oldest first; held lots (PENDING_CREDIT) never. Never
  *   all-or-nothing — what neither lots nor stock without a lot cover is
  *   reported as `missing`.
- * - Restock: units go back to the lots they were consumed from, nearest expiry
- *   first when a partial return could come from several of them.
+ * - Restock: units go back to the lots they were consumed from, in the same
+ *   order, when a partial return could go to several of them.
  * - Sellable stock: stock − reserved − held − expired. Reservations take good
  *   units first; expired units stay sellable only with confirmation (POS).
  */
 
 import { DEFAULT_TIME_ZONE } from '@/features/global/constants/time-zone.constants';
 import type {
+  BatchConsumptionOrderKey,
   BatchDeductionPlan,
   BatchRestockPlan,
   PlanBatchDeductionInput,
@@ -34,7 +38,21 @@ const todayFormatter = new Intl.DateTimeFormat('en-CA', {
   day: '2-digit',
 });
 
-const byExpiry = (a: { expiryDate: Date }, b: { expiryDate: Date }) => a.expiryDate.getTime() - b.expiryDate.getTime();
+/**
+ * The order lots are consumed in (sale, transfer) and refilled in (partial
+ * return): expiry → receivedAt → createdAt → id, all ascending. receivedAt
+ * goes before createdAt because a transferred lot keeps the original
+ * receivedAt but gets a new createdAt. The id (cuid) is only a stable last
+ * resort, compared without locale rules.
+ */
+export function compareBatchesForConsumption(a: BatchConsumptionOrderKey, b: BatchConsumptionOrderKey): number {
+  return (
+    a.expiryDate.getTime() - b.expiryDate.getTime() ||
+    a.receivedAt.getTime() - b.receivedAt.getTime() ||
+    a.createdAt.getTime() - b.createdAt.getTime() ||
+    (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
+  );
+}
 
 /**
  * A lot expiring today is still good. The expiry is a calendar date stored as
@@ -48,8 +66,8 @@ export function isBatchExpired(expiryDate: Date, today: Date = new Date()): bool
 
 export function planBatchDeduction({ batches, quantity, goodCap, untracked = 0, today = new Date() }: PlanBatchDeductionInput): BatchDeductionPlan {
   const usable = batches.filter((b) => b.quantity > 0 && b.holdStatus === null);
-  const good = usable.filter((b) => !isBatchExpired(b.expiryDate, today)).sort(byExpiry);
-  const expired = usable.filter((b) => isBatchExpired(b.expiryDate, today)).sort(byExpiry);
+  const good = usable.filter((b) => !isBatchExpired(b.expiryDate, today)).sort(compareBatchesForConsumption);
+  const expired = usable.filter((b) => isBatchExpired(b.expiryDate, today)).sort(compareBatchesForConsumption);
 
   const allocations: BatchDeductionPlan['allocations'] = [];
   let remaining = quantity;
@@ -82,7 +100,9 @@ export function planBatchDeduction({ batches, quantity, goodCap, untracked = 0, 
 }
 
 export function planBatchRestock({ consumed, quantity }: PlanBatchRestockInput): BatchRestockPlan {
-  const lots = consumed.filter((c) => c.quantity > 0).sort(byExpiry);
+  const lots = consumed
+    .filter((c) => c.quantity > 0)
+    .sort((a, b) => compareBatchesForConsumption({ ...a, id: a.batchId }, { ...b, id: b.batchId }));
 
   const allocations: BatchRestockPlan['allocations'] = [];
   let remaining = quantity;

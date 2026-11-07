@@ -647,10 +647,16 @@ export interface RestockBatchInventoryParams {
   tx: PrismaTransactionClient;
 }
 
-export interface BatchForDeduction {
+/** What compareBatchesForConsumption orders lots by: expiry → receivedAt → createdAt → id. */
+export interface BatchConsumptionOrderKey {
   id: string;
-  quantity: number;
   expiryDate: Date;
+  receivedAt: Date;
+  createdAt: Date;
+}
+
+export interface BatchForDeduction extends BatchConsumptionOrderKey {
+  quantity: number;
   holdStatus: string | null;
 }
 
@@ -678,7 +684,7 @@ export interface BatchDeductionPlan {
 
 export interface PlanBatchRestockInput {
   /** Net units each lot gave to the order item (consumed − already restocked). */
-  consumed: Array<{ batchId: string; quantity: number; expiryDate: Date }>;
+  consumed: Array<{ batchId: string; quantity: number; expiryDate: Date; receivedAt: Date; createdAt: Date }>;
   quantity: number;
 }
 

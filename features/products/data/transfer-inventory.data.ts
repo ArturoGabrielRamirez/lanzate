@@ -6,6 +6,7 @@ import { STOCK_TRANSACTION_OPTIONS } from '@/features/global/constants/transacti
 import type { PrismaTransactionClient } from "@/features/global/types";
 import { assertReservationsCoveredData } from "@/features/product-expiry/data/assert-reservations-covered.data";
 import { NOT_UNDER_REVIEW_WHERE } from "@/features/product-expiry/utils/lot-under-review";
+import { compareBatchesForConsumption } from "@/features/product-expiry/utils/plan-batch-movements";
 import { LOW_STOCK_DEFAULT_THRESHOLD } from "@/features/products/constants";
 import { PRODUCT_ERROR_MESSAGES } from "@/features/products/constants/messages";
 import type { TransferInventoryDataInput, TransferInventoryWithBatchesDataInput } from "@/features/products/types/inventory.types";
@@ -231,8 +232,9 @@ export async function transferInventoryData(input: TransferInventoryDataInput) {
  * at the destination branch instead of going dark (docs/branch-delete.md
  * #96).
  *
- * Lots are consumed oldest-expiry-first (same FIFO rule as POS deduction,
- * see deduct-batch-inventory-fifo.ts), so the result is deterministic and
+ * Lots are consumed in compareBatchesForConsumption order — oldest expiry
+ * first, then received first (same rule as POS deduction, see
+ * plan-batch-movements.ts), so the result is deterministic and
  * matches what the owner already expects from expiry tracking elsewhere.
  * Each lot consumed creates its own ProductBatch row at the destination
  * carrying over batchCode/expiryDate/receivedAt — rows are never merged
@@ -270,8 +272,9 @@ export async function transferInventoryWithBatchesData(
         // A lot under review stays where it is (bloque 4, M13)
         ...NOT_UNDER_REVIEW_WHERE,
       },
-      orderBy: { expiryDate: 'asc' },
     });
+    // Same lot order as a sale: expiry, then received first (bajo de lotes)
+    activeBatches.sort(compareBatchesForConsumption);
 
     const totalAvailable = activeBatches.reduce((sum, batch) => sum + batch.quantity, 0);
     const sourceStock = await tx.variantInventory.findUnique({

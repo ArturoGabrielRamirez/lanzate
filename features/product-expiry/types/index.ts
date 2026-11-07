@@ -73,6 +73,7 @@ export type {
   UpdateProductExpiryAlertDaysDataInput,
   BatchDeductionAllocation,
   BatchDeductionPlan,
+  BatchConsumptionOrderKey,
   BatchForDeduction,
   BatchRestockPlan,
   DeductBatchInventoryFifoParams,

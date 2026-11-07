@@ -4,7 +4,7 @@
  * The only code that moves lot (ProductBatch) quantities for a sale, and back
  * for a cancellation or refund (point 11). Lot choice follows
  * planBatchDeduction / planBatchRestock (plan-batch-movements.ts):
- * - sale: good lots nearest expiry first (never one on hold or under review), then stock without a lot
+ * - sale: good lots nearest expiry first — same expiry: received first (never one on hold or under review), then stock without a lot
  *   (`untracked`, M9), then expired lots oldest first, held lots never; never
  *   all-or-nothing — what isn't covered is returned as `missing` so the caller
  *   can note it on the order;
@@ -42,6 +42,8 @@ export async function deductBatchInventoryFifo({
       id: true,
       quantity: true,
       expiryDate: true,
+      receivedAt: true,
+      createdAt: true,
       holdStatus: true,
       adjustments: { where: PENDING_BLOCKING_REPORT_WHERE, select: { id: true }, take: 1 },
     },
@@ -88,15 +90,20 @@ export async function restockBatchInventory({ orderItemId, quantity, branchId, t
       variantId: true,
       branchId: true,
       quantityDelta: true,
-      batch: { select: { quantity: true, expiryDate: true } },
+      batch: { select: { quantity: true, expiryDate: true, receivedAt: true, createdAt: true } },
     },
   });
 
-  const netByBatch = new Map<string, { quantity: number; expiryDate: Date; current: number; variantId: string; branchId: string }>();
+  const netByBatch = new Map<
+    string,
+    { quantity: number; expiryDate: Date; receivedAt: Date; createdAt: Date; current: number; variantId: string; branchId: string }
+  >();
   for (const row of rows) {
     const entry = netByBatch.get(row.batchId) ?? {
       quantity: 0,
       expiryDate: row.batch.expiryDate,
+      receivedAt: row.batch.receivedAt,
+      createdAt: row.batch.createdAt,
       current: row.batch.quantity,
       variantId: row.variantId,
       branchId: row.branchId,
@@ -106,7 +113,13 @@ export async function restockBatchInventory({ orderItemId, quantity, branchId, t
   }
 
   const plan = planBatchRestock({
-    consumed: Array.from(netByBatch, ([batchId, entry]) => ({ batchId, quantity: entry.quantity, expiryDate: entry.expiryDate })),
+    consumed: Array.from(netByBatch, ([batchId, entry]) => ({
+      batchId,
+      quantity: entry.quantity,
+      expiryDate: entry.expiryDate,
+      receivedAt: entry.receivedAt,
+      createdAt: entry.createdAt,
+    })),
     quantity,
   });
 
