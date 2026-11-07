@@ -113,6 +113,9 @@ export function mapFormStateToActionInput(
           sku: variants.simpleVariant.sku || `SKU-${Date.now()}`,
           price: variants.simpleVariant.price ?? 0,
           barcode: variants.simpleVariant.barcode || undefined,
+          // The simple product's "Stock ilimitado" is its hidden variant's, like any
+          // variant's (sales-bajo-restock-untracked.md) — never the product's
+          trackInventory: configurations.trackInventory,
           ...(tracksExpiry
             ? {
                 initialBatch: configurations.trackInventory
@@ -150,7 +153,8 @@ export function mapFormStateToActionInput(
       isFeatured: configurations.isFeatured,
       isNew: configurations.isNew,
       allowPromotions: configurations.allowPromotions,
-      trackInventory: configurations.trackInventory,
+      // Always on: "Stock ilimitado" is decided per variant (see the simple variant above)
+      trackInventory: true,
       tracksExpiry: configurations.tracksExpiry || undefined,
       seoTitle: basicInfo.seoTitle || undefined,
       seoDescription: basicInfo.seoDescription || undefined,

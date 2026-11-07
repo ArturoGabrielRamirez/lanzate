@@ -1,3 +1,5 @@
+import { Prisma } from '@prisma/client';
+
 import type { PrismaTransactionClient } from '@/features/global/types';
 import { PRODUCT_EXPIRY_ERROR_MESSAGES } from '@/features/product-expiry/constants/messages';
 import { getActiveBatchQuantitySumData } from '@/features/product-expiry/data/get-active-batch-quantity-sum.data';
@@ -38,6 +40,48 @@ async function hasUnitsInStockOrLots(
         _sum: { quantity: true },
     });
     return (stock._sum.quantity ?? 0) > 0;
+}
+
+/**
+ * "Stock ilimitado" for these variants: their stock rows go, and every row that
+ * held units leaves a MANUAL_ADJUSTMENT (UNLIMITED_STOCK) taking it to 0, so the
+ * stock history says where those units went. Turning the stock count back on
+ * starts from the initial stock typed then, never from old numbers — the same
+ * rule for a simple product and for each variant (sales-bajo-restock-untracked.md).
+ *
+ * The rows are locked first, in (variant_id, branch_id) order like every other
+ * stock writer: a sale at the same instant is either counted in the adjustment
+ * or waits and finds the variant unlimited.
+ */
+async function clearVariantStockRows(
+    tx: PrismaTransactionClient,
+    variantIds: string[],
+    actorUserId: string | null,
+): Promise<void> {
+    if (variantIds.length === 0) return;
+
+    const rows = await tx.$queryRaw<{ variant_id: string; branch_id: string; quantity: number }[]>(Prisma.sql`
+        SELECT variant_id, branch_id, quantity
+        FROM variant_inventory
+        WHERE variant_id IN (${Prisma.join(variantIds)})
+        ORDER BY variant_id, branch_id
+        FOR UPDATE
+    `);
+
+    const withUnits = rows.filter((row) => Number(row.quantity) !== 0);
+    if (withUnits.length > 0) {
+        await tx.inventoryMovement.createMany({
+            data: withUnits.map((row) => ({
+                variantId: row.variant_id,
+                branchId: row.branch_id,
+                type: 'MANUAL_ADJUSTMENT' as const,
+                quantityDelta: -Number(row.quantity),
+                createdByUserId: actorUserId,
+                metadata: { reason: UNLIMITED_STOCK_MOVEMENT_REASON, previousQuantity: Number(row.quantity), newQuantity: 0 },
+            })),
+        });
+    }
+    await tx.variantInventory.deleteMany({ where: { variantId: { in: variantIds } } });
 }
 
 /**
@@ -108,7 +152,10 @@ export async function updateFullProductData(
                     ...(input.basicInfo.isFeatured !== undefined && { isFeatured: input.basicInfo.isFeatured }),
                     ...(input.basicInfo.isNew !== undefined && { isNew: input.basicInfo.isNew }),
                     ...(input.basicInfo.allowPromotions !== undefined && { allowPromotions: input.basicInfo.allowPromotions }),
-                    ...(input.basicInfo.trackInventory !== undefined && { trackInventory: input.basicInfo.trackInventory }),
+                    // Always on: "Stock ilimitado" lives on each variant. A caller that still
+                    // sends the product as unlimited gets all its variants unlimited instead
+                    // (after the variants block below) — sales-bajo-restock-untracked.md
+                    ...(input.basicInfo.trackInventory !== undefined && { trackInventory: true }),
                     ...(input.basicInfo.tracksExpiry !== undefined && { tracksExpiry: input.basicInfo.tracksExpiry }),
                     ...(input.basicInfo.expiryAlertDaysOverride !== undefined && { expiryAlertDaysOverride: input.basicInfo.expiryAlertDaysOverride }),
                     ...(input.basicInfo.seoTitle !== undefined && { seoTitle: input.basicInfo.seoTitle }),
@@ -257,7 +304,6 @@ export async function updateFullProductData(
                 // M14 and leaves a MANUAL_ADJUSTMENT movement per branch cleared.
                 const explicitInventory = input.inventory?.filter((inv) => inv.variantSku === variant.sku) ?? []
                 const prev = savedInventory.get(variant.sku) ?? []
-                const currentStock = existingMatch?.inventory ?? []
 
                 const stockWrite = resolveVariantStockWrite({
                     trackInventory: variant.trackInventory,
@@ -273,20 +319,7 @@ export async function updateFullProductData(
                         if (stockFromLotsOnly && await hasUnitsInStockOrLots(tx, { variantId })) {
                             throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.UNLIMITED_STOCK_WITH_LOTS);
                         }
-                        for (const inv of currentStock) {
-                            if (inv.quantity === 0) continue;
-                            await tx.inventoryMovement.create({
-                                data: {
-                                    variantId,
-                                    branchId: inv.branchId,
-                                    type: 'MANUAL_ADJUSTMENT',
-                                    quantityDelta: -inv.quantity,
-                                    createdByUserId: actorUserId,
-                                    metadata: { reason: UNLIMITED_STOCK_MOVEMENT_REASON, previousQuantity: inv.quantity, newQuantity: 0 },
-                                },
-                            });
-                        }
-                        await tx.variantInventory.deleteMany({ where: { variantId } });
+                        await clearVariantStockRows(tx, [variantId], actorUserId);
                     }
                 } else if (stockFromLotsOnly || stockWrite === 'keep') {
                     // Untouched: an expiry product's stock only ever comes from lotes, and an
@@ -348,6 +381,15 @@ export async function updateFullProductData(
                 if (matchedExistingIds.has(existing.id)) continue;
                 await archiveOrDeleteVariantData(tx, existing.id);
             }
+        }
+
+        // 3b. The product sent as unlimited (only an older caller does it now —
+        // the form sends it per variant): every variant goes unlimited, with
+        // its rows cleared like the variant switch does. M14 was checked above.
+        if (input.basicInfo?.trackInventory === false) {
+            const all = await tx.productVariant.findMany({ where: { productId }, select: { id: true } });
+            await tx.productVariant.updateMany({ where: { productId }, data: { trackInventory: false } });
+            await clearVariantStockRows(tx, all.map((v) => v.id), actorUserId);
         }
 
         // 4. Replace images if provided — persist crop coordinates when present

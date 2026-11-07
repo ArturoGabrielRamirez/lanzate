@@ -32,6 +32,11 @@ export async function createFullProductData(
         throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.UNLIMITED_STOCK_WITH_LOTS);
     }
 
+    // "Stock ilimitado" lives on each variant (sales-bajo-restock-untracked.md):
+    // the product is always saved as tracked, and a caller that still sends the
+    // product as unlimited gets every variant unlimited instead
+    const productUnlimited = input.basicInfo.trackInventory === false;
+
     const product = await prisma.$transaction(async (tx) => {
         // 0. Every initial lote goes to a live branch of this store
         const batchBranchIds = tracksExpiry
@@ -56,7 +61,7 @@ export async function createFullProductData(
                 isFeatured: input.basicInfo.isFeatured ?? false,
                 isNew: input.basicInfo.isNew ?? false,
                 allowPromotions: input.basicInfo.allowPromotions ?? true,
-                trackInventory: input.basicInfo.trackInventory ?? true,
+                trackInventory: true,
                 tracksExpiry: input.basicInfo.tracksExpiry ?? false,
                 seoTitle: input.basicInfo.seoTitle,
                 seoDescription: input.basicInfo.seoDescription,
@@ -97,7 +102,7 @@ export async function createFullProductData(
                         cost: variant.cost,
                         barcode: variant.barcode,
                         productId: createdProduct.id,
-                        trackInventory: variant.trackInventory ?? true,
+                        trackInventory: !productUnlimited && (variant.trackInventory ?? true),
                         weight: variant.weight,
                         weightUnit: variant.weightUnit,
                         width: variant.width,
@@ -124,6 +129,9 @@ export async function createFullProductData(
                         })),
                     });
                 }
+
+                // An unlimited variant has no stock rows, even if a number came along
+                if (!createdVariant.trackInventory) continue;
 
                 // Expiry-tracked: the opening stock is the initial lote, at its branch (A9).
                 // A variant with unlimited stock has no lots.

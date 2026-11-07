@@ -283,9 +283,10 @@ export function OptionsVariantsStep({
     // consistent concept instead of two switches that can disagree — see
     // conversation: unlimited stock with trackInventory still on left the
     // variant with 0 available everywhere (no inventory row, but sales still
-    // check for one). Variant rows (hasVariants mode) aren't touched here —
-    // trackInventory is product-wide, it can't represent "this one variant
-    // is unlimited but the others aren't".
+    // check for one). The mappers save this flag on the simple product's
+    // hidden variant, never on the product (sales-bajo-restock-untracked.md);
+    // with variants it is only what new variants start with — each variant
+    // row has its own switch.
     if (!hasVariants) {
       simpleVariantMethods.setValue("stock", enabled ? 0 : null, { shouldValidate: true });
     }
@@ -332,6 +333,22 @@ export function OptionsVariantsStep({
           }
           : null,
       },
+      // With variants, "Digital" puts every variant on "Stock ilimitado" and
+      // "Físico" back on counted stock — the same per-variant switch, so the
+      // table shows what will happen (sales-bajo-restock-untracked.md). Only
+      // when the type really changes: re-picking it keeps each variant's choice.
+      ...(hasVariants && isDigitalProduct !== values.configurations.isDigital
+        ? {
+          variants: {
+            ...variants,
+            variants: variantsList.map((v) =>
+              isDigitalProduct
+                ? { ...v, trackInventory: false, stock: null }
+                : { ...v, trackInventory: true, stock: v.stock ?? 0 }
+            ),
+          },
+        }
+        : {}),
     });
     if (!hasVariants) {
       simpleVariantMethods.setValue("stock", isDigitalProduct ? null : 0, { shouldValidate: true });
@@ -604,7 +621,8 @@ export function OptionsVariantsStep({
       options.every((opt) => opt.name.trim() !== "" && opt.values.length > 0);
     if (!ready) return;
 
-    const merged = mergeVariantCombinations(options, variantsListRef.current);
+    // New combinations inherit "Stock ilimitado" from the simple product (or "Digital")
+    const merged = mergeVariantCombinations(options, variantsListRef.current, trackInventory);
     const idsOf = (list: typeof merged) => list.map((v) => v.id).sort().join(",");
     if (idsOf(merged) === idsOf(variantsListRef.current)) return;
 

@@ -58,6 +58,9 @@ export function mapFormStateToUpdateInput(values: CreateProductFormState): Updat
           sku: variants.simpleVariant.sku || `SKU-${Date.now()}`,
           price: variants.simpleVariant.price ?? 0,
           barcode: variants.simpleVariant.barcode || undefined,
+          // The simple product's "Stock ilimitado" is its hidden variant's, like any
+          // variant's (sales-bajo-restock-untracked.md) — never the product's
+          trackInventory: configurations.trackInventory,
           initialStock: variants.simpleVariant.stock != null ? Number(variants.simpleVariant.stock) : undefined,
         },
       ];
@@ -101,7 +104,8 @@ export function mapFormStateToUpdateInput(values: CreateProductFormState): Updat
       isFeatured: configurations.isFeatured,
       isNew: configurations.isNew,
       allowPromotions: configurations.allowPromotions,
-      trackInventory: configurations.trackInventory,
+      // Always on: "Stock ilimitado" is decided per variant (see the simple variant above)
+      trackInventory: true,
       seoTitle: basicInfo.seoTitle || undefined,
       seoDescription: basicInfo.seoDescription || undefined,
       urlSlug: basicInfo.urlSlug || undefined,
