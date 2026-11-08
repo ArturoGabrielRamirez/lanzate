@@ -1869,6 +1869,7 @@
       "analytics": "Analíticas",
       "promotions": "Campañas",
       "expiry": "Vencimientos",
+      "expiryReports": "Reportes de lotes",
       "guide": "Guía",
       "collapse": "Contraer menú",
       "expand": "Expandir menú"
@@ -6391,6 +6392,7 @@
       "support": "Soporte",
       "productsAll": "Todos los productos",
       "productsExpiry": "Vencimientos",
+      "productsExpiryReports": "Reportes de lotes",
       "productsPromotions": "Campañas",
       "productsCategories": "Categorías de productos",
       "createProduct": "Crear producto",
@@ -6479,6 +6481,7 @@
       "suppliers": "Proveedores",
       "orders": "Órdenes",
       "expiry": "Vencimientos",
+      "expiryReports": "Reportes",
       "promotions": "Campañas",
       "section": "Sección",
       "save": "Guardar",
