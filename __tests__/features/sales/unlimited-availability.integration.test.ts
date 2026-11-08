@@ -8,6 +8,9 @@
  * out was rejected as "out of stock", and an offline seña noted a false
  * STOCK_SHORT. It now returns Infinity.
  *
+ * Also: an order total over Decimal(10, 2) is rejected with a clear message
+ * (sales-bajo-order-limits.md).
+ *
  * Against the real dev DB.
  */
 
@@ -31,6 +34,7 @@ let storeId: string
 let branchId: string
 let unlimited: { productId: string; variantId: string }
 let counted: { productId: string; variantId: string }
+let expensive: { productId: string; variantId: string }
 
 async function cleanup() {
   const store = { owner: { email: OWNER_EMAIL } }
@@ -68,7 +72,11 @@ function seña(product: { productId: string; variantId: string }, quantity: numb
   const input: PosOrderInput = {
     storeId,
     branchId,
-    items: [{ ...product, quantity, price: 1 }],
+    // Over the POS line ceiling (9,999, sales-bajo-order-limits.md) it goes as
+    // two lines of the same variant: the server sums them before checking stock
+    items: quantity > 9999
+      ? [{ ...product, quantity: quantity / 2, price: 1 }, { ...product, quantity: quantity / 2, price: 1 }]
+      : [{ ...product, quantity, price: 1 }],
     checkoutMode: 'RESERVED',
     payments: [{ method: 'CASH', amount: 1 }],
     fulfillmentType: 'PICKUP',
@@ -96,6 +104,13 @@ beforeAll(async () => {
   const countedVariant = await prisma.productVariant.create({ data: { sku: 'UA-TAZA', price: 1, productId: countedProduct.id } })
   await prisma.variantInventory.create({ data: { variantId: countedVariant.id, branchId: branch.id, quantity: 5 } })
 
+  // $100,000 each: 1,000 of them pass the most an order total can hold
+  const expensiveProduct = await prisma.product.create({ data: { name: 'Tractor', slug: 'tractor-unlimited-availability', storeId: store.id, status: 'ACTIVE' } })
+  const expensiveVariant = await prisma.productVariant.create({
+    data: { sku: 'UA-TRACTOR', price: 100_000, productId: expensiveProduct.id, trackInventory: false },
+  })
+  expensive = { productId: expensiveProduct.id, variantId: expensiveVariant.id }
+
   userId = user.id
   storeId = store.id
   branchId = branch.id
@@ -116,7 +131,7 @@ describe('an unlimited variant has no ceiling', () => {
     const order = await seña(unlimited, MANY)
 
     const items = await prisma.orderItem.findMany({ where: { orderId: order.orderId } })
-    expect(items.map((item) => item.quantity)).toEqual([MANY])
+    expect(items.reduce((sum, item) => sum + item.quantity, 0)).toBe(MANY)
     expect(await prisma.inventoryReservation.count({ where: { orderId: order.orderId } })).toBe(0)
   })
 
@@ -133,5 +148,26 @@ describe('a counted variant keeps its real ceiling', () => {
   it('a seña of 6 with 5 in stock is still rejected', async () => {
     const error = await rejectionOf(seña(counted, 6))
     expect(error).toBe(ORDER_ERROR_MESSAGES.INSUFFICIENT_STOCK)
+  })
+})
+
+// Bajo "límites de cantidad y de líneas" (agent-os/audits/sales-bajo-order-limits.md)
+describe('an order total the database cannot hold', () => {
+  it('is rejected with a clear message, and nothing is written', async () => {
+    const before = await prisma.order.count({ where: { storeId } })
+
+    const error = await rejectionOf(
+      createPosOrderService(userId, {
+        storeId,
+        branchId,
+        items: [{ ...expensive, quantity: 1000, price: 100_000 }],
+        checkoutMode: 'UNPAID',
+        payments: [],
+        fulfillmentType: 'PICKUP',
+      }),
+    )
+
+    expect(error).toBe(ORDER_ERROR_MESSAGES.TOTAL_TOO_LARGE)
+    expect(await prisma.order.count({ where: { storeId } })).toBe(before)
   })
 })
