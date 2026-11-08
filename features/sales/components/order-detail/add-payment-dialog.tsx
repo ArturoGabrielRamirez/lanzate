@@ -79,12 +79,13 @@ export function AddPaymentDialog({
     });
   }
 
-  // One option per method — each custom "Otro" method by its key
-  // (sales-bajo-custom-method-surcharge.md)
+  // One option per method — each custom "Otro" method by its key — and only
+  // the in-person ones: Mercado Pago goes through its QR or link, and the
+  // server rejects it here (sales-bajo-custom-method-surcharge.md, O1)
   const paymentMethods =
     branchPaymentMethods && branchPaymentMethods.length > 0
       ? branchPaymentMethods
-          .filter((m) => m.isEnabled)
+          .filter((m) => m.isEnabled && (MANUAL_PAYMENT_METHOD_VALUES as readonly string[]).includes(m.method))
           .map((m) => ({
             label: m.label ?? t(`paymentMethod.${m.method}`),
             value: paymentMethodKey(m),

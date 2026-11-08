@@ -45,6 +45,7 @@ import { mapCheckoutFormToOrderInput } from '@/features/sales/utils/map-checkout
 import { paymentMethodKey } from '@/features/sales/utils/payment-method-key'
 import { allocatePaymentSurcharges, buildSurchargeConfigs, surchargeForBase } from '@/features/sales/utils/payment-surcharge'
 import { resolveBranchFulfillmentOptions } from '@/features/sales/utils/resolve-branch-fulfillment-options'
+import { paymentRowMethod, resolvePaymentMethods } from '@/features/sales/utils/resolve-payment-methods'
 import { resolvePosOrderErrorAction, resyncSinglePaymentRow } from '@/features/sales/utils/resolve-pos-order-error'
 import { getBranchPaymentMethodsAction } from '@/features/stores/actions/get-branch-payment-methods.action'
 import { getMainBranchPaymentMethodsAction } from '@/features/stores/actions/get-main-branch-payment-methods.action'
@@ -152,18 +153,17 @@ export function PosCheckoutFormContent({
       if (methods !== null) {
         setBranchPaymentMethods(methods)
 
-        if (methods.length > 0) {
-          // Only override methods EXPLICITLY disabled in this branch.
-          // Methods not in the list (e.g. MERCADOPAGO managed separately) are left as-is.
-          const explicitlyDisabled = new Set(methods.filter((m) => !m.isEnabled).map((m) => m.method))
-          const firstEnabled = methods.find((m) => m.isEnabled)?.method ?? 'CASH'
-          if (explicitlyDisabled.size > 0) {
-            setValues?.({
-              payments: values.payments.map((row) =>
-                explicitlyDisabled.has(row.method) ? { ...row, method: firstEnabled } : row
-              ),
-            })
-          }
+        // A row whose method is no longer offered (disabled, deleted custom
+        // method) moves to the first one that is. The list only brings the
+        // enabled methods, so "not in the list" is what tells it — before it
+        // looked for disabled rows that never came (sales-bajo-custom-method-surcharge.md, O2)
+        const offered = resolvePaymentMethods(methods, settings?.fiadoEnabled)
+        if (offered.length > 0 && values.payments.some((row) => !offered.includes(paymentMethodKey(row)))) {
+          setValues?.({
+            payments: values.payments.map((row) =>
+              offered.includes(paymentMethodKey(row)) ? row : { ...row, ...paymentRowMethod(offered[0], methods) }
+            ),
+          })
         }
       }
     })
