@@ -3,6 +3,9 @@
 Documento vivo: plan de ramas y deuda técnica acumulada durante el desarrollo.
 Actualizar al abrir/cerrar cada rama.
 
+> **Hoja de ruta al lanzamiento (noviembre de 2026):** ver `audits/launch-roadmap-2026-11.md`. Es un borrador compartido
+> con Horacio: fases, responsables propuestos, decisiones abiertas y fechas tentativas.
+
 ---
 
 ## Estado actual — 2026-10-16
