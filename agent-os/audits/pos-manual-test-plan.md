@@ -1319,7 +1319,7 @@ Detalle: `agent-os/audits/sales-bajo-batch-approval-deadlock.md`.
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |
 |---|---|---|---|---|
 | LA.1 | Pérdida total mientras se cobra | Reportá el lote **A** como "Pérdida total". Con el reporte pendiente, aprobalo en una pestaña y cobrá en la otra lo más juntos que puedas | Las dos terminan sin error. La venta sale de **B** (A está en revisión). Al final A en 0, B en 4 y el stock de la variante en 4 (igual a la suma de lotes) | |
-| LA.2 | Renovación mientras se cobra | Con lotes nuevos como en la preparación, reportá **A** como "Renovado" y, al aprobar, poné 2 unidades nuevas; cobrá 1 unidad en la otra pestaña a la vez | Las dos terminan sin error. A en 0, aparece el lote renovado (código con `-R`) con 2, B en 4, y el stock en 6 | |
+| LA.2 | Renovación mientras se cobra | Con lotes nuevos como en la preparación, reportá **A** como "Renovado" y, al aprobar, poné 2 unidades nuevas; cobrá 1 unidad en la otra pestaña a la vez | Las dos terminan sin error. A en 0, aparece el lote renovado (código con `-R`) y el stock queda en 6. Depende de cuál termina primero: si la venta, sale de B (`-R` con 2, B en 4); si la aprobación, sale del `-R`, que vence antes que B (`-R` con 1, B en 5). En los dos casos, stock = suma de lotes | |
 | LA.3 | Si algo falla | Si alguna de las dos muestra un error técnico (no un mensaje de negocio), anotá cuál y el texto | No debería pasar. Si pasa, repetir funciona y no queda nada a medias (stock = suma de lotes) | |
 
 ---
