@@ -18,6 +18,9 @@ const lines = (count: number) => Array.from({ length: count }, (_, index) => lin
 const signedIn = (items: unknown[]) => ({
   storeId: 'store-1',
   branchId: 'branch-1',
+  // Required for both doors since sales-bajo-signed-in-checkout-schema.md
+  customerName: 'Ana',
+  customerEmail: 'ana@example.com',
   items,
   fulfillment: { type: 'PICKUP' },
   paymentMethodId: 'pm-1',
