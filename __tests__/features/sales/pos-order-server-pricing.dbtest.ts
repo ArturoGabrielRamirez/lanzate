@@ -121,7 +121,7 @@ beforeEach(async () => {
   await prisma.storeCheckoutSettings.upsert({
     where: { storeId },
     create: { storeId },
-    update: { minimumOrderAmount: null, multiplePaymentsEnabled: false, fiadoEnabled: false },
+    update: { minimumOrderAmount: null, maximumOrderAmount: null, multiplePaymentsEnabled: false, fiadoEnabled: false },
   })
 })
 
@@ -269,6 +269,14 @@ describe('POS server pricing', () => {
     await prisma.storeCheckoutSettings.update({ where: { storeId }, data: { minimumOrderAmount: 5000 } })
 
     await expectRejected(sale(), ORDER_ERROR_MESSAGES.BELOW_MINIMUM)
+  })
+
+  it('never blocks a sale on the online maximum (storefront only)', async () => {
+    await prisma.storeCheckoutSettings.update({ where: { storeId }, data: { maximumOrderAmount: 500 } })
+
+    const result = await createPosOrderService(userId, sale())
+    const order = await prisma.order.findUniqueOrThrow({ where: { id: result.orderId } })
+    expect(order.total.toNumber()).toBe(1000)
   })
 
   it('refuses a payment on a leftover QUOTE order', async () => {

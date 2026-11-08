@@ -7,7 +7,7 @@
  * - subtotal = list prices, discount = list − final, net = what products cost;
  * - tax on the net products amount only (never on shipping), rounded to cents;
  * - shipping: DELIVERY only, branch rate then store rate, free when net ≥ threshold;
- * - minimum order measured against the net products amount;
+ * - minimum and (online) maximum order measured against the net products amount;
  * - no rounding of totals.
  *
  * computeShippingTotal is the shared shipping rule (also used by the storefront order).
@@ -47,6 +47,7 @@ describe('computeOrderTotals — products', () => {
       shippingTotal: 0,
       total: 0,
       belowMinimum: false,
+      aboveMaximum: false,
     })
   })
 
@@ -137,6 +138,39 @@ describe('computeOrderTotals — minimum order', () => {
 
   it('never flags when there is no minimum', () => {
     expect(totals({ lines: [line], minimumOrderAmount: null }).belowMinimum).toBe(false)
+  })
+})
+
+describe('computeOrderTotals — maximum order (online)', () => {
+  const line = { key: 'a', listPrice: 5000, effectivePrice: 4500, quantity: 1 }
+
+  it('is not above the maximum when the products amount is exactly the maximum', () => {
+    expect(totals({ lines: [line], maximumOrderAmount: 4500 }).aboveMaximum).toBe(false)
+  })
+
+  it('is above the maximum one cent over it', () => {
+    expect(totals({ lines: [line], maximumOrderAmount: 4499.99 }).aboveMaximum).toBe(true)
+  })
+
+  it('measures after discounts: the list price over the maximum does not count', () => {
+    // list 5000 > 4800, but the buyer pays 4500 for the products
+    expect(totals({ lines: [line], maximumOrderAmount: 4800 }).aboveMaximum).toBe(false)
+  })
+
+  it('does not count tax nor shipping, same base as the minimum', () => {
+    const result = totals({
+      lines: [line],
+      taxRate: 21,
+      shipping: { ...NO_SHIPPING, fulfillmentType: 'DELIVERY', storeFlatRate: 800 },
+      maximumOrderAmount: 5000,
+    })
+    expect(result.total).toBe(6245)
+    expect(result.aboveMaximum).toBe(false)
+  })
+
+  it('never flags when there is no maximum (absent or null)', () => {
+    expect(totals({ lines: [line] }).aboveMaximum).toBe(false)
+    expect(totals({ lines: [line], maximumOrderAmount: null }).aboveMaximum).toBe(false)
   })
 })
 
