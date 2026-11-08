@@ -944,6 +944,7 @@
       "branchNotFound": "Branch not found.",
       "storePendingDeletion": "This store can't accept new orders right now.",
       "storefrontClosed": "The online store is closed for now.",
+      "guestCheckoutDisabled": "This store asks you to sign in to buy.",
       "mpOrderNotPayable": "This order can no longer be paid with Mercado Pago.",
       "mpOrderAlreadyPaid": "This order is already paid.",
       "mpNotSelected": "This order isn't paid with Mercado Pago.",
@@ -2070,6 +2071,11 @@
           "payLater": {
             "label": "Pay later",
             "description": "Allow saving a sale without charging it, or reserving without a deposit, to complete the payment later."
+          },
+          "guestCheckout": {
+            "label": "Checkout without an account",
+            "description": "Lets buyers order in the online store without creating an account.",
+            "offWarning": "Your customers will have to create an account to buy."
           },
           "reservations": {
             "label": "Reservations",
@@ -5990,6 +5996,12 @@
         "title": "Your cart is empty",
         "description": "Add products to your cart to continue with checkout.",
         "cta": "View products"
+      },
+      "accountRequired": {
+        "title": "This store asks for an account to buy",
+        "description": "Sign in or create an account and you'll be back here with your cart.",
+        "login": "Sign in",
+        "signup": "Create account"
       }
     },
     "orderTracking": {

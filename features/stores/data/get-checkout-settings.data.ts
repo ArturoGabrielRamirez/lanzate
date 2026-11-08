@@ -11,6 +11,7 @@ export const CHECKOUT_SETTINGS_SELECT = {
     payLaterEnabled: true,
     reservationsEnabled: true,
     fiadoEnabled: true,
+    allowGuestCheckout: true,
     minimumOrderAmount: true,
     maximumOrderAmount: true,
     shippingFlatRate: true,

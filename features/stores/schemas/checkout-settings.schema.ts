@@ -10,6 +10,7 @@ export const updateCheckoutSettingsSchema = yup.object({
     payLaterEnabled: yup.boolean().required(),
     reservationsEnabled: yup.boolean().required(),
     fiadoEnabled: yup.boolean().required(),
+    allowGuestCheckout: yup.boolean().optional(),
     shippingFlatRate: yup.number().min(0).nullable().default(null),
     shippingFreeAbove: yup.number().min(0).nullable().default(null),
 });

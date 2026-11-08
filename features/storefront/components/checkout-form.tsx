@@ -24,6 +24,7 @@ import { surchargeForBase } from '@/features/sales/utils/payment-surcharge'
 import { resolvePosOrderErrorAction } from '@/features/sales/utils/resolve-pos-order-error'
 import { Button } from '@/features/shadcn/components/ui/button'
 import { Card, CardContent } from '@/features/shadcn/components/ui/card'
+import { CheckoutAccountRequired } from '@/features/storefront/components/checkout-account-required'
 import { CheckoutBranchSection } from '@/features/storefront/components/checkout-branch-section'
 import { CheckoutCustomerInfoSection } from '@/features/storefront/components/checkout-customer-info-section'
 import { CheckoutDeliveryAddressSection } from '@/features/storefront/components/checkout-delivery-address-section'
@@ -86,6 +87,7 @@ export function CheckoutForm({
   storeLegalContent,
   storeName,
   isAuthenticated,
+  allowGuestCheckout,
   taxRate,
   minimumOrderAmount,
   maximumOrderAmount,
@@ -458,6 +460,11 @@ export function CheckoutForm({
           sticky card inside it has room to stay pinned while the (taller)
           form column scrolls past. */}
       <div className="grid gap-8 lg:grid-cols-[1fr_500px]">
+        {/* The store asks for an account and there is no session: sign in or
+            sign up first (the server would reject a guest order anyway) */}
+        {!isAuthenticated && !allowGuestCheckout ? (
+          <CheckoutAccountRequired subdomain={subdomain} />
+        ) : (
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           <CheckoutStepCard step={1} title={t('customerInfo.title')}>
             <CheckoutCustomerInfoSection />
@@ -524,6 +531,7 @@ export function CheckoutForm({
             </Button>
           )}
         </form>
+        )}
 
         <div>
           <CheckoutOrderSummary

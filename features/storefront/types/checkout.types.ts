@@ -23,6 +23,9 @@ export type CheckoutFormProps = {
   /** Whether the buyer has an active session — when true, the order is created
    *  already linked to their account instead of as an anonymous guest order. */
   isAuthenticated: boolean
+  /** The store lets buyers order without an account. Off and without a
+   *  session, the checkout shows CheckoutAccountRequired instead of the form. */
+  allowGuestCheckout: boolean
   /** Store tax rate (0–100), added on products like in the POS. */
   taxRate: number
   /** Minimum products amount after discounts, null = none. */
@@ -81,4 +84,8 @@ export type BuildStorefrontCheckoutTotalsInput = {
   minimumOrderAmount: number | null
   /** Online maximum (same base as the minimum); absent/null = none. */
   maximumOrderAmount?: number | null
+}
+
+export type CheckoutAccountRequiredProps = {
+  subdomain: string
 }

@@ -948,6 +948,7 @@
       "branchNotFound": "Sucursal no encontrada.",
       "storePendingDeletion": "Esta tienda no puede recibir pedidos nuevos en este momento.",
       "storefrontClosed": "La tienda online está cerrada por el momento.",
+      "guestCheckoutDisabled": "Esta tienda pide iniciar sesión para comprar.",
       "mpOrderNotPayable": "Este pedido ya no se puede pagar con Mercado Pago.",
       "mpOrderAlreadyPaid": "Este pedido ya está pagado.",
       "mpNotSelected": "Este pedido no se paga con Mercado Pago.",
@@ -2079,6 +2080,11 @@
           "payLater": {
             "label": "Pagar después",
             "description": "Permite guardar una venta sin cobrarla, o reservar sin seña, para completar el pago más tarde."
+          },
+          "guestCheckout": {
+            "label": "Compra sin cuenta",
+            "description": "Deja comprar en la tienda online sin crear una cuenta.",
+            "offWarning": "Tus clientes van a tener que crear una cuenta para comprar."
           },
           "reservations": {
             "label": "Reservas",
@@ -6000,6 +6006,12 @@
         "title": "Tu carrito está vacío",
         "description": "Agregá productos a tu carrito para continuar con la compra.",
         "cta": "Ver productos"
+      },
+      "accountRequired": {
+        "title": "Esta tienda pide una cuenta para comprar",
+        "description": "Iniciá sesión o creá una cuenta y volvés acá con tu carrito.",
+        "login": "Iniciar sesión",
+        "signup": "Crear cuenta"
       }
     },
     "orderTracking": {

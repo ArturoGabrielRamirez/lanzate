@@ -34,6 +34,7 @@ export async function updateStorePaymentCheckoutSettingsAction(input: UpdatePaym
             payLaterEnabled: input.payLaterEnabled,
             reservationsEnabled: input.reservationsEnabled,
             fiadoEnabled: input.fiadoEnabled,
+            allowGuestCheckout: input.allowGuestCheckout,
             shippingFlatRate: currentSettings.shippingFlatRate,
             shippingFreeAbove: currentSettings.shippingFreeAbove,
         });

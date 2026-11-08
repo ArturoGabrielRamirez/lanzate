@@ -78,6 +78,7 @@ export default async function CheckoutPage({
         storeLegalContent={legalContent?.content ?? null}
         storeName={store.name}
         isAuthenticated={isAuthenticated}
+        allowGuestCheckout={checkoutSettings.allowGuestCheckout}
         taxRate={taxRate}
         minimumOrderAmount={checkoutSettings.minimumOrderAmount}
         maximumOrderAmount={checkoutSettings.maximumOrderAmount}
