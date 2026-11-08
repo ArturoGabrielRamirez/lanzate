@@ -4,9 +4,10 @@ import { nanoid } from 'nanoid'
 import { useCallback, useMemo } from 'react'
 
 import { usePosCheckoutContext } from '@/features/sales/components/checkout-form/pos-checkout-provider'
-import type { CheckoutPaymentRow } from '@/features/sales/types/checkout-form.types'
+import type { CheckoutPaymentRow, PaymentMethodKey } from '@/features/sales/types/checkout-form.types'
 import type { UseSurchargedPaymentRowsInput } from '@/features/sales/types/components'
 import { allocatePaymentSurcharges, buildSurchargeConfigs, surchargeForBase } from '@/features/sales/utils/payment-surcharge'
+import { paymentRowMethod } from '@/features/sales/utils/resolve-payment-methods'
 
 /**
  * Use Surcharged Payment Rows
@@ -17,6 +18,8 @@ import { allocatePaymentSurcharges, buildSurchargeConfigs, surchargeForBase } fr
  *   the sale (`orderTotal`, server preview) plus the rows' surcharges;
  * - a new row proposes what is left of the sale plus its method's surcharge;
  * - changing a row's method keeps what it covers and swaps the surcharge.
+ * Methods go by key (paymentMethodKey): each custom "Otro" method has its own
+ * surcharge (sales-bajo-custom-method-surcharge.md).
  * The server recalculates everything with the same rule (validatePosPayments).
  */
 export function useSurchargedPaymentRows({ orderTotal, branchPaymentMethods, modeRequiresPayment }: UseSurchargedPaymentRowsInput) {
@@ -36,7 +39,7 @@ export function useSurchargedPaymentRows({ orderTotal, branchPaymentMethods, mod
     () => allocatePaymentSurcharges({
       base: orderTotal,
       payments: modeRequiresPayment
-        ? values.payments.map((row) => ({ method: row.method, amount: parseFloat(row.amount) || 0 }))
+        ? values.payments.map((row) => ({ method: row.method, customKey: row.customKey, amount: parseFloat(row.amount) || 0 }))
         : [],
       surcharges,
     }),
@@ -45,44 +48,50 @@ export function useSurchargedPaymentRows({ orderTotal, branchPaymentMethods, mod
 
   const collectTotal = orderTotal + allocation.surchargeTotal
 
-  /** Amount a row of `method` needs to cover `base` of the sale. */
+  /** Amount a row of the method `key` needs to cover `base` of the sale. */
   const amountToCover = useCallback(
-    (method: string, base: number) => base + surchargeForBase(base, surcharges[method]),
+    (key: PaymentMethodKey, base: number) => base + surchargeForBase(base, surcharges[key]),
     [surcharges]
   )
 
   const newPaymentRow = useCallback(
-    (method: CheckoutPaymentRow['method']): CheckoutPaymentRow => ({
+    (key: PaymentMethodKey): CheckoutPaymentRow => ({
       id: nanoid(),
-      method,
-      amount: amountToCover(method, allocation.remainingBase).toFixed(2),
+      ...paymentRowMethod(key, branchPaymentMethods),
+      amount: amountToCover(key, allocation.remainingBase).toFixed(2),
     }),
-    [amountToCover, allocation.remainingBase]
+    [amountToCover, allocation.remainingBase, branchPaymentMethods]
   )
 
-  /** A single row of `method` covering the whole sale. */
+  /** A single row of the method `key` covering the whole sale. */
   const singlePaymentRow = useCallback(
-    (method: CheckoutPaymentRow['method']): CheckoutPaymentRow => ({
+    (key: PaymentMethodKey): CheckoutPaymentRow => ({
       id: nanoid(),
-      method,
-      amount: amountToCover(method, orderTotal).toFixed(2),
+      ...paymentRowMethod(key, branchPaymentMethods),
+      amount: amountToCover(key, orderTotal).toFixed(2),
     }),
-    [amountToCover, orderTotal]
+    [amountToCover, orderTotal, branchPaymentMethods]
   )
 
+  /** `key` switches the row's method (a custom one included) and re-proposes its amount. */
   const updatePaymentRow = useCallback(
-    (id: string, patch: Partial<Omit<CheckoutPaymentRow, 'id'>>) =>
+    (id: string, patch: Partial<Omit<CheckoutPaymentRow, 'id' | 'method' | 'customKey' | 'customLabel'>> & { key?: PaymentMethodKey }) =>
       setValues({
         payments: values.payments.map((r, index) => {
           if (r.id !== id) return r
-          if (patch.method && patch.amount === undefined) {
-            const covered = allocation.rows[index]?.net ?? 0
-            return { ...r, ...patch, amount: amountToCover(patch.method, covered).toFixed(2) }
+          const { key, ...rest } = patch
+          if (key) {
+            const method = paymentRowMethod(key, branchPaymentMethods)
+            if (rest.amount === undefined) {
+              const covered = allocation.rows[index]?.net ?? 0
+              return { ...r, ...rest, ...method, amount: amountToCover(key, covered).toFixed(2) }
+            }
+            return { ...r, ...rest, ...method }
           }
-          return { ...r, ...patch }
+          return { ...r, ...rest }
         }),
       }),
-    [values.payments, allocation.rows, amountToCover, setValues]
+    [values.payments, allocation.rows, amountToCover, setValues, branchPaymentMethods]
   )
 
   return {

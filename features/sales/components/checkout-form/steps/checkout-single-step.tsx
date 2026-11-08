@@ -43,7 +43,8 @@ import { useSurchargedPaymentRows } from '@/features/sales/hooks/use-surcharged-
 import { paymentCellFocus } from '@/features/sales/stores/payment-cell-focus'
 import { paymentNavActive } from '@/features/sales/stores/payment-nav-active'
 import { usePosUiStore } from '@/features/sales/stores/pos-ui-store'
-import type { CheckoutPaymentMethod, CheckoutSingleStepProps } from '@/features/sales/types/checkout-form.types'
+import type { CheckoutSingleStepProps } from '@/features/sales/types/checkout-form.types'
+import { paymentMethodKey } from '@/features/sales/utils/payment-method-key'
 import { resolveMethodLabels, resolvePaymentMethods } from '@/features/sales/utils/resolve-payment-methods'
 import { toPosPaymentMethods } from '@/features/sales/utils/to-pos-payment-methods'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/features/shadcn/components/ui/collapsible'
@@ -561,10 +562,9 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
                     )}
                   >
                     <Select
-                      value={row.method}
-                      onValueChange={(value) =>
-                        updatePaymentRow(row.id, { method: value as CheckoutPaymentMethod })
-                      }
+                      // By key: each custom "Otro" method is its own choice
+                      value={paymentMethodKey(row)}
+                      onValueChange={(value) => updatePaymentRow(row.id, { key: value })}
                     >
                       <SelectTrigger size="default" className="w-full rounded-lg bg-background">
                         <SelectValue />

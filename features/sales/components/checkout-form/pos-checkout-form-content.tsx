@@ -42,6 +42,7 @@ import { decideCheckoutFailure } from '@/features/sales/utils/decide-checkout-fa
 import { getExpiredCartLines } from '@/features/sales/utils/expired-cart-lines'
 import { getQueueOwnerId } from '@/features/sales/utils/get-queue-owner-id'
 import { mapCheckoutFormToOrderInput } from '@/features/sales/utils/map-checkout-form-to-order-input'
+import { paymentMethodKey } from '@/features/sales/utils/payment-method-key'
 import { allocatePaymentSurcharges, buildSurchargeConfigs, surchargeForBase } from '@/features/sales/utils/payment-surcharge'
 import { resolveBranchFulfillmentOptions } from '@/features/sales/utils/resolve-branch-fulfillment-options'
 import { resolvePosOrderErrorAction, resyncSinglePaymentRow } from '@/features/sales/utils/resolve-pos-order-error'
@@ -184,7 +185,7 @@ export function PosCheckoutFormContent({
     if ((MODES_WITHOUT_PAYMENT as readonly string[]).includes(values.checkoutMode)) return 0
     return allocatePaymentSurcharges({
       base: orderTotal,
-      payments: values.payments.map((p) => ({ method: p.method, amount: parseFloat(p.amount) || 0 })),
+      payments: values.payments.map((p) => ({ method: p.method, customKey: p.customKey, amount: parseFloat(p.amount) || 0 })),
       surcharges: buildSurchargeConfigs(branchPaymentMethods ?? []),
     }).surchargeTotal
   }, [orderTotal, values.payments, values.checkoutMode, branchPaymentMethods])
@@ -383,9 +384,9 @@ export function PosCheckoutFormContent({
             const fresh = await pricing.refresh()
             if (fresh) {
               // The single row held the old total plus its method's surcharge
-              const method = values.payments[0]?.method
-              const surcharge = method
-                ? surchargeForBase(fresh.totals.total, buildSurchargeConfigs(branchPaymentMethods ?? [])[method])
+              const row = values.payments[0]
+              const surcharge = row
+                ? surchargeForBase(fresh.totals.total, buildSurchargeConfigs(branchPaymentMethods ?? [])[paymentMethodKey(row)])
                 : 0
               setValues({
                 payments: resyncSinglePaymentRow(values.payments, orderTotal + surchargeTotal, fresh.totals.total + surcharge),
