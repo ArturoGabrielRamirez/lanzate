@@ -5,6 +5,7 @@ import { getLocale } from 'next-intl/server'
 
 import { updateUserData } from '@/features/auth/data'
 import { requireAuth } from '@/features/auth/utils/require-auth'
+import { safeAuthRedirectValue } from '@/features/auth/utils/resolve-auth-redirect'
 import type { ServerResponse } from '@/features/global/types'
 import { actionWrapper } from '@/features/global/utils/action-wrapper'
 import { formatSuccess } from '@/features/global/utils/format-response'
@@ -29,7 +30,7 @@ export async function dismissClaimPromptAction(redirectTo?: string): Promise<Ser
     await updateUserData(dbUser.id, { claimPromptDismissedAt: new Date() })
 
     const locale = await getLocale()
-    const safeRedirect = redirectTo?.startsWith('/') ? redirectTo : `/${locale}/dashboard`
+    const safeRedirect = safeAuthRedirectValue(redirectTo) ?? `/${locale}/dashboard`
     redirect(safeRedirect)
 
     // redirect() throws and is re-thrown by actionWrapper — unreachable,

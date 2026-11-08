@@ -6,6 +6,7 @@ import { getUserBySupabaseId, updateUserData } from '@/features/auth/data';
 import { deleteAuthUserData } from '@/features/auth/data/delete-auth-user.data';
 import { ensureDbUserService } from '@/features/auth/services';
 import { normalizeEmail } from '@/features/auth/utils/normalizeEmail';
+import { resolveAuthRedirect, safeAuthRedirectValue } from '@/features/auth/utils/resolve-auth-redirect';
 import { countClaimableOrdersByEmailData } from '@/features/storefront/orders/data/count-claimable-orders-by-email.data';
 import { createClient } from '@/lib/supabase/server';
 
@@ -187,8 +188,10 @@ export async function GET(request: Request) {
     }
 
     // ── Extract optional post-auth redirect destination ───────────────────
-    const redirectParam = url.searchParams.get('redirect')
-    const safeRedirect = redirectParam?.startsWith('/') ? redirectParam : null
+    // A path of this site, or the full address of a page of the app's domain
+    // or one of its stores (a buyer who signed in from a store subdomain,
+    // sales-bajo-checkout-unused-settings.md). Anything else is ignored.
+    const safeRedirect = safeAuthRedirectValue(url.searchParams.get('redirect')) ?? null
 
     // ── Work out where this login/signup would otherwise land ─────────────
     // Kept locale-free (same convention `redirect`/`safeRedirect` already
@@ -235,6 +238,9 @@ export async function GET(request: Request) {
       return NextResponse.redirect(acceptTermsUrl);
     }
 
+    // A full address (back to a store) already carries its own host and locale
+    const destination = resolveAuthRedirect(destinationPath);
+    if (destination?.kind === 'url') return NextResponse.redirect(destination.value);
     return NextResponse.redirect(new URL(`/${locale}${destinationPath}`, url.origin));
 
   } catch (unexpectedError) {

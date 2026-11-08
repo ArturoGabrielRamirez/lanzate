@@ -10,6 +10,7 @@ import { deleteAuthUserData } from '@/features/auth/data/delete-auth-user.data';
 import { findUserByEmailData } from '@/features/auth/data/findUserByEmail.data';
 import { signupSchema, type SignupInput } from '@/features/auth/schemas/auth.schema';
 import { ensureDbUserService } from '@/features/auth/services';
+import { safeAuthRedirectValue } from '@/features/auth/utils/resolve-auth-redirect';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatError, formatSuccess } from '@/features/global/utils/format-response';
 import { createClient } from '@/lib/supabase/server';
@@ -61,7 +62,7 @@ export async function handleSignupAction(input: SignupInput, redirectTo?: string
     const siteUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'https://lanzate.app';
     const locale = await getLocale();
 
-    const safeRedirect = redirectTo?.startsWith('/') ? redirectTo : undefined
+    const safeRedirect = safeAuthRedirectValue(redirectTo)
     const callbackUrl = safeRedirect
       ? `${siteUrl}/auth/callback?locale=${locale}&redirect=${encodeURIComponent(safeRedirect)}`
       : `${siteUrl}/auth/callback?locale=${locale}`

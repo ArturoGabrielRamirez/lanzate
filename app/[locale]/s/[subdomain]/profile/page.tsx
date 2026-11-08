@@ -2,7 +2,8 @@
  * Buyer Profile Page — Storefront
  *
  * Protected route: only accessible to authenticated buyers.
- * Unauthenticated users are redirected to /login with a redirect param
+ * Unauthenticated users are redirected to the app's login page (on the root
+ * domain when browsing a store subdomain) with a redirect param
  * so they land back here after signing in.
  *
  * Two-column layout once there's room (full container width, not a
@@ -31,6 +32,7 @@ import { StorefrontMembershipCard } from '@/features/storefront/components/store
 import { StorefrontOrderSummary } from '@/features/storefront/components/storefront-order-summary'
 import { getBuyerStoreOrdersSummaryData } from '@/features/storefront/orders/data/get-buyer-store-orders-summary.data'
 import type { ProfilePageParams } from '@/features/storefront/types/storefront.types'
+import { getStorefrontLoginUrlForRequest } from '@/features/storefront/utils/get-request-origin'
 import { getStorePublicDataAction } from '@/features/stores/actions'
 import { getPublicProfileData } from '@/features/user-profile/data'
 import { createClient } from '@/lib/supabase/server'
@@ -52,7 +54,7 @@ export default async function StorefrontProfilePage({ params }: ProfilePageParam
   } = await supabase.auth.getUser()
 
   if (!user) {
-    redirect(`/login?redirect=/s/${subdomain}/profile`)
+    redirect(await getStorefrontLoginUrlForRequest(locale, `/s/${subdomain}/profile`))
   }
 
   // ── Resolve store ─────────────────────────────────────────────────────────
@@ -67,7 +69,7 @@ export default async function StorefrontProfilePage({ params }: ProfilePageParam
   try {
     dbUser = await getUserBySupabaseId(user.id)
   } catch {
-    redirect(`/login?redirect=/s/${subdomain}/profile`)
+    redirect(await getStorefrontLoginUrlForRequest(locale, `/s/${subdomain}/profile`))
   }
 
   const displayName = dbUser.displayName || dbUser.username
