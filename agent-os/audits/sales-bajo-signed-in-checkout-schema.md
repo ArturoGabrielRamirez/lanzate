@@ -74,6 +74,8 @@ Ese bajo va a hacer que, si la sesión venció entre que se abrió la página y 
 
 Este bajo no toca `checkout-form.tsx` ni las acciones, así que no se pisa con ese.
 
+> ✅ Hecho el 2026-11-08: [`sales-bajo-checkout-session-expired.md`](sales-bajo-checkout-session-expired.md). El reintento como invitado manda el mismo objeto, que pasa el mismo esquema.
+
 ## Cambio (con las dos opciones recomendadas)
 
 1. **`features/storefront/orders/schemas/create-storefront-order.schema.ts`** pasa a ser el único lugar de las reglas:

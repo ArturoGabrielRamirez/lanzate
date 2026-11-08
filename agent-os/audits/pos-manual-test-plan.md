@@ -1381,6 +1381,28 @@ Detalle: `agent-os/audits/sales-bajo-signed-in-checkout-schema.md`.
 
 ---
 
+## Auditoría 2026-10-28 · Bajo "sesión vencida en el checkout" — Si la sesión se cierra antes de confirmar, se puede seguir como invitado o volver a entrar
+
+Detalle: `agent-os/audits/sales-bajo-checkout-session-expired.md`.
+
+**Qué se arregló:** el checkout decidía al abrirse si la compra iba "con cuenta" o "como invitado". Si la sesión se cerraba mientras se completaban los datos, al confirmar aparecía un error suelto. Ahora aparece "Tu sesión se cerró" con "Seguir como invitado" e "Iniciar sesión de nuevo" (solo el login si la tienda pide cuenta). Y al revés: si un invitado inicia sesión en otra pestaña antes de confirmar, el pedido queda en su cuenta.
+
+**Preparación:** una tienda online con una sucursal con retiro, efectivo y Mercado Pago como medios, un producto (`Producto SV`), un usuario con cuenta y dos pestañas del mismo navegador (una en la tienda, otra en la tienda o en `lanzate.app` para cerrar sesión).
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| SV.1 | Sesión cerrada al confirmar | Con sesión, abrí el checkout con "Producto SV" y completá los datos con efectivo. En la otra pestaña cerrá sesión. Volvé, tocá "Confirmar" y aceptá los términos | Aparece "Tu sesión se cerró" con "Seguir como invitado" e "Iniciar sesión de nuevo", y la línea de que se puede vincular después con el mismo email. El botón de confirmar desaparece. No hay pedido nuevo en el panel | |
+| SV.2 | Seguir como invitado | Desde SV.1, tocá "Seguir como invitado" | Se crea **un** pedido, sin cuenta, con tus datos, sin volver a mostrar los términos; la página del pedido ofrece vincularlo a una cuenta. En el panel, un solo pedido y un solo aviso de "pedido recibido" | |
+| SV.3 | Iniciar sesión de nuevo | Repetí SV.1 y tocá "Iniciar sesión de nuevo" | Va al login; al entrar vuelve al checkout con el carrito lleno y los datos vacíos. Comprá: el pedido aparece en "Mis pedidos" | |
+| SV.4 | Con Mercado Pago | Repetí SV.1 con Mercado Pago y tocá "Seguir como invitado" | Se crea el pedido y lleva a pagar en Mercado Pago | |
+| SV.5 | La tienda pide cuenta | Apagá "Compra sin cuenta" (Ajustes → Pagos) y repetí SV.1 | El aviso dice que la tienda pide una cuenta y que hay que volver a completar los datos; solo hay "Iniciar sesión de nuevo" | |
+| SV.6 | La apagan mientras tanto | Con "Compra sin cuenta" prendida, hacé SV.1. Antes de tocar "Seguir como invitado", apagala desde el panel. Tocá "Seguir como invitado" | El aviso pasa a "Esta tienda pide una cuenta para comprar" con el botón de login; no se crea pedido | |
+| SV.7 | Vincular después | Hacé SV.2 con el mismo email de tu cuenta; después iniciá sesión | Se ofrece vincular ese pedido a tu cuenta | |
+| SV.8 | Al revés | Abrí el checkout sin sesión; en la otra pestaña iniciá sesión; volvé y comprá | El pedido aparece en "Mis pedidos" sin tener que vincularlo | |
+| SV.9 | Sin cambios | Comprá con sesión sin cerrar nada, y como invitado en una ventana privada | Igual que antes | |
+
+---
+
 ## Cruce POS ↔ tienda online
 
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |

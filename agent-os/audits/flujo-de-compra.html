@@ -540,11 +540,11 @@ VIEWS.tienda = {
       s:"Antes del checkout, resolveStorefrontCartPrices actualiza precio y campañas por línea.",
       f:["features/sale-events/actions/resolve-storefront-cart-prices.action.ts","features/storefront/utils/apply-cart-price-sync.ts"]}),
     N("s_session","dec","¿Tiene sesión?","sf",["seguridad"],{
-      s:"Con sesión → createStorefrontOrderAction (usa el usuario de la sesión). Sin sesión → createGuestStorefrontOrderAction (pública). Si la tienda pide cuenta (allowGuestCheckout apagado), sin sesión el checkout muestra Iniciar sesión / Crear cuenta (el login de lanzate.app, que vuelve al checkout) y el servidor rechaza al invitado.",
+      s:"Con sesión → createStorefrontOrderAction (usa el usuario de la sesión). Sin sesión → createGuestStorefrontOrderAction (pública). Si la tienda pide cuenta (allowGuestCheckout apagado), sin sesión el checkout muestra Iniciar sesión / Crear cuenta (el login de lanzate.app, que vuelve al checkout) y el servidor rechaza al invitado. Se mira de nuevo al confirmar: si la sesión se cerró, aviso «Tu sesión se cerró» con Seguir como invitado (si la tienda lo permite) e Iniciar sesión de nuevo; un invitado que inició sesión en otra pestaña compra con su cuenta.",
       c:"Ajustes → Pagos → Compra sin cuenta (allowGuestCheckout).",
-      f:["features/storefront/components/checkout-account-required.tsx","features/storefront/components/storefront-auth-link.tsx","features/auth/utils/resolve-auth-redirect.ts"],
-      a:["✅ Bajo (2026-11-08): la tienda puede pedir cuenta, y su login vuelve a la tienda"],
-      p:["⏳ Bajo: una sesión vencida en el checkout no pasa a modo invitado","🧪 Manual, sección MX"]}),
+      f:["features/storefront/components/checkout-account-required.tsx","features/storefront/components/checkout-session-notice.tsx","features/storefront/utils/checkout-session-outcome.ts","features/storefront/components/storefront-auth-link.tsx","features/auth/utils/resolve-auth-redirect.ts"],
+      a:["✅ Bajo (2026-11-08): la tienda puede pedir cuenta, y su login vuelve a la tienda","✅ Bajo (2026-11-08): una sesión que se cierra en el checkout ofrece seguir como invitado o volver a entrar"],
+      p:["🧪 Manual, secciones MX y SV"]}),
     N("s_guest","step","Compra como invitado","sf",[],{s:"Nombre, email y teléfono. Exige retiro o envío, con la dirección validada."}),
     N("s_buyer","step","Compra con su cuenta","sf",[],{s:"Datos del perfil; “Mis pedidos” pide sesión y lista solo pedidos online.", a:["✅ A6"]}),
     N("s_branches","step","Sucursales: se apagan las que no cubren el carrito","sf",["sucursales","stock"],{

@@ -135,7 +135,7 @@ Revisado contra HEAD `a7879345a`, sin cambios ajenos sin commitear en estos arch
 
 **Compra de invitado**
 - **Quién crea pedidos sin cuenta:** solo `createGuestStorefrontOrderAction` → `createStorefrontOrderService(null, ...)`. La acción con sesión pide `requireAuth`.
-- **Sesión vencida en el checkout (bajo pendiente):** la acción con sesión falla con `NOT_AUTHENTICATED` y no reintenta como invitado. Con la opción apagada eso es lo correcto. Quien arregle ese bajo tiene que respetar la opción: si está apagada, pedir que vuelva a iniciar sesión (con el link de la parte B) en vez de pasar a invitado. Se anota en la línea de ese bajo.
+- **Sesión vencida en el checkout (bajo pendiente):** la acción con sesión falla con `NOT_AUTHENTICATED` y no reintenta como invitado. Con la opción apagada eso es lo correcto. Quien arregle ese bajo tiene que respetar la opción: si está apagada, pedir que vuelva a iniciar sesión (con el link de la parte B) en vez de pasar a invitado. Se anota en la línea de ese bajo. *Hecho el 2026-11-08, respetando la opción: [`sales-bajo-checkout-session-expired.md`](sales-bajo-checkout-session-expired.md).*
 - **Caminos públicos de pedidos ya creados:** I4, no cambian.
 - **Topes contra pedidos falsos y BotID:** siguen igual en la acción de invitado. Con la opción apagada, el rechazo de I3 llega después de BotID y de la validación, dentro del servicio.
 - **Notificación `ORDER_RECEIVED` con canal `GUEST`:** con la opción apagada no se manda (no hay pedido).
@@ -364,7 +364,7 @@ Prefijo **MX**, no usado. La sección va antes de "Cruce POS ↔ tienda online".
 - Un login con el estilo de la tienda (páginas propias en `/s/{subdominio}/login`).
 - La vuelta con sesión en desarrollo con `{subdominio}.localhost`.
 - Recuperar contraseña con vuelta a la tienda (`/reset-password` no la conserva).
-- El bajo "una sesión vencida en el checkout no pasa al modo invitado".
+- El bajo "una sesión vencida en el checkout no pasa al modo invitado". *(Hecho el 2026-11-08: [`sales-bajo-checkout-session-expired.md`](sales-bajo-checkout-session-expired.md).)*
 - El bajo "el esquema con sesión es más flojo que el de invitado".
 - Volver a controlar mínimo o máximo al reabrir, cambiar envío o extender una reserva.
 - Un máximo por sucursal o por medio de pago, o en el POS.

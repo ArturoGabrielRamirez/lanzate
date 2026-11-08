@@ -89,7 +89,7 @@ Los bajos son una línea cada uno y empiezan con el ícono de su estado.
 | 🔴 Críticos (C1-C5) | 5 | — | — | — |
 | 🟠 Altos (A1-A10, A1-MP) | 11 | — | — | — |
 | 🟡 Medios (M1-M32) | 32 | — | — | — |
-| ⚪ Bajos | 19 | 1 | 17 | 1 📌, 2 ⏸️ |
+| ⚪ Bajos | 20 | 1 | 16 | 1 📌, 2 ⏸️ |
 | Decisiones (D1-D9) | 9 | — | 0 | — |
 
 **Cuenta corriente (fiado) está pausada desde el 2026-10-30:** no hay lista de clientes a los que el local les fía, y no hace falta para salir a vender. Está oculta en todas las pantallas y el servidor la rechaza; el código queda, y se vuelve a prender con `ACCOUNT_PAYMENT_AVAILABLE` en `features/sales/constants/payment-methods.ts`. Esta auditoría no la toma en cuenta mientras esté pausada (⏸️).
@@ -99,7 +99,7 @@ Los bajos son una línea cada uno y empiezan con el ícono de su estado.
 | Punto | Qué falta |
 |---|---|
 | M5, M21, M29 | ⏳ Limpieza: sacar `QUOTE` y sus columnas del schema; garantía en la base del `@@unique` de medios de pago; `validateFulfillmentSubStatus` sin uso. |
-| Bajos | 17 pendientes (6 son hallazgos nuevos del 2026-11-07, al cerrar "borrar una variante deja lotes huérfanos", 1 al cerrar los límites de cantidad, 2 al cerrar el deadlock entre aprobar un lote y vender y 1 del 2026-11-08, al cerrar el monto máximo y la compra sin cuenta). Ver la sección de bajos. |
+| Bajos | 16 pendientes (6 son hallazgos nuevos del 2026-11-07, al cerrar "borrar una variante deja lotes huérfanos", 1 al cerrar los límites de cantidad, 2 al cerrar el deadlock entre aprobar un lote y vender y 1 del 2026-11-08, al cerrar el monto máximo y la compra sin cuenta). Ver la sección de bajos. |
 
 ### Qué queda: probar
 
@@ -1075,8 +1075,7 @@ Cada línea empieza con su estado. "Verificado 2026-10-31" quiere decir que se v
 **Tienda**
 - ✅ **Hecho (2026-11-08):** el esquema de compra con sesión era más flojo que el de invitado: aceptaba "digital" para productos físicos (y así se salteaba el control de retiro/envío de la sucursal) y la dirección como objeto libre. Ahora las dos puertas usan **el mismo esquema** (`create-storefront-order.schema.ts`; `checkoutGuestOrderSchema` es el mismo objeto): retiro o envío, dirección validada, nombre y email obligatorios. La pantalla ya mandaba todo eso, así que el comprador no ve cambios. Plan: [`sales-bajo-signed-in-checkout-schema.md`](sales-bajo-signed-in-checkout-schema.md). Prueba manual: sección SC.
   - Los productos digitales se siguen vendiendo y caen en retiro o envío. **Lo que sigue:** la entrega digital de verdad, armada por el servidor según `Product.isDigital` (el comprador nunca elige "digital"): [`sales-digital-delivery-design.md`](sales-digital-delivery-design.md).
-- ⏳ Una sesión vencida en el checkout no pasa al modo invitado. *Verificado 2026-10-31:* `checkout-form.tsx:74` elige la acción según si había sesión al cargar la página, y no reintenta como invitado.
-  - ℹ️ **Nota (2026-11-08):** desde [`sales-bajo-checkout-unused-settings.md`](sales-bajo-checkout-unused-settings.md), la tienda puede pedir una cuenta para comprar (`allowGuestCheckout` apagado). Quien arregle este bajo tiene que respetarlo: con la opción apagada, no pasar a invitado sino pedir que vuelva a iniciar sesión (`StorefrontAuthLink`, que vuelve al checkout). El servidor ya rechaza al invitado en ese caso.
+- ✅ **Hecho (2026-11-08):** una sesión vencida en el checkout no pasaba al modo invitado: la página elegía la compra "con cuenta" o "como invitado" al abrirse, y si la sesión se cerraba antes de confirmar, la compra fallaba con un error suelto. Ahora la compra con cuenta, sin sesión, contesta `SESSION_EXPIRED` antes de crear nada, y el checkout muestra "Tu sesión se cerró" con "Seguir como invitado" (mismo pedido, mismo `clientReferenceId`, sin pedidos dobles) e "Iniciar sesión de nuevo" (vuelve al checkout con el carrito; los datos se vuelven a escribir). Con la compra sin cuenta apagada, solo el login; si el dueño la apaga mientras tanto, el reintento cae en el mismo aviso. El aviso avisa que el pedido de invitado se puede vincular después si se usó el mismo email. De paso, el caso al revés: un invitado que inició sesión en otra pestaña compra a nombre de su cuenta. Plan: [`sales-bajo-checkout-session-expired.md`](sales-bajo-checkout-session-expired.md). Prueba manual: sección SV.
 - ✅ `createMercadoPagoOrderCheckoutAction` es código sin uso. *Resuelto en el bloque 2 (2026-10-29):* se borró junto con el Payment Brick.
 
 **Tests**
@@ -1215,7 +1214,7 @@ Antes **no**: ganaba la que deja el precio más bajo (`compute-effective-price.t
 > 5. ✅ **Bloque 3, reservas y concurrencia:** C4 (vencimiento de reservas), M1, M2, M4, M23 y límite de pedidos o captcha (`sales-block3-reservations-and-abuse.md`). 🧪 Falta la prueba manual.
 > 6. ✅ **Lotes:** A7, A8, A9 y A10, y después M9-M14. 🧪 Falta la prueba manual.
 > 7. ✅ **A1-MP, devoluciones parciales por Mercado Pago** (agregado 2026-10-31): fases 1, 2 y 3. 🧪 Falta la prueba manual y en sandbox.
-> 8. ⏳ **El resto**, por impacto en el negocio. Ya hechos: M3, M4 (resto, 2026-11-04), M5-M8, M15-M17, M20-M22, M25, M27-M32, D5, D6, D7, D9, M29 (resto, 2026-11-03 y 2026-11-04) y, de los bajos, los snapshots de la línea de la orden, el registro de actividad con `fireLog`, los montos reales en los eventos de pago y el `clientReferenceId` por HTTP (2026-11-05), el desempate entre lotes con el mismo vencimiento, el stock ilimitado por variante, la vuelta atrás de un pago cambiado a Mercado Pago, el tope de 9999 del stock ilimitado, los lotes que quedaban sueltos al borrar una variante, los límites de cantidad, de líneas y del total y el deadlock entre aprobar un lote y vender (2026-11-07), y el monto máximo online, la compra sin cuenta, el login de la tienda y el esquema de compra con sesión igual al de invitado (2026-11-08). Quedan los bajos (ver "Qué queda" en el Tablero).
+> 8. ⏳ **El resto**, por impacto en el negocio. Ya hechos: M3, M4 (resto, 2026-11-04), M5-M8, M15-M17, M20-M22, M25, M27-M32, D5, D6, D7, D9, M29 (resto, 2026-11-03 y 2026-11-04) y, de los bajos, los snapshots de la línea de la orden, el registro de actividad con `fireLog`, los montos reales en los eventos de pago y el `clientReferenceId` por HTTP (2026-11-05), el desempate entre lotes con el mismo vencimiento, el stock ilimitado por variante, la vuelta atrás de un pago cambiado a Mercado Pago, el tope de 9999 del stock ilimitado, los lotes que quedaban sueltos al borrar una variante, los límites de cantidad, de líneas y del total y el deadlock entre aprobar un lote y vender (2026-11-07), y el monto máximo online, la compra sin cuenta, el login de la tienda, el esquema de compra con sesión igual al de invitado y la sesión que se cierra en el checkout (2026-11-08). Quedan los bajos (ver "Qué queda" en el Tablero).
 
 Lista original (2026-10-28):
 
