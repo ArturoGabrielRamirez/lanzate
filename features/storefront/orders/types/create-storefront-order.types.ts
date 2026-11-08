@@ -10,6 +10,7 @@ export interface StorefrontOrderItemInput {
   expectedSaleEventId?: string | null
 }
 
+/** Pickup or delivery: the buyer never chooses DIGITAL (sales-bajo-signed-in-checkout-schema.md). */
 export type StorefrontFulfillmentInput =
   | {
       type: 'DELIVERY'
@@ -20,9 +21,6 @@ export type StorefrontFulfillmentInput =
       type: 'PICKUP'
       pickupNotes?: string
     }
-  | {
-      type: 'DIGITAL'
-    }
 
 export interface CreateStorefrontOrderInput {
   storeId: string
@@ -30,6 +28,8 @@ export interface CreateStorefrontOrderInput {
   items: StorefrontOrderItemInput[]
   fulfillment: StorefrontFulfillmentInput
 
+  // Required by the checkout schema; optional here because the service is
+  // also called directly (tests, internal callers) with an already-checked input
   customerName?: string
   customerEmail?: string
   customerPhone?: string
