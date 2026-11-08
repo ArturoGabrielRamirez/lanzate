@@ -159,7 +159,8 @@ describe('a lot change and a sale at the same time', () => {
 
     await Promise.all([approve(adjustment.id), sell(2)])
 
-    // Sale first: soon 3→1, then lost → 5 left. Loss first: soon gone, sale takes 2 of the later lot → 3 left.
+    // Either order: the soon lot has a pending total loss, so it isn't sold (M13, lot-under-review.ts) and the
+    // sale takes 2 of the later lot; the loss empties the soon one → 3 left. (5 was the sale-first result before M13.)
     const { stock, lots } = await stockAndLots()
     expect(stock).toBe(lots)
     expect([3, 5]).toContain(stock)
