@@ -1,0 +1,150 @@
+# Entrega de productos digitales — plan técnico
+
+**Estado: fase 1 hecha (2026-11-08); fases 2-7 pendientes.** Diseño cerrado en [`sales-digital-delivery-design.md`](sales-digital-delivery-design.md): este documento dice cómo se construye.
+
+> Antes de implementar cada fase, volvé a leer los archivos citados: otras sesiones trabajan en este mismo checkout y los números de línea se mueven.
+
+## Resumen de lo decidido
+
+- El servidor arma las entregas según `Product.isDigital`: solo físicos → como hoy; solo digitales → una entrega `DIGITAL`, sin sucursal de retiro, sin dirección, envío 0; mixto → dos entregas.
+- Los digitales son siempre ilimitados, cualquier sucursal de la tienda los vende, tope de 1 por línea, en la tienda y en el POS.
+- La entrega digital **se libera sola cuando el pedido queda cobrado del todo** y sale un email al comprador. "Hacer disponible" queda para el pedido sin cobrar del todo (D9).
+- El archivo sigue siendo un **link externo** que carga el vendedor. El comprador nunca lo recibe: recibe una **URL de Lanzate** que valida cada descarga contra la base y recién ahí redirige.
+- **Límite de descargas por compra** (por línea del pedido), sobre esa URL. **Sin vencimiento.**
+- Manda el archivo de la **variante**; si no tiene, el del producto.
+- Cancelar el pedido o devolver la línea digital **revoca** el acceso.
+- En el POS, un carrito con digitales **exige el email** del comprador.
+- Botón **"Reenviar link"** en el panel.
+- Fuera de alcance: mostrar las compras del POS en "Mis pedidos" de la tienda (feature futuro de clientes).
+
+## Cómo queda armado
+
+### Modelo nuevo: `DigitalDownloadGrant`
+
+Un permiso de descarga por cada línea digital de un pedido liberado.
+
+| Columna | Para qué |
+|---|---|
+| `id` | cuid |
+| `token` | `String @unique`, 32 bytes aleatorios en base64url (`crypto.randomBytes`). Es la llave de la URL, igual que el id del pedido en la página de seguimiento. |
+| `orderItemId` | `@unique`, FK a `OrderItem`. Uno por línea (el tope de 1 por línea hace que línea = unidad). |
+| `fulfillmentId` | FK a `OrderFulfillment` (la entrega `DIGITAL`). |
+| `downloadLimit` | `Int?`, copiado del archivo (variante → producto) al liberar. `null` = sin límite. |
+| `downloadCount` | `Int @default(0)` |
+| `revokedAt` | `DateTime?`: devolución de esa línea, cancelación o "Revocar acceso". |
+| `emailSentAt` | `DateTime?`: para no mandar dos veces y para saber si "Reenviar" hace falta. |
+| `lastDownloadAt`, `createdAt` | |
+
+- **El link real no se copia:** se resuelve en cada descarga desde la variante o el producto. Si el vendedor arregla un link roto, los que ya compraron lo reciben arreglado.
+- `DigitalProduct.downloadCount`, `DigitalProduct.expirationDate`, `ProductVariant.expirationDate` y los campos `downloadUrl` / `downloadLimit` / `downloadCount` / `expiresAt` de `OrderFulfillment` quedan **sin uso** (sin migración que los borre; se puede limpiar después).
+
+### Ciclo de vida
+
+```
+Pedido creado ── entrega DIGITAL en PENDING, sin grants
+   │
+   ├─ el pedido queda PAID ──► releaseDigitalFulfillments: AVAILABLE / COMPLETED,
+   │                           un grant por línea digital, evento "liberado automáticamente"
+   │                           └─ después del commit: email con las URLs de Lanzate
+   │
+   ├─ "Hacer disponible" sin cobrar del todo (D9) ──► lo mismo, a mano
+   │
+   ├─ primera descarga ──► digitalStatus DELIVERED (el panel muestra "Descargado")
+   │
+   └─ cancelación / devolución de la línea / "Revocar acceso" ──► grant.revokedAt;
+                           si no queda ninguna línea viva, la entrega pasa a REVOKED
+```
+
+## Fases
+
+Cada fase es un commit (o varios) que deja todo andando. El orden importa: la 2 necesita el modelo de la 1, y la 3 necesita los grants.
+
+### Fase 1 — Modelo, archivo y formularios del producto — ✅ hecha (2026-11-08)
+
+> **Cómo quedó:** migración `20261108233740_digital_download_grants`; `resolveDigitalFile` en `features/products/utils/resolve-digital-file.ts` (test en `__tests__/features/products/resolve-digital-file.test.ts`). El vencimiento salió de los formularios, del detalle de la variante, de los esquemas, de los tipos y de todo lo que guarda o duplica un producto. El límite tiene el texto nuevo en los dos formularios y el de la variante pide mínimo 1. Se borraron el servicio, la acción, el esquema, los datos y los mensajes de la descarga vieja, y su test de integración.
+> **De paso:** al editar un producto simple digital, borrar el límite no lo borraba (`downloadLimit ?? undefined` deja el valor viejo en Prisma); `update-full-product.data.ts` ahora guarda `null`. Nota: para un producto **sin variantes** el formulario guarda el archivo en la variante oculta, no en `DigitalProduct` (lo confirma `create-product-form.test.ts`), así que `resolveDigitalFile` la encuentra primero.
+
+1. **Migración:** `DigitalDownloadGrant` (con sus índices y FKs, `onDelete: Cascade` desde `OrderItem`).
+2. **`resolveDigitalFile(variant, digitalProduct)`** (`features/products/utils/`): devuelve `{ url, fileName, downloadLimit }` o `null`. Manda la variante si tiene `downloadUrl`; si no, `DigitalProduct`. Test unitario.
+3. **Sacar el vencimiento** de los formularios y de lo que se guarda:
+   - `options-variants-step.tsx` (campos digitales del paso de variantes), `edit-variant-form.tsx`, `product-details-card.tsx` / `variant-details-card.tsx` (detalle del panel).
+   - `product.schema.ts`, `edit-variant.schema.ts`, `create-product-form.types.ts`, `edit-variant-form.types.ts`, y los `.data.ts` que escriben `expirationDate` (`create-full-product`, `update-full-product`, `duplicate-full-product`, `update-variant`): dejan de escribirlo.
+4. **Texto del límite** en los dos formularios (ayuda debajo del campo): "Limita las veces que funciona el link que le mandamos al comprador. Si el comprador comparte la dirección real del archivo, no lo podemos controlar."
+5. **Borrar lo que queda viejo:** `get-download-url.service.ts`, `get-download-url.action.ts`, `getDownloadUrlSchema`, `incrementDownloadCountData` y `get-download-url.integration.test.ts` (nadie los llama; los reemplaza la fase 4).
+
+### Fase 2 — Crear el pedido con entregas digitales (servidor)
+
+Todo en `createOrderTransaction` y lo que llama, así vale para el POS (también sin conexión) y para la tienda (con cuenta e invitado).
+
+1. **`resolveOrderLinesData`** (`resolve-order-lines.data.ts`) también trae `product.isDigital` y lo devuelve por línea.
+2. **Reglas nuevas, antes de escribir nada:**
+   - Una línea digital con cantidad mayor a 1, o la misma variante digital en dos líneas → `DIGITAL_QUANTITY_MAX`. Sin conexión: no se rechaza (la venta ya se cobró); se guarda con cantidad 1 en el grant y un aviso `DIGITAL_QUANTITY_ADJUSTED`.
+   - Hay líneas digitales y no hay `customerEmail` → `DIGITAL_EMAIL_REQUIRED` (en la tienda nunca pasa: el esquema ya pide el email; el POS sí). Sin conexión: aviso `DIGITAL_EMAIL_MISSING` en lugar de rechazo; el vendedor lo completa con "Reenviar link".
+3. **Armado de las entregas** (`createOrderFulfillmentsData` + una función pura nueva `planOrderFulfillments(lines, fulfillmentType)`, con test):
+   - Solo digitales → una entrega `DIGITAL` (se ignora el `fulfillmentType` que mande la pantalla), `branchId` del pedido, sin dirección ni notas.
+   - Mixto → `useMixedFulfillment` con un grupo `digital` para las líneas digitales. **Arreglo necesario:** hoy cada grupo copia el mismo `baseData`; el grupo digital tiene que salir con `type: 'DIGITAL'`, `digitalStatus: 'PENDING'`, sin dirección ni retiro en otra sucursal.
+   - Solo físicos → como hoy.
+4. **Chequeos de sucursal** (`supportsDelivery` / `supportsPickup` en `create-order-transaction.service.ts`): se aplican solo si hay líneas físicas. Un pedido solo digital no exige ninguno.
+5. **Envío** (`computeShippingTotal`, `compute-order-totals.ts`, y quien lo llama: `pricePosCartService`, `preview-pos-cart.service.ts`, `checkout-totals.ts`): el umbral de envío gratis se mide sobre el subtotal de las líneas físicas; un pedido sin físicas paga 0.
+6. **Esquemas:** `create-storefront-order.schema.ts` deja la forma de entrega opcional; el servidor rechaza su falta solo si hay líneas físicas (`FULFILLMENT_TYPE_REQUIRED`). `posOrderSchema` queda igual (la forma que manda el POS es la de los físicos).
+7. **Reservas y stock:** los digitales son ilimitados, así que ni reservan ni descuentan. Revisar que `reserveOrderInventoryData` y `deductOrderStockData` salteen variantes sin control de stock (deberían; confirmarlo con un test).
+
+### Fase 3 — Liberar al cobrar y el email
+
+1. **`releaseDigitalFulfillmentsData(tx, orderId, actorUserId | null)`** (`features/sales/data/`): para cada entrega `DIGITAL` en `PENDING` del pedido, la pasa a `AVAILABLE` / `COMPLETED` (mismo `updateMany` con guarda de estado que usa `updateOrderFulfillmentData`), crea los grants con `createMany({ skipDuplicates: true })` y deja un `FULFILLMENT_UPDATED` con `metadata.autoReleased: true`. Después, `maybeCompleteOrderLifecycle`.
+2. **Dónde se llama:** dentro de `recalculateOrderPaymentStatus` cuando el resultado es `PAID`. Es el único lugar donde un pedido pasa a cobrado (lo usan el alta del POS, "Agregar pago", el aviso de Mercado Pago en sus tres caminos, "Cambiar medio" y la conciliación), así que ningún camino se queda afuera. Actor `null` = sistema. Los caminos de devolución también pasan por ahí, pero nunca dan `PAID`.
+3. **"Hacer disponible" a mano** (`update-order-fulfillment.service.ts`, transición a `AVAILABLE`): crea los grants con la misma función (`createDigitalGrantsData`), así el pedido sin cobrar liberado a mano también tiene links.
+4. **Email** (`sendDigitalDownloadEmailService(orderId)`, después del commit):
+   - Toma los grants sin `emailSentAt` y sin revocar; si el pedido no tiene `customerEmail`, no hace nada.
+   - Los "reserva" con `updateMany ... where emailSentAt null` antes de mandar (dos llamadas a la vez no mandan dos emails); si Resend falla, los vuelve a `null` y loguea.
+   - Una plantilla nueva en `features/global/components/email-templates/` (como `OrdersClaimedEmail`): nombre de la tienda, número de pedido y, por producto, un botón a la URL de Lanzate. `replyTo` = email de la tienda.
+   - **Quién lo llama:** cada servicio que puede dejar un pedido cobrado o liberarlo a mano, después de su transacción: alta del POS y de la tienda, agregar pago, cambiar medio, aplicar pago de Mercado Pago (aviso y conciliación) y actualizar entrega. Llamarlo de más es inofensivo (no encuentra grants pendientes).
+5. **URL de Lanzate:** `https://<subdominio>.<dominio>/descargas/<token>`, con el helper que ya arma URLs de la tienda (buscar el que usan los `back_urls` de Mercado Pago).
+
+### Fase 4 — La descarga
+
+1. **Página** `app/[locale]/s/[subdomain]/descargas/[token]/page.tsx` (el proxy ya reescribe el subdominio a `/s/[subdomain]`): muestra el producto, el nombre del archivo, "Te quedan N descargas" y un botón **Descargar**. Si está revocado, agotado o el pedido no es de esa tienda: un mensaje claro, sin botón.
+   - **El GET no cuenta descargas.** Los filtros de correo (Outlook, Gmail) abren los links de los emails para revisarlos; si contara al abrir, se gastarían solas.
+2. **Ruta** `app/api/storefront/downloads/[token]/route.ts`, **POST** (el botón): en una sola sentencia, `UPDATE ... SET download_count = download_count + 1, last_download_at = now() WHERE token = $1 AND revoked_at IS NULL AND (download_limit IS NULL OR download_count < download_limit)` con la entrega en `AVAILABLE`/`DELIVERED`, `RETURNING`. Si no actualizó nada, vuelve a la página con el motivo. Si actualizó, resuelve el link real con `resolveDigitalFile` y responde **303** a esa dirección.
+   - La primera descarga pasa la entrega a `DELIVERED` (sin tocar el pedido, que ya está completado).
+   - Sin archivo cargado (`resolveDigitalFile` da `null`): no cuenta, y la página dice "La tienda todavía no cargó el archivo; escribile".
+3. **Límite de pedidos por IP:** no hace falta; cada intento ya está acotado por el límite del grant.
+
+### Fase 5 — Revocar
+
+1. **"Revocar acceso"** (`revoke-digital-access.service.ts`): además de la entrega, pone `revokedAt` en sus grants.
+2. **Cancelar** (`cancel-order.service.ts`): `cancelOrderFulfillmentsData` no toca entregas `COMPLETED`, y una digital liberada lo es. Después de cancelar, las entregas `DIGITAL` en `AVAILABLE`/`DELIVERED` pasan a `CANCELLED` / `REVOKED` y sus grants a revocados. (Un pedido 100 % digital y cobrado ya está completado y no se puede cancelar: su camino es la devolución.)
+3. **Devolver** (`create-order-refund.service.ts` y `assign-order-refund-items.service.ts`, el de Mercado Pago): si la devolución incluye una línea digital, su grant se revoca; si la entrega no tiene más grants vivos, pasa a `REVOKED`. Una devolución que deja el pedido `REFUNDED` revoca todos.
+4. **Reabrir** (`reopen-cancelled-order.service.ts`): ya deja afuera lo digital revocado (M23); confirmarlo con un test.
+
+### Fase 6 — Pantallas
+
+**Tienda**
+- `get-storefront-availability.data.ts`: devuelve `isDigital` por variante; un digital está disponible con cualquier sucursal activa (sin pedir retiro o envío). El checkout toma `isDigital` de ahí y no del carrito guardado en el navegador, que puede ser viejo.
+- Carrito (`use-cart-storage.ts` y el selector de cantidad): un digital no sube de 1.
+- Checkout (`checkout-form.tsx`, `checkout-branch-section.tsx`, `checkout-order-summary.tsx`): solo digitales → sin pasos de sucursal, forma de entrega ni dirección, y el texto "Te mandamos el link de descarga por email cuando se acredite el pago"; mixto → la forma de entrega dice que es para los productos físicos.
+- Seguimiento (`get-storefront-order-tracking.data.ts`, `order-tracking-client.tsx`, `order-status-timeline.tsx`): leer todas las entregas, no solo la primera; una sección "Descargas" con cada producto y su botón a la página de descarga, o "Se habilita cuando se acredite el pago".
+
+**POS**
+- `PosVariantResult` y el `CartItem` del POS suman `isDigital` (`get-variant-by-barcode.action.ts`, la búsqueda de productos, `use-pos-cart.ts`); cantidad tope 1.
+- Checkout del POS (`pos-checkout-form-content.tsx`, `checkout-single-step.tsx`): con digitales en el carrito, el email pasa a obligatorio, con el texto "Le mandamos el link de descarga a este email". Solo digitales → sin selector de retiro o envío.
+- Ticket (`order-receipt.tsx`): una línea "Se envía por email a …" para los digitales.
+
+**Panel**
+- Entrega digital en el detalle del pedido (`order-detail-fulfillment.tsx`, `fulfillment-action-buttons.tsx`): cada producto con "N de M descargas" (o "N descargas"), "Revocado" si corresponde, y el estado del email.
+- **"Reenviar link"** (acción nueva, permiso `can_update_orders`): diálogo con el email del pedido, editable. Si se cambia, se guarda en `Order.customerEmail` con un evento en el historial. Manda el email con los grants vivos (aunque ya tengan `emailSentAt`).
+
+### Fase 7 — Tests, traducciones y documentos
+
+- **Unitarios:** `resolveDigitalFile`, `planOrderFulfillments`, envío sobre el subtotal físico, regla de cantidad, armado de la URL.
+- **Base de datos** (`*.dbtest.ts`, corren con `bun run test:db`): se libera al cobrar por cada camino (POS pagado, agregar pago, Mercado Pago, cambiar medio); grants idempotentes; dos descargas a la vez con una sola disponible (solo una pasa); revocar al cancelar y al devolver; "Hacer disponible" a mano crea grants.
+- **Traducciones:** claves nuevas en `messages/es.json` (y `en.json` si la tienda lo usa). Ojo: `errors` tiene dos bloques `"order"` y el segundo pisa al primero (bajo pendiente de la auditoría); poner las claves nuevas en el segundo, o arreglar eso primero.
+- **Prueba manual:** sección nueva **DG** en `pos-manual-test-plan.md` (tienda solo digital, mixto, invitado, POS con y sin email, Mercado Pago, límite agotado, revocar, reenviar, link desde un cliente de correo).
+- **Auditoría:** en `sales-full-audit-2026-10-28.md`, la línea "Lo que sigue" del bajo del esquema con sesión apunta a este plan; actualizar el diseño con el estado.
+
+## Riesgos y cosas a vigilar
+
+- **Efecto dentro de `recalculateOrderPaymentStatus`:** pasa a escribir entregas y grants. Es a propósito (un solo lugar), pero los tests que lo llaman con pedidos de prueba pueden necesitar ajustes.
+- **Ventas sin conexión:** una venta encolada antes de este cambio puede traer un digital con cantidad mayor a 1 o sin email. Se guarda con avisos, nunca se rechaza.
+- **El email puede no salir** (Resend caído): queda `emailSentAt = null` y el panel lo muestra; "Reenviar link" lo resuelve. No hay reintento automático en esta versión.
+- **La página de seguimiento es pública por id:** quien tenga el link del pedido ve los botones de descarga. Es el mismo nivel de acceso que ya tiene el pedido, y cada descarga sigue contando contra el límite.
