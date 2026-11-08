@@ -7,6 +7,7 @@ import type { PrismaTransactionClient } from '@/features/global/types'
 import { verifyPosMpPaymentsService } from '@/features/marketplace/services/verify-pos-mp-payments.service'
 import { fireNotification } from '@/features/notifications/utils/fire-notification'
 import { ORDER_ERROR_MESSAGES, ORDER_VALIDATION_MESSAGES } from '@/features/sales/constants/messages'
+import { ORDER_MAX_TOTAL } from '@/features/sales/constants/pos-order'
 import { addOrderPaymentData } from '@/features/sales/data/add-order-payment.data'
 import { createOrderFulfillmentsData } from '@/features/sales/data/create-order-fulfillments.data'
 import { createOrderItemsData } from '@/features/sales/data/create-order-items.data'
@@ -374,6 +375,14 @@ export async function createOrderTransaction({
         if (!moment.offline) throw new PosOrderError(ORDER_ERROR_MESSAGES.RESERVATION_DEPOSIT_REQUIRED)
         warnings.push({ code: 'RESERVATION_WITHOUT_DEPOSIT' })
       }
+    }
+
+    // The order's money columns are Decimal(10, 2): a bigger total used to
+    // reach Postgres as a numeric overflow, a technical error. Rejected here
+    // with a clear message instead, before anything is written — offline too,
+    // since the database could not hold it either (sales-bajo-order-limits.md)
+    if (Math.max(totals.subtotal, totals.total + surchargeTotal) > ORDER_MAX_TOTAL) {
+      throw new PosOrderError(ORDER_ERROR_MESSAGES.TOTAL_TOO_LARGE)
     }
 
     // 5. Create the Order record. The number is taken here, inside the

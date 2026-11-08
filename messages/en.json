@@ -924,7 +924,12 @@
       "cancelNeedsRefundPermission": "Cancelling an order with money charged in person also needs the Process refunds permission.",
       "offlineQueuedAtInvalid": "The offline sale's date is not valid.",
       "offlineClientReferenceRequired": "An offline sale has to come from the till's queue.",
-      "clientReferenceIdInvalid": "The sale could not be identified. Close the checkout and open it again."
+      "clientReferenceIdInvalid": "The sale could not be identified. Close the checkout and open it again.",
+      "quantityMax": "Each product can have up to 9,999 units per sale.",
+      "itemsMax": "A sale can have up to 300 different products.",
+      "cartQuantityMax": "Each product can have up to 99 units per order.",
+      "cartItemsMax": "An order can have up to 50 different products.",
+      "totalTooLarge": "The total is above the maximum allowed."
     },
     "guestOrder": {
       "failed": "Couldn't create the order. Please try again.",

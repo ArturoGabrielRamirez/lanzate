@@ -11,12 +11,16 @@
 
 import * as yup from 'yup'
 
+import { ORDER_VALIDATION_MESSAGES } from '@/features/sales/constants/messages'
+import { CART_MAX_QUANTITY, STOREFRONT_MAX_ORDER_LINES } from '@/features/storefront/constants/cart.constants'
+
 // ── Item sub-schema ───────────────────────────────────────────────────────────
 
 const checkoutOrderItemSchema = yup.object({
   variantId: yup.string().required(),
   productId: yup.string().required(),
-  quantity: yup.number().required().integer().min(1),
+  // Same ceiling as the cart, now checked by the server too (sales-bajo-order-limits.md)
+  quantity: yup.number().required().integer().min(1).max(CART_MAX_QUANTITY, ORDER_VALIDATION_MESSAGES.CART_QUANTITY_MAX),
   // What the buyer saw in the summary — compared by the server, never charged
   expectedUnitPrice: yup.number().min(0).optional(),
   expectedSaleEventIds: yup.array().of(yup.string().required()).optional(),
@@ -74,7 +78,7 @@ export const checkoutGuestOrderSchema = yup.object({
   customerName: yup.string().max(255).required(),
   customerEmail: yup.string().email().required(),
   customerPhone: yup.string().max(50).optional(),
-  items: yup.array().of(checkoutOrderItemSchema).required().min(1),
+  items: yup.array().of(checkoutOrderItemSchema).required().min(1).max(STOREFRONT_MAX_ORDER_LINES, ORDER_VALIDATION_MESSAGES.CART_ITEMS_MAX),
   fulfillment: checkoutGuestFulfillmentSchema.required(),
   // Total the buyer saw in the summary — compared by the server, never charged
   expectedTotal: yup.number().min(0).optional(),

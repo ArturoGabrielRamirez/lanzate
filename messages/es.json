@@ -928,7 +928,12 @@
       "cancelNeedsRefundPermission": "Para cancelar un pedido con plata cobrada en el local hace falta también el permiso de Procesar reembolsos.",
       "offlineQueuedAtInvalid": "La fecha de la venta sin conexión no es válida.",
       "offlineClientReferenceRequired": "Una venta sin conexión tiene que llegar desde la cola de la caja.",
-      "clientReferenceIdInvalid": "No se pudo identificar la venta. Cerrá el cobro y volvé a abrirlo."
+      "clientReferenceIdInvalid": "No se pudo identificar la venta. Cerrá el cobro y volvé a abrirlo.",
+      "quantityMax": "Cada producto puede llevar hasta 9.999 unidades por venta.",
+      "itemsMax": "La venta puede tener hasta 300 productos distintos.",
+      "cartQuantityMax": "Cada producto puede llevar hasta 99 unidades por pedido.",
+      "cartItemsMax": "El pedido puede tener hasta 50 productos distintos.",
+      "totalTooLarge": "El total supera el máximo permitido."
     },
     "guestOrder": {
       "failed": "No se pudo crear el pedido. Por favor intentá nuevamente.",
