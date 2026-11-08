@@ -15,6 +15,7 @@ import { updatePaymentReferenceData } from '@/features/sales/data/update-payment
 import { retireOrderMpPaymentLinksService } from '@/features/sales/services/retire-order-mp-payment-links.service'
 import type { AddOrderPaymentInput, AddOrderPaymentResult } from '@/features/sales/types/order-creation.types'
 import { checkPaymentMethodsAllowed } from '@/features/sales/utils/check-payment-methods-allowed'
+import { labelCustomPayments } from '@/features/sales/utils/label-custom-payments'
 import { PosOrderError } from '@/features/sales/utils/pos-order-error'
 import { validatePosPayments } from '@/features/sales/utils/validate-pos-payments'
 import { prisma } from '@/lib/prisma'
@@ -94,13 +95,15 @@ export async function addOrderPaymentService(
     if (balance <= 0) throw new PosOrderError(ORDER_ERROR_MESSAGES.ORDER_ALREADY_PAID)
 
     // Partial payments allowed; only cash may go above the balance (change)
-    const { payments: validated } = validatePosPayments({
+    const { payments: checked } = validatePosPayments({
       checkoutMode: 'RESERVED',
       total: balance,
       payments,
       offline: false,
       surcharges: context.surcharges,
     })
+    // A custom "Otro" method keeps which one it was and its name (sales-bajo-custom-method-surcharge.md)
+    const validated = labelCustomPayments(checked, context.branchMethods)
     recorded = validated.length
 
     // The order's surcharge follows the methods really used (decision 3) —

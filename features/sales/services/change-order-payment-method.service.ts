@@ -12,7 +12,9 @@ import { snapshotPaymentAliasData } from '@/features/sales/data/snapshot-payment
 import type { ChangeOrderPaymentMethodInput, ChangeOrderPaymentMethodResult } from '@/features/sales/types/order-management.types'
 import { checkPaymentMethodsAllowed } from '@/features/sales/utils/check-payment-methods-allowed'
 import { createOrderEventData } from '@/features/sales/utils/create-order-event-data'
+import { labelCustomPayments } from '@/features/sales/utils/label-custom-payments'
 import { isProviderBackedMpPayment } from '@/features/sales/utils/mp-payment-kind'
+import { paymentMethodKey } from '@/features/sales/utils/payment-method-key'
 import { PosOrderError } from '@/features/sales/utils/pos-order-error'
 import { prisma } from '@/lib/prisma'
 
@@ -37,7 +39,9 @@ export async function changeOrderPaymentMethodService(
   storeId: string,
   input: ChangeOrderPaymentMethodInput
 ): Promise<ChangeOrderPaymentMethodResult> {
-  const { orderId, paymentId, newMethod } = input
+  const { orderId, paymentId, newMethod, newCustomKey } = input
+  // A custom "Otro" method is told apart by its key (sales-bajo-custom-method-surcharge.md)
+  const newKey = paymentMethodKey({ method: newMethod, customKey: newCustomKey })
 
   const order = await prisma.order.findFirst({
     where: { id: orderId, storeId },
@@ -48,12 +52,15 @@ export async function changeOrderPaymentMethodService(
 
   const context = await getPosOrderContextData(storeId, order.branchId)
   const offendingMethod = checkPaymentMethodsAllowed({
-    payments: [{ method: newMethod }],
+    payments: [{ method: newMethod, customKey: newCustomKey }],
     branchMethods: context.branchMethods,
     fiadoEnabled: context.settings.fiadoEnabled,
     multiplePaymentsEnabled: true,
   })
   if (offendingMethod) throw new PosOrderError(ORDER_ERROR_MESSAGES.PAYMENT_METHOD_NOT_ENABLED, { method: offendingMethod })
+  const newLabel = newCustomKey
+    ? labelCustomPayments([{ customKey: newCustomKey }], context.branchMethods)[0].methodLabel ?? null
+    : null
 
   let finalPaymentStatus: string
 
@@ -63,7 +70,7 @@ export async function changeOrderPaymentMethodService(
     const payment = await tx.orderPayment.findUnique({
       where: { id: paymentId },
       select: {
-        id: true, status: true, method: true, amount: true, surchargeAmount: true, currency: true, paidAt: true, metadata: true, orderId: true,
+        id: true, status: true, method: true, customKey: true, methodLabel: true, amount: true, surchargeAmount: true, currency: true, paidAt: true, metadata: true, orderId: true,
         mpPaymentId: true, mpExternalReference: true, mpPreferenceId: true,
       },
     })
@@ -84,7 +91,8 @@ export async function changeOrderPaymentMethodService(
       throw new Error(`Cannot change payment method on a CANCELLED order`)
     }
 
-    if (payment.method === newMethod) {
+    // Same method — for two custom "Otro" methods, the same key
+    if (paymentMethodKey(payment) === newKey) {
       finalPaymentStatus = orderRecord.paymentStatus
       return
     }
@@ -101,6 +109,7 @@ export async function changeOrderPaymentMethodService(
       data: {
         orderId,
         method: newMethod,
+        ...(newCustomKey ? { customKey: newCustomKey, methodLabel: newLabel } : {}),
         // Every Mercado Pago row shows "via Mercado Pago", like addOrderPaymentData
         ...(newMethod === 'MERCADOPAGO' ? { provider: 'MERCADOPAGO' as const } : {}),
         status: 'CAPTURED',
@@ -120,8 +129,8 @@ export async function changeOrderPaymentMethodService(
 
     const eventData = createOrderEventData(orderId, userId, {
       eventType: 'PAYMENT_METHOD_CHANGED',
-      from: { method: payment.method, paymentStatus: orderRecord.paymentStatus, paidTotal: orderRecord.paidTotal.toNumber() },
-      to: { method: newMethod, paymentStatus: newPaymentStatus, paidTotal: after.paidTotal.toNumber() },
+      from: { method: payment.method, label: payment.methodLabel, paymentStatus: orderRecord.paymentStatus, paidTotal: orderRecord.paidTotal.toNumber() },
+      to: { method: newMethod, label: newLabel, paymentStatus: newPaymentStatus, paidTotal: after.paidTotal.toNumber() },
     })
     await tx.orderEvent.create({ data: eventData })
   }, STOCK_TRANSACTION_OPTIONS)

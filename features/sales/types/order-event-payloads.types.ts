@@ -134,8 +134,9 @@ export type ExtendedOrderEventPayload =
     }
   | {
       eventType: 'PAYMENT_METHOD_CHANGED';
-      from: { method: string; paymentStatus: OrderPaymentStatus; paidTotal: number };
-      to: { method: string; paymentStatus: OrderPaymentStatus; paidTotal: number };
+      /** label: the custom "Otro" method's name, when it was one (sales-bajo-custom-method-surcharge.md). */
+      from: { method: string; label?: string | null; paymentStatus: OrderPaymentStatus; paidTotal: number };
+      to: { method: string; label?: string | null; paymentStatus: OrderPaymentStatus; paidTotal: number };
     }
   | {
       eventType: 'NOTE_ADDED';

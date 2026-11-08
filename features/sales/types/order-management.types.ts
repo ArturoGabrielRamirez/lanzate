@@ -266,6 +266,8 @@ export interface ChangeOrderPaymentMethodInput {
   orderId: string
   paymentId: string
   newMethod: ChangeablePaymentMethod
+  /** The custom "Otro" method to change to — only with newMethod OTHER (sales-bajo-custom-method-surcharge.md). */
+  newCustomKey?: string
 }
 
 export interface ChangeOrderPaymentMethodResult {

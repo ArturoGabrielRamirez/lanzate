@@ -18,10 +18,11 @@ import { Form, InputField, NumberField, SelectField } from "@/features/global/co
 import { translateMessageKey } from "@/features/global/utils/translate-message-key";
 import { addOrderPaymentAction } from "@/features/sales/actions/add-order-payment.action";
 import { ORDER_ERROR_MESSAGES } from "@/features/sales/constants/messages";
-import { MANUAL_PAYMENT_METHOD_VALUES } from "@/features/sales/constants/payment-methods";
+import { ALL_PAYMENT_METHODS, MANUAL_PAYMENT_METHOD_VALUES } from "@/features/sales/constants/payment-methods";
 import { addOrderPaymentSchema } from "@/features/sales/schemas/order-management.schema";
 import type { AddPaymentDialogProps } from "@/features/sales/types/order-detail.types";
 import type { AddOrderPaymentFormValues } from "@/features/sales/types/order-management.types";
+import { paymentMethodKey, splitPaymentMethodKey } from "@/features/sales/utils/payment-method-key";
 
 import type { Resolver } from "react-hook-form";
 
@@ -57,7 +58,7 @@ export function AddPaymentDialog({
     startConfirm(async () => {
       const result = await addOrderPaymentAction({
         orderId,
-        payments: [{ method: prompt.data.method, amount: prompt.data.amount }],
+        payments: [toPayment(prompt.data)],
         reference: prompt.data.reference ?? undefined,
         confirmExpiredVariantIds: confirmedIds,
       });
@@ -78,18 +79,30 @@ export function AddPaymentDialog({
     });
   }
 
+  // One option per method — each custom "Otro" method by its key
+  // (sales-bajo-custom-method-surcharge.md)
   const paymentMethods =
     branchPaymentMethods && branchPaymentMethods.length > 0
       ? branchPaymentMethods
           .filter((m) => m.isEnabled)
           .map((m) => ({
             label: m.label ?? t(`paymentMethod.${m.method}`),
-            value: m.method,
+            value: paymentMethodKey(m),
           }))
       : MANUAL_PAYMENT_METHOD_VALUES.map((method) => ({
           label: t(`paymentMethod.${method}`),
           value: method,
         }));
+
+  /** The form's method key → what the payment carries (a custom method: OTHER + its key). */
+  const toPayment = (data: AddOrderPaymentFormValues) => {
+    const { method, customKey } = splitPaymentMethodKey(data.method, ALL_PAYMENT_METHODS);
+    return {
+      method: method as (typeof MANUAL_PAYMENT_METHOD_VALUES)[number],
+      ...(customKey ? { customKey } : {}),
+      amount: data.amount,
+    };
+  };
 
   return (
     <Dialog responsive="drawer-mobile" open={open} onOpenChange={onOpenChange}>
@@ -111,7 +124,7 @@ export function AddPaymentDialog({
           formAction={async (data) => {
             const result = await addOrderPaymentAction({
               orderId,
-              payments: [{ method: data.method, amount: data.amount }],
+              payments: [toPayment(data)],
               reference: data.reference ?? undefined,
             });
             if (result.hasError && result.message === ORDER_ERROR_MESSAGES.EXPIRED_CONFIRMATION_REQUIRED) {
