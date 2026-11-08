@@ -1,12 +1,14 @@
 'use server'
 
-import { requireAuth } from '@/features/auth/utils'
+import { getUserBySupabaseId } from '@/features/auth/data/getUserBySupabaseId.data'
+import { getAuthUser } from '@/features/auth/utils/getAuthUser'
 import type { ServerResponse } from '@/features/global/types'
 import { actionWrapper } from '@/features/global/utils/action-wrapper'
 import { formatError, formatSuccess } from '@/features/global/utils/format-response'
 import { fireNotification } from '@/features/notifications/utils/fire-notification'
-import { ORDER_ERROR_MESSAGES, ORDER_SUCCESS_MESSAGES } from '@/features/sales/constants/messages'
+import { ORDER_SUCCESS_MESSAGES } from '@/features/sales/constants/messages'
 import { PosOrderError } from '@/features/sales/utils/pos-order-error'
+import { GUEST_ORDER_ERROR_MESSAGES } from '@/features/storefront/orders/constants/guest-order.messages'
 import { createStorefrontOrderSchema } from '@/features/storefront/orders/schemas/create-storefront-order.schema'
 import { createStorefrontOrderService } from '@/features/storefront/orders/services/create-storefront-order.service'
 import type {
@@ -19,7 +21,13 @@ export async function createStorefrontOrderAction(
   input: CreateStorefrontOrderInput
 ): Promise<ServerResponse<CreateStorefrontOrderResult>> {
   return actionWrapper(async () => {
-    const { dbUser } = await requireAuth(ORDER_ERROR_MESSAGES.NOT_AUTHENTICATED)
+    // The checkout picked this action because there was a session when the
+    // page opened. If it closed since (signed out in another tab, expired),
+    // say so with its own key, before validating or touching anything: the
+    // checkout then offers to continue as a guest or to sign in again.
+    const authUser = await getAuthUser()
+    if (!authUser) return formatError(GUEST_ORDER_ERROR_MESSAGES.SESSION_EXPIRED)
+    const dbUser = await getUserBySupabaseId(authUser.id)
     // Only the validated value reaches the service — unknown fields are stripped
     const data = (await createStorefrontOrderSchema.validate(input, {
       abortEarly: false,

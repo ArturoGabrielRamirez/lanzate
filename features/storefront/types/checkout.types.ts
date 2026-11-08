@@ -89,3 +89,11 @@ export type BuildStorefrontCheckoutTotalsInput = {
 export type CheckoutAccountRequiredProps = {
   subdomain: string
 }
+
+export type CheckoutSessionNoticeProps = {
+  kind: import('@/features/storefront/utils/checkout-session-outcome').CheckoutSessionOutcome
+  subdomain: string
+  /** Sends the same order again as a guest (only offered for sessionExpiredGuest). */
+  onContinueAsGuest: () => void
+  disabled?: boolean
+}

@@ -949,6 +949,7 @@
       "storePendingDeletion": "Esta tienda no puede recibir pedidos nuevos en este momento.",
       "storefrontClosed": "La tienda online está cerrada por el momento.",
       "guestCheckoutDisabled": "Esta tienda pide iniciar sesión para comprar.",
+      "sessionExpired": "Tu sesión se cerró. Volvé a iniciar sesión o seguí como invitado.",
       "mpOrderNotPayable": "Este pedido ya no se puede pagar con Mercado Pago.",
       "mpOrderAlreadyPaid": "Este pedido ya está pagado.",
       "mpNotSelected": "Este pedido no se paga con Mercado Pago.",
@@ -6012,6 +6013,13 @@
         "description": "Iniciá sesión o creá una cuenta y volvés acá con tu carrito.",
         "login": "Iniciar sesión",
         "signup": "Crear cuenta"
+      },
+      "sessionNotice": {
+        "expiredTitle": "Tu sesión se cerró",
+        "expiredGuestDescription": "Podés seguir como invitado o volver a iniciar sesión para que el pedido quede en tu cuenta. Si seguís como invitado, vas a poder pasarlo a tu cuenta la próxima vez que entres, si usaste el mismo email.",
+        "expiredAccountRequiredDescription": "Esta tienda pide una cuenta para comprar. Iniciá sesión de nuevo: tu carrito te espera, pero vas a tener que completar tus datos otra vez.",
+        "continueAsGuest": "Seguir como invitado",
+        "login": "Iniciar sesión de nuevo"
       }
     },
     "orderTracking": {

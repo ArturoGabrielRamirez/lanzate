@@ -18,6 +18,8 @@ export const GUEST_ORDER_ERROR_MESSAGES = {
   STORE_PENDING_DELETION: 'errors.guestOrder.storePendingDeletion',
   STOREFRONT_CLOSED: 'errors.guestOrder.storefrontClosed',
   GUEST_CHECKOUT_DISABLED: 'errors.guestOrder.guestCheckoutDisabled',
+  // The signed-in checkout found no session at confirm time (it closed after the page opened)
+  SESSION_EXPIRED: 'errors.guestOrder.sessionExpired',
   MP_ORDER_NOT_PAYABLE: 'errors.guestOrder.mpOrderNotPayable',
   MP_ORDER_ALREADY_PAID: 'errors.guestOrder.mpOrderAlreadyPaid',
   MP_NOT_SELECTED: 'errors.guestOrder.mpNotSelected',

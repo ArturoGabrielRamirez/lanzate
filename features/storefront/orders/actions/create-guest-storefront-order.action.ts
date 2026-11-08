@@ -7,12 +7,20 @@
  * Validates input with checkoutGuestOrderSchema, then delegates to the
  * existing createStorefrontOrderService with userId = null.
  *
+ * The checkout picks this action when there was no session as the page
+ * opened, or after the buyer chose "Seguir como invitado" because their
+ * session closed. If the buyer signed in since (another tab), the order goes
+ * to that account, like the signed-in action would do. If reading the
+ * session fails, it stays a guest order: never break the public checkout.
+ *
  * The clientReferenceId (UUID v4 generated in the browser) enables idempotency
  * on network retries — re-submitting with the same ID returns the original order.
  */
 
 import { checkBotId } from 'botid/server'
 
+import { getUserBySupabaseId } from '@/features/auth/data/getUserBySupabaseId.data'
+import { getAuthUser } from '@/features/auth/utils/getAuthUser'
 import type { ServerResponse } from '@/features/global/types'
 import { actionWrapper } from '@/features/global/utils/action-wrapper'
 import { formatError, formatSuccess } from '@/features/global/utils/format-response'
@@ -54,9 +62,12 @@ export async function createGuestStorefrontOrderAction(
       }
     }
 
+    // Signed in since the page opened (another tab): the order is theirs
+    const userId = await findSessionUserId()
+
     let result: CreateStorefrontOrderResult
     try {
-      result = await createStorefrontOrderService(null, {
+      result = await createStorefrontOrderService(userId, {
         storeId: validated.storeId,
         branchId: validated.branchId,
         items: validated.items as StorefrontOrderItemInput[],
@@ -84,13 +95,25 @@ export async function createGuestStorefrontOrderAction(
         payload: {
           orderId: result.orderId,
           orderNumber: String(result.saleNumber),
-          channel: 'GUEST',
+          channel: userId ? 'STOREFRONT' : 'GUEST',
           total: result.total,
         },
         permission: 'can_update_orders',
+        ...(userId ? { excludeUserId: userId } : {}),
       })
     }
 
     return formatSuccess(GUEST_ORDER_SUCCESS_MESSAGES.GUEST_ORDER_CREATED, { orderId: result.orderId })
   })
+}
+
+/** The session's user id, or null without a session or when it can't be read. */
+async function findSessionUserId(): Promise<string | null> {
+  try {
+    const authUser = await getAuthUser()
+    if (!authUser) return null
+    return (await getUserBySupabaseId(authUser.id)).id
+  } catch {
+    return null
+  }
 }

@@ -30,6 +30,7 @@ import { CheckoutCustomerInfoSection } from '@/features/storefront/components/ch
 import { CheckoutDeliveryAddressSection } from '@/features/storefront/components/checkout-delivery-address-section'
 import { CheckoutOrderSummary } from '@/features/storefront/components/checkout-order-summary'
 import { CheckoutPaymentSection } from '@/features/storefront/components/checkout-payment-section'
+import { CheckoutSessionNotice } from '@/features/storefront/components/checkout-session-notice'
 import { CheckoutStepCard } from '@/features/storefront/components/checkout-step-card'
 import { STOREFRONT_PRODUCTS_ROUTE } from '@/features/storefront/constants'
 import { useCart } from '@/features/storefront/context/cart-context'
@@ -43,6 +44,8 @@ import type { CheckoutUiValues } from '@/features/storefront/orders/schemas/chec
 import type { CreateStorefrontOrderInput } from '@/features/storefront/orders/types/create-storefront-order.types'
 import type { CheckoutFormProps } from '@/features/storefront/types/checkout.types'
 import type { StorefrontBranch, StorefrontPaymentMethod } from '@/features/storefront/types/storefront-branches.types'
+import { resolveCheckoutSessionOutcome } from '@/features/storefront/utils/checkout-session-outcome'
+import type { CheckoutSessionOutcome } from '@/features/storefront/utils/checkout-session-outcome'
 import { buildStorefrontCheckoutTotals } from '@/features/storefront/utils/checkout-totals'
 import { resolveCheckoutBranchSelection } from '@/features/storefront/utils/resolve-checkout-branch-selection'
 import { Link } from '@/i18n/navigation'
@@ -70,11 +73,13 @@ function buildFulfillmentInput(values: CheckoutUiValues) {
 
 /**
  * Creates the order via the authenticated action (real userId, no claiming
- * needed later) when the buyer has a session, falling back to the anonymous
- * guest action otherwise. Both actions accept the same input shape.
+ * needed later) when the buyer had a session as the page opened, and via the
+ * guest action otherwise — or once that session turned out to be closed and
+ * the buyer chose to continue as a guest. Both accept the same input (same
+ * schema), and the guest action still uses a session started meanwhile.
  */
-function submitOrder(isAuthenticated: boolean, input: CreateStorefrontOrderInput) {
-  return isAuthenticated
+function submitOrder(signedIn: boolean, input: CreateStorefrontOrderInput) {
+  return signedIn
     ? createStorefrontOrderAction(input)
     : createGuestStorefrontOrderAction(input)
 }
@@ -110,6 +115,13 @@ export function CheckoutForm({
   const [methodsLoading, setMethodsLoading] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
   const [branchSelectionChanged, setBranchSelectionChanged] = useState(false)
+  // Session closed after the page opened, or the store asks for an account:
+  // shown instead of the plain error, with its own buttons
+  const [sessionNotice, setSessionNotice] = useState<CheckoutSessionOutcome | null>(null)
+  // Which action creates the order: starts from the session the page saw,
+  // turns to the guest one once that session is found closed. A ref, so the
+  // "Seguir como invitado" retry reads it right away (only handlers read it).
+  const signedInSubmitRef = useRef(isAuthenticated)
 
   // Read by the branch-loading effect without re-running it on every choice
   const selectionRef = useRef({ branchId: selectedBranchId, fulfillmentType: selectedFulfillmentType })
@@ -186,12 +198,36 @@ export function CheckoutForm({
     }))
   }
 
+  /** The order as sent — the same for the first try and a guest retry (same clientReferenceId). */
+  function buildOrderInput(values: CheckoutUiValues, method: StorefrontPaymentMethod): CreateStorefrontOrderInput {
+    return {
+      storeId,
+      branchId: values.branchId,
+      items: buildOrderItems(),
+      fulfillment: buildFulfillmentInput(values),
+      customerName: values.customerName,
+      customerEmail: values.customerEmail,
+      customerPhone: values.customerPhone,
+      clientReferenceId,
+      expectedTotal: checkoutTotals.total,
+      expectedSurchargeTotal: surchargeFor(method),
+      paymentMethodId: method.id,
+    }
+  }
+
   /**
    * Shows the error and refreshes what went stale so the summary updates: the
    * cart prices when they changed, the branch's payment methods when a method
    * was turned off or its surcharge changed (M22).
    */
   function handleOrderError(message: string, messageValues?: Record<string, string | number | Date>) {
+    const sessionOutcome = resolveCheckoutSessionOutcome(message, { allowGuestCheckout })
+    if (sessionOutcome) {
+      // Nothing was created: the next try goes through the guest action
+      signedInSubmitRef.current = false
+      setSessionNotice(sessionOutcome)
+      return
+    }
     setSubmitError(
       translateMessageKey(message, tGlobal, tGlobal('global.errors.unexpected'), messageValues)
     )
@@ -305,19 +341,7 @@ export function CheckoutForm({
 
     startTransition(async () => {
       setSubmitError(null)
-      const result = await submitOrder(isAuthenticated, {
-        storeId,
-        branchId: values.branchId,
-        items: buildOrderItems(),
-        fulfillment: buildFulfillmentInput(values),
-        customerName: values.customerName,
-        customerEmail: values.customerEmail,
-        customerPhone: values.customerPhone,
-        clientReferenceId,
-        expectedTotal: checkoutTotals.total,
-        expectedSurchargeTotal: surchargeFor(selectedMethod),
-        paymentMethodId: selectedMethod.id,
-      })
+      const result = await submitOrder(signedInSubmitRef.current, buildOrderInput(values, selectedMethod))
       if (result.hasError) {
         handleOrderError(result.message, result.messageValues)
         return
@@ -330,19 +354,7 @@ export function CheckoutForm({
   function handleMpSubmit(values: CheckoutUiValues, selectedMethod: StorefrontPaymentMethod) {
     startTransition(async () => {
       setSubmitError(null)
-      const result = await submitOrder(isAuthenticated, {
-        storeId,
-        branchId: values.branchId,
-        items: buildOrderItems(),
-        fulfillment: buildFulfillmentInput(values),
-        customerName: values.customerName,
-        customerEmail: values.customerEmail,
-        customerPhone: values.customerPhone,
-        clientReferenceId,
-        expectedTotal: checkoutTotals.total,
-        expectedSurchargeTotal: surchargeFor(selectedMethod),
-        paymentMethodId: selectedMethod.id,
-      })
+      const result = await submitOrder(signedInSubmitRef.current, buildOrderInput(values, selectedMethod))
       if (result.hasError) {
         handleOrderError(result.message, result.messageValues)
         return
@@ -358,6 +370,16 @@ export function CheckoutForm({
       }
       router.push(`/s/${subdomain}/orders/${orderId}`)
     })
+  }
+
+  // ── "Seguir como invitado" — the terms are already accepted: validate what
+  // the form holds now (the buyer may have edited it) and send it as a guest ─
+  function handleContinueAsGuest() {
+    void handleSubmit((values) => {
+      pendingValuesRef.current = values
+      setSessionNotice(null)
+      executeOrderCreation(values)
+    })()
   }
 
   // ── Confirmation dialog — accept handler ────────────────────────────────────
@@ -501,6 +523,15 @@ export function CheckoutForm({
             />
           </CheckoutStepCard>
 
+          {sessionNotice && (
+            <CheckoutSessionNotice
+              kind={sessionNotice}
+              subdomain={subdomain}
+              onContinueAsGuest={handleContinueAsGuest}
+              disabled={isPending}
+            />
+          )}
+
           {submitError && (
             <div className="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">
               {submitError}
@@ -515,7 +546,8 @@ export function CheckoutForm({
             </p>
           )}
 
-          {selectedPaymentMethodId && (
+          {/* Hidden while a session notice is up: the buyer picks one of its buttons */}
+          {selectedPaymentMethodId && !sessionNotice && (
             <Button
               type="submit"
               size="lg"

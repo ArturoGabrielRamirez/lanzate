@@ -945,6 +945,7 @@
       "storePendingDeletion": "This store can't accept new orders right now.",
       "storefrontClosed": "The online store is closed for now.",
       "guestCheckoutDisabled": "This store asks you to sign in to buy.",
+      "sessionExpired": "Your session ended. Sign in again or continue as a guest.",
       "mpOrderNotPayable": "This order can no longer be paid with Mercado Pago.",
       "mpOrderAlreadyPaid": "This order is already paid.",
       "mpNotSelected": "This order isn't paid with Mercado Pago.",
@@ -6002,6 +6003,13 @@
         "description": "Sign in or create an account and you'll be back here with your cart.",
         "login": "Sign in",
         "signup": "Create account"
+      },
+      "sessionNotice": {
+        "expiredTitle": "Your session ended",
+        "expiredGuestDescription": "You can continue as a guest, or sign in again so the order goes to your account. If you continue as a guest, you can move it to your account next time you sign in, if you used the same email.",
+        "expiredAccountRequiredDescription": "This store asks for an account to buy. Sign in again: your cart is waiting, but you'll need to fill in your details again.",
+        "continueAsGuest": "Continue as a guest",
+        "login": "Sign in again"
       }
     },
     "orderTracking": {
