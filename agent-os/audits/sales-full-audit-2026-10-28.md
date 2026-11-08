@@ -89,7 +89,7 @@ Los bajos son una línea cada uno y empiezan con el ícono de su estado.
 | 🔴 Críticos (C1-C5) | 5 | — | — | — |
 | 🟠 Altos (A1-A10, A1-MP) | 11 | — | — | — |
 | 🟡 Medios (M1-M32) | 32 | — | — | — |
-| ⚪ Bajos | 16 | 1 | 17 | 1 📌, 2 ⏸️ |
+| ⚪ Bajos | 17 | 1 | 18 | 1 📌, 2 ⏸️ |
 | Decisiones (D1-D9) | 9 | — | 0 | — |
 
 **Cuenta corriente (fiado) está pausada desde el 2026-10-30:** no hay lista de clientes a los que el local les fía, y no hace falta para salir a vender. Está oculta en todas las pantallas y el servidor la rechaza; el código queda, y se vuelve a prender con `ACCOUNT_PAYMENT_AVAILABLE` en `features/sales/constants/payment-methods.ts`. Esta auditoría no la toma en cuenta mientras esté pausada (⏸️).
@@ -99,7 +99,7 @@ Los bajos son una línea cada uno y empiezan con el ícono de su estado.
 | Punto | Qué falta |
 |---|---|
 | M5, M21, M29 | ⏳ Limpieza: sacar `QUOTE` y sus columnas del schema; garantía en la base del `@@unique` de medios de pago; `validateFulfillmentSubStatus` sin uso. |
-| Bajos | 17 pendientes (6 son hallazgos nuevos del 2026-11-07, al cerrar "borrar una variante deja lotes huérfanos", y 1 al cerrar los límites de cantidad). Ver la sección de bajos. |
+| Bajos | 18 pendientes (6 son hallazgos nuevos del 2026-11-07, al cerrar "borrar una variante deja lotes huérfanos", 1 al cerrar los límites de cantidad y 2 al cerrar el deadlock entre aprobar un lote y vender). Ver la sección de bajos. |
 
 ### Qué queda: probar
 
@@ -1049,7 +1049,9 @@ Cada línea empieza con su estado. "Verificado 2026-10-31" quiere decir que se v
 - ⏳ **Hallazgo (2026-11-07):** archivar un producto (con ventas) deja sus lotes con unidades en Vencimientos y en las alertas (`get-products-with-expiry-tracking.data.ts` y `classify-store-batch-alerts.service.ts` no miran el estado del producto), sin poder venderse.
 - ⏳ **Hallazgo (2026-11-07):** `create-batch.service.ts` comprueba `deletedAt` de la variante sin candado: un lote que se carga justo mientras se archiva la variante puede quedar en una variante archivada. Raro; el borrado real ya no tiene el problema (con el candado nuevo, el lote falla por FK).
 - ✅ Un producto con vencimiento y variante con stock ilimitado tiene los lotes congelados. *Resuelto con M14 (2026-10-30):* una variante con unidades ya no puede pasar a ilimitada, y una que es ilimitada no tiene lotes.
-- ⏳ Puede haber un deadlock entre aprobar un lote y vender (se reintenta, no corrompe datos). *No se volvió a revisar el 2026-10-31.*
+- ✅ **Hecho (2026-11-07):** podía haber un deadlock entre aprobar un lote y vender. Ya no: desde A10 la aprobación bloquea la fila de stock (variante × sucursal) antes de tocar el lote y el reporte, igual que la venta, así que las dos se ordenan sobre esa fila y no se esperan una a la otra. Tampoco era cierto que "se reintenta": ni la aprobación ni la venta del POS reintentan; si pasaba, el usuario veía un error y repetía a mano. Sin cambio de código; lo fijan un test unitario del orden de bloqueo para los cinco tipos de reporte (`approve-batch-adjustment-lock-order.test.ts`) y un `*.dbtest.ts` (orden determinístico contra Postgres y carrera aprobación + venta de dos variantes) que queda listo para cuando haya base de pruebas. Plan: [`sales-bajo-batch-approval-deadlock.md`](sales-bajo-batch-approval-deadlock.md). Prueba manual: sección LA.
+- ⏳ **Hallazgo (2026-11-07):** aprobar un reporte de lote, cargar un lote, resolver un reclamo al proveedor, declarar stock sin lote o igualar stock a lotes **a la vez que se transfiere stock de esa variante entre sucursales o se cierra la sucursal** sí puede trabarse (deadlock). La transferencia (`transfer-inventory.data.ts`) y el cierre de sucursal (`delete-branch.service.ts`, `transfer-main-and-delete-branch.service.ts`) bloquean primero la sucursal `FOR UPDATE` y después el stock; las operaciones de lotes bloquean el stock (`lockBatchStockRowData`) y después, al insertar el movimiento o un lote nuevo, Postgres pide la sucursal `FOR KEY SHARE` por la clave foránea. Mismo patrón en cancelar y devolver (`restock-order-inventory.data.ts`), cobrar después o entregar sin cobrar y el ajuste manual de stock (`adjust-inventory.data.ts`). La venta nueva del POS y de la tienda no: toma su sucursal `FOR SHARE` al empezar. Raro y no corrompe datos (Postgres cancela una de las dos y el usuario repite). Detalle y arreglo posible (tomar la sucursal `FOR SHARE` en `lockBatchStockRowData`, como la venta): [`sales-bajo-batch-approval-deadlock.md`](sales-bajo-batch-approval-deadlock.md), "Hallazgo nuevo".
+- ⏳ **Hallazgo (2026-11-07):** la aprobación de un reporte de lote (`approve-batch-adjustment.service.ts`) y la resolución de un reclamo al proveedor (`resolve-batch-hold.service.ts`) toman la variante y la sucursal del lote, y comprueban que la sucursal no esté cerrada, con una lectura de **afuera** de la transacción. Si la sucursal se cierra con transferencia justo en ese momento, el lote ya pasó a la sucursal de destino pero se mueve el stock de la vieja: el lote queda en 0 y el stock del destino no baja (queda como "stock sin lote"). Muy raro. Detalle: [`sales-bajo-batch-approval-deadlock.md`](sales-bajo-batch-approval-deadlock.md).
 
 **Medios de pago**
 - ✅ La devolución por la API de Mercado Pago admite una sola por orden, devuelve siempre el total y puede duplicarse con doble clic. *Resuelto con A1-MP (2026-10-31):* parciales, varias por pago, con clave de idempotencia; el segundo clic recibe "ya hay una devolución en curso".
@@ -1205,7 +1207,7 @@ Antes **no**: ganaba la que deja el precio más bajo (`compute-effective-price.t
 > 5. ✅ **Bloque 3, reservas y concurrencia:** C4 (vencimiento de reservas), M1, M2, M4, M23 y límite de pedidos o captcha (`sales-block3-reservations-and-abuse.md`). 🧪 Falta la prueba manual.
 > 6. ✅ **Lotes:** A7, A8, A9 y A10, y después M9-M14. 🧪 Falta la prueba manual.
 > 7. ✅ **A1-MP, devoluciones parciales por Mercado Pago** (agregado 2026-10-31): fases 1, 2 y 3. 🧪 Falta la prueba manual y en sandbox.
-> 8. ⏳ **El resto**, por impacto en el negocio. Ya hechos: M3, M4 (resto, 2026-11-04), M5-M8, M15-M17, M20-M22, M25, M27-M32, D5, D6, D7, D9, M29 (resto, 2026-11-03 y 2026-11-04) y, de los bajos, los snapshots de la línea de la orden, el registro de actividad con `fireLog`, los montos reales en los eventos de pago y el `clientReferenceId` por HTTP (2026-11-05), el desempate entre lotes con el mismo vencimiento, el stock ilimitado por variante, la vuelta atrás de un pago cambiado a Mercado Pago, el tope de 9999 del stock ilimitado, los lotes que quedaban sueltos al borrar una variante y los límites de cantidad, de líneas y del total (2026-11-07). Quedan los bajos (ver "Qué queda" en el Tablero).
+> 8. ⏳ **El resto**, por impacto en el negocio. Ya hechos: M3, M4 (resto, 2026-11-04), M5-M8, M15-M17, M20-M22, M25, M27-M32, D5, D6, D7, D9, M29 (resto, 2026-11-03 y 2026-11-04) y, de los bajos, los snapshots de la línea de la orden, el registro de actividad con `fireLog`, los montos reales en los eventos de pago y el `clientReferenceId` por HTTP (2026-11-05), el desempate entre lotes con el mismo vencimiento, el stock ilimitado por variante, la vuelta atrás de un pago cambiado a Mercado Pago, el tope de 9999 del stock ilimitado, los lotes que quedaban sueltos al borrar una variante, los límites de cantidad, de líneas y del total y el deadlock entre aprobar un lote y vender (2026-11-07). Quedan los bajos (ver "Qué queda" en el Tablero).
 
 Lista original (2026-10-28):
 

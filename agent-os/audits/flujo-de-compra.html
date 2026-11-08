@@ -736,7 +736,7 @@ VIEWS.nucleo = {
     N("c_lots","step","Descuenta stock y lotes","both",["lotes","stock"],{
       s:"Un UPDATE para todo el stock y un movimiento SALE_DEDUCT por línea. Si el producto controla vencimiento: primero los lotes buenos que vencen antes, después el stock sin lote, al final los vencidos; nunca lotes en reclamo o en revisión, ni las unidades buenas que cubren reservas de otros. Se anota qué lote salió para cada línea.",
       f:["features/product-expiry/utils/plan-batch-movements.ts"],
-      a:["✅ M9","✅ A10","✅ Bajo: desempate entre lotes con la misma fecha (primero el recibido antes, 2026-11-07)"], p:["⏳ Bajo: puede haber un deadlock entre aprobar un lote y vender (se reintenta)"]}),
+      a:["✅ M9","✅ A10","✅ Bajo: desempate entre lotes con la misma fecha (primero el recibido antes, 2026-11-07)","✅ Bajo: aprobar un lote y vender ya no se traban (desde A10, revisado 2026-11-07)"]}),
     N("c_complete","dec","¿Pagado y retiro de mostrador?","both",["entrega"],{s:"maybeCompleteOrderLifecycle: si está pagada y todas las entregas completas → COMPLETED; si no, sigue OPEN.", f:["features/sales/data/maybe-complete-order-lifecycle.data.ts"]}),
     N("c_reserve","step","Reservar: valida lo disponible por variante y aparta","both",["stock"],{
       s:"Suma por variante antes de validar (M1), bloquea en orden y crea InventoryReservation. Online: vence según el medio elegido. Seña del POS: sin vencimiento. Sin conexión: aparta lo que hay y avisa.",

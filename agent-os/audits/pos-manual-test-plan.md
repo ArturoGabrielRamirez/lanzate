@@ -1308,6 +1308,20 @@ El POS suma de a una unidad, así que los topes (10.000 unidades en una línea, 
 | OL.1 | Venta normal sin cambios | En el POS, vendé 3 unidades de "Producto L", y hacé también una seña | Las dos se crean como siempre | |
 | OL.2 | El carrito de la tienda sigue igual | En la tienda, sumá unidades de un producto hasta el tope | El botón "+" se frena en 99, como antes, y el pedido se crea | |
 
+## Auditoría 2026-10-28 · Bajo "deadlock entre aprobar un lote y vender" — Aprobar un reporte mientras se vende
+
+Detalle: `agent-os/audits/sales-bajo-batch-approval-deadlock.md`.
+
+**Qué se revisó:** antes de A10 la aprobación de un reporte de lote cambiaba el lote y después bloqueaba el stock; la venta hace al revés, así que las dos podían esperarse una a la otra. Desde A10 la aprobación bloquea primero el stock, igual que la venta. No hubo cambio de código: lo fijan los tests. Es una **prueba de humo**: la ventana de un deadlock dura milisegundos y no se reproduce a mano; lo que se prueba es que hacer las dos cosas a la vez sigue andando y deja el stock bien.
+
+**Preparación:** un producto con control de vencimientos ("Yogur LA") en la Sucursal 1 con dos lotes: **A** de 3 unidades que vence pronto y **B** de 5 que vence más tarde (stock 8). Dos pestañas: una en Vencimientos y otra en el POS con 1 unidad de "Yogur LA" en el carrito, lista para cobrar en efectivo.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| LA.1 | Pérdida total mientras se cobra | Reportá el lote **A** como "Pérdida total". Con el reporte pendiente, aprobalo en una pestaña y cobrá en la otra lo más juntos que puedas | Las dos terminan sin error. La venta sale de **B** (A está en revisión). Al final A en 0, B en 4 y el stock de la variante en 4 (igual a la suma de lotes) | |
+| LA.2 | Renovación mientras se cobra | Con lotes nuevos como en la preparación, reportá **A** como "Renovado" y, al aprobar, poné 2 unidades nuevas; cobrá 1 unidad en la otra pestaña a la vez | Las dos terminan sin error. A en 0, aparece el lote renovado (código con `-R`) con 2, B en 4, y el stock en 6 | |
+| LA.3 | Si algo falla | Si alguna de las dos muestra un error técnico (no un mensaje de negocio), anotá cuál y el texto | No debería pasar. Si pasa, repetir funciona y no queda nada a medias (stock = suma de lotes) | |
+
 ---
 
 ## Cruce POS ↔ tienda online
