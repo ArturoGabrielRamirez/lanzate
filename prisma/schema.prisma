@@ -1424,6 +1424,11 @@ model OrderPayment {
 
   method   OrderPaymentMethod
   provider OrderPaymentProvider? // cuando method=MERCADOPAGO
+  // Custom "Otro" method this payment used (BranchPaymentMethod.customKey) and
+  // a copy of its name when charged; null for standard methods and old payments
+  // (sales-bajo-custom-method-surcharge.md).
+  customKey   String? @map("custom_key")
+  methodLabel String? @map("method_label")
 
   status   OrderPaymentTxnStatus
   amount   Decimal               @db.Decimal(10, 2)

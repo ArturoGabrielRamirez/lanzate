@@ -75,7 +75,7 @@ export interface SurchargeConfig {
   value: number
 }
 
-/** Surcharge per payment method (OrderPaymentMethod); missing = no surcharge. */
+/** Surcharge per payment method, keyed by paymentMethodKey (customKey ?? method); missing = no surcharge. */
 export type SurchargeConfigByMethod = Partial<Record<string, SurchargeConfig>>
 
 /** The BranchPaymentMethod fields the surcharge rule reads. */
@@ -90,7 +90,7 @@ export interface BranchMethodSurchargeSource {
 export interface AllocatePaymentSurchargesInput {
   /** What the sale costs without surcharges (computeOrderTotals total, or the balance left). */
   base: number
-  payments: Array<{ method: string; amount: number }>
+  payments: Array<{ method: string; customKey?: string | null; amount: number }>
   surcharges: SurchargeConfigByMethod
 }
 

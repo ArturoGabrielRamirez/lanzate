@@ -5,6 +5,7 @@ import type {
   ValidatePosPaymentsInput,
   ValidatePosPaymentsResult,
 } from '@/features/sales/types/pos-order-rules.types'
+import { paymentMethodKey } from '@/features/sales/utils/payment-method-key'
 import { netCents, surchargeCents } from '@/features/sales/utils/payment-surcharge'
 import { PosOrderError } from '@/features/sales/utils/pos-order-error'
 
@@ -18,6 +19,7 @@ const MODES_WITH_PAYMENT = ['PAID', 'RESERVED', 'PREORDER']
  * - RESERVED / PREORDER: partial payments allowed, but never above the total.
  * - Payment-method surcharges (point 14): each row covers its amount minus its
  *   method's surcharge (netOfAmount) and keeps that surcharge as surchargeAmount.
+ *   A custom "Otro" method surcharges its own (keyed by its customKey).
  *   `total` is the sale without surcharges; what covers it is the rows' net.
  * - Any excess must come from CASH rows: it is change. Non-cash rows are applied
  *   first; cash rows then cover what is left (first row first), are captured for
@@ -56,7 +58,7 @@ export function validatePosPayments({
   payments.forEach((p, index) => {
     if (p.method === 'CASH') return
     const amount = toCents(p.amount)
-    const net = netCents(amount, surcharges[p.method])
+    const net = netCents(amount, surcharges[paymentMethodKey(p)])
     remaining -= net
     surchargeTotalCents += amount - net
     validated[index] = withSurcharge({ ...p }, amount - net)

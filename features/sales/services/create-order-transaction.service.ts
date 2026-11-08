@@ -27,6 +27,7 @@ import { checkPaymentMethodsAllowed } from '@/features/sales/utils/check-payment
 import { createOrderEventData } from '@/features/sales/utils/create-order-event-data'
 import { detectPriceChanges } from '@/features/sales/utils/detect-price-changes'
 import { getExpectedSaleEventIds } from '@/features/sales/utils/get-expected-sale-event-ids'
+import { labelCustomPayments } from '@/features/sales/utils/label-custom-payments'
 import { buildLineCampaigns } from '@/features/sales/utils/line-campaigns'
 import { surchargeForBase } from '@/features/sales/utils/payment-surcharge'
 import { PosOrderError } from '@/features/sales/utils/pos-order-error'
@@ -314,6 +315,9 @@ export async function createOrderTransaction({
       const verified = mpVerification.verifiedById.get(p.mpPaymentId)
       return verified ? { ...p, ...verified } : { ...p, mpPaymentId: undefined }
     })
+    // Each custom "Otro" payment keeps which one it was and its name
+    // (sales-bajo-custom-method-surcharge.md)
+    paymentResult.payments = labelCustomPayments(paymentResult.payments, context.branchMethods)
 
     if (
       moment.offline &&
@@ -350,6 +354,8 @@ export async function createOrderTransaction({
       branchMethods: context.branchMethods,
       fiadoEnabled: context.settings.fiadoEnabled,
       multiplePaymentsEnabled: context.settings.multiplePaymentsEnabled,
+      // A sale queued before the POS sent the custom method's key (decision 5)
+      allowUnkeyedOther: moment.offline,
     })
     if (offendingMethod) {
       if (!moment.offline) {

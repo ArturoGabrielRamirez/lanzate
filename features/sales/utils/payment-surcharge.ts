@@ -5,6 +5,7 @@ import type {
   SurchargeConfig,
   SurchargeConfigByMethod,
 } from '@/features/sales/types/order-totals.types'
+import { paymentMethodKey } from '@/features/sales/utils/payment-method-key'
 
 /**
  * Payment Surcharge
@@ -48,16 +49,16 @@ export function netOfAmount(amount: number, config: SurchargeConfig | null | und
 }
 
 /**
- * Surcharge of each method from the branch configuration: standard methods
- * (no customKey) that are enabled and have a surcharge. Custom "Otro" methods
- * are not told apart by the POS yet, so they don't surcharge (see the plan).
+ * Surcharge of each method from the branch configuration: the enabled methods
+ * with a surcharge, keyed by paymentMethodKey — a custom "Otro" method by its
+ * customKey, so each one surcharges its own (sales-bajo-custom-method-surcharge.md).
  */
 export function buildSurchargeConfigs(methods: BranchMethodSurchargeSource[]): SurchargeConfigByMethod {
   const configs: SurchargeConfigByMethod = {}
   for (const m of methods) {
     const value = Number(m.surchargeValue)
-    if (m.customKey || !m.isEnabled || !(value > 0)) continue
-    configs[m.method] = { type: m.surchargeType, value }
+    if (!m.isEnabled || !(value > 0)) continue
+    configs[paymentMethodKey(m)] = { type: m.surchargeType, value }
   }
   return configs
 }
@@ -72,7 +73,7 @@ export function allocatePaymentSurcharges({ base, payments, surcharges }: Alloca
   let covered = 0
   const rows = payments.map((p) => {
     const amount = toCents(p.amount)
-    const net = netCents(amount, surcharges[p.method])
+    const net = netCents(amount, surcharges[paymentMethodKey(p)])
     surchargeTotal += amount - net
     covered += net
     return { surcharge: fromCents(amount - net), net: fromCents(net) }

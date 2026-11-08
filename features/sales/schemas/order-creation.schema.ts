@@ -113,6 +113,17 @@ export const posOrderSchema = yup.object({
           .mixed<typeof PAYMENT_METHODS[number]>()
           .oneOf(PAYMENT_METHODS, ORDER_VALIDATION_MESSAGES.PAYMENT_METHOD_INVALID)
           .required(),
+        // A custom "Otro" method: its key, and the name the POS showed
+        // (sales-bajo-custom-method-surcharge.md). Only with OTHER.
+        customKey: yup
+          .string()
+          .trim()
+          .max(64)
+          .optional()
+          .test('custom-key-other-only', ORDER_VALIDATION_MESSAGES.PAYMENT_METHOD_INVALID, function (value) {
+            return !value || this.parent.method === 'OTHER'
+          }),
+        customLabel: yup.string().trim().max(50).optional(),
         amount: yup
           .number()
           .min(0.01, ORDER_VALIDATION_MESSAGES.PAYMENT_AMOUNT_MIN)
