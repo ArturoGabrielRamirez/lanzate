@@ -91,11 +91,7 @@ function ProfileActivityTab({ userId, isOwner, showActivity }: ProfileActivityTa
   return (
     <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
       {entries.map((entry) => (
-        <ActivityLogCardDefault
-          key={entry.id}
-          entry={entry}
-          subdomain=""
-        />
+        <ActivityLogCardDefault key={entry.id} entry={entry} />
       ))}
     </div>
   );

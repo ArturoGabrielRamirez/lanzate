@@ -18,6 +18,19 @@ describe('getActivityDetail', () => {
     });
   });
 
+  it('reads a stock adjustment saved without reason as one that does not need it', () => {
+    const metadata = { detail: { key: 'inventoryAdjusted', params: { delta: '+20', quantity: 70 } } };
+    expect(getActivityDetail(null, metadata)).toEqual({
+      key: 'inventoryAdjustedWithoutReason',
+      params: { delta: '+20', quantity: 70 },
+    });
+  });
+
+  it('keeps a stock adjustment that has its reason', () => {
+    const metadata = { detail: { key: 'inventoryAdjusted', params: { delta: '+20', reason: 'STOCK_RECEIVED' } } };
+    expect(getActivityDetail(null, metadata)?.key).toBe('inventoryAdjusted');
+  });
+
   it('maps a known legacy sentence to its key', () => {
     expect(getActivityDetail('Order created via POS', null)).toEqual({ key: 'orderCreatedViaPos' });
   });

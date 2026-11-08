@@ -17,7 +17,13 @@ export function getStoredEntityName(metadata: unknown): string | null {
  */
 export function getActivityDetail(details: string | null, metadata: unknown): ActivityDetail | null {
   if (isRecord(metadata) && isRecord(metadata.detail) && typeof metadata.detail.key === 'string') {
-    return metadata.detail as unknown as ActivityDetail;
+    const detail = metadata.detail as unknown as ActivityDetail;
+    // The first stock adjustments were saved with `delta` and `quantity` but no `reason`; the text of the
+    // current key needs the reason, and without it the translation fails and the card breaks.
+    if (detail.key === 'inventoryAdjusted' && detail.params?.reason === undefined) {
+      return { key: 'inventoryAdjustedWithoutReason', params: detail.params };
+    }
+    return detail;
   }
   const legacyKey = details ? LEGACY_DETAIL_KEYS[details] : undefined;
   if (legacyKey) return { key: legacyKey };

@@ -6838,6 +6838,7 @@
       "inventorySet": "Stock set to {quantity}",
       "inventoryTransferred": "Transferred {quantity} units",
       "inventoryAdjusted": "Stock adjustment ({delta} units). Reason: {reason, select, STOCK_RECEIVED {Stock received} COUNT_CORRECTION {Count correction} DAMAGE_OR_LOSS {Damage or loss} other {Other}}",
+      "inventoryAdjustedWithoutReason": "Stock adjustment ({delta} units)",
       "inventoryAdjustedWithNote": "Stock adjustment ({delta} units). Reason: {reason, select, STOCK_RECEIVED {Stock received} COUNT_CORRECTION {Count correction} DAMAGE_OR_LOSS {Damage or loss} other {Other}}. Note: {note}",
       "bulk_delete": "{count, plural, one {# product deleted} other {# products deleted}}",
       "bulk_archive": "{count, plural, one {# product archived} other {# products archived}}",
