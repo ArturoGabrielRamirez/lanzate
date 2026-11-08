@@ -134,7 +134,6 @@ export function mapProductToFormState(product: ProductForEdit): CreateProductFor
         fileName: digitalProduct.fileName,
         fileType: digitalProduct.fileType,
         fileSize: digitalProduct.fileSize,
-        expirationDate: digitalProduct.expirationDate ?? null,
         downloadLimit: digitalProduct.downloadLimit ?? null,
       }
     : null;

@@ -163,7 +163,6 @@ export interface VariantInput {
   fileName?: string;
   fileType?: string;
   fileSize?: number;
-  expirationDate?: Date;
   downloadLimit?: number;
 }
 
@@ -188,7 +187,6 @@ export interface DigitalProductInput {
   fileName: string;
   fileType: string;
   fileSize: number;
-  expirationDate?: Date;
   downloadLimit?: number;
 }
 
@@ -375,22 +373,6 @@ export interface CreateBundleDataInput extends CreateBundleInput {
 
 export interface UpdateBundleInput extends CreateBundleInput {
   id: string;
-}
-
-/**
- * Digital Product Types
- */
-
-export interface GetDownloadUrlInput {
-  productId: string;
-  orderItemId: string;
-}
-
-export interface DownloadUrlResponse {
-  downloadUrl: string;
-  fileName: string;
-  fileSize: number;
-  downloadsRemaining?: number;
 }
 
 export interface DeleteVariantResult {

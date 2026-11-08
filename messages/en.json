@@ -4443,8 +4443,6 @@
       "bundleCreated": "Bundle created successfully",
       "bundleUpdated": "Bundle updated successfully",
       "bundleDeleted": "Bundle deleted successfully",
-      "downloadStarted": "Download started",
-      "downloadUrlGenerated": "Download link generated successfully",
       "imageUploaded": "Image uploaded successfully",
       "imageDeleted": "Image deleted successfully",
       "imagesReordered": "Images reordered successfully",
@@ -4459,7 +4457,6 @@
       "reviewsFetched": "Reviews loaded successfully",
       "bundlesFetched": "Bundles loaded successfully",
       "inventoryFetched": "Inventory loaded successfully",
-      "downloadUrlFetched": "Download link loaded successfully",
       "scanIdentified": "Product identified successfully",
       "aiGenerated": "Product generated successfully",
       "branchStockFetched": "Branch stock fetched"
@@ -4509,10 +4506,6 @@
       "bundleMinProducts": "A bundle must contain at least 2 products",
       "bundleProductNotFound": "One or more bundle products not found",
       "bundleVariantInvalid": "One or more selected variants are invalid for the chosen products",
-      "downloadExpired": "This download link has expired",
-      "downloadLimitReached": "Download limit reached for this product",
-      "downloadNotAvailable": "Download is not available",
-      "digitalProductNotFound": "Digital product not found",
       "imageUploadFailed": "Failed to upload image",
       "imageDeleteFailed": "Failed to delete image",
       "imageNotFound": "Image not found",
@@ -4877,11 +4870,9 @@
           "fileTypePlaceholder": "PDF, ZIP, MP3...",
           "fileTypeTooltip": "e.g. PDF, ZIP, MP3, MP4",
           "fileSizeLabel": "File size",
-          "expirationDateLabel": "Expiration date (optional)",
-          "expirationDateTooltip": "After this date the download link will stop working.",
           "downloadLimitLabel": "Download limit (optional)",
           "downloadLimitPlaceholder": "Unlimited",
-          "downloadLimitDescription": "Maximum number of times the buyer can download the file."
+          "downloadLimitDescription": "Limits how many times the link we send the buyer works. If the buyer shares the file's real address, we can't control that."
         },
         "media": {
           "cameraTitle": "Take photo"
@@ -5252,10 +5243,9 @@
       "fileTypeLabel": "File type",
       "fileTypePlaceholder": "PDF, ZIP, MP3...",
       "fileSizeLabel": "File size",
-      "expirationDateLabel": "Expiration date",
       "downloadLimitLabel": "Download limit",
       "downloadLimitPlaceholder": "No limit",
-      "downloadLimitDescription": "Maximum number of times the buyer can download the file."
+      "downloadLimitDescription": "Limits how many times the link we send the buyer works. If the buyer shares the file's real address, we can't control that."
     },
     "categoriesCard": {
       "title": "Categories and tags",

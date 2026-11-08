@@ -34,4 +34,3 @@ export { scanProductService } from '@/features/products/services/scan-product.se
 export { aiCreateProductService } from '@/features/products/services/ai-create-product.service';
 
 // Digital product services
-export { getDownloadUrlService } from '@/features/products/services/get-download-url.service';

@@ -55,7 +55,6 @@ export async function getVariantForEditData(variantId: string): Promise<VariantF
     fileName: variant.fileName,
     fileType: variant.fileType,
     fileSize: variant.fileSize,
-    expirationDate: variant.expirationDate,
     downloadLimit: variant.downloadLimit,
   };
 }

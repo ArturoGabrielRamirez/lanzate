@@ -166,7 +166,6 @@ export async function duplicateFullProductData(
                     fileName: original.digitalProduct.fileName,
                     fileType: original.digitalProduct.fileType,
                     fileSize: original.digitalProduct.fileSize,
-                    expirationDate: original.digitalProduct.expirationDate,
                     downloadLimit: original.digitalProduct.downloadLimit,
                     downloadCount: 0,
                 },

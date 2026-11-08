@@ -81,7 +81,6 @@ export const getVariantAdminDetailData = cache(async function getVariantAdminDet
     fileName: variant.fileName,
     fileType: variant.fileType,
     fileSize: variant.fileSize,
-    expirationDate: variant.expirationDate,
     downloadLimit: variant.downloadLimit,
     isStockTracked: isStockTracked({ productTrackInventory: variant.product.trackInventory, variantTrackInventory: variant.trackInventory }),
     totalStock: variant.inventory.reduce((sum, inv) => sum + inv.quantity, 0),

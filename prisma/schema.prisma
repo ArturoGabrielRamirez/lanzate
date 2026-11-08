@@ -1331,6 +1331,7 @@ model OrderItem {
   reviews            ProductReview[]
   batchConsumptions  BatchConsumption[]
   refundItems        OrderRefundItem[]
+  digitalGrant       DigitalDownloadGrant?
 
   @@index([orderId])
   @@index([fulfillmentId])
@@ -1409,13 +1410,39 @@ model OrderFulfillment {
 
   // Relations
   order  Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  branch Branch      @relation(fields: [branchId], references: [id], onDelete: Cascade, name: "fulfillment_branch")
-  items  OrderItem[]
+  branch        Branch                 @relation(fields: [branchId], references: [id], onDelete: Cascade, name: "fulfillment_branch")
+  items         OrderItem[]
+  digitalGrants DigitalDownloadGrant[]
 
   @@index([orderId])
   @@index([type, status])
   @@index([branchId])
   @@map("order_fulfillments")
+}
+
+// One download permit per digital line of a released order (sales-digital-delivery-plan.md).
+// The buyer only ever gets the Lanzate URL built from `token`; the real file link is
+// resolved on each download from the variant (or the product's DigitalProduct), never
+// copied here, so a fixed link reaches buyers who already paid. downloadLimit is copied
+// at release time: changing the product's limit later doesn't change past purchases.
+model DigitalDownloadGrant {
+  id             String    @id @default(cuid())
+  token          String    @unique
+  orderItemId    String    @unique @map("order_item_id")
+  fulfillmentId  String    @map("fulfillment_id")
+  downloadLimit  Int?      @map("download_limit")
+  downloadCount  Int       @default(0) @map("download_count")
+  revokedAt      DateTime? @map("revoked_at")
+  emailSentAt    DateTime? @map("email_sent_at")
+  lastDownloadAt DateTime? @map("last_download_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  orderItem   OrderItem        @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+  fulfillment OrderFulfillment @relation(fields: [fulfillmentId], references: [id], onDelete: Cascade)
+
+  @@index([fulfillmentId])
+  @@map("digital_download_grants")
 }
 
 model OrderPayment {

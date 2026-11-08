@@ -17,7 +17,6 @@ import {
   fileNameField,
   fileTypeField,
   fileSizeField,
-  expirationDateField,
   downloadLimitField,
 } from '@/features/products/schemas/productFields';
 
@@ -42,6 +41,5 @@ export const editVariantSchema = yup.object({
   fileName: fileNameField,
   fileType: fileTypeField,
   fileSize: fileSizeField,
-  expirationDate: expirationDateField,
   downloadLimit: downloadLimitField,
 });

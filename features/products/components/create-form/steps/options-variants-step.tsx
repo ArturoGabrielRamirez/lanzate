@@ -9,7 +9,6 @@ import {
   Boxes,
   CalendarClock,
   CalendarDays,
-  CalendarX,
   DollarSign,
   Download,
   ExternalLink,
@@ -328,7 +327,6 @@ export function OptionsVariantsStep({
             fileName: "",
             fileType: "",
             fileSize: 0,
-            expirationDate: null,
             downloadLimit: null,
           }
           : null,
@@ -551,9 +549,6 @@ export function OptionsVariantsStep({
       fileName: digital?.fileName ?? "",
       fileType: digital?.fileType ?? "",
       fileSize: digital?.fileSize ?? 0,
-      expirationDate: digital?.expirationDate
-        ? new Date(digital.expirationDate).toISOString().split("T")[0]
-        : "",
       downloadLimit: digital?.downloadLimit ?? null,
     },
   });
@@ -1554,28 +1549,15 @@ export function OptionsVariantsStep({
                       />
                     </div>
 
-                    <div className="grid grid-cols-2 gap-4">
-                      <InputField
-                        name="fileSize"
-                        label={tType("fileSizeLabel")}
-                        placeholder="0"
-                        startIcon={<HardDrive />}
-                        endText="MB"
-                        inputMode="decimal"
-                        onChange={(e) => handleDigitalChange("fileSize", e.target.value.trim() === "" ? 0 : Number(e.target.value))}
-                      />
-                      <InputField
-                        placeholder=""
-                        name="expirationDate"
-                        label={tType("expirationDateLabel")}
-                        type="date"
-                        startIcon={<CalendarX />}
-                        tooltip={tType("expirationDateTooltip")}
-                        onChange={(e) =>
-                          handleDigitalChange("expirationDate", e.target.value ? new Date(e.target.value) : null)
-                        }
-                      />
-                    </div>
+                    <InputField
+                      name="fileSize"
+                      label={tType("fileSizeLabel")}
+                      placeholder="0"
+                      startIcon={<HardDrive />}
+                      endText="MB"
+                      inputMode="decimal"
+                      onChange={(e) => handleDigitalChange("fileSize", e.target.value.trim() === "" ? 0 : Number(e.target.value))}
+                    />
 
                     <InputField
                       name="downloadLimit"

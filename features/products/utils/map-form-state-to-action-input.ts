@@ -80,7 +80,6 @@ export function mapFormStateToActionInput(
           fileName: configurations.digital.fileName,
           fileType: configurations.digital.fileType,
           fileSize: configurations.digital.fileSize,
-          expirationDate: configurations.digital.expirationDate ?? undefined,
           downloadLimit: configurations.digital.downloadLimit ?? undefined,
         }
       : {};

@@ -452,8 +452,8 @@ export async function updateFullProductData(
                     fileName: input.digitalProduct.fileName,
                     fileType: input.digitalProduct.fileType,
                     fileSize: input.digitalProduct.fileSize,
-                    expirationDate: input.digitalProduct.expirationDate,
-                    downloadLimit: input.digitalProduct.downloadLimit,
+                    // null clears a limit: undefined would leave the old one in place
+                    downloadLimit: input.digitalProduct.downloadLimit ?? null,
                 },
                 create: {
                     productId,
@@ -461,7 +461,6 @@ export async function updateFullProductData(
                     fileName: input.digitalProduct.fileName,
                     fileType: input.digitalProduct.fileType,
                     fileSize: input.digitalProduct.fileSize,
-                    expirationDate: input.digitalProduct.expirationDate,
                     downloadLimit: input.digitalProduct.downloadLimit,
                     downloadCount: 0,
                 },

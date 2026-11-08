@@ -178,7 +178,6 @@ export type AdminVariantDetail = {
   fileName: string | null;
   fileType: string | null;
   fileSize: number | null;
-  expirationDate: Date | null;
   downloadLimit: number | null;
 
   inventory: {

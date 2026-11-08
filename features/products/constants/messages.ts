@@ -50,10 +50,6 @@ export const PRODUCT_SUCCESS_MESSAGES = {
   BUNDLE_UPDATED: 'products.success.bundleUpdated',
   BUNDLE_DELETED: 'products.success.bundleDeleted',
 
-  // Digital products
-  DOWNLOAD_STARTED: 'products.success.downloadStarted',
-  DOWNLOAD_URL_GENERATED: 'products.success.downloadUrlGenerated',
-
   // Images
   IMAGE_UPLOADED: 'products.success.imageUploaded',
   IMAGE_DELETED: 'products.success.imageDeleted',
@@ -75,7 +71,6 @@ export const PRODUCT_SUCCESS_MESSAGES = {
   REVIEWS_FETCHED: 'products.success.reviewsFetched',
   BUNDLES_FETCHED: 'products.success.bundlesFetched',
   INVENTORY_FETCHED: 'products.success.inventoryFetched',
-  DOWNLOAD_URL_FETCHED: 'products.success.downloadUrlFetched',
 
   // Scan / AI
   SCAN_IDENTIFIED: 'products.success.scanIdentified',
@@ -151,12 +146,6 @@ export const PRODUCT_ERROR_MESSAGES = {
   BUNDLE_MIN_PRODUCTS: 'products.errors.bundleMinProducts',
   BUNDLE_PRODUCT_NOT_FOUND: 'products.errors.bundleProductNotFound',
   BUNDLE_VARIANT_INVALID: 'products.errors.bundleVariantInvalid',
-
-  // Digital products
-  DOWNLOAD_EXPIRED: 'products.errors.downloadExpired',
-  DOWNLOAD_LIMIT_REACHED: 'products.errors.downloadLimitReached',
-  DOWNLOAD_NOT_AVAILABLE: 'products.errors.downloadNotAvailable',
-  DIGITAL_PRODUCT_NOT_FOUND: 'products.errors.digitalProductNotFound',
 
   // Images
   IMAGE_UPLOAD_FAILED: 'products.errors.imageUploadFailed',

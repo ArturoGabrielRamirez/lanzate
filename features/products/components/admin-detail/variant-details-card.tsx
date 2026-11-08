@@ -4,7 +4,6 @@ import {
   ArrowUpDown,
   Box,
   Building2,
-  CalendarX,
   Download,
   DollarSign,
   FileText,
@@ -27,7 +26,6 @@ import { DetailsCard } from "@/features/global/components/details-card/details-c
 import { DetailsCardBadges } from "@/features/global/components/details-card/details-card-badges";
 import { DetailsItem } from "@/features/global/components/details-card/details-item";
 import { DetailsSection } from "@/features/global/components/details-card/details-section";
-import { formatShortDate } from "@/features/global/utils/date-formatting";
 import { formatCurrency } from "@/features/global/utils/format-currency";
 import { EditVariantDialog } from "@/features/products/components/variant-form/edit-variant-dialog";
 import {
@@ -170,15 +168,6 @@ export async function VariantDetailsCard({ variant, subheaderSlot }: VariantDeta
               iconVariant="primary"
               label={t("products.create.steps.typeSpecific.fileSizeLabel")}
               value={`${variant.fileSize} MB`}
-              editTrigger={editTrigger()}
-            />
-          )}
-          {variant.expirationDate && (
-            <DetailsItem
-              icon={<CalendarX className="size-3.5" />}
-              iconVariant="primary"
-              label={t("products.create.steps.typeSpecific.expirationDateLabel")}
-              value={formatShortDate(variant.expirationDate)}
               editTrigger={editTrigger()}
             />
           )}

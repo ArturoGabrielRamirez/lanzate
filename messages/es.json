@@ -4453,8 +4453,6 @@
       "bundleCreated": "Paquete creado exitosamente",
       "bundleUpdated": "Paquete actualizado exitosamente",
       "bundleDeleted": "Paquete eliminado exitosamente",
-      "downloadStarted": "Descarga iniciada",
-      "downloadUrlGenerated": "Enlace de descarga generado exitosamente",
       "imageUploaded": "Imagen subida exitosamente",
       "imageDeleted": "Imagen eliminada exitosamente",
       "imagesReordered": "Imagenes reordenadas exitosamente",
@@ -4469,7 +4467,6 @@
       "reviewsFetched": "Reseñas cargadas exitosamente",
       "bundlesFetched": "Paquetes cargados exitosamente",
       "inventoryFetched": "Inventario cargado exitosamente",
-      "downloadUrlFetched": "Enlace de descarga cargado exitosamente",
       "scanIdentified": "Producto identificado exitosamente",
       "aiGenerated": "Producto generado exitosamente",
       "branchStockFetched": "Stock por sucursal obtenido"
@@ -4519,10 +4516,6 @@
       "bundleMinProducts": "Un paquete debe contener al menos 2 productos",
       "bundleProductNotFound": "Uno o mas productos del paquete no fueron encontrados",
       "bundleVariantInvalid": "Una o mas variantes seleccionadas no son validas para los productos elegidos",
-      "downloadExpired": "Este enlace de descarga ha expirado",
-      "downloadLimitReached": "Limite de descargas alcanzado para este producto",
-      "downloadNotAvailable": "La descarga no esta disponible",
-      "digitalProductNotFound": "Producto digital no encontrado",
       "imageUploadFailed": "Error al subir la imagen",
       "imageDeleteFailed": "Error al eliminar la imagen",
       "imageNotFound": "Imagen no encontrada",
@@ -4887,11 +4880,9 @@
           "fileTypePlaceholder": "PDF, ZIP, MP3...",
           "fileTypeTooltip": "Ej: PDF, ZIP, MP3, MP4",
           "fileSizeLabel": "Tamaño del archivo",
-          "expirationDateLabel": "Fecha de expiración (opcional)",
-          "expirationDateTooltip": "Después de esta fecha el enlace de descarga dejará de funcionar.",
           "downloadLimitLabel": "Límite de descargas (opcional)",
           "downloadLimitPlaceholder": "Sin límite",
-          "downloadLimitDescription": "Número máximo de veces que el comprador puede descargar el archivo."
+          "downloadLimitDescription": "Limita las veces que funciona el link que le mandamos al comprador. Si el comprador comparte la dirección real del archivo, no lo podemos controlar."
         },
         "media": {
           "cameraTitle": "Tomar foto"
@@ -5262,10 +5253,9 @@
       "fileTypeLabel": "Tipo de archivo",
       "fileTypePlaceholder": "PDF, ZIP, MP3...",
       "fileSizeLabel": "Tamaño del archivo",
-      "expirationDateLabel": "Fecha de expiración",
       "downloadLimitLabel": "Límite de descargas",
       "downloadLimitPlaceholder": "Sin límite",
-      "downloadLimitDescription": "Número máximo de veces que el comprador puede descargar el archivo."
+      "downloadLimitDescription": "Limita las veces que funciona el link que le mandamos al comprador. Si el comprador comparte la dirección real del archivo, no lo podemos controlar."
     },
     "categoriesCard": {
       "title": "Categorías y etiquetas",

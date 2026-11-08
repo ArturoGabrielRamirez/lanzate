@@ -115,7 +115,6 @@ export async function createFullProductData(
                         fileName: variant.fileName,
                         fileType: variant.fileType,
                         fileSize: variant.fileSize,
-                        expirationDate: variant.expirationDate,
                         downloadLimit: variant.downloadLimit,
                     },
                 });
@@ -211,7 +210,6 @@ export async function createFullProductData(
                     fileName: input.digitalProduct.fileName,
                     fileType: input.digitalProduct.fileType,
                     fileSize: input.digitalProduct.fileSize,
-                    expirationDate: input.digitalProduct.expirationDate,
                     downloadLimit: input.digitalProduct.downloadLimit,
                     downloadCount: 0,
                 },

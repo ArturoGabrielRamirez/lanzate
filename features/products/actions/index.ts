@@ -42,4 +42,3 @@ export { scanProductAction } from '@/features/products/actions/scan-product.acti
 export { aiCreateProductAction } from '@/features/products/actions/ai-create-product.action';
 
 // Digital product actions
-export { getDownloadUrlAction } from '@/features/products/actions/get-download-url.action';
