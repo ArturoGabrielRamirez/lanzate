@@ -1364,6 +1364,21 @@ Para eso hacía falta que el comprador pudiera iniciar sesión desde la tienda. 
 | MX.20 | Pedidos de invitado viejos | Con la opción apagada, abrí el seguimiento de un pedido de invitado anterior y su link de Mercado Pago | Se ven y se pueden pagar como antes | |
 | MX.21 | Opción prendida | Volvé a prenderla y comprá sin sesión | Compra de invitado normal | |
 
+## Auditoría 2026-10-28 · Bajo "esquema con sesión más flojo" — Comprar con sesión valida lo mismo que comprar como invitado
+
+Detalle: `agent-os/audits/sales-bajo-signed-in-checkout-schema.md`.
+
+**Qué se arregló:** el servidor de la compra con sesión aceptaba "entrega digital" (también para productos físicos, sin mirar si la sucursal hace retiro o envío) y cualquier cosa como dirección. Ahora las dos compras usan las mismas reglas: retiro o envío, dirección validada, nombre y email obligatorios. La pantalla ya mandaba todo eso, así que nada cambia a la vista. El rechazo de "digital" y de una dirección vacía no se puede provocar desde la pantalla: lo cubre `storefront-checkout-schema-parity.test.ts`.
+
+**Preparación:** una tienda online con una sucursal con retiro y envío, un medio de pago en efectivo, un producto físico y un producto digital (`Producto SC` y `E-book SC`), un usuario con cuenta y una ventana privada sin sesión.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| SC.1 | Con sesión, retiro | Con sesión, comprá "Producto SC" con retiro en la sucursal | El pedido se crea como antes, con retiro y tu nombre y email | |
+| SC.2 | Con sesión, envío | Con sesión, comprá "Producto SC" con envío, completando la dirección | El pedido se crea; en el panel, la entrega muestra la dirección cargada | |
+| SC.3 | Invitado, retiro y envío | Repetí SC.1 y SC.2 en la ventana privada | Igual que con sesión | |
+| SC.4 | Producto digital | Con sesión, comprá "E-book SC" | Se crea como siempre, con retiro o envío (la entrega digital armada por el servidor es trabajo aparte, `sales-digital-delivery-design.md`) | |
+
 ---
 
 ## Cruce POS ↔ tienda online

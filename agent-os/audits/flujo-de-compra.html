@@ -544,7 +544,7 @@ VIEWS.tienda = {
       c:"Ajustes → Pagos → Compra sin cuenta (allowGuestCheckout).",
       f:["features/storefront/components/checkout-account-required.tsx","features/storefront/components/storefront-auth-link.tsx","features/auth/utils/resolve-auth-redirect.ts"],
       a:["✅ Bajo (2026-11-08): la tienda puede pedir cuenta, y su login vuelve a la tienda"],
-      p:["⏳ Bajo: el esquema con sesión es más flojo (acepta “digital” para físicos y la dirección como objeto libre)","⏳ Bajo: una sesión vencida en el checkout no pasa a modo invitado","🧪 Manual, sección MX"]}),
+      p:["⏳ Bajo: una sesión vencida en el checkout no pasa a modo invitado","🧪 Manual, sección MX"]}),
     N("s_guest","step","Compra como invitado","sf",[],{s:"Nombre, email y teléfono. Exige retiro o envío, con la dirección validada."}),
     N("s_buyer","step","Compra con su cuenta","sf",[],{s:"Datos del perfil; “Mis pedidos” pide sesión y lista solo pedidos online.", a:["✅ A6"]}),
     N("s_branches","step","Sucursales: se apagan las que no cubren el carrito","sf",["sucursales","stock"],{
