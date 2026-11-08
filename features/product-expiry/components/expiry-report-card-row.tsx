@@ -82,7 +82,7 @@ export function ExpiryReportCardRow({ adjustment, subdomain, isOwnerOrAdmin }: E
         <Badge variant={statusVariant} size="sm">{statusLabel}</Badge>
       </BaseCardContent>
 
-      <BaseCardContent className="hidden md:flex flex-col justify-center gap-0.5">
+      <BaseCardContent className="hidden md:flex flex-col items-center justify-center gap-0.5 text-center">
         <span className="text-xs text-muted-foreground">{reporterName}</span>
         <span className="text-[10px] text-muted-foreground/70">{formatShortDate(adjustment.createdAt)}</span>
       </BaseCardContent>
