@@ -284,7 +284,7 @@ export function StoreCard({
                   <Title size="sm" className="min-w-0 truncate">{store.name}</Title>
                   {isEmployee && (
                     <Badge variant="info" size="sm">
-                      Empleado
+                      {t("employeeBadge")}
                     </Badge>
                   )}
                   {!store.isEnabled && (
@@ -292,7 +292,7 @@ export function StoreCard({
                       {t("disabledBadge")}
                     </Badge>
                   )}
-                  {!isEmployee && index < 5 && (
+                  {index < 5 && (
                     <InlineShortcut
                       keys={[String(index + 1)]}
                       className="pointer-events-none"
