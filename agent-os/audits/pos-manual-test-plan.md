@@ -1290,6 +1290,24 @@ Detalle: `agent-os/audits/sales-bajo-variant-delete-orphan-lots.md`.
 | VL.5 | Reclamo al proveedor pendiente | En un lote de B, "Reportar lote" → "Reclamo al proveedor" y aprobalo (queda esperando crédito). Tocá "Eliminar variante" | No deja eliminarla, con el mismo mensaje | |
 | VL.6 | Reporte sin aprobar | Reportá un lote de B y **no** lo apruebes. Tocá "Eliminar variante" | No deja eliminarla, con el mismo mensaje | |
 
+## Auditoría 2026-10-28 · Bajo "límites de cantidad y de líneas" — El servidor pone techo a cada venta
+
+Detalle: `agent-os/audits/sales-bajo-order-limits.md`.
+
+**Qué se arregló:** el servidor no limitaba la cantidad por línea ni cuántas líneas tenía una venta. El tope de 99 de la tienda vivía solo en el carrito. Ahora:
+- **POS:** hasta 9.999 unidades por línea y 300 líneas.
+- **Tienda:** hasta 99 unidades por línea y 50 líneas.
+- **Total:** si la venta pasa de 99.999.999,99, se rechaza con un mensaje claro en lugar de un error técnico.
+
+**Preparación:** un producto cualquiera ("Producto L").
+
+El POS suma de a una unidad, así que los topes (10.000 unidades en una línea, un total de $100.000.000) no se pueden alcanzar a mano: los cubren los tests (`pos-order-schema`, `storefront-order-limits` y `unlimited-availability`). A mano se prueba que lo normal no cambió.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| OL.1 | Venta normal sin cambios | En el POS, vendé 3 unidades de "Producto L", y hacé también una seña | Las dos se crean como siempre | |
+| OL.2 | El carrito de la tienda sigue igual | En la tienda, sumá unidades de un producto hasta el tope | El botón "+" se frena en 99, como antes, y el pedido se crea | |
+
 ---
 
 ## Cruce POS ↔ tienda online
