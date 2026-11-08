@@ -1865,6 +1865,7 @@
       "exportHistory": "Export History",
       "promotions": "Promotions",
       "expiry": "Expiry",
+      "expiryReports": "Batch reports",
       "guide": "Guide",
       "collapse": "Collapse menu",
       "expand": "Expand menu"
@@ -6469,6 +6470,7 @@
       "suppliers": "Suppliers",
       "orders": "Orders",
       "expiry": "Expiry",
+      "expiryReports": "Reports",
       "promotions": "Promotions",
       "section": "Section",
       "save": "Save",

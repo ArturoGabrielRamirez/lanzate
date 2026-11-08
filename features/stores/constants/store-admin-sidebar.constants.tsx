@@ -127,8 +127,15 @@ export function getSubNavButtons(
           icon: <CalendarClock className="size-4.5" />,
           label: labels.expiry,
           href: `${storeBase}/products/expiry`,
-          active: subsegment === 'expiry',
+          active: subsegment === 'expiry' && subsubsegment !== 'reports',
           shortcut: ['E'],
+        },
+        {
+          icon: <ClipboardList className="size-4.5" />,
+          label: labels.expiryReports,
+          href: `${storeBase}/products/expiry/reports`,
+          active: subsegment === 'expiry' && subsubsegment === 'reports',
+          shortcut: ['T'],
         },
         {
           icon: <Tag className="size-4.5" />,

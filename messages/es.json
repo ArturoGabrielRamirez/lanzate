@@ -1869,6 +1869,7 @@
       "analytics": "Analíticas",
       "promotions": "Campañas",
       "expiry": "Vencimientos",
+      "expiryReports": "Reportes de lotes",
       "guide": "Guía",
       "collapse": "Contraer menú",
       "expand": "Expandir menú"
@@ -6479,6 +6480,7 @@
       "suppliers": "Proveedores",
       "orders": "Órdenes",
       "expiry": "Vencimientos",
+      "expiryReports": "Reportes",
       "promotions": "Campañas",
       "section": "Sección",
       "save": "Guardar",

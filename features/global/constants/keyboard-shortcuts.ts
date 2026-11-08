@@ -96,6 +96,7 @@ export const storeProductsShortcuts: ShortcutEntry[] = [
   { keys: ['1-6'], label: 'statusBar.navigate' },
   { keys: ['F'], label: 'statusBar.all' },
   { keys: ['E'], label: 'statusBar.expiry' },
+  { keys: ['T'], label: 'statusBar.expiryReports' },
   { keys: ['P'], label: 'statusBar.promotions' },
   { keys: ['G'], label: 'statusBar.categories' },
   { keys: ['C'], label: 'statusBar.create' },
