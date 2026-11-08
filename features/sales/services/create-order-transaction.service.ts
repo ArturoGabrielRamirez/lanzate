@@ -286,6 +286,13 @@ export async function createOrderTransaction({
       warnings.push({ code: 'BELOW_MINIMUM', minimum: context.settings.minimumOrderAmount })
     }
 
+    // Online orders only, same base as the minimum (products after discounts):
+    // in the shop the cashier has the customer in front of them, so the POS
+    // never blocks on it (sales-bajo-checkout-unused-settings.md, M2/M4)
+    if (channel === 'STOREFRONT' && totals.aboveMaximum && context.settings.maximumOrderAmount != null) {
+      throw new PosOrderError(ORDER_ERROR_MESSAGES.ABOVE_MAXIMUM, { maximum: context.settings.maximumOrderAmount })
+    }
+
     // 4. Payments: coverage, cash change, enabled methods; each method's surcharge
     //    on what it covers (point 14)
     const paymentResult = validatePosPayments({

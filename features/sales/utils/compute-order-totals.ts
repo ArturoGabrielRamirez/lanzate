@@ -17,7 +17,7 @@ import type {
  * - Tax applies on netSubtotal only (never on shipping), rounded to cents.
  * - Shipping follows computeShippingTotal (branch → store, free threshold on netSubtotal).
  * - Totals are never rounded: total = netSubtotal + tax + shipping, exact.
- * - belowMinimum only reports; callers decide whether to block.
+ * - belowMinimum / aboveMaximum only report; callers decide whether to block.
  *
  * Pure function — no DB access.
  */
@@ -26,6 +26,7 @@ export function computeOrderTotals({
   taxRate,
   shipping,
   minimumOrderAmount,
+  maximumOrderAmount = null,
 }: ComputeOrderTotalsInput): OrderTotals {
   let subtotalCents = 0
   let netCents = 0
@@ -65,6 +66,7 @@ export function computeOrderTotals({
     shippingTotal: fromCents(shippingCents),
     total: fromCents(netCents + taxCents + shippingCents),
     belowMinimum: minimumOrderAmount != null && netCents < toCents(minimumOrderAmount),
+    aboveMaximum: maximumOrderAmount != null && netCents > toCents(maximumOrderAmount),
   }
 }
 

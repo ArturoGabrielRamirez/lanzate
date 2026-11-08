@@ -88,6 +88,7 @@ export function CheckoutForm({
   isAuthenticated,
   taxRate,
   minimumOrderAmount,
+  maximumOrderAmount,
   reservationMinutesMercadoPago,
   reservationHoursOther,
 }: CheckoutFormProps) {
@@ -162,6 +163,7 @@ export function CheckoutForm({
     shippingFlatRate: effectiveShippingFlatRate,
     shippingFreeAbove: effectiveShippingFreeAbove,
     minimumOrderAmount,
+    maximumOrderAmount,
   })
 
   /** The method's surcharge on the whole sale — same rule as the server (point 14). */
@@ -512,7 +514,7 @@ export function CheckoutForm({
               size="lg"
               className="w-full text-white"
               style={{ backgroundColor: 'var(--sf-primary)', borderRadius: 'var(--sf-radius)' }}
-              disabled={isPending || checkoutTotals.belowMinimum}
+              disabled={isPending || checkoutTotals.belowMinimum || checkoutTotals.aboveMaximum}
             >
               {isPending
                 ? t('payment.loading')
@@ -529,6 +531,7 @@ export function CheckoutForm({
             taxRate={taxRate}
             shippingFlatRate={effectiveShippingFlatRate}
             minimumOrderAmount={minimumOrderAmount}
+            maximumOrderAmount={maximumOrderAmount}
             fulfillmentType={selectedFulfillmentType}
             paymentMethodName={paymentMethodName}
             surchargeTotal={surchargeTotal}

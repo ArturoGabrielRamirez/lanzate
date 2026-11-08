@@ -7,6 +7,8 @@ export interface CheckoutSettingsRow {
     reservationsEnabled: boolean;
     fiadoEnabled: boolean;
     minimumOrderAmount: number | null;
+    /** Online orders only: products amount (after discounts) an order can't exceed. */
+    maximumOrderAmount: number | null;
     shippingFlatRate: number | null;
     shippingFreeAbove: number | null;
     /** How long an unpaid online order holds its stock (block 3). */
@@ -21,7 +23,6 @@ export interface UpdateCheckoutSettingsInput {
     payLaterEnabled: boolean;
     reservationsEnabled: boolean;
     fiadoEnabled: boolean;
-    minimumOrderAmount: number | null;
     shippingFlatRate: number | null;
     shippingFreeAbove: number | null;
 }
@@ -41,9 +42,19 @@ export interface UpdateShippingCheckoutSettingsInput {
     shippingFreeAbove: number | null;
 }
 
-export interface UpdateMinimumOrderCheckoutSettingsInput {
+/**
+ * Order limits: only the fields given change; the other keeps its saved value
+ * and the pair is checked together (minimum < maximum).
+ */
+export interface UpdateOrderLimitsCheckoutSettingsInput {
     storeId: string;
+    minimumOrderAmount?: number | null;
+    maximumOrderAmount?: number | null;
+}
+
+export interface OrderLimits {
     minimumOrderAmount: number | null;
+    maximumOrderAmount: number | null;
 }
 
 export interface UpdateReservationDeadlinesInput {

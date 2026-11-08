@@ -21,7 +21,7 @@ import { computeOrderTotals } from '@/features/sales/utils/compute-order-totals'
  *    own product). Offline replays honor the campaigns the till applied to
  *    each line, even if paused or ended since (`offline`, M8).
  * 2. computeOrderTotals with the store tax, branch → store shipping and the
- *    minimum order.
+ *    minimum (and online maximum) order.
  *
  * @throws Error(NOT_FOUND) when a variant does not belong to the store
  */
@@ -79,6 +79,8 @@ export async function pricePosCartService<TItem extends PosCartPricingItem>({
       storeFreeAbove: context.settings.shippingFreeAbove,
     },
     minimumOrderAmount: context.settings.minimumOrderAmount,
+    // Reported for every sale; only the storefront blocks on it (createOrderTransaction)
+    maximumOrderAmount: context.settings.maximumOrderAmount,
   })
 
   return { lines, totals }

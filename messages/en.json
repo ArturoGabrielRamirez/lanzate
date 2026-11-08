@@ -867,6 +867,7 @@
       "paymentInsufficient": "The payment doesn't cover the sale total: ${missing} missing.",
       "paymentOverpaidNonCash": "The payment exceeds the total by ${excess}. Only cash can give change.",
       "belowMinimum": "The sale doesn't reach the minimum order amount (${minimum}).",
+      "aboveMaximum": "The order is over the online purchase limit (${maximum}). Remove something or contact the store.",
       "paymentMethodNotEnabled": "This payment method is not enabled at this branch.",
       "multiplePaymentsNotEnabled": "Multiple payments are not enabled for this store.",
       "payLaterNotEnabled": "This store doesn't allow \"pay later\": charge the sale or reserve it with a deposit.",
@@ -930,6 +931,10 @@
       "cartQuantityMax": "Each product can have up to 99 units per order.",
       "cartItemsMax": "An order can have up to 50 different products.",
       "totalTooLarge": "The total is above the maximum allowed."
+    },
+    "checkoutSettings": {
+      "invalidAmount": "The amount isn't valid: it has to be between $0 and $99,999,999.99.",
+      "maximumNotAboveMinimum": "The maximum must be greater than the minimum."
     },
     "guestOrder": {
       "failed": "Couldn't create the order. Please try again.",
@@ -2050,6 +2055,10 @@
             "label": "Minimum order amount",
             "description": "Minimum amount required to place an order (empty = no limit)"
           },
+          "maximumOrder": {
+            "label": "Maximum online order amount",
+            "description": "Online store orders can't go over this amount in products (after discounts, without shipping or surcharge). Doesn't apply at the till (empty = no limit)"
+          },
           "multiplePayments": {
             "label": "Multiple payments",
             "description": "Allow covering an order by combining different payment methods"
@@ -2076,7 +2085,7 @@
           "edit": "Edit",
           "orderLimits": {
             "title": "Limits & shipping",
-            "description": "Set minimum order amounts and tax rates applied at checkout"
+            "description": "Set minimum and maximum order amounts and tax rates applied at checkout"
           },
           "shippingFlat": {
             "label": "Flat shipping rate",
@@ -5906,6 +5915,7 @@
         "discount": "Discount",
         "tax": "Tax ({rate})",
         "minimumOrder": "The minimum order amount is {amount}.",
+        "maximumOrder": "The maximum online order amount is {amount}.",
         "total": "Total",
         "surcharge": "Surcharge",
         "shipping": "Shipping",

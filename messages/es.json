@@ -871,6 +871,7 @@
       "paymentInsufficient": "El pago no cubre el total de la venta: faltan ${missing}.",
       "paymentOverpaidNonCash": "El pago supera el total por ${excess}. Solo el efectivo puede tener vuelto.",
       "belowMinimum": "La venta no llega al monto mínimo de compra (${minimum}).",
+      "aboveMaximum": "El pedido supera el monto máximo de compra online (${maximum}). Sacá algún producto o escribile a la tienda.",
       "paymentMethodNotEnabled": "El medio de pago no está habilitado en esta sucursal.",
       "multiplePaymentsNotEnabled": "La tienda no tiene habilitados los pagos múltiples.",
       "payLaterNotEnabled": "La tienda no tiene habilitado \"pagar después\": cobrá la venta o reservala con seña.",
@@ -934,6 +935,10 @@
       "cartQuantityMax": "Cada producto puede llevar hasta 99 unidades por pedido.",
       "cartItemsMax": "El pedido puede tener hasta 50 productos distintos.",
       "totalTooLarge": "El total supera el máximo permitido."
+    },
+    "checkoutSettings": {
+      "invalidAmount": "El monto no es válido: tiene que estar entre $0 y $99.999.999,99.",
+      "maximumNotAboveMinimum": "El monto máximo tiene que ser mayor que el mínimo."
     },
     "guestOrder": {
       "failed": "No se pudo crear el pedido. Por favor intentá nuevamente.",
@@ -2059,6 +2064,10 @@
             "label": "Monto mínimo de orden",
             "description": "Monto mínimo requerido para completar una orden (vacío = sin límite)"
           },
+          "maximumOrder": {
+            "label": "Monto máximo de pedido online",
+            "description": "Los pedidos de la tienda online no pueden pasar este monto en productos (con descuentos, sin envío ni recargo). No aplica en la caja (vacío = sin límite)"
+          },
           "multiplePayments": {
             "label": "Múltiples pagos",
             "description": "Permite cubrir una orden combinando distintos medios de pago"
@@ -2085,7 +2094,7 @@
           "edit": "Editar",
           "orderLimits": {
             "title": "Límites y envíos",
-            "description": "Configurá montos mínimos de pedido y tasas de impuesto aplicadas al pago"
+            "description": "Configurá montos mínimos y máximos de pedido y tasas de impuesto aplicadas al pago"
           },
           "shippingFlat": {
             "label": "Tarifa de envío fija",
@@ -5916,6 +5925,7 @@
         "discount": "Descuento",
         "tax": "IVA ({rate})",
         "minimumOrder": "El monto mínimo de compra es {amount}.",
+        "maximumOrder": "El monto máximo de compra online es {amount}.",
         "total": "Total",
         "surcharge": "Recargo",
         "shipping": "Envío",

@@ -27,6 +27,8 @@ export type CheckoutFormProps = {
   taxRate: number
   /** Minimum products amount after discounts, null = none. */
   minimumOrderAmount: number | null
+  /** Maximum products amount after discounts for an online order, null = none. */
+  maximumOrderAmount: number | null
   /** How long an unpaid order holds its stock, shown before confirming (block 3). */
   reservationMinutesMercadoPago: number
   reservationHoursOther: number
@@ -39,6 +41,7 @@ export type CheckoutOrderSummaryProps = {
   /** Effective (branch → store) flat rate — shown struck through when free shipping applies. */
   shippingFlatRate: number | null
   minimumOrderAmount: number | null
+  maximumOrderAmount: number | null
   fulfillmentType: 'PICKUP' | 'DELIVERY' | null
   /** Display name of the selected payment method (label override or translated type), null until one is chosen. */
   paymentMethodName: string | null
@@ -76,4 +79,6 @@ export type BuildStorefrontCheckoutTotalsInput = {
   shippingFlatRate: number | null
   shippingFreeAbove: number | null
   minimumOrderAmount: number | null
+  /** Online maximum (same base as the minimum); absent/null = none. */
+  maximumOrderAmount?: number | null
 }

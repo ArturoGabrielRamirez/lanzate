@@ -25,4 +25,4 @@ export * from '@/features/stores/actions/get-branch-payment-methods.action';
 export * from '@/features/stores/actions/update-branch-payment-methods.action';
 export * from '@/features/stores/actions/update-store-payment-checkout-settings.action';
 export * from '@/features/stores/actions/update-store-shipping-checkout-settings.action';
-export * from '@/features/stores/actions/update-store-minimum-order-checkout-settings.action';
+export * from '@/features/stores/actions/update-store-order-limits-checkout-settings.action';

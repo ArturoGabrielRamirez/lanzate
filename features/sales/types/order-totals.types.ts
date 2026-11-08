@@ -33,6 +33,11 @@ export interface ComputeOrderTotalsInput {
   shipping: Omit<ShippingTotalInput, 'netSubtotal'>
   /** Minimum products amount (after discounts). null = no minimum. */
   minimumOrderAmount: number | null
+  /**
+   * Maximum products amount (after discounts), same base as the minimum.
+   * Only the storefront passes it (online orders only); absent/null = none.
+   */
+  maximumOrderAmount?: number | null
 }
 
 export interface OrderTotalsLine extends OrderTotalsLineInput {
@@ -58,6 +63,8 @@ export interface OrderTotals {
   total: number
   /** True when a minimum is configured and netSubtotal does not reach it. */
   belowMinimum: boolean
+  /** True when a maximum is configured and netSubtotal goes over it. */
+  aboveMaximum: boolean
 }
 
 // ─── Payment-method surcharges (point 14) ─────────────────────────────────────

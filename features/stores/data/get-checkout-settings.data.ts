@@ -3,7 +3,7 @@ import { prisma } from '@/lib/prisma';
 
 import type { Prisma } from '@prisma/client';
 
-const SELECT = {
+export const CHECKOUT_SETTINGS_SELECT = {
     id: true,
     storeId: true,
     multiplePaymentsEnabled: true,
@@ -12,18 +12,21 @@ const SELECT = {
     reservationsEnabled: true,
     fiadoEnabled: true,
     minimumOrderAmount: true,
+    maximumOrderAmount: true,
     shippingFlatRate: true,
     shippingFreeAbove: true,
     reservationMinutesMercadoPago: true,
     reservationHoursOther: true,
 } as const;
 
-type RawRow = Prisma.StoreCheckoutSettingsGetPayload<{ select: typeof SELECT }>;
+type RawRow = Prisma.StoreCheckoutSettingsGetPayload<{ select: typeof CHECKOUT_SETTINGS_SELECT }>;
 
-function formatRow(row: RawRow): CheckoutSettingsRow {
+/** Decimal columns → numbers (shared with upsertCheckoutSettingsData and the order limits). */
+export function formatCheckoutSettingsRow(row: RawRow): CheckoutSettingsRow {
     return {
         ...row,
         minimumOrderAmount: row.minimumOrderAmount ? row.minimumOrderAmount.toNumber() : null,
+        maximumOrderAmount: row.maximumOrderAmount ? row.maximumOrderAmount.toNumber() : null,
         shippingFlatRate: row.shippingFlatRate ? row.shippingFlatRate.toNumber() : null,
         shippingFreeAbove: row.shippingFreeAbove ? row.shippingFreeAbove.toNumber() : null,
     };
@@ -45,13 +48,13 @@ export async function getCheckoutSettingsData(storeId: string): Promise<Checkout
                 shippingFreeAbove: null,
             },
             update: {},
-            select: SELECT,
+            select: CHECKOUT_SETTINGS_SELECT,
         });
-        return formatRow(settings);
+        return formatCheckoutSettingsRow(settings);
     } catch {
         // P2002: concurrent request already created the row — read it back
-        const existing = await prisma.storeCheckoutSettings.findUnique({ where: { storeId }, select: SELECT });
+        const existing = await prisma.storeCheckoutSettings.findUnique({ where: { storeId }, select: CHECKOUT_SETTINGS_SELECT });
         if (!existing) throw new Error(`Failed to get or create checkout settings for store ${storeId}`);
-        return formatRow(existing);
+        return formatCheckoutSettingsRow(existing);
     }
 }

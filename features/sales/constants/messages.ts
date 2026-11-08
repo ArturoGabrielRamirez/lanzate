@@ -49,6 +49,7 @@ export const ORDER_ERROR_MESSAGES = {
   PAYMENT_INSUFFICIENT: 'errors.order.paymentInsufficient',
   PAYMENT_OVERPAID_NON_CASH: 'errors.order.paymentOverpaidNonCash',
   BELOW_MINIMUM: 'errors.order.belowMinimum',
+  ABOVE_MAXIMUM: 'errors.order.aboveMaximum',
   PAYMENT_METHOD_NOT_ENABLED: 'errors.order.paymentMethodNotEnabled',
   MULTIPLE_PAYMENTS_NOT_ENABLED: 'errors.order.multiplePaymentsNotEnabled',
   PAY_LATER_NOT_ENABLED: 'errors.order.payLaterNotEnabled',
