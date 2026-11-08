@@ -209,7 +209,7 @@ export function OrderReceipt({ order, store }: OrderReceiptProps) {
                 <div key={payment.id} className="flex justify-between items-start text-[12px]">
                   <div className="flex flex-col gap-0.5">
                     <span className="text-black/80 font-medium">
-                      {PAYMENT_METHOD_LABEL[payment.method] ?? payment.method}
+                      {payment.methodLabel ?? PAYMENT_METHOD_LABEL[payment.method] ?? payment.method}
                     </span>
                     {paidDate && (
                       <span className="text-black/40 text-[11px] font-mono">{paidDate}</span>

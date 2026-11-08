@@ -57,7 +57,7 @@ export async function getStorefrontOrderTrackingData(
       },
       payments: {
         where: { status: { in: ['CAPTURED', 'AUTHORIZED'] } },
-        select: { method: true, status: true, amount: true, paidAt: true },
+        select: { method: true, methodLabel: true, status: true, amount: true, paidAt: true },
         orderBy: { paidAt: 'asc' },
       },
     },
@@ -163,6 +163,8 @@ export async function getStorefrontOrderTrackingData(
       })),
     payments: order.payments.map((p) => ({
       method: p.method,
+      // Name of a custom "Otro" method (sales-bajo-custom-method-surcharge.md)
+      methodLabel: p.methodLabel,
       status: p.status,
       amount: p.amount.toNumber(),
       paidAt: p.paidAt?.toISOString() ?? null,

@@ -360,6 +360,8 @@ function PaymentConfirmationCard({ payments, currency, t }: PaymentConfirmationC
         const methodKey = `paymentMethodLabel.${p.method}` as Parameters<typeof t>[0]
         let methodLabel: string
         try { methodLabel = t(methodKey) } catch { methodLabel = p.method }
+        // A custom "Otro" method shows its own name (sales-bajo-custom-method-surcharge.md)
+        if (p.methodLabel) methodLabel = p.methodLabel
 
         return (
           <div key={idx} className="flex items-center justify-between text-sm">

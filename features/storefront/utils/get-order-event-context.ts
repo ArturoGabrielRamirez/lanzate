@@ -36,6 +36,9 @@ export function getOrderEventContext(event: OrderTrackingEvent, t: Translator): 
 
   if (eventType === 'PAYMENT_METHOD_CHANGED' && to) {
     const method = to.method as string | null
+    // A custom "Otro" method has its own name (sales-bajo-custom-method-surcharge.md)
+    const label = typeof to.label === 'string' && to.label.trim() ? to.label.trim() : null
+    if (label) return t('paymentMethodChangedTo', { method: label })
     if (method) {
       const methodKey = `paymentMethodLabel.${method}` as Parameters<typeof t>[0]
       try {

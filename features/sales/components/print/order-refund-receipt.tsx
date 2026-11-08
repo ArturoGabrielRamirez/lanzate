@@ -193,7 +193,7 @@ export function OrderRefundReceipt({ order, store }: OrderRefundReceiptProps) {
               <span className="text-black/50 shrink-0">Medio de pago:</span>
               <span className="text-black/80">
                 {refundedPayments
-                  .map((p) => PAYMENT_METHOD_LABEL[p.method] ?? p.method)
+                  .map((p) => p.methodLabel ?? PAYMENT_METHOD_LABEL[p.method] ?? p.method)
                   .join(', ')}
               </span>
             </div>

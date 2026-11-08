@@ -30,6 +30,8 @@ export type OrderTrackingEvent = {
 
 export type OrderTrackingPayment = {
   method: string
+  /** Name of a custom "Otro" method, when it was one. */
+  methodLabel?: string | null
   status: string
   amount: number
   paidAt: string | null

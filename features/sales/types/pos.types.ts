@@ -84,8 +84,10 @@ export interface PosLastOrderDrawerRow {
   currency: string
   lifecycleStatus: string
   paymentStatus: string
-  /** Distinct methods of the CAPTURED payments, in payment order (point 13). */
+  /** Distinct methods of the CAPTURED payments, in payment order (point 13) — a custom "Otro" method by its key. */
   paymentMethods: string[]
+  /** Name of each custom method in paymentMethods, by key (sales-bajo-custom-method-surcharge.md). */
+  customMethodLabels: Record<string, string>
   createdAt: string
 }
 

@@ -99,7 +99,8 @@ export function PaymentCardRow({
       >
         <BaseCardHeader
           icon={paymentMethodIcon(payment.method)}
-          title={t(`paymentMethod.${payment.method}`)}
+          // A custom "Otro" method shows its own name (sales-bajo-custom-method-surcharge.md)
+          title={payment.methodLabel ?? t(`paymentMethod.${payment.method}`)}
           description={
             <div className="flex flex-col gap-0.5">
               {paidDate && (
