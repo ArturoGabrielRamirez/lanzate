@@ -1,6 +1,6 @@
 # Entrega de productos digitales — plan técnico
 
-**Estado: fase 1 hecha (2026-11-08); fases 2-7 pendientes.** Diseño cerrado en [`sales-digital-delivery-design.md`](sales-digital-delivery-design.md): este documento dice cómo se construye.
+**Estado: fases 1 y 2 hechas (2026-11-08); fases 3-7 pendientes.** Diseño cerrado en [`sales-digital-delivery-design.md`](sales-digital-delivery-design.md): este documento dice cómo se construye.
 
 > Antes de implementar cada fase, volvé a leer los archivos citados: otras sesiones trabajan en este mismo checkout y los números de línea se mueven.
 
@@ -72,7 +72,18 @@ Cada fase es un commit (o varios) que deja todo andando. El orden importa: la 2 
 4. **Texto del límite** en los dos formularios (ayuda debajo del campo): "Limita las veces que funciona el link que le mandamos al comprador. Si el comprador comparte la dirección real del archivo, no lo podemos controlar."
 5. **Borrar lo que queda viejo:** `get-download-url.service.ts`, `get-download-url.action.ts`, `getDownloadUrlSchema`, `incrementDownloadCountData` y `get-download-url.integration.test.ts` (nadie los llama; los reemplaza la fase 4).
 
-### Fase 2 — Crear el pedido con entregas digitales (servidor)
+### Fase 2 — Crear el pedido con entregas digitales (servidor) — ✅ hecha (2026-11-08)
+
+> **Cómo quedó:**
+> - `resolveOrderLinesData` devuelve `isDigital` por línea, y ahora corre antes de los chequeos de sucursal (todavía dentro de la transacción, después del candado de la sucursal).
+> - `planOrderFulfillments` (`features/sales/utils/plan-order-fulfillments.ts`) decide las entregas. El grupo de las líneas digitales es `DIGITAL_FULFILLMENT_GROUP`, y `createOrderFulfillmentsData` le arma su propia entrega `DIGITAL` en la sucursal del pedido.
+> - Un pedido solo digital pasa a `fulfillmentType: 'DIGITAL'`, sin dirección, notas ni fecha programada. Los chequeos de retiro y envío no lo frenan porque comparan contra el tipo.
+> - Reglas nuevas, con los mensajes `errors.order.digitalQuantityMax`, `digitalEmailRequired` y `fulfillmentTypeRequired`; sin conexión van como avisos `DIGITAL_QUANTITY_ADJUSTED` y `DIGITAL_EMAIL_MISSING`.
+> - Envío: `computeOrderTotals` acepta `isDigital` por línea. Sin ninguna línea digital calcula todo igual que antes. La vista previa del POS marca los digitales desde la base (`getDigitalVariantIdsData`).
+> - Reservas y stock: no hizo falta tocar nada. `reserveOrderInventoryData`, `validateVariantAvailabilityData` y `deductOrderStockData` ya saltean variantes ilimitadas.
+> - Tests: `plan-order-fulfillments.test.ts`, casos nuevos en `compute-order-totals.test.ts` y en la paridad de esquemas, y `digital-order-fulfillments.dbtest.ts` (listo para `bun run test:db`, sin correr: no hay base de pruebas).
+>
+> ⚠️ **Hasta la fase 6, la pantalla de la tienda no sabe qué es digital:** calcula el envío sobre todo el carrito y siempre manda retiro o envío. Un carrito con digitales y **envío** puede mostrar un total distinto del que cobra el servidor, y el pedido se rechaza con "los precios cambiaron". Con retiro funciona. El POS no tiene el problema (su vista previa viene del servidor).
 
 Todo en `createOrderTransaction` y lo que llama, así vale para el POS (también sin conexión) y para la tienda (con cuenta e invitado).
 
