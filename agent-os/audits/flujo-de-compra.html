@@ -540,8 +540,11 @@ VIEWS.tienda = {
       s:"Antes del checkout, resolveStorefrontCartPrices actualiza precio y campañas por línea.",
       f:["features/sale-events/actions/resolve-storefront-cart-prices.action.ts","features/storefront/utils/apply-cart-price-sync.ts"]}),
     N("s_session","dec","¿Tiene sesión?","sf",["seguridad"],{
-      s:"Con sesión → createStorefrontOrderAction (usa el usuario de la sesión). Sin sesión → createGuestStorefrontOrderAction (pública).",
-      p:["⏳ Bajo: el esquema con sesión es más flojo (acepta “digital” para físicos y la dirección como objeto libre)","⏳ Bajo: una sesión vencida en el checkout no pasa a modo invitado","⏳ Bajo: allowGuestCheckout existe en la base pero no hace nada"]}),
+      s:"Con sesión → createStorefrontOrderAction (usa el usuario de la sesión). Sin sesión → createGuestStorefrontOrderAction (pública). Si la tienda pide cuenta (allowGuestCheckout apagado), sin sesión el checkout muestra Iniciar sesión / Crear cuenta (el login de lanzate.app, que vuelve al checkout) y el servidor rechaza al invitado.",
+      c:"Ajustes → Pagos → Compra sin cuenta (allowGuestCheckout).",
+      f:["features/storefront/components/checkout-account-required.tsx","features/storefront/components/storefront-auth-link.tsx","features/auth/utils/resolve-auth-redirect.ts"],
+      a:["✅ Bajo (2026-11-08): la tienda puede pedir cuenta, y su login vuelve a la tienda"],
+      p:["⏳ Bajo: el esquema con sesión es más flojo (acepta “digital” para físicos y la dirección como objeto libre)","⏳ Bajo: una sesión vencida en el checkout no pasa a modo invitado","🧪 Manual, sección MX"]}),
     N("s_guest","step","Compra como invitado","sf",[],{s:"Nombre, email y teléfono. Exige retiro o envío, con la dirección validada."}),
     N("s_buyer","step","Compra con su cuenta","sf",[],{s:"Datos del perfil; “Mis pedidos” pide sesión y lista solo pedidos online.", a:["✅ A6"]}),
     N("s_branches","step","Sucursales: se apagan las que no cubren el carrito","sf",["sucursales","stock"],{
@@ -574,8 +577,8 @@ VIEWS.tienda = {
     N("s_summary","step","Resumen con el recargo del medio elegido","sf",["pagos","precios"],{
       s:"El recargo del medio se aplica sobre toda la venta mientras no se pague. El checkout manda el recargo que mostró (expectedSurchargeTotal) y el total esperado.",
       f:["features/storefront/components/checkout-form.tsx","features/storefront/utils/checkout-totals.ts"],
-      a:["✅ M22 si el recargo cambió antes de confirmar, se rechaza"],
-      p:["⏳ Bajo: el checkout llama a crypto.randomUUID() sin respaldo; por HTTP la página falla al abrirse","⏳ Bajo: maximumOrderAmount existe pero no hace nada"]}),
+      a:["✅ M22 si el recargo cambió antes de confirmar, se rechaza","✅ Bajo (2026-11-08): monto máximo online, con aviso y rechazo ABOVE_MAXIMUM"],
+      p:["⏳ Bajo: el checkout llama a crypto.randomUUID() sin respaldo; por HTTP la página falla al abrirse","🧪 Manual, sección MX"]}),
     N("s_confirm","step","Confirma el pedido","sf",[],{s:"Se manda con un clientReferenceId (UUID del navegador) para que un reintento no duplique el pedido."}),
     N("s_bot","dec","Invitado: ¿BotID lo marca como bot?","sf",["seguridad"],{
       s:"Verificación invisible de Vercel BotID en la compra de invitado. Bajo next dev siempre es humano.",
@@ -960,7 +963,8 @@ const SETTINGS = [
   ["Producto / variante: controla stock","trackInventory","Apagado = stock ilimitado (sin descuento)."],
   ["Producto: controla vencimiento","tracksExpiry","El stock sale de lotes; pide confirmar vencidas."],
   ["Campaña: se combina con otras","combinable","Las combinables de porcentaje se encadenan (D1)."],
-  ["Sin efecto hoy","maximumOrderAmount, allowGuestCheckout","Existen en la base pero ningún código los lee."]
+  ["Máximo de compra online","maximumOrderAmount","Rechaza pedidos de la tienda por encima, sobre el neto de productos. No aplica en el POS."],
+  ["Compra sin cuenta","allowGuestCheckout","Apagado, la tienda pide iniciar sesión o crear una cuenta para comprar."]
 ];
 
 /* ───────────────────────── Motor ───────────────────────── */

@@ -1324,6 +1324,48 @@ Detalle: `agent-os/audits/sales-bajo-batch-approval-deadlock.md`.
 
 ---
 
+## Auditoría 2026-10-28 · Bajo "monto máximo y compra de invitado" — Máximo de compra online, login de la tienda y compra sin cuenta
+
+Detalle: `agent-os/audits/sales-bajo-checkout-unused-settings.md`.
+
+**Qué se arregló:** dos opciones de la configuración de cobro existían en la base y no hacían nada. Ahora:
+- el **monto máximo de pedido online** frena los pedidos de la tienda que lo superan en productos (con descuentos, sin envío ni recargo), y no los del POS;
+- la tienda puede **pedir una cuenta para comprar** ("Compra sin cuenta" apagado).
+
+Para eso hacía falta que el comprador pudiera iniciar sesión desde la tienda. En el subdominio de una tienda, `/login` daba 404. Ahora "Iniciar sesión" y "Crear cuenta" llevan al login y al registro de `lanzate.app` y vuelven a la página de la tienda.
+
+**Preparación:**
+- Una tienda con la tienda online prendida, una sucursal con retiro y envío (envío fijo de $3.000) y un medio de pago en efectivo para la tienda.
+- Un producto de $10.000 ("Producto MX").
+- Un usuario de prueba **sin** sesión (ventana privada) y otro con cuenta.
+- Las pruebas marcadas "(producción)" necesitan el subdominio real (`mitienda.lanzate.app`). En `localhost:3000/es/s/{tienda}/…` es el mismo host y no se ve el arreglo, salvo MX.14.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| MX.1 | Guardar el máximo | Ajustes → Pagos → "Límites y envíos": prendé "Monto máximo de pedido online", cargá 50.000 y guardá | Se guarda; al recargar sigue en $50.000 | |
+| MX.2 | Máximo que no supera al mínimo | Con mínimo 10.000, probá máximo 8.000 y después 10.000 | Los dos dan "El monto máximo tiene que ser mayor que el mínimo." y no se guardan. Con 10.000,01 se guarda | |
+| MX.3 | Mínimo que pasa al máximo | Con máximo 50.000, probá mínimo 60.000 | Mismo mensaje; el mínimo no cambia | |
+| MX.4 | Tope técnico | Probá máximo 100.000.000 | "El monto no es válido: tiene que estar entre $0 y $99.999.999,99." | |
+| MX.5 | Aviso en el checkout | Con máximo 50.000, armá un carrito de 6 "Producto MX" ($60.000) y andá al checkout | En el resumen: "El monto máximo de compra online es $50.000,00"; el botón para confirmar queda deshabilitado | |
+| MX.6 | Justo en el máximo, con envío | Carrito de 5 "Producto MX" ($50.000, justo el máximo) con envío a domicilio ($3.000) | No aparece el aviso; se puede confirmar aunque el total con envío ($53.000) pase el máximo | |
+| MX.7 | El servidor rechaza | Con el checkout abierto en $45.000, bajá el máximo a 40.000 en otra pestaña y confirmá | "El pedido supera el monto máximo de compra online…"; no se crea el pedido | |
+| MX.8 | El POS no se afecta | Con máximo 50.000, vendé 6 "Producto MX" en la caja | La venta pasa, sin aviso | |
+| MX.9 | Login desde la tienda (producción) | En `mitienda.lanzate.app/es/products/…`, sin sesión, tocá "Iniciar sesión" en escritorio y en el menú del celular | Va a `lanzate.app/es/login?redirect=…`. Al entrar con email y contraseña vuelve a esa misma página de la tienda, con la sesión iniciada | |
+| MX.10 | Login con Google (producción) | Igual que MX.9 con "Continuar con Google" (y con Facebook si está activo) | Vuelve a la página de la tienda con sesión. Si Supabase muestra un error de dirección no permitida, revisar la lista de "Redirect URLs" del proyecto (que acepte `https://lanzate.app/auth/callback?…`) | |
+| MX.11 | Registro nuevo (producción) | Desde la tienda: "Iniciar sesión" → "Crear cuenta" (el link conserva la vuelta), registrate y confirmá el mail | Tras confirmar y aceptar los términos, vuelve a la página de la tienda | |
+| MX.12 | "Mis pedidos" sin sesión (producción) | Abrí `mitienda.lanzate.app/es/s/mitienda/my-orders` sin sesión | Va al login de `lanzate.app` y, al entrar, vuelve a "Mis pedidos" de la tienda | |
+| MX.13 | Redirección a otro sitio | Abrí `lanzate.app/es/login?redirect=https://google.com` y entrá. Repetí con `redirect=//google.com`, `redirect=https://lanzate.app.google.com` y con Google en vez de contraseña | Siempre termina en el panel (`/dashboard`), nunca en google.com | |
+| MX.14 | Desarrollo | En `localhost:3000/es/s/{tienda}/products`, sin sesión, "Iniciar sesión" | Va a `localhost:3000/es/login?redirect=/s/{tienda}/products` y vuelve con sesión, como antes | |
+| MX.15 | Cuenta y perfil público desde la tienda (producción) | Con sesión, en "Perfil" de la tienda tocá "Configuración de la cuenta" y "Perfil público" | Abren en `lanzate.app`, no un 404 | |
+| MX.16 | Apagar la compra sin cuenta | Ajustes → Pagos: apagá "Compra sin cuenta" y guardá | Debajo del interruptor se lee "Tus clientes van a tener que crear una cuenta para comprar."; al recargar sigue apagado | |
+| MX.17 | Checkout sin sesión, opción apagada | Sin sesión, llená el carrito y andá al checkout | En vez del formulario: "Esta tienda pide una cuenta para comprar", con "Iniciar sesión" y "Crear cuenta". El resumen del pedido sigue a la vista | |
+| MX.18 | Volver al checkout | Desde MX.17, tocá "Iniciar sesión" y entrá (en producción, en el subdominio real) | Vuelve al checkout con el carrito intacto y el formulario normal; el pedido queda en "Mis pedidos" | |
+| MX.19 | El servidor rechaza al invitado | Abrí el checkout sin sesión con la opción prendida, apagala en otra pestaña y confirmá | "Esta tienda pide iniciar sesión para comprar."; no se crea el pedido | |
+| MX.20 | Pedidos de invitado viejos | Con la opción apagada, abrí el seguimiento de un pedido de invitado anterior y su link de Mercado Pago | Se ven y se pueden pagar como antes | |
+| MX.21 | Opción prendida | Volvé a prenderla y comprá sin sesión | Compra de invitado normal | |
+
+---
+
 ## Cruce POS ↔ tienda online
 
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |

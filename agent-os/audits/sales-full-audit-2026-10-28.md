@@ -89,7 +89,7 @@ Los bajos son una línea cada uno y empiezan con el ícono de su estado.
 | 🔴 Críticos (C1-C5) | 5 | — | — | — |
 | 🟠 Altos (A1-A10, A1-MP) | 11 | — | — | — |
 | 🟡 Medios (M1-M32) | 32 | — | — | — |
-| ⚪ Bajos | 17 | 1 | 18 | 1 📌, 2 ⏸️ |
+| ⚪ Bajos | 18 | 1 | 18 | 1 📌, 2 ⏸️ |
 | Decisiones (D1-D9) | 9 | — | 0 | — |
 
 **Cuenta corriente (fiado) está pausada desde el 2026-10-30:** no hay lista de clientes a los que el local les fía, y no hace falta para salir a vender. Está oculta en todas las pantallas y el servidor la rechaza; el código queda, y se vuelve a prender con `ACCOUNT_PAYMENT_AVAILABLE` en `features/sales/constants/payment-methods.ts`. Esta auditoría no la toma en cuenta mientras esté pausada (⏸️).
@@ -99,7 +99,7 @@ Los bajos son una línea cada uno y empiezan con el ícono de su estado.
 | Punto | Qué falta |
 |---|---|
 | M5, M21, M29 | ⏳ Limpieza: sacar `QUOTE` y sus columnas del schema; garantía en la base del `@@unique` de medios de pago; `validateFulfillmentSubStatus` sin uso. |
-| Bajos | 18 pendientes (6 son hallazgos nuevos del 2026-11-07, al cerrar "borrar una variante deja lotes huérfanos", 1 al cerrar los límites de cantidad y 2 al cerrar el deadlock entre aprobar un lote y vender). Ver la sección de bajos. |
+| Bajos | 18 pendientes (6 son hallazgos nuevos del 2026-11-07, al cerrar "borrar una variante deja lotes huérfanos", 1 al cerrar los límites de cantidad, 2 al cerrar el deadlock entre aprobar un lote y vender y 1 del 2026-11-08, al cerrar el monto máximo y la compra sin cuenta). Ver la sección de bajos. |
 
 ### Qué queda: probar
 
@@ -1064,11 +1064,18 @@ Cada línea empieza con su estado. "Verificado 2026-10-31" quiere decir que se v
   - la moneda del POS es una constante (`POS_PAYMENT_CURRENCY`, ARS), la misma que graba `add-order-payment.data.ts`. Decidido en D8: no hay moneda por tienda; todo se cobra en pesos.
   - Tests: `verify-pos-mp-payments.service.test.ts` y `get-pos-mp-transfer-candidates.service.test.ts`. Prueba manual: sección MC.
 - ⏸️ El fiado cuenta como "pagado". Fuera de alcance mientras cuenta corriente esté pausada (2026-10-30).
-- ⏳ `maximumOrderAmount` y `allowGuestCheckout` existen en la configuración pero no hacen nada. *Verificado 2026-10-31:* solo están en `prisma/schema.prisma:658-659`; ningún código los lee ni hay pantalla.
+- ✅ **Hecho (2026-11-08):** `maximumOrderAmount` y `allowGuestCheckout` existían en la configuración pero no hacían nada. Ahora:
+  - **Monto máximo, solo en la tienda online:** se carga en Ajustes → Pagos → "Límites y envíos". Mide lo mismo que el mínimo (productos con descuentos, sin impuesto, envío ni recargo). En el checkout muestra un aviso y deshabilita "Confirmar"; el servidor rechaza con `ABOVE_MAXIMUM` (`create-order-transaction.service.ts`, solo `channel === 'STOREFRONT'`). El POS no lo mira. Mínimo y máximo se guardan con una acción propia (`update-store-order-limits-checkout-settings.action.ts`), bajo candado de la fila: entre 0 y `ORDER_MAX_TOTAL`, y el máximo estrictamente mayor que el mínimo. De paso, el mínimo dejó de aceptar negativos y las otras tarjetas de cobro ya no lo reescriben.
+  - **Login de la tienda:** en el subdominio de una tienda, `/login` se reescribía a la tienda y daba 404, así que ningún comprador podía iniciar sesión. Ahora "Iniciar sesión", "Crear cuenta", "Mis pedidos", "Perfil", la configuración de la cuenta y el perfil público van al login, registro o panel de `lanzate.app` y vuelven a la página de la tienda. La sesión ya se compartía entre los dos hosts (confirmado en producción). No se creó ninguna página de login nueva.
+  - **Compra sin cuenta:** interruptor en Ajustes → Pagos, con la advertencia "Tus clientes van a tener que crear una cuenta para comprar". Apagado, el checkout sin sesión muestra "Esta tienda pide una cuenta para comprar", con login y registro que vuelven al checkout, y `createStorefrontOrderService` rechaza al invitado (`GUEST_CHECKOUT_DISABLED`). El seguimiento, el link de Mercado Pago y el reclamo de pedidos no cambian.
+  - **Hallazgo cerrado de paso, redirección abierta en el login:** `?redirect=` llegaba a `router.push` sin ningún control, y los `startsWith('/')` del registro, Google, Facebook, el callback, los términos y el reclamo de pedidos dejaban pasar `//otro.com`. Ahora todos usan una sola regla (`resolveAuthRedirect`): una ruta del sitio, o una dirección `https` del dominio o de sus subdominios.
+  - Plan: [`sales-bajo-checkout-unused-settings.md`](sales-bajo-checkout-unused-settings.md). Prueba manual: sección MX (lo que pide un navegador o el subdominio real queda ahí).
+- ⏳ **Hallazgo (2026-11-08):** "Recuperar contraseña" no conserva la vuelta a la tienda: un comprador que llega al login desde la tienda y pide recuperar la contraseña termina en el panel, no en la tienda (`/reset-password` no recibe `redirect`).
 
 **Tienda**
 - ⏳ El esquema de compra con sesión es más flojo que el de invitado: acepta "digital" para productos físicos. *Verificado 2026-10-31:* `create-storefront-order.schema.ts:16` acepta `DIGITAL` y la dirección como objeto libre; el de invitado exige retiro o envío, con la dirección validada.
 - ⏳ Una sesión vencida en el checkout no pasa al modo invitado. *Verificado 2026-10-31:* `checkout-form.tsx:74` elige la acción según si había sesión al cargar la página, y no reintenta como invitado.
+  - ℹ️ **Nota (2026-11-08):** desde [`sales-bajo-checkout-unused-settings.md`](sales-bajo-checkout-unused-settings.md), la tienda puede pedir una cuenta para comprar (`allowGuestCheckout` apagado). Quien arregle este bajo tiene que respetarlo: con la opción apagada, no pasar a invitado sino pedir que vuelva a iniciar sesión (`StorefrontAuthLink`, que vuelve al checkout). El servidor ya rechaza al invitado en ese caso.
 - ✅ `createMercadoPagoOrderCheckoutAction` es código sin uso. *Resuelto en el bloque 2 (2026-10-29):* se borró junto con el Payment Brick.
 
 **Tests**
@@ -1207,7 +1214,7 @@ Antes **no**: ganaba la que deja el precio más bajo (`compute-effective-price.t
 > 5. ✅ **Bloque 3, reservas y concurrencia:** C4 (vencimiento de reservas), M1, M2, M4, M23 y límite de pedidos o captcha (`sales-block3-reservations-and-abuse.md`). 🧪 Falta la prueba manual.
 > 6. ✅ **Lotes:** A7, A8, A9 y A10, y después M9-M14. 🧪 Falta la prueba manual.
 > 7. ✅ **A1-MP, devoluciones parciales por Mercado Pago** (agregado 2026-10-31): fases 1, 2 y 3. 🧪 Falta la prueba manual y en sandbox.
-> 8. ⏳ **El resto**, por impacto en el negocio. Ya hechos: M3, M4 (resto, 2026-11-04), M5-M8, M15-M17, M20-M22, M25, M27-M32, D5, D6, D7, D9, M29 (resto, 2026-11-03 y 2026-11-04) y, de los bajos, los snapshots de la línea de la orden, el registro de actividad con `fireLog`, los montos reales en los eventos de pago y el `clientReferenceId` por HTTP (2026-11-05), el desempate entre lotes con el mismo vencimiento, el stock ilimitado por variante, la vuelta atrás de un pago cambiado a Mercado Pago, el tope de 9999 del stock ilimitado, los lotes que quedaban sueltos al borrar una variante, los límites de cantidad, de líneas y del total y el deadlock entre aprobar un lote y vender (2026-11-07). Quedan los bajos (ver "Qué queda" en el Tablero).
+> 8. ⏳ **El resto**, por impacto en el negocio. Ya hechos: M3, M4 (resto, 2026-11-04), M5-M8, M15-M17, M20-M22, M25, M27-M32, D5, D6, D7, D9, M29 (resto, 2026-11-03 y 2026-11-04) y, de los bajos, los snapshots de la línea de la orden, el registro de actividad con `fireLog`, los montos reales en los eventos de pago y el `clientReferenceId` por HTTP (2026-11-05), el desempate entre lotes con el mismo vencimiento, el stock ilimitado por variante, la vuelta atrás de un pago cambiado a Mercado Pago, el tope de 9999 del stock ilimitado, los lotes que quedaban sueltos al borrar una variante, los límites de cantidad, de líneas y del total y el deadlock entre aprobar un lote y vender (2026-11-07), y el monto máximo online, la compra sin cuenta y el login de la tienda (2026-11-08). Quedan los bajos (ver "Qué queda" en el Tablero).
 
 Lista original (2026-10-28):
 
