@@ -216,3 +216,50 @@ describe('computeShippingTotal', () => {
     expect(result.shippingTotal).toBe(800)
   })
 })
+
+// Digital lines aren't shipped (sales-digital-delivery-plan.md, fase 2)
+describe('computeOrderTotals — digital lines', () => {
+  const DELIVERY = { ...NO_SHIPPING, fulfillmentType: 'DELIVERY', storeFlatRate: 800, storeFreeAbove: 10000 }
+
+  it('charges no shipping when every line is digital', () => {
+    const result = totals({
+      lines: [{ key: 'ebook', listPrice: 5000, effectivePrice: 5000, quantity: 1, isDigital: true }],
+      shipping: DELIVERY,
+    })
+    expect(result.shippingTotal).toBe(0)
+    expect(result.total).toBe(5000)
+  })
+
+  it('measures the free-shipping threshold on the physical lines only', () => {
+    const result = totals({
+      lines: [
+        { key: 'mug', listPrice: 6000, effectivePrice: 6000, quantity: 1 },
+        { key: 'ebook', listPrice: 5000, effectivePrice: 5000, quantity: 1, isDigital: true },
+      ],
+      shipping: DELIVERY,
+    })
+    // 11000 in products, but only 6000 is shipped: below the 10000 threshold
+    expect(result.shippingTotal).toBe(800)
+    expect(result.netSubtotal).toBe(11000)
+    expect(result.total).toBe(11800)
+  })
+
+  it('is free when the physical lines alone reach the threshold', () => {
+    const result = totals({
+      lines: [
+        { key: 'mug', listPrice: 10000, effectivePrice: 10000, quantity: 1 },
+        { key: 'ebook', listPrice: 5000, effectivePrice: 5000, quantity: 1, isDigital: true },
+      ],
+      shipping: DELIVERY,
+    })
+    expect(result.shippingTotal).toBe(0)
+  })
+
+  it('still counts digital lines toward the minimum order', () => {
+    const result = totals({
+      lines: [{ key: 'ebook', listPrice: 5000, effectivePrice: 5000, quantity: 1, isDigital: true }],
+      minimumOrderAmount: 5000,
+    })
+    expect(result.belowMinimum).toBe(false)
+  })
+})

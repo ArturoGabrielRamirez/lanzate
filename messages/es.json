@@ -862,6 +862,9 @@
     },
     "order": {
       "pickupBranchInvalid": "La sucursal de retiro elegida no existe o no recibe retiros. Elegí otra.",
+      "digitalQuantityMax": "{product} es un producto digital: se vende de a una unidad.",
+      "digitalEmailRequired": "La venta tiene productos digitales: cargá el email del comprador para mandarle el link de descarga.",
+      "fulfillmentTypeRequired": "Elegí cómo recibir los productos: retiro o envío.",
       "storeOwnerPendingDeletion": "Esta tienda no puede registrar ventas nuevas: hay un borrado de cuenta pendiente (tuyo o del dueño de la tienda). Las órdenes existentes se pueden seguir gestionando con normalidad.",
       "paymentMethodInvalid": "Medio de pago no válido",
       "itemsMin": "La orden no puede estar vacía",
@@ -2757,6 +2760,8 @@
           "surchargeDifference": "El recargo del medio de pago cambió mientras la venta estaba sin conexión: en la caja se calcularon {expected} y con la configuración actual corresponden {charged}.",
           "mpNotVerified": "No se pudo verificar el pago de Mercado Pago sin conexión: {reason, select, NOT_APPROVED {no estaba aprobado} AMOUNT_MISMATCH {el monto no coincidía} CURRENCY_MISMATCH {estaba en otra moneda} WRONG_STORE {no era de esta tienda} ALREADY_USED {ya se había usado en otra venta} other {no se pudo confirmar}}. Se registró igual porque la mercadería ya había salido.",
           "pickupBranchUnavailable": "La sucursal de retiro elegida ya no recibe retiros (se archivó o se le apagó el retiro). El stock se descontó de la sucursal que cobró y el retiro quedó en esa sucursal.",
+          "digitalQuantityAdjusted": "{product} es un producto digital y se vendió más de una vez: se cobró como estaba, pero el comprador recibe una sola descarga.",
+          "digitalEmailMissing": "La venta tiene productos digitales y no tiene email del comprador: el link de descarga se manda cuando lo cargues con \"Reenviar link\".",
           "clockAhead": "El reloj de la caja estaba adelantado (marcaba {queuedAt}): la venta quedó con la hora en que se subió y con los precios de ese momento.",
           "payLaterNotEnabled": "Se guardó como \"pagar después\", que la tienda tiene apagado.",
           "reservationWithoutDeposit": "Se reservó sin seña aunque la tienda tiene apagado \"pagar después\".",

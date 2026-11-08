@@ -16,6 +16,9 @@ import type {
  *   netSubtotal = what the products cost.
  * - Tax applies on netSubtotal only (never on shipping), rounded to cents.
  * - Shipping follows computeShippingTotal (branch → store, free threshold on netSubtotal).
+ *   Digital lines are left out of it: the threshold looks at the physical lines
+ *   only, and an order with nothing physical pays no shipping (fase 2 of
+ *   sales-digital-delivery-plan.md). Without any digital line, as before.
  * - Totals are never rounded: total = netSubtotal + tax + shipping, exact.
  * - belowMinimum / aboveMaximum only report; callers decide whether to block.
  *
@@ -30,6 +33,8 @@ export function computeOrderTotals({
 }: ComputeOrderTotalsInput): OrderTotals {
   let subtotalCents = 0
   let netCents = 0
+  let physicalNetCents = 0
+  let physicalLines = 0
 
   const outLines: OrderTotalsLine[] = lines.map((line) => {
     if (line.quantity < 0) throw new Error(`Negative quantity for line ${line.key}`)
@@ -42,6 +47,10 @@ export function computeOrderTotals({
 
     subtotalCents += grossCents
     netCents += lineNetCents
+    if (!line.isDigital) {
+      physicalNetCents += lineNetCents
+      physicalLines += 1
+    }
 
     return {
       key: line.key,
@@ -55,7 +64,11 @@ export function computeOrderTotals({
   })
 
   const taxCents = roundCents((netCents * taxRate) / 100)
-  const shippingCents = toCents(computeShippingTotal({ ...shipping, netSubtotal: fromCents(netCents) }))
+  const hasDigital = physicalLines < lines.length
+  const shippingCents =
+    hasDigital && physicalLines === 0
+      ? 0
+      : toCents(computeShippingTotal({ ...shipping, netSubtotal: fromCents(hasDigital ? physicalNetCents : netCents) }))
 
   return {
     lines: outLines,

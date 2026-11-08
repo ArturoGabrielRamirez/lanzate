@@ -11,7 +11,11 @@ import { CART_MAX_QUANTITY, STOREFRONT_MAX_ORDER_LINES } from '@/features/storef
  * (checkoutGuestOrderSchema is the same object) — so a buyer with a session
  * can't send anything a guest couldn't (sales-bajo-signed-in-checkout-schema.md).
  *
- * Fulfillment is PICKUP or DELIVERY: the buyer never chooses DIGITAL.
+ * Fulfillment is PICKUP or DELIVERY: the buyer never chooses DIGITAL. It's
+ * optional because an all-digital cart has nothing to pick up or ship: the
+ * server decides the fulfillments from each product and rejects a missing one
+ * when there are physical lines (FULFILLMENT_TYPE_REQUIRED,
+ * sales-digital-delivery-plan.md, fase 2).
  */
 
 export const storefrontOrderItemSchema = yup.object({
@@ -53,8 +57,9 @@ export const storefrontFulfillmentSchema = yup
     deliveryNotes: yup.string().max(500).optional(),
     pickupNotes: yup.string().max(500).optional(),
   })
+  .default(undefined)
   .test('delivery-requires-address', 'Address is required for DELIVERY fulfillment', (value) => {
-    if (!value) return false
+    if (!value) return true
     if (value.type === 'DELIVERY') return value.address != null
     return true
   })
@@ -63,7 +68,7 @@ export const createStorefrontOrderSchema = yup.object({
   storeId: yup.string().required(),
   branchId: yup.string().required(),
   items: yup.array().of(storefrontOrderItemSchema).required().min(1).max(STOREFRONT_MAX_ORDER_LINES, ORDER_VALIDATION_MESSAGES.CART_ITEMS_MAX),
-  fulfillment: storefrontFulfillmentSchema.required(),
+  fulfillment: storefrontFulfillmentSchema.optional(),
 
   customerName: yup.string().max(255).required(),
   customerEmail: yup.string().email().required(),

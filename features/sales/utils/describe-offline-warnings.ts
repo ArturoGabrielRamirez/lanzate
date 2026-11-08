@@ -36,6 +36,10 @@ export function describeOfflineWarnings(warnings: OfflineSaleWarning[]): Offline
         return { key: 'mpNotVerified', values: { mpPaymentId: warning.mpPaymentId, reason: warning.reason } }
       case 'PICKUP_BRANCH_UNAVAILABLE':
         return { key: 'pickupBranchUnavailable', values: {} }
+      case 'DIGITAL_QUANTITY_ADJUSTED':
+        return { key: 'digitalQuantityAdjusted', values: { product: warning.productName } }
+      case 'DIGITAL_EMAIL_MISSING':
+        return { key: 'digitalEmailMissing', values: {} }
       case 'CLOCK_AHEAD':
         return { key: 'clockAhead', values: { queuedAt: warning.queuedAt } }
       case 'STOCK_SHORT':

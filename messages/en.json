@@ -858,6 +858,9 @@
     },
     "order": {
       "pickupBranchInvalid": "The chosen pickup branch doesn't exist or doesn't take pickups. Pick another one.",
+      "digitalQuantityMax": "{product} is a digital product: it is sold one unit at a time.",
+      "digitalEmailRequired": "The sale has digital products: add the buyer email so we can send the download link.",
+      "fulfillmentTypeRequired": "Choose how to get the products: pickup or delivery.",
       "storeOwnerPendingDeletion": "This store can't record new sales: there's a pending account deletion (yours or the store owner's). Existing orders can still be managed as usual.",
       "paymentMethodInvalid": "Invalid payment method",
       "itemsMin": "The order cannot be empty",
@@ -2748,6 +2751,8 @@
           "surchargeDifference": "The payment method surcharge changed while the sale was offline: the counter computed {expected} and the current settings give {charged}.",
           "mpNotVerified": "Could not verify the Mercado Pago payment while offline: {reason, select, NOT_APPROVED {it was not approved} AMOUNT_MISMATCH {the amount did not match} CURRENCY_MISMATCH {it was in another currency} WRONG_STORE {it did not belong to this store} ALREADY_USED {it was already used on another sale} other {it could not be confirmed}}. It was recorded anyway because the goods had already left.",
           "pickupBranchUnavailable": "The chosen pickup branch no longer takes pickups (archived or pickup turned off). Stock was taken from the branch that charged, and the pickup stays at that branch.",
+          "digitalQuantityAdjusted": "{product} is a digital product and was sold more than once: it was charged as it was, but the buyer gets a single download.",
+          "digitalEmailMissing": "The sale has digital products and no buyer email: the download link goes out once you add it with \"Resend link\".",
           "clockAhead": "The till's clock was ahead (it showed {queuedAt}): the sale was dated when it was uploaded, with the prices of that moment.",
           "payLaterNotEnabled": "Saved as \"pay later\", which the store has turned off.",
           "reservationWithoutDeposit": "Reserved without a deposit although the store has \"pay later\" turned off.",

@@ -26,7 +26,8 @@ export interface CreateStorefrontOrderInput {
   storeId: string
   branchId: string
   items: StorefrontOrderItemInput[]
-  fulfillment: StorefrontFulfillmentInput
+  /** Absent for an all-digital cart: nothing to pick up or ship (fase 2). */
+  fulfillment?: StorefrontFulfillmentInput
 
   // Required by the checkout schema; optional here because the service is
   // also called directly (tests, internal callers) with an already-checked input

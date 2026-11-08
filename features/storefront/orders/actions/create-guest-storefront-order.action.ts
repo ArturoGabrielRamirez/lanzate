@@ -47,9 +47,12 @@ export async function createGuestStorefrontOrderAction(
 
     const validated = await checkoutGuestOrderSchema.validate(input, { abortEarly: false, stripUnknown: true })
 
-    // Build fulfillment input matching the typed union
-    let fulfillment: StorefrontFulfillmentInput
-    if (validated.fulfillment.type === 'DELIVERY') {
+    // Build fulfillment input matching the typed union — none for an
+    // all-digital cart: the server decides the fulfillments (fase 2)
+    let fulfillment: StorefrontFulfillmentInput | undefined
+    if (!validated.fulfillment) {
+      fulfillment = undefined
+    } else if (validated.fulfillment.type === 'DELIVERY') {
       fulfillment = {
         type: 'DELIVERY',
         address: (validated.fulfillment.address ?? {}) as Record<string, unknown>,

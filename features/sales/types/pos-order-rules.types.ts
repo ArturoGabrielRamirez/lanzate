@@ -54,6 +54,12 @@ export type OfflineSaleWarning =
   | { code: 'SURCHARGE_DIFFERENCE'; expected: number; charged: number }
   | { code: 'MP_NOT_VERIFIED'; mpPaymentId: string; reason: string }
   | { code: 'PICKUP_BRANCH_UNAVAILABLE' }
+  // A digital product sold more than once in an offline sale (fase 2 of
+  // sales-digital-delivery-plan.md): kept as charged, the buyer gets one download
+  | { code: 'DIGITAL_QUANTITY_ADJUSTED'; productName: string }
+  // An offline sale with digital products and no buyer email: the link goes out
+  // once the store adds it ("Reenviar link")
+  | { code: 'DIGITAL_EMAIL_MISSING' }
   | { code: 'CLOCK_AHEAD'; queuedAt: string }
   /** Units the system didn't have when the sale synced (M6) — the goods already left. */
   | { code: 'STOCK_SHORT'; productName: string; quantity: number }

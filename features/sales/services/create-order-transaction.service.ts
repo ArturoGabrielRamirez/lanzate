@@ -30,6 +30,7 @@ import { getExpectedSaleEventIds } from '@/features/sales/utils/get-expected-sal
 import { labelCustomPayments } from '@/features/sales/utils/label-custom-payments'
 import { buildLineCampaigns } from '@/features/sales/utils/line-campaigns'
 import { surchargeForBase } from '@/features/sales/utils/payment-surcharge'
+import { planOrderFulfillments } from '@/features/sales/utils/plan-order-fulfillments'
 import { PosOrderError } from '@/features/sales/utils/pos-order-error'
 import { reservationDeadline } from '@/features/sales/utils/reservation-deadline'
 import { resolveOfflineMoment } from '@/features/sales/utils/resolve-offline-moment'
@@ -136,7 +137,7 @@ export async function createOrderTransaction({
   actorUserId,
   orderInput,
 }: CreateOrderTransactionInput): Promise<PosOrderResult> {
-  const { storeId, branchId, checkoutMode = 'PAID', payments = [], fulfillmentType = 'PICKUP' } = orderInput
+  const { storeId, branchId, checkoutMode = 'PAID', payments = [] } = orderInput
 
   const moment = resolveOfflineMoment(orderInput.offlineQueuedAt)
   const context = await getPosOrderContextData(storeId, branchId)
@@ -181,6 +182,26 @@ export async function createOrderTransaction({
       throw new Error(channel === 'STOREFRONT' ? GUEST_ORDER_ERROR_MESSAGES.BRANCH_NOT_FOUND : ORDER_ERROR_MESSAGES.NOT_FOUND)
     }
 
+    // 0. Real product per line (point 12), and whether it's digital: the server
+    // decides the fulfillments from Product.isDigital, never the screen
+    // (sales-digital-delivery-plan.md, fase 2). An all-digital order is one
+    // DIGITAL fulfillment; a mixed one adds it next to the pickup/delivery,
+    // which then only covers the physical lines — so the branch checks below
+    // only apply when there's something physical to pick up or ship.
+    const resolvedLines = await resolveOrderLinesData(tx, storeId, orderInput.items)
+    const plan = planOrderFulfillments({
+      items: resolvedLines.items,
+      requestedType: orderInput.fulfillmentType,
+      useMixedFulfillment: orderInput.useMixedFulfillment,
+    })
+    // The storefront skips the pickup/delivery step for an all-digital cart;
+    // with physical lines it has to come
+    if (!plan.fulfillmentType && channel === 'STOREFRONT') {
+      throw new PosOrderError(ORDER_ERROR_MESSAGES.FULFILLMENT_TYPE_REQUIRED)
+    }
+    const fulfillmentType = plan.fulfillmentType ?? 'PICKUP'
+    const digitalOnly = fulfillmentType === 'DIGITAL'
+
     if (fulfillmentType === 'DELIVERY' && !branch.supportsDelivery) {
       throw new Error(ORDER_VALIDATION_MESSAGES.FULFILLMENT_TYPE_INVALID)
     }
@@ -213,15 +234,49 @@ export async function createOrderTransaction({
     }
     const stockBranchId = pickupBranchId ?? branchId
 
-    // 0. Real product per line; only ACTIVE products and live variants are sold
-    const { items, unavailableProducts } = await resolveOrderLinesData(tx, storeId, orderInput.items)
+    // Only ACTIVE products and live variants are sold
+    const { items } = plan
+    const { unavailableProducts } = resolvedLines
     if (unavailableProducts.length > 0) {
       if (!moment.offline) {
         throw new PosOrderError(ORDER_ERROR_MESSAGES.PRODUCT_UNAVAILABLE, { product: unavailableProducts.join(', ') })
       }
       for (const productName of unavailableProducts) warnings.push({ code: 'PRODUCT_UNAVAILABLE', productName })
     }
-    const resolvedInput = { ...orderInput, items, pickupBranchId }
+    const productNames = await getProductNames(tx, storeId, items.map((i) => i.productId))
+
+    // Digital lines (fase 2): one unit each — it's a download, not stock — and
+    // an email to send the link to. Offline the sale was already charged, so
+    // it's kept as it came, with a warning for the store
+    if (plan.hasDigital) {
+      const unitsByVariant = new Map<string, number>()
+      for (const item of items) {
+        if (item.isDigital) unitsByVariant.set(item.variantId, (unitsByVariant.get(item.variantId) ?? 0) + item.quantity)
+      }
+      const repeated = [...unitsByVariant]
+        .filter(([, units]) => units > 1)
+        .map(([variantId]) => productNames.get(items.find((item) => item.variantId === variantId)?.productId ?? '') ?? '')
+      if (repeated.length > 0) {
+        if (!moment.offline) throw new PosOrderError(ORDER_ERROR_MESSAGES.DIGITAL_QUANTITY_MAX, { product: repeated.join(', ') })
+        for (const productName of repeated) warnings.push({ code: 'DIGITAL_QUANTITY_ADJUSTED', productName })
+      }
+      if (!orderInput.customerEmail?.trim()) {
+        if (!moment.offline) throw new PosOrderError(ORDER_ERROR_MESSAGES.DIGITAL_EMAIL_REQUIRED)
+        warnings.push({ code: 'DIGITAL_EMAIL_MISSING' })
+      }
+    }
+
+    const resolvedInput = {
+      ...orderInput,
+      items,
+      pickupBranchId,
+      fulfillmentType,
+      useMixedFulfillment: plan.useMixedFulfillment,
+      // An all-digital order has nothing to pick up or ship
+      ...(digitalOnly
+        ? { deliveryAddress: undefined, deliveryNotes: undefined, pickupNotes: undefined, scheduledFor: undefined }
+        : {}),
+    }
 
     // 1–2. Price every line and compute totals — same service the cart preview uses
     const { lines: pricedLines, totals } = await pricePosCartService({
@@ -243,7 +298,6 @@ export async function createOrderTransaction({
     })
 
     // 3. Did prices change since the cashier built the cart?
-    const productNames = await getProductNames(tx, storeId, items.map((i) => i.productId))
     const priceChanges = detectPriceChanges({
       lines: pricedLines.map((line, index) => ({
         key: String(index),

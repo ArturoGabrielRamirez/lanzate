@@ -67,11 +67,19 @@ describe.each([
       stripUnknown: true,
     })
 
-    expect(out.fulfillment.address).toEqual(ADDRESS)
+    expect(out.fulfillment?.address).toEqual(ADDRESS)
   })
 
   it('takes a pickup without an address', async () => {
     expect(await errorOf(schema, order())).toBeNull()
+  })
+
+  // An all-digital cart skips the pickup/delivery step; the server decides
+  // (and rejects a missing one when there are physical lines) — fase 2 of
+  // sales-digital-delivery-plan.md
+  it('takes an order without a fulfillment', async () => {
+    const out = await schema.validate(order({ fulfillment: undefined }), { stripUnknown: true })
+    expect(out.fulfillment).toBeUndefined()
   })
 
   it('requires name and email', async () => {

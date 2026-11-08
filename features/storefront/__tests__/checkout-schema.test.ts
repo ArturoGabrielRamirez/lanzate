@@ -74,7 +74,7 @@ describe('checkoutGuestOrderSchema', () => {
       abortEarly: false,
     })
 
-    expect(result.fulfillment.type).toBe('PICKUP')
+    expect(result.fulfillment?.type).toBe('PICKUP')
     // Address is not required for PICKUP
   })
 
@@ -105,7 +105,7 @@ describe('checkoutGuestOrderSchema', () => {
     }
 
     const result = await checkoutGuestOrderSchema.validate(input, { abortEarly: false })
-    expect(result.fulfillment.type).toBe('DELIVERY')
+    expect(result.fulfillment?.type).toBe('DELIVERY')
   })
 
   it('rejects DIGITAL as a fulfillment type', async () => {

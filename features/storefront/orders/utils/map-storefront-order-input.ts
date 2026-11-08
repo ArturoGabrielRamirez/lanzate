@@ -35,10 +35,11 @@ export function mapStorefrontOrderInput(input: CreateStorefrontOrderInput): Orde
     storefrontPaymentMethodId: input.paymentMethodId,
     checkoutMode: 'RESERVED',
     payments: [],
-    fulfillmentType: fulfillment.type,
-    ...(fulfillment.type === 'DELIVERY'
+    // Undefined for an all-digital cart: the sale transaction decides (fase 2)
+    fulfillmentType: fulfillment?.type,
+    ...(fulfillment?.type === 'DELIVERY'
       ? { deliveryAddress: fulfillment.address as unknown as PosDeliveryAddress, deliveryNotes: fulfillment.deliveryNotes }
       : {}),
-    ...(fulfillment.type === 'PICKUP' ? { pickupNotes: fulfillment.pickupNotes } : {}),
+    ...(fulfillment?.type === 'PICKUP' ? { pickupNotes: fulfillment.pickupNotes } : {}),
   }
 }

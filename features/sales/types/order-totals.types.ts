@@ -14,6 +14,12 @@ export interface OrderTotalsLineInput {
   /** Final price per unit after campaigns (see computeEffectivePrice). */
   effectivePrice: number
   quantity: number
+  /**
+   * A digital product (sales-digital-delivery-plan.md, fase 2): it isn't
+   * shipped, so it doesn't count toward the free-shipping threshold, and an
+   * order with only digital lines pays no shipping. Absent = physical.
+   */
+  isDigital?: boolean
 }
 
 export interface ShippingTotalInput {

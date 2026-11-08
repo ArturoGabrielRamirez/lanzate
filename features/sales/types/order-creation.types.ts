@@ -292,6 +292,23 @@ export interface RefreshOrderSurchargeInput {
   newPayments?: Array<{ amount: number; surchargeAmount?: number }>
 }
 
+export interface PlanOrderFulfillmentsInput<TItem> {
+  items: TItem[]
+  /** What the screen asked for; undefined when the storefront sent no fulfillment. */
+  requestedType: OrderFulfillmentType | undefined
+  useMixedFulfillment: boolean | undefined
+}
+
+/** planOrderFulfillments: the lines with their group, and the fulfillment the order gets. */
+export interface OrderFulfillmentPlan<TItem> {
+  items: TItem[]
+  /** DIGITAL for an all-digital order; otherwise the physical lines' type (undefined if none was sent). */
+  fulfillmentType: OrderFulfillmentType | undefined
+  useMixedFulfillment: boolean | undefined
+  hasPhysical: boolean
+  hasDigital: boolean
+}
+
 /** Lines with the variant's real productId, plus products that can't be sold any more. */
 export interface ResolvedOrderLines<TItem> {
   items: TItem[]

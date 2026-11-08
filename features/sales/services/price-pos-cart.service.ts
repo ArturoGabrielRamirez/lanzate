@@ -69,6 +69,7 @@ export async function pricePosCartService<TItem extends PosCartPricingItem>({
       listPrice: line.listPrice,
       effectivePrice: line.effectivePrice,
       quantity: line.item.quantity,
+      isDigital: line.item.isDigital,
     })),
     taxRate: context.taxRate,
     shipping: {
