@@ -1403,6 +1403,32 @@ Detalle: `agent-os/audits/sales-bajo-checkout-session-expired.md`.
 
 ---
 
+## Auditoría 2026-10-28 · Bajo "recargo de los medios propios" — Cada medio propio cobra su recargo en el POS
+
+Detalle: `agent-os/audits/sales-bajo-custom-method-surcharge.md`.
+
+**Qué se arregló:** un medio propio ("Otro" con nombre, como "Ualá" o "Cheque") cobraba su recargo en la tienda online pero no en el POS. Además, en el POS todos se veían como "Otro" con el mismo nombre, el segundo no se podía elegir, y la venta quedaba guardada como "Otro". Ahora cada medio propio es una opción aparte en el POS, en "Agregar pago" y en "Cambiar método", cobra su propio recargo, y el pago guarda cuál fue: el detalle, el ticket, las últimas ventas y el seguimiento del comprador muestran su nombre. De paso: "Agregar pago" ya no ofrece Mercado Pago, el POS cambia solo una fila cuyo medio dejó de estar habilitado, y la cola sin conexión muestra los medios por nombre.
+
+**Preparación:** una sucursal con Efectivo y dos medios propios: "Ualá" con 10% de recargo y "Cheque" sin recargo, los dos habilitados y visibles en la tienda. "Pagos múltiples" prendido. Para MPR.10 y MPR.11, el POS sin conexión (por ejemplo, el modo sin conexión del navegador).
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| MPR.1 | Dos medios propios en la lista | En el POS, armá una venta de $1000 y abrí el medio de pago (la lista y también el select de cada fila con varios pagos) | Aparecen "Ualá" y "Cheque" por separado, con su nombre; elegir uno marca solo ese | |
+| MPR.2 | Recargo en el POS | Elegí "Ualá" | Propone $1100, la línea "Recargo" dice $100 y el total $1100. La confirmación dice "Ualá" | |
+| MPR.3 | Se guarda cuál fue | Confirmá la venta de MPR.2 y abrila en Ventas. Imprimí el ticket. Abrí "Últimas ventas" en el POS | El pago dice "Ualá" (no "Otro") con "incluye $100 de recargo"; el ticket y "Últimas ventas" también | |
+| MPR.4 | Mixto | Venta de $1000: $400 en efectivo y el resto con "Ualá" | "Ualá" propone $660; total $1060 | |
+| MPR.5 | Medio sin recargo | Venta de $1000 con "Cheque" | $1000, sin línea de recargo; el detalle dice "Cheque" | |
+| MPR.6 | Cambiar entre medios propios | En la venta de MPR.3, "Cambiar método" → "Cheque" | El pago pasa a "Cheque", mismo monto ($1100) y mismo recargo; el historial muestra el cambio | |
+| MPR.7 | Igual que la tienda | En la tienda, pedí lo mismo ($1000) con retiro y elegí "Ualá" | El resumen muestra recargo $100, igual que el POS | |
+| MPR.8 | Pedido de la tienda pagado en el local | Abrí el pedido de MPR.7 y tocá "Agregar pago" | La lista muestra Efectivo, "Ualá" y "Cheque" (no Mercado Pago). Con "Ualá" cobra $1100; con "Cheque", $1000 y una nota en el historial de que el recargo se recalculó. En el seguimiento del comprador el pago dice el nombre del medio | |
+| MPR.9 | Medio borrado | Borrá "Ualá" de la configuración y volvé a la venta de MPR.3 (si la cambiaste en MPR.6, usá otra venta con "Ualá") | El pago sigue diciendo "Ualá". "Cambiar método" ya no lo ofrece y abre sin medio elegido | |
+| MPR.10 | Sin conexión, recargo cambiado | Sin conexión, vendé $1000 con "Cheque". Antes de reconectar, poné 5% al "Cheque". Reconectá | La cola muestra "Cheque" (no "OTHER"). La venta sube con el aviso de recargo distinto en el detalle | |
+| MPR.11 | Sin conexión, medio borrado | Sin conexión, vendé con "Cheque". Antes de reconectar, borralo. Reconectá | La venta sube; el pago dice "Cheque" y el detalle avisa que se usó "Cheque", que no está habilitado | |
+| MPR.12 | El POS no se queda con un medio que ya no está | Con el POS abierto y "Cheque" elegido, deshabilitalo desde otra pestaña y confirmá la venta | El servidor la rechaza, los medios se recargan y la fila pasa sola a otro medio habilitado | |
+| MPR.13 | Venta vieja | Abrí una venta anterior a este cambio pagada con "Otro" | Sigue diciendo "Otro" | |
+
+---
+
 ## Cruce POS ↔ tienda online
 
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |

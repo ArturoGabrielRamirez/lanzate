@@ -416,9 +416,9 @@ VIEWS.pos = {
       f:["features/sales/utils/compute-order-totals.ts"]}),
     N("p_pay","dec","Medio de cada pago","pos",["pagos"],{
       s:"Los medios habilitados en la sucursal (o en la principal, si son compartidos). Pagar después no lleva pagos.",
-      r:["Cuenta corriente (fiado) está pausada: oculta y rechazada siempre (ACCOUNT_PAYMENT_AVAILABLE = false).","Los medios propios (“Otro” con nombre) no cobran recargo en la caja."],
-      f:["features/sales/constants/payment-methods.ts","features/sales/utils/check-payment-methods-allowed.ts"],
-      p:["⏳ Bajo: los medios propios cobran recargo en la tienda pero no en el POS"]}),
+      r:["Cuenta corriente (fiado) está pausada: oculta y rechazada siempre (ACCOUNT_PAYMENT_AVAILABLE = false).","Cada medio propio (“Otro” con nombre) es una opción aparte, cobra su propio recargo y el pago guarda cuál fue. Un “Otro” sin clave solo vale con un “Otro” estándar o sin conexión."],
+      f:["features/sales/constants/payment-methods.ts","features/sales/utils/check-payment-methods-allowed.ts","features/sales/utils/payment-method-key.ts"],
+      p:["🧪 Manual, sección MPR"]}),
     N("p_cash","step","Efectivo: lo que sobra es vuelto","pos",["pagos"],{
       s:"Las filas de efectivo cubren lo que dejan los demás medios. El sobrante se guarda aparte como vuelto ({tendered, change}); el total cobrado nunca supera el total."}),
     N("p_card","step","Tarjeta u Otro: no puede pasarse del total","pos",["pagos"],{
