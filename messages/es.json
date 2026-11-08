@@ -6844,6 +6844,7 @@
       "inventorySet": "Stock fijado en {quantity}",
       "inventoryTransferred": "Transferencia de {quantity} unidades",
       "inventoryAdjusted": "Ajuste de stock ({delta} unidades). Motivo: {reason, select, STOCK_RECEIVED {Ingreso de mercadería} COUNT_CORRECTION {Corrección de conteo} DAMAGE_OR_LOSS {Rotura o pérdida} other {Otro}}",
+      "inventoryAdjustedWithoutReason": "Ajuste de stock ({delta} unidades)",
       "inventoryAdjustedWithNote": "Ajuste de stock ({delta} unidades). Motivo: {reason, select, STOCK_RECEIVED {Ingreso de mercadería} COUNT_CORRECTION {Corrección de conteo} DAMAGE_OR_LOSS {Rotura o pérdida} other {Otro}}. Nota: {note}",
       "bulk_delete": "{count, plural, one {# producto eliminado} other {# productos eliminados}}",
       "bulk_archive": "{count, plural, one {# producto archivado} other {# productos archivados}}",
