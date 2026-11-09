@@ -615,6 +615,8 @@ export interface ProductFormNavigationLabels {
 export interface ProductFormContentProps {
   /** Entity ID for media uploads: storeId for create, productId for edit */
   entityId: string;
+  /** Store of the product when editing (there entityId is the product): the name check looks in it. */
+  storeId?: string;
   /** Called when user hits back on step 1. If absent, back on step 1 closes the dialog. */
   onExitFlow?: () => void;
   /** Called by a second "cancel" button shown next to Back from step 2 onward. Omit to hide the button (Back already covers exiting the flow). */

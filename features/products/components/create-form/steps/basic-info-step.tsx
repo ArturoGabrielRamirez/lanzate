@@ -1,7 +1,8 @@
 "use client";
 
 import { yupResolver } from "@hookform/resolvers/yup";
-import { AlertTriangle, Box, Building2, ChevronDown, ImageIcon, Link, Lock, Pencil, Search } from "lucide-react";
+import { Box, Building2, ChevronDown, ImageIcon, Link, Lock, Pencil, Search } from "lucide-react";
+import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { useForm, FormProvider, useWatch, type Resolver } from "react-hook-form";
@@ -10,6 +11,7 @@ import { InputField, SelectField } from "@/features/global/components/form";
 import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
 import { slugify } from "@/features/global/utils";
 import { checkProductNameAction } from "@/features/products/actions/check-product-name.action";
+import { DuplicateNameNotice } from "@/features/products/components/create-form/duplicate-name-notice";
 import { useCreateProductContext } from "@/features/products/hooks";
 import { productBasicInfoSchema } from "@/features/products/schemas/product.schema";
 import type { CreateProductBasicInfo } from "@/features/products/types";
@@ -28,7 +30,7 @@ import { InputGroupButton } from "@/features/shadcn/components/ui/input-group";
  * - URL slug (auto-generated from name, unlockable for manual edit)
  * - Brand, Status, and SEO fields (inside "Opciones avanzadas" collapsible)
  */
-export function BasicInfoStep({ storeId }: { storeId?: string }) {
+export function BasicInfoStep({ storeId, excludeProductId }: { storeId?: string; excludeProductId?: string }) {
   const t = useTranslations("products.create.steps.basicInfo");
   const tStatus = useTranslations("products.status");
   const { values, setValues, setStepValid } = useCreateProductContext();
@@ -44,7 +46,9 @@ export function BasicInfoStep({ storeId }: { storeId?: string }) {
 
   const [slugLocked, setSlugLocked] = useState(true);
   const [advancedOpen, setAdvancedOpen] = useState(false);
-  const [showDuplicateWarning, setShowDuplicateWarning] = useState(false);
+  const params = useParams();
+  const subdomain = params.subdomain as string | undefined;
+  const [duplicate, setDuplicate] = useState<{ count: number; match: { id: string; name: string } } | null>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Validate once on mount — RHF's isValid starts unvalidated even when
@@ -67,17 +71,18 @@ export function BasicInfoStep({ storeId }: { storeId?: string }) {
   useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
     if (!storeId || !name || name.trim().length < 2) {
-      setShowDuplicateWarning(false);
+      setDuplicate(null);
       return;
     }
     debounceRef.current = setTimeout(async () => {
-      const result = await checkProductNameAction(storeId, name.trim());
-      setShowDuplicateWarning(!result.hasError && (result.payload?.count ?? 0) > 0);
+      const result = await checkProductNameAction(storeId, name.trim(), excludeProductId);
+      const payload = result.hasError ? null : result.payload;
+      setDuplicate(payload && payload.count > 0 && payload.match ? { count: payload.count, match: payload.match } : null);
     }, 400);
     return () => {
       if (debounceRef.current) clearTimeout(debounceRef.current);
     };
-  }, [name, storeId]);
+  }, [name, storeId, excludeProductId]);
 
   // Sync form values and validation to context using generic hook
   useFormStepSync(
@@ -104,12 +109,7 @@ export function BasicInfoStep({ storeId }: { storeId?: string }) {
                 startIcon={<Box />}
                 tooltip={t("nameTooltip")}
               />
-              {showDuplicateWarning && (
-                <p className="flex items-start gap-1.5 text-xs text-yellow-600 dark:text-yellow-400">
-                  <AlertTriangle className="h-3.5 w-3.5 mt-0.5 shrink-0" />
-                  {t("duplicateNameWarning")}
-                </p>
-              )}
+              {duplicate && subdomain && <DuplicateNameNotice count={duplicate.count} match={duplicate.match} subdomain={subdomain} />}
             </div>
             <InputField
               name="slug"

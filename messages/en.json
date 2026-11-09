@@ -4744,7 +4744,8 @@
           "seoDescriptionLabel": "SEO Description",
           "seoDescriptionPlaceholder": "Description for search engines (max. 160 characters)",
           "seoDescriptionTooltip": "The description that will appear in search results",
-          "duplicateNameWarning": "A product with this name already exists — you can continue anyway. If it has differences (size, color, etc.), consider adding a variant in Options."
+          "duplicateNotice": "{count, plural, one {You already have a product with this name:} other {You already have # products with this name, for example}}",
+          "duplicateNoticeHint": "If it is another version of the same one (size, color), use variants; otherwise you can carry on."
         },
         "configurations": {
           "inventoryLabel": "Inventory tracking",

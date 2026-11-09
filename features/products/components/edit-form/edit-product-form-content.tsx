@@ -247,6 +247,7 @@ export function EditProductFormContent({
     <>
       <ProductFormContent
         entityId={productId}
+        storeId={storeId}
         isEditing
         activeBatchQuantitySum={activeBatchQuantitySum}
         canManageStock={canManageStock}

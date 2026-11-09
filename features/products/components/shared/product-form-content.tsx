@@ -26,6 +26,7 @@ import type { ReactNode } from "react";
  */
 export function ProductFormContent({
   entityId,
+  storeId,
   onExitFlow,
   onCancelFlow,
   onDestructiveCancel,
@@ -47,7 +48,7 @@ export function ProductFormContent({
   const handleExitFlow = onExitFlow ?? closeDialog;
 
   const stepElements: Record<number, ReactNode> = {
-    [PRODUCT_FORM_STEPS.BASIC_INFO]: <BasicInfoStep storeId={entityId} />,
+    [PRODUCT_FORM_STEPS.BASIC_INFO]: <BasicInfoStep storeId={isEditing ? storeId : entityId} excludeProductId={isEditing ? entityId : undefined} />,
     [PRODUCT_FORM_STEPS.MEDIA]: <MediaStep entityId={entityId} deferDeletion={isEditing} />,
     [PRODUCT_FORM_STEPS.OPTIONS_VARIANTS]: (
       <OptionsVariantsStep
