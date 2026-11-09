@@ -195,7 +195,7 @@ export function VariantCardRow({ variant, storeId, productId, subdomain, isLastV
         {/* Column 4: Stock (desktop). On a phone it goes in the footer row, next to the actions */}
         {!isMobile && (
           <BaseCardContent className="flex grow items-center justify-center">
-            <VariantStockAdjust variant={variant} storeId={storeId} subdomain={subdomain} productId={productId} canManageStock={canManageStock} canEdit={canEdit} explainLocked>
+            <VariantStockAdjust variant={variant} storeId={storeId} subdomain={subdomain} productId={productId} canManageStock={canManageStock} canEdit={canEdit} explainLocked pencilAlign="end">
               <VariantStockDisplay variant={variant} />
             </VariantStockAdjust>
           </BaseCardContent>

@@ -29,6 +29,7 @@ import { formatCurrency } from '@/features/global/utils/format-currency';
 import { deleteProductAction } from '@/features/products/actions/delete-product.action';
 import { duplicateProductAction } from '@/features/products/actions/duplicate-product.action';
 import { LockedEditPencil } from '@/features/products/components/admin-detail/locked-edit-pencil';
+import { StockPencilLayout } from '@/features/products/components/admin-detail/stock-pencil-layout';
 import { VariantPriceInlineEdit } from '@/features/products/components/admin-detail/variant-price-inline-edit';
 import { VariantStockAdjust } from '@/features/products/components/admin-detail/variant-stock-adjust';
 import { EditProductForm } from '@/features/products/components/edit-form/edit-product-form';
@@ -268,14 +269,13 @@ export function ProductCardRow({
         {/* Desktop: Col 3 — Stock */}
         <BaseCardContent className="hidden items-center justify-center md:flex">
           {simpleVariant ? (
-            <VariantStockAdjust variant={toStockAdjustVariant(product, simpleVariant)} storeId={storeId} subdomain={subdomain} productId={product.id} canManageStock={canManageStock} canEdit={canEdit} explainLocked>
+            <VariantStockAdjust variant={toStockAdjustVariant(product, simpleVariant)} storeId={storeId} subdomain={subdomain} productId={product.id} canManageStock={canManageStock} canEdit={canEdit} explainLocked pencilAlign="end">
               {stockSummary}
             </VariantStockAdjust>
           ) : (
-            <span className="inline-flex items-center gap-1">
+            <StockPencilLayout align="end" pencil={variantsPencil('stock')}>
               {stockSummary}
-              {variantsPencil('stock')}
-            </span>
+            </StockPencilLayout>
           )}
         </BaseCardContent>
 

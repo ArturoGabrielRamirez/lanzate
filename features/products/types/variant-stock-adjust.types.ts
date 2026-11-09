@@ -1,4 +1,5 @@
 import type { AdminProductVariant } from '@/features/products/types/product-detail.types';
+import type { StockPencilAlign } from '@/features/products/types/stock-pencil-layout.types';
 
 import type { ReactNode } from 'react';
 
@@ -20,6 +21,8 @@ export interface VariantStockAdjustProps {
   canEdit?: boolean;
   /** Step of the product form where an unlimited stock starts being counted (see PRODUCT_FORM_STEPS). */
   unlimitedSection?: number;
+  /** Where the pencil goes: next to the value (default), or at the right edge of a centered table cell. */
+  pencilAlign?: StockPencilAlign;
   /** The stock as the table shows it; the pencil goes next to it. */
   children: ReactNode;
 }

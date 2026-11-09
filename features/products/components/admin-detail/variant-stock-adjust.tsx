@@ -7,6 +7,7 @@ import { Button } from "@/features/global/components/button/button";
 import { PopoverDrawer } from "@/features/global/components/popover-drawer/popover-drawer";
 import { LockedEditPencil } from "@/features/products/components/admin-detail/locked-edit-pencil";
 import { StockAdjustForm } from "@/features/products/components/admin-detail/stock-adjust-form";
+import { StockPencilLayout } from "@/features/products/components/admin-detail/stock-pencil-layout";
 import { PRODUCT_DETAIL_TAB_PARAM, PRODUCT_DETAIL_TABS, PRODUCT_FORM_STEPS } from "@/features/products/constants";
 import type { VariantStockAdjustProps } from "@/features/products/types/variant-stock-adjust.types";
 import { Link } from "@/i18n/navigation";
@@ -28,6 +29,7 @@ export function VariantStockAdjust({
   explainLocked = false,
   canEdit = false,
   unlimitedSection = PRODUCT_FORM_STEPS.OPTIONS_VARIANTS,
+  pencilAlign = "inline",
   children,
 }: VariantStockAdjustProps) {
   const t = useTranslations("products.stockAdjust");
@@ -43,25 +45,29 @@ export function VariantStockAdjust({
     // it from the form. Otherwise (no permission over stock) there is nothing to offer, only to explain.
     const unlimited = !variant.isStockTracked;
     return (
-      <span className="inline-flex items-center gap-1">
+      <StockPencilLayout
+        align={pencilAlign}
+        pencil={
+          <LockedEditPencil
+            title={tLocked(unlimited ? "stockUnlimitedTitle" : "stockNoPermissionTitle")}
+            description={tLocked(unlimited ? "stockUnlimitedDescription" : "stockNoPermissionDescription")}
+            action={
+              unlimited && canEdit
+                ? {
+                    label: tLocked("startCounting"),
+                    productId,
+                    storeId,
+                    subdomain,
+                    canManageStock,
+                    section: unlimitedSection,
+                  }
+                : undefined
+            }
+          />
+        }
+      >
         {children}
-        <LockedEditPencil
-          title={tLocked(unlimited ? "stockUnlimitedTitle" : "stockNoPermissionTitle")}
-          description={tLocked(unlimited ? "stockUnlimitedDescription" : "stockNoPermissionDescription")}
-          action={
-            unlimited && canEdit
-              ? {
-                  label: tLocked("startCounting"),
-                  productId,
-                  storeId,
-                  subdomain,
-                  canManageStock,
-                  section: unlimitedSection,
-                }
-              : undefined
-          }
-        />
-      </span>
+      </StockPencilLayout>
     );
   }
 
@@ -82,8 +88,9 @@ export function VariantStockAdjust({
   );
 
   return (
-    <span className="inline-flex items-center gap-1">
-      {children}
+    <StockPencilLayout
+      align={pencilAlign}
+      pencil={
       <PopoverDrawer
         title={variant.tracksExpiry ? t("batchesTitle") : t("title")}
         // The adjust form has its own Cancel; only the notice, which has no button of its own, needs the close one
@@ -116,6 +123,9 @@ export function VariantStockAdjust({
           )
         }
       </PopoverDrawer>
-    </span>
+      }
+    >
+      {children}
+    </StockPencilLayout>
   );
 }
