@@ -197,13 +197,34 @@ export function buildWriteTools(storeId: string, userId: string, accessContext: 
       description:
         'Creates a new product in the store. After the tool returns, use the `summary` field verbatim as your response to the user.',
       inputSchema: createProductSchema,
-      execute: async ({ name, price, stock, category, description }: z.infer<typeof createProductSchema>) => {
+      execute: async ({ name, price, stock, category, description, branchId }: z.infer<typeof createProductSchema>) => {
         if (!accessContext.isOwner && !accessContext.permissions.can_create_products) {
           const summary = 'Sin permiso: el empleado no tiene habilitado "crear productos". Este permiso es configurable — puede solicitarle al dueño que se lo active desde la configuración de empleados.';
           onResult?.('create_product', summary);
           return { success: false as const, error: 'Sin permiso', summary };
         }
         try {
+          // The stock goes to ONE branch. With several, and stock to load, the owner says which: asking is the
+          // answer of the tool, so the model repeats it as is and calls again with the branch chosen
+          const branches = stock > 0 ? await listBranchesForAiData(storeId) : [];
+          if (branches.length > 1 && !branchId) {
+            const names = branches.map((b) => (b.isMain ? `${b.name} (principal)` : b.name)).join(', ');
+            const summary = `Tu tienda tiene ${branches.length} sucursales: ${names}. ¿En cuál cargo las ${stock} unidades de stock de "${name}"?`;
+            onResult?.('create_product', summary);
+            return {
+              success: false as const,
+              needsBranch: true as const,
+              branches: branches.map(({ id, name: branchName, isMain }) => ({ id, name: branchName, isMain })),
+              summary,
+            };
+          }
+          const chosenBranch = branchId ? branches.find((b) => b.id === branchId) : undefined;
+          if (branchId && stock > 0 && !chosenBranch) {
+            const summary = `No encontré esa sucursal en tu tienda, así que no creé el producto "${name}". ¿En cuál de tus sucursales cargo el stock?`;
+            onResult?.('create_product', summary);
+            return { success: false as const, error: 'Sucursal no encontrada', summary };
+          }
+
           const product = await createProductFromAiData({
             storeId,
             name,
@@ -211,6 +232,7 @@ export function buildWriteTools(storeId: string, userId: string, accessContext: 
             stock,
             category,
             description,
+            branchId: stock > 0 ? chosenBranch?.id : undefined,
           });
 
           fireLog({
@@ -226,7 +248,9 @@ export function buildWriteTools(storeId: string, userId: string, accessContext: 
           revalidatePath('/[locale]/(private)/stores', 'layout');
 
           const cat = category ? ` (${category})` : '';
-          const summary = `¡Listo! Creé el producto "${name}"${cat} con precio $${price} y ${stock} unidades de stock inicial. Ya aparece en tu catálogo.`;
+          // With several branches, say where the stock went
+          const where = chosenBranch ? ` en ${chosenBranch.name}` : '';
+          const summary = `¡Listo! Creé el producto "${name}"${cat} con precio ${price} y ${stock} unidades de stock inicial${where}. Ya aparece en tu catálogo.`;
           onResult?.('create_product', summary);
           return {
             success: true as const,

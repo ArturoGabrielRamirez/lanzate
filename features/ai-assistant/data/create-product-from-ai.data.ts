@@ -42,9 +42,15 @@ export async function createProductFromAiData(
     // lock-branches-for-stock.data.ts): a close that commits in the middle
     // can't leave the stock in a closed branch (sales-bajo-sale-branch-locks.md)
     const openBranches = await lockOpenStoreBranchesForStockData(tx, input.storeId);
-    const branch = [...openBranches].sort(
-      (a, b) => Number(b.isMain) - Number(a.isMain) || a.createdAt.getTime() - b.createdAt.getTime(),
-    )[0];
+    // The branch the owner chose (it must be an open branch of this store), else the main one or the oldest open
+    const branch = input.branchId
+      ? openBranches.find((candidate) => candidate.id === input.branchId)
+      : [...openBranches].sort(
+          (a, b) => Number(b.isMain) - Number(a.isMain) || a.createdAt.getTime() - b.createdAt.getTime(),
+        )[0];
+    if (input.branchId && !branch) {
+      throw new Error('La sucursal elegida no existe o no está abierta en esta tienda.');
+    }
 
     // 1. Create the base product record
     const product = await tx.product.create({
