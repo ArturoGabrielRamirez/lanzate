@@ -920,10 +920,19 @@ export function OptionsVariantsStep({
     }
     return (
       <div className={`flex items-center gap-1.5 ${fullWidth ? "w-full" : "w-40"}`}>
-        <span className="inline-flex h-8 min-w-0 flex-1 items-center gap-1.5 rounded-md border border-input bg-muted/40 px-2.5 text-sm tabular-nums text-muted-foreground">
-          <Boxes className="size-3.5 shrink-0" />
-          {variant.totalStock}
-        </span>
+        {/* Read-only on purpose: say how it is changed (and what is missing when the user cannot) */}
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <span className="inline-flex h-8 min-w-0 flex-1 cursor-help items-center gap-1.5 rounded-md border border-input bg-muted/40 px-2.5 text-sm tabular-nums text-muted-foreground">
+              <Boxes className="size-3.5 shrink-0" />
+              {variant.totalStock}
+            </span>
+          </TooltipTrigger>
+          <TooltipContent className="max-w-64">
+            <p>{t("stockAdjustTooltip")}</p>
+            {!(canManageStock && stockAdjust) && <p className="mt-1">{t("stockAdjustNoPermission")}</p>}
+          </TooltipContent>
+        </Tooltip>
         {canManageStock && stockAdjust && (
           <FormStockAdjustButton
             variantId={variant.id}

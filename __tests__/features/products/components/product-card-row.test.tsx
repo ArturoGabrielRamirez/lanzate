@@ -107,6 +107,28 @@ describe('ProductCardRow pencils', () => {
     expect(stockPencil().length).toBe(0);
   });
 
+  it('says how many variants the stock total leaves out when only some of them count their stock', () => {
+    const talle = (value: string) => [{ value, attribute: { name: 'Talle', type: 'TEXT' } }];
+    renderRow(makeProduct([
+      makeVariant('v1', { attributeValues: talle('S') }),
+      makeVariant('v2', { attributeValues: talle('M'), trackInventory: false }),
+      makeVariant('v3', { attributeValues: talle('L'), trackInventory: false }),
+    ]));
+
+    expect(screen.getAllByText('+ 2 ilimitadas').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('5 uds.').length).toBeGreaterThan(0);
+  });
+
+  it('adds nothing when all the variants count their stock, or none does', () => {
+    const talle = (value: string) => [{ value, attribute: { name: 'Talle', type: 'TEXT' } }];
+    renderRow(makeProduct([makeVariant('v1', { attributeValues: talle('S') }), makeVariant('v2', { attributeValues: talle('M') })]));
+    expect(screen.queryByText(/ilimitada/)).toBeNull();
+    cleanup();
+
+    renderRow(makeProduct([makeVariant('v1', { attributeValues: talle('S') }), makeVariant('v2', { attributeValues: talle('M') })], { trackInventory: false }));
+    expect(screen.queryByText(/\+ \d+ ilimitada/)).toBeNull();
+  });
+
   it('keeps the stock pencil for a product with expiry (it leads to the batches)', () => {
     renderRow(makeProduct([makeVariant('v1')], { tracksExpiry: true }));
 

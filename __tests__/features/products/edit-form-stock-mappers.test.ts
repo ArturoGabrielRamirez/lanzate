@@ -73,6 +73,32 @@ describe('mapProductToFormState — simple product stock', () => {
   })
 })
 
+describe('mapProductToFormState — simple product that the list shows as unlimited', () => {
+  it('opens on unlimited when its only variant does not count stock, even if the product flag is on', () => {
+    const product = simpleProduct(null)
+    ;(product.variants[0] as { trackInventory: boolean }).trackInventory = false
+
+    const state = mapProductToFormState(product)
+
+    expect(state.configurations.trackInventory).toBe(false)
+    expect(state.basicInfo.trackInventory).toBe(false)
+  })
+
+  it('opens on counted stock when the product and its variant both count it', () => {
+    expect(mapProductToFormState(simpleProduct(8)).configurations.trackInventory).toBe(true)
+  })
+
+  it('leaves a product with variants on the product flag: each variant carries its own', () => {
+    const product = simpleProduct(8)
+    product.attributes = [
+      { id: 'a1', name: 'Tamaño', type: 'TEXT', values: [{ id: 'av1', value: 'Chico' }] },
+    ] as unknown as ProductForEdit['attributes']
+    ;(product.variants[0] as { trackInventory: boolean }).trackInventory = false
+
+    expect(mapProductToFormState(product).configurations.trackInventory).toBe(true)
+  })
+})
+
 describe('mapFormStateToUpdateInput — simple product stock', () => {
   it('sends the variant id and no initial stock for a product that already has stock', () => {
     const state = mapProductToFormState(simpleProduct(8))

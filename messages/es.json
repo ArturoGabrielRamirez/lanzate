@@ -1910,6 +1910,7 @@
       "analytics": "Analíticas",
       "promotions": "Campañas",
       "expiry": "Vencimientos",
+      "expiryReports": "Reportes de lotes",
       "guide": "Guía",
       "collapse": "Contraer menú",
       "expand": "Expandir menú"
@@ -4660,6 +4661,7 @@
       "lowStock": "Stock Bajo",
       "outOfStock": "Sin Stock",
       "unlimited": "Ilimitado",
+      "alsoUnlimited": "{count, plural, one {+ # ilimitada} other {+ # ilimitadas}}",
       "unitsAvailable": "{count} unidades disponibles",
       "unitsRemaining": "{count} unidades restantes"
     },
@@ -4828,7 +4830,8 @@
           "seoDescriptionLabel": "Descripción SEO",
           "seoDescriptionPlaceholder": "Descripción para buscadores (máx. 160 caracteres)",
           "seoDescriptionTooltip": "La descripción que aparecerá en los resultados de búsqueda",
-          "duplicateNameWarning": "Ya existe un producto con este nombre — podés continuar igual. Si tiene diferencias (talle, color, etc.), considerá agregar una variante en Opciones."
+          "duplicateNotice": "{count, plural, one {Ya tenés un producto con este nombre:} other {Ya tenés # productos con este nombre, por ejemplo}}",
+          "duplicateNoticeHint": "Si es otra versión del mismo (talle, color), usá variantes; si no, podés seguir igual."
         },
         "configurations": {
           "inventoryLabel": "Control de inventario",
@@ -5324,6 +5327,21 @@
       "emptyLabel": "Sin categorías ni etiquetas",
       "addTagButton": "Agregar etiqueta",
       "addCategoryButton": "Agregar categoría"
+    },
+    "lockedEdit": {
+      "close": "Cerrar",
+      "startCounting": "Ir a editar y contar stock",
+      "goToVariants": "Ir a las variantes",
+      "variantsPriceTitle": "Precio por variante",
+      "variantsPriceDescription": "Este producto tiene variantes y cada una tiene su propio precio: el que ves es el más bajo. Se edita variante por variante.",
+      "variantsStockTitle": "Stock por variante",
+      "variantsStockDescription": "Este producto tiene variantes y cada una lleva su propio stock: el que ves es la suma de las que se cuentan. Se ajusta variante por variante.",
+      "stockUnlimitedTitle": "Stock ilimitado",
+      "stockUnlimitedDescription": "Este stock es ilimitado: no lleva cantidad, por eso no se puede sumar ni restar. Para empezar a contarlo, en el campo Stock del formulario apagá el botón del infinito (∞) y cargá la cantidad.",
+      "stockNoPermissionTitle": "No podés ajustar el stock",
+      "stockNoPermissionDescription": "Tu rol no tiene permiso para manejar el stock. Pedile al dueño de la tienda que te lo habilite.",
+      "priceNoPermissionTitle": "No podés editar el precio",
+      "priceNoPermissionDescription": "Tu rol no tiene permiso para editar productos. Pedile al dueño de la tienda que te lo habilite."
     },
     "stockAdjust": {
       "edit": "Ajustar stock",
@@ -6512,6 +6530,7 @@
       "support": "Soporte",
       "productsAll": "Todos los productos",
       "productsExpiry": "Vencimientos",
+      "productsExpiryReports": "Reportes de lotes",
       "productsPromotions": "Campañas",
       "productsCategories": "Categorías de productos",
       "createProduct": "Crear producto",
@@ -6600,6 +6619,7 @@
       "suppliers": "Proveedores",
       "orders": "Órdenes",
       "expiry": "Vencimientos",
+      "expiryReports": "Reportes",
       "promotions": "Campañas",
       "section": "Sección",
       "save": "Guardar",
@@ -6965,6 +6985,7 @@
       "inventorySet": "Stock fijado en {quantity}",
       "inventoryTransferred": "Transferencia de {quantity} unidades",
       "inventoryAdjusted": "Ajuste de stock ({delta} unidades). Motivo: {reason, select, STOCK_RECEIVED {Ingreso de mercadería} COUNT_CORRECTION {Corrección de conteo} DAMAGE_OR_LOSS {Rotura o pérdida} other {Otro}}",
+      "inventoryAdjustedWithoutReason": "Ajuste de stock ({delta} unidades)",
       "inventoryAdjustedWithNote": "Ajuste de stock ({delta} unidades). Motivo: {reason, select, STOCK_RECEIVED {Ingreso de mercadería} COUNT_CORRECTION {Corrección de conteo} DAMAGE_OR_LOSS {Rotura o pérdida} other {Otro}}. Nota: {note}",
       "bulk_delete": "{count, plural, one {# producto eliminado} other {# productos eliminados}}",
       "bulk_archive": "{count, plural, one {# producto archivado} other {# productos archivados}}",

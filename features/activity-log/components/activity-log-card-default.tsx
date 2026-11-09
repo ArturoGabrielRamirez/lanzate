@@ -36,7 +36,7 @@ export function ActivityLogCardDefault({ entry, subdomain }: ActivityLogEntryCar
   const relativeTime = formatTimeAgo(entry.createdAt, locale);
   const [expanded, setExpanded] = useState(false);
 
-  const entityHref = entry.entityId && ENTITY_ROUTES[entry.entityType]
+  const entityHref = subdomain && entry.entityId && ENTITY_ROUTES[entry.entityType]
     ? ENTITY_ROUTES[entry.entityType](subdomain, entry.entityId)
     : null;
 

@@ -1906,6 +1906,7 @@
       "exportHistory": "Export History",
       "promotions": "Promotions",
       "expiry": "Expiry",
+      "expiryReports": "Batch reports",
       "guide": "Guide",
       "collapse": "Collapse menu",
       "expand": "Expand menu"
@@ -4650,6 +4651,7 @@
       "lowStock": "Low Stock",
       "outOfStock": "Out of Stock",
       "unlimited": "Unlimited",
+      "alsoUnlimited": "+ {count} unlimited",
       "unitsAvailable": "{count} units available",
       "unitsRemaining": "{count} units remaining"
     },
@@ -4818,7 +4820,8 @@
           "seoDescriptionLabel": "SEO Description",
           "seoDescriptionPlaceholder": "Description for search engines (max. 160 characters)",
           "seoDescriptionTooltip": "The description that will appear in search results",
-          "duplicateNameWarning": "A product with this name already exists — you can continue anyway. If it has differences (size, color, etc.), consider adding a variant in Options."
+          "duplicateNotice": "{count, plural, one {You already have a product with this name:} other {You already have # products with this name, for example}}",
+          "duplicateNoticeHint": "If it is another version of the same one (size, color), use variants; otherwise you can carry on."
         },
         "configurations": {
           "inventoryLabel": "Inventory tracking",
@@ -5314,6 +5317,21 @@
       "emptyLabel": "No categories or tags",
       "addTagButton": "Add tag",
       "addCategoryButton": "Add category"
+    },
+    "lockedEdit": {
+      "close": "Close",
+      "startCounting": "Go to edit and count stock",
+      "goToVariants": "Go to the variants",
+      "variantsPriceTitle": "Price per variant",
+      "variantsPriceDescription": "This product has variants and each one has its own price: the one shown is the lowest. It is edited variant by variant.",
+      "variantsStockTitle": "Stock per variant",
+      "variantsStockDescription": "This product has variants and each one keeps its own stock: the one shown is the sum of those that are counted. It is adjusted variant by variant.",
+      "stockUnlimitedTitle": "Unlimited stock",
+      "stockUnlimitedDescription": "This stock is unlimited: it has no quantity, so units cannot be added or taken out. To start counting it, turn off the infinity (∞) button in the form's Stock field and enter the quantity.",
+      "stockNoPermissionTitle": "You cannot adjust stock",
+      "stockNoPermissionDescription": "Your role has no permission to manage stock. Ask the store owner to enable it.",
+      "priceNoPermissionTitle": "You cannot edit the price",
+      "priceNoPermissionDescription": "Your role has no permission to edit products. Ask the store owner to enable it."
     },
     "stockAdjust": {
       "edit": "Adjust stock",
@@ -6502,6 +6520,7 @@
       "support": "Support",
       "productsAll": "All Products",
       "productsExpiry": "Expiry",
+      "productsExpiryReports": "Batch reports",
       "productsPromotions": "Promotions",
       "productsCategories": "Product Categories",
       "createProduct": "Create Product",
@@ -6590,6 +6609,7 @@
       "suppliers": "Suppliers",
       "orders": "Orders",
       "expiry": "Expiry",
+      "expiryReports": "Reports",
       "promotions": "Promotions",
       "section": "Section",
       "save": "Save",
@@ -6959,6 +6979,7 @@
       "inventorySet": "Stock set to {quantity}",
       "inventoryTransferred": "Transferred {quantity} units",
       "inventoryAdjusted": "Stock adjustment ({delta} units). Reason: {reason, select, STOCK_RECEIVED {Stock received} COUNT_CORRECTION {Count correction} DAMAGE_OR_LOSS {Damage or loss} other {Other}}",
+      "inventoryAdjustedWithoutReason": "Stock adjustment ({delta} units)",
       "inventoryAdjustedWithNote": "Stock adjustment ({delta} units). Reason: {reason, select, STOCK_RECEIVED {Stock received} COUNT_CORRECTION {Count correction} DAMAGE_OR_LOSS {Damage or loss} other {Other}}. Note: {note}",
       "bulk_delete": "{count, plural, one {# product deleted} other {# products deleted}}",
       "bulk_archive": "{count, plural, one {# product archived} other {# products archived}}",

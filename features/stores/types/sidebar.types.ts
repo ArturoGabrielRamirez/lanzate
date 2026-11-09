@@ -21,6 +21,7 @@ export interface SubNavLabels {
   suppliers: string
   supplierOrders: string
   expiry: string
+  expiryReports: string
   promotions: string
   general: string
   payments: string

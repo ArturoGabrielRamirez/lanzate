@@ -1,4 +1,5 @@
 import type { AdminProductVariant } from '@/features/products/types/product-detail.types';
+import type { StockPencilAlign } from '@/features/products/types/stock-pencil-layout.types';
 
 import type { ReactNode } from 'react';
 
@@ -11,6 +12,17 @@ export interface VariantStockAdjustProps {
   productId: string;
   /** The user can manage stock: only then is the pencil drawn. */
   canManageStock: boolean;
+  /**
+   * Where the stock is shown for good (the product detail): when it cannot be adjusted from here, a
+   * grey pencil says why instead of drawing nothing. Off in the product list.
+   */
+  explainLocked?: boolean;
+  /** The user can edit products: only then does the grey pencil of an unlimited stock lead to the form. */
+  canEdit?: boolean;
+  /** Step of the product form where an unlimited stock starts being counted (see PRODUCT_FORM_STEPS). */
+  unlimitedSection?: number;
+  /** Where the pencil goes: next to the value (default), or at the right edge of a centered table cell. */
+  pencilAlign?: StockPencilAlign;
   /** The stock as the table shows it; the pencil goes next to it. */
   children: ReactNode;
 }
