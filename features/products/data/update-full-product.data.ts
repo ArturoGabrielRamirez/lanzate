@@ -323,11 +323,15 @@ export async function updateFullProductData(
                         });
                     }
                 } else if (stockWrite === 'create-initial' && variant.initialStock != null && productRecord?.storeId) {
-                    // First load of the stock (a new variant, or one with no rows yet): the main
-                    // branch, same as create. A variant that already has rows never gets here.
+                    // First load of the stock (a new variant, or one with no rows yet): the branch
+                    // chosen in the form, which must be an open branch of this store, or the main
+                    // one, same as create. A variant that already has rows never gets here.
                     const mainBranch = await tx.branch.findFirst({
-                        where: { storeId: productRecord.storeId, isMain: true, deletedAt: null },
+                        where: input.initialStockBranchId
+                            ? { id: input.initialStockBranchId, storeId: productRecord.storeId, deletedAt: null }
+                            : { storeId: productRecord.storeId, isMain: true, deletedAt: null },
                     });
+                    if (input.initialStockBranchId && !mainBranch) throw new Error(PRODUCT_ERROR_MESSAGES.BRANCH_NOT_FOUND);
                     if (mainBranch) {
                         await tx.variantInventory.upsert({
                             where: { variantId_branchId: { variantId, branchId: mainBranch.id } },

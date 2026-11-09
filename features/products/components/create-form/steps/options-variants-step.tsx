@@ -263,9 +263,10 @@ export function OptionsVariantsStep({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Fetch branches when expiry tracking is toggled on, and when creating (the opening stock asks which branch gets it)
+  // Fetch branches when expiry tracking is toggled on, when creating (the opening stock asks which branch gets it)
+  // and when editing (so does the first load of stock of a variant that has none)
   useEffect(() => {
-    const needsBranches = tracksExpiry || (!isEditing && trackInventory);
+    const needsBranches = tracksExpiry || isEditing || trackInventory;
     if (!needsBranches || !storeId || branches.length > 0) return;
     getBranchesAction({ storeId, page: 1, pageSize: 100 }).then((result) => {
       if (!result.hasError && result.payload) {
@@ -932,8 +933,13 @@ export function OptionsVariantsStep({
   // The opening stock goes to one branch. Asked only when creating, without lotes (those carry their own
   // branch), with something that counts stock, and when there is a branch to choose between: with a
   // single branch nobody is bothered, it just goes there.
-  const hasCountedStock = hasVariants ? variantsList.some((v) => v.trackInventory) : trackInventory;
-  const showInitialStockBranch = !isEditing && !tracksExpiry && hasCountedStock && branches.length > 1;
+  // Editing: only when a variant with no stock rows yet has a stock typed (its first load), not for every
+  // out-of-stock variant; the stock of one that already has rows changes with "Ajustar stock", by branch
+  const typedStock = (stock: number | null | undefined) => Number(stock ?? 0) > 0;
+  const hasStockToLoad = hasVariants
+    ? variantsList.some((v) => v.trackInventory && (!isEditing || (stockRowsOf(v.id).length === 0 && typedStock(v.stock))))
+    : trackInventory && (!isEditing || (!simpleHasStock && typedStock(simpleVariant.stock)));
+  const showInitialStockBranch = !tracksExpiry && hasStockToLoad && branches.length > 1;
   const initialStockBranchField = showInitialStockBranch ? (
     <InitialStockBranchField
       branches={branches}

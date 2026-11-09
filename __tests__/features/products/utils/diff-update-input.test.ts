@@ -85,4 +85,27 @@ describe('diffUpdateInput', () => {
     current.basicInfo!.seoTitle = undefined;
     expect(diffUpdateInput(initial, current)).toEqual({});
   });
+
+  it('sends the branch of the first stock load together with the variant that has the stock', () => {
+    const current = clone();
+    current.variants![0] = { ...variant('a'), initialStock: 7 };
+    current.initialStockBranchId = 'norte';
+
+    const result = diffUpdateInput(initial, current);
+
+    expect(result.variants).toEqual([{ ...variant('a'), initialStock: 7 }]);
+    expect(result.initialStockBranchId).toBe('norte');
+  });
+
+  it('does not send the branch when no variant is sent with stock to load', () => {
+    const current = clone();
+    current.basicInfo!.name = 'Otro';
+    current.initialStockBranchId = 'norte';
+    expect(diffUpdateInput(initial, current).initialStockBranchId).toBeUndefined();
+
+    const withVariantNoStock = clone();
+    withVariantNoStock.variants![0] = variant('a', 99);
+    withVariantNoStock.initialStockBranchId = 'norte';
+    expect(diffUpdateInput(initial, withVariantNoStock).initialStockBranchId).toBeUndefined();
+  });
 });
