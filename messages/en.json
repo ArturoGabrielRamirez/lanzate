@@ -4745,7 +4745,7 @@
           "seoDescriptionPlaceholder": "Description for search engines (max. 160 characters)",
           "seoDescriptionTooltip": "The description that will appear in search results",
           "duplicateNotice": "{count, plural, one {You already have a product with this name:} other {You already have # products with this name, for example}}",
-          "duplicateNoticeHint": "If it is another version of the same one (size, color), use variants; otherwise you can carry on."
+          "duplicateNoticeHint": "If it is another version of the same one (size, color, flavor), use variants; otherwise you can carry on."
         },
         "configurations": {
           "inventoryLabel": "Inventory tracking",
@@ -4771,9 +4771,9 @@
         },
         "optionsVariants": {
           "simpleLabel": "Simple product",
-          "simpleDescription": "A single price and stock for the whole product. Ideal if you don't need sizes, colors, or other variations.\n\nE.g. a lamp or a thermos — always sold the same way, no combinations to pick.",
+          "simpleDescription": "A single price and stock for the whole product. Ideal if you don't need sizes, colors, flavors, or other variations.\n\nE.g. a lamp or a thermos — always sold the same way, no combinations to pick.",
           "withVariantsLabel": "With variants",
-          "withVariantsDescription": "Combine options like size or color to generate variants, each with its own price and stock.\n\nE.g. a t-shirt in sizes S/M/L and several colors, or coffee in 250g/500g/1kg bags.",
+          "withVariantsDescription": "Combine options like size, color or flavor to generate variants, each with its own price and stock.\n\nE.g. a t-shirt in sizes S/M/L and several colors, a soda in cola or lime flavor, or coffee in 250g/500g/1kg bags.",
           "pickHint": "Choose how you'll sell this product — you can change it later.",
           "priceLabel": "Price",
           "pricePlaceholder": "0.00",
@@ -4793,7 +4793,7 @@
           "barcodeTooltip": "Product barcode (EAN, UPC, ISBN, etc.)",
           "optionsTitle": "Options",
           "addOption": "Add option",
-          "noOptions": "No options yet. Add an option like \"Size\" or \"Color\".",
+          "noOptions": "No options yet. Add an option like \"Size\", \"Color\" or \"Flavor\".",
           "newOption": "New option",
           "newOptionTitle": "New option",
           "editOptionTitle": "Edit option",
@@ -4802,12 +4802,12 @@
           "valuesCount": "{count} values",
           "optionNameLabel": "Option name",
           "optionNamePlaceholder": "E.g. Size, Color, Flavor",
-          "optionNameTooltip": "The option name, for example: Size, Color, Material.",
+          "optionNameTooltip": "The option name, for example: Size, Color, Flavor or Material.",
           "valuesLabel": "Values",
           "addValue": "Add value",
           "valueLabel": "Value",
           "valuePlaceholder": "E.g. S",
-          "valueTooltip": "The option value, for example: S, M, L for Size; Red, Blue for Color.",
+          "valueTooltip": "The option value, for example: S, M, L for Size; Red, Blue for Color; Cola, Lime for Flavor.",
           "variantsTitle": "Variants ({count})",
           "variantsPricedCount": "{priced} of {total} priced",
           "variantColumnVariant": "Variant",
@@ -4927,7 +4927,7 @@
         },
         "3": {
           "title": "Options, Variants & Type",
-          "subtitle": "Configure product options (size, color, etc.), whether it's physical or digital, and generate variants with individual prices."
+          "subtitle": "Configure product options (size, color, flavor, etc.), whether it's physical or digital, and generate variants with individual prices."
         },
         "4": {
           "title": "Configurations",
