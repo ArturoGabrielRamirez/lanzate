@@ -7133,7 +7133,8 @@
       "processing": "Error al procesar tu mensaje.",
       "forbidden": "No tenés acceso a esta tienda.",
       "rateLimited": "Demasiadas consultas seguidas. Esperá unos segundos e intentá de nuevo.",
-      "serviceUnavailable": "El servicio de IA no está disponible en este momento. Intentá de nuevo en unos segundos."
+      "serviceUnavailable": "El servicio de IA no está disponible en este momento. Intentá de nuevo en unos segundos.",
+      "timeout": "Navi tardó demasiado en responder. Intentá de nuevo; si no se arregla, probá en unos minutos."
     },
     "storeSelector": {
       "employeeSuffix": "(empleado)",
