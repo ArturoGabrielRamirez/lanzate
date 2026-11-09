@@ -35,6 +35,7 @@ import { CART_MAX_QUANTITY } from '@/features/storefront/constants'
 import { useCart } from '@/features/storefront/context/cart-context'
 import { useLiveStorefrontAvailability } from '@/features/storefront/hooks/use-live-storefront-availability'
 import type { CartDrawerProps } from '@/features/storefront/types/cart.types'
+import { getStorefrontMaxPerOrder } from '@/features/storefront/utils/storefront-max-per-order'
 import { Link } from '@/i18n/navigation'
 
 const sfBorder = { borderColor: 'color-mix(in srgb, var(--sf-text) 12%, transparent)' }
@@ -90,7 +91,7 @@ export function CartDrawer({ subdomain }: CartDrawerProps) {
                 {items.map((item) => {
                   const lineTotal = item.unitPrice * item.quantity
                   const itemAvailability = availability[item.variantId]
-                  const maxPerOrder = itemAvailability?.tracked ? itemAvailability.maxPerOrder : null
+                  const maxPerOrder = getStorefrontMaxPerOrder(itemAvailability)
                   const isAtMax = maxPerOrder !== null && item.quantity >= maxPerOrder
                   return (
                     <li key={item.variantId} className="flex gap-3">

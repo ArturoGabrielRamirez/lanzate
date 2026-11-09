@@ -865,6 +865,9 @@
       "digitalQuantityMax": "{product} es un producto digital: se vende de a una unidad.",
       "digitalEmailRequired": "La venta tiene productos digitales: cargá el email del comprador para mandarle el link de descarga.",
       "fulfillmentTypeRequired": "Elegí cómo recibir los productos: retiro o envío.",
+      "digitalNothingToSend": "No hay descargas para mandar: todavía no se liberaron o se desactivaron.",
+      "digitalEmailFailed": "No pudimos mandar el email. Probá de nuevo en un rato.",
+      "digitalEmailInvalid": "Escribí un email válido.",
       "storeOwnerPendingDeletion": "Esta tienda no puede registrar ventas nuevas: hay un borrado de cuenta pendiente (tuyo o del dueño de la tienda). Las órdenes existentes se pueden seguir gestionando con normalidad.",
       "paymentMethodInvalid": "Medio de pago no válido",
       "itemsMin": "La orden no puede estar vacía",
@@ -1054,6 +1057,7 @@
       "refundItemsAssigned": "Listo, quedó registrado qué productos volvieron.",
       "fetched": "Orden obtenida exitosamente",
       "updated": "Orden actualizada exitosamente",
+      "digitalLinkSent": "Le mandamos el link de descarga al comprador.",
       "mpPaymentVerified": "El pago está aprobado en Mercado Pago y quedó registrado",
       "mpPaymentStillPending": "Mercado Pago todavía no tiene un pago aprobado para este pedido",
       "reservationExtended": "Reserva extendida",
@@ -2571,6 +2575,13 @@
             "notesPlaceholder": "Instrucciones especiales...",
             "notesRequired": "Las notas del pedido son obligatorias"
           },
+          "digital": {
+            "emailLabel": "Email para la descarga",
+            "emailMissing": "Falta el email: es obligatorio con productos digitales",
+            "emailInvalid": "El email no es válido",
+            "emailHelp": "Le mandamos el link de descarga a este email.",
+            "onlyDigital": "Venta digital: no hay retiro ni envío. El link de descarga le llega al comprador por email."
+          },
           "customer": {
             "label": "Cliente",
             "title": "Datos del cliente",
@@ -2704,6 +2715,7 @@
         },
         "stockExpiredExtra": "{count, plural, one {+# vencida} other {+# vencidas}}",
         "stockLimitReached": "{count, plural, one {Solo hay # unidad para vender} other {Solo hay # unidades para vender}}",
+        "digitalOnePerSale": "Es un producto digital: se vende de a una unidad.",
         "includesExpired": "{count, plural, one {Incluye # vencida} other {Incluye # vencidas}}",
         "expiredConfirm": {
           "title": "Unidades de lotes vencidos",
@@ -4166,6 +4178,19 @@
       "scheduledFor": "Programado para",
       "trackingNumber": "N° seguimiento",
       "downloads": "Descargas",
+      "digital": {
+        "downloadsOf": "{count} de {limit} descargas",
+        "downloadsCount": "{count, plural, =0 {Sin descargas} one {# descarga} other {# descargas}}",
+        "revoked": "Revocada",
+        "emailSent": "Link enviado a {email}",
+        "emailNotSent": "Link sin enviar",
+        "noEmail": "Sin email del comprador",
+        "resend": "Reenviar link",
+        "resendTitle": "Reenviar link de descarga",
+        "resendDescription": "Le mandamos al comprador los links de todos los productos digitales que siguen disponibles. Si cambiás el email, queda guardado en el pedido.",
+        "emailLabel": "Email del comprador",
+        "send": "Enviar"
+      },
       "address": "Dirección",
       "noFulfillment": "Sin entrega",
       "timeline": {
@@ -5919,6 +5944,11 @@
       "perOrderLimit": "Hasta {quantity} por pedido"
     },
     "checkout": {
+      "digital": {
+        "title": "Entrega digital",
+        "description": "Todo tu pedido es digital: no hace falta retirar ni enviar nada. Te mandamos el link de descarga por email cuando se acredite el pago.",
+        "mixedNote": "Los productos digitales te llegan por email cuando se acredite el pago; el retiro o el envío es para los demás."
+      },
       "pageTitle": "Checkout",
       "optional": "opcional",
       "orderSummary": {
@@ -6039,6 +6069,12 @@
       }
     },
     "orderTracking": {
+      "downloads": {
+        "title": "Descargas",
+        "download": "Descargar",
+        "pending": "Se habilita cuando se acredite el pago",
+        "revoked": "Descarga desactivada"
+      },
       "notFound": {
         "title": "Pedido no encontrado",
         "description": "No pudimos encontrar un pedido con ese identificador."

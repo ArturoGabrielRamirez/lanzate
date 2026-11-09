@@ -41,6 +41,7 @@ import type { ExpiredCartLine } from '@/features/sales/types/order-stock.types'
 import { decideCheckoutFailure } from '@/features/sales/utils/decide-checkout-failure'
 import { getExpiredCartLines } from '@/features/sales/utils/expired-cart-lines'
 import { getQueueOwnerId } from '@/features/sales/utils/get-queue-owner-id'
+import { isValidEmail } from '@/features/sales/utils/is-valid-email'
 import { mapCheckoutFormToOrderInput } from '@/features/sales/utils/map-checkout-form-to-order-input'
 import { paymentMethodKey } from '@/features/sales/utils/payment-method-key'
 import { allocatePaymentSurcharges, buildSurchargeConfigs, surchargeForBase } from '@/features/sales/utils/payment-surcharge'
@@ -103,12 +104,19 @@ export function PosCheckoutFormContent({
     selectedStore?.defaultFulfillmentType,
     values.fulfillmentType
   )
-  const effectiveFulfillmentType = fulfillmentOptions.resolvedFulfillmentType
+  // Digital products (sales-digital-delivery-plan.md, fase 6): an all-digital
+  // sale has nothing to pick up or ship (the server makes it a digital
+  // delivery; it's sent as a counter sale), and any digital line needs the
+  // buyer's email for the download link
+  const hasDigital = cartItems.some((item) => item.isDigital)
+  const allDigital = cartItems.length > 0 && cartItems.every((item) => item.isDigital)
+  const digitalEmailOk = !hasDigital || isValidEmail(values.customerEmail)
+  const effectiveFulfillmentType = allDigital ? 'PICKUP' : fulfillmentOptions.resolvedFulfillmentType
 
   // Pickup at another branch (M3): the stock leaves from there, so the checkout
   // checks the cart against that branch's stock instead of the till's
   const branches = usePosBranches(storeId)
-  const pickupBranchId = effectiveFulfillmentType === 'PICKUP' ? values.pickupBranchId : ''
+  const pickupBranchId = effectiveFulfillmentType === 'PICKUP' && !allDigital ? values.pickupBranchId : ''
   const pickupStock = usePickupBranchStock({ storeId, branchId, pickupBranchId, cartItems })
   const stockCartItems = pickupStock.items
   const pickupBranchName = pickupBranchId && pickupBranchId !== branchId
@@ -230,7 +238,7 @@ export function PosCheckoutFormContent({
   const isDeliveryValid = !isDelivery || (!!addr.street.trim() && !!addr.city.trim() && !!addr.country.trim())
 
   const hasNoPaymentMethods = branchPaymentMethods !== null && branchPaymentMethods.length === 0
-  const hasNoFulfillmentSupport = fulfillmentOptions.isBlocked
+  const hasNoFulfillmentSupport = !allDigital && fulfillmentOptions.isBlocked
   const hasOutOfStockItems = stockCartItems.some((i) => i.outOfStock === true) || pickupStock.shortLines.length > 0
   const modeTakesStock = ['PAID', 'RESERVED'].includes(values.checkoutMode)
   const stockBlocksSubmit = modeTakesStock && (hasOutOfStockItems || pickupStock.isPending)
@@ -255,6 +263,7 @@ export function PosCheckoutFormContent({
     && (!isNotesRequired || isNotesFilled)
     && (!isCustomerRequired || hasCustomerData)
     && !waitsForMpQr
+    && digitalEmailOk
 
   const handleComplete = useCallback(async (justConfirmedIds?: string[]) => {
     if (submittingRef.current) return
@@ -287,7 +296,7 @@ export function PosCheckoutFormContent({
     const resolvedFormState = {
       ...values,
       fulfillmentType: effectiveFulfillmentType,
-      pickupBranchId: effectiveFulfillmentType === 'PICKUP' ? values.pickupBranchId : '',
+      pickupBranchId,
       deliveryAddress: effectiveFulfillmentType === 'DELIVERY'
         ? values.deliveryAddress
         : { street: '', city: '', state: '', zipCode: '', country: '', notes: '' },
@@ -414,7 +423,7 @@ export function PosCheckoutFormContent({
     })
   }, [
     values, cartItems, stockCartItems, storeId, branchId, clientReferenceId, orderTotal, surchargeTotal, branchPaymentMethods, pricing, confirmedExpiredIds,
-    isDeliveryValid, setIsSubmitting, setValues, closeDialog, reset, onSuccess, t, effectiveFulfillmentType,
+    isDeliveryValid, setIsSubmitting, setValues, closeDialog, reset, onSuccess, t, effectiveFulfillmentType, pickupBranchId,
   ])
 
   // Enter — open confirm view, but not when an interactive element or dropdown has focus.
@@ -500,6 +509,8 @@ export function PosCheckoutFormContent({
             branches={branches}
             branchId={branchId}
             showDeliveryError={showDeliveryError}
+            hasDigital={hasDigital}
+            allDigital={allDigital}
             branchPaymentMethods={branchPaymentMethods}
             checkoutSettings={checkoutSettings}
             selectedStore={selectedStore ?? undefined}

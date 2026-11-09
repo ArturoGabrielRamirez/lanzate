@@ -31,7 +31,21 @@ export const getOrderDetailData = cache(async (orderId: string, storeId: string)
         orderBy: { createdAt: 'asc' },
       },
       fulfillments: {
-        include: { branch: { select: { id: true, name: true } } },
+        include: {
+          branch: { select: { id: true, name: true } },
+          // Each digital line's download permit (sales-digital-delivery-plan.md, fase 6) — never the token
+          digitalGrants: {
+            select: {
+              id: true,
+              downloadCount: true,
+              downloadLimit: true,
+              revokedAt: true,
+              emailSentAt: true,
+              orderItem: { select: { productNameSnapshot: true, variantNameSnapshot: true } },
+            },
+            orderBy: { createdAt: 'asc' },
+          },
+        },
         orderBy: { createdAt: 'asc' },
       },
       payments: {

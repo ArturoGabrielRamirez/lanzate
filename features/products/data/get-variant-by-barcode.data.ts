@@ -19,6 +19,7 @@ export async function getVariantByBarcodeData(barcode: string, storeId: string) 
           id: true,
           name: true,
           trackInventory: true,
+          isDigital: true,
           images: { select: { url: true }, take: 1, orderBy: { position: 'asc' } },
         },
       },

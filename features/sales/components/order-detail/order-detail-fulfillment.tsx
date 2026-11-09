@@ -18,7 +18,7 @@ import type { OrderDetailFulfillmentProps } from '@/features/sales/types/order-d
 import { fulfillmentStatusVariant, fulfillmentTypeIcon } from '@/features/sales/utils/fulfillment-display';
 import { containerVariants, itemVariants } from '@/features/sales/utils/order-detail-list-animations';
 
-export function OrderDetailFulfillment({ fulfillments, subdomain, canUndoHandover }: OrderDetailFulfillmentProps) {
+export function OrderDetailFulfillment({ fulfillments, subdomain, customerEmail = null, canUndoHandover }: OrderDetailFulfillmentProps) {
   const t = useTranslations('orders');
 
   const mainFulfillment = fulfillments[0];
@@ -106,6 +106,7 @@ export function OrderDetailFulfillment({ fulfillments, subdomain, canUndoHandove
                   <FulfillmentCard
                     fulfillment={fulfillment}
                     subdomain={subdomain}
+                    customerEmail={customerEmail}
                     hideHeader={fulfillments.length === 1}
                   />
                 </motion.div>

@@ -75,7 +75,8 @@ export type CheckoutPaymentSectionProps = {
 }
 
 export type BuildStorefrontCheckoutTotalsInput = {
-  items: import('@/features/storefront/types/cart.types').CartItem[]
+  /** isDigital comes from the server (storefront availability), never stored in the cart. */
+  items: Array<import('@/features/storefront/types/cart.types').CartItem & { isDigital?: boolean }>
   taxRate: number
   fulfillmentType: 'PICKUP' | 'DELIVERY' | null
   /** Effective (branch → store) flat rate and free-shipping threshold. */

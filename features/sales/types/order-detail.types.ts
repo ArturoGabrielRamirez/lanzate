@@ -213,11 +213,28 @@ export interface FulfillmentCardProps {
   fulfillment: Fulfillment;
   subdomain: string;
   hideHeader?: boolean;
+  /** The order's buyer email — where the download links go (fase 6 of sales-digital-delivery-plan.md). */
+  customerEmail?: string | null;
+}
+
+export interface DigitalDownloadsPanelProps {
+  orderId: string;
+  fulfillment: Fulfillment;
+  customerEmail: string | null;
+}
+
+export interface ResendDigitalLinkDialogProps {
+  orderId: string;
+  customerEmail: string | null;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
 }
 
 export interface OrderDetailFulfillmentProps {
   fulfillments: Order['fulfillments'];
   subdomain: string;
+  /** For the digital delivery's "Reenviar link" (fase 6). */
+  customerEmail?: string | null;
   /** Owner/admin, and within the 48h window from the main fulfillment's completedAt (M29 resto). */
   canUndoHandover: boolean;
 }

@@ -286,3 +286,11 @@ export type ChangeOrderPaymentMethodFormValues = yup.InferType<typeof changeOrde
 export type CancelOrderFormValues = yup.InferType<typeof cancelOrderSchema>
 export type ReturnToStoreFormValues = yup.InferType<typeof returnToStoreSchema>
 export type UndoOrderHandoverFormValues = yup.InferType<typeof undoOrderHandoverSchema>
+
+/** What sending the download email did (sales-digital-delivery-plan.md, fases 3 y 6). */
+export type DigitalDownloadEmailOutcome = 'SENT' | 'NO_EMAIL' | 'NOTHING_TO_SEND' | 'FAILED'
+
+export interface ResendDigitalLinkActionInput {
+  /** The email to send to; replaces the order's email when it changed. */
+  email: string
+}

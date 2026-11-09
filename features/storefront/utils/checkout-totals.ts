@@ -26,6 +26,8 @@ export function buildStorefrontCheckoutTotals({
       listPrice: item.listPrice ?? item.unitPrice,
       effectivePrice: item.unitPrice,
       quantity: item.quantity,
+      // Not shipped: same rule as the server (fase 2 of sales-digital-delivery-plan.md)
+      isDigital: item.isDigital,
     })),
     taxRate,
     shipping: {

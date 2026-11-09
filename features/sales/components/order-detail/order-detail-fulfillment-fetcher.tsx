@@ -21,6 +21,7 @@ export async function OrderDetailFulfillmentFetcher({ orderId, storeId, subdomai
     <OrderDetailFulfillment
       fulfillments={result.payload.fulfillments}
       subdomain={subdomain}
+      customerEmail={result.payload.customerEmail}
       canUndoHandover={canUndoHandover}
     />
   );

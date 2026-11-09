@@ -75,6 +75,8 @@ export interface CartItem {
   availableStock?: number
   /** Extra units from expired lots, sellable only with the cashier's confirmation. */
   expiredStock?: number
+  /** A digital product (sales-digital-delivery-plan.md, fase 6): one per sale, sent by email. */
+  isDigital?: boolean
 }
 
 export interface PosLastOrderDrawerRow {
@@ -115,6 +117,8 @@ export interface PosVariantResult {
   trackInventory: boolean
   imageUrl: string | null
   variantLabel: string | null
+  /** A digital product (Product.isDigital): one per sale, and the sale needs the buyer's email. */
+  isDigital: boolean
 }
 
 export interface PosTopProduct {

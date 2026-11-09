@@ -131,6 +131,12 @@ export function OrderReceipt({ order, store }: OrderReceiptProps) {
                           — {item.variantSkuSnapshot}
                         </span>
                       )}
+                      {/* Digital product: it's not handed over here (sales-digital-delivery-plan.md, fase 6) */}
+                      {item.isDigitalSnapshot && (
+                        <span className="block text-black/50 text-[11px]">
+                          {order.customerEmail ? `Descarga por email a ${order.customerEmail}` : 'Descarga por email'}
+                        </span>
+                      )}
                     </td>
                     <td className="py-2.5 text-right font-mono">{line.quantity}</td>
                     <td className="py-2.5 text-right font-mono">

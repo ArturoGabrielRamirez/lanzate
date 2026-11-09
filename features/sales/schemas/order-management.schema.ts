@@ -53,6 +53,11 @@ export const refundOrderSchema = yup.object({
  *
  * Used for DELIVERY orders to record tracking information.
  */
+/** "Reenviar link" (sales-digital-delivery-plan.md, fase 6) */
+export const resendDigitalLinkSchema = yup.object({
+  email: yup.string().trim().email('errors.order.digitalEmailInvalid').required('errors.order.digitalEmailInvalid'),
+});
+
 export const dispatchOrderSchema = yup.object({
   carrier: yup.string().required('errors.required'),
   trackingNumber: yup.string().required('errors.required'),

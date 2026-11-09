@@ -34,6 +34,7 @@ import { CheckoutSessionNotice } from '@/features/storefront/components/checkout
 import { CheckoutStepCard } from '@/features/storefront/components/checkout-step-card'
 import { STOREFRONT_PRODUCTS_ROUTE } from '@/features/storefront/constants'
 import { useCart } from '@/features/storefront/context/cart-context'
+import { useLiveStorefrontAvailability } from '@/features/storefront/hooks/use-live-storefront-availability'
 import { createGuestStorefrontOrderAction } from '@/features/storefront/orders/actions/create-guest-storefront-order.action'
 import { createStorefrontOrderAction } from '@/features/storefront/orders/actions/create-storefront-order.action'
 import { getStorefrontBranchesAction } from '@/features/storefront/orders/actions/get-storefront-branches.action'
@@ -43,12 +44,16 @@ import { checkoutUiSchema } from '@/features/storefront/orders/schemas/checkout-
 import type { CheckoutUiValues } from '@/features/storefront/orders/schemas/checkout-ui.schema'
 import type { CreateStorefrontOrderInput } from '@/features/storefront/orders/types/create-storefront-order.types'
 import type { CheckoutFormProps } from '@/features/storefront/types/checkout.types'
+import type { StorefrontAvailabilityMap } from '@/features/storefront/types/storefront-availability.types'
 import type { StorefrontBranch, StorefrontPaymentMethod } from '@/features/storefront/types/storefront-branches.types'
 import { resolveCheckoutSessionOutcome } from '@/features/storefront/utils/checkout-session-outcome'
 import type { CheckoutSessionOutcome } from '@/features/storefront/utils/checkout-session-outcome'
 import { buildStorefrontCheckoutTotals } from '@/features/storefront/utils/checkout-totals'
 import { resolveCheckoutBranchSelection } from '@/features/storefront/utils/resolve-checkout-branch-selection'
 import { Link } from '@/i18n/navigation'
+
+/** Nothing known yet: the live read fills it in (a stable object, not a new one per render) */
+const NO_AVAILABILITY: StorefrontAvailabilityMap = {}
 
 function buildFulfillmentInput(values: CheckoutUiValues) {
   if (values.fulfillmentType === 'DELIVERY') {
@@ -144,6 +149,17 @@ export function CheckoutForm({
   const itemsRef = useRef(items)
   itemsRef.current = items
   const cartVariantIdsKey = items.map((item) => item.variantId).sort().join(',')
+
+  // Which lines are digital, from the server (fase 6 of sales-digital-delivery-plan.md):
+  // they aren't shipped, and an all-digital cart has nothing to pick up or ship
+  const { availability: liveAvailability } = useLiveStorefrontAvailability(
+    subdomain,
+    items.map((item) => item.variantId),
+    NO_AVAILABILITY,
+  )
+  const isDigitalLine = (variantId: string) => liveAvailability[variantId]?.isDigital === true
+  const hasDigital = items.some((item) => isDigitalLine(item.variantId))
+  const allDigital = items.length > 0 && items.every((item) => isDigitalLine(item.variantId))
   const cartStockKey = items.map((item) => `${item.variantId}:${item.quantity}`).sort().join(',')
 
   const formMethods = useForm<CheckoutUiValues>({
@@ -165,15 +181,22 @@ export function CheckoutForm({
   const watchedProvince = watch('province')
   const watchedPostalCode = watch('postalCode')
 
+  // All digital: the pickup/delivery step is hidden and nothing is sent, but the
+  // form's own rules ask for an address on DELIVERY — keep it on PICKUP so a
+  // branch that only ships doesn't block the order with fields nobody sees
+  useEffect(() => {
+    if (allDigital && watchedFulfillmentType !== 'PICKUP') setValue('fulfillmentType', 'PICKUP')
+  }, [allDigital, watchedFulfillmentType, setValue])
+
   // Branch-level rates override store-level rates
   const effectiveShippingFlatRate = selectedBranchRates.flatRate ?? shippingFlatRate
   const effectiveShippingFreeAbove = selectedBranchRates.freeAbove ?? shippingFreeAbove
 
   // Same calculator as the server (tax on products, branch → store shipping, minimum)
   const checkoutTotals = buildStorefrontCheckoutTotals({
-    items,
+    items: items.map((item) => ({ ...item, isDigital: isDigitalLine(item.variantId) })),
     taxRate,
-    fulfillmentType: selectedFulfillmentType,
+    fulfillmentType: allDigital ? null : selectedFulfillmentType,
     shippingFlatRate: effectiveShippingFlatRate,
     shippingFreeAbove: effectiveShippingFreeAbove,
     minimumOrderAmount,
@@ -204,7 +227,8 @@ export function CheckoutForm({
       storeId,
       branchId: values.branchId,
       items: buildOrderItems(),
-      fulfillment: buildFulfillmentInput(values),
+      // All digital: no pickup or delivery — the server makes it a digital delivery
+      fulfillment: allDigital ? undefined : buildFulfillmentInput(values),
       customerName: values.customerName,
       customerEmail: values.customerEmail,
       customerPhone: values.customerPhone,
@@ -445,7 +469,7 @@ export function CheckoutForm({
   const surchargeTotal = surchargeFor(selectedMethod)
 
   // Step numbers shift depending on whether the delivery-address step is shown
-  const showAddressStep = watchedFulfillmentType === 'DELIVERY'
+  const showAddressStep = !allDigital && watchedFulfillmentType === 'DELIVERY'
   const paymentStepNumber = showAddressStep ? 4 : 3
 
   // ── Step gating — each card "lights up" only once the required fields of
@@ -454,7 +478,7 @@ export function CheckoutForm({
   const isFilled = (value?: string | null) => Boolean(value && value.trim().length > 0)
 
   const customerInfoComplete = isFilled(watchedCustomerName) && isFilled(watchedCustomerEmail)
-  const branchComplete = Boolean(selectedBranchId) && Boolean(selectedFulfillmentType)
+  const branchComplete = Boolean(selectedBranchId) && (allDigital || Boolean(selectedFulfillmentType))
   const addressComplete =
     isFilled(watchedStreet) &&
     isFilled(watchedNumber) &&
@@ -492,7 +516,19 @@ export function CheckoutForm({
             <CheckoutCustomerInfoSection />
           </CheckoutStepCard>
 
+          {allDigital && selectedBranchId ? (
+            <CheckoutStepCard step={2} title={t('digital.title')} isActive={branchStepActive}>
+              <p className="text-sm" style={{ color: 'color-mix(in srgb, var(--sf-text) 70%, transparent)' }}>
+                {t('digital.description')}
+              </p>
+            </CheckoutStepCard>
+          ) : (
           <CheckoutStepCard step={2} title={t('branch.title')} isActive={branchStepActive}>
+            {hasDigital && (
+              <p className="mb-3 text-sm" style={{ color: 'color-mix(in srgb, var(--sf-text) 70%, transparent)' }}>
+                {t('digital.mixedNote')}
+              </p>
+            )}
             <CheckoutBranchSection
               branches={branches}
               branchesLoading={branchesLoading}
@@ -506,6 +542,7 @@ export function CheckoutForm({
               fulfillmentTypeError={errors.fulfillmentType?.message}
             />
           </CheckoutStepCard>
+          )}
 
           {showAddressStep && (
             <CheckoutStepCard step={3} title={t('deliveryAddress.title')} isActive={addressStepActive}>
@@ -572,7 +609,7 @@ export function CheckoutForm({
             shippingFlatRate={effectiveShippingFlatRate}
             minimumOrderAmount={minimumOrderAmount}
             maximumOrderAmount={maximumOrderAmount}
-            fulfillmentType={selectedFulfillmentType}
+            fulfillmentType={allDigital ? null : selectedFulfillmentType}
             paymentMethodName={paymentMethodName}
             surchargeTotal={surchargeTotal}
           />

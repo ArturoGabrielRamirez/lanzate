@@ -861,6 +861,9 @@
       "digitalQuantityMax": "{product} is a digital product: it is sold one unit at a time.",
       "digitalEmailRequired": "The sale has digital products: add the buyer email so we can send the download link.",
       "fulfillmentTypeRequired": "Choose how to get the products: pickup or delivery.",
+      "digitalNothingToSend": "There are no downloads to send: they weren't released yet or were turned off.",
+      "digitalEmailFailed": "We couldn't send the email. Try again in a while.",
+      "digitalEmailInvalid": "Enter a valid email.",
       "storeOwnerPendingDeletion": "This store can't record new sales: there's a pending account deletion (yours or the store owner's). Existing orders can still be managed as usual.",
       "paymentMethodInvalid": "Invalid payment method",
       "itemsMin": "The order cannot be empty",
@@ -1085,6 +1088,7 @@
       "refunded": "Refund processed successfully",
       "refundItemsAssigned": "Done, the returned products are recorded.",
       "updated": "Order updated successfully",
+      "digitalLinkSent": "We sent the download link to the buyer.",
       "mpPaymentVerified": "The payment is approved in Mercado Pago and was recorded",
       "mpPaymentStillPending": "Mercado Pago has no approved payment for this order yet",
       "reservationExtended": "Reservation extended",
@@ -2562,6 +2566,13 @@
             "notesPlaceholder": "Special instructions...",
             "notesRequired": "Order notes are required"
           },
+          "digital": {
+            "emailLabel": "Email for the download",
+            "emailMissing": "Missing email: required with digital products",
+            "emailInvalid": "The email isn't valid",
+            "emailHelp": "We send the download link to this email.",
+            "onlyDigital": "Digital sale: nothing to pick up or ship. The buyer gets the download link by email."
+          },
           "customer": {
             "label": "Customer",
             "title": "Customer details",
@@ -2695,6 +2706,7 @@
         },
         "stockExpiredExtra": "{count, plural, one {+# expired} other {+# expired}}",
         "stockLimitReached": "{count, plural, one {Only # unit left to sell} other {Only # units left to sell}}",
+        "digitalOnePerSale": "It's a digital product: it's sold one unit at a time.",
         "includesExpired": "{count, plural, one {Includes # expired} other {Includes # expired}}",
         "expiredConfirm": {
           "title": "Units from expired lots",
@@ -4160,6 +4172,19 @@
       "scheduledFor": "Scheduled for",
       "trackingNumber": "Tracking #",
       "downloads": "Downloads",
+      "digital": {
+        "downloadsOf": "{count} of {limit} downloads",
+        "downloadsCount": "{count, plural, =0 {No downloads} one {# download} other {# downloads}}",
+        "revoked": "Revoked",
+        "emailSent": "Link sent to {email}",
+        "emailNotSent": "Link not sent",
+        "noEmail": "No buyer email",
+        "resend": "Resend link",
+        "resendTitle": "Resend download link",
+        "resendDescription": "We send the buyer the links of every digital product still available. If you change the email, it is saved on the order.",
+        "emailLabel": "Buyer email",
+        "send": "Send"
+      },
       "address": "Address",
       "noFulfillment": "No fulfillment",
       "timeline": {
@@ -5909,6 +5934,11 @@
       "perOrderLimit": "Up to {quantity} per order"
     },
     "checkout": {
+      "digital": {
+        "title": "Digital delivery",
+        "description": "Your whole order is digital: nothing to pick up or ship. We email you the download link once the payment goes through.",
+        "mixedNote": "Digital products reach you by email once the payment goes through; pickup or delivery is for the rest."
+      },
       "pageTitle": "Checkout",
       "optional": "optional",
       "orderSummary": {
@@ -6029,6 +6059,12 @@
       }
     },
     "orderTracking": {
+      "downloads": {
+        "title": "Downloads",
+        "download": "Download",
+        "pending": "Available once the payment goes through",
+        "revoked": "Download turned off"
+      },
       "notFound": {
         "title": "Order not found",
         "description": "We could not find an order with that identifier."

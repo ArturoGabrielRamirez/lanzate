@@ -21,6 +21,7 @@ import { Button } from '@/features/shadcn/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/features/shadcn/components/ui/card'
 import { Skeleton } from '@/features/shadcn/components/ui/skeleton'
 import { MpPayCard } from '@/features/storefront/components/mp-pay-card'
+import { OrderDownloadsSection } from '@/features/storefront/components/order-downloads-section'
 import { OrderStatusTimeline } from '@/features/storefront/components/order-status-timeline'
 import { PaymentInstructionsCard } from '@/features/storefront/components/payment-instructions-card'
 import { PostCheckoutBanner } from '@/features/storefront/components/post-checkout-banner'
@@ -246,6 +247,9 @@ export function OrderTrackingClient({ initialData, subdomain, mpReturn }: OrderT
             <OrderSummarySectionClient data={data} />
           )}
 
+          {/* ── Digital products: download buttons (fase 6) ────── */}
+          <OrderDownloadsSection downloads={data.downloads} />
+
           {/* ── Payment: instructions (UNPAID) or confirmation (PAID) ── */}
           {shouldShowPaymentInstructions && (
             <PaymentInstructionsCard paymentMethod={data.paymentMethod!} />
@@ -302,7 +306,7 @@ function OrderSummarySectionClient({ data }: { data: OrderTrackingData }) {
         <h2 className="font-semibold" style={{ color: 'var(--sf-text)' }}>
           {t('title')} #{String(data.saleNumber).padStart(4, '0')}
         </h2>
-        {data.fulfillmentType && (
+        {(data.fulfillmentType === 'PICKUP' || data.fulfillmentType === 'DELIVERY') && (
           <span
             className="rounded-full px-2 py-0.5 text-xs"
             style={{

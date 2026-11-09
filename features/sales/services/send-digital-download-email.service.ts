@@ -1,5 +1,6 @@
 import { DigitalDownloadEmail } from '@/features/global/components/email-templates/DigitalDownloadEmail'
 import { sendEmail } from '@/features/global/services/email.service'
+import type { DigitalDownloadEmailOutcome } from '@/features/sales/types/order-management.types'
 import { errorMessageOf } from '@/features/sales/utils/is-transient-error'
 import { buildDigitalDownloadUrl } from '@/features/storefront/utils/digital-download-url'
 import { prisma } from '@/lib/prisma'
@@ -24,54 +25,89 @@ import { prisma } from '@/lib/prisma'
  */
 export async function sendDigitalDownloadEmailService(orderId: string): Promise<void> {
   try {
-    const order = await prisma.order.findUnique({
-      where: { id: orderId },
-      select: { customerEmail: true, customerName: true, saleNumber: true, store: { select: { name: true, subdomain: true } } },
-    })
-    const to = order?.customerEmail?.trim()
-    if (!order || !to) return
+    await sendDigitalDownloads(orderId, { resend: false })
+  } catch (error) {
+    console.error(`[sendDigitalDownloadEmailService] order ${orderId}:`, errorMessageOf(error))
+  }
+}
 
-    const pendingWhere = {
-      emailSentAt: null,
-      revokedAt: null,
-      fulfillment: { orderId, digitalStatus: { in: ['AVAILABLE' as const, 'DELIVERED' as const] } },
-    }
+/**
+ * "Reenviar link" (fase 6): sends every live download of the order again,
+ * emailed before or not, to the order's current email. Tells the panel what
+ * happened instead of swallowing it.
+ */
+export async function resendDigitalDownloadEmailService(orderId: string): Promise<DigitalDownloadEmailOutcome> {
+  try {
+    return await sendDigitalDownloads(orderId, { resend: true })
+  } catch (error) {
+    console.error(`[resendDigitalDownloadEmailService] order ${orderId}:`, errorMessageOf(error))
+    return 'FAILED'
+  }
+}
+
+async function sendDigitalDownloads(orderId: string, { resend }: { resend: boolean }): Promise<DigitalDownloadEmailOutcome> {
+  const order = await prisma.order.findUnique({
+    where: { id: orderId },
+    select: { customerEmail: true, customerName: true, saleNumber: true, store: { select: { name: true, subdomain: true } } },
+  })
+  const to = order?.customerEmail?.trim()
+  if (!order || !to) return 'NO_EMAIL'
+
+  const liveWhere = {
+    revokedAt: null,
+    fulfillment: { orderId, digitalStatus: { in: ['AVAILABLE' as const, 'DELIVERED' as const] } },
+  }
+  const grantSelect = { id: true, token: true, orderItem: { select: { productNameSnapshot: true, variantNameSnapshot: true } } } as const
+
+  // A resend sends every live link and only marks them once it went out; a
+  // first send claims the ones not emailed yet, so two calls never send twice
+  let grants
+  const claimedAt = new Date()
+  if (resend) {
+    grants = await prisma.digitalDownloadGrant.findMany({ where: liveWhere, select: grantSelect, orderBy: { createdAt: 'asc' } })
+  } else {
+    const pendingWhere = { ...liveWhere, emailSentAt: null }
     const candidates = await prisma.digitalDownloadGrant.findMany({ where: pendingWhere, select: { id: true } })
-    if (candidates.length === 0) return
-
-    const claimedAt = new Date()
     const ids = candidates.map((grant) => grant.id)
-    await prisma.digitalDownloadGrant.updateMany({ where: { ...pendingWhere, id: { in: ids } }, data: { emailSentAt: claimedAt } })
-    const grants = await prisma.digitalDownloadGrant.findMany({
+    if (ids.length > 0) {
+      await prisma.digitalDownloadGrant.updateMany({ where: { ...pendingWhere, id: { in: ids } }, data: { emailSentAt: claimedAt } })
+    }
+    grants = await prisma.digitalDownloadGrant.findMany({
       where: { id: { in: ids }, emailSentAt: claimedAt },
-      select: { id: true, token: true, orderItem: { select: { productNameSnapshot: true, variantNameSnapshot: true } } },
+      select: grantSelect,
       orderBy: { createdAt: 'asc' },
     })
-    if (grants.length === 0) return
+  }
+  if (grants.length === 0) return 'NOTHING_TO_SEND'
 
-    const orderNumber = String(order.saleNumber).padStart(4, '0')
-    try {
-      await sendEmail({
-        to,
-        subject: `Tu compra en ${order.store.name} ya se puede descargar`,
-        react: DigitalDownloadEmail({
-          customerName: order.customerName,
-          storeName: order.store.name,
-          orderNumber,
-          downloads: grants.map((grant) => ({
-            productName: [grant.orderItem.productNameSnapshot, grant.orderItem.variantNameSnapshot].filter(Boolean).join(' — '),
-            url: buildDigitalDownloadUrl(order.store.subdomain, grant.token),
-          })),
-        }),
-      })
-    } catch (error) {
+  const orderNumber = String(order.saleNumber).padStart(4, '0')
+  try {
+    await sendEmail({
+      to,
+      subject: `Tu compra en ${order.store.name} ya se puede descargar`,
+      react: DigitalDownloadEmail({
+        customerName: order.customerName,
+        storeName: order.store.name,
+        orderNumber,
+        downloads: grants.map((grant) => ({
+          productName: [grant.orderItem.productNameSnapshot, grant.orderItem.variantNameSnapshot].filter(Boolean).join(' — '),
+          url: buildDigitalDownloadUrl(order.store.subdomain, grant.token),
+        })),
+      }),
+    })
+  } catch (error) {
+    // A first send that failed goes back to "not sent"; a resend never marked anything
+    if (!resend) {
       await prisma.digitalDownloadGrant.updateMany({
         where: { id: { in: grants.map((grant) => grant.id) }, emailSentAt: claimedAt },
         data: { emailSentAt: null },
       })
-      throw error
     }
-  } catch (error) {
-    console.error(`[sendDigitalDownloadEmailService] order ${orderId}:`, errorMessageOf(error))
+    throw error
   }
+
+  if (resend) {
+    await prisma.digitalDownloadGrant.updateMany({ where: { id: { in: grants.map((grant) => grant.id) } }, data: { emailSentAt: new Date() } })
+  }
+  return 'SENT'
 }

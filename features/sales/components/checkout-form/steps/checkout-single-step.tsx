@@ -28,6 +28,7 @@ import { AddressItem } from '@/features/sales/components/checkout-form/item-suff
 import { BranchItem } from '@/features/sales/components/checkout-form/item-suffixes/branch-item'
 import { CustomerItem } from '@/features/sales/components/checkout-form/item-suffixes/customer-item'
 import { DateItem } from '@/features/sales/components/checkout-form/item-suffixes/date-item'
+import { DigitalEmailItem } from '@/features/sales/components/checkout-form/item-suffixes/digital-email-item'
 import { ModalityItem } from '@/features/sales/components/checkout-form/item-suffixes/modality-item'
 import { NotesItem } from '@/features/sales/components/checkout-form/item-suffixes/notes-item'
 import { PaymentItem } from '@/features/sales/components/checkout-form/item-suffixes/payment-item'
@@ -65,7 +66,7 @@ import {
 import { cn } from '@/features/shadcn/utils/cn'
 
 
-export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, showDeliveryError, branchPaymentMethods, checkoutSettings, selectedStore, mpFeeRate, onClearCart, onMpQrPaid }: CheckoutSingleStepProps) {
+export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, showDeliveryError, hasDigital = false, allDigital = false, branchPaymentMethods, checkoutSettings, selectedStore, mpFeeRate, onClearCart, onMpQrPaid }: CheckoutSingleStepProps) {
   const tPay = useTranslations('store.sales.pos')
   const tCheckout = useTranslations('store.sales.pos.checkout')
   const tMpQr = useTranslations('store.sales.pos.payment.mpQr')
@@ -363,11 +364,18 @@ export function CheckoutSingleStep({ orderTotal, storeId, branches, branchId, sh
 
         {/* Left col: Modalidad · Sucursal · Fecha · Cliente */}
         <div>
-          <ModalityItem />
-          {!isDelivery && <BranchItem branches={branches} currentBranchId={branchId} />}
-          <DateItem />
+          {allDigital ? (
+            <p className="px-1.5 py-1 text-xs text-muted-foreground">{tCheckout('digital.onlyDigital')}</p>
+          ) : (
+            <>
+              <ModalityItem />
+              {!isDelivery && <BranchItem branches={branches} currentBranchId={branchId} />}
+              <DateItem />
+            </>
+          )}
           <CustomerItem />
-          {isDelivery && <AddressItem showDeliveryError={showDeliveryError} />}
+          {hasDigital && <DigitalEmailItem />}
+          {isDelivery && !allDigital && <AddressItem showDeliveryError={showDeliveryError} />}
         </div>
 
         <div className="h-full grow w-0.5 bg-border hidden md:block" />

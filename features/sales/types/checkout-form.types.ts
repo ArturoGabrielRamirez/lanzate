@@ -114,6 +114,10 @@ export interface CheckoutSingleStepProps {
   /** The till's branch. */
   branchId: string
   showDeliveryError: boolean
+  /** The cart has digital products: the buyer's email is asked for (fase 6 of sales-digital-delivery-plan.md). */
+  hasDigital?: boolean
+  /** Every line is digital: no pickup, delivery, date or address to choose. */
+  allDigital?: boolean
   /** null = loading; [] = no methods configured (blocks checkout); [...] = configured methods. */
   branchPaymentMethods?: BranchPaymentMethodRow[] | null
   checkoutSettings?: CheckoutSettingsRow | null

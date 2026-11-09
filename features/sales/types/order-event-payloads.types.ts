@@ -158,6 +158,8 @@ export type ExtendedOrderEventPayload =
         | { paymentIssues: MpPaymentIssue[] }
         /** Reservation deadline moved by "Extender reserva" (block 3). */
         | { reservationExtended: { until: string; wasExpired: boolean } }
+        /** The buyer's email changed with "Reenviar link" (sales-digital-delivery-plan.md, fase 6). */
+        | { customerEmailChanged: { from: string | null; to: string } }
         /** A cancelled order went back to open with "Reactivar pedido" (M23). */
         | { orderReopened: { paid: boolean; reservedUntil: string | null } }
         // Expired units seen by whoever handed the order over (bloque 5, M10)
