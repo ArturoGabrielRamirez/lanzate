@@ -1,6 +1,6 @@
 # Entrega de productos digitales — plan técnico
 
-**Estado: fases 1 a 5 hechas (2026-11-08); fases 6-7 pendientes.** Diseño cerrado en [`sales-digital-delivery-design.md`](sales-digital-delivery-design.md): este documento dice cómo se construye.
+**Estado: fases 1 a 6 hechas (2026-11-08); fase 7 pendiente.** Diseño cerrado en [`sales-digital-delivery-design.md`](sales-digital-delivery-design.md): este documento dice cómo se construye.
 
 > Antes de implementar cada fase, volvé a leer los archivos citados: otras sesiones trabajan en este mismo checkout y los números de línea se mueven.
 
@@ -83,7 +83,7 @@ Cada fase es un commit (o varios) que deja todo andando. El orden importa: la 2 
 > - Reservas y stock: no hizo falta tocar nada. `reserveOrderInventoryData`, `validateVariantAvailabilityData` y `deductOrderStockData` ya saltean variantes ilimitadas.
 > - Tests: `plan-order-fulfillments.test.ts`, casos nuevos en `compute-order-totals.test.ts` y en la paridad de esquemas, y `digital-order-fulfillments.dbtest.ts` (listo para `bun run test:db`, sin correr: no hay base de pruebas).
 >
-> ⚠️ **Hasta la fase 6, la pantalla de la tienda no sabe qué es digital:** calcula el envío sobre todo el carrito y siempre manda retiro o envío. Un carrito con digitales y **envío** puede mostrar un total distinto del que cobra el servidor, y el pedido se rechaza con "los precios cambiaron". Con retiro funciona. El POS no tiene el problema (su vista previa viene del servidor).
+> ~~Hasta la fase 6, la pantalla de la tienda no sabe qué es digital~~: resuelto en la fase 6 (el checkout calcula el envío igual que el servidor).
 
 Todo en `createOrderTransaction` y lo que llama, así vale para el POS (también sin conexión) y para la tienda (con cuenta e invitado).
 
@@ -156,7 +156,41 @@ Todo en `createOrderTransaction` y lo que llama, así vale para el POS (también
 3. **Devolver** (`create-order-refund.service.ts` y `assign-order-refund-items.service.ts`, el de Mercado Pago): si la devolución incluye una línea digital, su grant se revoca; si la entrega no tiene más grants vivos, pasa a `REVOKED`. Una devolución que deja el pedido `REFUNDED` revoca todos.
 4. **Reabrir** (`reopen-cancelled-order.service.ts`): ya deja afuera lo digital revocado (M23); confirmarlo con un test.
 
-### Fase 6 — Pantallas
+### Fase 6 — Pantallas — ✅ hecha (2026-11-08)
+
+> **Cómo quedó.** Horacio autorizó cambios mínimos en la tienda pública, que el registro de refactor excluye. Quedaron anotados en `agent-os/refactor-log.md` §5.
+>
+> **Tienda:**
+> - La disponibilidad trae `isDigital` por variante, desde la base.
+> - `getStorefrontMaxPerOrder` pone el tope de 1 en el carrito y en "Agregar al carrito".
+> - Checkout:
+>   - Toma `isDigital` de la disponibilidad en vivo, nunca del carrito guardado.
+>   - El total usa `isDigital` (mismo cálculo que el servidor).
+>   - Todo digital: "Entrega digital" en lugar del paso de sucursal, sin dirección, y no manda `fulfillment`. La sucursal se elige sola, para los medios de pago.
+>   - Mixto: una nota sobre los digitales.
+> - Página del pedido:
+>   - `buildOrderDownloads` arma las filas de "Descargas": botón a la página de descarga, "se habilita al acreditar el pago" o "desactivada".
+>   - Se leen todas las entregas.
+>   - `fulfillmentType` es el físico, o `null` si todo es digital.
+>
+> **POS:**
+> - `isDigital` viaja en `PosVariantResult` (búsqueda y código de barras) y en el `CartItem`, con tope de 1 y el aviso "se vende de a una unidad".
+> - Checkout: el POS no tenía campo de email. Ahora `DigitalEmailItem` lo pide cuando hay digitales, y "Confirmar" se bloquea sin un email válido.
+> - Todo digital: oculta modalidad, sucursal, fecha y dirección, y se manda como venta de mostrador.
+> - Ticket: "Descarga por email a …" en cada línea digital.
+>
+> **Panel:**
+> - El detalle trae los permisos de descarga, sin el token.
+> - `DigitalDownloadsPanel` reemplaza la fila vieja de "Descargas" (leía `OrderFulfillment.downloadCount`, que nadie escribe). Muestra cada producto con "N de M descargas", "Revocada" y si el link se mandó.
+> - **"Reenviar link"** (`resendDigitalLinkAction`, permiso `can_update_orders`): si cambia el email, se guarda en el pedido con una nota en el historial (`customerEmailChanged`). Manda todos los links vivos y avisa si no había nada que mandar o si falló el envío.
+>
+> **Tests:** `digital-storefront-helpers.test.ts` y `is-valid-email.test.ts`. Se corrieron los 90 archivos de tests sin base de ventas, tienda, productos y global: los únicos que fallan son 9 que ya fallaban antes (7 escritos con `vitest`, `restock-order-inventory` y `order-replay-side-effects`).
+>
+> **Sin probar en el navegador:** no había servidor de desarrollo corriendo.
+>
+> **Pendiente:**
+> - En un pedido mixto, "Revocar acceso" sigue apareciendo solo si la digital es la primera entrega (el pie de la tarjeta mira `fulfillments[0]`). La revocación por cancelación o devolución no depende de eso.
+> - Una tienda cuyas sucursales no hacen ni retiro ni envío no ofrece sucursal en el checkout, así que tampoco puede vender un carrito todo digital.
 
 **Tienda**
 - `get-storefront-availability.data.ts`: devuelve `isDigital` por variante; un digital está disponible con cualquier sucursal activa (sin pedir retiro o envío). El checkout toma `isDigital` de ahí y no del carrito guardado en el navegador, que puede ser viejo.
