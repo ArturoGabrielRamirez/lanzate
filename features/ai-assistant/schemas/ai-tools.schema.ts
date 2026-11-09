@@ -21,6 +21,12 @@ export const createProductSchema = z.object({
   stock: z.number().int().nonnegative().describe('Initial stock quantity.'),
   category: z.string().optional().describe('Optional product category or brand.'),
   description: z.string().optional().describe('Optional product description.'),
+  branchId: z
+    .string()
+    .optional()
+    .describe(
+      'ID of the branch that receives the initial stock. Only needed when the store has more than one branch: if the user did not say which one, call the tool without it and the tool answers with the question to ask. Never invent an ID.',
+    ),
 });
 
 export const editProductSchema = z.object({

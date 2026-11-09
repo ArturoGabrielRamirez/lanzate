@@ -292,4 +292,26 @@ describe('Lanzatito', () => {
     expect(stockRows).toEqual([])
     expect(result.stock).toBe(0)
   })
+
+  it('puts the stock in the branch the owner chose, even if it is not the main one', async () => {
+    branchRows = [branch('branch-a', false), branch('branch-b', true)]
+
+    await createProductFromAiData({ storeId: STORE_ID, name: 'Taza', price: 500, stock: 3, branchId: 'branch-a' } as never)
+
+    expectBranchLockFirst()
+    expect(stockRows).toEqual([expect.objectContaining({ branchId: 'branch-a', quantity: 3 })])
+  })
+
+  it('a chosen branch that is closed (or not of the store) fails and writes no stock', async () => {
+    branchRows = [branch('branch-a', true), branch('branch-b', false, CLOSED)]
+
+    await expect(
+      createProductFromAiData({ storeId: STORE_ID, name: 'Taza', price: 500, stock: 3, branchId: 'branch-b' } as never),
+    ).rejects.toThrow('La sucursal elegida no existe o no está abierta')
+    await expect(
+      createProductFromAiData({ storeId: STORE_ID, name: 'Taza', price: 500, stock: 3, branchId: 'other-store-branch' } as never),
+    ).rejects.toThrow('La sucursal elegida no existe o no está abierta')
+
+    expect(stockRows).toEqual([])
+  })
 })

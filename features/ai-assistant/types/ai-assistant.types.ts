@@ -364,6 +364,8 @@ export interface CreateProductFromAiInput {
   stock: number;
   category?: string;
   description?: string;
+  /** Branch that receives the stock; absent = the main one (or the oldest open one). */
+  branchId?: string;
 }
 
 export interface UpdateProductFromAiInput {
