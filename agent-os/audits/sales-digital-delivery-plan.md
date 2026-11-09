@@ -1,6 +1,6 @@
 # Entrega de productos digitales — plan técnico
 
-**Estado: fases 1, 2 y 3 hechas (2026-11-08); fases 4-7 pendientes.** Diseño cerrado en [`sales-digital-delivery-design.md`](sales-digital-delivery-design.md): este documento dice cómo se construye.
+**Estado: fases 1 a 4 hechas (2026-11-08); fases 5-7 pendientes.** Diseño cerrado en [`sales-digital-delivery-design.md`](sales-digital-delivery-design.md): este documento dice cómo se construye.
 
 > Antes de implementar cada fase, volvé a leer los archivos citados: otras sesiones trabajan en este mismo checkout y los números de línea se mueven.
 
@@ -110,7 +110,7 @@ Todo en `createOrderTransaction` y lo que llama, así vale para el POS (también
 > - No hay `replyTo`: la tienda no tiene un email propio en el modelo. El email le dice al comprador que le escriba a la tienda con el número de pedido.
 > - Tests: `digital-download-email.test.tsx` (plantilla y URL) y `digital-release.dbtest.ts` (listo para `bun run test:db`, sin correr: no hay base de pruebas).
 >
-> ⚠️ **Hasta la fase 4 el link del email da 404**, porque la página `/descargas/<token>` todavía no existe. Para probar la fase 3 sola, mirá en la base que se creen los `digital_download_grants` y en el detalle del pedido que la entrega digital pase sola a "Disponible".
+> ~~Hasta la fase 4 el link del email da 404~~: la página existe desde la fase 4.
 
 1. **`releaseDigitalFulfillmentsData(tx, orderId, actorUserId | null)`** (`features/sales/data/`): para cada entrega `DIGITAL` en `PENDING` del pedido, la pasa a `AVAILABLE` / `COMPLETED` (mismo `updateMany` con guarda de estado que usa `updateOrderFulfillmentData`), crea los grants con `createMany({ skipDuplicates: true })` y deja un `FULFILLMENT_UPDATED` con `metadata.autoReleased: true`. Después, `maybeCompleteOrderLifecycle`.
 2. **Dónde se llama:** dentro de `recalculateOrderPaymentStatus` cuando el resultado es `PAID`. Es el único lugar donde un pedido pasa a cobrado (lo usan el alta del POS, "Agregar pago", el aviso de Mercado Pago en sus tres caminos, "Cambiar medio" y la conciliación), así que ningún camino se queda afuera. Actor `null` = sistema. Los caminos de devolución también pasan por ahí, pero nunca dan `PAID`.
@@ -122,7 +122,16 @@ Todo en `createOrderTransaction` y lo que llama, así vale para el POS (también
    - **Quién lo llama:** cada servicio que puede dejar un pedido cobrado o liberarlo a mano, después de su transacción: alta del POS y de la tienda, agregar pago, cambiar medio, aplicar pago de Mercado Pago (aviso y conciliación) y actualizar entrega. Llamarlo de más es inofensivo (no encuentra grants pendientes).
 5. **URL de Lanzate:** `https://<subdominio>.<dominio>/descargas/<token>`, con el helper que ya arma URLs de la tienda (buscar el que usan los `back_urls` de Mercado Pago).
 
-### Fase 4 — La descarga
+### Fase 4 — La descarga — ✅ hecha (2026-11-08)
+
+> **Cómo quedó:**
+> - Página `app/[locale]/s/[subdomain]/descargas/[token]/page.tsx`, con `noindex`. Muestra el producto, el archivo y cuántas descargas quedan, o el motivo si no se puede: revocada, todavía no liberada, sin descargas o sin archivo. Un token de otra tienda da "no encontramos esta descarga".
+> - La arma `getDigitalDownloadPageService`, que nunca pasa el link real a la página. Textos en `storefront.digitalDownload`.
+> - Ruta `app/api/storefront/downloads/[token]/route.ts`: el `POST` cuenta y responde 303 al link real; si no se puede, vuelve a la página con `?error=`. El `GET` solo vuelve a la página y nunca cuenta.
+> - `startDigitalDownloadService` no cuenta si no hay archivo o si el link no es `http(s)`.
+> - `consumeDigitalDownloadData` cuenta en una sola sentencia SQL, solo si no está revocado, está bajo el límite y la entrega sigue disponible. La primera descarga pasa la entrega a `DELIVERED`.
+> - Tests: `digital-download-block.test.ts`, `start-digital-download.test.ts`, y casos de descarga en `digital-release.dbtest.ts` (dos clicks a la vez con una sola descarga; revocado no cuenta).
+> - Sin probar en el navegador: no había servidor de desarrollo corriendo.
 
 1. **Página** `app/[locale]/s/[subdomain]/descargas/[token]/page.tsx` (el proxy ya reescribe el subdominio a `/s/[subdomain]`): muestra el producto, el nombre del archivo, "Te quedan N descargas" y un botón **Descargar**. Si está revocado, agotado o el pedido no es de esa tienda: un mensaje claro, sin botón.
    - **El GET no cuenta descargas.** Los filtros de correo (Outlook, Gmail) abren los links de los emails para revisarlos; si contara al abrir, se gastarían solas.
