@@ -219,3 +219,21 @@ describe('mapProductToFormState — variants that are not every combination', ()
     expect(mapProductToFormState(simpleProduct(8)).variants.removedCombinations).toEqual([])
   })
 })
+
+describe('mapFormStateToUpdateInput — branch of the first stock load', () => {
+  it('sends the branch chosen for the first stock load, and nothing when none was chosen', () => {
+    const state = mapProductToFormState(simpleProduct(null))
+    expect(mapFormStateToUpdateInput(state).initialStockBranchId).toBeUndefined()
+
+    state.configurations.initialStockBranchId = 'norte'
+    expect(mapFormStateToUpdateInput(state).initialStockBranchId).toBe('norte')
+  })
+
+  it('does not send the branch for a product with expiry: its stock comes from lotes', () => {
+    const state = mapProductToFormState(simpleProduct(null))
+    state.configurations.initialStockBranchId = 'norte'
+    state.configurations.tracksExpiry = true
+
+    expect(mapFormStateToUpdateInput(state).initialStockBranchId).toBeUndefined()
+  })
+})

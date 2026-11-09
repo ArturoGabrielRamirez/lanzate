@@ -111,6 +111,10 @@ export function mapFormStateToUpdateInput(values: CreateProductFormState): Updat
       urlSlug: basicInfo.urlSlug || undefined,
       ogImageUrl: basicInfo.ogImageUrl || undefined,
     },
+    // The first load of stock of a variant with none goes to the chosen branch (the main one when none)
+    ...(configurations.initialStockBranchId && !configurations.tracksExpiry
+      ? { initialStockBranchId: configurations.initialStockBranchId }
+      : {}),
     attributes: attributes.length > 0 ? attributes : [],
     variants: variantInputs,
     images: images.length > 0 ? images : undefined,

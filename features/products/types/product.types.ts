@@ -239,6 +239,8 @@ export interface UpdateFullProductInput {
   digitalProduct?: DigitalProductInput;
   physicalProduct?: PhysicalProductInput;
   inventory?: InventoryInput[];
+  /** Branch that receives the first load of stock of a variant that has none yet; absent = the main branch. */
+  initialStockBranchId?: string;
 }
 
 /**
