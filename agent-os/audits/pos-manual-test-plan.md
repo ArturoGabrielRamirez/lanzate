@@ -1392,6 +1392,26 @@ Detalle: `agent-os/audits/sales-bajo-batch-approval-deadlock.md`.
 | LA.2 | Renovación mientras se cobra | Con lotes nuevos como en la preparación, reportá **A** como "Renovado" y, al aprobar, poné 2 unidades nuevas; cobrá 1 unidad en la otra pestaña a la vez | Las dos terminan sin error. A en 0, aparece el lote renovado (código con `-R`) y el stock queda en 6. Depende de cuál termina primero: si la venta, sale de B (`-R` con 2, B en 4); si la aprobación, sale del `-R`, que vence antes que B (`-R` con 1, B en 5). En los dos casos, stock = suma de lotes | |
 | LA.3 | Si algo falla | Si alguna de las dos muestra un error técnico (no un mensaje de negocio), anotá cuál y el texto | No debería pasar. Si pasa, repetir funciona y no queda nada a medias (stock = suma de lotes) | |
 
+## Auditoría 2026-10-28 · Bajo "orden de candados del stock" — Transferir o cerrar una sucursal mientras se opera con su stock
+
+Detalle: `agent-os/audits/sales-bajo-stock-lock-order.md`.
+
+**Qué se arregló:** transferir stock entre sucursales y cerrar una sucursal podían trabarse (deadlock: una de las dos cancelada con un error técnico) contra operaciones de stock hechas en el mismo instante: aprobar un reporte de lote, cargar un lote, "Cargar como lote", igualar el stock a los lotes, resolver un reclamo, cancelar, devolver, cobrar después, entregar sin cobrar, ajustar stock, eliminar una variante o un producto y guardar el formulario de edición. Ahora todas toman la sucursal primero, y solo esperan si en ese momento se la está transfiriendo o cerrando. Además, aprobar un reporte o resolver un reclamo de un lote cuya sucursal se cerró mientras tanto ya no mueve el stock de la sucursal vieja: avisa y pide repetir.
+
+Es una **prueba de humo**: la ventana de un deadlock dura milisegundos y no se reproduce a mano. Lo que se prueba es que hacer dos cosas a la vez sigue andando y deja el stock bien, y que aprobar un lote cuya sucursal se cerró actúa sobre la sucursal nueva (CS.5).
+
+**Preparación:** dos sucursales (**S1** y **S2**). Un producto con control de vencimientos ("Yogur CS") en S1 con un lote de 5 unidades, y un producto común ("Taza CS") con 10 en S1. Dos pestañas abiertas en la misma tienda.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| CS.1 | Ajuste mientras se transfiere | En una pestaña, "Ajustar stock" de "Taza CS" en S1 (+2). En la otra, transferí 3 de "Taza CS" de S1 a S2. Confirmá las dos lo más juntas que puedas | Las dos terminan sin error técnico. Al final S1 = 9 y S2 = 3 | |
+| CS.2 | Cargar un lote mientras se transfiere | En una pestaña, "Nuevo lote" de "Yogur CS" en S1 (3 unidades). En la otra, transferí 2 de "Yogur CS" de S1 a S2. Guardá las dos a la vez | Las dos terminan. En Vencimientos, el stock de cada sucursal es igual a la suma de sus lotes | |
+| CS.3 | Cancelar mientras se transfiere | Vendé 2 "Taza CS" en el POS (S1). En una pestaña cancelá esa venta reponiendo stock; en la otra transferí 1 de S1 a S2, a la vez | Las dos terminan; el stock de S1 vuelve a sumar las 2 de la venta | |
+| CS.4 | Eliminar una variante mientras se transfiere otra cosa | En un producto con dos variantes sin lotes y con ventas, eliminá la variante B en una pestaña mientras en la otra transferís stock de la variante A entre S1 y S2 | Las dos terminan. B queda con stock 0 (con su ajuste "Variante eliminada") y la transferencia de A se ve en las dos sucursales | |
+| CS.5 | Aprobar un reporte de un lote cuya sucursal se cerró | Con "Yogur CS" con un lote de unidades en S2: reportalo como "Pérdida total" (no lo apruebes). Abrí el reporte para aprobar en una pestaña. En la otra, cerrá S2 transfiriendo su stock a S1. Volvé a la primera y aprobá | Se aprueba sobre el lote **ya en S1**: queda en 0 y el stock de S1 baja lo mismo que el lote (antes, si las dos caían a la vez, se movía el stock de S2 cerrada). Si se aprueba exactamente mientras se cierra, sale "El lote cambió mientras lo procesabas (se cerró su sucursal o se movió a otra). Volvé a intentar." y repetir funciona; ese caso no se reproduce a mano (lo cubre un test) | |
+| CS.6 | "Cargar como lote" sigue andando | En un producto con vencimiento con stock sin lote ("Desfase"), "Cargar como lote" | Se crea el lote, el stock no cambia y el desfase desaparece (como M9-G.5) | |
+| CS.7 | Si algo falla | Si alguna de las de arriba muestra un error técnico (no un mensaje de negocio), anotá cuál y el texto | No debería pasar. Si pasa, repetir funciona y no queda nada a medias | |
+
 ---
 
 ## Auditoría 2026-10-28 · Bajo "monto máximo y compra de invitado" — Máximo de compra online, login de la tienda y compra sin cuenta

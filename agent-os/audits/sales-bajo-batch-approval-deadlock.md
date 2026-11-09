@@ -2,6 +2,8 @@
 
 **Estado: implementado (2026-11-07). Cerrado sin cambio de código (decisión 1 a), con los dos tests (decisión 2 a). Ver "Lo que cambió al implementar".**
 
+> **Resuelto en [`sales-bajo-stock-lock-order.md`](sales-bajo-stock-lock-order.md) (2026-11-09):** los dos hallazgos de este doc ("Hallazgo nuevo": el ciclo con transferir o cerrar sucursal; "Otro hallazgo": el lote leído afuera de la transacción). Todo lo que escribe stock toma la sucursal primero (`FOR KEY SHARE`, no `FOR SHARE` como proponía la decisión 1 b: ver la decisión 1 de ese doc), y aprobar y resolver un reclamo releen el lote bajo ese candado.
+
 Auditoría: `sales-full-audit-2026-10-28.md`, sección "⚪ Bajos (resumen)" → "Lotes". La línea dice: *"Puede haber un deadlock entre aprobar un lote y vender (se reintenta, no corrompe datos). No se volvió a revisar el 2026-10-31."*
 
 Docs relacionados (ninguno dedicado a este bajo):
@@ -91,7 +93,11 @@ Pasa con todo lo que bloquea la fila de stock sin haber tomado antes la sucursal
 
 Es raro (dos personas, misma variante y misma sucursal, la transferencia tiene que caer en los pocos milisegundos entre el candado de stock y el movimiento) y no corrompe nada. Por eso la decisión 1 recomienda anotarlo y no arreglarlo acá.
 
+*Resuelto el 2026-11-09 en [`sales-bajo-stock-lock-order.md`](sales-bajo-stock-lock-order.md): la sucursal `FOR KEY SHARE` antes del stock en todos esos caminos, más archivar una variante, eliminar un producto y guardar el formulario.*
+
 **Otro hallazgo, de corrección y no de deadlock:** la aprobación toma la variante y la sucursal del lote de la lectura de afuera de la transacción (`approve-batch-adjustment.service.ts:65` y `:96`) y comprueba que la sucursal no esté cerrada también afuera (`:89`). Si la sucursal se cierra con transferencia justo en ese momento, el lote ya está en la sucursal de destino, pero la aprobación bloquea y mueve el stock de la vieja: el lote queda en 0 y el stock del destino no baja (queda "stock sin lote"). `resolve-batch-hold.service.ts:40-50` tiene lo mismo. Muy raro; se anota.
+
+*Resuelto el 2026-11-09 en [`sales-bajo-stock-lock-order.md`](sales-bajo-stock-lock-order.md): `lockBatchLocationData` toma la sucursal y relee el lote; si se movió, `BATCH_MOVED_MEANWHILE`.*
 
 ## Cambio
 
