@@ -11,6 +11,7 @@ import type { UpdateFullProductInput, ProductWithAllRelations } from '@/features
 import { findExistingVariant } from '@/features/products/utils/find-existing-variant';
 import { resolveAttributeDefinition } from '@/features/products/utils/resolve-attribute-definition';
 import { resolveVariantStockWrite } from '@/features/products/utils/resolve-variant-stock-write';
+import { lockStoreBranchesForStockData } from '@/features/stores/data/lock-branches-for-stock.data';
 import { prisma } from '@/lib/prisma';
 
 /**
@@ -60,6 +61,16 @@ export async function updateFullProductData(
     actorUserId: string | null = null
 ): Promise<ProductWithAllRelations> {
     await prisma.$transaction(async (tx) => {
+        // A save that can touch stock (variants: initial stock, going unlimited,
+        // archiving the ones removed from the form) locks the store's branches
+        // before the product and its variants — the order every stock writer
+        // uses (sales-bajo-stock-lock-order.md), so a transfer or a branch close
+        // at the same instant goes first or waits instead of deadlocking with
+        // the stock rows and movements written below.
+        if (input.variants || input.basicInfo?.trackInventory === false) {
+            await lockStoreBranchesForStockData(tx, { productId });
+        }
+
         // A deleted product ("Eliminar producto" with sales) can't be edited or
         // reactivated. The row lock serializes with that delete
         // (archiveOrDeleteProductData takes FOR UPDATE), so a save at the same

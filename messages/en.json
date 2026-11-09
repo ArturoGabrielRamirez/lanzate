@@ -985,6 +985,7 @@
       "batchAlreadyApproved": "This adjustment has already been approved",
       "batchBranchArchived": "Can't approve this adjustment: the batch's branch has been archived",
       "batchTargetDeleted": "This product or variant was deleted: batches can't be added to it.",
+      "batchMovedMeanwhile": "The batch changed while you were working on it (its branch was closed or it moved to another one). Try again.",
       "batchNotOnHold": "This batch doesn't have a pending supplier credit hold",
       "creditedQuantityExceedsBatch": "The credited quantity cannot exceed the batch quantity.",
       "productHasUntrackedStock": "At some branch, this product's stock doesn't match its batches. Adjust that stock to zero before enabling expiry tracking, then add it as batches.",

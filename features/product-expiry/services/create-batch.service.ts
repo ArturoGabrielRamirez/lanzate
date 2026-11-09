@@ -7,13 +7,16 @@
  *
  * Used by Vencimientos (create-batch-dialog) and "Agregar lote" in Editar producto.
  *
- * Inside the transaction, in this order (sales-bajo-product-delete-lots-and-batch-lock.md):
- * product FOR KEY SHARE → variant FOR KEY SHARE → stock row FOR UPDATE → lot.
- * Same order as deleting a product (product → variants FOR UPDATE → stock) and
- * archiving a variant (variant FOR UPDATE → stock), so a delete or an archive
+ * Inside the transaction, in this order (sales-bajo-product-delete-lots-and-batch-lock.md,
+ * sales-bajo-stock-lock-order.md): branch FOR KEY SHARE → product FOR KEY SHARE
+ * → variant FOR KEY SHARE → stock row FOR UPDATE → lot. Same order as deleting
+ * a product (branches → product → variants FOR UPDATE → stock) and archiving a
+ * variant (branches → variant FOR UPDATE → stock), so a delete or an archive
  * at the same instant either lands first — and this sees the product or the
  * variant deleted and rejects — or waits for the lot and then sees it (and
- * blocks, since the lot has units). A lot never lands without a variant.
+ * blocks, since the lot has units). A lot never lands without a variant. The
+ * branch goes first like in every stock writer: a transfer or a branch close
+ * at the same instant can't deadlock with it.
  */
 
 import { Prisma } from '@prisma/client';
@@ -28,6 +31,7 @@ import { createBatchData } from '@/features/product-expiry/data/create-batch.dat
 import { lockBatchStockRowData } from '@/features/product-expiry/data/lock-batch-stock-row.data';
 import type { CreateBatchServiceInput, ProductBatchWithStatus } from '@/features/product-expiry/types';
 import { deriveExpiryStatus } from '@/features/product-expiry/utils/derive-expiry-status';
+import { lockBranchesForStockData } from '@/features/stores/data/lock-branches-for-stock.data';
 
 export async function createBatchService(
   input: CreateBatchServiceInput,
@@ -72,6 +76,8 @@ export async function createBatchService(
     DEFAULT_EXPIRY_THRESHOLD_DAYS;
 
   const batch = await prisma.$transaction(async (tx: PrismaTransactionClient) => {
+    await lockBranchesForStockData(tx, [input.branchId]);
+
     // Re-checked under lock: the read above found it in this store, so a row
     // gone or marked deleted now means it was deleted in the meantime
     const [lockedProduct] = await tx.$queryRaw<{ deleted_at: Date | null }[]>(Prisma.sql`

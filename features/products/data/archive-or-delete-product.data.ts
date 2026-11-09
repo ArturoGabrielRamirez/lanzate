@@ -5,6 +5,7 @@ import { PRODUCT_ERROR_MESSAGES } from '@/features/products/constants/messages';
 import { PRODUCT_DELETED_MOVEMENT_REASON } from '@/features/products/constants/stock-adjustment.constants';
 import { archiveVariantsData } from '@/features/products/data/archive-variants.data';
 import { clearVariantStockRowsData } from '@/features/products/data/clear-variant-stock-rows.data';
+import { lockStoreBranchesForStockData } from '@/features/stores/data/lock-branches-for-stock.data';
 
 /**
  * "Eliminar producto": hard-deletes it if it was never sold, archives it
@@ -45,6 +46,12 @@ import { clearVariantStockRowsData } from '@/features/products/data/clear-varian
  * adjustment, a transfer or a refund at the same instant either lands first
  * (and is seen/counted) or waits.
  *
+ * Before the product, every branch of its store (lockStoreBranchesForStockData,
+ * the order every stock writer uses — sales-bajo-stock-lock-order.md): taking
+ * the stock to 0 writes a movement per branch, whose FK asks for the branch;
+ * with the variants and the stock rows already held, a transfer (branch
+ * FOR UPDATE → variant) or a branch close at the same instant was a deadlock.
+ *
  * `PRODUCT_DELETE_HAS_ACTIVE_BATCHES` applies to BOTH paths, like a
  * variant's: a never-sold product with a lot with units, a supplier claim or a
  * pending report is not deleted either (the cascade would take them without a
@@ -58,7 +65,9 @@ export async function archiveOrDeleteProductData(
     productId: string,
     actorUserId: string | null = null,
 ): Promise<'deleted' | 'archived'> {
-    // The product row first (same as updateFullProductData), then its variants
+    await lockStoreBranchesForStockData(tx, { productId });
+
+    // The product row (same as updateFullProductData), then its variants
     const [product] = await tx.$queryRaw<{ deleted_at: Date | null }[]>(Prisma.sql`
         SELECT deleted_at FROM products WHERE id = ${productId} FOR UPDATE
     `);

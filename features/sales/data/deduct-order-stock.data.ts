@@ -17,6 +17,7 @@ import { isReservationExpired } from '@/features/sales/utils/active-reservation'
 import { createOrderEventData } from '@/features/sales/utils/create-order-event-data'
 import { PosOrderError } from '@/features/sales/utils/pos-order-error'
 import { variantBranchKey } from '@/features/sales/utils/variant-branch-key'
+import { lockBranchesForStockData } from '@/features/stores/data/lock-branches-for-stock.data'
 
 /**
  * Deduct Order Stock (data layer)
@@ -120,7 +121,13 @@ export async function deductOrderStockData(input: DeductOrderStockInput): Promis
   const tracked = plan.filter((entry) => entry.tracked)
   const pairs = tracked.map((entry) => ({ variantId: entry.variantId, branchId: entry.stockBranchId }))
 
-  // Lock every stock row first (sorted, one query), then read what each needs
+  // The branches first, then every stock row (sorted, one query), then read what
+  // each needs — the order every stock writer uses (sales-bajo-stock-lock-order.md):
+  // a transfer or a branch close at the same instant goes first or waits. A new
+  // sale already holds its branch from the start; pay later, handing over unpaid,
+  // the Mercado Pago webhook and reopening didn't, and asked for it only when
+  // writing the movements, with the stock rows held (deadlock).
+  await lockBranchesForStockData(tx, pairs.map((pair) => pair.branchId))
   const stockByKey = await lockVariantInventoriesData(tx, pairs)
   const reservedByKey = await sumActiveReservedQuantitiesData(tx, pairs)
   const lotsByKey = new Map<string, { held: number; expired: number; total: number }>()

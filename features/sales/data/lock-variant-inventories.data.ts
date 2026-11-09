@@ -15,6 +15,10 @@ type Tx = PrismaTransactionClient | PrismaClient
  * UPDATE after the ORDER BY — the same order every other stock writer uses,
  * so two sales sharing variants can't deadlock. A pair without a row has
  * nothing to lock and reads as 0, exactly like the per-line version.
+ *
+ * Callers take the branches first (lockBranchesForStockData): the full order
+ * for stock writers is branch → product → variant → stock rows → lots, see
+ * features/stores/data/lock-branches-for-stock.data.ts.
  */
 export async function lockVariantInventoriesData(tx: Tx, pairs: VariantBranchKey[]): Promise<Map<string, number>> {
   const quantities = new Map<string, number>()

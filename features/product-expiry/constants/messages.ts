@@ -31,6 +31,7 @@ export const PRODUCT_EXPIRY_ERROR_MESSAGES = {
   BATCH_ALREADY_REPORTED: 'errors.productExpiry.batchAlreadyReported',
   BATCH_BRANCH_ARCHIVED: 'errors.productExpiry.batchBranchArchived',
   BATCH_TARGET_DELETED: 'errors.productExpiry.batchTargetDeleted',
+  BATCH_MOVED_MEANWHILE: 'errors.productExpiry.batchMovedMeanwhile',
   BATCH_NOT_ON_HOLD: 'errors.productExpiry.batchNotOnHold',
   CREDITED_QUANTITY_EXCEEDS_BATCH: 'errors.productExpiry.creditedQuantityExceedsBatch',
   PRODUCT_HAS_UNTRACKED_STOCK: 'errors.productExpiry.productHasUntrackedStock',

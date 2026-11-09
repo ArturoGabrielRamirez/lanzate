@@ -5,6 +5,7 @@ import { PRODUCT_ERROR_MESSAGES } from '@/features/products/constants/messages';
 import { VARIANT_ARCHIVED_MOVEMENT_REASON } from '@/features/products/constants/stock-adjustment.constants';
 import { archiveVariantsData } from '@/features/products/data/archive-variants.data';
 import { clearVariantStockRowsData } from '@/features/products/data/clear-variant-stock-rows.data';
+import { lockStoreBranchesForStockData } from '@/features/stores/data/lock-branches-for-stock.data';
 
 /**
  * Removes a variant from a product: archives it (soft-delete via `deletedAt`)
@@ -43,6 +44,13 @@ import { clearVariantStockRowsData } from '@/features/products/data/clear-varian
  * FK, so it either waits and then fails the FK (variant gone) or lands first
  * and is seen by the batch check below.
  *
+ * Before the variant, every branch of its store (lockStoreBranchesForStockData,
+ * the order every stock writer uses — sales-bajo-stock-lock-order.md): taking
+ * its stock to 0 writes a movement per branch, whose FK asks for the branch;
+ * with the variant and the stock rows already held, a transfer (branch
+ * FOR UPDATE → variant) or a branch close at the same instant was a deadlock.
+ * Inside the edit form's save the branches are already held (updateFullProductData).
+ *
  * Shared by the edit wizard (`update-full-product.data.ts`, for variants the
  * merchant removed from the form) and the standalone "Eliminar" action
  * (`delete-variant.service.ts`) so the two entry points can't drift again —
@@ -54,6 +62,7 @@ export async function archiveOrDeleteVariantData(
     variantId: string,
     actorUserId: string | null = null,
 ): Promise<'deleted' | 'archived'> {
+    await lockStoreBranchesForStockData(tx, { variantId });
     await tx.$executeRaw(Prisma.sql`SELECT 1 FROM product_variants WHERE id = ${variantId} FOR UPDATE`);
 
     const pendingOrderItem = await tx.orderItem.findFirst({

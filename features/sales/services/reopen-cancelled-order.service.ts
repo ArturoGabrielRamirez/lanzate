@@ -16,6 +16,7 @@ import { reopenedFulfillmentStatus } from '@/features/sales/utils/fulfillment-tr
 import { PosOrderError } from '@/features/sales/utils/pos-order-error'
 import { reservationDeadline } from '@/features/sales/utils/reservation-deadline'
 import { getCheckoutSettingsData } from '@/features/stores/data/get-checkout-settings.data'
+import { lockBranchesForStockData } from '@/features/stores/data/lock-branches-for-stock.data'
 import { prisma } from '@/lib/prisma'
 
 
@@ -59,18 +60,26 @@ export async function reopenCancelledOrderService(
     if (blocker === 'STOCK_DEDUCTED') throw new PosOrderError(ORDER_ERROR_MESSAGES.REOPEN_STOCK_DEDUCTED)
     if (blocker === 'HANDED_OVER') throw new PosOrderError(ORDER_ERROR_MESSAGES.REOPEN_HANDED_OVER)
 
-    // A line of a variant archived since ("Eliminar variante" with sales) can't
-    // come back: its stock went to 0 and nobody can sell it. Said plainly
-    // instead of "sin stock". FOR KEY SHARE holds the variants so an archive at
-    // the same instant waits and then sees this order OPEN (and is blocked).
-    await assertNoArchivedVariants(tx, orderId)
-
     // Sorted, like every stock lock, so two orders never lock in opposite order
     const reservations = await tx.inventoryReservation.findMany({
       where: { orderId, status: 'RELEASED' },
       select: { id: true, variantId: true, branchId: true, quantity: true },
       orderBy: [{ variantId: 'asc' }, { branchId: 'asc' }],
     })
+
+    // Their branches before the variants and the stock rows, the order every
+    // stock writer uses (sales-bajo-stock-lock-order.md): a transfer or a
+    // branch close at the same instant goes first or waits, instead of this
+    // holding the stock rows and asking for the branch when the paid deduction
+    // writes its movements (deadlock)
+    await lockBranchesForStockData(tx, reservations.map((r) => r.branchId))
+
+    // A line of a variant archived since ("Eliminar variante" with sales) can't
+    // come back: its stock went to 0 and nobody can sell it. Said plainly
+    // instead of "sin stock". FOR KEY SHARE holds the variants so an archive at
+    // the same instant waits and then sees this order OPEN (and is blocked).
+    await assertNoArchivedVariants(tx, orderId)
+
     for (const r of reservations) await validateVariantAvailabilityData(r.variantId, r.quantity, r.branchId, tx)
 
     const paid = order.paymentStatus === 'PAID'

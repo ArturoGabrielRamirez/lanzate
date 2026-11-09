@@ -15,6 +15,13 @@ import type { PrismaTransactionClient } from '@/features/global/types';
  * The rows are locked first, in (variant_id, branch_id) order like every other
  * stock writer: a sale or a refund at the same instant is either counted in
  * the adjustment or waits and finds no row.
+ *
+ * The caller must have locked the store's branches before the variants
+ * (lockStoreBranchesForStockData — archiveOrDeleteVariantData,
+ * archiveOrDeleteProductData, updateFullProductData): the movements written
+ * here ask for each branch through their FK, and asking for it with the stock
+ * rows held deadlocks against a transfer or a branch close
+ * (sales-bajo-stock-lock-order.md).
  */
 export async function clearVariantStockRowsData(
     tx: PrismaTransactionClient,

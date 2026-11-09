@@ -11,6 +11,7 @@ import type { StockWarning } from '@/features/sales/types/order-stock.types'
 import { createOrderEventData } from '@/features/sales/utils/create-order-event-data'
 import { PosOrderError } from '@/features/sales/utils/pos-order-error'
 import { variantBranchKey } from '@/features/sales/utils/variant-branch-key'
+import { lockBranchesForStockData } from '@/features/stores/data/lock-branches-for-stock.data'
 
 
 type Tx = PrismaTransactionClient | PrismaClient
@@ -99,6 +100,15 @@ export async function restockOrderInventoryData(
       legacy.quantity -= quantity
     }
   }
+
+  // The branches first, in the order every stock writer uses
+  // (sales-bajo-stock-lock-order.md): every branch this order deducted at, and
+  // the one units of a closed branch go back to. A transfer or a branch close
+  // at the same instant goes first or waits — this used to hold the stock rows
+  // and ask for the branch when writing the movements (deadlock).
+  const stockBranchIds = Array.from(deductedByItem.values(), (deducted) => deducted.branchId)
+  if (returnBranchId) stockBranchIds.push(returnBranchId)
+  await lockBranchesForStockData(tx as PrismaTransactionClient, stockBranchIds)
 
   const variantIds = Array.from(new Set(candidateItems.map((item) => item.variantId))).sort()
   // FOR KEY SHARE: an archive at the same instant (FOR UPDATE on the variant)
