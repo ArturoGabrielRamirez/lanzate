@@ -1,6 +1,6 @@
 # Entrega de productos digitales — plan técnico
 
-**Estado: fases 1 a 4 hechas (2026-11-08); fases 5-7 pendientes.** Diseño cerrado en [`sales-digital-delivery-design.md`](sales-digital-delivery-design.md): este documento dice cómo se construye.
+**Estado: fases 1 a 5 hechas (2026-11-08); fases 6-7 pendientes.** Diseño cerrado en [`sales-digital-delivery-design.md`](sales-digital-delivery-design.md): este documento dice cómo se construye.
 
 > Antes de implementar cada fase, volvé a leer los archivos citados: otras sesiones trabajan en este mismo checkout y los números de línea se mueven.
 
@@ -140,7 +140,16 @@ Todo en `createOrderTransaction` y lo que llama, así vale para el POS (también
    - Sin archivo cargado (`resolveDigitalFile` da `null`): no cuenta, y la página dice "La tienda todavía no cargó el archivo; escribile".
 3. **Límite de pedidos por IP:** no hace falta; cada intento ya está acotado por el límite del grant.
 
-### Fase 5 — Revocar
+### Fase 5 — Revocar — ✅ hecha (2026-11-08)
+
+> **Cómo quedó:** una sola función, `revokeDigitalGrantsData` (`features/sales/data/revoke-digital-grants.data.ts`). Revoca los permisos de las líneas indicadas, o todos los del pedido. Una entrega digital liberada a la que no le queda ningún permiso vivo pasa a `CANCELLED`/`REVOKED`, con un evento `metadata.autoRevoked` que dice `CANCELLED` o `REFUNDED`. Se usa en:
+> - **"Revocar acceso"** (`revoke-digital-access.service.ts`): además de la entrega, revoca sus permisos.
+> - **Cancelar** (`cancel-order.service.ts`), después de `cancelOrderFulfillmentsData`.
+> - **Devolver una línea:** dentro de `createOrderRefundItemsData`, el único lugar donde se registran las líneas devueltas. Lo usan la devolución a mano, la de Mercado Pago (recién cuando la plata ya volvió) y las líneas que se asignan a una devolución hecha en el panel de MP. Una entrega con dos digitales, de los que se devuelve uno, sigue disponible para el otro.
+> - **Devolución total** (`recalculateOrderPaymentStatus` da `REFUNDED`): revoca todo, aunque la devolución no diga qué líneas se devolvieron.
+> - **Reabrir** (`reopen-cancelled-order.service.ts`): no hubo que tocarlo, porque ya deja afuera las entregas `REVOKED`.
+>
+> Tests: casos nuevos en `digital-release.dbtest.ts` (sin correr: no hay base de pruebas). En `order-activity-log-wiring.test.ts`, la transacción simulada suma `digitalDownloadGrant`.
 
 1. **"Revocar acceso"** (`revoke-digital-access.service.ts`): además de la entrega, pone `revokedAt` en sus grants.
 2. **Cancelar** (`cancel-order.service.ts`): `cancelOrderFulfillmentsData` no toca entregas `COMPLETED`, y una digital liberada lo es. Después de cancelar, las entregas `DIGITAL` en `AVAILABLE`/`DELIVERED` pasan a `CANCELLED` / `REVOKED` y sus grants a revocados. (Un pedido 100 % digital y cobrado ya está completado y no se puede cancelar: su camino es la devolución.)
