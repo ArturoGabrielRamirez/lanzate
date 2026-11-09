@@ -4754,7 +4754,8 @@
           "seoDescriptionLabel": "Descripción SEO",
           "seoDescriptionPlaceholder": "Descripción para buscadores (máx. 160 caracteres)",
           "seoDescriptionTooltip": "La descripción que aparecerá en los resultados de búsqueda",
-          "duplicateNameWarning": "Ya existe un producto con este nombre — podés continuar igual. Si tiene diferencias (talle, color, etc.), considerá agregar una variante en Opciones."
+          "duplicateNotice": "{count, plural, one {Ya tenés un producto con este nombre:} other {Ya tenés # productos con este nombre, por ejemplo}}",
+          "duplicateNoticeHint": "Si es otra versión del mismo (talle, color), usá variantes; si no, podés seguir igual."
         },
         "configurations": {
           "inventoryLabel": "Control de inventario",
