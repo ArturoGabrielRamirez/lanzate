@@ -3134,6 +3134,10 @@
         "badge": "En revisión",
         "tooltip": "Tiene un reporte pendiente: no se vende hasta que se apruebe o se rechace."
       },
+      "productNotSellable": {
+        "ARCHIVED": "El producto está archivado: no se vende en el POS ni en la tienda. Reactivalo o dale de baja a sus lotes.",
+        "DRAFT": "El producto está en borrador: no se vende en el POS ni en la tienda. Activalo o dale de baja a sus lotes."
+      },
       "stockGaps": {
         "badge": "Desfase",
         "badgeTooltip": "En alguna sucursal, el stock no coincide con los lotes",

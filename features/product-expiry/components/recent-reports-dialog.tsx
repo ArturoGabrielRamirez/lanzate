@@ -16,6 +16,7 @@ import {
 } from '@/features/global/components/dialog/dialog';
 import { formatShortDate } from '@/features/global/utils/date-formatting';
 import { getBatchAdjustmentsByStoreAction } from '@/features/product-expiry/actions/get-batch-adjustments-by-store.action';
+import { ProductNotSellableBadge } from '@/features/product-expiry/components/product-not-sellable-badge';
 import { ReportRowActions } from '@/features/product-expiry/components/report-row-actions';
 import { RECENT_REPORTS_COUNT } from '@/features/product-expiry/constants/defaults';
 import { PRODUCT_EXPIRY_ERROR_MESSAGES } from '@/features/product-expiry/constants/messages';
@@ -119,6 +120,7 @@ export function RecentReportsDialog({ subdomain, isOwnerOrAdmin, pendingCount = 
                   <div className="flex flex-col gap-0.5 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="font-medium text-sm">{adjustment.batch.product.name}</span>
+                      <ProductNotSellableBadge status={adjustment.batch.product.status} />
                       <Badge variant={reportStatusDisplay(adjustment).variant} size="sm">
                         {t(reportStatusDisplay(adjustment).labelKey)}
                       </Badge>

@@ -12,3 +12,4 @@ export { ExpiryTrackedSection } from '@/features/product-expiry/components/expir
 export { ExpiryUntrackedPanel } from '@/features/product-expiry/components/expiry-untracked-panel';
 export { ExpiryUntrackedFetcher } from '@/features/product-expiry/components/expiry-untracked-fetcher';
 export { ExpiryUntrackedRow } from '@/features/product-expiry/components/expiry-untracked-row';
+export { ProductNotSellableBadge } from '@/features/product-expiry/components/product-not-sellable-badge';

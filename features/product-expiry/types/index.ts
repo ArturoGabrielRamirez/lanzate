@@ -53,6 +53,7 @@ export type {
   StockLotGap,
   CloseReportButtonProps,
   LotUnderReviewBadgeProps,
+  ProductNotSellableBadgeProps,
   RejectBatchAdjustmentServiceInput,
   StockLotGapRow,
   StockLotGapsPanelProps,

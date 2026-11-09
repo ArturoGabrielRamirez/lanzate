@@ -3125,6 +3125,10 @@
         "badge": "Under review",
         "tooltip": "It has a pending report: it isn't sold until the report is approved or rejected."
       },
+      "productNotSellable": {
+        "ARCHIVED": "This product is archived: it isn't sold at the POS or in the store. Reactivate it or write off its batches.",
+        "DRAFT": "This product is a draft: it isn't sold at the POS or in the store. Activate it or write off its batches."
+      },
       "stockGaps": {
         "badge": "Mismatch",
         "badgeTooltip": "At some branch, stock doesn't match the batches",
