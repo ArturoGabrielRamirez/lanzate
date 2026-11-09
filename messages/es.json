@@ -4755,7 +4755,7 @@
           "seoDescriptionPlaceholder": "Descripción para buscadores (máx. 160 caracteres)",
           "seoDescriptionTooltip": "La descripción que aparecerá en los resultados de búsqueda",
           "duplicateNotice": "{count, plural, one {Ya tenés un producto con este nombre:} other {Ya tenés # productos con este nombre, por ejemplo}}",
-          "duplicateNoticeHint": "Si es otra versión del mismo (talle, color), usá variantes; si no, podés seguir igual."
+          "duplicateNoticeHint": "Si es otra versión del mismo (talle, color, sabor, tamaño), usá variantes; si no, podés seguir igual."
         },
         "configurations": {
           "inventoryLabel": "Control de inventario",
@@ -4781,9 +4781,9 @@
         },
         "optionsVariants": {
           "simpleLabel": "Producto simple",
-          "simpleDescription": "Un único precio y stock para todo el producto. Ideal si no necesitás talles, colores u otras variaciones.\n\nEj: una lámpara o un termo — se vende siempre igual, sin combinaciones que elegir.",
+          "simpleDescription": "Un único precio y stock para todo el producto. Ideal si no necesitás talles, colores, sabores u otras variaciones.\n\nEj: una lámpara o un termo — se vende siempre igual, sin combinaciones que elegir.",
           "withVariantsLabel": "Con variantes",
-          "withVariantsDescription": "Combiná opciones como talle o color para generar variantes, cada una con su propio precio y stock.\n\nEj: una remera en talles S/M/L y varios colores, o un café en 250g/500g/1kg.",
+          "withVariantsDescription": "Combiná opciones como talle, color o sabor para generar variantes, cada una con su propio precio y stock.\n\nEj: una remera en talles S/M/L y varios colores, una gaseosa en sabor cola o lima, o un café en 250g/500g/1kg.",
           "pickHint": "Elegí cómo vas a vender este producto — vas a poder cambiarlo más adelante.",
           "priceLabel": "Precio",
           "pricePlaceholder": "0.00",
@@ -4807,7 +4807,7 @@
           "barcodeTooltip": "Código de barras del producto (EAN, UPC, ISBN, etc.)",
           "optionsTitle": "Opciones",
           "addOption": "Agregar opcion",
-          "noOptions": "No hay opciones. Agrega una opcion como \"Talla\" o \"Color\".",
+          "noOptions": "No hay opciones. Agregá una opción como \"Talle\", \"Color\" o \"Sabor\".",
           "newOption": "Nueva opcion",
           "newOptionTitle": "Nueva opción",
           "editOptionTitle": "Editar opción",
@@ -4815,13 +4815,13 @@
           "doneButton": "Listo",
           "valuesCount": "{count} valores",
           "optionNameLabel": "Nombre de la opcion",
-          "optionNamePlaceholder": "Ej: Talla, Color, Sabor",
-          "optionNameTooltip": "El nombre de la opción, por ejemplo: Talla, Color, Material.",
+          "optionNamePlaceholder": "Ej: Talle, Color, Sabor",
+          "optionNameTooltip": "El nombre de la opción, por ejemplo: Talle, Color, Sabor o Material.",
           "valuesLabel": "Valores",
           "addValue": "Agregar valor",
           "valueLabel": "Valor",
           "valuePlaceholder": "Ej: S",
-          "valueTooltip": "El valor de la opción, por ejemplo: S, M, L para Talla; Rojo, Azul para Color.",
+          "valueTooltip": "El valor de la opción, por ejemplo: S, M, L para Talle; Rojo, Azul para Color; Cola, Lima para Sabor.",
           "variantsTitle": "Variantes ({count})",
           "variantsPricedCount": "{priced} de {total} con precio",
           "variantColumnVariant": "Variante",
@@ -4941,7 +4941,7 @@
         },
         "3": {
           "title": "Opciones, variantes y tipo",
-          "subtitle": "Configurá las opciones del producto (talle, color, etc.), si es físico o digital, y generá variantes con precios individuales."
+          "subtitle": "Configurá las opciones del producto (talle, color, sabor, etc.), si es físico o digital, y generá variantes con precios individuales."
         },
         "4": {
           "title": "Configuraciones",
