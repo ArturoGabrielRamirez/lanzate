@@ -74,6 +74,28 @@ export async function lockOpenBranchForStockData(
 }
 
 /**
+ * Same lock, on every branch of a store (sorted by id), and the ones still
+ * open — read under the lock, in the same query. For a path that creates
+ * opening stock in a branch it picks itself inside its transaction (create a
+ * product with initial stock or an initial lote, duplicate one, Lanzatito):
+ * a plain read of the open branches could see one a close was about to
+ * archive, and the stock would land in it. Once this returns, no close of
+ * any of these branches can start until the transaction ends
+ * (sales-bajo-sale-branch-locks.md, "Stock inicial").
+ */
+export async function lockOpenStoreBranchesForStockData(
+  tx: PrismaTransactionClient,
+  storeId: string,
+): Promise<{ id: string; isMain: boolean; createdAt: Date }[]> {
+  const rows = await tx.$queryRaw<{ id: string; is_main: boolean; created_at: Date; deleted_at: Date | null }[]>(Prisma.sql`
+    SELECT id, is_main, created_at, deleted_at FROM branches WHERE store_id = ${storeId} ORDER BY id FOR KEY SHARE
+  `);
+  return rows
+    .filter((row) => row.deleted_at === null)
+    .map((row) => ({ id: row.id, isMain: row.is_main, createdAt: row.created_at }));
+}
+
+/**
  * Same lock, on every branch of the store a product or a variant belongs to.
  * For archiving a variant and deleting a product (and the edit form, which
  * archives variants and clears stock rows): they touch the variant's stock in

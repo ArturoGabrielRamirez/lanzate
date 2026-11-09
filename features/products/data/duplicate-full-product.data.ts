@@ -1,5 +1,6 @@
 import { LOW_STOCK_DEFAULT_THRESHOLD } from '@/features/products/constants';
 import { PRODUCT_ERROR_MESSAGES } from '@/features/products/constants/messages';
+import { lockOpenStoreBranchesForStockData } from '@/features/stores/data/lock-branches-for-stock.data';
 import { prisma } from '@/lib/prisma';
 
 /**
@@ -49,6 +50,16 @@ export async function duplicateFullProductData(
     const newName = `${original.name} (copia)`;
 
     const newProduct = await prisma.$transaction(async (tx) => {
+        // 0. The store's branches, FOR KEY SHARE, and the open ones read under
+        // that lock, before anything else (the stock lock order,
+        // lock-branches-for-stock.data.ts): the copy only gets stock rows in
+        // open branches, and a close that commits in the middle can't leave
+        // one in a closed branch (sales-bajo-sale-branch-locks.md)
+        const copiesStockRows = original.variants.some((variant) => variant.inventory.length > 0);
+        const activeBranchIds = new Set(
+            copiesStockRows ? (await lockOpenStoreBranchesForStockData(tx, storeId)).map((branch) => branch.id) : [],
+        );
+
         // 1. Create base product
         const createdProduct = await tx.product.create({
             data: {
@@ -98,12 +109,6 @@ export async function duplicateFullProductData(
         }
 
         // 3. Create variants
-        const activeBranches = await tx.branch.findMany({
-            where: { storeId, deletedAt: null },
-            select: { id: true },
-        });
-        const activeBranchIds = new Set(activeBranches.map((branch) => branch.id));
-
         for (const variant of original.variants) {
             const createdVariant = await tx.productVariant.create({
                 data: {
