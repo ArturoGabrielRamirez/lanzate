@@ -89,13 +89,13 @@ La solución la aprobó el usuario al pedir el arreglo (2026-11-09); no hay deci
   - las dos líneas de **Lotes** → `✅ **Hecho (2026-11-09)**` con link a este doc;
   - tablero (`⚪ Bajos`): +2 resueltos, −2 pendientes; "Qué queda: código": baja la cuenta, y "5 son hallazgos nuevos del 2026-11-07, al cerrar «borrar una variante deja lotes huérfanos»" pasa a 3;
   - "Orden sugerido", punto 8: sumar los dos a "Ya hechos".
-- **`sales-bajo-variant-delete-orphan-lots.md`**, "Fuera de alcance": los dos puntos (borrar un producto con lotes; `create-batch` sin candado) → "resuelto en este doc (2026-11-09)". El de archivar un producto con lotes con unidades sigue abierto.
+- **`sales-bajo-variant-delete-orphan-lots.md`**, "Fuera de alcance": los dos puntos (borrar un producto con lotes; `create-batch` sin candado) → "resuelto en este doc (2026-11-09)". El de archivar un producto con lotes con unidades sigue abierto (resuelto después en [`sales-bajo-archived-product-lots.md`](sales-bajo-archived-product-lots.md)).
 - **`sales-bajo-archived-variant-stock.md`**, fila "Crear lote" de la tabla de caminos: nota de que ahora lo re-chequea con candado.
 - **`pos-manual-test-plan.md`:** sección nueva con prefijo **PB** (no usado en el archivo al 2026-11-09), después de la de variantes archivadas (VA).
 
 ## Fuera de alcance
 
-- **Archivar un producto con lotes con unidades desde el estado** (siguen en Vencimientos y alertas): es el ⏳ de la línea siguiente de la auditoría.
+- **Archivar un producto con lotes con unidades desde el estado** (siguen en Vencimientos y alertas): es el ⏳ de la línea siguiente de la auditoría. *Resuelto el 2026-11-09 en [`sales-bajo-archived-product-lots.md`](sales-bajo-archived-product-lots.md).*
 - **El candado de la sucursal al cargar un lote** (ciclo con transferir o cerrar la sucursal): el bajo siguiente; ver arriba por qué este cambio no lo complica.
 - **`declareUntrackedStockService` bloquea el stock sin tomar antes la variante:** contra un archivado al mismo tiempo puede trabarse (el archivado tiene la variante y pide el stock; "Cargar como lote" tiene el stock y pide la variante al insertar el lote). Postgres cancela uno y el usuario repite; no deja datos mal. Se anota como hallazgo.
 - **"Agregar lote" desde Editar producto en un producto con varias variantes** elige la variante activa más vieja: comportamiento previo, no es este bajo.

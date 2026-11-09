@@ -1338,6 +1338,28 @@ Detalle: `agent-os/audits/sales-bajo-product-delete-lots-and-batch-lock.md`.
 | PB.6 | Lo mismo con una variante | En un producto con dos variantes, abrí "Nuevo lote" para la variante B; en otra pestaña, eliminá B (con sus lotes en 0). Guardá el lote | Mismo mensaje; ningún lote nuevo | |
 | PB.7 | Cargar un lote normal sigue igual | "Nuevo lote" en una variante activa, y "Agregar lote" desde "Editar producto" | Se cargan y el stock de la sucursal sube lo mismo que el lote, como siempre | |
 
+## Auditoría 2026-10-28 · Bajo "producto archivado con lotes" — Los lotes de un producto archivado siguen a la vista, con la etiqueta "Archivado"
+
+Detalle: `agent-os/audits/sales-bajo-archived-product-lots.md`.
+
+**Qué se arregló:** archivar un producto desde su estado (no "Eliminar producto") lo saca del POS y de la tienda, pero sus lotes seguían en Vencimientos y en las alertas sin decir por qué no se vendían. Ahora siguen ahí y se siguen contando (se vencen igual), con la etiqueta "Archivado" (o "Borrador") y un tooltip que dice qué hacer: reactivar el producto o dar de baja el lote.
+
+**Preparación:** un producto **con** control de vencimientos y un lote de 5 unidades que venza en 2 o 3 días (que salga "Por vencer"), y otro lote ya vencido si se puede. Cambiale el estado a "Archivado" desde el selector de estado de la lista de productos.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| AP.1 | Vencimientos lo muestra con la etiqueta | Abrí Productos → Vencimientos | El producto sigue en la lista con sus lotes, y al lado del nombre dice "Archivado". Pasando el mouse: "El producto está archivado: no se vende en el POS ni en la tienda…" | |
+| AP.2 | Un producto activo no tiene etiqueta | Mirá otro producto con vencimiento, activo | Sin etiqueta | |
+| AP.3 | La campanita lo cuenta y lo marca | Abrí la campanita de la tienda | El aviso "… vence el …" (o "venció el …") del lote sigue, con la etiqueta "Archivado". El número de la campanita lo cuenta | |
+| AP.4 | La tarjeta "Vencimientos" del resumen lo cuenta | Entrá al resumen de la tienda | El número de la tarjeta "Vencimientos" incluye ese lote (no cambia al archivar) | |
+| AP.5 | No se vende | Buscá el producto en el POS | No aparece (como antes) | |
+| AP.6 | Dar de baja el lote sigue funcionando | En Vencimientos, "Reportar lote" → "Pérdida total" (o "Error de carga") → aprobalo | Se aprueba; el lote sale de Vencimientos y de la campanita | |
+| AP.7 | Reactivar saca la etiqueta | Volvé a poner el producto en "Activo" y recargá Vencimientos | Sin etiqueta; el producto se vuelve a encontrar en el POS | |
+| AP.8 | Reportes | Con el producto archivado, reportá uno de sus lotes y abrí "Reportes" (y la página de reportes) | El reporte muestra el nombre del producto con la etiqueta "Archivado" | |
+| AP.9 | Productos sin seguir | Archivá un producto **sin** control de vencimientos y abrí "Productos sin seguir" en Vencimientos | Aparece con la etiqueta "Archivado"; "Activar" sigue funcionando | |
+| AP.10 | Borrador | Poné otro producto con lotes en "Borrador" | Misma etiqueta pero "Borrador", con su tooltip | |
+| AP.11 | Agregar lote a un archivado | Con el producto archivado, "Agregar lote" en Vencimientos | Se carga (archivar es una pausa; reponer antes de reactivar vale) | |
+
 ## Auditoría 2026-10-28 · Bajo "límites de cantidad y de líneas" — El servidor pone techo a cada venta
 
 Detalle: `agent-os/audits/sales-bajo-order-limits.md`.
