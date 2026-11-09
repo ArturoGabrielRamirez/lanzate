@@ -4575,6 +4575,7 @@
       "lowStock": "Low Stock",
       "outOfStock": "Out of Stock",
       "unlimited": "Unlimited",
+      "alsoUnlimited": "+ {count} unlimited",
       "unitsAvailable": "{count} units available",
       "unitsRemaining": "{count} units remaining"
     },

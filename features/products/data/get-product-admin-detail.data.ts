@@ -125,6 +125,7 @@ export const getProductAdminDetailData = cache(async function getProductAdminDet
     variants: adminVariants,
     totalStock,
     hasTrackedStock: trackedVariants.length > 0,
+    unlimitedVariantCount: adminVariants.length - trackedVariants.length,
     branchCount,
     lowStockVariantCount,
     outOfStockVariantCount,

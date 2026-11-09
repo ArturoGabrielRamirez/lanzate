@@ -141,6 +141,8 @@ export type AdminProductDetail = Omit<ProductWithAllRelations, "variants"> & {
   totalStock: number;
   /** False when no variant counts its stock: the product is unlimited, so there is no total to show. */
   hasTrackedStock: boolean;
+  /** Variants that do not count their stock, left out of totalStock (meaningful when some others do count it). */
+  unlimitedVariantCount: number;
   branchCount: number;
   lowStockVariantCount: number;
   outOfStockVariantCount: number;

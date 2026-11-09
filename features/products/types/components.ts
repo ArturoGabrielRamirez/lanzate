@@ -460,7 +460,7 @@ export interface MetaItemProps {
 }
 
 export interface ProductPricingCardProps {
-  product: Pick<AdminProductDetail, "priceRange" | "variants" | "totalStock" | "hasTrackedStock" | "branchCount" | "lowStockVariantCount" | "outOfStockVariantCount">;
+  product: Pick<AdminProductDetail, "priceRange" | "variants" | "totalStock" | "hasTrackedStock" | "unlimitedVariantCount" | "branchCount" | "lowStockVariantCount" | "outOfStockVariantCount">;
   salesStats: ProductSalesStats | null;
 }
 
@@ -478,6 +478,7 @@ export interface ProductInventoryCardProps {
     | "trackInventory"
     | "totalStock"
     | "hasTrackedStock"
+    | "unlimitedVariantCount"
     | "branchCount"
     | "lowStockVariantCount"
     | "outOfStockVariantCount"
