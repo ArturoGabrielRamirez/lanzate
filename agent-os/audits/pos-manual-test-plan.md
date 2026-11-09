@@ -1290,6 +1290,25 @@ Detalle: `agent-os/audits/sales-bajo-variant-delete-orphan-lots.md`.
 | VL.5 | Reclamo al proveedor pendiente | En un lote de B, "Reportar lote" → "Reclamo al proveedor" y aprobalo (queda esperando crédito). Tocá "Eliminar variante" | No deja eliminarla, con el mismo mensaje | |
 | VL.6 | Reporte sin aprobar | Reportá un lote de B y **no** lo apruebes. Tocá "Eliminar variante" | No deja eliminarla, con el mismo mensaje | |
 
+## Auditoría 2026-10-28 · Bajo "stock de variantes archivadas" — Eliminar una variante con ventas pone su stock en 0
+
+Detalle: `agent-os/audits/sales-bajo-archived-variant-stock.md`.
+
+**Qué se arregló:** eliminar una variante que ya se vendió la archiva (no se borra), pero su stock quedaba guardado: nadie podía venderlo y seguía sumando en el stock de la sucursal. Ahora archivar pone ese stock en 0 (con un ajuste en el historial), cancelar o devolver una venta vieja de esa variante no le devuelve unidades (el pedido lo avisa), "Ajustar stock" y "Transferir" no la aceptan, y reactivar un pedido cancelado de esa variante dice que la variante ya no existe.
+
+**Preparación:** un producto **sin** control de vencimientos con tres variantes (A, B y C). B con 3 unidades en la sucursal principal y 2 en otra; C con stock. Una venta completada en el POS que tenga B y C (una unidad de cada una). Anotá el stock de las dos sucursales en su ficha antes de empezar. Para VA.5, otro producto **con** vencimiento cuya variante tenga una venta, los lotes en 0 y un desfase de stock sin lote. Para VA.7, un pedido de la tienda (o una seña del POS) de la variante A, sin cobrar, cancelado.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| VA.1 | Eliminar con ventas pone el stock en 0 | En el detalle de B, tocá "Eliminar variante" | El diálogo dice que, si tiene ventas, se archiva y su stock pasa a 0. Al confirmar, B desaparece del producto y del POS. En la ficha de las dos sucursales, el stock bajó 3 y 2 | |
+| VA.2 | Lo mismo desde "Editar producto" | Repetí la preparación con otra variante con ventas y stock, sacala en "Editar producto" y guardá | Se guarda; la variante desaparece y su stock deja de contar en las sucursales | |
+| VA.3 | Devolver la venta de B no le repone stock | En la venta de la preparación, devolvé la línea de B con "volver al stock" | La devolución se hace. El stock de la sucursal no cambia, y el pedido muestra en "Avisos de stock de esta venta": "… 1 unidad no volvió al stock porque la variante fue eliminada" | |
+| VA.4 | Una línea archivada y otra no | En la misma venta, devolvé la línea de C con "volver al stock" (o devolvé las dos juntas en otra venta igual) | C vuelve al stock; B, si está, sale en el aviso | |
+| VA.5 | Con vencimiento, el desfase se va | En el producto con vencimiento, eliminá la variante con el desfase | Se archiva; el desfase de stock sin lote ya no aparece en Vencimientos | |
+| VA.6 | Sin ventas, como antes | Eliminá una variante que nunca se vendió | Se elimina con todo su inventario, como siempre | |
+| VA.7 | Reactivar un pedido de una variante eliminada | Con el pedido cancelado de A, eliminá A (se archiva). Después, en el pedido, tocá "Reactivar pedido" | Sale "No se puede reactivar este pedido: … ya no existe (la variante fue eliminada)…", no "sin stock". El pedido sigue cancelado | |
+| VA.8 | El detalle de una variante eliminada no ajusta ni transfiere | Abrí el detalle de B por su dirección (o desde el link de un lote en Vencimientos, si tenía) | La página abre, pero no muestra "Ajustar stock" ni "Transferir" | |
+
 ## Auditoría 2026-10-28 · Bajo "límites de cantidad y de líneas" — El servidor pone techo a cada venta
 
 Detalle: `agent-os/audits/sales-bajo-order-limits.md`.
