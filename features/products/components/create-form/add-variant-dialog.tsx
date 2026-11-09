@@ -13,6 +13,7 @@ import {
   DialogTitle,
 } from "@/features/global/components/dialog/dialog";
 import { InputField } from "@/features/global/components/form";
+import { ADD_VARIANT_NEW_VALUE } from "@/features/products/constants/add-variant.constants";
 import type { AddVariantDialogProps } from "@/features/products/types/add-variant-dialog.types";
 import type { VariantSelection } from "@/features/products/types/add-variant.types";
 import { addVariantCombination } from "@/features/products/utils/add-variant-combination";
@@ -24,9 +25,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/features/shadcn/components/ui/select";
-
-/** The select item that lets the merchant type a value the option does not have yet. */
-const NEW_VALUE = "__new__";
 
 /**
  * Add one variant on its own: a value of each option (or a new one), and only that combination is
@@ -47,12 +45,12 @@ export function AddVariantDialog({ open, onOpenChange, state, trackInventory, on
   };
 
   const selections: VariantSelection[] = state.options.map((option) =>
-    picks[option.id] === NEW_VALUE
+    picks[option.id] === ADD_VARIANT_NEW_VALUE
       ? { optionId: option.id, newValue: typed[option.id] ?? "" }
       : { optionId: option.id, valueId: picks[option.id] }
   );
   const result = addVariantCombination(state, selections, trackInventory);
-  const addsNewValue = state.options.length > 1 && state.options.some((option) => picks[option.id] === NEW_VALUE);
+  const addsNewValue = state.options.length > 1 && state.options.some((option) => picks[option.id] === ADD_VARIANT_NEW_VALUE);
 
   const handleOpenChange = (next: boolean) => {
     if (!next) reset();
@@ -68,7 +66,7 @@ export function AddVariantDialog({ open, onOpenChange, state, trackInventory, on
   // The combination as the merchant picked it, to tell which one already exists
   const pickedLabel = state.options
     .map((option) =>
-      picks[option.id] === NEW_VALUE
+      picks[option.id] === ADD_VARIANT_NEW_VALUE
         ? (typed[option.id] ?? "").trim()
         : (option.values.find((value) => value.id === picks[option.id])?.value ?? "")
     )
@@ -99,10 +97,10 @@ export function AddVariantDialog({ open, onOpenChange, state, trackInventory, on
                       {value.value}
                     </SelectItem>
                   ))}
-                  <SelectItem value={NEW_VALUE}>{t("addVariantNewValueOption")}</SelectItem>
+                  <SelectItem value={ADD_VARIANT_NEW_VALUE}>{t("addVariantNewValueOption")}</SelectItem>
                 </SelectContent>
               </Select>
-              {picks[option.id] === NEW_VALUE && (
+              {picks[option.id] === ADD_VARIANT_NEW_VALUE && (
                 <InputField
                   label={t("addVariantNewValueLabel", { option: option.name })}
                   hideLabel
