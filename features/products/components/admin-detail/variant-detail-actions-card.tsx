@@ -26,6 +26,7 @@ import {
   PRODUCT_SUCCESS_MESSAGES,
   VARIANT_DETAIL_MESSAGES,
 } from "@/features/products/constants";
+import { useDeleteSaleEventNotice, withSaleEventNotice } from "@/features/products/hooks/use-delete-sale-event-notice";
 import type { VariantDetailActionsCardProps } from "@/features/products/types/components";
 import { isSimpleProductVariant } from "@/features/products/utils";
 
@@ -58,6 +59,18 @@ export function VariantDetailActionsCard({
   const deleteLabel = isSimple
     ? t(VARIANT_DETAIL_MESSAGES.DELETE_PRODUCT_BUTTON)
     : t(VARIANT_DETAIL_MESSAGES.DELETE_BUTTON);
+
+  // Converting the last variant to simple deletes nothing, so no campaign notice
+  const variantSaleEventNotice = useDeleteSaleEventNotice({
+    storeId: product.storeId,
+    target: variant.isLastVariant ? null : { variantId: variant.id },
+    open: isDeleteOpen,
+  });
+  const productSaleEventNotice = useDeleteSaleEventNotice({
+    storeId: product.storeId,
+    target: { productId: product.id },
+    open: isDeleteProductOpen,
+  });
 
   function openDeleteDialog() {
     if (isSimple) setIsDeleteProductOpen(true);
@@ -201,11 +214,12 @@ export function VariantDetailActionsCard({
             ? t(VARIANT_DETAIL_MESSAGES.LAST_VARIANT_TITLE)
             : t(VARIANT_DETAIL_MESSAGES.DELETE_CONFIRM_TITLE)
         }
-        description={
+        description={withSaleEventNotice(
           variant.isLastVariant
             ? t(VARIANT_DETAIL_MESSAGES.LAST_VARIANT_DESCRIPTION)
-            : t(VARIANT_DETAIL_MESSAGES.DELETE_CONFIRM_DESCRIPTION)
-        }
+            : t(VARIANT_DETAIL_MESSAGES.DELETE_CONFIRM_DESCRIPTION),
+          variantSaleEventNotice,
+        )}
         cancelLabel={t(VARIANT_DETAIL_MESSAGES.DELETE_CANCEL)}
         confirmLabel={
           variant.isLastVariant
@@ -222,7 +236,7 @@ export function VariantDetailActionsCard({
         open={isDeleteProductOpen}
         onOpenChange={setIsDeleteProductOpen}
         title={t(VARIANT_DETAIL_MESSAGES.DELETE_PRODUCT_TITLE)}
-        description={t(VARIANT_DETAIL_MESSAGES.DELETE_PRODUCT_DESCRIPTION)}
+        description={withSaleEventNotice(t(VARIANT_DETAIL_MESSAGES.DELETE_PRODUCT_DESCRIPTION), productSaleEventNotice)}
         cancelLabel={t(VARIANT_DETAIL_MESSAGES.DELETE_CANCEL)}
         confirmLabel={t(VARIANT_DETAIL_MESSAGES.DELETE_CONFIRM_ACTION)}
         variant="destructive"

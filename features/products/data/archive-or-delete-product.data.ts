@@ -8,10 +8,11 @@ import { clearVariantStockRowsData } from '@/features/products/data/clear-varian
 import { lockStoreBranchesForStockData } from '@/features/stores/data/lock-branches-for-stock.data';
 
 /**
- * "Eliminar producto": hard-deletes it if it was never sold, archives it
- * (`status = 'ARCHIVED'`) if it has order history (`OrderItem.product` is
- * `onDelete: Restrict`). The caller never sees the difference: both read as
- * "deleted".
+ * "Eliminar producto": hard-deletes it if it has no history, archives it
+ * (`status = 'ARCHIVED'`) if it has: an order line (`OrderItem.product` is
+ * `onDelete: Restrict`) or a stock movement on any of its variants (a real
+ * delete would wipe them in cascade — sales-bajo-variant-hard-delete-history.md).
+ * The caller never sees the difference: both read as "deleted".
  *
  * When it ends up archiving — sales-bajo-archived-variant-stock.md, decision 4:
  * - Throws `PRODUCT_DELETE_HAS_PENDING_ORDERS` while an order with one of its
@@ -34,6 +35,9 @@ import { lockStoreBranchesForStockData } from '@/features/stores/data/lock-branc
  * - Marks the product deleted (`deletedAt`) besides ARCHIVED: it disappears
  *   from every listing and filter of the panel and can't be reactivated. Its
  *   sales keep showing it through their snapshots.
+ *
+ * - Takes it out of every campaign: its `SaleEventProduct` and the
+ *   `SaleEventVariant` of its variants (a real delete does it in cascade).
  *
  * Only this path touches the stock. Archiving from the status selector or the
  * bulk "Archivar" is a reversible status change and keeps the stock.
@@ -58,7 +62,8 @@ import { lockStoreBranchesForStockData } from '@/features/stores/data/lock-branc
  * word — sales-bajo-product-delete-lots-and-batch-lock.md).
  *
  * The hard delete otherwise keeps today's behavior: stock rows, the lots left
- * (all at 0, nothing pending) and the stock history go in cascade.
+ * (all at 0, nothing pending), its campaign rows and bundle items go in
+ * cascade. There's no stock history to lose (that would have archived it).
  */
 export async function archiveOrDeleteProductData(
     tx: PrismaTransactionClient,
@@ -104,20 +109,29 @@ export async function archiveOrDeleteProductData(
         throw new Error(PRODUCT_ERROR_MESSAGES.PRODUCT_DELETE_HAS_ACTIVE_BATCHES);
     }
 
-    // Never sold: a real delete. The lots left are all at 0 with nothing
-    // pending (checked above) and go with it in cascade; there can't be a
-    // BatchConsumption (Restrict) without a sale of this product.
+    // No history (never sold, no stock movement on any variant): a real
+    // delete. The lots left are all at 0 with nothing pending (checked above)
+    // and go with it in cascade; there can't be a BatchConsumption (Restrict)
+    // without a sale of this product. A movement means history: the cascade
+    // would wipe it (sales-bajo-variant-hard-delete-history.md).
     const anyOrderItem = await tx.orderItem.findFirst({
         where: { productId },
         select: { id: true },
     });
-    if (!anyOrderItem) {
+    const anyMovement = anyOrderItem
+        ? null
+        : await tx.inventoryMovement.findFirst({ where: { variant: { productId } }, select: { id: true } });
+    if (!anyOrderItem && !anyMovement) {
         await tx.product.delete({ where: { id: productId } });
         return 'deleted';
     }
 
     await clearVariantStockRowsData(tx, variants.map((v) => v.id), actorUserId, PRODUCT_DELETED_MOVEMENT_REASON);
     await archiveVariantsData(tx, { productId });
+    // Out of its promos, like the cascade of a real delete: a deleted product
+    // (or archived variant) left in a campaign made it impossible to edit
+    await tx.saleEventProduct.deleteMany({ where: { productId } });
+    await tx.saleEventVariant.deleteMany({ where: { variant: { productId } } });
     await tx.product.update({ where: { id: productId }, data: { status: 'ARCHIVED', deletedAt: new Date() } });
     return 'archived';
 }

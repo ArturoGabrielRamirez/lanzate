@@ -17,7 +17,7 @@ export const SALE_EVENT_VARIANT_OPTION_SELECT = {
   id: true,
   productId: true,
   sku: true,
-  // An archived variant still attached to a campaign shows its original SKU
+  // variantDisplaySku needs it (an archived variant is filtered out of campaigns)
   deletedSku: true,
   price: true,
   attributeValues: { select: { attributeValue: { select: { value: true } } } },
@@ -28,11 +28,21 @@ const ACTIVE_VARIANTS = {
   select: SALE_EVENT_VARIANT_OPTION_SELECT,
 } as const;
 
+/**
+ * Deleting a product or a variant takes it out of its campaigns; these filters
+ * hide the rows left from before that (sales-bajo-variant-hard-delete-history.md)
+ * so the edit form never sends back a target the save would reject.
+ */
+export const LIVE_SALE_EVENT_PRODUCTS = { product: { deletedAt: null } } satisfies Prisma.SaleEventProductWhereInput;
+export const LIVE_SALE_EVENT_VARIANTS = { variant: { deletedAt: null } } satisfies Prisma.SaleEventVariantWhereInput;
+
 export const SALE_EVENT_ADMIN_INCLUDE = {
   saleEventProducts: {
+    where: LIVE_SALE_EVENT_PRODUCTS,
     include: { product: { include: { variants: ACTIVE_VARIANTS } } },
   },
   saleEventVariants: {
+    where: LIVE_SALE_EVENT_VARIANTS,
     include: {
       variant: {
         select: {

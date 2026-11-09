@@ -9,7 +9,12 @@ import { lockStoreBranchesForStockData } from '@/features/stores/data/lock-branc
 
 /**
  * Removes a variant from a product: archives it (soft-delete via `deletedAt`)
- * if it has order history, hard-deletes it if it doesn't. Throws if any order
+ * if it has history — an order line or a stock movement — and hard-deletes it
+ * if it doesn't. `InventoryMovement.variant` is `onDelete: Cascade`, so a real
+ * delete of a variant that was adjusted or transferred (but never sold) used
+ * to wipe its stock history (sales-bajo-variant-hard-delete-history.md). The
+ * initial stock of a new variant leaves no movement, so a variant created and
+ * never touched is still really deleted. Throws if any order
  * referencing it is still in progress (`QUOTE`/`OPEN`) — a real delete would
  * always hit `OrderItem.variant`'s `onDelete: Restrict` regardless of order
  * status, so archiving only makes sense once nothing is still pending.
@@ -38,6 +43,10 @@ import { lockStoreBranchesForStockData } from '@/features/stores/data/lock-branc
  * see agent-os/audits/sales-bajo-archived-variant-stock.md. On a hard delete
  * the rows go in cascade with the variant. Archiving also frees its SKU
  * (archiveVariantsData): the original moves to `deletedSku`.
+ *
+ * Both paths take it out of the campaigns that picked it (`SaleEventVariant`):
+ * the delete in cascade, the archive explicitly. Bundles (`BundleItem`, no
+ * panel UI) lose it on a delete (cascade) and keep pointing at it on archive.
  *
  * Locks the variant row (`FOR UPDATE`) before reading anything: a batch being
  * created at the same moment takes `FOR KEY SHARE` on the variant through its
@@ -88,13 +97,21 @@ export async function archiveOrDeleteVariantData(
         throw new Error(PRODUCT_ERROR_MESSAGES.VARIANT_HAS_ACTIVE_BATCHES);
     }
 
+    // History = a sale or a stock movement: a real delete would take its
+    // movements in cascade (sales-bajo-variant-hard-delete-history.md)
     const anyOrderItem = await tx.orderItem.findFirst({
         where: { variantId },
         select: { id: true },
     });
-    if (anyOrderItem) {
+    const anyMovement = anyOrderItem
+        ? null
+        : await tx.inventoryMovement.findFirst({ where: { variantId }, select: { id: true } });
+    if (anyOrderItem || anyMovement) {
         await clearVariantStockRowsData(tx, [variantId], actorUserId, VARIANT_ARCHIVED_MOVEMENT_REASON);
         await archiveVariantsData(tx, { variantIds: [variantId] });
+        // Out of its promos, like the cascade of a real delete: an archived
+        // variant left in a campaign made it impossible to edit (INVALID_TARGETS)
+        await tx.saleEventVariant.deleteMany({ where: { variantId } });
         return 'archived';
     }
 

@@ -539,6 +539,8 @@ export const VARIANT_DETAIL_MESSAGES = {
   DELETE_PRODUCT_BUTTON: 'products.variantDetail.deleteProductButton',
   DELETE_PRODUCT_TITLE: 'products.variantDetail.deleteProductTitle',
   DELETE_PRODUCT_DESCRIPTION: 'products.variantDetail.deleteProductDescription',
+  SALE_EVENTS_NOTICE_VARIANT: 'products.variantDetail.saleEventsNoticeVariant',
+  SALE_EVENTS_NOTICE_PRODUCT: 'products.variantDetail.saleEventsNoticeProduct',
   PHYSICAL_TITLE: 'products.variantDetail.physicalTitle',
   DIGITAL_TITLE: 'products.variantDetail.digitalTitle',
   NOT_SET: 'products.variantDetail.notSet',

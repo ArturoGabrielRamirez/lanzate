@@ -30,6 +30,7 @@ import {
   PRODUCT_SUCCESS_MESSAGES,
   VARIANT_DETAIL_MESSAGES,
 } from '@/features/products/constants';
+import { useDeleteSaleEventNotice, withSaleEventNotice } from '@/features/products/hooks/use-delete-sale-event-notice';
 import type { VariantCardRowProps } from '@/features/products/types/components';
 import { isSimpleProductVariant } from '@/features/products/utils';
 import {
@@ -113,11 +114,21 @@ export function VariantCardRow({ variant, storeId, productId, subdomain, isLastV
       ? t(VARIANT_DETAIL_MESSAGES.LAST_VARIANT_TITLE)
       : t(VARIANT_DETAIL_MESSAGES.DELETE_CONFIRM_TITLE);
 
-  const deleteDescription = isSimple
-    ? t(VARIANT_DETAIL_MESSAGES.DELETE_PRODUCT_DESCRIPTION)
-    : isLastVariant
-      ? t(VARIANT_DETAIL_MESSAGES.LAST_VARIANT_DESCRIPTION)
-      : t(VARIANT_DETAIL_MESSAGES.DELETE_CONFIRM_DESCRIPTION);
+  // Converting the last variant to simple deletes nothing, so no campaign notice
+  const saleEventNotice = useDeleteSaleEventNotice({
+    storeId,
+    target: isSimple ? { productId } : isLastVariant ? null : { variantId: variant.id },
+    open: isDeleteOpen,
+  });
+
+  const deleteDescription = withSaleEventNotice(
+    isSimple
+      ? t(VARIANT_DETAIL_MESSAGES.DELETE_PRODUCT_DESCRIPTION)
+      : isLastVariant
+        ? t(VARIANT_DETAIL_MESSAGES.LAST_VARIANT_DESCRIPTION)
+        : t(VARIANT_DETAIL_MESSAGES.DELETE_CONFIRM_DESCRIPTION),
+    saleEventNotice,
+  );
 
   const deleteCancel = t(VARIANT_DETAIL_MESSAGES.DELETE_CANCEL);
 
