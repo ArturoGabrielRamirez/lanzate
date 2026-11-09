@@ -9,11 +9,15 @@
  *
  * Uses a minimal in-memory fake of the Prisma transaction client instead of mocking
  * @/lib/prisma, since restockOrderInventoryData receives `tx` directly as input.
+ * Variants archived since the sale are covered in
+ * __tests__/features/sales/restock-archived-variant.test.ts.
  */
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'bun:test';
 
 import type { PrismaTransactionClient } from '@/features/global/types';
 import { restockOrderInventoryData } from '@/features/sales/data/restock-order-inventory.data';
+
+import type { Prisma } from '@prisma/client';
 
 interface FakeMovement {
   variantId: string;
@@ -33,21 +37,53 @@ interface FakeConsumption {
   quantityDelta: number;
 }
 
+interface FakeBatch {
+  branchId: string;
+  quantity: number;
+  expiryDate: Date;
+  receivedAt: Date;
+  createdAt: Date;
+}
+
+/**
+ * The fake follows what restockOrderInventoryData does today: the order lock
+ * and the variants' FOR KEY SHARE go through $executeRaw, the branch lock
+ * (lockBranchesForStockData) and the stock-row lock (lockVariantInventoriesData)
+ * through $queryRaw, missing stock rows are created with
+ * variantInventory.createMany, and the stock moves with one raw UPDATE
+ * (applyVariantInventoryDeltasData) — the fake reads its (variant, branch,
+ * delta) triplets out of the SQL values to keep `inventory` up to date.
+ */
 function createFakeTx(tracksExpiryByVariant = new Map<string, boolean>()) {
   const movements: FakeMovement[] = [];
   const inventory = new Map<string, number>();
-  const batches = new Map<string, { quantity: number; expiryDate: Date }>();
+  const batches = new Map<string, FakeBatch>();
   const consumptions: FakeConsumption[] = [];
   const orderItems: Array<{ id: string; variantId: string; quantity: number }> = [];
+  /** Branch ids each $queryRaw on `branches` locked, in call order. */
+  const lockedBranchIds: string[][] = [];
 
   const tx = {
-    $executeRaw: async () => 1,
+    $executeRaw: async (query: Prisma.Sql) => {
+      if (query.sql.includes('UPDATE variant_inventory')) {
+        const values = query.values;
+        for (let i = 0; i < values.length; i += 3) {
+          const key = `${values[i]}_${values[i + 1]}`;
+          inventory.set(key, (inventory.get(key) ?? 0) + Number(values[i + 2]));
+        }
+      }
+      return 1;
+    },
+    $queryRaw: async (query: Prisma.Sql) => {
+      if (query.sql.includes('FROM branches')) lockedBranchIds.push(query.values as string[]);
+      return [];
+    },
     inventoryMovement: {
       findMany: async ({ where }: { where: { orderId: string; type: { in: string[] } } }) =>
         movements.filter((m) => m.orderId === where.orderId && where.type.in.includes(m.type)),
-      create: async ({ data }: { data: FakeMovement }) => {
-        movements.push(data);
-        return data;
+      createMany: async ({ data }: { data: FakeMovement[] }) => {
+        movements.push(...data);
+        return { count: data.length };
       },
     },
     orderItem: {
@@ -57,25 +93,39 @@ function createFakeTx(tracksExpiryByVariant = new Map<string, boolean>()) {
       findMany: async ({ where }: { where: { id: { in: string[] } } }) =>
         where.id.in.map((id) => ({
           id,
+          deletedAt: null,
           trackInventory: true,
           product: { trackInventory: true, tracksExpiry: tracksExpiryByVariant.get(id) ?? false },
         })),
     },
+    // No branch archived since the sale here (M12's return branch is out of scope of this file)
+    branch: {
+      findMany: async () => [],
+    },
     variantInventory: {
-      upsert: async ({ where, create, update }: {
-        where: { variantId_branchId: { variantId: string; branchId: string } };
-        create: { quantity: number };
-        update: { quantity: { increment: number } };
-      }) => {
-        const key = `${where.variantId_branchId.variantId}_${where.variantId_branchId.branchId}`;
-        inventory.set(key, inventory.has(key) ? (inventory.get(key) ?? 0) + update.quantity.increment : create.quantity);
+      createMany: async ({ data }: { data: Array<{ variantId: string; branchId: string; quantity: number }> }) => {
+        let count = 0;
+        for (const row of data) {
+          const key = `${row.variantId}_${row.branchId}`;
+          if (inventory.has(key)) continue;
+          inventory.set(key, row.quantity);
+          count++;
+        }
+        return { count };
       },
     },
     batchConsumption: {
-      findMany: async ({ where }: { where: { orderItemId: string } }) =>
+      findMany: async ({ where }: { where: { orderItemId: string; batch?: { branchId: string } } }) =>
         consumptions
           .filter((c) => c.orderItemId === where.orderItemId)
-          .map((c) => ({ ...c, batch: { quantity: batches.get(c.batchId)!.quantity, expiryDate: batches.get(c.batchId)!.expiryDate } })),
+          .filter((c) => !where.batch || batches.get(c.batchId)!.branchId === where.batch.branchId)
+          .map((c) => {
+            const batch = batches.get(c.batchId)!;
+            return {
+              ...c,
+              batch: { quantity: batch.quantity, expiryDate: batch.expiryDate, receivedAt: batch.receivedAt, createdAt: batch.createdAt },
+            };
+          }),
       create: async ({ data }: { data: FakeConsumption }) => {
         consumptions.push(data);
         return data;
@@ -89,12 +139,17 @@ function createFakeTx(tracksExpiryByVariant = new Map<string, boolean>()) {
     },
   };
 
+  /** A lot of `quantity` units at `branchId`, received on the given date. */
+  const addBatch = (id: string, quantity: number, expiryDate: Date, branchId = 'branch-1') => {
+    batches.set(id, { branchId, quantity, expiryDate, receivedAt: new Date('2026-10-01'), createdAt: new Date('2026-10-01') });
+  };
+
   /** A sale of `quantity` units of the item, deducted at `branchId` (one SALE_DEDUCT per item). */
   const sell = (orderItemId: string, variantId: string, quantity: number, branchId = 'branch-1') => {
     movements.push({ variantId, branchId, type: 'SALE_DEDUCT', quantityDelta: -quantity, orderId: 'order-1', orderItemId });
   };
 
-  return { tx: tx as unknown as PrismaTransactionClient, movements, inventory, batches, consumptions, orderItems, sell };
+  return { tx: tx as unknown as PrismaTransactionClient, movements, inventory, batches, consumptions, orderItems, lockedBranchIds, addBatch, sell };
 }
 
 const baseItem = { orderItemId: 'item-1', variantId: 'variant-1', quantity: 10 };
@@ -167,6 +222,8 @@ describe('restockOrderInventoryData — only what was deducted (point 11)', () =
     });
 
     expect(fake.inventory.get('variant-1_branch-sale')).toBe(2);
+    // The branch it goes back to is locked before the stock rows (sales-bajo-stock-lock-order.md)
+    expect(fake.lockedBranchIds).toEqual([['branch-sale']]);
   });
 
   it('old orders (SALE_DEDUCT without orderItemId) still restock what their variant deducted', async () => {
@@ -183,8 +240,8 @@ describe('restockOrderInventoryData — only what was deducted (point 11)', () =
 describe('restockOrderInventoryData — lots (hallazgo 4, resolved in point 11)', () => {
   it('puts the units back into the same lots they were consumed from', async () => {
     const fake = createFakeTx(new Map([['variant-expiry', true]]));
-    fake.batches.set('lot-nov', { quantity: 0, expiryDate: new Date('2026-11-05') });
-    fake.batches.set('lot-dec', { quantity: 5, expiryDate: new Date('2026-12-05') });
+    fake.addBatch('lot-nov', 0, new Date('2026-11-05'));
+    fake.addBatch('lot-dec', 5, new Date('2026-12-05'));
     fake.consumptions.push(
       { batchId: 'lot-nov', orderItemId: 'item-1', variantId: 'variant-expiry', branchId: 'branch-1', quantityDelta: 2 },
       { batchId: 'lot-dec', orderItemId: 'item-1', variantId: 'variant-expiry', branchId: 'branch-1', quantityDelta: 1 },
