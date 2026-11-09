@@ -131,8 +131,12 @@ export type ExtendedOrderEventPayload =
       eventType: 'FULFILLMENT_UPDATED';
       from: FulfillmentUpdatedState;
       to: FulfillmentUpdatedState;
-      /** autoReleased: a digital fulfillment made available by the order getting paid, not by a person (sales-digital-delivery-plan.md, fase 3). */
-      metadata?: { autoReleased?: boolean };
+      /**
+       * autoReleased: a digital fulfillment made available by the order getting paid, not by a person (fase 3).
+       * autoRevoked: its access pulled because the order was cancelled or the money given back (fase 5).
+       * Both from sales-digital-delivery-plan.md.
+       */
+      metadata?: { autoReleased?: boolean; autoRevoked?: 'CANCELLED' | 'REFUNDED' };
     }
   | {
       eventType: 'PAYMENT_METHOD_CHANGED';
