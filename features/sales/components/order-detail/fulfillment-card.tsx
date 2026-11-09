@@ -3,18 +3,16 @@
 import { Building2, Calendar, Hash, MapPin, ShieldCheck, Truck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
-import { BaseCard, BaseCardContent, BaseCardHeader } from '@/features/global/components/base-card';
+import { Badge } from '@/features/global/components/badge/badge';
+import { BaseCard, BaseCardContent, BaseCardFooter, BaseCardHeader } from '@/features/global/components/base-card';
 import { Item } from '@/features/global/components/item/item';
 import { Text } from '@/features/global/components/typography/text/text';
 import { DigitalDownloadsPanel } from '@/features/sales/components/order-detail/digital-downloads-panel';
 import type { FulfillmentCardProps } from '@/features/sales/types/order-detail.types';
-import { fulfillmentTypeIcon } from '@/features/sales/utils/fulfillment-display';
+import { fulfillmentStatusVariant, fulfillmentTypeIcon } from '@/features/sales/utils/fulfillment-display';
 import { Link } from '@/i18n/navigation';
 
-
-
-
-export function FulfillmentCard({ fulfillment, subdomain, hideHeader, customerEmail = null }: FulfillmentCardProps) {
+export function FulfillmentCard({ fulfillment, subdomain, hideHeader, customerEmail = null, actions }: FulfillmentCardProps) {
   const t = useTranslations('orders');
 
   const scheduledDate = fulfillment.scheduledFor
@@ -40,6 +38,13 @@ export function FulfillmentCard({ fulfillment, subdomain, hideHeader, customerEm
           icon={fulfillmentTypeIcon(fulfillment.type)}
           title={t(`fulfillmentType.${fulfillment.type}`)}
           description={scheduledDate}
+          // With several fulfillments each one shows its own status: the outer
+          // card's badge could only speak for one of them
+          action={
+            <Badge variant={fulfillmentStatusVariant(fulfillment.status)} size="sm">
+              {t(`fulfillmentStatus.${fulfillment.status}`)}
+            </Badge>
+          }
         />
       )}
 
@@ -176,6 +181,7 @@ export function FulfillmentCard({ fulfillment, subdomain, hideHeader, customerEm
 
       </BaseCardContent>
 
+      {actions && <BaseCardFooter align="end" className="px-2 pb-2">{actions}</BaseCardFooter>}
     </BaseCard>
   );
 }

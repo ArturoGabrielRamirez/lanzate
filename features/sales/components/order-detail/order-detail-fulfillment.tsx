@@ -18,24 +18,68 @@ import type { OrderDetailFulfillmentProps } from '@/features/sales/types/order-d
 import { fulfillmentStatusVariant, fulfillmentTypeIcon } from '@/features/sales/utils/fulfillment-display';
 import { containerVariants, itemVariants } from '@/features/sales/utils/order-detail-list-animations';
 
-export function OrderDetailFulfillment({ fulfillments, subdomain, customerEmail = null, canUndoHandover }: OrderDetailFulfillmentProps) {
+type FulfillmentItem = OrderDetailFulfillmentProps['fulfillments'][number];
+
+// DIGITAL's COMPLETED is "available", not "nothing left to do" — "Revocar
+// acceso" acts on exactly that state (M29 resto, opción b). canUndoHandover
+// alone isn't enough to keep the buttons visible here: DIGITAL never
+// qualifies for "deshacer entrega" (getHandoverUndoBlockerData excludes it).
+function isDigitalRevocable(fulfillment: FulfillmentItem) {
+  return (
+    fulfillment.type === 'DIGITAL' &&
+    (fulfillment.digitalStatus === 'AVAILABLE' || fulfillment.digitalStatus === 'DELIVERED')
+  );
+}
+
+function renderActionButtons(
+  fulfillment: FulfillmentItem,
+  undoableFulfillmentIds: string[],
+  listenDispatchShortcut: boolean,
+) {
+  const canUndoHandover = undoableFulfillmentIds.includes(fulfillment.id);
+  if (fulfillment.status === 'COMPLETED' && !canUndoHandover && !isDigitalRevocable(fulfillment)) {
+    return null;
+  }
+  return (
+    <FulfillmentActionButtons
+      orderId={fulfillment.orderId}
+      fulfillment={{
+        id: fulfillment.id,
+        type: fulfillment.type,
+        status: fulfillment.status,
+        deliveryStatus: fulfillment.deliveryStatus,
+        pickupStatus: fulfillment.pickupStatus,
+        digitalStatus: fulfillment.digitalStatus,
+        completedAt: fulfillment.completedAt,
+      }}
+      canUndoHandover={canUndoHandover}
+      listenDispatchShortcut={listenDispatchShortcut}
+    />
+  );
+}
+
+export function OrderDetailFulfillment({ fulfillments, subdomain, customerEmail = null, undoableFulfillmentIds }: OrderDetailFulfillmentProps) {
   const t = useTranslations('orders');
 
   const mainFulfillment = fulfillments[0];
-  const statusVariant = mainFulfillment ? fulfillmentStatusVariant(mainFulfillment.status) : null;
+  // More than one fulfillment (mixed physical + digital, or several physical
+  // groups): each card carries its own status and buttons — the outer
+  // header/footer could only speak for one of them, and in a mixed order the
+  // digital one comes second (created after the physical), so it never got
+  // "Revocar acceso" (sales-digital-delivery-plan.md, pendientes).
+  const isMulti = fulfillments.length > 1;
+  const statusVariant = mainFulfillment && !isMulti ? fulfillmentStatusVariant(mainFulfillment.status) : null;
 
-  const isFulfillmentActive =
-    !!mainFulfillment &&
-    mainFulfillment.status !== 'COMPLETED' &&
-    mainFulfillment.status !== 'CANCELLED';
+  const isFulfillmentActive = fulfillments.some(
+    (f) => f.status !== 'COMPLETED' && f.status !== 'CANCELLED',
+  );
 
-  // DIGITAL's COMPLETED is "available", not "nothing left to do" — "Revocar
-  // acceso" acts on exactly that state (M29 resto, opción b). canUndoHandover
-  // alone isn't enough to keep the footer visible here: DIGITAL never
-  // qualifies for "deshacer entrega" (getHandoverUndoBlockerData excludes it).
-  const digitalRevocable =
-    mainFulfillment?.type === 'DIGITAL' &&
-    (mainFulfillment.digitalStatus === 'AVAILABLE' || mainFulfillment.digitalStatus === 'DELIVERED');
+  // The "E" shortcut opens one dispatch dialog: the first delivery still to dispatch
+  const dispatchShortcutId = fulfillments.find((f) => f.type === 'DELIVERY' && f.status === 'PENDING')?.id;
+
+  // A single fulfillment keeps its buttons in the card's footer, as before
+  const footerActions =
+    !isMulti && mainFulfillment ? renderActionButtons(mainFulfillment, undoableFulfillmentIds, true) : null;
 
   // If all fulfillments share the same type, we use that type for the card title
   const firstType = mainFulfillment?.type;
@@ -107,7 +151,12 @@ export function OrderDetailFulfillment({ fulfillments, subdomain, customerEmail 
                     fulfillment={fulfillment}
                     subdomain={subdomain}
                     customerEmail={customerEmail}
-                    hideHeader={fulfillments.length === 1}
+                    hideHeader={!isMulti}
+                    actions={
+                      isMulti
+                        ? renderActionButtons(fulfillment, undoableFulfillmentIds, fulfillment.id === dispatchShortcutId)
+                        : undefined
+                    }
                   />
                 </motion.div>
               ))}
@@ -115,23 +164,7 @@ export function OrderDetailFulfillment({ fulfillments, subdomain, customerEmail 
           </motion.div>
         )}
       </BaseCardContent>
-      {mainFulfillment && (mainFulfillment.status !== 'COMPLETED' || canUndoHandover || digitalRevocable) && (
-        <BaseCardFooter align="end">
-          <FulfillmentActionButtons
-            orderId={mainFulfillment.orderId}
-            fulfillment={{
-              id: mainFulfillment.id,
-              type: mainFulfillment.type,
-              status: mainFulfillment.status,
-              deliveryStatus: mainFulfillment.deliveryStatus,
-              pickupStatus: mainFulfillment.pickupStatus,
-              digitalStatus: mainFulfillment.digitalStatus,
-              completedAt: mainFulfillment.completedAt,
-            }}
-            canUndoHandover={canUndoHandover}
-          />
-        </BaseCardFooter>
-      )}
+      {footerActions && <BaseCardFooter align="end">{footerActions}</BaseCardFooter>}
     </BaseCard>
   );
 }

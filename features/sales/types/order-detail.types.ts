@@ -215,6 +215,12 @@ export interface FulfillmentCardProps {
   hideHeader?: boolean;
   /** The order's buyer email — where the download links go (fase 6 of sales-digital-delivery-plan.md). */
   customerEmail?: string | null;
+  /**
+   * This fulfillment's own action buttons, when the order has more than one
+   * (a mixed physical + digital order, or several physical groups): the outer
+   * card's footer can only act on one of them (sales-digital-delivery-plan.md, pendientes).
+   */
+  actions?: ReactNode;
 }
 
 export interface DigitalDownloadsPanelProps {
@@ -235,8 +241,12 @@ export interface OrderDetailFulfillmentProps {
   subdomain: string;
   /** For the digital delivery's "Reenviar link" (fase 6). */
   customerEmail?: string | null;
-  /** Owner/admin, and within the 48h window from the main fulfillment's completedAt (M29 resto). */
-  canUndoHandover: boolean;
+  /**
+   * The fulfillments whose handover can be undone: owner/admin, and within the
+   * 48h window from that fulfillment's own completedAt (M29 resto). Per
+   * fulfillment, so a mixed order never offers "deshacer entrega" on the wrong one.
+   */
+  undoableFulfillmentIds: string[];
 }
 
 export interface OrderDetailTimelineFetcherProps {
@@ -302,6 +312,12 @@ export interface FulfillmentActionButtonsProps {
   };
   /** Owner or can_process_refunds/can_manage_store, and within the 48h window (M29 resto). */
   canUndoHandover: boolean;
+  /**
+   * Whether this instance opens its dispatch dialog on the "E" shortcut
+   * (default true). With several fulfillments only one listens, so one key
+   * press never opens two dialogs.
+   */
+  listenDispatchShortcut?: boolean;
 }
 
 export interface OfflineSaleFetcherProps {
