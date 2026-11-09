@@ -16,6 +16,9 @@ import { type ServerResponse } from "@/features/global/types";
  * including icons, tooltips, validation, and accessibility features.
  * Supports both input and textarea variants through the 'as' prop.
  */
+/** What a number field lets through while typing (see sanitizeNumericInput). */
+export type NumericInputFilter = 'integer' | 'decimal';
+
 export type InputFieldProps = {
   /** When absent (or when `value` is provided), the component operates in controlled mode (no RHF). */
   name?: string;
@@ -46,6 +49,11 @@ export type InputFieldProps = {
     | "decimal"
     | "numeric"
     | undefined;
+  /**
+   * Keeps only what a number can hold while typing: `integer` digits, `decimal` digits and one decimal
+   * mark. Without it a stray letter reaches the form as `NaN` and the field cannot be erased.
+   */
+  numericFilter?: NumericInputFilter;
   onChange?: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
   hideLabel?: boolean;
   className?: string;

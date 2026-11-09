@@ -133,6 +133,7 @@ function VariantPriceField({
       placeholder={t("pricePlaceholder")}
       startIcon={<DollarSign />}
       inputMode="decimal"
+      numericFilter="decimal"
       className={`${fullWidth ? "w-full" : "w-40"} h-8`}
     />
   );
@@ -1038,6 +1039,7 @@ export function OptionsVariantsStep({
       startIcon={<Boxes />}
       //tooltip={t("variantStockTooltip")}
       inputMode="numeric"
+      numericFilter="integer"
       disabled={!variant.trackInventory || stockLocked}
       className={`${fullWidth ? "w-full" : "w-40"} h-8`}
       endIcon={
@@ -1425,6 +1427,7 @@ export function OptionsVariantsStep({
                   placeholder={t("pricePlaceholder")}
                   startIcon={<DollarSign />}
                   inputMode="decimal"
+                  numericFilter="decimal"
                   isRequired
                   autoFocus
                 />
@@ -1448,6 +1451,7 @@ export function OptionsVariantsStep({
                       placeholder="0"
                       startIcon={<Boxes />}
                       inputMode="numeric"
+                      numericFilter="integer"
                       disabled={tracksExpiry || !trackInventory}
                       tooltip={tracksExpiry ? t("stockExpiryManagedTooltip") : undefined}
                       endIcon={renderSimpleUnlimitedToggle()}
@@ -1622,6 +1626,7 @@ export function OptionsVariantsStep({
                       startIcon={<HardDrive />}
                       endText="MB"
                       inputMode="decimal"
+                      numericFilter="decimal"
                       onChange={(e) => handleDigitalChange("fileSize", e.target.value.trim() === "" ? 0 : Number(e.target.value))}
                     />
 
@@ -1631,6 +1636,7 @@ export function OptionsVariantsStep({
                       placeholder={tType("downloadLimitPlaceholder")}
                       startIcon={<Download />}
                       inputMode="numeric"
+                      numericFilter="integer"
                       description={tType("downloadLimitDescription")}
                       onChange={(e) => handleDigitalChange("downloadLimit", e.target.value.trim() === "" ? null : Number(e.target.value))}
                     />
@@ -2239,6 +2245,7 @@ export function OptionsVariantsStep({
                       placeholder="0"
                       startIcon={<Boxes />}
                       inputMode="numeric"
+                      numericFilter="integer"
                     />
                   </div>
 
