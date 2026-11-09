@@ -48,7 +48,8 @@ function buildFakeTx({ pendingOrder = false, anyOrder = false, blockingBatch = f
 
   const tx = {
     $executeRaw: async (...args: unknown[]) => {
-      record('$executeRaw', args);
+      const [sql] = args as [{ sql: string }];
+      record(sql.sql.includes('UPDATE product_variants') ? 'archiveVariants' : '$executeRaw', args);
       return 1;
     },
     $queryRaw: async (...args: unknown[]) => {
@@ -115,7 +116,7 @@ function names(calls: Call[]) {
 
 const WRITES = [
   'productBatch.deleteMany',
-  'productVariant.update',
+  'archiveVariants',
   'productVariant.delete',
   'inventoryMovement.createMany',
   'variantInventory.deleteMany',
@@ -194,10 +195,13 @@ describe('archiveOrDeleteVariantData', () => {
 
     expect(result).toBe('archived');
     expect(names(calls)).not.toContain('productBatch.deleteMany');
-    const update = calls.find((c) => c.name === 'productVariant.update');
-    const args = update?.args as { where: unknown; data: { deletedAt: unknown } };
-    expect(args.where).toEqual({ id: VARIANT_ID });
-    expect(args.data.deletedAt).toBeInstanceOf(Date);
+    // deletedAt, and the SKU freed: rewritten to <sku>~del~<id>, original kept in deleted_sku
+    const archive = calls.find((c) => c.name === 'archiveVariants');
+    const [sql] = archive?.args as [{ sql: string; values: unknown[] }];
+    expect(sql.sql).toContain('deleted_at = COALESCE(deleted_at, NOW())');
+    expect(sql.sql).toContain('deleted_sku = sku');
+    expect(sql.sql).toContain('deleted_sku IS NULL');
+    expect(sql.values).toEqual(['~del~', VARIANT_ID]);
   });
 
   it('with sales: takes every stock row with units to 0 (VARIANT_ARCHIVED adjustment), removes the rows, then archives', async () => {
@@ -223,7 +227,7 @@ describe('archiveOrDeleteVariantData', () => {
     expect(writes.map((w) => w.name)).toEqual([
       'inventoryMovement.createMany',
       'variantInventory.deleteMany',
-      'productVariant.update',
+      'archiveVariants',
     ]);
     expect(writes[0].args).toEqual({
       data: [

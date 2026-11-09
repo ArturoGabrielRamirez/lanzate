@@ -8,7 +8,10 @@
  * - otherwise every variant's stock goes to 0 (PRODUCT_DELETED adjustment per
  *   row with units), the rows go, and the product is archived;
  * - never sold: hard delete, the stock is left to the cascade;
- * - the product's variants are locked before anything is read.
+ * - the product row, then its variants, are locked before anything is read;
+ *   an already deleted product is NOT_FOUND;
+ * - archiving also archives every variant and frees its SKU (once, in SQL,
+ *   no second stock adjustment) and marks the product deleted (`deletedAt`).
  *
  * The function receives `tx`, so each test hands it a hand-built fake that
  * records every call in order.
@@ -23,6 +26,7 @@ import { archiveOrDeleteProductData } from '@/features/products/data/archive-or-
 const PRODUCT_ID = 'product-1';
 
 interface FakeOptions {
+  alreadyDeleted?: boolean;
   anyOrder?: boolean;
   pendingOrder?: boolean;
   blockingBatch?: boolean;
@@ -34,19 +38,27 @@ interface Call {
   args: unknown;
 }
 
-function buildFakeTx({ anyOrder = false, pendingOrder = false, blockingBatch = false, stockRows = [] }: FakeOptions) {
+function buildFakeTx({ alreadyDeleted = false, anyOrder = false, pendingOrder = false, blockingBatch = false, stockRows = [] }: FakeOptions) {
   const calls: Call[] = [];
   const record = (name: string, args: unknown) => calls.push({ name, args });
 
   const tx = {
     $queryRaw: async (...args: unknown[]) => {
       const [sql] = args as [{ sql: string }];
+      if (sql.sql.includes('FROM products')) {
+        record('$queryRaw(product)', args);
+        return [{ deleted_at: alreadyDeleted ? new Date() : null }];
+      }
       if (sql.sql.includes('FROM product_variants')) {
         record('$queryRaw(variants)', args);
         return [{ id: 'variant-a' }, { id: 'variant-b' }];
       }
       record('$queryRaw(stock)', args);
       return stockRows;
+    },
+    $executeRaw: async (...args: unknown[]) => {
+      record('archiveVariants', args);
+      return 2;
     },
     orderItem: {
       findFirst: async (args: { where: { order?: unknown } }) => {
@@ -99,17 +111,29 @@ async function rejectionOf(promise: Promise<unknown>): Promise<Error | null> {
 }
 
 const names = (calls: Call[]) => calls.map((c) => c.name);
-const WRITES = ['inventoryMovement.createMany', 'variantInventory.deleteMany', 'product.update', 'product.delete'];
+const WRITES = ['inventoryMovement.createMany', 'variantInventory.deleteMany', 'archiveVariants', 'product.update', 'product.delete'];
 
 describe('archiveOrDeleteProductData', () => {
-  it('locks the product variants (FOR UPDATE, by id) before any read', async () => {
+  it('locks the product row, then its variants (FOR UPDATE, by id), before any read', async () => {
     const { tx, calls } = buildFakeTx({});
     await archiveOrDeleteProductData(tx, PRODUCT_ID);
 
-    expect(calls[0].name).toBe('$queryRaw(variants)');
-    const [sql] = calls[0].args as [{ sql: string; values: unknown[] }];
+    expect(calls[0].name).toBe('$queryRaw(product)');
+    const [productSql] = calls[0].args as [{ sql: string; values: unknown[] }];
+    expect(productSql.sql).toContain('FOR UPDATE');
+    expect(productSql.values).toEqual([PRODUCT_ID]);
+    expect(calls[1].name).toBe('$queryRaw(variants)');
+    const [sql] = calls[1].args as [{ sql: string; values: unknown[] }];
     expect(sql.sql).toContain('ORDER BY id FOR UPDATE');
     expect(sql.values).toEqual([PRODUCT_ID]);
+  });
+
+  it('an already deleted product: NOT_FOUND, nothing written', async () => {
+    const { tx, calls } = buildFakeTx({ alreadyDeleted: true, anyOrder: true });
+    const error = await rejectionOf(archiveOrDeleteProductData(tx, PRODUCT_ID));
+
+    expect(error?.message).toBe(PRODUCT_ERROR_MESSAGES.NOT_FOUND);
+    expect(names(calls).some((n) => WRITES.includes(n))).toBe(false);
   });
 
   it('never sold: hard delete, the stock is left to the cascade', async () => {
@@ -165,7 +189,7 @@ describe('archiveOrDeleteProductData', () => {
     expect(sql.values).toEqual(['variant-a', 'variant-b']);
 
     const writes = calls.filter((c) => WRITES.includes(c.name));
-    expect(writes.map((w) => w.name)).toEqual(['inventoryMovement.createMany', 'variantInventory.deleteMany', 'product.update']);
+    expect(writes.map((w) => w.name)).toEqual(['inventoryMovement.createMany', 'variantInventory.deleteMany', 'archiveVariants', 'product.update']);
     expect(writes[0].args).toEqual({
       data: [{
         variantId: 'variant-a',
@@ -177,6 +201,17 @@ describe('archiveOrDeleteProductData', () => {
       }],
     });
     expect(writes[1].args).toEqual({ where: { variantId: { in: ['variant-a', 'variant-b'] } } });
-    expect(writes[2].args).toEqual({ where: { id: PRODUCT_ID }, data: { status: 'ARCHIVED' } });
+    // Every variant of the product archived with its SKU freed — a single SQL update, no second adjustment
+    const [archiveSql] = writes[2].args as [{ sql: string; values: unknown[] }];
+    expect(archiveSql.sql).toContain('product_id =');
+    expect(archiveSql.sql).toContain('deleted_sku = sku');
+    expect(archiveSql.sql).toContain('deleted_sku IS NULL');
+    expect(archiveSql.values).toEqual(['~del~', PRODUCT_ID]);
+    expect(names(calls).filter((n) => n === 'inventoryMovement.createMany')).toHaveLength(1);
+
+    const update = writes[3].args as { where: unknown; data: { status: string; deletedAt: unknown } };
+    expect(update.where).toEqual({ id: PRODUCT_ID });
+    expect(update.data.status).toBe('ARCHIVED');
+    expect(update.data.deletedAt).toBeInstanceOf(Date);
   });
 });
