@@ -65,7 +65,7 @@ Todo `inventoryMovement.create/createMany` y todo escritor de `variant_inventory
 | `clearVariantStockRowsData` | — | solo lo llaman los tres de arriba, que ya tienen las sucursales (JSDoc) |
 | Transferir (`transferInventoryData`, `…WithBatchesData`) | sucursales `FOR UPDATE` → variante → stock → lotes | sin cambio (ya cumple la regla) |
 | Cerrar sucursal (`deleteBranchService`, `transferMainAndDeleteBranchService`) | sucursales `FOR UPDATE` → stock → lotes | sin cambio (ya cumple) |
-| Crear producto, duplicar, crear con IA, lote inicial (`create-full-product`, `duplicate-full-product`, `create-product-from-ai`, `create-variant-initial-batch`) | filas nuevas de una variante nueva | sin cambio: nadie más tiene esas filas ni esa variante, no puede haber ciclo |
+| Crear producto, duplicar, crear con IA, lote inicial (`create-full-product`, `duplicate-full-product`, `create-product-from-ai`, `create-variant-initial-batch`) | filas nuevas de una variante nueva | sin cambio: nadie más tiene esas filas ni esa variante, no puede haber ciclo. *Desde [`sales-bajo-sale-branch-locks.md`](sales-bajo-sale-branch-locks.md), "Stock inicial" (2026-11-09): crear, duplicar y crear con IA toman las sucursales de la tienda `FOR KEY SHARE` al empezar y eligen entre las abiertas leídas bajo ese candado* |
 | `updateInventoryData` | una sola sentencia, sin transacción | sin cambio: una sentencia sola no forma ciclo; además `updateInventoryService` no tiene llamadores |
 | Extender una reserva (`extendOrderReservationService`) | stock → reservas → evento | sin cambio: no escribe stock ni nada que apunte a la sucursal |
 

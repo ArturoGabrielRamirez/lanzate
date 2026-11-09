@@ -1,6 +1,6 @@
 # Bajo (Lotes): la sucursal de la venta en `FOR KEY SHARE`, el retiro en otra sucursal en orden, y la sucursal releída al cargar un lote o ajustar stock
 
-**Estado: implementado (2026-11-09).** Ver "Lo que cambió al implementar".
+**Estado: implementado (2026-11-09).** Ver "Lo que cambió al implementar". El hallazgo que salió de acá (el stock inicial al crear, duplicar y con Lanzatito) también quedó implementado el mismo día: sección "Stock inicial".
 
 Auditoría: `sales-full-audit-2026-10-28.md`, sección "⚪ Bajos (resumen)" → "Lotes". Cierra juntos los tres ⏳ que quedaron al cerrar el orden de candados del stock ([`sales-bajo-stock-lock-order.md`](sales-bajo-stock-lock-order.md), "Fuera de alcance"):
 - **1059 — la venta con su sucursal en `FOR SHARE`** contra "Cambiar sucursal principal".
@@ -32,6 +32,10 @@ Aprobadas por el usuario antes de empezar:
 Una más, tomada al implementar (no estaba cubierta; ver "Todos los caminos revisados", cierre de tienda):
 
 4. **La venta toma primero la fila de la tienda, `FOR KEY SHARE`.** Sin esto, pasar la sucursal a `FOR KEY SHARE` abría un hueco nuevo contra "Cerrar tienda". Insertar la orden ya pedía ese mismo candado (clave foránea); solo se adelanta.
+
+Y una del hallazgo que salió de este cierre, aprobada por el usuario el mismo día (sección "Stock inicial"):
+
+5. **Crear un producto con stock o lote inicial, duplicarlo y Lanzatito toman todas las sucursales de la tienda `FOR KEY SHARE`, ordenadas por id, como primera consulta de su transacción, y deciden con las abiertas leídas bajo ese candado** (una sola consulta). Mismo patrón que la decisión 3. Un lote inicial pedido a una sucursal cerrada (o de otra tienda) rechaza con el mensaje de siempre, "Sucursal no encontrada." (`PRODUCT_ERROR_MESSAGES.BRANCH_NOT_FOUND`).
 
 ## Auditoría contra el código
 
@@ -72,7 +76,7 @@ Una más, tomada al implementar (no estaba cubierta; ver "Todos los caminos revi
 - Aprobar un reporte y resolver un reclamo: ya releen el lote y su sucursal bajo el candado (`lockBatchLocationData`, bajo 1054).
 - Transferir: toma las dos sucursales `FOR UPDATE` y mira `deletedAt` adentro (`transfer-inventory.data.ts:34-41`).
 - Cancelar y devolver: la sucursal de devolución se decide adentro (M12).
-- **Crear producto con stock o lote inicial, duplicar, crear con IA y el stock inicial del formulario de edición:** leen las sucursales abiertas **adentro** de la transacción pero sin candado (`create-full-product.data.ts:45-49` y `:152`, `duplicate-full-product.data.ts:101`, `create-product-from-ai.data.ts:63`). Un cierre que confirma entre esa lectura y el `INSERT` deja stock en la sucursal cerrada. Anotado como hallazgo nuevo (ver "Fuera de alcance").
+- **Crear producto con stock o lote inicial, duplicar, crear con IA y el stock inicial del formulario de edición:** leen las sucursales abiertas **adentro** de la transacción pero sin candado (`create-full-product.data.ts:45-49` y `:152`, `duplicate-full-product.data.ts:101`, `create-product-from-ai.data.ts:63`). Un cierre que confirma entre esa lectura y el `INSERT` deja stock en la sucursal cerrada. Anotado como hallazgo nuevo y cerrado el mismo día (decisión 5, sección "Stock inicial"; el formulario de edición ya estaba cubierto).
 
 ## Cambio
 
@@ -108,7 +112,7 @@ Unitarios con transacción falsa que anota cada consulta, sin base:
 
 ## Fuera de alcance
 
-- **Crear un producto con stock o lote inicial, duplicarlo, crearlo con IA o cargar stock inicial en el formulario de edición** en una sucursal que se cierra en ese mismo instante: leen las sucursales abiertas adentro de la transacción, pero sin candado. Anotado como hallazgo nuevo. Arreglo posible: tomar esas sucursales con `lockOpenBranchForStockData` (o `lockBranchesForStockData` y releer) antes de leerlas.
+- ~~**Crear un producto con stock o lote inicial, duplicarlo, crearlo con IA o cargar stock inicial en el formulario de edición** en una sucursal que se cierra en ese mismo instante.~~ *Resuelto el 2026-11-09: sección "Stock inicial" (el formulario de edición ya estaba cubierto).*
 - **La lectura de la sucursal afuera** en cargar un lote sigue respondiendo "Lote no encontrado" para una sucursal ya cerrada (`create-batch.service.ts:59-66`, `BATCH_NOT_FOUND`). Es lo de siempre; el mensaje nuevo solo sale si se cierra en el medio.
 - **Un `*.dbtest.ts` con la carrera real** contra Postgres: no hay `TEST_DATABASE_URL`; el orden lo fijan los unitarios.
 
@@ -119,3 +123,48 @@ Unitarios con transacción falsa que anota cada consulta, sin base:
 - **"Ajustar stock" reusa `BRANCH_NOT_FOUND`**; cargar un lote usa una clave nueva (`BATCH_BRANCH_CLOSED`), porque la de afuera (`BATCH_NOT_FOUND`, "Lote no encontrado") no dice qué pasó.
 - **Tests:** 7 nuevos en `sale-branch-locks.test.ts`, `create-batch-locks.test.ts` 8 → 10, `stock-writers-branch-lock.test.ts` 3 → 4. Los 13 de la lista de arriba siguen pasando.
 - **Manual:** sección SL de `pos-manual-test-plan.md`. Las trabas no se reproducen a mano: es una prueba de humo.
+
+---
+
+## Stock inicial (hallazgo del 2026-11-09, cerrado el mismo día)
+
+**Estado: implementado (2026-11-09).** Decisión 5. Auditoría: `sales-full-audit-2026-10-28.md`, sección Lotes, el hallazgo "crear un producto con stock o lote inicial…".
+
+### Auditoría contra el código
+
+| Lo que dice el hallazgo | Lo que había (2026-11-09, antes del cambio) | ¿Seguía? |
+|---|---|---|
+| Crear producto, lote inicial: lee las sucursales sin candado | `create-full-product.data.ts:45-49`: `tx.branch.count` con `deletedAt: null`, adentro de la transacción, sin candado | Sí |
+| Crear producto, stock inicial en la principal | `create-full-product.data.ts:152`: `tx.branch.findFirst({ isMain: true, deletedAt: null })` por variante, sin candado | Sí |
+| Duplicar | `duplicate-full-product.data.ts:101`: `tx.branch.findMany({ deletedAt: null })`, sin candado, después de crear el producto | Sí |
+| Lanzatito | `create-product-from-ai.data.ts:63`: `tx.branch.findFirst` (principal o la más vieja), sin candado, después de crear producto y variante | Sí |
+| Stock inicial del formulario de edición | `update-full-product.data.ts:70-72`: con `input.variants` toma **todas** las sucursales de la tienda con `lockStoreBranchesForStockData` antes de todo; la principal (`:328`) y las filas a restaurar (`:215`, `branch: { deletedAt: null }`) se leen después, en consultas nuevas (READ COMMITTED: ven el cierre que confirmó antes del candado, y ninguno puede confirmar después) | **No: ya estaba cubierto.** Sin cambio |
+
+### Todos los caminos revisados
+
+- **`createVariantInitialBatchData`** (lote inicial): crea el lote y la fila de stock en la sucursal ya validada; no toma candados propios. Con las sucursales tomadas al principio, cumple el orden sucursal → producto → variante → stock → lotes.
+- **Crear y Lanzatito** crean filas nuevas de un producto nuevo: nadie más las tiene; la sucursal es lo único compartido, y va primero.
+- **Duplicar** lee el original afuera de la transacción (sin cambio); solo toma las sucursales si el original tiene filas de stock que copiar.
+- **Cerrar sucursal** (`deleteBranchService`, `transferMainAndDeleteBranchService`) toma las sucursales `FOR UPDATE`: espera a la creación, o confirma antes y su sucursal se lee cerrada. **Cerrar tienda** archiva las sucursales con `FOR NO KEY UPDATE`, que no choca con `FOR KEY SHARE`: no cambia lo de antes.
+- **El `inventory` explícito de `createFullProductData`** (filas por `branchId` que manda el llamador; el formulario no lo usa, `map-form-state-to-action-input.ts` no lo arma) y el `set-explicit` de `update-full-product.data.ts`: no se validan contra sucursales abiertas ni contra la tienda, antes ni ahora. No es la carrera de este hallazgo; anotado aparte en el reporte.
+
+### Cambio
+
+1. **`features/stores/data/lock-branches-for-stock.data.ts`:** función nueva `lockOpenStoreBranchesForStockData(tx, storeId)`: `SELECT id, is_main, created_at, deleted_at FROM branches WHERE store_id = … ORDER BY id FOR KEY SHARE`; devuelve las abiertas (`{ id, isMain, createdAt }`).
+2. **`features/products/data/create-full-product.data.ts`:** paso 0, si hay lote inicial o stock inicial: el candado nuevo; un lote inicial a una sucursal que no está entre las abiertas → `BRANCH_NOT_FOUND`; la principal abierta sale de ahí y el `findFirst` por variante desaparece. Sin stock inicial no toma nada.
+3. **`features/products/data/duplicate-full-product.data.ts`:** el candado nuevo como paso 0 (antes de crear el producto), solo si alguna variante del original tiene filas de stock; reemplaza al `findMany` del paso 3.
+4. **`features/ai-assistant/data/create-product-from-ai.data.ts`:** el candado nuevo como paso 0; la sucursal es la principal abierta o, si no hay, la abierta más vieja (el mismo orden que el `findFirst` de antes, en memoria).
+5. **`update-full-product.data.ts`:** sin cambio (ver la tabla).
+
+Sin migración, sin mensajes nuevos.
+
+### Tests
+
+- **Nuevo `__tests__/features/products/initial-stock-branch-locks.test.ts`** (11), transacción falsa: crear con stock inicial → la primera consulta es el candado de las sucursales de la tienda y el stock va a la principal abierta; principal cerrada bajo el candado → sin fila; lote inicial → lote y stock en su sucursal; sucursal del lote cerrada o de otra tienda → `BRANCH_NOT_FOUND` sin nada escrito; sin stock inicial → sin candado; duplicar → candado primero y filas solo en las abiertas; original sin filas → sin candado; Lanzatito → principal abierta, la más vieja si la principal está cerrada, sin fila si no hay ninguna abierta.
+- **Siguen pasando:** `variant-store-id.test.ts`, `update-full-product-lock-order.test.ts`, `stock-writers-branch-lock.test.ts`, `sale-branch-locks.test.ts`, `create-batch-locks.test.ts`, `stock-lock-order.test.ts`, `archive-or-delete-product.test.ts`, `ai-tools.service.test.ts`, `create-product-form.test.ts`. No se corren los que escriben en la base de `.env` (`create-product-initial-batch.integration.test.ts`, `unlimited-stock-per-variant.integration.test.ts`) ni los `*.dbtest.ts`.
+
+### Lo que cambió al implementar
+
+- **Helper nuevo en vez de `lockOpenBranchForStockData`** (lo que sugería el hallazgo): ese toma una sucursal pedida; acá el camino elige entre todas las de la tienda, así que el candado es sobre todas y la lectura de las abiertas va en la misma consulta.
+- **El formulario de edición no se tocó:** ya tomaba todas las sucursales antes de leerlas (`lockStoreBranchesForStockData`, del orden de candados del stock).
+- **Manual:** SL.9-SL.12 en `pos-manual-test-plan.md`, también de humo.

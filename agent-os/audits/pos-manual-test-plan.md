@@ -1484,6 +1484,10 @@ Es una **prueba de humo**: las trabas duran milisegundos y no se reproducen a ma
 | SL.6 | Cargar un lote en una sucursal recién cerrada | Abrí "Nuevo lote" de "Yogur SL" eligiendo S2 (no guardes). En la otra pestaña cerrá S2 (transferí su stock a S1). Volvé y guardá el lote | Rechaza: si el cierre terminó antes de abrir el diálogo, "Lote no encontrado" (como siempre); si cae en el mismo instante que guardar, "Esta sucursal se cerró: no se le pueden cargar lotes." Ese segundo caso no se reproduce a mano. En ningún caso aparece un lote en S2 | |
 | SL.7 | Ajustar stock en una sucursal recién cerrada | Con una sucursal S3 de prueba con "Taza SL", abrí "Ajustar stock" en S3. Cerrá S3 desde la otra pestaña y después guardá el ajuste | Rechaza con "Sucursal no encontrada." y el stock de S3 no cambia | |
 | SL.8 | Si algo falla | Si alguna de las de arriba muestra un error técnico (no un mensaje de negocio), anotá cuál y el texto | No debería pasar. Si pasa, repetir funciona y no queda nada a medias | |
+| SL.9 | Crear un producto con stock inicial | Creá "Mate SL" (sin vencimiento) con 5 de stock y guardá | Se crea; las 5 unidades están en la sucursal principal (S1) | |
+| SL.10 | Lote inicial en una sucursal recién cerrada | Creá una sucursal de prueba S4. Empezá a crear "Queso SL" con control de vencimientos y el lote inicial en S4 (no guardes). En la otra pestaña cerrá S4. Volvé y guardá | Rechaza con "Sucursal no encontrada." y el producto no se crea. Elegí otra sucursal y guardá: se crea con el lote y el stock en esa sucursal | |
+| SL.11 | Duplicar con una sucursal cerrada | Duplicá "Taza SL" (tenía stock en S2, cerrada en SL.6) | La copia tiene filas de stock en 0 solo en las sucursales abiertas; ninguna en S2 | |
+| SL.12 | Lanzatito con stock | Pedile a Lanzatito "creá el producto Vaso SL a $500 con 4 de stock" | Se crea con las 4 unidades en la sucursal principal | |
 
 ---
 
