@@ -1320,6 +1320,24 @@ Detalle: `agent-os/audits/sales-bajo-archived-variant-stock.md`.
 | VA.18 | El SKU viejo se ve bien | Después de VA.16, abrí la venta vieja de esa variante, Vencimientos (si tenía lotes) y el historial de actividad | Muestran el SKU original; nunca aparece "~del~" | |
 | VA.19 | El escáner no encuentra una variante eliminada | Antes de eliminar una variante, poné un código de barras. Eliminala y escaneá ese código en el POS | No la encuentra (y si otra variante viva tiene el mismo código, aparece esa) | |
 
+## Auditoría 2026-10-28 · Bajo "producto con lotes" — Eliminar un producto sin ventas con lotes, y cargar un lote mientras se elimina
+
+Detalle: `agent-os/audits/sales-bajo-product-delete-lots-and-batch-lock.md`.
+
+**Qué se arregló:** eliminar un producto que nunca se vendió borraba sus lotes sin aviso, aunque tuvieran unidades o un reclamo al proveedor esperando crédito. Ahora no se elimina mientras alguno de sus lotes tenga unidades, un reclamo o un reporte pendiente (igual que una variante, o un producto con ventas). Además, cargar un lote espera a que termine de eliminarse el producto o la variante, y entonces lo rechaza en vez de dejar el lote en algo que nadie puede vender.
+
+**Preparación:** un producto **con** control de vencimientos, **sin** ventas, con un lote de 5 unidades en la sucursal. Para PB.5, dos pestañas abiertas en el mismo producto.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| PB.1 | Sin ventas y con unidades no se elimina | En la ficha del producto, "Eliminar producto" | Sale "No se puede eliminar este producto: tiene lotes con unidades o en revisión…". El producto y su lote siguen igual en la lista y en Vencimientos | |
+| PB.2 | Con el lote dado de baja, se elimina | En Vencimientos, "Reportar lote" → "Error de carga" → aprobalo. Repetí "Eliminar producto" | Se elimina. Ni el producto ni el lote aparecen en la lista, en Vencimientos ni en la campanita de alertas | |
+| PB.3 | Reclamo o reporte pendiente | En otro producto igual, reportá el lote como "Reclamo al proveedor" y aprobalo (queda esperando crédito); en un tercero, reportalo y **no** lo apruebes. "Eliminar producto" en cada uno | Los dos dan el mismo mensaje y no se eliminan | |
+| PB.4 | Borrado masivo | Si hay una pantalla que elimine varios productos a la vez (hoy no hay ninguna), elegí uno como el de PB.1 y otro sin lotes | Se elimina el que no tiene lotes y dice "1 no se pudo eliminar: tienen un pedido en curso o lotes con unidades o en revisión." | |
+| PB.5 | Cargar un lote en un producto que se acaba de eliminar | Con un producto con ventas y sus lotes en 0, abrí en una pestaña "Nuevo lote" en Vencimientos (sin guardar). En otra, eliminá el producto. Volvé a la primera y guardá el lote | Sale "Este producto o variante fue eliminado: no se le pueden cargar lotes." No aparece ningún lote nuevo (tampoco "sin variante") y el stock no cambia | |
+| PB.6 | Lo mismo con una variante | En un producto con dos variantes, abrí "Nuevo lote" para la variante B; en otra pestaña, eliminá B (con sus lotes en 0). Guardá el lote | Mismo mensaje; ningún lote nuevo | |
+| PB.7 | Cargar un lote normal sigue igual | "Nuevo lote" en una variante activa, y "Agregar lote" desde "Editar producto" | Se cargan y el stock de la sucursal sube lo mismo que el lote, como siempre | |
+
 ## Auditoría 2026-10-28 · Bajo "límites de cantidad y de líneas" — El servidor pone techo a cada venta
 
 Detalle: `agent-os/audits/sales-bajo-order-limits.md`.

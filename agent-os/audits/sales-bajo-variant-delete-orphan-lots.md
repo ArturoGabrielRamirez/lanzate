@@ -222,11 +222,11 @@ Nada más: los dos llamadores ya muestran el error traducido (el botón con `toa
 ## Fuera de alcance
 
 - **Los lotes sin variante que ya existen.** Se miran con la consulta de la decisión 3 y se resuelven aparte, cuando lo pidas.
-- **Borrar un producto entero con lotes** (se borran en cascada, con reclamos al proveedor pendientes incluidos) y **archivar un producto con lotes con unidades** (siguen en Vencimientos y alertas). Son el mismo problema a nivel producto; si querés, bajo aparte con la misma regla en `delete-product.service.ts` y `bulkDeleteProductsData`.
+- **Borrar un producto entero con lotes** (se borran en cascada, con reclamos al proveedor pendientes incluidos) y **archivar un producto con lotes con unidades** (siguen en Vencimientos y alertas). Son el mismo problema a nivel producto; si querés, bajo aparte con la misma regla en `delete-product.service.ts` y `bulkDeleteProductsData`. *El borrado: resuelto en [`sales-bajo-product-delete-lots-and-batch-lock.md`](sales-bajo-product-delete-lots-and-batch-lock.md) (2026-11-09). Archivar con lotes con unidades sigue abierto.*
 - **Que Vencimientos y las alertas ignoren lotes de productos o variantes archivados.** Con el bloqueo no se generan nuevos; filtrar los viejos escondería unidades sin resolverlas.
 - **Archivar una variante con stock sin lotes** (`VariantInventory` con unidades): queda stock inmóvil igual que con los lotes, pero no es de lotes. Hallazgo, no es este bajo. *Resuelto el 2026-11-09 en [`sales-bajo-archived-variant-stock.md`](sales-bajo-archived-variant-stock.md): archivar pone el stock en 0 con un ajuste.*
 - **El borrado se lleva el historial de stock** (`InventoryMovement` en cascada) y **saca la variante de los combos** (`BundleItem` en cascada) sin aviso. Comportamiento previo.
-- **`create-batch.service.ts` comprueba `deletedAt` sin candado** (un lote puede entrar justo después de archivar). Raro; no es este bajo.
+- **`create-batch.service.ts` comprueba `deletedAt` sin candado** (un lote puede entrar justo después de archivar). Raro; no es este bajo. *Resuelto en [`sales-bajo-product-delete-lots-and-batch-lock.md`](sales-bajo-product-delete-lots-and-batch-lock.md) (2026-11-09).*
 - **La estimación de costo del reporte usa otra variante cuando el lote no tiene variante.** Desaparece para los lotes nuevos con este cambio.
 
 ## Hallazgo aparte (no es de este bajo): `bun run test` corre tests que escriben en la base de `.env`

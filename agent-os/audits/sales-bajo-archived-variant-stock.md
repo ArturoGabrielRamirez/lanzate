@@ -130,7 +130,7 @@ El usuario sumó los tres casos que el plan dejaba fuera:
 | Cancelar / devolver (4 llamadores) | **Sí, repone** | No repone y lo anota (decisión 2) |
 | Reabrir un pedido cancelado (`reopen-cancelled-order.service.ts:62`) | Vuelve a reservar si hay stock disponible | Rechaza con `REOPEN_VARIANT_ARCHIVED` ("… ya no existe (la variante fue eliminada)…"), antes de tocar reservas (decisión 4) |
 | "Deshacer retiro/entrega" (`undo-order-handover.service.ts`) | No toca stock | Igual |
-| Crear lote (`create-batch.service.ts:65`) | No: exige `deletedAt: null` | Igual |
+| Crear lote (`create-batch.service.ts:65`) | No: exige `deletedAt: null` | Igual. *(2026-11-09: ahora lo re-chequea con candado `FOR KEY SHARE` sobre producto y variante, [`sales-bajo-product-delete-lots-and-batch-lock.md`](sales-bajo-product-delete-lots-and-batch-lock.md))* |
 | "Ajustar stock" (`adjust-inventory.service.ts`) | **Corrección (2026-11-09):** ya rechazaba una variante archivada, pero como "Variante no encontrada" (`get-inventory-adjust-context.data.ts:18` filtraba `deletedAt: null`), y sin re-chequear dentro de la transacción | Rechaza con `VARIANT_ARCHIVED` ("Esta variante fue eliminada…") y lo re-chequea en la transacción (decisión 4) |
 | "Transferir" (`transfer-inventory.service.ts`, `transfer-inventory.data.ts`) | **Sí**: `getVariantWithStoreData` no mira `deletedAt`. Con el stock en 0 fallaría por "stock insuficiente", con un mensaje que no explica nada | Rechaza con `VARIANT_ARCHIVED` y lo re-chequea en la transacción (decisión 4) |
 | `updateInventoryAction` (`update-inventory.service.ts`) | **Sí**: no mira `deletedAt`. Ninguna pantalla la usa hoy, pero es una acción del servidor | Rechaza con `VARIANT_ARCHIVED` |
