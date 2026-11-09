@@ -116,17 +116,40 @@ import { prisma } from '@/lib/prisma'
  * ─── Concurrency ──────────────────────────────────────────────────────────
  *
  * - SET LOCAL lock_timeout = '10s' prevents indefinite waits on row locks.
- * - The branch row is read with FOR SHARE, not a plain SELECT — it has to
+ * - First the store row, FOR KEY SHARE: closing the store (deleteStoreService,
+ *   forceCloseAbandonedStoresService) takes it FOR UPDATE, checks for open
+ *   orders and then archives the branches. A sale already past this point
+ *   makes the close wait and then see its order; a close already past it
+ *   makes the sale wait here, holding nothing, and then read its branch
+ *   archived. Inserting the order asks for the same lock anyway (its foreign
+ *   key), only later.
+ * - Then the branch rows, FOR KEY SHARE, not a plain SELECT — they have to
  *   contend with deleteBranchService/transferMainAndDeleteBranchService's
  *   FOR UPDATE on the same row, closing the race where a branch gets
  *   archived in the instant between those services' open-orders check and
  *   their deletedAt write (docs/account-store-branch-lifecycle.md §3.2).
+ *   KEY SHARE and not SHARE (sales-bajo-sale-branch-locks.md): it waits for a
+ *   close or a stock transfer (FOR UPDATE) all the same, but not for an edit
+ *   of the branch or "Cambiar sucursal principal" (FOR NO KEY UPDATE); with
+ *   SHARE that last one (store FOR UPDATE → branch update) against the order
+ *   insert (branch held → store) could deadlock. An edit of the branch
+ *   (shipping rates, pickup) no longer waits for a sale: the sale uses the
+ *   values committed when it read them.
+ * - A POS pickup at another branch (M3) locks both branches in that same
+ *   query, sorted by id — the order a stock transfer between them, or closing
+ *   one into the other, takes them in — and only then checks the pickup
+ *   branch. It used to take the pickup branch last (the fulfillment's foreign
+ *   key), after locking its stock rows: the opposite order. This is the branch
+ *   step of the stock lock order (lockBranchesForStockData,
+ *   sales-bajo-stock-lock-order.md): deductOrderStockData's own branch lock
+ *   later doesn't wait.
  * - variantIds are sorted alphabetically before locking in addOrderPaymentData
  *   to prevent deadlocks on concurrent transactions touching the same variants.
  * - saleNumber is taken INSIDE the transaction (M31, getNextSaleNumberData):
  *   an advisory lock per store makes concurrent sales of a store number
  *   themselves one at a time, from step 5 to commit. Locks are always taken
- *   in the same order (branch FOR SHARE → store → variants). Before, the
+ *   in the same order (store row FOR KEY SHARE → branches FOR KEY SHARE →
+ *   sale number → variants). Before, the
  *   number came from outside and a collision re-ran the whole sale,
  *   MercadoPago call included. The duplicates that can still happen
  *   (clientReferenceId, mpPaymentId) are told apart by withOrderReplayGuard.
@@ -152,7 +175,11 @@ export async function createOrderTransaction({
   const committed = await prisma.$transaction(async (tx: PrismaTransactionClient) => {
     await tx.$executeRaw`SET LOCAL lock_timeout = '10s'`
 
-    // FOR SHARE (not a plain SELECT) so this participates in the same lock
+    // The store first: a store close in progress makes the sale wait here,
+    // holding nothing, and then it reads its branch archived (see Concurrency)
+    await tx.$queryRaw(Prisma.sql`SELECT id FROM "stores" WHERE id = ${storeId} FOR KEY SHARE`)
+
+    // FOR KEY SHARE (not a plain SELECT) so this participates in the same lock
     // protocol as deleteBranchService/transferMainAndDeleteBranchService's
     // FOR UPDATE on the same row — whichever transaction gets there first
     // makes the other wait instead of both reading a stale pre-commit state.
@@ -160,10 +187,16 @@ export async function createOrderTransaction({
     // between that service's open-orders check and its deletedAt write — a
     // plain SELECT never blocks on another transaction's row lock under
     // Postgres MVCC, so the two sides would just race past each other.
+    // KEY SHARE, not SHARE: editing the branch or "Cambiar sucursal principal"
+    // don't wait for the sale (sales-bajo-sale-branch-locks.md). A pickup at
+    // another branch (M3) is locked in this same query, both sorted by id,
+    // before any stock row — the order a transfer between them takes.
+    const otherPickupBranchId =
+      orderInput.pickupBranchId && orderInput.pickupBranchId !== branchId ? orderInput.pickupBranchId : null
+    const branchIdsToLock = (otherPickupBranchId ? [branchId, otherPickupBranchId] : [branchId]).sort()
     const lockedBranches = await tx.$queryRaw<
       {
         id: string
-        storeId: string
         deletedAt: Date | null
         supportsDelivery: boolean
         supportsPickup: boolean
@@ -171,15 +204,16 @@ export async function createOrderTransaction({
         deliveryFreeAbove: Prisma.Decimal | null
       }[]
     >(Prisma.sql`
-      SELECT id, store_id AS "storeId", deleted_at AS "deletedAt", supports_delivery AS "supportsDelivery", supports_pickup AS "supportsPickup",
+      SELECT id, deleted_at AS "deletedAt", supports_delivery AS "supportsDelivery", supports_pickup AS "supportsPickup",
              delivery_flat_rate AS "deliveryFlatRate", delivery_free_above AS "deliveryFreeAbove"
       FROM "branches"
-      WHERE id = ${branchId}
-      FOR SHARE
+      WHERE id IN (${Prisma.join(branchIdsToLock)}) AND store_id = ${storeId}
+      ORDER BY id
+      FOR KEY SHARE
     `)
-    const branch = lockedBranches[0] ?? null
+    const branch = lockedBranches.find((locked) => locked.id === branchId) ?? null
 
-    if (!branch || branch.deletedAt || branch.storeId !== storeId) {
+    if (!branch || branch.deletedAt) {
       throw new Error(channel === 'STOREFRONT' ? GUEST_ORDER_ERROR_MESSAGES.BRANCH_NOT_FOUND : ORDER_ERROR_MESSAGES.NOT_FOUND)
     }
 
@@ -223,11 +257,13 @@ export async function createOrderTransaction({
     }
 
     // Pickup at another branch (M3): the stock leaves from there and the sale
-    // waits for the pickup. Offline, a pickup branch archived (or no longer
-    // taking pickups) meanwhile falls back to this branch: it was charged.
+    // waits for the pickup. Checked only now, with the branch already locked
+    // above: a close can't land between this check and the fulfillment.
+    // Offline, a pickup branch archived (or no longer taking pickups)
+    // meanwhile falls back to this branch: it was charged.
     let pickupBranchId: string | undefined
-    if (fulfillmentType === 'PICKUP' && orderInput.pickupBranchId && orderInput.pickupBranchId !== branchId) {
-      pickupBranchId = (await findPickupBranchData(tx, orderInput.pickupBranchId, storeId)) ?? undefined
+    if (fulfillmentType === 'PICKUP' && otherPickupBranchId) {
+      pickupBranchId = (await findPickupBranchData(tx, otherPickupBranchId, storeId)) ?? undefined
       if (!pickupBranchId) {
         if (!moment.offline) throw new PosOrderError(ORDER_ERROR_MESSAGES.PICKUP_BRANCH_INVALID)
         warnings.push({ code: 'PICKUP_BRANCH_UNAVAILABLE' })

@@ -44,7 +44,7 @@ import { prisma } from '@/lib/prisma';
  * it, a new POS sale could be created at this branch in the instant between
  * that check and the deletedAt write below, since a plain SELECT on the
  * other side never blocks on this transaction's lock under Postgres MVCC.
- * createPosOrderTransaction reads the same row with FOR SHARE so the two
+ * createOrderTransaction reads the same row with FOR KEY SHARE so the two
  * sides actually contend instead of racing past each other.
  *
  * When stockResolution is a transfer, the destination branch is locked

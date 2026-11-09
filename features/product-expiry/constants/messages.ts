@@ -30,6 +30,7 @@ export const PRODUCT_EXPIRY_ERROR_MESSAGES = {
   BATCH_ALREADY_APPROVED: 'errors.productExpiry.batchAlreadyApproved',
   BATCH_ALREADY_REPORTED: 'errors.productExpiry.batchAlreadyReported',
   BATCH_BRANCH_ARCHIVED: 'errors.productExpiry.batchBranchArchived',
+  BATCH_BRANCH_CLOSED: 'errors.productExpiry.batchBranchClosed',
   BATCH_TARGET_DELETED: 'errors.productExpiry.batchTargetDeleted',
   BATCH_MOVED_MEANWHILE: 'errors.productExpiry.batchMovedMeanwhile',
   BATCH_NOT_ON_HOLD: 'errors.productExpiry.batchNotOnHold',

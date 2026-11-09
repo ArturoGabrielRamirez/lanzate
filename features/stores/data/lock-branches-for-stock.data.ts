@@ -31,6 +31,11 @@ import type { PrismaTransactionClient } from '@/features/global/types';
  * its FK) would become a new cycle. And while it is held a close can't start,
  * so a lot can't change branch until this transaction ends.
  *
+ * A new sale (createOrderTransaction) takes its branch — and, for a POS
+ * pickup at another branch, both, sorted by id — with the same FOR KEY SHARE
+ * at its start, in its own query that also reads the branch's fields
+ * (sales-bajo-sale-branch-locks.md).
+ *
  * Locks taken BEFORE the branch are only safe in FOR KEY SHARE mode on rows no
  * branch-FOR-UPDATE holder locks FOR UPDATE (the restock's variant lock, an
  * order row): neither transferring nor closing waits on those.
@@ -48,6 +53,24 @@ export async function lockBranchesForStockData(
   await tx.$queryRaw(Prisma.sql`
     SELECT id FROM branches WHERE id IN (${Prisma.join(ids)}) ORDER BY id FOR KEY SHARE
   `);
+}
+
+/**
+ * Same lock on one branch, and whether it is still open. For a stock writer
+ * that checked the branch outside its transaction (loading a lot, "Ajustar
+ * stock"): a close that committed between that read and this lock left it
+ * archived, and the units would land where nobody sees or sells them. Read
+ * under the lock, so once this says open, no close can start until the
+ * transaction ends (sales-bajo-sale-branch-locks.md).
+ */
+export async function lockOpenBranchForStockData(
+  tx: PrismaTransactionClient,
+  branchId: string,
+): Promise<boolean> {
+  const rows = await tx.$queryRaw<{ deleted_at: Date | null }[]>(Prisma.sql`
+    SELECT deleted_at FROM branches WHERE id = ${branchId} FOR KEY SHARE
+  `);
+  return rows.length > 0 && rows[0].deleted_at === null;
 }
 
 /**

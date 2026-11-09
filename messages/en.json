@@ -1001,6 +1001,7 @@
       "adjustmentNotFound": "No pending report found for this batch. Use 'Report for review' first to request the adjustment.",
       "batchAlreadyApproved": "This adjustment has already been approved",
       "batchBranchArchived": "Can't approve this adjustment: the batch's branch has been archived",
+      "batchBranchClosed": "This branch was closed: batches can't be added to it.",
       "batchTargetDeleted": "This product or variant was deleted: batches can't be added to it.",
       "batchMovedMeanwhile": "The batch changed while you were working on it (its branch was closed or it moved to another one). Try again.",
       "batchNotOnHold": "This batch doesn't have a pending supplier credit hold",

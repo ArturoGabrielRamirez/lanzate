@@ -16,7 +16,9 @@
  * variant deleted and rejects — or waits for the lot and then sees it (and
  * blocks, since the lot has units). A lot never lands without a variant. The
  * branch goes first like in every stock writer: a transfer or a branch close
- * at the same instant can't deadlock with it.
+ * at the same instant can't deadlock with it. Under that lock the branch is
+ * read again: closed in the meantime → BATCH_BRANCH_CLOSED
+ * (sales-bajo-sale-branch-locks.md).
  */
 
 import { Prisma } from '@prisma/client';
@@ -31,7 +33,7 @@ import { createBatchData } from '@/features/product-expiry/data/create-batch.dat
 import { lockBatchStockRowData } from '@/features/product-expiry/data/lock-batch-stock-row.data';
 import type { CreateBatchServiceInput, ProductBatchWithStatus } from '@/features/product-expiry/types';
 import { deriveExpiryStatus } from '@/features/product-expiry/utils/derive-expiry-status';
-import { lockBranchesForStockData } from '@/features/stores/data/lock-branches-for-stock.data';
+import { lockOpenBranchForStockData } from '@/features/stores/data/lock-branches-for-stock.data';
 
 export async function createBatchService(
   input: CreateBatchServiceInput,
@@ -76,7 +78,12 @@ export async function createBatchService(
     DEFAULT_EXPIRY_THRESHOLD_DAYS;
 
   const batch = await prisma.$transaction(async (tx: PrismaTransactionClient) => {
-    await lockBranchesForStockData(tx, [input.branchId]);
+    // The branch was found open above; re-checked under its lock: a close that
+    // committed in between would leave the lot (and its stock) where nobody
+    // sees or sells it
+    if (!(await lockOpenBranchForStockData(tx, input.branchId))) {
+      throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.BATCH_BRANCH_CLOSED);
+    }
 
     // Re-checked under lock: the read above found it in this store, so a row
     // gone or marked deleted now means it was deleted in the meantime
