@@ -118,7 +118,7 @@ export async function ProductDetailsCard({
       metaLabel={t(PRODUCT_DETAIL_MESSAGES.TOTAL_STOCK)}
       metaValue={
         simpleVariant ? (
-          <VariantStockAdjust variant={simpleVariant} storeId={product.storeId} subdomain={subdomain} productId={product.id} canManageStock={canManageStock}>
+          <VariantStockAdjust variant={simpleVariant} storeId={product.storeId} subdomain={subdomain} productId={product.id} canManageStock={canManageStock} canEdit={canEdit} explainLocked unlimitedSection={PRODUCT_FORM_STEPS.CONFIGURATIONS}>
             <span>{totalStockText}</span>
           </VariantStockAdjust>
         ) : (

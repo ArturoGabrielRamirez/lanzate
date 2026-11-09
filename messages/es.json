@@ -5251,6 +5251,16 @@
       "addTagButton": "Agregar etiqueta",
       "addCategoryButton": "Agregar categoría"
     },
+    "lockedEdit": {
+      "close": "Cerrar",
+      "startCounting": "Ir a editar y contar stock",
+      "stockUnlimitedTitle": "Stock ilimitado",
+      "stockUnlimitedDescription": "Este stock es ilimitado: no lleva cantidad, por eso no se puede sumar ni restar. Para empezar a contarlo, activá el control de stock en el formulario del producto.",
+      "stockNoPermissionTitle": "No podés ajustar el stock",
+      "stockNoPermissionDescription": "Tu rol no tiene permiso para manejar el stock. Pedile al dueño de la tienda que te lo habilite.",
+      "priceNoPermissionTitle": "No podés editar el precio",
+      "priceNoPermissionDescription": "Tu rol no tiene permiso para editar productos. Pedile al dueño de la tienda que te lo habilite."
+    },
     "stockAdjust": {
       "edit": "Ajustar stock",
       "title": "Ajustar stock",

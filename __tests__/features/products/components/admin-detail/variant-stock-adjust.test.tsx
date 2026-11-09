@@ -67,6 +67,48 @@ describe('VariantStockAdjust', () => {
     expect(screen.queryByRole('button', { name: 'Ajustar stock' })).toBeNull();
   });
 
+  describe('explainLocked (the product detail)', () => {
+    function renderLocked(variant: typeof baseVariant, canManageStock: boolean, canEdit: boolean) {
+      return render(
+        <VariantStockAdjust variant={variant} storeId="store-1" subdomain="shop" productId="p1" canManageStock={canManageStock} canEdit={canEdit} explainLocked>
+          <span>Ilimitado</span>
+        </VariantStockAdjust>,
+      );
+    }
+
+    it('an unlimited variant gets a grey pencil that explains it and offers to start counting', async () => {
+      renderLocked({ ...baseVariant, isStockTracked: false }, true, true);
+      fireEvent.click(screen.getByRole('button', { name: 'Stock ilimitado' }));
+
+      expect(await screen.findByText(/no lleva cantidad/)).toBeDefined();
+      expect(screen.getByRole('button', { name: 'Ir a editar y contar stock' })).toBeDefined();
+      expect(screen.queryByRole('button', { name: 'Guardar ajuste' })).toBeNull();
+    });
+
+    it('an unlimited variant only explains when the user cannot edit products', async () => {
+      renderLocked({ ...baseVariant, isStockTracked: false }, true, false);
+      fireEvent.click(screen.getByRole('button', { name: 'Stock ilimitado' }));
+
+      expect(await screen.findByText(/no lleva cantidad/)).toBeDefined();
+      expect(screen.queryByRole('button', { name: 'Ir a editar y contar stock' })).toBeNull();
+    });
+
+    it('without permission over stock it explains and offers nothing', async () => {
+      renderLocked(baseVariant, false, true);
+      fireEvent.click(screen.getByRole('button', { name: 'No podés ajustar el stock' }));
+
+      expect(await screen.findByText(/no tiene permiso para manejar el stock/)).toBeDefined();
+      expect(screen.queryByRole('button', { name: 'Ir a editar y contar stock' })).toBeNull();
+    });
+
+    it('a counted variant keeps the normal pencil', () => {
+      renderLocked(baseVariant, true, true);
+
+      expect(screen.getByRole('button', { name: 'Ajustar stock' })).toBeDefined();
+      expect(screen.queryByRole('button', { name: 'Stock ilimitado' })).toBeNull();
+    });
+  });
+
   it('for a product that tracks expiry, explains and leads to its batches tab', async () => {
     renderAdjust({ ...baseVariant, tracksExpiry: true });
     fireEvent.click(screen.getByRole('button', { name: 'Ajustar stock' }));

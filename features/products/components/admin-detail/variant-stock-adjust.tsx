@@ -5,8 +5,9 @@ import { useTranslations } from "next-intl";
 
 import { Button } from "@/features/global/components/button/button";
 import { PopoverDrawer } from "@/features/global/components/popover-drawer/popover-drawer";
+import { LockedEditPencil } from "@/features/products/components/admin-detail/locked-edit-pencil";
 import { StockAdjustForm } from "@/features/products/components/admin-detail/stock-adjust-form";
-import { PRODUCT_DETAIL_TAB_PARAM, PRODUCT_DETAIL_TABS } from "@/features/products/constants";
+import { PRODUCT_DETAIL_TAB_PARAM, PRODUCT_DETAIL_TABS, PRODUCT_FORM_STEPS } from "@/features/products/constants";
 import type { VariantStockAdjustProps } from "@/features/products/types/variant-stock-adjust.types";
 import { Link } from "@/i18n/navigation";
 
@@ -18,13 +19,51 @@ import { Link } from "@/i18n/navigation";
  * - If the product tracks expiry, its stock moves only through batches: the pencil does not
  *   adjust, it explains it and leads to the batches tab of the product.
  */
-export function VariantStockAdjust({ variant, storeId, subdomain, productId, canManageStock, children }: VariantStockAdjustProps) {
+export function VariantStockAdjust({
+  variant,
+  storeId,
+  subdomain,
+  productId,
+  canManageStock,
+  explainLocked = false,
+  canEdit = false,
+  unlimitedSection = PRODUCT_FORM_STEPS.OPTIONS_VARIANTS,
+  children,
+}: VariantStockAdjustProps) {
   const t = useTranslations("products.stockAdjust");
+  const tLocked = useTranslations("products.lockedEdit");
   // The names of the buttons of the batches tab come from its own messages, so the text here
   // cannot say a button the tab no longer has
   const tBatches = useTranslations("store.productExpiry");
 
-  if (!canManageStock || !variant.isStockTracked) return <>{children}</>;
+  if (!canManageStock || !variant.isStockTracked) {
+    if (!explainLocked) return <>{children}</>;
+
+    // Unlimited: there is no quantity to adjust, and whoever can edit the product can start counting
+    // it from the form. Otherwise (no permission over stock) there is nothing to offer, only to explain.
+    const unlimited = !variant.isStockTracked;
+    return (
+      <span className="inline-flex items-center gap-1">
+        {children}
+        <LockedEditPencil
+          title={tLocked(unlimited ? "stockUnlimitedTitle" : "stockNoPermissionTitle")}
+          description={tLocked(unlimited ? "stockUnlimitedDescription" : "stockNoPermissionDescription")}
+          action={
+            unlimited && canEdit
+              ? {
+                  label: tLocked("startCounting"),
+                  productId,
+                  storeId,
+                  subdomain,
+                  canManageStock,
+                  section: unlimitedSection,
+                }
+              : undefined
+          }
+        />
+      </span>
+    );
+  }
 
   // `title`, not `tooltip`: a Button with `tooltip` cannot be the trigger of a panel
   const pencil = (
