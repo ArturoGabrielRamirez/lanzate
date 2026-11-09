@@ -1816,8 +1816,9 @@
         },
         "employees": {
           "sectionTitle": "Empleados",
-          "placeholderName": "Empleados no configurados",
-          "placeholderDescription": "La gestión de empleados todavía no está implementada."
+          "infoTitle": "Empleados de toda la tienda",
+          "infoDescription": "Los empleados no se asignan a una sucursal: cada uno puede trabajar en cualquiera y rotar entre ellas.",
+          "viewEmployees": "Ver empleados"
         },
         "history": {
           "sectionTitle": "Historial de la sucursal",

@@ -32,6 +32,11 @@ mock.module('next-intl/server', () => ({
   }),
 }));
 
+let canManageEmployees = true;
+mock.module('@/features/employees/services/get-can-manage-employees.service', () => ({
+  getCanManageEmployeesService: async () => canManageEmployees,
+}));
+
 mock.module('@/features/stores/components/branch-edit-trigger', () => ({
   BranchEditTrigger: () => <button type="button">Edit</button>,
 }));
@@ -157,15 +162,21 @@ describe('branch detail cards', () => {
     expect(html).toContain('store.branches.detail.location.noAddressOverlay');
   });
 
-  it('renders the employees placeholder as ghost content', async () => {
-    const { BranchEmployeesPlaceholderCard } = await import(
-      '@/features/stores/components/branch-employees-placeholder-card'
+  it('renders the employees card as information, with the link only for who can manage employees', async () => {
+    const { BranchEmployeesInfoCard } = await import(
+      '@/features/stores/components/branch-employees-info-card'
     );
 
-    const element = await BranchEmployeesPlaceholderCard();
-    const html = renderToStaticMarkup(element);
+    canManageEmployees = true;
+    const withLink = renderToStaticMarkup(await BranchEmployeesInfoCard({ subdomain: 'shop' }));
+    expect(withLink).toContain('store.branches.detail.employees.infoTitle');
+    expect(withLink).toContain('store.branches.detail.employees.infoDescription');
+    expect(withLink).toContain('href="/stores/shop/operations/employees"');
+    expect(withLink).not.toContain('placeholderName');
 
-    expect(html).toContain('store.branches.detail.employees.placeholderName');
-    expect(html).toContain('data-slot="item"');
+    canManageEmployees = false;
+    const withoutLink = renderToStaticMarkup(await BranchEmployeesInfoCard({ subdomain: 'shop' }));
+    expect(withoutLink).toContain('store.branches.detail.employees.infoTitle');
+    expect(withoutLink).not.toContain('operations/employees');
   });
 });
