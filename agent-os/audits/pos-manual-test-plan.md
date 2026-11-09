@@ -1340,6 +1340,25 @@ Detalle: `agent-os/audits/sales-bajo-variant-hard-delete-history.md`.
 | HD.8 | La última variante no avisa | En un producto con una sola variante con atributos, que esté en una promo, tocá eliminar | Ofrece "Convertir a simple", sin aviso de promo (la variante no se borra) | |
 | HD.9 | Desde "Editar producto" | En otro producto, ajustá el stock de una variante y después sacala en "Editar producto" y guardá | Se guarda; la variante desaparece y su stock deja de contar en las sucursales (se archivó, no se borró) | |
 
+## Auditoría 2026-10-28 · Bajo "SKU único por tienda" — Dos tiendas pueden usar el mismo SKU
+
+Detalle: `agent-os/audits/sales-bajo-sku-per-store.md`.
+
+**Qué se arregló:** el SKU era único en toda la plataforma: si otra tienda ya usaba `REMERA-M`, no lo podías cargar y te decía "Ya existe un registro con este sku" sin que pudieras ver de quién. Ahora el SKU es único **dentro de cada tienda**.
+
+**Preparación:** dos tiendas tuyas (A y B), cada una con su sucursal principal. En la tienda A, un producto "Remera SK" con SKU `SK-REMERA`.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| SK.1 | Mismo SKU en otra tienda | En la tienda B, creá un producto simple con SKU `SK-REMERA` | Se crea sin error | |
+| SK.2 | Repetido en la misma tienda | En la tienda A, creá otro producto con SKU `SK-REMERA` | No se crea; dice "Ya existe una variante con este SKU en tu tienda" (no "store_id" ni "sku") | |
+| SK.3 | Repetido al editar | En la tienda A, en otro producto, cambiá el SKU de una variante a `SK-REMERA` (desde "Editar producto" y desde "Editar variante") | Las dos veces dice el mismo mensaje y no guarda | |
+| SK.4 | Variante con atributos | En la tienda B, creá un producto con dos variantes y poné a una el SKU `SK-REMERA-AZUL`; en la tienda A, otro con el mismo SKU | Las dos se crean | |
+| SK.5 | Duplicar | En la tienda A, "Duplicar" la Remera SK | Se crea la copia con `SK-REMERA-copia`. Duplicarla otra vez da el mensaje de SKU repetido (la copia ya existe), igual que antes | |
+| SK.6 | Archivar libera el SKU en la tienda | En la tienda A, vendé la Remera SK, eliminala (se archiva) y creá un producto nuevo con `SK-REMERA` | Se crea. La venta vieja sigue mostrando `SK-REMERA` | |
+| SK.7 | Buscar y escanear | En la tienda A, buscá `SK-REMERA` en la lista de productos y en el POS; si tiene código de barras, escanealo | Aparece solo el de la tienda A, nunca el de la tienda B | |
+| SK.8 | Lanzatito | En la tienda B, pedile a Lanzatito que cree un producto | Se crea con su SKU automático | |
+
 ## Auditoría 2026-10-28 · Bajo "producto con lotes" — Eliminar un producto sin ventas con lotes, y cargar un lote mientras se elimina
 
 Detalle: `agent-os/audits/sales-bajo-product-delete-lots-and-batch-lock.md`.
