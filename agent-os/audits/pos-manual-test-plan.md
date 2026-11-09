@@ -1312,6 +1312,13 @@ Detalle: `agent-os/audits/sales-bajo-archived-variant-stock.md`.
 | VA.10 | Con un pedido en curso no se elimina | Producto con una seña o un pedido de la tienda sin cobrar. "Eliminar producto" | Sale "No se puede eliminar este producto: todavía tiene un pedido en curso…". Nada cambia | |
 | VA.11 | Con lotes con unidades no se elimina | Producto **con** vencimiento, con una venta y un lote con unidades. "Eliminar producto" | Sale "No se puede eliminar este producto: tiene lotes con unidades o en revisión…". Dalo de baja (como en VL.2) y repetí: se elimina | |
 | VA.12 | Archivar desde el estado no toca el stock | En otro producto con stock, cambiá el estado a "Archivado" desde "Editar producto" (o el selector de estado). Después volvé a "Activo" | El stock sigue igual en todo momento | |
+| VA.13 | Un producto eliminado no aparece en ningún lado | Eliminá un producto con ventas (como en VA.9). Buscalo en la lista de productos con el filtro "Archivados", por nombre y por SKU, en el POS y en la tienda | No aparece en ninguna parte. Si abrís su dirección vieja del panel, da "no encontrado" | |
+| VA.14 | Devolver una venta de un producto eliminado | En una venta de ese producto, devolvé su línea con "volver al stock" | La devolución se hace, el stock no cambia y el pedido muestra "… no volvió al stock porque la variante fue eliminada". En el detalle del pedido la línea muestra su nombre y SKU de siempre, sin link | |
+| VA.15 | Reactivar un pedido de un producto eliminado | Con un pedido cancelado (sin cobrar) de un producto, eliminá el producto y tocá "Reactivar pedido" | Sale "No se puede reactivar este pedido: … ya no existe…" | |
+| VA.16 | El SKU de una variante eliminada se puede reusar | Eliminá una variante con ventas (anotá su SKU). Creá una variante nueva (en otro producto o en el mismo) con ese SKU | Se guarda sin error | |
+| VA.17 | Lo mismo con un producto eliminado | Eliminá un producto con ventas y creá otro producto con el mismo SKU que tenía | Se guarda sin error | |
+| VA.18 | El SKU viejo se ve bien | Después de VA.16, abrí la venta vieja de esa variante, Vencimientos (si tenía lotes) y el historial de actividad | Muestran el SKU original; nunca aparece "~del~" | |
+| VA.19 | El escáner no encuentra una variante eliminada | Antes de eliminar una variante, poné un código de barras. Eliminala y escaneá ese código en el POS | No la encuentra (y si otra variante viva tiene el mismo código, aparece esa) | |
 
 ## Auditoría 2026-10-28 · Bajo "límites de cantidad y de líneas" — El servidor pone techo a cada venta
 
