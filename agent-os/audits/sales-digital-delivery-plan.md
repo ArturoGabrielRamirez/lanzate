@@ -1,6 +1,6 @@
 # Entrega de productos digitales — plan técnico
 
-**Estado: fases 1 a 6 hechas (2026-11-08); fase 7 pendiente.** Diseño cerrado en [`sales-digital-delivery-design.md`](sales-digital-delivery-design.md): este documento dice cómo se construye.
+**Estado: las 7 fases hechas (2026-11-08). Falta la prueba manual (sección DG de `pos-manual-test-plan.md`) y correr los `*.dbtest.ts` cuando haya base de pruebas.** Diseño cerrado en [`sales-digital-delivery-design.md`](sales-digital-delivery-design.md): este documento dice cómo se construye.
 
 > Antes de implementar cada fase, volvé a leer los archivos citados: otras sesiones trabajan en este mismo checkout y los números de línea se mueven.
 
@@ -207,7 +207,14 @@ Todo en `createOrderTransaction` y lo que llama, así vale para el POS (también
 - Entrega digital en el detalle del pedido (`order-detail-fulfillment.tsx`, `fulfillment-action-buttons.tsx`): cada producto con "N de M descargas" (o "N descargas"), "Revocado" si corresponde, y el estado del email.
 - **"Reenviar link"** (acción nueva, permiso `can_update_orders`): diálogo con el email del pedido, editable. Si se cambia, se guarda en `Order.customerEmail` con un evento en el historial. Manda el email con los grants vivos (aunque ya tengan `emailSentAt`).
 
-### Fase 7 — Tests, traducciones y documentos
+### Fase 7 — Tests, traducciones y documentos — ✅ hecha (2026-11-08)
+
+> **Cómo quedó:**
+> - **Tests unitarios:** se escribieron en cada fase. No hay uno de la URL suelto: la cubre el test de la plantilla.
+> - **Tests contra la base:** `digital-order-fulfillments.dbtest.ts` y `digital-release.dbtest.ts` cubren liberar, descargar y revocar. Ninguno se corrió: `TEST_DATABASE_URL` no está configurada.
+> - **Traducciones:** se agregaron en `es` y `en` en cada fase. Las claves de error van en `errors.order` (el único bloque `order` dentro de `errors`; el otro es `success.order`).
+> - **Prueba manual:** sección **DG** (DG.1 a DG.23) en `pos-manual-test-plan.md`.
+> - **Auditoría:** el bajo del esquema con sesión apunta a este plan, con el estado.
 
 - **Unitarios:** `resolveDigitalFile`, `planOrderFulfillments`, envío sobre el subtotal físico, regla de cantidad, armado de la URL.
 - **Base de datos** (`*.dbtest.ts`, corren con `bun run test:db`): se libera al cobrar por cada camino (POS pagado, agregar pago, Mercado Pago, cambiar medio); grants idempotentes; dos descargas a la vez con una sola disponible (solo una pasa); revocar al cancelar y al devolver; "Hacer disponible" a mano crea grants.

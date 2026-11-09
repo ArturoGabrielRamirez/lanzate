@@ -1429,6 +1429,53 @@ Detalle: `agent-os/audits/sales-bajo-custom-method-surcharge.md`.
 
 ---
 
+## Entrega de productos digitales — El servidor arma la entrega, se libera al cobrar y la descarga se cuenta
+
+Detalle: `agent-os/audits/sales-digital-delivery-plan.md` (diseño en `sales-digital-delivery-design.md`).
+
+**Qué se hizo:** antes, un producto digital se vendía como si fuera físico (retiro o envío) y el comprador nunca recibía el link. Ahora:
+- **El servidor arma las entregas:** un pedido solo digital tiene una entrega digital, sin retiro, sin dirección y sin envío; uno mixto tiene dos.
+- **Se libera solo al cobrar:** cuando el pedido queda cobrado del todo, le llega al comprador un email con un link de Lanzate.
+- **La descarga se cuenta:** el link abre una página de descarga que cuenta cada descarga contra el límite de esa compra y recién ahí lleva al archivo.
+- **Se revoca solo:** cancelar el pedido o devolver la línea saca el acceso.
+- **En el panel:** cada descarga muestra su estado, y "Reenviar link" manda los links de nuevo.
+
+**Preparación:**
+- **Producto F:** digital, $2.000, sin variantes. Link: un archivo de prueba en Drive o Dropbox. **Límite de descargas: 2**.
+- **Producto G:** digital, $1.000, con dos variantes (PDF y EPUB). Cada variante tiene su propio link y **ninguna tiene límite**.
+- **Producto A** (físico) de la preparación general.
+- **Sucursal principal:** con retiro y envío (envío $1.500, gratis desde $5.000), Efectivo y Transferencia habilitados.
+- **Resend** configurado en el entorno, para recibir los emails.
+- Tené a mano una casilla de correo propia para hacer de comprador.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| DG.1 | Formulario sin vencimiento | Abrí el Producto F para editarlo y una variante del G | No hay campo de fecha de vencimiento. El límite de descargas dice "Limita las veces que funciona el link que le mandamos al comprador…". La variante no acepta un límite de 0 | |
+| DG.2 | Borrar el límite | Sacale el límite al F, guardá y volvé a abrirlo | Queda sin límite (antes se guardaba el valor viejo). Volvé a ponerle 2 | |
+| DG.3 | POS: email obligatorio | En el POS, agregá el F y abrí el cobro | Aparece "Email para la descarga", que dice que falta el email, y "Confirmar" no se habilita hasta cargar un email válido | |
+| DG.4 | POS: de a una unidad | Con el F en el carrito, tocá "+" o agregalo otra vez | Aviso "Es un producto digital: se vende de a una unidad". La cantidad queda en 1 | |
+| DG.5 | POS: venta solo digital | Cobrá el F en efectivo con tu email | El cobro no muestra modalidad, sucursal, fecha ni dirección, sino "Venta digital…". La venta queda **Completada**. En el detalle, la entrega digital está **Disponible** y "Ebook — 0 de 2 descargas — Link enviado a …". El ticket dice "Descarga por email a …". Te llega el email con un botón "Descargar" | |
+| DG.6 | Página de descarga | Abrí el link del email | La página es de la tienda y dice "Te quedan 2 descargas" con el botón "Descargar". Abrirla **no** descuenta: recargá y sigue en 2 | |
+| DG.7 | Descarga contada | Tocá "Descargar" dos veces y volvé a abrir la página | Las dos veces se abre el archivo. Después la página dice "Ya usaste todas las descargas…" y no hay botón. En el panel: "2 de 2 descargas", y la entrega pasa a **Entregado** desde la primera | |
+| DG.8 | Sin límite y por variante | Vendé el G (variante EPUB) con email | El email y la página dicen "G — EPUB", la página dice "Podés descargarlo las veces que quieras" y el archivo es el de la variante EPUB | |
+| DG.9 | POS: pagar después | Vendé el F con "Pagar después" y email | Queda pendiente, sin email, y el panel no muestra descargas. Agregá el pago: la entrega pasa sola a **Disponible**, llega el email y el pedido se completa | |
+| DG.10 | "Hacer disponible" sin cobrar | Otra venta del F con "Pagar después". En el detalle, tocá "Hacer disponible" y confirmá | Pide confirmar por estar sin cobrar. Después queda Disponible y llega el email | |
+| DG.11 | Mixto en el POS | Vendé A + F con retiro programado para mañana, cobrado completo | Se ven dos entregas: retiro pendiente y digital disponible. El pedido sigue abierto por el retiro. Llega el email del F | |
+| DG.12 | Cancelar revoca | Cancelá el pedido de DG.11 (devolviendo la plata) | La entrega digital queda **Revocada**. El link del email ahora dice "La tienda desactivó esta descarga" | |
+| DG.13 | Devolver una línea | Vendé F + G (PDF) cobrado completo. Devolvé solo la línea del F desde el detalle | El F queda "Revocada" y su link desactivado. El G sigue con su link andando | |
+| DG.14 | Devolución total sin líneas | Vendé el F y hacé una devolución por el total sin marcar líneas | Todo queda revocado | |
+| DG.15 | "Revocar acceso" | En una venta disponible, tocá "Revocar acceso" | La entrega queda Revocada y el link desactivado | |
+| DG.16 | Reenviar link | En la venta de DG.8, tocá "Reenviar link", cambiá el email por otro tuyo y enviá | Aviso "Le mandamos el link…". Llega al email nuevo, el pedido guarda ese email y el historial tiene una nota del cambio. En una venta revocada el botón no aparece | |
+| DG.17 | Tienda: solo digital | En la tienda, en incógnito, agregá el F al carrito y tratá de subir la cantidad | No pasa de 1 ("máximo por pedido") | |
+| DG.18 | Tienda: checkout solo digital | Seguí al checkout con el F | El paso 2 dice "Entrega digital…", no pide sucursal, retiro, envío ni dirección, y el total no tiene envío. Confirmá con Transferencia | |
+| DG.19 | Tienda: pedido pagado | Desde el panel, registrá el pago del pedido de DG.18 | Llega el email. En la página del pedido aparece "Descargas" con el botón. Antes del pago decía "Se habilita cuando se acredite el pago" | |
+| DG.20 | Tienda: mixto con envío | Carrito con A ($1.000) + F ($2.000) y elegí **envío** | Aparece la nota de que lo digital llega por email. El envío es $1.500, porque el umbral de $5.000 mira solo el A. El pedido se confirma **sin** "los precios cambiaron" | |
+| DG.21 | Tienda: Mercado Pago | Comprá el F con Mercado Pago (sandbox) | Al aprobarse el pago llega el email y la página del pedido muestra el botón | |
+| DG.22 | Sin conexión | Con el POS sin conexión, vendé el F dos veces en la misma venta y sin email. Reconectá | La venta sube con dos avisos: "se vendió más de una vez" y "no tiene email". En el detalle, "Sin email del comprador". Con "Reenviar link" y un email, llega | |
+| DG.23 | Filtro de correo | Abrí el link del email desde Outlook o Gmail web (que revisan los links) | No se gasta ninguna descarga hasta tocar "Descargar" | |
+
+---
+
 ## Cruce POS ↔ tienda online
 
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |

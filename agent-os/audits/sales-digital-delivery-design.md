@@ -1,6 +1,6 @@
 # Entrega de productos digitales — el servidor decide, no el comprador
 
-**Estado: diseño cerrado (2026-11-08), todas las preguntas respondidas (ver "Respuestas" y "Cierre de lo pendiente"). Plan técnico en [`sales-digital-delivery-plan.md`](sales-digital-delivery-plan.md) (2026-11-08); falta implementar.**
+**Estado: diseño cerrado (2026-11-08), todas las preguntas respondidas (ver "Respuestas" y "Cierre de lo pendiente"). Implementado (2026-11-08) según [`sales-digital-delivery-plan.md`](sales-digital-delivery-plan.md); falta la prueba manual (sección DG).**
 
 Origen: la conversación al cerrar el bajo "el esquema de compra con sesión es más flojo que el de invitado" (`sales-full-audit-2026-10-28.md`, sección de bajos; plan en [`sales-bajo-signed-in-checkout-schema.md`](sales-bajo-signed-in-checkout-schema.md)). Ese bajo sacó `DIGITAL` de lo que el comprador puede mandar (implementado el 2026-11-08). Este documento es lo que viene después: que la entrega digital exista de verdad, decidida por el servidor.
 
