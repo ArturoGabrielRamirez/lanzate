@@ -6007,6 +6007,27 @@
         "login": "Sign in again"
       }
     },
+    "digitalDownload": {
+      "metaTitle": "Your download",
+      "title": "Your download",
+      "subtitle": "Order #{num} from {store}",
+      "file": "File: {name}",
+      "downloadsLeft": "{count, plural, =0 {No downloads left} one {# download left} other {# downloads left}}",
+      "unlimited": "You can download it as many times as you want.",
+      "download": "Download",
+      "keepEmail": "Keep the purchase email: it brings you back to this page.",
+      "notFound": {
+        "title": "We couldn't find this download",
+        "description": "Check that the link is complete, or write to the store with the order number."
+      },
+      "blocked": {
+        "REVOKED": "The store turned this download off. If you think it's a mistake, write to them with the order number.",
+        "LIMIT_REACHED": "You already used all the downloads of this purchase. If you need another one, write to the store.",
+        "NOT_AVAILABLE": "The download isn't available yet: it opens once the store gets the payment.",
+        "NO_FILE": "The store hasn't uploaded the file yet. Write to them with the order number.",
+        "FAILED": "We couldn't start the download. Try again in a moment."
+      }
+    },
     "orderTracking": {
       "notFound": {
         "title": "Order not found",

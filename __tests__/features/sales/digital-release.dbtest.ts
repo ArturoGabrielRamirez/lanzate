@@ -9,15 +9,19 @@
  * - a "pay later" sale keeps it PENDING with no permits until the payment
  *   that completes it ("Agregar pago");
  * - "Hacer disponible" by hand on an unpaid order also creates the permits;
- * - releasing again changes nothing (one permit per line).
+ * - releasing again changes nothing (one permit per line);
+ * - downloads (fase 4): two clicks at once with one download left count once,
+ *   the first moves the fulfillment to DELIVERED, a revoked permit counts none.
  */
 
 import { afterAll, beforeAll, beforeEach, describe, expect, it, setDefaultTimeout } from 'bun:test'
 
 import { addOrderPaymentService } from '@/features/sales/services/add-order-payment.service'
 import { createPosOrderService } from '@/features/sales/services/create-pos-order.service'
+import { revokeDigitalAccessService } from '@/features/sales/services/revoke-digital-access.service'
 import { updateOrderFulfillmentService } from '@/features/sales/services/update-order-fulfillment.service'
 import type { PosOrderInput } from '@/features/sales/types'
+import { consumeDigitalDownloadData } from '@/features/storefront/orders/data/consume-digital-download.data'
 import { prisma } from '@/lib/prisma'
 
 setDefaultTimeout(60000)
@@ -145,5 +149,30 @@ describe('digital release', () => {
     const digital = await digitalOf(result.orderId)
     expect(digital.digitalStatus).toBe('AVAILABLE')
     expect(digital.digitalGrants).toHaveLength(1)
+  })
+})
+
+describe('digital downloads', () => {
+  it('counts one of two clicks at once for the last download, and marks it downloaded', async () => {
+    const result = await createPosOrderService(userId, sale())
+    const { digitalGrants } = await digitalOf(result.orderId)
+    const grantId = (await prisma.digitalDownloadGrant.findUniqueOrThrow({ where: { token: digitalGrants[0].token }, select: { id: true } })).id
+    await prisma.digitalDownloadGrant.update({ where: { id: grantId }, data: { downloadCount: 2 } })
+
+    const outcomes = await Promise.all([consumeDigitalDownloadData(grantId), consumeDigitalDownloadData(grantId)])
+
+    expect(outcomes.filter(Boolean)).toHaveLength(1)
+    const grant = await prisma.digitalDownloadGrant.findUniqueOrThrow({ where: { id: grantId }, select: { downloadCount: true } })
+    expect(grant.downloadCount).toBe(3)
+    expect((await digitalOf(result.orderId)).digitalStatus).toBe('DELIVERED')
+  })
+
+  it('counts nothing once access was revoked', async () => {
+    const result = await createPosOrderService(userId, sale())
+    const digital = await digitalOf(result.orderId)
+    await revokeDigitalAccessService({ orderId: result.orderId, fulfillmentId: digital.id, actorUserId: userId })
+    const grantId = (await prisma.digitalDownloadGrant.findUniqueOrThrow({ where: { token: digital.digitalGrants[0].token }, select: { id: true } })).id
+
+    expect(await consumeDigitalDownloadData(grantId)).toBe(false)
   })
 })

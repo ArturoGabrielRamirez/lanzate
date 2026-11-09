@@ -6017,6 +6017,27 @@
         "login": "Iniciar sesión de nuevo"
       }
     },
+    "digitalDownload": {
+      "metaTitle": "Tu descarga",
+      "title": "Tu descarga",
+      "subtitle": "Pedido #{num} de {store}",
+      "file": "Archivo: {name}",
+      "downloadsLeft": "{count, plural, =0 {No te quedan descargas} one {Te queda # descarga} other {Te quedan # descargas}}",
+      "unlimited": "Podés descargarlo las veces que quieras.",
+      "download": "Descargar",
+      "keepEmail": "Guardá el email de la compra: desde ahí podés volver a esta página.",
+      "notFound": {
+        "title": "No encontramos esta descarga",
+        "description": "Revisá que el link esté completo, o escribile a la tienda con el número de pedido."
+      },
+      "blocked": {
+        "REVOKED": "La tienda desactivó esta descarga. Si creés que es un error, escribile con el número de pedido.",
+        "LIMIT_REACHED": "Ya usaste todas las descargas de esta compra. Si necesitás otra, escribile a la tienda.",
+        "NOT_AVAILABLE": "La descarga todavía no está disponible: se habilita cuando la tienda reciba el pago.",
+        "NO_FILE": "La tienda todavía no cargó el archivo. Escribile con el número de pedido.",
+        "FAILED": "No pudimos iniciar la descarga. Probá de nuevo en un momento."
+      }
+    },
     "orderTracking": {
       "notFound": {
         "title": "Pedido no encontrado",
