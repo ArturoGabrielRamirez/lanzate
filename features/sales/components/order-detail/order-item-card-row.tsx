@@ -13,6 +13,7 @@ import {
 import { Text } from '@/features/global/components/typography/text/text';
 import { useIsMobile } from '@/features/global/hooks/use-mobile';
 import { formatCurrency } from '@/features/global/utils/format-currency';
+import { variantDisplaySku } from '@/features/products/utils/variant-display-sku';
 import type { OrderItemCardRowProps } from '@/features/sales/types/order-detail.types';
 import { Link } from '@/i18n/navigation';
 
@@ -27,8 +28,10 @@ export function OrderItemCardRow({ item, currency, subdomain, gridCols, campaign
   ) : null;
 
   const imageUrl = item.product?.images?.[0]?.url ?? '';
-  const sku = item.variantSkuSnapshot ?? item.variant?.sku ?? null;
-  const productHref = item.productId
+  // An archived variant shows its original SKU, and a deleted product has no page to link to
+  // (sales-bajo-archived-variant-stock.md)
+  const sku = item.variantSkuSnapshot ?? (item.variant ? variantDisplaySku(item.variant) : null);
+  const productHref = item.productId && !item.product?.deletedAt
     ? `/stores/${subdomain}/products/${item.productId}`
     : null;
 

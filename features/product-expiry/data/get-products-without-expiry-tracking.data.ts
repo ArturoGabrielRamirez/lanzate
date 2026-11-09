@@ -9,6 +9,7 @@ export async function getProductsWithoutExpiryTrackingData(
     where: {
       storeId,
       tracksExpiry: false,
+      deletedAt: null,
       ...(search ? { name: { contains: search, mode: 'insensitive' } } : {}),
     },
     select: { id: true, name: true },

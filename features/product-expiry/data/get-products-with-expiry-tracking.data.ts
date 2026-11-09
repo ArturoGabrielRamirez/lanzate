@@ -9,7 +9,7 @@ export async function getProductsWithExpiryTrackingData(
   storeId: string,
 ): Promise<TrackedProductRow[]> {
   const products = await prisma.product.findMany({
-    where: { storeId, tracksExpiry: true },
+    where: { storeId, tracksExpiry: true, deletedAt: null },
     select: {
       id: true,
       name: true,

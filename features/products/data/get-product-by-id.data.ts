@@ -22,7 +22,7 @@ export async function getProductByIdData(
   productId: string
 ): Promise<ProductWithAllRelations | null> {
   const product = await prisma.product.findUnique({
-    where: { id: productId },
+    where: { id: productId, deletedAt: null }, // deleted products are hidden (sales-bajo-archived-variant-stock.md)
     include: {
       variants: {
         where: { deletedAt: null },

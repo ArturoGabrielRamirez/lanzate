@@ -13,6 +13,7 @@ import { EXPIRY_REPORT_ROW_GRID_CLASSNAME } from '@/features/product-expiry/cons
 import { BatchAdjustmentType } from '@/features/product-expiry/types';
 import type { ReportBatchPricingContext, SerializableBatchAdjustmentWithContext } from '@/features/product-expiry/types';
 import { reportStatusDisplay } from '@/features/product-expiry/utils/report-status';
+import { variantDisplaySku } from '@/features/products/utils/variant-display-sku';
 
 interface ExpiryReportCardRowProps {
   adjustment: SerializableBatchAdjustmentWithContext;
@@ -63,7 +64,7 @@ export function ExpiryReportCardRow({ adjustment, subdomain, isOwnerOrAdmin }: E
         title={<span className="text-sm font-medium">{adjustment.batch.product.name}</span>}
         description={
           <span className="text-xs text-muted-foreground">
-            {adjustment.batch.variant?.sku ?? adjustment.batch.batchCode ?? '—'} · {adjustment.batch.branch.name}
+            {(adjustment.batch.variant ? variantDisplaySku(adjustment.batch.variant) : null) ?? adjustment.batch.batchCode ?? '—'} · {adjustment.batch.branch.name}
           </span>
         }
         meta={

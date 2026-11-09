@@ -23,7 +23,7 @@ export const getProductAdminDetailData = cache(async function getProductAdminDet
   storeId: string
 ): Promise<AdminProductDetail | null> {
   const product = await prisma.product.findUnique({
-    where: { id: productId, storeId },
+    where: { id: productId, storeId, deletedAt: null }, // deleted products are hidden (sales-bajo-archived-variant-stock.md)
     include: {
       variants: {
         where: { deletedAt: null },

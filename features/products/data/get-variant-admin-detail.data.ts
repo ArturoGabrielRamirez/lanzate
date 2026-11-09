@@ -3,6 +3,7 @@ import { cache } from "react";
 import { getStockLotGapsData } from "@/features/product-expiry/data/get-stock-lot-gaps.data";
 import type { AdminVariantDetail } from "@/features/products/types/product-detail.types";
 import { isStockTracked } from "@/features/products/utils/is-stock-tracked";
+import { variantDisplaySku } from "@/features/products/utils/variant-display-sku";
 import { prisma } from "@/lib/prisma";
 
 export const getVariantAdminDetailData = cache(async function getVariantAdminDetailData(
@@ -10,7 +11,8 @@ export const getVariantAdminDetailData = cache(async function getVariantAdminDet
   storeId: string,
 ): Promise<AdminVariantDetail | null> {
   const variant = await prisma.productVariant.findFirst({
-    where: { id: variantId, product: { storeId } },
+    // A variant of a deleted product is hidden with it (sales-bajo-archived-variant-stock.md)
+    where: { id: variantId, product: { storeId, deletedAt: null } },
     include: {
       product: {
         select: {
@@ -64,7 +66,7 @@ export const getVariantAdminDetailData = cache(async function getVariantAdminDet
 
   return {
     id: variant.id,
-    sku: variant.sku,
+    sku: variantDisplaySku(variant),
     barcode: variant.barcode,
     price: variant.price.toNumber(),
     promotionalPrice: variant.promotionalPrice?.toNumber() ?? null,

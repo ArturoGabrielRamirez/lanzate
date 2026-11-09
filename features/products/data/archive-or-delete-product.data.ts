@@ -3,6 +3,7 @@ import { Prisma } from '@prisma/client';
 import type { PrismaTransactionClient } from '@/features/global/types';
 import { PRODUCT_ERROR_MESSAGES } from '@/features/products/constants/messages';
 import { PRODUCT_DELETED_MOVEMENT_REASON } from '@/features/products/constants/stock-adjustment.constants';
+import { archiveVariantsData } from '@/features/products/data/archive-variants.data';
 import { clearVariantStockRowsData } from '@/features/products/data/clear-variant-stock-rows.data';
 
 /**
@@ -23,9 +24,21 @@ import { clearVariantStockRowsData } from '@/features/products/data/clear-varian
  *   units (reason `PRODUCT_DELETED`), and removes the rows: nobody can sell an
  *   archived product, so those units would otherwise keep counting in the
  *   branch's stock forever.
+ * - Archives every variant too (`deletedAt`, SKU freed into `deletedSku`,
+ *   archiveVariantsData) — once, here, not through archiveOrDeleteVariantData,
+ *   so the stock gets a single PRODUCT_DELETED adjustment. With the variants
+ *   archived, every archived-variant rule applies on its own: a cancel or
+ *   refund doesn't restock them (it notes it on the order), and adjusting,
+ *   transferring or reopening an order of them is rejected.
+ * - Marks the product deleted (`deletedAt`) besides ARCHIVED: it disappears
+ *   from every listing and filter of the panel and can't be reactivated. Its
+ *   sales keep showing it through their snapshots.
  *
  * Only this path touches the stock. Archiving from the status selector or the
  * bulk "Archivar" is a reversible status change and keeps the stock.
+ *
+ * A product already deleted is not found (the caller checks ownership with
+ * `deletedAt: null`).
  *
  * Locks the product's variant rows (`FOR UPDATE`, in id order) before reading
  * anything — same lock as archiveOrDeleteVariantData, so a batch, an
@@ -40,6 +53,14 @@ export async function archiveOrDeleteProductData(
     productId: string,
     actorUserId: string | null = null,
 ): Promise<'deleted' | 'archived'> {
+    // The product row first (same as updateFullProductData), then its variants
+    const [product] = await tx.$queryRaw<{ deleted_at: Date | null }[]>(Prisma.sql`
+        SELECT deleted_at FROM products WHERE id = ${productId} FOR UPDATE
+    `);
+    if (!product || product.deleted_at) {
+        throw new Error(PRODUCT_ERROR_MESSAGES.NOT_FOUND);
+    }
+
     const variants = await tx.$queryRaw<{ id: string }[]>(Prisma.sql`
         SELECT id FROM product_variants WHERE product_id = ${productId} ORDER BY id FOR UPDATE
     `);
@@ -77,6 +98,7 @@ export async function archiveOrDeleteProductData(
     }
 
     await clearVariantStockRowsData(tx, variants.map((v) => v.id), actorUserId, PRODUCT_DELETED_MOVEMENT_REASON);
-    await tx.product.update({ where: { id: productId }, data: { status: 'ARCHIVED' } });
+    await archiveVariantsData(tx, { productId });
+    await tx.product.update({ where: { id: productId }, data: { status: 'ARCHIVED', deletedAt: new Date() } });
     return 'archived';
 }

@@ -18,3 +18,10 @@ export const VARIANT_ARCHIVED_MOVEMENT_REASON = 'VARIANT_ARCHIVED'
  * Archiving from the status selector or the bulk "Archivar" keeps the stock.
  */
 export const PRODUCT_DELETED_MOVEMENT_REASON = 'PRODUCT_DELETED'
+
+/**
+ * What an archived variant's SKU becomes: `<sku>~del~<variant id>`, which frees
+ * the original (unique across the whole database) for a new variant. The
+ * original stays in `deletedSku` (archiveVariantsData, variantDisplaySku).
+ */
+export const ARCHIVED_SKU_SEPARATOR = '~del~'

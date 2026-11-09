@@ -32,6 +32,7 @@ import { StockLotGapsPanel } from '@/features/product-expiry/components/stock-lo
 import { DEFAULT_EXPIRY_THRESHOLD_DAYS, EXPIRY_ALERT_DAYS_MAX, EXPIRY_ALERT_DAYS_MIN, EXPIRY_TRACKED_ROW_GRID_CLASSNAME, STATUS_BADGE_VARIANT, STATUS_LEFT_BORDER } from '@/features/product-expiry/constants';
 import type { AlertDaysEditorProps, BatchSubRowProps, ExpiryStatusBadgeProps, ExpiryTrackedSectionProps, TrackedProductCardRowProps, TrackedProductRow } from '@/features/product-expiry/types';
 import { getVariantDisplayLabel } from '@/features/product-expiry/utils/get-variant-display-label';
+import { variantDisplaySku } from '@/features/products/utils/variant-display-sku';
 import {
   DropDrawer,
   DropDrawerContent,
@@ -91,7 +92,7 @@ function BatchSubRow({ batch, storeId, subdomain, isOwnerOrAdmin }: BatchSubRowP
             <span className="text-foreground/80 group-hover:text-foreground group-hover:underline underline-offset-2">
               {getVariantDisplayLabel(batch.variant)}
             </span>
-            <span className="font-mono text-[10px] text-muted-foreground">{batch.variant.sku}</span>
+            <span className="font-mono text-[10px] text-muted-foreground">{variantDisplaySku(batch.variant)}</span>
           </Link>
         ) : (
           <span className="text-muted-foreground select-none">—</span>

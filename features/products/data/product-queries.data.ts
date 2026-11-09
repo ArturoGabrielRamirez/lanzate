@@ -27,6 +27,8 @@ export async function checkProductOwnershipData(productId: string, storeId: stri
         where: {
             id: productId,
             storeId,
+            // A deleted product is gone for every action (sales-bajo-archived-variant-stock.md)
+            deletedAt: null,
         },
         select: { id: true },
     });
@@ -41,7 +43,10 @@ export async function checkVariantOwnershipData(variantId: string, storeId: stri
     return await prisma.productVariant.findFirst({
         where: {
             id: variantId,
-            product: { storeId },
+            // An archived variant (or one of a deleted product) can't be edited:
+            // its SKU was freed and its stock is 0 (sales-bajo-archived-variant-stock.md)
+            deletedAt: null,
+            product: { storeId, deletedAt: null },
         },
         select: { id: true },
     });
@@ -59,6 +64,8 @@ export async function bulkUpdateProductStatusData(
         where: {
             id: { in: productIds },
             storeId,
+            // A deleted product can't be reactivated (sales-bajo-archived-variant-stock.md)
+            deletedAt: null,
         },
         data: { status },
     });

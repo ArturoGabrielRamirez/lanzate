@@ -3,6 +3,7 @@ import { PRODUCT_EXPIRY_ERROR_MESSAGES } from '@/features/product-expiry/constan
 import { getActiveBatchQuantitySumData } from '@/features/product-expiry/data/get-active-batch-quantity-sum.data';
 import { hasUndeclaredStockData } from '@/features/product-expiry/data/has-undeclared-stock.data';
 import { LOW_STOCK_DEFAULT_THRESHOLD } from '@/features/products/constants';
+import { PRODUCT_ERROR_MESSAGES } from '@/features/products/constants/messages';
 import { UNLIMITED_STOCK_MOVEMENT_REASON } from '@/features/products/constants/stock-adjustment.constants';
 import { archiveOrDeleteVariantData } from '@/features/products/data/archive-or-delete-variant.data';
 import { clearVariantStockRowsData } from '@/features/products/data/clear-variant-stock-rows.data';
@@ -59,6 +60,17 @@ export async function updateFullProductData(
     actorUserId: string | null = null
 ): Promise<ProductWithAllRelations> {
     await prisma.$transaction(async (tx) => {
+        // A deleted product ("Eliminar producto" with sales) can't be edited or
+        // reactivated. The row lock serializes with that delete
+        // (archiveOrDeleteProductData takes FOR UPDATE), so a save at the same
+        // instant either lands first or finds it deleted. NO KEY UPDATE, the
+        // lock the product update below takes anyway: sales of the product
+        // (FK checks, KEY SHARE) don't wait for it.
+        const [live] = await tx.$queryRaw<{ deleted_at: Date | null }[]>`SELECT deleted_at FROM products WHERE id = ${productId} FOR NO KEY UPDATE`;
+        if (!live || live.deleted_at) {
+            throw new Error(PRODUCT_ERROR_MESSAGES.NOT_FOUND);
+        }
+
         // 1. Update basic info if provided
         if (input.basicInfo) {
             // Defense in depth for tracksExpiry: this is the shared sink for

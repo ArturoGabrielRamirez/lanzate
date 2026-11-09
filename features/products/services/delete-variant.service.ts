@@ -17,7 +17,8 @@ export async function deleteVariantService(
   actorUserId: string | null = null,
 ): Promise<DeleteVariantResult> {
   const variant = await prisma.productVariant.findFirst({
-    where: { id: variantId, product: { storeId } },
+    // An archived variant, or one of a deleted product, is already gone
+    where: { id: variantId, deletedAt: null, product: { storeId, deletedAt: null } },
     select: {
       id: true,
       product: { select: { id: true, _count: { select: { variants: { where: { deletedAt: null } } } } } },

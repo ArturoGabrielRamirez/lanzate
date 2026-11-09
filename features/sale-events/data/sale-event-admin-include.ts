@@ -8,6 +8,7 @@
  * the form can switch between "all variants" and "pick variants".
  */
 
+import { variantDisplaySku } from '@/features/products/utils/variant-display-sku';
 import type { SaleEventVariantOption } from '@/features/sale-events/types';
 
 import type { Prisma } from '@prisma/client';
@@ -16,6 +17,8 @@ export const SALE_EVENT_VARIANT_OPTION_SELECT = {
   id: true,
   productId: true,
   sku: true,
+  // An archived variant still attached to a campaign shows its original SKU
+  deletedSku: true,
   price: true,
   attributeValues: { select: { attributeValue: { select: { value: true } } } },
 } satisfies Prisma.ProductVariantSelect;
@@ -50,7 +53,7 @@ export function toSaleEventVariantOption(variant: RawVariantOption): SaleEventVa
   return {
     id: variant.id,
     price: variant.price.toNumber(),
-    label: values.length > 0 ? values.join(' / ') : variant.sku,
+    label: values.length > 0 ? values.join(' / ') : variantDisplaySku(variant),
   };
 }
 

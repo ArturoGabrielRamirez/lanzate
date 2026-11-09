@@ -3,6 +3,7 @@ import { Prisma } from '@prisma/client';
 import type { PrismaTransactionClient } from '@/features/global/types';
 import { PRODUCT_ERROR_MESSAGES } from '@/features/products/constants/messages';
 import { VARIANT_ARCHIVED_MOVEMENT_REASON } from '@/features/products/constants/stock-adjustment.constants';
+import { archiveVariantsData } from '@/features/products/data/archive-variants.data';
 import { clearVariantStockRowsData } from '@/features/products/data/clear-variant-stock-rows.data';
 
 /**
@@ -34,7 +35,8 @@ import { clearVariantStockRowsData } from '@/features/products/data/clear-varian
  * product, showed up as stock without a lot). Refunding or cancelling one of
  * its old sales doesn't put them back either (restockOrderInventoryData) —
  * see agent-os/audits/sales-bajo-archived-variant-stock.md. On a hard delete
- * the rows go in cascade with the variant.
+ * the rows go in cascade with the variant. Archiving also frees its SKU
+ * (archiveVariantsData): the original moves to `deletedSku`.
  *
  * Locks the variant row (`FOR UPDATE`) before reading anything: a batch being
  * created at the same moment takes `FOR KEY SHARE` on the variant through its
@@ -83,10 +85,7 @@ export async function archiveOrDeleteVariantData(
     });
     if (anyOrderItem) {
         await clearVariantStockRowsData(tx, [variantId], actorUserId, VARIANT_ARCHIVED_MOVEMENT_REASON);
-        await tx.productVariant.update({
-            where: { id: variantId },
-            data: { deletedAt: new Date() },
-        });
+        await archiveVariantsData(tx, { variantIds: [variantId] });
         return 'archived';
     }
 

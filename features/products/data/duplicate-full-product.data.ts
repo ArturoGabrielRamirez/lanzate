@@ -23,7 +23,7 @@ export async function duplicateFullProductData(
 ): Promise<{ id: string; name: string }> {
     // Fetch the original product with all relations
     const original = await prisma.product.findUnique({
-        where: { id: productId },
+        where: { id: productId, deletedAt: null },
         include: {
             variants: {
                 include: {

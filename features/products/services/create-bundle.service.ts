@@ -29,6 +29,7 @@ export async function createBundleService(
     where: {
       id: { in: productIds },
       storeId,
+      deletedAt: null,
     },
     include: {
       variants: true,

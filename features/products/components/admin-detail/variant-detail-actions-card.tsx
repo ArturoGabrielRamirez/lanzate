@@ -107,7 +107,8 @@ export function VariantDetailActionsCard({
         }
       />
       <BaseCardContent className="flex flex-col gap-2">
-        {canEdit && (
+        {/* An archived variant can't be edited or deleted again (its SKU was freed) */}
+        {canEdit && !variant.isArchived && (
           <EditVariantDialog
             variantId={variant.id}
             storeId={product.storeId}
@@ -178,7 +179,7 @@ export function VariantDetailActionsCard({
             }
           />
         )}
-        {canDelete && (
+        {canDelete && !variant.isArchived && (
           <Button
             variant="destructive"
             size="sm"

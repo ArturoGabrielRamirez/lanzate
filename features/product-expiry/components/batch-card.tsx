@@ -16,6 +16,7 @@ import { BatchReportHint } from "@/features/product-expiry/components/batch-repo
 import { BatchRowActions } from "@/features/product-expiry/components/batch-row-actions";
 import { STATUS_BADGE_VARIANT } from "@/features/product-expiry/constants";
 import type { BatchCardListProps, BatchCardProps } from "@/features/product-expiry/types/batch-card.types";
+import { variantDisplaySku } from "@/features/products/utils/variant-display-sku";
 
 /**
  * One batch as a card, for phones: the nine columns of the batches table do not fit on a narrow
@@ -37,7 +38,7 @@ export function BatchCard({ batch, storeId, subdomain, isOwnerOrAdmin }: BatchCa
     <BaseCard grainy rounded="md" layout="column" size="md" padding="none" divided={false}>
       <BaseCardHeader
         title={batch.product.name}
-        description={batch.variant?.sku ?? undefined}
+        description={batch.variant ? variantDisplaySku(batch.variant) : undefined}
         action={
           <div className="flex flex-col items-end gap-1">
             <Badge size="sm" variant={STATUS_BADGE_VARIANT[batch.expiryStatus]}>
