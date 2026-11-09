@@ -119,7 +119,7 @@ export function EditProductForm({
         * again (it looked like the dialog closed and opened). Only what is inside changes now.
         */}
       {(state.isLoading || state.initialValues) && (
-        <DialogContent size="xl" className="overflow-hidden">
+        <DialogContent size="xl" className="flex max-h-[90vh] flex-col overflow-hidden">
           {state.isLoading ? (
             <EditProductLoadingSkeleton section={section} />
           ) : state.initialValues ? (
