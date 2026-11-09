@@ -15,6 +15,7 @@ import * as yup from "yup";
 import { GLOBAL_ERROR_MESSAGES, GLOBAL_PRISMA_MESSAGES } from "@/features/global/constants";
 import { actionWrapper } from "@/features/global/utils/action-wrapper";
 import { formatSuccess } from "@/features/global/utils/format-response";
+import { PRODUCT_ERROR_MESSAGES } from "@/features/products/constants/messages";
 
 describe("actionWrapper", () => {
   it("should return success response when action succeeds", async () => {
@@ -59,6 +60,34 @@ describe("actionWrapper", () => {
     expect(result.message).toBe(GLOBAL_PRISMA_MESSAGES.UNIQUE_CONSTRAINT);
     // The conflicting field goes along for the translated message
     expect(result.messageValues).toEqual({ field: "email" });
+  });
+
+  // The SKU is unique per store (agent-os/audits/sales-bajo-sku-per-store.md):
+  // with the adapter the error carries the database columns, store_id first
+  it("names the SKU, not store_id, when a SKU repeats in the store", async () => {
+    const result = await actionWrapper(async () => {
+      throw new Prisma.PrismaClientKnownRequestError("Unique constraint failed", {
+        code: "P2002",
+        clientVersion: "7.2.0",
+        meta: { driverAdapterError: { cause: { constraint: { fields: ['"store_id"', '"sku"'] } } } },
+      });
+    });
+
+    expect(result.hasError).toBe(true);
+    expect(result.message).toBe(PRODUCT_ERROR_MESSAGES.VARIANT_SKU_EXISTS);
+  });
+
+  it("another per-store unique index keeps the generic message", async () => {
+    const result = await actionWrapper(async () => {
+      throw new Prisma.PrismaClientKnownRequestError("Unique constraint failed", {
+        code: "P2002",
+        clientVersion: "7.2.0",
+        meta: { driverAdapterError: { cause: { constraint: { fields: ["store_id", "normalized_name"] } } } },
+      });
+    });
+
+    expect(result.message).toBe(GLOBAL_PRISMA_MESSAGES.UNIQUE_CONSTRAINT);
+    expect(result.messageValues).toEqual({ field: "store_id" });
   });
 
   it("should handle Prisma record not found errors", async () => {

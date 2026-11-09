@@ -121,7 +121,7 @@ beforeAll(async () => {
         tracksExpiry: opts.tracksExpiry ?? false,
       },
     })
-    const variant = await prisma.productVariant.create({ data: { sku, price: 100, productId: product.id, trackInventory: true } })
+    const variant = await prisma.productVariant.create({ data: { sku, price: 100, productId: product.id, storeId: product.storeId, trackInventory: true } })
     return { productId: product.id, variantId: variant.id }
   }
 
@@ -140,7 +140,7 @@ beforeAll(async () => {
   const otherProduct = await prisma.product.create({
     data: { status: 'ACTIVE', name: 'Ajeno', slug: 'ajeno-sf-availability', storeId: otherStore.id, trackInventory: true },
   })
-  const otherVariant = await prisma.productVariant.create({ data: { sku: 'SFA-AJENO', price: 100, productId: otherProduct.id, trackInventory: true } })
+  const otherVariant = await prisma.productVariant.create({ data: { sku: 'SFA-AJENO', price: 100, productId: otherProduct.id, storeId: otherProduct.storeId, trackInventory: true } })
   await prisma.variantInventory.create({ data: { variantId: otherVariant.id, branchId: otherBranch.id, quantity: 50 } })
   otherStoreVariantId = otherVariant.id
 })

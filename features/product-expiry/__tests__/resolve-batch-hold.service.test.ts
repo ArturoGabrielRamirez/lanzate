@@ -96,7 +96,7 @@ beforeAll(async () => {
   const product = await prisma.product.create({
     data: { status: 'ACTIVE', name: 'Yogur', slug: 'yogur-resolve-batch-hold', storeId: store.id, tracksExpiry: true },
   })
-  const variant = await prisma.productVariant.create({ data: { sku: 'RBH-YOGUR', price: 100, productId: product.id } })
+  const variant = await prisma.productVariant.create({ data: { sku: 'RBH-YOGUR', price: 100, productId: product.id, storeId: product.storeId } })
 
   userId = user.id
   storeId = store.id

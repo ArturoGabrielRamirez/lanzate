@@ -73,7 +73,7 @@ async function createProductWithBatchOnB() {
   })
   const [a, b] = await Promise.all(
     ['A', 'B'].map((suffix) =>
-      prisma.productVariant.create({ data: { sku: `VDOL-${productCount}-${suffix}`, price: 1000, productId: product.id } }),
+      prisma.productVariant.create({ data: { sku: `VDOL-${productCount}-${suffix}`, price: 1000, productId: product.id, storeId: product.storeId } }),
     ),
   )
   for (const variant of [a, b]) {

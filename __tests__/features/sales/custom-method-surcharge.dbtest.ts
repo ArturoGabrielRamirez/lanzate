@@ -91,7 +91,7 @@ beforeAll(async () => {
     data: { branchId: branch.id, method: 'OTHER', customKey: CHEQUE, label: 'Cheque' },
   })).id
   const product = await prisma.product.create({ data: { name: 'Remera', slug: 'remera-custom-method', storeId: store.id, status: 'ACTIVE', trackInventory: false } })
-  const variant = await prisma.productVariant.create({ data: { sku: 'CUSTOM-METHOD-REMERA', price: 1000, productId: product.id } })
+  const variant = await prisma.productVariant.create({ data: { sku: 'CUSTOM-METHOD-REMERA', price: 1000, productId: product.id, storeId: product.storeId } })
 
   userId = user.id
   storeId = store.id

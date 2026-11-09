@@ -89,7 +89,7 @@ beforeAll(async () => {
     data: { storeId: store.id, status: 'CONNECTED', accessTokenEncrypted: encryptToken('fake-access-token') },
   })
   const product = await prisma.product.create({ data: { name: 'Remera', slug: 'remera-sale-number-conc', storeId: store.id, status: 'ACTIVE', trackInventory: false } })
-  const variant = await prisma.productVariant.create({ data: { sku: 'SALE-NUMBER-CONC', price: 1000, productId: product.id } })
+  const variant = await prisma.productVariant.create({ data: { sku: 'SALE-NUMBER-CONC', price: 1000, productId: product.id, storeId: product.storeId } })
 
   userId = user.id
   storeId = store.id

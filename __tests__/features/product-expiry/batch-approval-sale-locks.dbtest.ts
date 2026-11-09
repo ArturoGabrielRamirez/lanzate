@@ -197,7 +197,7 @@ beforeAll(async () => {
   })
   const variants = []
   for (const flavor of ['FRUTILLA', 'VAINILLA', 'DURAZNO']) {
-    variants.push(await prisma.productVariant.create({ data: { sku: `BASL-${flavor}`, price: 100, productId: product.id, trackInventory: true } }))
+    variants.push(await prisma.productVariant.create({ data: { sku: `BASL-${flavor}`, price: 100, productId: product.id, storeId: product.storeId, trackInventory: true } }))
   }
   const [low, middle, high] = variants.map((variant) => variant.id).sort()
 

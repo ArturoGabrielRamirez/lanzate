@@ -187,7 +187,7 @@ beforeAll(async () => {
   const store = await prisma.store.create({ data: { name: 'Res Expiry', subdomain: 'res-expiry-test', ownerId: owner.id } })
   const branch = await prisma.branch.create({ data: { name: 'Main', storeId: store.id, isMain: true } })
   const product = await prisma.product.create({ data: { name: 'Remera', slug: 'remera-res-expiry', storeId: store.id, status: 'ACTIVE' } })
-  const variant = await prisma.productVariant.create({ data: { sku: 'RES-EXP-1', price: 100, productId: product.id } })
+  const variant = await prisma.productVariant.create({ data: { sku: 'RES-EXP-1', price: 100, productId: product.id, storeId: product.storeId } })
   const mp = await prisma.branchPaymentMethod.create({ data: { branchId: branch.id, method: 'MERCADOPAGO' } })
   const cash = await prisma.branchPaymentMethod.create({ data: { branchId: branch.id, method: 'CASH' } })
   await prisma.storeMercadoPagoConnection.create({

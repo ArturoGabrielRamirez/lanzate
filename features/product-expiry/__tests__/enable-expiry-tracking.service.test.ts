@@ -80,8 +80,8 @@ beforeAll(async () => {
   const centro = await prisma.branch.create({ data: { name: 'Centro', storeId: store.id, isMain: true } })
   const norte = await prisma.branch.create({ data: { name: 'Norte', storeId: store.id } })
   const product = await prisma.product.create({ data: { status: 'ACTIVE', name: 'Leche', slug: 'leche-enable-expiry', storeId: store.id } })
-  const first = await prisma.productVariant.create({ data: { sku: 'EET-ENTERA', price: 100, productId: product.id } })
-  const second = await prisma.productVariant.create({ data: { sku: 'EET-DESCREMADA', price: 100, productId: product.id } })
+  const first = await prisma.productVariant.create({ data: { sku: 'EET-ENTERA', price: 100, productId: product.id, storeId: product.storeId } })
+  const second = await prisma.productVariant.create({ data: { sku: 'EET-DESCREMADA', price: 100, productId: product.id, storeId: product.storeId } })
 
   storeId = store.id
   centroId = centro.id

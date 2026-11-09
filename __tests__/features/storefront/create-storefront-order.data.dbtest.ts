@@ -80,7 +80,7 @@ beforeAll(async () => {
   testProductId = product.id
 
   const variant = await prisma.productVariant.create({
-    data: { sku: 'SF-001', price: 10, productId: product.id },
+    data: { sku: 'SF-001', price: 10, productId: product.id, storeId: product.storeId },
   })
   testVariantId = variant.id
 

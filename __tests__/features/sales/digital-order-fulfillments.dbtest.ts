@@ -57,7 +57,7 @@ async function createProduct(name: string, isDigital: boolean) {
   })
   // Unlimited, like every digital product (and this mug, so stock doesn't get in the way)
   const variant = await prisma.productVariant.create({
-    data: { sku: name.toUpperCase(), price: 1000, productId: product.id, trackInventory: false },
+    data: { sku: name.toUpperCase(), price: 1000, productId: product.id, storeId: product.storeId, trackInventory: false },
   })
   return { productId: product.id, variantId: variant.id }
 }

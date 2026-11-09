@@ -93,7 +93,7 @@ beforeAll(async () => {
     data: { status: 'ACTIVE', name: 'Ebook', slug: 'ebook-release', storeId: store.id, isDigital: true },
   })
   const variant = await prisma.productVariant.create({
-    data: { sku: 'EBOOK-REL', price: 1000, productId: product.id, trackInventory: false, downloadUrl: 'https://files.example/ebook.pdf', downloadLimit: 3 },
+    data: { sku: 'EBOOK-REL', price: 1000, productId: product.id, storeId: product.storeId, trackInventory: false, downloadUrl: 'https://files.example/ebook.pdf', downloadLimit: 3 },
   })
   userId = user.id
   storeId = store.id
@@ -111,7 +111,7 @@ async function createProduct(name: string, isDigital: boolean) {
     data: {
       sku: `${name.toUpperCase()}-REL`,
       price: 1000,
-      productId: product.id,
+      productId: product.id, storeId: product.storeId,
       trackInventory: false,
       downloadUrl: isDigital ? 'https://files.example/x.pdf' : null,
     },

@@ -98,16 +98,16 @@ beforeAll(async () => {
   // "Stock ilimitado" lives on the variant (sales-bajo-restock-untracked.md)
   const unlimitedProduct = await prisma.product.create({ data: { name: 'Bolsa', slug: 'bolsa-unlimited-availability', storeId: store.id, status: 'ACTIVE' } })
   const unlimitedVariant = await prisma.productVariant.create({
-    data: { sku: 'UA-BOLSA', price: 1, productId: unlimitedProduct.id, trackInventory: false },
+    data: { sku: 'UA-BOLSA', price: 1, productId: unlimitedProduct.id, storeId: unlimitedProduct.storeId, trackInventory: false },
   })
   const countedProduct = await prisma.product.create({ data: { name: 'Taza', slug: 'taza-unlimited-availability', storeId: store.id, status: 'ACTIVE' } })
-  const countedVariant = await prisma.productVariant.create({ data: { sku: 'UA-TAZA', price: 1, productId: countedProduct.id } })
+  const countedVariant = await prisma.productVariant.create({ data: { sku: 'UA-TAZA', price: 1, productId: countedProduct.id, storeId: countedProduct.storeId } })
   await prisma.variantInventory.create({ data: { variantId: countedVariant.id, branchId: branch.id, quantity: 5 } })
 
   // $100,000 each: 1,000 of them pass the most an order total can hold
   const expensiveProduct = await prisma.product.create({ data: { name: 'Tractor', slug: 'tractor-unlimited-availability', storeId: store.id, status: 'ACTIVE' } })
   const expensiveVariant = await prisma.productVariant.create({
-    data: { sku: 'UA-TRACTOR', price: 100_000, productId: expensiveProduct.id, trackInventory: false },
+    data: { sku: 'UA-TRACTOR', price: 100_000, productId: expensiveProduct.id, storeId: expensiveProduct.storeId, trackInventory: false },
   })
   expensive = { productId: expensiveProduct.id, variantId: expensiveVariant.id }
 
