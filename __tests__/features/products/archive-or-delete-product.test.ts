@@ -7,7 +7,9 @@
  *   or a PENDING report block it, like archiving a variant;
  * - otherwise every variant's stock goes to 0 (PRODUCT_DELETED adjustment per
  *   row with units), the rows go, and the product is archived;
- * - never sold: hard delete, the stock is left to the cascade;
+ * - never sold: hard delete, the stock is left to the cascade — but batches
+ *   with units, a claim or a pending report block it too, like a variant's
+ *   (sales-bajo-product-delete-lots-and-batch-lock.md);
  * - the product row, then its variants, are locked before anything is read;
  *   an already deleted product is NOT_FOUND;
  * - archiving also archives every variant and frees its SKU (once, in SQL,
@@ -144,6 +146,24 @@ describe('archiveOrDeleteProductData', () => {
     expect(calls.filter((c) => WRITES.includes(c.name))).toEqual([
       { name: 'product.delete', args: { where: { id: PRODUCT_ID } } },
     ]);
+  });
+
+  it('never sold but with batches with units, a claim or a pending report: PRODUCT_DELETE_HAS_ACTIVE_BATCHES, not deleted', async () => {
+    const { tx, calls } = buildFakeTx({ blockingBatch: true });
+    const error = await rejectionOf(archiveOrDeleteProductData(tx, PRODUCT_ID));
+
+    expect(error?.message).toBe(PRODUCT_ERROR_MESSAGES.PRODUCT_DELETE_HAS_ACTIVE_BATCHES);
+    expect(names(calls).some((n) => WRITES.includes(n))).toBe(false);
+  });
+
+  it('checks the batches before deciding between deleting and archiving', async () => {
+    const { tx, calls } = buildFakeTx({});
+    await archiveOrDeleteProductData(tx, PRODUCT_ID);
+
+    const order = names(calls);
+    expect(order.indexOf('productBatch.findFirst')).toBeGreaterThan(-1);
+    expect(order.indexOf('productBatch.findFirst')).toBeLessThan(order.indexOf('orderItem.findFirst(any)'));
+    expect(order.at(-1)).toBe('product.delete');
   });
 
   it('with sales and an order in progress: PRODUCT_DELETE_HAS_PENDING_ORDERS, nothing written', async () => {
