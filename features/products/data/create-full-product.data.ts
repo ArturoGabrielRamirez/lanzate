@@ -3,6 +3,7 @@ import { LOW_STOCK_DEFAULT_THRESHOLD } from '@/features/products/constants';
 import { PRODUCT_ERROR_MESSAGES } from '@/features/products/constants/messages';
 import { createVariantInitialBatchData } from '@/features/products/data/create-variant-initial-batch.data';
 import type { CreateFullProductInput, ProductWithAllRelations } from '@/features/products/types/product.types';
+import { assertBranchesOpen } from '@/features/products/utils/assert-branches-open';
 import { resolveAttributeDefinition } from '@/features/products/utils/resolve-attribute-definition';
 import { lockOpenStoreBranchesForStockData } from '@/features/stores/data/lock-branches-for-stock.data';
 import { prisma } from '@/lib/prisma';
@@ -49,11 +50,15 @@ export async function createFullProductData(
             ? [...new Set((input.variants ?? []).flatMap((v) => (v.initialBatch ? [v.initialBatch.branchId] : [])))]
             : [];
         const writesInitialStock = !tracksExpiry && (input.variants ?? []).some((v) => v.initialStock != null);
+        // The stock rows a caller names itself (`inventory`) are checked like a lote's branch: they must be open
+        // branches of THIS store (R-66: they were written to whatever id came, even another store's branch)
+        const explicitStockBranchIds = tracksExpiry ? [] : [...new Set((input.inventory ?? []).map((inv) => inv.branchId))];
         let stockBranchId: string | null = null;
-        if (batchBranchIds.length > 0 || writesInitialStock) {
+        if (batchBranchIds.length > 0 || writesInitialStock || explicitStockBranchIds.length > 0) {
             const openBranches = await lockOpenStoreBranchesForStockData(tx, input.storeId);
             const openBranchIds = new Set(openBranches.map((branch) => branch.id));
             if (batchBranchIds.some((id) => !openBranchIds.has(id))) throw new Error(PRODUCT_ERROR_MESSAGES.BRANCH_NOT_FOUND);
+            assertBranchesOpen(openBranches, explicitStockBranchIds);
             // The opening stock typed in the form (no lotes) goes to one branch: the chosen one, which must be
             // open in this store, or the main one when none was chosen
             if (input.initialStockBranchId && writesInitialStock && !openBranchIds.has(input.initialStockBranchId)) {

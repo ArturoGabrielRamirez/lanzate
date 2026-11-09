@@ -91,7 +91,7 @@ Responsable: **A** = Arturo con Claude, **H** = Horacio, **A/H** = se acuerda.
 | R-10 | Stock de variantes: al pasar una variante de ilimitada a limitada queda con el stock fijo y no reacciona a sumar o restar en el detalle del producto. Unificar la regla "este stock se cuenta" | A/H | M | `isStockTracked` está duplicada en 4 lugares, uno es la tienda pública (H3 de `data-integrity-sweep-2026-11.md`) |
 | R-11 | POS: la sección de últimas órdenes no actualiza o no carga | H | S-M | |
 | R-12 | POS: preguntar qué sucursal o tienda usar en esa sesión | H | S | Propuesta: preguntar solo si hay más de una sucursal activa y recordar la última |
-| R-13 | Empleado no conectado con el detalle de sucursal. **Verificado el 2026-11-09: no está corregido y no es chico.** El detalle de sucursal muestra una tarjeta "Empleados no configurados" con "Agregar empleado" deshabilitado (`BranchEmployeesPlaceholderCard`), y el empleado no tiene sucursal en el modelo: `StoreEmployee` no tiene ningún campo de sucursal, así que el empleado trabaja en toda la tienda | A | M-L | Depende de la decisión D10: esconder la tarjeta, mostrarla como informativa, o construir la asignación de empleados a sucursales (esquema, permisos por sucursal, POS de Horacio y R-12) |
+| R-13 | ~~Empleado no conectado con el detalle de sucursal~~ **Resuelto el 2026-11-09 (v0.105.91, opción b de D10):** el empleado no pertenece a una sucursal (trabaja en toda la tienda y puede rotar), y la tarjeta "Empleados" del detalle de sucursal lo dice y enlaza a Empleados | A | M-L | Hecho. Asignar empleados a sucursales queda descartado salvo que cambie la decisión |
 | R-14 | Eliminar cuenta de punta a punta | A | M | Después de R-01 |
 | R-15 | Link de pago de Mercado Pago en storefront y POS (compartible por WhatsApp), y resolver el "tax" de Lanzate | H (POS/storefront) + A (ajustes) | L | Depende de D1 |
 | R-16 | Apertura y cierre de caja | H | L | Depende de D2 (alcance) |
@@ -100,7 +100,7 @@ Responsable: **A** = Arturo con Claude, **H** = Horacio, **A/H** = se acuerda.
 | R-19 | Auditorías de cierre: POS de punta a punta, creación de orden online, sucursales con lotes pendientes, permisos que se ven en la pantalla, formularios que reemplazan una lista al guardar | A/H | M | |
 | R-20 | Integridad pendiente: 8 de 14 rutas que mueven stock no dejan movimiento (H4), el stock inicial solo pide `can_update_products` (H5), `set-explicit` es código muerto (H6), Navi sigue usando `updateInventoryAction` | A | M | H4 y H5 necesitan decisión de producto |
 | R-65 | **Sucursal en el alta de producto**: hoy el stock inicial entra siempre en la sucursal principal sin decirlo (y si no hay principal activa se descarta sin aviso). Selector "Sucursal del stock inicial", visible solo si hay más de una sucursal activa; con una sola no se pregunta | A | M | El precio es por variante y vale para toda la tienda: un precio por sucursal sería un cambio de esquema aparte (decisión abierta). Con vencimientos el lote ya lleva su sucursal |
-| R-66 | Auditoría de dónde la sucursal es implícita (alta y edición de producto, POS, tienda pública, cargas masivas, Navi) y arreglo de lo que se encuentre | A | M | Después de R-65, para aplicar la regla ya decidida. Incluye la primera carga de stock al editar (`create-initial`), que también usa la principal |
+| R-66 | Auditoría de dónde la sucursal es implícita (alta y edición de producto, POS, tienda pública, cargas masivas, Navi) y arreglo de lo que se encuentre | A | M | **Auditado el 2026-11-09:** informe en `implicit-branch-2026-11.md`. Hecho: filas de stock explícitas validadas. Pendiente: selector al editar (D), Navi pregunta la sucursal (E) y las decisiones D11 y D12. **Precio por sucursal: no se hace** (decidido el 2026-11-09) |
 
 ### Fase 2 · primera impresión (ramas chicas por área)
 
@@ -148,7 +148,9 @@ Responsable: **A** = Arturo con Claude, **H** = Horacio, **A/H** = se acuerda.
 | D7 | Pausa por inactividad: ¿se hace o queda como idea? | Arturo | |
 | D8 | Plan Pro de Supabase antes de la beta | Arturo | |
 | D9 | Confirmar las decisiones A, B y C del informe `pr-497-merge-dev-report.md` (un solo chip "En revisión", textos del diálogo, filtro "Rechazados") | Horacio | Ya están mergeadas; es para confirmar o corregir |
-| D10 | Empleados y sucursal (R-13): (a) esconder la tarjeta de empleados del detalle de sucursal hasta que exista, (b) mostrarla como informativa ("los empleados trabajan en toda la tienda", con la cantidad y un enlace a Empleados), o (c) construir la asignación de empleados a sucursales | Arturo (y Horacio si es (c), por el POS) | Recomendación: (b) para el lanzamiento y (c) después, junto con R-12 |
+| D10 | ~~Empleados y sucursal (R-13)~~ **Resuelta el 2026-11-09: (b)**, tarjeta informativa. Cada empleado rota entre sucursales, así que no se asigna a una | Arturo | Hecho en v0.105.91 |
+| D11 | Sin sucursal principal abierta, ¿el alta de producto falla con un mensaje o crea el producto sin stock (como hoy, sin avisar)? | Arturo + Horacio | Recomendación: fallar con mensaje. Ver hallazgo C de `implicit-branch-2026-11.md` |
+| D12 | ¿Hace falta repartir stock entre sucursales al crear un producto, o alcanza con elegir una y transferir después? | Arturo | Ver hallazgo M. Depende de si es habitual en los clientes iniciales |
 
 ## 7. Para Horacio: qué sumar o evitar
 
