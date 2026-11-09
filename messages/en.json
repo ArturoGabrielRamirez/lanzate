@@ -5241,6 +5241,21 @@
       "addTagButton": "Add tag",
       "addCategoryButton": "Add category"
     },
+    "lockedEdit": {
+      "close": "Close",
+      "startCounting": "Go to edit and count stock",
+      "goToVariants": "Go to the variants",
+      "variantsPriceTitle": "Price per variant",
+      "variantsPriceDescription": "This product has variants and each one has its own price: the one shown is the lowest. It is edited variant by variant.",
+      "variantsStockTitle": "Stock per variant",
+      "variantsStockDescription": "This product has variants and each one keeps its own stock: the one shown is the sum of those that are counted. It is adjusted variant by variant.",
+      "stockUnlimitedTitle": "Unlimited stock",
+      "stockUnlimitedDescription": "This stock is unlimited: it has no quantity, so units cannot be added or taken out. To start counting it, turn off the infinity (∞) button in the form's Stock field and enter the quantity.",
+      "stockNoPermissionTitle": "You cannot adjust stock",
+      "stockNoPermissionDescription": "Your role has no permission to manage stock. Ask the store owner to enable it.",
+      "priceNoPermissionTitle": "You cannot edit the price",
+      "priceNoPermissionDescription": "Your role has no permission to edit products. Ask the store owner to enable it."
+    },
     "stockAdjust": {
       "edit": "Adjust stock",
       "title": "Adjust stock",

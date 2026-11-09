@@ -9,6 +9,7 @@ import { Typography } from "@/features/global/components/typography/typography/t
 import { formatCurrency } from "@/features/global/utils/format-currency";
 import { translateMessageKey } from "@/features/global/utils/translate-message-key";
 import { updateVariantPriceAction } from "@/features/products/actions/update-variant-price.action";
+import { LockedEditPencil } from "@/features/products/components/admin-detail/locked-edit-pencil";
 import {
   MAX_PRODUCT_PRICE,
   MIN_PRODUCT_PRICE,
@@ -24,7 +25,7 @@ import type { VariantPriceInlineEditProps } from "@/features/products/types/vari
  * `updateVariantPriceAction` and refreshes the page so every number that depends on the price
  * (the price range, the summary) shows the new one.
  */
-export function VariantPriceInlineEdit({ variantId, storeId, price, canEdit, size = "default" }: VariantPriceInlineEditProps) {
+export function VariantPriceInlineEdit({ variantId, storeId, price, canEdit, explainLocked = false, size = "default" }: VariantPriceInlineEditProps) {
   const t = useTranslations();
   const router = useRouter();
 
@@ -46,17 +47,28 @@ export function VariantPriceInlineEdit({ variantId, storeId, price, canEdit, siz
   };
 
   const formatted = formatCurrency(price);
+  const display =
+    size === "large" ? (
+      <Typography variant="large" className="font-bold">{formatted}</Typography>
+    ) : (
+      <span className="text-sm font-semibold">{formatted}</span>
+    );
+
+  // Where the price is shown for good (the product detail), a user who cannot edit products gets a
+  // grey pencil that says so, not a price with nothing next to it
+  if (!canEdit && explainLocked) {
+    return (
+      <span className="inline-flex items-center gap-1">
+        {display}
+        <LockedEditPencil title={t("products.lockedEdit.priceNoPermissionTitle")} description={t("products.lockedEdit.priceNoPermissionDescription")} />
+      </span>
+    );
+  }
 
   return (
     <InlineEditField
       value={price}
-      display={
-        size === "large" ? (
-          <Typography variant="large" className="font-bold">{formatted}</Typography>
-        ) : (
-          <span className="text-sm font-semibold">{formatted}</span>
-        )
-      }
+      display={display}
       label={t(PRODUCT_CARD_ROW_MESSAGES.EDIT_PRICE)}
       title={t(PRODUCT_LIST_MESSAGES.COLUMN_PRICE)}
       onSave={handleSave}

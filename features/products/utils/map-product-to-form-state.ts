@@ -121,6 +121,12 @@ export function mapProductToFormState(product: ProductForEdit): CreateProductFor
     cropCoords: extractCropCoords(img),
   }));
 
+  // A simple product counts its stock only when the product AND its only variant do (isStockTracked).
+  // Old products have the product on and the variant off: the list says "Ilimitado", so the form has
+  // to open on unlimited too, not on a counted stock with an empty field that the infinity button
+  // then seems to turn unlimited "again".
+  const tracksInventory = product.trackInventory && (hasVariants || !variants[0] || variants[0].trackInventory);
+
   // Map digital config
   const digital: CreateProductDigitalConfig | null = digitalProduct
     ? {
@@ -159,7 +165,7 @@ export function mapProductToFormState(product: ProductForEdit): CreateProductFor
       isFeatured: product.isFeatured,
       isNew: product.isNew,
       allowPromotions: product.allowPromotions,
-      trackInventory: product.trackInventory,
+      trackInventory: tracksInventory,
       tracksExpiry: product.tracksExpiry,
       seoTitle: product.seoTitle ?? undefined,
       seoDescription: product.seoDescription ?? undefined,
@@ -178,7 +184,7 @@ export function mapProductToFormState(product: ProductForEdit): CreateProductFor
     },
     configurations: {
       isDigital: product.isDigital,
-      trackInventory: product.trackInventory,
+      trackInventory: tracksInventory,
       isFeatured: product.isFeatured,
       isNew: product.isNew,
       allowPromotions: product.allowPromotions,
