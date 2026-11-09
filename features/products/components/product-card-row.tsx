@@ -211,7 +211,7 @@ export function ProductCardRow({
           action={
             simpleVariant ? (
               <span className="shrink-0 whitespace-nowrap">
-                <VariantPriceInlineEdit variantId={simpleVariant.id} storeId={storeId} price={Number(simpleVariant.price)} canEdit={canEdit} />
+                <VariantPriceInlineEdit variantId={simpleVariant.id} storeId={storeId} price={Number(simpleVariant.price)} canEdit={canEdit} explainLocked />
               </span>
             ) : (
               <span className="shrink-0 text-sm font-semibold whitespace-nowrap">
@@ -245,7 +245,7 @@ export function ProductCardRow({
         {/* Desktop: Col 3 — Stock */}
         <BaseCardContent className="hidden items-center justify-center md:flex">
           {simpleVariant ? (
-            <VariantStockAdjust variant={toStockAdjustVariant(product, simpleVariant)} storeId={storeId} subdomain={subdomain} productId={product.id} canManageStock={canManageStock}>
+            <VariantStockAdjust variant={toStockAdjustVariant(product, simpleVariant)} storeId={storeId} subdomain={subdomain} productId={product.id} canManageStock={canManageStock} canEdit={canEdit} explainLocked>
               {stockSummary}
             </VariantStockAdjust>
           ) : (
@@ -480,7 +480,7 @@ export function ProductCardRow({
                     </Typography>
                     <div className="mt-1 text-xs text-foreground">
                       {simpleVariant ? (
-                        <VariantStockAdjust variant={toStockAdjustVariant(product, simpleVariant)} storeId={storeId} subdomain={subdomain} productId={product.id} canManageStock={canManageStock}>
+                        <VariantStockAdjust variant={toStockAdjustVariant(product, simpleVariant)} storeId={storeId} subdomain={subdomain} productId={product.id} canManageStock={canManageStock} canEdit={canEdit} explainLocked>
                           <span>{isUnlimitedStock ? t(INVENTORY_STATUS_MESSAGES.UNLIMITED) : `${totalStock} uds.`}</span>
                         </VariantStockAdjust>
                       ) : (
@@ -534,7 +534,7 @@ export function ProductCardRow({
                         </div>
 
                         <div className="flex shrink-0 items-center gap-3">
-                          <VariantStockAdjust variant={toStockAdjustVariant(product, variant)} storeId={storeId} subdomain={subdomain} productId={product.id} canManageStock={canManageStock}>
+                          <VariantStockAdjust variant={toStockAdjustVariant(product, variant)} storeId={storeId} subdomain={subdomain} productId={product.id} canManageStock={canManageStock} canEdit={canEdit} explainLocked>
                           {!isVariantTracked(variant) ? (
                             <span className="text-xs text-muted-foreground">{t('products.cardRow.unlimitedStock')}</span>
                           ) : variant.totalStock === 0 ? (
@@ -561,7 +561,7 @@ export function ProductCardRow({
                             </TooltipProvider>
                           )}
                           </VariantStockAdjust>
-                          <VariantPriceInlineEdit variantId={variant.id} storeId={storeId} price={Number(variant.price)} canEdit={canEdit} />
+                          <VariantPriceInlineEdit variantId={variant.id} storeId={storeId} price={Number(variant.price)} canEdit={canEdit} explainLocked />
                           {canManageStock && (
                             <TransferStockDialog
                               context={{ type: "variant", variantId: variant.id, variantLabel: variant.sku }}

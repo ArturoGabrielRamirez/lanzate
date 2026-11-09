@@ -165,14 +165,15 @@ export function VariantCardRow({ variant, storeId, productId, subdomain, isLastV
 
         {/* Column 2: SKU (desktop only) */}
         {!isMobile && (
-          <BaseCardContent className="grow items-center justify-center">
-            <div className="group flex items-center gap-1">
+          <BaseCardContent className="flex grow items-center justify-center">
+            {/* The copy button hangs off the right of the SKU instead of sharing its row: invisible, it still took space and pushed the SKU off the center */}
+            <div className="group relative flex items-center">
               <span className="font-mono text-xs text-muted-foreground">{variant.sku}</span>
               <CopyButton
                 value={variant.sku}
                 size="icon-xs"
                 variant="outline"
-                className="opacity-0 transition-opacity group-hover:opacity-100"
+                className="absolute left-full ml-1 opacity-0 transition-opacity group-hover:opacity-100"
               />
             </div>
           </BaseCardContent>
@@ -180,7 +181,7 @@ export function VariantCardRow({ variant, storeId, productId, subdomain, isLastV
 
         {/* Column 3: Price (desktop only) */}
         {!isMobile && (
-          <BaseCardContent className="grow justify-center">
+          <BaseCardContent className="flex grow items-center justify-center">
             <VariantPriceInlineEdit
               variantId={variant.id}
               storeId={storeId}
@@ -193,7 +194,7 @@ export function VariantCardRow({ variant, storeId, productId, subdomain, isLastV
 
         {/* Column 4: Stock (desktop). On a phone it goes in the footer row, next to the actions */}
         {!isMobile && (
-          <BaseCardContent className="grow items-center justify-center">
+          <BaseCardContent className="flex grow items-center justify-center">
             <VariantStockAdjust variant={variant} storeId={storeId} subdomain={subdomain} productId={productId} canManageStock={canManageStock} canEdit={canEdit} explainLocked>
               <VariantStockDisplay variant={variant} />
             </VariantStockAdjust>
