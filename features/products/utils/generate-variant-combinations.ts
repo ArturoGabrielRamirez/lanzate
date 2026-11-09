@@ -88,14 +88,20 @@ export function combinationKey(attributeValueIds: string[]): string {
  * @param existingVariants - The variant list before this regeneration
  * @param trackInventory - What new combinations start with (see generateVariantCombinations);
  *   existing ones keep their own
+ * @param removedKeys - `combinationKey`s of the combinations that are not variants (deleted ones, or
+ *   left out when a single variant was added): they are not generated again
  * @returns Array of variant form objects, preserving data where possible
  */
 export function mergeVariantCombinations(
   options: CreateProductOption[],
   existingVariants: CreateProductVariantForm[],
-  trackInventory = true
+  trackInventory = true,
+  removedKeys: readonly string[] = []
 ): CreateProductVariantForm[] {
-  const fresh = generateVariantCombinations(options, trackInventory);
+  const removed = new Set(removedKeys);
+  const fresh = generateVariantCombinations(options, trackInventory).filter(
+    (variant) => !removed.has(combinationKey(variant.attributeValueIds))
+  );
   const existingByKey = new Map(
     existingVariants.map((v) => [combinationKey(v.attributeValueIds), v])
   );
@@ -117,4 +123,19 @@ export function mergeVariantCombinations(
       }
       : variant;
   });
+}
+
+/**
+ * The `combinationKey`s of the combinations of the options that no variant has. A product opened for
+ * editing starts with this as its `removedCombinations`: its variants may be only some of the product
+ * of its options (one added on its own, or one deleted), and the rest must not appear on the first edit.
+ */
+export function findMissingCombinationKeys(
+  options: CreateProductOption[],
+  variants: CreateProductVariantForm[]
+): string[] {
+  const have = new Set(variants.map((variant) => combinationKey(variant.attributeValueIds)));
+  return generateVariantCombinations(options)
+    .map((variant) => combinationKey(variant.attributeValueIds))
+    .filter((key) => !have.has(key));
 }

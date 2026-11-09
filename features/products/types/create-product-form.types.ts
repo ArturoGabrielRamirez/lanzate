@@ -115,6 +115,13 @@ export interface CreateProductVariants {
   hasVariants: boolean;
   options: CreateProductOption[];
   variants: CreateProductVariantForm[];
+  /**
+   * Combinations of the options that are NOT variants of this product: the ones the merchant deleted
+   * and the ones left out when adding a single variant. The variants are the product of the options
+   * minus these, so a deleted combination does not come back when an option is edited. Each entry is a
+   * `combinationKey`.
+   */
+  removedCombinations: string[];
   simpleVariant: CreateProductSimpleVariant;
 }
 

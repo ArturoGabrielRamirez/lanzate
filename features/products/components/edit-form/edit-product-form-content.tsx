@@ -50,6 +50,7 @@ export function EditProductFormContent({
   activeBatchQuantitySum,
   existingStock,
   sectionStep,
+  openAddVariant,
 }: EditProductFormContentProps) {
   const t = useTranslations();
   const router = useRouter();
@@ -253,6 +254,7 @@ export function EditProductFormContent({
         canManageStock={canManageStock}
         stockAdjust={existingStock ? { storeId, variants: existingStock } : undefined}
         sectionStep={sectionStep}
+        openAddVariant={openAddVariant}
         onComplete={handleComplete}
         isSubmitting={isSubmitting}
         navigationLabels={{

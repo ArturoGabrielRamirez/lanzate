@@ -16,6 +16,7 @@ import type {
   CreateProductSimpleVariant,
 } from '@/features/products/types';
 import type { ProductForEdit } from '@/features/products/types/edit-product-form.types';
+import { findMissingCombinationKeys } from '@/features/products/utils/generate-variant-combinations';
 
 import type { ProductImage } from '@prisma/client';
 
@@ -179,6 +180,9 @@ export function mapProductToFormState(product: ProductForEdit): CreateProductFor
       hasVariants,
       options,
       variants: mappedVariants,
+      // The variants may be only some of the product of the options (one added on its own, one deleted):
+      // the rest stay out, so they do not appear the first time an option is edited
+      removedCombinations: hasVariants ? findMissingCombinationKeys(options, mappedVariants) : [],
       simpleVariant,
     },
     configurations: {

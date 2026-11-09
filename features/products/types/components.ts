@@ -637,6 +637,8 @@ export interface ProductFormContentProps {
   canManageStock?: boolean;
   /** Shows only this step (a value of PRODUCT_FORM_STEPS) with Cancel and Save, instead of the stepper. Edit mode only. */
   sectionStep?: number;
+  /** Opens the "Nueva variante" panel when the variants step shows (edit only). */
+  openAddVariant?: boolean;
   /** Edit mode only: lets the stock of the variants that already have some be adjusted from the form. */
   stockAdjust?: FormStockAdjust;
 }

@@ -39,6 +39,7 @@ export function ProductFormContent({
   canManageStock = false,
   stockAdjust,
   sectionStep,
+  openAddVariant,
 }: ProductFormContentProps) {
   const { step, setStep, isStepValid, closeDialog } = useCreateProductContext();
   // Opciones step (3) has its own inline instruction while picking kind/type —
@@ -59,6 +60,7 @@ export function ProductFormContent({
         stockAdjust={stockAdjust}
         onPickingStageChange={setIsPickingProductKind}
         productId={isEditing ? entityId : undefined}
+        openAddVariant={openAddVariant}
       />
     ),
     [PRODUCT_FORM_STEPS.CONFIGURATIONS]: <ConfigurationsStep isEditing={isEditing} />,
