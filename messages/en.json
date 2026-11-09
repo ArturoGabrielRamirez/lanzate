@@ -5378,6 +5378,7 @@
       "notePlaceholder": "E.g.: supplier delivery arrived",
       "reserved": "Reserved by online orders: {count, plural, one {# unit} other {# units}}",
       "current": "Current stock: {count, plural, one {# unit} other {# units}}",
+      "currentAtBranch": "Current stock at {branch}: {count, plural, one {# unit} other {# units}}. Total across branches: {total}.",
       "result": "Goes from {current} to {result}",
       "notEnough": "There are not that many units: there are {count}",
       "belowReserved": "Can't go below what's reserved ({count, plural, one {# unit} other {# units}})",

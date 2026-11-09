@@ -5388,6 +5388,7 @@
       "notePlaceholder": "Ej.: llegó el pedido del proveedor",
       "reserved": "Apartado por pedidos online: {count, plural, one {# unidad} other {# unidades}}",
       "current": "Stock actual: {count, plural, one {# unidad} other {# unidades}}",
+      "currentAtBranch": "Stock actual en {branch}: {count, plural, one {# unidad} other {# unidades}}. Total en todas las sucursales: {total}.",
       "result": "Pasa de {current} a {result}",
       "notEnough": "No hay tantas unidades: hay {count}",
       "belowReserved": "No puede quedar por debajo de lo apartado ({count, plural, one {# unidad} other {# unidades}})",

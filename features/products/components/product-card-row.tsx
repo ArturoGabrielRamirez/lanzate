@@ -595,7 +595,7 @@ export function ProductCardRow({
                                   <div className="flex flex-col gap-1">
                                     {variant.inventory.map((inv) => (
                                       <div key={inv.branchName} className="flex justify-between gap-4">
-                                        <span className="text-muted-foreground">{inv.branchName}</span>
+                                        <span className="text-primary-foreground/80">{inv.branchName}</span>
                                         <span className="font-medium">{inv.quantity} uds.</span>
                                       </div>
                                     ))}
