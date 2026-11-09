@@ -10,3 +10,11 @@ export const UNLIMITED_STOCK_MOVEMENT_REASON = 'UNLIMITED_STOCK'
  * goes to 0 (archiveOrDeleteVariantData, sales-bajo-archived-variant-stock.md).
  */
 export const VARIANT_ARCHIVED_MOVEMENT_REASON = 'VARIANT_ARCHIVED'
+
+/**
+ * Reason recorded on the movements written when "Eliminar producto" archives a
+ * product with sales: every variant's stock goes to 0
+ * (archiveOrDeleteProductData, sales-bajo-archived-variant-stock.md, decision 4).
+ * Archiving from the status selector or the bulk "Archivar" keeps the stock.
+ */
+export const PRODUCT_DELETED_MOVEMENT_REASON = 'PRODUCT_DELETED'

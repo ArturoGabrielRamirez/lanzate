@@ -23,6 +23,7 @@ export const PRODUCT_SUCCESS_MESSAGES = {
 
   // Bulk operations
   BULK_DELETE: 'products.success.bulkDelete',
+  BULK_DELETE_PARTIAL: 'products.success.bulkDeletePartial',
   BULK_ARCHIVE: 'products.success.bulkArchive',
   BULK_ACTIVATE: 'products.success.bulkActivate',
   BULK_DRAFT: 'products.success.bulkDraft',
@@ -116,6 +117,8 @@ export const PRODUCT_ERROR_MESSAGES = {
 
   // Variant lifecycle (edit)
   VARIANT_HAS_PENDING_ORDERS: 'products.errors.variantHasPendingOrders',
+  PRODUCT_DELETE_HAS_PENDING_ORDERS: 'products.errors.productDeleteHasPendingOrders',
+  PRODUCT_DELETE_HAS_ACTIVE_BATCHES: 'products.errors.productDeleteHasActiveBatches',
   VARIANT_HAS_ACTIVE_BATCHES: 'products.errors.variantHasActiveBatches',
 
   // Inventory

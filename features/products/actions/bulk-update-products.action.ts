@@ -55,7 +55,7 @@ export async function bulkUpdateProductsAction(
   storeId: string,
   operation: BulkProductOperation
 ) {
-  return actionWrapper<{ count: number }>(async () => {
+  return actionWrapper<{ count: number; skipped?: number }>(async () => {
     const { dbUser } = await requireAuth();
 
     await requireStoreAccessForAction(storeId, dbUser.id, 'can_update_products');
@@ -65,6 +65,7 @@ export async function bulkUpdateProductsAction(
     }
 
     let count: number;
+    let skipped = 0;
     let message: string;
 
     switch (operation.type) {
@@ -75,8 +76,10 @@ export async function bulkUpdateProductsAction(
         if (await isStoreOwnerPendingDeletionData(storeId, dbUser.id)) {
           throw new Error(PRODUCT_ERROR_MESSAGES.OWNER_PENDING_DELETION);
         }
-        count = await bulkDeleteProductsService(productIds, storeId);
-        message = PRODUCT_SUCCESS_MESSAGES.BULK_DELETE;
+        // Products with an order in progress or batches with units are skipped
+        // and counted (sales-bajo-archived-variant-stock.md, decision 4)
+        ({ count, skipped } = await bulkDeleteProductsService(productIds, storeId, dbUser.id));
+        message = skipped > 0 ? PRODUCT_SUCCESS_MESSAGES.BULK_DELETE_PARTIAL : PRODUCT_SUCCESS_MESSAGES.BULK_DELETE;
         break;
 
       case 'archive':
@@ -110,12 +113,12 @@ export async function bulkUpdateProductsAction(
       entityType: ENTITY_TYPES.PRODUCT,
       entityId: 'BULK',
       detail: { key: `bulk_${operation.type}`, params: { count } },
-      metadata: { productIds, operation: operation.type, count },
+      metadata: { productIds, operation: operation.type, count, skipped },
     });
 
     revalidatePath('/[locale]/dashboard/[storeSlug]/products');
     await revalidateStorefront({ storeId });
 
-    return formatSuccess(message, { count });
+    return formatSuccess(message, { count, skipped }, skipped > 0 ? { count, skipped } : undefined);
   });
 }
