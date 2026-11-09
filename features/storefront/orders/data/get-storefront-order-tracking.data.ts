@@ -3,6 +3,7 @@ import { getOrderReservationDeadlineData } from '@/features/sales/data/get-order
 import type { SelectedPaymentMethodSnapshot } from '@/features/sales/types/order-creation.types'
 import { getLineCampaigns } from '@/features/sales/utils/line-campaigns'
 import { buildReceiptLines } from '@/features/sales/utils/receipt-lines'
+import { buildOrderDownloads } from '@/features/storefront/orders/utils/build-order-downloads'
 import type { OrderTrackingData } from '@/features/storefront/types/tracking.types'
 import { BUYER_VISIBLE_EVENT_TYPES, pickBuyerEventState } from '@/features/storefront/utils/buyer-order-events'
 import { prisma } from '@/lib/prisma'
@@ -40,6 +41,9 @@ export async function getStorefrontOrderTrackingData(
         select: {
           id: true,
           productNameSnapshot: true,
+          variantNameSnapshot: true,
+          isDigitalSnapshot: true,
+          fulfillmentId: true,
           quantity: true,
           unitPrice: true,
           lineDiscount: true,
@@ -50,14 +54,19 @@ export async function getStorefrontOrderTrackingData(
         orderBy: { createdAt: 'asc' },
         select: { id: true, type: true, createdAt: true, from: true, to: true, metadata: true },
       },
+      // Every fulfillment: a mixed order has a pickup/delivery and a digital one (fase 6)
       fulfillments: {
-        take: 1,
         orderBy: { createdAt: 'asc' },
-        select: { type: true },
+        select: {
+          id: true,
+          type: true,
+          digitalStatus: true,
+          digitalGrants: { select: { orderItemId: true, token: true, revokedAt: true } },
+        },
       },
       payments: {
         where: { status: { in: ['CAPTURED', 'AUTHORIZED'] } },
-        select: { method: true, status: true, amount: true, paidAt: true },
+        select: { method: true, methodLabel: true, status: true, amount: true, paidAt: true },
         orderBy: { paidAt: 'asc' },
       },
     },
@@ -122,7 +131,9 @@ export async function getStorefrontOrderTrackingData(
     saleNumber: order.saleNumber,
     lifecycleStatus: order.lifecycleStatus,
     paymentStatus: order.paymentStatus,
-    fulfillmentType: order.fulfillments[0]?.type ?? null,
+    // The pickup or delivery; null for an all-digital order (its lines are in `downloads`)
+    fulfillmentType: order.fulfillments.find((f) => f.type !== 'DIGITAL')?.type ?? null,
+    downloads: buildOrderDownloads(order.items, order.fulfillments, subdomain),
     branchName: order.branch.name,
     branchPhone: order.branch.phone ?? null,
     currency: order.currency,
@@ -163,6 +174,8 @@ export async function getStorefrontOrderTrackingData(
       })),
     payments: order.payments.map((p) => ({
       method: p.method,
+      // Name of a custom "Otro" method (sales-bajo-custom-method-surcharge.md)
+      methodLabel: p.methodLabel,
       status: p.status,
       amount: p.amount.toNumber(),
       paidAt: p.paidAt?.toISOString() ?? null,

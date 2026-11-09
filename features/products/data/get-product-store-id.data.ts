@@ -8,7 +8,7 @@ import { prisma } from '@/lib/prisma';
 
 export async function getProductStoreIdData(productId: string): Promise<string | null> {
   const product = await prisma.product.findUnique({
-    where: { id: productId },
+    where: { id: productId, deletedAt: null }, // deleted products are hidden (sales-bajo-archived-variant-stock.md)
     select: { storeId: true },
   });
 

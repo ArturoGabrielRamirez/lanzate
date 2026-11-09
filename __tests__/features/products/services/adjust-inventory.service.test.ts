@@ -2,7 +2,8 @@
  * adjustInventoryService Tests
  *
  * The checks before a stock adjustment writes: the branch and the variant belong to the store,
- * the product does not move its stock by batches, and the variant counts its stock.
+ * the variant isn't archived, the product does not move its stock by batches, and the variant
+ * counts its stock.
  */
 
 import { describe, it, expect, mock, beforeEach } from 'bun:test';
@@ -11,7 +12,7 @@ import type { InventoryAdjustContext } from '@/features/products/types/adjust-in
 
 const getContext = mock(async (): Promise<InventoryAdjustContext> => ({
   branch: { storeId: 'store-1' },
-  variant: { trackInventory: true, product: { trackInventory: true, tracksExpiry: false, storeId: 'store-1' } },
+  variant: { trackInventory: true, deletedAt: null, product: { trackInventory: true, tracksExpiry: false, storeId: 'store-1' } },
 }));
 const adjust = mock(async () => ({ quantity: 15 }));
 
@@ -38,7 +39,7 @@ describe('adjustInventoryService', () => {
   it('rejects a branch of another store', async () => {
     getContext.mockResolvedValueOnce({
       branch: { storeId: 'other-store' },
-      variant: { trackInventory: true, product: { trackInventory: true, tracksExpiry: false, storeId: 'store-1' } },
+      variant: { trackInventory: true, deletedAt: null, product: { trackInventory: true, tracksExpiry: false, storeId: 'store-1' } },
     });
 
     await expect(adjustInventoryService(input, 'store-1', 'user-1')).rejects.toThrow('products.errors.branchNotFound');
@@ -48,7 +49,7 @@ describe('adjustInventoryService', () => {
   it('rejects a variant of another store, or one that does not exist', async () => {
     getContext.mockResolvedValueOnce({
       branch: { storeId: 'store-1' },
-      variant: { trackInventory: true, product: { trackInventory: true, tracksExpiry: false, storeId: 'other-store' } },
+      variant: { trackInventory: true, deletedAt: null, product: { trackInventory: true, tracksExpiry: false, storeId: 'other-store' } },
     });
     await expect(adjustInventoryService(input, 'store-1', 'user-1')).rejects.toThrow('products.errors.variantNotFound');
 
@@ -57,10 +58,20 @@ describe('adjustInventoryService', () => {
     expect(adjust).not.toHaveBeenCalled();
   });
 
+  it('rejects an archived variant: its stock went to 0 and stays there (sales-bajo-archived-variant-stock.md)', async () => {
+    getContext.mockResolvedValueOnce({
+      branch: { storeId: 'store-1' },
+      variant: { trackInventory: true, deletedAt: new Date(), product: { trackInventory: true, tracksExpiry: false, storeId: 'store-1' } },
+    });
+
+    await expect(adjustInventoryService(input, 'store-1', 'user-1')).rejects.toThrow('products.errors.variantArchived');
+    expect(adjust).not.toHaveBeenCalled();
+  });
+
   it('rejects a product that tracks expiry: its stock moves by batches', async () => {
     getContext.mockResolvedValueOnce({
       branch: { storeId: 'store-1' },
-      variant: { trackInventory: true, product: { trackInventory: true, tracksExpiry: true, storeId: 'store-1' } },
+      variant: { trackInventory: true, deletedAt: null, product: { trackInventory: true, tracksExpiry: true, storeId: 'store-1' } },
     });
 
     await expect(adjustInventoryService(input, 'store-1', 'user-1')).rejects.toThrow('products.errors.stockManagedByExpiry');
@@ -70,7 +81,7 @@ describe('adjustInventoryService', () => {
   it('rejects an unlimited variant: there is no quantity to adjust', async () => {
     getContext.mockResolvedValueOnce({
       branch: { storeId: 'store-1' },
-      variant: { trackInventory: false, product: { trackInventory: true, tracksExpiry: false, storeId: 'store-1' } },
+      variant: { trackInventory: false, deletedAt: null, product: { trackInventory: true, tracksExpiry: false, storeId: 'store-1' } },
     });
 
     await expect(adjustInventoryService(input, 'store-1', 'user-1')).rejects.toThrow('products.errors.stockNotTracked');

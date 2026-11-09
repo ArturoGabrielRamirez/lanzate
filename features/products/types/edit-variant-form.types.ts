@@ -25,7 +25,6 @@ export interface EditVariantFormState {
   fileName: string | null;
   fileType: string | null;
   fileSize: number | null;
-  expirationDate: Date | null;
   downloadLimit: number | null;
 }
 
@@ -65,7 +64,6 @@ export interface VariantForEdit {
   fileName: string | null;
   fileType: string | null;
   fileSize: number | null;
-  expirationDate: Date | null;
   downloadLimit: number | null;
 }
 
@@ -106,6 +104,5 @@ export interface UpdateVariantInput {
   fileName?: string | null;
   fileType?: string | null;
   fileSize?: number | null;
-  expirationDate?: Date | null;
   downloadLimit?: number | null;
 }

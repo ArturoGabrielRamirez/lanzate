@@ -12,6 +12,7 @@ import { handleResendSignupConfirmationAction } from "@/features/auth/actions/ha
 import { AUTH_ERROR_MESSAGES } from "@/features/auth/constants";
 import { createLoginSchema, type LoginInput } from "@/features/auth/schemas/schemaFactory";
 import type { LoginFormProps } from "@/features/auth/types";
+import { resolveAuthRedirect } from "@/features/auth/utils/resolve-auth-redirect";
 import { Button } from "@/features/global/components/button/button";
 import { Form } from "@/features/global/components/form";
 import { InputField } from "@/features/global/components/form";
@@ -30,7 +31,7 @@ import { InputField } from "@/features/global/components/form";
  * - Password visibility toggle for password field
  * - Inline validation error display
  * - Loading states during submission with disabled button
- * - Success redirect to /dashboard
+ * - Success redirect to `redirectTo` (checked by resolveAuthRedirect) or /dashboard
  * - Toast notifications for success/error feedback
  * - Full internationalization support (Spanish and English)
  * - Conditional resend-confirmation button when email_not_confirmed error occurs
@@ -58,6 +59,12 @@ export function LoginForm({ redirectTo, submitButtonClassName }: LoginFormProps 
 
   const loginSchema = createLoginSchema();
 
+  // A page of this site → the router; a full address (a store on its own
+  // subdomain) → a full navigation, the router can't leave this host
+  const redirectTarget = resolveAuthRedirect(redirectTo);
+  const successRedirect = redirectTarget ? (redirectTarget.kind === 'path' ? redirectTarget.value : undefined) : "/dashboard";
+  const handleSuccess = redirectTarget?.kind === 'url' ? () => window.location.assign(redirectTarget.value) : undefined;
+
   const [showResend, setShowResend] = useState(false);
   const [pendingEmail, setPendingEmail] = useState('');
   const [isResending, startResendTransition] = useTransition();
@@ -75,7 +82,7 @@ export function LoginForm({ redirectTo, submitButtonClassName }: LoginFormProps 
    * and toggle the resend-confirmation button accordingly.
    */
   async function handleLogin(data: LoginInput) {
-    const result = await handleLoginAction(data, locale);
+    const result = await handleLoginAction(data, locale, redirectTarget?.value);
 
     if (result.message === AUTH_ERROR_MESSAGES.EMAIL_NOT_CONFIRMED) {
       setShowResend(true);
@@ -115,7 +122,8 @@ export function LoginForm({ redirectTo, submitButtonClassName }: LoginFormProps 
       <Form<LoginInput>
         resolver={yupResolver(loginSchema)}
         formAction={handleLogin}
-        successRedirect={redirectTo ?? "/dashboard"}
+        successRedirect={successRedirect}
+        onSuccess={handleSuccess}
         successMessage={tForm("messages.success")}
         loadingMessage={tForm("messages.loading")}
         contentButton={tForm("actions.submit")}

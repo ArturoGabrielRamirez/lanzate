@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation'
 import { getLocale } from 'next-intl/server'
 
 import { requireAuth } from '@/features/auth/utils/require-auth'
+import { safeAuthRedirectValue, withQueryParam } from '@/features/auth/utils/resolve-auth-redirect'
 import { OrdersClaimedEmail } from '@/features/global/components/email-templates/OrdersClaimedEmail'
 import { sendEmail } from '@/features/global/services/email.service'
 import type { ServerResponse } from '@/features/global/types'
@@ -49,8 +50,10 @@ export async function claimSelectedOrdersAction(
     }
 
     const locale = await getLocale()
-    const safeBasePath = redirectTo?.startsWith('/') ? redirectTo : `/${locale}/profile/my-orders`
-    redirect(`${safeBasePath}?claimed=${count}`)
+    // Back to where the buyer was headed (a store, maybe on its own subdomain:
+    // resolveAuthRedirect), or to their orders in the panel
+    const safeBasePath = safeAuthRedirectValue(redirectTo) ?? `/${locale}/profile/my-orders`
+    redirect(withQueryParam(safeBasePath, 'claimed', String(count)))
 
     // redirect() throws and is re-thrown by actionWrapper — the return below
     // is unreachable but satisfies the TypeScript return type.

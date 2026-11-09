@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 
 import signupImage from "@/features/auth/assets/signup-pana.svg";
 import { AuthCard, FacebookAuthButton, GoogleAuthButton, SignupForm } from "@/features/auth/components";
+import { safeAuthRedirectValue } from "@/features/auth/utils/resolve-auth-redirect";
 import { Text } from "@/features/global/components/typography/text/text";
 import { BlueprintFrame } from "@/features/landing/components/industrial/blueprint-frame";
 import { Exhibit } from "@/features/landing/components/industrial/exhibit";
@@ -46,7 +47,7 @@ export default async function SignupPage({
   const resolvedSearch = await searchParams
   const rawEmail = resolvedSearch?.email
   const defaultEmail = sanitizeEmailParam(rawEmail)
-  const redirectTo = resolvedSearch?.redirect?.startsWith('/') ? resolvedSearch.redirect : undefined
+  const redirectTo = safeAuthRedirectValue(resolvedSearch?.redirect)
 
   const pageTitle = t("page.header.title");
 
@@ -93,7 +94,10 @@ export default async function SignupPage({
                         <Text size="xs" as="span">
                           {t("page.links.hasAccount")}
                         </Text>
-                        <Link href="/login" className="text-sm font-medium text-primary hover:underline">
+                        <Link
+                          href={redirectTo ? `/login?redirect=${encodeURIComponent(redirectTo)}` : "/login"}
+                          className="text-sm font-medium text-primary hover:underline"
+                        >
                           {t("page.links.loginLink")}
                         </Link>
                       </div>

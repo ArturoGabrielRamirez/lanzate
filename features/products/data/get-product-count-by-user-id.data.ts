@@ -24,6 +24,8 @@ export async function getProductCountByUserId(userId: string): Promise<number> {
       store: {
         ownerId: userId,
       },
+      // A deleted product doesn't count (sales-bajo-archived-variant-stock.md)
+      deletedAt: null,
     },
   });
 }

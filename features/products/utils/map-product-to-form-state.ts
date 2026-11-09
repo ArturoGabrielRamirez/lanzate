@@ -52,6 +52,12 @@ export function mapProductToFormState(product: ProductForEdit): CreateProductFor
   // OR if it has attributes with values (even with a single variant)
   const hasVariants = attributes.length > 0;
 
+  // "Stock ilimitado" lives on each variant, the hidden one of a simple product
+  // included (sales-bajo-restock-untracked.md). A product saved before that
+  // could have it on the product instead: either one off reads as unlimited.
+  const isVariantTracked = (variantTrackInventory: boolean) => product.trackInventory && variantTrackInventory;
+  const simpleTracksStock = isVariantTracked(variants[0]?.trackInventory ?? true);
+
   // Build lookup: attributeValueId → display text
   const valueTextById: Record<string, string> = {};
   for (const attr of attributes) {
@@ -79,7 +85,7 @@ export function mapProductToFormState(product: ProductForEdit): CreateProductFor
           price: v.price,
           stock: null, // per-branch, not on the variant record — see CreateProductVariantForm
           totalStock: v.totalStock, // display-only; never fed back into the save path
-          trackInventory: v.trackInventory,
+          trackInventory: isVariantTracked(v.trackInventory),
           attributeValueIds: attrValueIds,
           attributeCombination: combination,
           // Edited later, per variant, on the variant detail page — not reconstructed here.
@@ -121,12 +127,6 @@ export function mapProductToFormState(product: ProductForEdit): CreateProductFor
     cropCoords: extractCropCoords(img),
   }));
 
-  // A simple product counts its stock only when the product AND its only variant do (isStockTracked).
-  // Old products have the product on and the variant off: the list says "Ilimitado", so the form has
-  // to open on unlimited too, not on a counted stock with an empty field that the infinity button
-  // then seems to turn unlimited "again".
-  const tracksInventory = product.trackInventory && (hasVariants || !variants[0] || variants[0].trackInventory);
-
   // Map digital config
   const digital: CreateProductDigitalConfig | null = digitalProduct
     ? {
@@ -134,7 +134,6 @@ export function mapProductToFormState(product: ProductForEdit): CreateProductFor
         fileName: digitalProduct.fileName,
         fileType: digitalProduct.fileType,
         fileSize: digitalProduct.fileSize,
-        expirationDate: digitalProduct.expirationDate ?? null,
         downloadLimit: digitalProduct.downloadLimit ?? null,
       }
     : null;
@@ -165,7 +164,7 @@ export function mapProductToFormState(product: ProductForEdit): CreateProductFor
       isFeatured: product.isFeatured,
       isNew: product.isNew,
       allowPromotions: product.allowPromotions,
-      trackInventory: tracksInventory,
+      trackInventory: hasVariants ? product.trackInventory : simpleTracksStock,
       tracksExpiry: product.tracksExpiry,
       seoTitle: product.seoTitle ?? undefined,
       seoDescription: product.seoDescription ?? undefined,
@@ -184,7 +183,7 @@ export function mapProductToFormState(product: ProductForEdit): CreateProductFor
     },
     configurations: {
       isDigital: product.isDigital,
-      trackInventory: tracksInventory,
+      trackInventory: hasVariants ? product.trackInventory : simpleTracksStock,
       isFeatured: product.isFeatured,
       isNew: product.isNew,
       allowPromotions: product.allowPromotions,

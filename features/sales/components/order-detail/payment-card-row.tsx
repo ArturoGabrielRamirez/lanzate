@@ -15,6 +15,7 @@ import { safeTranslate, translateMessageKey } from '@/features/global/utils/tran
 import { voidOrderPaymentAction } from '@/features/sales/actions/void-order-payment.action';
 import { ChangePaymentMethodDialog } from '@/features/sales/components/order-detail/change-payment-method-dialog';
 import type { PaymentCardRowProps } from '@/features/sales/types/order-detail.types';
+import { isProviderBackedMpPayment } from '@/features/sales/utils/mp-payment-kind';
 import { paymentMethodIcon, paymentStatusVariant } from '@/features/sales/utils/payment-display';
 import { getCashTendered, getMetaNumber, getMetaString } from '@/features/sales/utils/payment-metadata.utils';
 import { fmtReceiptAmount } from '@/features/sales/utils/receipt-format';
@@ -39,17 +40,19 @@ export function PaymentCardRow({
     ? new Date(payment.paidAt).toLocaleDateString('es-AR')
     : null;
 
-  // Each action shows only with its permission (point 13): the server checks it too
+  // Each action shows only with its permission (point 13): the server checks it too.
+  // A real Mercado Pago payment goes back through a refund; one typed in by hand
+  // can be changed or voided like a transfer (sales-bajo-mp-payment-change.md)
   const canChange =
     canUpdateOrders &&
     payment.status === 'CAPTURED' &&
-    payment.method !== 'MERCADOPAGO' &&
+    !isProviderBackedMpPayment(payment) &&
     orderLifecycleStatus !== 'CANCELLED';
 
   const canVoid =
     canProcessRefunds &&
     payment.status === 'CAPTURED' &&
-    payment.method !== 'MERCADOPAGO' &&
+    !isProviderBackedMpPayment(payment) &&
     !['CANCELLED', 'COMPLETED'].includes(orderLifecycleStatus);
 
   // Metadata snapshot fields stored at order creation or payment time
@@ -96,7 +99,8 @@ export function PaymentCardRow({
       >
         <BaseCardHeader
           icon={paymentMethodIcon(payment.method)}
-          title={t(`paymentMethod.${payment.method}`)}
+          // A custom "Otro" method shows its own name (sales-bajo-custom-method-surcharge.md)
+          title={payment.methodLabel ?? t(`paymentMethod.${payment.method}`)}
           description={
             <div className="flex flex-col gap-0.5">
               {paidDate && (

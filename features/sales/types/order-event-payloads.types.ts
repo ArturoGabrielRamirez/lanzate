@@ -131,11 +131,18 @@ export type ExtendedOrderEventPayload =
       eventType: 'FULFILLMENT_UPDATED';
       from: FulfillmentUpdatedState;
       to: FulfillmentUpdatedState;
+      /**
+       * autoReleased: a digital fulfillment made available by the order getting paid, not by a person (fase 3).
+       * autoRevoked: its access pulled because the order was cancelled or the money given back (fase 5).
+       * Both from sales-digital-delivery-plan.md.
+       */
+      metadata?: { autoReleased?: boolean; autoRevoked?: 'CANCELLED' | 'REFUNDED' };
     }
   | {
       eventType: 'PAYMENT_METHOD_CHANGED';
-      from: { method: string; paymentStatus: OrderPaymentStatus; paidTotal: number };
-      to: { method: string; paymentStatus: OrderPaymentStatus; paidTotal: number };
+      /** label: the custom "Otro" method's name, when it was one (sales-bajo-custom-method-surcharge.md). */
+      from: { method: string; label?: string | null; paymentStatus: OrderPaymentStatus; paidTotal: number };
+      to: { method: string; label?: string | null; paymentStatus: OrderPaymentStatus; paidTotal: number };
     }
   | {
       eventType: 'NOTE_ADDED';
@@ -151,6 +158,8 @@ export type ExtendedOrderEventPayload =
         | { paymentIssues: MpPaymentIssue[] }
         /** Reservation deadline moved by "Extender reserva" (block 3). */
         | { reservationExtended: { until: string; wasExpired: boolean } }
+        /** The buyer's email changed with "Reenviar link" (sales-digital-delivery-plan.md, fase 6). */
+        | { customerEmailChanged: { from: string | null; to: string } }
         /** A cancelled order went back to open with "Reactivar pedido" (M23). */
         | { orderReopened: { paid: boolean; reservedUntil: string | null } }
         // Expired units seen by whoever handed the order over (bloque 5, M10)

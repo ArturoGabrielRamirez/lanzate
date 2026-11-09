@@ -18,6 +18,7 @@ import { BatchReportChip } from '@/features/product-expiry/components/batch-repo
 import { BatchRowActions } from '@/features/product-expiry/components/batch-row-actions';
 import { STATUS_BADGE_VARIANT } from '@/features/product-expiry/constants';
 import type { BatchTableProps, ProductBatchRow } from '@/features/product-expiry/types';
+import { variantDisplaySku } from '@/features/products/utils/variant-display-sku';
 
 export function BatchTable({
   batches,
@@ -42,7 +43,7 @@ export function BatchTable({
     {
       id: 'variant',
       header: t('table.variant'),
-      accessor: (row) => row.variant?.sku ?? '—',
+      accessor: (row) => (row.variant ? variantDisplaySku(row.variant) : '—'),
     },
     {
       id: 'branch',

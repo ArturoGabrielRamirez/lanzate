@@ -26,7 +26,9 @@ export function buildBaseProductWhere(
   params: BaseProductWhereParams,
   excludeDefinitionId?: string
 ): Prisma.ProductWhereInput {
-  const where: Prisma.ProductWhereInput = { storeId: params.storeId };
+  // A deleted product ("Eliminar producto" with sales) never shows, not even
+  // under the "Archivados" filter (sales-bajo-archived-variant-stock.md)
+  const where: Prisma.ProductWhereInput = { storeId: params.storeId, deletedAt: null };
 
   // No explicit status filter = default listing, which excludes ARCHIVED —
   // see getProductsData for the full rationale.

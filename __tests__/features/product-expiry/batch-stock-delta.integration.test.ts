@@ -141,7 +141,7 @@ beforeAll(async () => {
   const product = await prisma.product.create({
     data: { status: 'ACTIVE', name: 'Yogur', slug: 'yogur-batch-stock-delta', storeId: store.id, trackInventory: true, tracksExpiry: true },
   })
-  const variant = await prisma.productVariant.create({ data: { sku: 'BSD-YOGUR', price: 100, productId: product.id, trackInventory: true } })
+  const variant = await prisma.productVariant.create({ data: { sku: 'BSD-YOGUR', price: 100, productId: product.id, storeId: product.storeId, trackInventory: true } })
 
   userId = user.id
   storeId = store.id
@@ -186,7 +186,7 @@ describe('creating a lot', () => {
 
   it('rejects a variant of another product', async () => {
     const other = await prisma.product.create({ data: { name: 'Otro', slug: 'otro-batch-stock-delta', storeId, tracksExpiry: true } })
-    const otherVariant = await prisma.productVariant.create({ data: { sku: 'BSD-OTRO', price: 1, productId: other.id } })
+    const otherVariant = await prisma.productVariant.create({ data: { sku: 'BSD-OTRO', price: 1, productId: other.id, storeId: other.storeId } })
 
     const error = await rejectionOf(
       createBatchService({ storeId, productId, variantId: otherVariant.id, branchId: centroId, quantity: 4, expiryDate: daysFromNow(30), receivedAt: new Date() }),

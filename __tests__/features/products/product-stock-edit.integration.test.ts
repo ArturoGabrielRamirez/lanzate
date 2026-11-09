@@ -57,7 +57,7 @@ async function createProduct(stock: Record<string, number>, options: { tracksExp
     },
   })
   const variant = await prisma.productVariant.create({
-    data: { sku: `STOCK-EDIT-${productCount}`, price: 1000, productId: product.id },
+    data: { sku: `STOCK-EDIT-${productCount}`, price: 1000, productId: product.id, storeId: product.storeId },
   })
   for (const [branchId, quantity] of Object.entries(stock)) {
     await prisma.variantInventory.create({ data: { variantId: variant.id, branchId, quantity } })

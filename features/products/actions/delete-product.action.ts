@@ -45,7 +45,7 @@ export async function deleteProductAction(productId: string, storeId: string) {
       throw new Error(PRODUCT_ERROR_MESSAGES.OWNER_PENDING_DELETION);
     }
 
-    await deleteProductService(productId, storeId);
+    await deleteProductService(productId, storeId, dbUser.id);
 
     fireLog({
       userId: dbUser.id,

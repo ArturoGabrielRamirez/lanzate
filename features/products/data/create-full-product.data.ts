@@ -4,6 +4,7 @@ import { PRODUCT_ERROR_MESSAGES } from '@/features/products/constants/messages';
 import { createVariantInitialBatchData } from '@/features/products/data/create-variant-initial-batch.data';
 import type { CreateFullProductInput, ProductWithAllRelations } from '@/features/products/types/product.types';
 import { resolveAttributeDefinition } from '@/features/products/utils/resolve-attribute-definition';
+import { lockOpenStoreBranchesForStockData } from '@/features/stores/data/lock-branches-for-stock.data';
 import { prisma } from '@/lib/prisma';
 
 /**
@@ -32,31 +33,33 @@ export async function createFullProductData(
         throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.UNLIMITED_STOCK_WITH_LOTS);
     }
 
+    // "Stock ilimitado" lives on each variant (sales-bajo-restock-untracked.md):
+    // the product is always saved as tracked, and a caller that still sends the
+    // product as unlimited gets every variant unlimited instead
+    const productUnlimited = input.basicInfo.trackInventory === false;
+
     const product = await prisma.$transaction(async (tx) => {
-        // 0. Every initial lote goes to a live branch of this store
+        // 0. Every initial lote goes to a live branch of this store, and the
+        // initial stock to the chosen (or main) one. The store's branches are locked
+        // FOR KEY SHARE first and the open ones read under that lock, before
+        // anything else (the stock lock order, lock-branches-for-stock.data.ts):
+        // a branch close that commits in the middle can't leave the stock or
+        // the lote in a closed branch (sales-bajo-sale-branch-locks.md).
         const batchBranchIds = tracksExpiry
             ? [...new Set((input.variants ?? []).flatMap((v) => (v.initialBatch ? [v.initialBatch.branchId] : [])))]
             : [];
-        if (batchBranchIds.length > 0) {
-            const liveBranches = await tx.branch.count({
-                where: { id: { in: batchBranchIds }, storeId: input.storeId, deletedAt: null },
-            });
-            if (liveBranches !== batchBranchIds.length) throw new Error(PRODUCT_ERROR_MESSAGES.BRANCH_NOT_FOUND);
-        }
-
-        // The opening stock typed in the form (no lotes) goes to one branch: the chosen one, which must be a
-        // live branch of this store, or the main one when none was chosen
-        const hasOpeningStock = !tracksExpiry && (input.variants ?? []).some((v) => v.initialStock != null);
+        const writesInitialStock = !tracksExpiry && (input.variants ?? []).some((v) => v.initialStock != null);
         let stockBranchId: string | null = null;
-        if (hasOpeningStock) {
-            const stockBranch = await tx.branch.findFirst({
-                where: input.initialStockBranchId
-                    ? { id: input.initialStockBranchId, storeId: input.storeId, deletedAt: null }
-                    : { storeId: input.storeId, isMain: true, deletedAt: null },
-                select: { id: true },
-            });
-            if (input.initialStockBranchId && !stockBranch) throw new Error(PRODUCT_ERROR_MESSAGES.BRANCH_NOT_FOUND);
-            stockBranchId = stockBranch?.id ?? null;
+        if (batchBranchIds.length > 0 || writesInitialStock) {
+            const openBranches = await lockOpenStoreBranchesForStockData(tx, input.storeId);
+            const openBranchIds = new Set(openBranches.map((branch) => branch.id));
+            if (batchBranchIds.some((id) => !openBranchIds.has(id))) throw new Error(PRODUCT_ERROR_MESSAGES.BRANCH_NOT_FOUND);
+            // The opening stock typed in the form (no lotes) goes to one branch: the chosen one, which must be
+            // open in this store, or the main one when none was chosen
+            if (input.initialStockBranchId && writesInitialStock && !openBranchIds.has(input.initialStockBranchId)) {
+                throw new Error(PRODUCT_ERROR_MESSAGES.BRANCH_NOT_FOUND);
+            }
+            stockBranchId = input.initialStockBranchId || (openBranches.find((branch) => branch.isMain)?.id ?? null);
         }
 
         // 1. Create the base product
@@ -71,7 +74,7 @@ export async function createFullProductData(
                 isFeatured: input.basicInfo.isFeatured ?? false,
                 isNew: input.basicInfo.isNew ?? false,
                 allowPromotions: input.basicInfo.allowPromotions ?? true,
-                trackInventory: input.basicInfo.trackInventory ?? true,
+                trackInventory: true,
                 tracksExpiry: input.basicInfo.tracksExpiry ?? false,
                 seoTitle: input.basicInfo.seoTitle,
                 seoDescription: input.basicInfo.seoDescription,
@@ -112,7 +115,8 @@ export async function createFullProductData(
                         cost: variant.cost,
                         barcode: variant.barcode,
                         productId: createdProduct.id,
-                        trackInventory: variant.trackInventory ?? true,
+                        storeId: input.storeId,
+                        trackInventory: !productUnlimited && (variant.trackInventory ?? true),
                         weight: variant.weight,
                         weightUnit: variant.weightUnit,
                         width: variant.width,
@@ -125,7 +129,6 @@ export async function createFullProductData(
                         fileName: variant.fileName,
                         fileType: variant.fileType,
                         fileSize: variant.fileSize,
-                        expirationDate: variant.expirationDate,
                         downloadLimit: variant.downloadLimit,
                     },
                 });
@@ -139,6 +142,9 @@ export async function createFullProductData(
                         })),
                     });
                 }
+
+                // An unlimited variant has no stock rows, even if a number came along
+                if (!createdVariant.trackInventory) continue;
 
                 // Expiry-tracked: the opening stock is the initial lote, at its branch (A9).
                 // A variant with unlimited stock has no lots.
@@ -154,7 +160,7 @@ export async function createFullProductData(
                     continue;
                 }
 
-                // Opening stock at the chosen (or main) branch
+                // Opening stock at the chosen (or main) branch, read under the branch lock (step 0)
                 if (variant.initialStock != null) {
                     if (stockBranchId) {
                         await tx.variantInventory.create({
@@ -215,7 +221,6 @@ export async function createFullProductData(
                     fileName: input.digitalProduct.fileName,
                     fileType: input.digitalProduct.fileType,
                     fileSize: input.digitalProduct.fileSize,
-                    expirationDate: input.digitalProduct.expirationDate,
                     downloadLimit: input.digitalProduct.downloadLimit,
                     downloadCount: 0,
                 },

@@ -10,7 +10,8 @@ import { prisma } from '@/lib/prisma'
  *
  * Store configuration the POS server needs to price and validate a sale:
  * tax rate, checkout settings (shipping, minimum, fiado, multiple payments),
- * the enabled payment methods and their surcharges (point 14) — the branch's,
+ * the enabled payment methods (custom "Otro" ones with their key and name) and
+ * their surcharges (point 14) — the branch's,
  * or the main branch's when payment methods are not configured per branch
  * (same rule as the POS screen).
  *
@@ -29,7 +30,7 @@ export async function getPosOrderContextData(storeId: string, branchId: string):
   return {
     taxRate: store?.taxRate.toNumber() ?? 0,
     settings,
-    branchMethods: branchMethods.map((m) => ({ method: m.method, isEnabled: m.isEnabled })),
+    branchMethods: branchMethods.map((m) => ({ method: m.method, customKey: m.customKey, label: m.label, isEnabled: m.isEnabled })),
     surcharges: buildSurchargeConfigs(branchMethods),
   }
 }

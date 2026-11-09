@@ -56,7 +56,7 @@ async function createProduct(quantity: number, options: { tracksExpiry?: boolean
     },
   })
   const variant = await prisma.productVariant.create({
-    data: { sku: `ADJUST-INV-${productCount}`, price: 1000, productId: product.id },
+    data: { sku: `ADJUST-INV-${productCount}`, price: 1000, productId: product.id, storeId: product.storeId },
   })
   if (quantity > 0) {
     await prisma.variantInventory.create({ data: { variantId: variant.id, branchId: mainBranchId, quantity } })

@@ -21,12 +21,20 @@ export async function changeOrderPaymentMethodAction(input: ChangeOrderPaymentMe
     if (!input.newMethod || !(CHANGEABLE_PAYMENT_METHOD_VALUES as readonly string[]).includes(input.newMethod)) {
       throw new Error(`Invalid payment method: ${input.newMethod}`)
     }
+    if (input.newCustomKey !== undefined && (typeof input.newCustomKey !== 'string' || input.newMethod !== 'OTHER')) {
+      throw new Error('A custom payment method key only goes with OTHER')
+    }
 
     const storeId = await getOrderStoreIdData(input.orderId)
     if (!storeId) throw new Error(ORDER_ERROR_MESSAGES.NOT_FOUND)
     await requireStoreAccessForAction(storeId, dbUser.id, 'can_update_orders')
 
-    const result = await changeOrderPaymentMethodService(dbUser.id, storeId, input)
+    const result = await changeOrderPaymentMethodService(dbUser.id, storeId, {
+      orderId: input.orderId,
+      paymentId: input.paymentId,
+      newMethod: input.newMethod,
+      ...(input.newCustomKey ? { newCustomKey: input.newCustomKey } : {}),
+    })
 
     revalidatePath(`/[locale]/stores/[subdomain]/orders/${input.orderId}`, 'page')
 

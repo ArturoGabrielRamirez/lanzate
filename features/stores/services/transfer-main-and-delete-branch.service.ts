@@ -29,7 +29,7 @@ import { prisma } from '@/lib/prisma';
  * Locks the branch-to-delete row (FOR UPDATE) before the open-orders check —
  * same race, same reasoning as deleteBranchService: without it, a new POS
  * sale could land on this branch between that check and the deletedAt
- * write, since createPosOrderTransaction's FOR SHARE read only contends
+ * write, since createOrderTransaction's FOR KEY SHARE read only contends
  * with a lock actually held here.
  *
  * When stockResolution is a transfer, the destination branch is locked

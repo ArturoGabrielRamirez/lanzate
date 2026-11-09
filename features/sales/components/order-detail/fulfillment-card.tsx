@@ -1,19 +1,18 @@
 'use client';
 
-import { Building2, Calendar, Download, Hash, MapPin, ShieldCheck, Truck } from 'lucide-react';
+import { Building2, Calendar, Hash, MapPin, ShieldCheck, Truck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
-import { BaseCard, BaseCardContent, BaseCardHeader } from '@/features/global/components/base-card';
+import { Badge } from '@/features/global/components/badge/badge';
+import { BaseCard, BaseCardContent, BaseCardFooter, BaseCardHeader } from '@/features/global/components/base-card';
 import { Item } from '@/features/global/components/item/item';
 import { Text } from '@/features/global/components/typography/text/text';
+import { DigitalDownloadsPanel } from '@/features/sales/components/order-detail/digital-downloads-panel';
 import type { FulfillmentCardProps } from '@/features/sales/types/order-detail.types';
-import { fulfillmentTypeIcon } from '@/features/sales/utils/fulfillment-display';
+import { fulfillmentStatusVariant, fulfillmentTypeIcon } from '@/features/sales/utils/fulfillment-display';
 import { Link } from '@/i18n/navigation';
 
-
-
-
-export function FulfillmentCard({ fulfillment, subdomain, hideHeader }: FulfillmentCardProps) {
+export function FulfillmentCard({ fulfillment, subdomain, hideHeader, customerEmail = null, actions }: FulfillmentCardProps) {
   const t = useTranslations('orders');
 
   const scheduledDate = fulfillment.scheduledFor
@@ -39,6 +38,13 @@ export function FulfillmentCard({ fulfillment, subdomain, hideHeader }: Fulfillm
           icon={fulfillmentTypeIcon(fulfillment.type)}
           title={t(`fulfillmentType.${fulfillment.type}`)}
           description={scheduledDate}
+          // With several fulfillments each one shows its own status: the outer
+          // card's badge could only speak for one of them
+          action={
+            <Badge variant={fulfillmentStatusVariant(fulfillment.status)} size="sm">
+              {t(`fulfillmentStatus.${fulfillment.status}`)}
+            </Badge>
+          }
         />
       )}
 
@@ -115,25 +121,6 @@ export function FulfillmentCard({ fulfillment, subdomain, hideHeader }: Fulfillm
               </>
             )}
 
-            {fulfillment.type === 'DIGITAL' && fulfillment.downloadCount !== null && (
-              <Item
-                layout="horizontal"
-                size="sm"
-                padding="none"
-                rounded="md"
-                variant="ghost"
-                className="border-0"
-                icon={<Download className="h-4 w-4" />}
-                iconVariant="primary"
-                label={t('detail.downloads')}
-                suffix={
-                  <Text size="xs" className="font-semibold font-mono">
-                    {fulfillment.downloadCount}
-                    {fulfillment.downloadLimit ? ` / ${fulfillment.downloadLimit}` : ''}
-                  </Text>
-                }
-              />
-            )}
 
             {fulfillment.type === 'DIGITAL' && fulfillment.digitalStatus != null && (
               <Item
@@ -155,6 +142,11 @@ export function FulfillmentCard({ fulfillment, subdomain, hideHeader }: Fulfillm
             )}
           </div>
         </div>
+
+        {/* Each product's downloads and "Reenviar link" (fase 6 of sales-digital-delivery-plan.md) */}
+        {fulfillment.type === 'DIGITAL' && (
+          <DigitalDownloadsPanel orderId={fulfillment.orderId} fulfillment={fulfillment} customerEmail={customerEmail} />
+        )}
 
         {fulfillment.type === 'DELIVERY' && deliveryAddress && (
           <Item
@@ -189,6 +181,7 @@ export function FulfillmentCard({ fulfillment, subdomain, hideHeader }: Fulfillm
 
       </BaseCardContent>
 
+      {actions && <BaseCardFooter align="end" className="px-2 pb-2">{actions}</BaseCardFooter>}
     </BaseCard>
   );
 }

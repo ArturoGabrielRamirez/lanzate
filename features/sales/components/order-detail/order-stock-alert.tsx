@@ -10,7 +10,8 @@ import type { OrderStockAlertProps } from '@/features/sales/types/order-detail.t
  *
  * Shown on the order detail when the sale left stock notes (point 11): units
  * sold from expired lots (confirmed by the cashier or taken after the goods
- * already left), or lots / stock that couldn't cover the sale.
+ * already left), lots / stock that couldn't cover the sale, or units of an
+ * archived variant that a cancel or refund didn't put back.
  */
 export function OrderStockAlert({ warnings }: OrderStockAlertProps) {
   const t = useTranslations('store.sales.stock');
@@ -33,6 +34,11 @@ export function OrderStockAlert({ warnings }: OrderStockAlertProps) {
                     product: warning.productName,
                     count: warning.quantity,
                     orders: warning.saleNumbers.map((n) => `#${n}`).join(', '),
+                  })
+                : warning.code === 'ARCHIVED_VARIANT_NOT_RESTOCKED'
+                ? t('warnings.archivedVariantNotRestocked', {
+                    product: warning.productName,
+                    count: warning.quantity,
                   })
                 : t(warning.code === 'BATCHES_SHORT' ? 'warnings.batchesShort' : 'warnings.stockShort', {
                     product: warning.productName,

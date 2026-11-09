@@ -11,6 +11,13 @@ import { deriveExpiryStatus } from '@/features/product-expiry/utils/derive-expir
  * get-batches-by-product.service.ts. No row cap: unlike a popover display
  * list, callers of this function (a badge count, an alert list) need an
  * exact classification, not an approximation.
+ *
+ * A lot of an archived (or draft) product still counts: it isn't sold, but
+ * its units are real and expire, so someone has to reactivate the product or
+ * write the lot off — `productStatus` lets the bell tag it. A deleted product
+ * (`deletedAt`) is left out, like everywhere else in the panel; deleting one
+ * with lots holding units is blocked, so this only covers old data
+ * (agent-os/audits/sales-bajo-archived-product-lots.md).
  */
 export async function classifyStoreBatchAlertsService(storeId: string): Promise<ClassifiedStoreBatchAlerts> {
   const [alertSettings, batches] = await Promise.all([
@@ -19,13 +26,13 @@ export async function classifyStoreBatchAlertsService(storeId: string): Promise<
       select: { expiryAlertDaysThreshold: true },
     }),
     prisma.productBatch.findMany({
-      where: { storeId, quantity: { gt: 0 } },
+      where: { storeId, quantity: { gt: 0 }, product: { deletedAt: null } },
       select: {
         id: true,
         batchCode: true,
         quantity: true,
         expiryDate: true,
-        product: { select: { name: true, expiryAlertDaysOverride: true } },
+        product: { select: { name: true, status: true, expiryAlertDaysOverride: true } },
       },
       orderBy: { expiryDate: 'asc' },
     }),
@@ -47,6 +54,7 @@ export async function classifyStoreBatchAlertsService(storeId: string): Promise<
       quantity: batch.quantity,
       expiryDate: batch.expiryDate,
       productName: batch.product.name,
+      productStatus: batch.product.status,
     };
     (status === 'EXPIRED' ? expired : nearExpiry).push(item);
   }

@@ -9,11 +9,10 @@ import type { FulfillmentState, OrderChannel, OrderFulfillmentType, PosCheckoutM
  * - PAID + PICKUP at another branch   → PENDING / IN_PREPARATION (M3: the customer
  *   picks it up there, that branch marks it picked up)
  * - PAID + DELIVERY                   → PENDING / AWAITING_COURIER
- * - PAID + DIGITAL                    → PENDING (not handed over at checkout —
- *   needs "Hacer disponible" by hand, same as STOREFRONT; M29 resto, Hallazgo
- *   B of sales-m29-digital-revoke-completion.md. Unreachable from POS today —
- *   posOrderSchema only accepts PICKUP/DELIVERY there — fixed defensively for
- *   whenever/if that changes.)
+ * - PAID + DIGITAL                    → PENDING (released when the order is
+ *   charged in full, or by hand with "Hacer disponible" — fase 3 of
+ *   sales-digital-delivery-plan.md; the server builds DIGITAL fulfillments
+ *   from Product.isDigital since fase 2)
  * - PREORDER (any type)               → AWAITING_STOCK
  * - Everything else                   → PENDING
  * - STOREFRONT orders (point 12)      → PENDING, pickup IN_PREPARATION /
@@ -43,11 +42,11 @@ export function resolveFulfillmentState(
       return { status: 'PENDING', pickupStatus: null, deliveryStatus: 'AWAITING_COURIER' }
     }
     if (fulfillmentType === 'DIGITAL') {
-      // Unlike an instant pickup, a digital sale isn't handed over at
-      // checkout — someone still has to flip it to "available" by hand
-      // (D9's payLaterEnabled check runs there, and it's the terminal/
-      // COMPLETED step now, M29 resto opción b). Same PENDING the storefront
-      // branch above already uses.
+      // Created PENDING like the storefront's: it becomes available (its
+      // terminal/COMPLETED step, M29 resto opción b) when the order is
+      // charged in full — releaseDigitalFulfillmentsData, in the same
+      // transaction for a paid sale (sales-digital-delivery-plan.md, fase 3) —
+      // or by hand with "Hacer disponible" (D9's payLaterEnabled check).
       return { status: 'PENDING', pickupStatus: null, deliveryStatus: null }
     }
     // PICKUP

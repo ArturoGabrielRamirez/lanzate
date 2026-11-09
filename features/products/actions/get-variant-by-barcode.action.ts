@@ -44,6 +44,7 @@ export async function getVariantByBarcodeAction(barcode: string, storeId: string
       trackInventory: isStockTracked({ productTrackInventory: variant.product.trackInventory, variantTrackInventory: variant.trackInventory }),
       imageUrl: variant.product.images[0]?.url ?? null,
       variantLabel,
+      isDigital: variant.product.isDigital,
     }
 
     return formatSuccess(PRODUCT_SUCCESS_MESSAGES.FETCHED, result)

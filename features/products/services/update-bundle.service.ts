@@ -40,6 +40,7 @@ export async function updateBundleService(
     where: {
       id: { in: productIds },
       storeId: bundle.storeId,
+      deletedAt: null,
     },
     include: {
       variants: true,

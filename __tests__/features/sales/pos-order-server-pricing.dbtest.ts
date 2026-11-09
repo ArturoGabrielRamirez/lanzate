@@ -67,7 +67,7 @@ async function createStoreWithVariant(email: string, suffix: string, price: numb
   const product = await prisma.product.create({
     data: { status: 'ACTIVE', name: `Remera ${suffix}`, slug: `remera-${suffix}`, storeId: store.id, trackInventory: false },
   })
-  const variant = await prisma.productVariant.create({ data: { sku: `PRC-${suffix}`.toUpperCase(), price, productId: product.id } })
+  const variant = await prisma.productVariant.create({ data: { sku: `PRC-${suffix}`.toUpperCase(), price, productId: product.id, storeId: product.storeId } })
   return { user, store, branch, product, variant }
 }
 
@@ -121,7 +121,7 @@ beforeEach(async () => {
   await prisma.storeCheckoutSettings.upsert({
     where: { storeId },
     create: { storeId },
-    update: { minimumOrderAmount: null, multiplePaymentsEnabled: false, fiadoEnabled: false },
+    update: { minimumOrderAmount: null, maximumOrderAmount: null, multiplePaymentsEnabled: false, fiadoEnabled: false },
   })
 })
 
@@ -271,6 +271,14 @@ describe('POS server pricing', () => {
     await expectRejected(sale(), ORDER_ERROR_MESSAGES.BELOW_MINIMUM)
   })
 
+  it('never blocks a sale on the online maximum (storefront only)', async () => {
+    await prisma.storeCheckoutSettings.update({ where: { storeId }, data: { maximumOrderAmount: 500 } })
+
+    const result = await createPosOrderService(userId, sale())
+    const order = await prisma.order.findUniqueOrThrow({ where: { id: result.orderId } })
+    expect(order.total.toNumber()).toBe(1000)
+  })
+
   it('refuses a payment on a leftover QUOTE order', async () => {
     const result = await createPosOrderService(userId, sale({ checkoutMode: 'UNPAID', payments: [] }))
     await prisma.order.update({ where: { id: result.orderId }, data: { lifecycleStatus: 'QUOTE' } })
@@ -354,7 +362,7 @@ describe('POS server pricing — offline replays', () => {
 
   it('deducts stock for a short offline sale once, even after the missing payment arrives', async () => {
     const tracked = await prisma.product.create({ data: { status: 'ACTIVE', name: 'Taza', slug: 'taza-pricing', storeId, trackInventory: true } })
-    const trackedVariant = await prisma.productVariant.create({ data: { sku: 'PRC-TAZA', price: 1000, productId: tracked.id } })
+    const trackedVariant = await prisma.productVariant.create({ data: { sku: 'PRC-TAZA', price: 1000, productId: tracked.id, storeId: tracked.storeId } })
     await prisma.variantInventory.create({ data: { variantId: trackedVariant.id, branchId, quantity: 10 } })
 
     const result = await createPosOrderService(

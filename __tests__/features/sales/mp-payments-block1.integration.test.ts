@@ -141,7 +141,7 @@ async function pendingOrder(store: { id: string; branchId: string }, total = 100
     const product = await prisma.product.create({
       data: { status: 'ACTIVE', name: 'Remera', slug: `remera-${order.id}`, storeId: store.id },
     })
-    const variant = await prisma.productVariant.create({ data: { sku: `B1-${order.id}`, price: total / 2, productId: product.id } })
+    const variant = await prisma.productVariant.create({ data: { sku: `B1-${order.id}`, price: total / 2, productId: product.id, storeId: product.storeId } })
     variantId = variant.id
     await prisma.variantInventory.create({ data: { variantId: variant.id, branchId: store.branchId, quantity: 10 } })
     const fulfillment = await prisma.orderFulfillment.create({ data: { orderId: order.id, branchId: store.branchId, type: 'PICKUP' } })

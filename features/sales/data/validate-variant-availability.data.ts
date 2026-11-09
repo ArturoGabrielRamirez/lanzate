@@ -23,7 +23,7 @@ import type { PrismaClient } from '@prisma/client';
  * `return` before reading inventory if the product's `trackInventory` was
  * `false`), duplicating the equivalent check already done inside
  * `validateAvailableStockData` → `computeAvailableQuantity` (which returns
- * `9999` for untracked variants). That redundant check — and the extra
+ * no ceiling — `Infinity` — for untracked variants). That redundant check — and the extra
  * `productVariant.findUnique` it required — was removed; `trackInventory`
  * is now resolved exactly once, inside `computeAvailableQuantity`
  * (docs/inventory-availability.md hallazgo 5).

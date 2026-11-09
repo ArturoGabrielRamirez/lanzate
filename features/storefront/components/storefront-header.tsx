@@ -9,8 +9,8 @@
  * Account icon behavior (server-side auth check):
  * - Authenticated: circular avatar showing the first initial of user.email,
  *   opens a dropdown (My orders / Profile / Log out) — see StorefrontAccountMenu
- * - Unauthenticated: UserRound icon as a ghost button linking to /login
- *   with a redirect param back to my-orders
+ * - Unauthenticated: UserRound icon as a ghost button linking to the app's
+ *   login page, coming back to the current store page (StorefrontAuthLink)
  *
  * This is a SERVER component — CartHeaderButton, StorefrontAccountMenu,
  * StorefrontLanguageSwitcher and CartDrawer are client islands rendered
@@ -32,6 +32,7 @@ import { Button } from '@/features/shadcn/components/ui/button';
 import { CartDrawer } from '@/features/storefront/components/cart-drawer';
 import { CartHeaderButton } from '@/features/storefront/components/cart-header-button';
 import { StorefrontAccountMenu } from '@/features/storefront/components/storefront-account-menu';
+import { StorefrontAuthLink } from '@/features/storefront/components/storefront-auth-link';
 import { StorefrontLanguageSwitcher } from '@/features/storefront/components/storefront-language-switcher';
 import { StorefrontMobileMenu } from '@/features/storefront/components/storefront-mobile-menu';
 import { STOREFRONT_PRODUCTS_ROUTE } from '@/features/storefront/constants';
@@ -190,12 +191,10 @@ export async function StorefrontHeader({ store, theme }: StorefrontHeaderProps) 
             <>
               <div className="hidden lg:block">
                 <Button variant="ghost" size="icon" asChild>
-                  <Link
-                    href={`/login?redirect=/s/${store.subdomain}/my-orders`}
-                    aria-label="Iniciar sesión"
-                  >
+                  {/* The app's own login page, back to this store page */}
+                  <StorefrontAuthLink page="login" aria-label="Iniciar sesión">
                     <UserRound className="h-5 w-5" />
-                  </Link>
+                  </StorefrontAuthLink>
                 </Button>
               </div>
               <div className="lg:hidden">

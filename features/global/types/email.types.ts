@@ -195,6 +195,14 @@ export interface OrderExpiredEmailProps {
   orderUrl: string;
 }
 
+export interface DigitalDownloadEmailProps {
+  customerName: string | null;
+  storeName: string;
+  orderNumber: string;
+  /** One per digital line: the product as sold and its download page on the store. */
+  downloads: { productName: string; url: string }[];
+}
+
 /** Props of the shared email frame (document, header, footer). */
 export interface EmailLayoutProps {
   /** Preview text shown next to the subject in the inbox. */

@@ -10,6 +10,7 @@
 import { describe, expect, it } from 'bun:test'
 
 import type { ProductForEdit } from '@/features/products/types/edit-product-form.types'
+import { generateVariantCombinations, mergeVariantCombinations } from '@/features/products/utils/generate-variant-combinations'
 import { mapFormStateToUpdateInput } from '@/features/products/utils/map-form-state-to-update-input'
 import { mapProductToFormState } from '@/features/products/utils/map-product-to-form-state'
 
@@ -120,23 +121,66 @@ describe('mapFormStateToUpdateInput — simple product stock', () => {
   })
 })
 
-describe('mapFormStateToUpdateInput — simple product stock mode', () => {
-  // The save only clears the stock rows of a variant that arrives with `trackInventory: false`.
-  // The simple variant used to arrive without the flag, so turning the product to "stock
-  // ilimitado" left its rows (and their quantity) behind, and turning it back brought the old
-  // number back.
-  it('sends the variant as not counted when the product is turned to unlimited stock', () => {
+// "Stock ilimitado" lives on each variant, the simple product's hidden one included
+// (agent-os/audits/sales-bajo-restock-untracked.md)
+describe('"Stock ilimitado" per variant', () => {
+  function withFlags(product: ProductForEdit, productTracks: boolean, variantTracks: boolean): ProductForEdit {
+    return {
+      ...product,
+      trackInventory: productTracks,
+      variants: product.variants.map((v) => ({ ...v, trackInventory: variantTracks })),
+    } as ProductForEdit
+  }
+
+  it('a simple product opens unlimited when its variant is', () => {
+    const state = mapProductToFormState(withFlags(simpleProduct(null), true, false))
+    expect(state.configurations.trackInventory).toBe(false)
+  })
+
+  it('a simple product saved before (unlimited on the product) also opens unlimited', () => {
+    const state = mapProductToFormState(withFlags(simpleProduct(null), false, true))
+    expect(state.configurations.trackInventory).toBe(false)
+  })
+
+  it('a product with variants saved before (unlimited on the product) shows every variant unlimited', () => {
+    const product = withFlags(simpleProduct(null), false, true)
+    product.attributes = [
+      { id: 'a1', name: 'Talle', type: 'TEXT', values: [{ id: 'av1', value: 'M' }] },
+    ] as unknown as ProductForEdit['attributes']
+    product.variants = product.variants.map((v) => ({ ...v, attributeValues: [{ attributeValueId: 'av1' }] })) as unknown as ProductForEdit['variants']
+
+    const { variants } = mapProductToFormState(product).variants
+    expect(variants.map((v) => v.trackInventory)).toEqual([false])
+  })
+
+  it('saving a simple product on ∞ sends it on the variant and keeps the product tracked', () => {
     const state = mapProductToFormState(simpleProduct(8))
     state.configurations.trackInventory = false
 
-    const [variant] = mapFormStateToUpdateInput(state).variants!
-
-    expect(variant.trackInventory).toBe(false)
+    const input = mapFormStateToUpdateInput(state)
+    expect(input.basicInfo?.trackInventory).toBe(true)
+    expect(input.variants?.[0].trackInventory).toBe(false)
   })
 
-  it('sends the variant as counted while the product counts its stock', () => {
-    const [variant] = mapFormStateToUpdateInput(mapProductToFormState(simpleProduct(8))).variants!
+  it('saving a counted simple product sends both on', () => {
+    const input = mapFormStateToUpdateInput(mapProductToFormState(simpleProduct(8)))
+    expect(input.basicInfo?.trackInventory).toBe(true)
+    expect(input.variants?.[0].trackInventory).toBe(true)
+  })
 
-    expect(variant.trackInventory).toBe(true)
+  it('new variant combinations start with the value given, existing ones keep theirs', () => {
+    const options = [{ id: 'o1', name: 'Talle', type: 'TEXT' as const, values: [{ id: 'S', value: 'S' }, { id: 'M', value: 'M' }] }]
+
+    const unlimited = generateVariantCombinations(options, false)
+    expect(unlimited.map((v) => [v.trackInventory, v.stock])).toEqual([[false, null], [false, null]])
+    expect(generateVariantCombinations(options).every((v) => v.trackInventory && v.stock === 0)).toBe(true)
+
+    const kept = { ...unlimited[0], trackInventory: true, stock: 5 }
+    const merged = mergeVariantCombinations(
+      [{ ...options[0], values: [...options[0].values, { id: 'L', value: 'L' }] }],
+      [kept, unlimited[1]],
+      false,
+    )
+    expect(merged.map((v) => v.trackInventory)).toEqual([true, false, false])
   })
 })

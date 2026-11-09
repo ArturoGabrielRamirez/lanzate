@@ -18,6 +18,7 @@ import { OrderRefundDialog } from "@/features/sales/components/order-detail/orde
 import { PanelRefundItemsDialog } from "@/features/sales/components/order-detail/panel-refund-items-dialog";
 import { ReopenOrderButton } from "@/features/sales/components/order-detail/reopen-order-button";
 import type { OrderDetailActionsCardProps } from "@/features/sales/types/order-detail.types";
+import { isMpApiRefundablePayment } from "@/features/sales/utils/mp-payment-kind";
 
 export function OrderDetailActionsCard({
   orderId,
@@ -46,12 +47,14 @@ export function OrderDetailActionsCard({
   // hallazgo 6) — a cancelled order can still be refunded as long as there's a balance left.
   const canRefund = refundableAmount > 0;
   const isTerminal = lifecycleStatus === "COMPLETED" || lifecycleStatus === "CANCELLED";
-  const hasMercadoPagoPayment = refundableEntries.some((e) => e.method === "MERCADOPAGO");
+  // Only a Mercado Pago payment with a payment number goes back through MP; a
+  // hand-typed one is given back by hand like a transfer (sales-bajo-mp-payment-change.md)
+  const hasMercadoPagoPayment = refundableEntries.some((e) => isMpApiRefundablePayment(e));
   // What's charged in person (not MercadoPago) and still owed back, capped by
   // what the order owes overall — same rule as getOrderLocalRefundableAmountData,
   // this copy is only for display before opening the dialog (the "seña al cancelar" bajo)
   const localRefundableAmount = Math.min(
-    refundableEntries.filter((e) => e.method !== "MERCADOPAGO").reduce((sum, e) => sum + e.remainingAmount, 0),
+    refundableEntries.filter((e) => !isMpApiRefundablePayment(e)).reduce((sum, e) => sum + e.remainingAmount, 0),
     refundableAmount,
   );
 

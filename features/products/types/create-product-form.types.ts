@@ -128,7 +128,6 @@ export interface CreateProductDigitalConfig {
   fileName: string;
   fileType: string;
   fileSize: number;
-  expirationDate: Date | null;
   downloadLimit: number | null;
 }
 

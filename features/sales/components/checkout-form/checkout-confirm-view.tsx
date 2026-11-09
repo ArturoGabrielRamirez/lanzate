@@ -56,9 +56,10 @@ export function CheckoutConfirmView({
 
   const paymentLabel = isMultiPago
     ? values.payments
-        .map((p) => `${PAYMENT_METHOD_LABEL[p.method] ?? p.method} $${parseFloat(p.amount).toFixed(2)}`)
+        .map((p) => `${p.customLabel ?? PAYMENT_METHOD_LABEL[p.method] ?? p.method} $${parseFloat(p.amount).toFixed(2)}`)
         .join(' · ')
-    : `${PAYMENT_METHOD_LABEL[values.payments[0]?.method ?? 'CASH']} · $${parseFloat(values.payments[0]?.amount ?? '0').toFixed(2)}`
+    // A custom "Otro" method shows its own name (sales-bajo-custom-method-surcharge.md)
+    : `${values.payments[0]?.customLabel ?? PAYMENT_METHOD_LABEL[values.payments[0]?.method ?? 'CASH']} · $${parseFloat(values.payments[0]?.amount ?? '0').toFixed(2)}`
 
   const whenLabel = values.scheduledFor
     ? formatScheduledFor(values.scheduledFor)

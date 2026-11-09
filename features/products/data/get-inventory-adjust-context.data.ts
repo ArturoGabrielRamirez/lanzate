@@ -15,9 +15,10 @@ export async function getInventoryAdjustContextData(variantId: string, branchId:
       select: { storeId: true },
     }),
     prisma.productVariant.findFirst({
-      where: { id: variantId, deletedAt: null },
+      where: { id: variantId },
       select: {
         trackInventory: true,
+        deletedAt: true,
         product: { select: { trackInventory: true, tracksExpiry: true, storeId: true } },
       },
     }),

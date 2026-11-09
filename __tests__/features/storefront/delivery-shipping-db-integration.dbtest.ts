@@ -111,7 +111,7 @@ beforeAll(async () => {
     })
     productAId = productA.id
     const variantA = await prisma.productVariant.create({
-        data: { sku: 'SHIPPING-INTEG-A', price: new Prisma.Decimal(500), productId: productAId },
+        data: { sku: 'SHIPPING-INTEG-A', price: new Prisma.Decimal(500), productId: productAId, storeId },
     })
     variantAId = variantA.id
 
@@ -121,7 +121,7 @@ beforeAll(async () => {
     })
     productBId = productB.id
     const variantB = await prisma.productVariant.create({
-        data: { sku: 'SHIPPING-INTEG-B', price: new Prisma.Decimal(300), productId: productBId },
+        data: { sku: 'SHIPPING-INTEG-B', price: new Prisma.Decimal(300), productId: productBId, storeId },
     })
     variantBId = variantB.id
 
@@ -131,7 +131,7 @@ beforeAll(async () => {
     })
     productCId = productC.id
     const variantC = await prisma.productVariant.create({
-        data: { sku: 'SHIPPING-INTEG-C', price: new Prisma.Decimal(400), productId: productCId },
+        data: { sku: 'SHIPPING-INTEG-C', price: new Prisma.Decimal(400), productId: productCId, storeId },
     })
     variantCId = variantC.id
 })

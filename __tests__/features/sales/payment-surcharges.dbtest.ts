@@ -92,7 +92,7 @@ beforeAll(async () => {
   })).id
   transferMethodId = (await prisma.branchPaymentMethod.create({ data: { branchId: branch.id, method: 'TRANSFER' } })).id
   const product = await prisma.product.create({ data: { name: 'Remera', slug: 'remera-surcharges', storeId: store.id, status: 'ACTIVE', trackInventory: false } })
-  const variant = await prisma.productVariant.create({ data: { sku: 'SURCHARGE-REMERA', price: 1000, productId: product.id } })
+  const variant = await prisma.productVariant.create({ data: { sku: 'SURCHARGE-REMERA', price: 1000, productId: product.id, storeId: product.storeId } })
 
   userId = user.id
   storeId = store.id

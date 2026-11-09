@@ -515,6 +515,7 @@ model Store {
   // Relations
   owner            User                        @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   products         Product[]
+  productVariants  ProductVariant[]
   branches         Branch[]
   bundles          ProductBundle[]
   orders           Order[]
@@ -813,6 +814,13 @@ model Product {
   // Foreign keys
   storeId String @map("store_id")
 
+  // "Eliminar producto" on a product with sales (it can't be hard-deleted):
+  // archived (status ARCHIVED) and hidden everywhere — no listing, filter or
+  // reactivation. Its sales keep showing it through their snapshots. Null =
+  // not deleted. An ARCHIVED product with deletedAt null was archived on
+  // purpose (reversible). agent-os/audits/sales-bajo-archived-variant-stock.md
+  deletedAt DateTime? @map("deleted_at")
+
   // Timestamps
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -834,6 +842,7 @@ model Product {
   @@index([storeId])
   @@index([slug])
   @@index([status])
+  @@index([storeId, deletedAt])
   @@map("products")
 }
 
@@ -909,12 +918,17 @@ model ProductAttributeValue {
 
 model ProductVariant {
   id               String   @id @default(cuid())
-  sku              String   @unique
+  // Unique per store (@@unique([storeId, sku]) below), not across the whole
+  // database: two stores can use the same SKU. agent-os/audits/sales-bajo-sku-per-store.md
+  sku              String
   price            Decimal  @db.Decimal(10, 2)
   promotionalPrice Decimal? @map("promotional_price") @db.Decimal(10, 2)
   cost             Decimal? @db.Decimal(10, 2)
   barcode          String?
   productId        String   @map("product_id")
+  // The product's store, copied when the variant is created (a product never
+  // changes store). Scopes the SKU's uniqueness.
+  storeId          String   @map("store_id")
   trackInventory   Boolean  @default(true) @map("track_inventory")
 
   // Soft-delete: a variant is archived (never hard-deleted) so historical
@@ -922,6 +936,11 @@ model ProductVariant {
   // billing and reporting purposes. Null = active variant. Same pattern as
   // Branch.deletedAt — see docs/product-edit-variants.md.
   deletedAt DateTime? @map("deleted_at")
+  // The SKU it had when it was archived. Archiving frees `sku` (it's unique
+  // within the store): it's rewritten to `<sku>~del~<id>` and the
+  // original stays here — screens show this one (variantDisplaySku).
+  // agent-os/audits/sales-bajo-archived-variant-stock.md
+  deletedSku String? @map("deleted_sku")
 
   // Physical (per-variant; null for digital products or unset variants)
   weight     Float?
@@ -947,6 +966,7 @@ model ProductVariant {
 
   // Relations
   product            Product                 @relation(fields: [productId], references: [id], onDelete: Cascade)
+  store              Store                   @relation(fields: [storeId], references: [id], onDelete: Cascade)
   attributeValues    VariantAttributeValue[]
   inventory          VariantInventory[]
   bundleItems        BundleItem[]
@@ -957,8 +977,8 @@ model ProductVariant {
   saleEventVariants  SaleEventVariant[]
 
   @@index([productId])
+  @@unique([storeId, sku])
   @@index([productId, deletedAt])
-  @@index([sku])
   @@map("product_variants")
 }
 
@@ -1331,6 +1351,7 @@ model OrderItem {
   reviews            ProductReview[]
   batchConsumptions  BatchConsumption[]
   refundItems        OrderRefundItem[]
+  digitalGrant       DigitalDownloadGrant?
 
   @@index([orderId])
   @@index([fulfillmentId])
@@ -1409,13 +1430,39 @@ model OrderFulfillment {
 
   // Relations
   order  Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  branch Branch      @relation(fields: [branchId], references: [id], onDelete: Cascade, name: "fulfillment_branch")
-  items  OrderItem[]
+  branch        Branch                 @relation(fields: [branchId], references: [id], onDelete: Cascade, name: "fulfillment_branch")
+  items         OrderItem[]
+  digitalGrants DigitalDownloadGrant[]
 
   @@index([orderId])
   @@index([type, status])
   @@index([branchId])
   @@map("order_fulfillments")
+}
+
+// One download permit per digital line of a released order (sales-digital-delivery-plan.md).
+// The buyer only ever gets the Lanzate URL built from `token`; the real file link is
+// resolved on each download from the variant (or the product's DigitalProduct), never
+// copied here, so a fixed link reaches buyers who already paid. downloadLimit is copied
+// at release time: changing the product's limit later doesn't change past purchases.
+model DigitalDownloadGrant {
+  id             String    @id @default(cuid())
+  token          String    @unique
+  orderItemId    String    @unique @map("order_item_id")
+  fulfillmentId  String    @map("fulfillment_id")
+  downloadLimit  Int?      @map("download_limit")
+  downloadCount  Int       @default(0) @map("download_count")
+  revokedAt      DateTime? @map("revoked_at")
+  emailSentAt    DateTime? @map("email_sent_at")
+  lastDownloadAt DateTime? @map("last_download_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  orderItem   OrderItem        @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+  fulfillment OrderFulfillment @relation(fields: [fulfillmentId], references: [id], onDelete: Cascade)
+
+  @@index([fulfillmentId])
+  @@map("digital_download_grants")
 }
 
 model OrderPayment {
@@ -1424,6 +1471,11 @@ model OrderPayment {
 
   method   OrderPaymentMethod
   provider OrderPaymentProvider? // cuando method=MERCADOPAGO
+  // Custom "Otro" method this payment used (BranchPaymentMethod.customKey) and
+  // a copy of its name when charged; null for standard methods and old payments
+  // (sales-bajo-custom-method-surcharge.md).
+  customKey   String? @map("custom_key")
+  methodLabel String? @map("method_label")
 
   status   OrderPaymentTxnStatus
   amount   Decimal               @db.Decimal(10, 2)

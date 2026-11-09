@@ -12,6 +12,7 @@ import { loginSchema, type LoginInput } from '@/features/auth/schemas/auth.schem
 import { ensureDbUserService } from '@/features/auth/services';
 import { isNewUser } from '@/features/auth/utils/is-new-user';
 import { normalizeEmail } from '@/features/auth/utils/normalizeEmail';
+import { safeAuthRedirectValue } from '@/features/auth/utils/resolve-auth-redirect';
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { fireLog } from '@/features/global/utils/fire-log';
@@ -49,7 +50,7 @@ import { createClient } from '@/lib/supabase/server';
  * }
  * ```
  */
-export async function handleLoginAction(input: LoginInput, locale = 'es') {
+export async function handleLoginAction(input: LoginInput, locale = 'es', redirectTo?: string) {
   let claimRedirect: string | null = null;
 
   const result = await actionWrapper(async () => {
@@ -114,7 +115,12 @@ export async function handleLoginAction(input: LoginInput, locale = 'es') {
       dbUser.claimPromptDismissedAt,
     );
     if (claimableCount > 0) {
-      claimRedirect = `/${locale}/profile/my-orders/claim`;
+      // Keeps where the buyer was headed (e.g. back to a store) for the
+      // claim page's "Volver" button, same as app/auth/callback/route.ts
+      const safeRedirect = safeAuthRedirectValue(redirectTo);
+      claimRedirect = safeRedirect
+        ? `/${locale}/profile/my-orders/claim?redirect=${encodeURIComponent(safeRedirect)}`
+        : `/${locale}/profile/my-orders/claim`;
     }
 
     const loginMessage = isNewUser(dbUser.createdAt)

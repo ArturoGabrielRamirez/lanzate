@@ -356,3 +356,25 @@ export interface StorefrontPreviewContentProps {
     storeDescription?: string | null;
     theme: StoreTheme;
 }
+
+/** Which existing page of the app a store sends a buyer to for an account. */
+export type StorefrontAuthPage = 'login' | 'signup';
+
+export interface BuildStorefrontAuthUrlInput {
+    page: StorefrontAuthPage;
+    locale: string;
+    /** Full address of the store page the buyer is on (the way back). */
+    currentUrl: string;
+    /** Base URL of the app (defaults to NEXT_PUBLIC_APP_URL). */
+    appUrl?: string;
+}
+
+/**
+ * Props for StorefrontAuthLink — a link from a store page to the app's
+ * login/signup page that comes back to the same store page.
+ */
+export interface StorefrontAuthLinkProps extends Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, 'href'> {
+    page: StorefrontAuthPage;
+    /** Store path to come back to (e.g. /s/shop/checkout); default: the current page. */
+    returnPath?: string;
+}

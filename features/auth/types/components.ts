@@ -160,6 +160,9 @@ export type ClaimableOrderCardProps = {
 export type ClaimOrdersPanelProps = {
   orders: ClaimableOrder[];
   locale: string;
+  /** Checked post-login destination (e.g. back to a store): claiming or
+   *  dismissing goes there instead of the panel. */
+  returnTo?: string;
 };
 
 /**

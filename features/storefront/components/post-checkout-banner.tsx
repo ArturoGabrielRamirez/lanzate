@@ -11,7 +11,7 @@
  * - On mount: reads localStorage to check if the buyer dismissed this banner
  *   for this specific orderId. If dismissed, renders nothing.
  * - X button: persists the dismissed state to localStorage and hides the banner.
- * - CTA button: links to /signup. The email is not pre-filled: the tracking
+ * - CTA button: links to the app's signup page and back here (StorefrontAuthLink). The email is not pre-filled: the tracking
  *   page is public, so it never receives it (A6). Signing up with the same
  *   email lets "Mis pedidos" offer to claim this order.
  *
@@ -24,6 +24,7 @@ import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 
 import { Button } from '@/features/shadcn/components/ui/button'
+import { StorefrontAuthLink } from '@/features/storefront/components/storefront-auth-link'
 import type { PostCheckoutBannerProps } from '@/features/storefront/types/buyer-orders.types'
 
 export function PostCheckoutBanner({ orderId, subdomain }: PostCheckoutBannerProps) {
@@ -44,8 +45,8 @@ export function PostCheckoutBanner({ orderId, subdomain }: PostCheckoutBannerPro
     setDismissed(true)
   }
 
-  const redirectTo = `/s/${subdomain}/orders/${orderId}`
-  const signupHref = `/signup?redirect=${encodeURIComponent(redirectTo)}`
+  // The app's own signup page, back to this order (also from a store subdomain)
+  const returnPath = `/s/${subdomain}/orders/${orderId}`
 
   return (
     <div
@@ -83,7 +84,7 @@ export function PostCheckoutBanner({ orderId, subdomain }: PostCheckoutBannerPro
           className="w-full text-white sm:w-auto sm:flex-shrink-0"
           style={{ backgroundColor: 'var(--sf-primary)', borderRadius: 'var(--sf-radius)' }}
         >
-          <a href={signupHref}>{t('ctaButton')}</a>
+          <StorefrontAuthLink page="signup" returnPath={returnPath}>{t('ctaButton')}</StorefrontAuthLink>
         </Button>
       </div>
     </div>

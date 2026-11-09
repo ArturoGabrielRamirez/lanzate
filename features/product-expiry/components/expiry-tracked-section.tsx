@@ -27,11 +27,13 @@ import { BatchReportHint } from '@/features/product-expiry/components/batch-repo
 import { BatchRowActions } from '@/features/product-expiry/components/batch-row-actions';
 import { CreateBatchDialog } from '@/features/product-expiry/components/create-batch-dialog';
 import { ExpiryTrackedColumnHeader } from '@/features/product-expiry/components/expiry-tracked-column-header';
+import { ProductNotSellableBadge } from '@/features/product-expiry/components/product-not-sellable-badge';
 import { RecentReportsDialog } from '@/features/product-expiry/components/recent-reports-dialog';
 import { StockLotGapsPanel } from '@/features/product-expiry/components/stock-lot-gaps-panel';
 import { DEFAULT_EXPIRY_THRESHOLD_DAYS, EXPIRY_ALERT_DAYS_MAX, EXPIRY_ALERT_DAYS_MIN, EXPIRY_TRACKED_ROW_GRID_CLASSNAME, STATUS_BADGE_VARIANT, STATUS_LEFT_BORDER } from '@/features/product-expiry/constants';
 import type { AlertDaysEditorProps, BatchSubRowProps, ExpiryStatusBadgeProps, ExpiryTrackedSectionProps, TrackedProductCardRowProps, TrackedProductRow } from '@/features/product-expiry/types';
 import { getVariantDisplayLabel } from '@/features/product-expiry/utils/get-variant-display-label';
+import { variantDisplaySku } from '@/features/products/utils/variant-display-sku';
 import {
   DropDrawer,
   DropDrawerContent,
@@ -91,7 +93,7 @@ function BatchSubRow({ batch, storeId, subdomain, isOwnerOrAdmin }: BatchSubRowP
             <span className="text-foreground/80 group-hover:text-foreground group-hover:underline underline-offset-2">
               {getVariantDisplayLabel(batch.variant)}
             </span>
-            <span className="font-mono text-[10px] text-muted-foreground">{batch.variant.sku}</span>
+            <span className="font-mono text-[10px] text-muted-foreground">{variantDisplaySku(batch.variant)}</span>
           </Link>
         ) : (
           <span className="text-muted-foreground select-none">—</span>
@@ -310,12 +312,15 @@ function TrackedProductCardRow({
         }
         title={
           <div className="flex min-w-0 flex-col">
-            <Link
-              href={`/stores/${subdomain}/products/${product.id}`}
-              className="block truncate hover:underline underline-offset-2"
-            >
-              {product.name}
-            </Link>
+            <div className="flex min-w-0 items-center gap-1.5">
+              <Link
+                href={`/stores/${subdomain}/products/${product.id}`}
+                className="block truncate hover:underline underline-offset-2"
+              >
+                {product.name}
+              </Link>
+              <ProductNotSellableBadge status={product.status} />
+            </div>
             <span className="text-xs text-muted-foreground tabular-nums md:hidden">
               {product.activeBatchCount} {t('columns.batches').toLowerCase()}
             </span>

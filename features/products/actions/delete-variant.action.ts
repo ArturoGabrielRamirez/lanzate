@@ -23,7 +23,7 @@ export async function deleteVariantAction(variantId: string, subdomain: string) 
       throw new Error(PRODUCT_ERROR_MESSAGES.OWNER_PENDING_DELETION);
     }
 
-    const result = await deleteVariantService(variantId, accessContext.store.id);
+    const result = await deleteVariantService(variantId, accessContext.store.id, dbUser.id);
 
     fireLog({
       userId: dbUser.id,

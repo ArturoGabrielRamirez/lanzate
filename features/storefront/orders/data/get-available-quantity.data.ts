@@ -18,7 +18,8 @@ type TxOrClient = PrismaTransactionClient | PrismaClient
  * lookup existed independently in three places with three different ways
  * of expressing "unlimited" (POS paid: `continue` skipping the deduction
  * block entirely; POS seña: early `return` before reading inventory;
- * storefront: the literal `9999` inside `computeAvailableQuantity` below) —
+ * storefront: a literal `9999` inside `computeAvailableQuantity` below, now
+ * `Infinity`) —
  * same rule, three implementations (docs/inventory-availability.md hallazgo 5).
  *
  * `computeAvailableQuantity` does NOT use this helper — it already fetches
@@ -54,6 +55,13 @@ export async function isVariantInventoryTracked(
  * storefront and reservations (POS seña) may take; the POS can additionally
  * sell expired units with the cashier's confirmation (deductOrderStockData).
  *
+ * An unlimited variant returns `Infinity`, so every comparison (`available <
+ * requested`, `Math.min`) holds for any quantity. It used to be `9999`, which
+ * rejected a seña or a storefront order of more than 9999 units of something
+ * unlimited as "out of stock" (sales-bajo-unlimited-9999.md). No caller sends
+ * this number to the browser — `Infinity` becomes `null` in JSON, so a caller
+ * that ever does must translate it first.
+ *
  * `options.lock` (default `true`) controls whether the `FOR UPDATE` row-lock
  * below is taken. Read-only UI paths (product detail, checkout branch
  * selector) call this via `getAvailableQuantityData` just to display a
@@ -78,7 +86,7 @@ export async function computeAvailableQuantity(
 
   // When inventory is not tracked — at the product level, or this specific
   // variant opted out via "Stock ilimitado" — it's always available.
-  if (!variant.product.trackInventory || !variant.trackInventory) return 9999
+  if (!variant.product.trackInventory || !variant.trackInventory) return Number.POSITIVE_INFINITY
 
   if (options.lock ?? true) {
     // Acquire a row-lock so concurrent reads within the same transaction see
@@ -118,7 +126,7 @@ export async function computeAvailableQuantity(
  * lock to protect (docs/inventory-availability.md hallazgo 6).
  *
  * Returns 0    — variant not found or all stock reserved.
- * Returns 9999 — product or this variant does not track inventory (unlimited).
+ * Returns Infinity — product or this variant does not track inventory (unlimited).
  */
 export async function getAvailableQuantityData(
   variantId: string,

@@ -30,7 +30,9 @@ Análisis hecho el 2026-10-24 sobre `dev` v0.104.17. **No hay código cambiado.*
 
 Con A2, el POS mostraría cada método propio por su nombre, el detalle de la orden lo mostraría, y el filtro de órdenes podría filtrar por método.
 
-Pendiente de verificar al implementarlo: si el recargo de un método propio se aplica hoy en el POS.
+Pendiente de verificar al implementarlo: si el recargo de un método propio se aplica hoy en el POS. *Respondido (2026-11-08): no se aplicaba.*
+
+> ✅ **Hecho (2026-11-08), opción A2:** `OrderPayment.customKey` y `OrderPayment.methodLabel` (nombres distintos a los de la tabla: `customKey` es la misma clave que `BranchPaymentMethod.customKey`). El POS muestra cada método propio por su nombre y cobra su recargo; el detalle, el ticket y el seguimiento muestran el nombre. El filtro de órdenes por método no se hizo. Plan: [`sales-bajo-custom-method-surcharge.md`](sales-bajo-custom-method-surcharge.md).
 
 ## 3. Parte B: cuenta corriente de clientes
 
@@ -68,7 +70,7 @@ Decisiones: bloquear o solo avisar (recomendado avisar y exigir un permiso para 
 - **Auditoría:** quién autorizó cada movimiento.
 
 ## 4. Etapas sugeridas
-1. **A2:** nombre del método propio en cada pago (migración chica).
+1. ✅ **A2:** nombre del método propio en cada pago (migración chica). Hecho el 2026-11-08.
 2. **Clientes sin saldo:** `StoreCustomer`, selector en el POS y lista de clientes. Migración desde órdenes.
 3. **Libro y fiado:** movimientos, cobros, saldo, filtro "A cuenta" en órdenes.
 4. **Vínculo con la cuenta de Lanzate** y vista del cliente en "Mis pedidos".

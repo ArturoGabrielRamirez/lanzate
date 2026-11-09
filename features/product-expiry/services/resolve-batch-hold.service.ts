@@ -10,6 +10,11 @@
  * locked first and the lot re-read under it, so a concurrent operation can't
  * leave this working on an old quantity.
  *
+ * Before the stock row, the lot's branch (lockBatchLocationData, the order of
+ * sales-bajo-stock-lock-order.md): no deadlock with a transfer or a branch
+ * close, and the lot's variant and branch, read outside the transaction, are
+ * checked again under that lock.
+ *
  * Units apartadas (A8) need no check here: the uncredited units leave from a
  * lot on hold, and units on hold never cover a reservation — what can be
  * handed over stays the same, and clearing the hold only adds to it.
@@ -22,6 +27,7 @@ import type { PrismaTransactionClient } from '@/features/global/types';
 import { BATCH_STOCK_MOVEMENT_REASONS } from '@/features/product-expiry/constants';
 import { PRODUCT_EXPIRY_ERROR_MESSAGES } from '@/features/product-expiry/constants/messages';
 import { applyBatchStockDeltaData } from '@/features/product-expiry/data/apply-batch-stock-delta.data';
+import { lockBatchLocationData } from '@/features/product-expiry/data/lock-batch-location.data';
 import { lockBatchStockRowData } from '@/features/product-expiry/data/lock-batch-stock-row.data';
 import { updateBatchHoldStatusData } from '@/features/product-expiry/data/update-batch-hold-status.data';
 import { updateBatchQuantityData } from '@/features/product-expiry/data/update-batch-quantity.data';
@@ -48,6 +54,9 @@ export async function resolveBatchHoldService(
   }
 
   return prisma.$transaction(async (tx: PrismaTransactionClient) => {
+    // The branch first and the lot's place re-checked under it: a branch closed
+    // with "transfer" in the meantime moved it (BATCH_MOVED_MEANWHILE)
+    await lockBatchLocationData(tx, input.batchId, found);
     const previousQuantity = found.variantId ? await lockBatchStockRowData(tx, found.variantId, found.branchId) : 0;
     const batch = await tx.productBatch.findUniqueOrThrow({
       where: { id: input.batchId },

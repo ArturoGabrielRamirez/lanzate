@@ -67,7 +67,7 @@ Que el recargo que se configura en cada medio de pago (por ejemplo, "+10% con ta
   - `Order` no tiene un campo de recargo;
   - `OrderPayment` no dice cuánto de su monto fue recargo;
   - la orden de la tienda no guarda el medio elegido.
-- **Medios propios ("Otro" con nombre):** la tienda los distingue (`customKey`), pero el POS no. Ahí todos son `OTHER` y no se sabe cuál fue (está en la auditoría).
+- **Medios propios ("Otro" con nombre):** la tienda los distingue (`customKey`), pero el POS no. Ahí todos son `OTHER` y no se sabe cuál fue (está en la auditoría). *Resuelto aparte el 2026-11-08 en [`sales-bajo-custom-method-surcharge.md`](sales-bajo-custom-method-surcharge.md): el POS los distingue, cobra el recargo de cada uno y cada pago guarda cuál fue.*
 
 ### Lo que hay que respetar de los puntos anteriores
 - **Calculadora única** (`computeOrderTotals`, punto 3): la usan la pantalla, el servidor y la tienda.
@@ -160,7 +160,7 @@ Que el recargo que se configura en cada medio de pago (por ejemplo, "+10% con ta
 | `messages/*.json` | textos |
 
 ## Fuera de este punto (se anota, no se hace)
-- **Medios propios en el POS:** el POS no distingue entre los "Otro" con nombre. Para el recargo usa la configuración del "Otro" estándar. Distinguirlos (que cada pago guarde qué medio propio fue) es aparte.
+- **Medios propios en el POS:** el POS no distingue entre los "Otro" con nombre. Para el recargo usa la configuración del "Otro" estándar. Distinguirlos (que cada pago guarde qué medio propio fue) es aparte. *Hecho el 2026-11-08: [`sales-bajo-custom-method-surcharge.md`](sales-bajo-custom-method-surcharge.md).*
 - **Cuotas y marcas de tarjeta:** las marcas se configuran pero no se usan, y las cuotas no existen. Un recargo distinto por cantidad de cuotas sería una feature nueva.
 - **Reportes:** cuánto se cobró de recargo por día o por medio.
 

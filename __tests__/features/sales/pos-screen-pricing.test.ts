@@ -28,7 +28,7 @@ function cartItem(overrides: Partial<CartItem> = {}): CartItem {
 function preview(overrides: Partial<PosCartPreview> = {}): PosCartPreview {
   return {
     lines: [{ variantId: 'v1', productId: 'p1', listPrice: 1000, effectivePrice: 800, saleEventIds: ['e-20'], eventName: 'Finde 20%' }],
-    totals: { lines: [], subtotal: 2000, discountTotal: 400, netSubtotal: 1600, taxTotal: 0, shippingTotal: 0, total: 1600, belowMinimum: false },
+    totals: { lines: [], subtotal: 2000, discountTotal: 400, netSubtotal: 1600, taxTotal: 0, shippingTotal: 0, total: 1600, belowMinimum: false, aboveMaximum: false },
     minimumOrderAmount: null,
     ...overrides,
   }

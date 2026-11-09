@@ -29,6 +29,8 @@ export interface InventoryAdjustContext {
   branch: { storeId: string } | null;
   variant: {
     trackInventory: boolean;
+    /** Set once the variant is archived ("Eliminar variante" with sales): its stock can't change. */
+    deletedAt: Date | null;
     product: { trackInventory: boolean; tracksExpiry: boolean; storeId: string };
   } | null;
 }

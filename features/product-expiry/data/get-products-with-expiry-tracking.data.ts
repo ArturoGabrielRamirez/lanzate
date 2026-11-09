@@ -9,10 +9,13 @@ export async function getProductsWithExpiryTrackingData(
   storeId: string,
 ): Promise<TrackedProductRow[]> {
   const products = await prisma.product.findMany({
-    where: { storeId, tracksExpiry: true },
+    where: { storeId, tracksExpiry: true, deletedAt: null },
     select: {
       id: true,
       name: true,
+      // An archived (or draft) product stays listed with a tag: its lots are real units that expire
+      // (agent-os/audits/sales-bajo-archived-product-lots.md)
+      status: true,
       expiryAlertDaysOverride: true,
       variants: {
         where: { deletedAt: null },
@@ -100,6 +103,7 @@ export async function getProductsWithExpiryTrackingData(
     return {
       id: product.id,
       name: product.name,
+      status: product.status,
       variants: product.variants.map((v) => ({
         id: v.id,
         sku: v.sku,

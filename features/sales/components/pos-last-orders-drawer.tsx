@@ -20,6 +20,7 @@ import { getPosMpRecentPaymentsAction } from '@/features/marketplace/actions/get
 import { PAYMENT_STATUS_BADGE_VARIANT } from '@/features/marketplace/constants/mp-account-dashboard.constants'
 import type { MpPaymentSummary } from '@/features/marketplace/types/marketplace.types'
 import { LifecycleBadge, OrderRowSkeleton, PaymentBadge } from '@/features/sales/components/pos-last-orders'
+import { ALL_PAYMENT_METHODS } from '@/features/sales/constants/payment-methods'
 import { usePosLastOrdersDrawer } from '@/features/sales/hooks/use-pos-last-orders-drawer'
 import type { PosLastOrdersDrawerProps } from '@/features/sales/types/components'
 import type { PosLastOrderDrawerRow } from '@/features/sales/types/pos.types'
@@ -190,7 +191,9 @@ function OrderRow({
       : payments.kind === 'mixed'
         ? tMethod('mixed', { count: payments.count })
         : payments.methods
-            .map((method) => tMethod(method as Parameters<typeof tMethod>[0], { defaultValue: method }))
+            .map((method) =>
+              order.customMethodLabels?.[method] ??
+              tMethod((ALL_PAYMENT_METHODS as readonly string[]).includes(method) ? method as Parameters<typeof tMethod>[0] : 'OTHER', { defaultValue: method }))
             .join(' + ')
 
   return (

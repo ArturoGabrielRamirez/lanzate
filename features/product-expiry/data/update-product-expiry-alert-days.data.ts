@@ -12,7 +12,7 @@ export async function updateProductExpiryAlertDaysData(
   input: UpdateProductExpiryAlertDaysDataInput,
 ): Promise<void> {
   await prisma.product.update({
-    where: { id: input.productId, storeId: input.storeId },
+    where: { id: input.productId, storeId: input.storeId, deletedAt: null },
     data: { expiryAlertDaysOverride: input.days },
   });
 }

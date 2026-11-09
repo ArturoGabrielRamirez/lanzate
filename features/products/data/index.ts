@@ -31,8 +31,6 @@ export { deleteBundleData } from '@/features/products/data/delete-bundle.data';
 export { getBundlesData } from '@/features/products/data/get-bundles.data';
 
 // Digital product data
-export { getDigitalProductData } from '@/features/products/data/get-digital-product.data';
-export { incrementDownloadCountData } from '@/features/products/data/increment-download-count.data';
 
 // Full product transactions
 export { createFullProductData } from '@/features/products/data/create-full-product.data';
@@ -44,7 +42,6 @@ export {
   getOrderItemWithOrderData,
   checkProductOwnershipData,
   bulkUpdateProductStatusData,
-  bulkDeleteProductsData,
 } from '@/features/products/data/product-queries.data';
 
 export { getProductStoreIdData } from '@/features/products/data/get-product-store-id.data';
@@ -86,6 +83,4 @@ export type {
   CreateBundleInput,
   CreateBundleDataInput,
   UpdateBundleInput,
-  GetDownloadUrlInput,
-  DownloadUrlResponse,
 } from '@/features/products/types/product.types';

@@ -1,6 +1,8 @@
 import { Prisma } from '@prisma/client'
 
 import type { PrismaTransactionClient } from '@/features/global/types'
+import { releaseDigitalFulfillmentsData } from '@/features/sales/data/release-digital-fulfillments.data'
+import { revokeDigitalGrantsData } from '@/features/sales/data/revoke-digital-grants.data'
 
 import type { OrderPaymentStatus } from '@prisma/client'
 
@@ -13,6 +15,15 @@ const { Decimal } = Prisma
  * Sums CAPTURED payments and SUCCEEDED refunds, updates paidTotal + paymentStatus.
  * Must be called within the same transaction that mutated OrderPayment or OrderRefund
  * so the aggregation sees uncommitted writes.
+ *
+ * This is the only place an order becomes PAID, so it's also where its digital
+ * products are handed over (releaseDigitalFulfillmentsData, fase 3 of
+ * sales-digital-delivery-plan.md): every payment path — POS sale, "Agregar
+ * pago", Mercado Pago, "Cambiar medio", reconciliation — releases them.
+ * The actor is the system: the payment did it, not a person. Callers send the
+ * download email after their commit (sendDigitalDownloadEmailService).
+ * Likewise, landing on REFUNDED (all the money given back) pulls their download
+ * access (revokeDigitalGrantsData, fase 5).
  */
 export async function recalculateOrderPaymentStatus(
   tx: PrismaTransactionClient,
@@ -31,6 +42,7 @@ export async function recalculateOrderPaymentStatus(
   // Free orders (total = 0) are always considered PAID — nothing to collect
   if (order.total.equals(0)) {
     await tx.order.update({ where: { id: orderId }, data: { paymentStatus: 'PAID', paidTotal: new Decimal(0) } })
+    await releaseDigitalFulfillmentsData(tx, orderId, null)
     return 'PAID'
   }
 
@@ -62,6 +74,9 @@ export async function recalculateOrderPaymentStatus(
     where: { id: orderId },
     data: { paymentStatus, paidTotal },
   })
+
+  if (paymentStatus === 'PAID') await releaseDigitalFulfillmentsData(tx, orderId, null)
+  if (paymentStatus === 'REFUNDED') await revokeDigitalGrantsData(tx, { orderId, reason: 'REFUNDED', actorUserId: null })
 
   return paymentStatus
 }

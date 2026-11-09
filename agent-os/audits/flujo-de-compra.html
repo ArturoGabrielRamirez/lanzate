@@ -416,9 +416,9 @@ VIEWS.pos = {
       f:["features/sales/utils/compute-order-totals.ts"]}),
     N("p_pay","dec","Medio de cada pago","pos",["pagos"],{
       s:"Los medios habilitados en la sucursal (o en la principal, si son compartidos). Pagar después no lleva pagos.",
-      r:["Cuenta corriente (fiado) está pausada: oculta y rechazada siempre (ACCOUNT_PAYMENT_AVAILABLE = false).","Los medios propios (“Otro” con nombre) no cobran recargo en la caja."],
-      f:["features/sales/constants/payment-methods.ts","features/sales/utils/check-payment-methods-allowed.ts"],
-      p:["⏳ Bajo: los medios propios cobran recargo en la tienda pero no en el POS"]}),
+      r:["Cuenta corriente (fiado) está pausada: oculta y rechazada siempre (ACCOUNT_PAYMENT_AVAILABLE = false).","Cada medio propio (“Otro” con nombre) es una opción aparte, cobra su propio recargo y el pago guarda cuál fue. Un “Otro” sin clave solo vale con un “Otro” estándar o sin conexión."],
+      f:["features/sales/constants/payment-methods.ts","features/sales/utils/check-payment-methods-allowed.ts","features/sales/utils/payment-method-key.ts"],
+      p:["🧪 Manual, sección MPR"]}),
     N("p_cash","step","Efectivo: lo que sobra es vuelto","pos",["pagos"],{
       s:"Las filas de efectivo cubren lo que dejan los demás medios. El sobrante se guarda aparte como vuelto ({tendered, change}); el total cobrado nunca supera el total."}),
     N("p_card","step","Tarjeta u Otro: no puede pasarse del total","pos",["pagos"],{
@@ -540,8 +540,11 @@ VIEWS.tienda = {
       s:"Antes del checkout, resolveStorefrontCartPrices actualiza precio y campañas por línea.",
       f:["features/sale-events/actions/resolve-storefront-cart-prices.action.ts","features/storefront/utils/apply-cart-price-sync.ts"]}),
     N("s_session","dec","¿Tiene sesión?","sf",["seguridad"],{
-      s:"Con sesión → createStorefrontOrderAction (usa el usuario de la sesión). Sin sesión → createGuestStorefrontOrderAction (pública).",
-      p:["⏳ Bajo: el esquema con sesión es más flojo (acepta “digital” para físicos y la dirección como objeto libre)","⏳ Bajo: una sesión vencida en el checkout no pasa a modo invitado","⏳ Bajo: allowGuestCheckout existe en la base pero no hace nada"]}),
+      s:"Con sesión → createStorefrontOrderAction (usa el usuario de la sesión). Sin sesión → createGuestStorefrontOrderAction (pública). Si la tienda pide cuenta (allowGuestCheckout apagado), sin sesión el checkout muestra Iniciar sesión / Crear cuenta (el login de lanzate.app, que vuelve al checkout) y el servidor rechaza al invitado. Se mira de nuevo al confirmar: si la sesión se cerró, aviso «Tu sesión se cerró» con Seguir como invitado (si la tienda lo permite) e Iniciar sesión de nuevo; un invitado que inició sesión en otra pestaña compra con su cuenta.",
+      c:"Ajustes → Pagos → Compra sin cuenta (allowGuestCheckout).",
+      f:["features/storefront/components/checkout-account-required.tsx","features/storefront/components/checkout-session-notice.tsx","features/storefront/utils/checkout-session-outcome.ts","features/storefront/components/storefront-auth-link.tsx","features/auth/utils/resolve-auth-redirect.ts"],
+      a:["✅ Bajo (2026-11-08): la tienda puede pedir cuenta, y su login vuelve a la tienda","✅ Bajo (2026-11-08): una sesión que se cierra en el checkout ofrece seguir como invitado o volver a entrar"],
+      p:["🧪 Manual, secciones MX y SV"]}),
     N("s_guest","step","Compra como invitado","sf",[],{s:"Nombre, email y teléfono. Exige retiro o envío, con la dirección validada."}),
     N("s_buyer","step","Compra con su cuenta","sf",[],{s:"Datos del perfil; “Mis pedidos” pide sesión y lista solo pedidos online.", a:["✅ A6"]}),
     N("s_branches","step","Sucursales: se apagan las que no cubren el carrito","sf",["sucursales","stock"],{
@@ -574,8 +577,8 @@ VIEWS.tienda = {
     N("s_summary","step","Resumen con el recargo del medio elegido","sf",["pagos","precios"],{
       s:"El recargo del medio se aplica sobre toda la venta mientras no se pague. El checkout manda el recargo que mostró (expectedSurchargeTotal) y el total esperado.",
       f:["features/storefront/components/checkout-form.tsx","features/storefront/utils/checkout-totals.ts"],
-      a:["✅ M22 si el recargo cambió antes de confirmar, se rechaza"],
-      p:["⏳ Bajo: el checkout llama a crypto.randomUUID() sin respaldo; por HTTP la página falla al abrirse","⏳ Bajo: maximumOrderAmount existe pero no hace nada"]}),
+      a:["✅ M22 si el recargo cambió antes de confirmar, se rechaza","✅ Bajo (2026-11-08): monto máximo online, con aviso y rechazo ABOVE_MAXIMUM"],
+      p:["⏳ Bajo: el checkout llama a crypto.randomUUID() sin respaldo; por HTTP la página falla al abrirse","🧪 Manual, sección MX"]}),
     N("s_confirm","step","Confirma el pedido","sf",[],{s:"Se manda con un clientReferenceId (UUID del navegador) para que un reintento no duplique el pedido."}),
     N("s_bot","dec","Invitado: ¿BotID lo marca como bot?","sf",["seguridad"],{
       s:"Verificación invisible de Vercel BotID en la compra de invitado. Bajo next dev siempre es humano.",
@@ -736,7 +739,7 @@ VIEWS.nucleo = {
     N("c_lots","step","Descuenta stock y lotes","both",["lotes","stock"],{
       s:"Un UPDATE para todo el stock y un movimiento SALE_DEDUCT por línea. Si el producto controla vencimiento: primero los lotes buenos que vencen antes, después el stock sin lote, al final los vencidos; nunca lotes en reclamo o en revisión, ni las unidades buenas que cubren reservas de otros. Se anota qué lote salió para cada línea.",
       f:["features/product-expiry/utils/plan-batch-movements.ts"],
-      a:["✅ M9","✅ A10"], p:["⏳ Bajo: sin desempate entre lotes con la misma fecha","⏳ Bajo: puede haber un deadlock entre aprobar un lote y vender (se reintenta)"]}),
+      a:["✅ M9","✅ A10","✅ Bajo: desempate entre lotes con la misma fecha (primero el recibido antes, 2026-11-07)","✅ Bajo: aprobar un lote y vender ya no se traban (desde A10, revisado 2026-11-07)"]}),
     N("c_complete","dec","¿Pagado y retiro de mostrador?","both",["entrega"],{s:"maybeCompleteOrderLifecycle: si está pagada y todas las entregas completas → COMPLETED; si no, sigue OPEN.", f:["features/sales/data/maybe-complete-order-lifecycle.data.ts"]}),
     N("c_reserve","step","Reservar: valida lo disponible por variante y aparta","both",["stock"],{
       s:"Suma por variante antes de validar (M1), bloquea en orden y crea InventoryReservation. Online: vence según el medio elegido. Seña del POS: sin vencimiento. Sin conexión: aparta lo que hay y avisa.",
@@ -892,12 +895,12 @@ VIEWS.despues = {
       f:["features/sales/services/assign-order-refund-items.service.ts"], a:["✅ A1-MP fase 3"]}),
     N("a_restock","dec","¿Vuelven al stock?","both",["stock","lotes"],{
       s:"El interruptor “Vuelven al stock” aparece si lo marcado controla stock. Vuelve al mismo lote del que salió.",
-      p:["📌 Una línea que salió de un lote bueno y uno vencido vuelve primero al vencido","⏳ Bajo: borrar una variante sin ventas deja lotes huérfanos"]}),
+      p:["📌 Una línea que salió de un lote bueno y uno vencido vuelve primero al vencido","✅ Bajo: eliminar una variante con lotes con unidades o en revisión se bloquea; los lotes en 0 se borran con ella (2026-11-07)"]}),
     N("a_restock_branch","dec","¿La sucursal de la venta está cerrada?","both",["sucursales"],{
       s:"Pregunta a qué sucursal vuelven, con la sugerida elegida (la que recibió su stock al cerrarla, o la principal). Al lote solo si el lote está en esa sucursal.", a:["✅ M12"]}),
     N("a_refunded","end","Devuelta, parcial o total","both",[],{s:"PARTIALLY_REFUNDED o REFUNDED. El comprobante lista solo lo devuelto."}),
     N("a_void","step","Anular un pago","both",["pagos","permisos"],{s:"Saca un pago cargado por error.", w:"can_process_refunds", f:["features/sales/services/void-order-payment.service.ts"], p:["⏳ M4 no bloquea la orden: con un cobro al mismo tiempo puede quedar completada con el pago anulado"]}),
-    N("a_change","step","Cambiar el medio de un pago","both",["pagos","permisos"],{s:"Con candado de la orden; recalcula el recargo y copia el alias.", w:"can_update_orders", f:["features/sales/services/change-order-payment-method.service.ts"], p:["⏳ Bajo: un pago cambiado a Mercado Pago no tiene vuelta atrás"]})
+    N("a_change","step","Cambiar el medio de un pago","both",["pagos","permisos"],{s:"Con candado de la orden; recalcula el recargo y copia el alias. Un Mercado Pago cargado a mano se puede volver a cambiar; el real (con número o atado a un link/QR) no.", w:"can_update_orders", f:["features/sales/services/change-order-payment-method.service.ts","features/sales/utils/mp-payment-kind.ts"], p:["🧪 Manual, sección MPC"]})
   ],
   edges:[
     ["a_start","a_what"],
@@ -960,7 +963,8 @@ const SETTINGS = [
   ["Producto / variante: controla stock","trackInventory","Apagado = stock ilimitado (sin descuento)."],
   ["Producto: controla vencimiento","tracksExpiry","El stock sale de lotes; pide confirmar vencidas."],
   ["Campaña: se combina con otras","combinable","Las combinables de porcentaje se encadenan (D1)."],
-  ["Sin efecto hoy","maximumOrderAmount, allowGuestCheckout","Existen en la base pero ningún código los lee."]
+  ["Máximo de compra online","maximumOrderAmount","Rechaza pedidos de la tienda por encima, sobre el neto de productos. No aplica en el POS."],
+  ["Compra sin cuenta","allowGuestCheckout","Apagado, la tienda pide iniciar sesión o crear una cuenta para comprar."]
 ];
 
 /* ───────────────────────── Motor ───────────────────────── */

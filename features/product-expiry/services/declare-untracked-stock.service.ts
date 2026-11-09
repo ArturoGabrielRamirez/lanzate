@@ -9,6 +9,13 @@
  *
  * Under the stock lock the gap is recomputed: a sale meanwhile can't let this
  * declare more units than are left without a lot.
+ *
+ * lockBatchStockRowData takes the branch and the variant before the stock row
+ * (sales-bajo-stock-lock-order.md): archiving the variant, deleting its
+ * product, a transfer or a branch close at the same instant goes first or
+ * waits — it used to hold the stock row and then ask for the variant when
+ * inserting the lot, the opposite of an archive (deadlock). After an archive
+ * the stock is 0, so this rejects with STOCK_LOT_GAP_CHANGED.
  */
 
 import { prisma } from '@/features/core';

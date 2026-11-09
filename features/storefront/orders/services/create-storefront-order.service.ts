@@ -9,6 +9,7 @@ import type {
   CreateStorefrontOrderResult,
 } from '@/features/storefront/orders/types/create-storefront-order.types'
 import { mapStorefrontOrderInput } from '@/features/storefront/orders/utils/map-storefront-order-input'
+import { isGuestCheckoutAllowedData } from '@/features/stores/data/is-guest-checkout-allowed.data'
 import { isStoreOwnerPendingDeletionData } from '@/features/stores/data/is-store-owner-pending-deletion.data'
 import { isStorefrontEnabledData } from '@/features/stores/data/is-storefront-enabled.data'
 import { prisma } from '@/lib/prisma'
@@ -26,7 +27,8 @@ import { prisma } from '@/lib/prisma'
  * - idempotency by clientReferenceId, also when two submits race each other
  *   (withOrderReplayGuard returns the order that won);
  * - new orders are refused while the online store is turned off or its owner
- *   asked to delete the account.
+ *   asked to delete the account, and guest orders while the store asks for an
+ *   account to buy (allowGuestCheckout off).
  *
  * Accepts null userId for guest (unauthenticated) checkout flows.
  */
@@ -49,6 +51,13 @@ export async function createStorefrontOrderService(
   // rendering — this is the actual guard for the Server Actions (point 12).
   if (!(await isStorefrontEnabledData(storeId))) {
     throw new Error(GUEST_ORDER_ERROR_MESSAGES.STOREFRONT_CLOSED)
+  }
+
+  // The store can ask for an account to buy (allowGuestCheckout off): a guest
+  // order is refused here, whatever the screen showed. A retry of a guest
+  // order placed before it was turned off already returned above.
+  if (userId === null && !(await isGuestCheckoutAllowedData(storeId))) {
+    throw new Error(GUEST_ORDER_ERROR_MESSAGES.GUEST_CHECKOUT_DISABLED)
   }
 
   // Freezes NEW online orders (authenticated buyer or guest) the moment the

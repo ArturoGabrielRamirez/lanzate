@@ -9,7 +9,6 @@ import {
   Boxes,
   CalendarClock,
   CalendarDays,
-  CalendarX,
   DollarSign,
   Download,
   ExternalLink,
@@ -286,9 +285,10 @@ export function OptionsVariantsStep({
     // consistent concept instead of two switches that can disagree — see
     // conversation: unlimited stock with trackInventory still on left the
     // variant with 0 available everywhere (no inventory row, but sales still
-    // check for one). Variant rows (hasVariants mode) aren't touched here —
-    // trackInventory is product-wide, it can't represent "this one variant
-    // is unlimited but the others aren't".
+    // check for one). The mappers save this flag on the simple product's
+    // hidden variant, never on the product (sales-bajo-restock-untracked.md);
+    // with variants it is only what new variants start with — each variant
+    // row has its own switch.
     if (!hasVariants) {
       simpleVariantMethods.setValue("stock", enabled ? 0 : null, { shouldValidate: true });
     }
@@ -330,11 +330,26 @@ export function OptionsVariantsStep({
             fileName: "",
             fileType: "",
             fileSize: 0,
-            expirationDate: null,
             downloadLimit: null,
           }
           : null,
       },
+      // With variants, "Digital" puts every variant on "Stock ilimitado" and
+      // "Físico" back on counted stock — the same per-variant switch, so the
+      // table shows what will happen (sales-bajo-restock-untracked.md). Only
+      // when the type really changes: re-picking it keeps each variant's choice.
+      ...(hasVariants && isDigitalProduct !== values.configurations.isDigital
+        ? {
+          variants: {
+            ...variants,
+            variants: variantsList.map((v) =>
+              isDigitalProduct
+                ? { ...v, trackInventory: false, stock: null }
+                : { ...v, trackInventory: true, stock: v.stock ?? 0 }
+            ),
+          },
+        }
+        : {}),
     });
     if (!hasVariants) {
       simpleVariantMethods.setValue("stock", isDigitalProduct ? null : 0, { shouldValidate: true });
@@ -537,9 +552,6 @@ export function OptionsVariantsStep({
       fileName: digital?.fileName ?? "",
       fileType: digital?.fileType ?? "",
       fileSize: digital?.fileSize ?? 0,
-      expirationDate: digital?.expirationDate
-        ? new Date(digital.expirationDate).toISOString().split("T")[0]
-        : "",
       downloadLimit: digital?.downloadLimit ?? null,
     },
   });
@@ -607,7 +619,8 @@ export function OptionsVariantsStep({
       options.every((opt) => opt.name.trim() !== "" && opt.values.length > 0);
     if (!ready) return;
 
-    const merged = mergeVariantCombinations(options, variantsListRef.current);
+    // New combinations inherit "Stock ilimitado" from the simple product (or "Digital")
+    const merged = mergeVariantCombinations(options, variantsListRef.current, trackInventory);
     const idsOf = (list: typeof merged) => list.map((v) => v.id).sort().join(",");
     if (idsOf(merged) === idsOf(variantsListRef.current)) return;
 
@@ -1562,28 +1575,15 @@ export function OptionsVariantsStep({
                       />
                     </div>
 
-                    <div className="grid grid-cols-2 gap-4">
-                      <InputField
-                        name="fileSize"
-                        label={tType("fileSizeLabel")}
-                        placeholder="0"
-                        startIcon={<HardDrive />}
-                        endText="MB"
-                        inputMode="decimal"
-                        onChange={(e) => handleDigitalChange("fileSize", e.target.value.trim() === "" ? 0 : Number(e.target.value))}
-                      />
-                      <InputField
-                        placeholder=""
-                        name="expirationDate"
-                        label={tType("expirationDateLabel")}
-                        type="date"
-                        startIcon={<CalendarX />}
-                        tooltip={tType("expirationDateTooltip")}
-                        onChange={(e) =>
-                          handleDigitalChange("expirationDate", e.target.value ? new Date(e.target.value) : null)
-                        }
-                      />
-                    </div>
+                    <InputField
+                      name="fileSize"
+                      label={tType("fileSizeLabel")}
+                      placeholder="0"
+                      startIcon={<HardDrive />}
+                      endText="MB"
+                      inputMode="decimal"
+                      onChange={(e) => handleDigitalChange("fileSize", e.target.value.trim() === "" ? 0 : Number(e.target.value))}
+                    />
 
                     <InputField
                       name="downloadLimit"

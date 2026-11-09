@@ -55,6 +55,9 @@ export async function revokeDigitalAccessService(input: RevokeDigitalAccessInput
     })
     if (moved.count === 0) throw new PosOrderError(ORDER_ERROR_MESSAGES.FULFILLMENT_CHANGED)
 
+    // Its download links stop working too (sales-digital-delivery-plan.md, fase 5)
+    await tx.digitalDownloadGrant.updateMany({ where: { fulfillmentId, revokedAt: null }, data: { revokedAt: new Date() } })
+
     await insertOrderEventData(tx, createOrderEventData(orderId, actorUserId, {
       eventType: 'FULFILLMENT_UPDATED',
       from: { fulfillmentStatus: fulfillment.status, subStatus: fulfillment.digitalStatus },

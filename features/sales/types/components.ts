@@ -4,7 +4,7 @@
  * Props interfaces for POS and sales-related components.
  */
 
-import type { CheckoutPaymentMethod } from '@/features/sales/types/checkout-form.types'
+import type { PaymentMethodKey } from '@/features/sales/types/checkout-form.types'
 import type { OrderListItem } from '@/features/sales/types/order-listing.types'
 import type { CheckoutMode, PosPaymentMethod } from '@/features/sales/types/order-management.types'
 import type { CartItem, PosBranch, PosVariantResult } from '@/features/sales/types/pos.types'
@@ -129,7 +129,8 @@ export interface PaymentItemProps {
   orderTotal: number
   /** Branch payment methods — their surcharges apply to the rows (point 14). */
   branchPaymentMethods: BranchPaymentMethodRow[] | null | undefined
-  activeMethods: CheckoutPaymentMethod[]
+  /** One per choice — each custom "Otro" method on its own. */
+  activeMethods: PaymentMethodKey[]
   methodLabels: Record<string, string>
   multiplePaymentsEnabled: boolean
   isLoadingMethods: boolean

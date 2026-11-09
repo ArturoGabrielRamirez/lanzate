@@ -349,11 +349,6 @@ export interface ShippingSettingsCardProps {
     checkoutSettings: CheckoutSettingsRow;
 }
 
-export interface MinimumOrderCardProps {
-    storeId: string;
-    checkoutSettings: CheckoutSettingsRow;
-}
-
 export interface ReservationDeadlinesCardProps {
     storeId: string;
     checkoutSettings: CheckoutSettingsRow;
@@ -387,7 +382,7 @@ export interface TaxRateCardProps {
 
 export interface MinimumsTaxesCardProps {
     storeId: string;
-    checkoutSettings: MinimumOrderCardProps['checkoutSettings'];
+    checkoutSettings: CheckoutSettingsRow;
     initialTaxRate: TaxRateCardProps['initialTaxRate'];
 }
 

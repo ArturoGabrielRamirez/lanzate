@@ -13,6 +13,10 @@ export type PosPaymentMethod = 'CASH' | 'CARD' | 'TRANSFER' | 'OTHER' | 'ACCOUNT
 
 export interface PosPaymentInput {
   method: PosPaymentMethod
+  /** Custom "Otro" method (BranchPaymentMethod.customKey) — only with method OTHER. */
+  customKey?: string
+  /** Name the POS showed for that custom method — used only when the server can't find it anymore. */
+  customLabel?: string
   amount: number
   mpPaymentId?: string
   /** QR that collected this payment — descriptive only, not re-verified (point B). */
@@ -33,6 +37,8 @@ export interface ValidatedPosPayment extends PosPaymentInput {
   metadata?: PosPaymentChangeMetadata
   /** Part of `amount` that is the method's surcharge (point 14) — only when > 0. */
   surchargeAmount?: number
+  /** Name of the custom method, as saved on the payment (labelCustomPayments). */
+  methodLabel?: string
 }
 
 /** Something an offline replay did not satisfy — recorded instead of rejecting the sale. */
@@ -48,6 +54,12 @@ export type OfflineSaleWarning =
   | { code: 'SURCHARGE_DIFFERENCE'; expected: number; charged: number }
   | { code: 'MP_NOT_VERIFIED'; mpPaymentId: string; reason: string }
   | { code: 'PICKUP_BRANCH_UNAVAILABLE' }
+  // A digital product sold more than once in an offline sale (fase 2 of
+  // sales-digital-delivery-plan.md): kept as charged, the buyer gets one download
+  | { code: 'DIGITAL_QUANTITY_ADJUSTED'; productName: string }
+  // An offline sale with digital products and no buyer email: the link goes out
+  // once the store adds it ("Reenviar link")
+  | { code: 'DIGITAL_EMAIL_MISSING' }
   | { code: 'CLOCK_AHEAD'; queuedAt: string }
   /** Units the system didn't have when the sale synced (M6) — the goods already left. */
   | { code: 'STOCK_SHORT'; productName: string; quantity: number }
@@ -136,9 +148,15 @@ export interface CheckPayLaterAllowedInput {
 export type PayLaterViolation = 'PREORDER' | 'UNPAID' | 'RESERVED_WITHOUT_DEPOSIT' | 'RESERVED_DISABLED' | null
 
 export interface CheckPaymentMethodsAllowedInput {
-  payments: Array<{ method: string }>
+  payments: Array<{ method: string; customKey?: string | null; customLabel?: string | null }>
   /** Enabled methods configured for the sale's branch (or the main branch). */
-  branchMethods: Array<{ method: string; isEnabled: boolean }>
+  branchMethods: Array<{ method: string; customKey?: string | null; label?: string | null; isEnabled: boolean }>
   fiadoEnabled: boolean
   multiplePaymentsEnabled: boolean
+  /**
+   * Lets an OTHER without a custom key through even if the branch has no
+   * standard "Otro" — an offline sale queued before the POS sent the key
+   * (sales-bajo-custom-method-surcharge.md, decision 5).
+   */
+  allowUnkeyedOther?: boolean
 }

@@ -14,6 +14,7 @@ import type {
   BatchAdjustmentType,
   BatchAdjustmentStatus,
   BatchHoldStatus,
+  ProductStatus,
 } from '@prisma/client';
 import type { ReactNode } from 'react';
 
@@ -58,6 +59,8 @@ export interface ClassifiedBatchAlert {
   quantity: number;
   expiryDate: Date;
   productName: string;
+  /** Archived or draft products aren't sold, but their lots still count (sales-bajo-archived-product-lots.md). */
+  productStatus: ProductStatus;
 }
 
 export interface ClassifiedStoreBatchAlerts {
@@ -287,6 +290,10 @@ export interface ResolveBatchHoldDialogProps {
 
 export interface LotUnderReviewBadgeProps {
   adjustments?: Array<{ status: string; type: string }> | null;
+}
+
+export interface ProductNotSellableBadgeProps {
+  status: ProductStatus;
 }
 
 export interface CloseReportButtonProps {
@@ -647,10 +654,16 @@ export interface RestockBatchInventoryParams {
   tx: PrismaTransactionClient;
 }
 
-export interface BatchForDeduction {
+/** What compareBatchesForConsumption orders lots by: expiry → receivedAt → createdAt → id. */
+export interface BatchConsumptionOrderKey {
   id: string;
-  quantity: number;
   expiryDate: Date;
+  receivedAt: Date;
+  createdAt: Date;
+}
+
+export interface BatchForDeduction extends BatchConsumptionOrderKey {
+  quantity: number;
   holdStatus: string | null;
 }
 
@@ -678,7 +691,7 @@ export interface BatchDeductionPlan {
 
 export interface PlanBatchRestockInput {
   /** Net units each lot gave to the order item (consumed − already restocked). */
-  consumed: Array<{ batchId: string; quantity: number; expiryDate: Date }>;
+  consumed: Array<{ batchId: string; quantity: number; expiryDate: Date; receivedAt: Date; createdAt: Date }>;
   quantity: number;
 }
 
@@ -720,6 +733,8 @@ export type TrackedBatchSubRow = Omit<ProductBatchRow, 'variant'> & {
 export interface TrackedProductRow {
   id: string;
   name: string;
+  /** Not ACTIVE = not sold at the POS or in the store; its lots still show, with a tag. */
+  status: ProductStatus;
   variants: ProductExpiryVariantOption[];
   activeBatchCount: number;
   worstStatus: ExpiryStatus;
@@ -751,6 +766,7 @@ export interface StockLotGapDialogProps {
 export interface UntrackedProductRow {
   id: string;
   name: string;
+  status: ProductStatus;
 }
 
 export interface ExpiryStatusBadgeProps {

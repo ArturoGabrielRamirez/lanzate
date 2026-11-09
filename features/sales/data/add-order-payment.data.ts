@@ -61,6 +61,8 @@ export async function addOrderPaymentData(input: AddOrderPaymentDataInput): Prom
       data: {
         orderId,
         method: p.method,
+        // Which custom "Otro" method, and its name when charged
+        ...(p.method === 'OTHER' && p.customKey ? { customKey: p.customKey, methodLabel: p.methodLabel ?? null } : {}),
         status: 'CAPTURED',
         amount: new Decimal(p.amount),
         surchargeAmount: new Decimal(p.surchargeAmount ?? 0),

@@ -1,4 +1,4 @@
-import { FULFILLMENT_DEFAULT_GROUP } from '@/features/sales/constants/fulfillment'
+import { DIGITAL_FULFILLMENT_GROUP, FULFILLMENT_DEFAULT_GROUP } from '@/features/sales/constants/fulfillment'
 import type { CreateOrderFulfillmentsDataInput } from '@/features/sales/types/order-creation.types'
 import { resolveFulfillmentState } from '@/features/sales/utils/resolve-fulfillment-state'
 
@@ -19,6 +19,12 @@ import { resolveFulfillmentState } from '@/features/sales/utils/resolve-fulfillm
  * Both channels use it (point 12): storefront orders start in preparation /
  * awaiting courier, carry the buyer's pickup or delivery notes, and digital
  * products get a DIGITAL fulfillment.
+ *
+ * Digital lines (sales-digital-delivery-plan.md, fase 2): an all-digital order
+ * arrives with fulfillmentType DIGITAL; in a mixed one, the digital lines'
+ * group (DIGITAL_FULFILLMENT_GROUP) gets its own DIGITAL fulfillment at the
+ * order's branch — never a copy of the physical one's type, address or pickup
+ * branch. Both start with digitalStatus PENDING until the order is charged.
  */
 export async function createOrderFulfillmentsData(
   input: CreateOrderFulfillmentsDataInput
@@ -69,6 +75,17 @@ export async function createOrderFulfillmentsData(
 
   const fulfillmentMap = new Map<string, string>()
 
+  function buildDigitalFulfillmentData() {
+    const digital = resolveFulfillmentState(checkoutMode, 'DIGITAL', undefined, channel)
+    return {
+      orderId,
+      branchId,
+      type: 'DIGITAL' as const,
+      status: digital.status,
+      digitalStatus: 'PENDING' as const,
+    }
+  }
+
   if (!useMixedFulfillment) {
     // Single fulfillment for all items
     const fulfillment = await tx.orderFulfillment.create({ data: baseData })
@@ -83,7 +100,8 @@ export async function createOrderFulfillmentsData(
   }
 
   for (const group of groups) {
-    const fulfillment = await tx.orderFulfillment.create({ data: baseData })
+    const data = group === DIGITAL_FULFILLMENT_GROUP ? buildDigitalFulfillmentData() : baseData
+    const fulfillment = await tx.orderFulfillment.create({ data })
     fulfillmentMap.set(group, fulfillment.id)
   }
 

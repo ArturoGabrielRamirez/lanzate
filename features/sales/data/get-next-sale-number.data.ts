@@ -16,8 +16,8 @@ import type { PrismaTransactionClient } from '@/features/global/types'
  *
  * Call it as late as possible in the transaction — the lock is held until
  * commit — and before any variant row lock, so every sale takes its locks in
- * the same order (branch FOR SHARE → store → variants) and two sales can't
- * deadlock on each other.
+ * the same order (store row → branches FOR KEY SHARE → this lock → variants)
+ * and two sales can't deadlock on each other.
  *
  * @param tx - The sale's transaction
  * @param storeId - The ID of the store

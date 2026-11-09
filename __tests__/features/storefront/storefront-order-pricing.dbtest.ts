@@ -5,7 +5,10 @@
  * prices orders exactly like the POS:
  * - store tax applied and persisted (taxTotal), totals add up;
  * - gross subtotal + discountTotal for campaigns (no double discount on receipts);
- * - minimum order enforced;
+ * - minimum order enforced; online maximum order enforced (products after
+ *   discounts, without tax or shipping);
+ * - a store that asks for an account rejects guest orders, not signed-in ones,
+ *   and still returns a guest order placed before (sales-bajo-checkout-unused-settings.md);
  * - a price change since the buyer saw the summary blocks the order.
  */
 
@@ -14,6 +17,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, setDefaultTimeou
 
 import { ORDER_ERROR_MESSAGES } from '@/features/sales/constants/messages'
 import { PosOrderError } from '@/features/sales/utils/pos-order-error'
+import { GUEST_ORDER_ERROR_MESSAGES } from '@/features/storefront/orders/constants/guest-order.messages'
 import { createStorefrontOrderService } from '@/features/storefront/orders/services/create-storefront-order.service'
 import type { CreateStorefrontOrderInput } from '@/features/storefront/orders/types/create-storefront-order.types'
 import { prisma } from '@/lib/prisma'
@@ -22,6 +26,7 @@ setDefaultTimeout(60000)
 
 const OWNER_EMAIL = 'storefront-pricing-test@example.com'
 
+let ownerId: string
 let storeId: string
 let branchId: string
 let productId: string
@@ -77,7 +82,8 @@ beforeAll(async () => {
   const product = await prisma.product.create({
     data: { name: 'Remera online', slug: 'remera-online', storeId: store.id, trackInventory: false, status: 'ACTIVE' },
   })
-  const variant = await prisma.productVariant.create({ data: { sku: 'SF-PRC-1', price: 1500, productId: product.id } })
+  const variant = await prisma.productVariant.create({ data: { sku: 'SF-PRC-1', price: 1500, productId: product.id, storeId: product.storeId } })
+  ownerId = user.id
   storeId = store.id
   branchId = branch.id
   productId = product.id
@@ -94,7 +100,7 @@ beforeEach(async () => {
   await prisma.storeCheckoutSettings.upsert({
     where: { storeId },
     create: { storeId },
-    update: { minimumOrderAmount: null },
+    update: { minimumOrderAmount: null, maximumOrderAmount: null, allowGuestCheckout: true },
   })
 })
 
@@ -134,6 +140,20 @@ describe('Storefront order pricing', () => {
     await expectRejected(order(), ORDER_ERROR_MESSAGES.BELOW_MINIMUM)
   })
 
+  it('rejects an online order above the maximum without creating it', async () => {
+    await prisma.storeCheckoutSettings.update({ where: { storeId }, data: { maximumOrderAmount: 1499.99 } })
+    await expectRejected(order({ customerEmail: 'max-over@example.com' }), ORDER_ERROR_MESSAGES.ABOVE_MAXIMUM)
+  })
+
+  it('takes an order exactly at the maximum: tax does not count', async () => {
+    await prisma.store.update({ where: { id: storeId }, data: { taxRate: 21 } })
+    await prisma.storeCheckoutSettings.update({ where: { storeId }, data: { maximumOrderAmount: 1500 } })
+
+    const result = await createStorefrontOrderService(null, order({ customerEmail: 'max-exact@example.com' }))
+    const saved = await prisma.order.findUniqueOrThrow({ where: { id: result.orderId } })
+    expect(saved.total.toNumber()).toBe(1815)
+  })
+
   it('blocks with PROMO_ENDED when the campaign the buyer saw is gone', async () => {
     await expectRejected(
       order({
@@ -146,5 +166,49 @@ describe('Storefront order pricing', () => {
 
   it('blocks with PRICES_CHANGED when the expected total differs', async () => {
     await expectRejected(order({ expectedTotal: 999 }), ORDER_ERROR_MESSAGES.PRICES_CHANGED)
+  })
+})
+
+describe('Storefront guest checkout off (allowGuestCheckout)', () => {
+  async function guestRejection(input: CreateStorefrontOrderInput): Promise<string | null> {
+    // try/catch, not expect().rejects — an awaited DB call inside rejects hangs bun's afterAll
+    try {
+      await createStorefrontOrderService(null, input)
+      return null
+    } catch (error) {
+      return (error as Error).message
+    }
+  }
+
+  it('rejects a guest order without creating it', async () => {
+    await prisma.storeCheckoutSettings.update({ where: { storeId }, data: { allowGuestCheckout: false } })
+    const before = await prisma.order.count({ where: { storeId } })
+
+    expect(await guestRejection(order({ customerEmail: 'guest-off@example.com' }))).toBe(GUEST_ORDER_ERROR_MESSAGES.GUEST_CHECKOUT_DISABLED)
+    expect(await prisma.order.count({ where: { storeId } })).toBe(before)
+  })
+
+  it('takes the order of a signed-in buyer', async () => {
+    await prisma.storeCheckoutSettings.update({ where: { storeId }, data: { allowGuestCheckout: false } })
+
+    const result = await createStorefrontOrderService(ownerId, order({ customerEmail: 'signed-in@example.com' }))
+    const saved = await prisma.order.findUniqueOrThrow({ where: { id: result.orderId } })
+    expect(saved.userId).toBe(ownerId)
+  })
+
+  it('returns a guest order placed before it was turned off when the same submit is retried', async () => {
+    const clientReferenceId = crypto.randomUUID()
+    const first = await createStorefrontOrderService(null, order({ customerEmail: 'guest-retry@example.com', clientReferenceId }))
+    await prisma.storeCheckoutSettings.update({ where: { storeId }, data: { allowGuestCheckout: false } })
+
+    const retry = await createStorefrontOrderService(null, order({ customerEmail: 'guest-retry@example.com', clientReferenceId }))
+    expect(retry.orderId).toBe(first.orderId)
+  })
+
+  it('takes guest orders when the store has no settings row yet (the default)', async () => {
+    await prisma.storeCheckoutSettings.deleteMany({ where: { storeId } })
+
+    const result = await createStorefrontOrderService(null, order({ customerEmail: 'guest-default@example.com' }))
+    expect(result.orderId).toBeTruthy()
   })
 })

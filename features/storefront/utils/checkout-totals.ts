@@ -8,7 +8,7 @@ import type { BuildStorefrontCheckoutTotalsInput } from '@/features/storefront/t
  * Checkout summary numbers with the same calculator the server uses when it
  * creates the order: cart prices (already synced with the server on checkout
  * mount), store tax on products, the effective branch → store shipping rate and
- * the minimum order. If something changed since (a campaign ended), the server
+ * the minimum / maximum order. If something changed since (a campaign ended), the server
  * detects it on confirm and rejects with PRICES_CHANGED / PROMO_ENDED.
  */
 export function buildStorefrontCheckoutTotals({
@@ -18,6 +18,7 @@ export function buildStorefrontCheckoutTotals({
   shippingFlatRate,
   shippingFreeAbove,
   minimumOrderAmount,
+  maximumOrderAmount,
 }: BuildStorefrontCheckoutTotalsInput): OrderTotals {
   return computeOrderTotals({
     lines: items.map((item) => ({
@@ -25,6 +26,8 @@ export function buildStorefrontCheckoutTotals({
       listPrice: item.listPrice ?? item.unitPrice,
       effectivePrice: item.unitPrice,
       quantity: item.quantity,
+      // Not shipped: same rule as the server (fase 2 of sales-digital-delivery-plan.md)
+      isDigital: item.isDigital,
     })),
     taxRate,
     shipping: {
@@ -36,5 +39,6 @@ export function buildStorefrontCheckoutTotals({
       storeFreeAbove: null,
     },
     minimumOrderAmount,
+    maximumOrderAmount,
   })
 }

@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import loginImage from "@/features/auth/assets/login-pana.svg";
 import { AuthCard, FacebookAuthButton, GoogleAuthButton, LoginForm, LoginPageMessage } from "@/features/auth/components";
 import type { LoginPageProps } from "@/features/auth/types";
+import { safeAuthRedirectValue } from "@/features/auth/utils/resolve-auth-redirect";
 import { Text } from "@/features/global/components/typography/text/text";
 import { BlueprintFrame } from "@/features/landing/components/industrial/blueprint-frame";
 import { Exhibit } from "@/features/landing/components/industrial/exhibit";
@@ -23,7 +24,10 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function LoginPage({ params, searchParams }: LoginPageProps) {
   const { locale } = await params;
-  const { message, error, info, redirect } = await searchParams;
+  const { message, error, info, redirect: rawRedirect } = await searchParams;
+  // Only a path of this site or a page of the app's own domain / its stores
+  // (a buyer coming from a store, sales-bajo-checkout-unused-settings.md)
+  const redirect = safeAuthRedirectValue(rawRedirect);
   const t = await getTranslations("auth.login");
   const tNav = await getTranslations("nav");
 
@@ -70,7 +74,10 @@ export default async function LoginPage({ params, searchParams }: LoginPageProps
                         <Text size="xs" as="span">
                           {t("page.links.noAccount")}
                         </Text>
-                        <Link href="/signup" className="text-sm font-medium text-primary hover:underline">
+                        <Link
+                          href={redirect ? `/signup?redirect=${encodeURIComponent(redirect)}` : "/signup"}
+                          className="text-sm font-medium text-primary hover:underline"
+                        >
                           {t("page.links.signupLink")}
                         </Link>
                       </div>

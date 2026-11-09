@@ -35,6 +35,7 @@ import { VariantStockAdjust } from '@/features/products/components/admin-detail/
 import { EditProductForm } from '@/features/products/components/edit-form/edit-product-form';
 import { TransferStockDialog } from '@/features/products/components/inventory/transfer-stock-dialog';
 import { INVENTORY_STATUS_MESSAGES, PRODUCT_CARD_ROW_MESSAGES, PRODUCT_ERROR_MESSAGES, PRODUCT_FORM_STEPS, PRODUCT_ROW_GRID_CLASSNAME, PRODUCT_STATUS_MESSAGES, PRODUCT_SUCCESS_MESSAGES } from '@/features/products/constants';
+import { useDeleteSaleEventNotice, withSaleEventNotice } from '@/features/products/hooks/use-delete-sale-event-notice';
 import type { ProductCardRowProps } from '@/features/products/types';
 import { isStockTracked } from '@/features/products/utils/is-stock-tracked';
 import { toStockAdjustVariant } from '@/features/products/utils/to-stock-adjust-variant';
@@ -87,6 +88,7 @@ export function ProductCardRow({
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [isPendingDelete, startDeleteTransition] = useTransition();
   const [isOptimisticallyDeleting, setOptimisticDeleting] = useOptimistic(false);
+  const saleEventNotice = useDeleteSaleEventNotice({ storeId, target: { productId: product.id }, open: isDeleteOpen });
   const [isDuplicateOpen, setIsDuplicateOpen] = useState(false);
   const [isPendingDuplicate, startDuplicateTransition] = useTransition();
   const [isOptimisticallyDuplicating, setOptimisticDuplicating] = useOptimistic(false);
@@ -648,7 +650,7 @@ export function ProductCardRow({
         open={isDeleteOpen}
         onOpenChange={setIsDeleteOpen}
         title={t(PRODUCT_CARD_ROW_MESSAGES.DELETE_CONFIRM_TITLE)}
-        description={t(PRODUCT_CARD_ROW_MESSAGES.DELETE_CONFIRM_DESCRIPTION)}
+        description={withSaleEventNotice(t(PRODUCT_CARD_ROW_MESSAGES.DELETE_CONFIRM_DESCRIPTION), saleEventNotice)}
         cancelLabel={t(PRODUCT_CARD_ROW_MESSAGES.DELETE_CONFIRM_CANCEL)}
         confirmLabel={t(PRODUCT_CARD_ROW_MESSAGES.DELETE_CONFIRM_ACTION)}
         variant="destructive"

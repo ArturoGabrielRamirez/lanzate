@@ -226,7 +226,8 @@ export async function ProductDetailsCard({
           icon={<Warehouse className="size-3.5" />}
           iconVariant="muted"
           label={t(PRODUCT_DETAIL_MESSAGES.TRACK_INVENTORY)}
-          value={product.trackInventory ? t(PRODUCT_DETAIL_MESSAGES.TRACKED) : t(PRODUCT_DETAIL_MESSAGES.NOT_TRACKED)}
+          // "Stock ilimitado" is per variant: counted when any variant counts it
+          value={product.hasTrackedStock ? t(PRODUCT_DETAIL_MESSAGES.TRACKED) : t(PRODUCT_DETAIL_MESSAGES.NOT_TRACKED)}
           {...editProps(PRODUCT_FORM_STEPS.OPTIONS_VARIANTS)}
         />
         <DetailsItem

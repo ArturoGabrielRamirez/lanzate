@@ -32,6 +32,7 @@ export function CheckoutOrderSummary({
   taxRate,
   shippingFlatRate,
   minimumOrderAmount,
+  maximumOrderAmount,
   fulfillmentType,
   paymentMethodName,
   surchargeTotal,
@@ -191,6 +192,13 @@ export function CheckoutOrderSummary({
         {totals.belowMinimum && minimumOrderAmount != null && (
           <p className="text-sm text-amber-600 dark:text-amber-400">
             {t('orderSummary.minimumOrder', { amount: `$${formatNumber(minimumOrderAmount, { minimumFractionDigits: 2 })}` })}
+          </p>
+        )}
+
+        {/* Over the online maximum — the confirm button is disabled meanwhile */}
+        {totals.aboveMaximum && maximumOrderAmount != null && (
+          <p className="text-sm text-amber-600 dark:text-amber-400">
+            {t('orderSummary.maximumOrder', { amount: `$${formatNumber(maximumOrderAmount, { minimumFractionDigits: 2 })}` })}
           </p>
         )}
       </CardContent>

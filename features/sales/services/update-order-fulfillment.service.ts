@@ -1,5 +1,6 @@
 import { STOCK_TRANSACTION_OPTIONS } from '@/features/global/constants/transaction.constants';
 import { ORDER_ERROR_MESSAGES } from '@/features/sales/constants/messages';
+import { createDigitalGrantsData } from '@/features/sales/data/create-digital-grants.data';
 import { deductOrderStockData } from '@/features/sales/data/deduct-order-stock.data';
 import {
   describeExpiredUnits,
@@ -9,6 +10,7 @@ import { hasSaleDeductionData } from '@/features/sales/data/has-sale-deduction.d
 import { lockOrderForUpdateData } from '@/features/sales/data/lock-order-for-update.data';
 import { maybeCompleteOrderLifecycle } from '@/features/sales/data/maybe-complete-order-lifecycle.data';
 import { updateOrderFulfillmentData } from '@/features/sales/data/update-order-fulfillment.data';
+import { sendDigitalDownloadEmailService } from '@/features/sales/services/send-digital-download-email.service';
 import type { UpdateOrderFulfillmentInput } from '@/features/sales/types/order-management.types';
 import type { StockWarning } from '@/features/sales/types/order-stock.types';
 import { createOrderEventData } from '@/features/sales/utils/create-order-event-data';
@@ -160,6 +162,11 @@ export async function updateOrderFulfillmentService(
     });
     if (!moved) throw new PosOrderError(ORDER_ERROR_MESSAGES.FULFILLMENT_CHANGED);
 
+    // 4b. "Hacer disponible" by hand (an order not fully charged, D9): the
+    // buyer gets the same download permits as when the payment releases it
+    // (sales-digital-delivery-plan.md, fase 3)
+    if (transition.to === 'AVAILABLE') await createDigitalGrantsData(tx, fulfillmentId);
+
     // 5. Log the event
     await tx.orderEvent.create({
       data: createOrderEventData(orderId, actorUserId, {
@@ -185,4 +192,7 @@ export async function updateOrderFulfillmentService(
     // 6. Try to complete order if this was the last pending step
     await maybeCompleteOrderLifecycle(tx, orderId);
   }, STOCK_TRANSACTION_OPTIONS);
+
+  // "Hacer disponible": the buyer gets the download links (fase 3)
+  if (request.digitalStatus === 'AVAILABLE') await sendDigitalDownloadEmailService(orderId);
 }

@@ -58,11 +58,10 @@ export function mapFormStateToUpdateInput(values: CreateProductFormState): Updat
           sku: variants.simpleVariant.sku || `SKU-${Date.now()}`,
           price: variants.simpleVariant.price ?? 0,
           barcode: variants.simpleVariant.barcode || undefined,
-          initialStock: variants.simpleVariant.stock != null ? Number(variants.simpleVariant.stock) : undefined,
-          // The simple variant counts its stock exactly when the product does. Without the flag the
-          // save never cleared its stock rows going to "stock ilimitado" (a variant only does it when
-          // it arrives as `false`), and the old quantity came back when the product counted again.
+          // The simple product's "Stock ilimitado" is its hidden variant's, like any
+          // variant's (sales-bajo-restock-untracked.md) — never the product's
           trackInventory: configurations.trackInventory,
+          initialStock: variants.simpleVariant.stock != null ? Number(variants.simpleVariant.stock) : undefined,
         },
       ];
 
@@ -105,7 +104,8 @@ export function mapFormStateToUpdateInput(values: CreateProductFormState): Updat
       isFeatured: configurations.isFeatured,
       isNew: configurations.isNew,
       allowPromotions: configurations.allowPromotions,
-      trackInventory: configurations.trackInventory,
+      // Always on: "Stock ilimitado" is decided per variant (see the simple variant above)
+      trackInventory: true,
       seoTitle: basicInfo.seoTitle || undefined,
       seoDescription: basicInfo.seoDescription || undefined,
       urlSlug: basicInfo.urlSlug || undefined,
@@ -121,7 +121,6 @@ export function mapFormStateToUpdateInput(values: CreateProductFormState): Updat
             fileName: configurations.digital.fileName,
             fileType: configurations.digital.fileType,
             fileSize: configurations.digital.fileSize,
-            expirationDate: configurations.digital.expirationDate ?? undefined,
             downloadLimit: configurations.digital.downloadLimit ?? undefined,
           }
         : undefined,

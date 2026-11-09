@@ -3,7 +3,8 @@
  *
  * The checkout summary computes its numbers with the same calculator the server
  * uses (computeOrderTotals): cart prices already synced with the server, store
- * tax on products, the selected branch's (or store's) shipping, minimum order.
+ * tax on products, the selected branch's (or store's) shipping, minimum and
+ * maximum order.
  */
 
 import { describe, expect, it } from 'bun:test'
@@ -41,5 +42,23 @@ describe('buildStorefrontCheckoutTotals', () => {
 
   it('flags the minimum on the products amount', () => {
     expect(buildStorefrontCheckoutTotals({ ...base, items: [item()], minimumOrderAmount: 5000 }).belowMinimum).toBe(true)
+  })
+
+  it('flags the maximum on the products amount after discounts', () => {
+    // 3 × 1000 list, 3 × 800 paid = 2400
+    const items = [item({ unitPrice: 800, listPrice: 1000, quantity: 3 })]
+    expect(buildStorefrontCheckoutTotals({ ...base, items, maximumOrderAmount: 2399.99 }).aboveMaximum).toBe(true)
+    expect(buildStorefrontCheckoutTotals({ ...base, items, maximumOrderAmount: 2400 }).aboveMaximum).toBe(false)
+  })
+
+  it('does not count shipping nor tax for the maximum', () => {
+    const delivery = { ...base, fulfillmentType: 'DELIVERY' as const, shippingFlatRate: 500, shippingFreeAbove: null, taxRate: 21 }
+    const totals = buildStorefrontCheckoutTotals({ ...delivery, items: [item()], maximumOrderAmount: 1000 })
+    expect(totals.total).toBe(1710)
+    expect(totals.aboveMaximum).toBe(false)
+  })
+
+  it('has no maximum when none is passed', () => {
+    expect(buildStorefrontCheckoutTotals({ ...base, items: [item({ quantity: 99 })] }).aboveMaximum).toBe(false)
   })
 })

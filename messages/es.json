@@ -862,6 +862,12 @@
     },
     "order": {
       "pickupBranchInvalid": "La sucursal de retiro elegida no existe o no recibe retiros. Elegí otra.",
+      "digitalQuantityMax": "{product} es un producto digital: se vende de a una unidad.",
+      "digitalEmailRequired": "La venta tiene productos digitales: cargá el email del comprador para mandarle el link de descarga.",
+      "fulfillmentTypeRequired": "Elegí cómo recibir los productos: retiro o envío.",
+      "digitalNothingToSend": "No hay descargas para mandar: todavía no se liberaron o se desactivaron.",
+      "digitalEmailFailed": "No pudimos mandar el email. Probá de nuevo en un rato.",
+      "digitalEmailInvalid": "Escribí un email válido.",
       "storeOwnerPendingDeletion": "Esta tienda no puede registrar ventas nuevas: hay un borrado de cuenta pendiente (tuyo o del dueño de la tienda). Las órdenes existentes se pueden seguir gestionando con normalidad.",
       "paymentMethodInvalid": "Medio de pago no válido",
       "itemsMin": "La orden no puede estar vacía",
@@ -871,6 +877,7 @@
       "paymentInsufficient": "El pago no cubre el total de la venta: faltan ${missing}.",
       "paymentOverpaidNonCash": "El pago supera el total por ${excess}. Solo el efectivo puede tener vuelto.",
       "belowMinimum": "La venta no llega al monto mínimo de compra (${minimum}).",
+      "aboveMaximum": "El pedido supera el monto máximo de compra online (${maximum}). Sacá algún producto o escribile a la tienda.",
       "paymentMethodNotEnabled": "El medio de pago no está habilitado en esta sucursal.",
       "multiplePaymentsNotEnabled": "La tienda no tiene habilitados los pagos múltiples.",
       "payLaterNotEnabled": "La tienda no tiene habilitado \"pagar después\": cobrá la venta o reservala con seña.",
@@ -897,6 +904,7 @@
       "alreadyPaid": "El pedido ya está pagado: no queda saldo para cobrar.",
       "paymentAlreadyVoided": "Este pago ya fue anulado o reemplazado. Actualizá la página.",
       "paymentNotVoidable": "Los pagos de Mercado Pago no se anulan desde acá: hacé una devolución.",
+      "paymentNotChangeable": "Este pago entró por Mercado Pago: no se le puede cambiar el medio. Si hay que devolverlo, hacé una devolución.",
       "paymentVoidOrderClosed": "El pedido ya está completado o cancelado: no se puede anular el pago.",
       "paymentVoidRefunded": "Este pedido tiene devoluciones por ${amount}: si anulás el pago, la plata se devolvería dos veces.",
       "mpPaymentNotApproved": "El pago de Mercado Pago no está aprobado. Revisá con el cliente y volvé a intentar.",
@@ -922,12 +930,39 @@
       "notReopenable": "Este pedido no se puede reactivar: ya no está cancelado.",
       "reopenStockDeducted": "A este pedido ya se le descontó el stock: no se puede reactivar. Registrá el pago como una venta nueva.",
       "reopenHandedOver": "Algunos productos de este pedido ya se retiraron o entregaron: no se puede reactivar.",
+      "reopenVariantArchived": "No se puede reactivar este pedido: {product} ya no existe (la variante fue eliminada). Registrá el pago como una venta nueva.",
       "depositDecisionRequired": "Este pedido tiene ${amount} cobrados en el local: elegí si se devuelven o la tienda se los queda.",
       "depositKeptReasonRequired": "Contá por qué la tienda se queda con la seña.",
       "cancelNeedsRefundPermission": "Para cancelar un pedido con plata cobrada en el local hace falta también el permiso de Procesar reembolsos.",
       "offlineQueuedAtInvalid": "La fecha de la venta sin conexión no es válida.",
       "offlineClientReferenceRequired": "Una venta sin conexión tiene que llegar desde la cola de la caja.",
-      "clientReferenceIdInvalid": "No se pudo identificar la venta. Cerrá el cobro y volvé a abrirlo."
+      "clientReferenceIdInvalid": "No se pudo identificar la venta. Cerrá el cobro y volvé a abrirlo.",
+      "quantityMax": "Cada producto puede llevar hasta 9.999 unidades por venta.",
+      "itemsMax": "La venta puede tener hasta 300 productos distintos.",
+      "cartQuantityMax": "Cada producto puede llevar hasta 99 unidades por pedido.",
+      "cartItemsMax": "El pedido puede tener hasta 50 productos distintos.",
+      "totalTooLarge": "El total supera el máximo permitido.",
+      "notAuthenticated": "Iniciá sesión para continuar.",
+      "notFound": "No encontramos la venta o alguno de sus datos. Recargá la página y probá de nuevo.",
+      "storeIdRequired": "No se pudo identificar la tienda. Recargá la página y probá de nuevo.",
+      "branchIdRequired": "Elegí una sucursal para registrar la venta.",
+      "itemsRequired": "Agregá al menos un producto a la venta.",
+      "variantIdInvalid": "Uno de los productos no es válido. Sacalo del carrito y volvé a agregarlo.",
+      "productIdRequired": "Falta identificar uno de los productos. Sacalo del carrito y volvé a agregarlo.",
+      "productIdInvalid": "Uno de los productos no es válido. Sacalo del carrito y volvé a agregarlo.",
+      "quantityRequired": "Indicá la cantidad de cada producto.",
+      "quantityMin": "La cantidad de cada producto tiene que ser al menos 1.",
+      "quantityInteger": "La cantidad de cada producto tiene que ser un número entero.",
+      "priceRequired": "Falta el precio de uno de los productos. Sacalo del carrito y volvé a agregarlo.",
+      "priceMin": "El precio de un producto no puede ser negativo.",
+      "priceMax": "El precio de cada producto puede ser de hasta $999.999,99.",
+      "checkoutModeInvalid": "La forma de cerrar la venta no es válida. Volvé a elegirla y confirmá de nuevo.",
+      "deliveryAddressRequired": "Para un envío, cargá la dirección de entrega.",
+      "paymentAmountMin": "Cada pago tiene que ser de al menos $0,01."
+    },
+    "checkoutSettings": {
+      "invalidAmount": "El monto no es válido: tiene que estar entre $0 y $99.999.999,99.",
+      "maximumNotAboveMinimum": "El monto máximo tiene que ser mayor que el mínimo."
     },
     "guestOrder": {
       "failed": "No se pudo crear el pedido. Por favor intentá nuevamente.",
@@ -937,6 +972,8 @@
       "branchNotFound": "Sucursal no encontrada.",
       "storePendingDeletion": "Esta tienda no puede recibir pedidos nuevos en este momento.",
       "storefrontClosed": "La tienda online está cerrada por el momento.",
+      "guestCheckoutDisabled": "Esta tienda pide iniciar sesión para comprar.",
+      "sessionExpired": "Tu sesión se cerró. Volvé a iniciar sesión o seguí como invitado.",
       "mpOrderNotPayable": "Este pedido ya no se puede pagar con Mercado Pago.",
       "mpOrderAlreadyPaid": "Este pedido ya está pagado.",
       "mpNotSelected": "Este pedido no se paga con Mercado Pago.",
@@ -985,6 +1022,9 @@
       "adjustmentNotFound": "No hay un reporte pendiente para este lote. Primero usá 'Reportar para revisión' para solicitar el ajuste.",
       "batchAlreadyApproved": "Este ajuste ya fue aprobado",
       "batchBranchArchived": "No se puede aprobar este ajuste: la sucursal del lote fue archivada",
+      "batchBranchClosed": "Esta sucursal se cerró: no se le pueden cargar lotes.",
+      "batchTargetDeleted": "Este producto o variante fue eliminado: no se le pueden cargar lotes.",
+      "batchMovedMeanwhile": "El lote cambió mientras lo procesabas (se cerró su sucursal o se movió a otra). Volvé a intentar.",
       "batchNotOnHold": "Este lote no tiene un hold de crédito a proveedor pendiente",
       "creditedQuantityExceedsBatch": "La cantidad acreditada no puede superar la cantidad del lote.",
       "productHasUntrackedStock": "En alguna sucursal, el stock de este producto no coincide con sus lotes. Ajustá ese stock a cero antes de activar el seguimiento de vencimiento, y después cargalo como lotes.",
@@ -1038,6 +1078,7 @@
       "refundItemsAssigned": "Listo, quedó registrado qué productos volvieron.",
       "fetched": "Orden obtenida exitosamente",
       "updated": "Orden actualizada exitosamente",
+      "digitalLinkSent": "Le mandamos el link de descarga al comprador.",
       "mpPaymentVerified": "El pago está aprobado en Mercado Pago y quedó registrado",
       "mpPaymentStillPending": "Mercado Pago todavía no tiene un pago aprobado para este pedido",
       "reservationExtended": "Reserva extendida",
@@ -1568,7 +1609,7 @@
       "editVariant": "Editar variante",
       "deleteVariant": "Eliminar variante",
       "deleteVariantTitle": "¿Eliminar variante?",
-      "deleteVariantDescription": "Esta acción no se puede deshacer. La variante y todo su inventario serán eliminados permanentemente.",
+      "deleteVariantDescription": "Esta acción no se puede deshacer. Si la variante nunca se vendió ni se le ajustó o transfirió stock, se elimina con todo su inventario. Si tiene ventas o movimientos de stock, se archiva: deja de aparecer en el producto, el POS y la tienda, y su stock pasa a 0. Sus ventas la siguen mostrando.",
       "variantDeleted": "Variante eliminada correctamente",
       "transferStock": "Transferir stock",
       "editCover": "Editar portada"
@@ -2054,6 +2095,10 @@
             "label": "Monto mínimo de orden",
             "description": "Monto mínimo requerido para completar una orden (vacío = sin límite)"
           },
+          "maximumOrder": {
+            "label": "Monto máximo de pedido online",
+            "description": "Los pedidos de la tienda online no pueden pasar este monto en productos (con descuentos, sin envío ni recargo). No aplica en la caja (vacío = sin límite)"
+          },
           "multiplePayments": {
             "label": "Múltiples pagos",
             "description": "Permite cubrir una orden combinando distintos medios de pago"
@@ -2065,6 +2110,11 @@
           "payLater": {
             "label": "Pagar después",
             "description": "Permite guardar una venta sin cobrarla, o reservar sin seña, para completar el pago más tarde."
+          },
+          "guestCheckout": {
+            "label": "Compra sin cuenta",
+            "description": "Deja comprar en la tienda online sin crear una cuenta.",
+            "offWarning": "Tus clientes van a tener que crear una cuenta para comprar."
           },
           "reservations": {
             "label": "Reservas",
@@ -2080,7 +2130,7 @@
           "edit": "Editar",
           "orderLimits": {
             "title": "Límites y envíos",
-            "description": "Configurá montos mínimos de pedido y tasas de impuesto aplicadas al pago"
+            "description": "Configurá montos mínimos y máximos de pedido y tasas de impuesto aplicadas al pago"
           },
           "shippingFlat": {
             "label": "Tarifa de envío fija",
@@ -2547,6 +2597,13 @@
             "notesPlaceholder": "Instrucciones especiales...",
             "notesRequired": "Las notas del pedido son obligatorias"
           },
+          "digital": {
+            "emailLabel": "Email para la descarga",
+            "emailMissing": "Falta el email: es obligatorio con productos digitales",
+            "emailInvalid": "El email no es válido",
+            "emailHelp": "Le mandamos el link de descarga a este email.",
+            "onlyDigital": "Venta digital: no hay retiro ni envío. El link de descarga le llega al comprador por email."
+          },
           "customer": {
             "label": "Cliente",
             "title": "Datos del cliente",
@@ -2680,6 +2737,7 @@
         },
         "stockExpiredExtra": "{count, plural, one {+# vencida} other {+# vencidas}}",
         "stockLimitReached": "{count, plural, one {Solo hay # unidad para vender} other {Solo hay # unidades para vender}}",
+        "digitalOnePerSale": "Es un producto digital: se vende de a una unidad.",
         "includesExpired": "{count, plural, one {Incluye # vencida} other {Incluye # vencidas}}",
         "expiredConfirm": {
           "title": "Unidades de lotes vencidos",
@@ -2736,6 +2794,8 @@
           "surchargeDifference": "El recargo del medio de pago cambió mientras la venta estaba sin conexión: en la caja se calcularon {expected} y con la configuración actual corresponden {charged}.",
           "mpNotVerified": "No se pudo verificar el pago de Mercado Pago sin conexión: {reason, select, NOT_APPROVED {no estaba aprobado} AMOUNT_MISMATCH {el monto no coincidía} CURRENCY_MISMATCH {estaba en otra moneda} WRONG_STORE {no era de esta tienda} ALREADY_USED {ya se había usado en otra venta} other {no se pudo confirmar}}. Se registró igual porque la mercadería ya había salido.",
           "pickupBranchUnavailable": "La sucursal de retiro elegida ya no recibe retiros (se archivó o se le apagó el retiro). El stock se descontó de la sucursal que cobró y el retiro quedó en esa sucursal.",
+          "digitalQuantityAdjusted": "{product} es un producto digital y se vendió más de una vez: se cobró como estaba, pero el comprador recibe una sola descarga.",
+          "digitalEmailMissing": "La venta tiene productos digitales y no tiene email del comprador: el link de descarga se manda cuando lo cargues con \"Reenviar link\".",
           "clockAhead": "El reloj de la caja estaba adelantado (marcaba {queuedAt}): la venta quedó con la hora en que se subió y con los precios de ese momento.",
           "payLaterNotEnabled": "Se guardó como \"pagar después\", que la tienda tiene apagado.",
           "reservationWithoutDeposit": "Se reservó sin seña aunque la tienda tiene apagado \"pagar después\".",
@@ -2751,7 +2811,8 @@
           "expiredTaken": "{product}: se {count, plural, one {descontó # unidad} other {descontaron # unidades}} de lotes vencidos.",
           "batchesShort": "{product}: los lotes no alcanzaron por {count, plural, one {# unidad} other {# unidades}}. Se descontó igual del stock: revisá los lotes.",
           "stockShort": "{product}: {count, plural, one {faltó # unidad} other {faltaron # unidades}} de stock al cobrar o entregar. Revisá el inventario.",
-          "reservationsUncovered": "{product}: se {count, plural, one {usó # unidad apartada} other {usaron # unidades apartadas}} por {orders} al entregar. A esos pedidos les falta mercadería: revisá el stock."
+          "reservationsUncovered": "{product}: se {count, plural, one {usó # unidad apartada} other {usaron # unidades apartadas}} por {orders} al entregar. A esos pedidos les falta mercadería: revisá el stock.",
+          "archivedVariantNotRestocked": "{product}: {count, plural, one {# unidad no volvió} other {# unidades no volvieron}} al stock porque la variante fue eliminada."
         }
       }
     },
@@ -3092,6 +3153,10 @@
       "underReview": {
         "badge": "En revisión",
         "tooltip": "Tiene un reporte pendiente: no se vende hasta que se apruebe o se rechace."
+      },
+      "productNotSellable": {
+        "ARCHIVED": "El producto está archivado: no se vende en el POS ni en la tienda. Reactivalo o dale de baja a sus lotes.",
+        "DRAFT": "El producto está en borrador: no se vende en el POS ni en la tienda. Activalo o dale de baja a sus lotes."
       },
       "stockGaps": {
         "badge": "Desfase",
@@ -4140,6 +4205,19 @@
       "scheduledFor": "Programado para",
       "trackingNumber": "N° seguimiento",
       "downloads": "Descargas",
+      "digital": {
+        "downloadsOf": "{count} de {limit} descargas",
+        "downloadsCount": "{count, plural, =0 {Sin descargas} one {# descarga} other {# descargas}}",
+        "revoked": "Revocada",
+        "emailSent": "Link enviado a {email}",
+        "emailNotSent": "Link sin enviar",
+        "noEmail": "Sin email del comprador",
+        "resend": "Reenviar link",
+        "resendTitle": "Reenviar link de descarga",
+        "resendDescription": "Le mandamos al comprador los links de todos los productos digitales que siguen disponibles. Si cambiás el email, queda guardado en el pedido.",
+        "emailLabel": "Email del comprador",
+        "send": "Enviar"
+      },
       "address": "Dirección",
       "noFulfillment": "Sin entrega",
       "timeline": {
@@ -4413,6 +4491,7 @@
       "update": "Producto actualizado exitosamente",
       "delete": "Producto eliminado exitosamente",
       "bulkDelete": "Productos eliminados exitosamente",
+      "bulkDeletePartial": "{count, plural, one {Se eliminó # producto} other {Se eliminaron # productos}}. {skipped, plural, one {# no se pudo eliminar} other {# no se pudieron eliminar}}: tienen un pedido en curso o lotes con unidades o en revisión.",
       "bulkArchive": "Productos archivados exitosamente",
       "bulkActivate": "Productos activados exitosamente",
       "bulkDraft": "Productos movidos a borrador exitosamente",
@@ -4432,8 +4511,6 @@
       "bundleCreated": "Paquete creado exitosamente",
       "bundleUpdated": "Paquete actualizado exitosamente",
       "bundleDeleted": "Paquete eliminado exitosamente",
-      "downloadStarted": "Descarga iniciada",
-      "downloadUrlGenerated": "Enlace de descarga generado exitosamente",
       "imageUploaded": "Imagen subida exitosamente",
       "imageDeleted": "Imagen eliminada exitosamente",
       "imagesReordered": "Imagenes reordenadas exitosamente",
@@ -4448,7 +4525,6 @@
       "reviewsFetched": "Reseñas cargadas exitosamente",
       "bundlesFetched": "Paquetes cargados exitosamente",
       "inventoryFetched": "Inventario cargado exitosamente",
-      "downloadUrlFetched": "Enlace de descarga cargado exitosamente",
       "scanIdentified": "Producto identificado exitosamente",
       "aiGenerated": "Producto generado exitosamente",
       "branchStockFetched": "Stock por sucursal obtenido"
@@ -4474,6 +4550,9 @@
       "attributeLimitPro": "Has alcanzado el limite de atributos para tu plan PRO. Actualiza a ENTERPRISE para mas.",
       "attributeLimitExceeded": "Limite de atributos excedido",
       "variantHasPendingOrders": "No se puede eliminar esta variante: todavía tiene una orden en curso. Esperá a que se complete o cancele antes de eliminarla.",
+      "productDeleteHasPendingOrders": "No se puede eliminar este producto: todavía tiene un pedido en curso. Esperá a que se complete o cancele antes de eliminarlo.",
+      "productDeleteHasActiveBatches": "No se puede eliminar este producto: tiene lotes con unidades o en revisión. Dalos de baja desde Vencimientos (\"Reportar lote\" → \"Error de carga\" o \"Pérdida total\") o vendé esas unidades, y después eliminalo.",
+      "variantHasActiveBatches": "No se puede eliminar esta variante: tiene lotes con unidades o en revisión. Dalos de baja desde Vencimientos (\"Reportar lote\" → \"Error de carga\" o \"Pérdida total\") o vendé esas unidades, y después eliminala.",
       "inventoryUpdateFailed": "Error al actualizar el inventario",
       "inventoryNotFound": "Registro de inventario no encontrado",
       "negativeQuantity": "La cantidad no puede ser negativa",
@@ -4497,17 +4576,14 @@
       "bundleMinProducts": "Un paquete debe contener al menos 2 productos",
       "bundleProductNotFound": "Uno o mas productos del paquete no fueron encontrados",
       "bundleVariantInvalid": "Una o mas variantes seleccionadas no son validas para los productos elegidos",
-      "downloadExpired": "Este enlace de descarga ha expirado",
-      "downloadLimitReached": "Limite de descargas alcanzado para este producto",
-      "downloadNotAvailable": "La descarga no esta disponible",
-      "digitalProductNotFound": "Producto digital no encontrado",
       "imageUploadFailed": "Error al subir la imagen",
       "imageDeleteFailed": "Error al eliminar la imagen",
       "imageNotFound": "Imagen no encontrada",
       "singlePrimaryImage": "Un producto solo puede tener una imagen principal",
       "variantCreateFailed": "Error al crear la variante",
       "variantNotFound": "Variante no encontrada",
-      "variantSkuExists": "Ya existe una variante con este SKU",
+      "variantArchived": "Esta variante fue eliminada: no se puede ajustar ni transferir su stock.",
+      "variantSkuExists": "Ya existe una variante con este SKU en tu tienda",
       "attributeCreateFailed": "Error al crear el atributo",
       "attributeNotFound": "Atributo no encontrado",
       "attributeInUse": "Este atributo esta en uso y no puede eliminarse",
@@ -4871,11 +4947,9 @@
           "fileTypePlaceholder": "PDF, ZIP, MP3...",
           "fileTypeTooltip": "Ej: PDF, ZIP, MP3, MP4",
           "fileSizeLabel": "Tamaño del archivo",
-          "expirationDateLabel": "Fecha de expiración (opcional)",
-          "expirationDateTooltip": "Después de esta fecha el enlace de descarga dejará de funcionar.",
           "downloadLimitLabel": "Límite de descargas (opcional)",
           "downloadLimitPlaceholder": "Sin límite",
-          "downloadLimitDescription": "Número máximo de veces que el comprador puede descargar el archivo."
+          "downloadLimitDescription": "Limita las veces que funciona el link que le mandamos al comprador. Si el comprador comparte la dirección real del archivo, no lo podemos controlar."
         },
         "media": {
           "cameraTitle": "Tomar foto"
@@ -5088,7 +5162,7 @@
       "viewProductButton": "Ver producto",
       "deleteButton": "Eliminar variante",
       "deleteConfirmTitle": "¿Eliminar variante?",
-      "deleteConfirmDescription": "Esta acción no se puede deshacer. La variante y todo su inventario serán eliminados permanentemente.",
+      "deleteConfirmDescription": "Esta acción no se puede deshacer. Si la variante nunca se vendió ni se le ajustó o transfirió stock, se elimina con todo su inventario. Si tiene ventas o movimientos de stock, se archiva: deja de aparecer en el producto, el POS y la tienda, y su stock pasa a 0. Sus ventas la siguen mostrando.",
       "deleteCancel": "Cancelar",
       "deleteConfirmAction": "Eliminar",
       "lastVariantTitle": "¿Convertir a producto simple?",
@@ -5097,6 +5171,8 @@
       "deleteProductButton": "Eliminar producto",
       "deleteProductTitle": "¿Eliminar producto?",
       "deleteProductDescription": "Esta acción no se puede deshacer. El producto y todos sus datos serán eliminados permanentemente.",
+      "saleEventsNoticeVariant": "Esta variante está en {count, plural, one {la promo} other {las promos}} {names} y va a salir de {count, plural, one {ella} other {ellas}}.",
+      "saleEventsNoticeProduct": "Este producto está en {count, plural, one {la promo} other {las promos}} {names} y va a salir de {count, plural, one {ella} other {ellas}}.",
       "physicalTitle": "Físico",
       "digitalTitle": "Archivo digital",
       "notSet": "No definido",
@@ -5246,10 +5322,9 @@
       "fileTypeLabel": "Tipo de archivo",
       "fileTypePlaceholder": "PDF, ZIP, MP3...",
       "fileSizeLabel": "Tamaño del archivo",
-      "expirationDateLabel": "Fecha de expiración",
       "downloadLimitLabel": "Límite de descargas",
       "downloadLimitPlaceholder": "Sin límite",
-      "downloadLimitDescription": "Número máximo de veces que el comprador puede descargar el archivo."
+      "downloadLimitDescription": "Limita las veces que funciona el link que le mandamos al comprador. Si el comprador comparte la dirección real del archivo, no lo podemos controlar."
     },
     "categoriesCard": {
       "title": "Categorías y etiquetas",
@@ -5923,6 +5998,11 @@
       "perOrderLimit": "Hasta {quantity} por pedido"
     },
     "checkout": {
+      "digital": {
+        "title": "Entrega digital",
+        "description": "Todo tu pedido es digital: no hace falta retirar ni enviar nada. Te mandamos el link de descarga por email cuando se acredite el pago.",
+        "mixedNote": "Los productos digitales te llegan por email cuando se acredite el pago; el retiro o el envío es para los demás."
+      },
       "pageTitle": "Checkout",
       "optional": "opcional",
       "orderSummary": {
@@ -5931,6 +6011,7 @@
         "discount": "Descuento",
         "tax": "IVA ({rate})",
         "minimumOrder": "El monto mínimo de compra es {amount}.",
+        "maximumOrder": "El monto máximo de compra online es {amount}.",
         "total": "Total",
         "surcharge": "Recargo",
         "shipping": "Envío",
@@ -6005,9 +6086,49 @@
         "title": "Tu carrito está vacío",
         "description": "Agregá productos a tu carrito para continuar con la compra.",
         "cta": "Ver productos"
+      },
+      "accountRequired": {
+        "title": "Esta tienda pide una cuenta para comprar",
+        "description": "Iniciá sesión o creá una cuenta y volvés acá con tu carrito.",
+        "login": "Iniciar sesión",
+        "signup": "Crear cuenta"
+      },
+      "sessionNotice": {
+        "expiredTitle": "Tu sesión se cerró",
+        "expiredGuestDescription": "Podés seguir como invitado o volver a iniciar sesión para que el pedido quede en tu cuenta. Si seguís como invitado, vas a poder pasarlo a tu cuenta la próxima vez que entres, si usaste el mismo email.",
+        "expiredAccountRequiredDescription": "Esta tienda pide una cuenta para comprar. Iniciá sesión de nuevo: tu carrito te espera, pero vas a tener que completar tus datos otra vez.",
+        "continueAsGuest": "Seguir como invitado",
+        "login": "Iniciar sesión de nuevo"
+      }
+    },
+    "digitalDownload": {
+      "metaTitle": "Tu descarga",
+      "title": "Tu descarga",
+      "subtitle": "Pedido #{num} de {store}",
+      "file": "Archivo: {name}",
+      "downloadsLeft": "{count, plural, =0 {No te quedan descargas} one {Te queda # descarga} other {Te quedan # descargas}}",
+      "unlimited": "Podés descargarlo las veces que quieras.",
+      "download": "Descargar",
+      "keepEmail": "Guardá el email de la compra: desde ahí podés volver a esta página.",
+      "notFound": {
+        "title": "No encontramos esta descarga",
+        "description": "Revisá que el link esté completo, o escribile a la tienda con el número de pedido."
+      },
+      "blocked": {
+        "REVOKED": "La tienda desactivó esta descarga. Si creés que es un error, escribile con el número de pedido.",
+        "LIMIT_REACHED": "Ya usaste todas las descargas de esta compra. Si necesitás otra, escribile a la tienda.",
+        "NOT_AVAILABLE": "La descarga todavía no está disponible: se habilita cuando la tienda reciba el pago.",
+        "NO_FILE": "La tienda todavía no cargó el archivo. Escribile con el número de pedido.",
+        "FAILED": "No pudimos iniciar la descarga. Probá de nuevo en un momento."
       }
     },
     "orderTracking": {
+      "downloads": {
+        "title": "Descargas",
+        "download": "Descargar",
+        "pending": "Se habilita cuando se acredite el pago",
+        "revoked": "Descarga desactivada"
+      },
       "notFound": {
         "title": "Pedido no encontrado",
         "description": "No pudimos encontrar un pedido con ese identificador."

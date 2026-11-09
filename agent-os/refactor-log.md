@@ -247,6 +247,16 @@ No se reemplazan entre sí. `BaseCard` es la tarjeta general (94 archivos). `Ind
 
 **Fuera de alcance por la tienda pública:** `variant-selector.tsx`, `product-image-gallery.tsx`, el `Badge` de shadcn y todo `features/storefront`.
 
+**Excepción funcional en la tienda pública (2026-11-08, entrega de productos digitales, autorizada por Horacio):** para vender productos digitales hubo que tocar la tienda. Son cambios mínimos y funcionales, sin rediseñar: usan los mismos componentes y variables `--sf-*` que ya estaban. Al definir el estilo de la tienda conviene repasar:
+- **Página nueva** `app/[locale]/s/[subdomain]/descargas/[token]/page.tsx`.
+- **Componente nuevo** `features/storefront/components/order-downloads-section.tsx`, la sección "Descargas" de la página del pedido.
+- **Cambios en componentes existentes:**
+  - `checkout-form.tsx`: un carrito todo digital reemplaza el paso de sucursal por "Entrega digital" y no pide dirección; uno mixto muestra una nota sobre los digitales. El total excluye los digitales del envío.
+  - `cart-drawer.tsx` y `add-to-cart-button.tsx`: un digital no pasa de 1 unidad.
+  - `order-tracking-client.tsx`: suma la sección de descargas, y el chip de retiro o envío se oculta si el pedido es todo digital.
+
+Detalle en `agent-os/audits/sales-digital-delivery-plan.md`, fase 6.
+
 ---
 
 ## 6. Lo que viene

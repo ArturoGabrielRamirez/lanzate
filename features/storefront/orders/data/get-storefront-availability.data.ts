@@ -31,7 +31,7 @@ export async function getStorefrontAvailabilityData(
   const [variants, branches] = await Promise.all([
     prisma.productVariant.findMany({
       where: { id: { in: ids }, product: { storeId } },
-      select: { id: true, trackInventory: true, product: { select: { trackInventory: true, tracksExpiry: true } } },
+      select: { id: true, trackInventory: true, product: { select: { trackInventory: true, tracksExpiry: true, isDigital: true } } },
     }),
     prisma.branch.findMany({
       where: { storeId, deletedAt: null, OR: [{ supportsPickup: true }, { supportsDelivery: true }] },
@@ -78,7 +78,9 @@ export async function getStorefrontAvailabilityData(
   const result: StorefrontAvailabilityMap = {}
   for (const variant of variants) {
     const tracked = variant.product.trackInventory && variant.trackInventory
-    result[variant.id] = aggregateStorefrontAvailability(tracked, rowsByVariant.get(variant.id) ?? [])
+    const availability = aggregateStorefrontAvailability(tracked, rowsByVariant.get(variant.id) ?? [])
+    // A digital product is sold one at a time and isn't shipped (fase 6 of sales-digital-delivery-plan.md)
+    result[variant.id] = variant.product.isDigital ? { ...availability, isDigital: true } : availability
   }
   return result
 }
