@@ -53,6 +53,7 @@ export async function createProductFromAiData(
     const variant = await tx.productVariant.create({
       data: {
         productId: product.id,
+        storeId: input.storeId,
         sku,
         price: input.price,
       },

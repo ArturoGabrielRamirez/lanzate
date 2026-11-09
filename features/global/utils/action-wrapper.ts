@@ -15,7 +15,8 @@ import {
 } from "@/features/global/constants";
 import { type ActionFunction, type ServerResponse } from "@/features/global/types";
 import { formatError } from "@/features/global/utils/format-response";
-import { uniqueViolationFields } from "@/features/global/utils/unique-violation";
+import { isUniqueViolationOn, uniqueViolationFields } from "@/features/global/utils/unique-violation";
+import { PRODUCT_ERROR_MESSAGES } from "@/features/products/constants/messages";
 
 /**
  * Wraps a Server Action with error handling
@@ -117,6 +118,11 @@ function normalizePrismaError(error: Prisma.PrismaClientKnownRequestError): {
 } {
   switch (error.code) {
     case "P2002": {
+      // A SKU is unique per store: the generic message would name the first
+      // column, `store_id` (agent-os/audits/sales-bajo-sku-per-store.md)
+      if (isUniqueViolationOn(error, ["storeId", "sku"])) {
+        return { key: PRODUCT_ERROR_MESSAGES.VARIANT_SKU_EXISTS };
+      }
       // Unique constraint violation
       const field = uniqueViolationFields(error)?.[0] || "field";
       return {

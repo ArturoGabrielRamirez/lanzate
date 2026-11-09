@@ -198,6 +198,8 @@ export async function updateFullProductData(
                 where: { id: productId },
                 select: { storeId: true, tracksExpiry: true },
             });
+            // A new variant takes its product's store (the SKU is unique per store)
+            if (!productRecord) throw new Error(PRODUCT_ERROR_MESSAGES.NOT_FOUND);
             const stockFromLotsOnly = productRecord?.tracksExpiry ?? false;
 
             // Snapshot of the product's currently-active variants, before any
@@ -249,6 +251,7 @@ export async function updateFullProductData(
                             cost: variant.cost,
                             barcode: variant.barcode,
                             productId,
+                            storeId: productRecord.storeId,
                             trackInventory: variant.trackInventory ?? true,
                         },
                     });

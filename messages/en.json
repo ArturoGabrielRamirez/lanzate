@@ -4571,7 +4571,7 @@
       "variantCreateFailed": "Failed to create variant",
       "variantNotFound": "Variant not found",
       "variantArchived": "This variant was deleted: its stock can't be adjusted or transferred.",
-      "variantSkuExists": "A variant with this SKU already exists",
+      "variantSkuExists": "A variant with this SKU already exists in your store",
       "attributeCreateFailed": "Failed to create attribute",
       "attributeNotFound": "Attribute not found",
       "attributeInUse": "This attribute is in use and cannot be deleted",

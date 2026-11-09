@@ -515,6 +515,7 @@ model Store {
   // Relations
   owner            User                        @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   products         Product[]
+  productVariants  ProductVariant[]
   branches         Branch[]
   bundles          ProductBundle[]
   orders           Order[]
@@ -917,12 +918,17 @@ model ProductAttributeValue {
 
 model ProductVariant {
   id               String   @id @default(cuid())
-  sku              String   @unique
+  // Unique per store (@@unique([storeId, sku]) below), not across the whole
+  // database: two stores can use the same SKU. agent-os/audits/sales-bajo-sku-per-store.md
+  sku              String
   price            Decimal  @db.Decimal(10, 2)
   promotionalPrice Decimal? @map("promotional_price") @db.Decimal(10, 2)
   cost             Decimal? @db.Decimal(10, 2)
   barcode          String?
   productId        String   @map("product_id")
+  // The product's store, copied when the variant is created (a product never
+  // changes store). Scopes the SKU's uniqueness.
+  storeId          String   @map("store_id")
   trackInventory   Boolean  @default(true) @map("track_inventory")
 
   // Soft-delete: a variant is archived (never hard-deleted) so historical
@@ -931,7 +937,7 @@ model ProductVariant {
   // Branch.deletedAt — see docs/product-edit-variants.md.
   deletedAt DateTime? @map("deleted_at")
   // The SKU it had when it was archived. Archiving frees `sku` (it's unique
-  // across the whole database): it's rewritten to `<sku>~del~<id>` and the
+  // within the store): it's rewritten to `<sku>~del~<id>` and the
   // original stays here — screens show this one (variantDisplaySku).
   // agent-os/audits/sales-bajo-archived-variant-stock.md
   deletedSku String? @map("deleted_sku")
@@ -960,6 +966,7 @@ model ProductVariant {
 
   // Relations
   product            Product                 @relation(fields: [productId], references: [id], onDelete: Cascade)
+  store              Store                   @relation(fields: [storeId], references: [id], onDelete: Cascade)
   attributeValues    VariantAttributeValue[]
   inventory          VariantInventory[]
   bundleItems        BundleItem[]
@@ -970,8 +977,8 @@ model ProductVariant {
   saleEventVariants  SaleEventVariant[]
 
   @@index([productId])
+  @@unique([storeId, sku])
   @@index([productId, deletedAt])
-  @@index([sku])
   @@map("product_variants")
 }
 

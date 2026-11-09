@@ -4581,7 +4581,7 @@
       "variantCreateFailed": "Error al crear la variante",
       "variantNotFound": "Variante no encontrada",
       "variantArchived": "Esta variante fue eliminada: no se puede ajustar ni transferir su stock.",
-      "variantSkuExists": "Ya existe una variante con este SKU",
+      "variantSkuExists": "Ya existe una variante con este SKU en tu tienda",
       "attributeCreateFailed": "Error al crear el atributo",
       "attributeNotFound": "Atributo no encontrado",
       "attributeInUse": "Este atributo esta en uso y no puede eliminarse",

@@ -4,10 +4,10 @@ import type { PrismaTransactionClient } from '@/features/global/types';
 import { ARCHIVED_SKU_SEPARATOR } from '@/features/products/constants/stock-adjustment.constants';
 
 /**
- * Archives variants (`deletedAt`) and frees their SKU: `sku` is unique across
- * the whole database, so an archived variant used to keep it taken forever —
- * and once its product is deleted (hidden everywhere) nobody could even see
- * who held it. The SKU becomes `<sku>~del~<id>` (unique by the id) and the
+ * Archives variants (`deletedAt`) and frees their SKU: `sku` is unique within
+ * the store (sales-bajo-sku-per-store.md), so an archived variant used to keep
+ * it taken forever — and once its product is deleted (hidden everywhere)
+ * nobody could even see who held it. The SKU becomes `<sku>~del~<id>` (unique by the id) and the
  * original is kept in `deletedSku`, which is what screens show
  * (variantDisplaySku). Sales keep their own `variantSkuSnapshot`.
  *

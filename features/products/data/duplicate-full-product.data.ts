@@ -112,6 +112,7 @@ export async function duplicateFullProductData(
                     cost: variant.cost,
                     barcode: variant.barcode,
                     productId: createdProduct.id,
+                    storeId,
                     trackInventory: variant.trackInventory,
                 },
             });
