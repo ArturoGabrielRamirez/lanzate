@@ -112,7 +112,7 @@ export function CreateProductFormContent({ storeId, onGoBack, onCancel, onCreate
   });
 
   return (
-    <DialogContent size="xl" className="overflow-hidden">
+    <DialogContent size="xl" className="flex max-h-[90vh] flex-col overflow-hidden">
       <ProductFormContent
         entityId={storeId}
         onExitFlow={onGoBack}
