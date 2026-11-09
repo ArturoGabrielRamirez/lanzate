@@ -99,7 +99,9 @@ export async function updateProductAction(
     });
 
     revalidatePath('/[locale]/(private)/stores/[subdomain]/products', 'page');
-    revalidatePath(`/[locale]/(private)/stores/[subdomain]/products/${productId}`, 'page');
+    // A route pattern, not a path: mixing `[subdomain]` with the literal id matched no page, so the
+    // product detail kept showing the old data after a save
+    revalidatePath('/[locale]/(private)/stores/[subdomain]/products/[productId]', 'page');
     await revalidateStorefront({ storeId });
 
     return formatSuccess(PRODUCT_SUCCESS_MESSAGES.UPDATE, product);
