@@ -6,7 +6,17 @@
  * the history — A10) and returns it with a computed expiryStatus.
  *
  * Used by Vencimientos (create-batch-dialog) and "Agregar lote" in Editar producto.
+ *
+ * Inside the transaction, in this order (sales-bajo-product-delete-lots-and-batch-lock.md):
+ * product FOR KEY SHARE → variant FOR KEY SHARE → stock row FOR UPDATE → lot.
+ * Same order as deleting a product (product → variants FOR UPDATE → stock) and
+ * archiving a variant (variant FOR UPDATE → stock), so a delete or an archive
+ * at the same instant either lands first — and this sees the product or the
+ * variant deleted and rejects — or waits for the lot and then sees it (and
+ * blocks, since the lot has units). A lot never lands without a variant.
  */
+
+import { Prisma } from '@prisma/client';
 
 import { prisma } from '@/features/core';
 import { STOCK_TRANSACTION_OPTIONS } from '@/features/global/constants/transaction.constants';
@@ -25,11 +35,15 @@ export async function createBatchService(
   // Validate product belongs to store
   const product = await prisma.product.findUnique({
     where: { id: input.productId, storeId: input.storeId },
-    select: { id: true, tracksExpiry: true, expiryAlertDaysOverride: true },
+    select: { id: true, tracksExpiry: true, expiryAlertDaysOverride: true, deletedAt: true },
   });
 
   if (!product) {
     throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.BATCH_NOT_FOUND);
+  }
+
+  if (product.deletedAt) {
+    throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.BATCH_TARGET_DELETED);
   }
 
   if (!product.tracksExpiry) {
@@ -58,42 +72,32 @@ export async function createBatchService(
     DEFAULT_EXPIRY_THRESHOLD_DAYS;
 
   const batch = await prisma.$transaction(async (tx: PrismaTransactionClient) => {
-    let resolvedVariantId = input.variantId ?? null;
-    if (resolvedVariantId) {
-      // The variant must be one of this product's
-      const variant = await tx.productVariant.findFirst({
-        where: { id: resolvedVariantId, productId: input.productId, deletedAt: null },
-        select: { id: true },
-      });
-      if (!variant) throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.BATCH_NOT_FOUND);
-    } else {
-      const defaultVariant = await tx.productVariant.findFirst({
-        where: { productId: input.productId, deletedAt: null },
-        orderBy: { createdAt: 'asc' },
-        select: { id: true },
-      });
-      resolvedVariantId = defaultVariant?.id ?? null;
+    // Re-checked under lock: the read above found it in this store, so a row
+    // gone or marked deleted now means it was deleted in the meantime
+    const [lockedProduct] = await tx.$queryRaw<{ deleted_at: Date | null }[]>(Prisma.sql`
+      SELECT deleted_at FROM products WHERE id = ${input.productId} AND store_id = ${input.storeId} FOR KEY SHARE
+    `);
+    if (!lockedProduct || lockedProduct.deleted_at) {
+      throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.BATCH_TARGET_DELETED);
     }
+
+    const variantId = await lockBatchVariant(tx, input.productId, input.variantId ?? null);
 
     // Lock the stock row before writing the lot, so a sale at the same time
     // serializes against this instead of racing it (A10)
-    const previousQuantity = resolvedVariantId
-      ? await lockBatchStockRowData(tx, resolvedVariantId, input.branchId)
-      : 0;
+    const previousQuantity = await lockBatchStockRowData(tx, variantId, input.branchId);
 
-    const newBatch = await createBatchData({ ...input, variantId: resolvedVariantId }, tx);
+    const newBatch = await createBatchData({ ...input, variantId }, tx);
 
-    if (newBatch.variantId) {
-      await applyBatchStockDeltaData(tx, {
-        variantId: newBatch.variantId,
-        branchId: newBatch.branchId,
-        batchId: newBatch.id,
-        delta: newBatch.quantity,
-        previousQuantity,
-        reason: BATCH_STOCK_MOVEMENT_REASONS.BATCH_CREATED,
-        createdByUserId: input.createdByUserId,
-      });
-    }
+    await applyBatchStockDeltaData(tx, {
+      variantId,
+      branchId: newBatch.branchId,
+      batchId: newBatch.id,
+      delta: newBatch.quantity,
+      previousQuantity,
+      reason: BATCH_STOCK_MOVEMENT_REASONS.BATCH_CREATED,
+      createdByUserId: input.createdByUserId,
+    });
 
     return newBatch;
   }, STOCK_TRANSACTION_OPTIONS);
@@ -101,4 +105,37 @@ export async function createBatchService(
   const expiryStatus = deriveExpiryStatus(batch.expiryDate, effectiveThreshold);
 
   return { ...batch, expiryStatus };
+}
+
+/**
+ * The variant the lot goes to, held FOR KEY SHARE until the transaction ends:
+ * an archive (FOR UPDATE on the variant) in progress makes this wait, and then
+ * it reads the archived row. Without `variantId`, the product's oldest live
+ * variant (what "Agregar lote" in Editar producto means). No live variant
+ * means a deleted product: rejected, never a lot without a variant.
+ */
+async function lockBatchVariant(
+  tx: PrismaTransactionClient,
+  productId: string,
+  variantId: string | null,
+): Promise<string> {
+  if (variantId) {
+    // The variant must be one of this product's
+    const [variant] = await tx.$queryRaw<{ id: string; deleted_at: Date | null }[]>(Prisma.sql`
+      SELECT id, deleted_at FROM product_variants WHERE id = ${variantId} AND product_id = ${productId} FOR KEY SHARE
+    `);
+    if (!variant) throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.BATCH_NOT_FOUND);
+    if (variant.deleted_at) throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.BATCH_TARGET_DELETED);
+    return variant.id;
+  }
+
+  const [defaultVariant] = await tx.$queryRaw<{ id: string }[]>(Prisma.sql`
+    SELECT id FROM product_variants
+    WHERE product_id = ${productId} AND deleted_at IS NULL
+    ORDER BY created_at, id
+    LIMIT 1
+    FOR KEY SHARE
+  `);
+  if (!defaultVariant) throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.BATCH_TARGET_DELETED);
+  return defaultVariant.id;
 }

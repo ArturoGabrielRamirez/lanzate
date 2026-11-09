@@ -45,8 +45,13 @@ import { clearVariantStockRowsData } from '@/features/products/data/clear-varian
  * adjustment, a transfer or a refund at the same instant either lands first
  * (and is seen/counted) or waits.
  *
- * The hard delete keeps today's behavior: stock rows, batches and the stock
- * history go in cascade (the batches part is its own bajo in the audit).
+ * `PRODUCT_DELETE_HAS_ACTIVE_BATCHES` applies to BOTH paths, like a
+ * variant's: a never-sold product with a lot with units, a supplier claim or a
+ * pending report is not deleted either (the cascade would take them without a
+ * word — sales-bajo-product-delete-lots-and-batch-lock.md).
+ *
+ * The hard delete otherwise keeps today's behavior: stock rows, the lots left
+ * (all at 0, nothing pending) and the stock history go in cascade.
  */
 export async function archiveOrDeleteProductData(
     tx: PrismaTransactionClient,
@@ -65,23 +70,16 @@ export async function archiveOrDeleteProductData(
         SELECT id FROM product_variants WHERE product_id = ${productId} ORDER BY id FOR UPDATE
     `);
 
-    const anyOrderItem = await tx.orderItem.findFirst({
-        where: { productId },
-        select: { id: true },
-    });
-    if (!anyOrderItem) {
-        await tx.product.delete({ where: { id: productId } });
-        return 'deleted';
-    }
-
     const pendingOrderItem = await tx.orderItem.findFirst({
         where: { productId, order: { lifecycleStatus: { in: ['QUOTE', 'OPEN'] } } },
         select: { id: true },
     });
+    // An unsold product has no order line, so this only ever blocks an archive
     if (pendingOrderItem) {
         throw new Error(PRODUCT_ERROR_MESSAGES.PRODUCT_DELETE_HAS_PENDING_ORDERS);
     }
 
+    // Before the delete-or-archive split: both paths (sales-bajo-product-delete-lots-and-batch-lock.md)
     const blockingBatch = await tx.productBatch.findFirst({
         where: {
             productId,
@@ -95,6 +93,18 @@ export async function archiveOrDeleteProductData(
     });
     if (blockingBatch) {
         throw new Error(PRODUCT_ERROR_MESSAGES.PRODUCT_DELETE_HAS_ACTIVE_BATCHES);
+    }
+
+    // Never sold: a real delete. The lots left are all at 0 with nothing
+    // pending (checked above) and go with it in cascade; there can't be a
+    // BatchConsumption (Restrict) without a sale of this product.
+    const anyOrderItem = await tx.orderItem.findFirst({
+        where: { productId },
+        select: { id: true },
+    });
+    if (!anyOrderItem) {
+        await tx.product.delete({ where: { id: productId } });
+        return 'deleted';
     }
 
     await clearVariantStockRowsData(tx, variants.map((v) => v.id), actorUserId, PRODUCT_DELETED_MOVEMENT_REASON);

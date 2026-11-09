@@ -984,6 +984,7 @@
       "adjustmentNotFound": "No pending report found for this batch. Use 'Report for review' first to request the adjustment.",
       "batchAlreadyApproved": "This adjustment has already been approved",
       "batchBranchArchived": "Can't approve this adjustment: the batch's branch has been archived",
+      "batchTargetDeleted": "This product or variant was deleted: batches can't be added to it.",
       "batchNotOnHold": "This batch doesn't have a pending supplier credit hold",
       "creditedQuantityExceedsBatch": "The credited quantity cannot exceed the batch quantity.",
       "productHasUntrackedStock": "At some branch, this product's stock doesn't match its batches. Adjust that stock to zero before enabling expiry tracking, then add it as batches.",
