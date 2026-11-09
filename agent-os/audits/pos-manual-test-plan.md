@@ -1574,6 +1574,10 @@ Detalle: `agent-os/audits/sales-digital-delivery-plan.md` (diseño en `sales-dig
 | DG.21 | Tienda: Mercado Pago | Comprá el F con Mercado Pago (sandbox) | Al aprobarse el pago llega el email y la página del pedido muestra el botón | |
 | DG.22 | Sin conexión | Con el POS sin conexión, vendé el F dos veces en la misma venta y sin email. Reconectá | La venta sube con dos avisos: "se vendió más de una vez" y "no tiene email". En el detalle, "Sin email del comprador". Con "Reenviar link" y un email, llega | |
 | DG.23 | Filtro de correo | Abrí el link del email desde Outlook o Gmail web (que revisan los links) | No se gasta ninguna descarga hasta tocar "Descargar" | |
+| DG.24 | Mixto: "Revocar acceso" en la digital | En el pedido de DG.11 (antes de cancelarlo) o en otro igual, abrí el detalle | La sección de entrega muestra dos tarjetas, cada una con su estado: el retiro "Pendiente" con "Listo para retirar" y "Ya lo retiró", y la digital "Completado" con **"Revocar acceso"**. El encabezado de la sección no tiene badge de estado | |
+| DG.25 | Mixto: revocar no toca el retiro | En ese pedido, tocá "Revocar acceso" en la digital y confirmá | La digital queda Revocada y su link desactivado. El retiro sigue pendiente con sus botones | |
+| DG.26 | Mixto: deshacer en la entrega correcta | Como dueño, vendé A + F con retiro, cobrado. Marcá el retiro como retirado | "Deshacer retiro/entrega" aparece solo en la tarjeta del retiro; la digital solo tiene "Revocar acceso" | |
+| DG.27 | Una sola entrega, como antes | Abrí una venta solo física (retiro pendiente) y una solo digital disponible | Una sola tarjeta, el estado en el encabezado y los botones en el pie, igual que antes | |
 
 ---
 

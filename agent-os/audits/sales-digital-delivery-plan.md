@@ -1,6 +1,6 @@
 # Entrega de productos digitales — plan técnico
 
-**Estado: las 7 fases hechas (2026-11-08). Falta la prueba manual (sección DG de `pos-manual-test-plan.md`) y correr los `*.dbtest.ts` cuando haya base de pruebas.** Diseño cerrado en [`sales-digital-delivery-design.md`](sales-digital-delivery-design.md): este documento dice cómo se construye.
+**Estado: las 7 fases hechas (2026-11-08); los cuatro pendientes cerrados (2026-11-09, ver "Pendientes cerrados" al final). Falta la prueba manual (sección DG de `pos-manual-test-plan.md`, DG.1 a DG.27) y correr los `*.dbtest.ts` cuando haya base de pruebas.** Diseño cerrado en [`sales-digital-delivery-design.md`](sales-digital-delivery-design.md): este documento dice cómo se construye.
 
 > Antes de implementar cada fase, volvé a leer los archivos citados: otras sesiones trabajan en este mismo checkout y los números de línea se mueven.
 
@@ -36,7 +36,7 @@ Un permiso de descarga por cada línea digital de un pedido liberado.
 | `lastDownloadAt`, `createdAt` | |
 
 - **El link real no se copia:** se resuelve en cada descarga desde la variante o el producto. Si el vendedor arregla un link roto, los que ya compraron lo reciben arreglado.
-- `DigitalProduct.downloadCount`, `DigitalProduct.expirationDate`, `ProductVariant.expirationDate` y los campos `downloadUrl` / `downloadLimit` / `downloadCount` / `expiresAt` de `OrderFulfillment` quedan **sin uso** (sin migración que los borre; se puede limpiar después).
+- `DigitalProduct.downloadCount`, `DigitalProduct.expirationDate`, `ProductVariant.expirationDate` y los campos `downloadUrl` / `downloadLimit` / `downloadCount` / `expiresAt` de `OrderFulfillment` quedan **sin uso** (sin migración que los borre; se puede limpiar después). *Decisión del usuario (2026-11-09): se dejan como están, sin migración.*
 
 ### Ciclo de vida
 
@@ -188,9 +188,9 @@ Todo en `createOrderTransaction` y lo que llama, así vale para el POS (también
 >
 > **Sin probar en el navegador:** no había servidor de desarrollo corriendo.
 >
-> **Pendiente:**
-> - En un pedido mixto, "Revocar acceso" sigue apareciendo solo si la digital es la primera entrega (el pie de la tarjeta mira `fulfillments[0]`). La revocación por cancelación o devolución no depende de eso.
-> - Una tienda cuyas sucursales no hacen ni retiro ni envío no ofrece sucursal en el checkout, así que tampoco puede vender un carrito todo digital.
+> **Pendiente (cerrado 2026-11-09, ver "Pendientes cerrados" al final):**
+> - ✅ **Hecho (2026-11-09):** en un pedido mixto, "Revocar acceso" aparecía solo si la digital era la primera entrega (el pie de la tarjeta miraba `fulfillments[0]`, y la digital se crea después de la física). Ahora, con más de una entrega, cada tarjeta lleva su estado y sus botones. La revocación por cancelación o devolución nunca dependió de eso.
+> - ✅ **No aplica (2026-11-09):** una tienda cuyas sucursales no hacen ni retiro ni envío no se puede armar desde M25: `branchFulfillmentSchema` (`features/stores/schemas/branch.schema.ts`) rechaza una sucursal sin ninguna de las dos, y retiro viene prendido por defecto. Solo quedaría con datos anteriores a M25. Una tienda solo digital deja "retiro" prendido.
 
 **Tienda**
 - `get-storefront-availability.data.ts`: devuelve `isDigital` por variante; un digital está disponible con cualquier sucursal activa (sin pedir retiro o envío). El checkout toma `isDigital` de ahí y no del carrito guardado en el navegador, que puede ser viejo.
@@ -226,5 +226,29 @@ Todo en `createOrderTransaction` y lo que llama, así vale para el POS (también
 
 - **Efecto dentro de `recalculateOrderPaymentStatus`:** pasa a escribir entregas y grants. Es a propósito (un solo lugar), pero los tests que lo llaman con pedidos de prueba pueden necesitar ajustes.
 - **Ventas sin conexión:** una venta encolada antes de este cambio puede traer un digital con cantidad mayor a 1 o sin email. Se guarda con avisos, nunca se rechaza.
-- **El email puede no salir** (Resend caído): queda `emailSentAt = null` y el panel lo muestra; "Reenviar link" lo resuelve. No hay reintento automático en esta versión.
+- **El email puede no salir** (Resend caído): queda `emailSentAt = null` y el panel lo muestra; "Reenviar link" lo resuelve. No hay reintento automático en esta versión. *Límite aceptado por decisión del usuario (2026-11-09): no se agrega reintento. Si falla, el panel lo muestra y el cajero o el dueño usa "Reenviar link"; es responsabilidad de ellos.*
 - **La página de seguimiento es pública por id:** quien tenga el link del pedido ve los botones de descarga. Es el mismo nivel de acceso que ya tiene el pedido, y cada descarga sigue contando contra el límite.
+
+## Pendientes cerrados (2026-11-09)
+
+| Pendiente | Estado | Qué se hizo |
+|---|---|---|
+| Pedido mixto: "Revocar acceso" solo en la primera entrega | ✅ Hecho | Botones por entrega (abajo) |
+| Tienda sin retiro ni envío no vende un carrito todo digital | ✅ No aplica | Ver la nota de la fase 6. Se revisaron los tres caminos que crean o editan sucursales: crear tienda (`createStoreAction` → `createStoreMultiStepSchema`), crear sucursal (`createBranchAction` → `createBranchSchema`) y editar sucursal (`updateBranchAction` → `createBranchSchema().partial()`); los tres incluyen `branchFulfillmentSchema` y rechazan "sin retiro ni envío". No hay otra escritura de `supportsPickup` / `supportsDelivery` |
+| Columnas sin uso (`DigitalProduct.downloadCount`, `expirationDate`, los de `OrderFulfillment`) | Decisión del usuario | Se dejan como están, sin migración |
+| Email sin reintento | Límite aceptado (decisión del usuario) | Sin reintento; el panel muestra que no salió y se usa "Reenviar link" |
+
+### Botones por entrega
+
+- `order-detail-fulfillment.tsx`: con más de una entrega (mixto, o varios grupos físicos), cada `FulfillmentCard` lleva sus propios `FulfillmentActionButtons` (nueva prop `actions`, en el pie de la tarjeta de esa entrega) con la misma condición que usaba el pie: `status !== 'COMPLETED'`, o se puede deshacer, o es digital disponible/descargada. Con una sola entrega, igual que antes: los botones en el pie de la tarjeta de afuera.
+- **"Deshacer entrega" pasa a ser por entrega:** `OrderDetailFulfillmentFetcher` calculaba `canUndoHandover` solo para `fulfillments[0]` y el mismo booleano iba a la tarjeta. Ahora calcula `undoableFulfillmentIds` con `getHandoverUndoBlockerData` para cada entrega física `COMPLETED` (las demás no pueden calificar y no consultan la base), así nunca se ofrece en la entrega equivocada.
+- **Estado por entrega:** con varias entregas, el badge del encabezado (que mostraba el estado de la primera, o sea de la física en un mixto) se saca y cada tarjeta muestra el suyo. El fondo azul de "activa" mira si alguna entrega sigue abierta, no solo la primera.
+- **Atajo "E" (despachar):** cada `FulfillmentActionButtons` escuchaba el evento; con dos envíos pendientes se habrían abierto dos diálogos. Nueva prop `listenDispatchShortcut`: solo lo escucha el primer envío pendiente.
+- **Test:** `__tests__/features/sales/components/order-detail-fulfillment.test.tsx` (4 casos, con `render-with-intl`, sin base).
+- **Prueba manual:** DG.24 a DG.27.
+
+### Hallazgos (sin cambiar)
+
+- `order-details-card.tsx`, `order-fulfillment-hero-card.tsx` y `timeline-full.tsx` muestran el tipo (y la tarjeta de detalles, el estado) de `fulfillments[0]`. En un mixto es la entrega física: no es incorrecto, pero no menciona la digital. Se deja así.
+- `get-store-orders-paginated.data.ts` trae `fulfillments: { take: 1 }` sin `orderBy`, así que en un mixto puede traer cualquiera de las dos. Hoy `fulfillmentStatus` del listado no se muestra en ninguna pantalla, así que no se ve.
+- `updateBranchAction` valida con `createBranchSchema().partial()`, y `branchFulfillmentSchema` tiene `default(true)` en retiro y envío: una llamada con solo algunos campos (por ejemplo, solo el nombre) devolvería los dos en `true` y los guardaría. Hoy el único que llama (el formulario de edición, `mapBranchFormStateToUpdateInput`) siempre manda los dos, así que no pasa.
