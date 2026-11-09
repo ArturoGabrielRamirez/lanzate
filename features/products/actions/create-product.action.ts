@@ -18,6 +18,7 @@ import {
   productVariantSchema,
 } from '@/features/products/schemas';
 import { createProductService } from '@/features/products/services';
+import { getOpeningStockBranchNameService } from '@/features/products/services/get-opening-stock-branch-name.service';
 import type {
   CreateFullProductInput,
   ProductWithAllRelations,
@@ -116,6 +117,11 @@ export async function createProductAction(input: CreateFullProductInput) {
     revalidatePath('/[locale]/(private)/stores/[subdomain]/products', 'layout');
     await revalidateStorefront({ storeId: input.storeId });
 
-    return formatSuccess(PRODUCT_SUCCESS_MESSAGES.CREATE, product);
+    // With more than one branch, say which one received the stock: the other one has none, and the
+    // detail shows it with the pencil to load it. Only when something was loaded (no stock, nothing to tell)
+    const loadedStock = !input.basicInfo.tracksExpiry && (input.variants ?? []).some((v) => (v.initialStock ?? 0) > 0);
+    const stockBranchName = loadedStock ? await getOpeningStockBranchNameService(product.id, input.storeId) : null;
+
+    return formatSuccess(PRODUCT_SUCCESS_MESSAGES.CREATE, product, stockBranchName ? { branch: stockBranchName } : undefined);
   });
 }

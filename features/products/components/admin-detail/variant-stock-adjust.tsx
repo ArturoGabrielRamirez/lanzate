@@ -30,6 +30,7 @@ export function VariantStockAdjust({
   canEdit = false,
   unlimitedSection = PRODUCT_FORM_STEPS.OPTIONS_VARIANTS,
   pencilAlign = "inline",
+  initialBranchId,
   children,
 }: VariantStockAdjustProps) {
   const t = useTranslations("products.stockAdjust");
@@ -119,7 +120,7 @@ export function VariantStockAdjust({
               </Button>
             </div>
           ) : (
-            <StockAdjustForm variant={variant} storeId={storeId} onDone={close} />
+            <StockAdjustForm variant={variant} storeId={storeId} initialBranchId={initialBranchId} onDone={close} />
           )
         }
       </PopoverDrawer>

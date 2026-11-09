@@ -87,7 +87,13 @@ export function CreateProductFormContent({ storeId, onGoBack, onCancel, onCreate
           return;
         }
 
-        toast.success(t(PRODUCT_SUCCESS_MESSAGES.CREATE));
+        // A store with several branches is told which one got the stock
+        const stockBranch = result.messageValues?.branch;
+        toast.success(
+          stockBranch
+            ? t(PRODUCT_SUCCESS_MESSAGES.CREATE_WITH_BRANCH, { branch: String(stockBranch) })
+            : t(PRODUCT_SUCCESS_MESSAGES.CREATE)
+        );
         onCreated?.();
         closeDialog();
         reset();

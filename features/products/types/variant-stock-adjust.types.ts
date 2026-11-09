@@ -23,13 +23,17 @@ export interface VariantStockAdjustProps {
   unlimitedSection?: number;
   /** Where the pencil goes: next to the value (default), or at the right edge of a centered table cell. */
   pencilAlign?: StockPencilAlign;
+  /** The branch the adjust form opens on (the row of a branch in the stock-by-branch section). */
+  initialBranchId?: string;
   /** The stock as the table shows it; the pencil goes next to it. */
-  children: ReactNode;
+  children?: ReactNode;
 }
 
 export interface StockAdjustFormProps {
   variant: { id: string; inventory: Pick<AdminProductVariant['inventory'][number], 'branchId' | 'quantity'>[] };
   storeId: string;
+  /** The branch to start on; without it the main branch. */
+  initialBranchId?: string;
   /** Called with the new quantity of the branch once the adjustment was saved. */
   onAdjusted?: (adjustment: { branchId: string; quantity: number }) => void;
   /** Called when the form is done, adjusted or cancelled. */

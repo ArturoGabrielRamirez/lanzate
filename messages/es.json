@@ -4489,6 +4489,7 @@
   "products": {
     "success": {
       "create": "Producto creado exitosamente",
+      "createWithBranch": "Producto creado. Stock cargado en {branch}.",
       "update": "Producto actualizado exitosamente",
       "delete": "Producto eliminado exitosamente",
       "bulkDelete": "Productos eliminados exitosamente",
@@ -4662,6 +4663,7 @@
       "lowStock": "Stock Bajo",
       "outOfStock": "Sin Stock",
       "unlimited": "Ilimitado",
+      "branchesOf": "{count} de {total}",
       "alsoUnlimited": "{count, plural, one {+ # ilimitada} other {+ # ilimitadas}}",
       "unitsAvailable": "{count} unidades disponibles",
       "unitsRemaining": "{count} unidades restantes"
@@ -5173,6 +5175,7 @@
       "outOfStockTooltip": "Sucursales sin unidades disponibles",
       "stockByBranchTitle": "Stock por sucursal",
       "mainBranchBadge": "Principal",
+      "noStockInBranch": "Sin stock cargado",
       "branchLotsGap": "{stock} u. · lotes {lots}",
       "branchLotsGapTooltip": "El stock no coincide con los lotes en esta sucursal. Corregilo desde Vencimientos.",
       "lowStockThreshold": "Umbral mínimo: {threshold} u.",

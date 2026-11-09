@@ -144,6 +144,8 @@ export type AdminProductDetail = Omit<ProductWithAllRelations, "variants"> & {
   /** Variants that do not count their stock, left out of totalStock (meaningful when some others do count it). */
   unlimitedVariantCount: number;
   branchCount: number;
+  /** Open branches of the store: "branchCount of storeBranchCount" says how many have stock. */
+  storeBranchCount: number;
   lowStockVariantCount: number;
   outOfStockVariantCount: number;
   priceRange: { min: number; max: number };
@@ -191,6 +193,12 @@ export type AdminVariantDetail = {
     lowStockThreshold: number;
     isMain: boolean;
   }[];
+  /**
+   * Open branches of the store where this variant has no stock row yet. The stock-by-branch section
+   * shows them as "no stock loaded", so a product created with stock in one branch does not look as
+   * if it had nowhere else to go.
+   */
+  branchesWithoutStock: { branchId: string; branchName: string; isMain: boolean }[];
   /** Branches where stock and lots don't match — only for products that track expiry (bloque 2). */
   stockGaps: { branchId: string; branchName: string; stock: number; lots: number }[];
   attributeValues: {

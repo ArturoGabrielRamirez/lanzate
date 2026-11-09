@@ -61,6 +61,14 @@ export const getVariantAdminDetailData = cache(async function getVariantAdminDet
 
   if (!variant) return null;
 
+  // The open branches of the store that have no stock row for this variant: shown as "no stock loaded"
+  const storeBranches = await prisma.branch.findMany({
+    where: { storeId: variant.product.storeId, deletedAt: null },
+    select: { id: true, name: true, isMain: true },
+    orderBy: [{ isMain: "desc" }, { name: "asc" }],
+  });
+  const branchesWithRows = new Set(variant.inventory.map((inv) => inv.branchId));
+
   // Stock vs lots per branch, for products that track expiry (bloque 2)
   const stockGaps = variant.product.tracksExpiry ? await getStockLotGapsData({ variantId: variant.id }) : [];
 
@@ -93,6 +101,9 @@ export const getVariantAdminDetailData = cache(async function getVariantAdminDet
       lowStockThreshold: inv.lowStockThreshold,
       isMain: inv.branch.isMain,
     })),
+    branchesWithoutStock: storeBranches
+      .filter((branch) => !branchesWithRows.has(branch.id))
+      .map((branch) => ({ branchId: branch.id, branchName: branch.name, isMain: branch.isMain })),
     stockGaps: stockGaps.map(({ branchId, branchName, stock, lots }) => ({ branchId, branchName, stock, lots })),
     attributeValues: variant.attributeValues.map((av) => ({
       attribute: {

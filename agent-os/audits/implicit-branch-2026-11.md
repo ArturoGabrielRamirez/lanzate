@@ -24,15 +24,15 @@ Auditoría del 2026-11-09 sobre `dev` v0.105.91. Pregunta: ¿en qué lugares de 
 | J | **POS** | Selector de sucursal con la principal preseleccionada y visible (R-12) | Sin cambios (Horacio) |
 | K | **Tienda pública** | El medio de pago de la tienda usa la principal si la sucursal elegida no lo resuelve (`resolve-storefront-payment-branch`); el pie muestra la principal (o la primera) | Solo aviso: es de Horacio y no se toca desde acá |
 | L | **Listas, inventario y resúmenes** | Suman todas las sucursales | Por diseño, no es implícito |
-| M | **Repartir stock entre sucursales al crear** | No existe: hoy se elige **una** sucursal para todo el stock inicial. Después se reparte con transferencias o ajustes | **Decisión D12** (abajo) |
+| M | **Repartir stock entre sucursales al crear** | No existe, y **se decidió que no hace falta** (D12, 2026-11-09): el comerciante carga lo que llegó en una sucursal y, si falta en la otra, lo suma después. Para que eso no confunda, el detalle de la variante lista **todas** las sucursales (las que no tienen stock dicen "Sin stock cargado", con el lápiz que abre "Ajustar stock" ya en esa sucursal), el resumen dice "1 de 2" sucursales con stock y el aviso al crear nombra la sucursal | **Resuelto** en v0.105.93 |
 
 ## Decisiones abiertas que salen de la auditoría
 
 - **D11 · Sin sucursal principal abierta, ¿el alta falla o crea el producto sin stock?** Hoy crea el producto sin stock y no avisa (C). Mi recomendación: fallar con un mensaje claro ("La tienda no tiene una sucursal principal abierta donde cargar el stock"), porque hoy la persona cree que cargó stock que no existe. Lo probado por Horacio lo cubre igual (no queda stock en sucursales cerradas): lo único que cambia es avisar. Responden Arturo y Horacio.
-- **D12 · ¿Hace falta repartir stock entre sucursales al crear?** Opciones: dejarlo como está (una sucursal y después transferir), o un modo "Repartir entre sucursales" con una cantidad por sucursal (simple: un campo por sucursal; con variantes es una tabla variante × sucursal y es bastante más grande). Falta saber si es habitual en los clientes iniciales.
+- **D12 · Repartir stock entre sucursales al crear:** resuelta el 2026-11-09. Alcanza con elegir una sucursal al crear y sumar en la otra después, siempre que se vea dónde falta: ver hallazgo M.
 
 ## Qué sigue
 
 1. **D** · selector de sucursal al editar (primera carga de stock).
 2. **E** · Navi pregunta en qué sucursal si hay más de una.
-3. Según D11 y D12.
+3. Según D11.
