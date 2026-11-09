@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useFormContext, Controller, useForm } from "react-hook-form";
 
 import { type InputFieldProps } from "@/features/global/types/form";
+import { sanitizeNumericInput } from "@/features/global/utils/sanitize-numeric-input";
 import { translateMessageKey } from "@/features/global/utils/translate-message-key";
 import {
   Field,
@@ -85,6 +86,7 @@ export function InputField({
   disabled = false,
   readOnly = false,
   inputMode = "text",
+  numericFilter,
   onChange,
   hideLabel = false,
   className,
@@ -100,6 +102,17 @@ export function InputField({
   const control = context?.control || undefined;
   const backupControl = useForm().control;
   const [showPassword, setShowPassword] = useState(false);
+
+  // Cleans what was typed before it leaves the field (the form, or the `onChange` of the parent)
+  const filterNumeric = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    if (!numericFilter) return;
+    const cleaned = sanitizeNumericInput(e.target.value, numericFilter);
+    if (cleaned !== e.target.value) e.target.value = cleaned;
+  };
+  const handleControlledChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    filterNumeric(e);
+    onChange?.(e);
+  };
 
   const handleTogglePasswordVisibility = () => {
     setShowPassword(!showPassword);
@@ -128,7 +141,7 @@ export function InputField({
             readOnly={readOnly}
             maxLength={maxLength}
             autoFocus={autoFocus}
-            onChange={onChange}
+            onChange={handleControlledChange}
             className={cn("bg-card", inputClassName)}
             style={minHeight ? { minHeight } : undefined}
             rows={rows}
@@ -148,7 +161,7 @@ export function InputField({
               inputMode={inputMode}
               maxLength={maxLength}
               autoFocus={autoFocus}
-              onChange={onChange}
+              onChange={handleControlledChange}
               className={inputClassName}
               tabIndex={readOnly ? -1 : 0}
             />
@@ -201,6 +214,7 @@ export function InputField({
         const handleChange = (
           e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
         ) => {
+          filterNumeric(e);
           field.onChange(e);
           if (onChange) {
             onChange(e);

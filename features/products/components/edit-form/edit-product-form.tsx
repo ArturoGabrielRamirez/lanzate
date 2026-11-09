@@ -46,6 +46,7 @@ export function EditProductForm({
   trigger,
   initialStep,
   section,
+  openAddVariant,
 }: EditProductFormProps) {
   const t = useTranslations();
   const [state, setState] = useState<EditFormState>({
@@ -134,6 +135,7 @@ export function EditProductForm({
                   activeBatchQuantitySum={state.activeBatchQuantitySum}
                   existingStock={state.existingStock}
                   sectionStep={section}
+                  openAddVariant={openAddVariant}
                 />
               </EditToCreateBridge>
             </EditProductProvider>

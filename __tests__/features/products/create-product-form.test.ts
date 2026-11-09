@@ -172,6 +172,7 @@ describe('mapFormStateToActionInput', () => {
       },
       variants: {
         hasVariants: true,
+        removedCombinations: [],
         options: [
           {
             id: 'opt-1',
@@ -305,6 +306,7 @@ describe('mapFormStateToActionInput', () => {
       },
       variants: {
         hasVariants: true,
+        removedCombinations: [],
         options: [
           {
             id: 'opt-1',

@@ -58,6 +58,8 @@ export interface EditProductFormProps {
    * through the other steps to the last one to save.
    */
   section?: number;
+  /** Opens the "Nueva variante" panel as soon as the variants step shows (the detail's "Agregar variante" button). */
+  openAddVariant?: boolean;
   /** Whether the current user can manage stock and create batches (default false) */
   canManageStock?: boolean;
 }
@@ -102,6 +104,8 @@ export interface EditProductFormContentProps {
   activeBatchQuantitySum?: number;
   /** Edit just one section: see EditProductFormProps.section. */
   sectionStep?: number;
+  /** See EditProductFormProps.openAddVariant. */
+  openAddVariant?: boolean;
   /** Lets the stock of the variants be adjusted from inside the form (see FormStockAdjust). */
   existingStock?: VariantStockSnapshot[];
 }

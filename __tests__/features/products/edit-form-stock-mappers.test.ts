@@ -184,3 +184,38 @@ describe('"Stock ilimitado" per variant', () => {
     expect(merged.map((v) => v.trackInventory)).toEqual([true, false, false])
   })
 })
+
+describe('mapProductToFormState — variants that are not every combination', () => {
+  const withAttributes = (variantValueIds: string[][]): ProductForEdit => {
+    const product = simpleProduct(8)
+    product.attributes = [
+      { id: 'a1', name: 'Talle', type: 'TEXT', values: [{ id: 'av-s', value: 'S' }, { id: 'av-m', value: 'M' }] },
+    ] as unknown as ProductForEdit['attributes']
+    product.variants = variantValueIds.map((ids, index) => ({
+      id: `v${index}`,
+      sku: `SKU-${index}`,
+      price: 100,
+      barcode: null,
+      trackInventory: true,
+      totalStock: 1,
+      attributeValues: ids.map((attributeValueId) => ({ attributeValueId })),
+    })) as unknown as ProductForEdit['variants']
+    return product
+  }
+
+  it('starts with nothing left out when the variants are every combination', () => {
+    const state = mapProductToFormState(withAttributes([['av-s'], ['av-m']]))
+
+    expect(state.variants.removedCombinations).toEqual([])
+  })
+
+  it('leaves out the combinations that the product does not have, so they do not appear on the first edit', () => {
+    const state = mapProductToFormState(withAttributes([['av-s']]))
+
+    expect(state.variants.removedCombinations).toEqual(['av-m'])
+  })
+
+  it('has nothing left out for a simple product', () => {
+    expect(mapProductToFormState(simpleProduct(8)).variants.removedCombinations).toEqual([])
+  })
+})
