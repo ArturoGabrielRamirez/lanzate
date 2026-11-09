@@ -1,6 +1,6 @@
 # Entrega de productos digitales — plan técnico
 
-**Estado: fases 1 y 2 hechas (2026-11-08); fases 3-7 pendientes.** Diseño cerrado en [`sales-digital-delivery-design.md`](sales-digital-delivery-design.md): este documento dice cómo se construye.
+**Estado: fases 1, 2 y 3 hechas (2026-11-08); fases 4-7 pendientes.** Diseño cerrado en [`sales-digital-delivery-design.md`](sales-digital-delivery-design.md): este documento dice cómo se construye.
 
 > Antes de implementar cada fase, volvé a leer los archivos citados: otras sesiones trabajan en este mismo checkout y los números de línea se mueven.
 
@@ -100,7 +100,17 @@ Todo en `createOrderTransaction` y lo que llama, así vale para el POS (también
 6. **Esquemas:** `create-storefront-order.schema.ts` deja la forma de entrega opcional; el servidor rechaza su falta solo si hay líneas físicas (`FULFILLMENT_TYPE_REQUIRED`). `posOrderSchema` queda igual (la forma que manda el POS es la de los físicos).
 7. **Reservas y stock:** los digitales son ilimitados, así que ni reservan ni descuentan. Revisar que `reserveOrderInventoryData` y `deductOrderStockData` salteen variantes sin control de stock (deberían; confirmarlo con un test).
 
-### Fase 3 — Liberar al cobrar y el email
+### Fase 3 — Liberar al cobrar y el email — ✅ hecha (2026-11-08)
+
+> **Cómo quedó:**
+> - `releaseDigitalFulfillmentsData` (`features/sales/data/release-digital-fulfillments.data.ts`) corre dentro de `recalculateOrderPaymentStatus` cada vez que da `PAID` (también en el pedido de $0). No libera nada en un pedido cancelado.
+> - Los permisos los crea `createDigitalGrantsData`, con el token de `generateDownloadToken` (32 bytes, base64url). "Hacer disponible" a mano también los crea (`update-order-fulfillment.service.ts`, paso 4b).
+> - Email: plantilla `DigitalDownloadEmail` y `sendDigitalDownloadEmailService`, que nunca tira error. La URL la arma `buildDigitalDownloadUrl` (`/s/<subdominio>/descargas/<token>`, el mismo formato que `buildStorefrontOrderUrl`).
+> - El email se manda, esperando la respuesta, desde `createOrderTransaction` (si hay digitales), `addOrderPaymentService` y `changeOrderPaymentMethodService` (si quedó `PAID`), `applyMpPaymentToOrderService` (que cubre el aviso de Mercado Pago, la conciliación y la vuelta del comprador) y `updateOrderFulfillmentService` (al hacer disponible).
+> - No hay `replyTo`: la tienda no tiene un email propio en el modelo. El email le dice al comprador que le escriba a la tienda con el número de pedido.
+> - Tests: `digital-download-email.test.tsx` (plantilla y URL) y `digital-release.dbtest.ts` (listo para `bun run test:db`, sin correr: no hay base de pruebas).
+>
+> ⚠️ **Hasta la fase 4 el link del email da 404**, porque la página `/descargas/<token>` todavía no existe. Para probar la fase 3 sola, mirá en la base que se creen los `digital_download_grants` y en el detalle del pedido que la entrega digital pase sola a "Disponible".
 
 1. **`releaseDigitalFulfillmentsData(tx, orderId, actorUserId | null)`** (`features/sales/data/`): para cada entrega `DIGITAL` en `PENDING` del pedido, la pasa a `AVAILABLE` / `COMPLETED` (mismo `updateMany` con guarda de estado que usa `updateOrderFulfillmentData`), crea los grants con `createMany({ skipDuplicates: true })` y deja un `FULFILLMENT_UPDATED` con `metadata.autoReleased: true`. Después, `maybeCompleteOrderLifecycle`.
 2. **Dónde se llama:** dentro de `recalculateOrderPaymentStatus` cuando el resultado es `PAID`. Es el único lugar donde un pedido pasa a cobrado (lo usan el alta del POS, "Agregar pago", el aviso de Mercado Pago en sus tres caminos, "Cambiar medio" y la conciliación), así que ningún camino se queda afuera. Actor `null` = sistema. Los caminos de devolución también pasan por ahí, pero nunca dan `PAID`.
