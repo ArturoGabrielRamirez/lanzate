@@ -53,7 +53,8 @@ export function ProductFormContent({
     [PRODUCT_FORM_STEPS.MEDIA]: <MediaStep entityId={entityId} deferDeletion={isEditing} />,
     [PRODUCT_FORM_STEPS.OPTIONS_VARIANTS]: (
       <OptionsVariantsStep
-        storeId={entityId}
+        // entityId is the product when editing: the option name suggestions and the branches are the store's
+        storeId={isEditing ? storeId : entityId}
         isEditing={isEditing}
         activeBatchQuantitySum={activeBatchQuantitySum}
         canManageStock={canManageStock}
