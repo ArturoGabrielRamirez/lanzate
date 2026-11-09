@@ -14,6 +14,11 @@
  * (agent-os/audits/sales-bajo-archived-variant-stock.md): archiving takes
  * every stock row with units to 0 with a VARIANT_ARCHIVED adjustment and
  * removes the rows; a hard delete leaves them to the cascade.
+ *
+ * And the bajo "borrar de verdad se lleva el historial de stock"
+ * (agent-os/audits/sales-bajo-variant-hard-delete-history.md): a stock
+ * movement counts as history too (archive, not delete), and archiving takes
+ * the variant out of the campaigns that picked it.
  */
 
 import { describe, expect, it } from 'bun:test';
@@ -34,6 +39,7 @@ interface FakeOptions {
   pendingOrder?: boolean;
   anyOrder?: boolean;
   blockingBatch?: boolean;
+  anyMovement?: boolean;
   stockRows?: FakeStockRow[];
 }
 
@@ -42,7 +48,7 @@ interface Call {
   args: unknown;
 }
 
-function buildFakeTx({ pendingOrder = false, anyOrder = false, blockingBatch = false, stockRows = [] }: FakeOptions) {
+function buildFakeTx({ pendingOrder = false, anyOrder = false, blockingBatch = false, anyMovement = false, stockRows = [] }: FakeOptions) {
   const calls: Call[] = [];
   const record = (name: string, args: unknown) => calls.push({ name, args });
 
@@ -64,6 +70,16 @@ function buildFakeTx({ pendingOrder = false, anyOrder = false, blockingBatch = f
     inventoryMovement: {
       createMany: async (args: unknown) => {
         record('inventoryMovement.createMany', args);
+        return { count: 1 };
+      },
+      findFirst: async (args: unknown) => {
+        record('inventoryMovement.findFirst', args);
+        return anyMovement ? { id: 'movement-1' } : null;
+      },
+    },
+    saleEventVariant: {
+      deleteMany: async (args: unknown) => {
+        record('saleEventVariant.deleteMany', args);
         return { count: 1 };
       },
     },
@@ -125,6 +141,7 @@ const WRITES = [
   'productVariant.delete',
   'inventoryMovement.createMany',
   'variantInventory.deleteMany',
+  'saleEventVariant.deleteMany',
 ];
 
 describe('archiveOrDeleteVariantData', () => {
@@ -240,6 +257,7 @@ describe('archiveOrDeleteVariantData', () => {
       'inventoryMovement.createMany',
       'variantInventory.deleteMany',
       'archiveVariants',
+      'saleEventVariant.deleteMany',
     ]);
     expect(writes[0].args).toEqual({
       data: [
@@ -296,5 +314,52 @@ describe('archiveOrDeleteVariantData', () => {
       expect(names(calls)).not.toContain('$queryRaw');
       expect(names(calls).some((n) => WRITES.includes(n))).toBe(false);
     }
+  });
+
+  it('no sales but a stock movement: archives instead of deleting (the cascade would wipe the history)', async () => {
+    const { tx, calls } = buildFakeTx({
+      anyMovement: true,
+      stockRows: [{ variant_id: VARIANT_ID, branch_id: 'branch-a', quantity: 3 }],
+    });
+    const result = await archiveOrDeleteVariantData(tx, VARIANT_ID, 'user-1');
+
+    expect(result).toBe('archived');
+    expect(calls.find((c) => c.name === 'inventoryMovement.findFirst')?.args).toEqual({
+      where: { variantId: VARIANT_ID },
+      select: { id: true },
+    });
+    expect(names(calls)).not.toContain('productVariant.delete');
+    expect(names(calls)).not.toContain('productBatch.deleteMany');
+    const writes = calls.filter((c) => WRITES.includes(c.name));
+    expect(writes.map((w) => w.name)).toEqual([
+      'inventoryMovement.createMany',
+      'variantInventory.deleteMany',
+      'archiveVariants',
+      'saleEventVariant.deleteMany',
+    ]);
+    expect((writes[0].args as { data: Array<{ metadata: { reason: string } }> }).data[0].metadata.reason).toBe('VARIANT_ARCHIVED');
+  });
+
+  it('archiving takes the variant out of the campaigns that picked it', async () => {
+    const { tx, calls } = buildFakeTx({ anyOrder: true });
+    await archiveOrDeleteVariantData(tx, VARIANT_ID);
+
+    expect(calls.find((c) => c.name === 'saleEventVariant.deleteMany')?.args).toEqual({ where: { variantId: VARIANT_ID } });
+  });
+
+  it('with sales the movements are not even looked up', async () => {
+    const { tx, calls } = buildFakeTx({ anyOrder: true });
+    await archiveOrDeleteVariantData(tx, VARIANT_ID);
+
+    expect(names(calls)).not.toContain('inventoryMovement.findFirst');
+  });
+
+  it('no sales and no movement: hard delete, campaign rows left to the cascade', async () => {
+    const { tx, calls } = buildFakeTx({});
+    const result = await archiveOrDeleteVariantData(tx, VARIANT_ID);
+
+    expect(result).toBe('deleted');
+    expect(names(calls)).toContain('inventoryMovement.findFirst');
+    expect(names(calls)).not.toContain('saleEventVariant.deleteMany');
   });
 });

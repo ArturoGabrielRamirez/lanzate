@@ -15,6 +15,11 @@
  * - archiving also archives every variant and frees its SKU (once, in SQL,
  *   no second stock adjustment) and marks the product deleted (`deletedAt`).
  *
+ * And the bajo "borrar de verdad se lleva el historial de stock"
+ * (agent-os/audits/sales-bajo-variant-hard-delete-history.md): a stock
+ * movement on any variant counts as history too (archive, not delete), and
+ * archiving takes the product and its variants out of every campaign.
+ *
  * The function receives `tx`, so each test hands it a hand-built fake that
  * records every call in order.
  */
@@ -32,6 +37,7 @@ interface FakeOptions {
   anyOrder?: boolean;
   pendingOrder?: boolean;
   blockingBatch?: boolean;
+  anyMovement?: boolean;
   stockRows?: Array<{ variant_id: string; branch_id: string; quantity: number }>;
 }
 
@@ -40,7 +46,7 @@ interface Call {
   args: unknown;
 }
 
-function buildFakeTx({ alreadyDeleted = false, anyOrder = false, pendingOrder = false, blockingBatch = false, stockRows = [] }: FakeOptions) {
+function buildFakeTx({ alreadyDeleted = false, anyOrder = false, pendingOrder = false, blockingBatch = false, anyMovement = false, stockRows = [] }: FakeOptions) {
   const calls: Call[] = [];
   const record = (name: string, args: unknown) => calls.push({ name, args });
 
@@ -85,6 +91,22 @@ function buildFakeTx({ alreadyDeleted = false, anyOrder = false, pendingOrder = 
         record('inventoryMovement.createMany', args);
         return { count: 1 };
       },
+      findFirst: async (args: unknown) => {
+        record('inventoryMovement.findFirst', args);
+        return anyMovement ? { id: 'movement-1' } : null;
+      },
+    },
+    saleEventProduct: {
+      deleteMany: async (args: unknown) => {
+        record('saleEventProduct.deleteMany', args);
+        return { count: 1 };
+      },
+    },
+    saleEventVariant: {
+      deleteMany: async (args: unknown) => {
+        record('saleEventVariant.deleteMany', args);
+        return { count: 1 };
+      },
     },
     variantInventory: {
       deleteMany: async (args: unknown) => {
@@ -117,7 +139,15 @@ async function rejectionOf(promise: Promise<unknown>): Promise<Error | null> {
 }
 
 const names = (calls: Call[]) => calls.map((c) => c.name);
-const WRITES = ['inventoryMovement.createMany', 'variantInventory.deleteMany', 'archiveVariants', 'product.update', 'product.delete'];
+const WRITES = [
+  'inventoryMovement.createMany',
+  'variantInventory.deleteMany',
+  'archiveVariants',
+  'product.update',
+  'product.delete',
+  'saleEventProduct.deleteMany',
+  'saleEventVariant.deleteMany',
+];
 
 describe('archiveOrDeleteProductData', () => {
   it("locks the store's branches (FOR KEY SHARE), the product row, then its variants (FOR UPDATE, by id), before any read", async () => {
@@ -219,7 +249,14 @@ describe('archiveOrDeleteProductData', () => {
     expect(sql.values).toEqual(['variant-a', 'variant-b']);
 
     const writes = calls.filter((c) => WRITES.includes(c.name));
-    expect(writes.map((w) => w.name)).toEqual(['inventoryMovement.createMany', 'variantInventory.deleteMany', 'archiveVariants', 'product.update']);
+    expect(writes.map((w) => w.name)).toEqual([
+      'inventoryMovement.createMany',
+      'variantInventory.deleteMany',
+      'archiveVariants',
+      'saleEventProduct.deleteMany',
+      'saleEventVariant.deleteMany',
+      'product.update',
+    ]);
     expect(writes[0].args).toEqual({
       data: [{
         variantId: 'variant-a',
@@ -239,9 +276,61 @@ describe('archiveOrDeleteProductData', () => {
     expect(archiveSql.values).toEqual(['~del~', PRODUCT_ID]);
     expect(names(calls).filter((n) => n === 'inventoryMovement.createMany')).toHaveLength(1);
 
-    const update = writes[3].args as { where: unknown; data: { status: string; deletedAt: unknown } };
+    const update = writes[5].args as { where: unknown; data: { status: string; deletedAt: unknown } };
     expect(update.where).toEqual({ id: PRODUCT_ID });
     expect(update.data.status).toBe('ARCHIVED');
     expect(update.data.deletedAt).toBeInstanceOf(Date);
+  });
+
+  it('never sold but a variant has a stock movement: archives (the cascade would wipe the history)', async () => {
+    const { tx, calls } = buildFakeTx({
+      anyMovement: true,
+      stockRows: [{ variant_id: 'variant-a', branch_id: 'b1', quantity: 2 }],
+    });
+    const result = await archiveOrDeleteProductData(tx, PRODUCT_ID, 'user-1');
+
+    expect(result).toBe('archived');
+    expect(names(calls)).not.toContain('product.delete');
+    expect(calls.find((c) => c.name === 'inventoryMovement.findFirst')?.args).toEqual({
+      where: { variant: { productId: PRODUCT_ID } },
+      select: { id: true },
+    });
+    const writes = calls.filter((c) => WRITES.includes(c.name));
+    expect(writes.map((w) => w.name)).toEqual([
+      'inventoryMovement.createMany',
+      'variantInventory.deleteMany',
+      'archiveVariants',
+      'saleEventProduct.deleteMany',
+      'saleEventVariant.deleteMany',
+      'product.update',
+    ]);
+    expect((writes[0].args as { data: Array<{ metadata: { reason: string } }> }).data[0].metadata.reason).toBe('PRODUCT_DELETED');
+  });
+
+  it('archiving takes the product and its variants out of every campaign', async () => {
+    const { tx, calls } = buildFakeTx({ anyOrder: true });
+    await archiveOrDeleteProductData(tx, PRODUCT_ID);
+
+    expect(calls.find((c) => c.name === 'saleEventProduct.deleteMany')?.args).toEqual({ where: { productId: PRODUCT_ID } });
+    expect(calls.find((c) => c.name === 'saleEventVariant.deleteMany')?.args).toEqual({
+      where: { variant: { productId: PRODUCT_ID } },
+    });
+  });
+
+  it('with sales the movements are not even looked up', async () => {
+    const { tx, calls } = buildFakeTx({ anyOrder: true });
+    await archiveOrDeleteProductData(tx, PRODUCT_ID);
+
+    expect(names(calls)).not.toContain('inventoryMovement.findFirst');
+  });
+
+  it('no sales and no movement: hard delete, campaign rows left to the cascade', async () => {
+    const { tx, calls } = buildFakeTx({});
+    const result = await archiveOrDeleteProductData(tx, PRODUCT_ID);
+
+    expect(result).toBe('deleted');
+    expect(names(calls)).toContain('inventoryMovement.findFirst');
+    expect(names(calls)).not.toContain('saleEventProduct.deleteMany');
+    expect(names(calls)).not.toContain('saleEventVariant.deleteMany');
   });
 });
