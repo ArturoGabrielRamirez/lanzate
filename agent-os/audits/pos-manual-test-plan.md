@@ -1320,6 +1320,26 @@ Detalle: `agent-os/audits/sales-bajo-archived-variant-stock.md`.
 | VA.18 | El SKU viejo se ve bien | Después de VA.16, abrí la venta vieja de esa variante, Vencimientos (si tenía lotes) y el historial de actividad | Muestran el SKU original; nunca aparece "~del~" | |
 | VA.19 | El escáner no encuentra una variante eliminada | Antes de eliminar una variante, poné un código de barras. Eliminala y escaneá ese código en el POS | No la encuentra (y si otra variante viva tiene el mismo código, aparece esa) | |
 
+## Auditoría 2026-10-28 · Bajo "borrado real sin historia" — Eliminar no borra el historial de stock, y avisa qué promos pierden la variante
+
+Detalle: `agent-os/audits/sales-bajo-variant-hard-delete-history.md`.
+
+**Qué se arregló:** eliminar una variante o un producto que nunca se vendió la borraba de verdad, y con ella todo su historial de stock (ajustes y transferencias). Ahora, si tiene ventas **o** algún movimiento de stock, se archiva (desaparece igual, su stock pasa a 0). Además, eliminar saca a la variante o al producto de sus promos, el diálogo lo avisa con el nombre de la promo, y una promo con una variante ya eliminada se puede volver a editar.
+
+**Preparación:** un producto **sin** control de vencimientos con tres variantes (A, B y C), ninguna vendida. A con stock ajustado una vez con "Ajustar stock" (o transferido). B y C recién creadas, sin tocar. Una promo activa de "productos seleccionados" llamada "Promo HD" que elija **solo la variante B** (no el producto entero). Otro producto sin ventas, con un ajuste de stock, en una promo "Promo HD 2" de producto entero.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| HD.1 | Con un ajuste de stock se archiva | En el detalle de A, "Eliminar variante" y confirmá | A desaparece del producto y del POS. Si abrís su dirección vieja, la página abre como variante eliminada (sin "Ajustar stock" ni "Transferir"). Su SKU se puede volver a usar | |
+| HD.2 | Sin nada se borra de verdad | Eliminá C (sin ventas ni movimientos) | Desaparece; su dirección vieja da "no encontrado" | |
+| HD.3 | El diálogo avisa la promo | Tocá "Eliminar variante" en B y mirá el diálogo (no confirmes todavía) | Además del texto de siempre dice: "Esta variante está en la promo «Promo HD» y va a salir de ella." | |
+| HD.4 | Sale de la promo | Confirmá. Abrí "Promo HD" en Promociones | B ya no aparece en la promo. La promo se abre y se puede editar y guardar (eligiendo otro producto) sin "destinos inválidos" | |
+| HD.5 | Una variante con ventas también sale de la promo | Poné otra variante con una venta en una promo, eliminala (se archiva) y abrí la promo | El diálogo avisó la promo; la variante ya no aparece en ella y la promo se puede editar | |
+| HD.6 | Producto: aviso y archivado | En el segundo producto, "Eliminar producto" desde la lista | El diálogo dice "Este producto está en la promo «Promo HD 2» y va a salir de ella." Al confirmar desaparece; "Promo HD 2" ya no lo muestra y se puede editar | |
+| HD.7 | Sin promo, sin aviso | Eliminá una variante que no está en ninguna promo | El diálogo muestra solo su texto de siempre | |
+| HD.8 | La última variante no avisa | En un producto con una sola variante con atributos, que esté en una promo, tocá eliminar | Ofrece "Convertir a simple", sin aviso de promo (la variante no se borra) | |
+| HD.9 | Desde "Editar producto" | En otro producto, ajustá el stock de una variante y después sacala en "Editar producto" y guardá | Se guarda; la variante desaparece y su stock deja de contar en las sucursales (se archivó, no se borró) | |
+
 ## Auditoría 2026-10-28 · Bajo "producto con lotes" — Eliminar un producto sin ventas con lotes, y cargar un lote mientras se elimina
 
 Detalle: `agent-os/audits/sales-bajo-product-delete-lots-and-batch-lock.md`.
