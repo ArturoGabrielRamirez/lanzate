@@ -92,6 +92,7 @@ function makeTrackedProduct(overrides: Partial<TrackedProductRow> = {}): Tracked
   return {
     id: 'prod-1',
     name: 'Leche',
+    status: 'ACTIVE',
     activeBatchCount: 1,
     worstStatus: 'OK',
     expiryAlertDaysOverride: null,
@@ -147,6 +148,22 @@ describe('ExpiryTrackedSection', () => {
 
     expect(container.textContent).toContain('Leche');
     expect(container.textContent).toContain('Yogur');
+  });
+
+  // An archived product's lots stay listed with its status as a tag (sales-bajo-archived-product-lots.md)
+  it('tags an archived product and not an active one', () => {
+    const products = [
+      makeTrackedProduct({ id: 'prod-1', name: 'Leche', status: 'ARCHIVED' }),
+      makeTrackedProduct({ id: 'prod-2', name: 'Yogur', status: 'ACTIVE' }),
+    ];
+
+    const { container } = render(
+      <ExpiryTrackedSection products={products} storeId="store-1" subdomain="mystore" isOwnerOrAdmin={false} canManageStock={false} />,
+    );
+
+    // useTranslations is mocked to return the key: the tag is the product status label
+    const tags = container.textContent?.match(/products\.status\.[a-z]+/g) ?? [];
+    expect(tags).toEqual(['products.status.archived']);
   });
 
   it('opens CreateBatchDialog with correct productId when [+ Lote] is clicked', () => {
