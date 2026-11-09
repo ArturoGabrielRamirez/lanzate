@@ -12,12 +12,17 @@
  * - cancelling and refunding (restockOrderInventoryData);
  * - "Ajustar stock" (adjustInventoryData).
  * Now each takes its branches FOR KEY SHARE, sorted by id, before the stock rows.
+ * "Ajustar stock" also re-reads its branch under that lock
+ * (sales-bajo-sale-branch-locks.md): closed since the service checked it, it
+ * rejects with BRANCH_NOT_FOUND before touching the stock.
  *
  * No database: each function gets a fake transaction that records every call
  * (`@/lib/prisma` is mocked for the adjustment, which opens its own).
  */
 
 import { beforeEach, describe, expect, it, mock } from 'bun:test'
+
+import { PRODUCT_ERROR_MESSAGES } from '@/features/products/constants/messages'
 
 const VARIANT_ID = 'variant-1'
 const BRANCH_ID = 'branch-1'
@@ -27,6 +32,8 @@ let calls: string[] = []
 /** The values of each call that locks branches. */
 let branchLockValues: unknown[][] = []
 /** What the movements of the order say it deducted (restock). */
+/** The branch of the adjustment, as read under its lock. */
+let adjustBranchDeletedAt: Date | null = null
 let saleMovements: Array<{ type: string; orderItemId: string; variantId: string; branchId: string; quantityDelta: number }> = []
 
 function sqlText(arg: unknown): string {
@@ -57,6 +64,7 @@ const fakeTx = new Proxy(
           const sql = sqlText(arg)
           calls.push(`$queryRaw: ${sql}`)
           if (sql.includes('FROM branches')) branchLockValues.push((arg as { values: unknown[] }).values)
+          if (sql.startsWith('SELECT deleted_at FROM branches')) return [{ deleted_at: adjustBranchDeletedAt }]
           if (sql.includes('FROM variant_inventory') && sql.includes('FOR UPDATE')) {
             return [{ variant_id: VARIANT_ID, branch_id: BRANCH_ID, quantity: 10 }]
           }
@@ -94,6 +102,7 @@ const { restockOrderInventoryData } = await import('@/features/sales/data/restoc
 const { adjustInventoryData } = await import('@/features/products/data/adjust-inventory.data')
 
 const BRANCH_LOCK = /^\$queryRaw: SELECT id FROM branches WHERE id IN \(.*\) ORDER BY id FOR KEY SHARE$/
+const OPEN_BRANCH_LOCK = /^\$queryRaw: SELECT deleted_at FROM branches WHERE id = \? FOR KEY SHARE$/
 const STOCK_LOCK = /^(\$queryRaw|\$executeRaw): SELECT .* FROM variant_inventory .* FOR UPDATE$/
 const VARIANT_LOCK = /^(\$queryRaw|\$executeRaw): SELECT .* FROM product_variants .* FOR KEY SHARE$/
 
@@ -105,6 +114,7 @@ beforeEach(() => {
   calls = []
   branchLockValues = []
   saleMovements = []
+  adjustBranchDeletedAt = null
 })
 
 describe('deductOrderStockData (pay later, unpaid handover, MP webhook, reopen)', () => {
@@ -147,11 +157,25 @@ describe('adjustInventoryData ("Ajustar stock")', () => {
   it('locks the branch, then the variant, then the stock row, then writes', async () => {
     await adjustInventoryData({ variantId: VARIANT_ID, branchId: BRANCH_ID, delta: 3, userId: 'user-1', reason: 'STOCK_RECEIVED' })
 
-    expect(calls[0]).toMatch(BRANCH_LOCK)
+    expect(calls[0]).toMatch(OPEN_BRANCH_LOCK)
     expect(branchLockValues[0]).toEqual([BRANCH_ID])
     expect(calls[1]).toMatch(VARIANT_LOCK)
     expect(calls[2]).toBe('variantInventory.createMany')
     expect(calls[3]).toMatch(STOCK_LOCK)
     expect(indexOf('inventoryMovement.create')).toBeGreaterThan(3)
+  })
+
+  it('a branch closed since the service checked it: BRANCH_NOT_FOUND, nothing locked after it, nothing written', async () => {
+    adjustBranchDeletedAt = new Date()
+    let error: string | null = null
+    try {
+      await adjustInventoryData({ variantId: VARIANT_ID, branchId: BRANCH_ID, delta: 3, userId: 'user-1', reason: 'STOCK_RECEIVED' })
+    } catch (caught) {
+      error = (caught as Error).message
+    }
+
+    expect(error).toBe(PRODUCT_ERROR_MESSAGES.BRANCH_NOT_FOUND)
+    expect(calls).toHaveLength(1)
+    expect(calls[0]).toMatch(OPEN_BRANCH_LOCK)
   })
 })

@@ -15,6 +15,11 @@
  * deleted product or an archived variant is rejected with
  * BATCH_TARGET_DELETED, and no lot is ever created without a variant.
  *
+ * The branch is read again under its lock (sales-bajo-sale-branch-locks.md):
+ * the service found it open outside the transaction, but a close that
+ * committed in between would leave the lot, and its stock, in a closed branch.
+ * Rejected with BATCH_BRANCH_CLOSED.
+ *
  * No database: `@/features/core` is mocked (mockBarrelExports) and the
  * transaction is a fake that records every call, so nothing here reaches the
  * database in `.env`.
@@ -37,6 +42,7 @@ let calls: string[] = []
 let queryValues: unknown[][] = []
 /** What the transaction sees under lock. */
 let state: {
+  branchRow: { deleted_at: Date | null } | null
   productRow: { deleted_at: Date | null } | null
   variantRow: { id: string; deleted_at: Date | null } | null
   defaultVariantRow: { id: string } | null
@@ -58,6 +64,8 @@ const fakeTx = new Proxy(
           const sql = sqlText(arg)
           calls.push(`$queryRaw: ${sql}`)
           queryValues.push((arg as { values: unknown[] }).values)
+          if (sql.includes('SELECT deleted_at FROM branches')) return state.branchRow ? [state.branchRow] : []
+          if (sql.includes('FROM branches')) return []
           if (sql.includes('FROM products')) return state.productRow ? [state.productRow] : []
           if (sql.includes('FROM product_variants') && sql.includes('LIMIT 1')) {
             return state.defaultVariantRow ? [state.defaultVariantRow] : []
@@ -137,6 +145,7 @@ const PRODUCT_LOCK = /^\$queryRaw: SELECT deleted_at FROM products WHERE id = \?
 const VARIANT_LOCK = /^\$queryRaw: SELECT id, deleted_at FROM product_variants WHERE id = \? AND product_id = \? FOR KEY SHARE$/
 const DEFAULT_VARIANT_LOCK = /^\$queryRaw: SELECT id FROM product_variants WHERE product_id = \? AND deleted_at IS NULL ORDER BY created_at, id LIMIT 1 FOR KEY SHARE$/
 const STOCK_LOCK = /^\$queryRaw: SELECT .* FROM variant_inventory .* FOR UPDATE$/
+const OPEN_BRANCH_LOCK = /^\$queryRaw: SELECT deleted_at FROM branches WHERE id = \? FOR KEY SHARE$/
 const BRANCH_LOCK = /^\$queryRaw: SELECT id FROM branches WHERE id IN \(\?\) ORDER BY id FOR KEY SHARE$/
 const STOCK_ROW_VARIANT_LOCK = /^\$queryRaw: SELECT id FROM product_variants WHERE id = \? FOR KEY SHARE$/
 
@@ -154,6 +163,7 @@ beforeEach(() => {
   queryValues = []
   outsideProductDeletedAt = null
   state = {
+    branchRow: { deleted_at: null },
     productRow: { deleted_at: null },
     variantRow: { id: VARIANT_ID, deleted_at: null },
     defaultVariantRow: { id: DEFAULT_VARIANT_ID },
@@ -164,7 +174,7 @@ describe('createBatchService: product and variant locked before the lot', () => 
   it('locks branch → product → variant → stock row, then creates the lot and moves stock', async () => {
     const batch = await createBatch(VARIANT_ID)
 
-    expect(calls[0]).toMatch(BRANCH_LOCK)
+    expect(calls[0]).toMatch(OPEN_BRANCH_LOCK)
     expect(queryValues[0]).toEqual([BRANCH_ID])
     expect(calls[1]).toMatch(PRODUCT_LOCK)
     expect(queryValues[1]).toEqual([PRODUCT_ID, STORE_ID])
@@ -223,7 +233,7 @@ describe('createBatchService: product and variant locked before the lot', () => 
   it('without a variantId: the oldest live variant, locked, gets the lot', async () => {
     const batch = await createBatch(null)
 
-    expect(calls[0]).toMatch(BRANCH_LOCK)
+    expect(calls[0]).toMatch(OPEN_BRANCH_LOCK)
     expect(calls[1]).toMatch(PRODUCT_LOCK)
     expect(calls[2]).toMatch(DEFAULT_VARIANT_LOCK)
     expect(queryValues[2]).toEqual([PRODUCT_ID])
@@ -237,6 +247,26 @@ describe('createBatchService: product and variant locked before the lot', () => 
 
     expect(error).toBe(PRODUCT_EXPIRY_ERROR_MESSAGES.BATCH_TARGET_DELETED)
     expect(calls).not.toContain('productBatch.create')
+    expect(calls.some(isWrite)).toBe(false)
+  })
+})
+
+describe('createBatchService: the branch, re-read under its lock', () => {
+  it('a branch closed between the read outside and the lock: BATCH_BRANCH_CLOSED, nothing locked after it, nothing written', async () => {
+    state.branchRow = { deleted_at: new Date() }
+    const error = await rejectionOf(createBatch(VARIANT_ID))
+
+    expect(error).toBe(PRODUCT_EXPIRY_ERROR_MESSAGES.BATCH_BRANCH_CLOSED)
+    expect(calls).toHaveLength(1)
+    expect(calls[0]).toMatch(OPEN_BRANCH_LOCK)
+    expect(calls.some(isWrite)).toBe(false)
+  })
+
+  it('a branch row gone: BATCH_BRANCH_CLOSED, nothing written', async () => {
+    state.branchRow = null
+    const error = await rejectionOf(createBatch(VARIANT_ID))
+
+    expect(error).toBe(PRODUCT_EXPIRY_ERROR_MESSAGES.BATCH_BRANCH_CLOSED)
     expect(calls.some(isWrite)).toBe(false)
   })
 })
