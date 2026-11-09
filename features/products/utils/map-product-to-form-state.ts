@@ -190,6 +190,7 @@ export function mapProductToFormState(product: ProductForEdit): CreateProductFor
       allowPromotions: product.allowPromotions,
       tracksExpiry: product.tracksExpiry ?? false,
       initialBatch: null,
+      initialStockBranchId: null,
       digital,
       physical,
     },

@@ -168,6 +168,8 @@ export interface CreateProductConfigurations {
   allowPromotions: boolean;
   tracksExpiry: boolean;
   initialBatch: InitialBatchFormData | null;
+  /** Branch that receives the opening stock typed in the form (create only); null = the main branch. */
+  initialStockBranchId: string | null;
   digital: CreateProductDigitalConfig | null;
   physical: CreateProductPhysicalConfig | null;
 }

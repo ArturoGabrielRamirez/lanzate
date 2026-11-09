@@ -13,7 +13,7 @@ import { prisma } from '@/lib/prisma';
  * within a single database transaction.
  *
  * Opening stock:
- * - products without expiry: `initialStock` at the main branch, plus any explicit
+ * - products without expiry: `initialStock` at `initialStockBranchId` (the main branch when absent), plus any explicit
  *   `inventory` rows;
  * - products that track expiry (A9): only each variant's `initialBatch` — the lote
  *   and the stock of its branch are created together, here, so stock equals
@@ -42,6 +42,21 @@ export async function createFullProductData(
                 where: { id: { in: batchBranchIds }, storeId: input.storeId, deletedAt: null },
             });
             if (liveBranches !== batchBranchIds.length) throw new Error(PRODUCT_ERROR_MESSAGES.BRANCH_NOT_FOUND);
+        }
+
+        // The opening stock typed in the form (no lotes) goes to one branch: the chosen one, which must be a
+        // live branch of this store, or the main one when none was chosen
+        const hasOpeningStock = !tracksExpiry && (input.variants ?? []).some((v) => v.initialStock != null);
+        let stockBranchId: string | null = null;
+        if (hasOpeningStock) {
+            const stockBranch = await tx.branch.findFirst({
+                where: input.initialStockBranchId
+                    ? { id: input.initialStockBranchId, storeId: input.storeId, deletedAt: null }
+                    : { storeId: input.storeId, isMain: true, deletedAt: null },
+                select: { id: true },
+            });
+            if (input.initialStockBranchId && !stockBranch) throw new Error(PRODUCT_ERROR_MESSAGES.BRANCH_NOT_FOUND);
+            stockBranchId = stockBranch?.id ?? null;
         }
 
         // 1. Create the base product
@@ -139,16 +154,13 @@ export async function createFullProductData(
                     continue;
                 }
 
-                // Create inventory for main branch if initialStock provided
+                // Opening stock at the chosen (or main) branch
                 if (variant.initialStock != null) {
-                    const mainBranch = await tx.branch.findFirst({
-                        where: { storeId: input.storeId, isMain: true, deletedAt: null },
-                    });
-                    if (mainBranch) {
+                    if (stockBranchId) {
                         await tx.variantInventory.create({
                             data: {
                                 variantId: createdVariant.id,
-                                branchId: mainBranch.id,
+                                branchId: stockBranchId,
                                 quantity: variant.initialStock,
                                 lowStockThreshold: LOW_STOCK_DEFAULT_THRESHOLD,
                             },

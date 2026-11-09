@@ -221,6 +221,8 @@ export interface UpdateInventoryInput {
 export interface CreateFullProductInput {
   basicInfo: ProductBasicInfoInput;
   storeId: string;
+  /** Branch that receives the variants' `initialStock` (products without expiry). Absent = the main branch. */
+  initialStockBranchId?: string;
   attributes?: AttributeInput[];
   variants?: VariantInput[];
   images?: ImageInput[];
