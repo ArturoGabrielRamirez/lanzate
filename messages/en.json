@@ -4479,6 +4479,7 @@
   "products": {
     "success": {
       "create": "Product created successfully",
+      "createWithBranch": "Product created. Stock loaded at {branch}.",
       "update": "Product updated successfully",
       "delete": "Product deleted successfully",
       "bulkDelete": "Products deleted successfully",
@@ -4652,6 +4653,7 @@
       "lowStock": "Low Stock",
       "outOfStock": "Out of Stock",
       "unlimited": "Unlimited",
+      "branchesOf": "{count} of {total}",
       "alsoUnlimited": "+ {count} unlimited",
       "unitsAvailable": "{count} units available",
       "unitsRemaining": "{count} units remaining"
@@ -5163,6 +5165,7 @@
       "outOfStockTooltip": "Branches with no units available",
       "stockByBranchTitle": "Stock by branch",
       "mainBranchBadge": "Main",
+      "noStockInBranch": "No stock loaded",
       "branchLotsGap": "{stock} u. · batches {lots}",
       "branchLotsGapTooltip": "Stock doesn't match the batches at this branch. Fix it from Expiry Tracking.",
       "lowStockThreshold": "Min. threshold: {threshold} u.",

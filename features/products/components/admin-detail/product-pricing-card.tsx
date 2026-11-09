@@ -76,7 +76,7 @@ export async function ProductPricingCard({
           <StatTile
             icon={<Building2 className="size-5" />}
             label={t('branches')}
-            value={product.branchCount}
+            value={product.hasTrackedStock && product.storeBranchCount > 1 ? tStatus(INVENTORY_STATUS_MESSAGES.BRANCHES_OF, { count: product.branchCount, total: product.storeBranchCount }) : product.branchCount}
             tooltip={
               branchNames.length === 0
                 ? t('branchesNoStock')

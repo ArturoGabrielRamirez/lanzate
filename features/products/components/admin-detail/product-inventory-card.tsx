@@ -30,7 +30,7 @@ export async function ProductInventoryCard({ product }: ProductInventoryCardProp
         <StatTile
           icon={<Building2 className="size-7" />}
           label={t('branches')}
-          value={product.branchCount}
+          value={product.hasTrackedStock && product.storeBranchCount > 1 ? tStatus(INVENTORY_STATUS_MESSAGES.BRANCHES_OF, { count: product.branchCount, total: product.storeBranchCount }) : product.branchCount}
           tooltip={t('branchesTooltip')}
         />
         <StatTile

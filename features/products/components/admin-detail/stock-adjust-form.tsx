@@ -33,7 +33,7 @@ import { getBranchesAction } from "@/features/stores/actions/get-branches.action
  * let a person take out more than there is. The server leaves an inventory movement with the
  * difference and a line in the activity log.
  */
-export function StockAdjustForm({ variant, storeId, onAdjusted, onDone }: StockAdjustFormProps) {
+export function StockAdjustForm({ variant, storeId, initialBranchId, onAdjusted, onDone }: StockAdjustFormProps) {
   const t = useTranslations("products.stockAdjust");
   const tRoot = useTranslations();
   const router = useRouter();
@@ -57,12 +57,13 @@ export function StockAdjustForm({ variant, storeId, onAdjusted, onDone }: StockA
       if (cancelled || result.hasError || !result.payload) return;
       const list = result.payload.data.map((branch) => ({ id: branch.id, name: branch.name, isMain: branch.isMain }));
       setBranches(list);
-      setBranchId((current) => current || (list.find((branch) => branch.isMain) ?? list[0])?.id || "");
+      // The branch the form was opened on (a row of the stock-by-branch section), else the main one
+      setBranchId((current) => current || list.find((branch) => branch.id === initialBranchId)?.id || (list.find((branch) => branch.isMain) ?? list[0])?.id || "");
     });
     return () => {
       cancelled = true;
     };
-  }, [storeId]);
+  }, [storeId, initialBranchId]);
 
   // Units active storefront reservations hold at the selected branch — shown next to the
   // selector so a rejected decrease has an explanation instead of just an error.

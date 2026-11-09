@@ -150,7 +150,7 @@ Responsable: **A** = Arturo con Claude, **H** = Horacio, **A/H** = se acuerda.
 | D9 | Confirmar las decisiones A, B y C del informe `pr-497-merge-dev-report.md` (un solo chip "En revisión", textos del diálogo, filtro "Rechazados") | Horacio | Ya están mergeadas; es para confirmar o corregir |
 | D10 | ~~Empleados y sucursal (R-13)~~ **Resuelta el 2026-11-09: (b)**, tarjeta informativa. Cada empleado rota entre sucursales, así que no se asigna a una | Arturo | Hecho en v0.105.91 |
 | D11 | Sin sucursal principal abierta, ¿el alta de producto falla con un mensaje o crea el producto sin stock (como hoy, sin avisar)? | Arturo + Horacio | Recomendación: fallar con mensaje. Ver hallazgo C de `implicit-branch-2026-11.md` |
-| D12 | ¿Hace falta repartir stock entre sucursales al crear un producto, o alcanza con elegir una y transferir después? | Arturo | Ver hallazgo M. Depende de si es habitual en los clientes iniciales |
+| D12 | ~~Repartir stock entre sucursales al crear~~ **Resuelta el 2026-11-09:** no hace falta. Se elige una sucursal y se suma en la otra después, con la sucursal sin stock a la vista | Arturo | Hecho en v0.105.93 |
 
 ## 7. Para Horacio: qué sumar o evitar
 

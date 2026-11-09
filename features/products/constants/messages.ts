@@ -17,6 +17,7 @@
 export const PRODUCT_SUCCESS_MESSAGES = {
   // Product CRUD
   CREATE: 'products.success.create',
+  CREATE_WITH_BRANCH: 'products.success.createWithBranch',
   UPDATE: 'products.success.update',
   DELETE: 'products.success.delete',
   DUPLICATE: 'products.success.duplicate',
@@ -303,6 +304,7 @@ export const INVENTORY_STATUS_MESSAGES = {
   LOW_STOCK: 'products.inventoryStatus.lowStock',
   OUT_OF_STOCK: 'products.inventoryStatus.outOfStock',
   UNLIMITED: 'products.inventoryStatus.unlimited',
+  BRANCHES_OF: 'products.inventoryStatus.branchesOf',
   ALSO_UNLIMITED: 'products.inventoryStatus.alsoUnlimited',
   UNITS_AVAILABLE: 'products.inventoryStatus.unitsAvailable',
   UNITS_REMAINING: 'products.inventoryStatus.unitsRemaining',
@@ -524,6 +526,7 @@ export const VARIANT_DETAIL_MESSAGES = {
   OUT_OF_STOCK_TOOLTIP: 'products.variantDetail.outOfStockTooltip',
   STOCK_BY_BRANCH_TITLE: 'products.variantDetail.stockByBranchTitle',
   MAIN_BRANCH_BADGE: 'products.variantDetail.mainBranchBadge',
+  NO_STOCK_IN_BRANCH: 'products.variantDetail.noStockInBranch',
   BRANCH_LOTS_GAP: 'products.variantDetail.branchLotsGap',
   BRANCH_LOTS_GAP_TOOLTIP: 'products.variantDetail.branchLotsGapTooltip',
   LOW_STOCK_THRESHOLD: 'products.variantDetail.lowStockThreshold',
