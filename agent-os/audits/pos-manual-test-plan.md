@@ -1464,6 +1464,29 @@ Es una **prueba de humo**: la ventana de un deadlock dura milisegundos y no se r
 
 ---
 
+## Auditoría 2026-10-28 · Bajo "candados de la venta" — Vender mientras se edita, se cambia la principal o se cierra una sucursal
+
+Detalle: `agent-os/audits/sales-bajo-sale-branch-locks.md`.
+
+**Qué se arregló:** la venta (POS y tienda) podía trabarse con "Cambiar sucursal principal"; una venta del POS con retiro en otra sucursal podía trabarse con una transferencia entre esas dos sucursales, y quedar con retiro en una sucursal recién cerrada; cargar un lote o ajustar stock justo mientras se cerraba la sucursal dejaba las unidades en la sucursal cerrada. Ahora la venta toma la tienda y sus sucursales al empezar (ordenadas), y cargar un lote y ajustar stock vuelven a mirar la sucursal adentro de la operación.
+
+Es una **prueba de humo**: las trabas duran milisegundos y no se reproducen a mano, y los rechazos "en el medio" solo salen si las dos cosas caen en el mismo instante (los cubren los tests unitarios). Lo que se prueba es que todo sigue andando y que los mensajes de siempre siguen saliendo.
+
+**Preparación:** dos sucursales (**S1** principal y **S2**, con "Hace retiros" activado). Un producto común ("Taza SL") con 10 en S1 y 10 en S2, y uno con control de vencimientos ("Yogur SL"). El POS abierto en S1 y otra pestaña en la administración de la tienda.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| SL.1 | Vender mientras se cambia la principal | En el POS de S1 armá una venta de 1 "Taza SL". En la otra pestaña, en Sucursales, marcá S2 como principal. Cobrá la venta lo más junto que puedas | Las dos terminan sin error técnico. La venta queda en S1 y S2 es la principal. Volvé a dejar S1 como principal | |
+| SL.2 | Editar la sucursal no espera a la venta | Con el POS de S1 en una venta con envío, cambiá en la otra pestaña el costo de envío de S1 y guardá; después cobrá la venta | Las dos terminan. La venta cobra el envío que vio el cajero (o, si el cambio llegó antes, avisa que cambió el precio, como siempre) | |
+| SL.3 | Venta con retiro en otra sucursal | En el POS de S1 vendé 2 "Taza SL" con "Retiro" en S2 y cobrala | Se crea; el stock baja en **S2** (8) y no en S1. La entrega dice S2 | |
+| SL.4 | Retiro en otra sucursal mientras se transfiere | Armá en el POS de S1 una venta de 1 "Taza SL" con retiro en S2. En la otra pestaña transferí 2 de "Taza SL" de S2 a S1. Confirmá las dos lo más juntas que puedas | Las dos terminan sin error técnico. S2 queda con 1 unidad menos por la venta y 2 menos por la transferencia; S1, con 2 más | |
+| SL.5 | Retiro en una sucursal que ya no hace retiros | Con el POS de S1 en una venta con retiro en S2, desactivá "Hace retiros" en S2 desde la otra pestaña y después cobrá | Rechaza con el mensaje de sucursal de retiro inválida (como antes). Volvé a activar "Hace retiros" | |
+| SL.6 | Cargar un lote en una sucursal recién cerrada | Abrí "Nuevo lote" de "Yogur SL" eligiendo S2 (no guardes). En la otra pestaña cerrá S2 (transferí su stock a S1). Volvé y guardá el lote | Rechaza: si el cierre terminó antes de abrir el diálogo, "Lote no encontrado" (como siempre); si cae en el mismo instante que guardar, "Esta sucursal se cerró: no se le pueden cargar lotes." Ese segundo caso no se reproduce a mano. En ningún caso aparece un lote en S2 | |
+| SL.7 | Ajustar stock en una sucursal recién cerrada | Con una sucursal S3 de prueba con "Taza SL", abrí "Ajustar stock" en S3. Cerrá S3 desde la otra pestaña y después guardá el ajuste | Rechaza con "Sucursal no encontrada." y el stock de S3 no cambia | |
+| SL.8 | Si algo falla | Si alguna de las de arriba muestra un error técnico (no un mensaje de negocio), anotá cuál y el texto | No debería pasar. Si pasa, repetir funciona y no queda nada a medias | |
+
+---
+
 ## Auditoría 2026-10-28 · Bajo "monto máximo y compra de invitado" — Máximo de compra online, login de la tienda y compra sin cuenta
 
 Detalle: `agent-os/audits/sales-bajo-checkout-unused-settings.md`.
