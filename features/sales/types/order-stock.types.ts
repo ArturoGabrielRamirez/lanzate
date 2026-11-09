@@ -35,6 +35,8 @@ export type StockWarning =
   | { code: 'STOCK_SHORT'; productName: string; quantity: number }
   /** Offline replay (M6): units other orders had apartadas that this sale took. */
   | { code: 'RESERVATIONS_UNCOVERED'; productName: string; quantity: number; saleNumbers: string[] }
+  /** Cancel/refund (sales-bajo-archived-variant-stock.md): units of an archived variant that didn't go back to stock. */
+  | { code: 'ARCHIVED_VARIANT_NOT_RESTOCKED'; productName: string; quantity: number }
 
 /** A variant's stock row at one branch. */
 export interface VariantBranchKey {

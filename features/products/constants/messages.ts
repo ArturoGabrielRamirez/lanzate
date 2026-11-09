@@ -156,6 +156,7 @@ export const PRODUCT_ERROR_MESSAGES = {
   // Variants
   VARIANT_CREATE_FAILED: 'products.errors.variantCreateFailed',
   VARIANT_NOT_FOUND: 'products.errors.variantNotFound',
+  VARIANT_ARCHIVED: 'products.errors.variantArchived',
   VARIANT_SKU_EXISTS: 'products.errors.variantSkuExists',
 
   // Attributes

@@ -1,5 +1,3 @@
-import { Prisma } from '@prisma/client';
-
 import type { PrismaTransactionClient } from '@/features/global/types';
 import { PRODUCT_EXPIRY_ERROR_MESSAGES } from '@/features/product-expiry/constants/messages';
 import { getActiveBatchQuantitySumData } from '@/features/product-expiry/data/get-active-batch-quantity-sum.data';
@@ -7,6 +5,7 @@ import { hasUndeclaredStockData } from '@/features/product-expiry/data/has-undec
 import { LOW_STOCK_DEFAULT_THRESHOLD } from '@/features/products/constants';
 import { UNLIMITED_STOCK_MOVEMENT_REASON } from '@/features/products/constants/stock-adjustment.constants';
 import { archiveOrDeleteVariantData } from '@/features/products/data/archive-or-delete-variant.data';
+import { clearVariantStockRowsData } from '@/features/products/data/clear-variant-stock-rows.data';
 import type { UpdateFullProductInput, ProductWithAllRelations } from '@/features/products/types/product.types';
 import { findExistingVariant } from '@/features/products/utils/find-existing-variant';
 import { resolveAttributeDefinition } from '@/features/products/utils/resolve-attribute-definition';
@@ -40,48 +39,6 @@ async function hasUnitsInStockOrLots(
         _sum: { quantity: true },
     });
     return (stock._sum.quantity ?? 0) > 0;
-}
-
-/**
- * "Stock ilimitado" for these variants: their stock rows go, and every row that
- * held units leaves a MANUAL_ADJUSTMENT (UNLIMITED_STOCK) taking it to 0, so the
- * stock history says where those units went. Turning the stock count back on
- * starts from the initial stock typed then, never from old numbers — the same
- * rule for a simple product and for each variant (sales-bajo-restock-untracked.md).
- *
- * The rows are locked first, in (variant_id, branch_id) order like every other
- * stock writer: a sale at the same instant is either counted in the adjustment
- * or waits and finds the variant unlimited.
- */
-async function clearVariantStockRows(
-    tx: PrismaTransactionClient,
-    variantIds: string[],
-    actorUserId: string | null,
-): Promise<void> {
-    if (variantIds.length === 0) return;
-
-    const rows = await tx.$queryRaw<{ variant_id: string; branch_id: string; quantity: number }[]>(Prisma.sql`
-        SELECT variant_id, branch_id, quantity
-        FROM variant_inventory
-        WHERE variant_id IN (${Prisma.join(variantIds)})
-        ORDER BY variant_id, branch_id
-        FOR UPDATE
-    `);
-
-    const withUnits = rows.filter((row) => Number(row.quantity) !== 0);
-    if (withUnits.length > 0) {
-        await tx.inventoryMovement.createMany({
-            data: withUnits.map((row) => ({
-                variantId: row.variant_id,
-                branchId: row.branch_id,
-                type: 'MANUAL_ADJUSTMENT' as const,
-                quantityDelta: -Number(row.quantity),
-                createdByUserId: actorUserId,
-                metadata: { reason: UNLIMITED_STOCK_MOVEMENT_REASON, previousQuantity: Number(row.quantity), newQuantity: 0 },
-            })),
-        });
-    }
-    await tx.variantInventory.deleteMany({ where: { variantId: { in: variantIds } } });
 }
 
 /**
@@ -319,7 +276,7 @@ export async function updateFullProductData(
                         if (stockFromLotsOnly && await hasUnitsInStockOrLots(tx, { variantId })) {
                             throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.UNLIMITED_STOCK_WITH_LOTS);
                         }
-                        await clearVariantStockRows(tx, [variantId], actorUserId);
+                        await clearVariantStockRowsData(tx, [variantId], actorUserId, UNLIMITED_STOCK_MOVEMENT_REASON);
                     }
                 } else if (stockFromLotsOnly || stockWrite === 'keep') {
                     // Untouched: an expiry product's stock only ever comes from lotes, and an
@@ -375,11 +332,11 @@ export async function updateFullProductData(
 
             // Variants that existed before this save but weren't matched above
             // — the merchant removed them from the form. archiveOrDeleteVariantData
-            // archives (soft-delete) or blocks depending on order history —
+            // archives (soft-delete, stock to 0) or blocks depending on order history —
             // shared with the standalone "Eliminar" action, see its own docstring.
             for (const existing of existingVariants) {
                 if (matchedExistingIds.has(existing.id)) continue;
-                await archiveOrDeleteVariantData(tx, existing.id);
+                await archiveOrDeleteVariantData(tx, existing.id, actorUserId);
             }
         }
 
@@ -389,7 +346,7 @@ export async function updateFullProductData(
         if (input.basicInfo?.trackInventory === false) {
             const all = await tx.productVariant.findMany({ where: { productId }, select: { id: true } });
             await tx.productVariant.updateMany({ where: { productId }, data: { trackInventory: false } });
-            await clearVariantStockRows(tx, all.map((v) => v.id), actorUserId);
+            await clearVariantStockRowsData(tx, all.map((v) => v.id), actorUserId, UNLIMITED_STOCK_MOVEMENT_REASON);
         }
 
         // 4. Replace images if provided — persist crop coordinates when present

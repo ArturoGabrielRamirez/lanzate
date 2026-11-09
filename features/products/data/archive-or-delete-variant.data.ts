@@ -2,6 +2,8 @@ import { Prisma } from '@prisma/client';
 
 import type { PrismaTransactionClient } from '@/features/global/types';
 import { PRODUCT_ERROR_MESSAGES } from '@/features/products/constants/messages';
+import { VARIANT_ARCHIVED_MOVEMENT_REASON } from '@/features/products/constants/stock-adjustment.constants';
+import { clearVariantStockRowsData } from '@/features/products/data/clear-variant-stock-rows.data';
 
 /**
  * Removes a variant from a product: archives it (soft-delete via `deletedAt`)
@@ -25,6 +27,15 @@ import { PRODUCT_ERROR_MESSAGES } from '@/features/products/constants/messages';
  * variant), so the `Restrict` on consumptions can't fire. On archive they stay,
  * still pointing at the archived variant.
  *
+ * On archive its stock goes to 0: every stock row with units leaves a
+ * MANUAL_ADJUSTMENT (`VARIANT_ARCHIVED`) and the rows go. An archived variant
+ * isn't in the product, the POS or the store, so those units could never be
+ * sold, yet they kept counting in the branch's stock (and, in an expiry
+ * product, showed up as stock without a lot). Refunding or cancelling one of
+ * its old sales doesn't put them back either (restockOrderInventoryData) —
+ * see agent-os/audits/sales-bajo-archived-variant-stock.md. On a hard delete
+ * the rows go in cascade with the variant.
+ *
  * Locks the variant row (`FOR UPDATE`) before reading anything: a batch being
  * created at the same moment takes `FOR KEY SHARE` on the variant through its
  * FK, so it either waits and then fails the FK (variant gone) or lands first
@@ -38,7 +49,8 @@ import { PRODUCT_ERROR_MESSAGES } from '@/features/products/constants/messages';
  */
 export async function archiveOrDeleteVariantData(
     tx: PrismaTransactionClient,
-    variantId: string
+    variantId: string,
+    actorUserId: string | null = null,
 ): Promise<'deleted' | 'archived'> {
     await tx.$executeRaw(Prisma.sql`SELECT 1 FROM product_variants WHERE id = ${variantId} FOR UPDATE`);
 
@@ -70,6 +82,7 @@ export async function archiveOrDeleteVariantData(
         select: { id: true },
     });
     if (anyOrderItem) {
+        await clearVariantStockRowsData(tx, [variantId], actorUserId, VARIANT_ARCHIVED_MOVEMENT_REASON);
         await tx.productVariant.update({
             where: { id: variantId },
             data: { deletedAt: new Date() },

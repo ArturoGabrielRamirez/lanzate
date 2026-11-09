@@ -7,6 +7,8 @@ import { ORDER_ERROR_MESSAGES } from '@/features/sales/constants/messages'
 import { applyVariantInventoryDeltasData } from '@/features/sales/data/apply-variant-inventory-deltas.data'
 import { lockVariantInventoriesData } from '@/features/sales/data/lock-variant-inventories.data'
 import type { RestockOrderInventoryInput } from '@/features/sales/types'
+import type { StockWarning } from '@/features/sales/types/order-stock.types'
+import { createOrderEventData } from '@/features/sales/utils/create-order-event-data'
 import { PosOrderError } from '@/features/sales/utils/pos-order-error'
 import { variantBranchKey } from '@/features/sales/utils/variant-branch-key'
 
@@ -28,6 +30,13 @@ type Tx = PrismaTransactionClient | PrismaClient
  * - Products that track expiry: units go back to the lots they came from
  *   (restockBatchInventory, negative BatchConsumption rows), so stock keeps
  *   matching SUM(lots).
+ *
+ * - A variant archived since ("Eliminar variante" on a variant with sales) gets
+ *   nothing back: archiving took its stock to 0 and it can't be sold, so the
+ *   units would sit there forever. The order gets a stock note instead
+ *   (ARCHIVED_VARIANT_NOT_RESTOCKED, NOTE_ADDED event) — the same rule for
+ *   cancelling, the panel refund and Mercado Pago's (which can't fail: the
+ *   money is already back). sales-bajo-archived-variant-stock.md.
  *
  * Orders from before point 11 have SALE_DEDUCT movements without orderItemId;
  * their per-variant total is spread over the order's items of that variant.
@@ -91,12 +100,19 @@ export async function restockOrderInventoryData(
     }
   }
 
-  const variantIds = Array.from(new Set(candidateItems.map((item) => item.variantId)))
+  const variantIds = Array.from(new Set(candidateItems.map((item) => item.variantId))).sort()
+  // FOR KEY SHARE: an archive at the same instant (FOR UPDATE on the variant)
+  // either commits first and is seen below, or waits for this restock and then
+  // takes these units to 0 with its own adjustment. Doesn't block edits or sales.
+  await tx.$executeRaw(Prisma.sql`SELECT 1 FROM product_variants WHERE id IN (${Prisma.join(variantIds)}) ORDER BY id FOR KEY SHARE`)
   const variants = await tx.productVariant.findMany({
     where: { id: { in: variantIds } },
     include: { product: { select: { trackInventory: true, tracksExpiry: true } } },
   })
   const variantById = new Map(variants.map((v) => [v.id, v]))
+
+  // Lines of an archived variant that had something left to put back
+  const skippedArchived: { orderItemId: string; quantity: number }[] = []
 
   // What each item puts back, in variant order (the lock order every stock writer uses)
   const restocks = [...candidateItems]
@@ -113,8 +129,15 @@ export async function restockOrderInventoryData(
       const remaining = Math.min(item.quantity, deducted.quantity - (restockedByItem.get(item.orderItemId) ?? 0))
       if (remaining <= 0) return []
 
+      if (variant.deletedAt) {
+        skippedArchived.push({ orderItemId: item.orderItemId, quantity: remaining })
+        return []
+      }
+
       return [{ item, branchId: deducted.branchId, archivedBranchId: null as string | null, remaining, tracksExpiry: variant.product.tracksExpiry }]
     })
+
+  await noteArchivedVariantsNotRestocked(tx, orderId, createdByUserId, skippedArchived)
 
   if (restocks.length === 0) return
 
@@ -169,5 +192,41 @@ export async function restockOrderInventoryData(
       orderRefundId,
       createdByUserId,
     })),
+  })
+}
+
+/**
+ * The stock note on the order for the lines of archived variants that didn't
+ * go back to stock (shown in "Avisos de stock de esta venta").
+ */
+async function noteArchivedVariantsNotRestocked(
+  tx: Tx,
+  orderId: string,
+  createdByUserId: string | null,
+  skipped: { orderItemId: string; quantity: number }[],
+): Promise<void> {
+  if (skipped.length === 0) return
+
+  const orderItems = await tx.orderItem.findMany({
+    where: { id: { in: skipped.map((s) => s.orderItemId) } },
+    select: { id: true, productNameSnapshot: true, variantNameSnapshot: true },
+  })
+  const nameById = new Map(orderItems.map((i) => [
+    i.id,
+    i.variantNameSnapshot ? `${i.productNameSnapshot} (${i.variantNameSnapshot})` : i.productNameSnapshot,
+  ]))
+
+  const stockWarnings: StockWarning[] = skipped.map(({ orderItemId, quantity }) => ({
+    code: 'ARCHIVED_VARIANT_NOT_RESTOCKED',
+    productName: nameById.get(orderItemId) ?? '',
+    quantity,
+  }))
+
+  await tx.orderEvent.create({
+    data: createOrderEventData(orderId, createdByUserId, {
+      eventType: 'NOTE_ADDED',
+      message: 'Units of an archived variant were not returned to stock.',
+      metadata: { stockWarnings },
+    }),
   })
 }

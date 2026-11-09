@@ -100,6 +100,7 @@ export const getVariantAdminDetailData = cache(async function getVariantAdminDet
       value: av.attributeValue.value,
     })),
     isLastVariant: variant.product._count.variants === 1,
+    isArchived: variant.deletedAt !== null,
     product: {
       id: variant.product.id,
       name: variant.product.name,

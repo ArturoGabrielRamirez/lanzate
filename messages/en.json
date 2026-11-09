@@ -926,6 +926,7 @@
       "notReopenable": "This order can't be reopened: it isn't cancelled anymore.",
       "reopenStockDeducted": "This order's stock was already deducted: it can't be reopened. Register the payment as a new sale instead.",
       "reopenHandedOver": "Some goods from this order were already picked up or delivered: it can't be reopened.",
+      "reopenVariantArchived": "This order can't be reopened: {product} no longer exists (the variant was deleted). Register the payment as a new sale instead.",
       "depositDecisionRequired": "This order has ${amount} charged in person: choose whether to give it back or keep it.",
       "depositKeptReasonRequired": "Say why the store is keeping the deposit.",
       "cancelNeedsRefundPermission": "Cancelling an order with money charged in person also needs the Process refunds permission.",
@@ -1584,7 +1585,7 @@
       "editVariant": "Edit variant",
       "deleteVariant": "Delete variant",
       "deleteVariantTitle": "Delete variant?",
-      "deleteVariantDescription": "This action cannot be undone. The variant and all its inventory will be permanently deleted.",
+      "deleteVariantDescription": "This action cannot be undone. If the variant was never sold, it's deleted with all its inventory. If it has sales, it's archived: it no longer shows in the product, the POS or the store, and its stock goes to 0. Its sales still show it.",
       "variantDeleted": "Variant deleted successfully",
       "transferStock": "Transfer Stock",
       "editCover": "Edit cover"
@@ -2780,7 +2781,8 @@
           "expiredTaken": "{product}: {count, plural, one {# unit was} other {# units were}} taken from expired lots.",
           "batchesShort": "{product}: lots were short by {count, plural, one {# unit} other {# units}}. Stock was deducted anyway: review the lots.",
           "stockShort": "{product}: {count, plural, one {# unit was} other {# units were}} missing from stock when charged or handed over. Review the inventory.",
-          "reservationsUncovered": "{product}: {count, plural, one {# unit set aside} other {# units set aside}} for {orders} {count, plural, one {was} other {were}} used when handing it over. Those orders are now short: review the stock."
+          "reservationsUncovered": "{product}: {count, plural, one {# unit set aside} other {# units set aside}} for {orders} {count, plural, one {was} other {were}} used when handing it over. Those orders are now short: review the stock.",
+          "archivedVariantNotRestocked": "{product}: {count, plural, one {# unit was} other {# units were}} not returned to stock because the variant was deleted."
         }
       }
     },
@@ -4542,6 +4544,7 @@
       "singlePrimaryImage": "A product can only have one primary image",
       "variantCreateFailed": "Failed to create variant",
       "variantNotFound": "Variant not found",
+      "variantArchived": "This variant was deleted: its stock can't be adjusted or transferred.",
       "variantSkuExists": "A variant with this SKU already exists",
       "attributeCreateFailed": "Failed to create attribute",
       "attributeNotFound": "Attribute not found",
@@ -5115,7 +5118,7 @@
       "viewProductButton": "View product",
       "deleteButton": "Delete variant",
       "deleteConfirmTitle": "Delete variant?",
-      "deleteConfirmDescription": "This action cannot be undone. The variant and all its inventory will be permanently deleted.",
+      "deleteConfirmDescription": "This action cannot be undone. If the variant was never sold, it's deleted with all its inventory. If it has sales, it's archived: it no longer shows in the product, the POS or the store, and its stock goes to 0. Its sales still show it.",
       "deleteCancel": "Cancel",
       "deleteConfirmAction": "Delete",
       "lastVariantTitle": "Convert to simple product?",

@@ -162,6 +162,8 @@ export type AdminVariantDetail = {
   /** Whether its stock is counted; false = unlimited (see isStockTracked). */
   isStockTracked: boolean;
   isLastVariant: boolean;
+  /** Archived ("Eliminar variante" with sales): the page still opens, but its stock can't change. */
+  isArchived: boolean;
 
   // Physical
   weight: number | null;

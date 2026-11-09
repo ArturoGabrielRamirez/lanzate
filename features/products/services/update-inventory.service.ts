@@ -39,7 +39,7 @@ export async function updateInventoryService(
     }),
     prisma.productVariant.findUnique({
       where: { id: input.variantId },
-      select: { product: { select: { tracksExpiry: true } } },
+      select: { deletedAt: true, product: { select: { tracksExpiry: true } } },
     }),
   ]);
 
@@ -49,6 +49,11 @@ export async function updateInventoryService(
 
   if (branch.storeId !== storeId) {
     throw new Error(PRODUCT_ERROR_MESSAGES.BRANCH_NOT_FOUND);
+  }
+
+  // Archived ("Eliminar variante" with sales): its stock went to 0 and stays there
+  if (variant?.deletedAt) {
+    throw new Error(PRODUCT_ERROR_MESSAGES.VARIANT_ARCHIVED);
   }
 
   if (variant?.product.tracksExpiry) {

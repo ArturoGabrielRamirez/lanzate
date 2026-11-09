@@ -119,8 +119,8 @@ export function VariantDetailActionsCard({
             }
           />
         )}
-        {/* An unlimited variant has no stock to move */}
-        {canManageStock && variant.isStockTracked && (
+        {/* An unlimited variant has no stock to move; an archived one keeps it at 0 */}
+        {canManageStock && variant.isStockTracked && !variant.isArchived && (
           <TransferStockDialog
             context={{ type: "variant", variantId: variant.id, variantLabel: variant.sku }}
             storeId={product.storeId}
@@ -132,7 +132,7 @@ export function VariantDetailActionsCard({
           />
         )}
         {/* Lotes-tracked stock moves through "Cargar lote", never a direct adjustment */}
-        {canManageStock && !product.tracksExpiry && variant.isStockTracked && (
+        {canManageStock && !product.tracksExpiry && variant.isStockTracked && !variant.isArchived && (
           <PopoverDrawer
             title={t("products.stockAdjust.title")}
             trigger={

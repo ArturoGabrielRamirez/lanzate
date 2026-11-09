@@ -44,6 +44,22 @@ async function lockAndValidateBranches(
 }
 
 /**
+ * Re-checks, inside the transaction, that the variant isn't archived, and
+ * holds it (FOR KEY SHARE) so an archive at the same instant waits for the
+ * transfer and then takes both branches' units to 0 with its own adjustment
+ * (sales-bajo-archived-variant-stock.md). Taken before the stock rows, the
+ * same variant → stock order the archive uses. Doesn't block edits or sales.
+ */
+async function lockLiveVariant(tx: PrismaTransactionClient, variantId: string): Promise<void> {
+  const live = await tx.$queryRaw<{ id: string }[]>(
+    Prisma.sql`SELECT id FROM product_variants WHERE id = ${variantId} AND deleted_at IS NULL FOR KEY SHARE`
+  );
+  if (live.length === 0) {
+    throw new Error(PRODUCT_ERROR_MESSAGES.VARIANT_ARCHIVED);
+  }
+}
+
+/**
  * Locks the two variant_inventory rows involved in the transfer, FOR UPDATE,
  * always in branchId-sorted order — never in source/destination order — so
  * two concurrent transfers of the same variant between the same pair of
@@ -153,6 +169,7 @@ export async function transferInventoryData(input: TransferInventoryDataInput) {
 
   return await prisma.$transaction(async (tx) => {
     await lockAndValidateBranches(tx, sourceBranchId, destinationBranchId);
+    await lockLiveVariant(tx, variantId);
     await lockVariantInventoryRows(tx, variantId, sourceBranchId, destinationBranchId);
 
     const currentSource = await tx.variantInventory.findUnique({
@@ -261,6 +278,7 @@ export async function transferInventoryWithBatchesData(
     // variant_inventory lock to serialize concurrent batch consumption
     // instead of taking its own lock on ProductBatch.
     await lockAndValidateBranches(tx, sourceBranchId, destinationBranchId);
+    await lockLiveVariant(tx, variantId);
     await lockVariantInventoryRows(tx, variantId, sourceBranchId, destinationBranchId);
 
     const activeBatches = await tx.productBatch.findMany({

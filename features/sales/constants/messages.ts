@@ -46,6 +46,7 @@ export const ORDER_ERROR_MESSAGES = {
   NOT_REOPENABLE: 'errors.order.notReopenable',
   REOPEN_STOCK_DEDUCTED: 'errors.order.reopenStockDeducted',
   REOPEN_HANDED_OVER: 'errors.order.reopenHandedOver',
+  REOPEN_VARIANT_ARCHIVED: 'errors.order.reopenVariantArchived',
   DEPOSIT_DECISION_REQUIRED: 'errors.order.depositDecisionRequired',
   DEPOSIT_KEPT_REASON_REQUIRED: 'errors.order.depositKeptReasonRequired',
   CANCEL_NEEDS_REFUND_PERMISSION: 'errors.order.cancelNeedsRefundPermission',

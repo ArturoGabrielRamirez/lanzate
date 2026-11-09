@@ -8,6 +8,8 @@ import { isStockTracked } from '@/features/products/utils/is-stock-tracked';
  * Business logic of a stock adjustment: units in or out of a branch.
  * - The branch and the variant have to belong to the store the user is allowed in (the caller
  *   verified the permission with requireStoreAccessForAction).
+ * - An archived variant ("Eliminar variante" with sales) took its stock to 0 and can't be sold:
+ *   its stock doesn't change anymore (sales-bajo-archived-variant-stock.md).
  * - A variant that does not count its stock (unlimited) has no quantity to adjust.
  * - A product with expiry tracking moves its stock only through batches, otherwise the stock and
  *   the sum of its batches would diverge (same rule as updateInventoryService).
@@ -24,6 +26,9 @@ export async function adjustInventoryService(
   }
   if (!variant || variant.product.storeId !== storeId) {
     throw new Error(PRODUCT_ERROR_MESSAGES.VARIANT_NOT_FOUND);
+  }
+  if (variant.deletedAt) {
+    throw new Error(PRODUCT_ERROR_MESSAGES.VARIANT_ARCHIVED);
   }
   if (variant.product.tracksExpiry) {
     throw new Error(PRODUCT_ERROR_MESSAGES.STOCK_MANAGED_BY_EXPIRY);

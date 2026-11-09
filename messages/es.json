@@ -930,6 +930,7 @@
       "notReopenable": "Este pedido no se puede reactivar: ya no está cancelado.",
       "reopenStockDeducted": "A este pedido ya se le descontó el stock: no se puede reactivar. Registrá el pago como una venta nueva.",
       "reopenHandedOver": "Algunos productos de este pedido ya se retiraron o entregaron: no se puede reactivar.",
+      "reopenVariantArchived": "No se puede reactivar este pedido: {product} ya no existe (la variante fue eliminada). Registrá el pago como una venta nueva.",
       "depositDecisionRequired": "Este pedido tiene ${amount} cobrados en el local: elegí si se devuelven o la tienda se los queda.",
       "depositKeptReasonRequired": "Contá por qué la tienda se queda con la seña.",
       "cancelNeedsRefundPermission": "Para cancelar un pedido con plata cobrada en el local hace falta también el permiso de Procesar reembolsos.",
@@ -1588,7 +1589,7 @@
       "editVariant": "Editar variante",
       "deleteVariant": "Eliminar variante",
       "deleteVariantTitle": "¿Eliminar variante?",
-      "deleteVariantDescription": "Esta acción no se puede deshacer. La variante y todo su inventario serán eliminados permanentemente.",
+      "deleteVariantDescription": "Esta acción no se puede deshacer. Si la variante nunca se vendió, se elimina con todo su inventario. Si tiene ventas, se archiva: deja de aparecer en el producto, el POS y la tienda, y su stock pasa a 0. Sus ventas la siguen mostrando.",
       "variantDeleted": "Variante eliminada correctamente",
       "transferStock": "Transferir stock",
       "editCover": "Editar portada"
@@ -2789,7 +2790,8 @@
           "expiredTaken": "{product}: se {count, plural, one {descontó # unidad} other {descontaron # unidades}} de lotes vencidos.",
           "batchesShort": "{product}: los lotes no alcanzaron por {count, plural, one {# unidad} other {# unidades}}. Se descontó igual del stock: revisá los lotes.",
           "stockShort": "{product}: {count, plural, one {faltó # unidad} other {faltaron # unidades}} de stock al cobrar o entregar. Revisá el inventario.",
-          "reservationsUncovered": "{product}: se {count, plural, one {usó # unidad apartada} other {usaron # unidades apartadas}} por {orders} al entregar. A esos pedidos les falta mercadería: revisá el stock."
+          "reservationsUncovered": "{product}: se {count, plural, one {usó # unidad apartada} other {usaron # unidades apartadas}} por {orders} al entregar. A esos pedidos les falta mercadería: revisá el stock.",
+          "archivedVariantNotRestocked": "{product}: {count, plural, one {# unidad no volvió} other {# unidades no volvieron}} al stock porque la variante fue eliminada."
         }
       }
     },
@@ -4552,6 +4554,7 @@
       "singlePrimaryImage": "Un producto solo puede tener una imagen principal",
       "variantCreateFailed": "Error al crear la variante",
       "variantNotFound": "Variante no encontrada",
+      "variantArchived": "Esta variante fue eliminada: no se puede ajustar ni transferir su stock.",
       "variantSkuExists": "Ya existe una variante con este SKU",
       "attributeCreateFailed": "Error al crear el atributo",
       "attributeNotFound": "Atributo no encontrado",
@@ -5125,7 +5128,7 @@
       "viewProductButton": "Ver producto",
       "deleteButton": "Eliminar variante",
       "deleteConfirmTitle": "¿Eliminar variante?",
-      "deleteConfirmDescription": "Esta acción no se puede deshacer. La variante y todo su inventario serán eliminados permanentemente.",
+      "deleteConfirmDescription": "Esta acción no se puede deshacer. Si la variante nunca se vendió, se elimina con todo su inventario. Si tiene ventas, se archiva: deja de aparecer en el producto, el POS y la tienda, y su stock pasa a 0. Sus ventas la siguen mostrando.",
       "deleteCancel": "Cancelar",
       "deleteConfirmAction": "Eliminar",
       "lastVariantTitle": "¿Convertir a producto simple?",
