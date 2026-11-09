@@ -1,0 +1,182 @@
+/**
+ * archiveOrDeleteProductData — unit tests (no database).
+ *
+ * "Eliminar producto" on a product with sales archives it
+ * (agent-os/audits/sales-bajo-archived-variant-stock.md, decision 4):
+ * - an order in progress (QUOTE/OPEN) or batches with units, a supplier claim
+ *   or a PENDING report block it, like archiving a variant;
+ * - otherwise every variant's stock goes to 0 (PRODUCT_DELETED adjustment per
+ *   row with units), the rows go, and the product is archived;
+ * - never sold: hard delete, the stock is left to the cascade;
+ * - the product's variants are locked before anything is read.
+ *
+ * The function receives `tx`, so each test hands it a hand-built fake that
+ * records every call in order.
+ */
+
+import { describe, expect, it } from 'bun:test';
+
+import type { PrismaTransactionClient } from '@/features/global/types';
+import { PRODUCT_ERROR_MESSAGES } from '@/features/products/constants/messages';
+import { archiveOrDeleteProductData } from '@/features/products/data/archive-or-delete-product.data';
+
+const PRODUCT_ID = 'product-1';
+
+interface FakeOptions {
+  anyOrder?: boolean;
+  pendingOrder?: boolean;
+  blockingBatch?: boolean;
+  stockRows?: Array<{ variant_id: string; branch_id: string; quantity: number }>;
+}
+
+interface Call {
+  name: string;
+  args: unknown;
+}
+
+function buildFakeTx({ anyOrder = false, pendingOrder = false, blockingBatch = false, stockRows = [] }: FakeOptions) {
+  const calls: Call[] = [];
+  const record = (name: string, args: unknown) => calls.push({ name, args });
+
+  const tx = {
+    $queryRaw: async (...args: unknown[]) => {
+      const [sql] = args as [{ sql: string }];
+      if (sql.sql.includes('FROM product_variants')) {
+        record('$queryRaw(variants)', args);
+        return [{ id: 'variant-a' }, { id: 'variant-b' }];
+      }
+      record('$queryRaw(stock)', args);
+      return stockRows;
+    },
+    orderItem: {
+      findFirst: async (args: { where: { order?: unknown } }) => {
+        const isPending = args.where.order !== undefined;
+        record(isPending ? 'orderItem.findFirst(pending)' : 'orderItem.findFirst(any)', args);
+        if (isPending) return pendingOrder ? { id: 'item-pending' } : null;
+        return anyOrder ? { id: 'item-any' } : null;
+      },
+    },
+    productBatch: {
+      findFirst: async (args: unknown) => {
+        record('productBatch.findFirst', args);
+        return blockingBatch ? { id: 'batch-1' } : null;
+      },
+    },
+    inventoryMovement: {
+      createMany: async (args: unknown) => {
+        record('inventoryMovement.createMany', args);
+        return { count: 1 };
+      },
+    },
+    variantInventory: {
+      deleteMany: async (args: unknown) => {
+        record('variantInventory.deleteMany', args);
+        return { count: stockRows.length };
+      },
+    },
+    product: {
+      update: async (args: unknown) => {
+        record('product.update', args);
+        return { id: PRODUCT_ID };
+      },
+      delete: async (args: unknown) => {
+        record('product.delete', args);
+        return { id: PRODUCT_ID };
+      },
+    },
+  };
+
+  return { tx: tx as unknown as PrismaTransactionClient, calls };
+}
+
+async function rejectionOf(promise: Promise<unknown>): Promise<Error | null> {
+  try {
+    await promise;
+    return null;
+  } catch (error) {
+    return error as Error;
+  }
+}
+
+const names = (calls: Call[]) => calls.map((c) => c.name);
+const WRITES = ['inventoryMovement.createMany', 'variantInventory.deleteMany', 'product.update', 'product.delete'];
+
+describe('archiveOrDeleteProductData', () => {
+  it('locks the product variants (FOR UPDATE, by id) before any read', async () => {
+    const { tx, calls } = buildFakeTx({});
+    await archiveOrDeleteProductData(tx, PRODUCT_ID);
+
+    expect(calls[0].name).toBe('$queryRaw(variants)');
+    const [sql] = calls[0].args as [{ sql: string; values: unknown[] }];
+    expect(sql.sql).toContain('ORDER BY id FOR UPDATE');
+    expect(sql.values).toEqual([PRODUCT_ID]);
+  });
+
+  it('never sold: hard delete, the stock is left to the cascade', async () => {
+    const { tx, calls } = buildFakeTx({ stockRows: [{ variant_id: 'variant-a', branch_id: 'b1', quantity: 4 }] });
+    const result = await archiveOrDeleteProductData(tx, PRODUCT_ID);
+
+    expect(result).toBe('deleted');
+    expect(calls.filter((c) => WRITES.includes(c.name))).toEqual([
+      { name: 'product.delete', args: { where: { id: PRODUCT_ID } } },
+    ]);
+  });
+
+  it('with sales and an order in progress: PRODUCT_DELETE_HAS_PENDING_ORDERS, nothing written', async () => {
+    const { tx, calls } = buildFakeTx({ anyOrder: true, pendingOrder: true });
+    const error = await rejectionOf(archiveOrDeleteProductData(tx, PRODUCT_ID));
+
+    expect(error?.message).toBe(PRODUCT_ERROR_MESSAGES.PRODUCT_DELETE_HAS_PENDING_ORDERS);
+    expect(names(calls).some((n) => WRITES.includes(n))).toBe(false);
+  });
+
+  it('with sales and batches with units, a claim or a pending report: PRODUCT_DELETE_HAS_ACTIVE_BATCHES', async () => {
+    const { tx, calls } = buildFakeTx({ anyOrder: true, blockingBatch: true });
+    const error = await rejectionOf(archiveOrDeleteProductData(tx, PRODUCT_ID));
+
+    expect(error?.message).toBe(PRODUCT_ERROR_MESSAGES.PRODUCT_DELETE_HAS_ACTIVE_BATCHES);
+    expect(names(calls).some((n) => WRITES.includes(n))).toBe(false);
+    expect(calls.find((c) => c.name === 'productBatch.findFirst')?.args).toEqual({
+      where: {
+        productId: PRODUCT_ID,
+        OR: [
+          { quantity: { gt: 0 } },
+          { holdStatus: { not: null } },
+          { adjustments: { some: { status: 'PENDING' } } },
+        ],
+      },
+      select: { id: true },
+    });
+  });
+
+  it('with sales and nothing blocking: every variant stock to 0 (PRODUCT_DELETED), rows removed, then archived', async () => {
+    const { tx, calls } = buildFakeTx({
+      anyOrder: true,
+      stockRows: [
+        { variant_id: 'variant-a', branch_id: 'b1', quantity: 3 },
+        { variant_id: 'variant-b', branch_id: 'b1', quantity: 0 },
+      ],
+    });
+    const result = await archiveOrDeleteProductData(tx, PRODUCT_ID, 'user-1');
+
+    expect(result).toBe('archived');
+    const stockLock = calls.find((c) => c.name === '$queryRaw(stock)');
+    const [sql] = stockLock?.args as [{ sql: string; values: unknown[] }];
+    expect(sql.values).toEqual(['variant-a', 'variant-b']);
+
+    const writes = calls.filter((c) => WRITES.includes(c.name));
+    expect(writes.map((w) => w.name)).toEqual(['inventoryMovement.createMany', 'variantInventory.deleteMany', 'product.update']);
+    expect(writes[0].args).toEqual({
+      data: [{
+        variantId: 'variant-a',
+        branchId: 'b1',
+        type: 'MANUAL_ADJUSTMENT',
+        quantityDelta: -3,
+        createdByUserId: 'user-1',
+        metadata: { reason: 'PRODUCT_DELETED', previousQuantity: 3, newQuantity: 0 },
+      }],
+    });
+    expect(writes[1].args).toEqual({ where: { variantId: { in: ['variant-a', 'variant-b'] } } });
+    expect(writes[2].args).toEqual({ where: { id: PRODUCT_ID }, data: { status: 'ARCHIVED' } });
+  });
+});
