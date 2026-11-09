@@ -28,11 +28,12 @@ import type { CropCoords } from '@/features/global/types/media.types';
 import { formatCurrency } from '@/features/global/utils/format-currency';
 import { deleteProductAction } from '@/features/products/actions/delete-product.action';
 import { duplicateProductAction } from '@/features/products/actions/duplicate-product.action';
+import { LockedEditPencil } from '@/features/products/components/admin-detail/locked-edit-pencil';
 import { VariantPriceInlineEdit } from '@/features/products/components/admin-detail/variant-price-inline-edit';
 import { VariantStockAdjust } from '@/features/products/components/admin-detail/variant-stock-adjust';
 import { EditProductForm } from '@/features/products/components/edit-form/edit-product-form';
 import { TransferStockDialog } from '@/features/products/components/inventory/transfer-stock-dialog';
-import { INVENTORY_STATUS_MESSAGES, PRODUCT_CARD_ROW_MESSAGES, PRODUCT_ERROR_MESSAGES, PRODUCT_ROW_GRID_CLASSNAME, PRODUCT_STATUS_MESSAGES, PRODUCT_SUCCESS_MESSAGES } from '@/features/products/constants';
+import { INVENTORY_STATUS_MESSAGES, PRODUCT_CARD_ROW_MESSAGES, PRODUCT_ERROR_MESSAGES, PRODUCT_FORM_STEPS, PRODUCT_ROW_GRID_CLASSNAME, PRODUCT_STATUS_MESSAGES, PRODUCT_SUCCESS_MESSAGES } from '@/features/products/constants';
 import type { ProductCardRowProps } from '@/features/products/types';
 import { isStockTracked } from '@/features/products/utils/is-stock-tracked';
 import { toStockAdjustVariant } from '@/features/products/utils/to-stock-adjust-variant';
@@ -164,6 +165,27 @@ export function ProductCardRow({
     });
   };
 
+  // A product with variants shows a "from" price and a sum of stock: they are not edited here but in each
+  // variant, so the grey pencil says so and leads to the variants step of the form (to whoever can edit)
+  const variantsPencil = (kind: 'price' | 'stock') => (
+    <LockedEditPencil
+      title={t(kind === 'price' ? 'products.lockedEdit.variantsPriceTitle' : 'products.lockedEdit.variantsStockTitle')}
+      description={t(kind === 'price' ? 'products.lockedEdit.variantsPriceDescription' : 'products.lockedEdit.variantsStockDescription')}
+      action={
+        canEdit
+          ? {
+              label: t('products.lockedEdit.goToVariants'),
+              productId: product.id,
+              storeId,
+              subdomain,
+              canManageStock,
+              section: PRODUCT_FORM_STEPS.OPTIONS_VARIANTS,
+            }
+          : undefined
+      }
+    />
+  );
+
   const stockSummary =
     inventoryStatus === null ? (
       <span className="text-sm text-muted-foreground">{t(INVENTORY_STATUS_MESSAGES.UNLIMITED)}</span>
@@ -214,8 +236,9 @@ export function ProductCardRow({
                 <VariantPriceInlineEdit variantId={simpleVariant.id} storeId={storeId} price={Number(simpleVariant.price)} canEdit={canEdit} explainLocked />
               </span>
             ) : (
-              <span className="shrink-0 text-sm font-semibold whitespace-nowrap">
-                {startingPrice > 0 ? formatCurrency(startingPrice) : '—'}
+              <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap">
+                <span className="text-sm font-semibold">{startingPrice > 0 ? formatCurrency(startingPrice) : '—'}</span>
+                {variantsPencil('price')}
               </span>
             )
           }
@@ -249,7 +272,10 @@ export function ProductCardRow({
               {stockSummary}
             </VariantStockAdjust>
           ) : (
-            stockSummary
+            <span className="inline-flex items-center gap-1">
+              {stockSummary}
+              {variantsPencil('stock')}
+            </span>
           )}
         </BaseCardContent>
 
@@ -484,7 +510,10 @@ export function ProductCardRow({
                           <span>{isUnlimitedStock ? t(INVENTORY_STATUS_MESSAGES.UNLIMITED) : `${totalStock} uds.`}</span>
                         </VariantStockAdjust>
                       ) : (
-                        isUnlimitedStock ? t(INVENTORY_STATUS_MESSAGES.UNLIMITED) : `${totalStock} uds.`
+                        <span className="inline-flex items-center gap-1">
+                          {isUnlimitedStock ? t(INVENTORY_STATUS_MESSAGES.UNLIMITED) : `${totalStock} uds.`}
+                          {variantsPencil('stock')}
+                        </span>
                       )}
                     </div>
                   </div>
