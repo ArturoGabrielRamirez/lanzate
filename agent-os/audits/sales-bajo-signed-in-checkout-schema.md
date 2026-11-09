@@ -120,7 +120,7 @@ Las acciones, el servicio, la transacción y la pantalla no cambian. No hay migr
 
 - La entrega digital de verdad: que el servidor mire `Product.isDigital` y arme una entrega `DIGITAL` (sola o junto a la física), con el link en el perfil y por email. Diseño decidido en [`sales-digital-delivery-design.md`](sales-digital-delivery-design.md); es el trabajo que sigue.
 - Sacar `DIGITAL` de `OrderCreationInput.fulfillmentType` o de las ramas de `create-order-fulfillments.data.ts` y `resolve-fulfillment-state.ts`.
-- Traducir los mensajes de yup del esquema de la tienda o `DELIVERY_ADDRESS_REQUIRED` (faltante ya anotado en el bajo de traducciones de `ORDER_VALIDATION_MESSAGES`).
+- Traducir los mensajes de yup del esquema de la tienda o `DELIVERY_ADDRESS_REQUIRED` (faltante ya anotado en el bajo de traducciones de `ORDER_VALIDATION_MESSAGES`; traducido el 2026-11-09).
 - El bajo "una sesión vencida en el checkout no pasa al modo invitado" (se hace después).
 - `allowGuestCheckout` y `maximumOrderAmount` (`sales-bajo-checkout-unused-settings.md`).
 

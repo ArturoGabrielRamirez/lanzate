@@ -1378,6 +1378,17 @@ El POS suma de a una unidad, así que los topes (10.000 unidades en una línea, 
 | OL.1 | Venta normal sin cambios | En el POS, vendé 3 unidades de "Producto L", y hacé también una seña | Las dos se crean como siempre | |
 | OL.2 | El carrito de la tienda sigue igual | En la tienda, sumá unidades de un producto hasta el tope | El botón "+" se frena en 99, como antes, y el pedido se crea | |
 
+## Auditoría 2026-10-28 · Bajo "traducciones de ventas" — Los rechazos del POS dicen el motivo
+
+Detalle: `agent-os/audits/sales-full-audit-2026-10-28.md`, bajos de "Órdenes y stock".
+
+**Qué se arregló:** 15 mensajes de validación de la venta del POS (cantidad, precio, sucursal, productos, dirección de envío, monto de cada pago…) y los de "sesión cerrada" y "no encontrado" no tenían traducción: se veía "Ocurrió un error inesperado". La mayoría no se pueden provocar desde la pantalla (el POS no deja mandar esos datos mal); los cubre `__tests__/features/sales/sales-messages-i18n.test.ts`.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| TR.1 | Sesión cerrada | Con el POS abierto y un producto en el carrito, cerrá sesión en otra pestaña. Volvé al POS y confirmá la venta | El aviso dice "Iniciá sesión para continuar." (o la venta queda en la cola sin conexión para reintentar), no "Ocurrió un error inesperado" | |
+| TR.2 | En inglés | Repetí TR.1 con el panel en inglés | El aviso dice "Sign in to continue." | |
+
 ## Auditoría 2026-10-28 · Bajo "deadlock entre aprobar un lote y vender" — Aprobar un reporte mientras se vende
 
 Detalle: `agent-os/audits/sales-bajo-batch-approval-deadlock.md`.

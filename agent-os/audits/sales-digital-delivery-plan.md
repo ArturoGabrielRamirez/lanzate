@@ -218,7 +218,7 @@ Todo en `createOrderTransaction` y lo que llama, así vale para el POS (también
 
 - **Unitarios:** `resolveDigitalFile`, `planOrderFulfillments`, envío sobre el subtotal físico, regla de cantidad, armado de la URL.
 - **Base de datos** (`*.dbtest.ts`, corren con `bun run test:db`): se libera al cobrar por cada camino (POS pagado, agregar pago, Mercado Pago, cambiar medio); grants idempotentes; dos descargas a la vez con una sola disponible (solo una pasa); revocar al cancelar y al devolver; "Hacer disponible" a mano crea grants.
-- **Traducciones:** claves nuevas en `messages/es.json` (y `en.json` si la tienda lo usa). Ojo: `errors` tiene dos bloques `"order"` y el segundo pisa al primero (bajo pendiente de la auditoría); poner las claves nuevas en el segundo, o arreglar eso primero.
+- **Traducciones:** claves nuevas en `messages/es.json` (y `en.json` si la tienda lo usa). *(Corregido 2026-11-09: `errors` tiene un solo bloque `"order"`; el otro es `success.order`. Las claves de error van en `errors.order`.)*
 - **Prueba manual:** sección nueva **DG** en `pos-manual-test-plan.md` (tienda solo digital, mixto, invitado, POS con y sin email, Mercado Pago, límite agotado, revocar, reenviar, link desde un cliente de correo).
 - **Auditoría:** en `sales-full-audit-2026-10-28.md`, la línea "Lo que sigue" del bajo del esquema con sesión apunta a este plan; actualizar el diseño con el estado.
 

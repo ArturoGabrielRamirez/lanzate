@@ -37,7 +37,7 @@ Cualquiera que llame a la acción directamente se saltea el navegador. Qué pued
 - **Ventas offline:** `posOrderSchema` también valida las ventas que suben de la cola offline. Si una venta cobrada en el mostrador supera el límite, el servidor la rechaza y `classifySyncError` la manda a "Requiere revisión" (`errors.order.*`), donde solo se puede descartar. Por eso el límite del POS tiene que ser holgado: nunca tiene que frenar una venta real.
 - **Líneas repetidas:** la tienda junta en una línea la misma variante; el POS también. El servidor suma por variante antes de validar el stock (M1). Con un tope por línea y otro de líneas, el total por variante queda acotado igual.
 - **El total:** hoy no hay ninguna validación del total contra el máximo de la columna.
-- **Encontrado de paso (fuera de alcance):** varias claves de `ORDER_VALIDATION_MESSAGES` no tienen traducción en `messages/es.json` (`quantityMin`, `quantityInteger`, `priceMax`, `itemsRequired` y otras), y `es.json` tiene dos bloques `"order"` dentro de `errors`. Las claves nuevas de este bajo se agregan bien, pero las viejas quedan para otro bajo.
+- **Encontrado de paso (fuera de alcance):** varias claves de `ORDER_VALIDATION_MESSAGES` no tienen traducción en `messages/es.json` (`quantityMin`, `quantityInteger`, `priceMax`, `itemsRequired` y otras), y `es.json` tiene dos bloques `"order"` dentro de `errors`. Las claves nuevas de este bajo se agregan bien, pero las viejas quedan para otro bajo. *(2026-11-09: hecho; los bloques duplicados no existían, el segundo `"order"` está en `success`. Ver la auditoría, "Órdenes y stock".)*
 
 ## Decisiones (confirmadas el 2026-11-07: las tres recomendadas)
 
@@ -89,7 +89,7 @@ No hay migración ni cambios de pantalla: los carritos ya están por debajo de l
 
 ## Fuera de alcance
 
-- Las traducciones que faltan en `ORDER_VALIDATION_MESSAGES` y el bloque `errors.order` duplicado en `es.json`.
+- Las traducciones que faltan en `ORDER_VALIDATION_MESSAGES` y el bloque `errors.order` duplicado en `es.json`. *(Hecho 2026-11-09; no había bloque duplicado.)*
 - Limitar el tamaño de otros campos libres (notas, direcciones).
 
 ---
