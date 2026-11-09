@@ -59,6 +59,10 @@ export function mapFormStateToUpdateInput(values: CreateProductFormState): Updat
           price: variants.simpleVariant.price ?? 0,
           barcode: variants.simpleVariant.barcode || undefined,
           initialStock: variants.simpleVariant.stock != null ? Number(variants.simpleVariant.stock) : undefined,
+          // The simple variant counts its stock exactly when the product does. Without the flag the
+          // save never cleared its stock rows going to "stock ilimitado" (a variant only does it when
+          // it arrives as `false`), and the old quantity came back when the product counted again.
+          trackInventory: configurations.trackInventory,
         },
       ];
 

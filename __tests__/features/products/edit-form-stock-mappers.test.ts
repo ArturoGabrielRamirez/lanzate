@@ -93,3 +93,24 @@ describe('mapFormStateToUpdateInput — simple product stock', () => {
     expect(variant.initialStock).toBe(6)
   })
 })
+
+describe('mapFormStateToUpdateInput — simple product stock mode', () => {
+  // The save only clears the stock rows of a variant that arrives with `trackInventory: false`.
+  // The simple variant used to arrive without the flag, so turning the product to "stock
+  // ilimitado" left its rows (and their quantity) behind, and turning it back brought the old
+  // number back.
+  it('sends the variant as not counted when the product is turned to unlimited stock', () => {
+    const state = mapProductToFormState(simpleProduct(8))
+    state.configurations.trackInventory = false
+
+    const [variant] = mapFormStateToUpdateInput(state).variants!
+
+    expect(variant.trackInventory).toBe(false)
+  })
+
+  it('sends the variant as counted while the product counts its stock', () => {
+    const [variant] = mapFormStateToUpdateInput(mapProductToFormState(simpleProduct(8))).variants!
+
+    expect(variant.trackInventory).toBe(true)
+  })
+})
