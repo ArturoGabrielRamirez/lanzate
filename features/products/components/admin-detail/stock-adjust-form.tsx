@@ -78,6 +78,10 @@ export function StockAdjustForm({ variant, storeId, onAdjusted, onDone }: StockA
   }, [variant.id, branchId, storeId]);
 
   const current = variant.inventory.find((row) => row.branchId === branchId)?.quantity ?? 0;
+  // The figure above is the stock of the SELECTED branch: with several branches the line says which one, and
+  // the total of all of them, so 200 here next to a 400 in the table is not read as a mismatch
+  const branchName = branches.find((branch) => branch.id === branchId)?.name;
+  const totalAllBranches = variant.inventory.reduce((sum, row) => sum + row.quantity, 0);
   const amount = unitsText === "" ? 0 : Math.min(Number(unitsText), INVENTORY_ADJUST_MAX_UNITS);
   const tooMany = mode === "subtract" && amount > current;
   const result = mode === "add" ? current + amount : current - amount;
@@ -185,7 +189,9 @@ export function StockAdjustForm({ variant, storeId, onAdjusted, onDone }: StockA
         ) : amount > 0 ? (
           t("result", { current, result })
         ) : (
-          t("current", { count: current })
+          branchName && branches.length > 1
+            ? t("currentAtBranch", { branch: branchName, count: current, total: totalAllBranches })
+            : t("current", { count: current })
         )}
       </p>
 
