@@ -8,7 +8,8 @@
  * on something nobody can sell. Without a variantId and with no live variant
  * it even created a lot with no variant at all.
  *
- * Now, inside the transaction and before anything else: the product
+ * Now, inside the transaction: the branch FOR KEY SHARE (first, like every
+ * stock writer — sales-bajo-stock-lock-order.md), then the product
  * FOR KEY SHARE, then the variant FOR KEY SHARE, then the stock row, then the
  * lot — the same order as deleting a product or archiving a variant. A
  * deleted product or an archived variant is rejected with
@@ -136,6 +137,8 @@ const PRODUCT_LOCK = /^\$queryRaw: SELECT deleted_at FROM products WHERE id = \?
 const VARIANT_LOCK = /^\$queryRaw: SELECT id, deleted_at FROM product_variants WHERE id = \? AND product_id = \? FOR KEY SHARE$/
 const DEFAULT_VARIANT_LOCK = /^\$queryRaw: SELECT id FROM product_variants WHERE product_id = \? AND deleted_at IS NULL ORDER BY created_at, id LIMIT 1 FOR KEY SHARE$/
 const STOCK_LOCK = /^\$queryRaw: SELECT .* FROM variant_inventory .* FOR UPDATE$/
+const BRANCH_LOCK = /^\$queryRaw: SELECT id FROM branches WHERE id IN \(\?\) ORDER BY id FOR KEY SHARE$/
+const STOCK_ROW_VARIANT_LOCK = /^\$queryRaw: SELECT id FROM product_variants WHERE id = \? FOR KEY SHARE$/
 
 function isWrite(call: string): boolean {
   return (
@@ -158,16 +161,21 @@ beforeEach(() => {
 })
 
 describe('createBatchService: product and variant locked before the lot', () => {
-  it('locks product → variant → stock row, then creates the lot and moves stock', async () => {
+  it('locks branch → product → variant → stock row, then creates the lot and moves stock', async () => {
     const batch = await createBatch(VARIANT_ID)
 
-    expect(calls[0]).toMatch(PRODUCT_LOCK)
-    expect(queryValues[0]).toEqual([PRODUCT_ID, STORE_ID])
-    expect(calls[1]).toMatch(VARIANT_LOCK)
-    expect(queryValues[1]).toEqual([VARIANT_ID, PRODUCT_ID])
-    expect(calls[2]).toBe('variantInventory.createMany')
-    expect(calls[3]).toMatch(STOCK_LOCK)
-    expect(calls[4]).toBe('productBatch.create')
+    expect(calls[0]).toMatch(BRANCH_LOCK)
+    expect(queryValues[0]).toEqual([BRANCH_ID])
+    expect(calls[1]).toMatch(PRODUCT_LOCK)
+    expect(queryValues[1]).toEqual([PRODUCT_ID, STORE_ID])
+    expect(calls[2]).toMatch(VARIANT_LOCK)
+    expect(queryValues[2]).toEqual([VARIANT_ID, PRODUCT_ID])
+    // lockBatchStockRowData takes the branch and the variant again (already held: no wait)
+    expect(calls[3]).toMatch(BRANCH_LOCK)
+    expect(calls[4]).toMatch(STOCK_ROW_VARIANT_LOCK)
+    expect(calls[5]).toBe('variantInventory.createMany')
+    expect(calls[6]).toMatch(STOCK_LOCK)
+    expect(calls[7]).toBe('productBatch.create')
     expect(calls).toContain('inventoryMovement.create')
     expect(batch.variantId).toBe(VARIANT_ID)
   })
@@ -215,10 +223,11 @@ describe('createBatchService: product and variant locked before the lot', () => 
   it('without a variantId: the oldest live variant, locked, gets the lot', async () => {
     const batch = await createBatch(null)
 
-    expect(calls[0]).toMatch(PRODUCT_LOCK)
-    expect(calls[1]).toMatch(DEFAULT_VARIANT_LOCK)
-    expect(queryValues[1]).toEqual([PRODUCT_ID])
-    expect(calls[3]).toMatch(STOCK_LOCK)
+    expect(calls[0]).toMatch(BRANCH_LOCK)
+    expect(calls[1]).toMatch(PRODUCT_LOCK)
+    expect(calls[2]).toMatch(DEFAULT_VARIANT_LOCK)
+    expect(queryValues[2]).toEqual([PRODUCT_ID])
+    expect(calls[6]).toMatch(STOCK_LOCK)
     expect(batch.variantId).toBe(DEFAULT_VARIANT_ID)
   })
 

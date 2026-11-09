@@ -53,6 +53,11 @@ function buildFakeTx({ pendingOrder = false, anyOrder = false, blockingBatch = f
       return 1;
     },
     $queryRaw: async (...args: unknown[]) => {
+      const [sql] = args as [{ sql: string }];
+      if (sql.sql.includes('FROM branches')) {
+        record('$queryRaw(branches)', args);
+        return [];
+      }
       record('$queryRaw', args);
       return stockRows;
     },
@@ -123,12 +128,19 @@ const WRITES = [
 ];
 
 describe('archiveOrDeleteVariantData', () => {
-  it('locks the variant row before any read', async () => {
+  it("locks every branch of the variant's store (FOR KEY SHARE, by id), then the variant row, before any read", async () => {
     const { tx, calls } = buildFakeTx({});
     await archiveOrDeleteVariantData(tx, VARIANT_ID);
 
-    expect(calls[0].name).toBe('$executeRaw');
-    const [sql] = calls[0].args as [{ sql: string; values: unknown[] }];
+    // sales-bajo-stock-lock-order.md: branch → variant → stock, like every stock writer
+    expect(calls[0].name).toBe('$queryRaw(branches)');
+    const [branches] = calls[0].args as [{ sql: string; values: unknown[] }];
+    expect(branches.sql).toContain('FROM branches b WHERE b.store_id = (SELECT p.store_id FROM product_variants v');
+    expect(branches.sql).toContain('ORDER BY b.id FOR KEY SHARE OF b');
+    expect(branches.values).toEqual([VARIANT_ID]);
+
+    expect(calls[1].name).toBe('$executeRaw');
+    const [sql] = calls[1].args as [{ sql: string; values: unknown[] }];
     expect(sql.sql).toContain('FROM product_variants');
     expect(sql.sql).toContain('FOR UPDATE');
     expect(sql.values).toEqual([VARIANT_ID]);

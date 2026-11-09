@@ -19,12 +19,17 @@ interface Call {
 }
 
 const calls: Call[] = [];
+let releasedReservations: Array<{ id: string; variantId: string; branchId: string; quantity: number }> = [];
 let archivedLine: { productNameSnapshot: string; variantNameSnapshot: string | null } | null = null;
 
 const tx = {
   $executeRaw: async (...args: unknown[]) => {
     calls.push({ name: '$executeRaw', args });
     return 1;
+  },
+  $queryRaw: async (...args: unknown[]) => {
+    calls.push({ name: '$queryRaw', args });
+    return [];
   },
   order: {
     findFirst: async () => ({ channel: 'POS', lifecycleStatus: 'CANCELLED', paymentStatus: 'UNPAID', selectedPaymentMethod: null }),
@@ -39,7 +44,7 @@ const tx = {
   inventoryReservation: {
     findMany: async () => {
       calls.push({ name: 'inventoryReservation.findMany', args: null });
-      return [];
+      return releasedReservations;
     },
   },
 };
@@ -66,6 +71,7 @@ async function rejectionOf(promise: Promise<unknown>): Promise<Error | null> {
 
 beforeEach(() => {
   calls.length = 0;
+  releasedReservations = [];
   archivedLine = null;
 });
 
@@ -78,7 +84,28 @@ describe('reopenCancelledOrderService — archived variant', () => {
     expect(error).toBeInstanceOf(PosOrderError);
     expect(error?.message).toBe(ORDER_ERROR_MESSAGES.REOPEN_VARIANT_ARCHIVED);
     expect((error as InstanceType<typeof PosOrderError>).messageValues).toEqual({ product: 'Remera (Rojo / M)' });
-    expect(calls.map((c) => c.name)).not.toContain('inventoryReservation.findMany');
+    // Read (for their branches, sales-bajo-stock-lock-order.md) but never held again
+    expect(calls.map((c) => c.name)).not.toContain('inventoryReservation.updateMany');
+  });
+
+  it("locks the reservations' branches (FOR KEY SHARE, by id) before the variants", async () => {
+    releasedReservations = [
+      { id: 'r-1', variantId: 'variant-a', branchId: 'branch-2', quantity: 1 },
+      { id: 'r-2', variantId: 'variant-b', branchId: 'branch-1', quantity: 1 },
+      { id: 'r-3', variantId: 'variant-b', branchId: 'branch-2', quantity: 1 },
+    ];
+    archivedLine = { productNameSnapshot: 'Taza', variantNameSnapshot: null };
+
+    await rejectionOf(reopenCancelledOrderService('order-1', 'store-1', 'user-1'));
+
+    const branchLockIndex = calls.findIndex((c) => c.name === '$queryRaw');
+    const variantLockIndex = calls.findIndex((c) => c.name === '$executeRaw');
+    expect(branchLockIndex).toBeGreaterThanOrEqual(0);
+    expect(branchLockIndex).toBeLessThan(variantLockIndex);
+    const [sql] = calls[branchLockIndex].args as [{ sql: string; values: unknown[] }];
+    expect(sql.sql).toContain('FROM branches');
+    expect(sql.sql).toContain('ORDER BY id FOR KEY SHARE');
+    expect(sql.values).toEqual(['branch-1', 'branch-2']);
   });
 
   it('holds the order variants FOR KEY SHARE, sorted and deduplicated, before checking', async () => {

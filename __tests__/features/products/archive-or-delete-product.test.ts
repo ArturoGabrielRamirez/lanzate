@@ -47,6 +47,10 @@ function buildFakeTx({ alreadyDeleted = false, anyOrder = false, pendingOrder = 
   const tx = {
     $queryRaw: async (...args: unknown[]) => {
       const [sql] = args as [{ sql: string }];
+      if (sql.sql.includes('FROM branches')) {
+        record('$queryRaw(branches)', args);
+        return [];
+      }
       if (sql.sql.includes('FROM products')) {
         record('$queryRaw(product)', args);
         return [{ deleted_at: alreadyDeleted ? new Date() : null }];
@@ -116,16 +120,22 @@ const names = (calls: Call[]) => calls.map((c) => c.name);
 const WRITES = ['inventoryMovement.createMany', 'variantInventory.deleteMany', 'archiveVariants', 'product.update', 'product.delete'];
 
 describe('archiveOrDeleteProductData', () => {
-  it('locks the product row, then its variants (FOR UPDATE, by id), before any read', async () => {
+  it("locks the store's branches (FOR KEY SHARE), the product row, then its variants (FOR UPDATE, by id), before any read", async () => {
     const { tx, calls } = buildFakeTx({});
     await archiveOrDeleteProductData(tx, PRODUCT_ID);
 
-    expect(calls[0].name).toBe('$queryRaw(product)');
-    const [productSql] = calls[0].args as [{ sql: string; values: unknown[] }];
+    // sales-bajo-stock-lock-order.md: branch → product → variant → stock, like every stock writer
+    expect(calls[0].name).toBe('$queryRaw(branches)');
+    const [branchesSql] = calls[0].args as [{ sql: string; values: unknown[] }];
+    expect(branchesSql.sql).toContain('FROM branches b WHERE b.store_id = (SELECT p.store_id FROM products p WHERE p.id = ?)');
+    expect(branchesSql.sql).toContain('ORDER BY b.id FOR KEY SHARE OF b');
+    expect(branchesSql.values).toEqual([PRODUCT_ID]);
+    expect(calls[1].name).toBe('$queryRaw(product)');
+    const [productSql] = calls[1].args as [{ sql: string; values: unknown[] }];
     expect(productSql.sql).toContain('FOR UPDATE');
     expect(productSql.values).toEqual([PRODUCT_ID]);
-    expect(calls[1].name).toBe('$queryRaw(variants)');
-    const [sql] = calls[1].args as [{ sql: string; values: unknown[] }];
+    expect(calls[2].name).toBe('$queryRaw(variants)');
+    const [sql] = calls[2].args as [{ sql: string; values: unknown[] }];
     expect(sql.sql).toContain('ORDER BY id FOR UPDATE');
     expect(sql.values).toEqual([PRODUCT_ID]);
   });
