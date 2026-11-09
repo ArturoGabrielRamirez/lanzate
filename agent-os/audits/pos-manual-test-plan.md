@@ -1308,6 +1308,10 @@ Detalle: `agent-os/audits/sales-bajo-archived-variant-stock.md`.
 | VA.6 | Sin ventas, como antes | Eliminá una variante que nunca se vendió | Se elimina con todo su inventario, como siempre | |
 | VA.7 | Reactivar un pedido de una variante eliminada | Con el pedido cancelado de A, eliminá A (se archiva). Después, en el pedido, tocá "Reactivar pedido" | Sale "No se puede reactivar este pedido: … ya no existe (la variante fue eliminada)…", no "sin stock". El pedido sigue cancelado | |
 | VA.8 | El detalle de una variante eliminada no ajusta ni transfiere | Abrí el detalle de B por su dirección (o desde el link de un lote en Vencimientos, si tenía) | La página abre, pero no muestra "Ajustar stock" ni "Transferir" | |
+| VA.9 | Eliminar un producto con ventas pone su stock en 0 | Producto **sin** vencimiento, con una venta completada y stock en dos sucursales. En su ficha, "Eliminar producto" | Desaparece de la lista. En la ficha de las sucursales, el stock de todas sus variantes dejó de contar. Si lo buscás con el filtro "Archivados" y lo activás, vuelve con stock 0 | |
+| VA.10 | Con un pedido en curso no se elimina | Producto con una seña o un pedido de la tienda sin cobrar. "Eliminar producto" | Sale "No se puede eliminar este producto: todavía tiene un pedido en curso…". Nada cambia | |
+| VA.11 | Con lotes con unidades no se elimina | Producto **con** vencimiento, con una venta y un lote con unidades. "Eliminar producto" | Sale "No se puede eliminar este producto: tiene lotes con unidades o en revisión…". Dalo de baja (como en VL.2) y repetí: se elimina | |
+| VA.12 | Archivar desde el estado no toca el stock | En otro producto con stock, cambiá el estado a "Archivado" desde "Editar producto" (o el selector de estado). Después volvé a "Activo" | El stock sigue igual en todo momento | |
 
 ## Auditoría 2026-10-28 · Bajo "límites de cantidad y de líneas" — El servidor pone techo a cada venta
 

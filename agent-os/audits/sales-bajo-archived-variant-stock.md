@@ -1,6 +1,6 @@
 # Bajo (Órdenes y stock): archivar una variante con ventas deja su stock sin lotes inmóvil
 
-**Estado: implementado (2026-11-09), salvo "archivar un producto entero con stock", que espera una decisión (ver decisión 4).** Decisiones confirmadas (2026-11-09): poner el stock en 0 al archivar con el texto nuevo del diálogo (1a); no reponer y avisar (2a); migración de datos (3a); y sumar al arreglo los tres casos de "Fuera de alcance" (4).
+**Estado: implementado (2026-11-09).** El producto archivado por "Eliminar producto" se hizo el mismo día con la opción (a) de la decisión 4; queda abierta una sola pregunta, qué pasa al cancelar o devolver una venta de un producto eliminado así (ver "Pendiente" en la decisión 4). Decisiones confirmadas (2026-11-09): poner el stock en 0 al archivar con el texto nuevo del diálogo (1a); no reponer y avisar (2a); migración de datos (3a); y sumar al arreglo los tres casos de "Fuera de alcance" (4).
 
 Auditoría: `sales-full-audit-2026-10-28.md`, sección "⚪ Bajos (resumen)" → "Órdenes y stock", línea `:1027`: *"⏳ Hallazgo (2026-11-07, al cerrar el bajo de lotes huérfanos): archivar una variante con ventas que todavía tiene stock sin lotes (`VariantInventory` con unidades) lo deja inmóvil: la variante archivada no aparece en el POS ni en la tienda. Mismo síntoma que los lotes, sin lotes de por medio."*
 
@@ -86,7 +86,13 @@ El usuario sumó los tres casos que el plan dejaba fuera:
     - **(a)** Solo en "Eliminar producto" cuando termina archivando (lo que el diálogo promete como "eliminado permanentemente"), con los mismos bloqueos que la variante (pedido en curso, lotes con unidades o en revisión). Las acciones masivas de estado y el selector no tocan el stock. Para la eliminación masiva hay que decidir qué pasa si uno de los productos bloquea (rechazar todo o saltear ese).
     - **(b)** En todo archivado, aceptando que activar de nuevo un producto lo deja en 0.
     - **(c)** No poner en 0; en cambio, que el resumen y "más stock" de la sucursal no cuenten productos archivados (el stock vuelve si se activa).
-  - Recomendación: **(a)**, con la eliminación masiva salteando el producto que bloquea y diciendo cuántos no se pudieron eliminar. Hasta decidir, queda como ⏳ en la auditoría.
+  - Recomendación: **(a)**, con la eliminación masiva salteando el producto que bloquea y diciendo cuántos no se pudieron eliminar.
+  - **Confirmado (2026-11-09): (a).** Implementado en `archive-or-delete-product.data.ts` (ver "Lo que cambió al implementar").
+  - **Pendiente (2026-11-09): cancelar o devolver una venta de un producto eliminado (archivado).** Sus variantes siguen vivas (solo el producto queda `ARCHIVED`), así que la regla de la variante archivada no aplica: la devolución repone stock en el producto archivado. Un producto eliminado y uno archivado desde el selector tienen el mismo estado y no hay cómo distinguirlos. Opciones:
+    - **(A)** Dejarlo así: esas unidades vuelven al producto archivado; si se reactiva desde el filtro "Archivados", aparecen. Mientras tanto suman en el stock de la sucursal. Sin código.
+    - **(B)** No reponer (y avisar) en **todo** producto `ARCHIVED`: también uno archivado desde el selector perdería esas unidades si después se reactiva.
+    - **(C)** Al eliminar, archivar también sus variantes (`deletedAt`): todas las reglas de la variante (no reponer, ajustar, transferir, reactivar) aplican solas. Pero el producto queda en el filtro "Archivados" sin variantes, y reactivarlo daría un producto sin variantes: habría que esconder esos productos del filtro o impedir reactivarlos.
+    - Ajustar, transferir y reactivar un pedido de un producto eliminado siguen permitidos hoy (sus variantes no están archivadas), igual que con un producto archivado desde el selector; con (C) quedarían rechazados.
 
 ## Auditoría contra el código
 
@@ -202,7 +208,7 @@ El usuario sumó los tres casos que el plan dejaba fuera:
 ## Fuera de alcance
 
 - ~~"Ajustar stock" y "Transferir" sobre una variante archivada~~ y ~~reabrir un pedido cancelado de una variante archivada~~: sumados al arreglo (decisión 4).
-- **Archivar un producto entero con stock**: sumado al arreglo, pero sin implementar hasta decidir cómo (decisión 4).
+- **Archivar un producto entero con stock**: sumado al arreglo; hecho solo para "Eliminar producto" con ventas (decisión 4, opción a). Cambiar el estado a "Archivado" no toca el stock, a propósito. Queda pendiente qué pasa al devolver una venta de un producto eliminado (decisión 4, "Pendiente").
 - **El detalle de una variante archivada se sigue abriendo** (`get-variant-admin-detail.data.ts:13`). Solo se esconden "Ajustar stock" y "Transferir"; no muestra que la variante está eliminada.
 - **Filtrar `deletedAt` en el resumen de sucursal, "más stock" y desfases.** Con las filas borradas al archivar no hace falta; filtrar escondería en vez de resolver.
 - **Avisar en el diálogo de devolución** qué líneas no van a volver al stock. El aviso queda en el pedido.
@@ -228,3 +234,10 @@ El usuario sumó los tres casos que el plan dejaba fuera:
   - El `.dbtest.ts` **no** se amplió: sin `TEST_DATABASE_URL` no se puede correr, y los unitarios cubren la forma de cada escritura.
   - `refund-cancelled-order.test.ts` y `cancel-order-concurrency.test.ts` no cargan con bun (`vi.mock`), igual que antes de este cambio; ya anotado en la auditoría.
 - **Manual:** sección VA de `pos-manual-test-plan.md`, con casos para ajustar, transferir y reabrir además de los del plan.
+- **Decisión 4, producto (2026-11-09, opción (a)):**
+  - Nuevo `features/products/data/archive-or-delete-product.data.ts` (`archiveOrDeleteProductData`), espejo del de la variante: bloquea las variantes del producto (`FOR UPDATE`, por id); sin ventas, borra el producto como antes (cascada); con ventas, rechaza con `PRODUCT_DELETE_HAS_PENDING_ORDERS` (pedido `QUOTE`/`OPEN`) o `PRODUCT_DELETE_HAS_ACTIVE_BATCHES` (lotes con unidades, reclamo o reporte pendiente), y si no, pone en 0 el stock de todas las variantes con un ajuste por fila con motivo **`PRODUCT_DELETED`** (constante `PRODUCT_DELETED_MOVEMENT_REASON`; se eligió un motivo propio para que el historial diga "se eliminó el producto" y no "se eliminó la variante") y archiva.
+  - `deleteProductService` ya no intenta el `delete` y atrapa el `P2003`: mira si hay ventas dentro de la transacción. Recibe `actorUserId` (las dos acciones pasan `dbUser.id`).
+  - `bulkDeleteProductsService`: cada producto en su transacción; los bloqueados se saltean y se cuentan (`{ count, skipped }`). La acción masiva devuelve `products.success.bulkDeletePartial` ("Se eliminaron N productos. M no se pudieron eliminar: tienen un pedido en curso o lotes con unidades o en revisión.") cuando hubo salteados. Hoy **ninguna pantalla** llama a `bulkUpdateProductsAction`: el cambio es del servidor. Se borró `bulkDeleteProductsData` (archivaba sin mirar nada y quedó sin uso).
+  - El selector de estado y "Archivar" masivo (`bulkUpdateProductStatusData`) no cambiaron: no tocan el stock.
+  - Tests: nuevo `__tests__/features/products/archive-or-delete-product.test.ts` (5 casos) y `__tests__/features/products/services/bulk-delete-products.service.test.ts` (3 casos). Siguen pasando `product-card-row.test.tsx` y `variant-card-row.test.tsx`.
+  - Manual: VA.9 a VA.12.
