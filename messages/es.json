@@ -5255,7 +5255,7 @@
       "close": "Cerrar",
       "startCounting": "Ir a editar y contar stock",
       "stockUnlimitedTitle": "Stock ilimitado",
-      "stockUnlimitedDescription": "Este stock es ilimitado: no lleva cantidad, por eso no se puede sumar ni restar. Para empezar a contarlo, activá el control de stock en el formulario del producto.",
+      "stockUnlimitedDescription": "Este stock es ilimitado: no lleva cantidad, por eso no se puede sumar ni restar. Para empezar a contarlo, en el campo Stock del formulario apagá el botón del infinito (∞) y cargá la cantidad.",
       "stockNoPermissionTitle": "No podés ajustar el stock",
       "stockNoPermissionDescription": "Tu rol no tiene permiso para manejar el stock. Pedile al dueño de la tienda que te lo habilite.",
       "priceNoPermissionTitle": "No podés editar el precio",

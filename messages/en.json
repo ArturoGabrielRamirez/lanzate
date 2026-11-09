@@ -5245,7 +5245,7 @@
       "close": "Close",
       "startCounting": "Go to edit and count stock",
       "stockUnlimitedTitle": "Unlimited stock",
-      "stockUnlimitedDescription": "This stock is unlimited: it has no quantity, so units cannot be added or taken out. To start counting it, turn on stock control in the product form.",
+      "stockUnlimitedDescription": "This stock is unlimited: it has no quantity, so units cannot be added or taken out. To start counting it, turn off the infinity (∞) button in the form's Stock field and enter the quantity.",
       "stockNoPermissionTitle": "You cannot adjust stock",
       "stockNoPermissionDescription": "Your role has no permission to manage stock. Ask the store owner to enable it.",
       "priceNoPermissionTitle": "You cannot edit the price",
