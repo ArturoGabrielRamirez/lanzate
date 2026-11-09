@@ -89,7 +89,7 @@ Los bajos son una línea cada uno y empiezan con el ícono de su estado.
 | 🔴 Críticos (C1-C5) | 5 | — | — | — |
 | 🟠 Altos (A1-A10, A1-MP) | 11 | — | — | — |
 | 🟡 Medios (M1-M32) | 32 | — | — | — |
-| ⚪ Bajos | 36 | 1 | 10 | 1 📌, 2 ⏸️ |
+| ⚪ Bajos | 37 | 1 | 9 | 1 📌, 2 ⏸️ |
 | Decisiones (D1-D9) | 9 | — | 0 | — |
 
 **Cuenta corriente (fiado) está pausada desde el 2026-10-30:** no hay lista de clientes a los que el local les fía, y no hace falta para salir a vender. Está oculta en todas las pantallas y el servidor la rechaza; el código queda, y se vuelve a prender con `ACCOUNT_PAYMENT_AVAILABLE` en `features/sales/constants/payment-methods.ts`. Esta auditoría no la toma en cuenta mientras esté pausada (⏸️).
@@ -99,7 +99,7 @@ Los bajos son una línea cada uno y empiezan con el ícono de su estado.
 | Punto | Qué falta |
 |---|---|
 | M5, M21, M29 | ⏳ Limpieza: sacar `QUOTE` y sus columnas del schema; garantía en la base del `@@unique` de medios de pago; `validateFulfillmentSubStatus` sin uso. |
-| Bajos | 9 pendientes (2 son hallazgos nuevos del 2026-11-07, al cerrar "borrar una variante deja lotes huérfanos", 1 del 2026-11-08, al cerrar el monto máximo y la compra sin cuenta, 1 del 2026-11-09, al cerrar el stock de variantes archivadas: un test de reposición desactualizado, y 1 del 2026-11-09, al cerrar el stock inicial: el stock explícito en una sucursal sin validar). Ver la sección de bajos. |
+| Bajos | 8 pendientes (2 son hallazgos nuevos del 2026-11-07, al cerrar "borrar una variante deja lotes huérfanos", 1 del 2026-11-08, al cerrar el monto máximo y la compra sin cuenta, y 1 del 2026-11-09, al cerrar el stock inicial: el stock explícito en una sucursal sin validar). Ver la sección de bajos. |
 
 ### Qué queda: probar
 
@@ -1096,7 +1096,7 @@ Cada línea empieza con su estado. "Verificado 2026-10-31" quiere decir que se v
 - ✅ `createMercadoPagoOrderCheckoutAction` es código sin uso. *Resuelto en el bloque 2 (2026-10-29):* se borró junto con el Payment Brick.
 
 **Tests**
-- ⏳ **Hallazgo (2026-11-09, al cerrar el stock de variantes archivadas):** `features/sales/__tests__/restock-order-inventory.test.ts` falla 6 de 7 casos desde antes de ese arreglo (confirmado contra `HEAD`): su `tx` falso es de una versión vieja de `restockOrderInventoryData` (no tiene `branch.findMany`, `variantInventory.createMany` ni `$queryRaw`). Los casos nuevos de variantes archivadas están en `__tests__/features/sales/restock-archived-variant.test.ts`.
+- ✅ **Hecho (2026-11-09):** `features/sales/__tests__/restock-order-inventory.test.ts` fallaba 6 de 7 casos (hallazgo del 2026-11-09, al cerrar el stock de variantes archivadas): su `tx` falso era de una versión vieja de `restockOrderInventoryData`. Se actualizó solo el `tx` falso a lo que usa hoy la función (candado de sucursales por `$queryRaw`, `branch.findMany`, `variantInventory.createMany`, el `UPDATE` de stock por `$executeRaw`, `inventoryMovement.createMany`, lotes filtrados por sucursal); los 7 casos comprueban lo mismo que antes y pasan, sin cambios de código de producción. Se sumó una comprobación: la sucursal a la que vuelven las unidades se toma antes que el stock. Las variantes archivadas siguen en `__tests__/features/sales/restock-archived-variant.test.ts`. Es solo un test: sin plan propio ni prueba manual.
 - ⏳ **Hallazgo (2026-11-07):** `bun run test` también corre tests que escriben en la base de `.env`. `scripts/run-unit-tests.ts` toma `**/*.test.{ts,tsx}`, así que incluye los `*.integration.test.ts` (la mayoría importan `prisma` directo) y algunos `features/product-expiry/__tests__/*.service.test.ts` con `deleteMany` reales; `__tests__/setup.ts` no tiene guarda. Un `bun run test products` o `bun run test product-expiry` escribe en la base de desarrollo compartida. Mientras no se arregle, correr solo rutas exactas de tests unitarios.
 
 ---
