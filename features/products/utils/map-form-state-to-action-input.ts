@@ -161,6 +161,8 @@ export function mapFormStateToActionInput(
       ogImageUrl: basicInfo.ogImageUrl || undefined,
     },
     storeId,
+    // The opening stock typed in the form goes to the chosen branch (the main one when none is picked)
+    ...(configurations.initialStockBranchId && !tracksExpiry ? { initialStockBranchId: configurations.initialStockBranchId } : {}),
     attributes: attributes.length > 0 ? attributes : undefined,
     variants: variantInputs.length > 0 ? variantInputs : undefined,
     images: images.length > 0 ? images : undefined,

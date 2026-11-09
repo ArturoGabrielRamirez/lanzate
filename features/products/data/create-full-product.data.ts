@@ -14,7 +14,7 @@ import { prisma } from '@/lib/prisma';
  * within a single database transaction.
  *
  * Opening stock:
- * - products without expiry: `initialStock` at the main branch, plus any explicit
+ * - products without expiry: `initialStock` at `initialStockBranchId` (the main branch when absent), plus any explicit
  *   `inventory` rows;
  * - products that track expiry (A9): only each variant's `initialBatch` — the lote
  *   and the stock of its branch are created together, here, so stock equals
@@ -40,7 +40,7 @@ export async function createFullProductData(
 
     const product = await prisma.$transaction(async (tx) => {
         // 0. Every initial lote goes to a live branch of this store, and the
-        // initial stock to its main branch. The store's branches are locked
+        // initial stock to the chosen (or main) one. The store's branches are locked
         // FOR KEY SHARE first and the open ones read under that lock, before
         // anything else (the stock lock order, lock-branches-for-stock.data.ts):
         // a branch close that commits in the middle can't leave the stock or
@@ -49,12 +49,17 @@ export async function createFullProductData(
             ? [...new Set((input.variants ?? []).flatMap((v) => (v.initialBatch ? [v.initialBatch.branchId] : [])))]
             : [];
         const writesInitialStock = !tracksExpiry && (input.variants ?? []).some((v) => v.initialStock != null);
-        let mainBranchId: string | null = null;
+        let stockBranchId: string | null = null;
         if (batchBranchIds.length > 0 || writesInitialStock) {
             const openBranches = await lockOpenStoreBranchesForStockData(tx, input.storeId);
             const openBranchIds = new Set(openBranches.map((branch) => branch.id));
             if (batchBranchIds.some((id) => !openBranchIds.has(id))) throw new Error(PRODUCT_ERROR_MESSAGES.BRANCH_NOT_FOUND);
-            mainBranchId = openBranches.find((branch) => branch.isMain)?.id ?? null;
+            // The opening stock typed in the form (no lotes) goes to one branch: the chosen one, which must be
+            // open in this store, or the main one when none was chosen
+            if (input.initialStockBranchId && writesInitialStock && !openBranchIds.has(input.initialStockBranchId)) {
+                throw new Error(PRODUCT_ERROR_MESSAGES.BRANCH_NOT_FOUND);
+            }
+            stockBranchId = input.initialStockBranchId || (openBranches.find((branch) => branch.isMain)?.id ?? null);
         }
 
         // 1. Create the base product
@@ -155,14 +160,13 @@ export async function createFullProductData(
                     continue;
                 }
 
-                // Create inventory for main branch if initialStock provided
-                // (read under the branch lock, step 0)
+                // Opening stock at the chosen (or main) branch, read under the branch lock (step 0)
                 if (variant.initialStock != null) {
-                    if (mainBranchId) {
+                    if (stockBranchId) {
                         await tx.variantInventory.create({
                             data: {
                                 variantId: createdVariant.id,
-                                branchId: mainBranchId,
+                                branchId: stockBranchId,
                                 quantity: variant.initialStock,
                                 lowStockThreshold: LOW_STOCK_DEFAULT_THRESHOLD,
                             },

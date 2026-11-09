@@ -255,6 +255,7 @@ describe('mapFormStateToActionInput', () => {
         allowPromotions: true,
         tracksExpiry: false,
         initialBatch: null,
+        initialStockBranchId: null,
         physical: null,
         digital: {
           downloadUrl: 'https://example.com/ebook.pdf',
@@ -506,5 +507,41 @@ describe('mapFormStateToActionInput — initial lotes (A9)', () => {
 
     expect(result.variants![0].initialStock).toBe(5);
     expect(result.variants![0].initialBatch).toBeUndefined();
+  });
+});
+
+describe('mapFormStateToActionInput — branch of the opening stock', () => {
+  const storeId = 'store-123';
+  const simple = { price: 100, stock: 7, barcode: '', sku: 'YOG' };
+  const build = (configurations: Partial<CreateProductFormState['configurations']>) =>
+    mapFormStateToActionInput(
+      {
+        ...CREATE_PRODUCT_INITIAL_VALUES,
+        variants: { ...CREATE_PRODUCT_INITIAL_VALUES.variants, simpleVariant: simple },
+        configurations: { ...CREATE_PRODUCT_INITIAL_VALUES.configurations, ...configurations },
+      },
+      storeId
+    );
+
+  it('sends the chosen branch next to the opening stock', () => {
+    const result = build({ initialStockBranchId: 'norte' });
+
+    expect(result.initialStockBranchId).toBe('norte');
+    expect(result.variants![0].initialStock).toBe(7);
+  });
+
+  it('sends nothing when no branch was chosen: the server puts it in the main branch', () => {
+    expect(build({ initialStockBranchId: null }).initialStockBranchId).toBeUndefined();
+  });
+
+  it('does not send it for a product with expiry: its lote carries its own branch', () => {
+    const result = build({
+      initialStockBranchId: 'norte',
+      tracksExpiry: true,
+      initialBatch: { quantity: 5, expiryDate: '2026-12-31', batchCode: '', branchId: 'sur' },
+    });
+
+    expect(result.initialStockBranchId).toBeUndefined();
+    expect(result.variants![0].initialBatch?.branchId).toBe('sur');
   });
 });

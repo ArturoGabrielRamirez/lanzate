@@ -95,10 +95,12 @@ Responsable: **A** = Arturo con Claude, **H** = Horacio, **A/H** = se acuerda.
 | R-14 | Eliminar cuenta de punta a punta | A | M | Después de R-01 |
 | R-15 | Link de pago de Mercado Pago en storefront y POS (compartible por WhatsApp), y resolver el "tax" de Lanzate | H (POS/storefront) + A (ajustes) | L | Depende de D1 |
 | R-16 | Apertura y cierre de caja | H | L | Depende de D2 (alcance) |
-| R-17 | **Carga masiva de productos** por Excel o CSV: mapeo de columnas, vista previa, errores por fila. La librería `xlsx` ya está en el proyecto | A | L | Clientes iniciales con muchos productos. Después: modelos de otras plataformas |
+| R-17 | **Carga masiva de productos** por Excel o CSV: mapeo de columnas, vista previa, errores por fila. La librería `xlsx` ya está en el proyecto | A | L | Clientes iniciales con muchos productos. Va **después de R-65 y R-66** (la columna de stock necesita saber a qué sucursal entra). Entrada en el diálogo "¿Cómo querés crear tu producto?" como "Importar desde archivo". Después: modelos de otras plataformas |
 | R-18 | Prueba con catálogo grande (~5.000 productos): lista, búsqueda, formulario y POS | A + H (POS) | M | Necesita R-02 |
 | R-19 | Auditorías de cierre: POS de punta a punta, creación de orden online, sucursales con lotes pendientes, permisos que se ven en la pantalla, formularios que reemplazan una lista al guardar | A/H | M | |
 | R-20 | Integridad pendiente: 8 de 14 rutas que mueven stock no dejan movimiento (H4), el stock inicial solo pide `can_update_products` (H5), `set-explicit` es código muerto (H6), Navi sigue usando `updateInventoryAction` | A | M | H4 y H5 necesitan decisión de producto |
+| R-65 | **Sucursal en el alta de producto**: hoy el stock inicial entra siempre en la sucursal principal sin decirlo (y si no hay principal activa se descarta sin aviso). Selector "Sucursal del stock inicial", visible solo si hay más de una sucursal activa; con una sola no se pregunta | A | M | El precio es por variante y vale para toda la tienda: un precio por sucursal sería un cambio de esquema aparte (decisión abierta). Con vencimientos el lote ya lleva su sucursal |
+| R-66 | Auditoría de dónde la sucursal es implícita (alta y edición de producto, POS, tienda pública, cargas masivas, Navi) y arreglo de lo que se encuentre | A | M | Después de R-65, para aplicar la regla ya decidida. Incluye la primera carga de stock al editar (`create-initial`), que también usa la principal |
 
 ### Fase 2 · primera impresión (ramas chicas por área)
 
@@ -131,7 +133,7 @@ Responsable: **A** = Arturo con Claude, **H** = Horacio, **A/H** = se acuerda.
 | R-61 | Reclutamiento: recibir CV al reclutar empleados | |
 | R-62 | Pausar una tienda por inactividad | Idea; antes, un aviso por mail ya aporta |
 | R-63 | Formularios de sucursal y configuración por secciones (de 5 o 7 pasos a 3 o 4, como productos) | |
-| R-64 | Importación desde modelos de otras plataformas | Después de R-17 |
+| R-64 | Importación desde modelos de otras plataformas (los CSV que exportan Tienda Nube y similares: mapeo de sus columnas a las nuestras) | Después de R-17 |
 
 ## 6. Decisiones abiertas
 

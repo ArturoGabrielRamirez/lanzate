@@ -52,6 +52,7 @@ import { useReducedMotion } from "@/features/global/hooks/use-reduced-motion";
 import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
 import { formatCurrency } from "@/features/global/utils/format-currency";
 import { FormStockAdjustButton } from "@/features/products/components/create-form/form-stock-adjust-button";
+import { InitialStockBranchField } from "@/features/products/components/create-form/initial-stock-branch-field";
 import { AttributeNameCombobox } from "@/features/products/components/create-form/steps/attribute-name-combobox";
 import { DIMENSION_UNIT_OPTIONS, WEIGHT_UNIT_OPTIONS } from "@/features/products/constants/physical-units.constants";
 import { useCreateProductContext } from "@/features/products/hooks";
@@ -63,6 +64,7 @@ import type {
   CreateProductSimpleVariant,
   CreateProductVariantForm,
 } from "@/features/products/types";
+import type { InitialStockBranchOption } from "@/features/products/types/initial-stock-branch-field.types";
 import type { FormStockAdjust, StockBranchRow } from "@/features/products/types/product-form-stock.types";
 import { mergeVariantCombinations } from "@/features/products/utils";
 import { Badge } from "@/features/shadcn/components/ui/badge";
@@ -198,7 +200,7 @@ export function OptionsVariantsStep({
   const locale = params.locale as string;
   const subdomain = params.subdomain as string;
 
-  const [branches, setBranches] = useState<{ id: string; name: string }[]>([]);
+  const [branches, setBranches] = useState<InitialStockBranchOption[]>([]);
   const prefersReducedMotion = useReducedMotion();
 
   /**
@@ -253,12 +255,13 @@ export function OptionsVariantsStep({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Fetch branches when expiry tracking is toggled on
+  // Fetch branches when expiry tracking is toggled on, and when creating (the opening stock asks which branch gets it)
   useEffect(() => {
-    if (!tracksExpiry || !storeId || branches.length > 0) return;
+    const needsBranches = tracksExpiry || (!isEditing && trackInventory);
+    if (!needsBranches || !storeId || branches.length > 0) return;
     getBranchesAction({ storeId, page: 1, pageSize: 100 }).then((result) => {
       if (!result.hasError && result.payload) {
-        const list = (result.payload as { data: { id: string; name: string }[] }).data ?? [];
+        const list = (result.payload as { data: InitialStockBranchOption[] }).data ?? [];
         setBranches(list);
         if (list.length === 1 && !initialBatch?.branchId) {
           updateInitialBatch({ branchId: list[0].id });
@@ -268,7 +271,7 @@ export function OptionsVariantsStep({
       }
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tracksExpiry, storeId]);
+  }, [tracksExpiry, trackInventory, isEditing, storeId]);
 
   const handleTrackInventoryToggle = (enabled: boolean) => {
     setValues({
@@ -885,6 +888,19 @@ export function OptionsVariantsStep({
     />
   );
 
+  // The opening stock goes to one branch. Asked only when creating, without lotes (those carry their own
+  // branch), with something that counts stock, and when there is a branch to choose between: with a
+  // single branch nobody is bothered, it just goes there.
+  const hasCountedStock = hasVariants ? variantsList.some((v) => v.trackInventory) : trackInventory;
+  const showInitialStockBranch = !isEditing && !tracksExpiry && hasCountedStock && branches.length > 1;
+  const initialStockBranchField = showInitialStockBranch ? (
+    <InitialStockBranchField
+      branches={branches}
+      value={values.configurations.initialStockBranchId}
+      onChange={(branchId) => setValues({ configurations: { ...values.configurations, initialStockBranchId: branchId } })}
+    />
+  ) : null;
+
   /** "Stock ilimitado" toggle at the end of the simple product's stock field. */
   const renderSimpleUnlimitedToggle = () => (
     <Tooltip>
@@ -1416,6 +1432,7 @@ export function OptionsVariantsStep({
                   )}
                 </div>
               </div>
+              {initialStockBranchField}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <InputField
                   name="sku"
@@ -1881,6 +1898,8 @@ export function OptionsVariantsStep({
                       {t("variantsPricedCount", { priced: pricedVariantsCount, total: variantsList.length })}
                     </span>
                   </div>
+
+                  {initialStockBranchField && <div className="max-w-sm">{initialStockBranchField}</div>}
 
                   {/* Mobile: stacked cards — an HTML table forces horizontal
                       scrolling at this width, which hides the Stock field and
