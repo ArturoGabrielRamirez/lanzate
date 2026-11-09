@@ -107,6 +107,9 @@ export function ProductCardRow({
   const trackedVariants = product.variants.filter(isVariantTracked);
   const totalStock = trackedVariants.reduce((sum, v) => sum + v.totalStock, 0);
   const isUnlimitedStock = trackedVariants.length === 0;
+  // Some variants count their stock and others do not: the total only adds up the first ones, so say how many are left out
+  const alsoUnlimitedCount = isUnlimitedStock ? 0 : product.variants.length - trackedVariants.length;
+  const alsoUnlimited = alsoUnlimitedCount > 0 ? t(INVENTORY_STATUS_MESSAGES.ALSO_UNLIMITED, { count: alsoUnlimitedCount }) : null;
 
   const getInventoryStatus = (stock: number): 'OUT_OF_STOCK' | 'LOW_STOCK' | 'IN_STOCK' => {
     if (stock === 0) return 'OUT_OF_STOCK';
@@ -187,7 +190,7 @@ export function ProductCardRow({
     />
   );
 
-  const stockSummary =
+  const stockCount =
     inventoryStatus === null ? (
       <span className="text-sm text-muted-foreground">{t(INVENTORY_STATUS_MESSAGES.UNLIMITED)}</span>
     ) : inventoryStatus === 'OUT_OF_STOCK' ? (
@@ -204,6 +207,14 @@ export function ProductCardRow({
         )}
       </div>
     );
+  const stockSummary = alsoUnlimited ? (
+    <div className="flex flex-col items-center gap-0.5">
+      {stockCount}
+      <span className="text-xs text-muted-foreground">{alsoUnlimited}</span>
+    </div>
+  ) : (
+    stockCount
+  );
 
   return (
     <>
@@ -475,6 +486,7 @@ export function ProductCardRow({
               ) : (
                 <div className="flex items-center gap-2">
                   <span className="text-xs text-foreground">{totalStock} uds.</span>
+                  {alsoUnlimited && <span className="text-xs text-muted-foreground">{alsoUnlimited}</span>}
                   {inventoryStatus === 'LOW_STOCK' && (
                     <Badge variant={inventoryBadgeVariants.LOW_STOCK} size="sm">
                       {t(INVENTORY_STATUS_MESSAGES.LOW_STOCK)}
@@ -512,6 +524,7 @@ export function ProductCardRow({
                       ) : (
                         <span className="inline-flex items-center gap-1">
                           {isUnlimitedStock ? t(INVENTORY_STATUS_MESSAGES.UNLIMITED) : `${totalStock} uds.`}
+                          {alsoUnlimited && <span className="text-muted-foreground">{alsoUnlimited}</span>}
                           {variantsPencil('stock')}
                         </span>
                       )}

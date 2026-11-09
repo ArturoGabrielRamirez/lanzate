@@ -68,7 +68,7 @@ export async function ProductPricingCard({
         <div className="grid grid-cols-2 gap-2 mt-2">
           <StatTile
             icon={<Package className="size-5" />}
-            label={t('totalStock')}
+            label={product.hasTrackedStock && product.unlimitedVariantCount > 0 ? `${t('totalStock')} ${tStatus(INVENTORY_STATUS_MESSAGES.ALSO_UNLIMITED, { count: product.unlimitedVariantCount })}` : t('totalStock')}
             value={product.hasTrackedStock ? product.totalStock : tStatus(INVENTORY_STATUS_MESSAGES.UNLIMITED)}
             tooltip={t('totalStockTooltip')}
             highlight
