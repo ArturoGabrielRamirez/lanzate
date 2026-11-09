@@ -9,6 +9,7 @@ import { ORDER_ERROR_MESSAGES } from '@/features/sales/constants/messages'
 import { getPosOrderContextData } from '@/features/sales/data/get-pos-order-context.data'
 import { recalculateOrderPaymentStatus } from '@/features/sales/data/recalculate-order-payment-status.data'
 import { snapshotPaymentAliasData } from '@/features/sales/data/snapshot-payment-alias.data'
+import { sendDigitalDownloadEmailService } from '@/features/sales/services/send-digital-download-email.service'
 import type { ChangeOrderPaymentMethodInput, ChangeOrderPaymentMethodResult } from '@/features/sales/types/order-management.types'
 import { checkPaymentMethodsAllowed } from '@/features/sales/utils/check-payment-methods-allowed'
 import { createOrderEventData } from '@/features/sales/utils/create-order-event-data'
@@ -134,6 +135,9 @@ export async function changeOrderPaymentMethodService(
     })
     await tx.orderEvent.create({ data: eventData })
   }, STOCK_TRANSACTION_OPTIONS)
+
+  // Landing on PAID released the order's digital products (fase 3)
+  if (finalPaymentStatus! === 'PAID') await sendDigitalDownloadEmailService(orderId)
 
   // The new row is a transfer or a Mercado Pago charged by hand: keep where it was paid (M30)
   try {

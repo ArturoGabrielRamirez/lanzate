@@ -131,6 +131,8 @@ export type ExtendedOrderEventPayload =
       eventType: 'FULFILLMENT_UPDATED';
       from: FulfillmentUpdatedState;
       to: FulfillmentUpdatedState;
+      /** autoReleased: a digital fulfillment made available by the order getting paid, not by a person (sales-digital-delivery-plan.md, fase 3). */
+      metadata?: { autoReleased?: boolean };
     }
   | {
       eventType: 'PAYMENT_METHOD_CHANGED';

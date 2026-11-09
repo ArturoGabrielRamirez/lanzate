@@ -19,6 +19,7 @@ import { maybeCompleteOrderLifecycle } from '@/features/sales/data/maybe-complet
 import { recalculateOrderPaymentStatus } from '@/features/sales/data/recalculate-order-payment-status.data'
 import { recordMpRefundsData } from '@/features/sales/data/record-mp-refunds.data'
 import { notifyOrderChargebackService } from '@/features/sales/services/notify-order-chargeback.service'
+import { sendDigitalDownloadEmailService } from '@/features/sales/services/send-digital-download-email.service'
 import type { ApplyMpPaymentInput, ApplyMpPaymentOutcome, MpPaymentIssue, OrderChargebackDetails } from '@/features/sales/types/webhook.types'
 import { createOrderEventData } from '@/features/sales/utils/create-order-event-data'
 import { prisma } from '@/lib/prisma'
@@ -383,6 +384,8 @@ export async function applyMpPaymentToOrderService(input: ApplyMpPaymentInput): 
 
   // An online order just got fully paid (M23): the owner hears about it
   const paid = paidOrder as { orderId: string; saleNumber: number; total: number } | null
+  // Fully paid: its digital products were released in the transaction (fase 3)
+  if (paid) await sendDigitalDownloadEmailService(paid.orderId)
   if (paid) {
     fireNotification({
       storeId,

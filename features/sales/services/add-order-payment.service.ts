@@ -13,6 +13,7 @@ import { refreshOrderSurchargeData } from '@/features/sales/data/refresh-order-s
 import { snapshotPaymentAliasData } from '@/features/sales/data/snapshot-payment-alias.data'
 import { updatePaymentReferenceData } from '@/features/sales/data/update-payment-reference.data'
 import { retireOrderMpPaymentLinksService } from '@/features/sales/services/retire-order-mp-payment-links.service'
+import { sendDigitalDownloadEmailService } from '@/features/sales/services/send-digital-download-email.service'
 import type { AddOrderPaymentInput, AddOrderPaymentResult } from '@/features/sales/types/order-creation.types'
 import { checkPaymentMethodsAllowed } from '@/features/sales/utils/check-payment-methods-allowed'
 import { labelCustomPayments } from '@/features/sales/utils/label-custom-payments'
@@ -129,6 +130,9 @@ export async function addOrderPaymentService(
     })
     paymentStatus = updated?.paymentStatus ?? 'UNPAID'
   }, STOCK_TRANSACTION_OPTIONS)
+
+  // The payment that completed the order released its digital products (fase 3)
+  if (paymentStatus! === 'PAID') await sendDigitalDownloadEmailService(orderId)
 
   if (reference?.trim() && recorded > 0) {
     await updatePaymentReferenceData(orderId, recorded, reference.trim())

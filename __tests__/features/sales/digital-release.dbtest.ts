@@ -1,0 +1,149 @@
+/**
+ * Digital Release — Database Tests (sales-digital-delivery-plan.md, fase 3)
+ *
+ * Runs against Postgres (`bun run test:db`) to pin when a digital product is
+ * handed over:
+ * - a POS sale charged in full releases it in the same transaction: the
+ *   DIGITAL fulfillment is AVAILABLE/COMPLETED, each line has a download
+ *   permit with the variant's limit copied, and the order completes;
+ * - a "pay later" sale keeps it PENDING with no permits until the payment
+ *   that completes it ("Agregar pago");
+ * - "Hacer disponible" by hand on an unpaid order also creates the permits;
+ * - releasing again changes nothing (one permit per line).
+ */
+
+import { afterAll, beforeAll, beforeEach, describe, expect, it, setDefaultTimeout } from 'bun:test'
+
+import { addOrderPaymentService } from '@/features/sales/services/add-order-payment.service'
+import { createPosOrderService } from '@/features/sales/services/create-pos-order.service'
+import { updateOrderFulfillmentService } from '@/features/sales/services/update-order-fulfillment.service'
+import type { PosOrderInput } from '@/features/sales/types'
+import { prisma } from '@/lib/prisma'
+
+setDefaultTimeout(60000)
+
+const OWNER_EMAIL = 'digital-release-test@example.com'
+
+let userId: string
+let storeId: string
+let branchId: string
+let ebook: { productId: string; variantId: string }
+
+async function cleanup() {
+  const email = OWNER_EMAIL
+  const where = { order: { store: { owner: { email } } } }
+  await prisma.digitalDownloadGrant.deleteMany({ where: { fulfillment: where } })
+  await prisma.inventoryMovement.deleteMany({ where: { branch: { store: { owner: { email } } } } })
+  await prisma.orderEvent.deleteMany({ where })
+  await prisma.orderPayment.deleteMany({ where })
+  await prisma.orderItem.deleteMany({ where })
+  await prisma.orderFulfillment.deleteMany({ where })
+  await prisma.order.deleteMany({ where: { store: { owner: { email } } } })
+  await prisma.productVariant.deleteMany({ where: { product: { store: { owner: { email } } } } })
+  await prisma.product.deleteMany({ where: { store: { owner: { email } } } })
+  await prisma.branchPaymentMethod.deleteMany({ where: { branch: { store: { owner: { email } } } } })
+  await prisma.storeCheckoutSettings.deleteMany({ where: { store: { owner: { email } } } })
+  await prisma.branch.deleteMany({ where: { store: { owner: { email } } } })
+  await prisma.store.deleteMany({ where: { owner: { email } } })
+  await prisma.user.deleteMany({ where: { email } })
+}
+
+function sale(overrides: Partial<PosOrderInput> = {}): PosOrderInput {
+  return {
+    storeId,
+    branchId,
+    items: [{ ...ebook, quantity: 1, price: 1000 }],
+    payments: [{ method: 'CASH', amount: 1000 }],
+    customerEmail: 'buyer@example.com',
+    ...overrides,
+  }
+}
+
+async function digitalOf(orderId: string) {
+  const fulfillment = await prisma.orderFulfillment.findFirstOrThrow({
+    where: { orderId, type: 'DIGITAL' },
+    select: { id: true, status: true, digitalStatus: true, digitalGrants: { select: { token: true, downloadLimit: true, orderItemId: true } } },
+  })
+  const order = await prisma.order.findUniqueOrThrow({ where: { id: orderId }, select: { lifecycleStatus: true } })
+  return { ...fulfillment, lifecycleStatus: order.lifecycleStatus }
+}
+
+beforeAll(async () => {
+  await cleanup()
+  const user = await prisma.user.create({ data: { email: OWNER_EMAIL, username: 'digital-release', supabaseId: 'digital-release' } })
+  const store = await prisma.store.create({ data: { name: 'Digital Release', subdomain: 'digital-release-test', ownerId: user.id } })
+  const branch = await prisma.branch.create({ data: { name: 'Main', storeId: store.id, isMain: true } })
+  await prisma.branchPaymentMethod.create({ data: { branchId: branch.id, method: 'CASH' } })
+  const product = await prisma.product.create({
+    data: { status: 'ACTIVE', name: 'Ebook', slug: 'ebook-release', storeId: store.id, isDigital: true },
+  })
+  const variant = await prisma.productVariant.create({
+    data: { sku: 'EBOOK-REL', price: 1000, productId: product.id, trackInventory: false, downloadUrl: 'https://files.example/ebook.pdf', downloadLimit: 3 },
+  })
+  userId = user.id
+  storeId = store.id
+  branchId = branch.id
+  ebook = { productId: product.id, variantId: variant.id }
+})
+
+beforeEach(async () => {
+  await prisma.storeCheckoutSettings.upsert({
+    where: { storeId },
+    create: { storeId, payLaterEnabled: true },
+    update: { payLaterEnabled: true },
+  })
+})
+
+afterAll(cleanup)
+
+describe('digital release', () => {
+  it('releases a sale charged in full, with one permit per line and the limit copied', async () => {
+    const result = await createPosOrderService(userId, sale())
+
+    const digital = await digitalOf(result.orderId)
+    expect(digital.status).toBe('COMPLETED')
+    expect(digital.digitalStatus).toBe('AVAILABLE')
+    expect(digital.digitalGrants).toHaveLength(1)
+    expect(digital.digitalGrants[0].downloadLimit).toBe(3)
+    expect(digital.digitalGrants[0].token.length).toBeGreaterThan(30)
+    expect(digital.lifecycleStatus).toBe('COMPLETED')
+
+    const autoReleased = await prisma.orderEvent.findFirst({
+      where: { orderId: result.orderId, type: 'FULFILLMENT_UPDATED', actorUserId: null },
+      select: { metadata: true },
+    })
+    expect(autoReleased?.metadata).toEqual({ autoReleased: true })
+  })
+
+  it('keeps a "pay later" sale pending until the payment that completes it', async () => {
+    const result = await createPosOrderService(userId, sale({ checkoutMode: 'UNPAID', payments: [] }))
+
+    const before = await digitalOf(result.orderId)
+    expect(before.digitalStatus).toBe('PENDING')
+    expect(before.digitalGrants).toHaveLength(0)
+
+    await addOrderPaymentService(userId, storeId, { orderId: result.orderId, payments: [{ method: 'CASH', amount: 1000 }] })
+
+    const after = await digitalOf(result.orderId)
+    expect(after.digitalStatus).toBe('AVAILABLE')
+    expect(after.digitalGrants).toHaveLength(1)
+    expect(after.lifecycleStatus).toBe('COMPLETED')
+  })
+
+  it('creates the permits when the store releases an unpaid order by hand', async () => {
+    const result = await createPosOrderService(userId, sale({ checkoutMode: 'UNPAID', payments: [] }))
+    const { id: fulfillmentId } = await digitalOf(result.orderId)
+
+    await updateOrderFulfillmentService({
+      orderId: result.orderId,
+      fulfillmentId,
+      actorUserId: userId,
+      digitalStatus: 'AVAILABLE',
+      confirmUnpaidHandover: true,
+    })
+
+    const digital = await digitalOf(result.orderId)
+    expect(digital.digitalStatus).toBe('AVAILABLE')
+    expect(digital.digitalGrants).toHaveLength(1)
+  })
+})

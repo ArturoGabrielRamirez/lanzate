@@ -20,6 +20,7 @@ import { reserveOrderInventoryData } from '@/features/sales/data/reserve-order-i
 import { resolveOrderLinesData } from '@/features/sales/data/resolve-order-lines.data'
 import { validateVariantAvailabilityData } from '@/features/sales/data/validate-variant-availability.data'
 import { pricePosCartService } from '@/features/sales/services/price-pos-cart.service'
+import { sendDigitalDownloadEmailService } from '@/features/sales/services/send-digital-download-email.service'
 import type { CreateOrderTransactionInput, PosOrderResult } from '@/features/sales/types'
 import type { OfflineSaleWarning } from '@/features/sales/types/pos-order-rules.types'
 import { checkPayLaterAllowed } from '@/features/sales/utils/check-pay-later-allowed'
@@ -609,9 +610,13 @@ export async function createOrderTransaction({
       }),
     })
 
-    return { createdOrder, offlineWarnings: moment.offline ? warnings : [] }
+    return { createdOrder, offlineWarnings: moment.offline ? warnings : [], hasDigital: plan.hasDigital }
   }, STOCK_TRANSACTION_OPTIONS)
   const order = committed.createdOrder
+
+  // A sale charged in full released its digital products in the transaction
+  // (recalculateOrderPaymentStatus): the buyer gets the links now (fase 3)
+  if (committed.hasDigital) await sendDigitalDownloadEmailService(order.id)
 
   // An offline sale that arrived with differences: the owner hears about it (M7).
   // Only on the run that created it — a retry finds the order and never gets here.
