@@ -194,6 +194,7 @@ function PosPageContentBody() {
       expiredStock: searchStock[variant.id]?.expired ?? 0,
       trackInventory: searchStock[variant.id]?.tracked ?? (product.trackInventory && variant.trackInventory),
       imageUrl: product.images[0]?.url ?? null,
+      isDigital: product.isDigital,
       variantLabel:
         variant.attributeValues && variant.attributeValues.length > 0
           ? variant.attributeValues.map((av) => av.value).join(' / ')

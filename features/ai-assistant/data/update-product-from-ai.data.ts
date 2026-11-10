@@ -31,8 +31,8 @@
  */
 
 import type { AiProductData, UpdateProductFromAiInput } from '@/features/ai-assistant/types/ai-assistant.types';
-import { NAVI_STOCK_ADJUSTMENT_NOTE } from '@/features/products/constants/product-inventory-adjust.constants';
 import { PRODUCT_ERROR_MESSAGES } from '@/features/products/constants/messages';
+import { NAVI_STOCK_ADJUSTMENT_NOTE } from '@/features/products/constants/product-inventory-adjust.constants';
 import { adjustInventoryService } from '@/features/products/services/adjust-inventory.service';
 import { prisma } from '@/lib/prisma';
 
@@ -41,7 +41,7 @@ export async function updateProductFromAiData(
 ): Promise<AiProductData> {
   // Step 1: Fetch base product fields for ownership verification
   const existing = await prisma.product.findUnique({
-    where: { id: input.productId },
+    where: { id: input.productId, deletedAt: null },
     select: {
       id: true,
       name: true,

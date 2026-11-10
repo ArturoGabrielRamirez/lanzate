@@ -62,6 +62,10 @@ export interface BranchDetailContentProps {
     subdomain: string;
 }
 
+export interface BranchEmployeesInfoCardProps {
+    subdomain: string;
+}
+
 export interface BranchDetailInfoFetcherProps {
     branch: SerializedBranch;
     storeId: string;

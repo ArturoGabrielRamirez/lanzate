@@ -23,7 +23,7 @@ import { Button } from '@/features/global/components/button/button'
 
 type ClaimMode = 'default' | 'selective'
 
-export function ClaimOrdersPanel({ orders, locale }: ClaimOrdersPanelProps) {
+export function ClaimOrdersPanel({ orders, locale, returnTo }: ClaimOrdersPanelProps) {
   const t = useTranslations('storefront.myOrders.claimOrders')
   const [isPending, startTransition] = useTransition()
   const [mode, setMode] = useState<ClaimMode>('default')
@@ -49,15 +49,15 @@ export function ClaimOrdersPanel({ orders, locale }: ClaimOrdersPanelProps) {
   }
 
   function handleClaimAll() {
-    startTransition(async () => { await claimAnonymousOrdersAction() })
+    startTransition(async () => { await claimAnonymousOrdersAction(returnTo) })
   }
 
   function handleClaimSelected() {
-    startTransition(async () => { await claimSelectedOrdersAction(Array.from(selectedIds)) })
+    startTransition(async () => { await claimSelectedOrdersAction(Array.from(selectedIds), returnTo) })
   }
 
   function handleReject() {
-    startTransition(async () => { await dismissClaimPromptAction(`/${locale}/dashboard`) })
+    startTransition(async () => { await dismissClaimPromptAction(returnTo ?? `/${locale}/dashboard`) })
   }
 
   return (

@@ -93,7 +93,7 @@ beforeAll(async () => {
   const product = await prisma.product.create({
     data: { status: 'ACTIVE', name: 'Remera', slug: 'remera-cancel-deposit', storeId: store.id, trackInventory: false },
   })
-  const variant = await prisma.productVariant.create({ data: { sku: 'CD-REMERA', price: 1000, productId: product.id } })
+  const variant = await prisma.productVariant.create({ data: { sku: 'CD-REMERA', price: 1000, productId: product.id, storeId: product.storeId } })
 
   ownerId = owner.id
   cashierId = cashier.id

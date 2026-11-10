@@ -163,7 +163,6 @@ export interface VariantInput {
   fileName?: string;
   fileType?: string;
   fileSize?: number;
-  expirationDate?: Date;
   downloadLimit?: number;
 }
 
@@ -188,7 +187,6 @@ export interface DigitalProductInput {
   fileName: string;
   fileType: string;
   fileSize: number;
-  expirationDate?: Date;
   downloadLimit?: number;
 }
 
@@ -221,6 +219,8 @@ export interface UpdateInventoryInput {
 export interface CreateFullProductInput {
   basicInfo: ProductBasicInfoInput;
   storeId: string;
+  /** Branch that receives the variants' `initialStock` (products without expiry). Absent = the main branch. */
+  initialStockBranchId?: string;
   attributes?: AttributeInput[];
   variants?: VariantInput[];
   images?: ImageInput[];
@@ -239,6 +239,8 @@ export interface UpdateFullProductInput {
   digitalProduct?: DigitalProductInput;
   physicalProduct?: PhysicalProductInput;
   inventory?: InventoryInput[];
+  /** Branch that receives the first load of stock of a variant that has none yet; absent = the main branch. */
+  initialStockBranchId?: string;
 }
 
 /**
@@ -375,22 +377,6 @@ export interface CreateBundleDataInput extends CreateBundleInput {
 
 export interface UpdateBundleInput extends CreateBundleInput {
   id: string;
-}
-
-/**
- * Digital Product Types
- */
-
-export interface GetDownloadUrlInput {
-  productId: string;
-  orderItemId: string;
-}
-
-export interface DownloadUrlResponse {
-  downloadUrl: string;
-  fileName: string;
-  fileSize: number;
-  downloadsRemaining?: number;
 }
 
 export interface DeleteVariantResult {

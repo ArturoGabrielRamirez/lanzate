@@ -94,17 +94,17 @@ beforeAll(async () => {
   testProductIdWithTracking = productWithTracking.id;
 
   const variant = await prisma.productVariant.create({
-    data: { sku: 'TEST-001', price: 10.00, productId: product.id },
+    data: { sku: 'TEST-001', price: 10.00, productId: product.id, storeId: product.storeId },
   });
   testVariantId = variant.id;
 
   const variant1 = await prisma.productVariant.create({
-    data: { sku: 'TEST-002', price: 10.00, productId: product.id },
+    data: { sku: 'TEST-002', price: 10.00, productId: product.id, storeId: product.storeId },
   });
   testVariantId1 = variant1.id;
 
   const variant2 = await prisma.productVariant.create({
-    data: { sku: 'TEST-003', price: 25.50, productId: product.id },
+    data: { sku: 'TEST-003', price: 25.50, productId: product.id, storeId: product.storeId },
   });
   testVariantId2 = variant2.id;
 
@@ -278,6 +278,7 @@ describe('createPosOrderData - V4', () => {
         product: {
           connect: { id: testProductIdWithTracking },
         },
+        store: { connect: { id: testStoreId } },
       },
     });
 
@@ -306,7 +307,7 @@ describe('createPosOrderData - V4', () => {
   it('should rollback transaction on stock validation failure', async () => {
     // Setup: Variant with insufficient stock
     const variant = await prisma.productVariant.create({
-      data: { sku: 'LOW-STOCK', price: 10, product: { connect: { id: testProductIdWithTracking } } },
+      data: { sku: 'LOW-STOCK', price: 10, product: { connect: { id: testProductIdWithTracking } }, store: { connect: { id: testStoreId } } },
     });
 
     await prisma.variantInventory.create({
@@ -337,7 +338,7 @@ describe('createPosOrderData - V4', () => {
   it('should use DB prices, not client-provided prices', async () => {
     // Setup: Variant with price 50.00 in DB
     const variant = await prisma.productVariant.create({
-      data: { sku: 'PRICE-TEST', price: 50.00, product: { connect: { id: testProductId } } },
+      data: { sku: 'PRICE-TEST', price: 50.00, product: { connect: { id: testProductId } }, store: { connect: { id: testStoreId } } },
     });
 
     await prisma.variantInventory.create({
@@ -366,6 +367,7 @@ describe('createPosOrderData - V4', () => {
         price: 100.00,
         promotionalPrice: 75.00,
         product: { connect: { id: testProductId } },
+        store: { connect: { id: testStoreId } },
       },
     });
 
@@ -388,7 +390,7 @@ describe('createPosOrderData - V4', () => {
 
   it('should track inventory movement with balance', async () => {
     const variant = await prisma.productVariant.create({
-      data: { sku: 'BALANCE-TEST', price: 10, product: { connect: { id: testProductIdWithTracking } } },
+      data: { sku: 'BALANCE-TEST', price: 10, product: { connect: { id: testProductIdWithTracking } }, store: { connect: { id: testStoreId } } },
     });
 
     // Set initial quantity to 100

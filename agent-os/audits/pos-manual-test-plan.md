@@ -1205,6 +1205,448 @@ Detalle: `agent-os/audits/sales-bajo-client-reference-uuid.md`.
 
 ---
 
+## Auditoría 2026-10-28 · Bajo "desempate entre lotes" — Dos lotes con el mismo vencimiento salen en orden de llegada
+
+Detalle: `agent-os/audits/sales-bajo-batch-tiebreak.md`.
+
+**Qué se arregló:** con dos lotes de la misma variante y sucursal que vencen el mismo día, el sistema no tenía regla para elegir de cuál sacar, y el orden dependía de cómo devolviera las filas la base. Ahora, a igual vencimiento, sale primero el lote **recibido antes**; si se recibieron el mismo día, el cargado antes. La misma regla vale para la devolución parcial y para transferir a otra sucursal.
+
+**Preparación:** un producto con control de vencimiento y una variante en la Sucursal 1. Cargá dos lotes con **el mismo vencimiento** (por ejemplo, dentro de un mes): lote **A** con código `A`, 2 unidades, recibido hace 10 días; lote **B** con código `B`, 2 unidades, recibido hoy. Cargá primero **B** y después **A**, así el orden de carga no coincide con el de recepción. Los lotes se ven en Vencimientos o en el detalle del producto.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| LD.1 | La venta toma el recibido antes | En el POS, vendé 1 unidad de la variante en la Sucursal 1 | El lote **A** baja a 1; **B** sigue en 2 | |
+| LD.2 | Una venta que toma de los dos | Vendé 2 unidades más | **A** queda en 0 y **B** baja a 1 | |
+| LD.3 | Devolución parcial vuelve al recibido antes | De la venta de LD.2 (salió 1 de **A** y 1 de **B**), devolvé 1 unidad | La unidad vuelve a **A** (queda en 1); **B** sigue en 1 | |
+| LD.4 | La transferencia sigue la misma regla | Con **A** en 1 y **B** en 1, transferí 1 unidad a la Sucursal 2 | Sale de **A**; en la Sucursal 2 aparece un lote con código `A`, mismo vencimiento | |
+| LD.5 | El vencimiento sigue mandando | Cargá un lote **C** recibido hace un mes pero que vence una semana **después** que A y B, y vendé 1 unidad | Sale del lote con vencimiento más cercano (A o B), no de **C** | |
+
+## Auditoría 2026-10-28 · Bajo "cancelar sin control de stock" — "Stock ilimitado" funciona igual en el producto simple y en cada variante
+
+Detalle: `agent-os/audits/sales-bajo-restock-untracked.md`.
+
+**Qué se arregló:** el ∞ ("Stock ilimitado") de un producto simple dejaba guardados los números de stock viejos. Si después se cancelaba una venta, esos números quedaban cortos, y al volver a controlar el stock aparecían unidades de menos. Ahora el ∞ del producto simple funciona igual que el de una variante: borra el stock y deja un ajuste "stock ilimitado" en el historial. Al volver a controlar, el stock arranca del número que cargues. También se arregló que un producto simple en ∞ al que le agregás variantes mostraba las variantes como controladas cuando en realidad eran ilimitadas.
+
+**Preparación:** dos sucursales (Sucursal 1 principal, Sucursal 2). Un producto **simple** "Producto U" con 7 unidades en la Sucursal 1 y 3 en la Sucursal 2 (cargalas con "Ajustar stock").
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| UV.1 | Pasar a ∞ borra el stock con su ajuste | Editá "Producto U", tocá ∞ al lado del stock y guardá | El detalle dice stock "Ilimitado" e Inventario "No controlado". En el historial de stock hay dos ajustes "stock ilimitado" (−7 y −3). El resumen de stock de cada sucursal ya no lo cuenta | |
+| UV.2 | Volver a controlar arranca del número cargado | Editá de nuevo, sacá el ∞, cargá 10 y guardá | Stock 10 en la sucursal principal, sin los 7 y 3 de antes | |
+| UV.3 | Sin ajustar ni transferir en ∞ | Con "Producto U" en ∞, abrí el detalle de su variante | No aparecen "Ajustar stock" ni "Transferir stock" | |
+| UV.4 | El caso del bajo | Con "Producto U" controlado en 10, vendé 3 con retiro en la Sucursal 2 (que quede abierta). Pasalo a ∞, cancelá la venta reponiendo stock, y volvé a controlarlo cargando 10 | La cancelación no da error. Al volver a controlar, el stock es 10 | |
+| UV.5 | Simple en ∞ → agregar variantes | Creá un producto simple con ∞, pasalo a "con variantes" y agregá talles S y M | Los talles aparecen con el ∞ marcado. Sacale el ∞ solo a M y cargale 5 → al guardar, S es ilimitado y M tiene 5 | |
+| UV.6 | Digital y Físico con variantes | En un producto con variantes, elegí "Digital" | Todas las variantes quedan con ∞. Volvé a "Físico" → todas vuelven a controlar stock | |
+| UV.7 | Productos que ya estaban en ∞ | Abrí un producto que estaba en ∞ antes de esta versión | Se abre con el ∞ marcado; en el POS y en la tienda sigue sin agotarse | |
+
+## Auditoría 2026-10-28 · Bajo "tope de 9999 del stock ilimitado" — Lo ilimitado no tiene techo
+
+Detalle: `agent-os/audits/sales-bajo-unlimited-9999.md`.
+
+**Qué se arregló:** para algo en "Stock ilimitado", el sistema calculaba la disponibilidad como 9999. Una seña de más de 9999 unidades se rechazaba como "sin stock", y una seña sin conexión avisaba que faltaban unidades. Ahora lo ilimitado no tiene techo.
+
+**Preparación:** un producto en ∞ ("Producto I", precio bajo, por ejemplo $1) y otro controlado con 5 unidades.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| NC.1 | Seña grande de algo ilimitado | En el POS, hacé una seña de 10000 unidades de "Producto I" | La venta se crea, sin error de stock | |
+| NC.2 | Lo controlado sigue con su techo | Hacé una seña de 6 del producto con 5 | Sale el error de stock, como antes | |
+
+---
+
+## Auditoría 2026-10-28 · Bajo "cambiar a Mercado Pago" — Un pago cambiado a Mercado Pago tiene vuelta atrás
+
+Detalle: `agent-os/audits/sales-bajo-mp-payment-change.md`.
+
+**Qué se arregló:** en el detalle de una venta se podía cambiar un pago **a** Mercado Pago, pero después el botón "Cambiar método" (y "Anular") desaparecía: si el cajero se equivocaba, no había forma de corregirlo. Ahora un pago de Mercado Pago **cargado a mano** (sin número de pago) se puede cambiar y anular como una transferencia. El de Mercado Pago **real** (entró por un link o QR, o se verificó con su número en el POS) sigue sin "Cambiar" ni "Anular": se devuelve con "Devolver". Además, al cancelar una venta con un Mercado Pago cargado a mano, el diálogo lo trata como plata cobrada en el local (pide devolverla o quedársela) y ya no dice que se reembolsa por Mercado Pago.
+
+**Preparación:** una sucursal con Efectivo, Tarjeta y Mercado Pago habilitados. Un usuario con "Editar órdenes" y "Procesar reembolsos" (o el dueño). Para MPC.6, una venta de la tienda pagada con Mercado Pago en sandbox, o una venta del POS cobrada con el QR y verificada.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| MPC.1 | Cambiar a Mercado Pago | En el POS, hacé una venta de $1000 en efectivo. Abrila en Ventas, tocá "Cambiar método" en el pago y elegí Mercado Pago | El pago pasa a Mercado Pago, dice "Vía Mercado Pago · sin verificar" y **sigue mostrando "Cambiar método"** | |
+| MPC.2 | Volver atrás | En esa misma venta, tocá "Cambiar método" y elegí Efectivo | El pago vuelve a Efectivo por $1000. En el historial hay dos "cambio de medio de pago" (efectivo → Mercado Pago → efectivo) | |
+| MPC.3 | Anular un Mercado Pago a mano | En el POS hacé una venta **reservada** de $1000 con una seña de $300 en efectivo. En el detalle, cambiá la seña a Mercado Pago y después tocá "Anular" en ese pago y confirmá | Se anula: el pago queda tachado y la venta pasa a "Sin pagar" | |
+| MPC.4 | Cancelar con un Mercado Pago a mano | Repetí la venta reservada con seña de $300 y cambiala a Mercado Pago. Tocá "Cancelar venta" | El diálogo **no** dice "fue pagada con MercadoPago… podrás reembolsar"; muestra los $300 cobrados en el local y pide elegir entre "Devolver $300" y "La tienda se queda con la seña" | |
+| MPC.5 | Devolver un Mercado Pago a mano | En la venta de MPC.1 dejada en Mercado Pago (o una nueva), tocá "Devolver" | El diálogo es la devolución manual de siempre (no el panel azul de Mercado Pago) | |
+| MPC.6 | Un Mercado Pago real sigue bloqueado | Abrí la venta con el pago real de Mercado Pago (ver Preparación) | El pago **no** muestra "Cambiar método" ni "Anular". "Devolver" abre el panel de Mercado Pago. Al cancelar, sale el aviso de que se reembolsa por Mercado Pago | |
+
+---
+
+## Auditoría 2026-10-28 · Bajo "lotes huérfanos" — Eliminar una variante con lotes
+
+Detalle: `agent-os/audits/sales-bajo-variant-delete-orphan-lots.md`.
+
+**Qué se arregló:** eliminar una variante que nunca se vendió dejaba sus lotes con unidades y sin variante: seguían en Vencimientos y en las alertas, no se podían vender y no dejaban apagar el control de vencimientos. Ahora no se puede eliminar (ni archivar, si tuvo ventas) una variante mientras alguno de sus lotes tenga unidades, un reclamo al proveedor esperando crédito o un reporte pendiente. Sale un mensaje que dice qué hacer. Si los lotes ya están en 0, se borran con la variante.
+
+**Preparación:** un producto con control de vencimientos y dos variantes (A y B), cada una con stock en la sucursal. En B, un lote de 5 unidades. Para VL.4, otro producto igual en el que B tenga una venta completada en el POS.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| VL.1 | Con unidades no se elimina | En el detalle de la variante B, tocá "Eliminar variante" y confirmá | Sale "No se puede eliminar esta variante: tiene lotes con unidades o en revisión…". B sigue ahí, y en Vencimientos el lote de 5 sigue igual, con su variante | |
+| VL.2 | Con el lote dado de baja, se elimina | En Vencimientos, "Reportar lote" sobre el lote de B → "Error de carga" → aprobalo. Volvé a "Eliminar variante" en B | Se elimina. El lote ya no aparece en Vencimientos (ni como lote sin variante) ni en la campanita de alertas | |
+| VL.3 | Lo mismo desde "Editar producto" | Con otro lote con unidades en B, abrí "Editar producto", sacá la variante B y guardá | El guardado falla con el mismo mensaje y no cambia nada del producto (ni otros campos que hayas tocado) | |
+| VL.4 | Con ventas, tampoco se archiva | En el producto donde B tiene una venta y un lote con unidades, tocá "Eliminar variante" | Sale el mismo mensaje. Dalo de baja (como en VL.2) y repetí: la variante se archiva (desaparece del producto y del POS) | |
+| VL.5 | Reclamo al proveedor pendiente | En un lote de B, "Reportar lote" → "Reclamo al proveedor" y aprobalo (queda esperando crédito). Tocá "Eliminar variante" | No deja eliminarla, con el mismo mensaje | |
+| VL.6 | Reporte sin aprobar | Reportá un lote de B y **no** lo apruebes. Tocá "Eliminar variante" | No deja eliminarla, con el mismo mensaje | |
+
+## Auditoría 2026-10-28 · Bajo "stock de variantes archivadas" — Eliminar una variante con ventas pone su stock en 0
+
+Detalle: `agent-os/audits/sales-bajo-archived-variant-stock.md`.
+
+**Qué se arregló:** eliminar una variante que ya se vendió la archiva (no se borra), pero su stock quedaba guardado: nadie podía venderlo y seguía sumando en el stock de la sucursal. Ahora archivar pone ese stock en 0 (con un ajuste en el historial), cancelar o devolver una venta vieja de esa variante no le devuelve unidades (el pedido lo avisa), "Ajustar stock" y "Transferir" no la aceptan, y reactivar un pedido cancelado de esa variante dice que la variante ya no existe.
+
+**Preparación:** un producto **sin** control de vencimientos con tres variantes (A, B y C). B con 3 unidades en la sucursal principal y 2 en otra; C con stock. Una venta completada en el POS que tenga B y C (una unidad de cada una). Anotá el stock de las dos sucursales en su ficha antes de empezar. Para VA.5, otro producto **con** vencimiento cuya variante tenga una venta, los lotes en 0 y un desfase de stock sin lote. Para VA.7, un pedido de la tienda (o una seña del POS) de la variante A, sin cobrar, cancelado.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| VA.1 | Eliminar con ventas pone el stock en 0 | En el detalle de B, tocá "Eliminar variante" | El diálogo dice que, si tiene ventas, se archiva y su stock pasa a 0. Al confirmar, B desaparece del producto y del POS. En la ficha de las dos sucursales, el stock bajó 3 y 2 | |
+| VA.2 | Lo mismo desde "Editar producto" | Repetí la preparación con otra variante con ventas y stock, sacala en "Editar producto" y guardá | Se guarda; la variante desaparece y su stock deja de contar en las sucursales | |
+| VA.3 | Devolver la venta de B no le repone stock | En la venta de la preparación, devolvé la línea de B con "volver al stock" | La devolución se hace. El stock de la sucursal no cambia, y el pedido muestra en "Avisos de stock de esta venta": "… 1 unidad no volvió al stock porque la variante fue eliminada" | |
+| VA.4 | Una línea archivada y otra no | En la misma venta, devolvé la línea de C con "volver al stock" (o devolvé las dos juntas en otra venta igual) | C vuelve al stock; B, si está, sale en el aviso | |
+| VA.5 | Con vencimiento, el desfase se va | En el producto con vencimiento, eliminá la variante con el desfase | Se archiva; el desfase de stock sin lote ya no aparece en Vencimientos | |
+| VA.6 | Sin ventas, como antes | Eliminá una variante que nunca se vendió | Se elimina con todo su inventario, como siempre | |
+| VA.7 | Reactivar un pedido de una variante eliminada | Con el pedido cancelado de A, eliminá A (se archiva). Después, en el pedido, tocá "Reactivar pedido" | Sale "No se puede reactivar este pedido: … ya no existe (la variante fue eliminada)…", no "sin stock". El pedido sigue cancelado | |
+| VA.8 | El detalle de una variante eliminada no ajusta ni transfiere | Abrí el detalle de B por su dirección (o desde el link de un lote en Vencimientos, si tenía) | La página abre, pero no muestra "Ajustar stock" ni "Transferir" | |
+| VA.9 | Eliminar un producto con ventas pone su stock en 0 | Producto **sin** vencimiento, con una venta completada y stock en dos sucursales. En su ficha, "Eliminar producto" | Desaparece de la lista. En la ficha de las sucursales, el stock de todas sus variantes dejó de contar. Si lo buscás con el filtro "Archivados" y lo activás, vuelve con stock 0 | |
+| VA.10 | Con un pedido en curso no se elimina | Producto con una seña o un pedido de la tienda sin cobrar. "Eliminar producto" | Sale "No se puede eliminar este producto: todavía tiene un pedido en curso…". Nada cambia | |
+| VA.11 | Con lotes con unidades no se elimina | Producto **con** vencimiento, con una venta y un lote con unidades. "Eliminar producto" | Sale "No se puede eliminar este producto: tiene lotes con unidades o en revisión…". Dalo de baja (como en VL.2) y repetí: se elimina | |
+| VA.12 | Archivar desde el estado no toca el stock | En otro producto con stock, cambiá el estado a "Archivado" desde "Editar producto" (o el selector de estado). Después volvé a "Activo" | El stock sigue igual en todo momento | |
+| VA.13 | Un producto eliminado no aparece en ningún lado | Eliminá un producto con ventas (como en VA.9). Buscalo en la lista de productos con el filtro "Archivados", por nombre y por SKU, en el POS y en la tienda | No aparece en ninguna parte. Si abrís su dirección vieja del panel, da "no encontrado" | |
+| VA.14 | Devolver una venta de un producto eliminado | En una venta de ese producto, devolvé su línea con "volver al stock" | La devolución se hace, el stock no cambia y el pedido muestra "… no volvió al stock porque la variante fue eliminada". En el detalle del pedido la línea muestra su nombre y SKU de siempre, sin link | |
+| VA.15 | Reactivar un pedido de un producto eliminado | Con un pedido cancelado (sin cobrar) de un producto, eliminá el producto y tocá "Reactivar pedido" | Sale "No se puede reactivar este pedido: … ya no existe…" | |
+| VA.16 | El SKU de una variante eliminada se puede reusar | Eliminá una variante con ventas (anotá su SKU). Creá una variante nueva (en otro producto o en el mismo) con ese SKU | Se guarda sin error | |
+| VA.17 | Lo mismo con un producto eliminado | Eliminá un producto con ventas y creá otro producto con el mismo SKU que tenía | Se guarda sin error | |
+| VA.18 | El SKU viejo se ve bien | Después de VA.16, abrí la venta vieja de esa variante, Vencimientos (si tenía lotes) y el historial de actividad | Muestran el SKU original; nunca aparece "~del~" | |
+| VA.19 | El escáner no encuentra una variante eliminada | Antes de eliminar una variante, poné un código de barras. Eliminala y escaneá ese código en el POS | No la encuentra (y si otra variante viva tiene el mismo código, aparece esa) | |
+
+## Auditoría 2026-10-28 · Bajo "borrado real sin historia" — Eliminar no borra el historial de stock, y avisa qué promos pierden la variante
+
+Detalle: `agent-os/audits/sales-bajo-variant-hard-delete-history.md`.
+
+**Qué se arregló:** eliminar una variante o un producto que nunca se vendió la borraba de verdad, y con ella todo su historial de stock (ajustes y transferencias). Ahora, si tiene ventas **o** algún movimiento de stock, se archiva (desaparece igual, su stock pasa a 0). Además, eliminar saca a la variante o al producto de sus promos, el diálogo lo avisa con el nombre de la promo, y una promo con una variante ya eliminada se puede volver a editar.
+
+**Preparación:** un producto **sin** control de vencimientos con tres variantes (A, B y C), ninguna vendida. A con stock ajustado una vez con "Ajustar stock" (o transferido). B y C recién creadas, sin tocar. Una promo activa de "productos seleccionados" llamada "Promo HD" que elija **solo la variante B** (no el producto entero). Otro producto sin ventas, con un ajuste de stock, en una promo "Promo HD 2" de producto entero.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| HD.1 | Con un ajuste de stock se archiva | En el detalle de A, "Eliminar variante" y confirmá | A desaparece del producto y del POS. Si abrís su dirección vieja, la página abre como variante eliminada (sin "Ajustar stock" ni "Transferir"). Su SKU se puede volver a usar | |
+| HD.2 | Sin nada se borra de verdad | Eliminá C (sin ventas ni movimientos) | Desaparece; su dirección vieja da "no encontrado" | |
+| HD.3 | El diálogo avisa la promo | Tocá "Eliminar variante" en B y mirá el diálogo (no confirmes todavía) | Además del texto de siempre dice: "Esta variante está en la promo «Promo HD» y va a salir de ella." | |
+| HD.4 | Sale de la promo | Confirmá. Abrí "Promo HD" en Promociones | B ya no aparece en la promo. La promo se abre y se puede editar y guardar (eligiendo otro producto) sin "destinos inválidos" | |
+| HD.5 | Una variante con ventas también sale de la promo | Poné otra variante con una venta en una promo, eliminala (se archiva) y abrí la promo | El diálogo avisó la promo; la variante ya no aparece en ella y la promo se puede editar | |
+| HD.6 | Producto: aviso y archivado | En el segundo producto, "Eliminar producto" desde la lista | El diálogo dice "Este producto está en la promo «Promo HD 2» y va a salir de ella." Al confirmar desaparece; "Promo HD 2" ya no lo muestra y se puede editar | |
+| HD.7 | Sin promo, sin aviso | Eliminá una variante que no está en ninguna promo | El diálogo muestra solo su texto de siempre | |
+| HD.8 | La última variante no avisa | En un producto con una sola variante con atributos, que esté en una promo, tocá eliminar | Ofrece "Convertir a simple", sin aviso de promo (la variante no se borra) | |
+| HD.9 | Desde "Editar producto" | En otro producto, ajustá el stock de una variante y después sacala en "Editar producto" y guardá | Se guarda; la variante desaparece y su stock deja de contar en las sucursales (se archivó, no se borró) | |
+
+## Auditoría 2026-10-28 · Bajo "SKU único por tienda" — Dos tiendas pueden usar el mismo SKU
+
+Detalle: `agent-os/audits/sales-bajo-sku-per-store.md`.
+
+**Qué se arregló:** el SKU era único en toda la plataforma: si otra tienda ya usaba `REMERA-M`, no lo podías cargar y te decía "Ya existe un registro con este sku" sin que pudieras ver de quién. Ahora el SKU es único **dentro de cada tienda**.
+
+**Preparación:** dos tiendas tuyas (A y B), cada una con su sucursal principal. En la tienda A, un producto "Remera SK" con SKU `SK-REMERA`.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| SK.1 | Mismo SKU en otra tienda | En la tienda B, creá un producto simple con SKU `SK-REMERA` | Se crea sin error | |
+| SK.2 | Repetido en la misma tienda | En la tienda A, creá otro producto con SKU `SK-REMERA` | No se crea; dice "Ya existe una variante con este SKU en tu tienda" (no "store_id" ni "sku") | |
+| SK.3 | Repetido al editar | En la tienda A, en otro producto, cambiá el SKU de una variante a `SK-REMERA` (desde "Editar producto" y desde "Editar variante") | Las dos veces dice el mismo mensaje y no guarda | |
+| SK.4 | Variante con atributos | En la tienda B, creá un producto con dos variantes y poné a una el SKU `SK-REMERA-AZUL`; en la tienda A, otro con el mismo SKU | Las dos se crean | |
+| SK.5 | Duplicar | En la tienda A, "Duplicar" la Remera SK | Se crea la copia con `SK-REMERA-copia`. Duplicarla otra vez da el mensaje de SKU repetido (la copia ya existe), igual que antes | |
+| SK.6 | Archivar libera el SKU en la tienda | En la tienda A, vendé la Remera SK, eliminala (se archiva) y creá un producto nuevo con `SK-REMERA` | Se crea. La venta vieja sigue mostrando `SK-REMERA` | |
+| SK.7 | Buscar y escanear | En la tienda A, buscá `SK-REMERA` en la lista de productos y en el POS; si tiene código de barras, escanealo | Aparece solo el de la tienda A, nunca el de la tienda B | |
+| SK.8 | Lanzatito | En la tienda B, pedile a Lanzatito que cree un producto | Se crea con su SKU automático | |
+
+## Auditoría 2026-10-28 · Bajo "producto con lotes" — Eliminar un producto sin ventas con lotes, y cargar un lote mientras se elimina
+
+Detalle: `agent-os/audits/sales-bajo-product-delete-lots-and-batch-lock.md`.
+
+**Qué se arregló:** eliminar un producto que nunca se vendió borraba sus lotes sin aviso, aunque tuvieran unidades o un reclamo al proveedor esperando crédito. Ahora no se elimina mientras alguno de sus lotes tenga unidades, un reclamo o un reporte pendiente (igual que una variante, o un producto con ventas). Además, cargar un lote espera a que termine de eliminarse el producto o la variante, y entonces lo rechaza en vez de dejar el lote en algo que nadie puede vender.
+
+**Preparación:** un producto **con** control de vencimientos, **sin** ventas, con un lote de 5 unidades en la sucursal. Para PB.5, dos pestañas abiertas en el mismo producto.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| PB.1 | Sin ventas y con unidades no se elimina | En la ficha del producto, "Eliminar producto" | Sale "No se puede eliminar este producto: tiene lotes con unidades o en revisión…". El producto y su lote siguen igual en la lista y en Vencimientos | |
+| PB.2 | Con el lote dado de baja, se elimina | En Vencimientos, "Reportar lote" → "Error de carga" → aprobalo. Repetí "Eliminar producto" | Se elimina. Ni el producto ni el lote aparecen en la lista, en Vencimientos ni en la campanita de alertas | |
+| PB.3 | Reclamo o reporte pendiente | En otro producto igual, reportá el lote como "Reclamo al proveedor" y aprobalo (queda esperando crédito); en un tercero, reportalo y **no** lo apruebes. "Eliminar producto" en cada uno | Los dos dan el mismo mensaje y no se eliminan | |
+| PB.4 | Borrado masivo | Si hay una pantalla que elimine varios productos a la vez (hoy no hay ninguna), elegí uno como el de PB.1 y otro sin lotes | Se elimina el que no tiene lotes y dice "1 no se pudo eliminar: tienen un pedido en curso o lotes con unidades o en revisión." | |
+| PB.5 | Cargar un lote en un producto que se acaba de eliminar | Con un producto con ventas y sus lotes en 0, abrí en una pestaña "Nuevo lote" en Vencimientos (sin guardar). En otra, eliminá el producto. Volvé a la primera y guardá el lote | Sale "Este producto o variante fue eliminado: no se le pueden cargar lotes." No aparece ningún lote nuevo (tampoco "sin variante") y el stock no cambia | |
+| PB.6 | Lo mismo con una variante | En un producto con dos variantes, abrí "Nuevo lote" para la variante B; en otra pestaña, eliminá B (con sus lotes en 0). Guardá el lote | Mismo mensaje; ningún lote nuevo | |
+| PB.7 | Cargar un lote normal sigue igual | "Nuevo lote" en una variante activa, y "Agregar lote" desde "Editar producto" | Se cargan y el stock de la sucursal sube lo mismo que el lote, como siempre | |
+
+## Auditoría 2026-10-28 · Bajo "producto archivado con lotes" — Los lotes de un producto archivado siguen a la vista, con la etiqueta "Archivado"
+
+Detalle: `agent-os/audits/sales-bajo-archived-product-lots.md`.
+
+**Qué se arregló:** archivar un producto desde su estado (no "Eliminar producto") lo saca del POS y de la tienda, pero sus lotes seguían en Vencimientos y en las alertas sin decir por qué no se vendían. Ahora siguen ahí y se siguen contando (se vencen igual), con la etiqueta "Archivado" (o "Borrador") y un tooltip que dice qué hacer: reactivar el producto o dar de baja el lote.
+
+**Preparación:** un producto **con** control de vencimientos y un lote de 5 unidades que venza en 2 o 3 días (que salga "Por vencer"), y otro lote ya vencido si se puede. Cambiale el estado a "Archivado" desde el selector de estado de la lista de productos.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| AP.1 | Vencimientos lo muestra con la etiqueta | Abrí Productos → Vencimientos | El producto sigue en la lista con sus lotes, y al lado del nombre dice "Archivado". Pasando el mouse: "El producto está archivado: no se vende en el POS ni en la tienda…" | |
+| AP.2 | Un producto activo no tiene etiqueta | Mirá otro producto con vencimiento, activo | Sin etiqueta | |
+| AP.3 | La campanita lo cuenta y lo marca | Abrí la campanita de la tienda | El aviso "… vence el …" (o "venció el …") del lote sigue, con la etiqueta "Archivado". El número de la campanita lo cuenta | |
+| AP.4 | La tarjeta "Vencimientos" del resumen lo cuenta | Entrá al resumen de la tienda | El número de la tarjeta "Vencimientos" incluye ese lote (no cambia al archivar) | |
+| AP.5 | No se vende | Buscá el producto en el POS | No aparece (como antes) | |
+| AP.6 | Dar de baja el lote sigue funcionando | En Vencimientos, "Reportar lote" → "Pérdida total" (o "Error de carga") → aprobalo | Se aprueba; el lote sale de Vencimientos y de la campanita | |
+| AP.7 | Reactivar saca la etiqueta | Volvé a poner el producto en "Activo" y recargá Vencimientos | Sin etiqueta; el producto se vuelve a encontrar en el POS | |
+| AP.8 | Reportes | Con el producto archivado, reportá uno de sus lotes y abrí "Reportes" (y la página de reportes) | El reporte muestra el nombre del producto con la etiqueta "Archivado" | |
+| AP.9 | Productos sin seguir | Archivá un producto **sin** control de vencimientos y abrí "Productos sin seguir" en Vencimientos | Aparece con la etiqueta "Archivado"; "Activar" sigue funcionando | |
+| AP.10 | Borrador | Poné otro producto con lotes en "Borrador" | Misma etiqueta pero "Borrador", con su tooltip | |
+| AP.11 | Agregar lote a un archivado | Con el producto archivado, "Agregar lote" en Vencimientos | Se carga (archivar es una pausa; reponer antes de reactivar vale) | |
+
+## Auditoría 2026-10-28 · Bajo "límites de cantidad y de líneas" — El servidor pone techo a cada venta
+
+Detalle: `agent-os/audits/sales-bajo-order-limits.md`.
+
+**Qué se arregló:** el servidor no limitaba la cantidad por línea ni cuántas líneas tenía una venta. El tope de 99 de la tienda vivía solo en el carrito. Ahora:
+- **POS:** hasta 9.999 unidades por línea y 300 líneas.
+- **Tienda:** hasta 99 unidades por línea y 50 líneas.
+- **Total:** si la venta pasa de 99.999.999,99, se rechaza con un mensaje claro en lugar de un error técnico.
+
+**Preparación:** un producto cualquiera ("Producto L").
+
+El POS suma de a una unidad, así que los topes (10.000 unidades en una línea, un total de $100.000.000) no se pueden alcanzar a mano: los cubren los tests (`pos-order-schema`, `storefront-order-limits` y `unlimited-availability`). A mano se prueba que lo normal no cambió.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| OL.1 | Venta normal sin cambios | En el POS, vendé 3 unidades de "Producto L", y hacé también una seña | Las dos se crean como siempre | |
+| OL.2 | El carrito de la tienda sigue igual | En la tienda, sumá unidades de un producto hasta el tope | El botón "+" se frena en 99, como antes, y el pedido se crea | |
+
+## Auditoría 2026-10-28 · Bajo "traducciones de ventas" — Los rechazos del POS dicen el motivo
+
+Detalle: `agent-os/audits/sales-full-audit-2026-10-28.md`, bajos de "Órdenes y stock".
+
+**Qué se arregló:** 15 mensajes de validación de la venta del POS (cantidad, precio, sucursal, productos, dirección de envío, monto de cada pago…) y los de "sesión cerrada" y "no encontrado" no tenían traducción: se veía "Ocurrió un error inesperado". La mayoría no se pueden provocar desde la pantalla (el POS no deja mandar esos datos mal); los cubre `__tests__/features/sales/sales-messages-i18n.test.ts`.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| TR.1 | Sesión cerrada | Con el POS abierto y un producto en el carrito, cerrá sesión en otra pestaña. Volvé al POS y confirmá la venta | El aviso dice "Iniciá sesión para continuar." (o la venta queda en la cola sin conexión para reintentar), no "Ocurrió un error inesperado" | |
+| TR.2 | En inglés | Repetí TR.1 con el panel en inglés | El aviso dice "Sign in to continue." | |
+
+## Auditoría 2026-10-28 · Bajo "deadlock entre aprobar un lote y vender" — Aprobar un reporte mientras se vende
+
+Detalle: `agent-os/audits/sales-bajo-batch-approval-deadlock.md`.
+
+**Qué se revisó:** antes de A10 la aprobación de un reporte de lote cambiaba el lote y después bloqueaba el stock; la venta hace al revés, así que las dos podían esperarse una a la otra. Desde A10 la aprobación bloquea primero el stock, igual que la venta. No hubo cambio de código: lo fijan los tests. Es una **prueba de humo**: la ventana de un deadlock dura milisegundos y no se reproduce a mano; lo que se prueba es que hacer las dos cosas a la vez sigue andando y deja el stock bien.
+
+**Preparación:** un producto con control de vencimientos ("Yogur LA") en la Sucursal 1 con dos lotes: **A** de 3 unidades que vence pronto y **B** de 5 que vence más tarde (stock 8). Dos pestañas: una en Vencimientos y otra en el POS con 1 unidad de "Yogur LA" en el carrito, lista para cobrar en efectivo.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| LA.1 | Pérdida total mientras se cobra | Reportá el lote **A** como "Pérdida total". Con el reporte pendiente, aprobalo en una pestaña y cobrá en la otra lo más juntos que puedas | Las dos terminan sin error. La venta sale de **B** (A está en revisión). Al final A en 0, B en 4 y el stock de la variante en 4 (igual a la suma de lotes) | |
+| LA.2 | Renovación mientras se cobra | Con lotes nuevos como en la preparación, reportá **A** como "Renovado" y, al aprobar, poné 2 unidades nuevas; cobrá 1 unidad en la otra pestaña a la vez | Las dos terminan sin error. A en 0, aparece el lote renovado (código con `-R`) y el stock queda en 6. Depende de cuál termina primero: si la venta, sale de B (`-R` con 2, B en 4); si la aprobación, sale del `-R`, que vence antes que B (`-R` con 1, B en 5). En los dos casos, stock = suma de lotes | |
+| LA.3 | Si algo falla | Si alguna de las dos muestra un error técnico (no un mensaje de negocio), anotá cuál y el texto | No debería pasar. Si pasa, repetir funciona y no queda nada a medias (stock = suma de lotes) | |
+
+## Auditoría 2026-10-28 · Bajo "orden de candados del stock" — Transferir o cerrar una sucursal mientras se opera con su stock
+
+Detalle: `agent-os/audits/sales-bajo-stock-lock-order.md`.
+
+**Qué se arregló:** transferir stock entre sucursales y cerrar una sucursal podían trabarse (deadlock: una de las dos cancelada con un error técnico) contra operaciones de stock hechas en el mismo instante: aprobar un reporte de lote, cargar un lote, "Cargar como lote", igualar el stock a los lotes, resolver un reclamo, cancelar, devolver, cobrar después, entregar sin cobrar, ajustar stock, eliminar una variante o un producto y guardar el formulario de edición. Ahora todas toman la sucursal primero, y solo esperan si en ese momento se la está transfiriendo o cerrando. Además, aprobar un reporte o resolver un reclamo de un lote cuya sucursal se cerró mientras tanto ya no mueve el stock de la sucursal vieja: avisa y pide repetir.
+
+Es una **prueba de humo**: la ventana de un deadlock dura milisegundos y no se reproduce a mano. Lo que se prueba es que hacer dos cosas a la vez sigue andando y deja el stock bien, y que aprobar un lote cuya sucursal se cerró actúa sobre la sucursal nueva (CS.5).
+
+**Preparación:** dos sucursales (**S1** y **S2**). Un producto con control de vencimientos ("Yogur CS") en S1 con un lote de 5 unidades, y un producto común ("Taza CS") con 10 en S1. Dos pestañas abiertas en la misma tienda.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| CS.1 | Ajuste mientras se transfiere | En una pestaña, "Ajustar stock" de "Taza CS" en S1 (+2). En la otra, transferí 3 de "Taza CS" de S1 a S2. Confirmá las dos lo más juntas que puedas | Las dos terminan sin error técnico. Al final S1 = 9 y S2 = 3 | |
+| CS.2 | Cargar un lote mientras se transfiere | En una pestaña, "Nuevo lote" de "Yogur CS" en S1 (3 unidades). En la otra, transferí 2 de "Yogur CS" de S1 a S2. Guardá las dos a la vez | Las dos terminan. En Vencimientos, el stock de cada sucursal es igual a la suma de sus lotes | |
+| CS.3 | Cancelar mientras se transfiere | Vendé 2 "Taza CS" en el POS (S1). En una pestaña cancelá esa venta reponiendo stock; en la otra transferí 1 de S1 a S2, a la vez | Las dos terminan; el stock de S1 vuelve a sumar las 2 de la venta | |
+| CS.4 | Eliminar una variante mientras se transfiere otra cosa | En un producto con dos variantes sin lotes y con ventas, eliminá la variante B en una pestaña mientras en la otra transferís stock de la variante A entre S1 y S2 | Las dos terminan. B queda con stock 0 (con su ajuste "Variante eliminada") y la transferencia de A se ve en las dos sucursales | |
+| CS.5 | Aprobar un reporte de un lote cuya sucursal se cerró | Con "Yogur CS" con un lote de unidades en S2: reportalo como "Pérdida total" (no lo apruebes). Abrí el reporte para aprobar en una pestaña. En la otra, cerrá S2 transfiriendo su stock a S1. Volvé a la primera y aprobá | Se aprueba sobre el lote **ya en S1**: queda en 0 y el stock de S1 baja lo mismo que el lote (antes, si las dos caían a la vez, se movía el stock de S2 cerrada). Si se aprueba exactamente mientras se cierra, sale "El lote cambió mientras lo procesabas (se cerró su sucursal o se movió a otra). Volvé a intentar." y repetir funciona; ese caso no se reproduce a mano (lo cubre un test) | |
+| CS.6 | "Cargar como lote" sigue andando | En un producto con vencimiento con stock sin lote ("Desfase"), "Cargar como lote" | Se crea el lote, el stock no cambia y el desfase desaparece (como M9-G.5) | |
+| CS.7 | Si algo falla | Si alguna de las de arriba muestra un error técnico (no un mensaje de negocio), anotá cuál y el texto | No debería pasar. Si pasa, repetir funciona y no queda nada a medias | |
+
+---
+
+## Auditoría 2026-10-28 · Bajo "candados de la venta" — Vender mientras se edita, se cambia la principal o se cierra una sucursal
+
+Detalle: `agent-os/audits/sales-bajo-sale-branch-locks.md`.
+
+**Qué se arregló:** la venta (POS y tienda) podía trabarse con "Cambiar sucursal principal"; una venta del POS con retiro en otra sucursal podía trabarse con una transferencia entre esas dos sucursales, y quedar con retiro en una sucursal recién cerrada; cargar un lote o ajustar stock justo mientras se cerraba la sucursal dejaba las unidades en la sucursal cerrada. Ahora la venta toma la tienda y sus sucursales al empezar (ordenadas), y cargar un lote y ajustar stock vuelven a mirar la sucursal adentro de la operación.
+
+Es una **prueba de humo**: las trabas duran milisegundos y no se reproducen a mano, y los rechazos "en el medio" solo salen si las dos cosas caen en el mismo instante (los cubren los tests unitarios). Lo que se prueba es que todo sigue andando y que los mensajes de siempre siguen saliendo.
+
+**Preparación:** dos sucursales (**S1** principal y **S2**, con "Hace retiros" activado). Un producto común ("Taza SL") con 10 en S1 y 10 en S2, y uno con control de vencimientos ("Yogur SL"). El POS abierto en S1 y otra pestaña en la administración de la tienda.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| SL.1 | Vender mientras se cambia la principal | En el POS de S1 armá una venta de 1 "Taza SL". En la otra pestaña, en Sucursales, marcá S2 como principal. Cobrá la venta lo más junto que puedas | Las dos terminan sin error técnico. La venta queda en S1 y S2 es la principal. Volvé a dejar S1 como principal | |
+| SL.2 | Editar la sucursal no espera a la venta | Con el POS de S1 en una venta con envío, cambiá en la otra pestaña el costo de envío de S1 y guardá; después cobrá la venta | Las dos terminan. La venta cobra el envío que vio el cajero (o, si el cambio llegó antes, avisa que cambió el precio, como siempre) | |
+| SL.3 | Venta con retiro en otra sucursal | En el POS de S1 vendé 2 "Taza SL" con "Retiro" en S2 y cobrala | Se crea; el stock baja en **S2** (8) y no en S1. La entrega dice S2 | |
+| SL.4 | Retiro en otra sucursal mientras se transfiere | Armá en el POS de S1 una venta de 1 "Taza SL" con retiro en S2. En la otra pestaña transferí 2 de "Taza SL" de S2 a S1. Confirmá las dos lo más juntas que puedas | Las dos terminan sin error técnico. S2 queda con 1 unidad menos por la venta y 2 menos por la transferencia; S1, con 2 más | |
+| SL.5 | Retiro en una sucursal que ya no hace retiros | Con el POS de S1 en una venta con retiro en S2, desactivá "Hace retiros" en S2 desde la otra pestaña y después cobrá | Rechaza con el mensaje de sucursal de retiro inválida (como antes). Volvé a activar "Hace retiros" | |
+| SL.6 | Cargar un lote en una sucursal recién cerrada | Abrí "Nuevo lote" de "Yogur SL" eligiendo S2 (no guardes). En la otra pestaña cerrá S2 (transferí su stock a S1). Volvé y guardá el lote | Rechaza: si el cierre terminó antes de abrir el diálogo, "Lote no encontrado" (como siempre); si cae en el mismo instante que guardar, "Esta sucursal se cerró: no se le pueden cargar lotes." Ese segundo caso no se reproduce a mano. En ningún caso aparece un lote en S2 | |
+| SL.7 | Ajustar stock en una sucursal recién cerrada | Con una sucursal S3 de prueba con "Taza SL", abrí "Ajustar stock" en S3. Cerrá S3 desde la otra pestaña y después guardá el ajuste | Rechaza con "Sucursal no encontrada." y el stock de S3 no cambia | |
+| SL.8 | Si algo falla | Si alguna de las de arriba muestra un error técnico (no un mensaje de negocio), anotá cuál y el texto | No debería pasar. Si pasa, repetir funciona y no queda nada a medias | |
+| SL.9 | Crear un producto con stock inicial | Creá "Mate SL" (sin vencimiento) con 5 de stock y guardá | Se crea; las 5 unidades están en la sucursal principal (S1) | |
+| SL.10 | Lote inicial en una sucursal recién cerrada | Creá una sucursal de prueba S4. Empezá a crear "Queso SL" con control de vencimientos y el lote inicial en S4 (no guardes). En la otra pestaña cerrá S4. Volvé y guardá | Rechaza con "Sucursal no encontrada." y el producto no se crea. Elegí otra sucursal y guardá: se crea con el lote y el stock en esa sucursal | |
+| SL.11 | Duplicar con una sucursal cerrada | Duplicá "Taza SL" (tenía stock en S2, cerrada en SL.6) | La copia tiene filas de stock en 0 solo en las sucursales abiertas; ninguna en S2 | |
+| SL.12 | Lanzatito con stock | Pedile a Lanzatito "creá el producto Vaso SL a $500 con 4 de stock" | Se crea con las 4 unidades en la sucursal principal | |
+
+---
+
+## Auditoría 2026-10-28 · Bajo "monto máximo y compra de invitado" — Máximo de compra online, login de la tienda y compra sin cuenta
+
+Detalle: `agent-os/audits/sales-bajo-checkout-unused-settings.md`.
+
+**Qué se arregló:** dos opciones de la configuración de cobro existían en la base y no hacían nada. Ahora:
+- el **monto máximo de pedido online** frena los pedidos de la tienda que lo superan en productos (con descuentos, sin envío ni recargo), y no los del POS;
+- la tienda puede **pedir una cuenta para comprar** ("Compra sin cuenta" apagado).
+
+Para eso hacía falta que el comprador pudiera iniciar sesión desde la tienda. En el subdominio de una tienda, `/login` daba 404. Ahora "Iniciar sesión" y "Crear cuenta" llevan al login y al registro de `lanzate.app` y vuelven a la página de la tienda.
+
+**Preparación:**
+- Una tienda con la tienda online prendida, una sucursal con retiro y envío (envío fijo de $3.000) y un medio de pago en efectivo para la tienda.
+- Un producto de $10.000 ("Producto MX").
+- Un usuario de prueba **sin** sesión (ventana privada) y otro con cuenta.
+- Las pruebas marcadas "(producción)" necesitan el subdominio real (`mitienda.lanzate.app`). En `localhost:3000/es/s/{tienda}/…` es el mismo host y no se ve el arreglo, salvo MX.14.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| MX.1 | Guardar el máximo | Ajustes → Pagos → "Límites y envíos": prendé "Monto máximo de pedido online", cargá 50.000 y guardá | Se guarda; al recargar sigue en $50.000 | |
+| MX.2 | Máximo que no supera al mínimo | Con mínimo 10.000, probá máximo 8.000 y después 10.000 | Los dos dan "El monto máximo tiene que ser mayor que el mínimo." y no se guardan. Con 10.000,01 se guarda | |
+| MX.3 | Mínimo que pasa al máximo | Con máximo 50.000, probá mínimo 60.000 | Mismo mensaje; el mínimo no cambia | |
+| MX.4 | Tope técnico | Probá máximo 100.000.000 | "El monto no es válido: tiene que estar entre $0 y $99.999.999,99." | |
+| MX.5 | Aviso en el checkout | Con máximo 50.000, armá un carrito de 6 "Producto MX" ($60.000) y andá al checkout | En el resumen: "El monto máximo de compra online es $50.000,00"; el botón para confirmar queda deshabilitado | |
+| MX.6 | Justo en el máximo, con envío | Carrito de 5 "Producto MX" ($50.000, justo el máximo) con envío a domicilio ($3.000) | No aparece el aviso; se puede confirmar aunque el total con envío ($53.000) pase el máximo | |
+| MX.7 | El servidor rechaza | Con el checkout abierto en $45.000, bajá el máximo a 40.000 en otra pestaña y confirmá | "El pedido supera el monto máximo de compra online…"; no se crea el pedido | |
+| MX.8 | El POS no se afecta | Con máximo 50.000, vendé 6 "Producto MX" en la caja | La venta pasa, sin aviso | |
+| MX.9 | Login desde la tienda (producción) | En `mitienda.lanzate.app/es/products/…`, sin sesión, tocá "Iniciar sesión" en escritorio y en el menú del celular | Va a `lanzate.app/es/login?redirect=…`. Al entrar con email y contraseña vuelve a esa misma página de la tienda, con la sesión iniciada | |
+| MX.10 | Login con Google (producción) | Igual que MX.9 con "Continuar con Google" (y con Facebook si está activo) | Vuelve a la página de la tienda con sesión. Si Supabase muestra un error de dirección no permitida, revisar la lista de "Redirect URLs" del proyecto (que acepte `https://lanzate.app/auth/callback?…`) | |
+| MX.11 | Registro nuevo (producción) | Desde la tienda: "Iniciar sesión" → "Crear cuenta" (el link conserva la vuelta), registrate y confirmá el mail | Tras confirmar y aceptar los términos, vuelve a la página de la tienda | |
+| MX.12 | "Mis pedidos" sin sesión (producción) | Abrí `mitienda.lanzate.app/es/s/mitienda/my-orders` sin sesión | Va al login de `lanzate.app` y, al entrar, vuelve a "Mis pedidos" de la tienda | |
+| MX.13 | Redirección a otro sitio | Abrí `lanzate.app/es/login?redirect=https://google.com` y entrá. Repetí con `redirect=//google.com`, `redirect=https://lanzate.app.google.com` y con Google en vez de contraseña | Siempre termina en el panel (`/dashboard`), nunca en google.com | |
+| MX.14 | Desarrollo | En `localhost:3000/es/s/{tienda}/products`, sin sesión, "Iniciar sesión" | Va a `localhost:3000/es/login?redirect=/s/{tienda}/products` y vuelve con sesión, como antes | |
+| MX.15 | Cuenta y perfil público desde la tienda (producción) | Con sesión, en "Perfil" de la tienda tocá "Configuración de la cuenta" y "Perfil público" | Abren en `lanzate.app`, no un 404 | |
+| MX.16 | Apagar la compra sin cuenta | Ajustes → Pagos: apagá "Compra sin cuenta" y guardá | Debajo del interruptor se lee "Tus clientes van a tener que crear una cuenta para comprar."; al recargar sigue apagado | |
+| MX.17 | Checkout sin sesión, opción apagada | Sin sesión, llená el carrito y andá al checkout | En vez del formulario: "Esta tienda pide una cuenta para comprar", con "Iniciar sesión" y "Crear cuenta". El resumen del pedido sigue a la vista | |
+| MX.18 | Volver al checkout | Desde MX.17, tocá "Iniciar sesión" y entrá (en producción, en el subdominio real) | Vuelve al checkout con el carrito intacto y el formulario normal; el pedido queda en "Mis pedidos" | |
+| MX.19 | El servidor rechaza al invitado | Abrí el checkout sin sesión con la opción prendida, apagala en otra pestaña y confirmá | "Esta tienda pide iniciar sesión para comprar."; no se crea el pedido | |
+| MX.20 | Pedidos de invitado viejos | Con la opción apagada, abrí el seguimiento de un pedido de invitado anterior y su link de Mercado Pago | Se ven y se pueden pagar como antes | |
+| MX.21 | Opción prendida | Volvé a prenderla y comprá sin sesión | Compra de invitado normal | |
+
+## Auditoría 2026-10-28 · Bajo "esquema con sesión más flojo" — Comprar con sesión valida lo mismo que comprar como invitado
+
+Detalle: `agent-os/audits/sales-bajo-signed-in-checkout-schema.md`.
+
+**Qué se arregló:** el servidor de la compra con sesión aceptaba "entrega digital" (también para productos físicos, sin mirar si la sucursal hace retiro o envío) y cualquier cosa como dirección. Ahora las dos compras usan las mismas reglas: retiro o envío, dirección validada, nombre y email obligatorios. La pantalla ya mandaba todo eso, así que nada cambia a la vista. El rechazo de "digital" y de una dirección vacía no se puede provocar desde la pantalla: lo cubre `storefront-checkout-schema-parity.test.ts`.
+
+**Preparación:** una tienda online con una sucursal con retiro y envío, un medio de pago en efectivo, un producto físico y un producto digital (`Producto SC` y `E-book SC`), un usuario con cuenta y una ventana privada sin sesión.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| SC.1 | Con sesión, retiro | Con sesión, comprá "Producto SC" con retiro en la sucursal | El pedido se crea como antes, con retiro y tu nombre y email | |
+| SC.2 | Con sesión, envío | Con sesión, comprá "Producto SC" con envío, completando la dirección | El pedido se crea; en el panel, la entrega muestra la dirección cargada | |
+| SC.3 | Invitado, retiro y envío | Repetí SC.1 y SC.2 en la ventana privada | Igual que con sesión | |
+| SC.4 | Producto digital | Con sesión, comprá "E-book SC" | Se crea como siempre, con retiro o envío (la entrega digital armada por el servidor es trabajo aparte, `sales-digital-delivery-design.md`) | |
+
+---
+
+## Auditoría 2026-10-28 · Bajo "sesión vencida en el checkout" — Si la sesión se cierra antes de confirmar, se puede seguir como invitado o volver a entrar
+
+Detalle: `agent-os/audits/sales-bajo-checkout-session-expired.md`.
+
+**Qué se arregló:** el checkout decidía al abrirse si la compra iba "con cuenta" o "como invitado". Si la sesión se cerraba mientras se completaban los datos, al confirmar aparecía un error suelto. Ahora aparece "Tu sesión se cerró" con "Seguir como invitado" e "Iniciar sesión de nuevo" (solo el login si la tienda pide cuenta). Y al revés: si un invitado inicia sesión en otra pestaña antes de confirmar, el pedido queda en su cuenta.
+
+**Preparación:** una tienda online con una sucursal con retiro, efectivo y Mercado Pago como medios, un producto (`Producto SV`), un usuario con cuenta y dos pestañas del mismo navegador (una en la tienda, otra en la tienda o en `lanzate.app` para cerrar sesión).
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| SV.1 | Sesión cerrada al confirmar | Con sesión, abrí el checkout con "Producto SV" y completá los datos con efectivo. En la otra pestaña cerrá sesión. Volvé, tocá "Confirmar" y aceptá los términos | Aparece "Tu sesión se cerró" con "Seguir como invitado" e "Iniciar sesión de nuevo", y la línea de que se puede vincular después con el mismo email. El botón de confirmar desaparece. No hay pedido nuevo en el panel | |
+| SV.2 | Seguir como invitado | Desde SV.1, tocá "Seguir como invitado" | Se crea **un** pedido, sin cuenta, con tus datos, sin volver a mostrar los términos; la página del pedido ofrece vincularlo a una cuenta. En el panel, un solo pedido y un solo aviso de "pedido recibido" | |
+| SV.3 | Iniciar sesión de nuevo | Repetí SV.1 y tocá "Iniciar sesión de nuevo" | Va al login; al entrar vuelve al checkout con el carrito lleno y los datos vacíos. Comprá: el pedido aparece en "Mis pedidos" | |
+| SV.4 | Con Mercado Pago | Repetí SV.1 con Mercado Pago y tocá "Seguir como invitado" | Se crea el pedido y lleva a pagar en Mercado Pago | |
+| SV.5 | La tienda pide cuenta | Apagá "Compra sin cuenta" (Ajustes → Pagos) y repetí SV.1 | El aviso dice que la tienda pide una cuenta y que hay que volver a completar los datos; solo hay "Iniciar sesión de nuevo" | |
+| SV.6 | La apagan mientras tanto | Con "Compra sin cuenta" prendida, hacé SV.1. Antes de tocar "Seguir como invitado", apagala desde el panel. Tocá "Seguir como invitado" | El aviso pasa a "Esta tienda pide una cuenta para comprar" con el botón de login; no se crea pedido | |
+| SV.7 | Vincular después | Hacé SV.2 con el mismo email de tu cuenta; después iniciá sesión | Se ofrece vincular ese pedido a tu cuenta | |
+| SV.8 | Al revés | Abrí el checkout sin sesión; en la otra pestaña iniciá sesión; volvé y comprá | El pedido aparece en "Mis pedidos" sin tener que vincularlo | |
+| SV.9 | Sin cambios | Comprá con sesión sin cerrar nada, y como invitado en una ventana privada | Igual que antes | |
+
+---
+
+## Auditoría 2026-10-28 · Bajo "recargo de los medios propios" — Cada medio propio cobra su recargo en el POS
+
+Detalle: `agent-os/audits/sales-bajo-custom-method-surcharge.md`.
+
+**Qué se arregló:** un medio propio ("Otro" con nombre, como "Ualá" o "Cheque") cobraba su recargo en la tienda online pero no en el POS. Además, en el POS todos se veían como "Otro" con el mismo nombre, el segundo no se podía elegir, y la venta quedaba guardada como "Otro". Ahora cada medio propio es una opción aparte en el POS, en "Agregar pago" y en "Cambiar método", cobra su propio recargo, y el pago guarda cuál fue: el detalle, el ticket, las últimas ventas y el seguimiento del comprador muestran su nombre. De paso: "Agregar pago" ya no ofrece Mercado Pago, el POS cambia solo una fila cuyo medio dejó de estar habilitado, y la cola sin conexión muestra los medios por nombre.
+
+**Preparación:** una sucursal con Efectivo y dos medios propios: "Ualá" con 10% de recargo y "Cheque" sin recargo, los dos habilitados y visibles en la tienda. "Pagos múltiples" prendido. Para MPR.10 y MPR.11, el POS sin conexión (por ejemplo, el modo sin conexión del navegador).
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| MPR.1 | Dos medios propios en la lista | En el POS, armá una venta de $1000 y abrí el medio de pago (la lista y también el select de cada fila con varios pagos) | Aparecen "Ualá" y "Cheque" por separado, con su nombre; elegir uno marca solo ese | |
+| MPR.2 | Recargo en el POS | Elegí "Ualá" | Propone $1100, la línea "Recargo" dice $100 y el total $1100. La confirmación dice "Ualá" | |
+| MPR.3 | Se guarda cuál fue | Confirmá la venta de MPR.2 y abrila en Ventas. Imprimí el ticket. Abrí "Últimas ventas" en el POS | El pago dice "Ualá" (no "Otro") con "incluye $100 de recargo"; el ticket y "Últimas ventas" también | |
+| MPR.4 | Mixto | Venta de $1000: $400 en efectivo y el resto con "Ualá" | "Ualá" propone $660; total $1060 | |
+| MPR.5 | Medio sin recargo | Venta de $1000 con "Cheque" | $1000, sin línea de recargo; el detalle dice "Cheque" | |
+| MPR.6 | Cambiar entre medios propios | En la venta de MPR.3, "Cambiar método" → "Cheque" | El pago pasa a "Cheque", mismo monto ($1100) y mismo recargo; el historial muestra el cambio | |
+| MPR.7 | Igual que la tienda | En la tienda, pedí lo mismo ($1000) con retiro y elegí "Ualá" | El resumen muestra recargo $100, igual que el POS | |
+| MPR.8 | Pedido de la tienda pagado en el local | Abrí el pedido de MPR.7 y tocá "Agregar pago" | La lista muestra Efectivo, "Ualá" y "Cheque" (no Mercado Pago). Con "Ualá" cobra $1100; con "Cheque", $1000 y una nota en el historial de que el recargo se recalculó. En el seguimiento del comprador el pago dice el nombre del medio | |
+| MPR.9 | Medio borrado | Borrá "Ualá" de la configuración y volvé a la venta de MPR.3 (si la cambiaste en MPR.6, usá otra venta con "Ualá") | El pago sigue diciendo "Ualá". "Cambiar método" ya no lo ofrece y abre sin medio elegido | |
+| MPR.10 | Sin conexión, recargo cambiado | Sin conexión, vendé $1000 con "Cheque". Antes de reconectar, poné 5% al "Cheque". Reconectá | La cola muestra "Cheque" (no "OTHER"). La venta sube con el aviso de recargo distinto en el detalle | |
+| MPR.11 | Sin conexión, medio borrado | Sin conexión, vendé con "Cheque". Antes de reconectar, borralo. Reconectá | La venta sube; el pago dice "Cheque" y el detalle avisa que se usó "Cheque", que no está habilitado | |
+| MPR.12 | El POS no se queda con un medio que ya no está | Con el POS abierto y "Cheque" elegido, deshabilitalo desde otra pestaña y confirmá la venta | El servidor la rechaza, los medios se recargan y la fila pasa sola a otro medio habilitado | |
+| MPR.13 | Venta vieja | Abrí una venta anterior a este cambio pagada con "Otro" | Sigue diciendo "Otro" | |
+
+---
+
+## Entrega de productos digitales — El servidor arma la entrega, se libera al cobrar y la descarga se cuenta
+
+Detalle: `agent-os/audits/sales-digital-delivery-plan.md` (diseño en `sales-digital-delivery-design.md`).
+
+**Qué se hizo:** antes, un producto digital se vendía como si fuera físico (retiro o envío) y el comprador nunca recibía el link. Ahora:
+- **El servidor arma las entregas:** un pedido solo digital tiene una entrega digital, sin retiro, sin dirección y sin envío; uno mixto tiene dos.
+- **Se libera solo al cobrar:** cuando el pedido queda cobrado del todo, le llega al comprador un email con un link de Lanzate.
+- **La descarga se cuenta:** el link abre una página de descarga que cuenta cada descarga contra el límite de esa compra y recién ahí lleva al archivo.
+- **Se revoca solo:** cancelar el pedido o devolver la línea saca el acceso.
+- **En el panel:** cada descarga muestra su estado, y "Reenviar link" manda los links de nuevo.
+
+**Preparación:**
+- **Producto F:** digital, $2.000, sin variantes. Link: un archivo de prueba en Drive o Dropbox. **Límite de descargas: 2**.
+- **Producto G:** digital, $1.000, con dos variantes (PDF y EPUB). Cada variante tiene su propio link y **ninguna tiene límite**.
+- **Producto A** (físico) de la preparación general.
+- **Sucursal principal:** con retiro y envío (envío $1.500, gratis desde $5.000), Efectivo y Transferencia habilitados.
+- **Resend** configurado en el entorno, para recibir los emails.
+- Tené a mano una casilla de correo propia para hacer de comprador.
+
+| # | Prueba | Pasos | Resultado esperado | ✅/❌ |
+|---|---|---|---|---|
+| DG.1 | Formulario sin vencimiento | Abrí el Producto F para editarlo y una variante del G | No hay campo de fecha de vencimiento. El límite de descargas dice "Limita las veces que funciona el link que le mandamos al comprador…". La variante no acepta un límite de 0 | |
+| DG.2 | Borrar el límite | Sacale el límite al F, guardá y volvé a abrirlo | Queda sin límite (antes se guardaba el valor viejo). Volvé a ponerle 2 | |
+| DG.3 | POS: email obligatorio | En el POS, agregá el F y abrí el cobro | Aparece "Email para la descarga", que dice que falta el email, y "Confirmar" no se habilita hasta cargar un email válido | |
+| DG.4 | POS: de a una unidad | Con el F en el carrito, tocá "+" o agregalo otra vez | Aviso "Es un producto digital: se vende de a una unidad". La cantidad queda en 1 | |
+| DG.5 | POS: venta solo digital | Cobrá el F en efectivo con tu email | El cobro no muestra modalidad, sucursal, fecha ni dirección, sino "Venta digital…". La venta queda **Completada**. En el detalle, la entrega digital está **Disponible** y "Ebook — 0 de 2 descargas — Link enviado a …". El ticket dice "Descarga por email a …". Te llega el email con un botón "Descargar" | |
+| DG.6 | Página de descarga | Abrí el link del email | La página es de la tienda y dice "Te quedan 2 descargas" con el botón "Descargar". Abrirla **no** descuenta: recargá y sigue en 2 | |
+| DG.7 | Descarga contada | Tocá "Descargar" dos veces y volvé a abrir la página | Las dos veces se abre el archivo. Después la página dice "Ya usaste todas las descargas…" y no hay botón. En el panel: "2 de 2 descargas", y la entrega pasa a **Entregado** desde la primera | |
+| DG.8 | Sin límite y por variante | Vendé el G (variante EPUB) con email | El email y la página dicen "G — EPUB", la página dice "Podés descargarlo las veces que quieras" y el archivo es el de la variante EPUB | |
+| DG.9 | POS: pagar después | Vendé el F con "Pagar después" y email | Queda pendiente, sin email, y el panel no muestra descargas. Agregá el pago: la entrega pasa sola a **Disponible**, llega el email y el pedido se completa | |
+| DG.10 | "Hacer disponible" sin cobrar | Otra venta del F con "Pagar después". En el detalle, tocá "Hacer disponible" y confirmá | Pide confirmar por estar sin cobrar. Después queda Disponible y llega el email | |
+| DG.11 | Mixto en el POS | Vendé A + F con retiro programado para mañana, cobrado completo | Se ven dos entregas: retiro pendiente y digital disponible. El pedido sigue abierto por el retiro. Llega el email del F | |
+| DG.12 | Cancelar revoca | Cancelá el pedido de DG.11 (devolviendo la plata) | La entrega digital queda **Revocada**. El link del email ahora dice "La tienda desactivó esta descarga" | |
+| DG.13 | Devolver una línea | Vendé F + G (PDF) cobrado completo. Devolvé solo la línea del F desde el detalle | El F queda "Revocada" y su link desactivado. El G sigue con su link andando | |
+| DG.14 | Devolución total sin líneas | Vendé el F y hacé una devolución por el total sin marcar líneas | Todo queda revocado | |
+| DG.15 | "Revocar acceso" | En una venta disponible, tocá "Revocar acceso" | La entrega queda Revocada y el link desactivado | |
+| DG.16 | Reenviar link | En la venta de DG.8, tocá "Reenviar link", cambiá el email por otro tuyo y enviá | Aviso "Le mandamos el link…". Llega al email nuevo, el pedido guarda ese email y el historial tiene una nota del cambio. En una venta revocada el botón no aparece | |
+| DG.17 | Tienda: solo digital | En la tienda, en incógnito, agregá el F al carrito y tratá de subir la cantidad | No pasa de 1 ("máximo por pedido") | |
+| DG.18 | Tienda: checkout solo digital | Seguí al checkout con el F | El paso 2 dice "Entrega digital…", no pide sucursal, retiro, envío ni dirección, y el total no tiene envío. Confirmá con Transferencia | |
+| DG.19 | Tienda: pedido pagado | Desde el panel, registrá el pago del pedido de DG.18 | Llega el email. En la página del pedido aparece "Descargas" con el botón. Antes del pago decía "Se habilita cuando se acredite el pago" | |
+| DG.20 | Tienda: mixto con envío | Carrito con A ($1.000) + F ($2.000) y elegí **envío** | Aparece la nota de que lo digital llega por email. El envío es $1.500, porque el umbral de $5.000 mira solo el A. El pedido se confirma **sin** "los precios cambiaron" | |
+| DG.21 | Tienda: Mercado Pago | Comprá el F con Mercado Pago (sandbox) | Al aprobarse el pago llega el email y la página del pedido muestra el botón | |
+| DG.22 | Sin conexión | Con el POS sin conexión, vendé el F dos veces en la misma venta y sin email. Reconectá | La venta sube con dos avisos: "se vendió más de una vez" y "no tiene email". En el detalle, "Sin email del comprador". Con "Reenviar link" y un email, llega | |
+| DG.23 | Filtro de correo | Abrí el link del email desde Outlook o Gmail web (que revisan los links) | No se gasta ninguna descarga hasta tocar "Descargar" | |
+| DG.24 | Mixto: "Revocar acceso" en la digital | En el pedido de DG.11 (antes de cancelarlo) o en otro igual, abrí el detalle | La sección de entrega muestra dos tarjetas, cada una con su estado: el retiro "Pendiente" con "Listo para retirar" y "Ya lo retiró", y la digital "Completado" con **"Revocar acceso"**. El encabezado de la sección no tiene badge de estado | |
+| DG.25 | Mixto: revocar no toca el retiro | En ese pedido, tocá "Revocar acceso" en la digital y confirmá | La digital queda Revocada y su link desactivado. El retiro sigue pendiente con sus botones | |
+| DG.26 | Mixto: deshacer en la entrega correcta | Como dueño, vendé A + F con retiro, cobrado. Marcá el retiro como retirado | "Deshacer retiro/entrega" aparece solo en la tarjeta del retiro; la digital solo tiene "Revocar acceso" | |
+| DG.27 | Una sola entrega, como antes | Abrí una venta solo física (retiro pendiente) y una solo digital disponible | Una sola tarjeta, el estado en el encabezado y los botones en el pie, igual que antes | |
+
+---
+
 ## Cruce POS ↔ tienda online
 
 | # | Prueba | Pasos | Resultado esperado | ✅/❌ |

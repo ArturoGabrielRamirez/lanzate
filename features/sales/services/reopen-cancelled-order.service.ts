@@ -1,4 +1,7 @@
+import { Prisma } from '@prisma/client'
+
 import { STOCK_TRANSACTION_OPTIONS } from '@/features/global/constants/transaction.constants'
+import type { PrismaTransactionClient } from '@/features/global/types'
 import { ORDER_ERROR_MESSAGES } from '@/features/sales/constants/messages'
 import { deductOrderStockData } from '@/features/sales/data/deduct-order-stock.data'
 import { getOrderReopenBlockerData } from '@/features/sales/data/get-order-reopen-blocker.data'
@@ -13,7 +16,9 @@ import { reopenedFulfillmentStatus } from '@/features/sales/utils/fulfillment-tr
 import { PosOrderError } from '@/features/sales/utils/pos-order-error'
 import { reservationDeadline } from '@/features/sales/utils/reservation-deadline'
 import { getCheckoutSettingsData } from '@/features/stores/data/get-checkout-settings.data'
+import { lockBranchesForStockData } from '@/features/stores/data/lock-branches-for-stock.data'
 import { prisma } from '@/lib/prisma'
+
 
 /**
  * "Reactivar pedido" on the order detail (M23): a Mercado Pago payment or a
@@ -24,6 +29,8 @@ import { prisma } from '@/lib/prisma'
  *   (getOrderReopenBlockerData): its reservations, released when it was
  *   cancelled, are held again. One reservation per order + branch + variant is
  *   unique in the base, so the same rows go back to ACTIVE.
+ * - Not if a line's variant was archived since (sales-bajo-archived-variant-stock.md):
+ *   its stock went to 0 and it can't be sold — a clear message instead of "sin stock".
  * - Its units may have been sold meanwhile: availability is checked again under
  *   the stock lock — if they're gone it fails with "sin stock" and nothing changes.
  * - Paid (the late Mercado Pago payment): the stock leaves now, the same way the
@@ -59,6 +66,20 @@ export async function reopenCancelledOrderService(
       select: { id: true, variantId: true, branchId: true, quantity: true },
       orderBy: [{ variantId: 'asc' }, { branchId: 'asc' }],
     })
+
+    // Their branches before the variants and the stock rows, the order every
+    // stock writer uses (sales-bajo-stock-lock-order.md): a transfer or a
+    // branch close at the same instant goes first or waits, instead of this
+    // holding the stock rows and asking for the branch when the paid deduction
+    // writes its movements (deadlock)
+    await lockBranchesForStockData(tx, reservations.map((r) => r.branchId))
+
+    // A line of a variant archived since ("Eliminar variante" with sales) can't
+    // come back: its stock went to 0 and nobody can sell it. Said plainly
+    // instead of "sin stock". FOR KEY SHARE holds the variants so an archive at
+    // the same instant waits and then sees this order OPEN (and is blocked).
+    await assertNoArchivedVariants(tx, orderId)
+
     for (const r of reservations) await validateVariantAvailabilityData(r.variantId, r.quantity, r.branchId, tx)
 
     const paid = order.paymentStatus === 'PAID'
@@ -112,4 +133,26 @@ export async function reopenCancelledOrderService(
 
     return { paid, reservedUntil }
   }, STOCK_TRANSACTION_OPTIONS)
+}
+
+/** Throws REOPEN_VARIANT_ARCHIVED (with the line's name) if any line's variant is archived. */
+async function assertNoArchivedVariants(tx: PrismaTransactionClient, orderId: string): Promise<void> {
+  const items = await tx.orderItem.findMany({
+    where: { orderId, variantId: { not: null } },
+    select: { variantId: true },
+  })
+  const variantIds = Array.from(new Set(items.map((i) => i.variantId!))).sort()
+  if (variantIds.length === 0) return
+
+  await tx.$executeRaw(Prisma.sql`SELECT 1 FROM product_variants WHERE id IN (${Prisma.join(variantIds)}) ORDER BY id FOR KEY SHARE`)
+  const archived = await tx.orderItem.findFirst({
+    where: { orderId, variant: { deletedAt: { not: null } } },
+    select: { productNameSnapshot: true, variantNameSnapshot: true },
+  })
+  if (archived) {
+    const product = archived.variantNameSnapshot
+      ? `${archived.productNameSnapshot} (${archived.variantNameSnapshot})`
+      : archived.productNameSnapshot
+    throw new PosOrderError(ORDER_ERROR_MESSAGES.REOPEN_VARIANT_ARCHIVED, { product })
+  }
 }

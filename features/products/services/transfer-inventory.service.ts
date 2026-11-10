@@ -9,7 +9,9 @@ import { getBranchWithStoreData } from "@/features/stores/data/get-branch-with-s
  * Transfer inventory between branches with comprehensive validation.
  *
  * Validates:
- * - Variant exists and belongs to storeId
+ * - Variant exists and belongs to storeId, and isn't archived (its stock went
+ *   to 0 when it was; sales-bajo-archived-variant-stock.md). The data layer
+ *   re-checks it inside the transaction, against an archive at the same instant.
  * - Both branches exist and belong to storeId (not just "belong to *some*
  *   store the caller can access" — each is checked against the exact same
  *   storeId, so a variant from one store can't be paired with a branch
@@ -55,6 +57,10 @@ export async function transferInventoryService(
 
   if (variant.product.storeId !== storeId) {
     throw new Error(PRODUCT_ERROR_MESSAGES.VARIANT_NOT_FOUND);
+  }
+
+  if (variant.deletedAt) {
+    throw new Error(PRODUCT_ERROR_MESSAGES.VARIANT_ARCHIVED);
   }
 
   // 2. Validate source branch exists and belongs to storeId

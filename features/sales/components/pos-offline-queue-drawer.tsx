@@ -39,6 +39,11 @@ function queuedTotal(order: PendingOrder): number {
 export function PosOfflineQueueDrawer({ queue, storeId, open, onClose }: PosOfflineQueueDrawerProps) {
   const t = useTranslations('store.sales.offline')
   const tGlobal = useTranslations()
+  // The cashier sees each method by name, a custom "Otro" one included —
+  // before this showed the raw enum (sales-bajo-custom-method-surcharge.md, O3)
+  const tMethod = useTranslations('orders.paymentMethod')
+  const describeMethods = (payments: Array<{ method: string; customLabel?: string }> | undefined) =>
+    (payments ?? []).map((p) => p.customLabel ?? tMethod(p.method as Parameters<typeof tMethod>[0])).join(' + ')
   const isMobile = useIsMobile()
   const [toDiscard, setToDiscard] = useState<PendingOrder | null>(null)
   const [isDiscarding, setIsDiscarding] = useState(false)
@@ -100,7 +105,7 @@ export function PosOfflineQueueDrawer({ queue, storeId, open, onClose }: PosOffl
               {queue.orders.map((order) => {
                 const status = order.metadata.status
                 const errorKey = syncErrorMessageKey(order.metadata.error)
-                const methods = (order.orderData.payments ?? []).map((p) => p.method).join(' + ')
+                const methods = describeMethods(order.orderData.payments)
                 const itemCount = order.orderData.items.reduce((sum, i) => sum + i.quantity, 0)
 
                 return (
@@ -177,7 +182,7 @@ export function PosOfflineQueueDrawer({ queue, storeId, open, onClose }: PosOffl
                 time: format(new Date(toDiscard.metadata.timestamp), 'dd/MM HH:mm'),
                 total: formatCurrency(queuedTotal(toDiscard)),
                 count: toDiscard.orderData.items.reduce((sum, i) => sum + i.quantity, 0),
-                methods: (toDiscard.orderData.payments ?? []).map((p) => p.method).join(' + ') || '—',
+                methods: describeMethods(toDiscard.orderData.payments) || '—',
               })
             : undefined
         }

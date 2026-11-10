@@ -26,6 +26,7 @@ import type { ReactNode } from "react";
  */
 export function ProductFormContent({
   entityId,
+  storeId,
   onExitFlow,
   onCancelFlow,
   onDestructiveCancel,
@@ -38,6 +39,7 @@ export function ProductFormContent({
   canManageStock = false,
   stockAdjust,
   sectionStep,
+  openAddVariant,
 }: ProductFormContentProps) {
   const { step, setStep, isStepValid, closeDialog } = useCreateProductContext();
   // Opciones step (3) has its own inline instruction while picking kind/type —
@@ -47,17 +49,19 @@ export function ProductFormContent({
   const handleExitFlow = onExitFlow ?? closeDialog;
 
   const stepElements: Record<number, ReactNode> = {
-    [PRODUCT_FORM_STEPS.BASIC_INFO]: <BasicInfoStep storeId={entityId} />,
+    [PRODUCT_FORM_STEPS.BASIC_INFO]: <BasicInfoStep storeId={isEditing ? storeId : entityId} excludeProductId={isEditing ? entityId : undefined} />,
     [PRODUCT_FORM_STEPS.MEDIA]: <MediaStep entityId={entityId} deferDeletion={isEditing} />,
     [PRODUCT_FORM_STEPS.OPTIONS_VARIANTS]: (
       <OptionsVariantsStep
-        storeId={entityId}
+        // entityId is the product when editing: the option name suggestions and the branches are the store's
+        storeId={isEditing ? storeId : entityId}
         isEditing={isEditing}
         activeBatchQuantitySum={activeBatchQuantitySum}
         canManageStock={canManageStock}
         stockAdjust={stockAdjust}
         onPickingStageChange={setIsPickingProductKind}
         productId={isEditing ? entityId : undefined}
+        openAddVariant={openAddVariant}
       />
     ),
     [PRODUCT_FORM_STEPS.CONFIGURATIONS]: <ConfigurationsStep isEditing={isEditing} />,

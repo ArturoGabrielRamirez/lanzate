@@ -1,3 +1,4 @@
+import { variantDisplaySku } from '@/features/products/utils/variant-display-sku';
 import { prisma } from '@/lib/prisma';
 
 export type EntityRef = { entityType: string; entityId: string };
@@ -46,18 +47,20 @@ export async function getEntityLabelsData(refs: EntityRef[]): Promise<Map<string
       if (ids.length === 0) return;
       const rows = await prisma.productVariant.findMany({
         where: { id: { in: ids } },
-        select: { id: true, sku: true, product: { select: { name: true } } },
+        select: { id: true, sku: true, deletedSku: true, product: { select: { name: true } } },
       });
-      rows.forEach((r) => set('VARIANT', r.id, `${r.product.name} · ${r.sku}`));
+      // An archived variant shows its original SKU (sales-bajo-archived-variant-stock.md)
+      rows.forEach((r) => set('VARIANT', r.id, `${r.product.name} · ${variantDisplaySku(r)}`));
     })(),
     (async () => {
       const ids = idsOf('VARIANT');
       if (ids.length === 0) return;
       const rows = await prisma.productVariant.findMany({
         where: { id: { in: ids } },
-        select: { id: true, sku: true, product: { select: { name: true } } },
+        select: { id: true, sku: true, deletedSku: true, product: { select: { name: true } } },
       });
-      rows.forEach((r) => set('VARIANT', r.id, `${r.product.name} · ${r.sku}`));
+      // An archived variant shows its original SKU (sales-bajo-archived-variant-stock.md)
+      rows.forEach((r) => set('VARIANT', r.id, `${r.product.name} · ${variantDisplaySku(r)}`));
     })(),
     (async () => {
       const ids = idsOf('BRANCH');

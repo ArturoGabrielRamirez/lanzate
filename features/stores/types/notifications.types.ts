@@ -1,6 +1,6 @@
 import type { NotificationItem } from '@/features/notifications/types/notification.types';
 
-import type { StoreAlertType } from '@prisma/client';
+import type { ProductStatus, StoreAlertType } from '@prisma/client';
 
 /**
  * Store Notifications Types
@@ -24,6 +24,8 @@ export interface StoreAlertItem {
   batchCode: string | null;
   expiryDate: Date;
   quantity: number;
+  /** Shown as a tag when the product isn't ACTIVE (it isn't sold, its lots still need attention). */
+  productStatus: ProductStatus;
 }
 
 export interface StoreNotificationsData {

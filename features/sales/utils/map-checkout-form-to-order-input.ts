@@ -57,6 +57,9 @@ export function mapCheckoutFormToOrderInput({
     orderInput.payments = payments.map((row) => ({
       method: row.method as 'CASH' | 'CARD' | 'TRANSFER' | 'OTHER' | 'ACCOUNT' | 'MERCADOPAGO',
       amount: parseFloat(row.amount) || 0,
+      // Which custom "Otro" method, and the name the cashier saw (sales-bajo-custom-method-surcharge.md)
+      ...(row.method === 'OTHER' && row.customKey ? { customKey: row.customKey } : {}),
+      ...(row.method === 'OTHER' && row.customKey && row.customLabel ? { customLabel: row.customLabel } : {}),
       ...(row.mpPaymentId ? { mpPaymentId: row.mpPaymentId } : {}),
       ...(row.mpPreferenceId ? { mpPreferenceId: row.mpPreferenceId } : {}),
     }))

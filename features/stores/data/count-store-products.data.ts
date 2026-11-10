@@ -14,7 +14,8 @@ import { prisma } from '@/lib/prisma';
  */
 export async function countStoreProductsData(storeId: string): Promise<number> {
   return prisma.product.count({
-    where: { storeId },
+    // A deleted product doesn't count (sales-bajo-archived-variant-stock.md)
+    where: { storeId, deletedAt: null },
   });
 }
 

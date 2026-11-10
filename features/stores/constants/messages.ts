@@ -111,6 +111,8 @@ export const CHECKOUT_SETTINGS_SUCCESS_MESSAGES = {
 export const CHECKOUT_SETTINGS_ERROR_MESSAGES = {
   NOT_FOUND: 'errors.checkoutSettings.notFound',
   UPDATE_FAILED: 'errors.checkoutSettings.updateFailed',
+  INVALID_AMOUNT: 'errors.checkoutSettings.invalidAmount',
+  MAXIMUM_NOT_ABOVE_MINIMUM: 'errors.checkoutSettings.maximumNotAboveMinimum',
 } as const;
 
 export const STORE_LEGAL_CONTENT_SUCCESS_MESSAGES = {

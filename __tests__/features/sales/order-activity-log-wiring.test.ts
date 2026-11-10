@@ -90,6 +90,8 @@ mock.module('@/lib/prisma', () => ({
         orderPayment: { aggregate: mock(async () => ({ _sum: { amount: null } })) },
         orderRefund: { aggregate: mock(async () => ({ _sum: { amount: null } })) },
         orderFulfillment: { findMany: mock(async () => []) },
+        // Cancelling revokes released digital products (fase 5 of sales-digital-delivery-plan.md): none here
+        digitalDownloadGrant: { findMany: mock(async () => []) },
       })
     ),
     order: {

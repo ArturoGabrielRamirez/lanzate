@@ -5,7 +5,6 @@ import {
   ArrowLeftRight,
   ArrowUpDown,
   Box,
-  CalendarX,
   DollarSign,
   Download,
   FileText,
@@ -72,7 +71,6 @@ export function EditVariantForm({
       fileName: variant.fileName,
       fileType: variant.fileType,
       fileSize: variant.fileSize,
-      expirationDate: variant.expirationDate,
       downloadLimit: variant.downloadLimit,
     },
     mode: "onChange",
@@ -93,7 +91,6 @@ export function EditVariantForm({
               fileName: data.fileName || null,
               fileType: data.fileType || null,
               fileSize: data.fileSize ?? null,
-              expirationDate: data.expirationDate ?? null,
               downloadLimit: data.downloadLimit ?? null,
             }
           : {
@@ -206,36 +203,15 @@ export function EditVariantForm({
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <NumberField
-                  name="fileSize"
-                  label={t("fileSizeLabel")}
-                  placeholder="0"
-                  prefix={<HardDrive className="h-4 w-4" />}
-                  suffix="MB"
-                  min={0}
-                  step={0.01}
-                />
-                <InputField
-                  name="expirationDate"
-                  label={t("expirationDateLabel")}
-                  placeholder=""
-                  type="date"
-                  startIcon={<CalendarX className="h-4 w-4" />}
-                  value={
-                    watch("expirationDate")
-                      ? new Date(watch("expirationDate")!).toISOString().split("T")[0]
-                      : ""
-                  }
-                  onChange={(e) =>
-                    setValue(
-                      "expirationDate",
-                      e.target.value ? new Date(e.target.value) : null,
-                      { shouldValidate: true }
-                    )
-                  }
-                />
-              </div>
+              <NumberField
+                name="fileSize"
+                label={t("fileSizeLabel")}
+                placeholder="0"
+                prefix={<HardDrive className="h-4 w-4" />}
+                suffix="MB"
+                min={0}
+                step={0.01}
+              />
 
               <NumberField
                 name="downloadLimit"
@@ -243,7 +219,7 @@ export function EditVariantForm({
                 placeholder={t("downloadLimitPlaceholder")}
                 prefix={<Download className="h-4 w-4" />}
                 allowDecimals={false}
-                min={0}
+                min={1}
                 description={t("downloadLimitDescription")}
               />
             </div>

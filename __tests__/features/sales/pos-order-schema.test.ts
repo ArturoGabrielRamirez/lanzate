@@ -116,3 +116,26 @@ describe('posOrderSchema — clientReferenceId', () => {
     }
   })
 })
+
+// Bajo "límites de cantidad y de líneas" (agent-os/audits/sales-bajo-order-limits.md)
+describe('posOrderSchema — ceilings', () => {
+  async function errorOf(input: Record<string, unknown>): Promise<string | null> {
+    try {
+      await posOrderSchema.validate(input)
+      return null
+    } catch (error) {
+      return (error as Error).message
+    }
+  }
+  const line = (quantity: number) => ({ variantId: 'v1', productId: 'p1', quantity, price: 10 })
+
+  it('takes up to 9,999 units per line, not one more', async () => {
+    expect(await errorOf({ ...base, items: [line(9999)] })).toBeNull()
+    expect(await errorOf({ ...base, items: [line(10000)] })).toBe('errors.order.quantityMax')
+  })
+
+  it('takes up to 300 lines, not one more', async () => {
+    expect(await errorOf({ ...base, items: Array.from({ length: 300 }, () => line(1)) })).toBeNull()
+    expect(await errorOf({ ...base, items: Array.from({ length: 301 }, () => line(1)) })).toBe('errors.order.itemsMax')
+  })
+})

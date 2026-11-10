@@ -9,7 +9,7 @@ import { Item } from "@/features/global/components/item/item";
 import { BranchActivityLogFetcher } from "@/features/stores/components/branch-activity-log-fetcher";
 import { BranchDetailActionsCard } from "@/features/stores/components/branch-detail-actions-card";
 import { BranchDetailInfoFetcher } from "@/features/stores/components/branch-detail-info-fetcher";
-import { BranchEmployeesPlaceholderCard } from "@/features/stores/components/branch-employees-placeholder-card";
+import { BranchEmployeesInfoCard } from "@/features/stores/components/branch-employees-info-card";
 import { BranchHeroCard } from "@/features/stores/components/branch-hero-card";
 import {
   BRANCH_ACTIONS_SKELETON_CLASSNAME,
@@ -51,7 +51,7 @@ export async function BranchDetailContent({
             <BranchHeroCard branchName={branch.name} address={branch.address} />
           </Suspense>
           <Suspense fallback={<DetailSideCardSkeleton className={BRANCH_EMPLOYEES_SKELETON_CLASSNAME} />}>
-            <BranchEmployeesPlaceholderCard />
+            <BranchEmployeesInfoCard subdomain={subdomain} />
           </Suspense>
           {!isArchived && (
             <Suspense fallback={<DetailSideCardSkeleton className={BRANCH_ACTIONS_SKELETON_CLASSNAME} />}>

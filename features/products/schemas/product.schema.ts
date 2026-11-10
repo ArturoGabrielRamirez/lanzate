@@ -45,7 +45,6 @@ import {
   fileNameField,
   fileTypeField,
   fileSizeField,
-  expirationDateField,
   downloadLimitField,
 } from '@/features/products/schemas/productFields';
 
@@ -122,7 +121,6 @@ export const productVariantSchema = yup.object({
   fileName: fileNameField,
   fileType: fileTypeField,
   fileSize: fileSizeField,
-  expirationDate: expirationDateField,
   downloadLimit: downloadLimitField,
 
   // First lote of a product that tracks expiry (A9) — create only
@@ -171,7 +169,6 @@ export const productConfigSchema = yup.object({
       fileName: yup.string().min(1).max(255).required(),
       fileType: yup.string().matches(/^[a-z0-9\/]+$/, V.FILE_TYPE_INVALID).required(),
       fileSize: yup.number().positive().required(V.FILE_SIZE_REQUIRED),
-      expirationDate: yup.date().nullable().optional(),
       downloadLimit: yup.number().integer().min(1).optional(),
     }).required(V.DIGITAL_FIELDS_REQUIRED),
     otherwise: (schema) => schema.optional().strip(),
@@ -286,14 +283,6 @@ export const updateBundleSchema = yup.object({
     )
     .min(2, V.BUNDLE_MIN_ITEMS)
     .required(V.BUNDLE_NAME_REQUIRED),
-});
-
-/**
- * Get Download URL Schema
- */
-export const getDownloadUrlSchema = yup.object({
-  productId: yup.string().required(V.NAME_REQUIRED),
-  orderItemId: yup.string().required(V.NAME_REQUIRED),
 });
 
 /**

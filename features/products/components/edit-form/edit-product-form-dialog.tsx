@@ -28,7 +28,7 @@ export function EditProductFormDialog({ trigger, productId, storeId }: EditProdu
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
       {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
       {isOpen && (
-        <DialogContent size="xl" className="overflow-hidden">
+        <DialogContent size="xl" className="flex max-h-[90vh] flex-col overflow-hidden">
           <EditProductFormContent productId={productId} storeId={storeId} />
         </DialogContent>
       )}

@@ -12,7 +12,7 @@ import { prisma } from '@/lib/prisma';
 export async function getProductForEditData(productId: string): Promise<ProductForEdit | null> {
   const [product, activeBatchQuantitySum] = await Promise.all([
     prisma.product.findUnique({
-      where: { id: productId },
+      where: { id: productId, deletedAt: null }, // deleted products are hidden (sales-bajo-archived-variant-stock.md)
       include: {
         variants: {
           where: { deletedAt: null },

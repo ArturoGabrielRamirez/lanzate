@@ -22,6 +22,7 @@
 import type { AiProductData, CreateProductFromAiInput } from '@/features/ai-assistant/types/ai-assistant.types';
 import { slugify } from '@/features/global/utils/slugify';
 import { LOW_STOCK_DEFAULT_THRESHOLD } from '@/features/products/constants';
+import { lockOpenStoreBranchesForStockData } from '@/features/stores/data/lock-branches-for-stock.data';
 import { prisma } from '@/lib/prisma';
 
 export async function createProductFromAiData(
@@ -35,6 +36,22 @@ export async function createProductFromAiData(
   const sku = `AI-${Date.now()}-${Math.random().toString(36).substring(2, 7).toUpperCase()}`;
 
   const result = await prisma.$transaction(async (tx) => {
+    // 0. The main branch (or the oldest open one) for the stock row. The
+    // store's branches are locked FOR KEY SHARE and the open ones read under
+    // that lock, before anything else (the stock lock order,
+    // lock-branches-for-stock.data.ts): a close that commits in the middle
+    // can't leave the stock in a closed branch (sales-bajo-sale-branch-locks.md)
+    const openBranches = await lockOpenStoreBranchesForStockData(tx, input.storeId);
+    // The branch the owner chose (it must be an open branch of this store), else the main one or the oldest open
+    const branch = input.branchId
+      ? openBranches.find((candidate) => candidate.id === input.branchId)
+      : [...openBranches].sort(
+          (a, b) => Number(b.isMain) - Number(a.isMain) || a.createdAt.getTime() - b.createdAt.getTime(),
+        )[0];
+    if (input.branchId && !branch) {
+      throw new Error('La sucursal elegida no existe o no está abierta en esta tienda.');
+    }
+
     // 1. Create the base product record
     const product = await tx.product.create({
       data: {
@@ -53,17 +70,13 @@ export async function createProductFromAiData(
     const variant = await tx.productVariant.create({
       data: {
         productId: product.id,
+        storeId: input.storeId,
         sku,
         price: input.price,
       },
     });
 
-    // 3. Find the main branch (or first branch) for inventory creation
-    const branch = await tx.branch.findFirst({
-      where: { storeId: input.storeId, deletedAt: null },
-      orderBy: [{ isMain: 'desc' }, { createdAt: 'asc' }],
-    });
-
+    // 3. Stock in the branch picked in step 0
     let totalStock = 0;
     if (branch) {
       await tx.variantInventory.create({

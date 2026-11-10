@@ -9,7 +9,6 @@ import {
   Boxes,
   CalendarClock,
   CalendarDays,
-  CalendarX,
   DollarSign,
   Download,
   ExternalLink,
@@ -52,7 +51,9 @@ import { BarcodeScannerButton } from "@/features/global/components/media/camera/
 import { useReducedMotion } from "@/features/global/hooks/use-reduced-motion";
 import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
 import { formatCurrency } from "@/features/global/utils/format-currency";
+import { AddVariantDialog } from "@/features/products/components/create-form/add-variant-dialog";
 import { FormStockAdjustButton } from "@/features/products/components/create-form/form-stock-adjust-button";
+import { InitialStockBranchField } from "@/features/products/components/create-form/initial-stock-branch-field";
 import { AttributeNameCombobox } from "@/features/products/components/create-form/steps/attribute-name-combobox";
 import { DIMENSION_UNIT_OPTIONS, WEIGHT_UNIT_OPTIONS } from "@/features/products/constants/physical-units.constants";
 import { useCreateProductContext } from "@/features/products/hooks";
@@ -64,8 +65,9 @@ import type {
   CreateProductSimpleVariant,
   CreateProductVariantForm,
 } from "@/features/products/types";
+import type { InitialStockBranchOption } from "@/features/products/types/initial-stock-branch-field.types";
 import type { FormStockAdjust, StockBranchRow } from "@/features/products/types/product-form-stock.types";
-import { mergeVariantCombinations } from "@/features/products/utils";
+import { combinationKey, mergeVariantCombinations } from "@/features/products/utils";
 import { Badge } from "@/features/shadcn/components/ui/badge";
 import { Input } from "@/features/shadcn/components/ui/input";
 import { InputGroupButton } from "@/features/shadcn/components/ui/input-group";
@@ -131,6 +133,7 @@ function VariantPriceField({
       placeholder={t("pricePlaceholder")}
       startIcon={<DollarSign />}
       inputMode="decimal"
+      numericFilter="decimal"
       className={`${fullWidth ? "w-full" : "w-40"} h-8`}
     />
   );
@@ -153,8 +156,11 @@ export function OptionsVariantsStep({
   productId,
   canManageStock = false,
   stockAdjust,
+  openAddVariant = false,
 }: {
   storeId?: string;
+  /** Opens the "Nueva variante" panel on mount (the detail's "Agregar variante" button). */
+  openAddVariant?: boolean;
   /** True when editing an existing product — hasVariants/isDigital are then
    *  real, persisted values (never ambiguous with "not yet answered"), so the
    *  kind/type picker should never replay; see the stage initializer below. */
@@ -186,6 +192,9 @@ export function OptionsVariantsStep({
   const { values, setValues, setStepValid } = useCreateProductContext();
   const { variants } = values;
   const { hasVariants, options, variants: variantsList, simpleVariant } = variants;
+  // Combinations that are not variants of this product (deleted, or left out when one was added on its own)
+  const removedCombinations = variants.removedCombinations ?? [];
+  const [addVariantOpen, setAddVariantOpen] = useState(openAddVariant);
   const { trackInventory, tracksExpiry, initialBatch, isDigital, physical, digital } = values.configurations;
   // Edit mode, simple product that already has stock rows: the stock is shown
   // read-only and changes only through "Ajustar stock" (or lotes) — sending it
@@ -199,7 +208,7 @@ export function OptionsVariantsStep({
   const locale = params.locale as string;
   const subdomain = params.subdomain as string;
 
-  const [branches, setBranches] = useState<{ id: string; name: string }[]>([]);
+  const [branches, setBranches] = useState<InitialStockBranchOption[]>([]);
   const prefersReducedMotion = useReducedMotion();
 
   /**
@@ -254,12 +263,14 @@ export function OptionsVariantsStep({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Fetch branches when expiry tracking is toggled on
+  // Fetch branches when expiry tracking is toggled on, when creating (the opening stock asks which branch gets it)
+  // and when editing (so does the first load of stock of a variant that has none)
   useEffect(() => {
-    if (!tracksExpiry || !storeId || branches.length > 0) return;
+    const needsBranches = tracksExpiry || isEditing || trackInventory;
+    if (!needsBranches || !storeId || branches.length > 0) return;
     getBranchesAction({ storeId, page: 1, pageSize: 100 }).then((result) => {
       if (!result.hasError && result.payload) {
-        const list = (result.payload as { data: { id: string; name: string }[] }).data ?? [];
+        const list = (result.payload as { data: InitialStockBranchOption[] }).data ?? [];
         setBranches(list);
         if (list.length === 1 && !initialBatch?.branchId) {
           updateInitialBatch({ branchId: list[0].id });
@@ -269,7 +280,7 @@ export function OptionsVariantsStep({
       }
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tracksExpiry, storeId]);
+  }, [tracksExpiry, trackInventory, isEditing, storeId]);
 
   const handleTrackInventoryToggle = (enabled: boolean) => {
     setValues({
@@ -283,9 +294,10 @@ export function OptionsVariantsStep({
     // consistent concept instead of two switches that can disagree — see
     // conversation: unlimited stock with trackInventory still on left the
     // variant with 0 available everywhere (no inventory row, but sales still
-    // check for one). Variant rows (hasVariants mode) aren't touched here —
-    // trackInventory is product-wide, it can't represent "this one variant
-    // is unlimited but the others aren't".
+    // check for one). The mappers save this flag on the simple product's
+    // hidden variant, never on the product (sales-bajo-restock-untracked.md);
+    // with variants it is only what new variants start with — each variant
+    // row has its own switch.
     if (!hasVariants) {
       simpleVariantMethods.setValue("stock", enabled ? 0 : null, { shouldValidate: true });
     }
@@ -327,11 +339,26 @@ export function OptionsVariantsStep({
             fileName: "",
             fileType: "",
             fileSize: 0,
-            expirationDate: null,
             downloadLimit: null,
           }
           : null,
       },
+      // With variants, "Digital" puts every variant on "Stock ilimitado" and
+      // "Físico" back on counted stock — the same per-variant switch, so the
+      // table shows what will happen (sales-bajo-restock-untracked.md). Only
+      // when the type really changes: re-picking it keeps each variant's choice.
+      ...(hasVariants && isDigitalProduct !== values.configurations.isDigital
+        ? {
+          variants: {
+            ...variants,
+            variants: variantsList.map((v) =>
+              isDigitalProduct
+                ? { ...v, trackInventory: false, stock: null }
+                : { ...v, trackInventory: true, stock: v.stock ?? 0 }
+            ),
+          },
+        }
+        : {}),
     });
     if (!hasVariants) {
       simpleVariantMethods.setValue("stock", isDigitalProduct ? null : 0, { shouldValidate: true });
@@ -534,9 +561,6 @@ export function OptionsVariantsStep({
       fileName: digital?.fileName ?? "",
       fileType: digital?.fileType ?? "",
       fileSize: digital?.fileSize ?? 0,
-      expirationDate: digital?.expirationDate
-        ? new Date(digital.expirationDate).toISOString().split("T")[0]
-        : "",
       downloadLimit: digital?.downloadLimit ?? null,
     },
   });
@@ -604,7 +628,8 @@ export function OptionsVariantsStep({
       options.every((opt) => opt.name.trim() !== "" && opt.values.length > 0);
     if (!ready) return;
 
-    const merged = mergeVariantCombinations(options, variantsListRef.current);
+    // New combinations inherit "Stock ilimitado" from the simple product (or "Digital")
+    const merged = mergeVariantCombinations(options, variantsListRef.current, trackInventory, removedCombinations);
     const idsOf = (list: typeof merged) => list.map((v) => v.id).sort().join(",");
     if (idsOf(merged) === idsOf(variantsListRef.current)) return;
 
@@ -622,6 +647,7 @@ export function OptionsVariantsStep({
         hasVariants: enabled,
         options: enabled ? options : [],
         variants: enabled ? variantsList : [],
+        removedCombinations: enabled ? removedCombinations : [],
       },
       // Each mode has its own lote (A9): the simple product's would otherwise
       // stay hidden in the state and be created on the first variant; going
@@ -686,7 +712,7 @@ export function OptionsVariantsStep({
     const updatedOptions = exists
       ? options.map((opt) => (opt.id === draftOption.id ? draftOption : opt))
       : [...options, draftOption];
-    const newVariants = mergeVariantCombinations(updatedOptions, variantsList);
+    const newVariants = mergeVariantCombinations(updatedOptions, variantsList, trackInventory, removedCombinations);
     setValues({
       variants: {
         ...variants,
@@ -710,7 +736,7 @@ export function OptionsVariantsStep({
    */
   const handleRemoveOption = (optionId: string) => {
     const updatedOptions = options.filter((opt) => opt.id !== optionId);
-    const newVariants = mergeVariantCombinations(updatedOptions, variantsList);
+    const newVariants = mergeVariantCombinations(updatedOptions, variantsList, trackInventory, removedCombinations);
     setValues({
       variants: {
         ...variants,
@@ -815,13 +841,31 @@ export function OptionsVariantsStep({
    * Remove a single variant combination from the list
    */
   const handleRemoveVariant = (variantId: string) => {
+    const removed = variantsList.find((v) => v.id === variantId);
     const updatedVariants = variantsList.filter((v) => v.id !== variantId);
+    // Remembered, so the combination does not come back the next time an option is edited
+    const key = removed ? combinationKey(removed.attributeValueIds) : null;
     setValues({
       variants: {
         ...variants,
         variants: updatedVariants,
+        removedCombinations: key && !removedCombinations.includes(key) ? [...removedCombinations, key] : removedCombinations,
       },
     });
+  };
+
+  /** "Agregar variante": the dialog already worked out the new state, this applies it. */
+  const handleAddVariantConfirm = (next: { options: typeof options; variants: typeof variantsList; removedCombinations: string[] }, added: { attributeCombination: string }) => {
+    setValues({
+      variants: {
+        ...variants,
+        options: next.options,
+        variants: next.variants,
+        removedCombinations: next.removedCombinations,
+      },
+    });
+    setAddVariantOpen(false);
+    toast.success(t("variantAdded", { label: added.attributeCombination }));
   };
 
   // The dialog is in "create" mode until its draft's id matches a real,
@@ -829,6 +873,20 @@ export function OptionsVariantsStep({
   // regardless of what the merchant types into it before saving.
   const isExistingOption = !!draftOption && options.some((opt) => opt.id === draftOption.id);
   const isNewOption = !!draftOption && !isExistingOption;
+
+  // What saving the open option would do to the variants: how many new ones it creates, and whether
+  // adding a whole new option replaces the ones that exist (their combinations change)
+  const draftNewVariantsCount = (() => {
+    if (!draftOption || !draftOption.name.trim() || draftOption.values.length === 0) return 0;
+    const updatedOptions = isExistingOption
+      ? options.map((opt) => (opt.id === draftOption.id ? draftOption : opt))
+      : [...options, draftOption];
+    if (updatedOptions.some((opt) => opt.values.length === 0)) return 0;
+    const have = new Set(variantsList.map((v) => combinationKey(v.attributeValueIds)));
+    return mergeVariantCombinations(updatedOptions, variantsList, trackInventory, removedCombinations)
+      .filter((v) => !have.has(combinationKey(v.attributeValueIds))).length;
+  })();
+  const draftReplacesVariants = isNewOption && variantsList.length > 0 && draftNewVariantsCount > 0;
   const pricedVariantsCount = variantsList.filter((v) => v.price > 0).length;
 
   const editingBatchVariant = variantsList.find((v) => v.id === editingBatchVariantId) ?? null;
@@ -872,6 +930,24 @@ export function OptionsVariantsStep({
     />
   );
 
+  // The opening stock goes to one branch. Asked only when creating, without lotes (those carry their own
+  // branch), with something that counts stock, and when there is a branch to choose between: with a
+  // single branch nobody is bothered, it just goes there.
+  // Editing: only when a variant with no stock rows yet has a stock typed (its first load), not for every
+  // out-of-stock variant; the stock of one that already has rows changes with "Ajustar stock", by branch
+  const typedStock = (stock: number | null | undefined) => Number(stock ?? 0) > 0;
+  const hasStockToLoad = hasVariants
+    ? variantsList.some((v) => v.trackInventory && (!isEditing || (stockRowsOf(v.id).length === 0 && typedStock(v.stock))))
+    : trackInventory && (!isEditing || (!simpleHasStock && typedStock(simpleVariant.stock)));
+  const showInitialStockBranch = !tracksExpiry && hasStockToLoad && branches.length > 1;
+  const initialStockBranchField = showInitialStockBranch ? (
+    <InitialStockBranchField
+      branches={branches}
+      value={values.configurations.initialStockBranchId}
+      onChange={(branchId) => setValues({ configurations: { ...values.configurations, initialStockBranchId: branchId } })}
+    />
+  ) : null;
+
   /** "Stock ilimitado" toggle at the end of the simple product's stock field. */
   const renderSimpleUnlimitedToggle = () => (
     <Tooltip>
@@ -907,10 +983,19 @@ export function OptionsVariantsStep({
     }
     return (
       <div className={`flex items-center gap-1.5 ${fullWidth ? "w-full" : "w-40"}`}>
-        <span className="inline-flex h-8 min-w-0 flex-1 items-center gap-1.5 rounded-md border border-input bg-muted/40 px-2.5 text-sm tabular-nums text-muted-foreground">
-          <Boxes className="size-3.5 shrink-0" />
-          {variant.totalStock}
-        </span>
+        {/* Read-only on purpose: say how it is changed (and what is missing when the user cannot) */}
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <span className="inline-flex h-8 min-w-0 flex-1 cursor-help items-center gap-1.5 rounded-md border border-input bg-muted/40 px-2.5 text-sm tabular-nums text-muted-foreground">
+              <Boxes className="size-3.5 shrink-0" />
+              {variant.totalStock}
+            </span>
+          </TooltipTrigger>
+          <TooltipContent className="max-w-64">
+            <p>{t("stockAdjustTooltip")}</p>
+            {!(canManageStock && stockAdjust) && <p className="mt-1">{t("stockAdjustNoPermission")}</p>}
+          </TooltipContent>
+        </Tooltip>
         {canManageStock && stockAdjust && (
           <FormStockAdjustButton
             variantId={variant.id}
@@ -960,6 +1045,7 @@ export function OptionsVariantsStep({
       startIcon={<Boxes />}
       //tooltip={t("variantStockTooltip")}
       inputMode="numeric"
+      numericFilter="integer"
       disabled={!variant.trackInventory || stockLocked}
       className={`${fullWidth ? "w-full" : "w-40"} h-8`}
       endIcon={
@@ -1347,6 +1433,7 @@ export function OptionsVariantsStep({
                   placeholder={t("pricePlaceholder")}
                   startIcon={<DollarSign />}
                   inputMode="decimal"
+                  numericFilter="decimal"
                   isRequired
                   autoFocus
                 />
@@ -1370,6 +1457,7 @@ export function OptionsVariantsStep({
                       placeholder="0"
                       startIcon={<Boxes />}
                       inputMode="numeric"
+                      numericFilter="integer"
                       disabled={tracksExpiry || !trackInventory}
                       tooltip={tracksExpiry ? t("stockExpiryManagedTooltip") : undefined}
                       endIcon={renderSimpleUnlimitedToggle()}
@@ -1394,6 +1482,7 @@ export function OptionsVariantsStep({
                   )}
                 </div>
               </div>
+              {initialStockBranchField}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <InputField
                   name="sku"
@@ -1536,28 +1625,16 @@ export function OptionsVariantsStep({
                       />
                     </div>
 
-                    <div className="grid grid-cols-2 gap-4">
-                      <InputField
-                        name="fileSize"
-                        label={tType("fileSizeLabel")}
-                        placeholder="0"
-                        startIcon={<HardDrive />}
-                        endText="MB"
-                        inputMode="decimal"
-                        onChange={(e) => handleDigitalChange("fileSize", e.target.value.trim() === "" ? 0 : Number(e.target.value))}
-                      />
-                      <InputField
-                        placeholder=""
-                        name="expirationDate"
-                        label={tType("expirationDateLabel")}
-                        type="date"
-                        startIcon={<CalendarX />}
-                        tooltip={tType("expirationDateTooltip")}
-                        onChange={(e) =>
-                          handleDigitalChange("expirationDate", e.target.value ? new Date(e.target.value) : null)
-                        }
-                      />
-                    </div>
+                    <InputField
+                      name="fileSize"
+                      label={tType("fileSizeLabel")}
+                      placeholder="0"
+                      startIcon={<HardDrive />}
+                      endText="MB"
+                      inputMode="decimal"
+                      numericFilter="decimal"
+                      onChange={(e) => handleDigitalChange("fileSize", e.target.value.trim() === "" ? 0 : Number(e.target.value))}
+                    />
 
                     <InputField
                       name="downloadLimit"
@@ -1565,6 +1642,7 @@ export function OptionsVariantsStep({
                       placeholder={tType("downloadLimitPlaceholder")}
                       startIcon={<Download />}
                       inputMode="numeric"
+                      numericFilter="integer"
                       description={tType("downloadLimitDescription")}
                       onChange={(e) => handleDigitalChange("downloadLimit", e.target.value.trim() === "" ? null : Number(e.target.value))}
                     />
@@ -1598,6 +1676,7 @@ export function OptionsVariantsStep({
                   {t("addOption")}
                 </Button>
               </div>
+              <p className="text-sm text-muted-foreground">{t("optionsHint")}</p>
 
               <AnimatePresence>
                 {options.length === 0 && (
@@ -1684,6 +1763,7 @@ export function OptionsVariantsStep({
                       tooltip={t("optionNameTooltip")}
                       autoFocus
                     />
+                    <p className="-mt-2 text-xs text-muted-foreground">{t("optionNameHint")}</p>
 
                     {/* Values — tag input */}
                     <div className="space-y-1.5">
@@ -1734,6 +1814,12 @@ export function OptionsVariantsStep({
                         />
                       </div>
                       <p className="text-xs text-muted-foreground">{t("valueHint")}</p>
+                      {draftNewVariantsCount > 0 && (
+                        <p className="text-xs font-medium text-foreground">{t("valuesImpact", { count: draftNewVariantsCount })}</p>
+                      )}
+                      {draftReplacesVariants && (
+                        <p role="alert" className="text-xs text-destructive">{t("optionReplacesVariants")}</p>
+                      )}
                     </div>
                   </div>
                 )}
@@ -1765,6 +1851,15 @@ export function OptionsVariantsStep({
                 </DialogFooter>
               </DialogContent>
             </Dialog>
+
+            {/* Add one variant on its own — same nested-dialog pattern as the option editor. */}
+            <AddVariantDialog
+              open={addVariantOpen}
+              onOpenChange={setAddVariantOpen}
+              state={{ options, variants: variantsList, removedCombinations }}
+              trackInventory={trackInventory}
+              onConfirm={handleAddVariantConfirm}
+            />
 
             {/* Per-variant lote drawer — same nested-drawer pattern as the
                 option editor above. */}
@@ -1855,7 +1950,7 @@ export function OptionsVariantsStep({
 
             {/* Variants Table */}
             <AnimatePresence>
-              {variantsList.length > 0 && (
+              {(variantsList.length > 0 || removedCombinations.length > 0) && (
                 <motion.div
                   key="variants-table"
                   initial={{ opacity: 0, y: 4 }}
@@ -1868,10 +1963,22 @@ export function OptionsVariantsStep({
                     <h3 className="text-lg font-medium">
                       {t("variantsTitle", { count: variantsList.length })}
                     </h3>
-                    <span className={`text-sm ${pricedVariantsCount === variantsList.length ? "text-emerald-500" : "text-muted-foreground"}`}>
-                      {t("variantsPricedCount", { priced: pricedVariantsCount, total: variantsList.length })}
-                    </span>
+                    <div className="flex items-center gap-3">
+                      <span className={`text-sm ${pricedVariantsCount === variantsList.length ? "text-emerald-500" : "text-muted-foreground"}`}>
+                        {t("variantsPricedCount", { priced: pricedVariantsCount, total: variantsList.length })}
+                      </span>
+                      <Button type="button" variant="outline" size="sm" onClick={() => setAddVariantOpen(true)}>
+                        <Plus className="h-4 w-4 mr-2" />
+                        {t("addVariant")}
+                      </Button>
+                    </div>
                   </div>
+
+                  {initialStockBranchField && <div className="max-w-sm">{initialStockBranchField}</div>}
+
+                  {variantsList.length === 0 && (
+                    <p className="text-center text-sm text-muted-foreground py-4 border rounded-lg">{t("variantsEmpty")}</p>
+                  )}
 
                   {/* Mobile: stacked cards — an HTML table forces horizontal
                       scrolling at this width, which hides the Stock field and
@@ -1916,7 +2023,7 @@ export function OptionsVariantsStep({
                   </div>
 
                   {/* Desktop: table — there's room for columns here. */}
-                  <div className="hidden sm:block border rounded-lg overflow-x-auto">
+                  <div className={variantsList.length === 0 ? "hidden" : "hidden sm:block border rounded-lg overflow-x-auto"}>
                     <table className="w-full text-sm">
                       <thead className="bg-muted">
                         <tr>
@@ -2144,6 +2251,7 @@ export function OptionsVariantsStep({
                       placeholder="0"
                       startIcon={<Boxes />}
                       inputMode="numeric"
+                      numericFilter="integer"
                     />
                   </div>
 

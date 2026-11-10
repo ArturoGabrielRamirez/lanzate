@@ -32,7 +32,13 @@ export async function addOrderPaymentAction(
 
     const result = await addOrderPaymentService(dbUser.id, storeId, {
       orderId: input.orderId,
-      payments: input.payments,
+      // Only what a manual payment carries — the custom "Otro" method's key included
+      // (sales-bajo-custom-method-surcharge.md); anything else from the client is dropped
+      payments: input.payments.map((p) => ({
+        method: p.method,
+        amount: p.amount,
+        ...(typeof p.customKey === 'string' && p.customKey ? { customKey: p.customKey } : {}),
+      })),
       reference: input.reference,
       confirmExpiredVariantIds: Array.isArray(input.confirmExpiredVariantIds)
         ? input.confirmExpiredVariantIds.filter((id): id is string => typeof id === 'string')

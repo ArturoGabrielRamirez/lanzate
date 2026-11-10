@@ -1,16 +1,18 @@
 'use client';
 
 import { AnimatePresence, motion, type Variants } from 'framer-motion';
-import { Package } from 'lucide-react';
+import { Package, Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import { Badge } from '@/features/global/components/badge/badge';
 import { BaseSurface } from '@/features/global/components/base-surface/base-surface';
+import { Button } from '@/features/global/components/button/button';
 import { EmptyState } from '@/features/global/components/empty-state/empty-state';
 import { Title } from '@/features/global/components/typography/title/title';
 import { Typography } from '@/features/global/components/typography/typography/typography';
 import { VariantCardRow } from '@/features/products/components/admin-detail/variant-card-row';
-import { PRODUCT_CARD_ROW_MESSAGES, PRODUCT_LIST_MESSAGES } from '@/features/products/constants';
+import { EditProductForm } from '@/features/products/components/edit-form/edit-product-form';
+import { PRODUCT_CARD_ROW_MESSAGES, PRODUCT_FORM_STEPS, PRODUCT_LIST_MESSAGES } from '@/features/products/constants';
 import type { ProductAdminVariantsListProps } from '@/features/products/types/components';
 
 const containerVariants: Variants = {
@@ -49,12 +51,34 @@ export function ProductAdminVariantsList({ variants, storeId, productId, subdoma
     : variants;
   const totalCount = variants.length;
 
+  // "Agregar variante" is only for a product that already has options (a simple product has no
+  // variants to add to) and for who can edit it; the variant detail page lists the others, no button there
+  const canAddVariant = !!canEdit && !excludeVariantId && variants.some((v) => v.attributeValues.length > 0);
+
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center gap-2">
         <Package className="size-4 text-muted-foreground" />
         <Title size="sm">{t(PRODUCT_CARD_ROW_MESSAGES.VARIANTS_TITLE)}</Title>
         <Badge variant="outline" shape="circle" className="size-5 text-xs">{displayedVariants.length}</Badge>
+        {canAddVariant && (
+          <div className="ml-auto">
+            {/* Opens the form on the variants step with the "Nueva variante" panel already open */}
+            <EditProductForm
+              productId={productId}
+              storeId={storeId}
+              subdomain={subdomain}
+              canManageStock={!!canManageStock}
+              section={PRODUCT_FORM_STEPS.OPTIONS_VARIANTS}
+              openAddVariant
+              trigger={
+                <Button type="button" variant="outline" size="sm" startIcon={<Plus className="size-4" />}>
+                  {t('products.create.steps.optionsVariants.addVariant')}
+                </Button>
+              }
+            />
+          </div>
+        )}
       </div>
       {/* Column header row — desktop only */}
       {displayedVariants.length > 0 && (

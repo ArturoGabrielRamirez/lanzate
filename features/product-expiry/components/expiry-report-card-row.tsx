@@ -8,11 +8,13 @@ import { Badge } from '@/features/global/components/badge/badge';
 import { BaseCardContent, BaseCardFooter, BaseCardHeader } from '@/features/global/components/base-card';
 import { IndustrialTableRow } from '@/features/global/components/industrial-table';
 import { formatShortDate } from '@/features/global/utils/date-formatting';
+import { ProductNotSellableBadge } from '@/features/product-expiry/components/product-not-sellable-badge';
 import { ReportRowActions } from '@/features/product-expiry/components/report-row-actions';
 import { EXPIRY_REPORT_ROW_GRID_CLASSNAME } from '@/features/product-expiry/constants';
 import { BatchAdjustmentType } from '@/features/product-expiry/types';
 import type { ReportBatchPricingContext, SerializableBatchAdjustmentWithContext } from '@/features/product-expiry/types';
 import { reportStatusDisplay } from '@/features/product-expiry/utils/report-status';
+import { variantDisplaySku } from '@/features/products/utils/variant-display-sku';
 
 interface ExpiryReportCardRowProps {
   adjustment: SerializableBatchAdjustmentWithContext;
@@ -60,10 +62,15 @@ export function ExpiryReportCardRow({ adjustment, subdomain, isOwnerOrAdmin }: E
     <IndustrialTableRow gridClassName={EXPIRY_REPORT_ROW_GRID_CLASSNAME}>
       <BaseCardHeader
         icon={<Avatar shape="square" alt={adjustment.batch.product.name} fallback={<Flag className="h-4 w-4 text-muted-foreground" />} />}
-        title={<span className="text-sm font-medium">{adjustment.batch.product.name}</span>}
+        title={
+          <span className="flex min-w-0 items-center gap-1.5">
+            <span className="truncate text-sm font-medium">{adjustment.batch.product.name}</span>
+            <ProductNotSellableBadge status={adjustment.batch.product.status} />
+          </span>
+        }
         description={
           <span className="text-xs text-muted-foreground">
-            {adjustment.batch.variant?.sku ?? adjustment.batch.batchCode ?? '—'} · {adjustment.batch.branch.name}
+            {(adjustment.batch.variant ? variantDisplaySku(adjustment.batch.variant) : null) ?? adjustment.batch.batchCode ?? '—'} · {adjustment.batch.branch.name}
           </span>
         }
         meta={
@@ -82,7 +89,7 @@ export function ExpiryReportCardRow({ adjustment, subdomain, isOwnerOrAdmin }: E
         <Badge variant={statusVariant} size="sm">{statusLabel}</Badge>
       </BaseCardContent>
 
-      <BaseCardContent className="hidden md:flex flex-col justify-center gap-0.5">
+      <BaseCardContent className="hidden md:flex flex-col items-center justify-center gap-0.5 text-center">
         <span className="text-xs text-muted-foreground">{reporterName}</span>
         <span className="text-[10px] text-muted-foreground/70">{formatShortDate(adjustment.createdAt)}</span>
       </BaseCardContent>

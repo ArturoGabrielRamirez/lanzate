@@ -83,7 +83,7 @@ Lo bueno: FEFO (`deduct-batch-inventory-fifo.ts`) corre dentro de la transacció
 | TRANSFER | CAPTURED + snapshot del alias del comercio | PAID/COMPLETED | OK |
 | MP (QR) | CAPTURED con `mpPaymentId` enviado por el cliente | PAID/COMPLETED | Sin verificación en servidor; refund solo si llegó el id |
 | MP (alias) | CAPTURED sin verificación | PAID/COMPLETED | No reembolsable por API; `aliasMpSnapshot` nunca se guarda |
-| OTHER / propio | CAPTURED `OTHER` | PAID/COMPLETED | No se sabe cuál método propio fue (keys duplicadas en el select) |
+| OTHER / propio | CAPTURED `OTHER` | PAID/COMPLETED | ~~No se sabe cuál método propio fue (keys duplicadas en el select)~~ Resuelto el 2026-11-08: el pago guarda `customKey` y `methodLabel`, y el POS lista cada uno aparte (`sales-bajo-custom-method-surcharge.md`) |
 | ACCOUNT | CAPTURED | PAID/COMPLETED | Ver arriba |
 | Mixto | Un CAPTURED por fila | Según suma | OK salvo T2 y vuelto mixto |
 

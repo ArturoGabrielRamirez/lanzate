@@ -7,6 +7,7 @@ import {
   Handshake,
   Layers,
   Settings2,
+  UserCheck,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
@@ -48,13 +49,15 @@ export function PaymentSettingsCard({
   const [payLater, setPayLater] = useState(checkoutSettings.payLaterEnabled);
   const [reservations, setReservations] = useState(checkoutSettings.reservationsEnabled);
   const [fiado, setFiado] = useState(checkoutSettings.fiadoEnabled);
+  const [guestCheckout, setGuestCheckout] = useState(checkoutSettings.allowGuestCheckout);
 
   const isDirty =
     multiplePayments !== checkoutSettings.multiplePaymentsEnabled ||
     perBranchMethods !== checkoutSettings.perBranchPaymentMethods ||
     payLater !== checkoutSettings.payLaterEnabled ||
     reservations !== checkoutSettings.reservationsEnabled ||
-    fiado !== checkoutSettings.fiadoEnabled;
+    fiado !== checkoutSettings.fiadoEnabled ||
+    guestCheckout !== checkoutSettings.allowGuestCheckout;
 
   function handleSave() {
     startTransition(async () => {
@@ -65,6 +68,7 @@ export function PaymentSettingsCard({
         payLaterEnabled: payLater,
         reservationsEnabled: reservations,
         fiadoEnabled: fiado,
+        allowGuestCheckout: guestCheckout,
       });
       if (result.hasError) toast.error(t("saveError"));
       else toast.success(t("saveSuccess"));
@@ -146,6 +150,26 @@ export function PaymentSettingsCard({
               <Switch
                 checked={reservations}
                 onCheckedChange={setReservations}
+                disabled={isPending}
+              />
+            }
+          />
+          {/* Online store: buying without an account. Off, the checkout asks
+              the buyer to sign in or sign up (and the server rejects guest orders) */}
+          <Item
+            variant="ghost"
+            rounded="md"
+            padding="md"
+            size="sm"
+            grainy
+            icon={<UserCheck />}
+            iconVariant="primary"
+            label={t("guestCheckout.label")}
+            description={guestCheckout ? t("guestCheckout.description") : t("guestCheckout.offWarning")}
+            suffix={
+              <Switch
+                checked={guestCheckout}
+                onCheckedChange={setGuestCheckout}
                 disabled={isPending}
               />
             }

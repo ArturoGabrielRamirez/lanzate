@@ -17,12 +17,14 @@
 export const PRODUCT_SUCCESS_MESSAGES = {
   // Product CRUD
   CREATE: 'products.success.create',
+  CREATE_WITH_BRANCH: 'products.success.createWithBranch',
   UPDATE: 'products.success.update',
   DELETE: 'products.success.delete',
   DUPLICATE: 'products.success.duplicate',
 
   // Bulk operations
   BULK_DELETE: 'products.success.bulkDelete',
+  BULK_DELETE_PARTIAL: 'products.success.bulkDeletePartial',
   BULK_ARCHIVE: 'products.success.bulkArchive',
   BULK_ACTIVATE: 'products.success.bulkActivate',
   BULK_DRAFT: 'products.success.bulkDraft',
@@ -50,10 +52,6 @@ export const PRODUCT_SUCCESS_MESSAGES = {
   BUNDLE_UPDATED: 'products.success.bundleUpdated',
   BUNDLE_DELETED: 'products.success.bundleDeleted',
 
-  // Digital products
-  DOWNLOAD_STARTED: 'products.success.downloadStarted',
-  DOWNLOAD_URL_GENERATED: 'products.success.downloadUrlGenerated',
-
   // Images
   IMAGE_UPLOADED: 'products.success.imageUploaded',
   IMAGE_DELETED: 'products.success.imageDeleted',
@@ -75,7 +73,6 @@ export const PRODUCT_SUCCESS_MESSAGES = {
   REVIEWS_FETCHED: 'products.success.reviewsFetched',
   BUNDLES_FETCHED: 'products.success.bundlesFetched',
   INVENTORY_FETCHED: 'products.success.inventoryFetched',
-  DOWNLOAD_URL_FETCHED: 'products.success.downloadUrlFetched',
 
   // Scan / AI
   SCAN_IDENTIFIED: 'products.success.scanIdentified',
@@ -121,6 +118,9 @@ export const PRODUCT_ERROR_MESSAGES = {
 
   // Variant lifecycle (edit)
   VARIANT_HAS_PENDING_ORDERS: 'products.errors.variantHasPendingOrders',
+  PRODUCT_DELETE_HAS_PENDING_ORDERS: 'products.errors.productDeleteHasPendingOrders',
+  PRODUCT_DELETE_HAS_ACTIVE_BATCHES: 'products.errors.productDeleteHasActiveBatches',
+  VARIANT_HAS_ACTIVE_BATCHES: 'products.errors.variantHasActiveBatches',
 
   // Inventory
   INVENTORY_UPDATE_FAILED: 'products.errors.inventoryUpdateFailed',
@@ -151,12 +151,6 @@ export const PRODUCT_ERROR_MESSAGES = {
   BUNDLE_PRODUCT_NOT_FOUND: 'products.errors.bundleProductNotFound',
   BUNDLE_VARIANT_INVALID: 'products.errors.bundleVariantInvalid',
 
-  // Digital products
-  DOWNLOAD_EXPIRED: 'products.errors.downloadExpired',
-  DOWNLOAD_LIMIT_REACHED: 'products.errors.downloadLimitReached',
-  DOWNLOAD_NOT_AVAILABLE: 'products.errors.downloadNotAvailable',
-  DIGITAL_PRODUCT_NOT_FOUND: 'products.errors.digitalProductNotFound',
-
   // Images
   IMAGE_UPLOAD_FAILED: 'products.errors.imageUploadFailed',
   IMAGE_DELETE_FAILED: 'products.errors.imageDeleteFailed',
@@ -166,6 +160,7 @@ export const PRODUCT_ERROR_MESSAGES = {
   // Variants
   VARIANT_CREATE_FAILED: 'products.errors.variantCreateFailed',
   VARIANT_NOT_FOUND: 'products.errors.variantNotFound',
+  VARIANT_ARCHIVED: 'products.errors.variantArchived',
   VARIANT_SKU_EXISTS: 'products.errors.variantSkuExists',
 
   // Attributes
@@ -309,6 +304,8 @@ export const INVENTORY_STATUS_MESSAGES = {
   LOW_STOCK: 'products.inventoryStatus.lowStock',
   OUT_OF_STOCK: 'products.inventoryStatus.outOfStock',
   UNLIMITED: 'products.inventoryStatus.unlimited',
+  BRANCHES_OF: 'products.inventoryStatus.branchesOf',
+  ALSO_UNLIMITED: 'products.inventoryStatus.alsoUnlimited',
   UNITS_AVAILABLE: 'products.inventoryStatus.unitsAvailable',
   UNITS_REMAINING: 'products.inventoryStatus.unitsRemaining',
 } as const;
@@ -529,6 +526,7 @@ export const VARIANT_DETAIL_MESSAGES = {
   OUT_OF_STOCK_TOOLTIP: 'products.variantDetail.outOfStockTooltip',
   STOCK_BY_BRANCH_TITLE: 'products.variantDetail.stockByBranchTitle',
   MAIN_BRANCH_BADGE: 'products.variantDetail.mainBranchBadge',
+  NO_STOCK_IN_BRANCH: 'products.variantDetail.noStockInBranch',
   BRANCH_LOTS_GAP: 'products.variantDetail.branchLotsGap',
   BRANCH_LOTS_GAP_TOOLTIP: 'products.variantDetail.branchLotsGapTooltip',
   LOW_STOCK_THRESHOLD: 'products.variantDetail.lowStockThreshold',
@@ -545,6 +543,8 @@ export const VARIANT_DETAIL_MESSAGES = {
   DELETE_PRODUCT_BUTTON: 'products.variantDetail.deleteProductButton',
   DELETE_PRODUCT_TITLE: 'products.variantDetail.deleteProductTitle',
   DELETE_PRODUCT_DESCRIPTION: 'products.variantDetail.deleteProductDescription',
+  SALE_EVENTS_NOTICE_VARIANT: 'products.variantDetail.saleEventsNoticeVariant',
+  SALE_EVENTS_NOTICE_PRODUCT: 'products.variantDetail.saleEventsNoticeProduct',
   PHYSICAL_TITLE: 'products.variantDetail.physicalTitle',
   DIGITAL_TITLE: 'products.variantDetail.digitalTitle',
   NOT_SET: 'products.variantDetail.notSet',

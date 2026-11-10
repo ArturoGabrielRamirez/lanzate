@@ -15,6 +15,7 @@ import {
   DropDrawerSeparator,
   DropDrawerTrigger,
 } from '@/features/shadcn/components/ui/dropdrawer';
+import { StorefrontAuthLink } from '@/features/storefront/components/storefront-auth-link';
 import { STOREFRONT_PRODUCTS_ROUTE } from '@/features/storefront/constants';
 import { Link } from '@/i18n/navigation';
 
@@ -118,13 +119,10 @@ export function StorefrontMobileMenu({
             </>
           ) : (
             <DropDrawerItem asChild>
-              <Link
-                href={`/login?redirect=/s/${subdomain}/my-orders`}
-                className="flex items-center gap-2"
-              >
+              <StorefrontAuthLink page="login" className="flex items-center gap-2">
                 <LogIn className="h-4 w-4" />
                 {t('mobileMenu.login')}
-              </Link>
+              </StorefrontAuthLink>
             </DropDrawerItem>
           )}
         </DropDrawerGroup>

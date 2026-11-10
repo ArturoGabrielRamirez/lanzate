@@ -66,6 +66,22 @@ export const NAVI_STORE_STORAGE_KEY = 'navi_active_store';
  */
 export const AI_CHAT_ROUTE = '/api/ai/chat';
 
+/** The server cancels a chat request that has not finished after this long: no answer beats waiting forever. */
+export const AI_CHAT_SERVER_TIMEOUT_MS = 90_000;
+
+/** Retries of the model call on a transient failure. The default (2, with backoff) meant minutes of silence. */
+export const AI_CHAT_MAX_RETRIES = 1;
+
+/** The panel gives up when no data (not even the response) arrives for this long. */
+export const AI_CHAT_STALL_TIMEOUT_MS = 45_000;
+
+/** The text of the error chunk of the stream, by cause: the panel picks its message by it. */
+export const AI_CHAT_STREAM_ERRORS = {
+  RATE_LIMITED: 'rate limit exceeded',
+  TIMEOUT: 'timeout',
+  UNAVAILABLE: 'service unavailable',
+} as const;
+
 /**
  * localStorage key for persisting the bubble "never show" preference.
  */

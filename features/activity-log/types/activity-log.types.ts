@@ -123,7 +123,11 @@ export interface ActivityLogEntryCardProps {
 
 export interface ActivityLogEntryCardDefaultProps {
   entry: ActivityLogEntry;
-  subdomain: string;
+  /**
+   * The store whose admin screens the "view detail" link opens. Without it the card has no link: the
+   * public profile shows activity from many stores to visitors who cannot open any admin screen.
+   */
+  subdomain?: string;
 }
 
 export interface ActivityLogFiltersProps {

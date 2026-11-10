@@ -98,10 +98,10 @@ beforeAll(async () => {
   const remera = await prisma.product.create({ data: { name: 'Remera', slug: 'remera-unified', storeId: store.id, status: 'ACTIVE', trackInventory: false } })
   const taza = await prisma.product.create({ data: { name: 'Taza', slug: 'taza-unified', storeId: store.id, status: 'ACTIVE', trackInventory: false } })
   const archived = await prisma.product.create({ data: { name: 'Vieja', slug: 'vieja-unified', storeId: store.id, status: 'ARCHIVED', trackInventory: false } })
-  remeraVariant = (await prisma.productVariant.create({ data: { sku: 'UNI-REMERA', price: 1000, productId: remera.id } })).id
-  tazaVariant = (await prisma.productVariant.create({ data: { sku: 'UNI-TAZA', price: 800, productId: taza.id } })).id
-  archivedVariant = (await prisma.productVariant.create({ data: { sku: 'UNI-VIEJA', price: 500, productId: archived.id } })).id
-  deletedVariant = (await prisma.productVariant.create({ data: { sku: 'UNI-BORRADA', price: 1000, productId: remera.id, deletedAt: new Date() } })).id
+  remeraVariant = (await prisma.productVariant.create({ data: { sku: 'UNI-REMERA', price: 1000, productId: remera.id, storeId: remera.storeId } })).id
+  tazaVariant = (await prisma.productVariant.create({ data: { sku: 'UNI-TAZA', price: 800, productId: taza.id, storeId: taza.storeId } })).id
+  archivedVariant = (await prisma.productVariant.create({ data: { sku: 'UNI-VIEJA', price: 500, productId: archived.id, storeId: archived.storeId } })).id
+  deletedVariant = (await prisma.productVariant.create({ data: { sku: 'UNI-BORRADA', price: 1000, productId: remera.id, storeId: remera.storeId, deletedAt: new Date() } })).id
 
   // Taza at 50% for the whole test run
   await prisma.saleEvent.create({
@@ -214,7 +214,7 @@ describe('storefront rules the POS already had', () => {
 
   it('a reservation without stock fails with the i18n message, product included', async () => {
     const tracked = await prisma.product.create({ data: { name: 'Gorra', slug: 'gorra-unified', storeId, status: 'ACTIVE' } })
-    const variant = await prisma.productVariant.create({ data: { sku: 'UNI-GORRA', price: 300, productId: tracked.id } })
+    const variant = await prisma.productVariant.create({ data: { sku: 'UNI-GORRA', price: 300, productId: tracked.id, storeId: tracked.storeId } })
     await prisma.variantInventory.create({ data: { variantId: variant.id, branchId, quantity: 1 } })
 
     const error = await expectError(

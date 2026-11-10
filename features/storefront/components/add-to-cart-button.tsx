@@ -24,6 +24,7 @@ import { Badge } from '@/features/shadcn/components/ui/badge'
 import { Button } from '@/features/shadcn/components/ui/button'
 import { useCart } from '@/features/storefront/context/cart-context'
 import type { AddToCartButtonProps } from '@/features/storefront/types/cart.types'
+import { getStorefrontMaxPerOrder } from '@/features/storefront/utils/storefront-max-per-order'
 
 export function AddToCartButton({ variant, availability, isLoading }: AddToCartButtonProps) {
   const { addItem, items } = useCart()
@@ -35,7 +36,7 @@ export function AddToCartButton({ variant, availability, isLoading }: AddToCartB
     ? items.find((i) => i.variantId === variant.variantId)?.quantity ?? 0
     : 0
 
-  const maxPerOrder = availability?.tracked ? availability.maxPerOrder : null
+  const maxPerOrder = getStorefrontMaxPerOrder(availability)
   const isOutOfStock = !isLoading && maxPerOrder !== null && maxPerOrder <= 0
   const isAtMaxAvailable = !isLoading && !isOutOfStock && maxPerOrder !== null && cartQuantity + 1 > maxPerOrder
 

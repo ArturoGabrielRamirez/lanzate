@@ -8,7 +8,9 @@ import type { PrismaClient } from '@prisma/client'
 type Tx = PrismaTransactionClient | PrismaClient
 
 /**
- * How much of what's captured locally (not Mercado Pago) is still owed back
+ * How much of what's captured locally (anything but a Mercado Pago payment with
+ * a payment number — a hand-typed one is given back by hand too, same rule as
+ * isMpApiRefundablePayment) is still owed back
  * on cancelling (the "seña al cancelar" bajo) — capped by what the order
  * still owes overall, since a manual refund is never tied to where the money
  * came from (M20): it can't promise back more local money than is left.
@@ -16,7 +18,10 @@ type Tx = PrismaTransactionClient | PrismaClient
 export async function getOrderLocalRefundableAmountData(tx: Tx, orderId: string): Promise<Prisma.Decimal> {
   const [order, localCaptured, refunded] = await Promise.all([
     tx.order.findUniqueOrThrow({ where: { id: orderId }, select: { paidTotal: true } }),
-    tx.orderPayment.aggregate({ where: { orderId, status: 'CAPTURED', method: { not: 'MERCADOPAGO' } }, _sum: { amount: true } }),
+    tx.orderPayment.aggregate({
+      where: { orderId, status: 'CAPTURED', NOT: { method: 'MERCADOPAGO', mpPaymentId: { not: null } } },
+      _sum: { amount: true },
+    }),
     sumSucceededOrderRefundsData(tx, orderId, { includePending: true }),
   ])
   const overallRemaining = Prisma.Decimal.max(0, order.paidTotal.sub(refunded))

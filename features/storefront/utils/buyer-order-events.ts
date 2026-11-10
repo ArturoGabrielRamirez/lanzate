@@ -16,7 +16,9 @@ export const BUYER_VISIBLE_EVENT_TYPES = [
   'REFUNDED',
 ] as const
 
-const BUYER_EVENT_STATE_KEYS = ['lifecycleStatus', 'paymentStatus', 'fulfillmentStatus', 'subStatus', 'method'] as const
+// label: the name of a custom "Otro" payment method — the store already shows
+// it in its checkout (sales-bajo-custom-method-surcharge.md)
+const BUYER_EVENT_STATE_KEYS = ['lifecycleStatus', 'paymentStatus', 'fulfillmentStatus', 'subStatus', 'method', 'label'] as const
 
 /** Copies only the state keys the buyer's timeline reads; null when none is there. */
 export function pickBuyerEventState(state: unknown): Record<string, unknown> | null {

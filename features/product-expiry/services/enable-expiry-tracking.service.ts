@@ -27,7 +27,7 @@ export async function enableExpiryTrackingService(
 ): Promise<void> {
   // Ownership check — verify product belongs to this store (prevents IDOR)
   const product = await prisma.product.findUnique({
-    where: { id: input.productId, storeId: input.storeId },
+    where: { id: input.productId, storeId: input.storeId, deletedAt: null },
     select: { id: true },
   });
 

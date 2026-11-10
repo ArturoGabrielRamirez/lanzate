@@ -27,6 +27,8 @@ export async function checkProductOwnershipData(productId: string, storeId: stri
         where: {
             id: productId,
             storeId,
+            // A deleted product is gone for every action (sales-bajo-archived-variant-stock.md)
+            deletedAt: null,
         },
         select: { id: true },
     });
@@ -41,7 +43,10 @@ export async function checkVariantOwnershipData(variantId: string, storeId: stri
     return await prisma.productVariant.findFirst({
         where: {
             id: variantId,
-            product: { storeId },
+            // An archived variant (or one of a deleted product) can't be edited:
+            // its SKU was freed and its stock is 0 (sales-bajo-archived-variant-stock.md)
+            deletedAt: null,
+            product: { storeId, deletedAt: null },
         },
         select: { id: true },
     });
@@ -59,39 +64,9 @@ export async function bulkUpdateProductStatusData(
         where: {
             id: { in: productIds },
             storeId,
+            // A deleted product can't be reactivated (sales-bajo-archived-variant-stock.md)
+            deletedAt: null,
         },
         data: { status },
     });
-}
-
-/**
- * Bulk Delete Products Data
- *
- * Products with existing order history can't be hard-deleted (Order.items →
- * product is onDelete: Restrict), so those are archived instead. The caller
- * doesn't need to know which path was taken — both count as "deleted".
- */
-export async function bulkDeleteProductsData(productIds: string[], storeId: string) {
-    const blocked = await prisma.product.findMany({
-        where: {
-            id: { in: productIds },
-            storeId,
-            orderItems: { some: {} },
-        },
-        select: { id: true },
-    });
-    const blockedIds = blocked.map((p) => p.id);
-    const deletableIds = productIds.filter((id) => !blockedIds.includes(id));
-
-    const [deleted, archived] = await prisma.$transaction([
-        prisma.product.deleteMany({
-            where: { id: { in: deletableIds }, storeId },
-        }),
-        prisma.product.updateMany({
-            where: { id: { in: blockedIds }, storeId },
-            data: { status: 'ARCHIVED' },
-        }),
-    ]);
-
-    return { count: deleted.count + archived.count };
 }

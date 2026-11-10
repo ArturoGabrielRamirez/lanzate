@@ -13,6 +13,7 @@ import { lockOrderForUpdateData } from '@/features/sales/data/lock-order-for-upd
 import { recalculateOrderPaymentStatus } from '@/features/sales/data/recalculate-order-payment-status.data'
 import { releaseOrderReservations } from '@/features/sales/data/release-order-reservations.data'
 import { restockOrderInventoryData } from '@/features/sales/data/restock-order-inventory.data'
+import { revokeDigitalGrantsData } from '@/features/sales/data/revoke-digital-grants.data'
 import { updateOrderCancelledData } from '@/features/sales/data/update-order-cancelled.data'
 import { retireOrderMpPaymentLinksService } from '@/features/sales/services/retire-order-mp-payment-links.service'
 import type { CancelOrderInput } from '@/features/sales/types'
@@ -92,6 +93,9 @@ export async function cancelOrderService(input: CancelOrderInput) {
 
       await releaseOrderReservations(tx, orderId)
       await cancelOrderFulfillmentsData(tx, orderId)
+      // A digital product already released stays COMPLETED above: its access
+      // is pulled here, links included (sales-digital-delivery-plan.md, fase 5)
+      await revokeDigitalGrantsData(tx, { orderId, reason: 'CANCELLED', actorUserId: cancelledByUserId })
 
       const handedOverItemIds = order.items.filter((i) => handedOverIds.has(i.fulfillmentId)).map((i) => i.id)
 

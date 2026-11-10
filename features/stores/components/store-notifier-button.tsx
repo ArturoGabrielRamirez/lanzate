@@ -10,6 +10,7 @@ import { Button } from '@/features/global/components/button/button';
 import { markNotificationReadAction } from '@/features/notifications/actions/mark-notification-read.action';
 import type { NotificationItem } from '@/features/notifications/types/notification.types';
 import { formatNotificationMessage } from '@/features/notifications/utils/format-notification-message';
+import { ProductNotSellableBadge } from '@/features/product-expiry/components/product-not-sellable-badge';
 import { cn } from '@/features/shadcn/utils/cn';
 import { dismissStoreAlertAction } from '@/features/stores/actions/dismiss-store-alert.action';
 import type { StoreAlertItem, StoreNotificationsData } from '@/features/stores/types';
@@ -58,6 +59,7 @@ function AlertItemRow({
         <span className="text-sm text-foreground flex-1 truncate">
           {t(item.alertType, { productName: item.productName, date })}
         </span>
+        <ProductNotSellableBadge status={item.productStatus} />
       </Link>
       <Button
         variant="ghost"

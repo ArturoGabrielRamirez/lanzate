@@ -16,6 +16,8 @@ export interface PosCartPricingItem {
   /** The variant's real product — the server overwrites whatever the client sent (point 12). */
   productId: string
   quantity: number
+  /** Set by the server (resolveOrderLinesData / getDigitalVariantIdsData), never by the client: digital lines pay no shipping (fase 2). */
+  isDigital?: boolean
 }
 
 export interface PricePosCartInput<TItem extends PosCartPricingItem = PosCartPricingItem> {

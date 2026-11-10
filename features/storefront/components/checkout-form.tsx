@@ -24,14 +24,17 @@ import { surchargeForBase } from '@/features/sales/utils/payment-surcharge'
 import { resolvePosOrderErrorAction } from '@/features/sales/utils/resolve-pos-order-error'
 import { Button } from '@/features/shadcn/components/ui/button'
 import { Card, CardContent } from '@/features/shadcn/components/ui/card'
+import { CheckoutAccountRequired } from '@/features/storefront/components/checkout-account-required'
 import { CheckoutBranchSection } from '@/features/storefront/components/checkout-branch-section'
 import { CheckoutCustomerInfoSection } from '@/features/storefront/components/checkout-customer-info-section'
 import { CheckoutDeliveryAddressSection } from '@/features/storefront/components/checkout-delivery-address-section'
 import { CheckoutOrderSummary } from '@/features/storefront/components/checkout-order-summary'
 import { CheckoutPaymentSection } from '@/features/storefront/components/checkout-payment-section'
+import { CheckoutSessionNotice } from '@/features/storefront/components/checkout-session-notice'
 import { CheckoutStepCard } from '@/features/storefront/components/checkout-step-card'
 import { STOREFRONT_PRODUCTS_ROUTE } from '@/features/storefront/constants'
 import { useCart } from '@/features/storefront/context/cart-context'
+import { useLiveStorefrontAvailability } from '@/features/storefront/hooks/use-live-storefront-availability'
 import { createGuestStorefrontOrderAction } from '@/features/storefront/orders/actions/create-guest-storefront-order.action'
 import { createStorefrontOrderAction } from '@/features/storefront/orders/actions/create-storefront-order.action'
 import { getStorefrontBranchesAction } from '@/features/storefront/orders/actions/get-storefront-branches.action'
@@ -41,10 +44,16 @@ import { checkoutUiSchema } from '@/features/storefront/orders/schemas/checkout-
 import type { CheckoutUiValues } from '@/features/storefront/orders/schemas/checkout-ui.schema'
 import type { CreateStorefrontOrderInput } from '@/features/storefront/orders/types/create-storefront-order.types'
 import type { CheckoutFormProps } from '@/features/storefront/types/checkout.types'
+import type { StorefrontAvailabilityMap } from '@/features/storefront/types/storefront-availability.types'
 import type { StorefrontBranch, StorefrontPaymentMethod } from '@/features/storefront/types/storefront-branches.types'
+import { resolveCheckoutSessionOutcome } from '@/features/storefront/utils/checkout-session-outcome'
+import type { CheckoutSessionOutcome } from '@/features/storefront/utils/checkout-session-outcome'
 import { buildStorefrontCheckoutTotals } from '@/features/storefront/utils/checkout-totals'
 import { resolveCheckoutBranchSelection } from '@/features/storefront/utils/resolve-checkout-branch-selection'
 import { Link } from '@/i18n/navigation'
+
+/** Nothing known yet: the live read fills it in (a stable object, not a new one per render) */
+const NO_AVAILABILITY: StorefrontAvailabilityMap = {}
 
 function buildFulfillmentInput(values: CheckoutUiValues) {
   if (values.fulfillmentType === 'DELIVERY') {
@@ -69,11 +78,13 @@ function buildFulfillmentInput(values: CheckoutUiValues) {
 
 /**
  * Creates the order via the authenticated action (real userId, no claiming
- * needed later) when the buyer has a session, falling back to the anonymous
- * guest action otherwise. Both actions accept the same input shape.
+ * needed later) when the buyer had a session as the page opened, and via the
+ * guest action otherwise — or once that session turned out to be closed and
+ * the buyer chose to continue as a guest. Both accept the same input (same
+ * schema), and the guest action still uses a session started meanwhile.
  */
-function submitOrder(isAuthenticated: boolean, input: CreateStorefrontOrderInput) {
-  return isAuthenticated
+function submitOrder(signedIn: boolean, input: CreateStorefrontOrderInput) {
+  return signedIn
     ? createStorefrontOrderAction(input)
     : createGuestStorefrontOrderAction(input)
 }
@@ -86,8 +97,10 @@ export function CheckoutForm({
   storeLegalContent,
   storeName,
   isAuthenticated,
+  allowGuestCheckout,
   taxRate,
   minimumOrderAmount,
+  maximumOrderAmount,
   reservationMinutesMercadoPago,
   reservationHoursOther,
 }: CheckoutFormProps) {
@@ -107,6 +120,13 @@ export function CheckoutForm({
   const [methodsLoading, setMethodsLoading] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
   const [branchSelectionChanged, setBranchSelectionChanged] = useState(false)
+  // Session closed after the page opened, or the store asks for an account:
+  // shown instead of the plain error, with its own buttons
+  const [sessionNotice, setSessionNotice] = useState<CheckoutSessionOutcome | null>(null)
+  // Which action creates the order: starts from the session the page saw,
+  // turns to the guest one once that session is found closed. A ref, so the
+  // "Seguir como invitado" retry reads it right away (only handlers read it).
+  const signedInSubmitRef = useRef(isAuthenticated)
 
   // Read by the branch-loading effect without re-running it on every choice
   const selectionRef = useRef({ branchId: selectedBranchId, fulfillmentType: selectedFulfillmentType })
@@ -129,6 +149,17 @@ export function CheckoutForm({
   const itemsRef = useRef(items)
   itemsRef.current = items
   const cartVariantIdsKey = items.map((item) => item.variantId).sort().join(',')
+
+  // Which lines are digital, from the server (fase 6 of sales-digital-delivery-plan.md):
+  // they aren't shipped, and an all-digital cart has nothing to pick up or ship
+  const { availability: liveAvailability } = useLiveStorefrontAvailability(
+    subdomain,
+    items.map((item) => item.variantId),
+    NO_AVAILABILITY,
+  )
+  const isDigitalLine = (variantId: string) => liveAvailability[variantId]?.isDigital === true
+  const hasDigital = items.some((item) => isDigitalLine(item.variantId))
+  const allDigital = items.length > 0 && items.every((item) => isDigitalLine(item.variantId))
   const cartStockKey = items.map((item) => `${item.variantId}:${item.quantity}`).sort().join(',')
 
   const formMethods = useForm<CheckoutUiValues>({
@@ -150,18 +181,26 @@ export function CheckoutForm({
   const watchedProvince = watch('province')
   const watchedPostalCode = watch('postalCode')
 
+  // All digital: the pickup/delivery step is hidden and nothing is sent, but the
+  // form's own rules ask for an address on DELIVERY — keep it on PICKUP so a
+  // branch that only ships doesn't block the order with fields nobody sees
+  useEffect(() => {
+    if (allDigital && watchedFulfillmentType !== 'PICKUP') setValue('fulfillmentType', 'PICKUP')
+  }, [allDigital, watchedFulfillmentType, setValue])
+
   // Branch-level rates override store-level rates
   const effectiveShippingFlatRate = selectedBranchRates.flatRate ?? shippingFlatRate
   const effectiveShippingFreeAbove = selectedBranchRates.freeAbove ?? shippingFreeAbove
 
   // Same calculator as the server (tax on products, branch → store shipping, minimum)
   const checkoutTotals = buildStorefrontCheckoutTotals({
-    items,
+    items: items.map((item) => ({ ...item, isDigital: isDigitalLine(item.variantId) })),
     taxRate,
-    fulfillmentType: selectedFulfillmentType,
+    fulfillmentType: allDigital ? null : selectedFulfillmentType,
     shippingFlatRate: effectiveShippingFlatRate,
     shippingFreeAbove: effectiveShippingFreeAbove,
     minimumOrderAmount,
+    maximumOrderAmount,
   })
 
   /** The method's surcharge on the whole sale — same rule as the server (point 14). */
@@ -182,12 +221,37 @@ export function CheckoutForm({
     }))
   }
 
+  /** The order as sent — the same for the first try and a guest retry (same clientReferenceId). */
+  function buildOrderInput(values: CheckoutUiValues, method: StorefrontPaymentMethod): CreateStorefrontOrderInput {
+    return {
+      storeId,
+      branchId: values.branchId,
+      items: buildOrderItems(),
+      // All digital: no pickup or delivery — the server makes it a digital delivery
+      fulfillment: allDigital ? undefined : buildFulfillmentInput(values),
+      customerName: values.customerName,
+      customerEmail: values.customerEmail,
+      customerPhone: values.customerPhone,
+      clientReferenceId,
+      expectedTotal: checkoutTotals.total,
+      expectedSurchargeTotal: surchargeFor(method),
+      paymentMethodId: method.id,
+    }
+  }
+
   /**
    * Shows the error and refreshes what went stale so the summary updates: the
    * cart prices when they changed, the branch's payment methods when a method
    * was turned off or its surcharge changed (M22).
    */
   function handleOrderError(message: string, messageValues?: Record<string, string | number | Date>) {
+    const sessionOutcome = resolveCheckoutSessionOutcome(message, { allowGuestCheckout })
+    if (sessionOutcome) {
+      // Nothing was created: the next try goes through the guest action
+      signedInSubmitRef.current = false
+      setSessionNotice(sessionOutcome)
+      return
+    }
     setSubmitError(
       translateMessageKey(message, tGlobal, tGlobal('global.errors.unexpected'), messageValues)
     )
@@ -301,19 +365,7 @@ export function CheckoutForm({
 
     startTransition(async () => {
       setSubmitError(null)
-      const result = await submitOrder(isAuthenticated, {
-        storeId,
-        branchId: values.branchId,
-        items: buildOrderItems(),
-        fulfillment: buildFulfillmentInput(values),
-        customerName: values.customerName,
-        customerEmail: values.customerEmail,
-        customerPhone: values.customerPhone,
-        clientReferenceId,
-        expectedTotal: checkoutTotals.total,
-        expectedSurchargeTotal: surchargeFor(selectedMethod),
-        paymentMethodId: selectedMethod.id,
-      })
+      const result = await submitOrder(signedInSubmitRef.current, buildOrderInput(values, selectedMethod))
       if (result.hasError) {
         handleOrderError(result.message, result.messageValues)
         return
@@ -326,19 +378,7 @@ export function CheckoutForm({
   function handleMpSubmit(values: CheckoutUiValues, selectedMethod: StorefrontPaymentMethod) {
     startTransition(async () => {
       setSubmitError(null)
-      const result = await submitOrder(isAuthenticated, {
-        storeId,
-        branchId: values.branchId,
-        items: buildOrderItems(),
-        fulfillment: buildFulfillmentInput(values),
-        customerName: values.customerName,
-        customerEmail: values.customerEmail,
-        customerPhone: values.customerPhone,
-        clientReferenceId,
-        expectedTotal: checkoutTotals.total,
-        expectedSurchargeTotal: surchargeFor(selectedMethod),
-        paymentMethodId: selectedMethod.id,
-      })
+      const result = await submitOrder(signedInSubmitRef.current, buildOrderInput(values, selectedMethod))
       if (result.hasError) {
         handleOrderError(result.message, result.messageValues)
         return
@@ -354,6 +394,16 @@ export function CheckoutForm({
       }
       router.push(`/s/${subdomain}/orders/${orderId}`)
     })
+  }
+
+  // ── "Seguir como invitado" — the terms are already accepted: validate what
+  // the form holds now (the buyer may have edited it) and send it as a guest ─
+  function handleContinueAsGuest() {
+    void handleSubmit((values) => {
+      pendingValuesRef.current = values
+      setSessionNotice(null)
+      executeOrderCreation(values)
+    })()
   }
 
   // ── Confirmation dialog — accept handler ────────────────────────────────────
@@ -419,7 +469,7 @@ export function CheckoutForm({
   const surchargeTotal = surchargeFor(selectedMethod)
 
   // Step numbers shift depending on whether the delivery-address step is shown
-  const showAddressStep = watchedFulfillmentType === 'DELIVERY'
+  const showAddressStep = !allDigital && watchedFulfillmentType === 'DELIVERY'
   const paymentStepNumber = showAddressStep ? 4 : 3
 
   // ── Step gating — each card "lights up" only once the required fields of
@@ -428,7 +478,7 @@ export function CheckoutForm({
   const isFilled = (value?: string | null) => Boolean(value && value.trim().length > 0)
 
   const customerInfoComplete = isFilled(watchedCustomerName) && isFilled(watchedCustomerEmail)
-  const branchComplete = Boolean(selectedBranchId) && Boolean(selectedFulfillmentType)
+  const branchComplete = Boolean(selectedBranchId) && (allDigital || Boolean(selectedFulfillmentType))
   const addressComplete =
     isFilled(watchedStreet) &&
     isFilled(watchedNumber) &&
@@ -456,12 +506,29 @@ export function CheckoutForm({
           sticky card inside it has room to stay pinned while the (taller)
           form column scrolls past. */}
       <div className="grid gap-8 lg:grid-cols-[1fr_500px]">
+        {/* The store asks for an account and there is no session: sign in or
+            sign up first (the server would reject a guest order anyway) */}
+        {!isAuthenticated && !allowGuestCheckout ? (
+          <CheckoutAccountRequired subdomain={subdomain} />
+        ) : (
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           <CheckoutStepCard step={1} title={t('customerInfo.title')}>
             <CheckoutCustomerInfoSection />
           </CheckoutStepCard>
 
+          {allDigital && selectedBranchId ? (
+            <CheckoutStepCard step={2} title={t('digital.title')} isActive={branchStepActive}>
+              <p className="text-sm" style={{ color: 'color-mix(in srgb, var(--sf-text) 70%, transparent)' }}>
+                {t('digital.description')}
+              </p>
+            </CheckoutStepCard>
+          ) : (
           <CheckoutStepCard step={2} title={t('branch.title')} isActive={branchStepActive}>
+            {hasDigital && (
+              <p className="mb-3 text-sm" style={{ color: 'color-mix(in srgb, var(--sf-text) 70%, transparent)' }}>
+                {t('digital.mixedNote')}
+              </p>
+            )}
             <CheckoutBranchSection
               branches={branches}
               branchesLoading={branchesLoading}
@@ -475,6 +542,7 @@ export function CheckoutForm({
               fulfillmentTypeError={errors.fulfillmentType?.message}
             />
           </CheckoutStepCard>
+          )}
 
           {showAddressStep && (
             <CheckoutStepCard step={3} title={t('deliveryAddress.title')} isActive={addressStepActive}>
@@ -492,6 +560,15 @@ export function CheckoutForm({
             />
           </CheckoutStepCard>
 
+          {sessionNotice && (
+            <CheckoutSessionNotice
+              kind={sessionNotice}
+              subdomain={subdomain}
+              onContinueAsGuest={handleContinueAsGuest}
+              disabled={isPending}
+            />
+          )}
+
           {submitError && (
             <div className="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">
               {submitError}
@@ -506,13 +583,14 @@ export function CheckoutForm({
             </p>
           )}
 
-          {selectedPaymentMethodId && (
+          {/* Hidden while a session notice is up: the buyer picks one of its buttons */}
+          {selectedPaymentMethodId && !sessionNotice && (
             <Button
               type="submit"
               size="lg"
               className="w-full text-white"
               style={{ backgroundColor: 'var(--sf-primary)', borderRadius: 'var(--sf-radius)' }}
-              disabled={isPending || checkoutTotals.belowMinimum}
+              disabled={isPending || checkoutTotals.belowMinimum || checkoutTotals.aboveMaximum}
             >
               {isPending
                 ? t('payment.loading')
@@ -522,6 +600,7 @@ export function CheckoutForm({
             </Button>
           )}
         </form>
+        )}
 
         <div>
           <CheckoutOrderSummary
@@ -529,7 +608,8 @@ export function CheckoutForm({
             taxRate={taxRate}
             shippingFlatRate={effectiveShippingFlatRate}
             minimumOrderAmount={minimumOrderAmount}
-            fulfillmentType={selectedFulfillmentType}
+            maximumOrderAmount={maximumOrderAmount}
+            fulfillmentType={allDigital ? null : selectedFulfillmentType}
             paymentMethodName={paymentMethodName}
             surchargeTotal={surchargeTotal}
           />

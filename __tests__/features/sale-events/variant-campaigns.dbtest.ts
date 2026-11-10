@@ -75,7 +75,7 @@ async function createProduct(storeIdArg: string, name: string, skus: string[]) {
   })
   const variants = []
   for (const sku of skus) {
-    variants.push(await prisma.productVariant.create({ data: { sku, price: 1000, productId: product.id } }))
+    variants.push(await prisma.productVariant.create({ data: { sku, price: 1000, productId: product.id, storeId: product.storeId } }))
   }
   return { product, variants }
 }

@@ -95,7 +95,7 @@ beforeAll(async () => {
     data: Array.from({ length: LINES }, (_, i) => ({ status: 'ACTIVE' as const, name: `Producto ${i}`, slug: `round-trips-${i}`, storeId })),
   })
   const products = await prisma.product.findMany({ where: { storeId } })
-  await prisma.productVariant.createMany({ data: products.map((p, i) => ({ sku: `RT-${i}`, price: 10, productId: p.id })) })
+  await prisma.productVariant.createMany({ data: products.map((p, i) => ({ sku: `RT-${i}`, price: 10, productId: p.id, storeId: p.storeId })) })
   const created = await prisma.productVariant.findMany({ where: { product: { storeId } } })
   await prisma.variantInventory.createMany({ data: created.map((v) => ({ variantId: v.id, branchId, quantity: 5 })) })
   variants = created.map((v) => ({ productId: v.productId, variantId: v.id }))

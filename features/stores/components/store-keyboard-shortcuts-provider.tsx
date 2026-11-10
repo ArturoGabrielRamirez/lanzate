@@ -181,6 +181,13 @@ export function StoreKeyboardShortcutsProvider({ subdomain }: { subdomain: strin
     router.push(`${storeBase}/products/expiry`)
   }, { enableOnFormTags: false })
 
+  // T — expiry reports (repor[T]es de lotes). R is taken by Recursos.
+  useHotkeys('t', (e) => {
+    if (segment !== 'products') return
+    e.preventDefault()
+    router.push(`${storeBase}/products/expiry/reports`)
+  }, { enableOnFormTags: false })
+
   // P — promotions ([P]romociones)
   useHotkeys('p', (e) => {
     if (segment !== 'products') return

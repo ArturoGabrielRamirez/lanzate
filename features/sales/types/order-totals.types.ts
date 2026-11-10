@@ -14,6 +14,12 @@ export interface OrderTotalsLineInput {
   /** Final price per unit after campaigns (see computeEffectivePrice). */
   effectivePrice: number
   quantity: number
+  /**
+   * A digital product (sales-digital-delivery-plan.md, fase 2): it isn't
+   * shipped, so it doesn't count toward the free-shipping threshold, and an
+   * order with only digital lines pays no shipping. Absent = physical.
+   */
+  isDigital?: boolean
 }
 
 export interface ShippingTotalInput {
@@ -33,6 +39,11 @@ export interface ComputeOrderTotalsInput {
   shipping: Omit<ShippingTotalInput, 'netSubtotal'>
   /** Minimum products amount (after discounts). null = no minimum. */
   minimumOrderAmount: number | null
+  /**
+   * Maximum products amount (after discounts), same base as the minimum.
+   * Only the storefront passes it (online orders only); absent/null = none.
+   */
+  maximumOrderAmount?: number | null
 }
 
 export interface OrderTotalsLine extends OrderTotalsLineInput {
@@ -58,6 +69,8 @@ export interface OrderTotals {
   total: number
   /** True when a minimum is configured and netSubtotal does not reach it. */
   belowMinimum: boolean
+  /** True when a maximum is configured and netSubtotal goes over it. */
+  aboveMaximum: boolean
 }
 
 // ─── Payment-method surcharges (point 14) ─────────────────────────────────────
@@ -68,7 +81,7 @@ export interface SurchargeConfig {
   value: number
 }
 
-/** Surcharge per payment method (OrderPaymentMethod); missing = no surcharge. */
+/** Surcharge per payment method, keyed by paymentMethodKey (customKey ?? method); missing = no surcharge. */
 export type SurchargeConfigByMethod = Partial<Record<string, SurchargeConfig>>
 
 /** The BranchPaymentMethod fields the surcharge rule reads. */
@@ -83,7 +96,7 @@ export interface BranchMethodSurchargeSource {
 export interface AllocatePaymentSurchargesInput {
   /** What the sale costs without surcharges (computeOrderTotals total, or the balance left). */
   base: number
-  payments: Array<{ method: string; amount: number }>
+  payments: Array<{ method: string; customKey?: string | null; amount: number }>
   surcharges: SurchargeConfigByMethod
 }
 

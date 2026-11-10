@@ -52,8 +52,6 @@ export type {
   PaginatedReviews,
 
   // Digital product types
-  GetDownloadUrlInput,
-  DownloadUrlResponse,
 
   // Service result types
   DeleteVariantResult,
@@ -182,3 +180,6 @@ export type { AddProductButtonGateProps } from '@/features/products/types/gate';
 
 // Barcode Lookup types
 export type { BarcodeLookupResult } from '@/features/products/types/barcode-lookup.types';
+
+// Digital file types
+export type { DigitalFileSource, ResolvedDigitalFile } from '@/features/products/types/digital-file.types';

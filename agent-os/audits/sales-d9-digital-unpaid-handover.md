@@ -58,7 +58,7 @@ La nota de D7 asume que pasar a `AVAILABLE` "habilita la descarga del archivo di
 |---|---|---|
 | "D7 solo mira retiros y envíos" | `update-order-fulfillment.service.ts:84`: `handsOver = transition.to === 'IN_TRANSIT' \|\| transition.to === 'PICKED_UP' \|\| transition.to === 'DELIVERED'` — no incluye `'AVAILABLE'` | Sí |
 | "Pasar un producto digital a 'disponible' no mira si el pedido está cobrado" | Confirmado: el único control de pago (paso 3a del service) está condicionado a `handsOver`, que hoy es `false` para la transición `PENDING → AVAILABLE` (`fulfillment-transitions.ts:50`) | Sí |
-| "Falta decidir si se aplica la misma regla cuando se use la venta de digitales" | La venta de digitales ya se usa hoy: `isDigital` es un campo real del form de producto, `create-order-fulfillments.data.ts:67` crea el `OrderFulfillment` tipo `DIGITAL`, y `create-storefront-order.schema.ts` acepta `fulfillmentType: 'DIGITAL'` en el checkout real | No — ya no es "cuando se use", es hoy |
+| "Falta decidir si se aplica la misma regla cuando se use la venta de digitales" | La venta de digitales ya se usa hoy: `isDigital` es un campo real del form de producto, `create-order-fulfillments.data.ts:67` crea el `OrderFulfillment` tipo `DIGITAL`, y `create-storefront-order.schema.ts` acepta `fulfillmentType: 'DIGITAL'` en el checkout real (ya no desde 2026-11-08, [`sales-bajo-signed-in-checkout-schema.md`](sales-bajo-signed-in-checkout-schema.md): ninguna puerta de venta acepta `DIGITAL`; los digitales se venden y caen en retiro o envío. La entrega digital armada por el servidor es lo que sigue: [`sales-digital-delivery-design.md`](sales-digital-delivery-design.md)) | No — ya no es "cuando se use", es hoy |
 
 ---
 

@@ -858,6 +858,12 @@
     },
     "order": {
       "pickupBranchInvalid": "The chosen pickup branch doesn't exist or doesn't take pickups. Pick another one.",
+      "digitalQuantityMax": "{product} is a digital product: it is sold one unit at a time.",
+      "digitalEmailRequired": "The sale has digital products: add the buyer email so we can send the download link.",
+      "fulfillmentTypeRequired": "Choose how to get the products: pickup or delivery.",
+      "digitalNothingToSend": "There are no downloads to send: they weren't released yet or were turned off.",
+      "digitalEmailFailed": "We couldn't send the email. Try again in a while.",
+      "digitalEmailInvalid": "Enter a valid email.",
       "storeOwnerPendingDeletion": "This store can't record new sales: there's a pending account deletion (yours or the store owner's). Existing orders can still be managed as usual.",
       "paymentMethodInvalid": "Invalid payment method",
       "itemsMin": "The order cannot be empty",
@@ -867,6 +873,7 @@
       "paymentInsufficient": "The payment doesn't cover the sale total: ${missing} missing.",
       "paymentOverpaidNonCash": "The payment exceeds the total by ${excess}. Only cash can give change.",
       "belowMinimum": "The sale doesn't reach the minimum order amount (${minimum}).",
+      "aboveMaximum": "The order is over the online purchase limit (${maximum}). Remove something or contact the store.",
       "paymentMethodNotEnabled": "This payment method is not enabled at this branch.",
       "multiplePaymentsNotEnabled": "Multiple payments are not enabled for this store.",
       "payLaterNotEnabled": "This store doesn't allow \"pay later\": charge the sale or reserve it with a deposit.",
@@ -893,6 +900,7 @@
       "alreadyPaid": "The order is already paid: there is no balance left to collect.",
       "paymentAlreadyVoided": "This payment was already voided or replaced. Refresh the page.",
       "paymentNotVoidable": "Mercado Pago payments can't be voided here: make a refund instead.",
+      "paymentNotChangeable": "This payment came in through Mercado Pago: its method can't be changed. To give it back, make a refund.",
       "paymentVoidOrderClosed": "The order is already completed or cancelled: the payment can't be voided.",
       "paymentVoidRefunded": "This order has ${amount} in refunds: voiding the payment would give the money back twice.",
       "mpPaymentNotApproved": "The Mercado Pago payment is not approved. Check with the customer and try again.",
@@ -918,12 +926,39 @@
       "notReopenable": "This order can't be reopened: it isn't cancelled anymore.",
       "reopenStockDeducted": "This order's stock was already deducted: it can't be reopened. Register the payment as a new sale instead.",
       "reopenHandedOver": "Some goods from this order were already picked up or delivered: it can't be reopened.",
+      "reopenVariantArchived": "This order can't be reopened: {product} no longer exists (the variant was deleted). Register the payment as a new sale instead.",
       "depositDecisionRequired": "This order has ${amount} charged in person: choose whether to give it back or keep it.",
       "depositKeptReasonRequired": "Say why the store is keeping the deposit.",
       "cancelNeedsRefundPermission": "Cancelling an order with money charged in person also needs the Process refunds permission.",
       "offlineQueuedAtInvalid": "The offline sale's date is not valid.",
       "offlineClientReferenceRequired": "An offline sale has to come from the till's queue.",
-      "clientReferenceIdInvalid": "The sale could not be identified. Close the checkout and open it again."
+      "clientReferenceIdInvalid": "The sale could not be identified. Close the checkout and open it again.",
+      "quantityMax": "Each product can have up to 9,999 units per sale.",
+      "itemsMax": "A sale can have up to 300 different products.",
+      "cartQuantityMax": "Each product can have up to 99 units per order.",
+      "cartItemsMax": "An order can have up to 50 different products.",
+      "totalTooLarge": "The total is above the maximum allowed.",
+      "notAuthenticated": "Sign in to continue.",
+      "notFound": "We couldn't find the sale or some of its data. Reload the page and try again.",
+      "storeIdRequired": "We couldn't identify the store. Reload the page and try again.",
+      "branchIdRequired": "Choose a branch to record the sale.",
+      "itemsRequired": "Add at least one product to the sale.",
+      "variantIdInvalid": "One of the products isn't valid. Remove it from the cart and add it again.",
+      "productIdRequired": "One of the products is missing its identifier. Remove it from the cart and add it again.",
+      "productIdInvalid": "One of the products isn't valid. Remove it from the cart and add it again.",
+      "quantityRequired": "Enter the quantity for each product.",
+      "quantityMin": "Each product's quantity has to be at least 1.",
+      "quantityInteger": "Each product's quantity has to be a whole number.",
+      "priceRequired": "One of the products is missing its price. Remove it from the cart and add it again.",
+      "priceMin": "A product's price can't be negative.",
+      "priceMax": "Each product's price can be up to $999,999.99.",
+      "checkoutModeInvalid": "The way to close the sale isn't valid. Choose it again and confirm.",
+      "deliveryAddressRequired": "For a delivery, enter the delivery address.",
+      "paymentAmountMin": "Each payment has to be at least $0.01."
+    },
+    "checkoutSettings": {
+      "invalidAmount": "The amount isn't valid: it has to be between $0 and $99,999,999.99.",
+      "maximumNotAboveMinimum": "The maximum must be greater than the minimum."
     },
     "guestOrder": {
       "failed": "Couldn't create the order. Please try again.",
@@ -933,6 +968,8 @@
       "branchNotFound": "Branch not found.",
       "storePendingDeletion": "This store can't accept new orders right now.",
       "storefrontClosed": "The online store is closed for now.",
+      "guestCheckoutDisabled": "This store asks you to sign in to buy.",
+      "sessionExpired": "Your session ended. Sign in again or continue as a guest.",
       "mpOrderNotPayable": "This order can no longer be paid with Mercado Pago.",
       "mpOrderAlreadyPaid": "This order is already paid.",
       "mpNotSelected": "This order isn't paid with Mercado Pago.",
@@ -964,6 +1001,9 @@
       "adjustmentNotFound": "No pending report found for this batch. Use 'Report for review' first to request the adjustment.",
       "batchAlreadyApproved": "This adjustment has already been approved",
       "batchBranchArchived": "Can't approve this adjustment: the batch's branch has been archived",
+      "batchBranchClosed": "This branch was closed: batches can't be added to it.",
+      "batchTargetDeleted": "This product or variant was deleted: batches can't be added to it.",
+      "batchMovedMeanwhile": "The batch changed while you were working on it (its branch was closed or it moved to another one). Try again.",
       "batchNotOnHold": "This batch doesn't have a pending supplier credit hold",
       "creditedQuantityExceedsBatch": "The credited quantity cannot exceed the batch quantity.",
       "productHasUntrackedStock": "At some branch, this product's stock doesn't match its batches. Adjust that stock to zero before enabling expiry tracking, then add it as batches.",
@@ -1069,6 +1109,7 @@
       "refunded": "Refund processed successfully",
       "refundItemsAssigned": "Done, the returned products are recorded.",
       "updated": "Order updated successfully",
+      "digitalLinkSent": "We sent the download link to the buyer.",
       "mpPaymentVerified": "The payment is approved in Mercado Pago and was recorded",
       "mpPaymentStillPending": "Mercado Pago has no approved payment for this order yet",
       "reservationExtended": "Reservation extended",
@@ -1564,7 +1605,7 @@
       "editVariant": "Edit variant",
       "deleteVariant": "Delete variant",
       "deleteVariantTitle": "Delete variant?",
-      "deleteVariantDescription": "This action cannot be undone. The variant and all its inventory will be permanently deleted.",
+      "deleteVariantDescription": "This action cannot be undone. If the variant was never sold and its stock was never adjusted or transferred, it's deleted with all its inventory. If it has sales or stock movements, it's archived: it no longer shows in the product, the POS or the store, and its stock goes to 0. Its sales still show it.",
       "variantDeleted": "Variant deleted successfully",
       "transferStock": "Transfer Stock",
       "editCover": "Edit cover"
@@ -1771,8 +1812,9 @@
         },
         "employees": {
           "sectionTitle": "Employees",
-          "placeholderName": "Employees not configured",
-          "placeholderDescription": "Staff management is not implemented yet."
+          "infoTitle": "Store-wide employees",
+          "infoDescription": "Employees are not assigned to a branch: each one can work at any of them and rotate between branches.",
+          "viewEmployees": "View employees"
         },
         "history": {
           "sectionTitle": "Branch history",
@@ -1865,6 +1907,7 @@
       "exportHistory": "Export History",
       "promotions": "Promotions",
       "expiry": "Expiry",
+      "expiryReports": "Batch reports",
       "guide": "Guide",
       "collapse": "Collapse menu",
       "expand": "Expand menu"
@@ -2044,6 +2087,10 @@
             "label": "Minimum order amount",
             "description": "Minimum amount required to place an order (empty = no limit)"
           },
+          "maximumOrder": {
+            "label": "Maximum online order amount",
+            "description": "Online store orders can't go over this amount in products (after discounts, without shipping or surcharge). Doesn't apply at the till (empty = no limit)"
+          },
           "multiplePayments": {
             "label": "Multiple payments",
             "description": "Allow covering an order by combining different payment methods"
@@ -2055,6 +2102,11 @@
           "payLater": {
             "label": "Pay later",
             "description": "Allow saving a sale without charging it, or reserving without a deposit, to complete the payment later."
+          },
+          "guestCheckout": {
+            "label": "Checkout without an account",
+            "description": "Lets buyers order in the online store without creating an account.",
+            "offWarning": "Your customers will have to create an account to buy."
           },
           "reservations": {
             "label": "Reservations",
@@ -2070,7 +2122,7 @@
           "edit": "Edit",
           "orderLimits": {
             "title": "Limits & shipping",
-            "description": "Set minimum order amounts and tax rates applied at checkout"
+            "description": "Set minimum and maximum order amounts and tax rates applied at checkout"
           },
           "shippingFlat": {
             "label": "Flat shipping rate",
@@ -2537,6 +2589,13 @@
             "notesPlaceholder": "Special instructions...",
             "notesRequired": "Order notes are required"
           },
+          "digital": {
+            "emailLabel": "Email for the download",
+            "emailMissing": "Missing email: required with digital products",
+            "emailInvalid": "The email isn't valid",
+            "emailHelp": "We send the download link to this email.",
+            "onlyDigital": "Digital sale: nothing to pick up or ship. The buyer gets the download link by email."
+          },
           "customer": {
             "label": "Customer",
             "title": "Customer details",
@@ -2670,6 +2729,7 @@
         },
         "stockExpiredExtra": "{count, plural, one {+# expired} other {+# expired}}",
         "stockLimitReached": "{count, plural, one {Only # unit left to sell} other {Only # units left to sell}}",
+        "digitalOnePerSale": "It's a digital product: it's sold one unit at a time.",
         "includesExpired": "{count, plural, one {Includes # expired} other {Includes # expired}}",
         "expiredConfirm": {
           "title": "Units from expired lots",
@@ -2726,6 +2786,8 @@
           "surchargeDifference": "The payment method surcharge changed while the sale was offline: the counter computed {expected} and the current settings give {charged}.",
           "mpNotVerified": "Could not verify the Mercado Pago payment while offline: {reason, select, NOT_APPROVED {it was not approved} AMOUNT_MISMATCH {the amount did not match} CURRENCY_MISMATCH {it was in another currency} WRONG_STORE {it did not belong to this store} ALREADY_USED {it was already used on another sale} other {it could not be confirmed}}. It was recorded anyway because the goods had already left.",
           "pickupBranchUnavailable": "The chosen pickup branch no longer takes pickups (archived or pickup turned off). Stock was taken from the branch that charged, and the pickup stays at that branch.",
+          "digitalQuantityAdjusted": "{product} is a digital product and was sold more than once: it was charged as it was, but the buyer gets a single download.",
+          "digitalEmailMissing": "The sale has digital products and no buyer email: the download link goes out once you add it with \"Resend link\".",
           "clockAhead": "The till's clock was ahead (it showed {queuedAt}): the sale was dated when it was uploaded, with the prices of that moment.",
           "payLaterNotEnabled": "Saved as \"pay later\", which the store has turned off.",
           "reservationWithoutDeposit": "Reserved without a deposit although the store has \"pay later\" turned off.",
@@ -2741,7 +2803,8 @@
           "expiredTaken": "{product}: {count, plural, one {# unit was} other {# units were}} taken from expired lots.",
           "batchesShort": "{product}: lots were short by {count, plural, one {# unit} other {# units}}. Stock was deducted anyway: review the lots.",
           "stockShort": "{product}: {count, plural, one {# unit was} other {# units were}} missing from stock when charged or handed over. Review the inventory.",
-          "reservationsUncovered": "{product}: {count, plural, one {# unit set aside} other {# units set aside}} for {orders} {count, plural, one {was} other {were}} used when handing it over. Those orders are now short: review the stock."
+          "reservationsUncovered": "{product}: {count, plural, one {# unit set aside} other {# units set aside}} for {orders} {count, plural, one {was} other {were}} used when handing it over. Those orders are now short: review the stock.",
+          "archivedVariantNotRestocked": "{product}: {count, plural, one {# unit was} other {# units were}} not returned to stock because the variant was deleted."
         }
       }
     },
@@ -3082,6 +3145,10 @@
       "underReview": {
         "badge": "Under review",
         "tooltip": "It has a pending report: it isn't sold until the report is approved or rejected."
+      },
+      "productNotSellable": {
+        "ARCHIVED": "This product is archived: it isn't sold at the POS or in the store. Reactivate it or write off its batches.",
+        "DRAFT": "This product is a draft: it isn't sold at the POS or in the store. Activate it or write off its batches."
       },
       "stockGaps": {
         "badge": "Mismatch",
@@ -4133,6 +4200,19 @@
       "scheduledFor": "Scheduled for",
       "trackingNumber": "Tracking #",
       "downloads": "Downloads",
+      "digital": {
+        "downloadsOf": "{count} of {limit} downloads",
+        "downloadsCount": "{count, plural, =0 {No downloads} one {# download} other {# downloads}}",
+        "revoked": "Revoked",
+        "emailSent": "Link sent to {email}",
+        "emailNotSent": "Link not sent",
+        "noEmail": "No buyer email",
+        "resend": "Resend link",
+        "resendTitle": "Resend download link",
+        "resendDescription": "We send the buyer the links of every digital product still available. If you change the email, it is saved on the order.",
+        "emailLabel": "Buyer email",
+        "send": "Send"
+      },
       "address": "Address",
       "noFulfillment": "No fulfillment",
       "timeline": {
@@ -4399,9 +4479,11 @@
   "products": {
     "success": {
       "create": "Product created successfully",
+      "createWithBranch": "Product created. Stock loaded at {branch}.",
       "update": "Product updated successfully",
       "delete": "Product deleted successfully",
       "bulkDelete": "Products deleted successfully",
+      "bulkDeletePartial": "{count, plural, one {# product was deleted} other {# products were deleted}}. {skipped, plural, one {# couldn't be deleted} other {# couldn't be deleted}}: they have an order in progress or batches with units or under review.",
       "bulkArchive": "Products archived successfully",
       "bulkActivate": "Products activated successfully",
       "bulkDraft": "Products moved to draft successfully",
@@ -4421,8 +4503,6 @@
       "bundleCreated": "Bundle created successfully",
       "bundleUpdated": "Bundle updated successfully",
       "bundleDeleted": "Bundle deleted successfully",
-      "downloadStarted": "Download started",
-      "downloadUrlGenerated": "Download link generated successfully",
       "imageUploaded": "Image uploaded successfully",
       "imageDeleted": "Image deleted successfully",
       "imagesReordered": "Images reordered successfully",
@@ -4437,7 +4517,6 @@
       "reviewsFetched": "Reviews loaded successfully",
       "bundlesFetched": "Bundles loaded successfully",
       "inventoryFetched": "Inventory loaded successfully",
-      "downloadUrlFetched": "Download link loaded successfully",
       "scanIdentified": "Product identified successfully",
       "aiGenerated": "Product generated successfully",
       "branchStockFetched": "Branch stock fetched"
@@ -4463,6 +4542,9 @@
       "attributeLimitPro": "You have reached the attribute limit for your PRO plan. Upgrade to ENTERPRISE for more.",
       "attributeLimitExceeded": "Attribute limit exceeded",
       "variantHasPendingOrders": "Can't delete this variant: it still has an order in progress. Wait for that order to complete or cancel before removing it.",
+      "productDeleteHasPendingOrders": "Can't delete this product: it still has an order in progress. Wait for that order to complete or cancel before deleting it.",
+      "productDeleteHasActiveBatches": "Can't delete this product: it has batches with units or under review. Write them off from Expiry (\"Report Batch\" → \"Entry Error\" or \"Total Loss\") or sell those units first, then delete it.",
+      "variantHasActiveBatches": "Can't delete this variant: it has batches with units or under review. Write them off from Expiry (\"Report Batch\" → \"Entry Error\" or \"Total Loss\") or sell those units first, then delete it.",
       "inventoryUpdateFailed": "Failed to update inventory",
       "inventoryNotFound": "Inventory record not found",
       "negativeQuantity": "Quantity cannot be negative",
@@ -4486,17 +4568,14 @@
       "bundleMinProducts": "A bundle must contain at least 2 products",
       "bundleProductNotFound": "One or more bundle products not found",
       "bundleVariantInvalid": "One or more selected variants are invalid for the chosen products",
-      "downloadExpired": "This download link has expired",
-      "downloadLimitReached": "Download limit reached for this product",
-      "downloadNotAvailable": "Download is not available",
-      "digitalProductNotFound": "Digital product not found",
       "imageUploadFailed": "Failed to upload image",
       "imageDeleteFailed": "Failed to delete image",
       "imageNotFound": "Image not found",
       "singlePrimaryImage": "A product can only have one primary image",
       "variantCreateFailed": "Failed to create variant",
       "variantNotFound": "Variant not found",
-      "variantSkuExists": "A variant with this SKU already exists",
+      "variantArchived": "This variant was deleted: its stock can't be adjusted or transferred.",
+      "variantSkuExists": "A variant with this SKU already exists in your store",
       "attributeCreateFailed": "Failed to create attribute",
       "attributeNotFound": "Attribute not found",
       "attributeInUse": "This attribute is in use and cannot be deleted",
@@ -4574,6 +4653,8 @@
       "lowStock": "Low Stock",
       "outOfStock": "Out of Stock",
       "unlimited": "Unlimited",
+      "branchesOf": "{count} of {total}",
+      "alsoUnlimited": "+ {count} unlimited",
       "unitsAvailable": "{count} units available",
       "unitsRemaining": "{count} units remaining"
     },
@@ -4742,7 +4823,8 @@
           "seoDescriptionLabel": "SEO Description",
           "seoDescriptionPlaceholder": "Description for search engines (max. 160 characters)",
           "seoDescriptionTooltip": "The description that will appear in search results",
-          "duplicateNameWarning": "A product with this name already exists — you can continue anyway. If it has differences (size, color, etc.), consider adding a variant in Options."
+          "duplicateNotice": "{count, plural, one {You already have a product with this name:} other {You already have # products with this name, for example}}",
+          "duplicateNoticeHint": "If it is another version of the same one (size, color, flavor), use variants; otherwise you can carry on."
         },
         "configurations": {
           "inventoryLabel": "Inventory tracking",
@@ -4768,14 +4850,18 @@
         },
         "optionsVariants": {
           "simpleLabel": "Simple product",
-          "simpleDescription": "A single price and stock for the whole product. Ideal if you don't need sizes, colors, or other variations.\n\nE.g. a lamp or a thermos — always sold the same way, no combinations to pick.",
+          "simpleDescription": "A single price and stock for the whole product. Ideal if you don't need sizes, colors, flavors, or other variations.\n\nE.g. a lamp or a thermos — always sold the same way, no combinations to pick.",
           "withVariantsLabel": "With variants",
-          "withVariantsDescription": "Combine options like size or color to generate variants, each with its own price and stock.\n\nE.g. a t-shirt in sizes S/M/L and several colors, or coffee in 250g/500g/1kg bags.",
+          "withVariantsDescription": "Combine options like size, color or flavor to generate variants, each with its own price and stock.\n\nE.g. a t-shirt in sizes S/M/L and several colors, a soda in cola or lime flavor, or coffee in 250g/500g/1kg bags.",
           "pickHint": "Choose how you'll sell this product — you can change it later.",
           "priceLabel": "Price",
           "pricePlaceholder": "0.00",
           "stockLabel": "Stock",
           "stockPlaceholder": "0",
+          "initialStockBranchLabel": "Opening stock branch",
+          "initialStockBranchPlaceholder": "Choose a branch",
+          "initialStockBranchMain": "{name} (main)",
+          "initialStockBranchHint": "The stock you enter now goes into this branch. You can spread it later with transfers or adjustments.",
           "stockExpiryManagedTooltip": "This product's stock is managed through expiry batches. Manage it from Operations → Expiry.",
           "stockAdjustTooltip": "This is the stock across all branches. Change it per branch with \"Adjust stock\" so it's recorded in the history.",
           "stockAdjustNoPermission": "Changing it requires the stock management permission.",
@@ -4790,7 +4876,24 @@
           "barcodeTooltip": "Product barcode (EAN, UPC, ISBN, etc.)",
           "optionsTitle": "Options",
           "addOption": "Add option",
-          "noOptions": "No options yet. Add an option like \"Size\" or \"Color\".",
+          "optionsHint": "An option is what changes between the variants of this product (for example Liters or Flavor). Each option has its values (500 ml, 1 L / Cola, Lime) and the variants come from combining them.",
+          "optionNameHint": "What changes from one variant to another. E.g. Size, Color, Flavor, Liters.",
+          "valuesImpact": "{count, plural, one {Saving creates # new variant.} other {Saving creates # new variants.}}",
+          "optionReplacesVariants": "Heads up: a new option changes how the variants combine. The current ones are replaced by the new combinations and their prices and stock are lost.",
+          "addVariant": "Add variant",
+          "addVariantTitle": "New variant",
+          "addVariantDescription": "Pick a value for each option. If the one you need is not there, pick “Other value” and it is added to the option.",
+          "addVariantPickPlaceholder": "Pick a value",
+          "addVariantNewValueOption": "Other value…",
+          "addVariantNewValueLabel": "New value for {option}",
+          "addVariantNewValuePlaceholder": "Type the value",
+          "addVariantPreview": "Will be added: {label}",
+          "addVariantDuplicate": "That variant already exists: {label}",
+          "addVariantLeftOutNote": "The other combinations with a new value are not created; you can add them one by one.",
+          "addVariantConfirm": "Add variant",
+          "variantAdded": "Variant added: {label}",
+          "variantsEmpty": "No variants left. Add one with “Add variant”.",
+          "noOptions": "No options yet. Add an option like \"Size\", \"Color\" or \"Flavor\".",
           "newOption": "New option",
           "newOptionTitle": "New option",
           "editOptionTitle": "Edit option",
@@ -4799,12 +4902,12 @@
           "valuesCount": "{count} values",
           "optionNameLabel": "Option name",
           "optionNamePlaceholder": "E.g. Size, Color, Flavor",
-          "optionNameTooltip": "The option name, for example: Size, Color, Material.",
+          "optionNameTooltip": "The option name, for example: Size, Color, Flavor or Material.",
           "valuesLabel": "Values",
           "addValue": "Add value",
           "valueLabel": "Value",
           "valuePlaceholder": "E.g. S",
-          "valueTooltip": "The option value, for example: S, M, L for Size; Red, Blue for Color.",
+          "valueTooltip": "The option value, for example: S, M, L for Size; Red, Blue for Color; Cola, Lime for Flavor.",
           "variantsTitle": "Variants ({count})",
           "variantsPricedCount": "{priced} of {total} priced",
           "variantColumnVariant": "Variant",
@@ -4819,7 +4922,7 @@
           "variantPriceRequired": "All variants must have a price greater than 0 to continue.",
           "removeVariant": "Remove variant",
           "unlimitedStockLabel": "Unlimited stock",
-          "valueHint": "Press Enter to add. E.g. S · SM · M · L · XL",
+          "valueHint": "Type a value and press Enter. E.g. S · M · L, or Cola · Lime, or 500 ml · 1 L",
           "stockInventoryDisabledTooltip": "Enable inventory tracking to record stock for this product.",
           "priceRequiredHint": "Enter a price to move to the next step.",
           "variantBatchButton": "Batch",
@@ -4854,11 +4957,9 @@
           "fileTypePlaceholder": "PDF, ZIP, MP3...",
           "fileTypeTooltip": "e.g. PDF, ZIP, MP3, MP4",
           "fileSizeLabel": "File size",
-          "expirationDateLabel": "Expiration date (optional)",
-          "expirationDateTooltip": "After this date the download link will stop working.",
           "downloadLimitLabel": "Download limit (optional)",
           "downloadLimitPlaceholder": "Unlimited",
-          "downloadLimitDescription": "Maximum number of times the buyer can download the file."
+          "downloadLimitDescription": "Limits how many times the link we send the buyer works. If the buyer shares the file's real address, we can't control that."
         },
         "media": {
           "cameraTitle": "Take photo"
@@ -4924,7 +5025,7 @@
         },
         "3": {
           "title": "Options, Variants & Type",
-          "subtitle": "Configure product options (size, color, etc.), whether it's physical or digital, and generate variants with individual prices."
+          "subtitle": "Configure product options (size, color, flavor, etc.), whether it's physical or digital, and generate variants with individual prices."
         },
         "4": {
           "title": "Configurations",
@@ -5064,6 +5165,7 @@
       "outOfStockTooltip": "Branches with no units available",
       "stockByBranchTitle": "Stock by branch",
       "mainBranchBadge": "Main",
+      "noStockInBranch": "No stock loaded",
       "branchLotsGap": "{stock} u. · batches {lots}",
       "branchLotsGapTooltip": "Stock doesn't match the batches at this branch. Fix it from Expiry Tracking.",
       "lowStockThreshold": "Min. threshold: {threshold} u.",
@@ -5071,7 +5173,7 @@
       "viewProductButton": "View product",
       "deleteButton": "Delete variant",
       "deleteConfirmTitle": "Delete variant?",
-      "deleteConfirmDescription": "This action cannot be undone. The variant and all its inventory will be permanently deleted.",
+      "deleteConfirmDescription": "This action cannot be undone. If the variant was never sold and its stock was never adjusted or transferred, it's deleted with all its inventory. If it has sales or stock movements, it's archived: it no longer shows in the product, the POS or the store, and its stock goes to 0. Its sales still show it.",
       "deleteCancel": "Cancel",
       "deleteConfirmAction": "Delete",
       "lastVariantTitle": "Convert to simple product?",
@@ -5080,6 +5182,8 @@
       "deleteProductButton": "Delete product",
       "deleteProductTitle": "Delete product?",
       "deleteProductDescription": "This action cannot be undone. The product and all its data will be permanently deleted.",
+      "saleEventsNoticeVariant": "This variant is in the {count, plural, one {promotion} other {promotions}} {names} and will be removed from {count, plural, one {it} other {them}}.",
+      "saleEventsNoticeProduct": "This product is in the {count, plural, one {promotion} other {promotions}} {names} and will be removed from {count, plural, one {it} other {them}}.",
       "physicalTitle": "Physical",
       "digitalTitle": "Digital file",
       "notSet": "Not set",
@@ -5229,16 +5333,30 @@
       "fileTypeLabel": "File type",
       "fileTypePlaceholder": "PDF, ZIP, MP3...",
       "fileSizeLabel": "File size",
-      "expirationDateLabel": "Expiration date",
       "downloadLimitLabel": "Download limit",
       "downloadLimitPlaceholder": "No limit",
-      "downloadLimitDescription": "Maximum number of times the buyer can download the file."
+      "downloadLimitDescription": "Limits how many times the link we send the buyer works. If the buyer shares the file's real address, we can't control that."
     },
     "categoriesCard": {
       "title": "Categories and tags",
       "emptyLabel": "No categories or tags",
       "addTagButton": "Add tag",
       "addCategoryButton": "Add category"
+    },
+    "lockedEdit": {
+      "close": "Close",
+      "startCounting": "Go to edit and count stock",
+      "goToVariants": "Go to the variants",
+      "variantsPriceTitle": "Price per variant",
+      "variantsPriceDescription": "This product has variants and each one has its own price: the one shown is the lowest. It is edited variant by variant.",
+      "variantsStockTitle": "Stock per variant",
+      "variantsStockDescription": "This product has variants and each one keeps its own stock: the one shown is the sum of those that are counted. It is adjusted variant by variant.",
+      "stockUnlimitedTitle": "Unlimited stock",
+      "stockUnlimitedDescription": "This stock is unlimited: it has no quantity, so units cannot be added or taken out. To start counting it, turn off the infinity (∞) button in the form's Stock field and enter the quantity.",
+      "stockNoPermissionTitle": "You cannot adjust stock",
+      "stockNoPermissionDescription": "Your role has no permission to manage stock. Ask the store owner to enable it.",
+      "priceNoPermissionTitle": "You cannot edit the price",
+      "priceNoPermissionDescription": "Your role has no permission to edit products. Ask the store owner to enable it."
     },
     "stockAdjust": {
       "edit": "Adjust stock",
@@ -5260,6 +5378,7 @@
       "notePlaceholder": "E.g.: supplier delivery arrived",
       "reserved": "Reserved by online orders: {count, plural, one {# unit} other {# units}}",
       "current": "Current stock: {count, plural, one {# unit} other {# units}}",
+      "currentAtBranch": "Current stock at {branch}: {count, plural, one {# unit} other {# units}}. Total across branches: {total}.",
       "result": "Goes from {current} to {result}",
       "notEnough": "There are not that many units: there are {count}",
       "belowReserved": "Can't go below what's reserved ({count, plural, one {# unit} other {# units}})",
@@ -5891,6 +6010,11 @@
       "perOrderLimit": "Up to {quantity} per order"
     },
     "checkout": {
+      "digital": {
+        "title": "Digital delivery",
+        "description": "Your whole order is digital: nothing to pick up or ship. We email you the download link once the payment goes through.",
+        "mixedNote": "Digital products reach you by email once the payment goes through; pickup or delivery is for the rest."
+      },
       "pageTitle": "Checkout",
       "optional": "optional",
       "orderSummary": {
@@ -5899,6 +6023,7 @@
         "discount": "Discount",
         "tax": "Tax ({rate})",
         "minimumOrder": "The minimum order amount is {amount}.",
+        "maximumOrder": "The maximum online order amount is {amount}.",
         "total": "Total",
         "surcharge": "Surcharge",
         "shipping": "Shipping",
@@ -5973,9 +6098,49 @@
         "title": "Your cart is empty",
         "description": "Add products to your cart to continue with checkout.",
         "cta": "View products"
+      },
+      "accountRequired": {
+        "title": "This store asks for an account to buy",
+        "description": "Sign in or create an account and you'll be back here with your cart.",
+        "login": "Sign in",
+        "signup": "Create account"
+      },
+      "sessionNotice": {
+        "expiredTitle": "Your session ended",
+        "expiredGuestDescription": "You can continue as a guest, or sign in again so the order goes to your account. If you continue as a guest, you can move it to your account next time you sign in, if you used the same email.",
+        "expiredAccountRequiredDescription": "This store asks for an account to buy. Sign in again: your cart is waiting, but you'll need to fill in your details again.",
+        "continueAsGuest": "Continue as a guest",
+        "login": "Sign in again"
+      }
+    },
+    "digitalDownload": {
+      "metaTitle": "Your download",
+      "title": "Your download",
+      "subtitle": "Order #{num} from {store}",
+      "file": "File: {name}",
+      "downloadsLeft": "{count, plural, =0 {No downloads left} one {# download left} other {# downloads left}}",
+      "unlimited": "You can download it as many times as you want.",
+      "download": "Download",
+      "keepEmail": "Keep the purchase email: it brings you back to this page.",
+      "notFound": {
+        "title": "We couldn't find this download",
+        "description": "Check that the link is complete, or write to the store with the order number."
+      },
+      "blocked": {
+        "REVOKED": "The store turned this download off. If you think it's a mistake, write to them with the order number.",
+        "LIMIT_REACHED": "You already used all the downloads of this purchase. If you need another one, write to the store.",
+        "NOT_AVAILABLE": "The download isn't available yet: it opens once the store gets the payment.",
+        "NO_FILE": "The store hasn't uploaded the file yet. Write to them with the order number.",
+        "FAILED": "We couldn't start the download. Try again in a moment."
       }
     },
     "orderTracking": {
+      "downloads": {
+        "title": "Downloads",
+        "download": "Download",
+        "pending": "Available once the payment goes through",
+        "revoked": "Download turned off"
+      },
       "notFound": {
         "title": "Order not found",
         "description": "We could not find an order with that identifier."
@@ -6381,6 +6546,7 @@
       "support": "Support",
       "productsAll": "All Products",
       "productsExpiry": "Expiry",
+      "productsExpiryReports": "Batch reports",
       "productsPromotions": "Promotions",
       "productsCategories": "Product Categories",
       "createProduct": "Create Product",
@@ -6469,6 +6635,7 @@
       "suppliers": "Suppliers",
       "orders": "Orders",
       "expiry": "Expiry",
+      "expiryReports": "Reports",
       "promotions": "Promotions",
       "section": "Section",
       "save": "Save",
@@ -6838,6 +7005,7 @@
       "inventorySet": "Stock set to {quantity}",
       "inventoryTransferred": "Transferred {quantity} units",
       "inventoryAdjusted": "Stock adjustment ({delta} units). Reason: {reason, select, STOCK_RECEIVED {Stock received} COUNT_CORRECTION {Count correction} DAMAGE_OR_LOSS {Damage or loss} other {Other}}",
+      "inventoryAdjustedWithoutReason": "Stock adjustment ({delta} units)",
       "inventoryAdjustedWithNote": "Stock adjustment ({delta} units). Reason: {reason, select, STOCK_RECEIVED {Stock received} COUNT_CORRECTION {Count correction} DAMAGE_OR_LOSS {Damage or loss} other {Other}}. Note: {note}",
       "bulk_delete": "{count, plural, one {# product deleted} other {# products deleted}}",
       "bulk_archive": "{count, plural, one {# product archived} other {# products archived}}",
@@ -6959,7 +7127,8 @@
       "processing": "Something went wrong processing your message.",
       "forbidden": "You don't have access to this store.",
       "rateLimited": "Too many requests in a row. Wait a few seconds and try again.",
-      "serviceUnavailable": "The AI service is not available right now. Try again in a few seconds."
+      "serviceUnavailable": "The AI service is not available right now. Try again in a few seconds.",
+      "timeout": "Navi took too long to answer. Try again; if it does not get better, try in a few minutes."
     },
     "storeSelector": {
       "employeeSuffix": "(employee)",

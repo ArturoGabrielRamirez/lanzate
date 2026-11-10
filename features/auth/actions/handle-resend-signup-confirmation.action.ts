@@ -11,6 +11,7 @@ import {
   resendSignupConfirmationSchema,
   type ResendSignupConfirmationInput,
 } from '@/features/auth/schemas/auth.schema';
+import { safeAuthRedirectValue } from '@/features/auth/utils/resolve-auth-redirect';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatError, formatSuccess } from '@/features/global/utils/format-response';
 import { createClient } from '@/lib/supabase/server';
@@ -58,7 +59,7 @@ export async function handleResendSignupConfirmationAction(
     const siteUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'https://lanzate.app';
     const locale = await getLocale();
 
-    const safeRedirect = redirectTo?.startsWith('/') ? redirectTo : undefined;
+    const safeRedirect = safeAuthRedirectValue(redirectTo);
     const callbackUrl = safeRedirect
       ? `${siteUrl}/auth/callback?locale=${locale}&redirect=${encodeURIComponent(safeRedirect)}`
       : `${siteUrl}/auth/callback?locale=${locale}`;

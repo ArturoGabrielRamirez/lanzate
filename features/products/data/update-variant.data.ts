@@ -32,7 +32,6 @@ export async function updateVariantData(
       fileName: input.fileName,
       fileType: input.fileType,
       fileSize: input.fileSize,
-      expirationDate: input.expirationDate,
       downloadLimit: input.downloadLimit,
     },
   });

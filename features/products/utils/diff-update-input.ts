@@ -50,6 +50,10 @@ export function diffUpdateInput(
   if (variants) {
     result.variants = variants.changed;
     if (variants.keptIds.length > 0) result.keptVariantIds = variants.keptIds;
+    // The branch only matters while a variant is sent with stock to load; it is not a field of its own
+    if (current.initialStockBranchId && variants.changed.some((variant) => variant.initialStock != null)) {
+      result.initialStockBranchId = current.initialStockBranchId;
+    }
   }
 
   return result;

@@ -172,6 +172,7 @@ describe('mapFormStateToActionInput', () => {
       },
       variants: {
         hasVariants: true,
+        removedCombinations: [],
         options: [
           {
             id: 'opt-1',
@@ -233,7 +234,6 @@ describe('mapFormStateToActionInput', () => {
   });
 
   it('should attach digital product configuration to the implicit variant when isDigital is true', () => {
-    const expirationDate = new Date('2026-12-31');
     const formState: CreateProductFormState = {
       ...CREATE_PRODUCT_INITIAL_VALUES,
       basicInfo: {
@@ -256,13 +256,13 @@ describe('mapFormStateToActionInput', () => {
         allowPromotions: true,
         tracksExpiry: false,
         initialBatch: null,
+        initialStockBranchId: null,
         physical: null,
         digital: {
           downloadUrl: 'https://example.com/ebook.pdf',
           fileName: 'ebook.pdf',
           fileType: 'PDF',
           fileSize: 15.5,
-          expirationDate,
           downloadLimit: 3,
         },
       },
@@ -271,7 +271,9 @@ describe('mapFormStateToActionInput', () => {
     const result = mapFormStateToActionInput(formState, storeId);
 
     expect(result.basicInfo.isDigital).toBe(true);
-    expect(result.basicInfo.trackInventory).toBe(false);
+    // "Stock ilimitado" lives on the variant, never on the product (sales-bajo-restock-untracked.md)
+    expect(result.basicInfo.trackInventory).toBe(true);
+    expect(result.variants?.[0].trackInventory).toBe(false);
     expect(result.basicInfo.isNew).toBe(true);
 
     // No product-level digitalProduct/physicalProduct — data lives on the variant now
@@ -284,7 +286,6 @@ describe('mapFormStateToActionInput', () => {
     expect(variant.fileName).toBe('ebook.pdf');
     expect(variant.fileType).toBe('PDF');
     expect(variant.fileSize).toBe(15.5);
-    expect(variant.expirationDate).toEqual(expirationDate);
     expect(variant.downloadLimit).toBe(3);
   });
 
@@ -305,6 +306,7 @@ describe('mapFormStateToActionInput', () => {
       },
       variants: {
         hasVariants: true,
+        removedCombinations: [],
         options: [
           {
             id: 'opt-1',
@@ -507,5 +509,41 @@ describe('mapFormStateToActionInput — initial lotes (A9)', () => {
 
     expect(result.variants![0].initialStock).toBe(5);
     expect(result.variants![0].initialBatch).toBeUndefined();
+  });
+});
+
+describe('mapFormStateToActionInput — branch of the opening stock', () => {
+  const storeId = 'store-123';
+  const simple = { price: 100, stock: 7, barcode: '', sku: 'YOG' };
+  const build = (configurations: Partial<CreateProductFormState['configurations']>) =>
+    mapFormStateToActionInput(
+      {
+        ...CREATE_PRODUCT_INITIAL_VALUES,
+        variants: { ...CREATE_PRODUCT_INITIAL_VALUES.variants, simpleVariant: simple },
+        configurations: { ...CREATE_PRODUCT_INITIAL_VALUES.configurations, ...configurations },
+      },
+      storeId
+    );
+
+  it('sends the chosen branch next to the opening stock', () => {
+    const result = build({ initialStockBranchId: 'norte' });
+
+    expect(result.initialStockBranchId).toBe('norte');
+    expect(result.variants![0].initialStock).toBe(7);
+  });
+
+  it('sends nothing when no branch was chosen: the server puts it in the main branch', () => {
+    expect(build({ initialStockBranchId: null }).initialStockBranchId).toBeUndefined();
+  });
+
+  it('does not send it for a product with expiry: its lote carries its own branch', () => {
+    const result = build({
+      initialStockBranchId: 'norte',
+      tracksExpiry: true,
+      initialBatch: { quantity: 5, expiryDate: '2026-12-31', batchCode: '', branchId: 'sur' },
+    });
+
+    expect(result.initialStockBranchId).toBeUndefined();
+    expect(result.variants![0].initialBatch?.branchId).toBe('sur');
   });
 });

@@ -151,6 +151,10 @@ export interface PosOrderInput {
    */
   payments?: Array<{
     method: 'CASH' | 'CARD' | 'TRANSFER' | 'OTHER' | 'ACCOUNT' | 'MERCADOPAGO';
+    /** Custom "Otro" method (BranchPaymentMethod.customKey) — only with OTHER. */
+    customKey?: string;
+    /** Name the POS showed for that custom method — kept only if the server can't find it anymore. */
+    customLabel?: string;
     amount: number;
     mpPaymentId?: string;
     /** QR that collected this payment (generatePosMpQrAction) — for traceability, not re-verified. */
@@ -288,6 +292,23 @@ export interface RefreshOrderSurchargeInput {
   newPayments?: Array<{ amount: number; surchargeAmount?: number }>
 }
 
+export interface PlanOrderFulfillmentsInput<TItem> {
+  items: TItem[]
+  /** What the screen asked for; undefined when the storefront sent no fulfillment. */
+  requestedType: OrderFulfillmentType | undefined
+  useMixedFulfillment: boolean | undefined
+}
+
+/** planOrderFulfillments: the lines with their group, and the fulfillment the order gets. */
+export interface OrderFulfillmentPlan<TItem> {
+  items: TItem[]
+  /** DIGITAL for an all-digital order; otherwise the physical lines' type (undefined if none was sent). */
+  fulfillmentType: OrderFulfillmentType | undefined
+  useMixedFulfillment: boolean | undefined
+  hasPhysical: boolean
+  hasDigital: boolean
+}
+
 /** Lines with the variant's real productId, plus products that can't be sold any more. */
 export interface ResolvedOrderLines<TItem> {
   items: TItem[]
@@ -344,6 +365,9 @@ export interface AddOrderPaymentDataInput {
     metadata?: Record<string, unknown>
     /** Part of `amount` that is the method's surcharge (point 14). */
     surchargeAmount?: number
+    /** Custom "Otro" method used, and its name when charged (sales-bajo-custom-method-surcharge.md). */
+    customKey?: string
+    methodLabel?: string
   }>
   /** null for orders nobody from the store created (storefront). */
   createdByUserId: string | null
@@ -391,7 +415,8 @@ export interface CancelOrderActionInput {
 
 export interface AddOrderPaymentInput {
   orderId: string
-  payments: Array<{ method: 'CASH' | 'CARD' | 'TRANSFER' | 'OTHER'; amount: number }>
+  /** customKey: the custom "Otro" method, only with OTHER. */
+  payments: Array<{ method: 'CASH' | 'CARD' | 'TRANSFER' | 'OTHER'; customKey?: string; amount: number }>
   /** Optional transaction reference (e.g. MP payment ID) stored in OrderPayment.metadata */
   reference?: string
   /** Variants whose expired units the cashier agreed to hand over (M10), when the order wasn't picked up yet. */
@@ -405,7 +430,8 @@ export interface AddOrderPaymentResult {
 
 export interface AddOrderPaymentActionInput {
   orderId: string
-  payments: Array<{ method: 'CASH' | 'CARD' | 'TRANSFER' | 'OTHER'; amount: number }>
+  /** customKey: the custom "Otro" method, only with OTHER. */
+  payments: Array<{ method: 'CASH' | 'CARD' | 'TRANSFER' | 'OTHER'; customKey?: string; amount: number }>
   /** Optional transaction reference (e.g. MP payment ID) stored in OrderPayment.metadata */
   reference?: string
   /** Variants whose expired units the cashier agreed to hand over (M10). */
@@ -483,7 +509,7 @@ export interface PosOrderContext {
   taxRate: number
   settings: import('@/features/stores/types/checkout-settings.types').CheckoutSettingsRow
   /** Payment methods of the sale's branch (or the main branch). */
-  branchMethods: Array<{ method: string; isEnabled: boolean }>
+  branchMethods: Array<{ method: string; customKey: string | null; label: string | null; isEnabled: boolean }>
   /** Surcharge per payment method of those same methods (point 14). */
   surcharges: import('@/features/sales/types/order-totals.types').SurchargeConfigByMethod
 }

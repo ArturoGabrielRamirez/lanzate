@@ -2,6 +2,7 @@ import { FileText, Scale } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 
 import { requireAuth } from '@/features/auth/utils';
+import { safeAuthRedirectValue } from '@/features/auth/utils/resolve-auth-redirect';
 import { BaseSurface } from '@/features/global/components/base-surface/base-surface';
 import { Text } from '@/features/global/components/typography/text/text';
 import { Title } from '@/features/global/components/typography/title/title';
@@ -22,11 +23,11 @@ export default async function AcceptTermsPage({
         searchParams,
     ]);
 
-    // Never trust a raw query param as a navigation target — only accept a
-    // same-origin path, same sanitization rule used everywhere else this
-    // app threads a post-auth `redirect` through (handle-signup.action.ts,
-    // app/auth/callback/route.ts).
-    const redirectTo = redirectParam?.startsWith('/') ? redirectParam : undefined;
+    // Never trust a raw query param as a navigation target — same rule used
+    // everywhere else this app threads a post-auth `redirect` through
+    // (resolveAuthRedirect: a path of this site, or a page of the app's
+    // domain or one of its stores).
+    const redirectTo = safeAuthRedirectValue(redirectParam);
 
     const isFirstTime = dbUser.termsAcceptedVersion === 0;
 

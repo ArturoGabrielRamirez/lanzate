@@ -7,7 +7,7 @@ import type { ComputeShippingTotalInput } from '@/features/storefront/orders/typ
  * Storefront adapter over the shared shipping rule (features/sales/utils/compute-order-totals),
  * so the POS and the storefront always charge the same shipping:
  * branch rate → store rate → 0, free when the discounted subtotal reaches the threshold
- * (branch → store). Returns 0 for PICKUP and DIGITAL.
+ * (branch → store). Returns 0 for anything but DELIVERY.
  *
  * Storefront orders themselves are created by the single sale transaction
  * (createOrderTransaction, via createStorefrontOrderService — point 12).

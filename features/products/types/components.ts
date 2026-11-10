@@ -460,7 +460,7 @@ export interface MetaItemProps {
 }
 
 export interface ProductPricingCardProps {
-  product: Pick<AdminProductDetail, "priceRange" | "variants" | "totalStock" | "hasTrackedStock" | "branchCount" | "lowStockVariantCount" | "outOfStockVariantCount">;
+  product: Pick<AdminProductDetail, "priceRange" | "variants" | "totalStock" | "hasTrackedStock" | "unlimitedVariantCount" | "branchCount" | "storeBranchCount" | "lowStockVariantCount" | "outOfStockVariantCount">;
   salesStats: ProductSalesStats | null;
 }
 
@@ -478,7 +478,9 @@ export interface ProductInventoryCardProps {
     | "trackInventory"
     | "totalStock"
     | "hasTrackedStock"
+    | "unlimitedVariantCount"
     | "branchCount"
+    | "storeBranchCount"
     | "lowStockVariantCount"
     | "outOfStockVariantCount"
   >;
@@ -499,6 +501,9 @@ export interface ProductVariantsSectionProps {
 export interface VariantDetailsCardProps {
   variant: AdminVariantDetail;
   subheaderSlot: ReactNode;
+  subdomain: string;
+  /** The user can manage stock: only then do the branch rows get the pencil that adjusts it. */
+  canManageStock: boolean;
 }
 
 export interface VariantDetailInfoFetcherProps {
@@ -614,6 +619,8 @@ export interface ProductFormNavigationLabels {
 export interface ProductFormContentProps {
   /** Entity ID for media uploads: storeId for create, productId for edit */
   entityId: string;
+  /** Store of the product when editing (there entityId is the product): the name check looks in it. */
+  storeId?: string;
   /** Called when user hits back on step 1. If absent, back on step 1 closes the dialog. */
   onExitFlow?: () => void;
   /** Called by a second "cancel" button shown next to Back from step 2 onward. Omit to hide the button (Back already covers exiting the flow). */
@@ -634,6 +641,8 @@ export interface ProductFormContentProps {
   canManageStock?: boolean;
   /** Shows only this step (a value of PRODUCT_FORM_STEPS) with Cancel and Save, instead of the stepper. Edit mode only. */
   sectionStep?: number;
+  /** Opens the "Nueva variante" panel when the variants step shows (edit only). */
+  openAddVariant?: boolean;
   /** Edit mode only: lets the stock of the variants that already have some be adjusted from the form. */
   stockAdjust?: FormStockAdjust;
 }

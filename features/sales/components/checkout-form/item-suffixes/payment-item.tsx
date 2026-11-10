@@ -19,8 +19,8 @@ import {
   PAYMENT_METHOD_ICONS,
 } from '@/features/sales/constants'
 import { useSurchargedPaymentRows } from '@/features/sales/hooks/use-surcharged-payment-rows'
-import type { CheckoutPaymentMethod } from '@/features/sales/types/checkout-form.types'
 import type { PaymentItemProps } from '@/features/sales/types/components'
+import { paymentMethodKey } from '@/features/sales/utils/payment-method-key'
 import {
   DropDrawer,
   DropDrawerContent,
@@ -82,7 +82,7 @@ export function PaymentItem({ orderTotal, branchPaymentMethods, activeMethods, m
     : isMultiPago
     ? `${values.payments.length} ${tPay('checkout.multiPayment')}`
     : values.payments.length === 1
-    ? (methodLabels[values.payments[0].method] ?? values.payments[0].method)
+    ? (methodLabels[paymentMethodKey(values.payments[0])] ?? values.payments[0].method)
     : '—'
 
   return (
@@ -123,14 +123,15 @@ export function PaymentItem({ orderTotal, branchPaymentMethods, activeMethods, m
                       label={tPay('checkout.loading')}
                     />
                   ) : activeMethods.map((method) => {
-                    const isActive = values.payments.length === 1 && values.payments[0].method === method
-                    const MethodIcon = PAYMENT_METHOD_ICONS[method] ?? HelpCircle
+                    // By key: each custom "Otro" method is its own choice
+                    const isActive = values.payments.length === 1 && paymentMethodKey(values.payments[0]) === method
+                    const MethodIcon = PAYMENT_METHOD_ICONS[method as keyof typeof PAYMENT_METHOD_ICONS] ?? HelpCircle
                     return (
                       <DropDrawerItem
                         key={method}
                         onSelect={() => {
                           if (values.payments.length === 1) {
-                            updatePaymentRow(values.payments[0].id, { method })
+                            updatePaymentRow(values.payments[0].id, { key: method })
                           } else {
                             setValues({
                               payments: [singlePaymentRow(method)],
@@ -193,10 +194,8 @@ export function PaymentItem({ orderTotal, branchPaymentMethods, activeMethods, m
                     {values.payments.map((row) => (
                       <div key={row.id} className="grid grid-cols-[1fr_1fr_auto] items-center gap-2">
                         <Select
-                          value={row.method}
-                          onValueChange={(value) =>
-                            updatePaymentRow(row.id, { method: value as CheckoutPaymentMethod })
-                          }
+                          value={paymentMethodKey(row)}
+                          onValueChange={(value) => updatePaymentRow(row.id, { key: value })}
                         >
                           <SelectTrigger size="default" className="flex-1 w-full rounded-md">
                             <SelectValue />
@@ -250,7 +249,7 @@ export function PaymentItem({ orderTotal, branchPaymentMethods, activeMethods, m
                         size="sm"
                         onClick={() => {
                           setValues({
-                            payments: [singlePaymentRow(values.payments[0]?.method ?? 'CASH')],
+                            payments: [singlePaymentRow(values.payments[0] ? paymentMethodKey(values.payments[0]) : 'CASH')],
                           })
                         }}
                       >

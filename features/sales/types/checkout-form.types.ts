@@ -12,6 +12,13 @@ import type { useTranslations } from 'next-intl'
 // All six payment methods from the OrderPaymentMethod enum
 export type CheckoutPaymentMethod = 'CASH' | 'CARD' | 'TRANSFER' | 'MERCADOPAGO' | 'OTHER' | 'ACCOUNT'
 
+/**
+ * One choice in the POS payment list: a method name, or the customKey of a
+ * custom "Otro" method (paymentMethodKey) — so each custom method is its own
+ * choice (sales-bajo-custom-method-surcharge.md).
+ */
+export type PaymentMethodKey = string
+
 export interface PosCheckoutFormDialogProps {
   cartItems: CartItem[]
   storeId: string
@@ -53,6 +60,9 @@ export interface CheckoutConfirmViewProps {
 export interface CheckoutPaymentRow {
   id: string
   method: CheckoutPaymentMethod
+  /** Custom "Otro" method of this row (its customKey) and the name shown — only with OTHER. */
+  customKey?: string
+  customLabel?: string
   amount: string // string for controlled input binding
   mpPaymentId?: string
   /** QR that collected this payment — traceability only, forwarded to the server as-is. */
@@ -104,6 +114,10 @@ export interface CheckoutSingleStepProps {
   /** The till's branch. */
   branchId: string
   showDeliveryError: boolean
+  /** The cart has digital products: the buyer's email is asked for (fase 6 of sales-digital-delivery-plan.md). */
+  hasDigital?: boolean
+  /** Every line is digital: no pickup, delivery, date or address to choose. */
+  allDigital?: boolean
   /** null = loading; [] = no methods configured (blocks checkout); [...] = configured methods. */
   branchPaymentMethods?: BranchPaymentMethodRow[] | null
   checkoutSettings?: CheckoutSettingsRow | null

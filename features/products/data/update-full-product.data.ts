@@ -3,12 +3,15 @@ import { PRODUCT_EXPIRY_ERROR_MESSAGES } from '@/features/product-expiry/constan
 import { getActiveBatchQuantitySumData } from '@/features/product-expiry/data/get-active-batch-quantity-sum.data';
 import { hasUndeclaredStockData } from '@/features/product-expiry/data/has-undeclared-stock.data';
 import { LOW_STOCK_DEFAULT_THRESHOLD } from '@/features/products/constants';
+import { PRODUCT_ERROR_MESSAGES } from '@/features/products/constants/messages';
 import { UNLIMITED_STOCK_MOVEMENT_REASON } from '@/features/products/constants/stock-adjustment.constants';
 import { archiveOrDeleteVariantData } from '@/features/products/data/archive-or-delete-variant.data';
+import { clearVariantStockRowsData } from '@/features/products/data/clear-variant-stock-rows.data';
 import type { UpdateFullProductInput, ProductWithAllRelations } from '@/features/products/types/product.types';
 import { findExistingVariant } from '@/features/products/utils/find-existing-variant';
 import { resolveAttributeDefinition } from '@/features/products/utils/resolve-attribute-definition';
 import { resolveVariantStockWrite } from '@/features/products/utils/resolve-variant-stock-write';
+import { lockStoreBranchesForStockData } from '@/features/stores/data/lock-branches-for-stock.data';
 import { prisma } from '@/lib/prisma';
 
 /**
@@ -58,6 +61,27 @@ export async function updateFullProductData(
     actorUserId: string | null = null
 ): Promise<ProductWithAllRelations> {
     await prisma.$transaction(async (tx) => {
+        // A save that can touch stock (variants: initial stock, going unlimited,
+        // archiving the ones removed from the form) locks the store's branches
+        // before the product and its variants — the order every stock writer
+        // uses (sales-bajo-stock-lock-order.md), so a transfer or a branch close
+        // at the same instant goes first or waits instead of deadlocking with
+        // the stock rows and movements written below.
+        if (input.variants || input.basicInfo?.trackInventory === false) {
+            await lockStoreBranchesForStockData(tx, { productId });
+        }
+
+        // A deleted product ("Eliminar producto" with sales) can't be edited or
+        // reactivated. The row lock serializes with that delete
+        // (archiveOrDeleteProductData takes FOR UPDATE), so a save at the same
+        // instant either lands first or finds it deleted. NO KEY UPDATE, the
+        // lock the product update below takes anyway: sales of the product
+        // (FK checks, KEY SHARE) don't wait for it.
+        const [live] = await tx.$queryRaw<{ deleted_at: Date | null }[]>`SELECT deleted_at FROM products WHERE id = ${productId} FOR NO KEY UPDATE`;
+        if (!live || live.deleted_at) {
+            throw new Error(PRODUCT_ERROR_MESSAGES.NOT_FOUND);
+        }
+
         // 1. Update basic info if provided
         if (input.basicInfo) {
             // Defense in depth for tracksExpiry: this is the shared sink for
@@ -108,7 +132,10 @@ export async function updateFullProductData(
                     ...(input.basicInfo.isFeatured !== undefined && { isFeatured: input.basicInfo.isFeatured }),
                     ...(input.basicInfo.isNew !== undefined && { isNew: input.basicInfo.isNew }),
                     ...(input.basicInfo.allowPromotions !== undefined && { allowPromotions: input.basicInfo.allowPromotions }),
-                    ...(input.basicInfo.trackInventory !== undefined && { trackInventory: input.basicInfo.trackInventory }),
+                    // Always on: "Stock ilimitado" lives on each variant. A caller that still
+                    // sends the product as unlimited gets all its variants unlimited instead
+                    // (after the variants block below) — sales-bajo-restock-untracked.md
+                    ...(input.basicInfo.trackInventory !== undefined && { trackInventory: true }),
                     ...(input.basicInfo.tracksExpiry !== undefined && { tracksExpiry: input.basicInfo.tracksExpiry }),
                     ...(input.basicInfo.expiryAlertDaysOverride !== undefined && { expiryAlertDaysOverride: input.basicInfo.expiryAlertDaysOverride }),
                     ...(input.basicInfo.seoTitle !== undefined && { seoTitle: input.basicInfo.seoTitle }),
@@ -171,6 +198,8 @@ export async function updateFullProductData(
                 where: { id: productId },
                 select: { storeId: true, tracksExpiry: true },
             });
+            // A new variant takes its product's store (the SKU is unique per store)
+            if (!productRecord) throw new Error(PRODUCT_ERROR_MESSAGES.NOT_FOUND);
             const stockFromLotsOnly = productRecord?.tracksExpiry ?? false;
 
             // Snapshot of the product's currently-active variants, before any
@@ -222,6 +251,7 @@ export async function updateFullProductData(
                             cost: variant.cost,
                             barcode: variant.barcode,
                             productId,
+                            storeId: productRecord.storeId,
                             trackInventory: variant.trackInventory ?? true,
                         },
                     });
@@ -257,7 +287,6 @@ export async function updateFullProductData(
                 // M14 and leaves a MANUAL_ADJUSTMENT movement per branch cleared.
                 const explicitInventory = input.inventory?.filter((inv) => inv.variantSku === variant.sku) ?? []
                 const prev = savedInventory.get(variant.sku) ?? []
-                const currentStock = existingMatch?.inventory ?? []
 
                 const stockWrite = resolveVariantStockWrite({
                     trackInventory: variant.trackInventory,
@@ -273,20 +302,7 @@ export async function updateFullProductData(
                         if (stockFromLotsOnly && await hasUnitsInStockOrLots(tx, { variantId })) {
                             throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.UNLIMITED_STOCK_WITH_LOTS);
                         }
-                        for (const inv of currentStock) {
-                            if (inv.quantity === 0) continue;
-                            await tx.inventoryMovement.create({
-                                data: {
-                                    variantId,
-                                    branchId: inv.branchId,
-                                    type: 'MANUAL_ADJUSTMENT',
-                                    quantityDelta: -inv.quantity,
-                                    createdByUserId: actorUserId,
-                                    metadata: { reason: UNLIMITED_STOCK_MOVEMENT_REASON, previousQuantity: inv.quantity, newQuantity: 0 },
-                                },
-                            });
-                        }
-                        await tx.variantInventory.deleteMany({ where: { variantId } });
+                        await clearVariantStockRowsData(tx, [variantId], actorUserId, UNLIMITED_STOCK_MOVEMENT_REASON);
                     }
                 } else if (stockFromLotsOnly || stockWrite === 'keep') {
                     // Untouched: an expiry product's stock only ever comes from lotes, and an
@@ -307,11 +323,15 @@ export async function updateFullProductData(
                         });
                     }
                 } else if (stockWrite === 'create-initial' && variant.initialStock != null && productRecord?.storeId) {
-                    // First load of the stock (a new variant, or one with no rows yet): the main
-                    // branch, same as create. A variant that already has rows never gets here.
+                    // First load of the stock (a new variant, or one with no rows yet): the branch
+                    // chosen in the form, which must be an open branch of this store, or the main
+                    // one, same as create. A variant that already has rows never gets here.
                     const mainBranch = await tx.branch.findFirst({
-                        where: { storeId: productRecord.storeId, isMain: true, deletedAt: null },
+                        where: input.initialStockBranchId
+                            ? { id: input.initialStockBranchId, storeId: productRecord.storeId, deletedAt: null }
+                            : { storeId: productRecord.storeId, isMain: true, deletedAt: null },
                     });
+                    if (input.initialStockBranchId && !mainBranch) throw new Error(PRODUCT_ERROR_MESSAGES.BRANCH_NOT_FOUND);
                     if (mainBranch) {
                         await tx.variantInventory.upsert({
                             where: { variantId_branchId: { variantId, branchId: mainBranch.id } },
@@ -342,12 +362,21 @@ export async function updateFullProductData(
 
             // Variants that existed before this save but weren't matched above
             // — the merchant removed them from the form. archiveOrDeleteVariantData
-            // archives (soft-delete) or blocks depending on order history —
+            // archives (soft-delete, stock to 0) or blocks depending on order history —
             // shared with the standalone "Eliminar" action, see its own docstring.
             for (const existing of existingVariants) {
                 if (matchedExistingIds.has(existing.id)) continue;
-                await archiveOrDeleteVariantData(tx, existing.id);
+                await archiveOrDeleteVariantData(tx, existing.id, actorUserId);
             }
+        }
+
+        // 3b. The product sent as unlimited (only an older caller does it now —
+        // the form sends it per variant): every variant goes unlimited, with
+        // its rows cleared like the variant switch does. M14 was checked above.
+        if (input.basicInfo?.trackInventory === false) {
+            const all = await tx.productVariant.findMany({ where: { productId }, select: { id: true } });
+            await tx.productVariant.updateMany({ where: { productId }, data: { trackInventory: false } });
+            await clearVariantStockRowsData(tx, all.map((v) => v.id), actorUserId, UNLIMITED_STOCK_MOVEMENT_REASON);
         }
 
         // 4. Replace images if provided — persist crop coordinates when present
@@ -410,8 +439,8 @@ export async function updateFullProductData(
                     fileName: input.digitalProduct.fileName,
                     fileType: input.digitalProduct.fileType,
                     fileSize: input.digitalProduct.fileSize,
-                    expirationDate: input.digitalProduct.expirationDate,
-                    downloadLimit: input.digitalProduct.downloadLimit,
+                    // null clears a limit: undefined would leave the old one in place
+                    downloadLimit: input.digitalProduct.downloadLimit ?? null,
                 },
                 create: {
                     productId,
@@ -419,7 +448,6 @@ export async function updateFullProductData(
                     fileName: input.digitalProduct.fileName,
                     fileType: input.digitalProduct.fileType,
                     fileSize: input.digitalProduct.fileSize,
-                    expirationDate: input.digitalProduct.expirationDate,
                     downloadLimit: input.digitalProduct.downloadLimit,
                     downloadCount: 0,
                 },

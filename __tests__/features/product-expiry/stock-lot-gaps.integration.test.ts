@@ -141,8 +141,8 @@ beforeAll(async () => {
     },
     include: { values: true },
   })
-  const enteraV = await prisma.productVariant.create({ data: { sku: 'SLG-ENTERA', price: 100, productId: product.id } })
-  const descremadaV = await prisma.productVariant.create({ data: { sku: 'SLG-DESCREMADA', price: 100, productId: product.id } })
+  const enteraV = await prisma.productVariant.create({ data: { sku: 'SLG-ENTERA', price: 100, productId: product.id, storeId: product.storeId } })
+  const descremadaV = await prisma.productVariant.create({ data: { sku: 'SLG-DESCREMADA', price: 100, productId: product.id, storeId: product.storeId } })
   await prisma.variantAttributeValue.createMany({
     data: [
       { variantId: enteraV.id, attributeValueId: tipo.values.find((v) => v.value === 'Entera')!.id },
@@ -150,7 +150,7 @@ beforeAll(async () => {
     ],
   })
   const plain = await prisma.product.create({ data: { status: 'ACTIVE', name: 'Remera', slug: 'remera-stock-lot-gaps', storeId: store.id } })
-  const plainV = await prisma.productVariant.create({ data: { sku: 'SLG-REMERA', price: 100, productId: plain.id } })
+  const plainV = await prisma.productVariant.create({ data: { sku: 'SLG-REMERA', price: 100, productId: plain.id, storeId: plain.storeId } })
 
   userId = user.id
   storeId = store.id

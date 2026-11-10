@@ -30,6 +30,8 @@ export type OrderTrackingEvent = {
 
 export type OrderTrackingPayment = {
   method: string
+  /** Name of a custom "Otro" method, when it was one. */
+  methodLabel?: string | null
   status: string
   amount: number
   paidAt: string | null
@@ -46,12 +48,22 @@ export type OrderTrackingPaymentMethod = {
   aliasMp: string | null
 }
 
+/** A digital line of the order and where it stands (sales-digital-delivery-plan.md, fase 6). */
+export type OrderTrackingDownload = {
+  productName: string
+  state: 'AVAILABLE' | 'PENDING' | 'REVOKED'
+  /** The store's download page, only while AVAILABLE. */
+  url: string | null
+}
+
 export type OrderTrackingData = {
   orderId: string
   saleNumber: number
   lifecycleStatus: string
   paymentStatus: string
   fulfillmentType: string | null
+  /** Digital lines with their download state; empty when the order has none. */
+  downloads: OrderTrackingDownload[]
   branchName: string
   branchPhone: string | null
   currency: string
@@ -128,6 +140,10 @@ export type OrderTrackingPageSearchParams = {
 export type OrderStatusTimelineProps = {
   events: OrderTrackingEvent[]
   fulfillmentType: string | null
+}
+
+export type OrderDownloadsSectionProps = {
+  downloads: OrderTrackingDownload[]
 }
 
 export type OrderSummarySectionProps = {

@@ -5,6 +5,7 @@ import {
   AUTH_SUCCESS_MESSAGES,
   GOOGLE_OAUTH_PROVIDER,
 } from '@/features/auth/constants';
+import { safeAuthRedirectValue } from '@/features/auth/utils/resolve-auth-redirect';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
 import { createClient } from '@/lib/supabase/server';
@@ -51,7 +52,7 @@ export async function handleGoogleLoginAction(locale: string = 'es', redirectTo?
     // localhost in any environment that doesn't happen to define it
     // (docs/account-store-branch-lifecycle.md §7, hallazgo 25).
     const baseUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'https://lanzate.app';
-    const safeRedirect = redirectTo?.startsWith('/') ? redirectTo : undefined;
+    const safeRedirect = safeAuthRedirectValue(redirectTo);
     const redirectUrl = safeRedirect
       ? `${baseUrl}/auth/callback?locale=${locale}&redirect=${encodeURIComponent(safeRedirect)}`
       : `${baseUrl}/auth/callback?locale=${locale}`;

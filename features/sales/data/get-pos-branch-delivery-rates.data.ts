@@ -6,7 +6,7 @@ import { prisma } from '@/lib/prisma'
  * Delivery flat rate and free-shipping threshold of an active branch of the
  * store, as numbers. Returns null when the branch is not an active branch of
  * the store. Used by the cart preview (the sale transaction reads the same
- * columns from its FOR SHARE branch lock).
+ * columns from its FOR KEY SHARE branch lock).
  */
 export async function getPosBranchDeliveryRatesData(
   branchId: string,

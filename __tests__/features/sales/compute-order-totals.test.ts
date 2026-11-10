@@ -7,7 +7,7 @@
  * - subtotal = list prices, discount = list − final, net = what products cost;
  * - tax on the net products amount only (never on shipping), rounded to cents;
  * - shipping: DELIVERY only, branch rate then store rate, free when net ≥ threshold;
- * - minimum order measured against the net products amount;
+ * - minimum and (online) maximum order measured against the net products amount;
  * - no rounding of totals.
  *
  * computeShippingTotal is the shared shipping rule (also used by the storefront order).
@@ -47,6 +47,7 @@ describe('computeOrderTotals — products', () => {
       shippingTotal: 0,
       total: 0,
       belowMinimum: false,
+      aboveMaximum: false,
     })
   })
 
@@ -140,6 +141,39 @@ describe('computeOrderTotals — minimum order', () => {
   })
 })
 
+describe('computeOrderTotals — maximum order (online)', () => {
+  const line = { key: 'a', listPrice: 5000, effectivePrice: 4500, quantity: 1 }
+
+  it('is not above the maximum when the products amount is exactly the maximum', () => {
+    expect(totals({ lines: [line], maximumOrderAmount: 4500 }).aboveMaximum).toBe(false)
+  })
+
+  it('is above the maximum one cent over it', () => {
+    expect(totals({ lines: [line], maximumOrderAmount: 4499.99 }).aboveMaximum).toBe(true)
+  })
+
+  it('measures after discounts: the list price over the maximum does not count', () => {
+    // list 5000 > 4800, but the buyer pays 4500 for the products
+    expect(totals({ lines: [line], maximumOrderAmount: 4800 }).aboveMaximum).toBe(false)
+  })
+
+  it('does not count tax nor shipping, same base as the minimum', () => {
+    const result = totals({
+      lines: [line],
+      taxRate: 21,
+      shipping: { ...NO_SHIPPING, fulfillmentType: 'DELIVERY', storeFlatRate: 800 },
+      maximumOrderAmount: 5000,
+    })
+    expect(result.total).toBe(6245)
+    expect(result.aboveMaximum).toBe(false)
+  })
+
+  it('never flags when there is no maximum (absent or null)', () => {
+    expect(totals({ lines: [line] }).aboveMaximum).toBe(false)
+    expect(totals({ lines: [line], maximumOrderAmount: null }).aboveMaximum).toBe(false)
+  })
+})
+
 describe('computeShippingTotal', () => {
   const base = {
     fulfillmentType: 'DELIVERY',
@@ -180,5 +214,52 @@ describe('computeShippingTotal', () => {
       shipping: { ...NO_SHIPPING, fulfillmentType: 'DELIVERY', storeFlatRate: 800, storeFreeAbove: 10000 },
     })
     expect(result.shippingTotal).toBe(800)
+  })
+})
+
+// Digital lines aren't shipped (sales-digital-delivery-plan.md, fase 2)
+describe('computeOrderTotals — digital lines', () => {
+  const DELIVERY = { ...NO_SHIPPING, fulfillmentType: 'DELIVERY', storeFlatRate: 800, storeFreeAbove: 10000 }
+
+  it('charges no shipping when every line is digital', () => {
+    const result = totals({
+      lines: [{ key: 'ebook', listPrice: 5000, effectivePrice: 5000, quantity: 1, isDigital: true }],
+      shipping: DELIVERY,
+    })
+    expect(result.shippingTotal).toBe(0)
+    expect(result.total).toBe(5000)
+  })
+
+  it('measures the free-shipping threshold on the physical lines only', () => {
+    const result = totals({
+      lines: [
+        { key: 'mug', listPrice: 6000, effectivePrice: 6000, quantity: 1 },
+        { key: 'ebook', listPrice: 5000, effectivePrice: 5000, quantity: 1, isDigital: true },
+      ],
+      shipping: DELIVERY,
+    })
+    // 11000 in products, but only 6000 is shipped: below the 10000 threshold
+    expect(result.shippingTotal).toBe(800)
+    expect(result.netSubtotal).toBe(11000)
+    expect(result.total).toBe(11800)
+  })
+
+  it('is free when the physical lines alone reach the threshold', () => {
+    const result = totals({
+      lines: [
+        { key: 'mug', listPrice: 10000, effectivePrice: 10000, quantity: 1 },
+        { key: 'ebook', listPrice: 5000, effectivePrice: 5000, quantity: 1, isDigital: true },
+      ],
+      shipping: DELIVERY,
+    })
+    expect(result.shippingTotal).toBe(0)
+  })
+
+  it('still counts digital lines toward the minimum order', () => {
+    const result = totals({
+      lines: [{ key: 'ebook', listPrice: 5000, effectivePrice: 5000, quantity: 1, isDigital: true }],
+      minimumOrderAmount: 5000,
+    })
+    expect(result.belowMinimum).toBe(false)
   })
 })

@@ -1,4 +1,5 @@
 import type { PosLastOrderDrawerRow } from '@/features/sales/types/pos.types'
+import { paymentMethodKey } from '@/features/sales/utils/payment-method-key'
 import { prisma } from '@/lib/prisma'
 
 export async function getLastOrdersForDrawerData(storeId: string): Promise<PosLastOrderDrawerRow[]> {
@@ -22,7 +23,7 @@ export async function getLastOrdersForDrawerData(storeId: string): Promise<PosLa
       payments: {
         where: { status: 'CAPTURED' },
         orderBy: { createdAt: 'asc' },
-        select: { method: true },
+        select: { method: true, customKey: true, methodLabel: true },
       },
     },
   })
@@ -34,7 +35,11 @@ export async function getLastOrdersForDrawerData(storeId: string): Promise<PosLa
     currency: o.currency,
     lifecycleStatus: o.lifecycleStatus,
     paymentStatus: o.paymentStatus,
-    paymentMethods: [...new Set(o.payments.map((p) => p.method))],
+    // By key, so two custom "Otro" methods count as two (sales-bajo-custom-method-surcharge.md)
+    paymentMethods: [...new Set(o.payments.map((p) => paymentMethodKey(p)))],
+    customMethodLabels: Object.fromEntries(
+      o.payments.filter((p) => p.customKey && p.methodLabel).map((p) => [p.customKey as string, p.methodLabel as string]),
+    ),
     createdAt: o.createdAt.toISOString(),
   }))
 }

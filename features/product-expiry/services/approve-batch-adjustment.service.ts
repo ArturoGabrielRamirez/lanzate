@@ -21,6 +21,13 @@
  * row is locked first, then the lot and the adjustment are re-read under that
  * lock: a sale at the same time can't leave the approval on an old quantity,
  * and two approvals of the same report can't both apply it.
+ *
+ * Before the stock row, the lot's branch (lockBatchLocationData → branch
+ * FOR KEY SHARE → variant → stock, sales-bajo-stock-lock-order.md): a transfer
+ * or a branch close at the same instant can't deadlock with it, and the lot's
+ * variant and branch, read outside the transaction, are checked again under
+ * that lock — a branch closed meanwhile rejects instead of moving the stock of
+ * a branch the lot already left.
  */
 
 
@@ -35,6 +42,7 @@ import { approveBatchAdjustmentData } from '@/features/product-expiry/data/appro
 import { assertReservationsCoveredData } from '@/features/product-expiry/data/assert-reservations-covered.data';
 import { createBatchData } from '@/features/product-expiry/data/create-batch.data';
 import { getBatchAdjustmentData } from '@/features/product-expiry/data/get-batch-adjustment.data';
+import { lockBatchLocationData } from '@/features/product-expiry/data/lock-batch-location.data';
 import { lockBatchStockRowData } from '@/features/product-expiry/data/lock-batch-stock-row.data';
 import { updateBatchHoldStatusData } from '@/features/product-expiry/data/update-batch-hold-status.data';
 import { updateBatchQuantityData } from '@/features/product-expiry/data/update-batch-quantity.data';
@@ -94,6 +102,13 @@ export async function approveBatchAdjustmentService(
 
   return prisma.$transaction(async (tx: PrismaTransactionClient) => {
     const { variantId, branchId } = adjustment.batch;
+    // The branch first (the order every stock writer uses), then the lot
+    // re-read under it: a branch closed in the meantime may have moved it
+    // (BATCH_MOVED_MEANWHILE) or, closed with "discard", left it where it was
+    const { branchClosed } = await lockBatchLocationData(tx, adjustment.batchId, { variantId, branchId });
+    if (branchClosed) {
+      throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.BATCH_BRANCH_ARCHIVED);
+    }
     const previousQuantity = variantId ? await lockBatchStockRowData(tx, variantId, branchId) : 0;
 
     // Re-read under the lock: the report may have been approved meanwhile, and

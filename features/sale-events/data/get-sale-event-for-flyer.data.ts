@@ -7,7 +7,12 @@
  */
 
 import { prisma } from '@/features/core';
-import { SALE_EVENT_VARIANT_OPTION_SELECT, serializeSaleEventTargets } from '@/features/sale-events/data/sale-event-admin-include';
+import {
+  LIVE_SALE_EVENT_PRODUCTS,
+  LIVE_SALE_EVENT_VARIANTS,
+  SALE_EVENT_VARIANT_OPTION_SELECT,
+  serializeSaleEventTargets,
+} from '@/features/sale-events/data/sale-event-admin-include';
 
 const PRIMARY_IMAGE = { where: { isPrimary: true }, take: 1, select: { url: true } } as const;
 
@@ -21,6 +26,7 @@ export async function getSaleEventForFlyerData(
     where: { id: eventId, storeId },
     include: {
       saleEventProducts: {
+        where: LIVE_SALE_EVENT_PRODUCTS,
         include: {
           product: {
             include: {
@@ -32,6 +38,7 @@ export async function getSaleEventForFlyerData(
       },
       // Picked variants (point 10), with their product name and image
       saleEventVariants: {
+        where: LIVE_SALE_EVENT_VARIANTS,
         include: {
           variant: {
             select: {

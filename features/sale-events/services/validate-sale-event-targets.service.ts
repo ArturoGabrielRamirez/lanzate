@@ -27,7 +27,7 @@ export async function validateSaleEventTargetsService(
 
   const [products, variants] = await Promise.all([
     uniqueProductIds.length > 0
-      ? prisma.product.findMany({ where: { id: { in: uniqueProductIds }, storeId }, select: { id: true } })
+      ? prisma.product.findMany({ where: { id: { in: uniqueProductIds }, storeId, deletedAt: null }, select: { id: true } })
       : Promise.resolve([]),
     uniqueVariantIds.length > 0
       ? prisma.productVariant.findMany({

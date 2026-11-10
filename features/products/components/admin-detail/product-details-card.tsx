@@ -93,6 +93,11 @@ export async function ProductDetailsCard({
     : `${formatCurrency(product.priceRange.min)} – ${formatCurrency(product.priceRange.max)}`;
 
   const totalStockText = product.hasTrackedStock ? `${product.totalStock} u.` : t(INVENTORY_STATUS_MESSAGES.UNLIMITED);
+  // Some variants count their stock and others do not: the total leaves the unlimited ones out, so say how many
+  const alsoUnlimited =
+    product.hasTrackedStock && product.unlimitedVariantCount > 0
+      ? t(INVENTORY_STATUS_MESSAGES.ALSO_UNLIMITED, { count: product.unlimitedVariantCount })
+      : null;
 
   // The total is the stock of its only variant when the product is simple, so it can be changed from
   // here; with variants it is a sum, and each variant is adjusted in its own line of the variants tab
@@ -118,9 +123,13 @@ export async function ProductDetailsCard({
       metaLabel={t(PRODUCT_DETAIL_MESSAGES.TOTAL_STOCK)}
       metaValue={
         simpleVariant ? (
-          <VariantStockAdjust variant={simpleVariant} storeId={product.storeId} subdomain={subdomain} productId={product.id} canManageStock={canManageStock}>
+          <VariantStockAdjust variant={simpleVariant} storeId={product.storeId} subdomain={subdomain} productId={product.id} canManageStock={canManageStock} canEdit={canEdit} explainLocked>
             <span>{totalStockText}</span>
           </VariantStockAdjust>
+        ) : alsoUnlimited ? (
+          <span>
+            {totalStockText} <span className="text-xs font-normal text-muted-foreground">{alsoUnlimited}</span>
+          </span>
         ) : (
           totalStockText
         )
@@ -217,7 +226,8 @@ export async function ProductDetailsCard({
           icon={<Warehouse className="size-3.5" />}
           iconVariant="muted"
           label={t(PRODUCT_DETAIL_MESSAGES.TRACK_INVENTORY)}
-          value={product.trackInventory ? t(PRODUCT_DETAIL_MESSAGES.TRACKED) : t(PRODUCT_DETAIL_MESSAGES.NOT_TRACKED)}
+          // "Stock ilimitado" is per variant: counted when any variant counts it
+          value={product.hasTrackedStock ? t(PRODUCT_DETAIL_MESSAGES.TRACKED) : t(PRODUCT_DETAIL_MESSAGES.NOT_TRACKED)}
           {...editProps(PRODUCT_FORM_STEPS.OPTIONS_VARIANTS)}
         />
         <DetailsItem

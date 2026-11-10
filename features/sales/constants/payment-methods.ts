@@ -37,7 +37,10 @@ export const ALL_PAYMENT_METHODS: CheckoutPaymentMethod[] = [
 /** Manual payment methods available in the order detail (excludes MercadoPago and ACCOUNT). */
 export const MANUAL_PAYMENT_METHOD_VALUES = ['CASH', 'CARD', 'TRANSFER', 'OTHER'] as const
 
-/** Payment methods available when changing the method of an existing payment (includes MERCADOPAGO, and ACCOUNT while ACCOUNT_PAYMENT_AVAILABLE). */
+/**
+ * Payment methods available when changing the method of an existing payment (includes MERCADOPAGO, and ACCOUNT while ACCOUNT_PAYMENT_AVAILABLE).
+ * A payment changed to Mercado Pago by hand can be changed again: only a real one is locked (isProviderBackedMpPayment).
+ */
 export const CHANGEABLE_PAYMENT_METHOD_VALUES = (['CASH', 'CARD', 'TRANSFER', 'OTHER', 'ACCOUNT', 'MERCADOPAGO'] as const)
   .filter((method) => method !== 'ACCOUNT' || ACCOUNT_PAYMENT_AVAILABLE)
 

@@ -6,10 +6,19 @@ import { toast } from 'sonner'
 
 import type { CartItem, PosVariantResult } from '@/features/sales/types'
 
-/** Units the POS can sell of a cart item — Infinity while unknown or unlimited (point 11). */
+/**
+ * Units the POS can sell of a cart item — Infinity while unknown or unlimited
+ * (point 11); a digital product, one per sale (fase 6 of sales-digital-delivery-plan.md).
+ */
 function sellableUnits(item: CartItem): number {
+  if (item.isDigital) return 1
   if (!item.trackInventory || item.availableStock === undefined) return Infinity
   return item.availableStock + (item.expiredStock ?? 0)
+}
+
+/** The toast when a line can't take one more: a digital product says why. */
+function limitMessage(item: CartItem, t: ReturnType<typeof useTranslations>): string {
+  return item.isDigital ? t('digitalOnePerSale') : t('stockLimitReached', { count: sellableUnits(item) })
 }
 
 export function usePosCart() {
@@ -19,7 +28,7 @@ export function usePosCart() {
   const handleIncrease = useCallback((id: string) => {
     const item = cartItems.find((i) => i.id === id)
     if (item && item.quantity >= sellableUnits(item)) {
-      toast.warning(t('stockLimitReached', { count: sellableUnits(item) }), { description: item.name })
+      toast.warning(limitMessage(item, t), { description: item.name })
       return
     }
     setCartItems((prev) =>
@@ -55,7 +64,7 @@ export function usePosCart() {
 
     const inCart = cartItems.find((item) => item.id === variant.variantId)
     if (inCart && inCart.quantity >= sellableUnits(inCart)) {
-      toast.warning(t('stockLimitReached', { count: sellableUnits(inCart) }), { description: displayName })
+      toast.warning(limitMessage(inCart, t), { description: displayName })
       return
     }
 
@@ -83,6 +92,7 @@ export function usePosCart() {
         trackInventory: variant.trackInventory,
         availableStock: variant.totalStock - (variant.expiredStock ?? 0),
         expiredStock: variant.expiredStock ?? 0,
+        isDigital: variant.isDigital,
       }]
     })
     toast.success(t('addedToCart'), { description: variant.productName })

@@ -34,7 +34,7 @@ export async function updateStorePaymentCheckoutSettingsAction(input: UpdatePaym
             payLaterEnabled: input.payLaterEnabled,
             reservationsEnabled: input.reservationsEnabled,
             fiadoEnabled: input.fiadoEnabled,
-            minimumOrderAmount: currentSettings.minimumOrderAmount,
+            allowGuestCheckout: input.allowGuestCheckout,
             shippingFlatRate: currentSettings.shippingFlatRate,
             shippingFreeAbove: currentSettings.shippingFreeAbove,
         });

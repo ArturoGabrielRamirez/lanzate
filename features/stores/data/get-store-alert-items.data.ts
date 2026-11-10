@@ -23,7 +23,9 @@ export async function getStoreAlertItemsData(storeId: string, userId: string): P
     }),
     prisma.productBatch.findMany({
       where: { storeId, holdStatus: 'PENDING_CREDIT' },
-      select: { id: true, batchCode: true, quantity: true, expiryDate: true, product: { select: { name: true } } },
+      // Not filtered by product.deletedAt on purpose: a pending credit is money owed, never hidden
+      // (and deleting a product with one is blocked anyway)
+      select: { id: true, batchCode: true, quantity: true, expiryDate: true, product: { select: { name: true, status: true } } },
       orderBy: { updatedAt: 'desc' },
       take: ITEMS_PER_ALERT_TYPE,
     }),
@@ -35,6 +37,7 @@ export async function getStoreAlertItemsData(storeId: string, userId: string): P
     id: batch.id,
     alertType,
     productName: batch.productName,
+    productStatus: batch.productStatus,
     batchCode: batch.batchCode,
     expiryDate: batch.expiryDate,
     quantity: batch.quantity,
@@ -44,6 +47,7 @@ export async function getStoreAlertItemsData(storeId: string, userId: string): P
     id: b.id,
     alertType: 'PENDING_CREDIT',
     productName: b.product.name,
+    productStatus: b.product.status,
     batchCode: b.batchCode,
     expiryDate: b.expiryDate,
     quantity: b.quantity,

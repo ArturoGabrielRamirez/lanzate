@@ -153,8 +153,8 @@ beforeAll(async () => {
   const product = await prisma.product.create({
     data: { status: 'ACTIVE', name: 'Leche', slug: 'leche-cash-variant-expiry', storeId: store.id, trackInventory: true, tracksExpiry: true },
   })
-  const enteraV = await prisma.productVariant.create({ data: { sku: 'CVE-ENTERA', price: 1000, productId: product.id, trackInventory: true } })
-  const descremadaV = await prisma.productVariant.create({ data: { sku: 'CVE-DESCREMADA', price: 1200, productId: product.id, trackInventory: true } })
+  const enteraV = await prisma.productVariant.create({ data: { sku: 'CVE-ENTERA', price: 1000, productId: product.id, storeId: product.storeId, trackInventory: true } })
+  const descremadaV = await prisma.productVariant.create({ data: { sku: 'CVE-DESCREMADA', price: 1200, productId: product.id, storeId: product.storeId, trackInventory: true } })
 
   userId = user.id
   storeId = store.id

@@ -7,6 +7,7 @@ import type { PrismaTransactionClient } from '@/features/global/types'
 import { verifyPosMpPaymentsService } from '@/features/marketplace/services/verify-pos-mp-payments.service'
 import { fireNotification } from '@/features/notifications/utils/fire-notification'
 import { ORDER_ERROR_MESSAGES, ORDER_VALIDATION_MESSAGES } from '@/features/sales/constants/messages'
+import { ORDER_MAX_TOTAL } from '@/features/sales/constants/pos-order'
 import { addOrderPaymentData } from '@/features/sales/data/add-order-payment.data'
 import { createOrderFulfillmentsData } from '@/features/sales/data/create-order-fulfillments.data'
 import { createOrderItemsData } from '@/features/sales/data/create-order-items.data'
@@ -19,6 +20,7 @@ import { reserveOrderInventoryData } from '@/features/sales/data/reserve-order-i
 import { resolveOrderLinesData } from '@/features/sales/data/resolve-order-lines.data'
 import { validateVariantAvailabilityData } from '@/features/sales/data/validate-variant-availability.data'
 import { pricePosCartService } from '@/features/sales/services/price-pos-cart.service'
+import { sendDigitalDownloadEmailService } from '@/features/sales/services/send-digital-download-email.service'
 import type { CreateOrderTransactionInput, PosOrderResult } from '@/features/sales/types'
 import type { OfflineSaleWarning } from '@/features/sales/types/pos-order-rules.types'
 import { checkPayLaterAllowed } from '@/features/sales/utils/check-pay-later-allowed'
@@ -26,8 +28,10 @@ import { checkPaymentMethodsAllowed } from '@/features/sales/utils/check-payment
 import { createOrderEventData } from '@/features/sales/utils/create-order-event-data'
 import { detectPriceChanges } from '@/features/sales/utils/detect-price-changes'
 import { getExpectedSaleEventIds } from '@/features/sales/utils/get-expected-sale-event-ids'
+import { labelCustomPayments } from '@/features/sales/utils/label-custom-payments'
 import { buildLineCampaigns } from '@/features/sales/utils/line-campaigns'
 import { surchargeForBase } from '@/features/sales/utils/payment-surcharge'
+import { planOrderFulfillments } from '@/features/sales/utils/plan-order-fulfillments'
 import { PosOrderError } from '@/features/sales/utils/pos-order-error'
 import { reservationDeadline } from '@/features/sales/utils/reservation-deadline'
 import { resolveOfflineMoment } from '@/features/sales/utils/resolve-offline-moment'
@@ -112,17 +116,40 @@ import { prisma } from '@/lib/prisma'
  * ─── Concurrency ──────────────────────────────────────────────────────────
  *
  * - SET LOCAL lock_timeout = '10s' prevents indefinite waits on row locks.
- * - The branch row is read with FOR SHARE, not a plain SELECT — it has to
+ * - First the store row, FOR KEY SHARE: closing the store (deleteStoreService,
+ *   forceCloseAbandonedStoresService) takes it FOR UPDATE, checks for open
+ *   orders and then archives the branches. A sale already past this point
+ *   makes the close wait and then see its order; a close already past it
+ *   makes the sale wait here, holding nothing, and then read its branch
+ *   archived. Inserting the order asks for the same lock anyway (its foreign
+ *   key), only later.
+ * - Then the branch rows, FOR KEY SHARE, not a plain SELECT — they have to
  *   contend with deleteBranchService/transferMainAndDeleteBranchService's
  *   FOR UPDATE on the same row, closing the race where a branch gets
  *   archived in the instant between those services' open-orders check and
  *   their deletedAt write (docs/account-store-branch-lifecycle.md §3.2).
+ *   KEY SHARE and not SHARE (sales-bajo-sale-branch-locks.md): it waits for a
+ *   close or a stock transfer (FOR UPDATE) all the same, but not for an edit
+ *   of the branch or "Cambiar sucursal principal" (FOR NO KEY UPDATE); with
+ *   SHARE that last one (store FOR UPDATE → branch update) against the order
+ *   insert (branch held → store) could deadlock. An edit of the branch
+ *   (shipping rates, pickup) no longer waits for a sale: the sale uses the
+ *   values committed when it read them.
+ * - A POS pickup at another branch (M3) locks both branches in that same
+ *   query, sorted by id — the order a stock transfer between them, or closing
+ *   one into the other, takes them in — and only then checks the pickup
+ *   branch. It used to take the pickup branch last (the fulfillment's foreign
+ *   key), after locking its stock rows: the opposite order. This is the branch
+ *   step of the stock lock order (lockBranchesForStockData,
+ *   sales-bajo-stock-lock-order.md): deductOrderStockData's own branch lock
+ *   later doesn't wait.
  * - variantIds are sorted alphabetically before locking in addOrderPaymentData
  *   to prevent deadlocks on concurrent transactions touching the same variants.
  * - saleNumber is taken INSIDE the transaction (M31, getNextSaleNumberData):
  *   an advisory lock per store makes concurrent sales of a store number
  *   themselves one at a time, from step 5 to commit. Locks are always taken
- *   in the same order (branch FOR SHARE → store → variants). Before, the
+ *   in the same order (store row FOR KEY SHARE → branches FOR KEY SHARE →
+ *   sale number → variants). Before, the
  *   number came from outside and a collision re-ran the whole sale,
  *   MercadoPago call included. The duplicates that can still happen
  *   (clientReferenceId, mpPaymentId) are told apart by withOrderReplayGuard.
@@ -134,7 +161,7 @@ export async function createOrderTransaction({
   actorUserId,
   orderInput,
 }: CreateOrderTransactionInput): Promise<PosOrderResult> {
-  const { storeId, branchId, checkoutMode = 'PAID', payments = [], fulfillmentType = 'PICKUP' } = orderInput
+  const { storeId, branchId, checkoutMode = 'PAID', payments = [] } = orderInput
 
   const moment = resolveOfflineMoment(orderInput.offlineQueuedAt)
   const context = await getPosOrderContextData(storeId, branchId)
@@ -148,7 +175,11 @@ export async function createOrderTransaction({
   const committed = await prisma.$transaction(async (tx: PrismaTransactionClient) => {
     await tx.$executeRaw`SET LOCAL lock_timeout = '10s'`
 
-    // FOR SHARE (not a plain SELECT) so this participates in the same lock
+    // The store first: a store close in progress makes the sale wait here,
+    // holding nothing, and then it reads its branch archived (see Concurrency)
+    await tx.$queryRaw(Prisma.sql`SELECT id FROM "stores" WHERE id = ${storeId} FOR KEY SHARE`)
+
+    // FOR KEY SHARE (not a plain SELECT) so this participates in the same lock
     // protocol as deleteBranchService/transferMainAndDeleteBranchService's
     // FOR UPDATE on the same row — whichever transaction gets there first
     // makes the other wait instead of both reading a stale pre-commit state.
@@ -156,10 +187,16 @@ export async function createOrderTransaction({
     // between that service's open-orders check and its deletedAt write — a
     // plain SELECT never blocks on another transaction's row lock under
     // Postgres MVCC, so the two sides would just race past each other.
+    // KEY SHARE, not SHARE: editing the branch or "Cambiar sucursal principal"
+    // don't wait for the sale (sales-bajo-sale-branch-locks.md). A pickup at
+    // another branch (M3) is locked in this same query, both sorted by id,
+    // before any stock row — the order a transfer between them takes.
+    const otherPickupBranchId =
+      orderInput.pickupBranchId && orderInput.pickupBranchId !== branchId ? orderInput.pickupBranchId : null
+    const branchIdsToLock = (otherPickupBranchId ? [branchId, otherPickupBranchId] : [branchId]).sort()
     const lockedBranches = await tx.$queryRaw<
       {
         id: string
-        storeId: string
         deletedAt: Date | null
         supportsDelivery: boolean
         supportsPickup: boolean
@@ -167,17 +204,38 @@ export async function createOrderTransaction({
         deliveryFreeAbove: Prisma.Decimal | null
       }[]
     >(Prisma.sql`
-      SELECT id, store_id AS "storeId", deleted_at AS "deletedAt", supports_delivery AS "supportsDelivery", supports_pickup AS "supportsPickup",
+      SELECT id, deleted_at AS "deletedAt", supports_delivery AS "supportsDelivery", supports_pickup AS "supportsPickup",
              delivery_flat_rate AS "deliveryFlatRate", delivery_free_above AS "deliveryFreeAbove"
       FROM "branches"
-      WHERE id = ${branchId}
-      FOR SHARE
+      WHERE id IN (${Prisma.join(branchIdsToLock)}) AND store_id = ${storeId}
+      ORDER BY id
+      FOR KEY SHARE
     `)
-    const branch = lockedBranches[0] ?? null
+    const branch = lockedBranches.find((locked) => locked.id === branchId) ?? null
 
-    if (!branch || branch.deletedAt || branch.storeId !== storeId) {
+    if (!branch || branch.deletedAt) {
       throw new Error(channel === 'STOREFRONT' ? GUEST_ORDER_ERROR_MESSAGES.BRANCH_NOT_FOUND : ORDER_ERROR_MESSAGES.NOT_FOUND)
     }
+
+    // 0. Real product per line (point 12), and whether it's digital: the server
+    // decides the fulfillments from Product.isDigital, never the screen
+    // (sales-digital-delivery-plan.md, fase 2). An all-digital order is one
+    // DIGITAL fulfillment; a mixed one adds it next to the pickup/delivery,
+    // which then only covers the physical lines — so the branch checks below
+    // only apply when there's something physical to pick up or ship.
+    const resolvedLines = await resolveOrderLinesData(tx, storeId, orderInput.items)
+    const plan = planOrderFulfillments({
+      items: resolvedLines.items,
+      requestedType: orderInput.fulfillmentType,
+      useMixedFulfillment: orderInput.useMixedFulfillment,
+    })
+    // The storefront skips the pickup/delivery step for an all-digital cart;
+    // with physical lines it has to come
+    if (!plan.fulfillmentType && channel === 'STOREFRONT') {
+      throw new PosOrderError(ORDER_ERROR_MESSAGES.FULFILLMENT_TYPE_REQUIRED)
+    }
+    const fulfillmentType = plan.fulfillmentType ?? 'PICKUP'
+    const digitalOnly = fulfillmentType === 'DIGITAL'
 
     if (fulfillmentType === 'DELIVERY' && !branch.supportsDelivery) {
       throw new Error(ORDER_VALIDATION_MESSAGES.FULFILLMENT_TYPE_INVALID)
@@ -199,11 +257,13 @@ export async function createOrderTransaction({
     }
 
     // Pickup at another branch (M3): the stock leaves from there and the sale
-    // waits for the pickup. Offline, a pickup branch archived (or no longer
-    // taking pickups) meanwhile falls back to this branch: it was charged.
+    // waits for the pickup. Checked only now, with the branch already locked
+    // above: a close can't land between this check and the fulfillment.
+    // Offline, a pickup branch archived (or no longer taking pickups)
+    // meanwhile falls back to this branch: it was charged.
     let pickupBranchId: string | undefined
-    if (fulfillmentType === 'PICKUP' && orderInput.pickupBranchId && orderInput.pickupBranchId !== branchId) {
-      pickupBranchId = (await findPickupBranchData(tx, orderInput.pickupBranchId, storeId)) ?? undefined
+    if (fulfillmentType === 'PICKUP' && otherPickupBranchId) {
+      pickupBranchId = (await findPickupBranchData(tx, otherPickupBranchId, storeId)) ?? undefined
       if (!pickupBranchId) {
         if (!moment.offline) throw new PosOrderError(ORDER_ERROR_MESSAGES.PICKUP_BRANCH_INVALID)
         warnings.push({ code: 'PICKUP_BRANCH_UNAVAILABLE' })
@@ -211,15 +271,49 @@ export async function createOrderTransaction({
     }
     const stockBranchId = pickupBranchId ?? branchId
 
-    // 0. Real product per line; only ACTIVE products and live variants are sold
-    const { items, unavailableProducts } = await resolveOrderLinesData(tx, storeId, orderInput.items)
+    // Only ACTIVE products and live variants are sold
+    const { items } = plan
+    const { unavailableProducts } = resolvedLines
     if (unavailableProducts.length > 0) {
       if (!moment.offline) {
         throw new PosOrderError(ORDER_ERROR_MESSAGES.PRODUCT_UNAVAILABLE, { product: unavailableProducts.join(', ') })
       }
       for (const productName of unavailableProducts) warnings.push({ code: 'PRODUCT_UNAVAILABLE', productName })
     }
-    const resolvedInput = { ...orderInput, items, pickupBranchId }
+    const productNames = await getProductNames(tx, storeId, items.map((i) => i.productId))
+
+    // Digital lines (fase 2): one unit each — it's a download, not stock — and
+    // an email to send the link to. Offline the sale was already charged, so
+    // it's kept as it came, with a warning for the store
+    if (plan.hasDigital) {
+      const unitsByVariant = new Map<string, number>()
+      for (const item of items) {
+        if (item.isDigital) unitsByVariant.set(item.variantId, (unitsByVariant.get(item.variantId) ?? 0) + item.quantity)
+      }
+      const repeated = [...unitsByVariant]
+        .filter(([, units]) => units > 1)
+        .map(([variantId]) => productNames.get(items.find((item) => item.variantId === variantId)?.productId ?? '') ?? '')
+      if (repeated.length > 0) {
+        if (!moment.offline) throw new PosOrderError(ORDER_ERROR_MESSAGES.DIGITAL_QUANTITY_MAX, { product: repeated.join(', ') })
+        for (const productName of repeated) warnings.push({ code: 'DIGITAL_QUANTITY_ADJUSTED', productName })
+      }
+      if (!orderInput.customerEmail?.trim()) {
+        if (!moment.offline) throw new PosOrderError(ORDER_ERROR_MESSAGES.DIGITAL_EMAIL_REQUIRED)
+        warnings.push({ code: 'DIGITAL_EMAIL_MISSING' })
+      }
+    }
+
+    const resolvedInput = {
+      ...orderInput,
+      items,
+      pickupBranchId,
+      fulfillmentType,
+      useMixedFulfillment: plan.useMixedFulfillment,
+      // An all-digital order has nothing to pick up or ship
+      ...(digitalOnly
+        ? { deliveryAddress: undefined, deliveryNotes: undefined, pickupNotes: undefined, scheduledFor: undefined }
+        : {}),
+    }
 
     // 1–2. Price every line and compute totals — same service the cart preview uses
     const { lines: pricedLines, totals } = await pricePosCartService({
@@ -241,7 +335,6 @@ export async function createOrderTransaction({
     })
 
     // 3. Did prices change since the cashier built the cart?
-    const productNames = await getProductNames(tx, storeId, items.map((i) => i.productId))
     const priceChanges = detectPriceChanges({
       lines: pricedLines.map((line, index) => ({
         key: String(index),
@@ -285,6 +378,13 @@ export async function createOrderTransaction({
       warnings.push({ code: 'BELOW_MINIMUM', minimum: context.settings.minimumOrderAmount })
     }
 
+    // Online orders only, same base as the minimum (products after discounts):
+    // in the shop the cashier has the customer in front of them, so the POS
+    // never blocks on it (sales-bajo-checkout-unused-settings.md, M2/M4)
+    if (channel === 'STOREFRONT' && totals.aboveMaximum && context.settings.maximumOrderAmount != null) {
+      throw new PosOrderError(ORDER_ERROR_MESSAGES.ABOVE_MAXIMUM, { maximum: context.settings.maximumOrderAmount })
+    }
+
     // 4. Payments: coverage, cash change, enabled methods; each method's surcharge
     //    on what it covers (point 14)
     const paymentResult = validatePosPayments({
@@ -306,6 +406,9 @@ export async function createOrderTransaction({
       const verified = mpVerification.verifiedById.get(p.mpPaymentId)
       return verified ? { ...p, ...verified } : { ...p, mpPaymentId: undefined }
     })
+    // Each custom "Otro" payment keeps which one it was and its name
+    // (sales-bajo-custom-method-surcharge.md)
+    paymentResult.payments = labelCustomPayments(paymentResult.payments, context.branchMethods)
 
     if (
       moment.offline &&
@@ -342,6 +445,8 @@ export async function createOrderTransaction({
       branchMethods: context.branchMethods,
       fiadoEnabled: context.settings.fiadoEnabled,
       multiplePaymentsEnabled: context.settings.multiplePaymentsEnabled,
+      // A sale queued before the POS sent the custom method's key (decision 5)
+      allowUnkeyedOther: moment.offline,
     })
     if (offendingMethod) {
       if (!moment.offline) {
@@ -374,6 +479,14 @@ export async function createOrderTransaction({
         if (!moment.offline) throw new PosOrderError(ORDER_ERROR_MESSAGES.RESERVATION_DEPOSIT_REQUIRED)
         warnings.push({ code: 'RESERVATION_WITHOUT_DEPOSIT' })
       }
+    }
+
+    // The order's money columns are Decimal(10, 2): a bigger total used to
+    // reach Postgres as a numeric overflow, a technical error. Rejected here
+    // with a clear message instead, before anything is written — offline too,
+    // since the database could not hold it either (sales-bajo-order-limits.md)
+    if (Math.max(totals.subtotal, totals.total + surchargeTotal) > ORDER_MAX_TOTAL) {
+      throw new PosOrderError(ORDER_ERROR_MESSAGES.TOTAL_TOO_LARGE)
     }
 
     // 5. Create the Order record. The number is taken here, inside the
@@ -533,9 +646,13 @@ export async function createOrderTransaction({
       }),
     })
 
-    return { createdOrder, offlineWarnings: moment.offline ? warnings : [] }
+    return { createdOrder, offlineWarnings: moment.offline ? warnings : [], hasDigital: plan.hasDigital }
   }, STOCK_TRANSACTION_OPTIONS)
   const order = committed.createdOrder
+
+  // A sale charged in full released its digital products in the transaction
+  // (recalculateOrderPaymentStatus): the buyer gets the links now (fase 3)
+  if (committed.hasDigital) await sendDigitalDownloadEmailService(order.id)
 
   // An offline sale that arrived with differences: the owner hears about it (M7).
   // Only on the run that created it — a retry finds the order and never gets here.

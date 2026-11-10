@@ -29,6 +29,7 @@ import { Input } from "@/features/shadcn/components/ui/input";
 import { Label } from "@/features/shadcn/components/ui/label";
 import { cn } from "@/features/shadcn/utils/cn";
 import { getBranchesAction } from "@/features/stores/actions/get-branches.action";
+import { useRouter } from "@/i18n/navigation";
 
 /**
  * EditProductFormContent - Form content for the edit product dialog.
@@ -49,8 +50,10 @@ export function EditProductFormContent({
   activeBatchQuantitySum,
   existingStock,
   sectionStep,
+  openAddVariant,
 }: EditProductFormContentProps) {
   const t = useTranslations();
+  const router = useRouter();
   const {
     isStepValid,
     closeDialog,
@@ -228,6 +231,8 @@ export function EditProductFormContent({
           }
         }
 
+        // The detail page behind the dialog is a server component: it re-reads the product now
+        router.refresh();
         closeDialog();
         reset();
       } catch {
@@ -243,11 +248,13 @@ export function EditProductFormContent({
     <>
       <ProductFormContent
         entityId={productId}
+        storeId={storeId}
         isEditing
         activeBatchQuantitySum={activeBatchQuantitySum}
         canManageStock={canManageStock}
         stockAdjust={existingStock ? { storeId, variants: existingStock } : undefined}
         sectionStep={sectionStep}
+        openAddVariant={openAddVariant}
         onComplete={handleComplete}
         isSubmitting={isSubmitting}
         navigationLabels={{

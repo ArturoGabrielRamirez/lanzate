@@ -29,6 +29,7 @@ import { EditProductForm } from "@/features/products/components/edit-form/edit-p
 import { TransferStockDialog } from "@/features/products/components/inventory/transfer-stock-dialog";
 import { EditVariantDialog } from "@/features/products/components/variant-form/edit-variant-dialog";
 import { PRODUCT_SUCCESS_MESSAGES } from "@/features/products/constants";
+import { useDeleteSaleEventNotice, withSaleEventNotice } from "@/features/products/hooks/use-delete-sale-event-notice";
 import {
   DropDrawer,
   DropDrawerContent,
@@ -71,6 +72,17 @@ export function StoreHeaderToolbar({
   const [isDeleteVariantOpen, setIsDeleteVariantOpen] = useState(false);
   const [isPendingDeleteVariant, startDeleteVariantTransition] = useTransition();
   const [variantCtx, setVariantCtx] = useState<StoreHeaderToolbarVariantContext | null>(null);
+  const productSaleEventNotice = useDeleteSaleEventNotice({
+    storeId: store.id,
+    target: productId ? { productId } : null,
+    open: isDeleteProductOpen,
+  });
+  // Deleting the last variant converts the product to simple: nothing leaves a campaign
+  const variantSaleEventNotice = useDeleteSaleEventNotice({
+    storeId: store.id,
+    target: variantId && !variantCtx?.isLastVariant ? { variantId } : null,
+    open: isDeleteVariantOpen,
+  });
 
   // Fetch variant context when on a variant detail page
   useEffect(() => {
@@ -380,7 +392,7 @@ export function StoreHeaderToolbar({
         open={isDeleteProductOpen}
         onOpenChange={setIsDeleteProductOpen}
         title={t("deleteProductTitle")}
-        description={t("deleteProductDescription")}
+        description={withSaleEventNotice(t("deleteProductDescription"), productSaleEventNotice)}
         cancelLabel={t("cancel")}
         confirmLabel={t("delete")}
         variant="destructive"
@@ -393,7 +405,7 @@ export function StoreHeaderToolbar({
         open={isDeleteVariantOpen}
         onOpenChange={setIsDeleteVariantOpen}
         title={t("deleteVariantTitle")}
-        description={t("deleteVariantDescription")}
+        description={withSaleEventNotice(t("deleteVariantDescription"), variantSaleEventNotice)}
         cancelLabel={t("cancel")}
         confirmLabel={t("delete")}
         variant="destructive"

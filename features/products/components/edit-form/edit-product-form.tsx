@@ -46,6 +46,7 @@ export function EditProductForm({
   trigger,
   initialStep,
   section,
+  openAddVariant,
 }: EditProductFormProps) {
   const t = useTranslations();
   const [state, setState] = useState<EditFormState>({
@@ -119,7 +120,7 @@ export function EditProductForm({
         * again (it looked like the dialog closed and opened). Only what is inside changes now.
         */}
       {(state.isLoading || state.initialValues) && (
-        <DialogContent size="xl" className="overflow-hidden">
+        <DialogContent size="xl" className="flex max-h-[90vh] flex-col overflow-hidden">
           {state.isLoading ? (
             <EditProductLoadingSkeleton section={section} />
           ) : state.initialValues ? (
@@ -134,6 +135,7 @@ export function EditProductForm({
                   activeBatchQuantitySum={state.activeBatchQuantitySum}
                   existingStock={state.existingStock}
                   sectionStep={section}
+                  openAddVariant={openAddVariant}
                 />
               </EditToCreateBridge>
             </EditProductProvider>

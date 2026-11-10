@@ -37,7 +37,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { getQuotaStatusAction } from '@/features/ai-assistant/actions/get-quota-status.action';
 import { resetConversationAction } from '@/features/ai-assistant/actions/reset-conversation.action';
-import { AI_CHAT_ROUTE } from '@/features/ai-assistant/constants/ai-assistant.constants';
+import { AI_CHAT_ROUTE, AI_CHAT_STALL_TIMEOUT_MS } from '@/features/ai-assistant/constants/ai-assistant.constants';
 import type {
   AiProductData,
   ChatMessage,
@@ -50,6 +50,7 @@ import type {
   UseNaviChatParams,
   UseNaviChatResult,
 } from '@/features/ai-assistant/types/ai-assistant.types';
+import { createStallWatchdog } from '@/features/ai-assistant/utils/stall-watchdog.utils';
 
 // ---------------------------------------------------------------------------
 // Hook implementation
@@ -185,12 +186,15 @@ export function useNaviChat({
 
       // Stream the response from the route handler
       async function streamResponse() {
+        // If no data arrives for a while (the model call hangs), give up and say so instead of waiting for ever
+        const stall = createStallWatchdog(AI_CHAT_STALL_TIMEOUT_MS, () => controller.abort());
         if (!storeId) {
           setMascotState('error');
           setIsLoading(false);
           return;
         }
         try {
+          stall.arm();
           const response = await fetch(AI_CHAT_ROUTE, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -267,6 +271,7 @@ export function useNaviChat({
           while (true) {
             const { done, value } = await reader.read();
             if (done) break;
+            stall.arm();
 
             buffer += decoder.decode(value, { stream: true });
 
@@ -339,7 +344,9 @@ export function useNaviChat({
                     const isRateLimit = /quota|rate|429|exhausted|limit/i.test(errText);
                     const errorContent = isRateLimit
                       ? t('errors.rateLimited')
-                      : t('errors.serviceUnavailable');
+                      : /timeout/i.test(errText)
+                        ? t('errors.timeout')
+                        : t('errors.serviceUnavailable');
                     setMascotState('error');
                     setMessages((prev) =>
                       prev.map((m) =>
@@ -388,7 +395,15 @@ export function useNaviChat({
             })
           );
         } catch (err) {
-          if (err instanceof DOMException && err.name === 'AbortError') return;
+          if (err instanceof DOMException && err.name === 'AbortError') {
+            // Aborted by the watchdog (nothing arrived): say so. Aborted by the user (new message, new conversation): silent
+            if (!stall.fired) return;
+            setMascotState('error');
+            setMessages((prev) =>
+              prev.map((m) => (m.id === assistantId && !m.content ? { ...m, content: t('errors.timeout') } : m))
+            );
+            return;
+          }
           setMascotState('error');
           setMessages((prev) =>
             prev.map((m) =>
@@ -398,6 +413,7 @@ export function useNaviChat({
             )
           );
         } finally {
+          stall.clear();
           setIsLoading(false);
           fetchQuota();
         }

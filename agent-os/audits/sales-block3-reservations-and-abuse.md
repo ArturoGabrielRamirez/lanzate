@@ -103,7 +103,7 @@ Las que restan reservas activas del disponible son:
 ### 6. Abuso de pedidos de invitado (C4)
 - `create-guest-storefront-order.action.ts` es pública: sin límite de frecuencia, sin captcha y sin tope de pedidos sin pagar.
 - No existe nada de "rate limiting" en el proyecto: solo los límites propios de Supabase para el login.
-- `StoreCheckoutSettings.allowGuestCheckout` ya permite que el dueño apague la compra de invitado.
+- `StoreCheckoutSettings.allowGuestCheckout` ya permite que el dueño apague la compra de invitado. *Nota (2026-11-08): cuando se escribió esto, nadie leía la columna. Pasó a ser cierto con [`sales-bajo-checkout-unused-settings.md`](sales-bajo-checkout-unused-settings.md): interruptor en Ajustes → Pagos, pantalla de cuenta requerida en el checkout y rechazo en `createStorefrontOrderService`.*
 
 ---
 

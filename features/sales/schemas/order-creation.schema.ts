@@ -7,7 +7,7 @@
 
 import * as yup from 'yup';
 
-import { ORDER_VALIDATION_MESSAGES } from '@/features/sales/constants';
+import { ORDER_VALIDATION_MESSAGES, POS_MAX_LINE_QUANTITY, POS_MAX_ORDER_LINES } from '@/features/sales/constants';
 import type { PosCheckoutMode, PosFulfillmentType } from '@/features/sales/types/order-creation.types';
 
 const CHECKOUT_MODES: PosCheckoutMode[] = ['PAID', 'UNPAID', 'RESERVED', 'PREORDER']
@@ -36,7 +36,8 @@ export const posOrderItemSchema = yup.object({
     .number()
     .required(ORDER_VALIDATION_MESSAGES.QUANTITY_REQUIRED)
     .integer(ORDER_VALIDATION_MESSAGES.QUANTITY_INTEGER)
-    .min(1, ORDER_VALIDATION_MESSAGES.QUANTITY_MIN),
+    .min(1, ORDER_VALIDATION_MESSAGES.QUANTITY_MIN)
+    .max(POS_MAX_LINE_QUANTITY, ORDER_VALIDATION_MESSAGES.QUANTITY_MAX),
 
   price: yup
     .number()
@@ -75,7 +76,8 @@ export const posOrderSchema = yup.object({
     .array()
     .of(posOrderItemSchema)
     .required(ORDER_VALIDATION_MESSAGES.ITEMS_REQUIRED)
-    .min(1, ORDER_VALIDATION_MESSAGES.ITEMS_MIN),
+    .min(1, ORDER_VALIDATION_MESSAGES.ITEMS_MIN)
+    .max(POS_MAX_ORDER_LINES, ORDER_VALIDATION_MESSAGES.ITEMS_MAX),
 
   // Offline idempotency
   // A UUID. Until 2026-11-05 a POS opened over HTTP fell back to
@@ -111,6 +113,17 @@ export const posOrderSchema = yup.object({
           .mixed<typeof PAYMENT_METHODS[number]>()
           .oneOf(PAYMENT_METHODS, ORDER_VALIDATION_MESSAGES.PAYMENT_METHOD_INVALID)
           .required(),
+        // A custom "Otro" method: its key, and the name the POS showed
+        // (sales-bajo-custom-method-surcharge.md). Only with OTHER.
+        customKey: yup
+          .string()
+          .trim()
+          .max(64)
+          .optional()
+          .test('custom-key-other-only', ORDER_VALIDATION_MESSAGES.PAYMENT_METHOD_INVALID, function (value) {
+            return !value || this.parent.method === 'OTHER'
+          }),
+        customLabel: yup.string().trim().max(50).optional(),
         amount: yup
           .number()
           .min(0.01, ORDER_VALIDATION_MESSAGES.PAYMENT_AMOUNT_MIN)

@@ -58,6 +58,9 @@ export function mapFormStateToUpdateInput(values: CreateProductFormState): Updat
           sku: variants.simpleVariant.sku || `SKU-${Date.now()}`,
           price: variants.simpleVariant.price ?? 0,
           barcode: variants.simpleVariant.barcode || undefined,
+          // The simple product's "Stock ilimitado" is its hidden variant's, like any
+          // variant's (sales-bajo-restock-untracked.md) — never the product's
+          trackInventory: configurations.trackInventory,
           initialStock: variants.simpleVariant.stock != null ? Number(variants.simpleVariant.stock) : undefined,
         },
       ];
@@ -101,12 +104,17 @@ export function mapFormStateToUpdateInput(values: CreateProductFormState): Updat
       isFeatured: configurations.isFeatured,
       isNew: configurations.isNew,
       allowPromotions: configurations.allowPromotions,
-      trackInventory: configurations.trackInventory,
+      // Always on: "Stock ilimitado" is decided per variant (see the simple variant above)
+      trackInventory: true,
       seoTitle: basicInfo.seoTitle || undefined,
       seoDescription: basicInfo.seoDescription || undefined,
       urlSlug: basicInfo.urlSlug || undefined,
       ogImageUrl: basicInfo.ogImageUrl || undefined,
     },
+    // The first load of stock of a variant with none goes to the chosen branch (the main one when none)
+    ...(configurations.initialStockBranchId && !configurations.tracksExpiry
+      ? { initialStockBranchId: configurations.initialStockBranchId }
+      : {}),
     attributes: attributes.length > 0 ? attributes : [],
     variants: variantInputs,
     images: images.length > 0 ? images : undefined,
@@ -117,7 +125,6 @@ export function mapFormStateToUpdateInput(values: CreateProductFormState): Updat
             fileName: configurations.digital.fileName,
             fileType: configurations.digital.fileType,
             fileSize: configurations.digital.fileSize,
-            expirationDate: configurations.digital.expirationDate ?? undefined,
             downloadLimit: configurations.digital.downloadLimit ?? undefined,
           }
         : undefined,

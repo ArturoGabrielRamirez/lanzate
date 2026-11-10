@@ -2,7 +2,8 @@
  * My Orders Page — Storefront
  *
  * Protected route: only accessible to authenticated buyers.
- * Unauthenticated users are redirected to /login with a redirect param
+ * Unauthenticated users are redirected to the app's login page (on the root
+ * domain when browsing a store subdomain) with a redirect param
  * so they land back here after signing in.
  *
  * Shows a paginated list of orders placed by the current user in this
@@ -25,6 +26,7 @@ import { StorefrontClaimOrdersPanel } from '@/features/storefront/components/sto
 import { StorefrontClaimedOrdersBanner } from '@/features/storefront/components/storefront-claimed-orders-banner'
 import { getClaimableOrdersByEmailData } from '@/features/storefront/orders/data/get-claimable-orders-by-email.data'
 import type { MyOrdersPageParams } from '@/features/storefront/types/buyer-orders.types'
+import { getStorefrontLoginUrlForRequest } from '@/features/storefront/utils/get-request-origin'
 import { getStorePublicDataAction } from '@/features/stores/actions'
 import { createClient } from '@/lib/supabase/server'
 
@@ -35,7 +37,7 @@ export async function generateMetadata({ params }: MyOrdersPageParams) {
 }
 
 export default async function MyOrdersPage({ params, searchParams }: MyOrdersPageParams) {
-  const { subdomain } = await params
+  const { subdomain, locale } = await params
   const { claimed: claimedParam } = (await searchParams) ?? {}
   const t = await getTranslations('storefront.myOrders')
 
@@ -46,7 +48,7 @@ export default async function MyOrdersPage({ params, searchParams }: MyOrdersPag
   } = await supabase.auth.getUser()
 
   if (!user) {
-    redirect(`/login?redirect=/s/${subdomain}/my-orders`)
+    redirect(await getStorefrontLoginUrlForRequest(locale, `/s/${subdomain}/my-orders`))
   }
 
   // ── Resolve store ─────────────────────────────────────────────────────────
@@ -61,7 +63,7 @@ export default async function MyOrdersPage({ params, searchParams }: MyOrdersPag
   try {
     dbUser = await getUserBySupabaseId(user.id)
   } catch {
-    redirect(`/login?redirect=/s/${subdomain}/my-orders`)
+    redirect(await getStorefrontLoginUrlForRequest(locale, `/s/${subdomain}/my-orders`))
   }
 
   // ── Claimable guest orders (same email, still unlinked, this store) ────────

@@ -49,14 +49,90 @@ describe('surchargeForBase / netOfAmount', () => {
 })
 
 describe('buildSurchargeConfigs', () => {
-  it('takes standard enabled methods with a surcharge; custom methods and zero values are ignored', () => {
+  // Custom "Otro" methods used to be skipped (the POS couldn't tell them apart);
+  // now each one surcharges its own, keyed by its customKey
+  // (sales-bajo-custom-method-surcharge.md)
+  it('takes enabled methods with a surcharge, each custom method by its key; zero values and disabled ones are ignored', () => {
     const configs = buildSurchargeConfigs([
       { method: 'CARD', customKey: null, isEnabled: true, surchargeType: 'PERCENTAGE', surchargeValue: 10 },
       { method: 'CASH', customKey: null, isEnabled: true, surchargeType: 'PERCENTAGE', surchargeValue: 0 },
       { method: 'OTHER', customKey: 'abc', isEnabled: true, surchargeType: 'FIXED', surchargeValue: 99 },
+      { method: 'OTHER', customKey: 'def', isEnabled: true, surchargeType: 'PERCENTAGE', surchargeValue: 5 },
+      { method: 'OTHER', customKey: 'ghi', isEnabled: true, surchargeType: 'PERCENTAGE', surchargeValue: 0 },
+      { method: 'OTHER', customKey: 'off', isEnabled: false, surchargeType: 'PERCENTAGE', surchargeValue: 30 },
       { method: 'TRANSFER', customKey: null, isEnabled: false, surchargeType: 'FIXED', surchargeValue: 20 },
     ])
-    expect(configs).toEqual({ CARD: { type: 'PERCENTAGE', value: 10 } })
+    expect(configs).toEqual({
+      CARD: { type: 'PERCENTAGE', value: 10 },
+      abc: { type: 'FIXED', value: 99 },
+      def: { type: 'PERCENTAGE', value: 5 },
+    })
+  })
+
+  it('a standard "Otro" (old rows, no customKey) keeps the OTHER key', () => {
+    const configs = buildSurchargeConfigs([
+      { method: 'OTHER', customKey: null, isEnabled: true, surchargeType: 'PERCENTAGE', surchargeValue: 3 },
+    ])
+    expect(configs).toEqual({ OTHER: { type: 'PERCENTAGE', value: 3 } })
+  })
+})
+
+describe('custom "Otro" methods surcharge their own (sales-bajo-custom-method-surcharge.md)', () => {
+  const CUSTOM = {
+    'uala-key': { type: 'PERCENTAGE' as const, value: 10 },
+    OTHER: { type: 'FIXED' as const, value: 7 },
+  }
+
+  it('the screen surcharges a custom row with its key, not with another method', () => {
+    const result = allocatePaymentSurcharges({
+      base: 1000,
+      payments: [{ method: 'OTHER', customKey: 'uala-key', amount: 1100 }],
+      surcharges: CUSTOM,
+    })
+    expect(result.surchargeTotal).toBe(100)
+    expect(result.remainingBase).toBe(0)
+  })
+
+  it('a custom method without a surcharge of its own adds nothing (not the standard Otro one)', () => {
+    const result = allocatePaymentSurcharges({
+      base: 1000,
+      payments: [{ method: 'OTHER', customKey: 'cheque-key', amount: 1000 }],
+      surcharges: CUSTOM,
+    })
+    expect(result.surchargeTotal).toBe(0)
+    expect(result.remainingBase).toBe(0)
+  })
+
+  it('an OTHER without a key uses the standard Otro', () => {
+    const result = allocatePaymentSurcharges({ base: 1000, payments: [{ method: 'OTHER', amount: 1007 }], surcharges: CUSTOM })
+    expect(result.surchargeTotal).toBe(7)
+  })
+
+  it('validatePosPayments: cash + a custom method, each with its own surcharge, key kept on the payment', () => {
+    const result = validatePosPayments({
+      checkoutMode: 'PAID',
+      total: 1000,
+      payments: [{ method: 'CASH', amount: 400 }, { method: 'OTHER', customKey: 'uala-key', customLabel: 'Ualá', amount: 660 }],
+      offline: false,
+      surcharges: CUSTOM,
+    })
+    expect(result.payments).toEqual([
+      { method: 'CASH', amount: 400 },
+      { method: 'OTHER', customKey: 'uala-key', customLabel: 'Ualá', amount: 660, surchargeAmount: 60 },
+    ])
+    expect(result.surchargeTotal).toBe(60)
+  })
+
+  it('validatePosPayments: a custom method whose surcharge is gone counts its whole amount (offline: warning)', () => {
+    const result = validatePosPayments({
+      checkoutMode: 'PAID',
+      total: 1000,
+      payments: [{ method: 'OTHER', customKey: 'deleted-key', amount: 1100 }],
+      offline: true,
+      surcharges: CUSTOM,
+    })
+    expect(result.surchargeTotal).toBe(0)
+    expect(result.warnings).toEqual([{ code: 'PAYMENT_OVER_NON_CASH', excess: 100 }])
   })
 })
 

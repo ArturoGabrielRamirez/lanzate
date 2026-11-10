@@ -131,6 +131,12 @@ export function OrderReceipt({ order, store }: OrderReceiptProps) {
                           — {item.variantSkuSnapshot}
                         </span>
                       )}
+                      {/* Digital product: it's not handed over here (sales-digital-delivery-plan.md, fase 6) */}
+                      {item.isDigitalSnapshot && (
+                        <span className="block text-black/50 text-[11px]">
+                          {order.customerEmail ? `Descarga por email a ${order.customerEmail}` : 'Descarga por email'}
+                        </span>
+                      )}
                     </td>
                     <td className="py-2.5 text-right font-mono">{line.quantity}</td>
                     <td className="py-2.5 text-right font-mono">
@@ -209,7 +215,7 @@ export function OrderReceipt({ order, store }: OrderReceiptProps) {
                 <div key={payment.id} className="flex justify-between items-start text-[12px]">
                   <div className="flex flex-col gap-0.5">
                     <span className="text-black/80 font-medium">
-                      {PAYMENT_METHOD_LABEL[payment.method] ?? payment.method}
+                      {payment.methodLabel ?? PAYMENT_METHOD_LABEL[payment.method] ?? payment.method}
                     </span>
                     {paidDate && (
                       <span className="text-black/40 text-[11px] font-mono">{paidDate}</span>

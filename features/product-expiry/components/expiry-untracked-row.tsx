@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 
 import { Button } from '@/features/global/components/button/button';
 import { handleEnableExpiryTrackingAction } from '@/features/product-expiry/actions/handle-enable-expiry-tracking.action';
+import { ProductNotSellableBadge } from '@/features/product-expiry/components/product-not-sellable-badge';
 import { PRODUCT_EXPIRY_ERROR_MESSAGES } from '@/features/product-expiry/constants/messages';
 import type { ExpiryUntrackedRowProps } from '@/features/product-expiry/types';
 
@@ -31,7 +32,10 @@ export function ExpiryUntrackedRow({ product, subdomain }: ExpiryUntrackedRowPro
 
   return (
     <div className="flex items-center justify-between gap-3 px-4 py-3 border-t border-border/50 first:border-t-0 hover:bg-muted/30 transition-colors">
-      <span className="text-sm font-medium text-foreground truncate">{product.name}</span>
+      <div className="flex min-w-0 items-center gap-1.5">
+        <span className="text-sm font-medium text-foreground truncate">{product.name}</span>
+        <ProductNotSellableBadge status={product.status} />
+      </div>
       <Button
         variant="outline"
         size="sm"

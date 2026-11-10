@@ -87,7 +87,13 @@ export function CreateProductFormContent({ storeId, onGoBack, onCancel, onCreate
           return;
         }
 
-        toast.success(t(PRODUCT_SUCCESS_MESSAGES.CREATE));
+        // A store with several branches is told which one got the stock
+        const stockBranch = result.messageValues?.branch;
+        toast.success(
+          stockBranch
+            ? t(PRODUCT_SUCCESS_MESSAGES.CREATE_WITH_BRANCH, { branch: String(stockBranch) })
+            : t(PRODUCT_SUCCESS_MESSAGES.CREATE)
+        );
         onCreated?.();
         closeDialog();
         reset();
@@ -112,7 +118,7 @@ export function CreateProductFormContent({ storeId, onGoBack, onCancel, onCreate
   });
 
   return (
-    <DialogContent size="xl" className="overflow-hidden">
+    <DialogContent size="xl" className="flex max-h-[90vh] flex-col overflow-hidden">
       <ProductFormContent
         entityId={storeId}
         onExitFlow={onGoBack}

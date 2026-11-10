@@ -70,7 +70,7 @@ beforeAll(async () => {
     data: { status: 'ACTIVE', name: 'Con costo', slug: 'snap-costo', storeId: store.id, trackInventory: false },
   })
   const costRealVariant = await prisma.productVariant.create({
-    data: { sku: 'SNAP-COSTO', price: 100, cost: 40, productId: costRealProduct.id },
+    data: { sku: 'SNAP-COSTO', price: 100, cost: 40, productId: costRealProduct.id, storeId: costRealProduct.storeId },
   })
   costReal = { productId: costRealProduct.id, variantId: costRealVariant.id }
 
@@ -78,7 +78,7 @@ beforeAll(async () => {
     data: { status: 'ACTIVE', name: 'Sin costo', slug: 'snap-sin-costo', storeId: store.id, trackInventory: false },
   })
   const noCostVariant = await prisma.productVariant.create({
-    data: { sku: 'SNAP-SINCOSTO', price: 100, cost: null, productId: noCostProduct.id },
+    data: { sku: 'SNAP-SINCOSTO', price: 100, cost: null, productId: noCostProduct.id, storeId: noCostProduct.storeId },
   })
   const tallaDefinition = await prisma.storeAttributeDefinition.create({
     data: { storeId: store.id, name: 'Talla', normalizedName: 'talla', type: 'TEXT' },
@@ -106,7 +106,7 @@ beforeAll(async () => {
     data: { status: 'ACTIVE', name: 'Costo cero', slug: 'snap-costo-cero', storeId: store.id, trackInventory: false },
   })
   const zeroCostVariant = await prisma.productVariant.create({
-    data: { sku: 'SNAP-CEROCOSTO', price: 50, cost: 0, productId: zeroCostProduct.id },
+    data: { sku: 'SNAP-CEROCOSTO', price: 50, cost: 0, productId: zeroCostProduct.id, storeId: zeroCostProduct.storeId },
   })
   zeroCost = { productId: zeroCostProduct.id, variantId: zeroCostVariant.id }
 
@@ -114,7 +114,7 @@ beforeAll(async () => {
     data: { status: 'ACTIVE', name: 'Con promo', slug: 'snap-promo', storeId: store.id, trackInventory: false },
   })
   const promoVariant = await prisma.productVariant.create({
-    data: { sku: 'SNAP-PROMO', price: 100, cost: null, productId: promoProductEntity.id },
+    data: { sku: 'SNAP-PROMO', price: 100, cost: null, productId: promoProductEntity.id, storeId: promoProductEntity.storeId },
   })
   promoProduct = { productId: promoProductEntity.id, variantId: promoVariant.id }
 })

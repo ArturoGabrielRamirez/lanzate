@@ -1,6 +1,12 @@
 import * as yup from 'yup';
 
-import { CHANGEABLE_PAYMENT_METHOD_VALUES, MANUAL_PAYMENT_METHOD_VALUES } from '@/features/sales/constants/payment-methods';
+import { ALL_PAYMENT_METHODS, CHANGEABLE_PAYMENT_METHOD_VALUES, MANUAL_PAYMENT_METHOD_VALUES } from '@/features/sales/constants/payment-methods';
+
+/** One of `allowed`, or a custom method's key (anything that isn't a method name). */
+function isManualOrCustomKey(value: string | undefined, allowed: readonly string[]): boolean {
+  if (!value) return false;
+  return allowed.includes(value) || !(ALL_PAYMENT_METHODS as readonly string[]).includes(value);
+}
 
 /**
  * Add Order Payment Schema
@@ -14,10 +20,13 @@ export const addOrderPaymentSchema = yup.object({
     .transform((value) => (isNaN(value) ? undefined : value))
     .positive('errors.positiveAmount')
     .required('errors.required'),
+  // A payment-method key (paymentMethodKey): an in-person method, or a custom
+  // "Otro" method's key — the dialog splits it before calling the action
+  // (sales-bajo-custom-method-surcharge.md)
   method: yup
     .string()
-    .oneOf([...MANUAL_PAYMENT_METHOD_VALUES])
-    .required('errors.required'),
+    .required('errors.required')
+    .test('manual-or-custom', 'errors.required', (value) => isManualOrCustomKey(value, MANUAL_PAYMENT_METHOD_VALUES)),
   notes: yup.string().optional(),
   reference: yup.string().trim().max(80, 'validation.orderPayment.reference.max').optional(),
 });
@@ -44,6 +53,11 @@ export const refundOrderSchema = yup.object({
  *
  * Used for DELIVERY orders to record tracking information.
  */
+/** "Reenviar link" (sales-digital-delivery-plan.md, fase 6) */
+export const resendDigitalLinkSchema = yup.object({
+  email: yup.string().trim().email('errors.order.digitalEmailInvalid').required('errors.order.digitalEmailInvalid'),
+});
+
 export const dispatchOrderSchema = yup.object({
   carrier: yup.string().required('errors.required'),
   trackingNumber: yup.string().required('errors.required'),
@@ -66,10 +80,11 @@ export const assignRefundItemsSchema = yup.object({
  * Used in the change-payment-method dialog to select the new method.
  */
 export const changeOrderPaymentMethodSchema = yup.object({
+  // A payment-method key, like addOrderPaymentSchema's
   method: yup
     .string()
-    .oneOf([...CHANGEABLE_PAYMENT_METHOD_VALUES])
-    .required('errors.required'),
+    .required('errors.required')
+    .test('changeable-or-custom', 'errors.required', (value) => isManualOrCustomKey(value, CHANGEABLE_PAYMENT_METHOD_VALUES)),
 });
 
 /**

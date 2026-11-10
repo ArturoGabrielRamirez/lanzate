@@ -129,7 +129,6 @@ export const fileSizeField = yup
   .nullable()
   .optional();
 
-export const expirationDateField = yup.date().nullable().optional();
 
 export const downloadLimitField = yup
   .number()

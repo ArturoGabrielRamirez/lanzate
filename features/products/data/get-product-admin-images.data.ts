@@ -8,7 +8,7 @@ export async function getProductAdminImagesData(
   storeId: string,
 ): Promise<{ images: ProductImage[]; name: string } | null> {
   const product = await prisma.product.findUnique({
-    where: { id: productId, storeId },
+    where: { id: productId, storeId, deletedAt: null }, // deleted products are hidden (sales-bajo-archived-variant-stock.md)
     select: {
       name: true,
       images: {

@@ -4,7 +4,6 @@ import {
   ArrowUpDown,
   Box,
   Building2,
-  CalendarX,
   Download,
   DollarSign,
   FileText,
@@ -20,6 +19,7 @@ import {
 } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
+
 import { Badge } from "@/features/global/components/badge/badge";
 import { Button } from "@/features/global/components/button/button";
 import { CopyButton } from "@/features/global/components/button/copy-button";
@@ -27,8 +27,8 @@ import { DetailsCard } from "@/features/global/components/details-card/details-c
 import { DetailsCardBadges } from "@/features/global/components/details-card/details-card-badges";
 import { DetailsItem } from "@/features/global/components/details-card/details-item";
 import { DetailsSection } from "@/features/global/components/details-card/details-section";
-import { formatShortDate } from "@/features/global/utils/date-formatting";
 import { formatCurrency } from "@/features/global/utils/format-currency";
+import { VariantStockAdjust } from "@/features/products/components/admin-detail/variant-stock-adjust";
 import { EditVariantDialog } from "@/features/products/components/variant-form/edit-variant-dialog";
 import {
   INVENTORY_STATUS_MESSAGES,
@@ -39,7 +39,9 @@ import {
 import type { VariantDetailsCardProps } from "@/features/products/types/components";
 import { getInventoryStatus, productStatusBadgeVariant } from "@/features/products/utils";
 
-export async function VariantDetailsCard({ variant, subheaderSlot }: VariantDetailsCardProps) {
+import type { ReactNode } from "react";
+
+export async function VariantDetailsCard({ variant, subheaderSlot, subdomain, canManageStock }: VariantDetailsCardProps) {
   const t = await getTranslations();
 
   const editTooltip = t(PRODUCT_CARD_ROW_MESSAGES.EDIT);
@@ -58,7 +60,26 @@ export async function VariantDetailsCard({ variant, subheaderSlot }: VariantDeta
     />
   );
 
+  /**
+   * The stock of one branch with its pencil: adjusting opens on that branch, so adding units to a
+   * branch that has none yet is one click from the row that says so.
+   */
+  const branchStock = (branchId: string, content: ReactNode) => (
+    <VariantStockAdjust
+      variant={{ id: variant.id, sku: variant.sku, isStockTracked: variant.isStockTracked, tracksExpiry: variant.product.tracksExpiry, inventory: variant.inventory }}
+      storeId={variant.product.storeId}
+      subdomain={subdomain}
+      productId={variant.product.id}
+      canManageStock={canManageStock}
+      initialBranchId={branchId}
+    >
+      {content}
+    </VariantStockAdjust>
+  );
+
   const branchCount = variant.inventory.length;
+  // "1 of 2" when there are branches left without stock: it says there is somewhere else to load it
+  const storeBranchCount = branchCount + (variant.isStockTracked ? variant.branchesWithoutStock.length : 0);
   // An unlimited variant never runs low or out, whatever its rows say
   const lowStockBranches = variant.isStockTracked
     ? variant.inventory.filter((i) => getInventoryStatus(i.quantity) === "LOW_STOCK").length
@@ -173,15 +194,6 @@ export async function VariantDetailsCard({ variant, subheaderSlot }: VariantDeta
               editTrigger={editTrigger()}
             />
           )}
-          {variant.expirationDate && (
-            <DetailsItem
-              icon={<CalendarX className="size-3.5" />}
-              iconVariant="primary"
-              label={t("products.create.steps.typeSpecific.expirationDateLabel")}
-              value={formatShortDate(variant.expirationDate)}
-              editTrigger={editTrigger()}
-            />
-          )}
           {variant.downloadLimit != null && (
             <DetailsItem
               icon={<Download className="size-3.5" />}
@@ -262,7 +274,7 @@ export async function VariantDetailsCard({ variant, subheaderSlot }: VariantDeta
           icon={<Building2 className="size-3.5" />}
           iconVariant="primary"
           label={t(VARIANT_DETAIL_MESSAGES.BRANCHES_LABEL)}
-          value={`${branchCount}`}
+          value={storeBranchCount > branchCount ? t(INVENTORY_STATUS_MESSAGES.BRANCHES_OF, { count: branchCount, total: storeBranchCount }) : `${branchCount}`}
           hideEditButton
         />
         <DetailsItem
@@ -291,11 +303,23 @@ export async function VariantDetailsCard({ variant, subheaderSlot }: VariantDeta
                   ? `${inv.branchName} · ${t(VARIANT_DETAIL_MESSAGES.MAIN_BRANCH_BADGE)}`
                   : inv.branchName
               }
-              value={gap ? renderGap(gap) : `${inv.quantity} u.`}
+              value={gap ? renderGap(gap) : branchStock(inv.branchId, `${inv.quantity} u.`)}
               hideEditButton
             />
           );
         })}
+        {/* Open branches with no stock row: they say so, with the pencil to load the first units */}
+        {variant.isStockTracked &&
+          variant.branchesWithoutStock.map((branch) => (
+            <DetailsItem
+              key={branch.branchId}
+              icon={<Package className="size-3.5" />}
+              iconVariant="muted"
+              label={branch.isMain ? `${branch.branchName} · ${t(VARIANT_DETAIL_MESSAGES.MAIN_BRANCH_BADGE)}` : branch.branchName}
+              value={branchStock(branch.branchId, <span className="text-muted-foreground">{t(VARIANT_DETAIL_MESSAGES.NO_STOCK_IN_BRANCH)}</span>)}
+              hideEditButton
+            />
+          ))}
         {/* Lots at a branch with no stock row (stock 0): the gap still shows */}
         {variant.stockGaps
           .filter((gap) => !variant.inventory.some((inv) => inv.branchId === gap.branchId))

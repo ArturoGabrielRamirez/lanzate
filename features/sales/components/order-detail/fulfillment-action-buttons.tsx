@@ -28,6 +28,7 @@ export function FulfillmentActionButtons({
   orderId,
   fulfillment,
   canUndoHandover,
+  listenDispatchShortcut = true,
 }: FulfillmentActionButtonsProps) {
   const t = useTranslations("orders");
   const tGlobal = useTranslations();
@@ -39,10 +40,11 @@ export function FulfillmentActionButtons({
   const [undoHandoverOpen, setUndoHandoverOpen] = useState(false);
 
   useEffect(() => {
+    if (!listenDispatchShortcut) return
     const handler = () => setDispatchOpen(true)
     document.addEventListener('order-detail:dispatch', handler)
     return () => document.removeEventListener('order-detail:dispatch', handler)
-  }, [])
+  }, [listenDispatchShortcut])
 
   const unexpectedError = safeTranslate(tGlobal, 'global.errors.unexpected', 'Ocurrió un error inesperado');
 

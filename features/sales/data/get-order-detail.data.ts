@@ -13,6 +13,8 @@ export const getOrderDetailData = cache(async (orderId: string, storeId: string)
             select: {
               id: true,
               trackInventory: true,
+              // A deleted product has no page to link to (sales-bajo-archived-variant-stock.md)
+              deletedAt: true,
               images: { where: { isPrimary: true }, select: { url: true }, take: 1 },
             },
           },
@@ -20,6 +22,8 @@ export const getOrderDetailData = cache(async (orderId: string, storeId: string)
             select: {
               id: true,
               sku: true,
+              // The original SKU of an archived variant (variantDisplaySku)
+              deletedSku: true,
               trackInventory: true,
               attributeValues: { select: { attributeValue: { select: { value: true } } } },
             },
@@ -31,7 +35,21 @@ export const getOrderDetailData = cache(async (orderId: string, storeId: string)
         orderBy: { createdAt: 'asc' },
       },
       fulfillments: {
-        include: { branch: { select: { id: true, name: true } } },
+        include: {
+          branch: { select: { id: true, name: true } },
+          // Each digital line's download permit (sales-digital-delivery-plan.md, fase 6) — never the token
+          digitalGrants: {
+            select: {
+              id: true,
+              downloadCount: true,
+              downloadLimit: true,
+              revokedAt: true,
+              emailSentAt: true,
+              orderItem: { select: { productNameSnapshot: true, variantNameSnapshot: true } },
+            },
+            orderBy: { createdAt: 'asc' },
+          },
+        },
         orderBy: { createdAt: 'asc' },
       },
       payments: {

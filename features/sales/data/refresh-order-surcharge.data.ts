@@ -1,9 +1,12 @@
 import { Prisma } from '@prisma/client'
 
 import type { PrismaTransactionClient } from '@/features/global/types'
+import { ORDER_ERROR_MESSAGES } from '@/features/sales/constants/messages'
+import { ORDER_MAX_TOTAL } from '@/features/sales/constants/pos-order'
 import type { RefreshOrderSurchargeInput, SelectedPaymentMethodSnapshot } from '@/features/sales/types/order-creation.types'
 import { createOrderEventData } from '@/features/sales/utils/create-order-event-data'
 import { surchargeCents } from '@/features/sales/utils/payment-surcharge'
+import { PosOrderError } from '@/features/sales/utils/pos-order-error'
 
 const toCents = (value: Prisma.Decimal | number) => Math.round(Number(value) * 100)
 
@@ -50,6 +53,8 @@ export async function refreshOrderSurchargeData({ tx, orderId, actorUserId, newP
   const surcharge = paidSurcharge + pending
   const previous = toCents(order.surchargeTotal)
   if (surcharge === previous) return
+  // A surcharge can't push the total past what the column holds (sales-bajo-order-limits.md)
+  if ((base + surcharge) / 100 > ORDER_MAX_TOTAL) throw new PosOrderError(ORDER_ERROR_MESSAGES.TOTAL_TOO_LARGE)
 
   await tx.order.update({
     where: { id: orderId },

@@ -141,7 +141,11 @@ export type AdminProductDetail = Omit<ProductWithAllRelations, "variants"> & {
   totalStock: number;
   /** False when no variant counts its stock: the product is unlimited, so there is no total to show. */
   hasTrackedStock: boolean;
+  /** Variants that do not count their stock, left out of totalStock (meaningful when some others do count it). */
+  unlimitedVariantCount: number;
   branchCount: number;
+  /** Open branches of the store: "branchCount of storeBranchCount" says how many have stock. */
+  storeBranchCount: number;
   lowStockVariantCount: number;
   outOfStockVariantCount: number;
   priceRange: { min: number; max: number };
@@ -162,6 +166,8 @@ export type AdminVariantDetail = {
   /** Whether its stock is counted; false = unlimited (see isStockTracked). */
   isStockTracked: boolean;
   isLastVariant: boolean;
+  /** Archived ("Eliminar variante" with sales): the page still opens, but its stock can't change. */
+  isArchived: boolean;
 
   // Physical
   weight: number | null;
@@ -178,7 +184,6 @@ export type AdminVariantDetail = {
   fileName: string | null;
   fileType: string | null;
   fileSize: number | null;
-  expirationDate: Date | null;
   downloadLimit: number | null;
 
   inventory: {
@@ -188,6 +193,12 @@ export type AdminVariantDetail = {
     lowStockThreshold: number;
     isMain: boolean;
   }[];
+  /**
+   * Open branches of the store where this variant has no stock row yet. The stock-by-branch section
+   * shows them as "no stock loaded", so a product created with stock in one branch does not look as
+   * if it had nowhere else to go.
+   */
+  branchesWithoutStock: { branchId: string; branchName: string; isMain: boolean }[];
   /** Branches where stock and lots don't match — only for products that track expiry (bloque 2). */
   stockGaps: { branchId: string; branchName: string; stock: number; lots: number }[];
   attributeValues: {

@@ -1,3 +1,4 @@
+import { variantDisplaySku } from '@/features/products/utils/variant-display-sku'
 import type { OrderRefundLine } from '@/features/sales/types/order-detail.types'
 import type { SerializedOrderDetail } from '@/features/sales/utils/serialize-order-detail'
 
@@ -10,7 +11,7 @@ export function getOrderRefundLines(order: SerializedOrderDetail): OrderRefundLi
       productId: item.productId,
       productName: item.productNameSnapshot,
       variantLabel: attributeValues.length > 0 ? attributeValues.join(' / ') : null,
-      sku: item.variantSkuSnapshot ?? item.variant?.sku ?? null,
+      sku: item.variantSkuSnapshot ?? (item.variant ? variantDisplaySku(item.variant) : null),
       quantity: item.quantity,
       returnedQuantity: item.returnedQuantity,
       lineTotal: item.lineTotal,

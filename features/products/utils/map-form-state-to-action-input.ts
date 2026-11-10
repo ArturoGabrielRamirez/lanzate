@@ -80,7 +80,6 @@ export function mapFormStateToActionInput(
           fileName: configurations.digital.fileName,
           fileType: configurations.digital.fileType,
           fileSize: configurations.digital.fileSize,
-          expirationDate: configurations.digital.expirationDate ?? undefined,
           downloadLimit: configurations.digital.downloadLimit ?? undefined,
         }
       : {};
@@ -113,6 +112,9 @@ export function mapFormStateToActionInput(
           sku: variants.simpleVariant.sku || `SKU-${Date.now()}`,
           price: variants.simpleVariant.price ?? 0,
           barcode: variants.simpleVariant.barcode || undefined,
+          // The simple product's "Stock ilimitado" is its hidden variant's, like any
+          // variant's (sales-bajo-restock-untracked.md) — never the product's
+          trackInventory: configurations.trackInventory,
           ...(tracksExpiry
             ? {
                 initialBatch: configurations.trackInventory
@@ -150,7 +152,8 @@ export function mapFormStateToActionInput(
       isFeatured: configurations.isFeatured,
       isNew: configurations.isNew,
       allowPromotions: configurations.allowPromotions,
-      trackInventory: configurations.trackInventory,
+      // Always on: "Stock ilimitado" is decided per variant (see the simple variant above)
+      trackInventory: true,
       tracksExpiry: configurations.tracksExpiry || undefined,
       seoTitle: basicInfo.seoTitle || undefined,
       seoDescription: basicInfo.seoDescription || undefined,
@@ -158,6 +161,8 @@ export function mapFormStateToActionInput(
       ogImageUrl: basicInfo.ogImageUrl || undefined,
     },
     storeId,
+    // The opening stock typed in the form goes to the chosen branch (the main one when none is picked)
+    ...(configurations.initialStockBranchId && !tracksExpiry ? { initialStockBranchId: configurations.initialStockBranchId } : {}),
     attributes: attributes.length > 0 ? attributes : undefined,
     variants: variantInputs.length > 0 ? variantInputs : undefined,
     images: images.length > 0 ? images : undefined,

@@ -51,6 +51,8 @@ Este documento cubre exclusivamente el bloque **C** del índice: qué pasa con e
 2. Toma `SELECT ... FOR UPDATE` sobre la fila de `orders` (serializa llamadas concurrentes de reposición sobre la misma orden — ver hallazgo 5).
 3. Para cada `OrderItem` candidato, suma `quantityDelta` de todo `InventoryMovement` previo de tipo `CANCEL_RESTOCK`/`RETURN_RESTOCK` con ese `orderItemId` (sin filtrar por `type` ni `orderRefundId`) y calcula `remaining = item.quantity - yaRepuesto`.
 4. Descarta items sin `variantId`, con `remaining <= 0`, o cuyo producto tenga `trackInventory=false`.
+
+   > **Actualización (2026-11-07, `agent-os/audits/sales-bajo-restock-untracked.md`):** "Stock ilimitado" se decide **por variante** (`ProductVariant.trackInventory`), también en el producto simple (su variante oculta) y al elegir "Digital". `Product.trackInventory` queda siempre en `true` (no se borró del esquema; `isStockTracked` sigue combinando los dos). Pasar una variante a ilimitado borra sus filas de `VariantInventory` con un `MANUAL_ADJUSTMENT` (motivo `UNLIMITED_STOCK`) por fila con unidades, así que una variante ilimitada nunca tiene filas guardadas. La migración `20261107195347_unlimited_stock_per_variant` pasó los datos viejos a esta regla. Por eso cancelar o devolver algo que hoy es ilimitado no tiene nada que reponer.
 5. Agrupa los `remaining` por variante+sucursal y hace `upsert increment` sobre `VariantInventory` por grupo; crea un `InventoryMovement` por `OrderItem` (con `orderItemId` poblado) usando su `remaining` individual.
 
 **Qué items se reponen, en la práctica (UI real, no el tipo de los services):**

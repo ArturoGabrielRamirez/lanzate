@@ -124,10 +124,10 @@ describe('getProductsWithoutExpiryTrackingData', () => {
     expect(callArgs[0].where).toMatchObject({ storeId: 'store-xyz', tracksExpiry: false });
   });
 
-  it('returns only id and name fields for each untracked product', async () => {
+  it('returns id, name and status for each untracked product', async () => {
     mockFindMany.mockResolvedValue([
-      { id: 'prod-2', name: 'Yogur' },
-      { id: 'prod-3', name: 'Queso' },
+      { id: 'prod-2', name: 'Yogur', status: 'ACTIVE' },
+      { id: 'prod-3', name: 'Queso', status: 'ARCHIVED' },
     ]);
 
     const { getProductsWithoutExpiryTrackingData } = await import(
@@ -137,7 +137,7 @@ describe('getProductsWithoutExpiryTrackingData', () => {
     const result = await getProductsWithoutExpiryTrackingData('store-xyz');
 
     expect(result).toHaveLength(2);
-    expect(result[0]).toEqual({ id: 'prod-2', name: 'Yogur' });
-    expect(result[1]).toEqual({ id: 'prod-3', name: 'Queso' });
+    expect(result[0]).toEqual({ id: 'prod-2', name: 'Yogur', status: 'ACTIVE' });
+    expect(result[1]).toEqual({ id: 'prod-3', name: 'Queso', status: 'ARCHIVED' });
   });
 });

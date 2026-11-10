@@ -23,7 +23,7 @@ export const getProductAdminDetailData = cache(async function getProductAdminDet
   storeId: string
 ): Promise<AdminProductDetail | null> {
   const product = await prisma.product.findUnique({
-    where: { id: productId, storeId },
+    where: { id: productId, storeId, deletedAt: null }, // deleted products are hidden (sales-bajo-archived-variant-stock.md)
     include: {
       variants: {
         where: { deletedAt: null },
@@ -103,6 +103,7 @@ export const getProductAdminDetailData = cache(async function getProductAdminDet
   const totalStock = trackedVariants.reduce((sum, v) => sum + v.totalStock, 0);
   const allBranches = new Set(trackedVariants.flatMap((v) => v.inventory.map((i) => i.branchName)));
   const branchCount = allBranches.size;
+  const storeBranchCount = await prisma.branch.count({ where: { storeId, deletedAt: null } });
   const prices = adminVariants.map((v) => v.price);
   const priceRange = prices.length > 0
     ? { min: Math.min(...prices), max: Math.max(...prices) }
@@ -125,7 +126,9 @@ export const getProductAdminDetailData = cache(async function getProductAdminDet
     variants: adminVariants,
     totalStock,
     hasTrackedStock: trackedVariants.length > 0,
+    unlimitedVariantCount: adminVariants.length - trackedVariants.length,
     branchCount,
+    storeBranchCount,
     lowStockVariantCount,
     outOfStockVariantCount,
     priceRange,

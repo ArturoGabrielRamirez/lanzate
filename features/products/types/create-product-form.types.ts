@@ -115,6 +115,13 @@ export interface CreateProductVariants {
   hasVariants: boolean;
   options: CreateProductOption[];
   variants: CreateProductVariantForm[];
+  /**
+   * Combinations of the options that are NOT variants of this product: the ones the merchant deleted
+   * and the ones left out when adding a single variant. The variants are the product of the options
+   * minus these, so a deleted combination does not come back when an option is edited. Each entry is a
+   * `combinationKey`.
+   */
+  removedCombinations: string[];
   simpleVariant: CreateProductSimpleVariant;
 }
 
@@ -128,7 +135,6 @@ export interface CreateProductDigitalConfig {
   fileName: string;
   fileType: string;
   fileSize: number;
-  expirationDate: Date | null;
   downloadLimit: number | null;
 }
 
@@ -168,6 +174,8 @@ export interface CreateProductConfigurations {
   allowPromotions: boolean;
   tracksExpiry: boolean;
   initialBatch: InitialBatchFormData | null;
+  /** Branch that receives the opening stock typed in the form (create only); null = the main branch. */
+  initialStockBranchId: string | null;
   digital: CreateProductDigitalConfig | null;
   physical: CreateProductPhysicalConfig | null;
 }

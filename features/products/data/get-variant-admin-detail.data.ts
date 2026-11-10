@@ -3,6 +3,7 @@ import { cache } from "react";
 import { getStockLotGapsData } from "@/features/product-expiry/data/get-stock-lot-gaps.data";
 import type { AdminVariantDetail } from "@/features/products/types/product-detail.types";
 import { isStockTracked } from "@/features/products/utils/is-stock-tracked";
+import { variantDisplaySku } from "@/features/products/utils/variant-display-sku";
 import { prisma } from "@/lib/prisma";
 
 export const getVariantAdminDetailData = cache(async function getVariantAdminDetailData(
@@ -10,7 +11,8 @@ export const getVariantAdminDetailData = cache(async function getVariantAdminDet
   storeId: string,
 ): Promise<AdminVariantDetail | null> {
   const variant = await prisma.productVariant.findFirst({
-    where: { id: variantId, product: { storeId } },
+    // A variant of a deleted product is hidden with it (sales-bajo-archived-variant-stock.md)
+    where: { id: variantId, product: { storeId, deletedAt: null } },
     include: {
       product: {
         select: {
@@ -59,12 +61,20 @@ export const getVariantAdminDetailData = cache(async function getVariantAdminDet
 
   if (!variant) return null;
 
+  // The open branches of the store that have no stock row for this variant: shown as "no stock loaded"
+  const storeBranches = await prisma.branch.findMany({
+    where: { storeId: variant.product.storeId, deletedAt: null },
+    select: { id: true, name: true, isMain: true },
+    orderBy: [{ isMain: "desc" }, { name: "asc" }],
+  });
+  const branchesWithRows = new Set(variant.inventory.map((inv) => inv.branchId));
+
   // Stock vs lots per branch, for products that track expiry (bloque 2)
   const stockGaps = variant.product.tracksExpiry ? await getStockLotGapsData({ variantId: variant.id }) : [];
 
   return {
     id: variant.id,
-    sku: variant.sku,
+    sku: variantDisplaySku(variant),
     barcode: variant.barcode,
     price: variant.price.toNumber(),
     promotionalPrice: variant.promotionalPrice?.toNumber() ?? null,
@@ -81,7 +91,6 @@ export const getVariantAdminDetailData = cache(async function getVariantAdminDet
     fileName: variant.fileName,
     fileType: variant.fileType,
     fileSize: variant.fileSize,
-    expirationDate: variant.expirationDate,
     downloadLimit: variant.downloadLimit,
     isStockTracked: isStockTracked({ productTrackInventory: variant.product.trackInventory, variantTrackInventory: variant.trackInventory }),
     totalStock: variant.inventory.reduce((sum, inv) => sum + inv.quantity, 0),
@@ -92,6 +101,9 @@ export const getVariantAdminDetailData = cache(async function getVariantAdminDet
       lowStockThreshold: inv.lowStockThreshold,
       isMain: inv.branch.isMain,
     })),
+    branchesWithoutStock: storeBranches
+      .filter((branch) => !branchesWithRows.has(branch.id))
+      .map((branch) => ({ branchId: branch.id, branchName: branch.name, isMain: branch.isMain })),
     stockGaps: stockGaps.map(({ branchId, branchName, stock, lots }) => ({ branchId, branchName, stock, lots })),
     attributeValues: variant.attributeValues.map((av) => ({
       attribute: {
@@ -101,6 +113,7 @@ export const getVariantAdminDetailData = cache(async function getVariantAdminDet
       value: av.attributeValue.value,
     })),
     isLastVariant: variant.product._count.variants === 1,
+    isArchived: variant.deletedAt !== null,
     product: {
       id: variant.product.id,
       name: variant.product.name,

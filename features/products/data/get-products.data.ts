@@ -43,9 +43,11 @@ export async function getProductsData(
   const where = buildBaseProductWhere(filters);
   const matchingVariantWhere = buildVariantAttributeWhere(filters.attributes);
 
-  // Quota count should ignore filters and include all statuses
+  // Quota count should ignore filters and include all statuses — but not
+  // deleted products (sales-bajo-archived-variant-stock.md)
   const whereAll: Prisma.ProductWhereInput = {
     storeId: filters.storeId,
+    deletedAt: null,
   };
 
   // Build orderBy clause
