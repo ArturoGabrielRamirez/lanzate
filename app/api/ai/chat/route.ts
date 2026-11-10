@@ -32,6 +32,7 @@ import { google } from '@ai-sdk/google';
 import { streamText, stepCountIs } from 'ai';
 
 import { CONTEXT_WINDOW_SIZE, CONVERSATION_SOFT_CAP } from '@/features/ai-assistant/constants/ai-assistant.constants';
+import { AI_CHAT_MAX_RETRIES, AI_CHAT_SERVER_TIMEOUT_MS } from '@/features/ai-assistant/constants/ai-assistant.constants';
 import { appendMessageData } from '@/features/ai-assistant/data/append-message.data';
 import { findOrCreateConversationData } from '@/features/ai-assistant/data/find-or-create-conversation.data';
 import { getConversationMessagesData } from '@/features/ai-assistant/data/get-conversation-messages.data';
@@ -42,6 +43,7 @@ import { buildReadTools, buildWriteTools } from '@/features/ai-assistant/service
 import { buildSystemPromptService } from '@/features/ai-assistant/services/build-system-prompt.service';
 import { checkQuotaService } from '@/features/ai-assistant/services/check-quota.service';
 import { trackTokenUsageService } from '@/features/ai-assistant/services/track-token-usage.service';
+import { classifyAiStreamError } from '@/features/ai-assistant/utils/classify-ai-stream-error.utils';
 import { requireAuth } from '@/features/auth/utils';
 import { getSubscriptionByUserIdData } from '@/features/billing/data/getSubscriptionByUserId.data';
 
@@ -220,6 +222,14 @@ export async function POST(request: Request): Promise<Response> {
       model: google(process.env.AI_MODEL_ID ?? 'gemini-3.8-flash'),
       system: systemPrompt,
       messages: modelMessages,
+      // A model call that never answers used to leave the stream open for ever, with nothing in any log.
+      // It is cut when the client gives up (request.signal) or after AI_CHAT_SERVER_TIMEOUT_MS, retried
+      // once, and the failure is logged so the next stall leaves a trace.
+      abortSignal: AbortSignal.any([request.signal, AbortSignal.timeout(AI_CHAT_SERVER_TIMEOUT_MS)]),
+      maxRetries: AI_CHAT_MAX_RETRIES,
+      onError: ({ error }) => {
+        console.error('[ai/chat] the model call failed:', error);
+      },
       tools: {
         ...buildReadTools(storeId, accessContext, onToolResult),
         ...buildWriteTools(storeId, dbUserId, accessContext, onToolResult),
@@ -227,6 +237,10 @@ export async function POST(request: Request): Promise<Response> {
       stopWhen: stepCountIs(3),
       onFinish: async ({ text, finishReason, totalUsage }) => {
         const contentToStore = text || capturedToolContent;
+
+        // Nothing was generated (no text, no tool result): there is nothing to keep, and it was not an answer,
+        // so it does not count against the monthly quota either
+        if (!contentToStore) return;
 
         await appendMessageData({
           conversationId,
@@ -249,7 +263,8 @@ export async function POST(request: Request): Promise<Response> {
     });
 
     // Return the streaming response compatible with Vercel AI SDK client hooks
-    return result.toUIMessageStreamResponse();
+    // The error chunk says why it failed (rate limit, timeout, service down), not the SDK's generic text
+    return result.toUIMessageStreamResponse({ onError: classifyAiStreamError });
   } catch {
     return Response.json(
       {
