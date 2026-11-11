@@ -11,6 +11,32 @@ Punto de partida: etapas 1 y 2 hechas e integradas a `dev` (PR #524, v0.106.0). 
 - Ventana de cuidado (~10/12 al ~18/12): no se mergean las etapas 7, 8a, 8b, 9, 11, 12, 14a ni 14b.
 - Cada etapa que toca una zona del otro se avisa antes (columna "Zona").
 
+## Nombres de ramas
+
+Formato: `<tipo>/<descripción-corta-en-inglés>`, todo en minúsculas, con guiones y sin números de etapa.
+
+| Parte | Regla | Ejemplo |
+|---|---|---|
+| Tipo | Solo `feature`, `fix` o `refactor` (el historial tiene `bugfix`, `audit` y `docs` sueltos: no se repiten) | `feature/`, `fix/` |
+| Descripción | Qué hace la rama, en inglés y en 2 a 5 palabras. Nada de "tanda", "etapa" ni "stage-3" | `cash-shift-open-and-summary` |
+| Cajas | Prefijo `cash-` o `cash-registers-` para que se agrupen al ordenar | `feature/cash-registers-settings-screen` |
+| Una por etapa | Una rama y un PR por etapa. El número de etapa va en el **título del PR** y en `tasks.md`, no en la rama | PR: "Cajas etapa 6: pantalla de cajas" |
+| Arreglos de paso | Lo que se encuentre fuera de la etapa va a su propia rama `fix/`, no dentro de la etapa | `fix/stale-db-tests-stores` |
+| Documentos | Sin ramas solo de documentos: la documentación viaja con la rama de código de la etapa. El reparto y los registros chicos se pueden empujar a `dev` | — |
+
+Ramas propuestas para las etapas de Arturo, para que Horacio vea cómo quedarían:
+
+| Etapa | Rama |
+|---|---|
+| 6 | `feature/cash-registers-settings-screen` |
+| 14a | `feature/cash-employee-lifecycle` |
+| 14b | `feature/cash-branch-store-lifecycle` |
+| 15 | `feature/cash-alerts-and-email` |
+| 17 | `feature/cash-balance-report` |
+| 18 | `feature/cash-store-expenses` |
+
+Después de que se mergea cada PR, el bump de `dev` lo hace Arturo (`vX.Y.Z` y tag, un bump por PR).
+
 ## Reparto propuesto
 
 | Etapa | Qué es | Depende de | Zona | Propuesta |
