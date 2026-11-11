@@ -72,6 +72,9 @@ export async function acceptInvitationService(
       can_manage_branches: invitation.can_manage_branches,
       can_manage_store: invitation.can_manage_store,
       can_manage_promotions: invitation.can_manage_promotions,
+      can_operate_cash_register: invitation.can_operate_cash_register,
+      can_record_cash_movements: invitation.can_record_cash_movements,
+      can_supervise_cash_registers: invitation.can_supervise_cash_registers,
     }, tx);
     await acceptStoreInvitationData(invitation.id, tx);
     return created;

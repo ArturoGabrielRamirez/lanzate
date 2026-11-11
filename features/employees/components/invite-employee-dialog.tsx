@@ -16,8 +16,9 @@ import { useEffect, useTransition } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 
+import { isCashRegistersAvailable } from '@/features/cash-registers/utils/is-cash-registers-available';
 import { inviteEmployeeAction } from '@/features/employees/actions/invite-employee.action';
-import { EMPLOYEE_PERMISSION_DEFAULTS, PERMISSION_LABELS } from '@/features/employees/constants';
+import { CASH_PERMISSION_KEYS, EMPLOYEE_PERMISSION_DEFAULTS, PERMISSION_LABELS } from '@/features/employees/constants';
 import { inviteEmployeeSchema } from '@/features/employees/schemas/employee.schema';
 import type { InviteEmployeeInput } from '@/features/employees/schemas/employee.schema';
 import { StoreEmployeeRole } from '@/features/employees/types';
@@ -40,6 +41,7 @@ import { translateMessageKey } from '@/features/global/utils/translate-message-k
 
 type PermissionKey = Exclude<keyof InviteEmployeeInput, 'email' | 'role' | 'position' | 'department' | 'salary'>;
 const PERMISSION_KEYS = Object.keys(PERMISSION_LABELS) as Array<PermissionKey>;
+const CASH_PERMISSION_KEY_SET = new Set<string>(CASH_PERMISSION_KEYS);
 
 export function InviteEmployeeDialog({
   storeId,
@@ -61,13 +63,18 @@ export function InviteEmployeeDialog({
   });
   const { handleSubmit, watch, setValue, reset } = methods;
 
+  const cashRegistersAvailable = isCashRegistersAvailable(storeId);
+  const visiblePermissionKeys = cashRegistersAvailable
+    ? PERMISSION_KEYS
+    : PERMISSION_KEYS.filter((key) => !CASH_PERMISSION_KEY_SET.has(key));
+
   const selectedRole = watch('role');
-  const permissionValues = PERMISSION_KEYS.map((k) => watch(k));
+  const permissionValues = visiblePermissionKeys.map((k) => watch(k));
   const allChecked = permissionValues.every(Boolean);
 
   function toggleAll() {
     const next = !allChecked;
-    PERMISSION_KEYS.forEach((key) => setValue(key, next as boolean));
+    visiblePermissionKeys.forEach((key) => setValue(key, next as boolean));
   }
 
   useEffect(() => {
@@ -135,7 +142,7 @@ export function InviteEmployeeDialog({
               </Button>
             </div>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {PERMISSION_KEYS.map((key) => (
+              {visiblePermissionKeys.map((key) => (
                 <CheckboxField key={key} name={key} label={PERMISSION_LABELS[key]} />
               ))}
             </div>

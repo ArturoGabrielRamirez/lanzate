@@ -7061,7 +7061,10 @@
       "can_manage_employees": "employees permission",
       "can_manage_branches": "branches permission",
       "can_manage_store": "store permission",
-      "can_manage_promotions": "promotions permission"
+      "can_manage_promotions": "promotions permission",
+      "can_operate_cash_register": "operate cash register permission",
+      "can_record_cash_movements": "cash movements permission",
+      "can_supervise_cash_registers": "supervise cash registers permission"
     },
     "entityTypes": {
       "USER": "User",
