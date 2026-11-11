@@ -32,6 +32,8 @@
  */
 import { AccountType, Prisma } from '@prisma/client';
 
+import { DEFAULT_MAIN_REGISTER_NAME } from '@/features/cash-registers/constants/cash-registers.constants';
+import { createCashRegisterData } from '@/features/cash-registers/data/create-cash-register.data';
 import { STORE_ERROR_MESSAGES } from '@/features/stores/constants/messages';
 import { createStoreData, countUserStoresData, createBranchData } from '@/features/stores/data';
 import type { CreateStoreMultiStepInput } from '@/features/stores/schemas/schemaFactory';
@@ -98,7 +100,7 @@ export async function createStoreService(
 
     // 2. Create the initial main branch
     // Logic from Task 2.6: Call createBranchData with isMain: true using initial store data
-    await createBranchData(
+    const mainBranch = await createBranchData(
       {
         ...branchDetails,
         openingHours: branchDetails.openingHours as OpeningHours | undefined,
@@ -115,6 +117,16 @@ export async function createStoreService(
       },
       tx
     );
+
+    // 3. Its "Caja principal" (cash registers spec §4.2): created for every
+    // store, with or without the cash registers flag — nothing shows it until
+    // the store uses registers. Store and branch are new in this transaction,
+    // so no other session sees them and no lock is needed.
+    await createCashRegisterData(tx, {
+      storeId: newStore.id,
+      branchId: mainBranch.id,
+      name: DEFAULT_MAIN_REGISTER_NAME,
+    });
 
     return newStore;
   });

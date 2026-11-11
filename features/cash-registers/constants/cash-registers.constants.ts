@@ -1,0 +1,54 @@
+import type {
+  CashMovementCategoriesByType,
+  ResultCategoryTreatment,
+} from '@/features/cash-registers/types/cash-registers.types';
+
+import type { CashMovementCategory } from '@prisma/client';
+
+/** Name of the register created with every branch (spec §4.2). Just a name: there is no "main" flag. */
+export const DEFAULT_MAIN_REGISTER_NAME = 'Caja principal';
+
+/**
+ * Upper bound for counts and for amounts that come out of sums (opening and
+ * closing counts, declared totals, closing withdrawal, count correction,
+ * "Retirar efectivo", "Aportar efectivo"). Fits Decimal(14, 2), the type of
+ * every money column of the cash tables (spec §3.2). Single amounts typed by
+ * hand (a movement, a supplier payment, an expense) keep ORDER_MAX_TOTAL.
+ */
+export const CASH_AMOUNT_MAX = 99_999_999_999.99;
+
+/**
+ * Movement categories per type (requirements §8). CLOSING_WITHDRAWAL is only
+ * written by the close: the movement and the off-drawer expense schemas leave
+ * it out.
+ */
+export const CASH_MOVEMENT_CATEGORIES_BY_TYPE: CashMovementCategoriesByType = {
+  EXPENSE: [
+    'SUPPLIER_PAYMENT',
+    'STORE_EXPENSE',
+    'SALARY_ADVANCE',
+    'OWNER_WITHDRAWAL',
+    'CLOSING_WITHDRAWAL',
+    'OTHER_EXPENSE',
+  ],
+  INCOME: ['CHANGE_FUND', 'OWNER_CONTRIBUTION', 'SUPPLIER_REFUND', 'OTHER_INCOME'],
+};
+
+/**
+ * How each category counts in the balance "resultado" (P4 (a), spec §4.14):
+ * store expenses, salary advances and "Otro" subtract, from a drawer or
+ * outside one; supplier payments are already in the cost of goods sold;
+ * withdrawals are money leaving the drawer; incomes never enter the result.
+ */
+export const RESULT_CATEGORY_TREATMENT: Readonly<Record<CashMovementCategory, ResultCategoryTreatment>> = {
+  STORE_EXPENSE: 'SUBTRACTS',
+  SALARY_ADVANCE: 'SUBTRACTS',
+  OTHER_EXPENSE: 'SUBTRACTS',
+  SUPPLIER_PAYMENT: 'INFO_ALREADY_IN_COST',
+  OWNER_WITHDRAWAL: 'INFO_CASH_OUT',
+  CLOSING_WITHDRAWAL: 'INFO_CASH_OUT',
+  CHANGE_FUND: 'NOT_IN_RESULT',
+  OWNER_CONTRIBUTION: 'NOT_IN_RESULT',
+  SUPPLIER_REFUND: 'NOT_IN_RESULT',
+  OTHER_INCOME: 'NOT_IN_RESULT',
+};

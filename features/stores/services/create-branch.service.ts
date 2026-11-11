@@ -42,6 +42,8 @@
  */
 import { AccountType, Prisma } from '@prisma/client';
 
+import { DEFAULT_MAIN_REGISTER_NAME } from '@/features/cash-registers/constants/cash-registers.constants';
+import { createCashRegisterData } from '@/features/cash-registers/data/create-cash-register.data';
 import { BRANCH_ERROR_MESSAGES, STORE_ERROR_MESSAGES } from '@/features/stores/constants/messages';
 import { createBranchData, countStoreBranchesData, getStoreBranchesData } from '@/features/stores/data';
 import { branchNameExistsData } from '@/features/stores/data/branch-name-exists.data';
@@ -124,6 +126,18 @@ export async function createBranchService(
             throw new Error(BRANCH_ERROR_MESSAGES.NAME_TAKEN);
         }
 
-        return createBranchData(input, tx);
+        const branch = await createBranchData(input, tx);
+
+        // Its "Caja principal" (cash registers spec §4.2), for every store,
+        // with or without the cash registers flag. The store row is already
+        // locked FOR UPDATE above and the branch is new in this transaction,
+        // so no other session sees it: no branch lock or advisory needed.
+        await createCashRegisterData(tx, {
+            storeId: branch.storeId,
+            branchId: branch.id,
+            name: DEFAULT_MAIN_REGISTER_NAME,
+        });
+
+        return branch;
     });
 }

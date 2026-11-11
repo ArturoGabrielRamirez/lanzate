@@ -15,6 +15,7 @@ export type { AccountLimits };
  * - stores: Maximum number of stores a user can create
  * - productAttributes: Maximum number of custom attributes per product
  * - employeesPerStore: Maximum number of employees (active + pending) per store
+ * - cashRegistersPerBranch: Maximum number of active cash registers per branch
  *
  * @example
  * import { ACCOUNT_LIMITS } from '@/features/subscriptions/config';
@@ -31,6 +32,7 @@ export const ACCOUNT_LIMITS: Record<AccountType, AccountLimits> = {
     productsPerStore: 50,
     branchesPerStore: 2,
     employeesPerStore: 3,
+    cashRegistersPerBranch: 1,
     aiCallsPerMonth: 10,
     aiTokensPerMonth: 50_000,
   },
@@ -41,6 +43,7 @@ export const ACCOUNT_LIMITS: Record<AccountType, AccountLimits> = {
     productsPerStore: 2_000,
     branchesPerStore: 10,
     employeesPerStore: 20,
+    cashRegistersPerBranch: 5,
     aiCallsPerMonth: 200,
     aiTokensPerMonth: 1_000_000,
   },
@@ -51,6 +54,7 @@ export const ACCOUNT_LIMITS: Record<AccountType, AccountLimits> = {
     productsPerStore: 20_000,
     branchesPerStore: 50,
     employeesPerStore: 100,
+    cashRegistersPerBranch: 20,
     aiCallsPerMonth: 2_000,
     aiTokensPerMonth: 10_000_000,
   },
