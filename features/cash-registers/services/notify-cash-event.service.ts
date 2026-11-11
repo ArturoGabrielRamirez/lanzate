@@ -27,6 +27,33 @@ export function notifyCashEvent(event: CashEvent): void {
         entityId: event.shiftId,
       });
       break;
+    case 'SHIFT_CLOSED':
+      fireLog({
+        userId: event.actorUserId,
+        storeId: event.storeId,
+        action: ACTIVITY_ACTIONS.CASH_SHIFT_CLOSED,
+        entityType: ENTITY_TYPES.CASH_SHIFT,
+        entityId: event.shiftId,
+      });
+      break;
+    case 'MOVEMENT_CREATED':
+      fireLog({
+        userId: event.actorUserId,
+        storeId: event.storeId,
+        action: ACTIVITY_ACTIONS.CASH_MOVEMENT_CREATED,
+        entityType: ENTITY_TYPES.CASH_SHIFT,
+        entityId: event.shiftId,
+      });
+      break;
+    case 'MOVEMENT_VOIDED':
+      fireLog({
+        userId: event.actorUserId,
+        storeId: event.storeId,
+        action: ACTIVITY_ACTIONS.CASH_MOVEMENT_VOIDED,
+        entityType: ENTITY_TYPES.CASH_SHIFT,
+        entityId: event.shiftId,
+      });
+      break;
   }
   // TODO(stage 15): CASH_REGISTER_ALERT notifications + the close email (spec §4.13).
 }

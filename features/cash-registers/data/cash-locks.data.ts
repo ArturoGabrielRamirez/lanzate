@@ -1,6 +1,6 @@
-import { Prisma } from '@prisma/client';
+import { Prisma, type CashMovementCategory } from '@prisma/client';
 
-import type { LockedCashRegister, LockedCashShift } from '@/features/cash-registers/types/cash-registers.types';
+import type { LockedCashRegister, LockedCashShift, LockedCashShiftForClose } from '@/features/cash-registers/types/cash-registers.types';
 
 /**
  * Cash Locks Data
@@ -249,6 +249,50 @@ export async function lockCashShiftData(
 }
 
 /**
+ * One shift with the extra fields the close flow needs (spec §4.5), `FOR NO
+ * KEY UPDATE` — closing, revealing. Spares `closeCashShiftService` and
+ * `revealCashShiftCloseService` a second read: `openingCountedCash`,
+ * `revealedCountedCash` and `expectedRevealedAt` can't change while this lock
+ * is held. `null` when there is no such row.
+ */
+export async function lockCashShiftForCloseData(
+  tx: Prisma.TransactionClient,
+  shiftId: string,
+): Promise<LockedCashShiftForClose | null> {
+  const rows = await tx.$queryRaw<
+    {
+      id: string;
+      store_id: string;
+      branch_id: string;
+      register_id: string;
+      status: 'OPEN' | 'CLOSED' | 'CONFLICT';
+      opened_by_user_id: string;
+      opening_counted_cash: Prisma.Decimal;
+      revealed_counted_cash: Prisma.Decimal | null;
+      expected_revealed_at: Date | null;
+    }[]
+  >(Prisma.sql`
+    SELECT id, store_id, branch_id, register_id, status, opened_by_user_id,
+           opening_counted_cash, revealed_counted_cash, expected_revealed_at
+    FROM cash_shifts WHERE id = ${shiftId}
+    FOR NO KEY UPDATE
+  `);
+  if (rows.length === 0) return null;
+  const row = rows[0];
+  return {
+    id: row.id,
+    storeId: row.store_id,
+    branchId: row.branch_id,
+    registerId: row.register_id,
+    status: row.status,
+    openedByUserId: row.opened_by_user_id,
+    openingCountedCash: row.opening_counted_cash.toNumber(),
+    revealedCountedCash: row.revealed_counted_cash ? row.revealed_counted_cash.toNumber() : null,
+    expectedRevealedAt: row.expected_revealed_at,
+  };
+}
+
+/**
  * The actor's own open shift at this store, `FOR SHARE` — used by
  * `resolvePaymentCashShift` (sales, counter payments, local refunds). If it
  * waits on a close, Postgres (READ COMMITTED) re-evaluates the `WHERE` on the
@@ -291,15 +335,21 @@ export async function lockSupplierPaymentData(
   return { id: rows[0].id, storeId: rows[0].store_id, registerId: rows[0].register_id };
 }
 
-/** A movement, `FOR NO KEY UPDATE` (voiding it, 4.7). `null` when there is no such row. */
+/**
+ * A movement, `FOR NO KEY UPDATE` (voiding it, 4.7). `category` decides
+ * whether it is voidable at all (`CLOSING_WITHDRAWAL` never is). `null` when
+ * there is no such row.
+ */
 export async function lockCashMovementData(
   tx: Prisma.TransactionClient,
   id: string,
-): Promise<{ id: string; storeId: string; shiftId: string | null; voidedAt: Date | null } | null> {
-  const rows = await tx.$queryRaw<{ id: string; store_id: string; shift_id: string | null; voided_at: Date | null }[]>(Prisma.sql`
-    SELECT id, store_id, shift_id, voided_at FROM cash_movements WHERE id = ${id}
+): Promise<{ id: string; storeId: string; shiftId: string | null; category: CashMovementCategory; voidedAt: Date | null } | null> {
+  const rows = await tx.$queryRaw<
+    { id: string; store_id: string; shift_id: string | null; category: CashMovementCategory; voided_at: Date | null }[]
+  >(Prisma.sql`
+    SELECT id, store_id, shift_id, category, voided_at FROM cash_movements WHERE id = ${id}
     FOR NO KEY UPDATE
   `);
   if (rows.length === 0) return null;
-  return { id: rows[0].id, storeId: rows[0].store_id, shiftId: rows[0].shift_id, voidedAt: rows[0].voided_at };
+  return { id: rows[0].id, storeId: rows[0].store_id, shiftId: rows[0].shift_id, category: rows[0].category, voidedAt: rows[0].voided_at };
 }

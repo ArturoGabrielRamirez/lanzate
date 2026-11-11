@@ -818,7 +818,17 @@
       "amountInvalid": "Ingresá un monto válido, con hasta dos decimales.",
       "reasonTooLong": "El motivo no puede superar los 500 caracteres.",
       "invalidReference": "Referencia inválida.",
-      "busy": "Hay una venta en curso en esta caja. Probá de nuevo en unos segundos."
+      "busy": "Hay una venta en curso en esta caja. Probá de nuevo en unos segundos.",
+      "shiftNotFound": "No se encontró el turno.",
+      "shiftNotOpen": "Este turno ya no está abierto.",
+      "revealRequired": "Contá el efectivo antes de ver el esperado.",
+      "closeReasonRequired": "La diferencia supera la tolerancia: explicá el motivo.",
+      "withdrawalExceedsCount": "El retiro no puede superar lo contado.",
+      "movementCategoryInvalid": "Elegí una categoría válida para este tipo de movimiento.",
+      "supplierNameRequired": "Ingresá el nombre del proveedor.",
+      "movementNotFound": "No se encontró el movimiento.",
+      "movementAlreadyVoided": "Este movimiento ya está anulado.",
+      "movementNotVoidable": "Este movimiento no se puede anular."
     },
     "store": {
       "limitReached": {
@@ -1061,7 +1071,12 @@
     "cashRegisters": {
       "shiftOpened": "Turno abierto",
       "registersFetched": "Cajas obtenidas exitosamente",
-      "shiftFetched": "Turno obtenido exitosamente"
+      "shiftFetched": "Turno obtenido exitosamente",
+      "shiftRevealed": "Conteo registrado",
+      "shiftClosed": "Turno cerrado",
+      "movementCreated": "Movimiento registrado",
+      "movementVoided": "Movimiento anulado",
+      "supplierNamesFetched": "Proveedores obtenidos"
     },
     "store": {
       "created": "Tienda creada exitosamente",

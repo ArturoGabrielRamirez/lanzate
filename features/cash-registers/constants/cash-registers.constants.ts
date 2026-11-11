@@ -9,6 +9,13 @@ import type { CashMovementCategory } from '@prisma/client';
 export const DEFAULT_MAIN_REGISTER_NAME = 'Caja principal';
 
 /**
+ * Stored `reason` of the `EXPENSE / CLOSING_WITHDRAWAL` movement a close
+ * writes (spec §4.5). System-generated data, like `DEFAULT_MAIN_REGISTER_NAME`
+ * — not a UI label, so it isn't a translation key.
+ */
+export const CLOSING_WITHDRAWAL_REASON = 'Retiro de cierre';
+
+/**
  * Upper bound for counts and for amounts that come out of sums (opening and
  * closing counts, declared totals, closing withdrawal, count correction,
  * "Retirar efectivo", "Aportar efectivo"). Fits Decimal(14, 2), the type of
