@@ -23,28 +23,28 @@ textos en `messages/es.json` y `messages/en.json`, componentes globales de `agen
 
 ## Etapa 1. Esquema, migración, bandera, "Caja principal" y límites
 
-Estado: pendiente
+Estado: hecha (2026-11-11, `9b2985f7`+`14ce5874`). Revisión de código 1: `LISTO` (`reviews/stage-1-code-review-1.md`); tests 1: `LISTO` (`reviews/stage-1-tests-1.md`); prueba manual aprobada por Horacio. Hallazgos menores acumulados en `HALLAZGOS.md`.
 
 **Depende de:** nada. **Avisar a Arturo antes** (migración, alta de sucursales, límites por plan).
 
 **Objetivo:** que existan las tablas y la bandera, y que toda sucursal tenga su "Caja principal", sin cambiar nada visible.
 
 **Tareas**
-- [ ] `prisma/schema.prisma`: enums, modelos y cambios de 3.1 a 3.3, tal cual (con `deletedAt`, `mpVerified`, `orderRefundId`, `CashMovement.shiftId` opcional y todos los montos de las tablas nuevas en `Decimal(14, 2)`; sin `LATE_MP_CONFIRMATION` ni `CashRegister.isMain`).
-- [ ] `npx prisma migrate status`. Si muestra algo inesperado, **detenerse** y devolver `BLOQUEADO`.
-- [ ] `npx prisma migrate dev --create-only --name add_cash_registers`.
-- [ ] Revisar el SQL generado contra 3.6 (nada que borre, renombre o agregue `NOT NULL` sin valor por defecto) y agregar a mano los índices parciales y los dos `CHECK` de 3.4 (el segundo con `OWNER_WITHDRAWAL` y `OWNER_CONTRIBUTION`) y el relleno de 3.6 punto 7 (sin `is_main`).
-- [ ] `npx prisma migrate deploy` y `npx prisma generate`. El archivo de migración se commitea el mismo día.
-- [ ] Aplicar la migración a la base de pruebas con el comando de `feature-pipeline.md` §4: `PRISMA_DIRECT_URL="postgresql://postgres:postgres@127.0.0.1:54322/lanzate_test" bunx prisma migrate deploy`. **Antes de seguir, leer que Prisma diga `127.0.0.1:54322`**; si dice otra dirección, detenerse y devolver `BLOQUEADO`. Si no conecta, `BLOQUEADO` pidiendo que se levante la base con `E:\personal-dev\lanzate-testdb\start-test-db.ps1` (§5).
-- [ ] `features/cash-registers/constants/cash-registers-release.constants.ts`: `CASH_REGISTERS_RELEASED = false`, `CASH_REGISTERS_PREVIEW_STORE_IDS` con las tiendas de prueba que indique Horacio (4.18).
-- [ ] `features/cash-registers/utils/is-cash-registers-available.ts` (puro).
-- [ ] `features/cash-registers/constants/cash-registers.constants.ts`: `DEFAULT_MAIN_REGISTER_NAME = 'Caja principal'`, `CASH_AMOUNT_MAX = 99_999_999_999.99` (3.2), `CASH_MOVEMENT_CATEGORIES_BY_TYPE`, `RESULT_CATEGORY_TREATMENT` (P4 (a)).
-- [ ] `features/cash-registers/types/cash-registers.types.ts`.
-- [ ] `features/cash-registers/data/get-store-cash-settings.data.ts` (con la bandera: fuera de ella, `DISABLED`).
-- [ ] `features/cash-registers/data/create-cash-register.data.ts` y `ensure-main-cash-register.data.ts` (tienda → sucursal → advisory → insert).
-- [ ] `features/stores/services/create-store.service.ts` y `create-branch.service.ts`: crear la "Caja principal" en la misma transacción que la sucursal.
-- [ ] `features/subscriptions/types/subscription.ts`, `config/accountLimits.constants.ts` (`cashRegistersPerBranch`: 1 / 5 / 20) y `accountLimits.utils.ts` (`hasReachedCashRegistersPerBranchLimit`).
-- [ ] `features/cash-registers/utils/blocked-registers-by-plan.ts` (puro).
+- [x] `prisma/schema.prisma`: enums, modelos y cambios de 3.1 a 3.3, tal cual (con `deletedAt`, `mpVerified`, `orderRefundId`, `CashMovement.shiftId` opcional y todos los montos de las tablas nuevas en `Decimal(14, 2)`; sin `LATE_MP_CONFIRMATION` ni `CashRegister.isMain`).
+- [x] `npx prisma migrate status`. Si muestra algo inesperado, **detenerse** y devolver `BLOQUEADO`.
+- [x] `npx prisma migrate dev --create-only --name add_cash_registers`.
+- [x] Revisar el SQL generado contra 3.6 (nada que borre, renombre o agregue `NOT NULL` sin valor por defecto) y agregar a mano los índices parciales y los dos `CHECK` de 3.4 (el segundo con `OWNER_WITHDRAWAL` y `OWNER_CONTRIBUTION`) y el relleno de 3.6 punto 7 (sin `is_main`).
+- [x] `npx prisma migrate deploy` y `npx prisma generate`. El archivo de migración se commitea el mismo día. _(2026-11-10: aplicada a la base real y commiteada en `e8316551f`, con el esquema.)_
+- [ ] Aplicar la migración a la base de pruebas con el comando de `feature-pipeline.md` §4: `PRISMA_DIRECT_URL="postgresql://postgres:postgres@127.0.0.1:54322/lanzate_test" bunx prisma migrate deploy`. **Antes de seguir, leer que Prisma diga `127.0.0.1:54322`**; si dice otra dirección, detenerse y devolver `BLOQUEADO`. Si no conecta, `BLOQUEADO` pidiendo que se levante la base con `E:\personal-dev\lanzate-testdb\start-test-db.ps1` (§5). _(2026-11-10: aplicada a `lanzate_test`, según el coordinador.)_
+- [x] `features/cash-registers/constants/cash-registers-release.constants.ts`: `CASH_REGISTERS_RELEASED = false`, `CASH_REGISTERS_PREVIEW_STORE_IDS` con las tiendas de prueba que indique Horacio (4.18). _(2026-11-10: `lo-de-mauri`, `cmva86xjc001hbsj6uowcj0t2`.)_
+- [x] `features/cash-registers/utils/is-cash-registers-available.ts` (puro).
+- [x] `features/cash-registers/constants/cash-registers.constants.ts`: `DEFAULT_MAIN_REGISTER_NAME = 'Caja principal'`, `CASH_AMOUNT_MAX = 99_999_999_999.99` (3.2), `CASH_MOVEMENT_CATEGORIES_BY_TYPE`, `RESULT_CATEGORY_TREATMENT` (P4 (a)).
+- [x] `features/cash-registers/types/cash-registers.types.ts`.
+- [x] `features/cash-registers/data/get-store-cash-settings.data.ts` (con la bandera: fuera de ella, `DISABLED`).
+- [x] `features/cash-registers/data/create-cash-register.data.ts` y `ensure-main-cash-register.data.ts` (tienda → sucursal → advisory → insert).
+- [x] `features/stores/services/create-store.service.ts` y `create-branch.service.ts`: crear la "Caja principal" en la misma transacción que la sucursal.
+- [x] `features/subscriptions/types/subscription.ts`, `config/accountLimits.constants.ts` (`cashRegistersPerBranch`: 1 / 5 / 20) y `accountLimits.utils.ts` (`hasReachedCashRegistersPerBranchLimit`).
+- [x] `features/cash-registers/utils/blocked-registers-by-plan.ts` (puro).
 
 **Criterio de terminado:** migración aplicada a la base real y a la de pruebas, y commiteada; `migrate status` limpio;
 `main-register-on-branch.dbtest.ts` pasa contra la base de pruebas; una tienda nueva y una sucursal
@@ -104,6 +104,7 @@ Estado: pendiente
 **Tareas**
 - [ ] Antes de empezar: `TEST_DATABASE_URL="postgresql://postgres:postgres@127.0.0.1:54322/lanzate_test" bun run test:db cash-registers` corre el `dbtest` de la etapa 1 contra la base de pruebas, y sigue pasando.
 - [ ] `features/cash-registers/data/cash-locks.data.ts`: los bloqueos de 4.0, con el JSDoc de la regla y de la tabla de caminos. Una línea en el JSDoc de `features/stores/data/lock-branches-for-stock.data.ts` que remite acá.
+- [ ] `features/cash-registers/data/ensure-main-cash-register.data.ts` (de la etapa 1): reemplazar el SQL en línea de la tienda y del advisory por `lockStoreForCashData` y `lockBranchCashRegistersAdvisoryData`, sacar el `TODO(stage 3)` y, si sigue abriendo su propia transacción, usar `SET LOCAL lock_timeout = '10s'` y `STOCK_TRANSACTION_OPTIONS` (4.0). Ver `reviews/stage-1-code-review-1.md`, hallazgos 2 y 3.
 - [ ] `services/get-cash-actor-context.service.ts`.
 - [ ] `data/get-shift-money-lines.data.ts` y `utils/compute-shift-expected.ts` (puro, por método, con MP verificado y no verificado).
 - [ ] `utils/apply-blind-visibility.ts` (puro; Q1: dueño y supervisor siempre con sumas).

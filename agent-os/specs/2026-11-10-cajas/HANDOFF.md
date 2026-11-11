@@ -4,18 +4,23 @@ Este archivo se actualiza en cada paso. Si una IA nueva retoma, que lea esto pri
 
 ## Estado actual
 
-- **Fecha:** 2026-11-10.
-- **Fase:** plan **aprobado** por Horacio. Lo próximo es la **etapa 1** de `tasks.md` (esquema, migración, bandera, "Caja principal" y límites).
-- **Paso en curso:** ninguno. La etapa 1 todavía no arrancó.
-- **Commits del trabajo:** ninguno todavía. Los documentos del plan están en el árbol de trabajo, sin commitear, en la rama `refactor/sales-general`.
-- **Pendiente con el usuario:** ninguno.
+- **Fecha:** 2026-11-11.
+- **Fase:** plan **aprobado** por Horacio. **Etapa 1 hecha.** Lo próximo es la **etapa 2** de `tasks.md` (permisos de caja), a la espera del "sí" de Horacio para arrancarla.
+- **Etapa 1 — hecha (2026-11-11).** Esquema, migración, bandera, "Caja principal" y límites por plan.
+  - Commits: `51cc12412` (docs del plan), `e8316551f` (esquema + migración), `9b2985f7` (código), `14ce5874` (tests). Falta el commit de documentación de esta vuelta (este mismo commit).
+  - Migración aplicada a la base real y a `lanzate_test`. Tienda de prueba: `lo-de-mauri` (`cmva86xjc001hbsj6uowcj0t2`).
+  - Revisión de código: LISTO. Tests: LISTO (28 unitarios + 6 de base). Prueba manual aprobada por Horacio.
+  - **Hallazgos menores de esta etapa:** en `HALLAZGOS.md`, en esta misma carpeta — no se repiten acá. Incluye la decisión del usuario de no archivar las 5 cajas del relleno en tiendas cerradas.
+  - **Aparte, fuera de cajas:** 3 dbtests de tiendas viejos (`branch-limits`, `data-and-services`, `branch-store.service`) fallan desde antes de esta etapa. Van en una rama aparte, `fix/stale-db-tests-stores`, avisando a Arturo.
+- **Pendiente con el usuario:** el "sí" para arrancar la etapa 2.
 
 ## Cómo retomar
 
 1. Leer, en este orden:
    - `planning/requirements.md`: las decisiones de producto, cerradas;
    - `agent-os/standards/feature-pipeline.md`: las reglas del flujo y de la base;
-   - `tasks.md`: la etapa siguiente es la primera que no dice `hecha`.
+   - `tasks.md`: la etapa siguiente es la primera que no dice `hecha`;
+   - `HALLAZGOS.md`: los hallazgos menores acumulados de todas las etapas (no bloquean, pero conviene saber qué hay pendiente y qué ya se decidió).
 2. **Si la herramienta tiene los agentes del proyecto** (Claude Code con `.claude/agents/feature-*.md` y el skill `.claude/skills/feature-pipeline/SKILL.md`; ojo, `.claude/` está en `.gitignore` y solo existe en la máquina de Horacio): correr `/feature-pipeline agent-os/specs/2026-11-10-cajas next`.
 3. **Si no los tiene**, seguir el mismo orden a mano para cada etapa:
    1. implementar la etapa (sin tests);
@@ -40,3 +45,4 @@ Este archivo se actualiza en cada paso. Si una IA nueva retoma, que lea esto pri
 | 2026-11-10 | Plan escrito y revisado 3 veces (`reviews/plan-review-1.md` a `-3.md`), con 21 etapas y unos 37,5 días |
 | 2026-11-10 | Base de pruebas local armada (Supabase en Docker, `lanzate_test`, 100 migraciones aplicadas) |
 | 2026-11-10 | Plan aprobado por Horacio |
+| 2026-11-11 | Etapa 1 hecha: revisión de código y tests LISTO, prueba manual aprobada, commits `9b2985f7` (código) y `14ce5874` (tests). Se creó `HALLAZGOS.md` para registrar hallazgos menores de todas las etapas |
