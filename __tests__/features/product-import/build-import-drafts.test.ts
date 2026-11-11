@@ -43,6 +43,11 @@ describe('buildImportDrafts: simple products', () => {
     expect(result.products[0].variants[0]).toMatchObject({ cost: 4, barcode: '7790001', weight: 0.2, width: 20, height: 10, depth: 25 })
   })
 
+  it('reads a cost of 0 as no cost', () => {
+    const result = buildImportDrafts([['Gorra', '10', '0'], ['Taza', '10', '']], ['name', 'price', 'cost'])
+    expect(result.products.map((product) => product.variants[0].cost)).toEqual([null, null])
+  })
+
   it('suffixes repeated slugs and avoids the store slugs', () => {
     const result = buildImportDrafts([['Gorra', '10', 'A', ''], ['Gorra', '10', 'B', ''], ['Taza', '10', 'C', '']], SIMPLE_FIELDS, {
       existingSlugs: ['taza'],
