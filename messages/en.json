@@ -809,6 +809,8 @@
       "forbidden": "You don't have permission to operate this register.",
       "registerUnavailable": "This register isn't available.",
       "registerInUse": "This register already has an open shift.",
+      "withdrawalRegisterInUse": "Close the shift and withdraw when closing it.",
+      "contributionRegisterInUse": "This register has an open shift: record the deposit in that shift instead.",
       "shiftAlreadyOpen": "You already have an open shift at this store.",
       "openingReasonRequired": "The counted amount doesn't match the expected one: say why it's different.",
       "amountInvalid": "Enter a valid amount, with up to two decimals.",
@@ -824,7 +826,22 @@
       "supplierNameRequired": "Enter the supplier's name.",
       "movementNotFound": "Movement not found.",
       "movementAlreadyVoided": "This movement is already void.",
-      "movementNotVoidable": "This movement can't be voided."
+      "movementNotVoidable": "This movement can't be voided.",
+      "notAvailable": "Cash registers aren't available for this store yet.",
+      "modeInvalid": "Choose a valid cash-registers mode.",
+      "settingsOpenShifts": "There are open shifts at this store: close them before switching to \"No cash registers\".",
+      "registerNameInvalid": "Enter a name from 1 to 60 characters.",
+      "nameTaken": "There's already a register with that name at this branch. Choose a different one.",
+      "limitReached": {
+        "free": "You have reached the limit of 1 active register per branch for your FREE account. Upgrade to PRO for up to 5 registers per branch.",
+        "pro": "You have reached the limit of 5 active registers per branch for your PRO account. Upgrade to ENTERPRISE for up to 20 registers per branch.",
+        "exceeded": "You have reached your plan's registers-per-branch limit."
+      },
+      "registerHasOpenShift": "This register has an open shift: close it before archiving.",
+      "registerHasCash": "This register has {amount}. Withdraw it with \"Withdraw cash\" before archiving it.",
+      "registerHasSupplierPayments": "Resolve or cancel this register's pending supplier payments before archiving it.",
+      "registerLast": "You can't archive the last active register of this branch.",
+      "withdrawalExceedsAvailableCash": "The withdrawal can't be more than the cash left in the register."
     },
     "store": {
       "limitReached": {
@@ -1072,7 +1089,13 @@
       "shiftClosed": "Shift closed",
       "movementCreated": "Movement recorded",
       "movementVoided": "Movement voided",
-      "supplierNamesFetched": "Suppliers fetched"
+      "supplierNamesFetched": "Suppliers fetched",
+      "settingsUpdated": "Cash register settings updated",
+      "registerCreated": "Register created",
+      "registerRenamed": "Register renamed",
+      "registerArchived": "Register archived",
+      "cashWithdrawn": "Cash withdrawn",
+      "cashContributed": "Cash contributed"
     },
     "store": {
       "created": "Store created successfully",

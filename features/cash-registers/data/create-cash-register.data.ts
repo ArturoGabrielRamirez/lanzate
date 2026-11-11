@@ -2,6 +2,7 @@ import type {
   CashRegisterRow,
   CreateCashRegisterDataInput,
 } from '@/features/cash-registers/types/cash-registers.types';
+import { prisma } from '@/lib/prisma';
 
 import type { Prisma } from '@prisma/client';
 
@@ -38,4 +39,34 @@ export async function createCashRegisterData(
   });
 
   return { ...register, lastClosedCash: register.lastClosedCash.toNumber() };
+}
+
+/**
+ * Whether an active register of this branch already has this name,
+ * normalized (trim + case-insensitive) — spec §4.2, same pattern as
+ * `branchNameExistsData`. Callers check this under
+ * `lockBranchCashRegistersAdvisoryData`: the partial unique index
+ * (`cash_registers_name_per_branch_idx`) is only a backstop (spec §3.4).
+ *
+ * @param excludeRegisterId - Pass the register being renamed so it doesn't collide with itself.
+ */
+export async function cashRegisterNameExistsData(
+  branchId: string,
+  name: string,
+  excludeRegisterId?: string,
+  tx?: Prisma.TransactionClient,
+): Promise<boolean> {
+  const client = tx ?? prisma;
+
+  const match = await client.cashRegister.findFirst({
+    where: {
+      branchId,
+      deletedAt: null,
+      ...(excludeRegisterId ? { id: { not: excludeRegisterId } } : {}),
+      name: { equals: name.trim(), mode: 'insensitive' },
+    },
+    select: { id: true },
+  });
+
+  return match !== null;
 }
