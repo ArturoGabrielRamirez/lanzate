@@ -1,18 +1,11 @@
 import { MAX_IMPORT_ROWS, REQUIRED_IMPORT_FIELDS } from '@/features/product-import/constants/product-import.constants';
 import type {
-  BuildImportOptions,
-  ImportColumnFields,
+  ParseProductImportOptions,
   ProductImportParseResult,
 } from '@/features/product-import/types/product-import.types';
 import { buildImportDrafts } from '@/features/product-import/utils/build-import-drafts';
 import { mapImportColumns } from '@/features/product-import/utils/map-import-columns';
 import { parseCsv } from '@/features/product-import/utils/parse-csv';
-
-
-interface ParseProductImportOptions extends BuildImportOptions {
-  /** Column mapping chosen by the user; when omitted it is detected from the header. */
-  fields?: ImportColumnFields;
-}
 
 /**
  * Reads a product file's text end to end: CSV -> columns -> products.

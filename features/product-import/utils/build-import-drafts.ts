@@ -15,33 +15,15 @@ import type {
   BuildImportResult,
   ImportColumnFields,
   ImportDraftProduct,
-  ImportDraftVariant,
   ImportField,
+  ImportGroupVariant,
   ImportIssue,
+  ImportOptionCell,
+  ImportProductGroup,
 } from '@/features/product-import/types/product-import.types';
 import { createImportSkuGenerator, sanitizeImportSku } from '@/features/product-import/utils/import-sku';
 import { parseLocalizedNumber } from '@/features/product-import/utils/parse-localized-number';
 import { MAX_PRODUCT_PRICE, MIN_PRODUCT_PRICE } from '@/features/products/constants/product-price.constants';
-
-interface OptionCell {
-  name: string;
-  value: string;
-}
-
-interface GroupVariant extends Omit<ImportDraftVariant, 'optionValues'> {
-  /** One slot per option column position; `undefined` where the product has no option there. */
-  optionSlots: (string | undefined)[];
-}
-
-interface ProductGroup {
-  name: string;
-  description: string | null;
-  brand: string | null;
-  /** One slot per option column position; `undefined` until a row names it. */
-  optionNames: (string | undefined)[];
-  hasOptions: boolean;
-  variants: GroupVariant[];
-}
 
 function normalizeName(name: string): string {
   return name.trim().toLowerCase();
@@ -103,13 +85,13 @@ export function buildImportDrafts(
 
   const errors: ImportIssue[] = [];
   const warnings: ImportIssue[] = [];
-  const groups: ProductGroup[] = [];
-  const groupsByName = new Map<string, ProductGroup>();
+  const groups: ImportProductGroup[] = [];
+  const groupsByName = new Map<string, ImportProductGroup>();
   const simpleNamesSeen = new Set<string>();
-  let lastGroup: ProductGroup | null = null;
+  let lastGroup: ImportProductGroup | null = null;
   let importableRows = 0;
 
-  const readOptions = (row: string[]): OptionCell[] =>
+  const readOptions = (row: string[]): ImportOptionCell[] =>
     IMPORT_OPTION_INDEXES.map((index) => ({
       name: read(row, `optionName${index}`),
       value: read(row, `optionValue${index}`),
@@ -135,7 +117,7 @@ export function buildImportDrafts(
     const hasOptionValues = optionCells.some((cell) => cell.value !== '');
 
     // 1. Which product does the row belong to?
-    let group: ProductGroup | undefined;
+    let group: ImportProductGroup | undefined;
     if (name === '') {
       if (hasOptionValues && lastGroup?.hasOptions) {
         group = lastGroup;
@@ -260,7 +242,7 @@ export function buildImportDrafts(
     const sku = sanitizedSku || generateSku(group.name);
     usedSkus.add(sku);
 
-    const variant: GroupVariant = {
+    const variant: ImportGroupVariant = {
       rowNumber,
       sku,
       skuGenerated: !sanitizedSku,

@@ -106,3 +106,29 @@ export type ProductImportParseResult =
       headers: string[];
       fields: ImportColumnFields;
     } & BuildImportResult);
+
+export interface ParseProductImportOptions extends BuildImportOptions {
+  /** Column mapping chosen by the user; when omitted it is detected from the header. */
+  fields?: ImportColumnFields;
+}
+
+/** Working shapes of `buildImportDrafts` while it groups rows into products. */
+export interface ImportOptionCell {
+  name: string;
+  value: string;
+}
+
+export interface ImportGroupVariant extends Omit<ImportDraftVariant, 'optionValues'> {
+  /** One slot per option column position; `undefined` where the product has no option there. */
+  optionSlots: (string | undefined)[];
+}
+
+export interface ImportProductGroup {
+  name: string;
+  description: string | null;
+  brand: string | null;
+  /** One slot per option column position; `undefined` until a row names it. */
+  optionNames: (string | undefined)[];
+  hasOptions: boolean;
+  variants: ImportGroupVariant[];
+}
