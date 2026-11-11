@@ -17,6 +17,20 @@ Formato de cada entrada:
 
 ---
 
+## 2026-11-11 · etapa 2 · menor · `features/stores/data/get-store-access-context.data.ts:53,59`
+
+**Qué:** `bunx eslint` marca `'_' is assigned a value but never used` en los dos `const { employees: _, ...storeData } = store;` (el patrón para descartar `employees` del objeto). No lo tocó esta etapa; solo cambió `EMPLOYEE_PERMISSIONS_SELECT` más arriba en el mismo archivo.
+**Por qué no bloquea:** confirmado preexistente — está igual en `HEAD` (`git show HEAD:...`), sin relación con las claves de permisos nuevas.
+**Estado:** abierto, ajeno a cajas.
+**Fuente:** `reviews/stage-2-code-review-1.md`.
+
+## 2026-11-11 · etapa 2 · menor · `__tests__/features/analytics/analytics-top-products.test.tsx`
+
+**Qué:** 3 de 4 tests fallan en `bun run test analytics-top-products` por una búsqueda de DOM con `testing-library` que no encuentra el nodo esperado; no tiene que ver con permisos de empleados ni con `StoreEmployeePermissions`.
+**Por qué no bloquea:** confirmado preexistente y ajeno a esta etapa (ni el componente ni el test tocan empleados o cajas).
+**Estado:** abierto, ajeno a cajas.
+**Fuente:** `reviews/stage-2-code-review-1.md`.
+
 ## 2026-11-10 · etapa 1 · menor · `branch-store.service.dbtest.ts`
 
 **Qué:** las 12 pruebas pasan, pero el proceso de `bun test` termina con código de salida 127 y nunca imprime el

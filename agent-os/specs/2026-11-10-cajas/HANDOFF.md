@@ -5,14 +5,18 @@ Este archivo se actualiza en cada paso. Si una IA nueva retoma, que lea esto pri
 ## Estado actual
 
 - **Fecha:** 2026-11-11.
-- **Fase:** plan **aprobado** por Horacio. **Etapa 1 hecha.** Lo próximo es la **etapa 2** de `tasks.md` (permisos de caja), a la espera del "sí" de Horacio para arrancarla.
+- **Fase:** plan **aprobado** por Horacio. **Etapas 1 y 2 hechas.** Lo próximo es la **etapa 3** de `tasks.md` (servidor: abrir y ver el turno), a la espera del "sí" de Horacio para arrancarla.
 - **Etapa 1 — hecha (2026-11-11).** Esquema, migración, bandera, "Caja principal" y límites por plan.
-  - Commits: `51cc12412` (docs del plan), `e8316551f` (esquema + migración), `9b2985f7` (código), `14ce5874` (tests). Falta el commit de documentación de esta vuelta (este mismo commit).
+  - Commits: `51cc12412` (docs del plan), `e8316551f` (esquema + migración), `9b2985f7` (código), `14ce5874` (tests), `9ad1d77a` (docs).
   - Migración aplicada a la base real y a `lanzate_test`. Tienda de prueba: `lo-de-mauri` (`cmva86xjc001hbsj6uowcj0t2`).
   - Revisión de código: LISTO. Tests: LISTO (28 unitarios + 6 de base). Prueba manual aprobada por Horacio.
-  - **Hallazgos menores de esta etapa:** en `HALLAZGOS.md`, en esta misma carpeta — no se repiten acá. Incluye la decisión del usuario de no archivar las 5 cajas del relleno en tiendas cerradas.
   - **Aparte, fuera de cajas:** 3 dbtests de tiendas viejos (`branch-limits`, `data-and-services`, `branch-store.service`) fallan desde antes de esta etapa. Van en una rama aparte, `fix/stale-db-tests-stores`, avisando a Arturo.
-- **Pendiente con el usuario:** el "sí" para arrancar la etapa 2.
+- **Etapa 2 — hecha (2026-11-11).** Permisos de caja (`can_operate_cash_register`, `can_record_cash_movements`, `can_supervise_cash_registers`), con preajustes por rol, ocultos sin la bandera.
+  - Commits: `37e64742` (código), `6f4560f8` (tests). Falta el commit de documentación de esta vuelta (este mismo commit).
+  - Revisión de código: 2 vueltas — la 1 encontró un hallazgo **importante** (ensanchar `StoreEmployeePermissions` rompía `tsc` en 10 fixtures de employees/analytics/product-expiry), el implementador lo corrigió y la vuelta 2 confirmó LISTO. Tests: LISTO. Prueba manual aprobada por Horacio.
+  - **Hallazgos menores de ambas etapas:** en `HALLAZGOS.md`, en esta misma carpeta — no se repiten acá.
+- **Push:** todo lo de las etapas 1 y 2 pusheado a `refactor/sales-general` el 2026-11-11.
+- **Pendiente con el usuario:** el "sí" para arrancar la etapa 3 (Horacio pidió no arrancarla todavía después de este push).
 
 ## Cómo retomar
 
@@ -46,3 +50,5 @@ Este archivo se actualiza en cada paso. Si una IA nueva retoma, que lea esto pri
 | 2026-11-10 | Base de pruebas local armada (Supabase en Docker, `lanzate_test`, 100 migraciones aplicadas) |
 | 2026-11-10 | Plan aprobado por Horacio |
 | 2026-11-11 | Etapa 1 hecha: revisión de código y tests LISTO, prueba manual aprobada, commits `9b2985f7` (código) y `14ce5874` (tests). Se creó `HALLAZGOS.md` para registrar hallazgos menores de todas las etapas |
+| 2026-11-11 | Etapa 2 hecha: 1 hallazgo importante en la revisión (corregido), tests LISTO, prueba manual aprobada, commits `37e64742` (código) y `6f4560f8` (tests) |
+| 2026-11-11 | Etapas 1 y 2 pusheadas a `refactor/sales-general` |

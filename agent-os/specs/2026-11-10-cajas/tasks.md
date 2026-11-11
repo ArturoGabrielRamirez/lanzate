@@ -63,21 +63,21 @@ nueva traen su "Caja principal"; `bunx tsc --noEmit` sin errores nuevos; `bun li
 
 ## Etapa 2. Permisos de caja
 
-Estado: pendiente
+Estado: hecha (2026-11-11, `37e64742`+`6f4560f8`). Revisión de código: LISTO (2 vueltas, `reviews/stage-2-code-review-1.md` y `-2.md`); tests: LISTO (`reviews/stage-2-tests-1.md`); prueba manual aprobada por Horacio. Hallazgos menores en `HALLAZGOS.md`.
 
 **Depende de:** 1. **Avisar a Arturo antes** (permisos de empleados, diálogos de empleados).
 
 **Objetivo:** los tres permisos nuevos, con sus preajustes (P5 (a)), ocultos en los diálogos con la bandera apagada.
 
 **Tareas**
-- [ ] `features/employees/constants/employee-permissions.constants.ts`: `can_operate_cash_register` ("Operar caja"), `can_record_cash_movements` ("Movimientos de caja"), `can_supervise_cash_registers` ("Supervisar cajas"), y `CASH_PERMISSION_KEYS`.
-- [ ] `features/employees/constants/employee-defaults.constants.ts`: Encargado con los tres en `true`; Empleado con operar y movimientos en `true` y supervisar en `false` (P5 (a)). Actualizar el comentario del archivo.
-- [ ] `features/employees/types/employee.types.ts`: `StoreEmployeePermissions`, `InviteEmployeePayload`, `EditEmployeePayload` con las tres claves.
-- [ ] `features/employees/schemas/employee.schema.ts`: las tres claves en `employeeBaseSchema`.
-- [ ] `features/employees/data/insert-store-employee.data.ts`, `insert-store-invitation.data.ts` (las dos funciones), `update-store-employee.data.ts`, `get-employee-diff-snapshot.data.ts`, `services/invitation-acceptance.service.ts`: copiar las tres claves.
-- [ ] `features/stores/data/get-store-access-context.data.ts`: `EMPLOYEE_PERMISSIONS_SELECT`.
-- [ ] `features/employees/components/invite-employee-dialog.tsx` y `edit-employee-dialog.tsx`: ocultar `CASH_PERMISSION_KEYS` si `!isCashRegistersAvailable(storeId)`; los valores se mandan igual; "marcar todos" recorre solo las casillas visibles.
-- [ ] `features/global/constants/activity-diff-fields.constants.ts` y `messages/*.json` (`activityLog.fields`): las tres claves.
+- [x] `features/employees/constants/employee-permissions.constants.ts`: `can_operate_cash_register` ("Operar caja"), `can_record_cash_movements` ("Movimientos de caja"), `can_supervise_cash_registers` ("Supervisar cajas"), y `CASH_PERMISSION_KEYS`.
+- [x] `features/employees/constants/employee-defaults.constants.ts`: Encargado con los tres en `true`; Empleado con operar y movimientos en `true` y supervisar en `false` (P5 (a)). Actualizar el comentario del archivo.
+- [x] `features/employees/types/employee.types.ts`: `StoreEmployeePermissions`, `InviteEmployeePayload`, `EditEmployeePayload` con las tres claves.
+- [x] `features/employees/schemas/employee.schema.ts`: las tres claves en `employeeBaseSchema`.
+- [x] `features/employees/data/insert-store-employee.data.ts`, `insert-store-invitation.data.ts` (las dos funciones), `update-store-employee.data.ts`, `get-employee-diff-snapshot.data.ts`, `services/invitation-acceptance.service.ts`: copiar las tres claves.
+- [x] `features/stores/data/get-store-access-context.data.ts`: `EMPLOYEE_PERMISSIONS_SELECT`.
+- [x] `features/employees/components/invite-employee-dialog.tsx` y `edit-employee-dialog.tsx`: ocultar `CASH_PERMISSION_KEYS` si `!isCashRegistersAvailable(storeId)`; los valores se mandan igual; "marcar todos" recorre solo las casillas visibles.
+- [x] `features/global/constants/activity-diff-fields.constants.ts` y `messages/*.json` (`activityLog.fields`): las tres claves.
 
 **Criterio de terminado:** en una tienda de prueba, los diálogos muestran las tres casillas con los preajustes; en una
 tienda real, no se ven; editar un empleado sin tocar nada no cambia ningún permiso; tsc y lint limpios.
