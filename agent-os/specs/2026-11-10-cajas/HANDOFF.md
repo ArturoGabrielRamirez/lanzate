@@ -23,6 +23,8 @@ Este archivo se actualiza en cada paso. Si una IA nueva retoma, que lea esto pri
 - **Push:** `feature/v-checkout-counter` pusheada a origin el 2026-11-11 (primera vez).
 - **Integrado a `dev`:** PR #524 (`feature/v-checkout-counter` → `dev`) mergeado el 2026-11-11T14:57:59Z. Merge limpio, verificado: `git diff` entre la punta de la rama y `dev` después del merge, vacío. Las etapas 1 y 2 de cajas ya están en `dev`.
 - **Decidido (2026-11-11):** Horacio dio el "sí" para arrancar la etapa 3, en una rama nueva desde `dev`: `feature/cash-shift-open-and-view`. Las preguntas de `REPARTO.md` quedan sin resolver por ahora, a pedido de Horacio.
+- **Integrado a `dev`:** PR #525 (`feature/cash-shift-open-and-view` → `dev`) mergeado y aprobado manualmente por Horacio el 2026-11-11T18:18:06Z. Merge limpio, verificado. Bump `v0.106.1` (commit `5d4d345c0`) y tag `v0.106.1` pusheados a `origin/dev`. La etapa 3 de cajas ya está en `dev`.
+- **Pendiente:** el "sí" de Horacio para arrancar la etapa 4 (servidor: cerrar y movimientos), en una rama nueva desde `dev`.
 
 ## Cómo retomar
 
@@ -61,3 +63,4 @@ Este archivo se actualiza en cada paso. Si una IA nueva retoma, que lea esto pri
 | 2026-11-11 | `feature/v-checkout-counter` pusheada a origin por primera vez, con las etapas 1 y 2 de cajas |
 | 2026-11-11 | Horacio confirmó el "sí" para la etapa 3; rama nueva desde `dev`: `feature/cash-shift-open-and-view` |
 | 2026-11-11 | Etapa 3 hecha: revisión de código y tests LISTO, prueba manual aprobada (junto con las de 1 y 2), commits `e264e5c64` (código) y `6c2cac1d2` (tests) |
+| 2026-11-11 | PR #525 pusheado, aprobado manualmente y mergeado a `dev`; bump `v0.106.1` y tag pusheados |
