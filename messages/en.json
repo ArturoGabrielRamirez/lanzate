@@ -803,6 +803,19 @@
     }
   },
   "errors": {
+    "cashRegisters": {
+      "notAuthenticated": "You need to log in to continue",
+      "disabled": "This store doesn't have cash registers turned on.",
+      "forbidden": "You don't have permission to operate this register.",
+      "registerUnavailable": "This register isn't available.",
+      "registerInUse": "This register already has an open shift.",
+      "shiftAlreadyOpen": "You already have an open shift at this store.",
+      "openingReasonRequired": "The counted amount doesn't match the expected one: say why it's different.",
+      "amountInvalid": "Enter a valid amount, with up to two decimals.",
+      "reasonTooLong": "The reason can't be longer than 500 characters.",
+      "invalidReference": "Invalid reference.",
+      "busy": "There's a sale in progress on this register. Try again in a few seconds."
+    },
     "store": {
       "limitReached": {
         "free": "You have reached the maximum of 1 store for your FREE account. Upgrade to PRO for up to 3 stores.",
@@ -1041,6 +1054,11 @@
     }
   },
   "success": {
+    "cashRegisters": {
+      "shiftOpened": "Shift opened",
+      "registersFetched": "Registers fetched successfully",
+      "shiftFetched": "Shift fetched successfully"
+    },
     "store": {
       "created": "Store created successfully",
       "deleted": "Store deleted successfully",
@@ -6989,7 +7007,8 @@
       "EMPLOYEE_ACCEPTED": "Invitation accepted",
       "EMPLOYEE_CANCELLED": "Invitation cancelled",
       "EMPLOYEE_UPDATED": "Employee updated",
-      "EMPLOYEE_REMOVED": "Employee removed"
+      "EMPLOYEE_REMOVED": "Employee removed",
+      "CASH_SHIFT_OPENED": "Cash shift opened"
     },
     "details": {
       "orderCreatedViaPos": "Order created via POS",
@@ -7077,7 +7096,8 @@
       "MEDIA": "Media",
       "REVIEW": "Review",
       "ORDER": "Order",
-      "EMPLOYEE": "Employee"
+      "EMPLOYEE": "Employee",
+      "CASH_SHIFT": "Cash shift"
     }
   },
   "product": {

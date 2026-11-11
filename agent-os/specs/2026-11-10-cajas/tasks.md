@@ -95,26 +95,26 @@ tienda real, no se ven; editar un empleado sin tocar nada no cambia ningún perm
 
 ## Etapa 3. Servidor: abrir y ver el turno
 
-Estado: pendiente
+Estado: hecha (2026-11-11, `e264e5c64`+`6c2cac1d2`). Revisión de código: `LISTO` (`reviews/stage-3-code-review-1.md`); tests: `LISTO` (`reviews/stage-3-tests-1.md`); prueba manual aprobada por Horacio (junto con las de las etapas 1 y 2). Hallazgos menores acumulados en `HALLAZGOS.md`.
 
 **Depende de:** 2. **Base de pruebas:** la local de `feature-pipeline.md` §4 (`lanzate_test` en `127.0.0.1:54322`), con la migración de la etapa 1 ya aplicada (T28 del spec). Si `test:db` no conecta, el implementador devuelve `BLOQUEADO` pidiendo `start-test-db.ps1` (§5), sin usar otra base.
 
 **Objetivo:** las reglas de 4.0, 4.3 y 4.4 como acciones probadas, sin pantalla todavía.
 
 **Tareas**
-- [ ] Antes de empezar: `TEST_DATABASE_URL="postgresql://postgres:postgres@127.0.0.1:54322/lanzate_test" bun run test:db cash-registers` corre el `dbtest` de la etapa 1 contra la base de pruebas, y sigue pasando.
-- [ ] `features/cash-registers/data/cash-locks.data.ts`: los bloqueos de 4.0, con el JSDoc de la regla y de la tabla de caminos. Una línea en el JSDoc de `features/stores/data/lock-branches-for-stock.data.ts` que remite acá.
-- [ ] `features/cash-registers/data/ensure-main-cash-register.data.ts` (de la etapa 1): reemplazar el SQL en línea de la tienda y del advisory por `lockStoreForCashData` y `lockBranchCashRegistersAdvisoryData`, sacar el `TODO(stage 3)` y, si sigue abriendo su propia transacción, usar `SET LOCAL lock_timeout = '10s'` y `STOCK_TRANSACTION_OPTIONS` (4.0). Ver `reviews/stage-1-code-review-1.md`, hallazgos 2 y 3.
-- [ ] `services/get-cash-actor-context.service.ts`.
-- [ ] `data/get-shift-money-lines.data.ts` y `utils/compute-shift-expected.ts` (puro, por método, con MP verificado y no verificado).
-- [ ] `utils/apply-blind-visibility.ts` (puro; Q1: dueño y supervisor siempre con sumas).
-- [ ] `schemas/open-cash-shift.schema.ts`.
-- [ ] `services/open-cash-shift.service.ts` + `actions/open-cash-shift.action.ts` (4.3, con la relectura del empleado y el modo leído con `getStoreCashSettingsData(tx)` **después** de la tienda, nunca en la acción).
-- [ ] `data/get-cash-shift-summary.data.ts` + `actions/get-my-cash-shift.action.ts` (4.4).
-- [ ] `data/list-openable-registers.data.ts` + `actions/list-openable-registers.action.ts`.
-- [ ] `services/notify-cash-event.service.ts` (por ahora solo `fireLog`).
-- [ ] `features/cash-registers/constants/messages.ts` (`errors.cashRegisters.*`) y `messages/*.json`.
-- [ ] `features/global/constants/activity-log.constants.ts`: `CASH_SHIFT_OPENED`; entidad `CASH_SHIFT`. **Avisar a Arturo.**
+- [x] Antes de empezar: `TEST_DATABASE_URL="postgresql://postgres:postgres@127.0.0.1:54322/lanzate_test" bun run test:db cash-registers` corre el `dbtest` de la etapa 1 contra la base de pruebas, y sigue pasando.
+- [x] `features/cash-registers/data/cash-locks.data.ts`: los bloqueos de 4.0, con el JSDoc de la regla y de la tabla de caminos. Una línea en el JSDoc de `features/stores/data/lock-branches-for-stock.data.ts` que remite acá.
+- [x] `features/cash-registers/data/ensure-main-cash-register.data.ts` (de la etapa 1): reemplazar el SQL en línea de la tienda y del advisory por `lockStoreForCashData` y `lockBranchCashRegistersAdvisoryData`, sacar el `TODO(stage 3)` y, si sigue abriendo su propia transacción, usar `SET LOCAL lock_timeout = '10s'` y `STOCK_TRANSACTION_OPTIONS` (4.0). Ver `reviews/stage-1-code-review-1.md`, hallazgos 2 y 3.
+- [x] `services/get-cash-actor-context.service.ts`.
+- [x] `data/get-shift-money-lines.data.ts` y `utils/compute-shift-expected.ts` (puro, por método, con MP verificado y no verificado).
+- [x] `utils/apply-blind-visibility.ts` (puro; Q1: dueño y supervisor siempre con sumas).
+- [x] `schemas/open-cash-shift.schema.ts`.
+- [x] `services/open-cash-shift.service.ts` + `actions/open-cash-shift.action.ts` (4.3, con la relectura del empleado y el modo leído con `getStoreCashSettingsData(tx)` **después** de la tienda, nunca en la acción).
+- [x] `data/get-cash-shift-summary.data.ts` + `actions/get-my-cash-shift.action.ts` (4.4).
+- [x] `data/list-openable-registers.data.ts` + `actions/list-openable-registers.action.ts`.
+- [x] `services/notify-cash-event.service.ts` (por ahora solo `fireLog`).
+- [x] `features/cash-registers/constants/messages.ts` (`errors.cashRegisters.*`) y `messages/*.json`.
+- [x] `features/global/constants/activity-log.constants.ts`: `CASH_SHIFT_OPENED`; entidad `CASH_SHIFT`. **Avisar a Arturo.**
 
 **Criterio de terminado:** 4.3 y 4.4 se cumplen, incluidos los errores y la bandera; los `dbtest` de las etapas 1 y 3 corren contra la base de pruebas y pasan; tsc y lint limpios.
 

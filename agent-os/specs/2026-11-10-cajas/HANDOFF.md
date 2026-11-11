@@ -5,20 +5,24 @@ Este archivo se actualiza en cada paso. Si una IA nueva retoma, que lea esto pri
 ## Estado actual
 
 - **Fecha:** 2026-11-11.
-- **Fase:** plan **aprobado** por Horacio. **Etapas 1 y 2 hechas.** Lo próximo es la **etapa 3** de `tasks.md` (servidor: abrir y ver el turno), a la espera del "sí" de Horacio para arrancarla.
+- **Fase:** plan **aprobado** por Horacio. **Etapas 1, 2 y 3 hechas.** Lo próximo es la **etapa 4** de `tasks.md` (servidor: cerrar y movimientos), a la espera del "sí" de Horacio para arrancarla.
 - **Etapa 1 — hecha (2026-11-11).** Esquema, migración, bandera, "Caja principal" y límites por plan.
   - Commits: `51cc12412` (docs del plan), `e8316551f` (esquema + migración), `9b2985f7` (código), `14ce5874` (tests), `9ad1d77a` (docs).
   - Migración aplicada a la base real y a `lanzate_test`. Tienda de prueba: `lo-de-mauri` (`cmva86xjc001hbsj6uowcj0t2`).
   - Revisión de código: LISTO. Tests: LISTO (28 unitarios + 6 de base). Prueba manual aprobada por Horacio.
   - **Aparte, fuera de cajas:** 3 dbtests de tiendas viejos (`branch-limits`, `data-and-services`, `branch-store.service`) fallan desde antes de esta etapa. Van en una rama aparte, `fix/stale-db-tests-stores`, avisando a Arturo.
 - **Etapa 2 — hecha (2026-11-11).** Permisos de caja (`can_operate_cash_register`, `can_record_cash_movements`, `can_supervise_cash_registers`), con preajustes por rol, ocultos sin la bandera.
-  - Commits: `37e64742` (código), `6f4560f8` (tests). Falta el commit de documentación de esta vuelta (este mismo commit).
+  - Commits: `37e64742` (código), `6f4560f8` (tests), `449dd53fe` (docs).
   - Revisión de código: 2 vueltas — la 1 encontró un hallazgo **importante** (ensanchar `StoreEmployeePermissions` rompía `tsc` en 10 fixtures de employees/analytics/product-expiry), el implementador lo corrigió y la vuelta 2 confirmó LISTO. Tests: LISTO. Prueba manual aprobada por Horacio.
-  - **Hallazgos menores de ambas etapas:** en `HALLAZGOS.md`, en esta misma carpeta — no se repiten acá.
+- **Etapa 3 — hecha (2026-11-11).** Servidor: abrir y ver el turno (spec 4.0, 4.3 y 4.4): bloqueos en orden, apertura de turno con el monto heredado del cierre anterior, resumen del turno propio con cierre ciego, listado de cajas abribles, P2002 del índice de un turno por persona traducido a error legible.
+  - Rama: `feature/cash-shift-open-and-view`, creada desde `dev` (con las etapas 1 y 2 ya integradas por el PR #524).
+  - Commits: `e264e5c64` (código), `6c2cac1d2` (tests). Falta el commit de documentación de esta vuelta (este mismo commit).
+  - Revisión de código: LISTO, 1 vuelta (`reviews/stage-3-code-review-1.md`). Hallazgo menor: `features/global/utils/action-wrapper.ts` es zona compartida con Arturo y no estaba en `spec.md` §11.1 — corregido en la doc; **falta avisarle a Arturo** por ese archivo y por `activity-log.constants.ts` (agrega `CASH_SHIFT_OPENED`). Tests: LISTO (`reviews/stage-3-tests-1.md`, 90/90 unitarios + 18/18 contra la base de pruebas local). Prueba manual aprobada por Horacio, junto con las de las etapas 1 y 2 (confirmó que las casillas de caja solo aparecen en `lo-de-mauri`, no en tiendas reales).
+  - **Hallazgos menores de las tres etapas:** en `HALLAZGOS.md`, en esta misma carpeta — no se repiten acá.
 - **Rama real: `feature/v-checkout-counter`, no `refactor/sales-general`.** Esta sección decía antes "rama `refactor/sales-general`, sin push" — era un error: el checkout de la máquina de Horacio tenía (y tiene) `feature/v-checkout-counter` activa desde antes de que empezara cajas, y los 7 commits de cajas (`51cc12412` a `449dd53fe`) quedaron arriba de esa rama, no de `refactor/sales-general`. `feature/v-checkout-counter` tiene, además de cajas, otros 45 commits ajenos (PRs ya mergeados de otro trabajo: variantes, auditoría de sucursal implícita, etc.) por encima de `refactor/sales-general`. Nunca se había pusheado antes. **Decisión del usuario (2026-11-11):** pushearla tal cual, con todo ese historial incluido, en vez de mover los commits de cajas a otra rama.
 - **Push:** `feature/v-checkout-counter` pusheada a origin el 2026-11-11 (primera vez).
 - **Integrado a `dev`:** PR #524 (`feature/v-checkout-counter` → `dev`) mergeado el 2026-11-11T14:57:59Z. Merge limpio, verificado: `git diff` entre la punta de la rama y `dev` después del merge, vacío. Las etapas 1 y 2 de cajas ya están en `dev`.
-- **Pendiente con el usuario:** el "sí" para arrancar la etapa 3, y en qué rama (con `feature/v-checkout-counter` ya mergeada a `dev`, conviene decidir si la etapa 3 arranca una rama nueva desde `dev` o sigue sobre la misma).
+- **Decidido (2026-11-11):** Horacio dio el "sí" para arrancar la etapa 3, en una rama nueva desde `dev`: `feature/cash-shift-open-and-view`. Las preguntas de `REPARTO.md` quedan sin resolver por ahora, a pedido de Horacio.
 
 ## Cómo retomar
 
@@ -55,3 +59,5 @@ Este archivo se actualiza en cada paso. Si una IA nueva retoma, que lea esto pri
 | 2026-11-11 | Etapa 2 hecha: 1 hallazgo importante en la revisión (corregido), tests LISTO, prueba manual aprobada, commits `37e64742` (código) y `6f4560f8` (tests) |
 | 2026-11-11 | Se detectó que el trabajo está commiteado sobre `feature/v-checkout-counter` (nunca pusheada), no sobre `refactor/sales-general`. Horacio decidió pushear esa rama tal cual |
 | 2026-11-11 | `feature/v-checkout-counter` pusheada a origin por primera vez, con las etapas 1 y 2 de cajas |
+| 2026-11-11 | Horacio confirmó el "sí" para la etapa 3; rama nueva desde `dev`: `feature/cash-shift-open-and-view` |
+| 2026-11-11 | Etapa 3 hecha: revisión de código y tests LISTO, prueba manual aprobada (junto con las de 1 y 2), commits `e264e5c64` (código) y `6c2cac1d2` (tests) |

@@ -17,6 +17,20 @@ Formato de cada entrada:
 
 ---
 
+## 2026-11-11 · etapa 3 · menor · `agent-os/specs/2026-11-10-cajas/spec.md` §11.1
+
+**Qué:** la tabla "Archivos de zonas de Arturo que se tocan" no listaba `features/global/utils/action-wrapper.ts`.
+Esta etapa le agregó una rama nueva (traduce el `P2002` de `cash_shifts_one_open_per_user_idx` a
+`CASH_SHIFT_ALREADY_OPEN`, spec §3.4). Es zona compartida real: el archivo normaliza errores de Prisma para toda la
+app (no es POS ni tienda pública), y ya tiene ramas de otras features (`PRODUCT_ERROR_MESSAGES.VARIANT_SKU_EXISTS`,
+etc.) — dos personas agregando una rama `if` a la vez en la misma función es un punto de conflicto real al mergear.
+**Por qué no bloquea:** el cambio en sí es aditivo y de bajo riesgo (una rama `if` más, mismo patrón que las
+existentes); se confirmó que `isUniqueViolationOn` compara por columnas reales de la restricción, no por nombre de
+índice, así que no puede confundirse con otra. Solo falta la fila en la tabla del plan.
+**Estado:** resuelto — fila agregada a `spec.md` §11.1 en esta revisión. Falta avisarle a Arturo (lo hace el
+coordinador, junto con `activity-log.constants.ts`).
+**Fuente:** `reviews/stage-3-code-review-1.md`.
+
 ## 2026-11-11 · etapa 2 · menor · `features/stores/data/get-store-access-context.data.ts:53,59`
 
 **Qué:** `bunx eslint` marca `'_' is assigned a value but never used` en los dos `const { employees: _, ...storeData } = store;` (el patrón para descartar `employees` del objeto). No lo tocó esta etapa; solo cambió `EMPLOYEE_PERMISSIONS_SELECT` más arriba en el mismo archivo.
@@ -65,16 +79,16 @@ más por operación mientras la bandera esté apagada.
 **Qué:** bloquea la tienda pero no mira `deleted_at`: para una sucursal activa de una tienda cerrada, crearía la
 caja. Hoy no pasa porque todas ya tienen caja y los llamadores pasan por un guard que rechaza tiendas cerradas.
 **Por qué no bloquea:** no tiene llamador real todavía.
-**Estado:** aceptado así por ahora. Se suma a la tarea de la etapa 3 (reemplazar los bloqueos en línea).
-**Fuente:** `reviews/stage-1-code-review-1.md`, hallazgo 4.
+**Estado:** resuelto en la etapa 3 — ahora lee `store.deletedAt` bajo el `lockStoreForCashData` y sale con `false` si está cerrada.
+**Fuente:** `reviews/stage-1-code-review-1.md`, hallazgo 4; `reviews/stage-3-code-review-1.md`.
 
 ## 2026-11-10 · etapa 1 · menor · `ensure-main-cash-register.data.ts:35-37`
 
 **Qué:** cuando no recibe `tx`, abre su propia transacción sin `SET LOCAL lock_timeout = '10s'` ni
 `STOCK_TRANSACTION_OPTIONS`, que la regla de bloqueos (4.0 del spec) pide para toda transacción de cajas.
 **Por qué no bloquea:** todavía no hay llamadores que abran su propia transacción (recién etapas 3 y 6).
-**Estado:** aceptado así. Se resuelve en la etapa 3, misma tarea que el hallazgo anterior.
-**Fuente:** `reviews/stage-1-code-review-1.md`, hallazgo 3.
+**Estado:** resuelto en la etapa 3 — la transacción propia ahora usa `SET LOCAL lock_timeout = '10s'` y `STOCK_TRANSACTION_OPTIONS`.
+**Fuente:** `reviews/stage-1-code-review-1.md`, hallazgo 3; `reviews/stage-3-code-review-1.md`.
 
 ## 2026-11-10 · etapa 1 · menor · `ensure-main-cash-register.data.ts:25-26,39,48`
 
@@ -82,8 +96,8 @@ caja. Hoy no pasa porque todas ya tienen caja y los llamadores pasan por un guar
 `lockStoreForCashData` / `lockBranchCashRegistersAdvisoryData`.
 **Por qué no bloquea:** esas funciones todavía no existen (se crean en `cash-locks.data.ts` de la etapa 3); el SQL
 en línea ya sigue la regla de 4.0.
-**Estado:** aceptado así. Se resuelve en la etapa 3.
-**Fuente:** `reviews/stage-1-code-review-1.md`, hallazgo 2.
+**Estado:** resuelto en la etapa 3 — ahora usa `lockStoreForCashData` y `lockBranchCashRegistersAdvisoryData` de `cash-locks.data.ts`, sin SQL en línea.
+**Fuente:** `reviews/stage-1-code-review-1.md`, hallazgo 2; `reviews/stage-3-code-review-1.md`.
 
 ## 2026-11-10 · etapa 1 · menor · relleno de la migración (tiendas cerradas)
 
