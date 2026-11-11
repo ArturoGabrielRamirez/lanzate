@@ -13,8 +13,12 @@ export const CASH_REGISTERS_ERROR_MESSAGES = {
   FORBIDDEN: 'errors.cashRegisters.forbidden',
   /** The register isn't active, isn't of this branch/store, or is blocked by the plan. */
   REGISTER_UNAVAILABLE: 'errors.cashRegisters.registerUnavailable',
-  /** Another shift is already open on this register. */
+  /** Another shift is already open on this register, picked to open a new one (§4.3). */
   REGISTER_IN_USE: 'errors.cashRegisters.registerInUse',
+  /** "Retirar efectivo" on a register that already has an open shift (§4.17). */
+  WITHDRAWAL_REGISTER_IN_USE: 'errors.cashRegisters.withdrawalRegisterInUse',
+  /** "Aportar efectivo" on a register that already has an open shift (§4.17). */
+  CONTRIBUTION_REGISTER_IN_USE: 'errors.cashRegisters.contributionRegisterInUse',
   /** This person already has an open shift at this store (one per person per store, Q4). */
   SHIFT_ALREADY_OPEN: 'errors.cashRegisters.shiftAlreadyOpen',
   /** The opening count differs from the expected and no reason was given. */
@@ -50,6 +54,36 @@ export const CASH_REGISTERS_ERROR_MESSAGES = {
   MOVEMENT_ALREADY_VOIDED: 'errors.cashRegisters.movementAlreadyVoided',
   /** `CLOSING_WITHDRAWAL`, or a between-shifts movement (stage 5) — never voidable (§4.7). */
   MOVEMENT_NOT_VOIDABLE: 'errors.cashRegisters.movementNotVoidable',
+  /**
+   * The release flag (§4.18) rejects a write for a store outside it: settings
+   * with `mode ≠ DISABLED`, creating/renaming/archiving a register, opening a
+   * shift (already `DISABLED`-gated above, but this key covers the paths that
+   * check the flag directly instead of through the mode), "Retirar efectivo",
+   * "Aportar efectivo" (§4.1, §4.2, §4.17).
+   */
+  NOT_AVAILABLE: 'errors.cashRegisters.notAvailable',
+  /** Yup shape: `mode` isn't one of `CashRegisterMode` (§4.1). */
+  MODE_INVALID: 'errors.cashRegisters.modeInvalid',
+  /** Settings save moving to `DISABLED` with `OPEN` shifts at the store (§4.1, S6). */
+  SETTINGS_OPEN_SHIFTS: 'errors.cashRegisters.settingsOpenShifts',
+  /** Yup shape: a register's `name` isn't 1-60 characters (§4.2). */
+  REGISTER_NAME_INVALID: 'errors.cashRegisters.registerNameInvalid',
+  /** Another active register of the same branch already has this name (§4.2, §3.4). */
+  REGISTER_NAME_TAKEN: 'errors.cashRegisters.nameTaken',
+  /** `ACCOUNT_LIMITS[...].cashRegistersPerBranch` reached, creating a register (§4.2). */
+  REGISTER_LIMIT_REACHED_FREE: 'errors.cashRegisters.limitReached.free',
+  REGISTER_LIMIT_REACHED_PRO: 'errors.cashRegisters.limitReached.pro',
+  REGISTER_LIMIT_REACHED_EXCEEDED: 'errors.cashRegisters.limitReached.exceeded',
+  /** Archiving a register that has an open shift (§4.2, S7). */
+  REGISTER_HAS_OPEN_SHIFT: 'errors.cashRegisters.registerHasOpenShift',
+  /** Archiving a register whose `lastClosedCash > 0` — withdraw it first (§4.2, S7). */
+  REGISTER_HAS_CASH: 'errors.cashRegisters.registerHasCash',
+  /** Archiving a register with `PENDING` supplier payments (§4.2, S7). */
+  REGISTER_HAS_SUPPLIER_PAYMENTS: 'errors.cashRegisters.registerHasSupplierPayments',
+  /** Archiving a branch's last active register (§4.2, T21). */
+  REGISTER_LAST: 'errors.cashRegisters.registerLast',
+  /** "Retirar efectivo" for more than `CashRegister.lastClosedCash` (§4.17). */
+  WITHDRAWAL_EXCEEDS_AVAILABLE_CASH: 'errors.cashRegisters.withdrawalExceedsAvailableCash',
 } as const;
 
 export const CASH_REGISTERS_SUCCESS_MESSAGES = {
@@ -61,4 +95,10 @@ export const CASH_REGISTERS_SUCCESS_MESSAGES = {
   MOVEMENT_CREATED: 'success.cashRegisters.movementCreated',
   MOVEMENT_VOIDED: 'success.cashRegisters.movementVoided',
   SUPPLIER_NAMES_FETCHED: 'success.cashRegisters.supplierNamesFetched',
+  SETTINGS_UPDATED: 'success.cashRegisters.settingsUpdated',
+  REGISTER_CREATED: 'success.cashRegisters.registerCreated',
+  REGISTER_RENAMED: 'success.cashRegisters.registerRenamed',
+  REGISTER_ARCHIVED: 'success.cashRegisters.registerArchived',
+  CASH_WITHDRAWN: 'success.cashRegisters.cashWithdrawn',
+  CASH_CONTRIBUTED: 'success.cashRegisters.cashContributed',
 } as const;

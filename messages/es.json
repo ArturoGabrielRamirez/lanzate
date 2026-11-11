@@ -813,6 +813,8 @@
       "forbidden": "No tenés permiso para operar esta caja.",
       "registerUnavailable": "Esta caja no está disponible.",
       "registerInUse": "Esta caja ya tiene un turno abierto.",
+      "withdrawalRegisterInUse": "Cerrá el turno y retirá al cerrar.",
+      "contributionRegisterInUse": "Hay un turno abierto en esta caja: registrá el ingreso en ese turno.",
       "shiftAlreadyOpen": "Ya tenés un turno abierto en esta tienda.",
       "openingReasonRequired": "El monto contado no coincide con el esperado: contá el motivo de la diferencia.",
       "amountInvalid": "Ingresá un monto válido, con hasta dos decimales.",
@@ -828,7 +830,22 @@
       "supplierNameRequired": "Ingresá el nombre del proveedor.",
       "movementNotFound": "No se encontró el movimiento.",
       "movementAlreadyVoided": "Este movimiento ya está anulado.",
-      "movementNotVoidable": "Este movimiento no se puede anular."
+      "movementNotVoidable": "Este movimiento no se puede anular.",
+      "notAvailable": "Las cajas todavía no están disponibles para esta tienda.",
+      "modeInvalid": "Elegí un modo de cajas válido.",
+      "settingsOpenShifts": "Hay turnos abiertos en esta tienda: cerralos antes de pasar a \"Sin cajas\".",
+      "registerNameInvalid": "Ingresá un nombre de 1 a 60 caracteres.",
+      "nameTaken": "Ya existe una caja con ese nombre en esta sucursal. Elegí uno diferente.",
+      "limitReached": {
+        "free": "Alcanzaste el límite de 1 caja activa por sucursal para tu cuenta GRATUITA. Actualizá a PRO para hasta 5 cajas por sucursal.",
+        "pro": "Alcanzaste el límite de 5 cajas activas por sucursal para tu cuenta PRO. Actualizá a ENTERPRISE para hasta 20 cajas por sucursal.",
+        "exceeded": "Alcanzaste el límite de cajas por sucursal de tu plan."
+      },
+      "registerHasOpenShift": "Esta caja tiene un turno abierto: cerralo antes de archivarla.",
+      "registerHasCash": "Esta caja tiene {amount}. Retiralo con \"Retirar efectivo\" antes de archivarla.",
+      "registerHasSupplierPayments": "Resolvé o cancelá los pagos pendientes a proveedor de esta caja antes de archivarla.",
+      "registerLast": "No podés archivar la última caja activa de esta sucursal.",
+      "withdrawalExceedsAvailableCash": "El retiro no puede superar el efectivo que quedó en la caja."
     },
     "store": {
       "limitReached": {
@@ -1076,7 +1093,13 @@
       "shiftClosed": "Turno cerrado",
       "movementCreated": "Movimiento registrado",
       "movementVoided": "Movimiento anulado",
-      "supplierNamesFetched": "Proveedores obtenidos"
+      "supplierNamesFetched": "Proveedores obtenidos",
+      "settingsUpdated": "Ajustes de caja actualizados",
+      "registerCreated": "Caja creada",
+      "registerRenamed": "Caja renombrada",
+      "registerArchived": "Caja archivada",
+      "cashWithdrawn": "Efectivo retirado",
+      "cashContributed": "Efectivo aportado"
     },
     "store": {
       "created": "Tienda creada exitosamente",
