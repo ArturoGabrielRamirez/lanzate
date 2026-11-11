@@ -272,6 +272,8 @@ enum NotificationType {
   ORDER_OFFLINE_WARNINGS
   // A POS QR MercadoPago payment was approved but no sale was ever created from it (block 1, audit C3)
   ORPHAN_POS_PAYMENT
+  // Cash registers: one type, the event in payload.kind (decision T8)
+  CASH_REGISTER_ALERT
 }
 
 model User {
@@ -536,6 +538,12 @@ model Store {
   notifications    Notification[]
   alertDismissals  StoreAlertDismissal[]
   attributeDefinitions StoreAttributeDefinition[]
+  cashSettings         StoreCashSettings?
+  cashRegisters        CashRegister[]
+  cashShifts           CashShift[]
+  cashMovements        CashMovement[]
+  cashSupplierPayments CashSupplierPayment[]
+  storeExpenses        StoreExpense[]
 
   @@index([subdomain])
   @@index([ownerId])
@@ -579,6 +587,9 @@ model Branch {
   inventoryMovements InventoryMovement[]    @relation("inventory_movement_branch")
   paymentMethods     BranchPaymentMethod[]
   productBatches     ProductBatch[]
+  cashRegisters      CashRegister[]
+  cashShifts         CashShift[]
+  storeExpenses      StoreExpense[]
 
   @@index([storeId])
   @@index([storeId, deletedAt])
@@ -1494,6 +1505,11 @@ model OrderPayment {
   mpStatus            String? @map("mp_status")
   mpStatusDetail      String? @map("mp_status_detail")
 
+  // The shift of whoever charged it at the counter (cash registers §5); null =
+  // "sin caja" (no shift, cash registers off, or it arrived only through a
+  // Mercado Pago webhook)
+  cashShiftId String? @map("cash_shift_id")
+
   // Timestamps
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -1502,11 +1518,13 @@ model OrderPayment {
   order         Order                      @relation(fields: [orderId], references: [id], onDelete: Cascade)
   refunds       OrderRefund[]
   webhookEvents OrderPaymentWebhookEvent[]
+  cashShift     CashShift?                 @relation(fields: [cashShiftId], references: [id], onDelete: SetNull)
 
   @@index([orderId])
   @@index([mpMerchantOrderId])
   @@index([mpExternalReference])
   @@index([mpPreferenceId])
+  @@index([cashShiftId])
   @@map("order_payments")
 }
 
@@ -1530,6 +1548,11 @@ model OrderRefund {
   mpRefundId     String? @unique @map("mp_refund_id")
   idempotencyKey String? @unique @map("idempotency_key")
 
+  // Local refunds only (cash registers §6): where the money came from, and the
+  // shift it came out of
+  cashSource  RefundCashSource? @map("cash_source")
+  cashShiftId String?           @map("cash_shift_id")
+
   // Timestamps
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -1539,9 +1562,11 @@ model OrderRefund {
   payment            OrderPayment?       @relation(fields: [orderPaymentId], references: [id], onDelete: SetNull)
   inventoryMovements InventoryMovement[] @relation("inventory_movement_order_refund")
   items              OrderRefundItem[]
+  cashShift          CashShift?          @relation(fields: [cashShiftId], references: [id], onDelete: SetNull)
 
   @@index([orderId])
   @@index([orderPaymentId])
+  @@index([cashShiftId])
   @@map("order_refunds")
 }
 
@@ -1750,6 +1775,10 @@ model StoreEmployee {
   can_manage_branches  Boolean @default(false)
   can_manage_store              Boolean @default(false)
   can_manage_promotions         Boolean @default(false)
+  // Cash registers (agent-os/specs/2026-11-10-cajas)
+  can_operate_cash_register     Boolean @default(true) // Operar caja (on for a new employee)
+  can_record_cash_movements     Boolean @default(true) // Movimientos de caja (R2)
+  can_supervise_cash_registers  Boolean @default(false) // Supervisar cajas: off (EMPLOYEE preset); the MANAGER preset turns it on
 
   // Status and HR fields
   is_active  Boolean   @default(true)
@@ -1798,6 +1827,10 @@ model StoreInvitation {
   can_manage_branches           Boolean @default(false)
   can_manage_store              Boolean @default(false)
   can_manage_promotions         Boolean @default(false)
+  // Cash registers: same columns and defaults as StoreEmployee
+  can_operate_cash_register     Boolean @default(true)
+  can_record_cash_movements     Boolean @default(true)
+  can_supervise_cash_registers  Boolean @default(false)
 
   // Timestamps
   createdAt DateTime @default(now()) @map("created_at")
@@ -2220,4 +2253,362 @@ model PublicRateLimit {
   @@id([scope, keyHash, windowStart])
   @@index([windowStart])
   @@map("public_rate_limits")
+}
+
+// ---------------------------------------------------------------------------
+// Cash registers (agent-os/specs/2026-11-10-cajas/spec.md §3). Amounts in the
+// new tables are Decimal(14, 2): a shift has no automatic close and its totals
+// can exceed ORDER_MAX_TOTAL. User id columns have no foreign key, like
+// Order.createdByUserId.
+// ---------------------------------------------------------------------------
+
+// Cash register mode per store (requirements §2)
+enum CashRegisterMode {
+  DISABLED // "Sin cajas": the POS works as before; every payment is "sin caja"
+  OPTIONAL // a shift can be opened; without one the POS warns but sells
+  REQUIRED // without an open shift only the owner sells (R5)
+}
+
+enum CashShiftStatus {
+  OPEN
+  CLOSED
+  // An offline opening that lost against another one (stage 19, P2). It never
+  // occupies the register and never counts as "the person's open shift".
+  CONFLICT
+}
+
+enum CashShiftCloseKind {
+  COUNTED // closed with a count (by its cashier, the owner or a supervisor)
+  AUTO_EMPLOYEE_DEACTIVATED // the employee was removed or left the store (§10)
+  AUTO_PERMISSION_REMOVED // "Operar caja" was taken away (S8)
+  AUTO_STORE_CLOSED // the store was force-closed by the abandoned-store cron
+}
+
+enum CashMovementType {
+  INCOME
+  EXPENSE
+}
+
+// Fixed list (requirements §8). Which ones are valid per type, and which count
+// as an expense in the "resultado", lives in features/cash-registers/constants.
+enum CashMovementCategory {
+  SUPPLIER_PAYMENT // Pago a proveedor (expense)
+  STORE_EXPENSE // Gastos del local (expense)
+  SALARY_ADVANCE // Adelanto de sueldo (expense)
+  OWNER_WITHDRAWAL // Retiro del dueño (expense, not in the result)
+  CLOSING_WITHDRAWAL // Retiro de cierre (expense, only written by the close)
+  OTHER_EXPENSE // Otro (expense)
+  CHANGE_FUND // Ingreso de cambio (income)
+  OWNER_CONTRIBUTION // Aporte del dueño (income)
+  SUPPLIER_REFUND // Devolución de proveedor (income)
+  OTHER_INCOME // Otro (income)
+}
+
+// Why a closed shift got a later adjustment (requirements §7)
+enum CashShiftAdjustmentKind {
+  PAYMENT_METHOD_CHANGED
+  PAYMENT_VOIDED
+  LATE_OFFLINE_SALE
+  MP_REVERSAL // refund or chargeback through Mercado Pago
+  MOVEMENT_VOIDED
+  // No "late MP QR confirmation": the POS verifies the QR before the sale (P6, removed)
+}
+
+enum SupplierPaymentStatus {
+  PENDING
+  PAID
+  CANCELLED
+}
+
+// Where a local refund's money came from (requirements §6, fixes M20)
+enum RefundCashSource {
+  CASH_DRAWER // out of the refunder's open shift ("sin caja" for the owner without one)
+  OUTSIDE_DRAWER // transfer or another medium outside the drawer
+}
+
+/// Per-store cash settings. No row = defaults (DISABLED, tolerance 0, blind on,
+/// no large-expense alert): read without writing, unlike getCheckoutSettingsData.
+model StoreCashSettings {
+  id      String @id @default(cuid())
+  storeId String @unique @map("store_id")
+
+  mode                  CashRegisterMode @default(DISABLED)
+  // Difference accepted without a reason or an alert (requirements §9)
+  closeTolerance        Decimal          @default(0) @map("close_tolerance") @db.Decimal(14, 2)
+  blindClose            Boolean          @default(true) @map("blind_close")
+  // An expense movement at or above this notifies the owner (R8); null = off
+  largeExpenseThreshold Decimal?         @map("large_expense_threshold") @db.Decimal(14, 2)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@map("store_cash_settings")
+}
+
+/// A physical drawer inside a branch. Never hard-deleted: archived.
+model CashRegister {
+  id       String @id @default(cuid())
+  storeId  String @map("store_id")
+  branchId String @map("branch_id")
+  // "Caja principal" for the one created with the branch; just a name, there
+  // is no "main" flag (hallazgo 14 of review 2)
+  name     String
+
+  // Cash left inside at the last close (the expected when it closed without a
+  // count), minus any "Retirar efectivo" since (Q2). The next opening shows it
+  // ("En el cierre anterior quedaron $X").
+  lastClosedCash Decimal   @default(0) @map("last_closed_cash") @db.Decimal(14, 2)
+  // Archived (same convention as Branch.deletedAt / Store.deletedAt)
+  deletedAt      DateTime? @map("deleted_at")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  store            Store                 @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  branch           Branch                @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  shifts           CashShift[]
+  movements        CashMovement[]
+  supplierPayments CashSupplierPayment[]
+
+  @@index([storeId])
+  @@index([branchId, deletedAt])
+  @@map("cash_registers")
+}
+
+/// One person's shift on one register, from opening to closing. A closed shift
+/// is never rewritten (§7): later changes go to CashShiftAdjustment and
+/// CashShiftCountCorrection.
+model CashShift {
+  id         String          @id @default(cuid())
+  storeId    String          @map("store_id")
+  branchId   String          @map("branch_id")
+  registerId String          @map("register_id")
+  status     CashShiftStatus @default(OPEN)
+
+  openedByUserId String   @map("opened_by_user_id")
+  // Device time for an offline opening (stage 19), server time otherwise
+  openedAt       DateTime @default(now()) @map("opened_at")
+
+  // Opening: what the register said it had, what this person counted
+  openingExpectedCash     Decimal @map("opening_expected_cash") @db.Decimal(14, 2)
+  openingCountedCash      Decimal @map("opening_counted_cash") @db.Decimal(14, 2)
+  openingDifferenceReason String? @map("opening_difference_reason") @db.Text
+  // The last shift closed on this register ("pase de caja"): its cashier sees the difference
+  previousShiftId         String? @map("previous_shift_id")
+
+  // Blind close: the first count and when the expected was shown to the cashier.
+  // Movements recorded after this moment are flagged recordedAfterReveal. The
+  // shift detail shows the first count when it differs from the final one.
+  revealedCountedCash Decimal?  @map("revealed_counted_cash") @db.Decimal(14, 2)
+  expectedRevealedAt  DateTime? @map("expected_revealed_at")
+
+  // Close, frozen as it happened
+  closedAt                DateTime?           @map("closed_at")
+  closedByUserId          String?             @map("closed_by_user_id")
+  closeKind               CashShiftCloseKind? @map("close_kind")
+  closingExpectedCash     Decimal?            @map("closing_expected_cash") @db.Decimal(14, 2)
+  closingCountedCash      Decimal?            @map("closing_counted_cash") @db.Decimal(14, 2) // null: closed without a count
+  closingDifference       Decimal?            @map("closing_difference") @db.Decimal(14, 2) // counted − expected
+  closingDifferenceReason String?             @map("closing_difference_reason") @db.Text
+  closingWithdrawal       Decimal?            @map("closing_withdrawal") @db.Decimal(14, 2)
+  leftInRegister          Decimal?            @map("left_in_register") @db.Decimal(14, 2)
+
+  // Offline opening idempotency (stage 19)
+  clientReferenceId String?   @map("client_reference_id")
+  // The "open for more than 24 h" alert went out (S11): sent once per shift
+  staleAlertedAt    DateTime? @map("stale_alerted_at")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  store        Store                      @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  branch       Branch                     @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  register     CashRegister               @relation(fields: [registerId], references: [id], onDelete: Cascade)
+  payments     OrderPayment[]
+  refunds      OrderRefund[]
+  movements    CashMovement[]
+  methodTotals CashShiftMethodTotal[]
+  adjustments  CashShiftAdjustment[]
+  corrections  CashShiftCountCorrection[]
+
+  @@unique([storeId, clientReferenceId])
+  @@index([registerId, status])
+  @@index([storeId, status])
+  @@index([storeId, openedByUserId, status])
+  @@index([storeId, closedAt])
+  @@map("cash_shifts")
+}
+
+/// The close's per-method summary, frozen (S12). One row per method key
+/// (method + customKey). Written once, in the close transaction.
+model CashShiftMethodTotal {
+  id          String             @id @default(cuid())
+  shiftId     String             @map("shift_id")
+  method      OrderPaymentMethod
+  customKey   String?            @map("custom_key")
+  methodLabel String?            @map("method_label")
+
+  // MERCADOPAGO only: true for the payments confirmed against MP (mpPaymentId),
+  // shown as "verificado por MP" and never declared (§5); false for an alias
+  // transfer confirmed without a number (add-order-payment.data.ts:71-74).
+  // One row per (method, customKey, mpVerified).
+  mpVerified Boolean @default(false) @map("mp_verified")
+
+  collected    Decimal  @db.Decimal(14, 2) // captured payments of the shift
+  refunded     Decimal  @default(0) @db.Decimal(14, 2) // refunds out of the shift (CASH: drawer only)
+  movementsNet Decimal  @default(0) @map("movements_net") @db.Decimal(14, 2) // CASH only: incomes − expenses
+  expected     Decimal  @db.Decimal(14, 2)
+  declared     Decimal? @db.Decimal(14, 2) // CASH: counted; others: optional (§5); never for mpVerified rows
+
+  shift CashShift @relation(fields: [shiftId], references: [id], onDelete: Cascade)
+
+  @@index([shiftId])
+  @@map("cash_shift_method_totals")
+}
+
+/// A later change to a closed shift (§7). One row per method touched; the rows
+/// of one event share groupId (a method change writes −old and +new).
+model CashShiftAdjustment {
+  id          String                  @id @default(cuid())
+  shiftId     String                  @map("shift_id")
+  groupId     String                  @map("group_id")
+  kind        CashShiftAdjustmentKind
+  method      OrderPaymentMethod
+  customKey   String?                 @map("custom_key")
+  methodLabel String?                 @map("method_label")
+  amount      Decimal                 @db.Decimal(14, 2) // signed: + raises the expected, − lowers it
+
+  orderId        String? @map("order_id")
+  orderPaymentId String? @map("order_payment_id")
+  // MP_REVERSAL only: the refund it accounts for. Unique, so whichever path
+  // records the refund first (webhook, processMpRefundService, the
+  // "already refunded" answer) writes it and the others do nothing (4.11).
+  orderRefundId  String? @unique @map("order_refund_id")
+  cashMovementId String? @map("cash_movement_id")
+  actorUserId    String? @map("actor_user_id") // null: Mercado Pago / the system
+  reason         String? @db.Text
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  shift CashShift @relation(fields: [shiftId], references: [id], onDelete: Cascade)
+
+  @@index([shiftId])
+  @@index([groupId])
+  @@map("cash_shift_adjustments")
+}
+
+/// A supervisor's correction of a closed shift's cash count (§7). The original
+/// count stays in CashShift.closingCountedCash; the latest row is the current one.
+model CashShiftCountCorrection {
+  id                   String   @id @default(cuid())
+  shiftId              String   @map("shift_id")
+  previousCountedCash  Decimal? @map("previous_counted_cash") @db.Decimal(14, 2) // null: it closed without a count
+  correctedCountedCash Decimal  @map("corrected_counted_cash") @db.Decimal(14, 2)
+  reason               String   @db.Text
+  correctedByUserId    String   @map("corrected_by_user_id")
+  createdAt            DateTime @default(now()) @map("created_at")
+
+  shift CashShift @relation(fields: [shiftId], references: [id], onDelete: Cascade)
+
+  @@index([shiftId])
+  @@map("cash_shift_count_corrections")
+}
+
+/// Cash in or out of the drawer that is neither a sale nor a refund (§8).
+/// Never edited or deleted: voided with a reason (S3).
+model CashMovement {
+  id                String               @id @default(cuid())
+  storeId           String               @map("store_id")
+  registerId        String               @map("register_id")
+  // null only for a movement on a free register between shifts (4.17): an
+  // OWNER_WITHDRAWAL ("Retirar efectivo", Q2) or an OWNER_CONTRIBUTION
+  // ("Aportar efectivo", requirements §13.4), made by a supervisor
+  shiftId           String?              @map("shift_id")
+  type              CashMovementType
+  category          CashMovementCategory
+  amount            Decimal              @db.Decimal(14, 2) // always > 0; the type gives the sign
+  reason            String               @db.Text
+  // Free text for SUPPLIER_PAYMENT / SUPPLIER_REFUND, autocompleted (§8)
+  supplierName      String?              @map("supplier_name")
+  // The pending supplier payment this expense resolved
+  supplierPaymentId String?              @unique @map("supplier_payment_id")
+
+  createdByUserId     String  @map("created_by_user_id")
+  // Blind close: recorded after the expected was shown (§8 "Al cerrar")
+  recordedAfterReveal Boolean @default(false) @map("recorded_after_reveal")
+
+  voidedAt       DateTime? @map("voided_at")
+  voidedByUserId String?   @map("voided_by_user_id")
+  voidReason     String?   @map("void_reason") @db.Text
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  store           Store                @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  register        CashRegister         @relation(fields: [registerId], references: [id], onDelete: Cascade)
+  shift           CashShift?           @relation(fields: [shiftId], references: [id], onDelete: Cascade)
+  supplierPayment CashSupplierPayment? @relation(fields: [supplierPaymentId], references: [id], onDelete: SetNull)
+
+  @@index([shiftId])
+  @@index([registerId, createdAt])
+  @@index([storeId, createdAt])
+  @@index([storeId, supplierName])
+  @@map("cash_movements")
+}
+
+/// Money set aside in a register for a supplier (§8, R3). It passes from shift
+/// to shift until paid or cancelled.
+model CashSupplierPayment {
+  id             String                @id @default(cuid())
+  storeId        String                @map("store_id")
+  registerId     String                @map("register_id")
+  supplierName   String                @map("supplier_name")
+  assignedAmount Decimal               @map("assigned_amount") @db.Decimal(14, 2)
+  note           String?               @db.Text
+  status         SupplierPaymentStatus @default(PENDING)
+
+  createdByUserId  String    @map("created_by_user_id")
+  resolvedAt       DateTime? @map("resolved_at")
+  resolvedByUserId String?   @map("resolved_by_user_id")
+  paidAmount       Decimal?  @map("paid_amount") @db.Decimal(14, 2)
+  cancelReason     String?   @map("cancel_reason") @db.Text
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  store        Store         @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  register     CashRegister  @relation(fields: [registerId], references: [id], onDelete: Cascade)
+  paidMovement CashMovement?
+
+  @@index([registerId, status])
+  @@index([storeId, status])
+  @@map("cash_supplier_payments")
+}
+
+/// An expense paid outside any drawer (rent by bank transfer, R7, S5).
+model StoreExpense {
+  id          String               @id @default(cuid())
+  storeId     String               @map("store_id")
+  branchId    String?              @map("branch_id") // null: the whole store
+  category    CashMovementCategory // expense categories except CLOSING_WITHDRAWAL
+  amount      Decimal              @db.Decimal(14, 2)
+  reason      String               @db.Text
+  description String?              @db.Text
+  receiptUrl  String?              @map("receipt_url") // media system, upload type 'receipt'
+  spentAt     DateTime             @map("spent_at") // the day it counts in (Argentina)
+
+  createdByUserId String    @map("created_by_user_id")
+  voidedAt        DateTime? @map("voided_at")
+  voidedByUserId  String?   @map("voided_by_user_id")
+  voidReason      String?   @map("void_reason") @db.Text
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  store  Store   @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  branch Branch? @relation(fields: [branchId], references: [id], onDelete: SetNull)
+
+  @@index([storeId, spentAt])
+  @@map("store_expenses")
 }
