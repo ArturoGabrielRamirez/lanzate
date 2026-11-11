@@ -16,6 +16,8 @@ export interface AccountLimits {
   productsPerStore: number;
   branchesPerStore: number;
   employeesPerStore: number;
+  /** Active cash registers per branch (cash registers spec §4.2) */
+  cashRegistersPerBranch: number;
   aiCallsPerMonth: number;
   aiTokensPerMonth: number;
 }

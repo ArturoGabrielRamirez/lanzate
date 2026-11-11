@@ -59,6 +59,9 @@ export async function insertInvitationAtomicData(
         can_manage_branches: payload.can_manage_branches,
         can_manage_store: payload.can_manage_store,
         can_manage_promotions: payload.can_manage_promotions,
+        can_operate_cash_register: payload.can_operate_cash_register,
+        can_record_cash_movements: payload.can_record_cash_movements,
+        can_supervise_cash_registers: payload.can_supervise_cash_registers,
       },
     });
   });
@@ -89,6 +92,9 @@ export async function insertStoreInvitationData(
       can_manage_branches: payload.can_manage_branches,
       can_manage_store: payload.can_manage_store,
       can_manage_promotions: payload.can_manage_promotions,
+      can_operate_cash_register: payload.can_operate_cash_register,
+      can_record_cash_movements: payload.can_record_cash_movements,
+      can_supervise_cash_registers: payload.can_supervise_cash_registers,
     },
   });
 }

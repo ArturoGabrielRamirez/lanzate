@@ -20,4 +20,5 @@ export const EMPLOYEE_DIFF_FIELDS = [
   'can_create_orders', 'can_update_orders', 'can_create_products', 'can_update_products',
   'can_manage_stock', 'can_approve_batch_adjustments', 'can_process_refunds', 'can_view_reports',
   'can_manage_employees', 'can_manage_branches', 'can_manage_store', 'can_manage_promotions',
+  'can_operate_cash_register', 'can_record_cash_movements', 'can_supervise_cash_registers',
 ] as const;

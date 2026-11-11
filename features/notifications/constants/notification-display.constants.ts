@@ -12,6 +12,7 @@ import {
   Undo2,
   UserCheck,
   UserX,
+  Wallet,
   WifiOff,
   XCircle,
   type LucideIcon,
@@ -46,4 +47,7 @@ export const NOTIFICATION_DISPLAY: Record<NotificationType, { icon: LucideIcon; 
   ORDER_PAYMENT_ISSUE: { icon: CreditCard, variant: 'warning' },
   ORDER_PAID: { icon: BadgeCheck, variant: 'success' },
   ORPHAN_POS_PAYMENT: { icon: CreditCard, variant: 'warning' },
+  // Cash registers: the event is in payload.kind; stage 15 of the cash
+  // registers spec writes these rows and their messages
+  CASH_REGISTER_ALERT: { icon: Wallet, variant: 'warning' },
 };

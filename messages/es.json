@@ -7067,7 +7067,10 @@
       "can_manage_employees": "permiso de empleados",
       "can_manage_branches": "permiso de sucursales",
       "can_manage_store": "permiso de la tienda",
-      "can_manage_promotions": "permiso de promociones"
+      "can_manage_promotions": "permiso de promociones",
+      "can_operate_cash_register": "permiso para operar caja",
+      "can_record_cash_movements": "permiso de movimientos de caja",
+      "can_supervise_cash_registers": "permiso para supervisar cajas"
     },
     "entityTypes": {
       "USER": "Usuario",

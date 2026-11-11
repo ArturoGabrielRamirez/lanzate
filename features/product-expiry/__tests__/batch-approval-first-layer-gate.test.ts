@@ -77,6 +77,9 @@ const allFalsePermissions = {
   can_manage_branches: false,
   can_manage_store: false,
   can_manage_promotions: false,
+  can_operate_cash_register: false,
+  can_record_cash_movements: false,
+  can_supervise_cash_registers: false,
 };
 
 describe("approve/resolve-hold actions' first-layer permission gate (hallazgo 5)", () => {

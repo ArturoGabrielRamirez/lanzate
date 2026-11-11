@@ -53,6 +53,9 @@ const allFalsePermissions = {
   can_manage_branches: false,
   can_manage_store: false,
   can_manage_promotions: false,
+  can_operate_cash_register: false,
+  can_record_cash_movements: false,
+  can_supervise_cash_registers: false,
 };
 
 describe('isOwnerOrAdmin computation (hallazgo 3)', () => {
@@ -96,6 +99,9 @@ describe('isOwnerOrAdmin computation (hallazgo 3)', () => {
         can_manage_branches: true,
         can_manage_store: true,
         can_manage_promotions: true,
+        can_operate_cash_register: true,
+        can_record_cash_movements: true,
+        can_supervise_cash_registers: true,
         // can_approve_batch_adjustments intentionally left false
       },
     };

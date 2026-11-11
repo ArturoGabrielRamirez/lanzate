@@ -28,6 +28,10 @@ const employeeBaseSchema = {
   can_manage_branches: yup.boolean().required().default(false),
   can_manage_store: yup.boolean().required().default(false),
   can_manage_promotions: yup.boolean().required().default(false),
+  // Cash registers (agent-os/specs/2026-11-10-cajas, P5 (a))
+  can_operate_cash_register: yup.boolean().required().default(true),
+  can_record_cash_movements: yup.boolean().required().default(true),
+  can_supervise_cash_registers: yup.boolean().required().default(false),
 };
 
 export const inviteEmployeeSchema = yup.object({
