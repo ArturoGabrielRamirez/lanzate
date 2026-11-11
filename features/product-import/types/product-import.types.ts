@@ -1,0 +1,108 @@
+import type {
+  IMPORT_DELIMITERS,
+  IMPORT_FIELD_ALIASES,
+  IMPORT_OPTION_INDEXES,
+} from '@/features/product-import/constants/product-import.constants';
+
+export type ImportDelimiter = (typeof IMPORT_DELIMITERS)[number];
+
+export type ImportOptionIndex = (typeof IMPORT_OPTION_INDEXES)[number];
+
+/** A column of the file that the importer understands. */
+export type ImportField =
+  | keyof typeof IMPORT_FIELD_ALIASES
+  | `optionName${ImportOptionIndex}`
+  | `optionValue${ImportOptionIndex}`;
+
+/** One entry per header column: the field it maps to, or `null` when it is ignored. */
+export type ImportColumnFields = (ImportField | null)[];
+
+export interface ImportColumnMapping {
+  fields: ImportColumnFields;
+  /** Required fields no column maps to. */
+  missing: ImportField[];
+}
+
+export type ImportIssueCode =
+  | 'NAME_REQUIRED'
+  | 'FIELD_REQUIRED'
+  | 'FIELD_INVALID'
+  | 'FIELD_TOO_LONG'
+  | 'OPTION_NAME_MISSING'
+  | 'OPTION_VALUE_MISSING'
+  | 'DUPLICATE_VARIANT'
+  | 'SKU_DUPLICATED_IN_FILE'
+  | 'SKU_EXISTS'
+  | 'SKU_ADJUSTED'
+  | 'NAME_EXISTS'
+  | 'DUPLICATE_NAME_IN_FILE';
+
+export interface ImportIssue {
+  /** 1-based line of the file, counting the header as line 1. */
+  rowNumber: number;
+  code: ImportIssueCode;
+  field?: ImportField;
+}
+
+export interface ImportDraftVariant {
+  rowNumber: number;
+  sku: string;
+  /** True when the file had no SKU and one was generated. */
+  skuGenerated: boolean;
+  price: number;
+  cost: number | null;
+  barcode: string | null;
+  stock: number;
+  /** Same order as `ImportDraftProduct.optionNames`. */
+  optionValues: string[];
+  weight: number | null;
+  width: number | null;
+  height: number | null;
+  depth: number | null;
+}
+
+export interface ImportDraftProduct {
+  name: string;
+  slug: string;
+  description: string | null;
+  brand: string | null;
+  optionNames: string[];
+  variants: ImportDraftVariant[];
+}
+
+export interface BuildImportOptions {
+  /** SKUs the store already has (any case). Rows using one are skipped. */
+  existingSkus?: Iterable<string>;
+  /** Product slugs the store already has. New slugs get a numeric suffix to avoid them. */
+  existingSlugs?: Iterable<string>;
+  /** Product names the store already has (any case). They only produce a warning. */
+  existingNames?: Iterable<string>;
+}
+
+export interface BuildImportResult {
+  products: ImportDraftProduct[];
+  /** Rows that were dropped. */
+  errors: ImportIssue[];
+  /** Rows that were kept but deserve a look. */
+  warnings: ImportIssue[];
+  totalRows: number;
+  importableRows: number;
+}
+
+export type ProductImportParseResult =
+  | { ok: false; reason: 'EMPTY_FILE' }
+  | { ok: false; reason: 'TOO_MANY_ROWS'; rows: number }
+  | {
+      ok: false;
+      reason: 'MISSING_COLUMNS';
+      missing: ImportField[];
+      headers: string[];
+      fields: ImportColumnFields;
+      dataRows: string[][];
+    }
+  | ({
+      ok: true;
+      delimiter: ImportDelimiter;
+      headers: string[];
+      fields: ImportColumnFields;
+    } & BuildImportResult);
