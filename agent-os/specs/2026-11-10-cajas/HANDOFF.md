@@ -15,7 +15,8 @@ Este archivo se actualiza en cada paso. Si una IA nueva retoma, que lea esto pri
   - Commits: `37e64742` (código), `6f4560f8` (tests). Falta el commit de documentación de esta vuelta (este mismo commit).
   - Revisión de código: 2 vueltas — la 1 encontró un hallazgo **importante** (ensanchar `StoreEmployeePermissions` rompía `tsc` en 10 fixtures de employees/analytics/product-expiry), el implementador lo corrigió y la vuelta 2 confirmó LISTO. Tests: LISTO. Prueba manual aprobada por Horacio.
   - **Hallazgos menores de ambas etapas:** en `HALLAZGOS.md`, en esta misma carpeta — no se repiten acá.
-- **Push:** todo lo de las etapas 1 y 2 pusheado a `refactor/sales-general` el 2026-11-11.
+- **Rama real: `feature/v-checkout-counter`, no `refactor/sales-general`.** Esta sección decía antes "rama `refactor/sales-general`, sin push" — era un error: el checkout de la máquina de Horacio tenía (y tiene) `feature/v-checkout-counter` activa desde antes de que empezara cajas, y los 7 commits de cajas (`51cc12412` a `449dd53fe`) quedaron arriba de esa rama, no de `refactor/sales-general`. `feature/v-checkout-counter` tiene, además de cajas, otros 45 commits ajenos (PRs ya mergeados de otro trabajo: variantes, auditoría de sucursal implícita, etc.) por encima de `refactor/sales-general`. Nunca se había pusheado antes. **Decisión del usuario (2026-11-11):** pushearla tal cual, con todo ese historial incluido, en vez de mover los commits de cajas a otra rama.
+- **Push:** `feature/v-checkout-counter` pusheada a origin el 2026-11-11 (primera vez).
 - **Pendiente con el usuario:** el "sí" para arrancar la etapa 3 (Horacio pidió no arrancarla todavía después de este push).
 
 ## Cómo retomar
@@ -51,4 +52,5 @@ Este archivo se actualiza en cada paso. Si una IA nueva retoma, que lea esto pri
 | 2026-11-10 | Plan aprobado por Horacio |
 | 2026-11-11 | Etapa 1 hecha: revisión de código y tests LISTO, prueba manual aprobada, commits `9b2985f7` (código) y `14ce5874` (tests). Se creó `HALLAZGOS.md` para registrar hallazgos menores de todas las etapas |
 | 2026-11-11 | Etapa 2 hecha: 1 hallazgo importante en la revisión (corregido), tests LISTO, prueba manual aprobada, commits `37e64742` (código) y `6f4560f8` (tests) |
-| 2026-11-11 | Etapas 1 y 2 pusheadas a `refactor/sales-general` |
+| 2026-11-11 | Se detectó que el trabajo está commiteado sobre `feature/v-checkout-counter` (nunca pusheada), no sobre `refactor/sales-general`. Horacio decidió pushear esa rama tal cual |
+| 2026-11-11 | `feature/v-checkout-counter` pusheada a origin por primera vez, con las etapas 1 y 2 de cajas |
