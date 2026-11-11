@@ -807,6 +807,19 @@
     }
   },
   "errors": {
+    "cashRegisters": {
+      "notAuthenticated": "Debés iniciar sesión para continuar",
+      "disabled": "Esta tienda no tiene cajas activadas.",
+      "forbidden": "No tenés permiso para operar esta caja.",
+      "registerUnavailable": "Esta caja no está disponible.",
+      "registerInUse": "Esta caja ya tiene un turno abierto.",
+      "shiftAlreadyOpen": "Ya tenés un turno abierto en esta tienda.",
+      "openingReasonRequired": "El monto contado no coincide con el esperado: contá el motivo de la diferencia.",
+      "amountInvalid": "Ingresá un monto válido, con hasta dos decimales.",
+      "reasonTooLong": "El motivo no puede superar los 500 caracteres.",
+      "invalidReference": "Referencia inválida.",
+      "busy": "Hay una venta en curso en esta caja. Probá de nuevo en unos segundos."
+    },
     "store": {
       "limitReached": {
         "free": "Has alcanzado el maximo de 1 tienda para tu cuenta GRATUITA. Actualiza a PRO para hasta 3 tiendas.",
@@ -1045,6 +1058,11 @@
     }
   },
   "success": {
+    "cashRegisters": {
+      "shiftOpened": "Turno abierto",
+      "registersFetched": "Cajas obtenidas exitosamente",
+      "shiftFetched": "Turno obtenido exitosamente"
+    },
     "store": {
       "created": "Tienda creada exitosamente",
       "deleted": "Tienda eliminada exitosamente",
@@ -6995,7 +7013,8 @@
       "EMPLOYEE_ACCEPTED": "Invitación aceptada",
       "EMPLOYEE_CANCELLED": "Invitación cancelada",
       "EMPLOYEE_UPDATED": "Empleado actualizado",
-      "EMPLOYEE_REMOVED": "Empleado removido"
+      "EMPLOYEE_REMOVED": "Empleado removido",
+      "CASH_SHIFT_OPENED": "Turno de caja abierto"
     },
     "details": {
       "orderCreatedViaPos": "Orden creada desde el POS",
@@ -7083,7 +7102,8 @@
       "MEDIA": "Multimedia",
       "REVIEW": "Reseña",
       "ORDER": "Orden",
-      "EMPLOYEE": "Empleado"
+      "EMPLOYEE": "Empleado",
+      "CASH_SHIFT": "Turno de caja"
     }
   },
   "product": {

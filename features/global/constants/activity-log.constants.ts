@@ -52,6 +52,8 @@ export const ACTIVITY_ACTIONS = {
   EMPLOYEE_CANCELLED: 'EMPLOYEE_CANCELLED',
   EMPLOYEE_UPDATED: 'EMPLOYEE_UPDATED',
   EMPLOYEE_REMOVED: 'EMPLOYEE_REMOVED',
+  // Cash registers (agent-os/specs/2026-11-10-cajas)
+  CASH_SHIFT_OPENED: 'CASH_SHIFT_OPENED',
 } as const;
 
 export const ENTITY_TYPES = {
@@ -66,4 +68,5 @@ export const ENTITY_TYPES = {
   REVIEW: 'REVIEW',
   ORDER: 'ORDER',
   EMPLOYEE: 'EMPLOYEE',
+  CASH_SHIFT: 'CASH_SHIFT',
 } as const;
