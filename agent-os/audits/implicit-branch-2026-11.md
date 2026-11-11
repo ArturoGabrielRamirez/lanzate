@@ -15,8 +15,8 @@ Auditoría del 2026-11-09 sobre `dev` v0.105.91. Pregunta: ¿en qué lugares de 
 | A | **Alta de producto**, stock inicial | Iba siempre a la principal sin decirlo | **Resuelto** en R-65 (v0.105.86): selector "Sucursal del stock inicial", solo si hay más de una sucursal activa |
 | B | **Alta de producto**, filas de stock explícitas (`input.inventory`) | Se escribían en cualquier `branchId` que llegara, aunque fuera de otra tienda o cerrada. Hoy ningún llamador las manda (el formulario no) | **Resuelto** en esta rama: `assertBranchesOpen` las exige abiertas y de la tienda, bajo el mismo candado que los lotes |
 | C | **Alta, edición y Navi**, sin sucursal principal abierta | El stock se descarta sin avisar y el producto se crea igual (Navi dice "N unidades"). Es **a propósito**: Horacio lo dejó probado (`initial-stock-branch-locks.test.ts`) para que una sucursal que se cierra en medio de la creación no deje stock en una sucursal cerrada | **Decisión D11** (abajo). No se tocó |
-| D | **Edición**, primera carga de stock (variante sin filas todavía) | Va a la principal (`create-initial` en `update-full-product.data.ts`), y el formulario de edición no muestra el selector | **Pendiente**: rama propia, mostrar el selector también al editar cuando hay una primera carga |
-| E | **Navi**, `create_product` | Pone el stock en la principal (o la más vieja abierta) sin preguntar ni nombrarla, aunque haya varias sucursales | **Pendiente**: rama propia. Si hay más de una sucursal y Navi no recibió una, que pregunte en cuál; que el resumen nombre la sucursal |
+| D | **Edición**, primera carga de stock (variante sin filas todavía) | Va a la principal (`create-initial` en `update-full-product.data.ts`), y el formulario de edición no muestra el selector | **Resuelto** en v0.105.95: el formulario de edición muestra el selector cuando hay una primera carga |
+| E | **Navi**, `create_product` | Pone el stock en la principal (o la más vieja abierta) sin preguntar ni nombrarla, aunque haya varias sucursales | **Resuelto** en v0.105.96: Navi pregunta en cuál si hay más de una y el resumen nombra la sucursal (falta verificar en vivo) |
 | F | **Navi**, `edit_product` con stock | Rechaza el cambio si la variante tiene filas en más de una sucursal (seguro); con una sola fila la pisa | Sin cambios |
 | G | **Duplicar producto** | Copia las filas en 0 solo en las sucursales donde el original tenía | Sin cambios (regla explícita) |
 | H | **Ajustar stock, transferir, lotes** | La sucursal es explícita. "Ajustar stock" arranca con la principal elegida pero visible | Sin cambios |
@@ -33,6 +33,6 @@ Auditoría del 2026-11-09 sobre `dev` v0.105.91. Pregunta: ¿en qué lugares de 
 
 ## Qué sigue
 
-1. **D** · selector de sucursal al editar (primera carga de stock).
-2. **E** · Navi pregunta en qué sucursal si hay más de una.
+1. ~~**D** · selector de sucursal al editar (primera carga de stock)~~ hecho.
+2. ~~**E** · Navi pregunta en qué sucursal si hay más de una~~ hecho.
 3. Según D11.
