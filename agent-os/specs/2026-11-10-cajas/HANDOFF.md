@@ -17,7 +17,8 @@ Este archivo se actualiza en cada paso. Si una IA nueva retoma, que lea esto pri
   - **Hallazgos menores de ambas etapas:** en `HALLAZGOS.md`, en esta misma carpeta — no se repiten acá.
 - **Rama real: `feature/v-checkout-counter`, no `refactor/sales-general`.** Esta sección decía antes "rama `refactor/sales-general`, sin push" — era un error: el checkout de la máquina de Horacio tenía (y tiene) `feature/v-checkout-counter` activa desde antes de que empezara cajas, y los 7 commits de cajas (`51cc12412` a `449dd53fe`) quedaron arriba de esa rama, no de `refactor/sales-general`. `feature/v-checkout-counter` tiene, además de cajas, otros 45 commits ajenos (PRs ya mergeados de otro trabajo: variantes, auditoría de sucursal implícita, etc.) por encima de `refactor/sales-general`. Nunca se había pusheado antes. **Decisión del usuario (2026-11-11):** pushearla tal cual, con todo ese historial incluido, en vez de mover los commits de cajas a otra rama.
 - **Push:** `feature/v-checkout-counter` pusheada a origin el 2026-11-11 (primera vez).
-- **Pendiente con el usuario:** el "sí" para arrancar la etapa 3 (Horacio pidió no arrancarla todavía después de este push).
+- **Integrado a `dev`:** PR #524 (`feature/v-checkout-counter` → `dev`) mergeado el 2026-11-11T14:57:59Z. Merge limpio, verificado: `git diff` entre la punta de la rama y `dev` después del merge, vacío. Las etapas 1 y 2 de cajas ya están en `dev`.
+- **Pendiente con el usuario:** el "sí" para arrancar la etapa 3, y en qué rama (con `feature/v-checkout-counter` ya mergeada a `dev`, conviene decidir si la etapa 3 arranca una rama nueva desde `dev` o sigue sobre la misma).
 
 ## Cómo retomar
 
