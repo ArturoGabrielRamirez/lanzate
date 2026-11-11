@@ -39,6 +39,7 @@ export const NOTIFICATION_DISPLAY: Record<NotificationType, { icon: LucideIcon; 
   ORDER_CANCELLED: { icon: Ban, variant: 'destructive' },
   REFUND_PROCESSED: { icon: Undo2, variant: 'info' },
   PRODUCT_CREATED: { icon: Package, variant: 'info' },
+  PRODUCTS_IMPORTED: { icon: Package, variant: 'success' },
   BATCH_ADJUSTMENT_SUBMITTED: { icon: ClipboardList, variant: 'warning' },
   BATCH_ADJUSTMENT_APPROVED: { icon: CheckCircle2, variant: 'success' },
   BATCH_ADJUSTMENT_REJECTED: { icon: XCircle, variant: 'destructive' },

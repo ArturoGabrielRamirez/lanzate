@@ -7,6 +7,7 @@ import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/acti
 import { fireLog } from '@/features/global/utils';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
+import { fireNotification } from '@/features/notifications/utils/fire-notification';
 import { PRODUCT_IMPORT_SUCCESS_MESSAGES } from '@/features/product-import/constants/messages';
 import { finishProductImportSchema } from '@/features/product-import/schemas/finish-product-import.schema';
 import type { FinishProductImportInput } from '@/features/product-import/types/product-import.types';
@@ -38,6 +39,17 @@ export async function finishProductImportAction(input: FinishProductImportInput)
         entityId: 'IMPORT',
         detail: { key: 'product_imported', params: { count: created, skipped, failed } },
         metadata: { created, skipped, failed },
+      });
+    }
+
+    // One summary for the rest of the team (owner and employees who can create products), not one per product
+    if (created > 0) {
+      fireNotification({
+        storeId,
+        type: 'PRODUCTS_IMPORTED',
+        payload: { count: created },
+        permission: 'can_create_products',
+        excludeUserId: dbUser.id,
       });
     }
 
