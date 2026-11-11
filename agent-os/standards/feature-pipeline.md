@@ -75,6 +75,7 @@ Todo agente termina con este bloque, en este orden:
     ```
     La dirección no es secreta: solo existe en esa máquina.
   - **Si `test:db` no conecta**, Docker o la base están apagados: devolvé `BLOQUEADO` pidiendo que se levanten (ver la sección 5). No uses otra base.
+  - **Nunca corras un script suelto con `bun run <archivo>.ts`** para depurar algo contra la base de pruebas, ni siquiera reasignando `process.env.PRISMA_DATABASE_URL`/`PRISMA_DIRECT_URL` al principio del script: los `import` estáticos de ES modules (y con ellos `@/lib/prisma`, que lee `.env` al evaluarse) se resuelven **antes** de que corra cualquier línea del módulo, así que la reasignación llega tarde y el script termina pegando contra la base real. La única forma correcta de depurar algo puntual es escribirlo como un `*.dbtest.ts` real y correrlo con `TEST_DATABASE_URL=... bun run test:db <filtro>` (que sí aísla, porque pone las variables de entorno antes de levantar el proceso hijo). Si por error esto pasa igual, no sigas con nada más: avisale de inmediato al coordinador con el nombre exacto de las filas escritas, para que las verifique y borre.
   - **Para aplicar las migraciones nuevas a la base de pruebas**, después de aplicarlas a la base real:
     ```bash
     PRISMA_DIRECT_URL="postgresql://postgres:postgres@127.0.0.1:54322/lanzate_test" bunx prisma migrate deploy
