@@ -4519,6 +4519,17 @@
       "COMPLETED": "Completado"
     }
   },
+  "productImport": {
+    "errors": {
+      "chunkInvalid": "El archivo tiene datos que no se pueden importar. Revisalo y probá de nuevo.",
+      "summaryInvalid": "No se pudo registrar el resumen de la importación."
+    },
+    "success": {
+      "chunk": "Productos importados",
+      "context": "Datos de la tienda cargados",
+      "finish": "Importación terminada"
+    }
+  },
   "products": {
     "success": {
       "create": "Producto creado exitosamente",
@@ -7052,6 +7063,7 @@
       "bulk_activate": "{count, plural, one {# producto activado} other {# productos activados}}",
       "bulk_draft": "{count, plural, one {# producto pasado a borrador} other {# productos pasados a borrador}}",
       "bulk_status": "{count, plural, one {Estado cambiado en # producto} other {Estado cambiado en # productos}}",
+      "product_imported": "{count, plural, one {# producto importado desde un archivo} other {# productos importados desde un archivo}}",
       "byNavi": "Hecho por Navi",
       "subscriptionCheckout": "Plan elegido: {plan}",
       "fieldsChanged": "Cambió: {fields}"

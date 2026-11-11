@@ -20,6 +20,18 @@ export const IMPORT_MAX_SKU_LENGTH = 50;
 export const IMPORT_MAX_BARCODE_LENGTH = 64;
 export const IMPORT_MAX_OPTION_LENGTH = 100;
 
+/** Most products a single server call creates. The client sends the file in chunks of this size or less. */
+export const IMPORT_CHUNK_MAX_PRODUCTS = 50;
+
+/** Chunk size the client uses by default: each product is its own transaction, so a chunk has to fit a request. */
+export const IMPORT_CHUNK_DEFAULT_PRODUCTS = 25;
+
+/** Most variants one imported product can have (3 options of 6 values make 216). */
+export const IMPORT_MAX_VARIANTS_PER_PRODUCT = 250;
+
+export const IMPORT_WEIGHT_UNIT = 'kg';
+export const IMPORT_LENGTH_UNIT = 'cm';
+
 /** Used when a name has no letters or digits at all (so no slug / SKU prefix can be derived). */
 export const IMPORT_FALLBACK_SLUG = 'producto';
 export const IMPORT_FALLBACK_SKU_PREFIX = 'PRD';

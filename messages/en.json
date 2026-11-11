@@ -4509,6 +4509,17 @@
       "COMPLETED": "Completed"
     }
   },
+  "productImport": {
+    "errors": {
+      "chunkInvalid": "The file has data that cannot be imported. Check it and try again.",
+      "summaryInvalid": "The import summary could not be saved."
+    },
+    "success": {
+      "chunk": "Products imported",
+      "context": "Store data loaded",
+      "finish": "Import finished"
+    }
+  },
   "products": {
     "success": {
       "create": "Product created successfully",
@@ -7046,6 +7057,7 @@
       "bulk_activate": "{count, plural, one {# product activated} other {# products activated}}",
       "bulk_draft": "{count, plural, one {# product moved to draft} other {# products moved to draft}}",
       "bulk_status": "{count, plural, one {Status changed on # product} other {Status changed on # products}}",
+      "product_imported": "{count, plural, one {# product imported from a file} other {# products imported from a file}}",
       "byNavi": "Done by Navi",
       "subscriptionCheckout": "Chosen plan: {plan}",
       "fieldsChanged": "Changed: {fields}"

@@ -247,7 +247,8 @@ export function buildImportDrafts(
       sku,
       skuGenerated: !sanitizedSku,
       price,
-      cost: cost ?? null,
+      // A cost of 0 means "not loaded" in a spreadsheet, and the product schema only accepts a positive cost
+      cost: cost || null,
       barcode: barcode || null,
       stock: stock ?? IMPORT_DEFAULT_STOCK,
       optionSlots,
