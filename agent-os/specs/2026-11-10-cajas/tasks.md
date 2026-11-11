@@ -161,21 +161,21 @@ va en la etapa 13.
 
 ## Etapa 5. Servidor: ajustes de la tienda, cajas, retirar y aportar efectivo
 
-Estado: pendiente
+Estado: hecha (2026-11-11, `b5b9837a3`+`ce601c767`). Revisión de código: `LISTO` (2 vueltas, `reviews/stage-5-code-review-1.md` y `-2.md` — hallazgo importante de mensajes genéricos de "caja en uso", corregido); tests: `LISTO` (`reviews/stage-5-tests-1.md`); prueba manual aprobada por Horacio. Hallazgos menores acumulados en `HALLAZGOS.md`.
 
 **Depende de:** 4.
 
 **Objetivo:** las reglas de 4.1, 4.2 y 4.17 (retirar y aportar efectivo con la caja libre) como acciones probadas.
 
 **Tareas**
-- [ ] `schemas/store-cash-settings.schema.ts`, `data/upsert-store-cash-settings.data.ts`, `services/update-store-cash-settings.service.ts` + acción (4.1: tienda siempre bloqueada; bandera).
-- [ ] `schemas/cash-register.schema.ts`; `services/` + `actions/`: `create-cash-register`, `rename-cash-register`, `archive-cash-register` (sin marca de principal que pasar), `list-store-cash-registers` (4.2).
-- [ ] `schemas/register-cash-between-shifts.schema.ts` (retirar y aportar, con `CASH_AMOUNT_MAX`).
-- [ ] `services/withdraw-register-cash.service.ts` + acción (4.17: sin sucursal; relee `deletedAt` bajo la caja).
-- [ ] `data/record-register-cash-between-shifts.data.ts` (insert del movimiento sin turno y cambio de `lastClosedCash`, sin bloqueos propios; lo usan retirar, aportar y, en la etapa 16, asignar con aporte).
-- [ ] `services/contribute-register-cash.service.ts` + `actions/contribute-register-cash.action.ts` (4.17: modo leído después de la tienda, sucursal `KEY SHARE` antes de la caja, caja libre y no bloqueada por el plan).
-- [ ] `features/global/constants/activity-log.constants.ts`: `CASH_SETTINGS_UPDATED`, `CASH_REGISTER_CREATED`, `CASH_REGISTER_RENAMED`, `CASH_REGISTER_ARCHIVED`, `CASH_REGISTER_WITHDRAWAL`, `CASH_REGISTER_CONTRIBUTION`; entidad `CASH_REGISTER`.
-- [ ] `features/cash-registers/constants/messages.ts` y `messages/*.json`.
+- [x] `schemas/store-cash-settings.schema.ts`, `data/upsert-store-cash-settings.data.ts`, `services/update-store-cash-settings.service.ts` + acción (4.1: tienda siempre bloqueada; bandera).
+- [x] `schemas/cash-register.schema.ts`; `services/` + `actions/`: `create-cash-register`, `rename-cash-register`, `archive-cash-register` (sin marca de principal que pasar), `list-store-cash-registers` (4.2).
+- [x] `schemas/register-cash-between-shifts.schema.ts` (retirar y aportar, con `CASH_AMOUNT_MAX`).
+- [x] `services/withdraw-register-cash.service.ts` + acción (4.17: sin sucursal; relee `deletedAt` bajo la caja).
+- [x] `data/record-register-cash-between-shifts.data.ts` (insert del movimiento sin turno y cambio de `lastClosedCash`, sin bloqueos propios; lo usan retirar, aportar y, en la etapa 16, asignar con aporte).
+- [x] `services/contribute-register-cash.service.ts` + `actions/contribute-register-cash.action.ts` (4.17: modo leído después de la tienda, sucursal `KEY SHARE` antes de la caja, caja libre y no bloqueada por el plan).
+- [x] `features/global/constants/activity-log.constants.ts`: `CASH_SETTINGS_UPDATED`, `CASH_REGISTER_CREATED`, `CASH_REGISTER_RENAMED`, `CASH_REGISTER_ARCHIVED`, `CASH_REGISTER_WITHDRAWAL`, `CASH_REGISTER_CONTRIBUTION`; entidad `CASH_REGISTER`.
+- [x] `features/cash-registers/constants/messages.ts` y `messages/*.json`.
 
 **Criterio de terminado:** 4.1, 4.2 y 4.17 se cumplen, con la bandera y los permisos; los `dbtest` de la etapa corren contra la base de pruebas y pasan; tsc y lint limpios.
 

@@ -5,7 +5,7 @@ Este archivo se actualiza en cada paso. Si una IA nueva retoma, que lea esto pri
 ## Estado actual
 
 - **Fecha:** 2026-11-11.
-- **Fase:** plan **aprobado** por Horacio. **Etapas 1, 2, 3 y 4 hechas.** Lo próximo es la **etapa 5** de `tasks.md` (servidor: ajustes de la tienda, cajas, retirar y aportar efectivo), a la espera del "sí" de Horacio para arrancarla.
+- **Fase:** plan **aprobado** por Horacio. **Etapas 1 a 5 hechas.** Lo próximo es la **etapa 6** de `tasks.md` (pantalla de cajas), a la espera del "sí" de Horacio para arrancarla.
 - **Etapa 1 — hecha (2026-11-11).** Esquema, migración, bandera, "Caja principal" y límites por plan.
   - Commits: `51cc12412` (docs del plan), `e8316551f` (esquema + migración), `9b2985f7` (código), `14ce5874` (tests), `9ad1d77a` (docs).
   - Migración aplicada a la base real y a `lanzate_test`. Tienda de prueba: `lo-de-mauri` (`cmva86xjc001hbsj6uowcj0t2`).
@@ -32,7 +32,12 @@ Este archivo se actualiza en cada paso. Si una IA nueva retoma, que lea esto pri
   - **Zona compartida con Arturo:** agregó `CASH_SHIFT_CLOSED`, `CASH_MOVEMENT_CREATED`, `CASH_MOVEMENT_VOIDED` a `activity-log.constants.ts` — **falta avisarle**, junto con `CASH_SHIFT_OPENED` de la etapa 3.
   - **Incidente (2026-11-11, ya resuelto):** mientras el `feature-tester` depuraba un test de concurrencia, corrió por error un script suelto con `bun run <script>.ts` (no `bun run test:db`) y escribió un `User`+`Subscription` de prueba (`diag-race-owner@test.com`) en la base real, no en `lanzate_test` — causa: los `import` estáticos de ES modules evalúan `.env` antes de que corra cualquier reasignación de `process.env` dentro del script. El agente lo detectó y borró; el coordinador lo verificó de forma independiente con una consulta de solo lectura contra la base real (`users`/`stores`/`subscriptions`): sin rastro. Horacio decidió no investigar más y, en cambio, agregar una regla explícita a `agent-os/standards/feature-pipeline.md` §4 prohibiendo scripts sueltos (solo `*.dbtest.ts` con `bun run test:db`).
 - **Integrado a `dev`:** PR #526 (`feature/cash-shift-close-and-movements` → `dev`) mergeado y aprobado manualmente por Horacio el 2026-11-11T21:09:42Z. Merge limpio, verificado. Bump `v0.106.2` (commit `794a6eca6`) y tag `v0.106.2` pusheados a `origin/dev`. La etapa 4 de cajas ya está en `dev`.
-- **Pendiente:** el "sí" de Horacio para arrancar la etapa 5 (servidor: ajustes de la tienda, cajas, retirar y aportar efectivo), en una rama nueva desde `dev`.
+- **Decidido (2026-11-11):** Horacio dio el "sí" para arrancar la etapa 5 (servidor: ajustes de la tienda, cajas, retirar y aportar efectivo), en una rama nueva desde `dev` (ya con la etapa 4 integrada): `feature/cash-store-settings-registers-admin`.
+- **Etapa 5 — hecha (2026-11-11).** Servidor: ajustes de la tienda, cajas, retirar y aportar efectivo (spec 4.0, 4.1, 4.2 y 4.17): modo/tolerancia/cierre ciego/umbral, crear/renombrar/archivar cajas, retirar y aportar con la caja libre.
+  - Rama: `feature/cash-store-settings-registers-admin`, creada desde `dev` (con la etapa 4 ya integrada por el PR #526).
+  - Commits: `b5b9837a3` (código), `ce601c767` (tests). Falta el commit de documentación de esta vuelta (este mismo commit).
+  - Revisión de código: 2 vueltas (`reviews/stage-5-code-review-1.md` y `-2.md`) — 1 hallazgo **importante** (`CASH_REGISTER_IN_USE` reutilizaba el mismo mensaje genérico para retirar y aportar, cuando spec §4.17 da texto distinto para cada uno), corregido con dos claves nuevas (`WITHDRAWAL_REGISTER_IN_USE`, `CONTRIBUTION_REGISTER_IN_USE`) y confirmado en la vuelta 2. Tests: LISTO (`reviews/stage-5-tests-1.md`, 91/91 unitarios/componente + 46/46 contra la base de pruebas local, sin incidentes). Prueba manual aprobada por Horacio.
+  - **Zona compartida con Arturo:** agregó `CASH_SETTINGS_UPDATED`, `CASH_REGISTER_CREATED`, `CASH_REGISTER_RENAMED`, `CASH_REGISTER_ARCHIVED`, `CASH_REGISTER_WITHDRAWAL`, `CASH_REGISTER_CONTRIBUTION` y la entidad `CASH_REGISTER` a `activity-log.constants.ts` — **falta avisarle**, junto con las de las etapas 3 y 4.
 
 ## Cómo retomar
 
@@ -76,3 +81,5 @@ Este archivo se actualiza en cada paso. Si una IA nueva retoma, que lea esto pri
 | 2026-11-11 | Etapa 4 hecha: revisión de código 2 vueltas (1 hallazgo bloqueante, corregido), tests LISTO, prueba manual aprobada, commits `ba990b5ef` (código) y `318b86048` (tests) |
 | 2026-11-11 | Incidente: escritura accidental en la base real por un script suelto del tester; verificado y limpio, regla nueva agregada a `feature-pipeline.md` §4 |
 | 2026-11-11 | PR #526 aprobado manualmente y mergeado a `dev`; bump `v0.106.2` y tag pusheados |
+| 2026-11-11 | Horacio confirmó el "sí" para la etapa 5; rama nueva desde `dev`: `feature/cash-store-settings-registers-admin`. El primer intento del implementador falló por un límite de sesión del proveedor, el segundo lo cortó el coordinador a pedido de Horacio (ninguno llegó a escribir código); el tercero sí avanzó |
+| 2026-11-11 | Etapa 5 hecha: revisión de código 2 vueltas (1 hallazgo importante, corregido), tests LISTO sin incidentes, prueba manual aprobada, commits `b5b9837a3` (código) y `ce601c767` (tests) |
