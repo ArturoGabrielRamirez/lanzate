@@ -814,7 +814,17 @@
       "amountInvalid": "Enter a valid amount, with up to two decimals.",
       "reasonTooLong": "The reason can't be longer than 500 characters.",
       "invalidReference": "Invalid reference.",
-      "busy": "There's a sale in progress on this register. Try again in a few seconds."
+      "busy": "There's a sale in progress on this register. Try again in a few seconds.",
+      "shiftNotFound": "Shift not found.",
+      "shiftNotOpen": "This shift isn't open anymore.",
+      "revealRequired": "Count the cash before seeing the expected amount.",
+      "closeReasonRequired": "The difference is over the tolerance: say why.",
+      "withdrawalExceedsCount": "The withdrawal can't be more than what was counted.",
+      "movementCategoryInvalid": "Choose a valid category for this movement type.",
+      "supplierNameRequired": "Enter the supplier's name.",
+      "movementNotFound": "Movement not found.",
+      "movementAlreadyVoided": "This movement is already void.",
+      "movementNotVoidable": "This movement can't be voided."
     },
     "store": {
       "limitReached": {
@@ -1057,7 +1067,12 @@
     "cashRegisters": {
       "shiftOpened": "Shift opened",
       "registersFetched": "Registers fetched successfully",
-      "shiftFetched": "Shift fetched successfully"
+      "shiftFetched": "Shift fetched successfully",
+      "shiftRevealed": "Count recorded",
+      "shiftClosed": "Shift closed",
+      "movementCreated": "Movement recorded",
+      "movementVoided": "Movement voided",
+      "supplierNamesFetched": "Suppliers fetched"
     },
     "store": {
       "created": "Store created successfully",

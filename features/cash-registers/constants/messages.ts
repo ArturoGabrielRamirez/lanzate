@@ -30,10 +30,35 @@ export const CASH_REGISTERS_ERROR_MESSAGES = {
    * caller in `features/sales` already has.
    */
   BUSY: 'errors.cashRegisters.busy',
+  /** No shift with this id (spec §4.5, §4.7). */
+  SHIFT_NOT_FOUND: 'errors.cashRegisters.shiftNotFound',
+  /** The shift isn't `OPEN` anymore — closing, revealing or recording a movement on it. */
+  SHIFT_NOT_OPEN: 'errors.cashRegisters.shiftNotOpen',
+  /** Blind close: trying to close before counting once to see the expected (§4.5). */
+  REVEAL_REQUIRED: 'errors.cashRegisters.revealRequired',
+  /** `|contado − esperado| > closeTolerance` with no `differenceReason` (§4.5). */
+  CLOSE_REASON_REQUIRED: 'errors.cashRegisters.closeReasonRequired',
+  /** The closing withdrawal is more than what was counted (§4.5). */
+  WITHDRAWAL_EXCEEDS_COUNT: 'errors.cashRegisters.withdrawalExceedsCount',
+  /** A movement's `category` isn't one of `CASH_MOVEMENT_CATEGORIES_BY_TYPE[type]` (§4.7). */
+  MOVEMENT_CATEGORY_INVALID: 'errors.cashRegisters.movementCategoryInvalid',
+  /** `SUPPLIER_PAYMENT`/`SUPPLIER_REFUND` without a `supplierName` (§4.7). */
+  SUPPLIER_NAME_REQUIRED: 'errors.cashRegisters.supplierNameRequired',
+  /** No movement with this id (§4.7). */
+  MOVEMENT_NOT_FOUND: 'errors.cashRegisters.movementNotFound',
+  /** Voiding an already-voided movement (§4.7). */
+  MOVEMENT_ALREADY_VOIDED: 'errors.cashRegisters.movementAlreadyVoided',
+  /** `CLOSING_WITHDRAWAL`, or a between-shifts movement (stage 5) — never voidable (§4.7). */
+  MOVEMENT_NOT_VOIDABLE: 'errors.cashRegisters.movementNotVoidable',
 } as const;
 
 export const CASH_REGISTERS_SUCCESS_MESSAGES = {
   SHIFT_OPENED: 'success.cashRegisters.shiftOpened',
   REGISTERS_FETCHED: 'success.cashRegisters.registersFetched',
   SHIFT_FETCHED: 'success.cashRegisters.shiftFetched',
+  SHIFT_REVEALED: 'success.cashRegisters.shiftRevealed',
+  SHIFT_CLOSED: 'success.cashRegisters.shiftClosed',
+  MOVEMENT_CREATED: 'success.cashRegisters.movementCreated',
+  MOVEMENT_VOIDED: 'success.cashRegisters.movementVoided',
+  SUPPLIER_NAMES_FETCHED: 'success.cashRegisters.supplierNamesFetched',
 } as const;

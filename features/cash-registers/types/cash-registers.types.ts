@@ -1,4 +1,10 @@
-import type { CashMovementCategory, CashMovementType, CashRegisterMode, OrderPaymentMethod } from '@prisma/client';
+import type {
+  CashMovementCategory,
+  CashMovementType,
+  CashRegisterMode,
+  CashShiftCloseKind,
+  OrderPaymentMethod,
+} from '@prisma/client';
 
 /**
  * A store's cash settings, with the release flag already applied (the mode is
@@ -223,8 +229,136 @@ export interface LockedCashShift {
   openedByUserId: string;
 }
 
+/**
+ * A shift's store, branch and register ids, read without a lock
+ * (`getCashShiftLockTargetsData`, spec §4.5, §4.7): these three columns are
+ * set once at opening and never updated, so reading them before a lock — or
+ * before a transaction even opens — is safe. Tells the close/reveal/movement
+ * actions what to lock and which store to check access against.
+ */
+export interface CashShiftLockTargets {
+  storeId: string;
+  branchId: string;
+  registerId: string;
+}
+
 export interface LastClosedShiftRow {
   id: string;
+}
+
+/**
+ * One shift with the extra fields the close flow needs (spec §4.5), locked
+ * `FOR NO KEY UPDATE` by `lockCashShiftForCloseData`. Extends the bare
+ * `LockedCashShift` fields: these columns never change concurrently once this
+ * lock is held, so `closeCashShiftService`/`revealCashShiftCloseService`
+ * never need a second read.
+ */
+export interface LockedCashShiftForClose extends LockedCashShift {
+  openingCountedCash: number;
+  revealedCountedCash: number | null;
+  expectedRevealedAt: Date | null;
+}
+
+/** `CashActorContext` plus who is asking — what the close, reveal and movement services need (spec §4.5, §4.7). */
+export interface CashShiftActor extends CashActorContext {
+  userId: string;
+}
+
+export interface RevealCashShiftCloseInput {
+  storeId: string;
+  shiftId: string;
+  countedCash: number;
+}
+
+export interface RevealCashShiftCloseResult {
+  expectedCash: number;
+  /** `revealedCountedCash − expectedCash` (the first count that gets remembered, §4.5). */
+  difference: number;
+}
+
+/** One non-cash, non-`mpVerified` method the close form lets the cashier declare (spec §4.5, hallazgo 13). */
+export interface CloseCashShiftDeclaredLine {
+  method: OrderPaymentMethod;
+  customKey?: string | null;
+  amount: number;
+}
+
+export interface CloseCashShiftInput {
+  shiftId: string;
+  storeId: string;
+  registerId: string;
+  countedCash: number;
+  declared?: CloseCashShiftDeclaredLine[];
+  differenceReason?: string;
+  withdrawal: number;
+}
+
+export interface CloseCashShiftResult {
+  shiftId: string;
+  closingExpectedCash: number;
+  closingCountedCash: number;
+  closingDifference: number;
+  closingWithdrawal: number;
+  leftInRegister: number;
+}
+
+/** Closed without a count (spec §4.5 "Cerrar sin conteo"), by the lifecycle paths of §4.12 (stages 14a/14b). */
+export interface AutoCloseCashShiftResult {
+  shiftId: string;
+  closingExpectedCash: number;
+  closeKind: CashShiftCloseKind;
+}
+
+/** One `CashShiftMethodTotal` row, as written by a close (counted or not) — spec §4.0 "Cerrar". */
+export interface CashShiftMethodTotalWrite {
+  method: OrderPaymentMethod;
+  customKey: string | null;
+  methodLabel: string | null;
+  mpVerified: boolean;
+  collected: number;
+  refunded: number;
+  movementsNet: number;
+  expected: number;
+  /** CASH: counted; others: optional (§5); never set for an `mpVerified` row, or on an auto-close. */
+  declared: number | null;
+}
+
+export interface CreateCashMovementInput {
+  shiftId: string;
+  storeId: string;
+  type: CashMovementType;
+  category: CashMovementCategory;
+  amount: number;
+  reason: string;
+  supplierName?: string | null;
+}
+
+/** What `createCashMovementData` needs besides the lock (registerId, recordedAfterReveal are derived by the service). */
+export interface CreateCashMovementDataInput {
+  storeId: string;
+  registerId: string;
+  shiftId: string;
+  type: CashMovementType;
+  category: CashMovementCategory;
+  amount: number;
+  reason: string;
+  supplierName: string | null;
+  createdByUserId: string;
+  recordedAfterReveal: boolean;
+}
+
+export interface VoidCashMovementInput {
+  movementId: string;
+  storeId: string;
+  /** Read without a lock by the action (`getCashMovementLockTargetsData`) — immutable once the movement is created. */
+  shiftId: string | null;
+  reason: string;
+}
+
+/** A movement's store and shift ids, for the lookups before locking it (spec §4.7) — both immutable once created. */
+export interface CashMovementLockTargets {
+  storeId: string;
+  shiftId: string | null;
 }
 
 export interface CreateCashShiftInput {
@@ -245,7 +379,7 @@ export interface CreatedCashShift {
 }
 
 /** One cash-registers event, for `notifyCashEvent` (spec §4.13). More kinds are added by the stages that reach them. */
-export type CashEvent = CashShiftOpenedEvent;
+export type CashEvent = CashShiftOpenedEvent | CashShiftClosedEvent | CashMovementCreatedEvent | CashMovementVoidedEvent;
 
 export interface CashShiftOpenedEvent {
   kind: 'SHIFT_OPENED';
@@ -254,4 +388,33 @@ export interface CashShiftOpenedEvent {
   shiftId: string;
   /** counted − expected at opening; 0 = no difference, nothing to alert about from stage 15 on either. */
   openingDifference: number;
+}
+
+export interface CashShiftClosedEvent {
+  kind: 'SHIFT_CLOSED';
+  storeId: string;
+  actorUserId: string;
+  shiftId: string;
+  /** counted − expected at close; stage 15 alerts when it is over the tolerance. */
+  difference: number;
+}
+
+export interface CashMovementCreatedEvent {
+  kind: 'MOVEMENT_CREATED';
+  storeId: string;
+  actorUserId: string;
+  shiftId: string;
+  movementId: string;
+  type: CashMovementType;
+  category: CashMovementCategory;
+  /** Stage 15 alerts the owner when an EXPENSE is at or above `largeExpenseThreshold`. */
+  amount: number;
+}
+
+export interface CashMovementVoidedEvent {
+  kind: 'MOVEMENT_VOIDED';
+  storeId: string;
+  actorUserId: string;
+  shiftId: string;
+  movementId: string;
 }

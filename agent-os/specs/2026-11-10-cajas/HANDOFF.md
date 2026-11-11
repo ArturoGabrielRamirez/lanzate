@@ -5,7 +5,7 @@ Este archivo se actualiza en cada paso. Si una IA nueva retoma, que lea esto pri
 ## Estado actual
 
 - **Fecha:** 2026-11-11.
-- **Fase:** plan **aprobado** por Horacio. **Etapas 1, 2 y 3 hechas.** Lo próximo es la **etapa 4** de `tasks.md` (servidor: cerrar y movimientos), a la espera del "sí" de Horacio para arrancarla.
+- **Fase:** plan **aprobado** por Horacio. **Etapas 1, 2, 3 y 4 hechas.** Lo próximo es la **etapa 5** de `tasks.md` (servidor: ajustes de la tienda, cajas, retirar y aportar efectivo), a la espera del "sí" de Horacio para arrancarla.
 - **Etapa 1 — hecha (2026-11-11).** Esquema, migración, bandera, "Caja principal" y límites por plan.
   - Commits: `51cc12412` (docs del plan), `e8316551f` (esquema + migración), `9b2985f7` (código), `14ce5874` (tests), `9ad1d77a` (docs).
   - Migración aplicada a la base real y a `lanzate_test`. Tienda de prueba: `lo-de-mauri` (`cmva86xjc001hbsj6uowcj0t2`).
@@ -24,7 +24,13 @@ Este archivo se actualiza en cada paso. Si una IA nueva retoma, que lea esto pri
 - **Integrado a `dev`:** PR #524 (`feature/v-checkout-counter` → `dev`) mergeado el 2026-11-11T14:57:59Z. Merge limpio, verificado: `git diff` entre la punta de la rama y `dev` después del merge, vacío. Las etapas 1 y 2 de cajas ya están en `dev`.
 - **Decidido (2026-11-11):** Horacio dio el "sí" para arrancar la etapa 3, en una rama nueva desde `dev`: `feature/cash-shift-open-and-view`. Las preguntas de `REPARTO.md` quedan sin resolver por ahora, a pedido de Horacio.
 - **Integrado a `dev`:** PR #525 (`feature/cash-shift-open-and-view` → `dev`) mergeado y aprobado manualmente por Horacio el 2026-11-11T18:18:06Z. Merge limpio, verificado. Bump `v0.106.1` (commit `5d4d345c0`) y tag `v0.106.1` pusheados a `origin/dev`. La etapa 3 de cajas ya está en `dev`.
-- **Pendiente:** el "sí" de Horacio para arrancar la etapa 4 (servidor: cerrar y movimientos), en una rama nueva desde `dev`.
+- **Decidido (2026-11-11):** Horacio dio el "sí" para arrancar la etapa 4 (servidor: cerrar y movimientos), en una rama nueva desde `dev` (ya con la etapa 3 integrada): `feature/cash-shift-close-and-movements`.
+- **Etapa 4 — hecha (2026-11-11).** Servidor: cerrar y movimientos (spec 4.0, 4.5 y 4.7): revelar, cerrar (con y sin conteo), movimientos de efectivo y su anulación.
+  - Rama: `feature/cash-shift-close-and-movements`, creada desde `dev` (con la etapa 3 ya integrada por el PR #525).
+  - Commits: `ba990b5ef` (código), `318b86048` (tests). Falta el commit de documentación de esta vuelta (este mismo commit).
+  - Revisión de código: 2 vueltas (`reviews/stage-4-code-review-1.md` y `-2.md`) — la 1 encontró un hallazgo **bloqueante** (orden de bloqueos invertido en `void-cash-movement.service.ts`: bloqueaba el movimiento antes que el turno, al revés de spec §4.0), el implementador lo corrigió (sumó `shiftId` a `VoidCashMovementInput`) y la vuelta 2 confirmó LISTO. Tests: LISTO (`reviews/stage-4-tests-1.md`, 86/86 unitarios + 29/29 contra la base de pruebas local, incluido un test de carrera real). Prueba manual aprobada por Horacio.
+  - **Zona compartida con Arturo:** agregó `CASH_SHIFT_CLOSED`, `CASH_MOVEMENT_CREATED`, `CASH_MOVEMENT_VOIDED` a `activity-log.constants.ts` — **falta avisarle**, junto con `CASH_SHIFT_OPENED` de la etapa 3.
+  - **Incidente (2026-11-11, ya resuelto):** mientras el `feature-tester` depuraba un test de concurrencia, corrió por error un script suelto con `bun run <script>.ts` (no `bun run test:db`) y escribió un `User`+`Subscription` de prueba (`diag-race-owner@test.com`) en la base real, no en `lanzate_test` — causa: los `import` estáticos de ES modules evalúan `.env` antes de que corra cualquier reasignación de `process.env` dentro del script. El agente lo detectó y borró; el coordinador lo verificó de forma independiente con una consulta de solo lectura contra la base real (`users`/`stores`/`subscriptions`): sin rastro. Horacio decidió no investigar más y, en cambio, agregar una regla explícita a `agent-os/standards/feature-pipeline.md` §4 prohibiendo scripts sueltos (solo `*.dbtest.ts` con `bun run test:db`).
 
 ## Cómo retomar
 
@@ -64,3 +70,6 @@ Este archivo se actualiza en cada paso. Si una IA nueva retoma, que lea esto pri
 | 2026-11-11 | Horacio confirmó el "sí" para la etapa 3; rama nueva desde `dev`: `feature/cash-shift-open-and-view` |
 | 2026-11-11 | Etapa 3 hecha: revisión de código y tests LISTO, prueba manual aprobada (junto con las de 1 y 2), commits `e264e5c64` (código) y `6c2cac1d2` (tests) |
 | 2026-11-11 | PR #525 pusheado, aprobado manualmente y mergeado a `dev`; bump `v0.106.1` y tag pusheados |
+| 2026-11-11 | Horacio confirmó el "sí" para la etapa 4; rama nueva desde `dev`: `feature/cash-shift-close-and-movements` |
+| 2026-11-11 | Etapa 4 hecha: revisión de código 2 vueltas (1 hallazgo bloqueante, corregido), tests LISTO, prueba manual aprobada, commits `ba990b5ef` (código) y `318b86048` (tests) |
+| 2026-11-11 | Incidente: escritura accidental en la base real por un script suelto del tester; verificado y limpio, regla nueva agregada a `feature-pipeline.md` §4 |

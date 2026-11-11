@@ -129,7 +129,7 @@ Estado: hecha (2026-11-11, `e264e5c64`+`6c2cac1d2`). Revisión de código: `LIST
 
 ## Etapa 4. Servidor: cerrar y movimientos
 
-Estado: pendiente
+Estado: hecha (2026-11-11, `ba990b5ef`+`318b86048`). Revisión de código: `LISTO` (2 vueltas, `reviews/stage-4-code-review-1.md` y `-2.md` — hallazgo bloqueante de orden de bloqueos en anular movimiento, corregido); tests: `LISTO` (`reviews/stage-4-tests-1.md`); prueba manual aprobada por Horacio. Hallazgos menores acumulados en `HALLAZGOS.md`.
 
 **Depende de:** 3.
 
@@ -137,15 +137,15 @@ Estado: pendiente
 va en la etapa 13.
 
 **Tareas**
-- [ ] `utils/requires-close-reason.ts` (puro: `|dif| > tolerancia`).
-- [ ] `schemas/close-cash-shift.schema.ts`, `schemas/cash-movement.schema.ts`, `schemas/void-cash-movement.schema.ts`.
-- [ ] `services/reveal-cash-shift-close.service.ts` + acción.
-- [ ] `services/close-cash-shift.service.ts` + acción: `CashShiftMethodTotal` (con `mpVerified`), retiro, `lastClosedCash`; `notifyCashEvent`.
-- [ ] `services/auto-close-cash-shift.service.ts` (sin acción; recibe `tx`; relee el estado).
-- [ ] `services/create-cash-movement.service.ts` + acción; `services/void-cash-movement.service.ts` + acción (solo turno abierto; el anulado en turno cerrado va en la etapa 8a). Los dos llaman a `notifyCashEvent`.
-- [ ] `data/list-cash-supplier-names.data.ts` + `actions/list-cash-supplier-names.action.ts`.
-- [ ] `features/global/constants/activity-log.constants.ts`: `CASH_SHIFT_CLOSED`, `CASH_MOVEMENT_CREATED`, `CASH_MOVEMENT_VOIDED`.
-- [ ] `messages/*.json`.
+- [x] `utils/requires-close-reason.ts` (puro: `|dif| > tolerancia`).
+- [x] `schemas/close-cash-shift.schema.ts`, `schemas/cash-movement.schema.ts`, `schemas/void-cash-movement.schema.ts`.
+- [x] `services/reveal-cash-shift-close.service.ts` + acción.
+- [x] `services/close-cash-shift.service.ts` + acción: `CashShiftMethodTotal` (con `mpVerified`), retiro, `lastClosedCash`; `notifyCashEvent`.
+- [x] `services/auto-close-cash-shift.service.ts` (sin acción; recibe `tx`; relee el estado).
+- [x] `services/create-cash-movement.service.ts` + acción; `services/void-cash-movement.service.ts` + acción (solo turno abierto; el anulado en turno cerrado va en la etapa 8a). Los dos llaman a `notifyCashEvent`.
+- [x] `data/list-cash-supplier-names.data.ts` + `actions/list-cash-supplier-names.action.ts`.
+- [x] `features/global/constants/activity-log.constants.ts`: `CASH_SHIFT_CLOSED`, `CASH_MOVEMENT_CREATED`, `CASH_MOVEMENT_VOIDED`.
+- [x] `messages/*.json`.
 
 **Criterio de terminado:** el cierre deja todo lo de 4.5; los movimientos cumplen 4.7; los `dbtest` de la etapa corren contra la base de pruebas y pasan; tsc y lint limpios.
 
