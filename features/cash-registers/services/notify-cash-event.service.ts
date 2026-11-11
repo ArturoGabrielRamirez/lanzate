@@ -54,6 +54,24 @@ export function notifyCashEvent(event: CashEvent): void {
         entityId: event.shiftId,
       });
       break;
+    case 'REGISTER_WITHDRAWAL':
+      fireLog({
+        userId: event.actorUserId,
+        storeId: event.storeId,
+        action: ACTIVITY_ACTIONS.CASH_REGISTER_WITHDRAWAL,
+        entityType: ENTITY_TYPES.CASH_REGISTER,
+        entityId: event.registerId,
+      });
+      break;
+    case 'REGISTER_CONTRIBUTION':
+      fireLog({
+        userId: event.actorUserId,
+        storeId: event.storeId,
+        action: ACTIVITY_ACTIONS.CASH_REGISTER_CONTRIBUTION,
+        entityType: ENTITY_TYPES.CASH_REGISTER,
+        entityId: event.registerId,
+      });
+      break;
   }
   // TODO(stage 15): CASH_REGISTER_ALERT notifications + the close email (spec §4.13).
 }

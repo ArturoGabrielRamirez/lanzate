@@ -379,7 +379,13 @@ export interface CreatedCashShift {
 }
 
 /** One cash-registers event, for `notifyCashEvent` (spec §4.13). More kinds are added by the stages that reach them. */
-export type CashEvent = CashShiftOpenedEvent | CashShiftClosedEvent | CashMovementCreatedEvent | CashMovementVoidedEvent;
+export type CashEvent =
+  | CashShiftOpenedEvent
+  | CashShiftClosedEvent
+  | CashMovementCreatedEvent
+  | CashMovementVoidedEvent
+  | CashRegisterWithdrawalEvent
+  | CashRegisterContributionEvent;
 
 export interface CashShiftOpenedEvent {
   kind: 'SHIFT_OPENED';
@@ -417,4 +423,106 @@ export interface CashMovementVoidedEvent {
   actorUserId: string;
   shiftId: string;
   movementId: string;
+}
+
+export interface CashRegisterWithdrawalEvent {
+  kind: 'REGISTER_WITHDRAWAL';
+  storeId: string;
+  actorUserId: string;
+  registerId: string;
+  movementId: string;
+  /** Stage 15 alerts the owner when this is at or above `largeExpenseThreshold`. */
+  amount: number;
+}
+
+export interface CashRegisterContributionEvent {
+  kind: 'REGISTER_CONTRIBUTION';
+  storeId: string;
+  actorUserId: string;
+  registerId: string;
+  movementId: string;
+  amount: number;
+}
+
+// --- Stage 5: store settings, register lifecycle, between-shifts movements (spec §4.1, §4.2, §4.17) ---
+
+export interface UpdateStoreCashSettingsInput {
+  storeId: string;
+  mode: CashRegisterMode;
+  closeTolerance: number;
+  blindClose: boolean;
+  largeExpenseThreshold: number | null;
+}
+
+export interface CreateCashRegisterInput {
+  storeId: string;
+  branchId: string;
+  name: string;
+}
+
+export interface RenameCashRegisterInput {
+  registerId: string;
+  storeId: string;
+  branchId: string;
+  name: string;
+}
+
+export interface ArchiveCashRegisterInput {
+  registerId: string;
+  storeId: string;
+  branchId: string;
+}
+
+/** A register's store and branch ids, read without a lock (spec §4.2, §4.17) — both immutable once the register is created. */
+export interface CashRegisterLockTargets {
+  storeId: string;
+  branchId: string;
+}
+
+/** One register, as `listStoreCashRegistersData` reads it (spec §4.2 "Listar"), for the cash-registers screen (stage 6). */
+export interface CashRegisterSummaryRow {
+  id: string;
+  name: string;
+  branchId: string;
+  branchName: string;
+  status: 'FREE' | 'IN_USE' | 'PLAN_BLOCKED';
+  /**
+   * "Efectivo que quedó" (`lastClosedCash`). `null` when hidden: an `IN_USE`
+   * register under a blind close, for a viewer who isn't a supervisor (spec
+   * §4.2 "Listar") — same visibility rule as `applyBlindVisibility`.
+   */
+  lastClosedCash: number | null;
+  /** Only set when `status` is `IN_USE`. */
+  openShift: { openedByUserId: string; openedAt: Date } | null;
+}
+
+/** "Retirar efectivo" / "Aportar efectivo" on a free register, between shifts (spec §4.17). */
+export interface RegisterCashBetweenShiftsInput {
+  registerId: string;
+  storeId: string;
+  /** Only needed to contribute (locks the branch, spec §4.17 "Aportar"); withdrawing doesn't lock it. */
+  branchId?: string;
+  amount: number;
+  reason: string;
+}
+
+export interface RegisterCashBetweenShiftsResult {
+  movementId: string;
+  /** `CashRegister.lastClosedCash` after the write. */
+  lastClosedCash: number;
+}
+
+/**
+ * What `recordRegisterCashBetweenShiftsData` writes (spec §4.17): the insert
+ * of the shift-less movement and the register's `lastClosedCash` change. The
+ * caller already holds every lock the operation needs — this takes none.
+ */
+export interface RecordRegisterCashBetweenShiftsInput {
+  storeId: string;
+  registerId: string;
+  type: CashMovementType;
+  category: CashMovementCategory;
+  amount: number;
+  reason: string;
+  createdByUserId: string;
 }

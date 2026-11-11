@@ -96,6 +96,27 @@ export async function lockStoreForCashData(tx: Prisma.TransactionClient, storeId
 }
 
 /**
+ * The store, with the lock mode the settings path needs (spec §4.1, hallazgo
+ * 18) — the ONE cash-registers path allowed to take the store `FOR UPDATE`:
+ * `FOR UPDATE` when the save moves the mode to `DISABLED` (same pattern as
+ * `delete-store.service.ts:99` — a shift opening in progress, which takes the
+ * store `KEY SHARE`, waits here and the settings save then sees it),
+ * `FOR NO KEY UPDATE` for any other save (two saves order against each other
+ * without ever blocking a sale, which only ever takes `KEY SHARE`).
+ */
+export async function lockStoreForCashSettingsData(
+  tx: Prisma.TransactionClient,
+  storeId: string,
+  movingToDisabled: boolean,
+): Promise<void> {
+  await tx.$queryRaw(
+    movingToDisabled
+      ? Prisma.sql`SELECT id FROM stores WHERE id = ${storeId} FOR UPDATE`
+      : Prisma.sql`SELECT id FROM stores WHERE id = ${storeId} FOR NO KEY UPDATE`,
+  );
+}
+
+/**
  * The acting employee's row, `FOR SHARE` — opening a shift (4.3), not the
  * owner. No row (no longer an active employee) → `null`: the caller rejects
  * with `errors.cashRegisters.forbidden`.
