@@ -5,7 +5,7 @@ Este archivo se actualiza en cada paso. Si una IA nueva retoma, que lea esto pri
 ## Estado actual
 
 - **Fecha:** 2026-11-12.
-- **Fase:** plan **aprobado** por Horacio. **Etapas 1 a 9 hechas**; la etapa 6 incluye revisión de código, tests focalizados y prueba manual aprobada por Horacio. PR #532 mergeado en `dev`; versión `v0.107.3` y tag publicados. La etapa 9 está commiteada en `feature/cash-pos-open-shift` (sin push ni PR todavía). Después sigue la etapa 10 de `tasks.md`.
+- **Fase:** plan **aprobado** por Horacio. **Etapas 1 a 9 hechas**; la etapa 6 incluye revisión de código, tests focalizados y prueba manual aprobada por Horacio. PR #532 mergeado en `dev`; versión `v0.107.3` y tag publicados. PR #536 (etapa 9) mergeado en `dev`; versión `v0.107.7` y tag publicados. Después sigue la etapa 10 de `tasks.md`.
 - **Etapa 1 — hecha (2026-11-11).** Esquema, migración, bandera, "Caja principal" y límites por plan.
   - Commits: `51cc12412` (docs del plan), `e8316551f` (esquema + migración), `9b2985f7` (código), `14ce5874` (tests), `9ad1d77a` (docs).
   - Migración aplicada a la base real y a `lanzate_test`. Tienda de prueba: `lo-de-mauri` (`cmva86xjc001hbsj6uowcj0t2`).
@@ -69,7 +69,7 @@ Este archivo se actualiza en cada paso. Si una IA nueva retoma, que lea esto pri
 
 - **Etapa 9 — hecha (2026-11-12).** POS: abrir caja y vender con turno (spec 4.3, 4.4 y 6.1): `PosCashShiftProvider` (montado una vez en `pos-page-content`), barra del turno, diálogo de apertura, estado obligatorio, sucursal fija con turno y recordada por persona y tienda sin turno (R-12), `cashShiftId` siempre `string | null` (también en la cola), y manejo de `CASH_SHIFT_CHANGED` / `CASH_SHIFT_OTHER_BRANCH` / `CASH_SHIFT_REQUIRED` en el cobro. `getMyCashShiftAction` suma `isOwner`.
   - Rama: `feature/cash-pos-open-shift`, creada desde `dev` (con la 8b ya integrada por el PR #535).
-  - Commits: `5eedcb5fa` (código), `7604586de` (tests). Documentación: este commit.
+  - Commits: `5eedcb5fa` (código), `7604586de` (tests). Documentación: `2b25fa858`. PR #536 mergeado a `dev` (`464b6cd56`); bump `v0.107.7` (`709ce5308`) y tag `v0.107.7` publicados.
   - Revisión de código: LISTO en 2 vueltas (`reviews/stage-9-code-review-1.md` y `-2.md`); los 4 menores de la vuelta 1 se corrigieron antes de los tests. Tests: LISTO (`reviews/stage-9-tests-1.md`, 81 nuevos; `tsc` en 0). Sin dbtests (no hay caminos nuevos en la base). Prueba manual aprobada por Horacio.
   - **Para la etapa 19:** un POS que arranca sin conexión no conoce el turno y encola con `cashShiftId: null` (en `HALLAZGOS.md`).
   - **Abierto (menor):** con `CASH_SHIFT_REQUIRED` y la recarga fallida, `requestOpenDialog(null)` puede decir "no tenés permiso" a quien sí lo tiene (revisión 2).
@@ -127,3 +127,4 @@ Este archivo se actualiza en cada paso. Si una IA nueva retoma, que lea esto pri
 | 2026-11-12 | Etapa 8b hecha: revisión de código LISTO, tests LISTO, prueba manual aprobada, commits `39eab34e3` (código) y `4215b5cac` (tests) |
 | 2026-11-12 | PR #535 mergeado a `dev` por Horacio; bump `v0.107.6` y tag publicados. Vercel no pudo crear preview (permisos, igual que en las etapas 6, 7 y 8a) |
 | 2026-11-12 | Etapa 9 hecha: revisión de código LISTO (2 vueltas), tests LISTO, prueba manual aprobada, commits `5eedcb5fa` (código) y `7604586de` (tests), en `feature/cash-pos-open-shift` |
+| 2026-11-12 | PR #536 mergeado a `dev` por Horacio; bump `v0.107.7` y tag publicados. Vercel no pudo crear preview (permisos, igual que en las etapas 6 a 8b) |

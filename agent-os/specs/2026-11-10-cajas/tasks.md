@@ -319,7 +319,7 @@ cajas; los `dbtest` corren contra la base de pruebas y pasan; tsc y lint limpios
 
 ## Etapa 9. POS: abrir caja y vender con turno
 
-Estado: hecha (2026-11-12, `5eedcb5fa`+`7604586de`). Revisión de código: `LISTO` (2 vueltas, `reviews/stage-9-code-review-1.md` y `-2.md`; los hallazgos 1 a 4 de la vuelta 1, corregidos). Tests: `LISTO` (`reviews/stage-9-tests-1.md`, 81 tests nuevos; tsc en 0). Prueba manual aprobada por Horacio. Hallazgos menores en `HALLAZGOS.md`.
+Estado: hecha (2026-11-12, `5eedcb5fa`+`7604586de`). Revisión de código: `LISTO` (2 vueltas, `reviews/stage-9-code-review-1.md` y `-2.md`; los hallazgos 1 a 4 de la vuelta 1, corregidos). Tests: `LISTO` (`reviews/stage-9-tests-1.md`, 81 tests nuevos; tsc en 0). Prueba manual aprobada por Horacio. PR #536 mergeado a `dev`; bump `v0.107.7` y tag publicados. Hallazgos menores en `HALLAZGOS.md`.
 
 **Depende de:** 6 y 7. **Ventana de cuidado** (no mergear entre el ~10/12 y el ~18/12): cambia el checkout, la cola sin
 conexión y el selector de sucursal del POS de todas las tiendas (T31 del spec).
