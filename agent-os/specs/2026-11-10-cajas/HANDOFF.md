@@ -5,7 +5,7 @@ Este archivo se actualiza en cada paso. Si una IA nueva retoma, que lea esto pri
 ## Estado actual
 
 - **Fecha:** 2026-11-12.
-- **Fase:** plan **aprobado** por Horacio. **Etapas 1 a 6 hechas**; la etapa 6 incluye revisión de código, tests focalizados y prueba manual aprobada por Horacio. PR #532 abierto a `dev` y pendiente de revisión manual. El check de Vercel falla porque el autor de GitHub no tiene acceso al proyecto Vercel; no aparece otro CI de tests/build. Después de la revisión sigue la etapa 7 de `tasks.md`.
+- **Fase:** plan **aprobado** por Horacio. **Etapas 1 a 6 hechas**; la etapa 6 incluye revisión de código, tests focalizados y prueba manual aprobada por Horacio. PR #532 mergeado en `dev`; versión `v0.107.3` y tag publicados. Después sigue la etapa 7 de `tasks.md`.
 - **Etapa 1 — hecha (2026-11-11).** Esquema, migración, bandera, "Caja principal" y límites por plan.
   - Commits: `51cc12412` (docs del plan), `e8316551f` (esquema + migración), `9b2985f7` (código), `14ce5874` (tests), `9ad1d77a` (docs).
   - Migración aplicada a la base real y a `lanzate_test`. Tienda de prueba: `lo-de-mauri` (`cmva86xjc001hbsj6uowcj0t2`).
@@ -44,7 +44,7 @@ Este archivo se actualiza en cada paso. Si una IA nueva retoma, que lea esto pri
   - Tests: LISTO (`reviews/stage-6-tests-1.md`), 122/122 unitarios focalizados y regresiones; TypeScript y ESLint focalizado pasan. No se ejecutaron dbtests ni integration tests.
   - Prueba manual completada y aprobada por Horacio: "todo funciona".
   - Commits locales: `c7fbb0023` (código), `20682ffec` (tests), `3290cdee6` (documentación y cierre de etapa).
-  - **Integración pendiente:** PR #532 (`feature/cash-registers-settings-screen` → `dev`), abierto para revisión manual de Horacio. La rama partía de la punta de `dev`, por lo que el PR contiene solo la etapa 6. Todavía no fue mergeado.
+  - **Integrado a `dev`:** PR #532 (`feature/cash-registers-settings-screen` → `dev`) mergeado el 2026-11-12. Bump `v0.107.3` (commit `78708a7f0`) y tag anotado `v0.107.3` publicados a `origin/dev`.
 
 ## Cómo retomar
 
@@ -91,4 +91,4 @@ Este archivo se actualiza en cada paso. Si una IA nueva retoma, que lea esto pri
 | 2026-11-11 | Horacio confirmó el "sí" para la etapa 5; rama nueva desde `dev`: `feature/cash-store-settings-registers-admin`. El primer intento del implementador falló por un límite de sesión del proveedor, el segundo lo cortó el coordinador a pedido de Horacio (ninguno llegó a escribir código); el tercero sí avanzó |
 | 2026-11-11 | Etapa 5 hecha: revisión de código 2 vueltas (1 hallazgo importante, corregido), tests LISTO sin incidentes, prueba manual aprobada, commits `b5b9837a3` (código) y `ce601c767` (tests) |
 | 2026-11-11 | PR #528 aprobado manualmente y mergeado a `dev`; bump `v0.106.4` y tag pusheados (en el medio se integró `feature/product-import-parser` con su propio bump `v0.106.3`). Horacio pidió no arrancar la etapa 6 todavía |
-| 2026-11-12 | Etapa 6 completada: revisión de código y tests focalizados LISTO; prueba manual aprobada por Horacio. Commits `c7fbb0023`, `20682ffec`, `3290cdee6`, `6d646097e`. PR #532 abierto a `dev` para revisión manual; Vercel no puede crear preview por permisos, sin otros checks de CI reportados |
+| 2026-11-12 | Etapa 6 completada: revisión de código y tests focalizados LISTO; prueba manual aprobada por Horacio. Commits `c7fbb0023`, `20682ffec`, `3290cdee6`, `6d646097e`. PR #532 mergeado a `dev`; bump `v0.107.3` y tag publicados. Vercel no pudo crear preview por permisos |
