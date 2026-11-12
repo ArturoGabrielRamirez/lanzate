@@ -1,4 +1,4 @@
-export type ParsedImportNumber = { ok: true; value: number | null } | { ok: false };
+import type { ParsedImportNumber } from '@/features/product-import/types/product-import.types';
 
 /**
  * Reads a number the way people type it in a spreadsheet: "1.234,56", "1,234.56", "$ 1.500", "10,5".

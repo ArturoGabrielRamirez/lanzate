@@ -20,7 +20,8 @@ export async function getProductImportContextAction(storeId: string) {
     const { dbUser } = await requireAuth(PRODUCT_ERROR_MESSAGES.NOT_AUTHENTICATED);
     const accessContext = await requireStoreAccessForAction(storeId, dbUser.id, 'can_create_products');
 
-    const context = await getProductImportContextService(storeId, accessContext.store.ownerId);
+    const canActivate = accessContext.isOwner || accessContext.permissions?.can_update_products === true;
+    const context = await getProductImportContextService(storeId, accessContext.store.ownerId, canActivate);
     return formatSuccess(PRODUCT_IMPORT_SUCCESS_MESSAGES.CONTEXT, context);
   });
 }

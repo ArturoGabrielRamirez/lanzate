@@ -143,6 +143,8 @@ export interface ProductImportContext {
   current: number;
   /** How many more products the plan allows (never negative). */
   remaining: number;
+  /** Whether the person may change product status (owner, or an employee with `can_update_products`). */
+  canActivate: boolean;
   existingSkus: string[];
   existingSlugs: string[];
   existingNames: string[];
@@ -175,3 +177,6 @@ export interface ImportProductGroup {
   hasOptions: boolean;
   variants: ImportGroupVariant[];
 }
+
+/** Result of reading a typed number: `value: null` is an empty cell, `ok: false` is text that is not a number. */
+export type ParsedImportNumber = { ok: true; value: number | null } | { ok: false };
