@@ -12,6 +12,7 @@ import { classifyImportFile } from '@/features/product-import/utils/classify-imp
 import { buildCsvText } from '@/features/product-import/utils/csv-text'
 import { decodeImportFile } from '@/features/product-import/utils/decode-import-file'
 import { parseProductImport } from '@/features/product-import/utils/parse-product-import'
+import { summarizeImportProduct } from '@/features/product-import/utils/summarize-import-product'
 import { addChunkOutcomes, emptyImportSummary } from '@/features/product-import/utils/tally-import-outcomes'
 
 
@@ -150,5 +151,20 @@ describe('addChunkOutcomes', () => {
     expect(before.created).toBe(0)
     expect(after.created).toBe(1)
     expect(after.createdIds).toEqual(['p1'])
+  })
+})
+
+describe('summarizeImportProduct', () => {
+  it('gives the variant count, the price range, the stock and the SKUs the importer generated', () => {
+    const result = parseProductImport('Nombre,Precio,SKU,Stock,Opción 1,Valor 1\nRemera,100,A,2,Talle,S\nRemera,150,,3,Talle,M')
+    if (!result.ok) throw new Error('fixture should parse')
+    expect(summarizeImportProduct(result.products[0])).toEqual({
+      variantCount: 2,
+      minPrice: 100,
+      maxPrice: 150,
+      totalStock: 5,
+      firstSku: 'A',
+      generatedSkuCount: 1,
+    })
   })
 })

@@ -78,14 +78,27 @@ export function ImportPreviewStep({
                     ? formatCurrency(summary.minPrice)
                     : `${formatCurrency(summary.minPrice)} – ${formatCurrency(summary.maxPrice)}`;
 
+                const skuLine =
+                  summary.variantCount === 1
+                    ? t(summary.generatedSkuCount === 1 ? "skuSingleGenerated" : "skuSingle", { sku: summary.firstSku })
+                    : summary.generatedSkuCount > 0
+                      ? t("skuGeneratedCount", { count: summary.generatedSkuCount })
+                      : null;
+
                 return (
                   <IndustrialTableRow key={product.slug} gridClassName={PREVIEW_GRID_CLASSNAME}>
-                    <BaseCardHeader className="min-w-0">
-                      <p className="truncate text-sm font-medium">{product.name}</p>
-                      <p className="text-xs text-muted-foreground md:hidden">
-                        {t("rowSummary", { variants: summary.variantCount, price, stock: summary.totalStock })}
-                      </p>
-                    </BaseCardHeader>
+                    <BaseCardHeader
+                      className="min-w-0"
+                      title={<span className="block truncate text-sm font-medium">{product.name}</span>}
+                      description={
+                        <span className="flex flex-col">
+                          {skuLine && <span className="truncate">{skuLine}</span>}
+                          <span className="md:hidden">
+                            {t("rowSummary", { variants: summary.variantCount, price, stock: summary.totalStock })}
+                          </span>
+                        </span>
+                      }
+                    />
                     <BaseCardContent className="hidden items-center justify-center font-mono text-sm md:flex">
                       {summary.variantCount}
                     </BaseCardContent>

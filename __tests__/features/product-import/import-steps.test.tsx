@@ -127,6 +127,24 @@ describe('ImportPreviewStep', () => {
     expect(screen.getByText('Los productos se crean como borrador.')).toBeTruthy()
   })
 
+  it('shows the SKU of each product and says when it was generated', () => {
+    const withGenerated = parseProductImport('Nombre,Precio,SKU\nGorra,10,G1\nTaza,20,')
+    if (!withGenerated.ok) throw new Error('fixture should parse')
+    render(
+      <ImportPreviewStep
+        fileName="p.csv"
+        result={withGenerated}
+        context={context}
+        branchName={null}
+        errorRows={[]}
+        warningRows={[]}
+        onDownloadReport={() => {}}
+      />
+    )
+    expect(screen.getByText('SKU G1')).toBeTruthy()
+    expect(screen.getByText('SKU TAZ-001 (generado)')).toBeTruthy()
+  })
+
   it('names the branch that gets the stock when there is a choice', () => {
     render_({ branchName: 'Norte' })
     expect(screen.getByText('Los productos se crean como borrador y el stock se carga en Norte.')).toBeTruthy()
