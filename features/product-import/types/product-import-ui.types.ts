@@ -122,6 +122,8 @@ export interface ImportProductSummary {
   firstSku: string;
   /** How many variants got their SKU generated because the file had none. */
   generatedSkuCount: number;
+  /** How many variants have unlimited stock (their units are not counted in `totalStock`). */
+  unlimitedVariantCount: number;
 }
 
 /** Everything a report can list: rows left out, warnings, and products the server did not create. */

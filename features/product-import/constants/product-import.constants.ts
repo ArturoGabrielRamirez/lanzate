@@ -41,6 +41,7 @@ export const IMPORT_FALLBACK_SKU_PREFIX = 'PRD';
  * Spanish and English, plus the wording of the platforms R-64 will cover.
  */
 export const IMPORT_FIELD_ALIASES = {
+  urlId: ['identificador de url', 'url identifier', 'handle'],
   name: ['nombre', 'nombre del producto', 'producto', 'titulo', 'name', 'product name', 'title'],
   description: ['descripcion', 'description'],
   brand: ['marca', 'brand'],
@@ -70,3 +71,32 @@ export const IMPORT_OPTION_VALUE_ALIASES = [
   'valor de propiedad {n}',
   'option {n} value',
 ] as const;
+
+/** A header that only a Tienda Nube bulk-upload file has: it tells which platform the file comes from. */
+export const TIENDANUBE_MARKER_ALIASES = ['identificador de url'] as const;
+
+/**
+ * Columns of other platforms that Lanzate does not import (normalized header text). They are listed in the
+ * preview when they have data, so nothing is lost without the person knowing. The promotional price is its own
+ * case: Lanzate handles special prices with campaigns, so the preview says so.
+ */
+export const IMPORT_PROMOTIONAL_PRICE_ALIASES = ['precio promocional', 'promotional price', 'sale price'] as const;
+
+export const IMPORT_UNSUPPORTED_COLUMN_ALIASES = [
+  'categorias',
+  'categories',
+  'tags',
+  'mostrar en tienda',
+  'envio sin cargo',
+  'titulo para seo',
+  'descripcion para seo',
+  'producto fisico',
+  'mpn',
+  'mpn numero de pieza del fabricante',
+  'sexo',
+  'rango de edad',
+  'visibilidad',
+] as const;
+
+/** Tienda Nube writes "-" in the stock cell for unlimited stock, and leaves it empty on a new product. */
+export const TIENDANUBE_UNLIMITED_STOCK_MARKER = '-';

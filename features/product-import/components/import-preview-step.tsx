@@ -3,6 +3,7 @@
 import { Download, FileCheck2, Layers, ShieldAlert, TriangleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 
+import { Badge } from "@/features/global/components/badge/badge";
 import { BaseCardContent, BaseCardHeader } from "@/features/global/components/base-card";
 import { BaseSurface } from "@/features/global/components/base-surface/base-surface";
 import { Button } from "@/features/global/components/button/button";
@@ -37,7 +38,11 @@ export function ImportPreviewStep({
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="truncate text-xs text-muted-foreground">{fileName}</p>
+      <div className="flex flex-wrap items-center gap-2">
+        <p className="truncate text-xs text-muted-foreground">{fileName}</p>
+        {result.platform === "tiendanube" && <Badge variant="info" size="sm">{t("platformTiendanube")}</Badge>}
+      </div>
+      {result.platform === "tiendanube" && <p className="text-xs text-muted-foreground">{t("platformTiendanubeHint")}</p>}
 
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <StatTile icon={<FileCheck2 className="size-5" />} label={t("statProducts")} value={result.products.length} highlight />
@@ -76,6 +81,13 @@ export function ImportPreviewStep({
                     ? formatCurrency(summary.minPrice)
                     : `${formatCurrency(summary.minPrice)} – ${formatCurrency(summary.maxPrice)}`;
 
+                const stockText =
+                  summary.unlimitedVariantCount === summary.variantCount
+                    ? t("stockUnlimited")
+                    : summary.unlimitedVariantCount > 0
+                      ? t("stockPlusUnlimited", { count: summary.totalStock })
+                      : String(summary.totalStock);
+
                 const skuLine =
                   summary.variantCount === 1
                     ? t(summary.generatedSkuCount === 1 ? "skuSingleGenerated" : "skuSingle", { sku: summary.firstSku })
@@ -92,7 +104,7 @@ export function ImportPreviewStep({
                         <span className="flex flex-col">
                           {skuLine && <span className="truncate">{skuLine}</span>}
                           <span className="md:hidden">
-                            {t("rowSummary", { variants: summary.variantCount, price, stock: summary.totalStock })}
+                            {t("rowSummary", { variants: summary.variantCount, price, stock: stockText })}
                           </span>
                         </span>
                       }
@@ -102,7 +114,7 @@ export function ImportPreviewStep({
                     </BaseCardContent>
                     <BaseCardContent className="hidden items-center justify-center text-sm md:flex">{price}</BaseCardContent>
                     <BaseCardContent className="hidden items-center justify-center font-mono text-sm md:flex">
-                      {summary.totalStock}
+                      {stockText}
                     </BaseCardContent>
                   </IndustrialTableRow>
                 );
@@ -115,6 +127,16 @@ export function ImportPreviewStep({
             {branchName ? t("draftNoteBranch", { branch: branchName }) : t("draftNote")}
           </p>
         </>
+      )}
+
+      {result.ignoredColumns.length > 0 && (
+        <BaseSurface variant="info" padding="sm" rounded="none" className="flex flex-col gap-1 text-xs">
+          <p className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">{t("ignoredTitle")}</p>
+          <p>{result.ignoredColumns.map((column) => column.header).join(", ")}</p>
+          {result.ignoredColumns.some((column) => column.reason === "PROMOTIONAL_PRICE") && (
+            <p className="text-muted-foreground">{t("ignoredPromotional")}</p>
+          )}
+        </BaseSurface>
       )}
 
       <ImportIssueList title={t("issuesTitle")} rows={errorRows} tone="danger" />

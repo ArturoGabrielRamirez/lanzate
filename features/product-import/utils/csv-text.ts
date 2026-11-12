@@ -6,7 +6,11 @@ function escapeCell(cell: string): string {
   return /[";\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
 }
 
-/** Builds CSV text (`;` separated, BOM first, CRLF lines) from rows of cells. */
+/**
+ * Builds CSV text (`;` separated, BOM first, CRLF lines) from rows of cells. The first line is `sep=;`, which
+ * Excel reads to split the columns whatever its regional list separator is (without it, an Excel set up with `,`
+ * puts the whole line in column A and cuts the rows at every decimal comma). The importer skips that line.
+ */
 export function buildCsvText(rows: readonly (readonly string[])[]): string {
-  return IMPORT_CSV_BOM + rows.map((row) => row.map(escapeCell).join(IMPORT_FILE_DELIMITER)).join('\r\n') + '\r\n';
+  return IMPORT_CSV_BOM + `sep=${IMPORT_FILE_DELIMITER}\r\n` + rows.map((row) => row.map(escapeCell).join(IMPORT_FILE_DELIMITER)).join('\r\n') + '\r\n';
 }

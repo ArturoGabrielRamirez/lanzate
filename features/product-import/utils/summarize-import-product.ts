@@ -11,5 +11,6 @@ export function summarizeImportProduct(product: ImportDraftProduct): ImportProdu
     totalStock: product.variants.reduce((total, variant) => total + variant.stock, 0),
     firstSku: product.variants[0]?.sku ?? '',
     generatedSkuCount: product.variants.filter((variant) => variant.skuGenerated).length,
+    unlimitedVariantCount: product.variants.filter((variant) => variant.unlimitedStock).length,
   };
 }

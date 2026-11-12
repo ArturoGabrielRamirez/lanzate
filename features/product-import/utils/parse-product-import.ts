@@ -4,6 +4,8 @@ import type {
   ProductImportParseResult,
 } from '@/features/product-import/types/product-import.types';
 import { buildImportDrafts } from '@/features/product-import/utils/build-import-drafts';
+import { detectImportPlatform } from '@/features/product-import/utils/detect-import-platform';
+import { findIgnoredColumns } from '@/features/product-import/utils/find-ignored-columns';
 import { mapImportColumns } from '@/features/product-import/utils/map-import-columns';
 import { parseCsv } from '@/features/product-import/utils/parse-csv';
 
@@ -26,11 +28,17 @@ export function parseProductImport(text: string, options: ParseProductImportOpti
     return { ok: false, reason: 'MISSING_COLUMNS', missing, headers, fields, dataRows };
   }
 
+  // A Tienda Nube file leaves the stock empty for unlimited stock: its meaning is its platform's, not Lanzate's
+  const platform = detectImportPlatform(headers);
+  const emptyStockIsUnlimited = options.emptyStockIsUnlimited ?? platform === 'tiendanube';
+
   return {
     ok: true,
     delimiter,
     headers,
     fields,
-    ...buildImportDrafts(dataRows, fields, options),
+    platform,
+    ignoredColumns: findIgnoredColumns(headers, dataRows),
+    ...buildImportDrafts(dataRows, fields, { ...options, emptyStockIsUnlimited }),
   };
 }

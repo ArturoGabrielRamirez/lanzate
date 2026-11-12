@@ -121,6 +121,7 @@ export function ImportPickStep({
 
       <div className="flex flex-col gap-2 text-xs text-muted-foreground">
         <p>{t("excelHint")}</p>
+        <p>{t("tiendanubeHint")}</p>
         <Button
           type="button"
           variant="link"
