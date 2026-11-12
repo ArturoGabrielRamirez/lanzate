@@ -1,6 +1,8 @@
 import { Prisma } from '@prisma/client'
 import { PaymentRefund } from 'mercadopago'
 
+import { recordMpReversalAdjustmentData } from '@/features/cash-registers/data/record-mp-reversal-adjustment.data'
+import { notifyCashEvent } from '@/features/cash-registers/services/notify-cash-event.service'
 import { STOCK_TRANSACTION_OPTIONS } from '@/features/global/constants/transaction.constants'
 import type { PrismaTransactionClient } from '@/features/global/types'
 import { createPendingMpApiRefundData } from '@/features/marketplace/data/create-pending-mp-api-refund.data'
@@ -74,6 +76,11 @@ function isDefinitiveMpRejection(err: unknown): boolean {
   if (!err || typeof err !== 'object') return false
   const status = Number((err as Record<string, unknown>).status)
   return Number.isFinite(status) && status >= 400 && status < 500
+}
+
+/** After the commit: the owner and supervisors hear about an MP_REVERSAL adjustment of a closed shift (spec 4.11, 4.13). */
+function notifyReversalAdjustment(storeId: string, orderId: string, shiftId: string) {
+  notifyCashEvent({ kind: 'LATE_ADJUSTMENT', storeId, actorUserId: null, shiftId, adjustmentKind: 'MP_REVERSAL', orderId })
 }
 
 async function markRefundFailedData(tx: PrismaTransactionClient, refund: OrderRefund) {
@@ -187,18 +194,23 @@ export async function processMpRefundService(
       // was asked for, that's exactly this refund: record it so the order
       // reflects reality. A partial one wasn't made; the webhook records what
       // MP actually gave back.
-      await prisma.$transaction(async (tx) => {
+      const reversalShiftId = await prisma.$transaction(async (tx) => {
         await lockOrderForUpdateData(tx, orderId)
+        let shiftId: string | null = null
         if (request.total) {
-          await tx.orderRefund.updateMany({
+          const { count } = await tx.orderRefund.updateMany({
             where: { id: refund.id, status: 'PENDING' },
             data: { status: 'SUCCEEDED', processedAt: new Date() },
           })
+          // The row only became SUCCEEDED here if updateMany changed it (the webhook may have closed it first)
+          if (count > 0) shiftId = (await recordMpReversalAdjustmentData(tx, refund.id)).shiftId
         } else {
           await markRefundFailedData(tx, refund)
         }
         await recalculateOrderPaymentStatus(tx, orderId)
+        return shiftId
       }, STOCK_TRANSACTION_OPTIONS)
+      if (reversalShiftId) notifyReversalAdjustment(storeId, orderId, reversalShiftId)
       throw new Error(ORDER_ERROR_MESSAGES.MP_REFUND_ALREADY_REFUNDED)
     }
 
@@ -217,7 +229,7 @@ export async function processMpRefundService(
   const mpRefundId = mpRefund.id != null ? String(mpRefund.id) : ''
   const mpAmount = mpRefund.amount != null ? new Prisma.Decimal(mpRefund.amount) : refund.amount
 
-  const recorded = await prisma.$transaction(async (tx) => {
+  const { target: recorded, reversalShiftId } = await prisma.$transaction(async (tx) => {
     // A double click, a retry or the webhook may be recording the same refund:
     // under the order lock, whoever comes second sees the first (audit A2)
     await lockOrderForUpdateData(tx, orderId)
@@ -248,6 +260,12 @@ export async function processMpRefundService(
       })
     }
 
+    // A refund of a payment of a closed shift needs its MP_REVERSAL adjustment (cash registers,
+    // spec 4.11). Whichever row this ended up on — the reservation just closed, the webhook's row
+    // it adopted, or a reservation the webhook had already closed — the helper is idempotent: the
+    // ones that already have their adjustment write nothing.
+    const { shiftId: reversalShiftId } = await recordMpReversalAdjustmentData(tx, target.id)
+
     // The lines given back (audit A1). The money is already back at this
     // point, so a line returned by someone else in the meantime is trimmed
     // (clamp) instead of failing; added once even if this runs twice.
@@ -272,8 +290,10 @@ export async function processMpRefundService(
     }
 
     await recalculateOrderPaymentStatus(tx, orderId)
-    return target
+    return { target, reversalShiftId }
   }, STOCK_TRANSACTION_OPTIONS)
+
+  if (reversalShiftId) notifyReversalAdjustment(storeId, orderId, reversalShiftId)
 
   return { mpRefundId, amount: recorded.amount.toNumber(), resumed }
 }

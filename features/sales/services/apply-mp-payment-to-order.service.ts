@@ -1,6 +1,7 @@
 import { Prisma } from '@prisma/client'
 
 import { mapMpStatusToOrderPaymentStatus } from '@/features/billing/utils/mapMpStatusToOrderPaymentStatus'
+import { notifyCashEvent } from '@/features/cash-registers/services/notify-cash-event.service'
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants'
 import { STOCK_TRANSACTION_OPTIONS } from '@/features/global/constants/transaction.constants'
 import { insertActivityLog } from '@/features/global/data/insert-activity-log.data'
@@ -117,6 +118,8 @@ export async function applyMpPaymentToOrderService(input: ApplyMpPaymentInput): 
   let chargeback: OrderChargebackDetails | null = null
   let paidOrder: { orderId: string; saleNumber: number; total: number } | null = null
   let expiredUnitsOrder: { orderId: string; saleNumber: number; products: string } | null = null
+  // Closed shifts that got an MP_REVERSAL adjustment (cash registers, spec 4.11)
+  const reversalAdjustments: { shiftId: string; orderId: string }[] = []
 
   const outcome = await prisma.$transaction(async (tx): Promise<ApplyMpPaymentOutcome> => {
     await lockOrderForUpdateData(tx, match.orderId)
@@ -142,7 +145,7 @@ export async function applyMpPaymentToOrderService(input: ApplyMpPaymentInput): 
         // A reversal on an attempt that was never captured here: nothing to give back
         if (isReversal) return finish('unchanged')
       } else {
-        const { closedPending, recordedCents } = await recordMpRefundsData(tx, {
+        const { closedPending, recordedCents, reversalShiftIds } = await recordMpRefundsData(tx, {
           orderId: order.id,
           orderPaymentId: row.id,
           paymentAmount: row.amount,
@@ -151,6 +154,7 @@ export async function applyMpPaymentToOrderService(input: ApplyMpPaymentInput): 
           refundedCents,
           mpRefunds: mpPayment.refunds ?? [],
         })
+        for (const shiftId of reversalShiftIds) reversalAdjustments.push({ shiftId, orderId: order.id })
 
         if (closedPending || recordedCents > 0) {
           await tx.orderPayment.update({
@@ -402,6 +406,19 @@ export async function applyMpPaymentToOrderService(input: ApplyMpPaymentInput): 
       type: 'ORDER_EXPIRED_UNITS',
       payload: { orderId: expiredUnits.orderId, orderNumber: String(expiredUnits.saleNumber), products: expiredUnits.products },
       permission: 'can_update_orders',
+    })
+  }
+
+  // A refund or chargeback of a payment of a closed shift: the adjustment was written in the
+  // transaction, the owner and supervisors hear about it now (spec 4.11, 4.13)
+  for (const { shiftId, orderId } of reversalAdjustments) {
+    notifyCashEvent({
+      kind: 'LATE_ADJUSTMENT',
+      storeId,
+      actorUserId: null,
+      shiftId,
+      adjustmentKind: 'MP_REVERSAL',
+      orderId,
     })
   }
 

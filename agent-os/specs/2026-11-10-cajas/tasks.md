@@ -291,7 +291,7 @@ contra la base de pruebas y pasan; tsc y lint limpios.
 
 ## Etapa 8b. Reembolsos y contracargos de Mercado Pago (servidor)
 
-Estado: pendiente
+Estado: hecha (2026-11-12, `39eab34e3`+`4215b5cac`). Revisión de código 1: `LISTO` con menores (`reviews/stage-8b-code-review-1.md`); tests 1: `LISTO` (`reviews/stage-8b-tests-1.md`); prueba manual aprobada por Horacio (solo que los reembolsos por MP sigan igual: los casos con turno cerrado se cubren con tests hasta las etapas 9 y 10).
 
 **Depende de:** 8a. **Ventana de cuidado.**
 
@@ -299,9 +299,9 @@ Estado: pendiente
 llegue por donde llegue (4.11).
 
 **Tareas**
-- [ ] `features/cash-registers/data/record-mp-reversal-adjustment.data.ts` (4.11, `ON CONFLICT DO NOTHING`).
-- [ ] `features/sales/data/record-mp-refunds.data.ts` (pasos 1 y 2, `reversalShiftIds`), `types/webhook.types.ts`, `services/apply-mp-payment-to-order.service.ts` (avisos después del commit).
-- [ ] `features/marketplace/services/process-mp-refund.service.ts`: el helper en las tres ramas del paso 3 y en "ya reembolsado" (`:185-200`).
+- [x] `features/cash-registers/data/record-mp-reversal-adjustment.data.ts` (4.11, `ON CONFLICT DO NOTHING`).
+- [x] `features/sales/data/record-mp-refunds.data.ts` (pasos 1 y 2, `reversalShiftIds`), `types/webhook.types.ts`, `services/apply-mp-payment-to-order.service.ts` (avisos después del commit).
+- [x] `features/marketplace/services/process-mp-refund.service.ts`: el helper en las tres ramas del paso 3 y en "ya reembolsado" (`:185-200`).
 
 **Criterio de terminado:** filas 12a a 13b de 5.1 como dice la tabla; un pago sin turno no hace ninguna consulta de
 cajas; los `dbtest` corren contra la base de pruebas y pasan; tsc y lint limpios.

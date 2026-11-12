@@ -5,7 +5,7 @@ Este archivo se actualiza en cada paso. Si una IA nueva retoma, que lea esto pri
 ## Estado actual
 
 - **Fecha:** 2026-11-12.
-- **Fase:** plan **aprobado** por Horacio. **Etapas 1 a 8a hechas**; la etapa 6 incluye revisión de código, tests focalizados y prueba manual aprobada por Horacio. PR #532 mergeado en `dev`; versión `v0.107.3` y tag publicados. Después sigue la etapa 8b de `tasks.md`.
+- **Fase:** plan **aprobado** por Horacio. **Etapas 1 a 8b hechas**; la etapa 6 incluye revisión de código, tests focalizados y prueba manual aprobada por Horacio. PR #532 mergeado en `dev`; versión `v0.107.3` y tag publicados. Después sigue la etapa 9 de `tasks.md`.
 - **Etapa 1 — hecha (2026-11-11).** Esquema, migración, bandera, "Caja principal" y límites por plan.
   - Commits: `51cc12412` (docs del plan), `e8316551f` (esquema + migración), `9b2985f7` (código), `14ce5874` (tests), `9ad1d77a` (docs).
   - Migración aplicada a la base real y a `lanzate_test`. Tienda de prueba: `lo-de-mauri` (`cmva86xjc001hbsj6uowcj0t2`).
@@ -59,6 +59,13 @@ Este archivo se actualiza en cada paso. Si una IA nueva retoma, que lea esto pri
   - **Lo que no se puede ver a mano todavía:** no hay pantalla que abra o cierre turnos ni que registre movimientos (llegan con las etapas 9 y 10), ni diálogos de reembolso con `cashSource` o de motivo (etapa 11). Esos casos se verifican solo con tests. En `lo-de-mauri` con modo distinto de "Sin cajas", reembolsar o devolver la seña da "Elegí de dónde sale el dinero" hasta la etapa 11 (aceptado por el revisor).
   - **Hallado en la prueba manual:** faltaban los textos de Historial de `CASH_REGISTER` y de nueve acciones de las etapas 4 y 5 (error en cualquier tienda). Resuelto en `d61bb6f34`. Otros dos errores (`errors.positiveAmount` y `Decimal` en el detalle de la orden) no son de cajas; quedaron en `HALLAZGOS.md`.
   - **Para la 8b y la 11:** la 11 tiene que mandar `cashSource` y el motivo desde los diálogos. Test viejos fuera de cajas: `order-cancel-refund.service.dbtest.ts` y `fire-notification.test.ts` (candidatos a una rama aparte).
+- **Etapa 8b — hecha (2026-11-12).** Servidor: reembolsos y contracargos de Mercado Pago de pagos con turno (spec 4.11, filas 12a a 13b de 5.1): `recordMpReversalAdjustmentData` escribe un solo ajuste `MP_REVERSAL` por reembolso de un pago de un turno cerrado, llegue por el webhook (pasos 1 y 2), por Lanzate (tres ramas del paso 3) o por "ya reembolsado".
+  - Rama: `feature/cash-mp-refunds-chargebacks`, creada desde `dev` (con la 8a ya integrada por el PR #534).
+  - Commits: `39eab34e3` (código), `4215b5cac` (tests). Falta el commit de documentación (el que incluye esta línea).
+  - Revisión de código: LISTO, 1 vuelta (`reviews/stage-8b-code-review-1.md`). Tests: LISTO (`reviews/stage-8b-tests-1.md`): 23/23 archivos de cajas (300 tests), 21/21 `mp-reversal-adjustment.dbtest.ts` (cuatro órdenes de llegada, contracargo y carreras reales) y la regresión 11/11 contra la base de pruebas. Prueba manual aprobada por Horacio.
+  - **Diferencias con el plan (anotadas en `spec.md`):** una sola llamada al helper en el paso 3 (cubre las tres ramas); el helper ignora reembolsos que no están en `SUCCEEDED`; sin `lock_timeout` en los caminos de MP (la plata ya salió de MP; el revisor lo considera defendible); `CONFLICT` no recibe ajuste (la etapa 19 decide).
+  - **Para la etapa 19:** decidir qué ajuste corresponde a un turno `CONFLICT`.
+  - **Observación fuera de cajas:** en `process-mp-refund.service.ts:244-248` (código anterior) la rama que adopta la fila del webhook borra la reserva aunque ya esté `SUCCEEDED`; muy improbable (dos reembolsos del mismo monto con ids cruzados).
 
 ## Cómo retomar
 
@@ -110,3 +117,4 @@ Este archivo se actualiza en cada paso. Si una IA nueva retoma, que lea esto pri
 | 2026-11-12 | PR #533 mergeado a `dev` por Horacio; bump `v0.107.4` y tag publicados. Vercel no pudo crear preview (permisos, igual que en la etapa 6) |
 | 2026-11-12 | Etapa 8a hecha: revisión de código LISTO, tests LISTO, prueba manual aprobada, commits `0c0fb6ce2` (código), `b1c2ca1a2` (tests) y `d61bb6f34` (fix de textos de Historial). Se corrigió la prueba manual: sin UI de turnos todavía, los casos con turno van solo por tests |
 | 2026-11-12 | PR #534 mergeado a `dev` por Horacio; bump `v0.107.5` y tag publicados. Vercel no pudo crear preview (permisos, igual que en las etapas 6 y 7) |
+| 2026-11-12 | Etapa 8b hecha: revisión de código LISTO, tests LISTO, prueba manual aprobada, commits `39eab34e3` (código) y `4215b5cac` (tests) |
