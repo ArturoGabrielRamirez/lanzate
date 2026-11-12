@@ -3,6 +3,7 @@
 import { Prisma } from '@prisma/client'
 
 import { requireAuth } from '@/features/auth/utils'
+import { getCashActorContext } from '@/features/cash-registers/services/get-cash-actor-context.service'
 import type { ServerResponse } from '@/features/global/types'
 import { actionWrapper } from '@/features/global/utils/action-wrapper'
 import { formatSuccess } from '@/features/global/utils/format-response'
@@ -21,7 +22,7 @@ export async function createOrderRefundAction(
 
     const storeId = await getOrderStoreIdData(input.orderId)
     if (!storeId) throw new Error(ORDER_ERROR_MESSAGES.NOT_FOUND)
-    await requireStoreAccessForAction(storeId, dbUser.id, 'can_process_refunds')
+    const accessContext = await requireStoreAccessForAction(storeId, dbUser.id, 'can_process_refunds')
 
     const result = await createOrderRefundService({
       orderId: input.orderId,
@@ -31,6 +32,10 @@ export async function createOrderRefundAction(
       items: input.items ?? [],
       returnToStock: input.returnToStock ?? false,
       returnBranchId: input.returnBranchId ?? null,
+      // Cash registers (§4.10): only the two known sources; the service ignores
+      // it with "Sin cajas" and the actor comes from the access context
+      cashSource: input.cashSource === 'CASH_DRAWER' || input.cashSource === 'OUTSIDE_DRAWER' ? input.cashSource : null,
+      cashActor: getCashActorContext(accessContext),
     })
 
     fireNotification({

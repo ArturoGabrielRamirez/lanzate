@@ -86,6 +86,10 @@ export async function addOrderPaymentService(
   let recorded = 0
 
   await prisma.$transaction(async (tx) => {
+    // The shift taken below can wait on a close in progress: bound it (cajas spec
+    // §4.0), like the POS sale does
+    await tx.$executeRaw`SET LOCAL lock_timeout = '10s'`
+
     // Serializes concurrent payments on the same order: the second one waits
     // here and then sees the balance the first one left
     await tx.$executeRaw(Prisma.sql`SELECT 1 FROM orders WHERE id = ${orderId} FOR UPDATE`)

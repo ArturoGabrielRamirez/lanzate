@@ -85,6 +85,10 @@ export const changeOrderPaymentMethodSchema = yup.object({
     .string()
     .required('errors.required')
     .test('changeable-or-custom', 'errors.required', (value) => isManualOrCustomKey(value, CHANGEABLE_PAYMENT_METHOD_VALUES)),
+  // Mandatory (checked on the server) only when the payment belongs to an
+  // already closed shift (cash registers §4.9): whether it applies depends on
+  // server data the form doesn't have, so it's optional here.
+  reason: yup.string().trim().max(500).optional(),
 });
 
 /**

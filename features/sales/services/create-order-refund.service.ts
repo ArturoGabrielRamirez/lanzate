@@ -1,5 +1,6 @@
 'use server'
 
+import { resolveRefundCashSource } from '@/features/cash-registers/services/resolve-refund-cash-source.service'
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants'
 import { STOCK_TRANSACTION_OPTIONS } from '@/features/global/constants/transaction.constants'
 import { insertActivityLog } from '@/features/global/data/insert-activity-log.data'
@@ -19,8 +20,17 @@ import { resolveRefundItems } from '@/features/sales/utils/resolve-refund-items'
 import { toRefundableOrderLines } from '@/features/sales/utils/to-refundable-order-lines'
 import { prisma } from '@/lib/prisma'
 
+/**
+ * Cash registers (§4.10): with the store's mode not DISABLED, a local refund
+ * says where the money comes from (`cashSource`). From the drawer
+ * (`CASH_DRAWER`) it leaves the refunder's open shift; an employee without one
+ * is rejected, the owner refunds "sin caja". Outside the drawer it belongs to
+ * no shift. The shift is resolved right after the order lock (order → shift
+ * SHARE → refund) and before anything is written. Mercado Pago refunds never
+ * come through here.
+ */
 export async function createOrderRefundService(input: CreateOrderRefundInput) {
-  const { orderId, amount, reason, actorUserId, items = [], returnToStock = false, returnBranchId = null } = input
+  const { orderId, amount, reason, actorUserId, items = [], returnToStock = false, returnBranchId = null, cashSource, cashActor } = input
 
   // Server-side guard, independent of the client-only yup validation on
   // refundOrderSchema (`.positive()`) — that schema only runs in the dialog's
@@ -46,6 +56,8 @@ export async function createOrderRefundService(input: CreateOrderRefundInput) {
 
     const order = await getOrderForRefundData(tx, orderId)
     if (!order) throw new Error('Order not found')
+
+    const refundCash = await resolveRefundCashSource({ tx, storeId: order.storeId, actorUserId, actor: cashActor, cashSource })
 
     // A sale of a branch archived since needs to know where its units go back (M12)
     await assertRefundReturnBranchData(tx, { orderId, storeId: order.storeId, returnBranchId, returnToStock: returnToStock && items.length > 0 })
@@ -83,6 +95,9 @@ export async function createOrderRefundService(input: CreateOrderRefundInput) {
       amount,
       currency: order.currency,
       reason,
+      // Both null with cash registers off: the row stays as before
+      cashSource: refundCash.cashSource,
+      cashShiftId: refundCash.cashShiftId,
     })
 
     await createOrderRefundItemsData(tx, createdRefund.id, refundItems, returnToStock)

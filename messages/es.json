@@ -850,7 +850,11 @@
       "shiftRequired": "Abrí tu caja antes de vender.",
       "shiftRequiredForCash": "Necesitás un turno de caja abierto para cobrar o devolver efectivo.",
       "shiftOtherBranch": "Tu turno de caja está abierto en otra sucursal. Vendé desde la sucursal de tu caja.",
-      "shiftChanged": "Tu turno de caja cambió mientras vendías. Revisá el estado de la caja y volvé a intentar."
+      "shiftChanged": "Tu turno de caja cambió mientras vendías. Revisá el estado de la caja y volvé a intentar.",
+      "shiftPaymentLocked": "Este pago es del turno abierto de otra persona. Solo su cajero o un supervisor puede cambiarlo.",
+      "shiftClosedPaymentLocked": "Este pago es de un turno ya cerrado. Solo el dueño o un supervisor puede cambiarlo.",
+      "adjustmentReasonRequired": "Contá el motivo del cambio: el turno ya está cerrado.",
+      "refundCashSourceRequired": "Elegí de dónde sale el dinero: de la caja o fuera de la caja."
     },
     "store": {
       "limitReached": {
@@ -1104,7 +1108,8 @@
       "registerRenamed": "Caja renombrada",
       "registerArchived": "Caja archivada",
       "cashWithdrawn": "Efectivo retirado",
-      "cashContributed": "Efectivo aportado"
+      "cashContributed": "Efectivo aportado",
+      "refundCashChecked": "Control de efectivo listo"
     },
     "store": {
       "created": "Tienda creada exitosamente",

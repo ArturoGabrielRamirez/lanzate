@@ -430,6 +430,8 @@ export interface CancelOrderActionInput {
   depositDecision?: 'REFUND' | 'KEEP'
   /** Required when depositDecision === 'KEEP'. */
   depositKeptReason?: string
+  /** Where the refunded deposit comes from (cash registers §4.10): required when depositDecision === 'REFUND' and the store's mode is not DISABLED. */
+  cashSource?: 'CASH_DRAWER' | 'OUTSIDE_DRAWER'
 }
 
 export interface AddOrderPaymentInput {
@@ -515,6 +517,10 @@ export interface VoidOrderPaymentDataInput {
   orderId: string
   paymentId: string
   actorUserId: string
+  /** What the actor may do with cash registers (R6, §4.9). Absent = only the shift's own cashier. */
+  cashActor?: CashActorContext
+  /** Mandatory when the payment belongs to an already closed shift. */
+  reason?: string
 }
 
 export interface VoidOrderPaymentDataResult {
@@ -522,6 +528,8 @@ export interface VoidOrderPaymentDataResult {
   newPaymentStatus: string
   amount: number
   method: string
+  /** The payment's shift was closed and got a PAYMENT_VOIDED adjustment: announce it after the commit. */
+  lateAdjustmentShiftId: string | null
 }
 
 /** Store configuration used by the POS server to price and validate a sale. */

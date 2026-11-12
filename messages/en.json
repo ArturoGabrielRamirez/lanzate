@@ -846,7 +846,11 @@
       "shiftRequired": "Open your register before selling.",
       "shiftRequiredForCash": "You need an open register shift to take or give back cash.",
       "shiftOtherBranch": "Your register shift is open at another branch. Sell from your register's branch.",
-      "shiftChanged": "Your register shift changed while you were selling. Check the register's state and try again."
+      "shiftChanged": "Your register shift changed while you were selling. Check the register's state and try again.",
+      "shiftPaymentLocked": "This payment belongs to another person's open shift. Only that cashier or a supervisor can change it.",
+      "shiftClosedPaymentLocked": "This payment belongs to a closed shift. Only the owner or a supervisor can change it.",
+      "adjustmentReasonRequired": "Enter the reason for the change: the shift is already closed.",
+      "refundCashSourceRequired": "Choose where the money comes from: the register or outside the register."
     },
     "store": {
       "limitReached": {
@@ -1100,7 +1104,8 @@
       "registerRenamed": "Register renamed",
       "registerArchived": "Register archived",
       "cashWithdrawn": "Cash withdrawn",
-      "cashContributed": "Cash contributed"
+      "cashContributed": "Cash contributed",
+      "refundCashChecked": "Cash check done"
     },
     "store": {
       "created": "Store created successfully",
