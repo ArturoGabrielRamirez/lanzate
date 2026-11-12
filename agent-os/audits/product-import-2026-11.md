@@ -58,7 +58,9 @@ Fuente: la página de ayuda "Cómo completar el Excel de carga masiva de product
 
 Valores especiales de su plantilla: en "Precio" y "Precio promocional", `-` borra el valor; en "Stock", vacío en un producto nuevo es **stock infinito**, `0` es sin stock y `-` es infinito. Formato: CSV con coma, UTF-8. La página no da un máximo de filas ni describe columnas de imágenes.
 
-**Decisión abierta:** el stock vacío de Tienda Nube, ¿se importa como ilimitado (como dice su plantilla) o como 0 (como el importador genérico)? Recomendación: ilimitado, que en Lanzate es un valor por variante.
+**Decidido (2026-11-11):** el stock vacío de la plantilla de Tienda Nube se importa como **ilimitado** (en Lanzate es un valor por variante), como dice su plantilla. En el importador genérico de Lanzate sigue valiendo 0.
+
+**Probado con la plantilla real** (la que descarga Tienda Nube, `productos.csv`): el archivo viene separado por `;` (la página de ayuda dice "por comas") y con números con punto (`220.00`); el parser lo lee sin cambios (2 productos, 4 variantes, 0 errores). Lo que falta para R-64: agrupar por "Identificador de URL" y usarlo como slug, quitar las etiquetas HTML de la descripción (`<strong>`), marcar "Precio promocional" como no importado, y stock vacío igual a ilimitado.
 
 ## Google Sheets
 
