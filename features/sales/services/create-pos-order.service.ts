@@ -1,5 +1,6 @@
 'use server'
 
+import type { CashActorContext } from '@/features/cash-registers/types/cash-registers.types'
 import { getPosOrderResultData } from '@/features/sales/data/get-pos-order-result.data'
 import { createOrderTransaction } from '@/features/sales/services/create-order-transaction.service'
 import type { PosOrderInput, PosOrderResult } from '@/features/sales/types'
@@ -22,6 +23,10 @@ import { withOrderReplayGuard } from '@/features/sales/utils/with-order-replay-g
  *    returned) and the same MercadoPago payment captured by two tills at once
  *    (the sale runs once more and verification rejects the payment).
  *
+ * `cashActor` (cash registers §4.9) is what the cashier may do with cash
+ * registers, read by the action from the access context it already has; the
+ * transaction uses it to link the sale's payments to the cashier's shift.
+ *
  * Called by: createPosOrderAction (server action)
  *
  * @example
@@ -37,7 +42,8 @@ import { withOrderReplayGuard } from '@/features/sales/utils/with-order-replay-g
  */
 export async function createPosOrderService(
   userId: string,
-  orderInput: PosOrderInput
+  orderInput: PosOrderInput,
+  cashActor?: CashActorContext
 ): Promise<PosOrderResult> {
   const { storeId, clientReferenceId } = orderInput
   const findExisting = clientReferenceId ? () => getPosOrderResultData(storeId, clientReferenceId) : null
@@ -48,7 +54,7 @@ export async function createPosOrderService(
   }
 
   return withOrderReplayGuard({
-    run: () => createOrderTransaction({ channel: 'POS', actorUserId: userId, orderInput }),
+    run: () => createOrderTransaction({ channel: 'POS', actorUserId: userId, orderInput, cashActor }),
     findExisting,
   })
 }

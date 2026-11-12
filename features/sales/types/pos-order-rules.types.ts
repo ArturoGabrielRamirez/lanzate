@@ -69,6 +69,10 @@ export type OfflineSaleWarning =
   | { code: 'PAY_LATER_NOT_ENABLED' }
   /** A reservation with no seña while the store has "pagar después" turned off (M17). */
   | { code: 'RESERVATION_WITHOUT_DEPOSIT' }
+  /** The offline sale carried a shift the server doesn't know, or one of another person (cash registers §4.0): it stays "sin caja". */
+  | { code: 'CASH_SHIFT_UNKNOWN' }
+  /** An employee's offline sale in a `REQUIRED` store carried no shift (cash registers §4.0): it stays "sin caja". */
+  | { code: 'CASH_SHIFT_MISSING' }
 
 export interface ValidatePosPaymentsInput {
   checkoutMode: PosCheckoutMode

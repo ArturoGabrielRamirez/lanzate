@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache'
 
 import { requireAuth } from '@/features/auth/utils'
+import { getCashActorContext } from '@/features/cash-registers/services/get-cash-actor-context.service'
 import type { ServerResponse } from '@/features/global/types'
 import { actionWrapper } from '@/features/global/utils/action-wrapper'
 import { formatSuccess } from '@/features/global/utils/format-response'
@@ -28,7 +29,7 @@ export async function addOrderPaymentAction(
 
     const storeId = await getOrderStoreIdData(input.orderId)
     if (!storeId) throw new Error(ORDER_ERROR_MESSAGES.NOT_FOUND)
-    await requireStoreAccessForAction(storeId, dbUser.id, 'can_update_orders')
+    const accessContext = await requireStoreAccessForAction(storeId, dbUser.id, 'can_update_orders')
 
     const result = await addOrderPaymentService(dbUser.id, storeId, {
       orderId: input.orderId,
@@ -43,6 +44,8 @@ export async function addOrderPaymentAction(
       confirmExpiredVariantIds: Array.isArray(input.confirmExpiredVariantIds)
         ? input.confirmExpiredVariantIds.filter((id): id is string => typeof id === 'string')
         : undefined,
+      // Cash registers (§4.9): the collector's shift is resolved with this
+      cashActor: getCashActorContext(accessContext),
     })
     revalidatePath(`/[locale]/stores/[subdomain]/orders/${input.orderId}`, 'page')
     return formatSuccess(ORDER_SUCCESS_MESSAGES.CREATED, result)

@@ -842,7 +842,11 @@
       "registerHasCash": "This register has {amount}. Withdraw it with \"Withdraw cash\" before archiving it.",
       "registerHasSupplierPayments": "Resolve or cancel this register's pending supplier payments before archiving it.",
       "registerLast": "You can't archive the last active register of this branch.",
-      "withdrawalExceedsAvailableCash": "The withdrawal can't be more than the cash left in the register."
+      "withdrawalExceedsAvailableCash": "The withdrawal can't be more than the cash left in the register.",
+      "shiftRequired": "Open your register before selling.",
+      "shiftRequiredForCash": "You need an open register shift to take or give back cash.",
+      "shiftOtherBranch": "Your register shift is open at another branch. Sell from your register's branch.",
+      "shiftChanged": "Your register shift changed while you were selling. Check the register's state and try again."
     },
     "store": {
       "limitReached": {
@@ -2951,6 +2955,8 @@
           "clockAhead": "The till's clock was ahead (it showed {queuedAt}): the sale was dated when it was uploaded, with the prices of that moment.",
           "payLaterNotEnabled": "Saved as \"pay later\", which the store has turned off.",
           "reservationWithoutDeposit": "Reserved without a deposit although the store has \"pay later\" turned off.",
+          "cashShiftUnknown": "The sale was made with a register shift the system doesn't recognize (or that belongs to someone else): it was left without a register.",
+          "cashShiftMissing": "The sale was made with no open register shift in a store that requires one: it was left without a register.",
           "stockShort": "{product}: the system was missing {count, plural, one {# unit} other {# units}} when the sale was uploaded. It was recorded anyway because the goods had already left; check the stock.",
           "reservationsUncovered": "{product}: {count, plural, one {# unit was} other {# units were}} set aside for {orders}. They were used for this sale, so those orders are missing goods."
         },
