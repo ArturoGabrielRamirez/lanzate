@@ -319,7 +319,7 @@ cajas; los `dbtest` corren contra la base de pruebas y pasan; tsc y lint limpios
 
 ## Etapa 9. POS: abrir caja y vender con turno
 
-Estado: pendiente
+Estado: hecha (2026-11-12, `5eedcb5fa`+`7604586de`). Revisión de código: `LISTO` (2 vueltas, `reviews/stage-9-code-review-1.md` y `-2.md`; los hallazgos 1 a 4 de la vuelta 1, corregidos). Tests: `LISTO` (`reviews/stage-9-tests-1.md`, 81 tests nuevos; tsc en 0). Prueba manual aprobada por Horacio. Hallazgos menores en `HALLAZGOS.md`.
 
 **Depende de:** 6 y 7. **Ventana de cuidado** (no mergear entre el ~10/12 y el ~18/12): cambia el checkout, la cola sin
 conexión y el selector de sucursal del POS de todas las tiendas (T31 del spec).
@@ -328,15 +328,15 @@ conexión y el selector de sucursal del POS de todas las tiendas (T31 del spec).
 conexión) lleven su turno. Resuelve R-12.
 
 **Tareas**
-- [ ] `features/cash-registers/hooks/use-my-cash-shift.ts` (lee `getMyCashShiftAction`, recarga al abrir, cerrar y ante `CASH_SHIFT_CHANGED`). Si `!isCashRegistersAvailable(storeId)`, **no llama** a la acción y devuelve "sin cajas". Si la primera carga falla, devuelve "sin cajas" (no se muestra nada); si falla una recarga con un modo ya conocido distinto de `DISABLED`, devuelve el error para la barra (6.1).
-- [ ] `features/cash-registers/components/pos/pos-cash-shift-bar.tsx` (6.1, sin atajo).
-- [ ] `features/cash-registers/components/pos/open-cash-shift-dialog.tsx` (6.1).
-- [ ] `features/cash-registers/components/pos/pos-cash-shift-required-state.tsx` (`EmptyState`).
-- [ ] `features/sales/components/pos-page-content.tsx`, `pos-header.tsx`: montar la barra y el estado obligatorio.
-- [ ] `features/sales/components/pos-branch-selector.tsx`: fija con turno; sin turno, recordar la última por persona y tienda (`localStorage`) en vez de la principal, validada contra las sucursales activas. **Lo de "sin turno" no depende de la bandera (R-12): se puede sacar como PR chico si el lanzamiento lo necesita antes.**
-- [ ] `features/sales/components/checkout-form/pos-checkout-form-content.tsx`: `cashShiftId` en `orderData` (también en la cola); `CASH_SHIFT_CHANGED` y `CASH_SHIFT_REQUIRED` en `resolvePosOrderErrorAction`.
-- [ ] `features/sales/utils/classify-sync-error.ts`: confirmar que ningún error de caja manda una venta encolada a revisión (el servidor no los tira sin conexión) y cubrirlo con un test.
-- [ ] `messages/*.json`.
+- [x] `features/cash-registers/hooks/use-my-cash-shift.ts` (lee `getMyCashShiftAction`, recarga al abrir, cerrar y ante `CASH_SHIFT_CHANGED`). Si `!isCashRegistersAvailable(storeId)`, **no llama** a la acción y devuelve "sin cajas". Si la primera carga falla, devuelve "sin cajas" (no se muestra nada); si falla una recarga con un modo ya conocido distinto de `DISABLED`, devuelve el error para la barra (6.1).
+- [x] `features/cash-registers/components/pos/pos-cash-shift-bar.tsx` (6.1, sin atajo).
+- [x] `features/cash-registers/components/pos/open-cash-shift-dialog.tsx` (6.1).
+- [x] `features/cash-registers/components/pos/pos-cash-shift-required-state.tsx` (`EmptyState`).
+- [x] `features/sales/components/pos-page-content.tsx`, `pos-header.tsx`: montar la barra y el estado obligatorio. (Más `PosCashShiftProvider` en `features/cash-registers/context/pos-cash-shift-context.tsx`, `usePosCashShift` y el diálogo de apertura montado una vez; ver "Lo que cambió al implementar" del spec.)
+- [x] `features/sales/components/pos-branch-selector.tsx`: fija con turno; sin turno, recordar la última por persona y tienda (`localStorage`) en vez de la principal, validada contra las sucursales activas. **Lo de "sin turno" no depende de la bandera (R-12): se puede sacar como PR chico si el lanzamiento lo necesita antes.**
+- [x] `features/sales/components/checkout-form/pos-checkout-form-content.tsx`: `cashShiftId` en `orderData` (también en la cola); `CASH_SHIFT_CHANGED` y `CASH_SHIFT_REQUIRED` en `resolvePosOrderErrorAction`.
+- [x] `features/sales/utils/classify-sync-error.ts`: confirmar que ningún error de caja manda una venta encolada a revisión (el servidor no los tira sin conexión) y cubrirlo con un test. (Confirmado sin cambios; el test lo escribe el tester.)
+- [x] `messages/*.json`.
 
 **Criterio de terminado:** en la tienda de prueba, en "Opcional" y "Obligatorio", se abre caja desde el POS, la sucursal
 queda fija y las ventas quedan vinculadas; en "Sin cajas" y en las tiendas reales el POS se ve como hoy (salvo la

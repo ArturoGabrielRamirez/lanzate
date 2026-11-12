@@ -18,7 +18,9 @@ import { prisma } from '@/lib/prisma';
  *
  * Spec §4.4. "My own" open shift, never someone else's (that is stage 13,
  * "Historial y detalle de turnos"). Permission: any store access — the
- * screen itself decides what to show from `canOperate`/`isSupervisor`.
+ * screen itself decides what to show from `canOperate`/`isSupervisor`, and
+ * the POS blocks a sale without a shift in `REQUIRED` for anyone but the
+ * owner (`isOwner`, the only one the server lets sell "sin caja").
  */
 export async function getMyCashShiftAction(storeId: string): Promise<ServerResponse<GetMyCashShiftResult>> {
   return actionWrapper(async () => {
@@ -39,6 +41,7 @@ export async function getMyCashShiftAction(storeId: string): Promise<ServerRespo
       shift,
       canOperate: actor.canOperate,
       isSupervisor: actor.isSupervisor,
+      isOwner: actor.isOwner,
     });
   });
 }

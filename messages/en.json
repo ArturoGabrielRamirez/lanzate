@@ -2024,6 +2024,41 @@
         "confirm": "Archive",
         "done": "Register archived"
       },
+      "posBar": {
+        "withShift": "{register} · since {openedAt}",
+        "shiftTooltip": "Shift open at {register} ({branch})",
+        "noShift": "No shift",
+        "openRegister": "Open register",
+        "loadError": "Couldn't load the register",
+        "retry": "Retry"
+      },
+      "openShiftDialog": {
+        "title": "Open register",
+        "description": "Count the cash in the register before you start selling.",
+        "branchLabel": "Branch",
+        "registerLabel": "Register",
+        "loadingRegisters": "Loading registers…",
+        "registersError": "Couldn't load the registers.",
+        "branchesError": "Couldn't load the branches.",
+        "retry": "Retry",
+        "noFreeRegisters": "There are no free registers at this branch.",
+        "unavailableRegistersLabel": "Registers that can't be opened",
+        "registerInUse": "{name}: in use by another shift",
+        "registerPlanBlocked": "{name}: blocked by your plan",
+        "lastClosedCash": "{amount} was left at the last close.",
+        "countedLabel": "You counted",
+        "reasonLabel": "Reason for the difference",
+        "reasonPlaceholder": "E.g. the change from yesterday was missing",
+        "differenceNotice": "A difference of {amount} is recorded and the owner is notified.",
+        "submit": "Open register",
+        "done": "Register opened"
+      },
+      "requiredState": {
+        "title": "To sell, open a register",
+        "description": "This store requires an open register shift to sell.",
+        "noPermission": "This store requires an open register shift to sell and you're not allowed to open a register. Ask the owner.",
+        "openRegister": "Open register"
+      },
       "noBranches": "This store has no active branches.",
       "noRegisters": "This branch has no active registers.",
       "branchSectionAria": "Registers of {name}"
@@ -2653,6 +2688,7 @@
         "searchResultsIdleDescription": "Your search results will appear here.",
         "outOfStock": "Out of stock",
         "barcodeNotFound": "Barcode not found",
+        "scanBlockedByCashShift": "Open a register to sell: the scanned item wasn't added.",
         "viewMore": "See more →",
         "topProductsPlaceholderTitle": "Top products",
         "topProductsPlaceholderDescription": "Coming soon: your best-selling products.",
@@ -2678,6 +2714,7 @@
         "selectBranch": "Select branch",
         "changeBranch": "Change branch",
         "mainBranch": "Main",
+        "branchLockedByShift": "Fixed by your shift at {register}. Close the shift to change it.",
         "createStore": "Create store",
         "changeStore": "Change store",
         "checkoutLoading": "Creating order...",

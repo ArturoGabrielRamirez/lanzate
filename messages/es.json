@@ -2028,6 +2028,41 @@
         "confirm": "Archivar",
         "done": "Caja archivada"
       },
+      "posBar": {
+        "withShift": "{register} · desde {openedAt}",
+        "shiftTooltip": "Turno abierto en {register} ({branch})",
+        "noShift": "Sin turno",
+        "openRegister": "Abrir caja",
+        "loadError": "No se pudo cargar la caja",
+        "retry": "Reintentar"
+      },
+      "openShiftDialog": {
+        "title": "Abrir caja",
+        "description": "Contá el efectivo que hay en la caja antes de empezar a vender.",
+        "branchLabel": "Sucursal",
+        "registerLabel": "Caja",
+        "loadingRegisters": "Cargando cajas…",
+        "registersError": "No se pudieron cargar las cajas.",
+        "branchesError": "No se pudieron cargar las sucursales.",
+        "retry": "Reintentar",
+        "noFreeRegisters": "No hay cajas libres en esta sucursal.",
+        "unavailableRegistersLabel": "Cajas que no se pueden abrir",
+        "registerInUse": "{name}: en uso por otro turno",
+        "registerPlanBlocked": "{name}: bloqueada por tu plan",
+        "lastClosedCash": "En el cierre anterior quedaron {amount}.",
+        "countedLabel": "Contaste",
+        "reasonLabel": "Motivo de la diferencia",
+        "reasonPlaceholder": "Ej: faltaba el cambio del día anterior",
+        "differenceNotice": "Queda registrada una diferencia de {amount} y se avisa al dueño.",
+        "submit": "Abrir caja",
+        "done": "Caja abierta"
+      },
+      "requiredState": {
+        "title": "Para vender, abrí una caja",
+        "description": "Esta tienda pide un turno de caja abierto para vender.",
+        "noPermission": "Esta tienda pide un turno de caja abierto para vender y no tenés permiso para abrir una caja. Pedíselo al dueño.",
+        "openRegister": "Abrir caja"
+      },
       "noBranches": "Esta tienda no tiene sucursales activas.",
       "noRegisters": "Esta sucursal no tiene cajas activas.",
       "branchSectionAria": "Cajas de {name}"
@@ -2662,6 +2697,7 @@
         "searchResultsIdleDescription": "Acá se van a ver los resultados de tu búsqueda.",
         "outOfStock": "Sin stock",
         "barcodeNotFound": "Código de barras no encontrado",
+        "scanBlockedByCashShift": "Abrí una caja para vender: el producto escaneado no se agregó.",
         "viewMore": "Ver más →",
         "topProductsPlaceholderTitle": "Productos destacados",
         "topProductsPlaceholderDescription": "Próximamente vas a ver los productos más vendidos.",
@@ -2687,6 +2723,7 @@
         "selectBranch": "Elegir sucursal",
         "changeBranch": "Cambiar sucursal",
         "mainBranch": "Principal",
+        "branchLockedByShift": "Fija por tu turno en {register}. Cerrá el turno para cambiar.",
         "createStore": "Crear tienda",
         "changeStore": "Cambiar tienda",
         "checkoutLoading": "Creando venta...",

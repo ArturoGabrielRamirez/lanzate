@@ -11,6 +11,7 @@ import type { UsePosBarcodeHandlerParams } from '@/features/sales/types'
 export function usePosBarcodeHandler({
   storeId,
   isCheckoutOpen,
+  isSaleBlocked = false,
   setCartItems,
   setQuery,
 }: UsePosBarcodeHandlerParams) {
@@ -28,6 +29,8 @@ export function usePosBarcodeHandler({
   setQueryRef.current = setQuery
   const setCartItemsRef = useRef(setCartItems)
   setCartItemsRef.current = setCartItems
+  const isSaleBlockedRef = useRef(isSaleBlocked)
+  isSaleBlockedRef.current = isSaleBlocked
 
   // Keep page focus in the hidden scan input so OS-level scanner keystrokes
   // always land in the DOM instead of browser chrome (address bar, toolbar, etc.)
@@ -50,6 +53,12 @@ export function usePosBarcodeHandler({
 
   // Stable identity: [] deps so the scanner hook never re-registers mid-scan and loses in-flight state
   const handleScan = useCallback((code: string) => {
+    // "Obligatorio" without a cash shift: the cart is hidden, so a scan must not
+    // fill it behind the cashier's back — warn instead
+    if (isSaleBlockedRef.current) {
+      toast.warning(tRef.current('scanBlockedByCashShift'), { description: code })
+      return
+    }
     scanQueueRef.current.push(code)
     if (isProcessingRef.current) return
     ;(async () => {
@@ -60,6 +69,10 @@ export function usePosBarcodeHandler({
           const queuedCode = scanQueueRef.current.shift()!
           const sid = storeIdRef.current
           if (!sid) break
+          if (isSaleBlockedRef.current) {
+            toast.warning(tRef.current('scanBlockedByCashShift'), { description: queuedCode })
+            continue
+          }
           const result = await getVariantByBarcodeAction(queuedCode.trim(), sid)
           if (result.hasError || !result.payload) {
             toast.error(tRef.current('barcodeNotFound'), { description: queuedCode })

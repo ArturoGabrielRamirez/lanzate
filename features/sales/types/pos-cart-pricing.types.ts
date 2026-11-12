@@ -104,6 +104,10 @@ export interface EstimatePosCartTotalsInput {
 export interface PosOrderErrorAction {
   refreshPricing: boolean
   reloadPaymentMethods: boolean
+  /** The screen's cash shift is stale (`CASH_SHIFT_CHANGED`, `CASH_SHIFT_OTHER_BRANCH`): reload it (stage 9). */
+  reloadCashShift: boolean
+  /** `REQUIRED` without a shift (`CASH_SHIFT_REQUIRED`): open the open-shift dialog (stage 9). */
+  openCashShift: boolean
 }
 
 export interface UsePosCartPricingInput {
