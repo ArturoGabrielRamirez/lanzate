@@ -1,10 +1,15 @@
+import type { OfflineSaleWarning } from '@/features/sales/types/pos-order-rules.types';
+
 import type {
   CashMovementCategory,
   CashMovementType,
   CashRegisterMode,
+  CashShiftAdjustmentKind,
   CashShiftCloseKind,
   OrderPaymentMethod,
+  Prisma,
 } from '@prisma/client';
+
 
 /**
  * A store's cash settings, with the release flag already applied (the mode is
@@ -385,7 +390,8 @@ export type CashEvent =
   | CashMovementCreatedEvent
   | CashMovementVoidedEvent
   | CashRegisterWithdrawalEvent
-  | CashRegisterContributionEvent;
+  | CashRegisterContributionEvent
+  | CashLateAdjustmentEvent;
 
 export interface CashShiftOpenedEvent {
   kind: 'SHIFT_OPENED';
@@ -620,4 +626,68 @@ export interface RegisterCashBetweenShiftsFormValues {
   registerId: string;
   amount: number | null;
   reason: string;
+}
+
+// --- Stage 7: sales and later payments linked to a shift (spec §4.0 resolver, §4.9) ---
+
+/** What `resolvePaymentCashShift` is resolving the shift for (spec §4.0). */
+export type PaymentCashShiftChannel = 'POS' | 'COUNTER' | 'REFUND';
+
+export interface ResolvePaymentCashShiftInput {
+  tx: Prisma.TransactionClient;
+  storeId: string;
+  actorUserId: string;
+  actor: CashActorContext;
+  /** Already read with `getStoreCashSettingsData` (so it carries the release flag). */
+  settings: StoreCashSettingsRow;
+  channel: PaymentCashShiftChannel;
+  /** Some row is CASH (or the refund leaves the drawer). */
+  hasCash: boolean;
+  /** POS: the sale's branch. */
+  branchId?: string;
+  /** Offline replay: what the device queued (`null` = it had no shift). */
+  offline?: { expectedShiftId: string | null };
+  /**
+   * POS online: what the screen thinks is open. `undefined` = the screen
+   * doesn't say (nothing is compared), `null` = the screen thinks there is none.
+   */
+  expectedShiftId?: string | null;
+}
+
+export interface ResolvePaymentCashShiftResult {
+  shiftId: string | null;
+  shiftStatus: 'OPEN' | 'CLOSED' | null;
+  warnings: OfflineSaleWarning[];
+}
+
+/** One row of a late adjustment: one method touched, signed amount (+ raises the expected). */
+export interface CashShiftAdjustmentRowInput {
+  method: OrderPaymentMethod;
+  customKey: string | null;
+  methodLabel: string | null;
+  amount: number;
+}
+
+/** What `createCashShiftAdjustmentsData` writes (spec §3.2): the rows of one event share `groupId`. */
+export interface CreateCashShiftAdjustmentsInput {
+  shiftId: string;
+  groupId: string;
+  kind: CashShiftAdjustmentKind;
+  rows: CashShiftAdjustmentRowInput[];
+  orderId?: string | null;
+  orderPaymentId?: string | null;
+  cashMovementId?: string | null;
+  actorUserId?: string | null;
+  reason?: string | null;
+}
+
+/** A closed shift got a later adjustment (spec §4.9, §4.13): stage 15 notifies the owner and supervisors. */
+export interface CashLateAdjustmentEvent {
+  kind: 'LATE_ADJUSTMENT';
+  storeId: string;
+  /** null: Mercado Pago / the system (stage 8b). */
+  actorUserId: string | null;
+  shiftId: string;
+  adjustmentKind: CashShiftAdjustmentKind;
+  orderId: string | null;
 }

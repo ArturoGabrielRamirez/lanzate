@@ -846,7 +846,11 @@
       "registerHasCash": "Esta caja tiene {amount}. Retiralo con \"Retirar efectivo\" antes de archivarla.",
       "registerHasSupplierPayments": "Resolvé o cancelá los pagos pendientes a proveedor de esta caja antes de archivarla.",
       "registerLast": "No podés archivar la última caja activa de esta sucursal.",
-      "withdrawalExceedsAvailableCash": "El retiro no puede superar el efectivo que quedó en la caja."
+      "withdrawalExceedsAvailableCash": "El retiro no puede superar el efectivo que quedó en la caja.",
+      "shiftRequired": "Abrí tu caja antes de vender.",
+      "shiftRequiredForCash": "Necesitás un turno de caja abierto para cobrar o devolver efectivo.",
+      "shiftOtherBranch": "Tu turno de caja está abierto en otra sucursal. Vendé desde la sucursal de tu caja.",
+      "shiftChanged": "Tu turno de caja cambió mientras vendías. Revisá el estado de la caja y volvé a intentar."
     },
     "store": {
       "limitReached": {
@@ -2960,6 +2964,8 @@
           "clockAhead": "El reloj de la caja estaba adelantado (marcaba {queuedAt}): la venta quedó con la hora en que se subió y con los precios de ese momento.",
           "payLaterNotEnabled": "Se guardó como \"pagar después\", que la tienda tiene apagado.",
           "reservationWithoutDeposit": "Se reservó sin seña aunque la tienda tiene apagado \"pagar después\".",
+          "cashShiftUnknown": "La venta se hizo con un turno de caja que el sistema no reconoce (o que es de otra persona): quedó sin caja.",
+          "cashShiftMissing": "La venta se hizo sin turno de caja abierto en una tienda que lo exige: quedó sin caja.",
           "stockShort": "{product}: {count, plural, one {faltaba # unidad} other {faltaban # unidades}} en el sistema al subir la venta. Se registró igual porque la mercadería ya había salido; revisá el stock.",
           "reservationsUncovered": "{product}: {count, plural, one {# unidad estaba apartada} other {# unidades estaban apartadas}} por {orders}. Se usaron para esta venta, así que a esos pedidos les falta mercadería."
         },

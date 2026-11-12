@@ -84,6 +84,14 @@ export const CASH_REGISTERS_ERROR_MESSAGES = {
   REGISTER_LAST: 'errors.cashRegisters.registerLast',
   /** "Retirar efectivo" for more than `CashRegister.lastClosedCash` (§4.17). */
   WITHDRAWAL_EXCEEDS_AVAILABLE_CASH: 'errors.cashRegisters.withdrawalExceedsAvailableCash',
+  /** POS sale, `REQUIRED`, an employee without an open shift (§4.0 resolver). */
+  SHIFT_REQUIRED: 'errors.cashRegisters.shiftRequired',
+  /** Cash collected or handed out without an open shift, an employee (§4.0 resolver, P3 (b)). */
+  SHIFT_REQUIRED_FOR_CASH: 'errors.cashRegisters.shiftRequiredForCash',
+  /** The POS sale's branch isn't the one the open shift belongs to (§4.0 resolver). */
+  SHIFT_OTHER_BRANCH: 'errors.cashRegisters.shiftOtherBranch',
+  /** The screen's idea of the open shift differs from the server's: the POS reloads (§4.0 resolver). */
+  SHIFT_CHANGED: 'errors.cashRegisters.shiftChanged',
 } as const;
 
 export const CASH_REGISTERS_SUCCESS_MESSAGES = {

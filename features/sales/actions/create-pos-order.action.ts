@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache'
 
 import { requireAuth } from '@/features/auth/utils'
+import { getCashActorContext } from '@/features/cash-registers/services/get-cash-actor-context.service'
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants'
 import type { ServerResponse } from '@/features/global/types'
 import { actionWrapper } from '@/features/global/utils/action-wrapper'
@@ -64,7 +65,7 @@ export async function createPosOrderAction(
     // eventPrice, taxRate or shippingTotal) are stripped — the server prices everything.
     const data = await posOrderSchema.validate(input, { abortEarly: false, stripUnknown: true }) as PosOrderInput
 
-    await requireStoreAccessForAction(data.storeId, dbUser.id, 'can_create_orders')
+    const accessContext = await requireStoreAccessForAction(data.storeId, dbUser.id, 'can_create_orders')
 
     // Freezes NEW sales (owner or employee) the moment the owner requests
     // account deletion — not just for the owner's own session, which the
@@ -77,7 +78,7 @@ export async function createPosOrderAction(
 
     let result: PosOrderResult
     try {
-      result = await createPosOrderService(dbUser.id, data)
+      result = await createPosOrderService(dbUser.id, data, getCashActorContext(accessContext))
     } catch (error) {
       // Business-rule rejections carry i18n values (product name, missing amount…)
       if (error instanceof PosOrderError) return formatError(error.message, error.messageValues)

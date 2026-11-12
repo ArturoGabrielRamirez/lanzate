@@ -1,5 +1,6 @@
 import { type Prisma } from '@prisma/client'
 
+import type { CashActorContext } from '@/features/cash-registers/types/cash-registers.types'
 import type { PrismaTransactionClient } from '@/features/global/types'
 import {
   type posOrderItemSchema,
@@ -221,6 +222,14 @@ export interface PosOrderInput {
   expectedSurchargeTotal?: number;
 
   /**
+   * The shift the screen thinks is open for this cashier (cash registers §4.9):
+   * `null` = it thinks there is none, absent = it doesn't say. Compared with
+   * the server's, never trusted: a mismatch is `CASH_SHIFT_CHANGED`. Offline,
+   * it is the shift the device queued the sale under.
+   */
+  cashShiftId?: string | null;
+
+  /**
    * Order notes — free-text instructions from the cashier
    * Maps to Order.notes
    */
@@ -273,6 +282,12 @@ export interface CreateOrderTransactionInput {
   /** POS: the cashier. Storefront: the buyer, null for guests. */
   actorUserId: string | null
   orderInput: OrderCreationInput
+  /**
+   * POS only (cash registers §4.9): what the cashier may do with cash registers,
+   * from the access context the action already read. Absent = the sale is not
+   * linked to any shift.
+   */
+  cashActor?: CashActorContext
 }
 
 /** What a storefront order keeps of the payment method the buyer chose (point 14). */
@@ -392,6 +407,10 @@ export interface AddOrderPaymentDataInput {
    * Use when the caller (e.g. changeOrderPaymentMethod) will create its own event.
    */
   skipEvent?: boolean
+  /** The shift these payments belong to (cash registers §4.9); absent/null = "sin caja". */
+  cashShiftId?: string | null
+  /** When the money was collected — the sale's moment for an offline replay; now when absent. */
+  paidAt?: Date
 }
 
 export type FulfillmentState = {
@@ -421,6 +440,8 @@ export interface AddOrderPaymentInput {
   reference?: string
   /** Variants whose expired units the cashier agreed to hand over (M10), when the order wasn't picked up yet. */
   confirmExpiredVariantIds?: string[]
+  /** What the collector may do with cash registers (cash registers §4.9). Absent = not linked to any shift. */
+  cashActor?: CashActorContext
 }
 
 export interface AddOrderPaymentResult {

@@ -182,5 +182,8 @@ export const posOrderSchema = yup.object({
 
   // Surcharges the screen added — compared, never charged (point 14).
   expectedSurchargeTotal: yup.number().min(0).optional(),
+
+  // The shift the screen thinks is open (cash registers §4.9): compared, never trusted.
+  cashShiftId: yup.string().nullable().optional(),
 });
 

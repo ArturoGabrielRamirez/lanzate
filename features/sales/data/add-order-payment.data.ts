@@ -34,6 +34,8 @@ export async function addOrderPaymentData(input: AddOrderPaymentDataInput): Prom
     askBeforeExpired = false,
     confirmExpiredVariantIds = [],
     skipEvent = false,
+    cashShiftId = null,
+    paidAt,
   } = input
 
   const order = await tx.order.findUnique({
@@ -67,7 +69,10 @@ export async function addOrderPaymentData(input: AddOrderPaymentDataInput): Prom
         amount: new Decimal(p.amount),
         surchargeAmount: new Decimal(p.surchargeAmount ?? 0),
         currency: POS_PAYMENT_CURRENCY,
-        paidAt: new Date(),
+        // An offline replay is dated at the sale (cash registers §4.9), so each payment counts in its day
+        paidAt: paidAt ?? new Date(),
+        // The collector's shift; null = "sin caja"
+        ...(cashShiftId ? { cashShiftId } : {}),
         // provider is set for every MERCADOPAGO row — even an alias transfer
         // confirmed without a number (decision Q1.a) — so the detail always
         // shows "Mercado Pago"; the mpStatus fields below only land once

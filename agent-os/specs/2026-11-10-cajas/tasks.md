@@ -223,7 +223,7 @@ spec, en pantalla y en el servidor; en una tienda real no aparece ni la entrada 
 
 ## Etapa 7. Venta del POS y cobro posterior con turno (servidor)
 
-Estado: pendiente
+Estado: hecha (2026-11-12, `1228a5a5e`+`10515d3a9`). Revisión de código 1: `LISTO` (`reviews/stage-7-code-review-1.md`); tests 1: `LISTO` (`reviews/stage-7-tests-1.md`); prueba manual aprobada por Horacio. Hallazgos menores en `HALLAZGOS.md`.
 
 **Depende de:** 3. **Ventana de cuidado** (no mergear entre el ~10/12 y el ~18/12).
 
@@ -231,14 +231,14 @@ Estado: pendiente
 turno que corresponde.
 
 **Tareas**
-- [ ] `features/cash-registers/services/resolve-payment-cash-shift.service.ts` (tabla de 4.0, con P3 (b)).
-- [ ] `features/cash-registers/data/create-cash-shift-adjustments.data.ts` (filas por método con `groupId`).
-- [ ] `features/sales/types/order-creation.types.ts`, `types/pos-order-rules.types.ts`, `schemas/order-creation.schema.ts`: `cashShiftId`, `cashActor`, `paidAt`, avisos `CASH_SHIFT_UNKNOWN` y `CASH_SHIFT_MISSING`.
-- [ ] `features/sales/data/add-order-payment.data.ts`: `cashShiftId` y `paidAt`.
-- [ ] `features/sales/services/create-order-transaction.service.ts`: solo con `channel === 'POS'`, resolver el turno entre las sucursales y el número de venta (turno `SHARE`); pasar `cashShiftId` y `paidAt` (sin conexión: `moment.placedAt ?? now`); ajuste `LATE_OFFLINE_SALE` si el turno está cerrado y `notifyCashEvent` después del commit; actualizar el JSDoc de concurrencia.
-- [ ] `features/sales/services/create-pos-order.service.ts`, `actions/create-pos-order.action.ts`: pasar el actor de caja.
-- [ ] `features/sales/services/add-order-payment.service.ts`, `actions/add-order-payment.action.ts`: turno de quien cobra.
-- [ ] `features/sales/utils/describe-offline-warnings.ts`, `features/sales/constants/messages.ts` y `messages/*.json`.
+- [x] `features/cash-registers/services/resolve-payment-cash-shift.service.ts` (tabla de 4.0, con P3 (b)).
+- [x] `features/cash-registers/data/create-cash-shift-adjustments.data.ts` (filas por método con `groupId`).
+- [x] `features/sales/types/order-creation.types.ts`, `types/pos-order-rules.types.ts`, `schemas/order-creation.schema.ts`: `cashShiftId`, `cashActor`, `paidAt`, avisos `CASH_SHIFT_UNKNOWN` y `CASH_SHIFT_MISSING`.
+- [x] `features/sales/data/add-order-payment.data.ts`: `cashShiftId` y `paidAt`.
+- [x] `features/sales/services/create-order-transaction.service.ts`: solo con `channel === 'POS'`, resolver el turno entre las sucursales y el número de venta (turno `SHARE`); pasar `cashShiftId` y `paidAt` (sin conexión: `moment.placedAt ?? now`); ajuste `LATE_OFFLINE_SALE` si el turno está cerrado y `notifyCashEvent` después del commit; actualizar el JSDoc de concurrencia.
+- [x] `features/sales/services/create-pos-order.service.ts`, `actions/create-pos-order.action.ts`: pasar el actor de caja.
+- [x] `features/sales/services/add-order-payment.service.ts`, `actions/add-order-payment.action.ts`: turno de quien cobra.
+- [x] `features/sales/utils/describe-offline-warnings.ts` y `messages/*.json`. (`features/sales/constants/messages.ts` no se tocó: las claves de error de turno viven en `features/cash-registers/constants/messages.ts`; ver "Lo que cambió al implementar" del spec. Revisión: `reviews/stage-7-code-review-1.md`.)
 
 **Criterio de terminado:** filas 1 a 6 de 5.1 como dice la tabla; con "Sin cajas" o fuera de la bandera, nada cambia
 salvo `paidAt` sin conexión; los `dbtest` nuevos y los que "siguen pasando" corren contra la base de pruebas y pasan;

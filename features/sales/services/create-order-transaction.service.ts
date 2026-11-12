@@ -2,6 +2,13 @@
 
 import { Prisma } from '@prisma/client'
 
+import { createCashShiftAdjustmentsData } from '@/features/cash-registers/data/create-cash-shift-adjustments.data'
+import { getStoreCashSettingsData } from '@/features/cash-registers/data/get-store-cash-settings.data'
+import { notifyCashEvent } from '@/features/cash-registers/services/notify-cash-event.service'
+import { resolvePaymentCashShift } from '@/features/cash-registers/services/resolve-payment-cash-shift.service'
+import type { ResolvePaymentCashShiftResult } from '@/features/cash-registers/types/cash-registers.types'
+import { isCashRegistersAvailable } from '@/features/cash-registers/utils/is-cash-registers-available'
+import { sumPaymentsByMethod } from '@/features/cash-registers/utils/sum-payments-by-method'
 import { STOCK_TRANSACTION_OPTIONS } from '@/features/global/constants/transaction.constants'
 import type { PrismaTransactionClient } from '@/features/global/types'
 import { verifyPosMpPaymentsService } from '@/features/marketplace/services/verify-pos-mp-payments.service'
@@ -106,6 +113,17 @@ import { prisma } from '@/lib/prisma'
  * UNPAID
  *   No stock touch, no payment. Order stays OPEN.
  *
+ * ─── Cash registers (POS only, spec §4.9) ─────────────────────────────────
+ *
+ * resolvePaymentCashShift decides the shift the sale's payments belong to
+ * (the cashier's open shift, "sin caja", or a rejection under REQUIRED; offline:
+ * the shift the device queued, open or already closed). It runs for every POS
+ * sale — also "Pagar después" and reservations in REQUIRED — and only for a
+ * store inside the release flag. Offline payments are dated at the sale
+ * (paidAt = the offline moment). A payment landing on an already closed shift
+ * also writes a LATE_OFFLINE_SALE adjustment in the same transaction and
+ * notifyCashEvent announces it after the commit.
+ *
  * ─── After transaction ────────────────────────────────────────────────────
  *
  * A final findUnique outside the transaction fetches the committed state for
@@ -145,6 +163,14 @@ import { prisma } from '@/lib/prisma'
  *   later doesn't wait.
  * - variantIds are sorted alphabetically before locking in addOrderPaymentData
  *   to prevent deadlocks on concurrent transactions touching the same variants.
+ * - Cash registers (POS only, when the store uses them): after the branches and
+ *   before the sale number, the shift FOR SHARE (resolvePaymentCashShift) — a
+ *   leaf: closing a shift takes it NO KEY UPDATE and takes no branch, variant or
+ *   stock lock after it, so no cycle; two sales of one shift don't wait for each
+ *   other (SHARE with SHARE); a close waits for sales in flight and counts them,
+ *   and a sale arriving after it sees the shift closed (cajas spec §4.0). The
+ *   payments and the late adjustment point at the shift (foreign key KEY SHARE),
+ *   which the SHARE already covers.
  * - saleNumber is taken INSIDE the transaction (M31, getNextSaleNumberData):
  *   an advisory lock per store makes concurrent sales of a store number
  *   themselves one at a time, from step 5 to commit. Locks are always taken
@@ -160,6 +186,7 @@ export async function createOrderTransaction({
   channel,
   actorUserId,
   orderInput,
+  cashActor,
 }: CreateOrderTransactionInput): Promise<PosOrderResult> {
   const { storeId, branchId, checkoutMode = 'PAID', payments = [] } = orderInput
 
@@ -489,6 +516,33 @@ export async function createOrderTransaction({
       throw new PosOrderError(ORDER_ERROR_MESSAGES.TOTAL_TOO_LARGE)
     }
 
+    // Cash registers (spec §4.9): which shift the payments belong to. After the
+    // branches and before the sale number (lock order, spec §4.0). A store outside
+    // the release flag never reads cash settings — no extra query for real stores.
+    let cashShift: ResolvePaymentCashShiftResult = { shiftId: null, shiftStatus: null, warnings: [] }
+    if (channel === 'POS' && cashActor && actorUserId && isCashRegistersAvailable(storeId)) {
+      const cashSettings = await getStoreCashSettingsData(tx, storeId)
+      cashShift = await resolvePaymentCashShift({
+        tx,
+        storeId,
+        actorUserId,
+        actor: cashActor,
+        settings: cashSettings,
+        channel: 'POS',
+        hasCash: paymentResult.payments.some((p) => p.method === 'CASH'),
+        branchId,
+        ...(moment.offline
+          ? { offline: { expectedShiftId: orderInput.cashShiftId ?? null } }
+          : { expectedShiftId: orderInput.cashShiftId }),
+      })
+      warnings.push(...cashShift.warnings)
+    }
+    // Same shift for every payment of the sale; offline, dated at the sale
+    const paymentCashFields = {
+      cashShiftId: cashShift.shiftId,
+      paidAt: moment.offline ? moment.placedAt : undefined,
+    }
+
     // 5. Create the Order record. The number is taken here, inside the
     // transaction (M31): as late as possible, since its lock is held until
     // commit, and before any variant lock (step 8), so sales never deadlock
@@ -546,6 +600,7 @@ export async function createOrderTransaction({
         offlineReplay: moment.offline,
         askBeforeExpired: !moment.offline,
         confirmExpiredVariantIds: orderInput.confirmExpiredVariantIds,
+        ...paymentCashFields,
       })
       for (const warning of stockWarnings) {
         if (warning.code === 'STOCK_SHORT' || warning.code === 'RESERVATIONS_UNCOVERED') warnings.push(warning)
@@ -604,6 +659,7 @@ export async function createOrderTransaction({
           orderId: createdOrder.id,
           payments: paymentResult.payments,
           createdByUserId: actorUserId,
+          ...paymentCashFields,
         })
       }
     }
@@ -617,11 +673,33 @@ export async function createOrderTransaction({
           payments: paymentResult.payments,
           createdByUserId: actorUserId,
           skipInventoryDeduction: true,
+          ...paymentCashFields,
         })
       }
     }
 
     // UNPAID: order stays open, no payment, no stock touch
+
+    // An offline sale whose shift already closed: the shift is never rewritten
+    // (requirements §7), so what it collected goes in as an adjustment (+ per
+    // method, one group per sale). The shift is already held FOR SHARE.
+    let lateAdjustmentShiftId: string | null = null
+    if (
+      cashShift.shiftStatus === 'CLOSED' &&
+      cashShift.shiftId &&
+      checkoutMode !== 'UNPAID' &&
+      paymentResult.payments.length > 0
+    ) {
+      await createCashShiftAdjustmentsData(tx, {
+        shiftId: cashShift.shiftId,
+        groupId: crypto.randomUUID(),
+        kind: 'LATE_OFFLINE_SALE',
+        rows: sumPaymentsByMethod(paymentResult.payments),
+        orderId: createdOrder.id,
+        actorUserId,
+      })
+      lateAdjustmentShiftId = cashShift.shiftId
+    }
 
     // 9. Audit event
     await tx.orderEvent.create({
@@ -646,13 +724,30 @@ export async function createOrderTransaction({
       }),
     })
 
-    return { createdOrder, offlineWarnings: moment.offline ? warnings : [], hasDigital: plan.hasDigital }
+    return {
+      createdOrder,
+      offlineWarnings: moment.offline ? warnings : [],
+      hasDigital: plan.hasDigital,
+      lateAdjustmentShiftId,
+    }
   }, STOCK_TRANSACTION_OPTIONS)
   const order = committed.createdOrder
 
   // A sale charged in full released its digital products in the transaction
   // (recalculateOrderPaymentStatus): the buyer gets the links now (fase 3)
   if (committed.hasDigital) await sendDigitalDownloadEmailService(order.id)
+
+  // A payment landed on a closed shift: announced after the commit (spec §4.9, §4.13)
+  if (committed.lateAdjustmentShiftId) {
+    notifyCashEvent({
+      kind: 'LATE_ADJUSTMENT',
+      storeId,
+      actorUserId,
+      shiftId: committed.lateAdjustmentShiftId,
+      adjustmentKind: 'LATE_OFFLINE_SALE',
+      orderId: order.id,
+    })
+  }
 
   // An offline sale that arrived with differences: the owner hears about it (M7).
   // Only on the run that created it — a retry finds the order and never gets here.

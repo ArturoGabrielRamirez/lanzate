@@ -72,6 +72,11 @@ export function notifyCashEvent(event: CashEvent): void {
         entityId: event.registerId,
       });
       break;
+    case 'LATE_ADJUSTMENT':
+      // Nothing to log yet: there is no activity action for it, and the
+      // adjustment row itself is the record. Stage 15 sends the
+      // CASH_REGISTER_ALERT (`LATE_ADJUSTMENT`) to the owner and supervisors.
+      break;
   }
   // TODO(stage 15): CASH_REGISTER_ALERT notifications + the close email (spec §4.13).
 }

@@ -5,7 +5,7 @@ Este archivo se actualiza en cada paso. Si una IA nueva retoma, que lea esto pri
 ## Estado actual
 
 - **Fecha:** 2026-11-12.
-- **Fase:** plan **aprobado** por Horacio. **Etapas 1 a 6 hechas**; la etapa 6 incluye revisión de código, tests focalizados y prueba manual aprobada por Horacio. PR #532 mergeado en `dev`; versión `v0.107.3` y tag publicados. Después sigue la etapa 7 de `tasks.md`.
+- **Fase:** plan **aprobado** por Horacio. **Etapas 1 a 7 hechas**; la etapa 6 incluye revisión de código, tests focalizados y prueba manual aprobada por Horacio. PR #532 mergeado en `dev`; versión `v0.107.3` y tag publicados. Después sigue la etapa 8a de `tasks.md`.
 - **Etapa 1 — hecha (2026-11-11).** Esquema, migración, bandera, "Caja principal" y límites por plan.
   - Commits: `51cc12412` (docs del plan), `e8316551f` (esquema + migración), `9b2985f7` (código), `14ce5874` (tests), `9ad1d77a` (docs).
   - Migración aplicada a la base real y a `lanzate_test`. Tienda de prueba: `lo-de-mauri` (`cmva86xjc001hbsj6uowcj0t2`).
@@ -45,6 +45,13 @@ Este archivo se actualiza en cada paso. Si una IA nueva retoma, que lea esto pri
   - Prueba manual completada y aprobada por Horacio: "todo funciona".
   - Commits locales: `c7fbb0023` (código), `20682ffec` (tests), `3290cdee6` (documentación y cierre de etapa).
   - **Integrado a `dev`:** PR #532 (`feature/cash-registers-settings-screen` → `dev`) mergeado el 2026-11-12. Bump `v0.107.3` (commit `78708a7f0`) y tag anotado `v0.107.3` publicados a `origin/dev`.
+- **Etapa 7 — hecha (2026-11-12).** Servidor: venta del POS y cobro posterior vinculados al turno (spec 4.0, 4.9 y filas 1 a 6 de 5.1): `resolvePaymentCashShift`, ajustes `LATE_OFFLINE_SALE`, `cashShiftId`/`cashActor`/`paidAt` y los avisos `CASH_SHIFT_UNKNOWN` y `CASH_SHIFT_MISSING`. Con la bandera apagada o en "Sin cajas" nada cambia, salvo `paidAt` sin conexión.
+  - Rama: `feature/cash-sales-to-shift`, creada desde `dev` (con la etapa 6 ya integrada por el PR #532).
+  - Commits: `1228a5a5e` (código), `10515d3a9` (tests). Falta el commit de documentación (el que incluye esta línea).
+  - Revisión de código: LISTO, 1 vuelta (`reviews/stage-7-code-review-1.md`). Tests: LISTO (`reviews/stage-7-tests-1.md`): 18/18 archivos de cajas, 28/28 `sale-to-shift.dbtest.ts` y los dbtests de regresión contra la base de pruebas. Prueba manual aprobada por Horacio.
+  - Decisión: las claves de error de turno quedan en `errors.cashRegisters.*` (no `errors.order.*`), para que `classifySyncError` las mande a "reintentar".
+  - **Para la etapa 9:** la pantalla del POS tiene que mandar siempre `cashShiftId` como `string | null`; `undefined` no compara. **Para la 8a:** sumar `SET LOCAL lock_timeout = '10s'` en `add-order-payment.service.ts`.
+  - **Incidente (2026-11-12, ya verificado):** el tester corrió por error `order-replay-alias-snapshot.integration.test.ts` contra la base real (el filtro `order-replay` lo agarró). Consulta de solo lectura del coordinador: sin filas de ese test, nada que borrar.
 
 ## Cómo retomar
 
@@ -92,3 +99,4 @@ Este archivo se actualiza en cada paso. Si una IA nueva retoma, que lea esto pri
 | 2026-11-11 | Etapa 5 hecha: revisión de código 2 vueltas (1 hallazgo importante, corregido), tests LISTO sin incidentes, prueba manual aprobada, commits `b5b9837a3` (código) y `ce601c767` (tests) |
 | 2026-11-11 | PR #528 aprobado manualmente y mergeado a `dev`; bump `v0.106.4` y tag pusheados (en el medio se integró `feature/product-import-parser` con su propio bump `v0.106.3`). Horacio pidió no arrancar la etapa 6 todavía |
 | 2026-11-12 | Etapa 6 completada: revisión de código y tests focalizados LISTO; prueba manual aprobada por Horacio. Commits `c7fbb0023`, `20682ffec`, `3290cdee6`, `6d646097e`. PR #532 mergeado a `dev`; bump `v0.107.3` y tag publicados. Vercel no pudo crear preview por permisos |
+| 2026-11-12 | Etapa 7 hecha: revisión de código LISTO, tests LISTO, prueba manual aprobada, commits `1228a5a5e` (código) y `10515d3a9` (tests). Incidente: corrida accidental de un `*.integration.test.ts` contra la base real, verificada limpia |
