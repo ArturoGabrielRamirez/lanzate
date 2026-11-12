@@ -291,7 +291,7 @@ contra la base de pruebas y pasan; tsc y lint limpios.
 
 ## Etapa 8b. Reembolsos y contracargos de Mercado Pago (servidor)
 
-Estado: hecha (2026-11-12, `39eab34e3`+`4215b5cac`). Revisión de código 1: `LISTO` con menores (`reviews/stage-8b-code-review-1.md`); tests 1: `LISTO` (`reviews/stage-8b-tests-1.md`); prueba manual aprobada por Horacio (solo que los reembolsos por MP sigan igual: los casos con turno cerrado se cubren con tests hasta las etapas 9 y 10).
+Estado: hecha (2026-11-12, `39eab34e3`+`4215b5cac`). Revisión de código 1: `LISTO` con menores (`reviews/stage-8b-code-review-1.md`); tests 1: `LISTO` (`reviews/stage-8b-tests-1.md`); prueba manual aprobada por Horacio (solo que los reembolsos por MP sigan igual: los casos con turno cerrado se cubren con tests hasta las etapas 9 y 10). PR #535 mergeado a `dev`; bump `v0.107.6` y tag publicados.
 
 **Depende de:** 8a. **Ventana de cuidado.**
 

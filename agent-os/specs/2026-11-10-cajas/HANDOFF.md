@@ -61,7 +61,7 @@ Este archivo se actualiza en cada paso. Si una IA nueva retoma, que lea esto pri
   - **Para la 8b y la 11:** la 11 tiene que mandar `cashSource` y el motivo desde los diálogos. Test viejos fuera de cajas: `order-cancel-refund.service.dbtest.ts` y `fire-notification.test.ts` (candidatos a una rama aparte).
 - **Etapa 8b — hecha (2026-11-12).** Servidor: reembolsos y contracargos de Mercado Pago de pagos con turno (spec 4.11, filas 12a a 13b de 5.1): `recordMpReversalAdjustmentData` escribe un solo ajuste `MP_REVERSAL` por reembolso de un pago de un turno cerrado, llegue por el webhook (pasos 1 y 2), por Lanzate (tres ramas del paso 3) o por "ya reembolsado".
   - Rama: `feature/cash-mp-refunds-chargebacks`, creada desde `dev` (con la 8a ya integrada por el PR #534).
-  - Commits: `39eab34e3` (código), `4215b5cac` (tests). Falta el commit de documentación (el que incluye esta línea).
+  - Commits: `39eab34e3` (código), `4215b5cac` (tests). Documentación: `5b861117c`. PR #535 mergeado a `dev` (`fb3ef0ba9`); bump `v0.107.6` (`8cd82d105`) y tag `v0.107.6` publicados.
   - Revisión de código: LISTO, 1 vuelta (`reviews/stage-8b-code-review-1.md`). Tests: LISTO (`reviews/stage-8b-tests-1.md`): 23/23 archivos de cajas (300 tests), 21/21 `mp-reversal-adjustment.dbtest.ts` (cuatro órdenes de llegada, contracargo y carreras reales) y la regresión 11/11 contra la base de pruebas. Prueba manual aprobada por Horacio.
   - **Diferencias con el plan (anotadas en `spec.md`):** una sola llamada al helper en el paso 3 (cubre las tres ramas); el helper ignora reembolsos que no están en `SUCCEEDED`; sin `lock_timeout` en los caminos de MP (la plata ya salió de MP; el revisor lo considera defendible); `CONFLICT` no recibe ajuste (la etapa 19 decide).
   - **Para la etapa 19:** decidir qué ajuste corresponde a un turno `CONFLICT`.
@@ -118,3 +118,4 @@ Este archivo se actualiza en cada paso. Si una IA nueva retoma, que lea esto pri
 | 2026-11-12 | Etapa 8a hecha: revisión de código LISTO, tests LISTO, prueba manual aprobada, commits `0c0fb6ce2` (código), `b1c2ca1a2` (tests) y `d61bb6f34` (fix de textos de Historial). Se corrigió la prueba manual: sin UI de turnos todavía, los casos con turno van solo por tests |
 | 2026-11-12 | PR #534 mergeado a `dev` por Horacio; bump `v0.107.5` y tag publicados. Vercel no pudo crear preview (permisos, igual que en las etapas 6 y 7) |
 | 2026-11-12 | Etapa 8b hecha: revisión de código LISTO, tests LISTO, prueba manual aprobada, commits `39eab34e3` (código) y `4215b5cac` (tests) |
+| 2026-11-12 | PR #535 mergeado a `dev` por Horacio; bump `v0.107.6` y tag publicados. Vercel no pudo crear preview (permisos, igual que en las etapas 6, 7 y 8a) |
