@@ -17,6 +17,13 @@ Formato de cada entrada:
 
 ---
 
+## 2026-11-12 · etapa 7 · menor · `features/sales/services/add-order-payment.service.ts:88`
+
+**Qué:** la transacción del cobro posterior no hace `SET LOCAL lock_timeout = '10s'`, que el spec 4.0 pide para los caminos de caja. Con el turno `SHARE` nuevo, un cobro puede esperar a un cierre en curso (acotado por el `timeout` de 20 s de `STOCK_TRANSACTION_OPTIONS`).
+**Por qué no bloquea / qué se decidió:** no hay espera indefinida; la etapa 8a toca el mismo servicio y lo suma ahí.
+**Estado:** abierto (lo resuelve la etapa 8a).
+**Fuente:** `reviews/stage-7-code-review-1.md`, hallazgo 2.
+
 ## 2026-11-12 · etapa 6 · importante · `features/cash-registers/actions/*.action.ts` (falta `revalidatePath`)
 
 **Qué:** el spec (4.1, "Efectos") pide `revalidatePath` de la pantalla de cajas. Cuatro acciones de las etapas 3 a 5
