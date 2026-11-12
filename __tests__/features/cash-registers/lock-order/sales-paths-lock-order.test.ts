@@ -14,8 +14,19 @@
  * cada consulta cruda y cada llamada de Prisma; los pasos de datos de ventas
  * (precio, orden, ítems, número, pagos) son espías que anotan en la misma
  * lista. Las reglas de pago (`validatePosPayments`), el resolver del turno, la
- * lectura del modo y el ajuste son los reales. Los casos de cambio de método y
- * de reembolso (etapa 8a) se suman a este archivo en esa etapa.
+ * lectura del modo y el ajuste son los reales.
+ *
+ * Etapa 8a (spec §4.9, §4.10, §9.1), todas con la misma forma — orden FOR UPDATE
+ * → (lecturas) → turno SHARE → filas/stock, y ningún FOR UPDATE sobre cajas ni
+ * turnos:
+ * - Cambiar método: turno cerrado (ajustes −viejo +nuevo, un groupId, aviso
+ *   después), turno abierto, sin caja, mismo método.
+ * - Anular pago: igual, con un solo ajuste.
+ * - Reembolso local: desde el cajón, fuera del cajón, dueño sin caja, "Sin
+ *   cajas", tienda fuera de la bandera.
+ * - Cancelar con seña: el turno antes de liberar reservas y devolver stock.
+ * Los pasos de datos pesados (recálculo del estado, reservas, stock, cancelación)
+ * son espías que anotan en la misma lista.
  */
 
 import { Prisma } from '@prisma/client';
@@ -39,6 +50,21 @@ let notified: Array<Record<string, unknown>> = [];
 let cashMode: 'DISABLED' | 'OPTIONAL' | 'REQUIRED' = 'OPTIONAL';
 let openShift: { branch_id: string } | null = { branch_id: BRANCH_ID };
 let shiftById: { status: 'OPEN' | 'CLOSED' | 'CONFLICT'; opened_by_user_id: string; store_id: string } | null = null;
+
+// Stage 8a: what the payment / order the change, void, refund and cancel paths read
+/** The argument of the last Prisma model call, by `model.method`. */
+let callArgs: Record<string, unknown> = {};
+let paymentRow: { status: string; method: string; amount: Prisma.Decimal; cashShiftId: string | null; paidAt: Date } = {
+  status: 'CAPTURED',
+  method: 'CASH',
+  amount: new Prisma.Decimal(1000),
+  cashShiftId: 'shift-1',
+  paidAt: new Date('2026-11-01T15:00:00Z'),
+};
+/** The store the order read inside the transaction belongs to (outside the flag when it is `REAL_STORE_ID`). */
+let orderStoreId: string = STORE_ID;
+/** What `getOrderLocalRefundableAmountData` answers when cancelling (the deposit left to decide on). */
+let localRefundable = 200;
 
 function sqlText(arg: unknown): string {
   const sql = (arg as { sql?: string } | undefined)?.sql ?? String(arg);
@@ -75,15 +101,40 @@ const fakeTx = new Proxy(
         {},
         {
           get(_inner, method: string) {
-            return async () => {
+            return async (args?: unknown) => {
               calls.push(`${model}.${method}`);
+              callArgs[`${model}.${method}`] = args;
               if (model === 'storeCashSettings' && method === 'findUnique') {
                 return { mode: cashMode, closeTolerance: new Prisma.Decimal(0), blindClose: true, largeExpenseThreshold: null };
               }
               if (model === 'order' && method === 'findUniqueOrThrow') {
-                return { total: new Prisma.Decimal(1000), surchargeTotal: new Prisma.Decimal(0), payments: [] };
+                return {
+                  total: new Prisma.Decimal(1000),
+                  surchargeTotal: new Prisma.Decimal(0),
+                  payments: [],
+                  lifecycleStatus: 'OPEN',
+                  paymentStatus: 'PAID',
+                  paidTotal: new Prisma.Decimal(1000),
+                };
               }
-              if (model === 'order' && method === 'findUnique') return { paymentStatus: 'PAID' };
+              if (model === 'order' && method === 'findUnique') {
+                return {
+                  id: ORDER_ID,
+                  storeId: orderStoreId,
+                  currency: 'ARS',
+                  items: [],
+                  saleNumber: 1,
+                  paymentStatus: 'PAID',
+                  lifecycleStatus: 'OPEN',
+                  paidTotal: new Prisma.Decimal(1000),
+                };
+              }
+              if (model === 'orderPayment' && method === 'findUnique') {
+                return { id: 'payment-1', orderId: ORDER_ID, metadata: null, customKey: null, methodLabel: null, surchargeAmount: new Prisma.Decimal(0), currency: 'ARS', mpPaymentId: null, mpExternalReference: null, mpPreferenceId: null, ...paymentRow };
+              }
+              if (model === 'orderPayment' && method === 'create') return { id: 'payment-new' };
+              if (model === 'orderRefund' && method === 'create') return { id: 'refund-1' };
+              if (method === 'aggregate') return { _sum: { amount: null } };
               if (model === 'orderFulfillment' && method === 'count') return 1;
               if (method === 'findMany') return [];
               return null;
@@ -177,6 +228,40 @@ mock.module('@/features/sales/data/refresh-order-surcharge.data', () => ({
     calls.push('step: refresh surcharge');
   },
 }));
+mock.module('@/features/sales/data/recalculate-order-payment-status.data', () => ({
+  recalculateOrderPaymentStatus: async () => {
+    calls.push('step: recalc');
+    return 'PAID';
+  },
+}));
+mock.module('@/features/sales/data/cancel-order-fulfillments.data', () => ({
+  cancelOrderFulfillmentsData: async () => {
+    calls.push('step: cancel fulfillments');
+  },
+}));
+mock.module('@/features/sales/data/revoke-digital-grants.data', () => ({
+  revokeDigitalGrantsData: async () => {
+    calls.push('step: revoke digital grants');
+  },
+}));
+mock.module('@/features/sales/data/restock-order-inventory.data', () => ({
+  restockOrderInventoryData: async () => {
+    calls.push('step: restock');
+  },
+}));
+mock.module('@/features/sales/data/update-order-cancelled.data', () => ({
+  updateOrderCancelledData: async () => {
+    calls.push('step: mark cancelled');
+    return { id: ORDER_ID, currency: 'ARS' };
+  },
+}));
+mock.module('@/features/sales/data/get-order-local-refundable-amount.data', () => ({
+  getOrderLocalRefundableAmountData: async () => {
+    calls.push('step: local refundable');
+    return new Prisma.Decimal(localRefundable);
+  },
+}));
+mock.module('@/features/global/data/insert-activity-log.data', () => ({ insertActivityLog: async () => {} }));
 mock.module('@/features/sales/services/send-digital-download-email.service', () => ({ sendDigitalDownloadEmailService: async () => {} }));
 mock.module('@/features/sales/services/retire-order-mp-payment-links.service', () => ({ retireOrderMpPaymentLinksService: async () => {} }));
 mock.module('@/features/sales/data/snapshot-payment-alias.data', () => ({ snapshotPaymentAliasData: async () => {} }));
@@ -192,9 +277,14 @@ mock.module('@/features/cash-registers/services/notify-cash-event.service', () =
 
 const { createOrderTransaction } = await import('@/features/sales/services/create-order-transaction.service');
 const { addOrderPaymentService } = await import('@/features/sales/services/add-order-payment.service');
+const { changeOrderPaymentMethodService } = await import('@/features/sales/services/change-order-payment-method.service');
+const { voidOrderPaymentService } = await import('@/features/sales/services/void-order-payment.service');
+const { createOrderRefundService } = await import('@/features/sales/services/create-order-refund.service');
+const { cancelOrderService } = await import('@/features/sales/services/cancel-order.service');
 
 const employee: CashActorContext = { isOwner: false, canOperate: true, canRecordMovements: true, isSupervisor: false };
 const owner: CashActorContext = { isOwner: true, canOperate: true, canRecordMovements: true, isSupervisor: true };
+const supervisor: CashActorContext = { isOwner: false, canOperate: true, canRecordMovements: true, isSupervisor: true };
 
 const LOCK_TIMEOUT = "$executeRaw: SET LOCAL lock_timeout = '10s'";
 const STORE_LOCK = '$queryRaw: SELECT id FROM "stores" WHERE id = ? FOR KEY SHARE';
@@ -259,6 +349,10 @@ beforeEach(() => {
   cashMode = 'OPTIONAL';
   openShift = { branch_id: BRANCH_ID };
   shiftById = null;
+  callArgs = {};
+  paymentRow = { status: 'CAPTURED', method: 'CASH', amount: new Prisma.Decimal(1000), cashShiftId: SHIFT_ID, paidAt: new Date('2026-11-01T15:00:00Z') };
+  orderStoreId = STORE_ID;
+  localRefundable = 200;
 });
 
 describe('venta del POS con turno: orden de bloqueos', () => {
@@ -467,5 +561,419 @@ describe('registrar pago (cobro posterior) con turno: orden de bloqueos', () => 
 
     expect(calls).not.toContain('storeCashSettings.findUnique');
     expect(addPaymentArgs[0].cashShiftId).toBeNull();
+  });
+});
+
+// ─── Stage 8a ────────────────────────────────────────────────────────────────
+
+type AdjustmentRow = { kind: string; method: string; amount: { toNumber(): number }; reason: string | null; groupId: string; orderPaymentId: string | null };
+const adjustmentRows = () => (callArgs['cashShiftAdjustment.createMany'] as { data: AdjustmentRow[] }).data;
+
+const CLOSED_SHIFT = { status: 'CLOSED', opened_by_user_id: USER_ID, store_id: STORE_ID } as const;
+const OPEN_SHIFT = { status: 'OPEN', opened_by_user_id: USER_ID, store_id: STORE_ID } as const;
+const RELEASE_RESERVATIONS = "$executeRaw: UPDATE inventory_reservations SET status = 'RELEASED', released_at = NOW() WHERE order_id = ? AND status = 'ACTIVE'";
+
+describe('cambiar método de un pago con turno: orden de bloqueos', () => {
+  const change = (actor: CashActorContext | null = supervisor, input: { reason?: string; newMethod?: 'CARD' | 'CASH'; actorUserId?: string } = {}) =>
+    changeOrderPaymentMethodService(input.actorUserId ?? 'supervisor-1', STORE_ID, {
+      orderId: ORDER_ID,
+      paymentId: 'payment-1',
+      newMethod: input.newMethod ?? 'CARD',
+      reason: input.reason,
+      cashActor: actor ?? undefined,
+    });
+
+  it('turno cerrado: orden FOR UPDATE → pago → turno SHARE → cancela → crea → ajustes → evento → aviso, en ese orden exacto', async () => {
+    shiftById = CLOSED_SHIFT;
+
+    await change(supervisor, { reason: 'Era tarjeta' });
+
+    expect(calls).toEqual([
+      ORDER_LOCK,
+      'orderPayment.findUnique',
+      'order.findUniqueOrThrow',
+      SHIFT_BY_ID_LOCK,
+      'orderPayment.update',
+      'orderPayment.create',
+      'cashShiftAdjustment.createMany',
+      'step: recalc',
+      'order.findUniqueOrThrow',
+      'orderEvent.create',
+      'step: notifyCashEvent',
+    ]);
+    expectNoForUpdateOnCashRows();
+  });
+
+  it('turno cerrado: dos ajustes PAYMENT_METHOD_CHANGED (−viejo, +nuevo) con un solo groupId, ligados al pago nuevo y con el motivo', async () => {
+    shiftById = CLOSED_SHIFT;
+
+    await change(supervisor, { reason: 'Era tarjeta' });
+
+    const rows = adjustmentRows();
+    expect(rows.map((row) => [row.kind, row.method, row.amount.toNumber(), row.reason])).toEqual([
+      ['PAYMENT_METHOD_CHANGED', 'CASH', -1000, 'Era tarjeta'],
+      ['PAYMENT_METHOD_CHANGED', 'CARD', 1000, 'Era tarjeta'],
+    ]);
+    expect(new Set(rows.map((row) => row.groupId)).size).toBe(1);
+    expect(rows.every((row) => row.orderPaymentId === 'payment-new')).toBe(true);
+    expect(notified).toEqual([expect.objectContaining({ kind: 'LATE_ADJUSTMENT', storeId: STORE_ID, shiftId: SHIFT_ID, adjustmentKind: 'PAYMENT_METHOD_CHANGED', orderId: ORDER_ID, actorUserId: 'supervisor-1' })]);
+  });
+
+  it('el pago nuevo hereda el turno y el paidAt del viejo', async () => {
+    shiftById = CLOSED_SHIFT;
+
+    await change(supervisor, { reason: 'Era tarjeta' });
+
+    const created = (callArgs['orderPayment.create'] as { data: Record<string, unknown> }).data;
+    expect(created.cashShiftId).toBe(SHIFT_ID);
+    expect((created.paidAt as Date).getTime()).toBe(paymentRow.paidAt.getTime());
+    expect(created.method).toBe('CARD');
+  });
+
+  it('ninguna escritura antes del bloqueo del turno', async () => {
+    shiftById = CLOSED_SHIFT;
+
+    await change(supervisor, { reason: 'Era tarjeta' });
+
+    const shiftLock = calls.indexOf(SHIFT_BY_ID_LOCK);
+    expect(calls.indexOf(ORDER_LOCK)).toBeLessThan(shiftLock);
+    for (const write of ['orderPayment.update', 'orderPayment.create', 'cashShiftAdjustment.createMany', 'orderEvent.create']) {
+      expect(calls.indexOf(write)).toBeGreaterThan(shiftLock);
+    }
+  });
+
+  it('turno cerrado, cajero (no supervisor): CASH_SHIFT_CLOSED_PAYMENT_LOCKED y no se escribe nada', async () => {
+    shiftById = CLOSED_SHIFT;
+
+    const error = await rejectionOf(change(employee, { reason: 'Era tarjeta', actorUserId: USER_ID }));
+
+    expect(error).toBe(CASH_REGISTERS_ERROR_MESSAGES.SHIFT_CLOSED_PAYMENT_LOCKED);
+    expect(calls).toEqual([ORDER_LOCK, 'orderPayment.findUnique', 'order.findUniqueOrThrow', SHIFT_BY_ID_LOCK]);
+    expect(notified).toEqual([]);
+  });
+
+  it('turno cerrado, supervisor sin motivo: ADJUSTMENT_REASON_REQUIRED y no se escribe nada (también con motivo en blanco)', async () => {
+    shiftById = CLOSED_SHIFT;
+
+    for (const reason of [undefined, '   ']) {
+      calls = [];
+      expect(await rejectionOf(change(supervisor, { reason }))).toBe(CASH_REGISTERS_ERROR_MESSAGES.ADJUSTMENT_REASON_REQUIRED);
+      expect(calls).toEqual([ORDER_LOCK, 'orderPayment.findUnique', 'order.findUniqueOrThrow', SHIFT_BY_ID_LOCK]);
+    }
+  });
+
+  it('turno abierto, su cajero: cambia sin ajuste ni aviso; otro cajero: CASH_SHIFT_PAYMENT_LOCKED; supervisor ajeno: puede', async () => {
+    shiftById = OPEN_SHIFT;
+
+    await change(employee, { actorUserId: USER_ID });
+    expect(calls).not.toContain('cashShiftAdjustment.createMany');
+    expect(notified).toEqual([]);
+
+    calls = [];
+    expect(await rejectionOf(change(employee, { actorUserId: 'someone-else' }))).toBe(CASH_REGISTERS_ERROR_MESSAGES.SHIFT_PAYMENT_LOCKED);
+    expect(calls).not.toContain('orderPayment.update');
+
+    calls = [];
+    await change(supervisor);
+    expect(calls).toContain('orderPayment.create');
+    expect(calls).not.toContain('cashShiftAdjustment.createMany');
+  });
+
+  it('pago "sin caja": no se bloquea ningún turno y sigue como siempre (sin ajuste)', async () => {
+    paymentRow = { ...paymentRow, cashShiftId: null };
+
+    await change(employee, { actorUserId: USER_ID });
+
+    expect(calls.some((call) => call.includes('cash_shifts'))).toBe(false);
+    expect(calls).not.toContain('cashShiftAdjustment.createMany');
+    expect((callArgs['orderPayment.create'] as { data: Record<string, unknown> }).data.cashShiftId).toBeUndefined();
+  });
+
+  it('el mismo método: no hace nada, ni siquiera mira el turno', async () => {
+    shiftById = CLOSED_SHIFT;
+
+    await change(supervisor, { newMethod: 'CASH' });
+
+    expect(calls.some((call) => call.includes('cash_shifts'))).toBe(false);
+    expect(calls).not.toContain('orderPayment.update');
+  });
+
+  it('sin actor de caja (quien llama no lo pasa): un turno cerrado queda trabado', async () => {
+    shiftById = CLOSED_SHIFT;
+
+    expect(await rejectionOf(change(null, { reason: 'x', actorUserId: USER_ID }))).toBe(CASH_REGISTERS_ERROR_MESSAGES.SHIFT_CLOSED_PAYMENT_LOCKED);
+  });
+});
+
+describe('anular pago con turno: orden de bloqueos', () => {
+  const voidPayment = (actor: CashActorContext | null = supervisor, input: { reason?: string; actorUserId?: string } = {}) =>
+    voidOrderPaymentService(input.actorUserId ?? 'supervisor-1', STORE_ID, { orderId: ORDER_ID, paymentId: 'payment-1', reason: input.reason, cashActor: actor ?? undefined });
+
+  it('turno cerrado: orden FOR UPDATE → pago → lecturas → turno SHARE → cancela → ajuste → recargo → evento → aviso, en ese orden exacto', async () => {
+    shiftById = CLOSED_SHIFT;
+
+    await voidPayment(supervisor, { reason: 'Seña mal cobrada' });
+
+    expect(calls).toEqual([
+      ORDER_LOCK,
+      'orderPayment.findUnique',
+      'order.findUnique',
+      'orderPayment.aggregate',
+      'orderRefund.aggregate',
+      SHIFT_BY_ID_LOCK,
+      'orderPayment.update',
+      'cashShiftAdjustment.createMany',
+      'step: refresh surcharge',
+      'step: recalc',
+      'order.findUniqueOrThrow',
+      'orderEvent.create',
+      'step: notifyCashEvent',
+    ]);
+    expectNoForUpdateOnCashRows();
+  });
+
+  it('turno cerrado: un solo ajuste PAYMENT_VOIDED (−monto del método) con el motivo, y aviso LATE_ADJUSTMENT', async () => {
+    shiftById = CLOSED_SHIFT;
+
+    await voidPayment(supervisor, { reason: 'Seña mal cobrada' });
+
+    expect(adjustmentRows().map((row) => [row.kind, row.method, row.amount.toNumber(), row.reason, row.orderPaymentId])).toEqual([['PAYMENT_VOIDED', 'CASH', -1000, 'Seña mal cobrada', 'payment-1']]);
+    expect(notified).toEqual([expect.objectContaining({ kind: 'LATE_ADJUSTMENT', shiftId: SHIFT_ID, adjustmentKind: 'PAYMENT_VOIDED', orderId: ORDER_ID })]);
+  });
+
+  it('el turno se bloquea antes de cualquier escritura', async () => {
+    shiftById = CLOSED_SHIFT;
+
+    await voidPayment(supervisor, { reason: 'x' });
+
+    const shiftLock = calls.indexOf(SHIFT_BY_ID_LOCK);
+    for (const write of ['orderPayment.update', 'cashShiftAdjustment.createMany', 'step: refresh surcharge', 'orderEvent.create']) {
+      expect(calls.indexOf(write)).toBeGreaterThan(shiftLock);
+    }
+  });
+
+  it('turno cerrado, cajero: CASH_SHIFT_CLOSED_PAYMENT_LOCKED; supervisor sin motivo: ADJUSTMENT_REASON_REQUIRED; nada se escribe', async () => {
+    shiftById = CLOSED_SHIFT;
+
+    expect(await rejectionOf(voidPayment(employee, { reason: 'x', actorUserId: USER_ID }))).toBe(CASH_REGISTERS_ERROR_MESSAGES.SHIFT_CLOSED_PAYMENT_LOCKED);
+    expect(await rejectionOf(voidPayment(supervisor))).toBe(CASH_REGISTERS_ERROR_MESSAGES.ADJUSTMENT_REASON_REQUIRED);
+    expect(calls).not.toContain('orderPayment.update');
+    expect(notified).toEqual([]);
+  });
+
+  it('turno abierto: su cajero anula sin ajuste ni aviso; otro cajero: CASH_SHIFT_PAYMENT_LOCKED', async () => {
+    shiftById = OPEN_SHIFT;
+
+    await voidPayment(employee, { actorUserId: USER_ID });
+    expect(calls).toContain('orderPayment.update');
+    expect(calls).not.toContain('cashShiftAdjustment.createMany');
+    expect(notified).toEqual([]);
+
+    calls = [];
+    expect(await rejectionOf(voidPayment(employee, { actorUserId: 'someone-else' }))).toBe(CASH_REGISTERS_ERROR_MESSAGES.SHIFT_PAYMENT_LOCKED);
+    expect(calls).not.toContain('orderPayment.update');
+  });
+
+  it('pago "sin caja": sin consulta de turnos', async () => {
+    paymentRow = { ...paymentRow, cashShiftId: null };
+
+    await voidPayment(employee, { actorUserId: USER_ID });
+
+    expect(calls.some((call) => call.includes('cash_shifts'))).toBe(false);
+    expect(calls).toContain('orderPayment.update');
+  });
+});
+
+describe('reembolso local con turno: orden de bloqueos', () => {
+  const refund = (cashSource: 'CASH_DRAWER' | 'OUTSIDE_DRAWER' | null | undefined, actor: CashActorContext | null = employee, actorUserId = USER_ID) =>
+    createOrderRefundService({ orderId: ORDER_ID, amount: new Prisma.Decimal(300), reason: 'Devolución', actorUserId, cashSource, cashActor: actor ?? undefined });
+  const refundData = () => (callArgs['orderRefund.create'] as { data: Record<string, unknown> }).data;
+
+  it('desde el cajón: orden FOR UPDATE → pedido → modo → turno SHARE → saldo → reembolso → estado → evento, en ese orden exacto', async () => {
+    await refund('CASH_DRAWER');
+
+    expect(calls).toEqual([
+      ORDER_LOCK,
+      'order.findUnique',
+      'storeCashSettings.findUnique',
+      OPEN_SHIFT_LOCK,
+      'orderRefund.aggregate',
+      'orderRefundItem.findMany',
+      'inventoryMovement.findMany',
+      'orderRefund.create',
+      'step: recalc',
+      'orderEvent.create',
+    ]);
+    expect(refundData()).toMatchObject({ cashSource: 'CASH_DRAWER', cashShiftId: SHIFT_ID });
+    expectNoForUpdateOnCashRows();
+  });
+
+  it('ninguna escritura antes del bloqueo del turno', async () => {
+    await refund('CASH_DRAWER');
+
+    const shiftLock = calls.indexOf(OPEN_SHIFT_LOCK);
+    expect(calls.indexOf(ORDER_LOCK)).toBeLessThan(shiftLock);
+    for (const write of ['orderRefund.create', 'step: recalc', 'orderEvent.create']) expect(calls.indexOf(write)).toBeGreaterThan(shiftLock);
+  });
+
+  it('fuera del cajón: se lee el modo pero no se bloquea ningún turno; el reembolso queda sin turno', async () => {
+    await refund('OUTSIDE_DRAWER');
+
+    expect(calls).toContain('storeCashSettings.findUnique');
+    expect(calls.some((call) => call.includes('cash_shifts'))).toBe(false);
+    expect(refundData()).toMatchObject({ cashSource: 'OUTSIDE_DRAWER', cashShiftId: null });
+  });
+
+  it('modo distinto de "Sin cajas" sin cashSource: REFUND_CASH_SOURCE_REQUIRED y no se escribe nada', async () => {
+    expect(await rejectionOf(refund(null))).toBe(CASH_REGISTERS_ERROR_MESSAGES.REFUND_CASH_SOURCE_REQUIRED);
+    expect(await rejectionOf(refund(undefined))).toBe(CASH_REGISTERS_ERROR_MESSAGES.REFUND_CASH_SOURCE_REQUIRED);
+    expect(calls).not.toContain('orderRefund.create');
+  });
+
+  it('desde el cajón sin turno: el empleado se rechaza (OPTIONAL y REQUIRED) y el dueño reembolsa "sin caja"', async () => {
+    openShift = null;
+
+    for (const mode of ['OPTIONAL', 'REQUIRED'] as const) {
+      cashMode = mode;
+      calls = [];
+      expect(await rejectionOf(refund('CASH_DRAWER'))).toBe(CASH_REGISTERS_ERROR_MESSAGES.SHIFT_REQUIRED_FOR_CASH);
+      expect(calls).not.toContain('orderRefund.create');
+    }
+
+    cashMode = 'REQUIRED';
+    await refund('CASH_DRAWER', owner, 'owner-1');
+    expect(refundData()).toMatchObject({ cashSource: 'CASH_DRAWER', cashShiftId: null });
+  });
+
+  it('"Sin cajas": se lee el modo, se ignora lo que mandó el cliente y no se toca ningún turno', async () => {
+    cashMode = 'DISABLED';
+
+    await refund('CASH_DRAWER');
+
+    expect(calls.some((call) => call.includes('cash_shifts'))).toBe(false);
+    expect(refundData()).toMatchObject({ cashSource: null, cashShiftId: null });
+  });
+
+  it('tienda fuera de la bandera o sin actor de caja: no se lee nada de cajas y todo queda null', async () => {
+    orderStoreId = REAL_STORE_ID;
+    await refund('CASH_DRAWER');
+    expect(calls).not.toContain('storeCashSettings.findUnique');
+    expect(refundData()).toMatchObject({ cashSource: null, cashShiftId: null });
+
+    orderStoreId = STORE_ID;
+    calls = [];
+    await refund('CASH_DRAWER', null);
+    expect(calls).not.toContain('storeCashSettings.findUnique');
+    expect(calls.some((call) => call.includes('cash_shifts'))).toBe(false);
+    expect(refundData()).toMatchObject({ cashSource: null, cashShiftId: null });
+  });
+});
+
+describe('cancelar con seña: orden de bloqueos', () => {
+  type Decision = { choice: 'REFUND'; cashSource?: 'CASH_DRAWER' | 'OUTSIDE_DRAWER' | null } | { choice: 'KEEP'; reason: string } | undefined;
+  const cancel = (depositDecision: Decision, actor: CashActorContext | null = employee) =>
+    cancelOrderService({
+      orderId: ORDER_ID,
+      cancelledByUserId: USER_ID,
+      reasonCode: 'CUSTOMER_REQUEST',
+      stockReturnMode: 'RESTOCK_ALL',
+      depositDecision,
+      cashActor: actor ?? undefined,
+    });
+  const refundData = () => (callArgs['orderRefund.create'] as { data: Record<string, unknown> }).data;
+
+  it('seña devuelta desde la caja: orden → modo → turno SHARE → reservas → … → stock → cancelada → seña → evento, en ese orden exacto', async () => {
+    await cancel({ choice: 'REFUND', cashSource: 'CASH_DRAWER' });
+
+    expect(calls).toEqual([
+      ORDER_LOCK,
+      'order.findUnique',
+      'orderFulfillment.findMany',
+      'storeCashSettings.findUnique',
+      OPEN_SHIFT_LOCK,
+      RELEASE_RESERVATIONS,
+      'step: cancel fulfillments',
+      'step: revoke digital grants',
+      'step: restock',
+      'step: mark cancelled',
+      'step: local refundable',
+      'orderRefund.create',
+      'step: recalc',
+      'orderEvent.create',
+    ]);
+    expect(refundData()).toMatchObject({ cashSource: 'CASH_DRAWER', cashShiftId: SHIFT_ID });
+    expect(String(refundData().amount)).toBe('200');
+    expectNoForUpdateOnCashRows();
+  });
+
+  it('el turno se bloquea antes de liberar reservas, devolver stock o marcar la orden', async () => {
+    await cancel({ choice: 'REFUND', cashSource: 'CASH_DRAWER' });
+
+    const shiftLock = calls.indexOf(OPEN_SHIFT_LOCK);
+    expect(shiftLock).toBeGreaterThan(0);
+    for (const write of [RELEASE_RESERVATIONS, 'step: cancel fulfillments', 'step: restock', 'step: mark cancelled', 'orderRefund.create']) {
+      expect(calls.indexOf(write)).toBeGreaterThan(shiftLock);
+    }
+  });
+
+  it('seña devuelta fuera de la caja: sin turno; la seña queda con cashSource OUTSIDE_DRAWER', async () => {
+    await cancel({ choice: 'REFUND', cashSource: 'OUTSIDE_DRAWER' });
+
+    expect(calls.some((call) => call.includes('cash_shifts'))).toBe(false);
+    expect(refundData()).toMatchObject({ cashSource: 'OUTSIDE_DRAWER', cashShiftId: null });
+  });
+
+  it('seña devuelta sin cashSource (modo no "Sin cajas"): REFUND_CASH_SOURCE_REQUIRED antes de liberar o devolver nada', async () => {
+    expect(await rejectionOf(cancel({ choice: 'REFUND' }))).toBe(CASH_REGISTERS_ERROR_MESSAGES.REFUND_CASH_SOURCE_REQUIRED);
+    expect(calls).not.toContain(RELEASE_RESERVATIONS);
+    expect(calls).not.toContain('step: restock');
+    expect(calls).not.toContain('step: mark cancelled');
+  });
+
+  it('seña desde la caja sin turno: el empleado se rechaza antes de escribir; el dueño cancela con la seña "sin caja"', async () => {
+    openShift = null;
+
+    expect(await rejectionOf(cancel({ choice: 'REFUND', cashSource: 'CASH_DRAWER' }))).toBe(CASH_REGISTERS_ERROR_MESSAGES.SHIFT_REQUIRED_FOR_CASH);
+    expect(calls).not.toContain('step: restock');
+
+    await cancel({ choice: 'REFUND', cashSource: 'CASH_DRAWER' }, owner);
+    expect(refundData()).toMatchObject({ cashSource: 'CASH_DRAWER', cashShiftId: null });
+  });
+
+  it('la seña se queda (KEEP): no se resuelve ningún medio ni se toca la caja', async () => {
+    await cancel({ choice: 'KEEP', reason: 'Se perdió el pedido' });
+
+    expect(calls).not.toContain('storeCashSettings.findUnique');
+    expect(calls.some((call) => call.includes('cash_shifts'))).toBe(false);
+    expect(calls).not.toContain('orderRefund.create');
+  });
+
+  it('"Sin cajas", tienda fuera de la bandera o sin actor: la seña se devuelve como siempre, con cashSource y cashShiftId null', async () => {
+    cashMode = 'DISABLED';
+    await cancel({ choice: 'REFUND', cashSource: 'CASH_DRAWER' });
+    expect(calls.some((call) => call.includes('cash_shifts'))).toBe(false);
+    expect(refundData()).toMatchObject({ cashSource: null, cashShiftId: null });
+
+    cashMode = 'OPTIONAL';
+    orderStoreId = REAL_STORE_ID;
+    calls = [];
+    await cancel({ choice: 'REFUND', cashSource: 'CASH_DRAWER' });
+    expect(calls).not.toContain('storeCashSettings.findUnique');
+    expect(refundData()).toMatchObject({ cashSource: null, cashShiftId: null });
+
+    orderStoreId = STORE_ID;
+    calls = [];
+    await cancel({ choice: 'REFUND', cashSource: 'CASH_DRAWER' }, null);
+    expect(calls).not.toContain('storeCashSettings.findUnique');
+    expect(refundData()).toMatchObject({ cashSource: null, cashShiftId: null });
+  });
+
+  it('sin seña que decidir: no se resuelve nada de cajas ni se crea reembolso', async () => {
+    localRefundable = 0;
+
+    await cancel(undefined);
+
+    expect(calls.some((call) => call.includes('cash_shifts'))).toBe(false);
+    expect(calls).not.toContain('orderRefund.create');
   });
 });

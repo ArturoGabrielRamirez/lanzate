@@ -34,6 +34,12 @@ const CASHIER_ID = 'cashier-1';
 
 /** Every call the service makes, in order: `model.method`, or `$queryRaw: <sql>` / `$executeRaw: <sql>`. */
 let calls: string[] = [];
+/** The argument of the last Prisma model call, by `model.method`. */
+let callArgs: Record<string, unknown> = {};
+/** What `notifyCashEvent` was asked to announce (after the commit). */
+let notified: Array<Record<string, unknown>> = [];
+/** The type of the movement the update answers with (a voided income lowers the expected, an expense raises it). */
+let voidedType: 'EXPENSE' | 'INCOME' = 'EXPENSE';
 let shiftRow = { status: 'OPEN' as 'OPEN' | 'CLOSED', openedByUserId: CASHIER_ID };
 /** The movement row `lockCashMovementData` answers with — mutated per test. */
 let movementRow = {
@@ -67,7 +73,7 @@ function modelAnswer(model: string, method: string): unknown {
     return { id: 'movement-new', type: 'EXPENSE', category: 'STORE_EXPENSE', amount: new Prisma.Decimal(100), reason: 'Gasto', createdAt: new Date(), createdByUserId: CASHIER_ID, voidedAt: null };
   }
   if (key === 'cashMovement.update') {
-    return { id: MOVEMENT_ID, type: 'EXPENSE', category: movementRow.category, amount: new Prisma.Decimal(100), reason: 'Gasto', createdAt: new Date(), createdByUserId: CASHIER_ID, voidedAt: new Date() };
+    return { id: MOVEMENT_ID, type: voidedType, category: movementRow.category, amount: new Prisma.Decimal(100), reason: 'Gasto', createdAt: new Date(), createdByUserId: CASHIER_ID, voidedAt: new Date() };
   }
   return null;
 }
@@ -94,8 +100,9 @@ const fakeTx = new Proxy(
         {},
         {
           get(_inner, method: string) {
-            return async () => {
+            return async (args: unknown) => {
               calls.push(`${model}.${method}`);
+              callArgs[`${model}.${method}`] = args;
               return modelAnswer(model, method);
             };
           },
@@ -110,7 +117,9 @@ mock.module('@/lib/prisma', () => ({
 }));
 // Fire-and-forget side effect (spec §4.13) — not what this test is about.
 mock.module('@/features/cash-registers/services/notify-cash-event.service', () => ({
-  notifyCashEvent: () => {},
+  notifyCashEvent: (event: Record<string, unknown>) => {
+    notified.push(event);
+  },
 }));
 
 const { createCashMovementService } = await import('@/features/cash-registers/services/create-cash-movement.service');
@@ -118,6 +127,9 @@ const { voidCashMovementService } = await import('@/features/cash-registers/serv
 
 beforeEach(() => {
   calls = [];
+  callArgs = {};
+  notified = [];
+  voidedType = 'EXPENSE';
   shiftRow = { status: 'OPEN', openedByUserId: CASHIER_ID };
   movementRow = { storeId: STORE_ID, shiftId: SHIFT_ID, category: 'STORE_EXPENSE', voidedAt: null };
 });
@@ -139,6 +151,12 @@ const SHIFT_SHARE_LOCK =
 const MOVEMENT_LOCK = '$queryRaw: SELECT id, store_id, shift_id, category, voided_at FROM cash_movements WHERE id = ? FOR NO KEY UPDATE';
 
 const CASHIER_ACTOR = { userId: CASHIER_ID, isOwner: false, canOperate: true, canRecordMovements: true, isSupervisor: false };
+const OTHER_CASHIER_ACTOR = { ...CASHIER_ACTOR, userId: 'cashier-2' };
+const SUPERVISOR_ACTOR = { userId: 'supervisor-1', isOwner: false, canOperate: true, canRecordMovements: true, isSupervisor: true };
+const OWNER_ACTOR = { userId: 'owner-1', isOwner: true, canOperate: true, canRecordMovements: true, isSupervisor: true };
+
+type AdjustmentRow = { kind: string; method: string; amount: { toNumber(): number }; reason: string | null; cashMovementId: string | null };
+const adjustmentRows = () => (callArgs['cashShiftAdjustment.createMany'] as { data: AdjustmentRow[] }).data;
 
 describe('registrar movimiento: orden de bloqueos', () => {
   it('tienda → turno SHARE → (lee recordedAfterReveal bajo ese lock) → insert, en ese orden exacto', async () => {
@@ -195,13 +213,79 @@ describe('anular movimiento: orden de bloqueos — el hallazgo bloqueante correg
     expect(calls).not.toContain(SHIFT_SHARE_LOCK);
   });
 
-  it('turno cerrado: rechaza con SHIFT_NOT_OPEN después de haberlo bloqueado (etapa 8a hace la rama de supervisor)', async () => {
+  it('turno cerrado, el cajero del turno: FORBIDDEN (4.7: un turno cerrado es del supervisor), sin escribir nada', async () => {
     shiftRow = { status: 'CLOSED', openedByUserId: CASHIER_ID };
 
     const error = await rejectionOf(voidCashMovementService({ movementId: MOVEMENT_ID, storeId: STORE_ID, shiftId: SHIFT_ID, reason: 'Error' }, CASHIER_ACTOR));
 
-    expect(error).toBe(CASH_REGISTERS_ERROR_MESSAGES.SHIFT_NOT_OPEN);
+    expect(error).toBe(CASH_REGISTERS_ERROR_MESSAGES.FORBIDDEN);
     expect(calls).toEqual([LOCK_TIMEOUT, STORE_LOCK, SHIFT_SHARE_LOCK, MOVEMENT_LOCK]);
+    expect(notified).toEqual([]);
+  });
+
+  it('turno cerrado, supervisor (egreso): tienda → turno SHARE → movimiento NO KEY UPDATE → update → ajuste MOVEMENT_VOIDED +monto en efectivo; avisos después', async () => {
+    shiftRow = { status: 'CLOSED', openedByUserId: CASHIER_ID };
+
+    const result = await voidCashMovementService({ movementId: MOVEMENT_ID, storeId: STORE_ID, shiftId: SHIFT_ID, reason: 'Gasto mal cargado' }, SUPERVISOR_ACTOR);
+
+    expect(calls).toEqual([LOCK_TIMEOUT, STORE_LOCK, SHIFT_SHARE_LOCK, MOVEMENT_LOCK, 'cashMovement.update', 'cashShiftAdjustment.createMany']);
+    expect(result.voidedAt).not.toBeNull();
+    const rows = adjustmentRows();
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ kind: 'MOVEMENT_VOIDED', method: 'CASH', reason: 'Gasto mal cargado', cashMovementId: MOVEMENT_ID });
+    // Voiding an expense puts the money back: the expected goes up
+    expect(rows[0].amount.toNumber()).toBe(100);
+    expect(notified.map((event) => event.kind)).toEqual(['MOVEMENT_VOIDED', 'LATE_ADJUSTMENT']);
+    expect(notified[1]).toMatchObject({ storeId: STORE_ID, shiftId: SHIFT_ID, adjustmentKind: 'MOVEMENT_VOIDED', orderId: null, actorUserId: 'supervisor-1' });
+  });
+
+  it('turno cerrado, supervisor (ingreso): el ajuste lleva el signo contrario, −monto', async () => {
+    shiftRow = { status: 'CLOSED', openedByUserId: CASHIER_ID };
+    voidedType = 'INCOME';
+
+    await voidCashMovementService({ movementId: MOVEMENT_ID, storeId: STORE_ID, shiftId: SHIFT_ID, reason: 'Ingreso duplicado' }, SUPERVISOR_ACTOR);
+
+    expect(adjustmentRows()[0].amount.toNumber()).toBe(-100);
+  });
+
+  it('turno cerrado, el dueño (supervisor en su contexto): también puede', async () => {
+    shiftRow = { status: 'CLOSED', openedByUserId: CASHIER_ID };
+
+    const error = await rejectionOf(voidCashMovementService({ movementId: MOVEMENT_ID, storeId: STORE_ID, shiftId: SHIFT_ID, reason: 'Error' }, OWNER_ACTOR));
+
+    expect(error).toBeNull();
+    expect(calls).toContain('cashShiftAdjustment.createMany');
+  });
+
+  it('turno cerrado, un retiro de cierre: nunca se anula (se corrige con una corrección de conteo), ni el supervisor', async () => {
+    shiftRow = { status: 'CLOSED', openedByUserId: CASHIER_ID };
+    movementRow = { ...movementRow, category: 'CLOSING_WITHDRAWAL' };
+
+    const error = await rejectionOf(voidCashMovementService({ movementId: MOVEMENT_ID, storeId: STORE_ID, shiftId: SHIFT_ID, reason: 'Error' }, SUPERVISOR_ACTOR));
+
+    expect(error).toBe(CASH_REGISTERS_ERROR_MESSAGES.MOVEMENT_NOT_VOIDABLE);
+    expect(calls).not.toContain('cashMovement.update');
+    expect(calls).not.toContain('cashShiftAdjustment.createMany');
+  });
+
+  it('turno abierto: el cajero ajeno es FORBIDDEN; el supervisor sí, sin ajuste ni aviso de ajuste tardío', async () => {
+    const forbidden = await rejectionOf(voidCashMovementService({ movementId: MOVEMENT_ID, storeId: STORE_ID, shiftId: SHIFT_ID, reason: 'Error' }, OTHER_CASHIER_ACTOR));
+    expect(forbidden).toBe(CASH_REGISTERS_ERROR_MESSAGES.FORBIDDEN);
+    expect(calls).not.toContain('cashMovement.update');
+
+    calls = [];
+    await voidCashMovementService({ movementId: MOVEMENT_ID, storeId: STORE_ID, shiftId: SHIFT_ID, reason: 'Error' }, SUPERVISOR_ACTOR);
+
+    expect(calls).toEqual([LOCK_TIMEOUT, STORE_LOCK, SHIFT_SHARE_LOCK, MOVEMENT_LOCK, 'cashMovement.update']);
+    expect(notified.map((event) => event.kind)).toEqual(['MOVEMENT_VOIDED']);
+  });
+
+  it('ninguna consulta usa FOR UPDATE sobre cajas, turnos o movimientos (turno cerrado, supervisor)', async () => {
+    shiftRow = { status: 'CLOSED', openedByUserId: CASHIER_ID };
+
+    await voidCashMovementService({ movementId: MOVEMENT_ID, storeId: STORE_ID, shiftId: SHIFT_ID, reason: 'Error' }, SUPERVISOR_ACTOR);
+
+    for (const call of calls.filter((entry) => entry.startsWith('$queryRaw'))) expect(call).not.toContain('FOR UPDATE');
   });
 
   it('ya anulado: rechaza antes de llegar al chequeo del turno', async () => {
