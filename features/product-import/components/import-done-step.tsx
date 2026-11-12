@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, Download, SkipForward, TriangleAlert } from "lucide-react";
+import { Check, CheckCircle2, Download, SkipForward, TriangleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { BaseSurface } from "@/features/global/components/base-surface/base-surface";
@@ -16,6 +16,7 @@ export function ImportDoneStep({
   reportRows,
   canActivate,
   isActivating,
+  activatedCount,
   onActivate,
   onDownloadReport,
 }: ImportDoneStepProps) {
@@ -45,13 +46,18 @@ export function ImportDoneStep({
         <BaseSurface variant="success" padding="md" rounded="none" className="flex flex-col gap-3 text-sm sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-col gap-0.5">
             <p className="font-medium">{t("createdTitle", { count: summary.created })}</p>
-            <p className="text-xs text-muted-foreground">{t("draftNotice")}</p>
+            <p className="text-xs text-muted-foreground">{activatedCount === null ? t("draftNotice") : t("activatedNotice")}</p>
           </div>
-          {canActivate && (
-            <Button type="button" size="sm" isLoading={isActivating} onClick={onActivate} className="sm:shrink-0">
-              {t("activateAll")}
-            </Button>
-          )}
+          {canActivate &&
+            (activatedCount === null ? (
+              <Button type="button" size="sm" isLoading={isActivating} onClick={onActivate} className="sm:shrink-0">
+                {t("activateAll")}
+              </Button>
+            ) : (
+              <Button type="button" size="sm" variant="outline" disabled startIcon={<Check className="size-4" />} className="sm:shrink-0">
+                {t("activatedLabel", { count: activatedCount })}
+              </Button>
+            ))}
         </BaseSurface>
       )}
 

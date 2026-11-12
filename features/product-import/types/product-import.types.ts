@@ -49,6 +49,8 @@ export interface ImportDraftVariant {
   sku: string;
   /** True when the file had no SKU and one was generated. */
   skuGenerated: boolean;
+  /** Stock that is never counted (an unlimited variant). `stock` is 0 then and no stock row is written. */
+  unlimitedStock: boolean;
   price: number;
   cost: number | null;
   barcode: string | null;
@@ -77,6 +79,17 @@ export interface BuildImportOptions {
   existingSlugs?: Iterable<string>;
   /** Product names the store already has (any case). They only produce a warning. */
   existingNames?: Iterable<string>;
+  /** An empty stock cell (or "-") means unlimited stock, as in a Tienda Nube file. Otherwise it means 0. */
+  emptyStockIsUnlimited?: boolean;
+}
+
+/** Where a file comes from, judged by its header. `generic` is the Lanzate template or any other CSV. */
+export type ImportPlatform = 'generic' | 'tiendanube';
+
+/** A column the importer does not import, found in the file with data in it. */
+export interface ImportIgnoredColumn {
+  header: string;
+  reason: 'PROMOTIONAL_PRICE' | 'NOT_SUPPORTED';
 }
 
 export interface BuildImportResult {
@@ -105,6 +118,8 @@ export type ProductImportParseResult =
       delimiter: ImportDelimiter;
       headers: string[];
       fields: ImportColumnFields;
+      platform: ImportPlatform;
+      ignoredColumns: ImportIgnoredColumn[];
     } & BuildImportResult);
 
 export interface ParseProductImportOptions extends BuildImportOptions {
@@ -169,6 +184,8 @@ export interface ImportGroupVariant extends Omit<ImportDraftVariant, 'optionValu
 }
 
 export interface ImportProductGroup {
+  /** The file's own identifier of the product ("Identificador de URL"); every row with it is a variant of it. */
+  urlId: string | null;
   name: string;
   description: string | null;
   brand: string | null;

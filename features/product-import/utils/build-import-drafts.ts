@@ -9,6 +9,7 @@ import {
   IMPORT_MAX_OPTION_LENGTH,
   IMPORT_MAX_SLUG_LENGTH,
   IMPORT_OPTION_INDEXES,
+  TIENDANUBE_UNLIMITED_STOCK_MARKER,
 } from '@/features/product-import/constants/product-import.constants';
 import type {
   BuildImportOptions,
@@ -23,6 +24,7 @@ import type {
 } from '@/features/product-import/types/product-import.types';
 import { createImportSkuGenerator, sanitizeImportSku } from '@/features/product-import/utils/import-sku';
 import { parseLocalizedNumber } from '@/features/product-import/utils/parse-localized-number';
+import { stripHtml } from '@/features/product-import/utils/strip-html';
 import { MAX_PRODUCT_PRICE, MIN_PRODUCT_PRICE } from '@/features/products/constants/product-price.constants';
 
 function normalizeName(name: string): string {
@@ -49,9 +51,14 @@ function uniqueSlug(name: string, taken: Set<string>): string {
 /**
  * Turns the data rows of a file (header already removed) into products ready to be created.
  *
- * Grouping: a row with option values and a name joins every other row with the same name (any case) as a
- * variant of one product. A row with no name and option values is a variant of the previous product
- * (Tienda Nube style). A row with a name and no option values is a simple product.
+ * Grouping: when the file has an identifier column ("Identificador de URL"), every row with the same identifier
+ * is a variant of one product, and the name and description are read from the row that opens it. Without it, a
+ * row with option values and a name joins every other row with the same name (any case) as a variant of one
+ * product, a row with no name and option values is a variant of the previous product, and a row with a name and
+ * no option values is a simple product.
+ *
+ * Descriptions lose their HTML tags. With `emptyStockIsUnlimited`, an empty stock cell (or "-") makes an
+ * unlimited variant instead of a variant with 0 units.
  *
  * A row with a problem is dropped and reported in `errors`; the rest still import. Rows that import but
  * deserve a look go to `warnings`. SKUs that are empty in the file are generated.
@@ -87,6 +94,7 @@ export function buildImportDrafts(
   const warnings: ImportIssue[] = [];
   const groups: ImportProductGroup[] = [];
   const groupsByName = new Map<string, ImportProductGroup>();
+  const groupsByUrlId = new Map<string, ImportProductGroup>();
   const simpleNamesSeen = new Set<string>();
   let lastGroup: ImportProductGroup | null = null;
   let importableRows = 0;
@@ -117,8 +125,15 @@ export function buildImportDrafts(
     const hasOptionValues = optionCells.some((cell) => cell.value !== '');
 
     // 1. Which product does the row belong to?
+    const urlId = read(row, 'urlId');
     let group: ImportProductGroup | undefined;
-    if (name === '') {
+    if (urlId !== '') {
+      group = groupsByUrlId.get(urlId.toLowerCase());
+      if (!group && name === '') {
+        errors.push({ rowNumber, code: 'NAME_REQUIRED', field: 'name' });
+        return;
+      }
+    } else if (name === '') {
       if (hasOptionValues && lastGroup?.hasOptions) {
         group = lastGroup;
       } else {
@@ -131,7 +146,7 @@ export function buildImportDrafts(
 
     // 2. A new product: validate the product-level fields once.
     if (!group) {
-      const description = read(row, 'description');
+      const description = stripHtml(read(row, 'description'));
       const brand = read(row, 'brand');
       const tooLong: [ImportField, string, number][] = [
         ['name', name, IMPORT_MAX_NAME_LENGTH],
@@ -146,6 +161,7 @@ export function buildImportDrafts(
       }
 
       group = {
+        urlId: urlId || null,
         name,
         description: description || null,
         brand: brand || null,
@@ -153,7 +169,9 @@ export function buildImportDrafts(
         hasOptions: hasOptionValues,
         variants: [],
       };
-      if (hasOptionValues) {
+      if (urlId !== '') {
+        groupsByUrlId.set(urlId.toLowerCase(), group);
+      } else if (hasOptionValues) {
         groupsByName.set(normalizeName(name), group);
       } else {
         const key = normalizeName(name);
@@ -194,7 +212,7 @@ export function buildImportDrafts(
     if (!optionsOk) return;
 
     const combination = optionSlots.map((value) => value?.toLowerCase() ?? '').join('\u0000');
-    if (group.hasOptions && group.variants.some((variant) => variant.optionSlots.map((v) => v?.toLowerCase() ?? '').join('\u0000') === combination)) {
+    if (group.variants.some((variant) => variant.optionSlots.map((v) => v?.toLowerCase() ?? '').join('\u0000') === combination)) {
       errors.push({ rowNumber, code: 'DUPLICATE_VARIANT' });
       return;
     }
@@ -209,7 +227,10 @@ export function buildImportDrafts(
     if (cost !== undefined && cost !== null && (cost < 0 || cost > MAX_PRODUCT_PRICE)) {
       errors.push({ rowNumber, code: 'FIELD_INVALID', field: 'cost' });
     }
-    const stock = readNumber(row, rowNumber, 'stock', false);
+    const stockCell = read(row, 'stock');
+    const unlimitedStock =
+      options.emptyStockIsUnlimited === true && (stockCell === '' || stockCell === TIENDANUBE_UNLIMITED_STOCK_MARKER);
+    const stock = unlimitedStock ? 0 : readNumber(row, rowNumber, 'stock', false);
     if (stock !== undefined && stock !== null && (!Number.isInteger(stock) || stock < 0)) {
       errors.push({ rowNumber, code: 'FIELD_INVALID', field: 'stock' });
     }
@@ -246,6 +267,7 @@ export function buildImportDrafts(
       rowNumber,
       sku,
       skuGenerated: !sanitizedSku,
+      unlimitedStock,
       price,
       // A cost of 0 means "not loaded" in a spreadsheet, and the product schema only accepts a positive cost
       cost: cost || null,
@@ -274,7 +296,7 @@ export function buildImportDrafts(
     }
     products.push({
       name: group.name,
-      slug: uniqueSlug(group.name, takenSlugs),
+      slug: uniqueSlug(group.urlId ?? group.name, takenSlugs),
       description: group.description,
       brand: group.brand,
       optionNames: positions.map((position) => group.optionNames[position] as string),

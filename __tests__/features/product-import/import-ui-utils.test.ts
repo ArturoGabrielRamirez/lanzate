@@ -31,14 +31,14 @@ describe('buildImportTemplateCsv', () => {
 })
 
 describe('buildCsvText', () => {
-  it('starts with the BOM, uses ; and CRLF, and quotes what needs it', () => {
+  it('starts with the sep= line, has no BOM, uses ; and CRLF, and quotes what needs it', () => {
     const text = buildCsvText([['a', 'b;c', 'd"e'], ['1', '2\n3', '']])
-    expect(text.charCodeAt(0)).toBe(0xfeff)
-    expect(text.slice(1)).toBe('a;"b;c";"d""e"\r\n1;"2\n3";\r\n')
+    expect(text.startsWith('sep=;')).toBe(true)
+    expect(text).toBe('sep=;\r\na;"b;c";"d""e"\r\n1;"2\n3";\r\n')
   })
 
   it('keeps a cell that looks like a formula as text', () => {
-    expect(buildCsvText([['=SUM(A1)', '+1', '@x', '-5']]).slice(1)).toBe("'=SUM(A1);'+1;'@x;-5\r\n")
+    expect(buildCsvText([['=SUM(A1)', '+1', '@x', '-5']])).toBe("sep=;\r\n'=SUM(A1);'+1;'@x;-5\r\n")
   })
 })
 
@@ -59,7 +59,7 @@ describe('buildImportReportCsv', () => {
       ],
       labels
     )
-    expect(csv.slice(1)).toBe('Línea;Tipo;Producto;Detalle\r\n3;Error;;Precio inválido\r\n9;No creado;Taza;Límite del plan\r\n')
+    expect(csv).toBe('sep=;\r\nLínea;Tipo;Producto;Detalle\r\n3;Error;;Precio inválido\r\n9;No creado;Taza;Límite del plan\r\n')
   })
 })
 
@@ -115,6 +115,7 @@ describe('addChunkOutcomes', () => {
         rowNumber,
         sku: name,
         skuGenerated: false,
+        unlimitedStock: false,
         price: 1,
         cost: null,
         barcode: null,
@@ -165,6 +166,7 @@ describe('summarizeImportProduct', () => {
       totalStock: 5,
       firstSku: 'A',
       generatedSkuCount: 1,
+      unlimitedVariantCount: 0,
     })
   })
 })

@@ -145,6 +145,38 @@ describe('ImportPreviewStep', () => {
     expect(screen.getByText('SKU TAZ-001 (generado)')).toBeTruthy()
   })
 
+  it('recognizes a Tienda Nube file, shows unlimited stock and lists the columns it leaves out', () => {
+    const file = [
+      'Identificador de URL;Nombre;Categorías;Precio;Precio promocional;Stock;SKU',
+      'gorra;Gorra;Gorras;100.00;80.00;;G1',
+      'taza;Taza;Tazas;50.00;;7;T1',
+    ].join('\n')
+    const tiendanube = parseProductImport(file)
+    if (!tiendanube.ok) throw new Error('fixture should parse')
+
+    render(
+      <ImportPreviewStep
+        fileName="productos.csv"
+        result={tiendanube}
+        context={context}
+        branchName={null}
+        errorRows={[]}
+        warningRows={[]}
+        onDownloadReport={() => {}}
+      />
+    )
+    expect(screen.getByText('Archivo de Tienda Nube')).toBeTruthy()
+    expect(screen.getByText('Ilimitado')).toBeTruthy()
+    expect(screen.getByText('Categorías, Precio promocional')).toBeTruthy()
+    expect(screen.getByText(/El precio promocional no se importa/)).toBeTruthy()
+  })
+
+  it('does not show the platform or the ignored columns for a plain file', () => {
+    render_()
+    expect(screen.queryByText('Archivo de Tienda Nube')).toBeNull()
+    expect(screen.queryByText('Columnas que no se importan')).toBeNull()
+  })
+
   it('names the branch that gets the stock when there is a choice', () => {
     render_({ branchName: 'Norte' })
     expect(screen.getByText('Los productos se crean como borrador y el stock se carga en Norte.')).toBeTruthy()
@@ -179,6 +211,7 @@ describe('ImportDoneStep', () => {
     reportRows: [],
     canActivate: true,
     isActivating: false,
+    activatedCount: null,
     onActivate: () => {},
     onDownloadReport: () => {},
     ...overrides,
@@ -191,6 +224,21 @@ describe('ImportDoneStep', () => {
     expect(screen.getByText(/Quedaron en borrador/)).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Activar todos' }))
     expect(onActivate).toHaveBeenCalledTimes(1)
+  })
+
+  it('turns the button into "Activados" once the products are active, and says they show in the store', () => {
+    const onActivate = mock()
+    render(<ImportDoneStep {...props({ activatedCount: 3, onActivate })} />)
+    const button = screen.getByRole('button', { name: 'Activados' }) as HTMLButtonElement
+    expect(button.disabled).toBe(true)
+    expect(screen.queryByRole('button', { name: 'Activar todos' })).toBeNull()
+    expect(screen.getByText('Ya están activos: se ven en tu tienda.')).toBeTruthy()
+    expect(screen.queryByText(/Quedaron en borrador/)).toBeNull()
+  })
+
+  it('says "Activado" for a single product', () => {
+    render(<ImportDoneStep {...props({ activatedCount: 1 })} />)
+    expect(screen.getByRole('button', { name: 'Activado' })).toBeTruthy()
   })
 
   it('does not offer "Activar todos" without permission to change a product', () => {

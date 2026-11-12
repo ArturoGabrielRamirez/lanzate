@@ -51,8 +51,6 @@ export const IMPORT_TEMPLATE_EXAMPLE_ROWS: string[][] = [
 /** Where the ids of the products of the last import are remembered, per store, to offer "Activar todos". */
 export const IMPORTED_DRAFTS_STORAGE_PREFIX = 'lanzate:imported-drafts:';
 
-/** UTF-8 byte order mark: Excel needs it to open a UTF-8 CSV with the accents right. */
-export const IMPORT_CSV_BOM = '\uFEFF';
 
 /** Columns of the preview table: name, variants, price, stock. */
 export const IMPORT_PREVIEW_ROW_GRID_CLASSNAME = 'md:grid-cols-[2fr_90px_1.2fr_90px]';

@@ -22,6 +22,7 @@ const variantSchema = yup.object({
   rowNumber: yup.number().integer().required(E),
   sku: yup.string().required(E).max(IMPORT_MAX_SKU_LENGTH, E),
   skuGenerated: yup.boolean().required(E),
+  unlimitedStock: yup.boolean().required(E),
   price: yup.number().required(E),
   cost: optionalNumber,
   barcode: yup.string().nullable().max(IMPORT_MAX_BARCODE_LENGTH, E).defined(E),

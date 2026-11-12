@@ -73,6 +73,7 @@ const variant = (overrides: Partial<ImportDraftVariant> = {}): ImportDraftVarian
     rowNumber: counter + 1,
     sku: `IMP-${counter}`,
     skuGenerated: false,
+    unlimitedStock: false,
     price: 100,
     cost: null,
     barcode: null,
@@ -168,6 +169,26 @@ describe('importProductsChunkService: creation', () => {
     expect(color?.values.map((value) => value.value).sort()).toEqual(['Azul', 'Rojo']);
     expect(created.variants).toHaveLength(3);
     expect(created.variants.every((v) => v.attributeValues.length === 2)).toBe(true);
+  });
+
+  it('creates an unlimited variant with tracking off and no stock row, next to one with units', async () => {
+    const unlimited = variant({ sku: 'UNL-001', unlimitedStock: true, stock: 0 });
+    const counted = variant({ sku: 'CNT-001', stock: 4 });
+    const { outcomes } = await importProductsChunkService(
+      { storeId: proStoreId, stockBranchId: mainBranchId, products: [product('Ilimitado', [unlimited]), product('Contado', [counted])] },
+      USERS.pro
+    );
+    expect(outcomes.map((outcome) => outcome.status)).toEqual(['created', 'created']);
+    if (outcomes[0].status !== 'created' || outcomes[1].status !== 'created') return;
+
+    const unlimitedVariant = await prisma.productVariant.findFirstOrThrow({ where: { productId: outcomes[0].productId } });
+    expect(unlimitedVariant.trackInventory).toBe(false);
+    expect(await prisma.variantInventory.count({ where: { variantId: unlimitedVariant.id } })).toBe(0);
+
+    const countedVariant = await prisma.productVariant.findFirstOrThrow({ where: { productId: outcomes[1].productId } });
+    expect(countedVariant.trackInventory).toBe(true);
+    const rows = await prisma.variantInventory.findMany({ where: { variantId: countedVariant.id } });
+    expect(rows.map((row) => [row.branchId, row.quantity])).toEqual([[mainBranchId, 4]]);
   });
 
   it('skips a product whose SKU the store already has and still creates the rest', async () => {

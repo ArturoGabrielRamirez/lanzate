@@ -46,6 +46,22 @@ describe('parseCsv', () => {
     expect(parseCsv('a,b,c\n1,,').rows[1]).toEqual(['1', '', ''])
   })
 
+  it('skips the Excel "sep=" line and uses the separator it declares', () => {
+    const result = parseCsv('﻿sep=;\r\nNombre;Precio\r\nGorra;1500,50')
+    expect(result.delimiter).toBe(';')
+    expect(result.rows).toEqual([['Nombre', 'Precio'], ['Gorra', '1500,50']])
+  })
+
+  it('trusts the "sep=" line over what the first line looks like', () => {
+    const result = parseCsv('sep=;\nNombre,x;Precio\nGorra,y;10')
+    expect(result.delimiter).toBe(';')
+    expect(result.rows[0]).toEqual(['Nombre,x', 'Precio'])
+  })
+
+  it('does not take a header that merely starts with "sep" for the directive', () => {
+    expect(parseCsv('sep,Precio\nA,1').rows[0]).toEqual(['sep', 'Precio'])
+  })
+
   it('reads a semicolon file', () => {
     const result = parseCsv('nombre;precio\nGorra;1500,50')
     expect(result.delimiter).toBe(';')

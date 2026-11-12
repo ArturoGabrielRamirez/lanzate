@@ -18,6 +18,7 @@ const variant = (overrides: Partial<ImportDraftVariant> = {}): ImportDraftVarian
   rowNumber: 2,
   sku: 'GOR-001',
   skuGenerated: true,
+  unlimitedStock: false,
   price: 100,
   cost: null,
   barcode: null,
@@ -46,6 +47,12 @@ describe('buildCreateProductInput', () => {
     expect(input.basicInfo).toMatchObject({ name: 'Gorra', slug: 'gorra', status: 'DRAFT', trackInventory: true })
     expect(input.attributes).toBeUndefined()
     expect(input.variants).toEqual([{ sku: 'GOR-001', price: 100, initialStock: 5, trackInventory: true }])
+  })
+
+  it('sends an unlimited variant with tracking off and no opening stock', () => {
+    const draft = { ...simple, variants: [variant({ unlimitedStock: true, stock: 0 })] }
+    const input = buildCreateProductInput(draft, 's', 'b')
+    expect(input.variants).toEqual([{ sku: 'GOR-001', price: 100, trackInventory: false }])
   })
 
   it('only sends the optional fields the file had', () => {

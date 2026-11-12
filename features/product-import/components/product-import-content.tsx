@@ -24,7 +24,7 @@ import { useProductImport } from "@/features/product-import/hooks/use-product-im
 import type { ProductImportContentProps } from "@/features/product-import/types/product-import-ui.types";
 import { buildImportReportCsv } from "@/features/product-import/utils/build-import-report-csv";
 import { buildImportReportRows } from "@/features/product-import/utils/build-import-report-rows";
-import { downloadTextFile } from "@/features/product-import/utils/download-text-file";
+import { downloadCsvFile } from "@/features/product-import/utils/download-csv-file";
 import { useRouter } from "@/i18n/navigation";
 
 /**
@@ -37,7 +37,7 @@ export function ProductImportContent({ storeId, onGoBack, onCancel }: ProductImp
   const router = useRouter();
   const flow = useProductImport(storeId);
   const { describeIssue, describeFailure, reportLabels } = useImportMessages();
-  const { activate, isActivating } = useActivateImportedDrafts(storeId);
+  const { activate, isActivating, activatedCount } = useActivateImportedDrafts(storeId);
   const [stopping, setStopping] = useState(false);
 
   const { stage, fileState, summary } = flow;
@@ -63,7 +63,7 @@ export function ProductImportContent({ storeId, onGoBack, onCancel }: ProductImp
   }, [stage, summary.created, router]);
 
   const downloadReport = (rows: typeof doneRows) =>
-    downloadTextFile(IMPORT_REPORT_FILE_NAME, buildImportReportCsv(rows, reportLabels));
+    downloadCsvFile(IMPORT_REPORT_FILE_NAME, buildImportReportCsv(rows, reportLabels));
 
   const branchName = flow.branches.length > 1 ? (flow.branches.find((branch) => branch.id === flow.stockBranchId)?.name ?? null) : null;
   const canImport = parsed !== null && parsed.products.length > 0 && flow.stockBranchId !== null;
@@ -113,6 +113,7 @@ export function ProductImportContent({ storeId, onGoBack, onCancel }: ProductImp
             reportRows={doneRows}
             canActivate={flow.context?.canActivate ?? false}
             isActivating={isActivating}
+            activatedCount={activatedCount}
             onActivate={() => activate(summary.createdIds)}
             onDownloadReport={() => downloadReport(doneRows)}
           />

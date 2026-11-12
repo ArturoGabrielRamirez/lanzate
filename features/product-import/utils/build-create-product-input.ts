@@ -32,12 +32,10 @@ export function buildCreateProductInput(
   }));
 
   const variants: VariantInput[] = draft.variants.map((variant) => {
-    const input: VariantInput = {
-      sku: variant.sku,
-      price: variant.price,
-      initialStock: variant.stock,
-      trackInventory: true,
-    };
+    // An unlimited variant has no stock row: it is sent without opening stock and with tracking off
+    const input: VariantInput = variant.unlimitedStock
+      ? { sku: variant.sku, price: variant.price, trackInventory: false }
+      : { sku: variant.sku, price: variant.price, initialStock: variant.stock, trackInventory: true };
     if (variant.cost !== null) input.cost = variant.cost;
     if (variant.barcode !== null) input.barcode = variant.barcode;
     if (draft.optionNames.length > 0) {
