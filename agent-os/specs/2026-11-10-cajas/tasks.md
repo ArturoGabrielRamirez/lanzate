@@ -223,7 +223,7 @@ spec, en pantalla y en el servidor; en una tienda real no aparece ni la entrada 
 
 ## Etapa 7. Venta del POS y cobro posterior con turno (servidor)
 
-Estado: hecha (2026-11-12, `1228a5a5e`+`10515d3a9`). Revisión de código 1: `LISTO` (`reviews/stage-7-code-review-1.md`); tests 1: `LISTO` (`reviews/stage-7-tests-1.md`); prueba manual aprobada por Horacio. Hallazgos menores en `HALLAZGOS.md`.
+Estado: hecha (2026-11-12, `1228a5a5e`+`10515d3a9`). Revisión de código 1: `LISTO` (`reviews/stage-7-code-review-1.md`); tests 1: `LISTO` (`reviews/stage-7-tests-1.md`); prueba manual aprobada por Horacio. Hallazgos menores en `HALLAZGOS.md`. PR #533 mergeado a `dev`; bump `v0.107.4` y tag publicados.
 
 **Depende de:** 3. **Ventana de cuidado** (no mergear entre el ~10/12 y el ~18/12).
 
