@@ -1,21 +1,13 @@
 'use server';
 
-import * as yup from 'yup';
-
 import { requireAuth } from '@/features/auth/utils';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
-import { PRODUCT_IMPORT_ERROR_MESSAGES, PRODUCT_IMPORT_SUCCESS_MESSAGES } from '@/features/product-import/constants/messages';
-import { MAX_IMPORT_ROWS } from '@/features/product-import/constants/product-import.constants';
+import { PRODUCT_IMPORT_SUCCESS_MESSAGES } from '@/features/product-import/constants/messages';
 import { filterDraftProductIdsData } from '@/features/product-import/data/filter-draft-product-ids.data';
+import { importedDraftIdsSchema } from '@/features/product-import/schemas/imported-draft-ids.schema';
 import { PRODUCT_ERROR_MESSAGES } from '@/features/products/constants/messages';
 import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service';
-
-const idsSchema = yup
-  .array()
-  .of(yup.string().required(PRODUCT_IMPORT_ERROR_MESSAGES.SUMMARY_INVALID))
-  .max(MAX_IMPORT_ROWS, PRODUCT_IMPORT_ERROR_MESSAGES.SUMMARY_INVALID)
-  .required(PRODUCT_IMPORT_ERROR_MESSAGES.SUMMARY_INVALID);
 
 /**
  * Get Imported Draft Ids Server Action
@@ -28,7 +20,7 @@ export async function getImportedDraftIdsAction(storeId: string, productIds: str
   return actionWrapper<{ draftIds: string[] }>(async () => {
     const { dbUser } = await requireAuth(PRODUCT_ERROR_MESSAGES.NOT_AUTHENTICATED);
     await requireStoreAccessForAction(storeId, dbUser.id, 'can_create_products');
-    await idsSchema.validate(productIds);
+    await importedDraftIdsSchema.validate(productIds);
 
     const draftIds = await filterDraftProductIdsData(storeId, productIds);
     return formatSuccess(PRODUCT_IMPORT_SUCCESS_MESSAGES.CONTEXT, { draftIds });

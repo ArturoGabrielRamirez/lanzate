@@ -1,19 +1,7 @@
-import type { ImportFailure, ImportReportRow } from '@/features/product-import/types/product-import-ui.types';
-import type { ImportIssue } from '@/features/product-import/types/product-import.types';
-
-interface ReportSources {
-  errors: readonly ImportIssue[];
-  warnings: readonly ImportIssue[];
-  failures: readonly ImportFailure[];
-}
-
-interface ReportDescribers {
-  issue: (issue: ImportIssue) => string;
-  failure: (failure: ImportFailure) => string;
-}
+import type { ImportReportDescribers, ImportReportRow, ImportReportSources } from '@/features/product-import/types/product-import-ui.types';
 
 /** Joins everything worth reporting (dropped rows, warnings, products the server did not create) as report lines. */
-export function buildImportReportRows(sources: ReportSources, describe: ReportDescribers): ImportReportRow[] {
+export function buildImportReportRows(sources: ImportReportSources, describe: ImportReportDescribers): ImportReportRow[] {
   return [
     ...sources.errors.map((issue): ImportReportRow => ({
       line: issue.rowNumber,

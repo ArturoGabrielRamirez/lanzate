@@ -14,11 +14,9 @@ import {
 import { StatTile } from "@/features/global/components/stat-tile/stat-tile";
 import { formatCurrency } from "@/features/global/utils/format-currency";
 import { ImportIssueList } from "@/features/product-import/components/import-issue-list";
-import { IMPORT_PREVIEW_PRODUCTS } from "@/features/product-import/constants/product-import-ui.constants";
+import { IMPORT_PREVIEW_PRODUCTS, IMPORT_PREVIEW_ROW_GRID_CLASSNAME } from "@/features/product-import/constants/product-import-ui.constants";
 import type { ImportPreviewStepProps } from "@/features/product-import/types/product-import-ui.types";
 import { summarizeImportProduct } from "@/features/product-import/utils/summarize-import-product";
-
-const PREVIEW_GRID_CLASSNAME = "md:grid-cols-[2fr_90px_1.2fr_90px]";
 
 /** Second step: what the file will create, which rows will be left out and why, before anything is written. */
 export function ImportPreviewStep({
@@ -62,7 +60,7 @@ export function ImportPreviewStep({
 
           <IndustrialTableShell>
             <IndustrialTableHeader
-              gridClassName={PREVIEW_GRID_CLASSNAME}
+              gridClassName={IMPORT_PREVIEW_ROW_GRID_CLASSNAME}
               columns={[
                 { key: "name", label: t("tableName") },
                 { key: "variants", label: t("tableVariants") },
@@ -86,7 +84,7 @@ export function ImportPreviewStep({
                       : null;
 
                 return (
-                  <IndustrialTableRow key={product.slug} gridClassName={PREVIEW_GRID_CLASSNAME}>
+                  <IndustrialTableRow key={product.slug} gridClassName={IMPORT_PREVIEW_ROW_GRID_CLASSNAME}>
                     <BaseCardHeader
                       className="min-w-0"
                       title={<span className="block truncate text-sm font-medium">{product.name}</span>}

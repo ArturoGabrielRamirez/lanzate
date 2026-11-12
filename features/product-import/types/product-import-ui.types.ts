@@ -1,4 +1,5 @@
 import type {
+  ImportIssue,
   ImportProductFailureCode,
   ProductImportContext,
   ProductImportParseResult,
@@ -109,4 +110,28 @@ export interface ImportProgressStepProps {
   progress: ImportProgress;
   /** True once the person pressed "Detener": the chunk in flight still finishes. */
   stopping: boolean;
+}
+
+/** What the preview table shows of a product: how many variants, the price range and the stock it will load. */
+export interface ImportProductSummary {
+  variantCount: number;
+  minPrice: number;
+  maxPrice: number;
+  totalStock: number;
+  /** SKU of the first variant (the only one of a simple product). */
+  firstSku: string;
+  /** How many variants got their SKU generated because the file had none. */
+  generatedSkuCount: number;
+}
+
+/** Everything a report can list: rows left out, warnings, and products the server did not create. */
+export interface ImportReportSources {
+  errors: readonly ImportIssue[];
+  warnings: readonly ImportIssue[];
+  failures: readonly ImportFailure[];
+}
+
+export interface ImportReportDescribers {
+  issue: (issue: ImportIssue) => string;
+  failure: (failure: ImportFailure) => string;
 }

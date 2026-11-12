@@ -177,3 +177,6 @@ export interface ImportProductGroup {
   hasOptions: boolean;
   variants: ImportGroupVariant[];
 }
+
+/** Result of reading a typed number: `value: null` is an empty cell, `ok: false` is text that is not a number. */
+export type ParsedImportNumber = { ok: true; value: number | null } | { ok: false };
