@@ -17,6 +17,55 @@ Formato de cada entrada:
 
 ---
 
+## 2026-11-12 · etapa 9 · menor · `features/cash-registers/context/pos-cash-shift-context.tsx:34-41`, `checkout-form/pos-checkout-form-content.tsx:419-421`
+
+**Qué:** ante `CASH_SHIFT_REQUIRED`, el checkout llama a `requestOpenDialog(await refreshCashShift())`. Si la recarga falla (o la pisa otra) y el contexto no tiene respuesta (la primera carga había fallado), `current` es `null` y se muestra "no tenés permiso para abrir una caja" también a quien sí lo tiene. Y si la respuesta nueva ya trae un turno (se abrió en otra pestaña), igual se abre el diálogo de apertura, que termina en `SHIFT_ALREADY_OPEN`. Aparte, quien no tiene permiso ve dos `toast` seguidos ("Abrí tu caja antes de vender." y el de "no tenés permiso"): se acepta, el segundo explica el primero.
+**Por qué no bloquea / qué se decidió:** el servidor rechaza igual y la venta no se pierde; son casos de carrera o de red caída. Propuesta: en `requestOpenDialog`, sin respuesta conocida no mostrar el aviso de permiso (el `toast` del servidor ya dijo qué pasa); y en el checkout abrir solo si `fresh` es `null` o `isCashShiftSaleBlocked(fresh)`.
+**Estado:** abierto.
+**Fuente:** `reviews/stage-9-code-review-2.md`, hallazgo 1.
+
+## 2026-11-12 · etapa 9 · menor · `features/sales/components/pos-page-content.tsx:241`, `checkout-form/pos-checkout-form-content.tsx:417`
+
+**Qué:** con la venta bloqueada ("Obligatorio" sin turno), el atajo de "Cobrar" y un `CASH_SHIFT_REQUIRED` del servidor abren el diálogo de apertura también para quien no tiene "Operar caja". El diálogo solo muestra "No se pudieron cargar las cajas" (el servidor rechaza por permiso).
+**Por qué no bloquea / qué se decidió:** el servidor rechaza igual; es un mensaje que confunde. Propuesta: abrir el diálogo solo con `data?.canOperate` y, si no, un `toast` con el texto de "no tenés permiso".
+**Estado:** resuelto en la corrección de la etapa 9 (2026-11-12): el contexto expone `requestOpenDialog`, que abre el diálogo solo con `canOperate` y si no muestra `requiredState.noPermission` en un `toast`. Lo usan el atajo de "Cobrar" (`pos-page-content.tsx`) y `CASH_SHIFT_REQUIRED` (`pos-checkout-form-content.tsx`, con la respuesta recién recargada, así que también sirve cuando la primera carga había fallado).
+**Fuente:** `reviews/stage-9-code-review-1.md`, hallazgo 1.
+
+## 2026-11-12 · etapa 9 · menor · `features/sales/components/checkout-form/pos-checkout-form-content.tsx:414`
+
+**Qué:** en "Obligatorio", un `CASH_SHIFT_CHANGED` (un supervisor cerró el turno durante el cobro) solo recarga el turno: el checkout queda abierto y recién el segundo intento (`CASH_SHIFT_REQUIRED`) abre el diálogo de apertura. La tabla del §8 dice "recarga y pide abrir caja".
+**Por qué no bloquea / qué se decidió:** se llega igual con un clic más, y la venta no se pierde. Propuesta: si después de recargar la venta queda bloqueada, seguir el camino de `openCashShift`.
+**Estado:** resuelto en la corrección de la etapa 9 (2026-11-12): `refresh` devuelve la respuesta nueva; si con ella la venta queda bloqueada (`isCashShiftSaleBlocked`, la misma regla del contexto), el checkout se cierra sin `reset` y pide abrir caja por `requestOpenDialog`.
+**Fuente:** `reviews/stage-9-code-review-1.md`, hallazgo 2.
+
+## 2026-11-12 · etapa 9 · menor · `features/sales/components/pos-page-content.tsx:123-128` (`usePosBarcodeHandler`)
+
+**Qué:** con la venta bloqueada, el lector de códigos sigue sumando productos a un carrito que no se ve. Al abrir la caja aparecen.
+**Por qué no bloquea / qué se decidió:** no se puede cobrar sin abrir la caja, y el carrito se ve antes de cobrar. Propuesta: no agregar con `isSaleBlocked`, o avisar.
+**Estado:** resuelto en la corrección de la etapa 9 (2026-11-12): con `isSaleBlocked`, `usePosBarcodeHandler` no agrega y avisa con `store.sales.pos.scanBlockedByCashShift` (también si el bloqueo llega con escaneos en cola).
+**Fuente:** `reviews/stage-9-code-review-1.md`, hallazgo 3.
+
+## 2026-11-12 · etapa 9 · menor · `features/cash-registers/components/pos/open-cash-shift-dialog.tsx:75-116`
+
+**Qué:** el diálogo toma las sucursales de un `usePosBranches` aparte (la misma lista se pide dos veces con la bandera). Si esa carga falla, se queda en "Cargando cajas…" para siempre.
+**Por qué no bloquea / qué se decidió:** es solo en las tiendas de prueba, y cerrar y volver a abrir el POS lo resuelve. Propuesta: con la lista vacía y sin carga en curso, mostrar `store.cashRegisters.noBranches`.
+**Estado:** resuelto en la corrección de la etapa 9 (2026-11-12): `usePosBranchesState` informa si la carga terminó o falló. Con la lista vacía, el diálogo muestra `store.cashRegisters.noBranches`; si falló, `openShiftDialog.branchesError` con "Reintentar". La segunda carga de sucursales queda: el selector guarda su lista en su propio estado y se remonta, y compartirla agrandaba el cambio.
+**Fuente:** `reviews/stage-9-code-review-1.md`, hallazgo 4.
+
+## 2026-11-12 · etapa 9 · importante · pendiente para la etapa 19 · `features/sales/components/checkout-form/pos-checkout-form-content.tsx` (`cashShiftId` sin conexión)
+
+**Qué:** un POS que **arranca** sin conexión nunca pudo leer el turno (`getMyCashShiftAction` falla en la primera carga y el hook responde "sin cajas"), así que encola las ventas con `cashShiftId: null`. Al subir, el servidor las deja "sin caja" (o con el aviso `CASH_SHIFT_MISSING` en "Obligatorio" para quien no es dueño), aunque la persona tuviera un turno abierto. Si la conexión se corta **después** de cargar el turno, no pasa: el hook conserva el último turno conocido y la venta se encola con ese id.
+**Por qué no bloquea / qué se decidió:** decisión de Horacio al arrancar la etapa 9: no se resuelve ahora. La etapa 19 (turnos sin conexión) tiene que decidir cómo conoce el POS su turno sin conexión (por ejemplo, guardarlo en el dispositivo al cargarlo).
+**Estado:** abierto, para la etapa 19.
+**Fuente:** decisión 3 del coordinador para la etapa 9.
+
+## 2026-11-12 · etapa 9 · menor · `__tests__/features/sales/pos-screen-pricing.test.ts:77-91`
+
+**Qué:** los cuatro tests de `resolvePosOrderErrorAction` comparan con `toEqual` el objeto entero `{ refreshPricing, reloadPaymentMethods }`. La etapa 9 le sumó `reloadCashShift` y `openCashShift` a `PosOrderErrorAction` (decisión 2), así que fallan (4 tests) y `tsc` marca 6 errores de tipos en ese archivo.
+**Por qué no bloquea / qué se decidió:** es el cambio de forma pedido; el tester actualiza los `toEqual` y suma los casos nuevos.
+**Estado:** abierto, para el tester de la etapa 9.
+**Fuente:** implementación de la etapa 9.
+
 ## 2026-11-12 · etapa 8a (hallado en la prueba manual) · importante · `messages/*.json` (`activityLog.entityTypes` y `activityLog.actions`)
 
 **Qué:** las etapas 4 y 5 agregaron la entidad `CASH_REGISTER` y nueve acciones de actividad (`CASH_SHIFT_CLOSED`, `CASH_MOVEMENT_CREATED`, `CASH_MOVEMENT_VOIDED`, `CASH_SETTINGS_UPDATED`, `CASH_REGISTER_CREATED`, `_RENAMED`, `_ARCHIVED`, `_WITHDRAWAL`, `_CONTRIBUTION`) a `activity-log.constants.ts`, pero solo `CASH_SHIFT_OPENED` y la entidad `CASH_SHIFT` tenían texto. El filtro de Historial recorre todas las entidades, así que **en cualquier tienda** mostraba `MISSING_MESSAGE: activityLog.entityTypes.CASH_REGISTER` (clave cruda en el desplegable); las filas de esas acciones habrían salido sin texto. Nadie lo vio porque las revisiones de las etapas 4 y 5 no miraron el Historial.
