@@ -37,7 +37,8 @@ mock.module('@/features/auth/utils', () => ({
 }))
 
 mock.module('@/features/stores/services/require-store-access.service', () => ({
-  requireStoreAccessForAction: mock(async () => {}),
+  // The POS action reads the returned context to build the cash actor (cajas §4.9)
+  requireStoreAccessForAction: mock(async () => ({ store: {}, isOwner: true, permissions: null })),
 }))
 
 mock.module('@/features/stores/data/is-store-owner-pending-deletion.data', () => ({
