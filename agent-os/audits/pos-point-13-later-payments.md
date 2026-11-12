@@ -141,7 +141,7 @@ En `addOrderPaymentService`:
 ## Decisiones (2026-10-28)
 
 1. **Permisos:** quedan como hoy. Registrar pago y cambiar método piden "Editar órdenes"; anular pide "Procesar reembolsos".
-2. **Cambiar el método de una venta completada:** se puede siempre, y queda en la línea de tiempo. Cuando exista el cierre de caja, se bloquean los días cerrados.
+2. **Cambiar el método de una venta completada:** se puede siempre, y queda en la línea de tiempo. Cuando exista el cierre de caja, se bloquean los días cerrados. *(2026-11-12: reemplazado por la etapa 8a de cajas: cambiar el método de un pago de un turno cerrado lo hace solo el dueño o un supervisor, con motivo, y escribe ajustes; ver `agent-os/specs/2026-11-10-cajas/spec.md` §4.9.)*
 
 ## Preguntas (respondidas, se dejan como referencia)
 

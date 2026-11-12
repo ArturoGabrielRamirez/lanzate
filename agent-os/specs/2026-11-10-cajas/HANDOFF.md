@@ -5,7 +5,7 @@ Este archivo se actualiza en cada paso. Si una IA nueva retoma, que lea esto pri
 ## Estado actual
 
 - **Fecha:** 2026-11-12.
-- **Fase:** plan **aprobado** por Horacio. **Etapas 1 a 7 hechas**; la etapa 6 incluye revisión de código, tests focalizados y prueba manual aprobada por Horacio. PR #532 mergeado en `dev`; versión `v0.107.3` y tag publicados. Después sigue la etapa 8a de `tasks.md`.
+- **Fase:** plan **aprobado** por Horacio. **Etapas 1 a 8a hechas**; la etapa 6 incluye revisión de código, tests focalizados y prueba manual aprobada por Horacio. PR #532 mergeado en `dev`; versión `v0.107.3` y tag publicados. Después sigue la etapa 8b de `tasks.md`.
 - **Etapa 1 — hecha (2026-11-11).** Esquema, migración, bandera, "Caja principal" y límites por plan.
   - Commits: `51cc12412` (docs del plan), `e8316551f` (esquema + migración), `9b2985f7` (código), `14ce5874` (tests), `9ad1d77a` (docs).
   - Migración aplicada a la base real y a `lanzate_test`. Tienda de prueba: `lo-de-mauri` (`cmva86xjc001hbsj6uowcj0t2`).
@@ -52,6 +52,13 @@ Este archivo se actualiza en cada paso. Si una IA nueva retoma, que lea esto pri
   - Decisión: las claves de error de turno quedan en `errors.cashRegisters.*` (no `errors.order.*`), para que `classifySyncError` las mande a "reintentar".
   - **Para la etapa 9:** la pantalla del POS tiene que mandar siempre `cashShiftId` como `string | null`; `undefined` no compara. **Para la 8a:** sumar `SET LOCAL lock_timeout = '10s'` en `add-order-payment.service.ts`.
   - **Incidente (2026-11-12, ya verificado):** el tester corrió por error `order-replay-alias-snapshot.integration.test.ts` contra la base real (el filtro `order-replay` lo agarró). Consulta de solo lectura del coordinador: sin filas de ese test, nada que borrar.
+- **Etapa 8a — hecha (2026-11-12).** Servidor: cambiar método, anular pago, reembolso local y seña con turno (spec 4.9 y 4.10, filas 7 a 10 de 5.1): R6, ajustes `PAYMENT_METHOD_CHANGED` / `PAYMENT_VOIDED` / `MOVEMENT_VOIDED`, `cashSource` en reembolsos y seña, anular movimiento de un turno cerrado solo para supervisor, y `lock_timeout` en el cobro posterior.
+  - Rama: `feature/cash-adjustments-refunds-local`, creada desde `dev` (con la etapa 7 ya integrada por el PR #533).
+  - Commits: `0c0fb6ce2` (código), `b1c2ca1a2` (tests) y `d61bb6f34` (fix de Historial, aparte). Falta el commit de documentación (el que incluye esta línea).
+  - Revisión de código: LISTO, 1 vuelta. Tests: LISTO: 22/22 archivos de cajas (263 tests) y los dbtests de cajas 7/7 (37 nuevos) contra la base de pruebas. Prueba manual aprobada por Horacio.
+  - **Lo que no se puede ver a mano todavía:** no hay pantalla que abra o cierre turnos ni que registre movimientos (llegan con las etapas 9 y 10), ni diálogos de reembolso con `cashSource` o de motivo (etapa 11). Esos casos se verifican solo con tests. En `lo-de-mauri` con modo distinto de "Sin cajas", reembolsar o devolver la seña da "Elegí de dónde sale el dinero" hasta la etapa 11 (aceptado por el revisor).
+  - **Hallado en la prueba manual:** faltaban los textos de Historial de `CASH_REGISTER` y de nueve acciones de las etapas 4 y 5 (error en cualquier tienda). Resuelto en `d61bb6f34`. Otros dos errores (`errors.positiveAmount` y `Decimal` en el detalle de la orden) no son de cajas; quedaron en `HALLAZGOS.md`.
+  - **Para la 8b y la 11:** la 11 tiene que mandar `cashSource` y el motivo desde los diálogos. Test viejos fuera de cajas: `order-cancel-refund.service.dbtest.ts` y `fire-notification.test.ts` (candidatos a una rama aparte).
 
 ## Cómo retomar
 
@@ -101,3 +108,4 @@ Este archivo se actualiza en cada paso. Si una IA nueva retoma, que lea esto pri
 | 2026-11-12 | Etapa 6 completada: revisión de código y tests focalizados LISTO; prueba manual aprobada por Horacio. Commits `c7fbb0023`, `20682ffec`, `3290cdee6`, `6d646097e`. PR #532 mergeado a `dev`; bump `v0.107.3` y tag publicados. Vercel no pudo crear preview por permisos |
 | 2026-11-12 | Etapa 7 hecha: revisión de código LISTO, tests LISTO, prueba manual aprobada, commits `1228a5a5e` (código) y `10515d3a9` (tests). Incidente: corrida accidental de un `*.integration.test.ts` contra la base real, verificada limpia |
 | 2026-11-12 | PR #533 mergeado a `dev` por Horacio; bump `v0.107.4` y tag publicados. Vercel no pudo crear preview (permisos, igual que en la etapa 6) |
+| 2026-11-12 | Etapa 8a hecha: revisión de código LISTO, tests LISTO, prueba manual aprobada, commits `0c0fb6ce2` (código), `b1c2ca1a2` (tests) y `d61bb6f34` (fix de textos de Historial). Se corrigió la prueba manual: sin UI de turnos todavía, los casos con turno van solo por tests |
