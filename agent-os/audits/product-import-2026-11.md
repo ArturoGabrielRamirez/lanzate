@@ -71,3 +71,7 @@ No hay conexión directa con Google Sheets (pegar un enlace o usar su API pedir�
 - **Actualizar productos existentes** por SKU: v2.
 - **Imágenes por URL:** v2.
 - **Test de la edición (D de R-66):** esperan a la limpieza de `fix/stale-db-tests-stores`.
+
+## Ideas sueltas
+
+- **Margen de ganancia en el formulario de producto** (idea de Arturo, 2026-11-11, vista en la pantalla de precio de Tienda Nube). Junto al campo "Costo", un campo de solo lectura "Margen de ganancia" con un "?" que explique la cuenta. En su ejemplo: precio 20.000, promocional 18.000, costo 15.000 y margen 17 %, que es `(18.000 - 15.000) / 18.000` (sobre el precio al que realmente se vende, no sobre el costo). Ya tenemos el campo costo (por variante); el margen no existe. Habría que decidir si se calcula sobre el precio de venta o sobre el costo (markup), y qué mostrar con varias variantes (rango). Solo idea: sin rama ni fecha.
