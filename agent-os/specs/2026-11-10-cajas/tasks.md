@@ -189,32 +189,32 @@ Estado: hecha (2026-11-11, `b5b9837a3`+`ce601c767`). Revisión de código: `LIST
 
 ## Etapa 6. Pantalla de cajas
 
-Estado: pendiente
+Estado: hecha; prueba manual aprobada por Horacio el 2026-11-12. Revisión de código 1: `CON OBSERVACIONES` (`reviews/stage-6-code-review-1.md`). Revisión de código 2: `CON OBSERVACIONES` en la sesión original; las observaciones quedaron resueltas en seguimiento documentado en `reviews/stage-6-code-review-2.md` (correcciones confirmadas, acción de listado sin uso eliminada, verificación focalizada completada). Tests vuelta 1: `LISTO` (`reviews/stage-6-tests-1.md`): 19/19 archivos y 122/122 tests pasan; `bunx tsc --noEmit`, ESLint focalizado y `git diff --check` pasan. Sin tests de base de datos ni `*.integration.test.ts`. Pendiente preparar commits e integración.
 
-**Depende de:** 5. **Avisar a Arturo** (navegación de la tienda).
+**Depende de:** 5. **Avisar a Arturo** (navegación de la tienda; la lista completa de archivos está en `spec.md` §11.1, que la revisión 1 amplió).
 
 **Objetivo:** configurar el modo, la tolerancia, el cierre ciego y el umbral; crear, renombrar, archivar y retirar
 efectivo. Desde acá, el modo de las tiendas de prueba se cambia por pantalla.
 
 **Tareas**
-- [ ] `app/[locale]/(private)/stores/[subdomain]/operations/cash-registers/page.tsx` + `loading.tsx` (con `ListSkeleton`): guard (dueño, `can_manage_branches` o `can_supervise_cash_registers`, y la bandera; si no, `notFound()`). Leer antes la guía de rutas de `node_modules/next/dist/docs/`.
-- [ ] `features/cash-registers/components/admin/`: `cash-registers-page-content.tsx`, `cash-register-row.tsx` (+ `CASH_REGISTER_ROW_GRID_CLASSNAME` en `constants/`), `cash-register-form-dialog.tsx`, `cash-settings-panel.tsx`, `register-cash-between-shifts-dialog.tsx` (retirar y aportar, un solo diálogo con `mode`).
-- [ ] `features/stores/constants/store-admin-sidebar.constants.tsx`: "Cajas" en el submenú de Operaciones, después de Empleados, sin atajo propio.
-- [ ] `features/stores/components/store-side-nav.tsx`: filtrar "Cajas" por `href` (dueño, `can_manage_branches` o `can_supervise_cash_registers`, y la bandera). Revisar que los filtros por índice existentes (1 y 2) siguen apuntando a Sucursales y Empleados.
-- [ ] `features/stores/components/bottom-nav/operations-actions-panel.tsx`: la misma entrada en el celular.
-- [ ] `features/stores/constants/store-page-header.constants.ts`: `"cash-registers"` en `getOperationsSubsectionConfig`.
-- [ ] `messages/*.json`.
+- [x] `app/[locale]/(private)/stores/[subdomain]/operations/cash-registers/page.tsx` + `loading.tsx` (con `ListSkeleton`): guard (dueño, `can_manage_branches` o `can_supervise_cash_registers`, y la bandera; si no, `notFound()`). Leer antes la guía de rutas de `node_modules/next/dist/docs/`.
+- [x] `features/cash-registers/components/admin/`: `cash-registers-page-content.tsx`, `cash-register-row.tsx` (+ `CASH_REGISTER_ROW_GRID_CLASSNAME` en `constants/`), `cash-register-form-dialog.tsx`, `cash-settings-panel.tsx`, `register-cash-between-shifts-dialog.tsx` (retirar y aportar, un solo diálogo con `mode`).
+- [x] `features/stores/constants/store-admin-sidebar.constants.tsx`: "Cajas" en el submenú de Operaciones, después de Empleados, sin atajo propio.
+- [x] `features/stores/components/store-side-nav.tsx`: filtrar "Cajas" por `href` (dueño, `can_manage_branches` o `can_supervise_cash_registers`, y la bandera). Revisar que los filtros por índice existentes (1 y 2) siguen apuntando a Sucursales y Empleados.
+- [x] `features/stores/components/bottom-nav/operations-actions-panel.tsx`: la misma entrada en el celular.
+- [x] `features/stores/constants/store-page-header.constants.ts`: `"cash-registers"` en `getOperationsSubsectionConfig`.
+- [x] `messages/*.json`.
 
 **Criterio de terminado:** la pantalla muestra cada caja con su estado y permite configurarlas según la sección 7 del
 spec, en pantalla y en el servidor; en una tienda real no aparece ni la entrada ni la ruta.
 
 **Tests de la etapa**
-- Unitarios: visibilidad de la entrada del menú por permiso y por bandera; botones de la pantalla por permiso (quien solo supervisa ve las cajas, "Retirar efectivo" y "Aportar efectivo", no "Configurar"; "Aportar efectivo" oculto en "Sin cajas"); filas con plan bloqueado; panel de ajustes (tolerancia ≥ 0, umbral vacío = apagado).
-- Siguen pasando: los tests de la navegación de la tienda que existan.
+- Unitarios en `__tests__/features/cash-registers/cash-registers-menu-visibility.test.tsx` (menú de escritorio y celular por permiso/bandera), `cash-registers-screen.test.tsx` (supervisor y configurador; estados Libre, En uso y Bloqueada por el plan; aporte oculto en "Sin cajas") y `store-cash-settings.schema.test.ts` (tolerancia cero y umbral vacío/nulo). **LISTO:** las pruebas focalizadas y de regresión de navegación/i18n pasan; resultados en `reviews/stage-6-tests-1.md`.
 
 **Prueba manual**
 1. En la tienda de prueba, entrar a Operaciones → Cajas. Cambiar el modo a "Opcional", tolerancia $500, cierre ciego prendido.
-2. Crear "Mostrador 2" en una tienda de prueba FREE: avisa el límite. En una PRO: se crea.
+2. En `lo-de-mauri` (plan FREE), crear "Mostrador 2": avisa el límite del plan y no la crea.
+   - **Decisión de Horacio (2026-11-12):** las dos cuentas de prueba disponibles son FREE, así que a mano se prueba solo el caso FREE. El caso PRO ("se crea") no se prueba a mano: queda cubierto por tests (los `dbtest` de la etapa 5, `cash-registers-admin.dbtest.ts`, y los de componente de esta etapa).
 3. Con un empleado de prueba que solo tiene "Supervisar cajas": ve Cajas en el menú y la pantalla, sin los botones de configurar.
 4. En la Caja principal (libre), "Aportar efectivo" $5.000 con motivo: el efectivo de la fila sube $5.000. "Retirar efectivo" $2.000: baja $2.000.
 5. En una tienda real, como dueño: no aparece "Cajas" en el menú, y la URL da "no encontrado".
@@ -471,6 +471,7 @@ Estado: pendiente
 **Tareas**
 - [ ] `services/` + `actions/`: `correct-cash-shift-count` (4.6, con `notifyCashEvent`), `list-cash-shifts` (filtros), `get-cash-shift-detail` (con los movimientos entre turnos, retiros y aportes con la caja libre, y el primer conteo); cerrar turno ajeno con `close-cash-shift`.
 - [ ] `app/[locale]/(private)/stores/[subdomain]/operations/cash-registers/shifts/[shiftId]/page.tsx` (bandera y permiso).
+  - **Heredado de la etapa 6** (`reviews/stage-6-code-review-1.md`): el `loading.tsx` de `operations/cash-registers/` (esqueleto de la lista de cajas) también se aplica a esta ruta hija; agregarle un `loading.tsx` propio con la forma del detalle. Además, `useStorePageHeaderData` trata todo lo que cuelga de `operations/cash-registers` como la subpágina "Cajas" (título y migas): decidir si el detalle del turno usa ese encabezado o el suyo, como hace el detalle de sucursal (`isBranchDetail`).
 - [ ] `features/cash-registers/components/admin/`: `cash-shifts-history.tsx`, `cash-shift-detail.tsx`, `correct-count-dialog.tsx`, `stale-shifts-card.tsx` (en la pantalla de cajas, dueño y supervisores).
 - [ ] `features/cash-registers/utils/compute-explained-difference.ts` (puro).
 - [ ] `messages/*.json`.

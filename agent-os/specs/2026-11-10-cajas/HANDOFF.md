@@ -4,8 +4,8 @@ Este archivo se actualiza en cada paso. Si una IA nueva retoma, que lea esto pri
 
 ## Estado actual
 
-- **Fecha:** 2026-11-11.
-- **Fase:** plan **aprobado** por Horacio. **Etapas 1 a 5 hechas.** Lo próximo es la **etapa 6** de `tasks.md` (pantalla de cajas), a la espera del "sí" de Horacio para arrancarla.
+- **Fecha:** 2026-11-12.
+- **Fase:** plan **aprobado** por Horacio. **Etapas 1 a 6 hechas**; la etapa 6 incluye revisión de código, tests focalizados y prueba manual aprobada por Horacio. Antes de integrar la etapa 6, avisar a Arturo por los archivos de navegación compartidos; luego preparar los commits e integración. Después sigue la etapa 7 de `tasks.md`.
 - **Etapa 1 — hecha (2026-11-11).** Esquema, migración, bandera, "Caja principal" y límites por plan.
   - Commits: `51cc12412` (docs del plan), `e8316551f` (esquema + migración), `9b2985f7` (código), `14ce5874` (tests), `9ad1d77a` (docs).
   - Migración aplicada a la base real y a `lanzate_test`. Tienda de prueba: `lo-de-mauri` (`cmva86xjc001hbsj6uowcj0t2`).
@@ -39,7 +39,11 @@ Este archivo se actualiza en cada paso. Si una IA nueva retoma, que lea esto pri
   - Revisión de código: 2 vueltas (`reviews/stage-5-code-review-1.md` y `-2.md`) — 1 hallazgo **importante** (`CASH_REGISTER_IN_USE` reutilizaba el mismo mensaje genérico para retirar y aportar, cuando spec §4.17 da texto distinto para cada uno), corregido con dos claves nuevas (`WITHDRAWAL_REGISTER_IN_USE`, `CONTRIBUTION_REGISTER_IN_USE`) y confirmado en la vuelta 2. Tests: LISTO (`reviews/stage-5-tests-1.md`, 91/91 unitarios/componente + 46/46 contra la base de pruebas local, sin incidentes). Prueba manual aprobada por Horacio.
   - **Zona compartida con Arturo:** agregó `CASH_SETTINGS_UPDATED`, `CASH_REGISTER_CREATED`, `CASH_REGISTER_RENAMED`, `CASH_REGISTER_ARCHIVED`, `CASH_REGISTER_WITHDRAWAL`, `CASH_REGISTER_CONTRIBUTION` y la entidad `CASH_REGISTER` a `activity-log.constants.ts` — **falta avisarle**, junto con las de las etapas 3 y 4.
 - **Integrado a `dev`:** PR #528 (`feature/cash-store-settings-registers-admin` → `dev`) mergeado y aprobado manualmente por Horacio el 2026-11-11T22:51:18Z. Merge limpio, verificado. En el medio, otro trabajo en paralelo (`feature/product-import-parser`, R-17) se mergeó y bumpeó a `v0.106.3` antes que este — el `dev` traído al hacer `pull` ya venía con esos commits. Bump de esta etapa: `v0.106.4` (commit `abaa4dfdc`) y tag `v0.106.4` pusheados a `origin/dev`. La etapa 5 de cajas ya está en `dev`.
-- **Pendiente:** el "sí" de Horacio para arrancar la etapa 6 (pantalla de cajas) — **a pedido explícito de Horacio, no arrancar todavía.**
+- **Etapa 6 — hecha (2026-11-12).** Pantalla de cajas, ajustes y acciones de administración.
+  - Revisión de código: dos vueltas; las observaciones quedaron resueltas (incluida la eliminación de la acción de listado sin consumidor). Ver `reviews/stage-6-code-review-1.md` y `-2.md`.
+  - Tests: LISTO (`reviews/stage-6-tests-1.md`), 122/122 unitarios focalizados y regresiones; TypeScript y ESLint focalizado pasan. No se ejecutaron dbtests ni integration tests.
+  - Prueba manual completada y aprobada por Horacio: "todo funciona".
+  - **Pendiente:** avisar a Arturo por los archivos compartidos, y luego preparar commits e integración a `dev`; no se hicieron commits en esta sesión.
 
 ## Cómo retomar
 
@@ -86,3 +90,4 @@ Este archivo se actualiza en cada paso. Si una IA nueva retoma, que lea esto pri
 | 2026-11-11 | Horacio confirmó el "sí" para la etapa 5; rama nueva desde `dev`: `feature/cash-store-settings-registers-admin`. El primer intento del implementador falló por un límite de sesión del proveedor, el segundo lo cortó el coordinador a pedido de Horacio (ninguno llegó a escribir código); el tercero sí avanzó |
 | 2026-11-11 | Etapa 5 hecha: revisión de código 2 vueltas (1 hallazgo importante, corregido), tests LISTO sin incidentes, prueba manual aprobada, commits `b5b9837a3` (código) y `ce601c767` (tests) |
 | 2026-11-11 | PR #528 aprobado manualmente y mergeado a `dev`; bump `v0.106.4` y tag pusheados (en el medio se integró `feature/product-import-parser` con su propio bump `v0.106.3`). Horacio pidió no arrancar la etapa 6 todavía |
+| 2026-11-12 | Etapa 6 completada: revisión de código y tests focalizados LISTO; prueba manual aprobada por Horacio. Pendiente avisar a Arturo por los archivos compartidos y preparar commits e integración |
