@@ -7311,7 +7311,16 @@
       "EMPLOYEE_CANCELLED": "Invitación cancelada",
       "EMPLOYEE_UPDATED": "Empleado actualizado",
       "EMPLOYEE_REMOVED": "Empleado removido",
-      "CASH_SHIFT_OPENED": "Turno de caja abierto"
+      "CASH_SHIFT_OPENED": "Turno de caja abierto",
+      "CASH_SHIFT_CLOSED": "Turno de caja cerrado",
+      "CASH_MOVEMENT_CREATED": "Movimiento de caja registrado",
+      "CASH_MOVEMENT_VOIDED": "Movimiento de caja anulado",
+      "CASH_SETTINGS_UPDATED": "Ajustes de cajas actualizados",
+      "CASH_REGISTER_CREATED": "Caja creada",
+      "CASH_REGISTER_RENAMED": "Caja renombrada",
+      "CASH_REGISTER_ARCHIVED": "Caja archivada",
+      "CASH_REGISTER_WITHDRAWAL": "Efectivo retirado de la caja",
+      "CASH_REGISTER_CONTRIBUTION": "Efectivo aportado a la caja"
     },
     "details": {
       "orderCreatedViaPos": "Orden creada desde el POS",
@@ -7401,7 +7410,8 @@
       "REVIEW": "Reseña",
       "ORDER": "Orden",
       "EMPLOYEE": "Empleado",
-      "CASH_SHIFT": "Turno de caja"
+      "CASH_SHIFT": "Turno de caja",
+      "CASH_REGISTER": "Caja"
     }
   },
   "product": {

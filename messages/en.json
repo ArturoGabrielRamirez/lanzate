@@ -7305,7 +7305,16 @@
       "EMPLOYEE_CANCELLED": "Invitation cancelled",
       "EMPLOYEE_UPDATED": "Employee updated",
       "EMPLOYEE_REMOVED": "Employee removed",
-      "CASH_SHIFT_OPENED": "Cash shift opened"
+      "CASH_SHIFT_OPENED": "Cash shift opened",
+      "CASH_SHIFT_CLOSED": "Cash shift closed",
+      "CASH_MOVEMENT_CREATED": "Cash movement recorded",
+      "CASH_MOVEMENT_VOIDED": "Cash movement voided",
+      "CASH_SETTINGS_UPDATED": "Cash register settings updated",
+      "CASH_REGISTER_CREATED": "Cash register created",
+      "CASH_REGISTER_RENAMED": "Cash register renamed",
+      "CASH_REGISTER_ARCHIVED": "Cash register archived",
+      "CASH_REGISTER_WITHDRAWAL": "Cash withdrawn from the register",
+      "CASH_REGISTER_CONTRIBUTION": "Cash added to the register"
     },
     "details": {
       "orderCreatedViaPos": "Order created via POS",
@@ -7395,7 +7404,8 @@
       "REVIEW": "Review",
       "ORDER": "Order",
       "EMPLOYEE": "Employee",
-      "CASH_SHIFT": "Cash shift"
+      "CASH_SHIFT": "Cash shift",
+      "CASH_REGISTER": "Cash register"
     }
   },
   "product": {
