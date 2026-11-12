@@ -17,6 +17,8 @@ export function useActivateImportedDrafts(storeId: string) {
   const t = useTranslations('productImport.ui');
   const router = useRouter();
   const [isActivating, setIsActivating] = useState(false);
+  /** How many products the last activation turned on; null until one succeeds. */
+  const [activatedCount, setActivatedCount] = useState<number | null>(null);
 
   const activate = useCallback(
     async (productIds: string[]): Promise<boolean> => {
@@ -38,6 +40,7 @@ export function useActivateImportedDrafts(storeId: string) {
         }
 
         clearImportedDraftIds(storeId);
+        setActivatedCount(draftIds.length);
         toast.success(t('activated', { count: draftIds.length }));
         router.refresh();
         return true;
@@ -48,5 +51,5 @@ export function useActivateImportedDrafts(storeId: string) {
     [router, storeId, t]
   );
 
-  return { activate, isActivating };
+  return { activate, isActivating, activatedCount };
 }

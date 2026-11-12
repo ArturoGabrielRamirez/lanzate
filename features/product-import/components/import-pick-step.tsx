@@ -11,7 +11,7 @@ import { IMPORT_ACCEPTED_FILES, IMPORT_TEMPLATE_FILE_NAME } from "@/features/pro
 import { MAX_IMPORT_ROWS } from "@/features/product-import/constants/product-import.constants";
 import type { ImportPickStepProps } from "@/features/product-import/types/product-import-ui.types";
 import { buildImportTemplateCsv } from "@/features/product-import/utils/build-import-template-csv";
-import { downloadTextFile } from "@/features/product-import/utils/download-text-file";
+import { downloadCsvFile } from "@/features/product-import/utils/download-csv-file";
 import { InitialStockBranchField } from "@/features/products/components/create-form/initial-stock-branch-field";
 import { cn } from "@/features/shadcn/utils/cn";
 
@@ -128,7 +128,7 @@ export function ImportPickStep({
           size="xs"
           startIcon={<Download className="size-3.5" />}
           className="h-auto self-start p-0"
-          onClick={() => downloadTextFile(IMPORT_TEMPLATE_FILE_NAME, buildImportTemplateCsv())}
+          onClick={() => downloadCsvFile(IMPORT_TEMPLATE_FILE_NAME, buildImportTemplateCsv())}
         >
           {t("downloadTemplate")}
         </Button>

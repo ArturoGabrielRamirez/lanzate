@@ -4628,6 +4628,8 @@
       "createdTitle": "{count, plural, one {Se creó # producto} other {Se crearon # productos}}",
       "draftNotice": "Quedaron en borrador: todavía no se ven en tu tienda. Revisalos y activalos.",
       "activateAll": "Activar todos",
+      "activatedLabel": "{count, plural, one {Activado} other {Activados}}",
+      "activatedNotice": "Ya están activos: se ven en tu tienda.",
       "activated": "{count, plural, one {# producto activado} other {# productos activados}}",
       "activateError": "No se pudieron activar los productos. Probá de nuevo.",
       "bannerMessage": "{count, plural, one {Importaste # producto en borrador} other {Importaste # productos en borrador}}",

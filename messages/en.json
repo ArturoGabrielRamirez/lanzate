@@ -4618,6 +4618,8 @@
       "createdTitle": "{count, plural, one {# product was created} other {# products were created}}",
       "draftNotice": "They are drafts: they do not show in your store yet. Review and activate them.",
       "activateAll": "Activate all",
+      "activatedLabel": "{count, plural, one {Activated} other {Activated}}",
+      "activatedNotice": "They are active now: they show in your store.",
       "activated": "{count, plural, one {# product activated} other {# products activated}}",
       "activateError": "The products could not be activated. Try again.",
       "bannerMessage": "{count, plural, one {You imported # product as a draft} other {You imported # products as drafts}}",

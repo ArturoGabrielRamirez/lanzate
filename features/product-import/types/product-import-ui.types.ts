@@ -102,6 +102,8 @@ export interface ImportDoneStepProps {
   reportRows: ImportReportRow[];
   canActivate: boolean;
   isActivating: boolean;
+  /** How many products "Activar todos" turned on; null until it has run. The button then says so. */
+  activatedCount: number | null;
   onActivate: () => void;
   onDownloadReport: () => void;
 }
