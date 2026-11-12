@@ -526,3 +526,98 @@ export interface RecordRegisterCashBetweenShiftsInput {
   reason: string;
   createdByUserId: string;
 }
+
+// --- Stage 6: the cash-registers screen (spec §6.3) ---
+
+/** A register row of the cash-registers screen: the summary plus the cashier's name when it is in use. */
+export interface CashRegisterScreenRow extends CashRegisterSummaryRow {
+  /** Display name of who opened the shift; `null` when free, or when the user is anonymized. */
+  cashierName: string | null;
+}
+
+/** An active branch of the store, for grouping the registers and for the "new register" dialog. */
+export interface CashRegistersScreenBranch {
+  id: string;
+  name: string;
+  isMain: boolean;
+}
+
+/** Everything `operations/cash-registers` reads to render (spec §6.3). */
+export interface CashRegistersScreenData {
+  settings: StoreCashSettingsRow;
+  branches: CashRegistersScreenBranch[];
+  registers: CashRegisterScreenRow[];
+}
+
+export interface CashRegistersPageProps {
+  params: Promise<{ subdomain: string; locale: string }>;
+}
+
+/** What the viewer may do on the cash-registers screen (spec §7). */
+export interface CashRegistersScreenPermissions {
+  /** `can_manage_branches` or the owner: settings, create, rename, archive. */
+  canConfigure: boolean;
+  /** `can_supervise_cash_registers` or the owner: withdraw and contribute cash. */
+  canSupervise: boolean;
+}
+
+export interface CashRegistersPageContentProps extends CashRegistersScreenData, CashRegistersScreenPermissions {
+  storeId: string;
+}
+
+export type RegisterCashBetweenShiftsDialogMode = 'withdraw' | 'contribute';
+
+export interface CashRegisterRowProps extends CashRegistersScreenPermissions {
+  register: CashRegisterScreenRow;
+  /** The store's effective mode: "Aportar efectivo" is hidden in DISABLED (spec §4.17). */
+  mode: CashRegisterMode;
+  onRename: (register: CashRegisterScreenRow) => void;
+  onArchive: (register: CashRegisterScreenRow) => void;
+  onMoveCash: (register: CashRegisterScreenRow, mode: RegisterCashBetweenShiftsDialogMode) => void;
+}
+
+/** Create (pick a branch, type a name) or rename (just the name) a register. */
+export type CashRegisterFormDialogTarget =
+  | { kind: 'create'; branchId: string }
+  | { kind: 'rename'; register: CashRegisterScreenRow };
+
+export interface CashRegisterFormDialogProps {
+  storeId: string;
+  target: CashRegisterFormDialogTarget;
+  branches: CashRegistersScreenBranch[];
+  onOpenChange: (open: boolean) => void;
+  onDone: () => void;
+}
+
+export interface CashRegisterFormValues {
+  branchId: string;
+  name: string;
+}
+
+export interface CashSettingsPanelProps {
+  storeId: string;
+  settings: StoreCashSettingsRow;
+  onSaved: () => void;
+}
+
+export interface CashSettingsFormValues {
+  storeId: string;
+  mode: CashRegisterMode;
+  closeTolerance: number | null;
+  blindClose: boolean;
+  /** Empty (null) = the large-expense alert is off. */
+  largeExpenseThreshold: number | null;
+}
+
+export interface RegisterCashBetweenShiftsDialogProps {
+  mode: RegisterCashBetweenShiftsDialogMode;
+  register: CashRegisterScreenRow;
+  onOpenChange: (open: boolean) => void;
+  onDone: () => void;
+}
+
+export interface RegisterCashBetweenShiftsFormValues {
+  registerId: string;
+  amount: number | null;
+  reason: string;
+}

@@ -1,6 +1,9 @@
 'use server';
 
+import { revalidatePath } from 'next/cache';
+
 import { requireAuth } from '@/features/auth/utils';
+import { CASH_REGISTERS_SCREEN_ROUTE_PATTERN } from '@/features/cash-registers/constants/cash-registers-routes.constants';
 import { CASH_REGISTERS_ERROR_MESSAGES, CASH_REGISTERS_SUCCESS_MESSAGES } from '@/features/cash-registers/constants/messages';
 import { updateStoreCashSettingsSchema } from '@/features/cash-registers/schemas/store-cash-settings.schema';
 import { updateStoreCashSettingsService } from '@/features/cash-registers/services/update-store-cash-settings.service';
@@ -35,7 +38,8 @@ export async function updateStoreCashSettingsAction(data: Record<string, unknown
       { userId: dbUser.id },
     );
 
-    // No cash-registers screen yet (stage 6): nothing to revalidate.
+    revalidatePath(CASH_REGISTERS_SCREEN_ROUTE_PATTERN, 'page');
+
     return formatSuccess(CASH_REGISTERS_SUCCESS_MESSAGES.SETTINGS_UPDATED, result);
   });
 }

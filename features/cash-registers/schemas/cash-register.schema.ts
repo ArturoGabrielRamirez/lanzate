@@ -32,6 +32,16 @@ export const archiveCashRegisterSchema = yup.object({
   registerId: yup.string().trim().required('errors.required'),
 });
 
+/**
+ * The create/rename dialog's own fields (stage 6). The dialog adds `storeId`
+ * or `registerId` when it calls the action, which validates again with the
+ * schemas above.
+ */
+export const cashRegisterFormSchema = yup.object({
+  branchId: yup.string().trim().required('errors.required'),
+  name: registerNameSchema,
+});
+
 export type CreateCashRegisterSchemaInput = yup.InferType<typeof createCashRegisterSchema>;
 export type RenameCashRegisterSchemaInput = yup.InferType<typeof renameCashRegisterSchema>;
 export type ArchiveCashRegisterSchemaInput = yup.InferType<typeof archiveCashRegisterSchema>;

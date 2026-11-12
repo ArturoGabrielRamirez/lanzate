@@ -153,7 +153,9 @@ export interface ProductsActionsPanelProps {
 
 export interface OperationsActionsPanelProps {
     storeBase: string;
-    labels: Pick<BottomNavStoreLabels, "home" | "branches" | "suppliers" | "supplierOrders">;
+    labels: Pick<BottomNavStoreLabels, "home" | "branches" | "cashRegisters" | "suppliers" | "supplierOrders">;
+    /** Show the "Cajas" entry: release flag + permission, decided by the registrar (canSeeCashRegistersScreen). */
+    showCashRegisters?: boolean;
 }
 
 export interface SettingsActionsPanelProps {
@@ -163,11 +165,15 @@ export interface SettingsActionsPanelProps {
 
 export interface BuildStoreNavConfigOptions {
     labels: BottomNavStoreLabels;
+    /** Show the "Cajas" entry of the operations panel (default: hidden). */
+    showCashRegisters?: boolean;
 }
 
 export interface StoreBottomNavRegistrarProps {
     subdomain: string;
     storeId?: string;
+    /** Access context of the viewer, to decide the permission-gated entries (today only "Cajas"). */
+    accessContext?: import('@/features/employees/types/employee.types').SidebarAccessContext;
 }
 
 export interface ReviewCardProps {
@@ -262,6 +268,7 @@ export interface BottomNavStoreLabels {
     operations: string;
     categories: string;
     branches: string;
+    cashRegisters: string;
     suppliers: string;
     supplierOrders: string;
     settings: string;
@@ -326,6 +333,8 @@ export interface StoreTopNavProps {
 
 export interface StoreSideNavProps {
     subdomain: string;
+    /** Store id, for the entries behind a per-store release flag (today only "Cajas"). Without it those entries stay hidden. */
+    storeId?: string;
     /** Optional access context for employee permission-based nav filtering. When absent or isOwner: true, all sections are shown. */
     accessContext?: import('@/features/employees/types/employee.types').SidebarAccessContext;
 }

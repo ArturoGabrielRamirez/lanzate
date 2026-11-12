@@ -21,7 +21,7 @@ export function buildStoreNavConfig(
   segment: string,
   options: BuildStoreNavConfigOptions
 ): BottomNavConfig {
-  const { labels } = options;
+  const { labels, showCashRegisters = false } = options;
 
   return {
     primaryItems: [
@@ -32,7 +32,7 @@ export function buildStoreNavConfig(
         active: segment === "operations",
         panel: {
           key: "operations-actions",
-          content: <OperationsActionsPanel storeBase={storeBase} labels={labels} />,
+          content: <OperationsActionsPanel storeBase={storeBase} labels={labels} showCashRegisters={showCashRegisters} />,
         },
       },
       {

@@ -1,6 +1,9 @@
 'use server';
 
+import { revalidatePath } from 'next/cache';
+
 import { requireAuth } from '@/features/auth/utils';
+import { CASH_REGISTERS_SCREEN_ROUTE_PATTERN } from '@/features/cash-registers/constants/cash-registers-routes.constants';
 import { CASH_REGISTERS_ERROR_MESSAGES, CASH_REGISTERS_SUCCESS_MESSAGES } from '@/features/cash-registers/constants/messages';
 import { getCashShiftLockTargetsData } from '@/features/cash-registers/data/get-cash-shift-lock-targets.data';
 import { closeCashShiftSchema } from '@/features/cash-registers/schemas/close-cash-shift.schema';
@@ -44,7 +47,8 @@ export async function closeCashShiftAction(data: Record<string, unknown>): Promi
       actor,
     );
 
-    // No cash-registers screen yet (stage 6): nothing to revalidate.
+    revalidatePath(CASH_REGISTERS_SCREEN_ROUTE_PATTERN, 'page');
+
     return formatSuccess(CASH_REGISTERS_SUCCESS_MESSAGES.SHIFT_CLOSED, result);
   });
 }

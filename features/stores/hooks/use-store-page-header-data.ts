@@ -30,7 +30,7 @@ export function useStorePageHeaderData(subdomain: string): StorePageHeaderData |
 
   const segment = segments[0] ?? ""
   const PRODUCT_SUB_PAGES = ["categories", "expiry", "promotions"]
-  const OPERATIONS_SUB_PAGES = ["branches", "employees", "suppliers", "purchase-orders"]
+  const OPERATIONS_SUB_PAGES = ["branches", "employees", "cash-registers", "suppliers", "purchase-orders"]
   const isProductSubPage = segment === "products" && PRODUCT_SUB_PAGES.includes(segments[1] ?? "")
   const isProductDetail = segment === "products" && !!segments[1] && !isProductSubPage
   const isVariantDetail = isProductDetail && segments[2] === "variants" && !!segments[3]

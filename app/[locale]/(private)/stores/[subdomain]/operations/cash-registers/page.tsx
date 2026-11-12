@@ -1,0 +1,57 @@
+import { notFound } from 'next/navigation';
+import { getTranslations } from 'next-intl/server';
+
+import { requireAuth } from '@/features/auth/utils';
+import { CashRegistersPageContent } from '@/features/cash-registers/components/admin/cash-registers-page-content';
+import { getCashRegistersScreenData } from '@/features/cash-registers/data/get-cash-registers-screen.data';
+import { getCashActorContext } from '@/features/cash-registers/services/get-cash-actor-context.service';
+import type { CashRegistersPageProps } from '@/features/cash-registers/types/cash-registers.types';
+import { canSeeCashRegistersScreen } from '@/features/cash-registers/utils/can-see-cash-registers-screen';
+import { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data';
+
+import type { Metadata } from 'next';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const tTitle = await getTranslations('store.sidebar');
+
+  return {
+    title: tTitle('cashRegisters'),
+  };
+}
+
+/**
+ * Cash Registers Page (spec §6.3, stage 6)
+ *
+ * The store's cash settings and, per branch, its registers.
+ *
+ * Guard (spec §7, §4.18): the store must be inside the release flag, and the
+ * viewer must be the owner or have `can_manage_branches` or
+ * `can_supervise_cash_registers`. Anything else is `notFound()`, on purpose:
+ * outside the flag the route must look like it doesn't exist.
+ */
+export default async function CashRegistersPage({ params }: CashRegistersPageProps) {
+  const { subdomain } = await params;
+  const { dbUser } = await requireAuth();
+
+  const accessContext = await getStoreAccessContextData(subdomain, dbUser.id);
+  if (!accessContext || accessContext.store.deletedAt) notFound();
+
+  const storeId = accessContext.store.id;
+  if (!canSeeCashRegistersScreen(storeId, accessContext)) notFound();
+
+  const actor = getCashActorContext(accessContext);
+  const canConfigure = accessContext.isOwner || accessContext.permissions.can_manage_branches === true;
+
+  const { settings, branches, registers } = await getCashRegistersScreenData(storeId, actor.isSupervisor);
+
+  return (
+    <CashRegistersPageContent
+      storeId={storeId}
+      settings={settings}
+      branches={branches}
+      registers={registers}
+      canConfigure={canConfigure}
+      canSupervise={actor.isSupervisor}
+    />
+  );
+}

@@ -1,5 +1,6 @@
 import {
   ArrowLeft,
+  Banknote,
   BarChart2,
   Bell,
   Boxes,
@@ -175,6 +176,18 @@ export function getSubNavButtons(
           active: subsegment === 'employees',
           shortcut: ['L'],
         },
+        // "Cajas": no shortcut of its own. Callers filter it by href (release
+        // flag + permission, see canSeeCashRegistersScreen), never by index.
+        ...(labels.cashRegisters
+          ? [
+              {
+                icon: <Banknote className="size-4.5" />,
+                label: labels.cashRegisters,
+                href: `${storeBase}/operations/cash-registers`,
+                active: subsegment === 'cash-registers',
+              },
+            ]
+          : []),
         {
           icon: <Truck className="size-4.5" />,
           label: labels.suppliers,
