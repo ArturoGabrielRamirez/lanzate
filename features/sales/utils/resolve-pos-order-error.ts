@@ -1,3 +1,4 @@
+import { CASH_REGISTERS_ERROR_MESSAGES } from '@/features/cash-registers/constants/messages'
 import { ORDER_ERROR_MESSAGES } from '@/features/sales/constants/messages'
 import type { CheckoutPaymentRow } from '@/features/sales/types/checkout-form.types'
 import type { PosOrderErrorAction } from '@/features/sales/types/pos-cart-pricing.types'
@@ -12,6 +13,12 @@ const RELOAD_METHODS_ERRORS: string[] = [
   // The storefront showed a stale surcharge for the chosen method (M22)
   ORDER_ERROR_MESSAGES.SURCHARGE_CHANGED,
 ]
+// The screen's idea of the open cash shift is stale: another tab or a supervisor
+// closed it, or it was opened at another branch (cash registers §6.1)
+const RELOAD_CASH_SHIFT_ERRORS: string[] = [
+  CASH_REGISTERS_ERROR_MESSAGES.SHIFT_CHANGED,
+  CASH_REGISTERS_ERROR_MESSAGES.SHIFT_OTHER_BRANCH,
+]
 
 /**
  * Resolve POS Order Error Action
@@ -22,11 +29,16 @@ const RELOAD_METHODS_ERRORS: string[] = [
  * - Payment method / "pagar después" not enabled, or the surcharge changed →
  *   reload the branch payment methods and the checkout settings (one effect
  *   loads both).
+ * - CASH_SHIFT_CHANGED / CASH_SHIFT_OTHER_BRANCH → reload the cash shift (the
+ *   branch selector then pins the shift's branch).
+ * - CASH_SHIFT_REQUIRED → open the open-shift dialog.
  */
 export function resolvePosOrderErrorAction(message: string | null | undefined): PosOrderErrorAction {
   return {
     refreshPricing: !!message && REFRESH_PRICING_ERRORS.includes(message),
     reloadPaymentMethods: !!message && RELOAD_METHODS_ERRORS.includes(message),
+    reloadCashShift: !!message && RELOAD_CASH_SHIFT_ERRORS.includes(message),
+    openCashShift: message === CASH_REGISTERS_ERROR_MESSAGES.SHIFT_REQUIRED,
   }
 }
 

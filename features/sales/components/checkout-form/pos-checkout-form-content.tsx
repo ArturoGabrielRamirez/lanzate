@@ -6,6 +6,8 @@ import { startTransition, useCallback, useEffect, useMemo, useRef, useState } fr
 import { useHotkeys } from 'react-hotkeys-hook'
 import { toast } from 'sonner'
 
+import { usePosCashShift } from '@/features/cash-registers/hooks/use-pos-cash-shift'
+import { isCashShiftSaleBlocked } from '@/features/cash-registers/utils/is-cash-shift-sale-blocked'
 import { Button } from '@/features/global/components/button/button'
 import { CancelButton } from '@/features/global/components/button/cancel-button'
 import { ConfirmDialog } from '@/features/global/components/dialog/confirm-dialog'
@@ -74,6 +76,8 @@ export function PosCheckoutFormContent({
 
   const { selectedStore } = useSelectedStore()
   const { selectedBranch } = useSelectedBranch()
+  // The shift the sale goes to (cash registers §4.9); null outside the flag or in "Sin cajas"
+  const { cashShiftId, refresh: refreshCashShift, requestOpenDialog: requestOpenCashShiftDialog } = usePosCashShift()
   const [orderNumber, setOrderNumber] = useState<number | null>(null)
   const [showDeliveryError, setShowDeliveryError] = useState(false)
   const [branchPaymentMethods, setBranchPaymentMethods] = useState<BranchPaymentMethodRow[] | null>(null)
@@ -314,6 +318,9 @@ export function PosCheckoutFormContent({
     })
     if (confirmedIds.length > 0) orderData.confirmExpiredVariantIds = confirmedIds
     orderData.expectedSurchargeTotal = surchargeTotal
+    // Always an id or null, never absent (an absent id is not compared, stage 7):
+    // set before queueSale so an offline sale keeps the shift it was made under
+    orderData.cashShiftId = cashShiftId
 
     /**
      * Saves the sale (already charged at the counter) on this device so the queue
@@ -403,6 +410,22 @@ export function PosCheckoutFormContent({
             }
           }
           if (errorAction.reloadPaymentMethods) setMethodsReloadKey((k) => k + 1)
+          // The shift changed or is at another branch: reload it (the branch
+          // selector pins the shift's branch); the toast above says why.
+          // "Obligatorio" without a shift: leave the checkout (its values stay)
+          // and open the register (reloaded too: the screen may still show a
+          // shift a supervisor closed meanwhile). A changed shift that leaves
+          // the POS without one takes that same path (§8: reload and ask to open).
+          if (errorAction.openCashShift) {
+            closeDialog()
+            requestOpenCashShiftDialog(await refreshCashShift())
+          } else if (errorAction.reloadCashShift) {
+            const freshShift = await refreshCashShift()
+            if (isCashShiftSaleBlocked(freshShift)) {
+              closeDialog()
+              requestOpenCashShiftDialog(freshShift)
+            }
+          }
           return
         }
 
@@ -424,6 +447,7 @@ export function PosCheckoutFormContent({
   }, [
     values, cartItems, stockCartItems, storeId, branchId, clientReferenceId, orderTotal, surchargeTotal, branchPaymentMethods, pricing, confirmedExpiredIds,
     isDeliveryValid, setIsSubmitting, setValues, closeDialog, reset, onSuccess, t, effectiveFulfillmentType, pickupBranchId,
+    cashShiftId, refreshCashShift, requestOpenCashShiftDialog,
   ])
 
   // Enter — open confirm view, but not when an interactive element or dropdown has focus.

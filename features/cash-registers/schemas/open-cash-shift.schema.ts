@@ -34,3 +34,23 @@ export const openCashShiftSchema = yup.object({
 });
 
 export type OpenCashShiftSchemaInput = yup.InferType<typeof openCashShiftSchema>;
+
+/**
+ * The POS open-shift dialog's own fields (stage 9, spec §6.1). The dialog adds
+ * `storeId` when it calls `openCashShiftAction`, which validates again with
+ * the schema above. "Motivo obligatorio si difiere" depends on the picked
+ * register's `lastClosedCash`, which is not a form field: the dialog checks
+ * it on submit, and the server checks it again against the real expected cash.
+ */
+export const openCashShiftFormSchema = yup.object({
+  branchId: yup.string().trim().required('errors.required'),
+  registerId: yup.string().trim().required('errors.required'),
+  countedCash: yup
+    .number()
+    .transform((value) => (Number.isNaN(value) ? undefined : value))
+    .required('errors.required')
+    .min(0, CASH_REGISTERS_ERROR_MESSAGES.AMOUNT_INVALID)
+    .max(CASH_AMOUNT_MAX, CASH_REGISTERS_ERROR_MESSAGES.AMOUNT_INVALID)
+    .test('max-two-decimals', CASH_REGISTERS_ERROR_MESSAGES.AMOUNT_INVALID, hasAtMostTwoDecimals),
+  differenceReason: yup.string().trim().max(500, CASH_REGISTERS_ERROR_MESSAGES.REASON_TOO_LONG).default(''),
+});

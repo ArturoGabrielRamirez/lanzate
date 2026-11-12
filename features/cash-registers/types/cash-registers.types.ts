@@ -1,4 +1,5 @@
 import type { OfflineSaleWarning } from '@/features/sales/types/pos-order-rules.types';
+import type { PosBranchesStatus } from '@/features/sales/types/pos.types';
 
 import type {
   CashMovementCategory,
@@ -213,6 +214,11 @@ export interface GetMyCashShiftResult {
   shift: VisibleCashShiftSummary | null;
   canOperate: boolean;
   isSupervisor: boolean;
+  /**
+   * Only the owner sells without a shift in `REQUIRED` (§4.0 resolver): the
+   * POS blocks everyone else, supervisors included (stage 9).
+   */
+  isOwner: boolean;
 }
 
 /** One cash register, locked (`cash-locks.data.ts`). */
@@ -746,4 +752,90 @@ export interface RecordMpReversalAdjustmentResult {
   wrote: boolean;
   /** The closed shift the adjustment went to; null when nothing was written. */
   shiftId: string | null;
+}
+
+// --- Stage 9: the POS opens a shift and sells with it (spec §6.1) ---
+
+/**
+ * Where `useMyCashShift` stands (spec §6.1 "Carga y errores"):
+ * - `unavailable`: outside the release flag, no store yet, or the FIRST load
+ *   failed (the mode is unknown) — nothing about cash registers is shown;
+ * - `loading`: the first load is on its way (the bar shows a skeleton);
+ * - `ready`: `data` is the server's answer;
+ * - `error`: a reload failed with a mode already known as other than
+ *   `DISABLED` — `data` keeps the last answer (the queue still needs its
+ *   shift id) and the bar shows a compact error with "Reintentar".
+ */
+export type MyCashShiftStatus = 'unavailable' | 'loading' | 'ready' | 'error';
+
+export interface UseMyCashShiftResult {
+  status: MyCashShiftStatus;
+  /** The last successful answer; null until the first one arrives. */
+  data: GetMyCashShiftResult | null;
+  /**
+   * Reloads the shift (after opening, closing, or a `CASH_SHIFT_CHANGED`) and
+   * answers the fresh result: null outside the flag, when the request failed,
+   * or when a newer request superseded it.
+   */
+  refresh: () => Promise<GetMyCashShiftResult | null>;
+}
+
+/** What the POS reads about its cash shift (`PosCashShiftProvider`, mounted once by the POS page). */
+export interface PosCashShiftContextValue extends UseMyCashShiftResult {
+  /** Effective mode; null while unknown (loading, unavailable). */
+  mode: CashRegisterMode | null;
+  shift: VisibleCashShiftSummary | null;
+  /**
+   * What the sale sends as `cashShiftId` — always `string | null`, never
+   * undefined (stage 7: an absent id is not compared). Null with the flag off,
+   * in "Sin cajas", with the mode unknown, or without a shift.
+   */
+  cashShiftId: string | null;
+  /** `REQUIRED`, no shift, not the owner: the POS cannot sell (the server would reject it). */
+  isSaleBlocked: boolean;
+  isOpenDialogOpen: boolean;
+  setOpenDialogOpen: (open: boolean) => void;
+  /**
+   * The POS asks to open a register (the "Cobrar" shortcut while blocked, a
+   * `CASH_SHIFT_REQUIRED`): opens the dialog only for someone with "Operar
+   * caja"; anyone else gets a toast saying so. `fresh` is a just-reloaded
+   * answer that the context has not rendered yet.
+   */
+  requestOpenDialog: (fresh?: GetMyCashShiftResult | null) => void;
+}
+
+export interface PosCashShiftProviderProps {
+  storeId: string | undefined;
+  children: React.ReactNode;
+}
+
+/** One branch the open-shift dialog can pick. */
+export interface OpenCashShiftDialogBranch {
+  id: string;
+  name: string;
+}
+
+export interface OpenCashShiftDialogProps {
+  storeId: string;
+  branches: OpenCashShiftDialogBranch[];
+  /** The POS's current branch (the remembered one), preselected. */
+  defaultBranchId: string | null;
+  /** Whether `branches` finished loading: `ready`, or `error` if the load failed. */
+  branchesStatus: PosBranchesStatus;
+  /** Loads the branches again after a failed load. */
+  onRetryBranches: () => void;
+  onOpenChange: (open: boolean) => void;
+  /** After the server opened the shift: the POS reloads its shift and pins the branch. */
+  onOpened: (result: OpenCashShiftResult) => void;
+}
+
+export interface OpenCashShiftFormValues {
+  branchId: string;
+  registerId: string;
+  countedCash: number | null;
+  differenceReason: string;
+}
+
+export interface PosCashShiftRequiredStateProps {
+  className?: string;
 }
