@@ -145,6 +145,38 @@ describe('ImportPreviewStep', () => {
     expect(screen.getByText('SKU TAZ-001 (generado)')).toBeTruthy()
   })
 
+  it('recognizes a Tienda Nube file, shows unlimited stock and lists the columns it leaves out', () => {
+    const file = [
+      'Identificador de URL;Nombre;Categorías;Precio;Precio promocional;Stock;SKU',
+      'gorra;Gorra;Gorras;100.00;80.00;;G1',
+      'taza;Taza;Tazas;50.00;;7;T1',
+    ].join('\n')
+    const tiendanube = parseProductImport(file)
+    if (!tiendanube.ok) throw new Error('fixture should parse')
+
+    render(
+      <ImportPreviewStep
+        fileName="productos.csv"
+        result={tiendanube}
+        context={context}
+        branchName={null}
+        errorRows={[]}
+        warningRows={[]}
+        onDownloadReport={() => {}}
+      />
+    )
+    expect(screen.getByText('Archivo de Tienda Nube')).toBeTruthy()
+    expect(screen.getByText('Ilimitado')).toBeTruthy()
+    expect(screen.getByText('Categorías, Precio promocional')).toBeTruthy()
+    expect(screen.getByText(/El precio promocional no se importa/)).toBeTruthy()
+  })
+
+  it('does not show the platform or the ignored columns for a plain file', () => {
+    render_()
+    expect(screen.queryByText('Archivo de Tienda Nube')).toBeNull()
+    expect(screen.queryByText('Columnas que no se importan')).toBeNull()
+  })
+
   it('names the branch that gets the stock when there is a choice', () => {
     render_({ branchName: 'Norte' })
     expect(screen.getByText('Los productos se crean como borrador y el stock se carga en Norte.')).toBeTruthy()
