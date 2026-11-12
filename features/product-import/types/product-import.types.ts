@@ -143,6 +143,8 @@ export interface ProductImportContext {
   current: number;
   /** How many more products the plan allows (never negative). */
   remaining: number;
+  /** Whether the person may change product status (owner, or an employee with `can_update_products`). */
+  canActivate: boolean;
   existingSkus: string[];
   existingSlugs: string[];
   existingNames: string[];

@@ -12,6 +12,7 @@ import { BarcodeManualEntryDialog } from "@/features/global/components/media/cam
 import { BarcodeScannerDialog } from "@/features/global/components/media/camera/barcode-scanner-dialog";
 import { useDiscardUnsavedMediaOnClose } from "@/features/global/hooks/media/use-discard-unsaved-media-on-close";
 import type { MediaItem } from "@/features/global/types/media.types";
+import { ProductImportContent } from "@/features/product-import/components/product-import-content";
 import { lookupBarcodeAction } from "@/features/products/actions/lookup-barcode.action";
 import { useCreateProductContext } from "@/features/products/components";
 import { AiCreateProductContent } from "@/features/products/components/create-form/ai-create-product-content";
@@ -38,6 +39,7 @@ import { getUnsavedProductImageUrls } from "@/features/products/utils/get-unsave
  * Phase "method": Method selection (barcode, scan, AI, manual).
  * Phase "scan": AI-powered camera scan flow (camera → processing → confirmation).
  * Phase "ai": AI text creation flow (textarea → processing → form).
+ * Phase "import": Bulk import of products from a CSV file (pick -> preview -> chunks -> result).
  * Phase "form": Multi-step product creation form (pre-filled or empty).
  *
  * Barcode scanning isn't a phase of its own — it's an immediate action from the
@@ -87,6 +89,8 @@ export function CreateProductFormDialog({
       setPhase("scan");
     } else if (method === "ai") {
       setPhase("ai");
+    } else if (method === "import") {
+      setPhase("import");
     } else {
       setPhase("form");
     }
@@ -213,6 +217,14 @@ export function CreateProductFormDialog({
       {phase === "ai" && (
         <AiCreateProductContent
           onComplete={prefillAndGoToForm}
+          onGoBack={() => setPhase("method")}
+          onCancel={handleCancel}
+        />
+      )}
+
+      {phase === "import" && (
+        <ProductImportContent
+          storeId={storeId}
           onGoBack={() => setPhase("method")}
           onCancel={handleCancel}
         />

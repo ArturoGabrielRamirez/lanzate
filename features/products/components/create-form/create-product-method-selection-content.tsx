@@ -1,6 +1,6 @@
 "use client";
 
-import { Camera, ClipboardList, ScanLine, Sparkles } from "lucide-react";
+import { Camera, ClipboardList, FileSpreadsheet, ScanLine, Sparkles } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
@@ -134,6 +134,23 @@ export function CreateProductMethodSelectionContent({
                 onClick={() => setSelectedMethod("ai")}
               />
             </AccessGate>
+          </RadioGroupItem>
+
+          {/* Importar desde archivo */}
+          <RadioGroupItem value="import" asChild>
+            <Item
+              layout="horizontal"
+              size="md"
+              icon={<FileSpreadsheet className="size-5" />}
+              iconVariant="primary"
+              label={t("importLabel")}
+              description={t("importDescription")}
+              interactive
+              hover="primary"
+              selected={selectedMethod === "import"}
+              className="w-full"
+              onClick={() => setSelectedMethod("import")}
+            />
           </RadioGroupItem>
 
           {/* Ingresar manualmente */}
