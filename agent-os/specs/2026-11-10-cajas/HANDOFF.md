@@ -43,7 +43,8 @@ Este archivo se actualiza en cada paso. Si una IA nueva retoma, que lea esto pri
   - Revisión de código: dos vueltas; las observaciones quedaron resueltas (incluida la eliminación de la acción de listado sin consumidor). Ver `reviews/stage-6-code-review-1.md` y `-2.md`.
   - Tests: LISTO (`reviews/stage-6-tests-1.md`), 122/122 unitarios focalizados y regresiones; TypeScript y ESLint focalizado pasan. No se ejecutaron dbtests ni integration tests.
   - Prueba manual completada y aprobada por Horacio: "todo funciona".
-  - **Pendiente:** avisar a Arturo por los archivos compartidos, y luego preparar commits e integración a `dev`; no se hicieron commits en esta sesión.
+  - Commits locales: `c7fbb0023` (código), `20682ffec` (tests), `3290cdee6` (documentación y cierre de etapa).
+  - **Integración pendiente:** avisar a Arturo por los archivos compartidos y luego abrir PR de `feature/cash-registers-settings-screen` a `dev`. La rama estaba en el mismo commit que `dev` antes de estos tres commits, por lo que el PR debería contener solo la etapa 6. No se pusheó ni se abrió PR en esta sesión.
 
 ## Cómo retomar
 
@@ -90,4 +91,4 @@ Este archivo se actualiza en cada paso. Si una IA nueva retoma, que lea esto pri
 | 2026-11-11 | Horacio confirmó el "sí" para la etapa 5; rama nueva desde `dev`: `feature/cash-store-settings-registers-admin`. El primer intento del implementador falló por un límite de sesión del proveedor, el segundo lo cortó el coordinador a pedido de Horacio (ninguno llegó a escribir código); el tercero sí avanzó |
 | 2026-11-11 | Etapa 5 hecha: revisión de código 2 vueltas (1 hallazgo importante, corregido), tests LISTO sin incidentes, prueba manual aprobada, commits `b5b9837a3` (código) y `ce601c767` (tests) |
 | 2026-11-11 | PR #528 aprobado manualmente y mergeado a `dev`; bump `v0.106.4` y tag pusheados (en el medio se integró `feature/product-import-parser` con su propio bump `v0.106.3`). Horacio pidió no arrancar la etapa 6 todavía |
-| 2026-11-12 | Etapa 6 completada: revisión de código y tests focalizados LISTO; prueba manual aprobada por Horacio. Pendiente avisar a Arturo por los archivos compartidos y preparar commits e integración |
+| 2026-11-12 | Etapa 6 completada: revisión de código y tests focalizados LISTO; prueba manual aprobada por Horacio. Commits locales `c7fbb0023`, `20682ffec`, `3290cdee6`; pendiente avisar a Arturo y abrir PR a `dev` |

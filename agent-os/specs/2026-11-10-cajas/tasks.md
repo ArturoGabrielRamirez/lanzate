@@ -189,7 +189,7 @@ Estado: hecha (2026-11-11, `b5b9837a3`+`ce601c767`). Revisión de código: `LIST
 
 ## Etapa 6. Pantalla de cajas
 
-Estado: hecha; prueba manual aprobada por Horacio el 2026-11-12. Revisión de código 1: `CON OBSERVACIONES` (`reviews/stage-6-code-review-1.md`). Revisión de código 2: `CON OBSERVACIONES` en la sesión original; las observaciones quedaron resueltas en seguimiento documentado en `reviews/stage-6-code-review-2.md` (correcciones confirmadas, acción de listado sin uso eliminada, verificación focalizada completada). Tests vuelta 1: `LISTO` (`reviews/stage-6-tests-1.md`): 19/19 archivos y 122/122 tests pasan; `bunx tsc --noEmit`, ESLint focalizado y `git diff --check` pasan. Sin tests de base de datos ni `*.integration.test.ts`. Pendiente preparar commits e integración.
+Estado: hecha; prueba manual aprobada por Horacio el 2026-11-12. Revisión de código 1: `CON OBSERVACIONES` (`reviews/stage-6-code-review-1.md`). Revisión de código 2: `CON OBSERVACIONES` en la sesión original; las observaciones quedaron resueltas en seguimiento documentado en `reviews/stage-6-code-review-2.md` (correcciones confirmadas, acción de listado sin uso eliminada, verificación focalizada completada). Tests vuelta 1: `LISTO` (`reviews/stage-6-tests-1.md`): 19/19 archivos y 122/122 tests pasan; `bunx tsc --noEmit`, ESLint focalizado y `git diff --check` pasan. Sin tests de base de datos ni `*.integration.test.ts`. Commits locales: código `c7fbb0023`, tests `20682ffec`, documentación `3290cdee6`. Pendiente avisar a Arturo y abrir PR a `dev`; todavía no se pusheó ni integró.
 
 **Depende de:** 5. **Avisar a Arturo** (navegación de la tienda; la lista completa de archivos está en `spec.md` §11.1, que la revisión 1 amplió).
 
