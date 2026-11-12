@@ -6,12 +6,15 @@
  * - Voided payment: −its method.
  * - Voided movement: always CASH; an expense raises the expected (+), an income
  *   lowers it (−).
+ * - Mercado Pago refund or chargeback (stage 8b, spec §4.11): one row, −refund on
+ *   the payment's own method.
  */
 
 import { describe, expect, it } from 'bun:test';
 
 import {
   buildMovementVoidRows,
+  buildMpReversalRows,
   buildPaymentMethodChangeRows,
   buildPaymentVoidRows,
 } from '@/features/cash-registers/utils/build-shift-adjustment-rows';
@@ -96,5 +99,39 @@ describe('buildMovementVoidRows', () => {
     for (const type of ['EXPENSE', 'INCOME'] as const) {
       expect(buildMovementVoidRows({ type, amount: 1 }).every((row) => row.method === 'CASH')).toBe(true);
     }
+  });
+});
+
+describe('buildMpReversalRows', () => {
+  it('one row: −refunded amount on the payment method (Mercado Pago)', () => {
+    expect(buildMpReversalRows({ method: 'MERCADOPAGO' }, 300)).toEqual([{ method: 'MERCADOPAGO', customKey: null, methodLabel: null, amount: -300 }]);
+  });
+
+  it('always exactly one row, never positive for a positive refund', () => {
+    const rows = buildMpReversalRows({ method: 'MERCADOPAGO' }, 0.01);
+
+    expect(rows).toHaveLength(1);
+    expect(rows[0].amount).toBe(-0.01);
+  });
+
+  it('a partial refund writes the refunded part, not the payment amount', () => {
+    expect(buildMpReversalRows({ method: 'MERCADOPAGO' }, 40)[0].amount).toBe(-40);
+  });
+
+  it('rounds floating point noise to cents (0.1 + 0.2 is 0.30000000000000004)', () => {
+    expect(buildMpReversalRows({ method: 'MERCADOPAGO' }, 0.1 + 0.2)[0].amount).toBe(-0.3);
+  });
+
+  it('keeps the custom key and label of an "Otro" payment', () => {
+    expect(buildMpReversalRows({ method: 'OTHER', customKey: 'vale', methodLabel: 'Vale' }, 75)).toEqual([
+      { method: 'OTHER', customKey: 'vale', methodLabel: 'Vale', amount: -75 },
+    ]);
+  });
+
+  it('drops a customKey (and its label) that does not belong to an OTHER method', () => {
+    const [row] = buildMpReversalRows({ method: 'MERCADOPAGO', customKey: 'stale', methodLabel: 'Stale' }, 10);
+
+    expect(row.customKey).toBeNull();
+    expect(row.methodLabel).toBeNull();
   });
 });

@@ -314,7 +314,8 @@ describe('recordMpRefundsData — the webhook side', () => {
     const mpRefundId = ++nextMpRefundId
     const result = await webhookReports(orderId, paymentId, { refundedCents: 4000, refunds: [{ id: mpRefundId, amount: 40, status: 'approved' }] })
 
-    expect(result).toEqual({ closedPending: true, recordedCents: 0 })
+    // The test store has no shifts, so no MP_REVERSAL adjustment was written (stage 8b)
+    expect(result).toEqual({ closedPending: true, recordedCents: 0, reversalShiftIds: [] })
     const refunds = await refundsOf(orderId)
     expect(refunds).toHaveLength(1)
     expect(refunds[0].status).toBe('SUCCEEDED')
