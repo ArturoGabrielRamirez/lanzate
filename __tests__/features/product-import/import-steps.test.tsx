@@ -211,6 +211,7 @@ describe('ImportDoneStep', () => {
     reportRows: [],
     canActivate: true,
     isActivating: false,
+    activatedCount: null,
     onActivate: () => {},
     onDownloadReport: () => {},
     ...overrides,
@@ -223,6 +224,21 @@ describe('ImportDoneStep', () => {
     expect(screen.getByText(/Quedaron en borrador/)).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Activar todos' }))
     expect(onActivate).toHaveBeenCalledTimes(1)
+  })
+
+  it('turns the button into "Activados" once the products are active, and says they show in the store', () => {
+    const onActivate = mock()
+    render(<ImportDoneStep {...props({ activatedCount: 3, onActivate })} />)
+    const button = screen.getByRole('button', { name: 'Activados' }) as HTMLButtonElement
+    expect(button.disabled).toBe(true)
+    expect(screen.queryByRole('button', { name: 'Activar todos' })).toBeNull()
+    expect(screen.getByText('Ya están activos: se ven en tu tienda.')).toBeTruthy()
+    expect(screen.queryByText(/Quedaron en borrador/)).toBeNull()
+  })
+
+  it('says "Activado" for a single product', () => {
+    render(<ImportDoneStep {...props({ activatedCount: 1 })} />)
+    expect(screen.getByRole('button', { name: 'Activado' })).toBeTruthy()
   })
 
   it('does not offer "Activar todos" without permission to change a product', () => {
