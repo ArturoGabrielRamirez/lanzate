@@ -258,7 +258,7 @@ tsc y lint limpios.
 
 ## Etapa 8a. Cambios, anulaciones y reembolsos locales con turno (servidor)
 
-Estado: hecha (2026-11-12, `0c0fb6ce2`+`b1c2ca1a2`, más `d61bb6f34`). Revisión de código 1: `LISTO` con menores (`reviews/stage-8a-code-review-1.md`); tests 1: `LISTO` (`reviews/stage-8a-tests-1.md`); prueba manual aprobada por Horacio (solo lo que se ve hoy: los casos con turno se cubren con tests hasta las etapas 9 a 11). Aparte, `d61bb6f34` agrega los textos de Historial que faltaban de las etapas 4 y 5 (hallazgo de la prueba manual). Dos tests viejos de ventas fallan por motivos ajenos a la etapa (ver el informe).
+Estado: hecha (2026-11-12, `0c0fb6ce2`+`b1c2ca1a2`, más `d61bb6f34`). Revisión de código 1: `LISTO` con menores (`reviews/stage-8a-code-review-1.md`); tests 1: `LISTO` (`reviews/stage-8a-tests-1.md`); prueba manual aprobada por Horacio (solo lo que se ve hoy: los casos con turno se cubren con tests hasta las etapas 9 a 11). Aparte, `d61bb6f34` agrega los textos de Historial que faltaban de las etapas 4 y 5 (hallazgo de la prueba manual). Dos tests viejos de ventas fallan por motivos ajenos a la etapa (ver el informe). PR #534 mergeado a `dev`; bump `v0.107.5` y tag publicados.
 
 **Depende de:** 4 y 7. **Ventana de cuidado.**
 
