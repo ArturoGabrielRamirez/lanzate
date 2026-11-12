@@ -4067,6 +4067,7 @@
         "ORDER_CANCELLED": "Se canceló el pedido #{orderNumber} en {storeName}",
         "REFUND_PROCESSED": "Se procesó un reembolso del pedido #{orderNumber} en {storeName}",
         "PRODUCT_CREATED": "Se creó el producto {productName} en {storeName}",
+        "PRODUCTS_IMPORTED": "Se {count, plural, one {importó # producto} other {importaron # productos}} en {storeName}. Quedaron en borrador: revisalos y activalos",
         "BATCH_ADJUSTMENT_SUBMITTED": "Hay un ajuste de lote pendiente de aprobar en {storeName}",
         "ORDER_EXPIRED_UNITS": "El pedido #{orderNumber} se pagó e incluye unidades vencidas ({products}): revisalo antes de entregar",
         "ORDER_OFFLINE_WARNINGS": "La venta #{orderNumber} se cobró sin conexión y llegó con {count, plural, one {# diferencia} other {# diferencias}} (precios, pago o stock): revisala",
@@ -4540,6 +4541,17 @@
       "EXPIRED": "Vencido",
       "REVOKED": "Revocado",
       "COMPLETED": "Completado"
+    }
+  },
+  "productImport": {
+    "errors": {
+      "chunkInvalid": "El archivo tiene datos que no se pueden importar. Revisalo y probá de nuevo.",
+      "summaryInvalid": "No se pudo registrar el resumen de la importación."
+    },
+    "success": {
+      "chunk": "Productos importados",
+      "context": "Datos de la tienda cargados",
+      "finish": "Importación terminada"
     }
   },
   "products": {
@@ -7027,6 +7039,7 @@
       "PRODUCT_DELETED": "Producto eliminado",
       "PRODUCT_AI_CREATED": "Producto creado con IA",
       "PRODUCT_BULK_UPDATED": "Productos actualizados en lote",
+      "PRODUCT_IMPORTED": "Productos importados desde un archivo",
       "VARIANT_UPDATED": "Variante actualizada",
       "VARIANT_DELETED": "Variante eliminada",
       "INVENTORY_UPDATED": "Inventario actualizado",
@@ -7075,6 +7088,7 @@
       "bulk_activate": "{count, plural, one {# producto activado} other {# productos activados}}",
       "bulk_draft": "{count, plural, one {# producto pasado a borrador} other {# productos pasados a borrador}}",
       "bulk_status": "{count, plural, one {Estado cambiado en # producto} other {Estado cambiado en # productos}}",
+      "product_imported": "{count, plural, one {# producto importado desde un archivo} other {# productos importados desde un archivo}}",
       "byNavi": "Hecho por Navi",
       "subscriptionCheckout": "Plan elegido: {plan}",
       "fieldsChanged": "Cambió: {fields}"

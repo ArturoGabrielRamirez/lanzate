@@ -30,6 +30,8 @@ export function formatNotificationMessage(
       return t('REFUND_PROCESSED', { orderNumber: String(payload.orderNumber ?? '?'), storeName: String(payload.storeName ?? '?') });
     case 'PRODUCT_CREATED':
       return t('PRODUCT_CREATED', { productName: String(payload.productName ?? '?'), storeName: String(payload.storeName ?? '?') });
+    case 'PRODUCTS_IMPORTED':
+      return t('PRODUCTS_IMPORTED', { count: Number(payload.count ?? 0), storeName: String(payload.storeName ?? '?') });
     case 'BATCH_ADJUSTMENT_SUBMITTED':
       return t('BATCH_ADJUSTMENT_SUBMITTED', { storeName: String(payload.storeName ?? '?') });
     case 'BATCH_ADJUSTMENT_APPROVED':

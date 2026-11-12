@@ -274,6 +274,8 @@ enum NotificationType {
   ORPHAN_POS_PAYMENT
   // Cash registers: one type, the event in payload.kind (decision T8)
   CASH_REGISTER_ALERT
+  // A product file import finished: one summary per import, payload.count = products created (R-17)
+  PRODUCTS_IMPORTED
 }
 
 model User {

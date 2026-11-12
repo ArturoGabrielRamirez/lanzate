@@ -112,6 +112,49 @@ export interface ParseProductImportOptions extends BuildImportOptions {
   fields?: ImportColumnFields;
 }
 
+/** Why a product of a chunk was not created. */
+export type ImportProductFailureCode =
+  | 'PLAN_LIMIT'
+  | 'ATTRIBUTE_LIMIT'
+  | 'SKU_EXISTS'
+  | 'BRANCH_NOT_FOUND'
+  | 'INVALID'
+  | 'FAILED';
+
+/** `index` is the position of the product inside the chunk that was sent. */
+export type ImportProductOutcome =
+  | { index: number; status: 'created'; productId: string }
+  | { index: number; status: 'skipped' | 'failed'; code: ImportProductFailureCode };
+
+export interface ImportProductsChunkInput {
+  storeId: string;
+  /** Branch that receives the opening stock of every product in the file. */
+  stockBranchId: string;
+  products: ImportDraftProduct[];
+}
+
+export interface ImportProductsChunkResult {
+  outcomes: ImportProductOutcome[];
+}
+
+/** What the preview needs to know about the store before importing. */
+export interface ProductImportContext {
+  limit: number;
+  current: number;
+  /** How many more products the plan allows (never negative). */
+  remaining: number;
+  existingSkus: string[];
+  existingSlugs: string[];
+  existingNames: string[];
+}
+
+export interface FinishProductImportInput {
+  storeId: string;
+  created: number;
+  skipped: number;
+  failed: number;
+}
+
 /** Working shapes of `buildImportDrafts` while it groups rows into products. */
 export interface ImportOptionCell {
   name: string;
