@@ -1,6 +1,9 @@
 'use server';
 
+import { revalidatePath } from 'next/cache';
+
 import { requireAuth } from '@/features/auth/utils';
+import { CASH_REGISTERS_SCREEN_ROUTE_PATTERN } from '@/features/cash-registers/constants/cash-registers-routes.constants';
 import { CASH_REGISTERS_ERROR_MESSAGES, CASH_REGISTERS_SUCCESS_MESSAGES } from '@/features/cash-registers/constants/messages';
 import { getCashRegisterLockTargetsData } from '@/features/cash-registers/data/get-cash-register-lock-targets.data';
 import { registerCashBetweenShiftsSchema } from '@/features/cash-registers/schemas/register-cash-between-shifts.schema';
@@ -32,6 +35,8 @@ export async function contributeRegisterCashAction(data: Record<string, unknown>
       { registerId: validated.registerId, storeId: targets.storeId, branchId: targets.branchId, amount: validated.amount, reason: validated.reason },
       { userId: dbUser.id },
     );
+
+    revalidatePath(CASH_REGISTERS_SCREEN_ROUTE_PATTERN, 'page');
 
     return formatSuccess(CASH_REGISTERS_SUCCESS_MESSAGES.CASH_CONTRIBUTED, result);
   });

@@ -807,6 +807,7 @@
     }
   },
   "errors": {
+    "required": "Este campo es obligatorio.",
     "cashRegisters": {
       "notAuthenticated": "Debés iniciar sesión para continuar",
       "disabled": "Esta tienda no tiene cajas activadas.",
@@ -1922,6 +1923,106 @@
         }
       }
     },
+    "cashRegisters": {
+      "columns": {
+        "register": "Caja",
+        "status": "Estado",
+        "cash": "Efectivo que quedó",
+        "cashier": "Cajero",
+        "actions": "Acciones"
+      },
+      "status": {
+        "FREE": "Libre",
+        "IN_USE": "En uso",
+        "PLAN_BLOCKED": "Bloqueada por el plan"
+      },
+      "modes": {
+        "DISABLED": {
+          "label": "Sin cajas",
+          "description": "La tienda no usa cajas: el punto de venta funciona como siempre y ningún cobro queda en un turno."
+        },
+        "OPTIONAL": {
+          "label": "Opcional",
+          "description": "Se puede abrir un turno de caja. Sin turno, el punto de venta avisa pero deja vender."
+        },
+        "REQUIRED": {
+          "label": "Obligatorio",
+          "description": "Sin un turno abierto solo vende el dueño. Los empleados tienen que abrir una caja para vender."
+        }
+      },
+      "row": {
+        "cashHidden": "—",
+        "unknownCashier": "Cajero no disponible",
+        "since": "desde {date}",
+        "withdrawAria": "Retirar efectivo de {name}",
+        "contributeAria": "Aportar efectivo a {name}",
+        "renameAria": "Renombrar {name}",
+        "archiveAria": "Archivar {name}"
+      },
+      "actions": {
+        "create": "Nueva caja",
+        "rename": "Renombrar",
+        "archive": "Archivar",
+        "withdraw": "Retirar efectivo",
+        "contribute": "Aportar efectivo"
+      },
+      "settings": {
+        "title": "Configuración",
+        "description": "Cómo usa las cajas esta tienda. Los cambios valen para todas las sucursales.",
+        "modeLabel": "Modo de cajas",
+        "toleranceLabel": "Tolerancia al cerrar",
+        "toleranceDescription": "Diferencia entre lo contado y lo esperado que se acepta sin pedir motivo ni avisar.",
+        "thresholdLabel": "Avisar egresos desde",
+        "thresholdDescription": "Un egreso de este monto o más le avisa al dueño. Dejalo vacío para no avisar.",
+        "thresholdPlaceholder": "Sin aviso",
+        "blindCloseLabel": "Cierre ciego",
+        "blindCloseDescription": "El cajero cuenta el efectivo sin ver cuánto debería haber. El dueño y quienes supervisan cajas lo ven siempre.",
+        "save": "Guardar",
+        "saved": "Ajustes de caja actualizados"
+      },
+      "formDialog": {
+        "createTitle": "Nueva caja",
+        "renameTitle": "Renombrar caja",
+        "createDescription": "Sumá otra caja a la sucursal, por ejemplo un segundo mostrador.",
+        "renameDescription": "Elegí el nuevo nombre de {name}.",
+        "branchLabel": "Sucursal",
+        "nameLabel": "Nombre",
+        "namePlaceholder": "Ej: Mostrador 2",
+        "createSubmit": "Crear caja",
+        "renameSubmit": "Guardar",
+        "created": "Caja creada",
+        "renamed": "Caja renombrada"
+      },
+      "cashDialog": {
+        "cashInRegister": "En la caja quedaron {amount}.",
+        "reasonLabel": "Motivo",
+        "withdraw": {
+          "title": "Retirar efectivo",
+          "description": "Sacá efectivo de {name} sin abrir un turno. Queda registrado como retiro del dueño.",
+          "amountLabel": "Cuánto retirás",
+          "reasonPlaceholder": "Ej: depósito en el banco",
+          "submit": "Retirar",
+          "done": "Efectivo retirado"
+        },
+        "contribute": {
+          "title": "Aportar efectivo",
+          "description": "Dejá efectivo en {name} sin abrir un turno. Queda registrado como aporte del dueño.",
+          "amountLabel": "Cuánto aportás",
+          "reasonPlaceholder": "Ej: cambio para mañana",
+          "submit": "Aportar",
+          "done": "Efectivo aportado"
+        }
+      },
+      "archiveDialog": {
+        "title": "Archivar caja",
+        "description": "{name} deja de aparecer para abrir turnos. Su historial se conserva.",
+        "confirm": "Archivar",
+        "done": "Caja archivada"
+      },
+      "noBranches": "Esta tienda no tiene sucursales activas.",
+      "noRegisters": "Esta sucursal no tiene cajas activas.",
+      "branchSectionAria": "Cajas de {name}"
+    },
     "sidebar": {
       "myStore": "Mi tienda",
       "navigation": "Navegación",
@@ -1952,6 +2053,7 @@
       "inventory": "Inventario",
       "branches": "Sucursales",
       "employees": "Empleados",
+      "cashRegisters": "Cajas",
       "suppliers": "Proveedores",
       "supplierOrders": "Órds. proveedor",
       "purchaseOrders": "Órdenes a Proveedor",
@@ -2005,6 +2107,7 @@
       "operations": "Operaciones",
       "categories": "Categorías",
       "branches": "Sucursales",
+      "cashRegisters": "Cajas",
       "suppliers": "Proveedores",
       "supplierOrders": "Órdenes de proveedor",
       "settings": "Configuración",
@@ -2106,6 +2209,7 @@
       "categories": "Categorías",
       "expiry": "Vencimiento",
       "employees": "Empleados",
+      "cashRegisters": "Cajas",
       "suppliers": "Proveedores",
       "purchaseOrders": "Órdenes de compra"
     },

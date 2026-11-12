@@ -98,7 +98,7 @@ export default async function StoreSubdomainLayout({
   return (
     <>
       <StoreKeyboardShortcutsProvider subdomain={subdomain} />
-      <StoreBottomNavRegistrar subdomain={subdomain} storeId={storeId} />
+      <StoreBottomNavRegistrar subdomain={subdomain} storeId={storeId} accessContext={sidebarAccessContext} />
       <StoreSidebarLayout
         initialCollapsed={sidebarCollapsed}
         header={
@@ -114,7 +114,7 @@ export default async function StoreSubdomainLayout({
         }
       >
         {/* <StoreAdminSidebar subdomain={subdomain} storeId={storeId} accessContext={sidebarAccessContext} expiryAlertCount={expiryAlertCount} /> */}
-        <StoreSideNav subdomain={subdomain} accessContext={sidebarAccessContext} />
+        <StoreSideNav subdomain={subdomain} storeId={storeId} accessContext={sidebarAccessContext} />
         <StorePageBlueprintFrame subdomain={subdomain}>
           {children}
         </StorePageBlueprintFrame>

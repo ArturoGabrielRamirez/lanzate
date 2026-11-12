@@ -1,6 +1,9 @@
 'use server';
 
+import { revalidatePath } from 'next/cache';
+
 import { requireAuth } from '@/features/auth/utils';
+import { CASH_REGISTERS_SCREEN_ROUTE_PATTERN } from '@/features/cash-registers/constants/cash-registers-routes.constants';
 import { CASH_REGISTERS_ERROR_MESSAGES, CASH_REGISTERS_SUCCESS_MESSAGES } from '@/features/cash-registers/constants/messages';
 import { openCashShiftSchema } from '@/features/cash-registers/schemas/open-cash-shift.schema';
 import { openCashShiftService } from '@/features/cash-registers/services/open-cash-shift.service';
@@ -37,7 +40,8 @@ export async function openCashShiftAction(data: Record<string, unknown>): Promis
       { userId: dbUser.id, isOwner: accessContext.isOwner },
     );
 
-    // No cash-registers screen yet (stage 6): nothing to revalidate.
+    revalidatePath(CASH_REGISTERS_SCREEN_ROUTE_PATTERN, 'page');
+
     return formatSuccess(CASH_REGISTERS_SUCCESS_MESSAGES.SHIFT_OPENED, result);
   });
 }

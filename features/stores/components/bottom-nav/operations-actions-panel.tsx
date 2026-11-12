@@ -2,6 +2,7 @@
 
 import {
   Building01Icon,
+  CashierIcon,
   ContainerTruck01Icon,
   Home01Icon,
   Invoice01Icon,
@@ -18,11 +19,12 @@ import {
 import type { OperationsActionsPanelProps } from "@/features/stores/types";
 import { Link } from "@/i18n/navigation";
 
-export function OperationsActionsPanel({ storeBase, labels }: OperationsActionsPanelProps) {
+export function OperationsActionsPanel({ storeBase, labels, showCashRegisters = false }: OperationsActionsPanelProps) {
   const pathname = usePathname();
   const { setActivePanel } = useBottomNav();
   const onHome = pathname === `${storeBase}/operations`;
   const onBranches = pathname.includes(`${storeBase}/operations/branches`);
+  const onCashRegisters = pathname.includes(`${storeBase}/operations/cash-registers`);
   const onSuppliers = pathname.includes(`${storeBase}/operations/suppliers`);
   const onPurchaseOrders = pathname.includes(`${storeBase}/operations/purchase-orders`);
 
@@ -58,6 +60,23 @@ export function OperationsActionsPanel({ storeBase, labels }: OperationsActionsP
         />
         <span>{labels.branches}</span>
       </Link>
+      {showCashRegisters && (
+        <Link
+          href={`${storeBase}/operations/cash-registers`}
+          onClick={() => setActivePanel(null)}
+          className={cn(BOTTOM_NAV_PANEL_SHARED_HOVER, onCashRegisters && BOTTOM_NAV_PANEL_ACTIVE)}
+        >
+          <HugeiconsIcon
+            icon={CashierIcon}
+            size={18}
+            className={cn(
+              "transition-all duration-75",
+              onCashRegisters ? "text-foreground" : "text-muted-foreground group-hover:text-foreground"
+            )}
+          />
+          <span>{labels.cashRegisters}</span>
+        </Link>
+      )}
       <Link
         href={`${storeBase}/operations/suppliers`}
         onClick={() => setActivePanel(null)}

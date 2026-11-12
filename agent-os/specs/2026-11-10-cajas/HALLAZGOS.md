@@ -17,6 +17,59 @@ Formato de cada entrada:
 
 ---
 
+## 2026-11-12 · etapa 6 · importante · `features/cash-registers/actions/*.action.ts` (falta `revalidatePath`)
+
+**Qué:** el spec (4.1, "Efectos") pide `revalidatePath` de la pantalla de cajas. Cuatro acciones de las etapas 3 a 5
+(`update-store-cash-settings.action.ts:38`, `create-cash-register.action.ts:27`, `open-cash-shift.action.ts:40`,
+`close-cash-shift.action.ts:47`) tienen el comentario "No cash-registers screen yet (stage 6): nothing to
+revalidate". La etapa 6 creó la pantalla y no lo agregó: la pantalla se actualiza con `router.refresh()` y los
+comentarios quedaron diciendo algo que ya no es cierto.
+**Por qué no bloquea / qué se decidió:** hoy no hay un error visible (el único lector es la pantalla, que se
+refresca sola). Vuelve al implementador igual, porque es un efecto del spec que ya se pateó una vez y porque abrir
+y cerrar turno se van a llamar desde el POS (etapas 9 y 10), donde no hay `router.refresh()` de esta ruta.
+**Estado:** resuelto en la corrección revisada en la vuelta 2 de la etapa 6: las ocho acciones que cambian lo que muestra la pantalla llaman a `revalidatePath(CASH_REGISTERS_SCREEN_ROUTE_PATTERN, 'page')`.
+**Fuente:** `reviews/stage-6-code-review-1.md`, hallazgo 1; `reviews/stage-6-code-review-2.md`.
+
+## 2026-11-12 · etapa 6 · menor · `features/cash-registers/actions/list-store-cash-registers.action.ts`
+
+**Qué:** la acción quedó sin llamador (la página lee con `getCashRegistersScreenData`), no mira la bandera (4.18) y
+repite a mano el guard que ahora vive en `canSeeCashRegistersScreen`.
+**Por qué no bloquea / qué se decidió:** nadie la importa desde el cliente, y lo que devolvería es la lista de cajas
+de la propia tienda de quien llama. La etapa 13 no la necesita: lista turnos mediante otra acción. Se eliminó esta
+acción sin consumidor; `listStoreCashRegistersData` se conserva porque la pantalla la usa directamente.
+**Estado:** resuelto — acción eliminada el 2026-11-12; no tenía referencias ni tests.
+**Fuente:** `reviews/stage-6-code-review-1.md`, hallazgo 2; `reviews/stage-6-code-review-2.md`, hallazgo 1.
+
+## 2026-11-12 · etapa 6 · menor · `features/cash-registers/components/admin/cash-settings-panel.tsx:37-47`
+
+**Qué:** el formulario toma los ajustes como valores iniciales una sola vez. Si llegan ajustes nuevos por un
+`router.refresh()` (por ejemplo, después de crear una caja, cuando otra persona ya cambió el modo), el panel sigue
+mostrando los de antes hasta recargar la página. Además, el umbral acepta escribir 0 (`min={0}`) y recién al guardar
+avisa "Ingresá un monto válido": el campo vacío es la forma de apagarlo.
+**Por qué no bloquea / qué se decidió:** el servidor valida siempre contra lo guardado y el guardado propio sí
+actualiza el formulario (`reset`). Es un caso de dos personas configurando a la vez.
+**Estado:** resuelto en la corrección revisada en la vuelta 2 de la etapa 6: el panel sincroniza los ajustes recibidos cuando no hay cambios locales y limita el umbral visible a 0,01 o más.
+**Fuente:** `reviews/stage-6-code-review-1.md`, hallazgo 3; `reviews/stage-6-code-review-2.md`.
+
+## 2026-11-12 · etapa 6 · menor · `features/stores/types/components.ts:16`
+
+**Qué:** `bunx eslint` marca `'LucideIcon' is defined but never used`. Ya estaba en `HEAD` (`git show
+HEAD:features/stores/types/components.ts`, línea 16): no lo introdujo la etapa 6, que solo tocó ese archivo para
+sumar props.
+**Por qué no bloquea / qué se decidió:** es anterior y de la zona de Arturo. No se arregla dentro de cajas; avisarle
+junto con el resto de los cambios de navegación.
+**Estado:** abierto (avisar a Arturo)
+**Fuente:** `reviews/stage-6-code-review-1.md`, hallazgo 4.
+
+## 2026-11-12 · etapa 6 · menor · `app/[locale]/(private)/stores/[subdomain]/operations/cash-registers/loading.tsx`
+
+**Qué:** el esqueleto de la lista de cajas también se va a mostrar al cargar `shifts/[shiftId]` (etapa 13), que cuelga
+de la misma carpeta. Lo mismo pasa con el encabezado: `useStorePageHeaderData` trata toda esa rama como "Cajas".
+**Por qué no bloquea / qué se decidió:** la ruta hija todavía no existe. Quedó anotado en la tarea de la página del
+detalle, en la etapa 13 de `tasks.md`.
+**Estado:** abierto (lo resuelve la etapa 13)
+**Fuente:** `reviews/stage-6-code-review-1.md`, hallazgo 5.
+
 ## 2026-11-11 · etapa 3 · menor · `agent-os/specs/2026-11-10-cajas/spec.md` §11.1
 
 **Qué:** la tabla "Archivos de zonas de Arturo que se tocan" no listaba `features/global/utils/action-wrapper.ts`.
