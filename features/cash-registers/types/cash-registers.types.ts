@@ -738,3 +738,12 @@ export interface CashLateAdjustmentEvent {
   adjustmentKind: CashShiftAdjustmentKind;
   orderId: string | null;
 }
+
+// --- Stage 8b: Mercado Pago refunds and chargebacks of a shift's payments (spec §4.11) ---
+
+export interface RecordMpReversalAdjustmentResult {
+  /** An `MP_REVERSAL` adjustment was written by THIS call (the caller announces `LATE_ADJUSTMENT` after the commit). */
+  wrote: boolean;
+  /** The closed shift the adjustment went to; null when nothing was written. */
+  shiftId: string | null;
+}

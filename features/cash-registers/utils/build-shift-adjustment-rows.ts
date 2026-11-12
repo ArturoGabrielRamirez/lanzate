@@ -51,3 +51,12 @@ export function buildMovementVoidRows(movement: { type: CashMovementType; amount
   const signed = movement.type === 'EXPENSE' ? movement.amount : -movement.amount;
   return [methodRow({ method: 'CASH' }, signed)];
 }
+
+/**
+ * A Mercado Pago refund or chargeback of a payment of a CLOSED shift (spec
+ * §4.11): −what MP gave back, on the payment's own method (informational: MP
+ * money is never counted in the drawer).
+ */
+export function buildMpReversalRows(payment: MethodRef, refundAmount: number): CashShiftAdjustmentRowInput[] {
+  return [methodRow(payment, -refundAmount)];
+}
