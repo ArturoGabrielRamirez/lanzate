@@ -2,6 +2,10 @@
 
 import { Prisma } from '@prisma/client'
 
+import { createCashShiftAdjustmentsData } from '@/features/cash-registers/data/create-cash-shift-adjustments.data'
+import { lockShiftForPaymentChange } from '@/features/cash-registers/services/lock-shift-for-payment-change.service'
+import { notifyCashEvent } from '@/features/cash-registers/services/notify-cash-event.service'
+import { buildPaymentMethodChangeRows } from '@/features/cash-registers/utils/build-shift-adjustment-rows'
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants'
 import { STOCK_TRANSACTION_OPTIONS } from '@/features/global/constants/transaction.constants'
 import { fireLog } from '@/features/global/utils/fire-log'
@@ -10,7 +14,7 @@ import { getPosOrderContextData } from '@/features/sales/data/get-pos-order-cont
 import { recalculateOrderPaymentStatus } from '@/features/sales/data/recalculate-order-payment-status.data'
 import { snapshotPaymentAliasData } from '@/features/sales/data/snapshot-payment-alias.data'
 import { sendDigitalDownloadEmailService } from '@/features/sales/services/send-digital-download-email.service'
-import type { ChangeOrderPaymentMethodInput, ChangeOrderPaymentMethodResult } from '@/features/sales/types/order-management.types'
+import type { ChangeOrderPaymentMethodResult, ChangeOrderPaymentMethodServiceInput } from '@/features/sales/types/order-management.types'
 import { checkPaymentMethodsAllowed } from '@/features/sales/utils/check-payment-methods-allowed'
 import { createOrderEventData } from '@/features/sales/utils/create-order-event-data'
 import { labelCustomPayments } from '@/features/sales/utils/label-custom-payments'
@@ -34,13 +38,21 @@ import { prisma } from '@/lib/prisma'
  *
  * The order is looked up in the store the action already checked access to
  * (with "can_update_orders") — employees with that permission can change it too.
+ *
+ * Cash registers (§4.9, R6): a payment of a shift takes the shift `FOR SHARE`
+ * after the order lock and before anything is written. Of an open shift: only
+ * its cashier, the owner or a supervisor; of a closed one: only the owner or a
+ * supervisor, with a `reason`, and two PAYMENT_METHOD_CHANGED adjustments
+ * (−old method, +new method, one `groupId`) are written in the same
+ * transaction and announced after the commit (`LATE_ADJUSTMENT`). The new
+ * payment inherits the old one's shift and `paidAt`.
  */
 export async function changeOrderPaymentMethodService(
   userId: string,
   storeId: string,
-  input: ChangeOrderPaymentMethodInput
+  input: ChangeOrderPaymentMethodServiceInput
 ): Promise<ChangeOrderPaymentMethodResult> {
-  const { orderId, paymentId, newMethod, newCustomKey } = input
+  const { orderId, paymentId, newMethod, newCustomKey, reason, cashActor } = input
   // A custom "Otro" method is told apart by its key (sales-bajo-custom-method-surcharge.md)
   const newKey = paymentMethodKey({ method: newMethod, customKey: newCustomKey })
 
@@ -64,6 +76,7 @@ export async function changeOrderPaymentMethodService(
     : null
 
   let finalPaymentStatus: string
+  let lateAdjustmentShiftId: string | null = null
 
   await prisma.$transaction(async (tx) => {
     await tx.$executeRaw(Prisma.sql`SELECT 1 FROM orders WHERE id = ${orderId} FOR UPDATE`)
@@ -72,7 +85,7 @@ export async function changeOrderPaymentMethodService(
       where: { id: paymentId },
       select: {
         id: true, status: true, method: true, customKey: true, methodLabel: true, amount: true, surchargeAmount: true, currency: true, paidAt: true, metadata: true, orderId: true,
-        mpPaymentId: true, mpExternalReference: true, mpPreferenceId: true,
+        mpPaymentId: true, mpExternalReference: true, mpPreferenceId: true, cashShiftId: true,
       },
     })
 
@@ -98,6 +111,9 @@ export async function changeOrderPaymentMethodService(
       return
     }
 
+    // R6: the payment's shift, after the order and before the first write
+    const shift = await lockShiftForPaymentChange({ tx, cashShiftId: payment.cashShiftId, actorUserId: userId, actor: cashActor, reason })
+
     await tx.orderPayment.update({
       where: { id: paymentId },
       data: { status: 'CANCELLED' },
@@ -106,7 +122,7 @@ export async function changeOrderPaymentMethodService(
     // Same amount and moment; the cash "tendered / change" no longer applies,
     // a transaction reference typed by the cashier does
     const reference = (payment.metadata as Record<string, unknown> | null)?.reference
-    await tx.orderPayment.create({
+    const newPayment = await tx.orderPayment.create({
       data: {
         orderId,
         method: newMethod,
@@ -119,9 +135,29 @@ export async function changeOrderPaymentMethodService(
         surchargeAmount: payment.surchargeAmount,
         currency: payment.currency,
         paidAt: payment.paidAt ?? new Date(),
+        // The new row stays in the same shift ("sin caja" stays so)
+        ...(payment.cashShiftId ? { cashShiftId: payment.cashShiftId } : {}),
         ...(typeof reference === 'string' ? { metadata: { reference } } : {}),
       },
+      select: { id: true },
     })
+
+    if (shift?.closed) {
+      await createCashShiftAdjustmentsData(tx, {
+        shiftId: shift.shiftId,
+        groupId: crypto.randomUUID(),
+        kind: 'PAYMENT_METHOD_CHANGED',
+        rows: buildPaymentMethodChangeRows(
+          { ...payment, amount: payment.amount.toNumber() },
+          { method: newMethod, customKey: newCustomKey, methodLabel: newLabel }
+        ),
+        orderId,
+        orderPaymentId: newPayment.id,
+        actorUserId: userId,
+        reason,
+      })
+      lateAdjustmentShiftId = shift.shiftId
+    }
 
     const newPaymentStatus = await recalculateOrderPaymentStatus(tx, orderId)
     finalPaymentStatus = newPaymentStatus
@@ -135,6 +171,19 @@ export async function changeOrderPaymentMethodService(
     })
     await tx.orderEvent.create({ data: eventData })
   }, STOCK_TRANSACTION_OPTIONS)
+
+  // The payment was in a closed shift: announced after the commit (spec §4.9, §4.13)
+  const adjustedShiftId: string | null = lateAdjustmentShiftId
+  if (adjustedShiftId) {
+    notifyCashEvent({
+      kind: 'LATE_ADJUSTMENT',
+      storeId: order.storeId,
+      actorUserId: userId,
+      shiftId: adjustedShiftId,
+      adjustmentKind: 'PAYMENT_METHOD_CHANGED',
+      orderId,
+    })
+  }
 
   // Landing on PAID released the order's digital products (fase 3)
   if (finalPaymentStatus! === 'PAID') await sendDigitalDownloadEmailService(orderId)

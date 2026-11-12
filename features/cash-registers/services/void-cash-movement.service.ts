@@ -3,8 +3,10 @@ import { CashMovementCategory } from '@prisma/client';
 import { CASH_REGISTERS_ERROR_MESSAGES } from '@/features/cash-registers/constants/messages';
 import { lockCashMovementData, lockCashShiftData, lockStoreForCashData } from '@/features/cash-registers/data/cash-locks.data';
 import { voidCashMovementData } from '@/features/cash-registers/data/cash-movement.data';
+import { createCashShiftAdjustmentsData } from '@/features/cash-registers/data/create-cash-shift-adjustments.data';
 import { notifyCashEvent } from '@/features/cash-registers/services/notify-cash-event.service';
 import type { CashShiftActor, CashShiftMovementRow, VoidCashMovementInput } from '@/features/cash-registers/types/cash-registers.types';
+import { buildMovementVoidRows } from '@/features/cash-registers/utils/build-shift-adjustment-rows';
 import { STOCK_TRANSACTION_OPTIONS } from '@/features/global/constants/transaction.constants';
 import { prisma } from '@/lib/prisma';
 
@@ -12,16 +14,20 @@ import { prisma } from '@/lib/prisma';
  * Void Cash Movement Service
  *
  * Spec §4.7 "Anular". Lock order: store KEY SHARE → shift SHARE → movement
- * NO KEY UPDATE.
+ * NO KEY UPDATE → (closed shift) adjustment [shift].
  *
- * Stage 4 scope: only an OPEN shift — "el cajero del turno (o dueño o
- * supervisor)". Voiding a movement of a CLOSED shift (supervisor-only, with a
- * `MOVEMENT_VOIDED` adjustment and a `LATE_ADJUSTMENT` alert) is stage 8a.
- * `CLOSING_WITHDRAWAL` is never voidable, in either stage (corrected with a
- * count correction instead, §4.6).
+ * - OPEN shift: "el cajero del turno (o dueño o supervisor)".
+ * - CLOSED shift (stage 8a): only the owner or a supervisor. The movement is
+ *   marked voided and a `MOVEMENT_VOIDED` adjustment in cash is written in the
+ *   same transaction, with the opposite sign (voiding an expense raises the
+ *   expected); after the commit `LATE_ADJUSTMENT` is announced. The reason is
+ *   always required (the schema), so the adjustment always carries it.
+ * - `CLOSING_WITHDRAWAL` is never voidable, in either case (corrected with a
+ *   count correction instead, §4.6).
  */
 export async function voidCashMovementService(input: VoidCashMovementInput, actor: CashShiftActor): Promise<CashShiftMovementRow> {
   let shiftId = '';
+  let adjustedShift = false;
 
   const result = await prisma.$transaction(async (tx) => {
     await tx.$executeRaw`SET LOCAL lock_timeout = '10s'`;
@@ -41,14 +47,34 @@ export async function voidCashMovementService(input: VoidCashMovementInput, acto
     }
 
     if (!shift) throw new Error(CASH_REGISTERS_ERROR_MESSAGES.SHIFT_NOT_FOUND);
-    if (shift.status !== 'OPEN') throw new Error(CASH_REGISTERS_ERROR_MESSAGES.SHIFT_NOT_OPEN);
+    // A CONFLICT shift never has movements: only OPEN and CLOSED get here
+    if (shift.status !== 'OPEN' && shift.status !== 'CLOSED') throw new Error(CASH_REGISTERS_ERROR_MESSAGES.SHIFT_NOT_OPEN);
 
+    const closed = shift.status === 'CLOSED';
     const isCashier = shift.openedByUserId === actor.userId;
-    if (!isCashier && !actor.isOwner && !actor.isSupervisor) throw new Error(CASH_REGISTERS_ERROR_MESSAGES.FORBIDDEN);
+    // A closed shift is the supervisor's: its own cashier no longer decides
+    if (closed ? !actor.isSupervisor : !isCashier && !actor.isOwner && !actor.isSupervisor) {
+      throw new Error(CASH_REGISTERS_ERROR_MESSAGES.FORBIDDEN);
+    }
 
     shiftId = movement.shiftId;
 
-    return voidCashMovementData(tx, input.movementId, { voidedByUserId: actor.userId, voidReason: input.reason });
+    const voided = await voidCashMovementData(tx, input.movementId, { voidedByUserId: actor.userId, voidReason: input.reason });
+
+    if (closed) {
+      await createCashShiftAdjustmentsData(tx, {
+        shiftId: movement.shiftId,
+        groupId: crypto.randomUUID(),
+        kind: 'MOVEMENT_VOIDED',
+        rows: buildMovementVoidRows(voided),
+        cashMovementId: input.movementId,
+        actorUserId: actor.userId,
+        reason: input.reason,
+      });
+      adjustedShift = true;
+    }
+
+    return voided;
   }, STOCK_TRANSACTION_OPTIONS);
 
   notifyCashEvent({
@@ -58,6 +84,17 @@ export async function voidCashMovementService(input: VoidCashMovementInput, acto
     shiftId,
     movementId: input.movementId,
   });
+
+  if (adjustedShift) {
+    notifyCashEvent({
+      kind: 'LATE_ADJUSTMENT',
+      storeId: input.storeId,
+      actorUserId: actor.userId,
+      shiftId,
+      adjustmentKind: 'MOVEMENT_VOIDED',
+      orderId: null,
+    });
+  }
 
   return result;
 }

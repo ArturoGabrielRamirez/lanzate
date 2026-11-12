@@ -92,6 +92,14 @@ export const CASH_REGISTERS_ERROR_MESSAGES = {
   SHIFT_OTHER_BRANCH: 'errors.cashRegisters.shiftOtherBranch',
   /** The screen's idea of the open shift differs from the server's: the POS reloads (§4.0 resolver). */
   SHIFT_CHANGED: 'errors.cashRegisters.shiftChanged',
+  /** Changing or voiding a payment of someone else's OPEN shift, not being a supervisor (R6, §4.9). */
+  SHIFT_PAYMENT_LOCKED: 'errors.cashRegisters.shiftPaymentLocked',
+  /** Changing or voiding a payment of a CLOSED shift, not being the owner or a supervisor (R6, §4.9). */
+  SHIFT_CLOSED_PAYMENT_LOCKED: 'errors.cashRegisters.shiftClosedPaymentLocked',
+  /** A change to a CLOSED shift's payment or movement without a reason (§4.7, §4.9). */
+  ADJUSTMENT_REASON_REQUIRED: 'errors.cashRegisters.adjustmentReasonRequired',
+  /** A local refund or the deposit given back without saying where the money comes from (§4.10). */
+  REFUND_CASH_SOURCE_REQUIRED: 'errors.cashRegisters.refundCashSourceRequired',
 } as const;
 
 export const CASH_REGISTERS_SUCCESS_MESSAGES = {
@@ -109,4 +117,5 @@ export const CASH_REGISTERS_SUCCESS_MESSAGES = {
   REGISTER_ARCHIVED: 'success.cashRegisters.registerArchived',
   CASH_WITHDRAWN: 'success.cashRegisters.cashWithdrawn',
   CASH_CONTRIBUTED: 'success.cashRegisters.cashContributed',
+  REFUND_CASH_CHECKED: 'success.cashRegisters.refundCashChecked',
 } as const;

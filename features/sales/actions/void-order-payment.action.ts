@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache'
 
 import { requireAuth } from '@/features/auth/utils'
+import { getCashActorContext } from '@/features/cash-registers/services/get-cash-actor-context.service'
 import { actionWrapper } from '@/features/global/utils/action-wrapper'
 import { formatSuccess } from '@/features/global/utils/format-response'
 import { ORDER_ERROR_MESSAGES, ORDER_SUCCESS_MESSAGES } from '@/features/sales/constants/messages'
@@ -20,9 +21,16 @@ export async function voidOrderPaymentAction(input: VoidOrderPaymentInput) {
 
     const storeId = await getOrderStoreIdData(input.orderId)
     if (!storeId) throw new Error(ORDER_ERROR_MESSAGES.NOT_FOUND)
-    await requireStoreAccessForAction(storeId, dbUser.id, 'can_process_refunds')
+    const accessContext = await requireStoreAccessForAction(storeId, dbUser.id, 'can_process_refunds')
 
-    const result = await voidOrderPaymentService(dbUser.id, storeId, input)
+    // Cash registers (§4.9): who may void a payment of a shift (R6) comes from
+    // the access context, never from what the client sends
+    const result = await voidOrderPaymentService(dbUser.id, storeId, {
+      orderId: input.orderId,
+      paymentId: input.paymentId,
+      reason: typeof input.reason === 'string' ? input.reason.trim().slice(0, 500) : undefined,
+      cashActor: getCashActorContext(accessContext),
+    })
 
     revalidatePath(`/[locale]/stores/[subdomain]/orders/${input.orderId}`, 'page')
 

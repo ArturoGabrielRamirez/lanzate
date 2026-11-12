@@ -8,6 +8,7 @@ import type {
   CashShiftCloseKind,
   OrderPaymentMethod,
   Prisma,
+  RefundCashSource,
 } from '@prisma/client';
 
 
@@ -679,6 +680,52 @@ export interface CreateCashShiftAdjustmentsInput {
   cashMovementId?: string | null;
   actorUserId?: string | null;
   reason?: string | null;
+}
+
+// --- Stage 8a: changes, voids and local refunds against a shift (spec §4.9, §4.10, §4.7) ---
+
+export interface LockShiftForPaymentChangeInput {
+  tx: Prisma.TransactionClient;
+  /** The payment's `cashShiftId`; null/absent = "sin caja". */
+  cashShiftId: string | null | undefined;
+  actorUserId: string;
+  /** What the actor may do with cash registers; absent = nothing beyond being the shift's own cashier. */
+  actor?: CashActorContext;
+  /** Mandatory when the shift is already closed. */
+  reason?: string | null;
+}
+
+export interface LockShiftForPaymentChangeResult {
+  shiftId: string;
+  /** The shift is closed: the caller writes the adjustment rows. */
+  closed: boolean;
+}
+
+export interface ResolveRefundCashSourceInput {
+  tx: Prisma.TransactionClient;
+  storeId: string;
+  actorUserId: string;
+  /** Absent = the caller is not part of cash registers (system, tests): refund as before. */
+  actor?: CashActorContext;
+  /** What the client chose; required (and used) only when the store's mode is not DISABLED. */
+  cashSource?: RefundCashSource | null;
+}
+
+export interface ResolveRefundCashSourceResult {
+  cashSource: RefundCashSource | null;
+  cashShiftId: string | null;
+}
+
+export interface RefundCashCheckInput {
+  orderId: string;
+  amount: number;
+  /** Which dialog asks (decides the permission): the manual refund (default) or cancelling with a deposit. */
+  source?: 'REFUND' | 'CANCEL';
+}
+
+export interface RefundCashCheckResult {
+  /** Never the amount itself, for the blind close (spec §4.10). */
+  exceedsExpected: boolean;
 }
 
 /** A closed shift got a later adjustment (spec §4.9, §4.13): stage 15 notifies the owner and supervisors. */

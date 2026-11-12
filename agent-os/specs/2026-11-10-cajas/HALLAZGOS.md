@@ -17,11 +17,27 @@ Formato de cada entrada:
 
 ---
 
+## 2026-11-12 · etapa 8a (hallado en la prueba manual) · importante · `messages/*.json` (`activityLog.entityTypes` y `activityLog.actions`)
+
+**Qué:** las etapas 4 y 5 agregaron la entidad `CASH_REGISTER` y nueve acciones de actividad (`CASH_SHIFT_CLOSED`, `CASH_MOVEMENT_CREATED`, `CASH_MOVEMENT_VOIDED`, `CASH_SETTINGS_UPDATED`, `CASH_REGISTER_CREATED`, `_RENAMED`, `_ARCHIVED`, `_WITHDRAWAL`, `_CONTRIBUTION`) a `activity-log.constants.ts`, pero solo `CASH_SHIFT_OPENED` y la entidad `CASH_SHIFT` tenían texto. El filtro de Historial recorre todas las entidades, así que **en cualquier tienda** mostraba `MISSING_MESSAGE: activityLog.entityTypes.CASH_REGISTER` (clave cruda en el desplegable); las filas de esas acciones habrían salido sin texto. Nadie lo vio porque las revisiones de las etapas 4 y 5 no miraron el Historial.
+**Estado:** resuelto en la rama de la 8a: se agregaron las diez claves en es y en.
+**Fuente:** error de consola pasado por Horacio durante la prueba manual de la 8a.
+
+## 2026-11-12 · etapa 8a (hallado en la prueba manual) · menor · ajeno a cajas · `errors.positiveAmount`
+
+**Qué:** `order-management.schema.ts` usa `errors.positiveAmount` (líneas 21, 44 y 104, de reembolsos de MP, `43412582c` y anteriores) y esa clave no existe en `messages/es.json` ni `en.json`. Se ve al validar un monto en 0 o negativo en el diálogo de reembolso (`number-field.tsx` → `translate-message-key.ts`).
+**Estado:** abierto, no es de cajas ni lo tocó esta rama. Candidato a una rama aparte.
+
+## 2026-11-12 · etapa 8a (hallado en la prueba manual) · menor · ajeno a cajas · Decimal en el detalle de la orden
+
+**Qué:** "Only plain objects can be passed to Client Components ... Decimal objects are not supported" en `OrderDetailItemsFetcher` → `OrderDetailItemsList` (`costSnapshot` y `taxRateSnapshot` llegan como `Decimal`). Esta rama no toca esos componentes ni `get-order-detail.action.ts`; no se reprodujo en `dev` limpia, así que no está confirmado que sea previo.
+**Estado:** abierto, pendiente de confirmar y de arreglar fuera de cajas (convertir a número en la acción antes de pasar al cliente).
+
 ## 2026-11-12 · etapa 7 · menor · `features/sales/services/add-order-payment.service.ts:88`
 
 **Qué:** la transacción del cobro posterior no hace `SET LOCAL lock_timeout = '10s'`, que el spec 4.0 pide para los caminos de caja. Con el turno `SHARE` nuevo, un cobro puede esperar a un cierre en curso (acotado por el `timeout` de 20 s de `STOCK_TRANSACTION_OPTIONS`).
 **Por qué no bloquea / qué se decidió:** no hay espera indefinida; la etapa 8a toca el mismo servicio y lo suma ahí.
-**Estado:** abierto (lo resuelve la etapa 8a).
+**Estado:** resuelto en la etapa 8a (`add-order-payment.service.ts`, 2026-11-12).
 **Fuente:** `reviews/stage-7-code-review-1.md`, hallazgo 2.
 
 ## 2026-11-12 · etapa 6 · importante · `features/cash-registers/actions/*.action.ts` (falta `revalidatePath`)

@@ -1,5 +1,6 @@
 'use server'
 
+import { resolveRefundCashSource } from '@/features/cash-registers/services/resolve-refund-cash-source.service'
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants'
 import { STOCK_TRANSACTION_OPTIONS } from '@/features/global/constants/transaction.constants'
 import { fireLog } from '@/features/global/utils/fire-log'
@@ -40,7 +41,7 @@ function isOrderAlreadyCancelledConflict(error: unknown): boolean {
 }
 
 export async function cancelOrderService(input: CancelOrderInput) {
-  const { orderId, cancelledByUserId, reasonCode, reasonText, stockReturnMode, itemIds, onlyIfReservationExpiredBefore, depositDecision } = input
+  const { orderId, cancelledByUserId, reasonCode, reasonText, stockReturnMode, itemIds, onlyIfReservationExpiredBefore, depositDecision, cashActor } = input
 
   const txResult = await prisma
     .$transaction(async (tx) => {
@@ -90,6 +91,22 @@ export async function cancelOrderService(input: CancelOrderInput) {
         // Nothing to cancel: the caller sees the order still OPEN
         if (!stillExpired) return { order, alreadyCancelled: true as const, depositRefundId: null, depositAmount: 0 }
       }
+
+      // Cash registers (§4.10): the deposit given back leaves the drawer of the
+      // canceller's shift, or goes outside it. Resolved here, right after the
+      // order lock and before anything is written (order → shift SHARE → …), not
+      // where the refund is created after the stock. Nothing changes for the
+      // system (no actor), for "Sin cajas", or when the deposit is kept.
+      const depositCash =
+        depositDecision?.choice === 'REFUND' && cashActor && cancelledByUserId
+          ? await resolveRefundCashSource({
+              tx,
+              storeId: order.storeId,
+              actorUserId: cancelledByUserId,
+              actor: cashActor,
+              cashSource: depositDecision.cashSource,
+            })
+          : null
 
       await releaseOrderReservations(tx, orderId)
       await cancelOrderFulfillmentsData(tx, orderId)
@@ -144,6 +161,8 @@ export async function cancelOrderService(input: CancelOrderInput) {
             amount: localAmount,
             currency: order.currency,
             reason: reasonText ?? undefined,
+            cashSource: depositCash?.cashSource ?? null,
+            cashShiftId: depositCash?.cashShiftId ?? null,
           })
           await recalculateOrderPaymentStatus(tx, orderId)
           depositRefundId = refund.id

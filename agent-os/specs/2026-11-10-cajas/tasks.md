@@ -258,7 +258,7 @@ tsc y lint limpios.
 
 ## Etapa 8a. Cambios, anulaciones y reembolsos locales con turno (servidor)
 
-Estado: pendiente
+Estado: hecha (2026-11-12, `0c0fb6ce2`+`b1c2ca1a2`, más `d61bb6f34`). Revisión de código 1: `LISTO` con menores (`reviews/stage-8a-code-review-1.md`); tests 1: `LISTO` (`reviews/stage-8a-tests-1.md`); prueba manual aprobada por Horacio (solo lo que se ve hoy: los casos con turno se cubren con tests hasta las etapas 9 a 11). Aparte, `d61bb6f34` agrega los textos de Historial que faltaban de las etapas 4 y 5 (hallazgo de la prueba manual). Dos tests viejos de ventas fallan por motivos ajenos a la etapa (ver el informe).
 
 **Depende de:** 4 y 7. **Ventana de cuidado.**
 
@@ -266,13 +266,14 @@ Estado: pendiente
 de la seña.
 
 **Tareas**
-- [ ] `features/sales/services/change-order-payment-method.service.ts`, `actions/change-order-payment-method.action.ts`, `types/order-management.types.ts`, `schemas/order-management.schema.ts`: R6, `reason`, herencia de turno y `paidAt`, ajuste y `notifyCashEvent` (`LATE_ADJUSTMENT`).
-- [ ] `features/sales/data/void-order-payment.data.ts`, `services/void-order-payment.service.ts`, `actions/void-order-payment.action.ts`: igual.
-- [ ] `features/sales/data/create-order-refund.data.ts`, `services/create-order-refund.service.ts`, `actions/create-order-refund.action.ts`: `cashSource`.
-- [ ] `features/sales/services/cancel-order.service.ts`, `actions/cancel-order.action.ts`: `cashSource` de la seña.
-- [ ] `features/cash-registers/actions/get-refund-cash-check.action.ts` (aviso R4, solo booleano, permiso del diálogo).
-- [ ] `features/cash-registers/services/void-cash-movement.service.ts`: anulado en turno cerrado (ajuste `MOVEMENT_VOIDED` y aviso).
-- [ ] `messages/*.json`.
+- [x] `features/sales/services/change-order-payment-method.service.ts`, `actions/change-order-payment-method.action.ts`, `types/order-management.types.ts`, `schemas/order-management.schema.ts`: R6, `reason`, herencia de turno y `paidAt`, ajuste y `notifyCashEvent` (`LATE_ADJUSTMENT`).
+- [x] `features/sales/data/void-order-payment.data.ts`, `services/void-order-payment.service.ts`, `actions/void-order-payment.action.ts`: igual.
+- [x] `features/sales/data/create-order-refund.data.ts` (sin cambios de código: hace `...input`, el tipo `CreateOrderRefundDataInput` ya trae `cashSource` y `cashShiftId`), `services/create-order-refund.service.ts`, `actions/create-order-refund.action.ts`: `cashSource`.
+- [x] `features/sales/services/cancel-order.service.ts`, `actions/cancel-order.action.ts`: `cashSource` de la seña.
+- [x] `features/cash-registers/actions/get-refund-cash-check.action.ts` (aviso R4, solo booleano, permiso del diálogo).
+- [x] `features/cash-registers/services/void-cash-movement.service.ts`: anulado en turno cerrado (ajuste `MOVEMENT_VOIDED` y aviso).
+- [x] `messages/*.json`.
+- [x] Hallazgo abierto de la etapa 7: `SET LOCAL lock_timeout = '10s'` al empezar la transacción de `features/sales/services/add-order-payment.service.ts`.
 
 **Criterio de terminado:** filas 7 a 10 de 5.1 como dice la tabla; con "Sin cajas", nada cambia; los `dbtest` corren
 contra la base de pruebas y pasan; tsc y lint limpios.

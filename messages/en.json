@@ -846,7 +846,11 @@
       "shiftRequired": "Open your register before selling.",
       "shiftRequiredForCash": "You need an open register shift to take or give back cash.",
       "shiftOtherBranch": "Your register shift is open at another branch. Sell from your register's branch.",
-      "shiftChanged": "Your register shift changed while you were selling. Check the register's state and try again."
+      "shiftChanged": "Your register shift changed while you were selling. Check the register's state and try again.",
+      "shiftPaymentLocked": "This payment belongs to another person's open shift. Only that cashier or a supervisor can change it.",
+      "shiftClosedPaymentLocked": "This payment belongs to a closed shift. Only the owner or a supervisor can change it.",
+      "adjustmentReasonRequired": "Enter the reason for the change: the shift is already closed.",
+      "refundCashSourceRequired": "Choose where the money comes from: the register or outside the register."
     },
     "store": {
       "limitReached": {
@@ -1100,7 +1104,8 @@
       "registerRenamed": "Register renamed",
       "registerArchived": "Register archived",
       "cashWithdrawn": "Cash withdrawn",
-      "cashContributed": "Cash contributed"
+      "cashContributed": "Cash contributed",
+      "refundCashChecked": "Cash check done"
     },
     "store": {
       "created": "Store created successfully",
@@ -7305,7 +7310,16 @@
       "EMPLOYEE_CANCELLED": "Invitation cancelled",
       "EMPLOYEE_UPDATED": "Employee updated",
       "EMPLOYEE_REMOVED": "Employee removed",
-      "CASH_SHIFT_OPENED": "Cash shift opened"
+      "CASH_SHIFT_OPENED": "Cash shift opened",
+      "CASH_SHIFT_CLOSED": "Cash shift closed",
+      "CASH_MOVEMENT_CREATED": "Cash movement recorded",
+      "CASH_MOVEMENT_VOIDED": "Cash movement voided",
+      "CASH_SETTINGS_UPDATED": "Cash register settings updated",
+      "CASH_REGISTER_CREATED": "Cash register created",
+      "CASH_REGISTER_RENAMED": "Cash register renamed",
+      "CASH_REGISTER_ARCHIVED": "Cash register archived",
+      "CASH_REGISTER_WITHDRAWAL": "Cash withdrawn from the register",
+      "CASH_REGISTER_CONTRIBUTION": "Cash added to the register"
     },
     "details": {
       "orderCreatedViaPos": "Order created via POS",
@@ -7395,7 +7409,8 @@
       "REVIEW": "Review",
       "ORDER": "Order",
       "EMPLOYEE": "Employee",
-      "CASH_SHIFT": "Cash shift"
+      "CASH_SHIFT": "Cash shift",
+      "CASH_REGISTER": "Cash register"
     }
   },
   "product": {
