@@ -5,7 +5,7 @@ Este archivo se actualiza en cada paso. Si una IA nueva retoma, que lea esto pri
 ## Estado actual
 
 - **Fecha:** 2026-11-12.
-- **Fase:** plan **aprobado** por Horacio. **Etapas 1 a 10 hechas**; la etapa 6 incluye revisión de código, tests focalizados y prueba manual aprobada por Horacio. PR #532 mergeado en `dev`; versión `v0.107.3` y tag publicados. PR #536 (etapa 9) mergeado en `dev`; versión `v0.107.7` y tag publicados. PR #537 (etapa 10) mergeado en `dev`; versión `v0.107.8` y tag publicados. Después sigue la etapa 11 de `tasks.md`.
+- **Fase:** plan **aprobado** por Horacio. **Etapas 1 a 11 hechas**; la etapa 6 incluye revisión de código, tests focalizados y prueba manual aprobada por Horacio. PR #532 mergeado en `dev`; versión `v0.107.3` y tag publicados. PR #536 (etapa 9) mergeado en `dev`; versión `v0.107.7` y tag publicados. PR #537 (etapa 10) mergeado en `dev`; versión `v0.107.8` y tag publicados. La etapa 11 está commiteada en `feature/cash-order-detail-refunds` (sin push ni PR todavía; **ventana de cuidado**: no mergear entre el ~10/12 y el ~18/12). Después sigue la etapa 12 de `tasks.md`.
 - **Etapa 1 — hecha (2026-11-11).** Esquema, migración, bandera, "Caja principal" y límites por plan.
   - Commits: `51cc12412` (docs del plan), `e8316551f` (esquema + migración), `9b2985f7` (código), `14ce5874` (tests), `9ad1d77a` (docs).
   - Migración aplicada a la base real y a `lanzate_test`. Tienda de prueba: `lo-de-mauri` (`cmva86xjc001hbsj6uowcj0t2`).
@@ -82,6 +82,14 @@ Este archivo se actualiza en cada paso. Si una IA nueva retoma, que lea esto pri
   - Incluye el arreglo pendiente de la etapa 9 (`requestOpenDialog` sin datos no avisa "sin permiso").
   - **Abiertos (menores, en `HALLAZGOS.md`):** permiso quitado con el diálogo de movimiento abierto muestra "tienda no encontrada"; cierre con el cuerpo vacío si otro cierra el turno durante el paso 1; observación sobre `validationBehavior` del `NumberField` global; "Imprimir ticket" y mail del paso 5 (etapas 12 y 15).
 
+- **Etapa 11 — hecha (2026-11-13).** Detalle de la orden con cajas (spec 4.9, 4.10, filas 7 a 10 de 5.1 y 6.2): reembolso y devolución de la seña con "¿De dónde sale el dinero?" (`cashSource`; caja deshabilitada sin turno salvo el dueño; aviso R4), "Registrar pago" sin efectivo para un empleado sin turno en "Obligatorio", "Cambiar método" y "Anular" según R6 con motivo y aviso en turno cerrado, y la línea de caja de cada pago (oculta en `DISABLED`). Fuera de la bandera el detalle queda igual que antes.
+  - Rama: `feature/cash-order-detail-refunds`, creada desde `dev` (con la 10 ya integrada, `v0.107.8`).
+  - Commits: `11a0ebbbb` (código), `72632c1f6` (tests). Documentación: este commit.
+  - Decisión de Horacio: el selector arranca en "Efectivo de la caja" solo si quien mira tiene turno abierto y lo que queda por devolver se cobró en efectivo (`pickDefaultRefundCashSource`).
+  - Revisión de código: LISTO, 1 vuelta (`reviews/stage-11-code-review-1.md`), 3 menores. Tests: LISTO (`reviews/stage-11-tests-1.md`, 80 nuevos; 574 en la regresión; `order-detail-cash-context.dbtest.ts` 6/6 contra la base local, corrido por el coordinador después de que se cayó y se levantó Docker). Prueba manual aprobada por Horacio.
+  - **Pendiente de decidir:** "Sin caja" también aparece en pagos `PENDING` (link de MP sin pagar) y `CANCELLED`; la recomendación es mostrar la línea solo en pagos `CAPTURED`. Horacio aprobó la prueba sin decidirlo todavía.
+  - **Menores abiertos:** "Efectivo no disponible…" aparece aunque la sucursal no tenga efectivo (y el select puede quedar vacío); props en línea en `order-refund-dialog.tsx`. Test viejo fuera de cajas: `features/sales/__tests__/refund-cancelled-order.test.ts` usa vitest.
+
 ## Cómo retomar
 
 1. Leer, en este orden:
@@ -138,3 +146,4 @@ Este archivo se actualiza en cada paso. Si una IA nueva retoma, que lea esto pri
 | 2026-11-12 | PR #536 mergeado a `dev` por Horacio; bump `v0.107.7` y tag publicados. Vercel no pudo crear preview (permisos, igual que en las etapas 6 a 8b) |
 | 2026-11-13 | Etapa 10 hecha: revisión de código 4 vueltas (1 importante, corregido), tests 3 vueltas (1 bloqueante, corregido), prueba manual aprobada, commits `c7635b86f` (código) y `3016b2d50` (tests), en `feature/cash-pos-close-and-movements` |
 | 2026-11-13 | PR #537 mergeado a `dev` por Horacio; bump `v0.107.8` y tag publicados. Vercel no pudo crear preview (permisos, igual que en las etapas 6 a 9) |
+| 2026-11-13 | Etapa 11 hecha: revisión de código LISTO, tests LISTO (el dbtest se corrió después de levantar Docker), prueba manual aprobada, commits `11a0ebbbb` (código) y `72632c1f6` (tests), en `feature/cash-order-detail-refunds` |
