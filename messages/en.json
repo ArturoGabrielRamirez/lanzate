@@ -2027,6 +2027,7 @@
       "posBar": {
         "withShift": "{register} · since {openedAt}",
         "shiftTooltip": "Shift open at {register} ({branch})",
+        "openPanel": "View the {register} shift",
         "noShift": "No shift",
         "openRegister": "Open register",
         "loadError": "Couldn't load the register",
@@ -2058,6 +2059,128 @@
         "description": "This store requires an open register shift to sell.",
         "noPermission": "This store requires an open register shift to sell and you're not allowed to open a register. Ask the owner.",
         "openRegister": "Open register"
+      },
+      "categories": {
+        "SUPPLIER_PAYMENT": "Supplier payment",
+        "STORE_EXPENSE": "Store expenses",
+        "SALARY_ADVANCE": "Salary advance",
+        "OWNER_WITHDRAWAL": "Owner withdrawal",
+        "CLOSING_WITHDRAWAL": "Closing withdrawal",
+        "OTHER_EXPENSE": "Other expense",
+        "CHANGE_FUND": "Change fund",
+        "OWNER_CONTRIBUTION": "Owner contribution",
+        "SUPPLIER_REFUND": "Supplier refund",
+        "OTHER_INCOME": "Other income"
+      },
+      "movementTypes": {
+        "INCOME": "Income",
+        "EXPENSE": "Expense"
+      },
+      "movementList": {
+        "aria": "Shift movements",
+        "empty": "No movements in this shift yet.",
+        "voided": "Voided",
+        "voidReason": "Voided: {reason}",
+        "recordedAfterReveal": "Recorded at close",
+        "recordedAfterRevealTooltip": "Recorded after seeing the expected cash at close.",
+        "void": "Void",
+        "voidAria": "Void {category}"
+      },
+      "voidMovementDialog": {
+        "title": "Void movement",
+        "description": "{category} of {amount}. It stops counting in the register and stays struck through, with the reason.",
+        "reasonLabel": "Reason",
+        "reasonPlaceholder": "E.g. I entered it twice",
+        "submit": "Void",
+        "done": "Movement voided"
+      },
+      "movementDialog": {
+        "title": "Record movement",
+        "description": "Money that comes in or goes out of the register during the shift, without a sale.",
+        "typeLabel": "Movement type",
+        "categoryLabel": "Category",
+        "categoryPlaceholder": "Pick a category",
+        "amountLabel": "Amount",
+        "supplierLabel": "Supplier",
+        "supplierPlaceholder": "E.g. Southern Distributors",
+        "supplierSuggestions": "Suppliers used before",
+        "reasonLabel": "Reason",
+        "reasonPlaceholder": "E.g. bought bags",
+        "submit": "Record",
+        "done": "Movement recorded"
+      },
+      "shiftPanel": {
+        "title": "Cash shift",
+        "heading": "{register} · {branch}",
+        "openedAt": "Open since {date}",
+        "refresh": "Refresh",
+        "close": "Close panel",
+        "noShift": "You have no open shift.",
+        "salesCount": "Sales in this shift",
+        "expectedCash": "Expected cash",
+        "incomeTotal": "Income",
+        "expenseTotal": "Expenses",
+        "movementsTitle": "Movements",
+        "pendingSupplierPaymentsTitle": "Pending supplier payments",
+        "income": "Income",
+        "expense": "Expense",
+        "closeRegister": "Close register"
+      },
+      "closeShiftDialog": {
+        "title": "Close register",
+        "description": "{register} · {branch}. Step {step} of {total}.",
+        "back": "Back",
+        "next": "Next",
+        "checklist": {
+          "question": "Did you record every payment and expense of this shift? If one is missing, record it before counting.",
+          "movementsTitle": "Shift movements",
+          "income": "Income",
+          "expense": "Expense",
+          "pendingSupplierPaymentsTitle": "Pending supplier payments",
+          "confirm": "Yes, count the register"
+        },
+        "count": {
+          "expectedLive": "There should be {amount} in cash.",
+          "expectedUnknown": "The expected cash could not be read.",
+          "blindHint": "Count the cash in the register. You will see the expected amount in the next step, after counting.",
+          "countedLabel": "Counted cash",
+          "differenceNone": "It matches exactly.",
+          "differenceLive": "Difference: {amount}",
+          "declaredTitle": "Other payment methods",
+          "declaredHint": "Optional: what the card terminal, the bank or the receipt says for each one.",
+          "mpVerified": "verified by MP: {amount}",
+          "mpVerifiedBlind": "verified by MP",
+          "mpUnverifiedLabel": "{method} (not verified)",
+          "declaredExpected": "Expected: {amount}",
+          "reveal": "See difference"
+        },
+        "result": {
+          "expected": "Expected",
+          "counted": "Counted",
+          "difference": "Difference",
+          "reasonLabel": "Reason for the difference",
+          "reasonPlaceholder": "E.g. I gave the wrong change",
+          "reasonNotice": "The difference is over the {tolerance} tolerance: it is recorded and the owner is notified.",
+          "exact": "The register matches exactly.",
+          "withinTolerance": "The difference is within the store's tolerance."
+        },
+        "withdrawal": {
+          "counted": "You counted {amount}.",
+          "withdrawalLabel": "How much you take out",
+          "withdrawalHint": "What you take from the register when closing. Leave it at 0 to take nothing.",
+          "leftInRegister": "{amount} stays in the register.",
+          "exceedsCount": "You can't take out more than you counted.",
+          "submit": "Close register"
+        },
+        "done": {
+          "title": "Shift closed on {register}",
+          "expected": "Expected",
+          "counted": "Counted",
+          "difference": "Difference",
+          "withdrawal": "Taken out",
+          "leftInRegister": "Left in the register",
+          "finish": "Done"
+        }
       },
       "noBranches": "This store has no active branches.",
       "noRegisters": "This branch has no active registers.",

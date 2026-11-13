@@ -37,9 +37,10 @@ export async function getMyCashShiftAction(storeId: string): Promise<ServerRespo
       : null;
 
     return formatSuccess(CASH_REGISTERS_SUCCESS_MESSAGES.SHIFT_FETCHED, {
-      settings: { mode: settings.mode, blindClose: settings.blindClose },
+      settings: { mode: settings.mode, blindClose: settings.blindClose, closeTolerance: settings.closeTolerance },
       shift,
       canOperate: actor.canOperate,
+      canRecordMovements: actor.canRecordMovements,
       isSupervisor: actor.isSupervisor,
       isOwner: actor.isOwner,
     });

@@ -32,7 +32,20 @@ export async function getCashShiftSummaryData(storeId: string, userId: string): 
     prisma.cashMovement.findMany({
       where: { shiftId: shift.id },
       orderBy: { createdAt: 'desc' },
-      select: { id: true, type: true, category: true, amount: true, reason: true, createdAt: true, createdByUserId: true, voidedAt: true },
+      select: {
+        id: true,
+        type: true,
+        category: true,
+        amount: true,
+        reason: true,
+        createdAt: true,
+        createdByUserId: true,
+        voidedAt: true,
+        // The POS movement list (stage 10): supplier, "registrado al cierre", why it was voided
+        supplierName: true,
+        recordedAfterReveal: true,
+        voidReason: true,
+      },
     }),
     prisma.cashSupplierPayment.findMany({
       where: { registerId: shift.registerId, status: 'PENDING' },
@@ -59,6 +72,9 @@ export async function getCashShiftSummaryData(storeId: string, userId: string): 
       createdAt: movement.createdAt,
       createdByUserId: movement.createdByUserId,
       voidedAt: movement.voidedAt,
+      supplierName: movement.supplierName,
+      recordedAfterReveal: movement.recordedAfterReveal,
+      voidReason: movement.voidReason,
     })),
     pendingSupplierPayments: pendingSupplierPayments.map((payment) => ({
       id: payment.id,

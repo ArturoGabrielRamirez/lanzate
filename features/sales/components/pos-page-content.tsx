@@ -6,11 +6,15 @@ import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 
+import { CashMovementDialog } from '@/features/cash-registers/components/pos/cash-movement-dialog'
+import { CloseCashShiftDialog } from '@/features/cash-registers/components/pos/close-cash-shift-dialog'
 import { OpenCashShiftDialog } from '@/features/cash-registers/components/pos/open-cash-shift-dialog'
 import { PosCashShiftBar } from '@/features/cash-registers/components/pos/pos-cash-shift-bar'
+import { PosCashShiftPanel } from '@/features/cash-registers/components/pos/pos-cash-shift-panel'
 import { PosCashShiftRequiredState } from '@/features/cash-registers/components/pos/pos-cash-shift-required-state'
 import { PosCashShiftProvider } from '@/features/cash-registers/context/pos-cash-shift-context'
 import { usePosCashShift } from '@/features/cash-registers/hooks/use-pos-cash-shift'
+import { usePosCashShiftDialogs } from '@/features/cash-registers/hooks/use-pos-cash-shift-dialogs'
 import type { OpenCashShiftResult } from '@/features/cash-registers/types/cash-registers.types'
 import { isCashRegistersAvailable } from '@/features/cash-registers/utils/is-cash-registers-available'
 import { Button } from '@/features/global/components/button/button'
@@ -76,7 +80,14 @@ function PosPageContentInner() {
     setOpenDialogOpen: setOpenCashShiftDialogOpen,
     requestOpenDialog: requestOpenCashShiftDialog,
     refresh: refreshCashShift,
+    shift: cashShift,
   } = usePosCashShift()
+  const {
+    isCloseDialogOpen: isCloseCashShiftDialogOpen,
+    closeCloseDialog: closeCloseCashShiftDialog,
+    movementDialogType: cashMovementDialogType,
+    closeMovementDialog: closeCashMovementDialog,
+  } = usePosCashShiftDialogs()
   const { isOpen: isCheckoutOpen, openDialog, setValues, values: checkoutValues } = usePosCheckoutContext()
   const storeId = selectedStore?.id
   // Branches for the open-shift dialog; not loaded outside the cash registers flag
@@ -571,6 +582,26 @@ function PosPageContentInner() {
           defaultBranchId={branchId ?? null}
           onOpenChange={setOpenCashShiftDialogOpen}
           onOpened={handleCashShiftOpened}
+        />
+      )}
+
+      {/* Shift panel, close and movement dialogs (stage 10): once here, not in the bar that remounts */}
+      <PosCashShiftPanel />
+
+      {isCloseCashShiftDialogOpen && storeId && (
+        <CloseCashShiftDialog
+          storeId={storeId}
+          onOpenChange={(open) => { if (!open) closeCloseCashShiftDialog() }}
+        />
+      )}
+
+      {cashMovementDialogType && cashShift && storeId && (
+        <CashMovementDialog
+          storeId={storeId}
+          shiftId={cashShift.shiftId}
+          initialType={cashMovementDialogType}
+          onOpenChange={(open) => { if (!open) closeCashMovementDialog() }}
+          onDone={() => void refreshCashShift()}
         />
       )}
 
