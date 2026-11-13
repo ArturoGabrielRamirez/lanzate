@@ -17,6 +17,27 @@ Formato de cada entrada:
 
 ---
 
+## 2026-11-13 · fuera de cajas · menor · `expect(...).rejects` con servicios de tiendas
+
+**Qué:** `await expect(createBranchService(...)).rejects.toThrow(...)` (y lo mismo con `createStoreService`) tarda los 2 s de `maxWait` de Prisma y falla con "Transaction API error: Unable to start a transaction in the given time" en vez del error que lanzó el servicio. La misma llamada con `try/catch` responde en unos 15 ms con el error correcto. No pasa con las transacciones de empleados (usan `STOCK_TRANSACTION_OPTIONS`). Causa de fondo sin determinar.
+**Qué se decidió:** el ayudante `__tests__/helpers/expect-rejection.ts` usa `try/catch` y lo usan los dbtests reescritos. Si alguien escribe un test nuevo contra esos servicios con `.rejects` y ve ese error, es esto.
+**Estado:** aceptado así. Falta entender por qué (¿Bun, Prisma 7 con el adaptador `pg`, o las opciones por defecto de la transacción?).
+**Fuente:** `fix/stale-db-tests-stores`.
+
+## 2026-11-13 · fuera de cajas · menor · otros dbtests de tiendas que fallan
+
+**Qué:** al correr `bun run test:db features/stores` fallan 5 archivos que no son de cajas ni estaban en la lista original: `actions.dbtest.ts`, `branch-payment-methods.data.dbtest.ts`, `branch-payment-methods.integration.dbtest.ts`, `models.dbtest.ts` y `models/branch-payment-method.dbtest.ts` (uno o dos casos cada uno: unicidad de subdominio, unicidad de método de pago por sucursal, validación de `surchargeRate`, errores de `getStoreBySubdomainAction`). No tocan lo que hace la 14b.
+**Estado:** abierto. Candidatos a otra tanda de `fix/stale-db-tests-*`, de a uno, con la base local.
+**Fuente:** `fix/stale-db-tests-stores`.
+
+## 2026-11-13 · fuera de cajas · menor · la verificación de dueño de `createBranchAction` no tiene test
+
+**Qué:** al sacar del `dbtest` el caso "sucursal en una tienda ajena" (el servicio ya no lo verifica), no queda ningún test que cubra `requireStoreAccessForAction(storeId, userId, 'can_manage_branches')` en `createBranchAction`: no hay tests de esa acción.
+**Estado:** abierto. Un test de la acción con la sesión simulada lo cerraría.
+**Fuente:** `fix/stale-db-tests-stores`.
+
+---
+
 ## 2026-11-13 · etapa 14a · menor (anterior a la etapa) · `features/employees/components/employee-row-actions.tsx`
 
 **Qué:** el botón "Renunciar al equipo" solo está en la pantalla de Empleados, que exige `can_manage_employees`. Un empleado sin ese permiso no ve la pantalla ni el botón y no tiene otra forma de salir del equipo desde la interfaz. Se vio en la prueba manual de la 14a.
@@ -311,7 +332,7 @@ resumen final, así que `run-db-tests.ts` lo cuenta como fallado aunque ningún 
 **Por qué no bloquea:** confirmado preexistente — corre igual con `create-branch.service.ts` y
 `create-store.service.ts` restaurados a la versión de `HEAD` (sin los cambios de cajas). Compatible con el problema
 conocido de `bun`/Prisma y `afterAll` asíncronos contra la base real.
-**Estado:** abierto. Candidato a una rama aparte `fix/stale-db-tests-stores`, sin tocar en el flujo de cajas.
+**Estado:** resuelto — el 2026-11-13 pasa 12 de 12 y `test:db` lo cuenta como pasado (el código de salida 127 no se reprodujo). Se verificó en `fix/stale-db-tests-stores`.
 **Fuente:** `reviews/stage-1-tests-1.md`
 
 ## 2026-11-10 · etapa 1 · menor · `branch-limits.dbtest.ts`
@@ -321,7 +342,7 @@ el commit `4fa55577a`; (2) espera que `createBranchService` rechace por dueño a
 el llamador (`requireStoreAccessForAction`), no el servicio.
 **Por qué no bloquea:** confirmado preexistente de la misma forma (reproducido con el código de `HEAD`). Es una
 zona compartida con Arturo (`accountLimits.constants.ts`).
-**Estado:** abierto. Candidato a la misma rama `fix/stale-db-tests-stores`, avisando a Arturo.
+**Estado:** resuelto en `fix/stale-db-tests-stores` (2026-11-13): el test lee el límite de `ACCOUNT_LIMITS` en vez de un 3 fijo, y se sacó el caso del dueño ajeno (la verificación la hace `createBranchAction`, no el servicio; el motivo quedó escrito en el test). `branch-limits.dbtest.ts` pasa y la regresión de la 14b ya es válida.
 **Fuente:** `reviews/stage-1-tests-1.md`
 
 ## 2026-11-10 · etapa 1 · menor · `get-store-cash-settings.data.ts:26-29`
