@@ -494,7 +494,7 @@ Estado: pendiente
 
 ## Etapa 14a. Empleados: bajas, quitar "Operar caja" e invitaciones
 
-Estado: pendiente
+Estado: hecha (2026-11-13, `057c8e136`). Revisión de código 1: `CON OBSERVACIONES` (`reviews/stage-14a-code-review-1.md`), un hallazgo importante (falta el `revalidatePath` de la pantalla de cajas en las tres acciones de empleados) corregido; revisión 2: `LISTO` (`reviews/stage-14a-code-review-2.md`). Tests: `LISTO` (`reviews/stage-14a-tests-1.md`): 19 + 11 unitarios y 23 `dbtest` contra la base de pruebas. Prueba manual de Arturo (`reviews/stage-14a-manual-1.md`): pasó todo lo que se podía ver sin cajas (invitar, aceptar siendo activo, reingreso, editar, quitar, renunciar). **Pendientes de ver a mano, para la prueba de la etapa 14b** (con `dev` ya trayendo las etapas 9 y 10 y una tienda con cajas prendidas): los puntos 1 y 2 de la prueba manual (turno abierto al quitar o sacarle "Operar caja"), renunciar con turno abierto y que la pantalla de Cajas ya abierta deje de mostrar el turno.
 
 **Depende de:** 4. Para la prueba manual, también de 9 (abrir caja desde el POS) y 13 (historial de turnos). **Avisar a
 Arturo** (empleados, aceptar invitaciones). **Ventana de cuidado.**
@@ -504,13 +504,14 @@ Arturo** (empleados, aceptar invitaciones). **Ventana de cuidado.**
 un lugar del límite (T27).
 
 **Tareas**
-- [ ] `features/cash-registers/data/cash-locks.data.ts`: `lockStoreEmployeeForCashData` (si no se agregó antes), `lockEmployeeAcceptanceAdvisoryData` y `lockStoreEmployeeByUserForCashData` (4.0).
-- [ ] `features/employees/data/update-store-employee.data.ts` y `get-employee-diff-snapshot.data.ts`: `tx` opcional.
-- [ ] `features/employees/services/employee-management.service.ts`: transacción en `editEmployeeService` (S8) y `removeEmployeeService`: tienda → empleado `NO KEY UPDATE` → turno (lectura) → `autoCloseCashShift` → update; `notifyCashEvent` (`SHIFT_AUTO_CLOSED`).
-- [ ] `features/employees/actions/leave-store.action.ts` (y `edit-employee.action.ts` si cambia la firma): igual.
-- [ ] `features/employees/data/update-store-invitation.data.ts`: `cancelPendingStoreInvitationData(id)`, un `updateMany` con `where: { id, status: PENDING }` que devuelve cuántas filas cambió (4.12). `cancelStoreInvitationData` no se toca.
-- [ ] `features/employees/services/invitation-acceptance.service.ts`: adentro de la transacción, antes del `upsert`, tienda `KEY SHARE` → `lockEmployeeAcceptanceAdvisoryData` → `lockStoreEmployeeByUserForCashData` → si la fila está activa, `errors.employees.alreadyMember` (4.12, T27). Una fila inactiva o la falta de fila siguen como hoy. Afuera de la transacción, solo si el error es `alreadyMember`: `cancelPendingStoreInvitationData(invitation.id)` en una sentencia aparte (si falla, `console.error` y se sigue) y se relanza `alreadyMember`. Clave en `messages/*.json`, al lado de `errors.employees.cannotInviteSelf`. **Avisar a Arturo en forma explícita:** cambia lo que pasa en todas las tiendas, sin bandera.
-- [ ] `messages/*.json`: los textos nuevos de empleados.
+- [x] `features/cash-registers/data/cash-locks.data.ts`: `lockStoreEmployeeForCashData` (si no se agregó antes), `lockEmployeeAcceptanceAdvisoryData` y `lockStoreEmployeeByUserForCashData` (4.0).
+- [x] `features/employees/data/update-store-employee.data.ts` y `get-employee-diff-snapshot.data.ts`: `tx` opcional.
+- [x] `features/employees/services/employee-management.service.ts`: transacción en `editEmployeeService` (S8) y `removeEmployeeService`: tienda → empleado `NO KEY UPDATE` → turno (lectura) → `autoCloseCashShift` → update; `notifyCashEvent` (`SHIFT_AUTO_CLOSED`).
+- [x] `features/employees/actions/leave-store.action.ts` (y `edit-employee.action.ts` si cambia la firma): igual.
+- [x] `features/employees/actions/remove-employee.action.ts`, `edit-employee.action.ts` y `leave-store.action.ts`: `revalidatePath(CASH_REGISTERS_SCREEN_ROUTE_PATTERN, 'page')` después del servicio, al lado del `revalidatePath` de Empleados (sumada en la revisión de código 1: es "la etapa que los conecta" de la nota de la etapa 6 en `spec.md`; sin esto la pantalla de Cajas sigue mostrando abierto el turno que la baja cerró).
+- [x] `features/employees/data/update-store-invitation.data.ts`: `cancelPendingStoreInvitationData(id)`, un `updateMany` con `where: { id, status: PENDING }` que devuelve cuántas filas cambió (4.12). `cancelStoreInvitationData` no se toca.
+- [x] `features/employees/services/invitation-acceptance.service.ts`: adentro de la transacción, antes del `upsert`, tienda `KEY SHARE` → `lockEmployeeAcceptanceAdvisoryData` → `lockStoreEmployeeByUserForCashData` → si la fila está activa, `errors.employees.alreadyMember` (4.12, T27). Una fila inactiva o la falta de fila siguen como hoy. Afuera de la transacción, solo si el error es `alreadyMember`: `cancelPendingStoreInvitationData(invitation.id)` en una sentencia aparte (si falla, `console.error` y se sigue) y se relanza `alreadyMember`. Clave en `messages/*.json`, al lado de `errors.employees.cannotInviteSelf`. **Avisar a Arturo en forma explícita:** cambia lo que pasa en todas las tiendas, sin bandera.
+- [x] `messages/*.json`: los textos nuevos de empleados.
 
 **Criterio de terminado:** las filas de empleados y de aceptar invitaciones de la tabla de 4.12 se cumplen; los `dbtest`
 corren contra la base de pruebas y pasan; tsc y lint limpios.

@@ -60,6 +60,13 @@ Este archivo se actualiza en cada paso. Si una IA nueva retoma, que lea esto pri
   - **Hallado en la prueba manual:** faltaban los textos de Historial de `CASH_REGISTER` y de nueve acciones de las etapas 4 y 5 (error en cualquier tienda). Resuelto en `d61bb6f34`. Otros dos errores (`errors.positiveAmount` y `Decimal` en el detalle de la orden) no son de cajas; quedaron en `HALLAZGOS.md`.
   - **Para la 8b y la 11:** la 11 tiene que mandar `cashSource` y el motivo desde los diálogos. Test viejos fuera de cajas: `order-cancel-refund.service.dbtest.ts` y `fire-notification.test.ts` (candidatos a una rama aparte).
 
+- **Etapa 14a — hecha (2026-11-13).** Empleados: bajas, quitar "Operar caja" e invitaciones (spec 4.0 y 4.12, T27, S8): quitar, renunciar y editar permisos corren en una transacción (tienda `KEY SHARE`, empleado `NO KEY UPDATE`, lectura del turno, `autoCloseCashShiftService`) y cierran sin conteo el turno abierto; aceptar una invitación siendo ya empleado activo da `alreadyMember`, conserva los permisos y cancela la invitación (advisory + `cancelPendingStoreInvitationData` fuera de la transacción). Las tres acciones revalidan la pantalla de Cajas.
+  - Rama: `feature/cash-employee-lifecycle`, creada desde `dev` v0.107.5. Hecha por Arturo (zona de empleados), con el flujo de agentes. Commits: `057c8e136` (código), `2a03cb485` (tests).
+  - Revisión de código: 2 vueltas (`reviews/stage-14a-code-review-1.md` y `-2.md`). Tests: LISTO (`reviews/stage-14a-tests-1.md`), 23/23 `dbtest` con carreras. Prueba manual: `reviews/stage-14a-manual-1.md`.
+  - **Cambia lo que pasa en todas las tiendas, con y sin bandera:** las bajas y la edición de empleados usan bloqueos y `notFound` si el empleado no existe. **Avisar a Horacio** al mergear.
+  - **Para quien siga:** los casos con turno abierto (quitar, sacar "Operar caja", renunciar, y la pantalla de Cajas ya abierta) se ven a mano recién con la etapa 9 y una tienda con cajas prendidas; quedaron para la prueba manual de la 14b.
+  - **Hallazgos nuevos** (ninguno de cajas): un empleado sin "Gestionar empleados" no puede renunciar desde la interfaz; el encabezado público muestra "Access" con sesión iniciada. Ver `HALLAZGOS.md`.
+
 ## Cómo retomar
 
 1. Leer, en este orden:
