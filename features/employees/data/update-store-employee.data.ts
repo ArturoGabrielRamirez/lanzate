@@ -3,18 +3,25 @@
  *
  * updateStoreEmployeeData — updates role, permissions, and HR fields.
  * softDeleteStoreEmployeeData — soft-deletes by setting is_active = false.
+ *
+ * Both take an optional `tx`: the employee services run them inside the
+ * transaction that holds the employee's row locked (cajas spec §4.12).
  */
 
 import { prisma } from '@/features/core';
 import type { StoreEmployee } from '@/features/employees/types';
 import type { EditEmployeePayload } from '@/features/employees/types/employee.types';
 
+import type { Prisma } from '@prisma/client';
+
 
 export async function updateStoreEmployeeData(
   id: string,
   payload: EditEmployeePayload,
+  tx?: Prisma.TransactionClient,
 ): Promise<StoreEmployee> {
-  return prisma.storeEmployee.update({
+  const client = tx ?? prisma;
+  return client.storeEmployee.update({
     where: { id },
     data: {
       role: payload.role,
@@ -40,8 +47,12 @@ export async function updateStoreEmployeeData(
   });
 }
 
-export async function softDeleteStoreEmployeeData(id: string): Promise<StoreEmployee> {
-  return prisma.storeEmployee.update({
+export async function softDeleteStoreEmployeeData(
+  id: string,
+  tx?: Prisma.TransactionClient,
+): Promise<StoreEmployee> {
+  const client = tx ?? prisma;
+  return client.storeEmployee.update({
     where: { id },
     data: {
       is_active: false,

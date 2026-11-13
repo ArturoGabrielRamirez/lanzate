@@ -1047,6 +1047,7 @@
       "invitationAlreadyProcessed": "La invitación ya fue procesada",
       "invitationExpired": "La invitación ha expirado",
       "cannotInviteSelf": "El propietario de la tienda no puede aceptar una invitación como empleado",
+      "alreadyMember": "Ya sos parte del equipo de esta tienda. Pedile al dueño que cambie tus permisos desde Empleados.",
       "emailMismatch": "Esta invitación fue enviada a otra dirección de email. Iniciá sesión con la cuenta correcta.",
       "ownerPendingDeletion": "No se pueden invitar ni incorporar nuevos empleados mientras haya un borrado de cuenta pendiente — tuyo o del dueño de la tienda."
     },

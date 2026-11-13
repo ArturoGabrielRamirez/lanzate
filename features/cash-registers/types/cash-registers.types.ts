@@ -315,6 +315,16 @@ export interface AutoCloseCashShiftResult {
   closeKind: CashShiftCloseKind;
 }
 
+/**
+ * What the employee lifecycle transactions (remove, leave, take "Operar caja"
+ * away — spec §4.12, stage 14a) hand back for the `SHIFT_AUTO_CLOSED` notice,
+ * which is sent after the commit.
+ */
+export interface AutoClosedShiftOfEmployee {
+  closed: AutoCloseCashShiftResult;
+  cashierUserId: string;
+}
+
 /** One `CashShiftMethodTotal` row, as written by a close (counted or not) — spec §4.0 "Cerrar". */
 export interface CashShiftMethodTotalWrite {
   method: OrderPaymentMethod;
@@ -392,7 +402,25 @@ export type CashEvent =
   | CashMovementVoidedEvent
   | CashRegisterWithdrawalEvent
   | CashRegisterContributionEvent
-  | CashLateAdjustmentEvent;
+  | CashLateAdjustmentEvent
+  | CashShiftAutoClosedEvent;
+
+/**
+ * A shift closed without a count by a lifecycle path (spec §4.12, §4.13
+ * `SHIFT_AUTO_CLOSED`): the employee was removed, left, or lost "Operar caja".
+ */
+export interface CashShiftAutoClosedEvent {
+  kind: 'SHIFT_AUTO_CLOSED';
+  storeId: string;
+  /** Who triggered it: the remover, the editor, or the employee who left. */
+  actorUserId: string;
+  shiftId: string;
+  closeKind: CashShiftCloseKind;
+  /** The cashier whose shift it was. */
+  cashierUserId: string;
+  /** What stays in the register (`lastClosedCash`): nobody counted. */
+  closingExpectedCash: number;
+}
 
 export interface CashShiftOpenedEvent {
   kind: 'SHIFT_OPENED';
