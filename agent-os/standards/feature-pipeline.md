@@ -50,7 +50,11 @@ Todo agente termina con este bloque, en este orden:
 
 - Leer `AGENTS.md` y respetarlo:
   - imports con `@/`;
-  - Prisma solo en `*.data.ts`;
+  - Prisma solo en `*.data.ts`:
+    - "Prisma" es la **instancia del cliente**: `prisma.<modelo>...`, `prisma.$transaction`, `$queryRaw` y `tx.$executeRaw`. Va en un `*.data.ts`. Para abrir una transacción, un `data` que reciba la función (ejemplo: `features/employees/data/run-employee-lifecycle-transaction.data.ts`).
+    - Importar **tipos y enums** de `@prisma/client` (`Prisma.TransactionClient`, `StoreEmployee`, `CashShiftCloseKind`) está permitido en servicios, acciones y componentes: no toca la base.
+    - **Única excepción escrita:** los servicios de ventas y de cajas que ya abren su propia transacción (`prisma.$transaction` + `SET LOCAL`) siguen su patrón. Una etapa nueva fuera de ventas y cajas no la usa.
+    - Hoy ninguna regla de ESLint lo impone y hay código existente que no lo cumple (ventas, vencimientos, tiendas, productos, etc.). Ver "Deuda técnica: convenciones sin verificar" en `agent-os/branch-plan.md`.
   - acciones con `actionWrapper`;
   - Yup;
   - archivos en kebab-case con sufijos `.action.ts`, `.data.ts`, `.service.ts`, `.schema.ts`;
