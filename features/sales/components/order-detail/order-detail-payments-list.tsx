@@ -18,11 +18,13 @@ import { AddPaymentDialog } from '@/features/sales/components/order-detail/add-p
 import { OrderDetailEmptyState } from '@/features/sales/components/order-detail/order-detail-empty-state';
 import { PaymentCardRow } from '@/features/sales/components/order-detail/payment-card-row';
 import { VerifyMpPaymentButton } from '@/features/sales/components/order-detail/verify-mp-payment-button';
+import { ORDER_DETAIL_NO_CASH_CONTEXT } from '@/features/sales/constants/order-detail-cash.constants';
 import type { OrderDetailPaymentsListProps } from '@/features/sales/types/order-detail.types';
+import { isCounterCashBlocked } from '@/features/sales/utils/order-detail-cash';
 import { containerVariants, itemVariants } from '@/features/sales/utils/order-detail-list-animations';
 import { paymentBadgeVariant } from '@/features/sales/utils/order-status-display';
 
-export function OrderDetailPaymentsList({ payments, currency, orderId, orderLifecycleStatus, orderPaymentStatus, total, paidTotal, checkoutSettings, branchPaymentMethods, canUpdateOrders, canProcessRefunds }: OrderDetailPaymentsListProps) {
+export function OrderDetailPaymentsList({ payments, currency, orderId, orderLifecycleStatus, orderPaymentStatus, total, paidTotal, checkoutSettings, branchPaymentMethods, canUpdateOrders, canProcessRefunds, cashContext = ORDER_DETAIL_NO_CASH_CONTEXT }: OrderDetailPaymentsListProps) {
   const t = useTranslations('orders');
   const [paymentOpen, setPaymentOpen] = useState(false);
 
@@ -81,6 +83,7 @@ export function OrderDetailPaymentsList({ payments, currency, orderId, orderLife
         onOpenChange={setPaymentOpen}
         branchPaymentMethods={branchPaymentMethods}
         lockAmount={isRecoveryMode}
+        cashBlocked={isCounterCashBlocked(cashContext)}
       />
       <BaseCardContent className="flex flex-col gap-2">
         {payments.length === 0 ? (
@@ -106,6 +109,7 @@ export function OrderDetailPaymentsList({ payments, currency, orderId, orderLife
                     branchPaymentMethods={branchPaymentMethods}
                     canUpdateOrders={canUpdateOrders}
                     canProcessRefunds={canProcessRefunds}
+                    cashContext={cashContext}
                   />
                 </motion.div>
               ))}

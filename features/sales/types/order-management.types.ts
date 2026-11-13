@@ -13,6 +13,7 @@ import {
   type refundOrderSchema,
   type returnToStoreSchema,
   type undoOrderHandoverSchema,
+  type voidOrderPaymentReasonSchema,
 } from '@/features/sales/schemas/order-management.schema'
 
 import type { DeliveryStatus, DigitalStatus, FulfillmentStatus, FulfillmentType, PickupStatus, RefundCashSource } from '@prisma/client'
@@ -317,6 +318,7 @@ export type ChangeOrderPaymentMethodFormValues = yup.InferType<typeof changeOrde
 export type CancelOrderFormValues = yup.InferType<typeof cancelOrderSchema>
 export type ReturnToStoreFormValues = yup.InferType<typeof returnToStoreSchema>
 export type UndoOrderHandoverFormValues = yup.InferType<typeof undoOrderHandoverSchema>
+export type VoidOrderPaymentReasonFormValues = yup.InferType<typeof voidOrderPaymentReasonSchema>
 
 /** What sending the download email did (sales-digital-delivery-plan.md, fases 3 y 6). */
 export type DigitalDownloadEmailOutcome = 'SENT' | 'NO_EMAIL' | 'NOTHING_TO_SEND' | 'FAILED'

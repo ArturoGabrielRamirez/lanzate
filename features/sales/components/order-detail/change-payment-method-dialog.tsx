@@ -11,11 +11,15 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/features/global/components/dialog/dialog";
-import { Form, SelectField } from "@/features/global/components/form";
+import { Form, InputField, SelectField } from "@/features/global/components/form";
 import { formatCurrency } from "@/features/global/utils/format-currency";
 import { changeOrderPaymentMethodAction } from "@/features/sales/actions/change-order-payment-method.action";
+import { ClosedShiftAdjustmentNotice } from "@/features/sales/components/order-detail/closed-shift-adjustment-notice";
 import { ALL_PAYMENT_METHODS, CHANGEABLE_PAYMENT_METHOD_VALUES } from "@/features/sales/constants/payment-methods";
-import { changeOrderPaymentMethodSchema } from "@/features/sales/schemas/order-management.schema";
+import {
+  changeOrderPaymentMethodSchema,
+  changeOrderPaymentMethodWithReasonSchema,
+} from "@/features/sales/schemas/order-management.schema";
 import type { ChangePaymentMethodDialogProps } from "@/features/sales/types/order-detail.types";
 import type { ChangeOrderPaymentMethodFormValues } from "@/features/sales/types/order-management.types";
 import { paymentMethodKey, splitPaymentMethodKey } from "@/features/sales/utils/payment-method-key";
@@ -30,6 +34,7 @@ export function ChangePaymentMethodDialog({
   open,
   onOpenChange,
   branchPaymentMethods,
+  closedShift = null,
 }: ChangePaymentMethodDialogProps) {
   const t = useTranslations("orders");
 
@@ -63,7 +68,8 @@ export function ChangePaymentMethodDialog({
         </DialogHeader>
 
         <Form<ChangeOrderPaymentMethodFormValues>
-          resolver={yupResolver(changeOrderPaymentMethodSchema) as Resolver<ChangeOrderPaymentMethodFormValues>}
+          // A payment of a closed shift needs a reason (cash registers R6, §4.9)
+          resolver={yupResolver(closedShift ? changeOrderPaymentMethodWithReasonSchema : changeOrderPaymentMethodSchema) as Resolver<ChangeOrderPaymentMethodFormValues>}
           formAction={async (data) => {
             const { method, customKey } = splitPaymentMethodKey(data.method, ALL_PAYMENT_METHODS);
             return await changeOrderPaymentMethodAction({
@@ -71,6 +77,7 @@ export function ChangePaymentMethodDialog({
               paymentId: payment.id,
               newMethod: method as typeof CHANGEABLE_PAYMENT_METHOD_VALUES[number],
               ...(customKey ? { newCustomKey: customKey } : {}),
+              ...(closedShift && data.reason ? { reason: data.reason } : {}),
             });
           }}
           onSuccess={() => {
@@ -82,13 +89,25 @@ export function ChangePaymentMethodDialog({
             method: paymentMethodKey(payment),
           }}
         >
-          <div className="py-4">
+          <div className="space-y-4 py-4">
+            {closedShift && <ClosedShiftAdjustmentNotice shift={closedShift} />}
             <SelectField
               name="method"
               label={t("detail.paymentMethod")}
               options={methodOptions}
               isRequired
             />
+            {closedShift && (
+              <InputField
+                name="reason"
+                label={t("detail.cash.adjustmentReasonLabel")}
+                placeholder=""
+                as="textarea"
+                rows={3}
+                maxLength={500}
+                isRequired
+              />
+            )}
           </div>
         </Form>
       </DialogContent>
