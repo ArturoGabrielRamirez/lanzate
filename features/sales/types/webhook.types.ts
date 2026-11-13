@@ -99,4 +99,6 @@ export interface RecordMpRefundsResult {
   closedPending: boolean
   /** Cents recorded as new refund rows. */
   recordedCents: number
+  /** Closed shifts that got an MP_REVERSAL adjustment from this call (announce LATE_ADJUSTMENT after the commit). */
+  reversalShiftIds: string[]
 }

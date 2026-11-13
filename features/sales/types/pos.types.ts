@@ -176,8 +176,32 @@ export interface SelectedStoreContextType {
 export interface UsePosBarcodeHandlerParams {
   storeId: string | undefined
   isCheckoutOpen: boolean
+  /** "Obligatorio" without a shift (cash registers §6.1): a scan only warns, the cart is hidden */
+  isSaleBlocked?: boolean
   setCartItems: Dispatch<SetStateAction<CartItem[]>>
   setQuery: (query: string) => void
+}
+
+/** Whether the store's active branches finished loading (`usePosBranchesState`). */
+export type PosBranchesStatus = 'idle' | 'loading' | 'ready' | 'error'
+
+export interface UsePosBranchesStateResult {
+  branches: PosBranch[]
+  status: PosBranchesStatus
+  /** Loads the branches again (after an `error`). */
+  reload: () => void
+}
+
+/** What `pickPosBranch` chooses from (cash registers spec §6.1). */
+export interface PickPosBranchInput {
+  /** The store's active branches, as the selector loaded them */
+  branches: PosBranch[]
+  /** Branch of the person's open shift: the POS is pinned to it */
+  shiftBranchId?: string | null
+  /** Branch already selected on this screen */
+  currentBranchId?: string | null
+  /** Branch remembered in localStorage for this person and store */
+  rememberedBranchId?: string | null
 }
 
 export interface SelectedBranchContextType {

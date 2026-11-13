@@ -291,7 +291,7 @@ contra la base de pruebas y pasan; tsc y lint limpios.
 
 ## Etapa 8b. Reembolsos y contracargos de Mercado Pago (servidor)
 
-Estado: pendiente
+Estado: hecha (2026-11-12, `39eab34e3`+`4215b5cac`). Revisión de código 1: `LISTO` con menores (`reviews/stage-8b-code-review-1.md`); tests 1: `LISTO` (`reviews/stage-8b-tests-1.md`); prueba manual aprobada por Horacio (solo que los reembolsos por MP sigan igual: los casos con turno cerrado se cubren con tests hasta las etapas 9 y 10). PR #535 mergeado a `dev`; bump `v0.107.6` y tag publicados.
 
 **Depende de:** 8a. **Ventana de cuidado.**
 
@@ -299,9 +299,9 @@ Estado: pendiente
 llegue por donde llegue (4.11).
 
 **Tareas**
-- [ ] `features/cash-registers/data/record-mp-reversal-adjustment.data.ts` (4.11, `ON CONFLICT DO NOTHING`).
-- [ ] `features/sales/data/record-mp-refunds.data.ts` (pasos 1 y 2, `reversalShiftIds`), `types/webhook.types.ts`, `services/apply-mp-payment-to-order.service.ts` (avisos después del commit).
-- [ ] `features/marketplace/services/process-mp-refund.service.ts`: el helper en las tres ramas del paso 3 y en "ya reembolsado" (`:185-200`).
+- [x] `features/cash-registers/data/record-mp-reversal-adjustment.data.ts` (4.11, `ON CONFLICT DO NOTHING`).
+- [x] `features/sales/data/record-mp-refunds.data.ts` (pasos 1 y 2, `reversalShiftIds`), `types/webhook.types.ts`, `services/apply-mp-payment-to-order.service.ts` (avisos después del commit).
+- [x] `features/marketplace/services/process-mp-refund.service.ts`: el helper en las tres ramas del paso 3 y en "ya reembolsado" (`:185-200`).
 
 **Criterio de terminado:** filas 12a a 13b de 5.1 como dice la tabla; un pago sin turno no hace ninguna consulta de
 cajas; los `dbtest` corren contra la base de pruebas y pasan; tsc y lint limpios.
@@ -319,7 +319,7 @@ cajas; los `dbtest` corren contra la base de pruebas y pasan; tsc y lint limpios
 
 ## Etapa 9. POS: abrir caja y vender con turno
 
-Estado: pendiente
+Estado: hecha (2026-11-12, `5eedcb5fa`+`7604586de`). Revisión de código: `LISTO` (2 vueltas, `reviews/stage-9-code-review-1.md` y `-2.md`; los hallazgos 1 a 4 de la vuelta 1, corregidos). Tests: `LISTO` (`reviews/stage-9-tests-1.md`, 81 tests nuevos; tsc en 0). Prueba manual aprobada por Horacio. PR #536 mergeado a `dev`; bump `v0.107.7` y tag publicados. Hallazgos menores en `HALLAZGOS.md`.
 
 **Depende de:** 6 y 7. **Ventana de cuidado** (no mergear entre el ~10/12 y el ~18/12): cambia el checkout, la cola sin
 conexión y el selector de sucursal del POS de todas las tiendas (T31 del spec).
@@ -328,15 +328,15 @@ conexión y el selector de sucursal del POS de todas las tiendas (T31 del spec).
 conexión) lleven su turno. Resuelve R-12.
 
 **Tareas**
-- [ ] `features/cash-registers/hooks/use-my-cash-shift.ts` (lee `getMyCashShiftAction`, recarga al abrir, cerrar y ante `CASH_SHIFT_CHANGED`). Si `!isCashRegistersAvailable(storeId)`, **no llama** a la acción y devuelve "sin cajas". Si la primera carga falla, devuelve "sin cajas" (no se muestra nada); si falla una recarga con un modo ya conocido distinto de `DISABLED`, devuelve el error para la barra (6.1).
-- [ ] `features/cash-registers/components/pos/pos-cash-shift-bar.tsx` (6.1, sin atajo).
-- [ ] `features/cash-registers/components/pos/open-cash-shift-dialog.tsx` (6.1).
-- [ ] `features/cash-registers/components/pos/pos-cash-shift-required-state.tsx` (`EmptyState`).
-- [ ] `features/sales/components/pos-page-content.tsx`, `pos-header.tsx`: montar la barra y el estado obligatorio.
-- [ ] `features/sales/components/pos-branch-selector.tsx`: fija con turno; sin turno, recordar la última por persona y tienda (`localStorage`) en vez de la principal, validada contra las sucursales activas. **Lo de "sin turno" no depende de la bandera (R-12): se puede sacar como PR chico si el lanzamiento lo necesita antes.**
-- [ ] `features/sales/components/checkout-form/pos-checkout-form-content.tsx`: `cashShiftId` en `orderData` (también en la cola); `CASH_SHIFT_CHANGED` y `CASH_SHIFT_REQUIRED` en `resolvePosOrderErrorAction`.
-- [ ] `features/sales/utils/classify-sync-error.ts`: confirmar que ningún error de caja manda una venta encolada a revisión (el servidor no los tira sin conexión) y cubrirlo con un test.
-- [ ] `messages/*.json`.
+- [x] `features/cash-registers/hooks/use-my-cash-shift.ts` (lee `getMyCashShiftAction`, recarga al abrir, cerrar y ante `CASH_SHIFT_CHANGED`). Si `!isCashRegistersAvailable(storeId)`, **no llama** a la acción y devuelve "sin cajas". Si la primera carga falla, devuelve "sin cajas" (no se muestra nada); si falla una recarga con un modo ya conocido distinto de `DISABLED`, devuelve el error para la barra (6.1).
+- [x] `features/cash-registers/components/pos/pos-cash-shift-bar.tsx` (6.1, sin atajo).
+- [x] `features/cash-registers/components/pos/open-cash-shift-dialog.tsx` (6.1).
+- [x] `features/cash-registers/components/pos/pos-cash-shift-required-state.tsx` (`EmptyState`).
+- [x] `features/sales/components/pos-page-content.tsx`, `pos-header.tsx`: montar la barra y el estado obligatorio. (Más `PosCashShiftProvider` en `features/cash-registers/context/pos-cash-shift-context.tsx`, `usePosCashShift` y el diálogo de apertura montado una vez; ver "Lo que cambió al implementar" del spec.)
+- [x] `features/sales/components/pos-branch-selector.tsx`: fija con turno; sin turno, recordar la última por persona y tienda (`localStorage`) en vez de la principal, validada contra las sucursales activas. **Lo de "sin turno" no depende de la bandera (R-12): se puede sacar como PR chico si el lanzamiento lo necesita antes.**
+- [x] `features/sales/components/checkout-form/pos-checkout-form-content.tsx`: `cashShiftId` en `orderData` (también en la cola); `CASH_SHIFT_CHANGED` y `CASH_SHIFT_REQUIRED` en `resolvePosOrderErrorAction`.
+- [x] `features/sales/utils/classify-sync-error.ts`: confirmar que ningún error de caja manda una venta encolada a revisión (el servidor no los tira sin conexión) y cubrirlo con un test. (Confirmado sin cambios; el test lo escribe el tester.)
+- [x] `messages/*.json`.
 
 **Criterio de terminado:** en la tienda de prueba, en "Opcional" y "Obligatorio", se abre caja desde el POS, la sucursal
 queda fija y las ventas quedan vinculadas; en "Sin cajas" y en las tiendas reales el POS se ve como hoy (salvo la
@@ -359,19 +359,20 @@ sucursal recordada).
 
 ## Etapa 10. POS: cerrar caja y movimientos
 
-Estado: pendiente
+Estado: hecha (2026-11-13, `c7635b86f`+`3016b2d50`). Prueba manual aprobada por Horacio. PR #537 mergeado a `dev`; bump `v0.107.8` y tag publicados. Tests vuelta 3: `LISTO` (`reviews/stage-10-tests-3.md`: 5 tests nuevos y 2 ampliados sobre la revalidación al cambiar; diálogo de cierre 37/37, unitarios del área 33/33 archivos y 504 tests, `tsc` en 0). Antes: en tests (revisión de código 4: `LISTO`, `reviews/stage-10-code-review-4.md`). Antes: en revisión (corrección: hallazgo 1, bloqueante, de `reviews/stage-10-tests-2.md`: después de un error en un `NumberField` del cierre, corregir el valor no dejaba enviar. `noValidate` en el `<form>` del cierre y revalidación al cambiar un campo con error en `use-close-cash-shift.ts`; los 32 tests del diálogo pasan). Antes: en tests (corrección chica: hallazgo 2 de `reviews/stage-10-tests-1.md`, opción (b) de Horacio, el retiro sin tope en el campo. Revisión de código 3: `LISTO` (`reviews/stage-10-code-review-3.md`); falta que el tester ajuste el test que fijaba el recorte). Antes: lista para QA manual. Tests vuelta 1: `LISTO` (`reviews/stage-10-tests-1.md`: 90 tests nuevos; unitarios del área 33/33, dbtests de `cash-registers` 8/8, `tsc` en 0; 3 menores sin código de la app a corregir). Revisión de código 1: `CON OBSERVACIONES` (`reviews/stage-10-code-review-1.md`: 1 importante, el permiso para anular en el servidor, y 5 menores). Corrección de la revisión 1: los seis hallazgos, resueltos (ver `HALLAZGOS.md`). Revisión de código 2: `LISTO` (`reviews/stage-10-code-review-2.md`: los seis, verificados, y 2 menores nuevos, abiertos en `HALLAZGOS.md`). Las casillas están verificadas contra el código.
 
 **Depende de:** 4 y 9.
 
 **Objetivo:** cerrar el turno en pasos (con cierre ciego) y registrar ingresos y egresos desde el POS.
 
 **Tareas**
-- [ ] `features/cash-registers/components/pos/pos-cash-shift-panel.tsx` (`SheetDrawer`).
-- [ ] `features/cash-registers/components/pos/close-cash-shift-dialog.tsx` y sus pasos (`close-step-checklist.tsx`, `close-step-count.tsx`, `close-step-result.tsx`, `close-step-withdrawal.tsx`, `close-step-done.tsx`).
-- [ ] `features/cash-registers/components/pos/cash-movement-dialog.tsx`, con autocompletado de proveedor.
-- [ ] `features/cash-registers/components/cash-movement-list.tsx` (anulado tachado, "registrado al cierre", botón Anular con motivo).
-- [ ] `features/cash-registers/hooks/use-close-cash-shift.ts` (estado de los pasos; sin revelar para dueño y supervisor, Q1).
-- [ ] `messages/*.json`.
+- [x] `features/cash-registers/components/pos/pos-cash-shift-panel.tsx` (`SheetDrawer`). (Se abre con un clic en el badge de la barra; el estado de panel y diálogos vive en `PosCashShiftDialogsProvider`, ver "Lo que cambió al implementar" del spec.)
+- [x] `features/cash-registers/components/pos/close-cash-shift-dialog.tsx` y sus pasos (`close-step-checklist.tsx`, `close-step-count.tsx`, `close-step-result.tsx`, `close-step-withdrawal.tsx`, `close-step-done.tsx`).
+- [x] `features/cash-registers/components/pos/cash-movement-dialog.tsx`, con autocompletado de proveedor (`cash-supplier-name-field.tsx`).
+- [x] `features/cash-registers/components/cash-movement-list.tsx` (anulado tachado, "registrado al cierre", botón Anular con motivo en `void-cash-movement-dialog.tsx`).
+- [x] `features/cash-registers/hooks/use-close-cash-shift.ts` (estado de los pasos; sin revelar para dueño y supervisor, Q1).
+- [x] `messages/*.json`.
+- [x] Arreglo pendiente de la etapa 9 (`HALLAZGOS.md`, revisión 2, hallazgo 1), aprobado por Horacio: `requestOpenDialog` sin respuesta conocida no avisa "no tenés permiso", y `CASH_SHIFT_REQUIRED` pide abrir caja solo si la recarga falló o la venta sigue bloqueada.
 
 **Criterio de terminado:** el cierre ciego no muestra el esperado hasta contar (salvo a dueño y supervisores); el motivo
 se pide según la tolerancia; el retiro deja lo que queda en caja; MP verificado no se declara; los movimientos se cargan

@@ -16,7 +16,8 @@ import { prisma } from '@/lib/prisma';
  * Spec §4.7 "Anular". Lock order: store KEY SHARE → shift SHARE → movement
  * NO KEY UPDATE → (closed shift) adjustment [shift].
  *
- * - OPEN shift: "el cajero del turno (o dueño o supervisor)".
+ * - OPEN shift: "el cajero del turno (o dueño o supervisor)"; the cashier
+ *   also needs `canRecordMovements` (§7).
  * - CLOSED shift (stage 8a): only the owner or a supervisor. The movement is
  *   marked voided and a `MOVEMENT_VOIDED` adjustment in cash is written in the
  *   same transaction, with the opposite sign (voiding an expense raises the
@@ -52,8 +53,13 @@ export async function voidCashMovementService(input: VoidCashMovementInput, acto
 
     const closed = shift.status === 'CLOSED';
     const isCashier = shift.openedByUserId === actor.userId;
-    // A closed shift is the supervisor's: its own cashier no longer decides
-    if (closed ? !actor.isSupervisor : !isCashier && !actor.isOwner && !actor.isSupervisor) {
+    // A closed shift is the supervisor's: its own cashier no longer decides.
+    // On an open shift the cashier also needs "Registrar movimientos" (§7),
+    // the same permission `createCashMovementService` asks for.
+    const allowed = closed
+      ? actor.isSupervisor
+      : actor.isOwner || actor.isSupervisor || (isCashier && actor.canRecordMovements);
+    if (!allowed) {
       throw new Error(CASH_REGISTERS_ERROR_MESSAGES.FORBIDDEN);
     }
 

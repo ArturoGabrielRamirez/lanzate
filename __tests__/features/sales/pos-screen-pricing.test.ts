@@ -74,21 +74,21 @@ describe('estimatePosCartTotals', () => {
 
 describe('resolvePosOrderErrorAction', () => {
   it('refreshes prices for PROMO_ENDED and PRICES_CHANGED', () => {
-    expect(resolvePosOrderErrorAction(ORDER_ERROR_MESSAGES.PROMO_ENDED)).toEqual({ refreshPricing: true, reloadPaymentMethods: false })
-    expect(resolvePosOrderErrorAction(ORDER_ERROR_MESSAGES.PRICES_CHANGED)).toEqual({ refreshPricing: true, reloadPaymentMethods: false })
+    expect(resolvePosOrderErrorAction(ORDER_ERROR_MESSAGES.PROMO_ENDED)).toEqual({ refreshPricing: true, reloadPaymentMethods: false, reloadCashShift: false, openCashShift: false })
+    expect(resolvePosOrderErrorAction(ORDER_ERROR_MESSAGES.PRICES_CHANGED)).toEqual({ refreshPricing: true, reloadPaymentMethods: false, reloadCashShift: false, openCashShift: false })
   })
 
   it('reloads payment methods when a method is not enabled', () => {
-    expect(resolvePosOrderErrorAction(ORDER_ERROR_MESSAGES.PAYMENT_METHOD_NOT_ENABLED)).toEqual({ refreshPricing: false, reloadPaymentMethods: true })
-    expect(resolvePosOrderErrorAction(ORDER_ERROR_MESSAGES.MULTIPLE_PAYMENTS_NOT_ENABLED)).toEqual({ refreshPricing: false, reloadPaymentMethods: true })
+    expect(resolvePosOrderErrorAction(ORDER_ERROR_MESSAGES.PAYMENT_METHOD_NOT_ENABLED)).toEqual({ refreshPricing: false, reloadPaymentMethods: true, reloadCashShift: false, openCashShift: false })
+    expect(resolvePosOrderErrorAction(ORDER_ERROR_MESSAGES.MULTIPLE_PAYMENTS_NOT_ENABLED)).toEqual({ refreshPricing: false, reloadPaymentMethods: true, reloadCashShift: false, openCashShift: false })
   })
 
   it('reloads payment methods when the surcharge changed (M22)', () => {
-    expect(resolvePosOrderErrorAction(ORDER_ERROR_MESSAGES.SURCHARGE_CHANGED)).toEqual({ refreshPricing: false, reloadPaymentMethods: true })
+    expect(resolvePosOrderErrorAction(ORDER_ERROR_MESSAGES.SURCHARGE_CHANGED)).toEqual({ refreshPricing: false, reloadPaymentMethods: true, reloadCashShift: false, openCashShift: false })
   })
 
   it('does nothing special for other errors', () => {
-    expect(resolvePosOrderErrorAction('errors.order.notFound')).toEqual({ refreshPricing: false, reloadPaymentMethods: false })
+    expect(resolvePosOrderErrorAction('errors.order.notFound')).toEqual({ refreshPricing: false, reloadPaymentMethods: false, reloadCashShift: false, openCashShift: false })
   })
 })
 

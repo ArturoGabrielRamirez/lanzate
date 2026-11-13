@@ -15,6 +15,8 @@
  *   (nada se cancela), sin turno (nada se cancela), la seña que se queda.
  * - Anular un movimiento de un turno cerrado: el cajero no (FORBIDDEN), un
  *   supervisor sí (ajuste `MOVEMENT_VOIDED` con el signo contrario).
+ * - Anular con el turno abierto (etapa 10): el cajero del turno necesita
+ *   "Registrar movimientos"; el dueño y un supervisor, no; otro cajero, nunca.
  * - "Sin cajas" y tienda fuera de la bandera: todo como antes, sin `cashSource`
  *   ni ajustes.
  * - Carrera: cambiar el método de un pago y cerrar su turno a la vez.
@@ -770,6 +772,104 @@ describe('anular un movimiento de un turno cerrado', () => {
     expect((await prisma.cashMovement.findUniqueOrThrow({ where: { id: income.id } })).voidedAt).not.toBeNull();
     expect((await prisma.cashMovement.findUniqueOrThrow({ where: { id: expense.id } })).voidedAt).toBeNull();
     expect(await adjustmentsOf(shift.shiftId)).toHaveLength(0);
+  });
+});
+
+describe('anular un movimiento: permiso "Registrar movimientos" (etapa 10, hallazgo 1 de stage-10-code-review-1)', () => {
+  /** A cashier's actor as the action builds it, with or without "Registrar movimientos". */
+  const actorOf = (userId: string, { supervisor = false, canRecordMovements = true } = {}): CashShiftActor => ({
+    userId,
+    isOwner: false,
+    canOperate: true,
+    canRecordMovements,
+    isSupervisor: supervisor,
+  });
+
+  async function openShiftWith(count: number) {
+    await closeAllShifts();
+    await setMode('OPTIONAL');
+    const shift = await openShift(register1Id, employeeIds.cashier);
+    const movements = [];
+    for (let index = 0; index < count; index += 1) {
+      movements.push(
+        await createCashMovementService(
+          { shiftId: shift.shiftId, storeId: STORE_ID, type: CashMovementType.INCOME, category: CashMovementCategory.CHANGE_FUND, amount: 100 + index, reason: `Ingreso ${index}` },
+          // Loaded by the supervisor: what a cashier without the permission must not be able to undo
+          actorOf(employeeIds.supervisor, { supervisor: true }),
+        ),
+      );
+    }
+    return { shift, movements };
+  }
+
+  const voidedAt = async (movementId: string) => (await prisma.cashMovement.findUniqueOrThrow({ where: { id: movementId } })).voidedAt;
+
+  it('turno abierto, el cajero del turno sin el permiso: FORBIDDEN y no se escribe nada', async () => {
+    const { shift, movements } = await openShiftWith(1);
+
+    const error = await errorOf(
+      voidCashMovementService({ movementId: movements[0].id, storeId: STORE_ID, shiftId: shift.shiftId, reason: 'Error' }, actorOf(employeeIds.cashier, { canRecordMovements: false })),
+    );
+
+    expect(error).toBe(CASH_REGISTERS_ERROR_MESSAGES.FORBIDDEN);
+    expect(await voidedAt(movements[0].id)).toBeNull();
+    expect(await adjustmentsOf(shift.shiftId)).toHaveLength(0);
+  });
+
+  it('turno abierto: el cajero con el permiso, el dueño y un supervisor sin el permiso anulan, sin ajustes', async () => {
+    const { shift, movements } = await openShiftWith(3);
+    const voiders: CashShiftActor[] = [
+      actorOf(employeeIds.cashier),
+      { userId: ownerId, ...ownerCash },
+      actorOf(employeeIds.supervisor, { supervisor: true, canRecordMovements: false }),
+    ];
+
+    for (const [index, actor] of voiders.entries()) {
+      const error = await errorOf(
+        voidCashMovementService({ movementId: movements[index].id, storeId: STORE_ID, shiftId: shift.shiftId, reason: 'Error' }, actor),
+      );
+      expect(error).toBeNull();
+      const row = await prisma.cashMovement.findUniqueOrThrow({ where: { id: movements[index].id } });
+      expect(row.voidedAt).not.toBeNull();
+      expect(row.voidedByUserId).toBe(actor.userId);
+    }
+    expect(await adjustmentsOf(shift.shiftId)).toHaveLength(0);
+  });
+
+  it('turno abierto, otro cajero con el permiso que no supervisa: FORBIDDEN', async () => {
+    const { shift, movements } = await openShiftWith(1);
+
+    const error = await errorOf(
+      voidCashMovementService({ movementId: movements[0].id, storeId: STORE_ID, shiftId: shift.shiftId, reason: 'Error' }, actorOf(employeeIds.other)),
+    );
+
+    expect(error).toBe(CASH_REGISTERS_ERROR_MESSAGES.FORBIDDEN);
+    expect(await voidedAt(movements[0].id)).toBeNull();
+  });
+
+  it('turno cerrado: un supervisor sin el permiso anula con ajuste MOVEMENT_VOIDED; el cajero del turno (con el permiso) no', async () => {
+    const { shift, movements } = await openShiftWith(2);
+    await closeShift(shift.shiftId, 201);
+
+    const cashierError = await errorOf(
+      voidCashMovementService({ movementId: movements[0].id, storeId: STORE_ID, shiftId: shift.shiftId, reason: 'Error' }, actorOf(employeeIds.cashier)),
+    );
+    expect(cashierError).toBe(CASH_REGISTERS_ERROR_MESSAGES.FORBIDDEN);
+    expect(await voidedAt(movements[0].id)).toBeNull();
+
+    const supervisorError = await errorOf(
+      voidCashMovementService(
+        { movementId: movements[1].id, storeId: STORE_ID, shiftId: shift.shiftId, reason: 'Cambio duplicado' },
+        actorOf(employeeIds.supervisor, { supervisor: true, canRecordMovements: false }),
+      ),
+    );
+    expect(supervisorError).toBeNull();
+    expect(await voidedAt(movements[1].id)).not.toBeNull();
+    const adjustments = await adjustmentsOf(shift.shiftId);
+    expect(adjustments).toHaveLength(1);
+    expect(adjustments[0]).toMatchObject({ kind: 'MOVEMENT_VOIDED', method: 'CASH', cashMovementId: movements[1].id, actorUserId: employeeIds.supervisor });
+    // Voiding an income lowers the expected: the opposite sign
+    expect(adjustments[0].amount.toNumber()).toBe(-101);
   });
 });
 

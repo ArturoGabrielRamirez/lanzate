@@ -81,3 +81,59 @@ describe('applyBlindVisibility — blindClose on, a cashier (not owner, not supe
     expect(visible.branch).toEqual({ id: 'branch-1', name: 'Sucursal Centro' });
   });
 });
+
+describe('applyBlindVisibility — paidMethods (stage 10, Horacio\'s decision (b))', () => {
+  function withMethods(): CashShiftSummary {
+    return {
+      ...summary(),
+      expected: {
+        cash: 1500,
+        otherMethods: [
+          { method: 'CARD', customKey: null, methodLabel: null, mpVerified: false, expected: 800 },
+          { method: 'MERCADOPAGO', customKey: null, methodLabel: null, mpVerified: true, expected: 300 },
+          { method: 'OTHER', customKey: 'qr-banco', methodLabel: 'QR Banco', mpVerified: false, expected: 120 },
+        ],
+      },
+      collectedByMethod: [
+        { method: 'CARD', customKey: null, methodLabel: null, mpVerified: false, collected: 800, refunded: 0 },
+      ],
+    };
+  }
+
+  it('a blind cashier gets each non-cash method with exactly method, customKey, label and mpVerified — no amount at all', () => {
+    const visible = applyBlindVisibility(withMethods(), { blindClose: true, viewerIsOwnerOrSupervisor: false });
+
+    expect(visible.paidMethods).toEqual([
+      { method: 'CARD', customKey: null, methodLabel: null, mpVerified: false },
+      { method: 'MERCADOPAGO', customKey: null, methodLabel: null, mpVerified: true },
+      { method: 'OTHER', customKey: 'qr-banco', methodLabel: 'QR Banco', mpVerified: false },
+    ]);
+    for (const line of visible.paidMethods ?? []) {
+      expect(Object.keys(line).sort()).toEqual(['customKey', 'method', 'methodLabel', 'mpVerified']);
+      expect('expected' in line).toBe(false);
+      expect('collected' in line).toBe(false);
+      expect('refunded' in line).toBe(false);
+    }
+    // No amount of the methods anywhere in what is sent
+    expect(JSON.stringify(visible)).not.toContain('800');
+    expect(JSON.stringify(visible)).not.toContain('"expected"');
+  });
+
+  it('a blind cashier with only cash collected gets an empty list', () => {
+    const visible = applyBlindVisibility(summary(), { blindClose: true, viewerIsOwnerOrSupervisor: false });
+
+    expect(visible.paidMethods).toEqual([]);
+  });
+
+  it('without a blind close, or for whoever supervises, there is no paidMethods and everything arrives', () => {
+    for (const options of [
+      { blindClose: false, viewerIsOwnerOrSupervisor: false },
+      { blindClose: true, viewerIsOwnerOrSupervisor: true },
+    ]) {
+      const visible = applyBlindVisibility(withMethods(), options);
+      expect('paidMethods' in visible).toBe(false);
+      expect(visible.expected?.otherMethods).toHaveLength(3);
+      expect(visible.collectedByMethod).toHaveLength(1);
+    }
+  });
+});

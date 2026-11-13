@@ -3,6 +3,7 @@
 import { ClipboardList, Maximize2, Minimize2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
+import { PosCashShiftBar } from '@/features/cash-registers/components/pos/pos-cash-shift-bar'
 import { Button } from '@/features/global/components/button/button'
 import { ShortcutsToggle } from '@/features/global/components/keyboard-shortcuts'
 import { ShortcutsHeaderBar } from '@/features/global/components/keyboard-shortcuts/shortcuts-header-bar'
@@ -20,6 +21,7 @@ export function PosHeader({ isFullscreen, onToggleFullscreen, onOpenLastOrders }
         <PosStoreSelector />
         <PosBranchSelector />
         <PosSaleNumber />
+        <PosCashShiftBar />
       </div>
 
       <div className="flex items-center gap-3 shrink-0">

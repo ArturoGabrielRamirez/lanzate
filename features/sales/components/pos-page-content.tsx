@@ -6,6 +6,17 @@ import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 
+import { CashMovementDialog } from '@/features/cash-registers/components/pos/cash-movement-dialog'
+import { CloseCashShiftDialog } from '@/features/cash-registers/components/pos/close-cash-shift-dialog'
+import { OpenCashShiftDialog } from '@/features/cash-registers/components/pos/open-cash-shift-dialog'
+import { PosCashShiftBar } from '@/features/cash-registers/components/pos/pos-cash-shift-bar'
+import { PosCashShiftPanel } from '@/features/cash-registers/components/pos/pos-cash-shift-panel'
+import { PosCashShiftRequiredState } from '@/features/cash-registers/components/pos/pos-cash-shift-required-state'
+import { PosCashShiftProvider } from '@/features/cash-registers/context/pos-cash-shift-context'
+import { usePosCashShift } from '@/features/cash-registers/hooks/use-pos-cash-shift'
+import { usePosCashShiftDialogs } from '@/features/cash-registers/hooks/use-pos-cash-shift-dialogs'
+import type { OpenCashShiftResult } from '@/features/cash-registers/types/cash-registers.types'
+import { isCashRegistersAvailable } from '@/features/cash-registers/utils/is-cash-registers-available'
 import { Button } from '@/features/global/components/button/button'
 import { Container } from '@/features/global/components/container'
 import { ConfirmDialog } from '@/features/global/components/dialog/confirm-dialog'
@@ -35,6 +46,7 @@ import { PosTopProducts } from '@/features/sales/components/pos-top-products'
 import { useFullscreen } from '@/features/sales/hooks/use-fullscreen'
 import { useOfflineOrderSync } from '@/features/sales/hooks/use-offline-order-sync'
 import { usePosBarcodeHandler } from '@/features/sales/hooks/use-pos-barcode-handler'
+import { usePosBranchesState } from '@/features/sales/hooks/use-pos-branches'
 import { usePosCart } from '@/features/sales/hooks/use-pos-cart'
 import { usePosCartPricing } from '@/features/sales/hooks/use-pos-cart-pricing'
 import { usePosProductSearch } from '@/features/sales/hooks/use-pos-product-search'
@@ -44,6 +56,8 @@ import { useSelectedBranch } from '@/features/sales/hooks/use-selected-branch'
 import { useSelectedStore } from '@/features/sales/hooks/use-selected-store'
 import type { PosStore, PosVariantResult } from '@/features/sales/types'
 import type { PosCheckoutFormState } from '@/features/sales/types/checkout-form.types'
+import { getQueueOwnerId } from '@/features/sales/utils/get-queue-owner-id'
+import { rememberPosBranchId } from '@/features/sales/utils/pos-branch-memory'
 import { resolveBranchFulfillmentOptions } from '@/features/sales/utils/resolve-branch-fulfillment-options'
 import { resyncSinglePaymentRow } from '@/features/sales/utils/resolve-pos-order-error'
 import { useIsMobile } from '@/features/shadcn/hooks/use-mobile'
@@ -52,16 +66,36 @@ import { getStoreCheckoutSettingsAction } from '@/features/stores/actions/get-st
 import type { CheckoutSettingsRow } from '@/features/stores/types/checkout-settings.types'
 import { useRouter } from '@/i18n/navigation'
 
-function PosPageContentBody() {
+function PosPageContentInner() {
 
   const router = useRouter()
   const t = useTranslations('store.sales.pos')
   const { isFullscreen, toggle: toggleFullscreen } = useFullscreen()
   const isMobile = useIsMobile()
   const { selectedStore, setSelectedStore } = useSelectedStore()
-  const { selectedBranch } = useSelectedBranch()
+  const { selectedBranch, setSelectedBranch } = useSelectedBranch()
+  const {
+    isSaleBlocked,
+    isOpenDialogOpen: isOpenCashShiftDialogOpen,
+    setOpenDialogOpen: setOpenCashShiftDialogOpen,
+    requestOpenDialog: requestOpenCashShiftDialog,
+    refresh: refreshCashShift,
+    shift: cashShift,
+  } = usePosCashShift()
+  const {
+    isCloseDialogOpen: isCloseCashShiftDialogOpen,
+    closeCloseDialog: closeCloseCashShiftDialog,
+    movementDialogType: cashMovementDialogType,
+    closeMovementDialog: closeCashMovementDialog,
+  } = usePosCashShiftDialogs()
   const { isOpen: isCheckoutOpen, openDialog, setValues, values: checkoutValues } = usePosCheckoutContext()
   const storeId = selectedStore?.id
+  // Branches for the open-shift dialog; not loaded outside the cash registers flag
+  const {
+    branches: cashBranches,
+    status: cashBranchesStatus,
+    reload: reloadCashBranches,
+  } = usePosBranchesState(storeId && isCashRegistersAvailable(storeId) ? storeId : undefined)
   const subdomain = selectedStore?.subdomain ?? ''
   const branchId = selectedBranch?.id
   const taxRate = selectedStore?.taxRate ?? 0
@@ -105,6 +139,7 @@ function PosPageContentBody() {
   const { isScanning, handleScan, scanInputRef } = usePosBarcodeHandler({
     storeId,
     isCheckoutOpen,
+    isSaleBlocked,
     setCartItems,
     setQuery,
   })
@@ -219,6 +254,12 @@ function PosPageContentBody() {
   const handleCheckout = useCallback(() => {
     if (!storeId || !branchId) return
     if (cartItems.length === 0) return
+    // "Obligatorio" without a shift: the server would reject the sale — open the register first
+    // (only with "Operar caja"; anyone else is told why)
+    if (isSaleBlocked) {
+      requestOpenCashShiftDialog()
+      return
+    }
     // Prefill with the order total the server will charge (products after campaigns + tax + shipping)
     const total = pricing.totals.total
     // Preserve the payment method the user already selected; only default to CASH on first open
@@ -235,7 +276,17 @@ function PosPageContentBody() {
     void pricing.refresh().then((fresh) => {
       if (fresh) setValues({ payments: resyncSinglePaymentRow(payments, total, fresh.totals.total) })
     })
-  }, [cartItems, branchId, storeId, selectedStore, effectiveFulfillmentType, pricing, setValues, openDialog, checkoutValues.payments])
+  }, [cartItems, branchId, storeId, selectedStore, effectiveFulfillmentType, pricing, setValues, openDialog, checkoutValues.payments, isSaleBlocked, requestOpenCashShiftDialog])
+
+  // A shift was just opened: sell from its branch (and remember it), then reload the shift
+  const handleCashShiftOpened = useCallback((result: OpenCashShiftResult) => {
+    const shiftBranch = cashBranches.find((b) => b.id === result.branchId)
+    if (shiftBranch) setSelectedBranch(shiftBranch)
+    if (storeId) {
+      void getQueueOwnerId().then((ownerId) => rememberPosBranchId(ownerId, storeId, result.branchId))
+    }
+    void refreshCashShift()
+  }, [cashBranches, setSelectedBranch, storeId, refreshCashShift])
 
   useKeyboardShortcuts({
     isInPos: true,
@@ -354,6 +405,7 @@ function PosPageContentBody() {
       <PosStoreSelector />
       <PosBranchSelector />
       <PosSaleNumber />
+      <PosCashShiftBar />
     </>
   ) : null
   const blueprintRev = showBlueprintBar ? (
@@ -382,106 +434,110 @@ function PosPageContentBody() {
           onOpenLastOrders={isMobile ? () => setLastOrdersOpen(true) : undefined}
         />
       )}
-      <div className="grid grid-cols-1 flex-1 min-h-0 lg:grid-cols-[minmax(0,1fr)_420px]">
-        <div className="hidden lg:flex flex-col gap-4 min-h-0 lg:max-h-[calc(100dvh-8rem)]">
-          <div className="flex-1 min-h-0 flex flex-col">
-            <PosSearchResults
-              query={query}
-              onChange={setQuery}
-              onScan={() => setScanOpen(true)}
-              results={variantResults}
-              isPending={isPending}
-              onAddToCart={handleAddToCart}
-              onClearSearch={() => setQuery('')}
-              selectedIndex={selectedSearchIndex}
-              onSelectIndex={setSelectedSearchIndex}
-            />
-          </div>
-          <div className="grid grid-cols-2 shrink-0 border-t border-border">
-            <PosTopProducts storeId={storeId ?? ''} subdomain={subdomain} onProductClick={setQuery} />
-            <PosLastOrders storeId={storeId ?? ''} subdomain={subdomain} onViewMore={() => setLastOrdersOpen(true)} />
-          </div>
-        </div>
-
-        <div className="relative flex flex-col gap-4 min-h-0 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-8rem)]">
-          {/*
-            Mobile only (lg:hidden — the lg+ left column covers search there).
-            Idle/empty: a normal in-flow panel capped to 40dvh, stacked above
-            the cart, so the search bar is always reachable. Once there's an
-            active query, it switches to a focused overlay on top of the cart.
-          */}
-          <div
-            className={cn(
-              'flex flex-col lg:hidden',
-              query.length > 0
-                ? 'absolute inset-0 z-10 rounded-md bg-background/85 backdrop-blur-md'
-                : 'shrink-0 max-h-[40dvh]',
-            )}
-          >
-            <PosSearchResults
-              query={query}
-              onChange={setQuery}
-              onScan={() => setScanOpen(true)}
-              results={variantResults}
-              isPending={isPending}
-              onAddToCart={handleAddToCart}
-              onClearSearch={() => setQuery('')}
-              selectedIndex={selectedSearchIndex}
-              onSelectIndex={setSelectedSearchIndex}
-            />
-          </div>
-          <div className="flex-1 min-h-0 flex">
-            <IndustrialCard
-              tag={
-                <span className="inline-flex items-center gap-1.5">
-                  <ShoppingCart size={14} />
-                  {t('currentOrderTitle')}
-                </span>
-              }
-              rev={
-                <span className="inline-flex items-center gap-2">
-                  {nextSaleNumber != null && (
-                    <span className="tabular-nums">
-                      #{String(nextSaleNumber).padStart(4, '0')}
-                    </span>
-                  )}
-                  {isScanning && <Spinner size="xs" />}
-                </span>
-              }
-              className="flex-1 min-h-0"
-              contentClassName="gap-2 p-3 overflow-y-auto"
-            >
-              <div className='grow'>
-                {cartItems.length === 0 ? (
-                  <PosEmptyState />
-                ) : (
-                  <PosCartItems
-                    cartItems={cartItems}
-                    selectedIndex={selectedCartItemIndex}
-                    onSelectIndex={setSelectedCartItemIndex}
-                    onIncrease={handleIncrease}
-                    onDecrease={handleDecrease}
-                    onRemove={handleRemove}
-                    showProductCost={selectedStore?.showProductCost}
-                  />
-                )}
-              </div>
-              <PosScanFab onScan={handleScan} open={scanOpen} onOpenChange={setScanOpen} />
-              <PosCheckoutFooter
-                cartItems={cartItems}
-                taxRate={taxRate}
-                fulfillmentType={effectiveFulfillmentType}
-                totals={pricing.totals}
-                isEstimated={pricing.isEstimated}
-                minimumOrderAmount={checkoutSettings?.minimumOrderAmount ?? null}
-                onFulfillmentToggle={() => setFulfillmentType((p) => p === 'PICKUP' ? 'DELIVERY' : 'PICKUP')}
-                onCheckout={handleCheckout}
-                onToolbarAction={handleToolbarAction}
+      {isSaleBlocked ? (
+        <PosCashShiftRequiredState />
+      ) : (
+        <div className="grid grid-cols-1 flex-1 min-h-0 lg:grid-cols-[minmax(0,1fr)_420px]">
+          <div className="hidden lg:flex flex-col gap-4 min-h-0 lg:max-h-[calc(100dvh-8rem)]">
+            <div className="flex-1 min-h-0 flex flex-col">
+              <PosSearchResults
+                query={query}
+                onChange={setQuery}
+                onScan={() => setScanOpen(true)}
+                results={variantResults}
+                isPending={isPending}
+                onAddToCart={handleAddToCart}
+                onClearSearch={() => setQuery('')}
+                selectedIndex={selectedSearchIndex}
+                onSelectIndex={setSelectedSearchIndex}
               />
-            </IndustrialCard>
+            </div>
+            <div className="grid grid-cols-2 shrink-0 border-t border-border">
+              <PosTopProducts storeId={storeId ?? ''} subdomain={subdomain} onProductClick={setQuery} />
+              <PosLastOrders storeId={storeId ?? ''} subdomain={subdomain} onViewMore={() => setLastOrdersOpen(true)} />
+            </div>
+          </div>
+
+          <div className="relative flex flex-col gap-4 min-h-0 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-8rem)]">
+            {/*
+              Mobile only (lg:hidden — the lg+ left column covers search there).
+              Idle/empty: a normal in-flow panel capped to 40dvh, stacked above
+              the cart, so the search bar is always reachable. Once there's an
+              active query, it switches to a focused overlay on top of the cart.
+            */}
+            <div
+              className={cn(
+                'flex flex-col lg:hidden',
+                query.length > 0
+                  ? 'absolute inset-0 z-10 rounded-md bg-background/85 backdrop-blur-md'
+                  : 'shrink-0 max-h-[40dvh]',
+              )}
+            >
+              <PosSearchResults
+                query={query}
+                onChange={setQuery}
+                onScan={() => setScanOpen(true)}
+                results={variantResults}
+                isPending={isPending}
+                onAddToCart={handleAddToCart}
+                onClearSearch={() => setQuery('')}
+                selectedIndex={selectedSearchIndex}
+                onSelectIndex={setSelectedSearchIndex}
+              />
+            </div>
+            <div className="flex-1 min-h-0 flex">
+              <IndustrialCard
+                tag={
+                  <span className="inline-flex items-center gap-1.5">
+                    <ShoppingCart size={14} />
+                    {t('currentOrderTitle')}
+                  </span>
+                }
+                rev={
+                  <span className="inline-flex items-center gap-2">
+                    {nextSaleNumber != null && (
+                      <span className="tabular-nums">
+                        #{String(nextSaleNumber).padStart(4, '0')}
+                      </span>
+                    )}
+                    {isScanning && <Spinner size="xs" />}
+                  </span>
+                }
+                className="flex-1 min-h-0"
+                contentClassName="gap-2 p-3 overflow-y-auto"
+              >
+                <div className='grow'>
+                  {cartItems.length === 0 ? (
+                    <PosEmptyState />
+                  ) : (
+                    <PosCartItems
+                      cartItems={cartItems}
+                      selectedIndex={selectedCartItemIndex}
+                      onSelectIndex={setSelectedCartItemIndex}
+                      onIncrease={handleIncrease}
+                      onDecrease={handleDecrease}
+                      onRemove={handleRemove}
+                      showProductCost={selectedStore?.showProductCost}
+                    />
+                  )}
+                </div>
+                <PosScanFab onScan={handleScan} open={scanOpen} onOpenChange={setScanOpen} />
+                <PosCheckoutFooter
+                  cartItems={cartItems}
+                  taxRate={taxRate}
+                  fulfillmentType={effectiveFulfillmentType}
+                  totals={pricing.totals}
+                  isEstimated={pricing.isEstimated}
+                  minimumOrderAmount={checkoutSettings?.minimumOrderAmount ?? null}
+                  onFulfillmentToggle={() => setFulfillmentType((p) => p === 'PICKUP' ? 'DELIVERY' : 'PICKUP')}
+                  onCheckout={handleCheckout}
+                  onToolbarAction={handleToolbarAction}
+                />
+              </IndustrialCard>
+            </div>
           </div>
         </div>
-      </div>
+      )}
     </div>
   )
 
@@ -517,6 +573,38 @@ function PosPageContentBody() {
         onClearCart={() => setCartItems([])}
       />
 
+      {isOpenCashShiftDialogOpen && storeId && (
+        <OpenCashShiftDialog
+          storeId={storeId}
+          branches={cashBranches}
+          branchesStatus={cashBranchesStatus}
+          onRetryBranches={reloadCashBranches}
+          defaultBranchId={branchId ?? null}
+          onOpenChange={setOpenCashShiftDialogOpen}
+          onOpened={handleCashShiftOpened}
+        />
+      )}
+
+      {/* Shift panel, close and movement dialogs (stage 10): once here, not in the bar that remounts */}
+      <PosCashShiftPanel />
+
+      {isCloseCashShiftDialogOpen && storeId && (
+        <CloseCashShiftDialog
+          storeId={storeId}
+          onOpenChange={(open) => { if (!open) closeCloseCashShiftDialog() }}
+        />
+      )}
+
+      {cashMovementDialogType && cashShift && storeId && (
+        <CashMovementDialog
+          storeId={storeId}
+          shiftId={cashShift.shiftId}
+          initialType={cashMovementDialogType}
+          onOpenChange={(open) => { if (!open) closeCashMovementDialog() }}
+          onDone={() => void refreshCashShift()}
+        />
+      )}
+
       <PosOfflineQueueDrawer
         queue={offlineQueue}
         storeId={storeId ?? null}
@@ -545,6 +633,21 @@ function PosPageContentBody() {
         }}
       />
     </div>
+  )
+}
+
+/**
+ * The POS screen with its cash shift (cash registers §6.1): the provider is
+ * mounted once here, above every piece that reads it — the bar and the
+ * branch selector remount between the blueprint bar and `PosHeader`, the
+ * shift does not.
+ */
+function PosPageContentBody() {
+  const { selectedStore } = useSelectedStore()
+  return (
+    <PosCashShiftProvider storeId={selectedStore?.id}>
+      <PosPageContentInner />
+    </PosCashShiftProvider>
   )
 }
 

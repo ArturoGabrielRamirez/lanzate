@@ -42,6 +42,18 @@ export const CASH_MOVEMENT_CATEGORIES_BY_TYPE: CashMovementCategoriesByType = {
 };
 
 /**
+ * What a person can pick in the POS movement dialog (stage 10): every category
+ * of the type but CLOSING_WITHDRAWAL, which only a close writes (spec §4.7).
+ */
+export const RECORDABLE_MOVEMENT_CATEGORIES_BY_TYPE: CashMovementCategoriesByType = {
+  EXPENSE: CASH_MOVEMENT_CATEGORIES_BY_TYPE.EXPENSE.filter((category) => category !== 'CLOSING_WITHDRAWAL'),
+  INCOME: CASH_MOVEMENT_CATEGORIES_BY_TYPE.INCOME,
+};
+
+/** The categories that ask for the supplier's name (spec §4.7). */
+export const SUPPLIER_MOVEMENT_CATEGORIES: readonly CashMovementCategory[] = ['SUPPLIER_PAYMENT', 'SUPPLIER_REFUND'];
+
+/**
  * How each category counts in the balance "resultado" (P4 (a), spec §4.14):
  * store expenses, salary advances and "Otro" subtract, from a drawer or
  * outside one; supplier payments are already in the cost of goods sold;
