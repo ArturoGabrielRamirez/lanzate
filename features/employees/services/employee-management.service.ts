@@ -19,7 +19,7 @@ import { CashShiftCloseKind } from '@prisma/client';
 import React from 'react';
 
 import { lockStoreEmployeeForCashData, lockStoreForCashData } from '@/features/cash-registers/data/cash-locks.data';
-import { getOpenCashShiftIdOfUserData } from '@/features/cash-registers/data/close-cash-shift.data';
+import { getOpenCashShiftIdOfUserData } from '@/features/cash-registers/data/get-open-cash-shift-id-of-user.data';
 import { autoCloseCashShiftService } from '@/features/cash-registers/services/auto-close-cash-shift.service';
 import { notifyCashEvent } from '@/features/cash-registers/services/notify-cash-event.service';
 import type { AutoClosedShiftOfEmployee } from '@/features/cash-registers/types/cash-registers.types';
