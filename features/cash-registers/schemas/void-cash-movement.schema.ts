@@ -9,3 +9,6 @@ export const voidCashMovementSchema = yup.object({
 });
 
 export type VoidCashMovementSchemaInput = yup.InferType<typeof voidCashMovementSchema>;
+
+/** The void dialog's own field (stage 10): the dialog adds `movementId` when it calls the action. */
+export const voidCashMovementFormSchema = voidCashMovementSchema.pick(['reason']);

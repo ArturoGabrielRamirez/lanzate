@@ -304,6 +304,20 @@ describe('PosCashShiftProvider', () => {
     expect(toastErrors).toEqual([])
   })
 
+  it('requestOpenDialog with no answer known at all (first load failed, no fresh one) neither opens nor warns (stage 10)', async () => {
+    actionImpl = async () => fail()
+    const ctx = await renderProvider(FLAG_STORE)
+    await waitFor(() => expect(getMyCashShiftAction).toHaveBeenCalled())
+    await waitFor(() => expect(ctx.current?.status).toBe('unavailable'))
+    expect(ctx.current?.data).toBeNull()
+
+    act(() => { ctx.current?.requestOpenDialog() })
+    act(() => { ctx.current?.requestOpenDialog(null) })
+
+    expect(ctx.current?.isOpenDialogOpen).toBe(false)
+    expect(toastErrors).toEqual([])
+  })
+
   it('requestOpenDialog with a null fresh answer falls back to the rendered one', async () => {
     const ctx = await renderProvider(FLAG_STORE)
     await waitFor(() => expect(ctx.current?.status).toBe('ready'))

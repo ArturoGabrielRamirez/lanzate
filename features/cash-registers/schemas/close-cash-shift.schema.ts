@@ -61,3 +61,44 @@ export const closeCashShiftSchema = yup.object({
 });
 
 export type CloseCashShiftSchemaInput = yup.InferType<typeof closeCashShiftSchema>;
+
+/**
+ * The POS close dialog's own fields (stage 10, spec §6.1), checked step by
+ * step with `trigger`. The reason-past-tolerance check depends on the
+ * expected cash, which is not a form field: the dialog's hook checks it, and
+ * the server checks it again against the real expected. `mpVerified` lines
+ * are never declared, so their amount is ignored. The empty withdrawal is 0.
+ */
+export const closeCashShiftFormSchema = yup.object({
+  countedCash: yup
+    .number()
+    .transform((value) => (Number.isNaN(value) ? undefined : value))
+    .required('errors.required')
+    .min(0, CASH_REGISTERS_ERROR_MESSAGES.AMOUNT_INVALID)
+    .max(CASH_AMOUNT_MAX, CASH_REGISTERS_ERROR_MESSAGES.AMOUNT_INVALID)
+    .test('max-two-decimals', CASH_REGISTERS_ERROR_MESSAGES.AMOUNT_INVALID, hasAtMostTwoDecimals),
+  declared: yup.array(
+    yup.object({
+      amount: yup
+        .number()
+        .transform((value) => (Number.isNaN(value) ? undefined : value))
+        .nullable()
+        .min(0, CASH_REGISTERS_ERROR_MESSAGES.AMOUNT_INVALID)
+        .max(CASH_AMOUNT_MAX, CASH_REGISTERS_ERROR_MESSAGES.AMOUNT_INVALID)
+        .test('max-two-decimals', CASH_REGISTERS_ERROR_MESSAGES.AMOUNT_INVALID, (value) => hasAtMostTwoDecimals(value ?? undefined)),
+    }),
+  ),
+  differenceReason: yup.string().trim().max(500, CASH_REGISTERS_ERROR_MESSAGES.REASON_TOO_LONG).default(''),
+  withdrawal: yup
+    .number()
+    .transform((value) => (Number.isNaN(value) ? undefined : value))
+    .nullable()
+    .min(0, CASH_REGISTERS_ERROR_MESSAGES.AMOUNT_INVALID)
+    .max(CASH_AMOUNT_MAX, CASH_REGISTERS_ERROR_MESSAGES.AMOUNT_INVALID)
+    .test('max-two-decimals', CASH_REGISTERS_ERROR_MESSAGES.AMOUNT_INVALID, (value) => hasAtMostTwoDecimals(value ?? undefined))
+    .test('not-above-counted', CASH_REGISTERS_ERROR_MESSAGES.WITHDRAWAL_EXCEEDS_COUNT, function withdrawalNotAboveCounted(value) {
+      const countedCash = (this.parent as { countedCash?: number | null }).countedCash;
+      if (value == null || countedCash == null) return true;
+      return value <= countedCash;
+    }),
+});

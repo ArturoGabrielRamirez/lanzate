@@ -2031,6 +2031,7 @@
       "posBar": {
         "withShift": "{register} · desde {openedAt}",
         "shiftTooltip": "Turno abierto en {register} ({branch})",
+        "openPanel": "Ver el turno de {register}",
         "noShift": "Sin turno",
         "openRegister": "Abrir caja",
         "loadError": "No se pudo cargar la caja",
@@ -2062,6 +2063,128 @@
         "description": "Esta tienda pide un turno de caja abierto para vender.",
         "noPermission": "Esta tienda pide un turno de caja abierto para vender y no tenés permiso para abrir una caja. Pedíselo al dueño.",
         "openRegister": "Abrir caja"
+      },
+      "categories": {
+        "SUPPLIER_PAYMENT": "Pago a proveedor",
+        "STORE_EXPENSE": "Gastos del local",
+        "SALARY_ADVANCE": "Adelanto de sueldo",
+        "OWNER_WITHDRAWAL": "Retiro del dueño",
+        "CLOSING_WITHDRAWAL": "Retiro de cierre",
+        "OTHER_EXPENSE": "Otro egreso",
+        "CHANGE_FUND": "Ingreso de cambio",
+        "OWNER_CONTRIBUTION": "Aporte del dueño",
+        "SUPPLIER_REFUND": "Devolución de proveedor",
+        "OTHER_INCOME": "Otro ingreso"
+      },
+      "movementTypes": {
+        "INCOME": "Ingreso",
+        "EXPENSE": "Egreso"
+      },
+      "movementList": {
+        "aria": "Movimientos del turno",
+        "empty": "Todavía no hay movimientos en este turno.",
+        "voided": "Anulado",
+        "voidReason": "Anulado: {reason}",
+        "recordedAfterReveal": "Registrado al cierre",
+        "recordedAfterRevealTooltip": "Se cargó después de ver el esperado del cierre.",
+        "void": "Anular",
+        "voidAria": "Anular {category}"
+      },
+      "voidMovementDialog": {
+        "title": "Anular movimiento",
+        "description": "{category} de {amount}. Deja de contar en la caja y queda tachado, con el motivo.",
+        "reasonLabel": "Motivo",
+        "reasonPlaceholder": "Ej: lo cargué dos veces",
+        "submit": "Anular",
+        "done": "Movimiento anulado"
+      },
+      "movementDialog": {
+        "title": "Registrar movimiento",
+        "description": "Plata que entra o sale de la caja durante el turno, sin una venta.",
+        "typeLabel": "Tipo de movimiento",
+        "categoryLabel": "Categoría",
+        "categoryPlaceholder": "Elegí una categoría",
+        "amountLabel": "Monto",
+        "supplierLabel": "Proveedor",
+        "supplierPlaceholder": "Ej: Distribuidora Sur",
+        "supplierSuggestions": "Proveedores usados antes",
+        "reasonLabel": "Motivo",
+        "reasonPlaceholder": "Ej: compra de bolsas",
+        "submit": "Registrar",
+        "done": "Movimiento registrado"
+      },
+      "shiftPanel": {
+        "title": "Turno de caja",
+        "heading": "{register} · {branch}",
+        "openedAt": "Abierto desde {date}",
+        "refresh": "Actualizar",
+        "close": "Cerrar panel",
+        "noShift": "No tenés un turno abierto.",
+        "salesCount": "Ventas del turno",
+        "expectedCash": "Efectivo esperado",
+        "incomeTotal": "Ingresos",
+        "expenseTotal": "Egresos",
+        "movementsTitle": "Movimientos",
+        "pendingSupplierPaymentsTitle": "Pagos pendientes a proveedor",
+        "income": "Ingreso",
+        "expense": "Egreso",
+        "closeRegister": "Cerrar caja"
+      },
+      "closeShiftDialog": {
+        "title": "Cerrar caja",
+        "description": "{register} · {branch}. Paso {step} de {total}.",
+        "back": "Volver",
+        "next": "Siguiente",
+        "checklist": {
+          "question": "¿Registraste todos los pagos y gastos de este turno? Si falta alguno, cargalo antes de contar.",
+          "movementsTitle": "Movimientos del turno",
+          "income": "Ingreso",
+          "expense": "Egreso",
+          "pendingSupplierPaymentsTitle": "Pagos pendientes a proveedor",
+          "confirm": "Sí, contar la caja"
+        },
+        "count": {
+          "expectedLive": "Debería haber {amount} en efectivo.",
+          "expectedUnknown": "No se pudo leer el efectivo esperado.",
+          "blindHint": "Contá el efectivo de la caja. El esperado lo ves en el paso siguiente, después de contar.",
+          "countedLabel": "Efectivo contado",
+          "differenceNone": "Da exacto.",
+          "differenceLive": "Diferencia: {amount}",
+          "declaredTitle": "Otros medios de pago",
+          "declaredHint": "Opcional: lo que dice el posnet, el banco o el comprobante de cada uno.",
+          "mpVerified": "verificado por MP: {amount}",
+          "mpVerifiedBlind": "verificado por MP",
+          "mpUnverifiedLabel": "{method} (sin verificar)",
+          "declaredExpected": "Esperado: {amount}",
+          "reveal": "Ver diferencia"
+        },
+        "result": {
+          "expected": "Esperado",
+          "counted": "Contado",
+          "difference": "Diferencia",
+          "reasonLabel": "Motivo de la diferencia",
+          "reasonPlaceholder": "Ej: di mal un vuelto",
+          "reasonNotice": "La diferencia supera la tolerancia de {tolerance}: queda registrada y se avisa al dueño.",
+          "exact": "La caja da exacto.",
+          "withinTolerance": "La diferencia está dentro de la tolerancia de la tienda."
+        },
+        "withdrawal": {
+          "counted": "Contaste {amount}.",
+          "withdrawalLabel": "Cuánto retirás",
+          "withdrawalHint": "Lo que te llevás de la caja al cerrar. Dejalo en 0 para no retirar nada.",
+          "leftInRegister": "Quedan en la caja {amount}.",
+          "exceedsCount": "No podés retirar más de lo que contaste.",
+          "submit": "Cerrar caja"
+        },
+        "done": {
+          "title": "Turno cerrado en {register}",
+          "expected": "Esperado",
+          "counted": "Contado",
+          "difference": "Diferencia",
+          "withdrawal": "Retirado",
+          "leftInRegister": "Quedó en la caja",
+          "finish": "Listo"
+        }
       },
       "noBranches": "Esta tienda no tiene sucursales activas.",
       "noRegisters": "Esta sucursal no tiene cajas activas.",

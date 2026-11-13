@@ -416,9 +416,15 @@ export function PosCheckoutFormContent({
           // and open the register (reloaded too: the screen may still show a
           // shift a supervisor closed meanwhile). A changed shift that leaves
           // the POS without one takes that same path (§8: reload and ask to open).
+          // If the reload shows a shift already open (another tab), the
+          // checkout stays as it is and the next try carries that shift; if
+          // the reload failed, the register is asked for anyway.
           if (errorAction.openCashShift) {
-            closeDialog()
-            requestOpenCashShiftDialog(await refreshCashShift())
+            const freshShift = await refreshCashShift()
+            if (!freshShift || isCashShiftSaleBlocked(freshShift)) {
+              closeDialog()
+              requestOpenCashShiftDialog(freshShift)
+            }
           } else if (errorAction.reloadCashShift) {
             const freshShift = await refreshCashShift()
             if (isCashShiftSaleBlocked(freshShift)) {

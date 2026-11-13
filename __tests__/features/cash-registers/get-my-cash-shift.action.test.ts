@@ -17,6 +17,7 @@ const STORE_ID = 'cmva86xjc001hbsj6uowcj0t2' // inside the release flag (lo-de-m
 
 let isOwner = false
 let permissions: Record<string, boolean> = {}
+let closeTolerance = new Prisma.Decimal(0)
 
 mock.module('@/features/auth/utils', () => ({
   requireAuth: async () => ({ dbUser: { id: 'user-1', email: 'u@test.com' } }),
@@ -38,7 +39,7 @@ mock.module('@/features/cash-registers/data/get-cash-shift-summary.data', () => 
 mock.module('@/lib/prisma', () => ({
   prisma: {
     storeCashSettings: {
-      findUnique: async () => ({ mode: 'REQUIRED', closeTolerance: new Prisma.Decimal(0), blindClose: false, largeExpenseThreshold: null }),
+      findUnique: async () => ({ mode: 'REQUIRED', closeTolerance, blindClose: false, largeExpenseThreshold: null }),
     },
   },
 }))
@@ -48,6 +49,7 @@ const { getMyCashShiftAction } = await import('@/features/cash-registers/actions
 beforeEach(() => {
   isOwner = false
   permissions = {}
+  closeTolerance = new Prisma.Decimal(0)
 })
 
 describe('getMyCashShiftAction isOwner', () => {
@@ -68,5 +70,28 @@ describe('getMyCashShiftAction isOwner', () => {
   it('an employee without "Operar caja"', async () => {
     const result = await getMyCashShiftAction(STORE_ID)
     expect(result.payload).toMatchObject({ isOwner: false, canOperate: false, isSupervisor: false })
+  })
+})
+
+describe('getMyCashShiftAction: closeTolerance and canRecordMovements (stage 10)', () => {
+  it('sends the store tolerance as a number, also to an employee who does not supervise (it is not a sum)', async () => {
+    closeTolerance = new Prisma.Decimal(500)
+    permissions = { can_operate_cash_register: true }
+    const result = await getMyCashShiftAction(STORE_ID)
+    expect(result.payload?.settings.closeTolerance).toBe(500)
+    expect(typeof result.payload?.settings.closeTolerance).toBe('number')
+  })
+
+  it('canRecordMovements: true with "Registrar movimientos", false without it', async () => {
+    permissions = { can_operate_cash_register: true, can_record_cash_movements: true }
+    expect((await getMyCashShiftAction(STORE_ID)).payload?.canRecordMovements).toBe(true)
+
+    permissions = { can_operate_cash_register: true }
+    expect((await getMyCashShiftAction(STORE_ID)).payload?.canRecordMovements).toBe(false)
+  })
+
+  it('the owner always records movements', async () => {
+    isOwner = true
+    expect((await getMyCashShiftAction(STORE_ID)).payload?.canRecordMovements).toBe(true)
   })
 })

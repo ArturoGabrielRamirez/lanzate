@@ -296,3 +296,59 @@ describe('anular movimiento: orden de bloqueos — el hallazgo bloqueante correg
     expect(error).toBe(CASH_REGISTERS_ERROR_MESSAGES.MOVEMENT_ALREADY_VOIDED);
   });
 });
+
+describe('anular movimiento: permiso (etapa 10, hallazgo 1 de reviews/stage-10-code-review-1.md, §7)', () => {
+  const VOID_INPUT = { movementId: MOVEMENT_ID, storeId: STORE_ID, shiftId: SHIFT_ID, reason: 'Error' };
+  const CASHIER_NO_PERMISSION = { ...CASHIER_ACTOR, canRecordMovements: false };
+  const SUPERVISOR_NO_PERMISSION = { ...SUPERVISOR_ACTOR, canRecordMovements: false };
+
+  it('turno abierto, el cajero del turno sin "Registrar movimientos": FORBIDDEN y no escribe (ni update ni aviso)', async () => {
+    const error = await rejectionOf(voidCashMovementService(VOID_INPUT, CASHIER_NO_PERMISSION));
+
+    expect(error).toBe(CASH_REGISTERS_ERROR_MESSAGES.FORBIDDEN);
+    expect(calls).toEqual([LOCK_TIMEOUT, STORE_LOCK, SHIFT_SHARE_LOCK, MOVEMENT_LOCK]);
+    expect(notified).toEqual([]);
+  });
+
+  it('turno abierto, el cajero del turno con el permiso: anula', async () => {
+    const error = await rejectionOf(voidCashMovementService(VOID_INPUT, CASHIER_ACTOR));
+
+    expect(error).toBeNull();
+    expect(calls).toContain('cashMovement.update');
+  });
+
+  it('turno abierto, el dueño y un supervisor sin "Registrar movimientos": anulan, sin ajuste', async () => {
+    for (const actor of [{ ...OWNER_ACTOR, canRecordMovements: false }, SUPERVISOR_NO_PERMISSION]) {
+      calls = [];
+      const error = await rejectionOf(voidCashMovementService(VOID_INPUT, actor));
+      expect(error).toBeNull();
+      expect(calls).toContain('cashMovement.update');
+      expect(calls).not.toContain('cashShiftAdjustment.createMany');
+    }
+  });
+
+  it('turno abierto, otro cajero con el permiso que no supervisa: FORBIDDEN', async () => {
+    const error = await rejectionOf(voidCashMovementService(VOID_INPUT, OTHER_CASHIER_ACTOR));
+
+    expect(error).toBe(CASH_REGISTERS_ERROR_MESSAGES.FORBIDDEN);
+    expect(calls).not.toContain('cashMovement.update');
+  });
+
+  it('turno cerrado, un supervisor sin "Registrar movimientos": anula y escribe el ajuste MOVEMENT_VOIDED', async () => {
+    shiftRow = { status: 'CLOSED', openedByUserId: CASHIER_ID };
+
+    const error = await rejectionOf(voidCashMovementService(VOID_INPUT, SUPERVISOR_NO_PERMISSION));
+
+    expect(error).toBeNull();
+    expect(adjustmentRows()[0]).toMatchObject({ kind: 'MOVEMENT_VOIDED', method: 'CASH' });
+  });
+
+  it('turno cerrado, el cajero del turno con el permiso: FORBIDDEN', async () => {
+    shiftRow = { status: 'CLOSED', openedByUserId: CASHIER_ID };
+
+    const error = await rejectionOf(voidCashMovementService(VOID_INPUT, CASHIER_ACTOR));
+
+    expect(error).toBe(CASH_REGISTERS_ERROR_MESSAGES.FORBIDDEN);
+    expect(calls).not.toContain('cashMovement.update');
+  });
+});

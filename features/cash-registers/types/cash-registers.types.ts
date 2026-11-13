@@ -11,6 +11,8 @@ import type {
   Prisma,
   RefundCashSource,
 } from '@prisma/client';
+import type { UseFormReturn } from 'react-hook-form';
+
 
 
 /**
@@ -173,6 +175,14 @@ export interface CashShiftMovementRow {
   createdAt: Date;
   createdByUserId: string;
   voidedAt: Date | null;
+  /**
+   * Stage 10, filled by the shift summary (`getCashShiftSummaryData`) for the
+   * movement list; the create/void answers leave them out.
+   */
+  supplierName?: string | null;
+  /** Recorded after the blind close's reveal: "registrado al cierre" (spec §4.5). */
+  recordedAfterReveal?: boolean;
+  voidReason?: string | null;
 }
 
 export interface CashShiftPendingSupplierPaymentRow {
@@ -202,17 +212,42 @@ export interface CashShiftSummary {
   movementsTotal: { income: number; expense: number };
 }
 
+/**
+ * A non-cash method collected in the shift, WITHOUT any amount: what a blind
+ * cashier gets so the close's step 2 can offer each method to declare
+ * (stage 10, Horacio's decision (b)).
+ */
+export interface ShiftPaidMethod {
+  method: OrderPaymentMethod;
+  customKey: string | null;
+  methodLabel: string | null;
+  mpVerified: boolean;
+}
+
 /** A `CashShiftSummary` with the sums optional, after `applyBlindVisibility` strips them for a blind cashier. */
 export type VisibleCashShiftSummary = Omit<CashShiftSummary, 'expected' | 'collectedByMethod' | 'movementsTotal'> & {
   expected?: ShiftExpected;
   collectedByMethod?: ShiftMoneyMethodLine[];
   movementsTotal?: { income: number; expense: number };
+  /** Blind cashier only (in place of `expected.otherMethods`): the shift's non-cash methods, no amounts. */
+  paidMethods?: ShiftPaidMethod[];
 };
 
 export interface GetMyCashShiftResult {
-  settings: { mode: CashRegisterMode; blindClose: boolean };
+  settings: {
+    mode: CashRegisterMode;
+    blindClose: boolean;
+    /**
+     * Stage 10: the close dialog asks for a reason past it (spec §4.5). Not a
+     * sum, so a blind cashier gets it too. Always sent by the action; absent
+     * is read as 0 (the server decides anyway).
+     */
+    closeTolerance?: number;
+  };
   shift: VisibleCashShiftSummary | null;
   canOperate: boolean;
+  /** Stage 10: `can_record_cash_movements` (or the owner) — "Ingreso/Egreso" and "Anular" in the POS. */
+  canRecordMovements?: boolean;
   isSupervisor: boolean;
   /**
    * Only the owner sells without a shift in `REQUIRED` (§4.0 resolver): the
@@ -799,7 +834,9 @@ export interface PosCashShiftContextValue extends UseMyCashShiftResult {
    * The POS asks to open a register (the "Cobrar" shortcut while blocked, a
    * `CASH_SHIFT_REQUIRED`): opens the dialog only for someone with "Operar
    * caja"; anyone else gets a toast saying so. `fresh` is a just-reloaded
-   * answer that the context has not rendered yet.
+   * answer that the context has not rendered yet. With no answer known at
+   * all (fresh and the context's both null) it does nothing: the permission
+   * is unknown and the server's toast already said what happened.
    */
   requestOpenDialog: (fresh?: GetMyCashShiftResult | null) => void;
 }
@@ -838,4 +875,180 @@ export interface OpenCashShiftFormValues {
 
 export interface PosCashShiftRequiredStateProps {
   className?: string;
+}
+
+// --- Stage 10: the POS closes its shift and records movements (spec §4.5, §4.7, §6.1) ---
+
+/**
+ * What opens from the POS shift bar (`PosCashShiftDialogsContext`): the shift
+ * panel, the close dialog and the movement dialog. Kept apart from
+ * `PosCashShiftContextValue` so the shift's own context keeps its shape.
+ * Each overlay is mounted once by the POS page, never inside the bar (which
+ * remounts between the blueprint bar and `PosHeader`) nor inside the panel
+ * (closing the panel would unmount it).
+ */
+export interface PosCashShiftDialogsContextValue {
+  isPanelOpen: boolean;
+  setPanelOpen: (open: boolean) => void;
+  isCloseDialogOpen: boolean;
+  /** Closes the panel and opens the close dialog. */
+  openCloseDialog: () => void;
+  closeCloseDialog: () => void;
+  /** The type the movement dialog opens with; null = closed. */
+  movementDialogType: CashMovementType | null;
+  /** Closes the panel and opens the movement dialog. */
+  openMovementDialog: (type: CashMovementType) => void;
+  closeMovementDialog: () => void;
+}
+
+export interface PosCashShiftDialogsProviderProps {
+  children: React.ReactNode;
+}
+
+/** The close dialog's steps (spec §6.1): checklist, count, result, withdrawal, done. */
+export type CloseCashShiftStep = 'checklist' | 'count' | 'result' | 'withdrawal' | 'done';
+
+/** One non-cash method of the shift in the close form (spec §4.5, hallazgo 13). */
+export interface CloseCashShiftDeclaredFormLine {
+  method: OrderPaymentMethod;
+  customKey: string | null;
+  methodLabel: string | null;
+  /** Confirmed against MP: never declared, shown as "verificado por MP". */
+  mpVerified: boolean;
+  /** Null for a blind cashier, who never gets the per-method expected. */
+  expected: number | null;
+  /** Optional declared amount; null = not declared. */
+  amount: number | null;
+}
+
+export interface CloseCashShiftFormValues {
+  countedCash: number | null;
+  declared: CloseCashShiftDeclaredFormLine[];
+  differenceReason: string;
+  withdrawal: number | null;
+}
+
+/** The shift as the close dialog captured it when it opened: it stays on screen after the close. */
+export interface CloseCashShiftSnapshot {
+  shiftId: string;
+  registerName: string;
+  branchName: string;
+}
+
+export interface UseCloseCashShiftOptions {
+  /** The shift is not open anymore (closed elsewhere): the dialog closes. */
+  onShiftGone: () => void;
+}
+
+export interface UseCloseCashShiftResult {
+  /** The whole close form, one across the steps (each step validates its own fields). */
+  methods: UseFormReturn<CloseCashShiftFormValues>;
+  step: CloseCashShiftStep;
+  setStep: (step: CloseCashShiftStep) => void;
+  snapshot: CloseCashShiftSnapshot | null;
+  /**
+   * Whether the closer sees the expected from the start (spec §4.5, Q1): not
+   * a blind close, or the owner or a supervisor — also in their own shift.
+   * Then step 2 shows it live and `revealCashShiftCloseAction` is never called.
+   */
+  seesExpectedLive: boolean;
+  /** The expected cash on screen: live for whoever sees it, after the reveal for a blind cashier; null before. */
+  expectedCash: number | null;
+  /** `counted − expected`, null while either is unknown. */
+  difference: number | null;
+  /** The difference is past the store's tolerance (or the server said so): a reason is required. */
+  reasonRequired: boolean;
+  closeTolerance: number;
+  /** What the server answered after closing (step 5). */
+  result: CloseCashShiftResult | null;
+  isPending: boolean;
+  /** Step 2 → 3: validates the count; a blind cashier reveals the expected here. */
+  goToResult: () => void;
+  /** Step 3 → 4: validates the reason when it is required. */
+  goToWithdrawal: () => void;
+  /** Step 4 → 5: closes the shift. */
+  submitClose: () => void;
+}
+
+export interface CloseCashShiftDialogProps {
+  storeId: string;
+  onOpenChange: (open: boolean) => void;
+}
+
+export interface CloseStepChecklistProps {
+  storeId: string;
+  shift: VisibleCashShiftSummary;
+  canRecordMovements: boolean;
+}
+
+export interface CloseStepCountProps {
+  seesExpectedLive: boolean;
+  expectedCash: number | null;
+  difference: number | null;
+}
+
+export interface CloseStepResultProps {
+  expectedCash: number | null;
+  difference: number | null;
+  reasonRequired: boolean;
+  closeTolerance: number;
+}
+
+export interface CloseStepWithdrawalProps {
+  /** What was counted; the withdrawal can't go above it. */
+  countedCash: number;
+}
+
+export interface CloseStepDoneProps {
+  result: CloseCashShiftResult;
+  registerName: string;
+}
+
+export interface CashMovementDialogProps {
+  storeId: string;
+  shiftId: string;
+  initialType: CashMovementType;
+  /** Opened from inside another drawer-mobile dialog (the close dialog's checklist). */
+  nested?: boolean;
+  onOpenChange: (open: boolean) => void;
+  /** After the server recorded it: the POS reloads its shift. */
+  onDone: () => void;
+}
+
+export interface CashMovementFormValues {
+  type: CashMovementType;
+  category: CashMovementCategory | '';
+  amount: number | null;
+  reason: string;
+  supplierName: string;
+}
+
+export interface CashSupplierNameFieldProps {
+  storeId: string;
+  /** The form field (react-hook-form) it writes to. */
+  name: string;
+  label: string;
+  placeholder?: string;
+}
+
+export interface CashMovementListProps {
+  movements: CashShiftMovementRow[];
+  /** Shows "Anular" on the movements that can still be voided. */
+  canVoid: boolean;
+  /** Its void dialog opens from inside another drawer-mobile dialog. */
+  nested?: boolean;
+  /** After a movement was voided: the caller reloads. */
+  onVoided: () => void;
+  className?: string;
+}
+
+export interface VoidCashMovementDialogProps {
+  movement: CashShiftMovementRow;
+  nested?: boolean;
+  onOpenChange: (open: boolean) => void;
+  onDone: () => void;
+}
+
+export interface VoidCashMovementFormValues {
+  reason: string;
 }

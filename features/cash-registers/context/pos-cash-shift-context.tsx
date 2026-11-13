@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { createContext, useCallback, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
+import { PosCashShiftDialogsProvider } from '@/features/cash-registers/context/pos-cash-shift-dialogs-context';
 import { useMyCashShift } from '@/features/cash-registers/hooks/use-my-cash-shift';
 import type {
   GetMyCashShiftResult,
@@ -30,10 +31,13 @@ export function PosCashShiftProvider({ storeId, children }: PosCashShiftProvider
   const [isOpenDialogOpen, setOpenDialogOpen] = useState(false);
 
   // Without "Operar caja" the dialog could only fail (the server rejects the
-  // register list): say why instead
+  // register list): say why instead. With no answer known at all (the first
+  // load and the reload both failed) nothing is said: the permission is
+  // unknown, and the server's own toast already told what happened.
   const requestOpenDialog = useCallback((fresh?: GetMyCashShiftResult | null) => {
     const current = fresh ?? data;
-    if (current?.canOperate) {
+    if (!current) return;
+    if (current.canOperate) {
       setOpenDialogOpen(true);
       return;
     }
@@ -57,5 +61,9 @@ export function PosCashShiftProvider({ storeId, children }: PosCashShiftProvider
     };
   }, [status, data, refresh, isOpenDialogOpen, requestOpenDialog]);
 
-  return <PosCashShiftContext.Provider value={value}>{children}</PosCashShiftContext.Provider>;
+  return (
+    <PosCashShiftContext.Provider value={value}>
+      <PosCashShiftDialogsProvider>{children}</PosCashShiftDialogsProvider>
+    </PosCashShiftContext.Provider>
+  );
 }

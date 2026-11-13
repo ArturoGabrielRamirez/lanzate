@@ -4,6 +4,7 @@ import { Wallet } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import { usePosCashShift } from '@/features/cash-registers/hooks/use-pos-cash-shift';
+import { usePosCashShiftDialogs } from '@/features/cash-registers/hooks/use-pos-cash-shift-dialogs';
 import { formatShiftOpenedAt } from '@/features/cash-registers/utils/format-shift-opened-at';
 import { Badge } from '@/features/global/components/badge/badge';
 import { Button } from '@/features/global/components/button/button';
@@ -17,8 +18,8 @@ import { Skeleton } from '@/features/shadcn/components/ui/skeleton';
  * fetches on its own:
  * - outside the flag, in "Sin cajas", or with the first load failed: nothing;
  * - loading: a skeleton;
- * - with a shift: "Caja principal · desde 12/11, 09:12" (the panel that opens
- *   with a click arrives in stage 10);
+ * - with a shift: "Caja principal · desde 12/11, 09:12"; a click opens the
+ *   shift panel (`PosCashShiftPanel`, mounted once by the POS page);
  * - without one: "Sin turno" and "Abrir caja" (only for whoever can operate);
  * - a reload failed: a compact error with "Reintentar".
  * No shortcut of its own (hallazgo 24).
@@ -26,6 +27,7 @@ import { Skeleton } from '@/features/shadcn/components/ui/skeleton';
 export function PosCashShiftBar() {
   const t = useTranslations('store.cashRegisters.posBar');
   const { status, mode, shift, data, refresh, setOpenDialogOpen } = usePosCashShift();
+  const { setPanelOpen } = usePosCashShiftDialogs();
 
   if (status === 'unavailable') return null;
 
@@ -52,14 +54,23 @@ export function PosCashShiftBar() {
 
   if (shift) {
     return (
-      <Badge
-        size="sm"
-        variant="success"
-        className="max-w-56 truncate"
-        tooltip={t('shiftTooltip', { register: shift.register.name, branch: shift.branch.name })}
+      <Button
+        type="button"
+        variant="ghost"
+        size="xs"
+        className="h-auto px-1 py-0.5"
+        aria-label={t('openPanel', { register: shift.register.name })}
+        onClick={() => setPanelOpen(true)}
       >
-        {t('withShift', { register: shift.register.name, openedAt: formatShiftOpenedAt(shift.openedAt) })}
-      </Badge>
+        <Badge
+          size="sm"
+          variant="success"
+          className="max-w-56 truncate"
+          tooltip={t('shiftTooltip', { register: shift.register.name, branch: shift.branch.name })}
+        >
+          {t('withShift', { register: shift.register.name, openedAt: formatShiftOpenedAt(shift.openedAt) })}
+        </Badge>
+      </Button>
     );
   }
 
