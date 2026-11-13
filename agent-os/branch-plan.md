@@ -191,6 +191,7 @@ Salió de revisar las ramas de importación de productos (R-17) y de la etapa 14
 |---|---|---|
 | Prisma solo en `*.data.ts` | Unos 65 servicios usan la instancia directo: ventas (20), vencimientos (14), cajas (11), tiendas (7), productos (6), marketplace (3) y otros. Ninguna regla de ESLint lo impide. Aclarado en el estándar el 2026-11-13 | Abierto |
 | Tipos en `types/`, constantes en `constants/`, esquemas en `schemas/` | En R-17 y en la 14a aparecieron interfaces, constantes y un esquema de Yup dentro de utils, componentes y acciones; se movieron. No se hizo un barrido de todo el repo | Abierto |
+| Tipar el `tx` | 47 archivos usan `Prisma.TransactionClient` directo y 103 el alias `PrismaTransactionClient` (`@/features/global/types`). Unificar en el alias | Abierto |
 | Un archivo `data` por función | Unas pocas carpetas agrupan varias (`cash-locks` 13, `close-cash-shift` 7, `update-store-invitation` 5). La regla no escrita: se agrupa por operación y entidad o por los pasos de un mismo flujo; una consulta suelta va sola (caso movido en la 14a) | Abierto: escribir la regla |
 | Claves de error | Hay claves literales dentro de servicios (`'errors.employees.notFound'`) en vez de una constante de `constants/messages.ts` | Abierto |
 

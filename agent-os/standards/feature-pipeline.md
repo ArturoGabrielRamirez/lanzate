@@ -52,8 +52,8 @@ Todo agente termina con este bloque, en este orden:
   - imports con `@/`;
   - Prisma solo en `*.data.ts`:
     - "Prisma" es la **instancia del cliente**: `prisma.<modelo>...`, `prisma.$transaction`, `$queryRaw` y `tx.$executeRaw`. Va en un `*.data.ts`. Para abrir una transacción, un `data` que reciba la función (ejemplo: `features/employees/data/run-employee-lifecycle-transaction.data.ts`).
-    - Importar **tipos y enums** de `@prisma/client` (`Prisma.TransactionClient`, `StoreEmployee`, `CashShiftCloseKind`) está permitido en servicios, acciones y componentes: no toca la base.
-    - **Única excepción escrita:** los servicios de ventas y de cajas que ya abren su propia transacción (`prisma.$transaction` + `SET LOCAL`) siguen su patrón. Una etapa nueva fuera de ventas y cajas no la usa.
+    - Importar **tipos y enums** de `@prisma/client` (`StoreEmployee`, `CashShiftCloseKind`) está permitido en servicios, acciones y componentes: no toca la base. Para tipar un `tx` que se le pasa a funciones de `data`, preferir el alias `PrismaTransactionClient` de `@/features/global/types` (lo usan 103 archivos) a `Prisma.TransactionClient` (47): así el servicio no importa nada de Prisma. Un servicio no necesita un `data` de por medio para recibir ni tipar un `tx`; solo para ejecutar la consulta.
+    - **Única excepción escrita:** los servicios de ventas que ya usan `tx` directo siguen su patrón (así lo dice `tasks.md` de cajas). Los 11 servicios de cajas abren su transacción en el servicio por seguir ese patrón: es una práctica, no una regla escrita, y está por confirmar con Horacio. Una etapa nueva fuera de ventas y cajas no la usa.
     - Hoy ninguna regla de ESLint lo impone y hay código existente que no lo cumple (ventas, vencimientos, tiendas, productos, etc.). Ver "Deuda técnica: convenciones sin verificar" en `agent-os/branch-plan.md`.
   - acciones con `actionWrapper`;
   - Yup;
