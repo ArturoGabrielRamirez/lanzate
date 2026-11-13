@@ -72,6 +72,18 @@ export function notifyCashEvent(event: CashEvent): void {
         entityId: event.registerId,
       });
       break;
+    case 'SHIFT_AUTO_CLOSED':
+      // Same activity action as a counted close; `closeKind` tells them apart.
+      // Stage 15 sends the CASH_REGISTER_ALERT (`SHIFT_AUTO_CLOSED`).
+      fireLog({
+        userId: event.actorUserId,
+        storeId: event.storeId,
+        action: ACTIVITY_ACTIONS.CASH_SHIFT_CLOSED,
+        entityType: ENTITY_TYPES.CASH_SHIFT,
+        entityId: event.shiftId,
+        metadata: { closeKind: event.closeKind, cashierUserId: event.cashierUserId },
+      });
+      break;
     case 'LATE_ADJUSTMENT':
       // Nothing to log yet: there is no activity action for it, and the
       // adjustment row itself is the record. Stage 15 sends the

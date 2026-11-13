@@ -17,6 +17,56 @@ Formato de cada entrada:
 
 ---
 
+## 2026-11-13 · etapa 14a · menor (anterior a la etapa) · `features/employees/components/employee-row-actions.tsx`
+
+**Qué:** el botón "Renunciar al equipo" solo está en la pantalla de Empleados, que exige `can_manage_employees`. Un empleado sin ese permiso no ve la pantalla ni el botón y no tiene otra forma de salir del equipo desde la interfaz. Se vio en la prueba manual de la 14a.
+**Por qué no bloquea / qué se decidió:** es de antes de la etapa y no la toca el plan. Posible arreglo en una rama aparte: un acceso a "Salir de este equipo" en la tarjeta de la tienda de "Mis tiendas".
+**Estado:** abierto.
+**Fuente:** `reviews/stage-14a-manual-1.md`, hallazgo 1.
+
+## 2026-11-13 · etapa 14a · menor (ajeno a cajas) · `features/landing/components/industrial/landing-header.tsx`
+
+**Qué:** el encabezado público siempre muestra "Access" aunque haya sesión iniciada; se nota en `/invite/<token>`, donde la persona acaba de entrar con su cuenta.
+**Estado:** abierto.
+**Fuente:** `reviews/stage-14a-manual-1.md`, hallazgo 2.
+
+---
+
+## 2026-11-12 · etapa 14a · importante · `remove-employee.action.ts`, `edit-employee.action.ts`, `leave-store.action.ts`
+
+**Qué:** las tres acciones pueden cerrar un turno (4.12) y no llaman a `revalidatePath(CASH_REGISTERS_SCREEN_ROUTE_PATTERN, 'page')`: la pantalla de Cajas puede seguir mostrando abierto un turno que la baja cerró.
+**Qué se decidió:** va en esta etapa (decisión del coordinador: es "la etapa que los conecta" de la nota de la etapa 6). Vuelve al implementador.
+**Estado:** resuelto en la vuelta de corrección (`reviews/stage-14a-code-review-2.md`, LISTO).
+**Fuente:** `reviews/stage-14a-code-review-1.md`, hallazgo 1.
+
+## 2026-11-12 · etapa 14a · menor · `features/employees/services/invitation-acceptance.service.ts:29,139`
+
+**Qué:** la constante `EMPLOYEE_ALREADY_MEMBER_ERROR` y el tipo en línea `NonNullable<Awaited<ReturnType<typeof getStoreInvitationByTokenData>>>` viven en el servicio; la guía pide constantes en `constants/` y tipos en `types/`.
+**Por qué no bloquea:** el resto de las claves de error de empleados también son literales en los servicios; no cambia el comportamiento.
+**Estado:** abierto (opcional: moverlos si el implementador vuelve a tocar el archivo).
+**Fuente:** `reviews/stage-14a-code-review-1.md`, hallazgo 2.
+
+## 2026-11-12 · etapa 14a · menor · `features/employees/services/employee-management.service.ts:135`
+
+**Qué:** quitar "Operar caja" cierra el turno solo si la fila tenía el permiso prendido (`employee.canOperateCashRegister && payload… === false`). Un turno abierto de alguien que ya estaba sin el permiso (solo posible en tiendas de prueba, por ediciones anteriores a esta etapa) no se cierra al volver a editar.
+**Por qué no bloquea:** es lo que dice 4.12 ("si pasa de `true` a `false`"); desde esta etapa no se puede llegar a ese estado.
+**Estado:** aceptado así. Anotado en `spec.md` ("Lo que cambió al implementar", etapa 14a).
+**Fuente:** `reviews/stage-14a-code-review-1.md`, hallazgo 3.
+
+## 2026-11-12 · etapa 14a · menor · bloqueo vencido en quitar, renunciar, editar y aceptar invitación
+
+**Qué:** si la espera de un bloqueo vence (10 s), estos cuatro caminos de empleados devuelven el error crudo de Postgres por `actionWrapper` (mensaje genérico). Es el hueco conocido de `errors.cashRegisters.busy`, que nadie dispara; ahora alcanza también a pantallas de empleados de todas las tiendas.
+**Por qué no bloquea:** hace falta que un cierre de tienda, una sucursal nueva o una venta del turno tarden más de 10 s; antes de esta etapa esos caminos no esperaban nada.
+**Estado:** abierto, junto con el hueco general de `busy` (etapa 3).
+**Fuente:** `reviews/stage-14a-code-review-1.md`, hallazgo 4.
+
+## 2026-11-12 · etapa 14a · menor · ajeno a cajas · `features/employees/data/get-store-employee-by-id.data.ts`
+
+**Qué:** no filtra `is_active`, así que se puede quitar o editar a un empleado ya inactivo (quitarlo de nuevo le pisa `fired_at`). El servicio nuevo tampoco lo rechaza bajo el bloqueo, aunque `lockStoreEmployeeForCashData` ya devuelve `isActive`.
+**Por qué no bloquea:** es el comportamiento de antes; un inactivo no puede tener un turno abierto.
+**Estado:** abierto, zona de Arturo. No es de esta etapa.
+**Fuente:** `reviews/stage-14a-code-review-1.md`, hallazgo 5.
+
 ## 2026-11-12 · etapa 10 · bloqueante · `features/cash-registers/hooks/use-close-cash-shift.ts` y `components/pos/close-cash-shift-dialog.tsx`
 
 **Qué:** después de un error en un `NumberField` del cierre (conteo vacío en el paso 2, retiro mayor al conteo en el paso 4, `WITHDRAWAL_EXCEEDS_COUNT` del servidor), corregir el valor no dejaba enviar. El `NumberField` global usa la validación nativa de react-aria (`setCustomValidity` mientras hay error de RHF); los pasos validan con `trigger`, así que el error no se borraba al cambiar, y el `<form>` sin `noValidate` dejaba que el navegador cancelara el envío.

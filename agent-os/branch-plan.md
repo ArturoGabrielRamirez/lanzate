@@ -183,6 +183,22 @@ Antes del refactor existía `/stores/[subdomain]/products/expiry`. Debería redi
 
 ---
 
+### Deuda técnica: convenciones sin verificar (anotada el 2026-11-13) — MEDIA
+
+Salió de revisar las ramas de importación de productos (R-17) y de la etapa 14a de cajas: las reglas de `AGENTS.md` y de `agent-os/standards/feature-pipeline.md` se cumplen en lo nuevo, pero **nada las verifica** y el código existente tiene desvíos. Pendiente una rama que los revise todos juntos.
+
+| Convención | Qué se vio | Estado |
+|---|---|---|
+| Prisma solo en `*.data.ts` | Unos 65 servicios usan la instancia directo: ventas (20), vencimientos (14), cajas (11), tiendas (7), productos (6), marketplace (3) y otros. Ninguna regla de ESLint lo impide. Aclarado en el estándar el 2026-11-13 | Abierto |
+| Tipos en `types/`, constantes en `constants/`, esquemas en `schemas/` | En R-17 y en la 14a aparecieron interfaces, constantes y un esquema de Yup dentro de utils, componentes y acciones; se movieron. No se hizo un barrido de todo el repo | Abierto |
+| Tipar el `tx` | 47 archivos usan `Prisma.TransactionClient` directo y 103 el alias `PrismaTransactionClient` (`@/features/global/types`). Unificar en el alias | Abierto |
+| Un archivo `data` por función | Unas pocas carpetas agrupan varias (`cash-locks` 13, `close-cash-shift` 7, `update-store-invitation` 5). La regla no escrita: se agrupa por operación y entidad o por los pasos de un mismo flujo; una consulta suelta va sola (caso movido en la 14a) | Abierto: escribir la regla |
+| Claves de error | Hay claves literales dentro de servicios (`'errors.employees.notFound'`) en vez de una constante de `constants/messages.ts` | Abierto |
+
+**Alcance a definir al arrancar la rama** (acordado el 2026-11-13: lo definen Arturo y Horacio al empezar, y se hace al final de todo, después de cajas y del lanzamiento). Además de la tabla de arriba, revisar: textos fijos fuera de i18n y paridad de claves entre `messages/es.json` y `messages/en.json`; tipos e interfaces sueltos; constantes dentro de componentes; componentes y funciones demasiado largos; duplicaciones; y otras malas prácticas que se hayan filtrado. Cada punto con un **criterio medible** (por ejemplo, líneas por archivo o por función, cantidad de textos fijos por componente) para que el resultado sea una lista de casos y no una opinión.
+
+**Rama propuesta:** `refactor/conventions-audit`. Orden: (1) escribir las reglas que hoy son implícitas; (2) una regla de ESLint (`no-restricted-imports` para la instancia de Prisma en `services/`, con una lista de archivos permitidos para lo existente) en la línea de `project_eslint_conventions_future`; (3) barrido por feature con búsquedas por `grep`; (4) sub-ramas por feature, sin mezclar con trabajo de funcionalidad. **Hablarlo con Horacio** antes: los servicios de ventas y de cajas son suyos.
+
 ## Ideas futuras anotadas durante desarrollo
 
 ### Precios diferenciados por método de pago ("precio efectivo")

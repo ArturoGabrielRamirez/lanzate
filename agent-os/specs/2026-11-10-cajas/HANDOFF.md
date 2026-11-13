@@ -82,6 +82,13 @@ Este archivo se actualiza en cada paso. Si una IA nueva retoma, que lea esto pri
   - Incluye el arreglo pendiente de la etapa 9 (`requestOpenDialog` sin datos no avisa "sin permiso").
   - **Abiertos (menores, en `HALLAZGOS.md`):** permiso quitado con el diálogo de movimiento abierto muestra "tienda no encontrada"; cierre con el cuerpo vacío si otro cierra el turno durante el paso 1; observación sobre `validationBehavior` del `NumberField` global; "Imprimir ticket" y mail del paso 5 (etapas 12 y 15).
 
+- **Etapa 14a — hecha (2026-11-13).** Empleados: bajas, quitar "Operar caja" e invitaciones (spec 4.0 y 4.12, T27, S8): quitar, renunciar y editar permisos corren en una transacción (tienda `KEY SHARE`, empleado `NO KEY UPDATE`, lectura del turno, `autoCloseCashShiftService`) y cierran sin conteo el turno abierto; aceptar una invitación siendo ya empleado activo da `alreadyMember`, conserva los permisos y cancela la invitación (advisory + `cancelPendingStoreInvitationData` fuera de la transacción). Las tres acciones revalidan la pantalla de Cajas.
+  - Rama: `feature/cash-employee-lifecycle`, creada desde `dev` v0.107.5. Hecha por Arturo (zona de empleados), con el flujo de agentes. Commits: `057c8e136` (código), `2a03cb485` (tests).
+  - Revisión de código: 2 vueltas (`reviews/stage-14a-code-review-1.md` y `-2.md`). Tests: LISTO (`reviews/stage-14a-tests-1.md`), 23/23 `dbtest` con carreras. Prueba manual: `reviews/stage-14a-manual-1.md`.
+  - **Cambia lo que pasa en todas las tiendas, con y sin bandera:** las bajas y la edición de empleados usan bloqueos y `notFound` si el empleado no existe. **Avisar a Horacio** al mergear.
+  - **Para quien siga:** los casos con turno abierto (quitar, sacar "Operar caja", renunciar, y la pantalla de Cajas ya abierta) se ven a mano recién con la etapa 9 y una tienda con cajas prendidas; quedaron para la prueba manual de la 14b.
+  - **Hallazgos nuevos** (ninguno de cajas): un empleado sin "Gestionar empleados" no puede renunciar desde la interfaz; el encabezado público muestra "Access" con sesión iniciada. Ver `HALLAZGOS.md`.
+
 ## Cómo retomar
 
 1. Leer, en este orden:
