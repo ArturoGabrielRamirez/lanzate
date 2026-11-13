@@ -359,19 +359,20 @@ sucursal recordada).
 
 ## Etapa 10. POS: cerrar caja y movimientos
 
-Estado: pendiente
+Estado: hecha (2026-11-13, `c7635b86f`+`3016b2d50`). Prueba manual aprobada por Horacio. Tests vuelta 3: `LISTO` (`reviews/stage-10-tests-3.md`: 5 tests nuevos y 2 ampliados sobre la revalidación al cambiar; diálogo de cierre 37/37, unitarios del área 33/33 archivos y 504 tests, `tsc` en 0). Antes: en tests (revisión de código 4: `LISTO`, `reviews/stage-10-code-review-4.md`). Antes: en revisión (corrección: hallazgo 1, bloqueante, de `reviews/stage-10-tests-2.md`: después de un error en un `NumberField` del cierre, corregir el valor no dejaba enviar. `noValidate` en el `<form>` del cierre y revalidación al cambiar un campo con error en `use-close-cash-shift.ts`; los 32 tests del diálogo pasan). Antes: en tests (corrección chica: hallazgo 2 de `reviews/stage-10-tests-1.md`, opción (b) de Horacio, el retiro sin tope en el campo. Revisión de código 3: `LISTO` (`reviews/stage-10-code-review-3.md`); falta que el tester ajuste el test que fijaba el recorte). Antes: lista para QA manual. Tests vuelta 1: `LISTO` (`reviews/stage-10-tests-1.md`: 90 tests nuevos; unitarios del área 33/33, dbtests de `cash-registers` 8/8, `tsc` en 0; 3 menores sin código de la app a corregir). Revisión de código 1: `CON OBSERVACIONES` (`reviews/stage-10-code-review-1.md`: 1 importante, el permiso para anular en el servidor, y 5 menores). Corrección de la revisión 1: los seis hallazgos, resueltos (ver `HALLAZGOS.md`). Revisión de código 2: `LISTO` (`reviews/stage-10-code-review-2.md`: los seis, verificados, y 2 menores nuevos, abiertos en `HALLAZGOS.md`). Las casillas están verificadas contra el código.
 
 **Depende de:** 4 y 9.
 
 **Objetivo:** cerrar el turno en pasos (con cierre ciego) y registrar ingresos y egresos desde el POS.
 
 **Tareas**
-- [ ] `features/cash-registers/components/pos/pos-cash-shift-panel.tsx` (`SheetDrawer`).
-- [ ] `features/cash-registers/components/pos/close-cash-shift-dialog.tsx` y sus pasos (`close-step-checklist.tsx`, `close-step-count.tsx`, `close-step-result.tsx`, `close-step-withdrawal.tsx`, `close-step-done.tsx`).
-- [ ] `features/cash-registers/components/pos/cash-movement-dialog.tsx`, con autocompletado de proveedor.
-- [ ] `features/cash-registers/components/cash-movement-list.tsx` (anulado tachado, "registrado al cierre", botón Anular con motivo).
-- [ ] `features/cash-registers/hooks/use-close-cash-shift.ts` (estado de los pasos; sin revelar para dueño y supervisor, Q1).
-- [ ] `messages/*.json`.
+- [x] `features/cash-registers/components/pos/pos-cash-shift-panel.tsx` (`SheetDrawer`). (Se abre con un clic en el badge de la barra; el estado de panel y diálogos vive en `PosCashShiftDialogsProvider`, ver "Lo que cambió al implementar" del spec.)
+- [x] `features/cash-registers/components/pos/close-cash-shift-dialog.tsx` y sus pasos (`close-step-checklist.tsx`, `close-step-count.tsx`, `close-step-result.tsx`, `close-step-withdrawal.tsx`, `close-step-done.tsx`).
+- [x] `features/cash-registers/components/pos/cash-movement-dialog.tsx`, con autocompletado de proveedor (`cash-supplier-name-field.tsx`).
+- [x] `features/cash-registers/components/cash-movement-list.tsx` (anulado tachado, "registrado al cierre", botón Anular con motivo en `void-cash-movement-dialog.tsx`).
+- [x] `features/cash-registers/hooks/use-close-cash-shift.ts` (estado de los pasos; sin revelar para dueño y supervisor, Q1).
+- [x] `messages/*.json`.
+- [x] Arreglo pendiente de la etapa 9 (`HALLAZGOS.md`, revisión 2, hallazgo 1), aprobado por Horacio: `requestOpenDialog` sin respuesta conocida no avisa "no tenés permiso", y `CASH_SHIFT_REQUIRED` pide abrir caja solo si la recarga falló o la venta sigue bloqueada.
 
 **Criterio de terminado:** el cierre ciego no muestra el esperado hasta contar (salvo a dueño y supervisores); el motivo
 se pide según la tolerancia; el retiro deja lo que queda en caja; MP verificado no se declara; los movimientos se cargan

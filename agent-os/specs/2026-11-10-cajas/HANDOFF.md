@@ -5,7 +5,7 @@ Este archivo se actualiza en cada paso. Si una IA nueva retoma, que lea esto pri
 ## Estado actual
 
 - **Fecha:** 2026-11-12.
-- **Fase:** plan **aprobado** por Horacio. **Etapas 1 a 9 hechas**; la etapa 6 incluye revisión de código, tests focalizados y prueba manual aprobada por Horacio. PR #532 mergeado en `dev`; versión `v0.107.3` y tag publicados. PR #536 (etapa 9) mergeado en `dev`; versión `v0.107.7` y tag publicados. Después sigue la etapa 10 de `tasks.md`.
+- **Fase:** plan **aprobado** por Horacio. **Etapas 1 a 10 hechas**; la etapa 6 incluye revisión de código, tests focalizados y prueba manual aprobada por Horacio. PR #532 mergeado en `dev`; versión `v0.107.3` y tag publicados. PR #536 (etapa 9) mergeado en `dev`; versión `v0.107.7` y tag publicados. La etapa 10 está commiteada en `feature/cash-pos-close-and-movements` (sin push ni PR todavía). Después sigue la etapa 11 de `tasks.md`.
 - **Etapa 1 — hecha (2026-11-11).** Esquema, migración, bandera, "Caja principal" y límites por plan.
   - Commits: `51cc12412` (docs del plan), `e8316551f` (esquema + migración), `9b2985f7` (código), `14ce5874` (tests), `9ad1d77a` (docs).
   - Migración aplicada a la base real y a `lanzate_test`. Tienda de prueba: `lo-de-mauri` (`cmva86xjc001hbsj6uowcj0t2`).
@@ -74,6 +74,14 @@ Este archivo se actualiza en cada paso. Si una IA nueva retoma, que lea esto pri
   - **Para la etapa 19:** un POS que arranca sin conexión no conoce el turno y encola con `cashShiftId: null` (en `HALLAZGOS.md`).
   - **Abierto (menor):** con `CASH_SHIFT_REQUIRED` y la recarga fallida, `requestOpenDialog(null)` puede decir "no tenés permiso" a quien sí lo tiene (revisión 2).
 
+- **Etapa 10 — hecha (2026-11-13).** POS: cerrar caja y movimientos (spec 4.5, 4.7 y 6.1): panel del turno, cierre en cinco pasos (cierre ciego revela solo después de contar; dueño y supervisores ven el esperado en vivo y nunca revelan), diálogos de movimiento y de anular con autocompletado de proveedor, lista de movimientos ("registrado al cierre", anulados tachados).
+  - Rama: `feature/cash-pos-close-and-movements`, creada desde `dev` (con la 9 ya integrada, `v0.107.7`).
+  - Commits: `c7635b86f` (código), `3016b2d50` (tests). Documentación: este commit.
+  - Decisiones de Horacio: el cajero con cierre ciego declara los otros métodos con la lista del turno **sin montos** (`paidMethods`); un retiro mayor al conteo queda como se escribió, con el error a la vista (sin tope en el campo).
+  - Revisión de código: 4 vueltas (`reviews/stage-10-code-review-1.md` a `-4.md`). La 1 encontró un hallazgo **importante** de la etapa 4: anular un movimiento de un turno abierto no exigía `can_record_cash_movements` (§7); corregido en `void-cash-movement.service.ts`. Tests: 3 vueltas (`reviews/stage-10-tests-1.md` a `-3.md`); la 2 encontró un **bloqueante** (después de un error en un `NumberField` del cierre, corregir el valor no dejaba enviar por la validación nativa), corregido con `noValidate` y revalidación al cambiar. 504 tests unitarios y los dbtests de cajas contra la base local; `tsc` en 0. Prueba manual aprobada por Horacio.
+  - Incluye el arreglo pendiente de la etapa 9 (`requestOpenDialog` sin datos no avisa "sin permiso").
+  - **Abiertos (menores, en `HALLAZGOS.md`):** permiso quitado con el diálogo de movimiento abierto muestra "tienda no encontrada"; cierre con el cuerpo vacío si otro cierra el turno durante el paso 1; observación sobre `validationBehavior` del `NumberField` global; "Imprimir ticket" y mail del paso 5 (etapas 12 y 15).
+
 ## Cómo retomar
 
 1. Leer, en este orden:
@@ -128,3 +136,4 @@ Este archivo se actualiza en cada paso. Si una IA nueva retoma, que lea esto pri
 | 2026-11-12 | PR #535 mergeado a `dev` por Horacio; bump `v0.107.6` y tag publicados. Vercel no pudo crear preview (permisos, igual que en las etapas 6, 7 y 8a) |
 | 2026-11-12 | Etapa 9 hecha: revisión de código LISTO (2 vueltas), tests LISTO, prueba manual aprobada, commits `5eedcb5fa` (código) y `7604586de` (tests), en `feature/cash-pos-open-shift` |
 | 2026-11-12 | PR #536 mergeado a `dev` por Horacio; bump `v0.107.7` y tag publicados. Vercel no pudo crear preview (permisos, igual que en las etapas 6 a 8b) |
+| 2026-11-13 | Etapa 10 hecha: revisión de código 4 vueltas (1 importante, corregido), tests 3 vueltas (1 bloqueante, corregido), prueba manual aprobada, commits `c7635b86f` (código) y `3016b2d50` (tests), en `feature/cash-pos-close-and-movements` |

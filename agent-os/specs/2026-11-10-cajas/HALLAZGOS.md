@@ -17,11 +17,95 @@ Formato de cada entrada:
 
 ---
 
+## 2026-11-12 · etapa 10 · bloqueante · `features/cash-registers/hooks/use-close-cash-shift.ts` y `components/pos/close-cash-shift-dialog.tsx`
+
+**Qué:** después de un error en un `NumberField` del cierre (conteo vacío en el paso 2, retiro mayor al conteo en el paso 4, `WITHDRAWAL_EXCEEDS_COUNT` del servidor), corregir el valor no dejaba enviar. El `NumberField` global usa la validación nativa de react-aria (`setCustomValidity` mientras hay error de RHF); los pasos validan con `trigger`, así que el error no se borraba al cambiar, y el `<form>` sin `noValidate` dejaba que el navegador cancelara el envío.
+**Por qué no bloquea / qué se decidió:** corregido de la forma más acotada, sin tocar el global: `noValidate` en el `<form>` del cierre, y el hook revalida con `trigger(campo)` el campo con error cuando cambia. Los otros formularios de cajas con `NumberField` validan con `handleSubmit`, que revalida al cambiar después del primer envío, y no tienen el problema. Queda como observación (no se cambia): cualquier formulario del proyecto que valide un `NumberField` con `trigger` sin `handleSubmit` y sin `noValidate` cae en lo mismo; también, con `handleSubmit`, reenviar **sin cambiar** un valor que tiene un error puesto con `setError` lo frena el navegador ("Valor no válido") en vez de llegar a `onSubmit`. Pasar `validationBehavior="aria"` en `number-field.tsx` lo resolvería para todos, pero hay que revisar cada formulario que lo usa.
+**Estado:** resuelto en la corrección de la etapa 10 (2026-11-12). La observación sobre el global, abierta.
+**Fuente:** `reviews/stage-10-tests-2.md`, hallazgo 1.
+
+## 2026-11-12 · etapa 10 · menor · `features/cash-registers/components/pos/close-step-withdrawal.tsx:31`
+
+**Qué:** el `NumberField` del retiro tenía `max={countedCash}`. Un retiro mayor al conteo mostraba "No podés retirar más de lo que contaste." mientras se escribía, pero al salir del campo react-aria lo recortaba solo al conteo ("Quedan en la caja $ 0,00") y se podía confirmar un retiro de todo lo contado sin notar el cambio.
+**Por qué no bloquea / qué se decidió:** nunca se mandaba más que el conteo y el servidor lo rechaza igual. Decisión de Horacio, opción (b), 2026-11-12: sacar el tope del campo para que el valor quede como lo escribió el cajero y el error siga a la vista, con el cierre bloqueado (`closeCashShiftFormSchema`, prueba `not-above-counted`, vía `trigger('withdrawal')` en `submitClose`) hasta que lo corrija.
+**Estado:** resuelto en la corrección de la etapa 10 (2026-11-12): sin `max` en el campo; esquema y servidor sin cambios.
+**Fuente:** `reviews/stage-10-tests-1.md`, hallazgo 2.
+
+## 2026-11-12 · etapa 10 · menor · `features/cash-registers/components/pos/cash-movement-dialog.tsx:95-97`
+
+**Qué:** el diálogo de movimiento recarga ante `FORBIDDEN` "si le sacaron el permiso", pero a un cajero sin "Registrar movimientos" lo frena antes `createCashMovementAction` (`requireStoreAccessForAction(…, 'can_record_cash_movements')`), con `errors.store.notFound` y no con `errors.cashRegisters.forbidden`. En ese caso el diálogo solo muestra el `toast` ("tienda no encontrada"), no recarga, y "Ingreso/Egreso" sigue a la vista.
+**Por qué no bloquea / qué se decidió:** el servidor rechaza igual. Propuesta: tratar `STORE_ERROR_MESSAGES.NOT_FOUND` como `FORBIDDEN` en ese diálogo (recargar y cerrar), o corregir el comentario.
+**Estado:** abierto.
+**Fuente:** `reviews/stage-10-code-review-2.md`, hallazgo nuevo 1.
+
+## 2026-11-12 · etapa 10 · menor · `features/cash-registers/components/pos/close-cash-shift-dialog.tsx:75`
+
+**Qué:** si el turno se cierra en otro lado mientras el cierre está en el paso 1 (por ejemplo, el movimiento anidado da `SHIFT_NOT_OPEN`, recarga y se cierra), `shift` pasa a `null` y el paso 1 deja de mostrarse. El diálogo de cierre queda abierto con el cuerpo vacío hasta que "Confirmar" lleva a un `SHIFT_NOT_OPEN` que lo cierra.
+**Por qué no bloquea / qué se decidió:** no se escribe nada y se sale solo. Propuesta: en el paso 1, con respuesta y sin turno (o con otro turno), cerrar el diálogo. No en el paso 5.
+**Estado:** abierto.
+**Fuente:** `reviews/stage-10-code-review-2.md`, hallazgo nuevo 2.
+
+## 2026-11-12 · etapa 10 · importante · `features/cash-registers/services/void-cash-movement.service.ts:54-57`
+
+**Qué:** en un turno abierto, el servidor deja anular un movimiento al cajero del turno aunque no tenga "Registrar movimientos" (`can_record_cash_movements`). §7 lo pide para "Registrar y anular movimientos del turno propio abierto", y crear sí lo exige. La pantalla de la etapa 10 esconde "Anular" sin el permiso, pero la acción se puede llamar directo: un cajero sin el permiso podría anular un ingreso que cargó el dueño o un supervisor en su turno, y eso baja el esperado.
+**Por qué no bloquea / qué se decidió:** la bandera está apagada y solo hay tiendas de prueba. Propuesta: en la rama del turno abierto, exigir `isOwner`, `isSupervisor` o `isCashier && canRecordMovements`. Se devuelve al implementador de la etapa 10.
+**Estado:** resuelto en la etapa 10 (2026-11-12, corrección de la revisión 1). En un turno abierto, `voidCashMovementService` deja anular al dueño, al supervisor o al cajero del turno con `canRecordMovements`; si no, `FORBIDDEN`. El orden de bloqueos no cambió. Se corrigió la línea de "Anular" en "Lo que cambió al implementar" y §4.7 del spec.
+**Fuente:** `reviews/stage-10-code-review-1.md`, hallazgo 1.
+
+## 2026-11-12 · etapa 10 · menor · `features/cash-registers/hooks/use-close-cash-shift.ts:200-203`
+
+**Qué:** con `REVEAL_REQUIRED`, el diálogo de cierre vuelve al paso 2 sin recargar el turno. Si `seesExpectedLive` quedó viejo (le sacaron "Supervisar cajas" o el dueño prendió el cierre ciego con el diálogo abierto), nunca revela y cada intento de cerrar da el mismo error.
+**Por qué no bloquea / qué se decidió:** se sale cerrando y volviendo a abrir el diálogo. Propuesta: `await refresh()` antes de volver al paso 2.
+**Estado:** resuelto en la etapa 10 (2026-11-12): ante `REVEAL_REQUIRED`, `use-close-cash-shift.ts` hace `await refresh()` antes de volver al paso 2.
+**Fuente:** `reviews/stage-10-code-review-1.md`, hallazgo 2.
+
+## 2026-11-12 · etapa 10 · menor · `cash-movement-dialog.tsx:168-171`, `void-cash-movement-dialog.tsx:227-230`
+
+**Qué:** ante un error (`SHIFT_NOT_OPEN`, `MOVEMENT_ALREADY_VOIDED`, `FORBIDDEN`), los diálogos de movimiento y de anular solo muestran el `toast`. No recargan el turno y el POS sigue mostrando lo viejo.
+**Por qué no bloquea / qué se decidió:** el servidor rechaza igual. Propuesta: llamar a `onDone()` en esos errores, y cerrar el diálogo de movimiento si el turno ya no está abierto.
+**Estado:** resuelto en la etapa 10 (2026-11-12): el diálogo de movimiento, ante `SHIFT_NOT_OPEN` o `SHIFT_NOT_FOUND`, recarga (`onDone`) y se cierra; ante `FORBIDDEN`, recarga. El de anular, ante `MOVEMENT_ALREADY_VOIDED`, `FORBIDDEN`, `SHIFT_NOT_OPEN` o `SHIFT_NOT_FOUND`, recarga y se cierra (ya no queda nada que reintentar).
+**Fuente:** `reviews/stage-10-code-review-1.md`, hallazgo 3.
+
+## 2026-11-12 · etapa 10 · menor · `features/cash-registers/hooks/use-close-cash-shift.ts:35`
+
+**Qué:** `lineKey` no incluye `mpVerified`, así que el MP verificado y el MP sin verificar sin `customKey` comparten la clave. Lo escrito se conserva solo porque la consulta pone la línea verificada antes que la sin verificar.
+**Por qué no bloquea / qué se decidió:** con el orden de hoy funciona. Propuesta: sumar `mpVerified` a la clave.
+**Estado:** resuelto en la etapa 10 (2026-11-12): `lineKey` incluye `mpVerified`.
+**Fuente:** `reviews/stage-10-code-review-1.md`, hallazgo 4.
+
+## 2026-11-12 · etapa 10 · menor · `close-cash-shift-dialog.tsx:219-230`, `close-step-checklist.tsx:68-77`
+
+**Qué:** los diálogos anidados del paso 1 (movimiento y anular) quedan dentro del `<form>` del cierre en el árbol de React, y el `submit` atraviesa el portal hasta el `onSubmit` del cierre.
+**Por qué no bloquea / qué se decidió:** en el paso 1 ese `onSubmit` no hace nada. Propuesta: montar esos diálogos fuera del `<form>`, o cortar la propagación.
+**Estado:** resuelto en la etapa 10 (2026-11-12): el paso 1 (`CloseStepChecklist`, con sus diálogos anidados) se monta fuera del `<form>` del cierre, en `close-cash-shift-dialog.tsx`.
+**Fuente:** `reviews/stage-10-code-review-1.md`, hallazgo 5.
+
+## 2026-11-12 · etapa 10 · menor · `features/cash-registers/schemas/cash-movement.schema.ts:195-227`
+
+**Qué:** `cashMovementFormSchema` repite las reglas de `createCashMovementSchema` (categoría válida para el tipo y proveedor obligatorio).
+**Por qué no bloquea / qué se decidió:** hoy dicen lo mismo. Propuesta: compartir los dos predicados entre los dos esquemas.
+**Estado:** resuelto en la etapa 10 (2026-11-12): `isCategoryValidForType` y `hasSupplierNameIfRequired`, en `cash-movement.schema.ts`, los usan los dos esquemas.
+**Fuente:** `reviews/stage-10-code-review-1.md`, hallazgo 6.
+
+## 2026-11-12 · etapa 10 · menor · `features/cash-registers/components/pos/close-step-done.tsx`
+
+**Qué:** el paso 5 del cierre no tiene "Imprimir ticket" ni "Se mandó por mail a …" (spec §6.1): la ruta del ticket (`(print)/stores/[subdomain]/cash-shifts/[shiftId]/print`) llega con la etapa 12 y el mail del comprobante con la 15. La respuesta del cierre ya trae el id del turno.
+**Por qué no bloquea / qué se decidió:** instrucción del coordinador: no inventar la ruta. Las etapas 12 y 15 tienen que sumar los dos al paso 5.
+**Estado:** abierto, para las etapas 12 y 15.
+**Fuente:** implementación de la etapa 10.
+
+## 2026-11-12 · etapa 10 · menor · `features/cash-registers/hooks/use-close-cash-shift.ts` (declarados con cierre ciego)
+
+**Qué:** el cajero con cierre ciego no puede declarar los otros métodos (tarjeta, transferencia, Mercado Pago sin verificar) en el paso 2: `getMyCashShiftAction` no le manda la lista de métodos del turno, porque `applyBlindVisibility` saca `expected` y `collectedByMethod` enteros, y con ellos qué métodos hubo. Quien ve el esperado (sin cierre ciego, dueño o supervisor) sí los declara, con "verificado por MP" para los pagos confirmados.
+**Por qué no bloquea / qué se decidió:** declarar es opcional (spec §4.5) y el servidor cierra igual sin `declared`. Opciones: (a) dejarlo así; (b) que el servidor mande al cajero ciego la lista de métodos sin montos (método, `customKey`, etiqueta, `mpVerified`), un cambio chico en `applyBlindVisibility`; (c) que la pantalla ofrezca todos los métodos de la sucursal. Recomendación: (b), es una decisión de producto (qué ve el cajero ciego).
+**Estado:** resuelto en la etapa 10 (2026-11-12, decisión de Horacio: opción (b)). `applyBlindVisibility` le manda al cajero ciego `paidMethods` (método, `customKey`, etiqueta, `mpVerified`, sin ningún monto), y el paso 2 (`use-close-cash-shift.ts`, `close-step-count.tsx`) le ofrece declarar cada método que no es efectivo ni MP verificado, sin esperado; el MP verificado dice "verificado por MP" sin monto. Ver spec §4.4 y "Lo que cambió al implementar", etapa 10.
+**Fuente:** implementación de la etapa 10.
+
 ## 2026-11-12 · etapa 9 · menor · `features/cash-registers/context/pos-cash-shift-context.tsx:34-41`, `checkout-form/pos-checkout-form-content.tsx:419-421`
 
 **Qué:** ante `CASH_SHIFT_REQUIRED`, el checkout llama a `requestOpenDialog(await refreshCashShift())`. Si la recarga falla (o la pisa otra) y el contexto no tiene respuesta (la primera carga había fallado), `current` es `null` y se muestra "no tenés permiso para abrir una caja" también a quien sí lo tiene. Y si la respuesta nueva ya trae un turno (se abrió en otra pestaña), igual se abre el diálogo de apertura, que termina en `SHIFT_ALREADY_OPEN`. Aparte, quien no tiene permiso ve dos `toast` seguidos ("Abrí tu caja antes de vender." y el de "no tenés permiso"): se acepta, el segundo explica el primero.
 **Por qué no bloquea / qué se decidió:** el servidor rechaza igual y la venta no se pierde; son casos de carrera o de red caída. Propuesta: en `requestOpenDialog`, sin respuesta conocida no mostrar el aviso de permiso (el `toast` del servidor ya dijo qué pasa); y en el checkout abrir solo si `fresh` es `null` o `isCashShiftSaleBlocked(fresh)`.
-**Estado:** abierto.
+**Estado:** resuelto en la etapa 10 (2026-11-12, aprobado por Horacio): `requestOpenDialog` sin ninguna respuesta conocida no hace nada (`pos-cash-shift-context.tsx`), y ante `CASH_SHIFT_REQUIRED` el checkout recarga el turno y solo cierra y pide abrir caja si la recarga falló o la venta sigue bloqueada (`pos-checkout-form-content.tsx`); con un turno ya abierto en otra pestaña, el checkout queda abierto.
 **Fuente:** `reviews/stage-9-code-review-2.md`, hallazgo 1.
 
 ## 2026-11-12 · etapa 9 · menor · `features/sales/components/pos-page-content.tsx:241`, `checkout-form/pos-checkout-form-content.tsx:417`
