@@ -6,11 +6,11 @@ import {
   lockStoreEmployeeByUserForCashData,
   lockStoreForCashData,
 } from '@/features/cash-registers/data/cash-locks.data';
-import { prisma } from '@/features/core';
 import { EMPLOYEE_UNKNOWN_NAME_FALLBACK } from '@/features/employees/constants/employee-permissions.constants';
 import { getStoreInvitationByTokenData } from '@/features/employees/data/get-store-invitation-by-token.data';
 import { getUserBasicInfoData } from '@/features/employees/data/get-user-basic-info.data';
 import { insertStoreEmployeeData } from '@/features/employees/data/insert-store-employee.data';
+import { runEmployeeLifecycleTransactionData } from '@/features/employees/data/run-employee-lifecycle-transaction.data';
 import {
   acceptStoreInvitationData,
   cancelPendingStoreInvitationData,
@@ -19,7 +19,6 @@ import {
 import { APP_URL } from '@/features/global/components/email-templates/constants';
 import { StoreInvitationAcceptedEmail } from '@/features/global/components/email-templates/StoreInvitationAcceptedEmail';
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
-import { STOCK_TRANSACTION_OPTIONS } from '@/features/global/constants/transaction.constants';
 import { insertActivityLog } from '@/features/global/data/insert-activity-log.data';
 import { sendEmail } from '@/features/global/services/email.service';
 import { createNotificationData } from '@/features/notifications/data/create-notification.data';
@@ -139,9 +138,7 @@ async function acceptInvitationTransaction(
   invitation: NonNullable<Awaited<ReturnType<typeof getStoreInvitationByTokenData>>>,
   userId: string,
 ): Promise<StoreEmployee> {
-  return prisma.$transaction(async (tx) => {
-    await tx.$executeRaw`SET LOCAL lock_timeout = '10s'`;
-
+  return runEmployeeLifecycleTransactionData(async (tx) => {
     await lockStoreForCashData(tx, invitation.storeId);
     await lockEmployeeAcceptanceAdvisoryData(tx, invitation.storeId, userId);
 
@@ -171,7 +168,7 @@ async function acceptInvitationTransaction(
     }, tx);
     await acceptStoreInvitationData(invitation.id, tx);
     return created;
-  }, STOCK_TRANSACTION_OPTIONS);
+  });
 }
 
 export async function declineInvitationService(token: string, userId: string, userEmail: string): Promise<void> {

@@ -23,8 +23,8 @@ import { getOpenCashShiftIdOfUserData } from '@/features/cash-registers/data/get
 import { autoCloseCashShiftService } from '@/features/cash-registers/services/auto-close-cash-shift.service';
 import { notifyCashEvent } from '@/features/cash-registers/services/notify-cash-event.service';
 import type { AutoClosedShiftOfEmployee } from '@/features/cash-registers/types/cash-registers.types';
-import { prisma } from '@/features/core';
 import { getEmployeeDiffSnapshotData } from '@/features/employees/data/get-employee-diff-snapshot.data';
+import { runEmployeeLifecycleTransactionData } from '@/features/employees/data/run-employee-lifecycle-transaction.data';
 import {
   softDeleteStoreEmployeeData,
   updateStoreEmployeeData,
@@ -34,7 +34,6 @@ import type { EditEmployeePayload } from '@/features/employees/types/employee.ty
 import { StoreEmployeeRemovedEmail } from '@/features/global/components/email-templates/StoreEmployeeRemovedEmail';
 import { EMPLOYEE_DIFF_FIELDS } from '@/features/global/constants/activity-diff-fields.constants';
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
-import { STOCK_TRANSACTION_OPTIONS } from '@/features/global/constants/transaction.constants';
 import { insertActivityLog } from '@/features/global/data/insert-activity-log.data';
 import { sendEmail } from '@/features/global/services/email.service';
 import { getChangedFields, toFieldsChangedDetail } from '@/features/global/utils/get-changed-fields';
@@ -47,8 +46,6 @@ import type { Prisma, StoreEmployee } from '@prisma/client';
  * or belongs to another store.
  */
 async function lockEmployeeForLifecycle(tx: Prisma.TransactionClient, storeId: string, employeeId: string) {
-  await tx.$executeRaw`SET LOCAL lock_timeout = '10s'`;
-
   await lockStoreForCashData(tx, storeId);
 
   const employee = await lockStoreEmployeeForCashData(tx, employeeId);
@@ -101,7 +98,7 @@ async function deactivateEmployeeClosingShift(
   storeId: string,
   actorUserId: string,
 ): Promise<void> {
-  const autoClosed = await prisma.$transaction(async (tx) => {
+  const autoClosed = await runEmployeeLifecycleTransactionData(async (tx) => {
     const employee = await lockEmployeeForLifecycle(tx, storeId, employeeId);
 
     const closedShift = await autoCloseOpenShiftOfEmployee(
@@ -114,7 +111,7 @@ async function deactivateEmployeeClosingShift(
     await softDeleteStoreEmployeeData(employeeId, tx);
 
     return closedShift;
-  }, STOCK_TRANSACTION_OPTIONS);
+  });
 
   notifyShiftAutoClosed(storeId, actorUserId, autoClosed);
 }
@@ -125,7 +122,7 @@ export async function editEmployeeService(
   userId: string,
   storeId: string,
 ): Promise<StoreEmployee> {
-  const { before, updated, autoClosed } = await prisma.$transaction(async (tx) => {
+  const { before, updated, autoClosed } = await runEmployeeLifecycleTransactionData(async (tx) => {
     const employee = await lockEmployeeForLifecycle(tx, storeId, employeeId);
 
     // The "before" is read under the lock, so the diff is against what this edit actually replaces.
@@ -140,7 +137,7 @@ export async function editEmployeeService(
     const saved = await updateStoreEmployeeData(employeeId, payload, tx);
 
     return { before: snapshot, updated: saved, autoClosed: closedShift };
-  }, STOCK_TRANSACTION_OPTIONS);
+  });
 
   notifyShiftAutoClosed(storeId, userId, autoClosed);
 
