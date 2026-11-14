@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 
+import type { BranchCashBlockers } from "@/features/cash-registers/types/cash-registers.types";
 import {
     BaseCard,
     BaseCardContent,
@@ -31,12 +32,13 @@ import {
     SelectValue,
 } from "@/features/shadcn/components/ui/select";
 import { deleteBranchAction } from "@/features/stores/actions/delete-branch.action";
+import { getBranchCashBlockersAction } from "@/features/stores/actions/get-branch-cash-blockers.action";
 import { getBranchHasOpenOrdersAction } from "@/features/stores/actions/get-branch-has-open-orders.action";
 import { getBranchStockSummaryAction } from "@/features/stores/actions/get-branch-stock-summary.action";
 import { getStoreBranchesAction } from "@/features/stores/actions/get-store-branches.action";
 import { transferMainAndDeleteBranchAction } from "@/features/stores/actions/transfer-main-and-delete-branch.action";
 import { BranchStockSummaryStats } from "@/features/stores/components/branch-stock-summary-stats";
-import { BRANCH_ERROR_MESSAGES } from "@/features/stores/constants";
+import { BRANCH_CASH_BLOCKER_ITEMS, BRANCH_ERROR_MESSAGES } from "@/features/stores/constants";
 import type { BranchStockResolutionInput } from "@/features/stores/types/branch";
 import type { BranchStockSummaryData } from "@/features/stores/types/branch-detail.types";
 
@@ -52,7 +54,7 @@ interface DeleteBranchDialogProps {
     onDeleted?: () => void;
 }
 
-type Step = "loading" | "lastBranch" | "hasOpenOrders" | "chooseMain" | "warning" | "stock";
+type Step = "loading" | "lastBranch" | "hasOpenOrders" | "hasCashBlockers" | "chooseMain" | "warning" | "stock";
 type StockChoice = "transfer" | "discard" | null;
 
 /**
@@ -65,6 +67,11 @@ type StockChoice = "transfer" | "discard" | null;
  *
  * Steps: [chooseMain →] warning [→ stock] — chooseMain only for the main
  * branch, stock only when the branch actually has stock > 0.
+ *
+ * Dead ends, shown instead of the steps: the last branch, orders in progress,
+ * and what the branch's cash registers still hold (an open shift, cash left
+ * inside, pending supplier payments) — each says how to resolve it. The
+ * services enforce all of them again on confirm.
  */
 export function DeleteBranchDialog({
     branchId,
@@ -85,6 +92,7 @@ export function DeleteBranchDialog({
     const [hasStock, setHasStock] = useState(false);
     const [stockSummary, setStockSummary] = useState<BranchStockSummaryData | null>(null);
     const [isMain, setIsMain] = useState(false);
+    const [cashBlockers, setCashBlockers] = useState<BranchCashBlockers | null>(null);
 
     const [selectedNewMain, setSelectedNewMain] = useState("");
     const [confirmText, setConfirmText] = useState("");
@@ -102,6 +110,7 @@ export function DeleteBranchDialog({
         setStockChoice(null);
         setDestinationBranchId("");
         setStockSummary(null);
+        setCashBlockers(null);
 
         let cancelled = false;
 
@@ -109,7 +118,8 @@ export function DeleteBranchDialog({
             getStoreBranchesAction(storeId),
             getBranchStockSummaryAction(branchId, storeId),
             getBranchHasOpenOrdersAction(branchId, storeId),
-        ]).then(([branchesResult, stockResult, openOrdersResult]) => {
+            getBranchCashBlockersAction(branchId, storeId),
+        ]).then(([branchesResult, stockResult, openOrdersResult, cashBlockersResult]) => {
             if (cancelled) return;
 
             const branches = branchesResult.payload ?? [];
@@ -118,16 +128,24 @@ export function DeleteBranchDialog({
                 .filter((b) => b.id !== branchId)
                 .map((b) => ({ id: b.id, name: b.name }));
             const stockTotal = stockResult.payload?.totalUnits ?? 0;
+            // If this hint could not be loaded, the flow goes on: the service rejects on confirm.
+            const blockers = cashBlockersResult.payload ?? null;
+            const hasCashBlockers =
+                !!blockers &&
+                (blockers.hasOpenShifts || blockers.hasCashInRegisters || blockers.hasPendingSupplierPayments);
 
             setOtherBranches(others);
             setHasStock(stockTotal > 0);
             setStockSummary(stockResult.payload ?? null);
             setIsMain(branch?.isMain ?? false);
+            setCashBlockers(blockers);
 
             if (branches.length <= 1) {
                 setStep("lastBranch");
             } else if (openOrdersResult.payload) {
                 setStep("hasOpenOrders");
+            } else if (hasCashBlockers) {
+                setStep("hasCashBlockers");
             } else if (branch?.isMain) {
                 setStep("chooseMain");
             } else {
@@ -194,9 +212,13 @@ export function DeleteBranchDialog({
         <Dialog open={open} onOpenChange={handleOpenChange} responsive="drawer-mobile">
             <DialogContent size="sm">
                 {step === "loading" && (
-                    <div className="flex items-center justify-center py-10">
-                        <Spinner size="md" className="text-muted-foreground" />
-                    </div>
+                    <>
+                        {/* Radix asks every DialogContent for a title, also while it only shows the spinner */}
+                        <DialogTitle className="sr-only">{t("loadingTitle")}</DialogTitle>
+                        <div className="flex items-center justify-center py-10">
+                            <Spinner size="md" className="text-muted-foreground" />
+                        </div>
+                    </>
                 )}
 
                 {step === "lastBranch" && (
@@ -217,6 +239,31 @@ export function DeleteBranchDialog({
                             <DialogTitle>{t("hasOpenOrdersTitle")}</DialogTitle>
                             <DialogDescription>{t("hasOpenOrdersDescription")}</DialogDescription>
                         </DialogHeader>
+                        <DialogFooter className="px-4 pb-4">
+                            <Button onClick={() => handleOpenChange(false)}>{t("close")}</Button>
+                        </DialogFooter>
+                    </>
+                )}
+
+                {step === "hasCashBlockers" && cashBlockers && (
+                    <>
+                        <DialogHeader>
+                            <DialogTitle>{t("cashBlockersTitle")}</DialogTitle>
+                            <DialogDescription>{t("cashBlockersDescription")}</DialogDescription>
+                        </DialogHeader>
+                        <div className="px-4 pb-2 space-y-2">
+                            {BRANCH_CASH_BLOCKER_ITEMS.filter(({ key }) => cashBlockers[key]).map(({ key, messageKey }) => (
+                                <Item
+                                    key={key}
+                                    variant="warning"
+                                    rounded="md"
+                                    padding="sm"
+                                    icon={<AlertTriangle />}
+                                    iconVariant="warning"
+                                    description={t(messageKey)}
+                                />
+                            ))}
+                        </div>
                         <DialogFooter className="px-4 pb-4">
                             <Button onClick={() => handleOpenChange(false)}>{t("close")}</Button>
                         </DialogFooter>

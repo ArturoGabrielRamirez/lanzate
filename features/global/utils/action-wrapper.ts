@@ -16,6 +16,7 @@ import {
 } from "@/features/global/constants";
 import { type ActionFunction, type ServerResponse } from "@/features/global/types";
 import { formatError } from "@/features/global/utils/format-response";
+import { isLockTimeoutError } from "@/features/global/utils/lock-timeout-error";
 import { isUniqueViolationOn, uniqueViolationFields } from "@/features/global/utils/unique-violation";
 import { PRODUCT_ERROR_MESSAGES } from "@/features/products/constants/messages";
 
@@ -28,6 +29,7 @@ import { PRODUCT_ERROR_MESSAGES } from "@/features/products/constants/messages";
  *
  * Handles the following error types:
  * - Yup ValidationError: Returns first validation error message
+ * - A row-lock wait that timed out (Postgres 55P03): Returns `errors.cashRegisters.busy` ("try again in a few seconds")
  * - Prisma PrismaClientKnownRequestError: Converts database errors to user-friendly messages
  * - Generic Error: Returns error message
  * - Unknown: Returns generic fallback message
@@ -63,6 +65,16 @@ export async function actionWrapper<T = unknown>(
       return formatError(
         error.errors[0] || GLOBAL_ERROR_MESSAGES.VALIDATION_FAILED,
       );
+    }
+
+    // A row-lock wait that outlasted `lock_timeout` (Postgres 55P03): someone
+    // else is writing the same store, employee, branch, register or shift.
+    // Checked before the Prisma branches because it does not always arrive as
+    // a PrismaClientKnownRequestError (see isLockTimeoutError) — and when it
+    // does (P2010), the generic "operation failed" says nothing about retrying.
+    // agent-os/specs/2026-11-10-cajas/spec.md §4.0.
+    if (isLockTimeoutError(error)) {
+      return formatError(CASH_REGISTERS_ERROR_MESSAGES.BUSY);
     }
 
     // Handle Prisma database errors

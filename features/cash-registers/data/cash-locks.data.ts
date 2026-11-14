@@ -80,6 +80,12 @@ import type { LockedCashRegister, LockedCashShift, LockedCashShiftForClose } fro
  * `STOCK_TRANSACTION_OPTIONS` (features/global/constants/transaction.constants.ts).
  * If the lock wait times out, the error is `errors.cashRegisters.busy`.
  *
+ * The store paths are the exception. Archiving a branch (plain, and transferring the main one) uses
+ * `STOCK_TRANSACTION_OPTIONS` with no `SET LOCAL` of its own (`lib/prisma.ts` already sets the 10 s timeout on every
+ * connection). Closing a store, and the store's own transaction of the automatic close, keep Prisma's default
+ * options. The automatic close's per-shift transactions go through `runCashLifecycleTransactionData`, which does run
+ * `SET LOCAL lock_timeout = '10s'` and `STOCK_TRANSACTION_OPTIONS`.
+ *
  * See also `features/stores/data/lock-branches-for-stock.data.ts`, whose
  * `lockOpenBranchForStockData` this module reuses for the branch lock.
  */
