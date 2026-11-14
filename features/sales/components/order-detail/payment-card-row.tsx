@@ -67,9 +67,9 @@ export function PaymentCardRow({
     !['CANCELLED', 'COMPLETED'].includes(orderLifecycleStatus);
 
   // The payment's register line ("Caja principal · turno de Ana" / "Sin caja"),
-  // only with cash registers on (§6.2)
+  // only with cash registers on and only on a captured payment (§6.2)
   const paymentShift = payment.cashShiftId ? cashContext.paymentShifts[payment.cashShiftId] : undefined;
-  const cashLine = !showsCashRegisters(cashContext)
+  const cashLine = !showsCashRegisters(cashContext) || payment.status !== 'CAPTURED'
     ? null
     : !payment.cashShiftId
       ? t('detail.cash.noShift')

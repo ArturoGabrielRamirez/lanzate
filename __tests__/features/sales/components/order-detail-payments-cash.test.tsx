@@ -16,7 +16,8 @@
  *   mandatory reason and `reason` in the input; without one, no reason field
  *   and no `reason` key.
  * - The payment's cash line: hidden in "Sin cajas" (also when the payment has a
- *   shift); in "Opcional" "Caja principal · turno de Ana" or "Sin caja"; an
+ *   shift); in "Opcional" "Caja principal · turno de Ana" or "Sin caja", only
+ *   on a CAPTURED payment (none on PENDING, AUTHORIZED, FAILED, CANCELLED); an
  *   anonymized cashier shows only the register. Also through
  *   OrderDetailPaymentsList, which passes the context and `cashBlocked`.
  */
@@ -406,17 +407,33 @@ describe('PaymentCardRow: the cash line', () => {
     expect(view.queryByText(/Caja principal/)).toBeNull()
   })
 
-  // Minor 3 of the code review: kept as it is, Horacio looks at it in the manual test
-  it('"Opcional": "Sin caja" also shows on PENDING and CANCELLED payments (current behaviour)', async () => {
-    const pending = await renderRow(cashContext(), { status: 'PENDING', method: 'MERCADOPAGO', mpExternalReference: 'ref-1' })
-    expect(pending.getByText(tCash.noShift)).toBeTruthy()
+  // Horacio's decision after the manual test (§6.2): the line only on a CAPTURED
+  // payment. An unpaid MP link, a struck "Cambiar método" payment, a failed or
+  // only authorized one show neither "Sin caja" nor the register.
+  for (const status of ['PENDING', 'AUTHORIZED', 'FAILED', 'CANCELLED'] as const) {
+    it(`"Opcional": a ${status} payment shows no cash line, with or without a shift`, async () => {
+      const withoutShift = await renderRow(cashContext(), { status, method: 'MERCADOPAGO', mpExternalReference: 'ref-1' })
+      expect(withoutShift.queryByText(tCash.noShift)).toBeNull()
+      cleanup()
+      const withShift = await renderRow(cashContext({ paymentShifts: { s1: paymentShift() } }), { status, cashShiftId: 's1' })
+      expect(withShift.queryByText(shiftLine)).toBeNull()
+      expect(withShift.queryByText(/Caja principal/)).toBeNull()
+      expect(withShift.queryByText(tCash.noShift)).toBeNull()
+    })
+  }
+
+  it('"Opcional": the same payments once CAPTURED do show their line', async () => {
+    const withoutShift = await renderRow(cashContext(), { status: 'CAPTURED', method: 'MERCADOPAGO', mpExternalReference: 'ref-1' })
+    expect(withoutShift.getByText(tCash.noShift)).toBeTruthy()
     cleanup()
-    const cancelled = await renderRow(cashContext(), { status: 'CANCELLED' })
-    expect(cancelled.getByText(tCash.noShift)).toBeTruthy()
+    const withShift = await renderRow(cashContext({ paymentShifts: { s1: paymentShift() } }), { status: 'CAPTURED', cashShiftId: 's1' })
+    expect(withShift.getByText(shiftLine)).toBeTruthy()
   })
 })
 
 describe('OrderDetailPaymentsList passes the context', () => {
+  // A captured payment of 500 on a 1000 order: PARTIALLY_PAID keeps "Registrar
+  // pago" (recovery mode) without enabling multiple payments
   async function renderList(context: OrderDetailCashContext | undefined, payments: Payment[]) {
     const { OrderDetailPaymentsList } = await import('@/features/sales/components/order-detail/order-detail-payments-list')
     return render(
@@ -425,9 +442,9 @@ describe('OrderDetailPaymentsList passes the context', () => {
         currency="ARS"
         orderId="order-1"
         orderLifecycleStatus="PROCESSING"
-        orderPaymentStatus="PENDING"
+        orderPaymentStatus="PARTIALLY_PAID"
         total={1000}
-        paidTotal={0}
+        paidTotal={500}
         checkoutSettings={null}
         branchPaymentMethods={[branchMethod('CASH'), branchMethod('CARD')]}
         canUpdateOrders
@@ -437,16 +454,20 @@ describe('OrderDetailPaymentsList passes the context', () => {
     )
   }
 
-  it('"Obligatorio", employee without a shift: "Registrar pago" offers no "Efectivo"; the payment says "Sin caja"', async () => {
-    const view = await renderList(cashContext({ mode: 'REQUIRED' }), [payment({ status: 'PENDING', method: 'TRANSFER' })])
-    expect(view.getByText(tCash.noShift)).toBeTruthy()
+  it('"Obligatorio", employee without a shift: "Registrar pago" offers no "Efectivo"; the captured payment says "Sin caja", the pending one does not', async () => {
+    const view = await renderList(cashContext({ mode: 'REQUIRED' }), [
+      payment({ id: 'pay-1', status: 'CAPTURED', method: 'TRANSFER', amount: 500 }),
+      payment({ id: 'pay-2', status: 'PENDING', method: 'TRANSFER', amount: 500 }),
+    ])
+    // One line only: the captured payment's
+    expect(view.getAllByText(tCash.noShift)).toHaveLength(1)
     fireEvent.click(view.getByRole('button', { name: new RegExp(tActions.addPayment) }))
     await waitFor(() => expect(view.getByText(tCash.counterCashBlocked)).toBeTruthy())
     expect(nativeOptionValues()).toEqual(['CARD'])
   })
 
   it('no context (a real store): "Efectivo" is offered and no payment says "Sin caja"', async () => {
-    const view = await renderList(undefined, [payment({ status: 'PENDING', method: 'TRANSFER' })])
+    const view = await renderList(undefined, [payment({ status: 'CAPTURED', method: 'TRANSFER', amount: 500 })])
     expect(view.queryByText(tCash.noShift)).toBeNull()
     fireEvent.click(view.getByRole('button', { name: new RegExp(tActions.addPayment) }))
     await waitFor(() => expect(nativeOptionValues()).toEqual(['CASH', 'CARD']))
