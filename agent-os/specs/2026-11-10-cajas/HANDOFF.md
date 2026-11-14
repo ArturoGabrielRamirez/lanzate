@@ -84,10 +84,10 @@ Este archivo se actualiza en cada paso. Si una IA nueva retoma, que lea esto pri
 
 - **Etapa 11 — hecha (2026-11-13).** Detalle de la orden con cajas (spec 4.9, 4.10, filas 7 a 10 de 5.1 y 6.2): reembolso y devolución de la seña con "¿De dónde sale el dinero?" (`cashSource`; caja deshabilitada sin turno salvo el dueño; aviso R4), "Registrar pago" sin efectivo para un empleado sin turno en "Obligatorio", "Cambiar método" y "Anular" según R6 con motivo y aviso en turno cerrado, y la línea de caja de cada pago (oculta en `DISABLED`). Fuera de la bandera el detalle queda igual que antes.
   - Rama: `feature/cash-order-detail-refunds`, creada desde `dev` (con la 10 ya integrada, `v0.107.8`).
-  - Commits: `11a0ebbbb` (código), `72632c1f6` (tests). Documentación: este commit.
+  - Commits: `11a0ebbbb` (código), `72632c1f6` (tests), `8468fe0e4` (documentación) y, después de la prueba manual, `a12f1a0fc` (línea de caja solo en pagos `CAPTURED`, con chequeo manual aprobado).
   - Decisión de Horacio: el selector arranca en "Efectivo de la caja" solo si quien mira tiene turno abierto y lo que queda por devolver se cobró en efectivo (`pickDefaultRefundCashSource`).
   - Revisión de código: LISTO, 1 vuelta (`reviews/stage-11-code-review-1.md`), 3 menores. Tests: LISTO (`reviews/stage-11-tests-1.md`, 80 nuevos; 574 en la regresión; `order-detail-cash-context.dbtest.ts` 6/6 contra la base local, corrido por el coordinador después de que se cayó y se levantó Docker). Prueba manual aprobada por Horacio.
-  - **Pendiente de decidir:** "Sin caja" también aparece en pagos `PENDING` (link de MP sin pagar) y `CANCELLED`; la recomendación es mostrar la línea solo en pagos `CAPTURED`. Horacio aprobó la prueba sin decidirlo todavía.
+  - ✅ **Resuelto (2026-11-13):** "Sin caja" aparecía también en pagos `PENDING` (link de MP sin pagar) y `CANCELLED`. Horacio decidió mostrar la línea de caja solo en pagos `CAPTURED` (`payment-card-row.tsx`).
   - **Menores abiertos:** "Efectivo no disponible…" aparece aunque la sucursal no tenga efectivo (y el select puede quedar vacío); props en línea en `order-refund-dialog.tsx`. Test viejo fuera de cajas: `features/sales/__tests__/refund-cancelled-order.test.ts` usa vitest.
 
 ## Cómo retomar
