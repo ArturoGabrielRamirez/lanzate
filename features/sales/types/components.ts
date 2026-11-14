@@ -62,6 +62,12 @@ export interface PosLastOrdersDrawerProps {
   subdomain: string
   open: boolean
   onClose: () => void
+  /**
+   * The POS's open shift (cash registers §6.1): reloads when it changes and
+   * picks the empty message ("no sales in this shift"). The server decides
+   * the scope on its own.
+   */
+  cashShiftId?: string | null
 }
 
 export interface PosSearchBarProps {

@@ -5,7 +5,7 @@ Este archivo se actualiza en cada paso. Si una IA nueva retoma, que lea esto pri
 ## Estado actual
 
 - **Fecha:** 2026-11-12.
-- **Fase:** plan **aprobado** por Horacio. **Etapas 1 a 11 y 14a hechas** (la 14a, de Arturo, ya en `dev` por el PR #538, `v0.107.9`); la etapa 6 incluye revisión de código, tests focalizados y prueba manual aprobada por Horacio. PR #532 mergeado en `dev`; versión `v0.107.3` y tag publicados. PR #536 (etapa 9) mergeado en `dev`; versión `v0.107.7` y tag publicados. PR #537 (etapa 10) mergeado en `dev`; versión `v0.107.8` y tag publicados. PR #540 (etapa 11) mergeado en `dev`; versión `v0.107.11` y tag publicados. Después sigue la etapa 12 de `tasks.md`.
+- **Fase:** plan **aprobado** por Horacio. **Etapas 1 a 12 y 14a hechas** (la 14a, de Arturo, ya en `dev` por el PR #538, `v0.107.9`); la etapa 6 incluye revisión de código, tests focalizados y prueba manual aprobada por Horacio. PR #532 mergeado en `dev`; versión `v0.107.3` y tag publicados. PR #536 (etapa 9) mergeado en `dev`; versión `v0.107.7` y tag publicados. PR #537 (etapa 10) mergeado en `dev`; versión `v0.107.8` y tag publicados. PR #540 (etapa 11) mergeado en `dev`; versión `v0.107.11` y tag publicados. La etapa 12 está commiteada en `feature/cash-pos-last-orders-and-ticket` (sin push ni PR todavía; **ventana de cuidado**). Después sigue la etapa 13 de `tasks.md`.
 - **Etapa 1 — hecha (2026-11-11).** Esquema, migración, bandera, "Caja principal" y límites por plan.
   - Commits: `51cc12412` (docs del plan), `e8316551f` (esquema + migración), `9b2985f7` (código), `14ce5874` (tests), `9ad1d77a` (docs).
   - Migración aplicada a la base real y a `lanzate_test`. Tienda de prueba: `lo-de-mauri` (`cmva86xjc001hbsj6uowcj0t2`).
@@ -96,6 +96,15 @@ Este archivo se actualiza en cada paso. Si una IA nueva retoma, que lea esto pri
   - **Para quien siga:** los casos con turno abierto (quitar, sacar "Operar caja", renunciar, y la pantalla de Cajas ya abierta) se ven a mano recién con la etapa 9 y una tienda con cajas prendidas; quedaron para la prueba manual de la 14b.
   - **Hallazgos nuevos** (ninguno de cajas): un empleado sin "Gestionar empleados" no puede renunciar desde la interfaz; el encabezado público muestra "Access" con sesión iniciada. Ver `HALLAZGOS.md`.
 
+- **Etapa 12 — hecha (2026-11-14).** POS: últimas órdenes y ticket de cierre (spec 6.1, S1, S12, 6.3; requisitos §13.4): con turno abierto, el cajón y el widget muestran solo las ventas del turno (lo decide el servidor, `getPosOrdersScopeData`); sin turno y fuera de la bandera, toda la tienda como antes. **R-11, para todas las tiendas:** "hoy" desde la medianoche argentina y recarga después de cada venta (`POS_SALE_COMPLETED_EVENT`, también al sincronizar la cola). Ticket de cierre en `(print)/stores/[subdomain]/cash-shifts/[shiftId]/print` y botón "Imprimir ticket" en el paso 5.
+  - Rama: `feature/cash-pos-last-orders-and-ticket`, creada desde `dev` (`v0.107.11`).
+  - Commits: `04699f27a` (código), `777fa4a34` (tests). Documentación: este commit.
+  - **Causa de R-11:** el widget solo cargaba al cambiar de tienda (`router.refresh()` no reejecuta hooks de cliente) y el "hoy" del cajón era `setHours(0,0,0,0)` en el servidor UTC (de 21 a 24 h desaparecían las ventas del día).
+  - Decisiones de Horacio: el ticket de un turno cerrado con cierre ciego le muestra todo al propio cajero; el ticket no muestra la cantidad de ventas.
+  - Revisión de código: 2 vueltas. La 1 encontró un **bloqueante**: una venta sin conexión disparaba la recarga sin `catch` y el error boundary tapaba el POS (todas las tiendas); corregido (`.catch` en los hooks y el evento solo con resultado del servidor). Tests: 2 vueltas; 628 unitarios, `drawer-scope.dbtest.ts` 21/21 y `later-payments.dbtest.ts` 22/22 contra la base local. La vuelta 1 del dbtest fallaba y se colgaba por `beforeAll` anidados por `describe` (con bun corren fuera de orden): era el test, no el código. Prueba manual aprobada por Horacio, incluidos los casos con turno abierto que dejó pendientes la etapa 14a.
+  - **Abierto (criterio):** con dos POS abiertos a la vez, cada uno se actualiza solo con sus propias ventas (el otro, con "Actualizar" o su próxima venta). Recomendado dejarlo así; avisar entre pestañas o dispositivos es trabajo aparte.
+  - **Menores abiertos (en `HALLAZGOS.md`):** `fmtReceiptDate` de los comprobantes de orden no fija la zona horaria (imprime hora UTC en producción, fuera de cajas); `SHIFT_DATE_TIME_OPTIONS` vive en `utils/` en vez de `constants/`; el cajón dice "No hay ventas hoy" si su primera carga falla sin conexión.
+
 ## Cómo retomar
 
 1. Leer, en este orden:
@@ -154,3 +163,4 @@ Este archivo se actualiza en cada paso. Si una IA nueva retoma, que lea esto pri
 | 2026-11-13 | PR #537 mergeado a `dev` por Horacio; bump `v0.107.8` y tag publicados. Vercel no pudo crear preview (permisos, igual que en las etapas 6 a 9) |
 | 2026-11-13 | Etapa 11 hecha: revisión de código LISTO, tests LISTO (el dbtest se corrió después de levantar Docker), prueba manual aprobada, commits `11a0ebbbb` (código) y `72632c1f6` (tests), en `feature/cash-order-detail-refunds` |
 | 2026-11-13 | PR #540 mergeado a `dev` por Horacio (antes se trajo `dev` a la rama: conflictos solo en `HANDOFF.md` y `spec.md` con la etapa 14a de Arturo, resueltos conservando las dos); bump `v0.107.11` y tag publicados |
+| 2026-11-14 | Etapa 12 hecha: revisión de código 2 vueltas (1 bloqueante, corregido), tests 2 vueltas (dbtest con `beforeAll` anidados corregido), prueba manual aprobada (incluye los pendientes de la 14a), commits `04699f27a` (código) y `777fa4a34` (tests), en `feature/cash-pos-last-orders-and-ticket` |

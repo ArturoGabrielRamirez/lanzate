@@ -1,0 +1,229 @@
+/**
+ * POS page: the checkout's onSuccess and POS_SALE_COMPLETED_EVENT (cash
+ * registers stage 12, R-11; hallazgo 1 of stage-12-code-review-1)
+ *
+ * - `onSuccess(result)` (a sale the server created): fires the event, so the
+ *   "últimas ventas" widget and drawer reload.
+ * - `onSuccess()` without a result (a sale queued offline, or without a server
+ *   answer): no event — the offline sync fires it once the sale is uploaded,
+ *   and a request without network would only fail.
+ * - The POS passes its open shift id to the widget and the drawer (a reload key).
+ *
+ * Every child component and hook of the page is replaced by a stub: the test
+ * only reads the props the page hands to the checkout dialog and the lists.
+ */
+
+import { act, cleanup } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, mock, setDefaultTimeout } from 'bun:test'
+import { createContext, type ReactNode } from 'react'
+
+import { mockBarrelExports } from '@/__tests__/helpers/mock-barrel-exports'
+import { render } from '@/__tests__/helpers/render-with-intl'
+import { POS_SALE_COMPLETED_EVENT } from '@/features/sales/constants/pos'
+import type { PosOrderResult } from '@/features/sales/types'
+
+setDefaultTimeout(30000)
+
+function Null() {
+  return null
+}
+function Pass({ children }: { children?: ReactNode }) {
+  return <>{children}</>
+}
+
+// --- What the page hands to its children ---
+let checkoutOnSuccess: ((result?: PosOrderResult) => void) | null = null
+const lastOrdersProps: Array<{ cashShiftId?: string | null }> = []
+const drawerProps: Array<{ cashShiftId?: string | null }> = []
+
+mock.module('@/features/sales/components/checkout-form/pos-checkout-form-dialog', () => ({
+  PosCheckoutFormDialog: (props: { onSuccess: (result?: PosOrderResult) => void }) => {
+    checkoutOnSuccess = props.onSuccess
+    return null
+  },
+}))
+mock.module('@/features/sales/components/pos-last-orders', () => ({
+  PosLastOrders: (props: { cashShiftId?: string | null }) => { lastOrdersProps.push(props); return null },
+}))
+mock.module('@/features/sales/components/pos-last-orders-drawer', () => ({
+  PosLastOrdersDrawer: (props: { cashShiftId?: string | null }) => { drawerProps.push(props); return null },
+}))
+
+// --- The POS's open shift ---
+let shift: { shiftId: string } | null = null
+mock.module('@/features/cash-registers/hooks/use-pos-cash-shift', () => ({
+  usePosCashShift: () => ({
+    isSaleBlocked: false,
+    isOpenDialogOpen: false,
+    setOpenDialogOpen: () => {},
+    requestOpenDialog: () => {},
+    refresh: async () => null,
+    shift,
+  }),
+}))
+mock.module('@/features/cash-registers/hooks/use-pos-cash-shift-dialogs', () => ({
+  usePosCashShiftDialogs: () => ({
+    isCloseDialogOpen: false,
+    closeCloseDialog: () => {},
+    movementDialogType: null,
+    closeMovementDialog: () => {},
+  }),
+}))
+mock.module('@/features/cash-registers/context/pos-cash-shift-context', () => ({
+  PosCashShiftContext: createContext(null),
+  PosCashShiftProvider: Pass,
+}))
+
+// --- Stubs for everything else on the page ---
+mock.module('@/features/cash-registers/components/pos/cash-movement-dialog', () => ({ CashMovementDialog: Null }))
+mock.module('@/features/cash-registers/components/pos/close-cash-shift-dialog', () => ({ CloseCashShiftDialog: Null }))
+mock.module('@/features/cash-registers/components/pos/open-cash-shift-dialog', () => ({ OpenCashShiftDialog: Null }))
+mock.module('@/features/cash-registers/components/pos/pos-cash-shift-bar', () => ({ PosCashShiftBar: Null }))
+mock.module('@/features/cash-registers/components/pos/pos-cash-shift-panel', () => ({ PosCashShiftPanel: Null }))
+mock.module('@/features/cash-registers/components/pos/pos-cash-shift-required-state', () => ({ PosCashShiftRequiredState: Null }))
+mock.module('@/features/global/components/button/button', () => ({ Button: Pass }))
+mock.module('@/features/global/components/container', () =>
+  mockBarrelExports('features/global/components/container/index.ts', { Container: Pass, ContainerOuter: Pass, ContainerInner: Pass }),
+)
+mock.module('@/features/global/components/industrial-card', () =>
+  mockBarrelExports('features/global/components/industrial-card/index.ts', { IndustrialCard: Pass }),
+)
+mock.module('@/features/global/components/dialog/confirm-dialog', () => ({ ConfirmDialog: Null }))
+mock.module('@/features/global/components/spinner/spinner', () => ({ Spinner: Null }))
+mock.module('@/features/global/hooks/use-keyboard-shortcuts', () => ({ useKeyboardShortcuts: () => {} }))
+mock.module('@/features/landing/components/industrial/blueprint-frame', () => ({ BlueprintFrame: Pass }))
+mock.module('@/features/sales/actions/get-pos-stock-availability.action', () => ({
+  getPosStockAvailabilityAction: async () => ({ hasError: true, message: '', payload: null }),
+}))
+mock.module('@/features/sales/components/checkout-form/pos-checkout-provider', () => ({
+  PosCheckoutProvider: Pass,
+  usePosCheckoutContext: () => ({
+    isOpen: false,
+    openDialog: () => {},
+    setValues: () => {},
+    values: { payments: [], fulfillmentType: 'PICKUP' },
+  }),
+}))
+for (const [path, name] of [
+  ['pos-branch-selector', 'PosBranchSelector'],
+  ['pos-cart-items', 'PosCartItems'],
+  ['pos-checkout-footer', 'PosCheckoutFooter'],
+  ['pos-empty-state', 'PosEmptyState'],
+  ['pos-header', 'PosHeader'],
+  ['pos-header-indicators', 'PosHeaderIndicators'],
+  ['pos-hide-bottom-nav', 'PosHideBottomNav'],
+  ['pos-offline-queue-banner', 'PosOfflineQueueBanner'],
+  ['pos-offline-queue-drawer', 'PosOfflineQueueDrawer'],
+  ['pos-sale-number', 'PosSaleNumber'],
+  ['pos-scan-fab', 'PosScanFab'],
+  ['pos-search-results', 'PosSearchResults'],
+  ['pos-store-selector', 'PosStoreSelector'],
+  ['pos-top-products', 'PosTopProducts'],
+] as const) {
+  mock.module(`@/features/sales/components/${path}`, () => ({ [name]: Null }))
+}
+mock.module('@/features/sales/hooks/use-fullscreen', () => ({ useFullscreen: () => ({ isFullscreen: false, toggle: () => {} }) }))
+mock.module('@/features/sales/hooks/use-offline-order-sync', () => ({
+  useOfflineOrderSync: () => ({ orders: [], waitingOtherOwner: 0, retryNow: async () => {}, removeLocal: async () => {} }),
+}))
+mock.module('@/features/sales/hooks/use-pos-barcode-handler', () => ({
+  usePosBarcodeHandler: () => ({ isScanning: false, handleScan: () => {}, scanInputRef: { current: null } }),
+}))
+mock.module('@/features/sales/hooks/use-pos-branches', () => ({
+  usePosBranchesState: () => ({ branches: [], status: 'ready', reload: () => {} }),
+}))
+const setCartItems = mock(() => {})
+mock.module('@/features/sales/hooks/use-pos-cart', () => ({
+  usePosCart: () => ({
+    cartItems: [],
+    setCartItems,
+    handleIncrease: () => {},
+    handleDecrease: () => {},
+    handleRemove: () => {},
+    handleAddToCart: () => {},
+  }),
+}))
+mock.module('@/features/sales/hooks/use-pos-cart-pricing', () => ({
+  usePosCartPricing: () => ({ totals: { total: 0 }, isEstimated: false, refresh: async () => null }),
+}))
+mock.module('@/features/sales/hooks/use-pos-product-search', () => ({
+  usePosProductSearch: () => ({ query: '', setQuery: () => {}, results: [], prices: {}, stock: {}, isPending: false }),
+}))
+const fetchNextSaleNumber = mock(() => {})
+mock.module('@/features/sales/hooks/use-pos-sale-number', () => ({
+  usePosSaleNumber: () => ({ nextSaleNumber: 1, refresh: fetchNextSaleNumber }),
+}))
+mock.module('@/features/sales/hooks/use-pos-zustand-sync', () => ({ usePosZustandSync: () => {} }))
+mock.module('@/features/sales/hooks/use-selected-branch', () => ({
+  useSelectedBranch: () => ({ selectedBranch: { id: 'branch-1' }, setSelectedBranch: () => {} }),
+}))
+mock.module('@/features/sales/hooks/use-selected-store', () => ({
+  useSelectedStore: () => ({ selectedStore: { id: 'store-1', subdomain: 'tienda', taxRate: 0 }, setSelectedStore: () => {} }),
+}))
+mock.module('@/features/sales/utils/get-queue-owner-id', () => ({ getQueueOwnerId: async () => 'user-1' }))
+mock.module('@/features/shadcn/hooks/use-mobile', () => ({ useIsMobile: () => false }))
+mock.module('@/features/stores/actions/get-store-checkout-settings.action', () => ({
+  getStoreCheckoutSettingsAction: async () => ({ hasError: true, message: '', payload: null }),
+}))
+
+let events = 0
+const onEvent = () => { events += 1 }
+
+async function renderPage() {
+  const { PosPageContentBody } = await import('@/features/sales/components/pos-page-content')
+  return render(<PosPageContentBody />)
+}
+
+beforeEach(() => {
+  checkoutOnSuccess = null
+  lastOrdersProps.length = 0
+  drawerProps.length = 0
+  shift = null
+  events = 0
+  setCartItems.mockClear()
+  fetchNextSaleNumber.mockClear()
+  window.addEventListener(POS_SALE_COMPLETED_EVENT, onEvent)
+})
+
+afterEach(() => {
+  cleanup()
+  window.removeEventListener(POS_SALE_COMPLETED_EVENT, onEvent)
+})
+
+describe('PosPageContent → POS_SALE_COMPLETED_EVENT', () => {
+  it('onSuccess with the server\'s result fires the event once', async () => {
+    await renderPage()
+    expect(checkoutOnSuccess).not.toBeNull()
+
+    act(() => checkoutOnSuccess?.({ orderId: 'order-1' } as unknown as PosOrderResult))
+
+    expect(events).toBe(1)
+    expect(setCartItems).toHaveBeenCalledWith([])
+    expect(fetchNextSaleNumber).toHaveBeenCalledTimes(1)
+  })
+
+  it('onSuccess without a result (a queued sale) does not fire the event, but still clears the cart', async () => {
+    await renderPage()
+
+    act(() => checkoutOnSuccess?.())
+
+    expect(events).toBe(0)
+    expect(setCartItems).toHaveBeenCalledWith([])
+    expect(fetchNextSaleNumber).toHaveBeenCalledTimes(1)
+  })
+
+  it('passes the open shift id to the widget and the drawer', async () => {
+    shift = { shiftId: 'shift-1' }
+    await renderPage()
+
+    expect(lastOrdersProps.at(-1)?.cashShiftId).toBe('shift-1')
+    expect(drawerProps.at(-1)?.cashShiftId).toBe('shift-1')
+  })
+
+  it('without a shift passes null to both', async () => {
+    await renderPage()
+
+    expect(lastOrdersProps.at(-1)?.cashShiftId).toBeNull()
+    expect(drawerProps.at(-1)?.cashShiftId).toBeNull()
+  })
+})

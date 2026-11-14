@@ -501,7 +501,10 @@ export interface OrderReceiptProps {
 
 export interface PrintPageShellProps {
   children: React.ReactNode;
-  orderNumber: number;
+  /** The order receipts: the toolbar reads "Comprobante #<number>". */
+  orderNumber?: number;
+  /** Any other receipt (the cash closing ticket): the toolbar reads this instead. */
+  title?: string;
 }
 
 export interface OrderRefundReceiptProps {

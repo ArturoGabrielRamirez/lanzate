@@ -156,6 +156,8 @@ export interface PosLastOrdersProps {
   storeId: string
   subdomain: string
   onViewMore: () => void
+  /** The POS's open shift, only to reload when it changes (the server decides the scope). */
+  cashShiftId?: string | null
 }
 
 export type ConnectionStatus = 'connected' | 'warning' | 'disconnected'
