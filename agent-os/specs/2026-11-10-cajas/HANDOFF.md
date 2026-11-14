@@ -5,12 +5,12 @@ Este archivo se actualiza en cada paso. Si una IA nueva retoma, que lea esto pri
 ## Estado actual
 
 - **Fecha:** 2026-11-12.
-- **Fase:** plan **aprobado** por Horacio. **Etapas 1 a 11 hechas**; la etapa 6 incluye revisión de código, tests focalizados y prueba manual aprobada por Horacio. PR #532 mergeado en `dev`; versión `v0.107.3` y tag publicados. PR #536 (etapa 9) mergeado en `dev`; versión `v0.107.7` y tag publicados. PR #537 (etapa 10) mergeado en `dev`; versión `v0.107.8` y tag publicados. La etapa 11 está commiteada en `feature/cash-order-detail-refunds` (sin push ni PR todavía; **ventana de cuidado**: no mergear entre el ~10/12 y el ~18/12). Después sigue la etapa 12 de `tasks.md`.
+- **Fase:** plan **aprobado** por Horacio. **Etapas 1 a 11 y 14a hechas** (la 14a, de Arturo, ya en `dev` por el PR #538, `v0.107.9`); la etapa 6 incluye revisión de código, tests focalizados y prueba manual aprobada por Horacio. PR #532 mergeado en `dev`; versión `v0.107.3` y tag publicados. PR #536 (etapa 9) mergeado en `dev`; versión `v0.107.7` y tag publicados. PR #537 (etapa 10) mergeado en `dev`; versión `v0.107.8` y tag publicados. La etapa 11 está commiteada en `feature/cash-order-detail-refunds` (sin push ni PR todavía; **ventana de cuidado**: no mergear entre el ~10/12 y el ~18/12). Después sigue la etapa 12 de `tasks.md`.
 - **Etapa 1 — hecha (2026-11-11).** Esquema, migración, bandera, "Caja principal" y límites por plan.
   - Commits: `51cc12412` (docs del plan), `e8316551f` (esquema + migración), `9b2985f7` (código), `14ce5874` (tests), `9ad1d77a` (docs).
   - Migración aplicada a la base real y a `lanzate_test`. Tienda de prueba: `lo-de-mauri` (`cmva86xjc001hbsj6uowcj0t2`).
   - Revisión de código: LISTO. Tests: LISTO (28 unitarios + 6 de base). Prueba manual aprobada por Horacio.
-  - **Aparte, fuera de cajas:** 3 dbtests de tiendas viejos (`branch-limits`, `data-and-services`, `branch-store.service`) fallan desde antes de esta etapa. Van en una rama aparte, `fix/stale-db-tests-stores`, avisando a Arturo.
+  - **Aparte, fuera de cajas:** 3 dbtests de tiendas viejos (`branch-limits`, `data-and-services`, `branch-store.service`) fallan desde antes de esta etapa. Se arreglaron en la rama aparte `fix/stale-db-tests-stores` (2026-11-13, Arturo): ahora pasan los tres y leen los límites de `ACCOUNT_LIMITS`. Quedan otros 5 dbtests de tiendas viejos, anotados en `HALLAZGOS.md`.
 - **Etapa 2 — hecha (2026-11-11).** Permisos de caja (`can_operate_cash_register`, `can_record_cash_movements`, `can_supervise_cash_registers`), con preajustes por rol, ocultos sin la bandera.
   - Commits: `37e64742` (código), `6f4560f8` (tests), `449dd53fe` (docs).
   - Revisión de código: 2 vueltas — la 1 encontró un hallazgo **importante** (ensanchar `StoreEmployeePermissions` rompía `tsc` en 10 fixtures de employees/analytics/product-expiry), el implementador lo corrigió y la vuelta 2 confirmó LISTO. Tests: LISTO. Prueba manual aprobada por Horacio.
@@ -89,6 +89,12 @@ Este archivo se actualiza en cada paso. Si una IA nueva retoma, que lea esto pri
   - Revisión de código: LISTO, 1 vuelta (`reviews/stage-11-code-review-1.md`), 3 menores. Tests: LISTO (`reviews/stage-11-tests-1.md`, 80 nuevos; 574 en la regresión; `order-detail-cash-context.dbtest.ts` 6/6 contra la base local, corrido por el coordinador después de que se cayó y se levantó Docker). Prueba manual aprobada por Horacio.
   - ✅ **Resuelto (2026-11-13):** "Sin caja" aparecía también en pagos `PENDING` (link de MP sin pagar) y `CANCELLED`. Horacio decidió mostrar la línea de caja solo en pagos `CAPTURED` (`payment-card-row.tsx`).
   - **Menores abiertos:** "Efectivo no disponible…" aparece aunque la sucursal no tenga efectivo (y el select puede quedar vacío); props en línea en `order-refund-dialog.tsx`. Test viejo fuera de cajas: `features/sales/__tests__/refund-cancelled-order.test.ts` usa vitest.
+- **Etapa 14a — hecha (2026-11-13).** Empleados: bajas, quitar "Operar caja" e invitaciones (spec 4.0 y 4.12, T27, S8): quitar, renunciar y editar permisos corren en una transacción (tienda `KEY SHARE`, empleado `NO KEY UPDATE`, lectura del turno, `autoCloseCashShiftService`) y cierran sin conteo el turno abierto; aceptar una invitación siendo ya empleado activo da `alreadyMember`, conserva los permisos y cancela la invitación (advisory + `cancelPendingStoreInvitationData` fuera de la transacción). Las tres acciones revalidan la pantalla de Cajas.
+  - Rama: `feature/cash-employee-lifecycle`, creada desde `dev` v0.107.5. Hecha por Arturo (zona de empleados), con el flujo de agentes. Commits: `057c8e136` (código), `2a03cb485` (tests).
+  - Revisión de código: 2 vueltas (`reviews/stage-14a-code-review-1.md` y `-2.md`). Tests: LISTO (`reviews/stage-14a-tests-1.md`), 23/23 `dbtest` con carreras. Prueba manual: `reviews/stage-14a-manual-1.md`.
+  - **Cambia lo que pasa en todas las tiendas, con y sin bandera:** las bajas y la edición de empleados usan bloqueos y `notFound` si el empleado no existe. **Avisar a Horacio** al mergear.
+  - **Para quien siga:** los casos con turno abierto (quitar, sacar "Operar caja", renunciar, y la pantalla de Cajas ya abierta) se ven a mano recién con la etapa 9 y una tienda con cajas prendidas; quedaron para la prueba manual de la 14b.
+  - **Hallazgos nuevos** (ninguno de cajas): un empleado sin "Gestionar empleados" no puede renunciar desde la interfaz; el encabezado público muestra "Access" con sesión iniciada. Ver `HALLAZGOS.md`.
 
 ## Cómo retomar
 

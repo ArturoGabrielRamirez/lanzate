@@ -136,7 +136,7 @@ No existe spec formal en `agent-os/specs/`. Se auditan los requisitos implícito
 | Guard: email matches | ✅ | case-insensitive |
 | Guard: owner pending deletion | ✅ | `isStoreOwnerPendingDeletionData` |
 | Todos los 11 permisos copiados de invitación | ✅ | Corregido en v0.77.3 |
-| Re-contratación (upsert) | ✅ | Activa fila existente con nuevos permisos y `hired_at` nuevo |
+| Re-contratación (upsert) | ✅ | Activa fila existente con nuevos permisos y `hired_at` nuevo. *(2026-11-12, rama `feature/cash-employee-lifecycle`, en revisión: el upsert ya solo corre para una fila inactiva o inexistente. Un empleado **activo** que acepta otra invitación de la misma tienda recibe `errors.employees.alreadyMember`, conserva sus permisos y esa invitación pasa a `CANCELLED`. Vale para todas las tiendas. Ver [cajas, spec §4.12 y T27](../specs/2026-11-10-cajas/spec.md).)* |
 | Activity log EMPLOYEE_ACCEPTED | ✅ | fire-and-forget |
 | Email + AccountNotification al owner | ✅ | fire-and-forget |
 | AccountNotification al empleado que acepta | ✅ | `ADDED_TO_STORE` |
@@ -148,7 +148,7 @@ No existe spec formal en `agent-os/specs/`. Se auditan los requisitos implícito
 | Auth + `can_manage_employees` | ✅ | `requireStoreAccessForAction` |
 | No se puede dar de baja a sí mismo | ✅ | Guard explícito |
 | Solo owner puede dar de baja a un Manager | ✅ | Guard por `isOwner` |
-| Soft delete: `is_active=false`, `fired_at=now()` | ✅ | `softDeleteStoreEmployeeData` |
+| Soft delete: `is_active=false`, `fired_at=now()` | ✅ | `softDeleteStoreEmployeeData`. *(2026-11-12, rama `feature/cash-employee-lifecycle`, en revisión: quitar y renunciar corren en una transacción que bloquea la tienda y la fila del empleado y, si la persona tiene un turno de caja abierto, lo cierra sin conteo antes de desactivarla. Ver [cajas, spec §4.12](../specs/2026-11-10-cajas/spec.md).)* |
 | Acceso revocado en la próxima request | ✅ | Filtra `is_active: true` |
 | `revalidatePath` después del soft delete | ✅ | Invalida cache server-side |
 | Activity log EMPLOYEE_REMOVED | ✅ | En `removeEmployeeService` |
@@ -164,7 +164,7 @@ No existe spec formal en `agent-os/specs/`. Se auditan los requisitos implícito
 | No puede editar Manager si no es owner | ✅ | |
 | No puede editarse a sí mismo | ✅ | |
 | Schema Yup valida todos los campos | ✅ | `editEmployeeSchema` |
-| Todos los 11 permisos actualizados | ✅ | `updateStoreEmployeeData` |
+| Todos los 11 permisos actualizados | ✅ | `updateStoreEmployeeData`. *(2026-11-12, rama `feature/cash-employee-lifecycle`, en revisión: la edición corre en una transacción con la fila del empleado bloqueada; el "antes" del historial se lee bajo ese bloqueo y sacar "Operar caja" cierra sin conteo el turno abierto de la persona. Ver [cajas, spec §4.12, S8](../specs/2026-11-10-cajas/spec.md).)* |
 | Activity log | ✅ | En `editEmployeeService` |
 
 ### Flujo de edición de métodos de pago de sucursal (empleado con `can_manage_branches`)

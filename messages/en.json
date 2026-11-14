@@ -1073,6 +1073,7 @@
     },
     "employees": {
       "cannotInviteSelf": "The store owner cannot accept an invitation as an employee",
+      "alreadyMember": "You're already part of this store's team. Ask the owner to change your permissions from Employees.",
       "emailMismatch": "This invitation was sent to a different email address. Sign in with the correct account.",
       "invitationAlreadyProcessed": "The invitation has already been processed",
       "invitationExpired": "The invitation has expired",
