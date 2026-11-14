@@ -55,7 +55,8 @@ interface DeleteBranchDialogProps {
 }
 
 type Step = "loading" | "lastBranch" | "hasOpenOrders" | "hasCashBlockers" | "chooseMain" | "warning" | "stock";
-type StockChoice = "transfer" | "discard" | null;
+// What the user picked for the stock, or nothing yet. The options come from the type the server takes, so a new one shows up here too.
+type StockChoice = BranchStockResolutionInput["type"] | null;
 
 /**
  * DeleteBranchDialog
