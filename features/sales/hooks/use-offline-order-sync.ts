@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { createPosOrderAction } from '@/features/sales/actions'
 import { OFFLINE_QUEUE_CHANGED_EVENT, OFFLINE_SYNC_LOCK_NAME } from '@/features/sales/constants/offline-queue'
+import { POS_SALE_COMPLETED_EVENT } from '@/features/sales/constants/pos'
 import {
   deletePendingOrder,
   listPendingOrders,
@@ -71,6 +72,7 @@ export function useOfflineOrderSync(storeId: string | null): OfflineQueueState {
 
     const all = await listPendingOrders().catch(() => [] as PendingOrder[])
     const { toSync } = selectSyncCandidates(all, { now: new Date(), userId, storeId: storeIdRef.current })
+    let uploaded = 0
 
     for (const order of toSync) {
       await updatePendingOrder(order.id, {
@@ -82,6 +84,7 @@ export function useOfflineOrderSync(storeId: string | null): OfflineQueueState {
         const result = await createPosOrderAction({ ...order.orderData, offlineQueuedAt: order.metadata.timestamp })
         if (!result.hasError && result.payload?.orderId) {
           await deletePendingOrder(order.id)
+          uploaded += 1
           continue
         }
         outcome = { kind: 'response', message: result.message }
@@ -105,6 +108,8 @@ export function useOfflineOrderSync(storeId: string | null): OfflineQueueState {
     }
 
     await refreshState(userId)
+    // The uploaded sales now exist on the server: the "últimas ventas" lists reload (R-11)
+    if (uploaded > 0) window.dispatchEvent(new Event(POS_SALE_COMPLETED_EVENT))
   }, [refreshState])
 
   const syncOnce = useCallback(async () => {

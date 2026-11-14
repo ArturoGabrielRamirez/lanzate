@@ -1,19 +1,18 @@
 'use client';
 
-import { CheckCircle2 } from 'lucide-react';
+import { CheckCircle2, Printer } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import type { CloseStepDoneProps } from '@/features/cash-registers/types/cash-registers.types';
+import { Button } from '@/features/global/components/button/button';
 import { formatCurrency } from '@/features/global/utils/format-currency';
 
 /**
- * Close step 5: the shift is closed (spec §6.1), with what the server stored.
- *
- * Without "Imprimir ticket" and "Se mandó por mail a …" for now: the print
- * route of the closing ticket arrives with stage 12 and the mail with
- * stage 15; neither exists yet, so this step does not offer them.
+ * Close step 5: the shift is closed (spec §6.1), with what the server stored,
+ * and "Imprimir ticket" (stage 12), which opens the closing ticket in a new
+ * tab. Without "Se mandó por mail a …" for now: the mail arrives with stage 15.
  */
-export function CloseStepDone({ result, registerName }: CloseStepDoneProps) {
+export function CloseStepDone({ result, registerName, receiptHref = null }: CloseStepDoneProps) {
   const t = useTranslations('store.cashRegisters.closeShiftDialog.done');
   const difference = result.closingDifference;
 
@@ -35,6 +34,17 @@ export function CloseStepDone({ result, registerName }: CloseStepDoneProps) {
         <dt className="font-semibold">{t('leftInRegister')}</dt>
         <dd className="text-right font-semibold tabular-nums">{formatCurrency(result.leftInRegister)}</dd>
       </dl>
+      {receiptHref && (
+        <Button
+          type="button"
+          variant="outline"
+          className="w-full"
+          onClick={() => window.open(receiptHref, '_blank', 'noopener,noreferrer')}
+        >
+          <Printer className="size-4" aria-hidden />
+          {t('printReceipt')}
+        </Button>
+      )}
     </div>
   );
 }

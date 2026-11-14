@@ -5,7 +5,7 @@ import { useEffect } from 'react';
 
 import type { PrintPageShellProps } from '@/features/sales/types/order-detail.types';
 
-export function PrintPageShell({ children, orderNumber }: PrintPageShellProps) {
+export function PrintPageShell({ children, orderNumber, title }: PrintPageShellProps) {
   useEffect(() => {
     // Small delay so the page renders fully before the print dialog opens
     const id = setTimeout(() => window.print(), 400);
@@ -17,7 +17,7 @@ export function PrintPageShell({ children, orderNumber }: PrintPageShellProps) {
       {/* Toolbar — hidden when printing */}
       <div className="print:hidden fixed top-0 inset-x-0 z-50 flex items-center justify-between gap-4 bg-white border-b border-black/10 px-4 py-2.5 shadow-sm">
         <span className="text-sm font-medium text-black/60">
-          Comprobante #{orderNumber}
+          {title ?? `Comprobante #${orderNumber}`}
         </span>
         <div className="flex items-center gap-2">
           <button

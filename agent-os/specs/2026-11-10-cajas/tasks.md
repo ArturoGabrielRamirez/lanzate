@@ -394,7 +394,7 @@ y se anulan.
 
 ## Etapa 11. Detalle de la orden: reembolsos, seña, cobros y cambios
 
-Estado: pendiente
+Estado: hecha (2026-11-13, `11a0ebbbb`+`72632c1f6`, corrección `a12f1a0fc`). Chequeo manual de la corrección aprobado por Horacio. PR #540 mergeado a `dev`; bump `v0.107.11` y tag publicados. Antes: lista para QA manual (corrección chica después de la prueba manual; tests vuelta 2 `LISTO` en `reviews/stage-11-tests-2.md`: 39/39 archivos, 578 tests, `tsc` en 0; revisión de código 2 `LISTO` en `reviews/stage-11-code-review-2.md`: la línea de caja de cada pago solo en pagos `CAPTURED`, decisión de Horacio a la pregunta 1 de `reviews/stage-11-tests-1.md` y al menor 3 de `reviews/stage-11-code-review-1.md`). Antes: hecha (2026-11-13, `11a0ebbbb`+`72632c1f6`). Prueba manual aprobada por Horacio. Tests vuelta 1: `LISTO` (`reviews/stage-11-tests-1.md`: 80 tests nuevos; unitarios y regresión 39/39 archivos, 574 tests; `order-detail-cash-context.dbtest.ts` 6/6 contra la base local, corrido por el coordinador el 2026-11-13 después de levantar la base; `tsc` en 0). Revisión de código 1: `LISTO` (`reviews/stage-11-code-review-1.md`).
 
 **Depende de:** 8a y 9. **Ventana de cuidado.**
 
@@ -402,12 +402,12 @@ Estado: pendiente
 anulaciones.
 
 **Tareas**
-- [ ] `features/sales/components/order-detail/order-refund-dialog.tsx`: `ToggleGroup` del medio, opción de caja deshabilitada sin turno (habilitada para el dueño), aviso R4.
-- [ ] `features/sales/components/order-detail/cancel-order-dialog.tsx`: medio de la devolución de la seña.
-- [ ] `features/sales/components/order-detail/add-payment-dialog.tsx`: efectivo deshabilitado para un empleado sin turno, solo en `REQUIRED` (P3 (b)).
-- [ ] `features/sales/components/order-detail/change-payment-method-dialog.tsx`, `payment-card-row.tsx`: botones según R6, motivo y aviso con turno cerrado.
-- [ ] `features/sales/data/get-order-detail.data.ts`, `types/order-detail.types.ts`, `components/order-detail/order-detail-payments-fetcher.tsx`, `order-detail-payments-list.tsx`: caja y cajero de cada pago, estado del turno, y el contexto de caja del que mira (modo efectivo, para R6 y el medio). La línea de caja de cada pago ("Caja principal · turno de Ana" o "Sin caja") **no se muestra** si el modo efectivo es `DISABLED` (6.2).
-- [ ] `messages/*.json`.
+- [x] `features/sales/components/order-detail/order-refund-dialog.tsx`: `ToggleGroup` del medio, opción de caja deshabilitada sin turno (habilitada para el dueño), aviso R4.
+- [x] `features/sales/components/order-detail/cancel-order-dialog.tsx`: medio de la devolución de la seña.
+- [x] `features/sales/components/order-detail/add-payment-dialog.tsx`: efectivo deshabilitado para un empleado sin turno, solo en `REQUIRED` (P3 (b)).
+- [x] `features/sales/components/order-detail/change-payment-method-dialog.tsx`, `payment-card-row.tsx`: botones según R6, motivo y aviso con turno cerrado.
+- [x] `features/sales/data/get-order-detail.data.ts`, `types/order-detail.types.ts`, `components/order-detail/order-detail-payments-fetcher.tsx`, `order-detail-payments-list.tsx`: caja y cajero de cada pago, estado del turno, y el contexto de caja del que mira (modo efectivo, para R6 y el medio). La línea de caja de cada pago ("Caja principal · turno de Ana" o "Sin caja") **no se muestra** si el modo efectivo es `DISABLED` (6.2).
+- [x] `messages/*.json`.
 
 **Criterio de terminado:** con "Sin cajas" o fuera de la bandera, el detalle de la orden se ve como hoy: los diálogos y
 también la lista de pagos, sin la línea "Sin caja"; con cajas, cada diálogo cumple 6.2.
@@ -430,7 +430,7 @@ también la lista de pagos, sin la línea "Sin caja"; con cajas, cada diálogo c
 
 ## Etapa 12. POS: últimas órdenes (S1 + R-11) y ticket de cierre
 
-Estado: pendiente
+Estado: hecha (2026-11-14, `04699f27a`+`777fa4a34`). Prueba manual aprobada por Horacio (incluidos los pendientes de la 14a con turno abierto). PR #541 mergeado a `dev`; bump `v0.107.12` y tag publicados. Antes: lista para QA manual (implementación 2026-11-13; causa de R-11 y diferencias con el plan en "Lo que cambió al implementar", etapa 12, del spec). Revisión de código 1: `CON OBSERVACIONES` (`reviews/stage-12-code-review-1.md`), un hallazgo bloqueante: la recarga automática después de una venta sin conexión llama a una acción de servidor dentro de `startTransition` sin `try/catch`, y el error de red cae en el `error.tsx` y tapa el POS; vuelve al implementador. Las casillas marcadas están verificadas contra el código. Corrección del hallazgo 1 (2026-11-14): los hooks atrapan el rechazo y conservan las filas, y el evento ya no sale de una venta encolada; vuelve a revisión. Revisión de código 2: `LISTO` (`reviews/stage-12-code-review-2.md`). Tests vuelta 1 (`reviews/stage-12-tests-1.md`): `BLOQUEADO` solo por la base de pruebas apagada (`drawer-scope.dbtest.ts` escrito, no ejecutado: P1001 contra 127.0.0.1:54322); los unitarios nuevos y la regresión pasan (45 archivos, 628 tests) y `tsc` queda en 0. Tests vuelta 2 (`reviews/stage-12-tests-2.md`): `LISTO`. Con la base levantada, `drawer-scope.dbtest.ts` falló por un error del test (los `beforeAll` anidados corrían antes de tiempo), no del código; corregido, 21/21, y `later-payments.dbtest.ts` 22/22.
 
 **Depende de:** 10. **Ventana de cuidado.**
 
@@ -438,12 +438,12 @@ Estado: pendiente
 hoy, con el día argentino; requisitos §13.4), se actualicen después de cada venta, y que el cierre imprima su ticket.
 
 **Tareas**
-- [ ] Reproducir R-11 antes de cambiar nada y anotar la causa en el informe.
-- [ ] `features/sales/data/get-last-orders-for-drawer.data.ts`, `actions/get-last-orders-for-drawer.action.ts`, `hooks/use-pos-last-orders-drawer.ts`: con turno abierto, alcance por turno; sin turno (y siempre en "Sin cajas" o fuera de la bandera), **toda la tienda, como hoy**; "hoy" desde la medianoche argentina (`startOfDayInTimeZone`). **El día argentino no depende de la bandera (R-11) y no cambia qué órdenes se ven, solo desde cuándo.**
-- [ ] `features/sales/data/get-last-orders-by-store.data.ts`, `actions/get-last-orders.action.ts`, `hooks/use-pos-last-orders.ts`: mismo alcance; recarga al terminar una venta (evento después de `onSuccess` en `pos-page-content.tsx`). **La recarga no depende de la bandera (R-11): se puede sacar como PR chico, junto con el día argentino, si el lanzamiento la necesita antes.**
-- [ ] `app/[locale]/(print)/stores/[subdomain]/cash-shifts/[shiftId]/print/page.tsx` (bandera; si no, `notFound()`) + `features/cash-registers/components/print/cash-shift-receipt.tsx` (S12, con `PrintPageShell` de `features/sales/components/print/print-page-shell.tsx`) + `data/get-cash-shift-receipt.data.ts` + permiso de la sección 7 del spec.
-- [ ] Botón "Imprimir ticket" en el último paso del cierre.
-- [ ] Revisar y actualizar `__tests__/features/sales/actions/get-last-orders-for-drawer.action.test.ts`.
+- [x] Reproducir R-11 antes de cambiar nada y anotar la causa en el informe. (Dos causas: el widget solo pedía al cambiar de tienda, y el cajón contaba "hoy" desde la medianoche UTC del servidor; ver el spec.)
+- [x] `features/sales/data/get-last-orders-for-drawer.data.ts`, `actions/get-last-orders-for-drawer.action.ts`, `hooks/use-pos-last-orders-drawer.ts`: con turno abierto, alcance por turno; sin turno (y siempre en "Sin cajas" o fuera de la bandera), **toda la tienda, como hoy**; "hoy" desde la medianoche argentina (`startOfDayInTimeZone`). **El día argentino no depende de la bandera (R-11) y no cambia qué órdenes se ven, solo desde cuándo.**
+- [x] `features/sales/data/get-last-orders-by-store.data.ts`, `actions/get-last-orders.action.ts`, `hooks/use-pos-last-orders.ts`: mismo alcance; recarga al terminar una venta (evento después de `onSuccess` en `pos-page-content.tsx`). **La recarga no depende de la bandera (R-11): se puede sacar como PR chico, junto con el día argentino, si el lanzamiento la necesita antes.**
+- [x] `app/[locale]/(print)/stores/[subdomain]/cash-shifts/[shiftId]/print/page.tsx` (bandera; si no, `notFound()`) + `features/cash-registers/components/print/cash-shift-receipt.tsx` (S12, con `PrintPageShell` de `features/sales/components/print/print-page-shell.tsx`) + `data/get-cash-shift-receipt.data.ts` + permiso de la sección 7 del spec.
+- [x] Botón "Imprimir ticket" en el último paso del cierre.
+- [x] Revisar y actualizar `__tests__/features/sales/actions/get-last-orders-for-drawer.action.test.ts`. (Revisado: la firma de la acción no cambió y `tsc` queda en 0, pero el caso "excludes yesterday" falla de 21 a 24 h porque arma su "hoy" en UTC; queda para el tester, ver `HALLAZGOS.md`. Actualizado por el tester el 2026-11-14: `reviews/stage-12-tests-1.md`.)
 
 **Criterio de terminado:** un cajero con turno ve solo sus ventas; sin turno, y en las tiendas sin cajas, las de hoy
 (día argentino) de toda la tienda, como antes; ambas listas se actualizan solas; el ticket trae todo lo de S12.

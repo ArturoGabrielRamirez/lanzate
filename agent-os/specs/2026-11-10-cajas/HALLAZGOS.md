@@ -66,6 +66,41 @@ Formato de cada entrada:
 **Estado:** abierto.
 **Fuente:** `reviews/stage-14b-code-review-1.md`, hallazgos 5, 7 y 8.
 
+## 2026-11-14 · etapa 12 · bloqueante · `features/sales/hooks/use-pos-last-orders.ts`, `features/sales/hooks/use-pos-last-orders-drawer.ts`
+
+**Qué:** después de una venta encolada (sin conexión o sin respuesta del servidor), `POS_SALE_COMPLETED_EVENT` hacía que el widget y el cajón llamaran a la acción de servidor dentro de `startTransition` sin `catch`. Sin red la acción rechazaba, React mandaba el error al `error.tsx` y el POS quedaba tapado justo después de cobrar sin conexión.
+**Qué se decidió:** los dos hooks atrapan el rechazo y, si el pedido falla, conservan las filas que había; el `onSuccess` del checkout dispara el evento solo para una venta que creó el servidor (con `result`), la encolada recarga cuando la sincronización la sube. Detalle en el spec, "Lo que cambió al implementar", etapa 12.
+**Estado:** resuelto en la corrección de la etapa 12 (2026-11-14).
+**Fuente:** reviews/stage-12-code-review-1.md
+
+## 2026-11-14 · etapa 12 · menor · `features/cash-registers/components/print/cash-shift-receipt.tsx`
+
+**Qué:** el ticket no muestra cuántas ventas tuvo el turno (S12, "ventas y cobros por método").
+**Qué se decidió:** ✅ Horacio (2026-11-14): no hace falta, "ventas y cobros por método" es lo cobrado por método.
+**Estado:** aceptado así.
+**Fuente:** reviews/stage-12-code-review-1.md
+
+## 2026-11-14 · etapa 12 · menor · `features/cash-registers/utils/format-receipt-date-time.ts`
+
+**Qué:** copiaba las opciones de `formatShiftOpenedAt` con `year` de más.
+**Qué se decidió:** comparten `SHIFT_DATE_TIME_OPTIONS` (exportado de `format-shift-opened-at.ts`).
+**Estado:** resuelto en la corrección de la etapa 12 (2026-11-14).
+**Fuente:** reviews/stage-12-code-review-1.md
+
+## 2026-11-13 · etapa 12 · importante · `__tests__/features/sales/actions/get-last-orders-for-drawer.action.test.ts:27-31`
+
+**Qué:** el test arma su "hoy" con `new Date().setHours(0, 0, 0, 0)` en el proceso del test, que Bun corre en UTC: es la misma cuenta que hacía el servidor y que era la causa de R-11. Con el cajón contando desde la medianoche argentina, el caso "excludes yesterday" falla entre las 21:00 y las 24:00 (hora argentina): su orden "de ayer" (un segundo antes de la medianoche UTC) para Argentina es de hoy. Fuera de ese horario pasa. `tsc` no se rompe (la firma de la acción no cambió), así que no se tocó.
+**Qué se propone:** que el tester arme `todayStart` con `startOfArgentineToday()` (o `startOfDayInTimeZone(formatDateInTimeZone(new Date()))`) y sume el caso de la orden de las 23:30 del día anterior (hora argentina) que no aparece.
+**Estado:** resuelto por el tester de la etapa 12 (2026-11-14, `reviews/stage-12-tests-1.md`): `todayStart` sale de `startOfArgentineToday()`, se mockea `getPosOrdersScopeData` y se suman la orden de las 23:30 del día anterior y dos casos con el reloj fijo (22:30 y 02:00, hora argentina). Pasa a cualquier hora.
+**Fuente:** implementación de la etapa 12.
+
+## 2026-11-13 · etapa 12 · menor · `features/sales/utils/receipt-format.ts:9-17` (fuera de cajas)
+
+**Qué:** `fmtReceiptDate` formatea con `toLocaleString('es-AR', …)` sin `timeZone`. Los comprobantes de orden y de devolución se arman en el servidor (UTC), así que en producción imprimen la fecha y la hora en UTC: 3 horas más, y después de las 21:00 el día siguiente. El ticket de cierre de caja no lo usa (tiene `formatReceiptDateTime`, con la zona fija).
+**Qué se propone:** sumar `timeZone: DEFAULT_TIME_ZONE` en `fmtReceiptDate`, como `formatShiftOpenedAt` y `formatOrderDate`. Es de ventas, no de esta etapa: no se tocó.
+**Estado:** abierto.
+**Fuente:** implementación de la etapa 12.
+
 ## 2026-11-13 · fuera de cajas · menor · `expect(...).rejects` con servicios de tiendas
 
 **Qué:** `await expect(createBranchService(...)).rejects.toThrow(...)` (y lo mismo con `createStoreService`) tarda los 2 s de `maxWait` de Prisma y falla con "Transaction API error: Unable to start a transaction in the given time" en vez del error que lanzó el servicio. La misma llamada con `try/catch` responde en unos 15 ms con el error correcto. No pasa con las transacciones de empleados (usan `STOCK_TRANSACTION_OPTIONS`). Causa de fondo sin determinar.
@@ -232,7 +267,7 @@ Formato de cada entrada:
 
 **Qué:** el paso 5 del cierre no tiene "Imprimir ticket" ni "Se mandó por mail a …" (spec §6.1): la ruta del ticket (`(print)/stores/[subdomain]/cash-shifts/[shiftId]/print`) llega con la etapa 12 y el mail del comprobante con la 15. La respuesta del cierre ya trae el id del turno.
 **Por qué no bloquea / qué se decidió:** instrucción del coordinador: no inventar la ruta. Las etapas 12 y 15 tienen que sumar los dos al paso 5.
-**Estado:** abierto, para las etapas 12 y 15.
+**Estado:** "Imprimir ticket" resuelto en la etapa 12 (2026-11-13): `CloseStepDone` abre `(print)/stores/[subdomain]/cash-shifts/[shiftId]/print` en otra pestaña con el `shiftId` de la respuesta del cierre. "Se mandó por mail a …" sigue abierto, para la etapa 15.
 **Fuente:** implementación de la etapa 10.
 
 ## 2026-11-12 · etapa 10 · menor · `features/cash-registers/hooks/use-close-cash-shift.ts` (declarados con cierre ciego)

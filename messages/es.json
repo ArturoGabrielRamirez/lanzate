@@ -2194,8 +2194,47 @@
           "difference": "Diferencia",
           "withdrawal": "Retirado",
           "leftInRegister": "Quedó en la caja",
-          "finish": "Listo"
+          "finish": "Listo",
+          "printReceipt": "Imprimir ticket"
         }
+      },
+      "receipt": {
+        "toolbarTitle": "Cierre de caja · {register}",
+        "title": "Cierre de caja",
+        "branchAndRegister": "{branch} · {register}",
+        "cashier": "Cajero",
+        "unknownPerson": "Sin nombre",
+        "openedAt": "Apertura",
+        "closedAt": "Cierre",
+        "closedBy": "Cerró",
+        "closeKind": {
+          "AUTO_EMPLOYEE_DEACTIVATED": "Cerrado sin conteo: la persona dejó de ser empleada de la tienda.",
+          "AUTO_PERMISSION_REMOVED": "Cerrado sin conteo: se le quitó el permiso \"Operar caja\".",
+          "AUTO_STORE_CLOSED": "Cerrado sin conteo: la tienda se cerró."
+        },
+        "openingCash": "Efectivo inicial",
+        "methodsTitle": "Ventas y cobros por método",
+        "noMethods": "No hubo cobros en este turno.",
+        "method": "Método",
+        "collected": "Cobrado",
+        "refunded": "Reembolsado",
+        "expected": "Esperado",
+        "declared": "Declarado",
+        "mpVerified": "{method} (verificado por MP)",
+        "cashRefunds": "Reembolsos en efectivo",
+        "movementsTitle": "Movimientos por categoría",
+        "noMovements": "No hubo movimientos en este turno.",
+        "movementLine": "{type} · {category} ({count, plural, one {# movimiento} other {# movimientos}})",
+        "cashTitle": "Efectivo",
+        "expectedCash": "Esperado",
+        "countedCash": "Contado",
+        "notCounted": "Sin conteo",
+        "difference": "Diferencia",
+        "differenceReason": "Motivo",
+        "withdrawal": "Retiro",
+        "leftInRegister": "Quedó en la caja",
+        "pendingSupplierPaymentsTitle": "Pagos pendientes a proveedor",
+        "noPendingSupplierPayments": "No hay pagos pendientes a proveedor en esta caja."
       },
       "noBranches": "Esta tienda no tiene sucursales activas.",
       "noRegisters": "Esta sucursal no tiene cajas activas.",
@@ -3070,6 +3109,7 @@
           "title": "Últimas ventas",
           "refresh": "Actualizar",
           "empty": "No hay ventas hoy",
+          "emptyShift": "Todavía no hay ventas en este turno",
           "noMethod": "Sin método",
           "openButton": "Últimas ventas",
           "close": "Cerrar",
@@ -4719,6 +4759,15 @@
         "mpId": "N° op. MP",
         "viewDetail": "Ver detalle"
       },
+      "cash": {
+        "noShift": "Sin caja",
+        "paymentShift": "{register} · turno de {cashier}",
+        "paymentShiftNoCashier": "{register}",
+        "counterCashBlocked": "Efectivo no disponible: abrí una caja para cobrar en efectivo.",
+        "closedShiftAdjustment": "Este pago es de un turno ya cerrado. Se registra como ajuste del turno de {cashier} del {date}.",
+        "closedShiftAdjustmentNoCashier": "Este pago es de un turno ya cerrado. Se registra como ajuste del turno de {register} del {date}.",
+        "adjustmentReasonLabel": "Motivo"
+      },
       "cancel": {
         "description": "Cancelar la orden no se puede deshacer. Seleccioná cómo manejar el inventario.",
         "reasonLabel": "Motivo (opcional)",
@@ -4789,6 +4838,16 @@
         "expiredTitle": "La reserva venció",
         "expiredHint": "El stock ya está liberado y el pedido se va a cancelar en unos minutos. Si el cliente todavía lo quiere, extendé la reserva.",
         "extend": "Extender reserva"
+      }
+    },
+    "refund": {
+      "cashSource": {
+        "label": "¿De dónde sale el dinero?",
+        "CASH_DRAWER": "Efectivo de la caja",
+        "OUTSIDE_DRAWER": "Fuera de la caja (transferencia u otro)",
+        "noShift": "Abrí una caja para devolver efectivo.",
+        "ownerNoShift": "Queda sin caja.",
+        "exceedsExpected": "El monto supera el efectivo que debería haber en tu caja. Podés confirmar igual."
       }
     },
     "paymentMethod": {

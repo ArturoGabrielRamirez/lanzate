@@ -17,13 +17,17 @@ import { processMpRefundAction } from '@/features/marketplace/actions/process-mp
 import { MP_PORTAL_ACTIVITIES_URL } from '@/features/marketplace/constants/mp-account-dashboard.constants'
 import { createOrderRefundAction } from '@/features/sales/actions/create-order-refund.action'
 import { getRefundReturnBranchOptionsAction } from '@/features/sales/actions/get-refund-return-branch-options.action'
+import { RefundCashSourceField } from '@/features/sales/components/order-detail/refund-cash-source-field'
 import { RefundItemsPicker } from '@/features/sales/components/order-detail/refund-items-picker'
+import { ORDER_DETAIL_NO_CASH_CONTEXT } from '@/features/sales/constants/order-detail-cash.constants'
 import { mpRefundSchema, refundOrderSchema } from '@/features/sales/schemas/order-management.schema'
-import type { OrderRefundDialogProps, OrderRefundLine, OrderRefundableEntry, RefundSelection, ReturnBranchState } from '@/features/sales/types/order-detail.types'
+import type { OrderDetailCashContext, OrderRefundDialogProps, OrderRefundLine, OrderRefundableEntry, RefundSelection, ReturnBranchState } from '@/features/sales/types/order-detail.types'
 import type { MpRefundFormValues, RefundOrderFormValues, RefundReturnBranchOptions } from '@/features/sales/types/order-management.types'
+import { pickDefaultRefundCashSource, showsCashRegisters } from '@/features/sales/utils/order-detail-cash'
 import { computeSuggestedRefundAmount, parseRefundSelection } from '@/features/sales/utils/refund-selection'
 import { cn } from '@/features/shadcn/utils/cn'
 
+import type { RefundCashSource } from '@prisma/client'
 import type { Resolver } from 'react-hook-form'
 
 /** Picked lines, their parsed quantities and whether any of them can go back to stock. */
@@ -307,6 +311,31 @@ function MpRefundEntry({
   )
 }
 
+/** The money source of the manual refund, following the amount typed in the form (R4 warning). */
+function ManualRefundCashSource({
+  orderId,
+  cashContext,
+  value,
+  onValueChange,
+}: {
+  orderId: string
+  cashContext: OrderDetailCashContext
+  value: RefundCashSource
+  onValueChange: (value: RefundCashSource) => void
+}) {
+  const amount = useWatch<RefundOrderFormValues, 'amount'>({ name: 'amount' })
+  return (
+    <RefundCashSourceField
+      orderId={orderId}
+      cashContext={cashContext}
+      value={value}
+      onValueChange={onValueChange}
+      amount={amount}
+      source="REFUND"
+    />
+  )
+}
+
 function ManualRefundForm({
   orderId,
   refundableAmount,
@@ -315,6 +344,8 @@ function ManualRefundForm({
   method,
   onSuccess,
   returnBranch,
+  cashContext,
+  defaultCashSource,
 }: {
   orderId: string
   refundableAmount: number
@@ -323,9 +354,15 @@ function ManualRefundForm({
   method?: string | null
   onSuccess: () => void
   returnBranch: ReturnBranchState
+  cashContext: OrderDetailCashContext
+  defaultCashSource: RefundCashSource
 }) {
   const t = useTranslations('orders')
   const { selection, setSelection, items, canReturnToStock } = useRefundSelection(lines)
+  // Cash registers (§4.10, §6.2): with "Sin cajas" nothing is asked and nothing
+  // is sent, so the refund goes exactly as before
+  const showCashSource = showsCashRegisters(cashContext)
+  const [cashSource, setCashSource] = useState<RefundCashSource>(defaultCashSource)
   const suggested = computeSuggestedRefundAmount(lines, items, refundableAmount)
   // Stable: the global Form resets itself whenever defaultValues changes identity
   const defaultValues = useMemo(
@@ -351,6 +388,7 @@ function ManualRefundForm({
           items,
           returnToStock: canReturnToStock && data.returnToStock,
           returnBranchId: returnBranch.value || null,
+          ...(showCashSource ? { cashSource } : {}),
         })
       }}
       onSuccess={onSuccess}
@@ -376,6 +414,14 @@ function ManualRefundForm({
           <p className="text-xs text-muted-foreground">{t('detail.refundItems.moneyOnlyHint')}</p>
         )}
         <RefundAmountField suggested={suggested} hasSelection={items.length > 0} currency={currency} />
+        {showCashSource && (
+          <ManualRefundCashSource
+            orderId={orderId}
+            cashContext={cashContext}
+            value={cashSource}
+            onValueChange={setCashSource}
+          />
+        )}
         <InputField
           name="reason"
           label={t('detail.refundReason')}
@@ -398,6 +444,7 @@ export function OrderRefundDialog({
   open,
   onOpenChange,
   onSuccess,
+  cashContext = ORDER_DETAIL_NO_CASH_CONTEXT,
 }: OrderRefundDialogProps) {
   const t = useTranslations('orders')
   const router = useRouter()
@@ -417,6 +464,12 @@ export function OrderRefundDialog({
 
   const nonMpEntries = entries.filter((e) => !(e.method === 'MERCADOPAGO' && e.mpPaymentId))
   const primaryMethod = nonMpEntries.length === 1 ? nonMpEntries[0].method : null
+  // From the drawer only when the viewer has an open shift and what is left to
+  // give back was charged in cash (cash registers §6.2); they can change it
+  const defaultCashSource = pickDefaultRefundCashSource(
+    nonMpEntries.filter((e) => !e.alreadyRefunded).map((e) => e.method),
+    cashContext,
+  )
 
   return (
     <Dialog responsive="drawer-mobile" open={open} onOpenChange={onOpenChange}>
@@ -466,6 +519,8 @@ export function OrderRefundDialog({
             method={primaryMethod}
             onSuccess={handleSuccess}
             returnBranch={returnBranch}
+            cashContext={cashContext}
+            defaultCashSource={defaultCashSource}
           />
         )}
       </DialogContent>

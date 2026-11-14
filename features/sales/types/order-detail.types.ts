@@ -12,10 +12,89 @@ import type { SerializedOrderDetail } from '@/features/sales/utils/serialize-ord
 import type { BranchPaymentMethodRow } from '@/features/stores/types/branch-payment-methods.types';
 import type { CheckoutSettingsRow } from '@/features/stores/types/checkout-settings.types';
 
-import type { DigitalStatus, FulfillmentStatus, DeliveryStatus, PickupStatus } from '@prisma/client';
+import type { CashRegisterMode, CashShiftStatus, DigitalStatus, FulfillmentStatus, DeliveryStatus, PickupStatus, RefundCashSource } from '@prisma/client';
 import type { ReactNode } from 'react';
 
 export type Order = SerializedOrderDetail;
+
+// ── Cash registers in the order detail (cash registers spec §6.2, stage 11) ──
+
+/** The shift a payment belongs to, as the order detail shows it (the "Caja principal · turno de Ana" line and R6). */
+export interface OrderDetailPaymentShift {
+  status: CashShiftStatus;
+  registerName: string;
+  /** null: the cashier's account was anonymized. */
+  cashierName: string | null;
+  /** ISO date the shift was opened ("turno de Ana del 10/11, 09:12"). */
+  openedAt: string;
+  /** The viewer is the shift's own cashier. */
+  isViewerShift: boolean;
+}
+
+/** What `getOrderDetailCashContextData` reads: the store's side, without the viewer's permissions. */
+export interface OrderDetailCashContextRow {
+  /** Effective mode: `DISABLED` for a store outside the release flag (§4.18). */
+  mode: CashRegisterMode;
+  /** The viewer's own open shift at this store; always null with `DISABLED`. */
+  openShift: { id: string; registerName: string } | null;
+  /**
+   * The shift of every payment of the order that has one, by shift id. Read
+   * whatever the mode: the server applies R6 to any payment of a shift (§4.9).
+   */
+  paymentShifts: Record<string, OrderDetailPaymentShift>;
+}
+
+/**
+ * The viewer's cash-registers context in the order detail (§6.2): the mode,
+ * whether they have an open shift, and what they may do with payments of a
+ * shift (R6). Only hides and explains: the server always decides.
+ */
+export interface OrderDetailCashContext extends OrderDetailCashContextRow {
+  isOwner: boolean;
+  /** Owner or `can_supervise_cash_registers`. */
+  isSupervisor: boolean;
+}
+
+/** What R6 lets the viewer do with one payment (`getPaymentShiftAccess`). */
+export interface PaymentShiftAccess {
+  /** "Cambiar método" and "Anular" may show (each still needs its own permission). */
+  allowed: boolean;
+  /** The payment's shift is closed: the dialog asks for a reason and warns about the adjustment. */
+  closedShift: OrderDetailPaymentShift | null;
+}
+
+export interface RefundCashSourceFieldProps {
+  orderId: string;
+  cashContext: OrderDetailCashContext;
+  value: RefundCashSource;
+  onValueChange: (value: RefundCashSource) => void;
+  /** What leaves the drawer, for the R4 warning. */
+  amount: number | null | undefined;
+  /** Which dialog asks (`getRefundCashCheckAction`'s permission). */
+  source: 'REFUND' | 'CANCEL';
+}
+
+/** `useRefundCashCheck`: the R4 warning of a refund or deposit given back from the drawer (§4.10). */
+export interface UseRefundCashCheckOptions {
+  orderId: string;
+  amount: number | null | undefined;
+  /** Only when the money leaves the drawer of an open shift; otherwise nothing is asked. */
+  enabled: boolean;
+  source: 'REFUND' | 'CANCEL';
+}
+
+/** The "Se registra como ajuste del turno de X del 10/11" warning of a closed shift (R6, §6.2). */
+export interface ClosedShiftAdjustmentNoticeProps {
+  shift: OrderDetailPaymentShift;
+}
+
+export interface VoidPaymentReasonDialogProps {
+  orderId: string;
+  paymentId: string;
+  closedShift: OrderDetailPaymentShift;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
 
 export interface OrderDetailEmptyStateProps {
   icon: ReactNode;
@@ -96,6 +175,8 @@ export interface OrderDetailActionsCardProps {
   hasHandedOverGoods: boolean;
   /** Cancelled order: whether this person sees "Reactivar pedido" and why it's off, if it is (M23). */
   reopen: { blocker: OrderReopenBlocker | null } | null;
+  /** Where a local refund or the deposit comes from (cash registers §6.2). Absent = "Sin cajas". */
+  cashContext?: OrderDetailCashContext;
 }
 
 /** A refund the webhook recorded from the MercadoPago panel, with no products marked yet. */
@@ -175,6 +256,8 @@ export interface PaymentCardRowProps {
   canUpdateOrders: boolean;
   /** "Anular" needs "Procesar reembolsos" (point 13). */
   canProcessRefunds: boolean;
+  /** The payment's register line and R6 (cash registers §6.2). Absent = "Sin cajas". */
+  cashContext?: OrderDetailCashContext;
 }
 
 export interface OrderDetailPaymentsListProps {
@@ -189,6 +272,8 @@ export interface OrderDetailPaymentsListProps {
   branchPaymentMethods?: BranchPaymentMethodRow[];
   canUpdateOrders: boolean;
   canProcessRefunds: boolean;
+  /** Cash registers (§6.2). Absent = "Sin cajas": the list looks as before. */
+  cashContext?: OrderDetailCashContext;
 }
 
 export interface ChangePaymentMethodDialogProps {
@@ -198,6 +283,8 @@ export interface ChangePaymentMethodDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   branchPaymentMethods?: BranchPaymentMethodRow[];
+  /** The payment's shift is closed (R6, §4.9): asks for a reason and warns about the adjustment. */
+  closedShift?: OrderDetailPaymentShift | null;
 }
 
 export interface OrderDetailFulfillmentFetcherProps {
@@ -264,6 +351,11 @@ export interface AddPaymentDialogProps {
   onSuccess?: () => void;
   branchPaymentMethods?: BranchPaymentMethodRow[];
   lockAmount?: boolean;
+  /**
+   * An employee without an open shift in "Obligatorio" can't take cash here
+   * (P3 (b)): "Efectivo" is left out and explained. Off by default.
+   */
+  cashBlocked?: boolean;
 }
 
 export interface DispatchDialogProps {
@@ -285,6 +377,10 @@ export interface CancelOrderDialogProps {
   localRefundableAmount: number;
   canProcessRefunds: boolean;
   currency: string;
+  /** Where the refunded deposit comes from (cash registers §6.2). Absent = "Sin cajas". */
+  cashContext?: OrderDetailCashContext;
+  /** The toggle's starting choice when it shows. */
+  defaultCashSource?: RefundCashSource;
 }
 
 /** A question the server asks before the goods leave the store (M10, D7). */
@@ -405,7 +501,10 @@ export interface OrderReceiptProps {
 
 export interface PrintPageShellProps {
   children: React.ReactNode;
-  orderNumber: number;
+  /** The order receipts: the toolbar reads "Comprobante #<number>". */
+  orderNumber?: number;
+  /** Any other receipt (the cash closing ticket): the toolbar reads this instead. */
+  title?: string;
 }
 
 export interface OrderRefundReceiptProps {
@@ -470,6 +569,8 @@ export interface OrderRefundDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   onSuccess?: () => void
+  /** Where a local refund comes from (cash registers §6.2). Absent = "Sin cajas". */
+  cashContext?: OrderDetailCashContext
 }
 
 export interface OrderDetailKeyboardShortcutsProviderProps {

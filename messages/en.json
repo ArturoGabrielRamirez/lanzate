@@ -2190,8 +2190,47 @@
           "difference": "Difference",
           "withdrawal": "Taken out",
           "leftInRegister": "Left in the register",
-          "finish": "Done"
+          "finish": "Done",
+          "printReceipt": "Print ticket"
         }
+      },
+      "receipt": {
+        "toolbarTitle": "Register close · {register}",
+        "title": "Register close",
+        "branchAndRegister": "{branch} · {register}",
+        "cashier": "Cashier",
+        "unknownPerson": "No name",
+        "openedAt": "Opened",
+        "closedAt": "Closed",
+        "closedBy": "Closed by",
+        "closeKind": {
+          "AUTO_EMPLOYEE_DEACTIVATED": "Closed without a count: the person is no longer an employee of the store.",
+          "AUTO_PERMISSION_REMOVED": "Closed without a count: the \"Operate register\" permission was removed.",
+          "AUTO_STORE_CLOSED": "Closed without a count: the store was closed."
+        },
+        "openingCash": "Opening cash",
+        "methodsTitle": "Sales and payments by method",
+        "noMethods": "No payments in this shift.",
+        "method": "Method",
+        "collected": "Collected",
+        "refunded": "Refunded",
+        "expected": "Expected",
+        "declared": "Declared",
+        "mpVerified": "{method} (verified by MP)",
+        "cashRefunds": "Cash refunds",
+        "movementsTitle": "Movements by category",
+        "noMovements": "No movements in this shift.",
+        "movementLine": "{type} · {category} ({count, plural, one {# movement} other {# movements}})",
+        "cashTitle": "Cash",
+        "expectedCash": "Expected",
+        "countedCash": "Counted",
+        "notCounted": "Not counted",
+        "difference": "Difference",
+        "differenceReason": "Reason",
+        "withdrawal": "Taken out",
+        "leftInRegister": "Left in the register",
+        "pendingSupplierPaymentsTitle": "Pending supplier payments",
+        "noPendingSupplierPayments": "No pending supplier payments on this register."
       },
       "noBranches": "This store has no active branches.",
       "noRegisters": "This branch has no active registers.",
@@ -3061,6 +3100,7 @@
           "title": "Today's sales",
           "refresh": "Refresh",
           "empty": "No sales today",
+          "emptyShift": "No sales in this shift yet",
           "noMethod": "No method",
           "openButton": "Today's sales",
           "close": "Close",
@@ -4707,6 +4747,15 @@
       "aliasMpUsed": "MP Alias",
       "linkUsed": "Link",
       "referenceUsed": "Ref.",
+      "cash": {
+        "noShift": "No register",
+        "paymentShift": "{register} · {cashier}'s shift",
+        "paymentShiftNoCashier": "{register}",
+        "counterCashBlocked": "Cash unavailable: open a register to take cash.",
+        "closedShiftAdjustment": "This payment belongs to a closed shift. It is recorded as an adjustment to {cashier}'s shift of {date}.",
+        "closedShiftAdjustmentNoCashier": "This payment belongs to a closed shift. It is recorded as an adjustment to the {register} shift of {date}.",
+        "adjustmentReasonLabel": "Reason"
+      },
       "cancel": {
         "description": "Cancelling the order cannot be undone. Select how to handle the inventory.",
         "reasonLabel": "Reason (optional)",
@@ -4779,6 +4828,16 @@
         "expiredTitle": "The reservation expired",
         "expiredHint": "The stock is already released and the order will be cancelled in a few minutes. If the customer still wants it, extend the reservation.",
         "extend": "Extend reservation"
+      }
+    },
+    "refund": {
+      "cashSource": {
+        "label": "Where does the money come from?",
+        "CASH_DRAWER": "Cash from the register",
+        "OUTSIDE_DRAWER": "Outside the register (transfer or other)",
+        "noShift": "Open a register to give back cash.",
+        "ownerNoShift": "Not linked to any register.",
+        "exceedsExpected": "The amount is more than the cash your register should have. You can still confirm."
       }
     },
     "paymentMethod": {
