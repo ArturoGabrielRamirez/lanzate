@@ -25,6 +25,7 @@ export interface PosCheckoutFormDialogProps {
   branchId: string
   /** Server cart preview (or local estimate) — source of every amount in the checkout. */
   pricing: import('@/features/sales/types/pos-cart-pricing.types').PosCartPricingState
+  /** `result` is absent when the sale was queued (offline or no server answer). */
   onSuccess: (result?: PosOrderResult) => void
   onClearCart?: () => void
 }
@@ -35,6 +36,7 @@ export interface PosCheckoutFormContentProps {
   branchId: string
   /** Server cart preview (or local estimate) — source of every amount in the checkout. */
   pricing: import('@/features/sales/types/pos-cart-pricing.types').PosCartPricingState
+  /** `result` is absent when the sale was queued (offline or no server answer). */
   onSuccess: (result?: PosOrderResult) => void
   onClearCart?: () => void
 }

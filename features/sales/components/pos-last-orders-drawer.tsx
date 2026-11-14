@@ -104,11 +104,11 @@ function MpPaymentsSection({ storeId, open }: { storeId: string | null; open: bo
 
 
 
-function DrawerBody({ storeId, subdomain, open, onClose }: PosLastOrdersDrawerProps) {
+function DrawerBody({ storeId, subdomain, open, onClose, cashShiftId = null }: PosLastOrdersDrawerProps) {
   const t = useTranslations('store.sales.pos.lastOrdersDrawer')
   const tPos = useTranslations('store.sales.pos')
   const tMethod = useTranslations('orders.paymentMethod')
-  const { orders, isPending, refresh } = usePosLastOrdersDrawer(storeId, open)
+  const { orders, isPending, refresh } = usePosLastOrdersDrawer(storeId, open, cashShiftId)
 
   return (
     <>
@@ -156,7 +156,7 @@ function DrawerBody({ storeId, subdomain, open, onClose }: PosLastOrdersDrawerPr
         {!isPending && orders.length === 0 && (
           <div className="flex flex-col items-center justify-center py-10 gap-2 text-muted-foreground">
             <InboxIcon size={28} strokeWidth={1.5} />
-            <p className="text-sm">{t('empty')}</p>
+            <p className="text-sm">{cashShiftId ? t('emptyShift') : t('empty')}</p>
           </div>
         )}
 
@@ -219,7 +219,7 @@ function OrderRow({
   )
 }
 
-export function PosLastOrdersDrawer({ storeId, subdomain, open, onClose }: PosLastOrdersDrawerProps) {
+export function PosLastOrdersDrawer({ storeId, subdomain, open, onClose, cashShiftId = null }: PosLastOrdersDrawerProps) {
   const isMobile = useIsMobile()
 
   return (
@@ -233,7 +233,7 @@ export function PosLastOrdersDrawer({ storeId, subdomain, open, onClose }: PosLa
           <SheetDrawerTitle>Últimas ventas</SheetDrawerTitle>
         </SheetDrawerHeader>
         <div className={isMobile ? 'flex flex-col max-h-[80vh]' : 'flex flex-col flex-1 min-h-0'}>
-          <DrawerBody storeId={storeId} subdomain={subdomain} open={open} onClose={onClose} />
+          <DrawerBody storeId={storeId} subdomain={subdomain} open={open} onClose={onClose} cashShiftId={cashShiftId} />
         </div>
       </SheetDrawerContent>
     </SheetDrawer>

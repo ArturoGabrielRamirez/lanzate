@@ -1000,6 +1000,8 @@ export interface UseCloseCashShiftResult {
 
 export interface CloseCashShiftDialogProps {
   storeId: string;
+  /** The store's subdomain, for the closing ticket link of step 5 (stage 12). Without it, no link. */
+  subdomain?: string;
   onOpenChange: (open: boolean) => void;
 }
 
@@ -1030,6 +1032,8 @@ export interface CloseStepWithdrawalProps {
 export interface CloseStepDoneProps {
   result: CloseCashShiftResult;
   registerName: string;
+  /** Where "Imprimir ticket" opens (stage 12); without it the button is not shown. */
+  receiptHref?: string | null;
 }
 
 export interface CashMovementDialogProps {
@@ -1079,4 +1083,80 @@ export interface VoidCashMovementDialogProps {
 
 export interface VoidCashMovementFormValues {
   reason: string;
+}
+
+/**
+ * Which orders the POS's "últimas ventas" (drawer and widget) list (spec §6.1,
+ * S1, requirements §13.4), decided by the server for whoever is looking:
+ * - `store`: the whole store, as before — without an open shift, in "Sin
+ *   cajas" and always outside the release flag;
+ * - `shift`: only the sales of the viewer's open shift — orders with a payment
+ *   of that shift, or created by that cashier since it was opened.
+ */
+export type PosOrdersScope =
+  | { kind: 'store' }
+  | { kind: 'shift'; shiftId: string; cashierUserId: string; openedAt: Date };
+
+/** One method of the closing ticket, frozen at the close (`CashShiftMethodTotal`, S12). */
+export interface CashShiftReceiptMethodLine {
+  method: OrderPaymentMethod;
+  customKey: string | null;
+  methodLabel: string | null;
+  mpVerified: boolean;
+  collected: number;
+  refunded: number;
+  expected: number;
+  declared: number | null;
+}
+
+/** The movements of the shift by category, voided ones and the closing withdrawal left out (S12). */
+export interface CashShiftReceiptMovementLine {
+  type: CashMovementType;
+  category: CashMovementCategory;
+  count: number;
+  total: number;
+}
+
+export interface CashShiftReceiptSupplierPayment {
+  id: string;
+  supplierName: string;
+  assignedAmount: number;
+}
+
+/** Everything the closing ticket prints (requirements S12, spec §6.3), read by `getCashShiftReceiptData`. */
+export interface CashShiftReceipt {
+  shiftId: string;
+  openedByUserId: string;
+  closedByUserId: string | null;
+  registerName: string;
+  branchName: string;
+  cashierName: string | null;
+  closedByName: string | null;
+  openedAt: Date;
+  /** null while the shift is open: the page answers `notFound()`. */
+  closedAt: Date | null;
+  closeKind: CashShiftCloseKind | null;
+  openingCountedCash: number;
+  methods: CashShiftReceiptMethodLine[];
+  /** Cash refunded from the drawer during the shift (the CASH line's `refunded`). */
+  cashRefunded: number;
+  movements: CashShiftReceiptMovementLine[];
+  closingExpectedCash: number | null;
+  /** null: closed without a count (§4.5 "Cerrar sin conteo"). */
+  closingCountedCash: number | null;
+  closingDifference: number | null;
+  closingDifferenceReason: string | null;
+  closingWithdrawal: number | null;
+  leftInRegister: number | null;
+  /** The register's supplier payments still pending when the ticket is printed. */
+  pendingSupplierPayments: CashShiftReceiptSupplierPayment[];
+}
+
+export interface CashShiftReceiptProps {
+  receipt: CashShiftReceipt;
+  store: { name: string; logoUrl?: string | null };
+}
+
+export interface CashShiftPrintPageProps {
+  params: Promise<{ subdomain: string; shiftId: string; locale: string }>;
 }

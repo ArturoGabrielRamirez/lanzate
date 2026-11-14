@@ -43,6 +43,7 @@ import { PosScanFab } from '@/features/sales/components/pos-scan-fab'
 import { PosSearchResults } from '@/features/sales/components/pos-search-results'
 import { PosStoreSelector } from '@/features/sales/components/pos-store-selector'
 import { PosTopProducts } from '@/features/sales/components/pos-top-products'
+import { POS_SALE_COMPLETED_EVENT } from '@/features/sales/constants/pos'
 import { useFullscreen } from '@/features/sales/hooks/use-fullscreen'
 import { useOfflineOrderSync } from '@/features/sales/hooks/use-offline-order-sync'
 import { usePosBarcodeHandler } from '@/features/sales/hooks/use-pos-barcode-handler'
@@ -454,7 +455,12 @@ function PosPageContentInner() {
             </div>
             <div className="grid grid-cols-2 shrink-0 border-t border-border">
               <PosTopProducts storeId={storeId ?? ''} subdomain={subdomain} onProductClick={setQuery} />
-              <PosLastOrders storeId={storeId ?? ''} subdomain={subdomain} onViewMore={() => setLastOrdersOpen(true)} />
+              <PosLastOrders
+                storeId={storeId ?? ''}
+                subdomain={subdomain}
+                onViewMore={() => setLastOrdersOpen(true)}
+                cashShiftId={cashShift?.shiftId ?? null}
+              />
             </div>
           </div>
 
@@ -565,10 +571,16 @@ function PosPageContentInner() {
         storeId={storeId ?? ''}
         branchId={branchId ?? ''}
         pricing={pricing}
-        onSuccess={() => {
+        onSuccess={(result) => {
           setCartItems([])
           fetchNextSaleNumber()
           router.refresh()
+          // The "últimas ventas" widget and drawer reload (R-11): `router.refresh()`
+          // re-renders server components only, never these client lists. Only for
+          // a sale the server created: a queued one (offline or no server answer)
+          // comes without `result`, and the offline sync fires the event once it
+          // uploads it
+          if (result) window.dispatchEvent(new Event(POS_SALE_COMPLETED_EVENT))
         }}
         onClearCart={() => setCartItems([])}
       />
@@ -591,6 +603,7 @@ function PosPageContentInner() {
       {isCloseCashShiftDialogOpen && storeId && (
         <CloseCashShiftDialog
           storeId={storeId}
+          subdomain={subdomain}
           onOpenChange={(open) => { if (!open) closeCloseCashShiftDialog() }}
         />
       )}
@@ -617,6 +630,7 @@ function PosPageContentInner() {
         subdomain={subdomain}
         open={lastOrdersOpen}
         onClose={() => setLastOrdersOpen(false)}
+        cashShiftId={cashShift?.shiftId ?? null}
       />
 
       <ConfirmDialog

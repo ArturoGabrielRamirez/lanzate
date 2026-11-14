@@ -1,6 +1,6 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 import { FormProvider, useWatch } from 'react-hook-form';
 
@@ -40,8 +40,9 @@ const STEP_NUMBER: Record<CloseCashShiftStep, number> = {
  * it opened with, so step 5 still shows after the POS reloads without a
  * shift.
  */
-export function CloseCashShiftDialog({ storeId, onOpenChange }: CloseCashShiftDialogProps) {
+export function CloseCashShiftDialog({ storeId, subdomain, onOpenChange }: CloseCashShiftDialogProps) {
   const t = useTranslations('store.cashRegisters.closeShiftDialog');
+  const locale = useLocale();
   const { data, shift } = usePosCashShift();
   const close = useCloseCashShift({ onShiftGone: () => onOpenChange(false) });
   const { methods, step, setStep, snapshot, isPending } = close;
@@ -108,7 +109,14 @@ export function CloseCashShiftDialog({ storeId, onOpenChange }: CloseCashShiftDi
               />
             )}
             {step === 'withdrawal' && <CloseStepWithdrawal countedCash={countedCash ?? 0} />}
-            {step === 'done' && close.result && <CloseStepDone result={close.result} registerName={snapshot.registerName} />}
+            {step === 'done' && close.result && (
+              <CloseStepDone
+                result={close.result}
+                registerName={snapshot.registerName}
+                // The closing ticket (stage 12): the close answers the shift id
+                receiptHref={subdomain ? `/${locale}/stores/${subdomain}/cash-shifts/${close.result.shiftId}/print` : null}
+              />
+            )}
 
             <DialogFooter>
               {step === 'checklist' && (
