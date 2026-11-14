@@ -17,6 +17,55 @@ Formato de cada entrada:
 
 ---
 
+## 2026-11-13 · etapa 14b · importante · `features/stores/actions/delete-branch.action.ts:94`, `transfer-main-and-delete-branch.action.ts:88`
+
+**Qué:** las dos acciones ahora archivan las cajas de la sucursal y no revalidan la pantalla de Cajas (`CASH_REGISTERS_SCREEN_ROUTE_PATTERN`). La pantalla puede mostrar la sucursal archivada hasta que alguien recargue.
+**Qué se decidió:** va en esta etapa (decisión del coordinador, igual que en la 14a): `revalidatePath(CASH_REGISTERS_SCREEN_ROUTE_PATTERN, 'page')` al lado del `revalidatePath` existente, sin condición.
+**Estado:** abierto, devuelto al implementador.
+**Fuente:** `reviews/stage-14b-code-review-1.md`, hallazgo 1.
+
+## 2026-11-13 · etapa 14b · menor · `features/cash-registers/services/auto-close-store-cash-shifts.service.ts:29`
+
+**Qué:** `listOpenCashShiftsOfStoreData` está fuera del `try`: si falla, corta el cron entero de tiendas abandonadas. Se suma al problema que el cron ya tenía (`docs/store-delete.md`, hallazgo 98).
+**Por qué no bloquea:** solo corre para tiendas con la bandera, y la tienda se reintenta en la próxima corrida.
+**Estado:** abierto.
+**Fuente:** `reviews/stage-14b-code-review-1.md`, hallazgo 2.
+
+## 2026-11-13 · etapa 14b · menor · opciones de transacción y `lock_timeout` de los servicios de tiendas
+
+**Qué:** cerrar tienda y la transacción de la tienda del cierre automático no usan `STOCK_TRANSACTION_OPTIONS`, y ninguno de los cuatro servicios de tiendas corre `SET LOCAL lock_timeout = '10s'`, que 4.0 pide para todas las filas de su tabla. El JSDoc de `cash-locks.data.ts:79-81` sigue diciendo que todas lo hacen.
+**Por qué no bloquea:** `lib/prisma.ts` ya pone 10 s en toda conexión, y los dos caminos con la tienda en `FOR UPDATE` conviene que sigan cortos. Anotado en "Lo que cambió al implementar". Queda por confirmar, fuera de esta etapa, que los 10 s de `lib/prisma.ts` se aplican si la conexión real pasa por un pooler.
+**Estado:** aceptado así; falta corregir el JSDoc.
+**Fuente:** `reviews/stage-14b-code-review-1.md`, hallazgos 3 y 4.
+
+## 2026-11-13 · etapa 14b · menor · pendiente para la etapa 13 · textos "Cerralos desde el POS"
+
+**Qué:** `errors.branch.hasOpenCashShifts`, `errors.store.hasOpenCashShifts` y `cashBlockerOpenShifts` mandan a cerrar los turnos desde el POS, pero ahí cada uno cierra solo el suyo. El dueño no puede cerrar un turno ajeno hasta la etapa 13.
+**Por qué no bloquea:** el mensaje dice cómo se resuelve; falta nombrar la pantalla de Cajas cuando exista esa acción.
+**Estado:** abierto, para la etapa 13.
+**Fuente:** `reviews/stage-14b-code-review-1.md`, hallazgo 6.
+
+## 2026-11-13 · etapa 14b · menor · pendiente para la etapa 19 · turnos `CONFLICT`
+
+**Qué:** `hasOpenCashShiftsData` y `getBranchCashBlockersData` miran solo `status = OPEN`. Un turno `CONFLICT` no frena el archivado de la sucursal ni el cierre de la tienda.
+**Por qué no bloquea:** nada escribe `CONFLICT` hasta la etapa 19.
+**Estado:** abierto, para la etapa 19.
+**Fuente:** `reviews/stage-14b-code-review-1.md`, hallazgo 9.
+
+## 2026-11-13 · etapa 14b · menor · pendiente para la etapa 15 · aviso del cierre automático de tienda
+
+**Qué:** el cierre automático de una tienda abandonada emite `SHIFT_AUTO_CLOSED` por cada turno, con el dueño (ya anonimizado) como actor, segundos antes de cerrar la tienda. Hoy solo escribe en el historial.
+**Por qué no bloquea:** hasta la etapa 15 no hay notificaciones ni mail. Esa etapa decide si `AUTO_STORE_CLOSED` avisa a alguien.
+**Estado:** abierto, para la etapa 15.
+**Fuente:** `reviews/stage-14b-code-review-1.md`, hallazgo 10.
+
+## 2026-11-13 · etapa 14b · menor · `action-wrapper.ts:77`, `get-branch-cash-blockers.action.ts:32`, `delete-branch-dialog.tsx`
+
+**Qué:** (1) la clave de bloqueo vencido de toda la app se llama `errors.cashRegisters.busy`; (2) la acción del aviso previo no pide `can_manage_branches`, igual que sus hermanas; (3) tres bloques `Item` repetidos en el paso nuevo del diálogo.
+**Por qué no bloquea:** el texto es neutro, la acción devuelve tres booleanos sin montos y verifica tienda y sucursal, y lo tercero es de prolijidad.
+**Estado:** abierto.
+**Fuente:** `reviews/stage-14b-code-review-1.md`, hallazgos 5, 7 y 8.
+
 ## 2026-11-13 · fuera de cajas · menor · `expect(...).rejects` con servicios de tiendas
 
 **Qué:** `await expect(createBranchService(...)).rejects.toThrow(...)` (y lo mismo con `createStoreService`) tarda los 2 s de `maxWait` de Prisma y falla con "Transaction API error: Unable to start a transaction in the given time" en vez del error que lanzó el servicio. La misma llamada con `try/catch` responde en unos 15 ms con el error correcto. No pasa con las transacciones de empleados (usan `STOCK_TRANSACTION_OPTIONS`). Causa de fondo sin determinar.
@@ -42,8 +91,29 @@ Formato de cada entrada:
 
 **Qué:** el botón "Renunciar al equipo" solo está en la pantalla de Empleados, que exige `can_manage_employees`. Un empleado sin ese permiso no ve la pantalla ni el botón y no tiene otra forma de salir del equipo desde la interfaz. Se vio en la prueba manual de la 14a.
 **Por qué no bloquea / qué se decidió:** es de antes de la etapa y no la toca el plan. Posible arreglo en una rama aparte: un acceso a "Salir de este equipo" en la tarjeta de la tienda de "Mis tiendas".
-**Estado:** abierto.
+**Estado:** abierto. Confirmado otra vez a mano el 2026-11-14 (QA de la 14b): sin "Gestionar empleados" la tienda no muestra Empleados; con el permiso prestado, renunciar con turno abierto funciona (cierra el turno y libera la caja).
 **Fuente:** `reviews/stage-14a-manual-1.md`, hallazgo 1.
+
+## 2026-11-14 · fuera de cajas · importante · tests unitarios que ya fallaban en `dev`
+
+**Qué:** `bun run test` da 14 archivos con fallos (28 tests): `storefront/server-actions`, `storefront/buyer-orders-data`, `buyer-data-exposure.integration`, `sale-events/*` (dos archivos), `sales/order-permission-gating`, `sales/refund-cancelled-order`, `sales/order-replay-side-effects`, `sales/pickup-branch-stock.integration`, `sales/unpaid-handover.integration`, `product-expiry` (dos archivos) y `stores/branch-payment-methods*` (dos archivos). La mayoría son `expect(result.hasError).toBe(false)` que recibe `true`.
+**Por qué no es de la 14b:** al apilar todo el trabajo de la 14b y correr esos archivos sobre `HEAD` limpio, siguen fallando 28 tests (mismos archivos). Los dos de `stores` también fallan con el `action-wrapper.ts` original. Ninguno toca cajas, empleados ni el borrado de sucursales o tiendas.
+**Estado:** abierto. Los `*.integration.test.ts` corren contra la base real (ver memoria de la base compartida), así que parte puede ser de datos. Conviene una rama aparte para ponerlos al día.
+**Fuente:** verificación final de la 14b, 2026-11-14.
+
+## 2026-11-14 · etapa 14b (hallado en la prueba manual) · menor · ajeno a cajas · POS sin tiendas, botón "Crear tienda"
+
+**Qué:** una cuenta que se quedó sin tiendas (por ejemplo, tras renunciar a la única donde era empleado) abre `/new-sale` y ve un selector vacío con el botón "Crear tienda". El botón lleva a `/es/stores/new`, que responde "No encontramos esta página". La creación real es el diálogo de `/es/stores`.
+**Por qué no bloquea:** no toca cajas ni la 14b; solo afecta a cuentas sin tiendas.
+**Estado:** abierto. Arreglo posible: que el botón lleve a `/stores` (o abra el mismo diálogo).
+**Fuente:** QA manual de la 14b, 2026-11-14.
+
+## 2026-11-14 · etapa 14b (hallado en la prueba manual) · menor · ajeno a cajas · `features/layout/components/theme-provider.tsx:9`
+
+**Qué:** al sacar al empleado de la tienda, su dashboard se refrescó y la consola mostró "Encountered a script tag while rendering React component" (`ThemeProvider` → `NextThemesProvider`, desde `app/layout.tsx:29`). Es el aviso conocido de `next-themes` con React 19: el provider inyecta un `<script>` y React 19 se queja si el componente se vuelve a renderizar en el cliente.
+**Por qué no bloquea:** solo se ve en desarrollo, el tema ya se aplicó en la carga inicial y no rompe nada. Ya hubo dos intentos de arreglo (`cf345757d` reestructuró los layouts; `52765f5a8` revirtió un `memo` que rompía la navegación).
+**Estado:** abierto. Versiones: `next-themes` 0.4.6, `react` 19.2.5, `next` 16.3.5. Revisar si hay un `next-themes` más nuevo que lo corrija antes de tocar el layout.
+**Fuente:** QA manual de la 14b, 2026-11-14.
 
 ## 2026-11-13 · etapa 14a · menor (ajeno a cajas) · `features/landing/components/industrial/landing-header.tsx`
 
@@ -78,7 +148,7 @@ Formato de cada entrada:
 
 **Qué:** si la espera de un bloqueo vence (10 s), estos cuatro caminos de empleados devuelven el error crudo de Postgres por `actionWrapper` (mensaje genérico). Es el hueco conocido de `errors.cashRegisters.busy`, que nadie dispara; ahora alcanza también a pantallas de empleados de todas las tiendas.
 **Por qué no bloquea:** hace falta que un cierre de tienda, una sucursal nueva o una venta del turno tarden más de 10 s; antes de esta etapa esos caminos no esperaban nada.
-**Estado:** abierto, junto con el hueco general de `busy` (etapa 3).
+**Estado:** resuelto en la etapa 14b (2026-11-13), junto con el hueco general de `busy` de la etapa 3: `actionWrapper` traduce el bloqueo vencido (`55P03`) a `errors.cashRegisters.busy` en todas las acciones (`features/global/utils/lock-timeout-error.ts`). Falta que el `dbtest` del tester confirme la forma real del error. Ver `reviews/stage-14b-code-review-1.md`, punto 3.
 **Fuente:** `reviews/stage-14a-code-review-1.md`, hallazgo 4.
 
 ## 2026-11-12 · etapa 14a · menor · ajeno a cajas · `features/employees/data/get-store-employee-by-id.data.ts`

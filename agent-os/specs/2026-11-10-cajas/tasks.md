@@ -539,7 +539,7 @@ corren contra la base de pruebas y pasan; tsc y lint limpios.
 
 ## Etapa 14b. Sucursales y tienda: archivar, cerrar y cierre automático
 
-Estado: pendiente
+Estado: hecha (QA manual: `reviews/stage-14b-manual-1.md`; tests vuelta 1: `reviews/stage-14b-tests-1.md`; revisión de código 2: `LISTO`)
 
 **Depende de:** 5. Para la prueba manual, también de 6 ("Retirar efectivo" desde la pantalla de cajas) y 9 (abrir un turno
 desde el POS). **Avisar a Arturo** (sucursales, cierre de tienda). **Ventana de cuidado.**
@@ -548,12 +548,14 @@ desde el POS). **Avisar a Arturo** (sucursales, cierre de tienda). **Ventana de 
 colgados (4.12, filas de sucursal y tienda), con el orden de bloqueos de 4.0.
 
 **Tareas**
-- [ ] `features/cash-registers/data/has-open-cash-shifts.data.ts`, `get-branch-cash-blockers.data.ts`, `archive-branch-cash-registers.data.ts`, `get-store-cash-leftovers.data.ts`.
-- [ ] `features/stores/services/delete-branch.service.ts`, `transfer-main-and-delete-branch.service.ts`: tienda `KEY SHARE` al empezar (T26), bloqueos de S7 y archivado de las cajas.
-- [ ] `features/stores/services/delete-store.service.ts` y `actions/delete-store.action.ts`: rechazo con turnos abiertos; efectivo y pendientes en la `metadata` (Q3).
-- [ ] `features/stores/services/force-close-abandoned-stores.service.ts`: cierre de turnos en transacciones propias antes de la de la tienda; relectura adentro (T16); efectivo en la `metadata`.
-- [ ] `features/stores/constants/messages.ts` y `messages/*.json`: errores nuevos (con cómo se resuelven).
-- [ ] Donde la pantalla de sucursal avisa antes de archivar (`get-branch-has-open-orders.action.ts` y su diálogo): sumar los bloqueos de caja para avisar antes de confirmar.
+- [x] `features/cash-registers/data/has-open-cash-shifts.data.ts`, `get-branch-cash-blockers.data.ts`, `archive-branch-cash-registers.data.ts`, `get-store-cash-leftovers.data.ts`.
+- [x] `features/stores/services/delete-branch.service.ts`, `transfer-main-and-delete-branch.service.ts`: tienda `KEY SHARE` al empezar (T26), bloqueos de S7 y archivado de las cajas.
+- [x] `features/stores/services/delete-store.service.ts` y `actions/delete-store.action.ts`: rechazo con turnos abiertos; efectivo y pendientes en la `metadata` (Q3).
+- [x] `features/stores/services/force-close-abandoned-stores.service.ts`: cierre de turnos en transacciones propias antes de la de la tienda; relectura adentro (T16); efectivo en la `metadata`.
+- [x] `features/stores/constants/messages.ts` y `messages/*.json`: errores nuevos (con cómo se resuelven).
+- [x] Donde la pantalla de sucursal avisa antes de archivar (`get-branch-has-open-orders.action.ts` y su diálogo): sumar los bloqueos de caja para avisar antes de confirmar. *(Revisión 1: quedó como una acción hermana nueva, `features/stores/actions/get-branch-cash-blockers.action.ts`, y un paso nuevo en `delete-branch-dialog.tsx`; `get-branch-has-open-orders.action.ts` no se tocó.)*
+- [x] **Agregada el 2026-11-13 (Horacio dijo que sí):** `features/global/utils/action-wrapper.ts` (zona compartida, ya en `spec.md` §11.1 desde la etapa 3): en `normalizePrismaError`, traducir el vencimiento de un bloqueo (`lock_timeout`, SQLSTATE `55P03`) a `errors.cashRegisters.busy`, en vez de dejar pasar el error crudo de Postgres. Hoy nadie lo dispara (hallazgos de las etapas 3 y 14a) y la 14b suma más caminos con bloqueos: archivar sucursal, cerrar tienda y cierre automático. **Primero averiguar cómo llega ese error** (puede ser `P2010` de Prisma o un error del adaptador `pg`): provocarlo en un `dbtest` con dos transacciones y un `SET LOCAL lock_timeout` corto. El texto actual de la clave ("Hay una venta en curso en esta caja…") no sirve para empleados, sucursales ni tienda: dejarlo neutro, en `messages/es.json` y `messages/en.json` (propuesta: "Hay otra operación en curso. Probá de nuevo en unos segundos."). Avisar a Horacio por el archivo compartido. *(Revisión 1: la traducción quedó en `actionWrapper`, antes de las ramas de Prisma y no adentro de `normalizePrismaError`, porque una consulta de modelo recibe el error del adaptador tal cual, que no es un `PrismaClientKnownRequestError`; la detección está en `features/global/utils/lock-timeout-error.ts`. La forma del error se dedujo leyendo el cliente y el adaptador 7.2.0: el `dbtest` que la confirma lo escribe el tester.)*
+- [x] **Corrección de la revisión de código 1 (hallazgo 1, importante):** `features/stores/actions/delete-branch.action.ts` y `transfer-main-and-delete-branch.action.ts`: agregar `revalidatePath(CASH_REGISTERS_SCREEN_ROUTE_PATTERN, 'page')` al lado del `revalidatePath` que ya está, sin condición (ahora archivan cajas). Los menores, en `reviews/stage-14b-code-review-1.md`.
 
 **Criterio de terminado:** las filas de sucursal y tienda de la tabla de 4.12 se cumplen; los mensajes dicen cómo
 resolver; los `dbtest` corren contra la base de pruebas y pasan; tsc y lint limpios.
@@ -561,6 +563,8 @@ resolver; los `dbtest` corren contra la base de pruebas y pasan; tsc y lint limp
 **Tests de la etapa**
 - `.../lock-order/lifecycle-lock-order.test.ts` (9.1): los casos de archivar sucursal, cerrar tienda y cierre automático.
 - `__tests__/features/cash-registers/branch-store-lifecycle-blockers.dbtest.ts`: archivar sucursal rechaza con turno, con efectivo y con pendientes; cerrar tienda rechaza con turno y, sin turnos, cierra y anota efectivo y pendientes; el cierre automático cierra los turnos y la tienda.
+- Unitario de `action-wrapper` (agregado el 2026-11-13): un error de bloqueo vencido devuelve `errors.cashRegisters.busy`; los demás errores de Prisma y los no-Prisma siguen como antes.
+- `dbtest` (agregado el 2026-11-13): un `lock_timeout` real, con una transacción que retiene la fila de la tienda y otra que espera, llega al wrapper como el error que el unitario simula; sirve para confirmar la forma real del error.
 - Siguen pasando: `delete-store-service.test.ts`, `delete-store-action.test.ts`, `branch-limits.dbtest.ts`, `branch.data.dbtest.ts`.
 
 **Prueba manual** (en la tienda de prueba)
