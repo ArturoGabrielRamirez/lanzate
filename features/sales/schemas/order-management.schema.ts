@@ -92,6 +92,26 @@ export const changeOrderPaymentMethodSchema = yup.object({
 });
 
 /**
+ * The change-payment-method dialog for a payment of an already closed shift
+ * (cash registers R6, §4.9): the same, with the reason mandatory. The server
+ * checks it again (`ADJUSTMENT_REASON_REQUIRED`).
+ */
+export const changeOrderPaymentMethodWithReasonSchema = changeOrderPaymentMethodSchema.shape({
+  reason: yup.string().trim().max(500, 'errors.cashRegisters.reasonTooLong').required('errors.required'),
+});
+
+/**
+ * Void Order Payment Reason Schema
+ *
+ * Voiding a payment of an already closed shift (cash registers R6, §4.9): the
+ * reason is mandatory, and the server checks it again. A payment without a
+ * shift, or of an open one, is voided with a plain confirmation, as before.
+ */
+export const voidOrderPaymentReasonSchema = yup.object({
+  reason: yup.string().trim().max(500, 'errors.cashRegisters.reasonTooLong').required('errors.required'),
+});
+
+/**
  * MP Refund Schema
  *
  * Used when processing an API refund via MercadoPago. Less than what's left of

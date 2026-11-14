@@ -4697,6 +4697,15 @@
       "aliasMpUsed": "MP Alias",
       "linkUsed": "Link",
       "referenceUsed": "Ref.",
+      "cash": {
+        "noShift": "No register",
+        "paymentShift": "{register} · {cashier}'s shift",
+        "paymentShiftNoCashier": "{register}",
+        "counterCashBlocked": "Cash unavailable: open a register to take cash.",
+        "closedShiftAdjustment": "This payment belongs to a closed shift. It is recorded as an adjustment to {cashier}'s shift of {date}.",
+        "closedShiftAdjustmentNoCashier": "This payment belongs to a closed shift. It is recorded as an adjustment to the {register} shift of {date}.",
+        "adjustmentReasonLabel": "Reason"
+      },
       "cancel": {
         "description": "Cancelling the order cannot be undone. Select how to handle the inventory.",
         "reasonLabel": "Reason (optional)",
@@ -4769,6 +4778,16 @@
         "expiredTitle": "The reservation expired",
         "expiredHint": "The stock is already released and the order will be cancelled in a few minutes. If the customer still wants it, extend the reservation.",
         "extend": "Extend reservation"
+      }
+    },
+    "refund": {
+      "cashSource": {
+        "label": "Where does the money come from?",
+        "CASH_DRAWER": "Cash from the register",
+        "OUTSIDE_DRAWER": "Outside the register (transfer or other)",
+        "noShift": "Open a register to give back cash.",
+        "ownerNoShift": "Not linked to any register.",
+        "exceedsExpected": "The amount is more than the cash your register should have. You can still confirm."
       }
     },
     "paymentMethod": {

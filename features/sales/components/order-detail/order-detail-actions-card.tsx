@@ -17,8 +17,10 @@ import { CancelOrderDialog } from "@/features/sales/components/order-detail/canc
 import { OrderRefundDialog } from "@/features/sales/components/order-detail/order-refund-dialog";
 import { PanelRefundItemsDialog } from "@/features/sales/components/order-detail/panel-refund-items-dialog";
 import { ReopenOrderButton } from "@/features/sales/components/order-detail/reopen-order-button";
+import { ORDER_DETAIL_NO_CASH_CONTEXT } from "@/features/sales/constants/order-detail-cash.constants";
 import type { OrderDetailActionsCardProps } from "@/features/sales/types/order-detail.types";
 import { isMpApiRefundablePayment } from "@/features/sales/utils/mp-payment-kind";
+import { pickDefaultRefundCashSource } from "@/features/sales/utils/order-detail-cash";
 
 export function OrderDetailActionsCard({
   orderId,
@@ -32,6 +34,7 @@ export function OrderDetailActionsCard({
   panelRefunds,
   hasHandedOverGoods,
   reopen,
+  cashContext = ORDER_DETAIL_NO_CASH_CONTEXT,
 }: OrderDetailActionsCardProps) {
   const t = useTranslations("orders");
   const pathname = usePathname();
@@ -53,9 +56,16 @@ export function OrderDetailActionsCard({
   // What's charged in person (not MercadoPago) and still owed back, capped by
   // what the order owes overall — same rule as getOrderLocalRefundableAmountData,
   // this copy is only for display before opening the dialog (the "seña al cancelar" bajo)
+  const localEntries = refundableEntries.filter((e) => !isMpApiRefundablePayment(e));
   const localRefundableAmount = Math.min(
-    refundableEntries.filter((e) => !isMpApiRefundablePayment(e)).reduce((sum, e) => sum + e.remainingAmount, 0),
+    localEntries.reduce((sum, e) => sum + e.remainingAmount, 0),
     refundableAmount,
+  );
+  // Where the deposit given back starts (cash registers §6.2): the drawer only
+  // with an open shift and a cash deposit
+  const depositDefaultCashSource = pickDefaultRefundCashSource(
+    localEntries.filter((e) => e.remainingAmount > 0).map((e) => e.method),
+    cashContext,
   );
 
   useEffect(() => {
@@ -172,6 +182,7 @@ export function OrderDetailActionsCard({
         canProcessRefunds={canProcessRefunds}
         open={isRefundOpen}
         onOpenChange={setIsRefundOpen}
+        cashContext={cashContext}
       />
       {panelRefund && (
         <PanelRefundItemsDialog
@@ -192,6 +203,8 @@ export function OrderDetailActionsCard({
         localRefundableAmount={localRefundableAmount}
         canProcessRefunds={canProcessRefunds}
         currency={currency}
+        cashContext={cashContext}
+        defaultCashSource={depositDefaultCashSource}
       />
     </BaseCard>
   );

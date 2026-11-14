@@ -394,7 +394,7 @@ y se anulan.
 
 ## Etapa 11. Detalle de la orden: reembolsos, seña, cobros y cambios
 
-Estado: pendiente
+Estado: hecha (2026-11-13, `11a0ebbbb`+`72632c1f6`, corrección `a12f1a0fc`). Chequeo manual de la corrección aprobado por Horacio. Antes: lista para QA manual (corrección chica después de la prueba manual; tests vuelta 2 `LISTO` en `reviews/stage-11-tests-2.md`: 39/39 archivos, 578 tests, `tsc` en 0; revisión de código 2 `LISTO` en `reviews/stage-11-code-review-2.md`: la línea de caja de cada pago solo en pagos `CAPTURED`, decisión de Horacio a la pregunta 1 de `reviews/stage-11-tests-1.md` y al menor 3 de `reviews/stage-11-code-review-1.md`). Antes: hecha (2026-11-13, `11a0ebbbb`+`72632c1f6`). Prueba manual aprobada por Horacio. Tests vuelta 1: `LISTO` (`reviews/stage-11-tests-1.md`: 80 tests nuevos; unitarios y regresión 39/39 archivos, 574 tests; `order-detail-cash-context.dbtest.ts` 6/6 contra la base local, corrido por el coordinador el 2026-11-13 después de levantar la base; `tsc` en 0). Revisión de código 1: `LISTO` (`reviews/stage-11-code-review-1.md`).
 
 **Depende de:** 8a y 9. **Ventana de cuidado.**
 
@@ -402,12 +402,12 @@ Estado: pendiente
 anulaciones.
 
 **Tareas**
-- [ ] `features/sales/components/order-detail/order-refund-dialog.tsx`: `ToggleGroup` del medio, opción de caja deshabilitada sin turno (habilitada para el dueño), aviso R4.
-- [ ] `features/sales/components/order-detail/cancel-order-dialog.tsx`: medio de la devolución de la seña.
-- [ ] `features/sales/components/order-detail/add-payment-dialog.tsx`: efectivo deshabilitado para un empleado sin turno, solo en `REQUIRED` (P3 (b)).
-- [ ] `features/sales/components/order-detail/change-payment-method-dialog.tsx`, `payment-card-row.tsx`: botones según R6, motivo y aviso con turno cerrado.
-- [ ] `features/sales/data/get-order-detail.data.ts`, `types/order-detail.types.ts`, `components/order-detail/order-detail-payments-fetcher.tsx`, `order-detail-payments-list.tsx`: caja y cajero de cada pago, estado del turno, y el contexto de caja del que mira (modo efectivo, para R6 y el medio). La línea de caja de cada pago ("Caja principal · turno de Ana" o "Sin caja") **no se muestra** si el modo efectivo es `DISABLED` (6.2).
-- [ ] `messages/*.json`.
+- [x] `features/sales/components/order-detail/order-refund-dialog.tsx`: `ToggleGroup` del medio, opción de caja deshabilitada sin turno (habilitada para el dueño), aviso R4.
+- [x] `features/sales/components/order-detail/cancel-order-dialog.tsx`: medio de la devolución de la seña.
+- [x] `features/sales/components/order-detail/add-payment-dialog.tsx`: efectivo deshabilitado para un empleado sin turno, solo en `REQUIRED` (P3 (b)).
+- [x] `features/sales/components/order-detail/change-payment-method-dialog.tsx`, `payment-card-row.tsx`: botones según R6, motivo y aviso con turno cerrado.
+- [x] `features/sales/data/get-order-detail.data.ts`, `types/order-detail.types.ts`, `components/order-detail/order-detail-payments-fetcher.tsx`, `order-detail-payments-list.tsx`: caja y cajero de cada pago, estado del turno, y el contexto de caja del que mira (modo efectivo, para R6 y el medio). La línea de caja de cada pago ("Caja principal · turno de Ana" o "Sin caja") **no se muestra** si el modo efectivo es `DISABLED` (6.2).
+- [x] `messages/*.json`.
 
 **Criterio de terminado:** con "Sin cajas" o fuera de la bandera, el detalle de la orden se ve como hoy: los diálogos y
 también la lista de pagos, sin la línea "Sin caja"; con cajas, cada diálogo cumple 6.2.

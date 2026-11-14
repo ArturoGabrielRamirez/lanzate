@@ -4709,6 +4709,15 @@
         "mpId": "N° op. MP",
         "viewDetail": "Ver detalle"
       },
+      "cash": {
+        "noShift": "Sin caja",
+        "paymentShift": "{register} · turno de {cashier}",
+        "paymentShiftNoCashier": "{register}",
+        "counterCashBlocked": "Efectivo no disponible: abrí una caja para cobrar en efectivo.",
+        "closedShiftAdjustment": "Este pago es de un turno ya cerrado. Se registra como ajuste del turno de {cashier} del {date}.",
+        "closedShiftAdjustmentNoCashier": "Este pago es de un turno ya cerrado. Se registra como ajuste del turno de {register} del {date}.",
+        "adjustmentReasonLabel": "Motivo"
+      },
       "cancel": {
         "description": "Cancelar la orden no se puede deshacer. Seleccioná cómo manejar el inventario.",
         "reasonLabel": "Motivo (opcional)",
@@ -4779,6 +4788,16 @@
         "expiredTitle": "La reserva venció",
         "expiredHint": "El stock ya está liberado y el pedido se va a cancelar en unos minutos. Si el cliente todavía lo quiere, extendé la reserva.",
         "extend": "Extender reserva"
+      }
+    },
+    "refund": {
+      "cashSource": {
+        "label": "¿De dónde sale el dinero?",
+        "CASH_DRAWER": "Efectivo de la caja",
+        "OUTSIDE_DRAWER": "Fuera de la caja (transferencia u otro)",
+        "noShift": "Abrí una caja para devolver efectivo.",
+        "ownerNoShift": "Queda sin caja.",
+        "exceedsExpected": "El monto supera el efectivo que debería haber en tu caja. Podés confirmar igual."
       }
     },
     "paymentMethod": {

@@ -3,6 +3,7 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import { AlertTriangle, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
 
@@ -16,11 +17,15 @@ import {
 import { Form, InputField, SelectField } from "@/features/global/components/form";
 import { formatCurrency } from "@/features/global/utils/format-currency";
 import { cancelOrderAction } from "@/features/sales/actions/cancel-order.action";
+import { RefundCashSourceField } from "@/features/sales/components/order-detail/refund-cash-source-field";
+import { ORDER_DETAIL_NO_CASH_CONTEXT } from "@/features/sales/constants/order-detail-cash.constants";
 import { cancelOrderSchema } from "@/features/sales/schemas/order-management.schema";
 import type { CancelOrderDialogProps } from "@/features/sales/types/order-detail.types";
 import type { CancelOrderFormValues } from "@/features/sales/types/order-management.types";
+import { showsCashRegisters } from "@/features/sales/utils/order-detail-cash";
 import { useRouter } from "@/i18n/navigation";
 
+import type { RefundCashSource } from "@prisma/client";
 import type { Resolver } from "react-hook-form";
 
 export function CancelOrderDialog({
@@ -32,11 +37,24 @@ export function CancelOrderDialog({
   localRefundableAmount,
   canProcessRefunds,
   currency,
+  cashContext = ORDER_DETAIL_NO_CASH_CONTEXT,
+  defaultCashSource = "OUTSIDE_DRAWER",
 }: CancelOrderDialogProps) {
   const t = useTranslations("orders");
   const router = useRouter();
   const hasDeposit = localRefundableAmount > 0;
   const depositAmountText = formatCurrency(localRefundableAmount, "es-AR", currency);
+  // Cash registers (§4.10, §6.2): where the deposit given back comes from.
+  // With "Sin cajas" nothing is asked and nothing is sent, as before
+  const showCashSource = showsCashRegisters(cashContext);
+  const [cashSource, setCashSource] = useState<RefundCashSource>(defaultCashSource);
+  // The dialog stays mounted: start again from the default each time it opens
+  // (the viewer may have opened or closed a shift since)
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) setCashSource(defaultCashSource);
+  }
 
   const methods = useForm<CancelOrderFormValues>({
     resolver: yupResolver(cancelOrderSchema) as Resolver<CancelOrderFormValues>,
@@ -81,6 +99,7 @@ export function CancelOrderDialog({
               stockReturnMode: data.stockReturnMode as "RESTOCK_ALL" | "NONE",
               depositDecision: hasDeposit ? data.depositDecision : undefined,
               depositKeptReason: hasDeposit ? data.depositKeptReason ?? undefined : undefined,
+              ...(hasDeposit && data.depositDecision === "REFUND" && showCashSource ? { cashSource } : {}),
             });
           }}
           onSuccess={() => {
@@ -129,6 +148,16 @@ export function CancelOrderDialog({
                     { value: "KEEP", label: t("detail.cancel.depositKeep") },
                   ]}
                 />
+                {depositDecision === "REFUND" && showCashSource && (
+                  <RefundCashSourceField
+                    orderId={orderId}
+                    cashContext={cashContext}
+                    value={cashSource}
+                    onValueChange={setCashSource}
+                    amount={localRefundableAmount}
+                    source="CANCEL"
+                  />
+                )}
                 {depositDecision === "KEEP" && (
                   <InputField
                     name="depositKeptReason"
