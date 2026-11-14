@@ -10,3 +10,12 @@
  * for a pooled connection on a busy register.
  */
 export const STOCK_TRANSACTION_OPTIONS = { timeout: 20000, maxWait: 5000 } as const
+
+/**
+ * Postgres SQLSTATE `lock_not_available`: what a statement fails with when its
+ * wait for a row lock outlasts `lock_timeout` (read by `isLockTimeoutError`).
+ */
+export const POSTGRES_LOCK_NOT_AVAILABLE_CODE = '55P03'
+
+/** The text Postgres sends with that code when the cause is `lock_timeout`. */
+export const POSTGRES_LOCK_TIMEOUT_MESSAGE = 'canceling statement due to lock timeout'
