@@ -266,13 +266,20 @@ Formato de cada entrada:
 **Estado:** no requiere acción. Se anota para que no se vuelva a investigar.
 **Fuente:** QA manual de la etapa 15, 2026-11-15.
 
+## 2026-11-15 · etapa 14b (pregunta 3 del informe) · importante · antes de la etapa 20 · `PRISMA_DATABASE_URL` es un pooler en modo transacción
+
+**Qué:** `PRISMA_DATABASE_URL` apunta al pooler de Supabase (puerto 6543, `pgbouncer=true`), no a una conexión directa. Todos los bloqueos de cajas son por transacción (`SET LOCAL lock_timeout`, `pg_advisory_xact_lock`) y no se usa ningún bloqueo ni `SET` de sesión: eso funciona con un pooler en modo transacción. Lo que no se sabe es si el `lock_timeout=10s` que `lib/prisma.ts:16` pasa como opción de arranque de la conexión se aplica de verdad detrás del pooler; cajas no depende de eso (cada transacción hace su propio `SET LOCAL`), pero el comentario "todas las conexiones permiten 10 s" podría no valer en producción para el resto del código.
+**Qué hacer:** antes de prender la bandera para todos (etapa 20), confirmar contra la conexión real, desde una transacción, que el `lock_timeout` vale lo esperado. No se prueba con SQL sobre la base de producción desde las pruebas manuales: lo hace una persona, una vez, a propósito.
+**Estado:** abierto; tarea agregada a la etapa 20 de `tasks.md`.
+**Fuente:** `reviews/stage-14b-code-review-1.md` (pregunta 3); verificado el 2026-11-15 que es un pooler.
+
 ## 2026-11-15 · etapa 15 (hallado en la prueba manual) · importante · ajeno a cajas · `features/global/components/form/number-field.tsx:117`
 
 **Qué:** en el `NumberField` global no se puede borrar el primer dígito: si el campo dice `2.000` y se borra hasta el `2`, al borrar el `2` el campo vuelve a mostrar `2.000`. Para cambiarlo por otro número hay que mover el cursor y escribir antes del `2` (por ejemplo `21.000` para poder borrar el `2` y dejar `1.000`). Lo vio Arturo en el diálogo de cierre de turno (monto contado); como es un campo global, afecta a todos los formularios que lo usan (23 según `refactor-log.md`, v0.104.15).
 **Causa probable (leída en el código, sin probar en el navegador):** `NumberField` es controlado y pasa `value={currentValue ?? undefined}` a React Aria (línea 117). Al vaciar el campo, `onChange` llega con `NaN`, se normaliza a `null` y el valor pasa a `undefined`: React Aria lo toma como "sin valor controlado" y repone el último valor confirmado. En el modo controlado de React Aria el vacío se representa con `NaN`, no con `undefined`.
 **Qué proponer:** probar `value={currentValue ?? NaN}` y verificar que borrar todo deja el campo vacío, que el valor `null` sigue llegando a React Hook Form y que los formularios con `isRequired` siguen validando. Va en una rama aparte (`fix/number-field-clear-first-digit`), con test de componente, y la prueba manual en dos o tres formularios (cierre de turno, producto, empleado).
 **Por qué no va en la etapa 15:** es del componente global, no de cajas, y cambiarlo afecta 23 formularios.
-**Estado:** abierto.
+**Estado:** resuelto en `fix/number-field-clear-first-digit` (2026-11-15). La causa era la leída arriba, y se reprodujo con un test (`__tests__/features/global/components/form/number-field-clear.test.tsx`): con un valor previo, vaciar el campo hacía volver el valor anterior, y el test mostraba los mismos avisos "uncontrolled/controlled" del log de `bun dev`. El arreglo es `value={currentValue ?? NaN}`. El vacío de React Aria es `NaN`, no `undefined`.
 **Fuente:** QA manual de la etapa 15, 2026-11-15.
 
 ## 2026-11-14 · etapa 14b (hallado en la prueba manual) · menor · ajeno a cajas · POS sin tiendas, botón "Crear tienda"
