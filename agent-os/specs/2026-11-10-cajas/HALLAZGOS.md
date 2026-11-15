@@ -63,7 +63,7 @@ Formato de cada entrada:
 
 **Qué:** `errors.branch.hasOpenCashShifts`, `errors.store.hasOpenCashShifts` y `cashBlockerOpenShifts` mandan a cerrar los turnos desde el POS, pero ahí cada uno cierra solo el suyo. El dueño no puede cerrar un turno ajeno hasta la etapa 13.
 **Por qué no bloquea:** el mensaje dice cómo se resuelve; falta nombrar la pantalla de Cajas cuando exista esa acción.
-**Estado:** abierto, para la etapa 13.
+**Estado:** resuelto en la etapa 13 (2026-11-15, Horacio): los tres textos (es y en) nombran también Operaciones › Cajas, para dueño y supervisores.
 **Fuente:** `reviews/stage-14b-code-review-1.md`, hallazgo 6.
 
 ## 2026-11-13 · etapa 14b · menor · pendiente para la etapa 19 · turnos `CONFLICT`
