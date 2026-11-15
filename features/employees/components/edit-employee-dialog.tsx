@@ -153,7 +153,7 @@ export function EditEmployeeDialog({ employee, subdomain, open, onOpenChange }: 
               label={tEmp('salaryLabel')}
               prefix="$"
               min={0}
-              step={1000}
+              step={1}
             />
           </div>
 
