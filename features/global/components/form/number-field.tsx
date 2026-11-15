@@ -114,7 +114,10 @@ export function NumberField({
   ) => (
     <I18nProvider locale="es-AR">
     <AriaNumberField
-      value={currentValue ?? undefined}
+      // React Aria stays controlled only if it gets a number: an empty field is NaN, not undefined.
+      // With undefined it falls back to its own state and writes the last confirmed number back
+      // into the input, so the first digit could never be erased.
+      value={currentValue ?? NaN}
       onChange={(val) => {
         const normalized = isNaN(val) ? null : val;
         onChangeValue(normalized);
