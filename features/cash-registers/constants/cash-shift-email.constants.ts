@@ -38,3 +38,50 @@ export const CASH_EMAIL_CLOSE_KIND_LABELS: Readonly<Partial<Record<CashShiftClos
   AUTO_PERMISSION_REMOVED: 'Cerrado sin conteo: se le quitó el permiso "Operar caja".',
   AUTO_STORE_CLOSED: 'Cerrado sin conteo: la tienda se cerró.',
 };
+
+/** Text shown when the cashier or the closer has no name on record. */
+export const CASH_EMAIL_UNKNOWN_PERSON = 'Sin nombre';
+
+/** Suffix of a payment method line the close verified against Mercado Pago. */
+export const CASH_EMAIL_MP_VERIFIED_SUFFIX = ' (verificado por MP)';
+
+/** Shown where a figure is missing (the close was not counted). */
+export const CASH_EMAIL_NO_VALUE = '—';
+
+/** Shown as the counted cash when nobody counted (an automatic close). */
+export const CASH_EMAIL_NOT_COUNTED = 'Sin conteo';
+
+/** Section titles of the closing receipt mail. */
+export const CASH_EMAIL_SECTION_TITLES = {
+  shift: 'Turno',
+  methods: 'Ventas y cobros por método',
+  cashRefunds: 'Devoluciones en efectivo',
+  movements: 'Movimientos',
+  cash: 'Efectivo',
+  pendingSupplierPayments: 'Pagos a proveedores pendientes',
+} as const;
+
+/** Row labels of the closing receipt mail. */
+export const CASH_EMAIL_ROW_LABELS = {
+  cashier: 'Cajero',
+  openedAt: 'Apertura',
+  closedAt: 'Cierre',
+  closedBy: 'Cerrado por',
+  closeKind: 'Tipo de cierre',
+  openingCash: 'Efectivo inicial',
+  collections: 'Cobros',
+  movements: 'Movimientos',
+  expectedCash: 'Efectivo esperado',
+  countedCash: 'Efectivo contado',
+  difference: 'Diferencia',
+  differenceReason: 'Motivo de la diferencia',
+  withdrawal: 'Retiro',
+  leftInRegister: 'Quedó en la caja',
+  cashRefundsTotal: 'Total',
+} as const;
+
+/** What a section says when it has nothing to list. */
+export const CASH_EMAIL_EMPTY_TEXTS = {
+  collections: 'No hubo cobros en este turno.',
+  movements: 'No hubo movimientos en este turno.',
+} as const;
