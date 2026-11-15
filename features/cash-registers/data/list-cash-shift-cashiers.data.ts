@@ -1,3 +1,4 @@
+import { getCashierNamesData } from '@/features/cash-registers/data/get-cashier-names.data';
 import type { CashShiftCashierOption } from '@/features/cash-registers/types/cash-registers.types';
 import { prisma } from '@/lib/prisma';
 
@@ -13,11 +14,7 @@ export async function listCashShiftCashiersData(storeId: string): Promise<CashSh
   });
   if (rows.length === 0) return [];
 
-  const users = await prisma.user.findMany({
-    where: { id: { in: rows.map((row) => row.openedByUserId) } },
-    select: { id: true, displayName: true, username: true, isAnonymized: true },
-  });
-  const nameById = new Map(users.map((user) => [user.id, user.isAnonymized ? null : (user.displayName ?? user.username)]));
+  const nameById = await getCashierNamesData(rows.map((row) => row.openedByUserId));
 
   return rows
     .map((row) => ({ userId: row.openedByUserId, name: nameById.get(row.openedByUserId) ?? null }))

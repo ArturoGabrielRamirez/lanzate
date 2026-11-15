@@ -1,3 +1,4 @@
+import { getCashierNamesData } from '@/features/cash-registers/data/get-cashier-names.data';
 import type { CashShiftHistoryPage, ListCashShiftsDataQuery } from '@/features/cash-registers/types/cash-registers.types';
 import { computeExplainedDifference } from '@/features/cash-registers/utils/compute-explained-difference';
 import { prisma } from '@/lib/prisma';
@@ -56,14 +57,7 @@ export async function listCashShiftsData(query: ListCashShiftsDataQuery): Promis
     }),
   ]);
 
-  const cashierIds = [...new Set(shifts.map((shift) => shift.openedByUserId))];
-  const users = cashierIds.length > 0
-    ? await prisma.user.findMany({
-        where: { id: { in: cashierIds } },
-        select: { id: true, displayName: true, username: true, isAnonymized: true },
-      })
-    : [];
-  const nameById = new Map(users.map((user) => [user.id, user.isAnonymized ? null : (user.displayName ?? user.username)]));
+  const nameById = await getCashierNamesData(shifts.map((shift) => shift.openedByUserId));
 
   return {
     total,

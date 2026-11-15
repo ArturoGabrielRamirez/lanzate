@@ -636,19 +636,19 @@ Estado: pendiente
 
 ## Etapa 17. Balance general
 
-Estado: pendiente
+Estado: hecha (2026-11-15, `88762d0c6`+`22a16af92`). Prueba manual aprobada por Horacio. Rama `feature/cash-balance-report`, sin PR todavía. Antes: lista para QA manual. Tests vuelta 2 (`reviews/stage-17-tests-2.md`, 2026-11-15): `LISTO`; el test del `-0` ahora pasa por `computeBalanceResult` + la vista, `toBe(0)` en "Reembolsos" y "Costo de lo vendido" y las celdas vacías del CSV sin conteo fijadas; unitarios de cajas 47/47 archivos (741 tests), `balance.dbtest.ts` 27/27 contra la base de pruebas, `tsc` en 0 y ESLint limpio. Antes: en tests (revisión de código 3, `reviews/stage-17-code-review-3.md`, 2026-11-15: `LISTO`; la corrección de los tests vuelta 1 está verificada, ningún otro camino de la pantalla lleva `-0` a `formatSignedCash`; el test de `balance-components.test.tsx:200-215` le pasa `-0` literal a la vista y lo tiene que ajustar el tester; `tsc` en 0 y ESLint limpio). Antes: en revisión (corrección de los tests vuelta 1 hecha 2026-11-15: hallazgo 1, `round2` de `compute-balance-result.ts` y `summarize-balance-flow.ts` normaliza `-0` a `0`; menor 2, el CSV deja vacías las dos diferencias de una fila sin conteo, resuelto en `HALLAZGOS.md`; el test del hallazgo 1 le pasa `-0` directo a la vista y sigue fallando hasta que el tester lo ajuste). Tests vuelta 1 (`reviews/stage-17-tests-1.md`, 2026-11-15): `CON OBSERVACIONES`, un bloqueante de una línea ("Reembolsos" y "Costo de lo vendido" en cero se ven "-$ 0,00", `compute-balance-result.ts:50,56`), vuelve al implementador; 97 unitarios nuevos (falla solo el del hallazgo), `balance.dbtest.ts` 27/27 y `cash-shift-history.dbtest.ts` 24/24 contra la base de pruebas, `tsc` en 0. Antes: en tests (revisión de código 2, `reviews/stage-17-code-review-2.md`, 2026-11-15: `LISTO`; la corrección de la revisión 1 está verificada, `tsc` en 0 y ESLint limpio; cuatro menores nuevos anotados en `HALLAZGOS.md`. Corrección de la revisión 1 hecha 2026-11-15: hallazgos 1, 2, 3, 4 y 6 corregidos; 5 y 7 anotados en `HALLAZGOS.md`; pregunta 1 resuelta, opción (a). Implementada 2026-11-15, Horacio, rama `feature/cash-balance-report` desde `dev` v0.107.14). Revisión de código 1 (`reviews/stage-17-code-review-1.md`, 2026-11-15): `CON OBSERVACIONES`, un importante (el CSV no dice qué filtros tiene ni lleva los avisos del resultado) y siete menores; `tsc` en 0 y ESLint limpio; las seis casillas marcadas están verificadas contra el código. Pregunta de Horacio resuelta (2026-11-15): el resultado sigue siendo el de la tienda o la sucursal, con la aclaración en pantalla y en el CSV. Se adelanta a las etapas 15 y 16 con el OK de Horacio: no depende de ninguna de las dos (los pagos a proveedor ya son una categoría de movimiento y `store_expenses` existe desde la etapa 1, vacía hasta la 18).
 
 **Depende de:** 8b y 13. **Avisar a Arturo** (botón en Analíticas).
 
 **Objetivo:** la ruta del balance con flujo y resultado discriminado, filtros y CSV (4.14).
 
 **Tareas**
-- [ ] `features/cash-registers/data/balance/`: cobros por método y grupo, devoluciones por medio, movimientos (con los retiros sin turno), diferencias, gastos fuera de caja, costo de lo vendido.
-- [ ] `utils/compute-balance-result.ts` (P4 (a), una línea por concepto y el bloque "Información (no resta)"), `utils/group-by-argentina-day.ts`, `utils/build-balance-csv.ts` (puros).
-- [ ] `app/[locale]/(private)/stores/[subdomain]/analytics/balance/page.tsx` + `loading.tsx` (bandera; si no, `notFound()`).
-- [ ] `features/cash-registers/components/balance/`.
-- [ ] `app/[locale]/(private)/stores/[subdomain]/analytics/page.tsx`: botón "Balance" (con la bandera).
-- [ ] `messages/*.json`.
+- [x] `features/cash-registers/data/balance/`: cobros por método y grupo, devoluciones por medio, movimientos (con los retiros sin turno), diferencias, gastos fuera de caja, costo de lo vendido.
+- [x] `utils/compute-balance-result.ts` (P4 (a), una línea por concepto y el bloque "Información (no resta)"), `utils/group-by-argentina-day.ts`, `utils/build-balance-csv.ts` (puros).
+- [x] `app/[locale]/(private)/stores/[subdomain]/analytics/balance/page.tsx` + `loading.tsx` (bandera; si no, `notFound()`).
+- [x] `features/cash-registers/components/balance/`.
+- [x] `app/[locale]/(private)/stores/[subdomain]/analytics/page.tsx`: botón "Balance" (con la bandera).
+- [x] `messages/*.json`.
 
 **Criterio de terminado:** 4.14 completo; los números cierran con los del historial de turnos.
 

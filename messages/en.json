@@ -3492,6 +3492,143 @@
         "positive": "Up",
         "negative": "Down",
         "neutral": "No change"
+      },
+      "balance": {
+        "pageTitle": "General balance",
+        "pageDescription": "The store's cash flow and result.",
+        "openButton": "Balance",
+        "backToAnalytics": "Analytics",
+        "period": "From {from} to {to}",
+        "rangeCapped": "The period was capped at {days} days: the balance starts on {from}.",
+        "empty": "There were no payments, refunds, movements or sales in this period.",
+        "loadError": "The balance could not be loaded.",
+        "unknownCashier": "No name",
+        "views": {
+          "aria": "Balance view",
+          "flow": "Cash flow",
+          "result": "Result"
+        },
+        "costs": {
+          "with": "With costs and expenses",
+          "without": "Without costs or expenses"
+        },
+        "filters": {
+          "from": "From",
+          "to": "To",
+          "allBranches": "All branches",
+          "allRegisters": "All registers",
+          "allCashiers": "All cashiers",
+          "archivedRegister": "{name} (archived)",
+          "unknownCashier": "No name",
+          "clear": "Clear filters",
+          "loading": "Updating the balance"
+        },
+        "export": {
+          "button": "Export CSV",
+          "fileName": "balance-{subdomain}-{from}-{to}.csv"
+        },
+        "groups": {
+          "REGISTER": "In registers",
+          "NO_REGISTER": "No register",
+          "ONLINE": "Online payments"
+        },
+        "mediums": {
+          "DRAWER": "Cash from the register",
+          "OUTSIDE": "Outside the register",
+          "MERCADOPAGO": "Mercado Pago",
+          "UNKNOWN": "No data"
+        },
+        "collected": {
+          "title": "Collected by method",
+          "byDayTitle": "Collected by day",
+          "total": "Total collected",
+          "empty": "There were no payments in this period.",
+          "count": "{count, plural, one {# payment} other {# payments}}"
+        },
+        "refunds": {
+          "title": "Refunds",
+          "total": "Total refunded",
+          "empty": "There were no refunds in this period.",
+          "count": "{count, plural, one {# refund} other {# refunds}}"
+        },
+        "movements": {
+          "title": "Cash movements",
+          "incomes": "Incomes",
+          "expenses": "Expenses",
+          "empty": "There were no cash movements in this period.",
+          "count": "{count, plural, one {# movement} other {# movements}}",
+          "betweenShiftsWithdrawal": "Withdraw cash (free register)",
+          "betweenShiftsContribution": "Add cash (free register)"
+        },
+        "differences": {
+          "title": "Differences by closing day",
+          "empty": "No shift was closed in this period.",
+          "rowTitle": "{day} · {register} · {branch}",
+          "rowMeta": "{cashier} · {count, plural, one {# shift} other {# shifts}}",
+          "unknownCashier": "No name",
+          "explainedShort": "Explained: {amount}",
+          "uncounted": "{count, plural, one {# not counted} other {# not counted}}",
+          "corrected": "{count, plural, one {# correction} other {# corrections}}",
+          "columns": {
+            "shift": "Day, register and cashier",
+            "closingDifference": "Difference at close",
+            "adjustments": "Later adjustments",
+            "explainedDifference": "Explained difference"
+          }
+        },
+        "storeExpenses": {
+          "title": "Off-register expenses",
+          "total": "Total",
+          "empty": "There were no off-register expenses in this period.",
+          "hiddenByScope": "Off-register expenses belong to no register or cashier: they show without those filters.",
+          "count": "{count, plural, one {# expense} other {# expenses}}"
+        },
+        "result": {
+          "title": "Result",
+          "titleWithCosts": "Result with costs and expenses",
+          "titleWithoutCosts": "Result without costs or expenses",
+          "total": "Result",
+          "lines": {
+            "NET_SALES": "Sales without taxes",
+            "REFUNDS": "Refunds",
+            "COST_OF_GOODS": "Cost of goods sold",
+            "expenseDrawer": "{category} (from a register)",
+            "expenseOutside": "{category} (off-register)"
+          },
+          "estimatedCosts": "Includes estimated costs: some products were sold without a cost.",
+          "mpFees": "Mercado Pago fees are not deducted yet.",
+          "basis": "Sales, refunds and cost come from the completed orders created in the period, as in Analytics.",
+          "scopeIgnored": "The result is not filtered by register or cashier: it is the store's or the chosen branch's.",
+          "info": {
+            "title": "Information (not deducted)",
+            "empty": "There were no supplier payments or withdrawals in this period.",
+            "lineDrawer": "{category} (from a register)",
+            "lineOutside": "{category} (off-register)",
+            "lineBetweenShifts": "Withdraw cash (free register)",
+            "notes": {
+              "INFO_ALREADY_IN_COST": "Already in the cost of goods sold",
+              "INFO_CASH_OUT": "Money leaving the register, not an expense"
+            }
+          }
+        },
+        "csv": {
+          "group": "Group",
+          "method": "Method",
+          "amount": "Amount",
+          "count": "Count",
+          "day": "Day",
+          "total": "Total",
+          "medium": "Medium",
+          "type": "Type",
+          "category": "Category",
+          "branch": "Branch",
+          "register": "Register",
+          "cashier": "Cashier",
+          "shifts": "Shifts",
+          "corrections": "Corrections",
+          "concept": "Concept",
+          "note": "Note"
+        }
       }
     },
     "saleEvents": {

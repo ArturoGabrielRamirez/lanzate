@@ -50,7 +50,8 @@ Después de que se mergea cada PR, el bump de `dev` lo hace Arturo (`vX.Y.Z` y t
 | 14b | Sucursales y tienda: archivar, cerrar, cierre automático | 5 | Sucursales y tienda (Arturo) | **Arturo** |
 | 15 | Avisos y comprobante por mail | 10, 13, 14a, 14b | Notificaciones (Arturo) | **Arturo** |
 | 16 | Pagos a proveedor con plata asignada | 5, 10, 12, 13, 14b | Cajas | A definir |
-| 17, 18 | Balance general y gastos fuera de caja | 8b y 13 / 17 | Analíticas y media (Arturo) | **Arturo** |
+| 17 | Balance general | 8b y 13 | Analíticas (Arturo) | **Horacio** (confirmado 2026-11-15, Arturo avisado). Se adelanta a la 15 y la 16, que no la bloquean |
+| 18 | Gastos fuera de caja | 17 | Analíticas y media (Arturo) | **Arturo** |
 | 19, 20 | Turnos sin conexión y encendido | 10 y 15 / todas | Cola del POS (Horacio) | **Horacio** |
 
 Lo que Arturo puede adelantar sin esperar: **R-17** (importar productos desde archivo) y **R-64**, que no dependen de cajas, y el diseño de las etapas 6, 14a y 14b, sin mergear antes de sus dependencias.
