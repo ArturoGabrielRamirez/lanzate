@@ -4503,7 +4503,20 @@
         "BATCH_ADJUSTMENT_APPROVED": "Your batch adjustment was approved at {storeName}",
         "ORDER_PAYMENT_ISSUE": "{issue, select, DUPLICATE_PAYMENT {Order #{orderNumber} at {storeName} was paid twice via Mercado Pago: refund one of the payments} AMOUNT_MISMATCH {The Mercado Pago payment of order #{orderNumber} at {storeName} doesn't match the total: review it} CURRENCY_MISMATCH {A Mercado Pago payment of order #{orderNumber} at {storeName} came in another currency and wasn't recorded} PAID_AFTER_CANCEL {Order #{orderNumber} at {storeName} was paid via Mercado Pago after it was cancelled: refund it or reopen it} OVERPAID {Order #{orderNumber} at {storeName} was overcharged via Mercado Pago: refund the difference} other {Review the Mercado Pago payment of order #{orderNumber} at {storeName}}}",
         "ORDER_PAID": "Order #{orderNumber} was paid at {storeName}",
-        "ORPHAN_POS_PAYMENT": "A MercadoPago payment of {amount} came in through the POS QR at {storeName} with no sale on record (payment #{mpPaymentId})"
+        "ORPHAN_POS_PAYMENT": "A MercadoPago payment of {amount} came in through the POS QR at {storeName} with no sale on record (payment #{mpPaymentId})",
+        "CASH_REGISTER_ALERT": {
+          "unknownCashier": "an unnamed cashier",
+          "CLOSE_DIFFERENCE": "Shift closed with a difference of {difference} at {register} ({branch}), {cashier}'s shift. Review it in Cash registers.",
+          "OPENING_DIFFERENCE": "{register} ({branch}) was opened with a difference of {difference} from what was left at the previous close ({cashier}'s shift).",
+          "LATE_ADJUSTMENT": "{adjustmentKind, select, PAYMENT_METHOD_CHANGED {A payment's method was changed} PAYMENT_VOIDED {A payment was voided} LATE_OFFLINE_SALE {An offline sale arrived} MP_REVERSAL {Mercado Pago refunded or charged back a payment} MOVEMENT_VOIDED {A movement was voided} other {The shift was adjusted}} on an already closed shift of {register} ({branch}), {cashier}'s.",
+          "LARGE_EXPENSE": "Expense of {amount} at {register} ({branch}), above the store's threshold.",
+          "STALE_SHIFT": "{cashier}'s shift at {register} ({branch}) has been open for more than 24 hours: close it from Cash registers.",
+          "SHIFT_AUTO_CLOSED": "{closeKind, select, AUTO_EMPLOYEE_DEACTIVATED {{cashier}'s shift at {register} ({branch}) was closed without a count: they are no longer an employee of the store.} AUTO_PERMISSION_REMOVED {{cashier}'s shift at {register} ({branch}) was closed without a count: their permission to operate the cash register was removed.} AUTO_STORE_CLOSED {{cashier}'s shift at {register} ({branch}) was closed without a count: the store was closed.} other {{cashier}'s shift at {register} ({branch}) was closed without a count.}}",
+          "COUNT_CORRECTED": "The count of {cashier}'s shift at {register} ({branch}) was corrected: {previousCount, select, none {no previous count} other {was {previousCount}}}, now {correctedCount}.",
+          "SUPPLIER_PAYMENT_DIFFERENCE": "A supplier was paid from {register} ({branch}) an amount different from the assigned one.",
+          "MOVEMENTS_AFTER_REVEAL": "At the close of {register} ({branch}) there were movements recorded after seeing the expected cash ({cashier}'s shift).",
+          "OFFLINE_OPEN_CONFLICT": "A shift opened offline at {register} ({branch}) clashed with another shift and is in conflict: review it in Cash registers."
+        }
       }
     },
     "inlineEdit": {

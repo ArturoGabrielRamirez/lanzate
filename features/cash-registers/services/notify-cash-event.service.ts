@@ -1,3 +1,4 @@
+import { dispatchCashAlertService } from '@/features/cash-registers/services/dispatch-cash-alert.service';
 import type { CashEvent } from '@/features/cash-registers/types/cash-registers.types';
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
 import { fireLog } from '@/features/global/utils/fire-log';
@@ -11,10 +12,10 @@ import { fireLog } from '@/features/global/utils/fire-log';
  * notifications and the close email, never has to go back and touch the
  * sales, Mercado Pago or employees services again.
  *
- * Until stage 15 this only does `fireLog`. From stage 15 on, a difference at
- * opening/closing and the other alert kinds of §4.13 also fire a
- * `CASH_REGISTER_ALERT` notification to the owner and supervisors (and, for
- * `SHIFT_OPENED`, to the previous shift's cashier) — none of that exists yet.
+ * `fireLog` for the history and, from stage 15, `dispatchCashAlertService`
+ * for the `CASH_REGISTER_ALERT` notifications and the closing receipt mail
+ * (§4.13). The dispatch is not awaited and never throws: a failed alert or
+ * mail is logged and never reaches the cash operation that raised the event.
  */
 export function notifyCashEvent(event: CashEvent): void {
   switch (event.kind) {
@@ -74,7 +75,7 @@ export function notifyCashEvent(event: CashEvent): void {
       break;
     case 'SHIFT_AUTO_CLOSED':
       // Same activity action as a counted close; `closeKind` tells them apart.
-      // Stage 15 sends the CASH_REGISTER_ALERT (`SHIFT_AUTO_CLOSED`).
+      // The CASH_REGISTER_ALERT (`SHIFT_AUTO_CLOSED`) goes out below, with the dispatch.
       fireLog({
         userId: event.actorUserId,
         storeId: event.storeId,
@@ -85,7 +86,7 @@ export function notifyCashEvent(event: CashEvent): void {
       });
       break;
     case 'COUNT_CORRECTED':
-      // Stage 15 sends the CASH_REGISTER_ALERT (`COUNT_CORRECTED`) to the owner and supervisors.
+      // The CASH_REGISTER_ALERT (`COUNT_CORRECTED`) goes out below, with the dispatch.
       fireLog({
         userId: event.actorUserId,
         storeId: event.storeId,
@@ -100,10 +101,11 @@ export function notifyCashEvent(event: CashEvent): void {
       });
       break;
     case 'LATE_ADJUSTMENT':
-      // Nothing to log yet: there is no activity action for it, and the
-      // adjustment row itself is the record. Stage 15 sends the
-      // CASH_REGISTER_ALERT (`LATE_ADJUSTMENT`) to the owner and supervisors.
+      // Nothing to log: there is no activity action for it, and the adjustment
+      // row itself is the record. The CASH_REGISTER_ALERT (`LATE_ADJUSTMENT`)
+      // goes out below, with the dispatch.
       break;
   }
-  // TODO(stage 15): CASH_REGISTER_ALERT notifications + the close email (spec §4.13).
+
+  dispatchCashAlertService(event).catch((e) => console.error('[notifyCashEvent] Alert error:', e));
 }

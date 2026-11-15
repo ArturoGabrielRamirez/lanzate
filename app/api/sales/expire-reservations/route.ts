@@ -12,7 +12,13 @@
  * with `x-internal-secret` matching MP_RECONCILE_SECRET (pg_cron, manual) —
  * the same secret as the payment reconciliation, so pg_cron needs only one.
  * Unauthenticated requests receive a 401.
+ *
+ * It also sends the "shift open for more than 24 h" alerts of the cash
+ * registers (stage 15, spec §4.13): once per shift, behind the release flag,
+ * and a failure there never changes the answer of the reservations job.
  */
+import { STALE_CASH_SHIFT_AFTER_MS } from '@/features/cash-registers/constants/cash-registers.constants';
+import { notifyStaleCashShiftsService } from '@/features/cash-registers/services/notify-stale-cash-shifts.service';
 import { isAuthorizedCronRequest } from '@/features/global/utils/verify-cron-request';
 import { expireReservationsService } from '@/features/sales/services/expire-reservations.service';
 
@@ -34,8 +40,20 @@ async function handle(request: Request): Promise<Response> {
     const result = await expireReservationsService();
     console.log(`[expire-reservations] checked=${result.checked} cancelled=${result.cancelled} paid=${result.paid} failed=${result.failed}`);
 
+    await alertStaleCashShifts();
+
     return Response.json(result);
   } catch {
     return Response.json({ error: 'Internal server error' }, { status: 500 });
+  }
+}
+
+/** Own try/catch: a cash-registers failure must not turn the reservations job into a 500. */
+async function alertStaleCashShifts(): Promise<void> {
+  try {
+    const stale = await notifyStaleCashShiftsService({ now: Date.now(), staleAfterMs: STALE_CASH_SHIFT_AFTER_MS });
+    if (stale.alerted > 0) console.log(`[expire-reservations] staleCashShifts checked=${stale.checked} alerted=${stale.alerted}`);
+  } catch (e) {
+    console.error('[expire-reservations] Stale cash shifts error:', e);
   }
 }

@@ -1,4 +1,5 @@
 import type {
+  CashAlertKind,
   CashMovementCategoriesByType,
   ResultCategoryTreatment,
 } from '@/features/cash-registers/types/cash-registers.types';
@@ -30,6 +31,28 @@ export const CASH_AMOUNT_MAX = 99_999_999_999.99;
  * same threshold.
  */
 export const STALE_CASH_SHIFT_AFTER_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * The `payload.kind` values of a `CASH_REGISTER_ALERT` notification (spec
+ * §4.13). `SUPPLIER_PAYMENT_DIFFERENCE` (stage 16) and
+ * `OFFLINE_OPEN_CONFLICT` (stage 19) only have their text here: their
+ * emitters belong to those stages.
+ */
+export const CASH_ALERT_KINDS: readonly CashAlertKind[] = [
+  'CLOSE_DIFFERENCE',
+  'OPENING_DIFFERENCE',
+  'LATE_ADJUSTMENT',
+  'LARGE_EXPENSE',
+  'STALE_SHIFT',
+  'SHIFT_AUTO_CLOSED',
+  'COUNT_CORRECTED',
+  'SUPPLIER_PAYMENT_DIFFERENCE',
+  'MOVEMENTS_AFTER_REVEAL',
+  'OFFLINE_OPEN_CONFLICT',
+];
+
+/** Who gets every cash alert besides the owner (spec §4.13). */
+export const CASH_ALERT_PERMISSION = 'can_supervise_cash_registers';
 
 /** Rows per page of the shift history (spec §6.3, stage 13). */
 export const CASH_SHIFT_HISTORY_PAGE_SIZE = 20;

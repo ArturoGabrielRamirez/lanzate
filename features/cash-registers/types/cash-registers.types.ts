@@ -1484,3 +1484,74 @@ export interface CloseForeignCashShiftDialogProps {
   subdomain: string;
   onOpenChange: (open: boolean) => void;
 }
+
+// --- Stage 15: alerts and the closing receipt by mail (spec §4.13) ---
+
+/** `payload.kind` of a `CASH_REGISTER_ALERT` notification. */
+export type CashAlertKind =
+  | 'CLOSE_DIFFERENCE'
+  | 'OPENING_DIFFERENCE'
+  | 'LATE_ADJUSTMENT'
+  | 'LARGE_EXPENSE'
+  | 'STALE_SHIFT'
+  | 'SHIFT_AUTO_CLOSED'
+  | 'COUNT_CORRECTED'
+  | 'SUPPLIER_PAYMENT_DIFFERENCE'
+  | 'MOVEMENTS_AFTER_REVEAL'
+  | 'OFFLINE_OPEN_CONFLICT';
+
+/** What an alert is about: a shift (its register comes with it) or, for "Retirar efectivo", just a register. */
+export interface CashAlertTarget {
+  shiftId?: string;
+  registerId?: string;
+}
+
+/** What the text of an alert needs, read once by `getCashAlertContextData`. */
+export interface CashAlertContext {
+  storeName: string;
+  subdomain: string;
+  settings: StoreCashSettingsRow;
+  registerId: string;
+  registerName: string;
+  branchName: string;
+  /** The shift's cashier; null for an alert about a register alone. */
+  cashierUserId: string | null;
+  cashierName: string | null;
+  /** Cashier of the shift before this one on the register ("pase de caja"); null at the first opening. */
+  previousCashierUserId: string | null;
+  /** The previous cashier is the owner or an active supervisor: they already get the supervisors' alert. */
+  previousCashierIsSupervisor: boolean;
+}
+
+/** Owner or active supervisor with a mailbox, for the closing receipt. */
+export interface CashAlertEmailRecipient {
+  userId: string;
+  email: string;
+  name: string;
+}
+
+/** An open shift past the stale threshold whose alert has not been claimed yet. */
+export interface StaleCashShiftCandidate {
+  id: string;
+  storeId: string;
+}
+
+export interface NotifyStaleCashShiftsInput {
+  /** `Date.now()` of the run; a parameter so a test can move it forward. */
+  now: number;
+  /** Open for longer than this = stale (`STALE_CASH_SHIFT_AFTER_MS` in production). */
+  staleAfterMs: number;
+}
+
+export interface NotifyStaleCashShiftsResult {
+  /** Shifts past the threshold that had no alert yet. */
+  checked: number;
+  /** Alerts claimed (and sent) by this run. */
+  alerted: number;
+}
+
+export interface StaleShiftsHomeCardProps {
+  shifts: StaleCashShiftRow[];
+  storeId: string;
+  subdomain: string;
+}

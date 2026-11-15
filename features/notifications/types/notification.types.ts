@@ -1,4 +1,7 @@
+import type { CashAlertKind } from '@/features/cash-registers/types/cash-registers.types';
+
 import type { NotificationType } from '@prisma/client';
+import type { useTranslations } from 'next-intl';
 
 export interface OrderReceivedPayload {
   storeId: string;
@@ -74,6 +77,28 @@ export interface BatchAdjustmentApprovedPayload {
   adjustmentId: string;
   batchId: string;
   approvedByName: string;
+}
+
+/** The `global.accountNotifications.types` translator `formatNotificationMessage` receives. */
+export type NotificationTypesTranslator = ReturnType<typeof useTranslations<'global.accountNotifications.types'>>;
+
+/** `payload` of a `CASH_REGISTER_ALERT` (spec §4.13); which fields are set depends on `kind`. */
+export interface CashRegisterAlertPayload {
+  kind: CashAlertKind;
+  shiftId?: string | null;
+  registerName?: string;
+  branchName?: string;
+  cashierName?: string | null;
+  /** counted − expected (`CLOSE_DIFFERENCE`, `OPENING_DIFFERENCE`) */
+  difference?: number;
+  /** `LARGE_EXPENSE` */
+  amount?: number;
+  /** `LATE_ADJUSTMENT`: a `CashShiftAdjustmentKind` */
+  adjustmentKind?: string;
+  /** `SHIFT_AUTO_CLOSED`: a `CashShiftCloseKind` */
+  closeKind?: string;
+  previousCountedCash?: number | null;
+  correctedCountedCash?: number;
 }
 
 export interface NotificationItem {
