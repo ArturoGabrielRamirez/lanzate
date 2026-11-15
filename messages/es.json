@@ -3501,6 +3501,143 @@
         "positive": "Suba",
         "negative": "Baja",
         "neutral": "Sin cambio"
+      },
+      "balance": {
+        "pageTitle": "Balance general",
+        "pageDescription": "Flujo de caja y resultado de la tienda.",
+        "openButton": "Balance",
+        "backToAnalytics": "Analíticas",
+        "period": "Del {from} al {to}",
+        "rangeCapped": "El período se acotó a {days} días: el balance empieza el {from}.",
+        "empty": "No hubo cobros, devoluciones, movimientos ni ventas en este período.",
+        "loadError": "No se pudo cargar el balance.",
+        "unknownCashier": "Sin nombre",
+        "views": {
+          "aria": "Vista del balance",
+          "flow": "Flujo de caja",
+          "result": "Resultado"
+        },
+        "costs": {
+          "with": "Con costos y gastos",
+          "without": "Sin costos ni gastos"
+        },
+        "filters": {
+          "from": "Desde",
+          "to": "Hasta",
+          "allBranches": "Todas las sucursales",
+          "allRegisters": "Todas las cajas",
+          "allCashiers": "Todos los cajeros",
+          "archivedRegister": "{name} (archivada)",
+          "unknownCashier": "Sin nombre",
+          "clear": "Limpiar filtros",
+          "loading": "Actualizando el balance"
+        },
+        "export": {
+          "button": "Exportar CSV",
+          "fileName": "balance-{subdomain}-{from}-{to}.csv"
+        },
+        "groups": {
+          "REGISTER": "En cajas",
+          "NO_REGISTER": "Sin caja",
+          "ONLINE": "Cobros online"
+        },
+        "mediums": {
+          "DRAWER": "Efectivo de la caja",
+          "OUTSIDE": "Fuera de la caja",
+          "MERCADOPAGO": "Mercado Pago",
+          "UNKNOWN": "Sin dato"
+        },
+        "collected": {
+          "title": "Cobrado por método",
+          "byDayTitle": "Cobrado por día",
+          "total": "Total cobrado",
+          "empty": "No hubo cobros en este período.",
+          "count": "{count, plural, one {# cobro} other {# cobros}}"
+        },
+        "refunds": {
+          "title": "Devoluciones",
+          "total": "Total devuelto",
+          "empty": "No hubo devoluciones en este período.",
+          "count": "{count, plural, one {# devolución} other {# devoluciones}}"
+        },
+        "movements": {
+          "title": "Movimientos de caja",
+          "incomes": "Ingresos",
+          "expenses": "Egresos",
+          "empty": "No hubo movimientos de caja en este período.",
+          "count": "{count, plural, one {# movimiento} other {# movimientos}}",
+          "betweenShiftsWithdrawal": "Retirar efectivo (caja libre)",
+          "betweenShiftsContribution": "Aportar efectivo (caja libre)"
+        },
+        "differences": {
+          "title": "Diferencias por día de cierre",
+          "empty": "No se cerró ningún turno en este período.",
+          "rowTitle": "{day} · {register} · {branch}",
+          "rowMeta": "{cashier} · {count, plural, one {# turno} other {# turnos}}",
+          "unknownCashier": "Sin nombre",
+          "explainedShort": "Explicada: {amount}",
+          "uncounted": "{count, plural, one {# sin conteo} other {# sin conteo}}",
+          "corrected": "{count, plural, one {# corrección} other {# correcciones}}",
+          "columns": {
+            "shift": "Día, caja y cajero",
+            "closingDifference": "Diferencia al cierre",
+            "adjustments": "Ajustes posteriores",
+            "explainedDifference": "Diferencia explicada"
+          }
+        },
+        "storeExpenses": {
+          "title": "Gastos fuera de caja",
+          "total": "Total",
+          "empty": "No hubo gastos fuera de caja en este período.",
+          "hiddenByScope": "Los gastos fuera de caja no son de ninguna caja ni cajero: se ven sin esos filtros.",
+          "count": "{count, plural, one {# gasto} other {# gastos}}"
+        },
+        "result": {
+          "title": "Resultado",
+          "titleWithCosts": "Resultado con costos y gastos",
+          "titleWithoutCosts": "Resultado sin costos ni gastos",
+          "total": "Resultado",
+          "lines": {
+            "NET_SALES": "Ventas sin impuestos",
+            "REFUNDS": "Reembolsos",
+            "COST_OF_GOODS": "Costo de lo vendido",
+            "expenseDrawer": "{category} (de caja)",
+            "expenseOutside": "{category} (fuera de caja)"
+          },
+          "estimatedCosts": "Incluye costos estimados: hay productos vendidos sin costo cargado.",
+          "mpFees": "Las comisiones de Mercado Pago todavía no se descuentan.",
+          "basis": "Ventas, reembolsos y costo son los de las órdenes completadas creadas en el período, como en Analíticas.",
+          "scopeIgnored": "El resultado no se filtra por caja ni por cajero: es el de la tienda o la sucursal elegida.",
+          "info": {
+            "title": "Información (no resta)",
+            "empty": "No hubo pagos a proveedor ni retiros en este período.",
+            "lineDrawer": "{category} (de caja)",
+            "lineOutside": "{category} (fuera de caja)",
+            "lineBetweenShifts": "Retirar efectivo (caja libre)",
+            "notes": {
+              "INFO_ALREADY_IN_COST": "Ya está en el costo de lo vendido",
+              "INFO_CASH_OUT": "Es plata que sale de la caja, no un gasto"
+            }
+          }
+        },
+        "csv": {
+          "group": "Grupo",
+          "method": "Método",
+          "amount": "Monto",
+          "count": "Cantidad",
+          "day": "Día",
+          "total": "Total",
+          "medium": "Medio",
+          "type": "Tipo",
+          "category": "Categoría",
+          "branch": "Sucursal",
+          "register": "Caja",
+          "cashier": "Cajero",
+          "shifts": "Turnos",
+          "corrections": "Correcciones",
+          "concept": "Concepto",
+          "note": "Aclaración"
+        }
       }
     },
     "saleEvents": {
