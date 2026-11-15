@@ -1,6 +1,6 @@
 'use client';
 
-import { Archive, Banknote, BanknoteArrowDown, BanknoteArrowUp, Pencil } from 'lucide-react';
+import { Archive, Banknote, BanknoteArrowDown, BanknoteArrowUp, Lock, Pencil } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import {
@@ -8,10 +8,12 @@ import {
   CASH_REGISTER_STATUS_BADGE_VARIANTS,
 } from '@/features/cash-registers/constants/cash-registers-table.constants';
 import type { CashRegisterRowProps } from '@/features/cash-registers/types/cash-registers.types';
+import { cashShiftDetailHref } from '@/features/cash-registers/utils/cash-shift-detail-href';
 import { formatShiftOpenedAt } from '@/features/cash-registers/utils/format-shift-opened-at';
 import { Badge } from '@/features/global/components/badge/badge';
 import { BaseCardContent, BaseCardFooter, BaseCardHeader } from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';
+import { ViewDetailsButton } from '@/features/global/components/button/view-details-button';
 import { IndustrialTableRow } from '@/features/global/components/industrial-table';
 import { formatCurrency } from '@/features/global/utils/format-currency';
 
@@ -23,10 +25,22 @@ import { formatCurrency } from '@/features/global/utils/format-currency';
  * - supervisor: "Retirar efectivo" on a register without a shift that has cash
  *   (also when blocked by the plan, and in any store mode), and "Aportar
  *   efectivo" on a free register while the store mode isn't "Sin cajas" (§4.17);
- * - `can_manage_branches`: rename and archive.
+ * - `can_manage_branches`: rename and archive;
+ * - supervisor, on a register in use (stage 13): see the open shift's detail
+ *   and close it, whoever's it is (spec §6.3).
  * The server re-checks every one of them.
  */
-export function CashRegisterRow({ register, mode, canConfigure, canSupervise, onRename, onArchive, onMoveCash }: CashRegisterRowProps) {
+export function CashRegisterRow({
+  register,
+  mode,
+  canConfigure,
+  canSupervise,
+  onRename,
+  onArchive,
+  onMoveCash,
+  onCloseShift,
+  subdomain,
+}: CashRegisterRowProps) {
   const t = useTranslations('store.cashRegisters');
 
   const statusLabel = t(`status.${register.status}`);
@@ -38,6 +52,7 @@ export function CashRegisterRow({ register, mode, canConfigure, canSupervise, on
   const hasNoShift = register.status !== 'IN_USE';
   const canWithdraw = canSupervise && hasNoShift && (register.lastClosedCash ?? 0) > 0;
   const canContribute = canSupervise && register.status === 'FREE' && mode !== 'DISABLED';
+  const openShiftId = canSupervise && register.status === 'IN_USE' ? (register.openShift?.id ?? null) : null;
 
   return (
     <IndustrialTableRow gridClassName={CASH_REGISTER_ROW_GRID_CLASSNAME}>
@@ -85,6 +100,25 @@ export function CashRegisterRow({ register, mode, canConfigure, canSupervise, on
 
       <BaseCardFooter align="center">
         <div className="flex items-center gap-1">
+          {openShiftId && (
+            <>
+              <ViewDetailsButton
+                href={cashShiftDetailHref(subdomain, openShiftId)}
+                size="icon-xs"
+                variant="ghost"
+                label={t('row.viewShiftAria', { name: register.name })}
+              />
+              <Button
+                size="icon-xs"
+                variant="ghost"
+                onClick={() => onCloseShift(register)}
+                aria-label={t('row.closeShiftAria', { name: register.name })}
+                tooltip={t('actions.closeShift')}
+              >
+                <Lock className="size-3.5" />
+              </Button>
+            </>
+          )}
           {canWithdraw && (
             <Button
               size="icon-xs"

@@ -3,7 +3,10 @@ import { getTranslations } from 'next-intl/server';
 
 import { requireAuth } from '@/features/auth/utils';
 import { CashRegistersPageContent } from '@/features/cash-registers/components/admin/cash-registers-page-content';
+import { STALE_CASH_SHIFT_AFTER_MS } from '@/features/cash-registers/constants/cash-registers.constants';
 import { getCashRegistersScreenData } from '@/features/cash-registers/data/get-cash-registers-screen.data';
+import { listCashShiftCashiersData } from '@/features/cash-registers/data/list-cash-shift-cashiers.data';
+import { listStaleCashShiftsData } from '@/features/cash-registers/data/list-stale-cash-shifts.data';
 import { getCashActorContext } from '@/features/cash-registers/services/get-cash-actor-context.service';
 import type { CashRegistersPageProps } from '@/features/cash-registers/types/cash-registers.types';
 import { canSeeCashRegistersScreen } from '@/features/cash-registers/utils/can-see-cash-registers-screen';
@@ -28,6 +31,10 @@ export async function generateMetadata(): Promise<Metadata> {
  * viewer must be the owner or have `can_manage_branches` or
  * `can_supervise_cash_registers`. Anything else is `notFound()`, on purpose:
  * outside the flag the route must look like it doesn't exist.
+ *
+ * Stage 13: supervisors (the owner included) also get the shifts open for
+ * more than 24 h and the cashiers of the history filter; nobody else reads
+ * them.
  */
 export default async function CashRegistersPage({ params }: CashRegistersPageProps) {
   const { subdomain } = await params;
@@ -42,7 +49,11 @@ export default async function CashRegistersPage({ params }: CashRegistersPagePro
   const actor = getCashActorContext(accessContext);
   const canConfigure = accessContext.isOwner || accessContext.permissions.can_manage_branches === true;
 
-  const { settings, branches, registers } = await getCashRegistersScreenData(storeId, actor.isSupervisor);
+  const [{ settings, branches, registers }, staleShifts, cashiers] = await Promise.all([
+    getCashRegistersScreenData(storeId, actor.isSupervisor),
+    actor.isSupervisor ? listStaleCashShiftsData(storeId, STALE_CASH_SHIFT_AFTER_MS) : Promise.resolve([]),
+    actor.isSupervisor ? listCashShiftCashiersData(storeId) : Promise.resolve([]),
+  ]);
 
   return (
     <CashRegistersPageContent
@@ -52,6 +63,9 @@ export default async function CashRegistersPage({ params }: CashRegistersPagePro
       registers={registers}
       canConfigure={canConfigure}
       canSupervise={actor.isSupervisor}
+      subdomain={subdomain}
+      staleShifts={staleShifts}
+      cashiers={cashiers}
     />
   );
 }

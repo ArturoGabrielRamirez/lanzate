@@ -8,6 +8,7 @@ import type {
   CashShiftAdjustmentKind,
   CashShiftCloseKind,
   OrderPaymentMethod,
+  OrderPaymentTxnStatus,
   Prisma,
   RefundCashSource,
 } from '@prisma/client';
@@ -444,7 +445,8 @@ export type CashEvent =
   | CashRegisterWithdrawalEvent
   | CashRegisterContributionEvent
   | CashLateAdjustmentEvent
-  | CashShiftAutoClosedEvent;
+  | CashShiftAutoClosedEvent
+  | CashShiftCountCorrectedEvent;
 
 /**
  * A shift closed without a count by a lifecycle path (spec §4.12, §4.13
@@ -568,8 +570,8 @@ export interface CashRegisterSummaryRow {
    * §4.2 "Listar") — same visibility rule as `applyBlindVisibility`.
    */
   lastClosedCash: number | null;
-  /** Only set when `status` is `IN_USE`. */
-  openShift: { openedByUserId: string; openedAt: Date } | null;
+  /** Only set when `status` is `IN_USE`. `id` (stage 13): the shift detail link and closing someone else's shift. */
+  openShift: { id: string; openedByUserId: string; openedAt: Date } | null;
 }
 
 /** "Retirar efectivo" / "Aportar efectivo" on a free register, between shifts (spec §4.17). */
@@ -639,6 +641,12 @@ export interface CashRegistersScreenPermissions {
 
 export interface CashRegistersPageContentProps extends CashRegistersScreenData, CashRegistersScreenPermissions {
   storeId: string;
+  /** Stage 13: the closing ticket link after closing someone else's shift, and the shift detail links. */
+  subdomain: string;
+  /** Stage 13, supervisors only (empty otherwise): open shifts past 24 h (spec §4.13, S11). */
+  staleShifts: StaleCashShiftRow[];
+  /** Stage 13, supervisors only (empty otherwise): the history's cashier filter. */
+  cashiers: CashShiftCashierOption[];
 }
 
 export type RegisterCashBetweenShiftsDialogMode = 'withdraw' | 'contribute';
@@ -650,6 +658,10 @@ export interface CashRegisterRowProps extends CashRegistersScreenPermissions {
   onRename: (register: CashRegisterScreenRow) => void;
   onArchive: (register: CashRegisterScreenRow) => void;
   onMoveCash: (register: CashRegisterScreenRow, mode: RegisterCashBetweenShiftsDialogMode) => void;
+  /** Stage 13, supervisor: close the register's open shift, whoever's it is (spec §6.3). */
+  onCloseShift: (register: CashRegisterScreenRow) => void;
+  /** Stage 13: the store's subdomain, for the open shift's detail link. */
+  subdomain: string;
 }
 
 /** Create (pick a branch, type a name) or rename (just the name) a register. */
@@ -1159,4 +1171,282 @@ export interface CashShiftReceiptProps {
 
 export interface CashShiftPrintPageProps {
   params: Promise<{ subdomain: string; shiftId: string; locale: string }>;
+}
+
+// --- Stage 13: shift history, shift detail, count corrections, closing someone else's shift (spec §4.6, §6.3, §7) ---
+
+export interface CorrectCashShiftCountInput {
+  shiftId: string;
+  storeId: string;
+  correctedCountedCash: number;
+  reason: string;
+}
+
+export interface CorrectCashShiftCountResult {
+  correctionId: string;
+  shiftId: string;
+  /** The count in force before this correction (the latest correction, or the close's); null: closed without a count. */
+  previousCountedCash: number | null;
+  correctedCountedCash: number;
+}
+
+/** A supervisor corrected a closed shift's count (spec §4.6, §4.13 `COUNT_CORRECTED`). */
+export interface CashShiftCountCorrectedEvent {
+  kind: 'COUNT_CORRECTED';
+  storeId: string;
+  actorUserId: string;
+  shiftId: string;
+  correctionId: string;
+  previousCountedCash: number | null;
+  correctedCountedCash: number;
+}
+
+/** One later adjustment, as `computeExplainedDifference` needs it: only CASH rows move the cash expected. */
+export interface ExplainedDifferenceAdjustment {
+  method: OrderPaymentMethod;
+  amount: number;
+}
+
+export interface ExplainedDifferenceInput {
+  /** Frozen at the close; null for a shift that is not closed. */
+  closingExpectedCash: number | null;
+  /** The close's own count; null: closed without a count. */
+  closingCountedCash: number | null;
+  /** The latest correction's count, if any (spec §4.6): it replaces the close's count in the explained difference. */
+  correctedCountedCash: number | null;
+  adjustments: ExplainedDifferenceAdjustment[];
+}
+
+/**
+ * The three numbers of a closed shift (requirements §7, P7; spec T6):
+ * - `closingDifference`: counted − expected, as the close left it;
+ * - `adjustmentsTotal`: Σ of the later CASH adjustments (other methods are
+ *   informational: they never touch the drawer);
+ * - `explainedDifference`: counted (the corrected one if there is a
+ *   correction) − (expected + `adjustmentsTotal`).
+ * A difference is null when there is no count to compare.
+ */
+export interface ExplainedDifference {
+  closingDifference: number | null;
+  adjustmentsTotal: number;
+  explainedDifference: number | null;
+  /** The count the explained difference used (corrected or original); null without any. */
+  effectiveCountedCash: number | null;
+}
+
+/** Filters of the shift history (spec §6.3): branch, register, cashier and dates (Argentine days, `YYYY-MM-DD`). */
+export interface ListCashShiftsFilters {
+  branchId?: string | null;
+  registerId?: string | null;
+  cashierUserId?: string | null;
+  /** First day included, `YYYY-MM-DD` (Argentina), by closing date. */
+  from?: string | null;
+  /** Last day included, `YYYY-MM-DD` (Argentina), by closing date. */
+  to?: string | null;
+}
+
+export interface ListCashShiftsInput extends ListCashShiftsFilters {
+  storeId: string;
+  page: number;
+  pageSize: number;
+}
+
+/** What `listCashShiftsData` filters by, the days already turned into instants. */
+export interface ListCashShiftsDataQuery {
+  storeId: string;
+  branchId: string | null;
+  registerId: string | null;
+  cashierUserId: string | null;
+  closedFrom: Date | null;
+  closedTo: Date | null;
+  skip: number;
+  take: number;
+}
+
+/** One closed shift of the history (spec §6.3), with its three numbers. */
+export interface CashShiftHistoryRow {
+  id: string;
+  registerName: string;
+  branchName: string;
+  cashierName: string | null;
+  openedAt: Date;
+  closedAt: Date;
+  closeKind: CashShiftCloseKind | null;
+  closingExpectedCash: number | null;
+  difference: ExplainedDifference;
+  hasCorrection: boolean;
+}
+
+export interface CashShiftHistoryPage {
+  rows: CashShiftHistoryRow[];
+  total: number;
+}
+
+/** Someone who opened a shift at the store, for the history's cashier filter. */
+export interface CashShiftCashierOption {
+  userId: string;
+  name: string | null;
+}
+
+/** A between-shifts movement ("Retirar efectivo" / "Aportar efectivo" on the free register, spec §4.17). */
+export interface CashShiftBetweenMovementRow {
+  id: string;
+  type: CashMovementType;
+  category: CashMovementCategory;
+  amount: number;
+  reason: string;
+  createdAt: Date;
+  createdByName: string | null;
+}
+
+export interface CashShiftAdjustmentDetailRow {
+  id: string;
+  groupId: string;
+  kind: CashShiftAdjustmentKind;
+  method: OrderPaymentMethod;
+  customKey: string | null;
+  methodLabel: string | null;
+  amount: number;
+  orderId: string | null;
+  orderSaleNumber: number | null;
+  reason: string | null;
+  /** null: Mercado Pago / the system, or an anonymized user. */
+  actorName: string | null;
+  createdAt: Date;
+}
+
+export interface CashShiftCorrectionDetailRow {
+  id: string;
+  previousCountedCash: number | null;
+  correctedCountedCash: number;
+  reason: string;
+  correctedByName: string | null;
+  createdAt: Date;
+}
+
+export interface CashShiftPaymentDetailRow {
+  id: string;
+  orderId: string;
+  orderSaleNumber: number;
+  method: OrderPaymentMethod;
+  customKey: string | null;
+  methodLabel: string | null;
+  amount: number;
+  status: OrderPaymentTxnStatus;
+  paidAt: Date | null;
+}
+
+/** Everything the shift detail shows (spec §6.3), read by `getCashShiftDetailData`. */
+export interface CashShiftDetail {
+  shiftId: string;
+  status: 'OPEN' | 'CLOSED' | 'CONFLICT';
+  registerName: string;
+  branchName: string;
+  openedByUserId: string;
+  cashierName: string | null;
+  openedAt: Date;
+  openingExpectedCash: number;
+  openingCountedCash: number;
+  openingDifferenceReason: string | null;
+  closedAt: Date | null;
+  closedByUserId: string | null;
+  closedByName: string | null;
+  closeKind: CashShiftCloseKind | null;
+  closingExpectedCash: number | null;
+  closingCountedCash: number | null;
+  closingDifferenceReason: string | null;
+  closingWithdrawal: number | null;
+  leftInRegister: number | null;
+  /** Blind close: the first count; shown next to the final one only when it differs (hallazgo 15). */
+  revealedCountedCash: number | null;
+  /** Frozen at the close (CASH first); empty while the shift is open. */
+  methodTotals: CashShiftReceiptMethodLine[];
+  movements: CashShiftMovementRow[];
+  betweenShiftMovements: CashShiftBetweenMovementRow[];
+  adjustments: CashShiftAdjustmentDetailRow[];
+  /** Oldest first: the last one is the count in force. */
+  corrections: CashShiftCorrectionDetailRow[];
+  payments: CashShiftPaymentDetailRow[];
+  difference: ExplainedDifference;
+}
+
+export interface CashShiftDetailPageProps {
+  params: Promise<{ subdomain: string; shiftId: string; locale: string }>;
+}
+
+export interface CashShiftDetailProps {
+  detail: CashShiftDetail;
+  subdomain: string;
+  /** Supervisor (or the owner): "Corregir conteo" on a closed shift. */
+  canSupervise: boolean;
+}
+
+export interface CorrectCountDialogProps {
+  shiftId: string;
+  /** The count in force (latest correction or the close's); null: closed without a count. */
+  currentCountedCash: number | null;
+  onOpenChange: (open: boolean) => void;
+  onDone: () => void;
+}
+
+export interface CorrectCountFormValues {
+  correctedCountedCash: number | null;
+  reason: string;
+}
+
+/** An open shift past `STALE_CASH_SHIFT_AFTER_MS` (spec §4.13, S11), for the card of the cash-registers screen. */
+export interface StaleCashShiftRow {
+  id: string;
+  registerName: string;
+  branchName: string;
+  cashierName: string | null;
+  openedAt: Date;
+}
+
+export interface StaleShiftsCardProps {
+  shifts: StaleCashShiftRow[];
+  subdomain: string;
+  /** Opens the close dialog for that shift (the card lists shifts only to supervisors). */
+  onCloseShift: (shiftId: string) => void;
+}
+
+export interface CashShiftsHistoryProps {
+  storeId: string;
+  subdomain: string;
+  branches: CashRegistersScreenBranch[];
+  registers: CashRegisterScreenRow[];
+  cashiers: CashShiftCashierOption[];
+}
+
+export interface CashShiftHistoryRowProps {
+  row: CashShiftHistoryRow;
+  subdomain: string;
+}
+
+/**
+ * Where the close dialog reads the shift it closes (stage 13). The POS
+ * provides `PosCashShiftContext` (the viewer's own shift); the cash-registers
+ * screen provides `CloseCashShiftSourceContext` with someone else's shift,
+ * read by id. Same shape as what the POS context exposes, so the dialog and
+ * its hook don't care which one it is.
+ */
+export interface CloseCashShiftSource {
+  data: GetMyCashShiftResult | null;
+  shift: VisibleCashShiftSummary | null;
+  refresh: () => Promise<GetMyCashShiftResult | null>;
+}
+
+export type ForeignCashShiftForCloseStatus = 'loading' | 'ready' | 'error';
+
+export interface UseForeignCashShiftForCloseResult extends CloseCashShiftSource {
+  status: ForeignCashShiftForCloseStatus;
+  /** The server's message of the last failed load (a translation key), for the toast; null when unknown. */
+  errorMessage: string | null;
+}
+
+export interface CloseForeignCashShiftDialogProps {
+  shiftId: string;
+  storeId: string;
+  subdomain: string;
+  onOpenChange: (open: boolean) => void;
 }

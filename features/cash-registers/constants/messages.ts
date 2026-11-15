@@ -100,6 +100,8 @@ export const CASH_REGISTERS_ERROR_MESSAGES = {
   ADJUSTMENT_REASON_REQUIRED: 'errors.cashRegisters.adjustmentReasonRequired',
   /** A local refund or the deposit given back without saying where the money comes from (§4.10). */
   REFUND_CASH_SOURCE_REQUIRED: 'errors.cashRegisters.refundCashSourceRequired',
+  /** Correcting the count of a shift that isn't `CLOSED` (spec §4.6, stage 13). */
+  SHIFT_NOT_CLOSED: 'errors.cashRegisters.shiftNotClosed',
 } as const;
 
 export const CASH_REGISTERS_SUCCESS_MESSAGES = {
@@ -118,4 +120,6 @@ export const CASH_REGISTERS_SUCCESS_MESSAGES = {
   CASH_WITHDRAWN: 'success.cashRegisters.cashWithdrawn',
   CASH_CONTRIBUTED: 'success.cashRegisters.cashContributed',
   REFUND_CASH_CHECKED: 'success.cashRegisters.refundCashChecked',
+  SHIFTS_FETCHED: 'success.cashRegisters.shiftsFetched',
+  COUNT_CORRECTED: 'success.cashRegisters.countCorrected',
 } as const;

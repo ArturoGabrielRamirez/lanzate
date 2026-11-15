@@ -84,6 +84,21 @@ export function notifyCashEvent(event: CashEvent): void {
         metadata: { closeKind: event.closeKind, cashierUserId: event.cashierUserId },
       });
       break;
+    case 'COUNT_CORRECTED':
+      // Stage 15 sends the CASH_REGISTER_ALERT (`COUNT_CORRECTED`) to the owner and supervisors.
+      fireLog({
+        userId: event.actorUserId,
+        storeId: event.storeId,
+        action: ACTIVITY_ACTIONS.CASH_SHIFT_COUNT_CORRECTED,
+        entityType: ENTITY_TYPES.CASH_SHIFT,
+        entityId: event.shiftId,
+        metadata: {
+          correctionId: event.correctionId,
+          previousCountedCash: event.previousCountedCash,
+          correctedCountedCash: event.correctedCountedCash,
+        },
+      });
+      break;
     case 'LATE_ADJUSTMENT':
       // Nothing to log yet: there is no activity action for it, and the
       // adjustment row itself is the record. Stage 15 sends the

@@ -6,7 +6,7 @@ import { useState } from 'react';
 
 import { CashMovementList } from '@/features/cash-registers/components/cash-movement-list';
 import { CashMovementDialog } from '@/features/cash-registers/components/pos/cash-movement-dialog';
-import { usePosCashShift } from '@/features/cash-registers/hooks/use-pos-cash-shift';
+import { useCloseCashShiftSource } from '@/features/cash-registers/hooks/use-close-cash-shift-source';
 import type { CloseStepChecklistProps } from '@/features/cash-registers/types/cash-registers.types';
 import { Button } from '@/features/global/components/button/button';
 import { formatCurrency } from '@/features/global/utils/format-currency';
@@ -21,7 +21,7 @@ import type { CashMovementType } from '@prisma/client';
  */
 export function CloseStepChecklist({ storeId, shift, canRecordMovements }: CloseStepChecklistProps) {
   const t = useTranslations('store.cashRegisters.closeShiftDialog.checklist');
-  const { refresh } = usePosCashShift();
+  const { refresh } = useCloseCashShiftSource();
   const [movementType, setMovementType] = useState<CashMovementType | null>(null);
 
   return (

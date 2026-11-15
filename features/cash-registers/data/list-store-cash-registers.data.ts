@@ -41,7 +41,7 @@ export async function listStoreCashRegistersData(storeId: string, viewerIsSuperv
       branch: { select: { name: true } },
       lastClosedCash: true,
       createdAt: true,
-      shifts: { where: { status: 'OPEN' }, select: { openedByUserId: true, openedAt: true }, take: 1 },
+      shifts: { where: { status: 'OPEN' }, select: { id: true, openedByUserId: true, openedAt: true }, take: 1 },
     },
     orderBy: [{ branchId: 'asc' }, { createdAt: 'asc' }],
   });
@@ -65,7 +65,7 @@ export async function listStoreCashRegistersData(storeId: string, viewerIsSuperv
       branchName: register.branch.name,
       status,
       lastClosedCash: hideCash ? null : register.lastClosedCash.toNumber(),
-      openShift: openShift ? { openedByUserId: openShift.openedByUserId, openedAt: openShift.openedAt } : null,
+      openShift: openShift ? { id: openShift.id, openedByUserId: openShift.openedByUserId, openedAt: openShift.openedAt } : null,
     };
   });
 }

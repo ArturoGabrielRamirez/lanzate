@@ -26,3 +26,20 @@ export const CASH_REGISTER_MODE_BADGE_VARIANTS: Record<CashRegisterMode, BadgeVa
   OPTIONAL: 'info',
   REQUIRED: 'primary',
 };
+
+/** Grid template shared by the shift history header, its rows and its skeleton (stage 13). */
+export const CASH_SHIFT_HISTORY_ROW_GRID_CLASSNAME =
+  'md:grid-cols-[2fr_1fr_1fr_88px] xl:grid-cols-[2fr_1.2fr_1fr_1fr_1fr_88px]';
+
+/** Placeholder rows of the shift history while it loads. */
+export const CASH_SHIFT_HISTORY_SKELETON_ROWS = 5;
+
+/** Tabs of the cash-registers screen (stage 13): the registers and, for supervisors, the shift history. */
+export const CASH_REGISTERS_SCREEN_TABS = {
+  REGISTERS: 'registers',
+  HISTORY: 'history',
+} as const;
+
+/** Trigger of each tab of the cash-registers screen: an underline under the open one (same look as the product detail tabs). */
+export const CASH_REGISTERS_SCREEN_TAB_TRIGGER_CLASS =
+  'flex items-center gap-2 rounded-none border-b-2 border-transparent px-4 py-3 text-sm font-medium data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none';

@@ -1,7 +1,21 @@
+
 import { getShiftMoneyLinesData } from '@/features/cash-registers/data/get-shift-money-lines.data';
 import type { CashShiftSummary } from '@/features/cash-registers/types/cash-registers.types';
 import { computeShiftExpected } from '@/features/cash-registers/utils/compute-shift-expected';
 import { prisma } from '@/lib/prisma';
+
+import type { Prisma } from '@prisma/client';
+
+const SUMMARY_SHIFT_SELECT = {
+  id: true,
+  openedAt: true,
+  openingCountedCash: true,
+  registerId: true,
+  register: { select: { id: true, name: true } },
+  branch: { select: { id: true, name: true } },
+} satisfies Prisma.CashShiftSelect;
+
+type SummaryShift = Prisma.CashShiftGetPayload<{ select: typeof SUMMARY_SHIFT_SELECT }>;
 
 /**
  * Get Cash Shift Summary Data
@@ -14,17 +28,26 @@ import { prisma } from '@/lib/prisma';
 export async function getCashShiftSummaryData(storeId: string, userId: string): Promise<CashShiftSummary | null> {
   const shift = await prisma.cashShift.findFirst({
     where: { storeId, openedByUserId: userId, status: 'OPEN' },
-    select: {
-      id: true,
-      openedAt: true,
-      openingCountedCash: true,
-      registerId: true,
-      register: { select: { id: true, name: true } },
-      branch: { select: { id: true, name: true } },
-    },
+    select: SUMMARY_SHIFT_SELECT,
   });
-  if (!shift) return null;
+  return shift ? buildCashShiftSummary(shift) : null;
+}
 
+/**
+ * The same summary for an OPEN shift of this store, by id, whoever opened it
+ * (stage 13): what a supervisor's close of someone else's shift reads from
+ * the cash-registers screen. `null` when there is no such open shift. Who
+ * may read it is decided by the caller.
+ */
+export async function getOpenCashShiftSummaryByIdData(storeId: string, shiftId: string): Promise<CashShiftSummary | null> {
+  const shift = await prisma.cashShift.findFirst({
+    where: { id: shiftId, storeId, status: 'OPEN' },
+    select: SUMMARY_SHIFT_SELECT,
+  });
+  return shift ? buildCashShiftSummary(shift) : null;
+}
+
+async function buildCashShiftSummary(shift: SummaryShift): Promise<CashShiftSummary> {
   const [salesCount, movements, pendingSupplierPayments, moneyLines] = await Promise.all([
     prisma.orderPayment
       .groupBy({ by: ['orderId'], where: { cashShiftId: shift.id, status: 'CAPTURED' } })

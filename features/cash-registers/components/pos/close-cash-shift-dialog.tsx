@@ -10,7 +10,7 @@ import { CloseStepDone } from '@/features/cash-registers/components/pos/close-st
 import { CloseStepResult } from '@/features/cash-registers/components/pos/close-step-result';
 import { CloseStepWithdrawal } from '@/features/cash-registers/components/pos/close-step-withdrawal';
 import { useCloseCashShift } from '@/features/cash-registers/hooks/use-close-cash-shift';
-import { usePosCashShift } from '@/features/cash-registers/hooks/use-pos-cash-shift';
+import { useCloseCashShiftSource } from '@/features/cash-registers/hooks/use-close-cash-shift-source';
 import type { CloseCashShiftDialogProps, CloseCashShiftStep } from '@/features/cash-registers/types/cash-registers.types';
 import { Button } from '@/features/global/components/button/button';
 import { CancelButton } from '@/features/global/components/button/cancel-button';
@@ -39,11 +39,15 @@ const STEP_NUMBER: Record<CloseCashShiftStep, number> = {
  * page while open — not inside the bar or the panel — and it keeps the shift
  * it opened with, so step 5 still shows after the POS reloads without a
  * shift.
+ *
+ * Stage 13: the shift comes from `useCloseCashShiftSource` — the POS's own
+ * (`PosCashShiftContext`) or, from the cash-registers screen, someone else's
+ * (`CloseCashShiftSourceContext`, mounted by `CloseForeignCashShiftDialog`).
  */
 export function CloseCashShiftDialog({ storeId, subdomain, onOpenChange }: CloseCashShiftDialogProps) {
   const t = useTranslations('store.cashRegisters.closeShiftDialog');
   const locale = useLocale();
-  const { data, shift } = usePosCashShift();
+  const { data, shift } = useCloseCashShiftSource();
   const close = useCloseCashShift({ onShiftGone: () => onOpenChange(false) });
   const { methods, step, setStep, snapshot, isPending } = close;
   const countedCash = useWatch({ control: methods.control, name: 'countedCash' });
