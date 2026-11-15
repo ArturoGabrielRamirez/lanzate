@@ -667,17 +667,17 @@ Estado: hecha (2026-11-15, `88762d0c6`+`22a16af92`). Prueba manual aprobada por 
 
 ## Etapa 18. Gastos fuera de caja
 
-Estado: pendiente
+Estado: hecha (2026-11-15, `2863fc22c`+`7872f2623`). Prueba manual aprobada por Horacio. Rama `feature/cash-store-expenses`, sin PR todavía. Antes: lista para QA manual. Tests vuelta 2 (`reviews/stage-18-tests-2.md`, 2026-11-15): `LISTO`; `store-expenses.dbtest.ts` 14/14 contra la base de pruebas (las 4 fallas de la primera corrida eran del test: con bun 1.2.2 el describe anidado "anular" corría antes que los tests del balance; pasó a primer nivel), `balance.dbtest.ts` 27/27, unitarios del área en verde, `tsc` en 0 y ESLint limpio. Tests vuelta 1 (`reviews/stage-18-tests-1.md`): `BLOQUEADO` solo por la base apagada. Antes: en tests (revisión de código 2 sin bloqueantes ni importantes, 2026-11-15: `reviews/stage-18-code-review-2.md`. Antes: corrección de `reviews/stage-18-code-review-1.md`, menores 1, 2 y 4, y decisiones de Horacio del 2026-11-15: fechas futuras rechazadas, bucket `receipts` público; menores 3 y 5 en `HALLAZGOS.md`. Antes: revisión de código 1 sin bloqueantes ni importantes, 2026-11-15: `reviews/stage-18-code-review-1.md`; implementada 2026-11-15; Horacio, rama `feature/cash-store-expenses` desde `dev` v0.107.15). El chequeo de acceso de `receipt` faltaba y se sumó en `features/global/constants/media.constants.ts` (no en las dos acciones de media, que ya leen esa regla); **avisar a Arturo**, junto con las dos acciones nuevas del historial de actividad. Diferencias en `spec.md`, "Lo que cambió al implementar", etapa 18.
 
 **Depende de:** 17.
 
 **Objetivo:** registrar y anular gastos pagados fuera de la caja, con foto del comprobante (4.15).
 
 **Tareas**
-- [ ] Revisar `features/global/actions/media/upload-media.action.ts` y `delete-media.action.ts` para el tipo `receipt` con `entityId = storeId`; si falta el chequeo de acceso, sumarlo (**avisar a Arturo**).
-- [ ] `services/` + `actions/`: `create-store-expense`, `void-store-expense` (bandera; orden de bloqueos de 4.0: tienda → sucursal `KEY SHARE` si viene).
-- [ ] `features/cash-registers/components/balance/store-expense-dialog.tsx` (con `MediaField`) y la lista en el balance.
-- [ ] `messages/*.json`.
+- [x] Revisar `features/global/actions/media/upload-media.action.ts` y `delete-media.action.ts` para el tipo `receipt` con `entityId = storeId`; si falta el chequeo de acceso, sumarlo (**avisar a Arturo**).
+- [x] `services/` + `actions/`: `create-store-expense`, `void-store-expense` (bandera; orden de bloqueos de 4.0: tienda → sucursal `KEY SHARE` si viene).
+- [x] `features/cash-registers/components/balance/store-expense-dialog.tsx` (con `MediaField`) y la lista en el balance.
+- [x] `messages/*.json`.
 
 **Criterio de terminado:** el gasto entra en el resultado según su categoría y se ve con su foto.
 

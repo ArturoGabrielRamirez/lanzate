@@ -17,6 +17,34 @@ Formato de cada entrada:
 
 ---
 
+## 2026-11-15 · etapa 18 · menor · `features/cash-registers/utils/is-store-receipt-url.ts:28-33`
+
+**Qué:** una barra codificada (`.../receipts/<storeId>/..%2F<otra>%2Fx.jpg`) pasa la validación de la URL del comprobante, porque `new URL` no decodifica `%2F`.
+**Por qué no bloquea / qué se decidió:** solo lo puede hacer alguien con `can_view_reports` en esa tienda mandando la URL directo a la acción; Storage busca el nombre literal (la foto queda rota), el nombre del archivo ajeno no se puede adivinar y esa URL nunca se usa para borrar. Propuesta: rechazar si el `pathname` tiene `%`.
+**Estado:** abierto.
+**Fuente:** reviews/stage-18-code-review-2.md, hallazgo 1.
+
+## 2026-11-15 · etapa 18 · menor · `features/cash-registers/components/balance/store-expense-dialog.tsx:59,167`
+
+**Qué:** `max={today}` del campo de fecha se calcula al montar el diálogo; si queda abierto pasada la medianoche, no deja elegir el día nuevo.
+**Por qué no bloquea / qué se decidió:** el servidor valida con la fecha del momento en cada envío, así que nunca acepta una fecha futura. Propuesta: calcular `max` en cada render.
+**Estado:** abierto.
+**Fuente:** reviews/stage-18-code-review-2.md, hallazgo 2.
+
+## 2026-11-15 · etapa 18 · menor · `features/global/constants/media.constants.ts:112`
+
+**Qué:** la regla `receipt: 'store'` alcanza a cualquier empleado de la tienda: uno sin `can_view_reports` puede subir a la carpeta de comprobantes y borrar el comprobante de un gasto ya registrado si conoce la URL (hallazgo 3 de la revisión 1).
+**Por qué no bloquea / qué se decidió:** cumple lo que pide 4.15 ("chequear el acceso a la tienda") y es la misma regla que las fotos de producto. La URL solo se ve en el Balance, que exige el permiso, y el nombre del archivo no se puede adivinar (marca de tiempo y `nanoid`). Si más adelante el comprobante tiene que valer como prueba, que no se pueda borrar después de registrado (una regla con permiso, o borrado solo desde el servidor). No se corrige en esta etapa (coordinador, 2026-11-15).
+**Estado:** abierto.
+**Fuente:** reviews/stage-18-code-review-1.md, hallazgo 3.
+
+## 2026-11-15 · etapa 18 · menor · `features/cash-registers/schemas/store-expense.schema.ts:16-19`
+
+**Qué:** octava copia de `hasAtMostTwoDecimals` (también en `schemas/cash-movement.schema.ts:12`, `close-cash-shift.schema.ts:8`, `register-cash-between-shifts.schema.ts:7`, entre otros) (hallazgo 5 de la revisión 1).
+**Por qué no bloquea / qué se decidió:** es deuda que ya existía y la etapa sigue el patrón. Propuesta: en otra rama, llevarla a `features/cash-registers/utils/` y que la importen todos los esquemas. No se corrige en esta etapa (coordinador, 2026-11-15).
+**Estado:** abierto.
+**Fuente:** reviews/stage-18-code-review-1.md, hallazgo 5.
+
 ## 2026-11-15 · etapa 17 · menor · `features/cash-registers/utils/build-balance-csv.ts:82-84`
 
 **Qué:** una fila de diferencias con todos sus turnos sin conteo sale en el CSV con `0,00` en "Diferencia al cierre" y "Diferencia explicada"; la pantalla muestra "—" (hallazgo 4 de la revisión 1). Para el contador, `0,00` se lee como un cierre perfecto.
