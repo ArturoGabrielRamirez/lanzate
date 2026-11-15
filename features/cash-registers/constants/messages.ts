@@ -28,10 +28,10 @@ export const CASH_REGISTERS_ERROR_MESSAGES = {
   REASON_TOO_LONG: 'errors.cashRegisters.reasonTooLong',
   INVALID_REFERENCE: 'errors.cashRegisters.invalidReference',
   /**
-   * A cash-registers transaction's `SET LOCAL lock_timeout` wait expired
-   * (spec §4.0). Reserved: nothing yet catches the underlying Prisma error
-   * and maps it to this key, the same gap every `STOCK_TRANSACTION_OPTIONS`
-   * caller in `features/sales` already has.
+   * A wait for a row lock outlasted `lock_timeout` (spec §4.0). Since stage
+   * 14b `actionWrapper` maps Postgres' 55P03 to this key for EVERY action
+   * (`isLockTimeoutError`), not only the cash-registers ones — employees,
+   * branches, store closing and sales too — so its text is neutral.
    */
   BUSY: 'errors.cashRegisters.busy',
   /** No shift with this id (spec §4.5, §4.7). */

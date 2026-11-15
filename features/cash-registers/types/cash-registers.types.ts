@@ -367,6 +367,40 @@ export interface AutoClosedShiftOfEmployee {
   cashierUserId: string;
 }
 
+/**
+ * What keeps a branch from being archived on the cash-registers side (spec
+ * §4.12, S7, stage 14b). All `false` for a store outside the release flag.
+ */
+export interface BranchCashBlockers {
+  hasOpenShifts: boolean;
+  hasCashInRegisters: boolean;
+  hasPendingSupplierPayments: boolean;
+}
+
+/** A register that still has cash inside when its store closes (spec §4.12, Q3). */
+export interface CashLeftInRegister {
+  registerId: string;
+  registerName: string;
+  branchId: string;
+  branchName: string;
+  amount: number;
+}
+
+/**
+ * What a closing store leaves behind on the cash-registers side (spec §4.12,
+ * Q3): reported in the `STORE_DELETED` activity log, never blocked on.
+ */
+export interface StoreCashLeftovers {
+  cashLeftInRegisters: CashLeftInRegister[];
+  pendingSupplierPaymentIds: string[];
+}
+
+/** One `OPEN` shift of a store the abandoned-store cron is about to close (spec §4.12, T16). */
+export interface OpenCashShiftOfStore {
+  shiftId: string;
+  cashierUserId: string;
+}
+
 /** One `CashShiftMethodTotal` row, as written by a close (counted or not) — spec §4.0 "Cerrar". */
 export interface CashShiftMethodTotalWrite {
   method: OrderPaymentMethod;

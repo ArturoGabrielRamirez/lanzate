@@ -5,6 +5,12 @@
  * - Verifies the store exists and the user owns it.
  * - Blocks closing an already-closed store.
  * - Blocks closing while the store has open orders (QUOTE/OPEN) at any branch.
+ * - Blocks closing while the store has open cash shifts. Cash left in the
+ *   registers and pending supplier payments do NOT block: they are returned
+ *   for the caller to log (agent-os/specs/2026-11-10-cajas/spec.md §4.12, Q3).
+ *   Plain reads behind the store's FOR UPDATE, and only for a store inside
+ *   the cash-registers release flag — any other store has nothing to read,
+ *   and gets back exactly what it did before cash registers.
  * - Blocks closing while the owner's account has a pending (not cancelled)
  *   deletion request — closing is terminal, so doing it mid-grace-period
  *   would strand the store closed even if the owner cancels the account
@@ -57,6 +63,10 @@
 
 import { Prisma } from '@prisma/client';
 
+import { getStoreCashLeftoversData } from '@/features/cash-registers/data/get-store-cash-leftovers.data';
+import { hasOpenCashShiftsData } from '@/features/cash-registers/data/has-open-cash-shifts.data';
+import type { StoreCashLeftovers } from '@/features/cash-registers/types/cash-registers.types';
+import { isCashRegistersAvailable } from '@/features/cash-registers/utils/is-cash-registers-available';
 import { cancelPendingStoreInvitationsByStoreData } from '@/features/employees/data/cancel-store-invitations.data';
 import { deactivateStoreEmployeesByStoreData } from '@/features/employees/data/deactivate-store-employees.data';
 import { disconnectMercadoPagoService } from '@/features/marketplace/services/disconnect-mercadopago.service';
@@ -72,7 +82,7 @@ import { prisma } from '@/lib/prisma';
 export async function deleteStoreService(
   storeId: string,
   userId: string
-): Promise<{ subdomain: string; name: string; unresolvedBatchItems: UnresolvedBatchItems }> {
+): Promise<{ subdomain: string; name: string; unresolvedBatchItems: UnresolvedBatchItems } & Partial<StoreCashLeftovers>> {
   // Verify store exists and user is the owner
   const store = await getOwnedStoreByIdData(storeId, userId);
 
@@ -81,6 +91,9 @@ export async function deleteStoreService(
   }
 
   let unresolvedBatchItems: UnresolvedBatchItems = { pendingHoldBatchIds: [], pendingAdjustmentIds: [] };
+  // Only read for a store inside the cash-registers release flag (cajas spec §4.18).
+  const hasCashRegisters = isCashRegistersAvailable(storeId);
+  let cashLeftovers: Partial<StoreCashLeftovers> = {};
 
   // Everything from here on reads and writes within the same transaction,
   // behind a row lock on the store itself (SELECT ... FOR UPDATE) — same
@@ -106,6 +119,12 @@ export async function deleteStoreService(
       throw new Error(STORE_ERROR_MESSAGES.HAS_OPEN_ORDERS);
     }
 
+    // Cajas spec §4.12: a plain read, no register or shift lock — whoever holds
+    // the store FOR UPDATE never waits for a register or a shift (§4.0, point 2).
+    if (hasCashRegisters && (await hasOpenCashShiftsData(tx, storeId))) {
+      throw new Error(STORE_ERROR_MESSAGES.HAS_OPEN_CASH_SHIFTS);
+    }
+
     if (await isStoreOwnerPendingDeletionData(storeId, userId, tx)) {
       throw new Error(STORE_ERROR_MESSAGES.OWNER_PENDING_DELETION);
     }
@@ -113,6 +132,10 @@ export async function deleteStoreService(
     // Captured before closing, purely for visibility (docs/inventory-store-close.md
     // hallazgo 1) — nothing below resolves these, they're reported, not blocked on.
     unresolvedBatchItems = await getUnresolvedBatchItemsByStoreData(storeId, tx);
+
+    // Same spirit (Q3): cash left in the registers and pending supplier payments
+    // are reported, not blocked on.
+    if (hasCashRegisters) cashLeftovers = await getStoreCashLeftoversData(tx, storeId);
 
     await deleteStoreData(storeId, tx);
     await archiveStoreBranchesData(storeId, tx);
@@ -124,5 +147,5 @@ export async function deleteStoreService(
     console.error('[deleteStoreService] MercadoPago disconnect error:', e)
   );
 
-  return { subdomain: store.subdomain, name: store.name, unresolvedBatchItems };
+  return { subdomain: store.subdomain, name: store.name, unresolvedBatchItems, ...cashLeftovers };
 }

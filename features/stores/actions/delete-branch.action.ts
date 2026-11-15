@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 
 import { findUserByIdData } from '@/features/auth/data/findUserById.data';
 import { requireAuth } from '@/features/auth/utils';
+import { CASH_REGISTERS_SCREEN_ROUTE_PATTERN } from '@/features/cash-registers/constants/cash-registers-routes.constants';
 import { BranchDeletedEmail } from '@/features/global/components/email-templates';
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
 import { sendEmail } from '@/features/global/services/email.service';
@@ -92,6 +93,7 @@ export async function deleteBranchAction(
         }
 
         revalidatePath(STORES_REVALIDATE_DASHBOARD_PATH);
+        revalidatePath(CASH_REGISTERS_SCREEN_ROUTE_PATTERN, 'page');
 
         return formatSuccess(BRANCH_SUCCESS_MESSAGES.DELETED, undefined);
     });
