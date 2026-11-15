@@ -201,6 +201,14 @@ Salió de revisar las ramas de importación de productos (R-17) y de la etapa 14
 
 ## Ideas futuras anotadas durante desarrollo
 
+### Tono de los mails de bienvenida e invitación (anotado 2026-11-15, de Arturo)
+
+**Qué:** revisar el texto de los mails de bienvenida e invitación (`features/global/components/email-templates/`), que hoy suenan fríos y con rastro de texto generado: por ejemplo el mail "¡Bienvenido a Lanzate!" dice "Tu cuenta ha sido creada con el correo… Con Lanzate podés crear tu tienda online… — todo desde un solo lugar". El guion largo (`—`) en medio de la frase es de lo que "queda medio IA".
+**Hacia dónde:** más calidez y sensación de equipo, por ejemplo "Nos alegra recibirte a Lanzate", "Desde el equipo de Lanzate…", un tono familiar que transmita que hay personas contentas de recibir usuarios nuevos, y que la plataforma está pensada tanto para quien empieza como para quien ya trabaja en el rubro desde hace años. Sacar los guiones largos de los textos.
+**Cuándo:** al final, **después de terminar todas las fases de cajas y el lanzamiento**. No es urgente.
+**Quién:** solo Arturo. Horacio no tiene que intervenir.
+**Nota:** cuando se haga, revisar de paso el resto de los mails de la app (confirmación de cuenta, invitación, comprobante de cierre de caja) con la misma vara.
+
 ### Precios diferenciados por método de pago ("precio efectivo")
 
 Idea: cuando el vendedor quiere que el precio varíe según el medio de pago,
