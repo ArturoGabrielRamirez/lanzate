@@ -7,6 +7,9 @@
  *   totales [shift] → (si hay retiro) egreso de cierre [store, register,
  *   shift] → register.
  * - Cerrar sin conteo: igual que cerrar, sin el egreso.
+ * - Corregir el conteo de un turno cerrado (etapa 13, §4.6): store KEY SHARE →
+ *   shift NO KEY UPDATE → lectura del conteo vigente → insert de la
+ *   corrección; nunca toca el turno ni la caja.
  * Ninguna consulta usa FOR UPDATE sobre cash_registers o cash_shifts.
  *
  * Con una transacción falsa que anota cada consulta (mismo estilo que
@@ -42,6 +45,12 @@ let shiftRow = {
   revealedCountedCash: null as Prisma.Decimal | null,
   expectedRevealedAt: null as Date | null,
 };
+/** The latest correction `getCurrentCountedCashData` finds (null: never corrected) — mutated per test. */
+let latestCorrection: { correctedCountedCash: Prisma.Decimal } | null = null;
+/** The shift's own close count, read when it was never corrected. */
+let closingCountedCash: Prisma.Decimal | null = new Prisma.Decimal(1450);
+/** What `notifyCashEvent` got, kept apart from `calls` (it runs after the transaction). */
+let notified: Array<Record<string, unknown>> = [];
 
 function sqlText(arg: unknown): string {
   const sql = (arg as { sql?: string } | undefined)?.sql ?? String(arg);
@@ -77,7 +86,10 @@ function modelAnswer(model: string, method: string): unknown {
     return { mode: 'OPTIONAL', closeTolerance: new Prisma.Decimal(0), blindClose: true, largeExpenseThreshold: null };
   }
   // getCashShiftRegisterIdData (autoCloseCashShiftService): the shift's registerId, read without a lock.
-  if (key === 'cashShift.findUnique') return { registerId: REGISTER_ID };
+  // getCurrentCountedCashData (correctCashShiftCountService): the close's count when never corrected.
+  if (key === 'cashShift.findUnique') return { registerId: REGISTER_ID, closingCountedCash };
+  if (key === 'cashShiftCountCorrection.findFirst') return latestCorrection;
+  if (key === 'cashShiftCountCorrection.create') return { id: 'correction-1' };
   return null;
 }
 
@@ -130,17 +142,34 @@ mock.module('@/features/cash-registers/data/get-shift-money-lines.data', () => (
 }));
 // Fire-and-forget side effect (spec §4.13) — not what this test is about.
 mock.module('@/features/cash-registers/services/notify-cash-event.service', () => ({
-  notifyCashEvent: () => {},
+  notifyCashEvent: (event: Record<string, unknown>) => {
+    notified.push(event);
+  },
 }));
 
 const { closeCashShiftService } = await import('@/features/cash-registers/services/close-cash-shift.service');
 const { revealCashShiftCloseService } = await import('@/features/cash-registers/services/reveal-cash-shift-close.service');
 const { autoCloseCashShiftService } = await import('@/features/cash-registers/services/auto-close-cash-shift.service');
+const { correctCashShiftCountService } = await import('@/features/cash-registers/services/correct-cash-shift-count.service');
+const { CASH_REGISTERS_ERROR_MESSAGES } = await import('@/features/cash-registers/constants/messages');
 
 beforeEach(() => {
   calls = [];
   shiftRow = { status: 'OPEN', openedByUserId: OWNER_ID, openingCountedCash: new Prisma.Decimal(1000), revealedCountedCash: null, expectedRevealedAt: null };
+  latestCorrection = null;
+  closingCountedCash = new Prisma.Decimal(1450);
+  notified = [];
 });
+
+/** Awaits a call and returns its error message, or null (same helper as the dbtests). */
+async function rejectionOf(promise: Promise<unknown>): Promise<string | null> {
+  try {
+    await promise;
+    return null;
+  } catch (error) {
+    return (error as Error).message;
+  }
+}
 
 const LOCK_TIMEOUT = "$executeRaw: SET LOCAL lock_timeout = '10s'";
 const STORE_LOCK = '$queryRaw: SELECT id FROM stores WHERE id = ? FOR KEY SHARE';
@@ -148,6 +177,9 @@ const REGISTER_LOCK =
   '$queryRaw: SELECT id, store_id, branch_id, name, last_closed_cash, deleted_at FROM cash_registers WHERE id = ? FOR NO KEY UPDATE';
 const SHIFT_FOR_CLOSE_LOCK =
   '$queryRaw: SELECT id, store_id, branch_id, register_id, status, opened_by_user_id, opening_counted_cash, revealed_counted_cash, expected_revealed_at FROM cash_shifts WHERE id = ? FOR NO KEY UPDATE';
+
+// lockCashShiftData (corregir): the plain shift lock, without the close's extra columns.
+const SHIFT_LOCK = '$queryRaw: SELECT id, store_id, branch_id, register_id, status, opened_by_user_id FROM cash_shifts WHERE id = ? FOR NO KEY UPDATE';
 
 const OWNER_ACTOR = { userId: OWNER_ID, isOwner: true, canOperate: true, canRecordMovements: true, isSupervisor: true };
 
@@ -248,5 +280,108 @@ describe('cerrar sin conteo (autoCloseCashShiftService): orden de bloqueos', () 
 
     expect(result).toBeNull();
     expect(calls).toEqual(['cashShift.findUnique', REGISTER_LOCK, SHIFT_FOR_CLOSE_LOCK]);
+  });
+});
+
+
+describe('corregir conteo (etapa 13, §4.6): orden de bloqueos', () => {
+  const CORRECT_INPUT = { shiftId: SHIFT_ID, storeId: STORE_ID, correctedCountedCash: 1500, reason: '  se contó mal un fajo  ' };
+
+  it('tienda KEY SHARE → turno NO KEY UPDATE → conteo vigente → insert; sin tocar el turno ni la caja', async () => {
+    shiftRow = { ...shiftRow, status: 'CLOSED' };
+
+    const result = await correctCashShiftCountService(CORRECT_INPUT, OWNER_ACTOR);
+
+    expect(calls).toEqual([
+      LOCK_TIMEOUT,
+      STORE_LOCK,
+      SHIFT_LOCK,
+      'cashShiftCountCorrection.findFirst',
+      'cashShift.findUnique',
+      'cashShiftCountCorrection.create',
+    ]);
+    // The insert comes after both locks
+    expect(calls.indexOf('cashShiftCountCorrection.create')).toBeGreaterThan(calls.indexOf(SHIFT_LOCK));
+    expect(calls).not.toContain('cashShift.update');
+    expect(calls).not.toContain('cashRegister.update');
+    // Never-corrected shift: the "previous" is the close's own count
+    expect(result).toEqual({ correctionId: 'correction-1', shiftId: SHIFT_ID, previousCountedCash: 1450, correctedCountedCash: 1500 });
+  });
+
+  it('ya corregido antes: el "anterior" es la última corrección, sin releer el conteo del cierre', async () => {
+    shiftRow = { ...shiftRow, status: 'CLOSED' };
+    latestCorrection = { correctedCountedCash: new Prisma.Decimal(1480) };
+
+    const result = await correctCashShiftCountService(CORRECT_INPUT, OWNER_ACTOR);
+
+    expect(calls).toEqual([LOCK_TIMEOUT, STORE_LOCK, SHIFT_LOCK, 'cashShiftCountCorrection.findFirst', 'cashShiftCountCorrection.create']);
+    expect(result.previousCountedCash).toBe(1480);
+  });
+
+  it('cerrado sin conteo y nunca corregido: el "anterior" es null', async () => {
+    shiftRow = { ...shiftRow, status: 'CLOSED' };
+    closingCountedCash = null;
+
+    const result = await correctCashShiftCountService(CORRECT_INPUT, OWNER_ACTOR);
+
+    expect(result.previousCountedCash).toBeNull();
+    expect(calls.at(-1)).toBe('cashShiftCountCorrection.create');
+  });
+
+  it('avisa COUNT_CORRECTED después de la transacción, con el anterior, el corregido y el id de la corrección', async () => {
+    shiftRow = { ...shiftRow, status: 'CLOSED' };
+
+    await correctCashShiftCountService(CORRECT_INPUT, OWNER_ACTOR);
+
+    expect(notified).toEqual([
+      {
+        kind: 'COUNT_CORRECTED',
+        storeId: STORE_ID,
+        actorUserId: OWNER_ID,
+        shiftId: SHIFT_ID,
+        correctionId: 'correction-1',
+        previousCountedCash: 1450,
+        correctedCountedCash: 1500,
+      },
+    ]);
+  });
+
+  it('turno abierto: SHIFT_NOT_CLOSED después de bloquear el turno, sin insertar ni avisar', async () => {
+    const message = await rejectionOf(correctCashShiftCountService(CORRECT_INPUT, OWNER_ACTOR));
+
+    expect(message).toBe(CASH_REGISTERS_ERROR_MESSAGES.SHIFT_NOT_CLOSED);
+    expect(calls).toEqual([LOCK_TIMEOUT, STORE_LOCK, SHIFT_LOCK]);
+    expect(notified).toEqual([]);
+  });
+
+  it('turno de otra tienda: SHIFT_NOT_FOUND, sin insertar', async () => {
+    shiftRow = { ...shiftRow, status: 'CLOSED' };
+
+    const message = await rejectionOf(correctCashShiftCountService({ ...CORRECT_INPUT, storeId: 'other-store' }, OWNER_ACTOR));
+
+    expect(message).toBe(CASH_REGISTERS_ERROR_MESSAGES.SHIFT_NOT_FOUND);
+    expect(calls).not.toContain('cashShiftCountCorrection.create');
+  });
+
+  it('quien no supervisa: FORBIDDEN antes de abrir la transacción', async () => {
+    shiftRow = { ...shiftRow, status: 'CLOSED' };
+
+    const message = await rejectionOf(
+      correctCashShiftCountService(CORRECT_INPUT, { userId: 'cashier-1', isOwner: false, canOperate: true, canRecordMovements: true, isSupervisor: false }),
+    );
+
+    expect(message).toBe(CASH_REGISTERS_ERROR_MESSAGES.FORBIDDEN);
+    expect(calls).toEqual([]);
+    expect(notified).toEqual([]);
+  });
+
+  it('ninguna consulta usa FOR UPDATE sobre cash_shifts', async () => {
+    shiftRow = { ...shiftRow, status: 'CLOSED' };
+
+    await correctCashShiftCountService(CORRECT_INPUT, OWNER_ACTOR);
+
+    for (const call of calls.filter((entry) => entry.startsWith('$queryRaw'))) {
+      expect(call.includes('FOR UPDATE')).toBe(false);
+    }
   });
 });

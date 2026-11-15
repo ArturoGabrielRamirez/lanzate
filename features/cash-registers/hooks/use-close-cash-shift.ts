@@ -9,7 +9,7 @@ import { toast } from 'sonner';
 import { closeCashShiftAction } from '@/features/cash-registers/actions/close-cash-shift.action';
 import { revealCashShiftCloseAction } from '@/features/cash-registers/actions/reveal-cash-shift-close.action';
 import { CASH_REGISTERS_ERROR_MESSAGES } from '@/features/cash-registers/constants/messages';
-import { usePosCashShift } from '@/features/cash-registers/hooks/use-pos-cash-shift';
+import { useCloseCashShiftSource } from '@/features/cash-registers/hooks/use-close-cash-shift-source';
 import { closeCashShiftFormSchema } from '@/features/cash-registers/schemas/close-cash-shift.schema';
 import type {
   CloseCashShiftDeclaredFormLine,
@@ -59,7 +59,8 @@ function buildDeclaredLines(
 /**
  * Use Close Cash Shift
  *
- * The steps of closing the POS's own shift (spec §4.5, §6.1):
+ * The steps of closing a shift (spec §4.5, §6.1) — the POS's own, or someone
+ * else's from the cash-registers screen (stage 13, `useCloseCashShiftSource`):
  * 1. checklist ("¿Registraste todos los pagos y gastos?");
  * 2. count: the cash and, optionally, each other method;
  * 3. result: expected, counted, difference, and a reason past the tolerance;
@@ -75,7 +76,7 @@ function buildDeclaredLines(
  */
 export function useCloseCashShift({ onShiftGone }: UseCloseCashShiftOptions): UseCloseCashShiftResult {
   const t = useTranslations();
-  const { data, refresh } = usePosCashShift();
+  const { data, refresh } = useCloseCashShiftSource();
   const shift = data?.shift ?? null;
   const [isPending, startTransition] = useTransition();
   const [step, setStep] = useState<CloseCashShiftStep>('checklist');

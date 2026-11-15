@@ -45,7 +45,7 @@ Después de que se mergea cada PR, el bump de `dev` lo hace Arturo (`vX.Y.Z` y t
 | 6 | Pantalla de cajas | 5 | Navegación de la tienda (Arturo) | **Arturo**, cuando esté la 5 |
 | 7, 8a, 8b | Venta del POS, cobros, reembolsos, Mercado Pago | 3 / 4 y 7 / 8a | POS y ventas (Horacio) | **Horacio** |
 | 9, 10, 11, 12 | POS: abrir y cerrar caja, detalle de la orden, últimas órdenes y ticket | 6 y 7 / 4 y 9 / 8a y 9 / 10 | POS y ventas (Horacio) | **Horacio** |
-| 13 | Historial y detalle de turnos | 6, 8a, 10 | Cajas | A definir (ver abajo) |
+| 13 | Historial y detalle de turnos | 6, 8a, 10 | Cajas | **Horacio** (confirmado 2026-11-14) |
 | 14a | Empleados: bajas, quitar "Operar caja", invitaciones | 4 | Empleados (Arturo). **Cambia la aceptación de invitaciones en todas las tiendas** | **Arturo** |
 | 14b | Sucursales y tienda: archivar, cerrar, cierre automático | 5 | Sucursales y tienda (Arturo) | **Arturo** |
 | 15 | Avisos y comprobante por mail | 10, 13, 14a, 14b | Notificaciones (Arturo) | **Arturo** |

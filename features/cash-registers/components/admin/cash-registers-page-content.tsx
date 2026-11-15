@@ -1,6 +1,6 @@
 'use client';
 
-import { Banknote, Plus } from 'lucide-react';
+import { Banknote, History, Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
@@ -10,8 +10,15 @@ import { CashRegisterFormDialog } from '@/features/cash-registers/components/adm
 import { CashRegisterListColumnHeader } from '@/features/cash-registers/components/admin/cash-register-list-column-header';
 import { CashRegisterRow } from '@/features/cash-registers/components/admin/cash-register-row';
 import { CashSettingsPanel } from '@/features/cash-registers/components/admin/cash-settings-panel';
+import { CashShiftsHistory } from '@/features/cash-registers/components/admin/cash-shifts-history';
+import { CloseForeignCashShiftDialog } from '@/features/cash-registers/components/admin/close-foreign-cash-shift-dialog';
 import { RegisterCashBetweenShiftsDialog } from '@/features/cash-registers/components/admin/register-cash-between-shifts-dialog';
-import { CASH_REGISTER_MODE_BADGE_VARIANTS } from '@/features/cash-registers/constants/cash-registers-table.constants';
+import { StaleShiftsCard } from '@/features/cash-registers/components/admin/stale-shifts-card';
+import {
+  CASH_REGISTER_MODE_BADGE_VARIANTS,
+  CASH_REGISTERS_SCREEN_TAB_TRIGGER_CLASS,
+  CASH_REGISTERS_SCREEN_TABS,
+} from '@/features/cash-registers/constants/cash-registers-table.constants';
 import type {
   CashRegisterFormDialogTarget,
   CashRegisterScreenRow,
@@ -24,6 +31,7 @@ import { ConfirmDialog } from '@/features/global/components/dialog/confirm-dialo
 import { EmptyState } from '@/features/global/components/empty-state/empty-state';
 import { IndustrialTableShell } from '@/features/global/components/industrial-table';
 import { translateMessageKey } from '@/features/global/utils/translate-message-key';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/features/shadcn/components/ui/tabs';
 import { useRouter } from '@/i18n/navigation';
 
 /**
@@ -35,6 +43,11 @@ import { useRouter } from '@/i18n/navigation';
  * "Aportar efectivo", and the current mode as a badge instead of the panel.
  * After every change the route is refreshed, so the tables show what the
  * server has.
+ *
+ * Stage 13, for the owner and supervisors: the card of shifts open for more
+ * than 24 h, "Cerrar turno" on a register in use (someone else's shift, with
+ * the POS's close dialog) and the "Historial de turnos" tab. Anyone else sees
+ * the registers alone, without tabs.
  */
 export function CashRegistersPageContent({
   storeId,
@@ -43,6 +56,9 @@ export function CashRegistersPageContent({
   registers,
   canConfigure,
   canSupervise,
+  subdomain,
+  staleShifts,
+  cashiers,
 }: CashRegistersPageContentProps) {
   const t = useTranslations();
   const tCash = useTranslations('store.cashRegisters');
@@ -52,6 +68,8 @@ export function CashRegistersPageContent({
   const [formTarget, setFormTarget] = useState<CashRegisterFormDialogTarget | null>(null);
   const [cashTarget, setCashTarget] = useState<{ register: CashRegisterScreenRow; mode: RegisterCashBetweenShiftsDialogMode } | null>(null);
   const [archiveTarget, setArchiveTarget] = useState<CashRegisterScreenRow | null>(null);
+  // The shift being closed from this screen (someone else's, stage 13)
+  const [closeShiftId, setCloseShiftId] = useState<string | null>(null);
 
   const refresh = () => router.refresh();
 
@@ -69,8 +87,10 @@ export function CashRegistersPageContent({
     });
   }
 
-  return (
+  const registersContent = (
     <div className="flex grow flex-col gap-6">
+      {canSupervise && <StaleShiftsCard shifts={staleShifts} subdomain={subdomain} onCloseShift={setCloseShiftId} />}
+
       {canConfigure ? (
         <CashSettingsPanel storeId={storeId} settings={settings} onSaved={refresh} />
       ) : (
@@ -120,6 +140,8 @@ export function CashRegistersPageContent({
                         onRename={(target) => setFormTarget({ kind: 'rename', register: target })}
                         onArchive={setArchiveTarget}
                         onMoveCash={(target, mode) => setCashTarget({ register: target, mode })}
+                        onCloseShift={(target) => setCloseShiftId(target.openShift?.id ?? null)}
+                        subdomain={subdomain}
                       />
                     ))}
                   </div>
@@ -128,6 +150,47 @@ export function CashRegistersPageContent({
             </section>
           );
         })
+      )}
+    </div>
+  );
+
+  return (
+    <div className="flex grow flex-col gap-6">
+      {canSupervise ? (
+        <Tabs defaultValue={CASH_REGISTERS_SCREEN_TABS.REGISTERS} className="flex grow flex-col">
+          <TabsList className="h-auto w-full justify-start overflow-x-auto rounded-none border-b bg-transparent p-0">
+            <TabsTrigger value={CASH_REGISTERS_SCREEN_TABS.REGISTERS} className={CASH_REGISTERS_SCREEN_TAB_TRIGGER_CLASS}>
+              <Banknote className="h-4 w-4 shrink-0" />
+              <span>{tCash('tabs.registers')}</span>
+            </TabsTrigger>
+            <TabsTrigger value={CASH_REGISTERS_SCREEN_TABS.HISTORY} className={CASH_REGISTERS_SCREEN_TAB_TRIGGER_CLASS}>
+              <History className="h-4 w-4 shrink-0" />
+              <span>{tCash('tabs.history')}</span>
+            </TabsTrigger>
+          </TabsList>
+          <TabsContent value={CASH_REGISTERS_SCREEN_TABS.REGISTERS} className="mt-6 flex grow flex-col">
+            {registersContent}
+          </TabsContent>
+          <TabsContent value={CASH_REGISTERS_SCREEN_TABS.HISTORY} className="mt-6">
+            <CashShiftsHistory storeId={storeId} subdomain={subdomain} branches={branches} registers={registers} cashiers={cashiers} />
+          </TabsContent>
+        </Tabs>
+      ) : (
+        registersContent
+      )}
+
+      {closeShiftId && (
+        <CloseForeignCashShiftDialog
+          key={closeShiftId}
+          shiftId={closeShiftId}
+          storeId={storeId}
+          subdomain={subdomain}
+          onOpenChange={(open) => {
+            if (open) return;
+            setCloseShiftId(null);
+            refresh();
+          }}
+        />
       )}
 
       {formTarget && (

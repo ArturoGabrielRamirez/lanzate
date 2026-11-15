@@ -850,7 +850,8 @@
       "shiftPaymentLocked": "This payment belongs to another person's open shift. Only that cashier or a supervisor can change it.",
       "shiftClosedPaymentLocked": "This payment belongs to a closed shift. Only the owner or a supervisor can change it.",
       "adjustmentReasonRequired": "Enter the reason for the change: the shift is already closed.",
-      "refundCashSourceRequired": "Choose where the money comes from: the register or outside the register."
+      "refundCashSourceRequired": "Choose where the money comes from: the register or outside the register.",
+      "shiftNotClosed": "Only a closed shift's count can be corrected."
     },
     "store": {
       "limitReached": {
@@ -868,7 +869,7 @@
       "closed": "This store has been closed and can no longer be modified.",
       "alreadyClosed": "This store is already closed.",
       "hasOpenOrders": "This store has orders in progress. Wait for them to complete or cancel before closing it.",
-      "hasOpenCashShifts": "This store has open cash shifts. Close them from the POS before closing the store.",
+      "hasOpenCashShifts": "This store has open cash shifts. Before closing the store, close them from the POS (each cashier their own) or from Operations › Cash registers (owner and supervisors).",
       "ownerPendingDeletion": "You can't close this store while your account has a pending deletion. Cancel the deletion in My Account > Danger Zone to be able to close it.",
       "invalidCheckoutMode": "That checkout mode is not available.",
       "genericError": "An error occurred. Please try again."
@@ -892,7 +893,7 @@
       "invalidStockResolutionType": "The chosen stock resolution is not valid.",
       "invalidDestinationBranch": "The destination branch is not valid.",
       "hasOpenOrders": "This branch has orders in progress. Wait for them to complete or cancel before archiving it.",
-      "hasOpenCashShifts": "This branch has open cash shifts. Close them from the POS before archiving it.",
+      "hasOpenCashShifts": "This branch has open cash shifts. Before archiving it, close them from the POS (each cashier their own) or from Operations › Cash registers (owner and supervisors).",
       "hasCashInRegisters": "This branch's registers still have cash. Withdraw it with \"Withdraw cash\", in Cash registers, before archiving it.",
       "hasSupplierPayments": "This branch's registers have pending supplier payments. Resolve or cancel them before archiving it.",
       "newMainSameAsCurrent": "The new main branch must be different from the branch being archived.",
@@ -1110,7 +1111,9 @@
       "registerArchived": "Register archived",
       "cashWithdrawn": "Cash withdrawn",
       "cashContributed": "Cash contributed",
-      "refundCashChecked": "Cash check done"
+      "refundCashChecked": "Cash check done",
+      "shiftsFetched": "Shifts fetched",
+      "countCorrected": "Count corrected"
     },
     "store": {
       "created": "Store created successfully",
@@ -1775,7 +1778,7 @@
         "loadingTitle": "Checking the branch",
         "cashBlockersTitle": "Cash registers need attention",
         "cashBlockersDescription": "Before archiving this branch, resolve the following:",
-        "cashBlockerOpenShifts": "There are open cash shifts. Close them from the POS.",
+        "cashBlockerOpenShifts": "There are open cash shifts. Close them from the POS (each cashier their own) or from Operations › Cash registers (owner and supervisors).",
         "cashBlockerCash": "There is cash left in the registers. Withdraw it with \"Withdraw cash\", in Cash registers.",
         "cashBlockerSupplierPayments": "There are pending supplier payments. Resolve or cancel them.",
         "close": "Close",
@@ -1973,14 +1976,17 @@
         "withdrawAria": "Withdraw cash from {name}",
         "contributeAria": "Add cash to {name}",
         "renameAria": "Rename {name}",
-        "archiveAria": "Archive {name}"
+        "archiveAria": "Archive {name}",
+        "viewShiftAria": "View the open shift on {name}",
+        "closeShiftAria": "Close the open shift on {name}"
       },
       "actions": {
         "create": "New register",
         "rename": "Rename",
         "archive": "Archive",
         "withdraw": "Withdraw cash",
-        "contribute": "Add cash"
+        "contribute": "Add cash",
+        "closeShift": "Close shift"
       },
       "settings": {
         "title": "Settings",
@@ -2192,7 +2198,8 @@
           "leftInRegister": "Left in the register",
           "finish": "Done",
           "printReceipt": "Print ticket"
-        }
+        },
+        "loading": "Loading the shift…"
       },
       "receipt": {
         "toolbarTitle": "Register close · {register}",
@@ -2234,7 +2241,106 @@
       },
       "noBranches": "This store has no active branches.",
       "noRegisters": "This branch has no active registers.",
-      "branchSectionAria": "Registers of {name}"
+      "branchSectionAria": "Registers of {name}",
+      "tabs": {
+        "registers": "Registers",
+        "history": "Shift history"
+      },
+      "staleShifts": {
+        "title": "Shifts open for more than 24 h",
+        "count": "{count, plural, one {# shift} other {# shifts}}",
+        "description": "These shifts have been open for more than a day. Check them and close them if they are no longer in use.",
+        "shiftLine": "{register} · {branch}",
+        "shiftMeta": "{cashier} · since {date}",
+        "unknownCashier": "Cashier not available",
+        "close": "Close shift",
+        "closeAria": "Close the shift on {register}"
+      },
+      "history": {
+        "columns": {
+          "shift": "Shift",
+          "closedAt": "Closed",
+          "closingDifference": "Difference at close",
+          "adjustments": "Later adjustments",
+          "explainedDifference": "Explained difference",
+          "actions": "Actions"
+        },
+        "shiftTitle": "{register} · {branch}",
+        "shiftMeta": "{cashier} · opened {date}",
+        "explainedShort": "Explained difference: {amount}",
+        "notCounted": "Not counted",
+        "unknownCashier": "Cashier not available",
+        "corrected": "Count corrected",
+        "autoClosed": "Closed without a count",
+        "filters": {
+          "allBranches": "All branches",
+          "allRegisters": "All registers",
+          "allCashiers": "All cashiers",
+          "from": "From",
+          "to": "To",
+          "clear": "Clear filters"
+        },
+        "loadError": "The shift history could not be loaded.",
+        "empty": "There are no closed shifts yet.",
+        "emptyFiltered": "No closed shifts match these filters."
+      },
+      "correctCountDialog": {
+        "title": "Correct count",
+        "description": "Enter how much cash there really was at the close. The original count is not erased: it stays visible next to every correction.",
+        "current": "Count in force: {amount}.",
+        "currentNotCounted": "This shift was closed without a count.",
+        "amountLabel": "Corrected cash count",
+        "reasonLabel": "Reason",
+        "reasonPlaceholder": "E.g. a bundle of bills was miscounted",
+        "submit": "Save correction",
+        "done": "Count corrected"
+      },
+      "shiftDetail": {
+        "pageTitle": "Shift detail",
+        "headerTitle": "Shift on {register} · {date}",
+        "heading": "{register} · {branch}",
+        "shiftTitle": "Shift",
+        "status": {
+          "OPEN": "Open",
+          "CLOSED": "Closed",
+          "CONFLICT": "In conflict"
+        },
+        "openingTitle": "Opening",
+        "openingExpected": "Expected at opening",
+        "openingCounted": "Counted at opening",
+        "openingDifference": "Difference at opening",
+        "closeTitle": "Close",
+        "closingDifference": "Difference at close",
+        "adjustmentsTotal": "Later adjustments",
+        "explainedDifference": "Explained difference",
+        "firstCount": "First count: {amount}",
+        "correctedCount": "Corrected count",
+        "movementsTitle": "Movements",
+        "paymentsTitle": "Shift payments",
+        "noPayments": "There were no payments in this shift.",
+        "paymentLine": "Sale #{number} · {method}",
+        "viewOrder": "View sale #{number}",
+        "betweenShiftsTitle": "Movements between shifts",
+        "betweenShiftsDescription": "Withdrawals and contributions on the free register, between the previous close and this opening.",
+        "noBetweenShifts": "There were no movements between shifts.",
+        "adjustmentsTitle": "Later adjustments",
+        "noAdjustments": "This shift has no later adjustments.",
+        "adjustmentKinds": {
+          "PAYMENT_METHOD_CHANGED": "Payment method changed",
+          "PAYMENT_VOIDED": "Payment voided",
+          "LATE_OFFLINE_SALE": "Offline sale that arrived after the close",
+          "MP_REVERSAL": "Mercado Pago refund or chargeback",
+          "MOVEMENT_VOIDED": "Movement voided"
+        },
+        "orderNumber": "Sale #{number}",
+        "adjustmentInformational": "informational, does not change the cash",
+        "system": "System",
+        "correctionsTitle": "Count corrections",
+        "noCorrections": "The count was not corrected.",
+        "correctionLine": "{previous} → {corrected}",
+        "correctCount": "Correct count",
+        "print": "Print"
+      }
     },
     "sidebar": {
       "myStore": "My Store",
@@ -7549,7 +7655,8 @@
       "CASH_REGISTER_RENAMED": "Cash register renamed",
       "CASH_REGISTER_ARCHIVED": "Cash register archived",
       "CASH_REGISTER_WITHDRAWAL": "Cash withdrawn from the register",
-      "CASH_REGISTER_CONTRIBUTION": "Cash added to the register"
+      "CASH_REGISTER_CONTRIBUTION": "Cash added to the register",
+      "CASH_SHIFT_COUNT_CORRECTED": "Cash shift count corrected"
     },
     "details": {
       "orderCreatedViaPos": "Order created via POS",

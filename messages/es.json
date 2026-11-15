@@ -854,7 +854,8 @@
       "shiftPaymentLocked": "Este pago es del turno abierto de otra persona. Solo su cajero o un supervisor puede cambiarlo.",
       "shiftClosedPaymentLocked": "Este pago es de un turno ya cerrado. Solo el dueño o un supervisor puede cambiarlo.",
       "adjustmentReasonRequired": "Contá el motivo del cambio: el turno ya está cerrado.",
-      "refundCashSourceRequired": "Elegí de dónde sale el dinero: de la caja o fuera de la caja."
+      "refundCashSourceRequired": "Elegí de dónde sale el dinero: de la caja o fuera de la caja.",
+      "shiftNotClosed": "Solo se puede corregir el conteo de un turno cerrado."
     },
     "store": {
       "limitReached": {
@@ -872,7 +873,7 @@
       "closed": "Esta tienda fue cerrada y ya no puede modificarse.",
       "alreadyClosed": "Esta tienda ya está cerrada.",
       "hasOpenOrders": "Esta tienda tiene pedidos en curso. Esperá a que se completen o cancelen antes de cerrarla.",
-      "hasOpenCashShifts": "Esta tienda tiene turnos de caja abiertos. Cerralos desde el POS antes de cerrar la tienda.",
+      "hasOpenCashShifts": "Esta tienda tiene turnos de caja abiertos. Antes de cerrar la tienda, cerralos desde el POS (cada cajero el suyo) o desde Operaciones › Cajas (dueño y supervisores).",
       "ownerPendingDeletion": "No podés cerrar esta tienda mientras tu cuenta tenga un borrado pendiente. Cancelá el borrado en Mi cuenta > Zona de peligro para poder cerrarla.",
       "invalidCheckoutMode": "Ese modo de cobro no está disponible.",
       "genericError": "Ocurrio un error. Por favor intenta nuevamente."
@@ -896,7 +897,7 @@
       "invalidStockResolutionType": "La resolución de stock elegida no es válida.",
       "invalidDestinationBranch": "La sucursal destino no es válida.",
       "hasOpenOrders": "Esta sucursal tiene pedidos en curso. Esperá a que se completen o cancelen antes de archivarla.",
-      "hasOpenCashShifts": "Esta sucursal tiene turnos de caja abiertos. Cerralos desde el POS antes de archivarla.",
+      "hasOpenCashShifts": "Esta sucursal tiene turnos de caja abiertos. Antes de archivarla, cerralos desde el POS (cada cajero el suyo) o desde Operaciones › Cajas (dueño y supervisores).",
       "hasCashInRegisters": "Las cajas de esta sucursal todavía tienen efectivo. Retiralo con \"Retirar efectivo\", en Cajas, antes de archivarla.",
       "hasSupplierPayments": "Las cajas de esta sucursal tienen pagos pendientes a proveedor. Resolvelos o cancelalos antes de archivarla.",
       "newMainSameAsCurrent": "La nueva sucursal principal debe ser distinta de la sucursal que se está archivando.",
@@ -1114,7 +1115,9 @@
       "registerArchived": "Caja archivada",
       "cashWithdrawn": "Efectivo retirado",
       "cashContributed": "Efectivo aportado",
-      "refundCashChecked": "Control de efectivo listo"
+      "refundCashChecked": "Control de efectivo listo",
+      "shiftsFetched": "Turnos obtenidos",
+      "countCorrected": "Conteo corregido"
     },
     "store": {
       "created": "Tienda creada exitosamente",
@@ -1779,7 +1782,7 @@
         "loadingTitle": "Revisando la sucursal",
         "cashBlockersTitle": "Hay cajas sin resolver",
         "cashBlockersDescription": "Antes de archivar esta sucursal, resolvé lo siguiente:",
-        "cashBlockerOpenShifts": "Hay turnos de caja abiertos. Cerralos desde el POS.",
+        "cashBlockerOpenShifts": "Hay turnos de caja abiertos. Cerralos desde el POS (cada cajero el suyo) o desde Operaciones › Cajas (dueño y supervisores).",
         "cashBlockerCash": "Quedó efectivo en las cajas. Retiralo con \"Retirar efectivo\", en Cajas.",
         "cashBlockerSupplierPayments": "Hay pagos pendientes a proveedor. Resolvelos o cancelalos.",
         "close": "Cerrar",
@@ -1977,14 +1980,17 @@
         "withdrawAria": "Retirar efectivo de {name}",
         "contributeAria": "Aportar efectivo a {name}",
         "renameAria": "Renombrar {name}",
-        "archiveAria": "Archivar {name}"
+        "archiveAria": "Archivar {name}",
+        "viewShiftAria": "Ver el turno abierto en {name}",
+        "closeShiftAria": "Cerrar el turno abierto en {name}"
       },
       "actions": {
         "create": "Nueva caja",
         "rename": "Renombrar",
         "archive": "Archivar",
         "withdraw": "Retirar efectivo",
-        "contribute": "Aportar efectivo"
+        "contribute": "Aportar efectivo",
+        "closeShift": "Cerrar turno"
       },
       "settings": {
         "title": "Configuración",
@@ -2196,7 +2202,8 @@
           "leftInRegister": "Quedó en la caja",
           "finish": "Listo",
           "printReceipt": "Imprimir ticket"
-        }
+        },
+        "loading": "Cargando el turno…"
       },
       "receipt": {
         "toolbarTitle": "Cierre de caja · {register}",
@@ -2238,7 +2245,106 @@
       },
       "noBranches": "Esta tienda no tiene sucursales activas.",
       "noRegisters": "Esta sucursal no tiene cajas activas.",
-      "branchSectionAria": "Cajas de {name}"
+      "branchSectionAria": "Cajas de {name}",
+      "tabs": {
+        "registers": "Cajas",
+        "history": "Historial de turnos"
+      },
+      "staleShifts": {
+        "title": "Turnos abiertos hace más de 24 h",
+        "count": "{count, plural, one {# turno} other {# turnos}}",
+        "description": "Estos turnos siguen abiertos desde hace más de un día. Revisalos y cerralos si ya no se usan.",
+        "shiftLine": "{register} · {branch}",
+        "shiftMeta": "{cashier} · desde {date}",
+        "unknownCashier": "Cajero no disponible",
+        "close": "Cerrar turno",
+        "closeAria": "Cerrar el turno de {register}"
+      },
+      "history": {
+        "columns": {
+          "shift": "Turno",
+          "closedAt": "Cierre",
+          "closingDifference": "Diferencia al cierre",
+          "adjustments": "Ajustes posteriores",
+          "explainedDifference": "Diferencia explicada",
+          "actions": "Acciones"
+        },
+        "shiftTitle": "{register} · {branch}",
+        "shiftMeta": "{cashier} · abrió {date}",
+        "explainedShort": "Diferencia explicada: {amount}",
+        "notCounted": "Sin conteo",
+        "unknownCashier": "Cajero no disponible",
+        "corrected": "Conteo corregido",
+        "autoClosed": "Cerrado sin conteo",
+        "filters": {
+          "allBranches": "Todas las sucursales",
+          "allRegisters": "Todas las cajas",
+          "allCashiers": "Todos los cajeros",
+          "from": "Desde",
+          "to": "Hasta",
+          "clear": "Limpiar filtros"
+        },
+        "loadError": "No se pudo cargar el historial de turnos.",
+        "empty": "Todavía no hay turnos cerrados.",
+        "emptyFiltered": "No hay turnos cerrados con estos filtros."
+      },
+      "correctCountDialog": {
+        "title": "Corregir conteo",
+        "description": "Cargá cuánto efectivo había en realidad al cerrar. El conteo original no se borra: queda a la vista junto con cada corrección.",
+        "current": "Conteo vigente: {amount}.",
+        "currentNotCounted": "Este turno se cerró sin conteo.",
+        "amountLabel": "Efectivo contado corregido",
+        "reasonLabel": "Motivo",
+        "reasonPlaceholder": "Ej: se contó mal un fajo de billetes",
+        "submit": "Guardar corrección",
+        "done": "Conteo corregido"
+      },
+      "shiftDetail": {
+        "pageTitle": "Detalle del turno",
+        "headerTitle": "Turno de {register} · {date}",
+        "heading": "{register} · {branch}",
+        "shiftTitle": "Turno",
+        "status": {
+          "OPEN": "Abierto",
+          "CLOSED": "Cerrado",
+          "CONFLICT": "En conflicto"
+        },
+        "openingTitle": "Apertura",
+        "openingExpected": "Esperado al abrir",
+        "openingCounted": "Contado al abrir",
+        "openingDifference": "Diferencia al abrir",
+        "closeTitle": "Cierre",
+        "closingDifference": "Diferencia al cierre",
+        "adjustmentsTotal": "Ajustes posteriores",
+        "explainedDifference": "Diferencia explicada",
+        "firstCount": "Primer conteo: {amount}",
+        "correctedCount": "Contado corregido",
+        "movementsTitle": "Movimientos",
+        "paymentsTitle": "Pagos del turno",
+        "noPayments": "No hubo pagos en este turno.",
+        "paymentLine": "Venta #{number} · {method}",
+        "viewOrder": "Ver la venta #{number}",
+        "betweenShiftsTitle": "Movimientos entre turnos",
+        "betweenShiftsDescription": "Retiros y aportes con la caja libre, entre el cierre anterior y esta apertura.",
+        "noBetweenShifts": "No hubo movimientos entre turnos.",
+        "adjustmentsTitle": "Ajustes posteriores",
+        "noAdjustments": "Este turno no tiene ajustes posteriores.",
+        "adjustmentKinds": {
+          "PAYMENT_METHOD_CHANGED": "Cambio de método de pago",
+          "PAYMENT_VOIDED": "Pago anulado",
+          "LATE_OFFLINE_SALE": "Venta sin conexión que llegó después del cierre",
+          "MP_REVERSAL": "Reembolso o contracargo de Mercado Pago",
+          "MOVEMENT_VOIDED": "Movimiento anulado"
+        },
+        "orderNumber": "Venta #{number}",
+        "adjustmentInformational": "informativo, no cambia el efectivo",
+        "system": "Sistema",
+        "correctionsTitle": "Correcciones de conteo",
+        "noCorrections": "El conteo no se corrigió.",
+        "correctionLine": "{previous} → {corrected}",
+        "correctCount": "Corregir conteo",
+        "print": "Imprimir"
+      }
     },
     "sidebar": {
       "myStore": "Mi tienda",
@@ -7555,7 +7661,8 @@
       "CASH_REGISTER_RENAMED": "Caja renombrada",
       "CASH_REGISTER_ARCHIVED": "Caja archivada",
       "CASH_REGISTER_WITHDRAWAL": "Efectivo retirado de la caja",
-      "CASH_REGISTER_CONTRIBUTION": "Efectivo aportado a la caja"
+      "CASH_REGISTER_CONTRIBUTION": "Efectivo aportado a la caja",
+      "CASH_SHIFT_COUNT_CORRECTED": "Conteo de turno de caja corregido"
     },
     "details": {
       "orderCreatedViaPos": "Orden creada desde el POS",

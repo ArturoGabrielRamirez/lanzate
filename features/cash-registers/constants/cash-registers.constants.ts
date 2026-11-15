@@ -25,6 +25,19 @@ export const CLOSING_WITHDRAWAL_REASON = 'Retiro de cierre';
 export const CASH_AMOUNT_MAX = 99_999_999_999.99;
 
 /**
+ * An open shift older than this is "stale" (spec §4.13, S11): the card of the
+ * cash-registers screen lists it (stage 13), and stage 15's alert uses the
+ * same threshold.
+ */
+export const STALE_CASH_SHIFT_AFTER_MS = 24 * 60 * 60 * 1000;
+
+/** Rows per page of the shift history (spec §6.3, stage 13). */
+export const CASH_SHIFT_HISTORY_PAGE_SIZE = 20;
+
+/** Largest page the history action accepts: the paginator's biggest option (`PAGE_SIZE_OPTIONS`). */
+export const CASH_SHIFT_HISTORY_MAX_PAGE_SIZE = 100;
+
+/**
  * Movement categories per type (requirements §8). CLOSING_WITHDRAWAL is only
  * written by the close: the movement and the off-drawer expense schemas leave
  * it out.

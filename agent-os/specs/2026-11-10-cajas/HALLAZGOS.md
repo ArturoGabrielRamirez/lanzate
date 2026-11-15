@@ -17,6 +17,27 @@ Formato de cada entrada:
 
 ---
 
+## 2026-11-14 · etapa 13 · menor (criterio) · `features/cash-registers/services/get-cash-shift-detail.service.ts`, `components/admin/cash-shift-detail.tsx`
+
+**Qué:** un cajero con cierre ciego que entra por URL al detalle de su turno abierto ve cada pago con su método y su monto, y la apertura: sumando los pagos en efectivo, la apertura y los movimientos reconstruye el esperado que el cierre ciego le esconde (§4.4). El cajón y el widget del POS ya muestran cada venta con su monto (etapa 12), pero acá los pagos vienen separados por método.
+**Por qué no bloquea / qué se decidió:** ✅ Horacio (2026-11-14), opción (c): solo el dueño y quien tiene `can_supervise_cash_registers` ven el detalle de un turno, abierto o cerrado. Cualquier otro, incluido el cajero de su propio turno abierto, recibe "no encontrado" (`getCashShiftDetailService` devuelve `null`). El cajero tiene el POS mientras el turno está abierto y el ticket al cerrarlo.
+**Estado:** resuelto en la corrección de la etapa 13 (2026-11-14).
+**Fuente:** reviews/stage-13-code-review-1.md, hallazgo 7.
+
+## 2026-11-14 · etapa 13 · menor (pendiente) · `features/cash-registers/components/admin/cash-shift-detail.tsx`
+
+**Qué:** los movimientos del detalle no tienen "Anular" (6.3 no lo pide; decisión del coordinador). Anular un movimiento de un turno cerrado (supervisor, ajuste `MOVEMENT_VOIDED`) existe en el servidor desde la 8a pero no tiene ningún lugar en la interfaz. Tampoco hay "Cerrar turno" desde el detalle de un turno abierto (sí desde la fila de la caja y la tarjeta de más de 24 h).
+**Por qué no bloquea / qué se decidió:** fuera del alcance de la etapa 13.
+**Estado:** abierto (para una etapa posterior)
+**Fuente:** reviews/stage-13-code-review-1.md, hallazgo 6.
+
+## 2026-11-14 · etapa 13 · menor · `features/cash-registers/hooks/use-cash-shift-close-source.ts`, `types/cash-registers.types.ts`, data de la etapa
+
+**Qué:** (1) `useCashShiftCloseSource` (pide un turno ajeno por id) y `useCloseCashShiftSource` (elige el contexto montado) tienen nombres casi iguales; conviene renombrar el primero (por ejemplo `useForeignCashShiftForClose`). (2) `openShift.id` y varias props de la pantalla quedaron opcionales solo para no romper `cash-registers-screen.test.tsx`; el tester debería actualizar los fixtures y volverlas requeridas. (3) Crear o anular un movimiento y cambiar o anular un pago no revalidan el detalle del turno (impacto bajo: la página es dinámica). (4) La lectura de nombres de usuario (`isAnonymized ? null : displayName ?? username`) está copiada en seis archivos de `features/cash-registers/data/`. (5) Los filtros de sucursal y caja del historial solo ofrecen las activas.
+**Por qué no bloquea / qué se decidió:** nada de esto cambia un resultado. En la corrección de la etapa 13 (2026-11-14): (1) el hook se renombró a `useForeignCashShiftForClose` (`hooks/use-foreign-cash-shift-for-close.ts`, tipos `UseForeignCashShiftForCloseResult` y `ForeignCashShiftForCloseStatus`); (2) `openShift.id`, `subdomain`, `staleShifts`, `cashiers` y `onCloseShift` volvieron a ser requeridos, y los fixtures de `cash-registers-screen.test.tsx` se completaron solo con datos para que compile. (3), (4) y (5) quedan así, anotados.
+**Estado:** (1) y (2) resueltos en la corrección de la etapa 13 (2026-11-14); (3), (4) y (5) aceptados así.
+**Fuente:** reviews/stage-13-code-review-1.md, hallazgos 1 a 5.
+
 ## 2026-11-13 · etapa 14b · importante · `features/stores/actions/delete-branch.action.ts:94`, `transfer-main-and-delete-branch.action.ts:88`
 
 **Qué:** las dos acciones ahora archivan las cajas de la sucursal y no revalidan la pantalla de Cajas (`CASH_REGISTERS_SCREEN_ROUTE_PATTERN`). La pantalla puede mostrar la sucursal archivada hasta que alguien recargue.
@@ -42,7 +63,7 @@ Formato de cada entrada:
 
 **Qué:** `errors.branch.hasOpenCashShifts`, `errors.store.hasOpenCashShifts` y `cashBlockerOpenShifts` mandan a cerrar los turnos desde el POS, pero ahí cada uno cierra solo el suyo. El dueño no puede cerrar un turno ajeno hasta la etapa 13.
 **Por qué no bloquea:** el mensaje dice cómo se resuelve; falta nombrar la pantalla de Cajas cuando exista esa acción.
-**Estado:** abierto, para la etapa 13.
+**Estado:** resuelto en la etapa 13 (2026-11-15, Horacio): los tres textos (es y en) nombran también Operaciones › Cajas, para dueño y supervisores.
 **Fuente:** `reviews/stage-14b-code-review-1.md`, hallazgo 6.
 
 ## 2026-11-13 · etapa 14b · menor · pendiente para la etapa 19 · turnos `CONFLICT`
@@ -399,7 +420,7 @@ junto con el resto de los cambios de navegación.
 de la misma carpeta. Lo mismo pasa con el encabezado: `useStorePageHeaderData` trata toda esa rama como "Cajas".
 **Por qué no bloquea / qué se decidió:** la ruta hija todavía no existe. Quedó anotado en la tarea de la página del
 detalle, en la etapa 13 de `tasks.md`.
-**Estado:** abierto (lo resuelve la etapa 13)
+**Estado:** resuelto en la etapa 13 (2026-11-14): `shifts/[shiftId]/loading.tsx` propio con `CashShiftDetailSkeleton`, y el detalle arma su propio encabezado (`isCashShiftDetail` en `use-store-page-header-data.ts`, como `isBranchDetail`). Ver `reviews/stage-13-code-review-1.md` y el spec, "Lo que cambió al implementar", etapa 13.
 **Fuente:** `reviews/stage-6-code-review-1.md`, hallazgo 5.
 
 ## 2026-11-11 · etapa 3 · menor · `agent-os/specs/2026-11-10-cajas/spec.md` §11.1

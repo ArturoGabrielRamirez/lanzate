@@ -1,11 +1,43 @@
-import { cleanup } from '@testing-library/react';
-import { afterEach, describe, expect, it, mock } from 'bun:test';
+/**
+ * Cash-registers screen (stage 6) and its stage 13 additions (spec §6.3, §7)
+ *
+ * Stage 6: permissions per row (withdraw, contribute, rename, archive).
+ * Stage 13:
+ * - the "Cajas" / "Historial de turnos" tabs only for a supervisor (or the
+ *   owner); whoever only configures sees the registers without tabs; the
+ *   history tab reads `listCashShiftsAction` with the store;
+ * - the card of shifts open for more than 24 h, only for a supervisor, with
+ *   each shift's detail link and "Cerrar turno" (opens the foreign close);
+ * - "Ver turno" / "Cerrar turno" on a register in use, only for a supervisor
+ *   and only on a register in use; "Cerrar turno" opens the foreign close
+ *   dialog, which reads that shift by id.
+ */
+
+import { cleanup, fireEvent, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, mock } from 'bun:test';
 
 import { render } from '@/__tests__/helpers/render-with-intl';
 import type {
   CashRegisterScreenRow,
+  CashShiftHistoryPage,
+  StaleCashShiftRow,
   StoreCashSettingsRow,
 } from '@/features/cash-registers/types/cash-registers.types';
+import messages from '@/messages/es.json';
+
+const listCashShiftsAction = mock(async (input: Record<string, unknown>) => {
+  void input;
+  return { hasError: false, message: '', payload: { rows: [], total: 0 } as CashShiftHistoryPage };
+});
+mock.module('@/features/cash-registers/actions/list-cash-shifts.action', () => ({ listCashShiftsAction }));
+
+// The foreign close dialog stays on its "loading" step: what the close does is covered by
+// close-foreign-cash-shift-dialog.test.tsx, here only that the right shift is asked for.
+const getCashShiftForCloseAction = mock((shiftId: string) => {
+  void shiftId;
+  return new Promise<never>(() => {});
+});
+mock.module('@/features/cash-registers/actions/get-cash-shift-for-close.action', () => ({ getCashShiftForCloseAction }));
 
 mock.module('@/features/cash-registers/actions/archive-cash-register.action', () => ({
   archiveCashRegisterAction: mock(async () => ({ hasError: false })),
@@ -31,6 +63,16 @@ const settings: StoreCashSettingsRow = {
 };
 
 afterEach(cleanup);
+
+beforeEach(() => {
+  listCashShiftsAction.mockClear();
+  getCashShiftForCloseAction.mockClear();
+});
+
+// Stage 13: a supervisor's screen has tabs (Radix Tabs), whose trigger asks for
+// requestAnimationFrame, which happy-dom doesn't provide as a global here.
+globalThis.requestAnimationFrame ??= ((callback: FrameRequestCallback) => setTimeout(() => callback(0), 0) as unknown as number);
+globalThis.cancelAnimationFrame ??= ((handle: number) => clearTimeout(handle));
 
 function register(overrides: Partial<CashRegisterScreenRow> = {}): CashRegisterScreenRow {
   return {
@@ -59,6 +101,9 @@ describe('cash-registers screen permissions and row states', () => {
         registers={[register()]}
         canConfigure={false}
         canSupervise
+        subdomain="tienda"
+        staleShifts={[]}
+        cashiers={[]}
       />,
     );
 
@@ -84,6 +129,9 @@ describe('cash-registers screen permissions and row states', () => {
         registers={[register()]}
         canConfigure
         canSupervise={false}
+        subdomain="tienda"
+        staleShifts={[]}
+        cashiers={[]}
       />,
     );
 
@@ -106,6 +154,8 @@ describe('cash-registers screen permissions and row states', () => {
         onRename={() => {}}
         onArchive={() => {}}
         onMoveCash={() => {}}
+        onCloseShift={() => {}}
+        subdomain="tienda"
       />,
     );
 
@@ -124,6 +174,8 @@ describe('cash-registers screen permissions and row states', () => {
         onRename={() => {}}
         onArchive={() => {}}
         onMoveCash={() => {}}
+        onCloseShift={() => {}}
+        subdomain="tienda"
       />,
     );
 
@@ -139,7 +191,7 @@ describe('cash-registers screen permissions and row states', () => {
         register={register({
           status: 'IN_USE',
           lastClosedCash: null,
-          openShift: { openedByUserId: 'user-1', openedAt: new Date('2026-11-12T10:00:00Z') },
+          openShift: { id: 'shift-1', openedByUserId: 'user-1', openedAt: new Date('2026-11-12T10:00:00Z') },
           cashierName: 'Ana',
         })}
         mode="OPTIONAL"
@@ -148,11 +200,163 @@ describe('cash-registers screen permissions and row states', () => {
         onRename={() => {}}
         onArchive={() => {}}
         onMoveCash={() => {}}
+        onCloseShift={() => {}}
+        subdomain="tienda"
       />,
     );
 
     expect(view.queryByRole('button', { name: 'Retirar efectivo de Caja principal' })).toBeNull();
     expect(view.queryByRole('button', { name: 'Aportar efectivo a Caja principal' })).toBeNull();
     expect(view.getAllByText('En uso').length).toBeGreaterThan(0);
+  });
+});
+
+const tCash = messages.store.cashRegisters;
+const BRANCHES = [{ id: 'branch-1', name: 'Centro', isMain: true }];
+const IN_USE = register({
+  status: 'IN_USE',
+  lastClosedCash: null,
+  openShift: { id: 'shift-1', openedByUserId: 'user-1', openedAt: new Date('2026-11-12T10:00:00Z') },
+  cashierName: 'Ana',
+});
+const STALE: StaleCashShiftRow[] = [
+  { id: 'stale-1', registerName: 'Caja 3', branchName: 'Norte', cashierName: 'Beto', openedAt: new Date('2026-11-10T12:00:00Z') },
+  { id: 'stale-2', registerName: 'Caja 4', branchName: 'Norte', cashierName: null, openedAt: new Date('2026-11-11T12:00:00Z') },
+];
+
+async function renderScreen(props: {
+  canSupervise: boolean;
+  canConfigure?: boolean;
+  registers?: CashRegisterScreenRow[];
+  staleShifts?: StaleCashShiftRow[];
+}) {
+  const { CashRegistersPageContent } = await import('@/features/cash-registers/components/admin/cash-registers-page-content');
+  return render(
+    <CashRegistersPageContent
+      storeId="store-1"
+      settings={settings}
+      branches={BRANCHES}
+      registers={props.registers ?? [register()]}
+      canConfigure={props.canConfigure ?? false}
+      canSupervise={props.canSupervise}
+      subdomain="tienda"
+      staleShifts={props.staleShifts ?? []}
+      cashiers={[{ userId: 'user-1', name: 'Ana' }]}
+    />,
+  );
+}
+
+async function renderRow(row: CashRegisterScreenRow, canSupervise: boolean, onCloseShift: (target: CashRegisterScreenRow) => void = () => {}) {
+  const { CashRegisterRow } = await import('@/features/cash-registers/components/admin/cash-register-row');
+  return render(
+    <CashRegisterRow
+      register={row}
+      mode="OPTIONAL"
+      canConfigure={!canSupervise}
+      canSupervise={canSupervise}
+      onRename={() => {}}
+      onArchive={() => {}}
+      onMoveCash={() => {}}
+      onCloseShift={onCloseShift}
+      subdomain="tienda"
+    />,
+  );
+}
+
+describe('stage 13: tabs only for supervisors', () => {
+  it('a supervisor sees "Cajas" and "Historial de turnos"', async () => {
+    const view = await renderScreen({ canSupervise: true });
+    expect(view.getByRole('tab', { name: tCash.tabs.registers })).toBeTruthy();
+    expect(view.getByRole('tab', { name: tCash.tabs.history })).toBeTruthy();
+    // The registers tab is the one open
+    expect(view.getByRole('button', { name: 'Retirar efectivo de Caja principal' })).toBeTruthy();
+  });
+
+  it('whoever only configures sees the registers without tabs and never reads the history', async () => {
+    const view = await renderScreen({ canSupervise: false, canConfigure: true });
+    expect(view.queryByRole('tab')).toBeNull();
+    expect(view.getByRole('button', { name: 'Renombrar Caja principal' })).toBeTruthy();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(listCashShiftsAction).not.toHaveBeenCalled();
+  });
+
+  it('opening "Historial de turnos" reads the store\'s history', async () => {
+    const view = await renderScreen({ canSupervise: true });
+    expect(listCashShiftsAction).not.toHaveBeenCalled();
+
+    const historyTab = view.getByRole('tab', { name: tCash.tabs.history });
+    fireEvent.mouseDown(historyTab, { button: 0 });
+    fireEvent.click(historyTab);
+
+    await waitFor(() => expect(listCashShiftsAction).toHaveBeenCalled());
+    expect(listCashShiftsAction.mock.calls[0][0]).toMatchObject({ storeId: 'store-1', page: 1 });
+    await waitFor(() => expect(view.getByText(tCash.history.empty)).toBeTruthy());
+  });
+});
+
+describe('stage 13: the card of shifts open for more than 24 h', () => {
+  it('a supervisor sees each stale shift with register, branch and cashier', async () => {
+    const view = await renderScreen({ canSupervise: true, staleShifts: STALE });
+    expect(view.getByText(tCash.staleShifts.title)).toBeTruthy();
+    expect(view.getByText('Caja 3 · Norte')).toBeTruthy();
+    expect(view.getByText(/^Beto · desde/)).toBeTruthy();
+    // Without a name: "Cajero no disponible"
+    expect(view.getByText(new RegExp(`^${tCash.staleShifts.unknownCashier} · desde`))).toBeTruthy();
+    expect(view.getByText('2 turnos')).toBeTruthy();
+  });
+
+  it('nothing when there are none', async () => {
+    const view = await renderScreen({ canSupervise: true, staleShifts: [] });
+    expect(view.queryByText(tCash.staleShifts.title)).toBeNull();
+  });
+
+  it('whoever does not supervise never sees it, even if the list came', async () => {
+    const view = await renderScreen({ canSupervise: false, canConfigure: true, staleShifts: STALE });
+    expect(view.queryByText(tCash.staleShifts.title)).toBeNull();
+    expect(view.queryByText('Caja 3 · Norte')).toBeNull();
+  });
+
+  it('"Cerrar turno" on the card opens the foreign close for that shift', async () => {
+    const view = await renderScreen({ canSupervise: true, staleShifts: STALE });
+    fireEvent.click(view.getByRole('button', { name: 'Cerrar el turno de Caja 3' }));
+
+    await waitFor(() => expect(view.getByText(tCash.closeShiftDialog.loading)).toBeTruthy());
+    expect(getCashShiftForCloseAction).toHaveBeenCalledWith('stale-1');
+  });
+});
+
+describe('stage 13: "Ver turno" and "Cerrar turno" on a register in use', () => {
+  it('a supervisor gets the detail link and "Cerrar turno" on a register in use', async () => {
+    const onCloseShift = mock((target: CashRegisterScreenRow) => {
+      void target;
+    });
+    const view = await renderRow(IN_USE, true, onCloseShift);
+
+    const link = view.getByRole('link', { name: 'Ver el turno abierto en Caja principal' }) as HTMLAnchorElement;
+    expect(link.getAttribute('href')?.endsWith('/stores/tienda/operations/cash-registers/shifts/shift-1')).toBe(true);
+
+    fireEvent.click(view.getByRole('button', { name: 'Cerrar el turno abierto en Caja principal' }));
+    expect(onCloseShift).toHaveBeenCalledTimes(1);
+    expect(onCloseShift.mock.calls[0][0].openShift?.id).toBe('shift-1');
+  });
+
+  it('whoever does not supervise sees neither on a register in use', async () => {
+    const view = await renderRow(IN_USE, false);
+    expect(view.queryByRole('link', { name: 'Ver el turno abierto en Caja principal' })).toBeNull();
+    expect(view.queryByRole('button', { name: 'Cerrar el turno abierto en Caja principal' })).toBeNull();
+  });
+
+  it('a free register has neither, also for a supervisor', async () => {
+    const view = await renderRow(register(), true);
+    expect(view.queryByRole('link', { name: 'Ver el turno abierto en Caja principal' })).toBeNull();
+    expect(view.queryByRole('button', { name: 'Cerrar el turno abierto en Caja principal' })).toBeNull();
+  });
+
+  it('from the screen, "Cerrar turno" on the row opens the foreign close for that shift', async () => {
+    const view = await renderScreen({ canSupervise: true, registers: [IN_USE] });
+    fireEvent.click(view.getByRole('button', { name: 'Cerrar el turno abierto en Caja principal' }));
+
+    await waitFor(() => expect(view.getByText(tCash.closeShiftDialog.loading)).toBeTruthy());
+    expect(getCashShiftForCloseAction).toHaveBeenCalledWith('shift-1');
   });
 });

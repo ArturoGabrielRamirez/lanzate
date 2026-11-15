@@ -1,0 +1,186 @@
+'use client';
+
+import { History } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { useEffect, useRef, useState, useTransition } from 'react';
+
+import { listCashShiftsAction } from '@/features/cash-registers/actions/list-cash-shifts.action';
+import { CashShiftHistoryColumnHeader } from '@/features/cash-registers/components/admin/cash-shift-history-column-header';
+import { CashShiftHistoryRow } from '@/features/cash-registers/components/admin/cash-shift-history-row';
+import {
+  CASH_SHIFT_HISTORY_ROW_GRID_CLASSNAME,
+  CASH_SHIFT_HISTORY_SKELETON_ROWS,
+} from '@/features/cash-registers/constants/cash-registers-table.constants';
+import { CASH_SHIFT_HISTORY_PAGE_SIZE } from '@/features/cash-registers/constants/cash-registers.constants';
+import type {
+  CashShiftHistoryPage,
+  CashShiftsHistoryProps,
+  ListCashShiftsFilters,
+} from '@/features/cash-registers/types/cash-registers.types';
+import { Button } from '@/features/global/components/button/button';
+import { EmptyState } from '@/features/global/components/empty-state/empty-state';
+import { ErrorState } from '@/features/global/components/error-state/error-state';
+import { IndustrialTableShell } from '@/features/global/components/industrial-table';
+import { ListSkeleton } from '@/features/global/components/list-skeleton/list-skeleton';
+import { OptionSelect } from '@/features/global/components/option-select/option-select';
+import { ListPagination } from '@/features/global/components/pagination/list-pagination';
+import { Typography } from '@/features/global/components/typography/typography/typography';
+import { Input } from '@/features/shadcn/components/ui/input';
+
+/** The "all" option of each select filter. */
+const ALL = '';
+
+const EMPTY_FILTERS: Required<ListCashShiftsFilters> = {
+  branchId: ALL,
+  registerId: ALL,
+  cashierUserId: ALL,
+  from: ALL,
+  to: ALL,
+};
+
+/**
+ * Cash Shifts History (stage 13, spec §6.3)
+ *
+ * "Historial de turnos" of the cash-registers screen, for the owner and
+ * supervisors: the store's closed shifts, newest close first, filtered by
+ * branch, register, cashier and closing days (Argentine days). Each row links
+ * to the shift detail.
+ *
+ * Reads with `listCashShiftsAction` on every filter or page change; an answer
+ * that arrives after a newer request is dropped, and a failed request (also a
+ * rejected one, without network) shows an `ErrorState` with "Reintentar"
+ * instead of breaking the screen. The registers to filter by are the active
+ * ones of the screen, narrowed to the chosen branch.
+ */
+export function CashShiftsHistory({ storeId, subdomain, branches, registers, cashiers }: CashShiftsHistoryProps) {
+  const t = useTranslations('store.cashRegisters.history');
+  const [filters, setFilters] = useState<Required<ListCashShiftsFilters>>(EMPTY_FILTERS);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(CASH_SHIFT_HISTORY_PAGE_SIZE);
+  const [result, setResult] = useState<CashShiftHistoryPage | null>(null);
+  const [hasError, setHasError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
+  const [isPending, startTransition] = useTransition();
+  const requestRef = useRef(0);
+
+  useEffect(() => {
+    const requestId = ++requestRef.current;
+    startTransition(async () => {
+      const response = await listCashShiftsAction({ storeId, ...filters, page, pageSize }).catch(() => null);
+      if (requestId !== requestRef.current) return;
+      if (!response || response.hasError || !response.payload) {
+        setHasError(true);
+        return;
+      }
+      setHasError(false);
+      setResult(response.payload);
+    });
+  }, [storeId, filters, page, pageSize, reloadKey]);
+
+  function updateFilter(patch: Partial<ListCashShiftsFilters>) {
+    setFilters((prev) => ({ ...prev, ...patch }));
+    setPage(1);
+  }
+
+  const branchOptions = [
+    { value: ALL, label: t('filters.allBranches') },
+    ...branches.map((branch) => ({ value: branch.id, label: branch.name })),
+  ];
+  const registerOptions = [
+    { value: ALL, label: t('filters.allRegisters') },
+    ...registers
+      .filter((register) => !filters.branchId || register.branchId === filters.branchId)
+      .map((register) => ({ value: register.id, label: register.name })),
+  ];
+  const cashierOptions = [
+    { value: ALL, label: t('filters.allCashiers') },
+    ...cashiers.map((cashier) => ({ value: cashier.userId, label: cashier.name ?? t('unknownCashier') })),
+  ];
+
+  const hasFilters = Object.values(filters).some((value) => value !== ALL);
+  const isFirstLoad = result === null && !hasError;
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-end">
+        <OptionSelect
+          value={filters.branchId ?? ALL}
+          // A register of another branch would leave the list empty: drop it
+          onChange={(value) => updateFilter({ branchId: value, registerId: ALL })}
+          options={branchOptions}
+        />
+        <OptionSelect value={filters.registerId ?? ALL} onChange={(value) => updateFilter({ registerId: value })} options={registerOptions} />
+        <OptionSelect value={filters.cashierUserId ?? ALL} onChange={(value) => updateFilter({ cashierUserId: value })} options={cashierOptions} />
+        <div className="flex flex-col gap-1.5">
+          <Typography as="div" variant="eyebrow-sm" weight="bold" className="tracking-widest text-muted-foreground/80">
+            {t('filters.from')}
+          </Typography>
+          <Input
+            type="date"
+            value={filters.from ?? ALL}
+            max={filters.to || undefined}
+            onChange={(event) => updateFilter({ from: event.target.value })}
+            aria-label={t('filters.from')}
+            className="h-9 rounded-[4px] bg-card px-3 text-[11px]"
+          />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Typography as="div" variant="eyebrow-sm" weight="bold" className="tracking-widest text-muted-foreground/80">
+            {t('filters.to')}
+          </Typography>
+          <Input
+            type="date"
+            value={filters.to ?? ALL}
+            min={filters.from || undefined}
+            onChange={(event) => updateFilter({ to: event.target.value })}
+            aria-label={t('filters.to')}
+            className="h-9 rounded-[4px] bg-card px-3 text-[11px]"
+          />
+        </div>
+        {hasFilters && (
+          <Button variant="ghost" size="sm" onClick={() => updateFilter(EMPTY_FILTERS)}>
+            {t('filters.clear')}
+          </Button>
+        )}
+      </div>
+
+      {hasError ? (
+        <ErrorState title={t('loadError')} onRetry={() => setReloadKey((key) => key + 1)} />
+      ) : isFirstLoad ? (
+        <ListSkeleton
+          header={<CashShiftHistoryColumnHeader />}
+          rows={CASH_SHIFT_HISTORY_SKELETON_ROWS}
+          gridClassName={CASH_SHIFT_HISTORY_ROW_GRID_CLASSNAME}
+          columns={6}
+          actionButtons={1}
+          middleCells={['md:flex', 'xl:flex', 'xl:flex', 'md:flex']}
+          pagination={<ListPagination currentPage={1} pageSize={pageSize} totalItems={0} isLoading />}
+        />
+      ) : result && result.rows.length === 0 ? (
+        <EmptyState icon={<History className="h-4 w-4" />} title={hasFilters ? t('emptyFiltered') : t('empty')} />
+      ) : result ? (
+        <div className="flex flex-col gap-6">
+          <IndustrialTableShell>
+            <CashShiftHistoryColumnHeader />
+            <div className="flex flex-col divide-y divide-border" aria-busy={isPending}>
+              {result.rows.map((row) => (
+                <CashShiftHistoryRow key={row.id} row={row} subdomain={subdomain} />
+              ))}
+            </div>
+          </IndustrialTableShell>
+          <ListPagination
+            currentPage={page}
+            pageSize={pageSize}
+            totalItems={result.total}
+            isPending={isPending}
+            onPageChange={setPage}
+            onPageSizeChange={(size) => {
+              setPageSize(Number(size));
+              setPage(1);
+            }}
+          />
+        </div>
+      ) : null}
+    </div>
+  );
+}

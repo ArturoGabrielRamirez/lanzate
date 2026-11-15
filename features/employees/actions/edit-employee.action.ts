@@ -3,7 +3,10 @@
 import { revalidatePath } from 'next/cache';
 
 import { requireAuth } from '@/features/auth/utils';
-import { CASH_REGISTERS_SCREEN_ROUTE_PATTERN } from '@/features/cash-registers/constants/cash-registers-routes.constants';
+import {
+  CASH_REGISTERS_SCREEN_ROUTE_PATTERN,
+  CASH_SHIFT_DETAIL_ROUTE_PATTERN,
+} from '@/features/cash-registers/constants/cash-registers-routes.constants';
 import { getStoreEmployeeByIdData } from '@/features/employees/data/get-store-employee-by-id.data';
 import { editEmployeeSchema } from '@/features/employees/schemas/employee.schema';
 import { editEmployeeService } from '@/features/employees/services/employee-management.service';
@@ -51,6 +54,8 @@ export async function editEmployeeAction(
 
     revalidatePath(`/stores/${subdomain}/operations/employees`);
     revalidatePath(CASH_REGISTERS_SCREEN_ROUTE_PATTERN, 'page');
+    // Stage 13: closing a shift (counted or not) changes its detail
+    revalidatePath(CASH_SHIFT_DETAIL_ROUTE_PATTERN, 'page');
 
     return formatSuccess('success.employees.updated', updated);
   });
