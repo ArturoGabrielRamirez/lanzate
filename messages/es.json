@@ -855,7 +855,14 @@
       "shiftClosedPaymentLocked": "Este pago es de un turno ya cerrado. Solo el dueño o un supervisor puede cambiarlo.",
       "adjustmentReasonRequired": "Contá el motivo del cambio: el turno ya está cerrado.",
       "refundCashSourceRequired": "Elegí de dónde sale el dinero: de la caja o fuera de la caja.",
-      "shiftNotClosed": "Solo se puede corregir el conteo de un turno cerrado."
+      "shiftNotClosed": "Solo se puede corregir el conteo de un turno cerrado.",
+      "storeExpenseCategoryInvalid": "Elegí una categoría de gasto válida.",
+      "storeExpenseDateInvalid": "Elegí una fecha válida.",
+      "storeExpenseDateFuture": "La fecha del gasto no puede ser posterior a hoy.",
+      "storeExpenseReceiptInvalid": "La foto del comprobante no es de esta tienda. Subila de nuevo.",
+      "storeExpenseDescriptionTooLong": "La descripción no puede superar los 1000 caracteres.",
+      "storeExpenseNotFound": "No se encontró el gasto.",
+      "storeExpenseAlreadyVoided": "Este gasto ya está anulado."
     },
     "store": {
       "limitReached": {
@@ -1117,7 +1124,9 @@
       "cashContributed": "Efectivo aportado",
       "refundCashChecked": "Control de efectivo listo",
       "shiftsFetched": "Turnos obtenidos",
-      "countCorrected": "Conteo corregido"
+      "countCorrected": "Conteo corregido",
+      "storeExpenseCreated": "Gasto registrado",
+      "storeExpenseVoided": "Gasto anulado"
     },
     "store": {
       "created": "Tienda creada exitosamente",
@@ -3590,7 +3599,42 @@
           "total": "Total",
           "empty": "No hubo gastos fuera de caja en este período.",
           "hiddenByScope": "Los gastos fuera de caja no son de ninguna caja ni cajero: se ven sin esos filtros.",
-          "count": "{count, plural, one {# gasto} other {# gastos}}"
+          "count": "{count, plural, one {# gasto} other {# gastos}}",
+          "newButton": "Nuevo gasto",
+          "listTitle": "Detalle de gastos fuera de caja",
+          "wholeStore": "Toda la tienda",
+          "receipt": "Ver comprobante",
+          "receiptAlt": "Comprobante del gasto: {reason}",
+          "voided": "Anulado",
+          "voidReason": "Motivo de la anulación: {reason}",
+          "void": "Anular",
+          "voidAria": "Anular el gasto {reason}",
+          "dialog": {
+            "title": "Nuevo gasto fuera de caja",
+            "description": "Un gasto que se pagó sin sacar plata de ninguna caja, como el alquiler por transferencia. Entra en el resultado según su categoría.",
+            "branchLabel": "Sucursal",
+            "categoryLabel": "Categoría",
+            "categoryPlaceholder": "Elegí una categoría",
+            "amountLabel": "Monto",
+            "spentAtLabel": "Fecha del gasto",
+            "spentAtDescription": "El día en que cuenta en el balance.",
+            "reasonLabel": "Motivo",
+            "reasonPlaceholder": "Ej: alquiler de noviembre",
+            "descriptionLabel": "Descripción (opcional)",
+            "descriptionPlaceholder": "Más detalle, si hace falta",
+            "receiptLabel": "Foto del comprobante (opcional)",
+            "receiptUploading": "Esperá a que termine de subirse la foto.",
+            "submit": "Registrar gasto",
+            "done": "Gasto registrado"
+          },
+          "voidDialog": {
+            "title": "Anular gasto",
+            "description": "{category} por {amount}. Deja de restar en el resultado y queda en la lista como anulado.",
+            "reasonLabel": "Motivo",
+            "reasonPlaceholder": "¿Por qué se anula?",
+            "submit": "Anular gasto",
+            "done": "Gasto anulado"
+          }
         },
         "result": {
           "title": "Resultado",
@@ -7799,7 +7843,9 @@
       "CASH_REGISTER_ARCHIVED": "Caja archivada",
       "CASH_REGISTER_WITHDRAWAL": "Efectivo retirado de la caja",
       "CASH_REGISTER_CONTRIBUTION": "Efectivo aportado a la caja",
-      "CASH_SHIFT_COUNT_CORRECTED": "Conteo de turno de caja corregido"
+      "CASH_SHIFT_COUNT_CORRECTED": "Conteo de turno de caja corregido",
+      "STORE_EXPENSE_CREATED": "Gasto fuera de caja registrado",
+      "STORE_EXPENSE_VOIDED": "Gasto fuera de caja anulado"
     },
     "details": {
       "orderCreatedViaPos": "Orden creada desde el POS",
@@ -7890,7 +7936,8 @@
       "ORDER": "Orden",
       "EMPLOYEE": "Empleado",
       "CASH_SHIFT": "Turno de caja",
-      "CASH_REGISTER": "Caja"
+      "CASH_REGISTER": "Caja",
+      "STORE_EXPENSE": "Gasto fuera de caja"
     }
   },
   "product": {

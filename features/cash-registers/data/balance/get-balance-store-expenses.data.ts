@@ -7,8 +7,7 @@ import { prisma } from '@/lib/prisma';
  * The store's off-drawer expenses of the period that were not voided (spec
  * §4.14 "gastos fuera de caja", §4.15), by `spentAt` (the day it counts in).
  * With a branch filter, only that branch's expenses: one of the whole store
- * (`branchId` null) belongs to no branch. The table stays empty until stage 18
- * writes it.
+ * (`branchId` null) belongs to no branch.
  *
  * Read-only, no lock.
  */

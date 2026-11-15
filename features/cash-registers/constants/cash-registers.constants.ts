@@ -88,6 +88,23 @@ export const RECORDABLE_MOVEMENT_CATEGORIES_BY_TYPE: CashMovementCategoriesByTyp
   INCOME: CASH_MOVEMENT_CATEGORIES_BY_TYPE.INCOME,
 };
 
+/**
+ * What an off-drawer expense can be (spec §4.15, stage 18): the expense
+ * categories but CLOSING_WITHDRAWAL, the same list the POS movement dialog
+ * offers for an expense.
+ */
+export const STORE_EXPENSE_CATEGORIES: readonly CashMovementCategory[] = RECORDABLE_MOVEMENT_CATEGORIES_BY_TYPE.EXPENSE;
+
+/** Longest description of an off-drawer expense (stage 18); the reason keeps the 500 of a movement. */
+export const STORE_EXPENSE_DESCRIPTION_MAX_LENGTH = 1000;
+
+/**
+ * The "Toda la tienda" option of the new-expense dialog's branch field (stage
+ * 18): a select item can't have an empty value, so the dialog uses this one
+ * and sends `branchId: null` to the action, which never sees it.
+ */
+export const STORE_EXPENSE_WHOLE_STORE_VALUE = '__whole_store__';
+
 /** The categories that ask for the supplier's name (spec §4.7). */
 export const SUPPLIER_MOVEMENT_CATEGORIES: readonly CashMovementCategory[] = ['SUPPLIER_PAYMENT', 'SUPPLIER_REFUND'];
 

@@ -1,3 +1,4 @@
+import type { MediaItem } from '@/features/global/types/media.types';
 import type { OfflineSaleWarning } from '@/features/sales/types/pos-order-rules.types';
 import type { PosBranchesStatus } from '@/features/sales/types/pos.types';
 
@@ -1727,6 +1728,12 @@ export interface BalanceReport {
   hasCashScope: boolean;
   /** Nothing at all in the period */
   isEmpty: boolean;
+  /**
+   * Stage 18: every off-drawer expense of the period and branch filter, one by
+   * one and voided ones included, for the list with the photo and "Anular".
+   * The totals above only count the ones not voided.
+   */
+  storeExpenseItems: BalanceStoreExpenseItem[];
 }
 
 export type BalanceView = 'flow' | 'result';
@@ -1745,6 +1752,8 @@ export interface BalanceFilterOptions {
 export interface BalancePageContentProps extends BalanceFilterOptions {
   report: BalanceReport;
   subdomain: string;
+  /** Stage 18: the new-expense dialog's action and the receipt photo's folder (`entityId`) */
+  storeId: string;
 }
 
 export interface BalanceFiltersBarProps extends BalanceFilterOptions {
@@ -1840,4 +1849,103 @@ export interface BalanceCsvLabels extends BalanceLabelFunctions {
     note: string;
   };
   total: string;
+}
+
+// --- Stage 18: off-drawer expenses (spec §4.15) ---
+
+/** `createStoreExpenseService`'s input, already validated (`createStoreExpenseSchema`). */
+export interface CreateStoreExpenseInput {
+  storeId: string;
+  /** null: the whole store */
+  branchId: string | null;
+  category: CashMovementCategory;
+  amount: number;
+  reason: string;
+  description: string | null;
+  receiptUrl: string | null;
+  /** The Argentine day it counts in, `YYYY-MM-DD` */
+  spentAt: string;
+}
+
+/** What `createStoreExpenseData` writes; the caller already holds the locks. */
+export interface CreateStoreExpenseDataInput extends Omit<CreateStoreExpenseInput, 'spentAt'> {
+  /** The first instant of the Argentine day */
+  spentAt: Date;
+  createdByUserId: string;
+}
+
+export interface VoidStoreExpenseInput {
+  expenseId: string;
+  storeId: string;
+  reason: string;
+}
+
+/** One off-drawer expense, amounts as numbers. */
+export interface StoreExpenseRow {
+  id: string;
+  storeId: string;
+  branchId: string | null;
+  category: CashMovementCategory;
+  amount: number;
+  reason: string;
+  description: string | null;
+  receiptUrl: string | null;
+  spentAt: Date;
+  createdByUserId: string;
+  voidedAt: Date | null;
+  voidedByUserId: string | null;
+  voidReason: string | null;
+  createdAt: Date;
+}
+
+/** One off-drawer expense of the balance's list (stage 18), voided ones included. */
+export interface BalanceStoreExpenseItem {
+  id: string;
+  category: CashMovementCategory;
+  amount: number;
+  reason: string;
+  description: string | null;
+  receiptUrl: string | null;
+  /** The Argentine day it counts in, `YYYY-MM-DD` */
+  spentDay: string;
+  branchId: string | null;
+  /** null: the whole store */
+  branchName: string | null;
+  voidedAt: Date | null;
+  voidReason: string | null;
+}
+
+export interface StoreExpenseDialogProps {
+  storeId: string;
+  /** The store's active branches; the dialog adds "Toda la tienda" */
+  branches: { id: string; name: string }[];
+  onOpenChange: (open: boolean) => void;
+  onDone: () => void;
+}
+
+export interface StoreExpenseFormValues {
+  /** A branch id, or `STORE_EXPENSE_WHOLE_STORE_VALUE` */
+  branchId: string;
+  category: string;
+  amount: number | null;
+  spentAt: string;
+  reason: string;
+  description: string;
+  /** The `MediaField` value: at most one photo */
+  receipt: MediaItem[];
+}
+
+export interface StoreExpenseListProps {
+  items: BalanceStoreExpenseItem[];
+  onVoid: (item: BalanceStoreExpenseItem) => void;
+}
+
+export interface VoidStoreExpenseDialogProps {
+  expense: BalanceStoreExpenseItem;
+  onOpenChange: (open: boolean) => void;
+  onDone: () => void;
+}
+
+export interface VoidStoreExpenseFormValues {
+  reason: string;
 }

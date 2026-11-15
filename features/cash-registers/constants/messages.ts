@@ -102,6 +102,19 @@ export const CASH_REGISTERS_ERROR_MESSAGES = {
   REFUND_CASH_SOURCE_REQUIRED: 'errors.cashRegisters.refundCashSourceRequired',
   /** Correcting the count of a shift that isn't `CLOSED` (spec §4.6, stage 13). */
   SHIFT_NOT_CLOSED: 'errors.cashRegisters.shiftNotClosed',
+  /** An off-drawer expense with an income category or `CLOSING_WITHDRAWAL` (spec §4.15, stage 18). */
+  STORE_EXPENSE_CATEGORY_INVALID: 'errors.cashRegisters.storeExpenseCategoryInvalid',
+  /** An off-drawer expense's `spentAt` that isn't a `YYYY-MM-DD` day of the calendar (stage 18). */
+  STORE_EXPENSE_DATE_INVALID: 'errors.cashRegisters.storeExpenseDateInvalid',
+  /** An off-drawer expense dated after today in Argentina (stage 18, Horacio 2026-11-15). */
+  STORE_EXPENSE_DATE_FUTURE: 'errors.cashRegisters.storeExpenseDateFuture',
+  /** The receipt URL isn't a file of the `receipts` bucket in this store's folder (stage 18). */
+  STORE_EXPENSE_RECEIPT_INVALID: 'errors.cashRegisters.storeExpenseReceiptInvalid',
+  STORE_EXPENSE_DESCRIPTION_TOO_LONG: 'errors.cashRegisters.storeExpenseDescriptionTooLong',
+  /** No off-drawer expense with this id in this store (stage 18). */
+  STORE_EXPENSE_NOT_FOUND: 'errors.cashRegisters.storeExpenseNotFound',
+  /** Voiding an off-drawer expense that is already void (spec §4.15). */
+  STORE_EXPENSE_ALREADY_VOIDED: 'errors.cashRegisters.storeExpenseAlreadyVoided',
 } as const;
 
 export const CASH_REGISTERS_SUCCESS_MESSAGES = {
@@ -122,4 +135,6 @@ export const CASH_REGISTERS_SUCCESS_MESSAGES = {
   REFUND_CASH_CHECKED: 'success.cashRegisters.refundCashChecked',
   SHIFTS_FETCHED: 'success.cashRegisters.shiftsFetched',
   COUNT_CORRECTED: 'success.cashRegisters.countCorrected',
+  STORE_EXPENSE_CREATED: 'success.cashRegisters.storeExpenseCreated',
+  STORE_EXPENSE_VOIDED: 'success.cashRegisters.storeExpenseVoided',
 } as const;

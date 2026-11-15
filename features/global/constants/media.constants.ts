@@ -98,6 +98,9 @@ export const CHECKERBOARD_BG_STYLE = {
  *   folder that is not a store (the store creation form uploads before the store exists) is allowed.
  * - `unchecked`: the entityId is not an id that can be tied to the person (payment QR folders
  *   are named after the payment method), so only the sign-in is required.
+ *
+ * Receipts are the photos of the off-drawer expenses (cash registers, spec §4.15): their folder is
+ * the store id, so they need access to the store, like product files.
  */
 export const MEDIA_OWNERSHIP_RULES = {
   'user-avatar': 'user',
@@ -106,6 +109,6 @@ export const MEDIA_OWNERSHIP_RULES = {
   'product-video': 'store',
   'store-logo': 'store-owner',
   'store-banner': 'store-owner',
-  'receipt': 'unchecked',
+  'receipt': 'store',
   'payment-qr': 'unchecked',
 } as const;

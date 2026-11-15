@@ -851,7 +851,14 @@
       "shiftClosedPaymentLocked": "This payment belongs to a closed shift. Only the owner or a supervisor can change it.",
       "adjustmentReasonRequired": "Enter the reason for the change: the shift is already closed.",
       "refundCashSourceRequired": "Choose where the money comes from: the register or outside the register.",
-      "shiftNotClosed": "Only a closed shift's count can be corrected."
+      "shiftNotClosed": "Only a closed shift's count can be corrected.",
+      "storeExpenseCategoryInvalid": "Choose a valid expense category.",
+      "storeExpenseDateInvalid": "Choose a valid date.",
+      "storeExpenseDateFuture": "The expense date can't be later than today.",
+      "storeExpenseReceiptInvalid": "The receipt photo doesn't belong to this store. Upload it again.",
+      "storeExpenseDescriptionTooLong": "The description can't be longer than 1000 characters.",
+      "storeExpenseNotFound": "Expense not found.",
+      "storeExpenseAlreadyVoided": "This expense is already void."
     },
     "store": {
       "limitReached": {
@@ -1113,7 +1120,9 @@
       "cashContributed": "Cash contributed",
       "refundCashChecked": "Cash check done",
       "shiftsFetched": "Shifts fetched",
-      "countCorrected": "Count corrected"
+      "countCorrected": "Count corrected",
+      "storeExpenseCreated": "Expense recorded",
+      "storeExpenseVoided": "Expense voided"
     },
     "store": {
       "created": "Store created successfully",
@@ -3581,7 +3590,42 @@
           "total": "Total",
           "empty": "There were no off-register expenses in this period.",
           "hiddenByScope": "Off-register expenses belong to no register or cashier: they show without those filters.",
-          "count": "{count, plural, one {# expense} other {# expenses}}"
+          "count": "{count, plural, one {# expense} other {# expenses}}",
+          "newButton": "New expense",
+          "listTitle": "Off-register expenses in detail",
+          "wholeStore": "Whole store",
+          "receipt": "View receipt",
+          "receiptAlt": "Expense receipt: {reason}",
+          "voided": "Void",
+          "voidReason": "Void reason: {reason}",
+          "void": "Void",
+          "voidAria": "Void the expense {reason}",
+          "dialog": {
+            "title": "New off-register expense",
+            "description": "An expense paid without taking money from any register, like rent paid by bank transfer. It counts in the result according to its category.",
+            "branchLabel": "Branch",
+            "categoryLabel": "Category",
+            "categoryPlaceholder": "Choose a category",
+            "amountLabel": "Amount",
+            "spentAtLabel": "Expense date",
+            "spentAtDescription": "The day it counts in the balance.",
+            "reasonLabel": "Reason",
+            "reasonPlaceholder": "E.g.: November rent",
+            "descriptionLabel": "Description (optional)",
+            "descriptionPlaceholder": "More detail, if needed",
+            "receiptLabel": "Receipt photo (optional)",
+            "receiptUploading": "Wait for the photo to finish uploading.",
+            "submit": "Record expense",
+            "done": "Expense recorded"
+          },
+          "voidDialog": {
+            "title": "Void expense",
+            "description": "{category} for {amount}. It stops subtracting in the result and stays in the list as void.",
+            "reasonLabel": "Reason",
+            "reasonPlaceholder": "Why is it voided?",
+            "submit": "Void expense",
+            "done": "Expense voided"
+          }
         },
         "result": {
           "title": "Result",
@@ -7793,7 +7837,9 @@
       "CASH_REGISTER_ARCHIVED": "Cash register archived",
       "CASH_REGISTER_WITHDRAWAL": "Cash withdrawn from the register",
       "CASH_REGISTER_CONTRIBUTION": "Cash added to the register",
-      "CASH_SHIFT_COUNT_CORRECTED": "Cash shift count corrected"
+      "CASH_SHIFT_COUNT_CORRECTED": "Cash shift count corrected",
+      "STORE_EXPENSE_CREATED": "Off-register expense recorded",
+      "STORE_EXPENSE_VOIDED": "Off-register expense voided"
     },
     "details": {
       "orderCreatedViaPos": "Order created via POS",
@@ -7884,7 +7930,8 @@
       "ORDER": "Order",
       "EMPLOYEE": "Employee",
       "CASH_SHIFT": "Cash shift",
-      "CASH_REGISTER": "Cash register"
+      "CASH_REGISTER": "Cash register",
+      "STORE_EXPENSE": "Off-register expense"
     }
   },
   "product": {
