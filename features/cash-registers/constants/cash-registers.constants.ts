@@ -1,4 +1,6 @@
 import type {
+  BalancePaymentGroup,
+  BalanceRefundMedium,
   CashAlertKind,
   CashMovementCategoriesByType,
   ResultCategoryTreatment,
@@ -59,6 +61,29 @@ export const CASH_SHIFT_HISTORY_PAGE_SIZE = 20;
 
 /** Largest page the history action accepts: the paginator's biggest option (`PAGE_SIZE_OPTIONS`). */
 export const CASH_SHIFT_HISTORY_MAX_PAGE_SIZE = 100;
+
+/** Argentine days the balance shows when the URL brings none (stage 17): the last week, today included. */
+export const BALANCE_DEFAULT_RANGE_DAYS = 7;
+
+/**
+ * Longest balance period, in Argentine days, both ends included (stage 17):
+ * the balance reads its rows one by one, so a longer range moves `from`
+ * forward and the screen says so.
+ */
+export const BALANCE_MAX_RANGE_DAYS = 366;
+
+/** The balance's payment groups, in the order they are shown (spec §4.14): shifts, no shift, online. */
+export const BALANCE_PAYMENT_GROUPS: readonly BalancePaymentGroup[] = ['REGISTER', 'NO_REGISTER', 'ONLINE'];
+
+/** The field of a `BalanceCollectedDay` that holds each group's amount. */
+export const BALANCE_DAY_FIELD: Readonly<Record<BalancePaymentGroup, 'register' | 'noRegister' | 'online'>> = {
+  REGISTER: 'register',
+  NO_REGISTER: 'noRegister',
+  ONLINE: 'online',
+};
+
+/** The balance's refund mediums, in the order they are shown (spec §4.14). */
+export const BALANCE_REFUND_MEDIUMS: readonly BalanceRefundMedium[] = ['DRAWER', 'OUTSIDE', 'MERCADOPAGO', 'UNKNOWN'];
 
 /**
  * Movement categories per type (requirements §8). CLOSING_WITHDRAWAL is only

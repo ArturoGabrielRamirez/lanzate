@@ -17,6 +17,48 @@ Formato de cada entrada:
 
 ---
 
+## 2026-11-15 · etapa 17 · menor · `features/cash-registers/utils/build-balance-csv.ts:82-84`
+
+**Qué:** una fila de diferencias con todos sus turnos sin conteo sale en el CSV con `0,00` en "Diferencia al cierre" y "Diferencia explicada"; la pantalla muestra "—" (hallazgo 4 de la revisión 1). Para el contador, `0,00` se lee como un cierre perfecto.
+**Por qué no bloquea / qué se decidió:** la cantidad de turnos va al lado y el caso es raro (cerrar sin conteo). Propuesta: escribir una celda vacía cuando `uncountedShifts === shiftsCount`, como la pantalla. Una línea.
+**Estado:** resuelto en la corrección de los tests vuelta 1 de la etapa 17 (2026-11-15, `reviews/stage-17-tests-1.md`, hallazgo 2): `buildBalanceCsv` deja vacías "Diferencia al cierre" y "Diferencia explicada" cuando todos los turnos de la fila son sin conteo; los ajustes posteriores se siguen escribiendo, como en la pantalla.
+**Fuente:** reviews/stage-17-code-review-2.md, hallazgo 1.
+
+## 2026-11-15 · etapa 17 · menor · `features/cash-registers/utils/summarize-balance-flow.ts:184-186`
+
+**Qué:** un turno cerrado sin conteo y corregido después tiene `closingDifference = null` pero `explainedDifference` con valor: no cuenta como "sin conteo" y suma 0 a "Diferencia al cierre". Si es el único turno de la fila, el balance muestra "$0" en esa columna, mientras el historial (`cash-shift-history-row.tsx:27`) dice "sin conteo".
+**Por qué no bloquea / qué se decidió:** la diferencia explicada, que es la que importa, sale bien. Propuesta: contar aparte los turnos sin conteo al cierre (`closingDifference === null`) y mostrar "—" en esa columna cuando son todos.
+**Estado:** abierto.
+**Fuente:** reviews/stage-17-code-review-2.md, hallazgo 2.
+
+## 2026-11-15 · etapa 17 · menor · `features/cash-registers/data/{get-cash-registers-screen,get-cash-shift-detail,get-cash-shift-receipt,list-stale-cash-shifts}.data.ts`
+
+**Qué:** quedan cuatro copias de la búsqueda de nombres de cajeros (`prisma.user.findMany` → nombre o `null` si está anonimizado) que podrían usar `getCashierNamesData` (`data/get-cashier-names.data.ts`, etapa 17). Hay una quinta en `features/sales/data/get-order-detail.data.ts:122`.
+**Por qué no bloquea / qué se decidió:** son de otras etapas y funcionan igual. Al cambiarlas, revisar si alguna corre dentro de un `tx` (la función nueva usa `prisma` directo).
+**Estado:** abierto.
+**Fuente:** reviews/stage-17-code-review-2.md, hallazgo 3.
+
+## 2026-11-15 · etapa 17 · menor · `features/cash-registers/components/balance/balance-csv-export-button.tsx:28-45`
+
+**Qué:** un filtro con un id que no está entre las opciones sale en el CSV tal cual (el id). Pasa con un id escrito a mano o con una sucursal borrada (`getStoreBranchesData` no trae las borradas, pero los datos del balance sí filtran por ella).
+**Por qué no bloquea / qué se decidió:** no filtra datos de otra tienda (todo filtra por `storeId`) y por la interfaz no se llega. Aceptado así.
+**Estado:** aceptado así.
+**Fuente:** reviews/stage-17-code-review-2.md, hallazgo 4.
+
+## 2026-11-15 · etapa 17 · menor · `features/cash-registers/utils/build-balance-csv.ts:2`, `components/balance/balance-csv-export-button.tsx:11`
+
+**Qué:** el balance arma y baja el CSV con `buildCsvText` y `downloadCsvFile` de `features/product-import` (R-17, zona de Arturo). Si esa parte cambia el delimitador o la codificación para el importador, el CSV del balance cambia sin que nadie lo note.
+**Por qué no bloquea / qué se decidió:** reusar es lo correcto y hoy el formato es el que sirve (`;`, `sep=;`, Windows-1252). Horacio (2026-11-15): no se cambia en la etapa 17. Propuesta para un PR chico, avisándole a Arturo: mover `buildCsvText`, `downloadCsvFile` y `encodeWindows1252` a `features/global/utils/csv/`.
+**Estado:** abierto.
+**Fuente:** reviews/stage-17-code-review-1.md, hallazgo 5.
+
+## 2026-11-15 · etapa 17 · menor · `features/cash-registers/utils/summarize-balance-flow.ts:46`
+
+**Qué:** una devolución `CASH_DRAWER` sin `cashShiftId` (el dueño sin turno, "Queda sin caja", 6.2) se suma a "Efectivo de la caja" aunque no salió de ningún cajón. Con el filtro de caja no aparece; sin filtro se mezcla con las de caja.
+**Por qué no bloquea / qué se decidió:** respeta la lista de medios de 4.14, no es un desvío del plan. Horacio (2026-11-15): no se corrige en la etapa 17. Si hace falta, distinguirlo como "Efectivo, sin caja" (otro medio o una nota con la cantidad).
+**Estado:** aceptado así.
+**Fuente:** reviews/stage-17-code-review-1.md, hallazgo 7.
+
 ## 2026-11-14 · etapa 13 · menor (criterio) · `features/cash-registers/services/get-cash-shift-detail.service.ts`, `components/admin/cash-shift-detail.tsx`
 
 **Qué:** un cajero con cierre ciego que entra por URL al detalle de su turno abierto ve cada pago con su método y su monto, y la apertura: sumando los pagos en efectivo, la apertura y los movimientos reconstruye el esperado que el cierre ciego le esconde (§4.4). El cajón y el widget del POS ya muestran cada venta con su monto (etapa 12), pero acá los pagos vienen separados por método.

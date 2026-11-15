@@ -34,6 +34,13 @@ export const CASH_SHIFT_HISTORY_ROW_GRID_CLASSNAME =
 /** Placeholder rows of the shift history while it loads. */
 export const CASH_SHIFT_HISTORY_SKELETON_ROWS = 5;
 
+/**
+ * Column grid of the balance's differences table (stage 17): the shift group,
+ * then the difference at the close, the later adjustments and the explained
+ * difference. Below md only the first column shows.
+ */
+export const BALANCE_DIFFERENCES_ROW_GRID_CLASSNAME = 'md:grid-cols-[2fr_1fr_1fr_1fr]';
+
 /** Tabs of the cash-registers screen (stage 13): the registers and, for supervisors, the shift history. */
 export const CASH_REGISTERS_SCREEN_TABS = {
   REGISTERS: 'registers',

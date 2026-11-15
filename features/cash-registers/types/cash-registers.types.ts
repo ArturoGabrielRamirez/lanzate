@@ -7,6 +7,7 @@ import type {
   CashRegisterMode,
   CashShiftAdjustmentKind,
   CashShiftCloseKind,
+  OrderChannel,
   OrderPaymentMethod,
   OrderPaymentTxnStatus,
   Prisma,
@@ -1554,4 +1555,360 @@ export interface StaleShiftsHomeCardProps {
   shifts: StaleCashShiftRow[];
   storeId: string;
   subdomain: string;
+}
+
+// --- Stage 17: the balance (spec §4.14) ---
+
+/**
+ * The balance's filters, validated: the first and last Argentine day
+ * (`YYYY-MM-DD`, both included) and the optional branch, register and cashier.
+ */
+export interface BalanceFilters {
+  from: string;
+  to: string;
+  branchId: string | null;
+  registerId: string | null;
+  cashierUserId: string | null;
+  /** The asked period was longer than `BALANCE_MAX_RANGE_DAYS`: `from` was moved forward */
+  rangeCapped: boolean;
+}
+
+/** What every balance data function reads: the filters with the days turned into instants. */
+export interface BalanceDataQuery {
+  storeId: string;
+  /** 00:00:00.000 of the first Argentine day */
+  from: Date;
+  /** 23:59:59.999 of the last Argentine day */
+  to: Date;
+  branchId: string | null;
+  registerId: string | null;
+  cashierUserId: string | null;
+}
+
+/** Where a captured payment came in (spec §4.14): a shift, no shift, or an online payment through Mercado Pago. */
+export type BalancePaymentGroup = 'REGISTER' | 'NO_REGISTER' | 'ONLINE';
+
+/** One captured payment of the period, as `summarizeBalanceFlow` needs it. */
+export interface BalancePaymentRow {
+  method: OrderPaymentMethod;
+  customKey: string | null;
+  methodLabel: string | null;
+  amount: number;
+  paidAt: Date;
+  cashShiftId: string | null;
+  hasMpPaymentId: boolean;
+  channel: OrderChannel;
+}
+
+/** Where a refund's money went out (spec §4.14): the drawer, outside it, Mercado Pago, or unknown (old or "Sin cajas" refunds). */
+export type BalanceRefundMedium = 'DRAWER' | 'OUTSIDE' | 'MERCADOPAGO' | 'UNKNOWN';
+
+/** One succeeded refund of the period. */
+export interface BalanceRefundRow {
+  amount: number;
+  cashSource: RefundCashSource | null;
+  /** It went back through Mercado Pago (it has an MP refund id, or its payment is a verified MP payment) */
+  isMercadoPago: boolean;
+}
+
+/** One movement of the period that was not voided. `shiftId` null: "Retirar efectivo" / "Aportar efectivo" (§4.17). */
+export interface BalanceMovementRow {
+  type: CashMovementType;
+  category: CashMovementCategory;
+  amount: number;
+  registerId: string;
+  shiftId: string | null;
+  /** Who opened the movement's shift; null for a between-shifts movement */
+  cashierUserId: string | null;
+}
+
+/** One shift closed in the period, with what its three numbers need (`computeExplainedDifference`). */
+export interface BalanceShiftDifferenceRow {
+  shiftId: string;
+  closedAt: Date;
+  branchId: string;
+  branchName: string;
+  registerId: string;
+  registerName: string;
+  cashierUserId: string;
+  cashierName: string | null;
+  closingExpectedCash: number | null;
+  closingCountedCash: number | null;
+  /** The latest count correction, if any */
+  correctedCountedCash: number | null;
+  correctionsCount: number;
+  adjustments: { method: OrderPaymentMethod; amount: number }[];
+}
+
+/** One off-drawer expense of the period that was not voided (stage 18 writes them). */
+export interface BalanceStoreExpenseRow {
+  category: CashMovementCategory;
+  amount: number;
+}
+
+/**
+ * The sales side of the "resultado" (S10): the completed orders created in the
+ * period, their refunds, and the cost of what was sold minus what went back to stock.
+ */
+export interface BalanceSalesAndCosts {
+  /** Σ order total */
+  salesGross: number;
+  /** Σ order tax */
+  salesTax: number;
+  /** Σ succeeded refunds of those orders */
+  refundsGross: number;
+  /** The tax part of those refunds, proportional to each order's tax */
+  refundsTax: number;
+  /** Σ quantity × cost snapshot of the sold lines */
+  soldCost: number;
+  /** Σ quantity × cost snapshot of the refunded units sent back to stock */
+  restockedCost: number;
+  /** Some sold line had no real cost (estimated from the price, or none at all) */
+  hasEstimatedCosts: boolean;
+}
+
+/** A register of the store for the balance's filter, archived ones included (they have history). */
+export interface BalanceRegisterOption {
+  id: string;
+  name: string;
+  branchId: string;
+  archived: boolean;
+}
+
+/** Collected per method and group. */
+export interface BalanceCollectedLine {
+  group: BalancePaymentGroup;
+  method: OrderPaymentMethod;
+  customKey: string | null;
+  methodLabel: string | null;
+  amount: number;
+  count: number;
+}
+
+/** Collected on one Argentine day, per group. */
+export interface BalanceCollectedDay {
+  day: string;
+  register: number;
+  noRegister: number;
+  online: number;
+  total: number;
+}
+
+export interface BalanceRefundLine {
+  medium: BalanceRefundMedium;
+  amount: number;
+  count: number;
+}
+
+export interface BalanceMovementLine {
+  type: CashMovementType;
+  category: CashMovementCategory;
+  /** "Retirar efectivo" / "Aportar efectivo" on a free register */
+  betweenShifts: boolean;
+  amount: number;
+  count: number;
+}
+
+/** The differences of the shifts closed on one Argentine day, branch, register and cashier. */
+export interface BalanceDifferenceLine {
+  day: string;
+  branchName: string;
+  registerName: string;
+  cashierName: string | null;
+  shiftsCount: number;
+  /** Shifts closed without a count and never corrected: they add no difference */
+  uncountedShifts: number;
+  closingDifference: number;
+  adjustmentsTotal: number;
+  explainedDifference: number;
+  correctionsCount: number;
+}
+
+export interface BalanceStoreExpenseLine {
+  category: CashMovementCategory;
+  amount: number;
+  count: number;
+}
+
+/** The "Flujo de caja" view (spec §4.14). */
+export interface BalanceFlow {
+  collected: BalanceCollectedLine[];
+  collectedTotals: Record<BalancePaymentGroup, number>;
+  collectedTotal: number;
+  collectedByDay: BalanceCollectedDay[];
+  refunds: BalanceRefundLine[];
+  refundsTotal: number;
+  movements: BalanceMovementLine[];
+  differences: BalanceDifferenceLine[];
+  storeExpenses: BalanceStoreExpenseLine[];
+  storeExpensesTotal: number;
+}
+
+export interface BalanceFlowInput {
+  payments: BalancePaymentRow[];
+  refunds: BalanceRefundRow[];
+  /** Every movement of the branch filter; the register and cashier filters are applied here */
+  movements: BalanceMovementRow[];
+  shifts: BalanceShiftDifferenceRow[];
+  storeExpenses: BalanceStoreExpenseRow[];
+  registerId: string | null;
+  cashierUserId: string | null;
+}
+
+/** Where an expense left from: a shift's drawer, a free register (§4.17) or outside any drawer (§4.15). */
+export type BalanceExpenseSource = 'DRAWER' | 'BETWEEN_SHIFTS' | 'OUTSIDE';
+
+/** One line of the discriminated "resultado" (P4 (a)); `amount` is signed (sales +, the rest −). */
+export type BalanceResultLine =
+  | { kind: 'NET_SALES' | 'REFUNDS' | 'COST_OF_GOODS'; amount: number }
+  | { kind: 'EXPENSE'; category: CashMovementCategory; source: 'DRAWER' | 'OUTSIDE'; amount: number };
+
+/** One line of "Información (no resta)": supplier payments and withdrawals (P4 (a)). */
+export interface BalanceInfoLine {
+  category: CashMovementCategory;
+  source: BalanceExpenseSource;
+  treatment: 'INFO_ALREADY_IN_COST' | 'INFO_CASH_OUT';
+  amount: number;
+}
+
+export interface BalanceResult {
+  /** "con costos y gastos" (true) or "sin" (false) */
+  withCosts: boolean;
+  lines: BalanceResultLine[];
+  total: number;
+  info: BalanceInfoLine[];
+  /** Only with costs: some sold line has an estimated or missing cost */
+  hasEstimatedCosts: boolean;
+}
+
+export interface BalanceResultInput {
+  salesAndCosts: BalanceSalesAndCosts;
+  /** Every movement of the branch filter (the register and cashier filters don't apply to the result) */
+  movements: BalanceMovementRow[];
+  storeExpenses: BalanceStoreExpenseRow[];
+}
+
+/** Everything the balance page shows and exports. */
+export interface BalanceReport {
+  filters: BalanceFilters;
+  flow: BalanceFlow;
+  resultWithCosts: BalanceResult;
+  resultWithoutCosts: BalanceResult;
+  /** A register or cashier filter is on: the result ignores it and says so */
+  hasCashScope: boolean;
+  /** Nothing at all in the period */
+  isEmpty: boolean;
+}
+
+export type BalanceView = 'flow' | 'result';
+
+export interface BalancePageProps {
+  params: Promise<{ subdomain: string; locale: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
+
+export interface BalanceFilterOptions {
+  branches: { id: string; name: string }[];
+  registers: BalanceRegisterOption[];
+  cashiers: CashShiftCashierOption[];
+}
+
+export interface BalancePageContentProps extends BalanceFilterOptions {
+  report: BalanceReport;
+  subdomain: string;
+}
+
+export interface BalanceFiltersBarProps extends BalanceFilterOptions {
+  filters: BalanceFilters;
+}
+
+export interface BalanceFlowViewProps {
+  flow: BalanceFlow;
+  hasCashScope: boolean;
+}
+
+export interface BalanceResultViewProps {
+  result: BalanceResult;
+  hasCashScope: boolean;
+}
+
+export interface BalanceDifferencesTableProps {
+  lines: BalanceDifferenceLine[];
+}
+
+export interface BalanceLineProps {
+  label: React.ReactNode;
+  value: React.ReactNode;
+  /** A smaller line under the label (a count, why it doesn't subtract) */
+  note?: React.ReactNode;
+  /** A subtotal or total */
+  strong?: boolean;
+  className?: string;
+}
+
+export interface BalanceCsvExportButtonProps extends BalanceFilterOptions {
+  report: BalanceReport;
+  result: BalanceResult;
+  subdomain: string;
+}
+
+/** The name of each kind of balance line, translated (`useBalanceLabels`): shared by the screen and the CSV. */
+export interface BalanceLabelFunctions {
+  groupName: (group: BalancePaymentGroup) => string;
+  methodName: (line: BalanceCollectedLine) => string;
+  mediumName: (medium: BalanceRefundMedium) => string;
+  movementTypeName: (type: CashMovementType) => string;
+  movementName: (line: BalanceMovementLine) => string;
+  categoryName: (category: CashMovementCategory) => string;
+  cashierName: (name: string | null) => string;
+  resultLineName: (line: BalanceResultLine) => string;
+  infoLineName: (line: BalanceInfoLine) => string;
+  infoNote: (line: BalanceInfoLine) => string;
+}
+
+/** The texts `buildBalanceCsv` writes, already translated by the caller (the util stays pure). */
+export interface BalanceCsvLabels extends BalanceLabelFunctions {
+  title: string;
+  period: string;
+  /** One line per active filter (branch, register, cashier), with its name */
+  filters: { label: string; name: string }[];
+  /** The result's notes, written under its total when they apply (as on screen) */
+  notes: {
+    estimatedCosts: string;
+    scopeIgnored: string;
+    basis: string;
+    mpFees: string;
+  };
+  sections: {
+    collected: string;
+    collectedByDay: string;
+    refunds: string;
+    movements: string;
+    differences: string;
+    storeExpenses: string;
+    result: string;
+    info: string;
+  };
+  columns: {
+    group: string;
+    method: string;
+    amount: string;
+    count: string;
+    day: string;
+    total: string;
+    medium: string;
+    type: string;
+    category: string;
+    branch: string;
+    register: string;
+    cashier: string;
+    shifts: string;
+    closingDifference: string;
+    adjustments: string;
+    explainedDifference: string;
+    corrections: string;
+    concept: string;
+    note: string;
+  };
+  total: string;
 }
