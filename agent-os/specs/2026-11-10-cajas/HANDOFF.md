@@ -181,3 +181,4 @@ Este archivo se actualiza en cada paso. Si una IA nueva retoma, que lea esto pri
 | 2026-11-15 | Etapa 13 hecha: tests LISTO (617 unitarios de cajas, `cash-shift-history.dbtest.ts` 24/24), prueba manual aprobada por Horacio, commits `947270d92` (código) y `3e8cc71cb` (tests), en `feature/cash-shifts-history` |
 | 2026-11-15 | PR #543 mergeado a `dev` por Horacio (antes se trajo `dev` a la rama: conflictos solo en `HANDOFF.md` y `HALLAZGOS.md` con la etapa 14b, resueltos conservando los dos lados); bump `v0.107.14` y tag publicados |
 | 2026-11-15 | Etapa 17 hecha (adelantada a la 15 y la 16, la toma Horacio; Arturo avisado): revisión de código LISTO en 3 vueltas, tests LISTO (741 unitarios de cajas, `balance.dbtest.ts` 27/27), prueba manual aprobada por Horacio, commits `88762d0c6` (código) y `22a16af92` (tests), en `feature/cash-balance-report` |
+| 2026-11-15 | PR #544 (etapa 17) mergeado a `dev` por Horacio (`8dd466e60`); bump `v0.107.15` y tag publicados |
