@@ -104,6 +104,7 @@ function report(overrides: Partial<BalanceReport> = {}): BalanceReport {
     resultWithoutCosts: WITHOUT_COSTS,
     hasCashScope: false,
     isEmpty: false,
+    storeExpenseItems: [],
     ...overrides,
   };
 }
@@ -121,7 +122,7 @@ const OPTIONS = {
 };
 
 function renderPage(r: BalanceReport = report()) {
-  return render(<BalancePageContent report={r} subdomain="lo-de-mauri" {...OPTIONS} />);
+  return render(<BalancePageContent report={r} subdomain="lo-de-mauri" storeId="store-1" {...OPTIONS} />);
 }
 
 beforeEach(() => {

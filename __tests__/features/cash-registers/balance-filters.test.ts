@@ -55,6 +55,9 @@ mock.module('@/features/cash-registers/data/balance/get-balance-store-expenses.d
 mock.module('@/features/cash-registers/data/balance/get-balance-sales-and-costs.data', () => ({
   getBalanceSalesAndCostsData: dataMock('salesAndCosts', ZERO_SALES),
 }));
+mock.module('@/features/cash-registers/data/balance/list-balance-store-expenses.data', () => ({
+  listBalanceStoreExpensesData: dataMock('storeExpenseItems', []),
+}));
 
 const { balanceFiltersSchema } = await import('@/features/cash-registers/schemas/balance-filters.schema');
 const { getBalanceReportService, resolveBalanceFilters } = await import('@/features/cash-registers/services/get-balance-report.service');

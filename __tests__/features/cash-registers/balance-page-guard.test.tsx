@@ -70,6 +70,7 @@ mock.module('@/features/cash-registers/data/balance/get-balance-refunds.data', (
 mock.module('@/features/cash-registers/data/balance/get-balance-movements.data', () => ({ getBalanceMovementsData: async () => [] }));
 mock.module('@/features/cash-registers/data/balance/get-balance-shift-differences.data', () => ({ getBalanceShiftDifferencesData: async () => [] }));
 mock.module('@/features/cash-registers/data/balance/get-balance-store-expenses.data', () => ({ getBalanceStoreExpensesData: async () => [] }));
+mock.module('@/features/cash-registers/data/balance/list-balance-store-expenses.data', () => ({ listBalanceStoreExpensesData: async () => [] }));
 mock.module('@/features/cash-registers/data/balance/get-balance-sales-and-costs.data', () => ({
   getBalanceSalesAndCostsData: async () => ({
     salesGross: 0,
