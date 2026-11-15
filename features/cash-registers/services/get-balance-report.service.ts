@@ -5,6 +5,7 @@ import { getBalanceRefundsData } from '@/features/cash-registers/data/balance/ge
 import { getBalanceSalesAndCostsData } from '@/features/cash-registers/data/balance/get-balance-sales-and-costs.data';
 import { getBalanceShiftDifferencesData } from '@/features/cash-registers/data/balance/get-balance-shift-differences.data';
 import { getBalanceStoreExpensesData } from '@/features/cash-registers/data/balance/get-balance-store-expenses.data';
+import { listBalanceStoreExpensesData } from '@/features/cash-registers/data/balance/list-balance-store-expenses.data';
 import type { BalanceFiltersSchemaInput } from '@/features/cash-registers/schemas/balance-filters.schema';
 import type { BalanceFilters, BalanceReport } from '@/features/cash-registers/types/cash-registers.types';
 import { computeBalanceResult } from '@/features/cash-registers/utils/compute-balance-result';
@@ -59,7 +60,8 @@ export function resolveBalanceFilters(input: BalanceFiltersSchemaInput, now: Dat
  * period in parallel and builds the two views:
  * - "Flujo de caja": `summarizeBalanceFlow`;
  * - "Resultado", with and without costs and expenses: `computeBalanceResult`
- *   (the screen switches between them without asking again).
+ *   (the screen switches between them without asking again);
+ * - the off-drawer expenses one by one, voided ones included (stage 18).
  *
  * The register and cashier filters narrow the cash flow; the result is always
  * of the store or the chosen branch (`hasCashScope` tells the screen to say so).
@@ -76,13 +78,14 @@ export async function getBalanceReportService(storeId: string, filters: BalanceF
     cashierUserId: filters.cashierUserId,
   };
 
-  const [payments, refunds, movements, shifts, storeExpenses, salesAndCosts] = await Promise.all([
+  const [payments, refunds, movements, shifts, storeExpenses, salesAndCosts, storeExpenseItems] = await Promise.all([
     getBalancePaymentsData(query),
     getBalanceRefundsData(query),
     getBalanceMovementsData(query),
     getBalanceShiftDifferencesData(query),
     getBalanceStoreExpensesData(query),
     getBalanceSalesAndCostsData(query),
+    listBalanceStoreExpensesData(query),
   ]);
 
   const flow = summarizeBalanceFlow({
@@ -112,5 +115,6 @@ export async function getBalanceReportService(storeId: string, filters: BalanceF
     resultWithoutCosts: computeBalanceResult(resultInput, { withCosts: false }),
     hasCashScope: filters.registerId !== null || filters.cashierUserId !== null,
     isEmpty,
+    storeExpenseItems,
   };
 }

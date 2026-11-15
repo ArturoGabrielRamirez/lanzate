@@ -71,6 +71,7 @@ export default async function BalancePage({ params, searchParams }: BalancePageP
       <BalancePageContent
         report={report}
         subdomain={subdomain}
+        storeId={storeId}
         branches={branches.map((branch) => ({ id: branch.id, name: branch.name }))}
         registers={registers}
         cashiers={cashiers}

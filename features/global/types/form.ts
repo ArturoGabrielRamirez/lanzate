@@ -60,6 +60,8 @@ export type InputFieldProps = {
   /** Classes applied to the underlying input/textarea element. */
   inputClassName?: string;
   maxLength?: number;
+  /** Upper bound of a `date` or `number` input (the native `max`, a `YYYY-MM-DD` for dates). Not on the textarea. */
+  max?: string | number;
   autoFocus?: boolean;
   /** Render as textarea instead of input */
   as?: "input" | "textarea";

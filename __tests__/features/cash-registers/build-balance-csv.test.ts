@@ -91,6 +91,7 @@ function report(overrides: Partial<BalanceReport> = {}): BalanceReport {
     resultWithoutCosts: { ...RESULT, withCosts: false, lines: RESULT.lines.slice(0, 2), total: 90000 },
     hasCashScope: false,
     isEmpty: false,
+    storeExpenseItems: [],
     ...overrides,
   };
 }
