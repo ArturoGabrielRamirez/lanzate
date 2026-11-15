@@ -464,19 +464,19 @@ hoy, con el día argentino; requisitos §13.4), se actualicen después de cada v
 
 ## Etapa 13. Historial y detalle de turnos
 
-Estado: pendiente
+Estado: hecha (2026-11-15, `947270d92`+`3e8cc71cb`). Prueba manual aprobada por Horacio. Antes: lista para QA manual (rama `feature/cash-shifts-history`, desde `dev` v0.107.12; la toma Horacio). Tests vuelta 1 (`reviews/stage-13-tests-1.md`, 2026-11-15): `LISTO`; `cash-shift-history.dbtest.ts` 24/24 contra la base de pruebas, regresión de base de cajas 12/12 archivos (210 tests), unitarios de cajas 41/41 archivos (617 tests), `tsc` en 0; tres menores (uno ajeno, ya conocido). Antes: en tests. Implementación 2026-11-14, sin commits todavía. Revisión de código 1: `LISTO` (`reviews/stage-13-code-review-1.md`), siete menores y una pregunta. Decisiones de Horacio (2026-11-14): solo el dueño y quien supervisa cajas ven el detalle de un turno, también el abierto (opción (c)); los menores 1 (nombre del hook) y 2 (props requeridas) se corrigieron, los 3 a 6 quedan anotados en `HALLAZGOS.md`. Revisión de código 2: `LISTO` (`reviews/stage-13-code-review-2.md`); `tsc` en 0 y ESLint limpio. Las casillas marcadas están verificadas contra el código. Diferencias con el plan en "Lo que cambió al implementar", etapa 13, del spec.
 
 **Depende de:** 6, 8a y 10 (cerrar un turno ajeno usa el diálogo de cierre de la 10).
 
 **Objetivo:** ver el historial y el detalle de los turnos, cerrar turnos ajenos y corregir conteos.
 
 **Tareas**
-- [ ] `services/` + `actions/`: `correct-cash-shift-count` (4.6, con `notifyCashEvent`), `list-cash-shifts` (filtros), `get-cash-shift-detail` (con los movimientos entre turnos, retiros y aportes con la caja libre, y el primer conteo); cerrar turno ajeno con `close-cash-shift`.
-- [ ] `app/[locale]/(private)/stores/[subdomain]/operations/cash-registers/shifts/[shiftId]/page.tsx` (bandera y permiso).
-  - **Heredado de la etapa 6** (`reviews/stage-6-code-review-1.md`): el `loading.tsx` de `operations/cash-registers/` (esqueleto de la lista de cajas) también se aplica a esta ruta hija; agregarle un `loading.tsx` propio con la forma del detalle. Además, `useStorePageHeaderData` trata todo lo que cuelga de `operations/cash-registers` como la subpágina "Cajas" (título y migas): decidir si el detalle del turno usa ese encabezado o el suyo, como hace el detalle de sucursal (`isBranchDetail`).
-- [ ] `features/cash-registers/components/admin/`: `cash-shifts-history.tsx`, `cash-shift-detail.tsx`, `correct-count-dialog.tsx`, `stale-shifts-card.tsx` (en la pantalla de cajas, dueño y supervisores).
-- [ ] `features/cash-registers/utils/compute-explained-difference.ts` (puro).
-- [ ] `messages/*.json`.
+- [x] `services/` + `actions/`: `correct-cash-shift-count` (4.6, con `notifyCashEvent`), `list-cash-shifts` (filtros), `get-cash-shift-detail` (con los movimientos entre turnos, retiros y aportes con la caja libre, y el primer conteo); cerrar turno ajeno con `close-cash-shift`. (Sin acción `get-cash-shift-detail`: la página de servidor llama a `getCashShiftDetailService` directo, para no dejar una acción sin consumidor; cerrar un turno ajeno lee el turno con `getCashShiftForCloseAction`, nueva. Ver el spec.)
+- [x] `app/[locale]/(private)/stores/[subdomain]/operations/cash-registers/shifts/[shiftId]/page.tsx` (bandera y permiso).
+  - **Heredado de la etapa 6** (`reviews/stage-6-code-review-1.md`): el `loading.tsx` de `operations/cash-registers/` (esqueleto de la lista de cajas) también se aplica a esta ruta hija; agregarle un `loading.tsx` propio con la forma del detalle. Además, `useStorePageHeaderData` trata todo lo que cuelga de `operations/cash-registers` como la subpágina "Cajas" (título y migas): decidir si el detalle del turno usa ese encabezado o el suyo, como hace el detalle de sucursal (`isBranchDetail`). (Hecho: `loading.tsx` propio con `CashShiftDetailSkeleton` y encabezado propio, `isCashShiftDetail` en `use-store-page-header-data.ts`.)
+- [x] `features/cash-registers/components/admin/`: `cash-shifts-history.tsx`, `cash-shift-detail.tsx`, `correct-count-dialog.tsx`, `stale-shifts-card.tsx` (en la pantalla de cajas, dueño y supervisores).
+- [x] `features/cash-registers/utils/compute-explained-difference.ts` (puro).
+- [x] `messages/*.json`.
 
 **Criterio de terminado:** 6.3 completo salvo el balance; el cajero sin "Supervisar cajas" solo ve su turno.
 
