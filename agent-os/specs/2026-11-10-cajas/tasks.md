@@ -576,7 +576,7 @@ resolver; los `dbtest` corren contra la base de pruebas y pasan; tsc y lint limp
 
 ## Etapa 15. Avisos y comprobante por mail
 
-Estado: pendiente
+Estado: hecha (2026-11-15, `9ed2d2e10`+`c10aecf81`). Prueba manual de Arturo aprobada (`reviews/stage-15-manual-1.md`): pasos 1 a 5, 7 y 8; el 6 (turno abierto más de 24 h) queda cubierto por `stale-shift-alert.dbtest.ts` (4/4 contra la base local) y se verifica de verdad pasando un día; el 9 (fallo del mail) queda cubierto por tests. Revisión de código 2: `LISTO` (`reviews/stage-15-code-review-1.md` y `-2.md`). Tests: `LISTO` (`reviews/stage-15-tests-1.md` y `-2.md`: 110 unitarios nuevos y 4 de base de datos).
 
 **Depende de:** 10, 13, 14a y 14b. **Avisar a Arturo** (notificaciones, inicio del dueño). Se despliega apenas se mergea
 (riesgo del enum, `spec.md` 3.6). Mientras no esté desplegada, nadie prueba avisos con una tienda real.
@@ -584,11 +584,11 @@ Estado: pendiente
 **Objetivo:** que el dueño y los supervisores se enteren de todo lo de §12 y reciban el comprobante.
 
 **Tareas**
-- [ ] `features/cash-registers/services/notify-cash-event.service.ts`: `fireNotification` con `CASH_REGISTER_ALERT` y cada `kind`. No se tocan los servicios que ya lo llaman.
-- [ ] `features/notifications/constants/notification-display.constants.ts`, `utils/format-notification-message.ts`, `messages/*.json` (`notifications.CASH_REGISTER_ALERT.<kind>`).
-- [ ] `features/global/components/email-templates/CashShiftClosedEmail.tsx` (con `EmailLayout`) y `features/cash-registers/services/send-cash-shift-closed-email.service.ts`; enganchar en `notifyCashEvent` para el cierre.
-- [ ] `features/cash-registers/services/notify-stale-cash-shifts.service.ts` (recibe `now` y `staleAfterMs`; `STALE_CASH_SHIFT_AFTER_MS` en `constants/`) y `app/api/sales/expire-reservations/route.ts` (pasa `Date.now()` y las 24 h).
-- [ ] Tarjeta de turnos abiertos hace más de 24 h en `app/[locale]/(private)/stores/[subdomain]/operations/(home)/page.tsx` (dueño, con la bandera).
+- [x] `features/cash-registers/services/notify-cash-event.service.ts`: `fireNotification` con `CASH_REGISTER_ALERT` y cada `kind`. No se tocan los servicios que ya lo llaman.
+- [x] `features/notifications/constants/notification-display.constants.ts`, `utils/format-notification-message.ts`, `messages/*.json` (`notifications.CASH_REGISTER_ALERT.<kind>`).
+- [x] `features/global/components/email-templates/CashShiftClosedEmail.tsx` (con `EmailLayout`) y `features/cash-registers/services/send-cash-shift-closed-email.service.ts`; enganchar en `notifyCashEvent` para el cierre.
+- [x] `features/cash-registers/services/notify-stale-cash-shifts.service.ts` (recibe `now` y `staleAfterMs`; `STALE_CASH_SHIFT_AFTER_MS` en `constants/`) y `app/api/sales/expire-reservations/route.ts` (pasa `Date.now()` y las 24 h).
+- [x] Tarjeta de turnos abiertos hace más de 24 h en `app/[locale]/(private)/stores/[subdomain]/operations/(home)/page.tsx` (dueño, con la bandera).
 
 **Criterio de terminado:** cada aviso llega una sola vez a quien corresponde; el mail sale al cerrar; el cron no repite.
 

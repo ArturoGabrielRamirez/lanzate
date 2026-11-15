@@ -1,6 +1,10 @@
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 
+import { StaleShiftsHomeCard } from '@/features/cash-registers/components/admin/stale-shifts-home-card';
+import { STALE_CASH_SHIFT_AFTER_MS } from '@/features/cash-registers/constants/cash-registers.constants';
+import { listStaleCashShiftsData } from '@/features/cash-registers/data/list-stale-cash-shifts.data';
+import { isCashRegistersAvailable } from '@/features/cash-registers/utils/is-cash-registers-available';
 import { getStoreMpConnectionData } from '@/features/marketplace/data/get-store-mp-connection.data';
 import { OperationsOnboardingAutoStart } from '@/features/onboarding/components/operations-onboarding-auto-start';
 import { getStoreDetailAction } from '@/features/stores/actions/get-store-detail.action';
@@ -26,6 +30,9 @@ export async function generateMetadata(): Promise<Metadata> {
  * Owner-only overview (store stats + branch setup checklist), the former
  * store root page. Employees who navigate here directly are sent to
  * Sucursales instead, preserving Operaciones' pre-merge behavior for them.
+ *
+ * Stage 15 (cash registers, spec §4.13): the card of shifts open for more
+ * than 24 h, only inside the release flag.
  */
 export default async function OperationsPage({ params }: StorefrontPageProps) {
   const { subdomain, locale } = await params;
@@ -42,6 +49,10 @@ export default async function OperationsPage({ params }: StorefrontPageProps) {
 
   const { store, productCount, branchCount, runningEventsCount, expiryAlertCount } = result.payload;
 
+  const staleShifts = isCashRegistersAvailable(store.id)
+    ? await listStaleCashShiftsData(store.id, STALE_CASH_SHIFT_AFTER_MS)
+    : [];
+
   const mpConnection = await getStoreMpConnectionData(store.id);
   const mpHref = mpConnection?.status === 'CONNECTED'
     ? `/stores/${subdomain}/settings/payments/mp-account`
@@ -49,6 +60,7 @@ export default async function OperationsPage({ params }: StorefrontPageProps) {
 
   return (
     <div className="@container w-full">
+      <StaleShiftsHomeCard shifts={staleShifts} storeId={store.id} subdomain={subdomain} />
       <div className="flex flex-col-reverse gap-4 @6xl:flex-row">
         <OperationsOnboardingAutoStart />
         <AdminPanelSection

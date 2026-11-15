@@ -242,3 +242,22 @@ export interface EmailAlertProps {
 export interface EmailInfoBlockProps {
   rows: { label: string; value: ReactNode; highlight?: boolean }[];
 }
+
+/** One titled block of label/value rows of the cash shift closing receipt mail. */
+export interface CashShiftClosedEmailSection {
+  title: string;
+  rows: { label: string; value: string; highlight?: boolean }[];
+}
+
+export interface CashShiftClosedEmailProps {
+  recipientName: string;
+  storeName: string;
+  registerName: string;
+  branchName: string;
+  /** Already formatted lines about the shift (who, when, how it closed). */
+  sections: CashShiftClosedEmailSection[];
+  /** The close's difference is past the store's tolerance: the mail says so first. */
+  differenceNotice: string | null;
+  /** The shift's detail inside the app. */
+  detailUrl: string;
+}

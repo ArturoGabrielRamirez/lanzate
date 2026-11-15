@@ -227,6 +227,54 @@ Formato de cada entrada:
 **Estado:** abierto. Los `*.integration.test.ts` corren contra la base real (ver memoria de la base compartida), así que parte puede ser de datos. Conviene una rama aparte para ponerlos al día.
 **Fuente:** verificación final de la 14b, 2026-11-14.
 
+## 2026-11-15 · etapa 15 (hallado en la prueba manual) · menor · `messages/*.json` · texto del aviso `OPENING_DIFFERENCE` ambiguo
+
+**Qué:** el aviso de apertura con diferencia dice "Caja principal (Sucursal Principal) se abrió con una diferencia de -$ 750,00 respecto de lo que quedó en el cierre anterior (turno de altsu9ou1i9kn)". El nombre entre paréntesis es el de quien abre ahora (el cajero C), pero se puede leer como el cajero del turno anterior.
+**Por qué no bloquea:** el aviso llega a quien corresponde con el monto correcto; solo es de redacción.
+**Qué proponer:** decir "abierto por" o "turno nuevo de X". Va con la pasada de tono de textos de `agent-os/branch-plan.md` o con la 15 si se vuelve a tocar el archivo de textos.
+**Estado:** abierto.
+**Fuente:** QA manual de la etapa 15, 2026-11-15.
+
+## 2026-11-15 · etapa 15 (hallado en la prueba manual) · importante · etapa 10 (cajas, POS) · los atajos de una letra del POS se comen letras del motivo en el diálogo de cierre
+
+**Qué:** en el paso 3 del cierre de caja ("Motivo de la diferencia"), al escribir una `q` no entra en el texto y se abre el selector "Cambiar tienda" (atajo `Q`). En la captura 110 el motivo quedó "No se **ue** paso". Pasa con las demás letras de atajos del POS (`B`, `S`, `L`, `W`, `F`, `H`). El motivo se guarda con letras perdidas sin que el cajero lo note. Lo vio Arturo.
+**Causa probable (leída en el código, sin probar el navegador):** `useKeyboardShortcuts` (`features/global/hooks/use-keyboard-shortcuts.ts`) apaga los atajos con la bandera `disabled`, y el POS solo la prende cuando está abierto el checkout (`features/sales/components/pos-page-content.tsx:294`: `disabled: isCheckoutOpen`). Los diálogos de cajas de las etapas 9 y 10 (abrir turno, cerrar, movimientos) no la prenden. Además, la guarda `enableOnFormTags: false` debería evitar el disparo dentro de un `textarea`, y acá no alcanzó: falta ver por qué (el campo del diálogo, o el foco).
+**Qué proponer:** que `disabled` incluya el estado abierto de los diálogos de cajas, y revisar por qué la guarda de campos de formulario no frenó la `q` en ese textarea. Con un test de componente que escriba cada letra de atajo en el motivo y compruebe que el texto queda completo. Es de la etapa 10, que es de Horacio: avisarle.
+**Estado:** abierto.
+**Fuente:** QA manual de la etapa 15, 2026-11-15 (captura 110).
+
+## 2026-11-15 · etapa 15 (hallado en la prueba manual) · menor · etapa 9 (cajas, POS) · skeletons de la barra de arriba del POS: no coinciden con lo que se carga
+
+**Qué:** mientras carga la barra de arriba del POS, el skeleton muestra 4 piezas (un círculo y tres barras) para 5 elementos reales (selector de tienda, selector de sucursal, número de venta `#0025`, estado del turno y botón "Abrir caja"). Además la cantidad cambia mientras carga: empieza con 3, crece a 4 y baja a 2 cuando faltan los últimos elementos, así que la barra "salta". Lo vio Arturo (capturas 108 y 109).
+**Dónde mirar:** cada pieza tiene su propio skeleton y se resuelve por separado: `features/sales/components/pos-store-selector.tsx:74`, `features/sales/components/pos-branch-selector.tsx:131` y `features/cash-registers/components/pos/pos-cash-shift-bar.tsx:37` (una sola barra de `h-5 w-24` mientras `status === 'loading'`; los demás elementos aparecen recién después).
+**Qué proponer:** un solo skeleton de la barra entera con la forma final (cinco piezas), que se reemplace de una vez, o que cada pieza reserve su ancho. Va con la auditoría de skeletons que ya estaba anotada (memoria "auditoría de skeletons"), no con la etapa 15.
+**Estado:** abierto.
+**Fuente:** QA manual de la etapa 15, 2026-11-15.
+
+## 2026-11-15 · etapa 15 (hallado en la prueba manual) · importante · ajeno a cajas · registro de cuenta: no se reenvía el mail de confirmación
+
+**Qué:** al crear una cuenta nueva (un correo de Yopmail), el primer mail de confirmación llegó. Pidiendo otro enlace desde la pantalla de registro, nunca más llegó. Y volviendo a registrarse con el mismo correo, tampoco llegó ningún mail. Lo vio Arturo en la prueba de la etapa 15.
+**Qué no se sabe:** no se miró el log del servidor ni el panel de Supabase en ese momento. Hipótesis a descartar, de la más a la menos probable: (1) el límite de envíos por hora de Supabase Auth para ese correo (o para el proyecto) se agotó y la app no lo muestra; (2) el registro con un correo ya existente-no confirmado no vuelve a mandar el mail (Supabase devuelve éxito sin enviar, por seguridad); (3) el botón "reenviar" llama a una acción que no reenvía. Conviene reproducirlo con otro correo y mirar `bun dev` y el panel de Auth antes de tocar código.
+**Por qué no es de cajas:** es del flujo de registro (`features/auth`).
+**Estado:** abierto.
+**Fuente:** QA manual de la etapa 15, 2026-11-15.
+
+## 2026-11-15 · etapa 15 (hallado en la prueba manual) · menor · ajeno a cajas · logo roto en el mail de confirmación (solo con Yopmail)
+
+**Qué:** en el mail "Confirmá tu cuenta en Lanzate" visto en Yopmail, el logo se ve como imagen rota (en el encabezado y en el pie).
+**Causa:** no es un error del mail: Yopmail bloquea las imágenes externas hasta que se toca "Show pictures". El logo se pide a `https://lanzate.app/brand/logo.png` (`BRAND_LOGO_URL`, siempre producción a propósito) y esa URL responde 200. En el mail de cierre de caja visto en el correo real el logo se ve bien, y en Gmail también (confirmado por Arturo el 2026-11-15): solo Yopmail lo bloquea.
+**Estado:** no requiere acción. Se anota para que no se vuelva a investigar.
+**Fuente:** QA manual de la etapa 15, 2026-11-15.
+
+## 2026-11-15 · etapa 15 (hallado en la prueba manual) · importante · ajeno a cajas · `features/global/components/form/number-field.tsx:117`
+
+**Qué:** en el `NumberField` global no se puede borrar el primer dígito: si el campo dice `2.000` y se borra hasta el `2`, al borrar el `2` el campo vuelve a mostrar `2.000`. Para cambiarlo por otro número hay que mover el cursor y escribir antes del `2` (por ejemplo `21.000` para poder borrar el `2` y dejar `1.000`). Lo vio Arturo en el diálogo de cierre de turno (monto contado); como es un campo global, afecta a todos los formularios que lo usan (23 según `refactor-log.md`, v0.104.15).
+**Causa probable (leída en el código, sin probar en el navegador):** `NumberField` es controlado y pasa `value={currentValue ?? undefined}` a React Aria (línea 117). Al vaciar el campo, `onChange` llega con `NaN`, se normaliza a `null` y el valor pasa a `undefined`: React Aria lo toma como "sin valor controlado" y repone el último valor confirmado. En el modo controlado de React Aria el vacío se representa con `NaN`, no con `undefined`.
+**Qué proponer:** probar `value={currentValue ?? NaN}` y verificar que borrar todo deja el campo vacío, que el valor `null` sigue llegando a React Hook Form y que los formularios con `isRequired` siguen validando. Va en una rama aparte (`fix/number-field-clear-first-digit`), con test de componente, y la prueba manual en dos o tres formularios (cierre de turno, producto, empleado).
+**Por qué no va en la etapa 15:** es del componente global, no de cajas, y cambiarlo afecta 23 formularios.
+**Estado:** abierto.
+**Fuente:** QA manual de la etapa 15, 2026-11-15.
+
 ## 2026-11-14 · etapa 14b (hallado en la prueba manual) · menor · ajeno a cajas · POS sin tiendas, botón "Crear tienda"
 
 **Qué:** una cuenta que se quedó sin tiendas (por ejemplo, tras renunciar a la única donde era empleado) abre `/new-sale` y ve un selector vacío con el botón "Crear tienda". El botón lleva a `/es/stores/new`, que responde "No encontramos esta página". La creación real es el diálogo de `/es/stores`.

@@ -4688,7 +4688,20 @@
         "BATCH_ADJUSTMENT_APPROVED": "Tu ajuste de lote fue aprobado en {storeName}",
         "ORDER_PAYMENT_ISSUE": "{issue, select, DUPLICATE_PAYMENT {El pedido #{orderNumber} de {storeName} se pagó dos veces por Mercado Pago: devolvé uno de los pagos} AMOUNT_MISMATCH {El pago de Mercado Pago del pedido #{orderNumber} de {storeName} no coincide con el total: revisalo} CURRENCY_MISMATCH {Un pago de Mercado Pago del pedido #{orderNumber} de {storeName} llegó en otra moneda y no se registró} PAID_AFTER_CANCEL {Se pagó por Mercado Pago el pedido #{orderNumber} de {storeName}, que ya estaba cancelado: devolvelo o reactivalo} OVERPAID {El pedido #{orderNumber} de {storeName} quedó cobrado de más por Mercado Pago: devolvé la diferencia} other {Revisá el pago de Mercado Pago del pedido #{orderNumber} de {storeName}}}",
         "ORDER_PAID": "Se pagó el pedido #{orderNumber} en {storeName}",
-        "ORPHAN_POS_PAYMENT": "Entró un pago de Mercado Pago de {amount} por QR de la caja en {storeName}, sin venta registrada (pago #{mpPaymentId})"
+        "ORPHAN_POS_PAYMENT": "Entró un pago de Mercado Pago de {amount} por QR de la caja en {storeName}, sin venta registrada (pago #{mpPaymentId})",
+        "CASH_REGISTER_ALERT": {
+          "unknownCashier": "un cajero sin nombre",
+          "CLOSE_DIFFERENCE": "Cierre con diferencia de {difference} en {register} ({branch}), turno de {cashier}. Revisalo en Cajas.",
+          "OPENING_DIFFERENCE": "{register} ({branch}) se abrió con una diferencia de {difference} respecto de lo que quedó en el cierre anterior (turno de {cashier}).",
+          "LATE_ADJUSTMENT": "{adjustmentKind, select, PAYMENT_METHOD_CHANGED {Se cambió el método de un pago} PAYMENT_VOIDED {Se anuló un pago} LATE_OFFLINE_SALE {Llegó una venta sin conexión} MP_REVERSAL {Mercado Pago devolvió o contracargó un pago} MOVEMENT_VOIDED {Se anuló un movimiento} other {Se ajustó el turno}} de un turno ya cerrado de {register} ({branch}), de {cashier}.",
+          "LARGE_EXPENSE": "Egreso de {amount} en {register} ({branch}), por encima del umbral de la tienda.",
+          "STALE_SHIFT": "El turno de {cashier} en {register} ({branch}) lleva abierto más de 24 horas: cerralo desde Cajas.",
+          "SHIFT_AUTO_CLOSED": "{closeKind, select, AUTO_EMPLOYEE_DEACTIVATED {Se cerró sin conteo el turno de {cashier} en {register} ({branch}): dejó de ser empleado de la tienda.} AUTO_PERMISSION_REMOVED {Se cerró sin conteo el turno de {cashier} en {register} ({branch}): se le quitó el permiso de operar caja.} AUTO_STORE_CLOSED {Se cerró sin conteo el turno de {cashier} en {register} ({branch}): la tienda se cerró.} other {Se cerró sin conteo el turno de {cashier} en {register} ({branch}).}}",
+          "COUNT_CORRECTED": "Se corrigió el conteo del turno de {cashier} en {register} ({branch}): {previousCount, select, none {sin conteo previo} other {antes {previousCount}}}, ahora {correctedCount}.",
+          "SUPPLIER_PAYMENT_DIFFERENCE": "Se pagó a un proveedor desde {register} ({branch}) un monto distinto del asignado.",
+          "MOVEMENTS_AFTER_REVEAL": "En el cierre de {register} ({branch}) hubo movimientos cargados después de ver el esperado (turno de {cashier}).",
+          "OFFLINE_OPEN_CONFLICT": "Un turno abierto sin conexión en {register} ({branch}) chocó con otro turno y quedó en conflicto: revisalo en Cajas."
+        }
       }
     },
     "inlineEdit": {

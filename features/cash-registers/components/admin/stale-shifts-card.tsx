@@ -16,7 +16,7 @@ import { IndustrialCard } from '@/features/global/components/industrial-card';
  * The store's shifts open for more than 24 h, on the cash-registers screen,
  * for the owner and supervisors (the ones who can close them). Each one links
  * to its detail and can be closed from here. Renders nothing when there are
- * none. The owner's home card is stage 15's.
+ * none. The owner's home card is `StaleShiftsHomeCard` (stage 15), which wraps this one.
  */
 export function StaleShiftsCard({ shifts, subdomain, onCloseShift }: StaleShiftsCardProps) {
   const t = useTranslations('store.cashRegisters.staleShifts');
