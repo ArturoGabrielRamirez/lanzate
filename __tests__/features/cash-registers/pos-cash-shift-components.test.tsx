@@ -11,6 +11,8 @@
  * - OpenCashShiftDialog: only the free registers can be picked, the others are
  *   listed with why; a matching count opens without a reason, a different one
  *   asks for it; branches that failed or are empty say so instead of loading forever.
+ *   Stage 19: the online opening sends a `clientReferenceId` (the offline
+ *   paths of the dialog are in `offline-cash-shift-components.test.tsx`).
  *
  * The components read `PosCashShiftContext`; the tests provide its value directly.
  */
@@ -300,12 +302,16 @@ describe('OpenCashShiftDialog', () => {
 
     fireEvent.click(view.getAllByRole('button', { name: 'Abrir caja' }).at(-1) as HTMLElement)
     await waitFor(() => expect(openCashShiftAction).toHaveBeenCalledTimes(1))
+    // Stage 19 (spec §4.16): every online opening also carries a fresh
+    // `clientReferenceId`, so the same opening queued after a lost answer is
+    // never recorded twice
     expect(openCashShiftAction.mock.calls[0][0]).toEqual({
       storeId: 'store-1',
       branchId: 'branch-1',
       registerId: 'r-free',
       countedCash: 0,
       differenceReason: undefined,
+      clientReferenceId: expect.stringMatching(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/),
     })
     await waitFor(() => expect(onOpened).toHaveBeenCalledTimes(1))
   })

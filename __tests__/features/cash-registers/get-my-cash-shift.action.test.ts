@@ -8,6 +8,12 @@
  * - the owner: `isOwner`, `canOperate` and `isSupervisor` all true;
  * - a supervisor who is not the owner: `isOwner` false;
  * - an employee without "Operar caja": `isOwner` and `canOperate` false.
+ *
+ * Stage 19 (review 2, finding 1): with a valid `localClientReferenceId` the
+ * answer carries `localShiftClosed` (read for THIS user and store); without
+ * one, or with one that is not a UUID, the field is not sent and nothing is
+ * read. Whose shift it is (own vs. another user or store) is decided by the
+ * data function, tested against the database in `offline-shifts.dbtest.ts`.
  */
 
 import { Prisma } from '@prisma/client'
@@ -44,12 +50,22 @@ mock.module('@/lib/prisma', () => ({
   },
 }))
 
+let localShiftClosedAnswer = false
+const isOwnCashShiftClosedByReferenceData = mock(async () => localShiftClosedAnswer)
+mock.module('@/features/cash-registers/data/is-own-cash-shift-closed-by-reference.data', () => ({
+  isOwnCashShiftClosedByReferenceData,
+}))
+
+const LOCAL_REF = '7d0c3d47-8a51-4f0b-9b8e-2f3a4b5c6d7e'
+
 const { getMyCashShiftAction } = await import('@/features/cash-registers/actions/get-my-cash-shift.action')
 
 beforeEach(() => {
   isOwner = false
   permissions = {}
   closeTolerance = new Prisma.Decimal(0)
+  localShiftClosedAnswer = false
+  isOwnCashShiftClosedByReferenceData.mockClear()
 })
 
 describe('getMyCashShiftAction isOwner', () => {
@@ -93,5 +109,36 @@ describe('getMyCashShiftAction: closeTolerance and canRecordMovements (stage 10)
   it('the owner always records movements', async () => {
     isOwner = true
     expect((await getMyCashShiftAction(STORE_ID)).payload?.canRecordMovements).toBe(true)
+  })
+})
+
+describe('getMyCashShiftAction: localShiftClosed (stage 19, review 2 finding 1)', () => {
+  it('without a reference the answer is the same as before: no field, nothing read', async () => {
+    const result = await getMyCashShiftAction(STORE_ID)
+    expect(result.hasError).toBe(false)
+    expect(result.payload).not.toHaveProperty('localShiftClosed')
+    expect(isOwnCashShiftClosedByReferenceData).not.toHaveBeenCalled()
+
+    const withNull = await getMyCashShiftAction(STORE_ID, null)
+    expect(withNull.payload).not.toHaveProperty('localShiftClosed')
+    expect(isOwnCashShiftClosedByReferenceData).not.toHaveBeenCalled()
+  })
+
+  it('a reference that is not a UUID is ignored, not an error', async () => {
+    const result = await getMyCashShiftAction(STORE_ID, 'not-a-uuid')
+    expect(result.hasError).toBe(false)
+    expect(result.payload).not.toHaveProperty('localShiftClosed')
+    expect(isOwnCashShiftClosedByReferenceData).not.toHaveBeenCalled()
+  })
+
+  it('a valid reference asks for THIS user at THIS store and answers what the data says', async () => {
+    localShiftClosedAnswer = true
+    const closed = await getMyCashShiftAction(STORE_ID, LOCAL_REF)
+    expect(closed.payload?.localShiftClosed).toBe(true)
+    expect(isOwnCashShiftClosedByReferenceData).toHaveBeenCalledWith(STORE_ID, 'user-1', LOCAL_REF)
+
+    localShiftClosedAnswer = false
+    const open = await getMyCashShiftAction(STORE_ID, LOCAL_REF)
+    expect(open.payload?.localShiftClosed).toBe(false)
   })
 })

@@ -41,6 +41,10 @@ interface FakeDb {
   openShift?: ShiftRow | null;
   /** Shifts by id (`WHERE id =`). */
   byId?: Record<string, ShiftRow>;
+  /** Stage 19: `closedAt` of a CONFLICT shift by id (`cashShift.findUnique({ where: { id } })`), null = unclosed. */
+  closedAtById?: Record<string, Date | null>;
+  /** Stage 19: shift ids by `clientReferenceId` (`cashShift.findUnique({ where: { storeId_clientReferenceId } })`). */
+  byClientReference?: Record<string, string>;
 }
 
 function makeTx(db: FakeDb) {
@@ -55,6 +59,20 @@ function makeTx(db: FakeDb) {
         return db.byId?.[id] ? [db.byId[id]] : [];
       }
       return [];
+    },
+    // Stage 19: the two plain reads — the translation of a `clientReferenceId`
+    // and the `closedAt` of a CONFLICT shift (`withConflictClosedAtData`)
+    cashShift: {
+      findUnique: async (arg: { where: { id?: string; storeId_clientReferenceId?: { storeId: string; clientReferenceId: string } } }) => {
+        const byRef = arg.where.storeId_clientReferenceId;
+        if (byRef) {
+          calls.push(`findUnique clientReferenceId=${byRef.clientReferenceId}`);
+          const id = byRef.storeId === STORE_ID ? db.byClientReference?.[byRef.clientReferenceId] : undefined;
+          return id ? { id, storeId: STORE_ID, branchId: BRANCH_ID, registerId: 'reg-1', status: db.byId?.[id]?.status ?? 'OPEN', closedAt: null } : null;
+        }
+        calls.push(`findUnique closedAt id=${arg.where.id}`);
+        return { closedAt: db.closedAtById?.[arg.where.id ?? ''] ?? null };
+      },
     },
   };
   return { tx: tx as unknown as ResolvePaymentCashShiftInput['tx'], calls };
@@ -271,7 +289,8 @@ describe('offline replay (never throws)', () => {
     ['a shift the server does not know', {}],
     ['a shift of another person', { byId: { [SHIFT_ID]: shiftRow({ opened_by_user_id: 'someone-else' }) } }],
     ['a shift of another store', { byId: { [SHIFT_ID]: shiftRow({ store_id: 'store-2' }) } }],
-    ['a shift in CONFLICT', { byId: { [SHIFT_ID]: shiftRow({ status: 'CONFLICT' }) } }],
+    // Stage 19 (P2 (a)): a CONFLICT shift of ANOTHER person still does not take the sale
+    ['a CONFLICT shift of another person', { byId: { [SHIFT_ID]: shiftRow({ status: 'CONFLICT', opened_by_user_id: 'someone-else' }) } }],
   ] as const)('%s: "sin caja" + CASH_SHIFT_UNKNOWN (REQUIRED or not, owner or not)', async (_label, db) => {
     for (const mode of ['OPTIONAL', 'REQUIRED'] as const) {
       for (const actor of [employee, owner]) {
@@ -280,6 +299,89 @@ describe('offline replay (never throws)', () => {
         expect(result).toEqual({ shiftId: null, shiftStatus: null, warnings: [{ code: 'CASH_SHIFT_UNKNOWN' }] });
       }
     }
+  });
+
+  // Stage 19 (spec §4.16, P2 (a)): a CONFLICT shift ("choque sin conexión")
+  // now takes the sales of its device. Before stage 19 it answered
+  // CASH_SHIFT_UNKNOWN (the old "a shift in CONFLICT" case, broken on purpose).
+  it('its own CONFLICT shift not closed yet: linked, as open (its close will count the sale)', async () => {
+    const { result, calls } = await run(
+      { byId: { [SHIFT_ID]: shiftRow({ status: 'CONFLICT' }) }, closedAtById: { [SHIFT_ID]: null } },
+      { settings: settings('REQUIRED'), channel: 'POS', branchId: BRANCH_ID, offline: offlineWith(SHIFT_ID) },
+    );
+    expect(result).toEqual(LINKED);
+    // SHARE first, then the plain read of closedAt under that lock
+    expect(calls[0]).toContain('FOR SHARE');
+    expect(calls[1]).toBe(`findUnique closedAt id=${SHIFT_ID}`);
+  });
+
+  it('its own CONFLICT shift already closed: linked, as closed (the caller writes the late adjustment)', async () => {
+    const { result } = await run(
+      { byId: { [SHIFT_ID]: shiftRow({ status: 'CONFLICT' }) }, closedAtById: { [SHIFT_ID]: new Date('2026-11-15T10:00:00Z') } },
+      { settings: settings('OPTIONAL'), channel: 'POS', branchId: BRANCH_ID, offline: offlineWith(SHIFT_ID) },
+    );
+    expect(result).toEqual({ shiftId: SHIFT_ID, shiftStatus: 'CLOSED', warnings: [] });
+  });
+
+  it('an OPEN or CLOSED shift never makes the extra closedAt read', async () => {
+    for (const status of ['OPEN', 'CLOSED'] as const) {
+      const { calls } = await run(
+        { byId: { [SHIFT_ID]: shiftRow({ status }) } },
+        { settings: settings('OPTIONAL'), channel: 'POS', branchId: BRANCH_ID, offline: offlineWith(SHIFT_ID) },
+      );
+      expect(calls).toHaveLength(1);
+    }
+  });
+
+  describe('a shift opened without connection, sent as its clientReferenceId (stage 19)', () => {
+    const REF = '3f2b8c1e-5d4a-4e9b-8c7d-6a5b4c3d2e1f';
+    const offlineWithRef = { expectedShiftId: null, expectedShiftClientReferenceId: REF };
+
+    it('a known reference is translated to its shift BEFORE the SHARE lock, and the sale is linked', async () => {
+      const { result, calls } = await run(
+        { byClientReference: { [REF]: SHIFT_ID }, byId: { [SHIFT_ID]: shiftRow() } },
+        { settings: settings('REQUIRED'), channel: 'POS', branchId: BRANCH_ID, offline: offlineWithRef },
+      );
+      expect(result).toEqual(LINKED);
+      expect(calls[0]).toBe(`findUnique clientReferenceId=${REF}`);
+      expect(calls[1]).toContain('FOR SHARE');
+      expect(calls.some((sql) => sql.includes('FOR UPDATE'))).toBe(false);
+    });
+
+    it('a reference translated to a CONFLICT shift of this person: linked (P2 (a))', async () => {
+      const { result } = await run(
+        { byClientReference: { [REF]: SHIFT_ID }, byId: { [SHIFT_ID]: shiftRow({ status: 'CONFLICT' }) } },
+        { settings: settings('OPTIONAL'), channel: 'POS', branchId: BRANCH_ID, offline: offlineWithRef },
+      );
+      expect(result).toEqual(LINKED);
+    });
+
+    it('a reference the server does not know (its opening was not recorded): "sin caja" + CASH_SHIFT_UNKNOWN, no lock', async () => {
+      const { result, error, calls } = await run(
+        {},
+        { settings: settings('REQUIRED'), channel: 'POS', actor: employee, branchId: BRANCH_ID, offline: offlineWithRef },
+      );
+      expect(error).toBeNull();
+      expect(result).toEqual({ shiftId: null, shiftStatus: null, warnings: [{ code: 'CASH_SHIFT_UNKNOWN' }] });
+      expect(calls).toEqual([`findUnique clientReferenceId=${REF}`]);
+    });
+
+    it('a reference of a shift of another person: "sin caja" + CASH_SHIFT_UNKNOWN', async () => {
+      const { result } = await run(
+        { byClientReference: { [REF]: SHIFT_ID }, byId: { [SHIFT_ID]: shiftRow({ opened_by_user_id: 'someone-else' }) } },
+        { settings: settings('OPTIONAL'), channel: 'POS', branchId: BRANCH_ID, offline: offlineWithRef },
+      );
+      expect(result).toEqual({ shiftId: null, shiftStatus: null, warnings: [{ code: 'CASH_SHIFT_UNKNOWN' }] });
+    });
+
+    it('an id sent with the reference wins: no translation', async () => {
+      const { result, calls } = await run(
+        { byId: { [SHIFT_ID]: shiftRow() } },
+        { settings: settings('OPTIONAL'), channel: 'POS', branchId: BRANCH_ID, offline: { expectedShiftId: SHIFT_ID, expectedShiftClientReferenceId: REF } },
+      );
+      expect(result).toEqual(LINKED);
+      expect(calls.some((sql) => sql.includes('clientReferenceId'))).toBe(false);
+    });
   });
 
   it('no id, REQUIRED, employee: "sin caja" + CASH_SHIFT_MISSING', async () => {
