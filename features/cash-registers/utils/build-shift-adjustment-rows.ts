@@ -53,6 +53,17 @@ export function buildMovementVoidRows(movement: { type: CashMovementType; amount
 }
 
 /**
+ * Stage 19: an offline movement made before its shift's close that arrived
+ * after it. The cash was already in (or out of) the drawer when it was
+ * counted, so the expected follows it: an income raises it (+), an expense
+ * lowers it (−). Always CASH — the opposite of `buildMovementVoidRows`.
+ */
+export function buildLateOfflineMovementRows(movement: { type: CashMovementType; amount: number }): CashShiftAdjustmentRowInput[] {
+  const signed = movement.type === 'INCOME' ? movement.amount : -movement.amount;
+  return [methodRow({ method: 'CASH' }, signed)];
+}
+
+/**
  * A Mercado Pago refund or chargeback of a payment of a CLOSED shift (spec
  * §4.11): −what MP gave back, on the payment's own method (informational: MP
  * money is never counted in the drawer).

@@ -6,9 +6,59 @@ import { getMyCashShiftAction } from '@/features/cash-registers/actions/get-my-c
 import type {
   GetMyCashShiftResult,
   MyCashShiftStatus,
+  UseMyCashShiftOptions,
   UseMyCashShiftResult,
+  VisibleCashShiftSummary,
 } from '@/features/cash-registers/types/cash-registers.types';
 import { isCashRegistersAvailable } from '@/features/cash-registers/utils/is-cash-registers-available';
+import {
+  readPosCashShiftDeviceRecord,
+  removePosCashShiftDeviceRecord,
+  writePosCashShiftDeviceRecord,
+} from '@/features/cash-registers/utils/pos-cash-shift-device-storage';
+import { listQueuedCashShiftCloseKeys } from '@/features/cash-registers/utils/queue-offline-cash-shift-operation';
+import { getQueueOwnerId } from '@/features/sales/utils/get-queue-owner-id';
+
+/** The device-local shift kept for this store and user, if any (stage 19). */
+function readLocalShift(userId: string | null, storeId: string): VisibleCashShiftSummary | null {
+  const shift = readPosCashShiftDeviceRecord(userId, storeId)?.data.shift ?? null;
+  return shift?.clientReferenceId ? shift : null;
+}
+
+/**
+ * What the POS shows after a successful load, and what it keeps on the device
+ * (stage 19, Horacio's decision 1): a device-local shift wins over the
+ * server's answer until it is dropped; the answer is kept while it has a
+ * shift, and the copy is removed when there is none.
+ *
+ * Stage 19 correction (minor 2): a shift whose close is still in the device
+ * queue (`queuedCloseKeys`, `id:<shiftId>` / `ref:<clientReferenceId>`) is
+ * not shown, neither the server's (it answers it open until the close
+ * arrives) nor a device-local one.
+ *
+ * Stage 19 correction (review 2, finding 1): a device-local shift the server
+ * says is already closed (`localShiftClosed`, answered for `askedReference`)
+ * is dropped too — a supervisor closed it from the cash-registers screen, or
+ * the automatic close did — and `droppedClosedLocal` tells the caller.
+ */
+function mergeWithDevice(
+  userId: string | null,
+  storeId: string,
+  payload: GetMyCashShiftResult,
+  queuedCloseKeys: ReadonlySet<string>,
+  askedReference: string | null,
+): { merged: GetMyCashShiftResult; droppedClosedLocal: boolean } {
+  const { localShiftClosed, ...answer } = payload;
+  const stored = answer.settings.mode === 'DISABLED' ? null : readLocalShift(userId, storeId);
+  const closedOnServer = !!localShiftClosed && !!stored?.clientReferenceId && stored.clientReferenceId === askedReference;
+  const queued = !!stored?.clientReferenceId && queuedCloseKeys.has(`ref:${stored.clientReferenceId}`);
+  const local = closedOnServer || queued ? null : stored;
+  const server = answer.shift && queuedCloseKeys.has(`id:${answer.shift.shiftId}`) ? null : answer.shift;
+  const merged = local ? { ...answer, shift: local } : { ...answer, shift: server };
+  if (merged.shift) writePosCashShiftDeviceRecord(userId, storeId, merged);
+  else removePosCashShiftDeviceRecord(userId, storeId);
+  return { merged, droppedClosedLocal: closedOnServer };
+}
 
 interface MyCashShiftState {
   /** The store this state belongs to: a state of another store is never shown. */
@@ -31,34 +81,70 @@ const UNAVAILABLE: MyCashShiftState = { storeId: null, status: 'unavailable', da
  * - a reload failing with a known mode other than `DISABLED` answers `error`
  *   and keeps the last answer, so an offline sale still queues with the shift
  *   it was made under; with a known `DISABLED` the failure is ignored.
+ * - stage 19 (spec §4.16, Horacio's decision 1): every successful load is
+ *   kept on the device per store and user (`pos-cash-shift-device-storage`),
+ *   and a first load that fails uses that copy (`error`, with the data) — a
+ *   POS that starts without connection still queues its sales with the shift.
+ *   The copy goes away when the POS has no shift. A device-local shift
+ *   (`setLocalShift`: opened without connection, or answered CONFLICT) wins
+ *   over the server's answer until it is dropped. A shift whose close is
+ *   still in the queue is not shown (`mergeWithDevice`).
+ * - stage 19 correction (review 2, finding 1): with connection, every load
+ *   sends the device-local shift's `clientReferenceId`; if the server says
+ *   it is already closed, the POS drops it and calls `onLocalShiftClosed`
+ *   (the provider tells the cashier to open a register).
  *
  * Mounted once by `PosCashShiftProvider`: the selectors that read it remount
  * between the blueprint bar and `PosHeader`, and must not refetch.
  */
-export function useMyCashShift(storeId: string | undefined): UseMyCashShiftResult {
+export function useMyCashShift(storeId: string | undefined, options?: UseMyCashShiftOptions): UseMyCashShiftResult {
   const available = !!storeId && isCashRegistersAvailable(storeId);
   const [state, setState] = useState<MyCashShiftState>(UNAVAILABLE);
+  // Review 2, finding 1: the latest callback, read when a load drops a closed local shift
+  const onLocalShiftClosedRef = useRef(options?.onLocalShiftClosed);
+  useEffect(() => {
+    onLocalShiftClosedRef.current = options?.onLocalShiftClosed;
+  });
+  // Supabase user of the session (read offline too): the key of the device copy
+  const ownerIdRef = useRef<string | null>(null);
   // Answers that arrive after a newer request (or after a store change) are dropped
   const requestRef = useRef(0);
 
   // Answers the fresh result (null if it failed or a newer request superseded it)
   const load = useCallback(async (targetStoreId: string): Promise<GetMyCashShiftResult | null> => {
     const requestId = ++requestRef.current;
+    const ownerId = await getQueueOwnerId();
+    // Review 2, finding 1: the server confirms whether the device-local shift is still open
+    const askedReference = readLocalShift(ownerId, targetStoreId)?.clientReferenceId ?? null;
     let result: Awaited<ReturnType<typeof getMyCashShiftAction>> | null = null;
     try {
-      result = await getMyCashShiftAction(targetStoreId);
+      result = askedReference
+        ? await getMyCashShiftAction(targetStoreId, askedReference)
+        : await getMyCashShiftAction(targetStoreId);
     } catch {
       result = null;
     }
+    const fetched = result && !result.hasError ? result.payload : null;
+    // Stage 19 correction (minor 2): the closes still waiting in the queue
+    const queuedCloseKeys = fetched ? await listQueuedCashShiftCloseKeys(ownerId, targetStoreId) : new Set<string>();
     if (requestId !== requestRef.current) return null;
+    ownerIdRef.current = ownerId;
 
-    const payload = result && !result.hasError ? result.payload : null;
+    const outcome = fetched ? mergeWithDevice(ownerId, targetStoreId, fetched, queuedCloseKeys, askedReference) : null;
+    const payload = outcome?.merged ?? null;
+    if (outcome?.droppedClosedLocal) onLocalShiftClosedRef.current?.();
+    // Stage 19: the copy kept on the device, for a POS that starts without connection
+    const stored = payload ? null : readPosCashShiftDeviceRecord(ownerId, targetStoreId)?.data ?? null;
     setState((prev) => {
       if (payload) return { storeId: targetStoreId, status: 'ready', data: payload };
 
       const known = prev.storeId === targetStoreId ? prev.data : null;
-      // First load failed: the mode is unknown, show nothing
-      if (!known) return { storeId: targetStoreId, status: 'unavailable', data: null };
+      if (!known) {
+        // First load failed: with the copy kept on the device (stage 19) the
+        // POS goes on with it; without one the mode is unknown, show nothing
+        if (stored && stored.settings.mode !== 'DISABLED') return { storeId: targetStoreId, status: 'error', data: stored };
+        return { storeId: targetStoreId, status: 'unavailable', data: null };
+      }
       // A known "Sin cajas" store shows nothing either
       if (known.settings.mode === 'DISABLED') return prev;
       return { storeId: targetStoreId, status: 'error', data: known };
@@ -81,9 +167,21 @@ export function useMyCashShift(storeId: string | undefined): UseMyCashShiftResul
     return load(storeId);
   }, [available, storeId, load]);
 
+  // Stage 19: a device-local shift goes in place of the known one (or drops with null)
+  const setLocalShift = useCallback((shift: VisibleCashShiftSummary | null) => {
+    if (!storeId) return;
+    setState((prev) => {
+      if (prev.storeId !== storeId || !prev.data) return prev;
+      const data = { ...prev.data, shift };
+      if (shift) writePosCashShiftDeviceRecord(ownerIdRef.current, storeId, data);
+      else removePosCashShiftDeviceRecord(ownerIdRef.current, storeId);
+      return { ...prev, data };
+    });
+  }, [storeId]);
+
   // A state left from another store (one render, before the effect resets it) is never shown
   if (!available || state.storeId !== storeId) {
-    return { status: available ? 'loading' : 'unavailable', data: null, refresh };
+    return { status: available ? 'loading' : 'unavailable', data: null, refresh, setLocalShift };
   }
-  return { status: state.status, data: state.data, refresh };
+  return { status: state.status, data: state.data, refresh, setLocalShift };
 }

@@ -1,15 +1,17 @@
-
-import { lockCashRegisterData, lockCashShiftForCloseData } from '@/features/cash-registers/data/cash-locks.data';
+import { lockCashRegisterData } from '@/features/cash-registers/data/cash-locks.data';
 import {
   closeCashShiftWithoutCountData,
   createCashShiftMethodTotalsData,
   getCashShiftRegisterIdData,
+  lockCashShiftToCloseData,
   updateRegisterLastClosedCashData,
 } from '@/features/cash-registers/data/close-cash-shift.data';
 import { getShiftMoneyLinesData } from '@/features/cash-registers/data/get-shift-money-lines.data';
 import type { AutoCloseCashShiftResult } from '@/features/cash-registers/types/cash-registers.types';
 import { buildCashShiftMethodTotals } from '@/features/cash-registers/utils/build-cash-shift-method-totals';
 import { computeShiftExpected } from '@/features/cash-registers/utils/compute-shift-expected';
+import { getCashShiftCloseOutcome } from '@/features/cash-registers/utils/get-cash-shift-close-outcome';
+import { isCashShiftStillOpen } from '@/features/cash-registers/utils/is-cash-shift-still-open';
 
 import type { CashShiftCloseKind, Prisma } from '@prisma/client';
 
@@ -29,7 +31,8 @@ import type { CashShiftCloseKind, Prisma } from '@prisma/client';
  * counted), no closing-withdrawal movement, and `lastClosedCash` set to the
  * expected itself.
  *
- * @returns `null` if the shift was no longer `OPEN` — nothing was done.
+ * @returns `null` if the shift was no longer open (stage 19: `OPEN`, or an
+ *   unclosed `CONFLICT`) — nothing was done.
  */
 export async function autoCloseCashShiftService(
   tx: Prisma.TransactionClient,
@@ -41,8 +44,11 @@ export async function autoCloseCashShiftService(
 
   await lockCashRegisterData(tx, registerId, 'NO KEY UPDATE');
 
-  const shift = await lockCashShiftForCloseData(tx, shiftId);
-  if (!shift || shift.status !== 'OPEN') return null;
+  const shift = await lockCashShiftToCloseData(tx, shiftId);
+  if (!shift || !isCashShiftStillOpen(shift)) return null;
+  // Stage 19: an unclosed `CONFLICT` shift is closed too (the abandoned-store
+  // cron, Horacio's decision 2), keeping its status (`getCashShiftCloseOutcome`).
+  const outcome = getCashShiftCloseOutcome(shift);
 
   const moneyLines = await getShiftMoneyLinesData(shiftId, shift.openingCountedCash);
   const expected = computeShiftExpected(moneyLines);
@@ -50,8 +56,12 @@ export async function autoCloseCashShiftService(
   const totals = buildCashShiftMethodTotals(moneyLines, expected, null);
   await createCashShiftMethodTotalsData(tx, shiftId, totals);
 
-  await closeCashShiftWithoutCountData(tx, shiftId, { closeKind, closingExpectedCash: expected.cash });
-  await updateRegisterLastClosedCashData(tx, registerId, expected.cash);
+  await closeCashShiftWithoutCountData(tx, shiftId, {
+    closeKind,
+    closingExpectedCash: expected.cash,
+    status: outcome.status,
+  });
+  if (outcome.setsRegisterLastClosedCash) await updateRegisterLastClosedCashData(tx, registerId, expected.cash);
 
   return { shiftId, closingExpectedCash: expected.cash, closeKind };
 }

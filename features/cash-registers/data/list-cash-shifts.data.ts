@@ -1,3 +1,4 @@
+import { CLOSED_CASH_SHIFT_STATUSES } from '@/features/cash-registers/constants/cash-registers.constants';
 import { getCashierNamesData } from '@/features/cash-registers/data/get-cashier-names.data';
 import type { CashShiftHistoryPage, ListCashShiftsDataQuery } from '@/features/cash-registers/types/cash-registers.types';
 import { computeExplainedDifference } from '@/features/cash-registers/utils/compute-explained-difference';
@@ -12,22 +13,23 @@ import { prisma } from '@/lib/prisma';
  * so it reads the shift's CASH adjustments and its latest count correction.
  * Read-only, no lock. Who may read it (spec §7: supervisors) is decided by
  * the caller.
+ *
+ * Stage 19 correction (review 2, finding 2): a closed "choque sin conexión"
+ * (`CONFLICT` with `closedAt`) is listed too, marked `isConflict`. Same
+ * filter as `getBalanceShiftDifferencesData`, so the numbers match.
  */
 export async function listCashShiftsData(query: ListCashShiftsDataQuery): Promise<CashShiftHistoryPage> {
   const where = {
     storeId: query.storeId,
-    status: 'CLOSED' as const,
+    status: { in: CLOSED_CASH_SHIFT_STATUSES },
     ...(query.branchId ? { branchId: query.branchId } : {}),
     ...(query.registerId ? { registerId: query.registerId } : {}),
     ...(query.cashierUserId ? { openedByUserId: query.cashierUserId } : {}),
-    ...(query.closedFrom || query.closedTo
-      ? {
-          closedAt: {
-            ...(query.closedFrom ? { gte: query.closedFrom } : {}),
-            ...(query.closedTo ? { lte: query.closedTo } : {}),
-          },
-        }
-      : {}),
+    closedAt: {
+      not: null,
+      ...(query.closedFrom ? { gte: query.closedFrom } : {}),
+      ...(query.closedTo ? { lte: query.closedTo } : {}),
+    },
   };
 
   const [total, shifts] = await Promise.all([
@@ -39,6 +41,7 @@ export async function listCashShiftsData(query: ListCashShiftsDataQuery): Promis
       take: query.take,
       select: {
         id: true,
+        status: true,
         openedByUserId: true,
         openedAt: true,
         closedAt: true,
@@ -70,8 +73,9 @@ export async function listCashShiftsData(query: ListCashShiftsDataQuery): Promis
         branchName: shift.branch.name,
         cashierName: nameById.get(shift.openedByUserId) ?? null,
         openedAt: shift.openedAt,
-        // CLOSED always has it (the close writes it); the fallback only satisfies the type
+        // The filter asks for it; the fallback only satisfies the type
         closedAt: shift.closedAt ?? shift.openedAt,
+        isConflict: shift.status === 'CONFLICT',
         closeKind: shift.closeKind,
         closingExpectedCash,
         hasCorrection: latestCorrection !== null,

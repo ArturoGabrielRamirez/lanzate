@@ -18,6 +18,6 @@ export function useCloseCashShiftSource(): CloseCashShiftSource {
   const source = useContext(CloseCashShiftSourceContext);
   const pos = useContext(PosCashShiftContext);
   if (source) return source;
-  if (pos) return { data: pos.data, shift: pos.shift, refresh: pos.refresh };
+  if (pos) return { data: pos.data, shift: pos.shift, refresh: pos.refresh, isPos: true, setLocalShift: pos.setLocalShift };
   throw new Error('useCloseCashShiftSource must be used within CloseCashShiftSourceContext or PosCashShiftProvider');
 }

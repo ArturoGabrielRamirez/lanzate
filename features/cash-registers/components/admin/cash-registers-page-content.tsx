@@ -12,6 +12,7 @@ import { CashRegisterRow } from '@/features/cash-registers/components/admin/cash
 import { CashSettingsPanel } from '@/features/cash-registers/components/admin/cash-settings-panel';
 import { CashShiftsHistory } from '@/features/cash-registers/components/admin/cash-shifts-history';
 import { CloseForeignCashShiftDialog } from '@/features/cash-registers/components/admin/close-foreign-cash-shift-dialog';
+import { ConflictShiftsCard } from '@/features/cash-registers/components/admin/conflict-shifts-card';
 import { RegisterCashBetweenShiftsDialog } from '@/features/cash-registers/components/admin/register-cash-between-shifts-dialog';
 import { StaleShiftsCard } from '@/features/cash-registers/components/admin/stale-shifts-card';
 import {
@@ -48,6 +49,10 @@ import { useRouter } from '@/i18n/navigation';
  * than 24 h, "Cerrar turno" on a register in use (someone else's shift, with
  * the POS's close dialog) and the "Historial de turnos" tab. Anyone else sees
  * the registers alone, without tabs.
+ *
+ * Stage 19 (Horacio's decision (a)), for the owner and supervisors: the card
+ * of unclosed "choque sin conexión" shifts, each with "Cerrar turno" (the
+ * same close dialog).
  */
 export function CashRegistersPageContent({
   storeId,
@@ -58,6 +63,7 @@ export function CashRegistersPageContent({
   canSupervise,
   subdomain,
   staleShifts,
+  conflictShifts = [],
   cashiers,
 }: CashRegistersPageContentProps) {
   const t = useTranslations();
@@ -89,6 +95,7 @@ export function CashRegistersPageContent({
 
   const registersContent = (
     <div className="flex grow flex-col gap-6">
+      {canSupervise && <ConflictShiftsCard shifts={conflictShifts} subdomain={subdomain} onCloseShift={setCloseShiftId} />}
       {canSupervise && <StaleShiftsCard shifts={staleShifts} subdomain={subdomain} onCloseShift={setCloseShiftId} />}
 
       {canConfigure ? (

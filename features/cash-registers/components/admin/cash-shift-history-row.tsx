@@ -17,7 +17,8 @@ import { IndustrialTableRow } from '@/features/global/components/industrial-tabl
  * One closed shift of the history (stage 13, spec §6.3): register, branch and
  * cashier; when it closed; and its three numbers (difference at the close,
  * later adjustments, explained difference). A shift closed without a count
- * shows "Sin conteo" instead of the differences.
+ * shows "Sin conteo" instead of the differences. Stage 19: a closed
+ * "choque sin conexión" carries a "Choque" badge.
  */
 export function CashShiftHistoryRow({ row, subdomain }: CashShiftHistoryRowProps) {
   const t = useTranslations('store.cashRegisters.history');
@@ -44,8 +45,9 @@ export function CashShiftHistoryRow({ row, subdomain }: CashShiftHistoryRowProps
             <span className="block truncate text-xs text-muted-foreground md:hidden">
               {closedAt} · {t('explainedShort', { amount: explainedLabel })}
             </span>
-            {(row.hasCorrection || row.closeKind !== 'COUNTED') && (
+            {(row.hasCorrection || row.closeKind !== 'COUNTED' || row.isConflict) && (
               <span className="mt-1 flex flex-wrap gap-1">
+                {row.isConflict && <Badge size="sm" variant="warning">{t('conflict')}</Badge>}
                 {row.hasCorrection && <Badge size="sm" variant="info">{t('corrected')}</Badge>}
                 {row.closeKind && row.closeKind !== 'COUNTED' && <Badge size="sm" variant="muted">{t('autoClosed')}</Badge>}
               </span>

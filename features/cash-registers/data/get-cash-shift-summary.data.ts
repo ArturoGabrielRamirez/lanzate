@@ -1,4 +1,4 @@
-
+import { STILL_OPEN_CASH_SHIFT_WHERE } from '@/features/cash-registers/constants/cash-registers.constants';
 import { getShiftMoneyLinesData } from '@/features/cash-registers/data/get-shift-money-lines.data';
 import type { CashShiftSummary } from '@/features/cash-registers/types/cash-registers.types';
 import { computeShiftExpected } from '@/features/cash-registers/utils/compute-shift-expected';
@@ -36,12 +36,14 @@ export async function getCashShiftSummaryData(storeId: string, userId: string): 
 /**
  * The same summary for an OPEN shift of this store, by id, whoever opened it
  * (stage 13): what a supervisor's close of someone else's shift reads from
- * the cash-registers screen. `null` when there is no such open shift. Who
- * may read it is decided by the caller.
+ * the cash-registers screen. Stage 19 (Horacio's decision (a)): also an
+ * unclosed `CONFLICT` shift (`STILL_OPEN_CASH_SHIFT_WHERE`), which a
+ * supervisor closes from there when its own close never arrived. `null` when
+ * there is no such shift. Who may read it is decided by the caller.
  */
 export async function getOpenCashShiftSummaryByIdData(storeId: string, shiftId: string): Promise<CashShiftSummary | null> {
   const shift = await prisma.cashShift.findFirst({
-    where: { id: shiftId, storeId, status: 'OPEN' },
+    where: { id: shiftId, storeId, ...STILL_OPEN_CASH_SHIFT_WHERE },
     select: SUMMARY_SHIFT_SELECT,
   });
   return shift ? buildCashShiftSummary(shift) : null;

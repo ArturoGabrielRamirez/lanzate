@@ -6,7 +6,7 @@ import type {
   ResultCategoryTreatment,
 } from '@/features/cash-registers/types/cash-registers.types';
 
-import type { CashMovementCategory } from '@prisma/client';
+import type { CashMovementCategory, CashShiftStatus, Prisma } from '@prisma/client';
 
 /** Name of the register created with every branch (spec §4.2). Just a name: there is no "main" flag. */
 export const DEFAULT_MAIN_REGISTER_NAME = 'Caja principal';
@@ -36,9 +36,9 @@ export const STALE_CASH_SHIFT_AFTER_MS = 24 * 60 * 60 * 1000;
 
 /**
  * The `payload.kind` values of a `CASH_REGISTER_ALERT` notification (spec
- * §4.13). `SUPPLIER_PAYMENT_DIFFERENCE` (stage 16) and
- * `OFFLINE_OPEN_CONFLICT` (stage 19) only have their text here: their
- * emitters belong to those stages.
+ * §4.13). `SUPPLIER_PAYMENT_DIFFERENCE` (stage 16) only has its text here:
+ * its emitter belongs to that stage. `OFFLINE_OPEN_CONFLICT` is emitted by
+ * the offline opening since stage 19.
  */
 export const CASH_ALERT_KINDS: readonly CashAlertKind[] = [
   'CLOSE_DIFFERENCE',
@@ -149,3 +149,38 @@ export const RESULT_CATEGORY_TREATMENT: Readonly<Record<CashMovementCategory, Re
   SUPPLIER_REFUND: 'NOT_IN_RESULT',
   OTHER_INCOME: 'NOT_IN_RESULT',
 };
+
+/**
+ * Stage 19 (spec §4.16, Horacio's decision 2): the Prisma filter for a shift
+ * that is still open — `OPEN`, or `CONFLICT` without `closedAt` (a
+ * "choque sin conexión" keeps its status after its close). It blocks
+ * archiving the branch and closing the store, and the abandoned-store cron
+ * closes it, like an open one. Same rule as `isCashShiftStillOpen`.
+ */
+export const STILL_OPEN_CASH_SHIFT_WHERE: Prisma.CashShiftWhereInput = {
+  OR: [{ status: 'OPEN' }, { status: 'CONFLICT', closedAt: null }],
+};
+
+/**
+ * Stage 19 correction (review 2, finding 2): the statuses of a closed shift
+ * in the shift history and the balance's differences — `CLOSED`, and a
+ * `CONFLICT` one already closed. Always used with `closedAt: { not: null }`,
+ * the same rule as `isCashShiftClosed`, so the two readings show the same
+ * shifts and their numbers match.
+ */
+export const CLOSED_CASH_SHIFT_STATUSES: CashShiftStatus[] = ['CLOSED', 'CONFLICT'];
+
+/**
+ * Stage 19 correction (review 2, minor 6): the `adjustmentKind` of the
+ * `LATE_ADJUSTMENT` alert for a late offline movement. The adjustment itself
+ * is written as `LATE_OFFLINE_SALE` (a kind of its own would need a
+ * migration); the alert text tells it apart.
+ */
+export const LATE_OFFLINE_MOVEMENT_ALERT_KIND = 'LATE_OFFLINE_MOVEMENT' as const;
+
+/**
+ * Stage 19: id prefix of a movement recorded without connection on a
+ * device-local shift, shown in the POS before the queue uploads it. It has no
+ * server row yet, so it cannot be voided.
+ */
+export const LOCAL_CASH_MOVEMENT_ID_PREFIX = 'local:';

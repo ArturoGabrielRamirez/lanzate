@@ -2,7 +2,7 @@
 
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useTranslations } from 'next-intl';
-import { useTransition } from 'react';
+import { useContext, useTransition } from 'react';
 import { FormProvider, useForm, useWatch, type Resolver } from 'react-hook-form';
 import { toast } from 'sonner';
 
@@ -12,12 +12,18 @@ import {
   RECORDABLE_MOVEMENT_CATEGORIES_BY_TYPE,
   SUPPLIER_MOVEMENT_CATEGORIES,
 } from '@/features/cash-registers/constants/cash-registers.constants';
+import { LOCAL_CASH_MOVEMENT_ID_PREFIX } from '@/features/cash-registers/constants/cash-registers.constants';
 import { CASH_REGISTERS_ERROR_MESSAGES } from '@/features/cash-registers/constants/messages';
+import { PosCashShiftContext } from '@/features/cash-registers/context/pos-cash-shift-context';
 import { cashMovementFormSchema } from '@/features/cash-registers/schemas/cash-movement.schema';
 import type {
   CashMovementDialogProps,
   CashMovementFormValues,
 } from '@/features/cash-registers/types/cash-registers.types';
+import {
+  isBrowserOffline,
+  queueOfflineCashShiftOperation,
+} from '@/features/cash-registers/utils/queue-offline-cash-shift-operation';
 import { Button } from '@/features/global/components/button/button';
 import { CancelButton } from '@/features/global/components/button/cancel-button';
 import {
@@ -51,6 +57,11 @@ const SHIFT_GONE_ERRORS: string[] = [
  * and the supplier — with suggestions — for the two supplier categories.
  * Mounted only while open. After a blind close's reveal the server marks the
  * movement "registrado al cierre" on its own.
+ *
+ * Stage 19 (spec §4.16): in the POS, a movement of a device-local shift, or
+ * one made without connection (or without an answer), goes to the POS queue
+ * with the device time; on a device-local shift it also shows in its list
+ * (it cannot be voided until it is uploaded).
  */
 export function CashMovementDialog({ storeId, shiftId, initialType, nested = false, onOpenChange, onDone }: CashMovementDialogProps) {
   const t = useTranslations();
@@ -58,6 +69,9 @@ export function CashMovementDialog({ storeId, shiftId, initialType, nested = fal
   const tType = useTranslations('store.cashRegisters.movementTypes');
   const tCategory = useTranslations('store.cashRegisters.categories');
   const [isPending, startTransition] = useTransition();
+  // The POS's own shift (null on the cash-registers screen, where nothing queues)
+  const pos = useContext(PosCashShiftContext);
+  const posShift = pos?.shift && pos.shift.shiftId === shiftId ? pos.shift : null;
 
   const methods = useForm<CashMovementFormValues>({
     // The schema's output has `amount: number`; the field holds null while empty.
@@ -80,15 +94,79 @@ export function CashMovementDialog({ storeId, shiftId, initialType, nested = fal
   }
 
   function onSubmit(values: CashMovementFormValues) {
-    startTransition(async () => {
-      const result = await createCashMovementAction({
-        shiftId,
+    const supplierName = asksSupplier ? values.supplierName.trim() : undefined;
+
+    /** Without connection: the movement waits in the queue (before the shift's close). */
+    const queueMovement = async () => {
+      if (!posShift || !pos) return;
+      const occurredAt = new Date();
+      const queued = await queueOfflineCashShiftOperation({
+        kind: 'movement',
+        storeId,
+        shift: { shiftId: posShift.clientReferenceId ? null : shiftId, clientReferenceId: posShift.clientReferenceId ?? null },
         type: values.type,
-        category: values.category,
-        amount: values.amount,
-        reason: values.reason,
-        supplierName: asksSupplier ? values.supplierName.trim() : undefined,
+        category: values.category as CashMovementCategory,
+        amount: values.amount ?? 0,
+        reason: values.reason.trim(),
+        supplierName,
+        occurredAt: occurredAt.toISOString(),
       });
+      if (!queued) {
+        toast.error(t('store.cashRegisters.offline.queueFailed'));
+        return;
+      }
+      if (posShift.clientReferenceId) {
+        pos.setLocalShift?.({
+          ...posShift,
+          movements: [
+            ...posShift.movements,
+            {
+              id: `${LOCAL_CASH_MOVEMENT_ID_PREFIX}${crypto.randomUUID()}`,
+              type: values.type,
+              category: values.category as CashMovementCategory,
+              amount: values.amount ?? 0,
+              reason: values.reason.trim(),
+              createdAt: occurredAt,
+              createdByUserId: '',
+              voidedAt: null,
+              supplierName: supplierName ?? null,
+            },
+          ],
+        });
+      }
+      toast.success(t('store.cashRegisters.offline.movementQueued'));
+      onOpenChange(false);
+    };
+
+    startTransition(async () => {
+      if (posShift && (posShift.clientReferenceId || isBrowserOffline())) {
+        await queueMovement();
+        return;
+      }
+
+      let result: Awaited<ReturnType<typeof createCashMovementAction>>;
+      try {
+        result = await createCashMovementAction({
+          shiftId,
+          type: values.type,
+          category: values.category,
+          amount: values.amount,
+          reason: values.reason,
+          supplierName,
+        });
+      } catch {
+        // No server answer. Queued only if the browser says it is offline: an
+        // online request may have gone through with the server's time, and the
+        // queued copy (with the device time) would be recorded a second time.
+        // Otherwise the shift reloads, so the cashier sees whether it is there.
+        if (posShift && isBrowserOffline()) {
+          await queueMovement();
+          return;
+        }
+        toast.error(t(posShift ? 'store.cashRegisters.offline.movementNoAnswer' : 'global.errors.unexpected'));
+        if (posShift) onDone();
+        return;
+      }
 
       if (result.hasError) {
         toast.error(translateMessageKey(result.message, t, t('global.errors.unexpected'), result.messageValues));

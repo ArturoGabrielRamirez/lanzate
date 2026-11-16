@@ -48,7 +48,7 @@ export function CloseCashShiftDialog({ storeId, subdomain, onOpenChange }: Close
   const t = useTranslations('store.cashRegisters.closeShiftDialog');
   const locale = useLocale();
   const { data, shift } = useCloseCashShiftSource();
-  const close = useCloseCashShift({ onShiftGone: () => onOpenChange(false) });
+  const close = useCloseCashShift({ onShiftGone: () => onOpenChange(false), storeId });
   const { methods, step, setStep, snapshot, isPending } = close;
   const countedCash = useWatch({ control: methods.control, name: 'countedCash' });
 
@@ -112,7 +112,17 @@ export function CloseCashShiftDialog({ storeId, subdomain, onOpenChange }: Close
                 closeTolerance={close.closeTolerance}
               />
             )}
+            {step === 'withdrawal' && close.offlineClose && (
+              <p className="text-sm text-amber-700 dark:text-amber-400">
+                {t(close.queuedBehindPending ? 'offline.pendingNotice' : 'offline.notice')}
+              </p>
+            )}
             {step === 'withdrawal' && <CloseStepWithdrawal countedCash={countedCash ?? 0} />}
+            {step === 'done' && close.queuedOffline && (
+              <p className="text-sm text-muted-foreground">
+                {t(close.queuedBehindPending ? 'offline.pendingQueued' : 'offline.queued', { register: snapshot.registerName })}
+              </p>
+            )}
             {step === 'done' && close.result && (
               <CloseStepDone
                 result={close.result}
@@ -153,7 +163,13 @@ export function CloseCashShiftDialog({ storeId, subdomain, onOpenChange }: Close
               )}
               {step === 'withdrawal' && (
                 <>
-                  <Button type="button" variant="outline" onClick={() => setStep('result')} disabled={isPending}>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    // Without connection there is no result step (no expected): back to the count
+                    onClick={() => setStep(close.offlineClose ? 'count' : 'result')}
+                    disabled={isPending}
+                  >
                     {t('back')}
                   </Button>
                   <Button type="submit" disabled={isPending} isLoading={isPending}>

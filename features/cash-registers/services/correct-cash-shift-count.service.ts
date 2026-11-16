@@ -1,5 +1,6 @@
 import { CASH_REGISTERS_ERROR_MESSAGES } from '@/features/cash-registers/constants/messages';
 import { lockCashShiftData, lockStoreForCashData } from '@/features/cash-registers/data/cash-locks.data';
+import { withConflictClosedAtData } from '@/features/cash-registers/data/close-cash-shift.data';
 import {
   createCashShiftCountCorrectionData,
   getCurrentCountedCashData,
@@ -10,6 +11,7 @@ import type {
   CorrectCashShiftCountInput,
   CorrectCashShiftCountResult,
 } from '@/features/cash-registers/types/cash-registers.types';
+import { isCashShiftClosed } from '@/features/cash-registers/utils/is-cash-shift-still-open';
 import { STOCK_TRANSACTION_OPTIONS } from '@/features/global/constants/transaction.constants';
 import { prisma } from '@/lib/prisma';
 
@@ -23,6 +25,9 @@ import { prisma } from '@/lib/prisma';
  * the other's "corrected". The shift and the register's `lastClosedCash` are
  * never touched: a closed shift is never rewritten (§7), and what was left in
  * the register was already counted by the next shift.
+ *
+ * Stage 19: a "choque sin conexión" (`CONFLICT`) already closed counts as
+ * closed (`isCashShiftClosed`), and one not closed yet as open.
  *
  * Permission: a supervisor (the owner included), checked here too — the
  * action already asked for `can_supervise_cash_registers`.
@@ -38,9 +43,13 @@ export async function correctCashShiftCountService(
 
     await lockStoreForCashData(tx, input.storeId);
 
-    const shift = await lockCashShiftData(tx, input.shiftId, 'NO KEY UPDATE');
-    if (!shift || shift.storeId !== input.storeId) throw new Error(CASH_REGISTERS_ERROR_MESSAGES.SHIFT_NOT_FOUND);
-    if (shift.status !== 'CLOSED') throw new Error(CASH_REGISTERS_ERROR_MESSAGES.SHIFT_NOT_CLOSED);
+    const locked = await lockCashShiftData(tx, input.shiftId, 'NO KEY UPDATE');
+    if (!locked || locked.storeId !== input.storeId) throw new Error(CASH_REGISTERS_ERROR_MESSAGES.SHIFT_NOT_FOUND);
+    // Stage 19 (review 2, minor 7): a closed `CONFLICT` shift is corrected
+    // like a `CLOSED` one. Its `closedAt` is read under the lock just taken
+    // (only for a `CONFLICT` row: a `CLOSED` one runs the same queries as before).
+    const shift = await withConflictClosedAtData(tx, locked);
+    if (!isCashShiftClosed(shift)) throw new Error(CASH_REGISTERS_ERROR_MESSAGES.SHIFT_NOT_CLOSED);
 
     const previousCountedCash = await getCurrentCountedCashData(tx, input.shiftId);
 

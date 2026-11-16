@@ -1,3 +1,4 @@
+import { STILL_OPEN_CASH_SHIFT_WHERE } from '@/features/cash-registers/constants/cash-registers.constants';
 import type { StoreCashSettingsRow, UpdateStoreCashSettingsInput } from '@/features/cash-registers/types/cash-registers.types';
 
 import type { Prisma } from '@prisma/client';
@@ -40,7 +41,12 @@ export async function upsertStoreCashSettingsData(
   };
 }
 
-/** How many `OPEN` shifts this store has (spec §4.1 "Pasar a DISABLED con turnos OPEN", S6). */
+/**
+ * How many still-open shifts this store has (spec §4.1 "Pasar a DISABLED con
+ * turnos OPEN", S6): `OPEN`, or an unclosed `CONFLICT` (stage 19,
+ * `STILL_OPEN_CASH_SHIFT_WHERE`) — its sales would go "sin caja" while it
+ * stays open.
+ */
 export async function countOpenCashShiftsForStoreData(tx: Prisma.TransactionClient, storeId: string): Promise<number> {
-  return tx.cashShift.count({ where: { storeId, status: 'OPEN' } });
+  return tx.cashShift.count({ where: { storeId, ...STILL_OPEN_CASH_SHIFT_WHERE } });
 }

@@ -1,7 +1,12 @@
 import { CashMovementCategory, CashMovementType, CashShiftCloseKind, CashShiftStatus, type Prisma } from '@prisma/client';
 
 import { CLOSING_WITHDRAWAL_REASON } from '@/features/cash-registers/constants/cash-registers.constants';
-import type { CashShiftMethodTotalWrite } from '@/features/cash-registers/types/cash-registers.types';
+import { lockCashShiftForCloseData } from '@/features/cash-registers/data/cash-locks.data';
+import type {
+  CashShiftCloseInfo,
+  CashShiftMethodTotalWrite,
+  LockedCashShiftToClose,
+} from '@/features/cash-registers/types/cash-registers.types';
 
 /**
  * Close Cash Shift Data
@@ -56,13 +61,17 @@ export async function closeCashShiftData(
     closingDifferenceReason: string | null;
     closingWithdrawal: number;
     leftInRegister: number;
+    /** Stage 19: a `CONFLICT` shift keeps its status when it closes (it stays a "choque sin conexión"). */
+    status?: CashShiftStatus;
+    /** Stage 19: the device time of a close made without connection. */
+    closedAt?: Date;
   },
 ): Promise<void> {
   await tx.cashShift.update({
     where: { id: shiftId },
     data: {
-      status: CashShiftStatus.CLOSED,
-      closedAt: new Date(),
+      status: input.status ?? CashShiftStatus.CLOSED,
+      closedAt: input.closedAt ?? new Date(),
       closedByUserId: input.closedByUserId,
       closeKind: CashShiftCloseKind.COUNTED,
       closingExpectedCash: input.closingExpectedCash,
@@ -83,12 +92,17 @@ export async function closeCashShiftData(
 export async function closeCashShiftWithoutCountData(
   tx: Prisma.TransactionClient,
   shiftId: string,
-  input: { closeKind: CashShiftCloseKind; closingExpectedCash: number },
+  input: {
+    closeKind: CashShiftCloseKind;
+    closingExpectedCash: number;
+    /** Stage 19: a `CONFLICT` shift keeps its status when it closes. */
+    status?: CashShiftStatus;
+  },
 ): Promise<void> {
   await tx.cashShift.update({
     where: { id: shiftId },
     data: {
-      status: CashShiftStatus.CLOSED,
+      status: input.status ?? CashShiftStatus.CLOSED,
       closedAt: new Date(),
       closedByUserId: null,
       closeKind: input.closeKind,
@@ -124,4 +138,44 @@ export async function createClosingWithdrawalMovementData(
 /** `CashRegister.lastClosedCash` after a close (counted or not) — what the next opening shows (spec §4.5, §4.3). */
 export async function updateRegisterLastClosedCashData(tx: Prisma.TransactionClient, registerId: string, lastClosedCash: number): Promise<void> {
   await tx.cashRegister.update({ where: { id: registerId }, data: { lastClosedCash } });
+}
+
+/**
+ * Stage 19 (spec §4.16): a `CONFLICT` shift keeps its status after its close,
+ * so whether it is still open depends on `closedAt`, which the row locks of
+ * `cash-locks.data.ts` do not read (their queries stay as they were for
+ * every other path). For a `CONFLICT` shift only, this reads it with a plain
+ * query: the caller already holds the row's lock, so it cannot change under
+ * it. Any other status comes back as it was.
+ */
+export async function withConflictClosedAtData<T extends { id: string; status: CashShiftStatus; closedAt?: Date | null }>(
+  tx: Prisma.TransactionClient,
+  shift: T,
+): Promise<T> {
+  if (shift.status !== CashShiftStatus.CONFLICT || shift.closedAt !== undefined) return shift;
+  const row = await tx.cashShift.findUnique({ where: { id: shift.id }, select: { closedAt: true } });
+  return { ...shift, closedAt: row?.closedAt ?? null };
+}
+
+/**
+ * Stage 19: the shift `FOR NO KEY UPDATE` (`lockCashShiftForCloseData`, the
+ * same query as always) and, for a `CONFLICT` one, its `closedAt`
+ * (`withConflictClosedAtData`). What every path that closes a shift reads
+ * before deciding, with `isCashShiftStillOpen`, whether it is still open.
+ */
+export async function lockCashShiftToCloseData(tx: Prisma.TransactionClient, shiftId: string): Promise<LockedCashShiftToClose | null> {
+  const locked = await lockCashShiftForCloseData(tx, shiftId);
+  return locked ? withConflictClosedAtData<LockedCashShiftToClose>(tx, locked) : null;
+}
+
+/**
+ * Stage 19 correction: when the shift opened and closed, and who closed it,
+ * read with a plain query under the shift's lock the caller already holds
+ * (the queries of `cash-locks.data.ts` do not read them). For the device
+ * time of an offline close (never before the opening), a movement that
+ * arrives after the close, and a queued close that finds the shift closed by
+ * someone else.
+ */
+export async function getCashShiftCloseInfoData(tx: Prisma.TransactionClient, shiftId: string): Promise<CashShiftCloseInfo | null> {
+  return tx.cashShift.findUnique({ where: { id: shiftId }, select: { openedAt: true, closedAt: true, closedByUserId: true } });
 }

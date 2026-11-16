@@ -100,6 +100,10 @@ export function notifyCashEvent(event: CashEvent): void {
         },
       });
       break;
+    case 'OFFLINE_OPEN_CONFLICT':
+      // The opening itself was logged with SHIFT_OPENED. The CASH_REGISTER_ALERT
+      // (`OFFLINE_OPEN_CONFLICT`, stage 19) goes out below, with the dispatch.
+      break;
     case 'LATE_ADJUSTMENT':
       // Nothing to log: there is no activity action for it, and the adjustment
       // row itself is the record. The CASH_REGISTER_ALERT (`LATE_ADJUSTMENT`)

@@ -19,7 +19,8 @@ import { prisma } from '@/lib/prisma';
  *
  * Stage 13: what the close dialog needs to close someone else's shift from
  * the cash-registers screen (spec §6.3, §4.5) — the same shape as
- * `getMyCashShiftAction`, but for an OPEN shift read by id, whoever opened it.
+ * `getMyCashShiftAction`, but for an OPEN shift read by id, whoever opened it
+ * (stage 19: or an unclosed `CONFLICT` one, Horacio's decision (a)).
  *
  * Permission (§7, "Cerrar un turno ajeno"): `can_supervise_cash_registers`
  * (the owner always passes), and the release flag (§4.18). The sums always

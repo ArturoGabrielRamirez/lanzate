@@ -1,5 +1,6 @@
-import { CashShiftStatus, SupplierPaymentStatus } from '@prisma/client';
+import { SupplierPaymentStatus } from '@prisma/client';
 
+import { STILL_OPEN_CASH_SHIFT_WHERE } from '@/features/cash-registers/constants/cash-registers.constants';
 import type { BranchCashBlockers } from '@/features/cash-registers/types/cash-registers.types';
 import type { PrismaTransactionClient } from '@/features/global/types';
 import { prisma } from '@/lib/prisma';
@@ -24,7 +25,8 @@ export async function getBranchCashBlockersData(
   const client = tx ?? prisma;
 
   const openShift = await client.cashShift.findFirst({
-    where: { branchId, status: CashShiftStatus.OPEN },
+    // Stage 19 (Horacio's decision 2): an unclosed `CONFLICT` shift blocks like an open one
+    where: { branchId, ...STILL_OPEN_CASH_SHIFT_WHERE },
     select: { id: true },
   });
 

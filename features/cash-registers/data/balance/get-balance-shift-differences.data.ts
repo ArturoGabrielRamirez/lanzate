@@ -1,3 +1,4 @@
+import { CLOSED_CASH_SHIFT_STATUSES } from '@/features/cash-registers/constants/cash-registers.constants';
 import { getCashierNamesData } from '@/features/cash-registers/data/get-cashier-names.data';
 import type { BalanceDataQuery, BalanceShiftDifferenceRow } from '@/features/cash-registers/types/cash-registers.types';
 import { prisma } from '@/lib/prisma';
@@ -11,7 +12,8 @@ import { prisma } from '@/lib/prisma';
  * three numbers need: the close's expected and count, every CASH adjustment
  * (whenever it was written: it explains that close), the latest count
  * correction and how many there were. Same reading as the shift history
- * (`listCashShiftsData`), so the numbers match.
+ * (`listCashShiftsData`), so the numbers match: stage 19 (review 2, finding
+ * 2) counts a closed "choque sin conexión" (`CONFLICT` with `closedAt`) too.
  *
  * Read-only, no lock.
  */
@@ -19,8 +21,8 @@ export async function getBalanceShiftDifferencesData(query: BalanceDataQuery): P
   const shifts = await prisma.cashShift.findMany({
     where: {
       storeId: query.storeId,
-      status: 'CLOSED',
-      closedAt: { gte: query.from, lte: query.to },
+      status: { in: CLOSED_CASH_SHIFT_STATUSES },
+      closedAt: { not: null, gte: query.from, lte: query.to },
       ...(query.branchId ? { branchId: query.branchId } : {}),
       ...(query.registerId ? { registerId: query.registerId } : {}),
       ...(query.cashierUserId ? { openedByUserId: query.cashierUserId } : {}),
@@ -48,7 +50,7 @@ export async function getBalanceShiftDifferencesData(query: BalanceDataQuery): P
 
   return shifts.map((shift) => ({
     shiftId: shift.id,
-    // CLOSED always has it (the close writes it); the fallback only satisfies the type
+    // The filter asks for it; the fallback only satisfies the type
     closedAt: shift.closedAt ?? shift.openedAt,
     branchId: shift.branchId,
     branchName: shift.branch.name,

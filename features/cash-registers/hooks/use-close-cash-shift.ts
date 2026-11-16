@@ -13,6 +13,7 @@ import { useCloseCashShiftSource } from '@/features/cash-registers/hooks/use-clo
 import { closeCashShiftFormSchema } from '@/features/cash-registers/schemas/close-cash-shift.schema';
 import type {
   CloseCashShiftDeclaredFormLine,
+  OfflineCashShiftCloseOperation,
   CloseCashShiftFormValues,
   CloseCashShiftResult,
   CloseCashShiftSnapshot,
@@ -21,6 +22,11 @@ import type {
   UseCloseCashShiftOptions,
   UseCloseCashShiftResult,
 } from '@/features/cash-registers/types/cash-registers.types';
+import {
+  hasQueuedItemsOfCashShift,
+  isBrowserOffline,
+  queueOfflineCashShiftOperation,
+} from '@/features/cash-registers/utils/queue-offline-cash-shift-operation';
 import { requiresCloseReason } from '@/features/cash-registers/utils/requires-close-reason';
 import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 
@@ -74,9 +80,9 @@ function buildDeclaredLines(
  * server keeps; calling it again only reads the current expected, so a
  * movement recorded after going back is counted).
  */
-export function useCloseCashShift({ onShiftGone }: UseCloseCashShiftOptions): UseCloseCashShiftResult {
+export function useCloseCashShift({ onShiftGone, storeId }: UseCloseCashShiftOptions): UseCloseCashShiftResult {
   const t = useTranslations();
-  const { data, refresh } = useCloseCashShiftSource();
+  const { data, refresh, isPos, setLocalShift } = useCloseCashShiftSource();
   const shift = data?.shift ?? null;
   const [isPending, startTransition] = useTransition();
   const [step, setStep] = useState<CloseCashShiftStep>('checklist');
@@ -84,11 +90,25 @@ export function useCloseCashShift({ onShiftGone }: UseCloseCashShiftOptions): Us
   // The server said a reason is needed (the expected moved since the screen read it)
   const [serverRequiresReason, setServerRequiresReason] = useState(false);
   const [result, setResult] = useState<CloseCashShiftResult | null>(null);
+  // Stage 19: without connection (or a device-local shift) the close skips the reveal and is queued
+  const [offlineClose, setOfflineClose] = useState(false);
+  const [queuedOffline, setQueuedOffline] = useState(false);
+  // Stage 19 correction: queued with connection, behind the shift's own queued sales and movements
+  const [queuedBehindPending, setQueuedBehindPending] = useState(false);
 
   // What is being closed stays on screen after the close (the shift goes away on refresh)
   const [snapshot] = useState<CloseCashShiftSnapshot | null>(() =>
-    shift ? { shiftId: shift.shiftId, registerName: shift.register.name, branchName: shift.branch.name } : null,
+    shift
+      ? {
+          shiftId: shift.shiftId,
+          registerName: shift.register.name,
+          branchName: shift.branch.name,
+          clientReferenceId: shift.clientReferenceId,
+        }
+      : null,
   );
+  // Only the POS uploads the queue: a close from the cash-registers screen never goes offline
+  const canQueue = !!isPos && !!storeId;
 
   const seesExpectedLive = !!data && (!data.settings.blindClose || data.isSupervisor);
   const closeTolerance = data?.settings.closeTolerance ?? 0;
@@ -146,10 +166,37 @@ export function useCloseCashShift({ onShiftGone }: UseCloseCashShiftOptions): Us
     toast.error(translateMessageKey(message, t, t('global.errors.unexpected'), messageValues));
   }
 
+  /** Stage 19: from here the close goes without connection (no reveal, no expected): straight to the withdrawal. */
+  function switchToOfflineClose() {
+    setOfflineClose(true);
+    setServerRequiresReason(false);
+    setStep('withdrawal');
+  }
+
+  /**
+   * Stage 19 correction (review 1, finding 1): a server shift with sales or
+   * movements still in the device queue closes through the queue too, even
+   * online, so the sync uploads the close after them and it counts them.
+   */
+  async function mustQueueBehindPending(): Promise<boolean> {
+    if (!canQueue || !snapshot || snapshot.clientReferenceId) return false;
+    const pending = await hasQueuedItemsOfCashShift(snapshot.shiftId);
+    if (pending) setQueuedBehindPending(true);
+    return pending;
+  }
+
   /** Blind cashier: count → server answers the expected (and stores the first count). */
   async function reveal(): Promise<boolean> {
     if (!snapshot) return false;
-    const response = await revealCashShiftCloseAction({ shiftId: snapshot.shiftId, countedCash: getValues('countedCash') });
+    let response: Awaited<ReturnType<typeof revealCashShiftCloseAction>>;
+    try {
+      response = await revealCashShiftCloseAction({ shiftId: snapshot.shiftId, countedCash: getValues('countedCash') });
+    } catch {
+      // No server answer: in the POS the close goes on without connection
+      if (canQueue) switchToOfflineClose();
+      else showError('global.errors.unexpected');
+      return false;
+    }
     if (response.hasError || !response.payload) {
       showError(response.message, response.messageValues);
       if (SHIFT_GONE_ERRORS.includes(response.message)) {
@@ -165,6 +212,12 @@ export function useCloseCashShift({ onShiftGone }: UseCloseCashShiftOptions): Us
   function goToResult() {
     startTransition(async () => {
       if (!(await trigger(['countedCash', 'declared']))) return;
+      // A device-local shift, no connection, or the shift's sales and movements
+      // still in the queue: nothing to reveal, the close is queued
+      if (canQueue && (!!snapshot?.clientReferenceId || isBrowserOffline() || (await mustQueueBehindPending()))) {
+        switchToOfflineClose();
+        return;
+      }
       if (!seesExpectedLive && !(await reveal())) return;
       // A new count against a freshly read expected: the screen decides again
       setServerRequiresReason(false);
@@ -183,6 +236,38 @@ export function useCloseCashShift({ onShiftGone }: UseCloseCashShiftOptions): Us
     });
   }
 
+  /**
+   * Stage 19 (spec §4.16): the close waits in the POS queue (after the
+   * shift's own sales and movements) and the shift leaves the device. The
+   * server computes the expected when it arrives; past the tolerance the
+   * owner is alerted, as with any close.
+   */
+  async function queueClose(values: CloseCashShiftFormValues): Promise<void> {
+    if (!snapshot || !storeId) return;
+    const operation: OfflineCashShiftCloseOperation = {
+      kind: 'close',
+      storeId,
+      shift: {
+        shiftId: snapshot.clientReferenceId ? null : snapshot.shiftId,
+        clientReferenceId: snapshot.clientReferenceId ?? null,
+      },
+      countedCash: values.countedCash ?? 0,
+      declared: values.declared
+        .filter((line) => !line.mpVerified && line.amount != null)
+        .map((line) => ({ method: line.method, customKey: line.customKey ?? undefined, amount: line.amount ?? 0 })),
+      differenceReason: values.differenceReason.trim() || undefined,
+      withdrawal: values.withdrawal ?? 0,
+      occurredAt: new Date().toISOString(),
+    };
+    if (!(await queueOfflineCashShiftOperation(operation))) {
+      showError('store.cashRegisters.offline.queueFailed');
+      return;
+    }
+    setLocalShift?.(null);
+    setQueuedOffline(true);
+    setStep('done');
+  }
+
   function submitClose() {
     if (!snapshot) return;
     startTransition(async () => {
@@ -190,16 +275,30 @@ export function useCloseCashShift({ onShiftGone }: UseCloseCashShiftOptions): Us
       const values = getValues();
       const reason = values.differenceReason.trim();
 
-      const response = await closeCashShiftAction({
-        shiftId: snapshot.shiftId,
-        countedCash: values.countedCash,
-        // Verified Mercado Pago is never declared; an empty amount is "not declared"
-        declared: values.declared
-          .filter((line) => !line.mpVerified && line.amount != null)
-          .map((line) => ({ method: line.method, customKey: line.customKey ?? undefined, amount: line.amount })),
-        differenceReason: reasonRequired && reason ? reason : undefined,
-        withdrawal: values.withdrawal ?? 0,
-      });
+      if (canQueue && (offlineClose || isBrowserOffline() || (await mustQueueBehindPending()))) {
+        await queueClose(values);
+        return;
+      }
+
+      let response: Awaited<ReturnType<typeof closeCashShiftAction>>;
+      try {
+        response = await closeCashShiftAction({
+          shiftId: snapshot.shiftId,
+          countedCash: values.countedCash,
+          // Verified Mercado Pago is never declared; an empty amount is "not declared"
+          declared: values.declared
+            .filter((line) => !line.mpVerified && line.amount != null)
+            .map((line) => ({ method: line.method, customKey: line.customKey ?? undefined, amount: line.amount })),
+          differenceReason: reasonRequired && reason ? reason : undefined,
+          withdrawal: values.withdrawal ?? 0,
+        });
+      } catch {
+        // No server answer: in the POS the close is queued (a close that did go
+        // through is found closed when the queued one arrives, and nothing changes)
+        if (canQueue) await queueClose(values);
+        else showError('global.errors.unexpected');
+        return;
+      }
 
       if (response.hasError || !response.payload) {
         showError(response.message, response.messageValues);
@@ -248,6 +347,9 @@ export function useCloseCashShift({ onShiftGone }: UseCloseCashShiftOptions): Us
     reasonRequired,
     closeTolerance,
     result,
+    offlineClose,
+    queuedOffline,
+    queuedBehindPending,
     isPending,
     goToResult,
     goToWithdrawal,
