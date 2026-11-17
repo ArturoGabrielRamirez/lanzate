@@ -148,7 +148,7 @@ const LOCK_TIMEOUT = "$executeRaw: SET LOCAL lock_timeout = '10s'";
 const STORE_LOCK = '$queryRaw: SELECT id FROM stores WHERE id = ? FOR KEY SHARE';
 const SHIFT_SHARE_LOCK =
   '$queryRaw: SELECT id, store_id, branch_id, register_id, status, opened_by_user_id FROM cash_shifts WHERE id = ? FOR SHARE';
-const MOVEMENT_LOCK = '$queryRaw: SELECT id, store_id, shift_id, category, voided_at FROM cash_movements WHERE id = ? FOR NO KEY UPDATE';
+const MOVEMENT_LOCK = '$queryRaw: SELECT id, store_id, shift_id, category, voided_at, supplier_payment_id FROM cash_movements WHERE id = ? FOR NO KEY UPDATE';
 
 const CASHIER_ACTOR = { userId: CASHIER_ID, isOwner: false, canOperate: true, canRecordMovements: true, isSupervisor: false };
 const OTHER_CASHIER_ACTOR = { ...CASHIER_ACTOR, userId: 'cashier-2' };

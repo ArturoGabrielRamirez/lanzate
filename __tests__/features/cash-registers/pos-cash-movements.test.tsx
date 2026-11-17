@@ -538,6 +538,9 @@ describe('PosCashShiftPanel', () => {
       movementDialogType: null,
       openMovementDialog: () => {},
       closeMovementDialog: () => {},
+      supplierPaymentToPay: null,
+      openPaySupplierPaymentDialog: () => {},
+      closePaySupplierPaymentDialog: () => {},
     }
     const view = render(
       <PosCashShiftContext.Provider value={ctxValue(answer({ shift: null }))}>
