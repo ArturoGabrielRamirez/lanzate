@@ -13,7 +13,7 @@ import { IndustrialTableShell } from "@/features/global/components/industrial-ta
 import { useListKeyboardNav } from "@/features/global/hooks/use-list-keyboard-nav";
 import { modalDepth } from "@/features/global/stores/modal-depth";
 import { isTypingInInput } from "@/features/global/utils/is-typing-in-input";
-import { CreateProductForm } from "@/features/products/components/create-form";
+import { CreateProductForm } from "@/features/products/components/create-form/create-product-form";
 import { ProductCardDefault } from "@/features/products/components/product-card-default";
 import { ProductCardRow } from "@/features/products/components/product-card-row";
 import { ProductListColumnHeader } from "@/features/products/components/product-list-column-header";

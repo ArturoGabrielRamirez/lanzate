@@ -4,14 +4,12 @@ import { Suspense } from 'react';
 
 import { requireAuth } from '@/features/auth/utils';
 import { getBillingHistoryAction } from '@/features/billing/actions';
-import {
-  BillingFilters,
-  BillingHistoryPaginator,
-  BillingHistoryTable,
-  BillingPageHeader,
-  MembershipSummaryCard,
-  PostPaymentBanner,
-} from '@/features/billing/components';
+import { BillingFilters } from '@/features/billing/components/billing-filters';
+import { BillingHistoryPaginator } from '@/features/billing/components/billing-history-paginator';
+import { BillingHistoryTable } from '@/features/billing/components/billing-history-table';
+import { BillingPageHeader } from '@/features/billing/components/billing-page-header';
+import { MembershipSummaryCard } from '@/features/billing/components/membership-summary-card';
+import { PostPaymentBanner } from '@/features/billing/components/post-payment-banner';
 import { BILLING_PAYMENT_STATUS_FILTER_VALUES } from '@/features/billing/constants/billing-filters.constants';
 import { BILLING_DEFAULT_PAGE_SIZE } from '@/features/billing/constants/invoice.constants';
 import { getSubscriptionByUserEmailData } from '@/features/billing/data';

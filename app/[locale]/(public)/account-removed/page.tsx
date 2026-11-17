@@ -17,7 +17,7 @@
  * URL: /[locale]/account-removed
  */
 
-import { AccountRemovedHandler } from '@/features/auth/components';
+import { AccountRemovedHandler } from '@/features/auth/components/AccountRemovedHandler';
 import { StatusPageShell } from '@/features/landing/components/industrial/status-page-shell';
 
 import type { Metadata } from 'next';
