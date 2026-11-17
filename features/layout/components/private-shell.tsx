@@ -5,7 +5,10 @@ import { getTranslations } from 'next-intl/server';
 import { AccessManagerProvider } from '@/features/access/components';
 import { ROLE_PERMISSION_MAP } from '@/features/access/constants';
 import type { UserSession } from '@/features/access/types/access';
-import { AiAssistantPanel } from '@/features/ai-assistant/components/ai-assistant-panel';
+// Direct file, not the ai-assistant-panel barrel: from a Server Component every 'use client' export of
+// the barrel becomes a client reference of this layout, so the chat views (and the Markdown renderer)
+// would ship with every private page even though the panel loads them on demand.
+import { AiAssistantPanel } from '@/features/ai-assistant/components/ai-assistant-panel/ai-assistant-panel';
 import { getFirstStoreIdData } from '@/features/ai-assistant/data';
 import { getPathnameWithoutLocale, isAllowedDuringPendingDeletion, requireAuth } from '@/features/auth/utils';
 import { BottomNavBar } from '@/features/global/components/bottom-nav';
