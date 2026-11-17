@@ -203,6 +203,16 @@ Lo que **nunca** puede quedar en un `"use cache"` sin la tienda/usuario en la cl
   - la skill `next-partial-prefetching-adoption` queda como referencia del planner para esa parte (auditar
     `Link prefetch={true}` y preservar lo que hoy se precarga).
 - ✅ **❓6:** el orden es el de la tabla de ❓1.
+- ✅ **❓8 (surgió en `reviews/plan-review-1.md`, bloqueante 2):** con Cache Components, `<Activity>` conserva el
+  estado de hasta 3 rutas visitadas aunque cambie la cuenta. Decisión: **en el PR 1, cerrar sesión hace una
+  recarga completa (`window.location.assign`) en el menú del panel (`user-avatar-menu.tsx`) y en el botón de la
+  tienda pública (`storefront-account-menu.tsx`)**. En la tienda pública se toca solo ese botón; el usuario lo
+  autoriza explícitamente.
+- ✅ **❓9:** opción a). La misma recarga completa también en `storefront-mobile-menu.tsx` (el mismo botón de la
+  tienda, en celular), `AccountRemovedHandler.tsx` y `danger-zone-container.tsx`. Las dos últimas son zona de
+  Arturo y se le avisa.
+- ✅ **❓10:** opción a). En el PR 1, el login exitoso también hace una recarga completa: `LoginForm` y el reclamo
+  de pedidos de `handle-login.action.ts`. Es zona de Arturo (auth) y se le avisa.
 
 **❓1. ¿Cómo querés los PRs?**
 - a) Un PR primero que prende Cache Components con todo en opt-out (`instant = false`) y arregla solo lo
